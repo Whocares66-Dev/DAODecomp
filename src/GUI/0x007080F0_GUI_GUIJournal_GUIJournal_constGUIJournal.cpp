@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Candidate for 0x007080F0 GUI::GUIJournal::GUIJournal(const GUIJournal&).
 
 #include "Messages/Observer.h"
@@ -9,71 +11,11 @@
 #include "Messages/MessageObserver.h"
 
 
-namespace ECBase {
-template<class T> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
-}
 
-namespace SmartData {
-class IAttribute;
-struct NamedMemberLookup {};
-struct NoMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
 
-template<class T, class L, class S, class N>
-class Attribute {
-public:
-    ~Attribute();
-};
 
-template<>
-class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    int pad[0x28 / 4];
-    Attribute(const Attribute& other);
-    ~Attribute();
-};
 
-template<>
-class Attribute<bool, NoMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    int pad[0x10 / 4];
-    Attribute(const Attribute& other) throw();
-    ~Attribute();
-};
 
-template<>
-class Attribute<int, NoMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    int pad[0x10 / 4];
-    Attribute(const Attribute& other) throw();
-    ~Attribute();
-};
-}
-
-namespace SmartData {
-template<>
-class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    virtual void* FindMember();
-};
-
-class AttributeHashInner {
-public:
-    virtual ~AttributeHashInner();
-    int pad[(0x38 - 4) / 4];
-};
-
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttributeHashInner {
-public:
-    SmartObject(const SmartObject& other);
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-};
-}
 
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {

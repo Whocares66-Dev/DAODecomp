@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 #include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
@@ -8,9 +9,6 @@ namespace SmartData {
 class InitializedObservable : public Messages::Observable {
 public:
     InitializedObservable() { observers = 0; }
-};
-class ObserverNotification : public InitializedObservable {
-public:
 };
 
 class Storage {

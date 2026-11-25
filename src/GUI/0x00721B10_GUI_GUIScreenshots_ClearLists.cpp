@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "ECBase/ECString.h"
 // Candidate for 0x00721B10 GUI::GUIScreenshots::ClearLists.
 
 #include "Stub.h"
@@ -11,13 +13,7 @@ public:
 };
 }
 
-namespace SmartData {
-class NoMemberLookup;
-class InternalStorage;
-class ObserverNotification;
-template<class A, class B, class C, class D>
-class Attribute;
-}
+
 
 class ArrHolder {
 public:

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -11,7 +12,7 @@ class CreatureProperties { public:
  static PropObj* s_default; PropObj** GetProperty(int);
 };
 class CCCreatureStats { public: int pad0[0x190/4]; CreatureProperties props; };
-namespace SmartData { template<class T> class Attribute { public: T Get(); }; }
+
 class CCCreature { public: int pad0[0x7c4/4]; SmartData::Attribute<CCCreatureStats*> attr; };
 class CClientExoApp { public: CCCreature* GetCreatureById(unsigned int); };
 extern CClientExoApp* g_clientExoApp;

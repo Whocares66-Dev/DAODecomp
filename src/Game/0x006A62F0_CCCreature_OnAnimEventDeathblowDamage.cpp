@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A62F0 CCCreature::OnAnimEventDeathblowDamage.
 
 // Supplement the missing static helper declared in its matched source.
@@ -13,18 +14,12 @@ public:
     const wchar_t* text;  // +0x1c
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    unsigned int Get();
-};
-}
+
 
 class CCCreature {
 public:
     int pad0;                      // +0x00 vptr stand-in
-    SmartData::Attribute attr4;    // +0x04
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;    // +0x04
     char pad1[0x70 - 0x14];
     char effects[sizeof(SEffectsHolder)];  // +0x70 abstract base subobject storage
     bool CanBleed();

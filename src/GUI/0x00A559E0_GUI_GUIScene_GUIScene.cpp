@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Isolate incompatible support declarations in the verified message headers.
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
@@ -8,62 +10,11 @@
 namespace std {
 template<> basic_string<unsigned short>::~basic_string();
 }
-namespace ECBase {
-template<class T> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
-}
 
-namespace SmartData {
-struct NamedMemberLookup {};
-struct IAttribute;
-struct NoMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
 
-template<class T, class L, class S, class N>
-class Attribute {
-public:
-    ~Attribute();
-};
 
-template<>
-class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    int pad[0x28 / 4];
-    ~Attribute();
-};
 
-template<>
-class Attribute<bool, NoMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    int pad[0x10 / 4];
-    ~Attribute();
-};
-}
 
-namespace SmartData {
-template<>
-class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    virtual void* FindMember();
-    virtual ~Attribute();
-};
-typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> AttributeHashBase;
-
-class AttributeHashInner {
-public:
-    virtual ~AttributeHashInner();
-    int pad[(0x38 - 4) / 4];
-};
-
-class SmartObject : public Messages::MessageObserver, public AttributeHashBase, public AttributeHashInner {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-};
-}
 
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {

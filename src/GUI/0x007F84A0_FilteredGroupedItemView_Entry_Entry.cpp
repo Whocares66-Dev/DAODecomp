@@ -1,49 +1,16 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Candidate for 0x007F84A0 FilteredGroupedItemView::Entry::Entry.
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class ObjectIDMemberLookup;
-class NoMemberLookup;
-class PointerMemberLookup;
-class NamedMemberLookup;
-class InternalStorage;
-class ObserverNotification;
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-	Attribute(const T& value) throw();
-	~Attribute();
-	int pad[4];
-};
-}
 
-namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
+
 class AbilityInstance;
 
-namespace SmartData {
-class IAttribute;
-template <> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
-public:
- virtual void FindMember();
- virtual ~Attribute();
-};
-class AttrBase20 {
-public:
-	virtual ~AttrBase20();
-	int pad[13];
-};
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBase20 {
-public:
-	SmartObject();
-	virtual Messages::ClassInfo* GetClassInfo();
-	virtual void* Clone();
-	virtual int RegisterClass();
-	virtual ~SmartObject();
-};
-}
+
 
 namespace FilteredGroupedItemView {
 class Entry : public SmartData::SmartObject {

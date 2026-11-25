@@ -2,15 +2,8 @@
 // Candidate for 0x004138F0 Eclipse::PlatformWin32::HideMainWindow.
 #include <windows.h>
 
-namespace Eclipse {
-class PlatformWin32 {
-public:
-    bool HideMainWindow();
+#include "Eclipse/PlatformWin32.h"
 
-    char pad0[0x48];
-    void* unk48;
-};
-}
 
 // FUNCTION: 0x004138F0
 bool Eclipse::PlatformWin32::HideMainWindow()

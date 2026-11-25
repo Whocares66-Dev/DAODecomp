@@ -1,0 +1,80 @@
+#pragma once
+// Drafted by tools/gen_headers.py for CRoom: verify and fix; every line is from what matched files prove.
+// sizeof 0x380 (structs.csv / matched files), 0 virtual slots own, 19 overrides.
+#include "Math/SineFade.h"
+#include "IAreaLayout.h"
+#include <string>
+#include <stddef.h>
+namespace EC { class ChunkManager; }
+
+class CRoom : public IRoomLayout {
+public:
+    virtual ~CRoom();  // override slot 0, 0x005D3410
+    virtual bool IsLoaded();  // override slot 1, 0x004137C0
+    virtual bool LoadRml(void* arg1, void* arg2);  // override slot 3, 0x005D3750
+    virtual void Load(int index, void* layout, bool background);  // override slot 6, 0x005D2F00
+    virtual void SetState(int state, EC::ChunkManager* chunks, int unused);  // override slot 7, 0x005D31D0
+    virtual void Unload(void* layout, int arg2);  // override slot 8, 0x005D30E0
+    virtual int GetIndex();  // override slot 9, 0x005D33D0
+    virtual int* GetModelPlacements();  // override slot 10, 0x005D33F0
+    virtual int GetModelPlacementCount();  // override slot 11, 0x005D3400
+    virtual bool CanSeeRoom(int roomNumber);  // override slot 21, 0x005D22E0
+    virtual void SetSeen(int seen, bool immediate);  // override slot 22, 0x005D2210
+    virtual void UpdateDarkness(float seconds);  // override slot 23, 0x005D2DF0
+    virtual void Update(float seconds, void* layout);  // override slot 24, 0x005D2E60
+    virtual void* GetCollisionTreeForest();  // override slot 25, 0x004137B0
+    virtual void* GetPlainTreeForest();  // override slot 26, 0x004137B0
+    virtual float GetDarknessLevel();  // override slot 27, 0x005D33E0
+    virtual void SetFadeEnabled(bool lit);  // override slot 28, 0x005D2100
+    virtual void CountModelUses(void* counts);  // override slot 30, 0x005D3430
+    virtual void Show(bool shown);  // override slot 31, 0x005D2360
+    void ApplyDarknessLevel(float level);  // 0x005D2800
+    CRoom(int index, int roomNumber);  // 0x005D35C0
+    void DeleteObjectTasks();  // 0x005D2B20
+    void DiscardPendingObjects(void* layout);  // 0x005D2D60
+    void QueueObjectTasks();  // 0x005D2B80
+    bool SeesRoom(CRoom* otherRoom);  // 0x00A285D0
+    void SetModelHandle(unsigned int index, void* value);  // 0x005D1FA0
+    void StartDarknessFade(int seen, bool immediate);  // 0x005D2150
+    void TakeInObjects(EC::ChunkManager* layout);  // 0x005D2970
+    unsigned int ResetPendingObjects();  // 0x005D2880
+
+    char pad_0018[0xE8];  // +0x18 nothing proves a field here
+    int visibility;  // +0x100 structs.csv
+    char pad_0104[0x160];  // +0x104 nothing proves a field here
+    int loadState;  // +0x264 structs.csv
+    int requestedState;  // +0x268 structs.csv
+    char pad_026C[0x88];  // +0x26C nothing proves a field here
+    unsigned char fadeEnabled;  // +0x2F4 structs.csv
+    char pad_02F5[0x3];  // +0x2F5 nothing proves a field here
+    std::wstring rimName;  // +0x2F8 structs.csv
+    char pad_0314[0xC];  // +0x314 nothing proves a field here
+    int index;  // +0x320 structs.csv
+    int* modelHandles;  // +0x324 structs.csv
+    Math::SineFade darknessFade;  // +0x328 structs.csv
+    char pendingObjects[16];  // +0x348 structs.csv
+    char modelPlacements[12];  // +0x358 structs.csv
+    float darknessLevel;  // +0x364 structs.csv
+    unsigned char objectsPending;  // +0x368 structs.csv
+    char pad_0369[0x3];  // +0x369 nothing proves a field here
+    float appliedDarkness;  // +0x36C structs.csv
+    unsigned char shown;  // +0x370 structs.csv
+    unsigned char loadingInBackground;  // +0x371 structs.csv
+    char pad_0372[0xE];  // +0x372 to the end, nothing proves a field
+};
+typedef char CRoom_off_visibility[offsetof(CRoom, visibility) == 0x100 ? 1 : -1];
+typedef char CRoom_off_loadState[offsetof(CRoom, loadState) == 0x264 ? 1 : -1];
+typedef char CRoom_off_requestedState[offsetof(CRoom, requestedState) == 0x268 ? 1 : -1];
+typedef char CRoom_off_fadeEnabled[offsetof(CRoom, fadeEnabled) == 0x2F4 ? 1 : -1];
+typedef char CRoom_off_rimName[offsetof(CRoom, rimName) == 0x2F8 ? 1 : -1];
+typedef char CRoom_off_index[offsetof(CRoom, index) == 0x320 ? 1 : -1];
+typedef char CRoom_off_modelHandles[offsetof(CRoom, modelHandles) == 0x324 ? 1 : -1];
+typedef char CRoom_off_darknessFade[offsetof(CRoom, darknessFade) == 0x328 ? 1 : -1];
+typedef char CRoom_off_pendingObjects[offsetof(CRoom, pendingObjects) == 0x348 ? 1 : -1];
+typedef char CRoom_off_modelPlacements[offsetof(CRoom, modelPlacements) == 0x358 ? 1 : -1];
+typedef char CRoom_off_darknessLevel[offsetof(CRoom, darknessLevel) == 0x364 ? 1 : -1];
+typedef char CRoom_off_objectsPending[offsetof(CRoom, objectsPending) == 0x368 ? 1 : -1];
+typedef char CRoom_off_appliedDarkness[offsetof(CRoom, appliedDarkness) == 0x36C ? 1 : -1];
+typedef char CRoom_off_shown[offsetof(CRoom, shown) == 0x370 ? 1 : -1];
+typedef char CRoom_off_loadingInBackground[offsetof(CRoom, loadingInBackground) == 0x371 ? 1 : -1];
+typedef char CRoom_size[sizeof(CRoom) == 0x380 ? 1 : -1];

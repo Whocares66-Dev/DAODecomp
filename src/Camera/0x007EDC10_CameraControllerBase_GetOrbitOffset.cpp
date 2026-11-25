@@ -1,7 +1,4 @@
-class Vector3 {
-public:
-    static void* FromSpherical(void* out, float radius, float yaw, float pitch);
-};
+#include "Math/Vector3.h"
 
 class CameraRig {
 public:

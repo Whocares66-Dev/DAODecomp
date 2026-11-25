@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006B6F60 CCCreature::OnAnimEventProjectileLoad. Check: python tools/daocheck.py <this file>
 
 #include <xmmintrin.h>
@@ -22,7 +23,7 @@ class CCObject;
 // moving it onto include/CCCreature.h, CProjectile.h and the real SmartData::Attribute is the CCCreature cluster's
 // job (CCCreature.h lacks equipment +0xBE0, GetLookAt 0x0069E9D0, GetMainHandAttackRecord 0x006A0160, GetCastRecord
 // 0x006A0180, RaiseAbilityImpact 0x006AF430; the command is typed as a CCItem here).
-namespace SmartData { template<class T> class Attribute { public: int unk0[4]; T Get(); }; }
+
 class CClientExoApp {
 public:
     CCObject* GetObjectById(unsigned int);
@@ -258,7 +259,7 @@ LAB_709f:
     if (flags.type == 1) {
         ar = reinterpret_cast<AttackRecord*>(reinterpret_cast<AttackRecordList*>((char*)proj + 0x488)->Get(0));
         mh = GetMainHandAttackRecord();
-        ar->unk0 = mh[0];
+        ar->result = mh[0];
         ar->targetId = mh[1];
         ar->effectId = mh[2];
         mh2 = GetMainHandAttackRecord();

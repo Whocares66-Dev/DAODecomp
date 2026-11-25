@@ -1,9 +1,11 @@
 #include <windows.h>
 #include "CItem.h"  // verified class header (tools/adopt.py)
+#include "VC8StringOperations.h"
 
 // Access the verified string's small-buffer representation.
 __forceinline static const wchar_t* StringData(const std::wstring* s) {
-    return (unsigned int)s->pad[6] >= 8 ? (const wchar_t*)s->pad[1] : (const wchar_t*)&s->pad[1];
+    const int* pad = (const int*)s;
+    return (unsigned int)pad[6] >= 8 ? (const wchar_t*)pad[1] : (const wchar_t*)&pad[1];
 }
 
 namespace SmartData {
@@ -100,10 +102,9 @@ struct GuiItemRef {
     double value;
 };
 
-class GuiExternal {
-public:
-    static void GetItemAttributes(GuiMovie* movie, const GuiItemRef* ref);
-};
+namespace GuiExternal {
+void GetItemAttributes(GuiMovie* movie, const GuiItemRef* ref);
+}
 
 template <class T>
 __forceinline static T* At(void* base, int off) {

@@ -4,24 +4,10 @@
 #include "GUI/HideCharGenGUIMessage.h"
 #include "MessageRegistry.h"
 // The shared header supplies callback declarations, not registration members.
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
-
 
 #include "GUI/GUISystem.h"
-namespace GUI {
-
-class DragonAgeGUISystem : public DragonAgeGUISystemCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-    char pad0[0x1e0];
-    void RegisterHandler_HideCharGenGUIMessage();
-    bool HandleMessage_HideCharGenGUIMessage(const HideCharGenGUIMessage& message);
-};
-}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     GUI::HideCharGenGUIMessage,
@@ -37,8 +23,6 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 #include "IGUISystem.h"
 
 extern int DAT_00c33334;
-extern int DAT_00c335e0;
-extern int DAT_00c31624;
 
 // FUNCTION: 0x0060D150
 void GUI::DragonAgeGUISystem::RegisterHandler_HideCharGenGUIMessage() {
@@ -47,14 +31,6 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideCharGenGUIMessage() {
         DAT_00c33334 |= 1;
         GUI::HideCharGenGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((DAT_00c335e0 & 1) == 0) {
-        DAT_00c335e0 |= 1;
-        if ((DAT_00c31624 & 1) == 0) {
-            DAT_00c31624 |= 1;
-            GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
-        }
-        GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&GUI::HideCharGenGUIMessage::s_classInfo, (unsigned int)h);
 }

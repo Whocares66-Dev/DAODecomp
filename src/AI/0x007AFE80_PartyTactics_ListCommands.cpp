@@ -1,18 +1,11 @@
 // Candidate for 0x007AFE80 PartyTactics::ListCommands. Check: python tools/daocheck.py <this file>
 
+#include <vector>
+#include "GdaStore.h"
+#include "PartyTactics.h"
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T>
-class vector {
-public:
-    void push_back(const T& v);
-};
-}
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
+
 
 struct RulesData {
     int unk0;
@@ -21,16 +14,9 @@ struct RulesData {
 
 extern RulesData* g_rules;
 
-class PartyTactics {
-public:
-    static bool __cdecl ListAbilities(unsigned int creature, int target, int conditionBase, void* out);
-    static bool __cdecl ListModalAbilities(unsigned int creature, void* out);
-    static bool __cdecl ListItems(int target, std::vector<unsigned int>* out);
-    static bool __cdecl ListCommands(unsigned int creature, int target, int conditionBase, void* out);
-};
 
 // FUNCTION: 0x007AFE80
-bool __cdecl PartyTactics::ListCommands(unsigned int creature, int target, int conditionBase, void* out)
+bool PartyTactics::ListCommands(unsigned int creature, int target, int conditionBase, void* out)
 {
     bool local_1d = false;
     C2DASource* a = g_rules->gdaStore->FindTable(0x8d);

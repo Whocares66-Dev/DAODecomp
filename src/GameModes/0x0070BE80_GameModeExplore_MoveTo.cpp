@@ -6,10 +6,9 @@ using Math::Vector4f;
 
 class CCObject;
 
-class Orders {
-public:
-    static void OrderReceived(CCObject* param_1, unsigned param_2);
-};
+namespace Orders {
+void OrderReceived(CCObject* param_1, unsigned param_2);
+}
 
 class Creature {
 public:

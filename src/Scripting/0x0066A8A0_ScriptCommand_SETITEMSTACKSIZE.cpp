@@ -1,14 +1,9 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-    int unk;
-};
-}
+
 
 class CCItem {
 public:
@@ -129,7 +124,7 @@ public:
     virtual void vf114();
     virtual void SetStackSize(int);
     char pad0[0x5f0 - 4];
-    SmartData::Attribute stackSize;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stackSize;
     int GetMaxStackSize();
     bool IsStackable();
 };

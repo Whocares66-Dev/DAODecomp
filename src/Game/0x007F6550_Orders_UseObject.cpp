@@ -45,12 +45,11 @@ public:
     void RunEventScript(CScriptEvent*& ev);
 };
 
-class Orders {
-public:
-    static void OrderReceived(CCObject* param_1, unsigned param_2);
-    static void __stdcall Attack(int targetId, void* target);
-    static void __stdcall UseObject(int a, int b, unsigned short c);
-};
+namespace Orders {
+void OrderReceived(CCObject* param_1, unsigned param_2);
+void __stdcall Attack(int targetId, void* target);
+void __stdcall UseObject(int a, int b, unsigned short c);
+}
 
 // FUNCTION: 0x007F6550
 void __stdcall Orders::UseObject(int a, int b, unsigned short c)

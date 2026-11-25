@@ -1,10 +1,10 @@
+#include "ECBase/ECStaticArray.h"
+#include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <math.h>
 
-namespace ECBase {
-template<class T> class ECStaticArray { public: static T s_default; };
-}
+
 typedef Math::Vector4f Vec4f;
 
 struct __declspec(align(16)) Vec3a {
@@ -21,10 +21,6 @@ namespace Geometry {
 bool PointInPolygon2D(float* point, void* polygon);
 }
 
-class Vector3 {
-public:
-    static float __cdecl AngleBetweenRadians(void* a, void* b);
-};
 
 
 

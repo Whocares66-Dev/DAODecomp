@@ -1,13 +1,9 @@
+#include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace SmartData {
-class Attribute {
-public:
-    char pad0[0x10];
-    void* Get();
-};
-}
+
 
 class ModelObject;
 class CCObject {
@@ -35,25 +31,7 @@ public:
 #include <GUI/IPaperdollLister.h>
 
 void __cdecl _invalid_parameter_noinfo();
-namespace ECBase {
 
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* m_begin;
-    T* m_end;
-    T* m_cap;
-    unsigned Size() const { return m_begin == 0 ? 0 : m_end - m_begin; }
-    const T& At(unsigned i) const { if (!(i < Size())) _invalid_parameter_noinfo(); return m_begin[i]; }
-    const T& operator[](unsigned i) const
-    {
-        if (i < Size())
-            return At(i);
-        return s_default;
-    }
-    static T s_default;
-};
-}
 
 namespace GUI {
 class CharGenMorphConfig {
@@ -74,7 +52,7 @@ public:
     void LoadHeadPreset(float preset, bool refresh, bool queue);
 
     char pad0[0x5c];
-    SmartData::Attribute attr5c;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr5c;
     char pad6c[0x298 - 0x6c];
     float field298;
     char pad1[0x2d0 - 0x29c];

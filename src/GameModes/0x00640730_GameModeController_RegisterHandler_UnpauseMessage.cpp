@@ -1,54 +1,27 @@
-// Candidate for 0x00640730 GameModeController::RegisterHandler_UnpauseMessage.
-
 #include "MessageRegistry.h"
 #include "UnpauseMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeController.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-namespace Messages {
-class MessageReceiverStub {
-public:
-    virtual ~MessageReceiverStub();
-};
-class ObserverStub {
-public:
-    virtual ~ObserverStub();
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, UnpauseMessage, &GameModeController::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeController::*Callback)(const UnpauseMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeController::HandleMessage_UnpauseMessage;
 }
 
-
-class GameModeController : public Messages::MessageReceiverStub, public Messages::ObserverStub {
-public:
-    bool HandleMessage_UnpauseMessage(void* msg);
-    static void* StaticClassInfo();
-    void RegisterHandler_UnpauseMessage();
-};
-
-class UnpauseMessageHandler {
-public:
-    int* vptr;
-    int pad4;
-    bool (GameModeController::*fn)(void*);
-};
-
-extern unsigned int DAT_00C34674;
-extern unsigned int DAT_00C1D264;
-extern int DAT_00B0663C;
-
 // FUNCTION: 0x00640730
-void GameModeController::RegisterHandler_UnpauseMessage() {
-    UnpauseMessageHandler* h = (UnpauseMessageHandler*)::operator new(0x10);
-    if (h != 0) {
-        h->vptr = &DAT_00B0663C;
-        h->fn = &GameModeController::HandleMessage_UnpauseMessage;
-    } else {
-        h = 0;
-    }
-    if ((DAT_00C34674 & 1) == 0) {
-        DAT_00C34674 = DAT_00C34674 | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        UnpauseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&UnpauseMessage::s_classInfo, (unsigned int)h);
+void GameModeController::RegisterHandler_UnpauseMessage()
+{
+    Handler* h = new Handler();
+    if ((UnpauseMessage::GetType::s_guard & 1) == 0) {
+        UnpauseMessage::GetType::s_guard = UnpauseMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        UnpauseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&UnpauseMessage::s_classInfo, (unsigned int)h);
 }

@@ -35,7 +35,7 @@ int Commands::DeathblowEnd(void* command, void* object)
     if (command != 0 && object != 0) {
         CDataArrays* arr = *(CDataArrays**)((char*)command + 4);
         if (arr != 0) {
-            CCCreature* c = (CCCreature*)((CCObject*)object)->vf10();
+            CCCreature* c = (CCCreature*)((CCObject*)object)->GetCreature();
             if (c != 0) {
                 if (arr->GetFlag(1)) {
                     g_clientExoApp->gameModeController->cameraController->SetObjectFollowed(c->CGameObject_data.Get(), false);

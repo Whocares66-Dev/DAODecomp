@@ -1,14 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-};
-}
-
+#include "SmartData/Attribute.h"
 class CClientExoApp {
 public:
     void* LoadGameFromFile(void* path);
@@ -20,7 +10,7 @@ class SaveLoadProxy {
 public:
     static bool CanSaveOrLoad();
     char pad0[0xac];
-    SmartData::Attribute mode;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> mode;
     char pad1[0x16c - 0xac - 0x10];
     float keyFrameSeconds;
     bool HandleMessage_LoadExternalSaveMessage(int message);

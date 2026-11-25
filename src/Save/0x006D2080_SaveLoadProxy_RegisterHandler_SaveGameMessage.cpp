@@ -8,18 +8,10 @@
 
 #include "MessageRegistry.h"
 
-#define SaveLoadProxy SaveLoadProxy : public Messages::MessageReceiver, public Messages::Observer
-#define HandleMessage(arg) HandleMessage(arg); \
-    __if_exists(OnNotifierDestroyed) { __if_not_exists(StaticClassInfo) { \
-        bool HandleMessage_SaveGameMessage(const ::SaveGameMessage&); \
-        static void* StaticClassInfo(); \
-        void RegisterHandler_SaveGameMessage(); } }
+#include "SaveLoadProxy.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef HandleMessage
-#undef SaveLoadProxy
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
 
 // FUNCTION: 0x006D2080
 void SaveLoadProxy::RegisterHandler_SaveGameMessage()

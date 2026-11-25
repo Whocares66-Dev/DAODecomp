@@ -1,32 +1,12 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Candidate for 0x0076D350 GameModeFixed::GetCameraPose.
 #include <xmmintrin.h>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
-namespace SmartData {
-class AttributeBase2 {
-public:
-    virtual void vfB0();
-};
-class AttributeBase1 {
-public:
-    virtual void vfA0();
-};
-class Attribute : public AttributeBase1, public AttributeBase2 {
-public:
-    virtual void* GetOwner();
-};
 
-class SmartObject : public Messages::MessageObserver, public Attribute {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-    virtual void* GetOwner();
-};
-}
 
 class GameMode : public SmartData::SmartObject {
 public:

@@ -1,9 +1,4 @@
-namespace SmartData {
-struct Attribute {
-    void* Get();  // 0x0053CC40
-};
-}
-
+#include "SmartData/Attribute.h"
 struct PortraitSettings {
     int pad0[0x7C / 4];
     float expression;
@@ -11,7 +6,7 @@ struct PortraitSettings {
 
 struct Holder {
     int pad0[0x598 / 4];
-    SmartData::Attribute attr;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 namespace GUI {
@@ -19,7 +14,7 @@ namespace GUI {
 class GUIPaperdoll {
 public:
     int pad0[0x5C / 4];
-    SmartData::Attribute data;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> data;
     float GetPortraitExpression();
 };
 }

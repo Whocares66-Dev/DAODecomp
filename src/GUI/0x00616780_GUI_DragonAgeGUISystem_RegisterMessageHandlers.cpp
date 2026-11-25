@@ -1,56 +1,8 @@
+#include "GUI/DragonAgeGUISystem.h"
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    void RegisterHandler_InvokeCallbackMessage();
-    void RegisterHandler_HideGUIScreenMessage();
-    void RegisterHandler_PopGUIScreenMessage();
-    void RegisterHandler_PushGUIScreenMessage();
-    void RegisterHandler_SetFullScreenGUIMessage();
-    void RegisterHandler_ToggleMainInterfaceMessage();
-    void RegisterHandler_HideFullScreenGUIMessage();
-    void RegisterHandler_ToggleFullScreenGUIMessage();
-    void RegisterHandler_DisplayLastFullScreenGUIMessage();
-    void RegisterHandler_CycleFullScreenGUIRightMessage();
-    void RegisterHandler_CycleFullScreenGUILeftMessage();
-    void RegisterHandler_DisplayContextMenuMessage();
-    void RegisterHandler_HideContextMenuMessage();
-    void RegisterHandler_ShowInventoryGUIMessage();
-    void RegisterHandler_HideInventoryGUIMessage();
-    void RegisterHandler_ShowJournalGUIMessage();
-    void RegisterHandler_HideJournalGUIMessage();
-    void RegisterHandler_ShowCharGenGUIMessage();
-    void RegisterHandler_HideCharGenGUIMessage();
-    void RegisterHandler_ShowCraftingGUIMessage();
-    void RegisterHandler_HideCraftingGUIMessage();
-    void RegisterHandler_ShowContainerGUIMessage();
-    void RegisterHandler_HideContainerGUIMessage();
-    void RegisterHandler_UpdateFloatyLayerStageSizeMessage();
-    void RegisterHandler_GoToQuestMessage();
-    void RegisterHandler_GoToCodexMessage();
-    void RegisterHandler_GoToJournalPRCTabMessage();
-    void RegisterHandler_GoToItemMessage();
-    void RegisterHandler_GoToLevelUpMessage();
-    void RegisterHandler_GoToGuiWithFollowerMessage();
-    void RegisterHandler_GoToStoreMessage();
-    void RegisterHandler_GoToForumsMessage();
-    void RegisterHandler_GoToOnlineProfileMessage();
-    void RegisterHandler_GoToForgotPasswordMessage();
-    void RegisterHandler_ShowDialogBoxMessage();
-    void RegisterHandler_ShowItemSplitDialogMessage();
-    void RegisterHandler_SelectNextCharacterMessage();
-    void RegisterHandler_SelectPreviousCharacterMessage();
-    void RegisterHandler_SetSoundSetMessage();
-    void RegisterHandler_TestSoundSetMessage();
-    void RegisterHandler_StartDraggingMessage();
-    void RegisterHandler_StopDraggingMessage();
-    void RegisterHandler_DialogBoxClosedMessage();
-    void RegisterHandler_ForceInventoryRefreshMessage();
-    void RegisterMessageHandlers();
-};
-}
+
 
 // FUNCTION: 0x00616780
 void GUI::DragonAgeGUISystem::RegisterMessageHandlers()

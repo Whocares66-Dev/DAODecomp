@@ -1,4 +1,5 @@
 // Candidate for 0x005BFB40 ReverbChannelGroup_CreateGroupAndDSP.
+#include <string>
 #include <windows.h>
 
 #ifndef WIN32
@@ -8,14 +9,7 @@
 
 extern FMOD::System* g_fmodSystem;
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int unk0[7];
-};
-}
+
 class ReverbChannelGroup {
 public:
     FMOD::ChannelGroup* group;   // +0

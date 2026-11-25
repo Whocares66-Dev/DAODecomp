@@ -12,10 +12,9 @@ public:
     char pad8[0x20];
 };
 
-class LocalisedString {
-public:
-    static LocString __cdecl ReadGFF4(const void* base, int offset);
-};
+namespace LocalisedString {
+LocString __cdecl ReadGFF4(const void* base, int offset);
+}
 
 // FUNCTION: 0x0075BD30
 LocString __cdecl LocalisedString::ReadGFF4(const void* base, volatile int offset)

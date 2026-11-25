@@ -1,10 +1,5 @@
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    ~ECDynArray();
-};
-}
+#include "ECBase/ECDynArray.h"
+
 
 class CameraRig {
 public:

@@ -3,17 +3,8 @@
 #include "MessageRegistry.h"
 
 // Supply the registration declarations and the executable's name for this overload.
-#pragma push_macro("HandleMessage")
-#define HandleMessage(args) HandleMessage(args); \
-    bool HandleMessage_CommitOptionsMessage(args); \
-    static void* StaticClassInfo(); \
-    void RegisterHandler_CommitOptionsMessage(); \
-    __pragma(pop_macro("HandleMessage"))
-#pragma push_macro("HandleMessage")
-#undef HandleMessage
-#define CClientOptions CClientOptions; __pragma(pop_macro("HandleMessage")) class CClientOptions
+#include "CClientOptions.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef CClientOptions
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 

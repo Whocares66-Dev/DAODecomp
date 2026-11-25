@@ -1,16 +1,12 @@
+#include "SmartData/Attribute.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CCModule {
 public:
     char pad0[4];
-    SmartData::Attribute unk4;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> unk4;
 };
 
 class AIMaster {

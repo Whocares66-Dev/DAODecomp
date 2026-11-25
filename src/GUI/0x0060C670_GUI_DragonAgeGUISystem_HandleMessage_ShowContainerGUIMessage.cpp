@@ -1,13 +1,7 @@
+#include "GUI/DragonAgeGUISystem.h"
 #include "GUI/ShowInventoryGUIMessage.h"  // verified class header (tools/adopt.py)
 
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    int pad0[0x1f4 / 4];
-    bool HandleMessage_ShowInventoryGUIMessage(void* message);
-    bool HandleMessage_ShowContainerGUIMessage(void* message);
-};
-}
+
 
 struct ShowContainerGUIMessageData {
     int vf0;

@@ -1,14 +1,10 @@
+#include "SmartData/Attribute.h"
 #include "Math/Vector4f.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
 struct Vec4 { float x, y, z, w; };
 
-namespace SmartData {
-struct Attribute {
-    int pad[4];
-    unsigned int Get();
-};
-}
+
 
 struct VfxManager {
     static VfxManager* __cdecl Get();
@@ -84,7 +80,7 @@ extern CClientExoApp* g_clientExoApp;
 
 struct CCObject {
     char pad0[4];
-    SmartData::Attribute field4;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field4;
     char pad1[0x70 - 4 - 0x10];
     ObjectAnimationInterface fx;
 

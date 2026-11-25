@@ -15,10 +15,9 @@ public:
     float StopClipTravelLeft();
 };
 
-class SubActions {
-public:
-    static bool WithinBand(const Vec4f* a, const Vec4f* b, float p3, float p4);
-};
+namespace SubActions {
+bool WithinBand(const Vec4f* a, const Vec4f* b, float p3, float p4);
+}
 
 extern float DAT_00b21168;
 extern float DAT_00c0f6bc;

@@ -1,59 +1,23 @@
-#include "Messages/GameMessage.h"
-// Candidate for 0x006404F0 GameModeController::RegisterHandler_GameMessage.
-
-// The registry header's legacy Messages facade is not the message namespace.
-
 #include "MessageRegistry.h"
-#include "Messages/Private/MessageHandler.h"
-// Keep the header's overload-only receiver description distinct from the
-// controller declaration needed by this registration implementation.
-#define GameModeController GameModeControllerReceiverDeclaration
+#include "Messages/GameMessage.h"
+#include "Messages/Message.h"
+#include "GameModeController.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameModeController
 
-
-using Messages::ClassInfo;
-
-namespace Messages {
-namespace Private {
-inline MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Messages::GameMessage, &GameModeController::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeController::*Callback)(const Messages::GameMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeController::HandleMessage_GameMessage;
 }
-}
-
-class GameModeController {
-public:
-    GameModeController(const GameModeController& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~GameModeController();
-    bool HandleMessage_GameMessage(const Messages::GameMessage& msg);
-    static void* StaticClassInfo();
-    void RegisterHandler_GameMessage();
-    char pad0[0xd8 - 4];
-};
 
 // FUNCTION: 0x006404F0
-void GameModeController::RegisterHandler_GameMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Messages::GameMessage, &GameModeController::HandleMessage_GameMessage> Handler;
-    Handler* h = (Handler*)::operator new(0x10);
-    if (h != 0) {
-        h->Handler::MemberFunctionMessageHandler();
-        struct HandlerTarget {
-            void* fn;
-            int adj;
-        } v;
-        bool (GameModeController::*pm)(const Messages::GameMessage&) = &GameModeController::HandleMessage_GameMessage;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        *(HandlerTarget*)&h->handlerFn = v;
-    } else {
-        h = 0;
-    }
+void GameModeController::RegisterHandler_GameMessage()
+{
+    Handler* h = new Handler();
     if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-        Messages::GameMessage::GetType::s_guard |= 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&Messages::GameMessage::s_classInfo, (unsigned int)h);
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&Messages::GameMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,3 +1,4 @@
+#include <vector>
 namespace Animation {
 namespace AnimationTreeBuilder {
 
@@ -11,19 +12,7 @@ struct Node {
 }
 }
 
-namespace std {
-template <class T>
-struct vector {
-    int unk0;
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void resize(unsigned int n, T v);
-};
-}
+
 
 namespace Animation {
 namespace AnimationTreeBuilder {

@@ -1,12 +1,9 @@
+#include "GraphicsStructures/Object.h"
 #include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
 #include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
 namespace GraphicsStructures {
-class Object {
-public:
-	void ReleaseTrackRow(unsigned int slot);
-};
 
 class IFootprint {
 public:

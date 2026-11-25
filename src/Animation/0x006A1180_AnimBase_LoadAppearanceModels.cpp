@@ -1,8 +1,4 @@
-class AnimModelLods {
-public:
-    char pad0[4];
-    void* field4;
-};
+#include "AnimModelLods.h"
 
 class AppearanceData {
 public:
@@ -42,7 +38,7 @@ bool AnimBase::LoadAppearanceModels(void* animBase, void* nameList, int mask, in
         if (ap->a5a == ap->a58) {
             g = KeyedEntryList::TakeByKey(mask, &blk.key);
         } else {
-            KeyedEntryList::Replace(mask, self->modelLods->field4, self->ownerLodLevel);
+            KeyedEntryList::Replace(mask, self->modelLods->currentModel, self->ownerLodLevel);
         }
     }
     blk.v1 = 0.0f;

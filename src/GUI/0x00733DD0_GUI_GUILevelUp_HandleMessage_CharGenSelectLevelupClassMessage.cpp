@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x00733DD0 GUI::GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage.
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class AIMaster {
 public:
@@ -15,7 +11,7 @@ public:
 class CCModule {
 public:
     int pad0;
-    SmartData::Attribute field_0x4;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x4;
 };
 
 class CClientExoApp {

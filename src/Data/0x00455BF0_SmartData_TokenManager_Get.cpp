@@ -1,14 +1,5 @@
-
-namespace SmartData {
-class TokenManager {
-public:
-    TokenManager();
-    int unk0;
-    int pad0[(0xa8 - 4) / 4];
-    static TokenManager* Get();
-};
-}
-
+#include "SmartData/Attribute.h"
+#include "SmartData/TokenManager.h"
 extern SmartData::TokenManager* g_tokenManager;
 
 // FUNCTION: 0x00455BF0

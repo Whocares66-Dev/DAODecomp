@@ -1,3 +1,7 @@
+#include "CCCreatureStats.h"
+#include "CClientExoApp.h"
+#include "CCCreature.h"
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A72E0 CCCreature::HandleMessage_DropItemMessage.
 
 // Supply the missing static member alongside the shared ItemLocation declaration.
@@ -8,32 +12,13 @@ struct ItemDestructionView {
     virtual ~ItemDestructionView();
 };
 
-class CCCreatureStats {
-public:
-    void UpdateQuickbarUsable();
-};
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
 
-class CClientExoApp {
-public:
-    void* GetItemById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 extern int g_inventoryFlags;
 
-class CCCreature {
-public:
-    char pad0[0x7C4];
-    SmartData::Attribute stats;   // 0x7C4
-    bool HandleMessage_DropItemMessage(unsigned int* msg);
-};
 
 class InventoryFlagsScope {
 public:

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006B1600 CCCreature::ControllerOverlaps.
 
 #include <xmmintrin.h>
@@ -6,13 +7,7 @@
 // out of line, as the exe calls them
 namespace std { template<> void vector<void*>::push_back(void* const& value); template<> void vector<void*>::_Tidy() throw(); }
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    void* Get();
-};
-}
+
 
 class PhysicsScene {
 public:
@@ -108,7 +103,7 @@ public:
     virtual void vf39();
     virtual int GetArea();
 
-    SmartData::Attribute attr4;      // 0x004
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;      // 0x004
     char pad0[0x770 - 0x14];
     void* physicsController;         // 0x770
     char pad1[0x784 - 0x774];

@@ -1,11 +1,7 @@
+#include "AnimModelLods.h"
 #include "CCObject.h"
 // Candidate for 0x006958D0 CCObject::GetModelObject.
 
-class AnimModelLods {
-public:
-    int pad0;
-    void* currentModel;
-};
 
 #include "AnimBase.h"
 

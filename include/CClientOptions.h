@@ -41,9 +41,9 @@ public:
     void CopyToSaved(bool rebuildVideoModes);  // 0x005E4880
     float GetGamma();                          // 0x005DDB00
     ECBase::ECString& GetStartupMovie(unsigned int index);  // 0x006DBFE0
-    bool HandleMessage_CommitOptionsMessage(CommitOptionsMessage*);  // 0x005E6B60
-    bool HandleMessage_RestoreDefaultsMessage(RestoreDefaultsMessage* msg);  // 0x005E61A0
-    bool HandleMessage_SetClientOptionMessage(SetClientOptionMessage* msg);  // 0x005DE180
+    bool HandleMessage_CommitOptionsMessage(const ::CommitOptionsMessage& message);  // 0x005E6B60
+    bool HandleMessage_RestoreDefaultsMessage(const ::RestoreDefaultsMessage& message);  // 0x005E61A0
+    bool HandleMessage_SetClientOptionMessage(const ::SetClientOptionMessage& message);  // 0x005DE180
     void LoadFromDragonAgeIni();               // 0x005E6600
     void RegisterHandler_CommitOptionsMessage();       // 0x005E7BF0
     void RegisterHandler_RestoreDefaultsMessage();     // 0x005E6200
@@ -141,4 +141,11 @@ public:
     ECBase::ECDynArray<int> anisotropicLevels;  // +0x91C
     SmartData::Attribute<int> anisotropicIndex;  // +0x92C: "AnisotropicIndex"
     bool unk93C;                               // +0x93C
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
+    // registrations in the sources use the library-named HandleMessage_<Message> members.
+public:
+    bool HandleMessage(const ::CommitOptionsMessage& message);
+    bool HandleMessage(const ::RestoreDefaultsMessage& message);
+    bool HandleMessage(const ::SetClientOptionMessage& message);
 };

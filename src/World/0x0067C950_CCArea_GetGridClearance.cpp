@@ -1,9 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-struct Attribute {
-    int Get();
-};
-}
+
 
 namespace Pathfinding {
 
@@ -26,7 +23,7 @@ public:
 float CCArea::GetGridClearance(int unused)
 {
     int areaId;
-    areaId = ((SmartData::Attribute*)((char*)this + 4))->Get();
+    areaId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4))->Get();
     Pathfinding::World* world = g_clientExoApp->pathfindingWorld;
     return world->GetClearance(&areaId);
 }

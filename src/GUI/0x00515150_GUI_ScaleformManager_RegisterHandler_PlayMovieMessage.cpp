@@ -3,27 +3,13 @@
 #include "Messages/Private/MessageHandler.h"
 #include "PlayMovieMessage.h"
 // The shared header describes only the receiver's callback overloads.
-#define ScaleformManager ScaleformManagerCallbacks
+#include "GUI/ScaleformManager.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef ScaleformManager
 
 namespace GUI {
-class __single_inheritance ScaleformManager : public ScaleformManagerCallbacks {
-public:
-    char pad0[0x204];
-    virtual int* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~ScaleformManager();
-    bool HandleMessage_PlayMovieMessage(const PlayMovieMessage& message);
-    void RegisterHandler_PlayMovieMessage();
-    static Messages::ClassInfo s_classInfo;
-};
-Messages::ClassInfo ScaleformManager::s_classInfo;
+
 }
 
-extern int DAT_00C3139C;
 Messages::ClassInfo PlayMovieMessage::s_classInfo;
 unsigned int PlayMovieMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -46,13 +32,9 @@ void GUI::ScaleformManager::RegisterHandler_PlayMovieMessage()
         PlayMovieMessage::GetType::s_guard |= 1;
         PlayMovieMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((DAT_00C3139C & 1) == 0) {
-        DAT_00C3139C |= 1;
-        s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
-    }
     reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo.id),
-        reinterpret_cast<unsigned int*>(&PlayMovieMessage::s_classInfo.id),
+        (unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&PlayMovieMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
 }
 

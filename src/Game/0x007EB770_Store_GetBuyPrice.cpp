@@ -1,27 +1,17 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-};
-}
-
+#include "SmartData/Attribute.h"
 class StoreItem {
 public:
     char pad0[0x5a8];
-    SmartData::Attribute cost;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> cost;
     char pad1[8];
-    SmartData::Attribute sellFlag;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> sellFlag;
 };
 
 class Store {
 public:
     char pad0[0x454];
-    SmartData::Attribute markUp;
-    SmartData::Attribute markDown;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> markUp;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> markDown;
     int GetBuyPrice(StoreItem* item, int count);
 };
 

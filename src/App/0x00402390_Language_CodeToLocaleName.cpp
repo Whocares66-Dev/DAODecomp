@@ -1,7 +1,9 @@
 #include "ECBase/ECString.h"
 
 using ECBase::ECString;
-class Language { public: static ECString __stdcall CodeToLocaleName(const ECString&); };
+namespace Language {
+ECString __stdcall CodeToLocaleName(const ECString&);
+}
 
 // Storage for a temporary created by the game's null-terminated narrow
 // constructor (distinct from the counted constructor in ECString.h).

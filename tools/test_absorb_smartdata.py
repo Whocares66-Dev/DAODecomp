@@ -20,7 +20,12 @@ class T(unittest.TestCase):
 
     def test_ecbase_standins(self):
         t = 'namespace ECBase {\ntemplate<class K> struct ECHashParams { };\n}\nnamespace ECBase { class ECString {}; }\n'
-        self.assertEqual(A.strip_ecbase_standins(t), '\nnamespace ECBase { class ECString {}; }\n')
+        self.assertEqual(A.strip_ecbase_standins(t), '#include "ECBase/ECHashMap.h"\n#include "ECBase/ECString.h"\n\n\n')
+        self.assertEqual(A.strip_ecbase_standins('namespace Mine { class X {}; }\n'), 'namespace Mine { class X {}; }\n')
+
+    def test_private_stub(self):
+        t = 'class Stub {\npublic:\n    int a();\n};\nint x;\n'
+        self.assertEqual(A.strip_private_stub(t), '#include "Stub.h"\nint x;\n')
 
     def test_tidy(self):
         self.assertEqual(A.tidy('A<B<C>>'), 'A<B<C> >')

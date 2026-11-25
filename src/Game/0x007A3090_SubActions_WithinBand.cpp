@@ -3,10 +3,9 @@
 
 __declspec(align(16)) struct Vec4f { float x, y, z, w; };
 
-class SubActions {
-public:
-    static int WithinBand(const Vec4f* a, const Vec4f* b, float p3, float p4);
-};
+namespace SubActions {
+int WithinBand(const Vec4f* a, const Vec4f* b, float p3, float p4);
+}
 
 // FUNCTION: 0x007A3090
 int SubActions::WithinBand(const Vec4f* a, const Vec4f* b, float p3, float p4)

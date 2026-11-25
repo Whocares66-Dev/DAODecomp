@@ -1,18 +1,14 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CCCreature {
 public:
     int pad0[0x1f1];
-    SmartData::Attribute stats;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;
     float GetWeaponCombatRating(int hand);
     int GetWeaponBaseDamage(int hand);
     float GetHandWeaponStrengthModifier(int hand);

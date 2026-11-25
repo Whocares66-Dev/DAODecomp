@@ -1,16 +1,8 @@
 // Candidate for 0x00517BF0 GUI::ScaleformManager::GetClassInfo. Check: python tools/daocheck.py <this file>
 
+#include "GUI/ScaleformManager.h"
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-namespace GUI {
-class ScaleformManager : public Messages::MessageReceiver {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~ScaleformManager();
-};
-}
+
 
 extern int DAT_00C3139C;
 extern int DAT_00BF64F0;

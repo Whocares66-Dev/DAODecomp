@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A8D60 CCCreature::IsStillPerceived.
 
 #include <xmmintrin.h>
@@ -19,13 +20,7 @@ public:
     float perceptionRange;  // 0x68
 };
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    int pad[4];
-    T Get();
-};
-}
+
 
 class CCCreature;
 

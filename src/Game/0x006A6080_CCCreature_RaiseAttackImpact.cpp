@@ -1,12 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A6080 CCCreature::RaiseAttackImpact. Check: python tools/daocheck.py <this file>
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int pad[4];
-};
-}
+
 
 class CCItem {
 public:
@@ -46,9 +41,9 @@ public:
 class CCCreature {
 public:
     int pad0;
-    SmartData::Attribute attr4;       // 0x004
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;       // 0x004
     char pad1[0xBE0 - 0x14];
-    SmartData::Attribute equipment;   // 0xBE0
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> equipment;   // 0xBE0
     bool SwingIsMainHand(void* event);
     void RaiseAttackImpact(void* swing, void* impact);
 };

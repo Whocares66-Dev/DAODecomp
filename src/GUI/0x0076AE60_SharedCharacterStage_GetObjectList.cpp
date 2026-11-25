@@ -1,11 +1,5 @@
-namespace std {
-template<class T> struct vector {
-    vector() throw();
-    vector(const vector& other) throw();
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include <vector>
+
 
 class SharedCharacterStage {
 public:

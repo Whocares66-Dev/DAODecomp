@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0079ACF0 CCTrigger::RemoveFromArea.
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class Core {
 public:
@@ -31,7 +27,7 @@ public:
 
 class CCTrigger : public CCObject {
 public:
-    SmartData::Attribute attr;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
     void RemoveFromArea();
 };
 

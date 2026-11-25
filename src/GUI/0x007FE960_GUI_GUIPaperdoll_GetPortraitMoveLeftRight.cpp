@@ -1,23 +1,17 @@
-namespace SmartData {
-struct Attribute;
-}
+#include "SmartData/Attribute.h"
 struct PortraitData {
     int pad0[0x64 / 4];
     float moveLeftRight;
 };
 struct PortraitSettings {
     int pad0[0x598 / 4];
-    SmartData::Attribute* dummy;
+    SmartData::Attribute<PortraitSettings*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* dummy;
 };
-namespace SmartData {
-struct Attribute {
-    PortraitSettings* Get();
-};
-}
+
 struct Holder;
 struct Settings2 {
     int pad0[0x598 / 4];
-    SmartData::Attribute portrait;
+    SmartData::Attribute<PortraitSettings*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> portrait;
 };
 struct PortraitAttr {
     PortraitData* Get();

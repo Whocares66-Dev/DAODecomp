@@ -29,10 +29,9 @@ public:
 };
 
 namespace ECFileAccess {
-class Aliases {
-public:
-    static unsigned int Get();
-};
+namespace Aliases {
+unsigned int Get();
+}
 }
 
 namespace Gff4 {

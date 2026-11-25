@@ -1,13 +1,8 @@
+#include "SmartData/Attribute.h"
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 class CCParty;
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-    int unk0;
-};
-}
+
 
 class ItemRepository {
 public:
@@ -53,7 +48,7 @@ void CCPlaceable::OnItemRemoved(void* item)
     inventory.vf24();
     CCParty* party = g_clientExoApp->GetParty();
     if (party != 0) {
-        unsigned int itemId = ((SmartData::Attribute*)((char*)item + 4))->Get();
+        unsigned int itemId = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)item + 4))->Get();
         party->ForgetStoredItem(itemId);
     }
     ((CCPlaceable*)((char*)this - 0x440))->HandleEmptiedContainer();

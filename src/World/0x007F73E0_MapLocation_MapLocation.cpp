@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Candidate for 0x007F73E0 MapLocation::~MapLocation.
 
 #include "MapLocationConnection.h"  // verified class header (tools/adopt.py)
@@ -8,10 +10,8 @@
 // Preserve engine method names after the Windows SDK included by ECString.
 #undef GetClassInfo
 #undef RegisterClass
-namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
-namespace SmartData {
-class IAttribute; class NoMemberLookup; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
-}
+
+
 
 struct TlkString {
     int pad[10];
@@ -19,14 +19,7 @@ struct TlkString {
 
 
 
-namespace SmartData {
-#define ATTR(T) template<> class Attribute<T, NoMemberLookup, InternalStorage, ObserverNotification> { public: virtual void vf00(); T Get(); void* observableVftable; void* observers; T value; ~Attribute(); };
-ATTR(float)
-ATTR(TlkString)
-ATTR(ECBase::ECString)
-ATTR(bool)
-#undef ATTR
-}
+
 
 #include "Stub.h"
 
@@ -49,28 +42,14 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-namespace SmartData {
-template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    virtual void FindMember();
-};
-}
+
 
 class Base38 {
 public:
     virtual void vf00();
 };
 
-namespace SmartData {
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Base38 {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-    int pad[0x34 / 4];
-};
-}
+
 
 class MapLocation : public CGameObject, public SmartData::SmartObject {
 public:

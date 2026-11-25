@@ -12,10 +12,9 @@ public:
 }
 }
 
-class FacialAnimation {
-public:
-    static void * __cdecl CreateFxActorInstance(void *actor);
-};
+namespace FacialAnimation {
+void * __cdecl CreateFxActorInstance(void *actor);
+}
 
 // FUNCTION: 0x0084E7A0
 void * __cdecl FacialAnimation::CreateFxActorInstance(void *actor)

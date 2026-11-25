@@ -80,7 +80,10 @@ extern Multithreading::SynchSafePointer<Graphics::MaterialShader> g_binkNoAlphaP
 extern int DAT_00c2c088[4];
 extern "C" void _invalid_parameter_noinfo();
 void __cdecl operator delete(void*);
-class BinkVideo { public: static void CreateDrawResources(Graphics::GraphicsDriver*,unsigned,unsigned); static int s_noAlphaPsYplane,s_noAlphaPsCrplane,s_noAlphaPsCbplane,s_noAlphaPsAlpha,s_alphaPsYplane,s_alphaPsCrplane,s_alphaPsCbplane,s_alphaPsAplane,s_alphaPsAlpha; };
+namespace BinkVideo {
+void CreateDrawResources(Graphics::GraphicsDriver*,unsigned,unsigned);
+extern int s_noAlphaPsYplane,s_noAlphaPsCrplane,s_noAlphaPsCbplane,s_noAlphaPsAlpha,s_alphaPsYplane,s_alphaPsCrplane,s_alphaPsCbplane,s_alphaPsAplane,s_alphaPsAlpha;
+}
 typedef int (__thiscall *CreateStream)(void*,int,int,int,int,int,int);
 typedef int (__thiscall *CreateBatch)(void*,void*,int,int,int,void*,int);
 typedef int (__thiscall *GetParam)(void*,void*,std::string*);

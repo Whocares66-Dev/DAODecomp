@@ -1,13 +1,7 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-template <class T>
-class Attribute {
-public:
-    T Get();
-    int pad[4];
-};
-}
+
 
 namespace EC {
 

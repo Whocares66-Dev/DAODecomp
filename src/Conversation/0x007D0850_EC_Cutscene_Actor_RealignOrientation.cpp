@@ -1,14 +1,10 @@
+#include "CutscenePlayer.h"
 #include <math.h>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 __forceinline float RoundFloat(volatile float x) { return x; }
 
 namespace EC {
 namespace Cutscene {
-class CutscenePlayer {
-public:
-    char pad0[0x11e];
-    bool field_0x11e;
-};
 
 class Actor {
 public:

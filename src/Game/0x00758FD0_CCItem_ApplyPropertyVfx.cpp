@@ -1,15 +1,10 @@
+#include "SmartData/Attribute.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 // Local declaration supplement until the shared CGameEffect declaration includes
 // the static object-ID helper (0x0079F410). SetCreator itself is unchanged.
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    unsigned int Get();
-};
-}
+
 
 extern CRules* g_rules;
 
@@ -29,7 +24,7 @@ extern CClientExoApp* g_clientExoApp;
 class CCItem {
 public:
     int pad0;
-    SmartData::Attribute attr4;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     char pad1[0x70 - 0x14];
     char effects[sizeof(SEffectsHolder)]; // embedded abstract base subobject
     char pad2[0x464 - 0x70 - sizeof(SEffectsHolder)];

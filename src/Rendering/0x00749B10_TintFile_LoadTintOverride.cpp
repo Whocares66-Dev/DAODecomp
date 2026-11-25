@@ -4,11 +4,10 @@ namespace TintBlock {
     void CopyColors();
 }
 
-class TintFile {
-public:
-    static bool __stdcall LoadFromGdaRowAndMerge(void* out, int row, int tableId, void* mergeFn);
-    static bool __stdcall LoadTintOverride(void* out, int row);
-};
+namespace TintFile {
+bool __stdcall LoadFromGdaRowAndMerge(void* out, int row, int tableId, void* mergeFn);
+bool __stdcall LoadTintOverride(void* out, int row);
+}
 
 // FUNCTION: 0x00749B10
 bool __stdcall TintFile::LoadTintOverride(void* out, int row)

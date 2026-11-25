@@ -4,8 +4,12 @@
 // GameMode::Clone 0x0064D3A0), vftable 0x00B06DE4 with 30 slots. The derived modes are 0x700 bytes.
 #include "SmartData/SmartObject.h"
 class CameraRig;
+class NextPageMessage;
+class PrevPageMessage;
 class GameMode : public SmartData::SmartObject {
 public:
+    static Messages::ClassInfo s_classInfo;
+    static Messages::ClassInfo* StaticClassInfo() throw();  // 0x0064CAF0
     virtual Messages::ClassInfo* GetClassInfo();   // slot 0, 0x0064D2E0
     virtual void* Clone();                          // slot 1, 0x0064D3A0
     virtual int RegisterClass();                    // slot 2, 0x0064D410
@@ -45,7 +49,6 @@ public:
     void RegisterHandler_PrevPageMessage();         // 0x00694A60
     static void ResetTimeInModes();                 // 0x00694340
     static void SendTimeInModesTelemetry();         // 0x00694390
-    static void* StaticClassInfo();                 // 0x0064CAF0
     void UpdateIdleCursor(float dt);                // 0x00694880
 
     CameraRig* cameraRig;            // +0x58
@@ -63,5 +66,11 @@ public:
     int lastAxisY;                   // +0x7C
     char field_0x80;                 // +0x80
     char pad_0081[3];
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
+    // registrations in the sources use the library-named HandleMessage_<Message> members.
+public:
+    bool HandleMessage(const ::NextPageMessage& message);
+    bool HandleMessage(const ::PrevPageMessage& message);
 };
 typedef char GameMode_size_check[sizeof(GameMode) == 0x84 ? 1 : -1];

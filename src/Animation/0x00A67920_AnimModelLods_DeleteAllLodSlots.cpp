@@ -1,12 +1,6 @@
+#include "AnimModelLods.h"
 #include "AnimModelLod.h"  // verified class header (tools/adopt.py)
 
-
-class AnimModelLods {
-public:
-    char pad0[0xb8];
-    AnimModelLod* lodSlots[4];
-    void DeleteAllLodSlots();
-};
 
 // FUNCTION: 0x00A67920
 void AnimModelLods::DeleteAllLodSlots()

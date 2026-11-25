@@ -16,10 +16,9 @@ public:
 };
 }
 
-class FloatyLayer {
-public:
-    static GUI::GUIFloatyLayer* Get();
-};
+namespace FloatyLayer {
+GUI::GUIFloatyLayer* Get();
+}
 
 
 

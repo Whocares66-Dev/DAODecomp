@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include <vector>
 // Keep the legacy observer container and the consolidated observer distinct.
 #include "Messages/Observer.h"
@@ -15,32 +17,7 @@ extern void* DAT_00BF3FB8;
 extern char DAT_00BF3FB4[];
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace SmartData {
-class AttrA {
-public:
-    virtual void* GetOwner();
-    virtual ~AttrA();
-};
 
-class AttrB {
-public:
-    virtual ~AttrB();
-};
-
-class Attribute : public AttrA, public AttrB {
-public:
-    virtual ~Attribute();
-    int unk8;
-};
-
-class SmartObject : public Messages::MessageObserver, public Attribute {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-};
-}
 
 class PRCGUIShared : public SmartData::SmartObject {
 public:

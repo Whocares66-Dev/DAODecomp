@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A5B70 CCCreature::OnAnimEventWeaponBlocked.
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 #include "Stub.h"
 
@@ -32,7 +28,7 @@ public:
 class CCCreature {
 public:
     int pad0;
-    SmartData::Attribute attr;   // 0x004
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;   // 0x004
     bool OnAnimEventWeaponBlocked(void* event);
 };
 

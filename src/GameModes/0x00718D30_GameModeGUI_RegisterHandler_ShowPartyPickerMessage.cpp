@@ -4,6 +4,7 @@
 #include "ShowPartyPickerMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
+#include "GameMode.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -28,7 +29,7 @@ public:
 class GameModeGUI : public GameMode {
 public:
     GameModeGUI(const GameModeGUI& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual ~GameModeGUI();
     void RegisterHandler_ShowPartyPickerMessage();

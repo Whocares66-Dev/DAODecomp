@@ -1,15 +1,11 @@
+#include "SmartData/Attribute.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class ObjProp {
 public:
@@ -68,7 +64,7 @@ public:
     virtual void vslot0C();
     virtual CClientObject* vslot10();
     int pad0[0x7c0 / 4];
-    SmartData::Attribute attr;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 class CClientExoApp {

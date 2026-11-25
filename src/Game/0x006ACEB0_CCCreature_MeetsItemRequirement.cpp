@@ -1,3 +1,5 @@
+#include "CreatureProperties.h"
+#include "CCCreatureStats.h"
 #include "CCItem.h"
 class CCItem;
 class CCParty;
@@ -6,18 +8,10 @@ class CCCreatureStats;
 class CreatureProperties;
 
 
-class CreatureProperties {
-public:
-    float GetTotal(int prop);
-};
 
 #include "CCParty.h"
 
 
-class CCCreatureStats {
-public:
-    char pad0[0x190];
-};
 
 
 #include "CCCreature.h"

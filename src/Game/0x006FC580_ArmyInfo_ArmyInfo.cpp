@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Candidate for 0x006FC580 ArmyInfo::~ArmyInfo.
 
 #include "Messages/MessageObserver.h"
@@ -6,46 +8,9 @@
 
 template<> std::basic_string<wchar_t>::~basic_string();
 
-namespace ECBase {
-template<class K, class V, class P> struct ECHashMap { int pad[4]; };
-template<class K> struct ECHashParams { };
-}
 
-namespace SmartData {
-class IAttribute;
-struct NoMemberLookup { };
-struct NamedMemberLookup { };
-struct InternalStorage { };
-struct ObserverNotification { };
 
-class AttrSub {
-public:
-    virtual ~AttrSub();
-};
 
-class AttrBase {
-public:
-    virtual void* FindMember();
-};
-
-template<class A, class B, class C, class D>
-class Attribute : public AttrBase, public AttrSub {
-public:
-    virtual void* FindMember();
-    int pad[2];
-    virtual ~Attribute();
-};
-
-typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> SmartAttribute;
-
-class SmartObject : public Messages::MessageObserver, public SmartAttribute {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-};
-}
 
 class ArmyInfo : public SmartData::SmartObject {
 public:

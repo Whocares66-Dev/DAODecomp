@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 #include "../../include/OffscreenIndicatorFloaty.h"
 
 __declspec(noinline) Floaty::Floaty() { }
@@ -58,12 +59,6 @@ public:
     CameraControllerExplore* cameraController;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-    int GetGameMode();
-};
 
 extern CClientExoApp* g_clientExoApp;
 

@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Candidate for 0x00640C60 GameModeController::TakeRequest.
 #include "GameModeRequest.h"
 #include "Messages/MessageObserver.h"
@@ -30,24 +32,7 @@ public:
     virtual bool IsInterruptible();
 };
 
-namespace SmartData {
-class AttrSub1 {
-public:
-    virtual ~AttrSub1() {}
-};
-class AttrSub2 {
-public:
-    virtual ~AttrSub2() {}
-};
-class AttrBase : public AttrSub1, public AttrSub2 {
-public:
-    char pad[0x3c - 8];
-};
-class SmartObject : public Messages::MessageObserver, public AttrBase {
-public:
-    SmartObject(const SmartObject& other);
-};
-}
+
 
 class CameraRig;
 class CameraControllerExplore;

@@ -1,12 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
-namespace SmartData {
-template <class T>
-class Attribute {
-public:
-    T Get();
-    int pad[4];
-};
-}
+
 
 class AIMaster {
 public:

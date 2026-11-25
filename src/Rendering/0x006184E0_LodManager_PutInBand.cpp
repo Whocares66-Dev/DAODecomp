@@ -1,12 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "LodBand.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    char pad0[0xc];
-    int unkC;
-    int Get();
-};
-}
+
 
 #include "AnimBase.h"
 
@@ -132,7 +126,7 @@ public:
     virtual void vf144(int band);
     virtual void vf148();
     virtual void vf14c();
-    SmartData::Attribute attr;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
     char pad0[0x70 - 0x14];
     LodComponent model;
     char pad1[0x244 - 0x74];

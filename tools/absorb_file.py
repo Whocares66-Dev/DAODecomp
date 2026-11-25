@@ -34,6 +34,7 @@ import daocheck as D  # noqa: E402
 
 REPO = Path(D.daodb.REPO).resolve()
 INCLUDE = REPO / 'include'
+CRLF, LF = chr(13) + chr(10), chr(10)
 CNW = getattr(subprocess, 'CREATE_NO_WINDOW', 0) | getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
 
 DIRTY = re.compile(r'namespace\s+std\s*\{|#\s*define\s+(std|wstring|string|vector|allocator|ECBase|Vector4f|Messages)\b'
@@ -313,6 +314,8 @@ def rewrite_signatures(text, cls, methods):
             new_params.append(pn)
         if name == cls or name.startswith('~'):
             ret_new = ''
+        if name != cls and not name.startswith('~') and (norm(ret_new) != norm(ret_old) or [norm(x) for x in split_params(params_new)] != [norm(x) for x in params_old]):
+            notes.append('changed %s::%s: %s(%s) -> %s(%s)' % (cls, name, ret_old, m.group('params').strip(), ret_new, params_new))
         end_body = match_brace(text, m.end() - 1)
         body = text[m.end():end_body]
         if ret_new and norm(ret_new) != norm(ret_old) and ret_new != 'void' and is_castable(ret_new):
@@ -341,7 +344,7 @@ def only_template_decls(body):
     return bool(lines) and all(l.startswith('template<>') and l.endswith(';') for l in lines)
 
 
-def plan(text, items=None):
+def plan(text, items=None, extra=()):
     """[(start, end, includes(list), classinfo or None)] spans to remove."""
     if items is None:
         items = scan(text)
@@ -354,6 +357,9 @@ def plan(text, items=None):
                 if hdr and (it[5] == '' and not header_is_template(hdr, it[1]) or it[5] == 'primary' and header_is_template(hdr, it[1])):
                     spans.append((it[2], it[3], [hdr]))
                     classes.append((it[1], hdr, ns, it[2]))
+                elif it[1] in extra and not (it[4] and it[4][0] == 'std'):
+                    # a private copy of a class an included header now defines (cl said: redefinition)
+                    spans.append((it[2], it[3], []))
             else:
                 name = it[1]
                 body = text[text.index('{', it[2]) + 1:it[3] - 1]
@@ -379,6 +385,16 @@ def plan(text, items=None):
     return spans, classes
 
 
+def include_top(text):
+    """Offset after the file's leading comment and blank lines: where the new includes go."""
+    pos = 0
+    while True:
+        m = re.compile(r'[ \t]*//[^\n]*\n|[ \t]*\n').match(text, pos)
+        if not m:
+            return pos
+        pos = m.end()
+
+
 def plan_edits(text, spans):
     """[(start, end, replacement)]: every span removed, the includes put where the first one was."""
     spans = sorted(spans)
@@ -402,17 +418,7 @@ def plan_edits(text, spans):
         for m in re.finditer(r'^[ \t]*#[ \t]*(?:define|undef)[ \t]+(?:wstring|string|vector|allocator|basic_string)\b[^\n]*\n', text, re.M):
             if not any(a0 <= m.start() < b0 for a0, b0, _ in edits):
                 edits.append((m.start(), m.end(), ''))
-    top = 0
-    for m in re.finditer(r'^(?:[ \t]*//[^\n]*\n|[ \t]*\n)', text):
-        top = m.end()
-        break
-    pos = 0
-    while True:
-        m = re.compile(r'[ \t]*//[^\n]*\n|[ \t]*\n').match(text, pos)
-        if not m:
-            break
-        pos = m.end()
-    top = pos
+    top = include_top(text)
     if incs:
         edits.append((top, top, ''.join('#include %s\n' % i for i in incs)))
     return edits
@@ -554,6 +560,10 @@ def scan_clang(tu, fname, text):
     return conv(tu.cursor.get_children(), ()), cursors
 
 
+def is_anon(node):
+    return not node.spelling or node.spelling.startswith(('(anonymous', '(unnamed'))
+
+
 def clang_fields(cur, expand=False):
     """[(offset, name)] of the class's own named fields, offsets in bytes (MS ABI). expand: also the elements of array
     members (v[0], v[1] ...) and the members of anonymous unions/structs, for the real class."""
@@ -608,19 +618,33 @@ def clang_real_fields(cls, hdr, work):
             while stack:
                 c = stack.pop()
                 if c.kind in (ci.CursorKind.CLASS_DECL, ci.CursorKind.STRUCT_DECL) and c.spelling == cls and c.is_definition():
+                    f = c.location.file
+                    if f is not None and Path(f.name).resolve() != (INCLUDE / hdr).resolve() and res is not None:
+                        continue
                     res = {o: n for o, n in clang_fields(c, True)}
-                    break
+                    # libclang lists only the class's own named fields and does not place the members of anonymous
+                    # unions/structs: fill the gaps (base-class members, union members) from cl's layout
+                    alt, ok = real_members(cls, hdr, work)
+                    for o, n in alt.items():
+                        res.setdefault(o, n)
+                    if f is not None and Path(f.name).resolve() == (INCLUDE / hdr).resolve():
+                        break
                 if c.kind in (ci.CursorKind.NAMESPACE, ci.CursorKind.LINKAGE_SPEC):
                     stack += list(c.get_children())
         _probe_cache[key] = res
     return _probe_cache[key]
 
 
-def member_ref_edits(tu, fname, renames_by_class, private_defs):
-    """[(start, end, new)] for every MemberRefExpr / member initializer naming a renamed private field."""
+VEC_FIELDS = {'first': 'VC8VectorFirst', 'last': 'VC8VectorLast'}
+
+
+def member_ref_edits(tu, fname, renames_by_class, private_defs, text='', vec_classes=()):
+    """([(start, end, new)], needs_vc8) for every MemberRefExpr / member initializer naming a renamed private field.
+    A read of the first/last words of a removed private vector (std::vector, ECDynArray: both now the real
+    std::vector) becomes VC8VectorFirst/VC8VectorLast(vector), which read the same words (VC8VectorAccess.h)."""
     ci = _clang['ci']
     K = ci.CursorKind
-    edits = []
+    edits, vec = [], False
     stack = [c for c in tu.cursor.get_children() if _is_main(c, fname)]
     while stack:
         c = stack.pop()
@@ -632,8 +656,115 @@ def member_ref_edits(tu, fname, renames_by_class, private_defs):
                 if mp and ref.spelling in mp and _is_main(par, fname):
                     o = c.location.offset
                     edits.append((o, o + len(ref.spelling), mp[ref.spelling]))
+                elif (par is not None and par.spelling in vec_classes and ref.spelling in VEC_FIELDS
+                      and c.kind == K.MEMBER_REF_EXPR and _is_main(par, fname)):
+                    kids = list(c.get_children())
+                    if len(kids) == 1:
+                        bs, be = kids[0].extent.start.offset, kids[0].extent.end.offset
+                        o = c.location.offset
+                        op = text[be:o].strip()
+                        base = text[bs:be]
+                        if op in ('.', '->') and base:
+                            arg = base if op == '.' else '*(%s)' % base
+                            edits.append((bs, o + len(ref.spelling), '%s(%s)' % (VEC_FIELDS[ref.spelling], arg)))
+                            vec = True
         stack += list(c.get_children())
-    return edits
+    return edits, vec
+
+
+# ----------------------------------------------------------------------------------------------- cast repair
+def compile_errors(path, work):
+    """[(line, code, message)] of every error cl reports for path (syntax check only)."""
+    cmd = [str(D.MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/c', '/Zs', '/EHsc', '/GR', '/MT', str(Path(path).resolve())]
+    p = subprocess.run(cmd, env=compiler_env(work), capture_output=True, text=True, errors='replace',
+                       stdin=subprocess.DEVNULL, cwd=str(work), creationflags=CNW)
+    out = []
+    pn = re.escape(Path(path).name)
+    for l in (p.stdout + p.stderr).splitlines():
+        m = re.match(r'^.*?' + pn + r'\((\d+)\) : error (C\d+): (.*)$', l)
+        if m:
+            out.append((int(m.group(1)), m.group(2), m.group(3)))
+    return out
+
+
+def split_args(s):
+    """Top-level comma split of a call's argument text, as (start, end) spans."""
+    spans, depth, st = [], 0, 0
+    for i, ch in enumerate(s):
+        if ch in '([{<' and not (ch == '<' and s[i - 1:i + 1] in ('<<', ' <')):
+            depth += 1
+        elif ch in ')]}>' and not (ch == '>' and s[i - 1:i] == '-'):
+            depth -= 1
+        elif ch == ',' and depth == 0:
+            spans.append((st, i))
+            st = i + 1
+    spans.append((st, len(s)))
+    return spans
+
+
+def _ptr_type(t):
+    t = t.strip()
+    return t if t.endswith('*') and '(' not in t else None
+
+
+def cast_fix_line(line, code, msg):
+    """The line with a pointer cast inserted where cl reported a pointer-to-pointer conversion; None if the line is not
+    one of the simple forms (declaration/assignment/return, or a call with the argument on the line)."""
+    if code == 'C2440':
+        m = re.match(r"'(initializing|=|return)' : cannot convert from '([^']*)' to '([^']*)'", msg)
+        if not m or not _ptr_type(m.group(2)) or not _ptr_type(m.group(3)):
+            return None
+        kind, to = m.group(1), _ptr_type(m.group(3))
+        if kind == 'return':
+            mm = re.match(r'^(?P<pre>\s*return\s+)(?P<rhs>[^;]+?)(?P<post>\s*;.*)$', line)
+        else:
+            mm = re.match(r'^(?P<pre>[^;=]*?(?<![=!<>])=(?!=)\s*)(?P<rhs>[^;]+?)(?P<post>\s*;.*)$', line)
+        if not mm or mm.group('rhs').startswith('(%s)' % to):
+            return None
+        return '%s(%s)(%s)%s' % (mm.group('pre'), to, mm.group('rhs'), mm.group('post'))
+    if code == 'C2664':
+        m = re.match(r"'([^']*)' : cannot convert parameter (\d+) from '([^']*)' to '([^']*)'", msg)
+        if not m or not _ptr_type(m.group(3)) or not _ptr_type(m.group(4)):
+            return None
+        fn = m.group(1).split('(')[0]
+        fn = re.sub(r'<[^<>]*(?:<[^<>]*>[^<>]*)*>', '', fn)
+        name = fn.split('::')[-1].strip().split()[-1]
+        idx, to = int(m.group(2)) - 1, _ptr_type(m.group(4))
+        for call in re.finditer(r'\b' + re.escape(name) + r'\s*\(', line):
+            o = call.end()
+            depth, j = 1, o
+            while j < len(line) and depth:
+                depth += (line[j] == '(') - (line[j] == ')')
+                j += 1
+            if depth:
+                continue
+            body = line[o:j - 1]
+            spans = split_args(body)
+            if idx < len(spans):
+                a, b = spans[idx]
+                arg = body[a:b]
+                lead = len(arg) - len(arg.lstrip())
+                core = arg.strip()
+                if not core or core.startswith('(%s)' % to):
+                    continue
+                return line[:o] + body[:a] + arg[:lead] + '(%s)(%s)' % (to, core) + arg[len(arg.rstrip()):] + body[b:] + line[j - 1:]
+        return None
+    return None
+
+
+def repair_casts(text, errs):
+    """text with one cast per reported line (a pointer conversion cl refused); (text, number of fixes)."""
+    lines = text.split('\n')
+    n, done = 0, set()
+    for ln, code, msg in errs:
+        if ln in done or not (0 < ln <= len(lines)):
+            continue
+        new = cast_fix_line(lines[ln - 1], code, msg)
+        if new is not None:
+            lines[ln - 1] = new
+            done.add(ln)
+            n += 1
+    return '\n'.join(lines), n
 
 
 def check(path):
@@ -650,11 +781,13 @@ def check(path):
         return None, (err[0].strip() if err else (t + p.stderr)[:200].replace('\n', ' ')) + tail
 
 
-def absorb(rel, dry=False, keep_dir=None):
+def _absorb(rel, dry, keep_dir, extra, redef, pre=None, force=False):
     path = REPO / rel
     raw = path.read_text(encoding='utf-8', errors='replace')
     crlf = '\r\n' in raw
     text = raw.replace('\r\n', '\n')
+    if pre is not None:
+        text = pre
     work = Path(tempfile.mkdtemp(prefix='absorb', dir=str((REPO / 'build').resolve()))).resolve()
     tu, items, cursors, ntmp = None, None, {}, None
     if text.isascii() and clang_index() is not None:
@@ -663,11 +796,12 @@ def absorb(rel, dry=False, keep_dir=None):
         tu = clang_parse(ntmp, path.parent)
         if tu is not None:
             items, cursors = scan_clang(tu, ntmp.resolve(), text)
-    spans, classes = plan(text, items)
+    spans, classes = plan(text, items, extra)
     if not spans:
         return 'skipped', 'no private copy of a class with a real header'
     before, err0 = check(path)
     renames = {}
+    notes = []
     for cls, hdr, ns, start in classes:
         if tu is not None and start in cursors and cursors[start].kind.name == 'CLASS_TEMPLATE':
             continue
@@ -675,6 +809,9 @@ def absorb(rel, dry=False, keep_dir=None):
             rows = clang_fields(cursors[start])
             real = clang_real_fields(cls, hdr, work)
             if real is None:
+                if force:
+                    notes.append('header %s does not parse for class %s' % (hdr, cls))
+                    continue
                 return 'left', 'the header %s does not parse for class %s' % (hdr, cls)
         else:
             rows, seen, _ = layout_rows(path, cls, work)
@@ -682,6 +819,9 @@ def absorb(rel, dry=False, keep_dir=None):
                 continue
             real, ok = real_members(cls, hdr, work)
             if not ok:
+                if force:
+                    notes.append('header %s does not compile alone (class %s)' % (hdr, cls))
+                    continue
                 return 'left', 'the header %s does not compile alone (class %s)' % (hdr, cls)
         if not rows:
             continue
@@ -694,20 +834,28 @@ def absorb(rel, dry=False, keep_dir=None):
                 if real[off] != name:
                     mp[name] = real[off]
             elif off >= first:
+                if force:
+                    notes.append('%s: private field %s at 0x%X does not start a real member' % (cls, name, off))
+                    continue
                 return 'left', '%s: private field %s at 0x%X does not start a real member' % (cls, name, off)
         renames[cls] = mp
     edits = plan_edits(text, spans)
     if tu is not None:
-        for st, en, rep in member_ref_edits(tu, ntmp.resolve(), renames, cursors):
+        vec_classes = {c[0] for c in classes if c[0] == 'ECDynArray'}
+        if any(sp[2] == ['<vector>'] or '<vector>' in sp[2] for sp in spans):
+            vec_classes.add('vector')
+        mre, need_vc8 = member_ref_edits(tu, ntmp.resolve(), renames, cursors, text, vec_classes)
+        for st, en, rep in mre:
             if not any(a <= st < b for a, b, _ in edits):
                 edits.append((st, en, rep))
+        if need_vc8:
+            edits.append((include_top(text), include_top(text), '#include "VC8VectorAccess.h"\n'))
         new = apply_edits(text, edits)
         new = re.sub(r'#include\s*<intrin\.h>', '#include "dao_vc8_intrin.h"', new)
     else:
         new = apply_edits(text, edits)
         new = re.sub(r'#include\s*<intrin\.h>', '#include "dao_vc8_intrin.h"', new)
         new = rename_members(new, classes, renames)
-    notes = []
     for cls, hdr, ns, start in classes:
         ht = (INCLUDE / hdr).read_text(encoding='utf-8', errors='replace')
         methods = header_methods(ht, cls)
@@ -720,14 +868,100 @@ def absorb(rel, dry=False, keep_dir=None):
     tmp.parent.mkdir(parents=True, exist_ok=True)
     tmp.write_text(new, encoding='utf-8', newline='')
     after, err = check(tmp)
+    for _ in range(8):
+        if after is not None:
+            break
+        errs = compile_errors(tmp, work)
+        fixed, nfix = repair_casts(new.replace(CRLF, LF), errs)
+        if not nfix:
+            break
+        new = fixed.replace(LF, CRLF) if crlf else fixed
+        tmp.write_text(new, encoding='utf-8', newline='')
+        after, err = check(tmp)
+    if after is None and force:
+        if not dry:
+            path.write_text(new, encoding='utf-8', newline='')
+        return 'forced', 'compile error: ' + err + (' [notes: ' + '; '.join(notes[:6]) + ']' if notes else '')
     if after is None:
+        for ln, code, msg in compile_errors(tmp, work):
+            m = re.match(r"'([\w:]+)' : (?:'\w+' type redefinition|non-class template has already been declared as a class template)", msg)
+            if code in ('C2011', 'C2990') and m:
+                redef.append(m.group(1).split('::')[-1])
         return 'left', 'compile error: ' + err
     lost = [a for a, m in (before or {}).items() if m and not after.get(a)]
+    if lost and force:
+        if not dry:
+            path.write_text(new, encoding='utf-8', newline='')
+        ch = [n for n in notes if n.startswith('changed ')]
+        return 'forced', 'function lost its match: ' + ','.join(lost) + ('  [signature changes: ' + '; '.join(ch) + ']' if ch else '')
     if lost:
-        return 'left', 'function lost its match: ' + ','.join(lost)
+        ch = [n for n in notes if n.startswith('changed ')]
+        return 'left', 'function lost its match: ' + ','.join(lost) + ('  [signature changes: ' + '; '.join(ch) + ']' if ch else '')
     if not dry:
         path.write_text(new, encoding='utf-8', newline='')
     return 'moved', '%d classes: %s%s' % (len(classes), ','.join(c[0] for c in classes), '' if tu is not None else ' (regex)')
+
+
+def smartdata_prepasses(path, text):
+    """Texts with the private SmartData view replaced by the real headers (absorb_smartdata's strip and retype): the
+    non-template stand-in Attribute becomes SmartData::Attribute<T,L,S,N> (arguments from the library names of what the
+    code calls), the rest of the private namespace goes. [] when the file has no private SmartData view."""
+    if not re.search(r'^namespace SmartData\b', text, re.M):
+        return []
+    import absorb_smartdata as S
+    out = []
+    nontemplate = bool(re.search(r'^\s*(?:class|struct)\s+Attribute\b', text, re.M))
+    variants = ['retype', 'x'] if nontemplate else ['x', 'retype']
+    for v in variants:
+        args = S.attr_args_from_exe(path) if v == 'retype' else None
+        if v == 'retype' and not args:
+            continue
+        t = S.strip_namespace_blocks(text)
+        fw = ''
+        if v == 'retype':
+            spec = 'SmartData::Attribute<%s>' % ', '.join(args)
+            new = re.sub(r'SmartData::Attribute\b(?!\s*<)', spec, t)
+            if new == t:
+                continue
+            t = new
+            fw = S.forward_decls(args[0], t) + S.includes_for(args[0])
+        elif t == text:
+            continue
+        out.append(fw + S.needed_includes(t) + t.lstrip('\n'))
+    return out
+
+
+def absorb(rel, dry=False, keep_dir=None, force=False):
+    path = REPO / rel
+    text = path.read_text(encoding='utf-8', errors='replace').replace('\r\n', '\n')
+    try:
+        pres = smartdata_prepasses(path, text)
+    except Exception:
+        pres = []
+    first, first_try = None, None
+    for pre in pres + [None]:
+        extra = set()
+        for _ in range(4):
+            redef = []
+            r = _absorb(rel, dry, keep_dir, extra, redef, pre)
+            if r[0] != 'left' or not (set(redef) - extra):
+                break
+            extra |= set(redef)
+        if r[0] == 'moved':
+            return r
+        if first is None or (first[0] == 'skipped' and r[0] != 'skipped'):
+            first, first_try = r, (pre, set(extra))
+    if force and first is not None and first[0] != 'skipped':
+        # keep the rewrite whatever it does: the first variant, with every redefinition found dropped
+        pre, extra = first_try
+        for _ in range(4):
+            redef = []
+            _absorb(rel, True, keep_dir, extra, redef, pre)
+            if not (set(redef) - extra):
+                break
+            extra |= set(redef)
+        return _absorb(rel, dry, keep_dir, extra, [], pre, True)
+    return first
 
 
 def main():
@@ -738,6 +972,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=6)
     ap.add_argument('--json')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--force', action='store_true', help='write every rewrite, also one that no longer compiles or matches (status forced, the first compile error or lost functions as the reason)')
     ap.add_argument('--keep-dir')
     ap.add_argument('--missing', help='write a TSV of members the real headers lack (class, member, files) from the rejects')
     a = ap.parse_args()
@@ -753,7 +988,7 @@ def main():
 
     def one(f):
         try:
-            return f, absorb(f, a.dry_run, a.keep_dir)
+            return f, absorb(f, a.dry_run, a.keep_dir, a.force)
         except Exception as e:  # noqa
             return f, ('error', repr(e))
     with ThreadPoolExecutor(a.jobs) as ex:
@@ -773,6 +1008,10 @@ def main():
             if k >= 0:
                 for c, m in re.findall(r'([\w:<>`]+)::(\w+)(?:,|\])', why[k:]):
                     agg.setdefault((c, m), []).append(f)
+            for c, m in re.findall(r'changed ([\w:]+)::(\w+):', why):
+                agg.setdefault((c, m + ' (signature in the header differs from the exe)'), []).append(f)
+            for c, m in re.findall(r'(\w+): private field (\w+) at 0x[0-9A-F]+ does not start', why):
+                agg.setdefault((c, m + ' (field beyond the real class)'), []).append(f)
         rows = sorted(agg.items(), key=lambda x: -len(x[1]))
         Path(a.missing).write_text(''.join('%s\t%s\t%d\t%s\n' % (c, m, len(fs), fs[0]) for (c, m), fs in rows))
 

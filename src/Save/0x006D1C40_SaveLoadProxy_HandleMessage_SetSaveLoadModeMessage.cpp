@@ -1,14 +1,10 @@
-struct SaveLoadModeMessage {
-    int pad0;
-    int mode;
-};
-
 #include "SaveLoadProxy.h"
+#include "SetSaveLoadModeMessage.h"
 
 
 // FUNCTION: 0x006D1C40
-bool SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage(SaveLoadModeMessage* message)
+bool SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage(const SetSaveLoadModeMessage& message)
 {
-    SetMode(message->mode);
+    SetMode(message.unk4);
     return true;
 }

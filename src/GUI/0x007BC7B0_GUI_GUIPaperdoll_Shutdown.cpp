@@ -1,13 +1,10 @@
+#include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
 #include <windows.h>
 
 typedef void* unk_ptr;
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void DeleteAllVirtual(unsigned char freeStorage);
-};
-}
+
 
 struct TreeNode {
     TreeNode* left;
@@ -24,11 +21,7 @@ template<class K, class V> struct map {
 };
 }
 
-namespace SmartData {
-class SmartObject {
-public:
-};
-}
+
 
 namespace GUI {
 class GUIPaperdoll;

@@ -72,10 +72,9 @@ struct ShaderConstant {
     bool colMajor;
 };
 
-class ShaderConstantTable {
-public:
-    static void __cdecl ReadConstants(ID3DXConstantTable* table, std::vector<ShaderConstant>* out);
-};
+namespace ShaderConstantTable {
+void __cdecl ReadConstants(ID3DXConstantTable* table, std::vector<ShaderConstant>* out);
+}
 }
 
 // FUNCTION: 0x0087B280

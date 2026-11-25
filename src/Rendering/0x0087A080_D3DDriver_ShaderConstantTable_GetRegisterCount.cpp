@@ -1,8 +1,7 @@
 namespace D3DDriver {
-class ShaderConstantTable {
-public:
-    static unsigned int __stdcall GetRegisterCount(int a1, unsigned int a2, int a3, unsigned int a4);
-};
+namespace ShaderConstantTable {
+unsigned int __stdcall GetRegisterCount(int a1, unsigned int a2, int a3, unsigned int a4);
+}
 }
 
 // FUNCTION: 0x0087A080

@@ -2,23 +2,21 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 // The callback catalog supplies only the receiver overloads.
-#define SaveLoadProxy SaveLoadProxyCallbacks
+#include "SaveLoadProxy.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef SaveLoadProxy
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 #include "SaveLoadProxy.h"
 
-
 // FUNCTION: 0x006D1430
 void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxyCallbacks, RefreshHeroesMessage, &SaveLoadProxyCallbacks::HandleMessage> Handler;
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, RefreshHeroesMessage, &SaveLoadProxy::HandleMessage> Handler;
     Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        typedef bool (SaveLoadProxyCallbacks::*Method)(const RefreshHeroesMessage&);
-        Method pm = &SaveLoadProxyCallbacks::HandleMessage;
+        typedef bool (SaveLoadProxy::*Method)(const RefreshHeroesMessage&);
+        Method pm = &SaveLoadProxy::HandleMessage;
         *reinterpret_cast<Method*>(&h->handlerFn) = pm;
 
     } else {

@@ -2,11 +2,10 @@ struct CDataArrays {
     int GetInteger(int index);
 };
 
-class SpellRimSlots {
-public:
-    static void __cdecl ReleaseById(unsigned int id);
-    static void __cdecl OnScriptEvent(void *event);
-};
+namespace SpellRimSlots {
+void __cdecl ReleaseById(unsigned int id);
+void __cdecl OnScriptEvent(void *event);
+}
 
 struct ScriptEvent {
     int pad0[8];

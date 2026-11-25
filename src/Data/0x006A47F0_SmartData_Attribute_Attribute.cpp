@@ -1,4 +1,4 @@
-class PartyTactics {};
+#include "PartyTactics.h"
 #include "SmartData/Attribute.h"
 
 // FUNCTION: 0x006A47F0

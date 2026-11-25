@@ -122,10 +122,9 @@ public:
 };
 extern CClientExoApp *g_clientExoApp;
 
-class SubActions {
-public:
-    static bool __cdecl WithinBand(const Vec4f *a, const Vec4f *b, float p3, float p4);
-};
+namespace SubActions {
+bool __cdecl WithinBand(const Vec4f *a, const Vec4f *b, float p3, float p4);
+}
 
 class CSSubActionHandler : public CSubActionController {
 public:
@@ -146,7 +145,7 @@ int CSSubActionHandler::StayNearObjectBand(SubAction * __restrict subAction, CCO
     SubAction * __restrict sa = (SubAction * volatile &)subAction;
     BandState s;
     s.self = this;
-    s.creature = (CCCreature *)owner->vf10();
+    s.creature = (CCCreature *)owner->GetCreature();
     if (s.creature != 0
         && s.creature->IsDead() != 1) {
         CDataArrays *arrays = sa->data;

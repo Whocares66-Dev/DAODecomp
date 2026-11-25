@@ -1,12 +1,4 @@
-namespace std {
-template <class T>
-class ECDynArray {
-public:
-    ECDynArray(void* other);
-    ~ECDynArray() throw();
-    int pad[3];
-};
-}
+
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
 

@@ -43,7 +43,7 @@ public:
 __forceinline CCCreature* LookupCreature(CGameObjectArray* objects, unsigned int id, CGameObject*& raw)
 {
     if (objects->GetGameObject(id, &raw) == DAT_00B59409 && raw)
-        return reinterpret_cast<CCCreature*>(raw->vf10());
+        return reinterpret_cast<CCCreature*>(raw->GetCreature());
     return 0;
 }
 

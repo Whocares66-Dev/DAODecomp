@@ -7,7 +7,7 @@ public:
     IPlatform();
     virtual ~IPlatform();
     virtual bool IsWindowActive();
-    virtual void CreateMainWindow();
+    virtual bool CreateMainWindow();
     virtual bool DestroyMainWindow();
     virtual void* vf10();  // slot 4: the main window handle (HWND; CTlkTable::CreateGlobal passes it to SetWindowTextW)
     virtual void CreateSplashScreen();
@@ -20,12 +20,12 @@ public:
     virtual void UnclipCursor();
     virtual void HoldCursor();
     virtual void ReleaseCursor();
-    virtual void SetCursorByName();
+    virtual void SetCursorByName(ECBase::ECString* name);
     virtual bool GetCursorEdge(int* out);
     virtual void SetCursorClientPosition(int x, int y);
     virtual void ApplyPendingDisplayMode();
     virtual void* GetClientRect(int* out) = 0;
-    virtual void SetPendingDisplayMode(int a, int b, bool windowed);
+    virtual bool SetPendingDisplayMode(int a, int b, bool windowed);
     virtual bool IsSSESupported();
     virtual void InitializePhysics() = 0;
     // slot 23: the executable's file version as a string, returned by value (PlatformWin32's 0x004142C0; the add-in

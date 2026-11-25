@@ -1,9 +1,8 @@
 // Candidate for 0x007064B0 FormPackage::WaitLoadedForAbility.
 
-class SpellRimSlots {
-public:
-    static void __cdecl WaitUntilLoaded(void* name);
-};
+namespace SpellRimSlots {
+void __cdecl WaitUntilLoaded(void* name);
+}
 
 struct FormSlot {
     char pad0[0x38];

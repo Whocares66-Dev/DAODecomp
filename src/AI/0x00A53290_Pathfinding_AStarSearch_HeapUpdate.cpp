@@ -1,9 +1,5 @@
-namespace ECBase {
-template<class K, class V> class ECHashMap {
-public:
-    V* Find(const K& key);
-};
-}
+#include "ECBase/ECHashMap.h"
+
 
 namespace Pathfinding {
 struct Node {

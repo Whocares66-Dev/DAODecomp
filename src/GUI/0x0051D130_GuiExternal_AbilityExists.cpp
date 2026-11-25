@@ -49,15 +49,13 @@ public:
     }
 };
 
-class GuiAbilityRecords {
-public:
-    static int Find(int id);
-};
+namespace GuiAbilityRecords {
+int Find(int id);
+}
 
-class GuiExternal {
-public:
-    static void AbilityExists(GuiMovie* movie, const GFxValue* v, unsigned flag);
-};
+namespace GuiExternal {
+void AbilityExists(GuiMovie* movie, const GFxValue* v, unsigned flag);
+}
 
 // FUNCTION: 0x0051D130
 void GuiExternal::AbilityExists(GuiMovie* movie, const GFxValue* v, unsigned flag) {

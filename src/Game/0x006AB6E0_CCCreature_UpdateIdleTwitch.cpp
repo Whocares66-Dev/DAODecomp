@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ObjectTimer.h"  // verified class header (tools/adopt.py)
 class CCCreatureStats {
 public:
@@ -19,13 +20,7 @@ public:
     void Disable();
 };
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    int pad0[4];
-    T Get();
-};
-}
+
 
 #include "CDataArrays.h"
 

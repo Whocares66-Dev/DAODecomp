@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include <vector>
 #include <string>
 
@@ -22,12 +23,7 @@ public:
     int unk170;
 };
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void Clear(bool release);
-};
-}
+
 
 // FUNCTION: 0x0049DA50
 void ECBase::ECDynArray<Offer>::Clear(bool release)

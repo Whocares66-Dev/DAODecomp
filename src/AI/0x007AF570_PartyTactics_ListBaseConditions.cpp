@@ -1,18 +1,11 @@
 // Candidate for 0x007AF570 PartyTactics::ListBaseConditions. Check: python tools/daocheck.py <this file>
 
+#include <vector>
+#include "GdaStore.h"
+#include "PartyTactics.h"
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T>
-class vector {
-public:
-    void push_back(const T& v);
-};
-}
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
+
 
 struct RulesData {
     int unk0;
@@ -21,14 +14,9 @@ struct RulesData {
 
 extern RulesData* g_rules;
 
-class PartyTactics {
-public:
-    static bool __cdecl ListConditions(int conditionBase, int target, void* ids, void* objects);
-    static bool __cdecl ListBaseConditions(int target, void* out);
-};
 
 // FUNCTION: 0x007AF570
-bool __cdecl PartyTactics::ListBaseConditions(int target, void* out)
+bool PartyTactics::ListBaseConditions(int target, void* out)
 {
     bool result = false;
     C2DASource* a = g_rules->gdaStore->FindTable(0x8b);

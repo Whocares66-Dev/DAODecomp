@@ -1,21 +1,12 @@
-struct TintBlock {
-    int pad[0x2f];
-    TintBlock();
-    TintBlock(const TintBlock& other);
-    ~TintBlock();
-};
+#include "TintBlock.h"
+#include <vector>
 
 struct Guard {
     Guard() {}
     ~Guard();
 };
 
-namespace std {
-template<class T> class vector {
-public:
-    void resize(unsigned int n, T v);
-};
-}
+
 
 namespace ECBase {
 class ECDynArray {

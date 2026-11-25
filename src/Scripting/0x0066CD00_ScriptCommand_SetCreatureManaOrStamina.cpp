@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -40,12 +41,7 @@ public:
     CreatureProperties props;
 };
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    T Get();
-};
-}
+
 
 class CCCreature {
 public:

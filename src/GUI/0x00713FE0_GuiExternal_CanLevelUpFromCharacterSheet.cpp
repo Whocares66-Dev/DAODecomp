@@ -82,10 +82,9 @@ public:
 #include "CClientExoApp.h"
 
 
-class GuiExternal {
-public:
-    static void CanLevelUpFromCharacterSheet(GuiMovie* movie, const double* arg, int mode);
-};
+namespace GuiExternal {
+void CanLevelUpFromCharacterSheet(GuiMovie* movie, const double* arg, int mode);
+}
 
 // FUNCTION: 0x00713FE0
 void GuiExternal::CanLevelUpFromCharacterSheet(GuiMovie* movie, const double* arg, int mode) {

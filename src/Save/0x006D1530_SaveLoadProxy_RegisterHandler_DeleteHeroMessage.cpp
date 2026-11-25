@@ -8,16 +8,7 @@ public:
 };
 
 // Extend the receiver declaration supplied by the verified handler header.
-#pragma push_macro("HandleMessage")
-#define HandleMessage(args) HandleMessage(args); \
-    bool HandleMessage_DeleteHeroMessage(args); \
-    static void* StaticClassInfo(); \
-    void RegisterHandler_DeleteHeroMessage(); \
-    __pragma(pop_macro("HandleMessage"))
-#pragma push_macro("HandleMessage")
-#undef HandleMessage
-#pragma push_macro("SaveLoadProxy")
-#define SaveLoadProxy SaveLoadProxy; __pragma(pop_macro("SaveLoadProxy")) __pragma(pop_macro("HandleMessage")) class SaveLoadProxy : public SaveLoadProxyBase, public Messages::Observer
+#include "SaveLoadProxy.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 
 namespace Messages {

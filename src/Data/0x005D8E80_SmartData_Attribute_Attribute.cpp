@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 #include "SmartData/IAttribute.h"
 // Keep Observable's legacy vector separate from the standard vector in hash_map.
 #define vector ObserverVector
@@ -5,9 +6,6 @@
 #undef vector
 
 namespace SmartData {
-class ObserverNotification : public Messages::Observable {
-public:
-};
 
 class Storage {
 public:

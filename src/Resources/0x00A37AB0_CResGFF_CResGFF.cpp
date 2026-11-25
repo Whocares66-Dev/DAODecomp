@@ -48,13 +48,11 @@ void* Get();
 ECLog* GetLog();
 }
 
-class ECFileAccess {
-public:
-    class Aliases {
-    public:
-        static ECBase::ECString* Get();
-    };
-};
+namespace ECFileAccess {
+namespace Aliases {
+ECBase::ECString* Get();
+}
+}
 
 class ECResMan {
 public:

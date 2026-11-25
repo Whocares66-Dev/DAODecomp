@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class CCCreature {
 public:
     bool PlaySoundSet(int soundSetId, float volume, bool flag);
@@ -59,7 +53,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_TestSoundSetMessage(void* message)
 {
     GUIScene* scene = (GUIScene*)__RTDynamicCast(Scene(1), 0, &GUIScene::typeinfo, &GUICharGen::typeinfo, 0);
     if (scene != 0) {
-        SmartData::Attribute* attr = (SmartData::Attribute*)(*(char**)((char*)scene + 0x110) + 0x5c);
+        SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(*(char**)((char*)scene + 0x110) + 0x5c);
         CCCreature* creature = (CCCreature*)attr->Get();
         if (creature != 0) {
             creature->PlaySoundSet(((int*)message)[1], 1.0f, true);

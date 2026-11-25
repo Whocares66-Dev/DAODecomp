@@ -1,12 +1,7 @@
 // Candidate for 0x006256E0 GUI::GUICommunityFeatures::ClearScreenshots.
 
-namespace ECBase {
-template<class T>
-class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-};
-}
+#include "ECBase/ECDynArray.h"
+
 
 namespace Stub {
 class Holder {

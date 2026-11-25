@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 namespace world {
 class Hit {
 public:
@@ -15,7 +9,7 @@ public:
 }
 
 #define DAOH_HAS_world_Hit
-#define DAOH_STATIC_s_guiTargetedPlayer SmartData::Attribute
+#define DAOH_STATIC_s_guiTargetedPlayer SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070F270

@@ -1,54 +1,27 @@
-// Candidate for 0x00640630 GameModeController::RegisterHandler_OpenConsoleMessage.
-
 #include "MessageRegistry.h"
-// Supply the omitted GameMessage lazy-type guard at its declaration. The
-// other two class-info declarations remain unchanged.
 #include "OpenConsoleMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeController.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-namespace Messages {
-class MessageReceiverStub {
-public:
-    virtual ~MessageReceiverStub();
-};
-class ObserverStub {
-public:
-    virtual ~ObserverStub();
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, OpenConsoleMessage, &GameModeController::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeController::*Callback)(const OpenConsoleMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeController::HandleMessage_OpenConsoleMessage;
 }
 
-
-class GameModeController : public Messages::MessageReceiverStub, public Messages::ObserverStub {
-public:
-    bool HandleMessage_OpenConsoleMessage(void* msg);
-    static void* StaticClassInfo();
-    void RegisterHandler_OpenConsoleMessage();
-};
-
-class OpenConsoleHandler {
-public:
-    int* vptr;
-    int pad4;
-    bool (GameModeController::*fn)(void*);
-};
-
-extern int DAT_00B06624;
-
 // FUNCTION: 0x00640630
-void GameModeController::RegisterHandler_OpenConsoleMessage() {
-    OpenConsoleHandler* h = (OpenConsoleHandler*)::operator new(0x10);
-    if (h != 0) {
-        h->vptr = &DAT_00B06624;
-        h->fn = &GameModeController::HandleMessage_OpenConsoleMessage;
-    } else {
-        h = 0;
-    }
+void GameModeController::RegisterHandler_OpenConsoleMessage()
+{
+    Handler* h = new Handler();
     if ((OpenConsoleMessage::GetType::s_guard & 1) == 0) {
         OpenConsoleMessage::GetType::s_guard = OpenConsoleMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        OpenConsoleMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&OpenConsoleMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        OpenConsoleMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&OpenConsoleMessage::s_classInfo, (unsigned int)h);
 }

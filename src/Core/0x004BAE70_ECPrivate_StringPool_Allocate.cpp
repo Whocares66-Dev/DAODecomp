@@ -1,13 +1,10 @@
+#include "ECPrivate/Block.h"
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
 
 namespace ECPrivate {
-class Block {
-public:
-    void* GetFooter(void* block);
-};
 
 class Pool {
 public:

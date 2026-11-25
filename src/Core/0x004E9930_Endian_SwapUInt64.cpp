@@ -1,7 +1,6 @@
-class Endian {
-public:
-    static void SwapUInt64(void* p);
-};
+namespace Endian {
+void SwapUInt64(void* p);
+}
 
 // FUNCTION: 0x004E9930
 void Endian::SwapUInt64(void* p)

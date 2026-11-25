@@ -10,10 +10,9 @@
 
 extern CRules* g_rules;
 
-class DateTimeLocalization {
-public:
-    static bool ReadColumnForTag(void* tag, unsigned int columnHash, void* outString);
-};
+namespace DateTimeLocalization {
+bool ReadColumnForTag(void* tag, unsigned int columnHash, void* outString);
+}
 
 #pragma inline_depth(0)
 

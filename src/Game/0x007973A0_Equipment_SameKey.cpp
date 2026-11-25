@@ -1,16 +1,12 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x007973A0 Equipment::SameKey.
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class Equipment {
 public:
     int pad0[4];                                   // 0x00..0x0F
-    SmartData::Attribute activeWeaponSet;          // +0x10
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> activeWeaponSet;          // +0x10
     int SameKey(void* recordA, void* recordB);
 };
 

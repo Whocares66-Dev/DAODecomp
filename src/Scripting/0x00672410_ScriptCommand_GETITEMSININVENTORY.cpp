@@ -33,7 +33,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
  CGameObject* obj=g_clientExoApp->GetGameObjectById(object);
  if(obj) {
   if(obj->objectType==DAT_00B593FC) {
-   CCCreature* creature=(CCCreature*)obj->vf10();
+   CCCreature* creature=(CCCreature*)obj->GetCreature();
    if(creature && creature->inventory.Get()) {
     if(mode>0) {
      ItemIteratorHandle it(creature->inventory.Get());
@@ -76,7 +76,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
     }
    }
   } else if(obj->objectType==DAT_00B59400) {
-   CPlaceable* placeable=(CPlaceable*)obj->vf24();
+   CPlaceable* placeable=(CPlaceable*)obj->AsPlaceable();
    if(placeable && placeable->inventory.Get()) {
     ItemIteratorHandle it(placeable->inventory.Get());
     for (;;) {

@@ -1,5 +1,6 @@
 // Candidate for 0x005DD5A0 CClientExoApp::PlayStartupMoviesOrReturnToStartMenu.
 
+#include "EclipseGame.h"
 class GameModeMovie {
 public:
     unsigned char PlayStartupMovies();
@@ -23,10 +24,6 @@ public:
     char GetByte_0xE4();
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-};
 
 #include "CClientExoApp.h"
 

@@ -5,11 +5,10 @@ public:
     static void __stdcall CopyColors();
 };
 
-class TintFile {
-public:
-    static bool __stdcall LoadFromGdaRowAndMerge(void* out, int row, int tableId, void (__stdcall *mergeFn)());
-    static bool __stdcall LoadMaterialTypeTint(void* out, int row);
-};
+namespace TintFile {
+bool __stdcall LoadFromGdaRowAndMerge(void* out, int row, int tableId, void (__stdcall *mergeFn)());
+bool __stdcall LoadMaterialTypeTint(void* out, int row);
+}
 
 // FUNCTION: 0x00749AE0
 bool __stdcall TintFile::LoadMaterialTypeTint(void* out, int row)

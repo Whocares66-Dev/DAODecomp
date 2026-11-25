@@ -1,13 +1,9 @@
+#include "SmartData/Attribute.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class ItemLocation {
 public:
@@ -53,17 +49,17 @@ int ClientScriptCommand::GETMONEY(int commandId, int argumentCount)
         unsigned int p = go->vslot10();
         if (p == 0)
             goto push;
-        value = ((SmartData::Attribute*)(((SmartData::Attribute*)(((SmartData::Attribute*)(p + 0xbf0))->Get() + 0x28))->Get() + 0x90))->Get();
+        value = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(p + 0xbf0))->Get() + 0x28))->Get() + 0x90))->Get();
     } else {
         if (go->type != 0x0a)
             goto push;
         unsigned int p = go->vslot24();
         if (p == 0)
             goto push;
-        unsigned int item = ((ItemLocation*)((SmartData::Attribute*)(p + 0x678))->Get())->GetItemAt(&ItemLocation::s_invalidLocation);
+        unsigned int item = ((ItemLocation*)((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(p + 0x678))->Get())->GetItemAt(&ItemLocation::s_invalidLocation);
         if (item == 0 || *(short*)(item + 0x464) != 0x11)
             goto push;
-        value = ((SmartData::Attribute*)(item + 0x5f0))->Get();
+        value = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(item + 0x5f0))->Get();
     }
 push:
     return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : -0x27e;

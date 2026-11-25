@@ -48,10 +48,9 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ECFileAccess {
-public:
-    static bool DeleteFile(const ECBase::ECString* path);
-};
+namespace ECFileAccess {
+bool DeleteFile(const ECBase::ECString* path);
+}
 
 namespace GUI {
 class GUIScreenshotInfo {

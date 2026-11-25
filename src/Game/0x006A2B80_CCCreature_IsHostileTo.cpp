@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A2B80 CCCreature::IsHostileTo.
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class GroupHostility {
 public:
@@ -23,7 +19,7 @@ extern CClientExoApp* g_clientExoApp;
 class CCCreature {
 public:
     int pad0[4 / 4];
-    SmartData::Attribute attribute;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attribute;
     int IsHostileTo(int otherId);
 };
 

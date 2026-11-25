@@ -1,7 +1,4 @@
-struct AnimModelLods {
-    int pad0;
-    void* currentModel;
-};
+#include "AnimModelLods.h"
 
 #include "AnimBase.h"
 

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x006A91E0 CCCreature::ForScript_SpawnBodyBag.
 
@@ -10,13 +11,7 @@ public:
     CResRef(const ECBase::ECString& wstr);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    unsigned int Get();
-};
-}
+
 
 #include "Stub.h"
 
@@ -151,7 +146,7 @@ public:
     virtual void vf114();
     virtual void vf115();
 
-    SmartData::Attribute attr4;   // 0x04
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;   // 0x04
     char pad0[0xD4 - 0x14];
     Stub nameStub;                // 0xD4
     char pad1[0x120 - 0xD5];

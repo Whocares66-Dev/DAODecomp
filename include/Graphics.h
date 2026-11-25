@@ -8,6 +8,7 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "Math/VectorUA4f.h"
+#include "Graphics/IBaseObject.h"
 namespace Renderer {
 class LightState {
 public:
@@ -41,7 +42,7 @@ namespace Graphics {
     class MaterialParam;
     class IAnimatable { public: virtual void vf0(); };
     class IRenderable { public: virtual void vf0(); };
-    class IBaseObject { public: virtual void vf0(); };
+
     class IRenderableNode {
     public:
         virtual void vf00();

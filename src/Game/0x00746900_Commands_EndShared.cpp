@@ -169,11 +169,11 @@ int Commands::EndShared(CCommand* command, CCObject* object)
         creature->ResumeLookAt();
         creature->ResetTwitchCountdown(0);
         AttackRecord* record = creature->GetMainHandAttackRecord();
-        record->unk0 = 0;
+        record->result = 0;
         record->targetId = -1;
         record->effectId = -1;
         record = creature->GetOffHandAttackRecord();
-        record->unk0 = 0;
+        record->result = 0;
         record->targetId = -1;
         record->effectId = -1;
         creature->GetCastRecord()->Reset();

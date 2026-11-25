@@ -43,7 +43,9 @@ public:
 };
 
 namespace ECFileAccess {
-struct Aliases { static unsigned int Get(); };
+namespace Aliases {
+unsigned int Get();
+}
 }
 
 

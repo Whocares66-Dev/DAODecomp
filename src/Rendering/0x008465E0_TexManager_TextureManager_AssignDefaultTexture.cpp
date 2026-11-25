@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ResourceHandle.h"
 
 namespace Multithreading {
@@ -6,12 +7,7 @@ namespace Multithreading {
 #include "Stub.h"
 #include "Multithreading/SynchSafePointer.h"
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 namespace TexManager {
 
@@ -35,6 +31,6 @@ void TexManager::TextureManager::AssignDefaultTexture(void* texture)
         ((Multithreading::SynchSafePointer<int>*)&handle)->MakeWeak();
     }
     void* x = ((Stub*)&handle)->GetDword_0x0();
-    void* y = ((SmartData::Attribute*)x)->Get();
+    void* y = ((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)x)->Get();
     ((Stub*)((Stub*)texture)->GetDword_0x0())->SetDword_0x10(y);
 }

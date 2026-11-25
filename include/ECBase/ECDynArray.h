@@ -19,6 +19,8 @@ public:
     // start before adding the index, which no vector member does): a derived class can read the protected words
     __forceinline T* RawFirst() const { return this->_Myfirst; }
     __forceinline T* RawLast() const { return this->_Mylast; }
+    __forceinline T*& RawFirstRef() { return this->_Myfirst; }
+    __forceinline T*& RawLastRef() { return this->_Mylast; }
     __forceinline T& ElementAt(unsigned int n) { return std::vector<T>::operator[](n); }
     // The element count as engine code computes it inline: the start is tested, then the end is read into the
     // result (`first ? last - first : 0`; e.g. CCArea::RaycastAllSegmentWalk 0x006851D0). VC8's own size()

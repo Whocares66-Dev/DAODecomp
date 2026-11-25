@@ -18,10 +18,9 @@ public:
     int AddWaitSubAction(void *owner, int delayMs, int front);
 };
 
-class SubActions {
-public:
-    static bool __cdecl WithinBand(const Vec4f *a, const Vec4f *b, float p3, float p4);
-};
+namespace SubActions {
+bool __cdecl WithinBand(const Vec4f *a, const Vec4f *b, float p3, float p4);
+}
 
 class CSSubActionHandler {
 public:

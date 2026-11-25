@@ -1,17 +1,10 @@
+#include "Inventory.h"
+#include "CCCreature.h"
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A29A0 CCCreature::CreateBackpack.
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
 
-class Inventory {
-public:
-    Inventory(unsigned int ownerId, int arg2, int arg3);
-    int pad0[0x54 / 4];
-};
+
 
 class InventoryAttribute {
 public:
@@ -39,16 +32,10 @@ public:
     virtual void Set(Inventory* value);
 };
 
-class CCCreature {
-public:
-    char pad0[0xBF0];
-    InventoryAttribute inventory;  // 0xBF0
-    void CreateBackpack();
-};
 
 __forceinline unsigned int CreatureOwnerId(CCCreature* c)
 {
-    return ((SmartData::Attribute*)((char*)c + 4))->Get();
+    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)c + 4))->Get();
 }
 
 // FUNCTION: 0x006A29A0

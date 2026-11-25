@@ -3,22 +3,10 @@
 #include "MessageRegistry.h"
 
 // The shared receiver declarations expose the callback overloads.
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 
 #include "GUI/GUISystem.h"
-namespace GUI {
-
-class DragonAgeGUISystem : public GUISystem, public DragonAgeGUISystemCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_HideCraftingGUIMessage(const HideCraftingGUIMessage& message);
-    void RegisterHandler_HideCraftingGUIMessage();
-};
-}
 
 typedef GUI::DragonAgeGUISystem Receiver;
 typedef bool (Receiver::*Callback)(const HideCraftingGUIMessage&);
@@ -33,8 +21,6 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 
 extern int DAT_00c331e0;
 extern int DAT_00c1d264;
-extern int DAT_00c335e0;
-extern int DAT_00c31624;
 
 // FUNCTION: 0x0060D290
 void GUI::DragonAgeGUISystem::RegisterHandler_HideCraftingGUIMessage()
@@ -48,13 +34,5 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideCraftingGUIMessage()
         }
         HideCraftingGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((DAT_00c335e0 & 1) == 0) {
-        DAT_00c335e0 |= 1;
-        if ((DAT_00c31624 & 1) == 0) {
-            DAT_00c31624 |= 1;
-            GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
-        }
-        GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo, (unsigned int*)&HideCraftingGUIMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&HideCraftingGUIMessage::s_classInfo, (unsigned int)h);
 }

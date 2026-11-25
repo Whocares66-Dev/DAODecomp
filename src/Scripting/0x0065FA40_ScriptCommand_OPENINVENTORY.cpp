@@ -48,7 +48,7 @@ int ScriptCommand::OPENINVENTORY(int, int argc)
         !g_clientExoApp->player || !obj->GetItemContainer())
         return 0;
 
-    CCPlaceable* placeable = reinterpret_cast<CCPlaceable*>(obj->vf24());
+    CCPlaceable* placeable = reinterpret_cast<CCPlaceable*>(obj->AsPlaceable());
     if (placeable != 0)
         placeable->cannotAddItems = (canAdd == 0);
 

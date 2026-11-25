@@ -174,7 +174,7 @@ public:
     // data members at their proven offsets; size of base CGameObject unknown: members below its end may be listed
     unsigned char reverbStack[0xC];  // +0x12C (an ECStack<int>, type not declared yet)
     unsigned char unk138[0x48];
-    std::wstring tag;  // +0x180
+    ECBase::ECString tag;  // +0x180
     unsigned char unk19C[0x98];
     int loadedFromSave;  // +0x234
     unsigned char unk238[0x8];

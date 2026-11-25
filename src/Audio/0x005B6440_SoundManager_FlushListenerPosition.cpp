@@ -1,13 +1,10 @@
+#include "Math/Vector3.h"
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 #include "SoundManager.h"
 struct Vec3 {
     float x, y, z;
 };
 
-class Vector3 {
-public:
-    static bool NotEquals(const Vector3* a, const Vector3* b);
-};
 
 
 // FUNCTION: 0x005B6440

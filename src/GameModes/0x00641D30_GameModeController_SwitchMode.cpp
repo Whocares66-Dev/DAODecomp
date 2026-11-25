@@ -1,26 +1,11 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "CScriptEvent.h"
 #include "GameModeRequest.h"
 
 #include "Messages/MessageObserver.h"
 
-namespace SmartData {
-template<class T, class A, class B, class C> class Attribute {
-public:
-    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
-    virtual void vf04(); virtual void vf05(); virtual void vf06(); virtual void vf07();
-    virtual void vf08(); virtual void vf09(); virtual void vf0A(); virtual void vf0B();
-    virtual void vf0C(); virtual void vf0D(); virtual void vf0E(); virtual void vf0F();
-    virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual void vf13();
-    virtual void vf14();
-    virtual void Set(int value);
-    int Get();
-    ~Attribute();
-    int pad[3];
-};
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-}
+
 
 typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> IntAttribute;
 
@@ -44,12 +29,7 @@ struct SineFade {
 };
 }
 
-namespace SmartData {
-class SmartObject : public Messages::MessageObserver {
-public:
-    int pad1C[15];
-};
-}
+
 
 
 

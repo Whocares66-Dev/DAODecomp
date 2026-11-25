@@ -1,3 +1,4 @@
+#include <vector>
 struct ThreatEntry {
     int id;
     float a;
@@ -5,19 +6,7 @@ struct ThreatEntry {
     ThreatEntry() : id(-1), a(0.0f), b(0.0f) {}
 };
 
-namespace std {
-template <class T>
-struct vector {
-    int _Alval;
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
-    void resize(unsigned int n, T v);
-    void _Tidy() throw();
-    ~vector() throw();
-};
-}
+
 
 class ThreatTable {
 public:

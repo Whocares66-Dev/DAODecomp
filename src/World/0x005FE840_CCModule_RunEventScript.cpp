@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class CScriptEvent {
 public:
     virtual void Fire(int flag);
@@ -32,7 +26,7 @@ void CCModule::RunEventScript(CScriptEvent* ev, void* script, bool fire)
 {
     CScriptEvent* prev = currentEvent;
     currentEvent = ev;
-    g_pVirtualMachine->RunScript(script, ((SmartData::Attribute*)((char*)this + 4))->Get(), 1, ev->id20);
+    g_pVirtualMachine->RunScript(script, ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4))->Get(), 1, ev->id20);
     if (fire) {
         ev->Fire(1);
     }

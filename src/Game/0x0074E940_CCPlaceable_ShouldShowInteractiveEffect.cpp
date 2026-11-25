@@ -1,11 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int unk0;
-};
-}
-
+#include "SmartData/Attribute.h"
 class ItemLocation {
 public:
     int GetItemCount();
@@ -81,7 +74,7 @@ public:
     int pad0[(0x42C - 4) / 4];
     unsigned char interactive;
     char pad1[0x678 - 0x42D];
-    SmartData::Attribute inventory;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory;
 };
 
 // FUNCTION: 0x0074E940

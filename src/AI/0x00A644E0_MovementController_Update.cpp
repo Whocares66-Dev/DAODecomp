@@ -81,7 +81,7 @@ bool MovementController::Update(UpdateParams* p)
         bool turning = !((const Vector3*)&desiredFacing)->IsZeroXYZ() &&
             !(Vector3::AngleBetween((Vector3*)&p->facing, (Vector3*)&desiredFacing) < g_minTurnAngleDegrees);
         if (!turning) {
-            if (!visible || animationController->data.animBase == 0 || animationController->data.animBase->transition == 0) {
+            if (!visible || animationController->data.animBase == 0 || animationController->data.animBase->rootMotion.clip == 0) {
                 SetState(0);
             }
         }

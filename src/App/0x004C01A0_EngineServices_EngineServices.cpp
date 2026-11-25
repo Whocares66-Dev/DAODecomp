@@ -25,9 +25,7 @@ namespace Multithreading {
 
 }
 
-namespace std {
 
-}
 
 class NameSlot {
 public:

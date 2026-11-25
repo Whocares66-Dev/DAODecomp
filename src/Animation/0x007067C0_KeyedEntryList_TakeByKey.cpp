@@ -1,3 +1,4 @@
+#include "Animation/KeyedEntryList.h"
 struct Releasable {
     virtual void vf00();
     virtual void vf01();
@@ -47,13 +48,6 @@ struct KeyedEntry {
     unsigned value;
 };
 
-class KeyedEntryList {
-public:
-    void GetFirstAndLast(void* outFirst, void* outLast);
-    void RemoveValue(void* value);
-    static KeyedEntryList s_entries;
-    static void* TakeByKey(unsigned key, unsigned* extra);
-};
 
 // FUNCTION: 0x007067C0
 void* KeyedEntryList::TakeByKey(unsigned key, unsigned* extra)

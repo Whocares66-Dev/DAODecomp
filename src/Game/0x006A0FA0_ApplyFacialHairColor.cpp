@@ -1,5 +1,6 @@
 // Candidate for 0x006A0FA0 ApplyFacialHairColor.
 
+#include "Graphics/MaterialObjectInstance.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 
@@ -8,12 +9,7 @@ namespace Math {
 
 }
 
-namespace Graphics {
-struct MaterialObjectInstance {
-    void* GetVector4Parameter(void* name);
-    void SetParameter(void* name, void* value, int byRef);
-};
-}
+
 
 // Virtual table stand-in: slots 0..27 unknown, slot 28 (+0x70) takes the name, slot 6 (+0x18) takes none.
 class VT {

@@ -1,9 +1,6 @@
 
-namespace std {
-template<class T> struct vector {
-    void push_back(const T& v);
-};
-}
+#include <vector>
+
 
 class AlertTypeSetter {
 public:

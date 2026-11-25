@@ -1,3 +1,5 @@
+#include "Conversation.h"
+#include "CutscenePlayer.h"
 class SmartData {
 public:
     class Attribute {
@@ -6,22 +8,10 @@ public:
     };
 };
 
-class Conversation {
-public:
-    bool BindParticipant(unsigned int objectId);
-    static void BindObjectForScene(void* object);
-};
 
-class CutscenePlayer {
-public:
-    int pad0[0x23c / 4];
-    Conversation* conversation;
-
-    void BindObject(void* object);
-};
 
 // FUNCTION: 0x007CF390
-void CutscenePlayer::BindObject(void* object)
+void CutscenePlayer::BindObject(CCObject* object)
 {
     Conversation* c = conversation;
     if (c != 0) {

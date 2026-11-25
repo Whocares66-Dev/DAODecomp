@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0073F600 Inventory::CanAdd.
 
 class ItemLocation {
@@ -6,16 +7,11 @@ public:
     bool CanAddChecked(void* item, void* location);  // 0x007611A0, direct (non-virtual) call
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    ItemLocation* Get();  // 0x0053CC40, no stack arguments
-};
-}
+
 
 class Inventory : public ItemLocation {
 public:
-    SmartData::Attribute backpack;  // +0x8
+    SmartData::Attribute<ItemLocation*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> backpack;  // +0x8
     unsigned char CanAdd(void* item, void* slot);
 };
 

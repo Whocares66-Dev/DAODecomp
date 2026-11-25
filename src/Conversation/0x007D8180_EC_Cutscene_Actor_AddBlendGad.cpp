@@ -1,9 +1,5 @@
-namespace std {
-template<class T> class vector {
-public:
-    void push_back(const T& value);
-};
-}
+#include <vector>
+
 
 namespace EC {
 namespace Cutscene {

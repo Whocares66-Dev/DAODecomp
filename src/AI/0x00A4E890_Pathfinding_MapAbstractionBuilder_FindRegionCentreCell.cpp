@@ -1,24 +1,9 @@
+#include <vector>
 #include <stdlib.h>
 
 void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-template<class T> struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : last - first;
-    }
 
-    __forceinline T& operator[](unsigned i) {
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
-}
 namespace Pathfinding {
 class Grid {
 public:

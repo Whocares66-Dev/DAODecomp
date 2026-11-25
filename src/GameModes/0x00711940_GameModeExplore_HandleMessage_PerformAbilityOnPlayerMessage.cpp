@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x00711940 GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage. Check: python tools/daocheck.py <this file>
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -60,12 +56,12 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage(void* message)
             v.y = 0.0f;
             v.z = 0.0f;
             UseAbility(ability, g_abilityTargeting.caster, g_abilityTargeting.item,
-                       ((SmartData::Attribute*)(obj + 4))->Get(), (int)&v);
+                       ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(obj + 4))->Get(), (int)&v);
             return true;
         }
         if (g_abilityTargeting.scriptRequest != 0) {
             ((GameModeExplore*)&g_abilityTargeting)->DeliverTargetEvent(
-                ((SmartData::Attribute*)(obj + 4))->Get(), obj + 0x120);
+                ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(obj + 4))->Get(), obj + 0x120);
             EndTargeting();
         }
     }

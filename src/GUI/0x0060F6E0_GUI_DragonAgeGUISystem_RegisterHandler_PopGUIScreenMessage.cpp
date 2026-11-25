@@ -4,42 +4,11 @@
 #include "MessageRegistry.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/Private/MessageHandler.h"
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 
 #include "IGUISystem.h"
-namespace GUI {
-class GUISystem : public IGUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-    __forceinline static Messages::ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
-class DragonAgeGUISystem : public GUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-    __forceinline static Messages::ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-    bool HandleMessage_PopGUIScreenMessage(const PopGUIScreenMessage& message);
-    void RegisterHandler_PopGUIScreenMessage();
-};
-}
+
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     PopGUIScreenMessage, &GUI::DragonAgeGUISystem::HandleMessage_PopGUIScreenMessage> Handler;
@@ -60,8 +29,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_PopGUIScreenMessage()
         }
         PopGUIScreenMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    GetClassInfo();
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&PopGUIScreenMessage::s_classInfo, (unsigned int)h);
 }
 

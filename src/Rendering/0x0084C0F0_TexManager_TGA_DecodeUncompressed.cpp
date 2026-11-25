@@ -14,10 +14,10 @@ struct TGAFmt {
 };
 
 namespace TexManager {
-struct TGA {
-    static bool __cdecl IsRLETrueColor(const void* header);
-    static void* __cdecl DecodeUncompressed(const void* pixels, const TGAHdr* header, const TGAFmt* format);
-};
+namespace TGA {
+bool __cdecl IsRLETrueColor(const void* header);
+void* __cdecl DecodeUncompressed(const void* pixels, const TGAHdr* header, const TGAFmt* format);
+}
 }
 
 // FUNCTION: 0x0084C0F0
