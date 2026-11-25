@@ -1,5 +1,4 @@
 #include "ResRef.h"  // verified class header (tools/adopt.py)
-#include "CResRef.h"
 namespace std { struct wstring { int pad; char buf[16]; unsigned size, capacity; wstring(); ~wstring(); wstring& operator=(const wstring&); const wchar_t* _Myptr() const { if(capacity>=8) return *(const wchar_t* const*)buf; else return (const wchar_t*)buf; } const wchar_t* c_str() const { const wchar_t* p=*(const wchar_t* const*)buf; if(capacity<8) p=(const wchar_t*)buf; return p; } }; }
 namespace ECBase { struct ECString { static void __cdecl Format(void*, const wchar_t*, ...); }; }
 class CResGFF;
@@ -9,6 +8,7 @@ struct LocString { unsigned char resolved; int id; std::wstring text; unsigned c
  __forceinline LocString& operator=(const LocString& rhs) { resolved=rhs.resolved; id=rhs.id; text=rhs.text; tlkFlag=rhs.tlkFlag; hasText=rhs.hasText; isLiteral=rhs.isLiteral; return *this; }
 };
 
+class CResRef : public ResRef { public: ResRef CopyLowered(const ResRef&); };
 class CResGFF { public:
  unsigned char ReadFieldBYTE(unsigned int*, const char*, int*, unsigned);
  short ReadFieldSHORT(unsigned int*, const char*, int*, int);

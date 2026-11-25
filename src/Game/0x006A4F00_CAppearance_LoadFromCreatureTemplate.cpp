@@ -42,7 +42,7 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance* appearance, void
     int success;
     unsigned char slot;
     unsigned int index;
-    CExoGFF* gff = new CExoGFF(ResRefAddress(*(const CResRef*)resref), 0x7eb);
+    CExoGFF* gff = new CExoGFF(ResRefAddress(*(const ECBase::ECString*)resref), 0x7eb);
 
     if (gff->unk5C == 0) {
         delete gff;
@@ -61,9 +61,9 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance* appearance, void
                 success = 0;
                 if (gff->ReadFieldINT(&elem, "SetNumber", &success, -1) != 1) {
                     slot = SlotOfInventorySlot((unsigned char)gff->GetStructType(&elem));
-                    CResRef slotRes = *(const CResRef*)&(const ResRef&)gff->ReadFieldCResRef(&elem, "TemplateResRef", &success, CResRef(""));
+                    ResRef slotRes = gff->ReadFieldCResRef(&elem, "TemplateResRef", &success, CResRef(""));
                     if (success != 0) {
-                        if (item.LoadTemplate(&slotRes, false, 0) && slot != 0xff) {
+                        if (item.LoadTemplate((CResRef*)&slotRes, false, 0) && slot != 0xff) {
                             appearance->SetSlotBaseItem(slot, item.baseItem);
                             appearance->SetSlotVariation(slot, item.modelVariation);
                             appearance->SetSlotMaterialType(slot, ((SmartData::Attribute*)&item.materialType)->Get());

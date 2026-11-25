@@ -17,7 +17,7 @@ class CCArea;
 // 0xE0 bytes (CCModule::CreateAreaList 0x005FE19F); constructor 0x006FBE50.
 class CSAreaList : public CResLST {
 public:
-    CSAreaList(CResRef name);
+    CSAreaList(ResRef name);
     virtual ~CSAreaList(); // vtable slot 0
     __forceinline void* GetLoadedData() const { return reinterpret_cast<void*>(CResGFF::unk5C); }
     __declspec(property(get=GetLoadedData)) void* unk5C;

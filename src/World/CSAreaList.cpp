@@ -522,8 +522,8 @@ finished:
 
 // From src/World/0x006FBE50_CSAreaList_CSAreaList.cpp
 // FUNCTION: 0x006FBE50
-CSAreaList::CSAreaList(CResRef name)
-    : CResLST(name),
+CSAreaList::CSAreaList(ResRef name)
+    : CResLST(&name),
       entries(0),
       updateCursor(0),
       buildCursor(0),
