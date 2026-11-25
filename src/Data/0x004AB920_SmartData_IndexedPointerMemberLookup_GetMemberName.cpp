@@ -1,15 +1,13 @@
+class PRCInstalledContent;
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-namespace SmartData {
-class IndexedPointerMemberLookup {
-public:
-    void* GetMemberName(void* array, unsigned int index);
-};
-}
+#include "SmartData/IndexedPointerMemberLookup.h"
 
 // FUNCTION: 0x004AB920
-void* SmartData::IndexedPointerMemberLookup::GetMemberName(void* array, unsigned int index)
+template<>
+void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCInstalledContent*>>::GetMemberName(ECBase::ECDynArray<PRCInstalledContent*>* array, unsigned int index)
 {
     static ECBase::ECString s_name;
-    ((ECBase::ECString*)&s_name)->IntToWide(index);
+    s_name.IntToWide(index);
     return &s_name;
 }

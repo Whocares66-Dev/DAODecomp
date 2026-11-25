@@ -1,4 +1,5 @@
-
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 #include <vector>
 // Observable.h carries legacy declarations that conflict with the STL and
@@ -16,13 +17,7 @@ template<> basic_string<wchar_t>::~basic_string();
 #include "CKeyboardLCD.h"
 #undef RegisterClass
 
-namespace SmartData {
-struct NoMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
-struct IndexedPointerMemberLookup {};
-struct NamedMemberLookup {};
-}
+
 
 namespace ECBase {
 class ECString;
@@ -37,41 +32,9 @@ public:
 }
 class ModuleInfo;
 
-namespace SmartData {
-template<class T> struct AttrSize { enum { value = 16 }; };
-template<class T> struct AttrSize<ECBase::ECDynArray<T> > { enum { value = 0x1c }; };
-template<> struct AttrSize<ECBase::ECString> { enum { value = 0x28 }; };
 
-template<class T, class L, class S, class O> class Attribute {
-public:
-    Attribute(const Attribute& other);
-    virtual void vf0();
-    ~Attribute();
-    char padA[AttrSize<T>::value - 4];
-};
-template<class L, class S, class O> class Attribute<bool, L, S, O> {
-public:
-    Attribute(const Attribute& other) throw();
-    virtual void vf0();
-    ~Attribute();
-    char padA[12];
-};
-}
 
-namespace SmartData {
-class IAttribute;
-template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    virtual void* FindMember(unsigned int);
-    virtual ~Attribute();
-};
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::Observable {
-public:
-    SmartObject(const SmartObject& o);
-    virtual ~SmartObject();
-    char pad[0x58 - 0x28];
-};
-}
+
 
 struct Fade { int v[8]; };
 

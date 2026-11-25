@@ -1,11 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-    int pad[7];
-};
-}
-
+#include "SmartData/Attribute.h"
 class CCArea {
 public:
     int pad0[0x8D];
@@ -61,7 +54,7 @@ public:
     virtual void vf98();
     virtual void vf9C();
     virtual struct CCArea* GetArea();
-    SmartData::Attribute attr;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
     unsigned char HasAnimationModel();
 };
 
@@ -73,7 +66,7 @@ unsigned int CCObject::CreateVisual(void* row, int a, int b, int c, int d)
     CCArea* area = self->GetArea();
     bool ok = self->HasAnimationModel() || self->vf14() != 0;
     if (area != 0 && area->loadedFromSave == 0 && ok) {
-        ((unsigned int*)row)[1] = ((SmartData::Attribute*)((char*)this - 0x6c))->Get();
+        ((unsigned int*)row)[1] = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this - 0x6c))->Get();
         result = VfxManager::Get()->Place(row, a, b, 0, 0, 0);
     }
     return result;

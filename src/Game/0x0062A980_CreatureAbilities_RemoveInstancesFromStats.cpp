@@ -1,20 +1,16 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0062A980 CreatureAbilities::RemoveInstancesFromStats.
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #include "Stub.h"
 
-namespace SmartData {
-struct Attribute {
-    char pad[0x1C];
-    int Get();
-};
-}
+
 
 class AbilityInstance {
 public:
     char pad0[0x58];
-    SmartData::Attribute attr;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 class CCCreatureStats {
@@ -51,10 +47,10 @@ public:
 class CreatureAbilities {
 public:
     char pad0[0x40];
-    SmartData::Attribute spells;
-    SmartData::Attribute talents;
-    SmartData::Attribute skills;
-    SmartData::Attribute itemAbilities;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> spells;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> talents;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> skills;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> itemAbilities;
     void* GetInstanceList(unsigned int abilityType);
     void RemoveInstancesFromStats(unsigned int abilityType, void* creature);
 };
@@ -70,7 +66,7 @@ void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType, void*
         if (ai != 0) {
             AbilityInstance* inner = (AbilityInstance*)ai->attr.Get();
             if (inner != 0) {
-                ((CCCreatureStats*)((SmartData::Attribute*)((char*)creature + 0x7c4))->Get())
+                ((CCCreatureStats*)((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0x7c4))->Get())
                     ->RemoveAbility(inner->attr.Get(), abilityType, 0, 3);
             }
         }

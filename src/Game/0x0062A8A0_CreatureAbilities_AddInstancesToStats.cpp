@@ -1,20 +1,16 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0062A8A0 CreatureAbilities::AddInstancesToStats.
 
 #include "Stub.h"
 
-namespace SmartData {
-struct Attribute {
-    char pad[0x1C];
-    int Get();
-};
-}
+
 
 class AbilityInstance {
 public:
     char pad0[0x58];
-    SmartData::Attribute a58;
-    char pad1[0xb8 - 0x58 - sizeof(SmartData::Attribute)];
-    SmartData::Attribute ab8;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a58;
+    char pad1[0xb8 - 0x58 - sizeof(SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>)];
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ab8;
 };
 
 namespace ECBase {
@@ -42,10 +38,10 @@ struct DynArr {
 class CreatureAbilities {
 public:
     char pad0[0x40];
-    SmartData::Attribute spells;
-    SmartData::Attribute talents;
-    SmartData::Attribute skills;
-    SmartData::Attribute itemAbilities;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> spells;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> talents;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> skills;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> itemAbilities;
     void* GetInstanceList(unsigned int abilityType);
     void AddInstancesToStats(unsigned int abilityType, void* creature);
 };
@@ -62,7 +58,7 @@ void CreatureAbilities::AddInstancesToStats(unsigned int abilityType, void* crea
             if (inst->a58.Get() != 0 &&
                 (abilityType != 4 || inst->ab8.Get() != -1)) {
                 int v4 = inst->ab8.Get();
-                ((CCCreatureStats*)((SmartData::Attribute*)((char*)creature + 0x7c4))->Get())
+                ((CCCreatureStats*)((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0x7c4))->Get())
                     ->AddAbility(((AbilityInstance*)inst->a58.Get())->a58.Get(), abilityType, v4);
             }
             ++i;

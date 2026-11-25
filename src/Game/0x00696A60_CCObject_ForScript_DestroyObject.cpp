@@ -1,6 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "CCObject.h"
-namespace SmartData {
-}
+
 
 class AIMaster {
 public:

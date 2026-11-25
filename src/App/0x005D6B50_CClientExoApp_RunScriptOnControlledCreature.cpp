@@ -1,15 +1,11 @@
+#include "SmartData/Attribute.h"
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
 
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CCArea;
 
@@ -40,7 +36,7 @@ bool CClientExoApp::RunScriptOnControlledCreature(std::wstring* scriptName)
     CCObject* obj = (CCObject*)GetControlledCreature();
     int flag;
     if (obj != 0) {
-        attr = (int)reinterpret_cast<SmartData::Attribute*>(reinterpret_cast<char*>(obj) + 4)->Get();
+        attr = (int)reinterpret_cast<SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(reinterpret_cast<char*>(obj) + 4)->Get();
         flag = 1;
         CCArea* area = obj->Area();
         if (area == 0) {

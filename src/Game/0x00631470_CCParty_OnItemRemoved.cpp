@@ -1,11 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-    int unk0;
-};
-}
+
 
 class CCParty;
 
@@ -40,7 +35,7 @@ void CCParty::OnItemRemoved(void* item)
     if (creature != 0) {
         ((ItemPossessor*)(creature + 0x440))->RaiseInventoryRemovedEvent(item);
     }
-    unsigned int ability = ((SmartData::Attribute*)((char*)item + 0x660))->Get();
+    unsigned int ability = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)item + 0x660))->Get();
     if (ability != 200000) {
         ((CCParty*)((char*)this - 0x70))->RemoveItemAbilityFromMembers(item);
     }

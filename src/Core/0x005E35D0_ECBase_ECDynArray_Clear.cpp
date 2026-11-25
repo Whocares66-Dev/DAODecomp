@@ -1,18 +1,8 @@
+#include "SmartData/Attribute.h"
 #include <vector>
 
 namespace ECBase { class ECString; }
-namespace SmartData {
-struct NoMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
-template<class T, class L, class S, class N> class Attribute {
-public:
-    Attribute(const Attribute& other);
-    Attribute& operator=(const Attribute& other);
-    ~Attribute();
-    int pad[10];
-};
-}
+
 
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Member-call entry points used by this routine but absent from the string header.
 struct VoiceNameOps {
@@ -12,12 +13,7 @@ struct FormattedLine {
     }
     __forceinline ~FormattedLine() { reinterpret_cast<ECBase::ECString*>(storage)->~ECString(); }
 };
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    T Get();
-};
-}
+
 
 class CCParty {
 public:

@@ -1,18 +1,14 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0064B240 AIMaster::ClearAILevel. Check: python tools/daocheck.py <this file>
 
 #include "AIMaster/LevelList.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class AIObjectStandIn {
 public:
     char pad0[4];
-    SmartData::Attribute attr;
-    char pad1[0x2b0 - 4 - sizeof(SmartData::Attribute)];
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
+    char pad1[0x2b0 - 4 - sizeof(SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>)];
     unsigned int level;
 };
 

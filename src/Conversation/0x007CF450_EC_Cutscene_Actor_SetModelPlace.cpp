@@ -1,16 +1,12 @@
+#include "SmartData/Attribute.h"
 #include <windows.h>
 #include "Pathfinding/World.h"
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CCArea {
 public:
     int pad0;
-    SmartData::Attribute attr;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 class CutscenePlayer {

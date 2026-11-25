@@ -1,9 +1,5 @@
-namespace SmartData {
-class SmartObject {
-public:
-};
-}
-
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 class PartyTactics : public SmartData::SmartObject {
 public:
     static PartyTactics* Of(int id);

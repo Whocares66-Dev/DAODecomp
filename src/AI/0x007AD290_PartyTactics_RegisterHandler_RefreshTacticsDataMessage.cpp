@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "MessageRegistry.h"
 #include "RefreshTacticsDataMessage.h"
 #include "Messages/Private/MessageHandler.h"
@@ -13,9 +15,7 @@ public:
     int pad;
 };
 }
-namespace SmartData {
-class SmartObject : public Messages::ExtraBase, public Messages::ExtraBase2 {};
-}
+
 
 // Registration belongs to the SmartObject portion of the receiver.
 class PartyTacticsRegistration : public SmartData::SmartObject {

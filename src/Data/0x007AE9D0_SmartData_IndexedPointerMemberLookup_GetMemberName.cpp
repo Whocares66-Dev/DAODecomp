@@ -1,17 +1,13 @@
+class PartyTacticEntry;
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#include <windows.h>
-
-namespace SmartData {
-class IndexedPointerMemberLookup {
-public:
-    void* GetMemberName(void* container, unsigned int index);
-};
-}
+#include "SmartData/IndexedPointerMemberLookup.h"
 
 // FUNCTION: 0x007AE9D0
-void* SmartData::IndexedPointerMemberLookup::GetMemberName(void* container, unsigned int index)
+template<>
+void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyTacticEntry*>>::GetMemberName(ECBase::ECDynArray<PartyTacticEntry*>* array, unsigned int index)
 {
     static ECBase::ECString s_name;
-    ((ECBase::ECString*)&s_name)->IntToWide(index);
+    s_name.IntToWide(index);
     return &s_name;
 }

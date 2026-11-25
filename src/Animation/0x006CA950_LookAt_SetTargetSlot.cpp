@@ -1,15 +1,11 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006CA950 LookAt::SetTargetSlot.
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 struct LookAtOwner {
     int unk0;
-    SmartData::Attribute attr;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 struct LookAt {

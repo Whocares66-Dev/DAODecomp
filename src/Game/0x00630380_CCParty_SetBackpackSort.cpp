@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 #include "Stub.h"
 
 class BackpackSortTarget {
@@ -55,7 +49,7 @@ public:
 void CCParty::SetBackpackSort(int sort)
 {
     if (this->inventory != 0) {
-        SmartData::Attribute* attr = (SmartData::Attribute*)((char*)this->inventory + 8);
+        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this->inventory + 8);
         if (attr->Get()) {
             Stub* stub = (Stub*)attr;
             BackpackOwner* owner = *(BackpackOwner**)stub->GetAddress_0xC();

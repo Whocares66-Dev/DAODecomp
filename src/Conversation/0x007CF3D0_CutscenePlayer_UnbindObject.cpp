@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x007CF3D0 CutscenePlayer::UnbindObject.
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class Conversation {
 public:
@@ -26,7 +22,7 @@ void CutscenePlayer::UnbindObject(void* obj)
 {
     Conversation* conv = conversation;
     if (conv != 0) {
-        unsigned int objectId = ((SmartData::Attribute*)((char*)obj + 4))->Get();
+        unsigned int objectId = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)obj + 4))->Get();
         conv->MarkParticipantForRemoval(objectId);
         return;
     }

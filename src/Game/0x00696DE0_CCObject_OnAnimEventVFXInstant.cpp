@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Supplement the header's missing static helper declaration, as defined in
 // src/Game/0x0079F410_CGameEffect_SetCreatorFromObjectId.cpp.
 // This adds no data or virtual slots to the verified class layout.
@@ -11,13 +12,7 @@ namespace Lod {
 unsigned char __cdecl IsModelLevelAtMost2(void* object);
 }
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-    int pad[4];
-};
-}
+
 
 class CCObject {
 public:
@@ -151,7 +146,7 @@ unsigned char CCObject::OnAnimEventVFXInstant(void* eventRecord)
                 effect->durationType = 1;
                 effect->SetInteger(0, value);
                 effect->duration = 0;
-                int creatorId = ((SmartData::Attribute*)((char*)this + 4))->Get();
+                int creatorId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4))->Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
                 ((SEffectsHolder*)((char*)this + 0x70))->AddEffect(effect);
                 return 1;

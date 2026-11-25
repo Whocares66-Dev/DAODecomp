@@ -1,12 +1,4 @@
-namespace SmartData {
-struct NoMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
-template<class T, class L, class S, class N> struct Attribute {
-    int pad[1];
-};
-}
-
+#include "SmartData/Attribute.h"
 typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> AttrInt;
 
 namespace ECBase {

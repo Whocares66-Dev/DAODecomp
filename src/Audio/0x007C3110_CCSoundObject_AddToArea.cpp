@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
@@ -26,7 +22,7 @@ public:
 void CCSoundObject::AddToArea(void* area)
 {
     CCObject::SetLocation(area, &pad0[0x120], 0);
-    unsigned int id = ((SmartData::Attribute*)((char*)this + 4))->Get();
+    unsigned int id = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4))->Get();
     ECBase::ECDynArray<unsigned int>* list = (ECBase::ECDynArray<unsigned int>*)((char*)area + 0x404);
     if (list->IndexOf(id) == -1) {
         list->push_back(id);

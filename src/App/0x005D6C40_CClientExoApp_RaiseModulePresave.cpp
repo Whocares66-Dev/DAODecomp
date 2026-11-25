@@ -1,23 +1,19 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 // Candidate for 0x005D6C40 CClientExoApp::RaiseModulePresave.
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class CCModule {
 public:
     char pad0[4];
-    SmartData::Attribute field_0x4;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x4;
 };
 
 class CCreature {
 public:
     char pad0[4];
-    SmartData::Attribute attr4;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
 };
 
 

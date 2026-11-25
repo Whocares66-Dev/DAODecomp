@@ -1,18 +1,14 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0062AA80 CreatureAbilities::CanUseItem.
 
 #include "Stub.h"
 
-namespace SmartData {
-struct Attribute {
-    char pad[0x1C];
-    unsigned int Get();
-};
-}
+
 
 class AbilityInstance {
 public:
     char pad0[0xb8];
-    SmartData::Attribute value;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> value;
     void* FindInList(int abilityId, void* instanceList, void* itemTag);
 };
 

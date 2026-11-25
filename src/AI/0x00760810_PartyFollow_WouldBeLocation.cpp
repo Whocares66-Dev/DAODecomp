@@ -1,12 +1,8 @@
+#include "SmartData/Attribute.h"
 #include <math.h>
 #include <xmmintrin.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class CCCreature {
 public:
@@ -58,7 +54,7 @@ float* __stdcall PartyFollow::WouldBeLocation(float* out, void* follower, void* 
         if (len < s_minUnitDirectionLength) {
             *(__m128*)&dir = *(__m128*)((char*)leader + 0x130);
         }
-        unsigned int objectId = ((SmartData::Attribute*)((char*)leader + 4))->Get();
+        unsigned int objectId = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)leader + 4))->Get();
         PartyFollow::SlotLocation(objectId, (float*)&pos, (float*)&dir, slot, follower, ((VirtFn*)(*(void**)follower))[40](follower), out, arrival);
         return out;
     }

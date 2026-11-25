@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x007AD120 PartyTactics::HandleMessage_SetBehaviourMessage.
 
 class CCCreatureStats {
@@ -6,17 +7,12 @@ public:
     void RefreshCreatureAttributes();
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 class CCreature {
 public:
     int pad0[0x7c4 / 4];
-    SmartData::Attribute attr;
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 class CClientExoApp {

@@ -1,8 +1,6 @@
+#include "SmartData/Attribute.h"
 namespace ECBase { class ECString; }
-namespace SmartData {
-class NoMemberLookup; class InternalStorage; class ObserverNotification;
-template<class A, class B, class C, class D> struct Attribute { int pad[10]; };
-}
+
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
 template<class T> class ECDynArray {

@@ -1,17 +1,13 @@
+namespace GUI { class Recipe; }
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#include <windows.h>
-
-namespace SmartData {
-class IndexedPointerMemberLookup {
-public:
-    void* GetMemberName(void* array, unsigned int index);
-};
-}
+#include "SmartData/IndexedPointerMemberLookup.h"
 
 // FUNCTION: 0x007268F0
-void* SmartData::IndexedPointerMemberLookup::GetMemberName(void* array, unsigned int index)
+template<>
+void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe*>>::GetMemberName(ECBase::ECDynArray<GUI::Recipe*>* array, unsigned int index)
 {
     static ECBase::ECString s_name;
-    ((ECBase::ECString*)&s_name)->IntToWide(index);
+    s_name.IntToWide(index);
     return &s_name;
 }
