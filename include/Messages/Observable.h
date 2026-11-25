@@ -1,8 +1,6 @@
 #pragma once
 #include "Messages/IObservable.h"
 
-namespace Core { struct Vector; }
-
 namespace Messages {
 class Observable : public IObservable {
 public:
@@ -11,7 +9,7 @@ public:
     virtual void AddObserver(void* observer);
     virtual void RemoveObserver(void* observer);
     virtual void NotifyObservers(void* arg);
-    Core::Vector* observers;
+    void* observers;  // a Core::Vector* (Observable.cpp: the observer array, allocated on the first AddObserver)
 };
 }
 

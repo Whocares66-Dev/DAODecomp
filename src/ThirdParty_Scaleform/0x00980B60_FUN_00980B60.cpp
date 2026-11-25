@@ -1,9 +1,7 @@
-class GASCFunctionObject {
-public:
-    int vfunction7(void* value, int unused);
-};
+#include "gfx/GFxObject.h"
 
 // FUNCTION: 0x00980B60
-int GASCFunctionObject::vfunction7(void* value, int unused) {
-    return *(int*)((char*)value + 0x18);
+GASEnvironment* GASCFunctionObject::GetEnvironment(const GASFnCall& fn, GPtr<GFxASCharacter>* ptargetCh)
+{
+    return fn.Env;
 }

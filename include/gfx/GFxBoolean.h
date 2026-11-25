@@ -36,7 +36,7 @@ class GASBooleanProto : public GASPrototype<GASBooleanObject>
     GASBooleanProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor);
 };
 
-class GASBooleanCtorFunction : public GASFunctionObject
+class GASBooleanCtorFunction : public GASCFunctionObject
 {
     public:
     GASBooleanCtorFunction(GASStringContext *psc);

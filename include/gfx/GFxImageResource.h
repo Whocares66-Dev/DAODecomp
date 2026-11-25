@@ -80,6 +80,10 @@ class GFxImageResource : public GFxResource
     GFxImageCreator* pimageCreator);
 };
 
+class GFxLog;
+class GFxJpegSupport;
+class GFxPngSupport;
+
 class GFxImageCreateInfo
 {
     public:
@@ -105,6 +109,10 @@ class GFxImageCreateInfo
 
     GFxRenderConfig* pRenderConfig;
 
+    GFxLog* pLog;
+    GFxJpegSupport* pJpegSupport;
+    GFxPngSupport* pPngSupport;
+
     bool ThreadedLoading;
 
     GFxImageCreateInfo()
@@ -116,11 +124,13 @@ class GFxImageCreateInfo
 
         pFileOpener = 0;
         pRenderConfig = 0;
+        pLog = 0; pJpegSupport = 0; pPngSupport = 0;
         ThreadedLoading = false;
     }
     GFxImageCreateInfo(GImage* imageArg,
     GFxResource::ResourceUse ruArg = GFxResource::Use_None,
-    GFxRenderConfig* rconfigArg = 0)
+    GFxRenderConfig* rconfigArg = 0,
+    GFxLog* plogArg = 0)
     {
         Type = Input_Image;
         pImage = imageArg;
@@ -129,6 +139,7 @@ class GFxImageCreateInfo
 
         pFileOpener = 0;
         pRenderConfig = rconfigArg;
+        pLog = plogArg; pJpegSupport = 0; pPngSupport = 0;
         ThreadedLoading = false;
     }
 

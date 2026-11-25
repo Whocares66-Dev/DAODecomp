@@ -15,7 +15,7 @@ static __forceinline void ReleaseImage(GImage* image) { image->Release(); }
 
 static __forceinline void AddImage(GImage* image) { image->AddRef(); }
 
-static __forceinline void ReleaseTexture(GTexture* p) { if ((unsigned)InterlockedExchangeAdd((volatile LONG*)&p->RefCount,-1)-1==0) delete p; }
+static __forceinline void ReleaseTexture(GTexture* p) { p->Release(); }
 
 // From src/ThirdParty_Scaleform/0x0090C8B0_GFxImageCreator_CreateImage.cpp
 // FUNCTION: 0x0090C8B0
@@ -24,7 +24,7 @@ void* GFxImageCreator::CreateImage(GUI::ImageCreateInfo& ci) {
  switch(ci.type) {
  default: return ::new(true) GImageInfo((GImage*)0,false);
  case 2: { char* path=ci.data->path; File* file=ci.opener->Open(path+12); if (!file) return 0; image=(GImage*)FUN_0090C680(file,ci.data->type,ci.mode,ci.log,ci.jpeg,ci.png); if (!image) { ReleaseImage((GImage*)file); return 0; } width=ci.data->width; height=ci.data->height; ReleaseImage((GImage*)file); break; }
- case 1: image=ci.image; if(image) AddImage(image); width=*(int*)((char*)image+0x14); height=*(int*)((char*)image+0x18); break;
+ case 1: image=ci.image; if(image) AddImage(image); width=image->Width; height=image->Height; break;
  }
  GImageInfo* result;
  if(KeepImageBindData) {
@@ -47,8 +47,7 @@ void* GFxImageCreator::CreateImage(GUI::ImageCreateInfo& ci) {
  {
  GTexture* texture=renderer->CreateTexture();
  if(texture) {
-   typedef bool (__thiscall *Init)(GTexture*,void*,int,int);
-   if(((Init*)(*(void***)texture))[2](texture,(char*)image+0x10,width,height)) {
+   if(texture->InitTexture(image,width,height)) {
      GImageInfo* result=::new(0) GImageInfo(texture,width,height);
      ReleaseTexture(texture); ReleaseImage(image); return result;
    }

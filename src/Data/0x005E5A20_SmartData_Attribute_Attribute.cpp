@@ -19,7 +19,7 @@ class IndexedMemberLookup {};
 class InternalStorage {};
 class ObserverStorageInit {
 protected:
-    ObserverStorageInit(Core::Vector*& storage) { storage = 0; }
+    ObserverStorageInit(void*& storage) { storage = 0; }
 };
 class ObserverNotification : public Messages::Observable, private ObserverStorageInit {
 public:

@@ -1,56 +1,34 @@
 #include "../../include/GImageInfo.h"
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
-
-struct Handler;
-
-struct HandlerMethods { void* unk0; void (__fastcall *release)(Handler*, int); };
-
-struct Handler { int pad[2]; HandlerMethods* methods; };
-
-template<class T>
-__forceinline T* ReleaseObject(T* object) {
-    if (object) {
-        if (InterlockedExchangeAdd((volatile LONG*)&object->RefCount, -1) - 1)
-            return 0;
-    }
-    return object;
-}
-
-template<class T> __forceinline T* ReleaseTexture(T* object) { if (object) { if (InterlockedExchangeAdd((volatile LONG*)&object->RefCount, -1) - 1) return 0; } return object; }
+#include "gfx/GImage.h"
 
 // From src/ThirdParty_Scaleform/0x0090D020_FUN_0090D020.cpp
 // FUNCTION: 0x0090D020
-UInt GImageInfo::GetWidth() const {
-    int value = width;
-    if (value == 0) {
-        int* data = &*(int*)&image;
-        if (*data != 0)
-            return *(int*)((char*)*data + 0x14);
-        value = 0;
-    }
-    return value;
+UInt GImageInfo::GetWidth() const
+{
+    if (TargetWidth)
+        return TargetWidth;
+    if (pImage)
+        return pImage->Width;
+    return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x0090D040_FUN_0090D040.cpp
 // FUNCTION: 0x0090D040
-UInt GImageInfo::GetHeight() const {
-    if (value != 0)
-        return value;
-    GImageInfo* data = (GImageInfo*)this->data;
-    if (data != 0)
-        return *(int*)((char*)data + 0x18);
+UInt GImageInfo::GetHeight() const
+{
+    if (TargetHeight)
+        return TargetHeight;
+    if (pImage)
+        return pImage->Height;
     return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x0090D060_FUN_0090D060.cpp
 // FUNCTION: 0x0090D060
-bool GImageInfo::vf08(GRenderer* unused)
+bool GImageInfo::Recreate(GRenderer* prenderer)
 {
-    void ***p = (void***)tex.p;
-    if (p && image) {
-        typedef bool (__thiscall *Callback)(void *, void *, int, int);
-        if (((Callback)(*p)[2])(p, (char*)image + 16, width, height))
+    if (pTexture && pImage) {
+        if (pTexture->InitTexture(pImage, TargetWidth, TargetHeight))
             return true;
     }
     return false;
@@ -58,80 +36,71 @@ bool GImageInfo::vf08(GRenderer* unused)
 
 // From src/ThirdParty_Scaleform/0x0090D270_FUN_0090D270.cpp
 // FUNCTION: 0x0090D270
-GImageInfo::GImageInfo(GImage* image, bool flag) throw() {
-    if (image) image->AddRef();
-    unk18 = image;
-    unk24 = flag;
-    unk1C = 0;
-    unk20 = 0;
+GImageInfo::GImageInfo(GImage* pimage, bool releaseImage) throw() : pImage(pimage)
+{
+    ReleaseImage = releaseImage;
+    TargetWidth = 0;
+    TargetHeight = 0;
 }
 
 // From src/ThirdParty_Scaleform/0x0090D2E0_FUN_0090D2E0.cpp
 // FUNCTION: 0x0090D2E0
-GImageInfo::GImageInfo(void* p, int a, int b, bool c) throw()
-
+GImageInfo::GImageInfo(GImage* pimage, UInt targetWidth, UInt targetHeight, bool releaseImage) throw() : pImage(pimage)
 {
-    if (p) (*(void (__thiscall ***)(void*))((char*)p + 8))[0](p);
-    unk18 = (GImage*)p; unk1C = a; unk20 = b; unk24 = c;
+    TargetWidth = targetWidth;
+    TargetHeight = targetHeight;
+    ReleaseImage = releaseImage;
 }
 
 // From src/ThirdParty_Scaleform/0x0090D340_GImageInfo_GImageInfo.cpp
 // FUNCTION: 0x0090D340
-GImageInfo::GImageInfo(void* texture, int width, int height) : GImageInfoBaseImpl(texture) { raw18=0; raw24=0; this->width=width; this->height=height; }
+GImageInfo::GImageInfo(GTexture* ptexture, UInt targetWidth, UInt targetHeight) throw() : GImageInfoBaseImpl(ptexture), pImage(0), TargetWidth(targetWidth), TargetHeight(targetHeight), ReleaseImage(false)
+{
+}
 
 // From src/ThirdParty_Scaleform/0x0090D380_FUN_0090D380.cpp
 // FUNCTION: 0x0090D380
-GImageInfo::~GImageInfo() throw() { _ReadWriteBarrier(); if (handler) handler->methods->release(handler, 0); }
+GImageInfo::~GImageInfo() throw()
+{
+}
 
 // From src/ThirdParty_Scaleform/0x0090D440_GImageInfo_SetTexture.cpp
 // FUNCTION: 0x0090D440
-void GImageInfo::SetTexture(void* texture, int width, int height)
+void GImageInfo::SetTexture(GTexture* ptexture, UInt targetWidth, UInt targetHeight)
 {
-    this->width = width;
-    this->height = height;
-    FUN_0090D3B0(texture);
+    TargetWidth = targetWidth;
+    TargetHeight = targetHeight;
+    SetTexture(ptexture);
 }
 
 // From src/ThirdParty_Scaleform/0x0090D460_FUN_0090D460.cpp
 // FUNCTION: 0x0090D460
-GTexture* GImageInfo::FUN_0090D460(GRenderer* renderer) {
-    GTexture* result = tex.p;
-    if (result) return result;
-    {
-        if (!image) return result;
-        GTexture* resource = renderer->CreateTexture();
-        GTexture* old = tex.p;
-        delete ReleaseObject(old);
-        tex.p = resource;
-        if (resource) {
-            GTexture::ChangeHandler* handler = this;
-            if (handler->vf08(renderer)) tex.p->vf24(handler);
-            else {
-                GTexture* old = tex.p;
-                delete ReleaseObject(old);
-                tex.p = 0;
-            }
-        }
-        if (tex.p && unk24) {
-            if (image) image->Release();
-            image = 0;
-        }
+GTexture* GImageInfo::GetTexture(GRenderer* prenderer)
+{
+    if (pTexture)
+        return pTexture;
+    if (!pImage)
+        return pTexture;
+    pTexture = *prenderer->CreateTexture();
+    if (pTexture) {
+        if (Recreate(prenderer))
+            pTexture->AddChangeHandler(this);
+        else
+            pTexture = 0;
     }
-    return tex.p;
+    if (pTexture && ReleaseImage)
+        pImage = 0;
+    return pTexture;
 }
 
 // From src/ThirdParty_Scaleform/0x0090D540_FUN_0090D540.cpp
 // FUNCTION: 0x0090D540
-void GImageInfo::vf04(int a, int b) {
-    GImageInfoBaseImpl::vf04(a, b);
-    if (tex.p && b == 1 && !image) {
-        GTexture::ChangeHandler* base = (GTexture::ChangeHandler*)((char*)this + 16);
-        
-        GTexture::ChangeHandler* handler = static_cast<GImageInfo*>(base) ? base : 0;
-        tex.p->f10(handler);
-        GTexture* old = tex.p;
-        delete ReleaseTexture(old);
-        tex.p = 0;
+void GImageInfo::OnChange(GRenderer* prenderer, EventType changeType)
+{
+    GImageInfoBaseImpl::OnChange(prenderer, changeType);
+    if (pTexture && changeType == Event_DataLost && !pImage) {
+        pTexture->RemoveChangeHandler(this);
+        pTexture = 0;
     }
 }
 

@@ -98,7 +98,7 @@ class GASDateProto : public GASPrototype<GASDate>
     static void DateValueOf(const GASFnCall& fn);
 };
 
-class GASDateCtorFunction : public GASFunctionObject
+class GASDateCtorFunction : public GASCFunctionObject
 {
     static const GASNameFunction StaticFunctionTable[];
 
