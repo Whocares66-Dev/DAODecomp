@@ -597,7 +597,6 @@ def clang_fields(cur, expand=False):
                 if es > 0:
                     for i in range(1, n):
                         out.append((off // 8 + i * es, '%s[%d]' % (f.spelling, i)))
-                    out.append((off // 8, '%s[0]' % f.spelling))
     visit(cur)
     return out
 
@@ -767,6 +766,46 @@ def repair_casts(text, errs):
     return '\n'.join(lines), n
 
 
+def vector_pad_edits(tu, fname, text):
+    """[(start, end, new)]: a private stand-in std::vector member is 12 bytes, the real VC8 vector 16. Where the stand-in
+    is followed by a padding array (`char pad[..]` / `int pad[..]`) that spelled out the real offsets, the padding gives
+    4 bytes back so the later members stay where they were."""
+    ci = _clang['ci']
+    K = ci.CursorKind
+    edits = []
+
+    def visit(node):
+        kids = list(node.get_children())
+        for i, f in enumerate(kids):
+            if f.kind in (K.CLASS_DECL, K.STRUCT_DECL, K.NAMESPACE, K.LINKAGE_SPEC) and _is_main(f, fname):
+                visit(f)
+            if f.kind != K.FIELD_DECL or not _is_main(f, fname):
+                continue
+            try:
+                t = f.type
+                d = t.get_declaration()
+                is_vec = d is not None and d.spelling == 'vector' and t.get_size() == 12
+            except Exception:
+                is_vec = False
+            if not is_vec or i + 1 >= len(kids):
+                continue
+            nx = kids[i + 1]
+            if nx.kind != K.FIELD_DECL or nx.type.kind != ci.TypeKind.CONSTANTARRAY or not nx.spelling.startswith('pad'):
+                continue
+            es = nx.type.element_type.get_size()
+            if es not in (1, 4) or nx.type.get_array_size() * es < 4 + (0 if es == 1 else 0):
+                continue
+            a, b = nx.extent.start.offset, nx.extent.end.offset
+            seg = text[a:b]
+            m = re.search(r'\[([^\]]+)\]\s*$', seg)
+            if not m:
+                continue
+            delta = 4 // es
+            edits.append((a + m.start(1), a + m.end(1), '(%s) - %d' % (m.group(1).strip(), delta)))
+    visit(tu.cursor)
+    return edits
+
+
 def check(path):
     p = subprocess.run([sys.executable, str(HERE / 'daocheck.py'), str(path), '--json'], cwd=str(REPO), capture_output=True,
                        text=True, timeout=900, creationflags=CNW)
@@ -855,6 +894,10 @@ def _absorb(rel, dry, keep_dir, extra, redef, pre=None, force=False):
                 edits.append((st, en, rep))
         if need_vc8:
             edits.append((include_top(text), include_top(text), '#include "VC8VectorAccess.h"\n'))
+        if any('<vector>' in sp[2] for sp in spans):
+            for st, en, rep in vector_pad_edits(tu, ntmp.resolve(), text):
+                if not any(a <= st < b for a, b, _ in edits):
+                    edits.append((st, en, rep))
         new = apply_edits(text, edits)
         new = re.sub(r'#include\s*<intrin\.h>', '#include "dao_vc8_intrin.h"', new)
     else:
@@ -923,7 +966,7 @@ def instantiation_prepass(text):
     if len(fm) != 1:
         return None
     m = fm[0]
-    head = re.compile(r'(?:template\s*<(?P<tp>[^>\n]*)>\s*)?(?P<ret>[^(\n;]*?)\s*(?P<cls>[A-Za-z_][\w:]*)<(?P<args>[^\n]*?)>::(?P<name>~?\w+)\s*\((?P<params>[^)]*)\)\s*(?P<const>const\b)?\s*\{')
+    head = re.compile(r'(?:template\s*<(?P<tp>[^>\n]*)>\s*)?(?P<ret>[^(\n;]*?)\s*(?P<cls>[A-Za-z_][\w:]*)<(?P<args>[^\n]*?)>::(?P<name>~?\w+)\s*\((?P<params>[^)]*)\)\s*(?P<const>const\b)?\s*(?::[^{;]*)?\{')
     hm = head.match(text, m.end())
     if not hm:
         return None
@@ -1030,7 +1073,15 @@ def absorb(rel, dry=False, keep_dir=None, force=False):
     except Exception:
         ip = None
     if ip is not None:
-        pres = [ip] + pres
+        both = []
+        for x in pres:  # the same rewrite on the text with the private SmartData view already replaced
+            try:
+                y = instantiation_prepass(x)
+            except Exception:
+                y = None
+            if y is not None:
+                both.append(y)
+        pres = [ip] + both + pres
     first, first_try = None, None
     for pre in pres + [None]:
         extra = set()
@@ -1083,7 +1134,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=6)
     ap.add_argument('--json')
     ap.add_argument('--dry-run', action='store_true')
-    ap.add_argument('--threads', action='store_true', help='one thread per job instead of one process (slower: the GIL)')
+    ap.add_argument('--processes', action='store_true', help='one process per job instead of one thread (own caches per worker: slower on 20 cores)')
     ap.add_argument('--force', action='store_true', help='write every rewrite, also one that no longer compiles or matches (status forced, the first compile error or lost functions as the reason)')
     ap.add_argument('--keep-dir')
     ap.add_argument('--missing', help='write a TSV of members the real headers lack (class, member, files) from the rejects')
@@ -1099,12 +1150,12 @@ def main():
         files = files[:a.limit]
 
     todo = [(f, a.dry_run, a.keep_dir, a.force) for f in files]
-    if a.threads:
-        with ThreadPoolExecutor(a.jobs) as ex:
-            res = dict(ex.map(_one, todo))
-    else:  # processes: the Python work (scanning, libclang, regexes) is not serialised by the GIL
+    if a.processes:  # the Python work is not serialised by the GIL, but every worker redoes the layout probes
         with ProcessPoolExecutor(a.jobs, initializer=_init_worker, initargs=(dict(header_registry()),)) as ex:
             res = dict(ex.map(_one, todo, chunksize=1))
+    else:  # threads share the layout/probe caches: 200 files, 16 jobs, 20 cores: 2m52 against 7m35 with processes
+        with ThreadPoolExecutor(a.jobs) as ex:
+            res = dict(ex.map(_one, todo))
     for f, (st, why) in res.items():
         print('%-7s %s  %s' % (st, f, why[:160]))
     c = {}
