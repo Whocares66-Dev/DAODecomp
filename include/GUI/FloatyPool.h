@@ -1,7 +1,8 @@
 #pragma once
 // GUI::FloatyPool<T>: the chunk pool the floaty layer keeps one of per floaty kind (StatsFloaty, MessageFloaty,
 // IconFloaty, ActionBarFloaty, OffscreenIndicatorFloaty, DebugWorldSpaceTextFloaty), the same shape as ChunkPool<N>.
-// sizeof 0x44 (matches ChunkPool<N>: two ECDynArray at +0/+0x10, count at +0x20, Mutex at +0x24).
+// Layout proven by the constructor 0x0063DE60 (items +0x10, count +0x20, Mutex +0x24); sizeof is 0x44 with the Mutex as
+// declared, while the library's data rows put the statics 0x48 apart (the Mutex tail is unproven).
 #include <stddef.h>
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
