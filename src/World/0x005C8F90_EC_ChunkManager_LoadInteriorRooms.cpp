@@ -30,10 +30,11 @@ void EC::ChunkManager::LoadInteriorRooms()
                 struct {
                     short pad;
                     CResRef filename;
+                    CResRef lowered;
                 } refs;
 
                 CResRef roomName(GetRoomName(roomId));
-                CResRef lowered = room->name.CopyLowered(roomName);
+                room->name.CopyLowered(&refs.lowered, &roomName);
                 ECBase::ECString filename = GetRoomName(roomId) + L".rml";
                 refs.filename.CResRef::CResRef(filename);
                 room->LoadRml(&refs.filename, this);

@@ -33,6 +33,9 @@ public:
     // 0x00A2A090: ecx this, stack: the result then src, ret 8; lowers src's 0x20 name bytes into this (+0x21) and copies
     // the 0x41 bytes of this to the result, which it returns in eax: a CResRef returned by value.
     CResRef CopyLowered(const CResRef& src);
+    // the same 0x00A2A090 with the hidden result as an explicit argument: LoadInteriorRooms 0x005C8F90 passes the address of a
+    // field of its stack struct, which a returned CResRef cannot target
+    void CopyLowered(CResRef* result, const CResRef* src);
     void* SetFromCString(void* out, char* name);  // 0x00A2A0D0
     // 0x00A2A140: the same shape (result first, ret 8): clears +0x21..+0x40, lowers up to 0x20 of the NUL-terminated
     // wide characters at [esp+8] into this, returns a copy of this by value.
