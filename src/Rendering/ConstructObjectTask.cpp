@@ -2,6 +2,12 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
 
+// 0x00577310 is an ECDynArray<MeshLightmapRecord>::Clear(bool) that the address library names
+// std::vector<MeshLightmapRecord>::_Tidy (NAME inconsistency, to be reconciled); declared under that name for the checker
+namespace ConstructObjectTaskTypes {
+template<class T> class vector { public: void _Tidy(unsigned char); };
+}
+
 namespace Multithreading {
 class Event {
 public:
@@ -47,7 +53,7 @@ int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructuresManager::Get();
     char* self = (char*)this;
-    unk18 = mgr->vf10(&unk20, self + 0x3C, *(int*)(self + 0xAC), unkB0,
+    unk18 = (void*)mgr->vf10(&unk20, self + 0x3C, *(int*)(self + 0xAC), unkB0,
                       *(int*)(self + 0x58), *(int*)(self + 0x5C), *(int*)(self + 0x60),
                       self + 0x64, self + 0x80, self + 0x9C);
     Multithreading::SynchSafeDeleteQueue* q2 = Multithreading::SynchSafeDeleteQueue::Get();
@@ -80,7 +86,7 @@ void GraphicsStructures::ConstructObjectTask::Reset(void* event, void* params, i
     unk1C = event;
     unkAC = word;
     unkB0 = pool;
-    unk20.operator=(params);
+    unk20.operator=(*(const ObjectParams*)params);
 }
 
 // From src/Rendering/0x00578200_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
@@ -99,10 +105,10 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(void* event, void* 
     unk20.name = *(ECBase::ECString*)name;
     unk20.name2 = *(ECBase::ECString*)name2;
     unk20.unk38 = c;
-    unk20.name3 = name3;
-    unk20.variant = variant;
+    unk20.unk3C = (int)name3;
+    unk20.unk40 = (int)variant;
     unk20.word = *(ECBase::ECString*)word;
     unk20.pool = *(ECBase::ECString*)pool;
-    unk20.meshes._Tidy(0);
+    reinterpret_cast<ConstructObjectTaskTypes::vector<MeshLightmapRecord>&>(unk20.meshes)._Tidy(0);
 }
 

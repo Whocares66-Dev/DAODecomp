@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include "ECBase/ECString.h"
+#include "GraphicsStructures/ObjectParams.h"
 namespace Gff4 { class StructReader; }
 #include <windows.h>
 #include <xmmintrin.h>
@@ -22,7 +23,6 @@ class ModelPlacementOverrides { public: ModelPlacementOverrides(Vec4Arg); ModelP
 
 }
 namespace GraphicsStructures {
-class ObjectParams { public: ObjectParams(); ObjectParams(const ObjectParams&); ~ObjectParams(); void* operator=(void*); int pad[0x23]; };
 class GraphicsStructuresManager { public: virtual void* slot0(); virtual void* slot1(); virtual void* slot2(); virtual void* slot3(void*); static GraphicsStructuresManager* Get(); };
 }
 namespace EC {

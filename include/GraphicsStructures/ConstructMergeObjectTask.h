@@ -3,13 +3,8 @@
 
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "Multithreading/Task.h"
+#include "GraphicsStructures/ConstructTask.h"
 namespace GraphicsStructures {
-class ConstructTask : public Multithreading::Task {
-public:
-    ConstructTask(int kind) : Multithreading::Task(kind) { unk18 = 0; }
-    int unk18;
-};
 class ConstructMergeObjectTask : public ConstructTask {
 public:
     ConstructMergeObjectTask();

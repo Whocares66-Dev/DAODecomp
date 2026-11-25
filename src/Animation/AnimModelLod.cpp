@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 // Keep the pool-string declarations local: AnimModelLod.h is shared and still
 // declares this class with the legacy standard-allocator string signatures.
 #include "Multithreading/ThreadManager.h"
@@ -10,9 +11,6 @@
 class AnimModel;
 namespace Multithreading {
 template<class T> class SynchSafePointer { public: void CopyFrom(const SynchSafePointer&); SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); } ~SynchSafePointer() { Release(); } void Release(); int pad0[2]; };
-}
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> { public: static T s_default; T& At(unsigned i) { if (i < size()) return operator[](i); return s_default; } };
 }
 namespace GraphicsStructures {
 class ConstructMergeObjectTask : public Multithreading::Task { public: int Execute(float); ConstructMergeObjectTask(void*, void*, ECBase::ECString*, int, unsigned int, int, int, int); int pad[(0x54 - 0x18)/4]; };
@@ -99,8 +97,8 @@ AnimModelLod::~AnimModelLod()
 		if (!Multithreading::ThreadManager::Get()->RemoveTask(unk10)) {
 			if (!unk14.Wait(0))
 				unk14.Wait(0xffffffff);
-			if (((GraphicsStructures::ConstructTask*)unk10)->inner != 0)
-				delete ((GraphicsStructures::ConstructTask*)unk10)->inner;
+			if (((GraphicsStructures::ConstructTask*)unk10)->unk18 != 0)
+				delete (Multithreading::Task*)((GraphicsStructures::ConstructTask*)unk10)->unk18;
 		}
 	}
 	if (unk10 != 0)
@@ -142,7 +140,7 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString>* models, Multith
 	unk1D = false;
     unsigned count = models->size();
     for(unsigned i=0;i<count;++i) {
-        Add(new Entry(models->At(i)));
+        Add(new Entry((*models)[i]));
     }
 	if (morph.pad0[0] == 0) {
 		unk10 = new GraphicsStructures::ConstructMergeObjectTask(&unk14, models, (ECBase::ECString*)p8,

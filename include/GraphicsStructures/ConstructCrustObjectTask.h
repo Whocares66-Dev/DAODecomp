@@ -1,5 +1,5 @@
 #pragma once
-#include "Multithreading/Task.h"
+#include "GraphicsStructures/ConstructTask.h"
 
 #include "VC8StringOperations.h"
 
@@ -8,12 +8,6 @@ class Event;
 }
 
 namespace GraphicsStructures {
-class __declspec(novtable) ConstructTask : public Multithreading::Task {
-public:
-    int unk18;
-    ConstructTask(int kind) : Multithreading::Task(kind) { unk18 = 0; }
-};
-
 class ConstructCrustObjectTask : public ConstructTask {
 public:
     Multithreading::Event* unk1C;
