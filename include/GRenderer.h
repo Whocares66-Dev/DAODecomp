@@ -17,7 +17,6 @@ public:
     public:
         virtual ~EventHandler() {}
         virtual void vf04(GRenderer* renderer, int event) {}
-        EventHandler* DeletingDestructor(unsigned char flags);
     };
 
     virtual void GetRenderCaps(RenderCaps*) = 0;
