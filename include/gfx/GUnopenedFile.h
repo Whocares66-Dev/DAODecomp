@@ -33,6 +33,9 @@ public:
     virtual bool ChangeSize(SInt) { return false; }
     virtual SInt CopyFromStream(GFile*, SInt) { return -1; }
     virtual bool Close() { return false; }
+    // slot 19, 0x005C5E80 (ReturnFalse): GFile ends at slot 18 (GFile/GSysFile/GFILEFile vftables have 19 slots), but this
+    // class's table has a 20th entry. The word after it (0x00AE0B54) is 0 and the locator pointer follows at 0x00AE0B58.
+    virtual bool vf19_005C5E80() { return false; }
 };
 
 #endif
