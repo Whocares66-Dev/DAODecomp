@@ -35,7 +35,9 @@ public:
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m1BC;  // +0x1BC
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m1E4;  // +0x1E4
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m20C;  // +0x20C
+    char pad_0234[4];  // nothing in the constructor 0x006CCF30 writes it; the allocation 0x006CEA2D pushes 0x238
 };
+typedef char HeroInfo_size[sizeof(HeroInfo) == 0x238 ? 1 : -1];
 typedef char HeroInfo_off_m60[offsetof(HeroInfo, m60) == 0x60 ? 1 : -1];
 typedef char HeroInfo_off_m70[offsetof(HeroInfo, m70) == 0x70 ? 1 : -1];
 typedef char HeroInfo_off_m98[offsetof(HeroInfo, m98) == 0x98 ? 1 : -1];
