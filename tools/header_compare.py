@@ -1,7 +1,7 @@
 """Compare executable witnesses with the current compiler's measurements."""
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
-from functools import lru_cache
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from functools import lru_cache, partial
 import json
 import header_spans
 import hashlib
@@ -240,11 +240,18 @@ def collect(e, facts, selected, jobs, work, repo=ROOT):
     if only and selected:
         keep = {l.strip().replace("\\","/") for l in open(only, encoding="utf-8") if l.strip()}
         paths = [p for p in paths if p in keep]
+    # The unit pass in worker processes: each unit's CodeView and layout parsing is Python work, and threads in one
+    # interpreter serialise it on the GIL (28 compile jobs kept the CPU at 21-43%). DAO_COMPARE_THREADS=1 keeps threads.
+    if os.environ.get("DAO_COMPARE_THREADS") or jobs == 1:
+        unit_pool = ThreadPoolExecutor(max_workers=jobs)
+    else:
+        unit_pool = ProcessPoolExecutor(max_workers=jobs)
+    with unit_pool as upool:
+        for r in upool.map(partial(analyze, wanted=wanted, work_root=work, repo=repo), paths, chunksize=8):
+            measured.add(r,"unit")
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         def check(unit):
             return analyze(unit,wanted,work,repo=repo)
-        for r in pool.map(check,paths):
-            measured.add(r,"unit")
         print(f"VC8 checked {len(paths)} source units; probing declarations in failed units",flush=True)
         def fragments():
             for unit,error in measured.sources.items():

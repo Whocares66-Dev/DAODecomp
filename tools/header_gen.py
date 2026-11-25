@@ -1262,8 +1262,8 @@ def run():
         if not out.is_relative_to(root):
             ap.error("--compare output must be under build/headergen/compare")
         jobs = 8 if args.jobs is None else args.jobs
-        if not 1 <= jobs <= 8:
-            ap.error("--compare requires 1 through 8 jobs")
+        if not 1 <= jobs <= 64:
+            ap.error("--compare requires 1 through 64 jobs (each unit compiles in its own folder, /Z7: no shared PDB)")
         selected = {s for value in args.classes or ["all"] for s in arguments(value)}
         if "all" in selected and len(selected)>1:
             ap.error("use all or individual class names")

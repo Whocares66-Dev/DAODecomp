@@ -189,6 +189,7 @@ def load():
     except Exception:
         pass
     data = build()
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     with open(CACHE, 'wb') as f:
         pickle.dump((key, data), f)
     return data
