@@ -207,8 +207,55 @@ def evidence_accesses(facts, ctor, names, tables):
         yield from items
 
 
+SIGNED_CONDITIONS = {"l", "le", "g", "ge", "s", "ns"}
+UNSIGNED_CONDITIONS = {"b", "be", "a", "ae", "c", "nc"}
+
+
+class Why(str):
+    """An access's instruction text; `.sign` is True/False when the instructions that use the value show it signed or
+    unsigned (a conditional jump, set or move on a compare of it, a divide, a 32-bit integer load), else None."""
+    sign = None
+
+
+def condition_sign(op):
+    for prefix in ("j", "set", "cmov"):
+        if op.startswith(prefix):
+            cond = op[len(prefix):]
+            return True if cond in SIGNED_CONDITIONS else False if cond in UNSIGNED_CONDITIONS else None
+
+
+def value_sign(block, i, op, args, width):
+    """Whether the value the access at block[i] reads is used as signed (True), unsigned (False) or neither (None)"""
+    if op in ("fild", "fist", "fistp", "fisttp"):
+        return True if width in (2, 4) else None
+    if op in ("movsx", "movsxd"):
+        return True
+    if op == "movzx":
+        return False
+    dest = args.partition(", ")[0]
+    if op in ("cmp", "test") and MEM.search(dest):
+        return condition_sign(block[i + 1][1]) if i + 1 < len(block) else None
+    if op == "mov" and width == 4 and REG.fullmatch(dest) and MEM.search(args.partition(", ")[2]):
+        for k in range(i + 1, min(i + 9, len(block))):
+            _, op2, args2 = block[k]
+            first = args2.partition(", ")[0]
+            if op2 in ("cmp", "test") and first == dest:
+                for _, op3, _ in block[k + 1:k + 3]:
+                    sign = condition_sign(op3)
+                    if sign is not None:
+                        return sign
+                return None
+            if op2 in ("idiv", "sar") and first == dest:
+                return True
+            if op2 in ("div", "shr") and first == dest:
+                return False
+            if op2 == "call" or (first == dest and op2 not in ("cmp", "test", "push")):
+                break
+    return None
+
+
 def scan_block(block, ctor, names, tables, aliases, loaded):
-    for site, op, args in block:
+    for index, (site, op, args) in enumerate(block):
         dest, _, src = args.partition(", ")
         matches = list(MEM.finditer(args))
         for m in matches:
@@ -222,7 +269,8 @@ def scan_block(block, ctor, names, tables, aliases, loaded):
             if not width:
                 continue
             typ = ""
-            reason = op + " " + args
+            reason = Why(op + " " + args)
+            reason.sign = value_sign(block, index, op, args, width)
             if op in ("fld", "fst", "fstp", "fmul", "fadd", "fsub", "fdiv", "fcomp", "fcom",
                       "addss", "subss", "mulss", "divss", "movss", "addsd", "subsd", "mulsd", "divsd"):
                 typ = {4: "float", 8: "double"}.get(width, "")

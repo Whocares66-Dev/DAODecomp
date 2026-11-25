@@ -146,7 +146,7 @@ WIT = {}   # class -> {disp: [access dicts]}
 
 def class_witness(q):
     """the class's accesses as the comparison sees them (member_witness.accesses), with the type evidence they carry:
-    a float/double operation, a pointer dereferenced after the load, a sign or zero extension"""
+    a float/double operation, a pointer dereferenced after the load (the sign comes from the comparison's signedness facts)"""
     if q in WIT:
         return WIT[q]
     w = collections.defaultdict(list)
@@ -155,8 +155,7 @@ def class_witness(q):
         ev = None
         if width:
             ev = dict(float=(at, why) if typ == 'float' and width == 4 else False, dbl=typ == 'double',
-                      ptr=(at, why) if why == 'dereferenced pointer' else None,
-                      sign=(why.startswith('movsx'), at, why) if why.startswith(('movsx', 'movzx')) else None)
+                      ptr=(at, why) if why == 'dereferenced pointer' else None, sign=None)
         w[off].append(dict(disp=off, size=width, kind=MW.kind(why, width), addr=at, text=why, ev=ev, cls=q, func=int(func, 16)))
     WIT[q] = dict(w)
     return WIT[q]
@@ -571,9 +570,11 @@ def strict_fields(q):
         import header_compare as _hc
         if not _EV:
             _EV.append(_hc.Evidence(WORK / 'compare-evidence', REPO))
-        widths, types = {}, {}
+        widths, types, signs = {}, {}, {}
         try:
             for f in _hc.exe_facts(_EV[0], q, {}):
+                if f['kind'] == 'field signedness' and f.get('reason', '').startswith('Extension shows') and f['value'] in ('signed', 'unsigned'):
+                    signs[f.get('offset')] = f['value']  # one sign, no weakness: only the declared type is unconfirmed
                 if f.get('reason'):
                     continue
                 off = f.get('offset')
@@ -583,7 +584,7 @@ def strict_fields(q):
                     types[off] = f['value']
         except Exception:
             widths = {}
-        _STRICT[q] = {o: (w, types.get(o)) for o, w in widths.items()}
+        _STRICT[q] = {o: (w, types.get(o), signs.get(o)) for o, w in widths.items()}
     return _STRICT[q]
 
 
@@ -643,6 +644,9 @@ def process(rel, exclude=frozenset()):
                             mem['type'] = st[1]
                         elif st and st[1] and st[1].endswith('*'):
                             mem['type'] = 'void*'
+                        elif st and st[2] == 'signed' and mem['type'].startswith('unsigned '):
+                            mem['type'] = mem['type'][len('unsigned '):]
+                            mem['comment'] += ' (type: signed, signedness fact of the comparison)'
                         elif mem['type'] in ('float', 'void*'):
                             mem['type'] = 'unsigned ' + TYPES[mem['w']]  # no type fact: width only
                             mem['comment'] += ' (type: width only, the comparison emits no type fact)'

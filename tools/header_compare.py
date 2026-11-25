@@ -140,7 +140,7 @@ def exe_facts(e, name, identities):
             typ = next(iter(known_types))
             if typ in ("float","double","bool") or typ.endswith("*"):
                 facts.append(fact("field type",str(off),typ,wit,offset=off,names=names))
-        signs = {s for a in events for op,s in (("movsx ","signed"),("movzx ","unsigned")) if a[5].startswith(op)}
+        signs = {"signed" if a[5].sign else "unsigned" for a in events if getattr(a[5], "sign", None) is not None}
         signed_rows = {f.typ for f in csv if f.typ in ("int","unsigned int","unsigned short","unsigned char","short","signed char")}
         if signs:
             sign = next(iter(signs)) if len(signs)==1 else sorted(signs)
