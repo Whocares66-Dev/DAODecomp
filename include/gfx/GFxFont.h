@@ -83,6 +83,8 @@ class GFxFont : public GRefCountBase<GFxFont>
     virtual Float GetGlyphHeight(UInt glyphIndex) const = 0;
     virtual GRectF& GetGlyphBounds(UInt glyphIndex, GRectF* prect) const = 0;
 
+    // slot 12 of the exe's vftable (0x00B4CCA4, 17 slots) is a pure virtual this SDK version does not have; unnamed, signature unread
+    virtual void vf30() { }
     virtual UInt GetGlyphShapeCount() const { return 0; }
 
     inline Float GetLeading() const { return Leading; }
@@ -126,6 +128,8 @@ class GFxFont : public GRefCountBase<GFxFont>
     }
 
     virtual bool HasVectorOrRasterGlyphs() const { return true; }
+    // slot 16: 0x0095E350 takes one pointer (a returned string: it constructs it from the literal at 0x00ADFF52 and returns it), unnamed
+    virtual void* vf40(void* result) { return result; }
 
     protected:
 
