@@ -2,13 +2,8 @@
 
 namespace Math { class Vector4f; }
 
-class CDataArrays {
-public:
-    void SetFlag(int index, int value);
-    void SetFloat(int index, float value);
-    void SetVector(unsigned int index, Math::Vector4f* value);
-    void SetInteger(int index, int value);
-};
+#include "CDataArrays.h"
+
 
 namespace std {
     template<class A, class B> struct pair {

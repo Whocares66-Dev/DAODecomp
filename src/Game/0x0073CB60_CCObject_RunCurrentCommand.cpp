@@ -22,13 +22,8 @@ template<> ActionIterator::pair();
 
 
 
-class CSSubActionHandler {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual int Execute(CCObject* obj, SubAction* subAction);
-    SubActionPool pool;
-};
+#include "CSSubActionHandler.h"
+
 
 class AIMaster {
 public:
@@ -36,13 +31,9 @@ public:
     CSSubActionHandler* subActionHandler;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CurrentActionQueue {
 public:

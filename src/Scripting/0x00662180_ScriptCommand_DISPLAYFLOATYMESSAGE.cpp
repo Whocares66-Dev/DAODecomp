@@ -4,10 +4,11 @@
 #include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
 
 #include "CCObject.h"
+
+
 #include "CClientExoApp.h"
 
 
-extern CClientExoApp* g_clientExoApp;
 
 bool __cdecl IsObjectNearCameraFocus(CCObject* obj);
 

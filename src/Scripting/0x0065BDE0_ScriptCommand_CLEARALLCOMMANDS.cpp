@@ -7,11 +7,8 @@ public:
     void ForScript_ClearAllCommands(bool a, int b);
 };
 
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

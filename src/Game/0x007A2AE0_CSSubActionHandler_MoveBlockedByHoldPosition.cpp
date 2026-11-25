@@ -26,10 +26,8 @@ public:
     CCParty *GetParty();
 };
 
-class CSSubActionHandler {
-public:
-    static bool __stdcall MoveBlockedByHoldPosition(void *creature);
-};
+#include "CSSubActionHandler.h"
+
 
 // FUNCTION: 0x007A2AE0
 bool __stdcall CSSubActionHandler::MoveBlockedByHoldPosition(void *creature)

@@ -16,13 +16,9 @@ public:
     void SetBlurState(int mode);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x154];
-    ScreenFade* screenFade;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 // stand-in for the object at DragonAgeGUISystem+0x268
 class Sub268 {
@@ -51,11 +47,9 @@ public:
     virtual void vf54(bool show);
 };
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    virtual void vf0();
-};
+
 
 class DragonAgeGUISystem {
 public:

@@ -41,13 +41,10 @@ public:
     int StackPushEngineStructure(int a, int b);
 };
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
+
 
 extern CVirtualMachine* g_pVirtualMachine;
-extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
 public:

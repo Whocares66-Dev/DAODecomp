@@ -4,13 +4,9 @@ public:
     void ForScript_SetCheatUsedFlag();
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x14C];
-    SaveGame* saveGame;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

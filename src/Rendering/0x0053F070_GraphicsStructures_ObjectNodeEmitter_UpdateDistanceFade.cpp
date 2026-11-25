@@ -1,34 +1,11 @@
-namespace Graphics {
-
-class IRenderableNode {
-public:
-    char pad0[0x24];
-    unsigned int flags;
-    void SyncUmbraProperties(unsigned int oldFlags);
-};
-
-}
-
-namespace GraphicsStructures {
-
-class ObjectNodeEmitter {
-public:
-    char pad0[0x180];
-    Graphics::IRenderableNode renderable;
-    char pad1[0x4f4 - 0x1a8];
-    float distanceFade;
-    float distanceFadeDirection;
-
-    void UpdateDistanceFade(float dt);
-};
-
-}
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 
 // FUNCTION: 0x0053F070
 void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
 {
     if (distanceFadeDirection > 0.0f) {
-        Graphics::IRenderableNode* node = &renderable;
+        Graphics::IRenderableNode* node = static_cast<Graphics::IRenderableNode*>(this);
         unsigned int flags = node->flags;
         unsigned int cleared = flags & 0xfffffbffu;
         node->flags = cleared;
@@ -51,7 +28,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
                 return;
             }
             distanceFadeDirection = 0.0f;
-            Graphics::IRenderableNode* node = &renderable;
+            Graphics::IRenderableNode* node = static_cast<Graphics::IRenderableNode*>(this);
             distanceFade = 0.0f;
             unsigned int flags = node->flags;
             unsigned int set = flags | 0x400u;

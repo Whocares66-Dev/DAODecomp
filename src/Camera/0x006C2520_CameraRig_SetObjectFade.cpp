@@ -1,16 +1,11 @@
 // Candidate for 0x006C2520 CameraRig::SetObjectFade. Check: python tools/daocheck.py <this file>
 
-class CCObject {
-public:
-    void SetFade(float alpha, bool flag);
-};
+#include "CCObject.h"
 
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int objectId);
-};
 
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
+
 
 class CameraRig {
 public:

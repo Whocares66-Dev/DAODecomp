@@ -41,15 +41,9 @@ public:
     virtual void Slot21(void* s);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x14c];
-    SaveGame* saveGame;
-    CCParty* GetParty();
-    int GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 #include "Stub.h"
 

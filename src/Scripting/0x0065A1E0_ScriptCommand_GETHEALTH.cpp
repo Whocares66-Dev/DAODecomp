@@ -6,9 +6,10 @@
 
 // CCObject extends the verified base with the health virtual at slot 72.
 #include "CCObject.h"
+
+
 #include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
 
 
 

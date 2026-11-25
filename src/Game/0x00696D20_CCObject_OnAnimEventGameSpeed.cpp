@@ -10,7 +10,7 @@ namespace SmartData {
 
 #include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 // FUNCTION: 0x00696D20

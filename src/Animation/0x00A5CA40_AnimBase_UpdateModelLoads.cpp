@@ -8,6 +8,7 @@ public:
 
 #include "AnimBase.h"
 
+
 // FUNCTION: 0x00A5CA40
 void AnimBase::UpdateModelLoads()
 {

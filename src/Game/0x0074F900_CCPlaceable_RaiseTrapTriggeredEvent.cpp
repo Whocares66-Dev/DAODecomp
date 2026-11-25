@@ -1,13 +1,16 @@
 #include "CScriptEvent.h"
 #include <CCPlaceable.h>
 
-#include "AIMaster.h"
+class AIMaster {
+public:
+    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
+};
+
+
+
 #include "CClientExoApp.h"
 
 
-
-
-extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x0074F900
 void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void* position)

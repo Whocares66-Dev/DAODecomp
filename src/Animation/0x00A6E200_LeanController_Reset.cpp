@@ -1,16 +1,5 @@
-#include "Math/Vector4f.h"
 #include <xmmintrin.h>
-
-
-class LeanController {
-public:
-    void Reset();
-    char pad0[0x10];
-    Math::Vector4f direction;
-    float lean;
-    float decayStep;
-    int hasDirection;
-};
+#include "LeanController.h"
 
 // FUNCTION: 0x00A6E200
 void LeanController::Reset()

@@ -30,11 +30,8 @@ public:
     int unk04[4];
     unsigned char type;
 };
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 // FUNCTION: 0x006D6210

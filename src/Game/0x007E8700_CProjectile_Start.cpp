@@ -4,14 +4,11 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-class CClientExoApp {
-public:
-    void* GetControlledCreatureArea();
-};
+#include "CClientExoApp.h"
 
 
 
-extern CClientExoApp* g_clientExoApp;
+
 extern CRules* g_rules;
 
 class AnimChild {

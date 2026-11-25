@@ -12,7 +12,7 @@ __declspec(align(16)) struct Vec4 {
 
 
 #include "CClientExoApp.h"
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

@@ -13,10 +13,11 @@ namespace Messages {
 }
 
 #include "CClientOptions.h"
-#include "CClientExoApp.h"
+
 extern CClientOptions* g_ClientOptions;
 
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

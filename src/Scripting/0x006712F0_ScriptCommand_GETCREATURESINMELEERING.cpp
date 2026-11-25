@@ -26,12 +26,8 @@ public:
     MeleeRings meleeRings;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1b0];
-    GroupHostility* groupHostility;
-    CCCreature* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
+
 
 class CVirtualMachine {
 public:
@@ -42,7 +38,6 @@ public:
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
-extern CClientExoApp* g_clientExoApp;
 
 
 

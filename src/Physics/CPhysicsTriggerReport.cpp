@@ -38,7 +38,7 @@ struct PhysicsCtrlUser {
 
 #include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace Physics {
 unsigned int __cdecl GetActorObjectId(void* p);

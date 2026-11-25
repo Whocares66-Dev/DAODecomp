@@ -3,12 +3,9 @@
 
 class CCArea { public: int pad0[0x574/4]; float minimapScale; };
 
-class CClientExoApp {
-public:
-    CCArea* GetControlledCreatureArea();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 __declspec(align(16)) struct Vec4f {
     float f[4];

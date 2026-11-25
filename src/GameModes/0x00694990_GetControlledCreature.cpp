@@ -3,7 +3,7 @@
 
 #include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 // FUNCTION: 0x00694990
 void* GetControlledCreature()

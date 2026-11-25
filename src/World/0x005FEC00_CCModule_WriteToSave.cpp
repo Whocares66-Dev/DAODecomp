@@ -58,10 +58,8 @@ public:
     CCreature* GetControlledCreature();
 };
 
-class SaveGame {
-public:
-    void GetCampaignStruct(Gff4::BlockRef* outHandle);
-};
+#include "SaveGame.h"
+
 
 class GroupHostility {
 public:
@@ -106,18 +104,8 @@ public:
 
 
 
-class CClientExoApp {
-public:
-    char pad0[0xd0];
-    CCPlayer* player;
-    char pad1[0x114 - 0xd4];
-    GameModeController* gameModeController;
-    char pad2[0x14c - 0x118];
-    SaveGame* saveGame;
-    char pad3[0x1b0 - 0x150];
-    GroupHostility* groupHostility;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class CCModule : public CGameObject {
 public:

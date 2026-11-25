@@ -8,11 +8,8 @@ struct __declspec(align(16)) Vec4f {
 
 class AnimBase;
 
-class AnimBase {
-public:
-    int pad0[0x20];
-    RootMotion rootMotion;
-};
+#include "AnimBase.h"
+
 
 class EffectsSub {
 public:

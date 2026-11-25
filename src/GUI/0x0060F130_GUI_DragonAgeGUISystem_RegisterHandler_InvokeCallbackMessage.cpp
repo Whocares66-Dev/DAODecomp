@@ -12,10 +12,10 @@
 #include "IGUISystem.h"
 namespace GUI {
 class StubBaseA { public: int unkA; };
-class GUISystem : public StubBaseA {
-public:
-    static Messages::ClassInfo s_classInfo;
-};
+}
+#include "GUI/GUISystem.h"
+namespace GUI {
+
 class StubBaseB { public: int unkB; };
 class DragonAgeGUISystem : public GUISystem, public StubBaseB {
 public:

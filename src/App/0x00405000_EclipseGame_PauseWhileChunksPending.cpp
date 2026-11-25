@@ -5,11 +5,8 @@ public:
 };
 }
 
-class CCArea {
-public:
-    char pad0[0x658];
-    EC::ChunkManager* chunkManager;
-};
+#include "CCArea.h"
+
 
 class CCModule {
 public:
@@ -39,8 +36,8 @@ void EclipseGame::PauseWhileChunksPending()
     CCModule* module = g_clientExoApp->GetModule();
     if (module != 0) {
         CCArea* area = module->CurrentArea();
-        if (area != 0 && area->chunkManager != 0) {
-            bVar1 = area->chunkManager->HasPendingRooms();
+        if (area != 0 && area->chunkManager_658 != 0) {
+            bVar1 = area->chunkManager_658->HasPendingRooms();
         }
     }
     g_areaChunkQueueEmpty = !bVar1;

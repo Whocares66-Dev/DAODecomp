@@ -19,13 +19,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    void SetObject(unsigned int index, unsigned int id);
-    void SetInteger(unsigned int index, int value);
-    void SetVector(unsigned int index, Math::Vector4f* value);
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent : public CDataArrays {
 public:

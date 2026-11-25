@@ -7,7 +7,7 @@ class WorldTimer;
 namespace EC { class WorldTimer; }
 #include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 DWORD FUN_0041E870();
 

@@ -15,7 +15,7 @@ class GameModeDead : public GameMode {
 public:
     struct ClassNode { int unk0; void* parent; };
     static ClassNode s_classInfo;
-    struct GetClassInfo { static int s_guard; };
+    struct StaticClassInfo { static int s_guard; };
     static bool __stdcall HandleMessage_DeathResurrectPartyMessage(void* message);
     void RegisterHandler_DeathResurrectPartyMessage();
 };
@@ -45,8 +45,8 @@ void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
         }
         DeathResurrectPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModeDead::GetClassInfo::s_guard & 1) == 0) {
-        GameModeDead::GetClassInfo::s_guard |= 1;
+    if ((GameModeDead::StaticClassInfo::s_guard & 1) == 0) {
+        GameModeDead::StaticClassInfo::s_guard |= 1;
         GameModeDead::s_classInfo.parent = GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&GameModeDead::s_classInfo, (unsigned int*)&DeathResurrectPartyMessage::s_classInfo, (unsigned int)h);

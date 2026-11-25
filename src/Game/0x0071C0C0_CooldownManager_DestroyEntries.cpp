@@ -9,11 +9,8 @@ void _invalid_parameter_noinfo();
 
 __forceinline CooldownEntry::~CooldownEntry() {}
 
-class CooldownManager {
-public:
-    void DestroyEntries();
-    std::list<CooldownEntry*> known;
-};
+#include "CooldownManager.h"
+
 
 // FUNCTION: 0x0071C0C0
 void CooldownManager::DestroyEntries()

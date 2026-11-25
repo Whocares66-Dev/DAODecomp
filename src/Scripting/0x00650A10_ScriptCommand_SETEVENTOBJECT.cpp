@@ -6,6 +6,7 @@
 
 
 
+
 // FUNCTION: 0x00650A10
 int ScriptCommand::SETEVENTOBJECT(int, int)
 {

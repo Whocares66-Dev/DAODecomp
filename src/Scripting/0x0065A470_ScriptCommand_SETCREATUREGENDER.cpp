@@ -21,11 +21,8 @@ public:
     void SetAppearance(CAppearance* a, int b, int c, int d);
 };
 
-class CClientExoApp {
-public:
-    CGameObject* GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

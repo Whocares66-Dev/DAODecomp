@@ -4,7 +4,7 @@
 
 #include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 // FUNCTION: 0x006A01E0
 int __cdecl PickPauseTwitchAnimation(void)

@@ -21,11 +21,8 @@ namespace ListItemLocation {
 void __cdecl AddSaveFieldsToSchema(void* tmpl, unsigned int listLabel, unsigned int unused);
 }
 
-class CCObject {
-public:
-    static void __cdecl SaveSchema_IdTagPosition(void* builder, int arg2);
-    static void __cdecl SaveSchema_Orientation(void* builder, int unused);
-};
+#include "CCObject.h"
+
 
 class SaveSchema {
 public:

@@ -14,12 +14,8 @@ public:
 };
 }
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    int pad0[0x7a];
-    int field1E8;
-};
+#include "EclipseGame.h"
+
 
 namespace GUI {
 class DragonAgeGUISystem {
@@ -56,7 +52,7 @@ bool GUI::DragonAgeGUISystem::Initialize(void* arg)
     bool bVar1 = ((GUI::GUISystem*)this)->Initialize(arg);
     GuiCommands::RegisterDragonAgeCommands(&this->scaleformManager->commands);
     EclipseGame* game = EclipseGame::Get();
-    if (game->field1E8 != 0)
+    if (game->f1E8 != 0)
         this->CacheScene(0x12);
     return bVar1;
 }

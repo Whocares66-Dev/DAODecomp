@@ -1,8 +1,8 @@
 #include "CClientExoApp.h"
 
+
 #include <GameModeExplore.h>
 
-extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x007132B0
 bool GameModeExplore::HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessage(void* message)

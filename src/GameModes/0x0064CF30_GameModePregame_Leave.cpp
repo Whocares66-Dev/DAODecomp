@@ -5,12 +5,8 @@
 // Keep it distinct from the shared StdWString used by PopupData.
 #include "InputModes.h"  // verified class header (tools/adopt.py)
 
-class EclipseGame {
-public:
-    char pad0[0x1e8];
-    int field1e8;
-    static EclipseGame* Get();
-};
+#include "EclipseGame.h"
+
 
 class GuiSystem {
 public:
@@ -87,7 +83,7 @@ void GameModePregame::Leave(int nextMode)
     }
     g_graphics->GetPart()->v6();
     g_graphics->GetPart()->v12(0);
-    if (EclipseGame::Get()->field1e8 != 0) {
+    if (EclipseGame::Get()->f1E8 != 0) {
         g_clientExoApp->guiSystem->v31();
         g_clientExoApp->guiSystem->v16();
     }

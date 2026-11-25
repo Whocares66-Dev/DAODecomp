@@ -3,7 +3,7 @@
 // MSVC 8's intrinsic declarations conflict with the Windows SDK prototypes.
 #define _interlockedbittestandset msvc8_interlockedbittestandset
 #define _interlockedbittestandreset msvc8_interlockedbittestandreset
-#include "dao_vc8_intrin.h"
+#include <intrin.h>
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #include "Graphics/MaterialObjectManager.h"
@@ -20,6 +20,7 @@ void* __cdecl GetViewState();
 #include "Eclipse/IGraphicsInternal.h"
 #include "CClientExoApp.h"
 
+
 extern Eclipse::IGraphicsInternal* g_graphics;
 extern bool g_lowEndHardwareMode;
 extern int g_graphicsDetailLevel;
@@ -28,7 +29,6 @@ extern float g_emitterLodDistance1;
 extern float g_emitterLodDistance2;
 extern float g_treeLodFactor;
 extern float g_creatureShowDistance;
-extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x00458EB0
 void SetGraphicsDetailLevel(int level)

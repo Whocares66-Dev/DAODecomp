@@ -1,103 +1,65 @@
-#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
-#include "GraphicsStructures/SplatObject.h"  // verified class header (tools/adopt.py)
-namespace GraphicsStructures {
-// The shared emitter declaration ends before the export fields.
-class ObjectNodeEmitterExports : public ObjectNodeEmitter {
-public:
-    char pad320[0x33c - sizeof(ObjectNodeEmitter)];
-    int unk33C;
-    int unk340;
-    int unk344;
-    int unk348;
-    int unk34C;
-    int unk350;
-    int unk354;
-    int unk358;
-    int unk35C;
-    int unk360;
-    int unk364;
-    int unk368;
-    int unk36C;
-    int unk370;
-    int unk374;
-    int unk378;
-    int unk37C;
-    char pad1[0x390 - 0x380];
-    int unk390;
-    int unk394;
-    int unk398;
-    int unk39C;
-    char pad2[0x3ac - 0x3a0];
-    int unk3AC;
-    int unk3B0;
-    char pad3[0x3c0 - 0x3b4];
-    int unk3C0;
-    char pad4[0x4d8 - 0x3c4];
-    SplatObject* splatObject;
-
-    virtual void* GetExportValue(int tag, unsigned char* isObjectLevel);
-};
-}
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/SplatObject.h"
 
 // FUNCTION: 0x0053DAD0
-void* GraphicsStructures::ObjectNodeEmitterExports::GetExportValue(int tag, unsigned char* isObjectLevel)
+void* GraphicsStructures::ObjectNodeEmitter::GetExportValue(int tag, unsigned char* isObjectLevel)
 {
     if (isObjectLevel != 0) {
         *isObjectLevel = 0;
     }
     switch (tag) {
     case 6:
-        return &this->unk344;
+        return &this->params.unk14;
     case 7:
-        return &this->unk348;
+        return &this->params.unk18;
     case 8:
-        return &this->unk33C;
+        return &this->params.unk0C;
     case 9:
-        return &this->unk340;
+        return &this->params.unk10;
     case 10:
-        return &this->unk34C;
+        return &this->params.unk1C;
     case 11:
-        return &this->unk350;
+        return &this->params.unk20;
     case 12:
-        return &this->unk354;
+        return &this->params.unk24;
     case 13:
-        return &this->unk358;
+        return &this->params.unk28;
     case 14:
-        return &this->unk35C;
+        return &this->params.unk2C;
     case 15:
-        return &this->unk360;
+        return &this->params.unk30;
     case 0x1f:
-        return &this->unk364;
+        return &this->params.unk34;
     case 16:
-        return &this->unk36C;
+        return &this->params.unk3C;
     case 17:
-        return &this->unk370;
+        return &this->params.unk40;
     case 18:
-        return &this->unk374;
+        return &this->params.unk44;
     case 19:
-        return &this->unk378;
+        return &this->params.unk48;
     case 20:
-        return &this->unk37C;
+        return &this->params.unk4C;
     case 21:
-        return &this->unk368;
+        return &this->params.unk38;
     case 22:
-        return &this->unk390;
+        return &this->params.unk60;
     case 23:
-        return &this->unk394;
+        return &this->params.unk64;
     case 0x1c:
-        return &this->unk39C;
+        return &this->params.unk6C;
     case 0x1d:
-        return &this->unk3AC;
+        return &this->params.unk7C;
     case 0x1e:
-        return &this->unk3B0;
+        return &this->params.unk80;
     case 0x20:
-        return &this->unk3C0;
+        return &this->params.v90.v;
     case 0x25:
         if (this->splatObject != 0) {
             return &this->splatObject->colourMultiplier[0];
         }
         return 0;
     default:
-        return this->ObjectNode::GetExportValue(tag, isObjectLevel);
+        return ObjectNode::GetExportValue(tag, isObjectLevel);
     }
 }

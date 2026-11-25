@@ -27,7 +27,7 @@ public:
     bool HandleMessage_FindAbilityChainsMessage(const FindAbilityChainsMessage& message);
     void RegisterHandler_FindAbilityChainsMessage();
     static ClassInfo s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static int s_guard;
     };
 };
@@ -63,8 +63,8 @@ void GameModeGUI::RegisterHandler_FindAbilityChainsMessage()
         }
         FindAbilityChainsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard |= 1;
+    if ((StaticClassInfo::s_guard & 1) == 0) {
+        StaticClassInfo::s_guard |= 1;
         s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&FindAbilityChainsMessage::s_classInfo, (unsigned int)h);

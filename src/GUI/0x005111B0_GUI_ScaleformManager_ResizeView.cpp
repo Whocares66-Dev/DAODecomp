@@ -198,12 +198,8 @@ public:
     virtual void SetViewAlign(int a);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    char pad0[0x259];
-    bool unk259;
-};
+#include "EclipseGame.h"
+
 
 namespace GUI {
 class GUIManager {
@@ -258,7 +254,7 @@ void __stdcall GUI::ScaleformManager::ResizeView(void* gfxMovieView) {
     int h = rect[3];
     float drv;
     float s = 1.0f;
-    if (EclipseGame::Get() == 0 || EclipseGame::Get()->unk259) {
+    if (EclipseGame::Get() == 0 || EclipseGame::Get()->f259) {
         drv = 1.0f;
     } else {
         GraphicsDriver* d = (GraphicsDriver*)Graphics::GetCurrentDriver();

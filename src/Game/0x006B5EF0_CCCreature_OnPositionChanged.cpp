@@ -2,10 +2,7 @@
 #include "CGameObject.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include <xmmintrin.h>
-// Retain the call-site aliasing contract of the original declaration (left: a noalias attribute on this one call).
-#define GetCellData __declspec(noalias) GetCellData
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
-#undef GetCellData
 #include "Eclipse/IGraphicsInternal.h"  // verified class header (tools/adopt.py)
 
 class ExploredAreaMap {

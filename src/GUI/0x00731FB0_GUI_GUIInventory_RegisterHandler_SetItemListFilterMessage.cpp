@@ -15,11 +15,9 @@ struct ClassNode {
 
 }
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 
 class MultiBaseStandIn {
 };

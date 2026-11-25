@@ -7,11 +7,9 @@
 #undef GUIItemExamine
 #include "Messages/Private/MessageHandler.h"
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 class GUIItemExamine : public GUIScene, public Messages::Observer {
 public:
     static Messages::ClassInfo s_classInfo;

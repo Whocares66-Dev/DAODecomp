@@ -23,18 +23,13 @@ public:
     virtual void* v100(); virtual void* v104(void* scene);
 };
 
-class AnimBase {
-public:
-    void* GetSceneInstance();
-};
+#include "AnimBase.h"
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+
+#include "CClientExoApp.h"
+
 
 extern Virt* g_graphics;
-extern CClientExoApp* g_clientExoApp;
 
 class VfxManager {
 public:

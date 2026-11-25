@@ -17,12 +17,9 @@ public:
     virtual CCCreature* GetBackend();
 };
 
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

@@ -3,9 +3,10 @@
 #include <windows.h>
 
 #include "CCObject.h"
+
+
 #include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
 
 
 

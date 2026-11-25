@@ -8,7 +8,7 @@ namespace Messages {
 
 #include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 __forceinline void* GuiSystemOf(CClientExoApp* app) { return app->guiSystem; }
 

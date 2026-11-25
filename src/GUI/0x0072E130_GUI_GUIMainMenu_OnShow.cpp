@@ -9,12 +9,9 @@ public:
     TutorialControl* tutorial;   // 0x498
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace GUI {
 
@@ -52,12 +49,10 @@ public:
     virtual void NoOp_74();
 };
 
-class GUIScene {
-public:
-    void OnShow();
-    int pad0[0x2E];                  // 0x00..0xB7
-    GUI::GUISystem* system;               // 0xB8
-};
+}
+#include "GUI/GUIScene.h"
+namespace GUI {
+
 
 class GUIMainMenu : public GUIScene {
 public:

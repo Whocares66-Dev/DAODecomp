@@ -58,26 +58,20 @@ public:
 }
 
 
-class CCArea {
-public:
-    char pad0[0x62C];
-    Graphics::ISceneInstance* scene;
-    char pad1[0x658 - 0x630];
-    EC::ChunkManager* chunkManager;
-    void LoadStaticPhysicsFile(void* position);
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067B210
 void CCArea::LoadStaticPhysicsFile(void* position)
 {
     unsigned int size;
     void* volatile pos = position;
-    EC::ChunkManager* cm = *(EC::ChunkManager* volatile*)&chunkManager;
+    EC::ChunkManager* cm = *(EC::ChunkManager* volatile*)&chunkManager_658;
     if (cm) {
         if (scene != 0) {
             PhysicsScene* physics = static_cast<PhysicsScene*>(scene->GetPhysicsScene(0));
             if (physics != 0) {
-                cm = chunkManager;
+                cm = chunkManager_658;
                 struct ProtectedPath : ECBase::ECString {
                     char gs[0];
                     __forceinline ProtectedPath(const ECBase::ECString& name)
@@ -99,7 +93,7 @@ void CCArea::LoadStaticPhysicsFile(void* position)
                 }
             }
         }
-        chunkManager->LoadStatic(pos);
+        chunkManager_658->LoadStatic(pos);
     }
 }
 

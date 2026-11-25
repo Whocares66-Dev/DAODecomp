@@ -9,6 +9,7 @@
 
 
 
+
 // FUNCTION: 0x00650BC0
 int ScriptCommand::SETEVENTSTRING(int, int)
 {

@@ -9,6 +9,7 @@
 
 
 
+
 // FUNCTION: 0x00651430
 int ScriptCommand::SetEffectValue(int param, int)
 {

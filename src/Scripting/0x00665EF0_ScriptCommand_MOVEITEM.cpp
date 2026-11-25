@@ -6,12 +6,8 @@
 
 
 
-class CClientExoApp {
-public:
-    void* GetItemPossessorById(unsigned int id);
-    void* GetItemById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 extern unsigned int g_inventoryFlags;
 
 class InventoryFlagsScope {

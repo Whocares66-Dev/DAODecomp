@@ -4,10 +4,8 @@
 
 class CCParty;
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
+#include "CClientExoApp.h"
+
 
 class CCParty {
 public:
@@ -16,7 +14,6 @@ public:
 
 
 
-extern CClientExoApp* g_clientExoApp;
 
 
 

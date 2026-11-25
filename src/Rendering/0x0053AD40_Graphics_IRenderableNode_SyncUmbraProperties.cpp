@@ -37,5 +37,5 @@ void Graphics::IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
             }
         }
     }
-    this->data.stamp = -1;
+    this->stamp = -1;
 }

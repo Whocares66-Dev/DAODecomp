@@ -4,11 +4,8 @@
 namespace SmartData {
 }
 
-class CCArea {
-public:
-    void RemoveObjectFromTeam(void* object, int team);
-    void RemoveObject(unsigned int id);
-};
+#include "CCArea.h"
+
 
 
 // FUNCTION: 0x00697060

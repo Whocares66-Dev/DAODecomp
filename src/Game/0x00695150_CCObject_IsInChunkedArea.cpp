@@ -1,7 +1,5 @@
-class CCArea {
-public:
-    bool IsChunkedLayout();
-};
+#include "CCArea.h"
+
 
 #include "CCObject.h"
 

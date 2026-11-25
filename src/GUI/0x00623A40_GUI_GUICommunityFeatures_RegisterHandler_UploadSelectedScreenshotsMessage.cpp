@@ -29,7 +29,7 @@ public:
     void RegisterHandler_UploadSelectedScreenshotsMessage();
     bool HandleMessage_UploadSelectedScreenshotsMessage(const UploadSelectedScreenshotsMessage& message);
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static int s_guard;
     };
 };
@@ -58,8 +58,8 @@ void GUI::GUICommunityFeatures::RegisterHandler_UploadSelectedScreenshotsMessage
         UploadSelectedScreenshotsMessage::GetType::s_guard |= 1;
         UploadSelectedScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUI::GUICommunityFeatures::GetClassInfo::s_guard & 1) == 0) {
-        GUI::GUICommunityFeatures::GetClassInfo::s_guard |= 1;
+    if ((GUI::GUICommunityFeatures::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::GUICommunityFeatures::StaticClassInfo::s_guard |= 1;
         GUI::GUICommunityFeatures::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
     }
     ((Messages::MessageRegistry*)this)->Register(&GUI::GUICommunityFeatures::s_classInfo, &UploadSelectedScreenshotsMessage::s_classInfo, h);

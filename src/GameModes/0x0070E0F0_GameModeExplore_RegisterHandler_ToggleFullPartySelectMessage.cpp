@@ -41,7 +41,7 @@ namespace Messages {
 class GameModeExplore : public Messages::MessageReceiver, public Messages::Observer {
 public:
     static Messages::ClassInfoT s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned int s_guard;
     };
     bool ForwardMessageToParty(void* message);
@@ -77,8 +77,8 @@ void GameModeExplore::RegisterHandler_ToggleFullPartySelectMessage()
         }
         ToggleFullPartySelectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (!(GameModeExplore::GetClassInfo::s_guard & 1)) {
-        GameModeExplore::GetClassInfo::s_guard |= 1;
+    if (!(GameModeExplore::StaticClassInfo::s_guard & 1)) {
+        GameModeExplore::StaticClassInfo::s_guard |= 1;
         GameModeExplore::s_classInfo.parent = GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &ToggleFullPartySelectMessage::s_classInfo, h);

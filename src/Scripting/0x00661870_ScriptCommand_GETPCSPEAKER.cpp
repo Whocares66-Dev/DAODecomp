@@ -6,7 +6,7 @@
 
 
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

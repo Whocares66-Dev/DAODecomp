@@ -33,10 +33,8 @@ public:
     T* Top(void* it);
 };
 
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 class CCObject {
 public:

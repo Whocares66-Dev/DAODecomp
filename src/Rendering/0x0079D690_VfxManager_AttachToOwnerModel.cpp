@@ -23,13 +23,10 @@ public:
     virtual void* v100(); virtual void* v104(); virtual void* v108(); virtual void* v10C();
 };
 
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
+
 
 extern VisualEffectCache g_visualEffectCache;
-extern CClientExoApp* g_clientExoApp;
 
 class VfxManager {
 public:

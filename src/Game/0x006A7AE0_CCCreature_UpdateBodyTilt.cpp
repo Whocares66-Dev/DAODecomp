@@ -1,11 +1,8 @@
 // Candidate for 0x006A7AE0 CCCreature::UpdateBodyTilt. Check: python tools/daocheck.py <this file>
 #include "Quaternion.h"
 
-class AnimBase {
-public:
-    void* GetOrientation(void* outQuat);
-    bool SetOrientation(void* orientation);
-};
+#include "AnimBase.h"
+
 
 class CCObject {
 public:

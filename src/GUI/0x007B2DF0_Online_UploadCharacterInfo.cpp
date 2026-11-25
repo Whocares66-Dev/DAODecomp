@@ -22,11 +22,8 @@ public:
     int QueueLockerUpload(LockerUploadRequest req);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class PopupDataLocal : public PopupData { public: char buffer[0]; };
 
@@ -37,11 +34,8 @@ public:
 };
 }
 
-class SaveGame {
-public:
-    char pad0[0x18];
-    ECBase::ECString characterFolderName;
-};
+#include "SaveGame.h"
+
 
 #include "Stub.h"
 

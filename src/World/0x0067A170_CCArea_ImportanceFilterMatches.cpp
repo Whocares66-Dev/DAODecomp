@@ -1,7 +1,5 @@
-class CCArea {
-public:
-    static bool __stdcall ImportanceFilterMatches(int importance, int areaMinImportance, int mode);
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067A170
 bool __stdcall CCArea::ImportanceFilterMatches(int importance, int areaMinImportance, int mode)

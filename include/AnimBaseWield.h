@@ -15,7 +15,7 @@ public:
     virtual void RemoveFromScene();
     virtual void Unload();
     virtual void SetOpacity(float alpha, bool flag);
-    virtual void SetTintColor(Vector3* color, bool skipCompare);
+    virtual void SetTintColor(const Vector3* color, bool skipCompare);
     virtual void SetColorAlpha(float a);
     virtual void SetColor(void* colour);
     virtual unsigned int GetModelStateBits();

@@ -7,11 +7,9 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUILogin
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 class MultiBase {
 public:
     virtual void unkB();

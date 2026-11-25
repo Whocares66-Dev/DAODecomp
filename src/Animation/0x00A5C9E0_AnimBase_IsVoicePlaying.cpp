@@ -5,12 +5,8 @@ public:
     bool IsPlaying(int arg);
 };
 
-class AnimBase {
-public:
-    char pad0[0x1ac];
-    SoundEventInstance* voiceEvent;
-    bool IsVoicePlaying();
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5C9E0
 bool AnimBase::IsVoicePlaying()

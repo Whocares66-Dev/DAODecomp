@@ -16,12 +16,8 @@ public:
     CResRef(ECBase::ECString* wstring);
 };
 
-class CClientExoApp {
-public:
-    ItemPossessor* GetItemPossessorById(unsigned int id);
-    CCObject* GetObjectById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 extern unsigned int g_inventoryFlags;
 extern int DAT_00B5940C;
 struct InventoryFlagsGuard {

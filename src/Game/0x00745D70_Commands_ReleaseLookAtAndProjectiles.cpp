@@ -9,13 +9,9 @@ public:
     void* GetLookAt();
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x104];
-    void* projectileManager;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class Commands {
 public:

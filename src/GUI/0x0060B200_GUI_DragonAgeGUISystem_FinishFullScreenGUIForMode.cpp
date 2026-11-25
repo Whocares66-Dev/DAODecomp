@@ -1,7 +1,5 @@
-class SaveGame {
-public:
-    bool CreateCharacterFolder();
-};
+#include "SaveGame.h"
+
 
 class GameModeGUI {
 public:
@@ -30,15 +28,9 @@ public:
     int currentMode;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-    char pad1[0x14c - 0x118];
-    SaveGame* saveGame;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace GUI {
 class DragonAgeGUISystem {

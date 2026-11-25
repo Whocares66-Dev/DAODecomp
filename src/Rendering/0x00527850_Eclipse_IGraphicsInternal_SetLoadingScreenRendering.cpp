@@ -2,6 +2,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "EclipseGame.h"
 
+
 // FUNCTION: 0x00527850
 void Eclipse::IGraphicsInternal::SetLoadingScreenRendering(bool on)
 {

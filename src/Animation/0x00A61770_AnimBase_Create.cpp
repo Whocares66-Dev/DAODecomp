@@ -1,11 +1,7 @@
 // Candidate for 0x00A61770 AnimBase::Create.
 
-class AnimBase {
-public:
-    AnimBase();
-    char pad0[0x230];
-    static AnimBase* Create(int type);
-};
+#include "AnimBase.h"
+
 
 class AnimBaseWield : public AnimBase {
 public:

@@ -2,6 +2,7 @@ class CVirtualMachineScript;
 
 #include "CVirtualMachine.h"
 
+
 extern CVirtualMachine* g_pVirtualMachine;
 
 class DeletableObject {

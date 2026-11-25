@@ -1,9 +1,6 @@
-class CClientExoApp {
-public:
-    void* GetControlledCreatureArea();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 struct ChunkManager {
     int pad0[0x7C / 4];

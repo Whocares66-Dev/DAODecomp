@@ -37,12 +37,9 @@ public:
     void InitBodyBagFromCreature(void* creature);
 };
 
-class CClientExoApp {
-public:
-    CCPlaceable* GetPlaceableById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CreaturePool;
 

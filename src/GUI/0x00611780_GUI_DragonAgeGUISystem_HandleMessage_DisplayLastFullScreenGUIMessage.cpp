@@ -1,11 +1,8 @@
 // Candidate for 0x00611780 GUI::DragonAgeGUISystem::HandleMessage_DisplayLastFullScreenGUIMessage.
 
-class CClientExoApp {
-public:
-    void SetGameMode(int mode, int force, void* data);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace GUI {
     class DragonAgeGUISystem {

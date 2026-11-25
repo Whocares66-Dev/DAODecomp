@@ -1,7 +1,7 @@
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 #include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 #include <CCPlaceable.h>
 

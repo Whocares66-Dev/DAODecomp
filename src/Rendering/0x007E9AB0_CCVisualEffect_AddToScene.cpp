@@ -3,6 +3,7 @@
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 #include "AnimBase.h"
 
+
 class CCVisualEffect {
 public:
     char pad0[0x70];

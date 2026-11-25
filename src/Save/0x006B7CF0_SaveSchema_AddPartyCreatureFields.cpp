@@ -10,10 +10,8 @@ class CCCreatureStats {
 public:
     static unsigned int __cdecl BuildCPS1Template(Gff4::RootedFile* file);
 };
-class PartyTactics {
-public:
-    static void __cdecl DefineSaveStructs(Gff4::Template* a, Gff4::RootedFile* b);
-};
+#include "PartyTactics.h"
+
 class SaveSchema {
 public:
     static void __cdecl AddCreatureCommonFields(Gff4::Template* a, Gff4::RootedFile* b);

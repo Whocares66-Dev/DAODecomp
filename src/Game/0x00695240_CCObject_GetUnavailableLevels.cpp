@@ -1,7 +1,5 @@
-class AnimBase {
-public:
-    unsigned int UnavailableLevels();
-};
+#include "AnimBase.h"
+
 
 class EffectsHolderBase {
 public:

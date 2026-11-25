@@ -2,11 +2,8 @@
 
 #include "Stub.h"
 
-class CClientOptions {
-public:
-    int pad0[0x88 / 4];
-    char field_0x88;
-};
+#include "CClientOptions.h"
+
 
 extern CClientOptions* g_ClientOptions;
 
@@ -21,7 +18,7 @@ public:
 float ScriptBackend::ForScript_GetCreatureGoreLevel()
 {
     if (g_ClientOptions != 0) {
-        if (!((Stub*)&g_ClientOptions->field_0x88)->GetByte_0xC()) {
+        if (!((Stub*)&g_ClientOptions->attr88)->GetByte_0xC()) {
             return 0.0f;
         }
     }

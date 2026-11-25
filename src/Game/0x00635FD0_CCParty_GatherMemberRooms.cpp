@@ -7,12 +7,9 @@ namespace std { template<> void vector<unsigned int>::push_back(const unsigned i
 class CCCreature : public CCObject {
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CCParty {
 public:

@@ -1,9 +1,6 @@
-class CClientExoApp {
-public:
-    void SetPaused(int a, int b);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class GameModeController {
 public:

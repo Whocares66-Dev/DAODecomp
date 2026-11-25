@@ -18,12 +18,8 @@ public:
 class CClientExoApp;
 extern CClientExoApp* g_clientExoApp;
 
-class AnimBase {
-public:
-    virtual ~AnimBase();
-    virtual void vf04();
-    virtual void RemoveFromScene();
-};
+#include "AnimBase.h"
+
 
 class CCreature {
 public:

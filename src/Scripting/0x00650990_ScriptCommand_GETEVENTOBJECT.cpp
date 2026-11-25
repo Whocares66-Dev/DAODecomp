@@ -7,6 +7,7 @@
 
 
 
+
 // FUNCTION: 0x00650990
 int ScriptCommand::GETEVENTOBJECT(int, int)
 {

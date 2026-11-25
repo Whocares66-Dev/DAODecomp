@@ -9,5 +9,5 @@ class GraphicsCommandRing;
 // FUNCTION: 0x00A22060
 int ::Renderer::ThreadedGraphicsDriver::vfunction7()
 {
-    return ((Graphics::GraphicsDriver *)wrappedDriver)->vfunction7();
+    return wrappedDriver->vfunction7();
 }

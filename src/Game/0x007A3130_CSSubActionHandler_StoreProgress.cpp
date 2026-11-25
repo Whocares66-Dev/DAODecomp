@@ -8,10 +8,8 @@ public:
 
 
 
-class CSSubActionHandler {
-public:
-    static void __stdcall StoreProgress(void *progress, void *subAction, int result);
-};
+#include "CSSubActionHandler.h"
+
 
 // FUNCTION: 0x007A3130
 void __stdcall CSSubActionHandler::StoreProgress(void *progress, void *subAction, int result)

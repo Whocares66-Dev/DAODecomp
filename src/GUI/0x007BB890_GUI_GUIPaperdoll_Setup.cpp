@@ -57,12 +57,8 @@ public:
     ECBase::ECDynArray<CCWayPoint*> GetObjectList();
 };
 
-class CCArea {
-public:
-    char pad0[0x62c];
-    Graphics::ISceneInstance* scene;
-    void ActivateSavingPrevious();
-};
+#include "CCArea.h"
+
 
 class CameraRig {
 public:
@@ -76,12 +72,8 @@ public:
 };
 
 class CCModule;
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    char pad0[0x114];
-    GameModeController* gameModeController;
-};
+#include "CClientExoApp.h"
+
 
 class CCModule {
 public:
@@ -89,7 +81,6 @@ public:
     CCArea* overrideArea;
 };
 
-extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
 class GUIPaperdoll {

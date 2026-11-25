@@ -7,7 +7,7 @@ namespace EC {
 
 #include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 // From src/Core/0x006FA1D0_ObjectTimer_Update.cpp
 // FUNCTION: 0x006FA1D0

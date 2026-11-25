@@ -20,11 +20,8 @@ public:
     bool CreatePool(CResRef* name, unsigned int size);
 };
 
-class CClientExoApp {
-public:
-    CCArea* GetControlledCreatureArea();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

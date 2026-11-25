@@ -59,14 +59,8 @@ public:
     SceneChild* child;
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    char pad1[0x1ac - 0x1c];
-    SoundEventInstance* voiceEvent;
-    bool IsVoiceFinished();
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5D440
 bool AnimBase::IsVoiceFinished()

@@ -16,9 +16,8 @@ struct ItemSlot {
 
 #include "Stub.h"
 
-class Equipment : public ItemLocation {
-public:
-};
+#include "Equipment.h"
+
 
 class Inventory : public ItemLocation {
 public:
@@ -52,13 +51,8 @@ public:
     TutorialControl* tutorial;
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    CCModule* GetModule();
-    int GetGameMode();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class CCCreatureStats {
 public:

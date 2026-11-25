@@ -3,10 +3,8 @@
 #include <windows.h>
 #include <xmmintrin.h>
 
-class CCArea {
-public:
-    int GetRoomIdAt(void* point);
-};
+#include "CCArea.h"
+
 
 class CClientExoApp {
 public:

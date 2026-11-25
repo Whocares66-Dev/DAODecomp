@@ -13,18 +13,11 @@ namespace GUI {
 
 class OnlineFeatures;
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    void* guiSystem;
-};
-extern CClientExoApp* g_clientExoApp;
+
+#include "CClientExoApp.h"
+
 
 void __fastcall OpenWebPage(OnlineFeatures* features, ECBase::ECString url);
 

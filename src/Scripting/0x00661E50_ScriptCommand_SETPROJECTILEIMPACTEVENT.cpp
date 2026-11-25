@@ -5,12 +5,16 @@
 
 
 
-#include "CProjectile.h"
+class CProjectile {
+public:
+    char pad0[0x4f4];
+    CScriptEvent* impactEvent;
+};
+
+
+
 #include "CClientExoApp.h"
 
-
-
-extern CClientExoApp* g_clientExoApp;
 
 
 

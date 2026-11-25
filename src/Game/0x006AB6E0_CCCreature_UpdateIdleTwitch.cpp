@@ -27,13 +27,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    void SetInteger(unsigned index, int value);
-    void SetFlag(unsigned index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CCObject {
 public:

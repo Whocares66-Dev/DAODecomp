@@ -3,11 +3,8 @@
 #include "AnimationEvent.h"  // verified class header (tools/adopt.py)
 
 
-class AnimBase {
-public:
-    int GetAnimationState(unsigned int animId);
-    bool SetWeightById(unsigned int animId, float weight, float blendTime, void* extra);
-};
+#include "AnimBase.h"
+
 
 #include "CCObject.h"
 

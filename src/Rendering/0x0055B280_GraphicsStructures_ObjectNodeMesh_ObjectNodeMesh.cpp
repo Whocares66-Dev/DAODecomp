@@ -12,12 +12,8 @@ inline GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh() {}
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    char pad0[0x25b];
-    char flag25b;
-};
+#include "EclipseGame.h"
+
 
 class GraphicsStructuresManager {
 public:
@@ -30,7 +26,7 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
 {
     if (ptr1B0 != 0) {
         Eclipse::IGraphicsInternal* gfx = g_graphics;
-        if (gfx != 0 && EclipseGame::Get() != 0 && EclipseGame::Get()->flag25b == 0) {
+        if (gfx != 0 && EclipseGame::Get() != 0 && EclipseGame::Get()->field25b == 0) {
             gfx->DeferDelete(ptr1B0);
         } else {
             void* p = (void*)ptr1B0;

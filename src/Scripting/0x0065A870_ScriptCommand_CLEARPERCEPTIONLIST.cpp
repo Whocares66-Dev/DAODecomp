@@ -7,11 +7,8 @@ public:
     void ForScript_ClearPerceptionList();
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

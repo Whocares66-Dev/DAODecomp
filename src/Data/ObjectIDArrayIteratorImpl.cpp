@@ -3,10 +3,11 @@
 void __cdecl _invalid_parameter_noinfo();
 
 #include "CCObject.h"
+
+
 #include "CClientExoApp.h"
 
 
-extern CClientExoApp* g_clientExoApp;
 
 namespace SmartData {
 extern int g_nullAttribute;

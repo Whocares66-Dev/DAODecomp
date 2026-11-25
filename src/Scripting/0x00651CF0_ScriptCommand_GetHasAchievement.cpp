@@ -11,11 +11,8 @@ public:
     unsigned char HasAchievementByName(ECBase::ECString* name);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 
 

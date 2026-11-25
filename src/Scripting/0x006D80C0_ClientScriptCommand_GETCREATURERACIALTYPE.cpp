@@ -4,12 +4,9 @@
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-class CClientExoApp {
-public:
-    class CGameObject* GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CCCreature : public CGameObject {
 public:

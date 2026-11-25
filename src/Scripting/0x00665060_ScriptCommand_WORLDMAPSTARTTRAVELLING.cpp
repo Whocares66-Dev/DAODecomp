@@ -10,12 +10,8 @@ public:
     void StartTravelling(ECBase::ECString* area, ECBase::ECString* waypoint, void* startPin);
 };
 
-class CClientExoApp {
-public:
-    void* GetMapLocationById(unsigned int id);
-    WorldMap* GetWorldMap();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

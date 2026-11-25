@@ -6,6 +6,7 @@
 
 
 
+
 // FUNCTION: 0x00650740
 int ScriptCommand::GETEVENTINTEGER(int, int)
 {

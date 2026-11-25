@@ -29,13 +29,8 @@ public:
 class CCParty { public: void RemoveMembersAreaEntries(); };
 class GameModeController { public: void ShowRoofsForScene(bool restore); };
 namespace Graphics { class IGraphicsInternal; }
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-    CCParty* GetParty();
-    void SetWorldClocksStopped(bool paused);
-};
+#include "CClientExoApp.h"
+
 namespace SmartData { class TokenManager {
 public:
     static TokenManager* Get();
@@ -86,7 +81,6 @@ __forceinline void RegisterCutsceneToken(const ECBase::ECString& token, void* ob
 }
 
 extern Graphics::IGraphicsInternal* g_graphics;
-extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x00692980
 void GameModeCutscene::Enter()

@@ -44,13 +44,9 @@ public:
     unsigned char BeginConversation(int initiator, ECBase::ECString* dialog);
 };
 
-class CClientExoApp {
-public:
-    int GetControlledCreatureId();
-    CCObject* GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

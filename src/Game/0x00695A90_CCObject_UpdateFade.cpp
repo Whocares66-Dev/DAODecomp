@@ -20,13 +20,9 @@ public:
     int UnregisterObject(void* object);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xc4];
-    ClientAIMaster* clientAIMaster;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CCObject {
 public:

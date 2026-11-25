@@ -7,12 +7,15 @@ namespace EC {
 
 }
 
-#include "AIMaster.h"
+class AIMaster {
+public:
+    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
+};
+
+
+
 #include "CClientExoApp.h"
 
-
-
-extern CClientExoApp* g_clientExoApp;
 
 
 

@@ -14,11 +14,8 @@ public:
     bool GetGameObject(unsigned int id, int* out);
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x33];
-    CGameObjectArray* stubObject;
-};
+#include "CClientExoApp.h"
+
 
 class CDataArrays {
 public:
@@ -28,7 +25,6 @@ public:
     int GetInteger(unsigned int index);
     float GetFloat(unsigned int index);
 };
-extern CClientExoApp* g_clientExoApp;
 extern bool DAT_00B59409;
 
 
@@ -41,7 +37,7 @@ int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
         return -639;
     if (arr != 0 && (arr->field24 == 0x3f4 || arr->field24 == 0x422)) {
         CGameObject* obj = 0;
-        CGameObjectArray* objs = g_clientExoApp->stubObject;
+        CGameObjectArray* objs = g_clientExoApp->objectArray;
         bool ok = objs->GetGameObject(selfId, (int*)&obj);
         if (ok == DAT_00B59409 && obj != 0) {
             CGameObject* o = (CGameObject*)obj->vf10();

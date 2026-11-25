@@ -15,10 +15,8 @@ public:
     Notifications notifications;
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
+#include "CClientExoApp.h"
+
 
 class PartyTactics {
 public:
@@ -27,7 +25,6 @@ public:
     static PartyTactics* Of(int obj);
     void SetNumTactics(unsigned n);
 };
-extern CClientExoApp* g_clientExoApp;
 
 
 

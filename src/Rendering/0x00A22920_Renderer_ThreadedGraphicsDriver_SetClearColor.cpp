@@ -12,11 +12,8 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 // FUNCTION: 0x00A22920
 void ::Renderer::ThreadedGraphicsDriver::SetClearColor(float r, float g, float b, float a)
 {
-    typedef void (__thiscall *SlotFn)(void*, float, float, float, float);
     if (Multithreading::GetCurrentThreadId() == g_renderThreadId) {
-        void* d = wrappedDriver;
-        SlotFn f = (SlotFn)(*(void***)d)[12];
-        f(d, r, g, b, a);
+        wrappedDriver->SetClearColor(r, g, b, a);
         return;
     }
     ::Renderer::GraphicsCommandRing* ring = commandRing;

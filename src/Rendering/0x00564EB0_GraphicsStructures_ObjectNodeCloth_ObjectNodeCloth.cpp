@@ -55,12 +55,8 @@ public:
 
 }
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    int pad0[0x258 / 4];
-    unsigned char unk258;
-};
+#include "EclipseGame.h"
+
 
 namespace FacialAnimation {
 
@@ -138,7 +134,7 @@ GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(void* owner, void* blueprin
     : ObjectNode((Object*)owner, (ObjectNodeBlueprint*)blueprint), unk3d0(false), physicsCloth(0), restMesh(0), tearable(false), uvRanges(0), vertexDeclaration(0), matrixA((const float*)Math::Matrix4x4f::GetIdentity()), vertexStride(0), unk444(false), unk445(false), simulateGate(true), simulationEnabled(true), unk448(false), unk480(0), unk484(0), unk488(0), unk48c(0), unk490(false), windSpace(1), matrixB((const float*)Math::Matrix4x4f::GetIdentity()), unk5b0(false), unk5b1(false), unk5b4(0.0f)
 {
     if (EclipseGame::Get() != 0) {
-        if (EclipseGame::Get()->unk258 != 0) {
+        if (EclipseGame::Get()->f258 != 0) {
             s_updateDistanceSq = 2147483648.0f;
         }
     }

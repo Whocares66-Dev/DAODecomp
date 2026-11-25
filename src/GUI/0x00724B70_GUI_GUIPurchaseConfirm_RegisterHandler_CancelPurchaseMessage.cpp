@@ -6,11 +6,9 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIPurchaseConfirm
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static Messages::ClassInfo* GetClassInfo();
-};
+
 class MultiBase {
 public:
     virtual void unkB();

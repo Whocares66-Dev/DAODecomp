@@ -6,8 +6,8 @@
 
 #include "CClientExoApp.h"
 
+
 #include "Stub.h"
-extern CClientExoApp* g_clientExoApp;
 
 
 

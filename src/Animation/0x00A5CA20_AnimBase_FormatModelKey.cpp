@@ -5,10 +5,8 @@ namespace ECBase {
 
 }
 
-class AnimBase {
-public:
-    static void __stdcall FormatModelKey(unsigned int value, void* dest);
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5CA20
 void __stdcall AnimBase::FormatModelKey(unsigned int value, void* dest)

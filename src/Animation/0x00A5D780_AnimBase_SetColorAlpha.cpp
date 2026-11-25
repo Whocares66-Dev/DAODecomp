@@ -77,12 +77,8 @@ public:
     AnimModel* currentModel;
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    void SetColorAlpha(float a);
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5D780
 void AnimBase::SetColorAlpha(float a)

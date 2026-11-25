@@ -24,14 +24,14 @@ public:
     bool HandleMessage_RotatePaperdollLeftMessage(const RotatePaperdollLeftMessage& msg);
     void RegisterHandler_RotatePaperdollLeftMessage();
     static ClassNode s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
 };
 }
 
 Messages::ClassInfo RotatePaperdollLeftMessage::s_classInfo;
 unsigned RotatePaperdollLeftMessage::GetType::s_guard;
 ClassNode GUI::GUIPaperdoll::s_classInfo;
-unsigned GUI::GUIPaperdoll::GetClassInfo::s_guard;
+unsigned GUI::GUIPaperdoll::StaticClassInfo::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll,
     RotatePaperdollLeftMessage, &GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage> PaperdollHandler;
@@ -59,8 +59,8 @@ void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollLeftMessage()
         RotatePaperdollLeftMessage::GetType::s_guard = RotatePaperdollLeftMessage::GetType::s_guard | 1;
         RotatePaperdollLeftMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUI::GUIPaperdoll::GetClassInfo::s_guard & 1) == 0) {
-        GUI::GUIPaperdoll::GetClassInfo::s_guard = GUI::GUIPaperdoll::GetClassInfo::s_guard | 1;
+    if ((GUI::GUIPaperdoll::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::GUIPaperdoll::StaticClassInfo::s_guard = GUI::GUIPaperdoll::StaticClassInfo::s_guard | 1;
         GUI::GUIPaperdoll::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
     }
     ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUI::GUIPaperdoll::s_classInfo), reinterpret_cast<unsigned int*>(&RotatePaperdollLeftMessage::s_classInfo), reinterpret_cast<unsigned int>(h));

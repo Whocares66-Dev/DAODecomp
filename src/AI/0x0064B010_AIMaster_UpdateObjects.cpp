@@ -3,10 +3,8 @@ namespace ECBase {
 
 }
 
-class CCArea {
-public:
-    void RebuildCreatureTree();
-};
+#include "CCArea.h"
+
 
 class CCModule {
 public:

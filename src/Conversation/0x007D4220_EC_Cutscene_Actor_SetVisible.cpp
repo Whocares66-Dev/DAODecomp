@@ -6,12 +6,8 @@
 
 // Candidate for 0x007D4220 EC::Cutscene::Actor::SetVisible.
 
-class AnimBase {
-public:
-    virtual void vf00();
-    virtual void AddToScene(Graphics::ISceneInstance* scene);
-    virtual void RemoveFromScene();
-};
+#include "AnimBase.h"
+
 
 class CCCreature {
 public:

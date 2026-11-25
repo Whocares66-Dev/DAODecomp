@@ -2,6 +2,7 @@
 
 #include "CDataArrays.h"
 
+
 class EffectMatcher {
 public:
     int pad0[21];

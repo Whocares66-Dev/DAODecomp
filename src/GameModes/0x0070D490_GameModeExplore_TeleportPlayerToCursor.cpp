@@ -1,7 +1,7 @@
 // Candidate for 0x0070D490 GameModeExplore::TeleportPlayerToCursor.
 
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
-#include "SyncAlign.h"  // verified class header (tools/adopt.py)
+#include "SyncAlignLegacy.h"  // verified class header (tools/adopt.py)
 struct __declspec(align(16)) Vec3f {
     float x;
     float y;

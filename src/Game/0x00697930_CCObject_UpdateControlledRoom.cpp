@@ -7,17 +7,12 @@ namespace SmartData {
 class CCArea;
 class CRoom;
 
-class CClientExoApp {
-public:
-    int GetControlledCreatureId();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
 
-class CCArea {
-public:
-    void SetFocusObject(void* object);
-};
+
+#include "CCArea.h"
+
 
 
 // FUNCTION: 0x00697930

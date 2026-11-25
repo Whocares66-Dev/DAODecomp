@@ -5,20 +5,13 @@
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 
-class CClientExoApp {
-public:
-    CGameObject* GetGameObjectById(unsigned int id);
-};
-
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
 
 
-class CCArea {
-public:
-    int pad0[0x680 / 4];
-    ECBase::ECDynArray<unsigned int> mobileObjectIds;
-    void DestroyMobileObject(unsigned int id);
-};
+
+
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067FB20
 void CCArea::DestroyMobileObject(unsigned int id)
@@ -27,7 +20,7 @@ void CCArea::DestroyMobileObject(unsigned int id)
     if (obj) {
         delete obj;
     }
-    if (mobileObjectIds.VectorContains(id)) {
-        mobileObjectIds.RemoveValue(id);
+    if (creatures.VectorContains(id)) {
+        creatures.RemoveValue(id);
     }
 }

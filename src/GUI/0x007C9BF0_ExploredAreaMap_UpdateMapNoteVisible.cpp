@@ -7,12 +7,9 @@ public:
     void SetMapNoteVisible(unsigned char visible);
 };
 
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class ExploredAreaMap {
 public:

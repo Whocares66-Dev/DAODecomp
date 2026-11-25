@@ -13,17 +13,12 @@ template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size(
 
 #include <CGameObject.h>
 
-class CVirtualMachine {
-public:
-    void RunScript(ECBase::ECString* name, unsigned int obj, int flag, int type);
-};
+#include "CVirtualMachine.h"
+
 extern CVirtualMachine* g_pVirtualMachine;
 
-class CClientExoApp {
-public:
-    CGameObject* GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 class SpellRimSlots {
@@ -31,12 +26,8 @@ public:
     static void OnScriptEvent(void* event);
 };
 
-class CCArea {
-public:
-    char pad0[0x3C8];
-    CScriptEvent* redirectedEvent;
-    void RunAreaEventScript(CScriptEvent* ev);
-};
+#include "CCArea.h"
+
 
 class CCModule {
 public:

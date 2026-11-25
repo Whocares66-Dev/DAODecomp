@@ -1,18 +1,12 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include <d3d9.h>
 #include "D3DDriver/D3DTexture2D.h"
 HRESULT __stdcall D3DXCreateTextureFromFileInMemoryEx(IDirect3DDevice9*, const void*, unsigned, unsigned, unsigned, unsigned, unsigned, D3DFORMAT, D3DPOOL, unsigned, unsigned, D3DCOLOR, void*, void*, IDirect3DTexture9**);
 namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
-    char pad[0x100];
-    IDirect3DDevice9* device;
-    char pad104[0x7360-0x104];
-    int textureLoadWidth, textureLoadHeight;
-    D3DTexture2D* CreateTextureFromMemory(const void*, unsigned);
-};
+
 }
 // FUNCTION: 0x00869200
-D3DDriver::D3DTexture2D* D3DDriver::D3DGraphicsDriver::CreateTextureFromMemory(const void* data, unsigned size)
+Graphics::Texture2D* D3DDriver::D3DGraphicsDriver::CreateTextureFromMemory(const void* data, unsigned int size)
 {
     int w = textureLoadWidth < 0 ? -2 : textureLoadWidth;
     int h = textureLoadHeight < 0 ? -2 : textureLoadHeight;

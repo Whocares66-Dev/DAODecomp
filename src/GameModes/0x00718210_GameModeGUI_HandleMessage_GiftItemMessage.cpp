@@ -13,14 +13,9 @@ public:
     void Update(unsigned char param_1);
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CDataArrays {
 public:

@@ -8,6 +8,7 @@ public:
 
 #include "AnimBase.h"
 
+
 // FUNCTION: 0x00A5CB70
 void AnimBase::AddToScene(void* scene)
 {

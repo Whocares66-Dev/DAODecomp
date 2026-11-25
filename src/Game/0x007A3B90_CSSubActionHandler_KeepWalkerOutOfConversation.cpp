@@ -86,10 +86,8 @@ public:
 
 extern CClientExoApp *g_clientExoApp;
 
-class CSSubActionHandler {
-public:
-    static void __cdecl KeepWalkerOutOfConversation(CCCreature * __restrict creature, float *param);
-};
+#include "CSSubActionHandler.h"
+
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;

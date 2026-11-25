@@ -17,12 +17,9 @@ public:
     void RebuildPlotDestinations();
 };
 
-class CClientExoApp {
-public:
-    Journal* GetJournal();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 void* GetControlledCreature();
 
 class Creature {

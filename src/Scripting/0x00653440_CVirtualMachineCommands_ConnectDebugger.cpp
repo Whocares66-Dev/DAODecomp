@@ -4,13 +4,9 @@
 
 
 
-class CClientExoApp {
-public:
-    char pad0[0xc8];
-    CNetLayer* netLayer;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class ScriptDebugger {
 public:

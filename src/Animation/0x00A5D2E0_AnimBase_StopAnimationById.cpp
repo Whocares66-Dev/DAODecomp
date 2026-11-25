@@ -5,6 +5,7 @@ struct AnimModelLods {
 
 #include "AnimBase.h"
 
+
 namespace GdaTables {
     void* __cdecl GetAnimName(int id, bool* out);
 }
@@ -20,7 +21,7 @@ bool AnimBase::StopAnimationById(int id)
     clip = GdaTables::GetAnimName(id, &flag);
     bool result = flag;
     if (modelLods->currentModel != 0 && result == true) {
-        result = StopAnimation(clip, 0);
+        result = StopAnimation(*(ECBase::ECString*)clip, 0);
     }
     return result;
 }

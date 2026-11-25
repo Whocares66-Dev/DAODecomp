@@ -10,11 +10,8 @@ public:
     void ForScript_SetSoundSet(ECBase::ECString& s, int flag);
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

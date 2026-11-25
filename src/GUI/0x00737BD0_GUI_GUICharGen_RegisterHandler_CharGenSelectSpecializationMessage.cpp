@@ -12,11 +12,9 @@ extern unsigned DAT_00C36A4C;
 extern unsigned DAT_00C1D264;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 
 class GUICharGenBase : public GUIScene, public GUICharGenBaseCallbacks {
 public:

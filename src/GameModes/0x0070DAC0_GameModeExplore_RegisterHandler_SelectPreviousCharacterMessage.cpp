@@ -16,7 +16,7 @@ public:
     bool HandleMessage(const SelectPreviousCharacterMessage&);
     bool ForwardMessageToParty(const SelectPreviousCharacterMessage&);
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     void RegisterHandler_SelectPreviousCharacterMessage();
 };
 
@@ -49,8 +49,8 @@ void GameModeExplore::RegisterHandler_SelectPreviousCharacterMessage()
         }
         SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (!(GetClassInfo::s_guard & 1)) {
-        GetClassInfo::s_guard |= 1;
+    if (!(StaticClassInfo::s_guard & 1)) {
+        StaticClassInfo::s_guard |= 1;
         s_classInfo.parent = GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo,

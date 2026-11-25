@@ -15,10 +15,8 @@ public:
     bool IsInsideTriggerOrAOE(unsigned int id);
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
+
 
 class CVirtualMachine {
 public:
@@ -27,7 +25,6 @@ public:
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
-extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
 public:

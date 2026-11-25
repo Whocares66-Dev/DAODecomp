@@ -18,7 +18,7 @@ namespace Registration {
 class ScaleformManager : public GUI::ScaleformManager {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     void RegisterHandler_GUICursorRightButtonDownMessage();
 };
 }
@@ -54,8 +54,8 @@ void Registration::ScaleformManager::RegisterHandler_GUICursorRightButtonDownMes
         }
         GUICursorRightButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((ScaleformManager::GetClassInfo::s_guard & 1) == 0) {
-        ScaleformManager::GetClassInfo::s_guard |= 1;
+    if ((ScaleformManager::StaticClassInfo::s_guard & 1) == 0) {
+        ScaleformManager::StaticClassInfo::s_guard |= 1;
         ScaleformManager::s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
     }
     Messages::MessageRegistry* reg = (Messages::MessageRegistry*)this;

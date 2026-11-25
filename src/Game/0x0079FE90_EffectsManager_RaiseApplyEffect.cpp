@@ -44,11 +44,8 @@ public:
     unsigned int GetHero();
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 struct EffectMatcher {
     typedef bool (__stdcall *Fn)(CGameEffect*, int);
@@ -72,11 +69,8 @@ public:
     void SendOnlineTelemetry(unsigned int group, unsigned int event, ECBase::ECString* value, int flags);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class EffectsManager {
 public:

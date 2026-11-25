@@ -2,13 +2,20 @@
 
 class EffectsManager;
 
-#include "AIMaster.h"
+class AIMaster {
+public:
+    int pad0[0x68 / 4];
+    EffectsManager* effectsManager;
+};
+
 #include "CClientExoApp.h"
-#include "EffectsManager.h"
 
 
-extern CClientExoApp* g_clientExoApp;
 
+class EffectsManager {
+public:
+    static void* Get();
+};
 
 // FUNCTION: 0x0079F480
 void* EffectsManager::Get()

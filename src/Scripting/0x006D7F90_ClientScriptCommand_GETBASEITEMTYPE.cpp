@@ -5,7 +5,7 @@
 
 
 #include "CClientExoApp.h"
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

@@ -7,11 +7,8 @@ public:
     void ForScript_EnableWeaponTrail(bool enable);
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

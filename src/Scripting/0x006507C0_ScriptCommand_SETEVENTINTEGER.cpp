@@ -6,6 +6,7 @@
 
 
 
+
 // FUNCTION: 0x006507C0
 int ScriptCommand::SETEVENTINTEGER(int, int)
 {

@@ -6,6 +6,7 @@
 
 
 
+
 // FUNCTION: 0x006508F0
 int ScriptCommand::SETEVENTFLOAT(int, int)
 {

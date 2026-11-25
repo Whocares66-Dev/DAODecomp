@@ -5,13 +5,9 @@ public:
     int GetGameMode();
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 // From src/World/0x005D3F20_EC_IndoorStreamPolicy_IndoorStreamPolicy.cpp

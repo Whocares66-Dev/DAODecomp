@@ -52,12 +52,8 @@ public:
     virtual void* GetSceneNode();   // slot 0xA4
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    void* GetSceneInstance();
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5CBA0
 void* AnimBase::GetSceneInstance()

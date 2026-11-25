@@ -11,12 +11,8 @@ public:
     unsigned char SetSelection(unsigned int id, int click, int arg);
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    CCCreature* GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class CCCreature {
 public:

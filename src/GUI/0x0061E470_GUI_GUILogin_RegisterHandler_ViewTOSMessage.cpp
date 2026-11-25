@@ -16,7 +16,7 @@ public:
 // The shared receiver declaration provides the callbacks used by the handler.
 class GUILogin : public GUILoginCallbacks {
 public:
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
     static Messages::ClassInfo s_classInfo;
@@ -49,8 +49,8 @@ void GUI::GUILogin::RegisterHandler_ViewTOSMessage() {
         ViewTOSMessage::GetType::s_guard |= 1;
         ViewTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if (!(GUILogin::GetClassInfo::s_guard & 1)) {
-        GUILogin::GetClassInfo::s_guard |= 1;
+    if (!(GUILogin::StaticClassInfo::s_guard & 1)) {
+        GUILogin::StaticClassInfo::s_guard |= 1;
         s_classInfo.parent = GUI::GUIScene::GetClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&ViewTOSMessage::s_classInfo, (unsigned int)h);

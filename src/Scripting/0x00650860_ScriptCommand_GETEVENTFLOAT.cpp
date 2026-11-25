@@ -6,6 +6,7 @@
 
 
 
+
 // FUNCTION: 0x00650860
 int ScriptCommand::GETEVENTFLOAT(int, int)
 {

@@ -4,5 +4,5 @@
 // FUNCTION: 0x00A22290
 void ::Renderer::ThreadedGraphicsDriver::vfunction9()
 {
-    ((Graphics::WrappedGraphicsDriver *)wrappedDriver)->vfunction9();
+    wrappedDriver->vfunction9();
 }

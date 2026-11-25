@@ -9,8 +9,16 @@ public:
 };
 
 #include "AnimBase.h"
-#include "AnimBaseWield.h"
 
+
+class AnimBaseWield : public AnimBase {
+public:
+    virtual void RemoveWeaponsFromScene();
+    virtual ~AnimBaseWield();
+    virtual void AddToScene(void* scene);
+    AnimModelLods* weaponLods[2];
+    int weaponAttachIndex[2];
+};
 
 // FUNCTION: 0x00A66A90
 void AnimBaseWield::AddToScene(void* scene)

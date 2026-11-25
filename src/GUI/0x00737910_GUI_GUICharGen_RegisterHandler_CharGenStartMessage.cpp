@@ -15,11 +15,9 @@ class GameMessage : public Message { public: static ClassNode s_classInfo; struc
 class CharGenStartMessage : public GameMessage { public: static ClassNode s_classInfo; struct GetType { static unsigned s_guard; }; };
 }
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 
 class GUICharGenBase : public GUIScene {
 public:

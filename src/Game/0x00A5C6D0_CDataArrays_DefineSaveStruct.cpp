@@ -23,10 +23,8 @@ struct LocalTemplate : Gff4::Template {
 };
 }
 
-class CDataArrays {
-public:
-    static unsigned int DefineSaveStruct(void* templateSet);
-};
+#include "CDataArrays.h"
+
 
 // FUNCTION: 0x00A5C6D0
 unsigned int CDataArrays::DefineSaveStruct(void* templateSet)

@@ -1,11 +1,8 @@
 // Candidate for 0x007C4A80 Audio::ShouldPlayMovementSound.
 
-class CClientExoApp {
-public:
-    int GetGameMode();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class Sub70 {
 public:

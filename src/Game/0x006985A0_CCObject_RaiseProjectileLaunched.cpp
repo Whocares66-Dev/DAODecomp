@@ -2,7 +2,7 @@
 
 #include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 struct ProjectileObj {
     int pad0[0x112];

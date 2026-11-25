@@ -4,6 +4,8 @@
 #include "../../include/GraphicsStructures/ObjectNode.h"
 #include "Physics/PhysicsObject.h"
 #include "Quaternion.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 inline Graphics::IAnimatableNode::~IAnimatableNode() {}
 inline Physics::ISimulatableNode::~ISimulatableNode() {}
 template<> std::wstring& std::wstring::operator=(const std::wstring&);
