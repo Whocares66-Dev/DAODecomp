@@ -1,11 +1,8 @@
 #include "CClientExoApp.h"
 
 
-class CNetLayerWindow {
-public:
-    int pad0[0x950 / 4];
-    void ReleaseAllFrames();
-};
+#include "CNetLayerWindow.h"
+
 
 // keeps its own CNetLayer: C2227 left of '->field1E8' must point to class/struct/union/generic type
 class CNetLayer {

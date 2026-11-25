@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
 
-class CNetLayerWindow;
 class CNetLayerBufferPool;
 
 unsigned long __stdcall FUN_0041E870();
@@ -18,60 +17,11 @@ extern unsigned char DAT_00B58E1C;
 
 
 
-class CNetLayerWindow {
-public:
-    int unk0;
-    CNetLayer* layer;
-    int unk8;
-    int unkC;
-    int pad10[(0x2c - 0x10) / 4];
-    unsigned int unk2C;
-    int pad30[(0x40 - 0x30) / 4];
-    unsigned int unk40;
-    unsigned int unk44;
-    int unk48;
-    unsigned int unk4C;
-    unsigned int unk50;
-    int unk54;
-    int pad58[(0x64 - 0x58) / 4];
-    unsigned short a64[16];
-    int slotFlag[16];
-    unsigned int bc4[16];
-    unsigned short d104[16];
-    unsigned int e124[16];
-    int pad164[(0x16c - 0x164) / 4];
-    int unk16C;
-    int pad170[(0x1a4 - 0x170) / 4];
-    int unk1A4;
-    int pad1A8[(0x564 - 0x1A8) / 4];
-    int unk564;
-    int pad568[(0x924 - 0x568) / 4];
-    unsigned int unk924;
-    unsigned int unk928;
-    unsigned int unk92C;
-    unsigned int unk930;
-    unsigned int unk934;
-    unsigned int unk938;
-    unsigned int unk93C;
-    unsigned int unk940;
-    unsigned int unk944;
-    int IsSlotTimerExpired(unsigned int slot, unsigned int now);
-    int IsBeforeIdleDeadline(unsigned int now);
-    int IsAckTimerExpired(unsigned int now);
-    void ShrinkWindow();
-    void GrowWindow();
-    int FlushQueuedFrames();
-    void SendFrame(unsigned char type, unsigned short sequence, void* payload);
-    int CanSendNow(unsigned int now);
-    void ReleaseAllFrames();
-    void StartSendTimer();
-    int Service(unsigned int code);
-};
 
 // callee body (matched elsewhere)
 int CNetLayerWindow::IsSlotTimerExpired(unsigned int slot, unsigned int now)
 {
-    if (slot < unk92C && slotFlag[slot] == 1 && now > bc4[slot])
+    if (slot < unk92C && b84[slot] == 1 && now > bc4[slot])
         return 1;
     return 0;
 }
@@ -88,7 +38,7 @@ int CNetLayerWindow::IsAckTimerExpired(unsigned int now)
 // callee body (matched elsewhere)
 int CNetLayerWindow::CanSendNow(unsigned int now)
 {
-    if (unk16C == 0 && unk2C < unk92C && unk93C == 0) {
+    if (primaryQueue.ids.empty() && unk2C < unk92C && unk93C == 0) {
         return 1;
     }
     unsigned int window = unk50;
@@ -113,11 +63,11 @@ int CNetLayerWindow::CanSendNow(unsigned int now)
 // callee body (matched elsewhere)
 int CNetLayerWindow::FlushQueuedFrames()
 {
-    layer->QueueFrame(unkC, 1, &unk564, unk928, 1);
+    layer->QueueFrame(unkC, 1, frame1, unk928, 1);
     unsigned int flags = unk4C;
     unk928 = 0;
     if ((flags & 7) == 0) {
-        layer->QueueFrame(unkC, 0, &unk1A4, unk924, 1);
+        layer->QueueFrame(unkC, 0, frame0, unk924, 1);
         unk924 = 0;
     }
     unk4C = unk4C + 1;

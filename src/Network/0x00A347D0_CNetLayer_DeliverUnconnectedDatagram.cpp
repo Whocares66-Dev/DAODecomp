@@ -3,16 +3,11 @@
 #include "Stub.h"
 
 // keeps its own CNetLayer: DIFFERS 0x00a347d0 CNetLayer::DeliverUnconnectedDatagram  (28 bytes)
-class CNetLayer {
-public:
-    int DeliverUnconnectedDatagram(unsigned int endpointId, void* data, unsigned int size);
-private:
-    int pad0;
-    CNetLayerInternal* internal;
-};
+#include "CNetLayer.h"
+
 
 // FUNCTION: 0x00A347D0
 int CNetLayer::DeliverUnconnectedDatagram(unsigned int endpointId, void* data, unsigned int size)
 {
-    return reinterpret_cast<Stub*>(internal)->ReturnOne_16(endpointId, data, size, 1);
+    return reinterpret_cast<Stub*>(owner)->ReturnOne_16(endpointId, data, size, 1);
 }

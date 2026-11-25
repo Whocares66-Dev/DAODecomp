@@ -5,11 +5,8 @@ class CClientExoApp;
 
 
 
-class CNetLayerWindow {
-public:
-    void ReleaseAllFrames();
-    int pad0[0x950 / 4];
-};
+#include "CNetLayerWindow.h"
+
 
 namespace ECMemory {
 }

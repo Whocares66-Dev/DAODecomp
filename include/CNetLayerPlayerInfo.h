@@ -3,7 +3,6 @@
 #include "ECBase/ECString.h"
 #pragma pop_macro("SendMessage")
 
-__forceinline ECBase::ECString::~ECString() {}
 
 class CNetLayerPlayerInfo {
 public:
