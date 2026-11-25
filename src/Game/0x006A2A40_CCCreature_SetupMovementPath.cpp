@@ -5,11 +5,8 @@
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 #undef std
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
-class CAppearance {
-public:
-    int pad0[0x60 / 4];
-    float radius;                    // 0x60
-};
+#include "CAppearance.h"
+
 
 namespace SmartData {
 class Attribute {

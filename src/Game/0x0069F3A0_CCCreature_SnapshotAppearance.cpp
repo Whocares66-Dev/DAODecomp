@@ -1,12 +1,7 @@
 // Candidate for 0x0069F3A0 CCCreature::SnapshotAppearance.
 
-class CAppearance {
-public:
-    CAppearance();
-    virtual ~CAppearance();
-    void CopyFrom(const void* src);
-    char pad0[0x1f0 - 4];
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:

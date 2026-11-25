@@ -1,11 +1,5 @@
-class CAppearance {
-public:
-    char pad0[0x180];
-    float gore[7];
-    char pad1[0x14];
-    float headPartGore[6];
-    void SetGore(float value);
-};
+#include "CAppearance.h"
+
 // FUNCTION: 0x00747C40
 void CAppearance::SetGore(float value)
 {

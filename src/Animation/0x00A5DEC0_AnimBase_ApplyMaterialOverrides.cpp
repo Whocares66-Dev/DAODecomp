@@ -2,11 +2,8 @@
 #include <vector>
 #include "Math/VectorUA4f.h"
 
-class TintBlock {
-public:
-    ECBase::ECString name;
-    Math::VectorUA4f colours[10];
-};
+#include "TintBlock.h"
+
 
 namespace std {
 template<> class vector<TintBlock, allocator<TintBlock> > {

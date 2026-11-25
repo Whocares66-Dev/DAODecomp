@@ -8,12 +8,8 @@ struct vector {
 };
 }
 
-class TintBlock {
-public:
-    TintBlock();
-    ECBase::ECString name;
-    char pad[0xbc - 0x1c];
-};
+#include "TintBlock.h"
+
 
 class CAppearance {
 public:

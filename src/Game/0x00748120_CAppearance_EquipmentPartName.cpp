@@ -1,9 +1,7 @@
 #include "ECBase/ECString.h"
 
-class CAppearance {
-public:
-    static void __stdcall EquipmentPartName(ECBase::ECString* out, unsigned char part);
-};
+#include "CAppearance.h"
+
 
 #pragma inline_depth(0)
 // FUNCTION: 0x00748120

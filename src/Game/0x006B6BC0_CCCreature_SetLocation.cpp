@@ -15,12 +15,8 @@ public:
     ECBase::ECString GetName();
 };
 
-class CAppearance {
-public:
-    char pad0[0x58];
-    unsigned short appearanceType;
-    __forceinline unsigned short GetAppearanceType() const { return appearanceType; }
-};
+#include "CAppearance.h"
+
 
 
 

@@ -2,13 +2,8 @@
 #include "AnimWeightRequests.h"  // verified class header (tools/adopt.py)
 
 
-class CAppearance {
-public:
-    char pad0[0x58];
-    unsigned short appearanceType;  // 0x58
-    bool IsType(int t) { bool r = appearanceType == t; return r; }
-    bool IsType3() { return IsType(3); }
-};
+#include "CAppearance.h"
+
 
 
 

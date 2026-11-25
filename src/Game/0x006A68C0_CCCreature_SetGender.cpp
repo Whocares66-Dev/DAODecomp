@@ -8,12 +8,8 @@ public:
 };
 }
 
-class CAppearance {
-public:
-    void SetGender(unsigned char gender);
-    char pad0[0x50];
-    unsigned char gender;  // +0x50
-};
+#include "CAppearance.h"
+
 
 
 extern CTlkTable* g_tlkTable;

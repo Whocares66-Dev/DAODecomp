@@ -7,12 +7,8 @@ class C2DASource;
 
 extern CRules* g_rules;
 
-class CAppearance {
-public:
-    char pad0[0x58];
-    unsigned short appearanceType;         // +0x58
-    C2DASource* HeadVariationTable(unsigned char part);
-};
+#include "CAppearance.h"
+
 
 // FUNCTION: 0x00748630
 C2DASource* CAppearance::HeadVariationTable(unsigned char part)

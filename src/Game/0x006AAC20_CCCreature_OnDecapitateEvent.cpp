@@ -1,12 +1,8 @@
 // Candidate for 0x006AAC20 CCCreature::OnDecapitateEvent.
 
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-class CAppearance {
-public:
-    char pad0[0x5D];
-    unsigned char decapitated;
-    static void UpdateHeadPartVisibility(void* appearance, void* model);
-};
+#include "CAppearance.h"
+
 
 class CCPolyBase {
 public:

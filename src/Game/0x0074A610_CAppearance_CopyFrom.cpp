@@ -1,8 +1,4 @@
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
-struct TintBlock {
-    char pad[0xBC];
-    void* operator=(const void* source);
-};
 
 struct ScriptBackend {
     float ForScript_GetCreatureGoreLevel();
@@ -20,64 +16,8 @@ public:
     static void __stdcall SetDword_0x2c(void* value);
 };
 
-class CAppearance {
-public:
-    char pad0[0x10];
-    unsigned int bodyTintMask;                 // +0x10
-    char pad1[0x18 - 0x14];
-    unsigned char tattoo;                      // +0x18
-    char pad1b[0x1C - 0x19];
-    unsigned int skinTint;                     // +0x1C
-    unsigned int bodyTint;                     // +0x20
-    char pad1c[0x28 - 0x24];
-    unsigned int tattooTint;                   // +0x28
-    unsigned int hairColor;                    // +0x2C
-    unsigned int eyesColor;                    // +0x30
-    char pad1d[0x50 - 0x34];
-    unsigned char gender;                      // +0x50
-    char pad2[0x54 - 0x51];
-    unsigned int dw54;                         // +0x54
-    unsigned short appearanceType;             // +0x58
-    unsigned short originalAppearanceType;     // +0x5A
-    bool loaded;                               // +0x5C
-    bool decapitated;                          // +0x5D
-    bool helmetFullFace;                       // +0x5E
-    char pad4[0x60 - 0x5F];
-    float radius;                              // +0x60
-    float height;                              // +0x64
-    char pad5[0x6C - 0x68];
-    TintBlock tintBlock;                       // +0x6C
-    unsigned char field0x128;                  // +0x128
-    char pad6[0x12A - 0x129];
-    unsigned short slotBaseItem[7];            // +0x12A
-    unsigned char slotVariation[7];            // +0x138
-    unsigned char slotHeraldry[7];             // +0x13F
-    char pad7[0x148 - 0x146];
-    unsigned int slotMaterialType[7];          // +0x148
-    unsigned int slotTintOverride[7];          // +0x164
-    char pad8[0x1A8 - 0x180];
-    unsigned char headPartVariation[6];        // +0x1A8
-    char pad9[0x1C8 - 0x1AE];
-    int headMorphName[7];                      // +0x1C8
-    ResourceHandle morphRef;                   // +0x1E4
+#include "CAppearance.h"
 
-    void SetOriginalType(unsigned short type);
-    void SetGender(unsigned char g);
-    void SizeFromAprBase(unsigned short type);
-    void SetGore(float gore);
-    void SetMorphName(const void* name);
-    void SetHeight(float h);
-    void SetRadius(float r);
-    void SetSlotBaseItem(unsigned char slot, unsigned short baseItem);
-    void SetSlotVariation(unsigned char slot, unsigned char variation);
-    void SetSlotHeraldry(unsigned char slot, unsigned char value);
-    void SetSlotMaterialType(unsigned char slot, int value);
-    void SetSlotTintOverride(unsigned char slot, int value);
-    void SetHeadPartVariation(unsigned char part, unsigned char value);
-
-    float ForScript_GetCreatureGoreLevel();
-    void CopyFrom(CAppearance* src);
-};
 
 static unsigned int g_stubSink;
 __declspec(noinline) void Stub::SetDword_0x10(int value) { g_stubSink = value; }

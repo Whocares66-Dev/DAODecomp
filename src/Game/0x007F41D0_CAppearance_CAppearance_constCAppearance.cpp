@@ -8,12 +8,8 @@ template<int N> struct Pad { char bytes[N]; __forceinline Pad(const Pad&) {} };
 namespace Multithreading {
 }
 
-class TintBlock {
-public:
-    int pad[0xBC/4];
-    TintBlock(const TintBlock& src);
-    ~TintBlock();
-};
+#include "TintBlock.h"
+
 
 struct U7 {
     unsigned v[7];

@@ -1,14 +1,8 @@
 class CAppearance;
 class AnimModelLods;
 
-class CAppearance {
-public:
-    unsigned short GetSlotBaseItem(unsigned char slot);
-    char pad0[0x50];
-    unsigned char gender;
-    char pad1[7];
-    unsigned short appearanceType;
-};
+#include "CAppearance.h"
+
 
 class AnimBaseWield {
 public:

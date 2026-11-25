@@ -8,10 +8,8 @@
 
 extern CRules* g_rules;
 
-class CAppearance {
-public:
-    static wchar_t __stdcall GenderLetter(unsigned char param_1);
-};
+#include "CAppearance.h"
+
 
 // FUNCTION: 0x00749020
 wchar_t __stdcall CAppearance::GenderLetter(unsigned char param_1)

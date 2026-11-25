@@ -7,11 +7,8 @@
 
 extern float g_defaultCreatureHeight;
 
-class CAppearance {
-public:
-    int pad0[0x64 / 4];
-    float height;  // 0x64
-};
+#include "CAppearance.h"
+
 
 __declspec(align(16)) struct Vec4f {
     float x;

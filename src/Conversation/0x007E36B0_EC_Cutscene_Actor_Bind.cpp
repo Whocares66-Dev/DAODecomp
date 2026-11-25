@@ -31,17 +31,8 @@ namespace SceneContainers { using std::pair; }
 
 #include "CRules.h"
 
-class CAppearance {
-public:
-    CAppearance(); ~CAppearance();
-    static bool LoadFromCreatureTemplate(CAppearance* appearance, void* resref);
-    unsigned GetModelKind(unsigned char original);
-    void CopyFrom(CAppearance* other);
-    int IsDifferentFrom(CAppearance* other);
-    char pad0[0x58];
-    unsigned short appearanceType, originalAppearanceType;
-    char pad5C[0x1f0-0x5c];
-};
+#include "CAppearance.h"
+
 namespace Graphics {
 class Graphics { public:
     virtual void vf00();

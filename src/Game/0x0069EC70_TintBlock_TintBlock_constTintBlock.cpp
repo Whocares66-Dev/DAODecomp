@@ -4,12 +4,8 @@ template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wcha
 template<> std::basic_string<wchar_t>::~basic_string();
 
 
-class TintBlock {
-public:
-    std::wstring name;
-    int colourStorage[40]; // Storage for ten vectors, constructed explicitly below.
-    TintBlock(const TintBlock& src);
-};
+#include "TintBlock.h"
+
 
 // FUNCTION: 0x0069EC70
 TintBlock::TintBlock(const TintBlock& src) : name(src.name)

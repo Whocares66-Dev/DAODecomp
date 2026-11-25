@@ -28,11 +28,8 @@ public:
     void SetPosition(const Math::Vector4f* pos, bool force);
 };
 
-class CAppearance {
-public:
-    char pad0[0x60];
-    float radius;  // 0x60
-};
+#include "CAppearance.h"
+
 
 class CCCreature : public CCObject {
 public:

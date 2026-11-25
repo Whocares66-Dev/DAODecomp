@@ -29,13 +29,8 @@ public:
     int ForScript_GetLocalInt(const void* key);
 };
 
-class CAppearance {
-public:
-    char pad0[0x50];
-    unsigned char gender;
-    char pad1[0x58 - 0x51];
-    unsigned short appearanceType;
-};
+#include "CAppearance.h"
+
 
 class MovementController {
 public:

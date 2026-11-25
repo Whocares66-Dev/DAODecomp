@@ -1,12 +1,5 @@
-class CAppearance {
-public:
-    char pad0[0x12A];
-    unsigned short slotBaseItem[7];
-    unsigned char slotVariation[7];
-    __declspec(noinline) void SetSlotBaseItem(unsigned char slot, unsigned short baseItem);
-    __declspec(noinline) void SetSlotVariation(unsigned char slot, unsigned char variation);
-    void ClearSlots();
-};
+#include "CAppearance.h"
+
 
 void CAppearance::SetSlotBaseItem(unsigned char slot, unsigned short baseItem)
 {

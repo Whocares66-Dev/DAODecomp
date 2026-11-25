@@ -50,11 +50,8 @@ public:
 };
 }
 
-class CAppearance {
-public:
-    char pad0[0x50];
-    unsigned char gender;
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:

@@ -1,10 +1,5 @@
-class CAppearance {
-public:
-    char pad0[0x12A];
-    unsigned short slotBaseItem[7];
-    unsigned char slotVariation[7];
-    static unsigned char SlotOfInventorySlot(unsigned int inventorySlot);
-};
+#include "CAppearance.h"
+
 
 // FUNCTION: 0x007480D0
 unsigned char CAppearance::SlotOfInventorySlot(unsigned int inventorySlot)

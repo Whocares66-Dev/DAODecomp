@@ -29,24 +29,8 @@ public:
     int LoadTemplate(const CResRef* resref, bool flag, void* tagInfo);
 };
 
-class CAppearance {
-public:
-    char pad0[0x12A];
-    unsigned short slotBaseItem[7];
-    unsigned char slotVariation[7];
-    unsigned char slotHeraldry[7];
-    char pad3[0x148 - 0x13F - 7];
-    unsigned int slotMaterialType[7];
+#include "CAppearance.h"
 
-    void SetSlotBaseItem(unsigned char slot, unsigned short baseItem);
-    void SetSlotVariation(unsigned char slot, unsigned char variation);
-    void SetSlotHeraldry(unsigned char slot, unsigned char value);
-    void SetSlotMaterialType(unsigned char slot, int value);
-    void SetSlotTintOverride(unsigned char slot, int value);
-    static unsigned char SlotOfInventorySlot(unsigned int inventorySlot);
-    static void* __cdecl ReadFromGff3(CAppearance* appearance, CResGFF* gff, unsigned int* root, void* x);
-    static bool __cdecl LoadFromCreatureTemplate(CAppearance* appearance, void* resref);
-};
 
 // FUNCTION: 0x006A4F00
 bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance* appearance, void* resref)

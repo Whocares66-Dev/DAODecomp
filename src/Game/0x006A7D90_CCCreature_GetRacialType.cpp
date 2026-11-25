@@ -13,11 +13,8 @@ public:
     int GetRacialType();
 };
 
-class CAppearance {
-public:
-    int pad0[0x54 / 4];
-    int unk54;
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:
@@ -37,7 +34,7 @@ int CCCreature::GetRacialType()
     }
     if (appearance != 0)
     {
-        return appearance->unk54;
+        return appearance->dw54;
     }
     return -1;
 }

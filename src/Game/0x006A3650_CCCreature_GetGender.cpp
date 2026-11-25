@@ -1,11 +1,8 @@
 // Candidate for 0x006A3650 CCCreature::GetGender. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CAppearance {
-public:
-    int pad0[0x50 / 4];  // 0x000 - 0x4F
-    unsigned char gender; // 0x050
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:

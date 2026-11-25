@@ -36,11 +36,8 @@ public:
     int pad[0x60 / 4];
 };
 
-class CAppearance {
-public:
-    ~CAppearance();
-    int pad[0x1F0 / 4];
-};
+#include "CAppearance.h"
+
 
 namespace EC { namespace Cutscene {
 class ActorMember168 {

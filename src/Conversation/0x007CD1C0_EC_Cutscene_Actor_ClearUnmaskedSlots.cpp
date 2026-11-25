@@ -10,10 +10,8 @@ public:
 }
 }
 
-class CAppearance {
-public:
-    void ClearInventorySlot(int invSlot, void* item);
-};
+#include "CAppearance.h"
+
 
 // FUNCTION: 0x007CD1C0
 void EC::Cutscene::Actor::ClearUnmaskedSlots(void* appearance)

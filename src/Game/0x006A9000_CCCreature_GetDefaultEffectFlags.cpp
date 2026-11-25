@@ -3,11 +3,8 @@
 
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 #include "AppearanceCache.h"  // verified class header (tools/adopt.py)
-class CAppearance {
-public:
-    int pad0[0x58 / 4];
-    unsigned short appearanceType;   // 0x58
-};
+#include "CAppearance.h"
+
 
 
 extern AppearanceCache g_appearanceCache;

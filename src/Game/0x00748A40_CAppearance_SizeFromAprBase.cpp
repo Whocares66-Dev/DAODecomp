@@ -3,16 +3,8 @@
 
 extern CRules* g_rules;
 
-class CAppearance {
-public:
-    char pad0[0x50];
-    unsigned char gender;                  // +0x50
-    char pad1[0x58 - 0x51];
-    unsigned short appearanceType;         // +0x58
-    void SetRadius(float r);
-    void SetHeight(float h);
-    void SizeFromAprBase(unsigned short type);
-};
+#include "CAppearance.h"
+
 
 // FUNCTION: 0x00748A40
 void CAppearance::SizeFromAprBase(unsigned short type)

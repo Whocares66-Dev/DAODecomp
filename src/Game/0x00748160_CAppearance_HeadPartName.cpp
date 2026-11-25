@@ -1,9 +1,7 @@
 #include "ECBase/ECString.h"
 
-class CAppearance {
-public:
-    static bool __stdcall HeadPartName(ECBase::ECString* out, unsigned char part);
-};
+#include "CAppearance.h"
+
 
 #pragma inline_depth(0)
 // FUNCTION: 0x00748160
