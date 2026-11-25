@@ -4,6 +4,7 @@ int __cdecl tolower(int c);
 
 // FUNCTION: 0x00A2A140
 CResRef CResRef::SetFromWideCString(const wchar_t* name) {
+    char* data = (char*)this;
     memset(data + 0x21, 0, 0x20);
     if (name != 0) {
         int len = (int)wcslen(name);

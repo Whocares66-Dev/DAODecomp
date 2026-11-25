@@ -8,7 +8,7 @@
 
 
 // FUNCTION: 0x006A0CE0
-void CCCreature::ReserveAreaSlot(int a, int b)
+void CCCreature::ReserveAreaSlot(Math::Vector4f* a, const Vector3& b)
 {
     if (GetArea() != 0)
     {
@@ -16,7 +16,7 @@ void CCCreature::ReserveAreaSlot(int a, int b)
         CCArea* area = (CCArea*)static_cast<CGameObject*>(GetArea())->vf08();
         if (area != 0)
         {
-            unsigned int v = area->PlacePooledVfx(CGameObject_data.Get(), (void*)a, (void*)b);
+            unsigned int v = area->PlacePooledVfx(CGameObject_data.Get(), (void*)a, (void*)&b);
             pooledVfxHandle = v;
         }
     }
