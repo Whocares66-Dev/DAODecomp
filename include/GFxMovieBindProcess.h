@@ -1,6 +1,7 @@
 #pragma once
 #include "GFxLoaderTask.h"
 
+namespace GFxBind {
 class FUN_009173F0_owner;
 typedef FUN_009173F0_owner Ref;
 struct RefVtable { void (__fastcall *addRef)(Ref*); };
@@ -23,8 +24,13 @@ public:
     void FUN_009173F0(int);
 };
 struct Input { int pad[7]; Ref* ref; };
+}
+using GFxBind::FUN_009173F0_owner;
 class GFxMovieBindProcess : public GFxLoaderTask {
 public:
+    typedef GFxBind::Ref Ref;
+    typedef GFxBind::Input Input;
+    typedef GFxBind::Resource Resource;
     GFxMovieBindProcess(int, Input*, int) throw();
     virtual ~GFxMovieBindProcess() throw();
     virtual void vf08(char param);
