@@ -10,12 +10,8 @@ struct __declspec(align(16)) Matrix4x4f {
 };
 }
 
-class CAppearance {
-public:
-    char pad0[0x60];
-    float radius;  // 0x60
-    __forceinline float GetRadius() const { return radius; }
-};
+#include "CAppearance.h"
+
 
 class CoarseSelectionActor {
 public:

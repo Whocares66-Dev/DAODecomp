@@ -119,10 +119,8 @@ template<> vector<GUI::SliderEntry>::~vector();
 
 extern CRules* g_rules;
 
-class CAppearance {
-public:
-    void ResetHead();
-};
+#include "CAppearance.h"
+
 
 class AppearanceData { public: char pad[0x58]; float a,b,c,d,e; SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> f; float g; };
 class CCObject;

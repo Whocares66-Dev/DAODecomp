@@ -20,11 +20,8 @@ public:
     bool lightOcclusion;
 };
 
-class CAppearance {
-public:
-    char pad0[0x64];
-    float height;
-};
+#include "CAppearance.h"
+
 
 class AnimBase {
 public:

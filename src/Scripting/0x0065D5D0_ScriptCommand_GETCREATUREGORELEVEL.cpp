@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CAppearance {
-public:
-    float ForScript_GetCreatureGoreLevel();
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:

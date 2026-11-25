@@ -211,10 +211,8 @@ public:
     int Get();
 };
 }
-class CAppearance {
-public:
-    int pad0[22]; short appearanceType;
-};
+#include "CAppearance.h"
+
 class CCCreature {
 public:
     int unk0; SmartData::Attribute attr;

@@ -4,12 +4,8 @@
 
 
 
-class TintBlock {
-public:
-    TintBlock();
-    ECBase::ECString text;
-    int pad[40];
-};
+#include "TintBlock.h"
+
 
 
 class AnimBaseWield;
@@ -23,13 +19,8 @@ public:
     static bool ApplyHeraldry(AnimBaseWield* wield, int slot, unsigned char heraldryId);
 };
 
-class CAppearance {
-public:
-    unsigned char GetSlotVariation(unsigned char slot);
-    unsigned short GetSlotBaseItem(unsigned char slot);
-    unsigned char GetSlotHeraldry(unsigned char slot);
-    bool LoadSlotTints(void* record, unsigned int slot);
-};
+#include "CAppearance.h"
+
 
 
 

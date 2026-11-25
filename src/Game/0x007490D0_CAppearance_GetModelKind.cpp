@@ -4,14 +4,8 @@
 
 extern CRules* g_rules;
 
-class CAppearance {
-public:
-    char pad0[0x58];
-    unsigned short appearanceType;          // +0x58
-    unsigned short originalAppearanceType;  // +0x5A
+#include "CAppearance.h"
 
-    unsigned int GetModelKind(unsigned char original);
-};
 
 // FUNCTION: 0x007490D0
 unsigned int CAppearance::GetModelKind(unsigned char original)

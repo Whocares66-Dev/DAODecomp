@@ -2,11 +2,8 @@
 
 extern CRules* g_rules;
 
-class CAppearance {
-public:
-    char pad0[0x58];
-    unsigned short appearanceType;  // +0x58
-};
+#include "CAppearance.h"
+
 
 struct __declspec(align(16)) ScaleVec {
     float x, y, z;

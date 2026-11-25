@@ -1,12 +1,5 @@
-class CAppearance {
-public:
-    char pad0[0x14];
-    unsigned int originalBodyTintMask;
-    unsigned char tattoo;
-    int GetSlotMaterialType(unsigned char slot);
-    int GetSlotTintOverride(unsigned char slot);
-    bool LoadSlotTints(void* record, unsigned int slot);
-};
+#include "CAppearance.h"
+
 
 class TintFile {
 public:

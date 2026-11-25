@@ -2,14 +2,8 @@
 
 #include <math.h>
 
-class CAppearance {
-public:
-    char pad0[0x60];      // 0x00..0x5F
-    float radius;         // +0x60
-    float height;         // +0x64
-    float sizeExtent;     // +0x68
-    void SetHeight(float h);
-};
+#include "CAppearance.h"
+
 
 // FUNCTION: 0x007484E0
 void CAppearance::SetHeight(float h)

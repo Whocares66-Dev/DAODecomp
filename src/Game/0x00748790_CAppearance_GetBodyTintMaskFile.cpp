@@ -9,12 +9,8 @@
 
 extern CRules* g_rules;
 
-class CAppearance {
-public:
-    char pad0[0x10];
-    unsigned int bodyTintMask;  // +0x10
-    ECBase::ECString GetBodyTintMaskFile();
-};
+#include "CAppearance.h"
+
 
 // FUNCTION: 0x00748790
 ECBase::ECString CAppearance::GetBodyTintMaskFile()

@@ -3,10 +3,8 @@
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class ScriptBackend;
 
-class CAppearance {
-public:
-    float ForScript_GetCreatureGoreLevel();
-};
+#include "CAppearance.h"
+
 
 bool SetModelGoreThreshold(void* model, float goreLevel);
 

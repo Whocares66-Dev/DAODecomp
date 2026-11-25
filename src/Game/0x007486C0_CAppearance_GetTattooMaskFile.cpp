@@ -9,13 +9,8 @@
 
 extern CRules* g_rules;
 
-class CAppearance {
-public:
-    char pad0[0x18];
-    unsigned char tattoo;  // +0x18
+#include "CAppearance.h"
 
-    ECBase::ECString GetTattooMaskFile();
-};
 
 // FUNCTION: 0x007486C0
 ECBase::ECString CAppearance::GetTattooMaskFile()

@@ -15,42 +15,8 @@ public:
     unsigned int GetStructType(unsigned int* structHandle);
 };
 
-class CAppearance {
-public:
-    char pad0[0x10];
-    unsigned int bodyTintMask;          // +0x10
-    volatile unsigned int originalBodyTintMask;  // +0x14
-    unsigned char tattoo;               // +0x18
-    char pad1[3];
-    volatile unsigned int skinTint;              // +0x1C
-    unsigned int bodyTint;              // +0x20
-    unsigned int originalBodyTint;      // +0x24
-    unsigned int tattooTint;            // +0x28
-    unsigned int hairColor;             // +0x2C
-    unsigned int eyesColor;             // +0x30
-    char pad2[0x50 - 0x34];
-    unsigned char gender;               // +0x50
-    char pad3[0x58 - 0x51];
-    unsigned short appearanceType;      // +0x58
-    char pad4[0x1c8 - 0x5a];
-    std::wstring headMorphName;         // +0x1C8
+#include "CAppearance.h"
 
-    void SetBodyTintMask(int value);
-    void SetBodyTint(int value);
-    void SetSkinTint(int value);
-    void SetTattooTint(int value);
-    void SetEyesColor(unsigned int value);
-    void SetHairColor(unsigned int value);
-    void SetTattoo(unsigned char value);
-    void SetGender(unsigned char g);
-    void SizeFromAprBase(unsigned short type);
-    void SetOriginalType(unsigned short type);
-    void SetMorphName(const ECBase::ECString* name);
-    unsigned char GetHeadPartVariation(unsigned char part);
-    void SetHeadPartVariation(unsigned char part, unsigned char value);
-
-    static void* __cdecl ReadFromGff3(CAppearance* self, CResGFF* a, unsigned int* b, void* c);
-};
 
 __forceinline int ReadAppearanceInt(CResGFF* gff, unsigned int* handle, char* name, int* success, unsigned int value) {
  return gff->ReadFieldINT(handle,name,success,value);

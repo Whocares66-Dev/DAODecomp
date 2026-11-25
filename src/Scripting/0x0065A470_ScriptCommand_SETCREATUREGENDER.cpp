@@ -4,13 +4,8 @@
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-class CAppearance {
-public:
-    char pad0[0x1f0];
-    CAppearance();
-    void CopyFrom(const void* src);
-    void SetGender(unsigned char g);
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:

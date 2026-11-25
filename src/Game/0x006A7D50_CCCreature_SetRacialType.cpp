@@ -12,10 +12,8 @@ public:
 
 #include "Stub.h"
 
-class CAppearance {
-public:
-    int pad0[1];
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:

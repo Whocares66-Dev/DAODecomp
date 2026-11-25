@@ -16,22 +16,8 @@ public:
     unsigned int UnavailableLevels();
 };
 
-class CAppearance {
-public:
-    virtual ~CAppearance();
-    char pad[0x50-4];
-    unsigned char gender;
-    char pad2[7];
-    unsigned short appearanceType;
-    char pad3[0x1f0-0x5a];
-    __forceinline unsigned short GetAppearanceType() const {
-        unsigned int row = appearanceType;
-        return (unsigned short)row;
-    }
-    CAppearance();
-    void CopyFrom(const CAppearance*);
-    static bool IsCombatHumanoid(int);
-};
+#include "CAppearance.h"
+
 
 class CCCreatureStats {
 public:

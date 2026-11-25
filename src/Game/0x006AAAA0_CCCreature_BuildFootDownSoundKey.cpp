@@ -8,11 +8,8 @@ public:
     static unsigned char __cdecl ShouldPlayMovementSound(Creature* creature);
 };
 
-class CAppearance {
-public:
-    char pad0[0x58];
-    unsigned short appearanceType;  // 0x58
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:

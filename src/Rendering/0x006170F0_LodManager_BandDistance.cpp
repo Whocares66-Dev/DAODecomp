@@ -9,11 +9,8 @@ __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
 };
 
-class CAppearance {
-public:
-    char pad0[0x68];
-    float sizeExtent;
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:

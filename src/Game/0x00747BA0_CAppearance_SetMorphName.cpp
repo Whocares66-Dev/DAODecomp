@@ -1,10 +1,6 @@
 #include "ECBase/ECString.h"
-class CAppearance {
-public:
-    char pad0[0x1C8];
-    ECBase::ECString headMorphName;
-    void SetMorphName(const ECBase::ECString* name);
-};
+#include "CAppearance.h"
+
 // FUNCTION: 0x00747BA0
 void CAppearance::SetMorphName(const ECBase::ECString* name)
 {

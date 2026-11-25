@@ -19,14 +19,8 @@ public:
 extern CRules* g_rules;
 extern wchar_t DAT_00ADEE0C[];
 
-class CAppearance {
-public:
-    int pad0[0x58 / 4];
-    unsigned short appearanceType;  // 0x58
-    unsigned short GetSlotBaseItem(unsigned char slot);
-    int GetSlotMaterialType(unsigned char slot);
-    int GetSlotSoundMatType(unsigned int slot);
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:

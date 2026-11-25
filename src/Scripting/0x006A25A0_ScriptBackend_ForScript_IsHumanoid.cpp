@@ -1,9 +1,7 @@
 // Candidate for 0x006A25A0 ScriptBackend::ForScript_IsHumanoid.
 
-class CAppearance {
-public:
-    static bool IsCombatHumanoid(unsigned int aprRow);
-};
+#include "CAppearance.h"
+
 
 class CScriptTarget {
 public:

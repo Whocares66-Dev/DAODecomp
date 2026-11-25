@@ -32,23 +32,8 @@ struct ItemData {
     SmartData::Attribute attr;    // +0x4FC
 };
 
-class CAppearance {
-public:
-    char pad0[0x12A];
-    unsigned short slotBaseItem[7];        // +0x12A
-    unsigned char slotVariation[7];        // +0x138
-    unsigned char slotHeraldry[7];         // +0x13F
-    char pad3[0x148 - 0x13F - 7];
-    unsigned int slotMaterialType[7];      // +0x148
+#include "CAppearance.h"
 
-    __declspec(noinline) void SetSlotBaseItem(unsigned char slot, unsigned short baseItem);
-    __declspec(noinline) void SetSlotVariation(unsigned char slot, unsigned char variation);
-    __declspec(noinline) void SetSlotHeraldry(unsigned char slot, unsigned char value);
-    __declspec(noinline) void SetSlotMaterialType(unsigned char slot, int value);
-    void SetSlotTintOverride(unsigned char slot, int value);
-    static unsigned char SlotOfInventorySlot(unsigned int inventorySlot);
-    void SetSlotFromItem(unsigned int inv_slot, const void* item);
-};
 
 void CAppearance::SetSlotBaseItem(unsigned char slot, unsigned short baseItem)
 {

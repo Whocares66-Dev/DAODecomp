@@ -5,10 +5,8 @@
 class ScriptBackend;
 class CAppearance;
 
-class CAppearance {
-public:
-    void SetGore(float gore);
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:

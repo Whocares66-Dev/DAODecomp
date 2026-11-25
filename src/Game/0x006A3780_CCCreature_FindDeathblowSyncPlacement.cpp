@@ -11,14 +11,11 @@ struct __declspec(align(16)) Vec4f {
 
 class GdaTables {
 public:
-    static bool __cdecl GetSyncPlacement(int table, int row, float* percentage, float* angleAttack, float* angleTarget, float* distance);
+    static bool __cdecl GetSyncPlacement(int table, int appearanceType, float* percentage, float* angleAttack, float* angleTarget, float* distance);
 };
 
-class CAppearance {
-public:
-    int pad0[0x58 / 4];
-    unsigned short row;   // 0x58
-};
+#include "CAppearance.h"
+
 
 
 
@@ -78,16 +75,16 @@ public:
 int CCCreature::FindDeathblowSyncPlacement(CCCreature* target)
 {
     static float s_deathblowSyncMaxDistance;
-    struct { int chosen; float best; int row; } state;
+    struct { int chosen; float best; int appearanceType; } state;
     state.chosen = 0;
-    state.row = 0;
+    state.appearanceType = 0;
     if (target->appearance != 0)
-        state.row = target->appearance->row;
+        state.appearanceType = target->appearance->appearanceType;
     state.best = 65505.0f;
     for (unsigned n = 0; n < 5; ++n) {
         int i = n + 1;
         struct { float angTgt, dist, pct; } placement;
-        if (!GdaTables::GetSyncPlacement(i + 0x75, state.row, &placement.pct, &placement.pct, &placement.angTgt, &placement.dist))
+        if (!GdaTables::GetSyncPlacement(i + 0x75, state.appearanceType, &placement.pct, &placement.pct, &placement.angTgt, &placement.dist))
             return state.chosen;
         struct { Vec4f off, scaled; } vectors;
         __declspec(align(16)) Vector3 rot;

@@ -1,10 +1,7 @@
 // Candidate for 0x006A21A0 CCCreature::PersonalSpace.
 
-class CAppearance {
-public:
-    int pad0[0x60 / 4];
-    float personalSpace;   // 0x60
-};
+#include "CAppearance.h"
+
 
 class CCCreature {
 public:
@@ -17,6 +14,6 @@ public:
 float CCCreature::PersonalSpace()
 {
     if (appearance != 0)
-        return appearance->personalSpace;
+        return appearance->radius;
     return 0.0f;
 }

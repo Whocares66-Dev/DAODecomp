@@ -32,11 +32,8 @@ int GetActorRoomId(NxActor* actor);
 void SetActorObjectId(NxActor* actor, int objectId);
 }
 
-class CAppearance {
-public:
-    int pad0[0x60 / 4];
-    float radius;
-};
+#include "CAppearance.h"
+
 
 namespace GraphicsStructures { class Object; }
 namespace Graphics {

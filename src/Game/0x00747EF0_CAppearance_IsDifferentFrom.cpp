@@ -1,35 +1,5 @@
-class CAppearance {
-public:
-    char pad0[0x10];
-    unsigned int bodyTintMask;
-    char pad1[0x1c - 0x14];
-    unsigned int skinTint, bodyTint;
-    char pad2[4];
-    unsigned int tattooTint, hairColor, eyesColor;
-    char pad3[0x50 - 0x34];
-    unsigned char gender;
-    char pad4[0x58 - 0x51];
-    unsigned short appearanceType, originalAppearanceType;
-    char pad5[0x12a - 0x5c];
-    unsigned short slotBaseItem[7];
-    unsigned char slotVariation[7];
-    char pad6[0x148 - 0x13f];
-    unsigned int slotMaterialType[7], slotTintOverride[7];
-    float gore[7];
-    unsigned short headPartId[6];
-    unsigned char headPartVariation[6];
-    char pad8[2];
-    float headPartGore[6];
-    unsigned char GetSlotVariation(unsigned char slot);
-    unsigned short GetSlotBaseItem(unsigned char slot);
-    float GetSlotGore(unsigned char slot);
-    int GetSlotMaterialType(unsigned char slot);
-    int GetSlotTintOverride(unsigned char slot);
-    unsigned short GetHeadPartId(unsigned char part);
-    unsigned char GetHeadPartVariation(unsigned char part);
-    float GetHeadPartGore(unsigned char part);
-    int IsDifferentFrom(CAppearance* other);
-};
+#include "CAppearance.h"
+
 
 unsigned short CAppearance::GetSlotBaseItem(unsigned char slot) { if (slot < 7) return slotBaseItem[slot]; return 0xffff; }
 unsigned char CAppearance::GetSlotVariation(unsigned char slot) { if (slot < 7) return slotVariation[slot]; return 0xff; }

@@ -1,28 +1,18 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-__forceinline void* operator new(unsigned int, void* p) throw(...) { return p; }
 
 namespace Math {
 
 }
 
-class TintBlock {
-public:
-    int pad0[10];
-    float unk28;
-    int pad1[3];
-    float unk38;
-    Math::VectorUA4f vec3c;
-    int pad2[0x40 / 4 - 4];
-    Math::VectorUA4f vec7c;
-};
+#include "TintBlock.h"
 
 // FUNCTION: 0x007488F0
 void __stdcall TintBlock_CopySkinColor(void* dst, void* src)
 {
     TintBlock* d = (TintBlock*)dst;
     TintBlock* s = (TintBlock*)src;
-    d->unk28 = s->unk28;
-    d->unk38 = s->unk38;
-    d->vec3c.Math::VectorUA4f::VectorUA4f(s->vec3c);
-    d->vec7c.Math::VectorUA4f::VectorUA4f(s->vec7c);
+    d->colourStorage[3] = s->colourStorage[3];
+    d->colourStorage[7] = s->colourStorage[7];
+    d->Colour(2).Math::VectorUA4f::VectorUA4f(s->Colour(2));
+    d->Colour(6).Math::VectorUA4f::VectorUA4f(s->Colour(6));
 }

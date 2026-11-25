@@ -7,10 +7,8 @@ class AnimBaseWield;
 
 extern CRules* g_rules;
 
-class CAppearance {
-public:
-    unsigned short GetSlotBaseItem(unsigned char slot);
-};
+#include "CAppearance.h"
+
 
 bool AttachWeaponPart(AnimBaseWield* param_1, CAppearance* param_2, unsigned char param_3, unsigned char param_4);
 

@@ -16,13 +16,8 @@ namespace std {
 
 }
 
-class CAppearance {
-public:
-    unsigned short GetSlotBaseItem(unsigned char slot);
-    unsigned char GetSlotVariation(unsigned char slot);
-    void SetSlotGore(unsigned char slot, float value);
-    float ForScript_GetCreatureGoreLevel();
-};
+#include "CAppearance.h"
+
 
 class ScriptBackend {
 public:

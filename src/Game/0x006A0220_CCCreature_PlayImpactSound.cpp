@@ -40,10 +40,8 @@ public:
     bool PlayOneShot(SoundName* path, void* pos, bool loadProject, SoundPlayParams* params);
 };
 
-class CAppearance {
-public:
-    int GetSlotMaterialType(bool slot);
-};
+#include "CAppearance.h"
+
 
 extern CRules* g_rules;
 extern wchar_t DAT_00ADEE0C;
