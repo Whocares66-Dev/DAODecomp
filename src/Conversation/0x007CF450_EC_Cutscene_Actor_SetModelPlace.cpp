@@ -1,119 +1,23 @@
+#include "CCArea.h"
+#include "CutscenePlayer.h"
+#include "AnimBase.h"
+#include "CCCreature.h"
+#include "Graphics/IBaseObject.h"
+#include "CClientExoApp.h"
+#include "SoundEmitter.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "Pathfinding/World.h"
 
 
-class CCArea {
-public:
-    int pad0;
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
-};
 
-class CutscenePlayer {
-public:
-    CCArea* area;
-    char pad0[0x28 - 4];
-    bool lightOcclusion;
-};
 
 #include "CAppearance.h"
 
 
-class AnimBase {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual unsigned char SetFlaggedMeshValue(int v);
-    bool SetPosition(Math::Vector4f* position);
-};
-
-namespace EC { namespace Cutscene {
-class Entity {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual AnimBase* GetEntityFromSlot60();
-};
-} }
-
-class CCCreature {
-public:
-    char pad0[0x70];
-    EC::Cutscene::Entity sub70;
-    char pad74[0x7b0 - 0x74];
-    CAppearance* appearance;
-    void SetLightSubsetIndex(int index);
-};
-
-namespace Graphics {
-class IBaseObject {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void SetPlaceXYZ(Math::Vector4f* position);
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vfunction12(int cell);
-};
-}
-
-class CClientExoApp {
-public:
-    char pad0[0x118];
-    Pathfinding::World* pathfindingWorld;
-};
 
 extern CClientExoApp* g_clientExoApp;
 
-class SoundEmitter {
-public:
-    char pad0[0x1d];
-    unsigned char dirty;
-    char pad1[0x30 - 0x1e];
-    Math::Vector4f position;
-    char pad2[0x60 - 0x40];
-};
 
 namespace EC {
 namespace Cutscene {
@@ -156,7 +60,7 @@ __forceinline void EC::Cutscene::Actor::SetModelPlaceImpl(Math::Vector4f* arg, A
     if (bVar6 && app && area) {
         struct { Math::Vector4f pos; float x, y, z, w; int area; } loc;
         loc.x = 0.0; loc.y = 0.0; loc.z = 0.0;
-        loc.area = (int)area->attr.Get();
+        loc.area = (int)area->CGameObject_data.Get();
         Pathfinding::World* w = app->pathfindingWorld;
         *(__m128*)&loc.pos = *(__m128*)pos;
         if (w && w->GetCellData(&loc, 0, &cell)) {
@@ -167,12 +71,12 @@ __forceinline void EC::Cutscene::Actor::SetModelPlaceImpl(Math::Vector4f* arg, A
         if (app) {
             CCCreature* c = (CCCreature*)self->GetMappedCreature();
             if (c) {
-                AnimBase* anim = c->sub70.GetEntityFromSlot60();
+                AnimBase* anim = c->GetAnimation();
                 anim->SetPosition((Math::Vector4f*)pos);
                 if (bVar6) {
                     c->SetLightSubsetIndex(cell);
                 }
-                CAppearance* ap = c->appearance;
+                CAppearance* ap = c->creatureAppearance;
                 local_54 = 0.9f;
                 if (ap) {
                     local_54 = ap->height * 0.5;
@@ -181,7 +85,7 @@ __forceinline void EC::Cutscene::Actor::SetModelPlaceImpl(Math::Vector4f* arg, A
         }
     } else {
         if (self->model != 0) {
-            self->model->SetPlaceXYZ((Math::Vector4f*)pos);
+            self->model->SetPlaceXYZ((const float *)((Math::Vector4f*)pos));
             if (bVar6 && bVar8) {
                 self->model->vfunction12(cell);
                 self->lightSubsetCell = cell;

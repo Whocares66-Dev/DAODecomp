@@ -1,22 +1,7 @@
 // Candidate for 0x0069E520 CCCreature::DestroyStatsFloaty.
 
-namespace GUI {
-class GUIFloatyLayer {
-public:
-    void RemoveFloaty(unsigned int *floatyId);
-};
-}
-
-namespace FloatyLayer {
-GUI::GUIFloatyLayer* Get();
-}
-
-class CCCreature {
-public:
-    int pad0[0xC64 / 4];          // 0x000 - 0xC63
-    unsigned int *statsFloaty;    // 0xC64
-    void DestroyStatsFloaty();
-};
+#include "CCCreature.h"
+#include "FloatyLayer.h"
 
 // FUNCTION: 0x0069E520
 void CCCreature::DestroyStatsFloaty()

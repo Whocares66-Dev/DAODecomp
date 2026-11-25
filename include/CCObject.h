@@ -138,7 +138,7 @@ public:
     virtual void UpdateInteractionMarker(bool force, int unused);
     virtual void SetHighlighted(bool value);
     virtual float GetHeight(int a);
-    virtual void SetMouseOver(bool value);
+    virtual void SetMouseOver(int value);  // 0x0069A110; an int: the override CCCreature::SetMouseOver 0x0069FFF0 loads the dword and passes it on
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(void*outVector);
     void SetModelRoom();                                           // 0x006951A0

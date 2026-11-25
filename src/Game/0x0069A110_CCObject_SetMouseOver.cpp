@@ -4,8 +4,8 @@
 #include "CCObject.h"
 
 // FUNCTION: 0x0069A110
-void CCObject::SetMouseOver(bool value)
+void CCObject::SetMouseOver(int value)
 {
-    unk42F = value;
+    unk42F = (unsigned char)value;
     UpdateGlow();
 }

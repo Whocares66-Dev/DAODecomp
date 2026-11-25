@@ -159,7 +159,7 @@ public:
     virtual void UpdateInteractionMarker(bool force, int unused);
     virtual void SetHighlighted(bool value);
     virtual float GetHeight(int a);
-    virtual void SetMouseOver(bool value);
+    virtual void SetMouseOver(int value);  // 0x0069FFF0: loads the dword argument and passes it on to the bag's slot unchanged
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(void*outVector);
     virtual void SetTag();
@@ -185,7 +185,7 @@ public:
     void AdjustControllerInteractionCount(bool param);  // 0x006A0E30
     int AnimationStepLength(unsigned int animId);  // 0x006957A0
     void ApplyAnimationTree(int kind, ECBase::ECString* name, bool flag);  // 0x006B5B30
-    void ApplyControllerInteraction(bool flag);  // 0x0069EB60
+    void ApplyControllerInteraction(unsigned char flag);  // 0x0069EB60 (a byte: SetControllerInteractionCount 0x0069EBB0 passes its byte argument on unchanged, no setne)
     bool ApplyGoreLevel(ScriptBackend* backend);  // 0x006B73C0
     static void ApplyHandItemStealth(CCItem* item);  // 0x006BC360
     void ApplySavedPortraitSettings();  // 0x006ADA50
@@ -364,7 +364,7 @@ public:
     void QueueInteractCommand(int otherId, bool initiator, bool skipReposition);  // 0x006A3920
     int QueueMoveToLocation(void* pos, int run, float f, int a, int b, int c, int d, int e, int g, int h, int i);  // 0x0069EF30
     void QueuePerceivedOfGroup(unsigned int group);  // 0x006B8470
-    int QueueStartConversation(int targetId, void* name, int a, int b);  // 0x0069EE80
+    int QueueStartConversation(int targetId, void* name, int a, ECBase::ECString* b);  // 0x0069EE80 (b goes to CDataArrays::SetString 0x00A5BA10's string)
     int QueueTurnCommand(float angle);  // 0x006A22D0
     void RaiseAbilityImpact(CScriptEvent* param_1);  // 0x006AF430
     void RaiseAttackImpact(void* swing, void* impact);  // 0x006A6080
@@ -529,10 +529,10 @@ public:
     int unk798;  // +0x798
     int unk79C;
     Math::Vector4f unk7A0;  // +0x7A0
-    CCCreatureAppearance* creatureAppearance;  // +0x7B0 (UpdateSoundEmitters 0x006AA4D0 tests it)
+    CAppearance* creatureAppearance;  // +0x7B0 (UpdateSoundEmitters 0x006AA4D0 tests it; InitMembers 0x006B40D6: operator new(0x1F0) + CAppearance::CAppearance 0x0074A440)
     bool modelBuildAllowed;  // +0x7B4
     unsigned char unk7B5[0x3];
-    CCCreatureAppearance* appearanceSnapshot;  // +0x7B8
+    CAppearance* appearanceSnapshot;  // +0x7B8 (SnapshotAppearance 0x0069F3A0: new CAppearance, CAppearance::CopyFrom 0x0074A610 from +0x7B0)
     int unk7BC;  // +0x7BC
     MovementPath* movementPath;  // +0x7C0
     SmartData::Attribute<CCCreatureStats*> stats;  // +0x7C4
@@ -574,7 +574,7 @@ public:
     bool unk968;  // +0x968
     bool unk969;  // +0x969
     unsigned short unk96A;
-    std::wstring soundSetName;  // +0x96C
+    ECBase::ECString soundSetName;  // +0x96C (PlaySoundSetVoice 0x0069FE50 copies it with ECString's pool-allocator copy)
     std::wstring soundSetName_988;  // +0x988
     SoundSetData soundSetData;  // +0x9A4
     int unk9EC;  // +0x9EC
