@@ -1,21 +1,9 @@
 #pragma once
 
 #include <new>
-
-struct FUN_00917220 {
-    unsigned char* current;
-    unsigned remaining;
-    void* FUN_00917640(unsigned);
-};
+#include "GFxInitImportActions.h"
 
 struct Color;
-
-template<class T> struct GArrayDataBase {
-    T* data;
-    unsigned size;
-    unsigned capacity;
-    void Resize(unsigned);
-};
 
 struct BackgroundState {
     char pad00[0x28];

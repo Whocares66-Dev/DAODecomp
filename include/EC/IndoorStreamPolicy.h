@@ -22,14 +22,13 @@ public:
     virtual bool vf15(int v);
 };
 
-class Holder {
-public:
-    char pad0[0x68];
-    IFoo* obj68;
-};
-
 class Layout {
 public:
+    class Holder {
+    public:
+        char pad0[0x68];
+        IFoo* obj68;
+    };
     char pad0[0x4e0];
     Holder* holder4e0;
     char pad1[0x550 - 0x4e4];

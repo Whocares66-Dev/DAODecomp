@@ -1,19 +1,10 @@
 #include "../../include/GraphicsStructures/SpawnVolumeBox.h"
 
-extern unsigned g_randomState;
+#include <xmmintrin.h>
+#define NEG(out, vv) ((out)->x = -(vv)->x, (out)->y = -(vv)->y, (out)->z = -(vv)->z)
+#define CPY(out, vv) ((out)->x = (vv)->x, (out)->y = (vv)->y, (out)->z = (vv)->z)
 
-inline Vector3* Vector3::UnitZ()
-{
-    static Vector3 s_vector;
-    static unsigned s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        s_vector.x = 0.0f;
-        s_vector.y = 0.0f;
-        s_vector.z = 1.0f;
-    }
-    return &s_vector;
-}
+extern unsigned g_randomState;
 
 static __forceinline int RandInt()
 {

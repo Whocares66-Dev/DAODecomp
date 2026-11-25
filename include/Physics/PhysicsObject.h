@@ -23,6 +23,7 @@ public:
 class Quaternion;  // Quaternion.h (pointers only here)
 namespace ECBase { class ECString; }  // ECBase/ECString.h (references only here)
 #include "Graphics/IMemoryFootprint.h"
+#include "Physics/IPhysicsObject.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/PhysicsActor.h"
 namespace PhysicsObjectStorage {
@@ -75,12 +76,6 @@ public:
 namespace Physics { class PhysicsScene; }
 namespace Physics {
 class PhysicsObject;
-class IPhysicsObject : public Graphics::IMemoryFootprint {
-public:
- IPhysicsObject() {}
- ~IPhysicsObject() {}
- PhysicsScene* scene;
-};
 class PhysicsOwner {
 public:
  virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14();

@@ -12,7 +12,7 @@ public:
     ~Grid();  // 0x00A49800
     void AddPlaceableCounter(int row, int column);  // 0x00A490B0
     void AddRingCounter(int row, int column);  // 0x00A491A0
-    int CanStep(unsigned fromRow, unsigned fromColumn, unsigned toRow, unsigned toColumn);  // 0x00A455C0
+    bool CanStep(unsigned fromRow, unsigned fromColumn, unsigned toRow, unsigned toColumn);  // 0x00A455C0
     int CanStepCoarse(int row1, int column1, int row2, int column2);  // 0x00A49BF0
     bool CanStepOnto(unsigned row, unsigned column);  // 0x00A455A0
     float* CellCentreXY(float* out, int row, int column);  // 0x00A493B0

@@ -3,22 +3,22 @@
 #include <GASExecuteTag.h>
 #include "GRenderer.h"
 #include "gfx/GMatrix2D.h"
-struct Ref { char pad[8]; struct VTable { void* unk0; void (__fastcall *release)(Ref*, int); } *vt; };
-struct Entry { char pad[16]; Ref* ref; };
-struct RefPtr { Ref* p; ~RefPtr() throw() { Ref* r=p; if (r) r->vt->release(r,0); } };
-struct Array {
- Entry** data; unsigned size; unsigned capacity;
- __forceinline void clear() {
-  unsigned v = capacity; unsigned flags = v >> 30; unsigned char high = (unsigned char)(flags >> 1); size = 0;
-  if (!flags || (((high & 1) == 0 || (v & 0x3fffffff) <= 0) && !(flags & 1))) {
-   capacity = v & 0xc0000000; if (data) GMemory::Free(data); data = 0;
-  }
- }
- ~Array() throw() { clear(); if (data) GMemory::Free(data); }
-};
 struct GFxSprite;
 class GFxPlaceObject2 : public GASExecuteTag {
 public:
+ struct Ref { char pad[8]; struct VTable { void* unk0; void (__fastcall *release)(Ref*, int); } *vt; };
+ struct Entry { char pad[16]; Ref* ref; };
+ struct RefPtr { Ref* p; ~RefPtr() throw() { Ref* r=p; if (r) r->vt->release(r,0); } };
+ struct Array {
+  Entry** data; unsigned size; unsigned capacity;
+  __forceinline void clear() {
+   unsigned v = capacity; unsigned flags = v >> 30; unsigned char high = (unsigned char)(flags >> 1); size = 0;
+   if (!flags || (((high & 1) == 0 || (v & 0x3fffffff) <= 0) && !(flags & 1))) {
+    capacity = v & 0xc0000000; if (data) GMemory::Free(data); data = 0;
+   }
+  }
+  ~Array() throw() { clear(); if (data) GMemory::Free(data); }
+ };
  virtual void NoOp_4(void* param);
  virtual void vf0C(void*);
  virtual void vf10(void*, int);

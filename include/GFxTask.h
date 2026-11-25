@@ -11,11 +11,15 @@ namespace LoadVarsHeader {
 }
 using LoadVarsHeader::GFxLoadVarsTask;
 
-struct Ref { int unk0, unk4; union { LONG count; volatile LONG unk8; }; };
-struct Callback { void (__fastcall *unk0)(void*, int); void (__fastcall *unk4)(void*, int); };
-struct Object { int unk0, unk4; Callback* unk8; };
 class GFxTask : public GRefCountBase<GFxTask> {
 public:
+ struct Ref { int unk0, unk4; union { LONG count; volatile LONG unk8; }; };
+ struct Callback { void (__fastcall *unk0)(void*, int); void (__fastcall *unk4)(void*, int); };
+ struct Object { int unk0, unk4; Callback* unk8; };
+ struct Owner;
+ struct OwnerVTable { void (__fastcall *unk0)(Owner*, int); void (__fastcall *release)(Owner*, int); };
+ struct Owner { int unk0, unk4; OwnerVTable* unk8; };
+ static __forceinline LONG Dec(Ref* r) { return InterlockedExchangeAdd(&r->count, -1) - 1; }
  volatile int unk10; int unk14;
  __forceinline GFxTask() throw() { unk10 = 0x20001; _ReadWriteBarrier(); unk14 = 0; SetRefCountMode(1); }
  virtual ~GFxTask() throw() {}
@@ -26,9 +30,3 @@ public:
  void FUN_0094F640();
  void FUN_0094F9B0();
 };
-struct Owner;
-struct OwnerVTable { void (__fastcall *unk0)(Owner*, int); void (__fastcall *release)(Owner*, int); };
-struct Owner { int unk0, unk4; OwnerVTable* unk8; };
-__forceinline LONG Dec(Ref* r) { return InterlockedExchangeAdd(&r->count, -1) - 1; }
-
-
