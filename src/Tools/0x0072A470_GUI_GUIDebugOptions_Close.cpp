@@ -25,5 +25,5 @@ void GUI::GUIDebugOptions::Close()
 {
     GUIScene::Close();
     CommitOptionsMessage msg;
-    g_ClientOptions->HandleMessage_CommitOptionsMessage(&msg);
+    g_ClientOptions->HandleMessage_CommitOptionsMessage(msg);
 }

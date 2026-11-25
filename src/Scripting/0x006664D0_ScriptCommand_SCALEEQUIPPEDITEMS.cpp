@@ -28,8 +28,8 @@ int ScriptCommand::SCALEEQUIPPEDITEMS(int, int)
         return -639;
     CGameObject* obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0) {
-        if (obj->vf10() != 0)
-            reinterpret_cast<CCCreature*>(obj->vf10())->ForScript_ScaleEquippedItems(level);
+        if (obj->GetCreature() != 0)
+            reinterpret_cast<CCCreature*>(obj->GetCreature())->ForScript_ScaleEquippedItems(level);
     }
     return 0;
 }

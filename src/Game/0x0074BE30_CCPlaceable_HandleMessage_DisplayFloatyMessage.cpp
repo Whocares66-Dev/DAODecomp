@@ -17,8 +17,9 @@ GUI::GUIFloatyLayer* Get();
 #include <CCPlaceable.h>
 
 // FUNCTION: 0x0074BE30
-bool CCPlaceable::HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage* msg)
+bool CCPlaceable::HandleMessage_DisplayFloatyMessage(const ::DisplayFloatyMessage& msg_)
 {
+    DisplayFloatyMessage* msg = (DisplayFloatyMessage*)&msg_;
     FloatyLayer::Get()->AddMessageFloaty(this, (char*)msg + 8, 4, msg->colour, msg->duration);
     return true;
 }

@@ -15,8 +15,9 @@ public:
 }
 
 // FUNCTION: 0x00606910
-bool GUI::DragonAgeGUISystem::HandleMessage_GoToCodexMessage(void* message)
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToCodexMessage(const ::GUI::GoToCodexMessage& message_)
 {
+    void* message = (void*)&message_;
     GUIJournal* journal = (GUIJournal*)Scene(9);
     if (journal != 0) {
         journal->GoToCodex((char*)message + 4);

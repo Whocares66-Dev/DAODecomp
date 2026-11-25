@@ -23,8 +23,9 @@ public:
 }
 
 // FUNCTION: 0x006069C0
-bool GUI::DragonAgeGUISystem::HandleMessage_GoToJournalPRCTabMessage(void* message)
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToJournalPRCTabMessage(const ::GUI::GoToJournalPRCTabMessage& message_)
 {
+    void* message = (void*)&message_;
     GUI::GUIJournal* journal = (GUI::GUIJournal*)Scene(9);
     if (journal != 0) {
         journal->GoToJournalPRCTab((char*)message + 4);

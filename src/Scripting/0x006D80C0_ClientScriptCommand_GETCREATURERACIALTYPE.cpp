@@ -22,7 +22,7 @@ int ClientScriptCommand::GETCREATURERACIALTYPE(int commandId, int argumentCount)
         return -0x27f;
     CGameObject* go = g_clientExoApp->GetGameObjectById((int)obj);
     if (go != 0) {
-        CCCreature* c = (CCCreature*)go->vf10();
+        CCCreature* c = (CCCreature*)go->GetCreature();
         if (c != 0)
             racial = c->GetRacialType();
     }
