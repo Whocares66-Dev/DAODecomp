@@ -31,10 +31,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 template<> inline Handler::MemberFunctionMessageHandler() {
     *reinterpret_cast<Callback*>(&handlerFn) = &Receiver::HandleMessage_HideCraftingGUIMessage;
 }
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 extern int DAT_00c331e0;
 extern int DAT_00c1d264;
