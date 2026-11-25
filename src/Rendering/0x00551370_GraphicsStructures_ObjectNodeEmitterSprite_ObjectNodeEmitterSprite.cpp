@@ -1,47 +1,8 @@
-// Candidate for 0x00551370 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::~ObjectNodeEmitterSprite.
-
-#define ObjectNodeEmitter ObjectNodeEmitterFields
-#include "GraphicsStructures/ObjectNode.h"
-#undef ObjectNodeEmitter
-// These headers carry independent declarations for their incidental dependencies.
-#define wstring PhysicsParticleWstring
-#define ObjectNodeEmitterBlueprint PhysicsParticleEmitterBlueprint
-#define ObjectNodeEmitter PhysicsParticleEmitter
-#include "GraphicsStructures/PhysicsSpriteParticle.h"
-#undef ObjectNodeEmitter
-#undef ObjectNodeEmitterBlueprint
-#undef wstring
-
-namespace GraphicsStructures {
-template<class T>
-class Array {
-public:
-    ~Array();
-private:
-    int pad0[4];
-};
-
-class RenderablePart { public: virtual void GetPrimitiveCount(); };
-class ObjectNodeEmitter : public ObjectNode, public RenderablePart {
-public:
-    virtual ~ObjectNodeEmitter();
-    virtual void* GetExportValue(int,unsigned char*);
-    virtual void CollectResourceFootprint(void*);
-private:
-    char emitterFields[0x4f0 - 0x184];
-};
-
-class ObjectNodeEmitterSprite : public ObjectNodeEmitter {
-public:
-    virtual ~ObjectNodeEmitterSprite();
-private:
-    char pad0[0x500 - sizeof(ObjectNodeEmitter)];
-    Array<PhysicsSpriteParticle> particles;
-};
-}
+#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 
 // FUNCTION: 0x00551370
-GraphicsStructures::ObjectNodeEmitterSprite::~ObjectNodeEmitterSprite()
+template<>
+GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::~ObjectNodeEmitterSprite()
 {
     ReleaseDrawBatch();
 }

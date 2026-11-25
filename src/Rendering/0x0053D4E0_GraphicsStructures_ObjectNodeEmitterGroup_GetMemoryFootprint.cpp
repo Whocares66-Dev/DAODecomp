@@ -1,10 +1,5 @@
-#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
-namespace GraphicsStructures {
-class ObjectNodeEmitterGroup {
-public:
-    void GetMemoryFootprint(int* bytes, int* extra);
-};
-}
+#include "GraphicsStructures/ObjectNodeEmitterGroup.h"
+#include "GraphicsStructures/Object.h"
 
 // FUNCTION: 0x0053D4E0
 void GraphicsStructures::ObjectNodeEmitterGroup::GetMemoryFootprint(int* bytes, int* extra)
@@ -14,7 +9,7 @@ void GraphicsStructures::ObjectNodeEmitterGroup::GetMemoryFootprint(int* bytes, 
     *b = 0;
     *e = 0;
     *b += 0x250;
-    ((ObjectNode*)((char*)this - 0xC))->ObjectNode::GetMemoryFootprint((int*)&bytes, (int*)&extra);
+    ObjectNode::GetMemoryFootprint((int*)&bytes, (int*)&extra);
     *b += (int)bytes;
     *e += (int)extra;
 }

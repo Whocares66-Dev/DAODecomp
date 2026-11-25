@@ -25,7 +25,7 @@ public:
     virtual void ReplaceMesh();
     virtual void RebuildRenderMesh();
     virtual void* GetName();                                      // both bases' slot (thunk 0x005B2480 in the +0x180 table)
-    virtual void Render();                                        // 0x00559D80
+    virtual void Render(void*);                                    // 0x00559D80
     virtual int GetKind();                                        // both bases' slot (the +0x180 thunk 0x0055B480)
     virtual bool SetTintColor(void*);                             // 0x0055A970
     virtual void UpdateBonePalette();                             // 0x0055B180
