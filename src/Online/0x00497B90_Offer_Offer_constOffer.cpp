@@ -1,3 +1,4 @@
+#include "Offer.h"
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string();
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
@@ -5,31 +6,6 @@ template<> std::basic_string<wchar_t>::~basic_string();
 template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
 
 
-class Offer {
-public:
-    Offer();
-    Offer(const Offer& other);
-    ~Offer();
-    Offer& operator=(const Offer& other);
-    std::wstring unk00;
-    std::wstring unk1C;
-    std::wstring unk38;
-    int unk54;
-    std::wstring unk58;
-    std::wstring unk74;
-    std::wstring unk90;
-    std::wstring unkAC;
-    std::wstring unkC8;
-    std::wstring unkE4;
-    std::wstring unk100;
-    std::wstring unk11C;
-    std::wstring unk138;
-    std::wstring unk154;
-    unsigned char unk170;
-    unsigned char unk171;
-    unsigned char unk172;
-    unsigned char unk173;
-};
 
 // FUNCTION: 0x00497B90
 Offer::Offer(const Offer& other)
