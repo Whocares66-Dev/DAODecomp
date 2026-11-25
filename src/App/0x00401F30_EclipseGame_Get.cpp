@@ -1,10 +1,7 @@
-class EclipseGame {
-public:
-    int Get();
-};
+#include "EclipseGame.h"
 extern int g_eclipseGame;
 // FUNCTION: 0x00401F30
-int EclipseGame::Get()
+EclipseGame* EclipseGame::Get()
 {
-    return g_eclipseGame;
+    return (EclipseGame*)(g_eclipseGame);
 }

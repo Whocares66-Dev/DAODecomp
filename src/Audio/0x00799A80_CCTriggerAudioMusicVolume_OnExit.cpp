@@ -2,10 +2,7 @@
 #include "CCTriggerAudioMusicVolume.h"
 // Candidate for 0x00799A80 CCTriggerAudioMusicVolume::OnExit.
 
-class CClientExoApp {
-public:
-    int GetGameMode();
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

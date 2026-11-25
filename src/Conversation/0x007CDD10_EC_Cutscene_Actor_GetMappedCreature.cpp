@@ -1,9 +1,6 @@
 // Candidate for 0x007CDD10 EC::Cutscene::Actor::GetMappedCreature.
 
-class CClientExoApp {
-public:
-    void* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

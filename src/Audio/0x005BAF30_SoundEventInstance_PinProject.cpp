@@ -3,19 +3,7 @@
 
 extern wchar_t DAT_00aebf7c[];
 
-class SoundEventInstance {
-public:
-    char pad0[0x38];
-    ECBase::ECString projectName;
-    ECBase::ECString reverbPreset;
-    char pad1[0xbc - 0x70];
-    unsigned char holdsProject;
-    char pad2;
-    unsigned char ownedByManager;
-
-    bool GetEventPath(ECBase::ECString* outName);
-    void PinProject(bool pin);
-};
+#include "SoundEventInstance.h"
 
 
 // FUNCTION: 0x005BAF30

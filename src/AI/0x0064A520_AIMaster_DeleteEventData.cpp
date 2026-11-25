@@ -1,9 +1,6 @@
 class CVirtualMachineScript;
 
-class CVirtualMachine {
-public:
-    void DeleteScript(CVirtualMachineScript* script);
-};
+#include "CVirtualMachine.h"
 
 extern CVirtualMachine* g_pVirtualMachine;
 

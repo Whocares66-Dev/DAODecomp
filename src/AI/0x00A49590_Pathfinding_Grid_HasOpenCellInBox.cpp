@@ -1,9 +1,6 @@
 #include <xmmintrin.h>
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    union { __m128 v; struct { float x, y, z, w; }; };
-};
-}
+#include "Math/Vector4f.h"
+
 
 namespace Pathfinding {
 class Grid {

@@ -1,10 +1,7 @@
-class EclipseGame {
-public:
-    int* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
 extern int g_onlineFeatures;
 // FUNCTION: 0x00402900
-int* EclipseGame::GetOnlineFeatures()
+OnlineFeatures* EclipseGame::GetOnlineFeatures()
 {
-    return &g_onlineFeatures;
+    return (OnlineFeatures*)(&g_onlineFeatures);
 }

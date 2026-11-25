@@ -1,11 +1,7 @@
 // Candidate for 0x007CF6B0 EC::Cutscene::Actor::SetStageLocalOrientation.
 
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
-class CutscenePlayer {
-public:
-    int pad0[0xB0 / 4];
-    Quaternion stageOrientation;
-};
+#include "CutscenePlayer.h"
 
 namespace EC {
 namespace Cutscene {

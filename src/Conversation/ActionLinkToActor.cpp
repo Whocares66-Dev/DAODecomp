@@ -17,12 +17,8 @@ struct ActorLinkFields {
 };
 __forceinline void* operator new(unsigned int, Quaternion* p) { return p; }
 extern CRules* g_rules;
-namespace GraphicsStructures {
-class CrustHookMap {
-public:
-    void** FindSlot(unsigned int hookId);
-};
-}
+#include "GraphicsStructures/CrustHookMap.h"
+
 typedef std::vector<void*> HookList;
 template<> HookList::const_iterator HookList::begin() const;
 template<> HookList::const_reference HookList::const_iterator::operator*() const;
