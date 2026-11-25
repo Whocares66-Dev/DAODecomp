@@ -1,11 +1,8 @@
+#include "AIMaster.h"
 #include "SmartData/Attribute.h"
 #include "CCObject.h"
 
 
-class AIMaster {
-public:
-    void AddEventDeltaTime(int a, int b, int c, int d, int e, int f);
-};
 
 #include "CClientExoApp.h"
 

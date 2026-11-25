@@ -1,18 +1,13 @@
+#include "CCParty.h"
+#include "CClientExoApp.h"
+#include "CCCreature.h"
 #include "SmartData/Attribute.h"
 #include "ScriptVariableTable.h"
 // Candidate for 0x006A3AD0 CCCreature::CanCorpseDecay.
 
 
 
-class CCParty {
-public:
-    int IsInPartyPool(unsigned int value);
-};
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -25,19 +20,6 @@ struct LocalIntKey {
     int b;
 };
 
-class CCCreature {
-public:
-    char pad0[0xB60];
-    CreaturePool* creaturePoolRef;   // 0xB60
-    char pad1[0xBD4 - 0xB64];
-    int combatantType;                // 0xBD4
-    int canDiePermanently;            // 0xBD8
-    char pad2[0xC8C - 0xBDC];
-    bool decayDelaySet;               // 0xC8C
-
-    int GetDecayBehaviour();
-    bool CanCorpseDecay();
-};
 
 __forceinline int GetLocal(ScriptVariableTable* sb) { LocalIntKey key = {0, 4}; return sb->ForScript_GetLocalInt((const ScriptVariableKey *)&key); }
 

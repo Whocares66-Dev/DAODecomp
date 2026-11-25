@@ -1,3 +1,4 @@
+#include "CCParty.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
@@ -11,7 +12,6 @@ public:
 };
 }
 
-class CCParty { public: virtual ~CCParty(); };
 class CCPlayer : public SmartData::SmartObject {
 public:
     CCParty* party;

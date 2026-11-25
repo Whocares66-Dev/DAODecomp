@@ -1,3 +1,5 @@
+#include "CCObject.h"
+#include "CCCreature.h"
 class LookAt {
 public:
     void Disable();
@@ -10,19 +12,10 @@ public:
     int pad0[(0x70 - 4) / 4];
 };
 
-class CCObject {
-public:
-    virtual void SetAnimationPaused(bool paused);
-};
 
-class CCCreature : public CCBase0, public CCObject {
-public:
-    LookAt* GetLookAt();
-    virtual void SetAnimationPaused(bool paused);
-};
 
 // FUNCTION: 0x0069F590
-void CCCreature::SetAnimationPaused(bool paused)
+void CCCreature::SetAnimationPaused(unsigned char paused)
 {
     CCObject::SetAnimationPaused(paused);
     if (paused)

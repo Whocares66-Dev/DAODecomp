@@ -1,4 +1,5 @@
-#include <intrin.h>
+#include "CCCreature.h"
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 class Combat {
@@ -12,15 +13,6 @@ public:
     int weaponStyle;   // 0x5C
 };
 
-class CCCreature {
-public:
-    int pad0[0xC60 / 4];
-    CCCombatData* combatData;   // 0xC60
-    void* GetMainHandAttackRecord();
-    void* GetOffHandAttackRecord();
-    int GetWeaponStyle();
-    bool GetSwingResults(int* result, int* wieldMask);
-};
 
 // stand-in body of 0x006A3C30 (already matched elsewhere)
 int CCCreature::GetWeaponStyle()

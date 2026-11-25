@@ -1,13 +1,9 @@
 // Candidate for 0x006A8770 CCCreature::GetHandWeaponStrengthModifier.
 
+#include "CCCreature.h"
+#include "CClientExoApp.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CItem.h"  // verified class header (tools/adopt.py)
-class CCCreature {
-public:
-    int pad0[0x70 / 4];
-    void GetHandItems(void** mainHand, void** offHand);
-    float GetHandWeaponStrengthModifier(int hand);
-};
 
 class CCItem {
 public:
@@ -15,10 +11,6 @@ public:
     CItem itemBase;  // 0x440
 };
 
-class CClientExoApp {
-public:
-    CCItem* GetItemById(unsigned int id);
-};
 
 
 
