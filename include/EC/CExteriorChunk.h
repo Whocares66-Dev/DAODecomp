@@ -1,0 +1,32 @@
+#pragma once
+// EC::CExteriorChunk: one chunk of an exterior layout, an IRoomLayout. Size 0x370 (EC::ChunkManager::NewExteriorChunk
+// 0x005C8210: push 0x370 before operator new); vftable 0x00AFFEF4 (its 32 slots: IRoomLayout.h). The overrides below
+// are the slots the address library names under this class, with their `ret` sizes; the folded ones (slots 3, 6, 7,
+// 21, 23, 27, 28, 31) are not declared.
+#include "IRoomLayout.h"
+#include <stddef.h>
+
+namespace EC {
+class ChunkManager;
+
+class CExteriorChunk : public IRoomLayout {
+public:
+    virtual ~CExteriorChunk();                                  // slot 0 (deleting 0x005CEA60)
+    virtual bool IsLoaded();                                    // slot 1, 0x005CE380 (loadState == 1)
+    virtual void* GetSceneObject(unsigned int index);           // slot 4, 0x005CE3D0 (ret 4)
+    virtual void Unload(void* layout, int arg2);                // slot 8, 0x005CE4C0 (ret 8)
+    virtual int GetIndex();                                     // slot 9, 0x005CE370
+    virtual int* GetModelPlacements();                          // slot 10, 0x005CE390
+    virtual int GetModelPlacementCount();                       // slot 11, 0x005CE3C0
+    virtual int GetState();                                     // slot 20, 0x005CCEE0
+    virtual void Update(float seconds, void* layout);           // slot 24, 0x005CE410 (ret 8)
+    virtual bool IsLoadPending();                               // slot 29, 0x005CD2D0
+    virtual void CountModelUses(void* counts);                  // slot 30, 0x005CF5A0 (ret 4)
+    bool LoadTiles(ChunkManager* layout);                       // 0x005CF4D0 (ret 4)
+    void LoadRml(ChunkManager* parent);                         // 0x005CEA80
+    void BuildTreeForests(ChunkManager* chunkManager);          // 0x005CBDE0
+
+    char pad_02E0[0x90];  // +0x2E0 to the end: nothing a matched file proves
+};
+}
+typedef char EC__CExteriorChunk_size[sizeof(EC::CExteriorChunk) == 0x370 ? 1 : -1];

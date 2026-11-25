@@ -1,7 +1,16 @@
 #pragma once
+// EC::RoomBoundsMap: the room id -> bounds map of an area layout (IAreaLayout +0x45C, 0x44 bytes): Map.h's shape (a
+// std::map at +0, a key at +0xC, the default value at +0x10), its two members out of line under this name. It derives
+// from the std::map itself: its destructor inlines the tree's (a Map<int, RoomBounds> base leaves Map's implicit
+// destructor out of line, which the exe does not have).
+// - The constructor 0x005C9AA0 (ret 0x34: a RoomBounds by value) builds the tree's head (_Buynode 0x005C91B0, a
+//   0x48-byte node), default-builds the default value inline (zeroed floats at +0x10..+0x24, ECString(L"") at +0x28),
+//   leaves the key unwritten, then assigns the argument to the default (floats, ECString::operator= 0x004C2AB0) and
+//   destroys the argument. IAreaLayout::IAreaLayout passes RoomBounds() (0x005C9E82).
+// - The destructor 0x005C9B80: the default's string, then the tree (erase 0x005C95C0, the head freed).
+// - FindValue is 0x005D0B10 (the address library's Core::MapFindValue<int,EC::RoomBounds>).
 #include "EC/RoomBounds.h"
 #include <map>
-#include "VC8StringOperations.h"
 namespace EC {
 
 inline RoomBounds::RoomBounds()
@@ -10,22 +19,9 @@ inline RoomBounds::RoomBounds()
 
 class RoomBoundsMap : public std::map<int, RoomBounds> {
 public:
-    RoomBoundsMap(float a0, float a1, float a2, float a3, float a4, float a5, std::wstring s);
+    RoomBoundsMap(RoomBounds value);
     ~RoomBoundsMap();
-    int unkC;
-    struct Bounds : RoomBounds {
-        __forceinline std::wstring& getLabel() { return name; }
-        __forceinline const std::wstring& getLabel() const { return name; }
-        __forceinline void setLabel(const std::wstring& value) {
-            reinterpret_cast<StringAssignment*>(&name)->FUN_004C2AB0(value);
-        }
-        __declspec(property(get=getLabel, put=setLabel)) std::wstring label;
-    private:
-        // External std::wstring copy assignment used by the map constructor.
-        struct StringAssignment {
-            std::wstring& FUN_004C2AB0(const std::wstring&);
-        };
-    } bounds;
+    int key;                  // +0x0C, not written by the constructor
+    RoomBounds defaultValue;  // +0x10
 };
 }
-

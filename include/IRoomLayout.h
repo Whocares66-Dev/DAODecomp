@@ -31,12 +31,14 @@
 // Slots whose target is a shared stub or a purecall keep their slot name (vfNN): the exe does not name them.
 #include "Math/Vector4f.h"
 #include "Math/AABB.h"
-#include "ResRef.h"
+#include "CResRef.h"
+#include "RoomMask.h"
 #include "TreeInstanceArray.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
 
-namespace GraphicsStructures { class SpeedTreeForest; }
+namespace GraphicsStructures { class SpeedTreeForest; class Object; }
+class IAreaLayout;
 namespace Renderer { class FrameBufferEffects; }
 namespace EC { class ChunkManager; }
 
@@ -75,6 +77,15 @@ public:
     virtual void CountModelUses(void* counts);  // slot 30, Stub::NoOp_4 (CRoom 0x005D3430)
     virtual void Show(bool shown);          // slot 31, Stub::NoOp_4 0x00455850 (CRoom 0x005D2360); vftable 0x00B5875C has 32 slots
 
+    // 0x00A28FC0: the room's own bit and the bits of the rooms it sees, through the layout (none: all bits set)
+    void BuildVisibilityMasks(IAreaLayout* layout);
+    // 0x00A285C0: the scene objects' array at +0x2A8 (Graphics::ISceneInstance::RemoveLayoutObjects 0x0053A400)
+    ECBase::ECDynArray<GraphicsStructures::Object*>* GetSceneObjectVector();
+    void* GetSceneObjectsBegin();  // 0x00A29230: the scene objects' first element
+    // 0x005BDCF0, a folded empty member (Stub::NoOp) called on the room after its objects are removed
+    // (RemoveLayoutObjects 0x0053A491); its own name is not in the address library
+    void NoOp();
+
     int unk10;                              // +0x10: 0 in the constructor (0x00A29436)
     int roomId;                             // +0x14: -1 in the constructor (0x00A2943C); CRoom::CRoom stores the room's number (0x005D3699)
     char pad_0018[8];                       // +0x18
@@ -88,9 +99,9 @@ public:
     float fogMinDistance;                   // +0x64: SetFogMinDistance 0x005CE334 fstp [ecx+0x64]
     float fogMaxIntensity;                  // +0x68: stored from 0x00AE7BD8 (0x00A294EE)
     unsigned char dynShadowEnabled;         // +0x6C: 1 in the constructor (0x00A294D8); LoadRml 0x005D3972 stores it
-    ResRef name;                            // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D] at 0x00A29488)
+    CResRef name;                           // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D] at 0x00A29488); EC::ChunkManager::LoadInteriorRooms 0x005C9084 lowers the room's name into it through CResRef::CopyLowered
     char pad_00AE[2];                       // +0xAE
-    ECBase::ECDynArray<int> visibilityList; // +0xB0: constructor 0x00519A40 at 0x00A294FD (structs.csv visibilityList)
+    ECBase::ECDynArray<unsigned int> visibilityList; // +0xB0: the ids of the rooms this one sees (read from the room file's field 0xBE7, 0x005D3B59; its out-of-range element is ECDynArray<unsigned int>::s_default, CCArea::RoomsSeen 0x0068880A); constructor 0x00519A40 at 0x00A294FD (structs.csv visibilityList)
     ECBase::ECDynArray<int> lightVisList;   // +0xC0: constructor 0x0040D610 at 0x00A2950D
     ECBase::ECDynArray<int> connectivityList; // +0xD0: constructor 0x00519A40 at 0x00A2951E
     int unkE0;                              // +0xE0: 0 in the constructor (0x00A29523)
@@ -109,10 +120,9 @@ public:
     int unk26C;                             // +0x26C: 0 (0x00A295E8)
     unsigned char rmlLoaded;                // +0x270: 0 (0x00A295EE); LoadRml tests and sets it
     char pad_0271[7];                       // +0x271
-    unsigned int roomBits[4];               // +0x278: zeroed by the constructor (0x00A2960C..0x00A2962A); BuildVisibilityMasks 0x00A29025
-    unsigned int visibleBits[4];            // +0x288: zeroed (0x00A295F4..0x00A29606)
+    RoomMask masks;                         // +0x278: the room's own bit and the bits of the rooms it sees; zeroed by the constructor (0x00A295F4..0x00A2962A), BuildVisibilityMasks 0x00A29025
     int poolIds[4];                         // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
-    ECBase::ECDynArray<void*> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630 (structs.csv sceneObjects)
+    ECBase::ECDynArray<GraphicsStructures::Object*> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630 (structs.csv sceneObjects)
     char pad_02B8[8];                       // +0x2B8
     float boundsCenterVec[4];               // +0x2C0: 0.0f x3 in the constructor (0x00A29637..0x00A29645); SetBounds writes the middle (movaps 0x00A28738)
     float boundsRadius;                     // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the diagonal (0x00A28788)

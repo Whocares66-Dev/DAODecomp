@@ -11,14 +11,8 @@
 #include "IAreaLayout.h"  // verified class header (tools/adopt.py)
 #include "GameModeData.h"  // verified class header (tools/adopt.py)
 extern "C" unsigned long __stdcall FUN_0041E870();
-namespace std {
-template<> class vector<void*> { public: void _Tidy() throw(); };
-template<> class vector<unsigned int> {
-public: int pad; unsigned int* first; unsigned int* last; unsigned int* end;
-vector(unsigned); void _Tidy() throw();
-~vector(){ ((vector<void*>*)this)->_Tidy(); }
-};
-}
+// out of line in the exe (0x0046C760, folded with std::vector<void*>::_Tidy)
+template<> ECBase::ECDynArray<unsigned int>::~ECDynArray();
 namespace SmartData {
     class Attribute {
         public: int pad0[3];
@@ -101,7 +95,7 @@ class CCPlayer {
     CCCreature* GetControlledCreature();
 };
 class CCParty {
-    public: void GatherMemberRooms(std::vector<unsigned int>*,bool);
+    public: void GatherMemberRooms(ECBase::ECDynArray<unsigned int>*,bool);
 };
 class CCArea : public CCObject {
     public: char pad[0x80-sizeof(CCObject)];
@@ -113,7 +107,7 @@ class CCArea : public CCObject {
     void SetSceneActive(bool);
     void SetSoundsAndMusicActive(bool);
     int ApplyEffectsAfterLoad();
-    void RoomsSeen(std::vector<unsigned int>*);
+    void RoomsSeen(ECBase::ECDynArray<unsigned int>*);
 };
 class CCModule {
     public: char pad[0x49c];
@@ -401,7 +395,7 @@ void GameModeLoading::AreaLoadSteps() {
                 FUN_00402CA0()->SetStartupScript(g_emptyString);
             }
             if(a && g_clientExoApp->GetParty()) {
-                std::vector<unsigned int> rooms(0);
+                ECBase::ECDynArray<unsigned int> rooms(0);
                 g_clientExoApp->GetParty()->GatherMemberRooms(&rooms,true);
                 a->RoomsSeen(&rooms);
             }

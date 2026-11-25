@@ -50,7 +50,7 @@ struct PooledVfx {
 class QuerySphere;
 class Resources;
 class Room;
-class Visitor;
+class IRoomLayout;
 class KDCreatureBranch;
 class ECStackInt;
 template<class T> class ECStack;
@@ -182,7 +182,9 @@ public:
     void RestorePreviousActive();  // 0x00707020
     void ResumeAfterCutscene();  // 0x0067CAD0
     int RoomAt(void* point);  // 0x0067B3A0
-    bool RoomsConnectedForSight(Visitor* visitor, unsigned int roomId);  // 0x00687EC0
+    // 0x00687EC0: its first argument is a room (it calls slot 21, IRoomLayout::CanSeeRoom, on it; RoomsSeen passes
+    // GetRoomById's result)
+    bool RoomsConnectedForSight(IRoomLayout* room, unsigned int roomId);
     void RoomsSeen(ECBase::ECDynArray<int>* param_1);  // 0x006886F0
     void RunAreaEventScript(void* event);  // 0x0067D6D0
     void RunEventScript(CScriptEvent* event, void* script);  // 0x0067BFB0
@@ -250,7 +252,9 @@ public:
     ECBase::ECString musicPreset;  // +0x440 (SetSoundsAndMusicActive 0x0067C160 passes it to MusicController::SetTheme(ECString&) 0x005BB510)
     unsigned char sceneActive;  // +0x45C
     unsigned char unk45D[0x3];
-    ECBase::ECDynArray<int> roomsViewed;  // +0x460
+    // +0x460: unsigned ids: CCArea::RoomsSeen 0x006888D0 passes it the address of an element of its found list, whose
+    // out-of-range element is ECDynArray<unsigned int>::s_default (0x00C313C0)
+    ECBase::ECDynArray<unsigned int> roomsViewed;
     ECBase::ECDynArray<int> visitedRoomIds;  // +0x470
     SmartData::Attribute<ECBase::ECString> resRefAttribute;  // +0x480
     SmartData::Attribute<ECBase::ECString> nameAttribute;  // +0x4A8

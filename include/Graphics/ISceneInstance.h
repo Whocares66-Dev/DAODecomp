@@ -41,7 +41,7 @@ class ICameraInternal;
 namespace Graphics {
 class ISceneSubManager;
 }
-class IRoomLayout { public: ECBase::ECDynArray<GraphicsStructures::Object*>* GetSceneObjectVector(); void NoOp(); };
+#include "IRoomLayout.h"
 namespace Graphics {
 class ISceneInstance {
 public:
