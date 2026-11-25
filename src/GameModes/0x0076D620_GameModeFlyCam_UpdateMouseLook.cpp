@@ -1,14 +1,10 @@
+#include "Input.h"
 // best attempt, score 242 (0 = match), vm:gpt-6.1-sol: 16 checks; best score 242, 803 vs 801 bytes. First diff +0x84 branch displacement. Inline GetAxis/IsKeyDown wrappers reproduce initial input code exactly; explicit else scopes plus union rate/position produce original 0x48 frame; CameraRig::GetOrientation inline getter fixes Yaw/Pitch registers and hidden-return register. Remaining: rect and quaternion stack slots swapped (20/30), max pitch comparison needs mutable static double 90 (tested earlier and reproduced clamp), platform virtual calls use eax then mov ecx instead of direct ecx (+2 bytes); add/use inline EclipseGame::GetPlatform getter (declaration just added, not checked). RotateVector out register and SIMD operand/load scheduling differ. _ReadWriteBarrier after first vf34 prevents incorrect tail merging. Platform at EclipseGame+C8 is Eclipse::PlatformWin32 (proven GetClientRect callee), not InputManager. Explicit double rate local cost 16 extra frame bytes; union with position fixed this. No tools malfunctioned.
 #include "Quaternion.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 
-class Input {
-public:
-    static Input* Get();
-    int IntValue(int* key);
-    bool IsDown(int* key);
-};
+
 class CameraRig {
 public:
     int pad0[0x70/4];

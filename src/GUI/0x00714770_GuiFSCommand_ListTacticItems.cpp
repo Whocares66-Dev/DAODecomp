@@ -1,76 +1,15 @@
-extern "C" void _invalid_parameter_noinfo();
-
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    T& front() {
-        T* f = first;
-        if (!(f <= last)) _invalid_parameter_noinfo();
-        if (!(f < last)) _invalid_parameter_noinfo();
-        return *f;
-    }
-    T* data() { return size() != 0 ? &front() : 0; }
-    unsigned int size() const { return first == 0 ? 0 : last - first; }
-    int pad0;
-    T* first;
-    T* last;
-    T* end;
-};
-}
-
-class MovieView {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void SetVariable(int unused, const char* name, int zero, void* data, int count, int flag);
-    int unk4;
-    void (__thiscall **cb)(void* self);
-};
-
-struct Ptr {
-    MovieView* p;
-    MovieView* operator->() const { return p; }
-    ~Ptr() {
-        if (p) ((void (__fastcall *)(void*, int))p->cb[1])(p, 0);
-    }
-};
-
-class GuiMovie {
-public:
-    static const char s_fscRetvalPath[];
-    Ptr GetMovieView();
-};
-
-namespace PartyTactics {
-    int ListItems(int target, std::vector<void*>* out);
-}
-
-class GuiFSCommand {
-public:
-    static void ListTacticItems(GuiMovie* param_1, char* param_2);
-};
-
-extern "C" int atoi(const char* s);
+#include "GuiFSCommand.h"
+#include "GuiMovie.h"
+#include "PartyTactics.h"
+#include "ECBase/ECDynArray.h"
+#include "gfx/GFxPlayer.h"
+#include <stdlib.h>
 
 // FUNCTION: 0x00714770
 void GuiFSCommand::ListTacticItems(GuiMovie* param_1, char* param_2)
 {
-    std::vector<void*> items(0);
-    int n = atoi(param_2);
-    PartyTactics::ListItems(n, &items);
-    param_1->GetMovieView()->SetVariable(0, GuiMovie::s_fscRetvalPath, 0, items.data(), items.size(), 1);
+    ECBase::ECDynArray<unsigned int> items(0);
+    int target = atoi(param_2);
+    PartyTactics::ListItems(target, &items);
+    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(), items.size(), GFxMovie::SV_Sticky);
 }

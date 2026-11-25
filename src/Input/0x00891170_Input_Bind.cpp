@@ -1,18 +1,6 @@
-#include "ECBase/ECDynArray.h"
-class InputBinding {
-public:
-    int unk0, unk4;
-    unsigned char unk8, unk9;
-    InputBinding(int key);
-};
+#include "Input.h"
 #include "Stub.h"
-void __cdecl _invalid_parameter_noinfo();
-class Input {
-public:
-    class Binding { public: int key, a, b; };
-    ECBase::ECDynArray<Binding> bindings;
-    void Bind(int* key, int input);
-};
+
 // FUNCTION: 0x00891170
 void Input::Bind(int* key, int input)
 {

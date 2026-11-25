@@ -1,13 +1,7 @@
 #include "GuiFSCommand.h"
 #include "Input/InputNameTable.h"  // verified class header (tools/adopt.py)
 
-namespace Input {
-class Input {
-public:
-    float FloatValue() const;
-};
-Input* __stdcall Get(int* id);
-}
+#include "Input.h"
 
 class GuiMovie {
 public:
@@ -26,7 +20,7 @@ void GuiFSCommand::GetGameStateValue_Float(GuiMovie* movie, const char* name)
 {
     int id;
     id = Input::InputNameTable::Get()->GetId(name);
-    float f = Input::Get(&id)->FloatValue();
+    float f = Input::Get()->FloatValue(&id);
     FSCommandValue ret;
     ret.unk0 = 3;
     ret.value = (double)f;

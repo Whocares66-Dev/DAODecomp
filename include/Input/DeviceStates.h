@@ -3,13 +3,13 @@
 // input events (+0: the VC8 list, +0xC its fallback Event; the base constructor ECList<ECInput::Event>(Event) is
 // 0x0087DAC0, called with a default-built Event at 0x0087DD50) and the raw input devices
 // (ECBase::ECDynArray<ECInput::IRawInput*> at +0x1C: 0x0087DD57 lea ecx,[esi+0x1C]; call ECDynArray(unsigned) 0x0040D610).
+#include "Input.h"
 #include "ECBase/ECList.h"
 #include "ECBase/ECDynArray.h"
 #include "ECInput/IRawInput.h"
 #include "ECInput/Event.h"
 
-namespace Input {
-class DeviceStates : public ECBase::ECList<ECInput::Event> {
+class Input::DeviceStates : public ECBase::ECList<ECInput::Event> {
 public:
     DeviceStates();   // 0x0087DD00
     ~DeviceStates();  // 0x0087DB00
@@ -31,4 +31,3 @@ public:
     static unsigned s_rawInputDeviceIndex;            // 0x00C1D26C
     ECBase::ECDynArray<ECInput::IRawInput*> rawInputs;  // +0x1C
 };
-}

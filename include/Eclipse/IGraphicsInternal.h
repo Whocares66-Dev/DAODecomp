@@ -53,7 +53,7 @@ public:
     virtual void* CreateDebugMesh(void* points);
     virtual Graphics::IBaseObject* CreateModelNode(const ECBase::ECString& model, const ECBase::ECString& name, int a3, int a4, int a5);
     virtual void* CreateModelNodeFromNames(void* names, void* a2, void* a3, void* a4, void* a5);
-    virtual void* CreateModelNode(void* name, void* a2, void* a3, int a4, int a5, int a6);
+    virtual void* CreateModelNodeFromFile(void* name, void* a2, void* a3, int a4, int a5, int a6);
     virtual void RequestScreenshot(void* request, bool deferred, bool hideInterface);
     virtual void SaveScreenshots();
     virtual void SetScreenshotSequence(const ECBase::ECString& name);
@@ -85,14 +85,14 @@ public:
     virtual void BeginPillarbox();
     virtual void EndPillarbox();
     virtual ~IGraphicsInternal();
+    virtual void SetCutsceneRunning();                              // slot 66, 0x00527810
+    virtual void ClearCutsceneRunning();                            // slot 67, 0x00527820
+    virtual bool IsCutsceneRunning();                               // slot 68, 0x00527830
 
     // Not virtual
     void ApplySceneLightQuality(Graphics::ISceneInstance* scene);   // 0x005272F0
     void DrawOverlaySceneAndConsole();                              // 0x00527320
     void DrawVignette();                                            // 0x005277E0
-    void SetCutsceneRunning();                                      // 0x00527810
-    void ClearCutsceneRunning();                                    // 0x00527820
-    bool IsCutsceneRunning();                                       // 0x00527830
     void WaitForRenderThread();                                     // 0x00527840
     void RenderScene(Graphics::ISceneInstance* scene);              // 0x00527E10
     void DrawMixGui(const void* arg);                               // 0x00528090

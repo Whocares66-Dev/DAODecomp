@@ -1,6 +1,6 @@
 void __cdecl _invalid_parameter_noinfo();
 
-namespace Input { struct BindingList; }
+struct AnimNameList;
 
 namespace stdext {
 template<class K, class V> struct hash_map {
@@ -15,7 +15,7 @@ extern int DAT_00C32714;
 
 class GdaTables {
 public:
-    static stdext::hash_map<int, Input::BindingList> s_animNameById;
+    static stdext::hash_map<int, AnimNameList> s_animNameById;
     static int HasAnimName(int animId);
 };
 
@@ -23,7 +23,7 @@ __forceinline int HasKey(int key)
 {
     if (DAT_00C3271C != 0) {
         int saved = DAT_00C32718;
-        stdext::hash_map<int, Input::BindingList>::Iter it;
+        stdext::hash_map<int, AnimNameList>::Iter it;
         GdaTables::s_animNameById.lower_bound(&it, &key);
         if (it.node == 0 || it.node != (void*)&DAT_00C32714) {
             _invalid_parameter_noinfo();

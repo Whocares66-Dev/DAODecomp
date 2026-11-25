@@ -1,62 +1,29 @@
-#include <windows.h>
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
+#include "GUI/FloatyPool.h"
 
-namespace ECBase {
-template<class T> struct ECDynArray {
-    static T s_default;
-};
+namespace GUI {
+class DebugWorldSpaceTextFloaty;
 }
 
+// the exe calls the size out of line (std::vector<unsigned int>::size 0x0067D390, one folded body)
+template<> std::vector<GUI::DebugWorldSpaceTextFloaty*>::size_type std::vector<GUI::DebugWorldSpaceTextFloaty*>::size() const;
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T>
-struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    int unkC;
-    unsigned int size();
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    unsigned int inl_size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    __forceinline T& operator[](unsigned int i) {
-        if (!(i < inl_size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline T& At(unsigned int i) {
-        if (i < inl_size()) return (*this)[i];
-        return *(T*)&ECBase::ECDynArray<void*>::s_default;
-    }
-};
-}
-
-namespace Multithreading {
-
-}
-
-namespace Renderer {
-class FloatyPool {
-public:
-    std::vector<unsigned int> items;
-    std::vector<unsigned int> freeList;
-    int unk20;
-    Multithreading::Mutex mutex;
-
-    ~FloatyPool();
-    void ReleaseAll();
-};
-}
+namespace GUI {
 
 // FUNCTION: 0x0063D210
-Renderer::FloatyPool::~FloatyPool()
+template <class T>
+FloatyPool<T>::~FloatyPool()
 {
     ReleaseAll();
     unsigned int i = 0;
-    if (items.size() > 0) {
+    if (chunks.size() > 0) {
         do {
-            ::operator delete((void*)items.At(i));
+            ::operator delete(chunks[i]);
             ++i;
-        } while (i < items.size());
+        } while (i < chunks.size());
     }
+}
+
+template FloatyPool<DebugWorldSpaceTextFloaty>::~FloatyPool();
+
 }

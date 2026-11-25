@@ -1,15 +1,4 @@
-namespace GUI {
-class GUIManager {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void Notify();
-    virtual void Release(int flags);
-    static GUIManager* s_instance;
-    static bool DestroyInstance();
-};
-}
+#include "GUI/GUIManager.h"
 
 GUI::GUIManager* GUI::GUIManager::s_instance;
 
@@ -17,7 +6,7 @@ GUI::GUIManager* GUI::GUIManager::s_instance;
 bool GUI::GUIManager::DestroyInstance()
 {
     if (s_instance != 0) {
-        s_instance->Release(1);
+        delete s_instance;
     }
     s_instance = 0;
     return true;

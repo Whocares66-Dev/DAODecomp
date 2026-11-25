@@ -1,3 +1,4 @@
+#include "Input.h"
 #include "Stub.h"
 #include "C2DASource.h"
 #include "ECBase/ECString.h"
@@ -27,11 +28,6 @@ public:
     void ClearKeys();
     void SetKey(const ECBase::ECString&, InputWord*, int, bool);
 };
-}
-namespace Input {
-void ResetKeys();
-void SetDefaultKeyBindings();
-void SetPerformActionKeys();
 }
 // FUNCTION: 0x006EA9F0
 void Input::ResetKeys() {

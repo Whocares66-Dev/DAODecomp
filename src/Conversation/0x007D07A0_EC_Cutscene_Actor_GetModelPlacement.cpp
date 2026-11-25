@@ -1,8 +1,6 @@
 #include <xmmintrin.h>
 
-namespace LookAt {
-int __cdecl GetModelEyePlacement(void* cfg, void* model, void* outPos, void* outRot, void* outUp, void* aimInfo);
-}
+#include "LookAt.h"
 
 #include "Math/VectorUA4f.h"
 
@@ -27,7 +25,7 @@ void EC::Cutscene::Actor::GetModelPlacement(float* position, float* rotation, fl
         ReleaseModelHandle();
     }
     void* cfg = GetLookAt();
-    char r = (char)LookAt::GetModelEyePlacement(cfg, GetModelHandle(), position, rotation, third, 0);
+    char r = (char)LookAt::GetModelEyePlacement((LookAt*)cfg, GetModelHandle(), (Quaternion*)position, (Quaternion*)rotation, (Quaternion*)third, 0);
     if (r == 0) {
         if (position != 0) {
             __declspec(align(16)) float tmp[4];

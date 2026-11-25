@@ -1,7 +1,8 @@
 #pragma once
 // The engine's graphics interface: the base of Eclipse::IGraphicsInternal (the object g_graphics points to). One
-// declaration for the whole program; slots 0..33 of the vftable at 0x00AF6D2C (the interface's part of it; IGraphicsInternal adds the rest and a virtual destructor at slot 65). Names are the address
+// declaration for the whole program; all 65 slots and the virtual destructor (slot 65) of the vftable 0x00AF6B4C (66 slots, all pure but the destructor); IGraphicsInternal 0x00AF6D2C overrides them and adds three after the destructor. Names are the address
 // library's where it has one (slots 12, 15, 16, 24, 45 and 61 are folded bodies shared with other classes).
+#include "gfx/GRefCount.h"
 namespace ECBase { class ECString; }
 
 class IGameRenderOperation;
@@ -46,6 +47,37 @@ public:
     virtual void* CreateDebugMesh(void* points) = 0;
     virtual Graphics::IBaseObject* CreateModelNode(const ECBase::ECString& model, const ECBase::ECString& name, int a3, int a4, int a5) = 0;
     virtual void* CreateModelNodeFromNames(void* names, void* a2, void* a3, void* a4, void* a5) = 0;
-    ~IGraphics();
+    virtual void* CreateModelNodeFromFile(void* name, void* a2, void* a3, int a4, int a5, int a6) = 0;
+    virtual void RequestScreenshot(void* request, bool deferred, bool hideInterface) = 0;
+    virtual void SaveScreenshots() = 0;
+    virtual void SetScreenshotSequence(const ECBase::ECString& name) = 0;
+    virtual void SetWorldVisible(bool visible) = 0;
+    virtual void SetShadowsEnabled(bool enabled) = 0;
+    virtual void SetFlag_BF7B74(bool value) = 0;
+    virtual void SetSimplePixelShaders(bool value) = 0;
+    virtual void SetFrameEffectsEnabled(bool enabled) = 0;
+    virtual void SetFlag_0xC6(bool value) = 0;
+    virtual void SetFlag_0xC7(bool value) = 0;
+    virtual void SetIgnoreVoicePosition(unsigned char flag) = 0;
+    virtual ECBase::ECString& SetString_0xD0(const ECBase::ECString& value) = 0;
+    virtual void* GetDisplayEnumerator() = 0;
+    virtual void* GetMoviePlayer() = 0;
+    virtual void ForwardToRenderers(void* x) = 0;
+    virtual Renderer::ScaleformRenderer* GetScaleformRenderer() = 0;
+    virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer, int rect) = 0;
+    virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie) = 0;
+    virtual void MarkMixGuiMoviesDirty() = 0;
+    virtual bool GetFlag_0xCB() = 0;
+    virtual void SetFlag_0xCB(bool value) = 0;
+    virtual void ResetDevice() = 0;
+    virtual void SetClearColor(float* rgba) = 0;
+    virtual void AddEndFrameTask(IGameRenderOperation* task) = 0;
+    virtual void RemoveEndFrameTask(IGameRenderOperation* task) = 0;
+    virtual void SetLoadingScreenRendering(bool on) = 0;
+    virtual bool GetByte_0x16C() = 0;
+    virtual bool IsGameRenderingEnabled() = 0;
+    virtual void BeginPillarbox() = 0;
+    virtual void EndPillarbox() = 0;
+    virtual ~IGraphics();
 };
 }

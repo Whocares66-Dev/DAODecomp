@@ -7,7 +7,7 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 bool AnimModelLods::LoadCrustModel(int a, int b, int c, int d, int e, void* crustTarget)
 {
     ReleaseCurrentLod();
-    pendingModel = (Graphics::IBaseObject*)g_graphics->CreateModelNode((void*)a, (void*)b, crustTarget, c, d, e);
+    pendingModel = (Graphics::IBaseObject*)g_graphics->CreateModelNodeFromFile((void*)a, (void*)b, crustTarget, c, d, e);
     ActivatePendingModel(0, owner->ownerLodLevel);
     return true;
 }

@@ -12,7 +12,7 @@ struct FieldType {
 };
 struct FieldEntry { int a; int b; int c; };
 }
-// out of line in the exe (Template::AddField 0x004860F0 calls 0x00891840, folded with Input::Binding's)
+// out of line in the exe (Template::AddField 0x004860F0 calls 0x00891840, folded with the 12-byte vector's)
 template<> void std::vector<Gff4::Field>::push_back(const Gff4::Field& value);
 namespace Gff4 {
 class Template;
@@ -41,4 +41,3 @@ public:
     ECBase::ECDynArray<Field> fields;
 };
 }
-namespace Input { struct Binding { int a; int b; int c; }; }

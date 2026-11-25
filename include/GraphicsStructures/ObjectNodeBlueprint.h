@@ -20,7 +20,7 @@ public:
     virtual unsigned GetNodeSize() = 0;  // new: slot 3 (+0xC) of the table for Graphics::IMemoryFootprint at 0x008E17D6; pure virtual; named after its override GraphicsStructures::ObjectNodeAmbientLightBlueprint::GetNodeSize at 0x0055F440;
     virtual int GetTreeSize(int arg);  // new: slot 4 (+0x10) of the table for Graphics::IMemoryFootprint at 0x00571570;
     virtual int GetFilteredTreeSize();  // new: slot 5 (+0x14) of the table for Graphics::IMemoryFootprint at 0x005715F0;
-    virtual /*?*/ void ResolveTargetNode(/* signature not read: see the disassembly */);  // new: slot 6 (+0x18) of the table for Graphics::IMemoryFootprint at 0x00738C90; named after its override GraphicsStructures::ObjectNodeEmitterBlueprint::ResolveTargetNode at 0x00560370;
+    virtual void AttachToObject(void* a1, void* a2);  // new: slot 6 (+0x18); the library names its overrides GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject 0x00560370 and ObjectNodeEmitterGroupBlueprint::AttachToObject 0x005B3400 (this header called it ResolveTargetNode, so the overrides appended a slot);
     virtual void ApplyMorph(void*morphHandle, const void*weights, char apply);  // new: slot 7 (+0x1C) of the table for Graphics::IMemoryFootprint at 0x00572290;
     virtual void vf20();  // new: slot 8 (+0x20) of the table for Graphics::IMemoryFootprint at 0x005C5E80; no name known (Stub::ReturnFalse);
     virtual void CollectMaterialNames(std::vector<std::wstring> *names);  // new: slot 9 (+0x24) of the table for Graphics::IMemoryFootprint at 0x00571AC0;

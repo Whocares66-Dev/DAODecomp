@@ -45,6 +45,9 @@ public:
     // 0x00518830, ret 4: slot 0x2C of the view (GFxMovie::SetVariable(path, const GFxValue&, type)) gets the argument
     // as its second parameter (push edx) and 1 (SV_Sticky) as its third, with the path "_root.fsc_retval" (0x00AF56D0)
     void SetFSCommandReturnValue(const GFxValue& value);
+    // 0x00AF56D0 (library: GuiMovie::s_fscRetvalPath): "_root.fsc_retval", the variable an fscommand handler answers in
+    // (SetFSCommandReturnValue, GuiFSCommand::ListMemberNames 0x00520340, the ListTactic* handlers)
+    static const char s_fscRetvalPath[];
 
     // 0x00518860, ret 8: when the second argument is set, the state (+0x38) is not 1 and neither coordinate of the
     // first is -1, the event carries the two ints (fild, 0x005188AE/0x005188BF); otherwise a fixed default (0x005188FD)
@@ -109,7 +112,7 @@ public:
     ECBase::ECDynArray<unsigned int> unkD4;              // +0xD4: ECDynArray<unsigned int> constructor 0x0040D610 (0x0051A157)
     ECBase::ECString cursorName;            // +0xE4: constructed from the literal L"standard" (0x00AE01F0) by 0x004C2480 at 0x0051A16C;
                                             //        GuiFSCommand::SetCursor 0x0051C466 assigns it (0x004C2AB0)
-    unsigned char unk100;                   // +0x100: mov byte [esi+0x100],bl (0) at 0x0051A17A
+    unsigned char unk100;                   // +0x100: mov byte [esi+0x100],bl (0) at 0x0051A17A; GUISystem::OpenScreen 0x00523C5B stores its scene's +0xBF byte
     bool outroStarted;                      // +0x101: byte 0 at 0x0051A180; PlayOutro 0x00511A34 sets 1; Step tests it (0x0051AE72)
     char pad_0102[2];                       // +0x102: nothing reads or writes it
     int unk104;                             // +0x104: dword 0 at 0x0051A186; GuiFSCommand::AdvanceFrame 0x0051CCE5 compares it with 2

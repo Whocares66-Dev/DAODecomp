@@ -26,8 +26,8 @@
 class TiXmlDocument : public TiXmlNode {
 public:
     virtual ~TiXmlDocument();  // slot 0, 0x004980F0
-    virtual void vf04();  // slot 1 override, TiXmlDocument::Print 0x004B5710
-    virtual void vf08();  // slot 2 override, TiXmlDocument::Parse 0x004B7EF0
+    virtual void Print();  // slot 1 override, TiXmlDocument::Print 0x004B5710
+    virtual void Parse();  // slot 2 override, TiXmlDocument::Parse 0x004B7EF0
     virtual void vf1C();  // slot 7
     virtual void vf20();  // slot 8
     virtual void vf24();  // slot 9

@@ -1,43 +1,19 @@
 #include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GoToQuestMessage.h"
+#include "GUI/GUIJournal.h"
 #include "SetFullScreenGUIMessage.h"
 
 namespace Messages {
-bool Send(void* param_1, void* param_2);
-}
-
-// Integer storage keeps VC8 from adding a buffer cookie for the header's opaque bytes.
-class JournalName {
-    int storage[sizeof(ECBase::ECString) / sizeof(int)];
-public:
-    __forceinline JournalName(const wchar_t* text) {
-        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text);
-    }
-    __forceinline ~JournalName() {
-        ((ECBase::ECString*)storage)->ECBase::ECString::~ECString();
-    }
-    __forceinline const ECBase::ECString& Get() const {
-        return *(const ECBase::ECString*)storage;
-    }
-};
-namespace GUI {
-class GUIJournal {
-public:
-    void GoToQuest(void* quest, unsigned char completed);
-};
-
+bool Send(const Messages::Message& message, void* target);  // 0x004D20C0
 }
 
 // FUNCTION: 0x00606860
-bool GUI::DragonAgeGUISystem::HandleMessage_GoToQuestMessage(const ::GUI::GoToQuestMessage& message_)
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToQuestMessage(const ::GUI::GoToQuestMessage& message)
 {
-    void* message = (void*)&message_;
-    GUIJournal* journal = (GUIJournal*)Scene(9);
+    GUIJournal* journal = static_cast<GUIJournal*>(Scene(9));
     if (journal != 0) {
-        journal->GoToQuest((char*)message + 4, *((unsigned char*)message + 0x20));
+        journal->GoToQuest(message.text, message.flag);
     }
-    JournalName name(L"Journal");
-    {
-        Messages::Send(&SetFullScreenGUIMessage(name.Get()), this);
-    }
+    Messages::Send(SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }

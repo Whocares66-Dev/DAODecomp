@@ -24,7 +24,7 @@ struct ListenerData
     unsigned char value4C;
     int value50;
 };
-struct Wrapped { void FUN(int, int, int, int, int); };
+struct Wrapped { void FUN(int, int, UByte, UInt32, int); };
 struct GASKeyAsObject : public GASObject
 {
     class KeyListener : public GFxKeyboardState::IListener
@@ -35,9 +35,9 @@ struct GASKeyAsObject : public GASObject
         __forceinline KeyListener(GASKeyAsObject* p) throw() : data((ListenerData*)p) {}
         __forceinline void* operator new(size_t n) throw() { void* p=GMemory::Alloc(n); if (p) { ((int*)p)[1]=0x56471e89; ((unsigned*)p)[2]=0x9fe1234a; } return p; }
         virtual ~KeyListener();
-        virtual void vfunction2(int a, int b, int c, int d);
-        virtual void vfunction3(int a, int b, int c, int d);
-        virtual void vfunction4(int a, bool b, int c);
+        virtual void OnKeyDown(GASStringContext* sc, int code, UByte ascii, UInt32 wcharCode);  // slot 1, 0x00938FB0
+        virtual void OnKeyUp(GASStringContext* sc, int code, UByte ascii, UInt32 wcharCode);  // slot 2, 0x00938FE0
+        virtual void Update(int code, UByte ascii, UInt32 wcharCode);  // slot 3, 0x009341E0 (vftable 0x00B4AA38, 4 slots)
     };
     virtual ~GASKeyAsObject() throw();
     int unk30,unk34,unk38,unk3C,unk40,unk44,unk48;

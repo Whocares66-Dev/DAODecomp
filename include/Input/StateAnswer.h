@@ -1,7 +1,7 @@
 #pragma once
+#include "Input.h"
 
-namespace Input {
-class StateAnswer {
+class Input::StateAnswer {
 public:
     StateAnswer();
     int AsInt();
@@ -12,5 +12,4 @@ public:
     union { struct { int value; int tag; }; int pad[2]; };
 
 };
-}
 

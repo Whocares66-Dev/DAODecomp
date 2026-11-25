@@ -69,7 +69,6 @@ public:
     Attribute& operator+=(T amount);
     DAO_SMARTDATA_ATTRIBUTE_SLOTS
     // slot 21: scalars by value; returns this (Attribute<int> 0x004A97D0, <short> 0x004985C0: mov eax, esi; ret 4)
-    virtual Attribute* Set(T);
 };
 // Arrays: the constructors can throw (the array's copy allocates), so callers keep the unwinding state around the call;
 // scalar and pointer values (the primary template) construct without it.
@@ -87,7 +86,6 @@ public:
     DAO_SMARTDATA_ATTRIBUTE_SLOTS
     // slot 21: the array by address, returns this (<ECDynArray<ECString>> 0x004AC7B0, <ECDynArray<int>> 0x004ACA00:
     // the argument pointer goes to the array's operator!=, ret 4, mov eax, esi)
-    virtual Attribute* Set(const T&);
 };
 // Out of line, one per array type (0x005DAE50, 0x005E3C10, 0x005E4B20; 0x004ACAC0 for ECDynArray<ECString>): the array
 // emptied by assigning a new one (`*array = A(0)`), the text unused. The array attributes' SetFromText call it on a copy

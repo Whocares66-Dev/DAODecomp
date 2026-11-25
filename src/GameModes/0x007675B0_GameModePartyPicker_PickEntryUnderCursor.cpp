@@ -1,3 +1,4 @@
+#include "Input.h"
 #include <stddef.h>
 #include <emmintrin.h>
 extern "C" void _ReadWriteBarrier();
@@ -22,11 +23,7 @@ public:
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-class Input {
-public:
-    static Input* Get();
-    int* AxisPair(int* out, int* key);
-};
+
 
 struct CClientExoApp {
     char pad0[0x10c];

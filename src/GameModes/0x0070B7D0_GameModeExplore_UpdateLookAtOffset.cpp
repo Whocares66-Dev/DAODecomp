@@ -1,3 +1,6 @@
+#include "Input.h"
+// the exe passes the key by address (const int& key at the call site)
+static __forceinline bool InputIsDown(Input* input, int key) { return input->IsDown(&key); }
 // Candidate for 0x0070B7D0 GameModeExplore::UpdateLookAtOffset. Check: python tools/daocheck.py <this file>
 #include <math.h>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
@@ -20,11 +23,7 @@ public:
     Quaternion orientation;
 };
 
-class Input {
-public:
-    static Input* Get();
-    bool IsDown(const int& key);
-};
+
 
 class CCCreature {
 public:
@@ -81,7 +80,7 @@ void GameModeExplore::UpdateLookAtOffset()
         float a,b; a = 0.0f;
         b = 0.0f;
         Input* input = Input::Get();
-        if (!input->IsDown(0x19) && this->cameraRig != 0) {
+        if (!InputIsDown(input, 0x19) && this->cameraRig != 0) {
             __declspec(align(16)) Vector3 v;
             v.x = creature->f130;
             v.y = creature->f134;

@@ -20,7 +20,7 @@ public:
     virtual bool Initialize(void* arg);  // slot 5
     virtual void vf18();  // slot 6
     virtual void Shutdown();  // slot 7
-    virtual void Update(float a, float b, int c);  // slot 8
+    virtual void Update(float a, float b, bool paused);  // slot 8 (GUISystem 0x00523B80 passes it unchanged to ScaleformManager::Update/DeliverAllTokens, bool)
     virtual void CacheInGameScenes();  // slot 9
     virtual void Unload();  // slot 10
     virtual void SetGuiVisible(bool visible);  // slot 11
@@ -31,8 +31,8 @@ public:
     virtual bool CloseScene(int sceneId);  // slot 14
     virtual bool HideScene(int sceneId);  // slot 15
     virtual void PopAllFullScreens();  // slot 16
-    virtual void OpenScreen(unsigned int name);  // slot 17
-    virtual void CloseScreen(unsigned int name);  // slot 18
+    virtual void OpenScreen(const ECBase::ECString& name);  // slot 17 (GUISystem 0x00523BF0: the argument goes unchanged to SceneIdByName (slot 12, const ECString&))
+    virtual void CloseScreen(const ECBase::ECString& name);  // slot 18 (GUISystem 0x00523FF0: the argument goes unchanged to SceneIdByName (slot 12, const ECString&))
     virtual void HideScreen(const ECBase::ECString& name);  // slot 19
     virtual void CacheScene(unsigned int id);  // slot 20
     virtual void UncacheScene(unsigned int id);  // slot 21

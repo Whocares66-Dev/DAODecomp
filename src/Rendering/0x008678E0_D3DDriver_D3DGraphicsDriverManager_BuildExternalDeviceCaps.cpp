@@ -2,7 +2,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class Core { public: template<class T> void VectorClear(bool release); };
 
-namespace Input { struct Binding { int d[3]; }; }
+struct ResolutionEntry { int d[3]; };
 
 namespace std {
 template<class T> struct vector {
@@ -34,15 +34,15 @@ template<> struct vector<unsigned int> {
     void _Tidy(bool built);
     void push_back(const unsigned& v);
 };
-template<> struct vector<Input::Binding> {
+template<> struct vector<ResolutionEntry> {
     int pad;
-    Input::Binding* first; Input::Binding* last; Input::Binding* end;
-    __declspec(noalias) void push_back(const Input::Binding& v);
+    ResolutionEntry* first; ResolutionEntry* last; ResolutionEntry* end;
+    __declspec(noalias) void push_back(const ResolutionEntry& v);
     void VectorClear(char c);
 };
 }
 typedef std::vector<unsigned int> UIntVec;
-typedef std::vector<Input::Binding> BindingVec;
+typedef std::vector<ResolutionEntry> BindingVec;
 
 
 
@@ -151,7 +151,7 @@ Graphics::ExternalDeviceCaps* D3DGraphicsDriverManager::BuildExternalDeviceCaps(
 {
     Graphics::ExternalDeviceCaps* c = &caps;
     c->levels._Tidy(false);
-    ((Core*)&c->resolutions)->VectorClear<Input::Binding>(false);
+    ((Core*)&c->resolutions)->VectorClear<ResolutionEntry>(false);
     c->unk24 = 0;
     caps.unk24 = driver->GetCaps()->v5();
     if (enumeration != 0) {
@@ -161,7 +161,7 @@ Graphics::ExternalDeviceCaps* D3DGraphicsDriverManager::BuildExternalDeviceCaps(
             unsigned n = enumeration->adapters.at(ai)->modes.size();
             unsigned off = 0;
             for (unsigned j = 0; j < n; j++) {
-                Input::Binding b;
+                ResolutionEntry b;
                 b.d[0] = enumeration->adapters.at(ai)->modes.atOff(j, off).Width;
                 b.d[1] = enumeration->adapters.at(ai)->modes.atOff(j, off).Height;
                 b.d[2] = enumeration->adapters.at(ai)->modes.atOff(j, off).RefreshRate;

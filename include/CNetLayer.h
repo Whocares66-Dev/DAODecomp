@@ -9,7 +9,7 @@ class CClientExoApp; class CNetLayerBufferPool; class CNetLayerInternal; class C
 #include "Core/ListQueue.h"
 class CNetLayer {
 public:
-    virtual void vf0();
+    virtual ~CNetLayer();  // slot 0: scalar deleting destructor 0x00A358D0, body 0x00A35760
     virtual int Initialize(void* owner);
     virtual void vf2();
     virtual int Shutdown();
@@ -102,7 +102,6 @@ public:
     unsigned int ComputeCrc32(void* data, unsigned int length);
     void BuildCrc32Table();
     void StampFrameChecksum(void* packet, unsigned int length);
-    ~CNetLayer();
     void* owner;  // +0x4
     CNetLayerInternal* internal;  // +0x8
     int initialized;  // +0xC
