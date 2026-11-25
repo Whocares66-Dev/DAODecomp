@@ -6,8 +6,7 @@ namespace Graphics { class Texture; }
 #include "Renderer/ShaderControlBooleans.h"
 #include <vector>
 #include "ECBase/ECDynArray.h"
-namespace Renderer { class LightSlot; }
-extern Renderer::LightSlot* DAT_00C1EF24;
+#include "Renderer/LightGroup.h"
 // The exe calls these members as functions of their own (~LightState 0x0046B040 calls _Tidy 0x0046C760).
 namespace std {
 template<> void vector<void*>::_Tidy() throw();
@@ -15,19 +14,6 @@ template<> void vector<Renderer::LightSlot*>::_Tidy();
 }
 namespace GraphicsStructures { class ObjectNodeLightProbe; }
 namespace Renderer {
-class LightGroup {
-public:
-    std::vector<LightSlot*> slots;
-    LightGroup();
-    ~LightGroup();
-    __forceinline unsigned size() const { return slots.size(); }
-    __forceinline LightSlot*& operator[](unsigned i) {
-        if (size() > i) {
-            return slots[i];
-        }
-        return DAT_00C1EF24;
-    }
-};
 class LightState {
 public:
     LightGroup dynamicGroup, staticGroup, probeGroup, ambientGroup;

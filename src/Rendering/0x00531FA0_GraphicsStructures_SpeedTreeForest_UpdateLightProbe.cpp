@@ -64,8 +64,8 @@ void GraphicsStructures::SpeedTreeForest::UpdateLightProbe()
     if (mgr != 0 && this->stamp350 != mgr->lightsStamp) {
         mgr->ChooseForPoint((float*)this->probePos, this->probeRadius, this->lightBuf, 8);
         Renderer::LightGroup* group = &this->lightGroup;
-        int begin = group->begin;
-        int count = begin == 0 ? 0 : (group->end - begin) >> 2;
+        int begin = (int)group->slots.RawFirst();
+        int count = begin == 0 ? 0 : ((int)group->slots.RawLast() - begin) >> 2;
         if (count != 0) {
             Stub* s = (Stub*)group->SlotAt(0);
             char* p = (char*)s->GetDword_0x0();
