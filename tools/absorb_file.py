@@ -395,8 +395,26 @@ def plan_edits(text, spans):
                 seen.add(key)
                 incs.append(i if i.startswith('<') else '"%s"' % i)
     edits = []
-    for k, sp in enumerate(clean):
-        edits.append((sp[0], sp[1], ''.join('#include %s\n' % i for i in incs) if k == 0 else ''))
+    for sp in clean:
+        edits.append((sp[0], sp[1], ''))
+    std_removed = any(i.startswith('<') for sp in clean for i in sp[2])
+    if std_removed:
+        for m in re.finditer(r'^[ \t]*#[ \t]*(?:define|undef)[ \t]+(?:wstring|string|vector|allocator|basic_string)\b[^\n]*\n', text, re.M):
+            if not any(a0 <= m.start() < b0 for a0, b0, _ in edits):
+                edits.append((m.start(), m.end(), ''))
+    top = 0
+    for m in re.finditer(r'^(?:[ \t]*//[^\n]*\n|[ \t]*\n)', text):
+        top = m.end()
+        break
+    pos = 0
+    while True:
+        m = re.compile(r'[ \t]*//[^\n]*\n|[ \t]*\n').match(text, pos)
+        if not m:
+            break
+        pos = m.end()
+    top = pos
+    if incs:
+        edits.append((top, top, ''.join('#include %s\n' % i for i in incs)))
     return edits
 
 
@@ -536,18 +554,41 @@ def scan_clang(tu, fname, text):
     return conv(tu.cursor.get_children(), ()), cursors
 
 
-def clang_fields(cur):
-    """[(offset, name)] of the class's own named fields, offsets in bytes (MS ABI)."""
+def clang_fields(cur, expand=False):
+    """[(offset, name)] of the class's own named fields, offsets in bytes (MS ABI). expand: also the elements of array
+    members (v[0], v[1] ...) and the members of anonymous unions/structs, for the real class."""
     ci = _clang['ci']
     out = []
-    for f in cur.get_children():
-        if f.kind == ci.CursorKind.FIELD_DECL and f.spelling:
-            try:
-                off = cur.type.get_offset(f.spelling)
-            except Exception:
+
+    def offset_of(name):
+        try:
+            return cur.type.get_offset(name)
+        except Exception:
+            return -1
+
+    def visit(node):
+        for f in node.get_children():
+            if f.kind != ci.CursorKind.FIELD_DECL:
+                if f.kind in (ci.CursorKind.UNION_DECL, ci.CursorKind.STRUCT_DECL) and expand and not f.spelling:
+                    visit(f)
                 continue
-            if off >= 0:
-                out.append((off // 8, f.spelling))
+            if not f.spelling:
+                if expand:
+                    d = f.type.get_declaration()
+                    visit(d)
+                continue
+            off = offset_of(f.spelling)
+            if off < 0:
+                continue
+            out.append((off // 8, f.spelling))
+            if expand and f.type.kind == ci.TypeKind.CONSTANTARRAY:
+                n = f.type.get_array_size()
+                es = f.type.element_type.get_size()
+                if es > 0:
+                    for i in range(1, n):
+                        out.append((off // 8 + i * es, '%s[%d]' % (f.spelling, i)))
+                    out.append((off // 8, '%s[0]' % f.spelling))
+    visit(cur)
     return out
 
 
@@ -567,7 +608,7 @@ def clang_real_fields(cls, hdr, work):
             while stack:
                 c = stack.pop()
                 if c.kind in (ci.CursorKind.CLASS_DECL, ci.CursorKind.STRUCT_DECL) and c.spelling == cls and c.is_definition():
-                    res = {o: n for o, n in clang_fields(c)}
+                    res = {o: n for o, n in clang_fields(c, True)}
                     break
                 if c.kind in (ci.CursorKind.NAMESPACE, ci.CursorKind.LINKAGE_SPEC):
                     stack += list(c.get_children())
@@ -602,8 +643,11 @@ def check(path):
     try:
         return {r['address']: bool(r['match']) for r in json.loads(t[t.find('['):])}, ''
     except Exception:
-        err = [l for l in (t + p.stderr).splitlines() if 'error' in l]
-        return None, (err[0].strip() if err else (t + p.stderr)[:200].replace('\n', ' '))
+        lines = (t + p.stderr).splitlines()
+        err = [l for l in lines if 'error' in l]
+        miss = sorted(set(re.findall(r"error C2039: '([^']*)' : is not a member of '([^']*)'", t + p.stderr)))
+        tail = ('  [missing members: ' + ', '.join('%s::%s' % (c, m) for m, c in miss) + ']') if miss else ''
+        return None, (err[0].strip() if err else (t + p.stderr)[:200].replace('\n', ' ')) + tail
 
 
 def absorb(rel, dry=False, keep_dir=None):
@@ -695,6 +739,7 @@ def main():
     ap.add_argument('--json')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--keep-dir')
+    ap.add_argument('--missing', help='write a TSV of members the real headers lack (class, member, files) from the rejects')
     a = ap.parse_args()
     if a.all:
         files = sorted(p.relative_to(REPO).as_posix() for p in (REPO / 'src').rglob('*.cpp'))
@@ -721,6 +766,15 @@ def main():
     print(c)
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1))
+    if a.missing:
+        agg = {}
+        for f, (st, why) in res.items():
+            k = why.find('[missing members:')
+            if k >= 0:
+                for c, m in re.findall(r'([\w:<>`]+)::(\w+)(?:,|\])', why[k:]):
+                    agg.setdefault((c, m), []).append(f)
+        rows = sorted(agg.items(), key=lambda x: -len(x[1]))
+        Path(a.missing).write_text(''.join('%s\t%s\t%d\t%s\n' % (c, m, len(fs), fs[0]) for (c, m), fs in rows))
 
 
 if __name__ == '__main__':

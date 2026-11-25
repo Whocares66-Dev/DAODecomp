@@ -44,7 +44,7 @@ class T(unittest.TestCase):
         text = '#include "X.h"\nclass A {\n};\nclass B {\n};\n'
         spans = [(15, 28, ['X.h']), (28, 41, ['Y.h'])]
         out = A.apply_plan(text, spans)
-        self.assertEqual(out, '#include "X.h"\n#include "Y.h"\n')
+        self.assertEqual(out, '#include "Y.h"\n#include "X.h"\n')
 
     def test_signature_rewrite(self):
         hdr = 'class Real { public: CCItem* GetIt(unsigned int id); };'
