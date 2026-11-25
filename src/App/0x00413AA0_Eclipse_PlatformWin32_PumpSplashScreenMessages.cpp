@@ -2,12 +2,8 @@
 
 extern HWND g_splashScreen;
 
-namespace Eclipse {
-class PlatformWin32 {
-public:
-    bool PumpSplashScreenMessages();
-};
-}
+#include "Eclipse/PlatformWin32.h"
+
 
 // FUNCTION: 0x00413AA0
 bool Eclipse::PlatformWin32::PumpSplashScreenMessages()

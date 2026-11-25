@@ -5,20 +5,8 @@
 
 #include "WStringMap.h"
 
-namespace Eclipse {
-class PlatformWin32 {
-public:
-    void SetCursorByName(ECBase::ECString* name);
+#include "Eclipse/PlatformWin32.h"
 
-    char pad0[0x5E];
-    bool cursorHeld;
-    char pad1[0x64 - 0x5F];
-    WStringMap<void*> cursors;
-    void* currentCursor;
-    char pad2[0x9C - 0x94];
-    bool cursorInside;
-};
-}
 
 // FUNCTION: 0x00415490
 void Eclipse::PlatformWin32::SetCursorByName(ECBase::ECString* name)
