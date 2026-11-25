@@ -62,7 +62,15 @@ def private_block(text, cls):
                      text, re.S | re.M)
 
 
-def rewrite(path, cls, header, glob, real, min_off, workdir, subs=()):
+def virtual_names(block):
+    """names of the virtual functions of a class block, in declaration order (a destructor is '~')"""
+    out = []
+    for m in re.finditer(r'virtual([^;{]*?)(~?)(\w+)\s*\(', block):
+        out.append('~' if m.group(2) else m.group(3))
+    return out
+
+
+def rewrite(path, cls, header, glob, real, min_off, workdir, subs=(), slots=None):
     raw = Path(path).read_text(encoding='utf-8', errors='replace')
     crlf = '\r\n' in raw
     text = raw.replace('\r\n', '\n')
@@ -73,6 +81,7 @@ def rewrite(path, cls, header, glob, real, min_off, workdir, subs=()):
     if not seen:
         return None, 'no layout (file does not compile alone?)'
     ren = {}
+    ren_slots = {}
     for off, name in rows:
         if re.match(r'^pad\w*$', name):
             continue
@@ -86,6 +95,8 @@ def rewrite(path, cls, header, glob, real, min_off, workdir, subs=()):
         out = re.sub(r'^extern ' + re.escape(cls) + BS + '* ' + re.escape(glob) + ';[ ' + BS + 't]*' + BS + 'n', '', out, flags=re.M)
     for a, b in ren.items():
         out = re.sub(r'(?<![' + BS + 'w])' + re.escape(a) + r'(?![' + BS + 'w])', b, out)
+    for a, b in ren_slots.items():
+        out = re.sub(r'(?<![' + BS + 'w])' + re.escape(a) + r'(?=' + BS + 's*' + BS + '()', b, out)
     for pat, rep in subs:
         out = re.sub(pat, rep, out)
     return (out.replace('\n', '\r\n') if crlf else out), 'ok'
@@ -110,6 +121,7 @@ def main():
     ap.add_argument('--global', dest='glob', default='')
     ap.add_argument('--min-offset', type=int, default=4)
     ap.add_argument('--sub', action='append', default=[], help='REGEX=>REPLACEMENT applied to the moved text (repeatable)')
+    ap.add_argument('--base-slots', default='', help='comma list: names of the inherited virtual slots, in order (~ = destructor)')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--jobs', type=int, default=6)
     ap.add_argument('--json')
@@ -124,11 +136,23 @@ def main():
         sys.exit('the probe does not compile or does not define class ' + a.cls)
     real = {off: n for off, n in real_rows if not re.match(r'^pad\w*$', n)}
 
+    slots = None
+    if a.base_slots is not None:
+        hp = None
+        for root in (REPO / 'include', REPO):
+            if (root / a.header).exists():
+                hp = root / a.header
+        if hp:
+            ht = hp.read_text(errors='replace')
+            hm = re.search(r'(class|struct) ' + re.escape(a.cls) + r'[^;{]*\{.*?^\};', ht, re.S | re.M)
+            if hm and 'virtual' in hm.group(0):
+                slots = [x for x in a.base_slots.split(',') if x] + virtual_names(hm.group(0))
+
     def one(f):
         src = REPO / f
         before = check(src, REPO)
         try:
-            new, why = rewrite(src, a.cls, a.header, a.glob, real, a.min_offset, work, [x.split('=>', 1) for x in a.sub])
+            new, why = rewrite(src, a.cls, a.header, a.glob, real, a.min_offset, work, [x.split('=>', 1) for x in a.sub], slots)
         except Exception as e:  # noqa
             return f, 'error ' + str(e)
         if new is None:

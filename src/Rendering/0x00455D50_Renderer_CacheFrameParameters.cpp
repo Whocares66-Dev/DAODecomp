@@ -24,11 +24,10 @@ public:
 extern GraphicsDevice* g_graphics;
 extern float g_sceneFocalPlane;
 
-class Renderer {
-public:
-    static float g_effectDeltaTime;
-    static void CacheFrameParameters();
-};
+namespace Renderer {
+extern float g_effectDeltaTime;
+void CacheFrameParameters();
+}
 
 // FUNCTION: 0x00455D50
 void Renderer::CacheFrameParameters()

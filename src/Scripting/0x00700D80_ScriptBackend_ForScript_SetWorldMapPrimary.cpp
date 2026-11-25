@@ -27,10 +27,8 @@ public:
 #include "CClientExoApp.h"
 
 
-class WorldMap {
-public:
-    void RefreshPlayerPins();
-};
+#include "WorldMap.h"
+
 
 
 class ScriptBackend {

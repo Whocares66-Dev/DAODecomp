@@ -5,10 +5,9 @@ public:
 };
 }
 
-class ECResMan {
-public:
-    static int* Manager();
-};
+namespace ECResMan {
+int* Manager();
+}
 
 class DADM : public std::wstring {
 public:

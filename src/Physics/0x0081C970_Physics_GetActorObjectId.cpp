@@ -33,10 +33,9 @@ public:
     int* holder;
 };
 
-class Physics {
-public:
-    static unsigned int __cdecl GetActorObjectId(ActorRef* p);
-};
+namespace Physics {
+unsigned int __cdecl GetActorObjectId(ActorRef* p);
+}
 
 // FUNCTION: 0x0081C970
 unsigned int __cdecl Physics::GetActorObjectId(ActorRef* p)

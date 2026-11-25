@@ -8,10 +8,8 @@
 
 extern CRules* g_rules;
 
-class GdaTables {
-public:
-    static int GetAnimTransitionTo(unsigned int animId);
-};
+#include "GdaTables.h"
+
 
 #include "CCObject.h"
 

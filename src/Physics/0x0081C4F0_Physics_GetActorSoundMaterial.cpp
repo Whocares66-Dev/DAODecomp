@@ -74,10 +74,9 @@ public:
     ActorHolder* holder;
 };
 
-class Physics {
-public:
-    static int __cdecl GetActorSoundMaterial(NxActor* actor);
-};
+namespace Physics {
+int __cdecl GetActorSoundMaterial(NxActor* actor);
+}
 
 // FUNCTION: 0x0081C4F0
 int __cdecl Physics::GetActorSoundMaterial(NxActor* actor) {

@@ -42,11 +42,10 @@ public:
 };
 }
 
-class World {
-public:
-    static Scene* CurrentScene();
-    static void __stdcall RaycastObjectIds(void* ids, void* p0, void* p1, unsigned int mask);
-};
+namespace World {
+Scene* CurrentScene();
+void __stdcall RaycastObjectIds(void* ids, void* p0, void* p1, unsigned int mask);
+}
 
 // FUNCTION: 0x00648FC0
 void __stdcall World::RaycastObjectIds(void* ids, void* p0, void* p1, unsigned int mask)

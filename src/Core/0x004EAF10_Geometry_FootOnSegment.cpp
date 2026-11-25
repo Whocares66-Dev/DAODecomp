@@ -9,10 +9,9 @@ static __forceinline float Dot3(const Vec4f& offset, const __m128& direction, fl
     return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
 }
 
-class Geometry {
-public:
-    static int FootOnSegment(const Vec4f* a, const Vec4f* b, const Vec4f* c, float* outDist2);
-};
+namespace Geometry {
+int FootOnSegment(const Vec4f* a, const Vec4f* b, const Vec4f* c, float* outDist2);
+}
 
 // FUNCTION: 0x004EAF10
 int Geometry::FootOnSegment(const Vec4f* a, const Vec4f* b, const Vec4f* c, float* outDist2)

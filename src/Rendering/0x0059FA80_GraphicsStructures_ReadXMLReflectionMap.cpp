@@ -4,10 +4,9 @@
 
 extern ECBase::ECString g_emptyString;
 
-class GraphicsStructures {
-public:
-    static void __stdcall ReadXMLReflectionMap(void* node, void* out);
-};
+namespace GraphicsStructures {
+void __stdcall ReadXMLReflectionMap(void* node, void* out);
+}
 
 // FUNCTION: 0x0059FA80
 void __stdcall GraphicsStructures::ReadXMLReflectionMap(void* node, void* out)

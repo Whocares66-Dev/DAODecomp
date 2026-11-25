@@ -6,10 +6,9 @@ public:
     void* GetAddress_0xC();
 };
 
-class Clock {
-public:
-    static unsigned __int64 Microseconds();
-};
+namespace Clock {
+unsigned __int64 Microseconds();
+}
 
 #include "CCObject.h"
 

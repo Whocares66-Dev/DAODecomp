@@ -7,10 +7,9 @@ public:
 
 extern EngineServices* g_services;
 
-class Clock {
-public:
-    static unsigned __int64 Microseconds();
-};
+namespace Clock {
+unsigned __int64 Microseconds();
+}
 
 // FUNCTION: 0x004BFFF0
 unsigned __int64 Clock::Microseconds()

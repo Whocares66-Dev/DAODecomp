@@ -1,9 +1,9 @@
 // Candidate for 0x0084B0C0 TexManager::DDS::IsVolume.
 
 namespace TexManager {
-struct DDS {
-    static bool IsVolume(const unsigned char* ddsHeader);
-};
+namespace DDS {
+bool IsVolume(const unsigned char* ddsHeader);
+}
 }
 
 // FUNCTION: 0x0084B0C0

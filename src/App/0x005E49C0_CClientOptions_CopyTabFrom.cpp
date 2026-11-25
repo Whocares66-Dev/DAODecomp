@@ -41,7 +41,9 @@ public:
     void ApplyAudioOptions();
 };
 
-class Input { public: static void LoadKeyBindings(); };
+namespace Input {
+void LoadKeyBindings();
+}
 // FUNCTION: 0x005E49C0
 void CClientOptions::CopyTabFrom(CClientOptions* source, unsigned group)
 {

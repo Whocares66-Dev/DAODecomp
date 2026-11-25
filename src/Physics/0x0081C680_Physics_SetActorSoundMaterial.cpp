@@ -36,10 +36,9 @@ public:
     ActorUserRecord* userRec;
 };
 
-class Physics {
-public:
-    static void __cdecl SetActorSoundMaterial(void* actor, int soundMaterial);
-};
+namespace Physics {
+void __cdecl SetActorSoundMaterial(void* actor, int soundMaterial);
+}
 }
 
 // FUNCTION: 0x0081C680

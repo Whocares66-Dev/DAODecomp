@@ -41,11 +41,10 @@ public:
 };
 
 FBRenderTargetResource* __cdecl CreateFrameBufferResource(const wchar_t* name, int kind);
-class ShadowMaps {
-public:
-    static void ResetPartitions();
-    static unsigned int GetPartitionMask(int index);
-    class __declspec(align(16)) Partition {
+namespace ShadowMaps {
+void ResetPartitions();
+unsigned int GetPartitionMask(int index);
+class __declspec(align(16)) Partition {
     public:
         Partition();
         ~Partition();
@@ -64,24 +63,22 @@ public:
     private:
         int pad2[(0x6d0 - 0x6a8) / 4];
     };
-
-    struct PartitionDescription {
+struct PartitionDescription {
         float range;
         int mapSize;
         int format;
     };
-
-    static void SetPartitions(PartitionDescription* descs, unsigned int count);
-    static void StopPartition();
-    static void CreateTargets();
-    static void CreateBlurFilters();
-    static Partition* s_partitions;
-    static int s_partitionCount;
-    static int s_activePartitionCount;
-    static PartitionDescription* s_partitionDescriptions;
-    static float s_unusedArgument;
-    static FrameBufferEffect* s_effect;
-};
+void SetPartitions(PartitionDescription* descs, unsigned int count);
+void StopPartition();
+void CreateTargets();
+void CreateBlurFilters();
+extern Partition* s_partitions;
+extern int s_partitionCount;
+extern int s_activePartitionCount;
+extern PartitionDescription* s_partitionDescriptions;
+extern float s_unusedArgument;
+extern FrameBufferEffect* s_effect;
+}
 
 }
 

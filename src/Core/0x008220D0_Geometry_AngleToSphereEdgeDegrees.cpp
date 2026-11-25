@@ -19,10 +19,9 @@ public:
     static float AngleBetweenUnitDegrees(void* a, void* b);
 };
 
-class Geometry {
-public:
-    static float __stdcall AngleToSphereEdgeDegrees(const Vec4f* start, const Vec4f* end, const Vec4f* point, float distance);
-};
+namespace Geometry {
+float __stdcall AngleToSphereEdgeDegrees(const Vec4f* start, const Vec4f* end, const Vec4f* point, float distance);
+}
 
 // FUNCTION: 0x008220D0
 float __stdcall Geometry::AngleToSphereEdgeDegrees(const Vec4f* start, const Vec4f* end, const Vec4f* point, float distance)

@@ -1,8 +1,5 @@
-class GdaTables {
-public:
-    static bool __cdecl AnimTypeHasFlag(unsigned int animId, unsigned int mask);
-    static void* __cdecl GetAnimName(unsigned int animId, unsigned char* found);
-};
+#include "GdaTables.h"
+
 
 namespace GraphicsStructures {
 class Object {

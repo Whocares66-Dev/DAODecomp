@@ -3,10 +3,9 @@ namespace ECBase {
 
 }
 
-class GraphicsStructures {
-public:
-    static int __stdcall ParseOrientationBehavior(void* name);
-};
+namespace GraphicsStructures {
+int __stdcall ParseOrientationBehavior(void* name);
+}
 
 // FUNCTION: 0x00596B00
 int __stdcall GraphicsStructures::ParseOrientationBehavior(void* name)

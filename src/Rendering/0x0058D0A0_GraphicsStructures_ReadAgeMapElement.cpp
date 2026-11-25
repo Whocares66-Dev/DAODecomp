@@ -10,14 +10,11 @@ struct Vec4f {
 };
 
 namespace GraphicsStructures {
-class GraphicsStructures {
-public:
-    static bool __stdcall ReadAgeMapElement(void* volatile reader, void* element);
-};
+bool __stdcall ReadAgeMapElement(void* volatile reader, void* element);
 }
 
 // FUNCTION: 0x0058D0A0
-bool __stdcall GraphicsStructures::GraphicsStructures::ReadAgeMapElement(void* volatile reader, void* element)
+bool __stdcall GraphicsStructures::ReadAgeMapElement(void* volatile reader, void* element)
 {
     Gff4::StructReader* self = (Gff4::StructReader*)reader;
     float def0 = 0.0f;

@@ -3,10 +3,9 @@ struct Vec2f {
     float x, y;
 };
 
-class Geometry {
-public:
-    static bool SegmentIntersection2D(const Vec2f* p0, const Vec2f* p1, const Vec2f* q0, const Vec2f* q1, Vec2f* out);
-};
+namespace Geometry {
+bool SegmentIntersection2D(const Vec2f* p0, const Vec2f* p1, const Vec2f* q0, const Vec2f* q1, Vec2f* out);
+}
 
 // FUNCTION: 0x0074BBC0
 bool Geometry::SegmentIntersection2D(const Vec2f* p0, const Vec2f* p1, const Vec2f* q0, const Vec2f* q1, Vec2f* out)

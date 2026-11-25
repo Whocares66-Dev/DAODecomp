@@ -28,10 +28,8 @@ public:
     void AddSubAction(int action, CDataArrays* data, int front, unsigned char c, int d);
 };
 
-class GdaTables {
-public:
-    static bool ComputeSyncPlacement(int table, int row, float* partnerPos, float* partnerOrient, float* outPos, float* outFacing);
-};
+#include "GdaTables.h"
+
 
 class CCPlaceable : public CCObject {
 public:

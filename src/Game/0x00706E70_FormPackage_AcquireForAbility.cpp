@@ -5,11 +5,10 @@ public:
     static void Acquire(void* slot);
 };
 
-class FormPackage {
-public:
-    static char s_slots[1];
-    static void AcquireForAbility(int ability);
-};
+namespace FormPackage {
+extern char s_slots[1];
+void AcquireForAbility(int ability);
+}
 
 // FUNCTION: 0x00706E70
 void FormPackage::AcquireForAbility(int ability)

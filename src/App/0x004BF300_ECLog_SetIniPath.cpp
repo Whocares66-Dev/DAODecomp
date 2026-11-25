@@ -8,11 +8,10 @@ public:
     const wchar_t* c_str() const { return capacity >= 8 ? ptr : buf; }
 };
 }
-class ECLog {
-public:
-    static void __stdcall SetIniPath(const std::wstring& path);
-    static wchar_t s_iniPath[260];
-};
+namespace ECLog {
+void __stdcall SetIniPath(const std::wstring& path);
+extern wchar_t s_iniPath[260];
+}
 // FUNCTION: 0x004BF300
 void __stdcall ECLog::SetIniPath(const std::wstring& path)
 {

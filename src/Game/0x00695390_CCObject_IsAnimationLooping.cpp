@@ -4,10 +4,8 @@
 #include "AnimBase.h"
 
 
-class GdaTables {
-public:
-    static bool __cdecl AnimTypeHasFlag(unsigned int animId, unsigned int mask);
-};
+#include "GdaTables.h"
+
 
 class EffectsSub {
 public:

@@ -44,11 +44,10 @@ public:
     static void Log(ECLog* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
 };
 
-class EngineServices {
-public:
-    static void* Get();
-    static void* GetLog();
-};
+namespace EngineServices {
+void* Get();
+void* GetLog();
+}
 
 #include "Stub.h"
 

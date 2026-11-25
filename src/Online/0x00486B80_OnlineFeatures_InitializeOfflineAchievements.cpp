@@ -38,8 +38,13 @@ public:
 class LocString { public: LocString(unsigned); ECBase::ECString& GetText(); char storage[0x28]; ~LocString() { ((OfflineString*)(storage+8))->~OfflineString(); } };
 extern CRules* g_rules;
 #include "Stub.h"
-class EngineServices { public: static int Get(); static void* GetLog(); };
-class ECLog { public: static void __cdecl Log(void*,const wchar_t*,int,unsigned short,const wchar_t*,...); };
+namespace EngineServices {
+int Get();
+void* GetLog();
+}
+namespace ECLog {
+void __cdecl Log(void*,const wchar_t*,int,unsigned short,const wchar_t*,...);
+}
 namespace Core { template<class T> void VectorClear(T*, bool); }
 class OnlineFeatures { public:
  struct Achievement { OfflineString name, group; bool unk38; char pad39[3]; int id, row, unk44; OfflineString a,b,c,d,e; char padd4[0x1c]; OfflineString f; bool unk10c,unk10d; char pad10e[2]; int unk110,unk114; bool unk118; char pad119[3]; int unk11c,unk120; };

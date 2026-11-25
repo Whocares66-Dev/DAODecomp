@@ -28,10 +28,8 @@ public:
     AnimModel* currentModel;
 };
 
-class GdaTables {
-public:
-    static void* GetAnimName(unsigned int id, unsigned char* found);
-};
+#include "GdaTables.h"
+
 
 class AnimBase {
 public:

@@ -8,11 +8,10 @@ template<class K, class V> struct map {
 
 typedef ResourceHandle SmartHandle;
 
-class Renderer {
-public:
-    static std::map<std::wstring, SmartHandle> s_sharedTargets;
-    static void RegisterSharedTarget(void* name, ResourceHandle* handle);
-};
+namespace Renderer {
+extern std::map<std::wstring, SmartHandle> s_sharedTargets;
+void RegisterSharedTarget(void* name, ResourceHandle* handle);
+}
 
 // FUNCTION: 0x00458E50
 void Renderer::RegisterSharedTarget(void* name, ResourceHandle* handle)

@@ -2,10 +2,9 @@
 #include <windows.h>
 #include "InputModes.h"
 
-class Input {
-public:
-    static void AllowModes(const ECBase::ECString& text, const ECBase::ECString* names, unsigned int count);
-};
+namespace Input {
+void AllowModes(const ECBase::ECString& text, const ECBase::ECString* names, unsigned int count);
+}
 
 // FUNCTION: 0x006DC880
 void Input::AllowModes(const ECBase::ECString& text, const ECBase::ECString* names, unsigned int count)

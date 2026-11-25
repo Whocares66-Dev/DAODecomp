@@ -8,12 +8,12 @@ struct map {
 
 extern std::map<std::wstring, int> g_rimRefCounts;
 
-struct ECResMan {
-    struct ResMan {
+namespace ECResMan {
+struct ResMan {
         bool ReleaseRim(void* name);
     };
-    static ResMan* Manager();
-};
+ResMan* Manager();
+}
 
 // FUNCTION: 0x00706D90
 void __cdecl RimRefCount_Release(void* name)

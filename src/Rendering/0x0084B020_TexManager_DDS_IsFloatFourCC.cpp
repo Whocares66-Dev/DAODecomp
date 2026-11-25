@@ -1,9 +1,9 @@
 // Candidate for 0x0084B020 TexManager::DDS::IsFloatFourCC.
 
 namespace TexManager {
-struct DDS {
-    static bool IsFloatFourCC(const void* ddspf);
-};
+namespace DDS {
+bool IsFloatFourCC(const void* ddspf);
+}
 }
 
 // FUNCTION: 0x0084B020

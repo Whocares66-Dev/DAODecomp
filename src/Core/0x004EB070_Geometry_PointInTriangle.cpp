@@ -1,10 +1,9 @@
 #include "Math/Vector4f.h"
 #include <intrin.h>
 
-class Geometry {
-public:
-    static bool PointInTriangle(Math::Vector4f* p, Math::Vector4f* a, Math::Vector4f* b, Math::Vector4f* c);
-};
+namespace Geometry {
+bool PointInTriangle(Math::Vector4f* p, Math::Vector4f* a, Math::Vector4f* b, Math::Vector4f* c);
+}
 
 // FUNCTION: 0x004EB070
 bool Geometry::PointInTriangle(Math::Vector4f* p, Math::Vector4f* a, Math::Vector4f* b, Math::Vector4f* c)

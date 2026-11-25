@@ -5,10 +5,9 @@ public:
     static void* __cdecl Multiply(void* out, void* a, void* b);
 };
 
-class Animation {
-public:
-    static void __stdcall ComposeAdditiveRotation(void* dest, void* quat, float weight);
-};
+namespace Animation {
+void __stdcall ComposeAdditiveRotation(void* dest, void* quat, float weight);
+}
 
 void __stdcall Animation::ComposeAdditiveRotation(void* dest, void* quat, float weight)
 {

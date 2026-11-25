@@ -3,10 +3,9 @@ namespace ECBase {
 
 }
 
-class GraphicsStructures {
-public:
-    static int __stdcall ParseExportControllerType(void* name);
-};
+namespace GraphicsStructures {
+int __stdcall ParseExportControllerType(void* name);
+}
 
 // FUNCTION: 0x00596980
 int __stdcall GraphicsStructures::ParseExportControllerType(void* name)

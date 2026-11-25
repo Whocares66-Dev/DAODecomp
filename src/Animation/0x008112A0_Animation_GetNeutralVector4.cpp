@@ -7,10 +7,9 @@ public:
     float x, y, z, w;
 };
 
-class Animation {
-public:
-    static float* GetNeutralVector4();
-};
+namespace Animation {
+float* GetNeutralVector4();
+}
 
 // FUNCTION: 0x008112A0
 float* Animation::GetNeutralVector4()

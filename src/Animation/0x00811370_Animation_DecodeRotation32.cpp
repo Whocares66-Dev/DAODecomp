@@ -2,11 +2,10 @@
 #include <math.h>
 
 __forceinline float invRoot(float v) { float r; _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&v))); return r; }
-class Animation {
-public:
-    static void __cdecl DecodeRotation32(unsigned int packed, float* out);
-    static int g_rotationOrder[4][4];
-};
+namespace Animation {
+void __cdecl DecodeRotation32(unsigned int packed, float* out);
+extern int g_rotationOrder[4][4];
+}
 
 // FUNCTION: 0x00811370
 void __cdecl Animation::DecodeRotation32(unsigned int packed, float* out)

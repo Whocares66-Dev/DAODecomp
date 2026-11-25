@@ -4,14 +4,11 @@
 
 #include "Eclipse/IGraphicsInternal.h"
 namespace Physics {
-class Physics {
-public:
-    static Eclipse::IGraphicsInternal* MakeCapsuleBody(float radius, float height, float* pos, int flag);
-};
+Eclipse::IGraphicsInternal* MakeCapsuleBody(float radius, float height, float* pos, int flag);
 }
 
 // FUNCTION: 0x0081C210
-Eclipse::IGraphicsInternal* Physics::Physics::MakeCapsuleBody(float radius, float height, float* pos, int flag)
+Eclipse::IGraphicsInternal* Physics::MakeCapsuleBody(float radius, float height, float* pos, int flag)
 {
     Eclipse::IGraphicsInternal* result = 0;
     CapsuleShapePrototype* shape = new CapsuleShapePrototype(radius, height);

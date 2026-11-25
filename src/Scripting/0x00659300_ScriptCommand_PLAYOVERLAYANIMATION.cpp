@@ -9,10 +9,8 @@
 
 
 
-class GdaTables {
-public:
-    static int GetAnimState(int animId);
-};
+#include "GdaTables.h"
+
 
 
 

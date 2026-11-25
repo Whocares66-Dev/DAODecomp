@@ -2,11 +2,10 @@
 #include <xmmintrin.h>
 
 __forceinline float invRoot(float v) { float r; _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&v))); return r; }
-class Animation {
-public:
-    static int g_rotationOrder[][4];
-    static void DecodeRotation48(unsigned short* packed, float* out);
-};
+namespace Animation {
+extern int g_rotationOrder[][4];
+void DecodeRotation48(unsigned short* packed, float* out);
+}
 
 struct __declspec(align(16)) Comp4 {
     float x, y, z, w;

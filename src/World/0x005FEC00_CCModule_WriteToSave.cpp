@@ -73,10 +73,8 @@ public:
     void WriteToSave(Gff4::BlockRef* saveStruct);
 };
 
-class WorldMap {
-public:
-    void WriteToSave(Gff4::BlockRef* saveStruct);
-};
+#include "WorldMap.h"
+
 
 class ArmyControl {
 public:

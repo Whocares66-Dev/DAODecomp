@@ -30,13 +30,12 @@ public:
     static void __cdecl SaveSchema(void* schema, void* arg2);
 };
 
-class SaveSchema {
-public:
-    static void __cdecl AddCreatureCommonFields(void* a, void* b);
-    static void __cdecl AddObjectEventScriptField(void* builder, void* arg);
-    static void __cdecl AddCommandListAndActionQueueFields(void* builder, void* arg);
-    static void __cdecl AddObjectLoopingAnimationField(void* builder, void* arg);
-};
+namespace SaveSchema {
+void __cdecl AddCreatureCommonFields(void* a, void* b);
+void __cdecl AddObjectEventScriptField(void* builder, void* arg);
+void __cdecl AddCommandListAndActionQueueFields(void* builder, void* arg);
+void __cdecl AddObjectLoopingAnimationField(void* builder, void* arg);
+}
 
 __forceinline void AddFieldValue(Gff4::Template* t, unsigned id, unsigned value) { typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*WordMethod)(unsigned int, Gff4::TypeWord);

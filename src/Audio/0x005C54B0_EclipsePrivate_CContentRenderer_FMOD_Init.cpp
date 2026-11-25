@@ -6,7 +6,9 @@
 #include <fmod.hpp>
 #include <fmod_event.hpp>
 #include "ECBase/ECString.h"
-class ECLog { public: static void __cdecl Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...); };
+namespace ECLog {
+void __cdecl Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...);
+}
 namespace EngineServices { int Get(); void* GetLog(); }
 #include "Stub.h"
 void* F_CALLBACK FMODMemoryAllocCallback(unsigned int size, FMOD_MEMORY_TYPE type);

@@ -1,9 +1,8 @@
 // Candidate for 0x00811270 Animation::GetNeutralVector3. Check: python tools/daocheck.py <this file>
 
-class Animation {
-public:
-    static float* GetNeutralVector3();
-};
+namespace Animation {
+float* GetNeutralVector3();
+}
 
 // FUNCTION: 0x00811270
 float* Animation::GetNeutralVector3()

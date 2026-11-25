@@ -3,10 +3,9 @@ namespace ECBase {
 
 }
 
-class GraphicsStructures {
-public:
-    static int __cdecl ParseVertexElementType(void* typeName);
-};
+namespace GraphicsStructures {
+int __cdecl ParseVertexElementType(void* typeName);
+}
 
 // FUNCTION: 0x005B3C40
 int __cdecl GraphicsStructures::ParseVertexElementType(void* typeName)

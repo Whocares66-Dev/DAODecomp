@@ -17,10 +17,9 @@ struct Polygon {
     unsigned count;
 };
 
-class Geometry {
-public:
-    static bool PointInPolygon2D(float* point, void* polygon);
-};
+namespace Geometry {
+bool PointInPolygon2D(float* point, void* polygon);
+}
 
 class Vector3 {
 public:

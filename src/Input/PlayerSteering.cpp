@@ -2,7 +2,9 @@
 typedef unsigned long DWORD;
 class CCParty; class CCMovement; class CCModule; class CCArea;
 class Vector3 { public: float x,y,z; static float ToAngle(const Vector3&); static float* FromAngle(float*,float); static Vector3* Normalized(Vector3* __restrict,const Vector3*); static bool NotEquals(const Vector3*,const Vector3*); };
-class Angle { public: static float Wrap(float,float,float); };
+namespace Angle {
+float Wrap(float,float,float);
+}
 class Input { public: static Input* Get(); bool IsDown(int*); bool IsDown(const int&); float FloatValue(int*); int IntValue(const int&); };
 class CameraRig { public: unsigned char unk0; float unk4; float GetYawDegrees(); };
 class CClientExoApp { public: char pad0[0x100]; unsigned char worldClocksStopped; CameraRig* GetCamera(); CCCreature* GetControlledCreature(); CCModule* GetModule(); };

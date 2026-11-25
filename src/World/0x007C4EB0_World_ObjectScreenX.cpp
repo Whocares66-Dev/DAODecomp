@@ -61,10 +61,9 @@ struct WorldObject {
     float posZ;     // +0x128
 };
 
-class World {
-public:
-    static int __cdecl ObjectScreenX(WorldObject* object);
-};
+namespace World {
+int __cdecl ObjectScreenX(WorldObject* object);
+}
 
 // FUNCTION: 0x007C4EB0
 int __cdecl World::ObjectScreenX(WorldObject* object)

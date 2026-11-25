@@ -9,10 +9,8 @@ struct __declspec(align(16)) Vec4f {
 
 
 
-class GdaTables {
-public:
-    static bool __cdecl GetSyncPlacement(int table, int row, float* percentage, float* angleAttack, float* angleTarget, float* distance);
-};
+#include "GdaTables.h"
+
 
 class CAppearance {
 public:

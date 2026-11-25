@@ -7,7 +7,9 @@ namespace ECResMan { class ResMan { public: bool ReleaseRim(void*); }; ResMan* M
 static __forceinline bool ReleaseRimNamed(const ECBase::ECString& name) { return ECResMan::Manager()->ReleaseRim((void*)&name); }
 namespace Graphics { void SetMultiProcessorMode(bool); }
 namespace EngineServices { int Get(); void* GetLog(); }
-class ECLog { public: static void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...); };
+namespace ECLog {
+void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...);
+}
 #include "Stub.h"
 class CClientOptions { public: static void DestroyGlobals(); };
 void FUN_0042EBD0();

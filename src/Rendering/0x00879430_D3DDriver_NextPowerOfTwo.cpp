@@ -2,10 +2,9 @@
 
 #include <math.h>
 
-class D3DDriver {
-public:
-    static int NextPowerOfTwo(int n);
-};
+namespace D3DDriver {
+int NextPowerOfTwo(int n);
+}
 
 // FUNCTION: 0x00879430
 int D3DDriver::NextPowerOfTwo(int n)

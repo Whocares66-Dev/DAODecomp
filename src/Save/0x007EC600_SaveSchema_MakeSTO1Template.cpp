@@ -19,11 +19,10 @@ void __cdecl AddSaveFieldsToSchema(void* tmpl, unsigned int listLabel, unsigned 
 #include "CCObject.h"
 
 
-class SaveSchema {
-public:
-    static void AddObjectEventScriptField(void* builder, int unused);
-    static unsigned int __cdecl MakeSTO1Template(void* schema);
-};
+namespace SaveSchema {
+void AddObjectEventScriptField(void* builder, int unused);
+unsigned int __cdecl MakeSTO1Template(void* schema);
+}
 
 // FUNCTION: 0x007EC600
 unsigned int __cdecl SaveSchema::MakeSTO1Template(void* schema)

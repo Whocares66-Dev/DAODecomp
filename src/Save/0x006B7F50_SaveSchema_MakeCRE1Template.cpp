@@ -6,11 +6,10 @@
 #include "Gff4/Template.h"
 
 
-class SaveSchema {
-public:
-    static void __cdecl AddCRE1Fields(void* a, void* b);
-    static unsigned int __cdecl MakeCRE1Template(void* a);
-};
+namespace SaveSchema {
+void __cdecl AddCRE1Fields(void* a, void* b);
+unsigned int __cdecl MakeCRE1Template(void* a);
+}
 // FUNCTION: 0x006B7F50
 unsigned int __cdecl SaveSchema::MakeCRE1Template(void* a) {
     Gff4::Template t(0x31455243);

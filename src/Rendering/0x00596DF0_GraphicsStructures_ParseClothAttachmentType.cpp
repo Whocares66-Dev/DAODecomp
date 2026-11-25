@@ -3,10 +3,9 @@ namespace ECBase {
 
 }
 
-class GraphicsStructures {
-public:
-    static int __stdcall ParseClothAttachmentType(void* typeName);
-};
+namespace GraphicsStructures {
+int __stdcall ParseClothAttachmentType(void* typeName);
+}
 
 // FUNCTION: 0x00596DF0
 int __stdcall GraphicsStructures::ParseClothAttachmentType(void* typeName)

@@ -1,9 +1,8 @@
 #include <xmmintrin.h>
 
-class Animation {
-public:
-    static void __stdcall AccumulateWeightedVector3(void* accum, void* sample, float* totalWeight, float weight);
-};
+namespace Animation {
+void __stdcall AccumulateWeightedVector3(void* accum, void* sample, float* totalWeight, float weight);
+}
 
 struct __declspec(align(16)) Vec4f {
     float x;

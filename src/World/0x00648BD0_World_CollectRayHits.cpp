@@ -9,11 +9,10 @@ public:
     virtual void CollectHits(void* outHits, void* from, void* to, unsigned int mask, unsigned int zero, unsigned int flag);
 };
 
-class World {
-public:
-    static Scene* CurrentScene();
-    static void __stdcall CollectRayHits(void* outHits, void* from, void* to, unsigned int mask, unsigned int flag);
-};
+namespace World {
+Scene* CurrentScene();
+void __stdcall CollectRayHits(void* outHits, void* from, void* to, unsigned int mask, unsigned int flag);
+}
 
 // FUNCTION: 0x00648BD0
 void __stdcall World::CollectRayHits(void* outHits, void* from, void* to, unsigned int mask, unsigned int flag)

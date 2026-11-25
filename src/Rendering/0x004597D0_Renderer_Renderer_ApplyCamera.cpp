@@ -8,14 +8,11 @@ void SetCameraAndLodFactor(void* camera);
 }
 
 namespace Renderer {
-class Renderer {
-public:
-    static void __stdcall ApplyCamera(void* camera, void* viewState);
-};
+void __stdcall ApplyCamera(void* camera, void* viewState);
 }
 
 // FUNCTION: 0x004597D0
-void __stdcall Renderer::Renderer::ApplyCamera(void* camera, void* viewState)
+void __stdcall Renderer::ApplyCamera(void* camera, void* viewState)
 {
     ::Renderer::ICameraInternal* cam = (::Renderer::ICameraInternal*)camera;
     cam->ApplyViewport();

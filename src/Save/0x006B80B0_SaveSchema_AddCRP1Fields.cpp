@@ -10,11 +10,10 @@ public:
     static unsigned int __cdecl MakeAppearanceHeroTemplate(void* writer);
 };
 
-class SaveSchema {
-public:
-    static void __cdecl AddPartyCreatureFields(void* a, void* b);
-    static void __cdecl AddCRP1Fields(void* a, void* b);
-};
+namespace SaveSchema {
+void __cdecl AddPartyCreatureFields(void* a, void* b);
+void __cdecl AddCRP1Fields(void* a, void* b);
+}
 
 // FUNCTION: 0x006B80B0
 void __cdecl SaveSchema::AddCRP1Fields(void* a, void* b)

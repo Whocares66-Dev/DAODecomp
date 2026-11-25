@@ -8,10 +8,9 @@ namespace CurrentActionQueue {
 int __cdecl BuildSaveTemplate(void* builder);
 }
 
-class SaveSchema {
-public:
-    static void __cdecl AddCommandListAndActionQueueFields(Gff4::Template* builder, void* arg);
-};
+namespace SaveSchema {
+void __cdecl AddCommandListAndActionQueueFields(Gff4::Template* builder, void* arg);
+}
 
 // FUNCTION: 0x0069B7A0
 void __cdecl SaveSchema::AddCommandListAndActionQueueFields(Gff4::Template* builder, void* arg)

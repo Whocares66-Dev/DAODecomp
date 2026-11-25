@@ -3,10 +3,9 @@ public:
     static void __cdecl Release(void *name);
 };
 
-class FormPackage {
-public:
-    static char s_slots[1];
-};
+namespace FormPackage {
+extern char s_slots[1];
+}
 
 extern char DAT_00c06408[];
 

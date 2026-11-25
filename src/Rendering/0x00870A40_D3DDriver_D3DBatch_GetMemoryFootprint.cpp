@@ -19,9 +19,8 @@ struct U32List {
     unsigned* unk;
 };
 
-class D3DDriver {
-public:
-    class D3DBatch {
+namespace D3DDriver {
+class D3DBatch {
     public:
         // this points at the IMemoryFootprint view, object + 4
         char pad0[0x18];
@@ -34,7 +33,7 @@ public:
 
         void GetMemoryFootprint(int* bytes, int* other);
     };
-};
+}
 
 // FUNCTION: 0x00870A40
 void D3DDriver::D3DBatch::GetMemoryFootprint(int* bytes, int* other)

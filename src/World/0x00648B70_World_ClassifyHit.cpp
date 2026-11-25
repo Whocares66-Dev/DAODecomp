@@ -1,7 +1,6 @@
 #include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
-class World {
-public:
-    class __declspec(align(16)) HitResult {
+namespace World {
+class __declspec(align(16)) HitResult {
     public:
         float unk0, unk4, unk8;
         int unkC, unk10, unk14;
@@ -10,8 +9,8 @@ public:
         int unk20[4];
         HitResult();
     };
-    static void __stdcall ClassifyHit(HitResult*, Math::CollisionOutputParameter*);
-};
+void __stdcall ClassifyHit(HitResult*, Math::CollisionOutputParameter*);
+}
 __forceinline bool bit(unsigned int f, unsigned int n) { return ((f >> n) & 1) ? true : false; }
 // FUNCTION: 0x00648B70
 void __stdcall World::ClassifyHit(HitResult* out, Math::CollisionOutputParameter* hit)

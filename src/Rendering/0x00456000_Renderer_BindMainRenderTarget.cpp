@@ -35,17 +35,15 @@ public:
 
 }
 
-class Renderer {
-public:
-    class RenderTarget {
+namespace Renderer {
+class RenderTarget {
     public:
         int pad0[0x10 / 4];
         int handle;   // 0x10
     };
-
-    static void SetRenderTarget(void* target, int slot);
-    static void BindMainRenderTarget(unsigned char flag);
-};
+void SetRenderTarget(void* target, int slot);
+void BindMainRenderTarget(unsigned char flag);
+}
 
 extern Renderer::RenderTarget* g_mainRenderTarget;
 

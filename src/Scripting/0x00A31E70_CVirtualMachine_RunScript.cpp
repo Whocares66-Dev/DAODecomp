@@ -8,10 +8,9 @@ namespace Stub {
 void NoOp(int);
 }
 
-class Clock {
-public:
-    static unsigned __int64 Microseconds();
-};
+namespace Clock {
+unsigned __int64 Microseconds();
+}
 
 #include "CVirtualMachineCmdImplementer.h"
 

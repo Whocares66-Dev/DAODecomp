@@ -9,12 +9,11 @@ public:
 }
 __declspec(align(16)) struct Vec4 { float x,y,z,w; };
 extern int g_primitiveSegments;
-class GraphicsStructures {
-public:
- static Multithreading::SynchSafePointer<int> __cdecl CreatePrimitiveMesh(int, float*, int, unsigned short*, int);
- static void __cdecl BuildCircleVertices(const float*, float, int, float*);
- static Multithreading::SynchSafePointer<int> __cdecl CreateConeMesh();
-};
+namespace GraphicsStructures {
+Multithreading::SynchSafePointer<int> __cdecl CreatePrimitiveMesh(int, float*, int, unsigned short*, int);
+void __cdecl BuildCircleVertices(const float*, float, int, float*);
+Multithreading::SynchSafePointer<int> __cdecl CreateConeMesh();
+}
 #pragma optimize("y", off)
 // FUNCTION: 0x00558B20
 Multithreading::SynchSafePointer<int> __cdecl GraphicsStructures::CreateConeMesh()

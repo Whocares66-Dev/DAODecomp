@@ -1,6 +1,8 @@
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 
-struct Angle { static float Wrap(float angle, float lo, float hi); };
+namespace Angle {
+float Wrap(float angle, float lo, float hi);
+}
 extern float DAT_00AF14D0;
 extern float DAT_00B10810;
 extern double DAT_00AF0E50;

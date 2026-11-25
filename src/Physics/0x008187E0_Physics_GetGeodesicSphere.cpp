@@ -8,10 +8,9 @@ public:
     int unk4;
 };
 
-class Physics {
-public:
-    static GeodesicSphere* GetGeodesicSphere();
-};
+namespace Physics {
+GeodesicSphere* GetGeodesicSphere();
+}
 
 // FUNCTION: 0x008187E0
 GeodesicSphere* Physics::GetGeodesicSphere()

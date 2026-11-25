@@ -16,10 +16,9 @@ public:
 
 extern int DAT_00b06afc[5];
 
-class Clock {
-public:
-    static unsigned __int64 Microseconds();
-};
+namespace Clock {
+unsigned __int64 Microseconds();
+}
 
 class LevelList {
 public:

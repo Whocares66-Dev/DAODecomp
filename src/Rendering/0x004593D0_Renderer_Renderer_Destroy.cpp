@@ -1,8 +1,5 @@
 namespace Renderer {
-class Renderer {
-public:
-    static void Destroy(void* obj);
-};
+void Destroy(void* obj);
 }
 
 class RenderObject {
@@ -27,7 +24,7 @@ public:
 };
 
 // FUNCTION: 0x004593D0
-void Renderer::Renderer::Destroy(void* obj)
+void Renderer::Destroy(void* obj)
 {
     if (obj != 0) {
         static_cast<RenderObject*>(obj)->vfn16(1);

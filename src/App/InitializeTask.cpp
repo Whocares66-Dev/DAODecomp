@@ -34,7 +34,10 @@ public:
 
 class ECLog { public: static void Log(ECLog*, const wchar_t*, int, unsigned short, const wchar_t*, ...); };
 
-class EngineServices { public: static int Get(); static ECLog* GetLog(); };
+namespace EngineServices {
+int Get();
+ECLog* GetLog();
+}
 
 Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1) {}
 

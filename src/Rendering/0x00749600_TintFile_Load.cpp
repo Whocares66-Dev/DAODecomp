@@ -24,10 +24,9 @@ public:
     Math::VectorUA4f fac;
 };
 
-class GraphicsStructures {
-public:
-    static void* __cdecl GetZeroVector4(void);
-};
+namespace GraphicsStructures {
+void* __cdecl GetZeroVector4(void);
+}
 
 extern int DAT_00AF046C;
 

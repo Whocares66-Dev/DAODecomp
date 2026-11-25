@@ -23,10 +23,9 @@ extern unsigned char g_lowEndHardwareMode;
 
 void SetGraphicsDetailLevel(int level);
 
-class Renderer {
-public:
-    static void SetLowEndHardwareMode(bool low_end);
-};
+namespace Renderer {
+void SetLowEndHardwareMode(bool low_end);
+}
 
 // FUNCTION: 0x004591C0
 void Renderer::SetLowEndHardwareMode(bool low_end)

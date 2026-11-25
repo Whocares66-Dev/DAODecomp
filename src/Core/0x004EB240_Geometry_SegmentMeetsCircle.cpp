@@ -11,11 +11,10 @@ static __forceinline float LenSq2D(const __m128& v)
     return v.m128_f32[0] * v.m128_f32[0] + v.m128_f32[1] * v.m128_f32[1] + dz * dz;
 }
 
-class Geometry {
-public:
-    static bool FootOnSegment(const Vec4f* p, const Vec4f* a, const Vec4f* b, float* t);
-    static bool SegmentMeetsCircle(const Vec4f* a, const Vec4f* b, const Vec4f* c, float r);
-};
+namespace Geometry {
+bool FootOnSegment(const Vec4f* p, const Vec4f* a, const Vec4f* b, float* t);
+bool SegmentMeetsCircle(const Vec4f* a, const Vec4f* b, const Vec4f* c, float r);
+}
 
 // FUNCTION: 0x004EB240
 bool Geometry::SegmentMeetsCircle(const Vec4f* a, const Vec4f* b, const Vec4f* c, float r)

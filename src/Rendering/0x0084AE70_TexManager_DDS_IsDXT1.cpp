@@ -1,9 +1,9 @@
 // Candidate for 0x0084AE70 TexManager::DDS::IsDXT1.
 
 namespace TexManager {
-struct DDS {
-    static bool IsDXT1(const void* ddspf);
-};
+namespace DDS {
+bool IsDXT1(const void* ddspf);
+}
 }
 
 // FUNCTION: 0x0084AE70

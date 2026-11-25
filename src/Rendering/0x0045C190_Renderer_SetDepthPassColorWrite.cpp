@@ -5,10 +5,9 @@
 
 extern unsigned char g_depthPassColorWrite;
 
-class Renderer {
-public:
-    static void __cdecl SetDepthPassColorWrite(unsigned char enable);
-};
+namespace Renderer {
+void __cdecl SetDepthPassColorWrite(unsigned char enable);
+}
 
 // FUNCTION: 0x0045C190
 void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)

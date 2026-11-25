@@ -43,12 +43,17 @@ public:
 namespace Renderer {
 class FrameBufferEffect { public: void AddResource(void*); void AddStage(unsigned); };
 void* __cdecl CreateFrameBufferResource(const wchar_t*, int);
-class ShadowMaps { public:
- struct Partition { char pad[0x6a0]; FBRenderTargetResource* resource; int pad6a4; FrameBufferStage* stage; char pad6ac[0x18]; FBIAssignFloat32* horizontal; FBIAssignFloat32* vertical; int pad6cc; };
- struct PartitionDescription { float range; unsigned mapSize; int format; };
- static Partition* s_partitions; static unsigned s_partitionCount; static FrameBufferEffect* s_effect; static FBRenderTargetResource* s_temporaryTarget; static int s_mapSize,s_mapFormat; static PartitionDescription* s_partitionDescriptions;
- static void CreateBlurFilters();
-};
+namespace ShadowMaps {
+struct Partition { char pad[0x6a0]; FBRenderTargetResource* resource; int pad6a4; FrameBufferStage* stage; char pad6ac[0x18]; FBIAssignFloat32* horizontal; FBIAssignFloat32* vertical; int pad6cc; };
+struct PartitionDescription { float range; unsigned mapSize; int format; };
+extern Partition* s_partitions;
+extern unsigned s_partitionCount;
+extern FrameBufferEffect* s_effect;
+extern FBRenderTargetResource* s_temporaryTarget;
+extern int s_mapSize,s_mapFormat;
+extern PartitionDescription* s_partitionDescriptions;
+void CreateBlurFilters();
+}
 }
 // FUNCTION: 0x00454510
 void Renderer::ShadowMaps::CreateBlurFilters() {

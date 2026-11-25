@@ -28,12 +28,11 @@ public:
     void SetKey(const ECBase::ECString&, InputWord*, int, bool);
 };
 }
-class Input {
-public:
-    static void ResetKeys();
-    static void SetDefaultKeyBindings();
-    static void SetPerformActionKeys();
-};
+namespace Input {
+void ResetKeys();
+void SetDefaultKeyBindings();
+void SetPerformActionKeys();
+}
 // FUNCTION: 0x006EA9F0
 void Input::ResetKeys() {
     Eclipse::GroupedInputMappings* mappings = Eclipse::GroupedInputMappings::Get();

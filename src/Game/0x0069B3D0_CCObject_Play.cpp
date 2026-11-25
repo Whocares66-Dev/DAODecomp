@@ -2,11 +2,8 @@
 #include <stdlib.h>
 
 
-class GdaTables {
-public:
-    static unsigned char __cdecl AnimTypeHasFlag(unsigned int animId, unsigned int mask);
-    static int __cdecl GetAnimReplacement(int animId);
-};
+#include "GdaTables.h"
+
 
 class CCCreature {
 public:

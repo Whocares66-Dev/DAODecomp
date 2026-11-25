@@ -10,8 +10,9 @@ namespace SmartData { template<class T> class Attribute { public: int pad0[3];
     unsigned char GetByte_0xC();
     };
     }
-class Clock { public: static unsigned __int64 Microseconds();
-    };
+namespace Clock {
+unsigned __int64 Microseconds();
+}
 class GameMode { public:
 virtual void vf0();
 virtual void vf1();

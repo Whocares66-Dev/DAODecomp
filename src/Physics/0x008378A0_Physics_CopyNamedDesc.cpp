@@ -1,8 +1,7 @@
 
-class Physics {
-public:
-    static void* __cdecl CopyNamedDesc(void* __restrict dst, const void* src);
-};
+namespace Physics {
+void* __cdecl CopyNamedDesc(void* __restrict dst, const void* src);
+}
 
 // FUNCTION: 0x008378A0
 void* __cdecl Physics::CopyNamedDesc(void* __restrict dst, const void* src)

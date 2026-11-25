@@ -24,11 +24,10 @@ void __cdecl AddSaveFieldsToSchema(void* tmpl, unsigned int listLabel, unsigned 
 #include "CCObject.h"
 
 
-class SaveSchema {
-public:
-    static void AddObjectEventScriptField(void* builder, int unused);
-    static unsigned int __cdecl MakeAOE1Template(void* schema);
-};
+namespace SaveSchema {
+void AddObjectEventScriptField(void* builder, int unused);
+unsigned int __cdecl MakeAOE1Template(void* schema);
+}
 
 // FUNCTION: 0x007E6630
 unsigned int __cdecl SaveSchema::MakeAOE1Template(void* schema)

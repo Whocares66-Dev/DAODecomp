@@ -4,10 +4,9 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-class SaveSchema {
-public:
-    static void AddObjectNameField(void* builder);
-};
+namespace SaveSchema {
+void AddObjectNameField(void* builder);
+}
 
 // FUNCTION: 0x0069B7F0
 void SaveSchema::AddObjectNameField(void* builder)

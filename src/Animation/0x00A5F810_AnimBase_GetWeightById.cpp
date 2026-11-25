@@ -1,7 +1,5 @@
-class GdaTables {
-public:
-    static void* GetAnimName(int animId, unsigned char* found);
-};
+#include "GdaTables.h"
+
 
 #include "AnimBase.h"
 

@@ -43,10 +43,9 @@ extern bool g_frameEffectsEnabled;
 void __cdecl SetTextureQuality(int level);
 void __cdecl SetGraphicsDetailLevel(int level);
 
-class Renderer {
-public:
-    static void __cdecl AutoDetectVideoSettings();
-};
+namespace Renderer {
+void __cdecl AutoDetectVideoSettings();
+}
 
 // FUNCTION: 0x004590B0
 void __cdecl Renderer::AutoDetectVideoSettings()

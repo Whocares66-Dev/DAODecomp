@@ -19,14 +19,11 @@ __declspec(align(16)) struct Vec4 {
 };
 
 namespace GraphicsStructures {
-class GraphicsStructures {
-public:
-    static bool __stdcall ReadNodeBoundingBox(Gff4::StructReader* reader, Multithreading::SynchSafePointer<ObjectNode> nodePtr);
-};
+bool __stdcall ReadNodeBoundingBox(Gff4::StructReader* reader, Multithreading::SynchSafePointer<ObjectNode> nodePtr);
 }
 
 // FUNCTION: 0x0058D2F0
-bool __stdcall GraphicsStructures::GraphicsStructures::ReadNodeBoundingBox(Gff4::StructReader* reader, Multithreading::SynchSafePointer<ObjectNode> nodePtr)
+bool __stdcall GraphicsStructures::ReadNodeBoundingBox(Gff4::StructReader* reader, Multithreading::SynchSafePointer<ObjectNode> nodePtr)
 {
     Gff4::StructReader* sr = reader;
     Vec4F view;

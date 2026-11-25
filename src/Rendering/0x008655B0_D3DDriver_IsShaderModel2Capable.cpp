@@ -1,6 +1,5 @@
-class D3DDriver {
-public:
-    struct Adapter {
+namespace D3DDriver {
+struct Adapter {
         int field0;                 // +0x00
         int field4;                 // +0x04
         char pad8[0xbc];            // +0x08
@@ -10,13 +9,11 @@ public:
         char padd0[0x48];           // +0xd0
         int field118;               // +0x118
     };
-
-    struct Interface {
+struct Interface {
         void** vtbl;
     };
-
-    static bool __stdcall IsShaderModel2Capable(Interface* d3d, Adapter* a2, int a3, int a4, int a5);
-};
+bool __stdcall IsShaderModel2Capable(Interface* d3d, Adapter* a2, int a3, int a4, int a5);
+}
 
 typedef int (__stdcall *CheckDeviceFormatFn)(void* self, int a, int b, int c, unsigned d, int e, int f);
 
