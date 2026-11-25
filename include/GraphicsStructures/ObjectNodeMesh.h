@@ -33,6 +33,10 @@ public:
     virtual void SetFlagBit4(unsigned char);                      // 0x0055AA50
     virtual void* GetBoundingSphere();                            // 0x00559EA0
     virtual unsigned char GetWorldBoundingSphere(Math::Sphere*);  // 0x0055A6D0
+    virtual int GetMeshChunkFlag_0x1D0();                               // slot 33, 0x0055A370
+    virtual void* GetBounds();                                    // slot 34, 0x0055A390
+    virtual unsigned char GetByte1C9();                           // slot 35, 0x0055B460
+    virtual unsigned char GetByte1CA();                           // slot 36, 0x0055B470
 
     int ptr1B0;                                // +0x1B0 (deferred-deleted by ~ObjectNodeMesh)
     unsigned short word1B4;                    // +0x1B4
