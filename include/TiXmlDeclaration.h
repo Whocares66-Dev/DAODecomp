@@ -23,7 +23,7 @@ public:
     virtual void vf38();  // slot 14
     virtual TiXmlNode* Clone();  // slot 15, 0x004B7040
     virtual void Accept();  // slot 16, 0x004B5840
-    virtual void Print(int);  // slot 17, 0x004B6890: the string-output overload of Print (0x004B6870 is slot 1), declared only here
+    virtual void vf44();  // slot 17, 0x004B6890, library name TiXmlDeclaration::Print (the string-output overload; cl groups a declared overload with slot 1, so it keeps a vfNN name)
     void CopyTo(TiXmlDeclaration* target);  // 0x004B69E0
     TiXmlString version;     // +0x2C (ctors 0x004B67A0 and 0x004B6C30 point all three at the empty rep 0x00C2B574)
     TiXmlString encoding;    // +0x30
