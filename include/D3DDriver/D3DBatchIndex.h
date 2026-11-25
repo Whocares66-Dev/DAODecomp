@@ -18,7 +18,7 @@ public:
     virtual void vf28();  // override slot 10, 0x0089AFA0
     virtual int GetResourceContext();  // override slot 11, 0x004FE900
     virtual void vf34();  // override slot 13, 0x0089AF90
-    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally* tally);  // override slot 14, 0x00870F20
+    // slot 14 CollectResourceFootprint(Graphics::MemoryFootprintTally*), 0x00870F20: Graphics::Batch declares slot 14 only as an unnamed pure virtual, so it is not redeclared here
     virtual void Draw(D3DStateCache* cache, unsigned a2, unsigned a3, unsigned a4, unsigned a5);  // override slot 15, 0x00870DE0
     // virtual ~D3DBatchIndex();  // override slot 0 of the table at +4, 0x00871000 (not declared: secondary table)
     // virtual void GetMemoryFootprint(int*, int*);  // override slot 1 of the table at +4, 0x00870F00 (not declared: secondary table)

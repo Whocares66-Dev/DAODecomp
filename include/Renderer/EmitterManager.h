@@ -13,7 +13,7 @@ namespace Renderer {
 class EmitterManager : public Graphics::ISceneSubManager {
 public:
     virtual ~EmitterManager();  // override slot 0, 0x0046D960
-    virtual void Update(void* unused1, void* unused2);  // override slot 3, 0x0046E040
+    virtual void BeginUpdate(void* unused1, void* unused2);  // override slot 3, 0x0046E040
     virtual void WaitForUpdate();  // override slot 4, 0x0046D450
     virtual void AddObject(void* object);  // override slot 5, 0x0046DE10
     virtual void RemoveObject(void* object);  // override slot 7, 0x0046DF50
