@@ -61,7 +61,11 @@ def gave_up():
     return out
 
 
-SET_ASIDE = ('LTCG', 'name problem', 'compiler-generated', 'tool problem')
+# triage reasons that hold a function back: a name problem (the bytes match; a rename for the address library) and a
+# tool problem (the checker first). Not 'LTCG': no unit was compiled /GL (dev/2026-11-24-gl-subset.md); such a function
+# needs its partner's body in its own file (AGENTS.md). Not triage's 'compiler-generated': the 30 so marked are real code
+# (EclipseGame::Initialize ...); compiler output is recognised from the code instead (candidates()).
+SET_ASIDE = ('name problem', 'tool problem')
 
 
 def set_aside():
@@ -83,7 +87,7 @@ def set_aside():
             reason = str(json.loads(p.read_text(encoding='utf-8')).get('reason', ''))
         except (OSError, ValueError):
             continue
-        if any(reason.startswith(k) or k + ':' in reason or k == 'LTCG' and 'LTCG' in reason for k in SET_ASIDE):
+        if any(reason.startswith(k) or k + ':' in reason for k in SET_ASIDE):
             out.add(a)
     return out
 
