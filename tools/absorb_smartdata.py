@@ -76,9 +76,15 @@ def strip_namespace_blocks(t, names=('SmartData',)):
 ECBASE_STANDINS = {'ECHashMap', 'ECHashParams', 'ECDynArray'}
 
 
-def strip_ecbase_standins(t):
-    """remove top-level `namespace ECBase { ... }` blocks that only declare what the real SmartData headers bring in"""
-    pat = re.compile(r'^namespace\s+ECBase\s*\{', re.M)
+def strip_ecbase_standins(t, std=True):
+    """remove the private stand-ins for what the real headers bring in: `namespace ECBase { ... }` blocks that only
+    declare ECHashMap/ECHashParams/ECDynArray, and `namespace std { ... }` blocks that only declare vector or list"""
+    t = strip_standin_blocks(t, 'ECBase', ECBASE_STANDINS)
+    return strip_standin_blocks(t, 'std', {'vector', 'list'}) if std else t
+
+
+def strip_standin_blocks(t, ns, allowed):
+    pat = re.compile(r'^namespace\s+%s\s*\{' % ns, re.M)
     out, i = '', 0
     while True:
         m = pat.search(t, i)
@@ -89,7 +95,7 @@ def strip_ecbase_standins(t):
             return out + t[i:]
         blk = t[m.start():e + 1]
         names = set(re.findall(r'\b(?:class|struct)\s+(\w+)', re.sub(r'template\s*<[^>]*>', '', blk)))
-        out += t[i:m.start()] + ('' if names and names <= ECBASE_STANDINS else blk)
+        out += t[i:m.start()] + ('' if names and names <= allowed else blk)
         i = e + 1
 
 
@@ -253,7 +259,9 @@ def attr_args_from_exe(path):
 
 
 def build_strip(t, variant, args=None):
-    out = strip_ecbase_standins(strip_namespace_blocks(t))
+    keepstd = variant.endswith('+keepstd')
+    variant = variant.replace('+keepstd', '')
+    out = strip_ecbase_standins(strip_namespace_blocks(t), not keepstd)
     fw = ''
     if variant == 'retype':
         if not args:
@@ -266,17 +274,34 @@ def build_strip(t, variant, args=None):
         fw = forward_decls(args[0], out) + includes_for(args[0])
     elif out == t:
         return None
+    return fw + needed_includes(out) + out.lstrip('\n'), 'strip'
+
+
+# names the stripped private views stood in for: header each real one comes from
+HEADER_OF = {'SmartObject': 'SmartData/SmartObject.h', 'TokenManager': 'SmartData/TokenManager.h',
+             'TokenPath': 'SmartData/TokenPath.h', 'NullAttribute': 'SmartData/NullAttribute.h',
+             'ECDynArray': 'ECBase/ECDynArray.h', 'ECString': 'ECBase/ECString.h',
+             'MemberIterator': 'SmartData/MemberIterator.h', 'TokenStringNotifier': 'SmartData/TokenStringNotifier.h',
+             'TokenStringReplacer': 'SmartData/TokenStringReplacer.h'}
+
+
+def needed_includes(out):
+    """the real SmartData headers, and the header of every name from HEADER_OF the file uses without defining"""
     inc = '#include "SmartData/Attribute.h"\n'
-    if 'SmartObject' in out:
-        inc += '#include "SmartData/SmartObject.h"\n'
-    return fw + inc + out.lstrip('\n'), 'strip'
+    for name, hdr in HEADER_OF.items():
+        if not re.search(r'\b' + name + r'\b', out):
+            continue
+        if re.search(r'\b(class|struct)\s+' + name + r'\s*(:[^;{]*)?\{', out) or ('"%s"' % hdr) in out:
+            continue
+        inc += '#include "%s"\n' % hdr
+    return inc
 
 
 STRATEGIES = {  # name -> (builder, variants tried in turn)
     'ctor': (build_attr, ('value', 'copy', 'copyv')),
     'dtor': (build_attr, ('dtor',)),
     'lookup': (build_lookup, ('x',)),
-    'strip': (build_strip, ('x', 'retype')),
+    'strip': (build_strip, ('x', 'retype', 'x+keepstd', 'retype+keepstd')),
 }
 
 
@@ -308,10 +333,12 @@ def absorb(path, only, dry, tmp):
             continue
         builder, variants = STRATEGIES[name]
         for v in variants:
-            if v == 'retype':
+            if v.startswith('retype'):
                 r = builder(t, v, attr_args_from_exe(path))
             else:
                 r = builder(t, 'value' if v == 'dtor' else v)
+            if r is None and name == 'strip':
+                continue
             if r is None or (name in ('ctor', 'dtor') and r[1] != name):
                 break
             out = r[0].replace('\n', '\r\n')
