@@ -14,7 +14,6 @@ virtual void vf1C();
     virtual void GetClearColor();
     virtual void vf20();
     virtual void vf24();
-    virtual void vf28();
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
     int unk4;
