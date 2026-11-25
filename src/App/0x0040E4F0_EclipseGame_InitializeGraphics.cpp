@@ -77,69 +77,10 @@ public:
 };
 }
 
-class IGraphicsInternal {
-public:
-    virtual void EnableGameRendering();
-    virtual bool StartRenderer(unsigned int a, unsigned int b, unsigned int c, bool d, bool e, int f);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void GetFrequency();
-    virtual void GetDword_0x50();
-    virtual void vf44();
-    virtual void IsFullScreen();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void SetFlag_BF7B74(unsigned char flag);
-    virtual void SetSimplePixelShaders(unsigned char flag);
-    virtual void SetFrameEffectsEnabled(unsigned char flag);
-    virtual void vfAC();
-    virtual void SetFlag_0xC7(unsigned char flag);
-    virtual void SetIgnoreVoicePosition(unsigned char flag);
-    virtual void SetString_0xD0(std::wstring* name);
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0();
-    virtual void SetClearColor(float* v);
-};
+#include "Eclipse/IGraphicsInternal.h"
 
-extern IGraphicsInternal* g_graphics;
+
+extern Eclipse::IGraphicsInternal* g_graphics;
 namespace Multithreading { unsigned int GetCurrentThreadId(); }
 extern unsigned int g_graphicsThreadId;
 
@@ -221,7 +162,7 @@ bool EclipseGame::InitializeGraphics()
     if (cVar2 == 1) {
         g_graphics->EnableGameRendering();
         g_graphics->GetFrequency();
-        g_graphics->GetDword_0x50();
+        g_graphics->vf40();
         g_graphics->IsFullScreen();
         b30 = (EngineServices::Get()->GetByte_0xE4() == 0);
         opts = g_ClientOptions;
@@ -249,8 +190,8 @@ bool EclipseGame::InitializeGraphics()
         uVar3 = opts->f6e4.GetByte_0xC();
         g_graphics->SetFlag_0xC7(uVar3);
         std::wstring name(*(std::wstring*)opts->f734.GetAddress_0xC());
-        g_graphics->SetString_0xD0(&name);
-        IGraphicsInternal* gfx = g_graphics;
+        g_graphics->SetString_0xD0(reinterpret_cast<const ECBase::ECString&>(name));
+        Eclipse::IGraphicsInternal* gfx = g_graphics;
         uVar5 = platform->GetDword_0x48();
         cVar2 = gfx->StartRenderer(uVar5, iStack44, iVar6, d410, b30, 0);
         if (f198 != 0) {

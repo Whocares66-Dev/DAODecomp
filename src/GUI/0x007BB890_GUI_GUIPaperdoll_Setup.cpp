@@ -49,45 +49,7 @@ public:
     float yaw, pitch, roll;
 };
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    virtual void EnableGameRendering();
-    virtual void StartRenderer();
-    virtual void ChangeDisplayMode();
-    virtual void StopRenderer();
-    virtual void DestroyRegisteredObjects();
-    virtual void ApplyLightQuality();
-    virtual void AddFrameBufferEffect(void* effect);
-    virtual void RemoveFrameBufferEffect(void* effect);
-    virtual void SetCurrentScene(void* scene);
-    virtual void* GetCurrentScene();
-    virtual void SetPlayerPosition();
-    virtual void* CreateSceneCamera(void* name);
-    virtual void vf30();
-    virtual Graphics::ISceneInstance* CreateScene();
-    virtual void DestroyScene(void* scene);
-    virtual int GetFrequency();
-    virtual void vf40();
-    virtual void SetWindowSize(int width, int height);
-    virtual bool IsFullScreen();
-    virtual void RequestRendererReload();
-    virtual void UpdateFrame();
-    virtual void RenderFrame();
-    virtual void EndFrame();
-    virtual void PresentRect();
-    virtual void vf60();
-    virtual void AdvanceApplicationTime(float dt);
-    virtual void SetSceneTime(double time);
-    virtual void SetApplicationTimePaused(bool paused);
-    virtual void RegisterObject();
-    virtual void UnregisterObject();
-    virtual void CreateDebugBox();
-    virtual void CreateDebugMesh();
-    virtual Graphics::IBaseObject* CreateModelNode(const ECBase::ECString& resource, const ECBase::ECString& name, int, int, int);
-    void AddOffscreenScene(Graphics::ISceneInstance* value);
-};
-}
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 class SharedCharacterStage {
