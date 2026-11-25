@@ -129,10 +129,8 @@ public:
     void Deactivate(int* slot, void* name);
 };
 
-class CVirtualMachine {
-public:
-    void RunScript(ECBase::ECString* script, int a, int b, int c);
-};
+#include "CVirtualMachine.h"
+
 
 extern GfxDevice* g_graphics;
 extern CClientExoApp* g_clientExoApp;

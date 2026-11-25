@@ -22,12 +22,8 @@ public:
     virtual AnimBase* GetAnimation();
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    int pad0[0x96];
-    unsigned char unk258;
-};
+#include "EclipseGame.h"
+
 
 class GameModeController {
 public:
@@ -47,7 +43,7 @@ extern CClientExoApp* g_clientExoApp;
 unsigned char CCObject::SetModelLodLevel(int level)
 {
     unsigned char result = 0;
-    if (EclipseGame::Get()->unk258)
+    if (EclipseGame::Get()->f258)
         level = 0;
     AnimBase* anim = GetAnimation();
     if (anim)

@@ -21,11 +21,8 @@ public:
     void SendOnlineTelemetry(unsigned int a, unsigned int b, ECBase::ECString* c, int d);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class Stub {
 public:

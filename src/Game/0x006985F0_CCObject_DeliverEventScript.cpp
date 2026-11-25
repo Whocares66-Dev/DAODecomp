@@ -13,10 +13,8 @@ template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size(
 
 #include <CGameObject.h>
 
-class CVirtualMachine {
-public:
-    void RunScript(ECBase::ECString* name, unsigned int obj, int flag, int type);
-};
+#include "CVirtualMachine.h"
+
 extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {

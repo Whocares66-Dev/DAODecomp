@@ -5,14 +5,8 @@ struct Vector3 {
     float x, y, z;
 };
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    CDataArrays(const CDataArrays& other);
-    Vector3* GetVector(unsigned int index);
-    void SetVector(unsigned int index, Math::Vector4f* value);
-};
+#include "CDataArrays.h"
+
 
 class CCObject {
 public:

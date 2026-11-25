@@ -1,7 +1,5 @@
-class CCObject {
-public:
-    void SetFade(float alpha, bool flag);
-};
+#include "CCObject.h"
+
 
 class GameModeDialog {
 public:

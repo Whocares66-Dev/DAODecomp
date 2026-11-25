@@ -9,10 +9,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCObject {
-public:
-    void UnregisterEventListener(unsigned int listenerId, int eventType);
-};
+#include "CCObject.h"
+
 
 #include "CCArea.h"
 

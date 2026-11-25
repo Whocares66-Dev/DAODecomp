@@ -2,11 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    void SetObject(unsigned int index, int obj);
-};
+#include "CDataArrays.h"
+
 
 
 

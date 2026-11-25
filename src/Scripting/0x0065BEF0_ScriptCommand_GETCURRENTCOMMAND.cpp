@@ -9,10 +9,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCObject {
-public:
-    int GetCurrentCommand();
-};
+#include "CCObject.h"
+
 
 
 

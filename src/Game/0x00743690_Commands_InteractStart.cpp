@@ -7,18 +7,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    CDataArrays(const CDataArrays& other);
-    int GetFlag(unsigned int index);
-    int GetInteger(unsigned int index);
-    int GetObject(unsigned int index);
-    void SetFloat(unsigned int index, float value);
-    void SetVector(unsigned int index, Math::Vector4f* value);
-    void SetObject(unsigned int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CCObject {
 public:

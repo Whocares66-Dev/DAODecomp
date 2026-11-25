@@ -1,16 +1,12 @@
 // Candidate for 0x007A01A0 EffectsManager::ApplyInteractiveMarker.
 
-class CDataArrays {
-public:
-    void SetInteger(int index, int value);
-};
+#include "CDataArrays.h"
+
 
 #include "Stub.h"
 
-class CClientOptions {
-public:
-    char pad0[0x1D8];
-};
+#include "CClientOptions.h"
+
 
 extern CClientOptions* g_ClientOptions;
 

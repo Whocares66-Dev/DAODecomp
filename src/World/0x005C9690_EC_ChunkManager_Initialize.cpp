@@ -9,12 +9,8 @@ public:
 };
 }
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    char pad0[0x258];
-    unsigned char field258;
-};
+#include "EclipseGame.h"
+
 
 namespace SpeedTree {
 void __cdecl SetAllocator();
@@ -71,7 +67,7 @@ EC::ChunkManager* EC::ChunkManager::s_instance;
 void EC::ChunkManager::Initialize(Graphics::ISceneInstance* scene)
 {
     EclipseGame* game = EclipseGame::Get();
-    unsigned char b = game->field258;
+    unsigned char b = game->f258;
     field561 = b;
     scene4E0 = scene;
     s_instance = this;

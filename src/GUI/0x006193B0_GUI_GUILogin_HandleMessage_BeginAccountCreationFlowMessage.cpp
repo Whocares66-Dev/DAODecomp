@@ -6,11 +6,8 @@ public:
     void BeginAccountCreationFlow();
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 namespace GUI {
 class GUILogin {

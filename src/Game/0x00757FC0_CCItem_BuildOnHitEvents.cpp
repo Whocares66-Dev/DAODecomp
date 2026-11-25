@@ -54,12 +54,8 @@ public:
 typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> RuneSlots;
 typedef SmartData::Attribute<ECBase::ECDynArray<AttrInt>, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> Properties;
 
-class CDataArrays {
-public:
-    int pad[8];
-    void SetObject(int index, unsigned int value);
-    void SetInteger(int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent : public CDataArrays {
 public:

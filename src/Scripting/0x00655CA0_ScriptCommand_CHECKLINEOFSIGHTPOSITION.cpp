@@ -14,10 +14,8 @@ struct __declspec(align(16)) Vec3 {
 #include "CCArea.h"
 
 
-class CCObject {
-public:
-    CCArea* Area();
-};
+#include "CCObject.h"
+
 
 
 

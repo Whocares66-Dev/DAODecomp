@@ -20,12 +20,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    float GetFloat(unsigned int index);
-    int GetObject(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 class CCObject {
 public:

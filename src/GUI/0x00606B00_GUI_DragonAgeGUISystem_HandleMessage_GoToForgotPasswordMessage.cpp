@@ -9,11 +9,8 @@ public:
 // the callee takes its object in ecx and 0x1c bytes of stack (the url)
 void __fastcall OpenWebPage(OnlineFeatures* self, ECBase::ECString url);
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 namespace GUI {
 class DragonAgeGUISystem {

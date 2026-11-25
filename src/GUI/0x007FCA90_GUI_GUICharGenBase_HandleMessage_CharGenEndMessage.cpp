@@ -127,11 +127,8 @@ class OnlineFeatures {
 public:
     void SendOnlineTelemetry(unsigned a, unsigned b, const std::wstring& s, int d);
 };
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class CCCreature;
 class CClientExoApp {

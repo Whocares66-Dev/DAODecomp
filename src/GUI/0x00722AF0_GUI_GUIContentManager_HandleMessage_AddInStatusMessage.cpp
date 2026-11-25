@@ -10,11 +10,8 @@ public:
     bool IsEnabled(void* uid);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    AddInsManager* GetAddInManager();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00722AF0
 bool GUI::GUIContentManager::HandleMessage_AddInStatusMessage(int param_1)

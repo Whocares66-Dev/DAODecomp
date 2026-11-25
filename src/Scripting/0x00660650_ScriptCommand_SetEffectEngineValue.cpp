@@ -13,13 +13,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    void SetInteger(unsigned int index, int value);
-    void SetFloat(unsigned int index, float value);
-    void SetObject(unsigned int index, int value);
-    void SetVector(unsigned int index, Math::Vector4f* value);
-};
+#include "CDataArrays.h"
+
 
 class EngineStructure {
 public:

@@ -1,8 +1,5 @@
-class CDataArrays {
-public:
-    float GetFloat(unsigned int index);
-    void SetFloat(unsigned int index, float value);
-};
+#include "CDataArrays.h"
+
 
 class CSSubActionHandler {
 public:

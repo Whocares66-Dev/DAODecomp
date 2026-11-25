@@ -27,10 +27,8 @@ public:
     int unk2b0;
 };
 
-class CCObject {
-public:
-    char pad0[4];
-};
+#include "CCObject.h"
+
 
 class Orders {
 public:

@@ -13,10 +13,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 class EffectList;
 class CGameEffect;

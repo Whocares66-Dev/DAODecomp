@@ -1,7 +1,5 @@
-class CCObject {
-public:
-    void DispatchAnimationEvents(bool soundOnly);
-};
+#include "CCObject.h"
+
 
 class CutscenePlayer {
 public:

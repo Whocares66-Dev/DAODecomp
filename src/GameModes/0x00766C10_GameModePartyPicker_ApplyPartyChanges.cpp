@@ -78,12 +78,8 @@ public:
     SmartData::Attribute<unsigned> id;
 };
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    int unk4[7];
-    void SetObject(unsigned index, unsigned value);
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent : public CDataArrays {
 public:

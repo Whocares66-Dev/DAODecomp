@@ -73,11 +73,8 @@ public:
     bool ContainsPointWithMargin(int* point, int marginX, int marginY);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    void* GetClientRect(void* out);
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x007C4D20
 unsigned char IsObjectOnScreen(WorldObject* object, const Vec4* offset, int marginX, int marginY)

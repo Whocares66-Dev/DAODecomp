@@ -1,8 +1,5 @@
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-    void SetInteger(unsigned int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class VfxManager {
 public:

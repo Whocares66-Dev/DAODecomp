@@ -36,11 +36,8 @@ public:
     ContentManager* contentManager;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 #include "GUI/GUIScene.h"
 namespace GUI {

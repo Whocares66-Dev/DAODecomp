@@ -5,10 +5,8 @@ public:
 };
 }
 
-class CVirtualMachine {
-public:
-    bool RunScriptSituation(void** savedScript, int a, int b);
-};
+#include "CVirtualMachine.h"
+
 
 extern CVirtualMachine* g_pVirtualMachine;
 

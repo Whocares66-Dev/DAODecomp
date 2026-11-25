@@ -5,11 +5,8 @@
 
 class CCCreature;
 
-class CDataArrays {
-public:
-    int GetFlag(unsigned int index);
-    void SetFlag(unsigned int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CClientExoApp {
 public:

@@ -23,11 +23,8 @@ public:
     AchData* field6d18;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class AttrStr {
 public:
