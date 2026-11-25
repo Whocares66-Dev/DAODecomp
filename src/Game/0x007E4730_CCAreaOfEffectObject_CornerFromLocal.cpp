@@ -1,10 +1,7 @@
+#include "CCAreaOfEffectObject.h"
 #include <xmmintrin.h>
 #include "Quaternion.h"
 
-class CCAreaOfEffectObject {
-public:
-    static void CornerFromLocal(__m128* base, const Quaternion* q, float x, float y, __m128* out);
-};
 
 // FUNCTION: 0x007E4730
 void CCAreaOfEffectObject::CornerFromLocal(__m128* base, const Quaternion* q, float x, float y, __m128* out)

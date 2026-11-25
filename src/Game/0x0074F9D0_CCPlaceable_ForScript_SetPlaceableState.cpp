@@ -1,3 +1,4 @@
+#include "CCPlaceable.h"
 #include "CCObject.h"
 #include "CGameObject.h"
 #include "ItemPossessor.h"
@@ -16,29 +17,6 @@ public:
 };
 
 
-class CCPlaceable : public CCObject, public ItemPossessor {
-public:
-    bool IsRemovedWhenDead();
-    void ApplyWalkPatch(unsigned short param_1, int param_2);
-    void UpdateDoorCollision(bool param_1);
-    void RefreshActionLabels(bool enabled);
-
-    char pad0[0x638 - 0x444];
-    unsigned char baseType;
-    char pad1[0x654 - 0x639];
-    PlaceableStateTable* stateTable;
-    unsigned short state;
-    char pad2[0x66C - 0x65A];
-    int health;
-    char pad3[0x6A8 - 0x670];
-    int roomId1;
-    int roomId2;
-    int doorMoving;
-    char pad4[0x6CC - 0x6B4];
-    unsigned char stateAnimationPlaying;
-
-    void ForScript_SetPlaceableState(int param_1, int param_2);
-};
 
 // FUNCTION: 0x0074F9D0
 void CCPlaceable::ForScript_SetPlaceableState(int param_1, int param_2)
