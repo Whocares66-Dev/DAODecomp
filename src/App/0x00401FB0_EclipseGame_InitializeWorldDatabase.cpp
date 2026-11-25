@@ -5,10 +5,8 @@ public:
     static void* CreateInstance();
 };
 
-class EclipseGame {
-public:
-    bool InitializeWorldDatabase();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00401FB0
 bool EclipseGame::InitializeWorldDatabase()

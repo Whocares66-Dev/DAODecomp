@@ -3,6 +3,7 @@
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "Resources.h"  // verified class header (tools/adopt.py)
+#include "EclipseGame.h"
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)

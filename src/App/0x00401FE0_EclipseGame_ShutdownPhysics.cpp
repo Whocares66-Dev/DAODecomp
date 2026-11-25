@@ -11,10 +11,8 @@ public:
 };
 }
 
-class EclipseGame {
-public:
-    bool ShutdownPhysics();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00401FE0
 bool EclipseGame::ShutdownPhysics()

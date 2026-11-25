@@ -61,6 +61,7 @@ public:
     virtual void RegisterMessageHandlers();
     virtual ~CClientExoApp();                  // 0x005D9340 (the vftable slot 4 entry is the deleting destructor 0x005DB4A0)
 
+    static Messages::ClassInfo s_classInfo;    // 0x00BF9E5C
     static void* StaticClassInfo();            // 0x005D4A50
     static void* CreateInstance();             // 0x005DCC20
     static void DestroyInstance();             // 0x005D42C0
@@ -132,6 +133,9 @@ public:
     void ReturnToStartMenu(int showCredits);   // 0x005DD310
     void PlayStartupMoviesOrReturnToStartMenu();  // 0x005DD5A0
     bool HandleMessage_LoadModuleSkipUnauthorizedMessage(void* message);  // 0x005DAD90
+    void SendResumeGame();                     // 0x005D5FD0
+    void RefreshModuleInfoList();              // 0x005DCD00
+    bool HandleMessage_GUIDialogResultMessage(void* message);  // 0x005DAA30
     void RegisterHandler_GUIDialogResultMessage();  // 0x005DB540
     void RegisterHandler_LoadModuleSkipUnauthorizedMessage();  // 0x005DB5A0
 

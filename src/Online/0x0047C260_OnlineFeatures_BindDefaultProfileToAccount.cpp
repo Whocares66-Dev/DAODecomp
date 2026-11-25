@@ -15,11 +15,8 @@ public:
     int GetDword_0x0();
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    void* GetAddInManager();
-};
+#include "EclipseGame.h"
+
 
 class AddInsManager {
 public:

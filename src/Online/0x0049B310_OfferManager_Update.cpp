@@ -8,11 +8,8 @@ public:
     void SendOnlineTelemetry(unsigned int a, unsigned int b, const ECBase::ECString& s, int c);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class Notifications {
 public:

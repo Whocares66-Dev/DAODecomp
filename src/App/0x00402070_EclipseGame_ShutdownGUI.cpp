@@ -3,10 +3,8 @@
 
 
 
-class EclipseGame {
-public:
-    bool ShutdownGUI();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00402070
 bool EclipseGame::ShutdownGUI()

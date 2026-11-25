@@ -1,4 +1,5 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
+#include "EclipseGame.h"
 extern unsigned DAT_00AF0468;
 
 namespace ECBase {

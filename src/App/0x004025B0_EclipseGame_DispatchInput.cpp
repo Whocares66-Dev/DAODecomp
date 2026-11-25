@@ -7,10 +7,8 @@ public:
     void Dispatch();
 };
 
-class EclipseGame {
-public:
-    static void DispatchInput();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x004025B0
 void EclipseGame::DispatchInput()
