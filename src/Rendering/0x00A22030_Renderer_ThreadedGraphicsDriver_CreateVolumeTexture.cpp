@@ -69,7 +69,7 @@ public:
 }
 
 // FUNCTION: 0x00A22030
-void* Renderer::ThreadedGraphicsDriver::CreateVolumeTexture(unsigned int width, unsigned int height, unsigned int depth, unsigned int levels, unsigned int usage, unsigned int format)
+void* ::Renderer::ThreadedGraphicsDriver::CreateVolumeTexture(unsigned int width, unsigned int height, unsigned int depth, unsigned int levels, unsigned int usage, unsigned int format)
 {
     return ((WrappedDriver*)wrappedDriver)->CreateVolumeTexture(width, height, depth, levels, usage, format);
 }

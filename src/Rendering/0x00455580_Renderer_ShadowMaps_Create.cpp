@@ -58,7 +58,7 @@ namespace ShadowMaps {
 
 }
 
-unsigned int __cdecl Renderer::ShadowMaps::GetPartitionMask(int index)
+unsigned int __cdecl ::Renderer::ShadowMaps::GetPartitionMask(int index)
 {
     if (index != -1) {
         return 1u << index;
@@ -67,9 +67,9 @@ unsigned int __cdecl Renderer::ShadowMaps::GetPartitionMask(int index)
 }
 
 // FUNCTION: 0x00455580
-void Renderer::ShadowMaps::Create()
+void ::Renderer::ShadowMaps::Create()
 {
-    if (Renderer::FrameBufferEffects::s_started != 0 && (s_flags & 1) == 0) {
+    if (::Renderer::FrameBufferEffects::s_started != 0 && (s_flags & 1) == 0) {
         switch (s_detailLevel) {
         case 3:
             s_mapSize = 0x400;

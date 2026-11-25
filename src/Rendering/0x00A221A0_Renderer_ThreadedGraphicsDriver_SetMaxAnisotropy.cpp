@@ -1,4 +1,4 @@
-// Candidate for 0x00A221A0 Renderer::ThreadedGraphicsDriver::SetMaxAnisotropy.
+// Candidate for 0x00A221A0 ::Renderer::ThreadedGraphicsDriver::SetMaxAnisotropy.
 
 namespace Graphics {
 class GraphicsDriver {
@@ -19,7 +19,7 @@ public:
 }
 
 // FUNCTION: 0x00A221A0
-void Renderer::ThreadedGraphicsDriver::SetMaxAnisotropy(int value)
+void ::Renderer::ThreadedGraphicsDriver::SetMaxAnisotropy(int value)
 {
     if (wrappedDriver) {
         typedef void (__thiscall *SlotFn)(void*, int);

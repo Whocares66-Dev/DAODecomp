@@ -7,13 +7,7 @@ unsigned int GetCurrentThreadId();
 
 extern int g_renderThreadId;
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -53,7 +47,7 @@ public:
 }
 
 // FUNCTION: 0x00A22550
-void Renderer::ThreadedGraphicsDriver::DestroyShader(void* shader)
+void ::Renderer::ThreadedGraphicsDriver::DestroyShader(void* shader)
 {
     if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId) {
         typedef void (__thiscall *SlotFn)(void*, void*);
@@ -62,7 +56,7 @@ void Renderer::ThreadedGraphicsDriver::DestroyShader(void* shader)
         f(d, shader);
         return;
     }
-    Renderer::GraphicsCommandRing* ring = commandRing;
+    ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 8;
     int left = ring->freeBytes;
     if (!(left > 0)) {

@@ -80,15 +80,7 @@ struct __declspec(align(16)) A16 { float v[4]; };
 
 
 
-namespace Eclipse {
-class IGraphicsInternal { public: void RegisterObject(unsigned int obj); };
-}
-
-
-
-
-
-
+#include "Eclipse/IGraphicsInternal.h"
 extern "C" {
     __int64 __cdecl _time64(__int64 *timer);
     void __cdecl srand(unsigned int seed);
@@ -376,7 +368,7 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                     p.w = 1.0f;
                     shape->SetPose(*(const IntVec4*)&p, *(const Math::Vec4a*)SpeedTree::QuaternionFromAngles((Quaternion*)&q, (float)(rot[0] * 0.017453279346227646), (float)(rot[1] * 0.017453279346227646), (float)(rot[2] * 0.017453279346227646)));
                     shape->collisionMask = 0x1001020;
-                    ((Eclipse::IGraphicsInternal*)&proto)->RegisterObject((unsigned)shape);
+                    ((Eclipse::IGraphicsInternal*)&proto)->Eclipse::IGraphicsInternal::RegisterObject((Graphics::IBaseObject*)shape);
                     shape = 0;
                 }
             }

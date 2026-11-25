@@ -7,13 +7,7 @@ unsigned int GetCurrentThreadId();
 
 extern int g_renderThreadId;
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -49,7 +43,7 @@ public:
 }
 
 // FUNCTION: 0x00A22700
-void Renderer::ThreadedGraphicsDriver::DestroyFontGlyphBatch(void* batch)
+void ::Renderer::ThreadedGraphicsDriver::DestroyFontGlyphBatch(void* batch)
 {
     if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId) {
         typedef void (__thiscall *SlotFn)(void*, void*);
@@ -58,7 +52,7 @@ void Renderer::ThreadedGraphicsDriver::DestroyFontGlyphBatch(void* batch)
         f(d, batch);
         return;
     }
-    Renderer::GraphicsCommandRing* ring = commandRing;
+    ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 8;
     int left = ring->freeBytes;
     if (!(left > 0)) {

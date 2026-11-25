@@ -31,13 +31,9 @@ class Graphics::MaterialParam {
         unsigned short unk1E;
         int usage;
     };
-#define Graphics FrameBufferGraphics
 #define Core FrameBufferCore
-#define g_graphics g_effectGraphics
 #include "Renderer/FrameBufferEffects.h"
-#undef g_graphics
 #undef Core
-#undef Graphics
 
 extern "C" int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
 
@@ -73,7 +69,7 @@ public:
     virtual void vf20(void* data, int size, int arg4);
 };
 
-extern Graphics* g_graphics;
+
 
 extern float g_sceneFocalPlane;
 
@@ -255,19 +251,6 @@ extern float g_fogOverrideIntensity;
 extern float g_fogOverrideCap;
 
 extern float g_fogOverrideZenith;
-
-// From src/Rendering/0x004F4900_Graphics_SetMaterialOpacity.cpp
-// FUNCTION: 0x004F4900
-bool Graphics::SetMaterialOpacity(int id, float opacity)
-{
-    if (id == unk0) {
-        if (opacity >= 0.0f)
-            ((MaterialStateOverride*)this)->SetOpacity(opacity);
-        unk1C = true;
-        return true;
-    }
-    return false;
-}
 
 // From src/Rendering/0x004F6660_Graphics_ParseMaterialCategory.cpp
 // FUNCTION: 0x004F6660
@@ -459,13 +442,13 @@ bool __cdecl Graphics::ProvideFloatParameter(int usageId, void* renderContext, v
     float value;
     switch (usageId) {
     case 0x29:
-        value = (float)g_graphics->unk40;
+        value = (float)g_graphics->applicationTime;
         break;
     case 0x2a:
         value = g_sceneFocalPlane;
         break;
     case 0x2b:
-        value = g_graphics->unk3C;
+        value = g_graphics->frameSeconds;
         break;
     case 0xf:
         value = *(float*)((char*)renderContext + 0xe0);
@@ -524,23 +507,23 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, void* render
         *outSize = (unsigned int)*(unsigned short*)(*(char**)((char*)renderContext + 0xe4) + 0x1b4) << 4;
         return true;
     case 0x2c: {
-        Eclipse::IGraphicsInternal* g = reinterpret_cast<Eclipse::IGraphicsInternal*>(g_graphics);
-        ((Graphics::ISceneInstance*)g->vf24())->GetSkyParameters(outData, outSize);
+        Eclipse::IGraphicsInternal* g = g_graphics;
+        ((Graphics::ISceneInstance*)g->GetCurrentScene())->GetSkyParameters(outData, outSize);
         return true;
     }
     case 0x2d: {
-        Eclipse::IGraphicsInternal* g = reinterpret_cast<Eclipse::IGraphicsInternal*>(g_graphics);
-        ((Graphics::ISceneInstance*)g->vf24())->GetCloudParameters(outData, outSize);
+        Eclipse::IGraphicsInternal* g = g_graphics;
+        ((Graphics::ISceneInstance*)g->GetCurrentScene())->GetCloudParameters(outData, outSize);
         return true;
     }
     case 0x2e: {
-        Eclipse::IGraphicsInternal* g = reinterpret_cast<Eclipse::IGraphicsInternal*>(g_graphics);
-        ((Graphics::ISceneInstance*)g->vf24())->GetFogParameters(outData, outSize);
+        Eclipse::IGraphicsInternal* g = g_graphics;
+        ((Graphics::ISceneInstance*)g->GetCurrentScene())->GetFogParameters(outData, outSize);
         return true;
     }
     case 0x2f: {
-        Eclipse::IGraphicsInternal* g = reinterpret_cast<Eclipse::IGraphicsInternal*>(g_graphics);
-        ((Graphics::ISceneInstance*)g->vf24())->GetWaterFogParameters(outData, (int*)outSize);
+        Eclipse::IGraphicsInternal* g = g_graphics;
+        ((Graphics::ISceneInstance*)g->GetCurrentScene())->GetWaterFogParameters(outData, (int*)outSize);
         return true;
     }
     case 0x11: {
@@ -700,7 +683,7 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, void* renderContext,
 // FUNCTION: 0x004F8F50
 bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, void* renderContext, void* parameter, int arg4)
 {
-    static std::vector<Math::Float4> s_constants(0u);
+    static ECBase::ECDynArray<Math::Float4> s_constants(0u);
     if (usageId != 0x1f)
         return false;
 
@@ -1010,7 +993,7 @@ bool Graphics::GetMaterialGlobalFlag()
 // FUNCTION: 0x005278B0
 void* Graphics::GetDirectDriver(void)
 {
-    return g_graphics->unkB4;
+    return g_graphics->directDriver;
 }
 
 // From src/Rendering/0x005278C0_Graphics_GetCurrentDriver.cpp
@@ -1019,13 +1002,13 @@ void* __cdecl Graphics::GetCurrentDriver()
 {
     unsigned int tid = Multithreading::GetCurrentThreadId();
     if (tid == g_graphicsThreadId)
-        return g_graphics->driverBC;
-    return g_graphics->driverB4;
+        return g_graphics->renderThreadDriver;
+    return g_graphics->directDriver;
 }
 
 // From src/Rendering/0x005278F0_Graphics_GetSubmitDriver.cpp
 // FUNCTION: 0x005278F0
-void* Graphics::GetSubmitDriver()
+Graphics::GraphicsDriver* Graphics::GetSubmitDriver()
 {
     return g_graphics->submitDriver;
 }
@@ -1035,25 +1018,25 @@ void* Graphics::GetSubmitDriver()
 void Graphics::SetMultiProcessorMode(bool multiProcessor)
 {
     bool m = multiProcessor;
-    Graphics* g = g_graphics;
+    Eclipse::IGraphicsInternal* g = g_graphics;
     g_multiProcessorMode = m;
     if (m) {
-        g->unkC0 = g->unkB8;
+        g->submitDriver = g->threadedDriver;
         return;
     }
-    g->unkC0 = g->unkB4;
+    g->submitDriver = g->directDriver;
 }
 
 // From src/Rendering/0x00527930_Graphics_SelectRenderThreadDriver.cpp
 // FUNCTION: 0x00527930
 void __cdecl Graphics::SelectRenderThreadDriver(bool threaded)
 {
-    Graphics* g = g_graphics;
+    Eclipse::IGraphicsInternal* g = g_graphics;
     if (threaded && g_multiProcessorMode) {
-        g->unkBC = g->unkB8;
+        g->renderThreadDriver = g->threadedDriver;
         return;
     }
-    g->unkBC = g->unkB4;
+    g->renderThreadDriver = g->directDriver;
 }
 
 // From src/Rendering/0x005382E0_Graphics_CompareRenderablesByZDescending.cpp
@@ -1086,7 +1069,7 @@ void Graphics::SetFogOverride(const void* fog_or_null)
 
 // From src/Rendering/0x00572610_Graphics_SetMaterialGlobalFlag.cpp
 // FUNCTION: 0x00572610
-void Graphics::SetMaterialGlobalFlag(int flag)
+void __stdcall Graphics::SetMaterialGlobalFlag(int flag)
 {
     SetMaterialGlobalFlag(static_cast<unsigned>(flag));
 }

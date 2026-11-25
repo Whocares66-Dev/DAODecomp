@@ -49,7 +49,7 @@ public:
     virtual void DestroyShader() = 0;                                     // 0x90
     virtual void SetPixelShader() = 0;                                    // 0x94
     virtual void SetVertexShader() = 0;                                   // 0x98
-    virtual void SetRenderState() = 0;                                    // 0x9C
+    virtual void SetRenderState(unsigned int state, unsigned int value) = 0;                                  // 0x9C
     virtual void SetSamplerStateUnchecked() = 0;                          // 0xA0
     virtual void SetSamplerState() = 0;                                   // 0xA4
     virtual GraphicsCapabilitiesDriver* vfunction42() = 0;                                     // 0xA8

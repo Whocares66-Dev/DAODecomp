@@ -8,13 +8,7 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -48,7 +42,7 @@ public:
 };
 
 // FUNCTION: 0x00A22BF0
-void Renderer::ThreadedGraphicsDriver::DrawBatch(void* batchp, int p2, int p3, int p4, int p5)
+void ::Renderer::ThreadedGraphicsDriver::DrawBatch(void* batchp, int p2, int p3, int p4, int p5)
 {
     GraphicsBatch* batch = (GraphicsBatch*)batchp;
     unsigned flags = batch->vf1();

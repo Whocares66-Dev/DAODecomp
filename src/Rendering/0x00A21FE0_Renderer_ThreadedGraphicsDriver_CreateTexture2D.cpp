@@ -67,7 +67,7 @@ public:
 }
 
 // FUNCTION: 0x00A21FE0
-void* Renderer::ThreadedGraphicsDriver::CreateTexture2D(int width, int height, int levels, int usageMask, int formatIndex, int type)
+void* ::Renderer::ThreadedGraphicsDriver::CreateTexture2D(int width, int height, int levels, int usageMask, int formatIndex, int type)
 {
     return ((WrappedDriver*)wrappedDriver)->CreateTexture2D(width, height, levels, usageMask, formatIndex, type);
 }

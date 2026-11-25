@@ -1,6 +1,7 @@
 // Candidate for 0x00586490 GraphicsStructures::ClothWind::ReleaseSampler.
 
 #include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphicsInternal.h"
 class WindSamplerOwner {
 public:
     virtual void vf00();
@@ -16,7 +17,7 @@ public:
     WindSamplerOwner* samplerOwner;
 };
 
-extern Graphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace GraphicsStructures {
 class ClothWind {
@@ -31,7 +32,7 @@ public:
 void GraphicsStructures::ClothWind::ReleaseSampler()
 {
     if (worldWindSampler != 0) {
-        GraphicsDevice* dev = reinterpret_cast<GraphicsDevice* (__thiscall*)(Graphics*)>((*reinterpret_cast<void***>(g_graphics))[9])(g_graphics);
+        GraphicsDevice* dev = (GraphicsDevice*)g_graphics->GetCurrentScene();
         if (dev != 0) {
             WindSamplerOwner* owner = dev->samplerOwner;
             if (owner != 0) {

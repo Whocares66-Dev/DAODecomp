@@ -20,7 +20,7 @@ public:
 typedef unsigned int (__thiscall *SlotA)(void*);
 
 // FUNCTION: 0x00A22E60
-void* __stdcall Renderer::ThreadedGraphicsDriver::LockBuffer(ThreadedGraphicsDriver* self, unsigned int offset, unsigned int size, unsigned int flags)
+void* __stdcall ::Renderer::ThreadedGraphicsDriver::LockBuffer(ThreadedGraphicsDriver* self, unsigned int offset, unsigned int size, unsigned int flags)
 {
     self->unk10 = offset;
     self->unk14 = flags;

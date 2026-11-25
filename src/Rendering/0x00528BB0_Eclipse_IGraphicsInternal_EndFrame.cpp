@@ -138,39 +138,7 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal : public IGraphics {
-public:
-    void EndFrame(bool present);
-    virtual void SaveScreenshots();
-    char pad4[0x54];                                  // +0x4 .. +0x57
-    Graphics::ISceneInstance* field58;                                    // +0x58
-    Renderer::Renderer* renderer;                     // +0x5C
-    int unk60;
-    ECBase::ECDynArray<Graphics::ISceneInstance*> offscreenScenes;
-    char pad74[0x48];
-    Graphics::GraphicsDriver* renderThreadDriver;     // +0xBC
-    char padC0[0x54];
-    unsigned char gameRenderingFlag;                  // +0x114
-    bool f_115;                                       // +0x115
-    char pad116[0x6];
-    ECBase::ECDynArray<IGameRenderOperation*> vecRange;  // +0x11C
-    ECBase::ECString screenshotName;                      // +0x12C
-    int f148;                                         // +0x148
-    int f14C;                                         // +0x14C
-    int f150;                                         // +0x150
-    unsigned char hideInterface;                      // +0x154
-
-    static bool s_worldVisible;
-
-    void DrawVignette();
-    void RenderScene(Graphics::ISceneInstance* scene);
-    void DisplayMovies();
-    bool DrawGuiMovies();
-    void DrawOverlaySceneAndConsole();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern bool g_frameEffectsEnabled;
 extern unsigned char* g_currentFrameBufferEffects;
 extern unsigned char DAT_00C1EAD4;
@@ -223,14 +191,14 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
     if (g_currentFrameBufferEffects != 0)
         g_currentFrameBufferEffects[0x10] = fbFlagSaved;
     DAT_00C1EAD4 = dat1ead4Saved;
-    Renderer::ShadowMaps::Update(field58, Renderer::ResolveCamera(((Stub*)field58)->GetDword_0xC0()));
+    Renderer::ShadowMaps::Update(scene58, Renderer::ResolveCamera(((Stub*)scene58)->GetDword_0xC0()));
     if (gameRenderingFlag == 0)
         renderer->Clear();
-    renderer->BeginRender(((Stub*)field58)->GetDword_0xC0());
+    renderer->BeginRender(((Stub*)scene58)->GetDword_0xC0());
     if (s_worldVisible) {
         if (gameRenderingFlag != 0)
             g_finalScenePass = 1;
-        RenderScene(field58);
+        RenderScene(scene58);
     }
     bool screenshotSaved = false;
     if (gameRenderingFlag != 0) {
@@ -254,7 +222,7 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
         DrawGuiMovies();
     }
     DrawOverlaySceneAndConsole();
-    renderer->EndRender(((Stub*)field58)->GetDword_0xC0());
+    renderer->EndRender(((Stub*)scene58)->GetDword_0xC0());
     {
         IGameRenderOperation** vbeg;
         IGameRenderOperation** vend;

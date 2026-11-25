@@ -5,13 +5,7 @@ namespace Stub {
 void SetByte_0xBF7B74(bool value);
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void SetFlag_BF7B74(bool value);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527750
 void Eclipse::IGraphicsInternal::SetFlag_BF7B74(bool value)
 {

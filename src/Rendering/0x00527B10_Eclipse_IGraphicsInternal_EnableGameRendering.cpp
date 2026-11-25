@@ -10,18 +10,7 @@ public:
     static void EnableTexturePool();
 };
 
-namespace Eclipse {
-
-
-class IGraphicsInternal : public Eclipse::IGraphics {
-public:
-    int pad0[0x110 / 4];  // vptr of IGraphics occupies +0..+4
-    unsigned char gameRenderingFlag;
-    virtual void EnableGameRendering();
-    virtual ~IGraphicsInternal();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527B10
 void Eclipse::IGraphicsInternal::EnableGameRendering()
 {

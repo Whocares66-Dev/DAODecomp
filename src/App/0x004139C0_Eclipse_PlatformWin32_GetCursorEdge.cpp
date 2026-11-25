@@ -6,28 +6,10 @@
 #undef _interlockedbittestandreset
 #include "Graphics.h"  // verified class header (tools/adopt.py)
 
-class IGraphicsInternal {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual int vf3C();
-    virtual int vf40();
-};
+#include "Eclipse/IGraphicsInternal.h"
 
-extern IGraphicsInternal* g_graphics;
+
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Eclipse {
 class PlatformWin32 {
@@ -54,7 +36,7 @@ bool Eclipse::PlatformWin32::GetCursorEdge(int* out)
             if (pt.y <= 0) {
                 out[1] = -1;
             } else {
-                int n = g_graphics->vf3C() - 1;
+                int n = g_graphics->GetFrequency() - 1;
                 out[1] = (pt.y >= n);
             }
             return true;

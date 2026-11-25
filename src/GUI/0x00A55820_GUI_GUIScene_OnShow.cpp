@@ -2,8 +2,9 @@
 // Candidate for 0x00A55820 GUI::GUIScene::OnShow.
 
 #include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphicsInternal.h"
 
-extern Graphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace GUI {
 
@@ -99,8 +100,7 @@ void GUI::GUIScene::OnShow()
     if (!name.empty()) {
         if ((behaviourMask & 1) != 0) {
             // The verified layout exposes the vtable pointer in unk0.
-            typedef void (__thiscall *SetFlag)(Graphics*, int);
-            reinterpret_cast<SetFlag*>(g_graphics->unk0)[38](g_graphics, 0);
+                        g_graphics->SetWorldVisible(false);
         }
         system->OpenScreen(&name);
         if ((behaviourMask & 2) != 0) {

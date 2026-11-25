@@ -1,10 +1,10 @@
 #include "../../include/DebugWorldSpaceTextFloaty.h"
-#include "Eclipse/IGraphics.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphicsInternal.h"  // verified class header (tools/adopt.py)
 // Only the scene camera query is needed here.
 namespace Graphics { class ISceneInstance { public: void* GetCamera(); }; }
 #include "Graphics/ICamera.h"
 
-extern Eclipse::IGraphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 struct GFxValue {
     GFxValue() : type(0) {}
