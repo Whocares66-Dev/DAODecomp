@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "Command.h"
 #include "CScriptLocation.h"
 #include "Gff4/ValueRef.h"
@@ -25,17 +26,7 @@ struct TypedValue : Gff4::ValueRef { unsigned type; };
 typedef ECBase::ECString (Gff4::StructReader::*ReadName)(unsigned int, const ECBase::ECString&);
 typedef ECBase::ECString (Gff4::ValueRef::*ReadValueString)();
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    virtual ~CScriptEvent();
-    int type;
-    unsigned creator;
-    unsigned target;
-    ECBase::ECString ownScript;
-    void* resourceNames;
-    void* attachedPointers;
-};
+
 
 class ScriptVariableTable {
 public:

@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "SmartData/Attribute.h"
 #include <xmmintrin.h>
 #include <intrin.h>
@@ -17,14 +18,7 @@ public:
 
 
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;
-    unsigned creator;
-    unsigned target;
-    int pad2C[9];
-};
+
 
 class CCCreature;
 class CCObject;

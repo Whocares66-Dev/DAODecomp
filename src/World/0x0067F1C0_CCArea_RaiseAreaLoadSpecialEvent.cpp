@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x0067F1C0 CCArea::RaiseAreaLoadSpecialEvent.
 
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
@@ -15,11 +16,7 @@ public:
     char attrBase[0x40];
 };
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    char pad0[0x50];
-};
+
 
 class CCPlayer {
 public:

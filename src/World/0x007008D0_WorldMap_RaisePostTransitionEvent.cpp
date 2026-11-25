@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 template <class T>
@@ -12,15 +13,7 @@ namespace EC {
 
 }
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    int pad0[8];
-    int type;
-    int creator;
-    unsigned int target;
-    int pad1[9];
-};
+
 
 class CCModule {
 public:

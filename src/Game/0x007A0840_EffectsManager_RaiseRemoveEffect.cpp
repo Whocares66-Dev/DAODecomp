@@ -1,14 +1,8 @@
+#include "CScriptEvent.h"
 // Candidate for 0x007A0840 EffectsManager::RaiseRemoveEffect.
 
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    void SetEffect(int zero, void* effect);
-    char pad0[0x20];
-    int type;
-    char tail[0x2c];
-};
+
 
 class EffectHolder {
 public:
@@ -39,7 +33,7 @@ void EffectsManager::RaiseRemoveEffect(EffectHolder* holder, void* effect)
         if (holder->flag4) {
             CScriptEvent* ev = new CScriptEvent();
             ev->type = 0x22;
-            ev->SetEffect(0, effect);
+            ev->SetEffect(0, (CGameEffect *)effect);
             holder->Slot10(ev);
         }
         RemoveVisualEffect(holder, effect);

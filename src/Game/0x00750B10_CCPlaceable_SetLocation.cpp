@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "PlaceableStateTable.h"  // verified class header (tools/adopt.py)
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCArea;
@@ -13,13 +14,7 @@ public:
 };
 }
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    char pad0[0x20];
-    int unk20;
-    char pad1[0x50 - 0x24];
-};
+
 
 class AIMaster {
 public:
@@ -87,7 +82,7 @@ void CCPlaceable::SetLocation(CCArea* area, void* position, int flag)
         int handled = spawnHandled;
         if (handled == 0 && IsEventEnabled(3) == 1) {
             CScriptEvent* a6 = new CScriptEvent();
-            a6->unk20 = 3;
+            a6->type = 3;
             g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, attr4.Get(), attr4.Get(), 10, (int)a6);
         }
         spawnHandled = 1;

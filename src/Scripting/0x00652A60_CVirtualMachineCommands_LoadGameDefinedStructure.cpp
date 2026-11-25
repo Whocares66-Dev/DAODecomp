@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x00652A60 CVirtualMachineCommands::LoadGameDefinedStructure.
 #include "CScriptLocation.h"
 #include "CVirtualMachineCmdImplementer.h"
@@ -8,12 +9,7 @@
 // Keep CommandPool's older dependency declarations separate from Command.h.
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
-class CScriptEvent {
-public:
-    int pad0[0x50 / 4];
-    CScriptEvent();
-    int ReadFromResGFF(void* resGff, unsigned int structId);
-};
+
 
 class AiMaster {
 public:

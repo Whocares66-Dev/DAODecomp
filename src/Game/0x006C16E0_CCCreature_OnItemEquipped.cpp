@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include <string>
 #define DAO_SMARTDATA_ATTRIBUTE_REAL  // the real <string>: CItem.h's legacy std::wstring steps aside
 #include <stddef.h>
@@ -21,7 +22,7 @@ class Equipment { public: char pad[0x24]; SlotItemLocation slots; };
 class CCCreatureStats { public: void ApplyItemStats(void*,float); void ReapplyPassivesForCondition(); };
 class CAppearance { public: void SetSlotFromItem(unsigned,const void*); };
 class CCObject { public: int IsEventEnabled(unsigned); };
-class CScriptEvent: public CDataArrays { public: int type; unsigned creator; char pad2[0x28]; CScriptEvent(); };
+
 class AIMaster { public: void DeliverNow(unsigned,unsigned,int,CScriptEvent*); };
 class CCParty { public: unsigned GetHero(); char pad[0x4aa]; bool unk4AA; };
 class CClientExoApp { public: char pad[0x1ac]; AIMaster* ai; CCParty* GetParty(); CCCreature* GetCreatureById(unsigned); };

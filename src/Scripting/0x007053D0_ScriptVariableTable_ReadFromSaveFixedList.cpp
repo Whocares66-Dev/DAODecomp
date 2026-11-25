@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include <memory>
 #include <xutility>
 #include <new>
@@ -22,17 +23,7 @@ public:
 
 }
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    virtual ~CScriptEvent();
-    int type;
-    unsigned creator;
-    unsigned target;
-    ECBase::ECString ownScript;
-    void* resourceNames;
-    void* attachedPointers;
-};
+
 
 class SaveCommand : public Command {
 public:

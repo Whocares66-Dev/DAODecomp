@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -5,10 +6,7 @@
 
 #include "ECBase/ECString.h"
 
-class CScriptEvent {
-public:
-    virtual ~CScriptEvent() {}
-};
+
 
 class CCObject;
 class CCArea;

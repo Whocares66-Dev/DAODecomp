@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include <windows.h>
 #include "CKeyboardLCD.h"  // verified class header (tools/adopt.py)
 
@@ -8,14 +9,7 @@ public:
 };
 }
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    char pad0[0x20];
-    int unk20;
-    unsigned int unk24;
-    char pad1[0x50 - 0x28];
-};
+
 
 class AIMaster {
 public:
@@ -84,8 +78,8 @@ void CCParty::Update(float dt)
             CCModule* m = g_clientExoApp->GetModule();
             unsigned int uVar5 = m->field_0x4.Get();
             CScriptEvent* ev = new CScriptEvent();
-            ev->unk20 = 0x55;
-            ev->unk24 = uVar5;
+            ev->type = 0x55;
+            ev->creator = uVar5;
             g_clientExoApp->aiMaster->DeliverNow(uVar5, uVar5, 10, ev);
         }
     }

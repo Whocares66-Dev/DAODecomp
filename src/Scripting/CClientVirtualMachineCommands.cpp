@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "../../include/CClientVirtualMachineCommands.h"
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 // These standalone headers carry incompatible copies of auxiliary declarations.
@@ -88,11 +89,7 @@ public:
     int AddCommand(int a, int b, int c);
 };
 
-class CScriptEvent {
-public:
-    CScriptEvent(const CScriptEvent& other);
-    int pad[0x50 / 4];
-};
+
 
 #include "CGameEffect.h"
 

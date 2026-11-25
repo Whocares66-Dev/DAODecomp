@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -7,11 +8,7 @@
 
 extern ECBase::ECString g_emptyString;
 
-class CScriptEvent {
-public:
-    virtual ~CScriptEvent();
-    void* GetResource(unsigned int index);
-};
+
 
 class ECResMan {
 public:
