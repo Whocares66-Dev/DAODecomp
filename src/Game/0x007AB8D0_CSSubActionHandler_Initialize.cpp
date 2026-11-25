@@ -51,7 +51,7 @@ class CSSubActionHandler : public CSubActionController {
 public:
     virtual ~CSSubActionHandler();
     virtual void Initialize();
-    virtual void Execute();
+    virtual int Execute(void* owner, SubAction* subAction);
     SubActionPool pool;
     ActionHandler* handlers;
     ActionHandler* commandSteps;

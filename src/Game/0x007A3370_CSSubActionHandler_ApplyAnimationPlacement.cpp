@@ -26,10 +26,8 @@ public:
     void SetRootMotionEndTime(int value);
 };
 
-class CSSubActionHandler {
-public:
-    static void __cdecl ApplyAnimationPlacement(CCCreature *creature, int ms, void *placement);
-};
+#include "CSSubActionHandler.h"
+
 
 // FUNCTION: 0x007A3370
 void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, int ms, void *placement)

@@ -1,11 +1,8 @@
 #include "SubActionPool.h"  // verified class header (tools/adopt.py)
 
 
-class CSSubActionHandler {
-public:
-    int pad0;
-    SubActionPool pool;
-};
+#include "CSSubActionHandler.h"
+
 
 class AIMaster {
 public:

@@ -1,7 +1,5 @@
-class CSSubActionHandler {
-public:
-    static bool __stdcall HasCreatureAndSubAction(void *creature, void *subAction);
-};
+#include "CSSubActionHandler.h"
+
 
 // FUNCTION: 0x007A2240
 bool __stdcall CSSubActionHandler::HasCreatureAndSubAction(void *creature, void *subAction)

@@ -29,10 +29,8 @@ public:
     void NearestFree(Vector3* position, Vector3* dir, float maxRadius, MovementPath* path, int reachable, Vector3* out);
 };
 
-class CSSubActionHandler {
-public:
-    static Vector3* __stdcall PlainApproachGoal(Vector3* out, CCArea* area, CCCreature* creature, const Vector3* place, float distance, float minimum);
-};
+#include "CSSubActionHandler.h"
+
 
 // FUNCTION: 0x007A31C0
 Vector3* __stdcall CSSubActionHandler::PlainApproachGoal(Vector3* out, CCArea* area, CCCreature* creature, const Vector3* place, float distance, float minimum)

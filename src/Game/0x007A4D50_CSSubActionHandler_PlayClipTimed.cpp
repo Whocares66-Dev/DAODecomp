@@ -61,11 +61,8 @@ struct P2 {
     int a14;
 };
 
-class CSSubActionHandler {
-public:
-    static void __cdecl ApplyAnimationPlacement(void *creature, int ms, void *placement);
-    static void __cdecl PlayClipTimed(CCCreature *creature, int p2, unsigned int value, void *out);
-};
+#include "CSSubActionHandler.h"
+
 
 // FUNCTION: 0x007A4D50
 void __cdecl CSSubActionHandler::PlayClipTimed(CCCreature *creature, int p2, unsigned int value, void *out)
