@@ -31,21 +31,15 @@ public:
 extern unsigned char DAT_00B59404;
 extern unsigned char DAT_00B59409;
 
-class CClientExoApp {
-public:
-    char pad0[0xcc];
-    CGameObjectArray* stubObject;
-
-    void* GetSoundObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 // FUNCTION: 0x005D59B0
-void* CClientExoApp::GetSoundObjectById(unsigned int id)
+CCSoundObject* CClientExoApp::GetSoundObjectById(unsigned int id)
 {
     SoundGameObject* obj = 0;
-    unsigned char r = stubObject->GetGameObject(id, (int*)&obj);
+    unsigned char r = objectArray->GetGameObject(id, (int*)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->kind14 == DAT_00B59404) {
-        return obj->vf40();
+        return (CCSoundObject*)(obj->vf40());
     }
-    return 0;
+    return (CCSoundObject*)(0);
 }

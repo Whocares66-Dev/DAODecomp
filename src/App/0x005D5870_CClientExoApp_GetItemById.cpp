@@ -20,21 +20,15 @@ public:
     bool GetGameObject(unsigned int id, GameObject** out);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xcc];
-    CGameObjectArray* stubObject;
-
-    void* GetItemById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 // FUNCTION: 0x005D5870
-void* CClientExoApp::GetItemById(unsigned int id)
+CCItem* CClientExoApp::GetItemById(unsigned int id)
 {
     GameObject* obj = 0;
-    char found = stubObject->GetGameObject(id, &obj);
+    char found = objectArray->GetGameObject(id, &obj);
     if (found == DAT_00B59409 && obj != 0 && (char)obj->objectType == DAT_00B593FD) {
-        return obj->vfunc5();
+        return (CCItem*)(obj->vfunc5());
     }
-    return 0;
+    return (CCItem*)(0);
 }
