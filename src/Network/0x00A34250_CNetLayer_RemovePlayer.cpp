@@ -1,11 +1,7 @@
 #include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
 
-class CNetLayerWindow {
-public:
-    void ReleaseAllFrames();
-private:
-    int pad[0x950 / 4];
-};
+#include "CNetLayerWindow.h"
+
 
 #define DAOH_NOUNION
 #define DAOH_HAS_CNetLayerPlayerInfo

@@ -1,12 +1,7 @@
 #include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
 
-class CNetLayerWindow {
-public:
-    int QueueFramePrimary(unsigned short frameBufferId);
-    int QueueFrameSecondary(unsigned short frameBufferId);
-private:
-    int pad0[0x950 / 4];
-};
+#include "CNetLayerWindow.h"
+
 
 extern unsigned short DAT_00B58EA8;
 
