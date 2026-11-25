@@ -42,7 +42,7 @@ int D3DDriver::D3DPixelShader::GetParameterRegister(const D3DPixelShader* param)
 
 // From src/Rendering/0x00871450_D3DDriver_D3DPixelShader_GetParameterRegisterByName.cpp
 // FUNCTION: 0x00871450
-int D3DDriver::D3DPixelShader::GetParameterRegisterByName(const char* name)
+int D3DDriver::D3DPixelShader::GetParameterRegisterByName(const std::string& name)
 {
     void* p = ((ShaderConstantTable*)&parameters)->FindParameterByName(name);
     if (p == 0) {
