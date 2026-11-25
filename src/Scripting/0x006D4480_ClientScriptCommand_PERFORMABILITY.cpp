@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -25,10 +26,7 @@ __declspec(align(16)) struct AlignedVec {
     float x, y, z, w;
 };
 
-class ClientScriptCommand {
-public:
-    int PERFORMABILITY(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D4480
 int ClientScriptCommand::PERFORMABILITY(int commandId, int argumentCount)

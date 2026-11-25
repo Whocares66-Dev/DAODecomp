@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -21,26 +22,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual void vslot18();
-    virtual void vslot1C();
-    virtual void vslot20();
-    virtual void vslot24();
-    virtual void vslot28();
-    virtual void vslot2C();
-    virtual void vslot30();
-    virtual void vslot34();
-    virtual void vslot38();
-    virtual void unk3C(int value);
-    int ISINDIALOG(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D4CE0
 int ClientScriptCommand::ISINDIALOG(int commandId, int argumentCount)

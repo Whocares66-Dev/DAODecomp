@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -36,10 +37,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETMONEY(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D95E0
 int ClientScriptCommand::GETMONEY(int commandId, int argumentCount)

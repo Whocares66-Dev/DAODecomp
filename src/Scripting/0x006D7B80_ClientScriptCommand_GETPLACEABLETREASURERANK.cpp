@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -15,10 +16,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETPLACEABLETREASURERANK(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D7B80
 int ClientScriptCommand::GETPLACEABLETREASURERANK(int commandId, int argumentCount)

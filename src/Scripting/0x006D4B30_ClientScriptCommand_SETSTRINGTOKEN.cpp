@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -27,10 +28,7 @@ public:
 };
 }
 
-class ClientScriptCommand {
-public:
-    int SETSTRINGTOKEN(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D4B30
 int ClientScriptCommand::SETSTRINGTOKEN(int commandId, int argumentCount)

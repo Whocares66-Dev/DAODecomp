@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "VC8StringOperations.h"
 #include <windows.h>
@@ -28,10 +29,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int PRINTTOLOGWINDOW(int id, int nArgs);
-};
+
 
 // FUNCTION: 0x006D4230
 int ClientScriptCommand::PRINTTOLOGWINDOW(int id, int nArgs)

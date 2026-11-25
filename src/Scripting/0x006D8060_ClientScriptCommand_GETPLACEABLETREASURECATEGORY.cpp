@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -9,10 +10,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETPLACEABLETREASURECATEGORY(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D8060
 int ClientScriptCommand::GETPLACEABLETREASURECATEGORY(int commandId, int argumentCount)

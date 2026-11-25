@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -76,10 +77,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETCURRENTHEALTH(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D9C30
 int ClientScriptCommand::GETCURRENTHEALTH(int commandId, int argumentCount)

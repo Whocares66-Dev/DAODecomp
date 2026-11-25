@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include "ItemIteratorHandle.h"
@@ -14,7 +15,7 @@ class CCCreature { public: char pad[0xbe0]; SmartData::Attribute<ItemContainer*,
 class CPlaceable { public: char pad[0x678]; SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory; };
 class CClientExoApp { public: CGameObject* GetGameObjectById(int); }; extern CClientExoApp* g_clientExoApp;
 extern unsigned char DAT_00B593FC; extern unsigned char DAT_00B59400;
-class ClientScriptCommand { public: int GETITEMSININVENTORY(int,int); };
+
 // FUNCTION: 0x006DA490
 int ClientScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
  ECBase::ECDynArray<unsigned int> items; int filter=0; int mode=1; ECBase::ECString tag; int object=-1;

@@ -1,11 +1,9 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class ClientScriptCommand {
-public:
-    int SIN(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D3680
 int ClientScriptCommand::SIN(int commandId, int argumentCount)

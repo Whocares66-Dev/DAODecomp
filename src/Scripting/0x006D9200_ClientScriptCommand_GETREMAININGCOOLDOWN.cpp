@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -28,10 +29,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETREMAININGCOOLDOWN(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D9200
 int ClientScriptCommand::GETREMAININGCOOLDOWN(int commandId, int argumentCount)

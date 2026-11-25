@@ -1,11 +1,9 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
-class ClientScriptCommand {
-public:
-    int FINDSUBSTRING(int id, int nArgs);
-};
+
 
 // FUNCTION: 0x006D3270
 int ClientScriptCommand::FINDSUBSTRING(int id, int nArgs)

@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -14,10 +15,7 @@ extern CClientExoApp* g_clientExoApp;
 
 DWORD FUN_0041E870();
 
-class ClientScriptCommand {
-public:
-    int GETTIME(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D5CB0
 int ClientScriptCommand::GETTIME(int commandId, int argumentCount)

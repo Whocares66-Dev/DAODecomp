@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -11,10 +12,7 @@ __declspec(align(16)) struct Vec4 {
     float x, y, z;
 };
 
-class ClientScriptCommand {
-public:
-    int FIREPROJECTILE(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D96B0
 int ClientScriptCommand::FIREPROJECTILE(int commandId, int argumentCount)

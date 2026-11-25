@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "CScriptLocation.h"
 #include "ScriptArray.h"
@@ -17,7 +18,7 @@ class CCArea { public: ECBase::ECDynArray<unsigned int> GetNearestObjects(CCObje
 class CClientExoApp { public: CCObject* GetObjectById(unsigned int); CCArea* GetGameObjectById(int); };
 
 extern CClientExoApp* g_clientExoApp;
-class ClientScriptCommand { public: int GETNEARESTOBJECTBYTAG(int,int); };
+
 // FUNCTION: 0x006DAB80
 int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
 {

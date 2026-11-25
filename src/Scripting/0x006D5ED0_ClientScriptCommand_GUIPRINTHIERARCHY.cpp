@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -36,10 +37,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GUIPRINTHIERARCHY(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D5ED0
 int ClientScriptCommand::GUIPRINTHIERARCHY(int commandId, int argumentCount)

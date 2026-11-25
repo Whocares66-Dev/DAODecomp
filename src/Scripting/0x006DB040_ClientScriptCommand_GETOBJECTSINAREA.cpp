@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
@@ -21,10 +22,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETOBJECTSINAREA(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006DB040
 int ClientScriptCommand::GETOBJECTSINAREA(int commandId, int argumentCount)

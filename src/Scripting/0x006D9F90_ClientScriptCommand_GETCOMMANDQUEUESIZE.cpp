@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -11,10 +12,7 @@ public:
 #include "Stub.h"
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETCOMMANDQUEUESIZE(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D9F90
 int ClientScriptCommand::GETCOMMANDQUEUESIZE(int commandId, int argumentCount)

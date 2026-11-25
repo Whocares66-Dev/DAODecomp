@@ -1,10 +1,8 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class ClientScriptCommand {
-public:
-    int UNEQUIPITEM(int commandId, int parameterCount);
-};
+
 
 // FUNCTION: 0x006D2950
 int ClientScriptCommand::UNEQUIPITEM(int commandId, int parameterCount)

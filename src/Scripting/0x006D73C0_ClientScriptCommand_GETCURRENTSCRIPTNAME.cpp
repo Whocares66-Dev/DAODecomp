@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include <windows.h>
 
 class CVirtualMachine {
@@ -9,10 +10,7 @@ public:
 
 extern CVirtualMachine* g_VirtualMachine;
 
-class ClientScriptCommand {
-public:
-    int GETCURRENTSCRIPTNAME(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D73C0
 int ClientScriptCommand::GETCURRENTSCRIPTNAME(int commandId, int argumentCount)

@@ -1,13 +1,11 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 
 
-class ClientScriptCommand {
-public:
-    int PRINTTOCONSOLE(int id, int nArgs);
-};
+
 
 // FUNCTION: 0x006D2D20
 int ClientScriptCommand::PRINTTOCONSOLE(int id, int nArgs)

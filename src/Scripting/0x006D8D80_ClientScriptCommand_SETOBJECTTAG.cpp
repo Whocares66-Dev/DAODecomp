@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
@@ -28,10 +29,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int SETOBJECTTAG(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D8D80
 int ClientScriptCommand::SETOBJECTTAG(int commandId, int argumentCount)

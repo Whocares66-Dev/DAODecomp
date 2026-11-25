@@ -1,11 +1,9 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "Animation/AnimationManager.h"
 #include <windows.h>
 
-class ClientScriptCommand {
-public:
-    int GETANIMATIONEVENTTIME(int id, int nArgs);
-};
+
 
 // FUNCTION: 0x006D2B70
 int ClientScriptCommand::GETANIMATIONEVENTTIME(int id, int nArgs)

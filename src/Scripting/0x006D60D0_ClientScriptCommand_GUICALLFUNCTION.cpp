@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -37,10 +38,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GUICALLFUNCTION(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D60D0
 int ClientScriptCommand::GUICALLFUNCTION(int commandId, int argumentCount)

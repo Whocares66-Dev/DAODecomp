@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -40,10 +41,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 void* GetControlledCreature();
 
-class ClientScriptCommand {
-public:
-    int PERFORMDIALOG(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D8810
 int ClientScriptCommand::PERFORMDIALOG(int commandId, int argumentCount)

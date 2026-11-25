@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -15,10 +16,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETOBJECTBYTAG(int id, int nArgs);
-};
+
 
 // FUNCTION: 0x006D3E70
 int ClientScriptCommand::GETOBJECTBYTAG(int id, int nArgs)

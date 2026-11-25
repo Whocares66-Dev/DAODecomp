@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #undef small
@@ -21,10 +22,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int COMMANDMOVETOOBJECT(int commandId, int argumentCount);
-};
+
 
 struct MoveCommand { Command* value; };
 __forceinline MoveCommand EmptyMoveCommand() { return MoveCommand(); }

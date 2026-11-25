@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -29,10 +30,7 @@ public:
     void SetNumTactics(int n);
 };
 
-class ClientScriptCommand {
-public:
-    int SETNUMTACTICS(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006DA000
 int ClientScriptCommand::SETNUMTACTICS(int commandId, int argumentCount)

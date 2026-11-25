@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -17,10 +18,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETPARTYSIZE(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D89A0
 int ClientScriptCommand::GETPARTYSIZE(int commandId, int argumentCount)

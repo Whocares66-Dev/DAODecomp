@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -13,7 +14,7 @@ class ObjBody { public: char pad[0xbe0]; ObjectAttribute attr; };
 class CGameObjectArray { public: bool GetGameObject(unsigned int, int*); };
 class CClientExoApp { public: char pad[0xcc]; CGameObjectArray* objArray; };
 extern CClientExoApp* g_clientExoApp;
-class ClientScriptCommand { public: int GETITEMINEQUIPSLOT(int,int); };
+
 // FUNCTION: 0x006D8560
 int ClientScriptCommand::GETITEMINEQUIPSLOT(int, int)
 {

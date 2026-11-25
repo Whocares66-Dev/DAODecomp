@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -36,10 +37,7 @@ namespace Stub {
     bool ReturnFalse();
 }
 
-class ClientScriptCommand {
-public:
-    int ENGINE_SETIMMORTAL(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D7B10
 int ClientScriptCommand::ENGINE_SETIMMORTAL(int commandId, int argumentCount)

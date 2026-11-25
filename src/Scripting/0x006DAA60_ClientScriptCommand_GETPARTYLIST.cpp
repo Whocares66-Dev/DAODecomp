@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
@@ -22,10 +23,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETPARTYLIST(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006DAA60
 int ClientScriptCommand::GETPARTYLIST(int commandId, int argumentCount)

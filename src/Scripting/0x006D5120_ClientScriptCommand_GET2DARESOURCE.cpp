@@ -1,10 +1,11 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 extern CRules* g_rules;
 extern wchar_t DAT_00adee0c[];
-class ClientScriptCommand { public: int GET2DARESOURCE(int commandId, int argumentCount); };
+
 // FUNCTION: 0x006D5120
 int ClientScriptCommand::GET2DARESOURCE(int commandId, int argumentCount)
 {

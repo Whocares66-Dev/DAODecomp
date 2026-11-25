@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -5,10 +6,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef throw
 
-class ClientScriptCommand {
-public:
-    int VECTORTOSTRING(int commandId, int argumentCount);
-};
+
 
 __declspec(align(16)) struct Vec4f {
     float v[3];

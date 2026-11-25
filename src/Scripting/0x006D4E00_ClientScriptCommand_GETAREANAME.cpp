@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
@@ -45,10 +46,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETAREANAME(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D4E00
 int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)

@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -76,10 +77,7 @@ __forceinline float LookupValue(CreatureProperties& props) {
     return 0.0f;
 }
 
-class ClientScriptCommand {
-public:
-    int GETARMOUR(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D9D20
 int ClientScriptCommand::GETARMOUR(int commandId, int argumentCount)

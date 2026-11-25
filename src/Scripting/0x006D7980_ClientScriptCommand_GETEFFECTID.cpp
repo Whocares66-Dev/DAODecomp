@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -8,10 +9,7 @@ public:
     int unk20;
 };
 
-class ClientScriptCommand {
-public:
-    int GETEFFECTID(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D7980
 int ClientScriptCommand::GETEFFECTID(int commandId, int argumentCount)

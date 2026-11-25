@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -13,10 +14,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETHERO(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D7AD0
 int ClientScriptCommand::GETHERO(int commandId, int argumentCount)

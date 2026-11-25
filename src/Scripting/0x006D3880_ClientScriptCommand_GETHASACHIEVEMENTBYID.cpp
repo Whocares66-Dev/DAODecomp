@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -15,10 +16,7 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class ClientScriptCommand {
-public:
-    int GETHASACHIEVEMENTBYID(int id, int nArgs);
-};
+
 
 // FUNCTION: 0x006D3880
 int ClientScriptCommand::GETHASACHIEVEMENTBYID(int id, int nArgs)

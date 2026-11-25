@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -14,10 +15,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETISLEVELLOADED(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D5CF0
 int ClientScriptCommand::GETISLEVELLOADED(int commandId, int argumentCount)

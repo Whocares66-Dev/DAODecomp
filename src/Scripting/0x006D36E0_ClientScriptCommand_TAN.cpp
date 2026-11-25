@@ -1,11 +1,9 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class ClientScriptCommand {
-public:
-    int TAN(int commandId, int nArgs);
-};
+
 
 // FUNCTION: 0x006D36E0
 int ClientScriptCommand::TAN(int commandId, int nArgs)

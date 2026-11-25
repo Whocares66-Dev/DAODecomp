@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
@@ -16,10 +17,7 @@ public:
 };
 }
 
-class ClientScriptCommand {
-public:
-    int CONSOLECOMMAND(int commandId, int parameterCount);
-};
+
 
 // FUNCTION: 0x006D2830
 int ClientScriptCommand::CONSOLECOMMAND(int commandId, int parameterCount)

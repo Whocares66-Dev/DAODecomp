@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -15,10 +16,7 @@ public:
     int GetRacialType();
 };
 
-class ClientScriptCommand {
-public:
-    int GETCREATURERACIALTYPE(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D80C0
 int ClientScriptCommand::GETCREATURERACIALTYPE(int commandId, int argumentCount)

@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -30,10 +31,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int SETCREATUREPROPERTY(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D8C50
 int ClientScriptCommand::SETCREATUREPROPERTY(int commandId, int argumentCount)

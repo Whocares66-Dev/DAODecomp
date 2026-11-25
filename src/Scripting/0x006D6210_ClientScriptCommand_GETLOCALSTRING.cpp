@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 // Supply out-of-line string members omitted by the verified facade; layout is unchanged.
@@ -38,10 +39,7 @@ public:
     unsigned int GetGameObjectById(int id);
 };
 extern CClientExoApp* g_clientExoApp;
-class ClientScriptCommand {
-public:
-    int GETLOCALSTRING(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D6210
 int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)

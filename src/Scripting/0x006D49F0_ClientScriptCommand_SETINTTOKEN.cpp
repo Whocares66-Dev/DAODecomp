@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -29,10 +30,7 @@ public:
 
 
 
-class ClientScriptCommand {
-public:
-    int SETINTTOKEN(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D49F0
 int ClientScriptCommand::SETINTTOKEN(int commandId, int argumentCount)

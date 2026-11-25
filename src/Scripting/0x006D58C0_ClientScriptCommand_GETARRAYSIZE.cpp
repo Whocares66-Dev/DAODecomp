@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
@@ -15,10 +16,7 @@ public:
 };
 }
 
-class ClientScriptCommand {
-public:
-    int GETARRAYSIZE(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D58C0
 int ClientScriptCommand::GETARRAYSIZE(int commandId, int argumentCount)

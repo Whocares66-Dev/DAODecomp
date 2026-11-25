@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -9,10 +10,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETOBJECTVISIBILITY(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D7BE0
 int ClientScriptCommand::GETOBJECTVISIBILITY(int commandId, int argumentCount)

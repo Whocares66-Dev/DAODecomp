@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
@@ -17,10 +18,7 @@ typedef StringTemporary (ECBase::ECString::*TrimWithGameLifetime)(void*);
 extern CRules* g_rules;
 extern wchar_t DAT_00adee0c[];
 
-class ClientScriptCommand {
-public:
-    int GET2DASTRING(int commandId, int argumentCount);
-};
+
 
 typedef void (__thiscall *GetStringFn)(void* self, int rowId, unsigned int crc, std::wstring* out);
 

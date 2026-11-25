@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 // Supplement the partial header with the inventory transfer operation.
@@ -41,10 +42,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int PERFORMLOOTOBJECT(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D5E20
 int ClientScriptCommand::PERFORMLOOTOBJECT(int commandId, int argumentCount)

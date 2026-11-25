@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -32,10 +33,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern float g_lineOfSightEyeHeight;
 
-class ClientScriptCommand {
-public:
-    int CHECKLINEOFSIGHTOBJECT(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D8EF0
 int ClientScriptCommand::CHECKLINEOFSIGHTOBJECT(int commandId, int argumentCount)

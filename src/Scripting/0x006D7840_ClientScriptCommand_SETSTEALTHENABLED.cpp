@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -22,10 +23,7 @@ public:
     virtual CCCreature* GetCreature();
 };
 
-class ClientScriptCommand {
-public:
-    int SETSTEALTHENABLED(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D7840
 int ClientScriptCommand::SETSTEALTHENABLED(int commandId, int argumentCount)

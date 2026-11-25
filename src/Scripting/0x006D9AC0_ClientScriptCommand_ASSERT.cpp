@@ -1,11 +1,9 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
 
-class ClientScriptCommand {
-public:
-    int ASSERT(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D9AC0
 int ClientScriptCommand::ASSERT(int commandId, int argumentCount)

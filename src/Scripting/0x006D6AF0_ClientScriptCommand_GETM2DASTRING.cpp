@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -14,7 +15,7 @@ public:
 };
 
 extern CRules* g_rules;
-class ClientScriptCommand { public: int GETM2DASTRING(int, int); };
+
 // FUNCTION: 0x006D6AF0
 int ClientScriptCommand::GETM2DASTRING(int commandId, int argumentCount) {
  int tableId = -1;

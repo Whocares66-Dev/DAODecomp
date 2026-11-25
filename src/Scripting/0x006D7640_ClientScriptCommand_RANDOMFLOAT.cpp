@@ -1,10 +1,8 @@
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class ClientScriptCommand {
-public:
-    int RANDOMFLOAT(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D7640
 int ClientScriptCommand::RANDOMFLOAT(int commandId, int argumentCount)
