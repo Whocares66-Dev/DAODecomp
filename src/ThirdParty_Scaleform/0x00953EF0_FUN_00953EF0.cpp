@@ -4,9 +4,7 @@
 #include "GFxLoadQueueEntryMT.h"
 #include "GRefCountBaseImpl.h"
 #include "GFxLoadStates.h"
-namespace TaskHeader {
-#include "GFxTask.h"
-}
+class GFxTask;
 namespace CSSHeader {
 #include "GFxLoadCSSTask.h"
 }
@@ -82,7 +80,7 @@ struct LoadRequest {
 };
 
 struct TaskState : GRefCountBaseImpl {
-    virtual bool Submit(TaskHeader::GFxTask*);
+    virtual bool Submit(GFxTask*);
 };
 
 struct GFxMovieDefImpl {
@@ -150,6 +148,6 @@ GFxLoadQueueEntryMT_LoadCSS::GFxLoadQueueEntryMT_LoadCSS(LoadRequest* entry, GFx
     GFxLoadCSSTask* loadTask = memory ? ConstructCSSTask(memory, entry, states, path) : 0;
     task.Attach(loadTask);
     TaskState* manager = ((GFxMovieRoot*)unkC)->GetTaskManager();
-    manager->Submit((TaskHeader::GFxTask*)task.p);
+    manager->Submit((GFxTask*)task.p);
     Release(manager);
 }

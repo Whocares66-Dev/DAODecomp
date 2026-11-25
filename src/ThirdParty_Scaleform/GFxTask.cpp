@@ -2,7 +2,7 @@
 
 // From src/ThirdParty_Scaleform/0x0094DFB0_FUN_0094DFB0.cpp
 // FUNCTION: 0x0094DFB0
-void GFxTask::FUN_0094DFB0() {
+void GFxTaskExt::FUN_0094DFB0() {
     Ref* r = unk24;
     if (Dec(r) == 0) GMemory::Free(r);
     r = unk20;
@@ -15,7 +15,7 @@ void GFxTask::FUN_0094DFB0() {
 
 // From src/ThirdParty_Scaleform/0x0094F640_FUN_0094F640.cpp
 // FUNCTION: 0x0094F640
-void GFxTask::FUN_0094F640() {
+void GFxTaskExt::FUN_0094F640() {
  if (unk2C) unk2C->Release();
  Ref* p = unk28; if (!(InterlockedExchangeAdd(&p->count, -1) - 1)) GMemory::Free(p);
  p = unk24; if (!(InterlockedExchangeAdd(&p->count, -1) - 1)) GMemory::Free(p);
@@ -26,7 +26,7 @@ void GFxTask::FUN_0094F640() {
 
 // From src/ThirdParty_Scaleform/0x0094F9B0_FUN_0094F9B0.cpp
 // FUNCTION: 0x0094F9B0
-void GFxTask::FUN_0094F9B0() {
+void GFxTaskExt::FUN_0094F9B0() {
  if (unk24Object) unk24Object->unk8->unk4(unk24Object, 0);
  Ref* p = unk20;
  if (InterlockedExchangeAdd(&p->unk8, -1) - 1 == 0) GMemory::Free(p);
