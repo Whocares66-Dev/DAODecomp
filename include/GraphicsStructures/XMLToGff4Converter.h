@@ -1,6 +1,6 @@
 #pragma once
 // Drafted by tools/gen_headers.py for GraphicsStructures::XMLToGff4Converter: verify and fix; every line is from what matched files prove.
-// sizeof 0x260 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0x2DC (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include "Gff4/File.h"
 #include <string>
 #include <vector>
@@ -44,7 +44,7 @@ public:
     Gff4::File f108;  // +0x108 structs.csv
     char pad_0134[0x80];  // +0x134 nothing proves a field here
     Gff4::File f1b4;  // +0x1B4 structs.csv
-    char pad_01E0[0x80];  // +0x1E0 to the end, nothing proves a field
+    char pad_01E0[0xFC];  // +0x1E0 to the end, nothing proves a field (DefineMMHTemplates 0x005A7900 writes a dword at +0x2D8: extent at least 0x2DC)
 };
 }
 typedef char GraphicsStructures__XMLToGff4Converter_off_root[offsetof(GraphicsStructures::XMLToGff4Converter, root) == 0x0 ? 1 : -1];
@@ -62,4 +62,4 @@ typedef char GraphicsStructures__XMLToGff4Converter_off_nodeStack[offsetof(Graph
 typedef char GraphicsStructures__XMLToGff4Converter_off_l0d4[offsetof(GraphicsStructures::XMLToGff4Converter, l0d4) == 0xD4 ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_f108[offsetof(GraphicsStructures::XMLToGff4Converter, f108) == 0x108 ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_f1b4[offsetof(GraphicsStructures::XMLToGff4Converter, f1b4) == 0x1B4 ? 1 : -1];
-typedef char GraphicsStructures__XMLToGff4Converter_size[sizeof(GraphicsStructures::XMLToGff4Converter) == 0x260 ? 1 : -1];
+typedef char GraphicsStructures__XMLToGff4Converter_size[sizeof(GraphicsStructures::XMLToGff4Converter) == 0x2DC ? 1 : -1];

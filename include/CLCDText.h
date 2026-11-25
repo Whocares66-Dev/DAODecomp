@@ -10,7 +10,24 @@ public:
     CLCDText();                              // 0x0089B350
     virtual ~CLCDText();                     // slot 0, 0x0089B2C0
     virtual HRESULT Initialize();            // slot 1, 0x0089ADC0
-    virtual void OnDraw(CLCDGfx&);           // slot 26, 0x0089B090
+    virtual void OnDraw(CLCDGfx&);           // slot 25, 0x0089B090
+    // slots 27..41 are CLCDText's own (the library names SetFont, SetFontPointSize, SetFontWeight, SetText, SetWordWrap,
+    // SetAlignment; the others are named from what their bodies do: field +0x50, +0x38, +0x7C, +0x84, dtp +0x6C/+0x70)
+    virtual void SetFont(LOGFONT&);                // slot 27, 0x0089ADF0
+    virtual void SetFontFaceName(const wchar_t*);  // slot 28, 0x0089AE30
+    virtual void SetFontPointSize(int);            // slot 29, 0x0089AEA0
+    virtual void SetFontWeight(int);               // slot 30, 0x0089AF10
+    virtual HFONT GetFont();                       // slot 31, 0x00875220 (folded)
+    virtual void SetText(const wchar_t*);          // slot 32, 0x0089B4C0
+    virtual const wchar_t* GetText();              // slot 33, 0x0089AFF0
+    virtual void SetWordWrap(bool);                // slot 34, 0x0089AF70
+    virtual SIZE& GetVExtent();                    // slot 35, 0x0089AFB0
+    virtual SIZE& GetHExtent();                    // slot 36, 0x0089AFC0
+    virtual void SetLeftMargin(int);               // slot 37, 0x0089AF90 (folded)
+    virtual int GetLeftMargin();                   // slot 38, 0x0042F930 (folded)
+    virtual void SetRightMargin(int);              // slot 39, 0x0089AFA0 (folded)
+    virtual int GetRightMargin();                  // slot 40, 0x004FE900 (folded)
+    virtual void SetAlignment(int);                // slot 41, 0x0089AFD0
 
 protected:
     std::wstring m_sText;                    // +0x34

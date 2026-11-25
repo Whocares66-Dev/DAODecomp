@@ -7,6 +7,6 @@ class AtmosphereSky {
 public:
     void SetDefaults(int preset);  // 0x0055C910
 
-    char pad_0000[0x1];  // +0x0 to the end, nothing proves a field
+    char pad_0000[0x170];  // +0x0 to the end, nothing proves a field (Recompute 0x0055BFA0 writes a float at +0x16C: extent at least 0x170)
 };
-typedef char AtmosphereSky_size[sizeof(AtmosphereSky) == 0x1 ? 1 : -1];
+typedef char AtmosphereSky_size[sizeof(AtmosphereSky) == 0x170 ? 1 : -1];
