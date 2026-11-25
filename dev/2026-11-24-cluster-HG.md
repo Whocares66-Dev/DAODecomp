@@ -214,3 +214,32 @@ HG3 progress (measured on the 132 units that include gfx/ headers plus every uni
   struct of temporaries). The old private-copy unit stays on master until that matches.
 - Not started: sprite Level (+0x1A8), SuppressActionErrors (+0xE8), the Set__proto__/Get__constructor__ signatures (env instead of string context), the unit
   conversions beyond these, the root-header switches.
+
+## HG4 (2026-11-24): interpreter-unit conversion, measured scope; no code changed
+
+Baseline: the 290 units that include one of the five root headers (GASObjectInterface/GASEnvironment/GASGlobalContext/GASFnCall/GASLocalFrame)
+all MATCH (290/290, scratch/measure.py, 6 jobs); the 162 units reaching gfx/ headers: 158 pass, the four others are the known three plus
+0x00981890 only while Set__proto__ was out of line (below).
+Why no unit was converted: the units are not copies of one shape. The private classes by count (class definitions inside the 290 units):
+GASObject 210, State 70, GASStringContext 57, GASString 50, Value/GASValue 94, RefObj/RefObject 107, FUN_00982C80 view 47, Pair 44,
+Context 42, Table 39, Obj 38; each unit hand-fits them to one function's offsets. A conversion recipe per group does not exist because the
+real classes differ from the exe's, not only from the copies. Measured on two samples:
+- 0x009A8470 GASRectangleProto constructor on gfx (GASPrototype ctor + InitFunctionMembers + SetMemberRaw of GASValue(0)): 847 bytes against 1212 and
+  a different frame; the exe's prototype constructor is inlined, interns its names itself (StringTable lookup + refcount) and builds each
+  GASCFunctionObject with GMemory::Alloc + InitNewRefCountMem; gfx's loop shape is a different release. The 47 `FUN_00982C80` prototype
+  constructors (GASPrototype<...> with State unk3c/unk48/unk54) need gfx's GASPrototype rewritten on the exe's members first.
+- 0x0099CCA0 GASObject(GASEnvironment*) on gfx: layout differs (exe: GASFunctionRef state at +0x1C, +0x28/+0x2C plain members; gfx GASObject has
+  Members hash, ResolveHandler, pWatchpoints, flags) and the exe's `GASObject::Init` 0x0099ADF0 is out of line. GASObject's real members must
+  be settled from the constructors (0x0099CC40, 0x0099CCA0, 0x00981810 dtor) before any prototype/object unit can move.
+Settled from the exe (item 3):
+- Set__proto__ (0x00920440) and Get__constructor__ (0x009203E0) take the string context, as gfx declares them: 0x0099CCA0 passes `env + 0x78`
+  (the string context embedded in the environment, `*psc` = global context) and the bodies read the builtin strings through `*(char**)arg + 0x120`
+  (__proto__) and `+ 0x128` (__constructor__); Get__constructor__ returns a 12-byte GASFunctionRef through the hidden result pointer. So the
+  earlier "environment instead of string context" note was a misreading; no signature change is needed.
+- 0x00920440 on gfx's own body (`if (!pProto) SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin___proto__), GASValue(GASValue::UNSET),
+  DontDelete|DontEnum); pProto = proto;`) MATCHes (117 bytes) as an out-of-line function. But it must stay `__forceinline virtual` in
+  gfx/GFxObject.h: the CFunction constructor 0x00981890 inlines it (virtual call through slot 12), while the proto constructors call 0x00920440 out of
+  line. Taking it out of the header broke 0x00981890 (reverted). It becomes a unit when a unit that emits GASObject's vftable exists (the real
+  GASObject constructors above), annotated `// FUNCTION: 0x00920440 GASObject::Set__proto__` like DataInterface::AddRef.
+Not done (no evidence gathered): the three near misses (0x00981B70, 0x00981120, 0x00981AE0), sprite Level +0x1A8 and SuppressActionErrors +0xE8,
+and the root-header switches (every one of the 290 units still defines its own copies; nothing could be switched).
