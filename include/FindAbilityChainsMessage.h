@@ -22,4 +22,5 @@ public:
     int FindAbilityChainsMessage_data;
     int unk8;
     int unkC;
+    struct GetType { static unsigned int s_guard; };
 };

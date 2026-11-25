@@ -8,6 +8,8 @@ class NextPageMessage;
 class PrevPageMessage;
 class GameMode : public SmartData::SmartObject {
 public:
+    static Messages::ClassInfo s_classInfo;
+    static Messages::ClassInfo* StaticClassInfo() throw();  // 0x0064CAF0
     virtual Messages::ClassInfo* GetClassInfo();   // slot 0, 0x0064D2E0
     virtual void* Clone();                          // slot 1, 0x0064D3A0
     virtual int RegisterClass();                    // slot 2, 0x0064D410
@@ -47,7 +49,6 @@ public:
     void RegisterHandler_PrevPageMessage();         // 0x00694A60
     static void ResetTimeInModes();                 // 0x00694340
     static void SendTimeInModesTelemetry();         // 0x00694390
-    static void* StaticClassInfo();                 // 0x0064CAF0
     void UpdateIdleCursor(float dt);                // 0x00694880
 
     CameraRig* cameraRig;            // +0x58
