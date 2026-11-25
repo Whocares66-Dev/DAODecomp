@@ -1,9 +1,11 @@
 #include <windows.h>
 #include "CItem.h"  // verified class header (tools/adopt.py)
+#include "VC8StringOperations.h"
 
 // Access the verified string's small-buffer representation.
 __forceinline static const wchar_t* StringData(const std::wstring* s) {
-    return (unsigned int)s->pad[6] >= 8 ? (const wchar_t*)s->pad[1] : (const wchar_t*)&s->pad[1];
+    const int* pad = (const int*)s;
+    return (unsigned int)pad[6] >= 8 ? (const wchar_t*)pad[1] : (const wchar_t*)&pad[1];
 }
 
 namespace SmartData {

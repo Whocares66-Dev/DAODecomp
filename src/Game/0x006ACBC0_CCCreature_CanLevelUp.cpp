@@ -1,8 +1,4 @@
-// Supplement the partial VC8 wstring declaration with its default ctor.
-// The verified header still supplies the complete storage layout.
-#define capacity capacity; wstring()
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
-#undef capacity
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x006ACBC0 CCCreature::CanLevelUp.

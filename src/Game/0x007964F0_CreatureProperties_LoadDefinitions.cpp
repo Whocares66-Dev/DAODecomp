@@ -51,7 +51,7 @@ void __cdecl CreatureProperties::LoadDefinitions(void)
         std::wstring type;
         table->GetStringByRowIndex(row, 0x12a02374, &type);
         table->GetIntByRowIndex(row, 0x106ccdd5, &value);
-        CreatureProperty* p = CreatureProperty::Create(reinterpret_cast<String*>(&type), &name, reinterpret_cast<std::vector<CreatureProperty*>*>(&s_defaultProperties), 0, value);
+        CreatureProperty* p = CreatureProperty::Create(reinterpret_cast<ECBase::ECString*>(&type), &name, reinterpret_cast<std::vector<CreatureProperty*>*>(&s_defaultProperties), 0, value);
         if (p) {
             p->SetLimitsFromRow(table, row);
         }

@@ -1,10 +1,6 @@
 #include <windows.h>
 #include "C2DASource.h"
-// Add the engine default-constructor declaration omitted by this header.
-// This only adds a member function; the verified string layout is unchanged.
-#define capacity capacity; wstring()
 #include "CreatureProperty.h"
-#undef capacity
 
 class GdaStore {
 public:
@@ -52,7 +48,7 @@ void CreatureProperties::LoadHeroicDefinitions(bool isHero)
             pCVar1->GetStringByRowIndex(i, 0x12a02374, &label);
             int value;
             pCVar1->GetIntByRowIndex(i, 0x106ccdd5, &value);
-            CreatureProperty* p = CreatureProperty::Create(reinterpret_cast<String*>(&label), &name, reinterpret_cast<std::vector<CreatureProperty*>*>(&heroicProperties), this, value);
+            CreatureProperty* p = CreatureProperty::Create(reinterpret_cast<ECBase::ECString*>(&label), &name, reinterpret_cast<std::vector<CreatureProperty*>*>(&heroicProperties), this, value);
             if (p != 0) {
                 p->SetLimitsFromRow(pCVar1, i);
             }
@@ -70,7 +66,7 @@ void CreatureProperties::LoadHeroicDefinitions(bool isHero)
                 pCVar1->GetStringByRowIndex(i, 0x12a02374, &label);
                 int value;
                 pCVar1->GetIntByRowIndex(i, 0x106ccdd5, &value);
-                CreatureProperty* p = CreatureProperty::Create(reinterpret_cast<String*>(&label), &name, reinterpret_cast<std::vector<CreatureProperty*>*>(&s_partyProperties), 0, value);
+                CreatureProperty* p = CreatureProperty::Create(reinterpret_cast<ECBase::ECString*>(&label), &name, reinterpret_cast<std::vector<CreatureProperty*>*>(&s_partyProperties), 0, value);
                 if (p != 0) {
                     p->SetLimitsFromRow(pCVar1, i);
                 }
