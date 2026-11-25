@@ -7,12 +7,9 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICharGenBase
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    // This class-info query does not consume a receiver in the executable.
-    static int* GetClassInfo();
-};
+
 class GUICharGenBase : public GUIScene {
 public:
     struct GetClassInfo { static unsigned s_guard; };

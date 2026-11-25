@@ -1,3 +1,8 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/Private/MessageHandler.h"
@@ -6,17 +11,10 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace SmartData {
-class SmartObject : public Messages::MessageReceiver, public Messages::Message {
-public:
-    int RegisterClass();
-};
-}
+
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene : public SmartData::SmartObject {
-public:
-    static void* GetClassInfo(...);
-};
+
 }
 namespace Registration {
 class GUICharGenBase : public GUI::GUIScene {

@@ -6,11 +6,9 @@
 #undef GUILogin
 #include "MessageRegistry.h"
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 class MultiBase {
 public:
     virtual void unkB();

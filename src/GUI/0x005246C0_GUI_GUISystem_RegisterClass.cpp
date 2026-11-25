@@ -1,47 +1,13 @@
-namespace SmartData {
-class SmartObject {
-public:
-    void* RegisterClass();
-};
-}
-
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
-
-namespace GUI {
-
-class GUISystem {
-public:
-    struct ClassInfo {
-        int id;
-        void* parent;
-    };
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
-    static ClassInfo s_classInfo;
-    void RegisterClass();
-    void RegisterMessageHandlers();
-};
-
-}
+#include "GUI/GUISystem.h"
+#pragma warning(disable: 4716)
 
 // FUNCTION: 0x005246C0
-void GUI::GUISystem::RegisterClass()
+int GUI::GUISystem::RegisterClass()
 {
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
-        s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-    }
-    if (s_classInfo.id == -1) {
-        int* p = (int*)IGUISystem::StaticClassIdPtr();
-        if (*p == -1) {
-            SmartData::SmartObject* so = (SmartData::SmartObject*)this;
-            so->RegisterClass();
+    if (StaticClassInfo()->id == -1) {
+        if (IGUISystem::StaticClassIdPtr()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
         }
-        RegisterMessageHandlers();
-        return;
+        GUISystem::RegisterMessageHandlers();
     }
 }

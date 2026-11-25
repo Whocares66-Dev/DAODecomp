@@ -1,16 +1,21 @@
 #pragma once
-// GUI::GUISystem: generated from tools/classview.py (matched methods and proven members), base IGUISystem.
+// GUI::GUISystem (sizeof 0x134 (Clone 0x005249F0 allocates 0x134)): the GUI system's implementation of IGUISystem. Constructor 0x00524240, vftable 0x00AF6744.
+// Members are the real types the constructor builds: the scene map (the engine's Map, 0x14), the cached scene ids
+// (ECDynArray), the TestString/TestInt/TestBool/Debug* attributes registered in the +0x1C member table, the viewport rectangle.
 #include "IGUISystem.h"
-#include "SmartData/Attribute.h"
+#include "Map.h"
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#include <map>
-#include <vector>
+#include "GUI/GUIManager.h"
+#include "Messages/ClassInfo.h"
+#include "SmartData/Attribute.h"
 namespace GraphicsStructures { class SelectionBox; }
-namespace GUI { class GUIScene; }
-class ScaleformManager;
 namespace GUI {
+class GUIScene;
+class ScaleformManager;
 class GUISystem : public IGUISystem {
 public:
+    DAO_DECLARE_CLASS_INFO(IGUISystem::StaticClassIdPtr())
     virtual Messages::ClassInfo* GetClassInfo();  // slot 0
     virtual void* Clone();  // slot 1
     virtual int RegisterClass();  // slot 2
@@ -23,11 +28,11 @@ public:
     virtual int SceneIdByName(const ECBase::ECString& name);  // slot 12
     virtual void OpenScreen(unsigned int name);  // slot 17
     virtual void CloseScreen(unsigned int name);  // slot 18
-    virtual void HideScreen(void* name);  // slot 19
+    virtual void HideScreen(const ECBase::ECString& name);  // slot 19
     virtual void CacheScene(unsigned int id);  // slot 20
     virtual void UncacheScene(unsigned int id);  // slot 21
     virtual void DisplayStatusMessage(void* text, unsigned int colour);  // slot 23
-    virtual int Scene(int key);  // slot 24
+    virtual GUI::GUIScene* Scene(int key);  // slot 24
     virtual void SetCursor(ECBase::ECString* name);  // slot 68
     virtual void SetDefaultCursorName(const ECBase::ECString& name);  // slot 69
     virtual void MouseOverInterface();  // slot 71
@@ -39,6 +44,7 @@ public:
     virtual void vf14C();  // slot 83
     virtual void vf150();  // slot 84
     void AddScene(int id, GUIScene* scene);  // 0x005240D0
+    GUISystem();  // 0x00524240
     GUISystem(const GUISystem& other);  // 0x00524710
     bool HandleMessage_Message(int message);  // 0x00523920
     bool HandleMessage_SetCursorMessage(int message);  // 0x00523940
@@ -47,26 +53,22 @@ public:
     void RegisterHandler_SetCursorMessage();  // 0x00523D50
     void UncacheAllScenes();  // 0x005241A0
     ~GUISystem();  // 0x00524880
-    GUISystem();  // 0x00524240
-    std::map<int, GUIScene*> scenes;  // +0x58
-    char pad_0064[0x8];
-    std::vector<unsigned int> cachedSceneIds;  // +0x6C
+    static ECBase::ECString s_name;  // 0x00C31608: the name the TokenManager knows the system by
+    DeletingMap<int, GUIScene*> scenes;  // +0x58
+    ECBase::ECDynArray<int> cachedSceneIds;  // +0x6C
     bool guiVisible;  // +0x7C
-    char pad_007D[0x3];
-    int field80;  // +0x80
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr84;  // +0x84
-    char pad_0094[0x18];
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> fieldAC;  // +0xAC
-    char pad_00BC[0x10];
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attrCC;  // +0xCC
-    GraphicsStructures::SelectionBox* unkDC;  // +0xDC
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attrE0;  // +0xE0
-    int rectLeft, rectTop, rectRight, rectBottom;  // +0xF0
+    Messages::MessageReceiver* field80;  // +0x80: deleted through slot 4 by the destructor, zeroed after; the constructor stores 0
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> testString;  // +0x84 ("TestString")
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> testInt;  // +0xAC ("TestInt")
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> testInt2;  // +0xBC ("TestInt2")
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> testBool;  // +0xCC ("TestBool")
+    GraphicsStructures::SelectionBox* selectionBox;  // +0xDC
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> debugMoviesUnderMouse;  // +0xE0
+    ScreenRect rect;  // +0xF0
     bool viewportFlag;  // +0x100
-    char pad_0101[3];
-    ECBase::ECString name104;  // +0x104
+    ECBase::ECString defaultCursorName;  // +0x104
     ScaleformManager* scaleformManager;  // +0x120
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr124;  // +0x124
-    char pad_0134[0x4];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> debugDirtyTokenObservers;  // +0x124
 };
 }
+extern GUI::GUISystem* g_GUISystem;  // 0x00C31604, set by the constructor

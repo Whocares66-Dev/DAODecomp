@@ -7,11 +7,9 @@
 #undef GUICharGenBase
 #include "MessageRegistry.h"
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 class GUICharGenBase : public GUIScene {
 public:
     struct GetClassInfo { static unsigned s_guard; };

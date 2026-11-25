@@ -30,17 +30,10 @@ public:
     virtual void GetText(const ECBase::ECString& out);
 };
 
-class GUIScene {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Close();
-    int pad4[47];
-};
+}
+#include "GUI/GUIScene.h"
+namespace GUI {
+
 
 class GUICustomLoading : public GUIScene {
 public:

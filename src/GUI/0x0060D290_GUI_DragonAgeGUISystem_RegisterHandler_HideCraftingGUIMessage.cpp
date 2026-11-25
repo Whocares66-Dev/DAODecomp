@@ -9,11 +9,9 @@
 #undef GUISystem
 #undef DragonAgeGUISystem
 
+#include "GUI/GUISystem.h"
 namespace GUI {
-class GUISystem : public GUISystemCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-};
+
 class DragonAgeGUISystem : public GUISystem, public DragonAgeGUISystemCallbacks {
 public:
     static Messages::ClassInfo s_classInfo;

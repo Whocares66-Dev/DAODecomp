@@ -8,15 +8,10 @@ public:
     void DeliverAllTokens(int paused);
 };
 
-class GUISystem {
-public:
-    bool HasViewportChanged();
-    int pad0[0x7c / 4];
-    bool guiVisible;
-    char pad1[0x120 - 0x7c - 1];
-    ScaleformManager* scaleformManager;
-    void Update(float a, float b, int c);
-};
+}
+#include "GUI/GUISystem.h"
+namespace GUI {
+
 
 }
 

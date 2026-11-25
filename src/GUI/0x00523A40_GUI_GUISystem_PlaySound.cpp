@@ -1,12 +1,3 @@
-namespace GUI {
-
-class GUIManager {
-public:
-    static GUIManager* Get();
-    void PlaySound(void* eventName);
-};
-
-}
 #include "GUI/GUISystem.h"
 namespace GUI {
 
