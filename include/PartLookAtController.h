@@ -4,7 +4,6 @@
 #include "Quaternion.h"
 #include <stddef.h>
 class AnimBase;
-namespace LookAt { class PartConfig; }
 
 class PartLookAtController {
 public:
@@ -14,11 +13,14 @@ public:
     void StartClips();  // 0x007F5A20
     void Update(float dt, float qx, float qy, float qz, float qw, bool forceApply);  // 0x007F53E0
 
-    LookAt::PartConfig* settings;  // +0x4 structs.csv
-    float minSpeed;  // +0x8
-    float maxSpeed;  // +0xC
-    float speed;  // +0x10
-    float speed_14;  // +0x14
+    // +0x4: the part's LookAt::PartConfig (0x34 bytes, one of LookAt::s_partConfigs; 0x007F5BD3 mov [esi+4],eax in the constructor).
+    // Typed void* because LookAt (include/LookAt.h) holds three of these by value and so must be complete first, while its
+    // nested LookAt::PartConfig cannot be named before LookAt is defined; readers cast to LookAt::PartConfig*.
+    void* settings;
+    float speedMultiplier;  // +0x8 LookAt::SetTurnSpeedMultiplier 0x006C9F17 (fst [ecx+0x18], part+0x8); the constructor stores 1.0 (0x007F5C03)
+    float minSpeed;  // +0xC 0x007F5C18 fstp [esi+0xc] from config+0x24 in the constructor
+    float maxSpeed;  // +0x10 0x007F5C1E fstp [esi+0x10] from config+0x28
+    float speed;  // +0x14 Update 0x007F5629; the constructor, SetTurnSpeedMultiplier and LookAt::Enable store -1.0
     AnimBase* host;  // +0x18
     bool hasClips;  // +0x1C
     char pad_001D[0x3];  // +0x1D nothing proves a field here
@@ -30,10 +32,10 @@ public:
     float lastTime;  // +0x40
 };
 typedef char PartLookAtController_off_settings[offsetof(PartLookAtController, settings) == 0x4 ? 1 : -1];
-typedef char PartLookAtController_off_minSpeed[offsetof(PartLookAtController, minSpeed) == 0x8 ? 1 : -1];
-typedef char PartLookAtController_off_maxSpeed[offsetof(PartLookAtController, maxSpeed) == 0xC ? 1 : -1];
-typedef char PartLookAtController_off_speed[offsetof(PartLookAtController, speed) == 0x10 ? 1 : -1];
-typedef char PartLookAtController_off_speed_14[offsetof(PartLookAtController, speed_14) == 0x14 ? 1 : -1];
+typedef char PartLookAtController_off_speedMultiplier[offsetof(PartLookAtController, speedMultiplier) == 0x8 ? 1 : -1];
+typedef char PartLookAtController_off_minSpeed[offsetof(PartLookAtController, minSpeed) == 0xC ? 1 : -1];
+typedef char PartLookAtController_off_maxSpeed[offsetof(PartLookAtController, maxSpeed) == 0x10 ? 1 : -1];
+typedef char PartLookAtController_off_speed[offsetof(PartLookAtController, speed) == 0x14 ? 1 : -1];
 typedef char PartLookAtController_off_host[offsetof(PartLookAtController, host) == 0x18 ? 1 : -1];
 typedef char PartLookAtController_off_hasClips[offsetof(PartLookAtController, hasClips) == 0x1C ? 1 : -1];
 typedef char PartLookAtController_off_sweepLength[offsetof(PartLookAtController, sweepLength) == 0x20 ? 1 : -1];

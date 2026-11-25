@@ -46,16 +46,8 @@ namespace std {
 template<class T> struct list { T* front(); };
 }
 
-namespace LookAt {
-struct Controller {
-    CCCreature* owner;
-    char pad0[0x14c - 4];
-    int targetSlots[4];
-    unsigned int FillAttackTargetSlot(AimInfo* aimInfo);
-};
-
 // FUNCTION: 0x006CACD0
-unsigned int Controller::FillAttackTargetSlot(AimInfo* aimInfo)
+unsigned int LookAt::FillAttackTargetSlot(AimInfo* aimInfo)
 {
     Math::Vector4f* buf;
     const CProjectile* p;
@@ -81,4 +73,3 @@ unsigned int Controller::FillAttackTargetSlot(AimInfo* aimInfo)
     }
     // The original falls through without a return value when no projectile is found.
 }
-} // namespace LookAt
