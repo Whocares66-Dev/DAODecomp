@@ -1,39 +1,8 @@
+#include "ECBase/ECDynArray.h"
 #include <xmmintrin.h>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    int pad; T* first; T* last; T* limit;
-    class iterator {
-    public:
-        const vector* cont; T* ptr;
-        __forceinline iterator(T* p, const vector* c) {
-            if (!(c != 0 && c->first <= p && p <= c->last)) _invalid_parameter_noinfo();
-            cont = c; ptr = p;
-        }
-        __forceinline T& operator*() const {
-            if (!cont) _invalid_parameter_noinfo();
-            if (!(ptr < cont->last)) _invalid_parameter_noinfo();
-            return *ptr;
-        }
-        __forceinline iterator& operator+=(int n) {
-            if (!cont) _invalid_parameter_noinfo();
-            if (!(ptr+n <= cont->last && ptr+n >= cont->first)) _invalid_parameter_noinfo();
-            ptr += n; return *this;
-        }
-        __forceinline iterator operator-(int n) const { iterator t = *this; return t += -n; }
-    };
-    __forceinline unsigned size() const { return first == 0 ? 0 : last-first; }
-    __forceinline bool empty() const { return size()==0; }
-    __forceinline iterator begin() { return iterator(first,this); }
-    __forceinline iterator end() { return iterator(last,this); }
-    __forceinline T& front() { return *begin(); }
-    __forceinline T& back() { return *(end()-1); }
-    __forceinline T* Begin() { if (!empty()) return &front(); return 0; }
-    __forceinline T* End() { if (!empty()) return &back()+1; return 0; }
-};
-}
+
 
 
 struct Vec3 { float x,y,z; };
@@ -48,7 +17,7 @@ public:
     void AddBlendGad(float,float*,float*);
     void ApplyExtendedGads();
     int pad0[0x548/4];
-    std::vector<BlendGadRecord> extendedList;
+    ECBase::ECDynArray<BlendGadRecord> extendedList;
 };
 }}
 // FUNCTION: 0x007D84A0

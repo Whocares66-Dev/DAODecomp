@@ -1,22 +1,16 @@
+#include <map>
 #include <string.h>
-__forceinline void IgnoreBuffer(char* p) {}
+#include "ECBase/ECString.h"
 namespace EC { namespace Cutscene { namespace Actor { namespace ActionFrameBufferEffect { struct ParameterValue { void *unk0,*unk4,*unk8,*unkC,*unk10,*unk14; }; }}}}
-namespace std {
-struct wstring { char pad[28]; wstring(); ~wstring(); };
-template<class K,class V> struct _Tmap_traits {};
-template<class Traits> struct _Tree {
- struct Node { Node* left; Node* parent; Node* right; int pad[13]; unsigned char color; unsigned char nil; };
- int unk0; Node* head; unsigned size;
- Node* _Buynode();
- _Tree() { head=_Buynode(); head->nil=1; head->parent=head; head->left=head; head->right=head; size=0; }
- ~_Tree();
-};
-}
+
 namespace EC { namespace Cutscene { namespace Actor { namespace ActionFrameBufferEffect {
 
-class ParameterSet : public std::_Tree<std::_Tmap_traits<std::wstring,ParameterValue> > {
+// the parameters by name (the library's std::_Tree<std::_Tmap_traits<std::wstring,ParameterValue>> at +0), a name
+// string and the default value
+class ParameterSet {
 public:
- std::wstring name;
+ std::map<ECBase::ECString, ParameterValue> map;
+ ECBase::ECString name;
  ParameterValue value;
  ParameterSet(ParameterValue p);
 };
