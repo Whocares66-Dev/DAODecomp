@@ -15,7 +15,7 @@ struct TemporaryRings {
     void swap(TemporaryRings& other) { if (equal(other)) { std::swap(first,other.first); std::swap(last,other.last); std::swap(end,other.end); } else { TemporaryRings tmp(*this); *this=other; other=tmp; } }
 };
 class MeleeRings { public:
-    std::vector<MeleeRing*> rings;
+    ECBase::ECDynArray<MeleeRing*> rings;
     static std::pair<unsigned,float> s_emptyEdgeKey;
     MeleeRings(); ~MeleeRings(); void DestroyRings();
     void ClearBody(unsigned); void BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned,float> >*,Vec4f*);
@@ -23,7 +23,7 @@ class MeleeRings { public:
     MeleeRing* At(unsigned);
     MeleeRing* NearestUsableRing(unsigned int*);
     unsigned char ClaimNearest(void*, unsigned int, void*, void*, float, float, unsigned char);
-    __forceinline MeleeRing*& Slot(unsigned i) { if (i < rings._Size()) return rings[i]; return ECBase::ECDynArray<MeleeRing*>::s_default; }
+    __forceinline MeleeRing*& Slot(unsigned i) { if (i < rings.InlineSize()) return rings.CheckedAt(i); return ECBase::ECDynArray<MeleeRing*>::s_default; }
 };
 
 

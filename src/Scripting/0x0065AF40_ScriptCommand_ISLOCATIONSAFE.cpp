@@ -2,20 +2,7 @@
 #include <windows.h>
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 #include "MovementParameters.h"  // verified class header (tools/adopt.py)
-// Isolate legacy helper declarations duplicated by the verified headers.
-#define MovementParameters MovementPathParameters
-#define Vector3 MovementPathVector3
-#define PathFollower MovementPathFollower
-#define Path MovementPathPlan
-#define World MovementPathWorld
-#pragma pack(push, 4)
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
-#pragma pack(pop)
-#undef World
-#undef Path
-#undef PathFollower
-#undef Vector3
-#undef MovementParameters
 
 struct LocationStorageTag {};
 __forceinline void* operator new(size_t, void* storage, LocationStorageTag) { return storage; }
@@ -31,7 +18,7 @@ class LocationMovementPath {
     void* storage[sizeof(MovementPath) / sizeof(void*)];
 public:
     __forceinline LocationMovementPath(Pathfinding::World* world, MovementParameters* params) {
-        new (storage, LocationStorageTag()) MovementPath((Pathfinding::MovementPathWorld*)world, (MovementPathParameters*)params);
+        new (storage, LocationStorageTag()) MovementPath(world, params);
     }
     __forceinline ~LocationMovementPath() { get()->Free(); }
     __forceinline MovementPath* get() { return (MovementPath*)storage; }

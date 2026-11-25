@@ -2,6 +2,8 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector4f.h"
+#include "Math/Vector3.h"
+#include <xmmintrin.h>
 
 class SoundEventInstance;
 
@@ -13,6 +15,9 @@ public:
     SoundEmitter();                                    // 0x005B8AA0
     ~SoundEmitter();                                   // 0x005B9490
     void AttachInstance(SoundEventInstance* instance);  // 0x005B9520
+    void SetReverbPresetName(const ECBase::ECString& name);  // 0x005B76B0
+    // inline in the engine (CCCreature::UpdateSoundEmitters 0x006AA4D0): stores the position when it changed and marks the emitter dirty
+    __forceinline void SetPosition(Math::Vector4f& p) { if (Vector3::NotEquals((Vector3*)&position, (Vector3*)&p)) { *(__m128*)&position = *(__m128*)&p; dirty = 1; } }
 
     ECBase::ECString reverbPreset;                     // +0x00
     unsigned char registered;                          // +0x1C

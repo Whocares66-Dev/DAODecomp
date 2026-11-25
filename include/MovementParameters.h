@@ -21,12 +21,13 @@ public:
     char pad_002C[0x4];  // +0x2C unproven
     int stampAreaId;  // +0x30 own, 4 files
     char pad_0034[0xC];  // +0x34 unproven
-    bool stamped;  // +0x40 own, 5 files; also: unsigned char stamped (used, 1 files)
+    unsigned char stamped;  // +0x40 own, 5 files; also: unsigned char stamped (used, 1 files)
     char pad_0041[0x3];  // +0x41 unproven
     float stampedRadius;  // +0x44 own, 5 files
     void* stampRecord;  // +0x48 own, 6 files
     unsigned char stampRecordSize;  // +0x4C own, 5 files; also: bool unk4C (used, 1 files), uint8_t stampRecordSize (structs.csv, 1 files)
-    bool ghost;  // +0x4D own, 4 files; also: unsigned char ghost (used, 1 files)
-    bool soft;  // +0x4E own, 4 files; also: unsigned char soft (used, 1 files)
+    unsigned char ghost;  // +0x4D own, 4 files; also: unsigned char ghost (used, 1 files)
+    unsigned char soft;  // +0x4E own, 4 files; also: unsigned char soft (used, 1 files)
     char pad_004F[0x1];  // +0x4F to the end, unproven
+    __forceinline float GetRadius() const { return radius; }
 };
