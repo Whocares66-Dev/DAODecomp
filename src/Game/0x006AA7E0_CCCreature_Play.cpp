@@ -1,6 +1,6 @@
 // Supply missing member declarations at the final field without changing the shared layout.
 #define unk7B0 unk7B0; void SetCombatTrees(int a); void MarkPlacementDirty(bool applyAtOnce); void Play(int animId, float speed, float blend, unsigned char flag)
-#include "SyncAlign.h"
+#include "SyncAlignLegacy.h"
 #undef unk7B0
 
 class GdaTables {

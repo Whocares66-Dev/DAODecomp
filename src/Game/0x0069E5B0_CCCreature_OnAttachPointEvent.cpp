@@ -2,7 +2,7 @@
 
 // Supply the event member declaration alongside the final CCCreature field.
 #define unk7B0 unk7B0; bool OnAttachPointEvent(void* event)
-#include "SyncAlign.h"
+#include "SyncAlignLegacy.h"
 #undef unk7B0
 #include "ECBase/ECString.h"
 
