@@ -22,14 +22,8 @@ public:
 #include "CDataArrays.h"
 
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    char pad0[0x20];
-    int type;
-    int value;
-    char pad1[0x50 - 0x28];
-};
+#include "CScriptEvent.h"
+
 
 class CCCreatureStats {
 public:
@@ -80,7 +74,7 @@ int CCObject::QueueCommand(CCommand* arg, int where, int param3)
     if (m10 != 0) {
         CScriptEvent* ev = new CScriptEvent();
         ev->type = 0x5e;
-        ev->value = attr4.Get();
+        ev->creator = attr4.Get();
         ((CDataArrays*)ev)->SetObject(0, attr4.Get());
         ((CDataArrays*)ev)->SetInteger(0, cmd->type);
         RunEventScript(ev);

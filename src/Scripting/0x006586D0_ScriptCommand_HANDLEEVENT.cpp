@@ -6,10 +6,8 @@ namespace std {
     template<> basic_string<unsigned short>::~basic_string();
 }
 
-class CScriptEvent {
-public:
-    virtual ~CScriptEvent();
-};
+#include "CScriptEvent.h"
+
 
 class CVirtualMachine {
 public:
