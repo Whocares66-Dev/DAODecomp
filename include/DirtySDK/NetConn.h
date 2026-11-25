@@ -1,0 +1,21 @@
+#pragma once
+// DirtySDK NetConn: the connection manager (startup, status, MAC address, the idle callback list). All __cdecl.
+// Read from the exe; the signatures were read from the instructions and the call sites (parameter names are descriptive).
+// Functions that take values in registers (LTCG register conventions) cannot be declared in C++; they are listed at the end.
+
+namespace DirtySDK {
+
+int __cdecl NetConnGetMacAddressNetbios(unsigned char* buffer); // 0x00444CC0
+unsigned int __cdecl NetConnStartup(); // 0x00444D80
+unsigned int __cdecl NetConnConnect(); // 0x00444DE0
+int __cdecl NetConnDisconnect(); // 0x00444E20
+int __cdecl NetConnStatus(int selector, int value, void* buffer, int length); // 0x00444E40
+int __cdecl NetConnShutdown(); // 0x00444F20
+char* __cdecl NetConnGetMacAddressString(); // 0x00447F60
+int __cdecl NetConnIdleAdd(void* proc, void* ref); // 0x00448090
+int __cdecl NetConnIdleDel(void* proc, void* ref); // 0x004480E0
+void __cdecl NetConnIdle(); // 0x00448130
+void __cdecl NetConnIdleReset(); // 0x004481B0
+unsigned int __cdecl NetConnQueryLocalAddress(); // 0x0044A080
+
+}
