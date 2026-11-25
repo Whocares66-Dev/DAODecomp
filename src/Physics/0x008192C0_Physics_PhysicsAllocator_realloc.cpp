@@ -6,14 +6,8 @@ namespace ECMemory {
 void* __cdecl ReallocateOrAllocate(void* ptr, unsigned int size);
 }
 
-namespace Physics {
+#include "Physics/PhysicsAllocator.h"
 
-class PhysicsAllocator {
-public:
-    void* realloc(void* memory, unsigned int size);
-};
-
-}
 
 // FUNCTION: 0x008192C0
 void* Physics::PhysicsAllocator::realloc(void* memory, unsigned int size)

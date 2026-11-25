@@ -1,13 +1,4 @@
-class CVirtualMachineStack {
-public:
-    int sp;
-    int unk04;
-    int unk08;
-    int* tags;
-    int* values;
-    void ClearCell(int index);
-    void Clear();
-};
+#include "CVirtualMachineStack.h"
 
 void __cdecl Free(void* p);
 
@@ -20,9 +11,9 @@ void CVirtualMachineStack::Clear()
             this->ClearCell(index);
         }
     }
-    this->unk04 = 0;
+    this->bp = 0;
     this->sp = 0;
-    this->unk08 = 0;
+    this->capacity = 0;
     if (this->tags != 0) {
         Free(this->tags);
         this->tags = 0;

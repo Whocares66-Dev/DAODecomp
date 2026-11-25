@@ -5,11 +5,7 @@
 
 
 
-class SoundManager {
-public:
-    static SoundManager* __cdecl Get();
-    void StopByPath(ECBase::ECString* path);
-};
+#include "SoundManager.h"
 
 
 

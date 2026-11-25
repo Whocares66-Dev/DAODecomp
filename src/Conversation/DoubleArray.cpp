@@ -4,12 +4,8 @@ namespace ECMemory {
 void __cdecl Free(void* p);
 }
 
-namespace Core {
-class PointerArray {
-public:
-    void Free();
-};
-}
+#include "Core/PointerArray.h"
+
 
 // From src/Conversation/0x007CEE60_DoubleArray_Resize.cpp
 // FUNCTION: 0x007CEE60

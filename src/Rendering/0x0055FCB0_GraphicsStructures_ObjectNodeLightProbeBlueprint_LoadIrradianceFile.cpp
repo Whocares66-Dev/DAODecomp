@@ -5,13 +5,7 @@
 // to that header so the verified ECString and standard library remain canonical.
 #include "Resources.h"
 
-namespace std {
-// Use the externally compiled stream operations, without instantiating them here.
-template<> basic_stringstream<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::basic_stringstream(ios_base::openmode);
-template<> basic_stringstream<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::~basic_stringstream();
-template<> basic_istream<wchar_t, char_traits<wchar_t> >&
-basic_istream<wchar_t, char_traits<wchar_t> >::operator>>(float&);
-}
+
 
 extern int DAT_00AF046C;
 

@@ -2,16 +2,8 @@
 #include "ECBase/ECString.h"
 
 // Declare the file interface locally: its shared header defines a std::wstring stand-in.
-namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-    FileAccess(void* path, unsigned access, unsigned disposition, int accessHint);
-    unsigned Size();
-    DWORD Read(void* buffer, unsigned size, unsigned count);
-    int storage[17]; // FileAccess is 0x48 bytes, including its vptr.
-};
-}
+#include "ECFileAccess/FileAccess.h"
+
 
 // Inline adapters preserve the temporary addresses used by the original callers.
 class CommandString : public ECBase::ECString {

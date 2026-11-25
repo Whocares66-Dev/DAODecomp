@@ -2,11 +2,7 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CAmbientDialogManager {
-public:
-    static CAmbientDialogManager* Get();
-    void Clear(int id, bool flag, int unk);
-};
+#include "CAmbientDialogManager.h"
 
 
 

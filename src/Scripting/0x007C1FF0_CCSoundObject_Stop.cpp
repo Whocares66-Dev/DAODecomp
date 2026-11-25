@@ -1,8 +1,5 @@
 #include "CCSoundObject.h"
-class SoundEventInstance {
-public:
-    void Stop(unsigned char immediate);
-};
+#include "SoundEventInstance.h"
 
 
 // FUNCTION: 0x007C1FF0

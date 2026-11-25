@@ -1,9 +1,5 @@
-namespace std {
-template<class T>
-struct vector {
-    void push_back(const T& v);
-};
-}
+#include <vector>
+
 
 namespace Graphics {
 class MaterialPass {

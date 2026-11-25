@@ -1,27 +1,9 @@
 #include "ECBase/ECDynArray.h"
 
-namespace Math {
-struct SineFade {
-    float start;
-    float target;
-    float duration;
-    float current;
-    float unk10;
-    float elapsed;
-    float unk18;
-    unsigned char active;
-    unsigned char pad1d[3];
-};
-}
+#include "Math/SineFade.h"
+#include "CClientExoApp.h"
 
-class CClientExoApp {
-public:
-    char pad0[0x2bc];
-    Math::SineFade timeScale;
-    ECBase::ECDynArray<unsigned int> timeScaleHolds;
 
-    void SetTimeScale(float target, float duration, unsigned int id);
-};
 
 // FUNCTION: 0x005D81C0
 void CClientExoApp::SetTimeScale(float target, float duration, unsigned int id)
@@ -29,8 +11,8 @@ void CClientExoApp::SetTimeScale(float target, float duration, unsigned int id)
     if (id != 0xffffffff && !timeScaleHolds.VectorContains(id)) {
         return;
     }
-    timeScale.start = timeScale.current;
-    timeScale.target = target;
+    timeScale.from = timeScale.current;
+    timeScale.to = target;
     timeScale.duration = duration;
     timeScale.elapsed = 0.0f;
     if (duration > 0.0f) {

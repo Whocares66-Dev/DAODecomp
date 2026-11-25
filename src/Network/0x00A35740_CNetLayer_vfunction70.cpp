@@ -1,11 +1,6 @@
-class CNetLayer {
-public:
-    char pad0[0x43248];
-    int unk43248;
-    int vfunction70();
-};
+#include "CNetLayer.h"
 // FUNCTION: 0x00A35740
-int CNetLayer::vfunction70()
+unsigned int CNetLayer::vfunction70()
 {
-    return unk43248;
+    return (unsigned int)(anyWindowHasQueuedOutgoing);
 }

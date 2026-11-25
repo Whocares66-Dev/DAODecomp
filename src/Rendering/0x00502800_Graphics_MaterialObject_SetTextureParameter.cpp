@@ -1,18 +1,12 @@
 #include "Multithreading/SynchSafePointer.h"
-namespace std {
-template<class K, class V> struct map {
-    V& operator[](const K& key);
-};
-}
+#include <map>
+#include "Graphics/MaterialParameterNames.h"
+
 
 namespace Multithreading {
 }
 
 namespace Graphics {
-struct MaterialParameterNames {
-    static MaterialParameterNames* Get();
-    unsigned int GetOrAddId(void* name);
-};
 
 struct MaterialObject {
     char pad0[0x78];

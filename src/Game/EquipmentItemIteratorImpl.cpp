@@ -1,11 +1,7 @@
 #include "../../include/EquipmentItemIteratorImpl.h"
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
+#include "ECBase/ECDynArray.h"
+
 
 void __cdecl _invalid_parameter_noinfo();
 

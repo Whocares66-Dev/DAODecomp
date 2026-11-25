@@ -4,11 +4,7 @@
 
 __forceinline void* operator new(unsigned int, Quaternion* p) { return p; }
 
-class CutscenePlayer {
-public:
-    int pad0[0xB0 / 4];
-    Quaternion stageOrientation;
-};
+#include "CutscenePlayer.h"
 
 namespace EC {
 namespace Cutscene {

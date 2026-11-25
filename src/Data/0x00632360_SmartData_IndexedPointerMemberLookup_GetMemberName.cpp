@@ -3,18 +3,11 @@
 
 class PartyPickerEntry;
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    T* items;
-};
-}
+#include "ECBase/ECDynArray.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
+
 
 namespace SmartData {
-template<class T> class IndexedPointerMemberLookup {
-public:
-    void* GetMemberName(void* array, unsigned int index);
-};
 
 template<> class IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry*> > {
 public:

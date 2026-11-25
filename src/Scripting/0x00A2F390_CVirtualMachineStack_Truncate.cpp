@@ -1,12 +1,4 @@
-class CVirtualMachineStack {
-public:
-    int sp;
-    int pad0[2];
-    int* tags;
-    int* values;
-    void ClearCell(int index);
-    void Truncate(int count);
-};
+#include "CVirtualMachineStack.h"
 
 // FUNCTION: 0x00A2F390
 void CVirtualMachineStack::Truncate(int count)

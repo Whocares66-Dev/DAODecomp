@@ -2,40 +2,17 @@
 void __cdecl _invalid_parameter_noinfo();
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
+#include "CVirtualMachine.h"
+#include <vector>
+#include "ECBase/ECDynArray.h"
+#include "CClientExoApp.h"
 
 extern CVirtualMachine* g_pVirtualMachine;
 
 #include "Stub.h"
 
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T& operator[](unsigned int i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
-}
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    T& operator[](unsigned int i) {
-        if (i < this->size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
+
+
 
 class CCItem {
 public:
@@ -44,10 +21,6 @@ public:
     void SetMaterialType(int type);
 };
 
-class CClientExoApp {
-public:
-    CCItem* GetItemById(unsigned int id);
-};
 
 extern CClientExoApp* g_clientExoApp;
 

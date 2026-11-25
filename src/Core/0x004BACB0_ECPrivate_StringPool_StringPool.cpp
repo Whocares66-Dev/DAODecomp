@@ -1,5 +1,6 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace std { template<class K, class V> struct map { V& operator[](const K&); }; }
+#include <map>
+
 
 namespace Multithreading {
 

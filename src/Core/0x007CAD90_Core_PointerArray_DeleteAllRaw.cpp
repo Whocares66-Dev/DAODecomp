@@ -1,14 +1,8 @@
 namespace ECMemory {
 }
 
-namespace Core {
-class PointerArray {
-public:
-    void *data;
-    int count;
-    void DeleteAllRaw();
-};
-}
+#include "Core/PointerArray.h"
+
 
 // FUNCTION: 0x007CAD90
 void Core::PointerArray::DeleteAllRaw()

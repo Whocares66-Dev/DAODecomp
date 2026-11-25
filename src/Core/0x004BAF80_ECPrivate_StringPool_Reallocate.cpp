@@ -1,6 +1,8 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-namespace std { template<class K, class V> struct map { V& operator[](const K&); }; }
+#include <map>
+#include "ECPrivate/Block.h"
+
 
 namespace Multithreading {
 
@@ -11,10 +13,6 @@ namespace Multithreading {
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
 namespace ECPrivate {
-class Block {
-public:
-    void* __thiscall GetFooter(void* block);
-};
 
 class Pool {
 public:

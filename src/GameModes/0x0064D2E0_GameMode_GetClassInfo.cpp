@@ -1,10 +1,6 @@
-class GameMode {
-public:
-    int StaticClassInfo();
-    int GetClassInfo();
-};
+#include "GameMode.h"
 // FUNCTION: 0x0064D2E0
-int GameMode::GetClassInfo()
+Messages::ClassInfo* GameMode::GetClassInfo()
 {
-    return StaticClassInfo();
+    return (Messages::ClassInfo*)(StaticClassInfo());
 }

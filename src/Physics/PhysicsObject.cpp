@@ -5,7 +5,7 @@
 #include "../../include/Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"
 extern "C" int __cdecl isdigit(int);
-class CClientExoApp { public: int GetCreatureById(unsigned); int GetPlaceableById(unsigned); };
+#include "CClientExoApp.h"
 extern CClientExoApp* g_clientExoApp;
 __forceinline void Loop(register unsigned n, register Physics::PhysicsObject* self) { for(unsigned i=0;i<n;++i) self->actors[i]->CreateJoints(); }
 namespace Physics {

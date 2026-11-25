@@ -1,9 +1,6 @@
 
-namespace Core {
-struct PointerArray {
-    void Free();
-};
-}
+#include "Core/PointerArray.h"
+
 
 struct FixedArray {
     void Resize(unsigned int count);

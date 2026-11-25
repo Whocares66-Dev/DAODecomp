@@ -1,10 +1,5 @@
-namespace std {
-class wstring {
-public:
-    ~wstring() throw();
-    int unk[5];
-};
-}
+#include <string>
+
 
 class DADM : public std::wstring {
 public:

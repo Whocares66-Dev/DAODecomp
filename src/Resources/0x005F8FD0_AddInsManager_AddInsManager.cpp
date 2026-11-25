@@ -3,11 +3,7 @@
 #include <windows.h>
 #include "AddInRecord.h"  // verified class header (tools/adopt.py)
 
-struct AddInXmlEntry {
-    int pad[4];
-    AddInXmlEntry();
-    ~AddInXmlEntry();
-};
+#include "AddInXmlEntry.h"
 
 class AddInsManager {
 public:

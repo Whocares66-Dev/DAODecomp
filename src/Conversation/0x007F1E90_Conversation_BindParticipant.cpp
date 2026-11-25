@@ -1,8 +1,4 @@
-class CAmbientDialogManager {
-public:
-    static CAmbientDialogManager* Get();
-    void Clear(unsigned int a, unsigned int b, unsigned int c);
-};
+#include "CAmbientDialogManager.h"
 
 #include "Conversation.h"
 

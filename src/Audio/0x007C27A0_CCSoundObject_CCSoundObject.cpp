@@ -5,7 +5,7 @@
 #include "AIMaster.h"
 #include <string>
 namespace std { template<> basic_string<wchar_t>::~basic_string(); }
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Gff4/TypeWord.h"
 // Other matched SmartObject constructors inherit these two concrete methods.
 // Turn the incorrect pure specifiers into static constants without changing layout.
@@ -14,11 +14,7 @@ namespace std { template<> basic_string<wchar_t>::~basic_string(); }
 #include "EffectMatcherVector.h"
 #include "CCSoundObject.h"
 extern unsigned char DAT_00B59404;
-class SoundEventInstance {
-public:
-    void Stop(unsigned char immediate);
-    ~SoundEventInstance();
-};
+#include "SoundEventInstance.h"
 void RemoveFromArea();
 
 

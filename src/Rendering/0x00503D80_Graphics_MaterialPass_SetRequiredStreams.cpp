@@ -1,4 +1,4 @@
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "ECBase/ECString.h"
@@ -6,18 +6,8 @@
 #undef _interlockedbittestandreset
 
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    static T s_default;
-    int pad0;
-    T* first;
-    T* last;
-    unsigned size() const { return first ? last - first : 0; }
-    T& operator[](unsigned i) { if (i < size()) { _ReadBarrier(); return first[i]; } return s_default; }
-};
-}
+#include "ECBase/ECDynArray.h"
+
 
 #include "Graphics/VertexStreamMask.h"
 namespace Graphics {

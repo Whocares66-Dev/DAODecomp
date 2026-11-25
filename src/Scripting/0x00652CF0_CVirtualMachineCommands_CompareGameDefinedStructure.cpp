@@ -5,18 +5,7 @@
 
 
 
-class CVirtualMachineCommands {
-public:
-    virtual ~CVirtualMachineCommands();
-    virtual void InitializeCommands();
-    virtual int ExecuteCommand(int index, int arg);
-    virtual void ReportMessage(void* text);
-    virtual void ReportError(void* scriptName, int error);
-    int selfValid;
-    unsigned int selfId;
-    void** commandTable;
-    int CompareGameDefinedStructure(int type, void* a, void* b);
-};
+#include "CVirtualMachineCommands.h"
 
 // FUNCTION: 0x00652CF0
 int CVirtualMachineCommands::CompareGameDefinedStructure(int type, void* a, void* b)

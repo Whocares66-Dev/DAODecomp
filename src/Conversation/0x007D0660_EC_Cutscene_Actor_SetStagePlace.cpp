@@ -1,12 +1,7 @@
 #include <xmmintrin.h>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 
-class CutscenePlayer {
-public:
-    int pad0[0xa0 / 4];
-    Math::Vector4f stagePosition;
-    Quaternion stageOrientation;
-};
+#include "CutscenePlayer.h"
 
 namespace EC {
 namespace Cutscene {

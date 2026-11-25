@@ -8,9 +8,10 @@ __forceinline void AddFieldInline(Gff4::Template& local, unsigned int id, unsign
     local.AddField(id, typeWord);
 }
 #include "CCObject.h"
-class CCSoundObject { public: static unsigned int __cdecl SaveTemplate(void*); };
+#include "CCSoundObject.h"
 // FUNCTION: 0x007C3170
-unsigned int __cdecl CCSoundObject::SaveTemplate(void* schema) {
+unsigned int CCSoundObject::SaveTemplate(void* schema)
+{
  Gff4::Template local(0x31444e53);
  CCObject::SaveSchema_IdTagPosition(&local,(int)schema);
  AddFieldInline(local,0x4204,0xe);

@@ -4,10 +4,7 @@
 
 
 
-class ClientScriptCommand {
-public:
-    int ISSTRINGEMPTY(int commandId, int argumentCount);
-};
+#include "ClientScriptCommand.h"
 
 // FUNCTION: 0x006D76A0
 int ClientScriptCommand::ISSTRINGEMPTY(int commandId, int argumentCount)

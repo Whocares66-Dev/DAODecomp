@@ -1,13 +1,7 @@
 #include "../../include/Graphics/MaterialParam.h"
 
-namespace Graphics {
-class MaterialParameterNames {
-public:
-    static void* Get();
-    unsigned int GetOrAddId(void* name);
-void* GetName(unsigned int id);
-};
-}
+#include "Graphics/MaterialParameterNames.h"
+
 
 // From src/Rendering/0x0050F810_Graphics_MaterialParam_SetName.cpp
 // FUNCTION: 0x0050F810

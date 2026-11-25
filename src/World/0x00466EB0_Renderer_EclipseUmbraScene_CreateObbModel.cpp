@@ -1,7 +1,7 @@
 #include <windows.h>
 
 namespace Umbra {
-struct Vector3 { float x, y, z; };
+#include "Math/Vector3.h"
 class OBBModel {
 public:
     static void* create(Vector3* a, Vector3* b);

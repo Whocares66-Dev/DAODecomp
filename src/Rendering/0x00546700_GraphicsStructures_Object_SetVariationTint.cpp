@@ -16,9 +16,8 @@ namespace Graphics {
 
 namespace PtrVector_AtOrDefault { extern Graphics::IRenderableNode* s_default; }
 
-namespace GraphicsStructures {
-class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode {};
-}
+#include "GraphicsStructures/ObjectNodeMesh.h"
+
 
 namespace GraphicsStructures {
 struct VariationTintDispatch {

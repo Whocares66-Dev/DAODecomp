@@ -1,19 +1,10 @@
-class CCObject {
-public:
-    void SetActive(bool active);
-};
+#include "CCObject.h"
+#include "CCPlaceable.h"
 
 // keeps its own CCPlaceable: C2352 'CCObject::SetActive' : illegal call of non-static member function
-class CCPlaceable : public CCObject {
-public:
-    int pad0[0x658 / 4];
-    unsigned short state;
-    void ApplyWalkPatch(unsigned short s, bool flag);
-    void SetActive(bool active);
-};
 
 // FUNCTION: 0x0074F200
-void CCPlaceable::SetActive(bool active)
+void CCPlaceable::SetActive(unsigned char active)
 {
     CCObject::SetActive(active);
     if (active) {

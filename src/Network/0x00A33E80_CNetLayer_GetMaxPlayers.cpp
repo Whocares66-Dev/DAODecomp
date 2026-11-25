@@ -1,11 +1,6 @@
-class CNetLayer {
-public:
-    char pad0[0x4316c];
-    int unk4316C;
-    int GetMaxPlayers();
-};
+#include "CNetLayer.h"
 // FUNCTION: 0x00A33E80
-int CNetLayer::GetMaxPlayers()
+unsigned int CNetLayer::GetMaxPlayers()
 {
-    return unk4316C;
+    return (unsigned int)(maxPlayers);
 }

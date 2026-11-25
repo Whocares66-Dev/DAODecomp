@@ -6,14 +6,8 @@
 // 0x00413660 operator_new: cdecl, one stack argument (the size).
 void* operator_new(size_t size);
 
-namespace Physics {
+#include "Physics/PhysicsAllocator.h"
 
-class PhysicsAllocator {
-public:
-    void* mallocDEBUG(size_t size, const char* file, int line);
-};
-
-}
 
 // FUNCTION: 0x008192B0
 void* Physics::PhysicsAllocator::mallocDEBUG(size_t size, const char* file, int line)

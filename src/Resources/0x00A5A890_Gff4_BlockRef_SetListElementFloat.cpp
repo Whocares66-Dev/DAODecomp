@@ -2,21 +2,8 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Block.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
+#include "Gff4/File.h"
 
-
-
-
-
-class File {
-public:
-    unsigned int GetTypeSizeFwd(TypeWord typeWord);
-};
-
-
-
-
-}
 
 // FUNCTION: 0x00A5A890
 void Gff4::BlockRef::SetListElementFloat(unsigned int index, float* value)

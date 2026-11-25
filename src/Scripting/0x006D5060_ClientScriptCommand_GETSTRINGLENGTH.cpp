@@ -4,10 +4,7 @@
 
 
 
-class ClientScriptCommand {
-public:
-    int GETSTRINGLENGTH(int commandId, int argumentCount);
-};
+#include "ClientScriptCommand.h"
 
 // FUNCTION: 0x006D5060
 int ClientScriptCommand::GETSTRINGLENGTH(int commandId, int argumentCount)

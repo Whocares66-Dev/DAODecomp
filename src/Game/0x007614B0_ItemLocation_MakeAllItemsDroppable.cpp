@@ -23,10 +23,7 @@ public:
     char pad0[0x4b0];
     bool unk4B0;
 };
-class ItemLocation {
-public:
-    void MakeAllItemsDroppable(int unused);
-};
+#include "ItemLocation.h"
 // FUNCTION: 0x007614B0
 void ItemLocation::MakeAllItemsDroppable(int unused)
 {

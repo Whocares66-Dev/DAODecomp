@@ -3,12 +3,7 @@ namespace EclipsePrivate {
 
 }
 
-class SoundEventInstance {
-public:
-    char pad0[0x70];
-    EclipsePrivate::CContent* content;
-    unsigned char SetParameterByIndex(int index, const void* info);
-};
+#include "SoundEventInstance.h"
 
 // FUNCTION: 0x005B6740
 unsigned char SoundEventInstance::SetParameterByIndex(int index, const void* info)

@@ -3,12 +3,7 @@
 
 typedef Math::Vector4f AlignedVec4;
 
-class CutscenePlayer {
-public:
-    char pad0[0xA0];
-    AlignedVec4 stagePosition;
-    Quaternion stageOrientation;
-};
+#include "CutscenePlayer.h"
 
 namespace EC {
 namespace Cutscene {

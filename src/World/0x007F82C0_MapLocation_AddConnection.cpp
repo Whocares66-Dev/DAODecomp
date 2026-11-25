@@ -4,12 +4,8 @@
 
 inline MapLocationConnection::~MapLocationConnection() {}
 
-namespace std {
-template<class T> struct vector {
-    char pad[0x10];
-    void push_back(const T& v);
-};
-}
+#include <vector>
+
 
 class MapLocation {
 public:

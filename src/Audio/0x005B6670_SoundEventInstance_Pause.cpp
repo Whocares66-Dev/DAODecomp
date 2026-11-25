@@ -1,12 +1,5 @@
 #include "EclipsePrivate/CContent.h"  // verified class header (tools/adopt.py)
-class SoundEventInstance {
-public:
-    char pad0[0x70];
-    EclipsePrivate::CContent* content;
-    char pad1[0xC0 - 0x74];
-    unsigned char notWanted;
-    bool Pause();
-};
+#include "SoundEventInstance.h"
 
 // FUNCTION: 0x005B6670
 bool SoundEventInstance::Pause()
