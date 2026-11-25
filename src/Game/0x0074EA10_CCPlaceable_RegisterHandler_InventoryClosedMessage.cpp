@@ -1,17 +1,11 @@
 #include "ItemPossessor.h"
 #include "InventoryClosedMessage.h"
 // The callback catalog doesn't describe CCPlaceable's multiple inheritance.
-#define CCPlaceable CCPlaceableCallbacks
+#include "CCPlaceable.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef CCPlaceable
 
 #include "CCObject.h"
-class CCPlaceable : public CCObject, public ItemPossessor {
-public:
-    static void* StaticClassInfo();
-    bool HandleMessage_InventoryClosedMessage(const InventoryClosedMessage& message);
-    void RegisterHandler_InventoryClosedMessage();
-};
+
 namespace Messages {
 class MessageRegistry {
 public:

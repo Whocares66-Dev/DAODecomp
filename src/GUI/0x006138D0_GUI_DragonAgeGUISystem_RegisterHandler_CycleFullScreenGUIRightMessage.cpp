@@ -14,25 +14,12 @@
 #include "MessageRegistry.h"
 
 #include "Messages/Private/MessageHandler.h"
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 
 #include "IGUISystem.h"
 
 #include "GUI/GUISystem.h"
-namespace GUI {
-
-
-class DragonAgeGUISystem : public GUISystem, public DragonAgeGUISystemCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_CycleFullScreenGUIRightMessage(const CycleFullScreenGUIRightMessage& message);
-    void RegisterHandler_CycleFullScreenGUIRightMessage();
-};
-}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     CycleFullScreenGUIRightMessage, &GUI::DragonAgeGUISystem::HandleMessage_CycleFullScreenGUIRightMessage> Handler;
@@ -44,8 +31,6 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 
 extern unsigned DAT_00c331e8;
 extern unsigned DAT_00c1d264;
-extern unsigned DAT_00c335e0;
-extern unsigned DAT_00c31624;
 
 // FUNCTION: 0x006138D0
 void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUIRightMessage()
@@ -59,16 +44,8 @@ void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUIRightMessage()
         }
         CycleFullScreenGUIRightMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((DAT_00c335e0 & 1) == 0) {
-        DAT_00c335e0 |= 1;
-        if ((DAT_00c31624 & 1) == 0) {
-            DAT_00c31624 |= 1;
-            GUISystem::s_classInfo.parent = static_cast<Messages::ClassInfo*>(IGUISystem::StaticClassIdPtr());
-        }
-        s_classInfo.parent = &GUISystem::s_classInfo;
-    }
     reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo),
+        (unsigned int*)StaticClassInfo(),
         reinterpret_cast<unsigned int*>(&CycleFullScreenGUIRightMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
 }

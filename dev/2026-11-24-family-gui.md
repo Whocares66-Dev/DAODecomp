@@ -66,3 +66,27 @@ conversions that preserve the MATCH set.
   headers and the typed HandleMessage(const Msg&) overloads are added to them (item 4, not started).
 - Not started: GameModeController and the GameMode* subclasses, TokenManager, CameraRig, Floaty*, Phase 3 for GUISystem (its
   Initialize/Clone/RegisterMessageHandlers/HandleMessage* files still private for ScaleformManager's size and the handler header).
+
+## HUB: Messages/Private/MemberFunctionMessageHandler.h (2026-11-24)
+Done. The header no longer defines GUISystem, DragonAgeGUISystem, ScaleformManager, GameMode, SaveLoadProxy, CClientOptions,
+CClientExoApp, CCPlaceable (all forward-declared; their real headers carry the typed `HandleMessage(const ::Msg&)` overloads the
+handler templates are named by, in a block marked "Overloads the handler templates are named by"). The registrations use the
+library-named `HandleMessage_<Msg>(const ::Msg&)` members (the checker compares `Class::HandleMessage_Msg`, so the bare
+`HandleMessage` cannot be the definition name); their parameters are now typed const references in the real headers.
+Still defined in the handler header (no usable real header; each is one block, `public:` list of typed overloads), for the family
+agents: ArmyControl, CCParty, ConversationData, Eclipse::GroupedInputMappings, GUI::{GUIBookback, GUICharGen, GUICharGenBase,
+GUICommunityFeatures, GUIContentManager, GUICrafting, GUIDebugOptions, GUIFadeToBlackLoading, GUIInventory, GUIItemExamine,
+GUILevelUp, GUILogin, GUIPaperdoll (its include/GUI/GUIPaperdoll.h is a DAOH_ macro-switched view with no class info), GUIPopupLayer,
+GUIPurchaseConfirm, GUIScreenshots, GUIStore}, GameModeCharGen, GameModeController, GameModeCutscene, GameModeDead, GameModeDialog,
+GameModeExplore (include/GameModeExplore.h is flat, no bases or class info), GameModeGUI, GameModeMovie, GameModePartyPicker,
+GameModePregame, Journal, OnlineFeatures, PRCGUIShared, PartyTactics, Store, TutorialControl, WorldMap.
+Moved to the real headers (RegisterHandler sources, real class-info form via StaticClassInfo()): 43 DragonAgeGUISystem (all
+MATCH now; 15 before), 2 GUISystem, 13 ScaleformManager (handlers declared at their library addresses in the header),
+11 SaveLoadProxy, 3 CClientOptions, CClientExoApp, GameMode. UpdateFloatyLayerStageSize's handler is a member that never reads this
+(static __stdcall in the old header; same bytes). GoToForumsMessage's handler has no library name (folded stub): declared without
+an address. Reach of the header + the ten real headers, 524 files, against master: functions matching 318 of 509 -> 350 of 513;
+lost 0, newly broken 0, worse 0 (24 files do not compile on both sides: CCCreature.h includes ../scratch/stub/MeleeRings.h, which is not in git).
+Not done: move_view over src (rule change), step 5 (GameModeController, CameraRig, FloatyPool, GuiFSCommand, GameMode* subclasses,
+TokenManager, GuiMovieSet, ScaleformManager layout). Remaining class-info-guard failures (coordinator's fix-guards.log) are all
+in classes listed above (GUILogin 13, GUICommunityFeatures 8, GUICharGen 8, GUIInventory 7, GUICharGenBase 4, GUIStore 3, ... and
+GameModeExplore 35): they need those classes' real headers with DAO_DECLARE_CLASS_INFO.

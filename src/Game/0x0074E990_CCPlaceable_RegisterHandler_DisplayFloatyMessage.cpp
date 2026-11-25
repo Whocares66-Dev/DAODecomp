@@ -2,12 +2,10 @@
 #include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"
 // This header declares a minimal receiver; retain the local complete layout.
-#define CCPlaceable CCPlaceableMessageReceiver
+#include "CCPlaceable.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef CCPlaceable
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
 
 class CCObjectBase {
 public:
@@ -16,14 +14,6 @@ public:
 class ItemPossessorBase {
 public:
     virtual void vf00();
-};
-
-class CCPlaceable : public CCObjectBase, public ItemPossessorBase {
-public:
-    int pad0[0x6F0 / 4];
-    static void* StaticClassInfo();
-    bool HandleMessage_DisplayFloatyMessage(const DisplayFloatyMessage& msg);
-    void RegisterHandler_DisplayFloatyMessage();
 };
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, DisplayFloatyMessage, &CCPlaceable::HandleMessage_DisplayFloatyMessage> DisplayFloatyHandler;

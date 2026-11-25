@@ -1,6 +1,7 @@
 // Candidate for 0x00513060 GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDblClickMessage.
 
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "GUI/ScaleformManager.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"
@@ -17,9 +18,9 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 void __fastcall RegisterHandler_GUICursorRightButtonDblClickMessage(MessageRegistry* registry) {
     typedef Messages::Private::MemberFunctionMessageHandler<
         GUI::ScaleformManager, GUICursorRightButtonDblClickMessage,
-        &GUI::ScaleformManager::HandleMessage> Handler;
+        &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDblClickMessage> Handler;
     typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorRightButtonDblClickMessage&);
-    HandlerFn fp = &GUI::ScaleformManager::HandleMessage;
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDblClickMessage;
     Handler* h = (Handler*)::operator new(8);
     if (h) {
         h->Handler::MemberFunctionMessageHandler();

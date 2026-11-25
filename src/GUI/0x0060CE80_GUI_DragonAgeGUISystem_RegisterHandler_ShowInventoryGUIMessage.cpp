@@ -5,31 +5,8 @@
 
 #include "MessageRegistry.h"
 
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
-
-namespace GUI {
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
-
-class GUISystem : public GUISystemCallbacks {
-public:
-    static ClassInfo s_classInfo;
-};
-
-class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer,
-                           public DragonAgeGUISystemCallbacks {
-public:
-    static ClassInfo s_classInfo;
-    bool HandleMessage_ShowInventoryGUIMessage(const ShowInventoryGUIMessage& message);
-    void RegisterHandler_ShowInventoryGUIMessage();
-};
-}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     GUI::ShowInventoryGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage_ShowInventoryGUIMessage> Handler;
@@ -44,8 +21,6 @@ template<> inline Handler::MemberFunctionMessageHandler()
 }}
 
 extern unsigned DAT_00c33238;
-extern unsigned DAT_00c335e0;
-extern unsigned DAT_00c31624;
 
 // FUNCTION: 0x0060CE80
 void GUI::DragonAgeGUISystem::RegisterHandler_ShowInventoryGUIMessage()
@@ -56,16 +31,8 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowInventoryGUIMessage()
         DAT_00c33238 |= 1;
         ShowInventoryGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((DAT_00c335e0 & 1) == 0) {
-        DAT_00c335e0 |= 1;
-        if ((DAT_00c31624 & 1) == 0) {
-            DAT_00c31624 |= 1;
-            GUISystem::s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        s_classInfo.parent = &GUISystem::s_classInfo;
-    }
     reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo),
+        (unsigned int*)StaticClassInfo(),
         reinterpret_cast<unsigned int*>(&ShowInventoryGUIMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
 }

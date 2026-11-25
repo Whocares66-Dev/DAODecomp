@@ -2,23 +2,7 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 // Add this translation unit's declarations to the header's receiver catalog.
-#pragma push_macro("HandleMessage")
-#define HandleMessage(args) HandleMessage(args); \
-    SaveLoadProxy(const SaveLoadProxy& other); \
-    virtual void* GetClassInfo(); \
-    virtual void* Clone(); \
-    virtual void RegisterClass(); \
-    virtual void RegisterMessageHandlers(); \
-    virtual ~SaveLoadProxy(); \
-    bool HandleMessage_DeleteSaveGameMessage(const DeleteSaveGameMessage& msg); \
-    static void* StaticClassInfo(); \
-    void RegisterHandler_DeleteSaveGameMessage(); \
-    char pad0[0x58 - 4]; \
-    __pragma(pop_macro("HandleMessage"))
-#pragma push_macro("HandleMessage")
-#undef HandleMessage
-#pragma push_macro("SaveLoadProxy")
-#define SaveLoadProxy SaveLoadProxy; __pragma(pop_macro("SaveLoadProxy")) __pragma(pop_macro("HandleMessage")) class SaveLoadProxy
+#include "SaveLoadProxy.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

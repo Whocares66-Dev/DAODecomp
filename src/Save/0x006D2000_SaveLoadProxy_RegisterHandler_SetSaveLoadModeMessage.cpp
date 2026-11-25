@@ -4,25 +4,10 @@
 #include "SetSaveLoadModeMessage.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h"
 // The callback catalog supplies overloads, not this receiver's layout.
-#define SaveLoadProxy SaveLoadProxyReceiverDeclarations
+#include "SaveLoadProxy.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef SaveLoadProxy
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
-class SaveLoadProxy {
-public:
-    SaveLoadProxy(const SaveLoadProxy& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~SaveLoadProxy();
-    bool HandleMessage_SetSaveLoadModeMessage(const SetSaveLoadModeMessage& msg);
-    static void* StaticClassInfo();
-    void RegisterHandler_SetSaveLoadModeMessage();
-    char pad0[0x58 - 4];
-};
 
 // FUNCTION: 0x006D2000
 void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage() {

@@ -1,27 +1,13 @@
 #include "GUI/HideContainerGUIMessage.h"
 #include "Messages/Private/MessageHandler.h"
-#define GUISystem GUISystemCallbacks
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef DragonAgeGUISystem
-#undef GUISystem
-
 
 #include "MessageRegistry.h"
-
 
 #include "IGUISystem.h"
 
 #include "GUI/GUISystem.h"
-namespace GUI {
-
-class DragonAgeGUISystem : public GUISystem, public DragonAgeGUISystemCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_HideContainerGUIMessage(const HideContainerGUIMessage& message);
-    void RegisterHandler_HideContainerGUIMessage();
-};
-}
 
 typedef GUI::DragonAgeGUISystem Receiver;
 typedef bool (Receiver::*ContainerCallback)(const GUI::HideContainerGUIMessage&);
@@ -34,8 +20,6 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 }
 }}
 
-extern int DAT_00c335e0;
-extern int DAT_00c31624;
 
 // FUNCTION: 0x0060D3D0
 void GUI::DragonAgeGUISystem::RegisterHandler_HideContainerGUIMessage()
@@ -45,16 +29,8 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideContainerGUIMessage()
         HideContainerGUIMessage::GetType::s_guard |= 1;
         HideContainerGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((DAT_00c335e0 & 1) == 0) {
-        DAT_00c335e0 |= 1;
-        if ((DAT_00c31624 & 1) == 0) {
-            DAT_00c31624 |= 1;
-            GUISystem::s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        s_classInfo.parent = &GUISystem::s_classInfo;
-    }
     reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo),
+        (unsigned int*)StaticClassInfo(),
         reinterpret_cast<unsigned int*>(&HideContainerGUIMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
 }

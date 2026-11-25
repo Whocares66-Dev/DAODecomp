@@ -2,11 +2,8 @@
 #include "GUI/InvokeCallbackMessage.h"
 #include "Messages/Private/MessageHandler.h"
 // Import the handler overload declarations while preserving the receiver layout.
-#define GUISystem GUISystemHandlerDeclarations
-#define DragonAgeGUISystem DragonAgeGUISystemHandlerDeclarations
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef DragonAgeGUISystem
-#undef GUISystem
 #include "MessageRegistry.h"
 
 #include "IGUISystem.h"
@@ -17,13 +14,7 @@ class StubBaseA { public: int unkA; };
 namespace GUI {
 
 class StubBaseB { public: int unkB; };
-class DragonAgeGUISystem : public GUISystem, public StubBaseB {
-public:
-    static Messages::ClassInfo s_classInfo;
-    char pad0[0x1e0];
-    bool HandleMessage_InvokeCallbackMessage(const InvokeCallbackMessage& message);
-    void RegisterHandler_InvokeCallbackMessage();
-};
+
 }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
@@ -39,8 +30,6 @@ template<> inline MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
 
 extern int DAT_00c33214;
 extern int DAT_00c1d264;
-extern int DAT_00c335e0;
-extern int DAT_00c31624;
 
 // FUNCTION: 0x0060F130
 void GUI::DragonAgeGUISystem::RegisterHandler_InvokeCallbackMessage() {
@@ -53,14 +42,6 @@ void GUI::DragonAgeGUISystem::RegisterHandler_InvokeCallbackMessage() {
         }
         GUI::InvokeCallbackMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((DAT_00c335e0 & 1) == 0) {
-        DAT_00c335e0 |= 1;
-        if ((DAT_00c31624 & 1) == 0) {
-            DAT_00c31624 |= 1;
-            GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
-        }
-        GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo, (unsigned int*)&GUI::InvokeCallbackMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&GUI::InvokeCallbackMessage::s_classInfo, (unsigned int)h);
 }
 
