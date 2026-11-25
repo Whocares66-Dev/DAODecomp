@@ -1,16 +1,5 @@
-class CDataArrays {
-public:
-    int pad[8];
-    CDataArrays();
-    void SetInteger(int a, int b);
-};
+#include "CCObject.h"
 
-class CCObject {
-public:
-    int pad0[0x62];
-    void AddSubAction(int a, int b, int front, unsigned char c, int d);
-    static int __stdcall AddWaitSubAction(void* owner, int delayMs, int front);
-};
 
 // FUNCTION: 0x007A1CC0
 int __stdcall CCObject::AddWaitSubAction(void* owner, int delayMs, int front)

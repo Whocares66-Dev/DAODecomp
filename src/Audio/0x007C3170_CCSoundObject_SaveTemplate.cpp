@@ -7,7 +7,7 @@ __forceinline void AddFieldInline(Gff4::Template& local, unsigned int id, unsign
     Gff4::FieldType typeWord(value);
     local.AddField(id, typeWord);
 }
-class CCObject { public: static void __cdecl SaveSchema_IdTagPosition(void*, int); };
+#include "CCObject.h"
 class CCSoundObject { public: static unsigned int __cdecl SaveTemplate(void*); };
 // FUNCTION: 0x007C3170
 unsigned int __cdecl CCSoundObject::SaveTemplate(void* schema) {

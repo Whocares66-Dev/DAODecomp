@@ -1,10 +1,7 @@
+#include "ScriptVariableTable.h"
 // Candidate for 0x006A26D0 CCCreature::ChooseAmbientIdle.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalInt(const void* key);
-};
 
 
 
@@ -15,11 +12,7 @@ public:
     static int GetAnimTransitionTo(unsigned int animId);
 };
 
-class CCObject {
-public:
-    unsigned char IsAnimationLooping(int animId);
-    void SetNextAnimation(int animId);
-};
+#include "CCObject.h"
 
 class CCCreature {
 public:

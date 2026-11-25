@@ -1,10 +1,7 @@
+#include "ScriptVariableTable.h"
 #include "CCPlaceable.h"
 #include "ECBase/ECString.h"
 
-class ScriptVariableTable {
-public:
-    ECBase::ECString ForScript_GetLocalString(const void* key);
-};
 
 static __forceinline bool IsSetAndNotNone(ECBase::ECString& s)
 {

@@ -6,10 +6,7 @@
 namespace {
 }
 
-class CCObject {
-public:
-    static void SaveSchema_TemplateResRef(void* builder, int unused);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0069B6A0
 void CCObject::SaveSchema_TemplateResRef(void* builder, int unused)

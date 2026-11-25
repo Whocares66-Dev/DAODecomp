@@ -1,17 +1,9 @@
-struct Vector3 {
-    float x;
-    float y;
-    float z;
-};
+#include "CCObject.h"
 
 // Supplement the partial CDataArrays declaration until its header exposes GetVector.
 // Both accessors are nonvirtual; this adds no data or vtable entries.
 #include "SubAction.h"
 
-class CCObject {
-public:
-    int ForScript_IsDead();
-};
 
 class CSSubActionHandler {
 public:

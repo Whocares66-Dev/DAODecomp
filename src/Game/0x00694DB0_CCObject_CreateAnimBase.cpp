@@ -5,14 +5,7 @@ public:
     static AnimBase* Create(int arg);
 };
 
-class CCObject {
-public:
-    int pad0[0x154 / 4];
-    AnimBase* animBase;
-    int pad1[(0x258 - 0x158) / 4];
-    unsigned char animBaseCreated;
-    bool CreateAnimBase(int arg);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00694DB0
 bool CCObject::CreateAnimBase(int arg)

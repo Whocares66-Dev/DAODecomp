@@ -5,10 +5,7 @@
 #include "Gff4/Template.h"
 
 
-class CCObject {
-public:
-    static void SaveSchema_InteractionRadius(void* builder, int unused);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0069B700
 void CCObject::SaveSchema_InteractionRadius(void* builder, int unused)

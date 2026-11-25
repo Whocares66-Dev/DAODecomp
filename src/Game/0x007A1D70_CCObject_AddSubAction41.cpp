@@ -1,20 +1,7 @@
 // Candidate for 0x007A1D70 CCObject::AddSubAction41.
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    void SetObject(int index, unsigned int value);
-    void SetFloat(int index, float value);
-    void SetInteger(int index, int value);
-};
+#include "CCObject.h"
 
-class CCObject {
-public:
-    int pad0[0x1];
-    void AddSubAction(int a, int b, int front, unsigned char c, int d);
-    static int __stdcall AddSubAction41(CCObject* owner, unsigned int targetId, float distance, int value, int front);
-};
 
 // FUNCTION: 0x007A1D70
 int __stdcall CCObject::AddSubAction41(CCObject* owner, unsigned int targetId, float distance, int value, int front)

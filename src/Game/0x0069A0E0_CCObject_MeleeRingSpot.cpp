@@ -2,12 +2,7 @@
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
-class CCObject {
-public:
-    int pad0[0x48];
-    Math::Vector4f position;
-    unsigned char MeleeRingSpot(int a, float* out, int c, int d, int e);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0069A0E0
 unsigned char CCObject::MeleeRingSpot(int a, float* out, int c, int d, int e)

@@ -1,10 +1,7 @@
 // Candidate for 0x006A53D0 CCCreature::OnAnimationPlayed. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CCObject {
-public:
-    virtual void OnAnimationPlayed();
-};
+#include "CCObject.h"
 
 class CCCreature : public CCObject {
 public:

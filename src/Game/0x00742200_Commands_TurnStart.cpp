@@ -1,16 +1,8 @@
 void* __cdecl operator_new(unsigned int size);
 inline void* operator new(unsigned int size) { return operator_new(size); }
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    CDataArrays(const CDataArrays& other);
-};
+#include "CCObject.h"
 
-class CCObject {
-public:
-    void AddSubAction(int a, int b, int front, unsigned char c, int d);
-};
 
 struct CCommand {
     int unk0;

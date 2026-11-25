@@ -1,16 +1,5 @@
-class CDataArrays {
-public:
-    char pad0[0x20];
-    CDataArrays();
-    CDataArrays(const CDataArrays& other);
-    int GetInteger(unsigned int index);
-    void SetInteger(unsigned int index, int value);
-};
+#include "CCObject.h"
 
-class CCObject {
-public:
-    void AddSubAction(int a, int b, int front, unsigned char c, int d);
-};
 
 struct SheathCommand {
     int unk0;

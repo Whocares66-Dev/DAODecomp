@@ -1,10 +1,6 @@
 // Candidate for 0x0073D060 CCObject::QueuePlayerCommand.
 
-class CCObject {
-public:
-    void QueueNewCommand(int a, int b, int c, int d, int e, int f, int g);
-    void QueuePlayerCommand(int a, int b, int c);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0073D060
 void CCObject::QueuePlayerCommand(int a, int b, int c)

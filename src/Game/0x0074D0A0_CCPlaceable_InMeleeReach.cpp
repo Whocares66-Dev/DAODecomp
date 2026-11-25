@@ -4,11 +4,7 @@
 
 extern float DAT_00B0F268;
 
-class CCObject {
-public:
-    char pad0[0x120];
-    Math::Vector4f position;
-};
+#include "CCObject.h"
 
 class CCCreature : public CCObject {};
 

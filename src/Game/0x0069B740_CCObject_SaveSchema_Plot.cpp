@@ -4,10 +4,7 @@
 // Supply the inline constructors omitted from the verified declaration.
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-class CCObject {
-public:
-    static void SaveSchema_Plot(void* builder, int unused);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0069B740
 void CCObject::SaveSchema_Plot(void* builder, int unused)

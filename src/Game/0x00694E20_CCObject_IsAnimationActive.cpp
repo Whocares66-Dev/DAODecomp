@@ -5,12 +5,7 @@ public:
     float GetWeightById(int animId, void* treeName);
 };
 
-class CCObject {
-public:
-    int pad0[0x55];
-    AnimBase* animBase;
-    int IsAnimationActive(int row);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00694E20
 int CCObject::IsAnimationActive(int row)

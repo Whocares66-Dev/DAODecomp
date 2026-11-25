@@ -2,11 +2,7 @@
 
 #include "Stub.h"
 
-class CCObject {
-public:
-    void* GetProjectileQueue();
-    unsigned int ListPopFront();
-};
+#include "CCObject.h"
 
 class CCCreature : public CCObject {
 public:

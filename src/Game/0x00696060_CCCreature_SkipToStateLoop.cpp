@@ -6,10 +6,7 @@ public:
     static int __cdecl GetAnimTransitionTo(unsigned int animId);
 };
 
-class CCObject {
-public:
-    unsigned char IsAnimationLooping(int animId);
-};
+#include "CCObject.h"
 
 class CCCreature : public CCObject {
 public:

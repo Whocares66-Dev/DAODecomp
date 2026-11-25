@@ -1,10 +1,7 @@
 // Candidate for 0x006953C0 CCObject::IsNotDeathblowing. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CCObject {
-public:
-    int GetCurrentCommandType();
-};
+#include "CCObject.h"
 
 class CCObjectInterface {
 public:

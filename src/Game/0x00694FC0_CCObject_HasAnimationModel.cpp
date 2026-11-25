@@ -5,12 +5,7 @@ public:
     bool HasSceneInstance();
 };
 
-class CCObject {
-public:
-    int pad0[0x55];
-    AnimBase* animBase;
-    unsigned char HasAnimationModel();
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00694FC0
 unsigned char CCObject::HasAnimationModel()

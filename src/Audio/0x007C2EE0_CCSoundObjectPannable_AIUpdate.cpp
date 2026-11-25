@@ -1,3 +1,4 @@
+#include "CCObject.h"
 #include <intrin.h>
 #include <xmmintrin.h>
 #include <math.h>
@@ -8,11 +9,6 @@ __declspec(align(16)) struct Vec4f {
     float x, y, z, w;
 };
 
-struct Vector3 {
-    static float Magnitude(const Vector3& v);
-    static Vector3* Normalized(Vector3* out, const Vector3* v);
-    float x, y, z, w;
-};
 
 class SoundEventInstance {
 public:
@@ -39,73 +35,6 @@ class CCArea { public: int pad0[0x368 / 4]; std::vector<unsigned int> unk368; };
 class CCCreature;
 class SubActionProgress;
 
-class CCObject : public CGameObject {
-public:
-    virtual void GetStrikePoint(float *out, int unused);
-    virtual void SetFacingAngle(float angle);
-    virtual void OnPositionChanged(int a1, int a2);
-    virtual void OnOrientationChanged();
-    virtual int InMeleeReach(CCCreature *other, Vec4f *param_2);
-    virtual void LoadFromStruct(void*gff4Struct);
-    virtual void RemoveVisualEffects();
-    virtual void vf90();
-    virtual bool ShouldShowInteractiveEffect();
-    virtual unsigned char MeleeRingSpot(int a, float *out, int c, int d, int e);
-    virtual float PersonalSpace();
-    virtual CCArea* GetArea();
-    virtual void RequestAILevelUpdate(int ignored);
-    virtual unsigned char IsInChunkedArea();
-    virtual void UpdateControlledRoom();
-    virtual void Play(int animId, float speed, float blend, unsigned char flag);
-    virtual int GetAnimBaseField_0xBC();
-    virtual bool OnAnimationEvent(void*event, bool skip);
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void * GetObjectById(unsigned int objectId);
-    virtual void EventHandler(int event, int a, void*data, int b, int c);
-    virtual unsigned char OnAnimEventAnimationDone(void*eventRecord);
-    virtual bool FadeOutFinishedAnimation(void*event);
-    virtual unsigned char OnAnimEventBlendStart(void*eventRecord);
-    virtual void PlayImpactSound(int weaponMaterial, int eventId);
-    virtual unsigned char RaiseProjectileLaunched(void*eventRecord);
-    virtual unsigned char OnAnimEventDetonateEmitter(void*eventRecord);
-    virtual unsigned char OnAnimEventGameSpeed(void*eventRecord);
-    virtual unsigned char OnAnimEventVFXInstant(void*eventRecord);
-    virtual void OnCommandStarted(int commandType);
-    virtual void OnAnimEventProjectileLoad();
-    virtual void ConsumeAmmunition();
-    virtual void SetLocation(CCArea *area, void*position, int flag);
-    virtual void RemoveFromArea();
-    virtual short GetAction(unsigned int param_1);
-    virtual void AddToScene(void*scene);
-    virtual void ResetVisualState();
-    virtual void GetModelObject();
-    virtual void UpdateMovement(float dt);
-    virtual void OnAnimationPlayed();
-    virtual void ApplyRootMotion(float dt);
-    virtual void MoveTo();
-    virtual int GetHealth();
-    virtual void SetCurrentHealth(int value, int flag);
-    virtual void GetMaxHealth();
-    virtual void SetMaxHealth(int value);
-    virtual void ForScript_SetLocName();
-    virtual void SetShownInRoom(unsigned char on);
-    virtual unsigned char GetShownInRoom();
-    virtual void SetVisible();
-    virtual void SetActive(unsigned char active);
-    virtual unsigned char SetModelLodLevel(int level);
-    virtual void SetModelLodMask(unsigned int mask);
-    virtual void UpdateModelLoads();
-    virtual void SetAILevel(int level);
-    virtual void UpdateAILevel();
-    virtual int RestoreState() = 0;
-    virtual int Update() = 0;
-    virtual void AIUpdate(float seconds);
-
-    char pad18[0x120 - sizeof(CGameObject)];
-    Vec4f position;
-    char pad130[0x440 - 0x130];
-};
 
 class CCTrigger : public CCObject {
 public:
