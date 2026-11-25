@@ -304,6 +304,18 @@ class WorldMapClosedMessage;
 class WorldMapPreTransitionMessage;
 class WorldMapSwapMapsMessage;
 
+class CCPlaceable;
+class CClientExoApp;
+class CClientOptions;
+namespace GUI { class DragonAgeGUISystem; }
+namespace GUI { class GUIPaperdoll; }
+namespace GUI { class GUISystem; }
+namespace GUI { class ScaleformManager; }
+class GameMode;
+class GameModeExplore;
+class SaveLoadProxy;
+
+// Receivers with a real header (include/<Class>.h) carry their own typed overloads; the ones below have none yet.
 // Only the receiver overloads needed to name the proven specializations.
 // RTTI uses the two-word member pointer representation, except ScaleformManager.
 class ArmyControl {
@@ -326,23 +338,6 @@ public:
     bool HandleMessage(const ::ToggleHoldPartyMessage& message);
     bool HandleMessage(const ::ToggleRunWalkMessage& message);
 };
-class CCPlaceable {
-public:
-    bool HandleMessage(const ::AcquireItemMessage& message);
-    bool HandleMessage(const ::DisplayFloatyMessage& message);
-    bool HandleMessage(const ::InventoryClosedMessage& message);
-};
-class CClientExoApp {
-public:
-    bool HandleMessage(const ::GUIDialogResultMessage& message);
-    bool HandleMessage(const ::LoadModuleSkipUnauthorizedMessage& message);
-};
-class CClientOptions {
-public:
-    bool HandleMessage(const ::CommitOptionsMessage& message);
-    bool HandleMessage(const ::RestoreDefaultsMessage& message);
-    bool HandleMessage(const ::SetClientOptionMessage& message);
-};
 
 class ConversationData {
 public:
@@ -353,53 +348,6 @@ public:
     bool HandleMessage(const ::DisableKeyRemappingMessage& message);
     bool HandleMessage(const ::EnableKeyRemappingMessage& message);
     bool HandleMessage(const ::RawInputMessage& message);
-}; }
-namespace GUI { class DragonAgeGUISystem {
-public:
-    bool HandleMessage(const ::CycleFullScreenGUILeftMessage& message);
-    bool HandleMessage(const ::CycleFullScreenGUIRightMessage& message);
-    bool HandleMessage(const ::DisplayContextMenuMessage& message);
-    bool HandleMessage(const ::DisplayLastFullScreenGUIMessage& message);
-    bool HandleMessage(const ::GUI::DialogBoxClosedMessage& message);
-    bool HandleMessage(const ::GUI::ForceInventoryRefreshMessage& message);
-    bool HandleMessage(const ::GUI::GoToCodexMessage& message);
-    bool HandleMessage(const ::GUI::GoToForgotPasswordMessage& message);
-    bool HandleMessage(const ::GUI::GoToForumsMessage& message);
-    bool HandleMessage(const ::GUI::GoToGuiWithFollowerMessage& message);
-    bool HandleMessage(const ::GUI::GoToItemMessage& message);
-    bool HandleMessage(const ::GUI::GoToJournalPRCTabMessage& message);
-    bool HandleMessage(const ::GUI::GoToLevelUpMessage& message);
-    bool HandleMessage(const ::GUI::GoToOnlineProfileMessage& message);
-    bool HandleMessage(const ::GUI::GoToQuestMessage& message);
-    bool HandleMessage(const ::GUI::GoToStoreMessage& message);
-    bool HandleMessage(const ::GUI::HideCharGenGUIMessage& message);
-    bool HandleMessage(const ::GUI::HideContainerGUIMessage& message);
-    bool HandleMessage(const ::GUI::HideInventoryGUIMessage& message);
-    bool HandleMessage(const ::GUI::HideJournalGUIMessage& message);
-    bool HandleMessage(const ::GUI::InvokeCallbackMessage& message);
-    bool HandleMessage(const ::GUI::ShowCharGenGUIMessage& message);
-    bool HandleMessage(const ::GUI::ShowContainerGUIMessage& message);
-    bool HandleMessage(const ::GUI::ShowDialogBoxMessage& message);
-    bool HandleMessage(const ::GUI::ShowInventoryGUIMessage& message);
-    bool HandleMessage(const ::GUI::ShowItemSplitDialogMessage& message);
-    bool HandleMessage(const ::GUI::ShowJournalGUIMessage& message);
-    bool HandleMessage(const ::GUI::StartDraggingMessage& message);
-    bool HandleMessage(const ::GUI::StopDraggingMessage& message);
-    bool HandleMessage(const ::GUI::TestSoundSetMessage& message);
-    bool HandleMessage(const ::GUI::UpdateFloatyLayerStageSizeMessage& message);
-    bool HandleMessage(const ::HideContextMenuMessage& message);
-    bool HandleMessage(const ::HideCraftingGUIMessage& message);
-    bool HandleMessage(const ::HideFullScreenGUIMessage& message);
-    bool HandleMessage(const ::HideGUIScreenMessage& message);
-    bool HandleMessage(const ::PopGUIScreenMessage& message);
-    bool HandleMessage(const ::PushGUIScreenMessage& message);
-    bool HandleMessage(const ::SelectNextCharacterMessage& message);
-    bool HandleMessage(const ::SelectPreviousCharacterMessage& message);
-    bool HandleMessage(const ::SetFullScreenGUIMessage& message);
-    bool HandleMessage(const ::SetSoundSetMessage& message);
-    bool HandleMessage(const ::ShowCraftingGUIMessage& message);
-    bool HandleMessage(const ::ToggleFullScreenGUIMessage& message);
-    bool HandleMessage(const ::ToggleMainInterfaceMessage& message);
 }; }
 namespace GUI { class GUIBookback {
 public:
@@ -508,19 +456,6 @@ public:
     bool HandleMessage(const ::UpdateLanguageSelectionMessage& message);
     bool HandleMessage(const ::ViewTOSMessage& message);
 }; }
-namespace GUI { class GUIPaperdoll {
-public:
-    bool HandleMessage(const ::CharGenAssignAbilityMessage& message);
-    bool HandleMessage(const ::CharGenAssignAttributeMessage& message);
-    bool HandleMessage(const ::EquipmentChangedMessage& message);
-    bool HandleMessage(const ::LoadSeededCharactersMessage& message);
-    bool HandleMessage(const ::RotatePaperdollCameraMessage& message);
-    bool HandleMessage(const ::RotatePaperdollLeftMessage& message);
-    bool HandleMessage(const ::RotatePaperdollRightMessage& message);
-    bool HandleMessage(const ::SetCameraPresetMessage& message);
-    bool HandleMessage(const ::UpdatePaperDollFromSeededCharacterMessage& message);
-    bool HandleMessage(const ::UpdatePortraitMessage& message);
-}; }
 namespace GUI { class GUIPopupLayer {
 public:
     bool HandleMessage(const ::ScriptDialogResultMessage& message);
@@ -543,33 +478,7 @@ public:
     bool HandleMessage(const ::SetItemListFilterMessage& message);
     bool HandleMessage(const ::StoreChangedMessage& message);
 }; }
-namespace GUI { class GUISystem {
-public:
-    bool HandleMessage(const ::GUI::SetCursorMessage& message);
-    bool HandleMessage(const ::Messages::Message& message);
-}; }
-namespace GUI { class __single_inheritance ScaleformManager {
-public:
-    bool HandleMessage(const ::GUICursorLeftButtonDblClickMessage& message);
-    bool HandleMessage(const ::GUICursorLeftButtonDownMessage& message);
-    bool HandleMessage(const ::GUICursorLeftButtonUpMessage& message);
-    bool HandleMessage(const ::GUICursorMiddleButtonDblClickMessage& message);
-    bool HandleMessage(const ::GUICursorMiddleButtonDownMessage& message);
-    bool HandleMessage(const ::GUICursorMiddleButtonUpMessage& message);
-    bool HandleMessage(const ::GUICursorRightButtonDblClickMessage& message);
-    bool HandleMessage(const ::GUICursorRightButtonDownMessage& message);
-    bool HandleMessage(const ::GUICursorRightButtonUpMessage& message);
-    bool HandleMessage(const ::GUICursorScrollDownMessage& message);
-    bool HandleMessage(const ::GUICursorScrollUpMessage& message);
-    bool HandleMessage(const ::PlayMovieMessage& message);
-    bool HandleMessage(const ::StopMovieMessage& message);
-}; }
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-class GameMode {
-public:
-    bool HandleMessage(const ::NextPageMessage& message);
-    bool HandleMessage(const ::PrevPageMessage& message);
-};
 class GameModeCharGen {
 public:
     bool HandleMessage(const ::CharGenGoBackMessage& message);
@@ -605,51 +514,6 @@ class GameModeDialog {
 public:
     bool HandleMessage(const ::SelectResponseMessage& message);
     bool HandleMessage(const ::SkipDialogMessage& message);
-};
-class GameModeExplore {
-public:
-    bool HandleMessage(const ::ActivateAnalogTargetModeMessage& message);
-    bool HandleMessage(const ::ActivateLinearTargetModeMessage& message);
-    bool HandleMessage(const ::CameraZoomInMessage& message);
-    bool HandleMessage(const ::CameraZoomOutMessage& message);
-    bool HandleMessage(const ::CancelAbilityTargetingMessage& message);
-    bool HandleMessage(const ::CenterOnMainPartyMemberMessage& message);
-    bool HandleMessage(const ::CenterOnObjectMessage& message);
-    bool HandleMessage(const ::CenterOnObjectUnderCursorMessage& message);
-    bool HandleMessage(const ::DisableObjectGlowMessage& message);
-    bool HandleMessage(const ::EnableObjectGlowMessage& message);
-    bool HandleMessage(const ::FocusCameraOnObject& message);
-    bool HandleMessage(const ::HideAllFloatiesMessage& message);
-    bool HandleMessage(const ::MoveCharacterToLocationMessage& message);
-    bool HandleMessage(const ::PerformAbilityMessage& message);
-    bool HandleMessage(const ::PerformAbilityOnPlayerMessage& message);
-    bool HandleMessage(const ::PerformAbilityOnSelectedTargetMessage& message);
-    bool HandleMessage(const ::PerformAbilityOnTargetUnderCursorMessage& message);
-    bool HandleMessage(const ::PerformDefaultActionOnTargetMessage& message);
-    bool HandleMessage(const ::PerformPrimaryActionOnTargetUnderCursorMessage& message);
-    bool HandleMessage(const ::PerformSecondaryActionOnTargetMessage& message);
-    bool HandleMessage(const ::PerformSecondaryActionOnTargetUnderCursorMessage& message);
-    bool HandleMessage(const ::PerformUseObjectMessage& message);
-    bool HandleMessage(const ::PreMoveCharacterToLocationMessage& message);
-    bool HandleMessage(const ::SelectHostileUnderCursorMessage& message);
-    bool HandleMessage(const ::SelectNextCharacterMessage& message);
-    bool HandleMessage(const ::SelectNextCreatureTargetMessage& message);
-    bool HandleMessage(const ::SelectNextHostileTargetMessage& message);
-    bool HandleMessage(const ::SelectNextUsableObjectMessage& message);
-    bool HandleMessage(const ::SelectPartyMemberIndexMessage& message);
-    bool HandleMessage(const ::SelectPartyMemberUnderCursorMessage& message);
-    bool HandleMessage(const ::SelectPreviousCharacterMessage& message);
-    bool HandleMessage(const ::SelectPreviousCreatureTargetMessage& message);
-    bool HandleMessage(const ::SelectPreviousHostileTargetMessage& message);
-    bool HandleMessage(const ::SelectPreviousUsableObjectMessage& message);
-    bool HandleMessage(const ::SetQuickslotMessage& message);
-    bool HandleMessage(const ::ShowAllFloatiesMessage& message);
-    bool HandleMessage(const ::ShowPartyPickerMessage& message);
-    bool HandleMessage(const ::TeleportPlayerMessage& message);
-    bool HandleMessage(const ::ToggleFullPartySelectMessage& message);
-    bool HandleMessage(const ::ToggleHoldPartyMessage& message);
-    bool HandleMessage(const ::ToggleRunWalkMessage& message);
-    bool HandleMessage(const ::ToggleTacticalCameraMessage& message);
 };
 class GameModeGUI {
 public:
@@ -712,20 +576,6 @@ public:
     bool HandleMessage(const ::SavePresetMessage& message);
     bool HandleMessage(const ::SetBehaviourMessage& message);
     bool HandleMessage(const ::ValidateActionMessage& message);
-};
-class SaveLoadProxy {
-public:
-    bool HandleMessage(const ::DeleteHeroMessage& message);
-    bool HandleMessage(const ::DeleteSaveGameMessage& message);
-    bool HandleMessage(const ::LoadExternalSaveMessage& message);
-    bool HandleMessage(const ::LoadGameMessage& message);
-    bool HandleMessage(const ::RefreshHeroesForImportMessage& message);
-    bool HandleMessage(const ::RefreshHeroesMessage& message);
-    bool HandleMessage(const ::ResumeGameMessage& message);
-    bool HandleMessage(const ::SaveGameMessage& message);
-    bool HandleMessage(const ::SaveKeyFrameMessage& message);
-    bool HandleMessage(const ::SelectHeroMessage& message);
-    bool HandleMessage(const ::SetSaveLoadModeMessage& message);
 };
 class Store {
 public:

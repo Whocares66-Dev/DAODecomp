@@ -4,17 +4,10 @@
 #include "Messages/Private/MessageHandler.h"
 // This translation unit needs the registration members as well as the
 // receiver-only declaration supplied for the template catalogue.
-#define GameMode GameModeReceiver
+#include "GameMode.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameMode
 
 int Stub_ReturnTrue_4();
-class GameMode {
-public:
-    bool HandleMessage(const PrevPageMessage& msg);
-    void RegisterHandler_PrevPageMessage();
-    static void* StaticClassInfo();
-};
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 

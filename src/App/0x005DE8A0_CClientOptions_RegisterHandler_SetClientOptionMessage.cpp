@@ -3,9 +3,8 @@
 #include "SetClientOptionMessage.h"
 // This header's minimal receiver declarations name template specializations.
 // Retain the receiver declaration and member names owned by this source.
-#define CClientOptions ClientOptionsHandlerDeclarations
+#include "CClientOptions.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef CClientOptions
 
 class MiBase1 {
 public:
@@ -14,12 +13,6 @@ public:
 class MiBase2 {
 public:
     int unk0;
-};
-class CClientOptions : public MiBase1, public MiBase2 {
-public:
-    static void* StaticClassInfo();
-    bool HandleMessage_SetClientOptionMessage(const SetClientOptionMessage& msg);
-    void RegisterHandler_SetClientOptionMessage();
 };
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

@@ -1,10 +1,7 @@
 #include "MessageRegistry.h"
 // This TU retains the receiver's registration declarations.
-#define GameModeExplore HeaderGameModeExplore
-#define GameMode HeaderGameMode
+#include "GameModeExplore.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameMode
-#undef GameModeExplore
 #include "Messages/Private/MessageHandler.h"
 // Declare the legacy type-initialization guards alongside their metadata.
 // These nested declarations add no instance storage or virtual slots.
@@ -13,14 +10,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::ClassInfo ClassInfo;
 #define ShowAllFloatiesMessage_type_guard ShowAllFloatiesMessage::GetType::s_guard
 #define GameMessage_type_guard Messages::GameMessage::GetType::s_guard
-class GameModeExplore {
-public:
-    bool HandleMessage(const ShowAllFloatiesMessage& msg);
-    bool HandleMessage_ShowAllFloatiesMessage(void* message);
-    void RegisterHandler_ShowAllFloatiesMessage();
-    static ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
-};
+
 #include "GameMode.h"
 
 // FUNCTION: 0x0070DBE0

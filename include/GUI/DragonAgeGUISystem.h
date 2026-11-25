@@ -7,6 +7,50 @@
 #include "SmartData/ObjectIDMemberLookup.h"
 #include "SmartData/PointerMemberLookup.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
+class CycleFullScreenGUILeftMessage;
+class CycleFullScreenGUIRightMessage;
+class DisplayContextMenuMessage;
+class DisplayLastFullScreenGUIMessage;
+class HideContextMenuMessage;
+class HideCraftingGUIMessage;
+class HideFullScreenGUIMessage;
+class HideGUIScreenMessage;
+class PopGUIScreenMessage;
+class PushGUIScreenMessage;
+class SelectNextCharacterMessage;
+class SelectPreviousCharacterMessage;
+class SetFullScreenGUIMessage;
+class SetSoundSetMessage;
+class ShowCraftingGUIMessage;
+class ToggleFullScreenGUIMessage;
+class ToggleMainInterfaceMessage;
+namespace GUI { class DialogBoxClosedMessage; }
+namespace GUI { class ForceInventoryRefreshMessage; }
+namespace GUI { class GoToCodexMessage; }
+namespace GUI { class GoToForgotPasswordMessage; }
+namespace GUI { class GoToForumsMessage; }
+namespace GUI { class GoToGuiWithFollowerMessage; }
+namespace GUI { class GoToItemMessage; }
+namespace GUI { class GoToJournalPRCTabMessage; }
+namespace GUI { class GoToLevelUpMessage; }
+namespace GUI { class GoToOnlineProfileMessage; }
+namespace GUI { class GoToQuestMessage; }
+namespace GUI { class GoToStoreMessage; }
+namespace GUI { class HideCharGenGUIMessage; }
+namespace GUI { class HideContainerGUIMessage; }
+namespace GUI { class HideInventoryGUIMessage; }
+namespace GUI { class HideJournalGUIMessage; }
+namespace GUI { class InvokeCallbackMessage; }
+namespace GUI { class ShowCharGenGUIMessage; }
+namespace GUI { class ShowContainerGUIMessage; }
+namespace GUI { class ShowDialogBoxMessage; }
+namespace GUI { class ShowInventoryGUIMessage; }
+namespace GUI { class ShowItemSplitDialogMessage; }
+namespace GUI { class ShowJournalGUIMessage; }
+namespace GUI { class StartDraggingMessage; }
+namespace GUI { class StopDraggingMessage; }
+namespace GUI { class TestSoundSetMessage; }
+namespace GUI { class UpdateFloatyLayerStageSizeMessage; }
 namespace GUI {
 class DragData;
 class HighlightInfo;
@@ -87,47 +131,47 @@ public:
     float* ClampToMapRadius(float* out, float x, float y, float cx, float cy, float radius, bool* inside);  // 0x0060BDE0
     DragonAgeGUISystem(const DragonAgeGUISystem& other);  // 0x00610660
     static void FinishFullScreenGUIForMode();  // 0x0060B200
-    bool HandleMessage_CycleFullScreenGUILeftMessage(void* message);  // 0x006117B0
-    bool HandleMessage_CycleFullScreenGUIRightMessage(void* message);  // 0x00611890
-    bool HandleMessage_DialogBoxClosedMessage(void* message);  // 0x0060FB50
-    bool HandleMessage_DisplayContextMenuMessage(void* message);  // 0x00606750
-    bool HandleMessage_DisplayLastFullScreenGUIMessage(int message);  // 0x00611780
-    bool HandleMessage_ForceInventoryRefreshMessage(void* message);  // 0x00606C40
-    bool HandleMessage_GoToCodexMessage(void* message);  // 0x00606910
-    bool HandleMessage_GoToForgotPasswordMessage(void* message);  // 0x00606B00
-    bool HandleMessage_GoToGuiWithFollowerMessage(void* message);  // 0x0060B430
-    bool HandleMessage_GoToItemMessage(void* message);  // 0x00606A70
-    bool HandleMessage_GoToJournalPRCTabMessage(void* message);  // 0x006069C0
-    bool HandleMessage_GoToLevelUpMessage(void* message);  // 0x0060C700
-    bool HandleMessage_GoToQuestMessage(void* message);  // 0x00606860
-    bool HandleMessage_GoToStoreMessage(void* message);  // 0x0060B4D0
-    bool HandleMessage_HideCharGenGUIMessage(void* message);  // 0x006067B0
-    bool HandleMessage_HideContainerGUIMessage(void* message);  // 0x006067C0
-    bool HandleMessage_HideContextMenuMessage(void* message);  // 0x00606760
-    bool HandleMessage_HideCraftingGUIMessage(void* message);  // 0x0060B3C0
-    bool HandleMessage_HideFullScreenGUIMessage(void* message);  // 0x0060B2E0
-    bool HandleMessage_HideGUIScreenMessage(void* message);  // 0x0060FAF0
-    bool HandleMessage_HideInventoryGUIMessage(void* message);  // 0x00606770
-    bool HandleMessage_HideJournalGUIMessage(void* message);  // 0x00606790
-    bool HandleMessage_InvokeCallbackMessage(void* message);  // 0x0060ED40
-    bool HandleMessage_PopGUIScreenMessage(void* message);  // 0x0060F270
-    bool HandleMessage_PushGUIScreenMessage(void* message);  // 0x00610D20
-    bool HandleMessage_SelectNextCharacterMessage(int message);  // 0x0060F3B0
-    bool HandleMessage_SelectPreviousCharacterMessage(void* message);  // 0x0060F3C0
-    bool HandleMessage_SetFullScreenGUIMessage(void* message);  // 0x0060B260
-    bool HandleMessage_SetSoundSetMessage(void* message);  // 0x0060B9C0
-    bool HandleMessage_ShowCharGenGUIMessage(void* message);  // 0x006067A0
-    bool HandleMessage_ShowContainerGUIMessage(void* message);  // 0x0060C670
-    bool HandleMessage_ShowCraftingGUIMessage(void* message);  // 0x0060B300
-    bool HandleMessage_ShowDialogBoxMessage(void* message);  // 0x0060BB60
-    bool HandleMessage_ShowInventoryGUIMessage(void* message);  // 0x0060C530
-    bool HandleMessage_ShowItemSplitDialogMessage(void* message);  // 0x0060B960
-    bool HandleMessage_ShowJournalGUIMessage(void* message);  // 0x00606780
-    bool HandleMessage_StartDraggingMessage(void* message);  // 0x0060F3D0
-    bool HandleMessage_StopDraggingMessage(void* message);  // 0x0060F5E0
-    bool HandleMessage_TestSoundSetMessage(void* message);  // 0x0060BA20
-    bool HandleMessage_ToggleFullScreenGUIMessage(void* message);  // 0x0060F2A0
-    bool HandleMessage_ToggleMainInterfaceMessage(void* message);  // 0x00606720
+    bool HandleMessage_CycleFullScreenGUILeftMessage(const ::CycleFullScreenGUILeftMessage& message);  // 0x006117B0
+    bool HandleMessage_CycleFullScreenGUIRightMessage(const ::CycleFullScreenGUIRightMessage& message);  // 0x00611890
+    bool HandleMessage_DialogBoxClosedMessage(const ::GUI::DialogBoxClosedMessage& message);  // 0x0060FB50
+    bool HandleMessage_DisplayContextMenuMessage(const ::DisplayContextMenuMessage& message);  // 0x00606750
+    bool HandleMessage_DisplayLastFullScreenGUIMessage(const ::DisplayLastFullScreenGUIMessage& message);  // 0x00611780
+    bool HandleMessage_ForceInventoryRefreshMessage(const ::GUI::ForceInventoryRefreshMessage& message);  // 0x00606C40
+    bool HandleMessage_GoToCodexMessage(const ::GUI::GoToCodexMessage& message);  // 0x00606910
+    bool HandleMessage_GoToForgotPasswordMessage(const ::GUI::GoToForgotPasswordMessage& message);  // 0x00606B00
+    bool HandleMessage_GoToGuiWithFollowerMessage(const ::GUI::GoToGuiWithFollowerMessage& message);  // 0x0060B430
+    bool HandleMessage_GoToItemMessage(const ::GUI::GoToItemMessage& message);  // 0x00606A70
+    bool HandleMessage_GoToJournalPRCTabMessage(const ::GUI::GoToJournalPRCTabMessage& message);  // 0x006069C0
+    bool HandleMessage_GoToLevelUpMessage(const ::GUI::GoToLevelUpMessage& message);  // 0x0060C700
+    bool HandleMessage_GoToQuestMessage(const ::GUI::GoToQuestMessage& message);  // 0x00606860
+    bool HandleMessage_GoToStoreMessage(const ::GUI::GoToStoreMessage& message);  // 0x0060B4D0
+    bool HandleMessage_HideCharGenGUIMessage(const ::GUI::HideCharGenGUIMessage& message);  // 0x006067B0
+    bool HandleMessage_HideContainerGUIMessage(const ::GUI::HideContainerGUIMessage& message);  // 0x006067C0
+    bool HandleMessage_HideContextMenuMessage(const ::HideContextMenuMessage& message);  // 0x00606760
+    bool HandleMessage_HideCraftingGUIMessage(const ::HideCraftingGUIMessage& message);  // 0x0060B3C0
+    bool HandleMessage_HideFullScreenGUIMessage(const ::HideFullScreenGUIMessage& message);  // 0x0060B2E0
+    bool HandleMessage_HideGUIScreenMessage(const ::HideGUIScreenMessage& message);  // 0x0060FAF0
+    bool HandleMessage_HideInventoryGUIMessage(const ::GUI::HideInventoryGUIMessage& message);  // 0x00606770
+    bool HandleMessage_HideJournalGUIMessage(const ::GUI::HideJournalGUIMessage& message);  // 0x00606790
+    bool HandleMessage_InvokeCallbackMessage(const ::GUI::InvokeCallbackMessage& message);  // 0x0060ED40
+    bool HandleMessage_PopGUIScreenMessage(const ::PopGUIScreenMessage& message);  // 0x0060F270
+    bool HandleMessage_PushGUIScreenMessage(const ::PushGUIScreenMessage& message);  // 0x00610D20
+    bool HandleMessage_SelectNextCharacterMessage(const ::SelectNextCharacterMessage& message);  // 0x0060F3B0
+    bool HandleMessage_SelectPreviousCharacterMessage(const ::SelectPreviousCharacterMessage& message);  // 0x0060F3C0
+    bool HandleMessage_SetFullScreenGUIMessage(const ::SetFullScreenGUIMessage& message);  // 0x0060B260
+    bool HandleMessage_SetSoundSetMessage(const ::SetSoundSetMessage& message);  // 0x0060B9C0
+    bool HandleMessage_ShowCharGenGUIMessage(const ::GUI::ShowCharGenGUIMessage& message);  // 0x006067A0
+    bool HandleMessage_ShowContainerGUIMessage(const ::GUI::ShowContainerGUIMessage& message);  // 0x0060C670
+    bool HandleMessage_ShowCraftingGUIMessage(const ::ShowCraftingGUIMessage& message);  // 0x0060B300
+    bool HandleMessage_ShowDialogBoxMessage(const ::GUI::ShowDialogBoxMessage& message);  // 0x0060BB60
+    bool HandleMessage_ShowInventoryGUIMessage(const ::GUI::ShowInventoryGUIMessage& message);  // 0x0060C530
+    bool HandleMessage_ShowItemSplitDialogMessage(const ::GUI::ShowItemSplitDialogMessage& message);  // 0x0060B960
+    bool HandleMessage_ShowJournalGUIMessage(const ::GUI::ShowJournalGUIMessage& message);  // 0x00606780
+    bool HandleMessage_StartDraggingMessage(const ::GUI::StartDraggingMessage& message);  // 0x0060F3D0
+    bool HandleMessage_StopDraggingMessage(const ::GUI::StopDraggingMessage& message);  // 0x0060F5E0
+    bool HandleMessage_TestSoundSetMessage(const ::GUI::TestSoundSetMessage& message);  // 0x0060BA20
+    bool HandleMessage_ToggleFullScreenGUIMessage(const ::ToggleFullScreenGUIMessage& message);  // 0x0060F2A0
+    bool HandleMessage_ToggleMainInterfaceMessage(const ::ToggleMainInterfaceMessage& message);  // 0x00606720
     static bool __stdcall HandleMessage_UpdateFloatyLayerStageSizeMessage(void* message);  // 0x00606840
     void HideAndUnstack(int sceneId);  // 0x0060FAC0
     int IsFullScreenPanelShown();  // 0x00606DB0
@@ -209,5 +253,53 @@ public:
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr248;  // +0x248
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr258;  // +0x258
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr268;  // +0x268
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
+    // registrations in the sources use the library-named HandleMessage_<Message> members.
+public:
+    bool HandleMessage(const ::CycleFullScreenGUILeftMessage& message);
+    bool HandleMessage(const ::CycleFullScreenGUIRightMessage& message);
+    bool HandleMessage(const ::DisplayContextMenuMessage& message);
+    bool HandleMessage(const ::DisplayLastFullScreenGUIMessage& message);
+    bool HandleMessage(const ::GUI::DialogBoxClosedMessage& message);
+    bool HandleMessage(const ::GUI::ForceInventoryRefreshMessage& message);
+    bool HandleMessage(const ::GUI::GoToCodexMessage& message);
+    bool HandleMessage(const ::GUI::GoToForgotPasswordMessage& message);
+    bool HandleMessage(const ::GUI::GoToForumsMessage& message);
+    bool HandleMessage(const ::GUI::GoToGuiWithFollowerMessage& message);
+    bool HandleMessage(const ::GUI::GoToItemMessage& message);
+    bool HandleMessage(const ::GUI::GoToJournalPRCTabMessage& message);
+    bool HandleMessage(const ::GUI::GoToLevelUpMessage& message);
+    bool HandleMessage(const ::GUI::GoToOnlineProfileMessage& message);
+    bool HandleMessage(const ::GUI::GoToQuestMessage& message);
+    bool HandleMessage(const ::GUI::GoToStoreMessage& message);
+    bool HandleMessage(const ::GUI::HideCharGenGUIMessage& message);
+    bool HandleMessage(const ::GUI::HideContainerGUIMessage& message);
+    bool HandleMessage(const ::GUI::HideInventoryGUIMessage& message);
+    bool HandleMessage(const ::GUI::HideJournalGUIMessage& message);
+    bool HandleMessage(const ::GUI::InvokeCallbackMessage& message);
+    bool HandleMessage(const ::GUI::ShowCharGenGUIMessage& message);
+    bool HandleMessage(const ::GUI::ShowContainerGUIMessage& message);
+    bool HandleMessage(const ::GUI::ShowDialogBoxMessage& message);
+    bool HandleMessage(const ::GUI::ShowInventoryGUIMessage& message);
+    bool HandleMessage(const ::GUI::ShowItemSplitDialogMessage& message);
+    bool HandleMessage(const ::GUI::ShowJournalGUIMessage& message);
+    bool HandleMessage(const ::GUI::StartDraggingMessage& message);
+    bool HandleMessage(const ::GUI::StopDraggingMessage& message);
+    bool HandleMessage(const ::GUI::TestSoundSetMessage& message);
+    bool HandleMessage(const ::GUI::UpdateFloatyLayerStageSizeMessage& message);
+    bool HandleMessage(const ::HideContextMenuMessage& message);
+    bool HandleMessage(const ::HideCraftingGUIMessage& message);
+    bool HandleMessage(const ::HideFullScreenGUIMessage& message);
+    bool HandleMessage(const ::HideGUIScreenMessage& message);
+    bool HandleMessage(const ::PopGUIScreenMessage& message);
+    bool HandleMessage(const ::PushGUIScreenMessage& message);
+    bool HandleMessage(const ::SelectNextCharacterMessage& message);
+    bool HandleMessage(const ::SelectPreviousCharacterMessage& message);
+    bool HandleMessage(const ::SetFullScreenGUIMessage& message);
+    bool HandleMessage(const ::SetSoundSetMessage& message);
+    bool HandleMessage(const ::ShowCraftingGUIMessage& message);
+    bool HandleMessage(const ::ToggleFullScreenGUIMessage& message);
+    bool HandleMessage(const ::ToggleMainInterfaceMessage& message);
 };
 }

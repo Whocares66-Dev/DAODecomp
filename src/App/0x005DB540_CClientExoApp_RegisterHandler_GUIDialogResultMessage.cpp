@@ -5,23 +5,13 @@
 #include "GUIDialogResultMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
+#include "CClientExoApp.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-
 
 // Registration is a thiscall entry point; the receiver declarations come
 // from MemberFunctionMessageHandler.h.
-namespace Registration {
-class CClientExoApp {
-public:
-    void RegisterHandler_GUIDialogResultMessage();
-    static void* __cdecl StaticClassInfo();
-    bool HandleMessage_GUIDialogResultMessage(const ::GUIDialogResultMessage&);
-};
-
-}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
 
 typedef Messages::Private::MemberFunctionMessageHandler<::CClientExoApp, GUIDialogResultMessage, &::CClientExoApp::HandleMessage> DialogHandler;
 inline DialogHandler* ConstructHandler(void* storage, bool (Registration::CClientExoApp::*fn)(const GUIDialogResultMessage&))

@@ -10,33 +10,15 @@
 #undef ClassInfo
 #include "MessageRegistry.h"
 // The handler header supplies callback lists, not receiver layouts.
-#define GUISystem GUISystemCallbacks
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef DragonAgeGUISystem
-#undef GUISystem
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 extern unsigned int DAT_00C33200;
 extern unsigned int DAT_00C1D264;
 
 #include "IGUISystem.h"
-namespace GUI {
-class GUISystem : public IGUISystem {
-public:
-    struct ClassInfoT { int unk0; void* parent; };
-    static ClassInfoT s_classInfo;
-    struct GetClassInfo { static unsigned int s_guard; };
-};
-class DragonAgeGUISystem : public GUISystem {
-public:
-    struct ClassInfoT { int unk0; void* parent; };
-    static ClassInfoT s_classInfo;
-    struct GetClassInfo { static unsigned int s_guard; };
-    void RegisterHandler_SelectNextCharacterMessage();
-    bool HandleMessage_SelectNextCharacterMessage(const SelectNextCharacterMessage& message);
-};
-}
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     SelectNextCharacterMessage,
     &GUI::DragonAgeGUISystem::HandleMessage_SelectNextCharacterMessage> Handler;
@@ -72,5 +54,5 @@ void GUI::DragonAgeGUISystem::RegisterHandler_SelectNextCharacterMessage()
         }
         GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo, (unsigned int*)&SelectNextCharacterMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&SelectNextCharacterMessage::s_classInfo, (unsigned int)h);
 }

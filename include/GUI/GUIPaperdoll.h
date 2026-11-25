@@ -7,6 +7,16 @@ namespace ECBase { class ECString; }
 namespace Graphics { class ISceneInstance; }
 namespace Messages { class ClassInfo; class MessageReceiver; }
 namespace Renderer { class Renderer; }
+class CharGenAssignAbilityMessage;
+class CharGenAssignAttributeMessage;
+class EquipmentChangedMessage;
+class LoadSeededCharactersMessage;
+class RotatePaperdollCameraMessage;
+class RotatePaperdollLeftMessage;
+class RotatePaperdollRightMessage;
+class SetCameraPresetMessage;
+class UpdatePaperDollFromSeededCharacterMessage;
+class UpdatePortraitMessage;
 namespace GUI {
 class GUIPaperdoll {
 public:
@@ -25,16 +35,16 @@ public:
     virtual void RegisterClass();
     virtual void RegisterMessageHandlers();
     __forceinline static void* GetClassInfoInline();
-    bool HandleMessage_CharGenAssignAbilityMessage(void* param_1);
-    bool HandleMessage_CharGenAssignAttributeMessage(void* msg);
-    bool HandleMessage_EquipmentChangedMessage(void* msg);
-    bool HandleMessage_LoadSeededCharactersMessage(void* msg);
-    bool HandleMessage_RotatePaperdollCameraMessage(void* msg);
-    bool HandleMessage_RotatePaperdollLeftMessage(void* msg);
-    bool HandleMessage_RotatePaperdollRightMessage(void* msg);
-    bool HandleMessage_SetCameraPresetMessage(CameraPresetMessage* msg);
-    bool HandleMessage_UpdatePaperDollFromSeededCharacterMessage(void* msg);
-    bool HandleMessage_UpdatePortraitMessage(void* msg);
+    bool HandleMessage_CharGenAssignAbilityMessage(const ::CharGenAssignAbilityMessage& message);
+    bool HandleMessage_CharGenAssignAttributeMessage(const ::CharGenAssignAttributeMessage& message);
+    bool HandleMessage_EquipmentChangedMessage(const ::EquipmentChangedMessage& message);
+    bool HandleMessage_LoadSeededCharactersMessage(const ::LoadSeededCharactersMessage& message);
+    bool HandleMessage_RotatePaperdollCameraMessage(const ::RotatePaperdollCameraMessage& message);
+    bool HandleMessage_RotatePaperdollLeftMessage(const ::RotatePaperdollLeftMessage& message);
+    bool HandleMessage_RotatePaperdollRightMessage(const ::RotatePaperdollRightMessage& message);
+    bool HandleMessage_SetCameraPresetMessage(const ::SetCameraPresetMessage& message);
+    bool HandleMessage_UpdatePaperDollFromSeededCharacterMessage(const ::UpdatePaperDollFromSeededCharacterMessage& message);
+    bool HandleMessage_UpdatePortraitMessage(const ::UpdatePortraitMessage& message);
     float GetBridgeDepth();
     float GetBridgeWidth();
     float GetBrowDepth();
@@ -486,6 +496,20 @@ public:
     int field2F4;  // +0x2F4
     char pad_02F8[0x14];
     Anim30c* p30c;  // +0x30C
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
+    // registrations in the sources use the library-named HandleMessage_<Message> members.
+public:
+    bool HandleMessage(const ::CharGenAssignAbilityMessage& message);
+    bool HandleMessage(const ::CharGenAssignAttributeMessage& message);
+    bool HandleMessage(const ::EquipmentChangedMessage& message);
+    bool HandleMessage(const ::LoadSeededCharactersMessage& message);
+    bool HandleMessage(const ::RotatePaperdollCameraMessage& message);
+    bool HandleMessage(const ::RotatePaperdollLeftMessage& message);
+    bool HandleMessage(const ::RotatePaperdollRightMessage& message);
+    bool HandleMessage(const ::SetCameraPresetMessage& message);
+    bool HandleMessage(const ::UpdatePaperDollFromSeededCharacterMessage& message);
+    bool HandleMessage(const ::UpdatePortraitMessage& message);
 };
 }
 #endif

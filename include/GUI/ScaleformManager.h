@@ -9,6 +9,19 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/ClassInfo.h"
 #include "ECBase/ECString.h"
+class GUICursorLeftButtonDblClickMessage;
+class GUICursorLeftButtonDownMessage;
+class GUICursorLeftButtonUpMessage;
+class GUICursorMiddleButtonDblClickMessage;
+class GUICursorMiddleButtonDownMessage;
+class GUICursorMiddleButtonUpMessage;
+class GUICursorRightButtonDblClickMessage;
+class GUICursorRightButtonDownMessage;
+class GUICursorRightButtonUpMessage;
+class GUICursorScrollDownMessage;
+class GUICursorScrollUpMessage;
+class PlayMovieMessage;
+class StopMovieMessage;
 namespace GUI {
 class ScaleformManager : public Messages::MessageReceiver {
 public:
@@ -24,5 +37,22 @@ public:
     void RemoveMovie(const ECBase::ECString& name, bool alsoUnload);  // 0x005151C0
     void Update(float a, float b, bool paused);  // 0x00516760
     void UpdateAllLayouts();  // 0x00511D20
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
+    // registrations in the sources use the library-named HandleMessage_<Message> members.
+public:
+    bool HandleMessage(const ::GUICursorLeftButtonDblClickMessage& message);
+    bool HandleMessage(const ::GUICursorLeftButtonDownMessage& message);
+    bool HandleMessage(const ::GUICursorLeftButtonUpMessage& message);
+    bool HandleMessage(const ::GUICursorMiddleButtonDblClickMessage& message);
+    bool HandleMessage(const ::GUICursorMiddleButtonDownMessage& message);
+    bool HandleMessage(const ::GUICursorMiddleButtonUpMessage& message);
+    bool HandleMessage(const ::GUICursorRightButtonDblClickMessage& message);
+    bool HandleMessage(const ::GUICursorRightButtonDownMessage& message);
+    bool HandleMessage(const ::GUICursorRightButtonUpMessage& message);
+    bool HandleMessage(const ::GUICursorScrollDownMessage& message);
+    bool HandleMessage(const ::GUICursorScrollUpMessage& message);
+    bool HandleMessage(const ::PlayMovieMessage& message);
+    bool HandleMessage(const ::StopMovieMessage& message);
 };
 }

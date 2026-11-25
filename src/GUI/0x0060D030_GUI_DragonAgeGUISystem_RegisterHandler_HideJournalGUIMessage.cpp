@@ -2,11 +2,8 @@
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
-#define DragonAgeGUISystem DragonAgeGUISystemHandlerDeclarations
-#define GUISystem GUISystemHandlerDeclarations
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 #include "Messages/Private/MessageHandler.h"
 #include "GUI/HideJournalGUIMessage.h"
 #include "MessageRegistry.h"
@@ -14,38 +11,9 @@
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver {};
 }
-class IGUISystem : public SmartData::SmartObject {
-public:
-    static Messages::ClassInfo* StaticClassIdPtr();
-};
+
 namespace GUI {
-class GUISystem : public IGUISystem {
-public:
-    virtual Messages::ClassInfo* GetClassInfo() {
-        static unsigned int s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-    static Messages::ClassInfo s_classInfo;
-};
-class DragonAgeGUISystem : public GUISystem {
-public:
-    virtual Messages::ClassInfo* GetClassInfo() {
-        static unsigned int s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-    bool HandleMessage(const HideJournalGUIMessage& message);
-    void RegisterHandler_HideJournalGUIMessage();
-    static Messages::ClassInfo s_classInfo;
-};
+
 inline void* HideJournalGUIMessage::GetType() {
     static unsigned int s_guard;
     if ((s_guard & 1) == 0) {

@@ -1,16 +1,12 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "GUI/GoToOnlineProfileMessage.h"  // verified class header (tools/adopt.py)
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
-#undef GUISystem
-#undef DragonAgeGUISystem
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace GUI { class DragonAgeGUISystem; }
-extern int DAT_00C3139C;
 
 #include "IGUISystem.h"
 
@@ -20,43 +16,6 @@ struct ClassNode {
     void* parent;
 };
 
-class GUISystem {
-public:
-    static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    __forceinline static void* GetClassInfoInline() {
-        if ((GetClassInfo::s_guard & 1) == 0) {
-            GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
-
-class DragonAgeGUISystem : public GUISystem, public ::Messages::Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~DragonAgeGUISystem();
-    void RegisterHandler_GoToOnlineProfileMessage();
-    bool HandleMessage_GoToOnlineProfileMessage(const GoToOnlineProfileMessage& message);
-    static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    __forceinline static void* GetClassInfoInline() {
-        if ((GetClassInfo::s_guard & 1) == 0) {
-            GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
-            GUISystem::GetClassInfoInline();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
 }
 
 __forceinline void* GUI::GoToOnlineProfileMessage::GetType() {

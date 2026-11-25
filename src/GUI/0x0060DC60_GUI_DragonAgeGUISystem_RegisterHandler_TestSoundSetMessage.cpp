@@ -1,10 +1,7 @@
 #include "GUI/TestSoundSetMessage.h"  // verified class header (tools/adopt.py)
 // Import callback declarations separately from the registration class layout.
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 namespace GUI {
 class StubBaseA { public: int unkA; };
 class StubBaseB { public: int unkB; };
@@ -12,39 +9,9 @@ class StubBaseB { public: int unkB; };
 
 namespace Messages {
 
-
-
-
 class MessageRegistry {
 public:
     void Register(ClassInfo* owner, ClassInfo* message, void* handler);
-};
-}
-
-namespace GUI {
-
-
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
-
-class GUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
-};
-
-class DragonAgeGUISystem : public StubBaseA, public StubBaseB {
-public:
-    bool HandleMessage_TestSoundSetMessage(const TestSoundSetMessage& message);
-    static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
-    void RegisterHandler_TestSoundSetMessage();
 };
 }
 

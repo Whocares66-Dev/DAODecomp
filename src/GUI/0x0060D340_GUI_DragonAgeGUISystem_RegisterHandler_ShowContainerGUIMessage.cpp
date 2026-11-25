@@ -3,25 +3,16 @@
 #include "Messages/Observer.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 
 struct ClassInfo {
     int id;
     ClassInfo* parent;
 };
-class IGUISystem {
-public:
-    static ClassInfo* StaticClassIdPtr();
-};
+
 namespace GUI {
-class GUISystem : public IGUISystem, public GUISystemCallbacks {
-public:
-    static ClassInfo s_classInfo;
-};
+
 class __multiple_inheritance DragonAgeGUISystem : public GUI::GUISystem, public Messages::Observer, public DragonAgeGUISystemCallbacks {
 public:
     static ClassInfo s_classInfo;
@@ -32,8 +23,6 @@ public:
 }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 extern int DAT_00c33358;
-extern int DAT_00c335e0;
-extern int DAT_00c31624;
 
 // FUNCTION: 0x0060D340
 void GUI::DragonAgeGUISystem::RegisterHandler_ShowContainerGUIMessage() {
@@ -54,15 +43,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowContainerGUIMessage() {
         DAT_00c33358 |= 1;
         ShowContainerGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((DAT_00c335e0 & 1) == 0) {
-        DAT_00c335e0 |= 1;
-        if ((DAT_00c31624 & 1) == 0) {
-            DAT_00c31624 |= 1;
-            GUI::GUISystem::s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo, (unsigned int*)&ShowContainerGUIMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&ShowContainerGUIMessage::s_classInfo, (unsigned int)h);
 }
 
 

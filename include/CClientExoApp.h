@@ -51,6 +51,8 @@ namespace GUI { class DragonAgeGUISystem; }
 namespace EC { class WorldTimer; }
 namespace Pathfinding { class World; }
 
+class GUIDialogResultMessage;
+class LoadModuleSkipUnauthorizedMessage;
 class CClientExoApp : public SmartData::SmartObject {
 public:
     CClientExoApp();                           // 0x005DC510
@@ -131,10 +133,10 @@ public:
     bool LoadModule(ECBase::ECString name, unsigned int a8);  // 0x005DAD90's callee
     void ReturnToStartMenu(int showCredits);   // 0x005DD310
     void PlayStartupMoviesOrReturnToStartMenu();  // 0x005DD5A0
-    bool HandleMessage_LoadModuleSkipUnauthorizedMessage(void* message);  // 0x005DAD90
+    bool HandleMessage_LoadModuleSkipUnauthorizedMessage(const ::LoadModuleSkipUnauthorizedMessage& message);  // 0x005DAD90
     void SendResumeGame();                     // 0x005D5FD0
     void RefreshModuleInfoList();              // 0x005DCD00
-    bool HandleMessage_GUIDialogResultMessage(void* message);  // 0x005DAA30
+    bool HandleMessage_GUIDialogResultMessage(const ::GUIDialogResultMessage& message);  // 0x005DAA30
     void RegisterHandler_GUIDialogResultMessage();  // 0x005DB540
     void RegisterHandler_LoadModuleSkipUnauthorizedMessage();  // 0x005DB5A0
 
@@ -221,6 +223,12 @@ public:
     Math::SineFade timeScale;                  // +0x2BC: 0x005D77AA in FrameUpdate
     ECBase::ECDynArray<unsigned int> timeScaleHolds;  // +0x2DC: 0x005DC80F
     int unk2EC;                                // +0x2EC
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
+    // registrations in the sources use the library-named HandleMessage_<Message> members.
+public:
+    bool HandleMessage(const ::GUIDialogResultMessage& message);
+    bool HandleMessage(const ::LoadModuleSkipUnauthorizedMessage& message);
 };
 
 extern CClientExoApp* g_clientExoApp;

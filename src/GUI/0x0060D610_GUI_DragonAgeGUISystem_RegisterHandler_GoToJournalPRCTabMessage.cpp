@@ -5,24 +5,10 @@
 #include "GUI/GoToJournalPRCTabMessage.h"
 #include "MessageRegistry.h"
 // The shared header supplies callback declarations, not registration members.
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
-
 
 #include "GUI/GUISystem.h"
-namespace GUI {
-
-class DragonAgeGUISystem : public DragonAgeGUISystemCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-    char pad0[0x1e0];
-    void RegisterHandler_GoToJournalPRCTabMessage();
-    bool HandleMessage_GoToJournalPRCTabMessage(const GoToJournalPRCTabMessage& message);
-};
-}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     GUI::GoToJournalPRCTabMessage,
@@ -38,8 +24,6 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 #include "IGUISystem.h"
 
 extern int DAT_00c3340c;
-extern int DAT_00c335e0;
-extern int DAT_00c31624;
 
 // FUNCTION: 0x0060D610
 void GUI::DragonAgeGUISystem::RegisterHandler_GoToJournalPRCTabMessage() {
@@ -48,15 +32,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToJournalPRCTabMessage() {
         DAT_00c3340c |= 1;
         GUI::GoToJournalPRCTabMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((DAT_00c335e0 & 1) == 0) {
-        DAT_00c335e0 |= 1;
-        if ((DAT_00c31624 & 1) == 0) {
-            DAT_00c31624 |= 1;
-            GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
-        }
-        GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&GUI::GoToJournalPRCTabMessage::s_classInfo, (unsigned int)h);
 }
 

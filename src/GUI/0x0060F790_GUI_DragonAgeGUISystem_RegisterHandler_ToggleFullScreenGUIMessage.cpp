@@ -3,42 +3,11 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 // The receiver declarations in this header contain only callback overloads.
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 
 #include "IGUISystem.h"
-namespace GUI {
-class GUISystem : public GUISystemCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
-class DragonAgeGUISystem : public DragonAgeGUISystemCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_ToggleFullScreenGUIMessage(const ToggleFullScreenGUIMessage& message);
-    void RegisterHandler_ToggleFullScreenGUIMessage();
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-}
+
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     ToggleFullScreenGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage_ToggleFullScreenGUIMessage> Handler;
@@ -60,8 +29,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ToggleFullScreenGUIMessage()
         }
         ToggleFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    DragonAgeGUISystem::GetClassInfo();
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&ToggleFullScreenGUIMessage::s_classInfo, (unsigned int)h);
 }
 

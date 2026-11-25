@@ -6,27 +6,14 @@
 // The registry header carries its own legacy STL and Messages facade.
 
 #include "MessageRegistry.h"
-#define GameModeExplore HandlerGameModeExplore
-#define GameMode HandlerGameMode
+#include "GameModeExplore.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameMode
-#undef GameModeExplore
 
 typedef struct SelectNextCharacterMessage::GetType SelectTypeState;
 typedef struct Messages::GameMessage::GetType GameTypeState;
 #include "GameMode.h"
 
 // This receiver retains its multiple-inheritance layout.
-class GameModeExplore : public Messages::MessageReceiver, public Messages::Observer {
-public:
-    bool ForwardMessageToParty(const SelectNextCharacterMessage& message);
-    static int s_classInfo[2];
-    class GetClassInfo {
-    public:
-        static unsigned int s_guard;
-    };
-    void RegisterHandler_SelectNextCharacterMessage();
-};
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextCharacterMessage, &GameModeExplore::ForwardMessageToParty> SelectNextHandler;

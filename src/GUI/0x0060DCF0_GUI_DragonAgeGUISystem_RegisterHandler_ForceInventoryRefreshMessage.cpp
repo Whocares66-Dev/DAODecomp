@@ -1,10 +1,7 @@
 #include "GUI/ForceInventoryRefreshMessage.h"
 // The shared template supplies minimal receiver overload lists, not their layouts.
-#define DragonAgeGUISystem DragonAgeGUISystemHandlerDeclarations
-#define GUISystem GUISystemHandlerDeclarations
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 #include "MessageRegistry.h"
 using Messages::ClassInfo;
 
@@ -23,18 +20,7 @@ inline void* GUI::ForceInventoryRefreshMessage::GetType() {
 #include "IGUISystem.h"
 
 namespace GUI {
-class GUISystem {
-public:
-    static ClassInfo s_classInfo;
-    static ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
+
 ClassInfo GUISystem::s_classInfo;
 
 class MsgBaseA {
@@ -46,20 +32,6 @@ public:
     virtual void vfB() {}
 };
 
-class DragonAgeGUISystem : public MsgBaseA, public MsgBaseB {
-public:
-    static ClassInfo s_classInfo;
-    static ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = GUISystem::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
-    bool HandleMessage_ForceInventoryRefreshMessage(const ForceInventoryRefreshMessage& message);
-    void RegisterHandler_ForceInventoryRefreshMessage();
-};
 ClassInfo DragonAgeGUISystem::s_classInfo;
 }
 

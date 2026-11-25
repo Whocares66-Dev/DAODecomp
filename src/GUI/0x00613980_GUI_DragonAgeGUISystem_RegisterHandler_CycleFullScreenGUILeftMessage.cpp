@@ -10,31 +10,11 @@ namespace StandaloneObserver {
 #include "MessageRegistry.h"
 
 #include "Messages/Private/MessageHandler.h"
-#define GUISystem GUISystemCallbacks
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef DragonAgeGUISystem
-#undef GUISystem
 
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver {};
-}
-class IGUISystem : public SmartData::SmartObject {
-public:
-    static Messages::ClassInfo* StaticClassIdPtr();
-};
-
-namespace GUI {
-class GUISystem : public IGUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-};
-class DragonAgeGUISystem : public GUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_CycleFullScreenGUILeftMessage(const CycleFullScreenGUILeftMessage& message);
-    void RegisterHandler_CycleFullScreenGUILeftMessage();
-};
 }
 
 typedef GUI::DragonAgeGUISystem Receiver;
@@ -49,8 +29,6 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 }}
 
 extern unsigned int DAT_00C1D264;
-extern int DAT_00c335e0;
-extern int DAT_00c31624;
 
 // FUNCTION: 0x00613980
 void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUILeftMessage()
@@ -64,16 +42,8 @@ void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUILeftMessage()
         }
         CycleFullScreenGUILeftMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((DAT_00c335e0 & 1) == 0) {
-        DAT_00c335e0 |= 1;
-        if ((DAT_00c31624 & 1) == 0) {
-            DAT_00c31624 |= 1;
-            GUISystem::s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        s_classInfo.parent = &GUISystem::s_classInfo;
-    }
     reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo),
+        (unsigned int*)StaticClassInfo(),
         reinterpret_cast<unsigned int*>(&CycleFullScreenGUILeftMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
 }

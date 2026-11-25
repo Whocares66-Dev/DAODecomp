@@ -7,11 +7,8 @@
 #include "HideContextMenuMessage.h"
 #include "Messages/Private/MessageHandler.h"
 // The shared receiver declarations contain only the callback overloads.
-#define GUISystem GUISystemCallbacks
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef DragonAgeGUISystem
-#undef GUISystem
 Messages::ClassInfo HideContextMenuMessage::s_classInfo;
 
 extern unsigned int DAT_00C331FC; // HideContextMenuMessage::GetType::s_guard
@@ -47,33 +44,6 @@ public:
 
 #include "IGUISystem.h"
 
-class GUISystem {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
-
-class DragonAgeGUISystem : public IBase1, public IBase2 {
-public:
-    bool HandleMessage(const ::HideContextMenuMessage& message);
-    void RegisterHandler_HideContextMenuMessage();
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = GUISystem::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
-};
 ClassNode DragonAgeGUISystem::s_classInfo;
 }
 
@@ -94,6 +64,5 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideContextMenuMessage()
 {
     HideContextMenuHandler* h = new HideContextMenuHandler;
     GetHideContextMenuMessageType();
-    GetClassInfo();
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo, (unsigned int*)&HideContextMenuMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&HideContextMenuMessage::s_classInfo, (unsigned int)h);
 }

@@ -8,42 +8,12 @@
 #include "GUI/ShowJournalGUIMessage.h"
 #include "MessageRegistry.h"
 // The shared template lists receiver overloads without their layouts.
-#define DragonAgeGUISystem DragonAgeGUISystemHandlerDeclarations
-#define GUISystem GUISystemHandlerDeclarations
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 
 namespace GUI {
 #include "IGUISystem.h"
-class GUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-    __forceinline static Messages::ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
-class DragonAgeGUISystem : public GUISystem, public Messages::Observer {
-public:
-    static Messages::ClassInfo s_classInfo;
-    char pad0[0x10];
-    bool HandleMessage(const ShowJournalGUIMessage& message);
-    void RegisterHandler_ShowJournalGUIMessage();
-    __forceinline static Messages::ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
+
 }
 
 __forceinline void* GUI::ShowJournalGUIMessage::GetType() {

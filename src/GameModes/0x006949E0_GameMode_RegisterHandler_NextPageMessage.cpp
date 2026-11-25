@@ -7,13 +7,8 @@
 // Add only the missing nonvirtual GameMode declarations. Activate the extra
 // declarations at GameMode's public section and restore the normal keyword
 // immediately afterwards; all receiver overloads come from the header.
-#pragma push_macro("public")
-#define public public: void RegisterHandler_NextPageMessage(); static void* StaticClassInfo(); __pragma(pop_macro("public")) public
-#pragma push_macro("public")
-#undef public
-#define GameMode GameMode; __pragma(pop_macro("public")) class GameMode
+#include "GameMode.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameMode
 
 int Stub_ReturnTrue_4();
 inline Messages::Private::MessageHandler::MessageHandler() {}

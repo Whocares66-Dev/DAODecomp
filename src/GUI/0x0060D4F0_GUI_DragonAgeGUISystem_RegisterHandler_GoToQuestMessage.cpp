@@ -4,11 +4,8 @@
 #include "GUI/GoToQuestMessage.h"
 #include "MessageRegistry.h"
 // The catalog supplies callback interfaces rather than complete GUI systems.
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -18,33 +15,7 @@ struct ClassNode {
     int unk0;
     void* parent;
 };
-class GUISystem {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
-class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer {
-public:
-    bool HandleMessage_GoToQuestMessage(const GoToQuestMessage& message);
-    void RegisterHandler_GoToQuestMessage();
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
+
 }
 Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo;
 unsigned int GUI::GoToQuestMessage::GetType::s_guard;
@@ -65,7 +36,6 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToQuestMessage()
         GoToQuestMessage::GetType::s_guard |= 1;
         GoToQuestMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    GetClassInfo();
-    ((MessageRegistry*)this)->Register((unsigned int*)&DragonAgeGUISystem::s_classInfo,
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&GoToQuestMessage::s_classInfo, (unsigned int)h);
 }

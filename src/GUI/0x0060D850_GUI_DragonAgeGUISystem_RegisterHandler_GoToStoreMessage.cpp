@@ -8,42 +8,13 @@
 // Observer's minimal vector declaration is independent of the registry vector.
 #include "Messages/Observer.h"
 #include "GUI/GoToStoreMessage.h"
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 
 namespace GUI {
 struct ClassNode { int unk0; void* parent; };
 #include "IGUISystem.h"
-class GUISystem : public GUISystemCallbacks {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
-class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer, public DragonAgeGUISystemCallbacks {
-public:
-    bool HandleMessage_GoToStoreMessage(const GoToStoreMessage& message);
-    void RegisterHandler_GoToStoreMessage();
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
+
 }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
@@ -62,7 +33,6 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToStoreMessage()
         GoToStoreMessage::GetType::s_guard |= 1;
         GoToStoreMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    GetClassInfo();
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&GUI::GoToStoreMessage::s_classInfo, (unsigned int)h);
 }

@@ -2,14 +2,12 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 // The template header supplies receiver overloads; retain this receiver's layout.
-#define SaveLoadProxy SaveLoadProxyReceiverDeclarations
+#include "SaveLoadProxy.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef SaveLoadProxy
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 #include "SaveLoadProxy.h"
-
 
 // FUNCTION: 0x006D1BC0
 void SaveLoadProxy::RegisterHandler_SelectHeroMessage() {

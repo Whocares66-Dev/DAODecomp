@@ -5,16 +5,8 @@
 
 // The template header supplies only the receiver overload set. Extend it
 // with the registration API and the executable's name for this overload.
-#define CClientOptions CClientOptionsHandlerOverloads
+#include "CClientOptions.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef CClientOptions
-
-class CClientOptions : public CClientOptionsHandlerOverloads {
-public:
-    static void* StaticClassInfo();
-    bool HandleMessage_RestoreDefaultsMessage(const RestoreDefaultsMessage&);
-    void RegisterHandler_RestoreDefaultsMessage();
-};
 
 typedef bool (CClientOptions::*RestoreDefaultsMethod)(const RestoreDefaultsMessage&);
 typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, RestoreDefaultsMessage,

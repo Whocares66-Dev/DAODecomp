@@ -4,24 +4,12 @@
 #include "MessageRegistry.h"
 #include "PreMoveCharacterToLocationMessage.h"
 // The receiver declarations in the template catalogue are not full layouts.
-#define GameMode GameModeHandlerDeclarations
-#define GameModeExplore GameModeExploreHandlerDeclarations
+#include "GameModeExplore.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameModeExplore
-#undef GameMode
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 #include "GameMode.h"
-class GameModeExplore : public Messages::MessageReceiver, public Messages::Observer {
-public:
-    bool HandleMessage(const PreMoveCharacterToLocationMessage& message);
-    static int s_classInfo[2];
-    class GetClassInfo {
-    public:
-        static unsigned int s_guard;
-    };
-    void RegisterHandler_PreMoveCharacterToLocationMessage();
-};
+
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PreMoveCharacterToLocationMessage, &GameModeExplore::HandleMessage> PreMoveHandler;
 
 // FUNCTION: 0x0070DE20

@@ -1,4 +1,14 @@
 #include "../../include/Messages/Private/MemberFunctionMessageHandler.h"
+#include "../../include/CCPlaceable.h"
+#include "../../include/CClientExoApp.h"
+#include "../../include/CClientOptions.h"
+#include "../../include/GUI/DragonAgeGUISystem.h"
+#include "../../include/GUI/GUIPaperdoll.h"
+#include "../../include/GUI/GUISystem.h"
+#include "../../include/GUI/ScaleformManager.h"
+#include "../../include/GameMode.h"
+#include "../../include/GameModeExplore.h"
+#include "../../include/SaveLoadProxy.h"
 #include "../../include/CTlkTable.h"
 
 namespace Messages {

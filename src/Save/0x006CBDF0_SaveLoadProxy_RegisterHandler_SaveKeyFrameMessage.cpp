@@ -1,19 +1,13 @@
 #include "SaveKeyFrameMessage.h"  // verified class header (tools/adopt.py)
 // The shared receiver declaration supplies the overloads. Add this file's
 // registration declarations at the start of SaveLoadProxy's public section.
-#define HandleMessage(signature) HandleMessage(signature); __if_exists(::SaveLoadProxy) { \
-    __if_not_exists(::SaveLoadProxy::StaticClassInfo) { \
-        static void* StaticClassInfo(); void RegisterHandler_SaveKeyFrameMessage(); \
-    } \
-}
+#include "SaveLoadProxy.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
-#undef HandleMessage
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 #include <string.h>
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
 
 // FUNCTION: 0x006CBDF0
 void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage() {

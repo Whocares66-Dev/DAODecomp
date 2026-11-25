@@ -4,27 +4,10 @@
 // Declare the executable's nested initialization guard without adding object fields.
 #include "ResumeGameMessage.h"
 #include "Messages/Private/MessageHandler.h"
-#define SaveLoadProxy SaveLoadProxyReceiver
+#include "SaveLoadProxy.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef SaveLoadProxy
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
-
-class SaveLoadProxy : public SaveLoadProxyReceiver {
-public:
-    SaveLoadProxy(const SaveLoadProxy& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~SaveLoadProxy();
-    bool HandleMessage_ResumeGameMessage(const ResumeGameMessage& msg);
-    static void* StaticClassInfo();
-    void RegisterHandler_ResumeGameMessage();
-    char pad0[0x58 - 4];
-};
-
 
 // FUNCTION: 0x006D1AC0
 void SaveLoadProxy::RegisterHandler_ResumeGameMessage() {

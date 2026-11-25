@@ -4,25 +4,10 @@
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 // Retain this receiver's layout and registration declarations.
-#define SaveLoadProxy SaveLoadProxyReceiverDeclarations
+#include "SaveLoadProxy.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
-#undef SaveLoadProxy
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
-class SaveLoadProxy {
-public:
-    SaveLoadProxy(const SaveLoadProxy& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~SaveLoadProxy();
-    bool HandleMessage_LoadExternalSaveMessage(const LoadExternalSaveMessage& msg);
-    static void* StaticClassInfo();
-    void RegisterHandler_LoadExternalSaveMessage();
-    char pad0[0x58 - 4];
-};
 
 // FUNCTION: 0x006CBD70
 void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage() {
