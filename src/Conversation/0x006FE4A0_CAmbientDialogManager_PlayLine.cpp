@@ -184,7 +184,7 @@ bool CAmbientDialogManager::PlayLine(void* entryArg)
             if (entry->faceResource.resource != 0) {
                 FacialAnimation::FacialAnimationManager::Get()->LoadAnimSetFromHandle((ECBase::ECString*)&name, &entry->faceResource);
             }
-            if (anim->PlayVoice(name, lineName, eventPath, !EclipseGame::Get()->IsCapturingMovie(), true, &creature->reverbPreset)) {
+            if (anim->PlayVoice(name, lineName, eventPath, !(unsigned char)EclipseGame::Get()->IsCapturingMovie(), true, &creature->reverbPreset)) {
                 entry->timer = 2.0f;
             }
         }
