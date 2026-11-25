@@ -18,16 +18,8 @@ public:
 };
 }
 
-class SaveGame {
-public:
-    void CreateFile();
-    unsigned char BuildRootTemplate(void* file);
-    void StampVersion();
-    int pad0[4];
-    Gff4::RootedFile* saveFile;
-    Gff4::RootedFile* metaFile;
-    ECBase::ECString characterFolderName;
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x006489A0
 void SaveGame::CreateFile()

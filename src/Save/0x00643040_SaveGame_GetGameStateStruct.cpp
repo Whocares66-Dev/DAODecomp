@@ -3,13 +3,8 @@
 
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 
-class SaveGame {
-public:
-    void GetGameStateStruct(void* outHandle);
-    char pad0[0x10];
-    Gff4::RootedFile* saveFile;
-    Gff4::RootedFile* metaFile;
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00643040
 void SaveGame::GetGameStateStruct(void* outHandle)

@@ -7,16 +7,8 @@ namespace Gff4 {
 namespace ECMemory {
 }
 
-class SaveGame {
-public:
-    ~SaveGame();
-    __int64 beginSaveClock;
-    unsigned char* fileBuffer;
-    unsigned int fileSize;
-    Gff4::RootedFile* saveFile;
-    Gff4::RootedFile* metaFile;
-    ECBase::ECString characterFolderName;
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00642E50
 SaveGame::~SaveGame()
