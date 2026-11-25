@@ -34,7 +34,7 @@ public:
     void Restart(bool restart);            // 0x00403E30
     void Shutdown();                       // 0x004031F0
     bool IsInputSuspended();               // 0x004028A0
-    bool IsCapturingMovie();               // 0x0068CD60
+    int IsCapturingMovie();               // 0x0068CD60
     void PauseWhileChunksPending();        // 0x00405000
     void* GetClientRect(void* out);        // 0x004027C0
     void SetDisplayMode(int width, int height, bool fullscreen);  // 0x004027E0

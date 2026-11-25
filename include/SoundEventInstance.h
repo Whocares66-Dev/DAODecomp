@@ -28,7 +28,7 @@ public:
     bool Stop(bool immediate);                                     // 0x005B9330
     SoundEventInstance();                                          // 0x005BA240
     ~SoundEventInstance();                                         // 0x005BA350
-    bool IsPlaying(int arg);                                       // 0x005B6560
+    bool IsPlaying(bool arg);                                       // 0x005B6560
     bool IsValid();                                                // 0x005B6580
     void Set3DVelocity(const Math::Vector4f* velocity);            // 0x005B6780
     void Set3DPosition(const Math::Vector4f* position);            // 0x005B67D0
