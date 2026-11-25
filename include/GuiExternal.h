@@ -2,7 +2,7 @@
 // Drafted by tools/gen_headers.py for GuiExternal: verify and fix; every line is from what matched files prove.
 // sizeof 0x1 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
-class GFxArg; class GFxValue; class GuiCreatureRef; class GuiItemRef; class GuiMovie; class KeyInput; class TelemetryInfo; class TokenInfo;
+class GFxArg; class GFxValue; class GuiCreatureRef; class GuiItemRef; class GuiMovie; class TelemetryInfo; class TokenInfo;
 
 class GuiExternal {
 public:
@@ -11,7 +11,8 @@ public:
     static void AddTokenObserverWithID(GuiMovie* movie, const GFxValue* args, unsigned argc);  // 0x0051CEA0
     static void* BuildSendMessage(void* out, void* args, unsigned int count);  // 0x00524E30
     static void CanLevelUpFromCharacterSheet(GuiMovie* movie, const double* arg, int mode);  // 0x00713FE0
-    static void FilterKeyboardInput(int unused, KeyInput* input, int flag);  // 0x0051C760
+    // the argument is a GFxValue: its string is read at +8 (0x0051C7A3; GFxValue::Value.pString) when the count is 1 (0x0051C78F)
+    static void FilterKeyboardInput(int unused, const GFxValue* args, int argc);  // 0x0051C760
     static void GetAbilityAttributes(GuiMovie* movie, const TokenInfo* info);  // 0x00714570
     static void GetCurrentModuleName(GuiMovie* movie);  // 0x0051EE10
     static void GetGender(GuiMovie* movie, const GuiCreatureRef* ref, unsigned int count);  // 0x007140C0

@@ -1,25 +1,17 @@
 // Candidate for 0x00511940 GUI::ScaleformManager::StopMovie.
 
-class GuiMovie;
+#include "GUI/ScaleformManager.h"
 
-namespace GUI {
-class ScaleformManager {
-public:
-    static void* __stdcall FindMovie(void* name);
-    static void __cdecl MouseToViewport(int* pos);
-    static void __stdcall StopMovie(void* name);
-};
-}
-
+// GuiMovie has no header yet: the two members this calls.
 class GuiMovie {
 public:
-    void SyncButtons(bool left, bool middle, bool right, int* pos);
-    void FinishSceneFromGame();
+    void SyncButtons(bool left, bool middle, bool right, int* pos);  // 0x00518BD0
+    void FinishSceneFromGame();  // 0x00518CD0
 };
 
 // FUNCTION: 0x00511940
-void __stdcall GUI::ScaleformManager::StopMovie(void* name) {
-    GuiMovie* movie = (GuiMovie*)FindMovie(name);
+void GUI::ScaleformManager::StopMovie(const ECBase::ECString& name) {
+    GuiMovie* movie = FindMovie(name);
     if (movie != 0) {
         int pos[2];
         MouseToViewport(pos);

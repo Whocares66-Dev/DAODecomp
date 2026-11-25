@@ -1,16 +1,9 @@
 // Candidate for 0x00512980 GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDblClickMessage. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace GUI {
-class ScaleformManager {
-public:
-    void DispatchMouseDown(int button, bool dblclick);
-    bool HandleMessage_GUICursorLeftButtonDblClickMessage(int message);
-};
-}
+#include "GUI/ScaleformManager.h"
 
 // FUNCTION: 0x00512980
-bool GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDblClickMessage(int message) {
+bool GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDblClickMessage(const ::GUICursorLeftButtonDblClickMessage& message) {
     DispatchMouseDown(0, true);
     return true;
 }

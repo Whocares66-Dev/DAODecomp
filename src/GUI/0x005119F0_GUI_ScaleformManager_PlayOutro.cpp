@@ -1,38 +1,21 @@
-class GuiMovie;
+#include "GUI/ScaleformManager.h"
+#include "gfx/GFxPlayer.h"
 
-namespace GUI {
-class ScaleformManager {
-public:
-    static void* __stdcall FindMovie(void* name);
-    static void __stdcall PlayOutro(void* name);
-};
-}
-
+// GuiMovie has no header yet: the member this calls and the flag it sets.
 class GuiMovie {
 public:
-    void Invoke(const char* name, int* args, void* values, int count);
-    int pad0[0x100 / 4];
-    unsigned char unk100;
-    bool unk101;
-};
-
-struct OutroValue {
-    int type;
-    int unk4;
-    const wchar_t* text;
-    int unk0C;
+    bool Invoke(const char* method, GFxValue* result, const GFxValue* args, unsigned int count);  // 0x00518850
+    char pad0[0x101];
+    bool outroStarted;  // +0x101 (GuiMovie::Step polls _root.WaitingToBeStopped once it is set)
 };
 
 // FUNCTION: 0x005119F0
-void __stdcall GUI::ScaleformManager::PlayOutro(void* name) {
-    GuiMovie* movie = (GuiMovie*)FindMovie(name);
+void GUI::ScaleformManager::PlayOutro(const ECBase::ECString& name) {
+    GuiMovie* movie = FindMovie(name);
     if (movie != 0) {
-        int local_10[4];
-        OutroValue local_20;
-        local_10[0] = 0;
-        local_20.type = 5;
-        local_20.text = L"Outro";
-        movie->Invoke("_root.PlayScene", local_10, &local_20, 1);
-        movie->unk101 = true;
+        GFxValue result;
+        GFxValue arg(L"Outro");
+        movie->Invoke("_root.PlayScene", &result, &arg, 1);
+        movie->outroStarted = true;
     }
 }
