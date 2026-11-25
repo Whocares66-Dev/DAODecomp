@@ -159,7 +159,7 @@ def header_registry():
 
 def header_is_template(hdr, name):
     t = (INCLUDE / hdr).read_text(encoding='utf-8', errors='replace')
-    return bool(re.search(r'template\s*<[^>]+>\s*(?:class|struct)\s+' + re.escape(name) + r'', t))
+    return bool(re.search(r'template\s*<.*?>\s*(?:class|struct)\s+' + re.escape(name) + r'\b', t))
 
 
 def pick_header(name, ns):
@@ -341,9 +341,10 @@ def only_template_decls(body):
     return bool(lines) and all(l.startswith('template<>') and l.endswith(';') for l in lines)
 
 
-def plan(text):
+def plan(text, items=None):
     """[(start, end, includes(list), classinfo or None)] spans to remove."""
-    items = scan(text)
+    if items is None:
+        items = scan(text)
     spans, classes = [], []
 
     def visit(its, ns=()):
@@ -352,7 +353,7 @@ def plan(text):
                 hdr = None if it[4] and it[4][0] == 'std' else pick_header(it[1], ns)
                 if hdr and (it[5] == '' and not header_is_template(hdr, it[1]) or it[5] == 'primary' and header_is_template(hdr, it[1])):
                     spans.append((it[2], it[3], [hdr]))
-                    classes.append((it[1], hdr, ns))
+                    classes.append((it[1], hdr, ns, it[2]))
             else:
                 name = it[1]
                 body = text[text.index('{', it[2]) + 1:it[3] - 1]
@@ -378,29 +379,36 @@ def plan(text):
     return spans, classes
 
 
-def apply_plan(text, spans):
+def plan_edits(text, spans):
+    """[(start, end, replacement)]: every span removed, the includes put where the first one was."""
     spans = sorted(spans)
-    # drop spans nested in others
     clean = []
-    for s in spans:
-        if clean and s[0] < clean[-1][1]:
+    for sp in spans:
+        if clean and sp[0] < clean[-1][1]:
             continue
-        clean.append(s)
+        clean.append(sp)
     incs, seen = [], set(i.replace('\\', '/') for i in INC.findall(text))
-    for s in clean:
-        for i in s[2]:
+    for sp in clean:
+        for i in sp[2]:
             key = i.strip('<>')
             if key not in seen:
                 seen.add(key)
                 incs.append(i if i.startswith('<') else '"%s"' % i)
-    out, pos = [], 0
-    for k, s in enumerate(clean):
-        out.append(text[pos:s[0]])
-        if k == 0:
-            out.append(''.join('#include %s\n' % i for i in incs))
-        pos = s[1]
-    out.append(text[pos:])
-    return ''.join(out)
+    edits = []
+    for k, sp in enumerate(clean):
+        edits.append((sp[0], sp[1], ''.join('#include %s\n' % i for i in incs) if k == 0 else ''))
+    return edits
+
+
+def apply_edits(text, edits):
+    out = text
+    for st, en, rep in sorted(edits, key=lambda e: (e[0], e[1]), reverse=True):
+        out = out[:st] + rep + out[en:]
+    return out
+
+
+def apply_plan(text, spans):
+    return apply_edits(text, plan_edits(text, spans))
 
 
 def rename_members(text, classes, renames):
@@ -437,6 +445,156 @@ def rename_in_bodies(text, cls, old, new):
     return ''.join(out)
 
 
+
+# ----------------------------------------------------------------------------------------------- clang layer
+_clang = {}
+
+
+def clang_index():
+    """The libclang Index, or None when the bindings are unavailable."""
+    if 'idx' not in _clang:
+        try:
+            import clang.cindex as ci
+            lib = Path(r'C:\Program Files\LLVM\bin\libclang.dll')
+            if lib.exists():
+                ci.Config.set_library_file(str(lib))
+            _clang['ci'] = ci
+            _clang['idx'] = ci.Index.create()
+        except Exception:
+            _clang['idx'] = None
+    return _clang['idx']
+
+
+def clang_args(extra_include=None):
+    a = ['--target=i686-pc-windows-msvc', '-fms-compatibility', '-fms-extensions', '-fms-compatibility-version=14.00',
+         '-fdelayed-template-parsing', '-nostdinc', '-nostdinc++', '-isystem', str(D.MSVC / 'VC' / 'INCLUDE'),
+         '-isystem', str(D.MSVC / 'SDK' / 'Include'), '-I', str(INCLUDE), '-x', 'c++', '-w', '-Wno-everything']
+    for p in D.PHYSX_INCLUDE + D.FMOD_INCLUDE:
+        a += ['-isystem', str(p)]
+    if extra_include:
+        a += ['-I', str(extra_include)]
+    return a
+
+
+def clang_parse(path, extra_include=None):
+    idx = clang_index()
+    if idx is None:
+        return None
+    try:
+        return idx.parse(str(path), clang_args(extra_include))
+    except Exception:
+        return None
+
+
+def _is_main(c, fname):
+    f = c.location.file
+    return f is not None and Path(f.name).resolve() == fname
+
+
+def scan_clang(tu, fname, text):
+    """Same item tuples as scan(), from clang's cursors (exact extents). Returns (items, cursors by start offset)."""
+    ci = _clang['ci']
+    K = ci.CursorKind
+    cursors = {}
+
+    def line_start(o):
+        j = text.rfind('\n', 0, o) + 1
+        return j if not text[j:o].strip() else o
+
+    def conv(children, ns):
+        items = []
+        for c in children:
+            if not _is_main(c, fname):
+                continue
+            k = c.kind
+            if k == K.LINKAGE_SPEC:
+                items += conv(c.get_children(), ns)
+            elif k == K.NAMESPACE:
+                s, e = c.extent.start.offset, c.extent.end.offset
+                items.append(('ns', c.spelling, line_start(s), e, ns, conv(c.get_children(), ns + (c.spelling,))))
+            elif k in (K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE) and c.is_definition():
+                s, e = c.extent.start.offset, c.extent.end.offset
+                tail = re.match(r'[ \t]*;[ \t]*\n?', text[e:e + 40])
+                if not tail:
+                    continue
+                head = text[s:text.index('{', s)] if '{' in text[s:] else ''
+                if re.match(r'\s*template\s*<\s*>', head):
+                    kind = 'spec'
+                elif k == K.CLASS_TEMPLATE or re.match(r'\s*template\s*<', head):
+                    kind = 'primary'
+                else:
+                    kind = ''
+                    try:
+                        if c.type.get_num_template_arguments() > 0:
+                            kind = 'spec'
+                    except Exception:
+                        pass
+                ls = line_start(s)
+                items.append(('class', c.spelling, ls, e + tail.end(), ns, kind))
+                cursors[ls] = c
+        return items
+    return conv(tu.cursor.get_children(), ()), cursors
+
+
+def clang_fields(cur):
+    """[(offset, name)] of the class's own named fields, offsets in bytes (MS ABI)."""
+    ci = _clang['ci']
+    out = []
+    for f in cur.get_children():
+        if f.kind == ci.CursorKind.FIELD_DECL and f.spelling:
+            try:
+                off = cur.type.get_offset(f.spelling)
+            except Exception:
+                continue
+            if off >= 0:
+                out.append((off // 8, f.spelling))
+    return out
+
+
+_probe_cache = {}
+
+
+def clang_real_fields(cls, hdr, work):
+    key = (cls, hdr)
+    if key not in _probe_cache:
+        probe = work / ('cprobe_%s.cpp' % re.sub(r'\W', '_', cls))
+        probe.write_text('#include "%s"\n' % hdr)
+        tu = clang_parse(probe)
+        res = None
+        if tu is not None:
+            ci = _clang['ci']
+            stack = list(tu.cursor.get_children())
+            while stack:
+                c = stack.pop()
+                if c.kind in (ci.CursorKind.CLASS_DECL, ci.CursorKind.STRUCT_DECL) and c.spelling == cls and c.is_definition():
+                    res = {o: n for o, n in clang_fields(c)}
+                    break
+                if c.kind in (ci.CursorKind.NAMESPACE, ci.CursorKind.LINKAGE_SPEC):
+                    stack += list(c.get_children())
+        _probe_cache[key] = res
+    return _probe_cache[key]
+
+
+def member_ref_edits(tu, fname, renames_by_class, private_defs):
+    """[(start, end, new)] for every MemberRefExpr / member initializer naming a renamed private field."""
+    ci = _clang['ci']
+    K = ci.CursorKind
+    edits = []
+    stack = [c for c in tu.cursor.get_children() if _is_main(c, fname)]
+    while stack:
+        c = stack.pop()
+        if c.kind in (K.MEMBER_REF_EXPR, K.MEMBER_REF):
+            ref = c.referenced
+            if ref is not None and ref.kind == K.FIELD_DECL:
+                par = ref.semantic_parent
+                mp = renames_by_class.get(par.spelling) if par is not None else None
+                if mp and ref.spelling in mp and _is_main(par, fname):
+                    o = c.location.offset
+                    edits.append((o, o + len(ref.spelling), mp[ref.spelling]))
+        stack += list(c.get_children())
+    return edits
+
+
 def check(path):
     p = subprocess.run([sys.executable, str(HERE / 'daocheck.py'), str(path), '--json'], cwd=str(REPO), capture_output=True,
                        text=True, timeout=900, creationflags=CNW)
@@ -453,20 +611,36 @@ def absorb(rel, dry=False, keep_dir=None):
     raw = path.read_text(encoding='utf-8', errors='replace')
     crlf = '\r\n' in raw
     text = raw.replace('\r\n', '\n')
-    spans, classes = plan(text)
+    work = Path(tempfile.mkdtemp(prefix='absorb', dir=str((REPO / 'build').resolve()))).resolve()
+    tu, items, cursors, ntmp = None, None, {}, None
+    if text.isascii() and clang_index() is not None:
+        ntmp = work / path.name
+        ntmp.write_text(text, encoding='utf-8', newline='')
+        tu = clang_parse(ntmp, path.parent)
+        if tu is not None:
+            items, cursors = scan_clang(tu, ntmp.resolve(), text)
+    spans, classes = plan(text, items)
     if not spans:
         return 'skipped', 'no private copy of a class with a real header'
-    work = Path(tempfile.mkdtemp(prefix='absorb', dir=str((REPO / 'build').resolve()))).resolve()
     before, err0 = check(path)
-    # field renames by offset, per replaced class that has fields in the file
     renames = {}
-    for cls, hdr, ns in classes:
-        rows, seen, _ = layout_rows(path, cls, work)
-        if not seen or not rows:
+    for cls, hdr, ns, start in classes:
+        if tu is not None and start in cursors and cursors[start].kind.name == 'CLASS_TEMPLATE':
             continue
-        real, ok = real_members(cls, hdr, work)
-        if not ok:
-            return 'left', 'the header %s does not compile alone (class %s)' % (hdr, cls)
+        if tu is not None and start in cursors:
+            rows = clang_fields(cursors[start])
+            real = clang_real_fields(cls, hdr, work)
+            if real is None:
+                return 'left', 'the header %s does not parse for class %s' % (hdr, cls)
+        else:
+            rows, seen, _ = layout_rows(path, cls, work)
+            if not seen or not rows:
+                continue
+            real, ok = real_members(cls, hdr, work)
+            if not ok:
+                return 'left', 'the header %s does not compile alone (class %s)' % (hdr, cls)
+        if not rows:
+            continue
         first = min(real) if real else 0
         mp = {}
         for off, name in rows:
@@ -478,10 +652,19 @@ def absorb(rel, dry=False, keep_dir=None):
             elif off >= first:
                 return 'left', '%s: private field %s at 0x%X does not start a real member' % (cls, name, off)
         renames[cls] = mp
-    new = apply_plan(text, spans)
-    new = rename_members(new, classes, renames)
+    edits = plan_edits(text, spans)
+    if tu is not None:
+        for st, en, rep in member_ref_edits(tu, ntmp.resolve(), renames, cursors):
+            if not any(a <= st < b for a, b, _ in edits):
+                edits.append((st, en, rep))
+        new = apply_edits(text, edits)
+        new = re.sub(r'#include\s*<intrin\.h>', '#include "dao_vc8_intrin.h"', new)
+    else:
+        new = apply_edits(text, edits)
+        new = re.sub(r'#include\s*<intrin\.h>', '#include "dao_vc8_intrin.h"', new)
+        new = rename_members(new, classes, renames)
     notes = []
-    for cls, hdr, ns in classes:
+    for cls, hdr, ns, start in classes:
         ht = (INCLUDE / hdr).read_text(encoding='utf-8', errors='replace')
         methods = header_methods(ht, cls)
         if methods:
@@ -500,7 +683,7 @@ def absorb(rel, dry=False, keep_dir=None):
         return 'left', 'function lost its match: ' + ','.join(lost)
     if not dry:
         path.write_text(new, encoding='utf-8', newline='')
-    return 'moved', '%d classes: %s' % (len(classes), ','.join(c[0] for c in classes))
+    return 'moved', '%d classes: %s%s' % (len(classes), ','.join(c[0] for c in classes), '' if tu is not None else ' (regex)')
 
 
 def main():
