@@ -1,6 +1,6 @@
 #pragma once
 
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #define _interlockedbittestandset sdk_bittestandset
 #define _interlockedbittestandreset sdk_bittestandreset
 #include <windows.h>
