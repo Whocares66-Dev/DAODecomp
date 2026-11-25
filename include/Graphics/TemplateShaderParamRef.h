@@ -15,6 +15,7 @@ public:
     virtual void vf1C();  // slot 7
     virtual void vf2C();  // slot 11
 
+    char pad_0024[0xC];  // +0x24 unproven (the float instance: the value part of the base is 0x30 bytes in all)
     T* ref;  // +0x30
 };
 }
