@@ -113,12 +113,8 @@ public:
     std::wstring* GetText();
 };
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    void SetString(int index, ECBase::ECString* value);
-    void SetInteger(int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent : public CDataArrays {
 public:

@@ -7,10 +7,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CDataArrays {
-public:
-    void SetObject(int a, int b);
-};
+#include "CDataArrays.h"
+
 
 class EffectsManager {
 public:

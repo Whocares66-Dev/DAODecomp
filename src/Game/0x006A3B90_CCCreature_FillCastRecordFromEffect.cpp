@@ -1,7 +1,5 @@
-class CDataArrays {
-public:
-    void* GetObject(int index);
-};
+#include "CDataArrays.h"
+
 
 class CCCreature {
 public:

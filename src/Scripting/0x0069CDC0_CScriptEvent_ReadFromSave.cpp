@@ -50,15 +50,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    CDataArrays();
-    virtual ~CDataArrays();
-    virtual bool Equals(const void* other);
-    virtual bool NotEquals(unsigned int arg);
-    int unk4[7];
-    void ReadFromSave(void* resGff, unsigned int parentStruct, void* blockRef);
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent : public CDataArrays {
 public:

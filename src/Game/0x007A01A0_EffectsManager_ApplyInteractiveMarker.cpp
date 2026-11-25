@@ -1,9 +1,7 @@
 // Candidate for 0x007A01A0 EffectsManager::ApplyInteractiveMarker.
 
-class CDataArrays {
-public:
-    void SetInteger(int index, int value);
-};
+#include "CDataArrays.h"
+
 
 #include "Stub.h"
 

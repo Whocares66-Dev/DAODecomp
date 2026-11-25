@@ -28,14 +28,8 @@ struct AIMaster {
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
 };
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    virtual bool Equals(const void* other);
-    virtual bool NotEquals(unsigned int arg);
-    int unk4[7];
-    void SetObject(unsigned int index, unsigned int value);
-};
+#include "CDataArrays.h"
+
 class CScriptEvent : public CDataArrays {
 public:
     CScriptEvent();

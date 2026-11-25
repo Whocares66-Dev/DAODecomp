@@ -11,10 +11,8 @@ template<class A, class B> struct pair {
 };
 }
 
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 class CCommand {
 public:

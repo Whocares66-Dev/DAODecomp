@@ -1,9 +1,7 @@
 // Candidate for 0x007A2210 CSSubActionHandler::ApproachTimedOut. Check: python tools/daocheck.py <this file>
 
-class CDataArrays {
-public:
-    float GetFloat(int index);
-};
+#include "CDataArrays.h"
+
 
 class CCCreature {
 public:

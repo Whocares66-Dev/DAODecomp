@@ -40,10 +40,8 @@ public:
     void SetPosition(void* position, bool force);
 };
 
-class CDataArrays {
-public:
-    int GetFlag(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 class CameraControllerBase {
 public:

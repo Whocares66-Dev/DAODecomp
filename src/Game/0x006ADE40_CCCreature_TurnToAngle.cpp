@@ -7,10 +7,8 @@ namespace std {
 template<class A, class B> struct pair { pair(); A first; B second; };
 }
 
-class CDataArrays {
-public:
-    void SetVector(unsigned int index, Math::Vector4f* value);
-};
+#include "CDataArrays.h"
+
 
 #include "Stub.h"
 

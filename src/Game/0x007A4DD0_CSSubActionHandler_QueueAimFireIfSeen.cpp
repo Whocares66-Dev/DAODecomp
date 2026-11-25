@@ -12,16 +12,8 @@ public:
     static bool __cdecl LineOfSight(Combat *obj, int a, int b, int c);
 };
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    void SetInteger(int index, int value);
-    void SetFloat(int index, float value);
-    void SetFlag(int index, int value);
-    void SetObject(int index, int value);
-    void SetVector(unsigned int index, Math::Vector4f *value);
-};
+#include "CDataArrays.h"
+
 
 struct CCObjectSub {
     int pad0[0x19];

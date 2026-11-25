@@ -8,13 +8,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-    int GetInteger(unsigned int index);
-    void SetObject(unsigned int index, int value);
-    void SetInteger(unsigned int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent {
 public:

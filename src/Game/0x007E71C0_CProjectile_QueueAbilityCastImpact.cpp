@@ -33,13 +33,8 @@ template<class T> struct ECDynArray : std::vector<T> {
 
 typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ObjectIdAttribute;
 
-class CDataArrays {
-public:
-    char pad[0x20];
-    void SetObject(unsigned int index, unsigned int value);
-    void SetInteger(unsigned int index, int value);
-    void SetVector(unsigned int index, Math::Vector4f* value);
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent : public CDataArrays {
 public:

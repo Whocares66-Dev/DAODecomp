@@ -6,10 +6,8 @@
 #include "SyncAlignLegacy.h"
 #undef unk7B0
 
-class CDataArrays {
-public:
-    int GetFlag(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 class CCObject {
 public:
