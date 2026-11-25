@@ -73,7 +73,7 @@ void MeleeRings::Clear(bool freeStorage) {
     }
     if (freeStorage) {
         rings.clear();
-        TemporaryRings().swap((TemporaryRings&)rings);
+        std::vector<MeleeRing*>().swap(rings);
     } else {
         rings.resize(0, 0);
     }
