@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "Stub.h"
@@ -7,10 +8,7 @@
 
 #include "CGameEffect.h"
 
-class ScriptVariableTable {
-public:
-    CGameEffect* ForScript_GetLocalEffect(ScriptVariableKey* key);
-};
+
 
 class CClientExoApp {
 public:

@@ -1,11 +1,9 @@
+#include "ScriptVariableTable.h"
 namespace Stub {
     bool ReturnFalse();
 }
 
-class ScriptVariableTable {
-public:
-    void* FindOrCreateVariable(void* name, int type, int create);
-};
+
 
 class ScriptBackend {
 public:

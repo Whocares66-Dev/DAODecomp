@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -19,10 +20,7 @@ public:
 
 #include "Stub.h"
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalLocation(void* name, Stub* value, int create, bool flag);
-};
+
 
 class GameObject {
 public:
@@ -83,7 +81,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
 
         if (self != 0) {
             key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), name.get(), 1);
-            self->ForScript_SetLocalLocation(&key, loc, 0, true);
+            self->ForScript_SetLocalLocation(&key, (CScriptLocation *)loc, 0, true);
         }
     }
     Stub* p = loc;

@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #define _interlockedbittestandset intrinsic_bittestandset
 #define _interlockedbittestandreset intrinsic_bittestandreset
 #include <intrin.h>
@@ -113,7 +114,7 @@ class LocString { public: LocString(); unsigned char unk0; int unk4; ECBase::ECS
 template<class K,class V> class Map : public AreaContainers::_Tree<K> { public: int unkC, unk10; Map() : unk10(0) {} };
 template<> class Map<unsigned __int64,std::vector<unsigned int> > { public: int unk0[9]; Map(std::vector<unsigned int>); ~Map(); };
 #pragma pack(pop)
-class ScriptVariableTable { public: ScriptVariableTable(); std::vector<unk_20byte> values[13]; int unkD0; };
+
 class ExploredAreaMap; class ObjectTimer; class CScriptEvent; class KDCreatureNode; class CPhysicsTriggerReport; class EffectList; class EventListenerEntry;
 namespace Graphics { class ISceneInstance; } namespace EC { class ChunkManager; } namespace Renderer { class FrameBufferEffects; }
 template<> std::vector<KDCreatureNode*>::vector(size_type);

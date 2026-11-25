@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
@@ -28,10 +29,7 @@ extern CClientExoApp* g_clientExoApp;
 class ScriptVariableTable;
 #include "Stub.h"
 
-class ScriptVariableTable {
-public:
-    unsigned int ForScript_GetLocalPlayer(const void* key);
-};
+
 
 
 

@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
@@ -22,10 +23,7 @@ private:
 
 #include "Stub.h"
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalResource(void* name, ECBase::ECString* value, int create, bool flag);
-};
+
 
 class CClientExoApp {
 public:

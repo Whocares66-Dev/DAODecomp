@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -5,10 +6,7 @@
 #include "Stub.h"
 
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalFloat(const void* key, float value, int create, bool flag);
-};
+
 
 class GameObject {
 public:
@@ -64,7 +62,7 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
         }
         if (backend != 0) {
             reinterpret_cast<ScriptVariableKey*>(locals.key)->ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &locals.name, 1);
-            backend->ForScript_SetLocalFloat(&locals.key, value, 0, true);
+            backend->ForScript_SetLocalFloat((const ScriptVariableKey *)&locals.key, value, 0, true);
         }
     }
     return 0;

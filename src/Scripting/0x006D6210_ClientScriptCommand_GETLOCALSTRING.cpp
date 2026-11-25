@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -15,12 +16,7 @@ struct LocalString {
     __forceinline ECBase::ECString* operator&() { return (ECBase::ECString*)storage; }
     __forceinline LocalString& operator=(const ECBase::ECString& other) { *(ECBase::ECString*)storage = other; return *this; }
 };
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalInt(const void* key);
-    float ForScript_GetLocalFloat(const void* key);
-    ECBase::ECString ForScript_GetLocalString(const void* key);
-};
+
 class GameObject {
 public:
     virtual void vslot00();

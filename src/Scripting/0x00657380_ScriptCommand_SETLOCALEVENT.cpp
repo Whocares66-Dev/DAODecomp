@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
@@ -7,10 +8,7 @@
 
 class CScriptEvent;
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalEvent(void* name, const CScriptEvent* value, int create, bool flag);
-};
+
 
 class EngineStructure {
 public:
@@ -61,7 +59,7 @@ int ScriptCommand::SETLOCALEVENT(int, int)
             unsigned int keyStorage[2];
             ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
             key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
-            backend->ForScript_SetLocalEvent(&key, (const CScriptEvent*)st, 0, true);
+            backend->ForScript_SetLocalEvent(&key, (CScriptEvent *)(const CScriptEvent*)st, 0, true);
         }
     }
     if (st != 0) {

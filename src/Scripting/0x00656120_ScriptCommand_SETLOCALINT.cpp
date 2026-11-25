@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -12,10 +13,7 @@ struct LocalName {
     __forceinline ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
 };
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalInt(const void* key, int value, int create, bool flag);
-};
+
 
 #include "Stub.h"
 

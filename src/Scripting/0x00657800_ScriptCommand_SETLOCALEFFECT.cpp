@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
@@ -7,10 +8,7 @@
 
 class CGameEffect;
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalEffect(void* name, CGameEffect* value, int create, bool flag);
-};
+
 
 class EngineStructure {
 public:

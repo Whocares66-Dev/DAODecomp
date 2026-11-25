@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -15,12 +16,7 @@ public:
     __forceinline ECBase::ECString& get() { return *this; }
 };
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalInt(void* key, int value, int create, bool flag);
-    void ForScript_SetLocalFloat(void* key, float value, int create, bool flag);
-    void ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag);
-};
+
 
 #include "Stub.h"
 

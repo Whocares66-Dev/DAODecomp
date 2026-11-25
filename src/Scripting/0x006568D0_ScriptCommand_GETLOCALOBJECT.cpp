@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -7,10 +8,7 @@ namespace Stub {
 void* GetDword_0x0();
 }
 
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalObject(void* key);
-};
+
 
 class GameObject {
 public:

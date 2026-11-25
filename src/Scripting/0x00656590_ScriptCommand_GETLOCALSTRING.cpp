@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "Stub.h"
@@ -16,10 +17,7 @@ public:
 };
 #pragma comment(linker, "/alternatename:?FUN_004C0D90@LocalString@@QAEXXZ=??0wstring@std@@QAE@XZ")
 #pragma comment(linker, "/alternatename:?FUN_004C2AB0@LocalString@@QAEAAVwstring@std@@ABV23@@Z=??4wstring@std@@QAEAAV01@ABV01@@Z")
-class ScriptVariableTable {
-public:
-    ECBase::ECString ForScript_GetLocalString(const void* key);
-};
+
 
 class GameObject {
 public:
@@ -74,7 +72,7 @@ int ScriptCommand::GETLOCALSTRING(int, int)
         }
         if (sb != 0) {
             reinterpret_cast<ScriptVariableKey*>(keyStorage)->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), args.value(), 1);
-            result.FUN_004C2AB0(sb->ForScript_GetLocalString(keyStorage));
+            result.FUN_004C2AB0(sb->ForScript_GetLocalString((const ScriptVariableKey *)keyStorage));
         }
     }
 done:

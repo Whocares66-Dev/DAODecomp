@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 // Candidate for 0x006A3AD0 CCCreature::CanCorpseDecay.
 
 namespace SmartData {
@@ -19,10 +20,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalInt(const void* key);
-};
+
 
 class CreaturePool;
 
@@ -45,7 +43,7 @@ public:
     bool CanCorpseDecay();
 };
 
-__forceinline int GetLocal(ScriptVariableTable* sb) { LocalIntKey key = {0, 4}; return sb->ForScript_GetLocalInt(&key); }
+__forceinline int GetLocal(ScriptVariableTable* sb) { LocalIntKey key = {0, 4}; return sb->ForScript_GetLocalInt((const ScriptVariableKey *)&key); }
 
 // FUNCTION: 0x006A3AD0
 bool CCCreature::CanCorpseDecay()
