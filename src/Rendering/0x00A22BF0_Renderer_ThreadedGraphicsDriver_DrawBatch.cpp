@@ -1,51 +1,16 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
+#include "Graphics/Batch.h"
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
-
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver() {}
-};
-}
 
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-namespace Renderer {
-
-class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
-public:
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void DrawBatch(void* batch, int p2, int p3, int p4, int p5);
-};
-
-}
-
-class GraphicsBatch {
-public:
-    virtual void vf0();
-    virtual unsigned vf1();
-    virtual void vf2();
-    virtual int vf3();
-    virtual void vf4();
-    virtual int vf5();
-    virtual void vf6();
-    virtual int vf7();
-    virtual void vf8();
-    virtual int vf9();
-    virtual void vf10();
-    virtual int vf11();
-    int pad0[(0x18 - 4) / 4];
-    bool indexed;
-};
-
 // FUNCTION: 0x00A22BF0
-void ::Renderer::ThreadedGraphicsDriver::DrawBatch(void* batchp, int p2, int p3, int p4, int p5)
+void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch* batchp, int p2, int p3, int p4, int p5)
 {
-    GraphicsBatch* batch = (GraphicsBatch*)batchp;
-    unsigned flags = batch->vf1();
+    Graphics::Batch* batch = batchp;
+    unsigned flags = batch->vf04();
     GraphicsCommandRing* r = commandRing;
     if (flags & 0x10) {
         if (batch->indexed) {
@@ -66,23 +31,23 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(void* batchp, int p2, int p3,
             r = commandRing;
             *(int*)r->writeCursor = p5;
             r->writeCursor = (char*)r->writeCursor + 4;
-            int uVar4 = batch->vf5();
+            int uVar4 = batch->GetParam();
             r = commandRing;
             *(int*)r->writeCursor = uVar4;
             r->writeCursor = (char*)r->writeCursor + 4;
-            uVar4 = batch->vf11();
+            uVar4 = batch->GetResourceContext();
             r = commandRing;
             *(int*)r->writeCursor = uVar4;
             r->writeCursor = (char*)r->writeCursor + 4;
-            uVar4 = batch->vf9();
+            uVar4 = batch->GetVertexCount();
             r = commandRing;
             *(int*)r->writeCursor = uVar4;
             r->writeCursor = (char*)r->writeCursor + 4;
-            int v = batch->vf7();
+            int v = batch->vf1C();
             r = commandRing;
             *(int*)r->writeCursor = v;
             r->writeCursor = (char*)r->writeCursor + 4;
-            uVar4 = batch->vf3();
+            uVar4 = batch->vf0C();
             r = commandRing;
             *(int*)r->writeCursor = uVar4;
             r->writeCursor = (char*)r->writeCursor + 4;
@@ -112,11 +77,11 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(void* batchp, int p2, int p3,
         r = commandRing;
         *(int*)r->writeCursor = p5;
         r->writeCursor = (char*)r->writeCursor + 4;
-        int v = batch->vf5();
+        int v = batch->GetParam();
         r = commandRing;
         *(int*)r->writeCursor = v;
         r->writeCursor = (char*)r->writeCursor + 4;
-        int uVar4 = batch->vf3();
+        int uVar4 = batch->vf0C();
         r = commandRing;
         *(int*)r->writeCursor = uVar4;
         r->writeCursor = (char*)r->writeCursor + 4;

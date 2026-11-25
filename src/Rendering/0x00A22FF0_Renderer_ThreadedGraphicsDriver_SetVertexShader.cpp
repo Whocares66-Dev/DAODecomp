@@ -1,20 +1,9 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
-
-namespace Renderer {
-
-class ThreadedGraphicsDriver {
-public:
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void SetVertexShader(void* shader);
-};
-
-}
 
 // FUNCTION: 0x00A22FF0
 void ::Renderer::ThreadedGraphicsDriver::SetVertexShader(void* shader)

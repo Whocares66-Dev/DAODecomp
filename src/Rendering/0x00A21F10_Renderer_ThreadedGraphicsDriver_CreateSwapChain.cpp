@@ -1,38 +1,7 @@
-// Candidate for 0x00A21F10 ::Renderer::ThreadedGraphicsDriver::CreateSwapChain.
-
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver() {}
-};
-}
-
-namespace Renderer {
-class GraphicsCommandRing;
-
-class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
-public:
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void* CreateSwapChain();
-};
-
-}
-
-class WrappedDriver {
-public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void* slot3();
-};
+#include "Renderer/ThreadedGraphicsDriver.h"
 
 // FUNCTION: 0x00A21F10
-void* ::Renderer::ThreadedGraphicsDriver::CreateSwapChain()
+Graphics::SwapChain* ::Renderer::ThreadedGraphicsDriver::CreateSwapChain(HWND__* hwnd, int p2, int p3, bool p4, int p5, bool p6)
 {
-    typedef void* (__thiscall *SlotFn)(void*);
-    void* d = wrappedDriver;
-    SlotFn f = (SlotFn)(*(void***)d)[3];
-    return f(d);
+    return wrappedDriver->CreateSwapChain(hwnd, p2, p3, p4, p5, p6);
 }

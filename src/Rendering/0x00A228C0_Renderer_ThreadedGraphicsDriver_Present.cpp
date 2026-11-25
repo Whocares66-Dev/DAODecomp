@@ -1,20 +1,10 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 // best attempt, score 4 (0 = match), Claude Haiku 5.5: 0 bytes differ (84/84), score 4 from one reference problem only: NAME: 0x00ADA134 kernel32.dll!InterlockedIncrement is an import thunk, the checker wants that exact import name, which cannot be declared in C++ (windows.h InterlockedIncrement is the real Win32 name, the address is right). Otherwise matching; stand-in layout: ring at this+8, writeCursor at ring+0x600000, freeBytes at +0x60000c, pendingCommands at +0x600010 (pad0 int[0x600000/4]). g_graphics declared as Eclipse::IGraphicsInternal* with non-static WaitForRenderThread.
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
-
-namespace Renderer {
-
-class ThreadedGraphicsDriver {
-public:
-    int pad0[2];
-    GraphicsCommandRing* commandRing;
-    bool Present();
-};
-
-}
 
 // FUNCTION: 0x00A228C0
 bool ::Renderer::ThreadedGraphicsDriver::Present()

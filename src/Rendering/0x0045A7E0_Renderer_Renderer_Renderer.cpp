@@ -64,7 +64,7 @@ public:
     virtual void CollectResourceFootprint();
     virtual ~Renderer() {}
     virtual void slot16(int a);
-    Renderer(Graphics::GraphicsDriver* dev, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7, unsigned char a8, int a9);
+    Renderer(Graphics::GraphicsDriver* dev, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7, unsigned char a8, bool a9);
     int unk4;
     Graphics::GraphicsDriver* device;
     void* surface0C;
@@ -99,14 +99,14 @@ static const char* s_dummy_unused = 0;
 }
 
 // FUNCTION: 0x0045A7E0
-Renderer::Renderer::Renderer(Graphics::GraphicsDriver* dev, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7, unsigned char a8, int a9)
+Renderer::Renderer::Renderer(Graphics::GraphicsDriver* dev, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7, unsigned char a8, bool a9)
     : device(dev), synch14((void*)0), synch20(0), field28(0), vec2C(0), flag45(a5), unk3C(0),
       flag41(1), flag44(1), flag46(a6), frameEffects(3), savedFrameEffects(0), moviePlayer78(0), flag7C(1)
 {
     unk4 = (int)D3DDriver::D3DGraphicsDriverManager::Get();
     if (unk4 != 0 && device != 0) {
         if (flag46 == 1) {
-            surface0C = device->CreateSwapChain(a2, a3, a4, 1, 1, a9);
+            surface0C = device->CreateSwapChain((HWND__*)a2, a3, a4, 1, 1, a9);
         } else {
             surface0C = device->CreateDefaultSwapChain(a9);
         }

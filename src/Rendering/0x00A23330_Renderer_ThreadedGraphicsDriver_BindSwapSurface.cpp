@@ -1,11 +1,5 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 // Candidate for 0x00A23330 ::Renderer::ThreadedGraphicsDriver::BindSwapSurface.
-
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver() {}
-};
-}
 
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
@@ -14,14 +8,6 @@ extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volati
 
 namespace Renderer {
 class GraphicsCommandRing;
-
-class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
-public:
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void BindSwapSurface(void* surface);
-};
 
 }
 
