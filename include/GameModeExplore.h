@@ -131,8 +131,8 @@ public:
     virtual bool IsBaseMode();  // override slot 10, 0x004137C0
     virtual void OnPausedChanged(bool paused);  // override slot 15, 0x0070B950
     virtual int ShouldShowSelectionRings();  // override slot 16, 0x0070B540
-    virtual void vf4C();  // override slot 19, 0x004137C0
-    virtual void vf54();  // override slot 21, 0x004137C0
+    virtual bool RunsPerception();  // override slot 19, 0x004137C0
+    virtual bool RunsAmbientDialog();  // override slot 21, 0x004137C0
     virtual void UpdateCamera(float dt);  // override slot 22, 0x0070B6C0
     virtual void RetargetCamera();  // override slot 24, 0x0070BDF0
     virtual void* IsInTargetingMode();  // override slot 25, 0x0070B4E0
