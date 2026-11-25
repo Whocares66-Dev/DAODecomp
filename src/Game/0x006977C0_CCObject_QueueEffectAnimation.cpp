@@ -1,34 +1,23 @@
-
+#include "CCObject.h"
 #include "CGameEffect.h"
-
-#include "Stub.h"
-
-class CCObject {
-public:
-    char pad0[0xe8];
-    Stub* effectList;
-    void QueueExecuteEffect(CGameEffect* param_1);
-    unsigned char HasCommandOfType(int type);
-    void QueueEffectAnimation(CGameEffect* param_2);
-};
+#include "EffectList.h"
 
 // FUNCTION: 0x006977C0
-void CCObject::QueueEffectAnimation(CGameEffect* param_2)
+void CCObject::QueueEffectAnimation(CGameEffect* effect)
 {
     if (effectList == 0) {
         return;
     }
-    CGameEffect* e = (CGameEffect*)effectList->GetDword_0x0();
+    CGameEffect* e = effectList->GetDword_0x0();
     bool bl;
-    if (e != 0 && (bl = true, param_2->durationType == 1) && param_2->GetAnimationPriority() >= e->GetAnimationPriority()) {
+    if (e != 0 && (bl = true, effect->durationType == 1) && effect->GetAnimationPriority() >= e->GetAnimationPriority()) {
     } else {
         bl = false;
     }
-    int p = param_2->GetAnimationPriority();
+    int p = effect->GetAnimationPriority();
     if (p > 0) {
-        CCObject* self = (CCObject*)((char*)this - 0x70);
-        if (self->HasCommandOfType(0x20) == 0 || bl) {
-            self->QueueExecuteEffect(param_2);
+        if (HasCommandOfType(0x20) == 0 || bl) {
+            QueueExecuteEffect(effect);
         }
     }
 }

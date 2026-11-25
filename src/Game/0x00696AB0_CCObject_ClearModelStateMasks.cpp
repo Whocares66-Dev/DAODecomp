@@ -1,5 +1,6 @@
 // Candidate for 0x00696AB0 CCObject::ClearModelStateMasks.
 
+#include "CCObject.h"
 class ModelObject {
 public:
     virtual void vf00();
@@ -30,16 +31,11 @@ public:
     virtual void vf64(double value, unsigned int mask);
 };
 
-class CCObject {
-public:
-    void* GetModelObject();
-    void ClearModelStateMasks();
-};
 
 // FUNCTION: 0x00696AB0
 void CCObject::ClearModelStateMasks()
 {
-    ModelObject* m = (ModelObject*)GetModelObject();
+    ModelObject* m = (ModelObject*)CCObject::GetModelObject();  // a direct call to 0x006958D0
     if (m != 0) {
         ModelObject* p = (ModelObject*)m->vf4C();
         if (p != 0) {
