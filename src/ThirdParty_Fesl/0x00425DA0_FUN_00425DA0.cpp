@@ -1,15 +1,12 @@
-// Candidate for 0x00A23850 Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar.
-
-namespace Renderer {
-class ThreadedGraphicsDriver {
+// Forwards to 0x00422500 with a zero fourth argument; the class of both is unknown (the exe's caller passes it in ecx).
+class FUN_00425DA0_Class {
 public:
-    void SetShaderParameterData(void* param, int index, void* data, int count);
-    void SetShaderParameterScalar(void* param, int index, void* data);
+    void FUN_00422500(void* param, int index, void* data, int count);
+    void FUN_00425DA0(void* param, int index, void* data);
 };
-}
 
 // FUNCTION: 0x00425DA0
-void Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(void* param, int index, void* data)
+void FUN_00425DA0_Class::FUN_00425DA0(void* param, int index, void* data)
 {
-    SetShaderParameterData(param, index, data, 0);
+    FUN_00422500(param, index, data, 0);
 }

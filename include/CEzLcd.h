@@ -7,7 +7,11 @@ void __cdecl operator delete(void*);
 class CEzLcd;
 #include "CLCDOutput.h"
 class CEzLcdPage : public CLCDManager { public:
- char pad[0x9c - sizeof(CLCDManager)]; CEzLcdPage(CEzLcd*, int, int); ~CEzLcdPage();
+ // +0x70..+0x98: the constructor 0x00898220 stores the parent and the size there and clears both button-state arrays.
+ CEzLcd* unk70; int unk74, unk78; int buttonState[4]; int previousButtonState[4];
+ CEzLcdPage(CEzLcd*, int, int); ~CEzLcdPage();
+ // vftable 0x00B3189C +0x78 / +0x7C: 0x00898140 CEzLcdPage::OnLCDButtonDown, 0x008981B0 CEzLcdPage::OnLCDButtonUp.
+ virtual void OnLCDButtonDown(int button); virtual void OnLCDButtonUp(int button);
  int SetText(int,int); int SetBitmap(int,int); int SetOrigin(int,int,int); int SetVisible(int,int); int FUN_00897E10(int,int,int,int,int); int FUN_008980A0(int,int);
 };
 class LogitechLCDState { public: void Reset(); };
