@@ -7,9 +7,9 @@
 #include "Graphics/GraphicsDriverManager.h"
 
 class D3DDeviceCombo;
+class CD3DEnumeration;  // global, no namespace (address library: CD3DEnumeration::Get 0x0086DF60)
 
 namespace D3DDriver {
-class CD3DEnumeration;
 
 // 0x48 bytes: what ResetDevice creates the device from (copied to D3DGraphicsDriver+0x12C).
 struct CreationParameters {
@@ -30,14 +30,14 @@ public:
     virtual void Shutdown();  // slot 4, 0x00865370
     virtual void vf14();  // slot 5
     virtual void DestroyDriver();  // slot 6, 0x00865830
-    virtual void GetCurrentDriver();  // slot 7
+    virtual Graphics::GraphicsDriver* GetCurrentDriver();  // slot 7, 0x008653B0 (jmp to Graphics::GetCurrentDriver 0x005278C0)
     virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();  // slot 8, 0x008678E0
-    virtual void vf24();  // slot 9 (folded with a stub returning the dword at +0x8C)
+    virtual unsigned int vf24();  // slot 9, returns videoMemoryMiB (folded with a stub returning the dword at +0x8C)
     virtual CD3DEnumeration* GetEnumeration(bool rebuild);  // slot 10, 0x00865B00
     virtual bool ApplyCreationParameterDefaults(int* p1, int* p2, int* p3);  // slot 11, 0x00865420
     virtual bool ModeSatisfiesRequest(D3DDeviceCombo* combo, int* request, int* options);  // slot 12, 0x008667D0
     virtual float ScoreModeAgainstRequest(D3DDeviceCombo* combo, int* request, D3DDISPLAYMODE* mode);  // slot 13, 0x00866410
-    virtual void FitCreationParametersToMode();  // slot 14, 0x00866E00
+    virtual void FitCreationParametersToMode(CreationParameters* output, D3DDeviceCombo* combo, int* request, int* options, HWND hwnd);  // slot 14, 0x00866E00 (ret 0x14; FindBestCreationParameters 0x00865F20 passes its result block first)
     virtual IDirect3DDevice9* ResetDevice(HWND hwnd, CreationParameters* parameters, D3DGraphicsDriver* driver, bool test);  // slot 15, 0x00865B40
     virtual bool FindClosestDisplayResolution(D3DDeviceCombo* combo, D3DDISPLAYMODE wanted, D3DDISPLAYMODE* out);  // slot 16, 0x00866250
     virtual bool FindBestCreationParameters(CreationParameters* output, int* request, int* options, HWND hwnd, D3DGraphicsDriver* device, bool test);  // slot 17, 0x00865F20

@@ -1,36 +1,11 @@
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #include <windows.h>
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
 
-namespace Stub {
-class Folded {
-public:
-    Graphics::Texture* GetDword_0x0();
-    void SetDword_0xC(void* v);
-};
-}
+#include "Stub.h"
 
-namespace Multithreading {
-template<class T> class SynchSafePointerT {
-public:
-    SynchSafePointerT(void* object);
-};
-}
-
-namespace D3DDriver {
-class D3DGraphicsDriverManager {
-public:
-    static D3DGraphicsDriverManager* Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void* vf1C();
-};
-}
+typedef Multithreading::SynchSafePointer<Graphics::Texture> SSP;
 
 namespace TexManager {
 void* __cdecl CreateTextureFromTGA(const void* tgaHeader, void* device);
@@ -46,17 +21,17 @@ void* __stdcall TexManager::TextureManager::LoadTGA(void* out, void* data, void*
 {
     volatile int tmp = 0;
     D3DDriver::D3DGraphicsDriverManager* mgr = D3DDriver::D3DGraphicsDriverManager::Get();
-    void* dev = mgr->vf1C();
+    void* dev = mgr->GetCurrentDriver();
     if (existing == 0) {
         Graphics::Texture* tex = new Graphics::Texture();
         void* r = CreateTextureFromTGA(data, dev);
-        ((Stub::Folded*)tex)->SetDword_0xC(r);
-        ((Multithreading::SynchSafePointerT<void>*)out)->Multithreading::SynchSafePointerT<void>::SynchSafePointerT(tex);
+        ((Stub*)tex)->SetDword_0xC(r);
+        ((SSP*)out)->SSP::SynchSafePointer(tex);
     } else {
-        ((Graphics::Texture*)((Stub::Folded*)existing)->GetDword_0x0())->ReleaseNative();
+        ((SSP*)existing)->Get()->ReleaseNative();
         void* r = CreateTextureFromTGA(data, dev);
-        ((Stub::Folded*)((Stub::Folded*)existing)->GetDword_0x0())->SetDword_0xC(r);
-        ((Multithreading::SynchSafePointer<void>*)out)->Multithreading::SynchSafePointer<void>::SynchSafePointer<void>(existing);
+        ((Stub*)((SSP*)existing)->Get())->SetDword_0xC(r);
+        ((SSP*)out)->SSP::SynchSafePointer(*(SSP*)existing);
     }
     return out;
 }
