@@ -1,3 +1,4 @@
+#include "ScreenFade.h"
 #include "ECBase/ECString.h"
 #include "Renderer/FBFloat32Resource.h"
 #include <windows.h>
@@ -13,19 +14,6 @@
 
 template<> bool std::vector<Renderer::FrameBufferEffect*>::empty() const;
 
-class ScreenFade {
-public:
-    Renderer::FrameBufferEffect* blurEffect;
-    Renderer::FrameBufferResource* blurTime;
-    Renderer::FrameBufferResource* blurFadeOutStart;
-    Renderer::FrameBufferResource* blurDirection;
-    int blurState;
-    Renderer::FrameBufferEffect* colorFadeEffect;
-    Renderer::FrameBufferResource* colorFadeTime;
-    float colorFadeValue;
-
-    void CreateEffects();
-};
 
 // FUNCTION: 0x0064C630
 void ScreenFade::CreateEffects()

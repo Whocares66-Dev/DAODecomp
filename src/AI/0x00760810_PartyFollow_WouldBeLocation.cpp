@@ -1,24 +1,14 @@
+#include "CCCreature.h"
+#include "CCArea.h"
+#include "PartyFollow.h"
 #include "SmartData/Attribute.h"
 #include <math.h>
 #include <xmmintrin.h>
 
 
 
-class CCCreature {
-public:
-    void* Movement();
-};
 
-class CCArea {
-public:
-    void GetSafeLocation(float* position, float maxRadius, void* path, int reachable, float* out, bool snap, int creatureCheck, float minRadius);
-};
 
-class PartyFollow {
-public:
-    static float* __stdcall WouldBeLocation(float* out, void* follower, void* leader, unsigned int slot, int arrival);
-    static void __cdecl SlotLocation(unsigned int objectId, float* leaderPos, float* leaderDir, int slot, void* follower, void* movement, float* out, int arrival);
-};
 
 struct Vec3f {
     float x;
@@ -36,7 +26,7 @@ struct __declspec(align(16)) Vec4f {
 typedef void* (__thiscall *VirtFn)(void*);
 
 // FUNCTION: 0x00760810
-float* __stdcall PartyFollow::WouldBeLocation(float* out, void* follower, void* leader, unsigned int slot, int arrival)
+float* PartyFollow::WouldBeLocation(float* out, void* follower, void* leader, unsigned int slot, int arrival)
 {
     out[0] = *(float*)((char*)leader + 0x120);
     out[1] = *(float*)((char*)leader + 0x124);
@@ -55,9 +45,9 @@ float* __stdcall PartyFollow::WouldBeLocation(float* out, void* follower, void* 
             *(__m128*)&dir = *(__m128*)((char*)leader + 0x130);
         }
         unsigned int objectId = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)leader + 4))->Get();
-        PartyFollow::SlotLocation(objectId, (float*)&pos, (float*)&dir, slot, follower, ((VirtFn*)(*(void**)follower))[40](follower), out, arrival);
+        PartyFollow::SlotLocation(objectId, (float*)&pos, (float*)&dir, slot, (CCCreature *)(follower), (CCArea *)(((VirtFn*)(*(void**)follower))[40](follower)), out, arrival);
         return out;
     }
-    ((CCArea*)((VirtFn*)(*(void**)leader))[40](leader))->GetSafeLocation(out, 4.0f, ((CCCreature*)follower)->Movement(), 1, out, false, 1, 0.0f);
+    ((CCArea*)((VirtFn*)(*(void**)leader))[40](leader))->GetSafeLocation((const Math::Vector4f *)(out), 4.0f, ((CCCreature*)follower)->Movement(), 1, (Math::Vector4f *)(out), false, 1, 0.0f);
     return out;
 }
