@@ -29,10 +29,8 @@ public:
     void* GetMapObjectById(unsigned int id);
 };
 
-class WorldMap {
-public:
-    void RefreshPlayerPins();
-};
+#include "WorldMap.h"
+
 
 extern CClientExoApp* g_clientExoApp;
 

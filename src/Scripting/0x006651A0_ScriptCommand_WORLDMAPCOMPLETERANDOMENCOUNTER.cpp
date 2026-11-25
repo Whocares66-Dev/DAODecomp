@@ -1,10 +1,8 @@
 #include "ScriptCommand.h"
 #include <windows.h>
 
-class WorldMap {
-public:
-    void ForScript_WorldMapCompleteRandomEncounter();
-};
+#include "WorldMap.h"
+
 
 class CClientExoApp {
 public:

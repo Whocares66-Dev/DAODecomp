@@ -8,10 +8,8 @@ public:
     WorldMap* GetWorldMap();
 };
 
-class WorldMap {
-public:
-    void ForScript_OpenPrimaryWorldMap();
-};
+#include "WorldMap.h"
+
 
 extern CClientExoApp* g_clientExoApp;
 

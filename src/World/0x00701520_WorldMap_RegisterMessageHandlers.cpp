@@ -1,13 +1,8 @@
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 
-class WorldMap {
-public:
-    void RegisterHandler_WorldMapClosedMessage();
-    void RegisterHandler_WorldMapPreTransitionMessage();
-    void RegisterHandler_WorldMapSwapMapsMessage();
-    void RegisterMessageHandlers();
-};
+#include "WorldMap.h"
+
 
 // FUNCTION: 0x00701520
 void WorldMap::RegisterMessageHandlers()

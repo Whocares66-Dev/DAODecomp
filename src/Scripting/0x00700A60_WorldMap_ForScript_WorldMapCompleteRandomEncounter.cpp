@@ -14,10 +14,8 @@ public:
     virtual void vfunc9();
 };
 
-class WorldMap {
-public:
-    void ForScript_OpenPrimaryWorldMap();
-};
+#include "WorldMap.h"
+
 
 class ScriptBackend {
 public:
