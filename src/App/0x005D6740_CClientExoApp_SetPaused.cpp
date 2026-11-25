@@ -1,43 +1,13 @@
+#include "SoundManager.h"
+#include "CCModule.h"
+#include "GameModeController.h"
+#include "CClientExoApp.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x005D6740 CClientExoApp::SetPaused.
 
 
 
-class SoundManager {
-public:
-    static SoundManager* Get();
-    bool SetCategoryPaused(const ECBase::ECString& categoryName, bool paused);
-    void StopByPath(const ECBase::ECString& path);
-    void PlayOneShot(const ECBase::ECString& path, void* pos, bool loadProject, void* params);
-};
 
-class BoolAttribute {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21(bool value);
-    bool GetByte_0xC();
-    int pad[3];
-};
 
 class TutorialControl {
 public:
@@ -49,48 +19,32 @@ public:
     void SendEvent(int type, class CScriptEvent* ev);
 };
 
-class CCModule {
-public:
-    char pad0[0x498];
-    TutorialControl* unk498;
-};
 
-class GameModeController {
-public:
-    char pad0[0x78];
-    int currentMode;
-    void OnPausedChanged(bool paused);
-};
 
-class CClientExoApp {
-public:
-    char pad0[0xd8];
-    BoolAttribute pausedFlag;
-    BoolAttribute secondPausedFlag;
-    unsigned int pausedSince;
-    unsigned int pausedTotal;
-    char pad1[0x114 - 0x100];
-    GameModeController* gameModeController;
-
-    CCModule* GetModule();
-    void SetWorldClocksStopped(bool paused);
-    void SetPaused(bool paused, bool param2);
-};
 
 extern CClientExoApp* g_clientExoApp;
-unsigned long GetTickCount();
+// the exe calls the import thunk 0x0041E870 directly (no dllimport)
+extern "C" unsigned long __stdcall GetTickCount();
+
+namespace {
+// A temporary whose address is taken after the arguments are pushed (as with the original's reference binding): the
+// derived constructor inlined, so the call uses the temporary's address, not the base constructor's return value.
+struct PathTemp : ECBase::ECString {
+    __forceinline PathTemp(const wchar_t* s) : ECBase::ECString(s) {}
+};
+}
 
 // FUNCTION: 0x005D6740
 void CClientExoApp::SetPaused(bool paused, bool param2)
 {
-    if (pausedFlag.GetByte_0xC() == paused) {
+    if (pausedFlag.Get() == paused) {
         return;
     }
     if (!paused) {
         CCModule* m = g_clientExoApp->GetModule();
         if (m != 0) {
             m = g_clientExoApp->GetModule();
-            TutorialControl* tc = m->unk498;
+            TutorialControl* tc = m->field_0x498;
             if (tc != 0 && tc->i88 != 0) {
                 int ev = tc->i9c;
                 if (ev != 0x42d || param2 == paused) {
@@ -107,7 +61,7 @@ void CClientExoApp::SetPaused(bool paused, bool param2)
         GameModeController* controller = gameModeController;
         int mode = controller->currentMode;
         if (mode == 1 || mode == 0 || mode == 2 || mode == 4 || mode == 5) {
-            {SoundManager::Get()->PlayOneShot(L"audio_categories/ducking/OnGamePause", 0, false, 0); }
+            { SoundManager::Get()->PlayOneShot(&PathTemp(L"audio_categories/ducking/OnGamePause"), 0, false, 0); }
         }
         if (mode == 3) {
             {SoundManager::Get()->SetCategoryPaused(L"VOambient", true); }
@@ -115,13 +69,13 @@ void CClientExoApp::SetPaused(bool paused, bool param2)
             {SoundManager::Get()->SetCategoryPaused(L"VOnarration", true); }
         }
     } else {
-        {SoundManager::Get()->StopByPath(L"audio_categories/ducking/OnGamePause"); }
+        { SoundManager::Get()->StopByPath(&PathTemp(L"audio_categories/ducking/OnGamePause")); }
         {SoundManager::Get()->SetCategoryPaused(L"VOambient", false); }
         {SoundManager::Get()->SetCategoryPaused(L"VOconversation", false); }
         {SoundManager::Get()->SetCategoryPaused(L"VOnarration", false); }
     }
-    pausedFlag.vf21(paused);
-    secondPausedFlag.vf21(param2);
+    pausedFlag.Set(paused);
+    secondPausedFlag.Set(param2);
     if (paused) {
         if (param2) pausedSince = GetTickCount();
     } else if (pausedSince != 0) {
