@@ -1,7 +1,5 @@
-class PartyTactics {
-public:
-    static unsigned int TargetTypeToAbilityTargetBit(unsigned int targetType);
-};
+#include "PartyTactics.h"
+
 
 // FUNCTION: 0x007AC000
 unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
