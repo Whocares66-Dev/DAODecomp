@@ -1,16 +1,9 @@
-class AnimModelLods {
-public:
-    char pad0[0xb4];
-    int unkB4;
-    int lodSlots[4];
-    bool HasAnyLodSlot();
-};
-
+#include "AnimModelLods.h"
 // FUNCTION: 0x00A67A90
 bool AnimModelLods::HasAnyLodSlot()
 {
     unsigned int i = 0;
-    int* p = lodSlots;
+    AnimModelLod** p = lodSlots;
     do {
         if (*p != 0) {
             return true;

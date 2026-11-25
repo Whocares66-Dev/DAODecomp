@@ -101,6 +101,7 @@ public:
     // than count, otherwise WideEqualNoCase on the last count characters of both (ret 8).
     bool EndsWithNoCase(const ECString& suffix, unsigned count) const;
     int FUN_004C03F0(const wchar_t* chars, unsigned start, unsigned len);
+    void FUN_004C3F90(unsigned int n);  // 0x004C3F90: truncates to n characters
     int Find(const wchar_t* chars, unsigned start);
     unsigned int Crc32();
     // 0x005CC6F0 (the address library: String::LowerCaseCrc32): Crc32Wide over ToLowerAscii()'s characters, inlined.
