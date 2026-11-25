@@ -1,0 +1,353 @@
+diff --git a/include/CGameObject.h b/include/CGameObject.h
+index 2c4e4ecab..efa9c53b8 100644
+--- a/include/CGameObject.h
++++ b/include/CGameObject.h
+@@ -1,42 +1,6 @@
+ #pragma once
+ 
+-// Units that include the real SmartData/Attribute.h first (CCObject.h does) use it; the legacy declaration below
+-// is kept only for the matched files written against it, which must not change.
+-#ifndef DAO_SMARTDATA_ATTRIBUTE_REAL
+-namespace SmartData { class NoMemberLookup; class InternalStorage; class ObserverNotification; }
+-
+-namespace SmartData {
+-template<class T, class A, class B, class C>
+-class Attribute {
+-public:
+-    Attribute(const unsigned int& value);
+-    virtual ~Attribute();
+-    virtual void vf04();
+-    virtual void vf08();
+-    virtual void vf0C();
+-    virtual void vf10();
+-    virtual void vf14();
+-    virtual void vf18();
+-    virtual void vf1C();
+-    virtual void vf20();
+-    virtual void vf24();
+-    virtual void vf28();
+-    virtual void vf2C();
+-    virtual void vf30();
+-    virtual void vf34();
+-    virtual void vf38();
+-    virtual void vf3C();
+-    virtual void vf40();
+-    virtual void vf44();
+-    virtual void vf48();
+-    virtual void vf4C();
+-    virtual void vf50();
+-    virtual void vf54(unsigned int v);
+-    int Get();
+-    int pad[3];
+-};
+-}
+-#endif
++#include "SmartData/Attribute.h"
+ 
+ class CResGFF;
+ class CGameObject {
+diff --git a/include/MovementPath.h b/include/MovementPath.h
+index 8f0fb1f58..303aeba39 100644
+--- a/include/MovementPath.h
++++ b/include/MovementPath.h
+@@ -3,6 +3,7 @@
+ #include "Pathfinding/Vector4f.h"
+ #include <xmmintrin.h>
+ #include <string.h>
++#include <vector>
+ using Math::Vector4f;
+ class MovementParameters {
+ public:
+@@ -25,7 +26,7 @@ public:
+     float x, y, z;
+     void* CopyXYZ(void* src);
+ };
+-namespace std { template<class T> class vector { public: int pad0[4]; void resize(unsigned int count, T value); }; }
++template<> void std::vector<void*, std::allocator<void*> >::resize(size_type, void*);  // out of line in the exe
+ namespace Pathfinding {
+ typedef ::Vector3 Vector3;
+ struct Vector3List { int unk0; Vector3* first; Vector3* last; };
+@@ -37,7 +38,7 @@ class Path {
+ public:
+     bool active, done; char pad0[2];
+     std::vector<void*> firstLevelRoute;
+-    union { std::vector<void*> superRoute; struct { int padRoute; IntVec route; int padRouteEnd; }; };
++    std::vector<void*> superRoute;
+     int unk24, unk28, unk2C, unk30, unk34;
+     float tailLength;
+     int unk3C, unk40, unk44, unk48;
+diff --git a/include/SmartData/Attribute.h b/include/SmartData/Attribute.h
+index 2c6cd648e..2de21e957 100644
+--- a/include/SmartData/Attribute.h
++++ b/include/SmartData/Attribute.h
+@@ -49,6 +49,8 @@ class Attribute<ECBase::ECString, L, S, N> : public IAttribute, public L<ECBase:
+ public:
+     Attribute(const ECBase::ECString&);
+     ECBase::ECString& GetRef() { return this->value; }
++    // out of line in the exe, folded at 0x00403C70 (returns this+0xC): PortraitRenderer::Render 0x007F46E0
++    ECBase::ECString* GetValueAddress();
+     virtual void* FindMember(unsigned int);
+     virtual ~Attribute();
+     virtual int HasMember(unsigned int);
+diff --git a/src/AI/MovementPath.cpp b/src/AI/MovementPath.cpp
+index 73dbd48fb..83232f916 100644
+--- a/src/AI/MovementPath.cpp
++++ b/src/AI/MovementPath.cpp
+@@ -63,7 +63,7 @@ __declspec(align(16)) struct WaypointSlot {
+ int MovementPath::HasPathSearch()
+ {
+     Pathfinding::Path* p = path;
+-    if (p != 0 && (p->active || p->route.size() != 0)) {
++    if (p != 0 && (p->active || p->superRoute.size() != 0)) {
+         return 1;
+     }
+     return 0;
+diff --git a/src/GUI/0x007386B0_GUI_GUICharGen_HandleMessage_ImportHeroMessage.cpp b/src/GUI/0x007386B0_GUI_GUICharGen_HandleMessage_ImportHeroMessage.cpp
+index 93fc047ea..55de399bd 100644
+--- a/src/GUI/0x007386B0_GUI_GUICharGen_HandleMessage_ImportHeroMessage.cpp
++++ b/src/GUI/0x007386B0_GUI_GUICharGen_HandleMessage_ImportHeroMessage.cpp
+@@ -47,7 +47,6 @@ class CCObject : public CGameObject, public SmartData::SmartObject {
+ public:
+     char pad70[0xd4 - 0x70];
+     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> nameAttribute;
+-    char padE4[0x108 - 0xe4];
+     char pad108[0x440 - 0x108];
+ };
+ 
+@@ -136,7 +135,7 @@ bool GUI::GUICharGen::HandleMessage_ImportHeroMessage(const ImportHeroMessage& m
+         SmartData::TokenManager::Get()->RegisterToken(key, hero);
+     }
+     if (EclipseGame::Get()) {
+-        ECBase::ECString name(*reinterpret_cast<TlkString*>(hero->nameAttribute.Get())->GetText());
++        ECBase::ECString name(*reinterpret_cast<TlkString*>(hero->nameAttribute.GetValueAddress())->GetText());
+         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'PIMP', name, 0);
+     }
+     if (g_clientExoApp->gameModeController->GetGameMode() == 11) {
+diff --git a/src/GUI/0x007F46E0_PortraitRenderer_Render.cpp b/src/GUI/0x007F46E0_PortraitRenderer_Render.cpp
+index e7f9fd3c4..943b7e19b 100644
+--- a/src/GUI/0x007F46E0_PortraitRenderer_Render.cpp
++++ b/src/GUI/0x007F46E0_PortraitRenderer_Render.cpp
+@@ -34,29 +34,12 @@ public:
+     float expressionTime;
+ };
+ namespace SmartData {
+-class NoMemberLookup;
+-class InternalStorage;
+-class ObserverNotification;
+ template<class Lookup, class Storage, class Notification>
+ class Attribute<PortraitProperties, Lookup, Storage, Notification> {
+ public:
+     PortraitProperties* Get();
+     int pad0;
+ };
+-template<class Lookup, class Storage, class Notification>
+-class Attribute<ECBase::ECString, Lookup, Storage, Notification> {
+-public:
+-    virtual void vf00(); virtual void vf04(); virtual void vf08();
+-    virtual void vf0C(); virtual void vf10(); virtual void vf14();
+-    virtual void vf18(); virtual void vf1C(); virtual void vf20();
+-    virtual void NotifyObservers();
+-    virtual void vf28(); virtual void vf2C(); virtual void vf30();
+-    virtual void vf34(); virtual void vf38(); virtual void vf3C();
+-    virtual void vf40(); virtual void vf44(); virtual void vf48();
+-    virtual void vf4C(); virtual void vf50();
+-    virtual void Set(const ECBase::ECString& value);
+-    ECBase::ECString* Get();
+-};
+ }
+ class CAppearance {
+ public:
+@@ -139,7 +122,8 @@ public:
+     char padD4[0x4C0 - 0xD4];
+     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
+         SmartData::InternalStorage, SmartData::ObserverNotification> portrait;
+-    char pad4C4[0x598 - 0x4C4];
++    char pad4C4[0x598 - 0x4C0 - sizeof(SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
++        SmartData::InternalStorage, SmartData::ObserverNotification>)];
+     SmartData::Attribute<PortraitProperties, SmartData::NoMemberLookup,
+         SmartData::InternalStorage, SmartData::ObserverNotification> portraitProperties;
+     char pad59C[0x7B0 - 0x59C];
+@@ -199,7 +183,7 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
+     }
+ 
+     Setup();
+-    if (*sourceCreature->portrait.Get() != &textureName) {
++    if (*sourceCreature->portrait.GetValueAddress() != &textureName) {
+         sourceCreature->portrait.Set(textureName);
+         sourceCreature->portrait.NotifyObservers();
+     }
+diff --git a/src/Game/0x006313A0_CCParty_OnItemAdded.cpp b/src/Game/0x006313A0_CCParty_OnItemAdded.cpp
+index ad9637dab..119b60afa 100644
+--- a/src/Game/0x006313A0_CCParty_OnItemAdded.cpp
++++ b/src/Game/0x006313A0_CCParty_OnItemAdded.cpp
+@@ -2,12 +2,6 @@
+ #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
+ typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> UIntAttribute;
+ 
+-class Stub {
+-public:
+-    void* GetAddress_0xC();
+-    int GetItemCount();
+-};
+-
+ class Notifications {
+ public:
+     void AddItemsReceived();
+@@ -52,7 +46,7 @@ void CCParty::OnItemAdded(void* item)
+     ItemLocation* loc = *(ItemLocation**)((Stub*)((char*)this->inventory + 8))->GetAddress_0xC();
+     if (loc != 0) {
+         int cap = ((UIntAttribute*)((char*)loc + 0x28))->Get();
+-        int count = ((Stub*)loc)->GetItemCount();
++        int count = loc->ItemLocation::GetItemCount();
+         if ((count >= cap && count != cap) || count == cap) {
+             this->inventoryFullFlag = 1;
+         }
+@@ -75,7 +69,7 @@ void CCParty::OnItemAdded(void* item)
+     }
+ 
+     if (((unsigned char)g_inventoryFlags & 0x40) == 0) {
+-        it->attr620.vf54(1);
++        it->attr620.Set(1);
+     }
+ 
+     unsigned int ability = it->attr660.Get();
+diff --git a/src/Game/0x006A7E10_CCCreature_PathBlocker.cpp b/src/Game/0x006A7E10_CCCreature_PathBlocker.cpp
+index 5893ebc33..90c63b3cf 100644
+--- a/src/Game/0x006A7E10_CCCreature_PathBlocker.cpp
++++ b/src/Game/0x006A7E10_CCCreature_PathBlocker.cpp
+@@ -3,13 +3,11 @@
+ #include <vector>
+ 
+ // Both reconstructed headers embed private versions of these declarations.
+-#define vector MovementRouteVector
+ #define Pathfinding MovementPathfinding
+ #define Vector3 MovementVector3
+ #include "MovementPath.h"
+ #undef Vector3
+ #undef Pathfinding
+-#undef vector
+ 
+ #define vector PathVector
+ #include "Pathfinding/Path.h"
+diff --git a/src/Game/0x007A3C80_CSSubActionHandler_JumpToObject.cpp b/src/Game/0x007A3C80_CSSubActionHandler_JumpToObject.cpp
+index 52d7a7db2..887693518 100644
+--- a/src/Game/0x007A3C80_CSSubActionHandler_JumpToObject.cpp
++++ b/src/Game/0x007A3C80_CSSubActionHandler_JumpToObject.cpp
+@@ -21,9 +21,7 @@ typedef ResRef AreaListResRef;
+ 
+ // The path and sync headers describe different partial views of these helper types.
+ #define Vector3 PathVector3
+-#define vector PathRouteVector
+ #include "MovementPath.h"
+-#undef vector
+ #undef Vector3
+ #define Vector3 SyncVector3
+ #define CCCreature SyncCreatureView
+diff --git a/src/Game/0x007E5560_CCAreaOfEffectObject_ExitListedCreatures.cpp b/src/Game/0x007E5560_CCAreaOfEffectObject_ExitListedCreatures.cpp
+index 13a8c2f76..c81049a6a 100644
+--- a/src/Game/0x007E5560_CCAreaOfEffectObject_ExitListedCreatures.cpp
++++ b/src/Game/0x007E5560_CCAreaOfEffectObject_ExitListedCreatures.cpp
+@@ -1,34 +1,7 @@
+ #include "CGameObject.h"
+ 
+-extern "C" void __cdecl _invalid_parameter_noinfo();
+-
+-namespace std {
+-template<class T> class vector {
+-public:
+-    int pad0;
+-    T* first;
+-    T* last;
+-    int padC;
+-    unsigned int size();
+-};
+-}
+-
+-namespace ECBase {
+-template<class T> class ECDynArray : public std::vector<T> {
+-public:
+-    static T s_default;
+-    unsigned int Size() const { return this->first == 0 ? 0 : (unsigned int)(this->last - this->first); }
+-    T& operator[](unsigned int n) {
+-        if (!(n < Size())) _invalid_parameter_noinfo();
+-        return *(this->first + n);
+-    }
+-    T& At(unsigned int n) {
+-        if (n < Size())
+-            return (*this)[n];
+-        return s_default;
+-    }
+-};
+-}
++#include "ECBase/ECDynArray.h"
++template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;  // out of line in the exe
+ 
+ class CCCreature : public CGameObject {
+ public:
+@@ -133,26 +106,23 @@ public:
+     void ExitListedCreatures(int unused);
+ };
+ 
+-class Core {
+-public:
+-    int pad0;
+-    unsigned int* begin;
+-    unsigned int* end;
+-    template<class T> bool VectorContains(const T& value);
+-    template<class T> void VectorRemoveValue(T value);
+-};
++static __forceinline unsigned int& ElementOrDefault(ECBase::ECDynArray<unsigned int>& a, unsigned int n)
++{
++    if (n < a.Count())
++        return a.RawFirst()[n];
++    return ECBase::ECDynArray<unsigned int>::s_default;
++}
+ 
+-template<class T, class A, class B, class C> __declspec(noinline) int SmartData::Attribute<T,A,B,C>::Get() { return pad[2]; }
+ // FUNCTION: 0x007E5560
+ void CCAreaOfEffectObject::ExitListedCreatures(int unused)
+ {
+     ECBase::ECDynArray<unsigned int>& list = GetArea()->creatures;
+     for (unsigned int i = 0; i < list.size(); ++i) {
+-        CCCreature* creature = g_clientExoApp->GetCreatureById(list.At(i));
++        CCCreature* creature = g_clientExoApp->GetCreatureById(ElementOrDefault(list, i));
+         if (creature != 0 && ContainsPoint(&creature->position) != 0) {
+-            if (((Core*)&creature->triggerSet)->VectorContains<unsigned int>(CGameObject_data.Get())) {
++            if (creature->triggerSet.VectorContains(CGameObject_data.Get())) {
+                 unsigned int key = CGameObject_data.Get();
+-                ((Core*)&creature->triggerSet)->VectorRemoveValue<void*>(&key);
++                creature->triggerSet.RemoveValue(key);
+                 CCObject::RaiseEnterOrExitEvent(0, creatorId, creature->CGameObject_data.Get(), (void*)abilityId, 1);
+             }
+         }
+diff --git a/src/GameModes/0x006910D0_GameModeDialog_Leave.cpp b/src/GameModes/0x006910D0_GameModeDialog_Leave.cpp
+index f3309939a..4e8e3c63f 100644
+--- a/src/GameModes/0x006910D0_GameModeDialog_Leave.cpp
++++ b/src/GameModes/0x006910D0_GameModeDialog_Leave.cpp
+@@ -14,11 +14,9 @@
+ #include "InputModeGroup.h"
+ #include "InputModes.h"
+ 
+-#define std MovementContainers
+ #define Vector3 MovementVector3
+ #include "MovementPath.h"
+ #undef Vector3
+-#undef std
+ 
+ #include "Eclipse/IGraphics.h"
+ namespace Renderer {
+diff --git a/src/World/0x00604410_CCModule_CCModule.cpp b/src/World/0x00604410_CCModule_CCModule.cpp
+index e4387e018..d71e9b1c2 100644
+--- a/src/World/0x00604410_CCModule_CCModule.cpp
++++ b/src/World/0x00604410_CCModule_CCModule.cpp
+@@ -68,8 +68,8 @@ CCModule::CCModule(ECBase::ECString n) : CGameObject(DAT_00B593FA, -1), CResIFO(
+  ((ECBase::ECString*)&arrival.areaTag)->Assign(L""); ((CResRef*)&arrival.areaResRef)->SetFromWideCString(L""); ((ECBase::ECString*)&arrival.waypointTag)->Assign(L"");
+  align16 v; v.x=0.0; v.y=0.0; v.z=0.0; _mm_store_ps((float*)&arrival.facing, _mm_load_ps((float*)&v)); v.x=0.0; v.y=0.0; v.z=0.0; _mm_store_ps((float*)&arrival.position, _mm_load_ps((float*)&v));
+  name=n; flag194=1; unk170=1; unk195=2; unk196=10; unk480=0; unk484=0;
+- if (((ClientLayout*)g_clientExoApp)->saveGame) { Gff4::BlockRef b; ((ClientLayout*)g_clientExoApp)->saveGame->GetCampaignStruct(&b); if (b.a) { CGameObject_data.vf54(b.GetRawDword(0x17,CGameObject_data.Get())); } }
+- CGameObjectArray* objects=((ClientLayout*)g_clientExoApp)->objects; CGameObject_data.vf54(objects->AddObject(CGameObject_data.Get(),this));
++ if (((ClientLayout*)g_clientExoApp)->saveGame) { Gff4::BlockRef b; ((ClientLayout*)g_clientExoApp)->saveGame->GetCampaignStruct(&b); if (b.a) { CGameObject_data.Set(b.GetRawDword(0x17,CGameObject_data.Get())); } }
++ CGameObjectArray* objects=((ClientLayout*)g_clientExoApp)->objects; CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(),this));
+  currentEvent=0; redirectedEvent=0; overrideArea=0; areaList=0;
+  timer=new ModuleTimer; worldMap=new WorldMap; journal=new Journal; armyControl=new ArmyControl; unk498=new TutorialControl;
+ }

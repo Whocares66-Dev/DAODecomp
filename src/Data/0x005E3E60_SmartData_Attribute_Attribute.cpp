@@ -22,7 +22,7 @@ public:
 
 class Storage {
 public:
-    Storage(void* v, Core::Vector** observers) : vec(v) {}
+    Storage(void* v, void** observers) : vec(v) {}
     std::ECDynArray<unsigned int> vec;
 };
 

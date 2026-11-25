@@ -1,15 +1,12 @@
 #include <intrin.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
-namespace std {
-template<class T> struct vector {
-    bool empty();
-};
-}
+#include <vector>
+template<> bool std::vector<void*>::empty() const;
 template<class K, class V> struct Map {
     V* FindValue(const K& key);
 };
-class Core {
+class VectorOps {
 public:
     template<class T> void VectorRemoveValue(const T& value);
     template<class K, class V> void MapEraseDeleteVector(const K& key);
@@ -31,9 +28,9 @@ void CCArea::RemoveObjectFromTeam(CGameObject* object, int team)
         std::vector<void*>* vec = *map->FindValue(team);
         if (vec != 0) {
             void* p = (void*)object->CGameObject_data.Get();
-            ((Core*)vec)->VectorRemoveValue<void*>(p);
+            ((VectorOps*)vec)->VectorRemoveValue<void*>(p);
             if (vec->empty()) {
-                ((Core*)map)->MapEraseDeleteVector<int, std::vector<void*>*>(team);
+                ((VectorOps*)map)->MapEraseDeleteVector<int, std::vector<void*>*>(team);
             }
         }
     }
