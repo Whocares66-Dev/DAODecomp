@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 void __cdecl _invalid_parameter_noinfo();
 #include <windows.h>
 
@@ -50,10 +51,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETITEMMATERIALTYPE(int, int);
-};
+
 
 __forceinline bool ContainsRune(ECBase::ECDynArray<unsigned int>* a, unsigned int count, unsigned int i)
 {

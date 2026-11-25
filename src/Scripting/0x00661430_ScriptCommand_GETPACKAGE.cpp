@@ -1,25 +1,16 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     int GetCreatureById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPACKAGE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00661430
 int ScriptCommand::GETPACKAGE(int, int)

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
 
 
@@ -11,12 +12,7 @@ struct StackValueEntry {
 };
 #pragma comment(linker, "/alternatename:?FUN_00A2DB10@StackValueEntry@@QAEXHPAXPAVCVirtualMachineStack@@@Z=?Init@ScriptStackValue@@QAEXHPAXPAVCVirtualMachineStack@@@Z")
 
-class CVirtualMachine {
-public:
- char pad0[0x1738];
- CVirtualMachineStack stack;
- int StackPopValue(ScriptStackValue* value);
-};
+
 // FUNCTION: 0x00A2F720
 int CVirtualMachine::StackPopValue(ScriptStackValue* value) {
  int count = stack.GetDword_0x0();

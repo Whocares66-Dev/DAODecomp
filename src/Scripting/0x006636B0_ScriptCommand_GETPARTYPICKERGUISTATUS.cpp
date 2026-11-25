@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -18,18 +20,11 @@ public:
     CCParty& GetParty();
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETPARTYPICKERGUISTATUS(int, int);
-};
+
 
 // FUNCTION: 0x006636B0
 int ScriptCommand::GETPARTYPICKERGUISTATUS(int, int)

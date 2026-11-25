@@ -1,13 +1,7 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
 
@@ -91,10 +85,7 @@ public:
     static bool __cdecl IsCommandValid(int creature, int target, int conditionBase, int command, int param, int item);
 };
 
-class ScriptCommand {
-public:
-    int SETTACTICENTRY(int, int);
-};
+
 
 // FUNCTION: 0x006615F0
 int ScriptCommand::SETTACTICENTRY(int, int)

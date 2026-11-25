@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
 
@@ -41,20 +43,9 @@ public:
     static bool __stdcall IdIs(void* effect, int id);
 };
 }
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopEngineStructure(int type, EngineStruct** out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVEEFFECT(int, int);
-};
+
 
 // FUNCTION: 0x00674590
 int ScriptCommand::REMOVEEFFECT(int, int)
@@ -63,7 +54,7 @@ int ScriptCommand::REMOVEEFFECT(int, int)
     EngineStruct* obj = 0;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, &obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&obj) == 0)
         return -639;
     GameObject* go = (GameObject*)g_clientExoApp->GetGameObjectById(objId);
     EffectsHolder* h = go->GetEffectsHolder();

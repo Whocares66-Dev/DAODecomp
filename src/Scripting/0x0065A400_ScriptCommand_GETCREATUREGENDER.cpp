@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class Appearance {
@@ -25,20 +27,9 @@ class CClientExoApp {
 public:
     GameObject* GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETCREATUREGENDER(int, int);
-};
+
 
 // FUNCTION: 0x0065A400
 int ScriptCommand::GETCREATUREGENDER(int, int)

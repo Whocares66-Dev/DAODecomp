@@ -1,25 +1,13 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
-
-
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 namespace PartyTactics {
 void* __cdecl EntryOf(int id, int index);
 }
 
-class ScriptCommand {
-public:
-    int GETTACTICCOMMANDITEM(int, int);
-};
+
 
 // FUNCTION: 0x006614F0
 int ScriptCommand::GETTACTICCOMMANDITEM(int, int)

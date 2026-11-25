@@ -1,9 +1,5 @@
-class CVirtualMachine
-{
-public:
-    int StackPushFloat(float value);
-    int StackPushVector(float* v);
-};
+#include "CVirtualMachine.h"
+
 
 // FUNCTION: 0x00A2D6D0
 int CVirtualMachine::StackPushVector(float* v)

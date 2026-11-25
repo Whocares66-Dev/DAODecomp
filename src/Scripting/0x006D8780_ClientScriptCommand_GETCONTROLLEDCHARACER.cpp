@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include <windows.h>
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -47,26 +48,7 @@ public:
 extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual void vslot18();
-    virtual void vslot1C();
-    virtual void vslot20();
-    virtual void vslot24();
-    virtual void vslot28();
-    virtual void vslot2C();
-    virtual void vslot30();
-    virtual void vslot34();
-    virtual void vslot38();
-    virtual void unk3C(int value);
-    int GETCONTROLLEDCHARACER(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D8780
 int ClientScriptCommand::GETCONTROLLEDCHARACER(int commandId, int argumentCount)

@@ -1,21 +1,9 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -27,19 +15,16 @@ extern CClientExoApp* g_clientExoApp;
 
 namespace GUI { class GUIGeneralScoreboard {
 public:
-    void ForScript_AddGeneralScoreboardEntry(std::wstring* name, int a, int b, int c, bool d, bool e);
+    void ForScript_AddGeneralScoreboardEntry(ECBase::ECString* name, int a, int b, int c, bool d, bool e);
 };
 
 }
-class ScriptCommand {
-public:
-    int ADDGENERALSCOREBOARDENTRY(int, int);
-};
+
 
 // FUNCTION: 0x00663210
 int ScriptCommand::ADDGENERALSCOREBOARDENTRY(int, int)
 {
-    std::wstring name;
+    ECBase::ECString name;
     int v[5];
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;

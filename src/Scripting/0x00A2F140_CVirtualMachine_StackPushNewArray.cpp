@@ -1,13 +1,8 @@
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "CVirtualMachineStack.h"
 
-class CVirtualMachine
-{
-public:
-    char pad0[0x1738];
-    CVirtualMachineStack stack;  // +0x1738
-    int StackPushNewArray(int arrayType);
-};
+
 
 // FUNCTION: 0x00A2F140
 int CVirtualMachine::StackPushNewArray(int arrayType)

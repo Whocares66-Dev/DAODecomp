@@ -1,10 +1,8 @@
+#include "ScriptVariableTable.h"
 // Candidate for 0x006A26D0 CCCreature::ChooseAmbientIdle.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalInt(const void* key);
-};
+
 
 
 
@@ -38,12 +36,12 @@ void CCCreature::ChooseAmbientIdle()
         } u;
         u.buf[0] = 0;
         u.buf[1] = 1;
-        int r = sb->ForScript_GetLocalInt(&u.buf[0]);
+        int r = sb->ForScript_GetLocalInt((const ScriptVariableKey *)&u.buf[0]);
         if ((r & 1) > 0 && (r & 2) > 0)
         {
             u.buf[2] = 0;
             u.buf[3] = 3;
-            int n = sb->ForScript_GetLocalInt(&u.buf[2]);
+            int n = sb->ForScript_GetLocalInt((const ScriptVariableKey *)&u.buf[2]);
             u.f = 0.0f;
             if (n > 0 && g_rules->GetFloat(0xaa, n, 0x52be3c5e, &u.f) == true)
             {

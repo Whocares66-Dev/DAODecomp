@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
@@ -27,12 +28,7 @@ struct CClientExoApp {
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SHOWGENERALSCOREBOARDGUI(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00663030
 int ScriptCommand::SHOWGENERALSCOREBOARDGUI(int, int)

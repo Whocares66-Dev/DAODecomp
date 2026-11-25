@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCParty {
 public:
@@ -20,10 +14,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETFOLLOWERAPPROVALENABLED(int, int);
-};
+
 
 // FUNCTION: 0x006611F0
 int ScriptCommand::SETFOLLOWERAPPROVALENABLED(int, int)

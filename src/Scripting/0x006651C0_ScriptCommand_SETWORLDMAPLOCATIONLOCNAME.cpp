@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include <LocString.h>
@@ -12,25 +14,14 @@ class CClientExoApp {
 public:
     void* GetMapLocationById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopObject(unsigned int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETWORLDMAPLOCATIONLOCNAME(int, int);
-};
+
 
 // FUNCTION: 0x006651C0
 int ScriptCommand::SETWORLDMAPLOCATIONLOCNAME(int, int)
 {
-    unsigned int objId;
+    int objId;
     unsigned int locId;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;

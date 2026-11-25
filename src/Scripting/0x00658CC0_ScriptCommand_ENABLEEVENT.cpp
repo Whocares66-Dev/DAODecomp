@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* id);
-    int StackPopInteger(int* value);
-};
+
 
 class CCModule {
 public:
@@ -35,21 +33,14 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ENABLEEVENT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00658CC0
 int ScriptCommand::ENABLEEVENT(int, int)
 {
-    unsigned int objId;
+    int objId;
     int enable;
     int event;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)

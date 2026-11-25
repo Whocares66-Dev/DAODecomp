@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
 #include "AttachRuneToItemMessage.h"  // verified class header (tools/adopt.py)
@@ -7,20 +9,9 @@ class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ADDITEMSUBITEM(int, int);
-};
+
 
 // FUNCTION: 0x00654E40
 int ScriptCommand::ADDITEMSUBITEM(int, int)

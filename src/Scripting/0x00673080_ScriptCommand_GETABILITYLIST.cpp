@@ -1,18 +1,11 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 // out of line in the exe (0x005AE960)
 namespace std {
 template<> void vector<int>::resize(size_type newSize);
 }
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-    int StackPushArray(const ScriptArray* array);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCCreatureStats {
 public:
@@ -31,15 +24,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETABILITYLIST(int, int);
-};
+
 
 // FUNCTION: 0x00673080
 int ScriptCommand::GETABILITYLIST(int, int)
 {
-    unsigned int objId = 0xffffffff;
+    int objId = 0xffffffff;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
     int a = 0;

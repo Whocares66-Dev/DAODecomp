@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 class CVirtualMachine;
 
 class ScriptDebugger
@@ -14,11 +15,7 @@ public:
 };
 
 
-class CVirtualMachine
-{
-public:
-    void RunDebugSession(void* programCounter);
-};
+
 
 // FUNCTION: 0x00A2D9C0
 void CVirtualMachine::RunDebugSession(void* programCounter)

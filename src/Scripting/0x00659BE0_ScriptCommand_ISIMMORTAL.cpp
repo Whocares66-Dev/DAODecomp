@@ -1,23 +1,16 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     int GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISIMMORTAL(int, int);
-};
+
 
 // FUNCTION: 0x00659BE0
 int ScriptCommand::ISIMMORTAL(int, int)

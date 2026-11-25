@@ -1,13 +1,9 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class CCCreatureStats {
 public:
@@ -31,22 +27,9 @@ class CClientExoApp {
 public:
     Creature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETREMAININGCOOLDOWN(int, int);
-};
+
 
 // FUNCTION: 0x0066A280
 int ScriptCommand::GETREMAININGCOOLDOWN(int, int argc)
@@ -57,7 +40,7 @@ int ScriptCommand::GETREMAININGCOOLDOWN(int, int argc)
     int id = 0;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
         return -639;
-    std::wstring s;
+    ECBase::ECString s;
     float cooldown = 0.0f;
     if (argc >= 3) {
         if (g_pVirtualMachine->StackPopString(&s) == 0)

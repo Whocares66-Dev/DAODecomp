@@ -1,19 +1,15 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     CGameObject* GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 struct AppearInfo {
@@ -31,12 +27,7 @@ struct ObjY {
     unsigned short v;
 };
 
-class ScriptCommand {
-public:
-    int GETAPPEARANCETYPE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065D6D0
 int ScriptCommand::GETAPPEARANCETYPE(int, int)

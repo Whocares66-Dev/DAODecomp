@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <new>
 #undef small
@@ -12,15 +14,6 @@ struct Vector3 {
 };
 
 namespace Math { __declspec(align(16)) struct Vector4f { float x, y, z, w; }; }
-
-
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* value);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class AIMaster {
 public:
@@ -37,12 +30,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 
-class ScriptCommand {
-public:
-    int COMMANDTURN(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066E9D0
 int ScriptCommand::COMMANDTURN(int, int)
@@ -68,7 +56,7 @@ int ScriptCommand::COMMANDTURN(int, int)
             cmd->isStatic = 0;
         }
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (int)cmd) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)(int)cmd) == 0)
         return -638;
     ((CommandPool*)this)->ReleaseCommand(reinterpret_cast<unsigned int*>(&held));
     return 0;

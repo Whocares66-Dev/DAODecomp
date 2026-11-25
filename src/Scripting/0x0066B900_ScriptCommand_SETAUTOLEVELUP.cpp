@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreatureStats;
@@ -20,20 +22,9 @@ class CCCreatureStats {
 public:
     void ForScript_SetAutoLevelUp(int value);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETAUTOLEVELUP(int, int);
-};
+
 
 // FUNCTION: 0x0066B900
 int ScriptCommand::SETAUTOLEVELUP(int, int)

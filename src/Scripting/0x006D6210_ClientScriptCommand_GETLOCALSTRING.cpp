@@ -1,3 +1,6 @@
+#include "ScriptVariableTable.h"
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 // Supply out-of-line string members omitted by the verified facade; layout is unchanged.
 #define pad0 pad0; wstring(); wstring(const char*); wstring& operator=(const wstring&)
@@ -13,12 +16,7 @@ struct LocalString {
     __forceinline ECBase::ECString* operator&() { return (ECBase::ECString*)storage; }
     __forceinline LocalString& operator=(const ECBase::ECString& other) { *(ECBase::ECString*)storage = other; return *this; }
 };
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalInt(const void* key);
-    float ForScript_GetLocalFloat(const void* key);
-    ECBase::ECString ForScript_GetLocalString(const void* key);
-};
+
 class GameObject {
 public:
     virtual void vslot00();
@@ -36,21 +34,8 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-class CVirtualMachine {
-public:
-    void* GetDword_0x0();
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* s);
-    int StackPushInteger(int value);
-    int StackPushFloat(float value);
-    int StackPushString(ECBase::ECString* s);
-};
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
-class ClientScriptCommand {
-public:
-    int GETLOCALSTRING(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D6210
 int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)

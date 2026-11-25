@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class PartyTactics {
 public:
@@ -15,13 +9,7 @@ public:
 
 #include "Stub.h"
 
-class ScriptCommand {
-public:
-    int ISPARTYAIENABLED(int, int);
-    int CLEARAMBIENTDIALOGS(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066AC60
 int ScriptCommand::ISPARTYAIENABLED(int, int)

@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* object);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class GameObject {
 public:
@@ -21,10 +15,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETCOMMANDRESULT(int, int);
-};
+
 
 // FUNCTION: 0x0065C0B0
 int ScriptCommand::SETCOMMANDRESULT(int, int)

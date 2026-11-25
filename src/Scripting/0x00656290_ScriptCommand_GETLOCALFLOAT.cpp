@@ -1,3 +1,6 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
 
@@ -15,10 +18,7 @@ namespace Stub {
 void* GetDword_0x0();
 }
 
-class ScriptVariableTable {
-public:
-    float ForScript_GetLocalFloat(void* key);
-};
+
 
 class GameObject {
 public:
@@ -38,22 +38,9 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushFloat(float value);
-    void* GetDword_0x0();
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETLOCALFLOAT(int, int);
-};
+
 
 // FUNCTION: 0x00656290
 int ScriptCommand::GETLOCALFLOAT(int, int)

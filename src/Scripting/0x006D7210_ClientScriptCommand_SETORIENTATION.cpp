@@ -1,12 +1,10 @@
+#include "ClientScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPopInteger(int* v);
-    int StackPopVector(float* v);
-};
+
 
 class CCArea;
 class MovementPath;
@@ -46,14 +44,9 @@ __declspec(align(16)) struct Vector3 {
     float x, y, z, w;
     static Vector3* Normalized(Vector3* out, const Vector3* v);
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int SETORIENTATION(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D7210
 int ClientScriptCommand::SETORIENTATION(int commandId, int argumentCount)

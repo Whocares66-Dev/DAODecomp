@@ -1,15 +1,8 @@
+#include "CVirtualMachine.h"
 // Candidate for 0x00A2DE20 CVirtualMachine::PushScript.
 
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
-class CVirtualMachine
-{
-public:
-    int pad0[0x64 / 4];
-    int nestingLevel;
-    CVirtualMachineScript scripts[10];
-    int LoadScript(ECBase::ECString* path);
-    int PushScript(CVirtualMachineScript* scriptState);
-};
+
 
 // FUNCTION: 0x00A2DE20
 int CVirtualMachine::PushScript(CVirtualMachineScript* scriptState)

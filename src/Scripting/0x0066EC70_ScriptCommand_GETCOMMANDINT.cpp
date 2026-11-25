@@ -1,28 +1,17 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-    int StackPopInteger(unsigned int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETCOMMANDINT(int, int);
-};
 
 // FUNCTION: 0x0066EC70
 int ScriptCommand::GETCOMMANDINT(int, int)
 {
     int value = 0;
     int cmd = 0;
-    unsigned int idx = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, &cmd) == 0)
+    int idx = 0;
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return -639;

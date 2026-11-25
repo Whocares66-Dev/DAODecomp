@@ -1,11 +1,6 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class WorldTimer;
 
@@ -20,10 +15,7 @@ extern CClientExoApp* g_clientExoApp;
 
 DWORD FUN_0041E870();
 
-class ClientScriptCommand {
-public:
-    int GETTIME(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D5CB0
 int ClientScriptCommand::GETTIME(int commandId, int argumentCount)

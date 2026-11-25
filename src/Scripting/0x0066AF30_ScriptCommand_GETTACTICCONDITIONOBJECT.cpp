@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -12,19 +14,7 @@ public:
     static void* __cdecl EntryOf(int id, int index);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-    int StackPushObject(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETTACTICCONDITIONOBJECT(int, int);
-};
 
 // FUNCTION: 0x0066AF30
 int ScriptCommand::GETTACTICCONDITIONOBJECT(int, int)

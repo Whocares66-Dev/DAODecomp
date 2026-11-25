@@ -1,3 +1,5 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #undef small
 // Supply the matched CDataArrays setters missing from this header.
@@ -20,20 +22,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopInteger(int* out);
-    int StackPopFloat(float* out);
-    int StackPushEngineStructure(int type, Command* command);
-};
 
-extern CVirtualMachine* g_VirtualMachine;
-
-class ClientScriptCommand {
-public:
-    int COMMANDMOVETOOBJECT(int commandId, int argumentCount);
-};
 
 struct MoveCommand { Command* value; };
 __forceinline MoveCommand EmptyMoveCommand() { return MoveCommand(); }

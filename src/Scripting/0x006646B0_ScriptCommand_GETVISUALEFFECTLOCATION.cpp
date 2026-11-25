@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "SmartData/Attribute.h"
 #include <xmmintrin.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
@@ -30,12 +31,7 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETVISUALEFFECTLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006646B0
 int ScriptCommand::GETVISUALEFFECTLOCATION(int, int)

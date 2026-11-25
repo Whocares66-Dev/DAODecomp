@@ -1,9 +1,8 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-};
+
 
 class CCCreature {
 public:
@@ -14,20 +13,15 @@ class CClientExoApp {
 public:
     CCCreature* GetCreatureById(void* id);
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int CLEARPERCEPTIONLIST(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D6AB0
 int ClientScriptCommand::CLEARPERCEPTIONLIST(int commandId, int argumentCount)
 {
     void* obj;
-    int r = g_VirtualMachine->StackPopObject(&obj);
+    int r = g_VirtualMachine->StackPopObject((int *)&obj);
     if (r == 0)
         return -0x27f;
     CCCreature* c = g_clientExoApp->GetCreatureById(obj);

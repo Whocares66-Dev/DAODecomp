@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CEquipState {
@@ -36,25 +38,14 @@ class CClientExoApp {
 public:
     CClientCreature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopObject(unsigned int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETCANCHANGEEQUIPMENT(int, int);
-};
+
 
 // FUNCTION: 0x00665C80
 int ScriptCommand::SETCANCHANGEEQUIPMENT(int, int)
 {
-    unsigned int obj;
+    int obj;
     int flag;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;

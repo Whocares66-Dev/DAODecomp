@@ -1,20 +1,10 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 int __stdcall GetCreatureProperty(float* value);
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETCREATUREATTRIBUTE(int, int);
-    int unk0;
-    int mode;
-};
 
 // FUNCTION: 0x0066D0A0
 int ScriptCommand::GETCREATUREATTRIBUTE(int, int)

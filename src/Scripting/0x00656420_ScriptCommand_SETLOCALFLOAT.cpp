@@ -1,12 +1,12 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
 #include "Stub.h"
 
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalFloat(const void* key, float value, int create, bool flag);
-};
+
 
 class GameObject {
 public:
@@ -22,26 +22,15 @@ public:
     unsigned char type;
 };
 
-class CVirtualMachine {
-public:
-    void* GetDword_0x0();
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopFloat(float* out);
-};
+
 
 class CClientExoApp {
 public:
     GameObject* GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALFLOAT(int, int);
-};
+
 
 // FUNCTION: 0x00656420
 int ScriptCommand::SETLOCALFLOAT(int, int)
@@ -73,7 +62,7 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
         }
         if (backend != 0) {
             reinterpret_cast<ScriptVariableKey*>(locals.key)->ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &locals.name, 1);
-            backend->ForScript_SetLocalFloat(&locals.key, value, 0, true);
+            backend->ForScript_SetLocalFloat((const ScriptVariableKey *)&locals.key, value, 0, true);
         }
     }
     return 0;

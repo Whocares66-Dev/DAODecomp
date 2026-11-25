@@ -1,22 +1,14 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "SoundManager.h"
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class MusicController {
 public:
     void SetIntensity(float state, float delay);
 };
 
-class ScriptCommand {
-public:
-    int MUSIC_SETINTENSITY(int, int);
-};
+
 
 // FUNCTION: 0x0065D070
 int ScriptCommand::MUSIC_SETINTENSITY(int, int)

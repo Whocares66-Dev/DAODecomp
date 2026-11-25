@@ -1,51 +1,19 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } storage;
-    int size;
-    unsigned capacity;
-    wstring();
-    ~wstring();
-    const wchar_t* c_str() const {
-        const wchar_t* p = storage.ptr;
-        if (capacity < 8)
-            p = storage.buf;
-        return p;
-    }
-};
-}
 
-namespace ECBase {
-namespace ECString {
-void __cdecl Format(void* dest, const wchar_t* format, ...);
-}
-}
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-    int StackPushString(std::wstring* s);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int FLOATTOSTRING(int, int);
-};
+
 
 // FUNCTION: 0x00669100
 int ScriptCommand::FLOATTOSTRING(int, int)
 {
-    std::wstring fmt;
-    std::wstring out;
+    ECBase::ECString fmt;
+    ECBase::ECString out;
     float f;
     int width;
     int prec;

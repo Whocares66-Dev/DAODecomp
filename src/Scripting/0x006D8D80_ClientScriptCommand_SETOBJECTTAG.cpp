@@ -1,3 +1,5 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
@@ -25,20 +27,9 @@ public:
     CCModule* GetModule();
     CGameObject* GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int SETOBJECTTAG(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D8D80
 int ClientScriptCommand::SETOBJECTTAG(int commandId, int argumentCount)
@@ -47,7 +38,7 @@ int ClientScriptCommand::SETOBJECTTAG(int commandId, int argumentCount)
     std::wstring tag;
     if (g_VirtualMachine->StackPopObject(&objId) == 0)
         return -0x27f;
-    if (g_VirtualMachine->StackPopString(&tag) == 0)
+    if (g_VirtualMachine->StackPopString((ECBase::ECString *)&tag) == 0)
         return -0x27f;
     CCModule* module = g_clientExoApp->GetModule();
     CGameObject* obj = g_clientExoApp->GetGameObjectById(objId);

@@ -1,11 +1,9 @@
+#include "ScriptVariableTable.h"
 #include <xmmintrin.h>
 
 void* operator new(unsigned int size);
 
-class ScriptVariableTable {
-public:
-    void* FindOrCreateVariable(void* name, int type, int create);
-};
+
 
 __declspec(align(16)) struct ScriptLoc {
     union { __m128 v0; float f0[4]; };

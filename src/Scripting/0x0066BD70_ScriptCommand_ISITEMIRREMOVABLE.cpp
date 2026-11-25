@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* id);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -17,15 +11,12 @@ extern CClientExoApp* g_clientExoApp;
 
 #include "Stub.h"
 
-class ScriptCommand {
-public:
-    int ISITEMIRREMOVABLE(int, int);
-};
+
 
 // FUNCTION: 0x0066BD70
 int ScriptCommand::ISITEMIRREMOVABLE(int, int)
 {
-    unsigned int id;
+    int id;
     unsigned int result = 0;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;

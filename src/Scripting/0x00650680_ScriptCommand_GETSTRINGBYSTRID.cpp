@@ -1,20 +1,10 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include <LocString.h>
 
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETSTRINGBYSTRID(int, int);
-};
 
 // FUNCTION: 0x00650680
 int ScriptCommand::GETSTRINGBYSTRID(int, int)

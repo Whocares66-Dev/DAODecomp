@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 __declspec(align(16)) class Vector3 {
@@ -10,14 +12,6 @@ public:
     static float ToAngle(const Vector3& v);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 
 #include "Stub.h"
 
@@ -26,16 +20,13 @@ struct EngineStructure {
     Vector3 pos;
 };
 
-class ScriptCommand {
-public:
-    int GETFACINGFROMLOCATION(int, int);
-};
+
 
 // FUNCTION: 0x0065B630
 int ScriptCommand::GETFACINGFROMLOCATION(int, int)
 {
     EngineStructure* obj;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (int*)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&obj) == 0)
         return 0xfffffd81;
     Vector3 tmp;
     tmp.x = obj->pos.x;

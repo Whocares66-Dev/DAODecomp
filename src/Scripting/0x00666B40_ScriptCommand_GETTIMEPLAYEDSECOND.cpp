@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCPlayer {
@@ -13,17 +15,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETTIMEPLAYEDSECOND(int, int);
-};
 
 // FUNCTION: 0x00666B40
 int ScriptCommand::GETTIMEPLAYEDSECOND(int, int)

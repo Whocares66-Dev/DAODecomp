@@ -1,21 +1,11 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CClientVirtualMachineCommands.h"  // verified class header (tools/adopt.py)
 
 
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 
-
-class ClientScriptCommand {
-public:
-    int PRINTTOLOG(int commandId, int argumentCount);
-};
 
 // FUNCTION: 0x006D99F0
 int ClientScriptCommand::PRINTTOLOG(int commandId, int argumentCount)

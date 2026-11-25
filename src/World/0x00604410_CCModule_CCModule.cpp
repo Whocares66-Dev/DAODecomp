@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "CGameObject.h"
 #include <intrin.h>
 #define _interlockedbittestandset sdk_bittestandset
@@ -28,7 +29,7 @@ extern unsigned char DAT_00B593FA;
 __declspec(align(16)) struct align16 { float x,y,z,w; };
 
 namespace Gff4 { class BlockRef { public: void* a; int offset; int unk; __declspec(noalias) unsigned GetRawDword(int, const unsigned&); }; }
-class ScriptVariableTable { int p[53]; public: ScriptVariableTable(); ~ScriptVariableTable(); };
+
 class ModuleTimer : public ObjectTimer { public: ModuleTimer(); };
 class WorldMap { int p[65]; public: WorldMap(); };
 class Journal { int p[123]; public: Journal(); };

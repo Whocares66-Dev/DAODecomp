@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 // best attempt, score 170 (0 = match), GPT-6.1 Terra (Codex): Best score 170, first difference +0x08; baseline score 697 first difference +0x49: null area branch merges into first case epilogue instead of last, shifting jump table. Tried case breaks versus returns, default placement, rotated case ordering, goto and alternative null returns; floating comparison caused score improvement but altered initial frame and added comparison. Suspect compiler control-flow tail merging; original switch case bodies otherwise align.
@@ -40,12 +41,7 @@ public:
     CCArea* GetControlledArea();
 };
 
-class ScriptCommand {
-public:
-    int SETATMOSPHERE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00664A10
 int ScriptCommand::SETATMOSPHERE(int, int)

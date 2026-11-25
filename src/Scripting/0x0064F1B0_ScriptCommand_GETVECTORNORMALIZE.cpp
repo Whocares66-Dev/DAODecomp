@@ -1,3 +1,6 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -14,18 +17,7 @@ public:
     float x, y, z;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopVector(float* v);
-    int StackPushVector(float* v);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETVECTORNORMALIZE(int, int);
-};
 
 // FUNCTION: 0x0064F1B0
 int ScriptCommand::GETVECTORNORMALIZE(int, int)

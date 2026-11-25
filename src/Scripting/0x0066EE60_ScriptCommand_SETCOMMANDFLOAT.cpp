@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
@@ -8,35 +10,8 @@ public:
     CDataArrays* data;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int, EngineStructure**);
-    int StackPopFloat(float*);
-    int StackPopInteger(int*);
-    int StackPushEngineStructure(int, EngineStructure*);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int SETCONTROLLABLE(int, int);
-    int SETROAMRADIUS(int, int);
-    int GETITEMMATERIALPROGRESSION(int, int);
-    int GETPREVIOUSCOMMAND(int, int);
-    int GETBASEITEMTYPE(int, int);
-    int GETCURRENTCOMMAND(int, int);
-    int CLEARAMBIENTDIALOGS(int, int);
-    int GETCOMMANDBYINDEX(int, int);
-    int SETWORLDMAPLOCATIONSTATUS(int, int);
-    int PLAYOVERLAYANIMATION(int, int);
-    int SETEVENTINTEGER(int, int);
-    int SETCOMMANDFLOAT(int, int);
-    int unk0;
-    int mode;
-};
 
 // FUNCTION: 0x0066EE60
 int ScriptCommand::SETCOMMANDFLOAT(int, int)
@@ -47,7 +22,7 @@ int ScriptCommand::SETCOMMANDFLOAT(int, int)
     f = 0.0f;
     cs = 0;
     idx = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, &cs) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cs) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
         return -639;

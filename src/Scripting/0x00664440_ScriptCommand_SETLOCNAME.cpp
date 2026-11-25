@@ -1,15 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include <LocString.h>
-
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -18,15 +11,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCNAME(int, int);
-};
+
 
 // FUNCTION: 0x00664440
 int ScriptCommand::SETLOCNAME(int, int)
 {
-    unsigned int objectId = 0xffffffff;
+    int objectId = 0xffffffff;
     int stringId;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;

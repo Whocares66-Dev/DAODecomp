@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 // Candidate for 0x00702FE0 ScriptBackend::ForScript_GetLocalLocation.
 
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
@@ -9,10 +10,7 @@ struct ScriptLocValue {
     int unk20;
 };
 
-class ScriptVariableTable {
-public:
-    void* FindVariable(const void* key, unsigned char variableType);
-};
+
 
 class ScriptBackend {
 public:
@@ -23,7 +21,7 @@ public:
 // FUNCTION: 0x00702FE0
 void* ScriptBackend::ForScript_GetLocalLocation(const void* key)
 {
-    void* v = ((ScriptVariableTable*)this)->FindVariable(key, 5);
+    void* v = ((ScriptVariableTable*)this)->FindVariable((ScriptVariableKey *)key, 5);
     if (v != 0) {
         CScriptLocation* result = (CScriptLocation*)operator new(sizeof(CScriptLocation));
         if (result) {

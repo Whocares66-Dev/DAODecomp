@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 struct GuiSystem;
 namespace Messages {
@@ -13,12 +14,7 @@ extern CClientExoApp* g_clientExoApp;
 
 static __forceinline GuiSystem* GetGui() { return g_clientExoApp->guiSystem; }
 
-class ScriptCommand {
-public:
-    int SHOWCHAMPIONSHIPSCOREBOARDGUI(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // Integer-aligned storage preserves the original stack allocation with this compiler.
 class LocalWString {

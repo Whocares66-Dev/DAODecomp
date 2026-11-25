@@ -1,18 +1,14 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushInteger(int value);
-};
+
 
 class GameObject;
 class CClientExoApp {
 public:
     GameObject* GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class GameObject {
@@ -41,10 +37,7 @@ public:
     unsigned char type;
 };
 
-class ScriptCommand {
-public:
-    int ISOBJECTVALID(int, int);
-};
+
 
 // FUNCTION: 0x006593C0
 int ScriptCommand::ISOBJECTVALID(int, int)

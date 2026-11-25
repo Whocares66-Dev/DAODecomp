@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 // CRules.h omits the nonvirtual lookup defined at 0x004E0590.
 #define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
@@ -5,23 +7,9 @@
 #undef LoadEnvironmentTables
 #include "C2DASource.h"
 #include "StdWString.h"
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(ECBase::ECString* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CRules* g_rules;
 
-class ScriptCommand {
-public:
-    int GETM2DAROWS(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006549D0
 int ScriptCommand::GETM2DAROWS(int, int argc)

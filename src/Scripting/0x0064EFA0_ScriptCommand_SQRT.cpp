@@ -1,18 +1,9 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* value);
-    int StackPushFloat(float value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int SQRT(int, int);
-};
 
 // FUNCTION: 0x0064EFA0
 int ScriptCommand::SQRT(int, int)

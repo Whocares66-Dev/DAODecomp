@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* obj);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
@@ -12,19 +10,14 @@ public:
 };
 
 #include "Stub.h"
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISITEMINDESTRUCTIBLE(int, int);
-};
+
 
 // FUNCTION: 0x0066BDE0
 int ScriptCommand::ISITEMINDESTRUCTIBLE(int, int)
 {
-    unsigned int obj;
+    int obj;
     unsigned int result = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;

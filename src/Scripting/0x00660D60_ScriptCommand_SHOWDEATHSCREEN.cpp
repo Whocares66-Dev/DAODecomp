@@ -1,16 +1,11 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
 public:
     void ForScript_ShowDeathScreen(bool show);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class GameModeController {
 public:
@@ -26,10 +21,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SHOWDEATHSCREEN(int, int);
-};
+
 
 // FUNCTION: 0x00660D60
 int ScriptCommand::SHOWDEATHSCREEN(int, int)

@@ -1,23 +1,18 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+
 
 class PlotManager {
 public:
-    std::wstring GetPlotResRef(const std::wstring& plotGuid);
+    ECBase::ECString GetPlotResRef(const ECBase::ECString& plotGuid);
 };
 
 class Journal {
 public:
-    void SetStoryPlot(std::wstring w0);
+    void SetStoryPlot(ECBase::ECString w0);
 };
 
 class CCParty {
@@ -31,24 +26,14 @@ public:
     CCParty* GetParty();
     Journal* GetJournal();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopString(std::wstring* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETSTORYPLOT(int, int);
-};
+
 
 // FUNCTION: 0x00663DA0
 int ScriptCommand::SETSTORYPLOT(int, int)
 {
-    std::wstring s;
+    ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return -639;
     CCParty* party = g_clientExoApp->GetParty();

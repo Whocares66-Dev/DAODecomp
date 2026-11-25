@@ -1,11 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -15,10 +10,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int DIALOGISAMBIENT(int, int);
-};
+
 
 // FUNCTION: 0x0065DC00
 int ScriptCommand::DIALOGISAMBIENT(int, int)

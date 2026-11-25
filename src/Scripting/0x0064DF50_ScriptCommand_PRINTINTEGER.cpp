@@ -1,16 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int PRINTINTEGER(int, int);
-};
 
 // FUNCTION: 0x0064DF50
 int ScriptCommand::PRINTINTEGER(int, int)

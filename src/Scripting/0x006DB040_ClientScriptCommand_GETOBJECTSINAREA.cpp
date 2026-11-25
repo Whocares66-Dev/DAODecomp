@@ -1,3 +1,5 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -18,26 +20,14 @@ public:
     CCAreaOfEffectObject* GetAreaOfEffectObjectById(unsigned int id);
     CCModule* GetModule();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushArray(const ScriptArray* array);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETOBJECTSINAREA(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006DB040
 int ClientScriptCommand::GETOBJECTSINAREA(int commandId, int argumentCount)
 {
-    unsigned int areaId;
+    int areaId;
     if (g_VirtualMachine->StackPopObject(&areaId) == 0)
         return -0x27f;
     ECBase::ECDynArray<unsigned int>* target = 0;

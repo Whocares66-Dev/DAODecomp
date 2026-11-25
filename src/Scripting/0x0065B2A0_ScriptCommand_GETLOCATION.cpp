@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -7,14 +9,6 @@
 // The original releases the location through this out-of-line cleanup routine.
 extern "C" void __fastcall FUN_005BDCF0(CScriptLocation* location);
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPushEngineStructure(int, void*);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class CClientExoApp {
 public:
     CGameObject* GetObjectById(unsigned int id);
@@ -22,17 +16,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065B2A0
 int ScriptCommand::GETLOCATION(int, int)
 {
-    unsigned int id;
+    int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     CScriptLocation* loc = new CScriptLocation();

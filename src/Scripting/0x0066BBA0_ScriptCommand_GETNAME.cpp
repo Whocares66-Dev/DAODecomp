@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include <LocString.h>
@@ -16,20 +18,9 @@ public:
     unsigned int GetAreaById(unsigned int id);
     unsigned int GetModuleById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETNAME(int, int);
-};
+
 
 // FUNCTION: 0x0066BBA0
 int ScriptCommand::GETNAME(int, int)

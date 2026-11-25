@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"  // verified class header (tools/adopt.py)
 #include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
 
@@ -8,18 +10,7 @@ public:
 };
 }
 
-class CVirtualMachine {
-public:
-    int StackPopValue(ScriptStackValue* v);
-    int StackPushInteger(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETARRAYSIZE(int, int);
-};
 
 // FUNCTION: 0x006608F0
 int ScriptCommand::GETARRAYSIZE(int, int)

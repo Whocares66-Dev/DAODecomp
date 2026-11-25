@@ -1,11 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 #include "Stub.h"
 
@@ -18,10 +13,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int TOGGLEGAMEPAUSE(int, int);
-};
+
 
 // FUNCTION: 0x0066A7A0
 int ScriptCommand::TOGGLEGAMEPAUSE(int, int)

@@ -1,24 +1,6 @@
-// Candidate for 0x00A2F3C0 CVirtualMachine::StackPopInteger.
+#include "CVirtualMachine.h"
 
-class CVirtualMachineStack
-{
-public:
-    int pad0[3];
-    int* types;
-    int* values;
-    int GetDword_0x0();
-    void Truncate(int index);
-};
-
-class CVirtualMachine
-{
-public:
-    int pad0[0x1738 / 4];
-    CVirtualMachineStack stack;
-    int StackPopInteger(int* out);
-};
-
-__declspec(noinline) int CVirtualMachineStack::GetDword_0x0() { return pad0[0]; }
+__declspec(noinline) int CVirtualMachineStack::GetDword_0x0() { return sp; }
 
 // FUNCTION: 0x00A2F3C0
 int CVirtualMachine::StackPopInteger(int* out)
@@ -28,7 +10,7 @@ int CVirtualMachine::StackPopInteger(int* out)
         return 0;
     }
     --n;
-    if (stack.types[n] != 3) {
+    if (stack.tags[n] != 3) {
         return 0;
     }
     *out = stack.values[n];

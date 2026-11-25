@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -27,7 +28,7 @@ public:
 };
 }
 
-class CVirtualMachine { public: char pad[0x1968]; CVirtualMachineCmdImplementer* implementer; };
+
 
 // FUNCTION: 0x00A2F840
 int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, unsigned int elementIndex, int sizeInCells)

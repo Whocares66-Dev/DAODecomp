@@ -1,12 +1,6 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class TacticSub {
 public:
@@ -81,10 +75,7 @@ public:
     static void* __cdecl EntryOf(int id, int index);
 };
 
-class ClientScriptCommand {
-public:
-    int SETTACTICENTRY(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D7CB0
 int ClientScriptCommand::SETTACTICENTRY(int commandId, int argumentCount)

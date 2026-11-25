@@ -1,13 +1,7 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "BuyDownloadMessage.h"
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class OnlineFeatures {
 public:
@@ -25,12 +19,7 @@ namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
 
-class ScriptCommand {
-public:
-    int BUYDOWNLOAD(int, int);
-    int unk0;
-    int mode;
-};
+
 
 
 // FUNCTION: 0x00666B80

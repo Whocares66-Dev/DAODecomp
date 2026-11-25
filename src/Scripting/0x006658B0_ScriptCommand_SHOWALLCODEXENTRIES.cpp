@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 // Candidate for 0x006658B0 ScriptCommand::SHOWALLCODEXENTRIES.
 
 class PlotManager {
@@ -18,10 +19,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SHOWALLCODEXENTRIES(int, int);
-};
+
 
 // FUNCTION: 0x006658B0
 int ScriptCommand::SHOWALLCODEXENTRIES(int, int)

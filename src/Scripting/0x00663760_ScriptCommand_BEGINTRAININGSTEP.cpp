@@ -1,9 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
+
 
 class TutorialControl {
 public:
@@ -20,16 +19,9 @@ class CClientExoApp {
 public:
     CCModule* GetModule();
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int BEGINTRAININGSTEP(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00663760
 int ScriptCommand::BEGINTRAININGSTEP(int, int argc)
