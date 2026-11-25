@@ -183,8 +183,7 @@ class GASSuperObject : public GASObject
     GASObjectInterface* RealThis;
     GASFunctionRef Constructor;
     public:
-    GASSuperObject(GASObject* superProtoArg, GASObjectInterface* _thisArg, const GASFunctionRef& ctorArg) :
-    SuperProto(superProtoArg), RealThis(_thisArg), Constructor(ctorArg) { pProto = superProtoArg; }
+    GASSuperObject(GASObject* superProtoArg, GASObjectInterface* _thisArg, const GASFunctionRef& ctorArg);
 
     virtual bool SetMember(GASEnvironment* envArg, const GASString& nameArg, const GASValue& valArg, const GASPropFlags& flagsArg = GASPropFlags())
     {

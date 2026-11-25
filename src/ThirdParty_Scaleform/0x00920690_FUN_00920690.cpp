@@ -1,13 +1,9 @@
-// Candidate for 0x00920690 FUN_00920690. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
-
-class GASObject {
-public:
-    virtual bool vfunction4(int, const void*);
-};
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxAction.h"
+#include "gfx/GFxObject.h"
 
 // FUNCTION: 0x00920690
-bool GASObject::vfunction4(int, const void* p2)
+bool GASObject::DoesImplement(GASEnvironment*, const GASObject* rototypeArg) const
 {
-    return this == p2;
+    return this == rototypeArg;
 }

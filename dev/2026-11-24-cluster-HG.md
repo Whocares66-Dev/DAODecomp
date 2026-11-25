@@ -191,3 +191,26 @@ HG3 function-object layouts from the exe (read from the matched constructors/des
   that settled too.
 Conclusion: HG3 as briefed is a layer-by-layer rewrite (function objects, strings, GASFnCall, environment members) of gfx/ plus deletion of the
 unchecked text that goes through the old shapes; stopped here after the interface step.
+
+HG3 progress (measured on the 132 units that include gfx/ headers plus every unit converted: 698/701 MATCH, same 3 as before, nothing lost)
+- Correction to the earlier string-buffer note: GASAsFunctionObject +0x30/+0x34 is a GWeakPtr<GFxMovieRoot> (proxy, object), +0x38 a
+  GPtr<GFxCharacterHandle>, and the +0x54 member is a garray_cc<ArgSpec> whose default value (the register word and the empty-string builtin at +0x60/+0x64) occupies the
+  tail. No string buffer difference is involved.
+- gfx/ now has the game's GASFunctionObject (abstract, 0x30), GASCFunctionObject (+0x30 function), GASAsFunctionObject (0x6C), the 23-slot
+  GASObjectInterface, the 139 string builtins, the object type numbering (Video at 5, VideoASObject 14, StyleSheet 31, NetConnection 32,
+  NetStream 33, Date 34, AsBroadcaster 35) and the exe's GASFnCall (already 0x24, same layout). `Def`, GASAsFunctionDef/GASCFunctionDef users and the
+  unchecked interpreter loop (GASActionBuffer::Execute, ProcessDeclDict) were removed from GFxAction_unit.cpp.
+- Matched on the real classes (units rewritten, no private copies): 0x009817E0, 0x00981860, 0x00981890, 0x00981920 (function-object constructors),
+  0x009206B0, 0x00980B60, 0x00980B70, 0x00981090 (CFunction IsNull/GetEnvironment/operator==/Invoke), 0x00981020 (GASSuperObject::ResetAltProto),
+  0x00939C30 (GASSuperObject ctor), 0x00981970, 0x009811A0, 0x00981AA0 (As ctor, GetEnvironment, CreateNewObject), 0x00981490 (AddFrameBarrier),
+  0x009814D0 (CallPush), 0x0099AE00 (GASObject::GetValue), 0x00980DE0 (ToFunction), 0x00920690 (DoesImplement).
+- Method that works: write the member out of line in a unit with `// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS` (the
+  Scaleform build has no /EHsc: that removes the unwind tables, so no throw() hacks are needed there), and move an in-class inline body to the unit when the exe
+  has it out of line.
+- Not matched yet: 0x00981120 (GASAsFunctionObject::GetTargetCharacter): the exe inlines GWeakPtr's conversion; cl 14.00 refuses __forceinline on
+  that conversion operator (C4714), so the real form needs another spelling. 0x00981AE0 (As dtor): the exe's body has no vptr stores and the inline garray_cc
+  destructor; ours keeps the stores. 0x00981B70 (As Invoke): dev/2026-11-24-HG3-981B70-draft.cpp.txt is the whole function on the real classes, compiles
+  to 2386 bytes against the original's 2541 with the same call structure; what is left is register/stack allocation (the old private unit steered it with a
+  struct of temporaries). The old private-copy unit stays on master until that matches.
+- Not started: sprite Level (+0x1A8), SuppressActionErrors (+0xE8), the Set__proto__/Get__constructor__ signatures (env instead of string context), the unit
+  conversions beyond these, the root-header switches.

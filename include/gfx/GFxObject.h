@@ -19,7 +19,7 @@ class GASObjectCtorFunction;
 class GASFunctionObject;
 class GASCFunctionObject;
 class GASAsFunctionObject;
-class GFxMovieDefImpl;
+class GFxMovieRoot;
 class GFxCharacterHandle;
 class GASActionBuffer;
 class GASFunctionProto;
@@ -130,7 +130,8 @@ class GASObjectInterface
         Object_ASCharacter_Begin = Object_Sprite,
         Object_Button,
         Object_TextField,
-        Object_ASCharacter_End = Object_TextField,
+        Object_Video,
+        Object_ASCharacter_End = Object_Video,
 
         Object_ASObject,
         Object_ASObject_Begin = Object_ASObject,
@@ -141,6 +142,7 @@ class GASObjectInterface
         Object_MovieClipObject,
         Object_ButtonASObject,
         Object_TextFieldASObject,
+        Object_VideoASObject,
         Object_Matrix,
         Object_Point,
         Object_Rectangle,
@@ -157,8 +159,12 @@ class GASObjectInterface
         Object_XML,
         Object_XMLNode,
         Object_TextFormat,
+        Object_StyleSheet,
+        Object_NetConnection,
+        Object_NetStream,
         Object_Date,
-        Object_ASObject_End = Object_TextFormat
+        Object_ASObject_End = Object_Date,
+        Object_AsBroadcaster
     };
 
     virtual const char* GetTextValue(GASEnvironment* envArg = 0) const { GUNUSED(envArg); return 0; }
@@ -341,7 +347,7 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
     virtual GASValue GetValue() const;
 
     virtual bool InstanceOf(GASEnvironment* penv, const GASObject* prototype, bool inclInterfaces = true) const;
-    virtual bool DoesImplement(GASEnvironment*, const GASObject* rototypeArg) const { return this == rototypeArg; }
+    virtual bool DoesImplement(GASEnvironment*, const GASObject* rototypeArg) const;
 
     virtual bool Watch(GASStringContext *psc, const GASString& prop, const GASFunctionRef& callback, const GASValue& userData);
     virtual bool Unwatch(GASStringContext *psc, const GASString& prop);
@@ -400,31 +406,33 @@ class GASAsFunctionObject : public GASFunctionObject
     {
         int Register;
         GASString Name;
+
+        ArgSpec(int rArg, const GASString &nArg) : Register(rArg), Name(nArg) { }
+        ArgSpec(const ArgSpec& sArg) : Register(sArg.Register), Name(sArg.Name) { }
     };
 
-    GWeakPtr<GFxMovieDefImpl> pMovieDef;
+    GWeakPtr<GFxMovieRoot> pRoot;
     GPtr<GFxCharacterHandle> TargetHandle;
     GPtr<GASActionBuffer> pActionBuffer;
     GTL::garray<GASWithStackEntry> WithStack;
     int StartPc;
     int Length;
     GTL::garray_cc<ArgSpec> Args;
-    void* pContextData;
-    GASString FileName;
     UInt16 Function2Flags;
     UByte ExecType;
     UByte LocalRegisterCount;
     public:
     GASAsFunctionObject(GASEnvironment* penv, GASActionBuffer* ab, int start, int length,
-    const GTL::garray<GASWithStackEntry>& withStack, int execType);
-    virtual ~GASAsFunctionObject();
+    const GTL::garray<GASWithStackEntry>& withStack, int execType) throw();
+    virtual ~GASAsFunctionObject() throw();
 
-    virtual GASEnvironment* GetEnvironment(const GASFnCall& fn, GPtr<GFxASCharacter>* ptargetCh);
+    virtual GASEnvironment* GetEnvironment(const GASFnCall& fn, GPtr<GFxASCharacter>* ptargetCh) throw();
     virtual void Invoke(const GASFnCall& fn, GASLocalFrame* localFrame, const char* pmethodName = 0) throw();
     virtual bool IsNull() const { return false; }
     virtual bool operator== (const GASFunctionObject& f) const { return false; }
     virtual bool IsAsFunction() const { return true; }
-    virtual GASObject* CreateNewObject(GASStringContext*) const;
+    virtual GASObject* CreateNewObject(GASStringContext*) const throw();
+    GFxASCharacter* GetTargetCharacter() throw();
     virtual int GetNumArgs() const { return (int)Args.size(); }
 };
 
