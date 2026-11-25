@@ -987,10 +987,14 @@ def main():
         files = files[:a.limit]
 
     def one(f):
-        try:
-            return f, absorb(f, a.dry_run, a.keep_dir, a.force)
-        except Exception as e:  # noqa
-            return f, ('error', repr(e))
+        err = ''
+        for attempt in range(2):  # one retry on an unexpected exception
+            try:
+                return f, absorb(f, a.dry_run, a.keep_dir, a.force)
+            except Exception as e:  # noqa
+                import traceback
+                err = repr(e) + ' @ ' + ' | '.join(l.strip() for l in traceback.format_exc().splitlines()[-6:-1])
+        return f, ('error', err)
     with ThreadPoolExecutor(a.jobs) as ex:
         res = dict(ex.map(one, files))
     for f, (st, why) in res.items():
