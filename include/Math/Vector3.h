@@ -39,6 +39,7 @@ struct Vector3 {
     void* FromHomogeneous(void* v);                                        // 0x004CB4D0
     void* FromVector4Homogeneous(void* v);                                 // 0x004D45A0
     static void* DivideScalar(void* out, void* v, float s);                // 0x004D47E0
+    static void* Scale3(void* out, const float* v, float s);               // 0x008D8B00
     static void FromSpherical(void* out, float r, float a, float b);       // 0x004D4990
     static void* FromSphericalVector(void* out, void* v);                  // 0x004D4A10
     static Vector3 __cdecl ToSpherical(const Vector3* v);                  // 0x004D4A40
