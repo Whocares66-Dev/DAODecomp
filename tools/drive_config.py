@@ -217,7 +217,7 @@ def validate(key, value, default):
 
 
 def check_hosts(values):
-    hosts = set(values['hosts']) | {'local'}
+    hosts = set(values.get('hosts', DEFAULT_HOSTS)) | {'local'}
     for group in values['tiers'].split(','):
         for member in group.split('|'):
             if resolve(member).host not in hosts:
