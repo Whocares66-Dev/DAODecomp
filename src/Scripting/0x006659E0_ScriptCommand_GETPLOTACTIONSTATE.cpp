@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class ArmyControl {
@@ -15,20 +17,9 @@ class CClientExoApp {
 public:
     CCModule* GetModule();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPLOTACTIONSTATE(int, int);
-};
+
 
 // FUNCTION: 0x006659E0
 int ScriptCommand::GETPLOTACTIONSTATE(int, int)

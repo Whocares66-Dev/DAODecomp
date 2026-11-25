@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
 
@@ -12,27 +14,14 @@ public:
     CCItem* GetItemById(unsigned int id);
     CCCreature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVEITEMPROPERTY(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00665370
 int ScriptCommand::REMOVEITEMPROPERTY(int, int)
 {
-    unsigned int objectId = 0xffffffff;
+    int objectId = 0xffffffff;
     int propertyId = 0;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;

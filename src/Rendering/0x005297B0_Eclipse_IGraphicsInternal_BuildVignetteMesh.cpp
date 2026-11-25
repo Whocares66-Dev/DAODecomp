@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include <stddef.h>
 #include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
@@ -5,7 +6,6 @@ namespace GraphicsStructures {
 unsigned int __cdecl GetVertexStride(void*);
 }
 struct Stream { void* buffer; int a,b; unsigned stride; };
-namespace std { template<class T> class vector { public: int allocator; T* first; T* last; T* end; vector(unsigned); void push_back(const T&); void _Tidy() throw(); ~vector() { _Tidy(); } }; }
 namespace Graphics {
 class GraphicsDriver { public:
 virtual void vf0();
@@ -32,12 +32,12 @@ virtual void vf20();
 virtual void* CreateVertexBuffer(void*, int, int, int, int, int);
 virtual void* CreateIndexBuffer(void*, int, int, int);
 virtual void vf23();
-virtual void* CreateMesh(void*, std::vector<Stream>*, int,int,int,int,int,GraphicsStructures::VertexElement*,int,int,int);
+virtual void* CreateMesh(void*, ECBase::ECDynArray<Stream>*, int,int,int,int,int,GraphicsStructures::VertexElement*,int,int,int);
 virtual void vf25();
 virtual void vf26();
 virtual void DestroyMesh(void*);
 }; }
-namespace Eclipse { class IGraphicsInternal { public: char pad0[0xb4]; Graphics::GraphicsDriver* directDriver; char padB8[8]; Graphics::GraphicsDriver* submitDriver; char padC4[0x4c]; void* vignetteMesh; void BuildVignetteMesh(); }; }
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x005297B0
 void Eclipse::IGraphicsInternal::BuildVignetteMesh() {
  if (vignetteMesh) submitDriver->DestroyMesh(vignetteMesh);
@@ -97,7 +97,7 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh() {
  unsigned short indices[12] = {0,1,2,2,1,3,4,5,6,6,5,7};
  void* ib=directDriver->CreateIndexBuffer(indices,24,2,0);
  Stream stream; stream.a=0; stream.b=0; stream.stride=GraphicsStructures::GetVertexStride(elements); stream.buffer=vb;
- std::vector<Stream> streams(0); streams.push_back(stream);
+ ECBase::ECDynArray<Stream> streams(0); streams.push_back(stream);
  vignetteMesh=directDriver->CreateMesh(ib,&streams,12,0,0,0,0,elements,8,0,0);
 }
 

@@ -13,10 +13,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameMode {
-public:
-    static void ProcessGUIRequest();
-};
+#include "GameMode.h"
 
 // FUNCTION: 0x006949A0
 void GameMode::ProcessGUIRequest()

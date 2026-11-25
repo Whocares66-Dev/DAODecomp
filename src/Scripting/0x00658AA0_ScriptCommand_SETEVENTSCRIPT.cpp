@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
@@ -20,24 +22,15 @@ public:
     unsigned char kind;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopResource(ECBase::ECString* value);
-};
+
 
 class CClientExoApp {
 public:
     GameObject* GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETEVENTSCRIPT(int, int);
-};
+
 
 struct ObjectId { int value; ObjectId() {} };
 

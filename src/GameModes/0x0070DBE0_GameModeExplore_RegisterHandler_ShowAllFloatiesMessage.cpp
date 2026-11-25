@@ -21,7 +21,7 @@ public:
     static ClassInfo s_classInfo;
     struct GetClassInfo { static unsigned s_guard; };
 };
-class GameMode { public: static void* StaticClassInfo(); };
+#include "GameMode.h"
 
 // FUNCTION: 0x0070DBE0
 void GameModeExplore::RegisterHandler_ShowAllFloatiesMessage() {

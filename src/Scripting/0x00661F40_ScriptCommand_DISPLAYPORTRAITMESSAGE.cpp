@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 #include "GUI/InvokeCallbackMessage.h"  // verified class header (tools/adopt.py)
@@ -12,15 +14,6 @@ namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void** out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class CClientExoApp {
 public:
     int pad[0x158 / 4];
@@ -29,10 +22,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int DISPLAYPORTRAITMESSAGE(int, int);
-};
+
 
 // FUNCTION: 0x00661F40
 int ScriptCommand::DISPLAYPORTRAITMESSAGE(int, int)
@@ -40,7 +30,7 @@ int ScriptCommand::DISPLAYPORTRAITMESSAGE(int, int)
     void* obj = (void*)-1;
     ECBase::ECString s;
     int n = 0xffffff;
-    if (g_pVirtualMachine->StackPopObject((void**)&obj) == 0)
+    if (g_pVirtualMachine->StackPopObject((int *)(void**)&obj) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return -639;

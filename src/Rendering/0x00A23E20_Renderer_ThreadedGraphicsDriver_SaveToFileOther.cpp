@@ -3,13 +3,7 @@
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 #pragma function(memcpy)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 struct PathData {
@@ -49,7 +43,7 @@ public:
 }
 
 // FUNCTION: 0x00A23E20
-void Renderer::ThreadedGraphicsDriver::SaveToFileOther(int p1, PathData* path, int p3, int p4, int p5, int p6, int p7, int p8)
+void ::Renderer::ThreadedGraphicsDriver::SaveToFileOther(int p1, PathData* path, int p3, int p4, int p5, int p6, int p7, int p8)
 {
     GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 0x420;

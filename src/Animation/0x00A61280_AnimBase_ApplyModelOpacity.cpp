@@ -1,28 +1,5 @@
-// Distinguish the graphics device class from the material namespace in this translation unit.
-#define Graphics GraphicsDevice
-#include "Graphics.h"  // verified class header (tools/adopt.py)
-#undef Graphics
-#include "Graphics/MaterialStateOverride.h"  // verified class header (tools/adopt.py)
-// The headers disagree on whether Graphics is a class or a namespace. Bind
-// the original entry point using the member-pointer type from Graphics.h.
-namespace Graphics { void SetMaterialOpacity(); }
-#pragma comment(linker, "/alternatename:?SetMaterialOpacity@Graphics@@YAXXZ=?SetMaterialOpacity@Graphics@@QAE_NHM@Z")
-
-template<class Member>
-static __forceinline Member BindDeviceMethod(void (*entry)(), Member)
-{
-    union { void (*address)(); Member method; } binding;
-    binding.address = entry;
-    return binding.method;
-}
-namespace Graphics {
-class IRenderableNode : public GraphicsDevice::IRenderableNode {
-public:
-    int pad4[8];
-    unsigned flags;
-    void SyncUmbraProperties(unsigned oldFlags);
-};
-}
+#include "Graphics.h"
+#include "Graphics/MaterialStateOverride.h"
 
 class AnimModelInstance {
  public:
@@ -46,10 +23,10 @@ bool AnimBase::ApplyModelOpacity(AnimModelInstance* model,float opacity,bool fla
   unsigned bits=0x10; if (flag) bits=0x80010;
   for(unsigned i=0;i<count;++i) {
    Graphics::MaterialStateOverride* state=(Graphics::MaterialStateOverride*)((char*)list[i]->vf06() + 0xb4);
-   if (!(((GraphicsDevice*)state)->*BindDeviceMethod(Graphics::SetMaterialOpacity, &GraphicsDevice::SetMaterialOpacity))(4, opacity)) {
+   if (!state->SetMaterialOpacity(4, opacity)) {
     if (state->IsIdle()) {
      state->Reset(4); state->AddState(11,1); state->AddState(5,12); state->AddState(6,13);
-     (((GraphicsDevice*)state)->*BindDeviceMethod(Graphics::SetMaterialOpacity, &GraphicsDevice::SetMaterialOpacity))(4, opacity);
+     state->SetMaterialOpacity(4, opacity);
      Graphics::IRenderableNode* node=list[i]; unsigned old=node->flags; unsigned value=old|bits; node->flags=value;
      if (value != old) node->SyncUmbraProperties(old);
     }

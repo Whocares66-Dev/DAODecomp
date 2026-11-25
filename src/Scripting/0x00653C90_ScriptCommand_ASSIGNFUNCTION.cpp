@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class AIMaster {
@@ -11,23 +13,9 @@ public:
     char pad0[0x1ac];
     AIMaster* aiMaster;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopCommand(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ASSIGNFUNCTION(int, int);
-    int unk0;
-    int unk4;
-    int unk8;
-};
+
 
 // FUNCTION: 0x00653C90
 int ScriptCommand::ASSIGNFUNCTION(int, int)
@@ -36,9 +24,9 @@ int ScriptCommand::ASSIGNFUNCTION(int, int)
     int iStack_4;
     if (g_pVirtualMachine->StackPopObject(&iStack_4) == 0)
         return 0xfffffd81;
-    if (g_pVirtualMachine->StackPopCommand(&iStack_8) == 0)
+    if (g_pVirtualMachine->StackPopCommand((CVirtualMachineScript **)&iStack_8) == 0)
         return 0xfffffd81;
     if (g_clientExoApp->GetGameObjectById(iStack_4) != 0)
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, unk8, iStack_4, 1, iStack_8);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, selfId, iStack_4, 1, iStack_8);
     return 0;
 }

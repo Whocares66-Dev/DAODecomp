@@ -1,14 +1,15 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "CycleFullScreenGUIRightMessage.h"
 
 // The observer headers describe the same base with different container declarations.
 #define ClassInfo ReceiverClassInfo
 #include "Messages/MessageObserver.h"
 #undef ClassInfo
-#define Observer LegacyObserver
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
-#undef Observer
 
 #include "MessageRegistry.h"
 
@@ -19,10 +20,7 @@
 #undef GUISystem
 #undef DragonAgeGUISystem
 
-class IGUISystem : public Messages::MessageObserver {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 namespace GUI {
 class GUISystem : public IGUISystem, public GUISystemCallbacks {

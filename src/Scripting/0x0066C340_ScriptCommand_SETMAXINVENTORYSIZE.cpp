@@ -1,10 +1,4 @@
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* out);
-    int StackPopObject(int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
+#include "CVirtualMachine.h"
 
 namespace SmartData {
 template<class T> class IndexedPointerMemberLookup;

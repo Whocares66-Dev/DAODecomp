@@ -1,4 +1,4 @@
-// Candidate for 0x00A235C0 Renderer::ThreadedGraphicsDriver::vfunction68.
+// Candidate for 0x00A235C0 ::Renderer::ThreadedGraphicsDriver::vfunction68.
 
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
@@ -8,13 +8,7 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 #include <windows.h>
@@ -34,7 +28,7 @@ public:
 }
 
 // FUNCTION: 0x00A235C0
-void Renderer::ThreadedGraphicsDriver::vfunction68(void* object)
+void ::Renderer::ThreadedGraphicsDriver::vfunction68(void* object)
 {
     GraphicsCommandRing* r = commandRing;
     r->freeBytes += -8;

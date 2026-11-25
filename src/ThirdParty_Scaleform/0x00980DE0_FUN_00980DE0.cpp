@@ -1,14 +1,9 @@
-struct GASFunctionObject {
-    void* data[0x14];
-    void* vfunction15(void* object);
-};
-struct GASObject {
-    void Dispatch(GASFunctionObject* object, int zero);
-};
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxAction.h"
+#include "gfx/GFxObject.h"
 
-// Forwards to the argument object's Dispatch with this adjusted back 0x10.
 // FUNCTION: 0x00980DE0
-void* GASFunctionObject::vfunction15(void* object) {
-    ((GASObject*)object)->Dispatch((GASFunctionObject*)((char*)this - 16), 0);
-    return object;
+GASFunctionRef GASFunctionObject::ToFunction()
+{
+    return GASFunctionRef(this);
 }

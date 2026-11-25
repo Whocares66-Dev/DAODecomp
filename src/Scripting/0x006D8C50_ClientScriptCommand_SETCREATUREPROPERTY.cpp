@@ -1,3 +1,5 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreatureStats;
@@ -29,24 +31,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopInteger(int* out);
-    int StackPopFloat(float* out);
-};
 
-extern CVirtualMachine* g_VirtualMachine;
-
-class ClientScriptCommand {
-public:
-    int SETCREATUREPROPERTY(int commandId, int argumentCount);
-};
 
 // FUNCTION: 0x006D8C50
 int ClientScriptCommand::SETCREATUREPROPERTY(int commandId, int argumentCount)
 {
-    unsigned int objId;
+    int objId;
     int value;
     float f;
     int mode;

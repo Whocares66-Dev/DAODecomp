@@ -1,3 +1,6 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
@@ -5,24 +8,12 @@
 
 class CScriptEvent;
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalEvent(void* name, const CScriptEvent* value, int create, bool flag);
-};
+
 
 class EngineStructure {
 public:
     virtual void vf0(int flags);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopEngineStructure(int a, EngineStructure** out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 #include "Stub.h"
 
@@ -33,10 +24,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALEVENT(int, int);
-};
+
 
 // FUNCTION: 0x00657380
 int ScriptCommand::SETLOCALEVENT(int, int)
@@ -48,7 +36,7 @@ int ScriptCommand::SETLOCALEVENT(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &st) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&st) == 0)
         return -639;
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0) {
@@ -71,7 +59,7 @@ int ScriptCommand::SETLOCALEVENT(int, int)
             unsigned int keyStorage[2];
             ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
             key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
-            backend->ForScript_SetLocalEvent(&key, (const CScriptEvent*)st, 0, true);
+            backend->ForScript_SetLocalEvent(&key, (CScriptEvent *)(const CScriptEvent*)st, 0, true);
         }
     }
     if (st != 0) {

@@ -1,4 +1,4 @@
-// Candidate for 0x00A23A70 Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsInt.
+// Candidate for 0x00A23A70 ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsInt.
 
 namespace Renderer {
 class ThreadedGraphicsDriver {
@@ -9,7 +9,7 @@ public:
 }
 
 // FUNCTION: 0x00A23A70
-void Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsInt(int startRegister, void* data, int count)
+void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsInt(int startRegister, void* data, int count)
 {
     SetShaderConstants(startRegister, data, count, true, false);
 }

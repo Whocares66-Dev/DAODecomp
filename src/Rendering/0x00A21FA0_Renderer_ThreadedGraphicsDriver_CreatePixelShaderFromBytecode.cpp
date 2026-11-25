@@ -57,7 +57,7 @@ public:
 }
 
 // FUNCTION: 0x00A21FA0
-void* Renderer::ThreadedGraphicsDriver::CreatePixelShaderFromBytecode(void* bytecode)
+void* ::Renderer::ThreadedGraphicsDriver::CreatePixelShaderFromBytecode(void* bytecode)
 {
     return ((WrappedDriver*)wrappedDriver)->CreatePixelShaderFromBytecode(bytecode);
 }

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -13,18 +15,11 @@ public:
     SmartData::Attribute field_4F0;
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+
 
 extern CClientOptions* g_ClientOptions;
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETGRAPHICSDETAILLEVEL(int, int);
-};
+
 
 // FUNCTION: 0x00654CE0
 int ScriptCommand::GETGRAPHICSDETAILLEVEL(int, int)

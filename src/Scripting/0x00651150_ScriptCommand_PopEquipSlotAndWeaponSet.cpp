@@ -1,16 +1,9 @@
+#include "ECBase/ECString.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* out);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    bool PopEquipSlotAndWeaponSet(int* a, int* b);
-};
 
 // FUNCTION: 0x00651150
 bool ScriptCommand::PopEquipSlotAndWeaponSet(int* a, int* b)

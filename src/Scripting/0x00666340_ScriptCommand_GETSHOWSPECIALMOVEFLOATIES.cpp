@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include "Stub.h"
@@ -8,18 +10,11 @@ public:
     Stub field_0xF8;
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+
 
 extern CClientOptions* g_ClientOptions;
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETSHOWSPECIALMOVEFLOATIES(int, int);
-};
+
 
 // FUNCTION: 0x00666340
 int ScriptCommand::GETSHOWSPECIALMOVEFLOATIES(int, int)

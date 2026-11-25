@@ -1,11 +1,9 @@
+#include "ScriptVariableTable.h"
 #include "Gff4/BlockRef.h"
 namespace Gff4 {
 }
 
-class ScriptVariableTable {
-public:
-    static void __stdcall WriteValueField(void* volatile record, void* saveStruct);
-};
+
 
 // FUNCTION: 0x00702BC0
 void __stdcall ScriptVariableTable::WriteValueField(void* volatile record, void* saveStruct)

@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 
 // best attempt, score 24 (0 = match), terra@api, from a run that did not finish (no-result: rate limited: openai usage limit: HTTP 429, wait 0.762 s)
 #include <xmmintrin.h>
@@ -25,7 +26,7 @@ class Journal { public: void ReadFromSave(void* save); };
 class WorldMap { public: void ReadFromSave(void* saveStruct); };
 class ArmyControl { public: void ReadFromSave(Gff4::BlockRef* saveStruct); };
 class CAmbientDialogManager { public: static CAmbientDialogManager* Get(); void ReadFromSave(Gff4::BlockRef* saveStruct); };
-class ScriptVariableTable { public: char pad[0xd4]; void ReadFromSave(void* saveStruct, int a, bool b); };
+
 class CClientExoApp { public: char pad0[0x14c]; SaveGame* saveGame; char pad1[0x1b0 - 0x150]; GroupHostility* groupHostility; };
 extern CClientExoApp* g_clientExoApp;
 extern unsigned int g_timeBeforeDecay;

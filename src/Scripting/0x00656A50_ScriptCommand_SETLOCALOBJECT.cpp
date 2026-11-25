@@ -1,18 +1,14 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopString(ECBase::ECString* value);
-};
+
 
 #include "Stub.h"
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalObject(void* name, int value, int create, bool flag);
-};
+
 
 class GameObject {
 public:
@@ -32,14 +28,9 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALOBJECT(int, int);
-};
+
 
 // FUNCTION: 0x00656A50
 int ScriptCommand::SETLOCALOBJECT(int, int)

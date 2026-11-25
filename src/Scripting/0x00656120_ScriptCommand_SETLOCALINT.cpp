@@ -1,3 +1,6 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 
@@ -10,10 +13,7 @@ struct LocalName {
     __forceinline ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
 };
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalInt(const void* key, int value, int create, bool flag);
-};
+
 
 #include "Stub.h"
 
@@ -35,21 +35,9 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALINT(int, int);
-};
+
 
 // FUNCTION: 0x00656120
 int ScriptCommand::SETLOCALINT(int, int)

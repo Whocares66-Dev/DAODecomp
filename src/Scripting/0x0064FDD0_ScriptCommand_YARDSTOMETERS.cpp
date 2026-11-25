@@ -1,17 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* value);
-    int StackPushFloat(float value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int YARDSTOMETERS(int, int);
-};
 
 // FUNCTION: 0x0064FDD0
 int ScriptCommand::YARDSTOMETERS(int, int)

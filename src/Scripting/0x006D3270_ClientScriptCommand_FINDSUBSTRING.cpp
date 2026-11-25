@@ -1,21 +1,9 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
 
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* s);
-    int StackPopInteger(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
-
-class ClientScriptCommand {
-public:
-    int FINDSUBSTRING(int id, int nArgs);
-};
 
 // FUNCTION: 0x006D3270
 int ClientScriptCommand::FINDSUBSTRING(int id, int nArgs)

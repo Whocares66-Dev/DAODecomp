@@ -15,10 +15,7 @@ namespace Messages {
 
 
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 class GameModePartyPicker {
 public:

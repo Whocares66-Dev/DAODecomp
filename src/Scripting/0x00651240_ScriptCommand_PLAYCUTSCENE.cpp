@@ -1,16 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int PLAYCUTSCENE(int, int);
-};
 
 // FUNCTION: 0x00651240
 int ScriptCommand::PLAYCUTSCENE(int, int)

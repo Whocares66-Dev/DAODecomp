@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -9,15 +11,6 @@ public:
 
 #include "Stub.h"
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class PartyTacticsEntry {
 public:
     char pad0[0x58];
@@ -28,10 +21,7 @@ public:
     static PartyTacticsEntry* EntryOf(int id, int index);
 };
 
-class ScriptCommand {
-public:
-    int ISTACTICENABLED(int, int);
-};
+
 
 // FUNCTION: 0x0066ACC0
 int ScriptCommand::ISTACTICENABLED(int, int)

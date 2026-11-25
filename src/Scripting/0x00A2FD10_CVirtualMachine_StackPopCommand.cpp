@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CVirtualMachineScript.h"
 
@@ -8,22 +9,7 @@ class CVirtualMachineStack;
 
 #include "Stub.h"
 
-class CVirtualMachine {
-public:
-    int pad0[0x64 / 4];
-    int nestingLevel;                 // +0x64
-    CVirtualMachineScript scripts[10];// +0x68
-    int pad1[(0x1738 - 0x68 - 0x240 * 10) / 4];
-    CVirtualMachineStack stack;       // +0x1738
-    int returnDepth;                  // +0x1750
-    int levelBaseDepth;               // +0x1754
-    int pad3;                         // +0x1758
-    int returnAddresses[128];         // +0x175C
-    int resumeAddress;                // +0x195C
-    int stateLocalsBytes;             // +0x1960
-    int stateGlobalsBytes;            // +0x1964
-    int StackPopCommand(CVirtualMachineScript** out);
-};
+
 
 // FUNCTION: 0x00A2FD10
 int CVirtualMachine::StackPopCommand(CVirtualMachineScript** out)

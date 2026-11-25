@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreature {
@@ -22,22 +24,9 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETCREATURERACIALTYPE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065A600
 int ScriptCommand::SETCREATURERACIALTYPE(int, int)

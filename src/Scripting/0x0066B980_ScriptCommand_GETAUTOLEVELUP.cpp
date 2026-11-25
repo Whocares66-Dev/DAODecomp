@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreatureStats {
@@ -16,25 +18,14 @@ class CClientExoApp {
 public:
     int GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* obj);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETAUTOLEVELUP(int, int);
-};
+
 
 // FUNCTION: 0x0066B980
 int ScriptCommand::GETAUTOLEVELUP(int, int)
 {
-    unsigned int id = 0xffffffff;
+    int id = 0xffffffff;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     int value = 0;

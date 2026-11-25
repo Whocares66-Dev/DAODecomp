@@ -1,17 +1,11 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
 public:
     int ForScript_GetFollowerState(int obj);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCPlayer {
 public:
@@ -27,10 +21,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETFOLLOWERSTATE(int, int);
-};
+
 
 // FUNCTION: 0x0065E670
 int ScriptCommand::GETFOLLOWERSTATE(int, int)

@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-};
+
 
 class ArmyControl {
 public:
@@ -21,14 +19,9 @@ class CClientExoApp {
 public:
     CCModule* GetModule();
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPLOTACTIONCOUNT(int, int);
-};
+
 
 // FUNCTION: 0x00665AB0
 int ScriptCommand::GETPLOTACTIONCOUNT(int, int)

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "GUI/GoToJournalPRCTabMessage.h"  // verified class header (tools/adopt.py)
 
@@ -20,13 +22,6 @@ template<> __forceinline LocalObject<GUI::GoToJournalPRCTabMessage, 32>::~LocalO
     reinterpret_cast<MessageDestruction*>(&get())->FUN_00722970();
 }
 
-class CVirtualMachine {
-public:
-    int StackPopString(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class CClientExoApp {
 public:
     char pad0[0x158];
@@ -39,19 +34,14 @@ namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
 
-class ScriptCommand {
-public:
-    int OPENJOURNALPRCTAB(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00666CB0
 int ScriptCommand::OPENJOURNALPRCTAB(int, int count)
 {
     LocalObject<std::wstring, 28> text;
     if (0 < count) {
-        if (g_pVirtualMachine->StackPopString(&text.get()) == 0)
+        if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&text.get()) == 0)
             return 0xfffffd81;
     }
     LocalObject<GUI::GoToJournalPRCTabMessage, 32> msg;

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 #include "ShowPartyPickerMessage.h"  // verified class header (tools/adopt.py)
 
@@ -22,10 +23,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SHOWPARTYPICKERGUI(int, int);
-};
+
 
 // FUNCTION: 0x006635E0
 int ScriptCommand::SHOWPARTYPICKERGUI(int, int)

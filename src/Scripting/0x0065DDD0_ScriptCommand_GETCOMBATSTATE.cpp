@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CreatureStub {
@@ -10,22 +12,9 @@ class CClientExoApp {
 public:
     CreatureStub* GetCreatureById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETCOMBATSTATE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065DDD0
 int ScriptCommand::GETCOMBATSTATE(int, int)

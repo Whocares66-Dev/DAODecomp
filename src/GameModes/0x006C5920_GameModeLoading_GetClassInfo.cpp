@@ -1,9 +1,6 @@
 // Candidate for 0x006C5920 GameModeLoading::GetClassInfo.
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 struct GameModeLoadingClassInfo {
     int id;

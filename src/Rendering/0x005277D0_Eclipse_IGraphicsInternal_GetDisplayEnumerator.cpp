@@ -14,13 +14,7 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void* GetDisplayEnumerator();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x005277D0
 void* Eclipse::IGraphicsInternal::GetDisplayEnumerator()
 {

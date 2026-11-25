@@ -22,7 +22,7 @@ int CCArea::CreateVisualForEffect(void* effect)
 {
     ScopedVisualEffectParams p;
     CGameEffect* obj = (CGameEffect*)effect;
-    ((CGameEffect*)this)->GetVisualParams(obj, &p, (int*)&effect);
+    GetVisualParams(obj, &p, (int*)&effect);
     int h = obj->vfxHandle;
     return ((int (__thiscall *)(CCArea*, void*, int, int, int, int))(*(void***)this)[16])(this, &p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
 }

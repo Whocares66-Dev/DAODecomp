@@ -1,11 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class GameModeController {
 public:
@@ -20,10 +15,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETGAMEMODE(int, int);
-};
+
 
 // FUNCTION: 0x0065E4E0
 int ScriptCommand::SETGAMEMODE(int, int)

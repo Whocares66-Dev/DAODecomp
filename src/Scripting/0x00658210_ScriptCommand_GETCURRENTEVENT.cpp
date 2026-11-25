@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class ObjA {
@@ -37,27 +39,17 @@ public:
     GameObject* GetGameObjectById(int id);
 };
 
-class CVirtualMachine {
-public:
-    int StackPushEngineStructure(int a, int b);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETCURRENTEVENT(int, int);
-    int unk0;
-    int mode;
-    int unk8;
-};
+
 
 // FUNCTION: 0x00658210
 int ScriptCommand::GETCURRENTEVENT(int, int)
 {
     int target = 0;
-    GameObject* obj = g_clientExoApp->GetGameObjectById(unk8);
+    GameObject* obj = g_clientExoApp->GetGameObjectById(selfId);
     if (obj != 0) {
         if (obj->vf18() != 0) {
             ObjA* p = obj->vf18();
@@ -75,5 +67,5 @@ int ScriptCommand::GETCURRENTEVENT(int, int)
                 target = p->f390;
         }
     }
-    return g_pVirtualMachine->StackPushEngineStructure(0, target) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushEngineStructure(0, (void *)target) != 0 ? 0 : -638;
 }

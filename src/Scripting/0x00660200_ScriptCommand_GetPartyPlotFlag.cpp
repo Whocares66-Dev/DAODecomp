@@ -1,17 +1,13 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class PlotManager {
 public:
-    bool GetPlotFlag(std::wstring* guid, unsigned int flag, bool runScript, int owner);
+    bool GetPlotFlag(ECBase::ECString* guid, unsigned int flag, bool runScript, int owner);
 };
 
 class CCParty {
@@ -30,25 +26,9 @@ public:
     CCParty* GetParty();
     int GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopString(std::wstring* out);
-    int StackPopInteger(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int unk0;
-    int unk4;
-    int mode;
-    int GetPartyPlotFlag(int, int);
-};
+
 
 // FUNCTION: 0x00660200
 int ScriptCommand::GetPartyPlotFlag(int param_1, int param_2)
@@ -56,8 +36,8 @@ int ScriptCommand::GetPartyPlotFlag(int param_1, int param_2)
     unsigned int value = 0;
     int a = 0;
     int b = 0;
-    unsigned int obj;
-    std::wstring name;
+    int obj;
+    ECBase::ECString name;
     CCParty* party;
     CCCreature* creature;
 
@@ -84,7 +64,7 @@ int ScriptCommand::GetPartyPlotFlag(int param_1, int param_2)
     } else {
 have:
         if (party->plotManager != 0 && param_1 == 0x294) {
-            value = party->plotManager->GetPlotFlag(&name, a, b != 0, this->mode);
+            value = party->plotManager->GetPlotFlag(&name, a, b != 0, this->selfId);
         }
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)

@@ -1,9 +1,7 @@
+#include "ScriptVariableTable.h"
 #include "Stub.h"
 
-class ScriptVariableTable {
-public:
-    void* FindVariable(const void* key, unsigned char variableType);
-};
+
 
 class ScriptBackend {
 public:
@@ -15,7 +13,7 @@ float ScriptBackend::ForScript_GetLocalFloat(const void* key)
 {
     volatile float result = 0.0f;
     ScriptVariableTable* table = (ScriptVariableTable*)this;
-    void* var = table->FindVariable(key, 2);
+    void* var = table->FindVariable((ScriptVariableKey *)key, 2);
     if (var != 0) {
         result = *(float*)((char*)var + 0xc);
         return result;

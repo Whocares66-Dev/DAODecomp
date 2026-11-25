@@ -12,10 +12,7 @@
 extern unsigned int DAT_00C1D264;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 namespace GUI {
 class GUISystem {
 public:

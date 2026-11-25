@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCParty {
 public:
@@ -27,12 +21,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETFOLLOWERSUBSTATE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065EA50
 int ScriptCommand::SETFOLLOWERSUBSTATE(int, int)

@@ -1,13 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-    int StackPushEngineStructure(int a, int b);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
 
 #include "CGameEffect.h"
 
@@ -25,13 +20,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern unsigned char DAT_00B59409;
 
-class ScriptCommand {
-public:
-    int unk0;
-    int mode;
-    int unk8;
-    int EffectModifyProperty(int kind, int unused);
-};
+
 
 // FUNCTION: 0x00662BB0
 int ScriptCommand::EffectModifyProperty(int kind, int unused)
@@ -75,10 +64,10 @@ int ScriptCommand::EffectModifyProperty(int kind, int unused)
     }
 
     CGameObjectArray* arr = g_clientExoApp->gameObjects;
-    if (arr->GetGameObject(unk8, &obj) == DAT_00B59409 && obj != 0)
-        CGameEffect::SetCreatorFromObjectId(e, unk8);
+    if (arr->GetGameObject(selfId, &obj) == DAT_00B59409 && obj != 0)
+        CGameEffect::SetCreatorFromObjectId(e, selfId);
 
-    if (g_pVirtualMachine->StackPushEngineStructure(3, (int)e) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)e) == 0)
         return -638;
     delete e;
     return 0;

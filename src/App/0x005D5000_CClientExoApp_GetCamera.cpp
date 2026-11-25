@@ -1,10 +1,6 @@
 // Candidate for 0x005D5000 CClientExoApp::GetCamera.
 
-class GameMode {
-public:
-    char pad0[0x58];
-    void* cameraRig;
-};
+#include "GameMode.h"
 
 class GameModeController {
 public:

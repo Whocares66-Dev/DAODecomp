@@ -3,12 +3,11 @@
 
 // The shared header has partial declarations of CGameEffect and Stub.
 // Supplement their member declarations without changing either layout.
-#define GetAnimationPriority() GetAnimationPriority(); void GetVisualParams(void* effect, VisualEffectParams* params, int* out)
 #define GetDword_0x0() GetDword_0x0(); void FreeBuffer_0xC()
 #include "EffectsHolder.h"
 #include "CGameEffect.h"
+#include "CGameObject.h"
 #undef GetDword_0x0
-#undef GetAnimationPriority
 
 #include "Stub.h"
 
@@ -60,7 +59,7 @@ void EffectsManager::StartEffectVisual(void* holder, void* effect, int flag)
     if (e->data54.GetInteger(2) > 0 && e->f48 == 0) {
         if (EffectsHolder::ShouldStartEffectVisual(e, holder)) {
             ScopedVisualEffectParams lp;
-            static_cast<CGameEffect*>(holder)->GetVisualParams(e, &lp, (int*)&effect);
+            static_cast<CGameObject*>(holder)->GetVisualParams((CGameEffect*)e, &lp, (int*)&effect);
             int out = (int)effect;
             int h = e->f74;
             int handle = ((EffectHolder*)holder)->vf40(&lp, h, out, flag, 0);

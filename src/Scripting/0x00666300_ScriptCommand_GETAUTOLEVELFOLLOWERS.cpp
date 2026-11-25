@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include "Stub.h"
@@ -13,18 +15,11 @@ public:
     CCParty& GetParty();
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETAUTOLEVELFOLLOWERS(int, int);
-};
+
 
 // FUNCTION: 0x00666300
 int ScriptCommand::GETAUTOLEVELFOLLOWERS(int, int)

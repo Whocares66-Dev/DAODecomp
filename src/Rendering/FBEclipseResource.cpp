@@ -3,6 +3,7 @@
 #include <math.h>
 
 #include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphicsInternal.h"
 
 namespace std {
 template<class K, class V> struct map {
@@ -35,7 +36,7 @@ public:
     virtual Vec3i vf18();
 };
 
-extern Graphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 extern float g_sceneFocalPlane;
 
@@ -56,7 +57,7 @@ int __cdecl Renderer::FBEclipseResource::IsRegistered(void* key)
 // From src/Rendering/0x0045D080_Renderer_FBEclipseResource_FBEclipseResource.cpp
 // FUNCTION: 0x0045D080
 Renderer::FBEclipseResource::FBEclipseResource(const std::wstring& name)
-    : Renderer::FrameBufferResource(name, 5)
+    : ::Renderer::FrameBufferResource(name, 5)
 {
     this->value = 0.0f;
     this->held = false;
@@ -127,7 +128,7 @@ void Renderer::FBEclipseResource::OnEvent(int event)
             return;
         }
         if (e == 2) {
-            value = g_graphics->unk3C + value;
+            value = g_graphics->frameSeconds + value;
             return;
         }
         if (e == 3) {

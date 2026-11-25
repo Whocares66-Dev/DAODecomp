@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
@@ -9,20 +11,9 @@ class CClientExoApp {
 public:
     CCParty* GetParty();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ADDNONPARTYFOLLOWER(int, int);
-};
+
 
 // FUNCTION: 0x00661370
 int ScriptCommand::ADDNONPARTYFOLLOWER(int, int)

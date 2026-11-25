@@ -1,6 +1,8 @@
+#include "ECBase/ECString.h"
+#include "ScriptCommand.h"
 #include <windows.h>
 
-namespace std { class wstring; }
+
 
 class CDataArrays {
 public:
@@ -11,7 +13,7 @@ public:
     void SetInteger(unsigned int index, int value);
     void SetObject(unsigned int index, unsigned int obj);
     void SetFloat(unsigned int index, float value);
-    void SetString(unsigned int index, const std::wstring* s);
+    void SetString(unsigned int index, const ECBase::ECString* s);
 };
 
 class CScriptEvent : public CDataArrays {
@@ -50,13 +52,7 @@ extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 int rand();
 
-class ScriptCommand {
-public:
-    int unk0;
-    int mode;
-    int unk8;
-    int SETINDIVIDUALIMPACTAOEEVENT(int, int);
-};
+
 
 // FUNCTION: 0x0065C580
 int ScriptCommand::SETINDIVIDUALIMPACTAOEEVENT(int, int argc)
@@ -82,7 +78,7 @@ int ScriptCommand::SETINDIVIDUALIMPACTAOEEVENT(int, int argc)
     }
     __declspec(align(16)) CScriptEvent* ev = new CScriptEvent();
     ev->type = 0x42a;
-    ev->creator = this->unk8;
+    ev->creator = this->selfId;
     CDataArrays* d = ev;
     d->SetInteger(0, impact);
     d->SetObject(1, target);
@@ -93,10 +89,10 @@ int ScriptCommand::SETINDIVIDUALIMPACTAOEEVENT(int, int argc)
         d->SetFloat(1, ((float*)location)[1]);
         d->SetFloat(0, ((float*)location)[0]);
     }
-    d->SetString(0, (const std::wstring*)((char*)g_pVirtualMachine->scripts + g_pVirtualMachine->nestingLevel * 0x240));
+    d->SetString(0, (const ECBase::ECString*)((char*)g_pVirtualMachine->scripts + g_pVirtualMachine->nestingLevel * 0x240));
     AIMaster* ai = g_clientExoApp->aiMaster;
     if (ai != 0) {
-        int t = this->unk8;
+        int t = this->selfId;
         
         ai->AddEventDeltaTime(0, rand() % 0x96 + delay, t, t, 0x1d, (int)d);
     }

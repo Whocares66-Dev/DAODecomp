@@ -6,10 +6,7 @@
 typedef Messages::ClassInfo ClassInfo;
 extern unsigned int DAT_00C1D264; // Messages::GameMessage type-initialization guard
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 class GameModePartyPicker {
 public:

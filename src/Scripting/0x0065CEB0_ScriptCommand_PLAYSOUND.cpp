@@ -1,13 +1,9 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 __declspec(align(16)) struct Vec4 {
     float x;
@@ -19,33 +15,24 @@ __declspec(align(16)) struct Vec4 {
 class SoundManager {
 public:
     static void* Get();
-    void PlayOneShot(std::wstring* name, Vec4* pos, bool loop, unsigned int* extra);
+    void PlayOneShot(ECBase::ECString* name, Vec4* pos, bool loop, unsigned int* extra);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopString(std::wstring* out);
-};
+
 
 class CClientExoApp {
 public:
     int GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int PLAYSOUND(int, int);
-};
+
 
 // FUNCTION: 0x0065CEB0
 int ScriptCommand::PLAYSOUND(int, int)
 {
-    std::wstring name;
-    unsigned int id;
+    ECBase::ECString name;
+    int id;
     Vec4 pos;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;

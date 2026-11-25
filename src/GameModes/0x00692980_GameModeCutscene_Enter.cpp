@@ -46,13 +46,7 @@ unsigned int Crc32Wide(void* data, int length);
 class CCreature { public: char pad0[0xa30]; MovementController movementController; };
 CCreature* GetControlledCreature();
 
-class GameMode {
-public:
-    virtual void Enter();
-    char pad0[0x58 - 4];
-    CameraRig* cameraRig;
-    char pad1[0x84 - 0x5c];
-};
+#include "GameMode.h"
 
 class GameModeCutscene : public GameMode {
 public:

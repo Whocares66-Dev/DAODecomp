@@ -1,20 +1,10 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string();
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
-
-
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-    int StackPopString(std::wstring* out);
-    int StackPopObject(int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class GameModeExplore {
 public:
@@ -36,13 +26,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REQUESTTARGET(int, int);
-    int unk0;
-    int unk4;
-    int unk8;
-};
+
 
 // FUNCTION: 0x00664840
 int ScriptCommand::REQUESTTARGET(int, int argc)
@@ -65,18 +49,18 @@ int ScriptCommand::REQUESTTARGET(int, int argc)
         return -639;
     std::wstring s;
     if (argc >= 5) {
-        if (g_pVirtualMachine->StackPopString(&s) == 0)
+        if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&s) == 0)
             return -639;
     }
     int gm = g_clientExoApp->gameModeController->GetGameMode();
     if (gm == 0) {
         GameModeController* controller = g_clientExoApp->gameModeController;
         GameModeExplore* ex = controller->modes[0];
-        ex->BeginScriptTargeting(a0, a1, a2, a3, unk8, a5, s);
+        ex->BeginScriptTargeting(a0, a1, a2, a3, selfId, a5, s);
     } else if (gm == 1) {
         GameModeExplore** modes = g_clientExoApp->gameModeController->modes;
         GameModeExplore* ex = modes[1];
-        ex->BeginScriptTargeting(a0, a1, a2, a3, unk8, a5, s);
+        ex->BeginScriptTargeting(a0, a1, a2, a3, selfId, a5, s);
     }
     return 0;
 }

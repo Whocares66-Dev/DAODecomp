@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopFloat(float* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCCreature {
 public:
@@ -20,10 +14,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int INITHEARTBEAT(int, int);
-};
+
 
 // FUNCTION: 0x00666380
 int ScriptCommand::INITHEARTBEAT(int, int)

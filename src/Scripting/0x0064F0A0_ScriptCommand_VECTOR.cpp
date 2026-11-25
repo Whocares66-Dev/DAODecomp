@@ -1,17 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* value);
-    int StackPushVector(float* value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int VECTOR(int, int);
-};
 
 struct __declspec(align(16)) VecAligned {
     float x;

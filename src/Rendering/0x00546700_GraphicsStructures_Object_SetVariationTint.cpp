@@ -1,3 +1,4 @@
+#include "Graphics/IRenderableNode.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 // Declare the material setter defined at 0x004F3F40.
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
@@ -10,17 +11,7 @@ template<> basic_string<wchar_t>::~basic_string();
 }
 
 namespace Graphics {
-class IRenderableNode {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual int GetKind();
-};
+
 }
 
 namespace PtrVector_AtOrDefault { extern Graphics::IRenderableNode* s_default; }

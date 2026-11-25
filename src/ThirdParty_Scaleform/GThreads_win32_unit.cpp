@@ -20,8 +20,8 @@ class GMutex_AreadyLockedAcquireInterface : public GAcquireInterface
         pMutex = 0;
     }
 
-    virtual bool CanAcquire();
     virtual bool TryAcquire();
+    virtual bool CanAcquire();
     virtual bool TryAcquireCommit();
     virtual bool TryAcquireCancel();
 
@@ -31,8 +31,11 @@ class GMutex_AreadyLockedAcquireInterface : public GAcquireInterface
 };
 
 bool GMutex_AreadyLockedAcquireInterface::CanAcquire() { return 1; }
+// FUNCTION: 0x00418130
 bool GMutex_AreadyLockedAcquireInterface::TryAcquire() { return pMutex->TryAcquire(); }
+// FUNCTION: 0x00418140
 bool GMutex_AreadyLockedAcquireInterface::TryAcquireCommit() { return pMutex->TryAcquireCommit(); }
+// FUNCTION: 0x00418150
 bool GMutex_AreadyLockedAcquireInterface::TryAcquireCancel() { return pMutex->TryAcquireCancel(); }
 
 class GMutexImpl : public GNewOverrideBase
@@ -68,6 +71,7 @@ GMutexImpl::GMutexImpl(GMutex* mutexArg, bool recursiveArg)
     LockCount = 0;
     hMutexOrSemaphore = Recursive ? CreateMutex(NULL, 0, NULL) : CreateSemaphore(NULL, 1, 1, NULL);
 }
+// FUNCTION: 0x004181B0
 GMutexImpl::~GMutexImpl()
 {
     CloseHandle(hMutexOrSemaphore);
@@ -137,47 +141,57 @@ GAcquireInterface* GMutexImpl::GetAcquireInterface(GMutex* mutexArg)
     return mutexArg;
 }
 
-GMutex::GMutex(bool recursiveArg, bool multiWaitArg)
+// FUNCTION: 0x00418220
+GMutex::GMutex(bool recursiveArg, bool multiWaitArg) throw()
 : GWaitable(multiWaitArg)
 {
 
     pImpl = new GMutexImpl(this, recursiveArg);
 }
-GMutex::~GMutex()
+// FUNCTION: 0x004186D0
+GMutex::~GMutex() throw()
 {
     delete pImpl;
 }
 
+// FUNCTION: 0x00418270
 void GMutex::Lock()
 {
     pImpl->Lock();
 }
+// FUNCTION: 0x00418280
 bool GMutex::TryLock()
 {
     return pImpl->TryLock();
 }
+// FUNCTION: 0x00418A90
 void GMutex::Unlock()
 {
     pImpl->Unlock(this);
 }
+// FUNCTION: 0x00418AA0
 bool GMutex::IsLockedByAnotherThread()
 {
     return pImpl->IsLockedByAnotherThread(this);
 }
+// FUNCTION: 0x00418290
 bool GMutex::IsSignaled() const
 {
     return pImpl->IsSignaled();
 }
 
+// FUNCTION: 0x00418AB0
 GAcquireInterface* GMutex::GetAcquireInterface()
 {
     return pImpl->GetAcquireInterface(this);
 }
 
+// FUNCTION: 0x00418AC0
 bool GMutex::CanAcquire()
 {
     return !IsLockedByAnotherThread();
 }
+// FUNCTION: 0x004182A0
 bool GMutex::TryAcquire()
 {
     return TryLock();
@@ -187,6 +201,7 @@ bool GMutex::TryAcquireCommit()
 
     return 1;
 }
+// FUNCTION: 0x00418AD0
 bool GMutex::TryAcquireCancel()
 {
     Unlock();

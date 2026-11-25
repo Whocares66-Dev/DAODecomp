@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 
 struct ThreatEntry {
@@ -47,12 +48,7 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int CLEARTHREATTABLE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00673030
 int ScriptCommand::CLEARTHREATTABLE(int, int)

@@ -1,3 +1,8 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "MessageRegistry.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
@@ -15,10 +20,7 @@ struct ClassNode {
     void* parent;
 };
 
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 class GUISystem {
 public:

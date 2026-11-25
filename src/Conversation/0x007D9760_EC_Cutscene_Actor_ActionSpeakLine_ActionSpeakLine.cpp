@@ -29,7 +29,7 @@ public:
     ~SoundEventInstance();
 };
 
-class GameMode {};
+#include "GameMode.h"
 class GameModeCutscene : public GameMode {
 public:
     void ClearSubtitle(ECBase::ECString* text);

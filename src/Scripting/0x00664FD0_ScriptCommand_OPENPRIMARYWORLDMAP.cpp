@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 
 class WorldMap;
@@ -14,10 +15,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int OPENPRIMARYWORLDMAP(int, int);
-};
+
 
 // FUNCTION: 0x00664FD0
 int ScriptCommand::OPENPRIMARYWORLDMAP(int, int)

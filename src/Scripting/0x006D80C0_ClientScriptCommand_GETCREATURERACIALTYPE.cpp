@@ -1,14 +1,8 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class CClientExoApp {
 public:
@@ -22,17 +16,14 @@ public:
     int GetRacialType();
 };
 
-class ClientScriptCommand {
-public:
-    int GETCREATURERACIALTYPE(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D80C0
 int ClientScriptCommand::GETCREATURERACIALTYPE(int commandId, int argumentCount)
 {
     void* obj;
     int racial = -1;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return -0x27f;
     CGameObject* go = g_clientExoApp->GetGameObjectById((int)obj);
     if (go != 0) {

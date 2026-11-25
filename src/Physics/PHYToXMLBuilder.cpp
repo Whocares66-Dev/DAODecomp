@@ -996,7 +996,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginShape()
 
 // From src/Physics/0x005AEC60_GraphicsStructures_PHYToXMLBuilder_EndShape.cpp
 // FUNCTION: 0x005AEC60
-void GraphicsStructures::PHYToXMLBuilder::EndShape()
+void GraphicsStructures::PHYToXMLBuilder::AddShape()
 {
     unk18 = -1;
     PopNode();
@@ -1033,7 +1033,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginJoint()
 
 // From src/Physics/0x005AECF0_GraphicsStructures_PHYToXMLBuilder_EndJoint.cpp
 // FUNCTION: 0x005AECF0
-void GraphicsStructures::PHYToXMLBuilder::EndJoint()
+void GraphicsStructures::PHYToXMLBuilder::AddJoint()
 {
     unk1C = -1;
     PopNode();

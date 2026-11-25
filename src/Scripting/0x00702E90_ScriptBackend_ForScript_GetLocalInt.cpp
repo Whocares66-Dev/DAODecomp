@@ -1,7 +1,5 @@
-class ScriptVariableTable {
-public:
-    void * FindVariable(const void* key, unsigned char variableType);
-};
+#include "ScriptVariableTable.h"
+
 
 namespace Stub {
     bool ReturnFalse();
@@ -18,7 +16,7 @@ struct Var { int a, b, c, value; };
 int ScriptBackend::ForScript_GetLocalInt(const void* key)
 {
     int result = 0;
-    Var* found = (Var*)FindVariable(key, 1);
+    Var* found = (Var*)FindVariable((ScriptVariableKey *)key, 1);
     if (found) {
         result = found->value;
     } else {

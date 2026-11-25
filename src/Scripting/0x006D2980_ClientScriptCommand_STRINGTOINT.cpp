@@ -1,18 +1,9 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* value);
-    int StackPushInteger(int value);
-};
 
-extern CVirtualMachine* g_VirtualMachine;
-
-class ClientScriptCommand {
-public:
-    int STRINGTOINT(int id, int nArgs);
-};
 
 // FUNCTION: 0x006D2980
 int ClientScriptCommand::STRINGTOINT(int id, int nArgs)

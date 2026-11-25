@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -7,19 +9,12 @@ public:
 };
 }
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     int GetCreatureById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class CreatureProperties {
@@ -27,17 +22,12 @@ public:
     int ForScript_GetCreaturePropertyType(int prop);
 };
 
-class ScriptCommand {
-public:
-    int GETCREATUREPROPERTYTYPE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066D120
 int ScriptCommand::GETCREATUREPROPERTYTYPE(int, int)
 {
-    unsigned int id;
+    int id;
     int prop;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;

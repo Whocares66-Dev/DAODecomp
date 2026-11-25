@@ -37,10 +37,7 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 }
 }}
 
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 extern int DAT_00c3340c;
 extern int DAT_00c335e0;

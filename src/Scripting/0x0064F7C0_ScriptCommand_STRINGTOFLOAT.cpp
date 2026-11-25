@@ -1,18 +1,9 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* value);
-    int StackPushFloat(float value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int STRINGTOFLOAT(int, int);
-};
 
 // FUNCTION: 0x0064F7C0
 int ScriptCommand::STRINGTOFLOAT(int, int)

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -22,24 +24,15 @@ public:
 namespace ECMemory {
 }
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     unsigned GetAreaById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISLOCATIONVALID(int, int);
-};
+
 
 struct Location {
     float x, y, z, w;
@@ -54,7 +47,7 @@ int ScriptCommand::ISLOCATIONVALID(int, int)
 {
     Location* local = 0;
     unsigned result = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (int*)&local) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&local) == 0)
         return -639;
     if (local != 0) {
         unsigned areaId = local->areaId;

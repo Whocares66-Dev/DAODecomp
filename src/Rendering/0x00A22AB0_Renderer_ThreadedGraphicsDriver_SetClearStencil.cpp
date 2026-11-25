@@ -5,13 +5,7 @@ namespace Multithreading {
 unsigned int GetCurrentThreadId();
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern unsigned int g_renderThreadId;
 extern Eclipse::IGraphicsInternal* g_graphics;
 
@@ -47,7 +41,7 @@ public:
 }
 
 // FUNCTION: 0x00A22AB0
-void Renderer::ThreadedGraphicsDriver::SetClearStencil(unsigned int stencil)
+void ::Renderer::ThreadedGraphicsDriver::SetClearStencil(unsigned int stencil)
 {
     if (Multithreading::GetCurrentThreadId() == g_renderThreadId) {
         typedef void (__thiscall *WrappedFn)(void*, unsigned int);
@@ -56,7 +50,7 @@ void Renderer::ThreadedGraphicsDriver::SetClearStencil(unsigned int stencil)
         f(d, stencil);
         return;
     }
-    Renderer::GraphicsCommandRing* ring = commandRing;
+    ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 8;
     int left = ring->freeBytes;
     if (!(left > 0)) {

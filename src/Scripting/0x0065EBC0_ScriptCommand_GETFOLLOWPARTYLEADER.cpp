@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushInteger(int value);
-};
+
 
 class CCParty {
 public:
@@ -22,16 +20,9 @@ public:
     int pad0[0xd0 / 4];
     CCPlayer* player;
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETFOLLOWPARTYLEADER(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065EBC0
 int ScriptCommand::GETFOLLOWPARTYLEADER(int, int)

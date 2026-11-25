@@ -4,12 +4,7 @@
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 
-class GameMode {
-public:
-    void RegisterHandler_NextPageMessage();
-    void RegisterHandler_PrevPageMessage();
-    void RegisterMessageHandlers();
-};
+#include "GameMode.h"
 
 // FUNCTION: 0x00694C20
 void GameMode::RegisterMessageHandlers()

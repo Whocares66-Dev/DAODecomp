@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include <CCPlaceable.h>
@@ -6,25 +8,14 @@ class CClientExoApp {
 public:
     CCPlaceable* GetPlaceableById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETPLACEABLESTATE(int, int);
-};
+
 
 // FUNCTION: 0x0065EE60
 int ScriptCommand::SETPLACEABLESTATE(int, int)
 {
-    unsigned int obj;
+    int obj;
     int value;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;

@@ -1,3 +1,6 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 // CRules.h embeds a partial table interface; retain the complete interface above.
@@ -6,53 +9,10 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #undef LoadEnvironmentTables
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
 
-
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CRules* g_rules;
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int SETCONTROLLABLE(int, int);
-    int SETROAMRADIUS(int, int);
-    int GETITEMMATERIALPROGRESSION(int, int);
-    int GETPREVIOUSCOMMAND(int, int);
-    int GETBASEITEMTYPE(int, int);
-    int GETCURRENTCOMMAND(int, int);
-    int CLEARAMBIENTDIALOGS(int, int);
-    int GETCOMMANDBYINDEX(int, int);
-    int SETWORLDMAPLOCATIONSTATUS(int, int);
-    int PLAYOVERLAYANIMATION(int, int);
-    int SETEVENTINTEGER(int, int);
-    int SETCOMMANDFLOAT(int, int);
-    int SETEVENTLOCATION(int, int);
-    int SETEVENTSTRING(int, int);
-    int SETEVENTRESOURCE(int, int);
-    int SETLOCATION(int, int);
-    int GETEVENTRESOURCE(int, int);
-    int SETABILITYRESULT(int, int);
-    int REGISTEREVENTLISTENER(int, int);
-    int GETM2DAROWIDFROMROWINDEX(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006543B0
 int ScriptCommand::GETM2DAROWIDFROMROWINDEX(int, int argc)
@@ -63,7 +23,7 @@ int ScriptCommand::GETM2DAROWIDFROMROWINDEX(int, int argc)
     int rowIdx = 0;
     if (g_pVirtualMachine->StackPopInteger(&rowIdx) == 0)
         return -639;
-    std::wstring name;
+    ECBase::ECString name;
     if (argc > 2) {
         if (g_pVirtualMachine->StackPopString(&name) == 0)
             return -639;

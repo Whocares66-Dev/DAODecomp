@@ -1,3 +1,8 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "MessageRegistry.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
@@ -8,10 +13,7 @@
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace Registration {
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 class GUISystem : public GUI::GUISystem {
 public:
     static Messages::ClassInfo s_classInfo;

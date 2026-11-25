@@ -1,3 +1,5 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -65,14 +67,6 @@ class CClientExoApp {
 public:
     CObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 __forceinline float LookupValue(CreatureProperties& props) {
@@ -83,16 +77,13 @@ __forceinline float LookupValue(CreatureProperties& props) {
     return 0.0f;
 }
 
-class ClientScriptCommand {
-public:
-    int GETARMOUR(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D9D20
 int ClientScriptCommand::GETARMOUR(int commandId, int argumentCount)
 {
     int value = 0;
-    unsigned int objectId = 0xffffffff;
+    int objectId = 0xffffffff;
     if (g_VirtualMachine->StackPopObject(&objectId) == 0)
         return -0x27f;
     CObject* obj = g_clientExoApp->GetObjectById(objectId);

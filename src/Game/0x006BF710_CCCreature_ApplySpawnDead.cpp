@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 // Candidate for 0x006BF710 CCCreature::ApplySpawnDead.
 
 #include "EffectMatcherVector.h"
@@ -23,11 +24,7 @@ public:
 
 
 
-class ScriptVariableTable {
-public:
-    char pad0[0xd4];
-    int ForScript_GetLocalInt(const void* key);
-};
+
 
 class CCCreature {
 public:
@@ -130,7 +127,7 @@ bool CCCreature::ApplySpawnDead()
     deactivationPending = 0;
     if (vars != 0)
     {
-        { int key[2] = {0, 4}; result = vars->ForScript_GetLocalInt(key); }
+        { int key[2] = {0, 4}; result = vars->ForScript_GetLocalInt((const ScriptVariableKey *)key); }
         switch (result)
         {
         case -1:

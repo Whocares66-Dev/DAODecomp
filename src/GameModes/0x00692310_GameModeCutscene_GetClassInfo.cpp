@@ -1,7 +1,4 @@
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 struct ClassNode {
     int unk0;

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "CVirtualMachineScript.h"
 #include "Resources.h"
 
@@ -9,11 +10,7 @@ static __forceinline const wchar_t* StringData(const ECBase::ECString& s)
 }
 __forceinline Resources::~Resources() { Release(); }
 
-class CVirtualMachine {
-public:
- char pad0[4]; ECBase::ECString compiledExtension; char pad1[0x44]; int nestingLevel; CVirtualMachineScript scripts[10];
- int LoadScript(ECBase::ECString*);
-};
+
 // FUNCTION: 0x00A2DC10
 int CVirtualMachine::LoadScript(ECBase::ECString* scriptName)
 {

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
@@ -18,20 +20,9 @@ class CClientExoApp {
 public:
     CCParty* GetParty();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPLOTRESREF(int, int);
-};
+
 
 // FUNCTION: 0x0065FD30
 int ScriptCommand::GETPLOTRESREF(int, int)

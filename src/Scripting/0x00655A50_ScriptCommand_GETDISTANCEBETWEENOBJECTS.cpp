@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -8,14 +10,6 @@ struct Vector3 {
     __forceinline Vector3& operator=(const Vector3& v) { *(__m128*)this = *(__m128*)&v; return *this; }
     static float Magnitude(const Vector3& v);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -35,10 +29,7 @@ public:
     virtual int vf6();
 };
 
-class ScriptCommand {
-public:
-    int GETDISTANCEBETWEENOBJECTS(int, int);
-};
+
 
 __forceinline Vector3 Subtract(Vector3 b, Vector3 a) { __declspec(align(16)) Vector3 d; *(__m128*)&d = _mm_sub_ps(*(__m128*)&b,*(__m128*)&a); return d; }
 // FUNCTION: 0x00655A50

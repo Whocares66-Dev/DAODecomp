@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 struct ItemLocationKey {
@@ -21,31 +23,22 @@ public:
 };
 }
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);
     int GetCreatureById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETITEMEQUIPSLOT(int, int);
-};
+
 
 // FUNCTION: 0x00665410
 int ScriptCommand::GETITEMEQUIPSLOT(int, int)
 {
     int slot = 0xff;
-    unsigned int id;
+    int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     void* item = g_clientExoApp->GetItemById(id);

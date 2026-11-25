@@ -56,11 +56,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameMode {
-public:
-    void Enter();
-    char pad0[0x84];
-};
+#include "GameMode.h"
 
 class GameModeGUI : public GameMode {
 public:

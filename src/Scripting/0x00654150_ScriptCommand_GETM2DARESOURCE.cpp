@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
@@ -22,21 +24,7 @@ public:
 extern CRules* g_rules;
 extern wchar_t DAT_00adee0c;
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushResource(ECBase::ECString* value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETM2DARESOURCE(int, int);
-    int unk0;
-    int mode;
-};
 
 // FUNCTION: 0x00654150
 int ScriptCommand::GETM2DARESOURCE(int, int argc)

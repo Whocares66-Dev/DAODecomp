@@ -1,12 +1,12 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
 
 #include "Stub.h"
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalPlayer(void* key, int value, int create, bool flag);
-};
+
 
 class GameObject {
 public:
@@ -26,23 +26,11 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopEngineStructure(int a, int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 void __cdecl Free(void* p);
 
-class ScriptCommand {
-public:
-    int SETLOCALPLAYER(int, int);
-};
+
 
 // FUNCTION: 0x00657070
 int ScriptCommand::SETLOCALPLAYER(int, int)
@@ -56,7 +44,7 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(5, (int*)&structure) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(5, (void **)(int*)&structure) == 0)
         return -639;
     GameObject* go = (GameObject*)g_clientExoApp->GetGameObjectById(objectId);
     if (go != 0) {

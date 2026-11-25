@@ -1,10 +1,8 @@
+#include "ScriptVariableTable.h"
 
 #include "CGameEffect.h"
 
-class ScriptVariableTable {
-public:
-    void* FindOrCreateVariable(void* name, int type, int create);
-};
+
 
 class ScriptBackend {
 public:

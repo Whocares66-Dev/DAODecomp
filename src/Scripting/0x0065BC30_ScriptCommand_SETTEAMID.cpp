@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCArea {
 public:
@@ -68,17 +62,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETTEAMID(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065BC30
 int ScriptCommand::SETTEAMID(int, int)
 {
-    unsigned int id = 0xffffffff;
+    int id = 0xffffffff;
     int team;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;

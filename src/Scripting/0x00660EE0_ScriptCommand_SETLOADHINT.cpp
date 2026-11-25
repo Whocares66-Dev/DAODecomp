@@ -1,14 +1,10 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class LoadHint;
 
@@ -18,7 +14,7 @@ public:
     unsigned char pad0;
     unsigned short pad1;
     unsigned int stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag;
     unsigned char hasText;
     unsigned char isLiteral;
@@ -39,13 +35,6 @@ public:
     void ForScript_SetLoadHint(LoadHint* hint);
 };
 }
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class GuiSystem {
 public:
@@ -84,12 +73,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOADHINT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00660EE0
 int ScriptCommand::SETLOADHINT(int, int argc)

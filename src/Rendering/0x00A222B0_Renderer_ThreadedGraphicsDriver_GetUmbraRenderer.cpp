@@ -113,7 +113,7 @@ public:
 }
 
 // FUNCTION: 0x00A222B0
-void* Renderer::ThreadedGraphicsDriver::GetUmbraRenderer()
+void* ::Renderer::ThreadedGraphicsDriver::GetUmbraRenderer()
 {
     return ((WrappedDriver*)wrappedDriver)->GetUmbraRenderer();
 }

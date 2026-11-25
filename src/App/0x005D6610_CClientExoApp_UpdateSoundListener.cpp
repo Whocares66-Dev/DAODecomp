@@ -15,12 +15,7 @@ __declspec(align(16)) struct ListenerFrame {
     Vec4a pos;
 };
 
-class GameMode {
-public:
-    char pad0[0x58];
-    void* cameraRig;
-    int unk5C;
-};
+#include "GameMode.h"
 
 class GameModeController {
 public:

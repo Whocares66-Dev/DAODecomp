@@ -1,18 +1,9 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* out);
-    int StackPushFloat(float value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int COS(int, int);
-};
 
 // FUNCTION: 0x0064EC30
 int ScriptCommand::COS(int, int)

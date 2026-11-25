@@ -1,17 +1,13 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class WorldMap {
 public:
-    void StartTravelling(std::wstring* area, std::wstring* waypoint, void* startPin);
+    void StartTravelling(ECBase::ECString* area, ECBase::ECString* waypoint, void* startPin);
 };
 
 class CClientExoApp {
@@ -19,26 +15,15 @@ public:
     void* GetMapLocationById(unsigned int id);
     WorldMap* GetWorldMap();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopString(std::wstring* out);
-    int StackPopObject(int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int WORLDMAPSTARTTRAVELLING(int, int);
-};
+
 
 // FUNCTION: 0x00665060
 int ScriptCommand::WORLDMAPSTARTTRAVELLING(int, int argc)
 {
-    std::wstring a;
-    std::wstring b;
+    ECBase::ECString a;
+    ECBase::ECString b;
     int obj;
     if (g_pVirtualMachine->StackPopString(&a) == 0)
         return -639;

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCModule {
@@ -11,18 +13,11 @@ public:
     CCModule* GetModule();
 };
 
-class CVirtualMachine {
-public:
-    void RequestDebuggerBreak(int value);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int DEBUGSPAWNDEBUGGER(int, int);
-};
+
 
 // FUNCTION: 0x00654D10
 int ScriptCommand::DEBUGSPAWNDEBUGGER(int, int)

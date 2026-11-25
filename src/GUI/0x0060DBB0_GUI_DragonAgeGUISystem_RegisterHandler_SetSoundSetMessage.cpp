@@ -24,10 +24,7 @@ public:
     void RegisterHandler_SetSoundSetMessage();
 };
 }
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     SetSoundSetMessage, &GUI::DragonAgeGUISystem::HandleMessage_SetSoundSetMessage> Handler;

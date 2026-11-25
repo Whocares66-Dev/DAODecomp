@@ -24,10 +24,7 @@ public:
     void RegisterHandler_GoToForgotPasswordMessage();
 };
 }
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     GUI::GoToForgotPasswordMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToForgotPasswordMessage> Handler;

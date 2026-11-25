@@ -1,9 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void** out);
-};
+
 
 class WorldMap {
 public:
@@ -14,20 +13,15 @@ class CClientExoApp {
 public:
     WorldMap* GetWorldMap();
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETWORLDMAPPRIMARY(int, int);
-};
+
 
 // FUNCTION: 0x00664F50
 int ScriptCommand::SETWORLDMAPPRIMARY(int, int)
 {
     void* obj;
-    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
         return -639;
     WorldMap* wm = g_clientExoApp->GetWorldMap();
     if (wm != 0)

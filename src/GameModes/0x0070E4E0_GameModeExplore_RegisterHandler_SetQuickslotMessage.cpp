@@ -11,10 +11,7 @@
 #define DAOH_GCI_GUARD_T unsigned int
 #define DAOH_STATIC_s_classInfo Messages::ClassInfo
 #include <GameModeExplore.h>
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace Messages {

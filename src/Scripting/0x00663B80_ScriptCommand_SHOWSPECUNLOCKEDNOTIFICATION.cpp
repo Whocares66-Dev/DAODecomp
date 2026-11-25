@@ -1,11 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class Notifications {
 public:
@@ -25,10 +20,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SHOWSPECUNLOCKEDNOTIFICATION(int, int);
-};
+
 
 // FUNCTION: 0x00663B80
 int ScriptCommand::SHOWSPECUNLOCKEDNOTIFICATION(int, int)

@@ -81,7 +81,7 @@ public:
 }
 
 // FUNCTION: 0x00A22080
-unsigned int Renderer::ThreadedGraphicsDriver::PackColor(float* color)
+unsigned int ::Renderer::ThreadedGraphicsDriver::PackColor(float* color)
 {
     return ((WrappedDriver*)wrappedDriver)->PackColor(color);
 }

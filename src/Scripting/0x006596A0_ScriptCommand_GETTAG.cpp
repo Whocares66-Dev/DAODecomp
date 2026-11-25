@@ -1,15 +1,7 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
-
-
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class Stub {
 public:
@@ -56,10 +48,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETTAG(int, int);
-};
+
 
 // FUNCTION: 0x006596A0
 int ScriptCommand::GETTAG(int, int)

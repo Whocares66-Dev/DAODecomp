@@ -21,10 +21,7 @@ namespace GameMessage {
 #undef GameMessage
 
 typedef Messages::ClassInfo ClassInfo;
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 class BaseA { public: virtual void unkA(); int a; };
 class BaseB { public: virtual void unkB(); int b; };
 class GameModeDialog : public BaseA, public BaseB {

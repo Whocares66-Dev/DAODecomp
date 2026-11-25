@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
@@ -34,28 +36,15 @@ public:
     void RunEventScript(CScriptEvent* ev, void* script, bool fire);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-    int StackPopString(ECBase::ECString* out);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int HANDLEEVENT_STRING(int, int);
-    int unk0;
-    int mode;
-    int objectId;
-};
+
 
 // FUNCTION: 0x006588E0
 int ScriptCommand::HANDLEEVENT_STRING(int, int)
@@ -63,11 +52,11 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
     CGameObject* o = 0;
     ECBase::ECString s;
     CScriptEvent* ev = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (int*)&ev) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)(int*)&ev) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return -639;
-    o = (CGameObject*)g_clientExoApp->GetGameObjectById(objectId);
+    o = (CGameObject*)g_clientExoApp->GetGameObjectById(selfId);
     if (o != 0) {
         if (o->vf18() != 0) {
             CCObject* obj = (CCObject*)o->vf18();

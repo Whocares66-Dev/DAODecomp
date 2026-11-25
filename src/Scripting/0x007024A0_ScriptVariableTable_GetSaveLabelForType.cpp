@@ -1,13 +1,11 @@
+#include "ScriptVariableTable.h"
 extern unsigned int g_scriptVarTemplateSVI1;
 extern unsigned int g_scriptVarTemplateSVF1;
 extern unsigned int g_scriptVarTemplateSVS1;
 extern unsigned int g_scriptVarTemplateSVO1;
 extern unsigned int g_scriptVarTemplateSVR1;
 
-class ScriptVariableTable {
-public:
-    static unsigned int __stdcall GetSaveLabelForType(unsigned char variableType);
-};
+
 
 // FUNCTION: 0x007024A0
 unsigned int __stdcall ScriptVariableTable::GetSaveLabelForType(unsigned char variableType)

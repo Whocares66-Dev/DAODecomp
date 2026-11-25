@@ -1,16 +1,10 @@
-// Candidate for 0x00A236C0 Renderer::ThreadedGraphicsDriver::SetShaderParameterData.
+// Candidate for 0x00A236C0 ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData.
 
 #include <windows.h>
 #include <string.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -26,7 +20,7 @@ public:
 }
 
 // FUNCTION: 0x00A236C0
-void Renderer::ThreadedGraphicsDriver::SetShaderParameterData(void* param, int index, void* data, int size)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(void* param, int index, void* data, int size)
 {
     GraphicsCommandRing* ring = commandRing;
     int total = size + 0x10;

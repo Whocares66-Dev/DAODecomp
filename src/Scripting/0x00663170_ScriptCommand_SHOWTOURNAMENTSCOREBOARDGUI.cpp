@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
@@ -24,12 +25,7 @@ bool Send(void* param_1, void* param_2);
 
 }
 
-class ScriptCommand {
-public:
-    int SHOWTOURNAMENTSCOREBOARDGUI(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00663170
 int ScriptCommand::SHOWTOURNAMENTSCOREBOARDGUI(int, int)

@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class PartyTactics {
 public:
@@ -14,12 +8,7 @@ public:
     void AddPresetId(int presetId);
 };
 
-class ScriptCommand {
-public:
-    int ADDTACTICPRESETID(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00651710
 int ScriptCommand::ADDTACTICPRESETID(int, int)

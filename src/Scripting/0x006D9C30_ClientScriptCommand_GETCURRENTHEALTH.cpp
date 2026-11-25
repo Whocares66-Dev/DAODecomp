@@ -1,3 +1,5 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -73,26 +75,15 @@ class CClientExoApp {
 public:
     CClientObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETCURRENTHEALTH(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D9C30
 int ClientScriptCommand::GETCURRENTHEALTH(int commandId, int argumentCount)
 {
     int value = 0;
-    unsigned int id = 0xffffffff;
+    int id = 0xffffffff;
     if (g_VirtualMachine->StackPopObject(&id) == 0)
         return -0x27f;
     CClientObject* obj = g_clientExoApp->GetObjectById(id);

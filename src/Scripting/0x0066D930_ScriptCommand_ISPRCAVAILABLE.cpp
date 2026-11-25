@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 struct AddInManager {
@@ -19,19 +21,7 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int ISPRCAVAILABLE(int, int);
-    int unk0;
-    int mode;
-};
 
 // FUNCTION: 0x0066D930
 int ScriptCommand::ISPRCAVAILABLE(int, int)

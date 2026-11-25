@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
@@ -20,10 +21,7 @@ public:
 };
 }
 
-class ScriptVariableTable {
-public:
-    static void __stdcall AddValueField(const void* record, void* saveStruct);
-};
+
 
 // FUNCTION: 0x00702C70
 void __stdcall ScriptVariableTable::AddValueField(const void* record, void* saveStruct)

@@ -76,7 +76,7 @@ public:
 }
 
 // FUNCTION: 0x00A22120
-void* Renderer::ThreadedGraphicsDriver::CreateBackBufferRenderTarget(int backBufferIndex, int a2)
+void* ::Renderer::ThreadedGraphicsDriver::CreateBackBufferRenderTarget(int backBufferIndex, int a2)
 {
     return ((WrappedDriver*)wrappedDriver)->CreateBackBufferRenderTarget(backBufferIndex, a2);
 }

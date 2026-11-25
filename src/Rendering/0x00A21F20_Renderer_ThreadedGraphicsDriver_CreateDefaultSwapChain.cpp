@@ -1,4 +1,4 @@
-// Candidate for 0x00A21F20 Renderer::ThreadedGraphicsDriver::CreateDefaultSwapChain.
+// Candidate for 0x00A21F20 ::Renderer::ThreadedGraphicsDriver::CreateDefaultSwapChain.
 
 namespace Graphics {
 class GraphicsDriver {
@@ -20,7 +20,7 @@ public:
 }
 
 // FUNCTION: 0x00A21F20
-void* Renderer::ThreadedGraphicsDriver::CreateDefaultSwapChain()
+void* ::Renderer::ThreadedGraphicsDriver::CreateDefaultSwapChain()
 {
     void* d = wrappedDriver;
     typedef void* (__thiscall *Slot4)(void*);

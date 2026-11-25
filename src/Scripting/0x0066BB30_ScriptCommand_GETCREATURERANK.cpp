@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class SmartData {
@@ -14,20 +16,9 @@ class CClientExoApp {
 public:
     CreatureStub* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETCREATURERANK(int, int);
-};
+
 
 // FUNCTION: 0x0066BB30
 int ScriptCommand::GETCREATURERANK(int, int)
