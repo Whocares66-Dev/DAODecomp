@@ -439,6 +439,7 @@ class Evidence:
             hdr = f'#include <{path}>\n#include <stddef.h>\ntypedef {cpp(instance)} Subject;\n'
             write(src, hdr + "unsigned subject_size = sizeof(Subject);")
             rc, log, _, _ = daocheck.compile_unit(src, flags + ["/d1reportSingleClassLayout"+short], work)
+            log = re.sub(r"[A-Za-z]:[\\/][^\n]*?\(\d+\) : warning C\d+:[^\n]*\n", "", log)  # warnings spliced into the dump
             layout = re.search(r"^(?:class|struct) (?:[^\n\t]*::)?(?:\?\$)?"+re.escape(short)+
                                r"(?:[@<][^\n\t]*)?\tsize\((\d+)\):\n\t\+---\n(.*?)^\t\+---",
                                log, re.S | re.M)

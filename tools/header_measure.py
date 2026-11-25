@@ -282,6 +282,9 @@ def analyze(unit, wanted, work_root, force=(), fragment=None, repo=ROOT):
             result["error"] = error_code(run)
             return result
         log = run.stdout.decode("utf8","replace").replace("\r","")
+        # cl prints a unit's warnings into the middle of a layout line (the vftable lists are cut: a 22-slot table
+        # reads as 11 or 17): drop each spliced diagnostic, "<path>(<line>) : warning Cnnnn: ...", up to its newline
+        log = re.sub(r"[A-Za-z]:[\\/][^\n]*?\(\d+\) : warning C\d+:[^\n]*\n", "", log)
         types = Types(cv_section(obj))
         tables = virtual_tables(log)
         headings = defaultdict(list)
