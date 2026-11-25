@@ -1,13 +1,11 @@
+#include "Graphics/IRenderableNode.h"
 namespace Graphics {
 class MaterialObjectInstance {
 public:
     void RemoveTextureParameter(unsigned int name);
 };
 
-class IRenderableNode {
-public:
-    bool RemoveTextureParameter(unsigned int name);
-};
+
 }
 
 // FUNCTION: 0x005B0CB0

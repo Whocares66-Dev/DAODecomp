@@ -1,11 +1,7 @@
+#include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class IRenderableNode {
-public:
-    unsigned int pad0[9];
-    unsigned int flags;
-    void SyncUmbraProperties(unsigned int oldFlags);
-};
+
 }
 
 namespace GraphicsStructures {
