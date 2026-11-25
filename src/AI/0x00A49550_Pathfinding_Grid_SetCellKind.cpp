@@ -5,12 +5,12 @@ struct Grid {
     int rows;           // +0x24
     char pad1[0x14];
     unsigned char* cells;  // +0x3C
-    void SetCellKind(int row, int column, int kind);
+    void SetCellKind(int row, int column, unsigned char kind);
 };
 }
 
 // FUNCTION: 0x00A49550
-void Pathfinding::Grid::SetCellKind(int row, int column, int kind)
+void Pathfinding::Grid::SetCellKind(int row, int column, unsigned char kind)
 {
     if (row < this->rows) {
         if (column < this->columns && row >= 0 && column >= 0) {
