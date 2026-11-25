@@ -1,6 +1,0 @@
-# header	regex of the in-class definition line	nth match (1,2 / all)
-# Members the exe never inlines (dev/2026-11-24-stl-overlay.md). vector<bool> is the second ~vector.
-vector	^\s~vector\(\)$	1
-list	^\svoid push_back\(const _Ty& _Val\)$	1
-list	^\svoid push_front\(const _Ty& _Val\)$	1
-list	^\siterator insert\(iterator _Where, const _Ty& _Val\)$	1

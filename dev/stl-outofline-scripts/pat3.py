@@ -1,5 +1,5 @@
 import sys,re,struct
-
+sys.path.insert(0,r'C:\project\DAODecomp\.claude\worktrees\agent-a554681a8e7a53659\scratch\stl')
 from pe import *
 nm,va,vs,rp,rs=text
 t=d[rp:rp+rs]

@@ -37,7 +37,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
 from coff import Coff, Pe, REL32, DIR32, DIR32NB, SECREL  # noqa: E402
-import stl_overlay  # noqa: E402
 
 MSVC = Path(os.environ.get('DAO_MSVC8_ROOT', r'C:\toolchains\msvc8'))
 # NVIDIA PhysX SDK 2.8.1, the version the game was built with (docs/toolchain.md): its headers, so a function can use
@@ -59,18 +58,11 @@ ANNOT = re.compile(r'//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9a-fA-F]+)[ \t]*([^\r\n]*
 LITERAL = re.compile(r'^(\$SG\d+$|\?\?_C@|__real@[0-9a-f]+$|__xmm@)')
 
 
-def include_dirs(repo=None):
-    """INCLUDE for cl: the generated STL overlay first (tools/stl_overlay.py: the toolchain's headers with the
-    out-of-line members marked), then the project's headers, the toolchain's, PhysX and FMOD."""
-    overlay = stl_overlay.ensure()
-    return ([overlay] if overlay else []) + [((repo or daodb.REPO) / 'include').resolve(), MSVC / 'VC' / 'INCLUDE',
-                                             MSVC / 'SDK' / 'Include'] + PHYSX_INCLUDE + FMOD_INCLUDE
-
-
 def compile_unit(src, flags, workdir):
     obj, asm = workdir / 'unit.obj', workdir / 'unit.asm'
     env = os.environ.copy()
-    env.update(INCLUDE=';'.join(str(p) for p in include_dirs()),
+    env.update(INCLUDE=';'.join(str(p) for p in [daodb.REPO / 'include', MSVC / 'VC' / 'INCLUDE', MSVC / 'SDK' / 'Include']
+                                 + PHYSX_INCLUDE + FMOD_INCLUDE),
                LIB=';'.join(str(p) for p in [MSVC / 'VC' / 'LIB', MSVC / 'SDK' / 'Lib']),
                PATH=str(MSVC / 'VC' / 'Bin') + os.pathsep + env.get('PATH', ''),
                # cl's own temporary files go next to the unit (inside the project, which Defender skips), not to %TMP%
@@ -556,7 +548,8 @@ def score(rep):
 
 def compiler_environment(workdir, repo=None):
     env = os.environ.copy()
-    env.update(INCLUDE=';'.join(str(p) for p in include_dirs(repo)),
+    env.update(INCLUDE=';'.join(str(p) for p in [((repo or daodb.REPO) / 'include').resolve(), MSVC / 'VC' / 'INCLUDE', MSVC / 'SDK' / 'Include']
+                                 + PHYSX_INCLUDE + FMOD_INCLUDE),
                LIB=';'.join(str(p) for p in [MSVC / 'VC' / 'LIB', MSVC / 'SDK' / 'Lib']),
                PATH=str(MSVC / 'VC' / 'Bin') + os.pathsep + env.get('PATH', ''),
                # cl's own temporary files go next to the unit (inside the project, which Defender skips), not to %TMP%
