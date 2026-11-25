@@ -24,9 +24,9 @@ public:
     virtual Vector3f GetFocus() const = 0;  // new slot 12, 0x008E17D6
     virtual float* GetPivotOffset(float* out);  // new slot 13, 0x007EDC40
     virtual int IsCameraAboveRoofCutoff();  // new slot 14, 0x005C5E80
-    virtual bool IsTacticalCamera_slot15();  // new slot 15, 0x005C5E80
+    virtual bool vf3C();  // new slot 15, 0x005C5E80 (slot name unproven; exe target is the shared ReturnFalse)
     virtual void vf40();  // new slot 16, 0x004137C0
-    virtual bool IsTacticalCamera_slot17();  // new slot 17, 0x005C5E80
+    virtual bool vf44();  // new slot 17, 0x005C5E80
     virtual bool IsPanDragging();  // new slot 18, 0x005C5E80
     virtual void SendCameraTelemetry();  // new slot 19, 0x005BDCF0
     void AddWheelZoomIn();  // 0x007EDB60
