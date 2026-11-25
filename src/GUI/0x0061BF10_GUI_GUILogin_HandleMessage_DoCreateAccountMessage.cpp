@@ -1,3 +1,4 @@
+#include "GUI/DragonAgeGUISystem.h"
 #include "ECBase/ECString.h"
 #define LOCSTRING_GETTEXT_VOID
 #include "PopupData.h"
@@ -13,12 +14,7 @@ public:
 #include "EclipseGame.h"
 
 
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    void ShowPopup(PopupData* popup);
-};
-}
+
 
 class ClientExoApp {
 public:

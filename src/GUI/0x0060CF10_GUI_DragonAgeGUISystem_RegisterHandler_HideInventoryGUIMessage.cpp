@@ -1,3 +1,6 @@
+#include "IGUISystem.h"
+#include "GUI/GUISystem.h"
+#include "GUI/DragonAgeGUISystem.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include <vector>
@@ -18,22 +21,8 @@
 #include "MessageRegistry.h"
 
 
-class IGUISystem : public SmartData::SmartObject {
-public:
-    static Messages::ClassInfo* StaticClassIdPtr();
-};
 
-namespace GUI {
-class GUISystem : public IGUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-};
-class DragonAgeGUISystem : public GUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-    void RegisterHandler_HideInventoryGUIMessage();
-};
-}
+
 
 typedef GUI::DragonAgeGUISystemCallbacks Receiver;
 typedef bool (Receiver::*InventoryCallback)(const GUI::HideInventoryGUIMessage&);

@@ -1,10 +1,7 @@
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void push_back(const T& v);
-};
-}
+#include <vector>
+#include "EclipseGame.h"
+#include "CClientExoApp.h"
+
 
 class OnlineFeatures {
 public:
@@ -13,17 +10,7 @@ public:
     std::vector<unsigned int> list11c;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    void* guiSystemPtr;
-};
 extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
@@ -40,7 +27,7 @@ bool GUI::GUILogin::HandleMessage_ViewTOSMessage(void* message) {
     EclipseGame* game = EclipseGame::Get();
     OnlineFeatures* features = game->GetOnlineFeatures();
     features->RequestTermsOfService();
-    void* gui = g_clientExoApp->guiSystemPtr;
+    void* gui = g_clientExoApp->guiSystem;
     if (EclipseGame::Get() != 0 && gui != 0) {
         unsigned int v = 0x35;
         EclipseGame* g2 = EclipseGame::Get();

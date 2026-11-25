@@ -1,4 +1,5 @@
 // Stand-ins for the callee and the layer object.
+#include "GUI/DragonAgeGUISystem.h"
 class FloatyLayer {
 public:
     char pad0[0x18];
@@ -7,12 +8,7 @@ public:
     static FloatyLayer* __cdecl Get();
 };
 
-namespace GUI {
-    class DragonAgeGUISystem {
-    public:
-        static bool __stdcall HandleMessage_UpdateFloatyLayerStageSizeMessage(void* message);
-    };
-}
+
 
 struct FloatyStageSizeMessage {
     int unk0;

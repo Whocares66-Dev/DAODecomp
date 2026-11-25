@@ -1,15 +1,8 @@
 // Supply the narrow-string constructor missing from the shared declaration.
 // Preserve the header's storage and existing members.
+#include <vector>
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-namespace std {
-template <class T>
-class vector {
-public:
-    void push_back(const T& value);
-private:
-    int pad[4];
-};
-}
+
 
 class GuiFSCommand {
 public:
