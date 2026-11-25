@@ -1,62 +1,22 @@
-// Candidate for 0x0051F410 GuiFSCommand::ReplaceDesignerTags.
+#include "GuiFSCommand.h"
+#include "GuiMovie.h"
+#include "ECBase/ECString.h"
+#include "GUTF8Util.h"
+#include "gfx/GFxPlayer.h"
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    void FUN_004C3F90(unsigned n);
-    int unk0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } bx;
-    unsigned size;
-    unsigned res;
-    wchar_t* c_str() {
-        wchar_t* p = bx.ptr;
-        if (res < 8) p = bx.buf;
-        return p;
-    }
-};
-}
+// out of line in the exe (0x004C3F90, the pool string's resize)
+template<> void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type count);
 
-class GUTF8Util {
-public:
-    static int __stdcall GetLength(const char* utf8, int bytes);
-    static void __stdcall DecodeString(unsigned short* dst, const char* utf8, int bytes);
-};
-
-class GuiMovie {
-public:
-    void SetFSCommandReturnValue(int value);
-};
-
-struct GFxValueStub {
-    int type;
-    int unk4;
-    const wchar_t* str;
-    int unkC;
-};
-
-void ReplaceDesignerTags(std::wstring* s);
-
-class GuiFSCommand {
-public:
-    static void ReplaceDesignerTags(GuiMovie* movie, const char* text);
-};
+// 0x0051F110, a free function (no header declares it yet)
+void ReplaceDesignerTags(ECBase::ECString* text);
 
 // FUNCTION: 0x0051F410
 void GuiFSCommand::ReplaceDesignerTags(GuiMovie* movie, const char* text)
 {
     int n = GUTF8Util::GetLength(text, -1);
-    std::wstring s;
-    s.FUN_004C3F90(n);
-    GUTF8Util::DecodeString((unsigned short*)s.c_str(), text, -1);
+    ECBase::ECString s;
+    s.resize(n);
+    GUTF8Util::DecodeString((wchar_t*)s.c_str(), text, -1);
     ::ReplaceDesignerTags(&s);
-    GFxValueStub v;
-    const wchar_t* p = s.c_str();
-    v.type = 5;
-    v.str = p;
-    movie->SetFSCommandReturnValue((int)&v);
+    movie->SetFSCommandReturnValue(GFxValue(s.c_str()));
 }

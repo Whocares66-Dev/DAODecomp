@@ -1,127 +1,31 @@
-// Candidate for 0x005215D0 GuiFSCommand::Get2DAValueByIndex.
+#include "GuiFSCommand.h"
+#include "GuiMovie.h"
+#include "CRules.h"
+#include "ECBase/ECString.h"
+#include "WideStringStream.h"
+#include "gfx/GFxPlayer.h"
 
-class C2DASource;
-namespace std {
-class ios_base {
-public:
-    void clear(int state, bool reraise);
-    ~ios_base();
-    int pad[0xa];
-    int state;
-    int tail;
-};
+extern CRules* g_rules;
 
-class wvirtual : virtual public ios_base {};
-class wprefix {
-public:
-    int vb;
-};
-
-template<class T> class char_traits;
-template<class T, class Traits> class basic_istream {
-public:
-    int vb;
-    basic_istream& operator>>(int& value);
-    basic_istream& operator>>(unsigned int& value);
-};
-
-class wostream {
-public:
-    int vb;
-};
-
-typedef basic_istream<wchar_t, char_traits<wchar_t> > wistream;
-class wstringstream : public wistream, public wprefix, public wostream {
-public:
-    int sb[0x13];
-    ios_base ios;
-    wstringstream();
-    ~wstringstream();
-};
-
-wostream& operator<<(wostream& os, const char* text);
-
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    char proxy[4];
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    };
-    unsigned size;
-    unsigned capacity;
-};
-}
-
-
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-struct Rules {
-    int pad0;
-    GdaStore* gdaStore;
-};
-
-class GuiTable;
-
-class ScriptBackend {
-public:
-    void ForScript_IntToString(int v);
-};
-
-void Gui_Get2DACellAsString(GuiTable* table, ScriptBackend* out, int row, int column);
-
-class GuiMovie {
-public:
-    void SetFSCommandReturnValue(int value);
-};
-
-extern Rules* g_rules;
-
-struct FSValue {
-    int type;
-    int unk4;
-    const wchar_t* data;
-    int unk12;
-};
-
-class GuiFSCommand {
-public:
-    static void Get2DAValueByIndex(GuiMovie* movie, const char* name);
-};
+// 0x0051C580, a free function (no header declares it yet): the cell at (row, column) as text
+void Gui_Get2DACellAsString(C2DASource* table, ECBase::ECString* out, int row, int column);
 
 // FUNCTION: 0x005215D0
 void GuiFSCommand::Get2DAValueByIndex(GuiMovie* movie, const char* name)
 {
-    std::wstringstream ss;
-    std::ios_base* ios = (std::wvirtual*)&ss;
-    int state = ios->state;
-    int flags = state ? 0 : 4;
-    ios->clear(flags, false);
-    std::operator<<(ss, name);
+    WideStringStream ss;
+    ss << name;
     int tableId = 0;
-    ss >> tableId;
+    ss.stream >> tableId;
     int row = 0;
-    ss >> row;
+    ss.stream >> row;
     unsigned int columnHash = 0;
-    ss >> columnHash;
-    std::wstring result;
+    ss.stream >> columnHash;
+    ECBase::ECString result;
     GdaStore* store = g_rules->gdaStore;
     C2DASource* src = store->FindTable(tableId);
     if (src != 0) {
-        Gui_Get2DACellAsString((GuiTable*)src, (ScriptBackend*)&result, row, columnHash);
+        Gui_Get2DACellAsString(src, &result, row, columnHash);
     }
-    FSValue v;
-    const wchar_t* p = result.ptr;
-    if (result.capacity < 8) {
-        p = result.buf;
-    }
-    v.type = 5;
-    v.data = p;
-    movie->SetFSCommandReturnValue((int)&v);
+    movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
 }
