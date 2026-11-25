@@ -87,7 +87,7 @@ void CCCreature::MakeAmmunition(int ammoBaseItem, CCItem* launcher, int weaponSe
         CCItem* item = new CCItem(-1, (int)ammoBaseItem);
         item->defaultAmmo.Set(true);
         item->droppable = 0;
-        std::wstring str;
+        ECBase::ECString str;
         g_rules->GetString(6, item->GetBaseItem(), 0x575cb751, &str);
         if (!str.empty())
         {

@@ -127,7 +127,7 @@ int CCObject::ReadFields(CResGFF* gff,unsigned* handle,unsigned flags) {
  gff->GetList(&list,&es,"EventListeners"); for(i=0;i<gff->GetListCount(&list);++i) { gff->GetListElement(&item,&list,i); EventListener* listener=new EventListener; ReadAndPushEventListener(eventListeners,listener,(unsigned int)listener,gff,&item); }
  lastHostileActor=gff->ReadFieldDWORD(handle,"LastHostileActor",&success,lastHostileActor); reactionOverrideSet=gff->ReadFieldBYTE(handle,"GroupOverridden",&success,(unsigned char)reactionOverrideSet); reactionOverrideValue=gff->ReadFieldBYTE(handle,"GroupForceHsti",&success,(unsigned char)reactionOverrideValue); groupId=gff->ReadFieldDWORD(handle,"GroupId",&success,groupId); teamId=gff->ReadFieldINT(handle,"TeamId",&success,teamId); field3c8=teamId; _ReadWriteBarrier();
  int level=aiLevel; level=gff->ReadFieldINT(handle,"AILevel",&success,level); if(success) { SetAILevel(level); aiLevelLock=1; } interactionRadius=gff->ReadFieldFLOAT(handle,"InteractRadius",&success,interactionRadius);
- int effect[3]={0,0,0}; static_cast<SEffectsHolder*>(this)->ReadFromSave(gff,handle,effect); scriptVariables.ReadFromGff3(gff,handle,1,(flags&1)!=1); resRef.CopyLowered(gff->ReadFieldCResRef(handle,"Conversation",&success,resRef)); return result;
+ int effect[3]={0,0,0}; static_cast<SEffectsHolder*>(this)->ReadFromSave(gff,handle,effect); scriptVariables.ReadFromGff3(gff,handle,1,(flags&1)!=1); resRef.CopyLowered((const CResRef&)gff->ReadFieldCResRef(handle,"Conversation",&success,resRef)); return result;
 }
 
 

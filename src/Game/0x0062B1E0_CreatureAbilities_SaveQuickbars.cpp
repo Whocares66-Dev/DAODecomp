@@ -11,9 +11,7 @@ public:
 #include <string>
 #include "ResRef.h"
 // The entry header describes the same VC8 string storage under an opaque name.
-#define wstring QuickslotWString
 #include "QuickslotEntry.h"
-#undef wstring
 
 namespace SmartData { struct Attribute { int pad[4]; int Get(); }; }
 #include "Stub.h"

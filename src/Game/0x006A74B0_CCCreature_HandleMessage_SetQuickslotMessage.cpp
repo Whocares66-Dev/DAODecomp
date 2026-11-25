@@ -27,7 +27,7 @@ public:
 // FUNCTION: 0x006A74B0
 bool CCCreature::HandleMessage_SetQuickslotMessage(SetQuickslotMessage* m)
 {
-    attribute->SetQuickslot(m->unk8, m->unkC, m->text10, CResRef(m->text2C));
+    attribute->SetQuickslot(m->unk8, m->unkC, m->text10, reinterpret_cast<const ECBase::ECString&>(m->text2C));
     attribute->RebuildQuickbar();
     attribute->UpdateQuickbarUsable();
     return true;

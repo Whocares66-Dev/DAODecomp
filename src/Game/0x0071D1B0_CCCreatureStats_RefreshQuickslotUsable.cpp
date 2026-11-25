@@ -1,8 +1,6 @@
 // The verified entry header supplies its own opaque std::wstring layout.
 // Keep the STL's unrelated string typedef out of that name in this TU.
-#define wstring StlWstring
 #include <xtree>
-#undef wstring
 #include "QuickslotEntry.h"  // verified class header (tools/adopt.py)
 
 namespace std {

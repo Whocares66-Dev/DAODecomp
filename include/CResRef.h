@@ -26,7 +26,8 @@ public:
     __forceinline operator ResRef*() { return reinterpret_cast<ResRef*>(this); }
 
     // Signatures as the matched definitions declare them (classview.py over the matched src/ files).
-    bool IsNotEmpty() const;  // 0x00A29F60
+    // returns int: its callers test eax (CreatureAbilities::RebuildMovieQuickSlots 0x0062E680 +0xD5, CCTrigger::Load 0x0079A1D0)
+    int IsNotEmpty() const;  // 0x00A29F60
     unsigned char GetLength() const;  // 0x00A29F70
     int IsNotEqualNoCase(char* name);  // 0x00A29F90
     int Equals(void* other);  // 0x00A29FE0

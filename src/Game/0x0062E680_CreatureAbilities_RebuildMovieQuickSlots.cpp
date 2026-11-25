@@ -2,20 +2,11 @@
 
 #include "ECBase/ECString.h"
 #include <vector>
-// QuickslotEntry's historical string declaration has the same 0x1c-byte
-// layout, but is not the standard library's basic_string typedef.
-#define std QuickslotHeaderStd
 #include "QuickslotEntry.h"
-#undef std
 
 #include "Stub.h"
 
 void __cdecl _invalid_parameter_noinfo();
-
-// Member operation absent from the minimal resource-reference header.
-struct ResRefOperations : CResRef {
-    int IsNotEmpty() const;
-};
 
 class AbilityInstance;
 namespace SmartData {
@@ -142,7 +133,7 @@ void CreatureAbilities::RebuildMovieQuickSlots()
                 if (e != 0 && e->unk0 != 0) {
                     value = FindInstance(e->unk0, (ECBase::ECString*)&e->name);
                     if (value == 0) {
-                        if (((ResRefOperations*)&e->resRef)->IsNotEmpty()) {
+                        if (e->resRef.IsNotEmpty()) {
                             value = ((AbilityChains*)this)->CreateAbilityInstance(e->unk0, 0, (ECBase::ECString*)&e->name, &e->resRef);
                         }
                     }

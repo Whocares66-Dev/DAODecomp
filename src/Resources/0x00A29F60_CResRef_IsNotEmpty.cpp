@@ -4,6 +4,6 @@
 
 
 // FUNCTION: 0x00A29F60
-bool CResRef::IsNotEmpty() const {
+int CResRef::IsNotEmpty() const {
     return ((ResRef*)this)->name[0] != 0;
 }

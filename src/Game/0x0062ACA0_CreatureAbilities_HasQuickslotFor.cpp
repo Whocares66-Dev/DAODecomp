@@ -1,9 +1,7 @@
 #include <xtree>
 #include "ECBase/ECString.h"
 // Keep the legacy header's opaque string declaration distinct from the STL typedef.
-#define wstring QuickslotWString
 #include "QuickslotEntry.h"
-#undef wstring
 
 namespace std {
 template<class K, class V, class Compare, class Alloc, bool Multi>

@@ -1,7 +1,5 @@
-#define wstring VC8WString
 #include <xtree>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef wstring
 #include "QuickslotEntry.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class K, class V, class Compare, class Alloc, bool Multi>
