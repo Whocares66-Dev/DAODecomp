@@ -1538,10 +1538,6 @@ static UInt GFx_ReadUInt(const UByte* pArg, UInt szArg)
 }
 
 // The two helpers above are used by the set-aside bodies below; these two callers keep them compiled (as separate functions, as in the exe) until those return.
-UInt32 GFx_ShapeHelperUse1(const void* b, UInt n, UByte* o) { return GFx_ComputeBernsteinHash(b, n) ^ (UInt32)GFx_WriteUInt(o, n, n); }
-UInt32 GFx_ShapeHelperUse2(const void* b, UInt n, UByte* o) { return GFx_ComputeBernsteinHash(b, n + 1) + (UInt32)GFx_WriteUInt(o, n + 2, n); }
-int GFx_ShapeHelperUse3(GFxLoadProcess* p, GTL::garray<GFxFillStyle>* a, GTL::garray<GFxLineStyle>* b, GFxTagType t) { return GFx_ReadFillStyles(a, p, t) + GFx_ReadLineStyles(b, p, t); }
-int GFx_ShapeHelperUse4(GFxLoadProcess* p, GTL::garray<GFxFillStyle>* a, GTL::garray<GFxLineStyle>* b, GFxTagType t) { return GFx_ReadFillStyles(a, p, t) ^ GFx_ReadLineStyles(b, p, t); }
 
 // The classes below are the older SDK layout (GFxShapeCharacterDef with 27 slots, GFxConstShapeNoStylesDef, ...); the exe's are GFxShapeBase and its derived classes, GFxShapeCharacterDef being a resource wrapping a GFxShapeWithStyles. Kept for the decompilation of those functions, not compiled.
 #if 0
