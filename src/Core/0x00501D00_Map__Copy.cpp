@@ -1,13 +1,8 @@
 #include <new>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
-namespace ECBase {
-template<class T> struct ECDynArray {
-    ECDynArray(const ECDynArray& source);
-    ~ECDynArray();
-    char pad[0x10];
-};
-}
+#include "ECBase/ECDynArray.h"
+
 namespace Math {
 
 }

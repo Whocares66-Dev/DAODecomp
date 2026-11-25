@@ -1,9 +1,7 @@
 #include "Stub.h"
 
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
+#include "ECBase/ECDynArray.h"
+
 
 #include "SmartData/Attribute.h"
 

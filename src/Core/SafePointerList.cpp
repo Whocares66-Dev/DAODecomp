@@ -8,13 +8,8 @@ public:
 };
 }
 
-namespace ECBase {
-template<class T>
-class ECDynArray {
-public:
-    void RemoveAt(unsigned int index);
-};
-}
+#include "ECBase/ECDynArray.h"
+
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 

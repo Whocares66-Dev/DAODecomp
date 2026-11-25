@@ -3,7 +3,7 @@
 #include "Stub.h"
 
 
-class TlkString {};
+#include "TlkString.h"
 
 #include "SmartData/Attribute.h"
 

@@ -1,8 +1,5 @@
 namespace ECPrivate {
-class Block {
-public:
-    void SetFooter(void* block, unsigned int size, unsigned int tag);
-};
+#include "ECPrivate/Block.h"
 
 class Pool {
 public:

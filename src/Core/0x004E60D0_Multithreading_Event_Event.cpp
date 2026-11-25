@@ -2,13 +2,8 @@
 // Candidate for 0x004E60D0 Multithreading::Event::Event. Check: python tools/daocheck.py <this file>
 #include <windows.h>
 
-namespace Multithreading {
-class Event {
-public:
-    HANDLE handle;
-    Event(unsigned char manualReset, unsigned char initialState);
-};
-}
+#include "Multithreading/Event.h"
+
 
 // FUNCTION: 0x004E60D0
 Multithreading::Event::Event(unsigned char manualReset, unsigned char initialState)
