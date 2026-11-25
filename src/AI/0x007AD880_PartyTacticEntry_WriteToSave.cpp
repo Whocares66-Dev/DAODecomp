@@ -1,3 +1,4 @@
+#include "PartyTacticEntry.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "Gff4/BlockRef.h"
@@ -14,23 +15,6 @@ namespace Gff4 {
 
 #include "Stub.h"
 
-class PartyTacticEntry : public SmartData::SmartObject {
-public:
-    virtual ~PartyTacticEntry();
-    void WriteToSave(void* saveStruct);
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> enabled;
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> target;
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> targetId;
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> condition;
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> conditionId;
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> command;
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> commandParam;
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> commandItem;
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> itemName;
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> itemIcon;
-    std::wstring itemTag;
-    std::wstring itemResRef;
-};
 
 // FUNCTION: 0x007AD880
 void PartyTacticEntry::WriteToSave(void* saveStruct)

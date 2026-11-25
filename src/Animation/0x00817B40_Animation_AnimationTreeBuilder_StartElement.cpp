@@ -1,8 +1,9 @@
+#include <vector>
 #include <windows.h>
 
 #include "XMLParser2/XMLBuilderBase.h"
 
-namespace std { template<class T> class vector { public: int pad; T* first; T* last; T* end; void push_back(const T&); }; }
+
 namespace Animation {
 
 class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase {

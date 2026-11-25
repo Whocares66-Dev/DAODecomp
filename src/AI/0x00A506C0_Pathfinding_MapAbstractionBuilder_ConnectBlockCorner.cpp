@@ -1,13 +1,5 @@
-namespace std {
-template<class T> class vector {
-public:
-    int proxy;
-    T* first;
-    T* last;
-    T* end;
-    T& operator[](unsigned int i);
-};
-}
+#include <vector>
+
 
 namespace Pathfinding {
 class Grid {

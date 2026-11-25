@@ -1,14 +1,10 @@
+#include "GraphicsStructures/Object.h"
 #include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
 }
 
-namespace GraphicsStructures {
-class Object {
-public:
-	void ReleaseTrackRow(unsigned int slot);
-};
-}
+
 
 namespace Animation {
 class ModelAnimationTree {

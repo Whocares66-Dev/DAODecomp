@@ -1,12 +1,9 @@
+#include "CClientExoApp.h"
 #include "../../include/AIMaster/LevelList.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class CClientExoApp {
-public:
-    CGameObject* GetGameObjectById(int id);
-};
 
 extern CClientExoApp* g_clientExoApp;
 

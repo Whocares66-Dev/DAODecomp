@@ -1,4 +1,5 @@
-#include <intrin.h>
+#include "ECBase/ECDynArray.h"
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl _invalid_parameter_noinfo();
 namespace Stub {
@@ -8,23 +9,7 @@ public:
 };
 }
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-	int unk0; T* first; T* last; int unkC;
- static T s_default;
- __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
- __forceinline T& vec_at(unsigned i) {
-     if (!(i < size())) _invalid_parameter_noinfo();
-     return first[i];
- }
- __forceinline T& operator[](unsigned i) {
-     if (i < size()) return vec_at(i);
-     return s_default;
- }
-};
-}
+
 
 namespace Animation {
 class IModelAnimationTree {

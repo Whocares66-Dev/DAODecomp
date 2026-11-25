@@ -1,3 +1,5 @@
+#include "PartyTacticEntry.h"
+#include "PartyTactics.h"
 #include <string.h>
 // RootedFile carries a distinct vector declaration.
 #include "Gff4/RootedFile.h"
@@ -5,10 +7,9 @@
 // Supply the cleanup and value constructors omitted by the header.
 #include "Gff4/Template.h"
 __forceinline void Add(Gff4::Template& t, unsigned int id, unsigned int v) { t.AddField(id, Gff4::FieldType(v)); }
-class PartyTacticEntry { public: static unsigned int DefineSaveStruct(Gff4::RootedFile* file); };
-class PartyTactics { public: static void DefineSaveStructs(Gff4::Template* builder, Gff4::RootedFile* file); };
 // FUNCTION: 0x007AF850
-void PartyTactics::DefineSaveStructs(Gff4::Template* builder, Gff4::RootedFile* file) {
+void PartyTactics::DefineSaveStructs(Gff4::Template* builder, Gff4::RootedFile* file)
+{
  unsigned int a=PartyTacticEntry::DefineSaveStruct(file);
  Gff4::Template x(0x314c5450);
  Add(x, 0x41b8,a|0xc0000000);
