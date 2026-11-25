@@ -1,5 +1,4 @@
 #include "CGameObject.h"
-#include "CResRef.h"
 
 namespace std {
 struct wstring {
@@ -86,6 +85,11 @@ struct BlockRef {
 };
 }
 
+class CResRef {
+    char data[65];
+public:
+    CResRef(const std::wstring* name);
+};
 
 class CCModule {
 public:

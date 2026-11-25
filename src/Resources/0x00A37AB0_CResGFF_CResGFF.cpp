@@ -1,6 +1,22 @@
 // best attempt, score 4 (0 = match), GPT-6.1 Sol (Codex): Score 4: all 849 bytes identical, sole name reference at +0x252. Inline narrow-string c_str/destruction and ResRef-valued CopyLowered fixed stack layout; offset locals and early failure returns matched all remaining instructions. Tried genuine constructor-local static declarations, qualifiers, scope positions, version temporary types, barriers and volatile loads; checker misdemangles constructor-local static as ?1???0CResGFF::s_versionString. NAME: 0x00C1CBB4 CResGFF::CResGFF::s_versionString cannot be right as an externally qualified declaration because CResGFF::CResGFF is a constructor, not a type (VC8 C3083); truthful local-static spelling is rejected by tools/daodb.py. See scratch/0x00A37AB0/name_issue.txt. No fake nested class or namespace.
-#include "CResRef.h"
 #include <string.h>
+
+namespace std {
+class string { public:
+ int unk0; union { char buf[16]; char* ptr; } data; unsigned size_, capacity18;
+ const char* c_str() const { return capacity18 >= 16 ? data.ptr : data.buf; }
+ ~string() { if (capacity18 >= 16) operator delete(data.ptr); }
+};
+class wstring {
+public:
+    int unk0; union { wchar_t buf[8]; wchar_t* ptr; } data; unsigned size_, cap_;
+    wstring(const char* s);
+    ~wstring();
+    wstring& append(unsigned int count, wchar_t ch);
+    wstring& append(const wstring& s);
+    string FUN_004C3AE0();
+};
+}
 
 namespace ECBase {
 class ECString {
@@ -9,12 +25,16 @@ public:
     void* ptr4;
     int pad8[4];
     unsigned int capacity18;
-    bool HasExtensionOfThree(ECBase::ECString* s);
+    bool HasExtensionOfThree(std::wstring* s);
 };
 }
 
 #include "ResRef.h"
 
+class CResRef {
+public:
+    ResRef CopyLowered(ResRef* src);
+};
 
 #include "Stub.h"
 
@@ -36,7 +56,7 @@ ECBase::ECString* Get();
 
 class ECResMan {
 public:
-    ECBase::ECString GetExtensionForType(int* type);
+    std::wstring GetExtensionForType(int* type);
 };
 
 class Resources {
@@ -47,7 +67,7 @@ public:
     void* Data();
     void Release();
     Resources& operator=(const Resources& other);
-    static Resources Find(ECBase::ECString* name, unsigned int type);
+    static Resources Find(std::wstring* name, unsigned int type);
 };
 
 extern unsigned int DAT_00AF046C;
@@ -126,10 +146,10 @@ CResGFF::CResGFF(unsigned short resType, void* fileType, ResRef* name)
     unkB0 = zero;
     char* dst = (char*)&unk58;
     *(int*)dst = 0x20202020;
-    strncpy(dst, ((ECBase::ECString*)ft)->FUN_004C3AE0().c_str(), 3);
+    strncpy(dst, ((std::wstring*)ft)->FUN_004C3AE0().c_str(), 3);
     // The discarded ResRef result supplies the original 65-byte stack temporary.
     ((CResRef*)((char*)this + 0x68))->CopyLowered(name);
-    ECBase::ECString base(name->ToCString());
+    std::wstring base(name->ToCString());
     if (!ECFileAccess::Aliases::Get()->HasExtensionOfThree(&base)) {
         base.append(1, 0x2e);
         unsigned int t = resType;

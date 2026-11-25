@@ -1,5 +1,4 @@
 #include "Gff4/BlockRef.h"
-#include "CResRef.h"
 #include <xmmintrin.h>
 namespace Eclipse {
 // Leftover private view: this file still carries its own stand-ins for std/ECBase, so it cannot take the real header.
@@ -78,6 +77,7 @@ namespace Gff4 {
 struct StructReader { void* image; unsigned imageSize,typeIndex; char* dataPtr; std::wstring ReadWStringById(unsigned,const std::wstring&); };
 }
 
+class CResRef { public: ResRef SetFromWString(const std::wstring&); int NotEqualsWString(const std::wstring&); };
 namespace Math { struct Vector4f { union { struct {float x,y,z,w;}; __m128 value; }; Vector4f() { x=0.0; y=0.0; z=0.0; } __forceinline Vector4f& operator=(const Vector4f& v) { value=v.value; return *this; } }; }
 class ArrivalPoint : public CResRef { public: ResRef areaResRef; ECBase::ECString areaTag; std::wstring waypointTag; int flags7C; Math::Vector4f position,facing; ArrivalPoint(const ArrivalPoint&); ~ArrivalPoint(); ArrivalPoint& operator=(const ArrivalPoint&); };
 class GameModeLoadingState { public: int failCode; char pad[0x44]; ECBase::ECString moduleName; int gameLoadStep; bool loadedFromSave; __forceinline bool IsLoadedFromSave() const { return loadedFromSave; } __forceinline const std::wstring& GetModuleName() const { return moduleName; } void SetGameLoadStep(int); void SetAreaStep(int); };
