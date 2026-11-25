@@ -12,7 +12,7 @@ class GameModeMovie : public GameMode {
 public:
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x006DC3E0
-    virtual void* Clone();  // override slot 1, 0x006DC530
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x006DC530
     virtual int RegisterClass();  // override slot 2, 0x006DC410
     virtual void RegisterMessageHandlers();  // override slot 3, 0x006DC1F0
     virtual ~GameModeMovie();  // override slot 4, 0x006DC460

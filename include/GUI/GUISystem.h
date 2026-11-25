@@ -21,7 +21,7 @@ class GUISystem : public IGUISystem {
 public:
     DAO_DECLARE_CLASS_INFO(IGUISystem::StaticClassIdPtr())
     virtual Messages::ClassInfo* GetClassInfo();  // slot 0
-    virtual void* Clone();  // slot 1
+    virtual SmartData::SmartObject* Clone();  // slot 1
     virtual int RegisterClass();  // slot 2
     virtual void RegisterMessageHandlers();  // slot 3
     virtual bool Initialize(void* arg);  // slot 5

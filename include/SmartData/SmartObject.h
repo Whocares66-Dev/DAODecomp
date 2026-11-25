@@ -15,7 +15,7 @@ public:
     SmartObject();
     SmartObject(const SmartObject& other);  // 0x005C5D60, out of line: Clone 0x004A9C80 calls it with *this
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual SmartObject* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();

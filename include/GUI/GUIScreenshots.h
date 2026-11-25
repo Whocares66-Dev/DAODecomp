@@ -22,7 +22,7 @@ class GUIScreenshots : public GUI::GUIScene {
 public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00721700
-    virtual void* Clone();  // override slot 1, 0x00721BC0
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00721BC0
     virtual int RegisterClass();  // override slot 2, 0x00721730
     virtual void RegisterMessageHandlers();  // override slot 3, 0x007215E0
     virtual ~GUIScreenshots();  // override slot 4, 0x00721810

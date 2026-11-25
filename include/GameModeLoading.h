@@ -17,7 +17,7 @@ namespace Messages { class ClassInfo; }
 class GameModeLoading : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x006C5920
-    virtual void* Clone();  // override slot 1, 0x006C6D00
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x006C6D00
     virtual int RegisterClass();  // override slot 2, 0x006C6190
     virtual void RegisterMessageHandlers();  // override slot 3, 0x005BDCF0
     virtual ~GameModeLoading();  // override slot 4, 0x006C6D70

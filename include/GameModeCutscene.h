@@ -26,7 +26,7 @@ public:
     virtual void vf9C();  // new slot 39, 0x00917480
     virtual void vfA0();  // new slot 40, 0x00917480
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00692310
-    virtual void* Clone();  // override slot 1, 0x006927B0
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x006927B0
     virtual int RegisterClass();  // override slot 2, 0x00692DA0
     virtual void RegisterMessageHandlers();  // override slot 3, 0x00692D90
     virtual ~GameModeCutscene();  // override slot 4, 0x00692820

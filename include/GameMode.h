@@ -12,7 +12,7 @@ public:
     static Messages::ClassInfo s_classInfo;
     static Messages::ClassInfo* StaticClassInfo() throw();  // 0x0064CAF0
     virtual Messages::ClassInfo* GetClassInfo();   // slot 0, 0x0064D2E0
-    virtual void* Clone();                          // slot 1, 0x0064D3A0
+    virtual SmartData::SmartObject* Clone();                          // slot 1, 0x0064D3A0
     virtual int RegisterClass();                    // slot 2, 0x0064D410
     virtual void RegisterMessageHandlers();         // slot 3, 0x00694C20
     virtual ~GameMode();                            // slot 4, 0x0064D2F0

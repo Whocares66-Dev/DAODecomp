@@ -25,7 +25,7 @@ public:
     // s_classInfo 0x00C06678, linked to GUIScene's under the guard 0x00C35E38 by GetClassInfo 0x00707A20 and RegisterClass 0x00707A50
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00707A20
-    virtual void* Clone();  // override slot 1, 0x00707C20
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00707C20
     virtual int RegisterClass();  // override slot 2, 0x00707A50
     // No user-declared destructor: the original's is implicit. Its body at 0x00707B80 stores none of GUIAchievementUnlocked's vftables
     // (vftable 0x00B15A60, _at_8 0x00B15A50, _at_1c 0x00B159F4, _at_20 0x00B159E0; stored only by the constructors 0x007075E0, 0x00707A90),

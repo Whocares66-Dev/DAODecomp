@@ -18,7 +18,7 @@ class GameModeGUI : public GameMode {
 public:
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00718700
-    virtual void* Clone();  // override slot 1, 0x00718DC0
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00718DC0
     virtual int RegisterClass();  // override slot 2, 0x00718EB0
     virtual void RegisterMessageHandlers();  // override slot 3, 0x00718E50
     virtual ~GameModeGUI();  // override slot 4, 0x00718E30

@@ -10,7 +10,7 @@ namespace GUI {
 class GUIConversation : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x007337F0
-    virtual void* Clone();  // override slot 1, 0x007338B0
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x007338B0
     virtual int RegisterClass();  // override slot 2, 0x00733870
     virtual ~GUIConversation();  // override slot 4, 0x00733820
     virtual void OnShow();  // override slot 5, 0x00733840

@@ -26,7 +26,7 @@ class GUIInventory : public GUI::GUIScene {
 public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00731250
-    virtual void* Clone();  // override slot 1, 0x00732970
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00732970
     virtual int RegisterClass();  // override slot 2, 0x00732230
     virtual void RegisterMessageHandlers();  // override slot 3, 0x007321D0
     virtual ~GUIInventory();  // override slot 4, 0x007321B0

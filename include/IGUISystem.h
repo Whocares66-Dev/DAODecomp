@@ -14,7 +14,7 @@ namespace GUI { class GUIScene; }
 class IGUISystem : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // slot 0
-    virtual void* Clone();  // slot 1
+    virtual SmartData::SmartObject* Clone();  // slot 1
     virtual int RegisterClass();  // slot 2
     virtual void RegisterMessageHandlers();  // slot 3
     virtual ~IGUISystem() {}  // slot 4, 0x00401E20 (inline: GUISystem's destructor 0x00524880 has its body in place)

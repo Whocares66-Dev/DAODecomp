@@ -32,7 +32,7 @@ class GameModeController : public SmartData::SmartObject {
 public:
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()       // StaticClassInfo 0x0063FF40
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00640C20
-    virtual void* Clone();  // override slot 1, 0x00641780
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00641780
     virtual int RegisterClass();  // override slot 2, 0x00642B80
     virtual void RegisterMessageHandlers();  // override slot 3, 0x00642AD0
     virtual ~GameModeController();  // override slot 4, 0x00640E40

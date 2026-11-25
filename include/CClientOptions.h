@@ -23,7 +23,7 @@ public:
     CClientOptions();                          // 0x005E7DD0
     CClientOptions(const CClientOptions& other);  // 0x005E7440
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual SmartData::SmartObject* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~CClientOptions();                 // 0x005E4CA0 (the slot 4 entry is 0x005E6040)

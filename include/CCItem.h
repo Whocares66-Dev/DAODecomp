@@ -43,7 +43,7 @@ public:
     virtual void ForScript_DestroyObject(int param_1);              // slot 102, 0x00752C90
     // the message-receiver slots (table +0x18)
     virtual Messages::ClassInfo* GetClassInfo();                    // 0x00756270
-    virtual void* Clone();                                          // 0x00758330
+    virtual CCItem* Clone();                                          // covariant: Clone 0x00758330 is the return adjuster (slot 1 of the table at +0x18), the body is 0x007582C0 (CloneObject, slot 5)
     virtual int RegisterClass();                                    // 0x00759F80
     virtual void RegisterMessageHandlers();                         // 0x00759F50
     // CItem's slot 1 (table +0x440)
@@ -55,7 +55,6 @@ public:
     virtual void SetStackSize(int size);                            // slot 115, 0x00752BA0
     virtual int ReadEntryFields(CResGFF* gff, unsigned int* structHandle);  // slot 116, 0x00753710
 
-    void* CloneObject();                                            // 0x007582C0 (slot 5 of the table at +0x18)
     static void* StaticClassInfo();                                 // 0x00752DC0
     static void __cdecl SaveSchema(Gff4::Template* schema, void* arg2);  // 0x007570F0
     static CCItem* CreateFromTemplate(void* resref, void* tagStruct);    // 0x00757EB0
