@@ -1,20 +1,13 @@
 // Candidate for 0x0063E310 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::FloatyPool
 
+#include <vector>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "DebugWorldSpaceTextFloaty.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
 
-namespace std {
-template<class T>
-class vector {
-public:
-    vector(unsigned int count);
-    ~vector();
-    int pad[4];
-};
-}
+
 
 
 
