@@ -285,7 +285,7 @@ def analyze(unit, wanted, work_root, force=(), fragment=None, repo=ROOT):
         # cl prints a unit's warnings into the middle of a layout line (the vftable lists are cut: a 22-slot table
         # reads as 11 or 17): drop each spliced diagnostic, "<path>(<line>) : warning Cnnnn: ...", up to its newline
         # (and its indented "see previous definition" continuation lines)
-        log = re.sub(r"[A-Za-z]:[\\/][^\n]*?\(\d+\) : warning C\d+:[^\n]*\n(?:[ \t]+[A-Za-z]:[\\/][^\n]*\(\d+\) : see [^\n]*\n)*", "", log)
+        log = re.sub(r"[A-Za-z]:[\\/][^\n]*?\(\d+\) : warning C\d+:[^\n]*\n(?: {8}[^\n]*\n)*", "", log)
         types = Types(cv_section(obj))
         tables = virtual_tables(log)
         headings = defaultdict(list)
