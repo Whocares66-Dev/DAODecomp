@@ -2,31 +2,12 @@
 // Candidate for 0x0083A0D0 Physics::PhysicsContactReport::~PhysicsContactReport. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace std {
-template<class T>
-struct vector {
-    void* first;
-    void* last;
-    void* end;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include <vector>
+#include "Physics/PhysicsContactReport.h"
 
-class NxUserContactReport {
-public:
-    virtual void onContactNotify() = 0;
-    virtual ~NxUserContactReport() {}
-};
 
-namespace Physics {
-class PhysicsContactReport : public NxUserContactReport {
-public:
-    virtual void onContactNotify();
-    virtual ~PhysicsContactReport();
-    std::vector<void*> contacts;
-};
-}
+
+
 
 // FUNCTION: 0x0083A0D0
 Physics::PhysicsContactReport::~PhysicsContactReport() {

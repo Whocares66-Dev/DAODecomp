@@ -1,5 +1,7 @@
 // Candidate for 0x00729B40 GUI::GUIStore::RegisterHandler_PartyBackpackChangedMessage.
 
+#include "GUI/GUIScene.h"
+#include "GUI/GUIStore.h"
 #include "MessageRegistry.h"
 #include "PartyBackpackChangedMessage.h"
 #include "Messages/Private/MessageHandler.h"
@@ -7,27 +9,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIStore
 
-namespace GUI {
-class GUIScene {
-public:
-    static Messages::ClassInfo* GetClassInfo();
-};
 
-// The shared receiver declaration supplies the callback overloads.
-class GUIStore : public GUIStoreCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_PartyBackpackChangedMessage(const PartyBackpackChangedMessage&);
-    void RegisterHandler_PartyBackpackChangedMessage();
-    __forceinline static void GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            s_classInfo.parent = GUIScene::GetClassInfo();
-        }
-    }
-};
-}
 
 Messages::ClassInfo GUI::GUIStore::s_classInfo;
 Messages::ClassInfo PartyBackpackChangedMessage::s_classInfo;

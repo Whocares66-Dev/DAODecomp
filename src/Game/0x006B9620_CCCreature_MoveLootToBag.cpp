@@ -1,14 +1,10 @@
+#include "Money.h"
+#include "CCPlaceable.h"
 #include <windows.h>
 #include "ItemIteratorHandle.h"  // first: its iterator interface still names the key type ItemLocation
 #include "ItemIteratorImpl.h"
 #include "CCItem.h"
 
-class Money {
-public:
-    char pad0[0x90];
-    SmartData::Attribute<int> total;
-    void Subtract(int amount);
-};
 
 #include "Inventory.h"
 
@@ -31,11 +27,6 @@ public:
 
 extern int g_emptyString;
 
-class CCPlaceable : public CCObject, public ItemPossessor {
-public:
-    char pad444[0x678-0x444];
-    SmartData::Attribute<ItemLocation*> inventory;
-};
 
 #include "CCCreature.h"
 

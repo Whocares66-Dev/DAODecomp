@@ -1,3 +1,7 @@
+#include "GUI/GUIScene.h"
+#include "GUI/GUIInventory.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
 #include "MessageRegistry.h"
 // The template header lists receiver overloads without the scene layout.
@@ -6,32 +10,7 @@
 #undef GUIInventory
 
 
-namespace GUI {
-namespace SmartData {
-class SmartObjectBaseA { public: virtual void vf0() {} };
-class SmartObjectBaseB { public: virtual void vf1() {} };
-class SmartObject : public SmartObjectBaseA, public SmartObjectBaseB {};
-}
-class GUIScene : public SmartData::SmartObject {
-public:
-    static void* GetClassInfo();
-};
-class GUIInventory : public GUIScene {
-public:
-    struct ClassNode { int unk0; void* parent; };
-    static ClassNode s_classInfo;
-    static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            s_classInfo.parent = GUIScene::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
-    bool HandleMessage_ForceInventoryRefreshMessage(const ForceInventoryRefreshMessage& msg);
-    void RegisterHandler_ForceInventoryRefreshMessage();
-};
-}
+
 inline Messages::Private::MessageHandler::MessageHandler() {}
 inline void* GUI::ForceInventoryRefreshMessage::GetType() {
     static unsigned s_guard;

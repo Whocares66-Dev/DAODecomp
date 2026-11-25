@@ -1,4 +1,6 @@
 // Candidate for 0x00721460 GUI::GUIScreenshots::RegisterHandler_SelectNoneAllScreenshotsMessage.
+#include "GUI/GUIScene.h"
+#include "GUI/GUIScreenshots.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "SelectNoneAllScreenshotsMessage.h"
@@ -10,24 +12,6 @@
 namespace GUI {
 class StubBaseA { public: int unkA; };
 class StubBaseB { public: int unkB; };
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
-class GUIScreenshots : public StubBaseA, public StubBaseB {
-public:
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_SelectNoneAllScreenshotsMessage(const SelectNoneAllScreenshotsMessage& m);
-    void RegisterHandler_SelectNoneAllScreenshotsMessage();
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
-};
 }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

@@ -1,3 +1,6 @@
+#include "CCItem.h"
+#include "CCCreature.h"
+#include "CClientExoApp.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
@@ -10,10 +13,8 @@
 
 // out of line in the exe (0x006F1340)
 template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
-class CCItem { public: char pad[0xb8]; ECBase::ECString tag; char pad2[0x464-0xd4]; unsigned short type; };
-class CCCreature { public: char pad[0xbe0]; SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory; SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> equipment; };
 class CPlaceable { public: char pad[0x678]; SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory; };
-class CClientExoApp { public: CGameObject* GetGameObjectById(int); }; extern CClientExoApp* g_clientExoApp;
+extern CClientExoApp* g_clientExoApp;
 extern unsigned char DAT_00B593FC; extern unsigned char DAT_00B59400;
 
 // FUNCTION: 0x006DA490
@@ -27,13 +28,13 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
  if(obj) {
   if(obj->objectType==DAT_00B593FC) {
    CCCreature* creature=(CCCreature*)obj->GetCreature();
-   if(creature && creature->inventory.Get()) {
+   if(creature && creature->equipment.Get()) {
     if(mode>0) {
-     ItemIteratorHandle it((ItemContainer*)creature->inventory.Get());
+     ItemIteratorHandle it((ItemContainer*)creature->equipment.Get());
      for (;;) {
       if (!(it.handle ? (unsigned char)((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
       if(it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0) {
-       if ((!filter || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->type==filter) && (!tag.size() || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->tag == *(ECBase::ECString*)&tag)) {
+       if ((!filter || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->baseItemRow==filter) && (!tag.size() || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->tagText == *(ECBase::ECString*)&tag)) {
         unsigned int id=it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; items.push_back(id);
        }
       }
@@ -41,11 +42,11 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
      }
     }
     if(mode!=2) {
-     ItemIteratorHandle it((ItemContainer*)creature->equipment.Get());
+     ItemIteratorHandle it((ItemContainer*)creature->inventory.Get());
      for (;;) {
       if (!(it.handle ? (unsigned char)((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
       if(it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0) {
-       if ((!filter || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->type==filter) && (!tag.size() || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->tag == *(ECBase::ECString*)&tag)) {
+       if ((!filter || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->baseItemRow==filter) && (!tag.size() || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->tagText == *(ECBase::ECString*)&tag)) {
         unsigned int id=it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; items.push_back(id);
        }
       }

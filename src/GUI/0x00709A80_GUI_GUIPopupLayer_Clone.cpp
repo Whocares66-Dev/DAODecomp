@@ -1,3 +1,5 @@
+#include "GUI/GUIScene.h"
+#include "GUI/GUIPopupLayer.h"
 namespace GUI {
 
 struct ClassNode {
@@ -5,19 +7,7 @@ struct ClassNode {
     void* parent;
 };
 
-class GUIScene {
-public:
-    void* GetClassInfo();
-};
 
-class GUIPopupLayer : public GUIScene {
-public:
-    GUIPopupLayer(const GUIPopupLayer& other);
-    static ClassNode s_classInfo;
-    void* GetClassInfo();
-    void* Clone();
-    char pad0[0x380];
-};
 
 }
 

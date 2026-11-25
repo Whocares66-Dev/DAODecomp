@@ -1,21 +1,8 @@
-namespace SmartData {
-class SmartObject {
-public:
-};
-}
+#include "GUI/GUIScene.h"
+#include "GUI/GUIInventory.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 
-namespace GUI {
-class GUIScene : public SmartData::SmartObject {
-public:
-};
-
-class GUIInventory : public GUI::GUIScene {
-public:
-    GUIInventory(const GUIInventory& other);
-    void* Clone();
-    int pad0[0x97];
-};
-}
 
 // FUNCTION: 0x00732970
 void* GUI::GUIInventory::Clone()
