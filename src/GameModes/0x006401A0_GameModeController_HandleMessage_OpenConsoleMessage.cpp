@@ -34,8 +34,9 @@ extern unsigned short DAT_00AF02C0;
 
 
 // FUNCTION: 0x006401A0
-bool GameModeController::HandleMessage_OpenConsoleMessage(const ::OpenConsoleMessage& message)
+bool GameModeController::HandleMessage_OpenConsoleMessage(void* message_)
 {
+    const ::OpenConsoleMessage& message = *(const ::OpenConsoleMessage*)message_;
     if (EclipseGame::Get() != 0) {
         if (reinterpret_cast<Stub*>(EclipseGame::Get())->GetByte_0x270() == false) {
             return true;

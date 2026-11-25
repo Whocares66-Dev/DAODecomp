@@ -28,8 +28,9 @@ public:
 }
 
 // FUNCTION: 0x00606860
-bool GUI::DragonAgeGUISystem::HandleMessage_GoToQuestMessage(void* message)
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToQuestMessage(const ::GUI::GoToQuestMessage& message_)
 {
+    void* message = (void*)&message_;
     GUIJournal* journal = (GUIJournal*)Scene(9);
     if (journal != 0) {
         journal->GoToQuest((char*)message + 4, *((unsigned char*)message + 0x20));

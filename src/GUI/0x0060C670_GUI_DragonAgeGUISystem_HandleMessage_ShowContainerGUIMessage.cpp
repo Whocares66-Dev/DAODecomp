@@ -19,11 +19,12 @@ struct InventoryMessage {
 };
 
 // FUNCTION: 0x0060C670
-bool GUI::DragonAgeGUISystem::HandleMessage_ShowContainerGUIMessage(void* message)
+bool GUI::DragonAgeGUISystem::HandleMessage_ShowContainerGUIMessage(const ::GUI::ShowContainerGUIMessage& message_)
 {
+    void* message = (void*)&message_;
     ShowContainerGUIMessageData* m = (ShowContainerGUIMessageData*)message;
     bool v8 = m->unk8;
     int v4 = m->unk4;
     InventoryMessage msg(v4, v8);
-    return HandleMessage_ShowInventoryGUIMessage(&msg.message);
+    return HandleMessage_ShowInventoryGUIMessage(msg.message);
 }
