@@ -18,7 +18,7 @@ public:
     virtual void Shutdown();
     virtual void vf14() = 0;
     virtual void DestroyDriver() = 0;
-    virtual void GetCurrentDriver() = 0;
+    virtual GraphicsDriver* GetCurrentDriver() = 0;  // slot 7 (D3D: 0x008653B0, jmp Graphics::GetCurrentDriver 0x005278C0, the current driver)
     virtual ExternalDeviceCaps* BuildExternalDeviceCaps();
     virtual void vf24();
     ExternalDeviceCaps caps;
