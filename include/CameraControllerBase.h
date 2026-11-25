@@ -1,6 +1,8 @@
 #pragma once
 // Drafted by tools/gen_headers.py for CameraControllerBase: verify and fix; every line is from what matched files prove.
 #include "Core/ListQueue.h"
+#include "ECBase/ECString.h"
+#include "Math/Vector3f.h"
 typedef unsigned int ObjectId;
 #include <stddef.h>
 class CameraRig; class Vector3;
@@ -18,10 +20,10 @@ public:
     virtual void SnapToTarget();  // new slot 8, 0x005BDCF0
     virtual void ResetBehind();  // new slot 9, 0x007EE9A0
     virtual void vf28();  // new slot 10, 0x00738C90
-    virtual void GetModeName() = 0;  // new slot 11, 0x008E17D6
-    virtual void GetFocus() = 0;  // new slot 12, 0x008E17D6
-    virtual void GetPivotOffset(float* out);  // new slot 13, 0x007EDC40
-    virtual bool IsCameraAboveRoofCutoff();  // new slot 14, 0x005C5E80
+    virtual ECBase::ECString GetModeName() = 0;  // new slot 11, 0x008E17D6
+    virtual Vector3f GetFocus() const = 0;  // new slot 12, 0x008E17D6
+    virtual float* GetPivotOffset(float* out);  // new slot 13, 0x007EDC40
+    virtual int IsCameraAboveRoofCutoff();  // new slot 14, 0x005C5E80
     virtual bool IsTacticalCamera_slot15();  // new slot 15, 0x005C5E80
     virtual void vf40();  // new slot 16, 0x004137C0
     virtual bool IsTacticalCamera_slot17();  // new slot 17, 0x005C5E80
