@@ -19,11 +19,11 @@ public:
     virtual int* GetModelPlacements();  // override slot 10, 0x005D33F0
     virtual int GetModelPlacementCount();  // override slot 11, 0x005D3400
     virtual bool CanSeeRoom(int roomNumber);  // override slot 21, 0x005D22E0
-    virtual void SetSeen(int seen, bool immediate);  // override slot 22, 0x005D2210
+    virtual void SetSeen(int seen, int immediate);  // override slot 22, 0x005D2210
     virtual void UpdateDarkness(float seconds);  // override slot 23, 0x005D2DF0
     virtual void Update(float seconds, void* layout);  // override slot 24, 0x005D2E60
-    virtual void* GetCollisionTreeForest();  // override slot 25, 0x004137B0
-    virtual void* GetPlainTreeForest();  // override slot 26, 0x004137B0
+    virtual GraphicsStructures::SpeedTreeForest* GetCollisionTreeForest();  // override slot 25, 0x004137B0
+    virtual GraphicsStructures::SpeedTreeForest* GetPlainTreeForest();  // override slot 26, 0x004137B0
     virtual float GetDarknessLevel();  // override slot 27, 0x005D33E0
     virtual void SetFadeEnabled(bool lit);  // override slot 28, 0x005D2100
     virtual void CountModelUses(void* counts);  // override slot 30, 0x005D3430

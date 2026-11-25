@@ -38,21 +38,22 @@
 
 namespace GraphicsStructures { class SpeedTreeForest; }
 namespace Renderer { class FrameBufferEffects; }
+namespace EC { class ChunkManager; }
 
 class IRoomLayout {
 public:
     virtual ~IRoomLayout();                 // slot 0, 0x00A29290 (body 0x00A290xx)
-    virtual void vf04() = 0;                // slot 1
+    virtual bool IsLoaded() = 0;            // slot 1 (CRoom: Stub::ReturnTrue 0x004137C0)
     virtual void EnsureFrameBufferEffects();  // slot 2, 0x00A28550
-    virtual void vf0C() = 0;                // slot 3
+    virtual bool LoadRml(void* arg1, void* arg2) = 0;  // slot 3 (CRoom 0x005D3750)
     virtual void* GetSceneObject(unsigned int index);   // slot 4, 0x00A28880
     virtual unsigned int GetSceneObjectCount();         // slot 5, 0x00A28B30
-    virtual void vf18() = 0;                // slots 6..11
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
+    virtual void Load(int index, void* layout, bool background) = 0;  // slot 6 (CRoom 0x005D2F00)
+    virtual void SetState(int state, EC::ChunkManager* chunks, int unused) = 0;  // slot 7 (CRoom 0x005D31D0)
+    virtual void Unload(void* layout, int arg2) = 0;  // slot 8 (CRoom 0x005D30E0)
+    virtual int GetIndex() = 0;             // slot 9 (CRoom 0x005D33D0)
+    virtual int* GetModelPlacements() = 0;  // slot 10 (CRoom 0x005D33F0)
+    virtual int GetModelPlacementCount() = 0;  // slot 11 (CRoom 0x005D3400)
     virtual void* GetName();                // slot 12, 0x00423E70
     virtual float GetFogMaxDistance();      // slot 13, 0x005CE2F0
     virtual float GetFogMinDistance();      // slot 14, 0x005CE300
@@ -62,16 +63,17 @@ public:
     virtual void SetFogMinDistance(float);  // slot 18, 0x005CE330
     virtual void SetFogMaxIntensity(float); // slot 19, 0x005CE340
     virtual int GetState();                 // slot 20, 0x005D33B0
-    virtual void vf54() = 0;                // slot 21
-    virtual void SetSeen(int state);        // slot 22, 0x00A29220
-    virtual void vf5C();                    // slot 23, Stub::NoOp_4 0x00455850
-    virtual void vf60();                    // slot 24, Stub::NoOp_8 0x00738C90
+    virtual bool CanSeeRoom(int roomNumber) = 0;  // slot 21 (CRoom 0x005D22E0)
+    virtual void SetSeen(int state, int immediate);  // slot 22, 0x00A29220 (two arguments: CRoom::SetSeen 0x005D2210 overrides it)
+    virtual void UpdateDarkness(float seconds);  // slot 23, Stub::NoOp_4 0x00455850 (CRoom 0x005D2DF0)
+    virtual void Update(float seconds, void* layout);  // slot 24, Stub::NoOp_8 0x00738C90 (CRoom 0x005D2E60)
     virtual GraphicsStructures::SpeedTreeForest* GetCollisionTreeForest();  // slot 25, 0x005CE350
     virtual GraphicsStructures::SpeedTreeForest* GetPlainTreeForest();      // slot 26, 0x005CE360
-    virtual float vf6C();                   // slot 27, Stub::ReturnZeroFloat 0x0083A430
-    virtual void vf70();                    // slot 28, Stub::NoOp_4
+    virtual float GetDarknessLevel();       // slot 27, Stub::ReturnZeroFloat 0x0083A430 (CRoom 0x005D33E0)
+    virtual void SetFadeEnabled(bool lit);  // slot 28, Stub::NoOp_4 (CRoom 0x005D2100)
     virtual bool IsLoadPending();           // slot 29, 0x005D33C0
-    virtual void vf78();                    // slot 30, Stub::NoOp_4
+    virtual void CountModelUses(void* counts);  // slot 30, Stub::NoOp_4 (CRoom 0x005D3430)
+    virtual void Show(bool shown);          // slot 31, Stub::NoOp_4 0x00455850 (CRoom 0x005D2360); vftable 0x00B5875C has 32 slots
 
     int unk10;                              // +0x10: 0 in the constructor (0x00A29436)
     int roomId;                             // +0x14: -1 in the constructor (0x00A2943C); CRoom::CRoom stores the room's number (0x005D3699)
