@@ -1,34 +1,17 @@
+#include "CClientExoApp.h"
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-struct CreatureExtra {
-    int pad[0x18];
-    int unk60;
-    int unk64;
-};
+#include "CCCreature.h"
+#include "CCCombatData.h"
 
-class CClientCreature {
-public:
-    int pad[0x318];
-    CreatureExtra* extra;
-};
-
-class CClientExoApp {
-public:
-    CClientCreature* GetCreatureById(unsigned int id);
-};
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETATTACKORAIMLOOPDURATION(int, int);
-    int unk0;
-    int mode;
-};
 
 // FUNCTION: 0x00659D30
-int ScriptCommand::SETATTACKORAIMLOOPDURATION(int a, int)
+int ScriptCommand::SetAttackOrAimLoopDuration(int a, int)
 {
     int obj = 0xffffffff;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
@@ -37,14 +20,14 @@ int ScriptCommand::SETATTACKORAIMLOOPDURATION(int a, int)
     if (g_pVirtualMachine->StackPopFloat(&fv) == 0)
         return -639;
     int v = (int)(fv * 1000.0);
-    CClientCreature* c = g_clientExoApp->GetCreatureById(obj);
+    CCCreature* c = g_clientExoApp->GetCreatureById(obj);
     if (c != 0) {
         switch (a) {
         case 0x161:
-            c->extra->unk64 = v;
+            c->combatData->attackDuration = v;
             break;
         case 0x18a:
-            c->extra->unk60 = v;
+            c->combatData->aimLoopDuration = v;
             break;
         }
     }

@@ -1,22 +1,10 @@
+#include "EC/WorldTimer.h"
+#include "CClientExoApp.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class WorldTimer {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual double GetTotalSeconds();
-};
 
-class CClientExoApp {
-public:
-    int pad0[0x35];
-    WorldTimer* worldTimer;
-};
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -29,7 +17,7 @@ int ScriptCommand::GETTIME(int, int)
 {
     int t = 0;
     if (g_clientExoApp != 0) {
-        WorldTimer* w = g_clientExoApp->worldTimer;
+        EC::WorldTimer* w = g_clientExoApp->worldTimer;
         if (w != 0)
             t = (int)w->GetTotalSeconds();
     }

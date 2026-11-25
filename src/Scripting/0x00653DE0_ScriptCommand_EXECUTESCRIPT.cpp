@@ -1,20 +1,13 @@
+#include "CClientExoApp.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
-#include <string>
-template<> std::basic_string<wchar_t>::basic_string();
-template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
-template<> std::basic_string<wchar_t>::~basic_string();
+#include "ECBase/ECString.h"
 
 
 
 
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
 extern CClientExoApp* g_clientExoApp;
 
 
@@ -22,17 +15,17 @@ extern CClientExoApp* g_clientExoApp;
 // FUNCTION: 0x00653DE0
 int ScriptCommand::EXECUTESCRIPT(int, int)
 {
-    std::wstring name;
+    ECBase::ECString name;
     int objectId;
-    if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&name) == 0)
+    if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;
-    std::wstring copy(name);
-    unsigned int found = g_clientExoApp->GetGameObjectById(objectId);
+    ECBase::ECString copy(name);
+    CGameObject* found = g_clientExoApp->GetGameObjectById(objectId);
     if (found != 0)
-        g_pVirtualMachine->RunScript((ECBase::ECString *)&copy, objectId, true, -1);
+        g_pVirtualMachine->RunScript(&copy, objectId, true, -1);
     else
-        g_pVirtualMachine->RunScript((ECBase::ECString *)&copy, -1, false, -1);
+        g_pVirtualMachine->RunScript(&copy, -1, false, -1);
     return 0;
 }

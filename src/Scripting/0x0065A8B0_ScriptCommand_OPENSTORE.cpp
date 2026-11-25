@@ -2,10 +2,7 @@
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
-// OPENSTORE consumes the pointer returned by virtual slot 0x50.
-#define vf50() *vf50()
 #include "CGameObject.h"
-#undef vf50
 #include "OpenStoreMessage.h"
 
 namespace Messages {
@@ -26,7 +23,7 @@ int ScriptCommand::OPENSTORE(int, int)
         return -639;
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetObjectById(id);
     if (obj != 0) {
-        char* store = static_cast<char*>(obj->vf50());
+        char* store = (char*)obj->vf50();
         if (store != 0) {
             OpenStoreMessage msg;
             Messages::Send(&msg, store + 0x18);

@@ -1,36 +1,22 @@
+#include "AIMaster.h"
+#include "CScriptEvent.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class AIMaster;
-
-
-
-class VMStruct {
-public:
-    virtual void Notify(int v);
-};
-
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-    void DeliverNow(int a, int b, int c, int d);
-};
 
 #include "CClientExoApp.h"
-
-
 
 
 // FUNCTION: 0x00657E40
 int ScriptCommand::SIGNALEVENT(int, int argc)
 {
     int id;
-    VMStruct* st;
+    CScriptEvent* st;
     int flag = 0;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)(int*)&st) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&st) == 0)
         return -639;
     if (argc > 2 && g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return -639;
@@ -41,11 +27,11 @@ int ScriptCommand::SIGNALEVENT(int, int argc)
                 ai->AddEventDeltaTime(0, 0, this->selfId, id, 10, (int)st);
                 return 0;
             }
-            ai->DeliverNow(this->selfId, id, 10, (int)st);
+            ai->DeliverNow(this->selfId, id, 10, st);
             return 0;
         }
     }
     if (st != 0)
-        st->Notify(1);
+        delete st;
     return 0;
 }

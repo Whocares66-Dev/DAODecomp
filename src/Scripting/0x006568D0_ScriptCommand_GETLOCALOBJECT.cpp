@@ -1,35 +1,12 @@
+#include "CClientExoApp.h"
+#include "CGameObject.h"
 #include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 
-namespace Stub {
-void* GetDword_0x0();
-}
-
-
-
-class GameObject {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual int vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual int vf6();
-    virtual int vf7();
-    char pad0[0x10];
-    unsigned char type;
-};
-
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
 extern CClientExoApp* g_clientExoApp;
-
 
 
 // FUNCTION: 0x006568D0
@@ -47,17 +24,17 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
         return -639;
 
     ScriptVariableTable* backend = 0;
-    GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(objId);
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0) {
-        if (obj->type == 4) {
-            int base = obj->vf2();
+        if (obj->typeId == 4) {
+            int base = obj->vf08();
             backend = (ScriptVariableTable*)(base + 0x260);
-        } else if (obj->type == 3) {
-            int base = obj->vf7();
+        } else if (obj->typeId == 3) {
+            int base = obj->vf1C();
             backend = (ScriptVariableTable*)(base + 0x394);
         } else {
-            if (obj->vf6() != 0) {
-                int base = obj->vf6();
+            if (obj->vf18() != 0) {
+                int base = obj->vf18();
                 backend = (ScriptVariableTable*)(base + 0x2e0);
             }
         }

@@ -1,20 +1,13 @@
+#include "Math/Vector3.h"
+#include "CClientExoApp.h"
+#include "CCObject.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-struct Vector3 {
-    float x;
-    float y;
-    float z;
-    static float ToAngle(const Vector3& v);
-};
 
 
 
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
 extern CClientExoApp* g_clientExoApp;
 
 
@@ -29,12 +22,12 @@ int ScriptCommand::GETFACING(int, int argc)
     int dir = 1;
     if (argc > 1 && g_pVirtualMachine->StackPopInteger(&dir) == 0)
         return -639;
-    int p = g_clientExoApp->GetObjectById(obj);
+    CCObject* p = g_clientExoApp->GetObjectById(obj);
     if (p != 0) {
         __declspec(align(16)) Vector3 v;
-        v.x = *(float*)(p + 0x130);
-        v.y = *(float*)(p + 0x134);
-        v.z = *(float*)(p + 0x138);
+        v.x = p->orientation.x;
+        v.y = p->orientation.y;
+        v.z = p->orientation.z;
         if (dir == 1)
             v.y = v.y * -1.0;
         facing = Vector3::ToAngle(v);

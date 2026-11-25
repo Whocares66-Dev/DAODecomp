@@ -1,14 +1,11 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 
-class ScriptCommand {
-public:
-    int STRINGTOINT(int, int);
-};
 
 // FUNCTION: 0x0064F510
-int ScriptCommand::STRINGTOINT(int, int)
+int ScriptCommand::StringToInt(int, int)
 {
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)

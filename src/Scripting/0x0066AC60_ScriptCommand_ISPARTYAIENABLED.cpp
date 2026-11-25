@@ -16,7 +16,7 @@ int ScriptCommand::ISPARTYAIENABLED(int, int)
     int esi = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
-    int tactics = PartyTactics::Of(obj);
+    int tactics = (int)PartyTactics::Of(obj);
     if (tactics != 0) {
         Stub* s = (Stub*)(tactics + 0x5c);
         esi = s->GetByte_0xC();

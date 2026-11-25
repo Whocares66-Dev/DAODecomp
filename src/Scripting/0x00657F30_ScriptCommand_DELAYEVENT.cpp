@@ -1,3 +1,6 @@
+#include "AIMaster.h"
+#include "CScriptEvent.h"
+#include "CClientExoApp.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -5,33 +8,7 @@
 #include "ECBase/ECString.h"
 
 
-
-class EngineStructure {
-public:
-    virtual void Destroy(int freeMemory);
-    int unk4[10];
-    ECBase::ECString name;
-};
-
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
-
-namespace EC {
-
-}
-
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-    int pad0[0x35];
-    EC::WorldTimer* worldTimer;
-    int pad1[(0x1ac - 0xd8) / 4];
-    AIMaster* aiMaster;
-};
 extern CClientExoApp* g_clientExoApp;
-
 
 
 // FUNCTION: 0x00657F30
@@ -39,30 +16,30 @@ int ScriptCommand::DELAYEVENT(int, int argc)
 {
     float seconds;
     int objId;
-    EngineStructure* obj;
+    CScriptEvent* obj;
     if (g_pVirtualMachine->StackPopFloat(&seconds) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)(int*)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&obj) == 0)
         return -639;
     ECBase::ECString name;
     if (argc >= 4) {
         if (g_pVirtualMachine->StackPopString(&name) == 0)
             return -639;
     }
-    unsigned int id = g_clientExoApp->GetGameObjectById(objId);
+    CGameObject* id = g_clientExoApp->GetGameObjectById(objId);
     AIMaster* ai = 0;
     if (id != 0)
         ai = g_clientExoApp->aiMaster;
     if (id == 0 || ai == 0) {
         if (obj != 0) {
-            obj->Destroy(1);
+            delete obj;
             obj = 0;
         }
     } else {
         if (name.size() != 0 && obj != 0)
-            obj->name = name;
+            obj->ownScript = name;
         EC::WorldTimer* wt = g_clientExoApp->worldTimer;
         int days = wt->SecondsToDays(seconds);
         wt = g_clientExoApp->worldTimer;

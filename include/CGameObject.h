@@ -40,6 +40,7 @@ public:
 
 class CCCreature;
 class CCPlaceable;
+class Store;
 class CResGFF;
 class CGameEffect;
 class VisualEffectParams;
@@ -65,7 +66,9 @@ public:
     virtual void vf44();  /* new slot 17, not yet matched */
     virtual void vf48();  /* new slot 18, not yet matched */
     virtual void vf4C();  /* new slot 19, not yet matched */
-    virtual void vf50();  /* new slot 20, not yet matched */
+    // slot 20: the object as a Store, or 0: Store's table has 0x0079AF30 (returns this) here, every other game object's
+    // 0x004137B0 (returns 0) (vftables); ScriptCommand::STORESETMARKDOWN 0x0065ABC0 calls it and sets Store::markDown (+0x464)
+    virtual Store* vf50();
     virtual void SaveToStruct(void* saveBlock);  // new slot 21, matched, 0x00A582C0
     virtual unsigned char LoadPlacementFromStruct(void* gff4Struct, int b);  /* new slot 22, not yet matched, named after CCObject::LoadPlacementFromStruct */
     virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // new slot 23, matched, 0x006042C0

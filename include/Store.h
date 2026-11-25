@@ -21,7 +21,7 @@ public:
     virtual int LoadTemplate(void* resref, bool skipItems, int unused);  // new slot 114, 0x007EB3A0
     virtual ~Store();  // override slot 0, 0x007EBDB0
     virtual void* GetItemContainer();  // override slot 13, 0x00750EC0
-    virtual void vf50();  // override slot 20, 0x0079AF30
+    virtual Store* vf50();  // override slot 20, 0x0079AF30 (returns this)
     virtual void SaveToStruct(void* saveBlock);  // override slot 21, 0x007EB510
     virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // override slot 23, 0x007EBDD0
     virtual int LoadFromStruct(void* saveStruct);  // override slot 34, 0x007EC0B0

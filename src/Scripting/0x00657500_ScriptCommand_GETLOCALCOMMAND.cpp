@@ -1,32 +1,13 @@
+#include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "Stub.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
 
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalCommand(ScriptVariableKey* key);
-};
-
-class GameObject {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void* Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual int Slot6();
-    virtual void* Slot7();
-    int pad[4];
-    unsigned char type;
-};
 
 #include "CClientExoApp.h"
-
-
-
+#include "CGameObject.h"
 
 
 // FUNCTION: 0x00657500
@@ -40,23 +21,23 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
     ScriptVariableKey& key = *(ScriptVariableKey*)locals.keyStorage;
     ECBase::ECString& name = locals.name;
     ScriptVariableTable* sb = 0;
-    int b = 0;
+    Command* b = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
-    GameObject* go = (GameObject*)g_clientExoApp->GetGameObjectById(obj);
+    CGameObject* go = g_clientExoApp->GetGameObjectById(obj);
     if (go != 0) {
-        if (go->type == 4) {
-            char* p = (char*)go->Slot2();
+        if (go->typeId == 4) {
+            char* p = (char*)go->vf08();
             sb = (ScriptVariableTable*)(p + 0x260);
-        } else if (go->type == 3) {
-            char* p = (char*)go->Slot7();
+        } else if (go->typeId == 3) {
+            char* p = (char*)go->vf1C();
             sb = (ScriptVariableTable*)(p + 0x394);
         } else {
-            if (go->Slot6() != 0)
+            if (go->vf18() != 0)
             {
-                char* p = (char*)go->Slot6();
+                char* p = (char*)go->vf18();
                 sb = (ScriptVariableTable*)(p + 0x2e0);
             }
         }
@@ -65,7 +46,7 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
             b = sb->ForScript_GetLocalCommand(&key);
         }
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)b) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, b) == 0)
         return -638;
     return 0;
 }

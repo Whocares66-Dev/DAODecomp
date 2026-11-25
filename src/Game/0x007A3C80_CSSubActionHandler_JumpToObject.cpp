@@ -62,11 +62,11 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         v.pos.v = posValue;
         v.d.v = _mm_sub_ps(_mm_load_ps((float*)&target->position), posValue);
         fv = *(__m128*)Vector3::Normalized((Vector3*)normalOut, (const Vector3*)&v.d);
-            goto Store;
+            goto StoreLocation;
         case 13:
             *(__m128*)&v.pos = *(__m128*)&target->position;
             fv = *(__m128*)&target->orientation;
-            goto Store;
+            goto StoreLocation;
         case 10:
             {
                 CCPlaceable* pl = target->AsPlaceable();
@@ -76,14 +76,14 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                 _ReadWriteBarrier();
                 fv = *(__m128*)normalized;
             }
-            goto Store;
+            goto StoreLocation;
         case 6:
             {
                 CCCreature* pc = target->GetCreature();
                 if (pc && pc->IsControlled() && creature->InPartyByte()) {
                     creature->PlaceInPartyFormation(pc, (float *)&v.pos);
                     fv = *(__m128*)&creature->orientation;
-                    goto Store;
+                    goto StoreLocation;
                 }
                 float angle = (float)RandomSymmetric(0x168) * 0.017453279346227646;
                 Vector3::RotateAboutAxis((Vector3*)&v.d, Vector3::UnitX(), Vector3::UnitZ(), angle);
@@ -99,7 +99,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         v.pos.v = posValue;
         v.d.v = _mm_sub_ps(_mm_load_ps((float*)&target->position), posValue);
         fv = *(__m128*)Vector3::Normalized((Vector3*)normalOut, (const Vector3*)&v.d);
-    Store:
+    StoreLocation:
         *(__m128*)&v.facing = fv;
     Area:
         {
