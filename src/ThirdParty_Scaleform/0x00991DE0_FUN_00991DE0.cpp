@@ -1,23 +1,5 @@
-struct Entry { unsigned next, hash, value; };
-struct Table { unsigned unk0, mask; Entry entries[1]; };
-struct HashTable {
-    Table* table;
-    unsigned FUN_00991DE0(unsigned** key, unsigned index);
-};
-// Finds a matching hash entry in a collision chain.
-// FUNCTION: 0x00991DE0
-unsigned HashTable::FUN_00991DE0(unsigned** key, unsigned index) {
-    Table* t = table;
-    unsigned result = index;
-    Entry* e = &t->entries[result];
-    if (e->next != -2 && (e->hash & t->mask) == index) {
-        unsigned mask = t->mask;
-        while ((e->hash & mask) != index || e->hash != **key) {
-            result = e->next;
-            if (result == -1) return -1;
-            e = &t->entries[result];
-        }
-        return result;
-    }
-    return -1;
-}
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/Text/GFxTextDocView.h"
+// GFxTextDocView::FontCache (ghash_identity<const GFxTextFormat*, GPtr<GFxFontHandle> >): finds a key and value pair's key in its chain.
+// FUNCTION: 0x00991DE0 std::ghash_set::find_index_core
+template ptrdiff_t GFxTextDocView::FontCache::container::find_index_core<GTL::ghash_node<const GFxTextFormat*, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat*> >::node_ref>(const GTL::ghash_node<const GFxTextFormat*, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat*> >::node_ref&, size_t) const;
