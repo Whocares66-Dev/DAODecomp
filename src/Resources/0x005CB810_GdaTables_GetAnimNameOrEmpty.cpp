@@ -1,8 +1,5 @@
-class GdaTables {
-public:
-    static void* GetAnimName(unsigned int animId, unsigned char* flag);
-    static void* GetAnimNameOrEmpty(unsigned int animId);
-};
+#include "GdaTables.h"
+
 
 // FUNCTION: 0x005CB810
 void* GdaTables::GetAnimNameOrEmpty(unsigned int animId)

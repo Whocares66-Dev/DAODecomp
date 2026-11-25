@@ -13,10 +13,8 @@ public:
 };
 }
 
-class GdaTables {
-public:
-    static int __cdecl GetAnimTransitionTo(unsigned int animId);
-};
+#include "GdaTables.h"
+
 
 class CCObject : public CGameObject {
 public:

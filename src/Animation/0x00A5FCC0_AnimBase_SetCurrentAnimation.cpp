@@ -2,10 +2,8 @@
 
 extern ECBase::ECString g_emptyString;
 
-class GdaTables {
-public:
-    static void* GetAnimNameOrEmpty(unsigned int animId);
-};
+#include "GdaTables.h"
+
 
 #include "AnimBase.h"
 

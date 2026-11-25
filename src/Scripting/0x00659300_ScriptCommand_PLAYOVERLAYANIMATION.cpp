@@ -15,10 +15,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GdaTables {
-public:
-    static int GetAnimState(int animId);
-};
+#include "GdaTables.h"
+
 
 
 

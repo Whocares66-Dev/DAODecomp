@@ -1,11 +1,8 @@
 #include <xmmintrin.h>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 
-class GdaTables {
-public:
-    static bool ComputeSyncPlacement(int table, int row, float* partnerPos, float* partnerOrient, float* outPos, float* outFacing);
-    static bool GetSyncPlacement(int table, int row, float* percentage, float* angleAttack, float* angleTarget, float* distance);
-};
+#include "GdaTables.h"
+
 
 
 

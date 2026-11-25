@@ -7,10 +7,8 @@
 
 extern CRules* g_rules;
 
-class GdaTables {
-public:
-    static bool __cdecl GetSyncPlacement(int table, int row, float* percentage, float* angleAttack, float* angleTarget, float* distance);
-};
+#include "GdaTables.h"
+
 
 // FUNCTION: 0x005CA7B0
 bool __cdecl GdaTables::GetSyncPlacement(int table, int row, float* percentage, float* angleAttack, float* angleTarget, float* distance)

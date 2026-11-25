@@ -3,10 +3,8 @@
 
 extern CRules* g_rules;
 
-class GdaTables {
-public:
-    static int GetAnimReplacement(int animId);
-};
+#include "GdaTables.h"
+
 
 // FUNCTION: 0x005CA6E0
 int GdaTables::GetAnimReplacement(int animId)

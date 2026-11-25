@@ -4,10 +4,8 @@
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
 
-class GdaTables {
-public:
-    static int GetAnimTransitionTo(unsigned int animId);
-};
+#include "GdaTables.h"
+
 
 
 // FUNCTION: 0x006964D0

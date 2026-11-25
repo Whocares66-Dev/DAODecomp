@@ -15,10 +15,8 @@ public:
     void ResetToNeutralNoRestart();
 };
 
-class GdaTables {
-public:
-    static unsigned char GetAnimDisableLookAt(unsigned int currentAnimId);
-};
+#include "GdaTables.h"
+
 
 class CCCreature {
 public:
