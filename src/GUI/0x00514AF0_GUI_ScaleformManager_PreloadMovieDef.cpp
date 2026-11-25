@@ -1,18 +1,7 @@
-#include "GFxResource.h"  // verified class header (tools/adopt.py)
-
-
-namespace GUI {
-class ScaleformManager {
-public:
-    void GetMovieDef(GFxResource** out, void* name);
-    void PreloadMovieDef(GFxResource* name);
-};
-}
+#include "GUI/ScaleformManager.h"
+#include "GFxMovieView.h"
 
 // FUNCTION: 0x00514AF0
-void GUI::ScaleformManager::PreloadMovieDef(GFxResource* name) {
-    GetMovieDef(&name, name);
-    if (name) {
-        name->Release();
-    }
+void GUI::ScaleformManager::PreloadMovieDef(const ECBase::ECString& name) {
+    GetMovieDef(name);
 }

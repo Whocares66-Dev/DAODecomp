@@ -22,6 +22,10 @@ class GUICursorScrollDownMessage;
 class GUICursorScrollUpMessage;
 class PlayMovieMessage;
 class StopMovieMessage;
+class GuiMovie;
+class GFxMovieDef;
+class GFxMovieView;
+template<class C> class GPtr;
 namespace GUI {
 class ScaleformManager : public Messages::MessageReceiver {
 public:
@@ -32,6 +36,25 @@ public:
     virtual void RegisterMessageHandlers();  // slot 3, 0x005166C0
     virtual ~ScaleformManager();  // slot 4, 0x00518340 (deleting)
     void DeliverAllTokens(bool paused);  // 0x00511CA0
+    // No this: StopMovie's call at 0x00511959 sets no ecx and pops its one argument (add esp,4 at 0x0051195E).
+    static int* MouseToViewport(int* pos);  // 0x00510850
+    // Members called with this in ecx: MapKeyCode at 0x00514E33 (mov ecx,edi), SetKeyboardFilter at 0x0051C7B0
+    // (g_scaleformManager), ResizeView at 0x00514AB1 (OpenMovie's this), OpenMovie at 0x00514C7E (ecx kept) and
+    // 0x00523C3F, the movie-name ones at 0x0052402B, 0x00523CDF, 0x00523C9F, 0x005240AE (GUISystem's manager);
+    // FindMovie keeps ecx (mov ebx,ecx at 0x00511738).
+    int MapKeyCode(int key);  // 0x00510930
+    void SetKeyboardFilter(const ECBase::ECString& filter);  // 0x005110F0
+    void ResizeView(GFxMovieView* view);  // 0x005111B0
+    ::GuiMovie* FindMovie(const ECBase::ECString& name);  // 0x00511730
+    void StopMovie(const ECBase::ECString& name);  // 0x00511940
+    void PlayOutro(const ECBase::ECString& name);  // 0x005119F0
+    void OpenMovie(int sceneId, const ECBase::ECString& name, int layer, unsigned int flags);  // 0x00514B10
+    void DispatchMouseDown(int button, bool doubleClick);  // 0x00512340
+    void DispatchMouseUp(int button);  // 0x00512480
+    // The movie definition by hidden return pointer (PreloadMovieDef passes it at 0x00514AF5 and releases it with
+    // GFxResource::Release 0x0090BB60).
+    GPtr<GFxMovieDef> GetMovieDef(const ECBase::ECString& name);  // 0x005146E0
+    void PreloadMovieDef(const ECBase::ECString& name);  // 0x00514AF0
     bool HasMovie(const ECBase::ECString& name);  // 0x005117C0
     void HideMovie(const ECBase::ECString& name);  // 0x00511990
     void RemoveMovie(const ECBase::ECString& name, bool alsoUnload);  // 0x005151C0
