@@ -311,6 +311,7 @@ namespace GUI { class DragonAgeGUISystem; }
 namespace GUI { class GUISystem; }
 namespace GUI { class ScaleformManager; }
 class GameMode;
+class GameModeCharGen;
 class GameModeController;
 class SaveLoadProxy;
 
@@ -491,12 +492,6 @@ public:
     bool HandleMessage(const ::StoreChangedMessage& message);
 }; }
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-class GameModeCharGen {
-public:
-    bool HandleMessage(const ::CharGenGoBackMessage& message);
-    bool HandleMessage(const ::ExitToStartMenuMessage& message);
-    bool HandleMessage(const ::FindAbilityChainsMessage& message);
-};
 class GameModeCutscene {
 public:
     bool HandleMessage(const ::SkipCutsceneMessage& message);

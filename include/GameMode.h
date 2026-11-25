@@ -8,7 +8,8 @@ class NextPageMessage;
 class PrevPageMessage;
 class GameMode : public SmartData::SmartObject {
 public:
-    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()            // StaticClassInfo 0x0064CAF0
+    static Messages::ClassInfo s_classInfo;
+    static Messages::ClassInfo* StaticClassInfo() throw();  // 0x0064CAF0
     virtual Messages::ClassInfo* GetClassInfo();   // slot 0, 0x0064D2E0
     virtual void* Clone();                          // slot 1, 0x0064D3A0
     virtual int RegisterClass();                    // slot 2, 0x0064D410
