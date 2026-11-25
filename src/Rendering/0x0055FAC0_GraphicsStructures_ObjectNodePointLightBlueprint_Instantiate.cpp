@@ -57,7 +57,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodePointLightBlueprin
     if (flicker[0] > 0.0f) {
         typedef Constructed<Animation::RandomWaveController<float>, ObjectNodePointLight, ObjectNodePointLightBlueprint> Allocation;
         reinterpret_cast<Allocation*>(&readerWord)->Constructed::Constructed(node, this);
-        o->physicsObjects.push_back(reinterpret_cast<Physics::PhysicsObject* const&>(readerWord));
+        o->controllers.push_back(reinterpret_cast<Animation::ProceduralController* const&>(readerWord));
     }
     o->AddLightNode(static_cast<ILight*>(node));
     return node;

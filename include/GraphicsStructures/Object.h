@@ -27,7 +27,7 @@ namespace Graphics { class MaterialObjectInstance; }
 namespace Graphics { class IRenderableNode; class ISceneInstance; }
 namespace Physics { class PhysicsObject; }
 namespace FacialAnimation { class FacialAnimationPlayer; }
-namespace Animation { class ModelAnimationTree; class AnimationTask; struct BlendNode; struct ClipContribution; }
+namespace Animation { class ModelAnimationTree; class AnimationTask; struct BlendNode; struct ClipContribution; class ProceduralController; }
 
 namespace GraphicsStructures {
 class Morph;
@@ -47,7 +47,7 @@ public:
     virtual ~Object();                                                                                             // slot  0, 0x0054F230
     // IAnimatable (this at +0): slots 1-40, then Object's own slots 41-63 of the primary table 0x00AF85DC
     virtual void vfunction1(void* array);                                                                          // slot  1, 0x005494F0
-    virtual int GetAnimationTask();                                                                                // slot  2, 0x0054F660
+    virtual Animation::AnimationTask* GetAnimationTask();                                                          // slot  2, 0x0054F660 (returns animationTask +0x2A4; UpdateAnimationNow 0x00549600 calls its Execute)
     virtual void UpdateAnimationNow();                                                                             // slot  3, 0x00549600
     virtual ObjectNode* FindNodeByName(const ECBase::ECString* name);                                              // slot  4, 0x005426A0
     virtual Animation::ModelAnimationTree* FindAnimationTree(ECBase::ECString* treeName);                          // slot  5, 0x005485E0
@@ -61,7 +61,7 @@ public:
     virtual int* GetAnimationScaleVector();                                                                        // slot 13, 0x0054F7E0
     virtual bool SeekAnimationNode(const void* treeName, const void* nodeName, float time, int flag);              // slot 14, 0x00546F40
     virtual float GetAnimationNodeTime(const void* treeName, const void* nodeName);                                // slot 15, 0x00546F90
-    virtual void PlayAnimationNodes();                                                                             // slot 16, 0x00548730 (signature not settled)
+    virtual bool PlayAnimationNodes(ECBase::ECString* treeName, ECBase::ECDynArray<ECBase::ECString>* nodeNames, float speed, float startTime); // slot 16, 0x00548730 (ret 0x10)
     virtual bool StopAnimationNodes(const void* treeName, const ECBase::ECDynArray<ECBase::ECString>* nodeNames);  // slot 17, 0x00546FD0
     virtual bool SetAnimationNodeWeight(const void* treeName, const ECBase::ECString& nodeName, float weight, float second); // slot 18, 0x00547090
     virtual bool SetAnimationNodeWeightEased(const void* treeName, const void* nodeName, float weight, float second); // slot 19, 0x005470E0
@@ -88,7 +88,7 @@ public:
     virtual int CountPlayingAnimationEntries();                                                                    // slot 40, 0x00546A70
     virtual Graphics::ISceneInstance* GetScene();                                                                                        // slot 41, 0x0054F610
     virtual void SetScene(Graphics::ISceneInstance* scene);                                                        // slot 42, 0x0054F620
-    virtual void* slot43();                                                                                                // slot 43, 0x00571500 (signature not settled)
+    virtual Multithreading::SynchSafePointer<ObjectBlueprint>* slot43();                                                   // slot 43, 0x00571500 (Stub::GetAddress_0x40, folded: lea eax,[ecx+0x40], &blueprint)
     virtual void FindMaterialInstanceFromRoot(void* argument);                                                     // slot 44, 0x00542660
     virtual ECBase::ECDynArray<unsigned int> FindMaterialInstancesByName(void* name);                                     // slot 45, 0x0054CCA0
     virtual void ShowBoundsBox(bool show, Graphics::ISceneInstance* scene);                                        // slot 46, 0x00545830
@@ -96,7 +96,7 @@ public:
     virtual void UpdateControllers(double dt);                                                                     // slot 48, 0x00547580
     virtual void BuildClipLists(double);                                                                           // slot 49, 0x0054D4B0
     virtual void UpdateTreeWeights();                                                                              // slot 50, 0x00547640
-    virtual void UpdateAnimationControllers();                                                                     // slot 51, 0x00549E30 (signature not settled)
+    virtual void UpdateAnimationControllers(double dt);                                                            // slot 51, 0x00549E30 (ret 8; UpdatePhase 0x00546B90 passes its time)
     virtual void UpdateBoundsBoxAndExports(double unused);                                                         // slot 52, 0x005476A0
     virtual void SetByte_0xEF(const unsigned char* value);                                                         // slot 53, 0x0054F6E0
     virtual void* GetModelNameCopy(void* outName);                                                                 // slot 54, 0x00543440
@@ -269,6 +269,8 @@ public:
     void RegisterBoneNode(int index, ObjectNode* node);                              // 0x00546D10
     static void ReleaseContents(void* object);                                              // 0x00568270
     void ReleaseDependencies();                                                      // 0x0054DAC0
+    bool PlayNodeOnTree(Animation::ModelAnimationTree* tree, const ECBase::ECString* nodeName, float speed, float startTime); // 0x00546DE0 (ret 0x10; PlayAnimationNode 0x005486C0 sets ecx = the Object; calls tree slot 12 PlayNode)
+    void OnFlagsChanged(unsigned int oldFlags);                                      // 0x005489A0 (ret 4; SetFlagBits 0x00549640 jumps to it with ecx = the Object)
     // 0x0054DCC0: non-virtual, this = the Object (~Object calls it). The address library names it ReleaseDependents,
     // like slot 57 (0x00549690); one class cannot declare both. NAME: a distinct name is needed upstream.
     void ClearDependents();
@@ -323,13 +325,13 @@ public:
     ECBase::ECDynArray<Animation::ModelAnimationTree*> animationTrees;               // +0x17C
     ECBase::ECDynArray<unsigned __int64> unk18C;                                     // +0x18C (8-byte elements: resize 0x0054C880 in ClearAnimationArrays/TakeOverFrom)
     ECBase::ECDynArray<void*> unk19C;                                                // +0x19C (resize 0x005AE960, 4-byte elements)
-    ECBase::ECDynArray<Physics::PhysicsObject*> physicsObjects;                      // +0x1AC (BakeStatic 0x00545E30 bakes only when it is empty)
+    ECBase::ECDynArray<Animation::ProceduralController*> controllers;                // +0x1AC (UpdateControllers 0x00547580 calls each one's slot 1 Update(double); ObjectNodePointLightBlueprint::Instantiate 0x0055FAC0 adds a RandomWaveController<float>; BakeStatic 0x00545E30 bakes only when it is empty)
     Physics::PhysicsObject* physicsObject;                                           // +0x1BC
     FacialAnimation::FacialAnimationPlayer* facialAnimationPlayer;                   // +0x1C0
     ECBase::ECDynArray<void*> unk1C4;                                                // +0x1C4 (~Object tears it down with the 4-byte _Tidy 0x0046C760)
     ECBase::ECDynArray<ExportValue> exportValues;                                    // +0x1D4
     ECBase::ECDynArray<ExportCopy> exportCopies;                                     // +0x1E4
-    char pad1F4[0x1F8 - 0x1F4];
+    unsigned int unk1F4;                                                             // +0x1F4 (UpdatePhase 0x00546B90: the phase bits already run; phase 0 clears it)
     ECBase::ECDynArray<Dependency*> dependencies;                                    // +0x1F8
     ECBase::ECDynArray<Animation::BlendNode> blendNodes;                             // +0x208
     ECBase::ECDynArray<Animation::ClipContribution> overrideClips;                   // +0x218

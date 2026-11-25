@@ -276,7 +276,7 @@ public:
     virtual unsigned int GetPhysicsDescriptionNames(void* outNames);
 
     virtual void vfunction1(void* array);
-    virtual int GetAnimationTask();
+    virtual Animation::AnimationTask* GetAnimationTask();
     virtual void UpdateAnimationNow();
     virtual ObjectNode* FindNodeByName(const ECBase::ECString* name);
     virtual Animation::ModelAnimationTree* FindAnimationTree(ECBase::ECString* treeName);
@@ -290,7 +290,7 @@ public:
     virtual int* GetAnimationScaleVector();
     virtual bool SeekAnimationNode(const void* treeName, const void* nodeName, float time, int flag);
     virtual float GetAnimationNodeTime(const void* treeName, const void* nodeName);
-    virtual void PlayAnimationNodes();
+    virtual bool PlayAnimationNodes(ECBase::ECString* treeName, ECBase::ECDynArray<ECBase::ECString>* nodeNames, float speed, float startTime);
     virtual bool StopAnimationNodes(const void* treeName, const ECBase::ECDynArray<ECBase::ECString>* nodeNames);
     virtual bool SetAnimationNodeWeight(const void* treeName, const ECBase::ECString& nodeName, float weight, float second);
     virtual bool SetAnimationNodeWeightEased(const void* treeName, const void* nodeName, float weight, float second);
@@ -325,7 +325,7 @@ public:
     virtual void UpdateControllers(double dt);
     virtual void BuildClipLists(int unused1, int unused2);
     virtual void UpdateTreeWeights();
-    virtual void UpdateAnimationControllers();
+    virtual void UpdateAnimationControllers(double dt);
     virtual void UpdateBoundsBoxAndExports(double unused);
     virtual void SetByte_0xEF(const unsigned char* value);
     virtual void* GetModelNameCopy(void* outName);
