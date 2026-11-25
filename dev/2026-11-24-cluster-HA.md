@@ -22,7 +22,6 @@ Measure: each group over the reach of its changed headers plus changed files, ma
 | MovementAnimController.h, MeleeRing.h, PooledListNodePool.h, MapTrail.h, PlotDestinationMap.h, MapItemIteratorImpl.h, LodBand.h, SyncAlign.h | left | each defines std::vector/wstring/map/list stand-ins that the matched .cpp files (and their includers: renaming #defines in PooledList.h, `#define std` in the Journal units, a map built with a comparator object in LodBand) depend on; SyncAlign.h carries a partial CCCreature whose members (animIface at +0x70, syncRecord at +0x750) are not in the real CCCreature.h |
 | DerivedFunctionality.h, MessageRegistryRows.h | already clean on master | |
 
-<<<<<<< HEAD
 ## Second pass (coordinator asked to continue on the remaining headers)
 
 | Header | Result |
@@ -31,7 +30,6 @@ Measure: each group over the reach of its changed headers plus changed files, ma
 | ChunkPool.h | stand-in ECDynArray removed, helpers for the inline size/element access: Grow x2, ReleaseAll, ctors match; Release, Acquire and the destructor do not: the stand-in's checked element access (`if (i < size) { if (!(i < size)) _invalid(); return first[i]; }`) folds its second test away, the same text over the real ECDynArray (RawFirst/RawLast) keeps it (337 vs 274 bytes), dropping it gives 254 bytes. Reverted |
 | PooledListNodePool.h (and PooledList.h's renaming defines) | real ECDynArray/vector, `vector<void*>::at` (0x00A37EB0), push_back, `vector<unsigned>::resize` declared: FreeNode, FreeAll, AllocateSlot and both constructors match; the destructor and Grow hit the same folded-check shape as ChunkPool. Reverted |
 | CooldownEntry.h, SyncAlign.h, MovementAnimController.h, MeleeRing.h, MapTrail.h, PlotDestinationMap.h, MapItemIteratorImpl.h, LodBand.h | not reached in the second pass |
-=======
 ## HA3 (second pass): pools, AreaObjectsIterator
 
 Measured over the union reach of the changed headers (1477 translation units) against master exported with git archive, 8 jobs.
@@ -48,4 +46,3 @@ Also found: the exe's ChunkPool<160>::Acquire calls `ECDynArray<unsigned>::opera
 | CooldownEntry.h | left | CooldownEntry (ECString, Attribute<float>) and five of the six CooldownManager units match on real headers (new CooldownManager.h with Core::ListQueue known/running; Remove, SetCooldown, DestroyEntries, entry ctor/dtor), but FindOrCreate 0x0071D6D0 stays at score 1: the exe stores the new entry into the parameter's own stack slot (+0x28), every spelling tried (parameter by pointer reused as the entry; reference alias; `owner` copy; `__restrict`) puts it one slot lower. Tick (0x0071C840) and Find/ctor not started. The attempt is kept as scratch/cooldown.patch (not committed); landing it needs that one slot |
 | SyncAlign.h | left | not started: SyncAlign.cpp itself and 14 includers carry private CClientExoApp/std::wstring/CCCreature copies; needs animIface (+0x70) and syncRecord (+0x750) in the real CCCreature.h and every includer moved to it |
 | MovementAnimController.h, MeleeRing.h, MapTrail.h, PlotDestinationMap.h, MapItemIteratorImpl.h, LodBand.h | left | not started this pass (17/6/6/4/2/5 includers); MapTrail.cpp is on master with operator=, the default constructor and LoadFromResource already not matching |
->>>>>>> worktree-agent-a97a4b5ef246d1b18
