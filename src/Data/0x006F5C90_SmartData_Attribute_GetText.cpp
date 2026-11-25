@@ -1,3 +1,6 @@
+#include "SmartData/NoMemberLookup.h"
+#include "SmartData/InternalStorage.h"
+#include "SmartData/ObserverNotification.h"
 #define vector ObservableVector
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #undef vector
@@ -21,12 +24,6 @@ static __forceinline void FormatAttributeValue(unsigned short value, ECBase::ECS
 
 namespace SmartData {
 
-template<class T> class NoMemberLookup {};
-template<class T> class InternalStorage {
-protected:
-    T value;
-};
-class ObserverNotification : public Messages::Observable {};
 
 template<class T, template<class> class L, template<class> class S, class N>
 class Attribute : public IAttribute, public L<T>, public S<T>, public N {

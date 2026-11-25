@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include <vector>
 #include <string>
 
@@ -9,25 +10,7 @@ struct StageEntry {
 };
 }
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void Clear(bool release);
-};
-}
 
-// FUNCTION: 0x0076B450
-template<class T> void ECBase::ECDynArray<T>::Clear(bool release)
-{
-    if (release) {
-        this->clear();
-        std::vector<T> tmp;
-        tmp.swap(*this);
-        return;
-    }
-    if (!this->empty()) {
-        this->resize(0);
-    }
-}
 
+// FUNCTION: 0x0076B450 ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Clear
 template void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Clear(bool release);

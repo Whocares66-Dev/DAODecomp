@@ -1,3 +1,7 @@
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
 #include <vector>
 #include "Messages/Observer.h"
@@ -15,89 +19,9 @@
 
 // The imported STL's string family is unused by the adopted interfaces.
 // Retain the original ABI declaration for the game's out-of-line string calls.
-namespace ECBase {
-class ECString;
-template<class T> class ECHashParams {};
-template<class K,class V,class P> class ECHashMap {};
-}
+
 unsigned int __cdecl Crc32Wide(void*, int);
-namespace SmartData {
-class NoMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
-template<class T> struct AttrSize { enum { n=3 }; }; template<> struct AttrSize<ECBase::ECString> { enum { n=9 }; };
-template<class T,class L,class S,class N> class Attribute : public IAttribute {
-public:
-    virtual void* FindMember(unsigned);
-    virtual int HasMember(unsigned);
-    virtual void AddMember(unsigned,void*);
-    virtual void RemoveMember(unsigned);
-    virtual unsigned char SetMemberName(void*,unsigned);
-    virtual unsigned GetMemberId(void*);
-    virtual void* GetMemberName(unsigned);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void*);
-    virtual void* GetTextInto(void*);
-    virtual void* GetText(void*);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void*);
-    Attribute(const T&) throw();
-    virtual ~Attribute();
-    int pad[AttrSize<T>::n];
-   
-};
-template<class L,class S,class N> class Attribute<ECBase::ECString,L,S,N> : public IAttribute {
-public:
-    virtual void* FindMember(unsigned);
-    virtual int HasMember(unsigned);
-    virtual void AddMember(unsigned,void*);
-    virtual void RemoveMember(unsigned);
-    virtual unsigned char SetMemberName(void*,unsigned);
-    virtual unsigned GetMemberId(void*);
-    virtual void* GetMemberName(unsigned);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void*);
-    virtual void* GetTextInto(void*);
-    virtual void* GetText(void*);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void*);
-    Attribute(const ECBase::ECString&);
-    virtual ~Attribute();
-    int pad[AttrSize<ECBase::ECString>::n];
-   
-};
-template<class T,class S,class N> class Attribute<T,NamedMemberLookup,S,N> : public IAttribute, public Messages::Observable {
-public:
-    virtual void* FindMember(unsigned);
-    virtual void AddMember(unsigned,void*);
-    virtual void RemoveMember(unsigned);
-    virtual unsigned char SetMemberName(void*,unsigned);
-    virtual void* GetMemberName(unsigned);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void*);
-    virtual void* GetTextInto(void*);
-    virtual void* GetText(void*);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void*);
-    virtual void* CreateMemberIterator();
-    int pad[12];
-   
-};
-typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> NamedAttribute;
-class SmartObject : public Messages::MessageObserver, public NamedAttribute {
-public:
-    SmartObject();
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-   
-};
-}
+
 namespace GUI { class DragData : public SmartData::SmartObject {
 public:
     DragData();

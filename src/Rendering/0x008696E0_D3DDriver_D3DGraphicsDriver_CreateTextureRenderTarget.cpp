@@ -1,9 +1,9 @@
+#include "D3DDriver/D3DRenderTarget.h"
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include <d3d9.h>
 namespace D3DDriver {
 class D3DTextureBacking { public: virtual IDirect3DTexture9* GetSurface(); };
 class D3DTexture { public: virtual void vf0(); virtual int IsReady(); virtual void vf2(); virtual void vf3(); virtual int GetWidth(); virtual int GetHeight(); char pad[0x28]; D3DTextureBacking backing; };
-class D3DRenderTarget { public: D3DRenderTarget(IDirect3DSurface9*, IDirect3DSurface9*, bool, D3DGraphicsDriver*, int, D3DTexture*, int); char pad[0x54]; int unk54; };
 
 }
 // FUNCTION: 0x008696E0
@@ -30,7 +30,7 @@ Graphics::RenderTarget* D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(
  break; }
  default: depth = 0; break;
  }
- D3DRenderTarget* rt = new D3DRenderTarget(surf,depth,depthMode != 2,this,0,tex,0);
+ D3DRenderTarget* rt = new D3DRenderTarget(surf,depth,depthMode != 2,this,0,(D3DDriver::D3DTexture2D *)(tex),0);
  rt->unk54 = depthMode;
  return (Graphics::RenderTarget*)rt;
 }

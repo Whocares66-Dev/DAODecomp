@@ -1,13 +1,7 @@
+#include <map>
 #include <string>
 
-namespace std {
-template <class K, class V>
-struct map {
-    int pad[3];
-    map(const map& other);
-    ~map();
-};
-}
+
 
 namespace Graphics {
 

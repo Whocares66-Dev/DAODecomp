@@ -1,8 +1,10 @@
+#include "Math/Vector4f.h"
+#include "AIMaster.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace Math { struct __declspec(align(16)) Vector4f { float x, y, z, w; }; }
+
 
 // Isolate incompatible auxiliary declarations in the standalone headers.
 #include "CommandPool.h"
@@ -16,11 +18,6 @@ namespace Math { struct __declspec(align(16)) Vector4f { float x, y, z, w; }; }
 // The executable uses an out-of-line instantiation for pointer lookup.
 namespace ECBase { template<> void* ECDynArray<float*>::At(unsigned int index); }
 
-class AIMaster {
-public:
-    char pad0[0x6c];
-    CommandPool* commandHandler;
-};
 
 #include "CClientExoApp.h"
 
@@ -49,7 +46,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
     int count = arr->Size();
     elems = (ECBase::ECDynArray<float*>*)arr->GetStructureVector();
     AIMaster* master = g_clientExoApp->aiMaster;
-    CommandPool* handler = master->commandHandler;
+    CommandPool* handler = (CommandPool *)(master->commandHandler);
     Command* cmd = 0;
     if (handler != 0) {
         Command* current = reinterpret_cast<Command*>(handler->New());

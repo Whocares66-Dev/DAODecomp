@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 #include <xstring>
 #include "ECBase/ECString.h"
 
@@ -5,7 +6,6 @@
 namespace SmartData {
 template<class T> class NoMemberLookup;
 template<class T> class InternalStorage;
-class ObserverNotification {};
 template<class T> void ValueToString(T*, ECBase::ECString*);
 
 template<> void ValueToString<short>(short* value, ECBase::ECString* result)

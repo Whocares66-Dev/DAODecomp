@@ -1,22 +1,12 @@
+#include "Math/Vector3.h"
+#include "CCObject.h"
 #include "Math/Vector4f.h"
 class CCCreature;
 
-struct Vector3 {
-    float x, y, z;
-};
 
 #include "CDataArrays.h"
 
 
-class CCObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCCreature* GetCreature();
-    void AddSubAction(int a, int b, int front, unsigned char c, int d);
-};
 
 class CCommandData {
 public:

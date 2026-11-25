@@ -1,3 +1,4 @@
+#include "AIMaster.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -12,11 +13,6 @@ namespace Math { __declspec(align(16)) struct Vector4f { float x, y, z, w; }; }
 using Math::Vector4f;
 
 
-class AIMaster {
-public:
-    char pad0[0x6c];
-    CommandPool* commandHandler;
-};
 
 #include "CClientExoApp.h"
 
@@ -46,7 +42,7 @@ int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
             return -639;
     }
     AIMaster* master = g_clientExoApp->aiMaster;
-    CommandPool* pool = master->commandHandler;
+    CommandPool* pool = (CommandPool *)(master->commandHandler);
     if (pool != 0) {
         cmd = reinterpret_cast<Command*>(pool->New());
         held = cmd;

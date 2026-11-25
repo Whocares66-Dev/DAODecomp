@@ -1,5 +1,8 @@
 // Candidate for 0x004C01A0 EngineServices::~EngineServices.
 
+#include "ECLog.h"
+#include "NameSlot.h"
+#include "EngineServices.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "BuildVersion.h"  // verified class header (tools/adopt.py)
 #include "RandomGenerator.h"  // verified class header (tools/adopt.py)
@@ -7,10 +10,6 @@ void operator delete(void* p);
 
 
 
-class ECLog {
-public:
-    ~ECLog();
-};
 
 namespace ECFileAccess {
 class Aliases {
@@ -27,23 +26,7 @@ namespace Multithreading {
 
 
 
-class NameSlot {
-public:
-    unsigned char pad0[8];
-    ECBase::ECString text;
-};
 
-class EngineServices {
-public:
-    ~EngineServices();
-    BuildVersion* buildVersion;
-    ECLog* log;
-    RandomGenerator* random;
-    unsigned char pad0C[0xc];
-    ECFileAccess::Aliases* aliases;
-    NameSlot* names[0x31];
-    Multithreading::Mutex* mutex;
-};
 
 // FUNCTION: 0x004C01A0
 EngineServices::~EngineServices()

@@ -1,3 +1,4 @@
+#include "ECLog.h"
 #include <stdarg.h>
 #include <stddef.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
@@ -8,16 +9,6 @@ namespace Multithreading {
 
 extern "C" int __vsnwprintf(wchar_t* buffer, size_t count, const wchar_t* format, va_list argptr);
 
-class ECLog {
-public:
-    static void LogNoFlush(void* log, const wchar_t* file, int line, int level, const wchar_t* fmt, ...);
-    void WriteEntry(const wchar_t* file, int line, int level, wchar_t* buf, bool flush);
-    char pad0[0x48];
-    wchar_t lineBuffer[0x400];
-    unsigned char channelEnabled[0x30];
-    char pad1[0x880 - 0x878];
-    Multithreading::Mutex* lock;
-};
 
 // FUNCTION: 0x004BFA20
 void ECLog::LogNoFlush(void* log, const wchar_t* file, int line, int level, const wchar_t* fmt, ...)

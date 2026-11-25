@@ -1,7 +1,9 @@
+#include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECDynArray.h"
 void __cdecl _invalid_parameter_noinfo();
 
 namespace GraphicsStructures { class Morph; }
-namespace Multithreading { template<class T> class SynchSafePointer { public: int unk0; int unk4; }; }
+
 
 namespace ECBase {
 template<class T> class ECDynArray;
@@ -42,27 +44,7 @@ template<class T> struct CheckedDynIter {
     }
 };
 
-template<class T> class ECDynArray {
-public:
-    void* Back();
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    int pad0;
-    T* first;
-    T* last;
-    static T s_default;
-};
 }
 
-// FUNCTION: 0x00574D10
-void* ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back()
-{
-    if (first != 0) {
-        Multithreading::SynchSafePointer<GraphicsStructures::Morph>* end = last;
-        if (size() != 0) {
-            CheckedDynIter<Multithreading::SynchSafePointer<GraphicsStructures::Morph>> it(end, this);
-            return &*(it - 1);
-        }
-    }
-    return &s_default;
-}
-
+// FUNCTION: 0x00574D10 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back
+template Multithreading::SynchSafePointer<GraphicsStructures::Morph>& ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back();

@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 void __cdecl _invalid_parameter_noinfo();
 
 namespace Multithreading { class Thread; }
@@ -41,26 +42,7 @@ template<class T> struct CheckedDynIter {
     }
 };
 
-template<class T> class ECDynArray {
-public:
-    void* Back();
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    int pad0;
-    T* first;
-    T* last;
-    static T s_default;
-};
 }
 
-// FUNCTION: 0x0081ED00
-void* ECBase::ECDynArray<Multithreading::Thread*>::Back()
-{
-    if (first != 0) {
-        Multithreading::Thread** end = last;
-        if (size() != 0) {
-            CheckedDynIter<Multithreading::Thread*> it(end, this);
-            return &*(it - 1);
-        }
-    }
-    return &s_default;
-}
+// FUNCTION: 0x0081ED00 ECBase::ECDynArray<Multithreading::Thread*>::Back
+template Multithreading::Thread*& ECBase::ECDynArray<Multithreading::Thread*>::Back();

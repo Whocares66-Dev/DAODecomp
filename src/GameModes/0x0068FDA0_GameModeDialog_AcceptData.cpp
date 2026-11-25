@@ -1,5 +1,6 @@
-namespace std {
-}
+#include "CutscenePlayer.h"
+#include "GameModeDialog.h"
+
 
 namespace ECMemory {
 void __cdecl Free(void* p);
@@ -8,10 +9,6 @@ void __cdecl Free(void* p);
 #include "Conversation.h"
 
 
-class CutscenePlayer {
-public:
-    ~CutscenePlayer();
-};
 
 struct AcceptRecord {
     int unk0;
@@ -28,20 +25,6 @@ public:
     virtual AcceptRecord* Query();
 };
 
-class GameModeDialog {
-public:
-    int pad0[0x1cc / 4];
-    Conversation* pendingConversation;
-    char pad1[0x208 - 0x1d0];
-    CutscenePlayer* lineCutscene;
-    char pad2[0x20d - 0x20c + 0x0];
-    bool forced;
-    char pad3[0x2bc - 0x20e];
-    bool finished;
-
-    bool AcceptData(void* data);
-    void ResetConversationState();
-};
 
 // FUNCTION: 0x0068FDA0
 bool GameModeDialog::AcceptData(void* data)

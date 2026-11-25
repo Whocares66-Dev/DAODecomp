@@ -1,3 +1,7 @@
+#include "Messages/Observable.h"
+#include "SmartData/NoMemberLookup.h"
+#include "SmartData/InternalStorage.h"
+#include "SmartData/ObserverNotification.h"
 #include <sstream>
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include "Messages/IObservable.h"  // verified class header (tools/adopt.py)
@@ -6,12 +10,7 @@ namespace std {
 template<> basic_string<wchar_t>::basic_string();
 }
 
-namespace Messages {
 
-class Observable : public IObservable {
-    void* observers;
-};
-}
 
 namespace SmartData {
 void ConvertBoolToString(const unsigned char* value, ECBase::ECString* outString)
@@ -23,12 +22,6 @@ void ConvertBoolToString(const unsigned char* value, ECBase::ECString* outString
 
 
 
-template<class T> class NoMemberLookup {};
-template<class T> class InternalStorage {
-protected:
-    T value;
-};
-class ObserverNotification : public Messages::Observable {};
 
 template<class T, template<class> class L, template<class> class S, class N>
 class Attribute : public IAttribute, public L<T>, public S<T>, public N {

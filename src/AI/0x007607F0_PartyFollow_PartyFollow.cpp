@@ -1,11 +1,6 @@
 // Candidate for 0x007607F0 PartyFollow::PartyFollow.
 
-class PartyFollow {
-public:
-    PartyFollow();
-    float GetSlotLength(int slot);
-    float slotLength[11];
-};
+#include "PartyFollow.h"
 
 // FUNCTION: 0x007607F0
 PartyFollow::PartyFollow()

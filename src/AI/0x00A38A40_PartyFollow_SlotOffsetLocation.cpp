@@ -1,3 +1,4 @@
+#include "PartyFollow.h"
 #include <math.h>
 #include <xmmintrin.h>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
@@ -6,12 +7,6 @@
 extern "C" float __cdecl FUN_004EE570(const Vector3& v);
 #pragma comment(linker, "/alternatename:_FUN_004EE570=?ToAngle@Vector3@@SAMABV1@@Z")
 
-class PartyFollow {
-public:
-    float slotLength[11];
-    int pad0[(0xc18 - 11 * 4) / 4];
-    float* SlotOffsetLocation(float* out, float* leaderPos, float* leaderDir);
-};
 
 struct __declspec(align(16)) Vec4f {
     float x;

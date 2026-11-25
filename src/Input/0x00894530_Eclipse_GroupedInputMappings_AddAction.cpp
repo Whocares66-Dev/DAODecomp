@@ -1,15 +1,6 @@
-namespace std {
-struct wstring {
-    int pad[7];
-};
-template <class T>
-class vector {
-public:
-    void push_back(const T& value);
-    T& back();
-    int pad[4];
-};
-}
+#include <string>
+#include <vector>
+
 
 unsigned int Crc32Wide(void* data, int length);
 

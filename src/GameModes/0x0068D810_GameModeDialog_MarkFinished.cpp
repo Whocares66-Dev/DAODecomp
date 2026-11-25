@@ -1,13 +1,7 @@
+#include "GameModeDialog.h"
 #include "CCObject.h"
 
 
-class GameModeDialog {
-public:
-    int pad0[0x2bc / 4];
-    bool finished;
-    void* GetCameraPartner();
-    void MarkFinished();
-};
 
 // FUNCTION: 0x0068D810
 void GameModeDialog::MarkFinished()
