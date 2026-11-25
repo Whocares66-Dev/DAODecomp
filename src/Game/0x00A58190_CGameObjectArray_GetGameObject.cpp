@@ -1,3 +1,4 @@
+#include "CGameObjectArray.h"
 #include "WorldDatabase.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
@@ -18,10 +19,6 @@ public:
 };
 
 
-class CGameObjectArray {
-public:
-    bool GetGameObject(unsigned int id, int* out);
-};
 
 // FUNCTION: 0x00A58190
 bool CGameObjectArray::GetGameObject(unsigned int id, int* out)

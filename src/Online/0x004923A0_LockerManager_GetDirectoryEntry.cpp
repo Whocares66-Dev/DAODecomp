@@ -1,3 +1,4 @@
+#include "LockerManager.h"
 #include <string.h>
 #include "ECBase/ECString.h"
 
@@ -27,13 +28,6 @@ struct DirectoryEntry {
     int unk188;
 };
 
-class LockerManager {
-public:
-    char pad0[0x20];
-    int unk20;
-
-    DirectoryEntry GetDirectoryEntry(ECBase::ECString* name);
-};
 
 // FUNCTION: 0x004923A0
 DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString* name)

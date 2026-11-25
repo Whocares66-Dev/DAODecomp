@@ -1,4 +1,5 @@
-#include <intrin.h>
+#include "gfx/GMemory.h"
+#include "dao_vc8_intrin.h"
 
 class FreeListOwner;
 struct RefObj {
@@ -16,10 +17,6 @@ struct Entry {
     RefObj* obj;
 };
 
-class GMemory {
-public:
-    static void __stdcall Free(void*);
-};
 
 struct ArrayData {
     Entry* data;

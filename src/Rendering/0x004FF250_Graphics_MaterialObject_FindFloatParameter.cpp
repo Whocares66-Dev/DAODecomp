@@ -1,5 +1,6 @@
+#include "Graphics/MaterialParameterNames.h"
 void _invalid_parameter_noinfo();
-namespace Graphics { struct MaterialParameterNames { static MaterialParameterNames* Get(); unsigned int FindId(void*); }; }
+
 namespace Core {
 struct Iter {
  int* node; int idx; bool ok;

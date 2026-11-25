@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -29,10 +30,6 @@ public:
     float fcd8;
 };
 
-class CClientExoApp {
-public:
-    CClientCreature* GetCreatureById(unsigned int id);
-};
 extern CClientExoApp* g_clientExoApp;
 
 
@@ -44,7 +41,7 @@ int ScriptCommand::GETROAMLOCATION(int, int)
     CScriptLocation* loc = new CScriptLocation();
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
-    CClientCreature* c = g_clientExoApp->GetCreatureById(id);
+    CClientCreature* c = (CClientCreature *)(g_clientExoApp->GetCreatureById(id));
     if (c != 0) {
         Vec4 v;
         loc->area = c->f254;

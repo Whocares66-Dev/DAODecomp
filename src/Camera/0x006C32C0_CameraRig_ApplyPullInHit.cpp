@@ -1,3 +1,5 @@
+#include "CClientExoApp.h"
+#include "CameraRig.h"
 #include "Quaternion.h"
 #include <math.h>
 #include <xmmintrin.h>
@@ -5,11 +7,6 @@
 class World {
 public:
     bool IsRayClear(void* from, void* to, unsigned mask, float radius);
-};
-class CClientExoApp {
-public:
-    int pad0[0x10C/4];
-    World* world;
 };
 extern CClientExoApp* g_clientExoApp;
 
@@ -25,19 +22,6 @@ __forceinline void ScaleYZ(float* dst, const float* src, float s) {
     dst[0] = src[0] * s;
     dst[1] = s * src[1];
 }
-class CameraRig {
-public:
-    char pad0[0x34];
-    float pullIn;
-    float pullInReleaseSpeed;
-    char pad1[0x70 - 0x3C];
-    __declspec(align(16)) Vec4f finalPosition;
-    __declspec(align(16)) Vec4f rawPosition;
-    Quaternion orientation;
-    void* GetOrbitCentre(void* out);
-    void* GetOrbitDirection(void* out);
-    void ApplyPullInHit(const Math::Vector4f* hitPosition, float dt);
-};
 
 // FUNCTION: 0x006C32C0
 void CameraRig::ApplyPullInHit(const Math::Vector4f* hitPosition, float dt)
@@ -77,7 +61,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f* hitPosition, float dt)
         vectors.offset.x = factor * vectors.direction.x;
         ScaleYZ(&vectors.offset.y, &vectors.direction.y, factor);
         *(__m128*)&vectors.offset = _mm_add_ps(*(__m128*)&vectors.offset, *(__m128*)&rawPosition);
-        World* world = g_clientExoApp->world;
+        World* world = (World *)(g_clientExoApp->field10C);
         if (world == 0 ||
             world->IsRayClear(&vectors.offset, &vectors.centre, 0x1024, 0.0f)) {
             pullInReleaseSpeed = 0.0f;

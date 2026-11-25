@@ -1,3 +1,5 @@
+#include "SmartData/InternalStorage.h"
+#include "SmartData/ObserverNotification.h"
 #include <sstream>
 #include "ECBase/ECString.h"
 
@@ -8,8 +10,6 @@ template<> basic_string<wchar_t>::basic_string();
 template<class T> class ExplicitObjectIDMemberLookup {};
 
 namespace SmartData {
-template<class T> class InternalStorage {};
-class ObserverNotification {};
 
 template<class T, template<class> class L, template<class> class S, class N>
 class Attribute {

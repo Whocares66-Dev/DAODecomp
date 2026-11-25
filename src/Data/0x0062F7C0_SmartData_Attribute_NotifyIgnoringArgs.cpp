@@ -1,9 +1,9 @@
+#include "SmartData/ObserverNotification.h"
 #include "Stub.h"
 
 namespace SmartData {
 class PointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
 
 class Attribute {
 public:

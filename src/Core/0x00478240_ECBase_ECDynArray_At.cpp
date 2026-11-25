@@ -1,6 +1,12 @@
-// ECDynArray<Achievement>::At, the header's template body instantiated here.
-#include "Achievement.h"
 #include "ECBase/ECDynArray.h"
+extern "C" void __cdecl _invalid_parameter_noinfo();
 
-// FUNCTION: 0x00478240 ECBase::ECDynArray<Achievement>::At
-template void* ECBase::ECDynArray<Achievement>::At(unsigned int);
+namespace ECBase {
+struct Achievement {
+    int pad[73];
+};
+
+}
+
+// FUNCTION: 0x00478240 ECBase::ECDynArray<ECBase::Achievement>::At
+template void* ECBase::ECDynArray<ECBase::Achievement>::At(unsigned int n);

@@ -1,4 +1,5 @@
 // Candidate for 0x00648C60 World::RaycastClosest.
+#include "Math/Vector3.h"
 #include <xmmintrin.h>
 #include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
 
@@ -32,13 +33,6 @@ public:
     virtual char CollideRay(Math::CollisionOutputParameter* out, void* from, void* to, unsigned int radiusBits, int zero);
 };
 
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    void* CopyXYZ(void* src);
-};
 
 class __declspec(align(16)) HitPoint16 {
 public:

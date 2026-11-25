@@ -1,3 +1,4 @@
+#include "CGameObjectArray.h"
 #include "WorldDatabase.h"
 #include "SmartData/Attribute.h"
 #include "Stub.h"
@@ -15,13 +16,9 @@ public:
 };
 
 
-class CGameObjectArray {
-public:
-    bool RemoveObject(unsigned int id, unsigned int *out);
-};
 
 // FUNCTION: 0x00A58120
-bool CGameObjectArray::RemoveObject(unsigned int id, unsigned int *out)
+bool CGameObjectArray::RemoveObject(unsigned int id, unsigned int* out)
 {
     *out = 0;
     GameObject* obj = (GameObject *)(WorldDatabase::Get()->FindObject(id, true));

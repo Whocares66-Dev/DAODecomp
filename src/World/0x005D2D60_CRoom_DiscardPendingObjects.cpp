@@ -1,12 +1,8 @@
 // best attempt, score 0 (0 = match), coordinator, from a run that did not finish (stopped: pipeline stopped by the coordinator (restart))
 // Candidate for 0x005D2D60 CRoom::DiscardPendingObjects.
 
-namespace Multithreading {
-class Event {
-public:
-    bool Wait(unsigned int timeoutMs);
-};
-}
+#include "Multithreading/Event.h"
+
 
 namespace Core {
 template<class T>

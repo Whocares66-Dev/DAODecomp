@@ -1,9 +1,6 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
 
 struct Ref {
     int unk0;

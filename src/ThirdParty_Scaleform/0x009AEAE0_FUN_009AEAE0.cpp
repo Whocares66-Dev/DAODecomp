@@ -1,5 +1,5 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
-class GMemory { public: static void __stdcall Free(void*); };
 struct Entry { int unk0; struct Ref* unk4; int unk8; int unkC; };
 struct Ref { int unk0; int unk4; LONG unk8; };
 struct Table { int unk0; int unk4; Entry entries[1]; };

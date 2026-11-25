@@ -1,8 +1,4 @@
-class SoundEventInstance {
-public:
-    bool IsPlaying(int arg);
-    void Stop(unsigned char immediate);
-};
+#include "SoundEventInstance.h"
 
 class FacialAnimationPlayer {
 public:

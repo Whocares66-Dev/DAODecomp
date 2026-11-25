@@ -1,9 +1,6 @@
-#include <intrin.h>
+#include "gfx/GMemory.h"
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-class GMemory {
-public:
-    static void __stdcall Free(void*);
-};
 
 struct Entry {
     unsigned type;

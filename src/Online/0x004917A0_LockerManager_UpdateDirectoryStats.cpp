@@ -1,3 +1,6 @@
+#include "GUI/GUICommunityFeatures.h"
+#include "CClientExoApp.h"
+#include "LockerManager.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x004917A0 LockerManager::UpdateDirectoryStats.
 
@@ -6,12 +9,7 @@
 
 int FUN_00A1D9B0(int v);
 
-namespace GUI {
-class GUICommunityFeatures {
-public:
-    void UpdateAchievementText();
-};
-}
+
 
 class GUISystem {
 public:
@@ -42,30 +40,8 @@ public:
     virtual GUI::GUICommunityFeatures* MakeCommunityFeatures(int size);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    GUISystem* guiSystem;
-};
 extern CClientExoApp* g_clientExoApp;
 
-class LockerManager {
-public:
-    char pad0[0x2934];
-    int unk2934;
-    int unk2938;
-    int unk293c;
-    int unk2940;
-    int unk2944;
-    int unk2948;
-    int unk294c;
-    int unk2950;
-    int unk2954;
-    int unk2958;
-    int unk295c;
-
-    void UpdateDirectoryStats(void* event);
-};
 
 // FUNCTION: 0x004917A0
 void LockerManager::UpdateDirectoryStats(void* event)
@@ -109,7 +85,7 @@ void LockerManager::UpdateDirectoryStats(void* event)
             }
         }
         CClientExoApp* app = g_clientExoApp;
-        GUISystem* gs = app->guiSystem;
+        GUISystem* gs = (GUISystem *)(app->guiSystem);
         if (gs != 0) {
             GUI::GUICommunityFeatures* f = gs->MakeCommunityFeatures(0x38);
             if (f != 0) {

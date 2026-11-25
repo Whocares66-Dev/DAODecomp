@@ -1,3 +1,4 @@
+#include "CGameObjectArray.h"
 #include "WorldDatabase.h"
 
 class GameObject {
@@ -6,13 +7,9 @@ public:
     virtual void Slot1(unsigned int r);
 };
 
-class CGameObjectArray {
-public:
-    static unsigned int __stdcall AddObject(unsigned int id, GameObject* obj);
-};
 
 // FUNCTION: 0x00A580E0
-unsigned int __stdcall CGameObjectArray::AddObject(unsigned int id, GameObject* obj)
+unsigned int CGameObjectArray::AddObject(unsigned int id, GameObject* obj)
 {
     if (obj == 0) {
         return 0xffffffff;

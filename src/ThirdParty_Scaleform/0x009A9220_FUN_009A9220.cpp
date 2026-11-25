@@ -1,12 +1,9 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 
 extern "C" void _WriteBarrier();
 #pragma intrinsic(_WriteBarrier)
 
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
 
 struct StringData {
     unsigned sizeAndFlags;

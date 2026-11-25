@@ -1,4 +1,4 @@
-class GMemory { public: static void __stdcall Free(void*); };
+#include "gfx/GMemory.h"
 struct Entry { int* ptr; int unk4; };
 struct ArrayData { Entry* data; unsigned unk4, unk8; void FUN_00924580(unsigned); void FUN_00933B10(unsigned);
     __forceinline void ReserveZero(unsigned requested) {

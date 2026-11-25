@@ -1,18 +1,7 @@
+#include "gfx/GMatrix2D.h"
 #include "GFxMeshSet.h"  // verified class header (tools/adopt.py)
 // GMemory::Alloc is absent from the verified header.
 void* __stdcall FUN_00419220(unsigned);
-struct GMatrix2D {
-    float v[6];
-    __forceinline GMatrix2D& operator=(const GMatrix2D& other) {
-        v[0] = other.v[0];
-        v[1] = other.v[1];
-        v[2] = other.v[2];
-        v[3] = other.v[3];
-        v[4] = other.v[4];
-        v[5] = other.v[5];
-        return *this;
-    }
-};
 struct Entry { int unk[4]; GMatrix2D value; };
 struct Source { Entry* entries; unsigned count; };
 

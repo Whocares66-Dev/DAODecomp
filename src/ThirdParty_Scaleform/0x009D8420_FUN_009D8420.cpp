@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <math.h>
 
 struct Value {
@@ -24,11 +25,6 @@ struct Table {
     void FUN_009D8420(unsigned requested);
 };
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void __stdcall Free(void* ptr);
-};
 
 void __fastcall FUN_009D78F0(Table* table);
 

@@ -1,7 +1,4 @@
-class GMemory {
-public:
-    static void __stdcall Free(void*);
-};
+#include "gfx/GMemory.h"
 
 struct Handler {
     virtual void f00();

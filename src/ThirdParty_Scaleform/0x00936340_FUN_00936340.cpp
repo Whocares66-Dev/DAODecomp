@@ -1,12 +1,12 @@
+#include "gfx/GMemory.h"
 #include <math.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 struct Object;
 struct State { Object* unk0; Object* unk4; unsigned char unk8; };
 struct RefObj { int unk0[3]; int unkC; unsigned unk10; void FUN_009802B0(); };
 struct Entry { int marker; RefObj* ref; State state; };
 struct Array { unsigned count; unsigned mask; Entry entries[1]; };
-struct GMemory { static void* __stdcall Alloc(unsigned); static void __stdcall Free(void*); };
 void __fastcall FUN_00980BF0(State*);
 struct Holder { Array* entries; void FUN_009357B0(); void FUN_00934F30(RefObj**, unsigned); void FUN_00936340(unsigned); };
 // Resizes the entry array and transfers its live entries.

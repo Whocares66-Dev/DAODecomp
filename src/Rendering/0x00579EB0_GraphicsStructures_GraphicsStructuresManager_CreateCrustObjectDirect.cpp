@@ -1,16 +1,8 @@
 // Candidate for 0x00579EB0 GraphicsStructures::GraphicsStructuresManager::CreateCrustObjectDirect
 
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    ~wstring();
-    wstring substr(unsigned int pos, unsigned int count) const;
-    int find(const wchar_t* s, unsigned int pos) const;
-    wstring& operator=(const wstring& o);
-};
-}
+#include <string>
+#include "Graphics/IBaseObject.h"
+
 
 extern const wchar_t g_mmhExtension[];
 
@@ -32,19 +24,7 @@ public:
 };
 }
 
-namespace Graphics {
-class IBaseObject {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
-    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
-    virtual void vf60(); virtual void vf64(); virtual void vf68();
-    virtual int GetCrustMap();
-};
-}
+
 
 namespace ECMemory {
 void __cdecl PushPoolId(unsigned int id);

@@ -1,4 +1,4 @@
-class GMemory { public: static void* __stdcall Alloc(unsigned); };
+#include "gfx/GMemory.h"
 struct RefThing; struct RefThingCtor; struct GASEnvironment;
 struct Object;
 struct Dispatch { void (__thiscall *addref)(Object*); void (__fastcall *release)(Object*, int); };

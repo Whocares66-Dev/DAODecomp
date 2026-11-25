@@ -1,5 +1,5 @@
+#include "gfx/GMemory.h"
 #include <string.h>
-class GMemory { public: static void __stdcall Free(void*); };
 struct Entry { int* ptr; int unk4; };
 class ArrayData { public: Entry* data; unsigned unk4, unk8; void FUN_00924580(unsigned); };
 // Removes entries whose associated object is no longer active.

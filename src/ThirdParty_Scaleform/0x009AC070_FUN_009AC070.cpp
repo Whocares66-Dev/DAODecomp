@@ -1,6 +1,6 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <new>
-struct GMemory { static void* __stdcall Alloc(unsigned); static void __stdcall Free(void*); };
 struct Ref { unsigned* p; Ref(const Ref& r) : p(r.p) { InterlockedExchangeAdd((LONG*)(p+2),1); } };
 struct Str { unsigned* p; void FUN_0090F280(); void FUN_0090F610(const char*, unsigned); };
 struct Handle { int type; Ref data; unsigned hash; Handle(int, Ref); };

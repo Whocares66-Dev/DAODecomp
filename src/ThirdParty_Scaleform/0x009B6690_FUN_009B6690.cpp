@@ -1,9 +1,6 @@
+#include "gfx/GMemory.h"
 #include <new>
 
-class GMemory {
-public:
-    static void __stdcall Free(void*);
-};
 
 struct GASValue {
     int unk0, unk4;

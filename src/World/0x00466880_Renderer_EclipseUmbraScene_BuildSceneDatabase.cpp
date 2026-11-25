@@ -1,10 +1,5 @@
+#include "Umbra/Commander.h"
 namespace Umbra {
-class Commander {
-public:
-    Commander();
-    virtual ~Commander();
-    int unk04;
-};
 
 class NullCommander : public Commander {
 public:

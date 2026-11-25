@@ -1,3 +1,4 @@
+#include "Graphics/MaterialParameterNames.h"
 #include <xmmintrin.h>
 
 
@@ -10,10 +11,6 @@ template<class K, class V> struct Map {
 }
 
 namespace Graphics {
-struct MaterialParameterNames {
-    static MaterialParameterNames* Get();
-    unsigned int GetOrAddId(void* name);
-};
 
 struct MaterialObject {
     char pad0[0xf8];

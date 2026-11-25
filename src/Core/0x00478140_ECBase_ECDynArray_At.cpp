@@ -1,5 +1,12 @@
-// ECDynArray<AddInItem>::At, the header's template body instantiated here.
-#include "AddInItem.h"
+#include "ECBase/ECDynArray.h"
+extern "C" void __cdecl _invalid_parameter_noinfo();
 
-// FUNCTION: 0x00478140 ECBase::ECDynArray<AddInItem>::At
-template void* ECBase::ECDynArray<AddInItem>::At(unsigned int);
+namespace ECBase {
+struct AddInItem {
+    int pad[0x74];
+};
+
+}
+
+// FUNCTION: 0x00478140 ECBase::ECDynArray<ECBase::AddInItem>::At
+template void* ECBase::ECDynArray<ECBase::AddInItem>::At(unsigned int n);

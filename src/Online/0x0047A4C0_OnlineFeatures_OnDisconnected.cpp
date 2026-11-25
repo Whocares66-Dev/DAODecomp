@@ -1,5 +1,8 @@
 // Candidate for 0x0047A4C0 OnlineFeatures::OnDisconnected.
 
+#include "GUI/GUILogin.h"
+#include "ECLog.h"
+#include "CClientExoApp.h"
 class OnlineSub {
 public:
     virtual void vf00();
@@ -28,12 +31,7 @@ private:
     int unk4[3];
 };
 
-namespace GUI {
-class GUILogin {
-public:
-    void ShowErrorResult(int code, int a, int b);
-};
-}
+
 
 class GUISystem {
 public:
@@ -71,15 +69,7 @@ int Get();
 void* GetLog();
 }
 
-class ECLog {
-public:
-    static void Log(ECLog* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
-};
 
-struct CClientExoApp {
-    char pad0[0x158];
-    GUISystem* guiSystem;
-};
 extern CClientExoApp* g_clientExoApp;
 
 class OnlineFeatures {
@@ -119,7 +109,7 @@ void OnlineFeatures::OnDisconnected(int errorCode)
         return;
     }
     if (g_clientExoApp != 0) {
-        GUISystem* gui = g_clientExoApp->guiSystem;
+        GUISystem* gui = (GUISystem *)(g_clientExoApp->guiSystem);
         if (gui != 0 && ((Stub*)&unkCC)->GetByte_0xC() == 1) {
             GUI::GUILogin* login = gui->vf60(0x27);
             if (login != 0) {

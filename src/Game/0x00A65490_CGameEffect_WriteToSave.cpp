@@ -1,15 +1,10 @@
+#include "CResGFF.h"
 #include "Gff4/BlockRef.h"
 #include <windows.h>
 
 namespace Gff4 {
 }
 
-class CResGFF {
-public:
-    int WriteFieldBYTE(void* structRef, unsigned char value, const char* label);
-    int WriteFieldWORD(void* structRef, unsigned short value, const char* label);
-    int WriteFieldDWORD(void* structRef, unsigned int value, const char* label);
-};
 
 #include "Stub.h"
 
