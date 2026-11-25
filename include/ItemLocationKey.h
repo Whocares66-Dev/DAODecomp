@@ -8,17 +8,25 @@ struct ItemLocationKeyHead {
     unsigned int index;   // +0x0: the item's index in a list location; 0 in a slot location's keys
     unsigned int group;   // +0x4: the item's stacking group id; 0 in a slot location's keys
     ItemLocationKeyHead() { index = 0; group = 0; }
+    ItemLocationKeyHead(unsigned int i, unsigned int g) { index = i; group = g; }
 };
+struct ItemLocationKeySlotSet { unsigned int slot; int set; ItemLocationKeySlotSet() { slot = 0; set = 0; } ItemLocationKeySlotSet(unsigned int s, int t) { slot = s; set = t; } };
 struct ItemLocationKeyTail {
     unsigned int slot;    // +0x8: the slot number; 0xFF in a list location's keys and in the invalid key
     int set;              // +0xC: the weapon set (Equipment's keys); -1 in list keys
     int field10;          // +0x10: always -1, never read separately
     int field14;          // +0x14: always -1, never read separately
+    ItemLocationKeyTail(const ItemLocationKeySlotSet& p) { *reinterpret_cast<ItemLocationKeySlotSet*>(&slot) = p; field10 = -1; field14 = -1; }
     ItemLocationKeyTail() { slot = 0xFF; set = -1; field10 = -1; field14 = -1; }
 };
 // The key has a destructor of its own: ItemLocation::MoveItemTo (0x00762990) destroys the temporary that
 // FindItemLocationOrInvalid returns, which needs the unwinding state a trivial type does not get.
 struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail {
+    ItemLocationKey() {}
+    ItemLocationKey(unsigned int i, unsigned int g) : ItemLocationKeyHead(i, g) {}
+    ItemLocationKey(unsigned int i, unsigned int g, const ItemLocationKeySlotSet& ss) : ItemLocationKeyHead(i, g), ItemLocationKeyTail(ss) {}
+    ItemLocationKey(__int64 headBits, const ItemLocationKeySlotSet& ss) : ItemLocationKeyTail(ss) { *reinterpret_cast<__int64*>(&index) = headBits; }
+    ItemLocationKey(const ItemLocationKeyHead& head) : ItemLocationKeyHead(head) {}
     ~ItemLocationKey() {}
 };
 typedef char ItemLocationKey_size_0x18[sizeof(ItemLocationKey) == 0x18 ? 1 : -1];

@@ -2,6 +2,7 @@
 
 class CCItem;
 struct ItemLocation;
+struct ItemLocationKey;
 
 class ItemIteratorImpl {
 public:
@@ -16,5 +17,5 @@ public:
     }
     virtual CCItem* Current() = 0;
     virtual int CurrentId() = 0;
-    virtual ItemLocation CurrentLocation() = 0;
+    virtual ItemLocationKey CurrentLocation() = 0;
 };
