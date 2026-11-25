@@ -8,10 +8,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-};
+#include "EclipseGame.h"
+
 
 #include "Stub.h"
 

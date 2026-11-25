@@ -77,11 +77,8 @@ public:
     class ContentManager* contentManager;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class ContentManager {
 public:

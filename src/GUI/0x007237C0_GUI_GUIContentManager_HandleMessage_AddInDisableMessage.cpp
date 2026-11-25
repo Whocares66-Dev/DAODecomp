@@ -16,12 +16,8 @@ public:
 
 class AddInsManager;
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-    AddInsManager* GetAddInManager();
-};
+#include "EclipseGame.h"
+
 
 class Stub {
 public:

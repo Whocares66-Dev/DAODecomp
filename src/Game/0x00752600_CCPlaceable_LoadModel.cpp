@@ -36,12 +36,8 @@ public:
     bool LoadModel(void* a, void* name, void* b, void* c, void* d, void* e, void* f);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    char pad0[0x258];
-    unsigned char field258;
-};
+#include "EclipseGame.h"
+
 
 class CClientExoApp {
 public:
@@ -98,7 +94,7 @@ int CCPlaceable::LoadModel(void* param_1, void* param_2)
         }
         ReleaseAnimationState();
     }
-    if (EclipseGame::Get()->field258 == 0) {
+    if (EclipseGame::Get()->f258 == 0) {
         SetSceneControlled(1);
         void** vt = *(void***)this;
         int band = g_lodManager.BandOfObject(this, g_clientExoApp->GetGameMode() == 9);

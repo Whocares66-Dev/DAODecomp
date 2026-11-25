@@ -10,11 +10,8 @@ public:
     unsigned char HasAchievementByIndex(unsigned int index);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 
 

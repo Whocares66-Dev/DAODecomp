@@ -61,11 +61,8 @@ public:
     int QueueLockerUpload(LockerUploadRequest request);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 struct UploadRequestStorage : LockerUploadRequest {
     char securityBuffer[0];

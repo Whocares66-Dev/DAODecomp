@@ -103,11 +103,8 @@ public:
     bool PlayVoice(const ECBase::ECString& faceAnim, const ECBase::ECString& faceGroup, const ECBase::ECString& eventName, bool faceSync, bool keepPrevious, ECBase::ECString* reverbPreset);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    bool IsCapturingMovie();
-};
+#include "EclipseGame.h"
+
 
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define _interlockedbittestandset sdk_interlockedbittestandset
