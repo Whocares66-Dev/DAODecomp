@@ -11,10 +11,8 @@ public:
     float GetTotal(int prop);
 };
 
-class CCParty {
-public:
-    int IsInPartyPool(unsigned int value);
-};
+#include "CCParty.h"
+
 
 class CCCreatureStats {
 public:

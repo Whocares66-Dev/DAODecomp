@@ -6,10 +6,8 @@
 
 class CCCreature;
 
-class CCParty {
-public:
-    unsigned char SetSelection(unsigned int id, int click, int arg);
-};
+#include "CCParty.h"
+
 
 class CClientExoApp {
 public:

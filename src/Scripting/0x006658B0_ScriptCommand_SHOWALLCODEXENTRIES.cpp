@@ -6,11 +6,8 @@ public:
     void ShowAllCodexEntries();
 };
 
-class CCParty {
-public:
-    char pad0[0x210];
-    PlotManager* plotManager;
-};
+#include "CCParty.h"
+
 
 class CClientExoApp {
 public:

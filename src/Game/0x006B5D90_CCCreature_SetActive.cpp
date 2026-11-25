@@ -16,10 +16,8 @@ public:
     unsigned char decapitated;
 };
 
-class CCParty {
-public:
-    int IsInParty(unsigned int id);
-};
+#include "CCParty.h"
+
 
 
 

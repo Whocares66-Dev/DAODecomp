@@ -6,10 +6,8 @@ class CCArea;
 class CClientExoApp;
 extern CClientExoApp* g_clientExoApp;
 
-class CCParty {
-public:
-    CCArea* GetControlledArea();
-};
+#include "CCParty.h"
+
 
 class CClientExoApp {
 public:

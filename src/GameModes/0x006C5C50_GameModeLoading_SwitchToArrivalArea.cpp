@@ -70,10 +70,8 @@ public:
     int GetWaypointIdByTag(void* tag);
 };
 
-class CCParty {
-public:
-    CCArea* GetControlledArea();
-};
+#include "CCParty.h"
+
 
 class CCreature {
 public:

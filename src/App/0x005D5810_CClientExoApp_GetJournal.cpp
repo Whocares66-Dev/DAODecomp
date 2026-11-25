@@ -1,10 +1,7 @@
 class Journal;
 
-class CCModule {
-public:
-    char pad0[0x490];
-    Journal* journal;
-};
+#include "CCModule.h"
+
 
 #include "CClientExoApp.h"
 

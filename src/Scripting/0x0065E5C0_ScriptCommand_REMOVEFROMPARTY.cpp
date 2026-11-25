@@ -4,10 +4,8 @@
 
 
 
-class CCParty {
-public:
-    void SetFollowerState(unsigned int id, int state);
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

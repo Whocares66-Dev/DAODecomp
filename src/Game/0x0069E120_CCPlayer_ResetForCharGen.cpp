@@ -1,9 +1,7 @@
 // Candidate for 0x0069E120 CCPlayer::ResetForCharGen. Check: python tools/daocheck.py <this file>
 
-class CCParty {
-public:
-    unsigned int GetHero();
-};
+#include "CCParty.h"
+
 
 class CCreature {
 public:

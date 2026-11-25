@@ -23,10 +23,8 @@ public:
     void HandleEvent(int type, int a2, void** p, int a4, int a5);
 };
 
-class CCModule {
-public:
-    void EventHandler(int type, int a2, void** p, int a4, int a5);
-};
+#include "CCModule.h"
+
 
 class GameObject {
 public:

@@ -1,10 +1,8 @@
 #include "ClientScriptCommand.h"
 #include <windows.h>
 
-class CCModule {
-public:
-    int CurrentArea();
-};
+#include "CCModule.h"
+
 
 class CClientExoApp {
 public:

@@ -28,10 +28,8 @@ struct FocusMessageScope {
     __forceinline FocusMessageScope(unsigned int id) { msg.unk4 = id; }
 };
 
-class CCParty : public CGameObject {
-public:
-    void SetControlled(unsigned int id);
-};
+#include "CCParty.h"
+
 
 // FUNCTION: 0x0062F260
 void CCParty::SetControlled(unsigned int id)

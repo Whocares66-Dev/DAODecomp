@@ -3,11 +3,8 @@ public:
     void SetEnabled(unsigned char enabled);
 };
 
-class CCModule {
-public:
-    char pad0[0x498];
-    TutorialControl* tutorial;   // 0x498
-};
+#include "CCModule.h"
+
 
 class CClientExoApp {
 public:
@@ -70,9 +67,9 @@ public:
 void GUI::GUIMainMenu::OnShow()
 {
     if (g_clientExoApp->GetModule() != 0) {
-        if (g_clientExoApp->GetModule()->tutorial != 0) {
+        if (g_clientExoApp->GetModule()->field_0x498 != 0) {
             CCModule* m = g_clientExoApp->GetModule();
-            m->tutorial->SetEnabled(0);
+            m->field_0x498->SetEnabled(0);
         }
     }
     system->NoOp_74();

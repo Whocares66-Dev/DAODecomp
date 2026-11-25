@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCParty {
-public:
-    unsigned int GetHero();
-};
+#include "CCParty.h"
+
 
 class CClientExoApp {
 public:

@@ -80,6 +80,8 @@ public:
     virtual ItemLocation* GetItemLocation();                             // 0x007510D0
     virtual void OnItemAdded(void* item);                                // 0x0074BE00
     virtual void OnItemRemoved(void* item);                              // 0x0074FC60
+    virtual void SetPlotDestination(bool value);                         // 0x0069F1E0
+    virtual void SetPlotGiver(bool flag);                                // 0x0074E6A0
 
     CCPlaceable* CloneObject();                                          // 0x00752850 (slot 5 of the table at +0x18)
     static void* StaticClassInfo();                                      // 0x0074BEA0

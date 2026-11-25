@@ -43,10 +43,8 @@ public:
     virtual GUI::GUICharGen* GetGUICharGen(int id);
 };
 
-class CCParty {
-public:
-    void UpdateMemberGuiStats();
-};
+#include "CCParty.h"
+
 
 class CClientExoApp {
 public:

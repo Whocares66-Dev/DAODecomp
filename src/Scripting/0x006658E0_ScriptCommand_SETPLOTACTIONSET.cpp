@@ -7,11 +7,8 @@ public:
     void ForScript_SetPlotActionSet(int value);
 };
 
-class CCModule {
-public:
-    int pad0[0x494 / 4];
-    ArmyControl* armyControl;
-};
+#include "CCModule.h"
+
 
 class CClientExoApp {
 public:

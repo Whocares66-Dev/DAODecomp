@@ -18,11 +18,8 @@ public:
     float colorFadeValue;
     void SetColorFade(float value);
 };
-class CCParty {
-public:
-    void UpdateMemberGuiStats();
-    void UpdateHostileIndicators(float dt);
-};
+#include "CCParty.h"
+
 #include "CCCreature.h"
 
 class CClientExoApp {

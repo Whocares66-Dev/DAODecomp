@@ -23,10 +23,8 @@ public:
     bool roofFadeFlag;
 };
 
-class CCParty {
-public:
-    void GatherMemberRooms(void* rooms, unsigned char flag);
-};
+#include "CCParty.h"
+
 
 class CClientExoApp {
 public:

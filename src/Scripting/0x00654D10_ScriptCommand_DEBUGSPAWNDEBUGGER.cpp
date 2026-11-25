@@ -2,11 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCModule {
-public:
-    char pad0[0x194];
-    unsigned char flag194;
-};
+#include "CCModule.h"
+
 
 class CClientExoApp {
 public:

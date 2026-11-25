@@ -1,9 +1,7 @@
 // Candidate for 0x00717FA0 GameModeGUI::Update.
 
-class CCParty {
-public:
-    void UpdateMemberGuiStats();
-};
+#include "CCParty.h"
+
 
 class LodManager {
 public:

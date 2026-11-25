@@ -6,10 +6,8 @@ namespace EC { class ChunkManager { public: void ResetAtmosphere(); }; }
 #include "CCArea.h"
 
 
-class CCParty {
-public:
-    CCArea* GetControlledArea();
-};
+#include "CCParty.h"
+
 
 class CClientExoApp {
 public:

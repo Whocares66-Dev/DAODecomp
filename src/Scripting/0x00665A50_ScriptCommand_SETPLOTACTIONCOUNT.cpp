@@ -7,11 +7,8 @@ public:
     void ForScript_SetPlotActionCount(unsigned int id, unsigned int count);
 };
 
-class CCModule {
-public:
-    char pad0[0x494];
-    ArmyControl* armyControl;
-};
+#include "CCModule.h"
+
 
 class CClientExoApp {
 public:

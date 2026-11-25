@@ -1,8 +1,5 @@
-class CCModule {
-public:
-    char pad0[0x498];
-    void* field_0x498;
-};
+#include "CCModule.h"
+
 
 class CClientExoApp {
 public:

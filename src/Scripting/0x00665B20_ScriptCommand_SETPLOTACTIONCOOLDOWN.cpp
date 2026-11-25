@@ -11,11 +11,8 @@ public:
     void ForScript_SetPlotActionCooldown(unsigned int id, float cooldown, int a, int b, int c, std::wstring str);
 };
 
-class CCModule {
-public:
-    char pad0[0x494];
-    ArmyControl* armyControl;
-};
+#include "CCModule.h"
+
 
 class CClientExoApp {
 public:

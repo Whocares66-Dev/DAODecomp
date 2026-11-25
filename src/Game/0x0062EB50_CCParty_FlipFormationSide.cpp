@@ -1,12 +1,5 @@
-class CCParty {
-public:
-    int pad0[0x224 / 4];
-    float followAccumulator;
-    float sideFlipTimer;
-    int pad1[0x224 / 4];
-    unsigned char formationSide;
-    void FlipFormationSide();
-};
+#include "CCParty.h"
+
 
 // FUNCTION: 0x0062EB50
 void CCParty::FlipFormationSide()

@@ -4,11 +4,8 @@
 
 class TutorialControl;
 
-class CCModule {
-public:
-    char pad0[0x498];
-    TutorialControl* tutorialControl;
-};
+#include "CCModule.h"
+
 
 class CClientExoApp {
 public:
@@ -33,9 +30,9 @@ int ScriptCommand::SETTRAININGMODE(int, int)
         return -639;
     if (g_clientExoApp != 0) {
         if (g_clientExoApp->GetModule() != 0) {
-            if (g_clientExoApp->GetModule()->tutorialControl != 0) {
+            if (g_clientExoApp->GetModule()->field_0x498 != 0) {
                 CCModule* m = g_clientExoApp->GetModule();
-                m->tutorialControl->ForScript_SetTrainingMode(mode);
+                m->field_0x498->ForScript_SetTrainingMode(mode);
             }
         }
     }

@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCParty {
-public:
-    void SetFollowerState(unsigned id, int state);
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

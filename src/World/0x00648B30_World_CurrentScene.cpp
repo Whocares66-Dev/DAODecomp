@@ -9,10 +9,8 @@ public:
     ISceneInstance* physicsScene;
 };
 
-class CCModule {
-public:
-    CCArea* CurrentArea();
-};
+#include "CCModule.h"
+
 
 class CClientExoApp {
 public:

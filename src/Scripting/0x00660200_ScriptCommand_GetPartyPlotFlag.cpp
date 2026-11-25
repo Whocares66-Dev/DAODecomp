@@ -10,11 +10,8 @@ public:
     bool GetPlotFlag(ECBase::ECString* guid, unsigned int flag, bool runScript, int owner);
 };
 
-class CCParty {
-public:
-    char pad0[0x210];
-    PlotManager* plotManager;
-};
+#include "CCParty.h"
+
 
 #include "CCCreature.h"
 

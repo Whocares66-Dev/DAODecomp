@@ -2,11 +2,8 @@
 
 class WorldMap;
 
-class CCModule {
-public:
-    char pad0[0x48c];
-    WorldMap* worldMap;
-};
+#include "CCModule.h"
+
 
 #include "CClientExoApp.h"
 

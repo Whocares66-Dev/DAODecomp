@@ -4,10 +4,8 @@
 
 
 
-class CCModule {
-public:
-    void SetEventEnabled(int eventId, int bEnable);
-};
+#include "CCModule.h"
+
 
 class Opaque {
 public:

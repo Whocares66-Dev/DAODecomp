@@ -8,10 +8,8 @@ public:
     void* GetCreatureById(unsigned int id);
 };
 
-class CCParty {
-public:
-    unsigned int GetHero();
-};
+#include "CCParty.h"
+
 
 extern CClientExoApp* g_clientExoApp;
 

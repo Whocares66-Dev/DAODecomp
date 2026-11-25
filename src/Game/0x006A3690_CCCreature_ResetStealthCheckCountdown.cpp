@@ -1,10 +1,8 @@
 // Candidate for 0x006A3690 CCCreature::ResetStealthCheckCountdown.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
-class CCParty {
-public:
-    int IsInParty(unsigned int id);
-};
+#include "CCParty.h"
+
 
 #include "Stub.h"
 

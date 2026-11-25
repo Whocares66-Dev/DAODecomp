@@ -6,10 +6,8 @@
 
 class ArrivalPoint;
 
-class CCModule {
-public:
-    bool ForScript_DoAreaTransition(ArrivalPoint* ap);
-};
+#include "CCModule.h"
+
 
 class CClientExoApp {
 public:

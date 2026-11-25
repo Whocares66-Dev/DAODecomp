@@ -3,11 +3,8 @@ public:
     bool GetPlotFlag(void* guid, unsigned int flag, char runScript, int owner);
 };
 
-class CCParty {
-public:
-    char pad0[0x210];
-    PlotManager* plotManager;
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

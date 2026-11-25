@@ -26,14 +26,8 @@ public:
     virtual void Load(void* savedParty);
 };
 
-class CCParty : public CGameObject {
-public:
-    int pad0[(0x20C - sizeof(CGameObject)) / 4];
-    Inventory* inventory;
-    PlotManager* plotManager;
-    void EnsurePlotManager();
-    void LoadFromSave(void* savedParty);
-};
+#include "CCParty.h"
+
 
 // FUNCTION: 0x0062F320
 void CCParty::LoadFromSave(void* savedParty)

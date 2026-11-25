@@ -1,9 +1,7 @@
 // Candidate for 0x0070C020 GameModeExplore::UpdatePartyFollowers.
 
-class CCParty {
-public:
-    void RefreshMembers();
-};
+#include "CCParty.h"
+
 
 class CClientExoApp {
 public:

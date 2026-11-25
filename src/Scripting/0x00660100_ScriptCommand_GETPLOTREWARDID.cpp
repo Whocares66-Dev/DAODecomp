@@ -10,11 +10,8 @@ public:
     int GetFlagRewardId(ECBase::ECString* guid, int flag);
 };
 
-class CCParty {
-public:
-    int pad0[0x84];
-    PlotManager* plotManager;
-};
+#include "CCParty.h"
+
 
 class CClientExoApp {
 public:

@@ -17,11 +17,8 @@ inline void PushBackUnique(ECBase::ECDynArray<unsigned int>& v, unsigned int val
 
 class LocString { public: LocString(); int a; unsigned int b; std::wstring text; int c; };
 
-class CCParty {
-public:
-    char pad0[0x2f0];
-    ECBase::ECDynArray<unsigned int> seenLines;
-};
+#include "CCParty.h"
+
 
 class CClientExoApp {
 public:

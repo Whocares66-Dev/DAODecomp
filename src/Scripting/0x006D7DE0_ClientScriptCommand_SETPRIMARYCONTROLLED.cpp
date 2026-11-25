@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCParty {
-public:
-    unsigned char SetSelection(unsigned int id, unsigned char click, int arg);
-};
+#include "CCParty.h"
+
 
 #include "CCCreature.h"
 

@@ -11,11 +11,8 @@ public:
     int RunScript(const ECBase::ECString& script, unsigned int owner, int flag, int value);
 };
 
-class CCParty {
-public:
-    char pad0[0x210];
-    PlotManager* plotManager;
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

@@ -1,14 +1,10 @@
 #include "ECBase/ECDynArray.h"
 
-class CCParty {
-public:
-    int pad0[0x234 / 4];
-    ECBase::ECDynArray<unsigned int> activeMembers;
-    int IndexOfActiveMember(unsigned int value);
-};
+#include "CCParty.h"
+
 
 // FUNCTION: 0x00631850
 int CCParty::IndexOfActiveMember(unsigned int value)
 {
-    return activeMembers.IndexOf(value);
+    return activePartyIds.IndexOf(value);
 }

@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCParty {
-public:
-    bool ForScript_IsFollowerLocked(int obj);
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

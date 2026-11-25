@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCParty {
-public:
-    void SetLeader(unsigned int leader);
-};
+#include "CCParty.h"
+
 
 class CClientExoApp {
 public:

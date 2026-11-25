@@ -9,10 +9,8 @@ public:
     CCParty* GetParty();
 };
 
-class CCParty {
-public:
-    unsigned int GetHero();
-};
+#include "CCParty.h"
+
 
 
 

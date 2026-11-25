@@ -9,11 +9,8 @@ public:
     void LearnRecipe(int recipe);
 };
 
-class CCParty {
-public:
-    char pad0[0x20c];
-    Inventory* inventory;
-};
+#include "CCParty.h"
+
 
 #include "CClientExoApp.h"
 
