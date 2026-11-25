@@ -1,23 +1,11 @@
 #pragma once
 
-struct SlotLocation;
-
 #include "MapItemIteratorImpl.h"
-
-struct Pair64 {
-    unsigned int lo;
-    unsigned int hi;
-};
-
-struct SlotLocation {
-    Pair64 a;
-    Pair64 b;
-    Pair64 c;
-};
+#include "ItemLocationKey.h"
 
 class SlotItemIteratorImpl : public MapItemIteratorImpl {
 public:
     SlotItemIteratorImpl(void* map);
     virtual ~SlotItemIteratorImpl();
-    virtual ItemLocation CurrentLocation();
+    virtual ItemLocationKey CurrentLocation();
 };
