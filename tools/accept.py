@@ -81,6 +81,30 @@ def main(argv=None, *, provenance=None, changes=None, bases=None):
         return file_candidate(a, src, content, addr, provenance, changes or {}, bases or {}, batch, early)
 
 
+def standins(text, repo=None):
+    """Classes the candidate defines that it must take from the real headers: a class/struct/union at namespace or class
+    scope (not local to a function body) whose qualified name include/ defines, or that the address library names as a
+    function's owner. A file is filed only on the real headers."""
+    import header_spans
+    repo = repo or daodb.REPO
+    defined = set()
+    for p in (repo / 'include').rglob('*.h'):
+        defined.update(n for n, _, _ in header_spans.class_spans(p.read_text(encoding='utf-8', errors='replace')))
+    owners = set()
+    for t in daodb.table().values():
+        n = t.get('name') or ''
+        if t.get('kind') == 'function' and '::' in n:
+            owners.add(daodb.strip_templates(re.sub(r'\(.*', '', n)).rsplit('::', 1)[0])
+    code = header_spans.classdb.strip(text)
+    out = []
+    for name, start, _ in header_spans.class_spans(text):
+        if re.search(r'\)\s*(?:const\s*)?\{[^{}]*$', code[:start][-400:]):
+            continue  # a helper struct inside a function body
+        if name in defined or name in owners:
+            out.append(name)
+    return out
+
+
 def compare(src, addr, env=None):
     p = subprocess.run([sys.executable, str(daodb.REPO/'tools/daocheck.py'), str(src), '--json'],
                        env=env, capture_output=True, text=True)
@@ -101,6 +125,12 @@ def file_candidate(a, src, content, addr, provenance, changes, bases, batch, ear
     if changes and batch:
         class_edits.mirror(repo, src.parent)
     res = early or compare(src, addr, class_edits.environment(src.parent) if changes else None)
+    if res.get('match') and not a.giveup:
+        copies = standins(content.decode('utf-8', errors='replace'))
+        if copies:
+            print('not filed: the candidate defines its own %s; include the real header instead (a missing member is '
+                  'a header gap to report, not a reason for a local copy)' % ', '.join(sorted(copies)))
+            return 1
     if content != src.read_bytes():
         print('Candidate changed during comparison. Run accept again.')
         return 1
