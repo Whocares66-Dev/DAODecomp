@@ -9,9 +9,12 @@
 #include "WStringMap.h"
 #include "AnimWeightRequests.h"
 #include <map>
+#include <vector>
+#include "Multithreading/SynchSafePointer.h"
 
 class AnimModelLods;
 class AnimTbi;
+class TintBlock;
 class SoundEventInstance;
 class SoundEmitter;
 namespace Graphics { class ISceneInstance; }
@@ -99,11 +102,11 @@ public:
     virtual void RemoveFromScene();
     virtual bool SetHeraldryMap(unsigned char index, void* texture);
     virtual bool SetTintMask(void* meshName, void* texture);
-    virtual bool ApplyMaterialOverrides(void* overrides);
-    virtual bool AddModelByName(void* name, int flag);
+    virtual bool ApplyMaterialOverrides(std::vector<TintBlock>* overrides);
+    virtual bool AddModelByName(ECBase::ECString* name, int flag);
     virtual void Unload();
     virtual void SetOpacity(float a, bool b);
-    virtual void SetTintColor(Vector3* color, bool skipCompare);
+    virtual void SetTintColor(const Vector3* color, bool skipCompare);
     virtual void SetColorAlpha(float a);
     virtual void SetColor(void* vec4);
     virtual void ForwardModel134(int arg);
@@ -119,7 +122,7 @@ public:
     virtual bool PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blend, void* treeName, bool startRootMotion);
     virtual bool PlayAnimationByName(void* name, void* treeName, float speed, float startOffset, float weight, float blend);
     virtual bool StopAnimationById(int id);
-    virtual bool StopAnimation(void* clip, void* tree);
+    virtual bool StopAnimation(ECBase::ECString& clip, const ECBase::ECString* tree);
     virtual void StopAll();
     virtual bool ForwardClipGroup40(void* clips, float a, float b);
     virtual bool StopClipGroup(void* clips);
@@ -129,8 +132,8 @@ public:
     virtual void SetModelVisibleFlag();
     virtual bool SetBlendCurve(void* name, void* curve, bool fadeIn, void* treeName);
     virtual bool SetWeight(void* name, float weight, float blend, void* treeName);
-    virtual bool AddTree(void* tree, unsigned int flags);
-    virtual bool AddTreeResource(unsigned long long treeRef);
+    virtual bool AddTree(const ECBase::ECString& tree, unsigned int flags);
+    virtual bool AddTreeResource(Multithreading::SynchSafePointer<int> treeRef);
     virtual bool RemoveTree(void* tree, unsigned int flags);
     virtual bool RemoveAllTrees();
     virtual void RequestModelLod(int lod, bool keep, bool async);
