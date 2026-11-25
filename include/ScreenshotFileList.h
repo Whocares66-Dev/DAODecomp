@@ -15,7 +15,8 @@ public:
     void* head;               // +0x04: the list's head node (0x004C5530)
     unsigned int count;       // +0x08: 0
     char padC[4];             // +0x0C
-    ECBase::ECString defaultText;  // +0x10: the default element's string
+    ECBase::ECString defaultText;  // +0x10: the default element's string (0x1C bytes)
+    char pad2C[4];            // +0x2C: element +0x1C, not written by the constructors
     int defaultUnk20;         // +0x30: default element +0x20, 0
     int defaultUnk24;         // +0x34: default element +0x24, 0
     int defaultUnk28;         // +0x38: default element +0x28, 0
