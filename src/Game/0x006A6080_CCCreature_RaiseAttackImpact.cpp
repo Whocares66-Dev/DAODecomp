@@ -13,11 +13,8 @@ public:
     void QueueOnHitEvents(void* impact, unsigned int x);
 };
 
-class SlotItemLocation {
-public:
-    int pad;
-    void* ItemIn(unsigned int slot);
-};
+#include "SlotItemLocation.h"
+
 
 class Equipment {
 public:

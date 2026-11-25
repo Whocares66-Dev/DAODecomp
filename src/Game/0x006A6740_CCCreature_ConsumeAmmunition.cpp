@@ -20,10 +20,8 @@ public:
     virtual ~ItemDestructor();
 };
 
-class SlotItemLocation {
-public:
-    CCItem* ItemIn(int slot);
-};
+#include "SlotItemLocation.h"
+
 
 class Equipment {
 public:
