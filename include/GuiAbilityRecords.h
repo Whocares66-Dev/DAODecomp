@@ -5,6 +5,9 @@
 
 class GuiAbilityRecords {
 public:
+    // 0x0062CD20: cdecl (the caller pops 8 at 0x00716031), the root of an ability's prerequisite chain, walked at most
+    // maxSteps times; unsigned (FirstPrereqOf 0x00715F70 converts it with the 2^32 correction at 0x00716040)
+    static unsigned int __cdecl FindPrereqRoot(unsigned int abilityId, int maxSteps);
 
     char pad_0000[0x68];  // +0x0 nothing proves a field here
     char unk68[4];  // +0x68, type SmartData::Attribute not declarable here

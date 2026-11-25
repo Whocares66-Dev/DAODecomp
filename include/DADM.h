@@ -132,6 +132,8 @@ public:
     bool SendConfiguration(const ECBase::PoolString& idString);                // 0x004A5B00, ret 4
     MessageEntry* FindMessageByRequestId(int id);                              // 0x004A5BA0, ret 4: the entry whose requestId (+0) matches
     bool QueueDownloadRequest(void* s1, void* s2, void* s3, void* s4, bool flag);  // 0x004A6C70, ret 0x14
+    // 0x004A78A0, ret 0x14: a new message entry for the request, returned in eax (AddOfferRequest 0x004A8419)
+    MessageEntry* AddMessageEntry(int requestId, void* s1, void* s2, void* s3, int kind);
     void Shutdown();                                                           // 0x004A7950
     void RequestDownloadOf(void* message);                                     // 0x004A7AF0, ret 4
     bool AddOfferRequest(void* s1, void* s2, void* s3, void* s4, bool flag);   // 0x004A83F0, ret 0x14

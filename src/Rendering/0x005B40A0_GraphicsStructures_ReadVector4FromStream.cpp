@@ -1,28 +1,19 @@
-namespace std {
-template<class C> struct char_traits { };
-template<class C, class T> class basic_istream {
-public:
-    char FUN_004D29D0();
-    void* operator>>(float& value);
-};
-}
+#include "WideStringStream.h"
 
 namespace GraphicsStructures {
-void __stdcall ReadVector4FromStream(void* stream, float* out);
+void __stdcall ReadVector4FromStream(WideStringStream* stream, float* out);
 }
 
 // FUNCTION: 0x005B40A0
-void __stdcall GraphicsStructures::ReadVector4FromStream(void* stream, float* out)
+void __stdcall GraphicsStructures::ReadVector4FromStream(WideStringStream* stream, float* out)
 {
-    std::basic_istream<wchar_t, std::char_traits<wchar_t> >* s =
-        (std::basic_istream<wchar_t, std::char_traits<wchar_t> >*)stream;
     float* p = out;
     int i = 0;
     do {
-        if (s->FUN_004D29D0() != 0) {
+        if (stream->AtEnd()) {
             return;
         }
-        s->operator>>(*p);
+        stream->stream >> *p;
         i = i + 1;
         p = p + 1;
     } while (i < 4);

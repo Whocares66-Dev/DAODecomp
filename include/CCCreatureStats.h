@@ -102,7 +102,9 @@ public:
     SmartData::Attribute<int> race;  // +0xB0
     SmartData::Attribute<TlkString> raceName;  // +0xC0
     CooldownManager* cooldowns;  // +0xF4
-    std::vector<unsigned int> activeModalAbilities;  // +0xF8
+    // ECBase::ECDynArray<unsigned int>::VectorContains 0x008663A0 is called on +0xF8 (GuiFSCommand::IsModalAbilityActive
+    // 0x00716346, CCCreatureStats::HasActiveModalAbility 0x0066DD60)
+    ECBase::ECDynArray<unsigned int> activeModalAbilities;  // +0xF8
     unsigned char animationTrees[0x48];  // +0x108 (a StringMap<?>, type not declared yet)
     ECBase::ECDynArray<unsigned int> talents;  // +0x150
     ECBase::ECDynArray<unsigned int> spells;  // +0x160

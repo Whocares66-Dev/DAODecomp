@@ -1,17 +1,6 @@
+#include "ECBase/ECString.h"
 void operator delete(void*);
-namespace std {
-struct string {
-    int pad;
-    union { char buf[16]; char* ptr; } data;
-    unsigned size_, cap_;
-    __forceinline ~string() { if (cap_ >= 16) operator delete(data.ptr); cap_ = 15; size_ = 0; data.buf[0] = 0; }
-};
-struct wstring {
-    char pad[28];
-    ~wstring();
-    string FUN_004C3AE0();
-};
-}
+
 
 class ObjA {
 public:
@@ -69,7 +58,7 @@ class OnlineFeatures {
 public:
     void OnAwardsRetrieved(int errorCode);
     void LogAwardList(void* awardList);
-    std::wstring GetFeslErrorText(int code, int count, int entries);
+    ECBase::ECString GetFeslErrorText(int code, int count, int entries);
     char pad0[0x138];
     unsigned char unk138;
 };
@@ -79,8 +68,8 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
 {
     int zero = 0;
     if (errorCode != 0) {
-        std::wstring msg = ((OnlineFeatures*)((char*)this - 4))->GetFeslErrorText(errorCode, zero, zero);
-        msg.FUN_004C3AE0();
+        ECBase::ECString msg = ((OnlineFeatures*)((char*)this - 4))->GetFeslErrorText(errorCode, zero, zero);
+        msg.ToNarrow();
         unk138 = 0;
 
     } else {

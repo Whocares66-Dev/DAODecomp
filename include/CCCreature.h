@@ -247,6 +247,8 @@ public:
     void ForEachHandSlotItem(void* callback);  // 0x006A0ED0
     void ForScript_AddItemProperty(CCItem* item, int propertyId, int power);  // 0x006AC9A0
     void ForScript_ClearPerceptionList();  // 0x006B8D20
+    // 0x006AE8B0, ret 4: GuiFSCommand::CreatureCanUseItem passes the item and widens al (movzx at 0x0071527D)
+    bool ForScript_CanUseItem(CCItem* item);
     void ForScript_EnableWeaponTrail(bool enable);  // 0x006A01B0: ENABLEWEAPONTRAIL pushes setne cl unextended (0x0065E47D); the body stores the low byte at +0xB6D
     void ForScript_EndHeartbeat();  // 0x0069F460
     ECBase::ECDynArray<unsigned int> ForScript_GetPerceivedCreatureList(int mode);  // 0x006B3330: object ids (0x00670D40 passes the result to ScriptArray(const ObjectArray*) 0x00A2E490)
@@ -634,7 +636,9 @@ public:
     int unkC10;  // +0xC10
     int unkC14;  // +0xC14
     DefaultSet<int> perceivedIds;  // +0xC18
-    std::vector<unsigned int> pendingHostilityChanged;  // +0xC28
+    // ECDynArray: built by ECDynArray<?>::ECDynArray(unsigned) 0x00519A40 in the copy constructor (0x006BAF40);
+    // ForScript_ClearPerceptionList 0x006B8D20 empties it with ECDynArray::FUN_005198D0
+    ECBase::ECDynArray<unsigned int> pendingHostilityChanged;  // +0xC28
     int stealthCheckCountdown;  // +0xC38
     bool stealthCheckDue;  // +0xC3C
     bool effectsDirty;  // +0xC3D
