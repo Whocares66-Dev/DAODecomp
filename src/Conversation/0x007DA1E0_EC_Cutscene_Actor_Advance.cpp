@@ -1,4 +1,4 @@
-namespace Graphics { class IBaseObject; }
+#include "Graphics/IBaseObject.h"
 namespace EC { namespace Cutscene { class Actor; } }
 
 #include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
@@ -7,64 +7,7 @@ namespace EC { namespace Cutscene { class Actor; } }
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 
-namespace Graphics { class IBaseObject { public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C(bool on);
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4(IBaseObject* object);
-    virtual void vfD8();
-    virtual bool vfDC(IBaseObject* object);
-}; }
+
 struct ActorAdvanceFields {
     char pad_000[0x1c];
     int actorId;                              // 0x1c
@@ -132,10 +75,10 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
             Graphics::IBaseObject* selfH = GetModelHandle();
             Graphics::IBaseObject* actH = actor->GetModelHandle();
             if (selfH != 0 && actH != 0) {
-                bool r = actH->vfDC(selfH);
+                bool r = actH->AttachEffectObject(selfH);
                 fields.crustApplied = r;
                 if (r) {
-                    actH->vfD4(selfH);
+                    actH->BindEmittersToPhysics(selfH);
                     reinterpret_cast<ActorAdvanceFields*>(actor)->crustActorIds.push_back(fields.actorId);
                 }
             }
@@ -144,7 +87,7 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
     if (fields.crustApplied) {
         Graphics::IBaseObject* h = GetModelHandle();
         if (h != 0)
-            h->vf9C(true);
+            h->SetFlagBits(1);
     }
     unsigned idx = 0;
     for (;;) {

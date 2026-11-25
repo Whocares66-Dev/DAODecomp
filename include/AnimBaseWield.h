@@ -8,7 +8,8 @@ public:
     AnimBaseWield();
     Graphics::IBaseObject* GetWeapon(int slot);
     bool LoadWeapon(void* name, int slot, void* a, void* b, void* c);
-    bool ApplyWeaponTint(void* tint, int slot);
+    bool ApplyWeaponTint(void* tint, unsigned char slot);  // 0x00A67510 (ret 8; the slot a byte: sub bl,3 on [esp+..], DAOAddressLibrary ghidra_fixes signature)
+    bool SetWeaponHeraldryMap(unsigned char slot, void* heraldryMap);  // 0x00A675D0 (ret 8; ghidra_fixes signature)
     virtual void RemoveWeaponsFromScene();
     virtual ~AnimBaseWield();
     virtual void AddToScene(void* scene);

@@ -1,46 +1,18 @@
+#include "gfx/GMatrix2D.h"
+#include "gfx/GRenderer.h"
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Renderer/GDynamicVertexStream.h"
 #include <windows.h>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
 
 
-class GLock {
-public:
-    GLock(unsigned int spinCount = 0);
-    ~GLock();
-    int pad[5];
-};
 
-class GMatrix2D {
-public:
-    GMatrix2D() { SetIdentity(); }
-    void SetIdentity();
-    int m[6];
-};
 
-class GRenderer {
-public:
-class Cxform {
-public:
-    Cxform();
-    float c[8];
-};
-};
 
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual void* slot0();  virtual void* slot1();  virtual void* slot2();  virtual void* slot3();
-    virtual void* slot4();  virtual void* slot5();  virtual void* slot6();  virtual void* slot7();
-    virtual void* slot8();  virtual void* slot9();  virtual void* slot10(); virtual void* slot11();
-    virtual void* slot12(); virtual void* slot13(); virtual void* slot14(); virtual void* slot15();
-};
-}
-namespace D3DDriver {
-class D3DGraphicsDriverManager : public Graphics::GraphicsDriver {
-public:
-    static D3DGraphicsDriverManager* Get();
-};
-}
+
+
 
 class GArrayDataBase {
 public:
@@ -53,16 +25,6 @@ public:
 
 namespace Renderer {
 
-class GDynamicVertexStream {
-public:
-    GDynamicVertexStream();
-    ~GDynamicVertexStream();
-    bool Initialize();
-    __forceinline void Reset() { unk20 = 0; Initialize(); }
-    int pad0[8];
-    int unk20;
-    int pad1[(0xb4 - 0x24) / 4];
-};
 
 class ScaleformRenderer : public GRefCountBaseImpl {
 public:
@@ -117,6 +79,13 @@ public:
 
 }
 
+// the stream's size word cleared, then the stream rebuilt
+static __forceinline void ResetStream(Renderer::GDynamicVertexStream* stream)
+{
+    stream->unk20 = 0;
+    stream->Initialize();
+}
+
 // FUNCTION: 0x00A21D20
 Renderer::ScaleformRenderer::ScaleformRenderer() : unk22C(0), unk230(0), unk234(0), unk238(0)
 {
@@ -128,9 +97,9 @@ Renderer::ScaleformRenderer::ScaleformRenderer() : unk22C(0), unk230(0), unk234(
     unk34 = 0x300;
     unk28 = 0;
     unk2C = 0;
-    Graphics::GraphicsDriver* d = (Graphics::GraphicsDriver*)D3DDriver::D3DGraphicsDriverManager::Get()->slot7();
+    Graphics::GraphicsDriver* d = (Graphics::GraphicsDriver*)D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     unk38 = d;
-    unk1AC = (int)d->slot15();
+    unk1AC = (int)d->CreateViewport();
     unk1B0 = 0;
     unk1B1 = 0;
     unk1B3 = 0;
@@ -144,6 +113,6 @@ Renderer::ScaleformRenderer::ScaleformRenderer() : unk22C(0), unk230(0), unk234(
     unk2F4 = 0;
     arr.unk8 = (arr.unk8 & 0x3fffffff) | 0x80000000;
     LoadShaders();
-    vs.Reset();
+    ResetStream(&vs);
     unk3FC = true;
 }
