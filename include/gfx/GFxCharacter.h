@@ -51,11 +51,14 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
 
     protected:
 
+    // Layout from the exe: GFxCharacter ctor 0x0097B700 stores vftables at +0x00 and +0x10, Id +0x14, Depth +0x18 (-1),
+    // CreateFrame +0x1C (set by the GFxASCharacter ctor 0x0097F7A0), Ratio +0x20, parent +0x24, Cxform ctor at +0x28 (0x20 bytes),
+    // Matrix ctor at +0x48 (0x18 bytes), ClipDepth word at +0x68 and Flags byte at +0x6A; size 0x6C (the
+    // GFxASCharacter ctor puts GASObjectInterface at +0x6C). +0x60..+0x67 is written by no GFxCharacter code found.
     GFxResourceId Id;
     int Depth;
     UInt CreateFrame;
     Float Ratio;
-    UInt16 ClipDepth;
     union {
         GFxASCharacter* pParent;
         GFxCharacter* pParentChar;
@@ -63,6 +66,8 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
 
     Cxform ColorTransform;
     Matrix Matrix_1;
+    UInt8 pad_0060[8];
+    UInt16 ClipDepth;
 
     enum FlagMasks
     {
@@ -783,7 +788,9 @@ class GFxPointTestCacheProvider
     }
 };
 
-class GFxGenericCharacter : public GFxCharacter, public GFxPointTestCacheProvider
+// RTTI (COL 0x00B8980C): GFxGenericCharacter -> GFxCharacter only; the ctor 0x0097BE70 stores pDef at +0x6C right after
+// GFxCharacter (size 0x6C) and vftable 0x00B4E7D4 at +0 / 0x00B4E7C4 at +0x10. Size 0x70.
+class GFxGenericCharacter : public GFxCharacter
 {
     public:
     GFxCharacterDef* pDef;
@@ -810,7 +817,6 @@ class GFxGenericCharacter : public GFxCharacter, public GFxPointTestCacheProvide
 
     GFxASCharacter* GetTopMostMouseEntity(const GPointF &pt, bool testAll = false, const GFxASCharacter* ignoreMC = NULL);
 
-    virtual const GFxPointTestCacheProvider* GetPointTestCacheProvider() const { return this; }
 };
 
 class GFxSoundSample : public GFxResource
