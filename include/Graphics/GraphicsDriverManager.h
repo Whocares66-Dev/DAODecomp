@@ -18,9 +18,9 @@ public:
     virtual void Shutdown();
     virtual void vf14() = 0;
     virtual void DestroyDriver() = 0;
-    virtual void* GetCurrentDriver() = 0;  // slot 7 (D3D: 0x008653B0, a bare jmp to Graphics::GetCurrentDriver 0x005278C0)
+    virtual GraphicsDriver* GetCurrentDriver() = 0;  // slot 7 (0x1C): D3D's 0x008653B0 is a jmp to Graphics::GetCurrentDriver 0x005278C0, which returns the GraphicsDriver*
     virtual ExternalDeviceCaps* BuildExternalDeviceCaps();
-    virtual void vf24();
+    virtual unsigned int vf24();  // slot 9 (0x24): base 0x004137B0 returns 0; D3D returns the video memory MiB at +0x8C, compared unsigned by AutoDetectVideoSettings 0x004590B0
     ExternalDeviceCaps caps;
     int direct3D9;
     int capabilitiesManager;
