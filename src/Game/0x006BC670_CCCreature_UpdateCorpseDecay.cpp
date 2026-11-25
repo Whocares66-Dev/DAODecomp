@@ -2,7 +2,7 @@ namespace ECBase { template<class T> class ECDynArray { public: void FindOrAppen
 
 // Supply missing method and static declarations at the final field without changing layout.
 #define unk7B0 unk7B0; static int s_corpseFadeMs; static int s_corpseDecayStepMs; static ECBase::ECDynArray<unsigned int> s_pendingCorpseIds; bool CanCorpseDecay(); void SetDecayDelay(int delay); void DecayCorpse(bool atEnd); void UpdateCorpseDecay(int dtMs)
-#include "SyncAlign.h"
+#include "SyncAlignLegacy.h"
 #undef unk7B0
 #include "SEffectsHolder.h"
 

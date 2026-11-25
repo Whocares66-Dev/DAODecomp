@@ -103,13 +103,8 @@ public:
     CCPlayer* player;
 };
 
-class SaveGame {
-public:
-    void WriteMetadata(void* saveName);
-    void CreateMetaFile();
-    void GetMetaRootStruct(void* outHandle);
-    char pad0[0x10];
-};
+#include "SaveGame.h"
+
 
 extern CClientExoApp* g_clientExoApp;
 // FUNCTION: 0x00648110

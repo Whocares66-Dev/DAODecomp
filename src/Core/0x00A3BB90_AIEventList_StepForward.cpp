@@ -1,9 +1,6 @@
 #include "PooledList.h"  // verified class header (tools/adopt.py)
-class AIEventList {
-public:
-    PooledList* p;
-    void* StepForward(void** a0);
-};
+#include "AIEventList.h"
+
 // FUNCTION: 0x00A3BB90
 void* AIEventList::StepForward(void** a0)
 {

@@ -2,18 +2,7 @@ namespace String {
 void __cdecl IntToText(int* value, void* out);
 }
 
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    int Get();
-    void* GetTextInto(void* out);
-};
-}
+#include "SmartData/Attribute.h"
 
 // FUNCTION: 0x00413400
 template <>

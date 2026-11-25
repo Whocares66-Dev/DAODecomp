@@ -63,7 +63,7 @@ __declspec(align(16)) struct WaypointSlot {
 int MovementPath::HasPathSearch()
 {
     Pathfinding::Path* p = path;
-    if (p != 0 && (p->active || p->route.size() != 0)) {
+    if (p != 0 && (p->flag0 || p->vecB.size() != 0)) {
         return 1;
     }
     return 0;
@@ -74,7 +74,7 @@ int MovementPath::HasPathSearch()
 bool MovementPath::IsGoalFarFromCameraFocus(void* movementPath)
 {
     MovementPath* p = (MovementPath*)movementPath;
-    if (p->parameters->unk0C > 2) {
+    if (p->parameters->modelLodLevel > 2) {
         AlignedVec4 pos;
         pos.x = p->goalPosition.x;
         pos.y = p->goalPosition.y;
@@ -105,7 +105,7 @@ int MovementPath::NextWaypoint()
 {
     int result = 0;
     if (path != 0) {
-        result = path->unk88;
+        result = path->nextIndex;
     }
     return result;
 }
@@ -150,7 +150,7 @@ int MovementPath::Step(float timeLimit)
             local->wide = true;
         }
         unsigned int mover = parameters->moverId;
-        result = world->Step(startPosition, goalPosition, mover, &local, timeLimit);
+        result = world->Step(&startPosition, &goalPosition, mover, (void**)&local, timeLimit);
     }
     return result;
 }
@@ -161,7 +161,7 @@ bool MovementPath::Direct(int a, int b)
 {
     bool result = false;
     if (world != 0) {
-        path->data80->unk8 = parameters->unk4;
+        path->waypointExtra->moverRadius = parameters->radius;
         result = world->CanWalkStraight(&startPosition, &goalPosition, a, b);
     }
     return result;
@@ -239,7 +239,7 @@ void MovementPath::Reset()
 // FUNCTION: 0x00A62960
 void MovementPath::Cancel()
 {
-    if (holdState == 2 && path->active) {
+    if (holdState == 2 && path->flag0) {
         path->RemoveWaypoints(0, 2);
         SetNextWaypoint(0);
         holdState = 0;
@@ -318,9 +318,9 @@ MovementPath::MovementPath(Pathfinding::World* w, MovementParameters* p)
 
 // From src/AI/0x00A62B90_MovementPath_AddWaypoint.cpp
 // FUNCTION: 0x00A62B90
-void MovementPath::AddWaypoint(const Pathfinding::Vector3& point)
+void MovementPath::AddWaypoint(const ::Vector3& point)
 {
-    Pathfinding::Vector3 local;
+    ::Vector3 local;
     local.x = point.x;
     local.y = point.y;
     local.z = point.z;
@@ -332,11 +332,11 @@ void MovementPath::AddWaypoint(const Pathfinding::Vector3& point)
 void MovementPath::HoldAtWaypoint()
 {
     Pathfinding::Path* p = path;
-    if (p->waypointsFirst != 0 && (p->waypointsLast - p->waypointsFirst) > 0) {
+    if (p->waypoints.RawFirst() != 0 && (p->waypoints.RawLast() - p->waypoints.RawFirst()) > 0) {
         int index = p->nextIndex;
         void* src = p->GetWaypoint(index);
         Vec4 local;
-        ((Pathfinding::Vector3*)&local)->CopyXYZ(src);
+        ((::Vector3*)&local)->CopyXYZ(src);
         *(__m128*)&heldWaypoint = *(__m128*)&local;
         holdState = 1;
         return;
@@ -350,14 +350,14 @@ void MovementPath::FinishDirectPath()
 {
     if (holdState == 1) {
         Pathfinding::Path* p = path;
-        Pathfinding::Vector3* f = p->first;
+        ::Vector3* f = p->waypoints.RawFirst();
         int count = (int)f;
         if (f != 0) {
-            count = ((int)p->last - (int)f) / 12;
+            count = ((int)p->waypoints.RawLast() - (int)f) / 12;
         }
         p->RemoveWaypoints(0, count);
-        AddWaypoint(reinterpret_cast<const Pathfinding::Vector3&>(heldWaypoint));
-        AddWaypoint(reinterpret_cast<const Pathfinding::Vector3&>(heldWaypoint));
+        AddWaypoint(reinterpret_cast<const ::Vector3&>(heldWaypoint));
+        AddWaypoint(reinterpret_cast<const ::Vector3&>(heldWaypoint));
         SetNextWaypoint(1);
         holdState = 2;
     }
@@ -368,13 +368,13 @@ void MovementPath::FinishDirectPath()
 bool MovementPath::LookAheadApproach(void* start, void* target, float budget)
 {
     if (holdState != 2) {
-        Pathfinding::ITimer* timer = world->timer;
+        EC::ITimer* timer = world->timer;
         timer->Update(0.0f);
         int index = NextWaypoint();
-        Pathfinding::Vector3List* wl = &path->waypoints;
-        Pathfinding::Vector3* first = wl->first;
+        ECBase::ECDynArray< ::Vector3>* wl = &path->waypoints;
+        ::Vector3* first = wl->RawFirst();
         int stopIdx = -1;
-        int count = first == 0 ? 0 : (int)(wl->last - first);
+        int count = first == 0 ? 0 : (int)(wl->RawLast() - first);
         int i = count - 1;
         if (i >= index) {
             Pathfinding::AlignedVec3 wp;
@@ -393,18 +393,18 @@ bool MovementPath::LookAheadApproach(void* start, void* target, float budget)
 
             if (stopIdx >= 0) {
                 if (stopIdx == index && world->CanWalkStraightInArea(startAreaId, start, target, 1, 1)) {
-                    Pathfinding::Vector3* t = (Pathfinding::Vector3*)target;
+                    ::Vector3* t = (::Vector3*)target;
                     wp.x = t->x;
                     wp.y = t->y;
                     wp.z = t->z;
-                    path->SetWaypointAndTruncate(&wp, index);
+                    path->SetWaypointAndTruncate((float*)&wp, index);
                     return true;
                 }
-                Pathfinding::Vector3* t = (Pathfinding::Vector3*)target;
+                ::Vector3* t = (::Vector3*)target;
                 wp.x = t->x;
                 wp.y = t->y;
                 wp.z = t->z;
-                path->SetWaypointAndTruncate(&wp, stopIdx + 1);
+                path->SetWaypointAndTruncate((float*)&wp, stopIdx + 1);
                 return true;
             }
         }
@@ -416,12 +416,12 @@ bool MovementPath::LookAheadApproach(void* start, void* target, float budget)
 // FUNCTION: 0x00A62E00
 bool MovementPath::IsLongPath(float param_1)
 {
-    Pathfinding::Waypoints* wp = &path->waypoints;
-    Vector3* first = wp->first;
+    ECBase::ECDynArray<Vector3>* wp = &path->waypoints;
+    Vector3* first = wp->RawFirst();
     if (first == 0) {
         return false;
     }
-    int count = wp->last - first;
+    int count = wp->RawLast() - first;
     if (count >= 5) {
         return true;
     }

@@ -11,8 +11,8 @@ int CNetLayer::CancelJoin()
     joinInProgress = 0;
     joinResultReady = 0;
     joinResult = 0;
-    unk431E8 = DAT_00B58DF4;
-    unk431EC = DAT_00B58DF4;
+    field431e8 = DAT_00B58DF4;
+    joinEndpointId = DAT_00B58DF4;
     joinDeadlineTick = 0;
     return 1;
 }

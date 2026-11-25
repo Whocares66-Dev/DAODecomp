@@ -1,10 +1,7 @@
 // Candidate for 0x007C4910 CCWayPoint::RequestAILevelUpdate. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CCObject {
-public:
-    virtual void RequestAILevelUpdate(int ignored);
-};
+#include "CCObject.h"
 
 class CCWayPoint : public CCObject {
 public:

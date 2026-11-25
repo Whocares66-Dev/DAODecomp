@@ -3,21 +3,7 @@ public:
     int GetEntryCount();
 };
 
-namespace SmartData {
-class IndexedPointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    T Get();
-    int HasMember(unsigned int key);
-};
-}
+#include "SmartData/Attribute.h"
 
 // FUNCTION: 0x007294A0
 template <>

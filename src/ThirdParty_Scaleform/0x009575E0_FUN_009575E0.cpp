@@ -50,7 +50,7 @@ void ScaleformObject::FUN_009575E0(GFxStream* s,int tag,unsigned version) {
   }
   if(more&1) { struct { FilterData f0,f1,f2,f3; } filters; unsigned n=FUN_009D6AF0(s,&filters.f0); if(n) {
    if(!unk58) { void* p=FUN_00416D80(0x24); GFxTextFilter* replacement=p?::new(p) GFxTextFilter:0; if(unk58) unk58->Release(); unk58=replacement; }
-   for(unsigned i=0;i<n;i++) { FilterData& f=(&filters.f0)[i]; if((f.type&15)==1) { unk58->unk10=f.a; unk58->unk11=f.b; unk58->unk12=f.c; } else if((f.type&15)==0 || (f.type&15)==2) { unk58->unk13=f.type&0xf0; unk58->unk14=f.a; unk58->unk15=f.b; unk58->unk16=f.c; unk58->unk17=(unsigned char)(f.z>>24); unk58->unk18=f.x; unk58->unk1A=f.y; unk58->unk1C=0; unk58->unk1E=0; unk58->unk20=f.z; ((void (__thiscall *)(GFxTextFilter*))FUN_0092A5D0)(unk58); } }
+   for(unsigned i=0;i<n;i++) { FilterData& f=(&filters.f0)[i]; if((f.type&15)==1) { unk58->BlurX=f.a; unk58->BlurY=f.b; unk58->BlurStrength=f.c; } else if((f.type&15)==0 || (f.type&15)==2) { unk58->ShadowFlags=f.type&0xf0; unk58->ShadowBlurX=f.a; unk58->ShadowBlurY=f.b; unk58->ShadowStrength=f.c; unk58->ShadowAlpha=(unsigned char)(f.z>>24); unk58->ShadowAngle=f.x; unk58->ShadowDistance=f.y; unk58->ShadowOffsetX=0; unk58->ShadowOffsetY=0; unk58->ShadowColor=f.z; unk58->UpdateShadowOffset(); } }
   } }
   if(more&2) { unsigned char blend=s->ReadU8(); if(verbose) FUN_00910540(s,"  blend mode = %d\n",blend); if(blend<1 || blend>14) blend=1; unk44=blend; }
   if(more&4) s->ReadU8();

@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "CSubActionController.h"
 // Supplement CDataArrays with its four nonvirtual accessors until their
 // declarations move to SubAction.h. Keep GetFlag and the layout unchanged.
@@ -5,13 +6,7 @@
 #include "EffectsHolder.h"
 // Candidate for 0x007A6490 CSSubActionHandler::ShotPending.
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;        // 0x20
-    unsigned int creator; // 0x24
-    char pad28[0x28];
-};
+
 
 namespace SmartData {
 class Attribute {

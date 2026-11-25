@@ -3,7 +3,7 @@
 // The shared header has the creature layout but omits this method declaration.
 // Add only the declaration at its final member; no storage or layout is changed.
 #define unk7B0 unk7B0; void OnCommandStarted(int commandType)
-#include "SyncAlign.h"
+#include "SyncAlignLegacy.h"
 #undef unk7B0
 
 // FUNCTION: 0x006A00B0

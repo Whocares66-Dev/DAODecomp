@@ -2,10 +2,8 @@
 
 #include "ECBase/ECString.h"
 
-class SaveGame {
-public:
-    static void* __cdecl SlotPrefix(void* outString, int kind);
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00642C70
 void* __cdecl SaveGame::SlotPrefix(void* outString, int kind)

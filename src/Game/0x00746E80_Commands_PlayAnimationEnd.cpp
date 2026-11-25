@@ -3,7 +3,7 @@
 // SyncAlign.h describes CCCreature's storage, but not this controller method.
 // Supply its nonvirtual declaration without changing any data members.
 #define unk7B0 unk7B0; void SetControllerInteractionCount(unsigned char count)
-#include "SyncAlign.h"
+#include "SyncAlignLegacy.h"
 #undef unk7B0
 
 class CDataArrays {

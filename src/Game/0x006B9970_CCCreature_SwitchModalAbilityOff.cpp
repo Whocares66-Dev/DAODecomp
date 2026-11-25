@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x006B9970 CCCreature::SwitchModalAbilityOff.
 
 #include "SmartData/Attribute.h"
@@ -6,24 +7,9 @@
 #include "ECBase/ECString.h"
 
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    int unk4[7];
-    void SetInteger(unsigned int index, int value);
-    void SetObject(unsigned int index, unsigned int objectId);
-};
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;
-    unsigned int creator;
-    unsigned int target;
-    ECBase::ECString ownScript;
-    void* resourceNames;
-    void* attachedPointers;
-};
+
+
 
 class CCCreature;
 struct AnimationBlock;

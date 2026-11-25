@@ -1,9 +1,5 @@
+#include "CCPlaceable.h"
 namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-    int unk0;
-};
 }
 
 namespace Core {
@@ -21,35 +17,21 @@ public:
     void RemoveFromStaticObjectList(unsigned int id);
 };
 
-class CCObject {
-public:
-    CCArea* Area();
-    void RemoveFromArea();
-};
 
 // keeps its own CCPlaceable: C2352 'CCObject::RemoveFromArea' : illegal call of non-static member function
-class CCPlaceable : public CCObject {
-public:
-    int pad0;
-    SmartData::Attribute attr;
-    char pad1[0x658 - 0x8];
-    unsigned short state;
-    void ApplyWalkPatch(unsigned short state, int flag);
-    void RemoveFromArea();
-};
 
 // FUNCTION: 0x00750A60
 void CCPlaceable::RemoveFromArea()
 {
     CCArea* area = Area();
     if (area != 0) {
-        unsigned int id = attr.Get();
+        unsigned int id = CGameObject_data.Get();
         if (area->trapIds.VectorContains(&id) == true) {
-            id = attr.Get();
+            id = CGameObject_data.Get();
             area->trapIds.VectorRemoveValue(&id);
         }
         ApplyWalkPatch(state, 1);
-        area->RemoveFromStaticObjectList(attr.Get());
+        area->RemoveFromStaticObjectList(CGameObject_data.Get());
     }
     CCObject::RemoveFromArea();
 }

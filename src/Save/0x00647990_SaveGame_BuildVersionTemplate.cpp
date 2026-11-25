@@ -10,10 +10,8 @@ __forceinline void AddFieldInline(Gff4::Template& tmpl, unsigned int id, unsigne
     tmpl.AddField(id, Gff4::FieldType(value));
 }
 
-class SaveGame {
-public:
-    static unsigned int __stdcall BuildVersionTemplate(void* file);
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00647990
 unsigned int __stdcall SaveGame::BuildVersionTemplate(void* file)

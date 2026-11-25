@@ -36,7 +36,7 @@ GJPEGInputImpl_jpeglib* GJPEGSystem_jpeglib::FUN_0090AD40(GFile* file) {
 // From src/ThirdParty_Scaleform/0x0090B040_FUN_0090B040.cpp
 // FUNCTION: 0x0090B040
 GJPEGOutputImpl_jpeglib* GJPEGSystem_jpeglib::FUN_0090B040(GFile* file, int width, int height, int quality) {
-    if (file && file->vf0C()) {
+    if (file && file->IsWritable()) {
         void* p = GMemory::Alloc(0x1f8);
         if (p) return ::new (p) GJPEGOutputImpl_jpeglib((int)file, width, height, quality);
     }

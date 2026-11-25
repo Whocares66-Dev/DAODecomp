@@ -21,9 +21,9 @@ struct Vector3 {
     // inline, not forced: the compiler's choice. RigidBodyPrototype's constructor 0x0081BFA0 expands it; in
     // CCCreature::CreateCoarseSelectionActor 0x006A1730 it stays a call to the out-of-line copy 0x00465770.
     static inline const Vector3& Zero() { static Vector3 s_vector(0.0f, 0.0f, 0.0f); return s_vector; }  // 0x004D4F10, 0x00465770
-    static __forceinline Vector3* UnitX() { static Vector3 s_vector(1.0f, 0.0f, 0.0f); return &s_vector; }      // 0x00451960
-    static __forceinline Vector3* UnitY() { static Vector3 s_vector(0.0f, 1.0f, 0.0f); return &s_vector; }      // 0x004EDE20
-    static __forceinline Vector3* UnitZ() { static Vector3 s_vector(0.0f, 0.0f, 1.0f); return &s_vector; }      // 0x0057C4F0
+    static inline Vector3* UnitX() { static Vector3 s_vector(1.0f, 0.0f, 0.0f); return &s_vector; }      // 0x00451960
+    static inline Vector3* UnitY() { static Vector3 s_vector(0.0f, 1.0f, 0.0f); return &s_vector; }      // 0x004EDE20
+    static inline Vector3* UnitZ() { static Vector3 s_vector(0.0f, 0.0f, 1.0f); return &s_vector; }      // 0x0057C4F0
 
     static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);  // 0x00451A30 (also 0x0057BEC0)
     static bool Equals(const Vector3* a, const Vector3* b);                // 0x004D4EB0 (bool: NotEquals 0x004D4EF0 tests al)
@@ -39,6 +39,7 @@ struct Vector3 {
     void* FromHomogeneous(void* v);                                        // 0x004CB4D0
     void* FromVector4Homogeneous(void* v);                                 // 0x004D45A0
     static void* DivideScalar(void* out, void* v, float s);                // 0x004D47E0
+    static void* Scale3(void* out, const float* v, float s);               // 0x008D8B00
     static void FromSpherical(void* out, float r, float a, float b);       // 0x004D4990
     static void* FromSphericalVector(void* out, void* v);                  // 0x004D4A10
     static Vector3 __cdecl ToSpherical(const Vector3* v);                  // 0x004D4A40

@@ -5,15 +5,8 @@ unsigned int FUN_0041E870();
 
 
 
-class CNetLayerWindow {
-public:
-    int unk0;
-    int unk4;
-    int state8;
-    char pad[0x950 - 0xC];
-    int HasQueuedOutgoing();
-    int Service(unsigned int code);
-};
+#include "CNetLayerWindow.h"
+
 
 #define DAOH_HAS_CNetLayerWindow
 #include <CNetLayer.h>
@@ -49,7 +42,7 @@ int CNetLayer::Update(unsigned int mask)
     unsigned int i = 0;
     CNetLayerWindow* w = windows;
     do {
-        if (w->state8 == one) {
+        if (w->unk8 == one) {
             if (w->HasQueuedOutgoing() == one)
                 anyWindowHasQueuedOutgoing = one;
             w->Service(mask);

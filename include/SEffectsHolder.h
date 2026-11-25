@@ -2,6 +2,7 @@
 #include "EffectsHolder.h"
 #include "CGameEffect.h"
 
+class AnimBase;
 class SEffectsHolder : public EffectsHolder {
 public:
     virtual void UpdateEffects();  // new slot 4, matched, 0x007A1800
@@ -24,7 +25,7 @@ public:
     virtual void RemoveDeathEffects();  // new slot 21, matched, 0x007A0D30
     virtual void SetMovementSpeedMultiplier(float value);  /* new slot 22, not yet matched, named after CCCreature::SetMovementSpeedMultiplier */
     virtual void SetFadeScale(float value);  /* new slot 23, not yet matched, named after CCObject::SetFadeScale */
-    virtual int GetAnimation();  /* new slot 24, not yet matched, named after CCObject::GetAnimation */
+    virtual AnimBase* GetAnimation();  /* new slot 24, not yet matched, named after CCObject::GetAnimation */
     virtual int GetModelLodLevel();  /* new slot 25, not yet matched, named after CCObject::GetModelLodLevel */
     virtual unsigned char IsNotDeathblowing();  /* new slot 26, not yet matched, named after CCObject::IsNotDeathblowing */
     virtual int IsActive();  /* new slot 27, not yet matched, named after CCObject::IsActive */

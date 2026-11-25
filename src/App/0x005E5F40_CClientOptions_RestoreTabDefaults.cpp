@@ -1,10 +1,7 @@
 // Candidate for 0x005E5F40 CClientOptions::RestoreTabDefaults. Check: python tools/daocheck.py <this file>
 
-class CClientOptions {
-public:
-    void CopyTabFrom(CClientOptions* src, unsigned int tab);
-    void RestoreTabDefaults(unsigned int tab);
-};
+#include "CClientOptions.h"
+
 
 class Input {
 public:

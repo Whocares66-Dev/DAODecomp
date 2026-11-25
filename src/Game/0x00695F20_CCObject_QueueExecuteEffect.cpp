@@ -4,11 +4,7 @@
 
 #include "CGameEffect.h"
 
-class CCObject {
-public:
-    int QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6, unsigned char a7);
-    void QueueExecuteEffect(CGameEffect* param_1);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00695F20
 void CCObject::QueueExecuteEffect(CGameEffect* param_1)

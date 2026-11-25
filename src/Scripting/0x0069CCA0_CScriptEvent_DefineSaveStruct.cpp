@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include <string.h>
 #include "Gff4/RootedFile.h"
 #include <vector>
@@ -6,8 +7,8 @@
 
 
 static __forceinline void AddFieldInline(Gff4::Template* t, unsigned int id, unsigned int v) { t->AddField(id, Gff4::FieldType(v)); }
-class CDataArrays { public: static unsigned int DefineSaveStruct(void* context); };
-class CScriptEvent : public CDataArrays { public: static unsigned int DefineSaveStruct(void* context); };
+
+
 // FUNCTION: 0x0069CCA0
 unsigned int CScriptEvent::DefineSaveStruct(void* context)
 {

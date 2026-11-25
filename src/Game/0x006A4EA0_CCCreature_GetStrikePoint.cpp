@@ -8,11 +8,11 @@ public:
     float z;
     int pad1[(0xB44 - 0x12C) / 4];
     MeleeRings meleeRings;
-    Vec4f* GetStrikePoint(Vec4f* out, unsigned int* p);
+    Math::Vector4f* GetStrikePoint(Math::Vector4f* out, unsigned int* p);
 };
 
 // FUNCTION: 0x006A4EA0
-Vec4f* CCCreature::GetStrikePoint(Vec4f* out, unsigned int* p)
+Math::Vector4f* CCCreature::GetStrikePoint(Math::Vector4f* out, unsigned int* p)
 {
     MeleeRing* r;
     out->x = x;
@@ -20,7 +20,7 @@ Vec4f* CCCreature::GetStrikePoint(Vec4f* out, unsigned int* p)
     out->z = z;
     r = meleeRings.NearestUsableRing(p);
     if (r) {
-        Vec4f t;
+        Math::Vector4f t;
         t.x = r->centre.x;
         t.y = r->centre.y;
         t.z = r->centre.z;

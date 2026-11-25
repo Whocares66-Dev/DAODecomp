@@ -32,5 +32,10 @@ public:
     void SetWaypointAndTruncate(float*, int);
     void ClearWaypoints();
     void Free();
+    // inline in the engine (MovementPath::Reset): the route and search state back to their start
+    __forceinline void Reset() {
+        unk38 = -1.0f; flag0 = false; flag1 = false; unk30 = 0; unk34 = 0; unk2C = 0; unk28 = 0; unk40 = 0; unk3C = 0; unk24 = 0; unk48 = 0;
+        vecA.resize(0, (void*)0); vecB.resize(0, (void*)0);
+    }
 };
 }

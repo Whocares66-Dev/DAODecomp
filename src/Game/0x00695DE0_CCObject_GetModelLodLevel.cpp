@@ -6,12 +6,7 @@ public:
     int ownerLodLevel;
 };
 
-class CCObject {
-public:
-    int pad0[0xE4 / 4];
-    AnimBase* animBase;
-    int GetModelLodLevel();
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00695DE0
 int CCObject::GetModelLodLevel()

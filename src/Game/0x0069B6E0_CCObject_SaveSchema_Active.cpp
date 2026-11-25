@@ -5,10 +5,7 @@
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
 
-class CCObject {
-public:
-    static void SaveSchema_Active(void* builder, int unused);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0069B6E0
 void CCObject::SaveSchema_Active(void* builder, int unused)

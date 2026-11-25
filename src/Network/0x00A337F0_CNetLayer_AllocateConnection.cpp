@@ -1,20 +1,9 @@
-class CNetLayerWindow {
-public:
-    void StartSendTimer();
-    void StartAckTimer();
-    void StartIdleTimer();
-    void ResetCompressionStreams();
-    int pad0[2];
-    int state;
-    int index;
-    int idB;
-    int idA;
-    int tail[(0x950 - 0x18) / 4];
-};
+#include "CNetLayerWindow.h"
+
 
 class CNetLayer {
 public:
-    int AllocateConnection(int idA, int idB, int* outIndex);
+    int AllocateConnection(int unk14, int unk10, int* outIndex);
 private:
     int pad0[3];
     int initialized;
@@ -24,24 +13,24 @@ private:
 };
 
 // FUNCTION: 0x00A337F0
-int CNetLayer::AllocateConnection(int idA, int idB, int* outIndex)
+int CNetLayer::AllocateConnection(int unk14, int unk10, int* outIndex)
 {
     int freeIndex = -1;
     for (unsigned int i = 0; i < 4; ++i) {
         CNetLayerWindow* w = &windows[i];
-        if (w->state == 1 && w->idB == idB && w->idA == idA) {
+        if (w->unk8 == 1 && w->unk10 == unk10 && w->unk14 == unk14) {
             *outIndex = i;
             return 1;
         }
-        if (freeIndex == -1 && w->state == 0)
+        if (freeIndex == -1 && w->unk8 == 0)
             freeIndex = i;
     }
     if (freeIndex != -1) {
-        windows[freeIndex].idB = idB;
+        windows[freeIndex].unk10 = unk10;
         CNetLayerWindow* w = &windows[freeIndex];
-        windows[freeIndex].state = 1;
-        windows[freeIndex].index = freeIndex;
-        windows[freeIndex].idA = idA;
+        windows[freeIndex].unk8 = 1;
+        windows[freeIndex].unkC = freeIndex;
+        windows[freeIndex].unk14 = unk14;
         w->StartSendTimer();
         w->StartAckTimer();
         w->StartIdleTimer();

@@ -1,20 +1,12 @@
+#include "CScriptEvent.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
 
 
-class CDataArrays {
-public:
-    char pad[0x20];
-    void SetInteger(int index, int value);
-};
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;
-    char pad1[0x50 - 0x24];
-};
+
+
 
 class CCObject {
 public:

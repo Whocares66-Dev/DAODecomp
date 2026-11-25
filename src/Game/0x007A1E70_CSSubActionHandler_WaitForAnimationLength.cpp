@@ -4,10 +4,7 @@
 // This adds no fields or virtual slots to CDataArrays.
 #include "SubAction.h"
 
-class CCObject {
-public:
-    int AnimationLength(int id);
-};
+#include "CCObject.h"
 
 class CSSubActionHandler {
 public:

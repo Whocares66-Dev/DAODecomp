@@ -18,6 +18,7 @@
 #include "Messages/Observer.h"
 #include "CTlkTable.h"
 #include "Pathfinding/World.h"
+#include "EclipseGame.h"
 // Stand-ins below declare only the layout and operations used by Initialize.
 namespace SmartData {
     class SmartObject {
@@ -81,11 +82,8 @@ class CVirtualMachine {
 extern CVirtualMachine *g_VirtualMachine, *g_pVirtualMachine;
 extern CRules* g_rules;
 extern unsigned g_randomSeed;
-class AIMaster {
-    public:
-    char pad[0xa0];
-    AIMaster();
-};
+#include "AIMaster.h"
+
 class ModuleResourceManager {
     public:
     char pad[0x94];

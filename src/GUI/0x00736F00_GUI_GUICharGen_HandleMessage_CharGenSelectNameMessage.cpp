@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 
@@ -36,20 +37,9 @@ public:
     void SetHero(CCCreature* creature);
 };
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    int unk20;
-    int unk24;
-    void SetObject(int index, int value);
-    void SetString(int index, ECBase::ECString* s);
-};
 
-class CScriptEvent : public CDataArrays {
-public:
-    char pad1[0x28];
-    CScriptEvent();
-};
+
+
 
 class AIMaster {
 public:
@@ -90,9 +80,9 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage(int* msg)
         attrE8.vf9();
     }
     CScriptEvent* ev = new CScriptEvent();
-    ev->unk24 = (int)pvVar4;
+    ev->creator = (int)pvVar4;
     ev->SetObject(0, msg[1]);
-    ev->unk20 = 0x31;
+    ev->type = 0x31;
     ev->SetString(0, attrE8.GetAddress_0xC());
     g_clientExoApp->aiMaster1AC->DeliverNow((int)pvVar4, (int)pvVar4, 10, ev);
     CClientExoApp* app = g_clientExoApp;

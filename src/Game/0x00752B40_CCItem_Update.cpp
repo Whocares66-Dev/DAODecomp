@@ -112,10 +112,7 @@ public:
     ObjectTimer* objectTimer;
 };
 
-class CCObject {
-public:
-    void StepCommands(int low, int high);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00752B40
 void CCItem::Update()

@@ -2,10 +2,8 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-class Conversation {
-public:
-    unsigned int GetStartingListCount();
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x007EF4C0
 unsigned int Conversation::GetStartingListCount()

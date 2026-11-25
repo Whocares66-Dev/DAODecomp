@@ -14,13 +14,8 @@ int __cdecl deflateReset(void* strm);
 int __cdecl inflateInit_(void* strm, const char* version, int stream_size);
 int __cdecl inflateReset(void* strm);
 
-class CNetLayerWindow {
-public:
-    int pad0[0x948 / 4];
-    ZStream* deflStream;
-    ZStream* inflStream;
-    void ResetCompressionStreams();
-};
+#include "CNetLayerWindow.h"
+
 
 // FUNCTION: 0x00A417C0
 void CNetLayerWindow::ResetCompressionStreams()

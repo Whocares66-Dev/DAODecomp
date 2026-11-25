@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x006B6BC0 CCCreature::SetLocation.
@@ -21,13 +22,7 @@ public:
     __forceinline unsigned short GetAppearanceType() const { return appearanceType; }
 };
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    char pad0[0x20];
-    int field20;
-    char pad1[0x50 - 0x24];
-};
+
 
 class AIMaster {
 public:
@@ -131,7 +126,7 @@ void CCCreature::SetLocation(CCArea* area, void* position, int flag)
                 if (IsEventEnabled(3) == 1)
                 {
                     CScriptEvent* ev = new CScriptEvent();
-                    ev->field20 = 3;
+                    ev->type = 3;
                     int a = CGameObject_data.Get();
                     int b = CGameObject_data.Get();
                     AIMaster* ai = g_clientExoApp->aiMaster;

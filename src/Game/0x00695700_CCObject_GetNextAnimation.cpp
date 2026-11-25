@@ -6,12 +6,7 @@ public:
     int unk140;
 };
 
-class CCObject {
-public:
-    int pad0[0x55];
-    AnimBase* animBase;
-    int GetNextAnimation();
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00695700
 int CCObject::GetNextAnimation()

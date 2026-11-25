@@ -7,10 +7,7 @@ public:
     void SwitchToSet(unsigned int index);
 };
 
-class CCObject {
-public:
-    void SetModelRoom();
-};
+#include "CCObject.h"
 
 class EquipAttr {
 public:

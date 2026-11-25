@@ -1,18 +1,7 @@
+#include "CCObject.h"
 namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
 }
 
-class CCObject {
-public:
-    int ForScript_IsDead();
-    int pad0;
-    SmartData::Attribute attr;
-    int pad1[0x93];
-    int field254;
-};
 
 class CSSubActionHandler {
 public:
@@ -32,11 +21,11 @@ bool __stdcall CSSubActionHandler::ApproachTargetValid(void *target, void *creat
             return false;
         }
     }
-    if (c->field254 != t->field254) {
+    if (c->areaId != t->areaId) {
         return false;
     }
-    int a = t->attr.Get();
-    int b = c->attr.Get();
+    int a = t->CGameObject_data.Get();
+    int b = c->CGameObject_data.Get();
     if (b == a && distance == 0.0f) {
         return false;
     }

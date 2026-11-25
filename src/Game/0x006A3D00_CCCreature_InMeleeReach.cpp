@@ -7,10 +7,7 @@ struct Vec4f {
     float x, y, z, w;
 };
 
-class CCObject {
-public:
-    static float PersonalSpaces(int* param_1, int* param_2);
-};
+#include "CCObject.h"
 
 class SubActions {
 public:

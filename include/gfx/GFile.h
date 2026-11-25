@@ -62,7 +62,7 @@ class GFileConstants
 class GFile : public GRefCountBase<GFile>, public GFileConstants
 {
     public:
-    GFile() { SetRefCountMode(GFC_REFCOUNT_THREADSAFE); }
+    GFile() throw();
 
     virtual const char* GetFilePath() = 0;
 
@@ -169,17 +169,22 @@ class GFile : public GRefCountBase<GFile>, public GFileConstants
     GINLINE Double ReadDoubleBE() { Double v = 0.0; Read((UByte*)&v, 8); return GByteUtil::BEToSystem(v); }
 };
 
+#ifndef GFILE_OUT_OF_LINE
+__forceinline GFile::GFile() throw() { SetRefCountMode(GFC_REFCOUNT_THREADSAFE); }
+#endif
+
 class GDelegatedFile : public GFile
 {
     protected:
 
     GPtr<GFile> pFile;
 
-    GDelegatedFile() { pFile=0; }
+    __forceinline GDelegatedFile() throw() : pFile(0) { }
     GDelegatedFile(const GDelegatedFile &sourceArg) : GFile() { GUNUSED(sourceArg); }
     public:
 
     GDelegatedFile(GFile *fileArg) : pFile(fileArg) { }
+
 
     virtual const char* GetFilePath() { return pFile->GetFilePath(); }
 
@@ -230,7 +235,7 @@ class GBufferedFile : public GDelegatedFile
 
     UInt DataSize;
 
-    UInt64 FilePos;
+    SInt64 FilePos;
 
     GEXPORT bool SetBufferMode(BufferModeType mode);
 
@@ -243,7 +248,7 @@ class GBufferedFile : public GDelegatedFile
     public:
 
     GEXPORT GBufferedFile(GFile *pfile);
-    GEXPORT ~GBufferedFile();
+    GEXPORT ~GBufferedFile() throw();
 
     GEXPORT virtual SInt Tell();
     GEXPORT virtual SInt64 LTell();

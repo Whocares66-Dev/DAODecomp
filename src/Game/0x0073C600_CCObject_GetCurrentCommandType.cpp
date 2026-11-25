@@ -11,12 +11,7 @@ public:
     CurrentAction* current;
 };
 
-class CCObject {
-public:
-    int pad0[0xB7];
-    CurrentActionQueue* currentActionQueue;
-    int GetCurrentCommandType();
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0073C600
 int CCObject::GetCurrentCommandType()

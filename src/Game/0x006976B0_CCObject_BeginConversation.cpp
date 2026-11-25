@@ -1,3 +1,4 @@
+#include "CCObject.h"
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 #include "GameModeDialogData.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
@@ -6,10 +7,6 @@
 
 
 namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
 }
 
 class GameModeController {
@@ -27,17 +24,6 @@ extern CClientExoApp* g_clientExoApp;
 
 
 
-class CCObject {
-public:
-    int pad0;
-    SmartData::Attribute attr4;
-    char pad1[0x2c5 - 5];
-    unsigned char active;
-    char pad2[0x3d8 - 0x2c6];
-    ResRef resRef;
-    int ForScript_IsDead();
-    unsigned char BeginConversation(unsigned int targetId, const ECBase::ECString* dialogName);
-};
 
 // FUNCTION: 0x006976B0
 unsigned char CCObject::BeginConversation(unsigned int targetId, const ECBase::ECString* dialogName)
@@ -50,7 +36,7 @@ unsigned char CCObject::BeginConversation(unsigned int targetId, const ECBase::E
             } else {
                 local = *dialogName;
             }
-            unsigned int owner = attr4.Get();
+            unsigned int owner = CGameObject_data.Get();
             void* dlg = GameModeDialogData::Create(owner, targetId, &local, 0);
             if (dlg != 0) {
                 GameModeController* ctrl = g_clientExoApp->gameModeController;

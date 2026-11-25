@@ -4,10 +4,10 @@ extern "C" void _invalid_parameter_noinfo();
 
 
 
-__forceinline float Distance(Vec4f* point, const Centre& position) {
-    __declspec(align(16)) Vec4f p;
+__forceinline float Distance(Math::Vector4f* point, const Math::Vector4f& position) {
+    __declspec(align(16)) Math::Vector4f p;
     p.x=position.x; p.y=position.y; p.z=position.z;
-    __declspec(align(16)) Vec4f d;
+    __declspec(align(16)) Math::Vector4f d;
     *(__m128*)&d = _mm_sub_ps(*(__m128*)point, *(__m128*)&p);
     float q = (d.x*d.x + d.y*d.y) + d.z*d.z;
     return sqrtf(q);
@@ -18,6 +18,11 @@ void __cdecl _invalid_parameter_noinfo();
 void operator delete(void*) throw();
 
 void* operator new(size_t);
+
+namespace std {
+template<> void vector<unsigned int>::resize(size_type);                        // 0x0063D330
+template<> vector<unsigned int>::size_type vector<unsigned int>::size() const;  // 0x0067D390
+}
 
 
 
@@ -33,14 +38,14 @@ void MeleeRings::ClearBody(unsigned int id)
 
 // From src/Game/0x007CBCA0_MeleeRings_BuildEdgeDistanceKeys.cpp
 // FUNCTION: 0x007CBCA0
-void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned,float> >* keys, Vec4f* point) {
-    keys->Resize(rings._Size());
+void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned,float> >* keys, Math::Vector4f* point) {
+    keys->Resize(rings.InlineSize());
     unsigned count = keys->count;
     for (unsigned i=0; i<count; ++i) {
-        (i>=count ? s_emptyEdgeKey : keys->data[i]).first=i;
+        (i>=count ? s_emptyEdgeKey : keys->Data()[i]).first=i;
         float dist=Distance(point,Slot(i)->centre);
         float radius=Slot(i)->radius;
-        (i>=keys->count ? s_emptyEdgeKey : keys->data[i]).second=dist-radius;
+        (i>=keys->count ? s_emptyEdgeKey : keys->Data()[i]).second=dist-radius;
         count=keys->count;
     }
 }
@@ -56,19 +61,19 @@ void MeleeRings::ReleaseClaim(unsigned int id)
 
 // From src/Game/0x007CC6E0_MeleeRings_GetBodiesInArc.cpp
 // FUNCTION: 0x007CC6E0
-void MeleeRings::GetBodiesInArc(void* out, float start, float end, unsigned ringIndex) { if (rings._Size() > ringIndex) Slot(ringIndex)->GetBodiesInArc((std::vector<unsigned int>*)out,start,end); }
+void MeleeRings::GetBodiesInArc(void* out, float start, float end, unsigned ringIndex) { if (rings.InlineSize() > ringIndex) Slot(ringIndex)->GetBodiesInArc((ECBase::ECDynArray<unsigned int>*)out,start,end); }
 
 // From src/Game/0x007CCAE0_MeleeRings_Clear.cpp
 // FUNCTION: 0x007CCAE0
 void MeleeRings::Clear(bool freeStorage) {
-    unsigned int count = rings._Size();
+    unsigned int count = rings.InlineSize();
     for (unsigned int i = 0; i < count; ++i) {
-        MeleeRing* ring = rings[i];
+        MeleeRing* ring = rings.CheckedAt(i);
         if (ring != 0) { ring->~MeleeRing(); operator delete(ring); }
     }
     if (freeStorage) {
         rings.clear();
-        TemporaryRings().swap((TemporaryRings&)rings);
+        std::vector<MeleeRing*>().swap(rings);
     } else {
         rings.resize(0, 0);
     }
@@ -91,12 +96,12 @@ void MeleeRings::DestroyRings()
 // FUNCTION: 0x007CCC30
 MeleeRing* MeleeRings::At(unsigned int index)
 {
-    unsigned int count = rings._Size();
+    unsigned int count = rings.InlineSize();
     if (index >= count) {
         int extra = (int)(index - count) + 1;
-        rings.resize(extra + count);
+        reinterpret_cast<std::vector<unsigned int>&>(rings).resize(extra + count);  // one folded 4-byte-element body
     }
-    for (unsigned int i = count; i < rings.size(); ++i) {
+    for (unsigned int i = count; i < reinterpret_cast<std::vector<unsigned int>&>(rings).size(); ++i) {
         Slot(i) = new MeleeRing();
     }
     return Slot(index);

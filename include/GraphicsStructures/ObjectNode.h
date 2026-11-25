@@ -127,6 +127,6 @@ public:
     char instantiated;
     bool baked;
 };
-struct ObjectNodeEmitterBlueprint { int pad0[0x130/4]; unsigned char flags130; };
-class ObjectNodeEmitter : public ObjectNode { public: int pad180[(0x310-0x180)/4]; ObjectNodeEmitterBlueprint* emitterBlueprint; };
+class ObjectNodeEmitterBlueprint;
+class ObjectNodeEmitter;
 }

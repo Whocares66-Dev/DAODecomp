@@ -2,10 +2,8 @@
 // StructReader.h carries private declarations for both view types.
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-class SaveGame {
-public:
-    static bool __stdcall IsSupportedVersion(void* data, unsigned int size);
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00645510
 bool __stdcall SaveGame::IsSupportedVersion(void* data, unsigned int size)

@@ -51,7 +51,7 @@ int ScriptCommand::GETMELEERINGPOSITION(int, int)
     CCCreature* c = g_clientExoApp->GetCreatureById(objectId);
     if (c != 0) {
         MeleeRings* r = &c->meleeRings;
-        if (index < (c->meleeRings.rings.first ? (unsigned)(r->rings.last-c->meleeRings.rings.first) : 0)) {
+        if (index < (c->meleeRings.rings.RawFirst() ? (unsigned)(r->rings.RawLast()-c->meleeRings.rings.RawFirst()) : 0)) {
             MeleeRing* p = reinterpret_cast<MeleeRing*>(r->At(index));
             Vec4 tmp;
             tmp.x = p->centre.x;

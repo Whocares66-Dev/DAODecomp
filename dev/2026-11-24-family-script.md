@@ -27,5 +27,18 @@ with private std containers/std::wstring contents that still conflict (SUBSTRING
 GETRESREF, SETFOLLOWERSTATE, HANDLEEVENT, TAKESCREENSHOT, SETLOCATION, GETSINGLENEARESTOBJECTBYTAG...), and the 17
 files that did not MATCH before this work.
 
-## Not done
-CScriptEvent, ScriptVariableTable headers and Phase 3 class consolidation (tools/consolidate_class.py) for the above.
+## Second round
+- `include/ScriptVariableTable.h` (ScriptVariable 0x14 bytes: key, type +8, value +0xC, flag +0x10; table 0xD4 with
+  byType[13] and the ScriptVariableNames pointer at +0xD0): 48 of 90 files moved. Library inconsistency: CreateVariable and
+  CopyFrom are named `ScriptVarTable::`, the rest `ScriptVariableTable::`; the ForScript_* accessors are defined in some
+  files as `ScriptBackend::`.
+- `include/CScriptEvent.h` (0x50, base CDataArrays; vftable 0x00B0F12C is dtor + CDataArrays::Equals/NotEquals, so
+  CScriptEvent::Equals 0x0069BBA0 is non-virtual): 58 of 123 files moved.
+- CVirtualMachine: GETCURRENTSCRIPTNAME (both), EXIT, the 14 own function files and the stack-class files now use the real
+  header. Open functions of the class: RunScriptChunk 0x00A301B0 (about 7000 bytes, not decompiled) and StackPeekString
+  0x00A2D1E0 (best 45 points: the original computes `-1 - depth` in esi before the index; every spelling tried folds it).
+  `consolidate_class.py CVirtualMachine` refuses ("class has outstanding work") because of these two.
+- Left, causes: private `std::vector`/`ECDynArray`/`Resources`/`ECMemory`/`std::wstring` copies in about 30 command files
+  (ISLOCATIONSAFE, SETATMOSPHERE, SETLOCATION, TAKESCREENSHOT, GetCreatureManaOrStamina, SUBSTRING...), INSERTSTRING
+  (6 bytes of register allocation off with the real `PoolString::insert` specialization), and CScriptEvent/ScriptVariableTable
+  callers whose private neighbours (CGameEvent, Stub, CCParty...) disagree with the real types.

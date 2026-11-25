@@ -6,17 +6,8 @@ struct SessionNameAssignment {
 };
 
 // keeps its own CNetLayer: C2039 'Assign' : is not a member of 'std::wstring'
-class CNetLayer {
-public:
-    int StartSession(void* name, unsigned int maxPlayers);
-private:
-    char pad0[0x43114];
-    int sessionOpen;
-    std::wstring sessionName;
-    ECBase::ECString playerPassword;
-    ECBase::ECString gameMasterPassword;
-    unsigned int maxPlayers;
-};
+#include "CNetLayer.h"
+
 
 // FUNCTION: 0x00A33910
 int CNetLayer::StartSession(void* name, unsigned int maxPlayers)

@@ -1,3 +1,4 @@
+#include "CCObject.h"
 // Candidate for 0x006958D0 CCObject::GetModelObject.
 
 class AnimModelLods {
@@ -41,17 +42,11 @@ public:
     virtual AnimBase* GetAnimation();
 };
 
-class CCObject {
-public:
-    int pad0[0x1C];
-    EffectsSub fx;
-    void* GetModelObject();
-};
 
 // FUNCTION: 0x006958D0
 void* CCObject::GetModelObject()
 {
-    AnimBase* anim = fx.GetAnimation();
+    AnimBase* anim = GetAnimation();
     if (anim != 0) {
         return anim->models->currentModel;
     }

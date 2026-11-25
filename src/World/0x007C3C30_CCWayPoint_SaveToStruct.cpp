@@ -17,11 +17,7 @@ public:
     LocString* GetAddress_0xC();
 };
 
-class CCObject {
-public:
-    char pad0[0x440];
-    void SaveToStruct(void* structBuilder);
-};
+#include "CCObject.h"
 
 class CCWayPoint : public CCObject {
 public:

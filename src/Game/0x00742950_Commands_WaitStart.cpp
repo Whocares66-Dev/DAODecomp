@@ -1,13 +1,5 @@
-class CDataArrays {
-public:
-    char pad0[0x20];
-    CDataArrays(const CDataArrays& other);
-};
+#include "CCObject.h"
 
-class CCObject {
-public:
-    void AddSubAction(int a, int b, int front, unsigned char c, int d);
-};
 
 class CCommand {
 public:

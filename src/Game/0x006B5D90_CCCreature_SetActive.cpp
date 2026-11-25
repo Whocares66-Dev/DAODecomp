@@ -1,13 +1,11 @@
 // Candidate for 0x006B5D90 CCCreature::SetActive. Check: python tools/daocheck.py <this file>
 
 // These two verified headers have distinct legacy Vector3 declarations.
-#define Vector3 MovementVector3
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
-#undef Vector3
 class CCParty;
 // Extend the shared creature declaration with methods only; retain its layout.
 #define unk7B0 unk7B0; void SetActive(bool on); CCParty* GetParty(); MovementPath* Movement(); void PlaceObstacle(); void SetSelectionVfx(int row, bool on); int RefreshTriggerMembership(void* oldPos, void* newPos); void CreatePhysicsController(float a, float b); void DestroyPhysicsController()
-#include "SyncAlign.h"  // verified class header (tools/adopt.py)
+#include "SyncAlignLegacy.h"  // verified class header (tools/adopt.py)
 #undef unk7B0
 
 class CreaturePoolRef {

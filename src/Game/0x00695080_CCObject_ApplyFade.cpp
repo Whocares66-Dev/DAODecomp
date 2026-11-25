@@ -13,20 +13,7 @@ public:
     virtual bool SetOpacity(float a, unsigned int flag);
 };
 
-class CCObject {
-public:
-    int pad0[0x154 / 4];
-    AnimBase* animBase;
-    int pad1[(0x190 - 0x158) / 4];
-    float fadeValue;
-    float unk194;
-    float fadeScale;
-    float unk19C;
-    int pad2;
-    unsigned char fadeFlag;
-    unsigned char unk1A5;
-    bool ApplyFade(bool force);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00695080
 bool CCObject::ApplyFade(bool force)

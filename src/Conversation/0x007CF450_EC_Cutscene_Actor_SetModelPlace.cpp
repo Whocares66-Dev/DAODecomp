@@ -1,23 +1,5 @@
 #include <windows.h>
-#include <xmmintrin.h>
-// World.h carries a partial Vector3 declaration used only for UnitY.
-#define Vector3 PathfindingUnitYDeclaration
 #include "Pathfinding/World.h"
-#undef Vector3
-
-class Vector3 {
-public:
-    static bool NotEquals(const Vector3* a, const Vector3* b);
-    float x, y, z;
-};
-
-namespace Math {
-class __declspec(align(16)) Vector4f {
-public:
-    float x, y, z, w;
-};
-}
-
 namespace SmartData {
 class Attribute {
 public:

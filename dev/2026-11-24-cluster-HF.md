@@ -32,9 +32,7 @@ includes contain a changed file, runs daocheck --json on both trees (8 jobs) and
 | ScaleformAtlas.h, ScaleformAtlasReader.h | left, mapped | every real piece exists: SimpleXMLBuilder(void*, bool, void*), XMLBuilderBase::StartElement(const ECString&, XMLAttributes&) slot 4, XMLAttributes (Online::StringMap operator[] 0x004889D0 replaces the FindOrDefault), WideStringStream, ECDynArray<ECString> for the names. The atlas map (`DefaultHashMap`, 0x58 bytes with the AtlasKey default) must become ECBase::ECHashMap<ECString, AtlasEntry>, and ScaleformAtlasMap::Insert (0x00526DE0), ScaleformAtlas.cpp and five ScaleformManager units use the stand-in; not done |
 | the rest of the list | not attempted | see the report; each one sits on a hand-built layout (GuiMovieSet's Node/ViewRef, LightState on ECDynArray's checked operator[], the D3D shader classes, Graphics.h's 98-function IGraphicsInternal) and needs its own measured slice |
 
-<<<<<<< HEAD
 Measured (union reach of Observable.h, RIMTreeManager.h, GuiMovieViewCache.h and 27 edited src/Data Attribute units; 616 units, base = master with these files at their previous revision): 663 functions match before, 665 after, nothing lost. The 25 Attribute units failed (122 vs 115 bytes) because each zeroed `observers` itself (Storage's constructor, `ObserverNotification(observers = 0)`, `Initialize(this)`, or a `#define observers observers; Observable() : observers(0) {}` injection) before the base's constructor; with the real inline constructor the store happens once, in the exe's place, so those workarounds were deleted. src/World/0x007F7AE0_MapLocation_MapLocation.cpp fails to compile on master too (`heap` member of std::basic_string).
-=======
 ## HF4 pass
 
 Measured per group over the units that include the changed header (scratch/run.py: daocheck per unit, 6 jobs; compared MATCH sets before/after).
@@ -53,7 +51,6 @@ Measured per group over the units that include the changed header (scratch/run.p
 | D3DVertexShader.h, D3DPixelShader.h, D3DUmbraRenderer.h, SubmissionQueueProgram.h, SQProgramBuilderXML2.h, RenderCommandProcessorTask.h, LightManagerDefault.h, EC/ChunkTile.h | not attempted | ChunkTile.h defines `template<> class vector<unsigned int>` in namespace std (a full specialisation, i.e. a stand-in) and a 35-slot DetailModel; the shader headers carry std::string/wstring, ID3DXBuffer and a Graphics::VertexShader that differs from include/Graphics/Shader.h (Shader there is a 0x10-byte-padded value type, not the Token-derived base the D3D classes use) |
 
 Tool left for the next pass: scratch/run.py (list of .cpp -> MATCH sets as JSON, 6 jobs) and scratch/cmp.py (LOST / NEWCOMPILE between two runs); not committed.
->>>>>>> worktree-agent-a23c8c43ef9a34eec
 
 ## HF5 pass
 

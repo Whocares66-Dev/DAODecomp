@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x006C19F0 CCCreature::OnItemUnequipped.
 
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
@@ -32,13 +33,7 @@ public:
 };
 }
 
-class CScriptEvent : public CDataArrays {
-public:
-    int type;
-    unsigned int creator;
-    int pad28[(0x50 - 0x28) / 4];
-    CScriptEvent();
-};
+
 
 class CCItem {
 public:

@@ -4,11 +4,8 @@ public:
     unsigned int unk2b0;
     unsigned int unk2b4;
 };
-class AIMaster {
-public:
-    int ClearAILevel(void* object);
-    int SetAILevel(CCObject* object, unsigned int level);
-};
+#include "AIMaster.h"
+
 class ScriptBackend {
 public:
     int ForScript_SetAILevel(CCObject* object, unsigned int level);

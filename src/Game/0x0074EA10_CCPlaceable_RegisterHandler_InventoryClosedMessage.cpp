@@ -5,7 +5,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef CCPlaceable
 
-class CCObject {};
+#include "CCObject.h"
 class CCPlaceable : public CCObject, public ItemPossessor {
 public:
     static void* StaticClassInfo();

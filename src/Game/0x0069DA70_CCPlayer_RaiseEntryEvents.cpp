@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x0069DA70 CCPlayer::RaiseEntryEvents.
 
 namespace SmartData {
@@ -28,14 +29,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    int pad0[8];
-    int unk20;
-    int unk24;
-    char pad28[0x28];
-};
+
 
 class CCObject {
 public:
@@ -63,8 +57,8 @@ void CCPlayer::RaiseEntryEvents(void* creature)
     if (module != 0) {
         if (module->IsEventEnabled(8) == 1) {
             ev = new CScriptEvent();
-            ev->unk20 = 8;
-            ev->unk24 = ((CCObject*)creature)->attr4.Get();
+            ev->type = 8;
+            ev->creator = ((CCObject*)creature)->attr4.Get();
             int a = module->attr4.Get();
             int pid = playerId;
             AIMaster* am = g_clientExoApp->aiMaster;
@@ -74,7 +68,7 @@ void CCPlayer::RaiseEntryEvents(void* creature)
         if (obj->ForScript_IsDead() == 1) {
             if (obj->IsEventEnabled(4) == 1) {
                 CScriptEvent* ev2 = new CScriptEvent();
-                ev2->unk20 = 4;
+                ev2->type = 4;
                 CCreature* c = GetControlledCreature();
                 g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, -1,
                     ((SmartData::Attribute*)((char*)c + 4))->Get(), 10, (int)ev2);

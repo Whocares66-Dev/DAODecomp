@@ -364,6 +364,110 @@ def stage(files, created, hashes):
     git("apply", "--index", "--whitespace=nowarn", "-", data=patch)
 
 
+def outstanding_message(cls, matched, opened):
+    """Say what keeps a class from consolidating: unmatched functions, or no matched file at all."""
+    lines = [f"class {cls} has outstanding work or no matched functions"]
+    if opened:
+        lines.append(f"{len(opened)} function(s) not yet matched in src/:")
+        lines += [f"  {r['address']} {r.get('name', '')}" for r in sorted(opened, key=lambda r: int(r["address"], 16))]
+    if not matched:
+        lines.append("no function of the class has a matched file in src/")
+    return "\n".join(lines)
+
+
+_HEADER_STATE = {}
+
+
+def header_state():
+    """Texts, dirty set and class definitions of include/, judged the way tools/workgraph.py does; cached."""
+    if not _HEADER_STATE:
+        import header_scopes
+        import workgraph
+        inc = ROOT / "include"
+        texts = {p.relative_to(inc).as_posix(): p.read_text(encoding="utf-8", errors="replace")
+                 for p in inc.rglob("*.h")}
+        copies = header_scopes.copies(texts)
+        _HEADER_STATE.update(
+            dirty={rel for rel, t in texts.items()
+                   if workgraph.DIRTY.search(workgraph._strip_decl_only_std(t)) or copies[rel]},
+            copies=copies,
+            defs={rel: [q for q, _, _ in header_scopes.definitions(t)] for rel, t in texts.items()})
+    return _HEADER_STATE
+
+
+def real_header_problem(cls, header):
+    """None when include/<cls>.h is a clean, sole definition of the class; else the reason it is not."""
+    rel = header.relative_to("include").as_posix()
+    st = header_state()
+    if rel in st["dirty"]:
+        why = st["copies"][rel]
+        return (f"{header.as_posix()} is dirty per tools/workgraph.py"
+                + (f" (private copies: {', '.join(why)})" if why else " (stand-in machinery)"))
+    owners = sorted(r for r, d in st["defs"].items() if cls in d)
+    if owners != [rel]:
+        return f"{cls} is defined by {len(owners)} headers (want only {rel}): {', '.join(owners) or 'none'}"
+    return None
+
+
+def has_real_header(ns, name):
+    return bool(name) and (ROOT / "include" / Path(*ns, name + ".h")).is_file()
+
+
+def generate_real(cls, files, header, source, work):
+    """The class has a hand-written header: keep it as it is and build only the class .cpp."""
+    hashes, inputs, directives, flags, helpers, outstanding = {}, [], [], [], [], []
+    seen_blocks, bodies, loaded = set(), [], []
+    for p in files:
+        data = (ROOT / p).read_bytes()
+        hashes[p] = hashlib.sha256(data).hexdigest()
+        text = data.decode("utf-8-sig").replace("\r\n", "\n")
+        annotations = list(daocheck.ANNOT.finditer(text))
+        if not annotations:
+            raise ValueError(f"{p.as_posix()} has no FUNCTION annotation")
+        loaded.append((int(annotations[0][1], 16), p, text, annotations))
+    loaded.sort(key=lambda t: (t[0], t[1].as_posix()))
+    rel = header.relative_to("include").as_posix()
+    own = "#include <" + rel + ">"
+    own_names = {rel.lower(), header.name.lower()}
+    for _, p, text, annotations in loaded:
+        inputs.extend(int(m[1], 16) for m in annotations)
+        prefix = text[:annotations[0].start()]
+        flags += [m[0].strip() for m in re.finditer(r"(?m)^[ \t]*//\s*FLAGS:[^\n]*", prefix)]
+        decls, active_ns = units(prefix)
+        copies = []
+        for ns, block in decls:
+            name = type_name(block)
+            if block.startswith("#") and not ns and all(
+                    not line.strip() or line.lstrip().startswith("#") for line in mask(block).splitlines()):
+                inc = re.fullmatch(r'#\s*include\s*[<"]([^">]+)[">]', block.strip())
+                if inc and inc[1].replace("\\", "/").lower() in own_names:
+                    continue  # the class's own header, included once at the top
+                directives.append(block)
+            elif name and "{" in block and (has_real_header(ns, name) or std_declaration(ns, block)):
+                copies.append("::".join((*ns, name)))
+            else:
+                key = (ns, norm(block))
+                if key not in seen_blocks:
+                    seen_blocks.add(key)
+                    helpers.append(wrap(ns, block))
+        if copies:
+            outstanding.append(f"{p.as_posix()}: private copy of {', '.join(sorted(set(copies)))}")
+        bodies.append("// From " + p.as_posix() + "\n" + "".join(f"namespace {n} {{\n" for n in active_ns)
+                      + text[annotations[0].start():].rstrip() + "\n")
+    if outstanding:
+        raise ValueError(f"{len(outstanding)} function file(s) of {cls} still carry a private copy of a class "
+                         "that has a real header (outstanding; convert them to the real header first):\n  "
+                         + "\n  ".join(outstanding))
+    if len(set(inputs)) != len(inputs):
+        raise ValueError("a function is annotated in more than one file of the class")
+    text = "\n".join(dict.fromkeys(flags)) + ("\n" if flags else "")
+    text += "\n".join(dict.fromkeys([own, *directives])) + "\n\n" + "\n".join(helpers + bodies)
+    dest = work / source
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(text, encoding="utf-8")
+    return source, header, files, hashes, []
+
+
 def generate(cls, selected, work):
     parts = cls.split("::")
     if not all(re.fullmatch(IDENT, p) for p in parts):
@@ -371,13 +475,19 @@ def generate(cls, selected, work):
     family = any(n != cls for n in selected)
     matched = [r for v in selected.values() for r in v["matched"]]
     files = sorted({Path(row["file"]) for row in matched})
-    if not matched or any(v["open"] for v in selected.values()):
-        raise ValueError("class has outstanding work or no matched functions")
+    opened = [r for v in selected.values() for r in v["open"]]
+    if not matched or opened:
+        raise ValueError(outstanding_message(cls, matched, opened))
     subs = {p.parent for p in files}
     if len(subs) != 1:
         raise ValueError(f"matched functions span multiple subsystem directories: {sorted(map(str, subs))}")
     header = Path("include", *parts).with_suffix(".h")
     source = next(iter(subs)) / (parts[-1] + ".cpp")
+    if not family and (ROOT / header).is_file():
+        problem = real_header_problem(cls, header)
+        if problem:
+            raise ValueError(problem)
+        return generate_real(cls, files, header, source, work)
     targets, bodies, dependencies, direct, conflicts = [], [], [], [], []
     definitions = defaultdict(list)
     hashes = {}
@@ -586,6 +696,8 @@ def consolidate(cls, dry):
             report = dict(class_name=cls, verified=False, diagnostic=str(exc))
         artifacts = {}
         for p in (source, header):
+            if not (attempt / p).exists():
+                continue  # a hand-written header is used as it is: only the class source is built
             artifacts[p] = (attempt / p).read_bytes()
             (work / p).parent.mkdir(parents=True, exist_ok=True)
             os.replace(attempt / p, work / p)

@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "ECBase/ECString.h"
@@ -36,14 +37,7 @@ private:
     __declspec(align(4)) unsigned char storage[sizeof(ECBase::ECString)];
 };
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    int pad0[8];
-    int type;
-    int pad1[11];
-    void SetEffect(unsigned index, CGameEffect* effect);
-};
+
 
 class CCParty {
 public:

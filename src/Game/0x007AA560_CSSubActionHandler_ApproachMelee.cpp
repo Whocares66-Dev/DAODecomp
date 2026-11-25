@@ -1,17 +1,13 @@
 #include <xmmintrin.h>
 #include "CSubActionController.h"
 // Isolate EffectsHolder's legacy container declaration from MovementPath's.
-#define std EffectsHolderContainers
 #include "EffectsHolder.h"
-#undef std
 #include "Math/Vector4f.h"
 using Math::Vector4f;
 // Supplement declarations absent from the shared headers, without replacing
 // their class definitions or layouts.
 #include "SubAction.h"
-#define CopyXYZ CopyXYZ(void* src); static float __cdecl LengthSquared2D(float*); void* UnusedCopyXYZDeclaration
 #include "MovementPath.h"
-#undef CopyXYZ
 class CCArea;
 class CCCreature;
 class CCCreatureStats { public: void CheckModalAbilities(char,unsigned,char); };

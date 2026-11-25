@@ -2,8 +2,8 @@
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-class Conversation {
-};
+#include "Conversation.h"
+
 
 class ConversationFile : public Conversation {
 public:

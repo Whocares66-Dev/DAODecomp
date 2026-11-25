@@ -1,9 +1,6 @@
 // Candidate for 0x007E9AD0 CCVisualEffect::GetStopMode.
 
-class CCObject {
-public:
-    int AnimationLength(int id);
-};
+#include "CCObject.h"
 
 class CCVisualEffect : public CCObject {
 public:

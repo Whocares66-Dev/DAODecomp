@@ -1,7 +1,7 @@
 // SyncAlign.h supplies the creature layout but not these two nonvirtual
 // member declarations. Add them at the last field without changing its ABI.
 #define unk7B0 unk7B0; void* Movement(); void SetControllerInteractionCount(unsigned char count)
-#include "SyncAlign.h"
+#include "SyncAlignLegacy.h"
 #undef unk7B0
 class CCArea;
 class CDataArrays;

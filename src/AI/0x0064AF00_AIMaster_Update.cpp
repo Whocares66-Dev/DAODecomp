@@ -4,11 +4,8 @@
 
 
 
-class AIMaster {
-public:
-    void UpdateState(unsigned int b, int a, unsigned char flag);
-    void Update(unsigned char param_1);
-};
+#include "AIMaster.h"
+
 
 // FUNCTION: 0x0064AF00
 void AIMaster::Update(unsigned char param_1)

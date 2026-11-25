@@ -24,10 +24,8 @@ public:
     virtual void vfunc0(int flags);
 };
 
-class AIMaster {
-public:
-    void ClearEvents();
-};
+#include "AIMaster.h"
+
 
 
 
@@ -36,10 +34,8 @@ public:
     ~GroupHostility();
 };
 
-class SaveGame {
-public:
-    ~SaveGame();
-};
+#include "SaveGame.h"
+
 
 class AbilityChains {
 public:

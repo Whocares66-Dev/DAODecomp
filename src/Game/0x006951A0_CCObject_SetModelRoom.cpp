@@ -20,14 +20,7 @@ public:
     virtual void ForwardModel37(CRoom* room);
 };
 
-class CCObject {
-public:
-    int pad0[0x55];
-    AnimBase* animBase;
-    int pad1[(0x41C - 0x158) / 4];
-    CRoom* room;
-    void SetModelRoom();
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x006951A0
 void CCObject::SetModelRoom()

@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x005D6C40 CClientExoApp::RaiseModulePresave.
 
 namespace SmartData {
@@ -19,14 +20,7 @@ public:
     SmartData::Attribute attr4;
 };
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    char pad0[0x20];
-    unsigned int unk20;
-    unsigned int unk24;
-    char pad1[0x50 - 0x28];
-};
+
 
 class CCPlayer {
 public:
@@ -35,10 +29,8 @@ public:
     CCreature* GetControlledCreature();
 };
 
-class AIMaster {
-public:
-    void DeliverNow(int playerId, unsigned int value, int n, CScriptEvent* ev);
-};
+#include "AIMaster.h"
+
 
 class CClientExoApp {
 public:
@@ -57,8 +49,8 @@ void CClientExoApp::RaiseModulePresave()
     CCreature* creature = player->GetControlledCreature();
     if (creature != 0) {
         CScriptEvent* ev = new CScriptEvent();
-        ev->unk20 = 0x3e;
-        ev->unk24 = creature->attr4.Get();
+        ev->type = 0x3e;
+        ev->creator = creature->attr4.Get();
         if (aiMaster != 0) {
             if (GetModule() != 0) {
                 CCModule* m = GetModule();

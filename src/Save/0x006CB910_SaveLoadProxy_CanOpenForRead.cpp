@@ -8,10 +8,8 @@ namespace ECFileAccess {
 
 }
 
-class SaveLoadProxy {
-public:
-    bool CanOpenForRead(void* path);
-};
+#include "SaveLoadProxy.h"
+
 
 // FUNCTION: 0x006CB910
 bool SaveLoadProxy::CanOpenForRead(void* path)

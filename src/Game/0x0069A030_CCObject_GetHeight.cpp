@@ -1,7 +1,4 @@
-class CCObject {
-public:
-    float GetHeight(int a0);
-};
+#include "CCObject.h"
 // FUNCTION: 0x0069A030
 float CCObject::GetHeight(int a0)
 {
