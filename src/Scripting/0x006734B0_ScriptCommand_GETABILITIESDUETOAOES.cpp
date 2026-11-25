@@ -16,11 +16,8 @@ public:
     int abilityId;  // +0x4D4
 };
 
-class CCCreature {
-public:
-    char pad0[0xba8];
-    ECBase::ECDynArray<unsigned int> triggerSet;  // +0xBA8: the areas of effect the creature is in
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

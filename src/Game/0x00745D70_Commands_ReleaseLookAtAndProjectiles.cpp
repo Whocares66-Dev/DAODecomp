@@ -4,10 +4,8 @@
 
 #include "CCObject.h"
 
-class CCCreature : public CCObject {
-public:
-    void* GetLookAt();
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

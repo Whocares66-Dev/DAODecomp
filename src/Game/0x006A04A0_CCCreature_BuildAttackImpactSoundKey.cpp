@@ -15,14 +15,8 @@ public:
     virtual void* vf9();
 };
 
-class CCCreature {
-public:
-    bool SwingIsMainHand(void* event);
-    unsigned int GetHandWeaponSoundMaterial(void* event, unsigned char* hand);
-    void* GetMainHandAttackRecord();
-    void* GetOffHandAttackRecord();
-    bool BuildAttackImpactSoundKey(void* event, void* key);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A04A0
 bool CCCreature::BuildAttackImpactSoundKey(void* event, void* key)

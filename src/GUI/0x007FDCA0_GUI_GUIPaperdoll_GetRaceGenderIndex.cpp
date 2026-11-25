@@ -1,8 +1,5 @@
-class CCCreature {
-public:
-    int GetRacialType();
-    unsigned char GetGender();
-};
+#include "CCCreature.h"
+
 
 namespace GUI {
 }

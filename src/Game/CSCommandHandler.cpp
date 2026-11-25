@@ -2,10 +2,8 @@
 // CRules.h embeds an older table interface; keep the complete interface above.
 #include "CRules.h"
 
-class CCCreature {
-public:
-    bool IsInCombat();
-};
+#include "CCCreature.h"
+
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

@@ -1,12 +1,8 @@
 // Candidate for 0x007354D0 GUI::GUICharGen::OnShow.
 
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
-class CCCreature {
-public:
-    char pad0[0x7b4];
-    bool modelBuildAllowed;
-    bool ReleasePortrait();
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

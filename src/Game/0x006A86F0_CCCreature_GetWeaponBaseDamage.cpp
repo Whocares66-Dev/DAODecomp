@@ -9,11 +9,8 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern CRules* g_rules;
 
-class CCCreature {
-public:
-    void GetHandItems(void** mainHand, void** offHand);
-    int GetWeaponBaseDamage(int hand);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A86F0
 int CCCreature::GetWeaponBaseDamage(int hand)

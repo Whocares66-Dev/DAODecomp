@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCCreature {
-public:
-    void ForScript_ClearPerceptionList();
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

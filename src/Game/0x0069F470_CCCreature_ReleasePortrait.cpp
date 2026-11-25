@@ -3,12 +3,8 @@ public:
     ~PortraitRenderer();
 };
 
-class CCCreature {
-public:
-    int pad0[0x78C / 4];
-    PortraitRenderer* portraitRenderer;
-    bool ReleasePortrait();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x0069F470
 bool CCCreature::ReleasePortrait()

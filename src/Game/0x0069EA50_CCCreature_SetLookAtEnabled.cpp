@@ -5,13 +5,8 @@ public:
     void ResetToNeutral();
 };
 
-class CCCreature {
-public:
-    int pad0[0x76C / 4];   // 0x000 - 0x76B
-    bool lookAtEnabled;    // 0x76C
-    void* GetLookAt();
-    void SetLookAtEnabled(bool enabled);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x0069EA50
 void CCCreature::SetLookAtEnabled(bool enabled)

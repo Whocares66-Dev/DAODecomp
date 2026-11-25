@@ -23,10 +23,8 @@ public:
     void UpdateMemberGuiStats();
     void UpdateHostileIndicators(float dt);
 };
-class CCCreature {
-public:
-    void UpdateAbilityEffectStatus();
-};
+#include "CCCreature.h"
+
 class CClientExoApp {
 public:
     char pad0[0x100];

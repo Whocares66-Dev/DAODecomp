@@ -4,10 +4,8 @@
 
 
 
-class CCCreature {
-public:
-    void ForScript_EndHeartbeat();
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

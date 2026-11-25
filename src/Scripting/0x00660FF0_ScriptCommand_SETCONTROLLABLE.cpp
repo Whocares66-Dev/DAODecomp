@@ -4,10 +4,8 @@
 
 
 
-class CCCreature {
-public:
-    void ForScript_SetControllable(bool controllable);
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

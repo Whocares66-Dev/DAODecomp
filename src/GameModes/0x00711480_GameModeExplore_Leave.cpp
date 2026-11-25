@@ -34,10 +34,8 @@ public:
     TutorialControl* tutorial;
 };
 
-class CCCreature {
-public:
-    void SetLookAtOffset(float yaw, float pitch);
-};
+#include "CCCreature.h"
+
 
 class CameraCtrl {
 public:

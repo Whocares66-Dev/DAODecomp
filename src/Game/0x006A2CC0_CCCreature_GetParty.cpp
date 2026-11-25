@@ -16,10 +16,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCCreature {
-public:
-    CCParty* GetParty();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A2CC0
 CCParty* CCCreature::GetParty()

@@ -20,10 +20,8 @@ public:
     virtual CCCreature* GetCreature();
 };
 
-class CCCreature {
-public:
-    int GetRacialType();
-};
+#include "CCCreature.h"
+
 extern CClientExoApp* g_clientExoApp;
 
 

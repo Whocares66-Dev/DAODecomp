@@ -5,14 +5,8 @@
 #include "ECBase/ECString.h"
 #undef throw
 #undef __forceinline
-class CCCreature {
-public:
-    char pad0[0x120];
-    void* GetMainHandAttackRecord();
-    void* GetOffHandAttackRecord();
-    void RaiseAttackImpact(void* swing, void* impact);
-    void OnAnimEventAttackImpact(void* event);
-};
+#include "CCCreature.h"
+
 
 #pragma inline_depth(0)
 // FUNCTION: 0x006A6230

@@ -22,16 +22,8 @@ public:
 };
 
 
-class CCCreature {
-public:
-    char pad0[4];
-    SmartData::Attribute<unsigned int> attr4;               // 0x004
-    char pad1[0x7C4 - 0x14];
-    SmartData::Attribute<CCCreatureStats*> stats;           // 0x7C4
+#include "CCCreature.h"
 
-    CCParty* GetParty();
-    bool MeetsItemRequirement(CCItem* item, float param2);
-};
 
 // FUNCTION: 0x006ACEB0
 bool CCCreature::MeetsItemRequirement(CCItem* item, float param2)
@@ -44,7 +36,7 @@ bool CCCreature::MeetsItemRequirement(CCItem* item, float param2)
         item->GetRequirement(*(int*)&param2, &prop, &local, this);
         CCCreatureStats* s = stats.Get();
         param2 = ((CreatureProperties*)((char*)s + 0x190))->GetTotal(prop);
-        result = !(GetParty() != 0 && GetParty()->IsInPartyPool(attr4.Get())) || (param2 < 1e-6f) || (local <= param2);
+        result = !(GetParty() != 0 && GetParty()->IsInPartyPool(CGameObject_data.Get())) || (param2 < 1e-6f) || (local <= param2);
     }
     return result;
 }

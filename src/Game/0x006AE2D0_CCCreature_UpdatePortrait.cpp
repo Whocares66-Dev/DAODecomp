@@ -7,13 +7,8 @@ public:
     void Render(int a, int b, int c);
 };
 
-class CCCreature {
-public:
-    char pad0[0x78C];
-    PortraitRenderer* portraitRenderer;  // 0x78C
-    void ApplySavedPortraitSettings();
-    bool UpdatePortrait();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006AE2D0
 bool CCCreature::UpdatePortrait()

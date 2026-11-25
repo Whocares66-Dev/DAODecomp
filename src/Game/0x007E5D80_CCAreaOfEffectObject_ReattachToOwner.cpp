@@ -40,17 +40,8 @@ template<class T> void __fastcall VectorRemoveValue(ECBase::ECDynArray<T>& value
 }
 
 
-class CCCreature : public CCObject {
-public:
-    virtual void SetTag(void* tag);
-    virtual void vf1C4();
-    virtual void vf1C8();
-    virtual void ReleaseAnimationState();
-    virtual int IsDead();
+#include "CCCreature.h"
 
-    char pad440[0xba8 - 0x440];
-    ECBase::ECDynArray<ObjectId> triggerSet;
-};
 
 class CClientExoApp {
 public:

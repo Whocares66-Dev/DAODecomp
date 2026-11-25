@@ -4,10 +4,8 @@
 #include <windows.h>
 
 
-class CCCreature {
-public:
-    void ForScript_RemoveItemProperty(CCItem* item, int propertyId);
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

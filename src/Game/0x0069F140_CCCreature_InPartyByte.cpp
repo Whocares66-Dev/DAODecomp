@@ -1,9 +1,5 @@
-class CCCreature {
-public:
-    char pad0[0xc95];
-    bool unkC95;
-    bool InPartyByte();
-};
+#include "CCCreature.h"
+
 // FUNCTION: 0x0069F140
 bool CCCreature::InPartyByte()
 {

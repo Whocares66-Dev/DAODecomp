@@ -12,14 +12,8 @@ public:
     void SetGender(unsigned char g);
 };
 
-class CCCreature {
-public:
-    char pad0[0x7b0];
-    CAppearance* appearance;
-    unsigned char GetGender();
-    void SetGender(int gender);
-    void SetAppearance(CAppearance* a, int b, int c, int d);
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:
@@ -47,7 +41,7 @@ int ScriptCommand::SETCREATUREGENDER(int, int)
     if (gender == creature->GetGender())
         return 0;
     CAppearance* app = new CAppearance();
-    app->CopyFrom(creature->appearance);
+    app->CopyFrom(creature->creatureAppearance);
     app->SetGender((unsigned char)gender);
     creature->SetAppearance(app, 0, 0, 0);
     creature->SetGender(gender);

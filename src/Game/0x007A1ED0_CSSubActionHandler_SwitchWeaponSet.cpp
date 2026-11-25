@@ -3,10 +3,8 @@
 // This accessor is named GetInteger in the verified binary.
 #include "SubAction.h"
 
-class CCCreature {
-public:
-    void ForScript_SwitchWeaponSet(int value);
-};
+#include "CCCreature.h"
+
 
 class CSSubActionOwner {
 public:

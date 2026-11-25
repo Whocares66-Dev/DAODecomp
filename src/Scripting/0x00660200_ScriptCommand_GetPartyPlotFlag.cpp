@@ -16,10 +16,8 @@ public:
     PlotManager* plotManager;
 };
 
-class CCCreature {
-public:
-    CCParty* GetParty();
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

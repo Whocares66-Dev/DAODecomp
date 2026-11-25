@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCCreature {
-public:
-    bool ForScript_IsHumanoid();
-};
+#include "CCCreature.h"
+
 
 class ExoObject {
 public:

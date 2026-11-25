@@ -11,10 +11,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCCreature : public CGameObject {
-public:
-    int GetRacialType();
-};
+#include "CCCreature.h"
+
 
 
 

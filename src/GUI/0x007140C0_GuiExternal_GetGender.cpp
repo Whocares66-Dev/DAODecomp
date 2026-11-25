@@ -82,10 +82,8 @@ public:
     __forceinline void SetReturnValue(const GFxValue& v) { GetMovieView()->SetValue(v); }
 };
 
-class CCCreature {
-public:
-    unsigned char GetGender();
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

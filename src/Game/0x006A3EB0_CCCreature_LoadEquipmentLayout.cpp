@@ -62,19 +62,8 @@ public:
     int pad[3];
 };
 
-class CCCreature {
-public:
-    virtual void vf0();
-    char pad0[0xB8 - 4];
-    ECBase::ECString tagStr;
-    char pad1[0x634 - 0xB8 - sizeof(ECBase::ECString)];
-    AttrU equipmentLayout;      // 0x634
-    AttrB canSwitchWeaponSets;  // 0x644
-    char pad2[0xCB0 - 0x654];
-    unsigned int equippableSlotMask;  // 0xCB0
+#include "CCCreature.h"
 
-    void LoadEquipmentLayout();
-};
 
 // FUNCTION: 0x006A3EB0
 void CCCreature::LoadEquipmentLayout()
@@ -90,7 +79,7 @@ void CCCreature::LoadEquipmentLayout()
         {
             std::wstring str;
             table->GetStringByRowIndex(row, 0x88578372, &str);
-            if (tagStr == reinterpret_cast<const ECBase::ECString&>(str) || row == 0)
+            if (tagText == reinterpret_cast<const ECBase::ECString&>(str) || row == 0)
             {
                 table->GetIntByRowIndex(row, 0x35a753c0, &values.layout);
                 table->GetIntByRowIndex(row, 0xaf79ba5c, &values.flag);

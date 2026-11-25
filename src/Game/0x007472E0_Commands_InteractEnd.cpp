@@ -1,9 +1,5 @@
-class CCCreature {
-public:
-    int pad0[0x778 / 4];
-    int controllerInteractionCount;
-    void SetControllerInteractionCount(unsigned char count);
-};
+#include "CCCreature.h"
+
 
 class Commands {
 public:

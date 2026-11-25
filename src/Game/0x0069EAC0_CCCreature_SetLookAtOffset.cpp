@@ -5,11 +5,8 @@ public:
     void SetNeutralOffset(float yaw, float pitch);
 };
 
-class CCCreature {
-public:
-    LookAt* GetLookAt();
-    void SetLookAtOffset(float yaw, float pitch);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x0069EAC0
 void CCCreature::SetLookAtOffset(float yaw, float pitch)

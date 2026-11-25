@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCCreature {
-public:
-    void SetStealthEnabled(int enabled);
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

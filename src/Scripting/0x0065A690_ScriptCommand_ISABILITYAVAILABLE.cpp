@@ -4,10 +4,8 @@
 
 class CCCreatureStats;
 
-class CCCreature {
-public:
-    CCCreatureStats* GetStats();
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

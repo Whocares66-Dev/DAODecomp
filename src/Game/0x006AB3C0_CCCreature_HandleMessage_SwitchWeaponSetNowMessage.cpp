@@ -7,12 +7,8 @@
 #pragma optimize("", on)
 #pragma inline_depth(2)
 
-class CCCreature {
-public:
-    int pad0[0xD20 / 4];
-    bool HandleMessage_SwitchWeaponSetMessage(Messages::Message* msg);
-    bool HandleMessage_SwitchWeaponSetNowMessage(int unused);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006AB3C0
 bool CCCreature::HandleMessage_SwitchWeaponSetNowMessage(int unused)

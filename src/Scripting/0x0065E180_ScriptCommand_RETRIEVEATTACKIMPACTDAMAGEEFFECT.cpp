@@ -12,11 +12,8 @@ public:
     void* ForScript_GetAttackImpactDamageEffect(void* id);
 };
 
-class CCCreature {
-public:
-    char pad0[0xc60];
-    CCCombatData* combatData;
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

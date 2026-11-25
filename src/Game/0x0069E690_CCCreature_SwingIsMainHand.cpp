@@ -9,10 +9,8 @@ struct SwingEventText : ECBase::ECString {
     __forceinline ~SwingEventText() {}
 };
 
-class CCCreature {
-public:
-    bool SwingIsMainHand(void* event);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x0069E690
 bool CCCreature::SwingIsMainHand(void* event)

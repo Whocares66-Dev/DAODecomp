@@ -8,10 +8,8 @@ public:
     void ApplyProperty(void* target, void* item, int index);
 };
 
-class CCCreature {
-public:
-    void ForScript_AddItemProperty(CCItem* item, int propertyId, int power);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006AC9A0
 void CCCreature::ForScript_AddItemProperty(CCItem* item, int propertyId, int power)

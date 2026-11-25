@@ -14,13 +14,8 @@ namespace Audio {
 unsigned char __cdecl ShouldPlayMovementSound(Creature* creature);
 }
 
-class CCCreature {
-public:
-    char pad0[0x930];
-    int unk930;
+#include "CCCreature.h"
 
-    bool BuildMovementSoundKey(void* event, void* key);
-};
 
 #pragma inline_depth(0)
 // FUNCTION: 0x0069E7F0

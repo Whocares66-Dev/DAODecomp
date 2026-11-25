@@ -10,16 +10,8 @@ public:
 
 
 
-class CCCreature {
-public:
-    int pad0[0x4F8 / 4];           // 0x000 - 0x4F7
-    int isInParty[4];              // 0x4F8
-    int pad1[(0xC38 - 0x508) / 4]; // 0x508 - 0xC37
-    int stealthCheckCountdown;     // 0xC38
+#include "CCCreature.h"
 
-    CCParty* GetParty();
-    void ResetStealthCheckCountdown(int otherId, bool force);
-};
 
 // FUNCTION: 0x006A3690
 void CCCreature::ResetStealthCheckCountdown(int otherId, bool force)

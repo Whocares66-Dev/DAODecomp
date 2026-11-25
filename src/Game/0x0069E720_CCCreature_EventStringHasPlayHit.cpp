@@ -2,10 +2,8 @@
 // Candidate for 0x0069E720 CCCreature::EventStringHasPlayHit.
 #include "ECBase/ECString.h"
 
-class CCCreature {
-public:
-    bool EventStringHasPlayHit(void* event);
-};
+#include "CCCreature.h"
+
 
 struct EventText {
     ECBase::ECString value;

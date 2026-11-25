@@ -8,12 +8,8 @@ public:
     int pad0[0x170 / 4];
 };
 
-class CCCreature {
-public:
-    int pad0[0x768 / 4];
-    LookAt* lookAt;  // 0x768
-    LookAt* GetLookAt();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x0069E9D0
 LookAt* CCCreature::GetLookAt()

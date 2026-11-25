@@ -4,10 +4,8 @@
 
 class CCParty;
 
-class CCCreature {
-public:
-    void ForScript_SwitchWeaponSet(unsigned int index);
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:
