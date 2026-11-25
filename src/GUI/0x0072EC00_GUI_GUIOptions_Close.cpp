@@ -1,3 +1,8 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 // Candidate for 0x0072EC00 GUI::GUIOptions::Close. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
@@ -11,29 +16,11 @@ public:
 
 extern CClientOptions* g_ClientOptions;
 
-namespace SmartData {
-class SmartObject : public Messages::MessageObserver {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-    virtual void* GetOwner();
-};
-}
 
+
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene : public SmartData::SmartObject {
-public:
-    virtual void OnShow();
-    virtual void Close();
-    virtual void Hide();
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~GUIScene();
-    virtual void OnNotified(void* attribute);
-};
+
 }
 
 namespace GUI {

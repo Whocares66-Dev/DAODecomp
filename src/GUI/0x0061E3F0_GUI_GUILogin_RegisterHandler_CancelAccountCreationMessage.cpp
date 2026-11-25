@@ -7,11 +7,9 @@
 #include "MessageRegistry.h"
 
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 class GUILogin : public GUIScene {
 public:
     int pad0[0x110 / 4];

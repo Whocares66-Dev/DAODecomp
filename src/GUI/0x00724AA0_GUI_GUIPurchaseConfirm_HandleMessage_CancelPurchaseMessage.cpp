@@ -42,19 +42,9 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    virtual void OnShow();
-    virtual void Close();
-    virtual void Hide();
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual ~GUIScene();
-    virtual void OnNotified(void* message);
-    int pad[(0xc0 - 0x80) / 4];
-};
+
 
 class GUIPurchaseConfirm : public GUIScene {
 public:

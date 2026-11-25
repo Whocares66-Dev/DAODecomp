@@ -11,11 +11,9 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 
 class GUIInventory : public GUIScene, public Messages::Observer, public GUIInventoryCallbacks {
 public:

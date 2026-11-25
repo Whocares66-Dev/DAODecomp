@@ -36,3 +36,33 @@ conversions that preserve the MATCH set.
   (`s_classInfo`, `GetClassInfo::s_guard`, `ClassNode`) and `GetClassInfo`'s return type privately.
 - Tools (scratch, uncommitted): conv.py (class definition -> include, keeps MATCH set), strip2.py (drops stand-in namespaces),
   gen_hdr.py (classview -> header), why.py (groups compile errors).
+
+## Update 2: GUISystem real, GUIScene, ScaleformManager interface, DragonAgeGUISystem header
+- GUISystem (include/GUI/GUISystem.h, sizeof 0x134: Clone 0x005249F0 allocates 0x134; the earlier 0x138 was wrong): no padding.
+  scenes is DeletingMap<int,GUIScene*> (Map.h gained the DeletingMap template, library name DeletingMap::DeleteAll 0x0062B530),
+  cachedSceneIds ECDynArray<int> (UncacheAllScenes reads ECDynArray<int>::s_default), the six TestString/TestInt/TestInt2/TestBool/
+  Debug* attributes, rect (GUI::ScreenRect, GUIManager::GetScreenRect returns it by hidden pointer; zero-initialising constructor
+  needed by the copy constructor 0x00524710), field80 (a MessageReceiver*: destructor deletes it through slot 4), selectionBox.
+  MATCH on real members: constructor 0x00524240 (string literal passed to the const ECString& parameters, per compiler_tips 0x00521AF0),
+  copy constructor, destructor (IGUISystem's destructor made inline in IGUISystem.h: the exe has its body in place; the out-of-line
+  copy is 0x00401E20, found by the named FUNCTION annotation), Shutdown, HasViewportChanged, SceneIdByName, AddScene,
+  UncacheAllScenes, HideScreen, GetSelectionBox, GetClassInfo, RegisterClass, PlaySound, PlayGUISound.
+- Class-info with an out-of-line parent function (IGUISystem::StaticClassIdPtr): the init-guard compiles without an EH frame only
+  if that function is declared `throw()` (else /EHsc registers the static-init). RegisterClass of these classes returns void in the
+  exe (the else path leaves eax alone): declared `int` for the slot, body falls off the end with C4716 disabled in the file; the
+  proper fix is void RegisterClass in SmartObject/MessageReceiver (shared, large reach, not done).
+- GUIScene (include/GUI/GUIScene.h, sizeof 0xC0), ScaleformManager (include/GUI/ScaleformManager.h): INTERFACE ONLY, data members
+  (GFx loader, caches, atlas, SmartObject at +0x138, attributes) not declared: needs the GuiMovieSet/cache types (item 5). Its
+  StaticClassInfo links straight to MessageReceiver. Do not size or instantiate it.
+- IGUISystem: StaticClassIdPtr is now the real StaticClassInfo (0x00401DB0 matches via DAO_CLASS_INFO_BODY); Scene returns GUIScene*,
+  HideScreen takes const ECString&.
+- DragonAgeGUISystem (include/GUI/DragonAgeGUISystem.h, sizeof 0x278, checked by offsets): all members real; field134 is a 4-byte
+  member the constructors never touch. GetClassInfo 0x00610B10 and RegisterClass 0x00616990 MATCH on it. Copy constructor
+  0x00610660 on the header is 31 bytes larger (the attr1b4 temporary's EH state: the original builds it from std::vector<void*>(0)),
+  left as its private file; destructor (DestroyAll over HighlightInfo*, delete of DragData*) not done.
+- The 207 DragonAgeGUISystem files: tools/move_view.py moves 0 (103 compile errors, 58 where private views name Initialize at offset 5,
+  23 no class block). Most RegisterHandler sources compile against Messages/Private/MemberFunctionMessageHandler.h's own
+  `class GUISystem`/`class DragonAgeGUISystem` callback-overload copies (lines 357 and 546): they move when that header takes the real
+  headers and the typed HandleMessage(const Msg&) overloads are added to them (item 4, not started).
+- Not started: GameModeController and the GameMode* subclasses, TokenManager, CameraRig, Floaty*, Phase 3 for GUISystem (its
+  Initialize/Clone/RegisterMessageHandlers/HandleMessage* files still private for ScaleformManager's size and the handler header).

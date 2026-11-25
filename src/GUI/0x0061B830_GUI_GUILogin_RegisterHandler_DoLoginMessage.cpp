@@ -12,11 +12,9 @@ struct ClassInfoNode {
     void* parent;
 };
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 
 class MultiBase {
 public:

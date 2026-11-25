@@ -1,15 +1,6 @@
+#include "GUI/GUIScene.h"
 namespace GUI {
 
-class GUIScene {
-public:
-    virtual void GetClassInfo();
-    virtual void Clone();
-    virtual void RegisterClass();
-    virtual void Slot4();
-    virtual void OnShow();
-    virtual void Close();
-    char pad0[0xc0 - 4];
-};
 
 class PendingObject {
 public:

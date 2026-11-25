@@ -51,11 +51,9 @@ public:
     virtual void vf54(bool show);
 };
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    virtual void vf0();
-};
+
 
 class DragonAgeGUISystem {
 public:

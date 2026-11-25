@@ -6,11 +6,9 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIPopupLayer
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 
 class MultiBase {
 public:

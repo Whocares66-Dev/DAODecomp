@@ -14,11 +14,9 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 
 extern unsigned int DAT_00C1D264;
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 
 class GUICharGenBase : public GUIScene {
 public:
