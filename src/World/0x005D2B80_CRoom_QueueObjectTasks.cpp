@@ -1,6 +1,7 @@
 // Candidate for 0x005D2B80 CRoom::QueueObjectTasks. Check: python tools/daocheck.py <this file>
 
 #include <windows.h>
+#include "ECBase/ECDynArray.h"
 #include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ThreadManager.h"
 #include "GraphicsStructures/ConstructObjectTask.h"  // verified class header (tools/adopt.py)
@@ -13,12 +14,6 @@ namespace EC {
 
 }
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void ReserveIfAboveSize(unsigned int n);
-};
-}
 
 namespace RoomContainers {
 template<class T> class vector {

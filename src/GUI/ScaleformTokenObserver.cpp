@@ -37,7 +37,7 @@ void GUI::ScaleformTokenObserver::OnTokenChanged(void* value)
 {
     GuiMovie* m = this->movie;
     if (m != 0) {
-        m->QueueTokenValue(this->id, value);
+        m->QueueTokenValue(this->id, (ECBase::ECString*)value);
     }
 }
 

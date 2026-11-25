@@ -10,8 +10,8 @@
 namespace GraphicsStructures { class ObjectNodePointLight; }
 namespace Renderer { class ObjectNodeLightReference; }
 #include "General/SafePointer.h"
+#include "Renderer/LightGroup.h"
 namespace Renderer {
-class LightGroup { public: void* SlotAt(unsigned int index); union { int data[4]; struct { int unk0, begin, end, capacity; }; }; };
 class LightState {
 public:
  int pad0[4]; LightGroup staticGroup,probeGroup,ambientGroup;

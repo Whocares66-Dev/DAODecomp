@@ -1,16 +1,8 @@
 #include <windows.h>
-// The geometry headers use namespaces for SDK and model nested types.
-#define CSpeedTreeRT SpeedTreeSdkTypes
-#define SpeedTreeModel SpeedTreeModelTypes
 #include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"
 #include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"
-#undef SpeedTreeModel
-#undef CSpeedTreeRT
 
-// The instance header supplies the common SDK-facing model declaration.
-#define SpeedTreeModel SpeedTreeModelBase
 #include "GraphicsStructures/SpeedTreeInstance.h"
-#undef SpeedTreeModel
 
 extern bool g_inUmbraDepthPass;
 extern float g_cutoffFade;
@@ -72,24 +64,7 @@ GraphicsDriver* __cdecl GetCurrentDriver();
 
 namespace GraphicsStructures {
 
-class SpeedTreeModel : public SpeedTreeModelBase {
-public:
-    int pad0[0x1bc / 4];
-    unsigned int flags;
-    int pad1[(0xba0 - 0x1c0) / 4];
-    SpeedTreeModelTypes::KindGeometry* currentGeometry;
-    int selectedKind;
-    int pad2[(0xd20 - 0xba8) / 4];
-    void* field_0xD20;
-    void* field_0xD24;
-    int pad3[(0xd38 - 0xd28) / 4];
-    Graphics::MaterialObjectInstance* selectedMaterial;
-    int pad4[(0xd4c - 0xd3c) / 4];
-    void* field_0xD4C;
-    void SetInstanceConstants(void* instance);
-    void DrawLeafInstance(SpeedTreeInstance* instance, void* drawArg);
-    void DrawInstance(void* instance, void* drawArg);
-};
+
 
 
 
@@ -135,13 +110,13 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void* instance, void* draw
     float alpha = 0.0f;
     int level = 0;
     ((SpeedTreeInstance*)pvVar4)->GetKindLod(kind, &level, &alpha, 0);
-    SpeedTreeModelTypes::KindGeometry* geom = currentGeometry;
+    SpeedTreeModel::KindGeometry* geom = currentGeometry;
     int count = geom->indices.count;
     if (level >= count) {
         level = count - 1;
     }
     if ((float)level >= 0.0f) {
-        void** mesh = (void**)reinterpret_cast<SpeedTreeModelTypes::LodMeshArray&>(geom->indices).GetAt(level);
+        void** mesh = (void**)reinterpret_cast<SpeedTreeModel::LodMeshArray&>(geom->indices).GetAt(level);
         void* meshVal = *mesh;
         if (meshVal != 0) {
             if ((flags & 0x20000000) == 0) {

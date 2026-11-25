@@ -53,7 +53,7 @@ struct PoolIdScope {
 // From src/Rendering/0x00572A60_GraphicsStructures_ConstructMergeObjectTask_ConstructMergeObjectTask.cpp
 // FUNCTION: 0x00572A60
 GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask()
-    : GraphicsStructures::ConstructTask(5)
+    : GraphicsStructures::ConstructTask()
 {
     unk20 = 0;
 }
@@ -66,7 +66,7 @@ int GraphicsStructures::ConstructMergeObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue* q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-    unk18 = mgr->vf30(unk20, &name, unk4C, unk50, unk40, unk44, unk48);
+    unk18 = (void*)mgr->vf30(unk20, &name, unk4C, unk50, unk40, unk44, unk48);
     q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Unlock();
     if (unk1C != 0) {
@@ -89,7 +89,7 @@ GraphicsStructures::ConstructMergeObjectTask::~ConstructMergeObjectTask()
 // FUNCTION: 0x00576FA0
 GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask(void* event, const ECBase::ECDynArray<ECBase::ECString>& partNames,
         const std::wstring& nameArg, int limit, int pool, int w0, int w1, int w2)
-    : GraphicsStructures::ConstructTask(5), unk1C(event), unk20(0), name(nameArg)
+    : GraphicsStructures::ConstructTask(), unk1C(event), unk20(0), name(nameArg)
 {
     unk40 = w0;
     unk44 = w1;

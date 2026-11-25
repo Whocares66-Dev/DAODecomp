@@ -50,7 +50,7 @@ public:
 // From src/Rendering/0x00572AD0_GraphicsStructures_ConstructCrustObjectTask_ConstructCrustObjectTask.cpp
 // FUNCTION: 0x00572AD0
 GraphicsStructures::ConstructCrustObjectTask::ConstructCrustObjectTask()
-    : GraphicsStructures::ConstructTask(5)
+    : GraphicsStructures::ConstructTask()
 {
 }
 
@@ -71,7 +71,7 @@ int GraphicsStructures::ConstructCrustObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue* q0 = Multithreading::SynchSafeDeleteQueue::Get();
     q0->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-    this->unk18 = mgr->Build(&this->first, &this->second, this->unk58, this->unk68, this->unk6C, this->unk5C, this->unk60, this->unk64);
+    this->unk18 = (void*)mgr->Build(&this->first, &this->second, this->unk58, this->unk68, this->unk6C, this->unk5C, this->unk60, this->unk64);
     Multithreading::SynchSafeDeleteQueue* q1 = Multithreading::SynchSafeDeleteQueue::Get();
     q1->drainMutex.Unlock();
     if (this->unk1C != 0) this->unk1C->Set();

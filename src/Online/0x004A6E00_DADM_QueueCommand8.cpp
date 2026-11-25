@@ -16,7 +16,7 @@ __declspec(noinline) void DADM::PacketBuffer::WriteDword(unsigned int value)
 }
 
 // FUNCTION: 0x004A6E00
-bool DADM::QueueCommand8(int value, void* unused, bool flag)
+bool DADM::QueueCommand8(int value, int unused, bool flag)
 {
     PacketBuffer* a = new PacketBuffer();
     a->Allocate(6);

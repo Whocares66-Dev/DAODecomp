@@ -1,102 +1,16 @@
-#include "Math/Vector4f.h"
-#include <windows.h>
-#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-#include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"  // verified class header (tools/adopt.py)
-
-
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
+#include "GraphicsStructures/SpeedTreeModel.h"
 #include "Math/Float4.h"
 namespace std { template<> void vector<Math::Float4>::resize(size_type); }
 
-namespace CSpeedTreeRT {
-class TreeBase {
-public:
-    TreeBase();
-    virtual ~TreeBase();
-    int pad[0xf4 / 4];
-};
-    class SLightShaderParams {
-    public:
-        SLightShaderParams();
-        int pad[0x20 / 4];
-    };
-};
-
-namespace GraphicsStructures { namespace SpeedTreeModel {
-class SpeedTreeModel : public CSpeedTreeRT::TreeBase {
-public:
-    SpeedTreeModel(int modelId, void* library);
-    virtual ~SpeedTreeModel();
-    void* library;
-    int index;
-    int pad0[(0x19c - 0x100) / 4];
-    CSpeedTreeRT::SLightShaderParams light;
-    unsigned int flags;
-    float unk1C0;
-    float unk1C4;
-    ECBase::ECString name;
-    unsigned int modelId;
-    int instanceCount;
-    KindGeometry branch;
-    KindGeometry frond;
-    KindGeometry leafCard;
-    KindGeometry leafMesh;
-    KindGeometry billboard;
-    unsigned int kindMask;
-    float leafRockScalar;
-    float leafRustleScalar;
-    int field_0xAB8;
-    int* field_0xABC;
-    int* field_0xAC0;
-    int* lodCounts;
-    float cameraAzimuth;
-    float alphaMultiplier;
-    int pad1[(0xb90 - 0xad0) / 4];
-    ECBase::ECDynArray<Math::Float4> irradiance;
-    void* currentGeometry;
-    int selectedKind;
-    int pad2[(0xbc8 - 0xba8) / 4];
-    float treeScale;
-    int treePosRaw[4];
-    int pad3[(0xc5c - 0xbdc) / 4];
-    Math::VectorUA4f color;
-    int pad4[(0xc7c - 0xc6c) / 4];
-    int branchDiffScaleRaw[4];
-    int frondDiffScaleRaw[4];
-    int leafMeshDiffScaleRaw[4];
-    int leafCardDiffScaleRaw[4];
-    float leafLightingAdjust;
-    int pad5[(0xd10 - 0xcc0) / 4];
-    float windMatrixOffset;
-    int d14;
-    int d18;
-    int d1c;
-    int d20;
-    int d24;
-    void* branchMaterial;
-    void* frondMaterial;
-    void* leafCardMaterial;
-    void* leafMeshMaterial;
-    void* selectedMaterial;
-    ECBase::ECDynArray<unsigned int> indexBuf;
-    int d4c;
-    int d50;
-    int pad7;
-    unsigned char d58;
-    static int s_instanceCount;
-};
-} }
-
 // FUNCTION: 0x005355B0
-GraphicsStructures::SpeedTreeModel::SpeedTreeModel::SpeedTreeModel(int modelId, void* lib)
-    : library(lib), index(-1), irradiance(0), color(1.0f, 1.0f, 1.0f, 1.0f), branchMaterial(0), frondMaterial(0), leafCardMaterial(0), leafMeshMaterial(0), selectedMaterial(0), indexBuf(0)
+GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, void* lib)
+    : library(lib), index(-1), irradianceParams(0), colorMultiplier(1.0f, 1.0f, 1.0f, 1.0f), branchMaterial(0), frondMaterial(0), leafCardMaterial(0), leafMeshMaterial(0), selectedMaterial(0), indexBufferHandles(0)
 {
     unk1C0 = -1.0f;
     unk1C4 = -1.0f;
-    d4c = 0;
+    field_0xD4C = 0;
     leafRockScalar = 0.0f;
-    d50 = 0;
+    field_0xD50 = 0;
     leafRustleScalar = 0.0f;
     d58 = 0;
     cameraAzimuth = 0.0f;
@@ -112,17 +26,17 @@ GraphicsStructures::SpeedTreeModel::SpeedTreeModel::SpeedTreeModel(int modelId, 
     currentGeometry = 0;
     windMatrixOffset = 0.0f;
     treeScale = 0.0f;
-    d14 = 0;
-    d18 = 0;
-    d1c = 0;
-    d20 = 0;
-    d24 = 0;
+    field_0xD14 = 0;
+    field_0xD18 = 0;
+    field_0xD1C = 0;
+    field_0xD20 = 0;
+    field_0xD24 = 0;
     int local[4];
-    ((Math::VectorUA4f*)branchDiffScaleRaw)->Math::VectorUA4f::VectorUA4f((const void*)&(((Math::VectorUA4f*)local)->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
-    ((Math::VectorUA4f*)frondDiffScaleRaw)->Math::VectorUA4f::VectorUA4f((const void*)&(((Math::VectorUA4f*)local)->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
-    ((Math::VectorUA4f*)leafMeshDiffScaleRaw)->Math::VectorUA4f::VectorUA4f((const void*)&(((Math::VectorUA4f*)local)->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
-    ((Math::VectorUA4f*)leafCardDiffScaleRaw)->Math::VectorUA4f::VectorUA4f((const void*)&(((Math::VectorUA4f*)local)->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
+    ((Math::VectorUA4f*)branchDiffuseScale)->Math::VectorUA4f::VectorUA4f((const void*)&(((Math::VectorUA4f*)local)->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
+    ((Math::VectorUA4f*)frondDiffuseScale)->Math::VectorUA4f::VectorUA4f((const void*)&(((Math::VectorUA4f*)local)->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
+    ((Math::VectorUA4f*)leafMeshDiffuseScale)->Math::VectorUA4f::VectorUA4f((const void*)&(((Math::VectorUA4f*)local)->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
+    ((Math::VectorUA4f*)leafCardDiffuseScale)->Math::VectorUA4f::VectorUA4f((const void*)&(((Math::VectorUA4f*)local)->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
     leafLightingAdjust = 0.0f;
     s_instanceCount = s_instanceCount + 1;
-    irradiance.resize(0xc);
+    irradianceParams.resize(0xc);
 }

@@ -1,29 +1,17 @@
 #include "GuiMovieSet.h"  // verified class header (tools/adopt.py)
-class MovieView {
-public:
-    int pad0[2];
-    void (__thiscall **cb)(void*);
-};
-struct Ptr {
-    MovieView* p;
-    __forceinline explicit Ptr(GuiMovie* const& movie);
-    ~Ptr() { if(p) { void** vt=*(void***)((char*)p+8); ((void (__fastcall*)(void*,int))vt[1])(p,0); } }
-};
-// Bind the movie operations omitted from GuiMovieSet.h to their member symbols.
-struct MovieOperations : GuiMovie {
-    void FUN_0051ADA0(float, float, bool);  // GuiMovie::Step
-    void FUN_0051A2F0();                   // GuiMovie::Reset
-    Ptr FUN_00510FA0();                    // GuiMovie::GetMovieView
-};
-#pragma comment(linker, "/alternatename:?FUN_0051ADA0@MovieOperations@@QAEXMM_N@Z=?Step@GuiMovie@@QAEXMM_N@Z")
-#pragma comment(linker, "/alternatename:?FUN_0051A2F0@MovieOperations@@QAEXXZ=?Reset@GuiMovie@@QAEXXZ")
-#pragma comment(linker, "/alternatename:?FUN_00510FA0@MovieOperations@@QAE?AUPtr@@XZ=?GetMovieView@GuiMovie@@QAE?AUPtr@@XZ")
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
 
-__forceinline Ptr::Ptr(GuiMovie* const& movie) {
-    Ptr temp = static_cast<MovieOperations*>(movie)->FUN_00510FA0();
-    if (temp.p) (**temp.p->cb)(temp.p);
-    p = temp.p;
-}
+// The view the movie holds, counted once more for GuiMovieSet::Find's argument (the holder is the view's reference).
+struct Ptr {
+    GFxMovieView* p;
+    __forceinline explicit Ptr(GuiMovie* const& movie) {
+        GPtr<GFxMovieView> temp = movie->GetMovieView();
+        if (temp.GetPtr()) temp->AddRef();
+        p = temp.GetPtr();
+    }
+    __forceinline ~Ptr() { if (p) p->Release(); }
+};
 #include "ECBase/ECDynArray.h"
 namespace std {
 template<class T> class set {
@@ -49,11 +37,11 @@ void GUI::ScaleformManager::RemoveUnshownMovies() {
     CollectUnshownMovies(&unshown);
     unsigned i=0;
     while(i<unshown.size()) {
-        static_cast<MovieOperations*>(*unshown.GetOrDefault(i))->FUN_0051ADA0(0.0f,0.0f,false);
+        (*unshown.GetOrDefault(i))->Step(0.0f,0.0f,false);
         ++i;
     }
     for(i=0; i<unshown.size(); ++i) {
-        static_cast<MovieOperations*>(*unshown.GetOrDefault(i))->FUN_0051A2F0();
+        (*unshown.GetOrDefault(i))->Reset();
         PairIB found = movies.Find(reinterpret_cast<const ViewRef&>(Ptr(*unshown.GetOrDefault(i))));
         ((std::set<GuiMovie*>*)&movies)->FUN_00824B30(&found);
         hoveredMovies.RemoveValue(*unshown.GetOrDefault(i));

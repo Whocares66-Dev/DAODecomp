@@ -2,14 +2,9 @@
 
 // The geometry headers use namespaces for the nested SDK and model types.
 #define CSpeedTreeRT SpeedTreeGeometryTypes
-#define SpeedTreeModel SpeedTreeModelTypes
 #include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"  // verified class header (tools/adopt.py)
-#undef CSpeedTreeRT
-#undef SpeedTreeModel
-#define SpeedTreeModel SpeedTreeModelBase
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
-#undef SpeedTreeModel
 
 extern bool g_inUmbraDepthPass;
 
@@ -71,10 +66,10 @@ public:
 }
 namespace GraphicsStructures {
 
-using SpeedTreeModelTypes::KindGeometry;
-using SpeedTreeModelTypes::LodMeshArray;
+typedef SpeedTreeModel::KindGeometry KindGeometry;
+typedef SpeedTreeModel::LodMeshArray LodMeshArray;
 
-__forceinline void* LodMeshArray::GetAt(unsigned int index)
+__forceinline void* SpeedTreeModel::LodMeshArray::GetAt(unsigned int index)
 {
     if (index >= count)
         return &s_default;
@@ -86,18 +81,7 @@ static __forceinline LodMeshArray& GetLodMeshes(KindGeometry* geometry)
     return reinterpret_cast<LodMeshArray&>(geometry->indices);
 }
 
-class SpeedTreeModel : public SpeedTreeModelBase {
-public:
-    int pad0[0xba0 / 4];
-    KindGeometry* currentGeometry;
-    int selectedKind;
-    int pad1[(0xd38 - 0xba8) / 4];
-    Graphics::MaterialObjectInstance* selectedMaterial;
-    int pad2[(0xd50 - 0xd3c) / 4];
-    unsigned int* field_0xD50;
 
-    void DrawLeafInstance(SpeedTreeInstance* instance, void* drawArg);
-};
 
 }
 void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int* level, float* alpha, int slot)

@@ -13,7 +13,7 @@ template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Strin
 #undef wstring
 #include "Gff4/StructReader.h"
 template<> void std::vector<EC::ModelPlacement::LightmapAtlas>::push_back(const EC::ModelPlacement::LightmapAtlas&);
-#define unkC4 unkB0.pad[5]
+#define unkC4 unkB0.name.size()
 #define unk10 unk0.unk10
 #define unk14 unk0.unk14
 #define unk18 unk0.unk18
@@ -64,7 +64,7 @@ void* EC::ModelPlacement::operator=(void* other) {
     if (&overrides != &o->overrides) {
         ((stdext::hash_map<unsigned int, ECBase::PoolString>*)&overrides)->_Copy(&o->overrides);
     }
-    unkB0.operator=(&o->unkB0);
+    unkB0.operator=(o->unkB0);
     unk13c = o->unk13c;
     unk13d = o->unk13d;
     return this;
