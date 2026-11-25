@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // IGUISystem: interface of the GUI system. RTTI base SmartData::SmartObject at +0 (vftable 0x00ADDDDC with
 // tables at +8/+0x1C/+0x20, 81 slots, destructor 0x00401E20 stores the four and jumps to ~SmartObject);
 // no members of its own: NullGUISystem is 0x58 bytes. Implemented by GUI::GUISystem/DragonAgeGUISystem and NullGUISystem.

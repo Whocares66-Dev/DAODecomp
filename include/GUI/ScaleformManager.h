@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::ScaleformManager (allocated 0x204 bytes: GUISystem::Initialize 0x00523DD0 pushes 0x204 before the constructor
 // 0x00517790): the Scaleform movie host, owned by the GUISystem. Base Messages::MessageReceiver (its StaticClassInfo links
 // straight to MessageReceiver's, GetClassInfo 0x00517BF0).

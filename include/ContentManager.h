@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NoMemberLookup.h"

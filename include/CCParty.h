@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 #include "SmartData/SmartObject.h"
 #include "CGameObject.h"
 #include "ItemPossessor.h"

@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::GUIManager: the GUI's manager singleton. Members are declared as matched functions need them.
 // Base SmartData::SmartObject: both constructors (0x005229C0, 0x005229F0) call SmartObject's constructor 0x005C5CA0 and
 // store GUIManager's four vftables (0x00AF6588, 0x00AF6578, 0x00AF651C, 0x00AF6504) at +0, +8, +0x1C, +0x20; nothing

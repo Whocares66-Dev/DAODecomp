@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GameModeMovie: a GameMode (sizeof 0x9C). Drafted by tools/gen_headers.py from the matched files.
 #include "GameMode.h"
 #include "ECBase/ECString.h"

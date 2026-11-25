@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "Messages/ClassInfo.h"

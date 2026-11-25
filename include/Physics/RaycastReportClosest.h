@@ -15,6 +15,8 @@
 namespace Physics {
 class RaycastReportClosest : public NxUserRaycastReport {
 public:
+    char pad_0004[0x14];  // +0x4 nothing proves a field here
+    float closestDistance;  // +0x18 (onHit 0x00821F10 compares against it); extent 0x1C
     virtual bool onHit(const NxRaycastHit& hit);  // 0x00821F10
 };
 }

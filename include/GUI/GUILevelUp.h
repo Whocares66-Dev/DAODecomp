@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::GUILevelUp (sizeof 0xC4, the size of GUICharGenBase: Clone 0x00734080 allocates 0xC4, then the copy constructor).
 #include "GUI/GUICharGenBase.h"
 #include <stddef.h>

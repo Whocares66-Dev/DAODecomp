@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::GUIArmyControl (sizeof 0xC0: Clone 0x0072B370 pushes 0xC0, the same as its base GUIScene).
 #include "GUI/GUIScene.h"
 #include <stddef.h>

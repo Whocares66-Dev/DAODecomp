@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // The engine string from its real header.
 #include "ECBase/ECString.h"
 #pragma push_macro("HandleMessage")

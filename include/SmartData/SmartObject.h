@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 #include "Messages/MessageObserver.h"
 #include "SmartData/Attribute.h"
 namespace SmartData {

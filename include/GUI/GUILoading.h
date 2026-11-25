@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // Drafted by tools/gen_headers.py for GUI::GUILoading: verify and fix; every line is from what matched files prove.
 #include "SmartData/Attribute.h"
 #include "SmartData/InternalStorage.h"

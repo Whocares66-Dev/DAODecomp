@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::GUICharGen (sizeof 0x154: Clone 0x0073A610 allocates 0x154, then the copy constructor).
 // Bases: GUICharGenBase (0xC4) and IPaperdollLister at +0xC4 (the table at +196).
 #include "SmartData/Attribute.h"

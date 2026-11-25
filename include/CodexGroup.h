@@ -19,8 +19,7 @@ public:
     void RefreshUpdated();  // 0x006EC880
 
     SmartData::Attribute<TlkString> name;  // +0x58 structs.csv
-    int updated;  // +0x8C
-    char pad_0090[0xC];  // +0x90 nothing proves a field here
+    SmartData::Attribute<bool> updated;  // +0x8C structs.csv (0x10: the attribute constructor at 0x006F2D8A; the next member is +0x9C)
     SmartData::Attribute<ECBase::ECDynArray<CodexEntry*>> codexList;  // +0x9C structs.csv
     SmartData::Attribute<int> codexGroup;  // +0xB8 structs.csv
 };

@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GameModePartyPicker: a GameMode (sizeof 0x1B0). Drafted by tools/gen_headers.py from the matched files.
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"

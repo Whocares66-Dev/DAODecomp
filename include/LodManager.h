@@ -31,6 +31,8 @@ public:
     float bandData[45];  // +0x5C structs.csv
     char pad_0110[0x4C];  // +0x110 nothing proves a field here
     char updatePending;  // +0x15C
+    char pad_015D[3];  // +0x15D nothing proves a field here
+    int field160;  // +0x160 (the constructor 0x00618CC0 stores a dword here; extent 0x164)
 };
 typedef char LodManager_off_origin[offsetof(LodManager, origin) == 0x10 ? 1 : -1];
 typedef char LodManager_off_bandPassTimer[offsetof(LodManager, bandPassTimer) == 0x24 ? 1 : -1];

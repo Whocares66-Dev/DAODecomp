@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::GUIFloatyLayer: the floaty GUI scene (not the 0x50-byte FloatyLayer singleton, which has its own header).
 // Base GUI::GUIScene (RTTI hierarchy). sizeof 0xC0: the allocation before its constructor 0x00724FE0 is `push 0xC0`
 // (exe_class.py: alloc sizes {192: 1}); it adds no member over GUIScene.

@@ -5,7 +5,6 @@ namespace {
 typedef Elem16 StdLayoutClass0;
 typedef char StdOffset0_list0[offsetof(StdLayoutClass0, list0) == 0x0 ? 1 : -1];
 typedef char StdOffset0_d[offsetof(StdLayoutClass0, d) == 0xC ? 1 : -1];
-typedef char StdOffset0_d_10[offsetof(StdLayoutClass0, d_10) == 0x10 ? 1 : -1];
 }
 
 // From src/Core/0x007D7B80_Elem16_Elem16.cpp

@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // CCItem: RTTI bases CCObject (+0) and CItem (+0x440, its own vftable 0x00B1C4E4); sizeof 0x700 (structs.csv:
 // operator new(0x700) in CreateFromTemplate, 0x00757ED5; constructor 0x00756A40). The vftable 0x00B1C61C has 117
 // slots: CCObject's 112 and five of its own (112..116). Own fields are declared at their structs.csv offsets, each

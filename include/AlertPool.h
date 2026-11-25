@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 #pragma push_macro("GetClassInfo")
 #pragma push_macro("RegisterClass")
 #include "Multithreading/Mutex.h"

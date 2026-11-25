@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 #include "Math/Vector4f.h"
 // CCArea: a loaded area (level). The one definition of the class.
 //

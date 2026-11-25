@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GameMode: base of the game modes (explore, dialog, loading ...). RTTI base SmartData::SmartObject at +0;
 // constructor 0x00694210, copy constructor 0x0064D260, sizeof 0x84 (data/structs.csv: operator new 0x84 in
 // GameMode::Clone 0x0064D3A0), vftable 0x00B06DE4 with 30 slots. The derived modes are 0x700 bytes.

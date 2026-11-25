@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // CCPlaceable: RTTI bases CCObject (+0) and ItemPossessor (+0x440, its own 9-slot vftable 0x00B1BF30); sizeof 0x6F0
 // (structs.csv: operator new(0x6F0) at 0x00683475, constructor 0x00750CE0). The vftable 0x00B1C084 has 116 slots:
 // CCObject's 112 and four of its own (112..115). Own fields at their structs.csv offsets, each with the instruction that

@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::GUILogin. Drafted by tools/gen_headers.py from the matched files; offsets checked below.
 #include "SmartData/Attribute.h"
 #include "GUI/GUIScene.h"

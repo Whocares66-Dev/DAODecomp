@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 #include "Messages/MessageObserver.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"

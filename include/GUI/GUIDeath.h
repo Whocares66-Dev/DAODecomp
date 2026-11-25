@@ -1,6 +1,7 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // Drafted by tools/gen_headers.py for GUI::GUIDeath: verify and fix; every line is from what matched files prove.
-// sizeof 0xC4 (structs.csv / matched files), 0 virtual slots own, 5 overrides.
+// sizeof 0xF4 (structs.csv / matched files), 0 virtual slots own, 5 overrides.
 #include "GUI/GUIScene.h"
 #include <stddef.h>
 class GUIDeath; class Helper;
@@ -20,8 +21,8 @@ public:
     GUIDeath(const GUIDeath& other);  // 0x0072E3E0
     GUIDeath();  // 0x0072E4F0
 
-    char GUIDeath_data[4];  // +0xC0, type Helper has no real header yet: bytes
+    char GUIDeath_data[0x34];  // +0xC0, an SmartData::Attribute<TlkString,...> (0x34 bytes: the constructor 0x0072E4F0 builds it with 0x005DDCD0 at esi+0xC0; Clone allocates 0xF4)
 };
 }
 typedef char GUI__GUIDeath_off_GUIDeath_data[offsetof(GUI::GUIDeath, GUIDeath_data) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIDeath_size[sizeof(GUI::GUIDeath) == 0xC4 ? 1 : -1];
+typedef char GUI__GUIDeath_size[sizeof(GUI::GUIDeath) == 0xF4 ? 1 : -1];

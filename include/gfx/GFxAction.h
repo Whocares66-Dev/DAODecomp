@@ -1,5 +1,6 @@
 #ifndef INC_GFXACTION_H
 #define INC_GFXACTION_H
+#include "NoWinClassMacros.h"
 
 #include "GFxActionTypes.h"
 

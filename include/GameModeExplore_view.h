@@ -3,6 +3,7 @@
 // Legacy flat view of GameModeExplore for the files that still carry stand-in types the real header (GameModeExplore.h) conflicts with.
 #ifndef GAMEMODEEXPLORE_VIEW_H
 #define GAMEMODEEXPLORE_VIEW_H
+#include "NoWinClassMacros.h"
 class AimRecord; class CameraRig; class FocusCameraOnObjectMessage; class GameMode; class Hit; class MessageObserver; class Observer; class SelectPreviousHostileTargetMessage; class SetQuickslotMessage; class UseObjectMessage; class Vector4f;
 namespace Messages { class ClassInfo; class MessageReceiver; }
 namespace ECBase { class ECString; }
