@@ -1,18 +1,11 @@
 // Candidate for 0x0067B390 CCArea::UnloadRooms.
 
-#include "IAreaLayout.h"  // verified class header (tools/adopt.py)
-
-
-class CCArea {
-public:
-    int pad0[0x658 / 4];
-    IAreaLayout* areaLayout;
-    void UnloadRooms();
-};
+#include "CCArea.h"
+#include "EC/ChunkManager.h"
 
 // FUNCTION: 0x0067B390
 void CCArea::UnloadRooms()
 {
-    if (areaLayout)
-        areaLayout->UnloadRooms();
+    if (chunkManager_658)
+        chunkManager_658->UnloadRooms();
 }

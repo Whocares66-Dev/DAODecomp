@@ -1,6 +1,6 @@
 #pragma once
 
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 
 namespace EC {
 class RoomBounds {
@@ -13,7 +13,10 @@ public:
     float maxX;  // +0xC own, 1 files; also: Vector3 maxs (used, 1 files), ? maxX (used, 4 files), ? d (used, 1 files)
     float maxY;  // +0x10 own, 1 files; also: ? maxY (used, 4 files), ? e (used, 1 files)
     float maxZ;  // +0x14 own, 1 files; also: float minX, minY, minZ, maxX, maxY, maxZ (used, 3 files), float maxX, maxY, maxZ (used, 1 files), float a,b,c,d,e, f (used, 1 files)
-    std::wstring name;  // +0x18 own, 6 files; also: std::wstring label (used, 1 files)
+    // +0x18: the engine string: built by ECString(const wchar_t*) 0x004C2480 (RoomBounds() 0x005C8CFE, RoomBounds(min,
+    // max, name) 0x005CFCE4), assigned by ECString::operator= 0x004C2AB0 (RoomBoundsMap 0x005C9B51), copied by the pool
+    // string's copy constructor 0x004C2510 (GetRoomBoundsMax 0x005D0DB4)
+    ECBase::ECString name;
 };
 }
 

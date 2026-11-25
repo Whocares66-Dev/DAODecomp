@@ -21,7 +21,9 @@ public:
     // 0x00A68B30: the second argument is a name (AnimBaseWield::LoadWeapon 0x00A67359 pushes the address of an L"weapon"
     // ECString temporary; LoadModel hands it on to IGraphicsInternal::CreateModelNode as an ECString)
     bool LoadModel(void* modelNames, const ECBase::ECString& role, int a, int b, int c, int d);
-    bool LoadModels(void* modelNames, int a, int b, int c, int d, int async, void* readyModel);  // 0x00A68C60
+    // 0x00A68C60: the second argument is a name, like LoadModel's (AnimBase::LoadModels 0x00A5D012 pushes the address of
+    // its ECString local filled by FormatModelKey)
+    bool LoadModels(void* modelNames, const ECBase::ECString& name, int b, int c, int d, int async, void* readyModel);
     int ModelFileForLevel(ECBase::ECString* name, unsigned int level, ECBase::ECString* out);  // 0x00A67BE0
     void ReleaseCurrentLod();  // 0x00A67960
     void ReleaseCurrentLodsInMask(unsigned int levelMask);  // 0x00A67A20

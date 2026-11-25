@@ -1,38 +1,12 @@
+#include "EC/ChunkManager.h"
 #include "CResRef.h"
-#include <windows.h>
 #include "ILayoutPolicy.h"
-#include "IAreaLayout.h"  // verified class header (tools/adopt.py)
 
-#pragma pack(push, 1)
-
-#pragma pack(pop)
-class RoomStateListener {
-public:
-    virtual ~RoomStateListener();
-};
-
-// The shared FixedArray declaration omits its out-of-line Resize member.
-class RoomArrayResize {
-public:
-    void FUN_007CB2F0(unsigned count);
-};
-#pragma comment(linker, "/alternatename:?FUN_007CB2F0@RoomArrayResize@@QAEXI@Z=?Resize@?$FixedArray@I@@QAEXI@Z")
-
-namespace EC {
-class ChunkManager : public IAreaLayout {
-public:
-    char pad1[0x4E4 - 0x4A8];
-    RoomStateListener* listener4E4;
-    char pad2[0x530 - 0x4E8];
-    IRoomLayout* layoutChunk;
-    IRoomLayout* NewRoom(int index, int roomId);
-    int GetRoomIdOfCell(int key);
-    const ECBase::ECString& GetRoomName(int roomId);
-    void BuildRoomMasks();
-    void LoadInteriorRooms();
-    virtual ~ChunkManager();
-    virtual void* GetLayoutChunk();
-};
+// The rooms' element, or the static default past the end (ECBase::ECStaticArray<IRoomLayout*>::s_default 0x00C326EC)
+__forceinline IRoomLayout*& RoomRef(FixedArray<IRoomLayout*>& rooms, unsigned int i)
+{
+    if (i >= rooms.count) return ECBase::ECStaticArray<IRoomLayout*>::s_default;
+    return static_cast<IRoomLayout**>(rooms.data)[i];
 }
 
 // FUNCTION: 0x005C8F90
@@ -41,13 +15,13 @@ void EC::ChunkManager::LoadInteriorRooms()
     if (listener4E4 != 0) {
         delete listener4E4;
     }
-    listener4E4 = (RoomStateListener*)ILayoutPolicy::Create(4, 20.0, 120.0);
+    listener4E4 = (ILayoutPolicy*)ILayoutPolicy::Create(4, 20.0, 120.0);
     unsigned int count = this->GetRoomCount();
     if (count > 0) {
         if (rooms.count > 0) {
             rooms.DeleteAll();
         }
-        reinterpret_cast<RoomArrayResize*>(&rooms)->FUN_007CB2F0(count);
+        rooms.Resize(count);
         for (unsigned int key = 0; key < count; ++key) {
             int roomId = GetRoomIdOfCell(key);
             IRoomLayout* room = NewRoom(key, roomId);
@@ -60,16 +34,14 @@ void EC::ChunkManager::LoadInteriorRooms()
                 } refs;
 
                 CResRef roomName(GetRoomName(roomId));
-                reinterpret_cast<CResRef*>(reinterpret_cast<char*>(room) + 0x6D)->CopyLowered(&refs.lowered, roomName);
+                room->name.CopyLowered(&refs.lowered, &roomName);
                 ECBase::ECString filename = GetRoomName(roomId) + L".rml";
                 refs.filename.CResRef::CResRef(filename);
-                typedef void (__thiscall *LoadRml)(IRoomLayout*, const CResRef&, ChunkManager*);
-                reinterpret_cast<LoadRml>((*reinterpret_cast<void***>(room))[3])(room, refs.filename, this);
-                if (*reinterpret_cast<int*>(reinterpret_cast<char*>(room) + 0x264) != 3) {
-                    rooms[key] = room;
+                room->LoadRml(&refs.filename, this);
+                if (room->loadState != 3) {
+                    RoomRef(rooms, key) = room;
                 } else {
-                    typedef void (__thiscall *Destroy)(IRoomLayout*, unsigned);
-                    reinterpret_cast<Destroy>((*reinterpret_cast<void***>(room))[0])(room, 1);
+                    delete room;
                 }
             }
         }

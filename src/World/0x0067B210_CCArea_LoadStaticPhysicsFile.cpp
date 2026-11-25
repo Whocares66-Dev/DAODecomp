@@ -1,65 +1,13 @@
 #include "ECBase/ECString.h"
 #include <windows.h>
-// FileAccess is opened through its void* path constructor.
 #include "ECFileAccess/FileAccess.h"
 #include "Graphics/ISceneInstance.h"
+#include "Physics/IPhysicsScene.h"
+#include "CCArea.h"
+#include "EC/ChunkManager.h"
 
 extern unsigned int DAT_00AF0444;
 extern int DAT_00AF0458;
-
-class PhysicsScene {
-public:
-    virtual ~PhysicsScene() {}
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void LoadFromBuffer(void* buf, int flag);  // slot 0x90
-};
-
-namespace EC {
-class ChunkManager {
-public:
-    char pad0[0x42C];
-    ECBase::ECString layoutName;
-    void LoadStatic(void* viewPoint);
-};
-}
-
-
-#include "CCArea.h"
-
 
 // FUNCTION: 0x0067B210
 void CCArea::LoadStaticPhysicsFile(void* position)
@@ -69,35 +17,25 @@ void CCArea::LoadStaticPhysicsFile(void* position)
     EC::ChunkManager* cm = *(EC::ChunkManager* volatile*)&chunkManager_658;
     if (cm) {
         if (scene != 0) {
-            PhysicsScene* physics = static_cast<PhysicsScene*>(scene->GetPhysicsScene(0));
+            Physics::IPhysicsScene* physics = static_cast<Physics::IPhysicsScene*>(scene->GetPhysicsScene(0));
             if (physics != 0) {
                 cm = chunkManager_658;
-                struct ProtectedPath : ECBase::ECString {
-                    char gs[0];
-                    __forceinline ProtectedPath(const ECBase::ECString& name)
-                        : ECBase::ECString(name + L".bin") {}
-                } path(cm->layoutName);
+                ECBase::ECString path = cm->layoutName + L".bin";
                 size = 0;
-                ECFileAccess::FileAccess file(&path, DAT_00AF0444, DAT_00AF0458, 2);
+                ECFileAccess::FileAccess file(path, DAT_00AF0444, DAT_00AF0458, 2);
                 if (file.handle != INVALID_HANDLE_VALUE) {
-
                     file.Read(&size, 4, 1);
                     if (size != 0) {
                         void* buf = ::operator new(size);
                         if (buf != 0) {
                             file.Read(buf, 1, size);
-                            physics->LoadFromBuffer(buf, 0);
+                            physics->LoadStaticPhysics(buf, 0);
                             ::operator delete(buf);
                         }
                     }
                 }
             }
         }
-        chunkManager_658->LoadStatic(pos);
+        chunkManager_658->LoadStatic(*(const Math::Vector4f*)pos);
     }
 }
-
-
-
-
-

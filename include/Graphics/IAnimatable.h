@@ -41,7 +41,7 @@ public:
     virtual float GetClipLength(ECBase::ECString* name, const void* param) = 0;                                    // slot 27, 0x00547210
     virtual bool IsAnimationNodeAdditive(const void* clipName, const void* treeName) = 0;                          // slot 28, 0x005472E0
     virtual bool IsAnimationNodeOverride(const void* clipName, const void* treeName) = 0;                          // slot 29, 0x005473C0
-    virtual bool IsAnimationNodeLooping(const void* clipName, const void* treeName) = 0;                           // slot 30, 0x005474A0
+    virtual unsigned char IsAnimationNodeLooping(const void* clipName, const void* treeName) = 0;                  // slot 30, 0x005474A0 (not bool: AnimBase::IsAnimationLooping 0x00A5E99C tests al and setne; it returns a byte local)
     virtual void slot31() = 0;                                                                                     // slot 31, 0x004431A0 (signature not settled)
     virtual bool HasAnimationNode(const ECBase::ECString& treeName, const ECBase::ECString& nodeName) = 0;         // slot 32, 0x00546C50
     virtual void AddDependent(GraphicsStructures::Dependency* dependency) = 0;                                     // slot 33, 0x0054DCA0 (push_back on Object::dependents, ECDynArray<Dependency*> +0x264; Dependency::Initialize 0x00568BB0 passes itself)

@@ -1,21 +1,6 @@
+#include "ECBase/ECString.h"
 #include <time.h>
-namespace std {
-class string {
-public:
-    int unk0;
-    union { char buf[16]; char* ptr; } u;
-    unsigned size, res;
-    ~string() { if (res >= 16) ::operator delete(u.ptr); res = 15; size = 0; u.buf[0] = 0; }
-    const char* c_str() const { return res >= 16 ? u.ptr : u.buf; }
-};
-class wstring {
-public:
-    int unk0;
-    union { wchar_t buf[8]; wchar_t* ptr; } u;
-    unsigned size, res;
-    string FUN_004C3AE0();
-};
-}
+
 namespace Fesl {
 class FeslDateTime {
 public:
@@ -42,8 +27,8 @@ public:
 Service* FUN_0041E250();
 namespace ECBase {
 struct Achievement {
-    std::wstring id, name;
-    char pad0[0xd4-0x38]; std::wstring date;
+    ECBase::ECString id, name;
+    char pad0[0xd4-0x38]; ECBase::ECString date;
     char pad1[0x10c-0xf0]; unsigned char unk10C; char pad2[0x124-0x10d];
 };
 template<class T> class ECDynArray {
@@ -65,11 +50,11 @@ void OnlineFeatures::SyncAchievementsFromAwards() {
         Node* store = FUN_0041E250()->vf3C();
         if (store) {
             for (unsigned i = 0; i < achievements.size(); ++i) {
-                Node* x = store->vf28(achievements[i].name.FUN_004C3AE0().c_str());
+                Node* x = store->vf28(achievements[i].name.ToNarrow().c_str());
                 if (x) {
                     Node* y = x->vf0C();
                     if (y) {
-                        Node* z = y->vf08(achievements.At(i)->id.FUN_004C3AE0().c_str());
+                        Node* z = y->vf08(achievements.At(i)->id.ToNarrow().c_str());
                         if (z) {
                             unsigned char v = z->vf1C();
                             achievements.At(i)->unk10C = v;

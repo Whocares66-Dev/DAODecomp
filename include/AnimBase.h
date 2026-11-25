@@ -17,7 +17,7 @@ class AnimTbi;
 class TintBlock;
 class SoundEventInstance;
 class SoundEmitter;
-namespace Graphics { class ISceneInstance; }
+namespace Graphics { class ISceneInstance; class IBaseObject; }
 template<class K, class V> class Map;
 
 class AnimBase {
@@ -37,7 +37,7 @@ public:
     int GetNodeLengthById(unsigned int animId);                                  // 0x00A5F7A0
     int GetNodeLengthByName(void* name);                                         // 0x00A5EE50
     static bool __stdcall CacheClipEvents(Map<int, ClipEventsEntry*>* cache, const ECBase::ECString& clip, unsigned int hash);
-    void* GetNodeById(unsigned int animId);                                      // 0x00A5E390
+    AnimClip* GetNodeById(unsigned int animId);                                  // 0x00A5E390: GetNodeLengthById 0x00A5F7C3 calls AnimClip::GetLengthMs 0x00A38ED0 on the result
     void* GetOrientation(void* outQuat);                                         // 0x00A5CD00
     void* GetPosition(void* outPosition);                                        // 0x00A5D9B0
     bool SetOrientation(void* orientation);                                      // 0x00A5CCC0
@@ -47,12 +47,16 @@ public:
     void AddLodModelName(void* name, unsigned int level);                        // 0x00A60B30
     void AddModelToScene(void* model);                                           // 0x00A5C7F0
     bool ApplyModelOpacity(void* model, float opacity, bool flag);               // 0x00A61280
-    static void __stdcall CallModelSlot37(void* model, int arg);                 // 0x00A5CB30
+    // 0x00A5CB30 (ret 8): a member: ForwardModel37 0x00A5D870 keeps this in ecx for the call (loads the lods into edx);
+    // model is AnimModelLods::currentModel ([lods+4]), whose slot 37 (+0x94) it calls
+    void CallModelSlot37(Graphics::IBaseObject* model, int arg);
     void EraseSharedTreeClipCache(void* result);                                 // 0x00A61FC0
     void FadeInTreeIfSilent(void* tree, float blend);                            // 0x00A5F250
     void* FindBlendCurve(int idA, int idB, void* treeA, void* treeB);            // 0x00A5F350
     void* FindTreeNameForClip(const ECBase::ECString* clipName);                 // 0x00A5E730
-    static void __stdcall FormatModelKey(unsigned int value, void* dest);        // 0x00A5CA20
+    // 0x00A5CA20 (ret 8): a member: LoadModel 0x00A5CF07 and LoadModels 0x00A5CFEF set ecx = this for the call; dest is
+    // their ECString local (constructor 0x004C0D90, destructor 0x004C0DB0) that ECString::Format fills
+    void FormatModelKey(unsigned int value, ECBase::ECString* dest);
     void ForwardAnimatable9C();                                                  // 0x00A5D2B0
     int GetAnimationState(unsigned int animId);                                  // 0x00A5E8A0
     int GetAnimationTime(void* name);                                            // 0x00A5F1E0
@@ -63,7 +67,7 @@ public:
     float GetWeight(void* name, void* treeName);                                 // 0x00A5EFA0
     float GetWeightById(int animId, void* treeName);                             // 0x00A5F810
     bool HasAnimationById(unsigned int id, void* arg);                           // 0x00A5D920
-    bool HasAnimationByName(void* name, void* treeName);                         // 0x00A5CB50
+    bool IsAnimationLoaded(void* name, void* treeName);                          // 0x00A5CB50 (library name; was HasAnimationByName)
     bool HasAnyLodSlot();                                                        // 0x00A5CB20
     bool HasSceneInstance();                                                     // 0x00A5C830
     bool HasVoice();                                                             // 0x00A5C9D0
@@ -147,7 +151,7 @@ public:
     char pad_11[3];
     Graphics::ISceneInstance* sceneInstance;     // +0x14
     AnimModelLods* modelLods;                   // +0x18
-    char pad_1C[0x28 - 0x1C];                   // +0x1C unproven
+    Vector3 tintColor;                          // +0x1C: OnModelActivated 0x00A5D6FE passes its address to SetTintColor (slot 9); the constructor 0x00A60B50 copies Vector3::Zero into it
     Math::VectorUA4f color;                     // +0x28
     WStringMap<void*> treeRecords;              // +0x38
     ECBase::ECDynArray<ECBase::ECString> treeNames;  // +0x64
@@ -166,8 +170,10 @@ public:
     int currentLodLevel;                        // +0x154
     unsigned int requestedLodMask;              // +0x158
     unsigned int unavailableLevels;             // +0x15C
-    void* modelActivatedCallback;               // +0x160
-    void* modelActivatedCallbackArg;            // +0x164
+    // +0x160: OnModelActivated 0x00A5D6A7 calls it __cdecl with (+0x164, its state argument) (add esp,8); CCCreature::SetAppearance
+    // 0x006C1400 stores its callback and the creature's object id there
+    void (__cdecl* modelActivatedCallback)(unsigned int arg, int state);
+    unsigned int modelActivatedCallbackArg;     // +0x164
     ECBase::ECDynArray<ECBase::ECString> lodModelNames[4];  // +0x168
     bool voiceAtListener;                       // +0x1A8
     char pad_1A9[3];

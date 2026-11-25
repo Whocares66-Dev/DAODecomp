@@ -7,6 +7,7 @@ class EffectMatcher { public:
  typedef bool (*Fn)(void*);
  static bool __stdcall DurationTypeIs(CGameEffect*, int);
  static bool __stdcall IdIs(CGameEffect*, int);
+ static bool __stdcall CreatorIs(CGameEffect*, int);  // 0x006517D0: ret 8, compares the effect's +0x40 with the argument
  static bool IsSync(void*); static int TypeIs(void*, int); static void EngineFlagIs(); static void InvalidWordIs(); static void AbilityIs();
  static bool __stdcall VfxIs(CGameEffect*, int);
  void* fn; int arg; bool flag;

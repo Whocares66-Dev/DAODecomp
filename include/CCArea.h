@@ -50,7 +50,7 @@ struct PooledVfx {
 class QuerySphere;
 class Resources;
 class Room;
-class Visitor;
+class IRoomLayout;
 class KDCreatureBranch;
 class ECStackInt;
 template<class T> class ECStack;
@@ -120,7 +120,7 @@ public:
     // out pointer and the float pushed, ecx = this)
     int FindObjectIndexByX(unsigned int* outIndex, float x);  // 0x0067CD00
     void* FindNearestNamedEntry(void* name, float* position);  // 0x0067CDD0
-    int GetAreasOfEffectAffecting(const Math::Vector4f& position, std::vector<unsigned int>& outIds);  // 0x0073EFE0
+    int GetAreasOfEffectAffecting(const Math::Vector4f& position, ECBase::ECDynArray<unsigned int>& outIds);  // 0x0073EFE0: outIds is the this of ECDynArray<unsigned int>::VectorContains 0x008663A0 (0x0073F033)
     void GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::vector<void*>* outDoors);  // 0x00685100
     int GetFirstObjectId(unsigned int* outId);  // 0x0067CC00
     float GetGridCellSize();  // 0x0073DE50
@@ -182,7 +182,9 @@ public:
     void RestorePreviousActive();  // 0x00707020
     void ResumeAfterCutscene();  // 0x0067CAD0
     int RoomAt(void* point);  // 0x0067B3A0
-    bool RoomsConnectedForSight(Visitor* visitor, unsigned int roomId);  // 0x00687EC0
+    // 0x00687EC0: its first argument is a room (it calls slot 21, IRoomLayout::CanSeeRoom, on it; RoomsSeen passes
+    // GetRoomById's result)
+    bool RoomsConnectedForSight(IRoomLayout* room, unsigned int roomId);
     void RoomsSeen(ECBase::ECDynArray<int>* param_1);  // 0x006886F0
     void RunAreaEventScript(void* event);  // 0x0067D6D0
     void RunEventScript(CScriptEvent* event, void* script);  // 0x0067BFB0
@@ -211,7 +213,8 @@ public:
     unsigned char reverbStack[0xC];  // +0x12C (an ECStack<int>, type not declared yet)
     unsigned char unk138[0x48];
     ECBase::ECString tag;  // +0x180
-    unsigned char unk19C[0x34];
+    unsigned char unk19C[0x24];
+    ECBase::ECDynArray<unsigned int> triggerAndAreaOfEffectIds;  // +0x1C0 (structs.csv): GetAreasOfEffectAffecting 0x0073EFE0 walks +0x1C4..+0x1C8, CCTrigger::SetLocation pushes at 0x0079B710
     // the creature pools by template name: AddPooledObject 0x00687360 calls hash_map<std::wstring,?>::count 0x005066E0,
     // StringMap<?>::Insert 0x005CB460 and FindOrDefault 0x00680000 on this+0x1D0 and appends to the 0x10-byte
     // ECDynArray<unsigned int> it finds (FindOrAppend 0x0076B540); 0x48 bytes up to teamMaps
@@ -249,7 +252,9 @@ public:
     ECBase::ECString musicPreset;  // +0x440 (SetSoundsAndMusicActive 0x0067C160 passes it to MusicController::SetTheme(ECString&) 0x005BB510)
     unsigned char sceneActive;  // +0x45C
     unsigned char unk45D[0x3];
-    ECBase::ECDynArray<int> roomsViewed;  // +0x460
+    // +0x460: unsigned ids: CCArea::RoomsSeen 0x006888D0 passes it the address of an element of its found list, whose
+    // out-of-range element is ECDynArray<unsigned int>::s_default (0x00C313C0)
+    ECBase::ECDynArray<unsigned int> roomsViewed;
     ECBase::ECDynArray<int> visitedRoomIds;  // +0x470
     SmartData::Attribute<ECBase::ECString> resRefAttribute;  // +0x480
     SmartData::Attribute<ECBase::ECString> nameAttribute;  // +0x4A8

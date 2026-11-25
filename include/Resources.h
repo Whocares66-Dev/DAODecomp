@@ -10,7 +10,7 @@
 #include "Resource.h"
 namespace ECResMan {
  class ResMan { public:
-  void LoadRim(ECBase::ECString*, bool, int, int, int, int, int);
+  bool LoadRim(ECBase::ECString*, bool, int, int, int, int, int);  // 0x004C8550; bool: EC::ChunkManager::LoadLayoutChunk tests al (0x005C83A7)
   int GetRimLoadState(ECBase::ECString*);
   void ReleaseResource(void*);
   void* FindResource(void*, void*, int, bool);

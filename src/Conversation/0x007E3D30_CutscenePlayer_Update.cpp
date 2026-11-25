@@ -10,11 +10,7 @@
 #include "Quaternion.h"
 #include "Stub.h"
 class CProjectileManager;
-namespace LayoutDeclarations { namespace Math { using ::Math::Vector4f; } }
-namespace LayoutDeclarations {
-#include "IAreaLayout.h"
-}
-using LayoutDeclarations::IAreaLayout;
+#include "EC/ChunkManager.h"
 // The scene header carries alternate declarations for these support types.
 #define EclipseUmbraScene SceneUmbraBase
 #include "Graphics/ISceneInstance.h"
@@ -25,7 +21,6 @@ using LayoutDeclarations::IAreaLayout;
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace EC { class ChunkManager : public IAreaLayout { public: char padLayout[0x560 - (offsetof(IAreaLayout, p4a4) + sizeof(int))]; bool useViewers; char pad561[0x1f]; bool unk580; void Update(); }; }
 class CCArea { public: int pad0[0x658/4]; EC::ChunkManager* chunkManager; __forceinline EC::ChunkManager* GetChunkManager() { return chunkManager; } void SuspendForCutscene(int); void UpdateLayout(); };
 namespace Renderer { class EclipseUmbraScene : public SceneUmbraBase { public: void BuildSceneDatabase(); }; }
 class IGUISystem { public:
@@ -235,7 +230,7 @@ bool CutscenePlayer::Update(float dt) {
   if(!AreResourcesLoaded()) break;
   MoveHenchmanActorsToEnd(); MoveCrustActorsToEnd(); state=1;
  case 1: {
-  if(area && area->chunkManager) { area->chunkManager->useViewers=false; area->GetChunkManager()->unk580=true; }
+  if(area && area->chunkManager) { area->chunkManager->useViewers=false; area->GetChunkManager()->f580=true; }
   for(unsigned i=0; i<actors.size(); ++i) {
    if(!actors[i]->GetBindRecord() && actors[i]->Bind() && yieldWhileBinding && !flag) { if(showLoadingScene && g_clientExoApp) { g_clientExoApp->guiSystem->Show(0x21); _ReadWriteBarrier(); } return true; }
   }

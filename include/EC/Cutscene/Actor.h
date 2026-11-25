@@ -19,6 +19,7 @@
 #include "EC/Cutscene/ActorMember168.h"
 
 class AnimBase;
+class CCCreature;
 namespace FacialAnimation { class FacialAnimationPlayer; }
 namespace Graphics { class IBaseObject; }
 
@@ -88,7 +89,7 @@ public:
     void* GetFacialAnimationPlayer();  // 0x007CE3A0
     float GetHeight();  // 0x007CE5E0
     void* GetLookAt();  // 0x007CF730
-    void* GetMappedCreature();  // 0x007CDD10
+    CCCreature* GetMappedCreature();  // 0x007CDD10: CClientExoApp::GetCreatureById 0x005D58C0's result
     void* GetModelComponents();  // 0x007CD270
     void* GetModelHandle();  // 0x007D0640
     void GetModelPlacement(float* position, float* rotation, float* third, bool resetFirst);  // 0x007D07A0
@@ -155,7 +156,7 @@ public:
     char clipTravelPosition[16];  // +0x130
     char clipTravelOrientation[16];  // +0x140
     CutscenePlayer* player;  // +0x150
-    void* model;  // +0x154
+    Graphics::IBaseObject* model;  // +0x154: ResetModelAnimation 0x007CE600 calls its slot 19 (+0x4C, AsAnimatable) and that IAnimatable's slot 39 (+0x9C)
     LookAt* lookAt;  // +0x158
     char hasHeadtrackingAction;  // +0x15C
     char headtrackingCacheValid;  // +0x15D

@@ -15,6 +15,9 @@ public:
     void Resize(unsigned int count);
 
     T* Data() const { return static_cast<T*>(data); }
+    // The data word through the folded out-of-line getter 0x004621C0 (Stub::GetDword_0x0, mov eax,[ecx]):
+    // IAreaLayout::FindRoomById 0x005C8C5E calls it on the rooms.
+    T* GetData();
     unsigned int Size() const { return count; }
     // The element, or the static default past the end, as owners read it inline (~AttackRecordList 0x00697150 and
     // AttackRecordList::Get 0x00697220 take &s_default, FixedArray<AttackRecord*>::s_default 0x00C35340).

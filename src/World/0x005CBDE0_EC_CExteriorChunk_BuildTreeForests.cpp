@@ -85,7 +85,7 @@ public:
 // FUNCTION: 0x005CBDE0
 void EC::CExteriorChunk::BuildTreeForests(void* chunkManager)
 {
-    ChunkManager* mgr = (ChunkManager*)chunkManager;
+    ::ChunkManager* mgr = (::ChunkManager*)chunkManager;
     if ((flags0E0 & 1) == 0) {
         SpeedTree* tree = mgr->speedTree;
         if (tree != 0) {

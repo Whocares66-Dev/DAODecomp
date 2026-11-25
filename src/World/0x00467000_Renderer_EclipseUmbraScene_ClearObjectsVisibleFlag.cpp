@@ -1,16 +1,7 @@
+#include "ECBase/ECList.h"
 #include "Stub.h"
-namespace std {
-template<class A, class B> struct pair {
-    pair();
-    int unk0, unk4, unk8;
-};
-}
-namespace ECBase {
-template<class T> class ECList {
-public:
-    int* GetNext_0xC(void* iter);
-};
-}
+// the cursor's constructor is out of line in the exe (0x005389F0, folded)
+template<> std::pair<std::list<void*>::iterator, bool>::pair();
 namespace Renderer {
 class EclipseUmbraScene {
 public:
@@ -18,7 +9,7 @@ public:
     int pad0[3];
     void* unk10;
     void ClearObjectVisibleFlag(void* object);
-    __forceinline void ClearList(ECBase::ECList<void*>* list, std::pair<int*, bool>* it, int* node) {
+    __forceinline void ClearList(ECBase::ECList<void*>* list, ECBase::ECList<void*>::Cursor* it, void** node) {
         for (;;) {
             if (!*node) return;
             ClearObjectVisibleFlag((char*)*node + 8);
@@ -32,8 +23,8 @@ public:
 // FUNCTION: 0x00467000
 void Renderer::EclipseUmbraScene::ClearObjectsVisibleFlag()
 {
-    ECBase::ECList<void*>* list = ((ECBase::ECList<void*>*)(((Stub*)unk10)->GetAddress_0x90()));
-    std::pair<int*, bool> it;
-    int* node = ((int*)(((Stub*)list)->ListFrontOrDefault(&it)));
-    ClearList(list,&it,node);
+    ECBase::ECList<void*>* list = (ECBase::ECList<void*>*)((Stub*)unk10)->GetAddress_0x90();
+    ECBase::ECList<void*>::Cursor it;
+    void** node = list->GetFirst(&it);
+    ClearList(list, &it, node);
 }

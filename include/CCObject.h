@@ -23,7 +23,6 @@ class EffectList;
 class CRoom;
 class CurrentActionQueue;
 class EventListenerEntry;
-class CCommand;
 namespace Gff4 { class Template; }
 class CCCreature;
 class CCArea;
@@ -69,7 +68,7 @@ public:
     virtual void RemoveVisualEffects();
     virtual void vf90();
     virtual bool ShouldShowInteractiveEffect();
-    virtual unsigned char MeleeRingSpot(int a, float *out, int c, int d, int e);
+    virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f* out, float space, bool claim, int flag);
     virtual float PersonalSpace();
     virtual CCArea* GetArea();                                     // slot 40, 0x00695CD0
     CCArea* Area();                                                // 0x00695180: the area object for areaId (non-virtual)

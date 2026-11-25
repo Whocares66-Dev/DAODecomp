@@ -80,7 +80,8 @@ public:
     void* ReadFieldVOID(void* structRef, void* buffer, unsigned int bufferSize, char* label, int* success, void* defaultValue);  // 0x00A374F0
     unsigned short ReadFieldWORD(unsigned int* structHandle, char* label, int* success, unsigned short defaultValue);  // 0x00A36F00
     int WriteFieldBYTE(void* structRef, unsigned char value, char* label);  // 0x00A377A0
-    int WriteFieldCExoString(void* structRef, const std::wstring& value, char* label);  // 0x00A379D0
+    // 0x00A379D0: the value is an ECString (its size at +0x14 and ToNarrow 0x004C3AE0 are read)
+    int WriteFieldCExoString(void* structRef, const ECBase::ECString& value, char* label);
     int WriteFieldDWORD(void* structRef, unsigned int value, const char* label);  // 0x00A37880
     int WriteFieldFLOAT(void* structRef, float value, const char* label);  // 0x00A37960
     int WriteFieldINT(void* structRef, int value, char* label);  // 0x00A378F0

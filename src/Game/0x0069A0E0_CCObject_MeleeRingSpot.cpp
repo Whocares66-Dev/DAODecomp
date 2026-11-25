@@ -5,9 +5,9 @@
 #include "CCObject.h"
 
 // FUNCTION: 0x0069A0E0
-unsigned char CCObject::MeleeRingSpot(int a, float* out, int c, int d, int e)
+unsigned char CCObject::MeleeRingSpot(unsigned int attackerId, Math::Vector4f* out, float space, bool claim, int flag)
 {
     __m128 v = *(__m128*)&position;
-    *(__m128*)out = v;
+    out->v = v;
     return 1;
 }

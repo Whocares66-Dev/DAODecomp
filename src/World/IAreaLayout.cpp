@@ -1,4 +1,15 @@
 #include "../../include/IAreaLayout.h"
+#include "../../include/Graphics/ISceneInstance.h"
+#include "../../include/Physics/IPhysicsScene.h"
+#include "../../include/Math/CollisionOutputParameter.h"
+
+// The rooms' element, or the static default past the end, as the layout's members read it inline (the address
+// library's ECBase::ECStaticArray<IRoomLayout*>::s_default 0x00C326EC)
+__forceinline IRoomLayout** RoomSlot(FixedArray<IRoomLayout*>& rooms, unsigned int i)
+{
+    if (i >= rooms.count) return &ECBase::ECStaticArray<IRoomLayout*>::s_default;
+    return rooms.Data() + i;
+}
 
 // From src/World/0x005C81D0_IAreaLayout_UnloadRooms.cpp
 // FUNCTION: 0x005C81D0
@@ -8,9 +19,9 @@ void IAreaLayout::UnloadRooms()
     int count = (int)GetRoomCount();
     if (count > 0) {
         do {
-            IRoomLayout* room = (IRoomLayout*)GetRoomAtIndex(index);
+            IRoomLayout* room = GetRoomAtIndex(index);
             if (room != 0)
-                room->vf20(this, 1);
+                room->Unload(this, 1);
             index = index + 1;
             count = (int)GetRoomCount();
         } while (index < count);
@@ -26,9 +37,9 @@ int IAreaLayout::CountPendingRooms()
     int n = (int)GetRoomCount();
     if (n > 0) {
         do {
-            IRoomLayout* room = (IRoomLayout*)GetRoomAtIndex(index);
+            IRoomLayout* room = GetRoomAtIndex(index);
             if (room != 0) {
-                if (room->vf74())
+                if (room->IsLoadPending())
                     count = count + 1;
             }
             index = index + 1;
@@ -43,7 +54,7 @@ int IAreaLayout::CountPendingRooms()
 void* IAreaLayout::FindRoomById(int id)
 {
     unsigned int count = rooms.count;
-    IRoomLayout** table = rooms.GetItems();
+    IRoomLayout** table = rooms.GetData();
     unsigned int i;
     for (i = 0; i < count; ++i) {
         if (table[i] != 0 && table[i]->roomId == id)
@@ -54,7 +65,13 @@ void* IAreaLayout::FindRoomById(int id)
 
 // From src/World/0x005C9C10_IAreaLayout_IAreaLayout.cpp
 // FUNCTION: 0x005C9C10
-IAreaLayout::IAreaLayout() : f50(0),f54(0),f58(0),f60(0),f64(0),f68(0),b74(1),i78(0),i7c(0),i80(0),i84(0),f90(0),f94(0),f98(0),f9c(1),ia0(0),fa8(0),fac((ia4=0,0)),fb0(0),sunlightColor(Math::PointUA4f::GetOrigin()),sunlightCharacterColor(Math::PointUA4f::GetOrigin()),fe0(0),fe4(0),fe8(1),bf0(0),f100(1),f104(1),f108(1),f110(500),f114(0.1f),f118(0),liveAtm(0),areaAtm(0),rooms(0),rbm45c(EC::RoomBounds()),p4a0(0),p4a4(0) {}
+IAreaLayout::IAreaLayout()
+    : v50(0, 0, 0), v60(0, 0, 0), b74(1), i78(0), layoutType(0), arr80(0), i84(0), v90(0, 0, 0, 1), ia0(0), ia4(0), fa8(0), fac(0), fb0(0),
+      sunlightColor(Math::PointUA4f::GetOrigin()), sunlightCharacterColor(Math::PointUA4f::GetOrigin()),
+      sunlightDirection(0, 0, 1), bf0(0), v100(1, 1, 1), v110(500, 0.1f, 0), liveAtmosphere(0), areaAtmosphere(0),
+      rooms(0), roomBounds(EC::RoomBounds()), p4a0(0), p4a4(0)
+{
+}
 
 // From src/World/0x005C9EB0_IAreaLayout_GetRoomCount.cpp
 // FUNCTION: 0x005C9EB0
@@ -93,8 +110,8 @@ void IAreaLayout::Clear()
 IRoomLayout* IAreaLayout::GetRoomAtIndex(int index)
 {
     IRoomLayout* result = 0;
-    if (index < (int)rooms.size())
-        result = rooms[index];
+    if (index < (int)rooms.count)
+        result = *RoomSlot(rooms, index);
     return result;
 }
 
@@ -106,18 +123,8 @@ void* IAreaLayout::GetRoomById(int id)
     unsigned int i = 0;
     if (count > 0) {
         do {
-            IRoomLayout** p;
-            if (i >= count)
-                p = &ECBase::ECStaticArray<IRoomLayout*>::s_default;
-            else
-                p = rooms + i;
-            if (*p != 0) {
-                IRoomLayout** q;
-                if (i >= count)
-                    q = &ECBase::ECStaticArray<IRoomLayout*>::s_default;
-                else
-                    q = rooms + i;
-                if ((*q)->roomId == id)
+            if (*RoomSlot(rooms, i) != 0) {
+                if ((*RoomSlot(rooms, i))->roomId == id)
                     goto found;
             }
             i = i + 1;
@@ -125,39 +132,44 @@ void* IAreaLayout::GetRoomById(int id)
     }
     return 0;
 found:
-    IRoomLayout** r;
-    if (i >= count)
-        r = &ECBase::ECStaticArray<IRoomLayout*>::s_default;
-    else
-        r = rooms + i;
-    return *r;
+    return *RoomSlot(rooms, i);
 }
+
+// The out-of-range hit of a raycast's result array (0x00BF9CB0; read inline, like ECDynArray's default)
+extern Math::CollisionOutputParameter g_collisionOutputParameter;
+__forceinline Math::CollisionOutputParameter& HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter>& hits, unsigned int i)
+{
+    if (i < hits.InlineSize()) return hits.CheckedAt(i);
+    return g_collisionOutputParameter;
+}
+// out of line in the exe (0x005B8190)
+template<> std::vector<Math::CollisionOutputParameter>::~vector();
 
 // From src/World/0x005D1E00_IAreaLayout_RoomAt.cpp
 // FUNCTION: 0x005D1E00
-void* IAreaLayout::RoomAt(Graphics::ISceneInstance* scene, Math::Vec3* point)
+void* IAreaLayout::RoomAt(Graphics::ISceneInstance* scene, const Math::Vector4f* point)
 {
     void* room = 0;
     if (scene != 0) {
-        Physics::IPhysicsScene* ps = scene->GetPhysicsScene(0);
+        Physics::IPhysicsScene* ps = static_cast<Physics::IPhysicsScene*>(scene->GetPhysicsScene(0));
         if (ps != 0) {
             float tz = point->z;
             float ty = point->y;
-            Math::Vec4 origin;
+            Math::Vector4f origin;
             origin.x = point->x;
             origin.y = ty;
             origin.z = tz + 2.0;
-            Math::Vec4 dir;
+            Math::Vector4f dir;
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = -1.0f;
-            std::vector<Math::CollisionOutputParameter> results(0);
-            ps->RaycastAllRay(&results, &origin, &dir, 0x20, 0);
-            if (results.size() != 0) {
-                for (unsigned i = 0; i < results.size(); ++i) {
-                    int id = results[i].GetId();
+            ECBase::ECDynArray<Math::CollisionOutputParameter> results(0);
+            ps->RaycastAllRay(&results, &origin.x, &dir.x, 0x20, 0);
+            if (results.InlineSize() != 0) {
+                for (unsigned i = 0; i < results.InlineSize(); ++i) {
+                    int id = HitAt(results, i).GetId();
                     if (id != -1) {
-                        if (!results[i].IsFlag()) {
+                        if (!HitAt(results, i).IsFlag()) {
                             room = GetRoomById(id);
                             if (room) return room;
                         }

@@ -1,87 +1,66 @@
 // Candidate for 0x006ADE40 CCCreature::TurnToAngle.
+#include <utility>
+#include "CCCreature.h"
+#include "CurrentActionQueue.h"
+#include "Command.h"
+#include "SubAction.h"
 #include "Math/Vector4f.h"
 #include <dao_x87.h>
-
-struct Iterator { int a, b; };
-namespace std {
-template<class A, class B> struct pair { pair(); A first; B second; };
-}
-
 #include "CDataArrays.h"
 
-
-#include "Stub.h"
-
-namespace ECBase {
-class ECList {
-public:
-    void* GetNext_0xC(void* it);
-};
-}
-
-class CCCreature {
-public:
-    int pad0[0x2dc / 4];
-    void* ptr2dc;
-    void TurnToAngle(float angle);
-    int QueueTurnCommand(float angle);
-};
+// The cursor's constructor is a function of its own in the exe (0x005389F0), called out of line.
+template<> std::pair<std::list<SubAction*>::iterator, bool>::pair();
+template<> std::pair<std::list<Command*>::iterator, bool>::pair();
 
 // FUNCTION: 0x006ADE40
 void CCCreature::TurnToAngle(float angle)
 {
-
     float rad = (float)(-angle * 0.017453279346227646);
     float s, c;
     DAO_SinCos(rad, &s, &c);
     Math::Vector4f v(s, c, 0.0f);
 
-    char* obj = (char*)ptr2dc;
-    char* node = *(char**)obj;
-    if (node != 0 && node[2] == 0x29)
+    Command* node = currentActionQueue->command;
+    if (node != 0 && node->type == 0x29)
     {
-        Stub* list = (Stub*)(obj + 0xc);
-        std::pair<Iterator, unsigned char> pr;
-        void* it = list->ListFrontOrDefault(&pr);
-        node = *(char**)it;
+        ECBase::ECList<SubAction*>* list = &currentActionQueue->subActions;
+        ECBase::ECList<SubAction*>::Cursor pr;
+        SubAction** it = list->GetFirst(&pr);
+        SubAction* sub = *it;
         while (pr.second == 1)
         {
-            if (node != 0 && *(int*)node == 0x28)
+            if (sub != 0 && sub->type == 0x28)
             {
-                CDataArrays* d = *(CDataArrays**)(node + 0x1c);
+                CDataArrays* d = sub->data;
                 if (d != 0)
                 {
                     d->SetVector(0, &v);
                     return;
                 }
             }
-            it = ((ECBase::ECList*)list)->GetNext_0xC(&pr);
-            node = *(char**)it;
+            it = list->GetNext_0xC(&pr);
+            sub = *it;
         }
     }
     else
     {
-        std::pair<Iterator, unsigned char> pr;
-        void* it = ((Stub*)((char*)this + 0x2cc))->ListFrontOrDefault(&pr);
-        node = *(char**)it;
+        ECBase::ECList<Command*>::Cursor pr;
+        Command** it = commandQueue.GetFirst(&pr);
+        node = *it;
         while (pr.second)
         {
-            if (node != 0 && node[2] == 0x29)
+            if (node != 0 && node->type == 0x29)
             {
-                CDataArrays* d = *(CDataArrays**)(node + 4);
+                CDataArrays* d = node->data;
                 if (d != 0)
                 {
                     d->SetVector(0, &v);
                     return;
                 }
             }
-            it = ((ECBase::ECList*)((char*)this + 0x2cc))->GetNext_0xC(&pr);
-            node = *(char**)it;
+            it = commandQueue.GetNext_0xC(&pr);
+            node = *it;
         }
     }
     QueueTurnCommand(angle);
 }
-
-
-
-
