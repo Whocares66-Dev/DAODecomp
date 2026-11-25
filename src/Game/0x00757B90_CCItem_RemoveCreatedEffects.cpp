@@ -1,11 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "CGameObject.h"
-// Supplement the header's matcher declarations with the predicate used here.
-// This adds only a static member declaration; the verified layout is unchanged.
-#define AbilityIs() AbilityIs(); static bool CreatorIs(void* e)
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
-#undef AbilityIs
 
 class CCItem;
 class CClientExoApp {

@@ -120,7 +120,7 @@ public:
     // out pointer and the float pushed, ecx = this)
     int FindObjectIndexByX(unsigned int* outIndex, float x);  // 0x0067CD00
     void* FindNearestNamedEntry(void* name, float* position);  // 0x0067CDD0
-    int GetAreasOfEffectAffecting(const Math::Vector4f& position, std::vector<unsigned int>& outIds);  // 0x0073EFE0
+    int GetAreasOfEffectAffecting(const Math::Vector4f& position, ECBase::ECDynArray<unsigned int>& outIds);  // 0x0073EFE0: outIds is the this of ECDynArray<unsigned int>::VectorContains 0x008663A0 (0x0073F033)
     void GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::vector<void*>* outDoors);  // 0x00685100
     int GetFirstObjectId(unsigned int* outId);  // 0x0067CC00
     float GetGridCellSize();  // 0x0073DE50
@@ -211,7 +211,8 @@ public:
     unsigned char reverbStack[0xC];  // +0x12C (an ECStack<int>, type not declared yet)
     unsigned char unk138[0x48];
     ECBase::ECString tag;  // +0x180
-    unsigned char unk19C[0x34];
+    unsigned char unk19C[0x24];
+    ECBase::ECDynArray<unsigned int> triggerAndAreaOfEffectIds;  // +0x1C0 (structs.csv): GetAreasOfEffectAffecting 0x0073EFE0 walks +0x1C4..+0x1C8, CCTrigger::SetLocation pushes at 0x0079B710
     // the creature pools by template name: AddPooledObject 0x00687360 calls hash_map<std::wstring,?>::count 0x005066E0,
     // StringMap<?>::Insert 0x005CB460 and FindOrDefault 0x00680000 on this+0x1D0 and appends to the 0x10-byte
     // ECDynArray<unsigned int> it finds (FindOrAppend 0x0076B540); 0x48 bytes up to teamMaps

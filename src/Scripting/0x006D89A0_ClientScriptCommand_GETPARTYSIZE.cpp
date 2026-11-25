@@ -1,21 +1,7 @@
+#include "CCParty.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-class CCParty {
-public:
-    int pad0[0x238 / 4];
-    unsigned* firstId;
-    unsigned* lastId;
-};
-
 #include "CClientExoApp.h"
-
-
-
-
-
-
 
 // FUNCTION: 0x006D89A0
 int ClientScriptCommand::GETPARTYSIZE(int commandId, int argumentCount)
@@ -23,11 +9,7 @@ int ClientScriptCommand::GETPARTYSIZE(int commandId, int argumentCount)
     int count = 0;
     CCParty* party = g_clientExoApp->GetParty();
     if (party != 0) {
-        int n;
-        if (party->firstId == 0)
-            n = 0;
-        else
-            n = ((int)party->lastId - (int)party->firstId) >> 2;
+        int n = party->activePartyIds.InlineSize();
         count = n;
     }
     int r = g_VirtualMachine->StackPushInteger(count);

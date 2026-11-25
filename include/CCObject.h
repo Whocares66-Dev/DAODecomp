@@ -23,7 +23,6 @@ class EffectList;
 class CRoom;
 class CurrentActionQueue;
 class EventListenerEntry;
-class CCommand;
 namespace Gff4 { class Template; }
 class CCCreature;
 class CCArea;

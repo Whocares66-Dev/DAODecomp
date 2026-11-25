@@ -1,22 +1,17 @@
-#include <windows.h>
 #include <string.h>
-
 #include "Multithreading/ScopedLock.h"
-#include "Graphics/IMoviePlayer.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Renderer/MoviePlayerInternal.h"
 
-namespace D3DDriver { class D3DSwapChain; }
+// Graphics::GetDirectDriver 0x005278B0: Graphics.h declares it returning void*, which conflicts with GraphicsDriver.h
+namespace Graphics { GraphicsDriver* GetDirectDriver(); }
 
-namespace Graphics {
-class GraphicsDriver;
-GraphicsDriver* GetSubmitDriver();
-GraphicsDriver* GetDirectDriver();
-}
-
+// BinkVideo (no header declares it yet)
 namespace BinkVideo {
-void DestroyPlaneTextures(Graphics::GraphicsDriver* driver, int frameBuffers);
-void ReleaseDrawResources(Graphics::GraphicsDriver* driver);
-void CreateDrawResources(Graphics::GraphicsDriver* driver, unsigned int width, unsigned int height);
-int CreatePlaneTextures(Graphics::GraphicsDriver* driver, void* frameBuffers);
+void DestroyPlaneTextures(Graphics::GraphicsDriver* driver, void* frameBuffers);  // 0x004D68D0
+void ReleaseDrawResources(Graphics::GraphicsDriver* driver);                      // 0x004D74F0
+void CreateDrawResources(Graphics::GraphicsDriver* driver, unsigned int width, unsigned int height);  // 0x004D7540
+int CreatePlaneTextures(Graphics::GraphicsDriver* driver, void* frameBuffers);    // 0x004D6960
 }
 
 extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(void* bink, void* info);
@@ -24,50 +19,21 @@ extern "C" __declspec(dllimport) void __stdcall BinkGetSummary(void* bink, void*
 extern "C" __declspec(dllimport) int __stdcall BinkGetKeyFrame(void* bink, int frame, int flags);
 extern "C" __declspec(dllimport) int __stdcall BinkGoto(void* bink, int frame, int flags);
 
-namespace Graphics {
-struct DisplaySettings { int width, height; bool windowed; };
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver();
-    virtual void ToggleFullscreen();
-    virtual bool SetDisplayMode(int* width, int* height, bool windowed);
-    virtual void CreateSwapChain();
-    virtual D3DDriver::D3DSwapChain* CreateDefaultSwapChain(int p) = 0;
-    virtual void DestroySwapChain();
-    virtual DisplaySettings GetDisplaySettings() = 0;
-};
-}
-
-namespace Renderer {
-class MoviePlayerInternal : public Graphics::IMoviePlayer {
-public:
-    Graphics::GraphicsDriver* field4;
-    Multithreading::Mutex mutex;
-    void* binkHandle;
-    int field2C;
-    __forceinline void CreateMovieDrawResources()
-    {
-        BinkVideo::CreateDrawResources(Graphics::GetDirectDriver(), field4->GetDisplaySettings().width, field4->GetDisplaySettings().height);
-    }
-    void OnDeviceReset();
-};
-}
-
 // FUNCTION: 0x004688A0
 void Renderer::MoviePlayerInternal::OnDeviceReset()
 {
     int summary[(0xac - 0x30) / 4];
     Multithreading::ScopedLock lock(&mutex, true);
     if (field4 != 0) {
-        if (field2C != 0) {
-            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), field2C);
+        if (frameBuffers != 0) {
+            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), frameBuffers);
         }
         BinkVideo::ReleaseDrawResources(Graphics::GetSubmitDriver());
-        CreateMovieDrawResources();
-        if (field2C != 0 && binkHandle != 0) {
-            memset((void*)field2C, 0, 0x98);
-            BinkGetFrameBuffersInfo(binkHandle, (void*)(field2C + 0x20));
-            BinkVideo::CreatePlaneTextures(Graphics::GetDirectDriver(), (void*)field2C);
+        BinkVideo::CreateDrawResources(Graphics::GetDirectDriver(), field4->GetDisplaySettings().width, field4->GetDisplaySettings().height);
+        if (frameBuffers != 0 && binkHandle != 0) {
+            memset(frameBuffers, 0, 0x98);
+            BinkGetFrameBuffersInfo(binkHandle, (char*)frameBuffers + 0x20);
+            BinkVideo::CreatePlaneTextures(Graphics::GetDirectDriver(), frameBuffers);
             BinkGetSummary(binkHandle, summary);
             int key = BinkGetKeyFrame(binkHandle, summary[9], 2);
             BinkGoto(binkHandle, key, 0);

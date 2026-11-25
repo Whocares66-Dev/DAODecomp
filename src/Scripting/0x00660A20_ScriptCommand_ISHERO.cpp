@@ -1,20 +1,7 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-class CCObject {
-public:
-    virtual int V0();
-    virtual int V1();
-    virtual int V2();
-    virtual int V3();
-    virtual char* V4();
-};
-
 #include "CClientExoApp.h"
-
-
-
+#include "CCCreature.h"
 
 // FUNCTION: 0x00660A20
 int ScriptCommand::ISHERO(int, int)
@@ -26,9 +13,8 @@ int ScriptCommand::ISHERO(int, int)
     int r = 0;
     obj = g_clientExoApp->GetObjectById(objId);
     if (obj != 0) {
-        if (obj->V4() != 0) {
-            char* p = obj->V4();
-            if (p[0x7d4] == 1)
+        if (obj->GetCreature() != 0) {
+            if (obj->GetCreature()->charType == 1)
                 r = 1;
         }
     }

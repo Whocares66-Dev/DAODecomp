@@ -2,26 +2,8 @@
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
-
-class CCCreature {
-public:
-    ECBase::ECDynArray<unsigned int> ForScript_GetPerceivedCreatureList(int mode);
-};
-
-class CCObject {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual CCCreature* GetBackend();
-};
-
 #include "CClientExoApp.h"
-
-
-
-
+#include "CCCreature.h"
 
 // FUNCTION: 0x00670D40
 int ScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCount)
@@ -35,8 +17,8 @@ int ScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCount)
     ECBase::ECDynArray<unsigned int> list;
     CCObject* obj = g_clientExoApp->GetObjectById(objectId);
     if (obj != 0) {
-        if (obj->GetBackend() != 0) {
-            list = obj->GetBackend()->ForScript_GetPerceivedCreatureList(mode);
+        if (obj->GetCreature() != 0) {
+            list = obj->GetCreature()->ForScript_GetPerceivedCreatureList(mode);
         }
     }
     ScriptArray* arr = new ScriptArray(&list);
@@ -45,4 +27,3 @@ int ScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCount)
     delete arr;
     return 0;
 }
-

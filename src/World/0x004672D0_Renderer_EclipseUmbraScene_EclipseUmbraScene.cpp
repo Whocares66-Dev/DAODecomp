@@ -1,4 +1,3 @@
-#include <windows.h>
 
 namespace Umbra {
 class ReferenceCount {
@@ -7,14 +6,8 @@ public:
 };
 }
 
-namespace std {
-template <class T>
-struct vector {
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
+#include <vector>
+template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 
 namespace Renderer {
 

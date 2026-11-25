@@ -249,7 +249,7 @@ public:
     void ForScript_ClearPerceptionList();  // 0x006B8D20
     void ForScript_EnableWeaponTrail(bool enable);  // 0x006A01B0: ENABLEWEAPONTRAIL pushes setne cl unextended (0x0065E47D); the body stores the low byte at +0xB6D
     void ForScript_EndHeartbeat();  // 0x0069F460
-    std::vector<void*> ForScript_GetPerceivedCreatureList(int mode);  // 0x006B3330
+    ECBase::ECDynArray<unsigned int> ForScript_GetPerceivedCreatureList(int mode);  // 0x006B3330: object ids (0x00670D40 passes the result to ScriptArray(const ObjectArray*) 0x00A2E490)
     void ForScript_InitHeartbeat(float interval);  // 0x0069F440
     void ForScript_InteractWithObject(int a1, bool a2, int a3, int a4, int a5, bool a6, bool a7);  // 0x006A9390 (a6 is stored to field_C80 as passed, no normalising)
     unsigned int ForScript_IsConjuring();  // 0x0073C7B0

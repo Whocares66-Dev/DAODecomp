@@ -86,8 +86,9 @@ struct GFxTexture9Grid
     Float scaleMultiplier,
     UInt fillStyleIdx);
 
+    // 0x009D4E40: three stack arguments (ret 0xC); GFxMeshSet::Display 0x009D33E0 passes its matrix
     void Display(GFxDisplayContext &context,
-    const GFxFillStyle& style) const;
+    const GFxFillStyle& style, const GRenderer::Matrix& mat);
 
     void TransformPoint(UInt idx,
     const GMatrix2D& imageMatrix,
@@ -95,9 +96,11 @@ struct GFxTexture9Grid
     Float scaleMultiplier, const GRectF& clipRect,
     Float x, Float y);
 
+    // The game's layout (0x150 bytes): Display 0x009D4E40 passes +0x4 to GRenderer::DrawBitmaps as the bitmap list
+    // and +0x148 as its size and count; GFxMeshSet::Display 0x009D33E0 reads the fill style index at +0x14C.
     Float ScaleMultiplierInv;
-    SInt16 GridPoints[9*4*2];
-    GMatrix2D TextureMatrices[9];
+    GRenderer::BitmapDesc Bitmaps[9];
+    UInt NumBitmaps;
     UInt FillStyleIdx;
 };
 
