@@ -1,18 +1,4 @@
-namespace Renderer {
-
-struct CommandRing {
-    int pad0[0x600010 / 4];
-    int pendingCommands;
-};
-
-class ThreadedGraphicsDriver {
-public:
-    bool IsInScene();
-    int pad0[2];
-    CommandRing* commandRing;
-};
-
-}
+#include "Renderer/ThreadedGraphicsDriver.h"
 
 // FUNCTION: 0x00A220A0
 bool ::Renderer::ThreadedGraphicsDriver::IsInScene()

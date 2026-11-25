@@ -1,22 +1,9 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
-
-namespace Renderer {
-
-
-
-class ThreadedGraphicsDriver {
-public:
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void PresentSurfaceRect(void* surface, int a, int b, int c, int d, int e);
-};
-
-}
 
 // FUNCTION: 0x00A23410
 void ::Renderer::ThreadedGraphicsDriver::PresentSurfaceRect(void* surface, int a, int b, int c, int d, int e)

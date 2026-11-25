@@ -1,31 +1,12 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 // Candidate for 0x00A235C0 ::Renderer::ThreadedGraphicsDriver::vfunction68.
 
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver() {}
-};
-}
 
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 #include <windows.h>
-
-namespace Renderer {
-
-
-
-class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
-public:
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void vfunction68(void* object);
-};
-
-}
 
 // FUNCTION: 0x00A235C0
 void ::Renderer::ThreadedGraphicsDriver::vfunction68(void* object)
