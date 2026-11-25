@@ -12,21 +12,8 @@ extern unsigned int DAT_00B58E10;
 
 
 
-class CNetLayerWindow {
-public:
-    int unk00;
-    int unk04;
-    int unk08;
-    int unk0C;
-    int pad10[0x194 / 4];
-    unsigned char frame0[0x3c0];
-    unsigned char frame1[0x3c0];
-    unsigned int len0;
-    unsigned int len1;
-    int pad92C[0x24 / 4];
+#include "CNetLayerWindow.h"
 
-    void StartSendTimer();
-};
 
 class CNetLayer : public INetLayer {
 public:
@@ -60,7 +47,7 @@ int CNetLayer::QueueOutgoingMessage(int target, void* data, unsigned int size, u
 {
     static unsigned int s_splitSize = 512;
     unsigned int i = 0;
-    unsigned int* puVar6 = (unsigned int*)&windows[0].unk0C;
+    unsigned int* puVar6 = (unsigned int*)&windows[0].unkC;
     do {
         unsigned int uVar7 = *puVar6;
         if (uVar7 == (unsigned int)target ||

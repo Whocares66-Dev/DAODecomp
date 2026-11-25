@@ -1,3 +1,4 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 // Candidate for 0x00A236C0 ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData.
 
 #include <windows.h>
@@ -6,18 +7,6 @@
 
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
-
-namespace Renderer {
-
-class ThreadedGraphicsDriver {
-public:
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void SetShaderParameterData(void* param, int index, void* data, int size);
-};
-
-}
 
 // FUNCTION: 0x00A236C0
 void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(void* param, int index, void* data, int size)

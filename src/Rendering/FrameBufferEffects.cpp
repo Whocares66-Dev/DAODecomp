@@ -189,7 +189,7 @@ void ::Renderer::FrameBufferEffects::ClearTargets()
         drv->SetRenderTargetTexture(target, 0, 1, 1);
         ::Renderer::ClearColor cc = reinterpret_cast<const FrameBufferResource*>(res)->GetClearColor();
         drv->SetClearColor(cc.r, cc.g, cc.b, cc.a);
-        drv->Clear((void*)res->unk70);
+        drv->Clear((unsigned int)res->unk70);
         target->flags14 &= ~0x100u;
     }
     drv->SetRenderTargetTexture(g_mainRenderTarget, 0, 1, 1);
@@ -425,12 +425,12 @@ void ::Renderer::FrameBufferEffects::Shutdown()
     }
     if (s_fullScreenQuad != 0) {
         Graphics::GraphicsDriver* drv = Graphics::GetSubmitDriver();
-        drv->DestroyBatch(s_fullScreenQuad);
+        drv->DestroyBatch((Graphics::Batch*)s_fullScreenQuad);
         s_fullScreenQuad = 0;
     }
     if (s_fullScreenQuadVertexBuffer != 0) {
         Graphics::GraphicsDriver* drv = Graphics::GetSubmitDriver();
-        drv->DestroyStream(s_fullScreenQuadVertexBuffer);
+        drv->DestroyStream((Graphics::RenderStream*)s_fullScreenQuadVertexBuffer);
         s_fullScreenQuadVertexBuffer = 0;
     }
     g_loadedFrameBufferEffects.DeleteAll();

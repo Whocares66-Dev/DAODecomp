@@ -15,15 +15,8 @@ struct HostWindow {
     unsigned int endpointId;
 };
 
-class CNetLayer {
-public:
-    virtual void* GetHostAddressPortString();
-private:
-    int pad0;
-    CNetLayerInternal* internal;
-    int pad1[(0x43204 - 0xc) / 4];
-    int hostWindowIndex;
-};
+#include "CNetLayer.h"
+
 
 // FUNCTION: 0x00A34FC0
 void* CNetLayer::GetHostAddressPortString()

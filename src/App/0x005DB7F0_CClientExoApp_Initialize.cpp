@@ -82,11 +82,8 @@ class CVirtualMachine {
 extern CVirtualMachine *g_VirtualMachine, *g_pVirtualMachine;
 extern CRules* g_rules;
 extern unsigned g_randomSeed;
-class AIMaster {
-    public:
-    char pad[0xa0];
-    AIMaster();
-};
+#include "AIMaster.h"
+
 class ModuleResourceManager {
     public:
     char pad[0x94];

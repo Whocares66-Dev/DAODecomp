@@ -12,10 +12,8 @@ namespace CAIEvent {
 void RegisterSaveStructs(void* registry);
 }
 
-class AIMaster {
-public:
-    static int DefineSaveStruct(void* gffSchema);
-};
+#include "AIMaster.h"
+
 
 // FUNCTION: 0x0064B4D0
 int AIMaster::DefineSaveStruct(void* gffSchema)

@@ -1,29 +1,12 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 // Candidate for 0x00A233A0 ::Renderer::ThreadedGraphicsDriver::PresentSurface.
 
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver() {}
-};
-}
 
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile* addend);
-
-namespace Renderer {
-
-class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
-public:
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void PresentSurface(void* surface);
-};
-
-}
 
 // FUNCTION: 0x00A233A0
 void ::Renderer::ThreadedGraphicsDriver::PresentSurface(void* surface)

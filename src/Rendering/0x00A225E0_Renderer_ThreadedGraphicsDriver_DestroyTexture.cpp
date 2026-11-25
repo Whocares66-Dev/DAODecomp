@@ -1,3 +1,4 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
@@ -5,37 +6,14 @@ namespace Multithreading {
 unsigned int GetCurrentThreadId();
 }
 
-extern unsigned int g_renderThreadId;
-
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver() {}
-};
-}
-
-namespace Renderer {
-
-class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
-public:
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void DestroyTexture(int handle);
-};
-
-}
-
 // FUNCTION: 0x00A225E0
-void ::Renderer::ThreadedGraphicsDriver::DestroyTexture(int handle)
+void ::Renderer::ThreadedGraphicsDriver::DestroyTexture(void* texture)
 {
     if (Multithreading::GetCurrentThreadId() == g_renderThreadId) {
-        typedef void (__thiscall *SlotFn)(void*, int);
-        SlotFn f = (SlotFn)(*(void***)wrappedDriver)[0x31];
-        f(wrappedDriver, handle);
+        wrappedDriver->DestroyTexture(texture);
         return;
     }
     GraphicsCommandRing* ring = commandRing;
@@ -48,7 +26,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyTexture(int handle)
     *(int*)ring->writeCursor = 0x1e;
     ring->writeCursor = (char*)ring->writeCursor + 4;
     ring = commandRing;
-    *(int*)ring->writeCursor = handle;
+    *(void**)ring->writeCursor = texture;
     ring->writeCursor = (char*)ring->writeCursor + 4;
     InterlockedIncrement((LONG*)&commandRing->pendingCommands);
 }

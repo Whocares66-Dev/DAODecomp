@@ -3,48 +3,8 @@ class CNetLayer;
 extern int DAT_00B588B4;
 extern int DAT_00B58DF4;
 
-class CNetLayerWindow {
-public:
-    int unk0;
-    CNetLayer* layer;
-    int unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-    int unk18;
-    int unk1C;
-    int unk20;
-    int unk24;
-    int unk28;
-    int unk2C;
-    int unk30;
-    int unk34;
-    int unk38;
-    int unk3C;
-    int unk40;
-    int pad44[(0x4c - 0x44) / 4];
-    unsigned int unk4C;
-    int pad50[(0x64 - 0x50) / 4];
-    unsigned short a64[16];
-    unsigned int b84[16];
-    unsigned int bc4[16];
-    unsigned short d104[16];
-    unsigned int e124[16];
-    int pad164[(0x924 - 0x164) / 4];
-    unsigned int unk924;
-    unsigned int unk928;
-    unsigned int unk92C;
-    unsigned int unk930;
-    unsigned int unk934;
-    unsigned int unk938;
-    unsigned int unk93C;
-    unsigned int unk940;
-    unsigned int unk944;
-    void StartSendTimer();
-    void StartAckTimer();
-    void StartIdleTimer();
-    void Reset(void* netLayer);
-};
+#include "CNetLayerWindow.h"
+
 
 // FUNCTION: 0x00A41B90
 void CNetLayerWindow::Reset(void* netLayer)

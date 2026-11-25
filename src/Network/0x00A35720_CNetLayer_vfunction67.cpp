@@ -6,5 +6,5 @@
 // FUNCTION: 0x00A35720
 void CNetLayer::vfunction67(unsigned short value)
 {
-    unk43240 = value;
+    field43240 = value;
 }

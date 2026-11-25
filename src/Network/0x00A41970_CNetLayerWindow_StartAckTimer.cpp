@@ -2,16 +2,8 @@
 
 unsigned int FUN_0041E870();
 
-class CNetLayerWindow {
-public:
-    int pad0[14];
-    unsigned int unk38;
-    int unk3C;
-    int unk40;
-    unsigned int unk44;
-    int unk48;
-    void StartAckTimer();
-};
+#include "CNetLayerWindow.h"
+
 
 // FUNCTION: 0x00A41970
 void CNetLayerWindow::StartAckTimer()

@@ -85,11 +85,8 @@ public:
     unsigned char kind;
 };
 
-class AIMaster {
-public:
-    void ProcessEvent(AIEvent** ev);
-    void DeleteEventData(int type, void* data);
-};
+#include "AIMaster.h"
+
 
 // FUNCTION: 0x0064A8C0
 void AIMaster::ProcessEvent(AIEvent** ev)

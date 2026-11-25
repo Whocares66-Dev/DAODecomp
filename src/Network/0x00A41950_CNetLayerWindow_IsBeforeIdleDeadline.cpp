@@ -1,12 +1,7 @@
 // Candidate for 0x00A41950 CNetLayerWindow::IsBeforeIdleDeadline.
 
-class CNetLayerWindow {
-public:
-    int pad0[23];
-    unsigned int unk5C;
-    int unk60;
-    int IsBeforeIdleDeadline(unsigned int now);
-};
+#include "CNetLayerWindow.h"
+
 
 // FUNCTION: 0x00A41950
 int CNetLayerWindow::IsBeforeIdleDeadline(unsigned int now)
