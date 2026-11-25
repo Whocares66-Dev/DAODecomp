@@ -1,16 +1,7 @@
-// Candidate for 0x0053DCD0 GraphicsStructures::ObjectNodeEmitter::FadeIn. Check: python tools/daocheck.py <this file>
-
-namespace GraphicsStructures {
-
-class ObjectNodeEmitter {
-public:
-    int pad0[0x4f4 / 4];
-    float distanceFade;
-    float distanceFadeDirection;
-    void FadeIn();
-};
-
-}
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/SplatObject.h"
+#include "GraphicsStructures/ParticleVertexPool.h"
 
 // FUNCTION: 0x0053DCD0
 void GraphicsStructures::ObjectNodeEmitter::FadeIn()
