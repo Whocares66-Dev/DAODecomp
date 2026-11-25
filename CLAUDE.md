@@ -27,6 +27,8 @@ A byte-accurate decompilation of Dragon Age: Origins, `DAOrigins.exe` GOG 1.05.1
 | `tools/reach_compare.py` | a branch against master over the whole reach of the headers it changes: every function matched before and not after |
 | `tools/header_gen.py --compare` (`header_compare`, `header_measure`, `header_cv`, `header_spans`) | every declaration measured by VC8 in the units that use it (CodeView: members' offsets, widths, signedness, bases, slots, sizes), compared with every exe witness; `--classes all` about 25 min with 8 jobs |
 | `tools/compare_subset.py`, `tools/header_triage.py` | the comparison for a class list, compiling only the units that can see those classes (one class ~45 s); the contradictions in include/ grouped by header |
+| `tools/method_check.py` | method declarations with `// 0xADDR` against the exe: the library's name there, `ret N` against the declared stack bytes (hidden result pointer counted), `static` against a body that reads ecx, parameter count against a `signature` row (`<base>` for a branch's changes, `--all <headers>`) |
+| `tools/strict_lines.py` | the strict check of a header change: every member line it adds or changes must be `agrees` in the comparison (offset and width; unproven or ambiguous fails; `pad_*` exempt), plus `method_check` on its method lines (`<compare-dir> <base>`) |
 | `src/<Subsystem>/0xADDR_Name.cpp` | matched functions, one a file, each with its own declarations |
 | `build/attempts.jsonl` | every finished attempt: model, checks, score, notes |
 | `docs/` | project reference only: toolchain, compiler knowledge, build recipes, agent procedures |
