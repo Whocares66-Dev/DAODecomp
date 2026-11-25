@@ -1,15 +1,4 @@
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    unsigned int Get();
-    void* GetTextInto(void* out);
-};
-}
+#include "SmartData/Attribute.h"
 
 void __cdecl FormatUIntToWString(unsigned int* value, void* outString);
 

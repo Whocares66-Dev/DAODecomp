@@ -1,14 +1,4 @@
-namespace SmartData {
-class PointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* Get();
-};
-}
+#include "SmartData/Attribute.h"
 
 typedef SmartData::Attribute<struct AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> AbilityAttr;
 
