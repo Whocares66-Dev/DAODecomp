@@ -255,6 +255,7 @@ public:
     void ApplyRemoteMaterial(void* param);                                           // 0x00546350
     void ApplyTintColor(const void* tint);                                           // 0x005452C0
     void ClearAnimationArrays();                                                     // 0x0054CC40
+    void CreateTriggerSubObject(const void* points, const void* triangleCorners, unsigned int pointCount, unsigned int cornerCount); // 0x00545FD0 (ret 0x10; stores a new TriggerSubObject at +0x248)
     void CreateNodePhysicsActors();                                                  // 0x0054D730
     void* DetachPhysicsObject();                                                     // 0x00542770
     void EnsureTransformsUpdated();                                                  // 0x00542700
@@ -263,8 +264,10 @@ public:
     double GetFrameDelta();                                                          // 0x005502D0
     void* GetRemoteMaterialField(int channel, bool* unused);                         // 0x00542A50
     bool GetSoundMaterial(int* outMaterial);                                         // 0x005429C0
+    unsigned char FindTriggerVertexNearSegment(void* start, void* end, int* outVertexIndex, void* outHit); // 0x00543910 (ret 0x10; IntersectTriggerSegment 0x005461AD)
     bool HasAnimationTrees();                                                        // 0x00547910
     bool HasPhysicsNodes();                                                          // 0x0054CD90
+    int IntersectTriggerPolygonSegment(void* start, void* endInOut, void* outHit, float unused, void* outNormal); // 0x00543AD0 (ret 0x14; reads triggerSubObject +0x248; IntersectTriggerSegment passes fld1/fstp as the fourth)
     void InvalidateDependencies();                                                   // 0x00548E50
     void RegisterBoneNode(int index, ObjectNode* node);                              // 0x00546D10
     static void ReleaseContents(void* object);                                              // 0x00568270
@@ -285,6 +288,9 @@ public:
     void SetPhysicsObject(Physics::PhysicsObject* physicsObject);                    // 0x00542720
     void SyncUmbraProxyVisibility();                                                 // 0x00543B40
     void TakeOverFrom(Object* source, bool takePhysics, bool copyMaterials);         // 0x0054E180
+
+    static ECBase::ECString s_rootBoneName;                                          // 0x00C31A50 (L"Root"; RegisterBoneNode 0x00546D74)
+    static float s_triggerSegmentTolerance;                                          // 0x00AF80AC (0.5; IntersectTriggerSegment 0x00546108)
 
     ECBase::ECString modelName;                                                       // +0x14 (Object::Object 0x0054F990 copies its name argument here)
     char pad30[0x38 - 0x30];
