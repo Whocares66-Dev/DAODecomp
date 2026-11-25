@@ -1,11 +1,7 @@
-class CCObject {
-public:
-    char pad0[0xe4];
-    int unkE4;
-    int GetAnimation();
-};
+#include "CCObject.h"
+
 // FUNCTION: 0x0069A000
-int CCObject::GetAnimation()
+AnimBase* CCObject::GetAnimation()
 {
-    return unkE4;
+    return animBase;
 }

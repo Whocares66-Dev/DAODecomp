@@ -57,6 +57,8 @@ public:
     virtual void SetAnimationPaused(unsigned char paused);         // slot 19, 0x00695380 (table 0x00B0ED8C)
     virtual int GetModelLodLevel();                                // 0x00695DE0
     virtual int IsActive();                                        // 0x00699FA0
+    virtual void SetFadeScale(float value);                        // slot 23, 0x00699F60 (table 0x00B1FDCC; stores fadeScale +0x198 through the +0x70 this)
+    virtual AnimBase* GetAnimation();                              // slot 24, 0x0069A000 (table 0x00B1FDCC; returns animBase +0x154 through the +0x70 this)
     virtual Math::Vector4f* GetStrikePoint(Math::Vector4f* out, int unused);   // slot 29, 0x0069A090
     virtual void SetFacingAngle(float angle);
     virtual void OnPositionChanged(void* position, int flag);      // slot 31, 0x00697AE0
@@ -108,7 +110,7 @@ public:
     virtual void ForScript_SetLocName(void* locName);
     virtual void SetShownInRoom(unsigned char on);
     virtual bool GetShownInRoom();
-    virtual  void SetVisible(/* signature not read: see the disassembly */);
+    virtual void SetVisible(bool visible);  // slot 79, 0x0069A950 (its matched source takes bool, mov bl,[esp+0xc]); SetActive 0x00698D81 pushes 1 / 0
     virtual void SetActive(unsigned char active);
     virtual unsigned char SetModelLodLevel(int level);
     virtual void SetModelLodMask(unsigned int mask);
@@ -143,7 +145,7 @@ public:
     virtual void AppendModelObjects(void*outVector);
     void SetModelRoom();                                           // 0x006951A0
     void UpdateGlow();                                             // 0x006965E0
-    bool IsEventEnabled(unsigned int key);                          // 0x00698490
+    int IsEventEnabled(unsigned int key);                           // 0x00698490: int (xor eax,eax; sete al; RaiseEnterOrExitEvent 0x006988AF compares eax with 1)
     void QueuePlayerCommand(int, int, int);
     std::list<unsigned int>* GetProjectileQueue();                 // 0x006984F0
     void RunEventScript(CScriptEvent*&);
@@ -319,7 +321,7 @@ public:
     unsigned char unk28A;
     unsigned char unk28B;
     std::set<int> disabledEvents;      // +0x28C
-    std::vector<void*> eventListeners; // +0x298
+    ECBase::ECDynArray<EventListenerEntry*> eventListeners;  // +0x298: FindEventEntry 0x00697350 reads an out-of-range index as ECDynArray<EventListenerEntry*>::s_default 0x00C330E0
     CScriptEvent* currentScriptEvent;  // +0x2A8
     CScriptEvent* redirectedEvent;     // +0x2AC
     int aiLevel;                  // +0x2B0

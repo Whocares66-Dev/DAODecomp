@@ -74,6 +74,7 @@ public:
     void ActivateSavingPrevious();  // 0x00707040
     unsigned char ActivateSoundByTag(const ECBase::ECString& tag, bool active);  // 0x0067C230
     int AddObject(unsigned int id, int flag);  // 0x0068BF90
+    void AddObjectToTeam(CGameObject* object, int team);  // 0x00687980 (reads the object's type byte +0x14 for GetTeamMapForType; ret 8)
     void AddPooledObject(const std::wstring& templateName, unsigned int id);  // 0x00687360
     void AddToMobileObjectList(unsigned int objectId);  // 0x00682420
     void AddToObjectLists(volatile unsigned int objectId);  // 0x00682450

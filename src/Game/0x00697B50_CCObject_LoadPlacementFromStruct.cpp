@@ -1,19 +1,7 @@
+#include "CCObject.h"
 #include <xmmintrin.h>
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
-
-
-
-class CCObject {
-public:
-    int pad0[0x48];
-    Math::Vector4f position;
-    int pad1[4];
-    Quaternion placementRotation;
-    void SetPosition(void* position, bool force);
-    void SetOrientation(const __m128* v);
-    unsigned char LoadPlacementFromStruct(void* gff4Struct, int b);
-};
 
 // FUNCTION: 0x00697B50
 unsigned char CCObject::LoadPlacementFromStruct(void* gff4Struct, int b)
@@ -22,7 +10,7 @@ unsigned char CCObject::LoadPlacementFromStruct(void* gff4Struct, int b)
     __declspec(align(16)) float local30[3];
     __declspec(align(16)) float local20[4];
     reader->ReadFloatVector3(local30, ((Gff4::TemplateView*)reader->GetTemplateView(local20))->FindFieldById(4), &position.x);
-    SetPosition(local30, false);
+    SetPosition((const Math::Vector4f*)local30, false);
     Quaternion* rot = &placementRotation;
     float* pfVar1 = (float*)reader->ReadFloatVector4ById(local20, 5, rot);
     rot->x = pfVar1[0];
@@ -32,4 +20,3 @@ unsigned char CCObject::LoadPlacementFromStruct(void* gff4Struct, int b)
     SetOrientation((const __m128*)rot->GetYAxis((Vector3*)local20));
     return 1;
 }
-

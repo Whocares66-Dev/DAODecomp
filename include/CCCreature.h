@@ -136,7 +136,7 @@ public:
     virtual void SetMaxHealth(int value);
     virtual void SetShownInRoom(unsigned char on);
     virtual bool GetShownInRoom();
-    virtual  void SetVisible(/* signature not read: see the disassembly */);
+    virtual void SetVisible(bool visible);  // slot 79, 0x006AA890 (its matched source takes bool); CCObject::SetActive 0x00698D81 pushes 1 / 0
     virtual void SetActive(unsigned char active);
     virtual unsigned char SetModelLodLevel(int level);
     virtual void SetModelLodMask(unsigned int mask);
