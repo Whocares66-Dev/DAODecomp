@@ -18,7 +18,7 @@ __declspec(noinline) bool GraphicsStructures::SpeedTreeModel::IsEnabled() const
 }
 
 // FUNCTION: 0x00533140
-void __stdcall GraphicsStructures::SpeedTreeForest::DrawModelGroup(void* context, ModelGroup* group, int kind)
+void GraphicsStructures::SpeedTreeForest::DrawModelGroup(void* context, ModelGroup* group, int kind)
 {
     if (group != 0 && static_cast<SpeedTreeModel*>(group->model)->IsEnabled()) {
         unsigned count = group->pendingInstances.InlineSize();
