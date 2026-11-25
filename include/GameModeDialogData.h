@@ -1,13 +1,7 @@
 #pragma once
 #include "GameModeData.h"
 
-class Conversation {
-public:
-    Conversation();
-    ~Conversation();
-    bool Open(unsigned int ownerId, unsigned int otherId, void* dlgName);
-    char pad0[0xa0];
-};
+#include "Conversation.h"
 
 
 
