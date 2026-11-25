@@ -781,7 +781,7 @@ def check(path):
         return None, (err[0].strip() if err else (t + p.stderr)[:200].replace('\n', ' ')) + tail
 
 
-def _absorb(rel, dry, keep_dir, extra, redef, pre=None):
+def _absorb(rel, dry, keep_dir, extra, redef, pre=None, force=False):
     path = REPO / rel
     raw = path.read_text(encoding='utf-8', errors='replace')
     crlf = '\r\n' in raw
@@ -801,6 +801,7 @@ def _absorb(rel, dry, keep_dir, extra, redef, pre=None):
         return 'skipped', 'no private copy of a class with a real header'
     before, err0 = check(path)
     renames = {}
+    notes = []
     for cls, hdr, ns, start in classes:
         if tu is not None and start in cursors and cursors[start].kind.name == 'CLASS_TEMPLATE':
             continue
@@ -808,6 +809,9 @@ def _absorb(rel, dry, keep_dir, extra, redef, pre=None):
             rows = clang_fields(cursors[start])
             real = clang_real_fields(cls, hdr, work)
             if real is None:
+                if force:
+                    notes.append('header %s does not parse for class %s' % (hdr, cls))
+                    continue
                 return 'left', 'the header %s does not parse for class %s' % (hdr, cls)
         else:
             rows, seen, _ = layout_rows(path, cls, work)
@@ -815,6 +819,9 @@ def _absorb(rel, dry, keep_dir, extra, redef, pre=None):
                 continue
             real, ok = real_members(cls, hdr, work)
             if not ok:
+                if force:
+                    notes.append('header %s does not compile alone (class %s)' % (hdr, cls))
+                    continue
                 return 'left', 'the header %s does not compile alone (class %s)' % (hdr, cls)
         if not rows:
             continue
@@ -827,6 +834,9 @@ def _absorb(rel, dry, keep_dir, extra, redef, pre=None):
                 if real[off] != name:
                     mp[name] = real[off]
             elif off >= first:
+                if force:
+                    notes.append('%s: private field %s at 0x%X does not start a real member' % (cls, name, off))
+                    continue
                 return 'left', '%s: private field %s at 0x%X does not start a real member' % (cls, name, off)
         renames[cls] = mp
     edits = plan_edits(text, spans)
@@ -846,7 +856,6 @@ def _absorb(rel, dry, keep_dir, extra, redef, pre=None):
         new = apply_edits(text, edits)
         new = re.sub(r'#include\s*<intrin\.h>', '#include "dao_vc8_intrin.h"', new)
         new = rename_members(new, classes, renames)
-    notes = []
     for cls, hdr, ns, start in classes:
         ht = (INCLUDE / hdr).read_text(encoding='utf-8', errors='replace')
         methods = header_methods(ht, cls)
@@ -869,6 +878,10 @@ def _absorb(rel, dry, keep_dir, extra, redef, pre=None):
         new = fixed.replace(LF, CRLF) if crlf else fixed
         tmp.write_text(new, encoding='utf-8', newline='')
         after, err = check(tmp)
+    if after is None and force:
+        if not dry:
+            path.write_text(new, encoding='utf-8', newline='')
+        return 'forced', 'compile error: ' + err + (' [notes: ' + '; '.join(notes[:6]) + ']' if notes else '')
     if after is None:
         for ln, code, msg in compile_errors(tmp, work):
             m = re.match(r"'([\w:]+)' : (?:'\w+' type redefinition|non-class template has already been declared as a class template)", msg)
@@ -876,6 +889,11 @@ def _absorb(rel, dry, keep_dir, extra, redef, pre=None):
                 redef.append(m.group(1).split('::')[-1])
         return 'left', 'compile error: ' + err
     lost = [a for a, m in (before or {}).items() if m and not after.get(a)]
+    if lost and force:
+        if not dry:
+            path.write_text(new, encoding='utf-8', newline='')
+        ch = [n for n in notes if n.startswith('changed ')]
+        return 'forced', 'function lost its match: ' + ','.join(lost) + ('  [signature changes: ' + '; '.join(ch) + ']' if ch else '')
     if lost:
         ch = [n for n in notes if n.startswith('changed ')]
         return 'left', 'function lost its match: ' + ','.join(lost) + ('  [signature changes: ' + '; '.join(ch) + ']' if ch else '')
@@ -888,7 +906,7 @@ def smartdata_prepasses(path, text):
     """Texts with the private SmartData view replaced by the real headers (absorb_smartdata's strip and retype): the
     non-template stand-in Attribute becomes SmartData::Attribute<T,L,S,N> (arguments from the library names of what the
     code calls), the rest of the private namespace goes. [] when the file has no private SmartData view."""
-    if not (re.search(r'^namespace SmartData\b', text, re.M) and 'include "SmartData/' not in text):
+    if not re.search(r'^namespace SmartData\b', text, re.M):
         return []
     import absorb_smartdata as S
     out = []
@@ -913,14 +931,14 @@ def smartdata_prepasses(path, text):
     return out
 
 
-def absorb(rel, dry=False, keep_dir=None):
+def absorb(rel, dry=False, keep_dir=None, force=False):
     path = REPO / rel
     text = path.read_text(encoding='utf-8', errors='replace').replace('\r\n', '\n')
     try:
         pres = smartdata_prepasses(path, text)
     except Exception:
         pres = []
-    first = None
+    first, first_try = None, None
     for pre in pres + [None]:
         extra = set()
         for _ in range(4):
@@ -932,7 +950,17 @@ def absorb(rel, dry=False, keep_dir=None):
         if r[0] == 'moved':
             return r
         if first is None or (first[0] == 'skipped' and r[0] != 'skipped'):
-            first = r
+            first, first_try = r, (pre, set(extra))
+    if force and first is not None and first[0] != 'skipped':
+        # keep the rewrite whatever it does: the first variant, with every redefinition found dropped
+        pre, extra = first_try
+        for _ in range(4):
+            redef = []
+            _absorb(rel, True, keep_dir, extra, redef, pre)
+            if not (set(redef) - extra):
+                break
+            extra |= set(redef)
+        return _absorb(rel, dry, keep_dir, extra, [], pre, True)
     return first
 
 
@@ -944,6 +972,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=6)
     ap.add_argument('--json')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--force', action='store_true', help='write every rewrite, also one that no longer compiles or matches (status forced, the first compile error or lost functions as the reason)')
     ap.add_argument('--keep-dir')
     ap.add_argument('--missing', help='write a TSV of members the real headers lack (class, member, files) from the rejects')
     a = ap.parse_args()
@@ -959,7 +988,7 @@ def main():
 
     def one(f):
         try:
-            return f, absorb(f, a.dry_run, a.keep_dir)
+            return f, absorb(f, a.dry_run, a.keep_dir, a.force)
         except Exception as e:  # noqa
             return f, ('error', repr(e))
     with ThreadPoolExecutor(a.jobs) as ex:
