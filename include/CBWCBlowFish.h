@@ -6,20 +6,15 @@
 
 class CBWCBlowFish {  // RTTI base CBWCBase has no truthful header (CBWCXor.h declares a 6-slot stand-in); its 10 slots are declared here
 public:
-    // A pair of 32-bit words (the cipher's left/right halves): the constructor 0x004EF090 stores its two stack arguments at +0 and +4 (ret 8).
-    class Block {
-    public:
-        Block(unsigned int a, unsigned int b);  // 0x004EF090, ret 8
-        unsigned int a;  // +0x0
-        unsigned int b;  // +0x4
-    };
-    // The key-schedule state, 0x1058 bytes (CBWCBlowFish +4). Constructor 0x004EF0B0 (ret 8, a Block by value): builds two Blocks
-    // at +0 and +8 from (0,0) (0x004EF090), memset(+0x10, 0, 0x48) and memset(+0x58, 0, 0x1000), then stores the argument into both Blocks.
+    // The key-schedule state, 0x1058 bytes (CBWCBlowFish +4). Constructor 0x004EF0B0 (ret 8: the library's signature row has two
+    // dwords, the sources pass a Block, include/CBWCBlowFish/Block.h, by value): builds two word pairs at +0 and +8 from (0,0)
+    // (0x004EF090 stores its two stack arguments at +0 and +4), memset(+0x10, 0, 0x48) and memset(+0x58, 0, 0x1000), then
+    // stores the two arguments into both pairs.
     class State {
     public:
-        State(Block initial);  // 0x004EF0B0, ret 8
-        Block first;           // +0x0000
-        Block second;          // +0x0008
+        State(unsigned int a, unsigned int b);  // 0x004EF0B0, ret 8
+        unsigned int first[2];   // +0x0000
+        unsigned int second[2];  // +0x0008
         unsigned int pArray[18];     // +0x0010 (0x48 bytes)
         unsigned int sBox[4][256];   // +0x0058 (0x1000 bytes)
     };
