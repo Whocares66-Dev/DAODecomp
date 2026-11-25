@@ -1,18 +1,7 @@
+#include "CClientExoApp.h"
+#include "CCPlaceable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-// keeps its own CCPlaceable: DIFFERS 0x0065eec0 ScriptCommand::SETPLACEABLEACTIONRESULT  (151 bytes, original 150)
-class CCPlaceable {
-public:
-    void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, bool param_3);
-};
-
-#include "CClientExoApp.h"
-
-
-
-
 
 // FUNCTION: 0x0065EEC0
 int ScriptCommand::SETPLACEABLEACTIONRESULT(int, int)

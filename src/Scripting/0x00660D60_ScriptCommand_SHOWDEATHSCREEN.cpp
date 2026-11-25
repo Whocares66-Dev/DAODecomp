@@ -1,22 +1,8 @@
+#include "CClientExoApp.h"
+#include "CCParty.h"
+#include "GameModeController.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-class CCParty {
-public:
-    void ForScript_ShowDeathScreen(bool show);
-};
-
-class GameModeController {
-public:
-    void SetGameMode(int mode, int a, int b);
-};
-
-#include "CClientExoApp.h"
-
-
-
-
 
 // FUNCTION: 0x00660D60
 int ScriptCommand::SHOWDEATHSCREEN(int, int)

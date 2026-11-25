@@ -1,19 +1,8 @@
-#include "ScriptCommand.h"
-#include "ECBase/ECString.h"
-#include "CVirtualMachine.h"
-#include <windows.h>
-
-
-
-class CCModule {
-public:
-    bool ForScript_LinkAreaMiniMaps(const ECBase::ECString& a, const ECBase::ECString& b);
-};
-
 #include "CClientExoApp.h"
-
-
-
+#include "CCModule.h"
+#include "ECBase/ECString.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 
 // FUNCTION: 0x0065F7C0
 int ScriptCommand::LINKAREAMINIMAPS(int, int)

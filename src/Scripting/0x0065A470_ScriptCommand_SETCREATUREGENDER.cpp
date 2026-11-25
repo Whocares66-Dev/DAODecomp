@@ -27,13 +27,13 @@ int ScriptCommand::SETCREATUREGENDER(int, int)
     CGameObject* obj = g_clientExoApp->GetGameObjectById(id);
     if (obj == 0)
         return 0;
-    CCCreature* creature = reinterpret_cast<CCCreature*>(obj->vf10());
+    CCCreature* creature = obj->GetCreature();
     if (creature == 0)
         return 0;
     if (gender == creature->GetGender())
         return 0;
     CAppearance* app = new CAppearance();
-    app->CopyFrom(creature->creatureAppearance);
+    app->CopyFrom(creature->appearance);
     app->SetGender((unsigned char)gender);
     creature->SetAppearance(app, 0, 0, 0);
     creature->SetGender(gender);

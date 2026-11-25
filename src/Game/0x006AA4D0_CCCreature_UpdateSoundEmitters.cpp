@@ -70,7 +70,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
     }
 
     local_b4 = 0.9f;
-    if (creatureAppearance != 0)
+    if (appearance != 0)
     {
         local_b4 = (float)(GetHeight(false) * 0.5);
     }

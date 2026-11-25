@@ -89,7 +89,7 @@ void CCCreature::SetActive(unsigned char on)
         RefreshTriggerMembership(&position, &position);
     }
 
-    if (reinterpret_cast<CreaturePoolRef*>(reinterpret_cast<char*>(this) + 0xB60)->pool != 0 && !on && reinterpret_cast<CAppearance*>(creatureAppearance)->decapitated == 0) {
+    if (reinterpret_cast<CreaturePoolRef*>(reinterpret_cast<char*>(this) + 0xB60)->pool != 0 && !on && appearance->decapitated == 0) {
         reinterpret_cast<CreaturePoolRef*>(reinterpret_cast<char*>(this) + 0xB60)->SetAvailable(1);
     }
 

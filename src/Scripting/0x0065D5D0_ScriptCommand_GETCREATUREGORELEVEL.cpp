@@ -1,20 +1,8 @@
+#include "CClientExoApp.h"
+#include "CCCreature.h"
+#include "CAppearance.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-#include "CAppearance.h"
-
-
-class CCCreature {
-public:
-    char pad0[0x7b0];
-    CAppearance* appearance;
-};
-
-#include "CClientExoApp.h"
-
-
-
 
 // FUNCTION: 0x0065D5D0
 int ScriptCommand::GETCREATUREGORELEVEL(int, int)

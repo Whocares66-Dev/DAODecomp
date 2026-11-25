@@ -3,12 +3,7 @@
 #include "ScriptArray.h"  // verified class header (tools/adopt.py)
 #include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
 
-namespace Stub {
-class Stub {
-public:
-    void ZeroDwords_0_4_8();
-};
-}
+#include "Stub.h"
 
 
 
@@ -16,7 +11,7 @@ public:
 int ScriptCommand::GETARRAYSIZE(int, int)
 {
     int value = 0;
-    ScriptStackValue local = (((Stub::Stub*)&local)->ZeroDwords_0_4_8(), local);
+    ScriptStackValue local = (((Stub*)&local)->ZeroDwords_0_4_8(), local);
     if (g_pVirtualMachine->StackPopValue(&local) == 0)
         return -0x27f;
     if ((local.tag == 0x40 || local.tag == 0x41 || local.tag == 0x42 || local.tag == 0x43 ||

@@ -1,24 +1,7 @@
+#include "CClientExoApp.h"
+#include "CCParty.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-class Notifications {
-public:
-    void AddApprovalChange(int follower, int amount);
-};
-
-class CCParty {
-public:
-    char pad0[0x330];
-    Notifications notifications;
-    void ModifyFollowerApproval(int follower, int amount);
-    int IsInPartyPool(unsigned int value);
-};
-
-#include "CClientExoApp.h"
-
-
-
 
 // FUNCTION: 0x006610D0
 int ScriptCommand::ADJUSTFOLLOWERAPPROVAL(int, int argc)

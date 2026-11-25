@@ -15,8 +15,8 @@ void CCCreature::SetRacialType(int race)
     {
         stats.Get()->SetRacialType(race);
     }
-    if (creatureAppearance != 0)
+    if (appearance != 0)
     {
-        ((Stub*)creatureAppearance)->SetDword_0x54(race);
+        ((Stub*)appearance)->SetDword_0x54(race);
     }
 }

@@ -1,25 +1,8 @@
+#include "CClientExoApp.h"
+#include "CCCreature.h"
+#include "CAppearance.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-class ScriptBackend;
-class CAppearance;
-
-#include "CAppearance.h"
-
-
-class CCCreature {
-public:
-    char pad0[0x7b0];
-    CAppearance* appearance;
-    bool ApplyGoreLevel(ScriptBackend* backend);
-};
-
-#include "CClientExoApp.h"
-
-
-
-
 
 // FUNCTION: 0x0065D650
 int ScriptCommand::SETCREATUREGORELEVEL(int, int)
@@ -33,7 +16,7 @@ int ScriptCommand::SETCREATUREGORELEVEL(int, int)
     CCCreature* c = g_clientExoApp->GetCreatureById(obj);
     if (c != 0 && c->appearance != 0) {
         c->appearance->SetGore(gore);
-        c->ApplyGoreLevel((ScriptBackend*)c->appearance);
+        c->ApplyGoreLevel(c->appearance);
     }
     return 0;
 }

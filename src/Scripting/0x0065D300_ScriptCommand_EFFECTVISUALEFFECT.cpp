@@ -1,17 +1,8 @@
+#include "CClientExoApp.h"
+#include "CCObject.h"
+#include "CGameEffect.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-// Supplement the static helper declaration without changing the verified layout.
-#include "SEffectsHolder.h"
-
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-
-
 
 // FUNCTION: 0x0065D300
 int ScriptCommand::EFFECTVISUALEFFECT(int, int)
@@ -40,17 +31,15 @@ int ScriptCommand::EFFECTVISUALEFFECT(int, int)
         e->SetInteger(0, value);
         unsigned int dur;
         dur = (unsigned int)(f * 1000.0);
-        *(int*)((char*)e + 0x2c) = (int)dur; // duration
+        e->duration = (int)dur;
         CGameEffect::SetCreatorFromObjectId(e, creator);
-        *(int*)((char*)e + 0x44) = abilityId;
-        int obj = g_clientExoApp->GetObjectById(objId);
+        e->abilityId = abilityId;
+        CCObject* obj = g_clientExoApp->GetObjectById(objId);
         if (obj != 0) {
-            ((SEffectsHolder*)(obj + 0x70))->AddEffect(e);
+            obj->AddEffect(e);
             return 0;
         }
-        // Invoke the scalar deleting destructor in the runtime vtable.
-        (**(void (__thiscall***)(CGameEffect*, unsigned int))e)(e, 1);
+        delete e;
     }
     return 0;
 }
-

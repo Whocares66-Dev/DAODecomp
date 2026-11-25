@@ -1,56 +1,37 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-class EngineStructure {
-public:
-    virtual void Release(int flag);
-    char pad0[0x1c];
-    int f20;
-    int f24;
-    int f28;
-    char pad1[0x14];
-    int f40;
-    int f44;
-};
-
+#include "CGameEffect.h"
 #include "Stub.h"
 
-class ScriptCommand {
-public:
-    int GETEFFECTPROPERTY(int prop, int);
-    int unk0;
-    int mode;
-};
-
 // FUNCTION: 0x0065C270
-int ScriptCommand::GETEFFECTPROPERTY(int prop, int)
+int ScriptCommand::GetEffectProperty(int prop, int)
 {
-    EngineStructure* obj;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&obj) == 0)
+    CGameEffect* obj;
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void**)&obj) == 0)
         return 0xfffffd81;
     int result = -1;
     if (obj != 0) {
         switch (prop) {
         case 0x25c:
-            result = obj->f24;
+            result = obj->effectType;
             break;
         case 0x260:
-            result = obj->f28;
+            result = obj->durationType;
             break;
         case 0x266:
-            result = obj->f20;
+            result = obj->id;
             break;
         case 0x26c:
-            result = obj->f44;
+            result = obj->abilityId;
             break;
         case 0x25d:
             result = ((Stub*)obj)->GetDword_0x3C();
             break;
         case 0x25f:
-            result = ((Stub*)obj)->GetDword_0x34();
+            result = obj->GetAnimation();
             break;
         case 0x264:
-            result = obj->f40;
+            result = obj->creatorId;
             break;
         }
     }
@@ -62,6 +43,6 @@ int ScriptCommand::GETEFFECTPROPERTY(int prop, int)
             return 0xfffffd82;
     }
     if (obj != 0)
-        obj->Release(1);
+        delete obj;
     return 0;
 }
