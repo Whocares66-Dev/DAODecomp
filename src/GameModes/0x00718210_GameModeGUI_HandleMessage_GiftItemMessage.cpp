@@ -1,3 +1,4 @@
+#include "GameModeGUI.h"
 // Candidate for 0x00718210 GameModeGUI::HandleMessage_GiftItemMessage.
 
 #include "GiftItemMessage.h"  // verified class header (tools/adopt.py)
@@ -29,14 +30,11 @@ public:
     int pad1[0x28 / 4];
 };
 
-class GameModeGUI {
-public:
-    bool HandleMessage_GiftItemMessage(void* message);
-};
 
 // FUNCTION: 0x00718210
-bool GameModeGUI::HandleMessage_GiftItemMessage(void* message)
+bool GameModeGUI::HandleMessage_GiftItemMessage(const ::GiftItemMessage& messageRef)
 {
+    void* message = (void*)&messageRef;
     GiftItemMessage* msg = (GiftItemMessage*)message;
     unsigned int hero = g_clientExoApp->GetParty()->GetHero();
     CScriptEvent* ev = new CScriptEvent();

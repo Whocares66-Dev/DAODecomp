@@ -9,7 +9,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeDead, DeathResurrectPartyMessage, &GameModeDead::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GameModeDead::*Callback)(const DeathResurrectPartyMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeDead::HandleMessage_DeathResurrectPartyMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeDead::HandleMessage_DeathResurrectPartyMessage);
 }
 
 // FUNCTION: 0x0076E4C0

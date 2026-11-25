@@ -311,6 +311,8 @@ namespace GUI { class DragonAgeGUISystem; }
 namespace GUI { class GUISystem; }
 namespace GUI { class ScaleformManager; }
 class GameMode;
+class GameModePartyPicker;
+class GameModeDialog;
 class GameModeExplore;
 class GameModePregame;
 class GameModeGUI;
@@ -498,21 +500,6 @@ public:
     bool HandleMessage(const ::StoreChangedMessage& message);
 }; }
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-class GameModeDialog {
-public:
-    bool HandleMessage(const ::SelectResponseMessage& message);
-    bool HandleMessage(const ::SkipDialogMessage& message);
-};
-class GameModePartyPicker {
-public:
-    bool HandleMessage(const ::ClearPartyPickerMessage& message);
-    bool HandleMessage(const ::ExitPartyPickerMessage& message);
-    bool HandleMessage(const ::PanCameraLeftMessage& message);
-    bool HandleMessage(const ::PanCameraRightMessage& message);
-    bool HandleMessage(const ::SelectPartyMemberUnderCursorMessage& message);
-    bool HandleMessage(const ::SubmitPartyChangesMessage& message);
-    bool HandleMessage(const ::UnselectPartyMemberMessage& message);
-};
 class Journal {
 public:
     bool HandleMessage(const ::AcceptChantersQuestMessage& message);

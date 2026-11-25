@@ -9,7 +9,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, PerformAbilityMessage, &GameModeGUI::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GameModeGUI::*Callback)(const PerformAbilityMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeGUI::HandleMessage_PerformAbilityMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeGUI::HandleMessage_PerformAbilityMessage);
 }
 
 // FUNCTION: 0x00718B80

@@ -46,13 +46,13 @@ public:
     bool HandleMessage_GUIMessage(const ::GUI::GUIMessage& message);  // 0x006400E0
     bool HandleMessage_GameMessage(const ::Messages::GameMessage& message);  // 0x00640080
     bool HandleMessage_LoadGameMessage(const ::LoadGameMessage& message);  // 0x00640140
-    bool HandleMessage_OpenConsoleMessage(const ::OpenConsoleMessage& message);  // 0x006401A0
+    bool HandleMessage_OpenConsoleMessage(void* msg);   // body uses the raw parameter  // 0x006401A0
     bool HandleMessage_PauseMessage(const ::PauseMessage& message);  // 0x00640100
-    bool HandleMessage_RawInputMessage(const ::RawInputMessage& message);  // 0x0063FE70
+    void HandleMessage_RawInputMessage(void* msg);   // body uses the raw parameter  // 0x0063FE70
     bool HandleMessage_SelectNextCharacterMessage(const ::SelectNextCharacterMessage& message);  // 0x00640160
     bool HandleMessage_SetGameModeMessage(const ::SetGameModeMessage& message);  // 0x006416E0
     bool HandleMessage_UnpauseMessage(const ::UnpauseMessage& message);  // 0x00640120
-    bool HandleMessage_UserTogglePauseMessage(const ::UserTogglePauseMessage& message);  // 0x006403C0
+    bool HandleMessage_UserTogglePauseMessage(void* msg);   // body uses the raw parameter  // 0x006403C0
     bool HandleMessage_TakeScreenshotMessage(const ::TakeScreenshotMessage& message);  // 0x00642050
     bool HasLoadingRequest();  // 0x00640360
     int Initialize(int startMode);  // 0x00641870

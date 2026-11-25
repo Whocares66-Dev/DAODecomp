@@ -9,7 +9,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SetGameModeMessage, &GameModeController::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GameModeController::*Callback)(const SetGameModeMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeController::HandleMessage_SetGameModeMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeController::HandleMessage_SetGameModeMessage);
 }
 
 // FUNCTION: 0x006417F0

@@ -29,10 +29,10 @@ public:
     GameModeGUI(const GameModeGUI& other);  // 0x00718760
     GameModeGUI(int a, int b);  // 0x00719080
     bool HandleMessage_AreaTransitionMessage(const ::AreaTransitionMessage& message);  // 0x007180E0
-    bool HandleMessage_FindAbilityChainsMessage(const ::FindAbilityChainsMessage& message);  // 0x00718090
+    bool HandleMessage_FindAbilityChainsMessage(void* message);   // body uses the raw parameter  // 0x00718090
     bool HandleMessage_GiftItemMessage(const ::GiftItemMessage& message);  // 0x00718210
-    bool HandleMessage_PerformAbilityMessage(const ::PerformAbilityMessage& message);  // 0x00718110
-    bool HandleMessage_ShowAllGuiLabelsMessage(const ::ShowAllGuiLabelsMessage& message);  // 0x007182E0
+    bool HandleMessage_PerformAbilityMessage(void* message);   // body uses the raw parameter  // 0x00718110
+    bool HandleMessage_ShowAllGuiLabelsMessage(const ShowAllGuiLabelsMessage& msg);   // body uses the raw parameter  // 0x007182E0
     void RegisterHandler_AreaTransitionMessage();  // 0x00718A60
     void RegisterHandler_ExitToStartMenuMessage();  // 0x00718AF0
     void RegisterHandler_FindAbilityChainsMessage();  // 0x007189D0

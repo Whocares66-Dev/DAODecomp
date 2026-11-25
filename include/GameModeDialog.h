@@ -49,7 +49,7 @@ public:
     GameModeDialog(const GameModeDialog& other);  // 0x006918F0
     void* GetCameraPartner();  // 0x0068D270
     std::wstring GetReplyIconLabel(int icon);  // 0x0068CD80
-    bool HandleMessage_SelectResponseMessage(const ::SelectResponseMessage& message);  // 0x0068D050
+    bool HandleMessage_SelectResponseMessage(int* msg);   // body uses the raw parameter  // 0x0068D050
     void InitDepthOfField();  // 0x0068FA70
     bool IsParticipant(unsigned int creatureId);  // 0x0068CC30
     int IsPointInBounds(float* xy);  // 0x0068CCF0

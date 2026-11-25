@@ -1,3 +1,4 @@
+#include "GameModeController.h"
 #include "GameMode.h"
 
 #include "CClientExoApp.h"
@@ -8,15 +9,11 @@ namespace Messages {
 __declspec(noinline) bool Send(void* param_1, void* param_2);
 }
 
-class GameModeController {
-public:
-    char pad0[0x74];
-    GameMode* currentModeObject;  // +0x74
-    bool HandleMessage_GameMessage(void* msg);
-};
 
 // FUNCTION: 0x00640080
-bool GameModeController::HandleMessage_GameMessage(void* msg) {
+bool GameModeController::HandleMessage_GameMessage(const ::Messages::GameMessage& messageRef)
+{
+    void* msg = (void*)&messageRef;
     void* gui = g_clientExoApp->guiSystem;
     bool handled = Messages::Send(msg, gui);
     if (!handled) {
