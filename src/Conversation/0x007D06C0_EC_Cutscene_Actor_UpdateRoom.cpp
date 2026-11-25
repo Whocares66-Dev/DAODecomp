@@ -1,9 +1,7 @@
 struct Vec4 { float x, y, z, w; };
 
-class CCArea {
-public:
-    int RoomAt(void* point);
-};
+#include "CCArea.h"
+
 
 class CutscenePlayer {
 public:

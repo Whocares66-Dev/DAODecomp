@@ -8,15 +8,11 @@ public:
 };
 }
 
-class CCArea {
-public:
-    int pad0[0x658 / 4];
-    EC::ChunkManager* chunkManager;
-    void UpdateLayout();
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067B200
 void CCArea::UpdateLayout()
 {
-    chunkManager->Update();
+    chunkManager_658->Update();
 }

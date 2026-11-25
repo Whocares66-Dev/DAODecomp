@@ -14,10 +14,8 @@ public:
     void UnregisterEventListener(unsigned int listenerId, int eventType);
 };
 
-class CCArea {
-public:
-    void UnregisterEventListener(unsigned int listener_id, int event_id);
-};
+#include "CCArea.h"
+
 
 class CCModule {
 public:

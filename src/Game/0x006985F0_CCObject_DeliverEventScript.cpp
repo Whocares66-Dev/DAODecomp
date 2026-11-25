@@ -31,12 +31,8 @@ public:
     static void OnScriptEvent(void* event);
 };
 
-class CCArea {
-public:
-    char pad0[0x3C8];
-    CScriptEvent* redirectedEvent;
-    void RunAreaEventScript(CScriptEvent* ev);
-};
+#include "CCArea.h"
+
 
 class CCModule {
 public:

@@ -12,14 +12,8 @@ template<class T> __forceinline T& ArrayAt(ECBase::ECDynArray<T>& a, unsigned in
     return ECBase::ECDynArray<T>::s_default;
 }
 
-class CCArea {
-public:
-    char pad0[0x404];
-    ECBase::ECDynArray<unsigned int> soundObjectIds;
-    char pad1[0x62c - 0x414];
-    Graphics::ISceneInstance* scene;
-    int RoomAt(void* point);
-};
+#include "CCArea.h"
+
 
 class CCModule {
 public:

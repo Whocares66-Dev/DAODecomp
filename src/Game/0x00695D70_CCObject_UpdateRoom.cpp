@@ -1,9 +1,7 @@
 #include <xmmintrin.h>
 
-class CCArea {
-public:
-    int RoomAt(void* point);
-};
+#include "CCArea.h"
+
 
 struct Vec4 { float x, y, z, w; };
 

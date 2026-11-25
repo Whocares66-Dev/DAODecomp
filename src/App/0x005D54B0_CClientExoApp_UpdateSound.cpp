@@ -7,10 +7,8 @@ __declspec(align(16)) struct Vec3f {
     float z;
 };
 
-class CCArea {
-public:
-    void UpdateTriggersAtListener(Vec3f* position);
-};
+#include "CCArea.h"
+
 
 class CCModule {
 public:

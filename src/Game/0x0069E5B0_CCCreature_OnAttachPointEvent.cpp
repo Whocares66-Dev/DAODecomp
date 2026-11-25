@@ -1,9 +1,6 @@
 // Candidate for 0x0069E5B0 CCCreature::OnAttachPointEvent.
 
-// Supply the event member declaration alongside the final CCCreature field.
-#define unk7B0 unk7B0; bool OnAttachPointEvent(void* event)
-#include "SyncAlignLegacy.h"
-#undef unk7B0
+#include "CCCreature.h"
 #include "ECBase/ECString.h"
 
 
@@ -12,7 +9,6 @@
 // FUNCTION: 0x0069E5B0
 bool CCCreature::OnAttachPointEvent(void* event)
 {
-    SyncAlign& syncAlign = *reinterpret_cast<SyncAlign*>(pad744);
     static int s_syncAlignAttachPointEnabled;
     if (syncAlign.partnerId != -1 && s_syncAlignAttachPointEnabled != 0)
     {

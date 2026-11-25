@@ -18,14 +18,8 @@ struct LocalRes {
 
 
 
-class CCArea : public CGameObject {
-public:
-    char pad0[0x7C];
-    unsigned int pad80[0x10];
-    char pad1[0xC];
-    char effectsHolderArea[4];
-    int ApplyEffectsAfterLoad();
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067AA80
 int CCArea::ApplyEffectsAfterLoad()

@@ -1,10 +1,7 @@
 #include "ECBase/ECDynArray.h"
 
-class CCArea {
-public:
-    void* FindEventListenerEntry(int eventId);
-    void UnregisterEventListener(unsigned int listener_id, int event_id);
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067FAF0
 void CCArea::UnregisterEventListener(unsigned int listener_id, int event_id)
