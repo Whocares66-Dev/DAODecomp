@@ -1,4 +1,4 @@
-#include "CCArea.h"
+class CCArea;
 // Add the out-of-line calls used here that the shared header does not yet declare.
 #define BlendFrom(other, t) BlendFrom(other, t); static void __thiscall SetFloatParameter(CCArea* context, FrameBufferEffect* effect, const wchar_t* name, float value)
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
@@ -13,6 +13,16 @@ static __forceinline Renderer::FrameBufferEffect* FindEffect(Renderer::FrameBuff
     return effects->Find(const_cast<ECBase::ECString*>(&name));
 }
 
+class CCArea {
+public:
+    int pad0[0x5f4 / 4];
+    Renderer::FrameBufferEffects* frameEffects;
+    int pad1[(0x6b4 - 0x5f8) / 4];
+    int areaId;
+    ECBase::ECString colorCurveName;
+
+    void ApplyAreaDataGrade(void* param_1);
+};
 
 // FUNCTION: 0x0067AFD0
 void CCArea::ApplyAreaDataGrade(void* param_1)

@@ -140,7 +140,7 @@ void CCArea::ReadFromSave(unsigned int* areStruct, Gff4::BlockRef* save)
         areaId = vt->ForScript_GetLocalInt((const ScriptVariableKey *)key);
     }
 
-    CResGFF::GetStruct((int*)&saveStruct, areStruct, "EventScripts");
+    CResGFF::GetStruct(&saveStruct, areStruct, "EventScripts");
     CResGFF::GetList(&list, &saveStruct, "EnabledEvents");
 
     int success;

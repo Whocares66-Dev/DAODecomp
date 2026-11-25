@@ -1,6 +1,3 @@
-#include "CCObject.h"
-#include "CCArea.h"
-#include "CClientExoApp.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "CScriptLocation.h"
@@ -16,6 +13,9 @@ template<> void std::vector<unsigned int>::resize(size_type newSize);
 
 #include "Stub.h"
 class CCArea;
+class CCObject { public: CCArea* Area(); };
+class CCArea { public: ECBase::ECDynArray<unsigned int> GetNearestObjects(CCObject*, int, int, ECBase::ECString*, int, int, int, int, int); ECBase::ECDynArray<unsigned int> GetNearestObjectsToLocation(Vector3*, int, int); };
+class CClientExoApp { public: CCObject* GetObjectById(unsigned int); CCArea* GetGameObjectById(int); };
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -60,7 +60,7 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
   tmp.x = location->position.x; tmp.y = location->position.y; tmp.z = location->position.z;
   _mm_store_ps(&position.x, _mm_load_ps(&tmp.x));
   int areaId = location->area;
-  CCArea* area = (CCArea *)(app->GetGameObjectById(areaId));
+  CCArea* area = app->GetGameObjectById(areaId);
   if (area) objects = area->GetNearestObjectsToLocation((Vector3*)&position,mask,count);
  }
  int size = objects.size();

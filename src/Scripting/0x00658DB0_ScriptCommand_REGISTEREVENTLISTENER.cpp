@@ -1,14 +1,23 @@
-#include "CCObject.h"
-#include "CCArea.h"
-#include "CCModule.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
+class CCObject {
+public:
+    void RegisterEventListener(unsigned int listener, int eventType);
+};
 
+class CCArea {
+public:
+    void RegisterEventListener(unsigned int listener, int eventType);
+};
 
+class CCModule {
+public:
+    void RegisterEventListener(unsigned int listener, int eventType);
+};
 
 #include "CClientExoApp.h"
 

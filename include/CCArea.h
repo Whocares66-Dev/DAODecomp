@@ -55,11 +55,8 @@ class EffectList;
 namespace Renderer { class FrameBufferEffects; }
 namespace Graphics { class ISceneInstance; }
 namespace EC { class ChunkManager; }
-#include "Map.h"
-#include <vector>
-// The team map of an object type: Map<int,?> (GetTeam 0x0066E3D0 passes GetTeamMapForType's result to Map<int,?>::FindValue\n// 0x005D0AB0); each value is a team's vector of objects (Core::MapEraseDeleteVector<int,?> 0x00680DE0 deletes it).
-typedef Map<int, std::vector<void*>*> TeamMap;
-class OnMinimapScaleChangedMessage;
+class TeamMap;
+class MinimapScaleChangedMessage;
 #include "ResRef.h"
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject {
     // bases at offsets: CGameObject +0x0, CResARE +0x18, SEffectsHolder +0xCC, SmartData::SmartObject +0xD4
@@ -114,23 +111,9 @@ public:
     unsigned int GetRoomCount();  // 0x0067B4B0
     int GetRoomIdAt(void* point);  // 0x0067B3D0
     void* GetTeam(int teamId, int teamType);  // 0x0066E3D0
-    // SEffectsHolder overrides (CCArea::vftable_at_cc 0x00B0DE7C: slot 15 0x0067AB40, slot 16 0x0067C070)
-    int CreateVisualForEffect(void* effect);
-    int CreateVisual(int a0, int a1, int a2, int a3, int a4);
     TeamMap* GetTeamMapForType(int object_type);  // 0x006863C0
-    void HandleEvent(int type, int a2, void** p, int a4, int a5);  // 0x0067F180 (library name; was EventHandler)
-    int ResortObjectByX(void* object);  // 0x0067F660 (ret 4)
-    void RegisterEventListener(unsigned int listener, int eventType);  // 0x00682930 (ret 8)
-    float GroundHeight(void* pos, void* found, void* outPoint);  // 0x00685430 (ret 0xC, result on the x87 stack)
-    unsigned int PlacePooledVfx(unsigned int owner, void* position, void* orientation);  // 0x00685E50 (ret 0xC)
-    void CreatePoolCreatures();  // 0x00687570
-    void AddObjectToTeam(void* object, int team);  // 0x00687980 (ret 8)
-    // 0x006849C0 / 0x00684DD0: the ids returned by value (the hidden result first)
-    ECBase::ECDynArray<unsigned int> GetNearestObjects(CCObject* source, int typeMask, int count, ECBase::ECString* tag, int type, int filter, int a, int b, int c);
-    ECBase::ECDynArray<unsigned int> GetNearestObjectsToLocation(Vector3* position, int typeMask, int count);
-    // 0x0067A370: fld [msg+4] / fstp [this+0x574]. The message class: the library's handler
-    // MemberFunctionMessageHandler<CCArea,OnMinimapScaleChangedMessage,...> (vftable 0x00B0DA94).
-    bool HandleMessage_OnMinimapScaleChangedMessage(const OnMinimapScaleChangedMessage* msg);
+    void EventHandler(int type, int a2, void** p, int a4, int a5);  // 0x0067F180
+    bool HandleMessage_OnMinimapScaleChangedMessage(const MinimapScaleChangedMessage* msg);  // 0x0067A370
     static bool __stdcall ImportanceFilterMatches(int importance, int areaMinImportance, int mode);  // 0x0067A170
     bool IsChunkedLayout();  // 0x0067B4D0
     static bool IsCurrentAreaRoomLevel();  // 0x0067B860
@@ -214,7 +197,7 @@ public:
     ObjectTimer* objectTimer;  // +0x400
     ECBase::ECDynArray<unsigned int> soundObjectIds;  // +0x404
     ECBase::ECDynArray<std::wstring> reverbPresets;  // +0x414
-    ECBase::ECString reverbPreset;  // +0x424 (0x0067A080 passes it to SoundManager::SetReverbPreset(const ECString&) 0x005B7790)
+    std::wstring reverbPreset;  // +0x424
     std::wstring musicPreset;  // +0x440
     unsigned char sceneActive;  // +0x45C
     unsigned char unk45D[0x3];
@@ -232,7 +215,7 @@ public:
     SmartData::Attribute<float> minimapWidth;  // +0x54C
     SmartData::Attribute<float> minimapHeight;  // +0x55C
     unsigned char unk56C[0x8];
-    float minimapScale;  // +0x574 (0x0067A370 stores it with fstp)
+    int minimapScale;  // +0x574
     float mapPixelsX;  // +0x578
     float mapPixelsY;  // +0x57C
     int unk580;
@@ -259,9 +242,8 @@ public:
     ECBase::ECDynArray<unsigned int> staticObjectIds;  // +0x670
     ECBase::ECDynArray<unsigned int> creatures;  // +0x680
     ECBase::ECDynArray<unsigned int> objectIds;  // +0x690
-    unsigned char unk6A0[0x14];
-    int areaId;  // +0x6B4 (0x0067AFD0: the id it looks up in CRules table 0xE1)
-    ECBase::ECString colorCurveName;  // +0x6B8 (0x0067AFD0 assigns it with ECString::operator= 0x004C2AB0)
+    unsigned char unk6A0[0x18];
+    std::wstring colorCurveName;  // +0x6B8
     int unk6D4;
     ECBase::ECDynArray<PooledVfx> pooledVfx;  // +0x6D8
     // static_assert(sizeof(CCArea) == 0x6E8);  // structs.csv

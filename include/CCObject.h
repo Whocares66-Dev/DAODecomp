@@ -243,7 +243,6 @@ public:
     void StartNextCommand();                                       // 0x0073C7D0
     void StepCommands(int p1, int p2);                             // 0x0073D320
     void UnregisterEventListener(unsigned int listenerId, int eventType);  // 0x006983A0
-    void RegisterEventListener(unsigned int listener, int eventType);  // 0x0069B270 (ret 8)
     void UpdateFade();                                             // 0x00695A90
     // +0x78: the attributes the constructor 0x00699670 builds (names Tag, WorldPositionX, WorldPositionY, WorldOrientationY)
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> tagAttribute;  // +0x78

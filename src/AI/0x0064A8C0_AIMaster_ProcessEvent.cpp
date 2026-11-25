@@ -1,4 +1,3 @@
-#include "CCArea.h"
 class AIEvent;
 class GameObject;
 class CCArea;
@@ -19,6 +18,10 @@ public:
 
 
 
+class CCArea {
+public:
+    void HandleEvent(int type, int a2, void** p, int a4, int a5);
+};
 
 #include "CCModule.h"
 
