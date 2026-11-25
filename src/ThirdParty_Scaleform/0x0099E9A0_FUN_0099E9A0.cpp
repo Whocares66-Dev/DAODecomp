@@ -1,33 +1,5 @@
-struct Entry {
-    int next;
-    int unk4[2];
-};
-
-struct Table {
-    unsigned entryCount;
-    unsigned sizeMask;
-    Entry entries[1];
-};
-
-struct Hash {
-    Table* table;
-};
-
-struct Iterator {
-    Hash* hash;
-    unsigned index;
-    void FUN_0099E9A0();
-};
-
-// Advances a hash iterator to the next non-empty entry or one past the table.
-// FUNCTION: 0x0099E9A0
-void Iterator::FUN_0099E9A0() {
-    if (index <= hash->table->sizeMask) {
-        ++index;
-        while (index <= hash->table->sizeMask) {
-            if (hash->table->entries[index].next != -2)
-                break;
-            ++index;
-        }
-    }
-}
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxFontManager.h"
+// GFxFontManager::CreatedFonts (FontSet): steps an iterator to the next occupied entry.
+// FUNCTION: 0x0099E9A0 std::ghash_set::const_iterator::operator++
+template void GTL::ghash_set<GFxFontManager::NodePtr, GFxFontManager::NodePtrHashOp>::const_iterator::operator++();
