@@ -28,7 +28,7 @@ class CContentRenderer_FMOD : public InitializedRenderer {
 public:
     CContentRenderer_FMOD();
     virtual ~CContentRenderer_FMOD();
-    virtual void Init();
+    virtual bool Init(Settings* settings, bool flag, void* extra);
     virtual bool GetInitFlag();
     virtual void Update(float dt);
     virtual void Pause();
@@ -39,15 +39,15 @@ public:
     virtual EclipsePrivate::CContentBank* CreateContentBank();
     virtual void* CreateContent();
     virtual EclipsePrivate::CMusicThemeContent_FMOD* CreateMusicThemeContent();
-    virtual void SetCategory();
+    virtual bool SetCategory(const ECBase::ECString& name, const float* gain, const float* volume, const float* pitch);
     virtual bool SetCategoryPaused(const ECBase::ECString& categoryName, bool paused);
     virtual bool SetReverb(void* nameWString, float unused, float time);
     virtual void SetReverbPresets(void* names);
-    virtual void GetProjectEventNames();
+    virtual bool GetProjectEventNames(void* projectName, void* out);
     virtual bool GetReverbPresetNames(std::vector<std::wstring>* out);
     virtual bool GetCPUUsage(float* dsp, float* stream, float* update, float* total);
     virtual int GetMemoryStats();
-    virtual void GetWaveBankDebugText();
+    virtual bool GetWaveBankDebugText(ECBase::ECString* outText, bool streamsOnly);
     virtual bool GetReverbDebugText(void* out);
     virtual void GetCategoryDebugText(void* out);
     virtual bool StopEvent(void* event);

@@ -15,7 +15,7 @@ namespace EclipsePrivate {
 class CContentRenderer_FMOD : public EclipsePrivate::CContentRenderer {
 public:
     virtual ~CContentRenderer_FMOD();  // override slot 0, 0x005C5A40
-    // base signature differs; slot inherited:     virtual bool Init(Settings* settings, bool flag, void* extra);  // override slot 1, 0x005C54B0
+    virtual bool Init(Settings* settings, bool flag, void* extra);  // override slot 1, 0x005C54B0
     virtual bool GetInitFlag();  // override slot 2, 0x005BE530
     virtual void Update(float dt);  // override slot 3, 0x005C19A0
     virtual void Pause();  // override slot 4, 0x005C1BC0
@@ -25,15 +25,15 @@ public:
     virtual EclipsePrivate::CContentBank* CreateContentBank();  // override slot 9, 0x005BE4B0
     virtual void* CreateContent();  // override slot 10, 0x005C0260
     virtual EclipsePrivate::CMusicThemeContent_FMOD* CreateMusicThemeContent();  // override slot 11, 0x005C4910
-    // base signature differs; slot inherited:     virtual bool SetCategory(const std::wstring& name, const float* gain, const float* volume, const float* pitch);  // override slot 12, 0x005C3A80
+    virtual bool SetCategory(const ECBase::ECString& name, const float* gain, const float* volume, const float* pitch);  // override slot 12, 0x005C3A80
     virtual bool SetCategoryPaused(const ECBase::ECString& categoryName, bool paused);  // override slot 13, 0x005C1A70
     virtual bool SetReverb(void* nameWString, float unused, float time);  // override slot 14, 0x005C35F0
     virtual void SetReverbPresets(void* names);  // override slot 15, 0x005C37F0
-    // base signature differs; slot inherited:     virtual void GetProjectEventNames();  // override slot 16, 0x005C4260
+    virtual bool GetProjectEventNames(void* projectName, void* out);  // override slot 16, 0x005C4260
     virtual bool GetReverbPresetNames(std::vector<std::wstring>* out);  // override slot 17, 0x005C45C0
     virtual bool GetCPUUsage(float* dsp, float* stream, float* update, float* total);  // override slot 18, 0x005BE740
     virtual int GetMemoryStats();  // override slot 19, 0x005BE780
-    // base signature differs; slot inherited:     virtual bool GetWaveBankDebugText(std::wstring* outText, bool streamsOnly);  // override slot 20, 0x005C0310
+    virtual bool GetWaveBankDebugText(ECBase::ECString* outText, bool streamsOnly);  // override slot 20, 0x005C0310
     virtual bool GetReverbDebugText(void* out);  // override slot 21, 0x005C17A0
     virtual void GetCategoryDebugText(void* out);  // override slot 22, 0x005C3130
     virtual bool StopEvent(void* event);  // override slot 23, 0x005BE650
