@@ -1,25 +1,11 @@
-// Candidate for 0x00522C10 GUI::GUIManager::RegisterClass.
-
-namespace SmartData {
-class SmartObject {
-public:
-    void* RegisterClass();
-};
-}
-
-namespace GUI {
-class GUIManager : public SmartData::SmartObject {
-public:
-    void RegisterClass();
-    static void* __cdecl StaticClassInfo();
-};
-}
+#include "GUI/GUIManager.h"
 
 // FUNCTION: 0x00522C10
-void GUI::GUIManager::RegisterClass()
+int GUI::GUIManager::RegisterClass()
 {
-    int* info = (int*)StaticClassInfo();
-    if (*info == -1) {
-        SmartData::SmartObject::RegisterClass();
+    Messages::ClassInfo* info = StaticClassInfo();
+    if (info->id == -1) {
+        return SmartData::SmartObject::RegisterClass();
     }
+    return (int)info;
 }

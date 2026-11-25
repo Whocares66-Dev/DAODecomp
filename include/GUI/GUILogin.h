@@ -2,10 +2,11 @@
 // GUI::GUILogin. Drafted by tools/gen_headers.py from the matched files; offsets checked below.
 #include "SmartData/Attribute.h"
 #include "GUI/GUIScene.h"
-#include "Stub.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
+#include "ECBase/ECDynArray.h"
 #include <string>
 #include <stddef.h>
-class ActiveWidget; class AttrBool; class AttrDyn; class AttrInt; class AttrString; class TextSink;
+class GUIISOEntry;
 namespace Messages { class ClassInfo; }
 class AcceptTOSMessage;
 class BeginAccountCreationFlowMessage;
@@ -71,53 +72,36 @@ public:
     void ResetAccountCreationChoices();  // 0x006194E0
     void ResetTOSText();  // 0x00619430
     void SelectDefaultCountry();  // 0x0061C2C0
-    void SetEmail(std::wstring email, int a, int b);  // 0x00619340
+    void SetEmail(ECBase::ECString email);  // 0x00619340 (ret 0x1C: one by-value ECString; the email goes to s110's Set (Attribute<ECString> slot 21, const ECString&), then ~ECString 0x004C0DB0 on the by-value copy)
     void SetTOSText(void* text);  // 0x0061B760
     void ShowErrorResult(int result,int a,const wchar_t* b);  // 0x0061E590
     bool StoreAccountCreationDetails();  // 0x0061B590
 
-    char s0c0[16];  // +0xC0, type AttrString has no real header yet: bytes
-    int p0[6];  // +0xD0
-    char sE8[16];  // +0xE8, type AttrString has no real header yet: bytes
-    int p1[6];  // +0xF8
-    char sink110[4];  // +0x110, type TextSink has no real header yet: bytes
-    char pad_0114[0xC];  // +0x114 nothing proves a field here
-    int p2[6];  // +0x120
-    char sink138[4];  // +0x138, type TextSink has no real header yet: bytes
-    char pad_013C[0xC];  // +0x13C nothing proves a field here
-    int p3[6];  // +0x148
-    char sink160[4];  // +0x160, type TextSink has no real header yet: bytes
-    char pad_0164[0xC];  // +0x164 nothing proves a field here
-    int p4[6];  // +0x170
-    char i188[16];  // +0x188, type AttrInt has no real header yet: bytes
-    char i198[16];  // +0x198, type AttrInt has no real header yet: bytes
-    char i1a8[16];  // +0x1A8, type AttrInt has no real header yet: bytes
-    char s1b8[16];  // +0x1B8, type AttrString has no real header yet: bytes
-    int p5[6];  // +0x1C8
-    char choice1e0[4];  // +0x1E0, type SmartData::Attribute not declarable here
-    char pad_01E4[0xC];  // +0x1E4 nothing proves a field here
-    char i1f0[16];  // +0x1F0, type AttrInt has no real header yet: bytes
-    char i200[4];  // +0x200, type AttrInt has no real header yet: bytes
-    char pad_0204[0xC];  // +0x204 nothing proves a field here
-    char b210[16];  // +0x210, type AttrBool has no real header yet: bytes
-    char b220[16];  // +0x220, type AttrBool has no real header yet: bytes
-    char s230[16];  // +0x230, type AttrString has no real header yet: bytes
-    int p6[6];  // +0x240
-    char widget258[4];  // +0x258, type ActiveWidget has no real header yet: bytes
-    char pad_025C[0xC];  // +0x25C nothing proves a field here
-    char widget268[4];  // +0x268, type ActiveWidget has no real header yet: bytes
-    char pad_026C[0xC];  // +0x26C nothing proves a field here
-    char b278[16];  // +0x278, type AttrBool has no real header yet: bytes
-    char b288[16];  // +0x288, type AttrBool has no real header yet: bytes
-    char i298[16];  // +0x298, type AttrInt has no real header yet: bytes
-    char d2a8[4];  // +0x2A8, type AttrDyn has no real header yet: bytes
-    char pad_02AC[0xC];  // +0x2AC nothing proves a field here
-    int p7[3];  // +0x2B8
-    Stub d2c4;  // +0x2C4
-    char pad_02C5[0xF];  // +0x2C5 nothing proves a field here
-    int p8[3];  // +0x2D4
-    char s2e0[16];  // +0x2E0, type AttrString has no real header yet: bytes
-    int p9[6];  // +0x2F0
+    // member types from the destructor 0x0061C760, which destroys each at its offset: ~Attribute<ECString> 0x00403310,
+    // ~Attribute<int> 0x004039F0, ~Attribute<bool> 0x004781D0, ~Attribute<ECDynArray<GUIISOEntry*>,IndexedPointer> 0x0061C110
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> s0c0;  // +0xC0
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> sE8;  // +0xE8
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> s110;  // +0x110
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> s138;  // +0x138
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> s160;  // +0x160
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> i188;  // +0x188
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> i198;  // +0x198
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> i1a8;  // +0x1A8
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> s1b8;  // +0x1B8
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> i1e0;  // +0x1E0
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> i1f0;  // +0x1F0
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> i200;  // +0x200
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> b210;  // +0x210
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> b220;  // +0x220
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> s230;  // +0x230: SetTOSText 0x0061B760 calls slot 21 (Set, [vftable+0x54]) on it with the decoded string; ResetTOSText 0x00619430 reads its vftable
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> b258;  // +0x258
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> b268;  // +0x268
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> b278;  // +0x278: SetTOSText 0x0061B760 calls slot 21 (Set) on it with 1 (push 1)
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> b288;  // +0x288
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> i298;  // +0x298
+    SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> d2a8;  // +0x2A8
+    SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> d2c4;  // +0x2C4
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> s2e0;  // +0x2E0
     bool flag308;  // +0x308
     bool flag309;  // +0x309
     unsigned char flag30a;  // +0x30A
@@ -142,38 +126,28 @@ public:
 };
 }
 typedef char GUI__GUILogin_off_s0c0[offsetof(GUI::GUILogin, s0c0) == 0xC0 ? 1 : -1];
-typedef char GUI__GUILogin_off_p0[offsetof(GUI::GUILogin, p0) == 0xD0 ? 1 : -1];
 typedef char GUI__GUILogin_off_sE8[offsetof(GUI::GUILogin, sE8) == 0xE8 ? 1 : -1];
-typedef char GUI__GUILogin_off_p1[offsetof(GUI::GUILogin, p1) == 0xF8 ? 1 : -1];
-typedef char GUI__GUILogin_off_sink110[offsetof(GUI::GUILogin, sink110) == 0x110 ? 1 : -1];
-typedef char GUI__GUILogin_off_p2[offsetof(GUI::GUILogin, p2) == 0x120 ? 1 : -1];
-typedef char GUI__GUILogin_off_sink138[offsetof(GUI::GUILogin, sink138) == 0x138 ? 1 : -1];
-typedef char GUI__GUILogin_off_p3[offsetof(GUI::GUILogin, p3) == 0x148 ? 1 : -1];
-typedef char GUI__GUILogin_off_sink160[offsetof(GUI::GUILogin, sink160) == 0x160 ? 1 : -1];
-typedef char GUI__GUILogin_off_p4[offsetof(GUI::GUILogin, p4) == 0x170 ? 1 : -1];
+typedef char GUI__GUILogin_off_s110[offsetof(GUI::GUILogin, s110) == 0x110 ? 1 : -1];
+typedef char GUI__GUILogin_off_s138[offsetof(GUI::GUILogin, s138) == 0x138 ? 1 : -1];
+typedef char GUI__GUILogin_off_s160[offsetof(GUI::GUILogin, s160) == 0x160 ? 1 : -1];
 typedef char GUI__GUILogin_off_i188[offsetof(GUI::GUILogin, i188) == 0x188 ? 1 : -1];
 typedef char GUI__GUILogin_off_i198[offsetof(GUI::GUILogin, i198) == 0x198 ? 1 : -1];
 typedef char GUI__GUILogin_off_i1a8[offsetof(GUI::GUILogin, i1a8) == 0x1A8 ? 1 : -1];
 typedef char GUI__GUILogin_off_s1b8[offsetof(GUI::GUILogin, s1b8) == 0x1B8 ? 1 : -1];
-typedef char GUI__GUILogin_off_p5[offsetof(GUI::GUILogin, p5) == 0x1C8 ? 1 : -1];
-typedef char GUI__GUILogin_off_choice1e0[offsetof(GUI::GUILogin, choice1e0) == 0x1E0 ? 1 : -1];
+typedef char GUI__GUILogin_off_i1e0[offsetof(GUI::GUILogin, i1e0) == 0x1E0 ? 1 : -1];
 typedef char GUI__GUILogin_off_i1f0[offsetof(GUI::GUILogin, i1f0) == 0x1F0 ? 1 : -1];
 typedef char GUI__GUILogin_off_i200[offsetof(GUI::GUILogin, i200) == 0x200 ? 1 : -1];
 typedef char GUI__GUILogin_off_b210[offsetof(GUI::GUILogin, b210) == 0x210 ? 1 : -1];
 typedef char GUI__GUILogin_off_b220[offsetof(GUI::GUILogin, b220) == 0x220 ? 1 : -1];
 typedef char GUI__GUILogin_off_s230[offsetof(GUI::GUILogin, s230) == 0x230 ? 1 : -1];
-typedef char GUI__GUILogin_off_p6[offsetof(GUI::GUILogin, p6) == 0x240 ? 1 : -1];
-typedef char GUI__GUILogin_off_widget258[offsetof(GUI::GUILogin, widget258) == 0x258 ? 1 : -1];
-typedef char GUI__GUILogin_off_widget268[offsetof(GUI::GUILogin, widget268) == 0x268 ? 1 : -1];
+typedef char GUI__GUILogin_off_b258[offsetof(GUI::GUILogin, b258) == 0x258 ? 1 : -1];
+typedef char GUI__GUILogin_off_b268[offsetof(GUI::GUILogin, b268) == 0x268 ? 1 : -1];
 typedef char GUI__GUILogin_off_b278[offsetof(GUI::GUILogin, b278) == 0x278 ? 1 : -1];
 typedef char GUI__GUILogin_off_b288[offsetof(GUI::GUILogin, b288) == 0x288 ? 1 : -1];
 typedef char GUI__GUILogin_off_i298[offsetof(GUI::GUILogin, i298) == 0x298 ? 1 : -1];
 typedef char GUI__GUILogin_off_d2a8[offsetof(GUI::GUILogin, d2a8) == 0x2A8 ? 1 : -1];
-typedef char GUI__GUILogin_off_p7[offsetof(GUI::GUILogin, p7) == 0x2B8 ? 1 : -1];
 typedef char GUI__GUILogin_off_d2c4[offsetof(GUI::GUILogin, d2c4) == 0x2C4 ? 1 : -1];
-typedef char GUI__GUILogin_off_p8[offsetof(GUI::GUILogin, p8) == 0x2D4 ? 1 : -1];
 typedef char GUI__GUILogin_off_s2e0[offsetof(GUI::GUILogin, s2e0) == 0x2E0 ? 1 : -1];
-typedef char GUI__GUILogin_off_p9[offsetof(GUI::GUILogin, p9) == 0x2F0 ? 1 : -1];
 typedef char GUI__GUILogin_off_flag308[offsetof(GUI::GUILogin, flag308) == 0x308 ? 1 : -1];
 typedef char GUI__GUILogin_off_flag309[offsetof(GUI::GUILogin, flag309) == 0x309 ? 1 : -1];
 typedef char GUI__GUILogin_off_flag30a[offsetof(GUI::GUILogin, flag30a) == 0x30A ? 1 : -1];

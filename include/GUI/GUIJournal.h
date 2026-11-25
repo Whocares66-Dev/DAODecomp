@@ -27,7 +27,7 @@ public:
     GUIJournal();  // 0x007083F0
     void GoToCodex(void* codex);  // 0x00707E30
     void GoToJournalPRCTab(void* contentId);  // 0x00707EA0
-    void GoToQuest(void* quest, void* completed);  // 0x00707DB0
+    void GoToQuest(const ECBase::ECString& quest, unsigned char completed);  // 0x00707DB0 (ret 8; HandleMessage_GoToQuestMessage 0x0060689B/0x00606897 pushes the message's string +4 and a movzx'd byte)
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a0c0;  // +0xC0
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a0e8;  // +0xE8

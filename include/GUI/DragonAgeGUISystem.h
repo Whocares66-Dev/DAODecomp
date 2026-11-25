@@ -67,7 +67,7 @@ public:
     virtual void Shutdown();  // slot 7 0x006065B0
     virtual void CacheInGameScenes();  // slot 9 0x006065C0
     virtual void Unload();  // slot 10 0x0060EBD0
-    virtual void ShowScene();  // slot 13 
+    virtual bool ShowScene(int sceneId);  // slot 13 0x0060AEB0 (ret 4; xor al,al / mov al,1 before it)
     virtual bool CloseScene(int sceneId);  // slot 14 0x00606650
     virtual bool HideScene(int sceneId);  // slot 15 0x006066F0
     virtual void PopAllFullScreens();  // slot 16 0x0060F240

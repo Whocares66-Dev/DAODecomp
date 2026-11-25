@@ -1,18 +1,6 @@
-// Candidate for 0x00523900 GUI::GUISystem::SetGuiVisible.
-
-namespace GUI {
-
-class ScaleformManager {
-public:
-    void SetRunning(bool on);
-};
-
-}
 #include "GUI/GUISystem.h"
-namespace GUI {
-
-
-}
+#include "GUI/GUIScene.h"
+#include "GUI/ScaleformManager.h"
 
 // FUNCTION: 0x00523900
 void GUI::GUISystem::SetGuiVisible(bool visible)

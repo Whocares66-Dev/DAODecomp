@@ -55,6 +55,9 @@ public:
     // GFxResource::Release 0x0090BB60).
     GPtr<GFxMovieDef> GetMovieDef(const ECBase::ECString& name);  // 0x005146E0
     void PreloadMovieDef(const ECBase::ECString& name);  // 0x00514AF0
+    void PreloadSharedAtlases();  // 0x00518060
+    void SetRunning(bool on);  // 0x005118C0 (ret 4; writes [ecx+0x15])
+    bool MouseOverInterface();  // 0x00511420
     bool HasMovie(const ECBase::ECString& name);  // 0x005117C0
     void HideMovie(const ECBase::ECString& name);  // 0x00511990
     void RemoveMovie(const ECBase::ECString& name, bool alsoUnload);  // 0x005151C0
