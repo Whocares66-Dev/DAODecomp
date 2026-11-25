@@ -4,10 +4,7 @@
 #include "CResARE.h"  // verified class header (tools/adopt.py)
 
 
-class CCArea : public CGameObject, public CResARE, public SEffectsHolder {
-public:
-    virtual unsigned char GetObjectType();
-};
+#include "CCArea.h"
 
 // FUNCTION: 0x006898D0
 unsigned char CCArea::GetObjectType()

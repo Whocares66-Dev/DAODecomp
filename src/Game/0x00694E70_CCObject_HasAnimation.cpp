@@ -1,9 +1,6 @@
 // Candidate for 0x00694E70 CCObject::HasAnimation.
 
-class AnimBase {
-public:
-    void* GetNodeById(int id);
-};
+#include "AnimBase.h"
 
 #include "CCObject.h"
 

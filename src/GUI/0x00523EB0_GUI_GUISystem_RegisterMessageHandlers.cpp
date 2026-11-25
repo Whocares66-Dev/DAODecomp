@@ -4,14 +4,8 @@
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 
-namespace GUI {
-    class GUISystem {
-    public:
-        void RegisterHandler_Message();
-        void RegisterHandler_SetCursorMessage();
-        void RegisterMessageHandlers();
-    };
-}
+#include "GUI/GUISystem.h"
+
 
 // FUNCTION: 0x00523EB0
 void GUI::GUISystem::RegisterMessageHandlers()

@@ -2,10 +2,7 @@
 
 #include <stdlib.h>
 
-class CClientExoApp {
-public:
-    int GetGameMode();
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

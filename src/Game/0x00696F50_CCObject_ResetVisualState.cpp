@@ -1,11 +1,6 @@
 // Candidate for 0x00696F50 CCObject::ResetVisualState.
 
-class AnimBase {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void RemoveFromScene();
-};
+#include "AnimBase.h"
 
 #include "CCObject.h"
 

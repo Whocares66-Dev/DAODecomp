@@ -2,16 +2,9 @@
 namespace SmartData {
 }
 
-class AIMaster {
-public:
-    void AddEventDeltaTime(int a, int b, int c, int d, int e, int f);
-};
+#include "AIMaster.h"
+#include "CClientExoApp.h"
 
-class CClientExoApp {
-public:
-    int pad0[0x1ac / 4];
-    AIMaster* aiMaster;
-};
 
 extern CClientExoApp* g_clientExoApp;
 

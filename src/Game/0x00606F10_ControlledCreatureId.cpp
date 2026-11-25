@@ -1,7 +1,4 @@
-class CClientExoApp {
-public:
-    int GetControlledCreatureId();
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

@@ -1,10 +1,6 @@
 // Candidate for 0x006956B0 CCObject::GetPlayingAnimation.
 
-class AnimBase {
-public:
-    int pad0[0x4F];
-    int currentAnimId;
-};
+#include "AnimBase.h"
 
 #include "CCObject.h"
 

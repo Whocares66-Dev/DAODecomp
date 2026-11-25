@@ -1,10 +1,6 @@
 // Candidate for 0x00695DE0 CCObject::GetModelLodLevel.
 
-class AnimBase {
-public:
-    int pad0[0x150 / 4];
-    int ownerLodLevel;
-};
+#include "AnimBase.h"
 
 #include "CCObject.h"
 
