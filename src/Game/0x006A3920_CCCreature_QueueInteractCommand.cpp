@@ -11,13 +11,9 @@ public:
     CommandPool* commandHandler;   // 0x6C
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1AC];
-    AIMaster* aiMaster;            // 0x1AC
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

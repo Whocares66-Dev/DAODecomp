@@ -101,15 +101,11 @@ public:
     virtual void Update(float a, float b, int c);
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x158 / 4];
-    IGUISystem* guiSystem;
-};
+#include "CClientExoApp.h"
+
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-extern CClientExoApp* g_clientExoApp;
 
 // From src/GUI/0x005272D0_Eclipse_UpdateAndRenderLoadingGUITask_WaitUntilFinished.cpp
 // FUNCTION: 0x005272D0

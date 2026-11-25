@@ -9,10 +9,8 @@ public:
     CCCreatureStats* GetStats();
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
+
 
 
 
@@ -20,7 +18,6 @@ class CCCreatureStats {
 public:
     bool IsAbilityAvailable(int ability);
 };
-extern CClientExoApp* g_clientExoApp;
 
 
 

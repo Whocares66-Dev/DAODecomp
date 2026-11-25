@@ -2,18 +2,14 @@
 
 class CCParty;
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    void* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
+
 
 class CCParty {
 public:
     unsigned int GetHero();
 };
 
-extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x0068CFA0
 void* __cdecl GetHeroCreature(void)

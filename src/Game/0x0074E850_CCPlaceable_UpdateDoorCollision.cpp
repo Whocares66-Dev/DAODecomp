@@ -1,9 +1,6 @@
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-class CClientExoApp {
-public:
-    int GetGameMode();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 // keeps its own CCPlaceable: C2621 member 'CCPlaceable::effects' of union 'CCPlaceable::<unnamed-tag>' has copy constructor

@@ -6,12 +6,9 @@ public:
     float* WouldBeLocation(float* out, void* follower, void* leader, unsigned int slot, int arrival);
 };
 
-class CClientExoApp {
-public:
-    void* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CCParty {
 public:

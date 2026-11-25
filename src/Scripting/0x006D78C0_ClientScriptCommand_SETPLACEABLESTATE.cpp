@@ -6,11 +6,8 @@
 
 #include <CCPlaceable.h>
 
-class CClientExoApp {
-public:
-    CCPlaceable* GetPlaceableById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

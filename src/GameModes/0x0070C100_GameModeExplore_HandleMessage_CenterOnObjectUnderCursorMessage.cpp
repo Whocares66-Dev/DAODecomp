@@ -22,14 +22,9 @@ public:
     CameraControllerExplore* cameraController;
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    char pad0[0x114];
-    GameModeController* gameModeController;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 #include <GameModeExplore.h>
 

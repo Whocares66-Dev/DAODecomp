@@ -26,16 +26,9 @@ public:
     CameraControllerBase* cameraController;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-    char pad1[0x158 - 0x118];
-    void* guiSystem;
-    int GetControlledCreatureId();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CCArea {
 public:

@@ -1,12 +1,8 @@
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    void* gameModeController;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace Messages {
     bool Send(void* param_1, void* param_2);

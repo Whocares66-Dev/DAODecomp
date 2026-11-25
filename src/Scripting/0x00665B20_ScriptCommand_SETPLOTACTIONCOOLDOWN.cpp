@@ -17,12 +17,9 @@ public:
     ArmyControl* armyControl;
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

@@ -11,11 +11,8 @@ public:
     unsigned char RemovePlot(void* plotResRef);
 };
 
-class CClientExoApp {
-public:
-    Journal* GetJournal();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

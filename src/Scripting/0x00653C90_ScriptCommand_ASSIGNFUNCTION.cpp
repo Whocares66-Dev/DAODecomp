@@ -7,13 +7,8 @@ public:
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
 };
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

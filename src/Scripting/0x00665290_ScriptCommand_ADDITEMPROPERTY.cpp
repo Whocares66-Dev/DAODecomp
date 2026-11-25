@@ -11,12 +11,8 @@ public:
     void ForScript_AddItemProperty(CCItem* item, int propertyId, int power);
 };
 
-class CClientExoApp {
-public:
-    void* GetItemById(unsigned int id);
-    int GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

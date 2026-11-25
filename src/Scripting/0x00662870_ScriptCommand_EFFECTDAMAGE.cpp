@@ -11,13 +11,9 @@ public:
     bool GetGameObject(unsigned int id, int* out);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xcc];
-    CGameObjectArray* stubObject;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 extern bool DAT_00B59409;
 
 
@@ -46,7 +42,7 @@ int ScriptCommand::EFFECTDAMAGE(int, int)
     effect->SetInteger(0, a);
     effect->SetInteger(1, b);
     effect->SetInteger(2, c);
-    CGameObjectArray* objects = g_clientExoApp->stubObject;
+    CGameObjectArray* objects = g_clientExoApp->objectArray;
     bool found = objects->GetGameObject(selfId, &obj);
     if ((found == DAT_00B59409) && obj != 0)
         CGameEffect::SetCreatorFromObjectId(effect, selfId);

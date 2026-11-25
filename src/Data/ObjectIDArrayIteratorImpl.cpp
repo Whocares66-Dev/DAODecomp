@@ -5,13 +5,9 @@ void __cdecl _invalid_parameter_noinfo();
 #include "CCObject.h"
 
 
-class CClientExoApp {
-public:
-    int pad0[0xcc / 4];
-    CCObject* GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace SmartData {
 extern int g_nullAttribute;

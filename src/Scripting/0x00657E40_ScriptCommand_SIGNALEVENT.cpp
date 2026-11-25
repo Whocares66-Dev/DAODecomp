@@ -17,13 +17,8 @@ public:
     void DeliverNow(int a, int b, int c, int d);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-    unsigned int GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

@@ -45,11 +45,8 @@ public:
     void RunEventScript(CScriptEvent* ev, std::basic_string<unsigned short>* script, bool fire);
 };
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class ScriptCommand {
 public:

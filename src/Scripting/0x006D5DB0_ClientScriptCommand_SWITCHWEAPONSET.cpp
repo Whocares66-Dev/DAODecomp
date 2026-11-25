@@ -9,15 +9,8 @@ public:
     void ForScript_SwitchWeaponSet(unsigned int index);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    int gameModeController;
-    CCParty* GetParty();
-    int GetControlledCreatureId();
-    CCCreature* GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

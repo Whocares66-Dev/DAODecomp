@@ -10,13 +10,9 @@ public:
     bool IsPackageLoaded(ECBase::ECString* name);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xc0];
-    ModuleResourceManager* moduleResourceManager;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

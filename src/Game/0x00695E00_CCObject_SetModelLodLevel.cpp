@@ -30,13 +30,9 @@ public:
     bool IsLoading();
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x114 / 4];
-    GameModeController* gameModeController;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 // FUNCTION: 0x00695E00

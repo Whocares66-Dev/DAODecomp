@@ -8,11 +8,8 @@ public:
     ECString ForScript_GetName();
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 static inline const wchar_t& characterOrTerminator(const ECString& text, ECString::size_type index)
 {

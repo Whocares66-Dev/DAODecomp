@@ -10,12 +10,9 @@ public:
     void RemovePlotGiver(int objectId);
 };
 
-class CClientExoApp {
-public:
-    Journal* GetJournal();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 // FUNCTION: 0x0074E6A0

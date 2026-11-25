@@ -87,11 +87,8 @@ public:
     unsigned char GetGender();
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 struct GuiCreatureRef {
     char pad0[8];

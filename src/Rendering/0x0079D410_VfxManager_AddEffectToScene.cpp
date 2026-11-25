@@ -28,13 +28,10 @@ public:
     void* GetSceneInstance();
 };
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
+
 
 extern Virt* g_graphics;
-extern CClientExoApp* g_clientExoApp;
 
 class VfxManager {
 public:

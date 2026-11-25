@@ -7,11 +7,8 @@ public:
     bool IsSelected(unsigned int id);
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

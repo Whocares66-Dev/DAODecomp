@@ -26,11 +26,8 @@ public:
     CCArea* Area();
 };
 
-class CClientExoApp {
-public:
-    CGameObject* GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 extern float g_lineOfSightEyeHeight;
 
 

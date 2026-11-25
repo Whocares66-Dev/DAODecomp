@@ -9,12 +9,9 @@ public:
     TutorialControl* tutorial;   // 0x498
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace GUI {
 

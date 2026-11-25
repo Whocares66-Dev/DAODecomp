@@ -10,13 +10,10 @@
 
 
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
+
 
 #include "Stub.h"
-extern CClientExoApp* g_clientExoApp;
 
 
 

@@ -52,11 +52,8 @@ public:
     ECBase::ECDynArray<ObjectId> triggerSet;
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(ObjectId id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class CCAreaOfEffectObject : public CCObject {
 public:

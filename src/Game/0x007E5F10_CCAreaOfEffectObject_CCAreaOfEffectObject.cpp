@@ -10,15 +10,9 @@ public:
     int SetAILevel(void* object, unsigned int level);
 };
 
-class CClientExoApp {
-public:
-    int pad0[0xd4 / 4];
-    EC::WorldTimer* worldTimer;
-    int pad1[(0x1ac - 0xd8) / 4];
-    AIMaster* aiMaster;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 extern unsigned int DAT_00b5940c;
 
 class CCObject {

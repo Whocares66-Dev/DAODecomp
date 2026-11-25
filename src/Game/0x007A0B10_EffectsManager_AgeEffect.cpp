@@ -1,8 +1,5 @@
-class CClientExoApp {
-public:
-    int GetGameMode();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class CClientOptions {
 public:

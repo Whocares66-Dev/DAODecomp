@@ -52,13 +52,8 @@ public:
     TutorialControl* tutorial;
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    CCModule* GetModule();
-    int GetGameMode();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class CCCreatureStats {
 public:

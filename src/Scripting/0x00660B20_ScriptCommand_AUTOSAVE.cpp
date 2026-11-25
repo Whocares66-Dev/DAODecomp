@@ -16,12 +16,8 @@ namespace Messages {
 
 extern CClientOptions* g_ClientOptions;
 
-class CClientExoApp {
-public:
-    char pad[0x150];
-    void* saveLoadProxy;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

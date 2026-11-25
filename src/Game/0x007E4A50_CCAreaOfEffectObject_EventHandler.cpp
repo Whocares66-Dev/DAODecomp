@@ -1,13 +1,9 @@
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 
 
-class CClientExoApp {
-public:
-    unsigned int GetAreaById(unsigned int id);
-    int GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CCObject {
 public:

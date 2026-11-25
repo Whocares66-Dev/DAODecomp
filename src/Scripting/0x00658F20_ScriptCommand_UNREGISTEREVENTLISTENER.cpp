@@ -2,12 +2,9 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 #include "CCObject.h"
 

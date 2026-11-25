@@ -12,16 +12,12 @@ public:
 class CClientExoApp_data {
 public:
     int pad0[0x33];
-    CGameObjectArray* stubObject;
+    CGameObjectArray* objectArray;
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x33];
-    CGameObjectArray* stubObject;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CCObject {
 public:
@@ -34,7 +30,7 @@ public:
 int CCObject::GetArea()
 {
     CGameObject* obj = 0;
-    CGameObjectArray* arr = g_clientExoApp->stubObject;
+    CGameObjectArray* arr = g_clientExoApp->objectArray;
     if (arr != 0) {
         arr->GetGameObject(areaId, &obj);
         if (obj != 0) {

@@ -14,15 +14,8 @@ public:
 
 
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-    char pad0[0xd4];
-    EC::WorldTimer* worldTimer;
-    char pad1[0x1ac - 0xd8];
-    AIMaster* aiMaster;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

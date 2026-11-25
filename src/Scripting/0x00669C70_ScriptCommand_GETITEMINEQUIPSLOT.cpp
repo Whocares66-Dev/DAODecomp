@@ -38,13 +38,9 @@ public:
     bool GetGameObject(unsigned int id, int* out);
 };
 
-class CClientExoApp {
-public:
-    char pad[0xcc];
-    CGameObjectArray* objArray;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 
@@ -63,7 +59,7 @@ int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)
         if (g_pVirtualMachine->StackPopInteger(&v.slot) == 0)
             return -639;
     }
-    CGameObjectArray* objects = g_clientExoApp->objArray;
+    CGameObjectArray* objects = g_clientExoApp->objectArray;
     int result = DAT_00B5940C;
     bool ok = objects->GetGameObject(v.objId, (int*)&v.gameObj);
     if (ok != DAT_00B59409)

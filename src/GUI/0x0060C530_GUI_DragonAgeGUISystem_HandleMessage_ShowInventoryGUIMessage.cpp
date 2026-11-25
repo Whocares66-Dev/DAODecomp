@@ -19,11 +19,8 @@ public:
 };
 }
 
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 struct ShowInventoryGUIMessage {
     int unk0;

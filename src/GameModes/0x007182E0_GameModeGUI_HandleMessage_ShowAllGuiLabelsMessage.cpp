@@ -28,13 +28,9 @@ public:
     virtual void NoOp_12_58(int id, const ECBase::ECString& name, const ECBase::ECString* text);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    IGUISystem* guiSystem;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 struct ShowAllGuiLabelsMessage {
     virtual void* GetType();

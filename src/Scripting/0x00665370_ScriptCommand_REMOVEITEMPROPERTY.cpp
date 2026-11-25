@@ -9,12 +9,8 @@ public:
     void ForScript_RemoveItemProperty(CCItem* item, int propertyId);
 };
 
-class CClientExoApp {
-public:
-    CCItem* GetItemById(unsigned int id);
-    CCCreature* GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

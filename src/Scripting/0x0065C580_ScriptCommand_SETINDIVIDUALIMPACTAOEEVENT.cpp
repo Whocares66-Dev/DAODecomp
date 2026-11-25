@@ -14,11 +14,8 @@ public:
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+#include "CClientExoApp.h"
+
 
 class CVirtualMachine {
 public:
@@ -32,7 +29,6 @@ public:
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
-extern CClientExoApp* g_clientExoApp;
 int rand();
 
 

@@ -13,12 +13,8 @@ public:
     char pad0[0x6c];
     CSCommandHandler* commandHandler;
 };
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 class Core {
 public:
     template<class T> void ListRemoveValue(T* value);

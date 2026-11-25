@@ -16,13 +16,8 @@
 #include "PopupData.h"
 
 
-class CClientExoApp {
-public:
-    void UnloadModule();
-    void DeleteSaveGame();
-    void SetGameMode(int mode, int force, void* data);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class GameMode {
 public:

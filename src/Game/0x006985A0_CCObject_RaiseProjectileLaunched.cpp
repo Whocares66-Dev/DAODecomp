@@ -1,11 +1,8 @@
 // Candidate for 0x006985A0 CCObject::RaiseProjectileLaunched.
 
-class CClientExoApp {
-public:
-    void* GetProjectileById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 struct ProjectileObj {
     int pad0[0x112];

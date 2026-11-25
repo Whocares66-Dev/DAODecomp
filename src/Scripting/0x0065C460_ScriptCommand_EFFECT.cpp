@@ -9,13 +9,9 @@ public:
     bool GetGameObject(unsigned int id, int* out);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xcc];
-    CGameObjectArray* stubObject;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 extern bool g_flag59409;
 
 
@@ -28,7 +24,7 @@ int ScriptCommand::EFFECT(int, int)
         return -639;
     CGameEffect* effect = new CGameEffect(type);
     int obj;
-    CGameObjectArray* arr = g_clientExoApp->stubObject;
+    CGameObjectArray* arr = g_clientExoApp->objectArray;
     bool ok = arr->GetGameObject(selfId, &obj);
     if (ok == g_flag59409 && obj != 0)
         CGameEffect::SetCreatorFromObjectId(effect, selfId);

@@ -22,13 +22,9 @@ template<> __forceinline LocalObject<GUI::GoToJournalPRCTabMessage, 32>::~LocalO
     reinterpret_cast<MessageDestruction*>(&get())->FUN_00722970();
 }
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    void* guiSystem;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace Messages {
 bool Send(void* param_1, void* param_2);

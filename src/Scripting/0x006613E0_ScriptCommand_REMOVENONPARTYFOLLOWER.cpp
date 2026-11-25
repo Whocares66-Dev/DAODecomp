@@ -7,11 +7,8 @@ public:
     void ForScript_RemoveNonPartyFollower(int obj);
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

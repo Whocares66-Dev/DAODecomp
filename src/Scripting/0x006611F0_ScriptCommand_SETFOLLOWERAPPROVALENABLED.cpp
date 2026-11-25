@@ -7,12 +7,9 @@ public:
     void SetApprovalEnabled(int obj, bool enabled);
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

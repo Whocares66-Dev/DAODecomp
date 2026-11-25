@@ -44,11 +44,8 @@ public:
     unsigned int GetHero();
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 struct EffectMatcher {
     typedef bool (__stdcall *Fn)(CGameEffect*, int);

@@ -23,12 +23,9 @@ public:
     Stub* unk158;  // +0x158
 };
 
-class CClientExoApp {
-public:
-    CCItem* GetItemById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class ScriptCommand {
 public:

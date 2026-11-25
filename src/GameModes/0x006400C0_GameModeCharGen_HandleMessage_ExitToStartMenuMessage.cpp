@@ -1,12 +1,9 @@
 // Candidate for 0x006400C0 GameModeCharGen::HandleMessage_ExitToStartMenuMessage. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CClientExoApp {
-public:
-    void ReturnToStartMenu(int showCredits);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class GameModeCharGen {
 public:

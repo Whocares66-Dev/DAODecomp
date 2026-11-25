@@ -26,14 +26,9 @@ public:
     int currentMode;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-    void SetGameMode(int mode, int force, void* data);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace GUI {
 class DragonAgeGUISystem {

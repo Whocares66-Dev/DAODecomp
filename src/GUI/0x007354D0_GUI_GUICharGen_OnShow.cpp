@@ -8,11 +8,8 @@ public:
     bool ReleasePortrait();
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 namespace GUI {
 

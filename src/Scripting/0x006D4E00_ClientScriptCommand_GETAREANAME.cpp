@@ -35,14 +35,11 @@ public:
 #include "CCObject.h"
 
 
-class CClientExoApp {
-public:
-    void* GetControlledCreature();
-};
+#include "CClientExoApp.h"
 
 
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 
