@@ -1,27 +1,13 @@
+#include "Math/Vector3.h"
+#include "Quaternion.h"
+#include "CCObject.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include <xmmintrin.h>
 
-struct __declspec(align(16)) Vector3 {
-    float x, y, z;
-    static float __cdecl Elevation(const Vector3* v);
-    static float ToAngle(const Vector3& v);
-};
-
-struct __declspec(align(16)) Quaternion {
-    float x, y, z, w;
-    static Quaternion* __cdecl FromYawPitchRoll(Quaternion* out, float yaw, float pitch, float roll);
-};
 
 
-struct CCObject {
-    char pad0[0x120];
-    __m128 targetPosition;
-    float unk130;
-    float unk134;
-    float unk138;
-    void* GetModelObject();
-};
+
 
 struct LookAt {
     unsigned char GetModelEyePlacementThiscall(void* a1, void* a2, void* a3, void* a4, void* a5);
@@ -31,17 +17,17 @@ struct LookAt {
 // FUNCTION: 0x006CABF0
 void LookAt::GetObjectEyePlacement(CCObject* object, float* outPos, float* outRot, float* outUp, void* aimInfo)
 {
-    Vector3 v;
-    if (GetModelEyePlacementThiscall(object->GetModelObject(), outPos, outRot, outUp, aimInfo))
+    __declspec(align(16)) Vector3 v;
+    if (GetModelEyePlacementThiscall(object->CCObject::GetModelObject(), outPos, outRot, outUp, aimInfo))
         return;
     if (outPos != 0) {
-        *(__m128*)outPos = object->targetPosition;
+        *(__m128*)outPos = object->position.v;
     }
     if (outRot != 0) {
         Quaternion q;
-        v.x = object->unk130;
-        v.y = object->unk134;
-        v.z = object->unk138;
+        v.x = object->orientation.x;
+        v.y = object->orientation.y;
+        v.z = object->orientation.z;
         Quaternion* r = Quaternion::FromYawPitchRoll(&q, Vector3::ToAngle(v), Vector3::Elevation(&v), 0.0f);
         outRot[0] = r->x;
         outRot[1] = r->y;

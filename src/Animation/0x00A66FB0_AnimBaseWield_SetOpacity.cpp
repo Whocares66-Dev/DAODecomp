@@ -7,12 +7,12 @@
 
 
 // FUNCTION: 0x00A66FB0
-void AnimBaseWield::SetOpacity(float alpha, bool flag)
+bool AnimBaseWield::SetOpacity(float alpha, bool flag)
 {
     for (int i = 0; i < 2; ++i) {
         if (weaponLods[i] != 0 && weaponLods[i]->currentModel != 0) {
             ApplyModelOpacity(weaponLods[i]->currentModel, alpha, flag);
         }
     }
-    AnimBase::SetOpacity(alpha, flag);
+    return AnimBase::SetOpacity(alpha, flag);
 }

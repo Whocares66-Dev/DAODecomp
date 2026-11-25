@@ -129,7 +129,7 @@ public:
     virtual void UpdateMovement(float dt);
     virtual void OnAnimationPlayed();
     virtual void ApplyRootMotion(float dt);
-    virtual  void MoveTo(/* signature not read: see the disassembly */);
+    virtual void MoveTo(float dt, Math::Vector4f* position, RootMotion* rootMotion);  // slot 71: ret 0xC (CCObject's Stub::NoOp_12); CCObject::ApplyRootMotion 0x00695A01 passes dt (fld), its position and &anim->rootMotion; CCCreature's 0x006BBB70 compares the position with Vector3::NotEquals
     virtual int GetHealth();
     virtual void SetCurrentHealth(int value, int flag);
     virtual int GetMaxHealth();

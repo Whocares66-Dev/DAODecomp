@@ -25,7 +25,7 @@ public:
     int AddEventLater(int day, int time, int caller, int target, int kind, void*state);  // 0x00649FA0
 
     Core::ListQueue<unsigned int> objectIds;  // +0x0 structs.csv
-    void* walkCursor[3];  // +0x10
+    ECBase::ECList<unsigned int>::Cursor walkCursor;  // +0x10: Update 0x0064A2D0 walks objectIds with it (GetFirst / GetNext_0xC take &walkCursor)
     ECBase::ECDynArray<unsigned int> deferredRemovals;  // +0x1C structs.csv
     ECBase::ECString scriptNames;  // +0x2C
     Core::ListQueue<CAIEvent*> delayedEvents;  // +0x48 structs.csv
