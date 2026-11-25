@@ -1,6 +1,5 @@
 #pragma once
 #include "Messages/Message.h"
-struct GetType { static unsigned int s_guard; };
 class UpdateCountrySelectionMessage : public Messages::Message {
 public:
     UpdateCountrySelectionMessage() : Messages::Message() { unk4 = 0; }
@@ -13,4 +12,5 @@ public:
     static void* Create();
     static Messages::ClassInfo s_classInfo;
     int unk4;
+    struct GetType { static unsigned int s_guard; };
 };

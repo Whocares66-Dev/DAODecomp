@@ -1,65 +1,23 @@
-// Candidate for 0x0061B830 GUI::GUILogin::RegisterHandler_DoLoginMessage.
-
 #include "MessageRegistry.h"
 #include "DoLoginMessage.h"
-// The shared receiver declaration contains callback overloads only.
-#define GUILogin GUILoginCallbacks
+#include "Messages/Message.h"
+#include "GUI/GUILogin.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUILogin
-
-struct ClassInfoNode {
-    int unk0;
-    void* parent;
-};
-
-#include "GUI/GUIScene.h"
-namespace GUI {
-
-
-class MultiBase {
-public:
-    virtual void unkB();
-};
-
-class GUILogin : public GUIScene, public MultiBase {
-public:
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    static ClassInfoNode s_classInfo;
-    bool HandleMessage_DoLoginMessage(const DoLoginMessage& message);
-    void RegisterHandler_DoLoginMessage();
-};
-}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoLoginMessage,
-    &GUI::GUILogin::HandleMessage_DoLoginMessage> LoginHandler;
-template<> inline LoginHandler::MemberFunctionMessageHandler() {
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoLoginMessage, &GUI::GUILogin::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GUI::GUILogin::*Callback)(const DoLoginMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUILogin::HandleMessage_DoLoginMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_DoLoginMessage);
 }
-
 
 // FUNCTION: 0x0061B830
-void GUI::GUILogin::RegisterHandler_DoLoginMessage() {
-    typedef LoginHandler Handler;
-    Handler* h;
-    void* mem = ::operator new(0x10);
-    if (mem) {
-        ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
-        h = (Handler*)mem;
-    } else {
-        h = 0;
-    }
-    if (!(DoLoginMessage::GetType::s_guard & 1)) {
-        DoLoginMessage::GetType::s_guard |= 1;
-        DoLoginMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    if (!(GUI::GUILogin::GetClassInfo::s_guard & 1)) {
-        GUI::GUILogin::GetClassInfo::s_guard |= 1;
-        s_classInfo.parent = GUI::GUIScene::GetClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&DoLoginMessage::s_classInfo, (unsigned int)h);
+void GUI::GUILogin::RegisterHandler_DoLoginMessage()
+{
+    Handler* h = new Handler();
+    if ((DoLoginMessage::GetType::s_guard & 1) == 0) {
+        DoLoginMessage::GetType::s_guard = DoLoginMessage::GetType::s_guard | 1;
+        DoLoginMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&DoLoginMessage::s_classInfo, (unsigned int)h);
 }
-

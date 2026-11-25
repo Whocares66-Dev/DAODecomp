@@ -1,61 +1,23 @@
-// Candidate for 0x0061BCB0 GUI::GUILogin::RegisterHandler_SetForwardingIdMessage.
-
 #include "MessageRegistry.h"
 #include "SetForwardingIdMessage.h"
-// Preserve the receiver layout and registration declarations in this translation unit.
-#define GUILogin GUILoginReceiverDeclarations
+#include "Messages/Message.h"
+#include "GUI/GUILogin.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUILogin
-
-
-#include "GUI/GUIScene.h"
-namespace GUI {
-
-
-class GUILogin : public GUIScene {
-public:
-    int pad0[0x110 / 4];
-    bool HandleMessage_SetForwardingIdMessage(const SetForwardingIdMessage& message);
-    void RegisterHandler_SetForwardingIdMessage();
-    static Messages::ClassInfo s_classInfo;
-    class GetClassInfo {
-    public:
-        static unsigned s_guard;
-    };
-};
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, SetForwardingIdMessage,
-    &GUI::GUILogin::HandleMessage_SetForwardingIdMessage> ForwardingHandler;
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-namespace Messages { namespace Private {
-template<> inline
-MemberFunctionMessageHandler<GUI::GUILogin, SetForwardingIdMessage, &GUI::GUILogin::HandleMessage_SetForwardingIdMessage>::MemberFunctionMessageHandler()
-{
-    *(bool (GUI::GUILogin::**)(const SetForwardingIdMessage&))&handlerFn = &GUI::GUILogin::HandleMessage_SetForwardingIdMessage;
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, SetForwardingIdMessage, &GUI::GUILogin::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::GUILogin::*Callback)(const SetForwardingIdMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_SetForwardingIdMessage);
 }
-}}
 
 // FUNCTION: 0x0061BCB0
-void GUI::GUILogin::RegisterHandler_SetForwardingIdMessage() {
-    ForwardingHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        ForwardingHandler* p = (ForwardingHandler*)mem;
-        p->Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, SetForwardingIdMessage, &GUI::GUILogin::HandleMessage_SetForwardingIdMessage>::MemberFunctionMessageHandler();
-        h = p;
-    } else {
-        h = 0;
-    }
+void GUI::GUILogin::RegisterHandler_SetForwardingIdMessage()
+{
+    Handler* h = new Handler();
     if ((SetForwardingIdMessage::GetType::s_guard & 1) == 0) {
         SetForwardingIdMessage::GetType::s_guard = SetForwardingIdMessage::GetType::s_guard | 1;
-        SetForwardingIdMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
-        s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
-    }
-    reinterpret_cast<MessageRegistry*>(this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&SetForwardingIdMessage::s_classInfo, (unsigned int)h);
+        SetForwardingIdMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SetForwardingIdMessage::s_classInfo, (unsigned int)h);
 }
-

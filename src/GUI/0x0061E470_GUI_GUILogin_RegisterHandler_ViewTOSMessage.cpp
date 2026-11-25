@@ -1,57 +1,23 @@
-// Candidate for 0x0061E470 GUI::GUILogin::RegisterHandler_ViewTOSMessage.
-
 #include "MessageRegistry.h"
 #include "ViewTOSMessage.h"
-// The registration entry point extends the shared receiver's callback declarations.
-#define GUILogin GUILoginCallbacks
+#include "Messages/Message.h"
+#include "GUI/GUILogin.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUILogin
-
-namespace GUI {
-class GUIScene {
-public:
-    static Messages::ClassInfo* GetClassInfo();
-};
-
-// The shared receiver declaration provides the callbacks used by the handler.
-class GUILogin : public GUILoginCallbacks {
-public:
-    struct StaticClassInfo {
-        static unsigned s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_ViewTOSMessage(const ViewTOSMessage& message);
-    void RegisterHandler_ViewTOSMessage();
-};
-}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ViewTOSMessage,
-    &GUI::GUILogin::HandleMessage_ViewTOSMessage> Handler;
-
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ViewTOSMessage, &GUI::GUILogin::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GUI::GUILogin::*Callback)(const ViewTOSMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUILogin::HandleMessage_ViewTOSMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_ViewTOSMessage);
 }
 
-
 // FUNCTION: 0x0061E470
-void GUI::GUILogin::RegisterHandler_ViewTOSMessage() {
-    Handler* h;
-    void* mem = ::operator new(0x10);
-    if (mem) {
-        ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
-        h = (Handler*)mem;
-    } else {
-        h = 0;
-    }
-    if (!(ViewTOSMessage::GetType::s_guard & 1)) {
-        ViewTOSMessage::GetType::s_guard |= 1;
-        ViewTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    if (!(GUILogin::StaticClassInfo::s_guard & 1)) {
-        GUILogin::StaticClassInfo::s_guard |= 1;
-        s_classInfo.parent = GUI::GUIScene::GetClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&ViewTOSMessage::s_classInfo, (unsigned int)h);
+void GUI::GUILogin::RegisterHandler_ViewTOSMessage()
+{
+    Handler* h = new Handler();
+    if ((ViewTOSMessage::GetType::s_guard & 1) == 0) {
+        ViewTOSMessage::GetType::s_guard = ViewTOSMessage::GetType::s_guard | 1;
+        ViewTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ViewTOSMessage::s_classInfo, (unsigned int)h);
 }

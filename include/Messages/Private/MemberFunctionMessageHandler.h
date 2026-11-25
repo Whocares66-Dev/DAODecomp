@@ -311,6 +311,7 @@ namespace GUI { class DragonAgeGUISystem; }
 namespace GUI { class GUISystem; }
 namespace GUI { class ScaleformManager; }
 class GameMode;
+namespace GUI { class GUILogin; }
 class GameModePartyPicker;
 class GameModeDialog;
 class GameModeExplore;
@@ -446,23 +447,6 @@ namespace GUI { class GUILevelUp {
 public:
     bool HandleMessage(const ::CharGenSelectLevelupClassMessage& message);
     bool HandleMessage(const ::CharGenStartMessage& message);
-}; }
-namespace GUI { class GUILogin {
-public:
-    bool HandleMessage(const ::AcceptTOSMessage& message);
-    bool HandleMessage(const ::BeginAccountCreationFlowMessage& message);
-    bool HandleMessage(const ::CancelAccountCreationMessage& message);
-    bool HandleMessage(const ::CancelTOSMessage& message);
-    bool HandleMessage(const ::DoCancelLoginMessage& message);
-    bool HandleMessage(const ::DoCreateAccountMessage& message);
-    bool HandleMessage(const ::DoLoginMessage& message);
-    bool HandleMessage(const ::DoLogoutMessage& message);
-    bool HandleMessage(const ::ErrorResultMessage& message);
-    bool HandleMessage(const ::HandleOptionChangesMessage& message);
-    bool HandleMessage(const ::SetForwardingIdMessage& message);
-    bool HandleMessage(const ::UpdateCountrySelectionMessage& message);
-    bool HandleMessage(const ::UpdateLanguageSelectionMessage& message);
-    bool HandleMessage(const ::ViewTOSMessage& message);
 }; }
 namespace GUI { class GUIPaperdoll {
 public:

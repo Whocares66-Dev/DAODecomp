@@ -8,6 +8,17 @@
 #include "../../include/GameMode.h"
 #include "../../include/SaveLoadProxy.h"
 #include "../../include/CTlkTable.h"
+#include "../../include/GUI/GUILogin.h"
+#include "../../include/GameModeController.h"
+#include "../../include/GameModeCharGen.h"
+#include "../../include/GameModeCutscene.h"
+#include "../../include/GameModeDead.h"
+#include "../../include/GameModeDialog.h"
+#include "../../include/GameModeExplore.h"
+#include "../../include/GameModeGUI.h"
+#include "../../include/GameModeMovie.h"
+#include "../../include/GameModePartyPicker.h"
+#include "../../include/GameModePregame.h"
 
 namespace Messages {
 namespace Private {
