@@ -12,37 +12,13 @@
 #include "SelectPreviousCharacterMessage.h"
 
 #include "MessageRegistry.h"
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 #include "Messages/Private/MessageHandler.h"
-
 
 #include "IGUISystem.h"
 
 #include "GUI/GUISystem.h"
-namespace GUI {
-
-
-class DragonAgeGUISystem : public GUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-    __forceinline virtual Messages::ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-    bool HandleMessage_SelectPreviousCharacterMessage(const SelectPreviousCharacterMessage& message);
-    void RegisterHandler_SelectPreviousCharacterMessage();
-};
-}
-
 
 Messages::ClassInfo Messages::Message::s_classInfo;
 Messages::ClassInfo Messages::GameMessage::s_classInfo;
@@ -77,6 +53,5 @@ void GUI::DragonAgeGUISystem::RegisterHandler_SelectPreviousCharacterMessage()
         }
         SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    GUI::DragonAgeGUISystem::GetClassInfo();
-    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUI::DragonAgeGUISystem::s_classInfo), reinterpret_cast<unsigned int*>(&SelectPreviousCharacterMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), reinterpret_cast<unsigned int*>(&SelectPreviousCharacterMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

@@ -2,34 +2,9 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 // Preserve the receiver layout while importing the template and its overload list.
-#define GUISystem GUISystemHandlerDeclarations
+#include "GUI/GUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
 
-#include "IGUISystem.h"
-namespace GUI {
-struct ClassNode { int unk0; void* parent; };
-class StubBaseA { public: int unkA; };
-class StubBaseB { public: int unkB; };
-class GUISystem : public StubBaseA, public StubBaseB {
-public:
-    static ClassNode s_classInfo;
-    bool HandleMessage_Message(const Messages::Message& message);
-    void RegisterHandler_Message();
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
-ClassNode GUISystem::s_classInfo;
-}
-namespace Messages {
-struct MessageClassNode { int unk0; void* parent; };
-}
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace Messages { namespace Private {
@@ -47,8 +22,7 @@ void GUI::GUISystem::RegisterHandler_Message()
     typedef Messages::Private::MemberFunctionMessageHandler<GUISystem, Messages::Message,
         &GUISystem::HandleMessage_Message> Handler;
     Handler* h = new Handler;
-    GetClassInfo();
-    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&s_classInfo),
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         reinterpret_cast<unsigned int*>(&Messages::Message::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
 

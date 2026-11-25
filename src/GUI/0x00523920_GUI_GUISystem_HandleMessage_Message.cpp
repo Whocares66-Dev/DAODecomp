@@ -1,23 +1,13 @@
-namespace GUI {
-
-class ScaleformManager {
-public:
-    int unk0;
-};
-
-}
 #include "GUI/GUISystem.h"
-namespace GUI {
-
-
-}
+#include "GUI/ScaleformManager.h"
+#include "Messages/Message.h"
 
 namespace Messages {
-    bool Send(int message, GUI::ScaleformManager* target);
+    bool Send(const Messages::Message& message, GUI::ScaleformManager* target);
 }
 
 // FUNCTION: 0x00523920
-bool GUI::GUISystem::HandleMessage_Message(int message)
+bool GUI::GUISystem::HandleMessage_Message(const Messages::Message& message)
 {
     bool result = false;
     ScaleformManager* m = scaleformManager;

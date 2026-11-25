@@ -7,8 +7,8 @@
 
 
 // FUNCTION: 0x005E61A0
-bool CClientOptions::HandleMessage_RestoreDefaultsMessage(RestoreDefaultsMessage* msg)
+bool CClientOptions::HandleMessage_RestoreDefaultsMessage(const RestoreDefaultsMessage& msg)
 {
-    RestoreTabDefaults(msg->unk4);
+    RestoreTabDefaults(msg.unk4);
     return true;
 }

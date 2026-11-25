@@ -2,39 +2,14 @@
 #include "Messages/Observer.h"
 #include "SetFullScreenGUIMessage.h"
 #include "MessageRegistry.h"
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 #include "Messages/Private/MessageHandler.h"
 
 #include "IGUISystem.h"
 
 #include "GUI/GUISystem.h"
-namespace GUI {
 
-
-class DragonAgeGUISystem : public GUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-    __forceinline virtual Messages::ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-    bool HandleMessage_SetFullScreenGUIMessage(const SetFullScreenGUIMessage& message);
-    void RegisterHandler_SetFullScreenGUIMessage();
-};
-}
-
-
-Messages::ClassInfo GUI::GUISystem::s_classInfo;
-Messages::ClassInfo GUI::DragonAgeGUISystem::s_classInfo;
 Messages::ClassInfo Messages::Message::s_classInfo;
 Messages::ClassInfo Messages::GameMessage::s_classInfo;
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo;
@@ -70,6 +45,5 @@ void GUI::DragonAgeGUISystem::RegisterHandler_SetFullScreenGUIMessage()
         }
         SetFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    GUI::DragonAgeGUISystem::GetClassInfo();
-    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUI::DragonAgeGUISystem::s_classInfo), reinterpret_cast<unsigned int*>(&SetFullScreenGUIMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), reinterpret_cast<unsigned int*>(&SetFullScreenGUIMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

@@ -4,33 +4,12 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 // Retain the receiver inheritance needed here alongside the overload catalogue.
-#define GUISystem GUISystemHandlerDeclarations
-#define DragonAgeGUISystem DragonAgeGUISystemHandlerDeclarations
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef DragonAgeGUISystem
-#undef GUISystem
 
 #include "IGUISystem.h"
 
 #include "GUI/GUISystem.h"
-namespace GUI {
-
-class DragonAgeGUISystem : public GUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-    __forceinline virtual Messages::ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-    bool HandleMessage(const DisplayContextMenuMessage& message);
-    void RegisterHandler_DisplayContextMenuMessage();
-};
-}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef bool (GUI::DragonAgeGUISystem::*HandlerFn)(const DisplayContextMenuMessage&);
@@ -64,7 +43,6 @@ void GUI::DragonAgeGUISystem::RegisterHandler_DisplayContextMenuMessage()
         h = 0;
     }
     InitDisplayContextMenuType();
-    DragonAgeGUISystem::GetClassInfo();
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&DisplayContextMenuMessage::s_classInfo, (unsigned int)h);
 }

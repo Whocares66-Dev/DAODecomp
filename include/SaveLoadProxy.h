@@ -21,6 +21,12 @@ class SaveGameMessage;
 class SelectHeroMessage;
 class SaveLoadModeMessage;
 
+class LoadExternalSaveMessage;
+class RefreshHeroesForImportMessage;
+class RefreshHeroesMessage;
+class ResumeGameMessage;
+class SaveKeyFrameMessage;
+class SetSaveLoadModeMessage;
 class SaveLoadProxy : public SmartData::SmartObject {
 public:
     SaveLoadProxy();                           // 0x006D2230
@@ -51,17 +57,17 @@ public:
     static void __stdcall ReadMetaTimePlayed(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);  // 0x006CC040
     bool FindResumePath(ECBase::ECString* outPath);  // 0x006CC8C0
 
-    bool HandleMessage_DeleteHeroMessage(const DeleteHeroMessage& message);  // 0x006D0900
-    bool HandleMessage_DeleteSaveGameMessage(DeleteSaveGameMessage* message);  // 0x006D16B0
-    bool HandleMessage_LoadExternalSaveMessage(int message);  // 0x006CBAC0
-    bool HandleMessage_LoadGameMessage(LoadGameMessage* message);  // 0x006D1E60
-    bool HandleMessage_RefreshHeroesForImportMessage(int message);  // 0x006D08A0
+    bool HandleMessage_DeleteHeroMessage(const ::DeleteHeroMessage& message);  // 0x006D0900
+    bool HandleMessage_DeleteSaveGameMessage(const ::DeleteSaveGameMessage& message);  // 0x006D16B0
+    bool HandleMessage_LoadExternalSaveMessage(const ::LoadExternalSaveMessage& message);  // 0x006CBAC0
+    bool HandleMessage_LoadGameMessage(const ::LoadGameMessage& message);  // 0x006D1E60
+    bool HandleMessage_RefreshHeroesForImportMessage(const ::RefreshHeroesForImportMessage& message);  // 0x006D08A0
     static bool __stdcall HandleMessage_RefreshHeroesMessage(int);  // 0x006D0890
-    bool HandleMessage_ResumeGameMessage(int message);  // 0x006D15E0
-    bool HandleMessage_SaveGameMessage(SaveGameMessage* message);  // 0x006D1C60
-    bool HandleMessage_SaveKeyFrameMessage(int);  // 0x006CB370
-    bool HandleMessage_SelectHeroMessage(const SelectHeroMessage& msg);  // 0x006D1790
-    bool HandleMessage_SetSaveLoadModeMessage(SaveLoadModeMessage* message);  // 0x006D1C40
+    bool HandleMessage_ResumeGameMessage(const ::ResumeGameMessage& message);  // 0x006D15E0
+    bool HandleMessage_SaveGameMessage(const ::SaveGameMessage& message);  // 0x006D1C60
+    bool HandleMessage_SaveKeyFrameMessage(const ::SaveKeyFrameMessage& message);  // 0x006CB370
+    bool HandleMessage_SelectHeroMessage(const ::SelectHeroMessage& message);  // 0x006D1790
+    bool HandleMessage_SetSaveLoadModeMessage(const ::SetSaveLoadModeMessage& message);  // 0x006D1C40
     void RegisterHandler_DeleteHeroMessage();              // 0x006D1530
     void RegisterHandler_DeleteSaveGameMessage();          // 0x006D1B40
     void RegisterHandler_LoadExternalSaveMessage();        // 0x006CBD70
@@ -90,4 +96,19 @@ public:
     SmartData::Attribute<bool> importItemIssues;  // +0x170: "ImportItemIssues" (0x006D23D4)
     unsigned char field180;                     // +0x180: 0x006D23E9
     unsigned char field181;                     // +0x181: 0x006D23EF
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
+    // registrations in the sources use the library-named HandleMessage_<Message> members.
+public:
+    bool HandleMessage(const ::DeleteHeroMessage& message);
+    bool HandleMessage(const ::DeleteSaveGameMessage& message);
+    bool HandleMessage(const ::LoadExternalSaveMessage& message);
+    bool HandleMessage(const ::LoadGameMessage& message);
+    bool HandleMessage(const ::RefreshHeroesForImportMessage& message);
+    bool HandleMessage(const ::RefreshHeroesMessage& message);
+    bool HandleMessage(const ::ResumeGameMessage& message);
+    bool HandleMessage(const ::SaveGameMessage& message);
+    bool HandleMessage(const ::SaveKeyFrameMessage& message);
+    bool HandleMessage(const ::SelectHeroMessage& message);
+    bool HandleMessage(const ::SetSaveLoadModeMessage& message);
 };

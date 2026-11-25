@@ -10,6 +10,8 @@
 #include "Messages/ClassInfo.h"
 #include "SmartData/Attribute.h"
 namespace GraphicsStructures { class SelectionBox; }
+namespace GUI { class SetCursorMessage; }
+namespace Messages { class Message; }
 namespace GUI {
 class GUIScene;
 class ScaleformManager;
@@ -46,8 +48,8 @@ public:
     void AddScene(int id, GUIScene* scene);  // 0x005240D0
     GUISystem();  // 0x00524240
     GUISystem(const GUISystem& other);  // 0x00524710
-    bool HandleMessage_Message(int message);  // 0x00523920
-    bool HandleMessage_SetCursorMessage(int message);  // 0x00523940
+    bool HandleMessage_Message(const ::Messages::Message& message);  // 0x00523920
+    bool HandleMessage_SetCursorMessage(const ::GUI::SetCursorMessage& message);  // 0x00523940
     bool HasViewportChanged();  // 0x00523A80
     void RegisterHandler_Message();  // 0x00523CF0
     void RegisterHandler_SetCursorMessage();  // 0x00523D50
@@ -69,6 +71,12 @@ public:
     ECBase::ECString defaultCursorName;  // +0x104
     ScaleformManager* scaleformManager;  // +0x120
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> debugDirtyTokenObservers;  // +0x124
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
+    // registrations in the sources use the library-named HandleMessage_<Message> members.
+public:
+    bool HandleMessage(const ::GUI::SetCursorMessage& message);
+    bool HandleMessage(const ::Messages::Message& message);
 };
 }
 extern GUI::GUISystem* g_GUISystem;  // 0x00C31604, set by the constructor

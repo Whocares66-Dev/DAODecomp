@@ -7,18 +7,10 @@
 #include "MessageRegistry.h"
 
 // Complete the receiver declaration with its bases and registration members.
-#define SaveLoadProxy SaveLoadProxy : public Messages::MessageReceiver, public Messages::Observer
-#define HandleMessage(arg) HandleMessage(arg); \
-    __if_exists(OnNotifierDestroyed) { __if_not_exists(StaticClassInfo) { \
-        bool HandleMessage_LoadGameMessage(const ::LoadGameMessage&); \
-        static void* StaticClassInfo(); \
-        void RegisterHandler_LoadGameMessage(); } }
+#include "SaveLoadProxy.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef HandleMessage
-#undef SaveLoadProxy
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
 
 // FUNCTION: 0x006D2100
 void SaveLoadProxy::RegisterHandler_LoadGameMessage()

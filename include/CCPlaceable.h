@@ -21,6 +21,7 @@ class PlaceableStateTable;
 namespace Gff4 { class Template; class BlockRef; }
 namespace Math { class Vector4f; }
 
+class InventoryClosedMessage;
 class CCPlaceable : public CCObject, public ItemPossessor {
 public:
     CCPlaceable(int id);                                                 // 0x00750CE0
@@ -94,7 +95,7 @@ public:
     bool DoorBlocks();                                                   // 0x0074BCC0
     void SetIsBodyBag(int flag);                                         // 0x0074BD70
     void SetRoomSeenState(int* state);                                   // 0x0074BDE0
-    bool HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage* msg);  // 0x0074BE30
+    bool HandleMessage_DisplayFloatyMessage(const ::DisplayFloatyMessage& message);  // 0x0074BE30
     void PlayOpenContainerSound();                                       // 0x0074C2B0
     void RefreshActionLabels(bool enabled);                              // 0x0074C760
     void CacheBodyBagAppearanceType(int creature);                       // 0x0074CB30
@@ -112,7 +113,7 @@ public:
     void UnstampTrapPatch();                                             // 0x0074E640
     void HandleEmptiedContainer();                                       // 0x0074E710
     void UpdateDoorCollision(bool param_1);                              // 0x0074E850
-    bool HandleMessage_InventoryClosedMessage(int unused);               // 0x0074E8D0
+    bool HandleMessage_InventoryClosedMessage(const ::InventoryClosedMessage& message);               // 0x0074E8D0
     void RegisterHandler_DisplayFloatyMessage();                         // 0x0074E990
     void RegisterHandler_InventoryClosedMessage();                       // 0x0074EA10
     void InitFields();                                                   // 0x0074EA90
@@ -123,7 +124,7 @@ public:
     void SnapToCurrentState();                                           // 0x0074FBC0
     void ForScript_SetTrapDetected(int value, bool flag);                // 0x0074FBD0
     void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, unsigned int param_3);  // 0x0074FC10
-    bool HandleMessage_AcquireItemMessage(AcquireItemMessage* msg);      // 0x0074FCC0
+    bool HandleMessage_AcquireItemMessage(const ::AcquireItemMessage& message);      // 0x0074FCC0
     void RegisterHandler_AcquireItemMessage();                           // 0x0074FDB0
     bool LoadWalkPatches(CResGFF* gff, void* ref);                       // 0x007500E0
     void CollectNodePoints();                                            // 0x00751EA0
@@ -207,6 +208,13 @@ public:
     char pad_6E1[0x6E4 - 0x6E1];
     int roomSeenState;                                  // +0x6E4 (SetRoomSeenState 0x0074BDEE)
     char pad_6E8[0x6F0 - 0x6E8];
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
+    // registrations in the sources use the library-named HandleMessage_<Message> members.
+public:
+    bool HandleMessage(const ::AcquireItemMessage& message);
+    bool HandleMessage(const ::DisplayFloatyMessage& message);
+    bool HandleMessage(const ::InventoryClosedMessage& message);
 };
 
 typedef char CCPlaceable_ItemPossessor_at_0x440[offsetof(CCPlaceable, isPlaceable) == 0x444 ? 1 : -1];
