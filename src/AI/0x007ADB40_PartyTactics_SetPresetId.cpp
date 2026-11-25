@@ -1,63 +1,18 @@
-#include <intrin.h>
+#include "ECBase/ECDynArray.h"
+#include "PartyTacticEntry.h"
+#include "AIMaster.h"
+#include "CClientExoApp.h"
+#include "CScriptEvent.h"
+#include "PartyTactics.h"
+#include "SmartData/Attribute.h"
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadBarrier)
 
 #include "SmartData/IAttribute.h"
 
-namespace SmartData {
-struct NoMemberLookup;
-struct InternalStorage;
-struct ObserverNotification;
-template<class T, class L = NoMemberLookup, class S = InternalStorage, class N = ObserverNotification> class Attribute : public IAttribute {
-public:
-    virtual void* FindMember(unsigned int token);
-    virtual ~Attribute();
-    virtual int HasMember(unsigned int id);
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int key);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void* text);
-    virtual void* GetTextInto(void* outText);
-    virtual void* GetText(void* out);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void* other);
-    virtual int GetMemberCount();
-    virtual void* CreateMemberIterator();
-    virtual void vf48();
-    virtual void* GetOwner();
-    virtual void RefreshData();
-    int Get();
-    __declspec(noinline) T* GetAddress_0xC() { return &val; }
-    int pad[2];
-    T val;
-};
-}
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    __forceinline unsigned int size() const {
-        return this->_Myfirst == 0 ? 0 : (unsigned int)(this->_Mylast - this->_Myfirst);
-    }
-    __forceinline T& operator[](unsigned int i) {
-        T* begin = this->_Myfirst;
-        _ReadBarrier();
-        // Preserve the backing pointer while reading the current extent.
-        if (i < (begin ? (unsigned)(this->_Mylast - begin) : 0))
-            return begin[i];
-        return s_default;
-    }
-    __forceinline T& ElementAt(unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return this->_Myfirst[n];
-    }
-    static T s_default;
-};
-}
+
+
 
 class PartyTacticEntry;
 
@@ -65,63 +20,36 @@ namespace std {
 template<> vector<PartyTacticEntry*>::size_type vector<PartyTacticEntry*>::size() const;
 }
 
-class PartyTacticEntry {
-public:
-    void Reset();
-};
 
 namespace ECBase {
-template<> __forceinline PartyTacticEntry*& ECDynArray<PartyTacticEntry*>::operator[](unsigned int i) {
-    if (i < size()) return ElementAt(i);
+// the exe tests the extent again after the loop condition's own test (a re-read the compiler does not merge)
+template<> __forceinline SmartData::Attribute<int>& ECDynArray<SmartData::Attribute<int> >::operator[](unsigned int i) {
+    SmartData::Attribute<int>* first = this->_Myfirst;
+    _ReadBarrier();
+    if (i < (first ? (unsigned)(this->_Mylast - first) : 0))
+        return first[i];
     return s_default;
 }
 }
 
 class CScriptEvent;
 
-class AIMaster {
-public:
-    void DeliverNow(unsigned int sender, unsigned int recipient, int eventType, CScriptEvent* event);
-};
 
-struct CClientExoApp {
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
 extern CClientExoApp* g_clientExoApp;
 
 #include "CDataArrays.h"
 
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;
-    unsigned int creator;
-    char pad28[0x50 - 0x28];
-};
 
-class PartyTactics {
-public:
-    char pad0[0x58];
-    unsigned int ownerId;
-    char pad1[0x6c - 0x5c];
-    SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*> > tacticsList;
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> > > presetIdList;
-    char pad2[0xc4 - 0xa4];
-    SmartData::Attribute<int> presetIndex;
-    SmartData::Attribute<int> presetType;
-    void SetPresetId(int presetId);
-};
 
 // FUNCTION: 0x007ADB40
 void PartyTactics::SetPresetId(int presetId)
 {
     int presetIndexFound = 0;
     ECBase::ECDynArray<SmartData::Attribute<int> >* ids =
-        presetIdList.GetAddress_0xC();
+        presetIdList.GetValueAddress();
     for (;;) {
-        if ((unsigned int)presetIndexFound >= ids->size()) {
+        if ((unsigned int)presetIndexFound >= ids->InlineSize()) {
             presetIndexFound = -1;
             break;
         }
@@ -135,7 +63,7 @@ void PartyTactics::SetPresetId(int presetId)
     }
 
     ECBase::ECDynArray<PartyTacticEntry*>* entries =
-        tacticsList.GetAddress_0xC();
+        tacticsList.GetValueAddress();
     for (unsigned int j = 0; j < entries->std::vector<PartyTacticEntry*>::size(); ++j) {
         (*entries)[j]->Reset();
     }
@@ -147,8 +75,8 @@ void PartyTactics::SetPresetId(int presetId)
     ev->type = 0x53;
     g_clientExoApp->aiMaster->DeliverNow(ownerId, ownerId, 10, ev);
 
-    *presetIndex.GetAddress_0xC() = presetIndexFound;
-    *presetType.GetAddress_0xC() = 2;
+    *presetIndex.GetValueAddress() = presetIndexFound;
+    *presetType.GetValueAddress() = 2;
     presetType.NotifyObservers();
     presetIndex.NotifyObservers();
     tacticsList.NotifyObservers();

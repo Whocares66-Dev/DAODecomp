@@ -37,6 +37,7 @@ public:
     void ApplyChangedOptions();                // 0x005E1370
     void ApplyVideoSelections();               // 0x005DEE10
     void BuildRefreshRateChoices();            // 0x005E3980
+    void BuildResolutionChoices();             // 0x005E40F0 (CopyToSaved 0x005E4880 calls it on this, no arguments)
     void CopyTabFrom(CClientOptions* source, unsigned group);  // 0x005E49C0
     void CopyToSaved(bool rebuildVideoModes);  // 0x005E4880
     float GetGamma();                          // 0x005DDB00
