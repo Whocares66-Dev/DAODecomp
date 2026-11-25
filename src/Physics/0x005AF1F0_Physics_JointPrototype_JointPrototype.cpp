@@ -1,27 +1,10 @@
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-class wstring {
-public:
-    ~wstring();
-    int pad[6];
-};
-}
-
-namespace Physics {
-class JointPrototype : public Graphics::IMemoryFootprint {
-public:
-    virtual void CreateJoint() = 0;
-    virtual void Clone() = 0;
-    virtual ~JointPrototype();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    int pad0[0x1e];
-    std::wstring name;
-    int pad1[0x10];
-};
-}
+#include "VC8StringOperations.h"
+#include "Physics/JointPrototype.h"
 
 // FUNCTION: 0x005AF1F0
 Physics::JointPrototype::~JointPrototype()
 {
 }
+
+// The compiler's scalar deleting destructor, emitted with the vftable in this file.
+// FUNCTION: 0x005AF250 Physics::JointPrototype::`scalar deleting destructor'

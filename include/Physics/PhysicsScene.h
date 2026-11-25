@@ -86,7 +86,7 @@ public:
     virtual void Step();  // slot 38, 0x0082D7F0
 
     PhysicsScene(NxScene* scene, PhysicsWorld* world, bool enabled);  // 0x0082DA80
-    void Lock(bool wait);  // 0x00819900
+    bool Lock(bool wait);  // 0x00819900: the mutex, then a tail call returning PhysicsManager::Lock's result
     void Simulate();  // 0x0082CCC0
     void FetchResults();  // 0x00822E20
     void AddImpulseToAllActors(float* a, float* b);  // called by PhysicsWorld::AddImpulseToAllActors 0x00837250
@@ -99,6 +99,8 @@ public:
     void PushFilterOps(int a, int b, int c);  // 0x0082A150
     void PopFilter();  // 0x0082C930
     void PopFilterOps();  // 0x008248A0
+    void MoveActorGlobalPose(NxActor* actor, const NxMat34& pose);  // 0x0082C480, ret 8
+    void SetActorGlobalPose(NxActor* actor, const NxMat34& pose);  // 0x0082C580, ret 8
     void ReleaseNxActor(NxActor* actor);  // 0x00823D20
     void ReleaseSdkResource(NxTriangleMesh* mesh);  // 0x00823DA0
     void ReleaseStaticActors();  // 0x008245E0
