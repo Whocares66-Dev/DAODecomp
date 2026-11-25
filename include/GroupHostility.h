@@ -1,6 +1,6 @@
 #pragma once
 // Drafted by tools/gen_headers.py for GroupHostility: verify and fix; every line is from what matched files prove.
-#include <vector>
+#include "ECBase/ECDynArray.h"
 #include <stddef.h>
 class HostilityRow;
 namespace Gff4 { class RootedFile; class Template; }
@@ -22,6 +22,7 @@ public:
     void SaveHostility(void* saveStruct);  // 0x0064BA50
     ~GroupHostility();  // 0x0064C3C0
 
-    std::vector<HostilityRow*>* hostility;  // +0x0
+    // FindHostilityRow 0x0064B830 falls back to ECBase::ECDynArray<HostilityRow*>::s_default (0x00C348B8)
+    ECBase::ECDynArray<HostilityRow*>* hostility;  // +0x0
 };
 typedef char GroupHostility_off_hostility[offsetof(GroupHostility, hostility) == 0x0 ? 1 : -1];

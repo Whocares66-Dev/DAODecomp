@@ -1,59 +1,19 @@
-void __cdecl operator delete(void*) throw();
+#include <vector>
+#include "ECBase/ECString.h"
+#include "EclipsePrivate/ReverbChannelGroup.h"
 // Candidate for 0x005C4140 CreateReverbChannelGroup.
-#include <windows.h>
-
-
-namespace std {
-struct string {
-    int alloc;
-    char raw[16];
-    unsigned size;
-    unsigned capacity;
-    ~string() {
-        if (capacity >= 0x10) {
-            ::operator delete(*(void**)raw);
-        }
-    }
-    const char* c_str() const {
-        return capacity >= 0x10 ? *(const char**)raw : (const char*)raw;
-    }
-};
-template<class T> struct vector {
-    void push_back(const T& v);
-};
-}
-
-namespace EclipsePrivate {
-class ReverbChannelGroup {
-public:
-    ReverbChannelGroup();
-    ~ReverbChannelGroup();
-    static void* operator new(unsigned int n) { return ::operator new(n); }
-    static void operator delete(void* p) { ::operator delete(p); }
-    bool CreateGroupAndDSP(const char* s, int index, ReverbChannelGroup* parent, bool flag);
-    char pad[0x1a4];
-};
-
-}
-namespace std {
-struct wstring {
-    string FUN_004C3AE0();
-};
-}
 
 namespace EclipsePrivate {
     extern std::vector<ReverbChannelGroup*> g_reverbChannelGroups;
 }
 
-using EclipsePrivate::ReverbChannelGroup;
-
 // FUNCTION: 0x005C4140
-ReverbChannelGroup* __cdecl CreateReverbChannelGroup(std::wstring* name, int index, ReverbChannelGroup* parent, bool withDsp)
+EclipsePrivate::ReverbChannelGroup* __cdecl CreateReverbChannelGroup(ECBase::ECString* name, int index, EclipsePrivate::ReverbChannelGroup* parent, bool withDsp)
 {
-    ReverbChannelGroup* group = new ReverbChannelGroup();
+    EclipsePrivate::ReverbChannelGroup* group = new EclipsePrivate::ReverbChannelGroup();
     {
-        ReverbChannelGroup* entry = group;
-        std::string s = name->FUN_004C3AE0();
+        EclipsePrivate::ReverbChannelGroup* entry = group;
+        ECBase::PoolCharString s = name->ToNarrow();
         if (group->CreateGroupAndDSP(s.c_str(), index, parent, 0)) {
             EclipsePrivate::g_reverbChannelGroups.push_back(entry);
             return group;
@@ -62,4 +22,3 @@ ReverbChannelGroup* __cdecl CreateReverbChannelGroup(std::wstring* name, int ind
         return 0;
     }
 }
-

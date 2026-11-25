@@ -1,25 +1,10 @@
+#include "ECBase/ECDynArray.h"
 #include "Pathfinding/Path.h"  // verified class header (tools/adopt.py)
-void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-template<> class vector<unsigned int> {
-public:
-    int unk0;
-    unsigned int* first;
-    unsigned int* last;
-    unsigned int* end;
-    unsigned int size() const;
-    __forceinline unsigned int checkedSize() const {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    __forceinline const unsigned int& operator[](unsigned int index) const {
-        if (!(index < checkedSize())) {
-            _invalid_parameter_noinfo();
-        }
-        return first[index];
-    }
-};
-}
+// out of line in the exe: std::vector<unsigned int>::size 0x0067D390
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
+
 
 namespace Pathfinding {
 
@@ -47,7 +32,7 @@ struct AreaGridEntry {
 class Pathfinder {
 public:
     float Distance2D(float* a, float* b);
-    void AppendCellPath(PathfinderTailState* state, Path* path, const std::vector<unsigned int>& cells, int cut, bool firstLeg);
+    void AppendCellPath(PathfinderTailState* state, Path* path, ECBase::ECDynArray<unsigned int>& cells, int cut, bool firstLeg);
     char pad0[0xd8];
     AreaGridEntry* areaGrid;
 };
@@ -55,21 +40,21 @@ public:
 }
 
 // FUNCTION: 0x00A4C630
-void Pathfinding::Pathfinder::AppendCellPath(PathfinderTailState* state, Path* path, const std::vector<unsigned int>& cells, int cut, bool firstLeg)
+void Pathfinding::Pathfinder::AppendCellPath(PathfinderTailState* state, Path* path, ECBase::ECDynArray<unsigned int>& cells, int cut, bool firstLeg)
 {
     if (areaGrid == 0) {
         return;
     }
     Grid* grid = areaGrid->grid;
-    int count = cells.checkedSize();
+    int count = cells.InlineSize();
     unsigned int start = 0;
     if (firstLeg) {
         start = 1;
     }
     for (unsigned int i = start; i < cells.size() - 1 - cut; ++i) {
-        unsigned int column = cells[count - i - 1] >> 16;
+        unsigned int column = cells.CheckedAt(count - i - 1) >> 16;
         Vector4A position;
-        int row = (unsigned short)cells[count - i - 1];
+        int row = (unsigned short)cells.CheckedAt(count - i - 1);
         float* result = grid->CellPosition(&position.x, row, column, false, 0);
         Vector3 waypoint;
         waypoint.x = result[0];

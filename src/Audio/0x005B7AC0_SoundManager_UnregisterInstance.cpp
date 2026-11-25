@@ -1,94 +1,55 @@
-#include <intrin.h>
+#include "SoundEmitter.h"
+#include "SoundManager.h"
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-struct SoundEventInstance;
-
-class Core {
-public:
-    template<class T> void VectorRemoveValue(T value);
-};
-
-namespace std {
-template<class T> struct vector {
-    void* header;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-
-    __forceinline unsigned size() const {
-        if (!first) return 0;
-        return last - first;
-    }
-
-    __forceinline T& operator[](unsigned index) {
-        if (index < size()) return first[index];
-        _ReadWriteBarrier();
-        return s_default;
-    }
-
-    __forceinline T& slot(unsigned index) {
-        if (index < size()) {
-            if (!(index < size())) _invalid_parameter_noinfo();
-            return first[index];
-        }
-        return s_default;
-    }
-
-    __forceinline T get(unsigned index) {
-        if (index < size()) {
-            if (!(index < size())) _invalid_parameter_noinfo();
-            return slot(index);
-        }
-        return 0;
-    }
-};
+// the element by reference or the array's default, a compiler barrier before the default (inline in the exe)
+template<class T> static __forceinline T& ElementOrDefault(ECBase::ECDynArray<T>& a, unsigned index)
+{
+    if (index < a.InlineSize()) return a.RawFirst()[index];
+    _ReadWriteBarrier();
+    return ECBase::ECDynArray<T>::s_default;
 }
 
-struct SoundEmitter {
-    char pad0[0x20];
-    std::vector<SoundEventInstance*> instances;
-};
-
-class SoundManager {
-public:
-    char pad0[0xA8];
-    std::vector<SoundEventInstance*> liveInstances;
-    char padB8[0xE4 - 0xB8];
-    std::vector<SoundEmitter*> emitters;
-
-    void UnregisterInstance(SoundEventInstance* instance);
-};
+// the element, checked, or 0
+template<class T> static __forceinline T CheckedElementOrZero(ECBase::ECDynArray<T>& a, unsigned index)
+{
+    if (index < a.InlineSize()) {
+        if (!(index < a.InlineSize())) _invalid_parameter_noinfo();
+        return a[index];
+    }
+    return 0;
+}
 
 // FUNCTION: 0x005B7AC0
 void SoundManager::UnregisterInstance(SoundEventInstance* instance)
 {
-    reinterpret_cast<Core*>(&liveInstances)->VectorRemoveValue<void*>(&instance);
+    liveInstances.RemoveValue(instance);
 
     unsigned emitterIndex = 0;
     unsigned emitterCount;
-    if (!emitters.first) {
+    if (!emitters.RawFirst()) {
         static_cast<volatile unsigned&>(emitterCount) = 0;
     } else {
-        static_cast<volatile unsigned&>(emitterCount) = emitters.last - emitters.first;
+        static_cast<volatile unsigned&>(emitterCount) = emitters.RawLast() - emitters.RawFirst();
     }
 
     if (emitterCount > 0) {
         do {
-            SoundEmitter* emitter = emitters[emitterIndex];
+            SoundEmitter* emitter = ElementOrDefault(emitters, emitterIndex);
             _ReadWriteBarrier();
-            std::vector<SoundEventInstance*>* instances = &emitter->instances;
+            ECBase::ECDynArray<SoundEventInstance*>* instances = &emitter->instances;
             _ReadWriteBarrier();
-            unsigned instanceCount = instances->size();
+            unsigned instanceCount = instances->InlineSize();
             unsigned instanceIndex = 0;
             if (instanceCount > 0) {
                 do {
-                    SoundEventInstance* item = instances->get(instanceIndex);
+                    SoundEventInstance* item = CheckedElementOrZero(*instances, instanceIndex);
                     if (item == instance) {
-                        void* value = item;
-                        reinterpret_cast<Core*>(instances)->VectorRemoveValue<void*>(&value);
+                        SoundEventInstance* value = item;
+                        instances->RemoveValue(value);
                     }
                     ++instanceIndex;
                 } while (instanceIndex < instanceCount);
@@ -97,4 +58,3 @@ void SoundManager::UnregisterInstance(SoundEventInstance* instance)
         } while (emitterIndex < emitterCount);
     }
 }
-

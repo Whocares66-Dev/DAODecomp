@@ -43,6 +43,9 @@ public:
     // Out of line, one COMDAT per element type (e.g. <unsigned int> 0x005C1770, <std::wstring*> 0x00A2DAB0; thiscall,
     // ret 4): the element's address when the index is in range (size() tests the null start), else s_default's.
     void* At(unsigned int n);
+    // 0x00466F10 (the library's PtrVector_AtOrDefault; ghidra_fixes signature void** __thiscall (this, unsigned index),
+    // ret 4): At's body for pointer elements, called on an ECDynArray<void*> by AnimBase::SetHeraldryMap 0x00A60D50.
+    T* PtrVector_AtOrDefault(unsigned int index);
     // At's body inline: the callers the exe inlines it in (Console::GetMatchingNames 0x00843AF0, IsObjectBound
     // 0x007D05B0, ReadRimTreesFromCifs 0x005FF100, ...) match with this, not with At.
     __forceinline T* GetOrDefault(unsigned int n) {
@@ -98,6 +101,9 @@ public:
     void* GetAt(unsigned int index);
     void Clear();
     void Clear(bool release);
+    // 0x0086B9A0 (the library's Core::VectorClear<?>; 4-byte elements): __thiscall on the array, one byte argument
+    // (CClientOptions::BuildRefreshRateChoices 0x005E3980 passes 0 with &refreshRates in ecx).
+    void VectorClear(char freeStorage);
     void Resize(unsigned int count);
     void RemoveAt(unsigned int index);  // 0x00A478E0 (<Vector3>)
     // 0x00A479A0 (<Vector3>; 0x00617B30 for <std::pair<unsigned int,float>>): out of line, erases `count` elements from
@@ -106,6 +112,10 @@ public:
     // 0x0063C4B0 (<unsigned int>; <std::pair<unsigned int,unsigned int>> 0x0062B140 has the same body with an 8-byte
     // stride): __thiscall, ret 4, the value passed by address; the index of the first equal element, or -1.
     int IndexOf(const T& value);
+    // 0x0051F550 (<ECBase::ECString>; the library's Core::VectorIndexOf<std::wstring>): IndexOf's body for 0x1C-byte
+    // string elements, __thiscall on the array, the value's address pushed, ret 4 (AnimBase::FindTreeIndex 0x00A5E150,
+    // AnimBase::MoveTreeBefore 0x00A60980 call it with &treeNames in ecx).
+    int VectorIndexOf(const T& value);
     // 0x0076B540 (<unsigned int>): __thiscall, ret 4, the value by address: IndexOf, else the count (null start tested first)
     // and push_back; returns the element's index
     int FindOrAppend(const T& value);

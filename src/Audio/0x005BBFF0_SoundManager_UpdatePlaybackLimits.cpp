@@ -1,3 +1,8 @@
+#include <vector>
+#include "Math/Vector3.h"
+#include "SoundEventInstance.h"
+#include "WStringMap.h"
+#include "SoundManager.h"
 #include <map>
 #include <string>
 #include "EclipsePrivate/CContentRenderer.h"
@@ -5,91 +10,14 @@
 #include <algorithm>
 
 class SoundEventInstance;
-namespace std {
-template <>
-class vector<SoundEventInstance*> : public _Vector_val<SoundEventInstance*, allocator<SoundEventInstance*> > {
-public:
-    typedef SoundEventInstance* T;
-    typedef _Vector_iterator<T, allocator<T> > iterator;
-    __forceinline iterator begin() { return iterator(_Myfirst, this); }
-    __forceinline iterator end() { return iterator(_Mylast, this); }
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    static T s_default;
-    __forceinline unsigned size() const { return _Myfirst == 0 ? 0 : (unsigned)(_Mylast-_Myfirst); }
-    __forceinline T& ElementAt(unsigned n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(_Myfirst + n);
-    }
-    __forceinline T* GetOrDefault(unsigned n) {
-        if (_Myfirst != 0) {
-            if (n < size()) return &ElementAt(n);
-        }
-        return &s_default;
-    }
-};
-}
 
 
-struct Vector3 { float x, y, z; Vector3() {} };
-class SoundEventInstance {
-public:
-    char pad0[0x10];
-    float maxDistance;
-    int maxPlaybacks;
-    char pad1[0xc0 - 0x18];
-    unsigned char notWanted;
-    char pad2[3];
-    float listenerDistance;
-
-    bool IsPlaying(bool arg);
-    bool IsValid();
-    Vector3 GetPosition();
-    bool Stop(bool immediate);
-    bool Start(volatile int startArg, bool cutsceneScale);
-    static bool LessByDistance(SoundEventInstance* a, SoundEventInstance* b);
-};
-
-typedef std::vector<SoundEventInstance*> InstanceVec;
-
-typedef std::map<std::wstring, void*> GroupMap;
-struct GroupIter {
-    GroupMap::const_iterator pos;
-    bool valid;
-};
-template<class T> class WStringMap {
-public:
-    GroupMap map;
-    int pad[7];
-    T defaultValue;
-    __forceinline bool Begin(GroupIter* it) {
-        if (map.empty()) return false;
-        it->pos = map.begin();
-        it->valid = true;
-        return true;
-    }
-    __forceinline const T& GetFoundValue(GroupIter* it) {
-        return it->valid ? it->pos->second : defaultValue;
-    }
-    __forceinline bool Next(GroupIter* it) {
-        if (!it->valid) return false;
-        ++it->pos;
-        if (it->pos == map.end()) return false;
-        return it->valid;
-    }
-};
 
 
-class SoundManager {
-public:
-    char pad0[0x90];
-    EclipsePrivate::CContentRenderer* renderer;
-    char pad1[0xb8 - 0x94];
-    WStringMap<void*> maxPlaybackGroups;
+typedef ECBase::ECDynArray<SoundEventInstance*> InstanceVec;
 
-    void UpdatePlaybackLimits();
-};
+
+
 
 static __forceinline SoundEventInstance* At(InstanceVec* v, unsigned i)
 {
@@ -139,7 +67,7 @@ static __forceinline void UpdateGroup(InstanceVec* v, const float* listener)
 {
     int maxPlay = 0;
     union { unsigned n; float cutoff; };
-    if (v->_Myfirst == 0)
+    if (v->RawFirst() == 0)
         (volatile unsigned&)n = 0;
     else
         (volatile unsigned&)n = v->size();
@@ -191,11 +119,13 @@ void SoundManager::UpdatePlaybackLimits()
     lpos.y = rp[1];
     lpos.z = rp[2];
 
-    GroupIter it;
-    if (maxPlaybackGroups.Begin(&it)) {
+    WStringMap<InstanceVec*>::Iterator it;
+    maxPlaybackGroups.Begin(it);
+    if (it.valid) {
         do {
-            InstanceVec* v = (InstanceVec*)maxPlaybackGroups.GetFoundValue(&it);
+            InstanceVec* v = maxPlaybackGroups.Value(it);
             UpdateGroup(v, (const float*)&lpos);
-        } while (maxPlaybackGroups.Next(&it));
+            maxPlaybackGroups.Next(it);
+        } while (it.valid);
     }
 }
