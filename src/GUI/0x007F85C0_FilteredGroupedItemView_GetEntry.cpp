@@ -29,7 +29,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashPar
 class SmartObject : public Messages::MessageObserver, public SmartObjectAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };
@@ -49,7 +49,7 @@ public:
     };
 
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~FilteredGroupedItemView();
 

@@ -19,7 +19,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public SmartData::Attribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[4];
@@ -34,7 +34,7 @@ public:
     virtual void Close();
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
@@ -60,7 +60,7 @@ class GUIPurchaseConfirm : public GUI::GUIScene {
 public:
     GUIPurchaseConfirm(const GUIPurchaseConfirm& other) : GUIScene(other) {}
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIPurchaseConfirm();

@@ -53,7 +53,7 @@ public:
  int pad[13];
 };
 }
-namespace SmartData { typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> HashAttribute; class SmartObject: public Messages::MessageObserver, public HashAttribute { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); }; }
+namespace SmartData { typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> HashAttribute; class SmartObject: public Messages::MessageObserver, public HashAttribute { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); }; }
 class ChanterBoard: public SmartData::SmartObject { public: ChanterBoard(); virtual ~ChanterBoard(); private: SmartData::Attribute<ECBase::ECDynArray<ChanterEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> field58; SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> field74; SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> fieldA8; };
 
 static __forceinline void RegisterMember(SmartData::HashAttribute* owner, void* member,

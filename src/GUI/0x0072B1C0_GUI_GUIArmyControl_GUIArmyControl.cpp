@@ -45,7 +45,7 @@ class GUIArmyControl : public GUIScene {
 public:
     GUIArmyControl();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageReceiver* Clone();
     virtual int RegisterClass();
     virtual ~GUIArmyControl();
     virtual void OnShow();

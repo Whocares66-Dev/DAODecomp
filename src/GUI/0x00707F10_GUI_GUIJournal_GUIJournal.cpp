@@ -53,7 +53,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };
@@ -63,7 +63,7 @@ namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void*);
@@ -72,7 +72,7 @@ public:
 class GUIJournal : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIJournal();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ac0; int padc0[7];

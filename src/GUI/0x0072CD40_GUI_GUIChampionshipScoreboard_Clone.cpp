@@ -3,7 +3,7 @@
 
 
 // FUNCTION: 0x0072CD40
-void* GUI::GUIChampionshipScoreboard::Clone()
+SmartData::SmartObject* GUI::GUIChampionshipScoreboard::Clone()
 {
     return new GUIChampionshipScoreboard(*this);
 }

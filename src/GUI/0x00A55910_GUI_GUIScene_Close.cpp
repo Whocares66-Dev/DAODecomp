@@ -18,7 +18,7 @@ public:
     virtual void Close();
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual SmartData::SmartObject* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);

@@ -2,7 +2,7 @@
 #include "GameModeController.h"
 
 // FUNCTION: 0x00641780
-void* GameModeController::Clone()
+SmartData::SmartObject* GameModeController::Clone()
 {
     return new GameModeController(*this);
 }

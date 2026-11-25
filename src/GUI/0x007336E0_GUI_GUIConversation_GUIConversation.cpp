@@ -45,7 +45,7 @@ public: virtual void* FindMember(unsigned int token); virtual ~Attribute();
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
 class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
-public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject();
+public: virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~SmartObject();
 };
 }
 namespace GUI {
@@ -53,13 +53,13 @@ class GUIScene : public SmartData::SmartObject {
 public:
  GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
  virtual void OnShow(); virtual void Close(); virtual void Hide();
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
+ virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
  int pad[(0xc0 - sizeof(SmartData::SmartObject)) / 4];
 };
 class GUIConversation : public GUIScene {
 public:
  GUIConversation();
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIConversation();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~GUIConversation();
  virtual void OnShow();
 };
 }

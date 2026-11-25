@@ -65,7 +65,7 @@ public:
     SmartObject();
     virtual ~SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageReceiver* Clone();
     virtual int RegisterClass();
 };
 }

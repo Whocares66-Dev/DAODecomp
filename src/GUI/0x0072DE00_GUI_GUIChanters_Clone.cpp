@@ -23,7 +23,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int>>, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[4];
@@ -38,7 +38,7 @@ public:
     virtual void Close();
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
@@ -50,7 +50,7 @@ class GUIChanters : public GUI::GUIScene {
 public:
     GUIChanters(const GUIChanters& other) : GUIScene(other) {}
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIChanters();
@@ -59,7 +59,7 @@ public:
 }
 
 // FUNCTION: 0x0072DE00
-void* GUI::GUIChanters::Clone()
+Messages::MessageObserver* GUI::GUIChanters::Clone()
 {
     return new GUIChanters(*this);
 }

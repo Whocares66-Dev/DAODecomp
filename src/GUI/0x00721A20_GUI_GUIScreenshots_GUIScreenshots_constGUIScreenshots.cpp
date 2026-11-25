@@ -54,7 +54,7 @@ class GUIScreenshots : public GUI::GUIScene {
 public:
     GUIScreenshots(const GUIScreenshots& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIScreenshots();

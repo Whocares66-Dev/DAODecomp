@@ -123,7 +123,7 @@ template<> __declspec(nothrow) void std::vector<KDCreatureNode*>::_Tidy();
 template<> std::vector<KDCreatureNode*>::vector();
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject { public:
  virtual unsigned Get(); virtual unsigned char GetObjectType(); virtual void RunEventScript(int); virtual void* GetObjectTimer(); virtual int CreateVisualForEffect(void*); virtual int CreateVisual(int,int,int,int,int);
- CCArea(ResRef,int,unsigned); void ResetCreatureTreePools(); virtual ~CCArea(); virtual void GetDebugString(void*); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers();
+ CCArea(ResRef,int,unsigned); void ResetCreatureTreePools(); virtual ~CCArea(); virtual void GetDebugString(void*); virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers();
  struct StageEntry { int unk0[4]; }; struct PooledVfx { int unk0[3]; };
  Core::ListQueue<unsigned int> reverbStack;
  ECBase::ECString unk13C;

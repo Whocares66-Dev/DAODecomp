@@ -4,7 +4,7 @@
 
 
 // FUNCTION: 0x007B1080
-void* PartyTactics::Clone()
+SmartData::SmartObject* PartyTactics::Clone()
 {
     return new PartyTactics(*this);
 }

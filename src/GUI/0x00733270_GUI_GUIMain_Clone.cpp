@@ -60,7 +60,7 @@ public:
     virtual void Close();
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void OnNotify(void* message);
     virtual ~GUIScene();
@@ -70,7 +70,7 @@ public:
 class GUIMain : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIMain();
     virtual void OnShow();
@@ -81,7 +81,7 @@ public:
 }
 
 // FUNCTION: 0x00733270
-void* GUI::GUIMain::Clone()
+Messages::MessageObserver* GUI::GUIMain::Clone()
 {
     return new GUI::GUIMain(*this);
 }

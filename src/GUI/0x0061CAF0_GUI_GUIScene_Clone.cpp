@@ -14,7 +14,7 @@ namespace GUI {
 }
 
 // FUNCTION: 0x0061CAF0
-void* GUI::GUIScene::Clone()
+SmartData::SmartObject* GUI::GUIScene::Clone()
 {
     return new GUIScene(*this);
 }

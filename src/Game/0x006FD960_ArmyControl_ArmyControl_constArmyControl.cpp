@@ -55,7 +55,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     char pad0[0x58 - 0x24];
@@ -66,7 +66,7 @@ class ArmyControl : public SmartData::SmartObject {
 public:
     ArmyControl(const ArmyControl& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~ArmyControl();

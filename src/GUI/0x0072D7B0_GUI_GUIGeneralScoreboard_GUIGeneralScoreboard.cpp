@@ -35,12 +35,12 @@ template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::EC
     virtual double GetNumber();
     virtual void* CreateMemberIterator();
     int pad[12]; };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
 template<> class Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>,IndexedPointerMemberLookup,InternalStorage,ObserverNotification> { public: ~Attribute(); ECBase::ECDynArray<ECBase::unk_ptr>* Get(); int pad[7]; };
 }
 namespace GUI {
 class GUIScene : public SmartData::SmartObject { public: virtual ~GUIScene(); virtual void OnNotify(void*); virtual void OnShow(); virtual void Close(); virtual void Hide(); int pad[(0xc0-0x58)/4]; };
-class GUIGeneralScoreboard : public GUIScene { public: SmartData::Attribute<ECBase::ECDynArray<GeneralScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> GUIGeneralScoreboard_data; virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIGeneralScoreboard(); virtual void OnShow(); virtual void Close(); };
+class GUIGeneralScoreboard : public GUIScene { public: SmartData::Attribute<ECBase::ECDynArray<GeneralScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> GUIGeneralScoreboard_data; virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~GUIGeneralScoreboard(); virtual void OnShow(); virtual void Close(); };
 }
 // FUNCTION: 0x0072D7B0
 GUI::GUIGeneralScoreboard::~GUIGeneralScoreboard() { GUIGeneralScoreboard_data.Get()->DestroyAll(0); }

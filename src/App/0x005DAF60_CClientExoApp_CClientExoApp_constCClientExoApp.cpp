@@ -42,7 +42,7 @@ class CClientExoApp : public SmartData::SmartObject {
 public:
     CClientExoApp(const CClientExoApp& o);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual SmartData::SmartObject* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~CClientExoApp();

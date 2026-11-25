@@ -49,7 +49,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public AttrBaseA, public AttrBaseB {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };
@@ -69,7 +69,7 @@ public:
 class GUICredits : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUICredits();
     virtual void OnShow();

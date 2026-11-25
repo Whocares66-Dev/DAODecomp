@@ -7,7 +7,7 @@
 
 
 // FUNCTION: 0x006DC530
-void* GameModeMovie::Clone()
+SmartData::SmartObject* GameModeMovie::Clone()
 {
     return new GameModeMovie(*this);
 }

@@ -7,7 +7,7 @@ namespace GUI {
 }
 
 // FUNCTION: 0x005249F0
-void* GUI::GUISystem::Clone()
+SmartData::SmartObject* GUI::GUISystem::Clone()
 {
     return new GUISystem(*this);
 }

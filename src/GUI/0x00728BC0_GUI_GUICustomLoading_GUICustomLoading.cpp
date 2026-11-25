@@ -65,7 +65,7 @@ namespace GUI {
 class GUIScene : public Messages::MessageReceiver, public Messages::Observer {
 public:
     GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
-    virtual void* Clone();
+    virtual Messages::MessageReceiver* Clone();
     virtual int RegisterClass();
     virtual void OnNotify(void* message);
     virtual void OnNotifierDestroyed(void* attribute);

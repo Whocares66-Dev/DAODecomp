@@ -109,7 +109,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashPar
 class SmartObject : public Messages::MessageObserver, public AttributesBase, public Messages::ObservableBase {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     char pad0[0x58 - 0x24];
@@ -119,7 +119,7 @@ public:
 class ArmyControl : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void * Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~ArmyControl();

@@ -4,7 +4,7 @@
 
 
 // FUNCTION: 0x006D06B0
-void* SaveLoadProxy::Clone()
+SmartData::SmartObject* SaveLoadProxy::Clone()
 {
     return new SaveLoadProxy(*this);
 }

@@ -4,7 +4,7 @@
 
 
 // FUNCTION: 0x007174A0
-void* GUI::GUIBookback::Clone()
+SmartData::SmartObject* GUI::GUIBookback::Clone()
 {
     return new GUIBookback(*this);
 }

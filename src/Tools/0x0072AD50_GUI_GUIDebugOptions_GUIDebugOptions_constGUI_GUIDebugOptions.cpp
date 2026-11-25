@@ -83,7 +83,7 @@ class GUIDebugOptions : public GUIScene {
 public:
     GUIDebugOptions(const GUIDebugOptions& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIDebugOptions();

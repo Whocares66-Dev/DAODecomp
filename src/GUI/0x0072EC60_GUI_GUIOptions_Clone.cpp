@@ -28,7 +28,7 @@ namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::Observable {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };
@@ -42,7 +42,7 @@ public:
     virtual void Close();
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotified(void* attribute);
@@ -56,7 +56,7 @@ public:
     char pad[0xC0 - sizeof(GUIScene)];
     GUIOptions(const GUIOptions& other) : GUIScene(other) {}
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIOptions();
     virtual void OnShow();
@@ -65,7 +65,7 @@ public:
 }
 
 // FUNCTION: 0x0072EC60
-void* GUI::GUIOptions::Clone()
+Messages::MessageObserver* GUI::GUIOptions::Clone()
 {
     return new GUIOptions(*this);
 }

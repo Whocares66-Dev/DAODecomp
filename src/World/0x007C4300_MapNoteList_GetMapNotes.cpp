@@ -42,7 +42,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public BaseAt1C, public BaseAt20 {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };

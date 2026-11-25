@@ -26,7 +26,7 @@ struct Base0 { virtual ~Base0(); char pad[0x18 - 4]; };
 namespace SmartData {
 struct SmartObject : Messages::MessageObserver {
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
 };
 }

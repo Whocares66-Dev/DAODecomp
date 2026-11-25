@@ -10,7 +10,7 @@
 // keeps its own GameModeExplore: DIFFERS 0x0070e7b0 GameModeExplore::Clone  (34 bytes, original 109)
 
 // FUNCTION: 0x0070E7B0
-void* GameModeExplore::Clone()
+SmartData::SmartObject* GameModeExplore::Clone()
 {
     return new GameModeExplore(*this);
 }

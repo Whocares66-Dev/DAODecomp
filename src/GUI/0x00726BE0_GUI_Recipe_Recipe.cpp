@@ -35,7 +35,7 @@ virtual void* GetTextInto(void*); virtual void* GetText(void*);
 virtual double GetNumber(); virtual int* GetTypeTag();
 virtual bool SetFromAttribute(void*); virtual void* CreateMemberIterator(); };
 typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> MemberMap;
-class SmartObject : public Messages::MessageObserver, public MemberMap { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
+class SmartObject : public Messages::MessageObserver, public MemberMap { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
 }
 struct RecipeResRefStorage { unsigned char pad0, pad1, pad2; CResRef value; __forceinline RecipeResRefStorage(const ECBase::ECString& s) : value(s) {} };
 namespace ItemTemplate {

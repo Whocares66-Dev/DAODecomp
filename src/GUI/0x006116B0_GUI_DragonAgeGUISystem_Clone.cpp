@@ -2,7 +2,7 @@
 
 
 // FUNCTION: 0x006116B0
-void* GUI::DragonAgeGUISystem::Clone()
+SmartData::SmartObject* GUI::DragonAgeGUISystem::Clone()
 {
     return new DragonAgeGUISystem(*this);
 }

@@ -6,7 +6,7 @@
 
 
 // FUNCTION: 0x005E7C70
-void* CClientOptions::Clone()
+SmartData::SmartObject* CClientOptions::Clone()
 {
     return new CClientOptions(*this);
 }

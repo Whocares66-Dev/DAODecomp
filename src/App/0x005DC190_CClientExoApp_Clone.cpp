@@ -4,7 +4,7 @@
 
 
 // FUNCTION: 0x005DC190
-void* CClientExoApp::Clone()
+SmartData::SmartObject* CClientExoApp::Clone()
 {
     return new CClientExoApp(*this);
 }

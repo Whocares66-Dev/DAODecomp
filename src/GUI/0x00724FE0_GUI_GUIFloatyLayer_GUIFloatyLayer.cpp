@@ -37,7 +37,7 @@ class GUIFloatyLayer : public GUIScene {
 public:
     GUIFloatyLayer();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageReceiver* Clone();
     virtual int RegisterClass();
     virtual ~GUIFloatyLayer();
     virtual void OnShow();
