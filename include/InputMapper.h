@@ -2,10 +2,31 @@
 // sizeof 0x60 (structs.csv). KeyRecordMap is a different (nested/namespaced) class and is not declared here.
 #include <stddef.h>
 #include <vector>
+#include <map>
 #include "ECBase/ECString.h"
 
 class InputMapper {
 public:
+    // The value of the key table: 0x28 bytes, no virtual functions. Add 0x00881C70 copies a byte at +0, a dword at +4, the
+    // string at +8 (0x004C2510) and the bytes at +0x24..+0x26 into a map node (the node's pair is key at +0xC, this value
+    // at +0x10: Get returns node+0x10; the node's isNil byte is at +0x39).
+    struct KeyRecord {
+        unsigned char unk0;     // +0x00
+        int unk4;               // +0x04
+        ECBase::ECString name;  // +0x08
+        unsigned char unk24;    // +0x24
+        unsigned char unk25;    // +0x25
+        unsigned char unk26;    // +0x26
+        // +0x27: nothing proves a field (padding)
+    };
+    // A std::map<int, KeyRecord> (the library names its find std::map<int,InputMapper::KeyRecord>::find 0x00880F10: head at
+    // +4, checked iterators compare against this). Instances are statics filled by one long initialiser (0x00882780..0x0088E471
+    // calls Add ~200 times with ecx = 0x00C3B654); the globals 0x00C3B654, 0x00C3B6C4, 0x00C3B6FC, 0x00C3B7AC are its callers' tables.
+    class KeyRecordMap : public std::map<int, KeyRecord> {
+    public:
+        KeyRecord* Get(const int* code);              // 0x00880FF0, ret 4: &find(*code)->second
+        bool Add(const int* code, const KeyRecord* record);  // 0x00881C70, ret 8: insert(pair(*code, *record)).second
+    };
     InputMapper();  // 0x0087D280
     static InputMapper* Get();  // 0x0087D320
     unsigned int AddEntry(unsigned int* word, unsigned int* state, ECBase::ECString* text, bool* flag);  // 0x0087D480
