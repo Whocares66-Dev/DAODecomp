@@ -12,7 +12,7 @@
 class GFxConstShapeWithStyles : public GFxConstShapeNoStyles
 {
 public:
-    GFxConstShapeWithStyles();                                       // 0x0094CAA0
+    GFxConstShapeWithStyles() throw();                               // 0x0094CAA0
     virtual ~GFxConstShapeWithStyles();                              // slot 0, 0x0094D260
 
     virtual void vf01_00948970(GRectF* out) const;                   // 0x0094CB70
@@ -25,7 +25,13 @@ public:
     virtual void vf14_00455850(Float v);                             // 0x0094CB60
     virtual Float vf15_00948960() const;                             // 0x00A55CB0 (Stub::GetFloat_0x48): returns +0x48
 
-protected:
+    // Non-virtual members GFxConstShapeCharacterDef's slots forward to (the library leaves them unnamed).
+    void FUN_0094CC10(void* loader, int tagType, int length, int withStyle);  // 0x0094CC10
+    void FUN_00947B00(void* arg);                                    // 0x00947B00
+    void FUN_0094A5E0(int arg, float value);                         // 0x0094A5E0
+    void FUN_0094AA90(float scale, GFxRenderConfig* config, float v);  // 0x0094AA90
+
+public:
     void* pCachedMeshesS9g;           // +0x34 (the destructor passes its address to 0x0094D0E0)
     GFxFillStyle* pFillStyles;        // +0x38: elements are 0x28 bytes (dtor stride, 0x009CEB60 each), freed with 0x00419240
     GFxLineStyle* pLineStyles;        // +0x3C: elements are 0x18 bytes, each destroyed through its virtual destructor

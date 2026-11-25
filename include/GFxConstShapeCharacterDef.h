@@ -8,22 +8,8 @@
 
 #include "GFxResource.h"
 
-// These intermediate bases are present in the executable's RTTI. Their
-// constructors do not write intermediate vftables in the inlined loader.
-class __declspec(novtable) GFxCharacterDef : public GFxResource { public: int unkc; GFxCharacterDef() throw() : unkc(0x40000) { _ReadWriteBarrier(); } };
-class __declspec(novtable) GFxShapeBaseCharacterDef : public GFxCharacterDef {};
-
-class GFxConstShapeWithStyles {
-public:
-    int unk0;
-    float rect[4];
-    char pad[0x48];
-    GFxConstShapeWithStyles() throw();
-    void FUN_0094CC10(void*, int, int, int);
-    void FUN_00947B00(void*);
-    void FUN_0094A5E0(int, float);
-    void FUN_0094AA90(float, GFxRenderConfig*, float);
-};
+#include "gfx/GFxShapeBaseCharacterDef.h"
+#include "gfx/GFxConstShapeWithStyles.h"
 
 struct Input;
 struct Loader;
@@ -33,14 +19,14 @@ public:
     virtual ~GFxConstShapeCharacterDef() throw();    // +0x00
     // +0x04 is inherited from GFxResource.
     virtual UInt GetResourceTypeCode() const;                            // +0x08
-    virtual void f3();                             // +0x0C
-    virtual void f4();                             // +0x10
+    virtual void Display(GFxDisplayContext& context, GFxCharacter* inst, StackData stackdata);  // +0x0C, 0x0094D0C0
+    virtual bool DefPointTestLocal(const GPointF& pt, bool testShape = 0, const GFxCharacter* pinst = 0) const;  // +0x10, 0x0094D0D0
     // +0x14: 0x00918370 returns the 16-byte bound at +0x14 by hidden pointer; GFxCharacterDef's slot 5 (after
     // Display, DefPointTestLocal) in the SDK order.
     virtual GRectF GetBoundsLocal() const;         // +0x14
-    virtual void f6();                             // +0x18
-    virtual void f7();                             // +0x1C
-    virtual void f8();                             // +0x20
+    virtual GRectF GetRectBoundsLocal() const;     // +0x18, 0x00918320
+    virtual UInt GetVersion() const;               // +0x1C, Stub::ReturnZero 0x004137B0
+    virtual GFxCharacter* CreateCharacterInstance(GFxASCharacter* pparent, GFxResourceId rid, GFxMovieDefImpl* pbindingImpl);  // +0x20, 0x0095B9C0
     virtual void f9();                             // +0x24
     virtual void vfunction11(float, GFxRenderConfig*); // +0x28
     virtual void f11();                            // +0x2C

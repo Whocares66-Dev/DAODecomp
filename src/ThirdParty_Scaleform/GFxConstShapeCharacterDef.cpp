@@ -36,7 +36,7 @@ void __stdcall GFxConstShapeCharacterDef::FUN_009117E0(Loader* loader, Tag* tag)
  }
  FUN_009105E0(log,"  bound rect:");
  stream = loader->current ? loader->current : &loader->stream;
- stream->FUN_00916750(shape->shape.rect);
+ stream->FUN_00916750(shape->shape.Bound);
  if (!loader->unk2e4) loader->owner->FUN_0091BB70(id,shape);
  if (shape) shape->Release();
 }

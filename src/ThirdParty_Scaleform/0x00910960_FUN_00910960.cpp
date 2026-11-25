@@ -17,6 +17,6 @@ void __fastcall FUN_00910960(GFxConstShapeCharacterDef* self, void*, int x)
 {
     typedef void (__thiscall *ShapeMethod)(GFxConstShapeWithStyles*, int);
     GFxConstShapeWithStyles* shape = &self->shape;
-    ShapeMethod* vtable = reinterpret_cast<ShapeMethod*>(shape->unk0);
+    ShapeMethod* vtable = *reinterpret_cast<ShapeMethod**>(shape);
     vtable[18](shape, x);
 }

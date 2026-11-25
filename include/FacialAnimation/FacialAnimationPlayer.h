@@ -73,7 +73,17 @@ public:
         }
         ~PoseEntry() {}
     };
-    class PoseVector : public std::vector<PoseEntry> {
+    // The element array at +0x14 of the player (0x58-byte PoseEntry elements, std::vector layout: first at +4, last at +8;
+    // BindBone 0x0084EA30 / UnbindBones 0x0084EB70 / StopAnimation 0x0084EC40 pass lea ecx,[esi+0x14]). The library names
+    // its At BoneArray::At 0x0084E960 (out of range returns the 0x58-byte zeroed s_default 0x00C13888) and the same
+    // object's constructor/Resize/Clear PoseVector::*, so PoseVector derives from it (the constructor 0x008509A0
+    // calls PoseVector 0x008507C0 on +0x14).
+    class BoneArray : public std::vector<PoseEntry> {
+    public:
+        PoseEntry* At(unsigned int index);   // 0x0084E960
+        static PoseEntry s_default;          // 0x00C13888
+    };
+    class PoseVector : public BoneArray {
     public:
         PoseVector(unsigned int count);
         void Resize(unsigned int count);

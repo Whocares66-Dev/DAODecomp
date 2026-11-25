@@ -6,11 +6,14 @@
 __forceinline Math::Sphere::~Sphere() {}
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 
-inline void* operator new(unsigned int, void* p) { return p; }
+// out of line in the exe (the library: std::vector<unsigned int>::push_back)
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+// not <new>'s placement operator (throw()): the original's construction is under exception handling
+inline void* operator new(unsigned int, void* p, int) { return p; }
 // Word storage avoids treating the header's opaque character padding as a buffer.
 template<class T> struct __declspec(align(16)) InPlace {
     unsigned words[sizeof(T) / sizeof(unsigned)];
-    __forceinline InPlace() { new (words) T; }
+    __forceinline InPlace() { new (words, 0) T; }
     __forceinline ~InPlace() { ((T*)words)->T::~T(); }
     __forceinline T& get() { return *(T*)words; }
 };
@@ -117,7 +120,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
                             node->SyncUmbraProperties(oldFlags);
                         }
                         bounds.nodeId = reinterpret_cast<unsigned>(*it);
-                        partition8->unk6B4.push_back(bounds.nodeId);
+                        partition8->invisibleCasters.push_back(bounds.nodeId);
                     }
                     (*it)->data.stamp = -1;
                 }
@@ -184,7 +187,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                         n->SyncUmbraProperties(flags);
                     }
                     unsigned int id = (unsigned int)node;
-                    partition8->unk6B4.push_back(id);
+                    partition8->invisibleCasters.push_back(id);
                 }
                 n->data.stamp = -1;
             } else {

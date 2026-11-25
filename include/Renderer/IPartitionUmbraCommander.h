@@ -16,22 +16,7 @@ struct Stub0 {
 
 #include "Umbra/Commander.h"
 
-namespace std {
-// VC8 <vector>: sizeof(Partition) changes from 1717 to 1732. Keep the matched layout.
-template<class T> struct vector {
-    void push_back(const T& v);
-};
-}
-
-namespace Renderer {
-namespace ShadowMaps {
-struct Partition {
-    char pad0[0x6b4];
-    std::vector<unsigned> unk6B4;
-    void AddSphere(float* center, float radius);
-};
-}
-}
+#include "Renderer/ShadowMaps/Partition.h"
 
 namespace Math { class Sphere; }
 namespace Graphics {

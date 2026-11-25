@@ -62,6 +62,19 @@ public:
     class ModelHandle;
     class HookItem;
 
+    // One row of GDA table 0x121 (FindFollowerAniHackEntry 0x007E2210 fills a std::map keyed by the name (s_entries):
+    // the map value type of std::map<ECString, FollowerAniHackEntry>. Size 0x3C: the copy constructor
+    // 0x007D7640 copies the name (0x004C2510, 0x1C bytes) and two ECDynArray<ECString> at +0x1C and +0x2C (0x004AC430);
+    // the default constructor 0x007D7CE0 builds the name (0x004C0D90) and the two arrays with count 0 (0x0040D670).
+    class FollowerAniHackEntry {
+    public:
+        FollowerAniHackEntry();                                 // 0x007D7CE0
+        FollowerAniHackEntry(const FollowerAniHackEntry& src);  // 0x007D7640
+        ECBase::ECString name;                                  // +0x00
+        ECBase::ECDynArray<ECBase::ECString> list0;             // +0x1C
+        ECBase::ECDynArray<ECBase::ECString> list1;             // +0x2C
+    };
+
     Actor(Gff4::StructReader* reader, CutscenePlayer* player);  // 0x007DFC60
     ~Actor();  // 0x007E04E0
 

@@ -4,6 +4,7 @@
 #include "GFxStyles.h"
 #include "GContainers.h"
 #include "GFxScale9Grid.h"
+#include "GFxShapeBaseCharacterDef.h"
 
 class GFxConstShapeNoStylesDef;
 class GFxShapeNoStylesDef;
@@ -445,7 +446,8 @@ class GFxPathPacker
 
 };
 
-class GFxShapeCharacterDef : public GFxCharacterDef
+// The exe's RTTI: GFxShapeCharacterDef : GFxShapeBaseCharacterDef : GFxCharacterDef (GFxMorphCharacterDef derives from it).
+class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef
 {
 
     public:
