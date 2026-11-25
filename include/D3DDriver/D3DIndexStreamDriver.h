@@ -17,7 +17,7 @@ public:
     virtual void CollectResourceFootprint(MemoryFootprintTally*) = 0;
     virtual void vf18();
     virtual void vf1c();
-    virtual void vf20();
+    virtual void* vf20();  // slot 8: the D3D override 0x00A53690 is `mov eax,[ecx+0x34]; ret`, the index buffer D3DBatchIndex::Draw 0x00870DE0 passes to SetIndices
 
 };
 
@@ -42,7 +42,7 @@ public:
     virtual void Unlock();
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally*);
     virtual void vf18();
-    virtual void vf20();
+    virtual void* vf20();
     virtual void GetMemoryFootprint(int*, int*);
     virtual void OnDeviceReset(IDirect3DDevice9*);
     virtual void OnDeviceLost(int);

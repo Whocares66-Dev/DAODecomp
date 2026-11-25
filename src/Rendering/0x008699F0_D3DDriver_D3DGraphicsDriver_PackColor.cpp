@@ -1,14 +1,10 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include <dao_x87.h>
-namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
-    static unsigned int __stdcall PackColor(const float* color);
-};
-}
+
 
 
 // FUNCTION: 0x008699F0
-unsigned int __stdcall D3DDriver::D3DGraphicsDriver::PackColor(const float* color)
+unsigned int D3DDriver::D3DGraphicsDriver::PackColor(const float* color)
 {
     int a = DAO_FloatToInt(color[3]);
     int r = DAO_FloatToInt(color[0]);
