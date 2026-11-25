@@ -19,7 +19,7 @@ public:
     bool HandleMessage_ShowAllFloatiesMessage(void* message);
     void RegisterHandler_ShowAllFloatiesMessage();
     static ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
 };
 #include "GameMode.h"
 
@@ -48,8 +48,8 @@ void GameModeExplore::RegisterHandler_ShowAllFloatiesMessage() {
         }
         ShowAllFloatiesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::GetClassInfo::s_guard |= 1;
+    if ((GameModeExplore::StaticClassInfo::s_guard & 1) == 0) {
+        GameModeExplore::StaticClassInfo::s_guard |= 1;
         s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned*)&s_classInfo, (unsigned*)&ShowAllFloatiesMessage::s_classInfo, (unsigned)h);

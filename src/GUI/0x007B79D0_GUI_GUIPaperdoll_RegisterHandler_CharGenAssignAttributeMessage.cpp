@@ -18,7 +18,7 @@ public:
     void RegisterHandler_CharGenAssignAttributeMessage();
     bool HandleMessage_CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage& msg);
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
 };
 }
 
@@ -45,8 +45,8 @@ void GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAttributeMessage()
         }
         CharGenAssignAttributeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUIPaperdoll::GetClassInfo::s_guard & 1) == 0) {
-        GUIPaperdoll::GetClassInfo::s_guard = GUIPaperdoll::GetClassInfo::s_guard | 1;
+    if ((GUIPaperdoll::StaticClassInfo::s_guard & 1) == 0) {
+        GUIPaperdoll::StaticClassInfo::s_guard = GUIPaperdoll::StaticClassInfo::s_guard | 1;
         GUIPaperdoll::s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
     }
     MessageRegistry* reg = (MessageRegistry*)this;

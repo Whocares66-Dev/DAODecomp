@@ -10,7 +10,7 @@ using Messages::ClassInfo;
 
 // Keep the receiver's original bases and supplement the shared overload list.
 #define GUIPaperdoll GUIPaperdoll : public Messages::MessageReceiver, public Messages::Observer
-#define HandleMessage(arg) HandleMessage(arg); __if_exists(MessageReceiver) { __if_not_exists(RegisterHandler_RotatePaperdollCameraMessage) { struct GetClassInfo { static int s_guard; }; static ClassInfo s_classInfo; void RegisterHandler_RotatePaperdollCameraMessage(); bool HandleMessage_RotatePaperdollCameraMessage(const ::RotatePaperdollCameraMessage&); } }
+#define HandleMessage(arg) HandleMessage(arg); __if_exists(MessageReceiver) { __if_not_exists(RegisterHandler_RotatePaperdollCameraMessage) { struct StaticClassInfo { static int s_guard; }; static ClassInfo s_classInfo; void RegisterHandler_RotatePaperdollCameraMessage(); bool HandleMessage_RotatePaperdollCameraMessage(const ::RotatePaperdollCameraMessage&); } }
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef HandleMessage
 #undef GUIPaperdoll
@@ -38,8 +38,8 @@ void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollCameraMessage()
         RotatePaperdollCameraMessage::GetType::s_guard |= 1;
         RotatePaperdollCameraMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if (!(GUI::GUIPaperdoll::GetClassInfo::s_guard & 1)) {
-        GUI::GUIPaperdoll::GetClassInfo::s_guard |= 1;
+    if (!(GUI::GUIPaperdoll::StaticClassInfo::s_guard & 1)) {
+        GUI::GUIPaperdoll::StaticClassInfo::s_guard |= 1;
         GUI::GUIPaperdoll::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&GUI::GUIPaperdoll::s_classInfo, (unsigned int*)&RotatePaperdollCameraMessage::s_classInfo, (unsigned int)h);

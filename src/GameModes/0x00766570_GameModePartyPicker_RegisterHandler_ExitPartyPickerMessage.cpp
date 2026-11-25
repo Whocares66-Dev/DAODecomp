@@ -13,7 +13,7 @@ struct ClassInfo {
 class GameModePartyPicker {
 public:
     static ClassInfo s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static int s_guard;
     };
     bool HandleMessage_ExitPartyPickerMessage(void* msg);
@@ -56,8 +56,8 @@ void GameModePartyPicker::RegisterHandler_ExitPartyPickerMessage() {
         }
         ExitPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModePartyPicker::GetClassInfo::s_guard & 1) == 0) {
-        GameModePartyPicker::GetClassInfo::s_guard = GameModePartyPicker::GetClassInfo::s_guard | 1;
+    if ((GameModePartyPicker::StaticClassInfo::s_guard & 1) == 0) {
+        GameModePartyPicker::StaticClassInfo::s_guard = GameModePartyPicker::StaticClassInfo::s_guard | 1;
         GameModePartyPicker::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&GameModePartyPicker::s_classInfo, (unsigned int*)&ExitPartyPickerMessage::s_classInfo, (unsigned int)h);

@@ -16,7 +16,7 @@ class GameModeExplore : public GameModeBaseA, public GameModeBaseB {
 public:
     struct ClassInfoT { int unk0; int* parent; };
     static ClassInfoT s_classInfo;
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     void RegisterHandler_SelectHostileUnderCursorMessage();
     bool HandleMessage(const SelectHostileUnderCursorMessage& message);
     bool HandleMessage_SelectHostileUnderCursorMessage(void* message);
@@ -50,8 +50,8 @@ void GameModeExplore::RegisterHandler_SelectHostileUnderCursorMessage()
         }
         SelectHostileUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (!(GameModeExplore::GetClassInfo::s_guard & 1)) {
-        GameModeExplore::GetClassInfo::s_guard |= 1;
+    if (!(GameModeExplore::StaticClassInfo::s_guard & 1)) {
+        GameModeExplore::StaticClassInfo::s_guard |= 1;
         GameModeExplore::s_classInfo.parent = GameMode::StaticClassInfo();
     }
     ((::MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&SelectHostileUnderCursorMessage::s_classInfo, (unsigned int)h);

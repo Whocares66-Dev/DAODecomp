@@ -17,7 +17,7 @@ public:
 #define HandleMessage(args) HandleMessage(args); \
     bool HandleMessage_DeleteScreenshotsMessage(args); \
     static Messages::ClassInfo s_classInfo; \
-    struct GetClassInfo { static unsigned int s_guard; }; \
+    struct StaticClassInfo { static unsigned int s_guard; }; \
     void RegisterHandler_DeleteScreenshotsMessage(); \
     __pragma(pop_macro("HandleMessage"))
 #pragma push_macro("HandleMessage")
@@ -49,8 +49,8 @@ void GUI::GUIScreenshots::RegisterHandler_DeleteScreenshotsMessage()
         DeleteScreenshotsMessage::GetType::s_guard |= 1;
         DeleteScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard |= 1;
+    if ((StaticClassInfo::s_guard & 1) == 0) {
+        StaticClassInfo::s_guard |= 1;
         s_classInfo.parent = GUIScene::GetClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo,

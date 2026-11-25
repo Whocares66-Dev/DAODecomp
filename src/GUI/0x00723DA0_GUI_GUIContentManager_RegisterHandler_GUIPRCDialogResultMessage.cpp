@@ -22,7 +22,7 @@ public:
 class GUIContentManager : public Messages::MessageReceiver, public Messages::Observer, public GUIContentManagerReceiver {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static int s_guard; };
+    struct StaticClassInfo { static int s_guard; };
     bool HandleMessage_GUIPRCDialogResultMessage(const GUIPRCDialogResultMessage& msg);
     void RegisterHandler_GUIPRCDialogResultMessage();
 };
@@ -47,8 +47,8 @@ void GUI::GUIContentManager::RegisterHandler_GUIPRCDialogResultMessage()
         GUIPRCDialogResultMessage::GetType::s_guard = GUIPRCDialogResultMessage::GetType::s_guard | 1;
         GUIPRCDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
+    if ((StaticClassInfo::s_guard & 1) == 0) {
+        StaticClassInfo::s_guard = StaticClassInfo::s_guard | 1;
         s_classInfo.parent = (Messages::ClassInfo*)GUI::GUIScene::GetClassInfo();
     }
     MessageRegistry* self = (MessageRegistry*)this;

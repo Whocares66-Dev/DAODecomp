@@ -20,7 +20,7 @@ public:
 class GUIContentManager : public Messages::MessageReceiver, public Messages::Observer {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     bool HandleMessage_AddInStatusMessage(const AddInStatusMessage& message);
     void RegisterHandler_AddInStatusMessage();
 };
@@ -30,7 +30,7 @@ Messages::ClassInfo AddInStatusMessage::s_classInfo;
 unsigned int AddInStatusMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GUIContentManager::s_classInfo;
-unsigned int GUI::GUIContentManager::GetClassInfo::s_guard;
+unsigned int GUI::GUIContentManager::StaticClassInfo::s_guard;
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -52,8 +52,8 @@ void GUI::GUIContentManager::RegisterHandler_AddInStatusMessage()
         AddInStatusMessage::GetType::s_guard = AddInStatusMessage::GetType::s_guard | 1;
         AddInStatusMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUI::GUIContentManager::GetClassInfo::s_guard & 1) == 0) {
-        GUI::GUIContentManager::GetClassInfo::s_guard = GUI::GUIContentManager::GetClassInfo::s_guard | 1;
+    if ((GUI::GUIContentManager::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::GUIContentManager::StaticClassInfo::s_guard = GUI::GUIContentManager::StaticClassInfo::s_guard | 1;
         GUI::GUIContentManager::s_classInfo.parent =
             (Messages::ClassInfo*)GUI::GUIScene::GetClassInfo();
     }

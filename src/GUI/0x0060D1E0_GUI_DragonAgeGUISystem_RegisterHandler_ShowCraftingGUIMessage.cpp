@@ -16,12 +16,12 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace GUI {
 class GUISystem {
 public:
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
 };
 class DragonAgeGUISystem : public GUISystem, public Messages::Observer {
 public:
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
     void RegisterHandler_ShowCraftingGUIMessage();
     bool HandleMessage_ShowCraftingGUIMessage(const ShowCraftingGUIMessage& message);
@@ -49,10 +49,10 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowCraftingGUIMessage()
         }
         ShowCraftingGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUI::DragonAgeGUISystem::GetClassInfo::s_guard & 1) == 0) {
-        GUI::DragonAgeGUISystem::GetClassInfo::s_guard |= 1;
-        if ((GUI::GUISystem::GetClassInfo::s_guard & 1) == 0) {
-            GUI::GUISystem::GetClassInfo::s_guard |= 1;
+    if ((GUI::DragonAgeGUISystem::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::DragonAgeGUISystem::StaticClassInfo::s_guard |= 1;
+        if ((GUI::GUISystem::StaticClassInfo::s_guard & 1) == 0) {
+            GUI::GUISystem::StaticClassInfo::s_guard |= 1;
             GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
         }
         GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;

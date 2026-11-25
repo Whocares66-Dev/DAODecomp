@@ -4,7 +4,7 @@
 #include "Messages/Private/MessageHandler.h"
 
 // Extend the receiver overload declarations with this registration entry point.
-#define HandleMessage(arg) HandleMessage(arg); __if_exists(GameMode) { __if_not_exists(GameMode::StaticClassInfo) { static void* StaticClassInfo(); } } __if_exists(GameModeGUI) { __if_not_exists(GameModeGUI::RegisterHandler_GiftItemMessage) { GameModeGUI(const GameModeGUI&); virtual void* GetClassInfo(); virtual void* Clone(); virtual ~GameModeGUI(); bool HandleMessage_GiftItemMessage(const ::GiftItemMessage&); void RegisterHandler_GiftItemMessage(); char pad0[0x84 - 4]; int field84; int field88; static Messages::ClassInfo s_classInfo; struct GetClassInfo { static int s_guard; }; } }
+#define HandleMessage(arg) HandleMessage(arg); __if_exists(GameMode) { __if_not_exists(GameMode::StaticClassInfo) { static void* StaticClassInfo(); } } __if_exists(GameModeGUI) { __if_not_exists(GameModeGUI::RegisterHandler_GiftItemMessage) { GameModeGUI(const GameModeGUI&); virtual void* GetClassInfo(); virtual void* Clone(); virtual ~GameModeGUI(); bool HandleMessage_GiftItemMessage(const ::GiftItemMessage&); void RegisterHandler_GiftItemMessage(); char pad0[0x84 - 4]; int field84; int field88; static Messages::ClassInfo s_classInfo; struct StaticClassInfo { static int s_guard; }; } }
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef HandleMessage
 
@@ -35,8 +35,8 @@ void GameModeGUI::RegisterHandler_GiftItemMessage()
         }
         GiftItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModeGUI::GetClassInfo::s_guard & 1) == 0) {
-        GameModeGUI::GetClassInfo::s_guard |= 1;
+    if ((GameModeGUI::StaticClassInfo::s_guard & 1) == 0) {
+        GameModeGUI::StaticClassInfo::s_guard |= 1;
         GameModeGUI::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&GameModeGUI::s_classInfo, (unsigned int*)&GiftItemMessage::s_classInfo, (unsigned int)h);

@@ -15,7 +15,7 @@ public:
     bool HandleMessage_ShowAllGuiLabelsMessage(void* message);
     void RegisterHandler_ShowAllGuiLabelsMessage();
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static int s_guard; };
+    struct StaticClassInfo { static int s_guard; };
 };
 }
 
@@ -47,8 +47,8 @@ void Registration::GameModeGUI::RegisterHandler_ShowAllGuiLabelsMessage()
         }
         ShowAllGuiLabelsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModeGUI::GetClassInfo::s_guard & 1) == 0) {
-        GameModeGUI::GetClassInfo::s_guard |= 1;
+    if ((GameModeGUI::StaticClassInfo::s_guard & 1) == 0) {
+        GameModeGUI::StaticClassInfo::s_guard |= 1;
         s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&ShowAllGuiLabelsMessage::s_classInfo, (unsigned int)h);
