@@ -20,7 +20,7 @@ public:
     JournalEntry();  // 0x006EBD60
 
     SmartData::Attribute<ECBase::ECString> resRef;  // +0x58
-    SmartData::Attribute<LocString> unk80;  // +0x80
+    SmartData::Attribute<TlkString> unk80;  // +0x80 (built from a LocString by Attribute<TlkString>::Attribute 0x005DDCD0 in 0x006EBD60, destroyed by Attribute<TlkString>::~Attribute 0x005DDEF0 in 0x006EC320)
     SmartData::Attribute<TlkString> description;  // +0xB4
     SmartData::Attribute<ECBase::ECString> parentPlot;  // +0xE8
     SmartData::Attribute<ECBase::ECString> areaTag;  // +0x110

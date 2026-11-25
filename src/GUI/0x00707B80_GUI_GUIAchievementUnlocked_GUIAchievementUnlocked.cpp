@@ -1,35 +1,8 @@
-#include "SmartData/Attribute.h"
-#include "ECBase/ECString.h"
-// Candidate for 0x00707B80 GUI::GUIAchievementUnlocked::~GUIAchievementUnlocked.
+#include "GUI/GUIAchievementUnlocked.h"
 
-#include "Resources.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-
-}
-
-
-
-
-
-namespace GUI {
-class GUIScene {
-public:
-    ~GUIScene();
-    int pad0[48];
-};
-
-class GUIAchievementUnlocked : public GUIScene {
-public:
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0C0;
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0E8;
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr110;
-    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr138;
-    Resources iconRes;
-    ~GUIAchievementUnlocked();
-};
-}
-
-// FUNCTION: 0x00707B80
-GUI::GUIAchievementUnlocked::~GUIAchievementUnlocked()
+// GUIAchievementUnlocked declares no destructor: the compiler-generated one (no vftable stores, as in the exe) is emitted here.
+// FUNCTION: 0x00707B80 GUI::GUIAchievementUnlocked::~GUIAchievementUnlocked
+void EmitGUIAchievementUnlockedDestructor(GUI::GUIAchievementUnlocked* object)
 {
+    object->GUI::GUIAchievementUnlocked::~GUIAchievementUnlocked();
 }

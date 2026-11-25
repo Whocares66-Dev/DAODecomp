@@ -24,7 +24,10 @@ public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00707A20
     virtual void* Clone();  // override slot 1, 0x00707C20
     virtual int RegisterClass();  // override slot 2, 0x00707A50
-    virtual ~GUIAchievementUnlocked();  // override slot 4, 0x00707C90
+    // No user-declared destructor: the original's is implicit. Its body at 0x00707B80 stores none of GUIAchievementUnlocked's vftables
+    // (vftable 0x00B15A60, _at_8 0x00B15A50, _at_1c 0x00B159F4, _at_20 0x00B159E0; stored only by the constructors 0x007075E0, 0x00707A90),
+    // as only VC8's compiler-generated destructor compiles; a user-declared one, even empty, re-stores all four.
+    // (implicit) virtual ~GUIAchievementUnlocked();  // override slot 4, scalar deleting destructor 0x00707C90
     virtual void Close();  // override slot 6, 0x00707460
     // virtual ~GUIAchievementUnlocked();  // override slot 2 of the table at +8, 0x007079F0 (not declared: secondary table)
     // virtual ~GUIAchievementUnlocked();  // override slot 1 of the table at +28, 0x00707A00 (not declared: secondary table)

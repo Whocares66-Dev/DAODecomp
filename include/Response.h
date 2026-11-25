@@ -10,7 +10,10 @@
 
 class Response : public SmartData::SmartObject {
 public:
-    virtual ~Response();  // override slot 4, 0x0068D490
+    // No user-declared destructor: the original's is implicit. Its body at 0x0068D420 stores none of Response's vftables
+    // (vftable 0x00B0E1B8, _at_8 0x00B0E1A8, _at_1c 0x00B0E14C, _at_20 0x00B0E138; stored only by the constructor 0x0068D2A0),
+    // as only VC8's compiler-generated destructor compiles; a user-declared one, even empty, re-stores all four.
+    // (implicit) virtual ~Response();  // override slot 4, scalar deleting destructor 0x0068D490
     // virtual ~Response();  // override slot 2 of the table at +8, 0x0068D410 (not declared: secondary table)
     // virtual ~Response();  // override slot 1 of the table at +28, 0x0068D3F0 (not declared: secondary table)
     // virtual ~Response();  // override slot 0 of the table at +32, 0x0068D400 (not declared: secondary table)

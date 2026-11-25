@@ -1,13 +1,16 @@
 #pragma once
 // Drafted by tools/gen_headers.py for PortraitProperties: verify and fix; every line is from what matched files prove.
 // sizeof 0x80 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
+#include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include <stddef.h>
-class PortraitObj;
 
 class PortraitProperties : public SmartData::SmartObject {
 public:
-    virtual ~PortraitProperties();  // override slot 4, 0x006AD340
+    // No user-declared destructor: the original's is implicit. Its body at 0x006AA050 stores none of PortraitProperties's vftables
+    // (vftable 0x00B0FBE0, _at_8 0x00B0FBD0, _at_1c 0x00B0FB74, _at_20 0x00B0FB5C; stored only by the constructor 0x006A9F10),
+    // as only VC8's compiler-generated destructor compiles; a user-declared one, even empty, re-stores all four.
+    // (implicit) virtual ~PortraitProperties();  // override slot 4, scalar deleting destructor 0x006AD340
     // virtual ~PortraitProperties();  // override slot 2 of the table at +8, 0x006AA030 (not declared: secondary table)
     // virtual ~PortraitProperties();  // override slot 1 of the table at +28, 0x006AA040 (not declared: secondary table)
     // virtual ~PortraitProperties();  // override slot 0 of the table at +32, 0x006AA020 (not declared: secondary table)
@@ -18,7 +21,7 @@ public:
     float f60;  // +0x60
     float f64;  // +0x64
     float f68;  // +0x68
-    char obj[16];  // +0x6C, type PortraitObj has no real header yet: bytes
+    SmartData::Attribute<float> obj;  // +0x6C (~PortraitProperties 0x006AA050: ~Attribute<float> 0x005DDC70)
     float expressionTime;  // +0x7C
 };
 typedef char PortraitProperties_off_f58[offsetof(PortraitProperties, f58) == 0x58 ? 1 : -1];

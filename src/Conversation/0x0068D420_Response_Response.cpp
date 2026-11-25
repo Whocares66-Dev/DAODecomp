@@ -1,33 +1,8 @@
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace ECBase {  }
+#include "Response.h"
 
-namespace SmartData {
-struct NoMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
-
-template<class T, class L, class S, class N>
-class Attribute {
-public:
-    int storage[10];
-    ~Attribute();
-};
-
-class SmartObject {
-public:
-    int base[0x58 / 4];
-    ~SmartObject();
-};
-}
-
-class Response : public SmartData::SmartObject {
-public:
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attrStr;
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attrInt;
-    ~Response();
-};
-
-// FUNCTION: 0x0068D420
-Response::~Response()
+// Response declares no destructor: the compiler-generated one (no vftable stores, as in the exe) is emitted here.
+// FUNCTION: 0x0068D420 Response::~Response
+void EmitResponseDestructor(Response* object)
 {
+    object->Response::~Response();
 }
