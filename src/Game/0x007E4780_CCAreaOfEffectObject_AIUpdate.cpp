@@ -1,16 +1,4 @@
-class CCAreaOfEffectObject {
-public:
-    int pad0[0x448 / 4];
-    unsigned int* stateFlags;
-    int pad1[(0x464 - 0x44c) / 4];
-    int stateCount;
-    int pad2[(0x48c - 0x468) / 4];
-    unsigned short* stateAnimIds;
-    void* stateAnimator;
-    int stateAnimatorReady;
-    int SetStateAnimation(unsigned short state, unsigned char index);
-    void AIUpdate(float arg);
-};
+#include "CCAreaOfEffectObject.h"
 
 // FUNCTION: 0x007E4780
 void CCAreaOfEffectObject::AIUpdate(float arg)

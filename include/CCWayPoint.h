@@ -1,0 +1,34 @@
+#pragma once
+#include "CCObject.h"
+#include "LocString.h"
+#include <stddef.h>
+
+class CCWayPoint : public CCObject {
+public:
+    virtual ~CCWayPoint();  // slot 0, 0x007C4950
+    virtual int vf30();
+    virtual void SaveToStruct(void* saveBlock);
+    virtual void RequestAILevelUpdate(int ignored);
+    virtual int GetHealth();
+    virtual void RestoreState();  /* override slot 86, not yet matched, named after CCAreaOfEffectObject::RestoreState */
+    virtual void Update();
+    // matched methods not in the vtable listing above (exact signatures)
+    CCWayPoint(unsigned int objectId);  // 0x007C3A30
+    void ForScript_SetMapPinState(int enabled);  // 0x007C4930
+    int Load(CResGFF* gff3, unsigned int* structId, Gff4::BlockRef* saveStruct);  // 0x007C4520
+    void SetMapNoteLocString(LocString arg);  // 0x007C39C0
+    void SetMapNoteText(ECBase::ECString arg);  // 0x007C3950
+    void UpdateMapNoteList();  // 0x007C4370
+    // data members at their proven offsets; bases occupy +0..+0x440 (CCObject sizeof, structs.csv)
+    int hasMapNote;                  // +0x440
+    int mapNoteEnabled;              // +0x444
+    int mapNoteType;                 // +0x448
+    SmartData::Attribute<TlkString> mapNote;  // +0x44C
+    SmartData::Attribute<ECBase::ECString> icon;  // +0x480
+    unsigned char unk4A8[8];
+};
+
+typedef char CCWayPoint_hasMapNote_at_0x440[offsetof(CCWayPoint, hasMapNote) == 0x440 ? 1 : -1];
+typedef char CCWayPoint_mapNote_at_0x44C[offsetof(CCWayPoint, mapNote) == 0x44C ? 1 : -1];
+typedef char CCWayPoint_icon_at_0x480[offsetof(CCWayPoint, icon) == 0x480 ? 1 : -1];
+typedef char CCWayPoint_size_0x4B0[sizeof(CCWayPoint) == 0x4B0 ? 1 : -1];
