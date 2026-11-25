@@ -11,7 +11,7 @@ class C_FloatArray : public C_Base {
 public:
     virtual ~C_FloatArray();
     virtual int GetKind();  // slot 1
-    virtual void vf08(int, int);  // slot 2
+    virtual void setText(int, int);  // slot 2
     virtual int vf0C();  // slot 3
     const char* m18;  // +0x18 ctor 0x8CC650
     const char* m1C;  // +0x1C ctor 0x8CC650

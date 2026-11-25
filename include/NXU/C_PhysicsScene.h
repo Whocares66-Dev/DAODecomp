@@ -11,7 +11,7 @@ class C_PhysicsScene : public C_Base {
 public:
     virtual ~C_PhysicsScene();
     virtual int GetKind();  // slot 1
-    virtual void vf08(int, int);  // slot 2
+    virtual void setText(int, int);  // slot 2
     float m18;  // +0x18 ctor 0x8CFA80
     float m1C;  // +0x1C ctor 0x8CFA80
     float m20;  // +0x20 ctor 0x8CFA80

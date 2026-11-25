@@ -9,7 +9,7 @@ class C_Base {
 public:
     virtual ~C_Base();
     virtual int GetKind();  // slot 1, 0x008CBE70
-    virtual void vf08(int, int);  // slot 2, 0x00738C90
+    virtual void setText(int, int);  // slot 2, 0x00738C90 (a no-op in the base; the library names the slot setText from C_IntArray, C_FloatArray, C_RigidBody)
     const char* attr04;  // +0x04
     const char* attr08;  // +0x08
     const char* attr0C;  // +0x0C

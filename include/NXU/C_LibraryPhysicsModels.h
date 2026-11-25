@@ -11,7 +11,7 @@ class C_LibraryPhysicsModels : public C_Base {
 public:
     virtual ~C_LibraryPhysicsModels();
     virtual int GetKind();  // slot 1
-    virtual void vf08(int, int);  // slot 2
+    virtual void setText(int, int);  // slot 2
     unsigned m18;  // +0x18 ctor 0x8CF780
     unsigned m1C;  // +0x1C ctor 0x8CF780
     unsigned m20;  // +0x20 ctor 0x8CF780

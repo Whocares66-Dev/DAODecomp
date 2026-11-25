@@ -11,7 +11,7 @@ class C_Mesh : public C_Base {
 public:
     virtual ~C_Mesh();
     virtual int GetKind();  // slot 1
-    virtual void vf08(int, int);  // slot 2
+    virtual void setText(int, int);  // slot 2
     const char* m18;  // +0x18 ctor 0x8CEFF0
     unsigned char m1C;  // +0x1C ctor 0x8CEFF0
     char pad_001D[0x3];  // +0x1D not stored by the constructor
