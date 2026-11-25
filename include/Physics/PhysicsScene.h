@@ -20,6 +20,7 @@
 #include "ECBase/ECHashMap.h"
 #include "WStringMap.h"
 #include "DefaultSet.h"
+#include "Physics/VariableSetPool.h"
 #include <vector>
 class NxScene;
 class NxCloth;
@@ -27,6 +28,9 @@ class NxControllerManager;
 class NxActor;
 class NxTriangleMesh;
 class NxMaterial;
+class NxMat34;
+class NxQuat;
+class NxVec3;
 namespace Physics {
 class PhysicsActor;
 class PhysicsCloth;
@@ -36,6 +40,8 @@ class PhysicsWorld;
 class PhysicsActorPairFiltering;
 class MaterialPrototype;
 class IPhysicsVariableSet;
+template<class T> class PhysicsNxActorVariableSet;
+template<class T> class PhysicsNxClothVariableSet;
 // one entry of the filter-ops stack: PushFilterOps 0x0082A150 pushes its three NxFilterOp arguments. Its destructor
 // is user-declared and empty: the scene destructor frees its scratch array of them with __ehvec_dtor over the folded
 // no-op (0x005BDCF0) before operator delete
@@ -108,10 +114,16 @@ public:
     void RemoveVariableSetsOfActor(NxActor* actor);  // 0x008246C0
     void RemoveVariableSetsOfCloth(NxCloth* cloth);  // 0x008247B0
     void RecordLoadedActor(NxActor* actor);  // 0x008283A0
+    void AddDynamicActor(PhysicsActor* actor);  // 0x00826CB0: inserts into dynamicActors
+    void RemoveDynamicActor(PhysicsActor* actor);  // 0x00825CA0: find, then erase, in dynamicActors
     void RecordLoadedTriangleMesh(NxTriangleMesh* mesh);  // 0x008283D0
     void ProcessQueuedObjectReleases();  // 0x00829E90
     void ProcessQueuedClothReleases();  // 0x00829F70
     void ProcessQueuedControllerReleases();  // 0x0082A070
+    // 0x00823DE0 (ret 4; RemoveVariableSetsOfCloth 0x008247B0 calls it with ecx = this, which it does not read): the set
+    // goes back to the pool its type slot (0x20/0x1C/0x18/0x24/0x28) answers for: the static pools below, or the
+    // library's ReleaseVariableSet::s_nxUnknown16VariableSetPool
+    void ReleaseVariableSet(IPhysicsVariableSet* variableSet);
 
     // the filter every scene installs (its dynamic initialiser registers the destructor), and the timing the
     // constructor passes to NxScene::setTiming
@@ -119,6 +131,12 @@ public:
     static float s_maxTimestep;
     static int s_maxIterations;
     static bool s_accumulateTimeSteps;
+    // the pending-change pools (0x00C398E8, 0x00C39A08, 0x00C39978, 0x00C39930; each built with capacity 0x1E by its
+    // startup initialiser)
+    static VariableSetPool<PhysicsNxActorVariableSet<NxMat34> > s_nxMat34VariableSetPool;
+    static VariableSetPool<PhysicsNxActorVariableSet<NxQuat> > s_nxQuatVariableSetPool;
+    static VariableSetPool<PhysicsNxActorVariableSet<NxVec3> > s_nxVec3VariableSetPool;
+    static VariableSetPool<PhysicsNxClothVariableSet<float> > s_nxClothFloatVariableSetPool;
 
     Multithreading::Mutex mutex;  // +0x4
     union { void* sceneObject; NxScene* nxScene; };  // +0x24

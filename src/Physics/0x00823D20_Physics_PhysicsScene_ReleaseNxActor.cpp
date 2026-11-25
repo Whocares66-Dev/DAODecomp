@@ -1,66 +1,23 @@
-#include "ECBase/ECDynArray.h"
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+#include <NxPhysics.h>
+#include "Physics/PhysicsScene.h"
 
 namespace Physics {
-void __cdecl DestroyShapeUserRecord(void* shape);
-void __cdecl DestroyActorUserRecord(void* actor);
-}
-
-class SceneContext {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void ReleaseActor(void* actor);
-};
-
-class NxActor {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual unsigned int GetShapeCount();
-    virtual void** GetShapes();
-};
-
-namespace Physics {
-class PhysicsScene {
-public:
-    char pad0[0x24];
-    SceneContext* unk24;
-    char pad1[0xe4 - 0x28];
-    ECBase::ECDynArray<void*> nxActors;
-    void ReleaseNxActor(void* nxActor);
-};
+void __cdecl DestroyShapeUserRecord(NxShape* shape);  // 0x0081C940
+void __cdecl DestroyActorUserRecord(NxActor* actor);  // 0x0081C8E0
 
 // FUNCTION: 0x00823D20
-void PhysicsScene::ReleaseNxActor(void* nxActor)
+void PhysicsScene::ReleaseNxActor(NxActor* nxActor)
 {
-    NxActor* actor = (NxActor*)nxActor;
+    // the exe keeps a copy in a register; RemoveValue gets the argument's address
+    NxActor* actor = nxActor;
     if (actor != 0) {
-        nxActors.RemoveValue(nxActor);
-        unsigned int count = actor->GetShapeCount();
-        void** shapes = actor->GetShapes();
+        loadedActors.RemoveValue(nxActor);
+        unsigned int count = actor->getNbShapes();
+        NxShape* const* shapes = actor->getShapes();
         unsigned int i = 0;
         if (count > 0) {
             do {
@@ -69,7 +26,7 @@ void PhysicsScene::ReleaseNxActor(void* nxActor)
             } while (i < count);
         }
         DestroyActorUserRecord(actor);
-        unk24->ReleaseActor(actor);
+        nxScene->releaseActor(*actor);
     }
 }
 }
