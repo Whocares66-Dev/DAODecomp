@@ -4,7 +4,7 @@
 #include "GFxCharacter.h"
 
 // GFxStaticTextCharacter: RTTI bases GFxGenericCharacter -> GFxCharacter (COL 0x00B881CC). Size 0x164: operator new
-// (push 0x164) at 0x00943D1B before the constructor 0x00943490. vftables: +0x00 0x00B4BF2C, +0x10 0x00B4BF1C (the
+// (push 0x164) at 0x00943CF1 before the constructor 0x00943490. vftables: +0x00 0x00B4BF2C, +0x10 0x00B4BF1C (the
 // constructor stores both after the GFxGenericCharacter constructor 0x0097BE70). It adds no virtual slots over
 // GFxCharacter's. The constructor builds two sub-objects in place; what lies between them is not identified.
 class GFxStaticTextCharacter : public GFxGenericCharacter
