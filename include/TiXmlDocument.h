@@ -1,7 +1,23 @@
 #pragma once
-// The game's TinyXML document node (global namespace; 0x004B6090 constructors, 0x004B61D0 LoadFile, 0x004B7410
-// SetError, 0x004B7EF0 Parse). Slots 0..6 are TiXmlNode's (slot 1 Print, slot 2 Parse, slots 3 and 4 shared
-// 0x0079AF30 stubs); slots 7..16 are the document's own, Clone at 15 (0x004B6460) and Accept at 16 (0x004B5750).
+// The game's TinyXML document node (global namespace). RTTI: TiXmlDocument::typeinfo 0x00BF3254, vftable 0x00AEC36C
+// (COL 0x00B5DBD8), 17 slots, read from the exe:
+//    0 0x004980F0 `scalar deleting destructor' (body 0x004980C0)   9 0x004137B0 Stub::ReturnZero
+//    1 0x004B5710 TiXmlDocument::Print                            10 0x004137B0 Stub::ReturnZero
+//    2 0x004B7EF0 TiXmlDocument::Parse                            11 0x004137B0 Stub::ReturnZero
+//    3 0x0079AF30 Stub::ReturnThis                                12 0x004137B0 Stub::ReturnZero
+//    4 0x0079AF30 Stub::ReturnThis                                13 0x004137B0 Stub::ReturnZero
+//    5 0x004137B0 Stub::ReturnZero                                14 0x004137B0 Stub::ReturnZero
+//    6 0x004137B0 Stub::ReturnZero                                15 0x004B6460 TiXmlDocument::Clone
+//    7 0x004137B0 Stub::ReturnZero                                16 0x004B5750 TiXmlDocument::Accept
+//    8 0x004137B0 Stub::ReturnZero
+// The exe's stubs are folded bodies shared with other classes, so slots 3..14 keep their slot names (vfNN); what each
+// would be in the TinyXML source (ToDocument, ToElement, ToComment ...) is not shown by the exe and is not claimed.
+// TiXmlNode (TiXml.h) declares slots 0..6, so this class adds slots 7..16 and overrides slots 0..6.
+//
+// Size 0x48: `push 0x48; call 0x00413660` in Clone (0x004B6460 at 0x004B6485), the constructor 0x004B6090 called at
+// 0x004B64A1. Members from the constructor 0x004B6090: +0x2C byte 0 (error), +0x30 dword 0 (errorId), +0x34 the
+// TiXmlString (its null representation 0x00C2B574 stored, then assign 0x004B51E0), +0x38 dword 4, +0x3C/+0x40 dwords -1 then
+// 0 (the TiXmlCursor), +0x44 byte 0.
 #include "TiXml.h"
 #include "TiXmlParsingData.h"
 #include "TiXmlString.h"
@@ -10,7 +26,8 @@
 class TiXmlDocument : public TiXmlNode {
 public:
     virtual ~TiXmlDocument();  // slot 0, 0x004980F0
-    // slots 1..4 (0x004B5710 Print, 0x004B7EF0 Parse, 0x0079AF30 x2) override TiXmlNode::vf04..vf10
+    virtual void vf04();  // slot 1 override, TiXmlDocument::Print 0x004B5710
+    virtual void vf08();  // slot 2 override, TiXmlDocument::Parse 0x004B7EF0
     virtual void vf1C();  // slot 7
     virtual void vf20();  // slot 8
     virtual void vf24();  // slot 9
@@ -38,3 +55,4 @@ typedef char TiXmlDocument_off_str[offsetof(TiXmlDocument, str) == 0x34 ? 1 : -1
 typedef char TiXmlDocument_off_unk38[offsetof(TiXmlDocument, unk38) == 0x38 ? 1 : -1];
 typedef char TiXmlDocument_off_errorLocation[offsetof(TiXmlDocument, errorLocation) == 0x3C ? 1 : -1];
 typedef char TiXmlDocument_off_unk44[offsetof(TiXmlDocument, unk44) == 0x44 ? 1 : -1];
+typedef char TiXmlDocument_size[sizeof(TiXmlDocument) == 0x48 ? 1 : -1];
