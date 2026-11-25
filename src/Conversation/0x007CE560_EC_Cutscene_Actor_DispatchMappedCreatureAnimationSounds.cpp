@@ -1,11 +1,7 @@
+#include "CutscenePlayer.h"
 #include "CCObject.h"
 
 
-class CutscenePlayer {
-public:
-    char pad0[0x11b];
-    bool animSoundEvents;
-};
 
 extern void* g_clientExoApp;
 
@@ -27,7 +23,7 @@ public:
 // FUNCTION: 0x007CE560
 void EC::Cutscene::Actor::DispatchMappedCreatureAnimationSounds()
 {
-    if (mappedCreatureId != 0xffffffff && player->animSoundEvents && g_clientExoApp != 0) {
+    if (mappedCreatureId != 0xffffffff && player->unk11B[0] && g_clientExoApp != 0) {
         CCObject* obj = (CCObject*)GetMappedCreature();
         if (obj != 0) {
             obj->DispatchAnimationEvents(true);

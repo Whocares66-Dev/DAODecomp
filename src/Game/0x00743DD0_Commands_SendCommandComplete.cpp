@@ -1,12 +1,8 @@
+#include "SmartData/Attribute.h"
 class CCCreature;
 class CScriptEvent;
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned Get();
-};
-}
+
 
 #include "CDataArrays.h"
 
@@ -48,7 +44,7 @@ public:
     virtual void vf08();
     virtual void vf0C();
     virtual CCCreature* GetCreature();
-    SmartData::Attribute attr;     // +4
+    SmartData::Attribute<unsigned, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;     // +4
     void RunEventScript(CScriptEvent** ev);
 };
 
@@ -64,7 +60,7 @@ public:
 void Commands::SendCommandComplete(CScriptEvent* param_1, CCObject* param_2)
 {
     if (param_2 != 0) {
-        SmartData::Attribute* attr = &param_2->attr;
+        SmartData::Attribute<unsigned, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = &param_2->attr;
         unsigned creator = attr->Get();
         CScriptEvent* src = param_1;
         CDataArrays* integers = src->integers;

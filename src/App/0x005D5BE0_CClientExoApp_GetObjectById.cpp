@@ -1,5 +1,6 @@
 // Candidate for 0x005D5BE0 CClientExoApp::GetObjectById.
 
+#include "CClientExoApp.h"
 class GameObject {
 public:
     virtual void vfunc0();
@@ -18,21 +19,14 @@ public:
 
 extern unsigned char DAT_00B59409;
 
-class CClientExoApp {
-public:
-    int pad0[0xcc / 4];
-    CGameObjectArray* stubObject;
-
-    int GetObjectById(unsigned int id);
-};
 
 // FUNCTION: 0x005D5BE0
-int CClientExoApp::GetObjectById(unsigned int id)
+CCObject* CClientExoApp::GetObjectById(unsigned int id)
 {
     GameObject* obj = 0;
-    unsigned char r = stubObject->GetGameObject(id, &obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0) {
-        return obj->vfunc6();
+        return (CCObject*)(obj->vfunc6());
     }
-    return 0;
+    return (CCObject*)(0);
 }

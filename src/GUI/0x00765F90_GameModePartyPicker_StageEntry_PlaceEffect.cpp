@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x00765F90 GameModePartyPicker::StageEntry::PlaceEffect.
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class VfxManager {
 public:
@@ -18,7 +14,7 @@ public:
 class CCCreature {
 public:
     int pad0;
-    SmartData::Attribute field_0x4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x4;
 };
 
 class PlaceArgs {

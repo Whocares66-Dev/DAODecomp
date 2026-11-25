@@ -1,10 +1,7 @@
+namespace Graphics { class TextureInternal; }
+#include "SmartData/Attribute.h"
 #include "Graphics/TextureInternal.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
- Graphics::TextureInternal* Get();
-};
-}
+
 namespace Multithreading {
 template<class T> class SynchSafePointer {
 public:
@@ -18,7 +15,7 @@ public:
 namespace TexManager {
 class TextureManager {
  public:
-  Multithreading::SynchSafePointer<SmartData::Attribute> FindCachedTexture(void* name);
+  Multithreading::SynchSafePointer<SmartData::Attribute<Graphics::TextureInternal*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>> FindCachedTexture(void* name);
   static TextureManager* Get();
  };
 int GetTextureHeight(void* name);
@@ -27,11 +24,11 @@ int GetTextureHeight(void* name);
 int TexManager::GetTextureHeight(void* name)
 {
  TextureManager* tm = TextureManager::Get();
- Multithreading::SynchSafePointer<SmartData::Attribute> local = tm->FindCachedTexture(name);
+ Multithreading::SynchSafePointer<SmartData::Attribute<Graphics::TextureInternal*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>> local = tm->FindCachedTexture(name);
  if (!local.target) {
   return -1;
  } else {
-  SmartData::Attribute* a = local.operator->();
+  SmartData::Attribute<Graphics::TextureInternal*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* a = local.operator->();
   Graphics::TextureInternal* src = a->Get();
   if (src) return src->GetHeight();
   return -1;

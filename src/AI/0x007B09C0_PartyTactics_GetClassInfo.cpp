@@ -1,10 +1,6 @@
-class PartyTactics {
-public:
-    int StaticClassInfo();
-    int GetClassInfo();
-};
+#include "PartyTactics.h"
 // FUNCTION: 0x007B09C0
-int PartyTactics::GetClassInfo()
+Messages::ClassInfo* PartyTactics::GetClassInfo()
 {
-    return StaticClassInfo();
+    return (Messages::ClassInfo*)(StaticClassInfo());
 }

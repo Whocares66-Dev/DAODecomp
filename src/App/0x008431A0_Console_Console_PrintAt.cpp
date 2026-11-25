@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include "ECBase/ECString.h"
@@ -7,12 +8,7 @@ extern "C" void _ReadWriteBarrier();
 // Keep vector destruction out of line, as in the original caller.
 extern template std::vector<ECBase::ECString>::~vector();
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
+
 
 // Preserve the console accessors' compiler barriers using the real string API.
 __forceinline wchar_t ConsoleCharAt(const ECBase::ECString& text, unsigned i)

@@ -1,19 +1,11 @@
+#include "SmartData/Attribute.h"
 // Interacts with the controller target, advances its phase, and plays paired clips.
 #include "CSubActionController.h"
 
 // Supplement the nonvirtual accessors omitted by SubAction.h.
 #include "SubAction.h"
 
-namespace SmartData
-{
-class Attribute
-{
-  public:
-    char pad0[0xc];
-    int unkC;
-    int Get();
-};
-} // namespace SmartData
+ // namespace SmartData
 class CCCreature;
 class CCObject
 {
@@ -30,7 +22,7 @@ class CCObject
 class CCCreature : public CCObject
 {
   public:
-    SmartData::Attribute attr;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
     char pad14[0x40c];
     unsigned char unk420;
     char pad421[0x853];

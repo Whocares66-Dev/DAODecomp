@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 #include <xmmintrin.h>
 #include "SoundManager.h"
 
@@ -24,17 +25,6 @@ public:
     int GetGameMode();
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-
-    void* GetCamera();
-    int GetControlledCreatureId();
-    static void* __stdcall GetCreatureById(int id);
-    void* GetControlledCreature();
-    void UpdateSoundListener();
-};
 
 // Body of CClientExoApp::GetCamera (0x005D5000), a callee defined earlier in this file.
 void* CClientExoApp::GetCamera()
@@ -50,9 +40,9 @@ void* CClientExoApp::GetCamera()
 }
 
 // Body of CClientExoApp::GetControlledCreature (0x005D5CC0), a callee defined earlier in this file.
-void* CClientExoApp::GetControlledCreature()
+CCCreature* CClientExoApp::GetControlledCreature()
 {
-    return GetCreatureById(GetControlledCreatureId());
+    return (CCCreature*)(GetCreatureById(GetControlledCreatureId()));
 }
 
 // FUNCTION: 0x005D6610

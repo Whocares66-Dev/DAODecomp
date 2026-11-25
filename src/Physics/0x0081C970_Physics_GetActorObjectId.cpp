@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class ActorRef {
 public:
     virtual void vf00();
@@ -42,7 +36,7 @@ unsigned int __cdecl Physics::GetActorObjectId(ActorRef* p)
 {
     if (p != 0 && p->holder != 0) {
         if (p->GetObjectKind() == 4) {
-            return ((SmartData::Attribute*)((char*)p->holder + 4))->Get();
+            return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)p->holder + 4))->Get();
         }
         return (unsigned int)*p->holder;
     }

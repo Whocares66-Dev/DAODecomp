@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ListItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 
 template<> std::vector<void*>::vector(size_type);
@@ -17,21 +18,15 @@ public:
     void AppendItemsTo(void* outVector);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad0[4];
-    ItemLocation* Get();
-};
-}
+
 
 
 
 class Inventory {
 public:
     int pad0[2];
-    SmartData::Attribute ItemLocation_data;
-    SmartData::Attribute plotItems;
+    SmartData::Attribute<ItemLocation*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ItemLocation_data;
+    SmartData::Attribute<ItemLocation*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotItems;
     void* CreateIterator();
 };
 

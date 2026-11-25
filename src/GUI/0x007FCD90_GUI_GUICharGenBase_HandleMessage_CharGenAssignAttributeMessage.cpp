@@ -1,14 +1,8 @@
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class CCModule {
 public:
     char pad0[4];
-    SmartData::Attribute field_0x4;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x4;
 };
 
 class AIMaster {

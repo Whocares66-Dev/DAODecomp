@@ -1,13 +1,8 @@
+#include <vector>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void push_back(const T& v);
-};
-}
+
 
 namespace Multithreading {
 

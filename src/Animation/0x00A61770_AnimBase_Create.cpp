@@ -1,25 +1,13 @@
 // Candidate for 0x00A61770 AnimBase::Create.
 
+#include "AnimBaseWield.h"
+#include "AnimBaseHead.h"
+#include "AnimBaseParts.h"
 #include "AnimBase.h"
 
 
-class AnimBaseWield : public AnimBase {
-public:
-    AnimBaseWield();
-    char pad1[0x240 - 0x230];
-};
 
-class AnimBaseHead : public AnimBase {
-public:
-    AnimBaseHead();
-    char pad1[0x240 - 0x230];
-};
 
-class AnimBaseParts : public AnimBase {
-public:
-    AnimBaseParts();
-    char pad1[0x240 - 0x230];
-};
 
 class AnimBaseVFX : public AnimBase {
 public:

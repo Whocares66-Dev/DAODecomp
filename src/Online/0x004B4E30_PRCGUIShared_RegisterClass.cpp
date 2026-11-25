@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Candidate for 0x004B4E30 PRCGUIShared::RegisterClass.
 
 // The recovered headers contain incompatible embedded base declarations.
@@ -6,32 +8,7 @@
 
 #include "Messages/Observer.h"
 
-namespace SmartData {
-class AttrA {
-public:
-    virtual void* GetOwner();
-    virtual ~AttrA();
-};
 
-class AttrB {
-public:
-    virtual ~AttrB();
-};
-
-class Attribute : public AttrA, public AttrB {
-public:
-    virtual ~Attribute();
-    int unk8;
-};
-
-class SmartObject : public Messages::MessageObserver, public Attribute {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-};
-}
 
 class PRCGUIShared : public SmartData::SmartObject {
 public:

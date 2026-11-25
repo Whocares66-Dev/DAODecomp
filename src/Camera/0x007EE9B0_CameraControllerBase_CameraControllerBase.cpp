@@ -1,12 +1,7 @@
 // Candidate for 0x007EE9B0 CameraControllerBase::CameraControllerBase. Check: python tools/daocheck.py <this file>
 
-namespace Core {
-template <class T>
-struct ListQueue {
-    ListQueue(int alloc);
-    int pad[4];
-};
-}
+#include "Core/ListQueue.h"
+
 
 class CameraRig;
 

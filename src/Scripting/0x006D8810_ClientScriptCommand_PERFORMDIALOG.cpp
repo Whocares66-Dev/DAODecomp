@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
@@ -12,13 +13,8 @@ public:
     void Talk(int creatureId, int targetId, ECBase::ECString* text);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
-typedef SmartData::Attribute SmartAttribute;
+
+typedef SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> SmartAttribute;
 
 class GameMode {
 public:

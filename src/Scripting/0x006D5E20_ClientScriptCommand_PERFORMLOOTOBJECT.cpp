@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -7,13 +8,7 @@
 #include "ItemMove.h"  // verified class header (tools/adopt.py)
 #undef MoveItemFindingPlace
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int pad[1];
-};
-}
+
 
 
 
@@ -32,13 +27,13 @@ public:
 class CCreature {
 public:
     char pad0[0xbf0];
-    SmartData::Attribute attr;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 class CPlaceable {
 public:
     char pad0[0x678];
-    SmartData::Attribute attr;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 extern CClientExoApp* g_clientExoApp;
 

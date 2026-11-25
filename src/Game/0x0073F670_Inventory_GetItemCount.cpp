@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0073F670 Inventory::GetItemCount. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
@@ -7,16 +8,11 @@ public:
     int GetItemCount();  // 0x00761220, direct (non-virtual) call
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    ItemLocation* Get();  // 0x0053CC40, no stack arguments
-};
-}
+
 
 class Inventory : public ItemLocation {
 public:
-    SmartData::Attribute backpack;  // +0x8
+    SmartData::Attribute<ItemLocation*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> backpack;  // +0x8
     int GetItemCount();
 };
 

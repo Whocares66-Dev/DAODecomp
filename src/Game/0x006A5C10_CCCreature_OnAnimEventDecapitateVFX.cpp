@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 #include "Stub.h"
 
 class VfxManager {
@@ -26,7 +20,7 @@ public:
 class CCCreature {
 public:
     int unk0;
-    SmartData::Attribute attr4;   // 0x04
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;   // 0x04
     bool CanBleed();
     bool OnAnimEventDecapitateVFX(void* event);
 };

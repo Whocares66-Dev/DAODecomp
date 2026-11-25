@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A6740 CCCreature::ConsumeAmmunition. Check: python tools/daocheck.py <this file>
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
@@ -5,12 +6,7 @@
 #include "ItemMove.h"
 class Equipment;
 
-namespace SmartData {
-class Attribute {
-public:
-    Equipment* Get();
-};
-}
+
 
 #include "Stub.h"
 
@@ -36,7 +32,7 @@ extern CRules* g_rules;
 class CCCreature {
 public:
     char pad0[0xBE0];
-    SmartData::Attribute equipment;  // 0xBE0
+    SmartData::Attribute<Equipment*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> equipment;  // 0xBE0
     void MakeAmmunition(void* ammoBaseItem, CCItem* launcher, int weaponSet);
     void ConsumeAmmunition();
 };

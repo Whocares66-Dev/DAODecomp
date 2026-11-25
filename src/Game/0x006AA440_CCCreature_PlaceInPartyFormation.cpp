@@ -1,13 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006AA440 CCCreature::PlaceInPartyFormation.
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-private:
-    int pad[4];
-};
-}
+
 
 class CCParty {
 public:
@@ -69,7 +63,7 @@ public:
 
     bool PlaceInPartyFormation(CCCreature *controlled, float *arg);
 
-    SmartData::Attribute attr4;      // 0x004
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;      // 0x004
     int pad0[(0x120 - 0x14) / 4];
     int pos120[4];                   // 0x120
     int ori130[4];                   // 0x130

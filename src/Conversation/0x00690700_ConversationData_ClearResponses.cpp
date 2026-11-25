@@ -1,12 +1,7 @@
 // Candidate for 0x00690700 ConversationData::ClearResponses. Check: python tools/daocheck.py <this file>
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-};
-}
+#include "ECBase/ECDynArray.h"
+
 
 class ResponsesAttr {
 public:

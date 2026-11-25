@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006C1BF0 CCCreature::RebuildAppearanceFromEquipment.
 
 #include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
@@ -11,12 +12,7 @@ public:
     int GetActiveWeaponSet();
 };
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    T Get();
-};
-}
+
 
 
 

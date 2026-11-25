@@ -1,15 +1,10 @@
+#include "SmartData/Attribute.h"
 // best attempt, score 102 (0 = match), Claude Sonnet (subscription): Best score 102 (best.cpp): all instructions and calls line up (275 bytes). Remaining diffs: (1) original has NO extra local (no push ecx; add esp,0xc at end): the EH temp for the raw operator_new result lives in the parameter slot [esp+0x20], the same slot as the push_back temp; mine always allocates a separate local at [esp+0x10] for the new-temp (frame +4, state var at 0x1c, ret add esp 0x10). (2) original loads spawnHandled into eax then test eax,eax; `int handled = this->spawnHandled; if (!handled)` reproduces that (kept in candidate, score 243 there only because of the slot shift). Tried: param copy + area reused as Get temp / event temp (v1), ev as function-scope var shared with Get temp, placement new + operator_new (drops EH, worse), Get() passed directly to push_back, ev typed pun. Suspect original source makes the new-temp coincide with an address-taken variable that is the parameter slot (Ghidra shows param_1 = raw new, pvVar3 = ctor result); could not reproduce a way to get the compiler to reuse the param slot for the new temp.
 // Candidate for 0x0079B6B0 CCTrigger::SetLocation.
 
 void* operator_new(unsigned int size);
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    void* Get();
-};
-}
+
 
 class CScriptEvent {
 public:
@@ -32,12 +27,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-namespace std {
-template<class T> class vector {
-public:
-    __declspec(noalias) void push_back(const T& v);
-};
-}
+
 
 class CCArea;
 
@@ -175,7 +165,7 @@ public:
     virtual int vf1D4();
     virtual int vf1D8();
 
-    SmartData::Attribute attr4;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     int pad1[(0x500 - 0x14) / 4];
     int spawnHandled;
 };

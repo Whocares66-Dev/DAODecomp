@@ -1,14 +1,8 @@
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class CreatureAbilities {
 public:
     char pad0[0x30];
-    SmartData::Attribute attribute;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attribute;
 };
 
 class CCCreatureStats {

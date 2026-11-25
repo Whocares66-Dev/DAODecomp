@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
@@ -8,12 +9,7 @@ public:
     void ForScript_GetConditionedAbilities(ECBase::ECDynArray<int>* out, int conditions);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 
 
@@ -25,7 +21,7 @@ public:
 class CCCreature {
 public:
     int pad0[0x7c4 / 4];
-    SmartData::Attribute attr;
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 extern CClientExoApp* g_clientExoApp;
 

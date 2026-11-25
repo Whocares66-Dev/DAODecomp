@@ -1,28 +1,5 @@
-namespace SmartData {
-struct PointerMemberLookup;
-struct NoMemberLookup;
-struct ObjectIDMemberLookup;
-struct InternalStorage;
-struct ObserverNotification;
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-	Attribute(const T& value) throw();
-	~Attribute();
-	int pad[4];
-};
-
-class SmartObject {
-public:
-	virtual void* GetClassInfo();
-	virtual void* Clone();
-	virtual void* RegisterClass();
-	virtual ~SmartObject();
-	int pad0[0x16];
-};
-}
-
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 class AbilityInstance;
 
 #include "Stub.h"

@@ -1,14 +1,10 @@
+#include "SmartData/Attribute.h"
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
 
 }
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -21,7 +17,7 @@ extern CClientExoApp* g_clientExoApp;
 class CCArea {
 public:
     int pad0;
-    SmartData::Attribute field_0x4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x4;
     float GetGridHeightAt(void* position);
 };
 

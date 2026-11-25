@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class ArmyControl {
 public:
     static void* __stdcall FindArmyInfoById(unsigned int id);
@@ -21,7 +15,7 @@ int __stdcall ScriptBackend::ForScript_GetPlotActionCount(unsigned int id)
     int result = 0;
     void* info = ArmyControl::FindArmyInfoById(id);
     if (info != 0) {
-        SmartData::Attribute* attr = (SmartData::Attribute*)((char*)info + 0x7c);
+        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)info + 0x7c);
         result = attr->Get();
     }
     return result;

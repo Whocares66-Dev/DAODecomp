@@ -1,12 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006AE780 CCCreature::UpdatePartyAreaSlot.
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-    int pad[4];
-};
-}
+
 
 class Vector3 {
 public:
@@ -155,7 +150,7 @@ public:
     virtual void ReleaseAnimationState();
     virtual int IsDead();
 
-    SmartData::Attribute attr4;      // 0x004
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;      // 0x004
     char pad1[0xA14 - 0x014];
     int pooledVfxHandle;             // 0xA14
     char pad2[0xA20 - 0xA18];

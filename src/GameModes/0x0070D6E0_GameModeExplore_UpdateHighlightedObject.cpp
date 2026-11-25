@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0070D6E0 GameModeExplore::UpdateHighlightedObject. Check: python tools/daocheck.py <this file>
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class GameObject {
 public:
@@ -48,7 +44,7 @@ void GameModeExplore::UpdateHighlightedObject()
         }
         if (piVar2 != 0) {
             piVar2->SetHighlighted(1);
-            unsigned int v = reinterpret_cast<SmartData::Attribute*>((int*)piVar2 + 1)->Get();
+            unsigned int v = reinterpret_cast<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>((int*)piVar2 + 1)->Get();
             highlightedObject = v;
         }
     }

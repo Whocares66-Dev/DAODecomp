@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
 // Candidate for 0x00797660 Equipment::RemoveItem.
 
 #include "DirtyFlaggable.h"  // verified class header (tools/adopt.py)
@@ -39,13 +41,7 @@ public:
 
 
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    unsigned int Get();
-};
-}
+
 
 class SlotItemLocation : public ItemLocation {
 public:
@@ -54,19 +50,11 @@ public:
 
 class EquipmentSet : public ItemLocation { public: int pad[6]; };
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase {
-template<class T> struct ECDynArray {
-    void* unk0; T* first; T* last; void* unk1;
-    static T s_default;
-    unsigned int Size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T& at(unsigned int n) { if (!(n < Size())) _invalid_parameter_noinfo(); return *(first + n); }
-    T& operator[](unsigned int i) { if (i < Size()) return at(i); return s_default; }
-};
-}
+
 
 class Equipment : public ItemLocation, public DirtyFlaggable {
 public:
-    SmartData::Attribute activeWeaponSet;   // +0x10
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> activeWeaponSet;   // +0x10
     int pad20;
     SlotItemLocation slots;                 // +0x24
     ECBase::ECDynArray<EquipmentSet> weaponSets;

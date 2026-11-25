@@ -1,10 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "Math/Vector4f.h"
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class Combat {
 public:
@@ -41,7 +37,7 @@ void __stdcall CSSubActionHandler::QueueAimFireIfSeen(CCObject *param_1, int par
     }
     bool los;
     if (param_2 != 0) {
-        int attr = ((SmartData::Attribute *)(param_2 + 4))->Get();
+        int attr = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *)(param_2 + 4))->Get();
         los = Combat::LineOfSight((Combat *)param_1, param_2, attr, 0);
     } else {
         los = Combat::LineOfSightToPoint((Combat *)param_1, param_3, 0xffffffff);
@@ -62,7 +58,7 @@ void __stdcall CSSubActionHandler::QueueAimFireIfSeen(CCObject *param_1, int par
     p->SetFlag(0, 0);
     int obj;
     if (param_2 != 0) {
-        obj = ((SmartData::Attribute *)(param_2 + 4))->Get();
+        obj = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *)(param_2 + 4))->Get();
     } else {
         obj = -1;
     }

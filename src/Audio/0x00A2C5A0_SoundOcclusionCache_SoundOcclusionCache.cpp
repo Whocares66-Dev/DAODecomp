@@ -1,20 +1,12 @@
 // Candidate for 0x00A2C5A0 SoundOcclusionCache::SoundOcclusionCache.
 
+#include <vector>
 #include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
 namespace Math {
 
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int count);
-    ~vector();
-    void resize(unsigned int count);
-private:
-    int pad[4];
-};
-}
+
 
 struct SoundVec3 {
     float x, y, z;

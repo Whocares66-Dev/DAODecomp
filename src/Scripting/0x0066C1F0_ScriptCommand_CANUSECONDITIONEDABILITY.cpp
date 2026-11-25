@@ -1,15 +1,11 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreatureStats;
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 
 
@@ -43,7 +39,7 @@ int ScriptCommand::CANUSECONDITIONEDABILITY(int, int)
     CCCreature* creature = g_clientExoApp->GetCreatureById(obj);
     int value = 0;
     if (creature != 0) {
-        CCCreatureStats* stats = ((SmartData::Attribute*)((char*)creature + 0x7c4))->Get();
+        CCCreatureStats* stats = ((SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0x7c4))->Get();
         value = (stats->ForScript_CanUseConditionedAbility(a, b, 0) == 1);
     }
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : -638;

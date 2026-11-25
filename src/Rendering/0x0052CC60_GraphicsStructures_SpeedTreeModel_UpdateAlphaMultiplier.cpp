@@ -1,15 +1,11 @@
+#include "SmartData/Attribute.h"
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MaterialSemantic;
 unsigned __int64 ParseMaterialCategory(const wchar_t* name);
 }
 
-namespace SmartData {
-class Attribute {
-public:
-    Graphics::MaterialSemantic* Get();
-};
-}
+
 
 namespace Graphics {
 
@@ -45,10 +41,10 @@ void SpeedTreeModel::UpdateAlphaMultiplier()
         alphaMultiplier = fVar1;
         static unsigned __int64 s_transparentCategory = Graphics::ParseMaterialCategory(L"transparent");
         if (alphaMultiplier < 1.0f) {
-            ((SmartData::Attribute*)branchMaterial)->Get()->AddCategories((unsigned int)s_transparentCategory, (unsigned int)(s_transparentCategory >> 32));
+            ((SmartData::Attribute<Graphics::MaterialSemantic*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)branchMaterial)->Get()->AddCategories((unsigned int)s_transparentCategory, (unsigned int)(s_transparentCategory >> 32));
             return;
         }
-        ((SmartData::Attribute*)branchMaterial)->Get()->RemoveCategories((unsigned int)s_transparentCategory, (unsigned int)(s_transparentCategory >> 32));
+        ((SmartData::Attribute<Graphics::MaterialSemantic*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)branchMaterial)->Get()->RemoveCategories((unsigned int)s_transparentCategory, (unsigned int)(s_transparentCategory >> 32));
     }
 }
 

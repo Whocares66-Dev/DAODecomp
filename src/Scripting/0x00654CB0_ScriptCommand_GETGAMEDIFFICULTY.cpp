@@ -1,18 +1,14 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CClientOptions {
 public:
     char pad0[0x68];
-    SmartData::Attribute attr68;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr68;
 };
 extern CClientOptions* g_ClientOptions;
 

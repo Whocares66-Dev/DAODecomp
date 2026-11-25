@@ -1,12 +1,8 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A2AD0 CCCreature::HasRangedWeapon.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 #include "SlotItemLocation.h"
 
@@ -18,7 +14,7 @@ extern CRules* g_rules;
 class CCCreature {
 public:
     char pad0[0xBE0];
-    SmartData::Attribute equipment;   // 0xBE0
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> equipment;   // 0xBE0
     bool ForScript_IsHumanoid();
     int HasRangedWeapon();
 };

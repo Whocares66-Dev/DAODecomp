@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A0D40 CCCreature::ReleaseAreaSlot.
 
 class CCArea {
@@ -12,13 +13,7 @@ public:
     virtual CCArea* vf8();
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-    int pad[4];
-};
-}
+
 
 class CCCreature {
 public:
@@ -64,7 +59,7 @@ public:
     virtual void vf39();
     virtual AreaBase* GetArea();
 
-    SmartData::Attribute attr4;      // 0x004
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;      // 0x004
     int pad0[(0xA14 - 0x14) / 4];
     int pooledVfxHandle;             // 0xA14
 

@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "Messages/MessageReceiver.h"
 #include "UpdatePortraitMessage.h"
 #include "MessageRegistry.h"
@@ -5,14 +7,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIPaperdoll
 
-namespace SmartData {
-struct MIBaseA { virtual void BaseA(); };
-struct MIBaseB { virtual void BaseB(); };
-class SmartObject : public MIBaseA, public MIBaseB {
-public:
-    char pad0[0x1c - 8];
-};
-}
+
 
 namespace GUI {
 class GUIPaperdoll : public SmartData::SmartObject, public GUIPaperdollCallbacks {

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 class CCItem {
 public:
     int GetBaseItemType();
@@ -6,21 +7,16 @@ public:
 #include "SlotItemLocation.h"
 
 
-namespace SmartData {
-class Attribute {
-public:
-    char* Get();
-};
-}
+
 
 class CCCombatData {
 public:
     unsigned char WeaponsDrawn();
-    float RangedSightOffset(SmartData::Attribute* param);
+    float RangedSightOffset(SmartData::Attribute<char*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* param);
 };
 
 // FUNCTION: 0x007C3680
-float CCCombatData::RangedSightOffset(SmartData::Attribute* param)
+float CCCombatData::RangedSightOffset(SmartData::Attribute<char*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* param)
 {
     float r = 0.0f;
     if (WeaponsDrawn()) {

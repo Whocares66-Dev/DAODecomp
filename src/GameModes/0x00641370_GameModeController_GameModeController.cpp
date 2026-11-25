@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Candidate for 0x00641370 GameModeController::GameModeController.
 
 #include "GameModeRequest.h"
@@ -17,41 +19,8 @@ class CameraRig;
 class CameraControllerExplore;
 
 
-namespace ECBase {
-template<class T> class ECHashParams;
-template<class K, class V, class P> class ECHashMap;
-}
-namespace SmartData {
-class IAttribute;
-class NamedMemberLookup;
-class InternalStorage;
-class ObserverNotification;
-template<class T, class L, class S, class N> class Attribute;
-template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    virtual void FindMember();
-};
-class AttributeBaseB {
-public:
-    virtual ~AttributeBaseB() {}
-};
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttributeBaseB {
-public:
-    SmartObject();
-    char pad[0x58 - 0x24];
-};
-class NoMemberLookup;
-class InternalStorage;
-class ObserverNotification;
-template<class T, class L, class S, class N>
-class Attribute {
-public:
-    Attribute() {}
-    Attribute(const T& v);
-    ~Attribute();
-    char pad[0x10];
-};
-}
+
+
 
 // The verified request exposes its first three words as opaque storage.
 class InitializedGameModeRequest : public GameModeRequest {

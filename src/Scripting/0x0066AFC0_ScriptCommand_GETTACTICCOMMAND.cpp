@@ -1,13 +1,9 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class PartyTactics {
 public:
@@ -29,6 +25,6 @@ int ScriptCommand::GETTACTICCOMMAND(int, int)
     idx = idx - 1;
     void* entry = PartyTactics::EntryOf(obj, idx);
     if (entry != 0)
-        value = ((SmartData::Attribute*)((char*)entry + 0xa8))->Get();
+        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)entry + 0xa8))->Get();
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : -638;
 }

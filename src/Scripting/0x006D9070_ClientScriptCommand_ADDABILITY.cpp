@@ -1,12 +1,8 @@
+#include "SmartData/Attribute.h"
 #include <windows.h>
 
 class CCCreatureStats;
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 class CCCreatureStats {
 public:
@@ -17,7 +13,7 @@ public:
 class CCCreature {
 public:
     char pad0[0x7c4];
-    SmartData::Attribute stats;
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;
 };
 
 class Notifications {

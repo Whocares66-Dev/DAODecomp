@@ -1,26 +1,7 @@
+#include "ECBase/ECDynArray.h"
 void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    unsigned size() const {
-        return first == 0 ? 0 : (unsigned)(last - first);
-    }
-    T& vec_at(unsigned index) {
-        if (!(index < size())) _invalid_parameter_noinfo();
-        return first[index];
-    }
-    T& operator[](unsigned index) {
-        if (index < size()) return vec_at(index);
-        return s_default;
-    }
-    static T s_default;
-    int pad0;
-    T* first;
-    T* last;
-};
-}
+
 
 namespace Animation {
 class IModelAnimationTree {

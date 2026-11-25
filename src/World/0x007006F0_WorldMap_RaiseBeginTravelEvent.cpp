@@ -1,16 +1,4 @@
-namespace SmartData {
-template<class T, class L, class S, class N> class Attribute {
-public:
-    int storage[4];
-    T Get();
-};
-struct NoMemberLookup {};
-struct PointerMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
-}
-
-
+#include "SmartData/Attribute.h"
 #include "Stub.h"
 
 class CCModule {

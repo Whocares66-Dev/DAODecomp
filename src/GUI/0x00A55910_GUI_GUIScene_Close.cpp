@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
@@ -5,53 +7,9 @@
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 
-namespace SmartData {
-struct NoMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
 
-template<class T, class L, class S, class N>
-class Attribute {
-public:
-    ~Attribute();
-};
 
-template<>
-class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    int pad[0x28 / 4];
-    ~Attribute();
-};
 
-template<>
-class Attribute<bool, NoMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    int pad[0x10 / 4];
-    ~Attribute();
-};
-}
-
-namespace SmartData {
-class AttributeHashBase {
-public:
-    virtual void* GetOwner();
-};
-
-class AttributeHashInner {
-public:
-    virtual ~AttributeHashInner();
-    int pad[(0x38 - 4) / 4];
-};
-
-class SmartObject : public Messages::MessageObserver, public AttributeHashBase, public AttributeHashInner {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-    virtual void* GetOwner();
-};
-}
 
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {

@@ -1,13 +1,9 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -27,7 +23,7 @@ int ScriptCommand::GETITEMMATERIALPROGRESSION(int, int)
     void* item = g_clientExoApp->GetItemById(id);
     if (item != 0)
     {
-        SmartData::Attribute* attr = (SmartData::Attribute*)((char*)item + 0x50c);
+        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)item + 0x50c);
         result = attr->Get();
     }
     if (g_pVirtualMachine->StackPushInteger(result) != 0)

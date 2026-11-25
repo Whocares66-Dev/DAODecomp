@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class CClientExoApp {
 public:
     int GetObjectById(unsigned int id);
@@ -50,12 +44,12 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnSelectedTargetMessage(void* 
             v.y = zero;
             v.z = zero;
             UseAbility(ability, g_abilityTargeting.caster, g_abilityTargeting.item,
-                       ((SmartData::Attribute*)(target + 1))->Get(), (int)&v);
+                       ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(target + 1))->Get(), (int)&v);
             return true;
         }
         if (g_abilityTargeting.scriptRequest != 0) {
             g_abilityTargeting.DeliverTargetEvent(
-                ((SmartData::Attribute*)(target + 1))->Get(), target + 0x48);
+                ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(target + 1))->Get(), target + 0x48);
             EndTargeting();
         }
     }

@@ -1,15 +1,11 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x007F4F40 SlotItemLocation::GetItemIdAt. Check: python tools/daocheck.py <this file>
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 struct ItemRecord {
     int pad0;
-    SmartData::Attribute attr;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 class SlotItemLocation {

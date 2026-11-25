@@ -1,16 +1,11 @@
+#include "SmartData/Attribute.h"
 #include <intrin.h>
 
 // Candidate for 0x006AB100 CCCreature::HasLootableBodyBag.
 
 class ItemLocation;
 
-namespace SmartData {
-template<class T>
-class Attribute {
-public:
-    T Get();
-};
-}
+
 
 class ItemLocation {
 public:

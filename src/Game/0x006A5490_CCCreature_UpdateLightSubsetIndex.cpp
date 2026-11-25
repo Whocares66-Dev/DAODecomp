@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <xmmintrin.h>
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 
@@ -26,12 +27,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CCCreature {
 public:
@@ -95,7 +91,7 @@ void CCCreature::UpdateLightSubsetIndex()
         f.zero.x = 0.0f;
         f.zero.y = 0.0f;
         f.zero.z = 0.0f;
-        f.got = ((SmartData::Attribute*)(area + 4))->Get();
+        f.got = ((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(area + 4))->Get();
         *(__m128*)&f.pos = *(__m128*)&position;
         g_clientExoApp->pathfindingWorld->GetCellData(&f.pos, 0, &subset);
         SetLightSubsetIndex(subset);

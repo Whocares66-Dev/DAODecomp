@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A7D30 CCCreature::IsControlled.
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -17,7 +13,7 @@ extern CClientExoApp* g_clientExoApp;
 class CCCreature {
 public:
     int pad0[1];
-    SmartData::Attribute attribute;   // 0x004
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attribute;   // 0x004
     bool IsControlled();
 };
 

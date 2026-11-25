@@ -1,14 +1,6 @@
+#include <vector>
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> struct vector {
-    char _Alval;
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    unsigned int size() const { return _Myfirst == 0 ? 0 : (unsigned int)(_Mylast - _Myfirst); }
-    T& operator[](unsigned int n) { if (!(n < size())) _invalid_parameter_noinfo(); return *(_Myfirst + n); }
-};
-}
+
 
 namespace FacialAnimation {
 namespace FacialAnimationPlayer {

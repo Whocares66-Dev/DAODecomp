@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "Messages/MessageReceiver.h"
 // Observer's historical vector facade is independent of the registry vector.
 #include <vector>
@@ -11,9 +13,7 @@ namespace ObserverStd { using std::vector; using std::allocator; }
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GameModeController
 
-namespace SmartData {
-class SmartObject : public Messages::MessageReceiver, public Messages::Observer {};
-}
+
 class GameModeController : public SmartData::SmartObject {
 public:
     char pad0[0xd8 - 0x10];

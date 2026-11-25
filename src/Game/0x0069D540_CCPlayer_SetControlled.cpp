@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0069D540 CCPlayer::SetControlled.
 
 class CCreature;
@@ -33,12 +34,7 @@ public:
     CCArea* Area();
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class CCPlayer {
 public:
@@ -61,7 +57,7 @@ void CCPlayer::SetControlled(void* creature)
         oldArea = cur->Area();
     }
     CCObject* c = (CCObject*)creature;
-    controlledId = ((SmartData::Attribute*)((char*)creature + 4))->Get();
+    controlledId = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 4))->Get();
     if (c->vf18() != 0) {
         newArea = c->Area();
     }

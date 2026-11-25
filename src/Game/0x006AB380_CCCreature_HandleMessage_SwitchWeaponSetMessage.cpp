@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 class CCCreatureStats;
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 class CCObject {
 public:
@@ -21,7 +17,7 @@ public:
 class CCCreature : public CCObject {
 public:
     int pad0[0x7C4 / 4];
-    SmartData::Attribute stats;
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;
     void ForScript_SwitchWeaponSet(int which);
     bool HandleMessage_SwitchWeaponSetMessage(void* message);
 };

@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class CScriptEvent {
 public:
     virtual void vf00(int flag);
@@ -26,8 +20,8 @@ extern CVirtualMachine* g_pVirtualMachine;
 class CCArea {
 public:
     char pad0[4];
-    SmartData::Attribute attribute;
-    char pad1[0x3c4 - 4 - sizeof(SmartData::Attribute)];
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attribute;
+    char pad1[0x3c4 - 4 - sizeof(SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>)];
     CScriptEvent* currentEvent;
     void RunEventScript(CScriptEvent* event, void* script);
 };

@@ -1,13 +1,8 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x00755D10 CCItem::MergeStack.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-    int pad[4];
-};
-}
+
 
 #include "Stub.h"
 
@@ -139,9 +134,9 @@ public:
     int pad0[0x460 / 4];
     unsigned short baseItem;
     unsigned short pad1[0x18A / 2];
-    SmartData::Attribute stackSize;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stackSize;
     int pad2[0x50 / 4];
-    SmartData::Attribute infiniteStock;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> infiniteStock;
 
     bool CanStack(void* other);
     bool MergeStack(CCItem* arriving);
@@ -162,7 +157,7 @@ bool CCItem::MergeStack(CCItem* other)
                 struct { int maxStack; int first; } values;
                 values.maxStack = 0;
                 if (table->GetIntByRowId(GetBaseItem(), 0x39974122, &values.maxStack) == true) {
-                    SmartData::Attribute* otherStack = &other->stackSize;
+                    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* otherStack = &other->stackSize;
                     values.first = stackSize.Get();
                     int second = otherStack->Get();
                     int first = (volatile int&)values.first;

@@ -1,18 +1,14 @@
+#include "SmartData/Attribute.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CCreature {
 public:
     int pad0[0x4b0 / 4];
-    SmartData::Attribute attr4B0;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4B0;
 };
 
 class CClientExoApp {

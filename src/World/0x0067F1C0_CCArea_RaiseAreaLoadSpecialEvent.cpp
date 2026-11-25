@@ -1,14 +1,10 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 // Candidate for 0x0067F1C0 CCArea::RaiseAreaLoadSpecialEvent.
 
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CCreature {
 public:
@@ -51,7 +47,7 @@ void CCArea::RaiseAreaLoadSpecialEvent(void* player, bool saved)
         CCreature* c = pl->GetControlledCreature();
         ((int*)p)[8] = (saved != false) + 0x28;
         if (c != 0) {
-            SmartData::Attribute* a = (SmartData::Attribute*)((char*)c + 4);
+            SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* a = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)c + 4);
             ((void**)p)[9] = a->Get();
         }
         HandleEvent(10, pl->unk60, (void**)p, time, (int)player);

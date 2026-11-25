@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 class ItemLocation {
 public:
     virtual void Slot0();
@@ -11,17 +12,12 @@ public:
     virtual bool SameKey(const int& a, const int& b);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    ItemLocation* Get();
-};
-}
+
 
 class Inventory {
 public:
     int pad0[2];
-    SmartData::Attribute ItemLocation_data;
+    SmartData::Attribute<ItemLocation*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ItemLocation_data;
     bool SameKey(const int& a, const int& b);
 };
 

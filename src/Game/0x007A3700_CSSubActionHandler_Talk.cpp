@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Supply the missing nonvirtual accessor locally until SubAction.h declares it.
 #include "SubAction.h"
 
@@ -23,12 +24,7 @@ public:
 
 extern CClientExoApp *g_clientExoApp;
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CSSubActionHandler {
 public:
@@ -49,7 +45,7 @@ int CSSubActionHandler::Talk(SubAction *subAction, void *owner)
             CDataArrays *arrays;
             CScriptEvent *ev = new CScriptEvent(arrays = subAction->data);
             ev->field20 = 0x12;
-            ev->field24 = ((SmartData::Attribute *)((char *)owner + 4))->Get();
+            ev->field24 = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *)((char *)owner + 4))->Get();
             obj->RunEventScript(&ev);
             return 1;
         }

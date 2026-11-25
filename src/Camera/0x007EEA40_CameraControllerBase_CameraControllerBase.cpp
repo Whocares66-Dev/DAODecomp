@@ -1,12 +1,8 @@
 // Candidate for 0x007EEA40 CameraControllerBase::~CameraControllerBase. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace std {
-template <class T>
-struct list {
-    ~list();
-};
-}
+#include <list>
+
 
 class CameraControllerBase {
 public:

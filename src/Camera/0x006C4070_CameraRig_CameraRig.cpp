@@ -5,9 +5,7 @@ void operator delete(void* p);
 
 class CameraRigShake;
 
-namespace std {
 
-}
 
 class NearFadeTree {
 public:
