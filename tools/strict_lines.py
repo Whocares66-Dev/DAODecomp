@@ -56,8 +56,8 @@ for header, lines in sorted(changed.items()):
         if not m:
             continue
         name = m.group('name')
-        if name.startswith('pad'):
-            continue
+        if name.startswith('pad') or re.match(r'^\s*(?:unsigned\s+|signed\s+)?char\s+\w+\s*\[', src):
+            continue  # a pad: an explicit unproven extent (byte arrays keep their old name when a split leaves a piece)
         cls = method_check.owner_of(text, offsets[ln - 1])
         v = lookup(cls, name)
         if v is None:

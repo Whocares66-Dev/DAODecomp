@@ -346,6 +346,7 @@ GHIDRA = {'uint': 'unsigned int', 'ushort': 'unsigned short', 'uchar': 'unsigned
 
 def norm_type(t, ns, need, ret=False):
     """-> (text, stack_size or None); adds forward-declaration needs; raises ValueError(reason) when it can't be declared"""
+    t = re.sub(r'__declspec\s*\(\s*\w+\s*\)|\bnoalias\b|\brestrict\b', '', t)
     t = re.sub(r'\b(struct|class|enum|union)\s+', '', t.strip())
     m = re.match(r'^(.*?)((?:\s*\*\s*(?:const\b)?|\s*&)*)\s*$', t)
     base, stars = m.group(1).strip(), re.sub(r'\s+', '', m.group(2))
@@ -371,6 +372,8 @@ def norm_type(t, ns, need, ret=False):
     q = resolve_class(base, ns)
     if not q:
         raise ValueError('unknown type ' + base)
+    if q.split('::')[-1] in TEMPLATES:
+        raise ValueError('template type (needs its arguments): ' + base)
     need[q] = True
     if not stars:
         raise ValueError('class by value: ' + base)
@@ -409,6 +412,7 @@ def split_name(p):
 
 
 def parse_sig(value, ns, owner_short, need):
+    value = re.sub(r'__declspec\s*\(\s*\w+\s*\)|\bnoalias\b|\brestrict\b', '', value)
     m = re.match(r'^(.*?)\s*(__thiscall|__cdecl|__stdcall|__fastcall)\s+f\s*\((.*)\)\s*$', value.strip())
     if not m:
         raise ValueError('unparsed signature / other convention: ' + value[:60])
@@ -462,6 +466,8 @@ def method_candidates(c, S_body):
         pat = r'(?<![\w:])' + re.escape(nm) + r'\s*\('
         if re.search(pat, S_body):
             continue
+        if nm in ('StaticClassInfo', 's_classInfo') and 'DAO_DECLARE_CLASS_INFO' in S_body:
+            continue  # declared by the class-info macro
         for va, full in sorted(set(lst)):
             if va in vt:
                 continue
@@ -482,6 +488,9 @@ def method_candidates(c, S_body):
 
 
 VT = {}
+TEMPLATES = set()
+for _p in INC.rglob('*.h'):
+    TEMPLATES.update(re.findall(r'template\s*<[^>]*>\s*(?:class|struct)\s+(\w+)\s*[:{]', _p.read_text(encoding='utf-8', errors='replace')))
 
 
 def build_methods():
@@ -507,8 +516,14 @@ def build_methods():
                         raise ValueError('nested class type ' + n)
             except ValueError as e:
                 skipped.append((c['q'] + '::' + nm, va, 'signature: ' + str(e))); continue
+            if not has_this:
+                import method_check  # a static whose body reads ecx first has a custom (per-file) convention
+                if method_check.reads_ecx_first(va):
+                    skipped.append((c['q'] + '::' + nm, va, 'no this in the row, but the body reads ecx first')); continue
             if not has_this and nm.startswith('operator'):
                 skipped.append((c['q'] + '::' + nm, va, 'static operator cannot be declared')); continue
+            if nm.startswith('operator') and nm not in ('operator()', 'operator new', 'operator delete') and len(params) > 1:
+                skipped.append((c['q'] + '::' + nm, va, 'operator with %d parameters is a free function' % len(params))); continue
             rn = ret_n(va)
             want = 0 if conv == '__cdecl' else stack
             if rn is None:
@@ -706,6 +721,35 @@ def place(P, ext, wit, name_of):
 METHODS = {}
 
 
+_STRICT = {}
+_EV = []
+
+
+def strict_fields(q):
+    """{offset: (width, type or None)}: the members the exe comparison itself would call `agrees`: its own exe_facts
+    for the class, a field-width fact with no weakness (two or more sites, or a constructor store, a structs.csv row
+    with an instruction, an interpreted witness of rank >= 85); the type only where it emits a field-type fact.
+    The generator accepts nothing else, so the generator and the proof (tools/strict_lines.py) agree by construction."""
+    if q not in _STRICT:
+        import header_compare as _hc
+        if not _EV:
+            _EV.append(_hc.Evidence(WORK / 'compare-evidence', REPO))
+        widths, types = {}, {}
+        try:
+            for f in _hc.exe_facts(_EV[0], q, {}):
+                if f.get('reason'):
+                    continue
+                off = f.get('offset')
+                if f['kind'] == 'field width' and isinstance(f.get('value'), int):
+                    widths[off] = f['value']
+                elif f['kind'] == 'field type':
+                    types[off] = f['value']
+        except Exception:
+            widths = {}
+        _STRICT[q] = {o: (w, types.get(o)) for o, w in widths.items()}
+    return _STRICT[q]
+
+
 def process(rel, exclude=frozenset()):
     """returns (new_text or None, member records, notes, method records, skipped)"""
     raw, S, cls_ = PARSED[rel]
@@ -749,7 +793,22 @@ def process(rel, exclude=frozenset()):
                             n = '%s_%d' % (n, k); k += 1
                         used.add(n)
                         return n
-                    ms, ns_ = place(P, ext, {o: l for o, l in w.items() if (q, o) not in exclude}, name_of)
+                    strict = strict_fields(q)
+                    cand = {o: l for o, l in w.items() if (q, o) not in exclude and o in strict
+                            and any(a['size'] == strict[o][0] for a in l)}
+                    for o in w:
+                        if o not in cand and P <= o < P + ext:
+                            notes.append((q, o, 'not established by the exe comparison (weak witness): left in the pad'))
+                    ms, ns_ = place(P, ext, cand, name_of)
+                    for mem in ms:
+                        st = strict.get(mem['off'])
+                        if st and st[1] in ('float', 'double', 'bool'):
+                            mem['type'] = st[1]
+                        elif st and st[1] and st[1].endswith('*'):
+                            mem['type'] = 'void*'
+                        elif mem['type'] in ('float', 'void*'):
+                            mem['type'] = 'unsigned ' + TYPES[mem['w']]  # no type fact: width only
+                            mem['comment'] += ' (type: width only, the comparison emits no type fact)'
                     for o, why in ns_:
                         notes.append((q, o, why))
                     if not ms:
@@ -791,6 +850,8 @@ def process(rel, exclude=frozenset()):
         return None, mrec, notes, mdrec, skipd
     pre = []
     fwd = collections.defaultdict(list)
+    if '<string>' in need_fwd and re.search(r'\bclass\s+(wstring|basic_string)\b[^;]*\{', raw):
+        return None, mrec, notes, mdrec, skipd  # its own stand-in std::wstring would collide with <string>
     for n in need_fwd:
         if n == '<string>':
             if not re.search(r'#include\s*<string>', raw):
