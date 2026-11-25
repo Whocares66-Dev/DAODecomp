@@ -3,6 +3,7 @@
 // 16-aligned through its Math::Vector4f members. Offsets from its constructor 0x00A632D0 (MATCH) and its users.
 #include <stddef.h>
 #include "Math/Vector4f.h"
+#include "MovementParameters.h"
 
 class MovementPath;
 class MovementAnimController;
@@ -12,7 +13,7 @@ class MovementController {
 public:
     MovementController();  // 0x00A632D0
     virtual ~MovementController();
-    bool IsMoving();
+    unsigned char IsMoving();
     int GetPathPointCount();
     bool Update(MovementUpdate* update);
 
@@ -21,9 +22,7 @@ public:
     MovementPath* alternatePath;        // +0x18
     bool alternateInUse;                // +0x1C
     char pad_1D[0x20 - 0x1D];
-    // +0x20: MovementParameters parameters (0x50 bytes, MovementParameters.h), not declared here while MovementPath.h
-    // carries an older record of the same name.
-    char parametersStorage[0x70 - 0x20];
+    MovementParameters parameters;      // +0x20 (0x50 bytes)
     MovementAnimController* animationController;  // +0x70
     bool visible;                       // +0x74
     bool enabled;                       // +0x75
