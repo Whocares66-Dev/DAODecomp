@@ -16,5 +16,6 @@ public:
     virtual void SetDisabled(bool disabled) = 0;
     virtual void AddMessage() = 0;
     virtual void PrintAt() = 0;
+    virtual void vfunction14(int value) = 0;  // slot 13: RTTI vftable of IConsole (14 slots) has _purecall here; Console overrides it at 0x00844120 (library vfunction14: mov [ecx+0x13c],arg)
 };
 }
