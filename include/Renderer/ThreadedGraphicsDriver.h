@@ -85,13 +85,15 @@ public:
     virtual void vfunction70(void* object, int a);                               // 0x00A22160
     virtual void SetTexture(void* texture, int stage);                           // 0x00A23630
     virtual void vfunction72(void* texture, int sampler);                        // 0x00A22140
-    virtual void SetShaderConstants(int startRegister, void* data, int count, bool vertex, bool isFloat);  // thunk 0x00A23AD0, body 0x00A23780
+    virtual void SetShaderConstants(int startRegister, void* data, int count, bool vertex, bool isFloat);  // 0x00A23AD0 (one jmp to the overload below)
+    void SetShaderConstants(int startRegister, const void* data, int count, bool vertex, bool isFloat);  // 0x00A23780: writes the command
     virtual void SetShaderParameterBool(void* param, int index, bool value);     // 0x00A239A0
     virtual void SetShaderParameterMatrix(void* param, int index, void* data);   // 0x00A23980
     virtual void SetShaderParameterVector(void* param, int index, void* data);   // 0x00A23960
     virtual void SetShaderParameterFloat4(void* param, int index, float* data);  // 0x00A23870
     virtual void SetShaderParameterScalar(void* param, int index, void* data);   // 0x00A23850
-    virtual void SetShaderParameterData(void* param, int index, void* data, int size);  // thunk 0x00A23A40, body 0x00A236C0
+    virtual void SetShaderParameterData(void* param, int index, void* data, int size);  // 0x00A23A40 (one jmp to the overload below)
+    void SetShaderParameterData(void* param, int index, const void* data, int size);    // 0x00A236C0: writes the command
     virtual void SetVertexShaderConstantsFloat(int startRegister, void* data, int count);  // 0x00A23A50
     virtual void SetVertexShaderConstantsInt(int startRegister, void* data, int count);    // 0x00A23A70
     virtual void SetPixelShaderConstantsFloat(int startRegister, void* data, int count);   // 0x00A23A90
