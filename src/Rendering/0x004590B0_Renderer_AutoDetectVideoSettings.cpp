@@ -1,15 +1,6 @@
 // Candidate for 0x004590B0 Renderer::AutoDetectVideoSettings.
 
-namespace D3DDriver {
-class D3DGraphicsDriverManager {
-public:
-    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
-    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
-    virtual void slot8();
-    virtual unsigned int GetMaxTextureSize();
-    static D3DGraphicsDriverManager* Get();
-};
-}
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 class OptionValue {
 public:
@@ -35,7 +26,6 @@ public:
 
 #include "CClientOptions.h"
 
-
 extern CClientOptions* g_ClientOptions;
 extern CClientOptions* g_ClientOptionsDefaults;
 extern bool g_frameEffectsEnabled;
@@ -55,7 +45,7 @@ void __cdecl Renderer::AutoDetectVideoSettings()
     if (g != 0) {
         if (g->unk93C) apply = false;
         bool fx = true;
-        unsigned int mem = D3DDriver::D3DGraphicsDriverManager::Get()->GetMaxTextureSize();
+        unsigned int mem = D3DDriver::D3DGraphicsDriverManager::Get()->vf24();
         int level;
         int detail;
         if (mem > 0x100) {

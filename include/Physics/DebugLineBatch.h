@@ -12,6 +12,7 @@ public:
     void Draw(void* materialInstance, void* context);  // 0x0053BA60
     static void __stdcall FillVertexElements(void* out);  // 0x0053BA00
     static Physics::DebugLineBatch* Get();  // 0x0053BD30
+    static DebugLineBatch* s_instance;  // 0x00C318E4 (address library ID 100566; Get reads it at 0x0053BD52)
     void GrowBuffer(unsigned int count);  // 0x0053BB40
     void AddLines(unsigned int lineCount, void* vertices, void* colours);  // 0x0053BDB0
 

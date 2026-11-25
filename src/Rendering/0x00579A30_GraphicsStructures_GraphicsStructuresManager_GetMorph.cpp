@@ -1,17 +1,4 @@
-namespace D3DDriver {
-class D3DGraphicsDriverManager {
-public:
-    static D3DGraphicsDriverManager* Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void* vf1C();
-};
-}
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 namespace Graphics {
 class IGraphicsStructuresManager {
@@ -66,6 +53,6 @@ public:
 void * GraphicsStructures::GraphicsStructuresManager::GetMorph(void *out, void *name)
 {
     volatile unsigned int local = 0;
-    FindOrLoadMorph(out, name, D3DDriver::D3DGraphicsDriverManager::Get()->vf1C());
+    FindOrLoadMorph(out, name, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
     return out;
 }

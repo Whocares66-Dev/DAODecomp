@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
@@ -12,9 +13,6 @@ template<> void list<GraphicsStructures::ObjectNode*>::push_back(GraphicsStructu
 template<> void list<GraphicsStructures::ObjectNode*>::clear();
 }
 
-// No header of its own yet: the manager's driver accessor (slot 7), kept as on master.
-namespace D3DDriver { class D3DGraphicsDriverManager { public: virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void* GetDriver(); static D3DGraphicsDriverManager* Get(); }; }
-
 using namespace GraphicsStructures;
 
 // preset: two ECDynArray<ECString> (+0x00, +0x10), then the blueprint weights (+0x20).
@@ -22,7 +20,7 @@ using namespace GraphicsStructures;
 bool Object::AddMorphTargets(const ECBase::ECString* name, void* preset)
 {
     typedef ECBase::ECDynArray<ECBase::ECString> ParameterArray;
-    void* driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetDriver();
+    void* driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     int existing = 1;
     if (!morphRef.IsValid()) {
         morphRef = new Morph(driver);
