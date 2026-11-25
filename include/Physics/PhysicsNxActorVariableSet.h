@@ -27,7 +27,7 @@ public:
 
     NxActor* nxActor;  // +0x4: the actor (Apply reads it with slots 0x18/0x20/0x34/0x14 on the actor)
     T value;           // +0x8: the pending pose / quaternion / position
-    bool pending;      // flag after value (<NxMat34> +0x38): set while the entry is queued
-    bool muteErrors;   // +0x39 for <NxMat34>: MuteErrors/UnmuteErrors write it
+    bool unk38;        // +0x38 for <NxMat34> (the byte after value; the constructor 0x0082BEE0 clears it): meaning not proven
+    bool muteErrors;   // +0x39 for <NxMat34>, the byte after unk38; the library names MuteErrors/UnmuteErrors at 0x00838A20/0x00838A40 (read as the writers of this byte)
 };
 }

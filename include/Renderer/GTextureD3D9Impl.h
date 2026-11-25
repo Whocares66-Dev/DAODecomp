@@ -23,7 +23,7 @@ public:
     void* renderer;  // +0x1C: the owning renderer (its +0x400 is the node list)
     int width;  // +0x20: texture size, 0 while empty
     int height;  // +0x24
-    float uvLeft;  // +0x28 (0)
+    float uvLeft;  // +0x28 (0; names INFERRED from the constructor 0x00A27B60 storing 0,0,1,1)
     float uvTop;  // +0x2C (0)
     float uvRight;  // +0x30 (1)
     float uvBottom;  // +0x34 (1)
