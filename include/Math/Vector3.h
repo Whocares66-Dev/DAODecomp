@@ -53,7 +53,6 @@ struct Vector3 {
     static float LengthSquared2D(float* vec);                              // 0x004EADB0
     static float* FromAngle(float* out, float angle);                      // 0x004EAE30 (eax holds out at its ret)
     static Vector3* RotateAboutAxis(Vector3* __restrict out, const Vector3* v, const Vector3* axis, float angle);  // 0x0053DFA0
-    static void* __cdecl Scale3(void* out, const float* v, float s);        // 0x008D8B00
     static float* Lerp(float* out, float* a, float* b, float t);           // 0x005B0DB0
     static float Length2D(float* v);                                       // 0x00679FB0
     bool NotEquals3(void* other);                                          // 0x00764500
