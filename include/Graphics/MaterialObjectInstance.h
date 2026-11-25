@@ -36,9 +36,6 @@ public:
     // 0x00A672F0 and AnimBase::SetHeraldryMap 0x00A60D50 pass ECStrings (a literal's ECString temporary for the name)
     void SetTextureParameter(const ECBase::ECString& name, const ECBase::ECString& resourceName);
     void SetTextureParameterFromHandle(void*, void*);
-    // 0x004F5CE0 (ret 8): the name to MaterialParameterNames::GetOrAddId, the resource name to TextureManager::Load
-    // 0x00845D80, the loaded texture into the texture-parameter map at +0x4C
-    void SetTextureParameter(const ECBase::ECString& name, const ECBase::ECString& resourceName);
     void CopyParametersFrom(MaterialObjectInstance* source);  // 0x004F5E30 (Object::TakeOverFrom 0x0054E180)
     void* ResolveShader();  // 0x0046F6D0 (ecx only: follows inst44 to the last instance, then its technique)
 
