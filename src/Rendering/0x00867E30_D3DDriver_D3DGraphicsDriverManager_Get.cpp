@@ -23,7 +23,7 @@ public:
     virtual void Shutdown();
     virtual void vf14();
     virtual void DestroyDriver();
-    virtual void GetCurrentDriver();
+    virtual Graphics::GraphicsDriver* GetCurrentDriver();
     virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();
     virtual void vf24();
     bool initialized;          // +0x34

@@ -43,7 +43,7 @@ public:
     bool Cull(Renderer::ICuller* culler);  // 0x00536200
     void DeleteAllInstances();  // 0x00535E60
     void DrawBillboards(void* context, bool perFrame);  // 0x00532A50
-    static void __stdcall DrawModelGroup(void* context, ModelGroup* group, int kind);  // 0x00533140
+    void DrawModelGroup(void* context, ModelGroup* group, int kind);  // 0x00533140 (ret 0xC; DrawModels 0x00533452 passes this in ecx, the body does not read it)
     void DrawModels(void* context);  // 0x005333D0
     void FillStaticBillboards(void* vertices, void* indices);  // 0x00532C70
     ModelGroup* GetModelGroup(SpeedTreeModel* model);  // 0x00535ED0

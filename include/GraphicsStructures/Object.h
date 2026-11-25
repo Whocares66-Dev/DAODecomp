@@ -88,7 +88,7 @@ public:
     virtual int CountPlayingAnimationEntries();                                                                    // slot 40, 0x00546A70
     virtual Graphics::ISceneInstance* GetScene();                                                                                        // slot 41, 0x0054F610
     virtual void SetScene(Graphics::ISceneInstance* scene);                                                        // slot 42, 0x0054F620
-    virtual void* slot43();                                                                                                // slot 43, 0x00571500 (signature not settled)
+    virtual Multithreading::SynchSafePointer<ObjectBlueprint>* slot43();                                                   // slot 43, 0x00571500 (Stub::GetAddress_0x40, folded: lea eax,[ecx+0x40], &blueprint)
     virtual void FindMaterialInstanceFromRoot(void* argument);                                                     // slot 44, 0x00542660
     virtual ECBase::ECDynArray<unsigned int> FindMaterialInstancesByName(void* name);                                     // slot 45, 0x0054CCA0
     virtual void ShowBoundsBox(bool show, Graphics::ISceneInstance* scene);                                        // slot 46, 0x00545830
@@ -265,6 +265,7 @@ public:
     bool GetSoundMaterial(int* outMaterial);                                         // 0x005429C0
     bool HasAnimationTrees();                                                        // 0x00547910
     bool HasPhysicsNodes();                                                          // 0x0054CD90
+    int IntersectTriggerPolygonSegment(void* start, void* endInOut, void* outHit, void* unused, void* outNormal); // 0x00543AD0 (ret 0x14; reads triggerSubObject +0x248)
     void InvalidateDependencies();                                                   // 0x00548E50
     void RegisterBoneNode(int index, ObjectNode* node);                              // 0x00546D10
     static void ReleaseContents(void* object);                                              // 0x00568270
