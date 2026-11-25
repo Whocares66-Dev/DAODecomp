@@ -11,7 +11,7 @@ public:
     virtual ItemMove TakeItemsByTag(void* tag, int count);
     virtual int CountItemsByTag(void* tag);
     virtual void SendInventoryFullTelemetry(bool* added);
-    virtual unsigned int GetOwnerId() = 0;  // slot 5, 0x00639DA0 in CCParty's table (folded Attribute<uint>::Get thunk)
+    virtual int unk14() = 0;
     virtual ItemLocation* GetItemLocation() = 0;
     virtual void OnItemAdded(void* item);
     virtual void OnItemRemoved(void* item);

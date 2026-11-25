@@ -49,7 +49,7 @@ public:
     virtual void OnNotify(void* message);  // Observer slot 0 (table at +0x20 0x00B05E58), 0x00639F80 (library: CCParty::OnNotify)
     virtual void* FindItemByTag(void* tag);  // override slot 1 of the table at +112, matched, 0x0062EC80
     virtual void SendInventoryFullTelemetry(bool* added);
-    virtual unsigned int GetOwnerId();  // ItemPossessor slot 5 (table at +0x70 0x00B05DBC), 0x00639DA0
+    unsigned int GetOwnerId();  // 0x00639DA0: ItemPossessor slot 5 (table at +0x70 0x00B05DBC, pure unk14 there, so not virtual here: declaring it virtual here adds a primary slot)
     virtual ItemLocation* GetItemLocation();  // override slot 6 of the table at +112, matched, 0x0062EC90
     virtual void OnItemAdded(void* item);
     virtual void OnItemRemoved(void* item);
