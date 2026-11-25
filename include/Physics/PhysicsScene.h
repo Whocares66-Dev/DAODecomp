@@ -28,6 +28,7 @@ class NxControllerManager;
 class NxActor;
 class NxTriangleMesh;
 class NxMaterial;
+template<class T> class NxUserEntityReport;
 class NxMat34;
 class NxQuat;
 class NxVec3;
@@ -91,6 +92,23 @@ public:
     virtual bool IsStaticPhysicsLoaded();  // slot 37, 0x0082D7E0
     virtual void Step();  // slot 38, 0x0082D7F0
 
+    // The scene's entity-report callbacks, PhysicsEntityReport<T> for T = unsigned int, NxShape*, NxSweepQueryHit
+    // (vftables 0x00B2710C, 0x00B2711C, 0x00B27144, three slots each; RTTI base NxUserEntityReport<T>, which has no
+    // destructor: the destructors store the class's own vftable only).
+    template<class T>
+    class PhysicsEntityReport : public NxUserEntityReport<T> {
+    public:
+        // <NxShape*> 0x00827690, <NxSweepQueryHit> 0x008278C0, <unsigned int> 0x00827A10 (ret 4): the array with its
+        // count constructor (0), the argument at +0x14
+        explicit PhysicsEntityReport(const std::vector<unsigned int>* ignoredIds);
+        // slot 0, <NxShape*> 0x008276B0, <NxSweepQueryHit> 0x008278E0, <unsigned int> 0x0082C1D0: appends each entity
+        // whose GetObjectId is not in +0x14 (when set) to +0x04
+        virtual bool onEvent(unsigned int count, T* entities);  // NxU32
+        virtual ~PhysicsEntityReport();  // slot 1, <NxShape*> 0x00823EA0, <NxSweepQueryHit> 0x00825CE0, <unsigned int> 0x00823330
+        virtual unsigned int GetObjectId(T entity);  // slot 2, <NxShape*> 0x00820FC0, <NxSweepQueryHit> 0x00820FE0
+        ECBase::ECDynArray<T> entities;  // +0x04
+        const std::vector<unsigned int>* ignoredIds;  // +0x14: onEvent's null test and walk of it
+    };
     PhysicsScene(NxScene* scene, PhysicsWorld* world, bool enabled);  // 0x0082DA80
     bool Lock(bool wait);  // 0x00819900: the mutex, then a tail call returning PhysicsManager::Lock's result
     void Simulate();  // 0x0082CCC0

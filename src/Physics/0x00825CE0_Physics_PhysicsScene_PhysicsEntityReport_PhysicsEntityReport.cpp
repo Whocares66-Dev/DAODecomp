@@ -1,32 +1,9 @@
-// Candidate for 0x00825CE0 Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::~PhysicsEntityReport
-
-namespace std {
-template<class T>
-struct vector {
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[3];
-};
-}
-
-struct NxSweepQueryHit;
-
-namespace Physics {
-namespace PhysicsScene {
-template<class T>
-class PhysicsEntityReport;
-
-template<>
-class PhysicsEntityReport<NxSweepQueryHit> {
-public:
-    virtual void onEvent();
-    virtual ~PhysicsEntityReport();
-    virtual int GetObjectId();
-    std::vector<void*> data;
-};
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+#include <NxPhysics.h>
+#include "Physics/PhysicsScene.h"
 
 // FUNCTION: 0x00825CE0
-PhysicsEntityReport<NxSweepQueryHit>::~PhysicsEntityReport() {
-}
-}
-}
+template<> Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::~PhysicsEntityReport() {}
