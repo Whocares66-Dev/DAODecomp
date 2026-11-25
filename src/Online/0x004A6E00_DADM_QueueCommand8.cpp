@@ -1,31 +1,6 @@
-namespace std {
-template<class T>
-class deque {
-public:
-    void push_back(T* value);
-    int unk[9];
-};
-}
+#include "DADM/PacketBuffer.h"
 
-class DADM {
-public:
-    class PacketBuffer {
-    public:
-        PacketBuffer() throw();
-        bool Allocate(unsigned int size);
-        void WriteByte(unsigned char value);
-        void WriteDword(unsigned int value);
-        void WriteBytes(void* src, unsigned int length);
-        int unk0;
-        unsigned char* cursor;   // +4
-        int unk8;
-        int consumed;            // +0xc
-    };
-    bool QueueCommand8(int value, void* unused, bool flag);
-    int pad0[0x168 / 4];
-    std::deque<unsigned int> queue;  // +0x168
-};
-
+// The exe keeps ecx across these calls: their bodies (0x004A4A50, 0x004A4A30) are visible here, not inlined.
 __declspec(noinline) void DADM::PacketBuffer::WriteByte(unsigned char value)
 {
     *cursor = value;
@@ -35,8 +10,8 @@ __declspec(noinline) void DADM::PacketBuffer::WriteByte(unsigned char value)
 
 __declspec(noinline) void DADM::PacketBuffer::WriteDword(unsigned int value)
 {
-    *(unsigned int*)cursor = value;
-    cursor += 4;
+    *dwordCursor = value;
+    dwordCursor += 1;
     consumed += 4;
 }
 
@@ -51,8 +26,8 @@ bool DADM::QueueCommand8(int value, void* unused, bool flag)
     PacketBuffer* b = new PacketBuffer();
     value = (int)b;
     b->Allocate(10);
-    b->WriteDword(a->unk8);
-    b->WriteBytes((void*)a->unk0, a->unk8);
-    queue.push_back((unsigned int*)&value);
+    b->WriteDword(a->size);
+    b->WriteBytes(a->data, a->size);
+    queue.push_back(*(unsigned int*)&value);
     return true;
 }

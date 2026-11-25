@@ -1,9 +1,9 @@
+#include "Stub.h"
+#include "OfferManager.h"
+#include "EclipseGame.h"
 #include "DADM/PacketBuffer.h"  // verified class header (tools/adopt.py)
-extern "C" int __stdcall recvfrom(SOCKET,char*,int,int,sockaddr*,int*);
-extern "C" int __stdcall recv(SOCKET,char*,int,int);
-extern "C" int __stdcall WSAGetLastError();
 #include <string.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 namespace ECLog {
 void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...);
@@ -12,13 +12,11 @@ namespace EngineServices {
 int Get();
 void* GetLog();
 }
-class Stub { public: static bool ReturnFalse(); __declspec(noinline) bool ReturnTrue(); };
-class OfferManager { public: bool RequestEntitlements(); };
 class OnlineFeatures { public: char pad[0x6d1c]; OfferManager* offerMgr; };
-class EclipseGame { public: static EclipseGame* Get(); OnlineFeatures* GetOnlineFeatures(); };
 
 #define LOG(line, message) do { if (!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", line, 14, L##message); } while (0)
-bool Stub::ReturnTrue() { return true; }
+bool Stub::ReturnTrue()
+{ return true; }
 bool DADM::IsIdle() { return unk21 == 0; }
 // FUNCTION: 0x004A9060
 void DADM::Update()
@@ -60,7 +58,7 @@ void DADM::Update()
     }
 
     if (state == 2) {
-        int n = recvfrom(heartBeatSocket, heartbeat, 10, 0, &address, &addressLen);
+        int n = recvfrom(heartBeatSocket, heartbeat, 10, 0, (sockaddr *)(&address), &addressLen);
         if (n < 0) {
             if (WSAGetLastError() != 0x2733) {
                 CloseHeartBeatSocket();

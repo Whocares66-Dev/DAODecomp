@@ -28,7 +28,7 @@ public:
     OfferManager();  // 0x004A48C0
     void ProcessResponses(void* responses);  // 0x004A1EB0
     void ReloadOffers();  // 0x004A48A0
-    static bool RequestEntitlements();  // 0x004A1780
+    bool RequestEntitlements();  // 0x004A1780: a member (DADM::Update 0x004A9060 passes the manager in ecx)
     bool RequestWalletBalance();  // 0x004A1380
     void ResolveAddInImage(unsigned int index);  // 0x0049A7C0
     void SendAddInTelemetry();  // 0x00499880
