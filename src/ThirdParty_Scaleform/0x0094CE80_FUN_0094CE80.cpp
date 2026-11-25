@@ -1,26 +1,21 @@
-namespace Math {
-struct Vector4f {
+// Returns the 16-byte value at +0x78 by copy.
+struct Value {
     float x;
     float y;
     float z;
     float w;
-    Vector4f() {}
-    Vector4f(const Vector4f& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
+    Value() {}
+    Value(const Value& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
 };
-}
 
-namespace GraphicsStructures {
-class Object {
-public:
-    Math::Vector4f GetPlace();
-private:
-    int pad0[0x78 / 4];
-    Math::Vector4f place;
+struct Object {
+    int pad[0x78 / 4];
+    Value unk78;
+    Value FUN_0094CE80();
 };
-}
 
 // FUNCTION: 0x0094CE80
-Math::Vector4f GraphicsStructures::Object::GetPlace()
+Value Object::FUN_0094CE80()
 {
-    return place;
+    return unk78;
 }
