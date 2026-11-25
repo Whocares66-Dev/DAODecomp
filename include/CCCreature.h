@@ -184,7 +184,7 @@ public:
     void AddWeaponAnimationTrees(int kind);  // 0x006B8E70
     void AdjustControllerInteractionCount(bool param);  // 0x006A0E30
     int AnimationStepLength(unsigned int animId);  // 0x006957A0
-    void ApplyAnimationTree(int kind, void* name, char flag);  // 0x006B5B30
+    void ApplyAnimationTree(int kind, ECBase::ECString* name, bool flag);  // 0x006B5B30
     void ApplyControllerInteraction(bool flag);  // 0x0069EB60
     bool ApplyGoreLevel(ScriptBackend* backend);  // 0x006B73C0
     static void ApplyHandItemStealth(CCItem* item);  // 0x006BC360
@@ -203,6 +203,9 @@ public:
     bool CanBePushedAside();  // 0x006A8D10
     bool CanBleed();  // 0x006A3A30
     bool CanCorpseDecay();  // 0x006A3AD0
+    static int s_corpseFadeMs;
+    static int s_corpseDecayStepMs;
+    static ECBase::ECDynArray<unsigned int> s_pendingCorpseIds;
     bool CanEquipItemInSlot(CCItem* item, int slot, unsigned char* reason);  // 0x006AF630
     bool CanLevelUp();  // 0x006ACBC0
     int CanPerceive(unsigned int id, int flag, CRoom* r, float* pos);  // 0x006A2BB0
@@ -273,7 +276,7 @@ public:
     int GetSummonEffectObject();  // 0x006BCE50
     unsigned int GetSurfaceSoundRow();  // 0x006A0590
     bool GetSwingResults(int* result, int* wieldMask);  // 0x006A40D0
-    bool GetSyncTreeName(void* outName);  // 0x006A51C0
+    bool GetSyncTreeName(ECBase::ECString* outName);  // 0x006A51C0
     unsigned int GetVegetationSoundRow();  // 0x006A05A0
     int GetWeaponBaseDamage(int hand);  // 0x006A86F0
     float GetWeaponCombatRating(int hand);  // 0x006A8680
@@ -327,6 +330,8 @@ public:
     void MakeAmmunition(int ammoBaseItem, CCItem* launcher, int weaponSet);  // 0x006A0750
     bool MakeBodyfallSoundKey(unsigned int *key);  // 0x006A5AD0
     void MarkPlacementDirty(bool applyAtOnce);  // 0x0069EE60
+    void CreatePhysicsController(float a, float b);
+    void SetCombatTrees(bool on);  // 0x006A7F30
     bool MeetsItemPropertyCondition(CCItem* item, volatile unsigned int propertyIndex);  // 0x006ACF60
     bool MeetsItemRequirement(CCItem* item, float param2);  // 0x006ACEB0
     void MoveLootToBag(CCPlaceable* bag);  // 0x006B9620
