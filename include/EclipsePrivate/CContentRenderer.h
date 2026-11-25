@@ -6,6 +6,7 @@
 #include "Math/Vector4f.h"
 
 namespace ECBase { class ECString; }
+class Settings;
 
 namespace EclipsePrivate {
 class CContentBank;
@@ -13,7 +14,7 @@ class CMusicThemeContent_FMOD;
 class CContentRenderer {
 public:
     virtual ~CContentRenderer();  // slot 0, 0x005BDEF0
-    virtual /*?*/ void Init(/* signature not read: see the disassembly */);  /* new slot 1, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::Init */
+    virtual bool Init(Settings* settings, bool flag, void* extra);  // slot 1, 0x005C54B0 (CContentRenderer_FMOD::Init, matched)
     virtual bool GetInitFlag();  /* new slot 2, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetInitFlag */
     virtual void Update(float dt);  /* new slot 3, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::Update */
     virtual void Pause();  /* new slot 4, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::Pause */
@@ -24,16 +25,16 @@ public:
     virtual EclipsePrivate::CContentBank* CreateContentBank();  /* new slot 9, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::CreateContentBank */
     virtual void* CreateContent();  /* new slot 10, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::CreateContent */
     virtual EclipsePrivate::CMusicThemeContent_FMOD* CreateMusicThemeContent();  /* new slot 11, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::CreateMusicThemeContent */
-    virtual /*?*/ void SetCategory(/* signature not read: see the disassembly */);  /* new slot 12, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetCategory */
+    virtual bool SetCategory(const ECBase::ECString& name, const float* gain, const float* volume, const float* pitch);  // slot 12, 0x005C3A80 (matched)
     // SoundManager::SetCategoryPaused 0x005B7540 passes its own category name straight through
     virtual bool SetCategoryPaused(const ECBase::ECString& categoryName, bool paused);  // slot 13 (CContentRenderer_FMOD 0x005C1A70)
     virtual bool SetReverb(void* nameWString, float unused, float time);  /* new slot 14, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetReverb */
     virtual void SetReverbPresets(void* names);  /* new slot 15, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets */
-    virtual /*?*/ void GetProjectEventNames(/* signature not read: see the disassembly */);  /* new slot 16, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames */
+    virtual bool GetProjectEventNames(void* projectName, void* out);  // slot 16, 0x005C4260: two stack arguments (ret 8), result in al; the argument types are not read
     virtual bool GetReverbPresetNames(std::vector<std::wstring>* out);  /* new slot 17, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetReverbPresetNames */
     virtual bool GetCPUUsage(float* dsp, float* stream, float* update, float* total);  /* new slot 18, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetCPUUsage */
     virtual int GetMemoryStats();  /* new slot 19, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats */
-    virtual /*?*/ void GetWaveBankDebugText(/* signature not read: see the disassembly */);  /* new slot 20, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText */
+    virtual bool GetWaveBankDebugText(ECBase::ECString* outText, bool streamsOnly);  // slot 20, 0x005C0310 (matched)
     virtual bool GetReverbDebugText(void* out);  /* new slot 21, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetReverbDebugText */
     virtual void GetCategoryDebugText(void* out);  /* new slot 22, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetCategoryDebugText */
     virtual bool StopEvent(void* event);  /* new slot 23, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::StopEvent */
