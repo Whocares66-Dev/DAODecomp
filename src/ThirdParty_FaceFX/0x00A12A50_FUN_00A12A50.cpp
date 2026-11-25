@@ -1,7 +1,7 @@
+#include "OC3Ent/Face/FxObject.h"
 #include <new>
 namespace OC3Ent { namespace Face {
 void* __cdecl FxAlloc(unsigned int);
-class FxObject { public: virtual ~FxObject(); FxObject() {} };
 }}
 // FUNCTION: 0x00A12A50
 OC3Ent::Face::FxObject* FUN_00A12A50() {

@@ -1,10 +1,10 @@
+#include "GeodesicSphere.h"
 #include "Math/Vector3f.h"
 #ifndef WIN32
 #define WIN32
 #endif
 #include <NxPhysics.h>
 #include <xmmintrin.h>
-class GeodesicSphere { public: Vector3f* GetRandomVertex(); };
 float RandomUnitFloat();
 
 
@@ -41,7 +41,7 @@ Vector3f* Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f* out, Nx
         Vector3f center = ToNxVec3(sphere.center);
         float radius = sphere.radius;
         float rnd = RandomUnitFloat();
-        Vector3f* v = GetGeodesicSphere()->GetRandomVertex();
+        Vector3f* v = (Vector3f *)(GetGeodesicSphere()->GetRandomVertex());
         float k = rnd * radius;
         tmp[0] = v->x*k; tmp[1] = v->y*k; tmp[2] = v->z*k;
         *(__m128*)out = _mm_add_ps(*(__m128*)&center, *(__m128*)tmp);

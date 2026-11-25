@@ -1,19 +1,9 @@
+#include "OC3Ent/Face/FxObject.h"
+#include "OC3Ent/Face/FxNamedObject.h"
 namespace OC3Ent { namespace Face {
 class FxUseAllocator {};
 
-class FxObject : public FxUseAllocator {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual ~FxObject();
-    virtual void vf0C();
-};
 
-class FxNamedObject : public FxObject {
-public:
-    virtual ~FxNamedObject();
-    int unk4;
-};
 
 class FxBone : public FxNamedObject {
 public:

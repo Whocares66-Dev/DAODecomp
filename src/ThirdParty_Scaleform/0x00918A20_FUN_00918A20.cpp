@@ -1,31 +1,6 @@
-struct StringData { unsigned length; int unk4, unk8; unsigned char text[1]; };
-struct Entry { int next; StringData* str; int unk8; };
-struct Table { int unk0; unsigned mask; Entry entries[1]; };
-unsigned __stdcall FUN_0090F100(const unsigned char*, unsigned, unsigned);
-int __stdcall FUN_0090F000(char*, char*);
-struct HashArgs { unsigned length; const unsigned char* text; };
-__forceinline unsigned HashText(HashArgs a) { return FUN_0090F100(a.text, a.length, 0x1505); }
-__forceinline unsigned HashEntry(Entry* e, unsigned mask) { StringData* str = e->str; unsigned length = str->length & 0x7fffffff; HashArgs a = {length, str->text}; return HashText(a) & mask; }
-struct GHash { Table* table; int FUN_00918A20(StringData*** key, unsigned bucket); };
-// Searches the hash chain for a matching string.
-// FUNCTION: 0x00918A20
-int GHash::FUN_00918A20(StringData*** key, unsigned bucket) {
-    unsigned index = bucket;
-    Entry* entry = &table->entries[index];
-    if (entry->next != -2 && HashEntry(entry, table->mask) == bucket) {
-        do {
-            if (HashEntry(entry, table->mask) == bucket) { char* rhs = (char*)(**key)->text; char* lhs = (char*)entry->str->text; if (!FUN_0090F000(lhs, rhs)) return index; }
-            index = entry->next;
-            if (index == -1) break;
-            entry = &table->entries[index];
-        } while (true);
-    }
-    return -1;
-}
-
-
-
-
-
-
-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxStringHash.h"
+// The hash's owner is not identified; the instantiation is the one whose layout and calls the exe shows.
+// GFxStringHash<UInt>: finds a case-insensitive key in its chain.
+// FUNCTION: 0x00918A20 std::ghash_set::find_index_core
+template ptrdiff_t GFxStringHash<UInt>::container::find_index_core<GFxString::NoCaseKey>(const GFxString::NoCaseKey&, size_t) const;

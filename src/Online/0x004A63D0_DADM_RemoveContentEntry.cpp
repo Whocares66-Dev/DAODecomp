@@ -1,8 +1,8 @@
+#include "PRCDownloadingContent.h"
 #include "DADM/PacketBuffer.h"
 #include "ContentManager.h"
 #include "EclipseGame.h"
 
-class PRCDownloadingContent { public: char pad0[0xd0]; SmartData::Attribute<int> id; };
 class OnlineFeatures { public: char pad0[0x6d20]; ContentManager* contentManager; };
 
 // FUNCTION: 0x004A63D0
@@ -22,7 +22,7 @@ void DADM::RemoveContentEntry(int requestId, int kind)
     unsigned j = 0;
     if (((std::vector<unsigned int>*)arr)->size() > 0) {
      do {
-      if ((*arr->GetOrDefault(j))->id.Get() == requestId) { ((ECBase::ECDynArray<unsigned int>*)arr)->RemoveAt(j); break; }
+      if ((*arr->GetOrDefault(j))->a0d0.Get() == requestId) { ((ECBase::ECDynArray<unsigned int>*)arr)->RemoveAt(j); break; }
       ++j;
      } while (j < ((std::vector<unsigned int>*)arr)->size());
     }

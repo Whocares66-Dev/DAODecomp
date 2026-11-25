@@ -1,3 +1,4 @@
+#include "Physics/ErrorStream.h"
 #include "Physics/PhysicsAllocator.h"
 #ifndef WIN32
 #define WIN32
@@ -6,12 +7,6 @@
 #include <PhysXLoader.h>
 #include <NxCooking.h>
 namespace Physics {
-class ErrorStream : public NxUserOutputStream {
-public:
-    virtual void reportError(NxErrorCode, const char*, const char*, int);
-    virtual NxAssertResponse reportAssertViolation(const char*, const char*, int);
-    virtual void print(const char*);
-};
 class GeodesicSphere;
 GeodesicSphere* GetGeodesicSphere();
 class PhysicsManager {

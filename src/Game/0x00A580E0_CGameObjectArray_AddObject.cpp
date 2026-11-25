@@ -1,8 +1,4 @@
-class WorldDatabase {
-public:
-    static WorldDatabase* Get();
-    unsigned int AddObject(unsigned int id, void* obj);
-};
+#include "WorldDatabase.h"
 
 class GameObject {
 public:

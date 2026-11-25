@@ -1,3 +1,4 @@
+#include "OC3Ent/Face/FxObject.h"
 #include <new>
 
 struct FaceFXRefObject;
@@ -39,13 +40,6 @@ class FxUseAllocator {
 public:
     int unk0;
     FxUseAllocator(const FxUseAllocator&);
-};
-class FxObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual ~FxObject();
-    FxObject(const FxObject&);
 };
 class FxFaceGraphNodeLink : public FxObject, public FxUseAllocator {
 public:

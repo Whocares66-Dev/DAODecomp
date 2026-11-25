@@ -1,3 +1,4 @@
+#include "GraphicsStructures/ObjectNodeUsePointBlueprint.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Physics/ISimulatableNode.h"
@@ -5,16 +6,7 @@
 
 #include "GraphicsStructures/ObjectNodeUsePoint.h"
 
-namespace GraphicsStructures {
 
-class ObjectNodeUsePointBlueprint : public ObjectNodeBlueprint {
-public:
-    virtual ~ObjectNodeUsePointBlueprint();
-    virtual void GetMemoryFootprint(int*, int*);
-    virtual ObjectNode* Instantiate(char**, void*, Object*, Object*, ObjectBlueprint*, int*);
-
-};
-}
 // FUNCTION: 0x005B0720
 GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeUsePointBlueprint::Instantiate(char** arenaCursor, void* a, Object* owner, Object* b, ObjectBlueprint* c, int* d)
 {

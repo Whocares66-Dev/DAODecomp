@@ -1,8 +1,4 @@
-class WorldDatabase {
-public:
-    static void __stdcall ReleaseObject(unsigned int obj, int flag);
-    void ReleaseObjectPtr(unsigned int* slot);
-};
+#include "WorldDatabase.h"
 
 // FUNCTION: 0x004D68B0
 void WorldDatabase::ReleaseObjectPtr(unsigned int* slot)

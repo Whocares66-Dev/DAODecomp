@@ -1,14 +1,8 @@
+#include "WorldDatabase.h"
 namespace Stub {
 void NoOp();
 }
 
-class WorldDatabase {
-public:
-    WorldDatabase();
-    static void* CreateInstance();
-private:
-    char pad0[0x3c];
-};
 
 extern WorldDatabase* g_worldDatabase;
 

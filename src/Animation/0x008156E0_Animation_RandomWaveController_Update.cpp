@@ -1,21 +1,7 @@
+#include "Animation/RandomWaveController.h"
 namespace Animation {
 extern unsigned int g_randomWaveSeed;
 
-template<class T>
-class RandomWaveController {
-public:
-    void Update(double delta);
-    int pad0;
-    T* target;
-    T base;
-    T variation;
-    T period;
-    T periodDelta;
-    T fromValue;
-    T toValue;
-    double length;
-    double time;
-};
 }
 
 // FUNCTION: 0x008156E0

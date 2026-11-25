@@ -1,14 +1,8 @@
+#include "SpeedTree/FartherFromPoint.h"
 #include <xmmintrin.h>
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 
-namespace SpeedTree {
-class FartherFromPoint {
-public:
-	float x, y, z;
-	int padding;
-	int operator()(const GraphicsStructures::SpeedTreeInstance* a, const GraphicsStructures::SpeedTreeInstance* b);
-};
-}
+
 
 using namespace SpeedTree;
 

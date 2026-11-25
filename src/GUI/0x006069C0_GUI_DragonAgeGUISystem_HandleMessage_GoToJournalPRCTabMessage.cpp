@@ -1,3 +1,4 @@
+#include "GUI/GUIJournal.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
@@ -14,13 +15,7 @@ namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
 
-namespace GUI {
-class GUIJournal {
-public:
-    void GoToJournalPRCTab(void* contentId);
-};
 
-}
 
 // FUNCTION: 0x006069C0
 bool GUI::DragonAgeGUISystem::HandleMessage_GoToJournalPRCTabMessage(const ::GUI::GoToJournalPRCTabMessage& message_)

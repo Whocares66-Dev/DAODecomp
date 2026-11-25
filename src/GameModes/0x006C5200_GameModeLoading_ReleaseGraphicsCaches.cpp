@@ -1,3 +1,4 @@
+#include "Graphics/MaterialShaderManager.h"
 #include "GameModeLoading.h"
 #include "Animation/AnimationManager.h"
 // Candidate for 0x006C5200 GameModeLoading::ReleaseGraphicsCaches.
@@ -50,17 +51,7 @@ public:
 };
 }
 
-namespace Graphics {
 
-
-class MaterialShaderManager {
-public:
-    static MaterialShaderManager* Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void PurgeReleased();
-};
-}
 
 
 // FUNCTION: 0x006C5200

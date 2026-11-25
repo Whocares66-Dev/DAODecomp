@@ -1,15 +1,5 @@
-namespace Eclipse {
-class GroupedInputMappings {
-public:
-    GroupedInputMappings();
-    GroupedInputMappings(const GroupedInputMappings& other);
-    GroupedInputMappings* Clone();
-    static void* StaticClassInfo();
-    static GroupedInputMappings* Get();
-    static struct ClassInfo s_classInfo;
-    char pad0[0xe8];
-};
-}
+#include "Eclipse/GroupedInputMappings.h"
+
 
 extern Eclipse::GroupedInputMappings* g_groupedInputMappings;
 

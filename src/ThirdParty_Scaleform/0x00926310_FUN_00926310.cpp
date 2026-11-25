@@ -1,47 +1,7 @@
-#include <windows.h>
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-
-
-struct GStringData {
-    unsigned length;
-    int unk4;
-    LONG refCount;
-};
-
-typedef void (__fastcall *RefCountCallback)(GRefCountBaseImpl*, int);
-
-struct Entry {
-    int next;
-    GStringData* key;
-    GRefCountBaseImpl* value;
-};
-
-struct Table {
-    unsigned count;
-    unsigned mask;
-    Entry entries[1];
-};
-
-// Releases each occupied entry's value and string key, then frees the hash table.
-// FUNCTION: 0x00926310
-void __fastcall FUN_00926310(Table** table)
-{
-    if (*table) {
-        unsigned mask = (*table)->mask;
-        for (unsigned i = 0; i <= mask; ++i) {
-            Entry* entry = &(*table)->entries[i];
-            if (entry->next != -2) {
-                GRefCountBaseImpl* value = entry->value;
-                if (value)
-                    value->Release();
-                GStringData* key = entry->key;
-                if (InterlockedExchangeAdd(&key->refCount, -1) - 1 == 0)
-                    GMemory::Free(key);
-                entry->next = -2;
-            }
-        }
-        GMemory::Free(*table);
-        *table = 0;
-    }
-}
-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GRefCount.h"
+#include "gfx/GFxStringHash.h"
+// The hash's owner is not identified; the instantiation is the one whose layout and calls the exe shows.
+// GFxStringHash of a GPtr: empties and frees the table.
+// FUNCTION: 0x00926310 std::ghash_set::clear
+template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::clear();

@@ -1,10 +1,7 @@
-class WorldDatabase {
-public:
-    int Get();
-};
+#include "WorldDatabase.h"
 extern int g_worldDatabase;
 // FUNCTION: 0x004C5380
-int WorldDatabase::Get()
+WorldDatabase* WorldDatabase::Get()
 {
-    return g_worldDatabase;
+    return (WorldDatabase*)(g_worldDatabase);
 }

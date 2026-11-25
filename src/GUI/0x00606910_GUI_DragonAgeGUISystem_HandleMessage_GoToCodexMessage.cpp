@@ -1,3 +1,4 @@
+#include "GUI/GUIJournal.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include <windows.h>
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
@@ -6,13 +7,7 @@ namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
 
-namespace GUI {
-class GUIJournal {
-public:
-    void GoToCodex(void* codex);
-};
 
-}
 
 // FUNCTION: 0x00606910
 bool GUI::DragonAgeGUISystem::HandleMessage_GoToCodexMessage(const ::GUI::GoToCodexMessage& message_)

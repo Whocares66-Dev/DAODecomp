@@ -1,9 +1,6 @@
 // Candidate for 0x00401FC0 EclipseGame::ShutdownWorldDatabase.
 
-class WorldDatabase {
-public:
-    static void DestroyInstance();
-};
+#include "WorldDatabase.h"
 
 #include "EclipseGame.h"
 

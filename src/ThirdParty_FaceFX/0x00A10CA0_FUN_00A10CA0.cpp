@@ -1,10 +1,10 @@
+#include "OC3Ent/Face/FxObject.h"
+#include "OC3Ent/Face/FxNamedObject.h"
 struct FxName;
 void __fastcall FUN_00A0CCF0(FxName**);
 namespace OC3Ent { namespace Face {
 void FxFree(void*, int);
 class FxName { public: ~FxName(); };
-class FxObject { public: virtual ~FxObject(); };
-class FxNamedObject : public FxObject { public: FxName name; virtual ~FxNamedObject(); };
 struct FxArray {
  void* data; int size; int count;
  ~FxArray() { FxFree(data, size); data = 0; count = 0; size = 0; }

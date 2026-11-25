@@ -1,9 +1,6 @@
 // Candidate for 0x00401FB0 EclipseGame::InitializeWorldDatabase. Check: python tools/daocheck.py <this file>
 
-class WorldDatabase {
-public:
-    static void* CreateInstance();
-};
+#include "WorldDatabase.h"
 
 #include "EclipseGame.h"
 

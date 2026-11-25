@@ -1,6 +1,6 @@
+#include "OC3Ent/Face/FxNamedObject.h"
 namespace OC3Ent { namespace Face {
 class FxDataContainer { public: FxDataContainer(); int unk0; };
-class FxNamedObject { public: FxNamedObject(); virtual ~FxNamedObject(); int unk4; };
 class FxFaceGraphNode : public FxNamedObject, public FxDataContainer {
 public:
 

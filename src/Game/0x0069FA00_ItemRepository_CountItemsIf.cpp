@@ -1,5 +1,6 @@
 #include "ItemLocation.h"
 #include "ListItemLocation.h"
+#include "ItemRepository.h"
 #include "dao_vc8_intrin.h"
 #include "DirtyFlaggable.h"  // verified class header (tools/adopt.py)
 #include "ItemIteratorHandle.h"  // verified class header (tools/adopt.py)
@@ -9,14 +10,6 @@
 
 
 
-class ItemRepository : public ListItemLocation, public DirtyFlaggable {
-public:
-    ItemRepository(unsigned int owner);
-    virtual ~ItemRepository();
-    virtual void OnItemAdded();
-    virtual void OnItemRemoved();
-    int CountItemsIf(bool (*predicate)(void*));
-};
 
 // FUNCTION: 0x0069FA00
 int ItemRepository::CountItemsIf(bool (*predicate)(void*)) {

@@ -1,18 +1,5 @@
-namespace Animation {
-class ModelAnimationTree {
-public:
- class Entry {
- public:
-  void Advance(double dt, unsigned int flags);
-  int pad0[8];
-  float rate;
-  int unk24;
-  int unk28;
-  unsigned short clipId;
-  unsigned short playhead;
- };
-};
-}
+#include "Animation/ModelAnimationTree.h"
+
 using namespace Animation;
 // FUNCTION: 0x00811BE0
 void ModelAnimationTree::Entry::Advance(double dt, unsigned int flags)

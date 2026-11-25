@@ -1,13 +1,8 @@
+#include "Eclipse/GroupedInputMappings.h"
 #include "InputWordLegacyTypes.h"
 #include "InputWord.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class GroupedInputMappings {
-public:
-    static GroupedInputMappings* Get();
-    void SetKey(const ECBase::ECString& name, unsigned int* code, unsigned int* mods, bool flag);
-};
-}
+
 
 namespace Input {
 void SetPerformActionKeys();

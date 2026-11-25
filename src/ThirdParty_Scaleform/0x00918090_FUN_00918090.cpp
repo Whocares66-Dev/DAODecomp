@@ -1,17 +1,6 @@
-#include <string.h>
-struct Entry { int next; int hash; char* value; };
-struct Table { char pad[8]; Entry entries[1]; };
-// Searches a chain for a matching string.
-// FUNCTION: 0x00918090
-int __fastcall FUN_00918090(Table** self, void*, char** key, int hash) {
-    Table* table = *self;
-    int index = hash;
-    Entry* entry = &table->entries[index];
-    if (entry->next == -2 || entry->hash != hash) return -1;
-    do {
-        if (entry->hash == hash && strcmp(entry->value + 12, *key + 12) == 0) return index;
-        index = entry->next;
-        if (index == -1) return -1;
-        entry = &table->entries[index];
-    } while (true);
-}
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxString.h"
+// The hash's owner is not identified; the instantiation is the one whose layout and calls the exe shows.
+// A cached set of GFxString: finds a string in its chain.
+// FUNCTION: 0x00918090 std::ghash_set::find_index_core
+template ptrdiff_t GTL::ghash_set<GFxString, GFxString::HashFunctor>::find_index_core<GFxString>(const GFxString&, size_t) const;

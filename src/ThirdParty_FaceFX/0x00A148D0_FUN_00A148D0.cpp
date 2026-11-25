@@ -1,14 +1,9 @@
 // Candidate for 0x00A148D0 FUN_00A148D0. Check: python tools/daocheck.py <this file>
 
+#include "OC3Ent/Face/FxNamedObject.h"
 namespace OC3Ent {
 namespace Face {
 
-class FxNamedObject {
-public:
-    FxNamedObject();
-    virtual ~FxNamedObject();
-    int unk4;
-};
 
 // FxObject's data block at +8: four floats, last one 1.0 by default.
 struct FxObjectData {

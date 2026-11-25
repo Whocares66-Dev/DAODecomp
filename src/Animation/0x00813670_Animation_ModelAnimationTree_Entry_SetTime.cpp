@@ -1,16 +1,5 @@
-namespace Animation {
-class ModelAnimationTree {
-public:
-	class Entry {
-	public:
-		float GetClipLength();
-		int pad0[11];
-		short pad1;
-		unsigned short playhead;
-		void SetTime(float* seconds);
-	};
-};
-}
+#include "Animation/ModelAnimationTree.h"
+
 
 using namespace Animation;
 

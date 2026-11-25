@@ -1,15 +1,10 @@
+#include "Animation/ModelAnimationTree.h"
 #include "Stub.h"
 // Candidate for 0x00813710 Animation::ModelAnimationTree::GetTreeName. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 
-namespace Animation {
-class ModelAnimationTree {
-public:
-	int pad0[2];
-	int GetTreeName();
-};
-}
+
 
 // FUNCTION: 0x00813710
 int Animation::ModelAnimationTree::GetTreeName()

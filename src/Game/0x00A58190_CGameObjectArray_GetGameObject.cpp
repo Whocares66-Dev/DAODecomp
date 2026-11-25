@@ -1,3 +1,4 @@
+#include "WorldDatabase.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 class SmartObject;
@@ -16,12 +17,6 @@ public:
     virtual SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* GetAttribute();
 };
 
-class WorldDatabase {
-public:
-    static WorldDatabase* Get();
-    GameObject* FindObject(unsigned int id, bool take);
-    void ReleaseObjectPtr(unsigned int* slot);
-};
 
 class CGameObjectArray {
 public:
@@ -32,7 +27,7 @@ public:
 bool CGameObjectArray::GetGameObject(unsigned int id, int* out)
 {
     *out = 0;
-    GameObject* obj = WorldDatabase::Get()->FindObject(id, true);
+    GameObject* obj = (GameObject *)(WorldDatabase::Get()->FindObject(id, true));
     if (obj != 0) {
         SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = obj->GetAttribute();
         if (attr != 0) {

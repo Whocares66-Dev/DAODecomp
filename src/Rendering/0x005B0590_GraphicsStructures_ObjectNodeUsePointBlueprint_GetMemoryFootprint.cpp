@@ -1,16 +1,7 @@
 // Candidate for 0x005B0590 GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint.
 
-namespace GraphicsStructures {
-class ObjectNodeBlueprint {
-public:
-    void GetMemoryFootprint(int* a, int* b);
-};
+#include "GraphicsStructures/ObjectNodeUsePointBlueprint.h"
 
-class ObjectNodeUsePointBlueprint : public ObjectNodeBlueprint {
-public:
-    void GetMemoryFootprint(int* a, int* b);
-};
-}
 
 // FUNCTION: 0x005B0590
 void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int* a, int* b)

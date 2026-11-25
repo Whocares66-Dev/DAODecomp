@@ -1,17 +1,6 @@
+#include "OC3Ent/Face/FxObject.h"
+#include "OC3Ent/Face/FxNamedObject.h"
 namespace OC3Ent { namespace Face {
-class FxObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-};
-class FxNamedObject : public FxObject {
-public:
-    int unk4;
-    FxNamedObject();
-    virtual ~FxNamedObject();
-};
 template<class T> class FxArray {
 public:
     T* data;

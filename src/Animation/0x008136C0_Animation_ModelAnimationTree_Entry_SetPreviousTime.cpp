@@ -1,15 +1,5 @@
-namespace Animation {
-class ModelAnimationTree {
-public:
-	class Entry {
-	public:
-		float GetClipLength();
-		int pad0[12];
-		unsigned short previousTime;
-		void SetPreviousTime(float* seconds);
-	};
-};
-}
+#include "Animation/ModelAnimationTree.h"
+
 
 using namespace Animation;
 

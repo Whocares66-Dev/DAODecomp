@@ -1,9 +1,10 @@
+#include "GroupHostility.h"
 #include "HostilityRow.h"  // verified class header (tools/adopt.py)
 
 struct AICreature { char pad0[0x3b8]; int unk3B8; int unk3BC; unsigned int group3C0; };
-class GroupHostility { public: HostilityRow* FindHostilityRow(unsigned int group); int IsCreatureHostile(void* first, void* second); };
 // FUNCTION: 0x0064B900
-int GroupHostility::IsCreatureHostile(void* first, void* second) {
+int GroupHostility::IsCreatureHostile(void* first, void* second)
+{
     if (!first || !second) return 0;
     AICreature* a = (AICreature*)first;
     AICreature* b = (AICreature*)second;

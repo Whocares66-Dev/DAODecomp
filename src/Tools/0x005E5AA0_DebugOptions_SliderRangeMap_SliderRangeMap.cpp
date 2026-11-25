@@ -1,9 +1,6 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    ~wstring();
-};
-}
+#include <string>
+#include "DebugOptions/SliderRangeMap.h"
+
 
 namespace DebugOptions {
 struct SliderIter {
@@ -11,10 +8,6 @@ struct SliderIter {
     void* node;
 };
 
-struct Range {
-    float a;
-    float b;
-};
 
 class MapBase {
 public:
@@ -28,13 +21,6 @@ private:
     int size;
 };
 
-class SliderRangeMap : public MapBase {
-public:
-    ~SliderRangeMap();
-private:
-    std::wstring name;
-    Range range;
-};
 
 inline SliderIter MapBase::begin()
 {

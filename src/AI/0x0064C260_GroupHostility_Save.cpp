@@ -1,3 +1,4 @@
+#include "GroupHostility.h"
 #include <string.h>
 #include <vector>
 // Complete the cleanup declarations omitted by the verified specialization.
@@ -9,10 +10,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 __forceinline void AddFieldInline(Gff4::Template* parent, unsigned int id, unsigned int v) { parent->AddField(id, Gff4::FieldType(v)); }
 
-class GroupHostility {
-public:
-    static void Save(Gff4::Template* parent, Gff4::RootedFile* file);
-};
 
 // FUNCTION: 0x0064C260
 void GroupHostility::Save(Gff4::Template* parent, Gff4::RootedFile* file)

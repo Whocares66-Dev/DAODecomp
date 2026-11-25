@@ -1,8 +1,5 @@
+#include "OC3Ent/Face/FxObject.h"
 namespace OC3Ent { namespace Face {
-class FxObject {
-public:
-    virtual ~FxObject();
-};
 
 struct FxRecordArray {
     int data;

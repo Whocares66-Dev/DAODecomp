@@ -1,8 +1,4 @@
-class WorldDatabase {
-public:
-    void Reset(bool recreatePools);
-    static void DestroyInstance();
-};
+#include "WorldDatabase.h"
 
 extern WorldDatabase* g_worldDatabase;
 

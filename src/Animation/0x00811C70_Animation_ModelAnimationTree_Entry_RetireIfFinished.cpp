@@ -1,3 +1,4 @@
+#include "Animation/ModelAnimationTree.h"
 #include "GraphicsStructures/Object.h"
 #include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
@@ -6,23 +7,7 @@ namespace Multithreading {
 
 
 
-namespace Animation {
-class ModelAnimationTree {
-public:
-	class Entry : public Multithreading::SynchSafePointer<int> {
-	public:
-		void RetireIfFinished(void* model, unsigned int flags);
-		WeightTween tween;
-		float rate;
-		float unk24;
-		int unk28;
-		unsigned short clipId;
-		unsigned short playhead;
-		unsigned short unk30;
-		bool alive;
-	};
-};
-}
+
 
 using namespace Animation;
 

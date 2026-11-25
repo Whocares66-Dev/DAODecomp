@@ -1,18 +1,7 @@
 // Candidate for 0x005B0AA0 GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint.
 
-namespace GraphicsStructures {
+#include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
 
-class ObjectNodeBlueprint {
-public:
-    void GetMemoryFootprint(int* a, int* b);
-};
-
-class ObjectNodeEmitterTargetBlueprint : public ObjectNodeBlueprint {
-public:
-    void GetMemoryFootprint(int* a, int* b);
-};
-
-}
 
 // FUNCTION: 0x005B0AA0
 void GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint(int* a, int* b)

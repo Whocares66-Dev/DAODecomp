@@ -1,10 +1,5 @@
-namespace std {
-template <class T>
-struct vector {
-    int unk[4];
-    void push_back(const T& value);
-};
-}
+#include <vector>
+
 
 namespace Eclipse {
 namespace GroupedInputMappings {

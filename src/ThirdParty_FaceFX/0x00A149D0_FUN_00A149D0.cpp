@@ -1,12 +1,7 @@
+#include "OC3Ent/Face/FxNamedObject.h"
 #include <stddef.h>
 namespace OC3Ent { namespace Face {
 void* __cdecl FxAlloc(unsigned int);
-class FxNamedObject {
-public:
-    FxNamedObject();
-    virtual ~FxNamedObject();
-    int unk4;
-};
 class FxBone : public FxNamedObject {
 public:
     volatile float unk8; float unkC, unk10, unk14, unk18, unk1C, unk20, unk24, unk28, unk2C;

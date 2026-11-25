@@ -1,5 +1,6 @@
 // Candidate for 0x004C01A0 EngineServices::~EngineServices.
 
+#include "ECFileAccess/Aliases.h"
 #include "ECLog.h"
 #include "NameSlot.h"
 #include "EngineServices.h"
@@ -11,12 +12,7 @@ void operator delete(void* p);
 
 
 
-namespace ECFileAccess {
-class Aliases {
-public:
-    void Clear();
-};
-}
+
 
 
 
