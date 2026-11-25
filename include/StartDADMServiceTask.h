@@ -2,10 +2,7 @@
 #include "Multithreading/Task.h"
 
 
-class DADM {
-public:
-    bool StartService();
-};
+#include "DADM.h"
 
 class StartDADMServiceTask : public Multithreading::Task {
 public:
