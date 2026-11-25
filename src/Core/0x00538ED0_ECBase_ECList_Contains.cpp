@@ -1,35 +1,16 @@
-// Candidate for 0x00538ED0 ECBase::ECList<?>::Contains.
+// ECList<CooldownEntry*>::Contains (one folded body for 4-byte elements: CooldownManager's lists, the scene's object
+// queue, the cameras' followed objects): whether the element at value is in the list (std::find 0x0071C210, out of line).
+#include "CooldownEntry.h"
+#include "ECBase/ECList.h"
+#include <algorithm>
 
-namespace std {
-    int* find(void* out, void* first, int firstVal, void* last, void* last2, void* value);
-}
-void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-class ECList {
-public:
-    int unk0;
-    int* unk4;
-    int unk8;
-    int unkC;
-    bool Contains(void* value);
-};
-}
-
-// FUNCTION: 0x00538ED0
-bool ECBase::ECList::Contains(void* value)
+template<class T> bool ECBase::ECList<T>::Contains(void* value)
 {
-    int* puVar1;
-    int* piVar2;
-    int it[2];
-    if (unk8 == 0) {
+    if (this->empty()) {
         return false;
     }
-    puVar1 = unk4;
-    int firstVal = *puVar1;
-    piVar2 = std::find(it, this, firstVal, this, puVar1, value);
-    if (*piVar2 == 0 || (void*)*piVar2 != this) {
-        _invalid_parameter_noinfo();
-    }
-    return (int*)piVar2[1] != puVar1;
+    return std::find(this->begin(), this->end(), *(const T*)value) != this->end();
 }
+
+// FUNCTION: 0x00538ED0 ECBase::ECList<CooldownEntry*>::Contains
+template bool ECBase::ECList<CooldownEntry*>::Contains(void*);
