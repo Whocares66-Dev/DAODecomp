@@ -1,7 +1,7 @@
 #ifndef INC_GFXDRAWINGCONTEXT_H
 #define INC_GFXDRAWINGCONTEXT_H
 
-#include "GFxShape.h"
+#include "GFxShapeCharacterDef.h"
 #include "GRenderer.h"
 
 class GFxDrawingContext : public GRefCountBase<GFxDrawingContext>

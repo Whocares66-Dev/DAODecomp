@@ -1,7 +1,7 @@
 #ifndef INC_GFXMORPHCHARACTER_H
 #define INC_GFXMORPHCHARACTER_H
 
-#include "GFxShape.h"
+#include "GFxShapeCharacterDef.h"
 
 class GFxMorphCharacterDef;
 

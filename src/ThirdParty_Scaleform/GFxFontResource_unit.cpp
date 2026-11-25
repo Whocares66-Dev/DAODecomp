@@ -3,6 +3,7 @@
 #include "gfx/GFxStream.h"
 #include "gfx/GFxLog.h"
 #include "gfx/GFxShape.h"
+#include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GMath.h"
 #include "gfx/GStd.h"
 #include "gfx/GFile.h"

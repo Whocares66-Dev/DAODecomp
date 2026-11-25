@@ -11,6 +11,7 @@
 #include "gfx/GFxFontManager.h"
 
 #include "gfx/GFxShape.h"
+#include "gfx/GFxShapeCharacterDef.h"
 
 #define GFX_FONTLIB_IMPORT_KEY "gfxfontlib.swf"
 

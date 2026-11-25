@@ -5,6 +5,7 @@
 
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxShape.h"
+#include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxStream.h"
 #include "gfx/GFxLog.h"
 #include "gfx/GFxFontResource.h"
