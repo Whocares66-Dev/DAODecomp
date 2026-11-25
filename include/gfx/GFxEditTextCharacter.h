@@ -40,30 +40,10 @@ public:
     GPtr<GASTextFieldObject> ASTextFieldObj;  // +0xEC new 0x3C object (ctor 0x00929900) stored with release of the old
     void* pad_00F0;                     // +0xF0 zeroed by the ctor; lazily allocated pointer
 
-    // The 23 slots 72..94 of vftable 0x00B49FCC, in slot order (the abstract GASTextField virtuals).
-    virtual void SetSelection(SPInt beginIndex, SPInt endIndex);
-    virtual SPInt GetCaretIndex();
-    virtual UPInt GetBeginIndex();
-    virtual UPInt GetEndIndex();
-    virtual void SetOverwriteMode(bool = true);
-    virtual void SetWideCursor(bool = true);
-    virtual void ReplaceText(const wchar_t*, UPInt beginPos, UPInt endPos, UPInt textLen = GFC_MAX_UPINT);
-    virtual bool IsIMEEnabled() const;
-    virtual void CreateCompositionString();
-    virtual void ClearCompositionString();
-    virtual void ReleaseCompositionString();
-    virtual void CommitCompositionString(const wchar_t* pstr = NULL, UPInt len = GFC_MAX_UPINT);
-    virtual void SetCompositionStringText(const wchar_t* pstr, UPInt len);
-    virtual void SetCompositionStringPosition(UPInt pos);
-    virtual UPInt GetCompositionStringPosition() const;
-    virtual UPInt GetCompositionStringLength() const;
-    virtual void SetCursorInCompositionString(UPInt pos);
-    virtual void SetCompositionStringHighlighting(bool v = true);
-    virtual void HighlightCompositionString(GFxTextIMEStyle::Category);
-    virtual void HighlightCompositionStringText(UPInt posInCompStr, UPInt len, GFxTextIMEStyle::Category);
-    virtual GRectF GetCursorBounds(UPInt cursorPos, Float* phscroll = NULL, Float* pvscroll = NULL);
-    virtual UInt32 GetSelectedTextColor() const;
-    virtual UInt32 GetSelectedBackgroundColor() const;
+    // Virtual slots: the vftable 0x00B49FCC has 95 slots and GASTextField (the base, as in the exe's RTTI) accounts for all
+    // of them; no override is redeclared here. Note: the exe's GFxASCharacter vftable 0x00B4E984 has 73 slots
+    // (slot 72 = 0x004137B0, Stub::ReturnZero) and GFxCharacter's 0x00B4E71C has 41, one more each than
+    // GFxCharacter.h declares, so slots 72..94 of this class are not proven to be the names GASTextField gives them.
 };
 
 typedef char GFxEditTextCharacter_size[sizeof(GFxEditTextCharacter) == 0xF4 ? 1 : -1];
