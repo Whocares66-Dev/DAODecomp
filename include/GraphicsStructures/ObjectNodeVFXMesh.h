@@ -9,6 +9,12 @@ class ObjectNodeVFXMesh : public GraphicsStructures::ObjectNodeMesh {
 public:
     virtual ~ObjectNodeVFXMesh();  // override slot 0, 0x0055B660
     virtual void* GetExportValue(int,unsigned char*);  // override slot 14, 0x00559FC0
+    // ObjectNodeMesh.h declares only 33 of the exe's 37 slots; the last four are declared here so that the vftable
+    // length is right (they belong to ObjectNodeMesh: GetMeshChunkFlag_0x1D0, GetBounds, and two byte getters)
+    virtual int vf84();  // slot 33, 0x0055A370 ObjectNodeMesh::GetMeshChunkFlag_0x1D0
+    virtual void* vf88();  // slot 34, 0x0055A390 ObjectNodeMesh::GetBounds
+    virtual unsigned char vf8C();  // slot 35, 0x0055B460 (returns the byte at +0x1C9)
+    virtual unsigned char vf90();  // slot 36, 0x0055B470 (returns the byte at +0x1CA)
     // virtual ~ObjectNodeVFXMesh();  // override slot 0 of the table at +4, 0x0055B4D0 (not declared: secondary table)
     // virtual ~ObjectNodeVFXMesh();  // override slot 0 of the table at +8, 0x0055B4E0 (not declared: secondary table)
     // virtual ~ObjectNodeVFXMesh();  // override slot 0 of the table at +12, 0x0055B500 (not declared: secondary table)

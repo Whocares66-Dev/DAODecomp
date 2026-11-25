@@ -1,16 +1,25 @@
 #pragma once
 // Drafted by tools/gen_headers.py for Physics::RaycastReportAll: verify and fix; every line is from what matched files prove.
 // sizeof 0x34 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <NxUserRaycastReport.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #include <stddef.h>
 class Ray6;
 
 namespace Physics {
-class RaycastReportAll {
+class RaycastReportAll : public NxUserRaycastReport {
 public:
-    // virtual void onHit();  // override slot 0, 0x00828400 (not declared: base has no header)
+    virtual bool onHit(const NxRaycastHit& hits);  // slot 0, 0x00828400
     RaycastReportAll(int a, float b, int c, int d, const Ray6* e, bool f);  // 0x00822070
 
-    char base_NxUserRaycastReport[4];  // +0x0 NxUserRaycastReport, no real header yet
     int unk4;  // +0x4
     int unk8;  // +0x8
     int unkC;  // +0xC

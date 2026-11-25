@@ -6,9 +6,10 @@
 namespace D3DDriver {
 class D3DGraphicsCapabilitiesDriverManager {
 public:
-    // virtual void vf04();  // override slot 1, 0x004137C0 (not declared: base has no header)
+    // base Graphics::GraphicsCapabilitiesDriverManager has no header yet: its two slots are declared here
+    virtual ~D3DGraphicsCapabilitiesDriverManager();  // slot 0, 0x00865210 (the base's deleting destructor)
+    virtual bool vf04();  // slot 1, 0x004137C0 (Stub::ReturnTrue)
 
-    char pad_0000[0x4];  // +0x0 nothing proves a field here
     void* direct3D9;  // +0x4 structs.csv
 };
 }

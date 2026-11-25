@@ -1,30 +1,38 @@
 #pragma once
-// Drafted by tools/gen_headers.py for Physics::MemoryWriteStream: verify and fix; every line is from what matched files prove.
-// sizeof 0x18 (structs.csv / matched files), 1 virtual slots own, 13 overrides.
+// Physics::MemoryWriteStream, sizeof 0x18: NxStream (SDK, 13 slots) + Graphics::IMemoryFootprint at +4.
 #include "Graphics/IMemoryFootprint.h"
-#include "Physics/MemoryStream.h"
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <Nx.h>
+#include <NxStream.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #include <stddef.h>
-namespace Physics { class MemoryStream; }
 
 namespace Physics {
+// NxStream's 13 slots (SDK order), then Clone. The read* slots are stubs in the exe.
 class MemoryWriteStream : public NxStream, public Graphics::IMemoryFootprint {
 public:
-    virtual void* Clone();  // new slot 13, 0x0083A4C0
-    virtual ~MemoryWriteStream();  // override slot 0, 0x0083A560
-    virtual void readByte();  // override slot 1, 0x005C5E80
-    virtual unsigned short GetLoadKind();  // override slot 2, 0x0064D250
-    virtual void readDword();  // override slot 3, 0x004137B0
-    virtual void readFloat();  // override slot 4, 0x0083A430
-    virtual void readDouble();  // override slot 5, 0x0083A430
-    virtual void readBuffer(void*dst, unsigned int size);  // override slot 6, 0x00738C90
-    virtual void storeByte(unsigned char);  // override slot 7, 0x0083A2C0
-    virtual MemoryStream* storeWord(int);  // override slot 8, 0x0083A2E0
-    virtual void* storeDword(unsigned int value);  // override slot 9, 0x0083A300
-    virtual void* storeDword_slot10(unsigned int value);  // override slot 10, 0x0083A300
-    virtual MemoryStream* storeDouble(double);  // override slot 11, 0x0083A320
-    virtual void* storeBuffer(int, int);  // override slot 12, 0x0083A340
-    // virtual ~MemoryWriteStream();  // override slot 0 of the table at +4, 0x0083A420 (not declared: secondary table)
-    // virtual void GetMemoryFootprint(int*, int*);  // override slot 1 of the table at +4, 0x0083A530 (not declared: secondary table)
+    virtual ~MemoryWriteStream();  // slot 0, 0x0083A560
+    virtual NxU8 readByte() const;  // 0x005C5E80 (returns false)
+    virtual NxU16 readWord() const;  // 0x0064D250
+    virtual NxU32 readDword() const;  // 0x004137B0 (returns 0)
+    virtual NxF32 readFloat() const;  // 0x0083A430 (returns 0)
+    virtual NxF64 readDouble() const;  // 0x0083A430
+    virtual void readBuffer(void* buffer, NxU32 size) const;  // 0x00738C90
+    virtual NxStream& storeByte(NxU8 b);  // 0x0083A2C0
+    virtual NxStream& storeWord(NxU16 w);  // 0x0083A2E0
+    virtual NxStream& storeDword(NxU32 d);  // 0x0083A300
+    virtual NxStream& storeFloat(NxF32 f);  // 0x0083A300
+    virtual NxStream& storeDouble(NxF64 f);  // 0x0083A320
+    virtual NxStream& storeBuffer(const void* buffer, NxU32 size);  // 0x0083A340
+    virtual void* Clone();  // slot 13, 0x0083A4C0
+    // secondary table at +4 (IMemoryFootprint): 0x0083A420 deleting destructor, 0x0083A530 GetMemoryFootprint
     MemoryWriteStream();  // 0x0083A3F0
 
     int unk8;  // +0x8
@@ -34,7 +42,5 @@ public:
 };
 }
 typedef char Physics__MemoryWriteStream_off_unk8[offsetof(Physics::MemoryWriteStream, unk8) == 0x8 ? 1 : -1];
-typedef char Physics__MemoryWriteStream_off_unkC[offsetof(Physics::MemoryWriteStream, unkC) == 0xC ? 1 : -1];
-typedef char Physics__MemoryWriteStream_off_unk10[offsetof(Physics::MemoryWriteStream, unk10) == 0x10 ? 1 : -1];
 typedef char Physics__MemoryWriteStream_off_unk14[offsetof(Physics::MemoryWriteStream, unk14) == 0x14 ? 1 : -1];
 typedef char Physics__MemoryWriteStream_size[sizeof(Physics::MemoryWriteStream) == 0x18 ? 1 : -1];
