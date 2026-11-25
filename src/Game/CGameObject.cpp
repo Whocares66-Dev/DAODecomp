@@ -25,7 +25,7 @@ void CGameObject::GetDebugString(void* outString) {
         ((ECBase::ECString*)outString)->Assign(L"CArea");
         return;
     }
-    if (vf10()) {
+    if (GetCreature()) {
         ((ECBase::ECString*)outString)->Assign(L"CCreature");
         return;
     }
@@ -45,7 +45,7 @@ void CGameObject::GetDebugString(void* outString) {
         ((ECBase::ECString*)outString)->Assign(L"CProjectile");
         return;
     }
-    if (vf24()) {
+    if (AsPlaceable()) {
         ((ECBase::ECString*)outString)->Assign(L"CPlaceable");
         return;
     }

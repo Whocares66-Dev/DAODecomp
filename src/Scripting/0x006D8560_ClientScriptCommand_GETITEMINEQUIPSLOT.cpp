@@ -31,7 +31,7 @@ int ClientScriptCommand::GETITEMINEQUIPSLOT(int, int)
     bool ok = objects->GetGameObject(v.objId, (int*)&v.gameObj);
     if (ok != DAT_00B59409) goto end;
     {
-        ObjBody* body = (ObjBody*)v.gameObj->vf10();
+        ObjBody* body = (ObjBody*)v.gameObj->GetCreature();
         if (!body) goto end;
         ObjectAttribute* attr = &body->attr;
         if (!attr->Get()) goto end;

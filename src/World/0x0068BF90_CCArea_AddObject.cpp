@@ -94,7 +94,7 @@ int CCArea::AddObject(unsigned int id, int flag)
         RemoveObject(objectId);
     }
     AddToObjectLists(objectId);
-    if (obj->vf10() != 0) {
+    if (obj->GetCreature() != 0) {
         CCPlayer* player = g_clientExoApp->player;
         if (player != 0 && player->GetControlledCreature() != 0) {
             CCreature* cr = player->GetControlledCreature();

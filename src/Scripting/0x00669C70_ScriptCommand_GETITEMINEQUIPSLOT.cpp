@@ -65,7 +65,7 @@ int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)
     if (ok != DAT_00B59409)
         goto end;
     {
-        ObjBody* body = (ObjBody*)v.gameObj->vf10();
+        ObjBody* body = (ObjBody*)v.gameObj->GetCreature();
         if (body == 0)
             goto end;
         if (body->attr.Get() == 0)

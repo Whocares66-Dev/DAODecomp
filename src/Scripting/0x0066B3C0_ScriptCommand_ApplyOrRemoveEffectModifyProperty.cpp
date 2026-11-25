@@ -38,7 +38,7 @@ int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
         CGameObjectArray* objs = g_clientExoApp->objectArray;
         bool ok = objs->GetGameObject(selfId, (int*)&obj);
         if (ok == DAT_00B59409 && obj != 0) {
-            CGameObject* o = (CGameObject*)obj->vf10();
+            CGameObject* o = (CGameObject*)obj->GetCreature();
             if (o != 0) {
                 CCCreatureStats* cs = (CCCreatureStats*)((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)o + 0x7c4))->Get();
                 if (cs != 0) {
