@@ -108,7 +108,7 @@ public:
     bool HandleMessage(const ::StopMovieMessage& message);
     // +0x00 vptr, +0x04 MessageReceiver::unk4 (base, 8 bytes)
     unsigned char loader[0xC];            // +0x08 GFxLoader (0x0090C7A0 at 0x005178BC)
-    bool flag14;                          // +0x14 (mov byte [esi+0x14],1 in the destructor 0x00517EFB)
+    bool shuttingDown;                    // +0x14 (the library's name: 0 in the ctor 0x00517912 and Initialize 0x0051632A, 1 in the destructor 0x00517F09)
     bool running;                         // +0x15 SetRunning 0x005118C0
     unsigned char pad_0016[2];            // +0x16 unproven
     unsigned char movieDefs[0x2C];        // +0x18 GuiMovieDefCache (0x00515CE0)
