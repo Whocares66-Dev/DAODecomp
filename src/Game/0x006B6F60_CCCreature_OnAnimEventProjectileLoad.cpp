@@ -258,7 +258,7 @@ LAB_709f:
     if (flags.type == 1) {
         ar = reinterpret_cast<AttackRecord*>(reinterpret_cast<AttackRecordList*>((char*)proj + 0x488)->Get(0));
         mh = GetMainHandAttackRecord();
-        ar->unk0 = mh[0];
+        ar->result = mh[0];
         ar->targetId = mh[1];
         ar->effectId = mh[2];
         mh2 = GetMainHandAttackRecord();

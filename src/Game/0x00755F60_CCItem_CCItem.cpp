@@ -3,6 +3,29 @@
 // Candidate for 0x00755F60 CCItem::~CCItem. Check: python tools/daocheck.py <this file>
 
 #include "CGameObject.h"
+#define CITEM_EXTERNAL_TYPES
+// Private copies of the string and location types this unit was written against (it still carries private CCObject/CCItem).
+namespace std {
+class wstring {
+public:
+    int pad[7];
+    wstring();
+    ~wstring();
+wstring(const wstring& other);
+};
+}
+class ItemLocation {
+public:
+    int index;
+    int group;
+    int slot;
+    int set;
+    int field4;
+    int field5;
+    static ItemLocation s_invalidLocation;
+};
+typedef ItemLocation CItemLocationKey;
+typedef std::wstring CItemString;
 #include "CItem.h"
 #include "Messages/IObservable.h"  // verified class header (tools/adopt.py)
 // The consolidated effect/message headers conflict in their vector declarations.

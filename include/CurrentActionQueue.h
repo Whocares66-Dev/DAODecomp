@@ -1,0 +1,28 @@
+#pragma once
+// CurrentActionQueue: promoted from the generated draft; offsets and size asserted below.
+// sizeof 0x1C (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+#include <stddef.h>
+class Command;
+
+class CurrentActionQueue {
+public:
+    static int __cdecl BuildSaveTemplate(void* builder);  // 0x00746770
+    CurrentActionQueue();  // 0x00745AE0
+    void RemoveSubAction(void* command);  // 0x00745240
+    void Write(void* gffStruct);  // 0x00745110
+    static void WriteBlank(void* structRef);  // 0x00743D80
+    ~CurrentActionQueue();  // 0x00745C50
+    void ReleaseSubActions();  // 0x00745B10
+    int Read(void*structRef);  // 0x00747100
+
+    Command* command;  // +0x0 structs.csv
+    unsigned char clearedWhileRunning;  // +0x4 structs.csv
+    char pad_0005[0x3];  // +0x5 nothing proves a field here
+    int running;  // +0x8
+    unsigned int subActions[4];  // +0xC structs.csv
+};
+typedef char CurrentActionQueue_off_command[offsetof(CurrentActionQueue, command) == 0x0 ? 1 : -1];
+typedef char CurrentActionQueue_off_clearedWhileRunning[offsetof(CurrentActionQueue, clearedWhileRunning) == 0x4 ? 1 : -1];
+typedef char CurrentActionQueue_off_running[offsetof(CurrentActionQueue, running) == 0x8 ? 1 : -1];
+typedef char CurrentActionQueue_off_subActions[offsetof(CurrentActionQueue, subActions) == 0xC ? 1 : -1];
+typedef char CurrentActionQueue_size[sizeof(CurrentActionQueue) == 0x1C ? 1 : -1];
