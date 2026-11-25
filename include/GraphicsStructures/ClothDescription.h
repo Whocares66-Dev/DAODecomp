@@ -1,6 +1,6 @@
 #pragma once
 // Drafted by tools/gen_headers.py for GraphicsStructures::ClothDescription: verify and fix; every line is from what matched files prove.
-// sizeof 0x108 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0x110 (push 0x110 before ctor 0x0058E460 at 0x00591930), 0 virtual slots own, 0 overrides.
 #include <string>
 #include <vector>
 #include <stddef.h>
@@ -72,6 +72,7 @@ public:
     std::vector<ClothAttachment> attachments;  // +0xD8
     ClothSub* unkE8;  // +0xE8
     std::wstring unkEC;  // +0xEC
+    char pad_0108[8];  // +0x108 no instruction in the constructor, destructor or the reader (0x00591850..0x00592D90) touches it; the allocation is 0x110 (unproven extent)
 };
 }
 typedef char GraphicsStructures__ClothDescription_off_unk00[offsetof(GraphicsStructures::ClothDescription, unk00) == 0x0 ? 1 : -1];
@@ -132,4 +133,4 @@ typedef char GraphicsStructures__ClothDescription_off_unkD6[offsetof(GraphicsStr
 typedef char GraphicsStructures__ClothDescription_off_attachments[offsetof(GraphicsStructures::ClothDescription, attachments) == 0xD8 ? 1 : -1];
 typedef char GraphicsStructures__ClothDescription_off_unkE8[offsetof(GraphicsStructures::ClothDescription, unkE8) == 0xE8 ? 1 : -1];
 typedef char GraphicsStructures__ClothDescription_off_unkEC[offsetof(GraphicsStructures::ClothDescription, unkEC) == 0xEC ? 1 : -1];
-typedef char GraphicsStructures__ClothDescription_size[sizeof(GraphicsStructures::ClothDescription) == 0x108 ? 1 : -1];
+typedef char GraphicsStructures__ClothDescription_size[sizeof(GraphicsStructures::ClothDescription) == 0x110 ? 1 : -1];
