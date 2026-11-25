@@ -1,3 +1,4 @@
+#include "GuiMovie.h"
 #include "../../include/GuiMovieSet.h"
 #include <map>
 #include <string>
@@ -109,9 +110,6 @@ static __forceinline void CheckSame(void* c, void* self)
 namespace std {
 void* __cdecl find(void* out, Iter first, Iter last, ViewRef val);
 }
-
-struct ECMemory {
-};
 
 // From src/GUI/0x00510900_GuiMovieSet_LayerLess.cpp
 // FUNCTION: 0x00510900

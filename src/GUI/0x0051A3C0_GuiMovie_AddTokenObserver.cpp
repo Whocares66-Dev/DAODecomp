@@ -2,17 +2,12 @@
 #include <windows.h>
 #include "GUI/ScaleformTokenObserver.h"
 
-template<class K, class V> class StringMap {
-public:
-    V FindOrDefault(const K* key);
-};
-
 // FUNCTION: 0x0051A3C0
 unsigned int GuiMovie::AddTokenObserver(ECBase::ECString* label, ECBase::ECString* tokenPath, ECBase::ECString* extra) {
     ECBase::ECString* lbl = label;
     unsigned int result;
     if (HasTokenObserver(lbl)) {
-        void** p = (void**)((StringMap<ECBase::ECString, void*>*)&objects)->FindOrDefault(label);
+        void** p = observersByLabel.FindOrDefault(*label);
         GUI::ScaleformTokenObserver* o = (GUI::ScaleformTokenObserver*)*p;
         result = o->id;
         o->Rebind(*extra);
@@ -21,7 +16,7 @@ unsigned int GuiMovie::AddTokenObserver(ECBase::ECString* label, ECBase::ECStrin
         result = id;
         unsigned int key = id;
         GUI::ScaleformTokenObserver* obs = new GUI::ScaleformTokenObserver(this, lbl, id, tokenPath, extra, 0.0f);
-        *(void**)&objects[*lbl] = obs;
+        observersByLabel.map[*lbl] = obs;
         observersById.entries[key] = obs;
         ((SmartData::TokenStringObserver*)obs)->Refresh();
     }
