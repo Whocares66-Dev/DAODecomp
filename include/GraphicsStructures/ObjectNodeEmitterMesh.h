@@ -18,7 +18,7 @@ public:
     virtual int GetKind();  // 0x005832F0
     virtual void GetMemoryFootprint(int* a, int* b);  // 0x005832B0
     virtual bool InitializeDrawBatch();  // 0x00583420
-    virtual int Update(float dt);  // 0x00583F80
+    virtual int Update(bool flag, float dt);  // 0x00583F80 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
     virtual void SpawnParticle(void* position, void* direction, void* updateContext, unsigned char flag);  // 0x00583DC0
 
     Array<T> particles;  // +0x500

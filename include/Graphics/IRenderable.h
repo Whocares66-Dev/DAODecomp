@@ -16,7 +16,9 @@ public:
     virtual Math::Vector4f GetPlace() = 0;        // slot 3 (Object 0x0054F6F0: by value, hidden return pointer, ret 4)
     virtual Quaternion GetOrientation() = 0;      // slot 4 (Object 0x0054F720: by value)
     virtual void GetBounds(float* minOut, float* maxOut, bool toWorld) = 0;  // slot 5 (GraphicsStructures::Object 0x00549B80)
-    virtual void GetWorldBoundingBoxCorners() = 0;
+    // slot 6 (Object 0x00543010: eight corner pointers, ret 0x20)
+    virtual void GetWorldBoundingBoxCorners(Math::Vector4f* c0, Math::Vector4f* c1, Math::Vector4f* c2, Math::Vector4f* c3,
+                                            Math::Vector4f* c4, Math::Vector4f* c5, Math::Vector4f* c6, Math::Vector4f* c7) = 0;
     virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius) = 0;  // slot 7 (Object 0x00545540)
     virtual ~IRenderable();
 };

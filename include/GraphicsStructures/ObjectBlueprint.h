@@ -11,6 +11,7 @@
 namespace GraphicsStructures {
 class Mesh;
 class ObjectNodeBlueprint;
+class Object;
 
 // A loaded model's blueprint: 0x160 bytes (0x00595EF0 push 0x160 before operator new, then the constructor
 // 0x00568A30). RTTI: IMemoryFootprint at +0 (vftable 0x00AF9CA8), SynchSafePointerList<ObjectBlueprint> at +4 (vbtable
@@ -23,6 +24,11 @@ public:
     // the mesh at index, else the first, else the array's static default (0x00C31C1C)
     Multithreading::SynchSafePointer<Mesh>* GetMesh(unsigned int index);  // 0x00565F10
     ObjectNodeBlueprint* FindNodeByName(const ECBase::ECString& name);  // 0x00567BE0 (breadth first over the node tree)
+    // 0x00568590 (ret 0x14): a new Object of this blueprint. Object::CreateCopy 0x0054FE20 passes its name argument,
+    // its +0x30 and +0x38 (the Object constructor's second and fourth arguments), 0, and an empty parts array (built
+    // by the ECDynArray<SynchSafePointer> constructor 0x004FC640), and uses the result as an Object.
+    Object* Instantiate(const ECBase::ECString& name, unsigned int a, unsigned int b, int c,
+                        const ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >& parts);
 
     ECBase::ECString name;                                                   // +0x08 the model's name
     ECBase::ECDynArray<ECBase::ECString> meshNames;                          // +0x24

@@ -56,7 +56,9 @@ public:
     virtual unsigned int GetFlags();                                       // slot 41, 0x0054F850
     virtual void SetRootNodeScale(const void* scale);                       // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale);                              // slot 43, 0x00545330
-    virtual void GetWorldBoundingBoxCorners();                             // slot 44, 0x0054F930 (adjustor{4} to the IRenderable slot; signature not settled)
+    // slot 44, 0x0054F930 (adjustor{4} to the IRenderable slot 0x00543010, ret 0x20; CCPlaceable::OnAnimationEvent 0x0074C360 passes eight corners)
+    virtual void GetWorldBoundingBoxCorners(Math::Vector4f* c0, Math::Vector4f* c1, Math::Vector4f* c2, Math::Vector4f* c3,
+                                            Math::Vector4f* c4, Math::Vector4f* c5, Math::Vector4f* c6, Math::Vector4f* c7);
     virtual void slot45();                                                 // slot 45, 0x00439320 (signature not settled)
     virtual void* GetBoundsBoxInterface();                                  // slot 46, 0x0054F860
     virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius); // slot 47, 0x0054F960 (adjustor{4} to the IRenderable slot)

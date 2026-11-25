@@ -24,7 +24,7 @@ public:
     virtual void Render(void* context);                                      // 0x005500E0
     virtual void RenderPasses(void* a, void* pass, void* c);                 // 0x005847F0
     virtual bool InitializeDrawBatch();                                      // 0x00553C90
-    virtual int Update(float dt);                                            // 0x00552CF0
+    virtual int Update(bool flag, float dt);                                 // 0x00552CF0 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
     virtual void RegisterPhysics(void* physicsWorld);                        // 0x00550370
     virtual void UnregisterPhysics(void* physicsWorld);                      // 0x00550310
     virtual void SpawnParticle(void* position, void* direction, void* updateContext, unsigned char flag);  // 0x00552AF0

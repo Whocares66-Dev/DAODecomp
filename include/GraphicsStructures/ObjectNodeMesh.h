@@ -33,6 +33,7 @@ public:
     virtual void SetFlagBit4(unsigned char);                      // 0x0055AA50
     virtual void* GetBoundingSphere();                            // 0x00559EA0
     virtual unsigned char GetWorldBoundingSphere(Math::Sphere*);  // 0x0055A6D0
+    void ApplyTextureVariant();                                   // 0x0055AB10 (no arguments, plain ret; Object::SetTextureVariant 0x005459E0 calls it per mesh node)
 
     int ptr1B0;                                // +0x1B0 (deferred-deleted by ~ObjectNodeMesh)
     unsigned short word1B4;                    // +0x1B4

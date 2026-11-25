@@ -1,68 +1,7 @@
 #include <xmmintrin.h>
-#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-}
-
-namespace GraphicsStructures {
-class ObjectNodeEmitter {
-public:
-    void UpdateMotionFrames(bool flag);
-};
-}
-
-namespace std {
-template<> class vector<GraphicsStructures::ObjectNodeEmitter*> {
-public:
-    typedef GraphicsStructures::ObjectNodeEmitter* T;
-    T* first;
-    T* last;
-    static T s_default;
-    __forceinline unsigned int count() const {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    __forceinline T& checked(unsigned i) {
-        if (!(i < count())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline T& operator[](unsigned int i) {
-        if (i < count()) {
-            return checked(i);
-        }
-        return s_default;
-    }
-};
-}
-
-namespace GraphicsStructures {
-class Object {
-public:
-    void SetPlaceTeleport(const Math::Vector4f* place);
-    void EnsureTransformsUpdated();
-    int pad0[0x9c/4];
-    std::vector<ObjectNodeEmitter*> emitters;
-    int padA4[(0xe4-0xa4)/4];
-    bool placeChanged;
-    bool transformsPending;
-    char padE6[0xf8-0xe6];
-    Math::Vector4f currentPlace;
-    Math::Vector4f lastPlace;
-    int pad118[(0x1b4-0x118)/4];
-    Physics::PhysicsObject* physicsObject;
-};
-}
-
-template<class T> __forceinline T& FieldAt(void* self, int off)
-{
-    return *(T*)((char*)self + off);
-}
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "Physics/PhysicsObject.h"
 
 __declspec(align(16)) struct AlignedVec4f {
     float x;
@@ -74,8 +13,7 @@ __declspec(align(16)) struct AlignedVec4f {
 // FUNCTION: 0x00547940
 void GraphicsStructures::Object::SetPlaceTeleport(const Math::Vector4f* place)
 {
-    void* self = this;
-    Math::Vector4f* pVVar1 = &currentPlace;
+    Math::Vector4f* pVVar1 = &this->place;
     if (pVVar1 != place) {
         *pVVar1 = *place;
     }
@@ -97,20 +35,17 @@ void GraphicsStructures::Object::SetPlaceTeleport(const Math::Vector4f* place)
         Physics::PhysicsObject* phys = physicsObject;
         phys->SetPosition(&B.x);
     }
-    typedef std::vector<GraphicsStructures::ObjectNodeEmitter*> EmitterVec;
-    if (emitters.count() != 0) {
+    if (emitters.InlineSize() != 0) {
         transformsPending = true;
-        ((GraphicsStructures::Object*)((char*)self - 8))->EnsureTransformsUpdated();
+        EnsureTransformsUpdated();
         unsigned int uVar4 = 0;
-        while (uVar4 < emitters.count()) {
-            GraphicsStructures::ObjectNodeEmitter*& e = emitters[uVar4];
-            e->UpdateMotionFrames(true);
+        while (uVar4 < emitters.InlineSize()) {
+            emitters[uVar4]->UpdateMotionFrames(true);
             uVar4 = uVar4 + 1;
         }
     }
     if (&lastPlace != pVVar1) {
-        Math::Vector4f& last = lastPlace;
-        int* dst = (int*)&last;
+        int* dst = (int*)&lastPlace;
         int* src = (int*)pVVar1;
         dst[0] = src[0];
         dst[1] = src[1];
