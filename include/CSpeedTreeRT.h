@@ -25,6 +25,26 @@ public:
         SGeometry();   // 0x0090A518
         ~SGeometry();
         char _Bytes[0x198];
+        // The SDK's 360-degree billboard scratch (constructor 0x0090A48E, an import thunk: ??0S360Billboard@SGeometry@CSpeedTreeRT@@QAE@XZ,
+        // slot 0x00ADA3FC). UpdateShaderConstants (0x00530DB0) reads three pointers from it at +0x1C, +0x20, +0x24 (the four-vector normal,
+        // binormal and tangent tables, see SpeedTreeModel.h); it is a 16-byte-aligned local there. Its size is not proven (at least 0x28):
+        // the bytes before the pointers are padding.
+        struct __declspec(align(16)) S360Billboard {
+            S360Billboard();  // 0x0090A48E (imported)
+            char pad00[0x1C];
+            float* normals;   // +0x1C
+            float* binormals; // +0x20
+            float* tangents;  // +0x24
+        };
+    };
+    // The SDK's map bank (constructor 0x0090A47C, destructor 0x0090A470: import thunks of ??0SMapBank@CSpeedTreeRT@@QAE@XZ and
+    // ??1SMapBank@CSpeedTreeRT@@QAE@XZ, slots 0x00ADA3F0 and 0x00ADA3E8). SetupMaterials (0x0052F9C0) keeps one as a local, filled by
+    // GetMapBank, and reads a char* at +0x1C (the shadow map path). The size is not proven (at least 0x20); the rest is padding.
+    struct SMapBank {
+        SMapBank();   // 0x0090A47C (imported)
+        ~SMapBank();  // 0x0090A470 (imported)
+        char pad00[0x1C];
+        char* shadow;  // +0x1C
     };
     class SLodValues {
     public:
