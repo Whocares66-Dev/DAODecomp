@@ -1,69 +1,12 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-// Candidate for 0x00547AE0 GraphicsStructures::Object::GetTexturedMeshNames. Check: python tools/daocheck.py <this file>
-
-namespace Graphics {
-class MaterialObjectInstance {
-public:
-    bool HasTextureParameters();
-};
-
-class IRenderableNode {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual MaterialObjectInstance* GetMaterialInstance();
-    virtual int GetKind();
-};
-}
-
-namespace GraphicsStructures {
-struct MeshName {
-    int pad0;
-    union {
-        wchar_t* heap;
-        int inl[4];
-    } u;
-    int size;
-    unsigned int capacity;
-};
-
-class ObjectNodeMesh {
-public:
-    int pad0[0x180 / 4];
-    Graphics::IRenderableNode renderableNode;
-    MeshName* GetMeshName();
-};
-
-struct NodeArray {
-    Graphics::IRenderableNode** first;
-    Graphics::IRenderableNode** last;
-    __forceinline int size() const { unsigned n = 0; if (first) n = last-first; return n; }
-    __forceinline Graphics::IRenderableNode*& operator[](unsigned int i) { if (!(i < (unsigned)size())) _invalid_parameter_noinfo(); return first[i]; }
-    __forceinline Graphics::IRenderableNode*& at(unsigned int i);
-};
-
-class Object {
-public:
-    bool GetTexturedMeshNames(wchar_t* out, unsigned int capacity);
-private:
-    int pad0[0x5c / 4];
-    NodeArray renderableNodes;
-};
-}
-
-namespace PtrVector_AtOrDefault {
-extern Graphics::IRenderableNode* s_default;
-}
-
-wchar_t* __cdecl wcsncpy(wchar_t* dst, const wchar_t* src, unsigned int count);
-
-__forceinline Graphics::IRenderableNode*& GraphicsStructures::NodeArray::at(unsigned int i)
+#include <wchar.h>
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "Graphics/MaterialObjectInstance.h"
+// the folded static of the inline pointer-array lookup (the library's name for 0x00C1EF60)
+namespace PtrVector_AtOrDefault { extern Graphics::IRenderableNode* s_default; }
+__forceinline Graphics::IRenderableNode*& NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode*>& nodes, unsigned int i)
 {
-    if (i < (unsigned)size()) return (*this)[i];
+    if (i < nodes.InlineSize()) return nodes.CheckedAt(i);
     return PtrVector_AtOrDefault::s_default;
 }
 
@@ -71,23 +14,19 @@ __forceinline Graphics::IRenderableNode*& GraphicsStructures::NodeArray::at(unsi
 bool GraphicsStructures::Object::GetTexturedMeshNames(wchar_t* out, unsigned int capacity)
 {
     unsigned int used = 0;
-    unsigned int count;
-    if (!renderableNodes.first) count = 0; else count = renderableNodes.last-renderableNodes.first;
+    unsigned int count = renderableNodes.InlineSize();
     unsigned int i = 0;
     for (; i < count;) {
         {
-            Graphics::IRenderableNode** p = &renderableNodes.at(i);
-            if ((*p)->GetKind() == 1) {
-                Graphics::IRenderableNode* node = renderableNodes.at(i);
-                GraphicsStructures::ObjectNodeMesh* mesh = node ? (GraphicsStructures::ObjectNodeMesh*)((char*)node - 0x180) : 0;
-                Graphics::MaterialObjectInstance* m = mesh->renderableNode.GetMaterialInstance();
-                bool hasTex = m->HasTextureParameters();
+            if (NodeAt(renderableNodes, i)->GetKind() == 1) {
+                ObjectNodeMesh* mesh = static_cast<ObjectNodeMesh*>(NodeAt(renderableNodes, i));
+                bool hasTex = static_cast<Graphics::MaterialObjectInstance*>(mesh->GetMaterialInstance())->HasTextureParameters();
                 if (hasTex) {
-                    GraphicsStructures::MeshName* name = mesh->GetMeshName();
-                    unsigned int n = name->size;
+                    ECBase::ECString* name = mesh->GetMeshName();
+                    unsigned int n = name->size();
                     if (used + n + 1 >= capacity)
                         return false;
-                    wcsncpy(out + used, name->capacity >= 8 ? name->u.heap : (wchar_t*)&name->u, n);
+                    wcsncpy(out + used, name->c_str(), n);
                     used += n;
                     out[used] = 0;
                     ++used;

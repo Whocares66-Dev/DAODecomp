@@ -1,22 +1,14 @@
+#include "GraphicsStructures/Object.h"
 #include <xmmintrin.h>
-#include "GraphicsStructures/TriggerSubObject.h"  // verified class header (tools/adopt.py)
-#include "Math/AABB.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/TriggerSubObject.h"
+#include "Math/AABB.h"
 // Preserve the originally inlined bounds construction and base destruction.
 __forceinline Math::CollisionObject::~CollisionObject() {}
-// Integer storage preserves the original function's stack-buffer classification.
-struct SegmentBoundsStorage {
-    int words[sizeof(Math::AABB) / sizeof(int)];
-    SegmentBoundsStorage() { ((Math::AABB*)words)->Math::AABB::AABB(); }
-    ~SegmentBoundsStorage() { ((Math::AABB*)words)->Math::AABB::~AABB(); }
-};
-namespace GraphicsStructures {
-class Object { public: virtual ~Object(); bool IntersectTriggerSegment(void*,void*,int*,void*,void*); unsigned char FindTriggerVertexNearSegment(void*,void*,int*,void*); int IntersectTriggerPolygonSegment(void*,void*,void*,float,void*); static float s_triggerSegmentTolerance; char pad[0x244]; TriggerSubObject* triggerSubObject; };
-}
 namespace Geometry { bool ClipSegmentToAABB(void*,void*,void*,void*,float*,float*); }
 // FUNCTION: 0x00546070
 bool GraphicsStructures::Object::IntersectTriggerSegment(void* start, void* end, int* index, void* hit, void* tolerance) {
 
- struct V { void* volatile savedHit; void* volatile savedTolerance; float x,y,z,w; int extra[3]; int* volatile savedIndex; }; V tol; tol.savedIndex=index; tol.savedHit=hit; tol.savedTolerance=tolerance; SegmentBoundsStorage bounds; Math::AABB& box = *(Math::AABB*)bounds.words;
+ struct V { void* volatile savedHit; void* volatile savedTolerance; float x,y,z,w; int extra[3]; int* volatile savedIndex; }; V tol; tol.savedIndex=index; tol.savedHit=hit; tol.savedTolerance=tolerance; Math::AABB box;
  
  tol.x=s_triggerSegmentTolerance; tol.y=s_triggerSegmentTolerance; tol.z=s_triggerSegmentTolerance;
  TriggerSubObject* t=triggerSubObject;

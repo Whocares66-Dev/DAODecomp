@@ -1,59 +1,21 @@
+#include "GraphicsStructures/Object.h"
 #include "Graphics/IRenderableNode.h"
-// Candidate for 0x00545D20 GraphicsStructures::Object::HasNodeOfKind.
-
-namespace Graphics {
-
-}
-
-namespace PtrVector_AtOrDefault {
-extern Graphics::IRenderableNode* s_default;
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-struct NodeVec {
-    Graphics::IRenderableNode** first;
-    Graphics::IRenderableNode** last;
-    __forceinline unsigned int size() const { return first == 0 ? 0 : (unsigned int)(((int)last - (int)first) >> 2); }
-    __forceinline Graphics::IRenderableNode*& operator[](unsigned int pos) {
-        if (!(pos < size())) _invalid_parameter_noinfo();
-        return *(first + pos);
-    }
-    __forceinline Graphics::IRenderableNode** AtOrDefault(unsigned int index) {
-        if (index < size())
-            return &(*this)[index];
-        return &PtrVector_AtOrDefault::s_default;
-    }
-};
-
-namespace GraphicsStructures {
-class Object {
-public:
-    bool HasNodeOfKind(int kind);
-private:
-    int pad0[0x5C / 4];
-    NodeVec nodes;
-};
+// the folded static of the inline pointer-array lookup (the library's name for 0x00C1EF60)
+namespace PtrVector_AtOrDefault { extern Graphics::IRenderableNode* s_default; }
+__forceinline Graphics::IRenderableNode*& NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode*>& nodes, unsigned int i)
+{
+    if (i < nodes.InlineSize()) return nodes.CheckedAt(i);
+    return PtrVector_AtOrDefault::s_default;
 }
 
 // FUNCTION: 0x00545D20
 bool GraphicsStructures::Object::HasNodeOfKind(int kind)
 {
-    unsigned self_i;
-    Object* self = this;
-    unsigned count;
-    if (self->nodes.first == 0) {
-        count = 0;
-    } else {
-        count = (unsigned)(((int)self->nodes.last - (int)self->nodes.first) >> 2);
-    }
-    self_i = 0;
-    while (self_i < count) {
-        Graphics::IRenderableNode* node = *self->nodes.AtOrDefault(self_i);
-        if (node->GetKind() == kind) {
+    unsigned count = renderableNodes.InlineSize();
+    for (unsigned i = 0; i < count; ++i) {
+        if (NodeAt(renderableNodes, i)->GetKind() == kind) {
             return true;
         }
-        ++self_i;
     }
     return false;
 }

@@ -4,7 +4,7 @@
 // matched Object units compile to (dev/2026-11-23-objectnode-cluster.md). "void*" parameters are not settled yet.
 namespace ECBase { class ECString; template<class T> class ECDynArray; }
 namespace Math { class Vector4f; }
-namespace Animation { class ModelAnimationTree; class AnimationTree; }
+namespace Animation { class ModelAnimationTree; class AnimationTree; class AnimationTask; }
 namespace GraphicsStructures { class ObjectNode; class Dependency; }
 
 namespace Graphics {
@@ -12,7 +12,7 @@ class IAnimatable {
 public:
     virtual ~IAnimatable();                                                                                        // slot  0
     virtual void vfunction1(void* array) = 0;                                                                      // slot  1, 0x005494F0
-    virtual int GetAnimationTask() = 0;                                                                            // slot  2, 0x0054F660
+    virtual Animation::AnimationTask* GetAnimationTask() = 0;                                                      // slot  2, 0x0054F660 (returns Object +0x2A4; UpdateAnimationNow 0x00549600 calls its Execute)
     virtual void UpdateAnimationNow() = 0;                                                                         // slot  3, 0x00549600
     virtual GraphicsStructures::ObjectNode* FindNodeByName(const ECBase::ECString* name) = 0;                      // slot  4, 0x005426A0
     virtual Animation::ModelAnimationTree* FindAnimationTree(ECBase::ECString* treeName) = 0;                      // slot  5, 0x005485E0
@@ -26,7 +26,7 @@ public:
     virtual int* GetAnimationScaleVector() = 0;                                                                    // slot 13, 0x0054F7E0
     virtual bool SeekAnimationNode(const void* treeName, const void* nodeName, float time, int flag) = 0;          // slot 14, 0x00546F40
     virtual float GetAnimationNodeTime(const void* treeName, const void* nodeName) = 0;                            // slot 15, 0x00546F90
-    virtual void PlayAnimationNodes() = 0;                                                                         // slot 16, 0x00548730 (signature not settled)
+    virtual bool PlayAnimationNodes(ECBase::ECString* treeName, ECBase::ECDynArray<ECBase::ECString>* nodeNames, float speed, float startTime) = 0; // slot 16, 0x00548730 (ret 0x10)
     virtual bool StopAnimationNodes(const void* treeName, const ECBase::ECDynArray<ECBase::ECString>* nodeNames) = 0; // slot 17, 0x00546FD0
     virtual bool SetAnimationNodeWeight(const void* treeName, const ECBase::ECString& nodeName, float weight, float second) = 0; // slot 18, 0x00547090
     virtual bool SetAnimationNodeWeightEased(const void* treeName, const void* nodeName, float weight, float second) = 0; // slot 19, 0x005470E0

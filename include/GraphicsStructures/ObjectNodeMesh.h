@@ -6,6 +6,8 @@
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/IObjectNodeMesh.h"
 #include "Multithreading/SynchSafePointer.h"
+namespace Math { class VectorUA4f; }
+namespace ECBase { class ECString; }
 
 namespace GraphicsStructures {
 class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, public IObjectNodeMesh {
@@ -38,6 +40,10 @@ public:
     virtual unsigned char GetByte1C9();                           // slot 35, 0x0055B460
     virtual unsigned char GetByte1CA();                           // slot 36, 0x0055B470
     void ApplyTextureVariant();                                   // 0x0055AB10 (no arguments, plain ret; Object::SetTextureVariant 0x005459E0 calls it per mesh node)
+
+    void OverrideTextures(void* textures);                        // 0x00559D60 (forwards to the material instance at +0x150)
+    void SetLightmapOffsetAndScale(const Math::VectorUA4f* offsetScale);  // 0x00559D70 (forwards to the material instance at +0x150)
+    ECBase::ECString* GetMeshName();                              // 0x0055A360 (+0x130 of the object at +0x174; callers compare it as an ECString)
 
     int ptr1B0;                                // +0x1B0 (deferred-deleted by ~ObjectNodeMesh)
     unsigned short word1B4;                    // +0x1B4

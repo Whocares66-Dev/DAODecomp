@@ -21,6 +21,7 @@ public:
     bool SelectSemantic(void* name);
     void SetSemanticOverride(void* material, int clearAfterRender);  // 0x004F2810
     bool IsValid() const;
+    bool HasTextureParameters();  // 0x004F2990 (its material object's declared textures are not empty)
     MaterialSemantic* GetSemantic() const;
     MaterialSemantic* FindSemantic(const ECBase::ECString& name);
     float* GetFloatParameter(void*);

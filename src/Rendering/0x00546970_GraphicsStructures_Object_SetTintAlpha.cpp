@@ -1,32 +1,7 @@
-#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-namespace Math {
-
-}
-
-namespace GraphicsStructures {
-class ObjectHeader {
-public:
-    int pad0[2];
-};
-
-class ObjectTintBase {
-public:
-    void SetTintAlpha(const float* alpha);
-private:
-    int pad0[0x2bc / 4];
-    float tintX;
-    float tintY;
-    float tintZ;
-};
-
-class Object : public ObjectHeader, public ObjectTintBase {
-public:
-    void ApplyTintColor(const Math::VectorUA4f& tint);
-};
-}
+#include "GraphicsStructures/Object.h"
 
 // FUNCTION: 0x00546970
-void GraphicsStructures::ObjectTintBase::SetTintAlpha(const float* alpha)
+void GraphicsStructures::Object::SetTintAlpha(const float* alpha)
 {
-    reinterpret_cast<Object*>(reinterpret_cast<char*>(this) - 8)->ApplyTintColor(Math::VectorUA4f(tintX, tintY, tintZ, *alpha));
+    ApplyTintColor(&Math::VectorUA4f(tintColor.x, tintColor.y, tintColor.z, *alpha));
 }

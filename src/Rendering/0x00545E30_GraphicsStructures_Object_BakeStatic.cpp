@@ -24,7 +24,7 @@ void GraphicsStructures::Object::BakeStatic()
     Math::Vector4f c;
     __declspec(align(16)) Math::Vector4f diff;
     float len;
-    if (physicsObjects.size() == 0) {
+    if (controllers.size() == 0) {
         ClearFlagBits(0x40);
         placeChanged = true;
         transformsPending = true;
