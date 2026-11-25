@@ -1,8 +1,9 @@
-#include <intrin.h>
+#include "Stub.h"
+#include "dao_vc8_intrin.h"
 namespace Physics {
 class MemoryReadStream { public: void vfunction8(const char*) throw(); };
 }
-namespace Stub { class Stub { public: void NoOp_4(const char*) throw(); }; }
+
 namespace Fesl {
 class FeslDateTime { public: FeslDateTime() throw(); int unk04, unk08, unk0C; };
 }
@@ -19,7 +20,7 @@ struct FeslBaseObj {
         unk0C = 0;
         Physics::MemoryReadStream* s = (Physics::MemoryReadStream*)pad10;
         s->vfunction8("EASTL vector");
-        ((Stub::Stub*)s)->NoOp_4("EASTL vector_map");
+        ((Stub*)s)->NoOp_4("EASTL vector_map");
         unk18 = 0;
         unk38 = 0;
     }
