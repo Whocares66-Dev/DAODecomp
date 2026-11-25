@@ -17,7 +17,8 @@ public:
                                     //        pDef->+0x18 (record count) to 0x00951840, then indexes data[i] (4 bytes)
     UInt32 pad_00AC[4];             // +0xAC..+0xBC zeroed by the constructor
 
-    // The three slots past GFxASCharacter's 72 in vftable 0x00B4DDF4; the exe's library leaves their targets unnamed.
+    // Slots 72..74 of vftable 0x00B4DDF4 (GFxASCharacter.h declares 72 slots; the exe's GFxASCharacter vftable has 73, so slot 72
+    // overrides an undeclared base slot); the library leaves their targets unnamed.
     virtual void vf72();            // slot 72 0x00970420
     virtual void vf73();            // slot 73 0x00970DE0
     virtual void vf74();            // slot 74 0x00971870
