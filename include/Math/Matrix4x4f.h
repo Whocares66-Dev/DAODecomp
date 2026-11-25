@@ -18,10 +18,10 @@ public:
     static Matrix4x4f* __cdecl Multiply(Matrix4x4f* out, Matrix4x4f* a, Matrix4x4f* b);
     static void* __cdecl GetIdentity();
     static void __cdecl OrthographicOffCenter(float* out, float left, float right, float bottom, float top, float zNear, float zFar);
-    static void __stdcall Inverse(float* out, float* in);
+    void Inverse(float* out, float* in);  // 0x004662D0: __thiscall ret 8, this unused (UpdateUmbraCamera loads ecx before the call)
     Matrix4x4f& operator=(const float* src);
     static void* GetZero(void);
-    void ToQuaternion(float* out, float scale);
+    float* ToQuaternion(float* out, float scale);  // returns out (ICameraInternal::GetOrientation tail-returns eax)
     static float* __cdecl OrthoOffCenterLH(float* out, float l, float r, float b, float t, float zn, float zf);
     void SetRow(unsigned int row, float* v);
     static float* __cdecl MultiplyVector4(float* out, float* matrix, float* v);  // 0x004D3730, returns out

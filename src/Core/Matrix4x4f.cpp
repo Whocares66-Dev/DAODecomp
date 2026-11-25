@@ -53,7 +53,7 @@ void* Math::Matrix4x4f::GetZero(void)
 }
 
 // FUNCTION: 0x004D33F0
-void Math::Matrix4x4f::ToQuaternion(float* out, float scale)
+float* Math::Matrix4x4f::ToQuaternion(float* out, float scale)
 {
     int next[3];
     float q[4];
@@ -91,7 +91,7 @@ void Math::Matrix4x4f::ToQuaternion(float* out, float scale)
         out[0] = (M[9] - M[6]) * f;
         out[1] = (M[2] - M[8]) * f;
         out[2] = (M[4] - M[1]) * f;
-        return;
+        return out;
     }
     int i = (M[5] > M[0]) ? 1 : 0;
     if (A[i * 4] < M[10])
@@ -109,6 +109,7 @@ void Math::Matrix4x4f::ToQuaternion(float* out, float scale)
     out[1] = q[1];
     out[2] = q[2];
     out[3] = q[3];
+    return out;
 }
 
 // FUNCTION: 0x004D3650

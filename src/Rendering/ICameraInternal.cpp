@@ -209,12 +209,12 @@ void Renderer::ICameraInternal::SetPositionOrientation(float* position, float* r
     negPos[0] = -position[0];
     negPos[1] = -position[1];
     negPos[2] = -position[2];
-    Math::Matrix4x4f::FromTranslation(&trans, negPos);
-    Math::Matrix4x4f::FromQuaternion(&rot, rotation);
+    Math::Matrix4x4f::FromTranslation(trans.m, negPos);
+    Math::Matrix4x4f::FromQuaternion(rot.m, rotation);
     Math::Matrix4x4f* m = Math::Matrix4x4f::Multiply(&prod, &rot, &trans);
     view = *m;
-    Math::Matrix4x4f* r = view.InverseRigid(&prod);
-    cameraToWorld = *r;
+    float* r = view.InverseRigid(prod.m);
+    cameraToWorld = *(Math::Matrix4x4f*)r;
     GetPosition(unk10);
 }
 
@@ -240,10 +240,10 @@ void Renderer::ICameraInternal::SetViewMatrix(float* matrix)
 
 // From src/Rendering/0x004659E0_Renderer_ICameraInternal_SetProjectionMatrix.cpp
 // FUNCTION: 0x004659E0
-void Renderer::ICameraInternal::SetProjectionMatrix(const Matrix4x4f* matrix)
+void Renderer::ICameraInternal::SetProjectionMatrix(const Math::Matrix4x4f* matrix)
 {
-    projection.r0 = matrix->r0; projection.r1 = matrix->r1;
-    projection.r2 = matrix->r2; projection.r3 = matrix->r3;
+    projection.row[0] = matrix->row[0]; projection.row[1] = matrix->row[1];
+    projection.row[2] = matrix->row[2]; projection.row[3] = matrix->row[3];
     dirty = 0;
 }
 
@@ -279,7 +279,9 @@ Math::Matrix4x4f Renderer::ICameraInternal::GetProjectionMatrix()
         BuildProjection();
         dirty = 0;
     }
-    return projection;
+    Math::Matrix4x4f result;
+    result = projection;
+    return result;
 }
 
 // From src/Rendering/0x00465AF0_Renderer_ICameraInternal_GetViewMatrix.cpp
@@ -288,13 +290,13 @@ float *Renderer::ICameraInternal::GetViewMatrix(float *out)
 {
     __m128 *o = (__m128 *)out;
     __declspec(align(16)) __m128 tmp;
-    tmp = view.row0;
+    tmp = view.row[0];
     o[0] = tmp;
-    tmp = view.row1;
+    tmp = view.row[1];
     o[1] = tmp;
-    tmp = view.row2;
+    tmp = view.row[2];
     o[2] = tmp;
-    tmp = view.row3;
+    tmp = view.row[3];
     o[3] = tmp;
     return out;
 }

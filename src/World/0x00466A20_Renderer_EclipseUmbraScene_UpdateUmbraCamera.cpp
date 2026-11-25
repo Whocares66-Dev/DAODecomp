@@ -1,11 +1,6 @@
 #include <windows.h>
 #include <math.h>
-// This header's matrix declaration lacks two out-of-line operations used here.
-#define ToQuaternion(quaternion, scale) ToQuaternion(quaternion, scale); \
-    void SetRow(unsigned row, float* values); \
-    void Inverse(Matrix4x4f& out, const Matrix4x4f& in)
 #include "Renderer/ICameraInternal.h"
-#undef ToQuaternion
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -114,7 +109,7 @@ void Renderer::EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal* cam) {
     Math::Matrix4x4f copy,inverse;
     memcpy(copy.m,matrix.m,sizeof(copy.m));
     _ReadWriteBarrier();
-    reinterpret_cast<Math::Matrix4x4f*>(this)->Inverse(inverse,copy);
+    reinterpret_cast<Math::Matrix4x4f*>(this)->Inverse(inverse.m,copy.m);
     camera->setCameraToCellMatrix(&inverse);
     float nearPlane=cam->GetNear()<9.999999747378752e-05?0.0001f:cam->GetNear();
     float farPlane=cam->GetFar()<DAT_00AE7D48?10.0f:cam->GetFar();
