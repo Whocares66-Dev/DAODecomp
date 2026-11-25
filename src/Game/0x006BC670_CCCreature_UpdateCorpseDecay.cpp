@@ -1,14 +1,11 @@
 // Supply missing method and static declarations at the final field without changing layout.
+#include "CClientOptions.h"
 #include "CCCreature.h"
 #include "SEffectsHolder.h"
 
 
 
 
-class CClientOptions {
-public:
-    static int GetCorpseLimit();
-};
 
 extern int g_timeBeforeDecay;
 extern int DAT_00C35530;

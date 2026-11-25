@@ -1,21 +1,12 @@
+#include "ItemLocation.h"
+#include "Inventory.h"
 #include "SmartData/Attribute.h"
-class ItemLocation {
-public:
-    int pad0[2];
-    bool ContainsItemOrFalse(void* item);
-};
 
 class Backpack : public ItemLocation {};
 class PlotItems : public ItemLocation {};
 
 
 
-class Inventory : public ItemLocation {
-public:
-    SmartData::Attribute<Backpack*> backpack;   // +0x8
-    SmartData::Attribute<PlotItems*> plotItems; // +0x18
-    unsigned char ContainsItem(void* item);
-};
 
 // FUNCTION: 0x0073F680
 unsigned char Inventory::ContainsItem(void* item)
