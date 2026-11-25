@@ -11,7 +11,7 @@ class GFxDrawingContext : public GRefCountBase<GFxDrawingContext>
     typedef GRenderer::Cxform Cxform;
     typedef GRenderer::BlendType BlendType;
     protected:
-    GPtr<GFxShapeWithStylesDef> Shapes;
+    GPtr<GFxShapeCharacterDef> Shapes;
     GFxPathPacker PathPacker;
     GFxFillStyle FillStyle;
     GFxLineStyle LineStyle;

@@ -1003,7 +1003,7 @@ bool fauxBoldArg, bool fauxItalicArg) const
     return *boundsArg;
 }
 
-void GFxFontCacheManagerImpl::copyAndTransformShape(GFxShapeNoStylesDef* dstArg,
+void GFxFontCacheManagerImpl::copyAndTransformShape(GFxShapeNoStyles* dstArg,
 const GFxShapeCharacterDef* srcArg,
 GRectF* bboxArg,
 bool fauxBoldArg, bool fauxItalicArg)
@@ -1012,10 +1012,10 @@ bool fauxBoldArg, bool fauxItalicArg)
     return;
     GFxPathPacker athVar;
     Float fauxBoldWidthVar = FauxBoldRatio * 1024.0f;
-    GPtr<GFxShapeNoStylesDef> fauxBoldShapeVar;
+    GPtr<GFxShapeNoStyles> fauxBoldShapeVar;
     if (fauxBoldArg)
     {
-        fauxBoldShapeVar = *new GFxShapeNoStylesDef(ShapePageSize * 4);
+        fauxBoldShapeVar = *new GFxShapeNoStyles(ShapePageSize * 4);
         srcArg->MakeCompoundShape(&TmpShape1, 10);
         TmpShape1.ScaleAndTranslate(1, 1000, 0, 0);
         Stroker.SetWidth(isOuterContourCW(TmpShape1) ? fauxBoldWidthVar : -fauxBoldWidthVar);
@@ -1174,7 +1174,7 @@ GFxLog* logArg)
     shapeVar->GlyphIndex = (UInt16)indexArg;
     shapeVar->HintedGlyphSize = (UInt8)sizeArg;
     shapeVar->Flags = (UInt8)flagsVar;
-    shapeVar->pShape = new GFxShapeNoStylesDef(ShapePageSize);
+    shapeVar->pShape = new GFxShapeNoStyles(ShapePageSize);
 
     GRectF bboxVar;
 

@@ -249,7 +249,7 @@ UInt fileLengthArg, GFxImageResource *imageResourceArg, bool bilinearArg)
 
     AddResource(GFxResourceId(CharId_ImageMovieDef_ImageResource), imageResourceArg);
 
-    GPtr<GFxShapeWithStylesDef> shapeDefVar = *new GFxShapeWithStylesDef();
+    GPtr<GFxShapeCharacterDef> shapeDefVar = *new GFxShapeCharacterDef();
     shapeDefVar->SetToImage(imageResourceArg, bilinearArg);
     AddCharacter(GFxResourceId(CharId_ImageMovieDef_ShapeDef), shapeDefVar);
 

@@ -5,7 +5,10 @@
 
 class GFxMorphCharacterDef;
 
-class GFxMorphCharacterDef : public GFxShapeWithStylesDef
+// Exe: RTTI vftable 0x00B4CC2C, 22 slots: GFxShapeCharacterDef's 21 with its own destructor (0x0095DD50), Display (3,
+// 0x0095BBB0), DefPointTestLocal (4, 0x0095C3E0), GetRectBoundsLocal (6, 0x0095DC60), slots 11 (0x0095C640) and 12
+// (0x0095BB60), and one new slot 21 (0x0095CF80). The two ConstShapeNoStyles shapes are held in the members below.
+class GFxMorphCharacterDef : public GFxShapeCharacterDef
 {
     public:
     GFxMorphCharacterDef();
@@ -14,23 +17,21 @@ class GFxMorphCharacterDef : public GFxShapeWithStylesDef
     void Read(GFxLoadProcess* p, const GFxTagInfo& tagInfo, bool withStyle);
 
     virtual void Display(GFxDisplayContext &context, GFxCharacter* inst, StackData stackData);
+    virtual bool DefPointTestLocal(const GPointF &pt, bool testShape = 0,
+    const GFxCharacter *pinst = 0) const;
+    virtual GRectF GetRectBoundsLocal() const;
+    virtual void vf11_00948CD0(GRectF* out) const;                           // 0x0095C640
+    virtual void vf12_0094C4A0(int value, Float amount);                     // 0x0095BB60
+    virtual void vf21_0095CF80(GFxMeshSet* mesh, Float ratio, int* scaleKey, void* state);  // 0x0095CF80
 
     void LerpMatrix(GRenderer::Matrix& t, const GRenderer::Matrix& m1,
     const GRenderer::Matrix& m2, const Float ratio);
 
-    virtual void Tessellate(GFxMeshSet *p, Float tolerance,
-    GFxDisplayContext &context,
-    GFxScale9GridInfo* s9g) const;
-    virtual bool DefPointTestLocal(const GPointF &pt, bool testShape = 0,
-    const GFxCharacter *pinst = 0) const;
-    virtual GRectF GetRectBoundsLocal() const { GRectF rVar; ComputeBound(&rVar); return rVar; }
-
-    void ComputeBound(GRectF* r) const;
     void MakeCompoundShape(GCompoundShape *cs, Float tolerance) const;
 
     private:
-    GFxConstShapeNoStylesDef* pShape1;
-    GFxConstShapeNoStylesDef* pShape2;
+    GFxConstShapeNoStyles* pShape1;
+    GFxConstShapeNoStyles* pShape2;
     GFxFillStyleArray Shape1FillStyles;
     GFxFillStyleArray Shape2FillStyles;
     GFxLineStyleArray Shape1LineStyles;

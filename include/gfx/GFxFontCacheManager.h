@@ -144,7 +144,7 @@ class GFxFontCacheManagerImpl : public GNewOverrideBase
         UInt16 GlyphIndex;
         UInt8 HintedGlyphSize;
         UInt8 Flags;
-        GFxShapeNoStylesDef* pShape;
+        GFxShapeNoStyles* pShape;
     };
 
     struct VectorGlyphKey
@@ -271,7 +271,7 @@ class GFxFontCacheManagerImpl : public GNewOverrideBase
     UInt numGlyphsInBatch);
 
     bool isOuterContourCW(const GCompoundShape& shape) const;
-    void copyAndTransformShape(GFxShapeNoStylesDef* dst,
+    void copyAndTransformShape(GFxShapeNoStyles* dst,
     const GFxShapeCharacterDef* src,
     GRectF* bbox,
     bool fauxBold, bool fauxItalic);

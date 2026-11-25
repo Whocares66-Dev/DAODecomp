@@ -3513,7 +3513,7 @@ void GFxEditTextCharacter::ProceedImageSubstitution(const GASFnCall& fnArg, int 
             GetName().ToCStr(), idxArg);
             return;
         }
-        GPtr<GFxShapeWithStylesDef> imgShapeVar;
+        GPtr<GFxShapeCharacterDef> imgShapeVar;
         Float screenWidthVar = 0, screenHeightVar = 0;
         Float origWidthVar = 0, origHeightVar = 0;
         Float baseLineXVar = 0, baseLineYVar = 0;
@@ -3525,7 +3525,7 @@ void GFxEditTextCharacter::ProceedImageSubstitution(const GASFnCall& fnArg, int 
             {
                 GASBitmapData* bmpDataVar = static_cast<GASBitmapData*>(iobjVar);
                 GFxImageResource* imgResVar = bmpDataVar->GetImage();
-                imgShapeVar = *new GFxShapeWithStylesDef();
+                imgShapeVar = *new GFxShapeCharacterDef();
                 imgShapeVar->SetToImage(imgResVar, true);
 
                 screenWidthVar = origWidthVar = (Float)PixelsToTwips(imgResVar->GetWidth());
@@ -3675,7 +3675,7 @@ void GFxEditTextCharacter::UpdateImageSubstitution(const GASFnCall& fnArg)
                             {
                                 GASBitmapData* bmpDataVar = static_cast<GASBitmapData*>(iobjVar);
                                 GFxImageResource* imgResVar = bmpDataVar->GetImage();
-                                GPtr<GFxShapeWithStylesDef> imgShapeVar = *new GFxShapeWithStylesDef();
+                                GPtr<GFxShapeCharacterDef> imgShapeVar = *new GFxShapeCharacterDef();
                                 imgShapeVar->SetToImage(imgResVar, true);
 
                                 imageDescVar->pImageShape = imgShapeVar;
@@ -3725,7 +3725,7 @@ void GFxEditTextCharacter::ProcessImageTags(GFxStyledText::HTMLImageTagInfoArray
                 }
                 GFxImageResource* imgResVar = bmpDataVar->GetImage();
                 GASSERT(imgResVar);
-                GPtr<GFxShapeWithStylesDef> imgShapeVar = *new GFxShapeWithStylesDef();
+                GPtr<GFxShapeCharacterDef> imgShapeVar = *new GFxShapeCharacterDef();
                 GASSERT(imgShapeVar);
                 imgShapeVar->SetToImage(imgResVar, true);
                 imgTagInfoVar.pTextImageDesc->pImageShape = imgShapeVar;

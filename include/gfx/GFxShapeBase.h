@@ -12,7 +12,7 @@
 
 #include "GMemory.h"
 #include "GRefCountBase.h"
-#include "GFxShape.h"
+#include "GFxShapePaths.h"
 
 class GFxShapeBase : public GNewOverrideBase
 {
