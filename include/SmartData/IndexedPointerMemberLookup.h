@@ -6,5 +6,6 @@ namespace SmartData {
 template<class A> class IndexedPointerMemberLookup {
 public:
     void* GetMemberName(A* array, unsigned int index);
+    int GetMemberId(void* name);  // 0x007268E0: the name text as a signed number
 };
 }
