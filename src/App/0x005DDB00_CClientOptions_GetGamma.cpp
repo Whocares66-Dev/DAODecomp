@@ -2,21 +2,17 @@
 
 #include "Stub.h"
 
-class CClientOptions {
-public:
-    char pad0[0x490];
-    Stub field_490;
-    float GetGamma();
-};
+#include "CClientOptions.h"
+
 
 // FUNCTION: 0x005DDB00
 float CClientOptions::GetGamma()
 {
-    double d = field_490.GetFloat_0xC();
+    double d = gamma.Get();
     if (d < 0.5) {
-        d = field_490.GetFloat_0xC();
+        d = gamma.Get();
         return (float)(d + 0.5);
     }
-    d = field_490.GetFloat_0xC();
+    d = gamma.Get();
     return (float)((d - 0.5) * 4.0 + 1.0);
 }

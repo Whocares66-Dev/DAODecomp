@@ -36,10 +36,8 @@ public:
 };
 }
 
-class CClientOptions {
-public:
-    float GetGamma();
-};
+#include "CClientOptions.h"
+
 
 class IGUISystem {
 public:
