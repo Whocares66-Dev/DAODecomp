@@ -88,12 +88,19 @@ REAL_OF = {
 }
 
 
-def strip_ecbase_standins(t, std=True):
+OLD_REAL = {'ECBase': {'ECHashMap', 'ECHashParams', 'ECDynArray'}, 'std': {'vector', 'list'}}
+
+
+def strip_ecbase_standins(t, std=True, old=False):
     """remove the private stand-ins for what the real headers bring in (REAL_OF): blocks `namespace X { ... }` that only
     declare such names (only vector/list of `std` when std is False). Returns the text with the real includes in front"""
     inc = []
     for ns, names in REAL_OF.items():
+        if old and ns not in OLD_REAL:
+            continue
         allowed = set(names) if (std or ns != 'std') else {'vector', 'list'}
+        if old:
+            allowed &= OLD_REAL[ns]
         t, got = strip_standin_blocks(t, ns, allowed)
         for n in got:
             h = names[n]
@@ -336,7 +343,9 @@ def attr_args_from_exe(path):
 def build_strip(t, variant, args=None):
     keepstd = variant.endswith('+keepstd')
     variant = variant.replace('+keepstd', '')
-    out = strip_private_stub(strip_ecbase_standins(strip_namespace_blocks(t), not keepstd))
+    old = variant.endswith('+old')  # only the stand-ins of the first version of this tool
+    variant = variant.replace('+old', '')
+    out = strip_private_stub(strip_ecbase_standins(strip_namespace_blocks(t), not keepstd, old))
     fw = ''
     if variant == 'retype':
         if not args:
@@ -377,7 +386,7 @@ STRATEGIES = {  # name -> (builder, variants tried in turn)
     'dtor': (build_attr, ('dtor',)),
     'lookup': (build_lookup, ('x',)),
     'gmn': (build_gmn, ('gva', 'get', 'addr', 'val', 'keykey', 'keyaddr')),
-    'strip': (build_strip, ('x', 'retype', 'x+keepstd', 'retype+keepstd')),
+    'strip': (build_strip, ('x', 'retype', 'x+keepstd', 'retype+keepstd', 'x+old')),
 }
 
 
