@@ -62,7 +62,7 @@ public:
     MaterialSemantic* GetSemantic() const;
     MaterialSemantic* FindSemantic(const ECBase::ECString& name);
     unsigned long long GetCategories();                                // 0x004F2510
-    int HasTextureParameters();                                        // 0x004F2990
+    bool HasTextureParameters();                                       // 0x004F2990
     bool HasSemanticAffinity(int affinity);                            // 0x004F2B40
     static void* __stdcall CreateVector4Provider(void* value, bool byReference);       // 0x004F29B0
     void* CreateMatrixProvider(void* value, bool byReference);  // 0x004F2A50 (SetMatrixParameter 0x004F4131 passes this in ecx)

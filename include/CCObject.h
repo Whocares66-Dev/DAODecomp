@@ -140,7 +140,7 @@ public:
     virtual bool IsRoomInView();
     virtual void UpdateInteractionMarker(bool force, bool highlightHeld);  // slot 106: a bool (SetVisible 0x0069AAA7 stores Input::IsDown's al in a byte and pushes the dword unextended)
     virtual void SetHighlighted(bool value);
-    virtual float GetHeight(int a);
+    virtual float GetHeight(bool a);
     virtual void SetMouseOver(int value);  // 0x0069A110; an int: the override CCCreature::SetMouseOver 0x0069FFF0 loads the dword and passes it on
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(std::vector<unsigned int>* outVector);  // slot 111, 0x0069A920: pushes GetModelObject() with std::vector<unsigned int>::push_back 0x0049D170

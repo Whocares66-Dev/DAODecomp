@@ -44,12 +44,14 @@ public:
     static EclipseGame* Get();
 };
 
-namespace ECBase {
-template<> class ECDynArray<int> : public std::vector<int> {
-public:
+// the 0x10-byte room-id array at +0x60C (CCArea::lastPartyRooms), with the out-of-line assignment this body calls
+struct LastPartyRooms {
+    int unk0;
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* capacity;
     void* operator=(void* other);
 };
-}
 
 class ChunkManager {
 public:
@@ -92,7 +94,7 @@ public:
     char pad1[0x608 - 0x3fd];
     unsigned char roomsSeenDirty;
     char pad2[3];
-    ECBase::ECDynArray<int> lastPartyRooms;
+    LastPartyRooms lastPartyRooms;
     std::vector<unsigned int> partyRooms;
     Graphics::ISceneInstance* scene;
     char pad3[0x658 - 0x630];

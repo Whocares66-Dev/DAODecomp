@@ -158,7 +158,7 @@ public:
     virtual bool IsWithinCameraRange();
     virtual void UpdateInteractionMarker(bool force, bool highlightHeld);  // slot 106: a bool (SetVisible 0x0069AAA7 stores Input::IsDown's al in a byte and pushes the dword unextended)
     virtual void SetHighlighted(bool value);
-    virtual float GetHeight(int a);
+    virtual float GetHeight(bool a);
     virtual void SetMouseOver(int value);  // 0x0069FFF0: loads the dword argument and passes it on to the bag's slot unchanged
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(std::vector<unsigned int>* outVector);  // slot 111, 0x006B7330 (CCObject's 0x0069A920 pushes into it with std::vector<unsigned int>::push_back 0x0049D170)

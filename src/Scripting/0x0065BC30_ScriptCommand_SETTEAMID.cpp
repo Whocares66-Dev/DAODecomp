@@ -71,7 +71,7 @@ int ScriptCommand::SETTEAMID(int, int)
         CCArea* area = object->GetArea();
         if (area != 0) {
             area->RemoveObjectFromTeam((CGameObject *)(object), object->team);
-            area->AddObjectToTeam(object, team);
+            area->AddObjectToTeam((CGameObject *)(object), team);
             object->team = team;
         }
     }

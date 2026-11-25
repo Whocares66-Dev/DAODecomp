@@ -12,7 +12,7 @@ int ScriptCommand::GETPREVIOUSCOMMAND(int, int)
     int prev = 0;
     CCObject* obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0)
-        prev = obj->GetPreviousCommand();
+        prev = (int)obj->GetPreviousCommand();
     int r = g_pVirtualMachine->StackPushEngineStructure(2, (void*)prev);
     return r != 0 ? 0 : -638;
 }
