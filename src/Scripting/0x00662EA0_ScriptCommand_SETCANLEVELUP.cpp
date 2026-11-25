@@ -4,10 +4,8 @@
 
 
 
-class CCCreature {
-public:
-    void UpdateCanLevelUp();
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

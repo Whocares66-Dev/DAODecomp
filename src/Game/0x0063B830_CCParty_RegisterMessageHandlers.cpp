@@ -1,20 +1,8 @@
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 
-class CCParty {
-public:
-    void RegisterHandler_SelectCharacterMessage();
-    void RegisterHandler_SelectNextCharacterMessage();
-    void RegisterHandler_SelectPreviousCharacterMessage();
-    void RegisterHandler_SelectPartyMemberIndexMessage();
-    void RegisterHandler_ToggleFullPartySelectMessage();
-    void RegisterHandler_ToggleHoldPartyMessage();
-    void RegisterHandler_HideAlertMessage();
-    void RegisterHandler_HideUberAlertMessage();
-    void RegisterHandler_ApplyPartyPickerChangesMessage();
-    void RegisterHandler_ToggleRunWalkMessage();
-    void RegisterMessageHandlers();
-};
+#include "CCParty.h"
+
 
 // FUNCTION: 0x0063B830
 void CCParty::RegisterMessageHandlers()

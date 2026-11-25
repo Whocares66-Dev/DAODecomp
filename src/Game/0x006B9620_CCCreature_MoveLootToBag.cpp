@@ -37,14 +37,8 @@ public:
     SmartData::Attribute<ItemLocation*> inventory;
 };
 
-class CCCreature {
-public:
-    char pad0[0xbe0];
-    SmartData::Attribute<Equipment*> equipment;   // 0xBE0
-    SmartData::Attribute<Inventory*> inventory;   // 0xBF0
-    void DestroyMadeAmmo(int weaponSet);
-    void MoveLootToBag(CCPlaceable* bag);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006B9620
 void CCCreature::MoveLootToBag(CCPlaceable* bag)

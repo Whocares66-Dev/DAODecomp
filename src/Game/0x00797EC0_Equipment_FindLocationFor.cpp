@@ -3,10 +3,8 @@
 #include "DirtyFlaggable.h"
 
 #include "SmartData/Attribute.h"
-class CCCreature {
-public:
-    bool CanEquipItemInSlot(CCItem* item, int slot, unsigned char* reason);
-};
+#include "CCCreature.h"
+
 
 class SlotItemLocation {
 public:

@@ -31,11 +31,8 @@ public:
     ~InventoryFlagsGuard() { g_inventoryFlags = saved; }
 };
 
-class CCCreature {
-public:
-    bool Equip(CCItem* item, int value, int slot);
-    bool HandleMessage_EquipItemMessage(EquipMessage* msg);
-};
+#include "CCCreature.h"
+
 
 static __forceinline int SoundRow(int type, int sound)
 {

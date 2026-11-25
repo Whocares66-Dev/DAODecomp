@@ -6,11 +6,8 @@ public:
     bool ApplyLastOnHitPropertyVfx(void* outer_item);
 };
 
-class CCCreature {
-public:
-    static void __cdecl RemoveItemStealthEffect(void* item);
-    static void ClearHandItemStealth(void* item);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006BC340
 void CCCreature::ClearHandItemStealth(void* item)

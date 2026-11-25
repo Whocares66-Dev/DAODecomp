@@ -22,12 +22,8 @@ public:
     unsigned char keepEyeOffsetRotation;
 };
 
-class CCCreature {
-public:
-    LookAt* GetLookAt();
-    void SetLookAtTarget(int id, int slot);
-    void ResumeLookAt();
-};
+#include "CCCreature.h"
+
 
 
 

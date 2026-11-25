@@ -17,11 +17,8 @@ public:
     CCArea* Area();
 };
 
-class CCParty {
-public:
-    char pad0[0x1e8];
-    SmartData::Attribute<unsigned int> leader;
-};
+#include "CCParty.h"
+
 
 class CCCreature : public CCObject {};
 

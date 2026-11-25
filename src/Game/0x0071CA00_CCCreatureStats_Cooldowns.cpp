@@ -3,12 +3,8 @@ class CCCreatureStats;
 #include "CooldownManager.h"
 
 
-class CCCreatureStats {
-public:
-    char pad0[0xf4];
-    CooldownManager* cooldowns;
-    void* Cooldowns();
-};
+#include "CCCreatureStats.h"
+
 
 // FUNCTION: 0x0071CA00
 void* CCCreatureStats::Cooldowns() {

@@ -76,10 +76,8 @@ public:
     Ptr GetMovieView();
 };
 
-class CCCreature {
-public:
-    bool CanLevelUp();
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

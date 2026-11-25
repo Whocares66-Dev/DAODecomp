@@ -2,13 +2,8 @@
 // Candidate for 0x006AB040 CCCreature::OnAttackImpactReactionEvent.
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-class CCCreature {
-public:
-    void* GetMainHandAttackRecord();
-    void* GetOffHandAttackRecord();
-    bool PlayMissEvadeReaction(void* event, void* handRecord);
-    void OnAttackImpactReactionEvent(void* event);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006AB040
 void CCCreature::OnAttackImpactReactionEvent(void* event)

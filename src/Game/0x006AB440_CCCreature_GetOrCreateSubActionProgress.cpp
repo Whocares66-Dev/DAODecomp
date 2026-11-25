@@ -3,12 +3,8 @@
 #include "SubActionProgress.h"  // verified class header (tools/adopt.py)
 
 
-class CCCreature {
-public:
-    int pad0[0xB64 / 4];
-    SubActionProgress* subActionProgress;  // 0xB64
-    SubActionProgress* GetOrCreateSubActionProgress();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006AB440
 SubActionProgress* CCCreature::GetOrCreateSubActionProgress()

@@ -4,8 +4,8 @@ namespace std { template<> void vector<unsigned int>::push_back(const unsigned i
 
 #include "CCObject.h"
 
-class CCCreature : public CCObject {
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

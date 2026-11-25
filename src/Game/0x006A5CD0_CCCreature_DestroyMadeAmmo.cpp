@@ -20,12 +20,8 @@ struct SlotKey {
 
 #include "Stub.h"
 
-class CCCreature {
-public:
-    char pad0[0xBE0];
-    SmartData::Attribute<ItemLocation*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> equipment;  // 0xBE0
-    void DestroyMadeAmmo(int weaponSet);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A5CD0
 void CCCreature::DestroyMadeAmmo(int weaponSet)

@@ -13,11 +13,8 @@ template<> void vector<int>::push_back(const int& value);
 #include "CCAreaOfEffectObject.h"
 
 
-class CCCreature {
-public:
-    char pad0[0xba8];
-    ECBase::ECDynArray<unsigned int> triggerSet;  // +0xBA8: the areas of effect the creature is in
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

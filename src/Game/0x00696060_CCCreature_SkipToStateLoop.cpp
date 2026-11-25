@@ -8,10 +8,8 @@ public:
 
 #include "CCObject.h"
 
-class CCCreature : public CCObject {
-public:
-    int SkipToStateLoop(int from, int to);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x00696060
 int CCCreature::SkipToStateLoop(int from, int to)

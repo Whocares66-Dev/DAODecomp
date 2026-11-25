@@ -3,11 +3,8 @@
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 
-class CCParty {
-public:
-    char pad0[0x234];
-    ECBase::ECDynArray<unsigned int> activePartyIds;  // +0x234
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

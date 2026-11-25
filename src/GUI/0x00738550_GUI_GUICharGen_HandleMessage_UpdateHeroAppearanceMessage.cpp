@@ -24,10 +24,8 @@ public:
 
 unsigned int Crc32Wide(const wchar_t* data, int length);
 
-class CCParty {
-public:
-    unsigned int GetHero();
-};
+#include "CCParty.h"
+
 
 class SaveLoadProxy {
 public:

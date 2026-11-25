@@ -1,10 +1,7 @@
 // Candidate for 0x0069E910 CCCreature::BuildProjectileFireSoundKey. Check: python tools/daocheck.py <this file>
 
-class CCCreature {
-public:
-    unsigned int GetHandWeaponSoundMaterial(void* event, unsigned char* hand);
-    bool BuildProjectileFireSoundKey(void* event, void* key);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x0069E910
 bool CCCreature::BuildProjectileFireSoundKey(void* event, void* key)

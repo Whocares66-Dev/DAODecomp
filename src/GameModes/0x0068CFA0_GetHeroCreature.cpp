@@ -5,10 +5,8 @@ class CCParty;
 #include "CClientExoApp.h"
 
 
-class CCParty {
-public:
-    unsigned int GetHero();
-};
+#include "CCParty.h"
+
 
 
 // FUNCTION: 0x0068CFA0

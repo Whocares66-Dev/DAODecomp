@@ -75,10 +75,8 @@ public:
     void Update(float dt);
 };
 
-class CCModule {
-public:
-    int Update(float dt);
-};
+#include "CCModule.h"
+
 
 class CClientExoApp {
 public:

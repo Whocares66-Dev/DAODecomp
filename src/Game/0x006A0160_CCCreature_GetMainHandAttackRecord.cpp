@@ -4,12 +4,8 @@
 #include "AttackRecordList.h"  // verified class header (tools/adopt.py)
 
 
-class CCCreature {
-public:
-    int pad0[0xB54 / 4];       // 0x000 - 0xB53
-    AttackRecordList attackRecords; // 0xB54
-    void* GetMainHandAttackRecord();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A0160
 void* CCCreature::GetMainHandAttackRecord()

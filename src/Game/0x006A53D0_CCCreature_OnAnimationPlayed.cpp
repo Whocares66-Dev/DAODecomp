@@ -3,11 +3,8 @@
 
 #include "CCObject.h"
 
-class CCCreature : public CCObject {
-public:
-    void ResumeLookAt();
-    virtual void OnAnimationPlayed();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A53D0
 void CCCreature::OnAnimationPlayed()

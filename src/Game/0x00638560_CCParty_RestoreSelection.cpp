@@ -1,12 +1,7 @@
 // Candidate for 0x00638560 CCParty::RestoreSelection.
 
-class CCParty {
-public:
-    int pad0[0x208 / 4];
-    unsigned int controlledIdAcrossLoad;
-    unsigned char SetSelection(unsigned int id, unsigned char click, int arg);
-    void RestoreSelection();
-};
+#include "CCParty.h"
+
 
 // FUNCTION: 0x00638560
 void CCParty::RestoreSelection()

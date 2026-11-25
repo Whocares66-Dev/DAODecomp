@@ -1,9 +1,7 @@
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
-class CCParty {
-public:
-    int IsInPartyPool(unsigned int value);
-};
+#include "CCParty.h"
+
 
 #include "CClientExoApp.h"
 

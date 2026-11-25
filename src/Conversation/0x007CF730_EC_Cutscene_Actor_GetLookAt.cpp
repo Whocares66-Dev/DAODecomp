@@ -3,10 +3,8 @@
 class LookAt;
 class CCCreature;
 
-class CCCreature {
-public:
-    LookAt* GetLookAt();
-};
+#include "CCCreature.h"
+
 
 class LookAt {
 public:

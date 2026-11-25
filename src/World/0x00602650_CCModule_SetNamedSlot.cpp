@@ -6,13 +6,8 @@ struct TagIndexEntry {
     int value;
 };
 
-class CCModule {
-public:
-    char pad0[0x198];
-    ECBase::ECDynArray<TagIndexEntry> tagIndex;
-    unsigned int FindTagIndex(const wchar_t* tag);
-    int SetNamedSlot(ECBase::ECString* a, int b);
-};
+#include "CCModule.h"
+
 
 // FUNCTION: 0x00602650
 int CCModule::SetNamedSlot(ECBase::ECString* a, int b)

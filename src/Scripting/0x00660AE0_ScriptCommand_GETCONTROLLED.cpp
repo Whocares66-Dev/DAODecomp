@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCParty {
-public:
-    char pad0[0x0];
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

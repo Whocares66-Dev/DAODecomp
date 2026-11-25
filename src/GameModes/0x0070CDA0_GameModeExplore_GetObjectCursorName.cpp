@@ -38,10 +38,8 @@ public:
     bool CanPerformPlaceableAction(CCPlaceable* placeable);
 };
 
-class CCParty {
-public:
-    unsigned GetCommonEffectFlags();
-};
+#include "CCParty.h"
+
 
 #include "CClientExoApp.h"
 

@@ -8,10 +8,8 @@ class CCItem;
 
 
 
-class CCCreature {
-public:
-    void Equip(CCItem* item, int slot, int unk);
-};
+#include "CCCreature.h"
+
 
 
 

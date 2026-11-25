@@ -28,16 +28,11 @@ public:
     void SetEnabled(unsigned char enabled);
 };
 
-class CCModule {
-public:
-    char pad0[0x498];
-    TutorialControl* tutorial;
-};
+#include "CCModule.h"
 
-class CCCreature {
-public:
-    void SetLookAtOffset(float yaw, float pitch);
-};
+
+#include "CCCreature.h"
+
 
 class CameraCtrl {
 public:
@@ -127,8 +122,8 @@ void GameModeExplore::Leave(int arg)
         }
         if (!skip) {
             if (g_clientExoApp->GetModule() != 0) {
-                if (g_clientExoApp->GetModule()->tutorial != 0) {
-                    TutorialControl* t = g_clientExoApp->GetModule()->tutorial;
+                if (g_clientExoApp->GetModule()->field_0x498 != 0) {
+                    TutorialControl* t = g_clientExoApp->GetModule()->field_0x498;
                     t->SetEnabled(0);
                 }
             }

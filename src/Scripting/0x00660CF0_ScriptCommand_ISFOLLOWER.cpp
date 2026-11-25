@@ -4,10 +4,8 @@
 
 
 
-class CCParty {
-public:
-    int IsInParty(unsigned int id);
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

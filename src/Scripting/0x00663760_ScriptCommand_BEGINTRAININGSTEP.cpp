@@ -9,11 +9,8 @@ public:
     void ForScript_BeginTrainingStep(int a, int b, int c);
 };
 
-class CCModule {
-public:
-    char pad0[0x498];
-    TutorialControl* tutorialControl;
-};
+#include "CCModule.h"
+
 
 #include "CClientExoApp.h"
 
@@ -34,9 +31,9 @@ int ScriptCommand::BEGINTRAININGSTEP(int, int argc)
     if (argc > 2 && g_pVirtualMachine->StackPopInteger(&c) == 0)
         return -639;
     if (g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0 &&
-        g_clientExoApp->GetModule()->tutorialControl != 0) {
+        g_clientExoApp->GetModule()->field_0x498 != 0) {
         CCModule* m = g_clientExoApp->GetModule();
-        m->tutorialControl->ForScript_BeginTrainingStep(a, b, c);
+        m->field_0x498->ForScript_BeginTrainingStep(a, b, c);
     }
     return 0;
 }

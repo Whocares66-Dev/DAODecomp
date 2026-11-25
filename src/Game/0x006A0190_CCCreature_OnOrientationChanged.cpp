@@ -3,12 +3,8 @@
 
 #include "CCObject.h"
 
-class CCCreature : public CCObject {
-public:
-    int pad0[0x7D4 / 4];
-    void MarkPlacementDirty(bool applyAtOnce);  // 0x0069EE60
-    void OnOrientationChanged();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A0190
 void CCCreature::OnOrientationChanged()

@@ -4,10 +4,8 @@
 
 
 
-class CCCreature {
-public:
-    void ForScript_SetClassRank(int a, int b);
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

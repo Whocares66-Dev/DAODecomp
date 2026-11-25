@@ -11,11 +11,8 @@ public:
     LocString GetPlotName(ECBase::ECString* guid);
 };
 
-class CCParty {
-public:
-    int pad0[0x84];
-    PlotManager* plotManager;
-};
+#include "CCParty.h"
+
 
 #include "CClientExoApp.h"
 

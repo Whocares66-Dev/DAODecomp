@@ -5,12 +5,8 @@ public:
     bool LoadPlotResources();
 };
 
-class CCParty {
-public:
-    char pad0[0x210];
-    PlotManager* plotManager;
-    int EnsurePlotManager();
-};
+#include "CCParty.h"
+
 
 // FUNCTION: 0x0062EBC0
 int CCParty::EnsurePlotManager()

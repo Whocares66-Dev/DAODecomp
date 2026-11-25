@@ -10,13 +10,8 @@ public:
 
 
 
-class CCParty {
-public:
-    int pad0[0x22c / 4];
-    PartyFollow* partyFollow;
-    unsigned int GetFollowerSlot(unsigned int a, unsigned int b);
-    bool GetFollowerWouldBeLocation(unsigned int a, unsigned int b, float* out);
-};
+#include "CCParty.h"
+
 
 struct __declspec(align(16)) WouldBeVec4 {
     float f[4];

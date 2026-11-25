@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCParty {
-public:
-    int GetActiveCount();
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

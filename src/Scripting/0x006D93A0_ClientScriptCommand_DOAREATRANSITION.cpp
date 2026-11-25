@@ -4,10 +4,8 @@
 
 
 
-class CCModule {
-public:
-    unsigned char ForScript_DoAreaTransition(void* arrival);
-};
+#include "CCModule.h"
+
 
 #include "CClientExoApp.h"
 

@@ -17,13 +17,8 @@ public:
     void* GetEvent();
 };
 
-class CCCreature {
-public:
-    char pad0[0x954];
-    float unk954;               // 0x954
-    bool IsControlled();
-    bool PlayMovementSoundInstance(SoundEventInstance* inst, void* name, void** out);
-};
+#include "CCCreature.h"
+
 
 struct EventPathStorage {
     __declspec(align(4)) char bytes[sizeof(ECBase::ECString)];

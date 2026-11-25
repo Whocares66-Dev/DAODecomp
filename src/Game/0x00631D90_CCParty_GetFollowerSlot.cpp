@@ -1,13 +1,7 @@
 #include "ECBase/ECDynArray.h"
 
-class CCParty {
-public:
-    char pad0[0x260];
-    ECBase::ECDynArray<unsigned int> nonPartyFollowerIds;
-    int GetActiveCount();
-    int IndexOfActiveMember(unsigned int value);
-    int GetFollowerSlot(unsigned int a, unsigned int b);
-};
+#include "CCParty.h"
+
 
 // FUNCTION: 0x00631D90
 int CCParty::GetFollowerSlot(unsigned int a, unsigned int b)

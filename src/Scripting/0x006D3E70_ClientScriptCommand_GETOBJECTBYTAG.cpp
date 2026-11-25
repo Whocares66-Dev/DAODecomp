@@ -5,10 +5,8 @@
 
 
 
-class CCModule {
-public:
-    int ForScript_GetObjectByTag(ECBase::ECString* tag, int id);
-};
+#include "CCModule.h"
+
 
 #include "CClientExoApp.h"
 

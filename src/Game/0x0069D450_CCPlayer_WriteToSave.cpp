@@ -10,10 +10,8 @@ public:
     void GetPlayerCharCharStruct(void* outHandle);
 };
 
-class CCParty {
-public:
-    unsigned int GetHero();
-};
+#include "CCParty.h"
+
 
 class CCreatureVirt {
 public:

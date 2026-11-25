@@ -18,10 +18,8 @@ public:
     virtual ~ItemRepository();
 };
 class CCModule;
-class CCModule {
-public:
-    void RemoveNamedSlot(void* slot, int value);
-};
+#include "CCModule.h"
+
 
 class Store : public CCObject, public ItemPossessor {
 public:

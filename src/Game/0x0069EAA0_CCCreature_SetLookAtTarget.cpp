@@ -6,11 +6,8 @@ public:
     void SetTargetSlot(int objectId, int slot);
 };
 
-class CCCreature {
-public:
-    LookAt* GetLookAt();
-    void SetLookAtTarget(int id, int slot);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x0069EAA0
 void CCCreature::SetLookAtTarget(int id, int slot)

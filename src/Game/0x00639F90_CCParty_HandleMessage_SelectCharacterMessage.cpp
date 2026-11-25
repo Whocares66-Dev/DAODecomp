@@ -5,11 +5,8 @@ struct CharacterSelectMessage {
     unsigned int characterId;
 };
 
-class CCParty {
-public:
-    void Select(unsigned int id, bool add);
-    bool HandleMessage_SelectCharacterMessage(CharacterSelectMessage* message);
-};
+#include "CCParty.h"
+
 
 // FUNCTION: 0x00639F90
 bool CCParty::HandleMessage_SelectCharacterMessage(CharacterSelectMessage* message)

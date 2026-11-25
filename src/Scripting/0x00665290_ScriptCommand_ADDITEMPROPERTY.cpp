@@ -6,10 +6,8 @@
 
 
 
-class CCCreature {
-public:
-    void ForScript_AddItemProperty(CCItem* item, int propertyId, int power);
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

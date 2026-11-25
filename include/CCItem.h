@@ -92,6 +92,8 @@ public:
     int IsStackable();                                              // 0x00753C60
     int GetMaterialTypeMaterial();                                  // 0x00753C90
     float GetStat(int statId);                                      // 0x00753CE0
+    void RegisterHandler_AttachRuneToItemMessage();                 // 0x00759E50
+    void RegisterHandler_DetachRuneFromItemMessage();               // 0x00759ED0
     void RegisterHandler_RepairItemMessage();                       // 0x00753FA0
     void RegisterDataTree();                                        // 0x007546F0
     void GetRequirement(int index, int* property, float* value, CCCreature* creature);  // 0x00755270

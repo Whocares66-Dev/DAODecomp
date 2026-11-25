@@ -21,10 +21,8 @@ public:
 
 #include "CCObject.h"
 
-class CCCreature : public CCObject {
-public:
-    CCParty *GetParty();
-};
+#include "CCCreature.h"
+
 
 #include "CSSubActionHandler.h"
 

@@ -8,13 +8,8 @@ public:
     void UpdateCooldowns(float dt);
 };
 
-class CCModule {
-public:
-    CCArea* CurrentArea();
-    char pad0[0x494];
-    ArmyControl* armyControl;
-    int Update(float dt);
-};
+#include "CCModule.h"
+
 
 // FUNCTION: 0x005FE800
 int CCModule::Update(float dt)

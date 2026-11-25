@@ -1,9 +1,7 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
-class CCCreatureStats {
-public:
-    static unsigned int __cdecl SaveSchema(void* builder);
-};
+#include "CCCreatureStats.h"
+
 
 class SaveGame {
 public:

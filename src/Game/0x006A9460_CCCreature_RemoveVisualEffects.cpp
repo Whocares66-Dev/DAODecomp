@@ -2,11 +2,8 @@
 
 #include "CCObject.h"
 
-class CCCreature : public CCObject {
-public:
-    void SetSelectionVfx(int a, int b);
-    void RemoveVisualEffects();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A9460
 void CCCreature::RemoveVisualEffects()

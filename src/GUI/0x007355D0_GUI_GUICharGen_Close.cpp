@@ -28,10 +28,8 @@ public:
 };
 }
 
-class CCCreature {
-public:
-    bool UpdatePortrait();
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

@@ -1,7 +1,5 @@
-class CCCreature {
-public:
-    void DropWalk();
-};
+#include "CCCreature.h"
+
 
 class CommandObject {
 public:

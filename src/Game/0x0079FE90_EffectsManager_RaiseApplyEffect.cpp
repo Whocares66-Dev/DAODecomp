@@ -39,10 +39,8 @@ private:
 
 
 
-class CCParty {
-public:
-    unsigned int GetHero();
-};
+#include "CCParty.h"
+
 
 #include "CClientExoApp.h"
 

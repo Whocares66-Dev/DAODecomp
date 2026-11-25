@@ -1,10 +1,5 @@
-class CCCreature {
-public:
-    int pad0[0x778 / 4];
-    int controllerInteractionCount;
-    void ApplyControllerInteraction(bool enable);
-    void AdjustControllerInteractionCount(bool param);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A0E30
 void CCCreature::AdjustControllerInteractionCount(bool param)

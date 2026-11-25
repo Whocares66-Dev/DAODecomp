@@ -5,16 +5,11 @@
 
 class CCArea;
 
-class CCModule {
-public:
-    CCArea* CurrentArea();
-};
+#include "CCModule.h"
 
-class CCParty {
-public:
-    char pad0[0x234];
-    std::vector<unsigned int> activePartyIds;
-};
+
+#include "CCParty.h"
+
 
 #include "CClientExoApp.h"
 

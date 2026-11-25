@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCCreature {
-public:
-    void ForScript_SpawnBodyBag(bool spawn);
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

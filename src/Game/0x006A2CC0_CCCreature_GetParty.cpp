@@ -12,10 +12,8 @@ public:
 
 
 
-class CCCreature {
-public:
-    CCParty* GetParty();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A2CC0
 CCParty* CCCreature::GetParty()

@@ -18,12 +18,8 @@ int CCCombatData::s_weaponSetOW;
 int CCCombatData::s_weaponSetTW;
 int CCCombatData::s_weaponSetDW;
 
-class CCCreature {
-public:
-    char pad0[0xC60];
-    CCCombatData* combatData;
-    int GetDeathblowAttackAnimationId();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A9140
 int CCCreature::GetDeathblowAttackAnimationId()

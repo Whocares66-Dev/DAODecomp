@@ -3,12 +3,8 @@ public:
     unsigned char Render(int a, int b, int c);
 };
 
-class CCCreature {
-public:
-    int pad0[0x78C / 4];                // 0x000 - 0x78B
-    PortraitRenderer* portraitRenderer; // 0x78C
-    unsigned char RenderPortrait();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x0069ED50
 unsigned char CCCreature::RenderPortrait()

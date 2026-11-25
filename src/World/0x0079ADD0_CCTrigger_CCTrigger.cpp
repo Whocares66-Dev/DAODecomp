@@ -12,10 +12,8 @@ template<> basic_string<wchar_t>::~basic_string();
 template<> void vector<void*>::_Tidy() throw();
 }
 
-class CCModule {
-public:
-    void RemoveNamedSlot(void* a, int objectId);  // 0x00600270
-};
+#include "CCModule.h"
+
 
 
 // FUNCTION: 0x0079ADD0

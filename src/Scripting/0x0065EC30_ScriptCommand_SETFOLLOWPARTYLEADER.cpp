@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCParty {
-public:
-    void ForScript_SetFollowPartyLeader(int obj, bool follow);
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

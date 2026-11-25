@@ -10,10 +10,8 @@ public:
     void SetSoundsAndMusicActive(bool active);
 };
 
-class CCModule {
-public:
-    CCArea* CurrentArea();
-};
+#include "CCModule.h"
+
 
 class CAmbientDialogManager {
 public:

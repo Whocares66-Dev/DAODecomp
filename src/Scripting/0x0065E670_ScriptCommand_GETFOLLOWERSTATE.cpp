@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCParty {
-public:
-    int ForScript_GetFollowerState(int obj);
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

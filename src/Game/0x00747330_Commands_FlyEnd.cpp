@@ -1,9 +1,7 @@
 // Candidate for 0x00747330 Commands::FlyEnd.
 
-class CCCreature {
-public:
-    void EnableControllerCollision();
-};
+#include "CCCreature.h"
+
 
 class FlyObject {
 public:

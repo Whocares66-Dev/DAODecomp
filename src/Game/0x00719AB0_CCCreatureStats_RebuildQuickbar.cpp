@@ -3,12 +3,8 @@ public:
     void RebuildMovieQuickSlots();
 };
 
-class CCCreatureStats {
-public:
-    char pad0[0x1b4];
-    CreatureAbilities* creatureAbilities;
-    void RebuildQuickbar();
-};
+#include "CCCreatureStats.h"
+
 
 // FUNCTION: 0x00719AB0
 void CCCreatureStats::RebuildQuickbar() {

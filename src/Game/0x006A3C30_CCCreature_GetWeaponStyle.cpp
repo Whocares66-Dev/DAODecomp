@@ -6,12 +6,8 @@ public:
     int weaponStyle;   // 0x5C
 };
 
-class CCCreature {
-public:
-    int pad0[0xC60 / 4];
-    CCCombatData* combatData;   // 0xC60
-    int GetWeaponStyle();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A3C30
 int CCCreature::GetWeaponStyle()

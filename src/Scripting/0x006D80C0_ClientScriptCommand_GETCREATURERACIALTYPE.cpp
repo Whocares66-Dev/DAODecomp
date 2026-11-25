@@ -8,10 +8,8 @@
 
 
 
-class CCCreature : public CGameObject {
-public:
-    int GetRacialType();
-};
+#include "CCCreature.h"
+
 
 
 

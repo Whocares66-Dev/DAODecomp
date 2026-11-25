@@ -6,10 +6,8 @@ class CCParty;
 class CCPlayer;
 class CCreature;
 
-class CCParty {
-public:
-    int IsInPartyPool(unsigned int value);
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

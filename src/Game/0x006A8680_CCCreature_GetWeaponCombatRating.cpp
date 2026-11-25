@@ -8,11 +8,8 @@
 
 extern CRules* g_rules;
 
-class CCCreature {
-public:
-    void GetHandItems(void** mainHand, void** offHand);
-    float GetWeaponCombatRating(int hand);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x006A8680
 float CCCreature::GetWeaponCombatRating(int hand)

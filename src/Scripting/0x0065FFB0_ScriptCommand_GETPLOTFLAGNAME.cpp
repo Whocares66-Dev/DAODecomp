@@ -10,11 +10,8 @@ public:
     ECBase::ECString GetFlagName(ECBase::ECString& guid, int flagId);
 };
 
-class CCParty {
-public:
-    char pad0[0x210];
-    PlotManager* plotManager;
-};
+#include "CCParty.h"
+
 
 #include "CClientExoApp.h"
 

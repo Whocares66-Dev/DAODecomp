@@ -2,10 +2,8 @@
 
 #include "GiftItemMessage.h"  // verified class header (tools/adopt.py)
 
-class CCParty {
-public:
-    unsigned int GetHero();
-};
+#include "CCParty.h"
+
 
 class AIMaster {
 public:

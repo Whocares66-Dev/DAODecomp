@@ -10,11 +10,8 @@ public:
 namespace Gff4 {
 }
 
-class CCCreature {
-public:
-    char pad0[0x7d4];
-    unsigned char charType;
-};
+#include "CCCreature.h"
+
 
 class CreatureProperties {
 public:

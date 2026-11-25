@@ -49,12 +49,8 @@ public:
     char flag42c;
 };
 
-class CCCreature {
-public:
-    int GetWeaponStyle();
-    int pad0[0x7f0 / 4];
-    int stealthMode;
-};
+#include "CCCreature.h"
+
 
 class CClientExoApp {
 public:

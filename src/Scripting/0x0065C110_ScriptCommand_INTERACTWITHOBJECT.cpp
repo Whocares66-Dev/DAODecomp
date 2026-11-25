@@ -7,10 +7,8 @@ class CCCreature;
 #include "CClientExoApp.h"
 
 
-class CCCreature {
-public:
-    void ForScript_InteractWithObject(int a1, int a2, int a3, int a4, int a5, unsigned char a6, bool a7);
-};
+#include "CCCreature.h"
+
 
 
 

@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCParty {
-public:
-    bool IsSelected(unsigned int id);
-};
+#include "CCParty.h"
+
 
 #include "CClientExoApp.h"
 

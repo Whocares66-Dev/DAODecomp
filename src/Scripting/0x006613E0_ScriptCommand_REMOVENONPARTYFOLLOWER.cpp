@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCParty {
-public:
-    void ForScript_RemoveNonPartyFollower(int obj);
-};
+#include "CCParty.h"
+
 
 #include "CClientExoApp.h"
 

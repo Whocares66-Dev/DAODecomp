@@ -5,11 +5,8 @@ public:
     void SendEvent(int eventId, void* scriptEvent);
 };
 
-class CCModule {
-public:
-    char pad0[0x498];
-    TutorialControl* tutorial;
-};
+#include "CCModule.h"
+
 
 #include "CClientExoApp.h"
 
@@ -53,9 +50,9 @@ void CameraControllerBase::OnZoomChanged(float param_1) {
     field_0x28 = 0.0f;
     if (((zoomMost == fVar1) || (param_1 > 0.0f)) &&
         (pCVar2 = g_clientExoApp->GetModule(), pCVar2 != 0) &&
-        (pCVar2 = g_clientExoApp->GetModule(), pCVar2->tutorial != 0)) {
+        (pCVar2 = g_clientExoApp->GetModule(), pCVar2->field_0x498 != 0)) {
         pCVar2 = g_clientExoApp->GetModule();
-        pCVar2->tutorial->SendEvent(0x429, 0);
+        pCVar2->field_0x498->SendEvent(0x429, 0);
     }
     blocked = 0;
 }

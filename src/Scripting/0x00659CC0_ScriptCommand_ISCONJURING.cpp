@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCCreature {
-public:
-    unsigned int ForScript_IsConjuring();
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

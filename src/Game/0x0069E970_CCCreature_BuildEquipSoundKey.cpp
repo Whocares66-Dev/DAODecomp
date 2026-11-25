@@ -1,8 +1,5 @@
-class CCCreature {
-public:
-    unsigned int GetHandWeaponSoundMaterial(void* event, unsigned char* hand);
-    bool BuildEquipSoundKey(void* event, void* key, int right);
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x0069E970
 bool CCCreature::BuildEquipSoundKey(void* event, void* key, int right)

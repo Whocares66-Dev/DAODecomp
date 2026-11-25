@@ -1,12 +1,8 @@
-class CCCreatureStats {
-public:
-    void FindAbilityChains(int a, int b);
-};
+#include "CCCreatureStats.h"
 
-class CCCreature {
-public:
-    CCCreatureStats* GetStats();
-};
+
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

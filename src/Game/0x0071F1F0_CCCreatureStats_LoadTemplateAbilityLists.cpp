@@ -1,10 +1,7 @@
 // Candidate for 0x0071F1F0 CCCreatureStats::LoadTemplateAbilityLists. Check: python tools/daocheck.py <this file>
 
-class CCCreatureStats {
-public:
-    void LoadTemplateAbilityList(void* gff, void* structure, int type);
-    void LoadTemplateAbilityLists(void* gff, void* structure);
-};
+#include "CCCreatureStats.h"
+
 
 // FUNCTION: 0x0071F1F0
 void CCCreatureStats::LoadTemplateAbilityLists(void* gff, void* structure) {

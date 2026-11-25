@@ -12,12 +12,8 @@ public:
     static GUI::GUIFloatyLayer* Get();
 };
 
-class CCCreature {
-public:
-    int pad0[0xC64 / 4];       // 0x000 - 0xC63
-    unsigned int statsFloaty;  // 0xC64
-    void CreateStatsFloaty();
-};
+#include "CCCreature.h"
+
 
 // FUNCTION: 0x0069E4F0
 void CCCreature::CreateStatsFloaty()

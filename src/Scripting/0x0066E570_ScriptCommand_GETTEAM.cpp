@@ -11,10 +11,8 @@ public:
     ScriptArray::ObjectArray* GetTeam(int teamId, int teamType);
 };
 
-class CCModule {
-public:
-    CCArea* CurrentArea();
-};
+#include "CCModule.h"
+
 
 #include "CClientExoApp.h"
 

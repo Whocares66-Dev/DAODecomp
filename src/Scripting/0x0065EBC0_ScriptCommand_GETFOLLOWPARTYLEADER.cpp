@@ -4,10 +4,8 @@
 
 
 
-class CCParty {
-public:
-    unsigned char ForScript_GetFollowPartyLeader(int obj);
-};
+#include "CCParty.h"
+
 
 class CCPlayer {
 public:

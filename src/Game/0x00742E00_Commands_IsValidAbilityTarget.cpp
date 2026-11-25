@@ -31,10 +31,8 @@ public:
     unsigned char type;   // +0x14
 };
 
-class CCParty {
-public:
-    int IsInParty(unsigned int id);
-};
+#include "CCParty.h"
+
 
 class GroupHostility {
 public:

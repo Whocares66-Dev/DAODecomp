@@ -6,12 +6,8 @@ public:
     int ReadFieldINT(unsigned int* structHandle, char* label, int* success, int defaultValue);
 };
 
-class CCCreatureStats {
-public:
-    char pad0[0x10];
-    void AddAbility(unsigned int ability, int type, int a3);
-    void LoadTemplateAbilityList(void* gff, void* structure, int type);
-};
+#include "CCCreatureStats.h"
+
 
 // FUNCTION: 0x0071ECD0
 void CCCreatureStats::LoadTemplateAbilityList(void* gff, void* structure, int type) {

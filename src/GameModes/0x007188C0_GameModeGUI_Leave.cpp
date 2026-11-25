@@ -17,11 +17,8 @@ public:
     void SetEnabled(unsigned char enabled);
 };
 
-class CCModule {
-public:
-    char pad0[0x498];
-    TutorialControl* tutorial498;
-};
+#include "CCModule.h"
+
 
 class GuiSystem {
 public:
@@ -71,9 +68,9 @@ void GameModeGUI::Leave(int arg)
     }
     GameMode::Leave(arg);
     if (g_clientExoApp->GetModule() != 0) {
-        if (g_clientExoApp->GetModule()->tutorial498 != 0) {
+        if (g_clientExoApp->GetModule()->field_0x498 != 0) {
             CCModule* m = g_clientExoApp->GetModule();
-            m->tutorial498->SetEnabled(0);
+            m->field_0x498->SetEnabled(0);
         }
     }
     CClientExoApp* app = g_clientExoApp;

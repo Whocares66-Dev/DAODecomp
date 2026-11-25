@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCCreature {
-public:
-    void ForScript_SwitchWeaponSet(unsigned int index);
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

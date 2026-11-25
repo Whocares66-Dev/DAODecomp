@@ -25,10 +25,8 @@ struct GameModeController {
 
 
 
-class CCParty {
-public:
-    void Select(unsigned int id, bool add);
-};
+#include "CCParty.h"
+
 
 #include <GameModeExplore.h>
 

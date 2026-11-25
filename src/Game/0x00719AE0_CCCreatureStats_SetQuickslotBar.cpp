@@ -6,14 +6,8 @@ public:
     int activeQuickbar;
 };
 
-class CCCreatureStats {
-public:
-    char pad0[0x5c];
-    void* creature;
-    char pad1[0x1b4 - 0x60];
-    CreatureAbilities* creatureAbilities;
-    void SetQuickslotBar(int bar);
-};
+#include "CCCreatureStats.h"
+
 
 // FUNCTION: 0x00719AE0
 void CCCreatureStats::SetQuickslotBar(int bar) {

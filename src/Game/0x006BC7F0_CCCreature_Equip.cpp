@@ -35,29 +35,22 @@ public:
     __forceinline ~InventoryFlagGuard() { g_inventoryFlags = saved; }
 };
 
-class CCParty {
-public:
-    int IsInParty(unsigned int id);
-};
+#include "CCParty.h"
+
 
 class TutorialControl {
 public:
     void SendEvent(int type, int ev);
 };
 
-class CCModule {
-public:
-    char pad0[0x498];
-    TutorialControl* tutorial;
-};
+#include "CCModule.h"
+
 
 #include "CClientExoApp.h"
 
 
-class CCCreatureStats {
-public:
-    void UpdateQuickbarUsable();
-};
+#include "CCCreatureStats.h"
+
 
 class CCCreature {
 public:
@@ -152,10 +145,10 @@ unsigned char CCCreature::Equip(CCItem* item, int slot, int weaponSet)
             {
                 if (g_clientExoApp->GetModule() != 0)
                 {
-                    if (g_clientExoApp->GetModule()->tutorial != 0)
+                    if (g_clientExoApp->GetModule()->field_0x498 != 0)
                     {
-                        TutorialControl* tutorial = g_clientExoApp->GetModule()->tutorial;
-                        tutorial->SendEvent(0x42f, move.key.slot);
+                        TutorialControl* field_0x498 = g_clientExoApp->GetModule()->field_0x498;
+                        field_0x498->SendEvent(0x42f, move.key.slot);
                     }
                 }
             }

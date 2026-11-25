@@ -10,11 +10,8 @@ public:
     ECBase::ECString GetPlotResRef(ECBase::ECString* plotGuid);
 };
 
-class CCParty {
-public:
-    char pad0[0x210];
-    PlotManager* plotManager;
-};
+#include "CCParty.h"
+
 
 #include "CClientExoApp.h"
 

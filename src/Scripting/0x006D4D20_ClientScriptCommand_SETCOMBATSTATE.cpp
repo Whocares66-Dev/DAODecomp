@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCCreature {
-public:
-    void SetCombatState(int state);
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

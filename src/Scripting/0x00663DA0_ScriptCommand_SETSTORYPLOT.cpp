@@ -15,11 +15,8 @@ public:
     void SetStoryPlot(ECBase::ECString w0);
 };
 
-class CCParty {
-public:
-    char pad0[0x210];
-    PlotManager* plotManager;
-};
+#include "CCParty.h"
+
 
 #include "CClientExoApp.h"
 

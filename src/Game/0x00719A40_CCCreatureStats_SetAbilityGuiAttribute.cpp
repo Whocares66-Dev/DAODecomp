@@ -35,14 +35,8 @@ public:
     AbilityGuiInfo guiInfo;
 };
 
-class CCCreatureStats {
-public:
-    char pad0[0x5c];
-    void* creature;
-    char pad1[0x1b4 - 0x60];
-    CreatureAbilities* creatureAbilities;
-    void SetAbilityGuiAttribute(int ability, int value);
-};
+#include "CCCreatureStats.h"
+
 
 // FUNCTION: 0x00719A40
 void CCCreatureStats::SetAbilityGuiAttribute(int ability, int value) {

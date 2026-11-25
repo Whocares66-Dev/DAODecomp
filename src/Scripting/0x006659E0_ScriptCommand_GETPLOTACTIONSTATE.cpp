@@ -7,11 +7,8 @@ public:
     unsigned int ForScript_GetPlotActionState(unsigned int id);
 };
 
-class CCModule {
-public:
-    char pad0[0x494];
-    ArmyControl* armyControl;
-};
+#include "CCModule.h"
+
 
 #include "CClientExoApp.h"
 

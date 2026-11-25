@@ -12,10 +12,8 @@ public:
     void GetAbilityList(ECBase::ECDynArray<unsigned int>* abilities, int a, int b);
 };
 
-class CCCreature {
-public:
-    CCCreatureStats* GetStats();
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 

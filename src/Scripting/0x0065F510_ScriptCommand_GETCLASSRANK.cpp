@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCCreature {
-public:
-    int ForScript_GetClassRank(int rank);
-};
+#include "CCCreature.h"
+
 
 #include "CClientExoApp.h"
 
