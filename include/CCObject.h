@@ -104,7 +104,7 @@ public:
     virtual void SetMaxHealth(int value);
     virtual void ForScript_SetLocName(void* locName);
     virtual void SetShownInRoom(unsigned char on);
-    virtual unsigned char GetShownInRoom();
+    virtual bool GetShownInRoom();
     virtual  void SetVisible(/* signature not read: see the disassembly */);
     virtual void SetActive(unsigned char active);
     virtual unsigned char SetModelLodLevel(int level);
@@ -140,7 +140,7 @@ public:
     virtual void AppendModelObjects(void*outVector);
     void SetModelRoom();                                           // 0x006951A0
     void UpdateGlow();                                             // 0x006965E0
-    int IsEventEnabled(unsigned int key);                          // 0x00698490
+    bool IsEventEnabled(unsigned int key);                          // 0x00698490
     void QueuePlayerCommand(int, int, int);
     std::list<unsigned int>* GetProjectileQueue();                 // 0x006984F0
     void RunEventScript(CScriptEvent*&);

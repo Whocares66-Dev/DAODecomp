@@ -1,3 +1,4 @@
+#include "CCObject.h"
 // Candidate for 0x00695390 CCObject::IsAnimationLooping.
 
 class AnimBase {
@@ -39,17 +40,11 @@ public:
     virtual void* GetAnimation();
 };
 
-class CCObject {
-public:
-    int pad0[0x1C];
-    EffectsSub fx;
-    unsigned char IsAnimationLooping(int animId);
-};
 
 // FUNCTION: 0x00695390
 unsigned char CCObject::IsAnimationLooping(int animId)
 {
-    AnimBase* a = (AnimBase*)fx.GetAnimation();
+    AnimBase* a = (AnimBase*)GetAnimation();
     if (a != 0)
         return a->IsAnimationLooping(animId);
     return GdaTables::AnimTypeHasFlag(animId, 1) == 1;
