@@ -1,3 +1,4 @@
+#include "GameModeMovie.h"
 // Candidate for 0x006DC130 GameModeMovie::HandleMessage_SkipMovieMessage.
 
 #include "Stub.h"
@@ -10,15 +11,11 @@ public:
 
 extern ClientOptions* g_ClientOptions;
 
-class GameModeMovie {
-public:
-    void Finish();
-    bool HandleMessage_SkipMovieMessage(void* msg);
-};
 
 // FUNCTION: 0x006DC130
-bool GameModeMovie::HandleMessage_SkipMovieMessage(void* msg)
+bool GameModeMovie::HandleMessage_SkipMovieMessage(const ::SkipMovieMessage& messageRef)
 {
+    void* msg = (void*)&messageRef;
     if (g_ClientOptions->options540.GetByte_0xC() == 0) {
         Finish();
     }

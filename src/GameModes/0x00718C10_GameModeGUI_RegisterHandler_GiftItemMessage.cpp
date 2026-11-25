@@ -9,7 +9,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, GiftItemMessage, &GameModeGUI::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GameModeGUI::*Callback)(const GiftItemMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeGUI::HandleMessage_GiftItemMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeGUI::HandleMessage_GiftItemMessage);
 }
 
 // FUNCTION: 0x00718C10

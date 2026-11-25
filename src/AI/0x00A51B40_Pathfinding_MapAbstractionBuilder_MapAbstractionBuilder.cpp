@@ -1,24 +1,13 @@
+#include <vector>
 #include <math.h>
 
-namespace std {
-template<class T> class vector {
-public:
-    T* first;
-    T* last;
-    T* end;
-    vector() : first(0), last(0), end(0) {}
-    ~vector() { if (first) operator delete(first); }
-};
-}
+
 
 namespace Pathfinding {
 class MapAbstractionBuilder {
 public:
-    char pad0[4];
     std::vector<int> listA;
-    int unk10;
     std::vector<int> listB;
-    int unk20;
     std::vector<int> listC;
     int blocksX;
     int blocksY;

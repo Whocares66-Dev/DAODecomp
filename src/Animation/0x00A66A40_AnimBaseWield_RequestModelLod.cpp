@@ -1,12 +1,9 @@
+#include "AnimModelLods.h"
 class AnimModelLods;
 
 #include "AnimBase.h"
 #include "AnimBaseWield.h"
 
-class AnimModelLods {
-public:
-    void FUN_00A686E0(int lod, bool keep, bool async);
-};
 
 
 // FUNCTION: 0x00A66A40

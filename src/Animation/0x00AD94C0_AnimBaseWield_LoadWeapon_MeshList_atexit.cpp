@@ -1,16 +1,9 @@
 // Candidate for 0x00AD94C0 AnimBaseWield_LoadWeapon_MeshList_atexit. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace std {
-template<class T>
-struct vector {
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void* first;
-    void* last;
-    void* end;
-};
-}
+#include <vector>
+template<> __declspec(noinline) void std::vector<void*>::_Tidy();
+
 
 namespace AnimBaseWield {
 struct LoadWeapon {

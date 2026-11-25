@@ -1,9 +1,10 @@
+#include "ECBase/ECDynArray.h"
 #include "Graphics.h"
 #include "Graphics/MaterialStateOverride.h"
 
 class AnimModelInstance {
  public:
-  virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c(); virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1c(); virtual void f20(); virtual void f24(); virtual void f28(); virtual void f2c(); virtual void f30(); virtual void f34(); virtual void f38(); virtual void f3c(); virtual void f40(); virtual void f44(); virtual void f48(); virtual void f4c(); virtual void f50(); virtual void f54(); virtual void f58(); virtual void f5c(); virtual void f60(); virtual void f64(); virtual void f68(int,std::vector<void*>*); virtual void f6c(); virtual void f70(); virtual void f74(); virtual void f78(); virtual void f7c(); virtual void f80(); virtual void f84(); virtual void f88(); virtual void f8c(); virtual void f90(); virtual void f94(); virtual void f98(); virtual void f9c(int); virtual void fa0(int);
+  virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c(); virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1c(); virtual void f20(); virtual void f24(); virtual void f28(); virtual void f2c(); virtual void f30(); virtual void f34(); virtual void f38(); virtual void f3c(); virtual void f40(); virtual void f44(); virtual void f48(); virtual void f4c(); virtual void f50(); virtual void f54(); virtual void f58(); virtual void f5c(); virtual void f60(); virtual void f64(); virtual void f68(int,ECBase::ECDynArray<void*>*); virtual void f6c(); virtual void f70(); virtual void f74(); virtual void f78(); virtual void f7c(); virtual void f80(); virtual void f84(); virtual void f88(); virtual void f8c(); virtual void f90(); virtual void f94(); virtual void f98(); virtual void f9c(int); virtual void fa0(int);
  };
 class AnimBase { public: bool ApplyModelOpacity(AnimModelInstance*,float,bool);
 };
@@ -12,12 +13,12 @@ bool AnimBase::ApplyModelOpacity(AnimModelInstance* model,float opacity,bool fla
 {
  static float s_lastOpacity;
 
- std::vector<void*> nodes(0);
+ ECBase::ECDynArray<void*> nodes(0);
  if (model) {
  model->f68(1,&nodes);
  if (opacity < 0.0f) opacity=0.0f;
  s_lastOpacity=opacity;
- Graphics::IRenderableNode** list=(Graphics::IRenderableNode**)nodes.data();
+ Graphics::IRenderableNode** list=(Graphics::IRenderableNode**)nodes.Begin();
  unsigned count=nodes.size();
  if (opacity < 1.0f) {
   unsigned bits=0x10; if (flag) bits=0x80010;
@@ -41,7 +42,7 @@ bool AnimBase::ApplyModelOpacity(AnimModelInstance* model,float opacity,bool fla
   }
   model->fa0(0x4000);
  } else {
-  unsigned count2=nodes.size(); list=nodes.empty() ? 0 : (Graphics::IRenderableNode**)&nodes.front();
+  unsigned count2=nodes.size(); list=(Graphics::IRenderableNode**)nodes.Begin();
   for(unsigned i=0;i<count2;++i) {
    void* g=list[i]->vf06(); ((Graphics::MaterialStateOverride*)((char*)g + 0xb4))->End();
    Graphics::IRenderableNode* node=list[i]; unsigned old=node->flags; unsigned value=old & ~0x80010; node->flags=value;

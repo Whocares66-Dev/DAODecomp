@@ -5,22 +5,8 @@ namespace StateOverrideStorage { using ::std::pair; }
 // The standalone headers carry different declarations of unused dependencies.
 #include "Graphics/MaterialObjectManager.h"
 
-#define Attribute OverrideAttribute
-#define MaterialPass OverrideMaterialPass
-#define MaterialTechnique OverrideMaterialTechnique
-#define MaterialSemantic OverrideMaterialSemantic
-// Match the C linkage used by the technique header below.
-#define std StateOverrideStorage
 #include "Graphics/MaterialStateOverride.h"
-#undef std
-#undef Attribute
-#undef MaterialSemantic
-#undef MaterialTechnique
-#undef MaterialPass
-
-#define MaterialPass TechniqueMaterialPass
 #include "Graphics/MaterialTechnique.h"
-#undef MaterialPass
 
 #include "Graphics/MaterialSemantic.h"
 
@@ -34,12 +20,6 @@ public:
 private:
     unsigned words[7];
 };
-namespace Graphics {
-class MaterialPass {
-public:
-    void* FindStateBlockEntry(int state);
-};
-}
 
 // This attribute is polymorphic; the override header's helper is not.
 namespace SmartData {

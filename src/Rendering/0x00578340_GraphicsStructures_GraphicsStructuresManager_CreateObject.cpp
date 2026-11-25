@@ -1,7 +1,5 @@
 #include "Multithreading/ThreadManager.h"
-#define std ObjectParamsTypes
 #include "GraphicsStructures/ConstructObjectTask.h"  // verified class header (tools/adopt.py)
-#undef std
 extern unsigned int g_graphicsThreadId;
 
 namespace ECMemory {

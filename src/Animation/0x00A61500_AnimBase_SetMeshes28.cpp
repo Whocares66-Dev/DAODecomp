@@ -1,17 +1,10 @@
+#include "VC8VectorAccess.h"
+#include <vector>
+#include "ECBase/ECDynArray.h"
+#include "AnimBase.h"
 #include <windows.h>
 
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
-}
+
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -43,7 +36,7 @@ public:
     virtual void vf5C();
     virtual void vf60();
     virtual void vf64();
-    virtual void vf68(int arg, std::vector<void*>* list);
+    virtual void vf68(int arg, ECBase::ECDynArray<unsigned int>* list);
     virtual void vf6C();
     virtual void vf70();
     virtual void vf74();
@@ -68,41 +61,37 @@ public:
     int value28;
 };
 
-class AnimBase {
-public:
-    static bool __stdcall SetMeshes28(void* model, int value);
-};
 
 // FUNCTION: 0x00A61500
-bool __stdcall AnimBase::SetMeshes28(void* model, int value)
+bool AnimBase::SetMeshes28(void* model, int value)
 {
     bool found = false;
     if (model != 0) {
-        std::vector<void*> list(0);
+        ECBase::ECDynArray<unsigned int> list(0);
         AnimModel* m = (AnimModel*)model;
         m->vf68(1, &list);
         unsigned int flags = m->vfA4();
         bool all = ((flags >> 16) & 1) != 0;
-        void** base;
-        if (list.first != 0 && (list.first == 0 ? 0 : (int)(list.last - list.first)) != 0) {
-            base = list.first;
-            if (list.first > list.last) {
+        unsigned int* base;
+        if (VC8VectorFirst(list) != 0 && (VC8VectorFirst(list) == 0 ? 0 : (int)(VC8VectorLast(list) - VC8VectorFirst(list))) != 0) {
+            base = VC8VectorFirst(list);
+            if (VC8VectorFirst(list) > VC8VectorLast(list)) {
                 _invalid_parameter_noinfo();
             }
-            if (base >= list.last) {
+            if (base >= VC8VectorLast(list)) {
                 _invalid_parameter_noinfo();
             }
         } else {
             base = 0;
         }
         unsigned int count;
-        if (list.first == 0) {
+        if (VC8VectorFirst(list) == 0) {
             count = 0;
         } else {
-            count = list.last - list.first;
+            count = VC8VectorLast(list) - VC8VectorFirst(list);
         }
         for (unsigned int i = 0; i < count; ++i) {
-            MeshNode* node = (MeshNode*)base[i];
+            MeshNode* node = (MeshNode*)(base[i]);
             if (all || (node->flags24 & 0x4000)) {
                 node->value28 = value;
                 found = true;

@@ -1,20 +1,14 @@
 // Candidate for 0x00AD94D0 AnimBaseWield_WeaponTrails_NodeList_atexit. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace std {
-template<class T>
-struct vector {
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include <vector>
+template<> __declspec(noinline) void std::vector<void*>::_Tidy();
+#include "AnimBaseWield.h"
 
-class AnimBaseWield {
-public:
-    static void SetWeaponTrailsEnabled(bool enabled);
-};
 
-void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled) {
+
+bool AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
+{
     static std::vector<void*> s_nodeList;
 }
 

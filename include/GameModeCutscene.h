@@ -42,7 +42,7 @@ public:
     void ClearSubtitle(ECBase::ECString* text);  // 0x006920B0
     GameModeCutscene(const GameModeCutscene& other);  // 0x00692340
     GameModeCutscene(int arg1, void* camera);  // 0x00692840
-    bool HandleMessage_SkipCutsceneMessage(const ::SkipCutsceneMessage& message);  // 0x00691D60
+    bool HandleMessage_SkipCutsceneMessage(void* m);   // body uses the raw parameter  // 0x00691D60
     int HasActor(unsigned int objectId);  // 0x00691EE0
     void MarkFinished();  // 0x00691F40
     void RegisterHandler_SkipCutsceneMessage();  // 0x00692720

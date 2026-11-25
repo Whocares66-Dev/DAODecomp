@@ -31,7 +31,7 @@ public:
     void SwapTreesIfOutOfOrder(ECBase::ECString* a, ECBase::ECString* b);        // 0x00A5E090
     int FindTreeIndex(const ECBase::ECString& name);                             // 0x00A5E150
     bool SetWeightById(unsigned int animId, float weight, float blendTime, void* extra);  // 0x00A5C840
-    bool SetBlendCurveById(unsigned int animId, void* curve, int fadeIn, void* extra);    // 0x00A5C8A0
+    bool SetBlendCurveById(unsigned int animId, void* curve, bool fadeIn, void* extra);    // 0x00A5C8A0
     bool SetAnimationTimeById(int animId, float time);                           // 0x00A5C980
     ClipEventsEntry* FindNodeByAnimationId(unsigned int animId);                 // 0x00A5E500
     int GetNodeLengthById(unsigned int animId);                                  // 0x00A5F7A0
@@ -85,10 +85,10 @@ public:
     void SetAnimationPaused(unsigned char paused);                               // 0x00A5D820
     void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, void* name, void* treeName, bool startRootMotion);  // 0x00A5FCC0
     void SetCurrentAnimationByName(void* name, float speed, float blend, float startOffset, void* treeName, bool startRootMotion);        // 0x00A60220
-    static bool __stdcall SetMeshes28(void* model, int value);                   // 0x00A61500
+    bool SetMeshes28(void* model, int value);                                  // 0x00A61500
     void SetNextAnimationIfNotLooping(unsigned int animId);                      // 0x00A5F480
     void SetOwnerLodLevel(int level);                                            // 0x00A5D640
-    void SetRequestedLods(unsigned int mask, int arg);                           // 0x00A5CA60
+    void SetRequestedLods(unsigned int mask, bool arg);                           // 0x00A5CA60
     void SetRootBlendCurveById(int animId, void* curve, bool fadeIn);            // 0x00A5F300
     void SetRootWeightById(int animId, float weight, float blend);               // 0x00A5F2A0
     void SetUnavailableLevels(unsigned int levels);                              // 0x00A5CAE0

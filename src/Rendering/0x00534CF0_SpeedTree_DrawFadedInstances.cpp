@@ -55,7 +55,7 @@ public:
 };
 
 extern Vec3 g_speedTreeCameraPosition;
-namespace ECBase { template<class T> class ECDynArray { public: void Clear(bool freeMemory); }; }
+
 extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance*> g_fadedTreeInstances;
 
 using GraphicsStructures::SpeedTreeInstance;

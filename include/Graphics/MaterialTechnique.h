@@ -1,6 +1,7 @@
 #pragma once
 #include "Graphics/VertexStreamMask.h"
 #include "Graphics/IMemoryFootprint.h"
+#include "ResourceHandle.h"
 #include <windows.h>
 #include <xutility>
 #include "ECBase/ECDynArray.h"
@@ -16,6 +17,9 @@ struct TechniquePassState {
 };
 class MaterialPass : public IMemoryFootprint { public:
  virtual void GetMemoryFootprint(int*, int*); virtual bool Load(); virtual void Apply(); virtual bool Validate(); virtual void Rebind(); virtual void ApplyParameter(); virtual bool vf1C();
+ ResourceHandle* GetStateBlockRef();  // 0x00503950
+ void* FindStateBlockEntry(int state);
+ void SetStateOverride(void*);  // 0x005060B0
  VertexStreamMask* GetVertexStreamMask(); void VisitShaders(void*);
  // what the material builder calls (MaterialPassTemp::BuildPass 0x0050AF10, MaterialTechniqueTemp::Build 0x0050BC10)
  MaterialPass();                                                     // the builder allocates 0x114 bytes for it

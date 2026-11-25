@@ -9,7 +9,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, ExitToStartMenuMessage, &GameModeCharGen::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GameModeCharGen::*Callback)(const ExitToStartMenuMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeCharGen::HandleMessage_ExitToStartMenuMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
 }
 
 // FUNCTION: 0x007197F0

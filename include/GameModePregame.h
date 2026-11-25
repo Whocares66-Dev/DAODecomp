@@ -32,8 +32,8 @@ public:
     virtual int IsInterruptible();  // override slot 12, 0x004137C0
     GameModePregame(const GameModePregame& other);  // 0x0064D450
     GameModePregame(void* a, void* b);  // 0x0064D520
-    bool HandleMessage_RefreshCreditEntriesMessage(const ::RefreshCreditEntriesMessage& message);  // 0x0064D7A0
-    bool HandleMessage_ShowCreditsMessage(const ::ShowCreditsMessage& message);  // 0x0064D050
+    bool HandleMessage_RefreshCreditEntriesMessage(const struct RefreshCreditEntriesMessage& msg);   // body uses the raw parameter  // 0x0064D7A0
+    bool HandleMessage_ShowCreditsMessage(ShowCreditsData* msg);   // body uses the raw parameter  // 0x0064D050
     void RegisterHandler_RefreshCreditEntriesMessage();  // 0x0064DAA0
     void RegisterHandler_ShowCreditsMessage();  // 0x0064D0F0
     static void * __cdecl MakeCreditsFileName(void*out, void*name);  // 0x0064CD70

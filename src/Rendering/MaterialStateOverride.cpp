@@ -1,4 +1,9 @@
-#include "../../include/Graphics/MaterialStateOverride.h"
+#include "Graphics/MaterialState.h"
+#include "Graphics/MaterialStateOverride.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
+
 
 // From src/Rendering/0x004F25B0_Graphics_MaterialStateOverride_IsIdle.cpp
 // FUNCTION: 0x004F25B0
@@ -14,7 +19,7 @@ void Graphics::MaterialStateOverride::End()
     mode = 6;
     dirty = 0;
     if (opacityValue == 0) {
-        static std::wstring s_opacityMultiplierName(L"mml_fOpacityMultiplier");
+        static ECBase::ECString s_opacityMultiplierName(L"mml_fOpacityMultiplier");
         opacityValue = instance->GetFloatParameter(&s_opacityMultiplierName);
     }
     if (opacityValue != 0) {
@@ -24,16 +29,16 @@ void Graphics::MaterialStateOverride::End()
 
 // From src/Rendering/0x004F32A0_Graphics_MaterialStateOverride_ApplyToPass.cpp
 // FUNCTION: 0x004F32A0
-void Graphics::MaterialStateOverride::ApplyToPass(PassEntry* entry)
+void Graphics::MaterialStateOverride::ApplyToPass(PassBinding* entry)
 {
     unsigned count = states.size();
-    DeviceStatePair* p = states.data();
+    DeviceStatePair* p = states.Begin();
     for (unsigned i = 0; i < count; ++i) {
-        DeviceStatePair* d = entry->state.GetDword_0x0()->FindDeviceState(p[i].first);
+        DeviceStatePair* d = ((MaterialState*)entry->states.GetDword_0x0())->FindDeviceState(p[i].first);
         if (d) {
             d->second = p[i].second;
         } else {
-            entry->state.GetDword_0x0()->AddDeviceStatePair(&p[i]);
+            ((MaterialState*)entry->states.GetDword_0x0())->AddDeviceStatePair(&p[i]);
         }
     }
 }
@@ -52,7 +57,7 @@ void Graphics::MaterialStateOverride::AddState(int state, int value)
     std::pair<int,int> p;
     p.first = state;
     p.second = value;
-    ((Core::Core*)&states)->push_back(p);
+    states.push_back(p);
     builtForTechnique = 0;
 }
 
@@ -61,7 +66,7 @@ void Graphics::MaterialStateOverride::AddState(int state, int value)
 void Graphics::MaterialStateOverride::SetOpacity(float opacity)
 {
     if (opacityValue == 0) {
-        static std::wstring s_opacityMultiplierName(L"mml_fOpacityMultiplier");
+        static ECBase::ECString s_opacityMultiplierName(L"mml_fOpacityMultiplier");
         opacityValue = instance->GetFloatParameter(&s_opacityMultiplierName);
         if (opacityValue == 0) {
             instance->SetFloatParameter(&s_opacityMultiplierName, &opacity, false);
@@ -76,7 +81,7 @@ void Graphics::MaterialStateOverride::SetOpacity(float opacity)
 // FUNCTION: 0x004F44A0
 void Graphics::MaterialStateOverride::ClearStates()
 {
-    ((Core::Core*)&states)->VectorClear<std::pair<int,int> >(0);
+    states.Clear(false);
     builtForTechnique = 0;
 }
 
@@ -102,18 +107,14 @@ Graphics::MaterialStateOverride::MaterialStateOverride()
 void Graphics::MaterialStateOverride::Rebuild()
 {
     if (instance && StatesSize()) {
-        MaterialSemantic* sem = (MaterialSemantic*)((SmartData::Attribute*)instance)->Get();
+        MaterialSemantic* sem = instance->GetSemantic();
         builtForTechnique = sem;
         if (sem) {
-            MaterialTechnique* tech = sem->GetTechnique();
-            std::vector<MaterialPass*>* list = tech->GetPasses();
-            unsigned int count;
-            if (list->first == 0) {
-                count = 0;
-            } else {
-                count = ((int)list->last - (int)list->first) >> 2;
-            }
-            MaterialPass** pv = list->begin();
+            MaterialTechnique* tech = (MaterialTechnique*)sem->GetTechnique();
+            std::vector<MaterialPass*>* list = tech->vf0C();
+            unsigned int count = list->size();
+            typedef MaterialPass** (std::vector<MaterialPass*>::*FirstFn)();
+            MaterialPass** pv = (list->*reinterpret_cast<FirstFn>(static_cast<std::vector<MaterialPass*>::iterator (std::vector<MaterialPass*>::*)()>(&std::vector<MaterialPass*>::begin)))();
             if (count > 1) {
                 count = 1;
             }
@@ -122,13 +123,13 @@ void Graphics::MaterialStateOverride::Rebuild()
             pb->Resize(count);
             {
                 for (unsigned int i = 0; i < count; i = i + 1) {
-                    PassEntry* e = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
-                    e->pass = pv[i];
-                    StateBlockRef* r = pv[i]->GetStateBlockRef();
-                    if (r->count != 0) {
-                        PassEntry* e2 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
-                        r->GetDword_0x0()->Clone(&e2->state);
-                        PassEntry* e3 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
+                    PassBinding* e = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
+                    e->pass = (int)pv[i];
+                    ResourceHandle* r = pv[i]->GetStateBlockRef();
+                    if ((int)r->target != 0) {
+                        PassBinding* e2 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
+                        ((MaterialState*)r->GetDword_0x0())->Clone(&e2->states);
+                        PassBinding* e3 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
                         ApplyToPass(e3);
                     }
                 }
@@ -142,7 +143,7 @@ void Graphics::MaterialStateOverride::Rebuild()
 void Graphics::MaterialStateOverride::Apply()
 {
     if (instance != 0 && dirty != 0) {
-        if (builtForTechnique != ((SmartData::Attribute*)instance)->Get()) {
+        if (builtForTechnique != instance->GetSemantic()) {
             Rebuild();
             if (builtForTechnique == 0) {
                 return;

@@ -2,16 +2,11 @@
 #include "../../include/Graphics/MaterialStateManager.h"
 
 #include <utility>
+#include "Stub.h"
 
 extern "C" void* memset(void* dst, int value, unsigned int count);
 
-class Stub {
-public:
-    Stub* GetDword_0x0();
-    unsigned GetDword_0x4C();
 
-ECBase::ECString* GetAddress_0x8();
-};
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -115,7 +110,7 @@ void Graphics::MaterialStateManager::BeginState(void* state)
     void* t;
     void* u;
     if (sp1c.target != 0) {
-        if (((Stub*)state)->GetDword_0x0()->GetDword_0x4C() == ((Stub*)&sp1c)->GetDword_0x0()->GetDword_0x4C()) {
+        if (((MaterialState*)((Stub*)state)->GetDword_0x0())->GetDword_0x4C() == ((MaterialState*)((Stub*)&sp1c)->GetDword_0x0())->GetDword_0x4C()) {
             if (unk24 == *(unsigned short*)((char*)((Stub*)state)->GetDword_0x0() + 0x50)) {
                 return;
             }
@@ -218,7 +213,7 @@ void Graphics::MaterialStateManager::ApplyState(void* state)
     unk28 = (int)driver;
 
     if (unk5F0 != 0) {
-        ((General::SafePointer*)&sp1c)->Assign(0);
+        sp1c = 0;
         unk24 = -1;
     }
 
@@ -298,7 +293,7 @@ static __forceinline int StateArraySize(ECBase::ECDynArray<Multithreading::Synch
 void Graphics::MaterialStateManager::Shutdown()
 {
     if (sp14.target != 0) {
-        ((General::SafePointer*)&sp14)->Assign(0);
+        sp14 = 0;
     }
     int n = StateArraySize(&IMemoryFootprint_data);
     _ReadWriteBarrier();
@@ -338,7 +333,7 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
     for (unsigned i = 0; i < count; ++i) {
         Multithreading::SynchSafePointer<MaterialState>* e = IMemoryFootprint_data.GetOrDefault(i);
         if (e->target != 0) {
-            if (((Stub*)e)->GetDword_0x0()->GetAddress_0x8()->operator==(*name)) {
+            if (((ECBase::ECString*)((Stub*)((Stub*)e)->GetDword_0x0())->GetAddress_0x8())->operator==(*name)) {
                 Multithreading::SynchSafePointer<MaterialState> p(*e);
                 p.MakeStrong();
                 return p;

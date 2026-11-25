@@ -1,31 +1,16 @@
 #include <map>
-// The state header carries lightweight standard-library declarations and an
-// unrelated client view of this class; keep those views separate from <map>.
-#define wstring MaterialStateString
-#define MaterialObjectInstance MaterialStateInstanceClient
 #include "Graphics/MaterialStateOverride.h"
-#undef MaterialObjectInstance
-#undef wstring
+#include "Graphics/MaterialSemantic.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "ResourceHandle.h"
 #define ResourceHandle TextureResourceHandle
 #include "Graphics/TextureParameterMap.h"
 #undef ResourceHandle
 
-namespace Graphics { class MaterialParameterBlock; }
-namespace std {
-template<class T> inline vector<T>::~vector() throw() { _Tidy(); }
-template<> struct vector<Graphics::MaterialParameterBlock*> {
-    int unk0;
-    Graphics::MaterialParameterBlock** first;
-    Graphics::MaterialParameterBlock** last;
-    Graphics::MaterialParameterBlock** end;
-    static Graphics::MaterialParameterBlock* s_default;
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    unsigned size() const { return first ? static_cast<unsigned>(last - first) : 0; }
-};
-}
+namespace Graphics { class MaterialParameterBlock; class MaterialPass; }
+#include "ECBase/ECDynArray.h"
+template<> __declspec(nothrow) void std::vector<Graphics::MaterialParameterBlock*>::_Tidy();  // 0x0046C760 (folded with vector<void*>), out of line in the exe
+template<> inline ECBase::ECDynArray<Graphics::MaterialParameterBlock*>::~ECDynArray() {}  // the exe calls vector::_Tidy itself
 struct InstanceHandle : ResourceHandle {
     ~InstanceHandle() { reinterpret_cast<Multithreading::SynchSafePointer<int>*>(this)->Release(); }
 };
@@ -37,6 +22,8 @@ struct MaterialRangeEntry {
     unsigned startRegister;
     unsigned count;
 };
+
+template<> __declspec(nothrow) void std::vector<MaterialRangeEntry>::_Tidy();  // out of line in the exe
 
 template<class K, class V> struct ProviderMap : std::map<K, V> {
     unsigned defaultKey;
@@ -65,7 +52,7 @@ public:
     MaterialSemantic* semantic;
     bool flag10;
     int pad14[6];
-    std::vector<MaterialParameterBlock*> passBlocks;
+    ECBase::ECDynArray<MaterialParameterBlock*> passBlocks;
     MaterialSemantic* sem3c;
     int unk40;
     MaterialObjectInstance* inst44;
@@ -82,20 +69,19 @@ public:
 // FUNCTION: 0x004F5220
 Graphics::MaterialObjectInstance::~MaterialObjectInstance()
 {
-    std::vector<MaterialParameterBlock*>* blocks = &passBlocks;
+    ECBase::ECDynArray<MaterialParameterBlock*>* blocks = &passBlocks;
     int count;
-    if (blocks->first == 0)
+    if (blocks->RawFirst() == 0)
         count = 0;
     else
-        count = blocks->last - blocks->first;
-
+        count = blocks->RawLast() - blocks->RawFirst();
     for (unsigned i = 0; i < static_cast<unsigned>(count); ++i) {
-        unsigned bound = passBlocks.size();
-        MaterialParameterBlock** slot = blocks->first;
+        unsigned bound = passBlocks.InlineSize();
+        MaterialParameterBlock** slot = blocks->RawFirst();
         if (i < bound)
             slot += i;
         else
-            slot = &std::vector<MaterialParameterBlock*>::s_default;
+            slot = &ECBase::ECDynArray<MaterialParameterBlock*>::s_default;
         delete *slot;
     }
     ++s_constructDestructCount;

@@ -1,3 +1,6 @@
+#include "AnimModelLods.h"
+#include "AnimBase.h"
+#include "AnimBaseWield.h"
 class AnimModel {
 public:
     virtual void unk00();
@@ -71,35 +74,8 @@ public:
     virtual void SetColorAlpha(const float* alpha);
 };
 
-class AnimModelLods {
-public:
-    void* unk0;
-    AnimModel* currentModel;
-};
 
-class AnimBase {
-public:
-    virtual ~AnimBase();
-    virtual void AddToScene(void* scene);
-    virtual void RemoveFromScene();
-    virtual bool SetHeraldryMap(unsigned char index, void* texture);
-    virtual bool SetTintMask(void* meshName, void* texture);
-    virtual bool ApplyMaterialOverrides(void* overrides);
-    virtual bool AddModelByName(void* name, int flag);
-    virtual void Unload();
-    virtual void SetOpacity(float a, int b);
-    virtual void SetTintColor();
-    virtual void SetColorAlpha(float a);
-    char pad0[0x10];
-    void* sceneInstance;
-};
 
-class AnimBaseWield : public AnimBase {
-public:
-    char pad1[0x230 - sizeof(AnimBase)];
-    AnimModelLods* weaponLods[2];
-    void SetColorAlpha(float a);
-};
 
 // FUNCTION: 0x00A67080
 void AnimBaseWield::SetColorAlpha(float a)
@@ -108,7 +84,7 @@ void AnimBaseWield::SetColorAlpha(float a)
     int i = 2;
     do {
         if (*p != 0) {
-            AnimModel* m = (*p)->currentModel;
+            AnimModel* m = (AnimModel *)((*p)->currentModel);
             if (m != 0) {
                 m->SetColorAlpha(&a);
             }

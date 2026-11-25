@@ -1,5 +1,6 @@
 // Candidate for 0x00A63020 MovementController::~MovementController. Check: python tools/daocheck.py <this file>
 
+#include "MovementController.h"
 #include "MovementParameters.h"  // verified class header (tools/adopt.py)
 #include "MovementAnimController.h"  // verified class header (tools/adopt.py)
 // Isolate helper declarations duplicated by the verified path header.
@@ -12,18 +13,6 @@ namespace ECMemory {
 
 
 
-class MovementController {
-public:
-    virtual ~MovementController();
-    char pad0[0xc];
-    MovementPath* path;
-    MovementPath* primaryPath;
-    MovementPath* alternatePath;
-    bool alternateInUse;
-    char pad1[0x20 - 0x1d];
-    MovementParameters parameters;
-    MovementAnimController* animationController;
-};
 
 // FUNCTION: 0x00A63020
 MovementController::~MovementController()

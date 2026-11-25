@@ -796,6 +796,11 @@ def _absorb(rel, dry, keep_dir, extra, redef, pre=None, force=False):
         tu = clang_parse(ntmp, path.parent)
         if tu is not None:
             items, cursors = scan_clang(tu, ntmp.resolve(), text)
+            # a class the real headers (already included) define again is no definition to clang: the text scan sees it
+            rx = scan(text)
+            have = {(c[1], c[5]) for c in flatten(items)}
+            if any((c[1], c[5]) not in have for c in flatten(rx)):
+                items = rx
     spans, classes = plan(text, items, extra)
     if not spans:
         return 'skipped', 'no private copy of a class with a real header'
@@ -987,10 +992,14 @@ def main():
         files = files[:a.limit]
 
     def one(f):
-        try:
-            return f, absorb(f, a.dry_run, a.keep_dir, a.force)
-        except Exception as e:  # noqa
-            return f, ('error', repr(e))
+        err = ''
+        for attempt in range(2):  # one retry on an unexpected exception
+            try:
+                return f, absorb(f, a.dry_run, a.keep_dir, a.force)
+            except Exception as e:  # noqa
+                import traceback
+                err = repr(e) + ' @ ' + ' | '.join(l.strip() for l in traceback.format_exc().splitlines()[-6:-1])
+        return f, ('error', err)
     with ThreadPoolExecutor(a.jobs) as ex:
         res = dict(ex.map(one, files))
     for f, (st, why) in res.items():

@@ -4,35 +4,15 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Graphics/MaterialSamplerState.h"
+#include "Graphics/MaterialState.h"
 #include <utility>
 #include <limits.h>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-namespace Graphics { class MaterialState; class GraphicsDriver; }
-namespace General {
-struct SafePointer { void* raw; void* Assign(void* target); };
-}
+namespace Graphics { class GraphicsDriver; }
 #include "Multithreading/SynchSafePointer.h"
 namespace Graphics {
-struct DeviceStatePair { int first, second; };
 class MaterialShader;
-class MaterialState {
-public:
-    DeviceStatePair* FindDeviceState(int state);
-    int pad0[0x12];
-    void* driver;
-    int unk4C;
-    unsigned short unk50;
-    unsigned short pad52;
-    Multithreading::SynchSafePointer<MaterialShader> safePtr;
-    int stateData;
-    void CreateDeviceStates(void* material);
-    bool SetMaterialObject(void* safePointer);
-    ECBase::ECDynArray<MaterialSamplerState>& GetAddress_0x38();
-    ECBase::ECDynArray<MaterialSamplerState>* FUN_00423DF0();
-    int GetDword_0x4C();
-    bool IsValid();
-};
 class MaterialStateManager : public IMemoryFootprint {
 public:
     virtual ~MaterialStateManager();
