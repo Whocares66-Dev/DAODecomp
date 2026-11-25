@@ -1,25 +1,10 @@
-#include "Math/Vector4f.h"
-namespace Math {
-
-class Vector3f {
-public:
-    float x;
-    float y;
-    float z;
-};
-}
-
-class CCObject {
-public:
-    int pad0[0x48];
-    Math::Vector4f position;
-    void GetStrikePoint(Math::Vector3f* __restrict out, int unused);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0069A090
-void CCObject::GetStrikePoint(Math::Vector3f* __restrict out, int unused)
+Math::Vector4f* CCObject::GetStrikePoint(Math::Vector4f* __restrict out, int unused)
 {
     out->x = position.x;
     out->y = position.y;
     out->z = position.z;
+    return out;
 }

@@ -1,7 +1,5 @@
 // The verified entry header supplies its own std::wstring layout.
-#define wstring stl_wstring
 #include <xtree>
-#undef wstring
 #include "QuickslotEntry.h"  // verified class header (tools/adopt.py)
 
 namespace std {

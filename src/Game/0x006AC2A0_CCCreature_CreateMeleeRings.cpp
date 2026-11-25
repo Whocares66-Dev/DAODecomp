@@ -1,77 +1,20 @@
 // Candidate for 0x006AC2A0 CCCreature::CreateMeleeRings.
 
+#include "CCCreature.h"
 #include "MeleeRing.h"  // verified class header (tools/adopt.py)
 #include "MeleeRings.h"
-class C2DASource;
-class CAppearance;
-class CRules;
-class GdaStore;
-class Stub;
-
 #include "CAppearance.h"
 
 
 #include "Stub.h"
 
 #include "CRules.h"
-extern CRules* g_rules;
+extern CRules* g_rules;  // 0x00C1D090 (no header declares it)
 
 
 
 
 
-class CCCreature {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
-    virtual void vf27();
-    virtual void vf28();
-    virtual void vf29();
-    virtual void vf30();
-    virtual void vf31();
-    virtual void vf32();
-    virtual void vf33();
-    virtual void vf34();
-    virtual void vf35();
-    virtual void vf36();
-    virtual void vf37();
-    virtual void vf38();
-    virtual float PersonalSpace();  // slot 39 (+0x9C)
-
-    int pad0[(0x7B0 - 4) / 4];
-    CAppearance* appearance;        // 0x7B0
-    int pad1[(0xB44 - 0x7B4) / 4];
-    MeleeRings meleeRings;          // 0xB44
-
-    static const double s_bodyRadiusScale;
-    void CreateMeleeRings();
-    void UpdateMeleeRingCentre(int ringIndex);
-};
 
 // FUNCTION: 0x006AC2A0
 void CCCreature::CreateMeleeRings()
@@ -98,7 +41,7 @@ void CCCreature::CreateMeleeRings()
     double old = f18;
     if (lo < old) f18 = old; else f18 = lo;
     f18 = f18 < s_meleeRingOffsetLimit ? (lo < old ? old : lo) : s_meleeRingOffsetLimit;
-    f18 = (volatile float&)f18 * s_bodyRadiusScale;
+    f18 = (volatile float&)f18 * 0.6000000238418579;  // 0x00B0F500 CCCreature::s_bodyRadiusScale
     i = 0;
 
     MeleeRing* r = reinterpret_cast<MeleeRing*>(rings->At(0));

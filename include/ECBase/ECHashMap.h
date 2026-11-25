@@ -5,6 +5,11 @@ template<class K, class V, class P = ECHashParams<K> > class ECHashMap : public 
 public:
     ECHashMap(const K& key = K(), const V& value = V()) : defaultKey(key), defaultValue(value) {}
     typedef stdext::hash_map<K, V, P> Base;
+    // user-defined: copies only the hash_map and never the defaults at +0x28/+0x2C. Its callers
+    // (Attribute<ECHashMap<unsigned int, IAttribute*> >::Attribute 0x005C5C20 / 0x00895130, SetFromText 0x00413590)
+    // call the out-of-line _Hash copy constructor (0x0040D6E0: list +4, bucket vector +0x14, then _Copy 0x0040ABF0)
+    // and write nothing after it.
+    ECHashMap(const ECHashMap& other) : Base(other) {}
     using Base::erase;
     typedef typename Base::iterator Iterator;
     typedef std::pair<Iterator, bool> Cursor;

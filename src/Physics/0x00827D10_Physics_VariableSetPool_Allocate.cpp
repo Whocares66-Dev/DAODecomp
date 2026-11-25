@@ -1,73 +1,31 @@
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-struct NxMat34;
-
-namespace Multithreading {
-
-
-
-}
-
-namespace Physics {
-template<class T> class PhysicsNxActorVariableSet;
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T>
-class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    int unkC;
-    static T s_default;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T* At(unsigned int index);
-    T* Get(unsigned int i) {
-        if (i < size()) return &(*this)[i];
-        return &s_default;
-    }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-};
-}
-
-namespace Physics {
-class VariableSetPool {
-public:
-    typedef PhysicsNxActorVariableSet<NxMat34>* Elem;
-    int pad0[4];
-    ECBase::ECDynArray<Elem> unk10;
-    unsigned int unk20;
-    Multithreading::Mutex mutex24;
-    bool Grow(unsigned int count);
-    void* Allocate();
-};
-}
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+#include <NxPhysics.h>
+#include "Physics/VariableSetPool.h"
+#include "Physics/PhysicsNxActorVariableSet.h"
+#include "Multithreading/ScopedLock.h"
 
 // FUNCTION: 0x00827D10
-void* Physics::VariableSetPool::Allocate()
+template<> Physics::PhysicsNxActorVariableSet<NxMat34>* Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Allocate()
 {
-    Elem result = 0;
-    Multithreading::ScopedLock lock(&mutex24, false);
+    PhysicsNxActorVariableSet<NxMat34>* result = 0;
+    Multithreading::ScopedLock lock(&mutex, false);
     if (lock.Lock(-1)) {
-        unsigned int count = unk10.size();
-        unsigned int idx = unk20;
-        if (idx < count) {
-            unk20 = idx + 1;
-            result = *unk10.Get(idx);
+        unsigned int size = items.InlineSize();
+        unsigned int idx = count;
+        if (idx < size) {
+            count = idx + 1;
+            result = items[idx];
         } else {
-            if (count <= 1) {
-                count = 1;
+            if (size <= 1) {
+                size = 1;
             }
-            if (Grow(count)) {
-                idx = unk20;
-                unk20 = idx + 1;
-                result = *unk10.At(idx);
+            if (Grow(size)) {
+                idx = count;
+                count = idx + 1;
+                result = *(PhysicsNxActorVariableSet<NxMat34>**)items.At(idx);
             }
         }
         lock.Unlock();

@@ -4,6 +4,7 @@
 
 #include "TwoDimArrayCache/Entry.h"
 #include <xstring>
+#include "ECBase/ECString.h"
 
 class AppearanceCache : public TwoDimArrayCache {
 public:
@@ -20,7 +21,7 @@ public:
         std::wstring s0C;  // +0xC own, 3 files
         std::wstring s28;  // +0x28 own, 3 files
         std::wstring s44;  // +0x44 own, 3 files
-        std::wstring s60;  // +0x60 own, 3 files
+        ECBase::ECString s60;  // +0x60 (CCCreature::GetSyncTreeName 0x006A51C0 copies it with ECString::operator= 0x004C2AB0)
         std::wstring s7C;  // +0x7C own, 3 files
         Byte0 flag98;  // +0x98 own, 2 files [width from tsv]
         Int0 i9C;  // +0x9C own, 2 files [width from tsv]

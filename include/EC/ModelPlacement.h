@@ -8,9 +8,7 @@ namespace Gff4 { class StructReader; }
 #include "Math/VectorUA4f.h"
 
 namespace stdext { template<class K,class V> class hash_map { public: void* _Copy(void*); }; }
-namespace Gff4 {
-class ListReader { public: StructReader GetStructElement(unsigned int); unsigned int* dataPtr; int pad[3]; };
-}
+#include "Gff4/ListReader.h"
 
 namespace EC {
 struct Block24 {

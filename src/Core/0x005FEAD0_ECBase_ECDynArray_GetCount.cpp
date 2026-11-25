@@ -1,24 +1,8 @@
-namespace CSAreaList {
-struct Entry {
-    int pad[18];
-};
-}
+#include "CSAreaList.h"
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    unsigned int GetCount();
-    char pad0[0xb8];
-    int unkB8;
-    int unkBC;
-};
-}
-
+// The address library: CSAreaList::GetEntryCount (the entries' words at +0xB8/+0xBC of the area list).
 // FUNCTION: 0x005FEAD0
-unsigned int ECBase::ECDynArray<CSAreaList::Entry>::GetCount()
+unsigned CSAreaList::GetEntryCount()
 {
-    if (unkB8 == 0) {
-        return 0;
-    }
-    return (unkBC - unkB8) / 0x48;
+    return entries.InlineSize();
 }

@@ -1,28 +1,11 @@
 #include <windows.h>
+#include "CResRef.h"
 #include <math.h>
 #include <xmmintrin.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[10];
-    int size;
-    int pad2;
-    wstring();
-    ~wstring();
-};
-}
-
 namespace Math { struct __declspec(align(16)) Vector4f { float x, y, z, w; }; }
 
-#pragma pack(push, 1)
-class CResRef {
-public:
-    int pad[16]; char unk40;
-    CResRef(std::wstring* s);
-};
 
-#pragma pack(pop)
 class Stub {
 public:
     float pos[3];
@@ -75,7 +58,7 @@ public:
     virtual void vf124(); virtual void vf128(); virtual void vf12C(); virtual void vf130();
     virtual void vf134(); virtual void vf138(); virtual void vf13C(); virtual void SetActive(bool);
     void SetOrientation(const Math::Vector4f* v);
-    void SetEventScript(std::wstring* name);
+    void SetEventScript(ECBase::ECString* name);
     SmartData::Attribute attr;
 };
 
@@ -92,9 +75,9 @@ public:
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPopResource(std::wstring* out);
+    int StackPopResource(ECBase::ECString* out);
     int StackPopEngineStructure(int a, Stub** out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushObject(void* value);
 };
 
@@ -114,13 +97,13 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
     int a = 0;
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)
         return -639;
-    std::wstring resource;
+    ECBase::ECString resource;
     if (g_pVirtualMachine->StackPopResource(&resource) == 0)
         return -639;
     Stub* p = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(1, &p) == 0)
         return -639;
-    std::wstring name;
+    ECBase::ECString name;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
     int active = 1;
@@ -135,7 +118,7 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
     CCArea* area = g_clientExoApp->GetControlledCreatureArea();
     if (area) {
         a = (int)(log((double)a) / log(2.0)) + 1;
-        __declspec(align(1)) CResRef ref(&resource);
+        __declspec(align(1)) CResRef ref(resource);
         Math::Vector4f pos;
         pos.x = p->pos[0];
         pos.y = p->pos[1];
@@ -148,7 +131,7 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
             ori.z = p->ori[2];
             obj->SetOrientation(&ori);
             obj->SetActive(active != 0);
-            if (name.size != 0)
+            if (name.size() != 0)
                 obj->SetEventScript(&name);
             CCCreature* c = (CCCreature*)obj->ReturnZero_10();
             if (c && c->unkB60 != 0) {

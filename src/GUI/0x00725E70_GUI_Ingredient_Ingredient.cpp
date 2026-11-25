@@ -1,4 +1,5 @@
 #include "Messages/Message.h"
+#include "CResRef.h"
 #include "ECBase/ECString.h"
 namespace Messages {
 class MessageReceiver { public: MessageReceiver(); virtual ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; };
@@ -61,7 +62,6 @@ template<class L,class S,class N> class Attribute<int,L,S,N> : public IAttribute
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner(); };
 }
-class CResRef { public: char data[65]; CResRef() {} CResRef(const ECBase::ECString&); };
 namespace ItemTemplate {
 void ReadDisplay(CResRef*,void*,void*,ECBase::ECString*,void*);
 }

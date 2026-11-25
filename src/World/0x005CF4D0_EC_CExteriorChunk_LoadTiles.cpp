@@ -1,3 +1,4 @@
+#include "CResRef.h"
 namespace std {
 
 template<class T> class vector {
@@ -7,12 +8,6 @@ public:
 }
 
 #pragma pack(push, 1)
-#include "ECBase/ECString.h"
-class CResRef {
-public:
-    CResRef(const ECBase::ECString& wstring);
-    int a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p; char q;
-};
 
 struct RefStorage { char pad1, pad2, pad3; CResRef ref; __forceinline RefStorage(const ECBase::ECString& s) : ref(s) {} };
 #pragma pack(pop)

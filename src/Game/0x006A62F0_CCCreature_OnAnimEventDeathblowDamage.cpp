@@ -1,30 +1,7 @@
-#include "SmartData/Attribute.h"
 // Candidate for 0x006A62F0 CCCreature::OnAnimEventDeathblowDamage.
-
-// Supplement the missing static helper declared in its matched source.
-// This adds no data or virtual slots to the verified class layout.
-#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "CCCreature.h"
+#include "MovementAnimController.h"
 #include "ECBase/ECString.h"
-
-
-
-class AnimEvent {
-public:
-    char pad0[0x1c];
-    const wchar_t* text;  // +0x1c
-};
-
-
-
-class CCCreature {
-public:
-    int pad0;                      // +0x00 vptr stand-in
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;    // +0x04
-    char pad1[0x70 - 0x14];
-    char effects[sizeof(SEffectsHolder)];  // +0x70 abstract base subobject storage
-    bool CanBleed();
-    void OnAnimEventDeathblowDamage(AnimEvent* event);
-};
 
 // FUNCTION: 0x006A62F0
 void CCCreature::OnAnimEventDeathblowDamage(AnimEvent* event)
@@ -34,9 +11,9 @@ void CCCreature::OnAnimEventDeathblowDamage(AnimEvent* event)
     int iVar3 = 0x3f7;
     if (event != 0)
     {
-        event = (AnimEvent*)event->text;
+        event = (AnimEvent*)event->value;  // the original reuses the parameter's register for the text
         ECBase::ECString s((const wchar_t*)event);
-        int r = reinterpret_cast<ECBase::ECString*>(&s)->WideToLongSigned();
+        int r = s.WideToLongSigned();
         if (r != 0)
             iVar3 = r;
     }
@@ -46,8 +23,8 @@ void CCCreature::OnAnimEventDeathblowDamage(AnimEvent* event)
         effect->durationType = 1;
         effect->SetInteger(0, iVar3);
         effect->duration = 0;  // duration at +0x2c
-        unsigned int id = attr4.Get();
+        unsigned int id = CGameObject_data.Get();
         CGameEffect::SetCreatorFromObjectId(effect, id);
-        reinterpret_cast<SEffectsHolder*>(effects)->AddEffect(effect);
+        AddEffect(effect);
     }
 }

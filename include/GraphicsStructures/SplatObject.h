@@ -2,6 +2,7 @@
 
 #include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/Array.h"
+#include "GraphicsStructures/Splat.h"
 
 namespace GraphicsStructures {
 class SplatObjectVertexPool;
@@ -11,7 +12,9 @@ public:
     void* materialInstance;
     void* unk4;
     SplatObjectVertexPool* vertexPool;
-    Array<int> arr;  // element type not yet known
+    // +0xC, the splats: Array<?>::SetSize 0x00540480 destroys 0x50-byte elements (sizeof Splat); ObjectNodeEmitterSprite<
+    // PhysicsSpriteParticle>::Clear 0x00552520 reads each element's +0x40 (Splat::poolSlot) through its operator[] 0x0053DD10
+    Array<Splat> arr;
     int colourMultiplier[4];
 };
 }

@@ -1,4 +1,5 @@
 #include "ScriptVariableTable.h"
+#include "CResRef.h"
 
 // best attempt, score 24 (0 = match), terra@api, from a run that did not finish (no-result: rate limited: openai usage limit: HTTP 429, wait 0.762 s)
 #include <xmmintrin.h>
@@ -20,7 +21,6 @@ public:
 };
 }
 class SaveGame { public: void GetCampaignStruct(void* outHandle); };
-class CResRef : public ResRef { public: CResRef SetFromWString(const ECBase::ECString& wstring); };
 class GroupHostility { public: void Load(void* saveReader); };
 class Journal { public: void ReadFromSave(void* save); };
 class WorldMap { public: void ReadFromSave(void* saveStruct); };
@@ -55,7 +55,7 @@ bool CCModule::ReadFromSave()
         Gff4::BlockRef saveStruct;
         g_clientExoApp->saveGame->GetCampaignStruct(&saveStruct);
         if (saveStruct.a != 0) {
-            ECBase::ECString s1(resRef.ToCString());
+            ECBase::ECString s1(((ResRef*)resRef)->ToCString());
             resRef.SetFromWString(saveStruct.GetStringById(0x42cc, &s1));
             ECBase::ECString s2(name114);
             name114 = saveStruct.GetStringById(0x42cd, &s2);

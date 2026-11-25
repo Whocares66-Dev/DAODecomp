@@ -22,7 +22,7 @@ struct TemplateText {
 int CCPlaceable::LoadTemplate(ResRef* resref, bool flag, void* tag)
 {
     CExoGFF* gff = new CExoGFF(resref, 0x7fc);
-    if (gff->field5c == 0)
+    if (gff->unk5C == 0)
     {
         delete gff;
         {

@@ -1,8 +1,5 @@
 #include "KDCreatureBranch.h"  // verified class header (tools/adopt.py)
-// Both verified headers declare IKDNode; retain the branch header's base name.
-#define IKDNode KDCreatureNodeHeaderBase
 #include "KDCreatureNode.h"  // verified class header (tools/adopt.py)
-#undef IKDNode
 
 // Slot 1 returns the node kind in the binary; the headers still declare void.
 typedef int (__thiscall *NodeKindQuery)(void*);

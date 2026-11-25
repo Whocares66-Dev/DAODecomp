@@ -1,54 +1,10 @@
+#include "CCObject.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
 
 #include "ECBase/ECString.h"
 
-class CCObjectCtl {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual bool IsActive();
-};
-
-class CCObject {
-public:
-    char pad0[0x70];
-    CCObjectCtl ctl;
-    int ForScript_IsDead();
-    unsigned char BeginConversation(int initiator, ECBase::ECString* dialog);
-};
-
 #include "CClientExoApp.h"
-
-
-
-
 
 // FUNCTION: 0x0065D9A0
 int ScriptCommand::BEGINCONVERSATION(int, int argc)
@@ -67,12 +23,12 @@ int ScriptCommand::BEGINCONVERSATION(int, int argc)
             return -639;
     }
     ECBase::ECString name(resource);
-    name = ((ECBase::ECString*)&name)->Left(name.find(0x2e, 0));
+    name = name.Left(name.find(0x2e, 0));
     if (objs[0] == objs[1])
         objs[0] = (void*)g_clientExoApp->GetControlledCreatureId();
     CCObject* obj = g_clientExoApp->GetObjectById((unsigned)objs[1]);
     if (obj != 0) {
-        if (obj->ctl.IsActive()) {
+        if ((unsigned char)obj->IsActive()) {
             if (obj->ForScript_IsDead() == 0)
                 value = obj->BeginConversation((int)objs[0], &name);
         }

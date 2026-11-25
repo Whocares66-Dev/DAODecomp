@@ -1,33 +1,16 @@
+#include "CCCreature.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#include "AnimWeightRequests.h"  // verified class header (tools/adopt.py)
-
-
+#include "AnimBase.h"
 #include "CAppearance.h"
-
-
-
-
-class CCCreature {
-public:
-    char pad0[0x154];
-    int unk154;                     // 0x154
-    char pad1[0x7B0 - 0x158];
-    CAppearance* appearance;        // 0x7B0
-    char pad2[0xB29 - 0x7B4];
-    bool combatSpeed;               // 0xB29
-
-    unsigned char GetGender();
-    void SetBodyOverlayWeightSlot1(float blend);
-};
 
 // FUNCTION: 0x006A6F60
 void CCCreature::SetBodyOverlayWeightSlot1(float blend)
 {
-    if (unk154 != 0)
+    if (animBase != 0)
     {
         float local = 0.0f;
         bool isT3 = false;
-        if (!combatSpeed)
+        if (!movementController.combatSpeed)
             isT3 = appearance->appearanceType == 3;
         if (isT3)
         {
@@ -36,6 +19,6 @@ void CCCreature::SetBodyOverlayWeightSlot1(float blend)
             else
                 local = 0.1f;
         }
-        ((AnimWeightRequests*)(unk154 + 0x208))->SetRequest(1, 1, local, -1.0f);
+        animBase->weightRequests.SetRequest(1, 1, local, -1.0f);
     }
 }

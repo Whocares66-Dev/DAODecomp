@@ -1,24 +1,10 @@
 #pragma once
 
-#include <xstring>
+#include "CResGFF.h"
 
-class CResGFF {
-public:
-    virtual ~CResGFF() {}
-    int GetStruct(void* outStruct, void* structHandle, const char* label);
-    int ReadFieldINT(void* structHandle, const char* label, int* success, int defaultValue);
-    int pad[0x15];
-    CResGFF(unsigned short resType, const std::wstring& fileType, void* name);
-    int GetList(void* outList, unsigned int* structHandle, char* label);
-    unsigned int GetListCount(void* volatile list);
-    int GetListElement(unsigned int* outStruct, unsigned int* list, unsigned int index);
-    unsigned int GetStructType(unsigned int* structHandle);
-};
-
+// No members of its own (constructor 0x0067A4C0: vftable 0x00B0D978 and CResGFF's type field at +0x58 only).
 class CResARE : public CResGFF {
 public:
     CResARE(void* arg);
     virtual ~CResARE() {}
-    int pad[0x17];
 };
-

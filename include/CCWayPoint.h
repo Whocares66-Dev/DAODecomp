@@ -8,7 +8,7 @@ public:
     virtual ~CCWayPoint();  // slot 0, 0x007C4950
     virtual int vf30();
     virtual void SaveToStruct(void* saveBlock);
-    virtual void RequestAILevelUpdate(int ignored);
+    virtual void RequestAILevelUpdate(bool current);  // 0x007C4910 (CCObject's slot 41)
     virtual int GetHealth();
     virtual void RestoreState();  /* override slot 86, not yet matched, named after CCAreaOfEffectObject::RestoreState */
     virtual void Update();

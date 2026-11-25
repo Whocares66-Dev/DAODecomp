@@ -1,13 +1,7 @@
-namespace GraphicsStructures {
-class Object {
-public:
-    char pad0[0x258];
-    int unk258;
-    int GetFlags();
-};
-}
+#include "GraphicsStructures/Object.h"
+
 // FUNCTION: 0x0054F850
-int GraphicsStructures::Object::GetFlags()
+unsigned int GraphicsStructures::Object::GetFlags()
 {
-    return unk258;
+    return flags;
 }

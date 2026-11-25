@@ -5,6 +5,9 @@ class CreatureProperties : public ECBase::ECDynArray<CreatureProperty*> {
 public:
     CreatureProperty** GetProperty(unsigned int index);
     float GetTotal(unsigned int id);
+    float GetBase(unsigned int id);      // 0x006436B0
+    float GetCurrent(unsigned int id);   // 0x006437A0
+    float GetModifier(unsigned int id);  // 0x00643890
     void RegenerateAll(int elapsed);
     void CloneDefaultProperties();
     ECBase::ECDynArray<CreatureProperty*> heroicProperties;

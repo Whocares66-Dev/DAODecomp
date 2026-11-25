@@ -1,38 +1,12 @@
-// Candidate for 0x009442C0 FUN_009442C0. Check: python tools/daocheck.py <this file>
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxText.h"
 
-#include "GFxResource.h"  // verified class header (tools/adopt.py)
-extern "C" void _ReadBarrier();
-#pragma intrinsic(_ReadBarrier)
-
-class GMatrix2D
-{
-public:
-    float M[2][3];
-    void SetIdentity() throw();
-};
-
-class __declspec(novtable) GFxStaticTextCharacterDef : public GFxResource
-{
-public:
-    static int vftable;
-    GFxStaticTextCharacterDef();
-    int unkC;
-    int pad10[4];
-    GMatrix2D mat20;
-    int unk38;
-    int unk3C;
-    int unk40;
-    unsigned char unk44;
-};
-
+// Constructs an empty static text definition with an identity matrix.
 // FUNCTION: 0x009442C0
 GFxStaticTextCharacterDef::GFxStaticTextCharacterDef()
+    : Flags(0)
 {
-    unkC = 0x40000;
-    *(volatile int *)this = (int)&GFxStaticTextCharacterDef::vftable;
-    mat20.SetIdentity();
-    unk38 = 0;
-    unk3C = 0;
-    unk40 = 0;
-    unk44 = 0;
 }
+
+// The bounds slot is emitted with the vftable stored by the constructor above.
+// FUNCTION: 0x00944310 GFxStaticTextCharacterDef::GetBoundsLocal

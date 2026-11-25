@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include "GRefCountBase.h"
 #include "GRefCountImpl.h"
 #include <windows.h>
@@ -6,24 +7,9 @@
 #include "GRenderer.h"
 #include "GImageInfo.h"  // verified class header (tools/adopt.py)
 
-namespace std { class string { public:
-    int unk0;
-    union { char buf[16]; char* ptr; };
-    unsigned size;
-    unsigned cap;
-    ~string() { if (cap >= 16) ::operator delete(ptr); cap = 15; size = 0; buf[0] = 0; }
-    const char* c_str() const { return cap >= 16 ? ptr : buf; }
-}; }
 
-namespace std {
-class wstring {
-public:
-    char pad[0x1c];
-    wstring();
-    ~wstring();
-    string FUN_004C3AE0();
-};
-}
+
+
 
 namespace Graphics { class Texture; }
 namespace Multithreading {
@@ -147,23 +133,22 @@ public:
 };
 }
 
-namespace ECBase { namespace ECString { void __cdecl Format(void* dest, const wchar_t* fmt, ...); } }
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 class GuiMovie {
 public:
     char pad0[0x1c];
     GFxMovieRoot* movieView;
-    Multithreading::SynchSafePointer<Graphics::Texture> BindRenderTargetImage( std::wstring* imageName, int width, int height);
+    Multithreading::SynchSafePointer<Graphics::Texture> BindRenderTargetImage( ECBase::ECString* imageName, int width, int height);
 };
 
 // FUNCTION: 0x0051A5D0
-Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetImage( std::wstring* imageName, int width, int height)
+Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetImage( ECBase::ECString* imageName, int width, int height)
 {
     static int s_nameCounter;
     Multithreading::SynchSafePointer<Graphics::Texture> handle(0);
     GFxMovieDef* a = movieView->vf04();
-    GFxImageResource* b = a->vf50(imageName->FUN_004C3AE0().c_str());
+    GFxImageResource* b = a->vf50(imageName->ToNarrow().c_str());
     if (b != 0) {
         unsigned int r = b->GetResourceTypeCode();
         if ((r & 0xff00) == 0x100) {
@@ -173,10 +158,10 @@ Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetIm
             if (height == -1) {
                 height = b->GetHeight();
             }
-            std::wstring label;
+            ECBase::ECString label;
             int counter = s_nameCounter;
             s_nameCounter = counter + 1;
-            ECBase::ECString::Format(&label, L"%s%d", imageName->FUN_004C3AE0().c_str(), counter);
+            ECBase::ECString::Format(&label, L"%s%d", imageName->ToNarrow().c_str(), counter);
             ((ResourceHandle&)handle).operator=(
                 TexManager::TextureManager::Get()->CreateRenderTarget(&label, width, height, 1, 3, 1, 0, 1));
             TextureReference<Renderer::GTextureD3D9Impl> tex(*(Renderer::GTextureD3D9Impl*)((GRenderer*)g_graphics->GetScaleformRenderer())->CreateTexture());

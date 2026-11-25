@@ -522,8 +522,8 @@ finished:
 
 // From src/World/0x006FBE50_CSAreaList_CSAreaList.cpp
 // FUNCTION: 0x006FBE50
-CSAreaList::CSAreaList(CResRef name)
-    : CResLST(name),
+CSAreaList::CSAreaList(ResRef name)
+    : CResLST(&name),
       entries(0),
       updateCursor(0),
       buildCursor(0),
@@ -580,7 +580,7 @@ int CSAreaList::ReadAreas(void*)
                 GetListElement(&element, &list, i);
                 entry.id = ReadFieldDWORD(&element, "Area_ID", &ok, -1);
                 CResRef* ref = (CResRef*)&entry.ref;
-                ref->CopyLowered(ReadFieldCResRef(
+                ref->CopyLowered((const CResRef&)ReadFieldCResRef(
                     &element, "Area_Name", &ok, CResRef("")));
                 if (ok)
                     e.push_back(entry);

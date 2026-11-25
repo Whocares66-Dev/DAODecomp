@@ -3,7 +3,7 @@
 #include "CCObject.h"
 
 // FUNCTION: 0x00695170
-void CCObject::RequestAILevelUpdate(int ignored)
+void CCObject::RequestAILevelUpdate(bool current)
 {
     UpdateAILevel();
 }

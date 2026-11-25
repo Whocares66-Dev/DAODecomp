@@ -1,16 +1,11 @@
+#include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 #include "MaterialObjectRef.h"
 #include "ECBase/ECDynArray.h"
 
 
-namespace std {
-}
-namespace Graphics {
-class MaterialObjectInstance : public IMemoryFootprint {
-public:
-    bool HasSemanticAffinity(int affinity);
-};
-}
+
+
 // FUNCTION: 0x004F2B40
 bool Graphics::MaterialObjectInstance::HasSemanticAffinity(int affinity) {
     typedef ECBase::ECDynArray<MaterialSemantic*>* (MaterialObjectRef::*GetSemantics)();

@@ -1,32 +1,13 @@
 #include <windows.h>
+#include "CResRef.h"
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
-}
-
-#pragma pack(push, 1)
-class CResRef {
-public:
-    char data[0x41];
-    CResRef() {}
-    __forceinline CResRef(const char* name) { FromCString(name); }
-    CResRef(const std::wstring& str);
-    CResRef& FromCString(const char* name);
-    int IsNotEqual(const CResRef& other);
-    CResRef CopyLowered(const CResRef& src);
-};
-#pragma pack(pop)
 namespace Gff4 {
 class Block;
 class BlockRef {
 public:
     Block* block;
-    std::wstring GetStringById(unsigned int id, void* defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, void* defaultValue);
 };
 }
 class CResGFF {
@@ -173,7 +154,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF* gff, unsigned int* struc
         reinterpret_cast<CResRef&>(templateRef).CopyLowered(gff->ReadFieldCResRef(structHandle, "TemplateResRef", &success, CResRef("")));
         if (success)
             result = LoadTemplate(&templateRef, false, (void*)param5);
-        if (CResRef(gff->resRef).IsNotEqual(reinterpret_cast<const CResRef&>(templateRef)))
+        if (CResRef(gff->resRef).IsNotEqual(&templateRef))
             result |= ReadFields(gff, structHandle, 2);
         else
             result |= 1;

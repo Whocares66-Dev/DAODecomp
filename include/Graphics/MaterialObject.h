@@ -36,6 +36,8 @@ public:
     ECBase::ECDynArray<MaterialTextureDeclaration>* GetDeclaredTextures();  // 0x004FE910
     void SetOverride(const ECBase::ECString& name);             // 0x004FE930
     void SetSemantic(void* semantic);                           // 0x004FE940
+    unsigned int GetSemantic();                                 // 0x0042F940 (the folded getter of +0x74; MaterialObjectInstance::SetMaterialObject 0x004F4A41)
+    bool IsValid();                                             // 0x004FE920 (the folded Stub::GetByte_0x10: field10; the library's comment names it)
     float* FindFloatParameter(void* name);                      // 0x004FF250
     void* FindVector4Parameter(void* name);                     // 0x004FF2C0
     bool HasVector4Parameter(void* name);                       // 0x004FF370
@@ -51,6 +53,7 @@ public:
     void SetTextureParameterByName(void* name, void* resourceName);  // 0x00502840
     bool ApplyParamDefaults(ECBase::ECDynArray<MaterialArtParameter*>& params);  // 0x005028C0
     void SetVector4ArrayParameter(void* name, void* array);     // 0x00502770
+    void ProvideParameter(class ParameterRequest* request, void* passBlock);  // 0x004FF7A0 (MaterialObjectInstance::ApplyPassParameters 0x004F33AF)
     static unsigned int s_nextId;                               // 0x00C310BC
     static int s_instanceCount;                                 // 0x00C310C0
 

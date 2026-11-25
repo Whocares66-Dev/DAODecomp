@@ -1,4 +1,5 @@
 #include <new>
+#include "CResRef.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include <ItemMove.h>
 
@@ -145,11 +146,6 @@ public:
 class Backpack : public ItemLocation {};
 class PlotItems;
 class Money;
-class CResRef {
-public:
-    CResRef(const ECBase::ECString&);
-    int data[17];
-};
 
 
 

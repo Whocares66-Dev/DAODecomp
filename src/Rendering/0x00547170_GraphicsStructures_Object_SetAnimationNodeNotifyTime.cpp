@@ -8,7 +8,7 @@
 bool GraphicsStructures::Object::SetAnimationNodeNotifyTime(const void* treeName, const void* nodeName, float time)
 {
     bool result = false;
-    Animation::ModelAnimationTree* tree = (Animation::ModelAnimationTree*)FindAnimationTree((ECBase::ECString *)(treeName));
+    Animation::ModelAnimationTree* tree = (Animation::ModelAnimationTree*)FindAnimationTree(*(const ECBase::ECString*)treeName);
     if (tree != 0) {
         const unsigned int* s = (const unsigned int*)nodeName;
         const void* str;

@@ -1,17 +1,11 @@
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
-// Keep the project stand-in from shadowing the PhysX SDK header.
-#define NxMat34 DAO_Excluded_NxMat34
-#include <NxMat34.h>
-#undef NxMat34
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
-#include <windows.h>
+#include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsActor.h"
+#include "Multithreading/ScopedLock.h"
 
 struct __declspec(align(16)) Vec3 { float x,y,z; ~Vec3() {} };
 namespace Physics {
@@ -40,29 +34,14 @@ struct RaycastResult {
     void* owner;
 };
 
-class PhysicsScene {
-public:
-    virtual ~PhysicsScene();
-    virtual void CreatePhysicsObject();
-    virtual void CreateTrigger();
-    virtual void CreateController();
-    virtual void RaycastClosestSegment();
-    virtual void RaycastClosestSegmentMasked();
-    virtual void RaycastAllSegment();
-    Multithreading::Mutex mutex;
-    NxScene* nxScene;
-    void PushFilter(bool value, NxGroupsMask* a, NxGroupsMask* b);
-    void PushFilterOps(int a, int b, int c);
-    void PopFilterOps();
-    void PopFilter();
-    virtual bool RaycastClosestRay(RaycastResult* out, const Vec3& origin, const Vec3& dir, unsigned hitMask, unsigned flag);
-};
 }
 
 namespace Physics {
 // FUNCTION: 0x0082E620
-bool PhysicsScene::RaycastClosestRay(RaycastResult* out, const Vec3& origin, const Vec3& dir, unsigned hitMask, unsigned flag)
+bool PhysicsScene::RaycastClosestRay(RaycastResult* out, const float* originPtr, const float* dirPtr, unsigned hitMask, unsigned flag)
 {
+    const Vec3& origin = *(const Vec3*)originPtr;
+    const Vec3& dir = *(const Vec3*)dirPtr;
     struct Locals {
         NxGroupsMask mask;
         Multithreading::ScopedLock lock;
@@ -79,7 +58,7 @@ bool PhysicsScene::RaycastClosestRay(RaycastResult* out, const Vec3& origin, con
     mask->bits1 = 0;
     mask->bits2 = 0;
     mask->bits3 = 0;
-    PushFilter(true, mask, mask);
+    PushFilter(true, *mask, *mask);
     PushFilterOps(0, 0, 0);
     NxShape* shape = nxScene->raycastClosestShape(ray, NX_ALL_SHAPES, hit, hitMask, NX_MAX_F32, 0xffffffff, mask, 0);
     PopFilterOps();
@@ -95,9 +74,7 @@ bool PhysicsScene::RaycastClosestRay(RaycastResult* out, const Vec3& origin, con
         void* owner = GetActorOwner((PhysicsObject*)obj);
         if (owner != 0) {
             out->owner = owner;
-            void** wvt = *(void***)owner;
-            typedef unsigned (__thiscall *Fn48)(void*);
-            unsigned uv = ((Fn48)wvt[18])(owner);
+            unsigned uv = static_cast<PhysicsActor*>(owner)->GetOwnerSimulatable();
             out->flags |= 8;
             out->unk24 = uv;
         }

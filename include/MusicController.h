@@ -11,6 +11,7 @@ public:
     bool IsThemePlaying();                                    // 0x005B70A0
     void StopTheme(int arg);                                  // 0x005B7080
     void SetVolume(float volume);                             // 0x005B7130
+    bool SetIntensity(float state, float delay);              // 0x005B6CD0 (CCArea::SetSoundsAndMusicActive 0x0067C219: two floats pushed)
     // plays the named theme from now on (a one-shot theme is not returned to); false, and the theme stopped, when
     // music is off or the name is empty
     bool SetTheme(ECBase::ECString& name, bool oneShot);      // 0x005BB510

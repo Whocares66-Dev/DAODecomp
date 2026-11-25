@@ -1,20 +1,10 @@
-namespace SmartData {
-struct Attribute {
-    int pad[4];
-};
+#include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
+
+// the vectors' comparison is out of line (0x005E0100)
+namespace std {
+template<> bool operator==(const vector<SmartData::Attribute<ECBase::ECString>>& left, const vector<SmartData::Attribute<ECBase::ECString>>& right);
 }
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    bool operator==(void* other);
-    int operator!=(void* other);
-};
-}
-
-// FUNCTION: 0x005E0230
-int ECBase::ECDynArray<SmartData::Attribute>::operator!=(void* other)
-{
-    bool eq = operator==(other);
-    return !eq;
-}
+// FUNCTION: 0x005E0230 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString>>::operator!=
+template bool ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString>>::operator!=(const ECDynArray& other);

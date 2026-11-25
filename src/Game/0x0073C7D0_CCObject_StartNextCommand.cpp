@@ -1,43 +1,25 @@
 // Candidate for 0x0073C7D0 CCObject::StartNextCommand.
 
-namespace Core {
-class ListQueue {
-public:
-    int pad[2];
-    unsigned int PopFront();
-};
-}
+#include "CClientExoApp.h"
+#include "AIMaster.h"
+#include "CCObject.h"
 
+// The library's Commands::Start 0x0064A500 takes the AIMaster in ecx (jumps to its CSCommandHandler's slot 2):
+// no header declares a class Commands.
 class Commands {
 public:
-    int Start(void* a, void* b);
-};
-
-class CClientExoApp {
-public:
-    int pad0[0x6b];
-    Commands* aiMaster;
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-class CCObject {
-public:
-    int pad0[0xB3];
-    Core::ListQueue commandQueue;
-    int commandsPending;
-    void StartNextCommand();
+    int Start(void* a, void* b);  // 0x0064A500
 };
 
 // FUNCTION: 0x0073C7D0
 void CCObject::StartNextCommand()
 {
-    if (commandsPending != 0) {
-        unsigned int cmd = commandQueue.PopFront();
+    if (!commandQueue.empty()) {
+        Command* cmd = commandQueue.PopFront();
         if (cmd != 0) {
-            Commands* m = g_clientExoApp->aiMaster;
+            Commands* m = (Commands*)g_clientExoApp->aiMaster;
             if (m != 0) {
-                m->Start(this, (void*)cmd);
+                m->Start(this, cmd);
             }
         }
     }

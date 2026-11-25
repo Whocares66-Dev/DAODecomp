@@ -1,35 +1,22 @@
-#include "SmartData/Attribute.h"
 // Candidate for 0x006A5B70 CCCreature::OnAnimEventWeaponBlocked.
 
-
-
+#include "CCCreature.h"
+#include "LoadVFXTask.h"
 #include "Stub.h"
 
-class VfxManager {
-public:
-    static VfxManager* Get();
-    int Place(void* a, int id, int b, int c, int d, int e);
-};
-
 namespace Lod {
-unsigned char __cdecl IsModelLevelAtMost2(void* object);
+unsigned char __cdecl IsModelLevelAtMost2(void* object);  // 0x007C4990 (no header yet)
 }
 
+// VfxManager::Place's parameter block (no header yet; its destructor is 0x007E9840, unnamed upstream)
 class FxParams {
 public:
     int type;
-    void* attr;
+    unsigned int objectId;
     float scale;
     int zero;
     FxParams() { zero = 0; scale = 1.0f; }
     ~FxParams() { ((Stub*)this)->FreeBuffer_0xC(); }
-};
-
-class CCCreature {
-public:
-    int pad0;
-    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;   // 0x004
-    bool OnAnimEventWeaponBlocked(void* event);
 };
 
 // FUNCTION: 0x006A5B70
@@ -39,7 +26,7 @@ bool CCCreature::OnAnimEventWeaponBlocked(void* event)
     {
         FxParams buf;
         buf.type = 8;
-        buf.attr = attr.Get();
+        buf.objectId = CGameObject_data.Get();
         VfxManager::Get()->Place(&buf, -1, 0, 0, 0, 0);
     }
     return true;

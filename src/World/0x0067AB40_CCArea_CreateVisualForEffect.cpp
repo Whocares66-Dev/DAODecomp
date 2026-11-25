@@ -1,3 +1,4 @@
+#include "CCArea.h"
 #include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "VisualEffectParams.h"  // verified class header (tools/adopt.py)
@@ -12,17 +13,15 @@ struct ScopedVisualEffectParams : VisualEffectParams {
 
 #include "CGameEffect.h"
 
-class CCArea : public CGameObject {
-public:
-    int CreateVisualForEffect(void* effect);
-};
 
 // FUNCTION: 0x0067AB40
 int CCArea::CreateVisualForEffect(void* effect)
 {
     ScopedVisualEffectParams p;
     CGameEffect* obj = (CGameEffect*)effect;
-    GetVisualParams(obj, &p, (int*)&effect);
+    // 0x0079F540 is called with this override's own this (the SEffectsHolder base at +0xCC): the library files it under
+    // CGameObject, as CCObject::CreateVisualForEffect 0x00695E70 calls it.
+    reinterpret_cast<CGameObject*>((char*)this + 0xCC)->GetVisualParams(obj, &p, (int*)&effect);
     int h = obj->vfxHandle;
-    return ((int (__thiscall *)(CCArea*, void*, int, int, int, int))(*(void***)this)[16])(this, &p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
+    return CreateVisual((int)&p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
 }

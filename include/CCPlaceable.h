@@ -44,7 +44,7 @@ public:
     virtual int InMeleeReach(CCCreature* other, Math::Vector4f* position);  // slot 33, 0x0074D0A0
     virtual int LoadFromStruct(void* saveStruct);                        // slot 34, 0x0074FE30
     virtual bool ShouldShowInteractiveEffect();                          // slot 37, 0x0074E940
-    virtual unsigned char MeleeRingSpot(int a, float* out, int c, int d, int e);  // slot 38, 0x0074F240
+    virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f* out, float space, bool claim, int flag);  // slot 38, 0x0074F240
     virtual bool OnAnimationEvent(void* event, bool skip);               // slot 46, 0x0074C360
     virtual void EventHandler(int event, int a, void* data, int b, int c);  // slot 50, 0x0074D030
     virtual unsigned char OnAnimEventAnimationDone(void* eventRecord);   // slot 51, 0x0074D200
@@ -59,7 +59,7 @@ public:
     virtual void SetCurrentHealth(int value, int flag);                  // slot 73, 0x0074E8E0
     virtual int GetMaxHealth();                                          // slot 74, 0x00750F60
     virtual void SetMaxHealth(int value);                                // slot 75, 0x00750F70
-    virtual void ForScript_SetLocName(void* locName);                    // slot 76, 0x0074CFC0
+    virtual void ForScript_SetLocName(const LocString& locName);                    // slot 76, 0x0074CFC0
     virtual void SetShownInRoom(unsigned char on);                       // slot 77, 0x0074BDC0
     virtual void SetActive(unsigned char active);                        // slot 80, 0x0074F200
     virtual void UpdateAILevel();                                        // slot 85, 0x0074D840
@@ -71,8 +71,8 @@ public:
     virtual bool CanGlow();                                              // slot 103, 0x0074BCF0
     virtual bool IsWithinCameraRange();                                  // slot 104, 0x0074CA20
     virtual bool IsRoomInView();                                         // slot 105, 0x0074CA70
-    virtual void UpdateInteractionMarker(bool force, int unused);        // slot 106, 0x0074CA80
-    virtual float GetHeight(int a);                                      // slot 108, 0x00750F80
+    virtual void UpdateInteractionMarker(bool force, bool highlightHeld);  // slot 106, 0x0074CA80 (a bool: CCObject::SetVisible 0x0069AAA7 pushes a byte unextended)
+    virtual float GetHeight(bool a);                                      // slot 108, 0x00750F80
     virtual void SetGlow(int param_1);                                   // slot 110, 0x0074BD00
     // the message-receiver slots (table +0x18)
     virtual Messages::ClassInfo* GetClassInfo();                         // 0x00750EB0

@@ -62,7 +62,7 @@ public:
 
     virtual void ApplyVolume();
     virtual bool Preload(void* name);
-    virtual bool Play(void* name, bool loop);
+    virtual bool Play(const ECBase::ECString& name, bool loop);
     virtual void Pause(bool pause);
     virtual int SetDirectSound(void* sound);
     virtual void SetSoundEnabled(bool enabled);
@@ -72,7 +72,7 @@ public:
     virtual bool IsPlaying();
     virtual void SetElapsedTime(float seconds);
     virtual void ClearPreloaded();
-    virtual float GetDuration(void* name);
+    virtual float GetDuration(const ECBase::ECString& name);
     virtual void SetCropToFill(bool cover);
     virtual void OnDeviceReset();
     virtual ~MoviePlayerInternal();

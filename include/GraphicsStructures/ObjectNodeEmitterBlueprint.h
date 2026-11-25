@@ -45,7 +45,8 @@ public:
     float f190;  // +0x190
     float unk194;  // +0x194
     float unk198;  // +0x198
-    char pad19C[0x8];
+    float unk19C;  // +0x19C, the particle roll base (ObjectNodeEmitterSprite<T>::SpawnParticle 0x005525B0/0x00552AF0 pass it to SpriteParticle::InitOrientation)
+    float unk1A0;  // +0x1A0, the roll range (same calls)
     float unk1A4;  // +0x1A4
     float unk1A8;  // +0x1A8
     float unk1AC;  // +0x1AC
@@ -77,7 +78,8 @@ public:
     char pad288[0x1C];
     float f2A4;  // +0x2A4
     float f2A8;  // +0x2A8
-    char pad2AC[0x8];
+    char pad2AC[0x4];
+    unsigned int unk2B0;  // +0x2B0, the ribbon's cycle length (ObjectNodeEmitterSpriteLinked<T>::SpawnParticle 0x00584A90/0x00584E10: unsigned modulus of +0x528, skipped when 0)
     unsigned char f2B4;  // +0x2B4
     char pad2B5[0x3];
     int i2B8;  // +0x2B8

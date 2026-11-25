@@ -1,4 +1,5 @@
 #include "ScriptCommand.h"
+#include "CResRef.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <CCItem.h>
@@ -10,11 +11,6 @@ template<> CCItem*& ECBase::ECDynArray<CCItem*>::Back();
 
 
 
-class CResRef {
-public:
-    int data[17];
-    CResRef(ECBase::ECString* wstring);
-};
 
 #include "CClientExoApp.h"
 
@@ -56,7 +52,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
         if (p != 0) {
             ECBase::ECDynArray<CCItem*> bc(0);
             bool created;
-            { CResRef item(&resName); created = CCItem::CreateItemsFromTemplate(&item, &tag, args[0], &bc); }
+            { CResRef item(resName); created = CCItem::CreateItemsFromTemplate(&item, &tag, args[0], &bc); }
             if (created) {
                 for (unsigned int i = 0; i < bc.size(); ++i) {
                     bool interactive = args[3] != 0;

@@ -24,7 +24,7 @@
 #undef ResRef
 #include "ObjectTimer.h"
 #include "Gff4/StructReader.h"
-class CResRef { char data[65]; public: CResRef() {} CResRef(const char* s) { FromCString(s); } void* FromCString(const char*); CResRef SetFromWideCString(const wchar_t*); };
+#include "CResRef.h"
 extern unsigned char DAT_00B593FA;
 __declspec(align(16)) struct align16 { float x,y,z,w; };
 

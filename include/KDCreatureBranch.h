@@ -2,11 +2,7 @@
 
 #include <string.h>
 
-class IKDNode {
-public:
-    virtual ~IKDNode();
-    virtual void vf04();
-};
+#include "IKDNode.h"
 
 struct NodeMask8 {
     unsigned int v[8];

@@ -1,23 +1,11 @@
-namespace std {
-template <class T>
-class numpunct {
-public:
-    short vfunction2();
-};
-}
+#include "SmartData/Attribute.h"
+
+typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ShortAttribute;
 
 namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-bool operator==(const L& a, const void* b);
-}
-
 // FUNCTION: 0x0069FC20
-template <>
-bool SmartData::operator==<short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(const SmartData::NoMemberLookup& a, const void* b)
+bool operator==(ShortAttribute& a, ShortAttribute& b)
 {
-    return ((std::numpunct<wchar_t>*)&a)->vfunction2() == ((std::numpunct<wchar_t>*)b)->vfunction2();
+    return a.Get() == b.Get();
+}
 }

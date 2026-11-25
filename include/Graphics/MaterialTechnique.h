@@ -8,6 +8,8 @@
 #include <string>
 #include <vector>
 namespace Graphics {
+class MaterialParameterBlock;
+class ParameterRequest;
 
 struct TechniquePassState {
     int data[3];
@@ -16,7 +18,10 @@ struct TechniquePassState {
     ~TechniquePassState();
 };
 class MaterialPass : public IMemoryFootprint { public:
- virtual void GetMemoryFootprint(int*, int*); virtual bool Load(); virtual void Apply(); virtual bool Validate(); virtual void Rebind(); virtual void ApplyParameter(); virtual bool vf1C();
+ virtual void GetMemoryFootprint(int*, int*); virtual bool Load();
+ // slot 3 (vftable 0x00AF434C: 0x00506550, ret 0x14, al result; MaterialObjectInstance::Render 0x004F5840 calls it per pass)
+ virtual bool Apply(void* batch, void* context, void* drawArg, MaterialParameterBlock* block, unsigned int force);
+ virtual bool Validate(); virtual void Rebind(); virtual void ApplyParameter(); virtual bool vf1C();
  ResourceHandle* GetStateBlockRef();  // 0x00503950
  void* FindStateBlockEntry(int state);
  void SetStateOverride(void*);  // 0x005060B0
@@ -30,7 +35,16 @@ class MaterialPass : public IMemoryFootprint { public:
  void AddParameter(class MaterialArtParameter* parameter);
  void AddBinding(class MaterialParam* parameter);
  void SetName(const void* name);                                     // the folded empty 0x00455850
- unsigned char data[0x110];  // +0x04: 0x114 bytes (the builder's new); fields not declared yet
+ void InitParameterBlock(MaterialParameterBlock* block);             // 0x005063B0 (ret 4)
+ unsigned char data[0x94];  // +0x04: 0x114 bytes (the builder's new); fields not declared yet
+ // +0x98: the parameter requests MaterialObjectInstance::ApplyPassParameters 0x004F3340 walks (ECDynArray::GetRange
+ // 0x005D2480 on pass+0x98, each element handed to ProvideParameter)
+ ECBase::ECDynArray<ParameterRequest*> parameterRequests;
+ unsigned char dataA8[0x48];
+ // +0xF0: the constant register count MaterialObjectInstance::PreparePassBlock 0x004F4358 hands to
+ // MaterialParameterBlock::Allocate
+ unsigned int registers;
+ unsigned char dataF4[0x20];
 };
 class MaterialTechnique : public IMemoryFootprint {
 public:

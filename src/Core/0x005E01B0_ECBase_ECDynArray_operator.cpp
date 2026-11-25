@@ -1,35 +1,10 @@
-namespace SmartData {
-class NoMemberLookup;
-class InternalStorage;
-class ObserverNotification;
-template<class A, class B, class C, class D> class Attribute;
-}
+#include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
 
-namespace ECBase {
-class ECString;
-
-template<class T> class ECDynArray {
-public:
-    virtual void unk0();
-    virtual void unk1();
-    virtual void unk2();
-    virtual void unk3();
-    virtual void unk4();
-    virtual void unk5();
-    virtual void unk6();
-    virtual void unk7();
-    virtual void unk8();
-    virtual void unk9();
-    bool operator==(const ECDynArray& other);
-};
-}
-
+// the vectors' comparison is out of line (0x005E0100)
 namespace std {
-template<class T, class A> bool operator==(const ECBase::ECDynArray<T>& a, const ECBase::ECDynArray<T>& b);
+template<> bool operator==(const vector<SmartData::Attribute<ECBase::ECString>>& left, const vector<SmartData::Attribute<ECBase::ECString>>& right);
 }
 
-// FUNCTION: 0x005E01B0
-bool ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::operator==(const ECDynArray& other)
-{
-    return std::operator==<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,void>(*this, other);
-}
+// FUNCTION: 0x005E01B0 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString>>::operator==
+template bool ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString>>::operator==(const ECDynArray& other);

@@ -17,7 +17,8 @@ public:
     // virtual ~Response();  // override slot 2 of the table at +8, 0x0068D410 (not declared: secondary table)
     // virtual ~Response();  // override slot 1 of the table at +28, 0x0068D3F0 (not declared: secondary table)
     // virtual ~Response();  // override slot 0 of the table at +32, 0x0068D400 (not declared: secondary table)
-    Response(const void* text_ecstring,int icon);  // 0x0068D2A0
+    // text goes straight to Attribute<ECString>::Attribute(const ECString&) 0x00403280, icon to Attribute<int>::Attribute 0x00403510.
+    Response(const ECBase::ECString& text, int icon);  // 0x0068D2A0
 
     SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrStr;  // +0x58
     SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrInt;  // +0x80

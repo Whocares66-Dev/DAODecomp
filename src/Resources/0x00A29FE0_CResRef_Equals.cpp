@@ -1,10 +1,6 @@
 #include <string.h>
-class CResRef {
-public:
- int pad0[8]; char unk20; char unk21[0x20];
- int Equals(void* other);
-};
+#include "CResRef.h"
 // FUNCTION: 0x00A29FE0
 int CResRef::Equals(void* other) {
- return memcmp(((CResRef*)other)->unk21, unk21, 0x20) == 0;
+ return memcmp(((ResRef*)other)->name, ((ResRef*)this)->name, 0x20) == 0;
 }

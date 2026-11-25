@@ -1,4 +1,4 @@
-namespace Graphics { class MaterialParameterBlock; }
+namespace Graphics { class MaterialPass; }
 
 // Supply the nonvirtual member defined at 0x004F4AC0 alongside the destructor.
 #include "GraphicsStructures/ObjectNode.h"
@@ -18,6 +18,6 @@ void GraphicsStructures::ObjectNodeMeshSub::RenderPasses(void* context, int a, i
         *reinterpret_cast<ObjectNode**>(static_cast<char*>(context) + 0xe4) = self;
         (*reinterpret_cast<Graphics::MaterialObjectInstance**>(base - 0x30))->RenderPasses(
             self->GetDrawBatch(), context, *reinterpret_cast<void**>(base - 0x28),
-            reinterpret_cast<Graphics::MaterialParameterBlock*>(a), b);
+            reinterpret_cast<Graphics::MaterialPass*>(a), b);
     }
 }

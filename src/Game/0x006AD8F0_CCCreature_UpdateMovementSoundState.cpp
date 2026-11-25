@@ -1,24 +1,13 @@
-extern "C" void _ReadBarrier();
-#pragma intrinsic(_ReadBarrier)
+#include "CCCreature.h"
+#include "dao_vc8_intrin.h"
 // Candidate for 0x006AD8F0 CCCreature::UpdateMovementSoundState.
 
-class CCCreature {
-public:
-    char pad0[0x954];
-    float unk954;                 // 0x954
-    unsigned char unk958;         // 0x958
-    char pad1[0xB20 - 0x959];
-    int movementState;            // 0xB20
-
-    void UpdateSoundEmitters(float elapsed);
-    void UpdateMovementSoundState(float dt);
-};
 
 // FUNCTION: 0x006AD8F0
 void CCCreature::UpdateMovementSoundState(float dt)
 {
     UpdateSoundEmitters(dt);
-    int state = movementState;
+    int state = movementController.state;
     unk958 = (unsigned char)state;
     switch ((unsigned char)state)
     {

@@ -2,10 +2,8 @@
 // Candidate for 0x00652A60 CVirtualMachineCommands::LoadGameDefinedStructure.
 #include "CScriptLocation.h"
 #include "CVirtualMachineCmdImplementer.h"
-// Retain the verified GFF layout while supplementing its reader interface below.
-#define CResGFF CResGFFBase
 #include "Command.h"  // verified class header (tools/adopt.py)
-#undef CResGFF
+#include "CResGFF.h"
 // Keep CommandPool's older dependency declarations separate from Command.h.
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
@@ -25,16 +23,9 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CResGFF;
 
 #include "CGameEffect.h"
 
-// Supplemental reader operation absent from the verified Command header.
-class CResGFF : public CResGFFBase {
-public:
-    int GetStruct(int* outStruct, unsigned int* structHandle, char* label);
-    unsigned int ReadFieldDWORD(void* structRef, char* label, int* success, unsigned int defaultValue);
-};
 
 class CVirtualMachineCommands : public CVirtualMachineCmdImplementer {
 public:

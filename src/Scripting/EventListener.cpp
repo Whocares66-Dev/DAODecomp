@@ -25,7 +25,7 @@ int EventListener::ReadFromGff3(CResGFF* resGff, unsigned int* structRef)
         unsigned int index = 0;
         unsigned int count = gff->GetListCount(list);
         while ((int)index < (int)count) {
-            gff->GetListElement(&structHandle, list, index);
+            gff->GetListElement(&structHandle, (unsigned int*)list, index);
             objectId = gff->ReadFieldINT(&structHandle, "ObjectId", &success, 0);
             objects.push_back(objectId);
             index = index + 1;

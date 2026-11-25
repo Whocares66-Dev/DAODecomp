@@ -1,27 +1,20 @@
-#include "ECBase/ECString.h"
-#include "Math/Vector3f.h"
 #ifndef WIN32
 #define WIN32
 #endif
-#define NxMat34 DAO_unused_NxMat34
-#include "NxMat34.h"
-#undef NxMat34
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
 #include <math.h>
 #include <xmmintrin.h>
-
-
+#include "ECBase/ECString.h"
+#include "Math/Vector3f.h"
+#include "Console/Console.h"
 
 namespace Console {
-class Console {
-public:
-    static void* Get();
-};
 void Print(const ECBase::ECString& text, int channel, float seconds);
 }
 
-
 namespace Physics {
+// No PhysicsManager header yet (vftable 0x00B26A4C); the fields this function reads
 class PhysicsManager {
 public:
     void GetDebugRenderable(int index, unsigned int* count, Vector3f** vertices, unsigned int** colors);

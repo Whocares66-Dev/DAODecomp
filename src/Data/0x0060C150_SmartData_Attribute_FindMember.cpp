@@ -1,32 +1,15 @@
-#include "Stub.h"
-
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-namespace SmartData {
-extern int g_nullAttribute;
-class InternalStorage {};
-class ObserverNotification {};
-class ObjectIDMemberLookup {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* FindMember(unsigned int token);
-};
-}
+#include "SmartData/Attribute.h"
+#include "CClientExoApp.h"
+#include "CCObject.h"
+#include "SmartData/NullAttribute.h"
 
 // FUNCTION: 0x0060C150
+template <>
 void* SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::FindMember(unsigned int token)
 {
-    unsigned int* p = (unsigned int*)((Stub*)this)->GetAddress_0xC();
-    int obj = g_clientExoApp->GetObjectById(*p);
-    if (obj != 0) {
-        return ((Stub*)(obj + 0x34))->CallVirtualSlot0(token);
+    CCObject* object = g_clientExoApp->GetObjectById(*GetValueAddress());
+    if (object != 0) {
+        return ((Stub*)&static_cast<SmartData::IAttribute&>(*object))->CallVirtualSlot0(token);
     }
-    return &g_nullAttribute;
+    return &SmartData::g_nullAttribute;
 }

@@ -1,71 +1,35 @@
-// Candidate for 0x006A1EF0 CCCreature::HeadTransform.
+#include "CCCreature.h"
+#include "AnimBase.h"
+#include "AnimModelLods.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/IAnimatable.h"
+#include "GraphicsStructures/ObjectNode.h"
 
-#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECString.h"
-
-
-class Node {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08(int a);
-    virtual void vf0C();
-    virtual Node* FindChild(const ECBase::ECString& name);
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual Node* GetChildNode();
-};
-
-class AnimRef {
-public:
-    int pad0;
-    Node* node;
-};
-
-class AnimBase {
-public:
-    int pad0[6];
-    AnimRef* ref;  // 0x18
-};
-
-class CCCreature {
-public:
-    int pad0[0x70 / 4];      // 0x000 - 0x06F
-    int effects[sizeof(SEffectsHolder) / sizeof(int)];  // 0x070, abstract interface storage
-    bool HeadTransform(int param_1);
-};
+// The node name is the caller's temporary, built before the lookup's receiver.
+static __forceinline GraphicsStructures::ObjectNode* FindNodeNamed(Graphics::IAnimatable* animatable, const ECBase::ECString& name)
+{
+    return animatable->FindNodeByName(&name);
+}
 
 // FUNCTION: 0x006A1EF0
-bool CCCreature::HeadTransform(int param_1)
+bool CCCreature::HeadTransform(float* out)
 {
-    AnimBase* anim = reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(effects)->GetAnimation());
+    AnimBase* anim = GetAnimation();
     if (anim != 0)
     {
-        Node* node = anim->ref->node;
-        if (node != 0)
+        Graphics::IBaseObject* model = anim->modelLods->currentModel;
+        if (model != 0)
         {
-            if (node->GetChildNode() != 0)
+            if (model->AsAnimatable() != 0)
             {
-                Node* child;
+                GraphicsStructures::ObjectNode* child;
                 {
-                    child = node->GetChildNode()->FindChild(L"head");
+                    child = FindNodeNamed(model->AsAnimatable(), L"head");
                 }
                 if (child != 0)
                 {
-                    child->vf18();
-                    child->vf08(param_1);
+                    child->EnsureTransformsUpdated();
+                    child->GetWorldTranslation(out);
                     return true;
                 }
             }

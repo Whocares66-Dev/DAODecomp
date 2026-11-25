@@ -1,9 +1,8 @@
-
-#include "GraphicsStructures/PhysicsSpriteParticle.h"
 #include "GraphicsStructures/Array.h"
-
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
 
 // FUNCTION: 0x00550560
+template<>
 void GraphicsStructures::Array<GraphicsStructures::PhysicsSpriteParticle>::SetCapacity(unsigned int n)
 {
     PhysicsSpriteParticle* old = data;

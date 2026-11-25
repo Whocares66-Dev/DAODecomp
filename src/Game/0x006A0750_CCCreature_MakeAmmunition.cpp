@@ -1,16 +1,10 @@
 // Candidate for 0x006A0750 CCCreature::MakeAmmunition.
+#include "CResRef.h"
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CItem.h"  // verified class header (tools/adopt.py)
 #include "VC8StringOperations.h"
-#pragma pack(push, 1)
-class CResRef {
-public:
-    int pad0[16]; char unk40;
-    CResRef(const std::wstring& s);
-};
 
-#pragma pack(pop)
 namespace SmartData {
 template<class T> class Attribute {
 public:
@@ -93,7 +87,7 @@ void CCCreature::MakeAmmunition(int ammoBaseItem, CCItem* launcher, int weaponSe
         CCItem* item = new CCItem(-1, (int)ammoBaseItem);
         item->defaultAmmo.Set(true);
         item->droppable = 0;
-        std::wstring str;
+        ECBase::ECString str;
         g_rules->GetString(6, item->GetBaseItem(), 0x575cb751, &str);
         if (!str.empty())
         {

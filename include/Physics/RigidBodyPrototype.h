@@ -42,6 +42,9 @@ public:
     virtual void GetMemoryFootprint(int*, int*);
     void SetName(const ECBase::ECString& name);
     void AddJoint(JointPrototype* joint);
+    // shapes.push_back(shape), out of line (ret 4; ecx = this, +4 inside): folded with Eclipse::IGraphicsInternal::RegisterObject
+    // 0x00529510; PhysicsSpriteParticle::CreatePhysicsActor 0x00554170 calls it on its local prototype
+    void AddShape(ShapePrototype* shape);
     bool SplitByShape(std::vector<RigidBodyPrototype*>& out);
 };
 }

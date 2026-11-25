@@ -1,15 +1,10 @@
-// Candidate for 0x0073C5F0 CCObject::GetCurrentCommand. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
+// Candidate for 0x0073C5F0 CCObject::GetCurrentCommand.
 
-class CurrentActionQueue {
-public:
-    int firstCommand;
-};
-
+#include "CurrentActionQueue.h"
 #include "CCObject.h"
 
 // FUNCTION: 0x0073C5F0
-int CCObject::GetCurrentCommand()
+Command* CCObject::GetCurrentCommand()
 {
-    return this->currentActionQueue->firstCommand;
+    return this->currentActionQueue->command;
 }

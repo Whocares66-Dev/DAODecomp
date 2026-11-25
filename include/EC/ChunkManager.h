@@ -7,10 +7,11 @@
 #include "Multithreading/Mutex.h"
 #include "CameraRigShake.h"
 #include "IAreaLayout.h"
+#include "ECBase/ECDynArray.h"
 #include <stddef.h>
-class RoomStateListener;
+class ILayoutPolicy;
 namespace Core { class MapHolder; }
-namespace EC { class CExteriorChunk; }
+namespace EC { class CExteriorChunk; class ChunkViewer; }
 namespace Gff4 { class StructReader; }
 namespace Graphics { class ISceneInstance; }
 namespace GraphicsStructures { class CSpeedTreeWind; }
@@ -28,7 +29,8 @@ public:
     void* GetRoomBoundsMax(void* outVec3, int roomId);  // 0x005D0D40
     void* GetRoomBoundsMin(void* outVec3, int roomId);  // 0x005D0C80
     int GetRoomIdOfCell(int key);  // 0x005D0E20
-    void* GetRoomName(int roomId);  // 0x005D0E00
+    // 0x005D0E00: the name of the room's bounds (roomBounds.FindValue 0x005D0B10, then +0x18)
+    ECBase::ECString& GetRoomName(int roomId);
     void* GetTreeController(int index);  // 0x005CF920
     bool HasPendingRooms();  // 0x005C9170
     void Initialize(Graphics::ISceneInstance* scene);  // 0x005C9690
@@ -39,8 +41,8 @@ public:
     void LoadStatic(const Math::Vector4f& viewPoint);  // 0x005CA590
     void LoadTrees();  // 0x005C89B0
     void LoadWind();  // 0x005C8830
-    EC::CExteriorChunk* NewExteriorChunk(int id, int cellIndex, void* name);  // 0x005C8210
-    void* NewRoom(int index, int roomId);  // 0x005C8D10
+    EC::CExteriorChunk* NewExteriorChunk(int id, int cellIndex, const ECBase::ECString& name);  // 0x005C8210
+    IRoomLayout* NewRoom(int index, int roomId);  // 0x005C8D10 (a CRoom: operator new(0x380), CRoom::CRoom)
     void ReadAtmosphere(Gff4::StructReader* gff);  // 0x005D00B0
     void ReadGlobalWindName(Gff4::StructReader* gff);  // 0x005CFD60
     void ReadTreeControllers(void* gff);  // 0x005CFED0
@@ -53,18 +55,28 @@ public:
     void SetViewer(void* viewer);  // 0x005C97F0
     void Unload();  // 0x005C8670
     void UpdateRoomState(void* room, void* unused1, int unused2);  // 0x005C8430
+    void Update();  // 0x005CA1B0 (the layout update: the streaming point from the viewers or the camera)
 
     Multithreading::Mutex mutex4B0;  // +0x4B0
-    char pad_04D0[0x10];  // +0x4D0 nothing proves a field here
+    // +0x4D0: the ids of the rooms waiting to load (AddPendingRoom 0x005C9A50: IndexOf, then push_back of room+0x14,
+    // under mutex4B0); ECDynArray<unsigned int>(0) 0x0040D610 in the constructor
+    ECBase::ECDynArray<unsigned int> field4D0;
     Graphics::ISceneInstance* scene;  // +0x4E0
-    RoomStateListener* listener4E4;  // +0x4E4
-    char viewers[16];  // +0x4E8 (container of viewers, element type unproven)
-    char pad_04F8[0x10];  // +0x4F8 nothing proves a field here
+    // +0x4E4: the streaming policy, ILayoutPolicy::Create(4, 20.0, 120.0) in LoadInteriorRooms (0x005C8FF9, stored at
+    // 0x005C8FFE), deleted through its slot 0 there and in LoadExteriorChunks (0x005C8E68); UpdateRoomState
+    // 0x005C8430 calls its slot 1 (Decide)
+    ILayoutPolicy* listener4E4;
+    // +0x4E8: the viewers (structs.csv); the layout update reads each one's active flag (+0x20) and position (+0x10),
+    // EC::ChunkViewer's
+    ECBase::ECDynArray<EC::ChunkViewer*> viewers;
+    // +0x4F8: the active viewers, refilled from viewers by SetViewer (0x005C9968 Clear, 0x005C998B push_back of each
+    // one whose +0x20 is set)
+    ECBase::ECDynArray<EC::ChunkViewer*> field4F8;
     int f508;  // +0x508
     int f50C;  // +0x50C
     bool flag510;  // +0x510
     char pad_0511[0xF];  // +0x511 nothing proves a field here
-    Math::Vec4 field520;  // +0x520 structs.csv
+    Math::Vector4f field520;  // +0x520 structs.csv (movaps [esi+0x520] in Initialize, 0x005C970A)
     IRoomLayout* layoutChunk;  // +0x530 structs.csv
     int f534;  // +0x534 structs.csv
     Graphics::ISceneInstance* scene538;  // +0x538 structs.csv
@@ -75,7 +87,7 @@ public:
     bool useViewers;  // +0x560 structs.csv
     bool f561;  // +0x561 structs.csv
     char pad_0562[0xE];  // +0x562 nothing proves a field here
-    Math::Vec4 field570;  // +0x570
+    Math::Vector4f field570;  // +0x570
     bool f580;  // +0x580 structs.csv
     bool f581;  // +0x581 structs.csv
     unsigned char f582;  // +0x582 structs.csv

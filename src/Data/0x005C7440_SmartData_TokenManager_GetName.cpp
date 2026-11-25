@@ -1,12 +1,7 @@
-namespace SmartData {
-class TokenManager {
-public:
-    static int s_name;
-    int* GetName();
-};
-}
+#include "SmartData/TokenManager.h"
+
 // FUNCTION: 0x005C7440
-int* SmartData::TokenManager::GetName()
+const ECBase::ECString* SmartData::TokenManager::GetName()
 {
     return &s_name;
 }

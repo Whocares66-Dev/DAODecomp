@@ -21,7 +21,7 @@ public:
     float f60;  // +0x60
     float f64;  // +0x64
     float f68;  // +0x68
-    SmartData::Attribute<float> obj;  // +0x6C (~PortraitProperties 0x006AA050: ~Attribute<float> 0x005DDC70)
+    SmartData::Attribute<float> portraitTint;  // +0x6C registered as "PortraitTint" by 0x006A9F10 (~PortraitProperties 0x006AA050: ~Attribute<float> 0x005DDC70)
     float expressionTime;  // +0x7C
 };
 typedef char PortraitProperties_off_f58[offsetof(PortraitProperties, f58) == 0x58 ? 1 : -1];
@@ -29,6 +29,6 @@ typedef char PortraitProperties_off_f5c[offsetof(PortraitProperties, f5c) == 0x5
 typedef char PortraitProperties_off_f60[offsetof(PortraitProperties, f60) == 0x60 ? 1 : -1];
 typedef char PortraitProperties_off_f64[offsetof(PortraitProperties, f64) == 0x64 ? 1 : -1];
 typedef char PortraitProperties_off_f68[offsetof(PortraitProperties, f68) == 0x68 ? 1 : -1];
-typedef char PortraitProperties_off_obj[offsetof(PortraitProperties, obj) == 0x6C ? 1 : -1];
+typedef char PortraitProperties_off_portraitTint[offsetof(PortraitProperties, portraitTint) == 0x6C ? 1 : -1];
 typedef char PortraitProperties_off_expressionTime[offsetof(PortraitProperties, expressionTime) == 0x7C ? 1 : -1];
 typedef char PortraitProperties_size[sizeof(PortraitProperties) == 0x80 ? 1 : -1];

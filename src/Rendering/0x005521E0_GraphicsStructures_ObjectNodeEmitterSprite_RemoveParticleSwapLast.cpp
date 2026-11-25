@@ -1,46 +1,22 @@
-#include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
-namespace GraphicsStructures {
-
-
-
-template<class T>
-class Array {
-public:
-    T* operator[](unsigned int index);
-    void SetSize(unsigned int n);
-private:
-    int unk0;
-public:
-    int size;
-};
-
-template<class T>
-class ObjectNodeEmitterSprite {
-public:
-    static void __stdcall RemoveParticleSwapLast(unsigned int index, void* array);
-};
-
-}
+#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
 
 // FUNCTION: 0x005521E0
 template<>
-void __stdcall GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::RemoveParticleSwapLast(unsigned int index, void* array)
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::RemoveParticleSwapLast(unsigned int index, Array<PhysicsSpriteParticle>* array)
 {
-    GraphicsStructures::Array<GraphicsStructures::PhysicsSpriteParticle>* arr =
-        (GraphicsStructures::Array<GraphicsStructures::PhysicsSpriteParticle>*)array;
-    int count = arr->size;
-    GraphicsStructures::PhysicsSpriteParticle* p = (*arr)[index];
-    p->ReleasePhysicsActor();
+    int count = array->size;
+    (*array)[index].ReleasePhysicsActor();
     unsigned int last = count - 1;
     if (index != last) {
-        GraphicsStructures::PhysicsSpriteParticle* src = (*arr)[last];
-        GraphicsStructures::PhysicsSpriteParticle* dst = (*arr)[index];
+        PhysicsSpriteParticle* src = &(*array)[last];
+        PhysicsSpriteParticle* dst = &(*array)[index];
         *dst = *src;
-        GraphicsStructures::PhysicsSpriteParticle* tail = (*arr)[last];
-        ((int*)tail)[0x84 / 4] = 0;
-        ((int*)tail)[0x80 / 4] = 0;
+        PhysicsSpriteParticle* tail = &(*array)[last];
+        tail->physicsScene = 0;
+        tail->actor = 0;
     }
-    p = (*arr)[index];
-    p->RebindActorUserData();
-    arr->SetSize(last);
+    (*array)[index].RebindActorUserData();
+    array->SetSize(last);
 }

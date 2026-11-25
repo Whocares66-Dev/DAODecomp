@@ -1,10 +1,10 @@
 #pragma once
-#include "NoWinClassMacros.h"
-// Drafted by tools/gen_headers.py for GUI::GUIDeath: verify and fix; every line is from what matched files prove.
-// sizeof 0xF4 (structs.csv / matched files), 0 virtual slots own, 5 overrides.
+// GUI::GUIDeath: the death screen, sizeof 0xF4 (Clone 0x0072E460 pushes 0xF4).
+// 0 virtual slots own, 5 overrides.
 #include "GUI/GUIScene.h"
+#include "SmartData/Attribute.h"
+#include "TlkString.h"
 #include <stddef.h>
-class GUIDeath; class Helper;
 namespace Messages { class ClassInfo; }
 
 namespace GUI {
@@ -21,8 +21,10 @@ public:
     GUIDeath(const GUIDeath& other);  // 0x0072E3E0
     GUIDeath();  // 0x0072E4F0
 
-    char GUIDeath_data[0x34];  // +0xC0, an SmartData::Attribute<TlkString,...> (0x34 bytes: the constructor 0x0072E4F0 builds it with 0x005DDCD0 at esi+0xC0; Clone allocates 0xF4)
+    // +0xC0 "DeathHint": the ctor builds it with Attribute<TlkString>'s constructor 0x005DDCD0 at 0x0072E5C0 and
+    // registers it under L"DeathHint" (0x00B19C40); Close 0x0072E250 and SETDEATHHINT 0x00660DC0 call its slot 21 Set.
+    SmartData::Attribute<TlkString> deathHint;
 };
 }
-typedef char GUI__GUIDeath_off_GUIDeath_data[offsetof(GUI::GUIDeath, GUIDeath_data) == 0xC0 ? 1 : -1];
+typedef char GUI__GUIDeath_off_deathHint[offsetof(GUI::GUIDeath, deathHint) == 0xC0 ? 1 : -1];
 typedef char GUI__GUIDeath_size[sizeof(GUI::GUIDeath) == 0xF4 ? 1 : -1];

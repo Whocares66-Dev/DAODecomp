@@ -1,40 +1,17 @@
+#include "CCObject.h"
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include "CommandPool.h"  // verified class header (tools/adopt.py)
-// CSCommandHandler.h carries layout-only helper declarations that overlap
-// CommandPool.h. Keep those helpers distinct within this translation unit.
-#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-
-
-class CClientAIMaster {
-public:
-    char pad0[0x6c];
-    CSCommandHandler* commandHandler;
-};
-
-class CCObject {
-public:
-    int AddCommand(int a, int b, int c);
-};
-
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    CClientAIMaster* aiMaster;
-    CCObject* GetObjectById(unsigned int id);
-};
-
-
-
-extern CClientExoApp* g_clientExoApp;
-
-
+#include "CommandPool.h"
+#include "CSCommandHandler.h"
+#include "Command.h"
 
 // FUNCTION: 0x0066E0E0
 int ScriptCommand::ADDCOMMAND(int, int paramCount)
 {
     int value = 0;
-    int local_14 = 0;
+    Command* local_14 = 0;
     int local_10 = -1;
     CSCommandHandler* pCVar1 = g_clientExoApp->aiMaster->commandHandler;
     int local_c;
@@ -56,10 +33,10 @@ int ScriptCommand::ADDCOMMAND(int, int paramCount)
     CCObject* obj = g_clientExoApp->GetObjectById(local_c);
     if (obj == 0 || local_14 == 0) {
         if (pCVar1 != 0 && local_14 != 0) {
-            reinterpret_cast<CommandPool*>(&pCVar1->pool)->Release(&local_14);
+            pCVar1->pool.Release(&local_14);
         }
     } else {
-        *(int*)(local_14 + 0xc) = local_8;
+        local_14->isStatic = local_8;
         value = obj->AddCommand(local_14, local_4, local_10);
     }
     return (g_pVirtualMachine->StackPushInteger(value) != 0) ? 0 : -0x27e;

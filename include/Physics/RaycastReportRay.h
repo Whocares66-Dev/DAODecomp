@@ -16,6 +16,8 @@
 namespace Physics {
 class RaycastReportRay : public NxUserRaycastReport {
 public:
+    // inline: PhysicsScene::RaycastAllRay 0x0082E830 builds it on its stack (vftable, hitMask, 0)
+    RaycastReportRay(int hit) : hitMask(hit), unk(0) {}
     virtual bool onHit(const NxRaycastHit& hit);  // slot 0, 0x00829900
 
     int hitMask;  // +0x4

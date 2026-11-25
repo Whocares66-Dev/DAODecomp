@@ -22,6 +22,8 @@ namespace Messages { class ClassInfo; }
 namespace GUI {
 class GUIAchievementUnlocked : public GUI::GUIScene {
 public:
+    // s_classInfo 0x00C06678, linked to GUIScene's under the guard 0x00C35E38 by GetClassInfo 0x00707A20 and RegisterClass 0x00707A50
+    DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00707A20
     virtual void* Clone();  // override slot 1, 0x00707C20
     virtual int RegisterClass();  // override slot 2, 0x00707A50
@@ -35,7 +37,8 @@ public:
     // virtual ~GUIAchievementUnlocked();  // override slot 0 of the table at +32, 0x00707A10 (not declared: secondary table)
     GUIAchievementUnlocked(const GUIAchievementUnlocked& other);  // 0x00707A90
     bool IsIconLoaded();  // 0x00707480
-    void SetAchievement(void* a, void* b, void* icon, float d);  // 0x007074A0
+    // name and description go to Attribute<ECString>::Set (slot 21) of attr0C0/attr0E8, icon through ToLowerAscii 0x004C3970
+    void SetAchievement(const ECBase::ECString& name, const ECBase::ECString& description, const ECBase::ECString& icon, float d);  // 0x007074A0
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0C0;  // +0xC0
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0E8;  // +0xE8

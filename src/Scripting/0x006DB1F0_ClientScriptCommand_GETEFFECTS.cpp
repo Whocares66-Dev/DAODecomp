@@ -1,44 +1,16 @@
+#include "CClientExoApp.h"
+#include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 #include "EffectsHolder.h"
+#include "CGameObject.h"
 
 // out of line in the exe (0x0067D390)
 template<> std::vector<void*>::size_type std::vector<void*>::size() const;
 
-class GameObject {
-public:
-    virtual int vf00();
-    virtual int vf04();
-    virtual int vf08();
-    virtual int vf0C();
-    virtual int vf10();
-    virtual int vf14();
-    virtual int vf18();
-    virtual int vf1C();
-    virtual int vf20();
-    virtual int vf24();
-    virtual int vf28();
-    virtual int vf2C();
-    virtual int vf30();
-    virtual int vf34();
-    virtual int vf38();
-    virtual EffectsHolder* GetEffectsHolder();
-};
-
-class CClientExoApp {
-public:
-    GameObject* GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
-
-class ScriptCommand {
-public:
-    int GETEFFECTS(int, int);
-};
-
 // FUNCTION: 0x006DB1F0
-int ScriptCommand::GETEFFECTS(int effectType, int argc)
+int ClientScriptCommand::GETEFFECTS(int effectType, int argc)
 {
     int obj;
     if (g_VirtualMachine->StackPopObject(&obj) == 0)
@@ -66,10 +38,10 @@ int ScriptCommand::GETEFFECTS(int effectType, int argc)
         if (g_VirtualMachine->StackPopInteger(&effectId) == 0)
             return -639;
     }
-    GameObject* go = g_clientExoApp->GetGameObjectById(obj);
+    CGameObject* go = g_clientExoApp->GetGameObjectById(obj);
     EffectsHolder* holder = 0;
     if (go != 0)
-        holder = go->GetEffectsHolder();
+        holder = (EffectsHolder*)go->AsEffectsHolder();
     ScriptArray::StructureArray* vec = new ScriptArray::StructureArray();
     if (holder != 0)
         holder->CollectMatchingEffects(vec, type, creator, flag, effectId, durationType);

@@ -8,7 +8,7 @@
 #include "GFxAction.h"
 #include "GFxObjectProto.h"
 
-class GFxMouseButtonState;
+class GFxMouseState;
 class GFxButtonRecord;
 class GFxButtonAction;
 class GFxButtonCharacterDef;
@@ -18,34 +18,40 @@ class GFxSoundSampleImpl;
 
 class GFxLoadProcess;
 
-class GFxMouseButtonState : public GNewOverrideBase
+// One mouse's state; GFxMovieRoot keeps four of them (MouseState at +0x8F8, 0x30 bytes apart, GFxMovieRoot::GetMouseState
+// 0x009507D0 indexes them by the mouse index). Layout: the constructor 0x00951670 (called for each of the four by
+// GFxMovieRoot::GFxMovieRoot 0x0095AB60) zeroes +0..+0x1C and +0x28, the floats at +0x20/+0x24 and the low five flag bits
+// of +0x2C; ~GFxMovieRoot 0x0095B470 releases the weak-pointer proxies at +0x10, +8 and +0. GFxMouseState::SetActiveEntity
+// 0x00952150 stores its argument at +0 (proxy, object), first copying the old one to +8 and flag bit 0 to bit 1.
+// GFx_GenerateMouseEvents 0x0096EF90 tests and sets bit 2 (0x4) of +0x2C around the roll-over events, and takes the entity at +0x10 (by 0x0096EF20) and the one at +0 (GWeakPtr's conversion
+// 0x0092B7C0) and compares them: the active and the topmost entity. GetMouseState returns +0x20/+0x24 as the position
+// and +0x18 as the buttons; NotifyMouseState 0x009506F0 compares its buttons with +0x18.
+class GFxMouseState
 {
     public:
     GWeakPtr<GFxASCharacter> ActiveEntity;
+    GWeakPtr<GFxASCharacter> PrevActiveEntity;
     GWeakPtr<GFxASCharacter> TopmostEntity;
+    UInt CurButtonsState;
+    UInt unk1C;
+    GPointF LastPosition;
+    UInt unk28;
+    UInt8 unk2C_0 : 1;
+    UInt8 unk2C_1 : 1;
+    UInt8 MouseInsideEntityLast : 1;
+    UInt8 unk2C_3 : 1;
+    UInt8 unk2C_4 : 1;
 
-    UInt MouseButtonStateLast;
-    UInt MouseButtonStateCurrent;
+    GFxMouseState();
 
-    bool MouseInsideEntityLast;
+    void SetActiveEntity(GFxASCharacter* pent);
 
-    GFxMouseButtonState()
-    :
-    MouseButtonStateLast(0),
-    MouseButtonStateCurrent(0),
-    MouseInsideEntityLast(false)
-    {
-    }
+    GPointF GetLastPosition() const { return LastPosition; }
+    UInt GetButtonsState() const { return CurButtonsState; }
 };
 
-void GFx_GenerateMouseButtonEvents(GFxMouseButtonState* ms);
-
-enum GFxMouseState
-{
-    Event_MouseUp,
-    Event_MouseDown,
-    MOUSE_OVER
-};
+// cdecl (0x0095A09D: two arguments, add esp 8); the mouse index goes to each event's MouseIndex.
+void GFx_GenerateMouseEvents(UInt mouseIndex, GFxMouseState* ms);
 
 class GFxButtonRecord
 {
@@ -63,7 +69,13 @@ class GFxButtonRecord
     GRenderer::Matrix ButtonMatrix;
     GRenderer::Cxform ButtonCxform;
 
-    bool MatchMouseState(GFxMouseState mouseStateArg) const
+    enum MouseState
+    {
+        Event_MouseUp,
+        Event_MouseDown,
+        MOUSE_OVER
+    };
+    bool MatchMouseState(MouseState mouseStateArg) const
     {
         if ((mouseStateArg == Event_MouseUp && Up) ||
         (mouseStateArg == Event_MouseDown && Down) ||

@@ -1,94 +1,42 @@
 // Candidate for 0x0073D320 CCObject::StepCommands.
 
-#include "ObjectTimer.h"  // verified class header (tools/adopt.py)
+#include <ostream>
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
-class ostreamStub {
-public:
-    int pad[1];
-    ostreamStub& operator<<(const char* text);
-    ostreamStub& operator<<(unsigned long value);
-    wstring GetStr();
-};
-class strStub {
-public:
-    int pad[1];
-    wstring GetStr();
-};
-class stringstream {
-public:
-    ostreamStub os0;
-    int pad0;
-    strStub s8;
-    int pad1[0x1f];
-    stringstream();
-    ~stringstream();
-};
+template<> wostream& operator<< <wchar_t, char_traits<wchar_t> >(wostream&, const char*);  // 0x00520660 (out of line)
 }
+#include "WideStringStream.h"
+#include "CurrentActionQueue.h"
+#include "ObjectTimer.h"
+#include "Command.h"
+#include "CCObject.h"
 
-class CurrentAction;
-class CurrentActionQueue {
-public:
-    CurrentAction* current;
-    int pad0[4];
-    int unk14;
-};
-
-class CurrentAction {
-public:
-    short pad0;
-    unsigned char commandType;
-};
-
-class CCObject {
-public:
-    char pad0[0x2B8];
-    ObjectTimer* objectTimer;
-    char pad1[0x2C5 - 0x2BC];
-    unsigned char active;
-    char pad2[0x2D4 - 0x2C6];
-    int unk2D4;
-    char pad3[0x2DC - 0x2D8];
-    CurrentActionQueue* currentActionQueue;
-
-    int GetCurrentCommandType();
-    void ClearCurrentCommand(int p1, int p2, unsigned char p3, unsigned char p4);
-    void StartNextCommand();
-    int RunCurrentCommand(int a, int b, int c);
-    void DebugTraceByTag(int a, void* tagWstring, const std::wstring& c);
-    void StepCommands(int p1, int p2);
-};
-
-int CCObject::GetCurrentCommandType()
+// Defined here: the original keeps ecx across the call (it knows the callee leaves it alone).
+__declspec(noinline) int CCObject::GetCurrentCommandType()
 {
-    CurrentAction* cur = currentActionQueue->current;
+    Command* cur = currentActionQueue->command;
     if (cur != 0) {
-        return cur->commandType;
+        return cur->type;
     }
     return 0;
 }
+
 
 // FUNCTION: 0x0073D320
 void CCObject::StepCommands(int p1, int p2)
 {
     if (!active) return;
-    if (currentActionQueue->unk14 == 0) {
+    if (currentActionQueue->subActions.empty()) {
         if (GetCurrentCommandType() != 0) ClearCurrentCommand(1, 1, 1, 0);
-        if (unk2D4 == 0) return;
+        if (commandQueue.empty()) return;
         StartNextCommand();
     }
     int dt = objectTimer->unk8;
     int r = RunCurrentCommand(p1, p2, dt);
     if (r != 1 && r != 0) {
-        std::stringstream ss;
+        WideStringStream ss;
         int t = GetCurrentCommandType();
-        ss.os0 << "Action Failed, Clearing Current Command: " << (unsigned long)t;
-        DebugTraceByTag(0x20, &pad0[0xB8], ss.os0.GetStr());
+        std::operator<<(ss.stream, "Action Failed, Clearing Current Command: ") << (unsigned long)t;
+        DebugTraceByTag(0x20, tagText, ss.str());
         ClearCurrentCommand(r, 1, 1, 0);
     }
 }
-

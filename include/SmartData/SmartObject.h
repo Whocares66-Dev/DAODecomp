@@ -13,6 +13,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     DAO_DECLARE_CLASS_INFO(MessageObserverClassInfo())
     SmartObject();
+    SmartObject(const SmartObject& other);  // 0x005C5D60, out of line: Clone 0x004A9C80 calls it with *this
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();

@@ -18,7 +18,8 @@ public:
     // virtual ~CodexEntry();  // override slot 2 of the table at +8, 0x006F2B70 (not declared: secondary table)
     // virtual ~CodexEntry();  // override slot 1 of the table at +28, 0x006F2B50 (not declared: secondary table)
     // virtual ~CodexEntry();  // override slot 0 of the table at +32, 0x006F2B60 (not declared: secondary table)
-    CodexEntry(ECBase::ECString* rr, TlkString* nm);  // 0x006F2810
+    // rr and nm go straight to Attribute<ECString>::Attribute 0x00403280 and Attribute<TlkString>::Attribute 0x005DDCD0
+    CodexEntry(const ECBase::ECString& rr, const TlkString& nm);  // 0x006F2810
     void SetDescription(unsigned int index, const TlkString& text, bool markUpdated);  // 0x006F2C50
 
     SmartData::Attribute<ECBase::ECString> resRef;  // +0x58

@@ -1,23 +1,6 @@
-namespace std {
-template<class T> struct vector {
-    void* operator=(void* other);
-};
-}
+// ECDynArray<PrereqItem>::operator=, the header's template body instantiated here.
+#include "PrereqItem.h"
+#include "ECBase/ECDynArray.h"
 
-namespace ECBase {
-struct PrereqItem {
-    int pad[4];
-};
-
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void* operator=(void* other);
-};
-}
-
-// FUNCTION: 0x0049C7E0
-void* ECBase::ECDynArray<ECBase::PrereqItem>::operator=(void* other)
-{
-    std::vector<ECBase::PrereqItem>::operator=(other);
-    return this;
-}
+// FUNCTION: 0x0049C7E0 ECBase::ECDynArray<PrereqItem>::operator=
+template ECBase::ECDynArray<PrereqItem>& ECBase::ECDynArray<PrereqItem>::operator=(const ECBase::ECDynArray<PrereqItem>&);

@@ -253,7 +253,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::
         }
         ++i;
     }
-    owner->AddRenderableNode((unsigned)&node->renderable);
+    owner->AddRenderableNode(&node->renderable);
     owner->AddEmitterNode(node);
     unsigned rules = physFirst ? unsigned(physLast - physFirst) : 0;
     if (rules > 0) {

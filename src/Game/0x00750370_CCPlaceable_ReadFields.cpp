@@ -1,20 +1,18 @@
 #include "ResRef.h"  // verified class header (tools/adopt.py)
-namespace std { struct wstring { int pad; char buf[16]; unsigned size, capacity; wstring(); ~wstring(); wstring& operator=(const wstring&); const wchar_t* _Myptr() const { if(capacity>=8) return *(const wchar_t* const*)buf; else return (const wchar_t*)buf; } const wchar_t* c_str() const { const wchar_t* p=*(const wchar_t* const*)buf; if(capacity<8) p=(const wchar_t*)buf; return p; } }; }
-namespace ECBase { struct ECString { static void __cdecl Format(void*, const wchar_t*, ...); }; }
+#include "CResRef.h"
 class CResGFF;
 class ItemLocation { public: void LoadItemsFromTemplate(CResGFF*, unsigned*); };
 namespace SmartData { class Attribute { public: int Get(); __declspec(noinline) ItemLocation** GetAddress_0xC() { return (ItemLocation**)(pad+12); } __forceinline void LoadItems(CResGFF* gff,int handle) { (*GetAddress_0xC())->LoadItemsFromTemplate(gff,(unsigned*)handle); } char pad[16]; }; }
-struct LocString { unsigned char resolved; int id; std::wstring text; unsigned char tlkFlag, hasText, isLiteral;
+struct LocString { unsigned char resolved; int id; ECBase::ECString text; unsigned char tlkFlag, hasText, isLiteral;
  __forceinline LocString& operator=(const LocString& rhs) { resolved=rhs.resolved; id=rhs.id; text=rhs.text; tlkFlag=rhs.tlkFlag; hasText=rhs.hasText; isLiteral=rhs.isLiteral; return *this; }
 };
 
-class CResRef : public ResRef { public: ResRef CopyLowered(const ResRef&); };
 class CResGFF { public:
  unsigned char ReadFieldBYTE(unsigned int*, const char*, int*, unsigned);
  short ReadFieldSHORT(unsigned int*, const char*, int*, int);
  int ReadFieldINT(unsigned int*, const char*, int*, int);
  unsigned ReadFieldDWORD(unsigned int*, const char*, int*, unsigned);
- std::wstring ReadFieldCExoString(unsigned int*, const char*, int*, const std::wstring&);
+ ECBase::ECString ReadFieldCExoString(unsigned int*, const char*, int*, const ECBase::ECString&);
  LocString ReadFieldCExoLocString(unsigned int*, const char*, int*, const LocString&);
  ResRef ReadFieldCResRef(unsigned int*, const char*, int*, const ResRef&);
 };
@@ -31,16 +29,16 @@ class C2DASource { public:
  virtual void vf14();
  virtual void vf18();
  virtual void vf1C();
- virtual bool GetStringByRowId(unsigned, unsigned, std::wstring*);
+ virtual bool GetStringByRowId(unsigned, unsigned, ECBase::ECString*);
  virtual bool GetFloatByRowId(unsigned, unsigned, float*);
  virtual bool GetIntByRowId(unsigned, unsigned, int*);
  __forceinline bool ReadInt(unsigned short row,unsigned column,int& out) { return GetIntByRowId(row,column,&out); }
  __forceinline bool ReadFloat(unsigned short row,unsigned column,float& out) { return GetFloatByRowId(row,column,&out); }
- __forceinline bool ReadString(unsigned short row,unsigned column,std::wstring& out) { return GetStringByRowId(row,column,&out); }
+ __forceinline bool ReadString(unsigned short row,unsigned column,ECBase::ECString& out) { return GetStringByRowId(row,column,&out); }
 };
 class GdaStore { public: C2DASource* FindTable(unsigned); };
 class PlaceableStateTable {};
-class PlaceableStateTableCache { public: PlaceableStateTable* Acquire(const std::wstring*); __forceinline PlaceableStateTable* AcquireByName(const std::wstring& name) { return Acquire(&name); } };
+class PlaceableStateTableCache { public: PlaceableStateTable* Acquire(const ECBase::ECString*); __forceinline PlaceableStateTable* AcquireByName(const ECBase::ECString& name) { return Acquire(&name); } };
 class CRules { public: int pad; GdaStore* gdaStore; PlaceableStateTableCache* cache; }; extern CRules* g_rules;
 class CCObject { public: virtual void vf000(); int ReadFields(CResGFF*, unsigned int*, unsigned); void SetObjectInteractive(unsigned char); };
 class CCPlaceable : public CCObject { public:
@@ -133,9 +131,9 @@ class CCPlaceable : public CCObject { public:
  virtual void vf15C();
  virtual void vf160();
  virtual void ForScript_SetPlot(bool);
- SmartData::Attribute attribute; char pad14[0xb8-0x14]; std::wstring name;
+ SmartData::Attribute attribute; char pad14[0xb8-0x14]; ECBase::ECString name;
  char padD4[0x42c-0xd4]; unsigned char interactive; char pad42D[0x4f0-0x42d];
- unsigned short appearance; CResRef artMode; char pad533[0x574-0x533]; std::wstring keyName;
+ unsigned short appearance; CResRef artMode; char pad533[0x574-0x533]; ECBase::ECString keyName;
  char pad590[0x5b8-0x590]; LocString locPopupText;
  int pickLock, keyRequired, autoRemoveKey; char pad5EC[0x5f8-0x5ec];
  int trapDisarmable, groundPile, isBodyBag; char pad604[0x614-0x604];
@@ -146,7 +144,7 @@ class CCPlaceable : public CCObject { public:
 // FUNCTION: 0x00750370
 int CCPlaceable::ReadFields(CResGFF* gff, unsigned* h, unsigned flags) {
  int ok; CCObject::ReadFields(gff,h,flags);
- std::wstring label; ECBase::ECString::Format(&label,L"(%u)%ls",attribute.Get(),name._Myptr()); SetName(label.c_str());
+ ECBase::ECString label; ECBase::ECString::Format(&label,L"(%u)%ls",attribute.Get(),name.c_str()); SetName(label.c_str());
  autoRemoveKey=ReadByte(gff,h,"AutoRemoveKey",&ok,autoRemoveKey);
  SetCurrentHealth(gff->ReadFieldSHORT(h,"Health",&ok,GetHealth()),1);
  SetMaxHealth(gff->ReadFieldSHORT(h,"MaxHealth",&ok,GetMaxHealth()));
@@ -165,7 +163,7 @@ int CCPlaceable::ReadFields(CResGFF* gff, unsigned* h, unsigned flags) {
  state=ReadIntValue(gff,h,"InitialState",&ok,state);
  SetObjectInteractive(ReadByte(gff,h,"Useable",&ok,interactive)!=0);
  unsigned staticValue=ReadByte(gff,h,"Static",&ok,isStatic); if(noObjectId==1) staticValue=0; isStatic=staticValue; if(staticValue==1) ForScript_SetPlot(true);
- artMode.CopyLowered(gff->ReadFieldCResRef(h,"ArtMode",&ok,ResRef(artMode)));
+ artMode.CopyLowered((const CResRef&)gff->ReadFieldCResRef(h,"ArtMode",&ok,ResRef(*(ResRef*)artMode)));
  appearance=ReadDword(gff,h,"Appearance",&ok,appearance);
  pickLock=ReadInt(gff,h,"PickLock",&ok,pickLock);
  keyRequired=ReadByte(gff,h,"KeyRequired",&ok,keyRequired);
@@ -173,7 +171,7 @@ int CCPlaceable::ReadFields(CResGFF* gff, unsigned* h, unsigned flags) {
  ReadByte(gff,h,"GroundPile",&ok,groundPile); groundPile=1;
  int value; C2DASource* data=g_rules->gdaStore->FindTable(0x5d); if(data->ReadInt(appearance,0x5010edc3,value)) baseType=value;
  float rate=0; data=g_rules->gdaStore->FindTable(0x5d); if(data->ReadFloat(appearance,0x5f75a070,rate)) turnRate=rate;
- std::wstring table; data=g_rules->gdaStore->FindTable(0x5d); if(data->ReadString(appearance,0x9a320a51,table) && table.size>0) stateTable=g_rules->cache->AcquireByName(table);
+ ECBase::ECString table; data=g_rules->gdaStore->FindTable(0x5d); if(data->ReadString(appearance,0x9a320a51,table) && table.size()>0) stateTable=g_rules->cache->AcquireByName(table);
  if(!walkCount) LoadWalkPatches(gff,h);
  if((flags&9)!=9 && inventory.Get()) { unsigned char saved=interactive; (*inventory.GetAddress_0xC())->LoadItemsFromTemplate(gff,h); interactive=saved; }
  treasureRank=ReadInt(gff,h,"Rank",&ok,treasureRank);

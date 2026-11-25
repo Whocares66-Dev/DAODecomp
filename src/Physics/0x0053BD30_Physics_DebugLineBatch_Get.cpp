@@ -7,7 +7,7 @@ Physics::DebugLineBatch* Physics::DebugLineBatch::Get()
 {
     if (s_instance == 0) {
         DebugLineBatch* p = new DebugLineBatch(
-            (int)D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
+            D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         s_instance = p;
     }
     return s_instance;

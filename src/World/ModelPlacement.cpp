@@ -98,7 +98,7 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader* reader) {
     unkCC.Assign(L"");
     Gff4::ListReader list;
     reader->ReadList(&list, reader->GetTemplateView(tv)->FindFieldById(0xcfe));
-    unsigned int* p = list.dataPtr;
+    unsigned int* p = list.first;
     if (p != 0) {
         *(volatile unsigned int*)&count = *p;
     } else {

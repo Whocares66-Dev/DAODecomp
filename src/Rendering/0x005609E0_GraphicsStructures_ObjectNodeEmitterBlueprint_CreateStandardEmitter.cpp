@@ -86,7 +86,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::
         }
     }
     Object* obj = *(Object* volatile*)&owner;
-    obj->AddRenderableNode((unsigned int)static_cast<Graphics::IRenderableNode*>(node));
+    obj->AddRenderableNode(static_cast<Graphics::IRenderableNode*>(node));
     obj->AddEmitterNode(node);
     EmitterPhysicsBindRule* first = physicsBindRules.RawFirst();
     if (first != 0) {

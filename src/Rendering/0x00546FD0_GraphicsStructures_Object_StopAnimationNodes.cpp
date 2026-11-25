@@ -11,7 +11,7 @@
 // FUNCTION: 0x00546FD0
 bool GraphicsStructures::Object::StopAnimationNodes(const void* treeName, const ECBase::ECDynArray<ECBase::ECString>* nodeNames)
 {
-    Animation::ModelAnimationTree* tree = FindAnimationTree((ECBase::ECString *)(treeName));
+    Animation::ModelAnimationTree* tree = FindAnimationTree(*(const ECBase::ECString*)treeName);
     if (tree != 0) {
         bool result = true;
         unsigned count = nodeNames->size();

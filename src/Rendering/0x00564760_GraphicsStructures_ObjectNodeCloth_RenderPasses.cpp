@@ -1,4 +1,4 @@
-namespace Graphics { class MaterialParameterBlock; }
+namespace Graphics { class MaterialPass; }
 
 // ObjectNode.h omits the nonvirtual method defined in 0x004F4AC0.
 // Add its declaration immediately after the material instance destructor.
@@ -7,13 +7,13 @@ namespace Graphics { class MaterialParameterBlock; }
 namespace GraphicsStructures {
 class ObjectNodeCloth {
 public:
-    void RenderPasses(void* context, Graphics::MaterialParameterBlock* pass, unsigned index);
+    void RenderPasses(void* context, Graphics::MaterialPass* pass, unsigned index);
     void UploadSimulationResults();
 };
 }
 
 // FUNCTION: 0x00564760
-void GraphicsStructures::ObjectNodeCloth::RenderPasses(void* context, Graphics::MaterialParameterBlock* pass, unsigned index)
+void GraphicsStructures::ObjectNodeCloth::RenderPasses(void* context, Graphics::MaterialPass* pass, unsigned index)
 {
     char* base = reinterpret_cast<char*>(this);
     if (base[0x2c4] != 0) {

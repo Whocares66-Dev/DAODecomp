@@ -27,7 +27,7 @@ void GraphicsStructures::Dependency::Initialize(void* target, void* node, const 
     if (this->target && this->target != (Object*)target)
         this->target->RemoveDependent(this);
     if (target)
-        ((Object*)target)->AddDependent((unsigned int)this);
+        ((Object*)target)->AddDependent(this);
     this->target = (Object*)target;
     this->targetNode = (ObjectNode*)node;
     this->targetNodeName = *nodeName;

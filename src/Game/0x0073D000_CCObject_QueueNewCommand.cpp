@@ -1,34 +1,15 @@
 // Candidate for 0x0073D000 CCObject::QueueNewCommand.
 
-#include "Command.h"
-// CommandPool's header retains its own opaque command and vector declarations.
-// Isolate these legacy declarations from the full Command definition above.
-#include "CommandPool.h"
-
-class CommandHolder {
-public:
-    int pad0[0x1b];
-    CommandPool* pool;
-};
-
-class ClientExoApp {
-public:
-    int pad0[0x6b];
-    CommandHolder* holder;
-};
-
-extern ClientExoApp* g_clientExoApp;
-
-class CCObject {
-public:
-    void AddCommand(Command* cmd, int a, int b);
-    int QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6, unsigned char a7);
-};
+#include "CClientExoApp.h"
+#include "AIMaster.h"
+#include "CSCommandHandler.h"
+#include "CCObject.h"
 
 // FUNCTION: 0x0073D000
 int CCObject::QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6, unsigned char a7)
 {
-    Command* cmd = reinterpret_cast<Command*>(g_clientExoApp->holder->pool->New());
+    // The library's CommandPool::New 0x007468C0 takes the CSCommandHandler in ecx (its pool at +4, nextSequence +0x48).
+    Command* cmd = reinterpret_cast<CommandPool*>(g_clientExoApp->aiMaster->commandHandler)->New();
     cmd->SetType(type);
     cmd->data = reinterpret_cast<CDataArrays*>(a2);
     cmd->isStatic = a4;

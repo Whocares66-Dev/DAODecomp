@@ -1,11 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECDynArray.h"
 
-struct TagIndexEntry {
-    wchar_t name[66];
-    int value;
-};
-
 #include "CCModule.h"
 
 
@@ -16,7 +11,7 @@ int CCModule::SetNamedSlot(ECBase::ECString* a, int b)
     const wchar_t* tag = s.c_str();
     unsigned int index = FindTagIndex(tag);
     TagIndexEntry e;
-    e.value = b;
+    e.unk84 = b;
     const wchar_t* p = s.c_str();
     wchar_t* d = e.name;
     wchar_t c;

@@ -1,6 +1,6 @@
 extern "C" void _ReadBarrier();
+#include "CResRef.h"
 #pragma intrinsic(_ReadBarrier)
-namespace std { class wstring; }
 class CAppearance;
 class CCItem { public:
 virtual void vf0();
@@ -109,13 +109,6 @@ virtual void ForScript_DestroyObject(int);
 };
 // Candidate for 0x006C1E30 CCCreature::ForScript_LoadItemsFromTemplate. Check: python tools/daocheck.py <this file>
 
-class CResRef {
-public:
-    CResRef(const std::wstring& wstring);
-    CResRef(void* wstring) { this->CResRef::CResRef(*(const std::wstring*)wstring); }
-    
-    char pad0[65];
-};
 
 class CResGFF {
 public:
@@ -165,7 +158,7 @@ public:
 
 class CCCreature {
 public:
-    void ForScript_LoadItemsFromTemplate(void* resref, volatile int param_2);
+    void ForScript_LoadItemsFromTemplate(ECBase::ECString* resref, volatile int param_2);
     void LoadEquipItemList(void* gff, void* handle, int replace);
     void SetAppearance(CAppearance* app, int a, int b, int c);
 
@@ -178,10 +171,10 @@ public:
 };
 
 // FUNCTION: 0x006C1E30
-void CCCreature::ForScript_LoadItemsFromTemplate(void* resref, volatile int param_2)
+void CCCreature::ForScript_LoadItemsFromTemplate(ECBase::ECString* resref, volatile int param_2)
 {
 
-    CExoGFF* gff = new CExoGFF(CResRef(resref), 0x7eb);
+    CExoGFF* gff = new CExoGFF(*resref, 0x7eb);
 
     int loaded = gff->field5C;
     if (loaded != 0) {

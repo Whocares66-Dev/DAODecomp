@@ -1,24 +1,9 @@
-// Candidate for 0x004FA480 Graphics::MaterialState::AddDeviceStatePair. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
+#include "Graphics/MaterialState.h"
 
-namespace std {
-template <class T>
-struct vector {
-    void push_back(T value);
-};
-}
-
-namespace Graphics {
-struct MaterialState {
-    char pad0[0x28];
-    std::vector<void*> deviceStates;
-
-    void AddDeviceStatePair(void* pair);
-};
-}
+template<> void std::vector<Graphics::DeviceStatePair>::push_back(const Graphics::DeviceStatePair& value);  // 0x00564DA0, out of line
 
 // FUNCTION: 0x004FA480
 void Graphics::MaterialState::AddDeviceStatePair(void* pair)
 {
-    deviceStates.push_back(pair);
+    deviceStates.push_back(*static_cast<const DeviceStatePair*>(pair));
 }

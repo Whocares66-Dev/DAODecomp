@@ -15,7 +15,14 @@
 
 class AreaListEntry;
 class ArrivalPoint;
-class TagIndexEntry;
+// One entry of CCModule's tag index (0x88 bytes; the library's CCModule::TagIndexEntry): SetNamedSlot 0x00602650 builds
+// one on its stack (the tag's first 0x40 characters copied with their terminator into name[0x42], its second argument
+// at +0x84) and inserts it; FindTagIndex 0x005FF370 binary-searches the names with wcscmp; RemoveAt 0x005FFEF0 steps 0x88.
+class TagIndexEntry {
+public:
+    wchar_t name[0x42];  // +0x0
+    int unk84;           // +0x84
+};
 class ArmyControl;
 class EventListenerEntry;
 class Journal;
@@ -66,6 +73,7 @@ public:
     void SetSharedChar2DAName(ECBase::ECString name);  // 0x006523D0 (the 0x1C-byte string by value: ret 0x1C)
     void SetSharedCharAreaName(ECBase::ECString name);  // 0x00652370 (the 0x1C-byte string by value: ret 0x1C, matched src/World)
     void UnregisterEventListener(void* listener, int eventId);  // 0x005FFD50
+    void RegisterEventListener(unsigned int listener, int eventType);  // 0x00601D00 (ret 8)
     int Update(float dt);  // 0x005FE800
     void UpdateAreaList();  // 0x005FE200
     void WriteToSave();  // 0x005FEC00
@@ -77,7 +85,7 @@ public:
     unsigned char unk195[0x3];
     ECBase::ECDynArray<TagIndexEntry> tagIndex;  // +0x198
     unsigned char unk1A8[0x50];
-    std::wstring eventScriptName;  // +0x1F8
+    ECBase::ECString eventScriptName;  // +0x1F8 (ScriptCommand::HANDLEEVENT_STRING 0x00658A2D: ECString::operator= 0x004C2AB0 from it)
     unsigned char unk214[0x54];
     ECBase::ECDynArray<ECBase::ECString> extraEventScriptNames;  // +0x268
     unsigned char unk278[0x54];

@@ -27,7 +27,7 @@ public:
     virtual int Update(bool flag, float dt);                                 // 0x00552CF0 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
     virtual void RegisterPhysics(void* physicsWorld);                        // 0x00550370
     virtual void UnregisterPhysics(void* physicsWorld);                      // 0x00550310
-    virtual void SpawnParticle(void* position, void* direction, void* updateContext, unsigned char flag);  // 0x00552AF0
+    virtual void SpawnParticle(void* position, void* direction, void* updateContext, bool directionGiven);  // 0x00552AF0
     virtual unsigned GetParticleCount();                                          // 0x00550300
     virtual void UpdateParticles(void* updateContext, float dt);             // 0x005528E0
     virtual void Clear();                                                    // 0x00552A90
@@ -35,6 +35,13 @@ public:
     virtual void Fill();                                                     // 0x00550260
     virtual void FillQuadsStandardVertex();                                  // 0x00550860
     virtual void FillQuadsTangentVertex();                                   // 0x00550D80
+    // swaps the last particle into index and shrinks the array; a member (UpdateParticles 0x0055249A passes this in ecx)
+    // that does not use this, ret 8
+    void RemoveParticleSwapLast(unsigned int index, Array<T>* particles);    // 0x005521E0 (PhysicsSpriteParticle)
+
+    // not in the vftables (<SpriteParticle>): the vertex layout for the format at +0x510 (0: standard, 1: tangent)
+    int GetVertexStride();                                                   // 0x005500C0 (0x20 or 0x44)
+    bool GetVertexDeclaration(VertexElement* outElements);                   // 0x00550160 (ret 4; 4 or 7 elements)
 
     Array<T> particles;  // +0x500
     bool unk50C;         // +0x50C

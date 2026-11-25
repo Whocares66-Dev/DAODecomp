@@ -1,50 +1,9 @@
+#include "CCCreature.h"
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 #include "CScriptEvent.h"
-#include "Math/Vector4f.h"
+#include "ObjectTimer.h"
 #include <math.h>
-
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
-
-
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
-
-class ClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
-extern ClientExoApp* g_clientExoApp;
-
-struct Holder {
-    int pad[2];
-    int value;
-};
-
-class CCCreature {
-public:
-    char pad0[4];
-    SmartData::Attribute attr;     // 0x004
-    char pad1[0x120 - 5];
-    Math::Vector4f position;       // 0x120
-    char pad2[0x2B8 - 0x130];
-    Holder* unk2B8;                // 0x2B8
-    char pad3[0xCD0 - 0x2BC];
-    Math::Vector4f roamCenter;     // 0xCD0
-    float roamDistance;            // 0xCE0
-    bool roamReturnPending;        // 0xCE4
-    char pad5[3];
-    int roamCheckTimer;            // 0xCE8
-
-    void CheckRoamDistance();
-};
 
 // FUNCTION: 0x006A2D30
 void CCCreature::CheckRoamDistance()
@@ -61,7 +20,7 @@ void CCCreature::CheckRoamDistance()
                 {
                     CScriptEvent* ev = new CScriptEvent();
                     ev->type = 0x61;
-                    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, attr.Get(), attr.Get(), 10, (int)ev);
+                    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, (int)ev);
                     roamReturnPending = true;
                 }
             }
@@ -71,6 +30,6 @@ void CCCreature::CheckRoamDistance()
             }
             roamCheckTimer = 0;
         }
-        roamCheckTimer = roamCheckTimer + unk2B8->value;
+        roamCheckTimer = roamCheckTimer + objectTimer->unk8;
     }
 }

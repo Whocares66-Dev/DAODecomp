@@ -10,6 +10,8 @@
 #include "Renderer/GDynamicVertexStream.h"
 #include <stddef.h>
 
+namespace Graphics { class GraphicsDriver; }
+
 namespace Renderer {
 class ScaleformRenderer : public GRenderer {
 public:
@@ -24,17 +26,24 @@ public:
     };
 
     // A fill style, 0x78 bytes (the constructor's loop `add ebp,0x78` over two of them, from 0x00A21E22).
+    // fillStyles[0] is the fill style (FillStyleDisable 0x00A204B0 `add ecx,0x30c`), fillStyles[1] the line style
+    // (LineStyleDisable 0x00A204C0 `add ecx,0x384`).
     class FillStyle {
     public:
         FillStyle();                                // 0x00A20600
         void Disable();                             // 0x00A1FFC0
-        void SetCxform(void* cxform);               // 0x00A1FFD0
-        void SetColor(unsigned int color);          // 0x00A20630
-        void Apply(void* renderer);                 // 0x00A20B30
-        void SetBitmap(const void* fill, void* cxform);  // 0x00A20C20
-        void SetGouraud(int type, const void* tex0, const void* tex1, const void* tex2, void* cxform);  // 0x00A20C80
-    private:
-        char pad_0000[0x78];
+        void SetCxform(const Cxform* cxform);       // 0x00A1FFD0 (ret 4): rep movsd of 8 dwords to +0xC; callers pass the renderer's cxform (+0x20C)
+        void SetColor(GColor color);                // 0x00A20630 (ret 4): LineStyleColor 0x00A207A0 builds Cxform::Transform's GColor return in this argument's slot
+        void Apply(ScaleformRenderer* renderer);    // 0x00A20B30 (ret 4): calls ApplyBlendMode, SetPixelShader, ApplyColor on the argument
+        void SetBitmap(const FillTexture* fill, const Cxform* cxform);  // 0x00A20C20 (ret 8): copies 9 dwords of FillStyleBitmap's FillTexture to +0x30
+        void SetGouraud(GouraudFillType type, const FillTexture* tex0, const FillTexture* tex1, const FillTexture* tex2, const Cxform* cxform);  // 0x00A20C80 (ret 0x14): FillStyleGouraud's arguments
+        int mode;                                   // +0x00: Disable 0, SetColor 1, SetBitmap 2, SetGouraud 3
+        GouraudFillType gouraudType;                // +0x04: SetGouraud's first argument
+        GColor color;                               // +0x08: SetColor's argument; SetBitmap stores 0xFFFFFFFF; Apply tests the byte at +0xB with 0xFF
+        Cxform cxform;                              // +0x0C: constructor 0x00A20600 calls GRenderer::Cxform::Cxform 0x009791D0 on it
+        bool hasCxformAdd;                          // +0x2C: SetCxform sets it 0/1 from the floats at +0x10, +0x18, +0x20, +0x28 compared with 1.0
+        FillTexture texture;                        // +0x30: SetBitmap's copy; GMatrix2D::SetIdentity 0x009779B0 on +0x34 in the constructor; Disable clears +0x30; Apply passes +0x50 to ApplySampleMode and +0x30 to ApplyFillTexture
+        FillTexture texture2;                       // +0x54: SetGouraud copies tex1 here; SetIdentity on +0x58 in the constructor
     };
 
     ScaleformRenderer();                            // 0x00A21D20
@@ -72,9 +81,9 @@ public:
     void SetVertexShader(int index);                // 0x00A1FA90 (ret 4)
     void ApplyBlendMode(int mode);                  // 0x00A1FC20 (ret 4)
     void ApplySampleMode(int stage, int mode);      // 0x00A1FD20 (ret 8)
-    void ApplyFillTexture(void* fill, int stage);   // 0x00A20020
-    void ApplyCxform(const float* cxform);          // 0x00A20200 (ret 4)
-    void ApplyColor(unsigned int color);            // 0x00A203C0 (ret 4)
+    void ApplyFillTexture(const FillTexture* fill, int stage);  // 0x00A20020 (FillStyle::Apply passes its FillTexture at +0x30)
+    void ApplyCxform(const Cxform* cxform);         // 0x00A20200 (ret 4; FillStyle::Apply passes its Cxform at +0xC)
+    void ApplyColor(GColor color);                  // 0x00A203C0 (ret 4; FillStyle::Apply 0x00A20B83 copy-constructs the GColor in the argument slot)
     void ApplyMatrix(void* matrix);                 // 0x00A20680 (ret 4)
     void RefreshTextureHandles();                   // 0x00A20550
     void ReleaseShaders();                          // 0x00A21800
@@ -86,7 +95,7 @@ public:
     int unk2C;                                      // +0x2C
     int width;                                      // +0x30 (0x400 in the constructor)
     int height;                                     // +0x34 (0x300)
-    void* driver;                                   // +0x38 (the result of D3DGraphicsDriverManager::Get()'s slot 7)
+    Graphics::GraphicsDriver* driver;               // +0x38 (constructor 0x00A21E53: D3DGraphicsDriverManager::Get()'s slot 7 GetCurrentDriver; FillStyle::Apply calls its slot 39 SetRenderState)
     int unk3C;                                      // +0x3C
     ShaderRecord vertexShaders[7];                  // +0x40 (7 * 0x1C)
     int currentPixelShader;                         // +0x104

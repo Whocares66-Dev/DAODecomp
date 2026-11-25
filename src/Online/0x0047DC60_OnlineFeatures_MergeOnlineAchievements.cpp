@@ -1,37 +1,10 @@
+#include "ECBase/ECString.h"
 #include <stddef.h>
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 void operator delete(void*);
 
-namespace std {
-class string {
-public:
-    int unk0;
-    union {
-        char buf[16];
-        char* ptr;
-    } data;
-    unsigned size_, cap_;
 
-    const char* c_str() const {
-        return cap_ >= 16 ? data.ptr : data.buf;
-    }
-
-    ~string() {
-        if (cap_ >= 16)
-            operator delete(data.ptr);
-        cap_ = 15;
-        size_ = 0;
-        data.buf[0] = 0;
-    }
-};
-
-class wstring {
-public:
-    int pad[7];
-    string FUN_004C3AE0();
-};
-}
 
 namespace Fesl {
 class FeslDateTime {
@@ -43,9 +16,9 @@ public:
 
 class Achievement {
 public:
-    std::wstring id, name;
+    ECBase::ECString id, name;
     char pad38[0xd4 - 0x38];
-    std::wstring date;
+    ECBase::ECString date;
     char padF0[0x10c - 0xf0];
     bool unk10C;
     char unk10D;
@@ -150,7 +123,7 @@ public:
 FeslConnection* FUN_0041E250();
 
 namespace DateTimeLocalization {
-void __cdecl FormatDate(unsigned __int64, std::wstring*);
+void __cdecl FormatDate(unsigned __int64, ECBase::ECString*);
 }
 
 class OnlineFeatures {
@@ -178,7 +151,7 @@ void OnlineFeatures::MergeOnlineAchievements() {
             if (achievements[i].unk10C)
                 achievements[i].unk10E = true;
             if (list) {
-                FeslAchievement* award = list->v8(achievements[i].id.FUN_004C3AE0().c_str());
+                FeslAchievement* award = list->v8(achievements[i].id.ToNarrow().c_str());
                 if (award) {
                     if (award->v1C()) {
                         achievements[i].unk10C = true;
@@ -208,7 +181,7 @@ void OnlineFeatures::MergeOnlineAchievements() {
             if (achievements[i].unk10C)
                 achievements[i].unk10E = true;
             if (list) {
-                FeslAchievement* award = list->v8(achievements[i].id.FUN_004C3AE0().c_str());
+                FeslAchievement* award = list->v8(achievements[i].id.ToNarrow().c_str());
                 if (award) {
                     if (award->v1C()) {
                         achievements[i].unk10C = true;

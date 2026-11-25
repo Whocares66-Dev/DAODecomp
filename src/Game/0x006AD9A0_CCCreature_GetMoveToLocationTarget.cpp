@@ -1,63 +1,22 @@
+#include "ECStack.h"
+#include "CCObject.h"
+#include "CCCreature.h"
+#include "Command.h"
+#include "CDataArrays.h"
 #include <xmmintrin.h>
 
-struct TreeIter {
-    int ptr;
-    int extra;
-};
-
-namespace std {
-template<class A, class B> struct pair {
-    pair();
-    A first;
-    B second;
-};
-}
-
-#include "CDataArrays.h"
-
-
-namespace ECBase {
-template<class T> class ECList {
-public:
-    T* GetPrev(std::pair<TreeIter, bool>* out);
-};
-}
-
-template<class T> class ECStack : public ECBase::ECList<T> {
-public:
-    T* Top(std::pair<TreeIter, bool>* out);
-    int pad[2];
-};
-
-class CCObject {
-public:
-    int GetCurrentCommand();
-};
-
-struct CmdNode {
-    char pad0[2];
-    unsigned char type;   // +2
-    char pad1[1];
-    CDataArrays* data;    // +4
-};
-
-class CCCreature : public CCObject {
-public:
-    char pad0[0x2cc];
-    ECStack<int> stack;   // 0x2cc
-    int stackCount;       // 0x2d4
-    bool GetMoveToLocationTarget(float* targetOut);
-};
+// The cursor's constructor is a function of its own in the exe (0x005389F0), called out of line.
+template<> std::pair<std::list<Command*>::iterator, bool>::pair();
 
 // FUNCTION: 0x006AD9A0
-bool CCCreature::GetMoveToLocationTarget(float* targetOut)
+bool CCCreature::GetMoveToLocationTarget(Math::Vector4f* targetOut)
 {
-    ECStack<int>* st = &stack;
-    CmdNode* cmd;
-    if (stackCount != 0)
+    ECStack<Command*>* st = reinterpret_cast<ECStack<Command*>*>(&commandQueue);
+    Command* cmd;
+    if (!commandQueue.empty())
     {
-        std::pair<TreeIter, bool> pr;
-        CmdNode* v = (CmdNode*)*st->Top(&pr);
+        ECStack<Command*>::Cursor pr;
+        Command* v = *st->Top(&pr);
         if (pr.second)
         {
             do
@@ -67,12 +26,12 @@ bool CCCreature::GetMoveToLocationTarget(float* targetOut)
                     cmd = v;
                     goto found;
                 }
-                v = (CmdNode*)*st->GetPrev(&pr);
+                v = *st->GetPrev(&pr);
             } while (pr.second);
         }
     }
     {
-        CmdNode* cur = (CmdNode*)GetCurrentCommand();
+        Command* cur = reinterpret_cast<Command*>(GetCurrentCommand());
         if (cur == 0 || cur->type != 0x14)
         {
             return false;
@@ -80,7 +39,7 @@ bool CCCreature::GetMoveToLocationTarget(float* targetOut)
         cmd = cur;
     }
 found:
-    *(__m128*)targetOut = *(__m128*)cmd->data->GetVector(0);
+    targetOut->v = cmd->data->GetVector(0)->v;
     if (cmd->data->GetFlag(6) == 1)
     {
         return true;

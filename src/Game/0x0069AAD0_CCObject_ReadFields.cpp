@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "CResRef.h"
 #include <map>
 #include <string>
 #include <set>
@@ -29,12 +30,11 @@ namespace std { template<> class vector<unsigned int> { typedef unsigned int T; 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 
-typedef LocString TlkString;
+#include "TlkString.h"
 namespace SmartData {
 class SmartObject { public: virtual ~SmartObject(); int pad[21]; };
 template<> class Attribute<TlkString,NoMemberLookup,InternalStorage,ObserverNotification> { public: TlkString* GetAddress_0xC(); int pad; };
 }
-class CResRef { public: char data[65]; CResRef() {} CResRef(const char* s) { FromCString(s); } void FromCString(const char*); unsigned char GetLength() const; CResRef CopyLowered(const ResRef&); };
 
 class CResGFF { public:
  float ReadFieldFLOAT(unsigned*,const char*,int*,float); int ReadFieldINT(unsigned*,const char*,int*,int); unsigned char ReadFieldBYTE(unsigned*,const char*,int*,unsigned char); unsigned ReadFieldDWORD(unsigned*,const char*,int*,unsigned);
@@ -127,7 +127,7 @@ int CCObject::ReadFields(CResGFF* gff,unsigned* handle,unsigned flags) {
  gff->GetList(&list,&es,"EventListeners"); for(i=0;i<gff->GetListCount(&list);++i) { gff->GetListElement(&item,&list,i); EventListener* listener=new EventListener; ReadAndPushEventListener(eventListeners,listener,(unsigned int)listener,gff,&item); }
  lastHostileActor=gff->ReadFieldDWORD(handle,"LastHostileActor",&success,lastHostileActor); reactionOverrideSet=gff->ReadFieldBYTE(handle,"GroupOverridden",&success,(unsigned char)reactionOverrideSet); reactionOverrideValue=gff->ReadFieldBYTE(handle,"GroupForceHsti",&success,(unsigned char)reactionOverrideValue); groupId=gff->ReadFieldDWORD(handle,"GroupId",&success,groupId); teamId=gff->ReadFieldINT(handle,"TeamId",&success,teamId); field3c8=teamId; _ReadWriteBarrier();
  int level=aiLevel; level=gff->ReadFieldINT(handle,"AILevel",&success,level); if(success) { SetAILevel(level); aiLevelLock=1; } interactionRadius=gff->ReadFieldFLOAT(handle,"InteractRadius",&success,interactionRadius);
- int effect[3]={0,0,0}; static_cast<SEffectsHolder*>(this)->ReadFromSave(gff,handle,effect); scriptVariables.ReadFromGff3(gff,handle,1,(flags&1)!=1); resRef.CopyLowered(gff->ReadFieldCResRef(handle,"Conversation",&success,resRef)); return result;
+ int effect[3]={0,0,0}; static_cast<SEffectsHolder*>(this)->ReadFromSave(gff,handle,effect); scriptVariables.ReadFromGff3(gff,handle,1,(flags&1)!=1); resRef.CopyLowered((const CResRef&)gff->ReadFieldCResRef(handle,"Conversation",&success,resRef)); return result;
 }
 
 

@@ -15,7 +15,21 @@
 #include "SmartData/CustomStorage.h"
 #include "SmartData/ObserverNotification.h"
 namespace ECBase { template<class T> class ECDynArray; }
+class LocString;
+class TlkString;
 namespace SmartData {
+// Set's parameter (slot 21): a class-type value by const reference, a scalar or pointer by value. Every class
+// instantiation's Set reads the value through its one pointer argument and returns with ret 4 (TlkString 0x005DDF60,
+// whose callers push the address of a 0x28-byte TlkString: CCItem::SetDescription 0x00752E20, SETDEATHHINT 0x00660EA2;
+// ECString 0x00403380, ECDynArray<int> 0x004ACA00, ECDynArray<Attribute<TlkString> > 0x006F1750); the scalar ones
+// read the value from the stack (int 0x004A97D0, short 0x004985C0, bool 0x007358C0, float 0x005DDBC0). All return this.
+template<class T, bool IsClass = __is_class(T)> struct AttributeArg { typedef T Type; };
+template<class T> struct AttributeArg<T, true> { typedef const T& Type; };
+// Attribute<TlkString>'s callers pass LocString values with no conversion: the pushed argument is LocString's
+// constructor's return (0x004D1BD0 in GUIDeath::Close 0x0072E27F, 0x004D1C70 in SETDEATHHINT 0x00660E91 and
+// CCCreatureStats::SetClassName 0x0071A017) or Command::GetDisplayName's LocString (0x006AE58A), and Set compares
+// with LocString::operator!= (0x005DDF6F).
+template<> struct AttributeArg<TlkString, true> { typedef const LocString& Type; };
 #define DAO_SMARTDATA_ATTRIBUTE_SLOTS \
     virtual void* FindMember(unsigned int); \
     virtual ~Attribute(); \
@@ -38,18 +52,23 @@ namespace SmartData {
     virtual void vf48(); \
     virtual void* GetOwner(); \
     virtual void RefreshData(); \
-    virtual Attribute* Set(T);
+    virtual Attribute* Set(typename AttributeArg<T>::Type);
 template<class T, template<class> class L = NoMemberLookup, template<class> class S = InternalStorage, class N = ObserverNotification>
 class Attribute : public IAttribute, public L<T>, public S<T>, public N {
 public:
-    Attribute(const T&) throw();
+    // The value defaults to T(): ECDynArray<Attribute<unsigned int> >::ECDynArray(unsigned int) 0x0076B590 fills its
+    // count through resize with Attribute<unsigned int>::Attribute 0x004A9730 called on a zero temporary.
+    Attribute(const T& = T()) throw();
     Attribute(const Attribute&) throw();
     T Get();
     T& GetRef() { return this->value; }
     // out of line in the exe: callers copy the value from the address it returns (0x006B156D, folded at
     // 0x00403C70, which returns this+0xC)
     T* GetValueAddress();
+    // out of line for <int> (0x00621ED0, thiscall, ret 4): Set(Get() + amount), returns this
+    Attribute& operator+=(T amount);
     DAO_SMARTDATA_ATTRIBUTE_SLOTS
+    // slot 21: scalars by value; returns this (Attribute<int> 0x004A97D0, <short> 0x004985C0: mov eax, esi; ret 4)
 };
 // Arrays: the constructors can throw (the array's copy allocates), so callers keep the unwinding state around the call;
 // scalar and pointer values (the primary template) construct without it.
@@ -62,14 +81,29 @@ public:
     T Get();
     T& GetRef() { return this->value; }
     T* GetValueAddress();
+    // slot 21 (in the slot list) takes the array by address and returns this (0x005E3940, 0x005E4020: the argument goes to the array's
+    // out-of-line operator!= and operator=; SetFromText 0x005E4060 passes the address of its local copy)
     DAO_SMARTDATA_ATTRIBUTE_SLOTS
+    // slot 21: the array by address, returns this (<ECDynArray<ECString>> 0x004AC7B0, <ECDynArray<int>> 0x004ACA00:
+    // the argument pointer goes to the array's operator!=, ret 4, mov eax, esi)
 };
+// Out of line, one per array type (0x005DAE50, 0x005E3C10, 0x005E4B20; 0x004ACAC0 for ECDynArray<ECString>): the array
+// emptied by assigning a new one (`*array = A(0)`), the text unused. The array attributes' SetFromText call it on a copy
+// of the value.
+template<class A> void ArrayFromText(void* text, A* array);
 template<template<class> class L, template<class> class S, class N>
-class Attribute<ECBase::ECString, L, S, N> : public IAttribute, public L<ECBase::ECString>, public S<ECBase::ECString>, public N {
+class Attribute<ECBase::ECString, L, S, N>: public IAttribute, public L<ECBase::ECString>, public S<ECBase::ECString>, public N {
 public:
-    Attribute(const ECBase::ECString&);
+    // The value defaults to an empty string: the vector's resize(count) 0x005E1070 builds its pad element with this
+    // constructor (0x00403280) on ECString() (0x004C0D90).
+    Attribute(const ECBase::ECString& value = ECBase::ECString());
+    // 0x0048D190: copies the other attribute's string (its +0xC) into +0xC
+    Attribute(const Attribute&);
     ECBase::ECString& GetRef() { return this->value; }
     ECBase::ECString* GetValueAddress();
+    // out of line in the exe, the shared 0x0053CC40 (mov eax, [ecx+0xC]): the string an ExternalStorage attribute points at
+    // (Attribute<ECString, NoMemberLookup, ExternalStorage> 0x00696760 SetFromText, 0x00696800 GetTextInto)
+    ECBase::ECString* Get();
     virtual void* FindMember(unsigned int);
     virtual ~Attribute();
     virtual int HasMember(unsigned int);
@@ -91,11 +125,13 @@ public:
     virtual void vf48();
     virtual void* GetOwner();
     virtual void RefreshData();
-    virtual void Set(const ECBase::ECString&);
+    virtual Attribute* Set(const ECBase::ECString&);
 };
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public NamedMemberLookup<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> > >, public InternalStorage<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> > >, public ObserverNotification {
 public:
+    // 0x005C5C20 (the TokenManager constructor 0x005C7470 and SmartObject's 0x005C5CA0 pass a temporary table)
+    Attribute(const ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >& value);
     // VC8 explicit overrides select the base implementations of pure slots.
     virtual int IAttribute::HasMember(unsigned int);
     virtual unsigned int IAttribute::GetMemberId(void*);
@@ -117,6 +153,11 @@ public:
     virtual void* CreateMemberIterator();
     virtual void vf48();
     virtual void* Set(void*);
+    // out of line: SetFromText 0x00413590 copies the map from the address it returns (0x00403C70, this+0xC)
+    ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >* GetValueAddress();
+    // 0x004134C0, __cdecl (SetFromText pops 8): parses the text and assigns the result to *out (self-checked
+    // operator=, _Hash::_Copy 0x0040ABF0)
+    static void MembersFromString(void* text, ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >* out);
     void AddNamedMember(const ECBase::ECString& name, IAttribute* member) {
         unsigned int id = Crc32Wide(name.c_str(), name.size());
         AddMember(id, member);

@@ -1,16 +1,7 @@
-namespace GraphicsStructures {
-class Object {
-public:
-    void* AsRenderable();
-};
-}
+#include "GraphicsStructures/Object.h"
 
 // FUNCTION: 0x0054F780
-void* GraphicsStructures::Object::AsRenderable()
+Graphics::IRenderable* GraphicsStructures::Object::AsRenderable()
 {
-    char* base = (char*)this - 8;
-    if (base != 0) {
-        return (char*)this - 4;
-    }
-    return 0;
+    return this;
 }

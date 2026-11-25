@@ -1,4 +1,5 @@
 // Candidate for 0x00753800 CCItem::LoadFromListEntry. Check: python tools/daocheck.py <this file>
+#include "CResRef.h"
 
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
@@ -7,13 +8,6 @@ class CResGFF;
 
 
 
-class CResRef {
-public:
-    void* FromCString(char* name);
-    unsigned char GetLength() const;
-    void* CopyLowered(void* out, void* src);
-    char name[0x20];
-};
 
 class CResGFF {
 public:
@@ -170,7 +164,7 @@ int CCItem::LoadFromListEntry(CResGFF* gff, unsigned int* entry)
     if (success == 0) {
         ((CResRef*)tmp)->FromCString("");
         void* src = gff->ReadFieldCResRef((CResRef*)res2, entry, "InventoryRes", &success, tmp);
-        ((CResRef*)res1)->CopyLowered(out, src);
+        ((CResRef*)res1)->CopyLowered((CResRef*)out, (const CResRef*)src);
         if (success == 0) goto fields;
     }
     if (((CResRef*)res1)->GetLength() > 0) {

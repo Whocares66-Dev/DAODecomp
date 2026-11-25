@@ -1,62 +1,44 @@
-// Candidate for 0x006AA1B0 CCCreature::RegisterHandler_DropItemMessage.
-
-#include "DropItemMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"
-#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-class CCObjectBase {
-public:
-    virtual void vf0();
-};
+#include "DropItemMessage.h"
+#include "CCCreature.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-class ItemPossessorBase {
+namespace Registration {
+class CCCreature : public ::CCCreature {
 public:
-    virtual void vf0();
-};
-
-class CCCreature : public CCObjectBase, public ItemPossessorBase {
-public:
-    bool HandleMessage_DropItemMessage(const DropItemMessage& msg);
+    static unsigned int* StaticClassInfo();
+    bool HandleMessage_DropItemMessage(const DropItemMessage& message);
     void RegisterHandler_DropItemMessage();
-    static void* StaticClassInfo();
 };
-
-typedef bool (CCCreature::*HandlerFn)(const DropItemMessage&);
+}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class MemberFunctionMessageHandler : public Messages::Private::MessageHandler {
-public:
-    MemberFunctionMessageHandler(HandlerFn f) {
-        *reinterpret_cast<HandlerFn*>(&handlerFn) = f;
-    }
-    virtual bool Handle(void* receiver, void* message);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCCreature, DropItemMessage, &CCCreature::HandleMessage> DropItemMessageHandler;
 
+template<> inline DropItemMessageHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::CCCreature::*Callback)(const DropItemMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCCreature::HandleMessage_DropItemMessage;
+}
 
 // FUNCTION: 0x006AA1B0
-void CCCreature::RegisterHandler_DropItemMessage()
+void Registration::CCCreature::RegisterHandler_DropItemMessage()
 {
-    MemberFunctionMessageHandler* h = (MemberFunctionMessageHandler*)::operator new(0x10);
-    if (h != 0)
-    {
-        h->MemberFunctionMessageHandler::MemberFunctionMessageHandler(&CCCreature::HandleMessage_DropItemMessage);
-    }
-    else
-    {
+    DropItemMessageHandler* h = (DropItemMessageHandler*)::operator new(0x10);
+    if (h != 0) {
+        new (h) DropItemMessageHandler();
+    } else {
         h = 0;
     }
-    if ((DropItemMessage::GetType::s_guard & 1) == 0)
-    {
+    if ((DropItemMessage::GetType::s_guard & 1) == 0) {
         DropItemMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         DropItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    MessageRegistry* r = (MessageRegistry*)this;
-    r->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()),
-        reinterpret_cast<unsigned int*>(&DropItemMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry*)this)->Register(StaticClassInfo(), (unsigned int*)&DropItemMessage::s_classInfo, (unsigned int)h);
 }

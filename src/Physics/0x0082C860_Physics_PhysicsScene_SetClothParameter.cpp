@@ -1,52 +1,29 @@
-#include "Physics/PhysicsNxClothVariableSet.h"  // verified class header (tools/adopt.py)
-#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
-
-namespace std {
-template<class T> class vector {
-public:
-    void push_back(const T& v);
-};
-}
-
-namespace Physics {
-template<class T> class VariableSetPool {
-public:
-    T* Acquire();
-    void Release(T** slot);
-};
-
-class PhysicsScene {
-public:
-    char pad0[4];
-    char mutexStorage[0xcc];
-    bool unkD0;
-    char pad1[0x104 - 0xd1];
-    std::vector<unsigned int> clothHandles;
-    static VariableSetPool<PhysicsNxClothVariableSet<float> > s_nxClothFloatVariableSetPool;
-    void SetClothParameter(NxCloth* nxCloth, float value, int parameter);
-};
-}
+#include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsNxClothVariableSet.h"
+#include "Multithreading/ScopedLock.h"
+// out of line in the exe (0x0049D170)
+template<> void std::vector<Physics::IPhysicsVariableSet*>::push_back(Physics::IPhysicsVariableSet* const& value);
 
 // FUNCTION: 0x0082C860
 void Physics::PhysicsScene::SetClothParameter(NxCloth* nxCloth, float value, int parameter)
 {
-    Multithreading::ScopedLock lock(&mutexStorage, false);
+    Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     PhysicsNxClothVariableSet<float>* p = s_nxClothFloatVariableSetPool.Acquire();
     p->nxCloth = nxCloth;
     p->value = value;
     p->parameter = parameter;
     PhysicsNxClothVariableSet<float>* slot = p;
-    if (!unkD0) {
+    if (!resultsPending) {
         p->Apply();
         s_nxClothFloatVariableSetPool.Release(&slot);
     } else {
-        nxCloth = reinterpret_cast<NxCloth*>(p);
-        clothHandles.push_back(*(unsigned int*)&nxCloth);
+        IPhysicsVariableSet* queued = p;
+        variableSets.push_back(queued);
     }
 }
-

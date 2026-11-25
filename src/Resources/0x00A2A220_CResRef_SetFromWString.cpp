@@ -1,6 +1,9 @@
 #include <string.h>
+#include "CResRef.h"
 int __cdecl tolower(int c);
 
+// the string's fields as this function reads them (inline basic_string access); ECString is not usable here: its
+// operator[] adds the invalid-parameter check and c_str() is out of line
 class WString {
 public:
     int unk0;
@@ -12,21 +15,11 @@ public:
     unsigned capacity;
 };
 
-#pragma pack(push, 1)
-class CResRef {
-public:
-    int pad0[8];
-    char unk20;
-    char unk21[0x20];
-    void* SetFromWString(void* out, void* wstring);
-};
-#pragma pack(pop)
-
 // FUNCTION: 0x00A2A220
-void* CResRef::SetFromWString(void* out, void* wstring) {
-    unsigned len = ((WString*)wstring)->length;
-    WString* ws = (WString*)wstring;
-    memset(unk21, 0, 32);
+CResRef CResRef::SetFromWString(const ECBase::ECString& name) {
+    const WString* ws = (const WString*)&name;
+    unsigned len = ws->length;
+    memset(((ResRef*)this)->name, 0, 32);
     if (len > 0) {
         unsigned i = 0;
         for (;;) {
@@ -42,15 +35,9 @@ void* CResRef::SetFromWString(void* out, void* wstring) {
                 c = 0;
             }
             int t = tolower((char)c);
-            unk21[i] = (char)t;
+            ((ResRef*)this)->name[i] = (char)t;
             ++i;
         }
     }
-    *(CResRef*)out = *this;
-    return out;
+    return *this;
 }
-
-
-
-
-

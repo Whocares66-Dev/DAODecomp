@@ -6,6 +6,8 @@
 
 class Animation {
 public:
+    // 0x00694FE0: __thiscall with this unused (CCObject::Play 0x0069B427 sets ecx, ret 8): the blend time for a length
+    int BlendLength(int lengthMs, float blend);
     class KeyTrack {
     public:
         int count;     // +0

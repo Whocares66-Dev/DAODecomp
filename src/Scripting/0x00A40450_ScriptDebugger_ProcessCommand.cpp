@@ -1,32 +1,8 @@
+#include "ECBase/ECString.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include <string.h>
-namespace std {
-    class string {
-    public:
-        int unk00;
-        union {
-            char buf04[16];
-            char* ptr04;
-        };
-        unsigned size14;
-        unsigned cap18;
-        ~string() throw();
-        const char* c_str() const { return cap18 >= 16 ? ptr04 : buf04; }
-    };
 
-    class wstring {
-    public:
-        int unk00;
-        wchar_t buf04[8];
-        unsigned size;
-        unsigned cap;
-        wstring();
-        wstring(const wstring& other);
-        ~wstring();
-        std::string FUN_004C3AE0();
-    };
-}
 
 class ScriptTransport {
 public:
@@ -76,8 +52,8 @@ private:
     int curFrame;
 
     int ReadInt(int* pos, unsigned int* out);
-    int ReadString(int* pos, std::wstring* out);
-    void ToggleExpanded(std::wstring name);
+    int ReadString(int* pos, ECBase::ECString* out);
+    void ToggleExpanded(ECBase::ECString name);
     void SendFrameVariables(int frame);
     int SelectFrame(int frame, int mode);
     int ResumeExecution(unsigned int mode);
@@ -106,12 +82,12 @@ int ScriptDebugger::ProcessCommand(int* pos)
         offset = *pos;
         if (((char*)buf08)[offset + 1] == '3' && ((char*)buf08)[offset + 2] == 'F') {
             *pos = offset + 3;
-            std::wstring s;
+            ECBase::ECString s;
             if (ReadString(pos, &s) == 1 && ((char*)buf08)[*pos] == 'e') {
                 *pos = *pos + 1;
                 ToggleExpanded(s);
                 SendFrameVariables(curFrame);
-                int size = (int)s.size;
+                int size = (int)s.size();
                 if (size > 0) {
                     ((char*)buf10)[0] = 'G';
                     ((char*)buf10)[1] = '3';
@@ -121,7 +97,7 @@ int ScriptDebugger::ProcessCommand(int* pos)
                     ((char*)buf10)[5] = (char)(size >> 16);
                     ((char*)buf10)[6] = (char)(size >> 8);
                     ((char*)buf10)[7] = (char)size;
-                    memcpy((char*)buf10 + 8, s.FUN_004C3AE0().c_str(), size);
+                    memcpy((char*)buf10 + 8, s.ToNarrow().c_str(), size);
                     ((char*)buf10)[size + 8] = 'e';
                     this->unk14 = size + 9;
                     owner->transport->slot17(buf10, unk14);

@@ -5,7 +5,14 @@
 unsigned int __cdecl Crc32Wide(void* data, int length);
 
 namespace ECBase {
-template<class K> class ECHashParams : public stdext::hash_compare<K> {};
+// Copying the parameters copies nothing (<unsigned int>): the _Hash copy constructor 0x0040D6E0 and _Hash::_Copy
+// 0x0040ABF0 copy no comparator byte (the implicit copies would move hash_compare's comp byte).
+template<class K> class ECHashParams : public stdext::hash_compare<K> {
+public:
+    ECHashParams() {}
+    ECHashParams(const ECHashParams&) {}
+    ECHashParams& operator=(const ECHashParams&) { return *this; }
+};
 
 template<> class ECHashParams<const wchar_t*> : public stdext::hash_compare<const wchar_t*> {
 public:

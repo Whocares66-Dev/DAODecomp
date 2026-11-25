@@ -1,22 +1,14 @@
+#include "Physics/JointPrototype.h"
 void __cdecl operator delete(void*);
 
 namespace Physics {
-class JointPrototype {
-public:
-    JointPrototype();
-    virtual ~JointPrototype();
-    virtual void GetMemoryFootprint(unsigned int* size, unsigned int* other) = 0;
-    virtual void CreateJoint() = 0;
-    virtual void Clone() = 0;
-    int pad0[0x27];
-};
 
 class DistanceJointPrototype : public JointPrototype {
 public:
     virtual ~DistanceJointPrototype() {}
-    virtual void GetMemoryFootprint(unsigned int* size, unsigned int* other);
-    virtual void CreateJoint();
-    virtual void Clone();
+    virtual void GetMemoryFootprint(int* size, int* other);
+    virtual void* CreateJoint(ActorRef* a, ActorRef* b);
+    virtual JointPrototype* Clone();
     DistanceJointPrototype* ScalarDelete(unsigned char flags);
 };
 }

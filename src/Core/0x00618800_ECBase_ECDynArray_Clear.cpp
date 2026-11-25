@@ -1,30 +1,9 @@
-#include <vector>
+#include "ECBase/ECDynArray.h"
 #include <utility>
 
-namespace std {
-template<> struct pair<unsigned int, float> {
-    unsigned int first;
-    float second;
-    pair();
-};
-}
+// the pad element's constructor is out of line (0x00616F90, folded with other id/float resets)
+template<> std::pair<unsigned int, float>::pair();
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void Clear(bool release);
-};
-}
-
-// FUNCTION: 0x00618800
-void ECBase::ECDynArray<std::pair<unsigned int, float> >::Clear(bool release)
-{
-    if (release) {
-        erase(begin(), end());
-        std::vector<std::pair<unsigned int, float> >().swap(*this);
-        return;
-    }
-    if (!empty()) {
-        resize(0);
-    }
-}
+// LodManager::RebuildBands 0x00618DC0
+// FUNCTION: 0x00618800 ECBase::ECDynArray<std::pair<unsigned int, float> >::Clear
+template void ECBase::ECDynArray<std::pair<unsigned int, float> >::Clear(bool release);

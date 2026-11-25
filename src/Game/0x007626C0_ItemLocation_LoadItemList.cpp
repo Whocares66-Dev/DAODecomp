@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CResRef.h"
 #include "ItemMove.h"
 #include "CCItem.h"
 #include "CClientExoApp.h"
@@ -25,11 +26,6 @@ public:
 };
 }
 
-class CResRef {
-public:
-    char name[65];
-    CResRef(const ECBase::ECString& wstring);
-};
 
 // the template name the item was made from, kept at +0x220 of the object
 static __forceinline ECBase::ECString& TemplateName(CCItem* item) { return *reinterpret_cast<ECBase::ECString*>(reinterpret_cast<char*>(item) + 0x220); }

@@ -1,21 +1,16 @@
-struct GMatrix2D { float m[8]; void SetIdentity(); };
-struct Render { void** vtable; };
-struct ContextData { int pad[5]; Render* renderer; };
-struct Context { ContextData* data; };
-struct State { float value; int unk04[81]; void* unk148; };
-struct Helper { void FUN_009D0350(int*, Context*, float, int); };
-// Builds a transform and dispatches a rendering operation when its resource exists.
-// FUNCTION: 0x009D4E40
-void __fastcall FUN_009D4E40(State* self, void*, Context* context, Helper* helper, int arg3)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GRenderer.h"
+#include "gfx/GFxStyles.h"
+#include "gfx/GFxScale9Grid.h"
+#include "gfx/GFxDisplayContext.h"
+
+// FUNCTION: 0x009D4E40 GFxTexture9Grid::Display
+void GFxTexture9Grid::Display(GFxDisplayContext &context, const GFxFillStyle& style, const GRenderer::Matrix& mat)
 {
-    if (self->unk148) {
-        int result;
-        GMatrix2D matrix;
-        matrix.SetIdentity();
-        helper->FUN_009D0350(&result, context, self->value, 0);
-        Render* r = context->data->renderer;
-        typedef void (__thiscall *Call)(Render*, void*, void*, int, void*, int, int, int);
-        ((Call)r->vtable[25])(r, &self->unk04, self->unk148, 0, self->unk148, result, arg3, 0);
+    if (NumBitmaps)
+    {
+        GRenderer::FillTexture texture;
+        style.GetFillTexture(&texture, context, ScaleMultiplierInv, 0);
+        context.GetRenderer()->DrawBitmaps(Bitmaps, NumBitmaps, 0, NumBitmaps, texture.pTexture, mat);
     }
 }
-

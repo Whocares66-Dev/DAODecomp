@@ -12,6 +12,6 @@ public:
 void CCModule::CreateAreaList(CResRef* name)
 {
     if (areaList == 0) {
-        areaList = new CSAreaList(*name);
+        areaList = new CSAreaList(*(ResRef*)*name);
     }
 }

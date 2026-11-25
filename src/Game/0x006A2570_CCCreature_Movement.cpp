@@ -1,11 +1,6 @@
-class CCCreature {
-public:
-    char pad0[0xa40];
-    int unkA40;
-    int Movement();
-};
+#include "CCCreature.h"
 // FUNCTION: 0x006A2570
-int CCCreature::Movement()
+MovementPath* CCCreature::Movement()
 {
-    return unkA40;
+    return movementController.path;
 }

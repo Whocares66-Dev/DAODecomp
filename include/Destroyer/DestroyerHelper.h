@@ -1,13 +1,6 @@
 #pragma once
 
-class AbilityInstance {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual ~AbilityInstance() {}
-};
+class AbilityInstance;
 
 namespace Destroyer {
 struct DestroyerHelperBase {

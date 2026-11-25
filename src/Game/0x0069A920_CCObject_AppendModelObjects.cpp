@@ -1,25 +1,13 @@
 // Candidate for 0x0069A920 CCObject::AppendModelObjects.
 
-namespace std {
-template <class T>
-class vector {
-public:
-    void push_back(const T& value);
-};
-}
-
-class CCObject {
-public:
-    unsigned int GetModelObject();
-    void AppendModelObjects(std::vector<unsigned int>* outVector);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0069A920
 void CCObject::AppendModelObjects(std::vector<unsigned int>* outVector)
 {
-    if (GetModelObject())
+    if (CCObject::GetModelObject())
     {
-        unsigned int id = GetModelObject();
+        unsigned int id = (unsigned int)CCObject::GetModelObject();
         outVector->push_back(id);
     }
 }

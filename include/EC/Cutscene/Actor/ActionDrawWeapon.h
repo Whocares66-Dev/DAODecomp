@@ -1,14 +1,6 @@
 #pragma once
 #include "CRules.h"
-
-class CAppearance {
-public:
-    unsigned short GetSlotBaseItem(unsigned char slot);
-    char pad0[0x50];
-    unsigned char gender;
-    char pad1[0x58 - 0x51];
-    unsigned short appearanceType;
-};
+#include "CAppearance.h"
 
 #include "EC/Cutscene/Actor/Action.h"
 

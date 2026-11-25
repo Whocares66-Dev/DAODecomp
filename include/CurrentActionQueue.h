@@ -2,7 +2,9 @@
 // CurrentActionQueue: promoted from the generated draft; offsets and size asserted below.
 // sizeof 0x1C (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
+#include "Core/ListQueue.h"
 class Command;
+class SubAction;
 
 class CurrentActionQueue {
 public:
@@ -19,7 +21,7 @@ public:
     unsigned char clearedWhileRunning;  // +0x4 structs.csv
     char pad_0005[0x3];  // +0x5 nothing proves a field here
     int running;  // +0x8
-    unsigned int subActions[4];  // +0xC structs.csv
+    Core::ListQueue<SubAction*> subActions;  // +0xC: the constructor 0x00745AE5 builds it with ListQueue(0) 0x004C5C60; the sub-actions AddSubAction 0x0073D4D0 links in (ClearCurrentCommand 0x0073C77C reads SubAction::uninterruptible of the front one)
 };
 typedef char CurrentActionQueue_off_command[offsetof(CurrentActionQueue, command) == 0x0 ? 1 : -1];
 typedef char CurrentActionQueue_off_clearedWhileRunning[offsetof(CurrentActionQueue, clearedWhileRunning) == 0x4 ? 1 : -1];

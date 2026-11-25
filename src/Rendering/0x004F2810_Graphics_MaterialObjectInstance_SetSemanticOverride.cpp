@@ -1,26 +1,17 @@
-namespace Graphics {
-    struct Override {
-        void* material;
-        int clearAfterRender;
-    };
-    class MaterialObjectInstance {
-    public:
-        int pad0[0xf];
-        Override ov;
-        void SetSemanticOverride(void* material, int clearAfterRender);
-    };
-}
+#include "Graphics/MaterialObjectInstance.h"
 
 // FUNCTION: 0x004F2810
 void Graphics::MaterialObjectInstance::SetSemanticOverride(void* mat, int clear)
 {
-    Override o;
+    MaterialSemantic* s;
+    int c;
     if (mat == 0) {
-        o.clearAfterRender = 0;
-        o.material = 0;
+        c = 0;
+        s = 0;
     } else {
-        o.clearAfterRender = clear;
-        o.material = mat;
+        c = clear;
+        s = (MaterialSemantic*)mat;
     }
-    ov = o;
+    semanticOverride.second = c;
+    semanticOverride.first = s;
 }

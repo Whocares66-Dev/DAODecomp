@@ -1,13 +1,10 @@
 #include "ScriptCommand.h"
+#include "CResRef.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-class CResRef {
-public:
-    int IsNotEmpty();
-};
 
 class CClientExoApp {
 public:

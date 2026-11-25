@@ -13,6 +13,8 @@ public:
     unsigned char* bits;
     int bitsSize;
     int IsCellInGrid(const int* cell);
+    void MakeCurrent();  // 0x007C9DE0 (CCArea::SetCurrent 0x006881A4: no arguments, ecx = the map)
+    void MarkPosition(const float* position);  // 0x007C9D20 (CCArea::SetCurrent 0x006881C4: the creature's position pushed)
     void CellToBit(const int* cell, int* outByte, int* outBit);
     int width;
     int height;

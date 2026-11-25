@@ -46,8 +46,7 @@ struct RenderableNodeArray : ECBase::ECDynArray<Graphics::IRenderableNode*> {
 // FUNCTION: 0x00546700
 void GraphicsStructures::Object::SetVariationTint(const void* tint)
 {
-    // variationTint (+0x2D4) is a Math::VectorUA4f; Object.h keeps it as raw floats for now.
-    Math::VectorUA4f& tintValue = *reinterpret_cast<Math::VectorUA4f*>(variationTint);
+    Math::VectorUA4f& tintValue = variationTint;
     RenderableNodeArray& nodes = static_cast<RenderableNodeArray&>(renderableNodes);
     tintValue.Math::VectorUA4f::VectorUA4f(tint);
     unsigned int count = nodes.size();

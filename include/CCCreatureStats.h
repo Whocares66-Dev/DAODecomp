@@ -70,7 +70,7 @@ public:
     void RefreshQuickslotUsable(unsigned char all);  // 0x0071D1B0
     void RegisterAttributes();  // 0x0071A940
     void RegisterCreatureAbilitiesAttributes();  // 0x0071AB10
-    void RemoveAbility(unsigned int ability, int type, std::wstring* tag, int mode);  // 0x0071EF00
+    void RemoveAbility(unsigned int ability, int type, ECBase::ECString* tag, int mode);  // 0x0071EF00 (the tag is copied into an ECString with ECString::operator= 0x004C2AB0)
     void RemoveQueuedAbilityCommands(int ability);  // 0x0071E0D0
     static unsigned int __cdecl SaveSchema(void* builder);  // 0x0071DE50
     static void __cdecl SaveSchema_Fields(void* builder, unsigned char flag);  // 0x0071DDE0
@@ -102,7 +102,9 @@ public:
     SmartData::Attribute<int> race;  // +0xB0
     SmartData::Attribute<TlkString> raceName;  // +0xC0
     CooldownManager* cooldowns;  // +0xF4
-    std::vector<unsigned int> activeModalAbilities;  // +0xF8
+    // ECBase::ECDynArray<unsigned int>::VectorContains 0x008663A0 is called on +0xF8 (GuiFSCommand::IsModalAbilityActive
+    // 0x00716346, CCCreatureStats::HasActiveModalAbility 0x0066DD60)
+    ECBase::ECDynArray<unsigned int> activeModalAbilities;  // +0xF8
     unsigned char animationTrees[0x48];  // +0x108 (a StringMap<?>, type not declared yet)
     ECBase::ECDynArray<unsigned int> talents;  // +0x150
     ECBase::ECDynArray<unsigned int> spells;  // +0x160

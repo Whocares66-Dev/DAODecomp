@@ -46,11 +46,15 @@ struct GFxTextIMEStyle : public GNewOverrideBase
     }
 };
 
-#if 0
+#ifndef GFC_NO_IME_SUPPORT
 class GFxTextCompositionString : public GRefCountBase<GFxTextCompositionString>
 {
     friend class GFxTextEditorKit;
 
+    // Layout from the exe (GFxTextCompositionString::GFxTextCompositionString 0x0099AA10): pDefaultFormat +0x10,
+    // pEditorKit +0x14 (the argument), pAllocator +0x18 (the document's allocator, AddRef'd), String +0x1C (constructed
+    // with the allocator by 0x0098AEE0), CursorPos +0x44, HasHighlightingFlag +0x48, Styles +0x4C (PresenceMask at
+    // +0x9C), ten highlighter ids at +0xA0 (filled from ten CreateNewHighlighter calls), HighlightIdsUsed +0xC8.
     GPtr<GFxTextFormat> pDefaultFormat;
     GFxTextEditorKit* pEditorKit;
     GPtr<GFxTextAllocator> pAllocator;
@@ -68,52 +72,6 @@ class GFxTextCompositionString : public GRefCountBase<GFxTextCompositionString>
     ~GFxTextCompositionString();
 
     GFxTextAllocator* GetAllocator() const { return pAllocator; }
-
-    void SetText(const wchar_t*, UPInt nchars = GFC_MAX_UPINT);
-    const wchar_t* GetText() const { return String.GetText(); }
-
-    void SetPosition(UPInt pos);
-    UPInt GetPosition() const { return String.GetStartIndex(); }
-
-    UPInt GetLength() const { return String.GetLength(); }
-
-    GFxTextParagraph& GetParagraph() { return String; }
-    GFxTextFormat* GetTextFormat(UPInt pos) { return String.GetTextFormatPtr(pos); }
-    GFxTextFormat* GetDefaultTextFormat() const { return pDefaultFormat; }
-
-    void SetCursorPosition(UPInt pos);
-    UPInt GetCursorPosition() const { return CursorPos; }
-
-    void HighlightText(UPInt pos, UPInt len, GFxTextIMEStyle::Category styleCategory);
-
-    void UseStyles(const GFxTextIMEStyle&);
-
-    void ClearHighlighting();
-    bool HasHighlighting() const { return HasHighlightingFlag; }
-
-    static GFxTextIMEStyle GetDefaultStyles();
-};
-#endif
-
-#ifndef GFC_NO_IME_SUPPORT
-class GFxTextCompositionString : public GRefCountBase<GFxTextCompositionString>
-{
-    friend class GFxTextEditorKit;
-
-    GPtr<GFxTextFormat> pDefaultFormat;
-    GFxTextEditorKit* pEditorKit;
-    GFxTextParagraph String;
-    UPInt CursorPos;
-    bool HasHighlightingFlag;
-    GFxTextIMEStyle Styles;
-
-    GFxTextParagraph* GetSourceParagraph();
-    void Reformat();
-    public:
-    GFxTextCompositionString(GFxTextEditorKit* peditorKit);
-    ~GFxTextCompositionString();
-
-    GFxTextAllocator* GetAllocator() const;
 
     void SetText(const wchar_t*, UPInt nchars = GFC_MAX_UPINT);
     void SetText(const char*, UPInt nchars = GFC_MAX_UPINT);

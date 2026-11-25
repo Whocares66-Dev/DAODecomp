@@ -1,55 +1,24 @@
-#include "Math/Vector4f.h"
-#include <xmmintrin.h>
-
-// Command.h omits these three CDataArrays member declarations.
-#include "Command.h"
-
-// Isolate the pool header's abbreviated Command definition. Restore the
-// full Command type before the header declares CommandPool::New().
-#include "CommandPool.h"
-
-class ExoSubObj {
-public:
-    char pad0[0x6c];
-    CommandPool* pool;
-};
-
-class ClientExoApp {
-public:
-    char pad0[0x1ac];
-    ExoSubObj* sub;
-};
-
-extern ClientExoApp* g_clientExoApp;
-
-class CCObject {
-public:
-    bool AddCommand(Command* cmd, int a, int b);
-};
-
-class CCCreature {
-public:
-    char pad0[0x120];
-    float position[4];            // 0x120
-    int QueueDriveCommand(float x, float y, float z, bool playerIssued);
-};
+#include "CClientExoApp.h"
+#include "AIMaster.h"
+#include "CSCommandHandler.h"
+#include "CCCreature.h"
 
 // FUNCTION: 0x006A21C0
 int CCCreature::QueueDriveCommand(float x, float y, float z, bool playerIssued)
 {
     CDataArrays* data = new CDataArrays();
-    data->SetVector(0, (Math::Vector4f*)position);
+    data->SetVector(0, &position);
     data->SetFloat(0, x);
     data->SetFloat(1, y);
     data->SetFloat(2, z);
     data->SetFlag(0, false);
     data->SetFlag(1, playerIssued);
-    Command* cmd = g_clientExoApp->sub->pool->New();
+    // The library's CommandPool::New 0x007468C0 takes the CSCommandHandler in ecx (its pool at +4, nextSequence +0x48).
+    Command* cmd = reinterpret_cast<CommandPool*>(g_clientExoApp->aiMaster->commandHandler)->New();
     cmd->SetType(0x21);
     cmd->data = data;
     cmd->isStatic = 0;
     cmd->playerIssued = 1;
-    ((CCObject*)this)->AddCommand(cmd, 0, -1);
+    AddCommand(cmd, 0, -1);
     return 1;
 }
-

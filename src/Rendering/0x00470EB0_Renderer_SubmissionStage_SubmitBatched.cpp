@@ -30,8 +30,8 @@ template<class T> struct SubmissionPassArray {
 static __forceinline Graphics::MaterialTechnique* GetTechnique(Graphics::MaterialObjectInstance* m) {
     if (m->inst44)
         return static_cast<Graphics::MaterialTechnique*>(m->inst44->ResolveShader());
-    if (m->sem3c)
-        return reinterpret_cast<Graphics::MaterialTechnique*>(m->sem3c->GetTechnique());
+    if (m->semanticOverride.first)
+        return reinterpret_cast<Graphics::MaterialTechnique*>(m->semanticOverride.first->GetTechnique());
     return reinterpret_cast<Graphics::MaterialTechnique*>(m->semantic->GetTechnique());
 }
 
@@ -162,8 +162,8 @@ checkBatch:
                     continue;
                 }
             } else {
-                if (material->sem3c) {
-                    nextTechnique = reinterpret_cast<MaterialTechnique*>(material->sem3c->GetTechnique());
+                if (material->semanticOverride.first) {
+                    nextTechnique = reinterpret_cast<MaterialTechnique*>(material->semanticOverride.first->GetTechnique());
                     _ReadWriteBarrier();
                 } else {
                     nextTechnique = reinterpret_cast<MaterialTechnique*>(material->semantic->GetTechnique());

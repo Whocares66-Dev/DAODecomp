@@ -17,6 +17,7 @@
 class MovementPath;
 struct MovementUpdate;
 namespace Physics { class PhysicsControllerCapsule; }
+namespace Physics { class PhysicsActor; }
 
 class ClassRank;
 class AcquireItemMessage;
@@ -54,7 +55,6 @@ class EquipMessage;
 class Inventory;
 class PortraitProperties;
 class ScriptBackend;
-class ShapeObj;
 class SoundEventInstance;
 class SoundSetMessage;
 class UnequipMessage;
@@ -113,7 +113,7 @@ public:
     virtual int LoadFromStruct(void* saveStruct);
     virtual void RemoveVisualEffects();
     virtual bool ShouldShowInteractiveEffect();
-    virtual unsigned char MeleeRingSpot(int a, float *out, int c, int d, int e);
+    virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f* out, float space, bool claim, int flag);
     virtual float PersonalSpace();
     virtual void Play(int animId, float speed, float blend, unsigned char flag);
     virtual bool OnAnimationEvent(void*event, bool skip);
@@ -146,7 +146,7 @@ public:
     virtual void Update();  // override slot 87, matched, 0x006BE4B0
     virtual void AIUpdate(float dt);
     virtual void ForScript_SetPlot(unsigned char p);
-    virtual bool IsImmortal();
+    virtual int IsImmortal();  // 0x006A3750: returns 1/0 in eax (mov eax,1 / xor eax,eax)
     virtual void ForScript_Engine_SetImmortal(int param_1);
     virtual void ForScript_SetGroupId(int param_1);
     virtual SubActionProgress * GetOrCreateSubActionProgress();
@@ -156,13 +156,13 @@ public:
     virtual int IsPickable();
     virtual bool CanGlow();
     virtual bool IsWithinCameraRange();
-    virtual void UpdateInteractionMarker(bool force, int unused);
+    virtual void UpdateInteractionMarker(bool force, bool highlightHeld);  // slot 106: a bool (SetVisible 0x0069AAA7 stores Input::IsDown's al in a byte and pushes the dword unextended)
     virtual void SetHighlighted(bool value);
-    virtual float GetHeight(int a);
+    virtual float GetHeight(bool a);
     virtual void SetMouseOver(int value);  // 0x0069FFF0: loads the dword argument and passes it on to the bag's slot unchanged
     virtual void SetGlow(int param_1);
-    virtual void AppendModelObjects(void*outVector);
-    virtual void SetTag();
+    virtual void AppendModelObjects(std::vector<unsigned int>* outVector);  // slot 111, 0x006B7330 (CCObject's 0x0069A920 pushes into it with std::vector<unsigned int>::push_back 0x0049D170)
+    virtual void SetTag(void* tag);  // new slot 112, 0x006A2170 (ret 4: passes its argument on to CCObject::SetTag 0x00696590)
     virtual void vf1C4();
     virtual void vf1C8();
     virtual void ReleaseAnimationState();
@@ -178,6 +178,13 @@ public:
     virtual void SEffectsHolder_OnDeath();
     virtual void SEffectsHolder_OnRevive();
     virtual void SEffectsHolder_SetAbilityUpkeepCost(float value);
+    // ItemPossessor's slots (table at +0x440, CCCreature::vftable_at_440 0x00B10334)
+    virtual void* FindItemByTag(void* tag);  // slot 1, 0x006A2E60
+    virtual ItemMove TakeItemsByTag(void* tag, int count);  // slot 2, 0x006B3410
+    virtual int CountItemsByTag(void* tag);  // slot 3, 0x006A2EA0
+    virtual ItemLocation* GetItemLocation();  // slot 6, 0x006BA800
+    virtual void OnItemAdded(void* item);  // slot 7, 0x006A2EE0
+    virtual void OnItemRemoved(void* item);  // slot 8, 0x006A2FA0
     // matched methods not in the vtable listing above (exact signatures)
     void AddAbility(int abilityId, void* sourceObject);  // 0x006A8A70
     void AddPerceived(CCCreature* other, bool flag);  // 0x006B3240
@@ -235,15 +242,18 @@ public:
     void EyesLocal(float* out);  // 0x006A1BF0
     void FillCastRecordFromEffect(CDataArrays* effect);  // 0x006A3B90
     void* FindAbilityItem(int abilityId, ECBase::ECString* tag, bool allowAny);  // 0x006A6400
+    Physics::PhysicsActor* FindCoarseSelectionActor();  // 0x006A19E0 (returns PhysicsObject::FindActorByName, slot 25, of the model's physics object +0x1BC)
     int FindDeathblowSyncPlacement(CCCreature* target);  // 0x006A3780
     void ForEachHandSlotItem(void* callback);  // 0x006A0ED0
     void ForScript_AddItemProperty(CCItem* item, int propertyId, int power);  // 0x006AC9A0
     void ForScript_ClearPerceptionList();  // 0x006B8D20
+    // 0x006AE8B0, ret 4: GuiFSCommand::CreatureCanUseItem passes the item and widens al (movzx at 0x0071527D)
+    bool ForScript_CanUseItem(CCItem* item);
     void ForScript_EnableWeaponTrail(bool enable);  // 0x006A01B0: ENABLEWEAPONTRAIL pushes setne cl unextended (0x0065E47D); the body stores the low byte at +0xB6D
     void ForScript_EndHeartbeat();  // 0x0069F460
-    std::vector<void*> ForScript_GetPerceivedCreatureList(int mode);  // 0x006B3330
+    ECBase::ECDynArray<unsigned int> ForScript_GetPerceivedCreatureList(int mode);  // 0x006B3330: object ids (0x00670D40 passes the result to ScriptArray(const ObjectArray*) 0x00A2E490)
     void ForScript_InitHeartbeat(float interval);  // 0x0069F440
-    void ForScript_InteractWithObject(int a1, int a2, int a3, int a4, int a5, unsigned char a6, bool a7);  // 0x006A9390
+    void ForScript_InteractWithObject(int a1, bool a2, int a3, int a4, int a5, bool a6, bool a7);  // 0x006A9390 (a6 is stored to field_C80 as passed, no normalising)
     unsigned int ForScript_IsConjuring();  // 0x0073C7B0
     bool ForScript_IsHumanoid();  // 0x006A25A0
     void ForScript_LoadItemsFromTemplate(void* resref, bool param_2);  // 0x006C1E30: LOADITEMSFROMTEMPLATE pushes setne cl unextended (0x0065D964); the body tests the low byte
@@ -253,7 +263,7 @@ public:
     void ForScript_SpawnBodyBag(bool flag);  // 0x006A91E0
     void ForScript_SwitchWeaponSet(unsigned int index);  // 0x006A8FA0
     void ForwardAnimationEventToMovementController(void* event);  // 0x006A05B0
-    bool GetAppearanceHasTurnAttacks();  // 0x006A8AA0
+    unsigned char GetAppearanceHasTurnAttacks();  // 0x006A8AA0 (returns the entry byte unnormalised)
     float GetAttributeBase(unsigned int index);  // 0x0071A230
     float GetControllerHeight();  // 0x0069EE10
     int GetDeathblowAttackAnimationId();  // 0x006A9140
@@ -268,7 +278,7 @@ public:
     LookAt* GetLookAt();  // 0x0069E9D0
     void* GetMainHandAttackRecord();  // 0x006A0160
     int GetMinimapFlags();  // 0x006A4270
-    bool GetMoveToLocationTarget(float* targetOut);  // 0x006AD9A0
+    bool GetMoveToLocationTarget(Math::Vector4f* targetOut);  // 0x006AD9A0 (writes the whole 16-byte vector)
     void* GetOffHandAttackRecord();  // 0x006A0170
     CCParty* GetParty();  // 0x006A2CC0
     int GetRacialType();  // 0x006A7D90
@@ -302,9 +312,9 @@ public:
     bool HasParalyzeEffect();  // 0x006B9050
     bool HasPoisonEffect();  // 0x006B90E0
     int HasRangedWeapon();  // 0x006A2AD0
-    bool HeadTransform(int param_1);  // 0x006A1EF0
+    bool HeadTransform(float* out);  // 0x006A1EF0 (out goes to the head node's GetWorldTranslation, IAnimatableNode slot 2)
     bool InPartyByte();  // 0x0069F140
-    bool InStrikingReach(ShapeObj* param_1);  // 0x006A3DC0
+    bool InStrikingReach(CCObject* target);  // 0x006A3DC0 (target: its objectType +0x14 is tested for 6, then CCObject slot 29 GetStrikePoint; CSSubActionHandler::Swing 0x007A87C0 passes its CCObject target)
     void InitMembers();  // 0x006B4070
     bool IsActivePartyMember();  // 0x006A2CE0
     bool IsControlled();  // 0x006A7D30
@@ -335,7 +345,7 @@ public:
     bool MeetsItemPropertyCondition(CCItem* item, volatile unsigned int propertyIndex);  // 0x006ACF60
     bool MeetsItemRequirement(CCItem* item, float param2);  // 0x006ACEB0
     void MoveLootToBag(CCPlaceable* bag);  // 0x006B9620
-    void MoveToLocation(void* point, int run, float distance, int playerIssued, int delay);  // 0x006ADF70
+    void MoveToLocation(Math::Vector4f* point, int run, float distance, int playerIssued, int delay);  // 0x006ADF70
     MovementPath* Movement();  // 0x006A2570
     void OnAnimEventAttackImpact(void* event);  // 0x006A6230
     void OnAnimEventDeathblowDamage(AnimEvent* event);  // 0x006A62F0
@@ -353,6 +363,7 @@ public:
     void OnManaStaminaChanged(float oldValue);  // 0x006AFB90
     static void OnModelLoadedCallback(unsigned int creatureId, int mode);  // 0x006C13B0
     int PathBlocker();  // 0x006A7E10
+    int PickPauseTwitchAnimation();  // 0x006A01E0 (library name; its body is a free function: no this)
     bool PlaceInPartyFormation(CCCreature *controlled, float *arg);  // 0x006AA440
     void PlaceObstacle();  // 0x006A3BC0
     int PlayAttackAnimationRow(int row);  // 0x006A41A0
@@ -399,13 +410,13 @@ public:
     bool ReleasePortrait();  // 0x0069F470
     void ReloadHeldItemModel(int slot);  // 0x006A0730
     void ReloadHeldItemModels();  // 0x006A0710
-    void RemoveAbility(int abilityId, unsigned int sourceId, unsigned char flag);  // 0x006A8A40
+    void RemoveAbility(int abilityId, ECBase::ECString* tag, unsigned char flag);  // 0x006A8A40 (the tag goes on as CCCreatureStats::RemoveAbility 0x0071EF00's tag)
     void RemoveFloaty();  // 0x0069E4C0
     static void RemoveItemGhostEffect(void* item);  // 0x006BBF10
     static void RemoveItemStealthEffect(void* item);  // 0x006BC290
     void RemoveTemporaryAnimationTrees();  // 0x006B5D00
     unsigned char RenderPortrait();  // 0x0069ED50
-    void ReserveAreaSlot(int a, int b);  // 0x006A0CE0
+    void ReserveAreaSlot(Math::Vector4f* position, const Vector3& orientation);  // 0x006A0CE0 (UpdatePartyAreaSlot 0x006AE780 passes the slot position and a local zero Vector3)
     void ResetPooledCreature();  // 0x006AB900
     void ResetRootMotion();  // 0x006A2150
     void ReattachAreasOfEffect(Math::Vector4f* position, int count);  // 0x006B3070
@@ -475,8 +486,10 @@ public:
     bool UpdatePortrait();  // 0x006AE2D0
     void UpdateSelectionRing(bool param_1);  // 0x006AAC50
     void UpdateSoundEmitters(float elapsed);  // 0x006AA4D0
+    void UpdateTerrainTilt();  // 0x006A7520 (UpdateBodyTilt 0x006A7AE0 calls it with ecx = this, no arguments)
     void UpdateThreatTable();  // 0x006AB620
     void UpdateVegetationSound(const float* position);  // 0x006A5510
+    void UpdateWeaponTrees(unsigned char isEquip, int eventId);  // 0x006A56B0 (ret 8; HandleEquipAnimationEvent 0x006A64B0 pushes its byte flag unwidened)
     // data members at their proven offsets; secondary base(s) sit inside what follows: ItemPossessor at +0x440; bases occupy +0..+0x440 (CCObject sizeof, structs.csv)
     SmartData::Attribute<bool> isCreature;  // +0x444
     SmartData::Attribute<ECBase::ECString> tag;  // +0x454
@@ -623,7 +636,9 @@ public:
     int unkC10;  // +0xC10
     int unkC14;  // +0xC14
     DefaultSet<int> perceivedIds;  // +0xC18
-    std::vector<unsigned int> pendingHostilityChanged;  // +0xC28
+    // ECDynArray: built by ECDynArray<?>::ECDynArray(unsigned) 0x00519A40 in the copy constructor (0x006BAF40);
+    // ForScript_ClearPerceptionList 0x006B8D20 empties it with ECDynArray::FUN_005198D0
+    ECBase::ECDynArray<unsigned int> pendingHostilityChanged;  // +0xC28
     int stealthCheckCountdown;  // +0xC38
     bool stealthCheckDue;  // +0xC3C
     bool effectsDirty;  // +0xC3D

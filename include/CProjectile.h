@@ -30,6 +30,9 @@ public:
     AttackRecord* GetAttackRecord();     // 0x007E68A0: records.Get(0)
     CastRecord* GetCastRecord();         // 0x007E68B0: add ecx,0x488; jmp 0x006972A0 (the records' cast record)
     void LoadModel();                    // 0x007E7390
+    // 0x007E7FC0 (ret 4): when no VFX is attached, the animation's current model collects its weapon-trail nodes (kind 0x15)
+    // into the function-static s_trailObjects 0x00C38F14 and each one's on-byte +0x1C0 is set
+    void SetWeaponTrailsActive(bool active);
 
     bool launched;                       // +0x440 0x007E83C7
     bool stuckInTarget;                  // +0x441 0x007E7CC6

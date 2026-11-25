@@ -1,16 +1,7 @@
-namespace GraphicsStructures {
-class SpriteParticle;
-
-template<class T>
-class ObjectNodeEmitterSprite {
-public:
-    int GetVertexStride();
-    char pad0[0x510];
-    int unk510;
-};
-}
+#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 
 // FUNCTION: 0x005500C0
+template<>
 int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexStride()
 {
     int stride = 0;

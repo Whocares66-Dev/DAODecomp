@@ -1,33 +1,10 @@
-#include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
-#include "Stub.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObject.h"
 
-namespace Math {
-
-}
-
-namespace std {
-    template<class T>
-    struct vector {
-        bool empty();
-    };
-}
-
-namespace Graphics {
-    struct MaterialObject {
-        std::vector<Math::CollisionOutputParameter>* GetDeclaredTextures();
-    };
-
-    class MaterialObjectInstance {
-    public:
-        int HasTextureParameters();
-    };
-}
+template<> bool std::vector<Graphics::MaterialTextureDeclaration>::empty() const;  // 0x00648C30, out of line (folded)
 
 // FUNCTION: 0x004F2990
-int Graphics::MaterialObjectInstance::HasTextureParameters()
+bool Graphics::MaterialObjectInstance::HasTextureParameters()
 {
-    Stub* s = (Stub*)((char*)this + 4);
-    MaterialObject* obj = (MaterialObject*)s->GetDword_0x0();
-    std::vector<Math::CollisionOutputParameter>* v = obj->GetDeclaredTextures();
-    return !v->empty();
+    return !materialObject.Get()->GetDeclaredTextures()->empty();
 }

@@ -1,42 +1,10 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-};
-}
-
-#include "Stub.h"
-
-namespace GUI {
-class GUIScreenshotInfo;
-}
-
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
-
-namespace SmartData {
-template <class T>
-class IndexedPointerMemberLookup {
-public:
-    void* GetMemberName(void* array, unsigned int index);
-};
-
-class IndexedPointerMemberLookupTag {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* GetMemberName(unsigned int key);
-};
-}
+#include "GUI/GUIScreenshotInfo.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
 
 // FUNCTION: 0x00624A70
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>, SmartData::IndexedPointerMemberLookupTag, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
-    return ((SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>>*)((char*)this + 0xc))->GetMemberName(((Stub*)this)->GetAddress_0xC(), key);
+    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>>::GetMemberName(GetValueAddress(), key);
 }

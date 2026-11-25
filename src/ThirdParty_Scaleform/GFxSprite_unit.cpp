@@ -292,6 +292,7 @@ void GFxSprite::ForceShutdown ()
 
 }
 
+// FUNCTION: 0x00964ED0
 void GFxSprite::ClearDisplayList()
 {
     DisplayList.Clear();
@@ -474,6 +475,7 @@ void GFxSprite::Restart()
     SetDirtyFlag();
 }
 
+// FUNCTION: 0x0096B020
 void GFxSprite::CalcDisplayListHitTestMaskArray(GTL::garray<UByte> *hitTestArg, const GPointF &ptArg, bool testShapeArg) const
 {
     GUNUSED(testShapeArg);
@@ -3677,3 +3679,5 @@ void GASMovieClipProto::GlobalCtor(const GASFnCall& fnArg)
 {
     fnArg.Result->SetAsObject(GPtr<GASObject>(*new GASMovieClipObject()));
 }
+
+// FUNCTION: 0x0091FCF0 GFxASCharacter::GetFocusRect

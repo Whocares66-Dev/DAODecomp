@@ -1,65 +1,25 @@
+#include "SoundManager.h"
+#include "CCCreature.h"
 #include <xmmintrin.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
 int __cdecl rand();
 
-class Creature;
-class C2DASource;
-class GdaStore;
-class CRules;
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
-
 namespace Audio {
-unsigned char __cdecl ShouldPlayMovementSound(Creature* creature);
+unsigned char __cdecl ShouldPlayMovementSound(CCCreature* creature);  // 0x007C4A80 (no header yet)
 }
-
-class SoundManager {
-public:
-    static void* Get();
-    void PlayOneShot(const float* a, const float* b, bool c, unsigned int* d);
-};
-
-
-
-
-
-
 
 extern CRules* g_rules;
-
-class CCCreature {
-public:
-    char pad0[0x120];
-    float posX;   // 0x120
-    float posY;   // 0x124
-    float posZ;   // 0x128
-    char pad1[0x934 - 0x12C];
-    unsigned int field934;   // 0x934
-    char pad2[0x9F0 - 0x938];
-    __m128 vel9F0;           // 0x9F0
-    float unkA00;            // 0xA00
-
-    unsigned int GetVegetationSoundRow();
-    void UpdateVegetationSound(const float* position);
-};
 
 // FUNCTION: 0x006A5510
 void CCCreature::UpdateVegetationSound(const float* position)
 {
-    if (Audio::ShouldPlayMovementSound((Creature*)this))
+    if (Audio::ShouldPlayMovementSound(this))
     {
         __m128 pos;
-        pos.m128_f32[0] = posX;
-        pos.m128_f32[1] = posY;
-        pos.m128_f32[2] = posZ;
+        pos.m128_f32[0] = this->position.x;
+        pos.m128_f32[1] = this->position.y;
+        pos.m128_f32[2] = this->position.z;
         if (position != 0)
         {
             pos = *(const __m128*)position;
@@ -76,11 +36,11 @@ void CCCreature::UpdateVegetationSound(const float* position)
                     C2DASource* table = gda->FindTable(0x9b);
                     if (table != 0)
                     {
-                        std::wstring s;
+                        ECBase::ECString s;
                         bool ok = table->GetStringByRowId(rowId, field934, &s);
                         if (ok)
                         {
-                            ((SoundManager*)SoundManager::Get())->PlayOneShot((const float*)&s, (const float*)&pos, false, 0);
+                            SoundManager::Get()->PlayOneShot(&s, &pos, false, 0);
                         }
                         vel9F0 = pos;
                         int r = rand() % 100;

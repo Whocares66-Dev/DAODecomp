@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "CResRef.h"
 #include "Gff4/BlockRef.h"
 // Candidate for 0x0079A1D0 CCTrigger::Load.
 
@@ -24,16 +25,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CResRef {
-public:
-    char pad[0x41];
-    CResRef(const ECBase::ECString&);
-    __forceinline CResRef(char* s) { FromCString(s); }
-    int IsNotEmpty() const;
-    CResRef CopyLowered(const CResRef& src);
-    void* FromCString(char* name);
-    void* FromWString(void* wstring);
-};
 
 class TriggerDefaultResRef : public CResRef {
 public:

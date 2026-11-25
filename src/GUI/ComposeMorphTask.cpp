@@ -1,15 +1,16 @@
-#include "../../include/GUI/ComposeMorphTask.h"
+#include "GUI/ComposeMorphTask.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "GraphicsStructures/Object.h"
+#include "WideStringStream.h"
 
-static __forceinline std::ios_base* VIos(void* sub)
-{
-    return (std::ios_base*)((char*)sub + ((int*)(*(int**)sub))[1]);
-}
+// the exe calls the vector's size out of line (0x008714C0) in ReloadPartModel's loop
+template<> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
 
 // From src/GUI/0x007C0AC0_GUI_ComposeMorphTask_ComposeMorphTask.cpp
 namespace GUI {
 // FUNCTION: 0x007C0AC0
-ComposeMorphTask::ComposeMorphTask(void* headPartsSlot, void* partNamesSlot)
-    : Multithreading::Task(1), sync(0), unk84((int)headPartsSlot), unk88((int)partNamesSlot), event(0, 0)
+ComposeMorphTask::ComposeMorphTask(GraphicsStructures::Object** model, ECBase::ECDynArray<ECBase::ECString>* storedPartNames)
+    : Multithreading::Task(1), morph(0), model(model), storedPartNames(storedPartNames), done(0, 0)
 {
 }
 
@@ -27,32 +28,20 @@ ComposeMorphTask::~ComposeMorphTask() {
 // From src/GUI/0x00800670_GUI_ComposeMorphTask_ReloadPartModel.cpp
 namespace GUI {
 // FUNCTION: 0x00800670
-void ComposeMorphTask::ReloadPartModel(void* model, void* newPartNames, void* storedPartNames)
+void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object** model, ECBase::ECDynArray<ECBase::ECString>* partNames, ECBase::ECDynArray<ECBase::ECString>* storedPartNames)
 {
     bool changed = false;
-    if (*(int*)model != 0) {
-        unsigned int storedCount;
-        if (((ECBase::ECDynArray<ECBase::ECString>*)storedPartNames)->begin == 0) {
-            storedCount = 0;
-        } else {
-            storedCount = ((ECBase::ECDynArray<ECBase::ECString>*)storedPartNames)->end - ((ECBase::ECDynArray<ECBase::ECString>*)storedPartNames)->begin;
-        }
-        unsigned int freshCount;
-        if (((ECBase::ECDynArray<ECBase::ECString>*)newPartNames)->begin == 0) {
-            freshCount = 0;
-        } else {
-            freshCount = ((ECBase::ECDynArray<ECBase::ECString>*)newPartNames)->end - ((ECBase::ECDynArray<ECBase::ECString>*)newPartNames)->begin;
-        }
-        if (storedCount == freshCount) {
+    if (*model != 0) {
+        if (storedPartNames->InlineSize() == partNames->InlineSize()) {
             unsigned int index = 0;
-            if (((std::vector<std::wstring>*)newPartNames)->size() > 0) {
+            if (partNames->size() > 0) {
                 do {
-                    if (((ECBase::ECString*)((Core*)newPartNames)->VectorAtOrEmpty<std::wstring>(index))->operator!=((ECBase::ECString*)((Core*)storedPartNames)->VectorAtOrEmpty<std::wstring>(index))) {
+                    if (static_cast<ECBase::ECString*>(partNames->At(index))->operator!=(static_cast<ECBase::ECString*>(storedPartNames->At(index)))) {
                         changed = true;
                         break;
                     }
                     index = index + 1;
-                } while (index < ((std::vector<std::wstring>*)newPartNames)->size());
+                } while (index < partNames->size());
             }
         } else {
             changed = true;
@@ -62,13 +51,10 @@ void ComposeMorphTask::ReloadPartModel(void* model, void* newPartNames, void* st
     }
     GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
     if (changed) {
-        delete *(PartModel**)model;
-        {
-        std::wstring name(L"");
-        void* r = mgr->Lookup(newPartNames, &name, -1, -1, 0);
-        *(int*)model = r ? (int)r - 8 : 0;
-        }
-        ((ECBase::ECDynArray<ECBase::ECString>*)storedPartNames)->operator=(newPartNames);
+        delete *model;
+        *model = static_cast<GraphicsStructures::Object*>(static_cast<Graphics::IBaseObject*>(
+            mgr->CreateMergeObject(partNames, L"", -1, -1, 0)));
+        *storedPartNames = *partNames;
     }
 }
 
@@ -79,33 +65,21 @@ void ComposeMorphTask::ReloadPartModel(void* model, void* newPartNames, void* st
 int GUI::ComposeMorphTask::Execute(float unused)
 {
     static int s_counter;
-    ((General::SafePointer*)&sync)->Assign(0);
-    ComposeMorphTask::ReloadPartModel((void*)unk84, (void*)&headPreset, (void*)unk88);
-    WStringStream ss;
-    std::ios_base* ios = VIos(&ss);
-    int st1 = ios->state28 != 0 ? 0 : 4;
-    ios->clear(st1, false);
-    std::operator<<(*(WOstream*)((char*)&ss + 8), L"Head_Morph");
+    morph = 0;
+    ComposeMorphTask::ReloadPartModel(model, &headPreset.names, storedPartNames);
+    WideStringStream ss;
+    ss.stream.clear();
+    ss.stream << L"Head_Morph";
     int value = s_counter;
     s_counter = s_counter + 1;
-    std::ios_base* ios2 = VIos(&ss);
-    int st2 = ios2->state28 != 0 ? 0 : 4;
-    ios2->clear(st2, false);
-    ((WOstream*)((char*)&ss + 8))->operator<<((unsigned int)value);
-    GraphicsStructuresManager* g = GraphicsStructuresManager::Get();
-    int* piVar3 = (int*)unk84;
-    int b4;
-    if (*piVar3 != 0) {
-        b4 = *(volatile int*)piVar3 + 8;
-    } else {
-        b4 = 0;
-    }
-    g->vf40(b4, ((StreamBufStub*)&ss)->FUN_004D2660(), (void*)&headPreset);
-    PartModelHolder* h = *(PartModelHolder**)unk84;
-    void* r = h->vfE4();
-    ((ResourceHandle*)&sync)->operator=(r);
-    int* t8 = unk8;
-    t8[1] = 3;
-    event.Set();
+    ss.stream.clear();
+    ss.stream << (unsigned int)value;
+    GraphicsStructures::GraphicsStructuresManager* g = GraphicsStructures::GraphicsStructuresManager::Get();
+    Graphics::IBaseObject* object = *model;
+    g->AddObjectMorphTargets(object, ss.str(), &headPreset);
+    morph = *(*model)->GetMorphSafePointer();
+    Multithreading::Task* task = unk8;
+    task->unk4 = 3;
+    done.Set();
     return 3;
 }

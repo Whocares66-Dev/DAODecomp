@@ -2,14 +2,10 @@
 
 #include <windows.h>
 #include "ECBase/ECString.h"
+#include "CResRef.h"
 
 
 
-class CResRef {
-public:
-    void* FromCString(char* name);
-    int unk[17];
-};
 
 class QuickslotEntry {
 public:

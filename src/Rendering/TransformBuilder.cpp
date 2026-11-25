@@ -1,6 +1,5 @@
-#include "../../include/GraphicsStructures/TransformBuilder.h"
+#include "GraphicsStructures/TransformBuilder.h"
 
-void __cdecl _invalid_parameter_noinfo();
 
 __forceinline void StoreVector(float* out, const float& x, const float& y, const float& z) {
  __declspec(align(16)) Math::Vector4f v;
@@ -8,43 +7,11 @@ __forceinline void StoreVector(float* out, const float& x, const float& y, const
  *(__m128*)out=*(__m128*)&v;
 }
 
-namespace std {
-template<class C> struct char_traits;
-}
+#include <ctype.h>
+#include "WideStringStream.h"
 
-namespace std {
-template<class C> class allocator;
-}
-
-namespace std {
-class ios_base { public: ~ios_base(); void clear(int, bool); };
-}
-
-namespace std {
-template<class C, class Tr = char_traits<C> > class basic_istream { public: void get(wchar_t&); basic_istream& operator>>(float&); };
-}
-
-namespace std {
-template<class C, class Tr = char_traits<C> > class basic_ostream {};
-}
-
-namespace std {
-template<class C, class Tr = char_traits<C>, class A = allocator<C> > class basic_stringstream { public:
- int* vb; int data[0x84/4];
- basic_stringstream();
- ~basic_stringstream() { ((ios_base*)this)->~ios_base(); }
-};
-}
-
-namespace std {
-template<class C, class Tr> basic_ostream<C,Tr>& operator<<(basic_ostream<C,Tr>&, const C*);
-}
-
-int __fastcall FUN_004D29C0(std::basic_istream<wchar_t>*);
-
-unsigned char __fastcall FUN_004D29D0(std::basic_istream<wchar_t>*);
-
-int __cdecl isdigit(int);
+// out of line in the exe (0x004D29A0)
+template<> std::wistream& std::wistream::get(wchar_t& ch);
 
 #include <stddef.h>
 namespace {
@@ -92,22 +59,18 @@ GraphicsStructures::TransformBuilder::~TransformBuilder() {
 // From src/Rendering/0x00589440_GraphicsStructures_TransformBuilder_ParseFloatList.cpp
 // FUNCTION: 0x00589440
 void GraphicsStructures::TransformBuilder::ParseFloatList() {
- std::basic_stringstream<wchar_t> ss;
+ WideStringStream ss;
  wchar_t ch; float v;
  const wchar_t* savedText = (const wchar_t*)XMLNodeBuilder_data.unk8;
- int state;
- std::ios_base* ios = (std::ios_base*)((char*)&ss + ss.vb[1]);
- state = *(void**)((char*)ios + 0x28) ? 0 : 4;
- ios->clear(state, false);
- std::operator<<(*(std::basic_ostream<wchar_t>*)((char*)&ss+8), savedText);
- std::basic_istream<wchar_t>& in = *(std::basic_istream<wchar_t>*)&ss;
+ ss.stream.clear();
+ ss.stream << savedText;
  for (;;) {
-  int d = isdigit(FUN_004D29C0(&in));
-  while (!d && (wchar_t)FUN_004D29C0(&in) != L'.' && (wchar_t)FUN_004D29C0(&in) != L'-' && !FUN_004D29D0(&in)) {
-   in.get(ch); d = isdigit(FUN_004D29C0(&in));
+  int d = isdigit(ss.FUN_004D29C0());
+  while (!d && (wchar_t)ss.FUN_004D29C0() != L'.' && (wchar_t)ss.FUN_004D29C0() != L'-' && !ss.AtEnd()) {
+   ss.stream.get(ch); d = isdigit(ss.FUN_004D29C0());
   }
-  if (FUN_004D29D0(&in) == 1) break;
-  in >> v;
+  if (ss.AtEnd() == 1) break;
+  ss.stream >> v;
   TransformBuilder_data.push_back(v);
  }
 }

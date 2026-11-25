@@ -22,6 +22,11 @@ public:
         unsigned int count;
     };
 
+    // inline in MaterialObjectInstance::PreparePassBlock 0x004F42B2: the ECDynArray constructor, +0x10 = -1, +0x14 = 0
+    __forceinline MaterialParameterBlock() : ranges(0) {
+        parameterOffset = -1;
+        owner = 0;
+    }
     void AddRange(unsigned int slotOffset, unsigned int startRegister, unsigned int count, unsigned char floatFlag, unsigned char vertexStage);  // 0x00504DD0
     void Allocate(unsigned int registers);  // 0x00505F00: parameterOffset = MaterialPass::AllocParameterBytes(registers << 4)
     void Reset();  // 0x00504E10: parameterOffset = -1, ranges cleared, owner = 0

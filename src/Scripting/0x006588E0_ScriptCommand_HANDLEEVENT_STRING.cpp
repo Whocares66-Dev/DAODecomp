@@ -1,48 +1,11 @@
+#include "CCObject.h"
+#include "CCArea.h"
+#include "CCModule.h"
 #include "CScriptEvent.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
-
+#include "CClientExoApp.h"
 #include "ECBase/ECString.h"
-
-
-
-class CCObject;
-class CCArea;
-class CCModule;
-
-
-class CCObject {
-public:
-    int pad[0x26c / 4];
-    ECBase::ECString eventScriptName;
-    void DeliverEventScript(CScriptEvent** ev, ECBase::ECString* s);
-};
-
-class CCArea {
-public:
-    int pad[0x38c / 4];
-    ECBase::ECString eventScriptName;
-    void RunEventScript(CScriptEvent* event, void* script);
-};
-
-class CCModule {
-public:
-    int pad[0x1f8 / 4];
-    ECBase::ECString eventScriptName;
-    void RunEventScript(CScriptEvent* ev, void* script, bool fire);
-};
-
-
-
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
-
-
 
 // FUNCTION: 0x006588E0
 int ScriptCommand::HANDLEEVENT_STRING(int, int)
@@ -60,7 +23,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
             CCObject* obj = (CCObject*)o->vf18();
             if (s.size() == 0)
                 s = obj->eventScriptName;
-            obj->DeliverEventScript(&ev, &s);
+            obj->DeliverEventScript(ev, &s);
             ev = 0;
         } else if (o->objectType == 4) {
             CCArea* area = (CCArea*)o->vf08();

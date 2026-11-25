@@ -7,6 +7,8 @@ namespace GraphicsStructures {
 template<class T> class Array {
 public:
     explicit Array(unsigned int capacity);
+    // out of line (<Math::Point4f> 0x00573200): zeroes data, then operator= from the other (0x005728C0)
+    Array(const Array& other);
     ~Array();
     void SetCapacity(unsigned int capacity);
     void SetSize(unsigned int size);

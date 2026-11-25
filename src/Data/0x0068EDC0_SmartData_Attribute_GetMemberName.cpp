@@ -1,31 +1,11 @@
-namespace ECBase {
-template <class T> class ECDynArray {};
-}
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
 
-struct Response {};
-
-#include "Stub.h"
-
-namespace SmartData {
-class IndexedPointerMemberLookup {
-public:
-    void* GetMemberName(void* array, unsigned int index);
-};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    char pad0[0xc];
-    IndexedPointerMemberLookup lookup;
-    void* GetMemberName(unsigned int index);
-};
-}
+class Response;
 
 // FUNCTION: 0x0068EDC0
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<Response*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int index)
+void* SmartData::Attribute<ECBase::ECDynArray<Response*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
-    return lookup.GetMemberName(((Stub*)this)->GetAddress_0xC(), index);
+    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response*> >::GetMemberName(GetValueAddress(), key);
 }

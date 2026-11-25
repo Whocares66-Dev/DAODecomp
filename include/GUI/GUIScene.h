@@ -22,6 +22,7 @@ public:
     virtual void OnShow();  // slot 5, 0x00A55820
     virtual void Close();  // slot 6, 0x00A55910
     virtual void Hide();  // slot 7, 0x00A55990
+    virtual void OnNotify(void* message);  // slot 0 of the Observer table at +8, 0x00A55A70 (GUI::GUIScene::OnNotify)
     ECBase::ECString name;  // +0x58
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> filename;  // +0x74
     int layer;  // +0x9C

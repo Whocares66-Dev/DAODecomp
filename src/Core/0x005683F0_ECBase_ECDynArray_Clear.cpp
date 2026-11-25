@@ -1,47 +1,15 @@
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
-namespace Multithreading {
-}
+namespace GraphicsStructures { class ObjectBlueprint; }
 
-namespace std {
-template<class T> class vector {
-public:
-    struct _Iter {
-        void* cont;
-        T* ptr;
-    };
-    _Iter erase(_Iter first, _Iter last);
-};
-}
+typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
+// the vector's erase is out of line (0x0057A680)
+template<> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 
-void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int pad0;
-    T* first;
-    T* last;
-    void Clear();
-};
-}
-
+// ECDynArray<SynchSafePointer<?>>::operator= 0x00568430 calls it; ObjectBlueprint::Instantiate 0x00568590 assigns the
+// <ObjectBlueprint> array through that operator= (Assign 0x00568570)
 // FUNCTION: 0x005683F0
-void ECBase::ECDynArray<Multithreading::SynchSafePointer<int> >::Clear()
+template<> void ECBase::ECDynArray<BlueprintPointer>::Clear()
 {
-    typedef std::vector<Multithreading::SynchSafePointer<int> > Vec;
-    Multithreading::SynchSafePointer<int>* l = last;
-    if (first > l) {
-        _invalid_parameter_noinfo();
-    }
-    Multithreading::SynchSafePointer<int>* f = first;
-    if (f > last) {
-        _invalid_parameter_noinfo();
-    }
-    Vec::_Iter a;
-    a.cont = this;
-    a.ptr = f;
-    Vec::_Iter b;
-    b.cont = this;
-    b.ptr = l;
-    ((Vec*)this)->erase(a, b);
+    this->erase(this->begin(), this->end());
 }

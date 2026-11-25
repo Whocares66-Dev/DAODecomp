@@ -1,0 +1,39 @@
+#pragma once
+// GraphicsStructures::SpriteParticle: one billboard particle, 0x80 bytes, 16-aligned (Array<SpriteParticle>::operator[]
+// 0x005502B0 strides 0x80). Members from the constructor 0x0057BD40 (zeroes x, y, z of the five vectors at +0x00, +0x10,
+// +0x40, +0x50, +0x60, the floats +0x20..+0x30 and +0x70, the bytes +0x74/+0x75) and the matched users.
+// The vectors are __m128: their users load and store them whole with movaps, and a particle is copied with one rep
+// movsd (ObjectNodeEmitterSprite<PhysicsSpriteParticle>::RemoveParticleSwapLast 0x005521E0), so the type is trivially
+// copyable (Math::Vector4f's operator= is a user member).
+// The destructor is out of line and empty: PhysicsSpriteParticle's destructor 0x00553FF0 calls it (folded with
+// Stub::NoOp 0x005BDCF0).
+#include <xmmintrin.h>
+
+namespace GraphicsStructures {
+class SpriteParticle {
+public:
+    SpriteParticle();   // 0x0057BD40
+    ~SpriteParticle();  // folded with Stub::NoOp 0x005BDCF0
+    float GetPercentLifeElapsed();                                                  // 0x0053F380
+    void Update(void* updateContext, void* params, float dt);                       // 0x0057BF30
+    void ApplyMovementSpread(void* params, void* unused, float dt);                 // 0x0057C340
+    void InitOrientation(void* updateContext, void* params, float base, float range, void* frame);  // 0x0057C520
+    void UpdateOrientation(void* updateContext, void* params, float dt);            // 0x0057C7B0
+
+    __m128 position;              // +0x00
+    __m128 velocity;              // +0x10
+    float age;                    // +0x20 (negative: dead)
+    float inverseLife;            // +0x24 (age * inverseLife >= 1: dead)
+    float scale;                  // +0x28
+    float rotationSpeed;          // +0x2C
+    float flipbookPosition;       // +0x30
+    char pad34[0xC];
+    __m128 axisA;                 // +0x40
+    __m128 axisB;                 // +0x50
+    __m128 normal;                // +0x60
+    float roll;                   // +0x70
+    bool movementSpreadDisabled;  // +0x74
+    unsigned char touchedWorld;   // +0x75 (1: hit the world, spawn a splat)
+};
+}
+typedef char SpriteParticle_size_0x80[sizeof(GraphicsStructures::SpriteParticle) == 0x80 ? 1 : -1];

@@ -1,12 +1,9 @@
+#include "CCArea.h"
+#include "CClientExoApp.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCArea {
-public:
-    void RemoveObjectFromTeam(void* object, int team);
-    void AddObjectToTeam(void* object, int team);
-};
 
 class GameObject {
 public:
@@ -55,10 +52,6 @@ public:
     int team;
 };
 
-class CClientExoApp {
-public:
-    GameObject* GetObjectById(unsigned int id);
-};
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -73,12 +66,12 @@ int ScriptCommand::SETTEAMID(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&team) == 0)
         return -639;
-    GameObject* object = g_clientExoApp->GetObjectById(id);
+    GameObject* object = (GameObject *)(g_clientExoApp->GetObjectById(id));
     if (object != 0) {
         CCArea* area = object->GetArea();
         if (area != 0) {
-            area->RemoveObjectFromTeam(object, object->team);
-            area->AddObjectToTeam(object, team);
+            area->RemoveObjectFromTeam((CGameObject *)(object), object->team);
+            area->AddObjectToTeam((CGameObject *)(object), team);
             object->team = team;
         }
     }

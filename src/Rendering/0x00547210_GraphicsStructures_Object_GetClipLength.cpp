@@ -7,7 +7,7 @@ float GraphicsStructures::Object::GetClipLength(ECBase::ECString* name, const vo
     ECBase::ECString* treeName = (ECBase::ECString*)param;
     float result = -1.0f;
     if (treeName->size() != 0) {
-        Animation::ModelAnimationTree* tree = FindAnimationTree(treeName);
+        Animation::ModelAnimationTree* tree = FindAnimationTree(*treeName);
         if (tree != 0) {
             result = tree->GetClipLength((void*)name->c_str());
         }
