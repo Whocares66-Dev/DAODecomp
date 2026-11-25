@@ -1,8 +1,4 @@
-#include "GRenderer.h"  // verified class header (tools/adopt.py)
-class Color {
-public:
-    unsigned char b, g, r, a;
-};
+#include "gfx/GRenderer.h"
 
 __forceinline float clamp(float x)
 {
@@ -15,16 +11,16 @@ __forceinline float clamp(float x)
 }
 
 // FUNCTION: 0x009791E0
-Color GRenderer::Cxform::Transform(unsigned int color)
+GColor GRenderer::Cxform::Transform(const GColor in) const
 {
-    float a = clamp((float)(int)(color >> 24) * data[6] + data[7]);
-    float b = clamp((float)(unsigned char)color * data[4] + data[5]);
-    float g = clamp((float)(unsigned char)(color >> 8) * data[2] + data[3]);
-    float r = clamp((float)(unsigned char)(color >> 16) * data[0] + data[1]);
-    Color result;
-    result.r = (unsigned char)r;
-    result.g = (unsigned char)g;
-    result.b = (unsigned char)b;
-    result.a = (unsigned char)a;
+    float a = clamp((float)(int)(in.Raw >> 24) * M_[3][0] + M_[3][1]);
+    float b = clamp((float)(unsigned char)in.Raw * M_[2][0] + M_[2][1]);
+    float g = clamp((float)(unsigned char)(in.Raw >> 8) * M_[1][0] + M_[1][1]);
+    float r = clamp((float)(unsigned char)(in.Raw >> 16) * M_[0][0] + M_[0][1]);
+    GColor result;
+    result.Channels.Red = (unsigned char)r;
+    result.Channels.Green = (unsigned char)g;
+    result.Channels.Blue = (unsigned char)b;
+    result.Channels.Alpha = (unsigned char)a;
     return result;
 }

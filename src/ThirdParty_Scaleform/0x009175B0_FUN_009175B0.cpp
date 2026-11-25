@@ -1,10 +1,8 @@
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "GRenderer.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_WriteBarrier, _ReadWriteBarrier)
 
-struct Cxform { float v[8]; };
-
-struct GMatrix2D { float v[6]; };
+#include "gfx/GMatrix2D.h"
 struct ResourceId { unsigned value; };
 
 struct ReleaseObject;
@@ -19,7 +17,7 @@ struct ReleaseObject {
 };
 
 struct PositionInfo {
-    Cxform colorTransform;
+    GRenderer::Cxform colorTransform;
     GMatrix2D matrix;
     volatile unsigned unk38;
     volatile float ratio;
@@ -29,14 +27,14 @@ struct PositionInfo {
     volatile bool matrixFlag, colorFlag;
     ReleaseObject* volatile ref;
 
-    PositionInfo* FUN_009175B0(ResourceId, unsigned, bool, const Cxform&,
+    PositionInfo* FUN_009175B0(ResourceId, unsigned, bool, const GRenderer::Cxform&,
                                bool, const GMatrix2D*, float, unsigned short, unsigned);
 };
 
 // Copies the display object's transforms and placement fields, then clears its reference.
 // FUNCTION: 0x009175B0
 PositionInfo* PositionInfo::FUN_009175B0(volatile ResourceId id, volatile unsigned newDepth,
-                                         volatile bool hasColor, const Cxform& color,
+                                         volatile bool hasColor, const GRenderer::Cxform& color,
                                          volatile bool hasMatrix, const GMatrix2D* volatile transform,
                                          float newRatio, volatile unsigned short newClipDepth,
                                          volatile unsigned field38) {
@@ -50,11 +48,11 @@ PositionInfo* PositionInfo::FUN_009175B0(volatile ResourceId id, volatile unsign
 
     colorTransform = color;
     for (int j = 0; j < 5; ++j) {
-        matrix.v[j] = source->v[j];
+        matrix.M_[0][j] = source->M_[0][j];
     }
-    const float* __restrict lastComponent = &source->v[5];
+    const float* __restrict lastComponent = &source->M_[1][2];
     bool matrixPresent = hasMatrix;
-    static_cast<volatile GMatrix2D&>(matrix).v[5] = *lastComponent;
+    static_cast<volatile GMatrix2D&>(matrix).M_[1][2] = *lastComponent;
     _WriteBarrier();
 
     unsigned idValue = id.value;
