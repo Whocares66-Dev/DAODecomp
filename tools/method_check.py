@@ -113,6 +113,13 @@ def check(header, lines):
             fails += bool(problems)
             print('%s %s:%d %s::%s %#x %s' % ('FAIL' if problems else 'PASS', header, ln, cls, name, va, '; '.join(problems)))
             continue
+        if lib is not None and library_name(lib) == '_purecall':
+            # a pure virtual's slot holds the CRT's _purecall: the declaration must be pure; its name and ret say nothing
+            if not re.search(r'=\s*0\s*;', line.split('//')[0]):
+                problems.append('the slot holds _purecall: the declaration should be pure (= 0)')
+            fails += bool(problems)
+            print('%s %s:%d %s::%s %#x %s' % ('FAIL' if problems else 'PASS', header, ln, cls, name, va, '; '.join(problems)))
+            continue
         if lib is None:
             problems.append('no library function at %#x' % va)
         else:
