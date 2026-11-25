@@ -4,6 +4,6 @@
 
 
 // FUNCTION: 0x00A2A200
-bool CResRef::IsNotEqual(void* other) {
+int CResRef::IsNotEqual(void* other) {
     return !Equals(other);
 }

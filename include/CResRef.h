@@ -45,7 +45,8 @@ public:
     CResRef SetFromWideCString(const wchar_t* name);
     void* FromCString(char* name);  // 0x00A2A1C0
     CResRef* FromWideCString(unsigned short* name);  // 0x00A2A1E0
-    bool IsNotEqual(void* other);  // 0x00A2A200
+    // returns int: CCPlaceable::LoadFromAreaInstance 0x0074EFE0 tests eax after the call (+0x102)
+    int IsNotEqual(void* other);  // 0x00A2A200
     // 0x00A2A220: the same shape (result first, ret 8): reads the string's size +0x14, capacity +0x18 and buffer +4,
     // lowers up to 0x20 characters into this, returns a copy of this by value.
     CResRef SetFromWString(const ECBase::ECString& name);
