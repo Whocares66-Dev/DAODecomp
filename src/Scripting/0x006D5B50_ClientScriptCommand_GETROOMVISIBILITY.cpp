@@ -15,12 +15,8 @@ public:
     CRoom* GetRoomById(int roomId);
 };
 
-class CClientExoApp {
-public:
-    int GetControlledCreatureId();
-    CCArea* GetAreaById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

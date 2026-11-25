@@ -7,11 +7,8 @@ public:
     int ForScript_GetClassRank(int rank);
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

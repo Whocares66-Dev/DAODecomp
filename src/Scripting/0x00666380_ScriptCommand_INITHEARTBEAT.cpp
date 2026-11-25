@@ -7,12 +7,9 @@ public:
     void ForScript_InitHeartbeat(float interval);
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

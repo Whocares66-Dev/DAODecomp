@@ -1,11 +1,8 @@
 // Candidate for 0x007DD8D0 EC::Cutscene::Actor::AddAnimationTree.
 
-class CClientExoApp {
-public:
-    void* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class AnimTree;
 class AnimTreeBase;

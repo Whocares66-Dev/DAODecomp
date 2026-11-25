@@ -12,12 +12,8 @@ public:
     char pad0[0x6c];
     CommandPool* commandHandler;
 };
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 // FUNCTION: 0x0066FB30
 int ScriptCommand::CommandSheatheOrUnsheatheWeapons(int param_1, int argc)

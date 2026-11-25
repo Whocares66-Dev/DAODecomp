@@ -39,11 +39,8 @@ public:
 #include "EclipseGame.h"
 
 
-class CClientExoApp {
-public:
-    int GetGameMode();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class LodManager {
 public:

@@ -10,12 +10,9 @@ public:
     void ForScript_LoadItemsFromTemplate(ECBase::ECString* name, bool flag);
 };
 
-class CClientExoApp {
-public:
-    int GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

@@ -10,11 +10,8 @@ public:
     int ForScript_GetObjectByTag(ECBase::ECString* tag, int id);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

@@ -3,17 +3,14 @@
 
 class WorldMap;
 
-class CClientExoApp {
-public:
-    WorldMap* GetWorldMap();
-};
+#include "CClientExoApp.h"
+
 
 class WorldMap {
 public:
     void ForScript_OpenPrimaryWorldMap();
 };
 
-extern CClientExoApp* g_clientExoApp;
 
 
 

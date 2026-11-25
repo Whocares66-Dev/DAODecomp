@@ -67,14 +67,9 @@ public:
     int AnimationLength(int id);
 };
 
-class CClientExoApp {
-public:
-    int pad[0x1ac / 4];
-    AIMaster* aiMaster;
-    CCObject* GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

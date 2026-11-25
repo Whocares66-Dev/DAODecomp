@@ -5,13 +5,10 @@
 #include "EclipseGame.h"
 
 
-class CClientExoApp {
-public:
-    void ReturnToStartMenu(int showCredits);
-};
+#include "CClientExoApp.h"
 
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

@@ -9,11 +9,8 @@ public:
     void ForScript_SetWorldMapSecondary(void* object);
 };
 
-class CClientExoApp {
-public:
-    WorldMap* GetWorldMap();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

@@ -7,11 +7,8 @@ public:
     void SetLeader(unsigned int leader);
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

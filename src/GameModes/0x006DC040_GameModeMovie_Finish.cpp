@@ -71,13 +71,10 @@ public:
     virtual int vfC0();
 };
 
-class CClientExoApp {
-public:
-    void ReturnToStartMenu(int showCredits);
-};
+#include "CClientExoApp.h"
+
 
 extern GraphicsDevice* g_graphics;
-extern CClientExoApp* g_clientExoApp;
 
 class GameModeMovie {
 public:

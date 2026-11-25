@@ -6,12 +6,9 @@ public:
     void SetAllExplored(unsigned char explored);
 };
 
-class CClientExoApp {
-public:
-    void* GetControlledCreatureArea();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

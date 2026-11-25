@@ -2,14 +2,11 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CClientExoApp {
-public:
-    DWORD GetControlledCreatureId();
-};
+#include "CClientExoApp.h"
 
 
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

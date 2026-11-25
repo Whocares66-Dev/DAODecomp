@@ -4,10 +4,8 @@
 #include "ItemMove.h"
 #undef GetObject  // CDataArrays::GetObject, not wingdi.h's GetObjectA
 
-class CClientExoApp {
-public:
-    void *GetItemById(unsigned int id);
-};
+#include "CClientExoApp.h"
+
 
 extern CClientExoApp *g_clientExoApp;
 

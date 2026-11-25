@@ -6,12 +6,9 @@ public:
     void ForScript_WorldMapCompleteRandomEncounter();
 };
 
-class CClientExoApp {
-public:
-    WorldMap* GetWorldMap();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

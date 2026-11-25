@@ -15,12 +15,9 @@ using PossessorAPI::ItemPossessor;
 
 extern unsigned int g_inventoryFlags;
 
-class CClientExoApp {
-public:
-    void* GetItemPossessorById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 struct InventoryFlagGuard {
     unsigned int saved;

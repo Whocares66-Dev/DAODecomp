@@ -12,13 +12,9 @@ public:
     void AppendCommaText(void* text);
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x1ac / 4];
-    AIMaster* aiMaster;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CVirtualMachineCommands {
 public:

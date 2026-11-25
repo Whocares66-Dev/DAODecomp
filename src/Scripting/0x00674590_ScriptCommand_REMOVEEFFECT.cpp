@@ -32,10 +32,8 @@ public:
     virtual EffectsHolder* GetEffectsHolder();
 };
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
+
 
 namespace EffectPredicates {
 class EffectMatcher {
@@ -43,7 +41,6 @@ public:
     static bool __stdcall IdIs(void* effect, int id);
 };
 }
-extern CClientExoApp* g_clientExoApp;
 
 
 

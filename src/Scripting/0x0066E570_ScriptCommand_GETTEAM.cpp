@@ -16,11 +16,8 @@ public:
     CCArea* CurrentArea();
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 extern int g_invalidTeamId;
 
 

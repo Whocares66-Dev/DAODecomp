@@ -31,13 +31,9 @@ public:
     CSSubActionHandler* subActionHandler;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CurrentActionQueue {
 public:

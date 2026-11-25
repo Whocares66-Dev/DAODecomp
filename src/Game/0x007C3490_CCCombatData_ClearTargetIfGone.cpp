@@ -1,11 +1,8 @@
-class CClientExoApp {
-public:
-    void* GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
+
 
 #include "CCObject.h"
 
-extern CClientExoApp* g_clientExoApp;
 
 class CCCombatData {
 public:

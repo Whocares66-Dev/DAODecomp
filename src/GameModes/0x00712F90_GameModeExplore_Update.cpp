@@ -27,17 +27,8 @@ class CCCreature {
 public:
     void UpdateAbilityEffectStatus();
 };
-class CClientExoApp {
-public:
-    char pad0[0x100];
-    char worldClocksStopped;
-    char pad101[0x53];
-    ScreenFade* screenFade;
-    CCParty* GetParty();
-    int GetControlledCreatureId();
-    void SetPaused(int a, int b);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class CameraRig {
 public:

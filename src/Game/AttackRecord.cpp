@@ -1,11 +1,8 @@
 #include "../../include/AttackRecord.h"
 
-class CClientExoApp {
-public:
-    void* GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 // From src/Game/0x006A0480_AttackRecord_GetTarget.cpp
 // FUNCTION: 0x006A0480

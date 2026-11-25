@@ -10,12 +10,9 @@ public:
     unsigned char ActivateSoundByTag(ECBase::ECString* tag, bool active);
 };
 
-class CClientExoApp {
-public:
-    void* GetControlledCreature();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

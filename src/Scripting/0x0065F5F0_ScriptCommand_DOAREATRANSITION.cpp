@@ -11,11 +11,8 @@ public:
     bool ForScript_DoAreaTransition(ArrivalPoint* ap);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 using Math::Vector4f;
 

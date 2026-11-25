@@ -39,18 +39,9 @@ public:
     CModuleSub* unk498;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-    char pad1[0x40];
-    IGUISystem* guiSystem;
+#include "CClientExoApp.h"
 
-    int GetGameMode();
-    CCModule* GetModule();
-};
 
-extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
 class DragonAgeGUISystem {

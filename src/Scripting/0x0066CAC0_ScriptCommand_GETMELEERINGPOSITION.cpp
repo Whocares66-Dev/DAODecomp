@@ -10,12 +10,9 @@ public:
     MeleeRings meleeRings;
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CVirtualMachine {
 public:

@@ -13,12 +13,9 @@ public:
     void DeliverEventScript(CScriptEvent** ev, const ECBase::ECString& name);
 };
 
-class CClientExoApp {
-public:
-    void* GetControlledCreature();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class TutorialControl {
 public:

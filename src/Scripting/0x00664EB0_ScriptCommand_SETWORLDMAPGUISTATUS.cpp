@@ -9,11 +9,8 @@ public:
     void ForScript_SetWorldMapGuiStatus(int value);
 };
 
-class CClientExoApp {
-public:
-    WorldMap* GetWorldMap();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

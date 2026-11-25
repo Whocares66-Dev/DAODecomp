@@ -9,11 +9,8 @@ public:
     void ForScript_SetClassRank(int a, int b);
 };
 
-class CClientExoApp {
-public:
-    int GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

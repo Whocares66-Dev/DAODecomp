@@ -8,13 +8,9 @@
 namespace SmartData {
 }
 
-class CClientExoApp {
-public:
-    int pad0[0x20];
-    void SetTimeScale(float scale, float rampSeconds, unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 // FUNCTION: 0x00696D20

@@ -11,14 +11,8 @@ public:
     int IsCreatureHostile(CCCreature* a, CCCreature* b);
 };
 
-class CClientExoApp {
-public:
-    int GetCreatureById(unsigned int id);
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-    GroupHostility* groupHostility;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class CCCreature {
 public:

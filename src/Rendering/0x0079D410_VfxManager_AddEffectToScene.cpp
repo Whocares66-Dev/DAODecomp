@@ -26,13 +26,10 @@ public:
 #include "AnimBase.h"
 
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
+
 
 extern Virt* g_graphics;
-extern CClientExoApp* g_clientExoApp;
 
 class VfxManager {
 public:

@@ -7,13 +7,9 @@ public:
     int ForScript_GetPlayTime();
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x34];
-    CCPlayer* player;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

@@ -24,12 +24,8 @@ public:
 #include "EclipseGame.h"
 
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    void* guiSystem;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class PRCGUIShared {
 public:

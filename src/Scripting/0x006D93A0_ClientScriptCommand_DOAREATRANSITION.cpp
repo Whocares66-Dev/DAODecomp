@@ -9,12 +9,9 @@ public:
     unsigned char ForScript_DoAreaTransition(void* arrival);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class __declspec(align(16)) ArrivalPoint {
 public:

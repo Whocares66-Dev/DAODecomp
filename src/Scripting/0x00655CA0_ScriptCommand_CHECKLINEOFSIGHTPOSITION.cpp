@@ -19,11 +19,8 @@ struct __declspec(align(16)) Vec3 {
 
 
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 extern float g_lineOfSightEyeHeight;
 
 

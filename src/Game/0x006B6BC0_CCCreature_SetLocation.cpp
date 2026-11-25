@@ -29,15 +29,9 @@ public:
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, void* a6);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-    unsigned int GetGameObjectById(int id);
-    int GetControlledCreatureId();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CCArea {
 public:

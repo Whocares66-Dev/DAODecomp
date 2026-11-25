@@ -1,10 +1,7 @@
 // Candidate for 0x00707040 CCArea::ActivateSavingPrevious.
 
-class CClientExoApp {
-public:
-    void* GetControlledCreatureArea();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 namespace EC {
 class IAreaLayout {

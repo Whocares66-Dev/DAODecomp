@@ -8,11 +8,8 @@
 #include "CCObject.h"
 
 
-class CClientExoApp {
-public:
-    CGameObject* GetObjectById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

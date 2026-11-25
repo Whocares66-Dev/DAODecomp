@@ -4,17 +4,14 @@
 
 class CCArea;
 class CClientExoApp;
-extern CClientExoApp* g_clientExoApp;
 
 class CCParty {
 public:
     CCArea* GetControlledArea();
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
+#include "CClientExoApp.h"
+
 
 struct Vector {
     float x, y, z;

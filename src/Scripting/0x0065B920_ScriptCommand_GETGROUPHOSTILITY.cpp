@@ -7,12 +7,8 @@ public:
     int ForScript_GetGroupHostility(unsigned int a, unsigned int b);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1b0];
-    GroupHostility* groupHostility;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

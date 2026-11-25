@@ -9,15 +9,11 @@ public:
     int previousMode;
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x114 / 4];
-    GameModeController* gameModeController;
-};
+#include "CClientExoApp.h"
 
 
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

@@ -21,13 +21,9 @@ public:
     CSCommandHandler* commandHandler;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CVirtualMachineCommands {
 public:

@@ -7,11 +7,8 @@ public:
     void ForScript_SpawnBodyBag(bool spawn);
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

@@ -5,13 +5,9 @@
 
 
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    void* guiSystem;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 typedef bool (__thiscall *GUIFindFn)(void* self, ECBase::ECString* a, ECBase::ECString* b);
 

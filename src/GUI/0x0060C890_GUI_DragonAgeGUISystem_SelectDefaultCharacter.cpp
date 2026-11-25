@@ -6,14 +6,8 @@ public:
     Stub isSummonedCreature;
     int GetSummonEffectObject();
 };
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    int GetCreatureById(unsigned int id);
-    int GetControlledCreatureId();
-    int GetGameMode();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 namespace GUI {
 class DragonAgeGUISystem {

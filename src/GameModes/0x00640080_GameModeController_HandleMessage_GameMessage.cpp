@@ -1,12 +1,8 @@
 #include "GameMode.h"
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    void* guiSystem;  // +0x158
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace Messages {
 __declspec(noinline) bool Send(void* param_1, void* param_2);

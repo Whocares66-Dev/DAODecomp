@@ -23,11 +23,8 @@ public:
     void SetNamedSlot(void* a, int b);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class CCObject : public CGameObject {
 public:

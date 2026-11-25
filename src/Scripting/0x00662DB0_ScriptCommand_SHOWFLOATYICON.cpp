@@ -5,12 +5,9 @@
 
 
 
-class CClientExoApp {
-public:
-    int GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace GUI {
 class GUIFloatyLayer {

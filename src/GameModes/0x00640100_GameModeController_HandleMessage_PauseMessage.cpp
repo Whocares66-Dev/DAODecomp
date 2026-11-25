@@ -1,9 +1,7 @@
 // Candidate for 0x00640100 GameModeController::HandleMessage_PauseMessage.
 
-class CClientExoApp {
-public:
-    void SetPaused(bool a, bool b);  // 0x005D6740
-};
+#include "CClientExoApp.h"
+
 
 extern CClientExoApp* g_clientExoApp;  // 0x00C327EC
 

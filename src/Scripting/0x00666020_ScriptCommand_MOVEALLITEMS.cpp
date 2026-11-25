@@ -4,11 +4,8 @@
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 #include "ItemMove.h"
 
-class CClientExoApp {
-public:
-    ItemPossessor* GetItemPossessorById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

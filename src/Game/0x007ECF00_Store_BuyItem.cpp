@@ -11,13 +11,8 @@ public:
 namespace Messages {
 bool __cdecl Send(void* param_1, void* param_2);
 }
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    void* guiSystem;
-    __forceinline void* GetGUISystem() { return guiSystem; }
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 extern unsigned int g_inventoryFlags;
 
 class Store {
