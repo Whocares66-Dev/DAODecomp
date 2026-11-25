@@ -4,8 +4,8 @@
 #include <windows.h>
 #include <d3d9.h>
 
+#include "ECFileAccess/ImageTextInfo.h"
 namespace ECFileAccess {
-class ImageTextInfo { public: ~ImageTextInfo(); };
 class FileAccess;
 }
 namespace Multithreading {

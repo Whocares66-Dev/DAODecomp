@@ -100,12 +100,11 @@ public:
  virtual void InitTextureFromResource(ResourceHandle*, int, int);
 };
 }
-__forceinline bool IsLastReference(LONG oldCount) { return oldCount - 1 == 0; }
 template<class T> class TextureReference {
 public:
  T* p;
  TextureReference(T& value) : p(&value) {}
- ~TextureReference() { if (IsLastReference(InterlockedExchangeAdd((LONG*)&p->RefCount, -1))) delete p; }
+ ~TextureReference() { p->Release(); }
  T* operator->() const { return p; }
  operator T*() const { return p; }
 };

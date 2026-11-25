@@ -4,6 +4,7 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EffectList.h"
 #include "CGameEffect.h"
+#include "Stub.h"
 #include "EffectMatcherVector.h"
 template<> std::vector<unsigned>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<unsigned>::_Tidy();
@@ -131,7 +132,7 @@ unsigned int EffectsHolder::GetTopEffectAnimation()
     if (p != 0) {
         CGameEffect* q = p->GetDword_0x0();
         if (q != 0) {
-            r = q->GetDword_0x34();
+            r = reinterpret_cast<Stub*>(q)->GetDword_0x34();
         }
     }
     return r;

@@ -10,21 +10,13 @@
 // Keep those incidental declarations distinct from the canonical declarations above.
 #include "AttackRecordList.h"
 #define vector EffectsVector
-#define CDataArrays DataArraysBase
 #include "SEffectsHolder.h"
-#undef CDataArrays
 #undef vector
 #pragma intrinsic(_ReadWriteBarrier)
 
 struct Vec3 { float x, y, z; };
 
 // Interfaces not yet exposed by the adopted headers.
-class CDataArrays : public DataArraysBase {
-public:
-    int GetObject(unsigned int);
-    int GetInteger(unsigned int);
-    Vec3* GetVector(unsigned int);
-};
 class CCObject;
 // This unit still declares its own views of the creature, its command and the attribute template (one parameter):
 // moving it onto include/CCCreature.h, CProjectile.h and the real SmartData::Attribute is the CCCreature cluster's
@@ -252,7 +244,7 @@ LAB_709f:
     CCObject* target = g_clientExoApp->GetObjectById(objId);
     CDataArrays* commandData = state.zz_cmd->data;
     state.value.target = target;
-    v = commandData->GetVector(0);
+    v = (Vec3*)commandData->GetVector(0);
     pos.m128_f32[0] = v->x;
     pos.m128_f32[1] = v->y;
     pos.m128_f32[2] = v->z;

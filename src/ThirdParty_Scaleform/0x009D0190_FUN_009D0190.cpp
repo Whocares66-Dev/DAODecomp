@@ -1,31 +1,38 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <new>
-#include "GFxImageResource.h"  // verified class header (tools/adopt.py)
+#include "GFxImageResource.h"
 #include "GFxResourceLib.h"
 #include "GFxGradientData.h"
-struct Desc { int a,b,c; GImageInfoBase* image; int e,f,g,h,i; char j; };
-struct Factory { virtual void unused(); virtual GImageInfoBase* Create(Desc*); };
+#include "GFxImageCreator.h"
 
 // Creates or looks up a gradient image resource.
 // FUNCTION: 0x009D0190
-GFxResource* __fastcall FUN_009D0190(GFxGradientData* self, void*, GFxResourceWeakLib* lib, int value, Factory* factory,
-                                     int p4, int p5, char p6) {
- GFxResourceKey key = self->CreateGradientKey();
- GFxResource* result = 0;
- GFxResourceLib::BindHandle handle;
- if (lib->BindResourceKey(&handle, key) == GFxResourceLib::RS_NeedsResolve) {
-  GImageInfoBase* gradient = self->CreateGradientImage(value);
-  if (gradient) {
-   Desc desc;
-   desc.a=1; desc.image=gradient; desc.c=0; desc.b=2; desc.e=0; desc.f=p4; desc.g=p5; desc.h=0; desc.i=0; desc.j=p6;
-   GImageInfoBase* image=0;
-   if (factory) image=factory->Create(&desc);
-   result = new GFxImageResource(image, key, GFxResource::Use_Gradient);
-   if (result) handle.ResolveResource(result);
-   if (image) image->Release();
-  }
-  if (!result) handle.CancelResolve("Failed to create gradient");
-  if (gradient) gradient->Release();
- } else result = handle.WaitForResolve();
- return result;
+GFxImageResource* GFxGradientData::CreateImageResource(GFxResourceWeakLib* libArg, GFxGradientParams* paramsArg,
+    GFxImageCreator* imageCreatorArg, GFxRenderConfig* rconfigArg, GFxLog* logArg, bool threadedLoadingArg)
+{
+    GFxResourceKey gradientKeyVar = CreateGradientKey();
+    GFxImageResource* resVar = 0;
+    GFxResourceLib::BindHandle bhVar;
+    if (libArg->BindResourceKey(&bhVar, gradientKeyVar) == GFxResourceLib::RS_NeedsResolve)
+    {
+        GPtr<GImage> imageVar = *CreateGradientImage(paramsArg);
+        if (imageVar)
+        {
+            GFxImageCreateInfo icreateInfoVar(imageVar, GFxResource::Use_Gradient, rconfigArg, logArg);
+            icreateInfoVar.ThreadedLoading = threadedLoadingArg;
+            GPtr<GImageInfoBase> imageInfoVar;
+            if (imageCreatorArg)
+                imageInfoVar = *(GImageInfoBase*)imageCreatorArg->CreateImage(*(GUI::ImageCreateInfo*)&icreateInfoVar);
+            resVar = new GFxImageResource(imageInfoVar, gradientKeyVar, GFxResource::Use_Gradient);
+            if (resVar)
+                bhVar.ResolveResource(resVar);
+        }
+        if (!resVar)
+            bhVar.CancelResolve("Failed to create gradient");
+    }
+    else
+    {
+        resVar = (GFxImageResource*) bhVar.WaitForResolve();
+    }
+    return resVar;
 }

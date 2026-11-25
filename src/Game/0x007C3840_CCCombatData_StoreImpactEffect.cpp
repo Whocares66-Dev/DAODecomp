@@ -1,9 +1,7 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class CGameEffect {
-public:
-    virtual ~CGameEffect();
-};
+#include "CGameEffect.h"
+
 namespace std {
 template<class T> class vector {
 public:

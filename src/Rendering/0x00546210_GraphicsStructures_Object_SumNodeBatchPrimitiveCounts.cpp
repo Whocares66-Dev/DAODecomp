@@ -1,10 +1,8 @@
+#include "Graphics/IRenderableNode.h"
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 namespace Graphics {
-class IRenderableNode {
-public:
-    virtual int GetPrimitiveCount();
-};
+
 }
 
 namespace PtrVector_AtOrDefault {

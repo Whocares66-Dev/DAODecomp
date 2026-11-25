@@ -227,7 +227,7 @@ GASValue::GASValue(GFxASCharacter* characterArg)
 GASValue::GASValue(GASCFunctionPtr funcArg)
 {
     T.Type = FUNCTION;
-    V.FunctionValue.Init(*new GASFunctionObject (funcArg));
+    V.FunctionValue.Init(*new GASCFunctionObject(funcArg));
 }
 
 // FUNCTION: 0x00982C80

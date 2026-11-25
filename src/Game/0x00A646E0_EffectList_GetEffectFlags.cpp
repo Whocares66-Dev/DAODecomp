@@ -18,12 +18,9 @@ template<class T> struct ECDynArray {
     static T s_default;
 };
 }
-class CGameEffect {
-public:
-    unsigned GetEffectFlags();
-    int pad0[0x12];
-    int invalid;
-};
+#include "CGameEffect.h"
+#include "Stub.h"
+
 class EffectList {
 public:
     unsigned GetEffectFlags();
@@ -35,7 +32,7 @@ unsigned EffectList::GetEffectFlags() {
     unsigned flags = 0;
     for (unsigned i = 0; i < effects.Count(); ++i) {
         CGameEffect* e = *effects.At(i);
-        if (e != 0 && e->invalid == 0) flags |= e->GetEffectFlags();
+        if (e != 0 && e->invalid == 0) flags |= reinterpret_cast<Stub*>(e)->GetDword_0x3C();
     }
     return flags;
 }

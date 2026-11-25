@@ -55,7 +55,7 @@ class GASMovieClipLoaderProto : public GASPrototype<GASMovieClipLoader>
     static void UnloadClip(const GASFnCall& fn);
 };
 
-class GASMovieClipLoaderCtorFunction : public GASFunctionObject
+class GASMovieClipLoaderCtorFunction : public GASCFunctionObject
 {
     public:
     GASMovieClipLoaderCtorFunction (GASStringContext *psc);

@@ -18,11 +18,8 @@ public:
     int pad[0x88 / 4];
 };
 
-class CClientExoApp {
-public:
-    int pad[0x1e8 / 4];
-    int field_0x1E8;
-};
+#include "CClientExoApp.h"
+
 
 // keeps its own CNetLayer: C2440 'initializing' : cannot convert from 'void *' to 'CClientExoApp *'
 class CNetLayer {
@@ -61,7 +58,7 @@ int CNetLayer::JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::E
     if (joinInProgress != 1) {
         if (index < sessionEntryCount) {
             CClientExoApp* app = owner;
-            app->field_0x1E8 = 0;
+            app->field1E8 = 0;
             joinInProgress = 1;
             hostConnected = 0;
             windowState1 = 0;

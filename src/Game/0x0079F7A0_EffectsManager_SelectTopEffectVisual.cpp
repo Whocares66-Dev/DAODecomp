@@ -32,19 +32,7 @@ public:
 }
 
 class EffectList;
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-};
-class CGameEffect {
-public:
-    int pad0[8];
-    int effectId;
-    int pad24[12];
-    CDataArrays data;
-    int pad58[7];
-    unsigned int visualHandle;
-};
+#include "CGameEffect.h"
 
 struct EffectMatcher {
     typedef bool (__stdcall *Fn)(CGameEffect*, int);
@@ -104,20 +92,20 @@ void EffectsManager::SelectTopEffectVisual(EffectHolder* holder, CGameEffect* ef
         EffectMatcherVector filter(EffectMatcher::VfxIs, 0, true);
         filter.PushBack(EffectMatcher(EffectMatcher::InvalidWordIs, 0, false));
         if (effect && !flag) {
-            filter.PushBack(EffectMatcher(EffectMatcher::IdIs, effect->effectId, true));
+            filter.PushBack(EffectMatcher(EffectMatcher::IdIs, effect->id, true));
         }
         list->CollectEffectsMatchingPattern(&matches, &filter);
 
         found = 0;
         int best = 0;
         if (effect && flag) {
-            best = CCVisualEffect::GetRowPriority(effect->data.GetInteger(2));
+            best = CCVisualEffect::GetRowPriority(effect->engineParams.GetInteger(2));
         }
 
         for (unsigned int i = 0; i < matches.size(); ++i) {
             CGameEffect* row = *matches.AtPtr(i);
             if (row != 0) {
-                int pri = CCVisualEffect::GetRowPriority(row->data.GetInteger(2));
+                int pri = CCVisualEffect::GetRowPriority(row->engineParams.GetInteger(2));
                 if (pri > best) {
                     found = row;
                     best = pri;
@@ -126,7 +114,7 @@ void EffectsManager::SelectTopEffectVisual(EffectHolder* holder, CGameEffect* ef
         }
 
         if (found != 0) {
-            VfxManager::Get()->ApplyRemoteMaterial(found->visualHandle);
+            VfxManager::Get()->ApplyRemoteMaterial(found->vfxHandle);
         }
     }
 }

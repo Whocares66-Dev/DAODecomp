@@ -13,13 +13,9 @@ public:
     int ForScript_GetPlayTime();
 };
 
-class CClientExoApp {
-public:
-    int pad0[0xd0 / 4];
-    CCPlayer* player;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 extern "C" __int64 __cdecl _time64(__int64* timer);
 
 // FUNCTION: 0x00643BF0

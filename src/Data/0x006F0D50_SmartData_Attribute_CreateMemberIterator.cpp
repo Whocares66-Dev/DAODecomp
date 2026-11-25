@@ -1,21 +1,12 @@
 #include <windows.h>
+#include <new>
 #include "SmartData/ArrayMemberIteratorImpl.h"
 
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
-namespace SmartData {
-class IndexedMemberLookup;
-
-template <>
-class Attribute<TlkArray, IndexedMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    void* CreateMemberIterator();
-    char pad0[0x0c];
-};
-}
 
 // FUNCTION: 0x006F0D50
+template <>
 void* SmartData::Attribute<SmartData::TlkArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     void* p = ::operator new(12);

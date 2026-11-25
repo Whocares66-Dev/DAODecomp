@@ -1,10 +1,9 @@
-class GASObject {
-public:
-    void vfunction3(unsigned char* value);
-};
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxAction.h"
+#include "gfx/GFxObject.h"
 
 // FUNCTION: 0x0099AE00
-void GASObject::vfunction3(unsigned char* value)
+GASValue GASObject::GetValue() const
 {
-    *value = 0;
+    return GASValue();
 }

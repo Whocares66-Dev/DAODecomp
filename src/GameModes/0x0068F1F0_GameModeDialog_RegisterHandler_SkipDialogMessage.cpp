@@ -17,10 +17,7 @@ public:
 };
 }
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 
 class GameModeDialog : public Messages::MessageReceiverStub, public Messages::ObserverStub {

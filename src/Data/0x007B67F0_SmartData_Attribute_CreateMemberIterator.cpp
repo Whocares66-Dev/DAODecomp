@@ -1,17 +1,10 @@
+#include <new>
 #include "SmartData/ArrayMemberIteratorImpl.h"
 #include <new>
 
-namespace SmartData {
-class IndexedMemberLookup;
-template <>
-class Attribute<FloatArray, IndexedMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    int unk0[4];
-    void* CreateMemberIterator();
-};
-}
 
 // FUNCTION: 0x007B67F0
+template <>
 void* SmartData::Attribute<SmartData::FloatArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::ArrayMemberIteratorImpl<SmartData::FloatArray> Iterator;

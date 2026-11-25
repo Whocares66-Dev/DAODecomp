@@ -135,7 +135,6 @@ void GFxMovieDataDef::LoadTaskData::FUN_0091C750(int source, GFxResource* image,
         ImagePlacement* place = &block->placement;
         if (place) new(place) ImagePlacement;
         GMatrix2D matrix;
-        matrix.SetIdentity();
         PlacementValues values(1, 1, false, GRenderer::Cxform(), true, matrix, 0.0f, 0, 0);
         place->FUN_009536C0(values);
         block->tag = place;

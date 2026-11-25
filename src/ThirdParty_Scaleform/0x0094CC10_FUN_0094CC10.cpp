@@ -1,6 +1,7 @@
 #include <new>
+struct LineStylePlacement {};
+__forceinline void* operator new(size_t, void* p, LineStylePlacement) throw() { return p; }
 #include "GFxLineStyle.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 class FUN_009CF450 { public: char data[40]; FUN_009CF450* Init(unsigned char*); };
 
 class GFxArrayData { public: void* data; unsigned size, capacity; void FUN_009478A0(unsigned); void FUN_00947970(unsigned); };
@@ -26,7 +27,7 @@ void GFxConstShapeWithStyles::FUN_0094CC10(int a,int b,int c,int d) {
  if (linesTmp.size) {
   lineCount=linesTmp.size;
   lines=(GFxLineStyle*)GMemory::Alloc(lineCount*24);
-  if (i<lineCount) { GFxLineStyle* p=lines; int delta=(int)linesTmp.data-(int)lines; do { if (p) p->GFxLineStyle::GFxLineStyle((int)p+delta); ++i; ++p; } while (i<lineCount); }
+  if (i<lineCount) { GFxLineStyle* p=lines; int delta=(int)linesTmp.data-(int)lines; do { if (p) new (p, LineStylePlacement()) GFxLineStyle(*(GFxLineStyle*)((int)p+delta)); ++i; ++p; } while (i<lineCount); }
  }
  linesTmp.FUN_00947970(0);
  if (linesTmp.data) GMemory::Free(linesTmp.data);

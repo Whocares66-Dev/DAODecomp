@@ -63,11 +63,8 @@ template<class T> struct ECDynArray : ItemCopyDetail::vector<T> {
 }
 class Core { public: template<class T> void VectorReserveIfLarger(unsigned);
  };
-class CGameEffect { public: int pad[0x48/4];
- int invalid;
- int pad2[0x30/4];
- CGameEffect(const CGameEffect&);
- };
+#include "CGameEffect.h"
+
 class EffectList { public: ECBase::ECDynArray<CGameEffect*>* GetAddress_0x4();
  void AddEffect(CGameEffect*);
  };

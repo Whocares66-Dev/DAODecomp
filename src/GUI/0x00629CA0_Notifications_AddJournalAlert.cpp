@@ -1,10 +1,7 @@
 // Candidate for 0x00629CA0 Notifications::AddJournalAlert. Check: python tools/daocheck.py <this file>
 
-class CClientExoApp {
-public:
-    int GetGameMode();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class AlertSetter {
 public:

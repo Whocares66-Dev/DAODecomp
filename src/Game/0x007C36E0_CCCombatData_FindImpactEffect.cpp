@@ -1,5 +1,6 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
-class CGameEffect { public: int pad0[8]; unsigned int effectId; };
+#include "CGameEffect.h"
+
 namespace std {
 template<class T> class vector { public:
  int unk0; T* first; T* last; T* capacity;
@@ -18,7 +19,7 @@ class CCCombatData { public: int pad0[0x68/4]; ECBase::ECDynArray<CGameEffect*> 
 CGameEffect* CCCombatData::FindImpactEffect(unsigned int id) {
  CGameEffect* result = 0;
  for (unsigned int i=0; i<impactEffects.size(); ++i) {
-  if (impactEffects[i]->effectId == id) { result = impactEffects[i]; break; }
+  if (impactEffects[i]->id == id) { result = impactEffects[i]; break; }
  }
  return result;
 }

@@ -1,9 +1,5 @@
-class CGameEffect {
-public:
-    CGameEffect(const CGameEffect& other);
-    void* operator=(const void* source);
-    int pad0[0x7c / 4];
-};
+
+#include "CGameEffect.h"
 
 class ScriptVariableTable {
 public:

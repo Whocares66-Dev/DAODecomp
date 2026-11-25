@@ -8,15 +8,7 @@ public:
     CScriptEvent();
 };
 
-
-
-class CGameEffect {
-public:
-    char pad0[0x7c];
-    CGameEffect(int flags);
-};
-
-
+#include "CGameEffect.h"
 
 struct AiMaster {
     char pad0[0x6c];

@@ -1,20 +1,7 @@
 #include <windows.h>
 #undef GetObject
 
-class CGameEffect {
-public:
-    virtual ~CGameEffect();
-    CGameEffect(const CGameEffect& other);
-    int pad0[7];
-    int id;
-    int effectType;
-    int pad1[(0x7c - 0x28) / 4];
-};
-
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-};
+#include "CGameEffect.h"
 
 class CCCombatData {
 public:

@@ -1,13 +1,11 @@
+#include "Graphics/IRenderableNode.h"
 namespace Graphics {
 class MaterialObjectInstance {
 public:
     void SetVector4ArrayParameter(void* name, void* value, bool byReference);
 };
 
-class IRenderableNode {
-public:
-    bool SetVector4ArrayParameter(int name, void* array);
-};
+
 }
 
 // FUNCTION: 0x00559F20

@@ -177,6 +177,8 @@ namespace GTL {
             resize(0);
         }
 
+        void Clear();
+
         void release()
         { clear(); }
 

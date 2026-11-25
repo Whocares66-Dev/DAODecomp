@@ -48,7 +48,7 @@ class GASAsBroadcasterProto : public GASPrototype<GASAsBroadcaster>
     static void RemoveListener(const GASFnCall& fn);
 };
 
-class GASAsBroadcasterCtorFunction : public GASFunctionObject
+class GASAsBroadcasterCtorFunction : public GASCFunctionObject
 {
     static const GASNameFunction StaticFunctionTable[];
 

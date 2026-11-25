@@ -64,13 +64,9 @@ public:
 #include "Stub.h"
 
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    int unk158;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class OfferManager {
 public:
@@ -104,7 +100,7 @@ void OfferManager::HandleWalletResponse(void* responseText)
         }
     }
 done:
-    if (g_clientExoApp != 0 && g_clientExoApp->unk158 != 0) {
+    if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0) {
         if (EclipseGame::Get() != 0) {
             OnlineFeatures* f = EclipseGame::Get()->GetOnlineFeatures();
             if (f->contentManager != 0) {

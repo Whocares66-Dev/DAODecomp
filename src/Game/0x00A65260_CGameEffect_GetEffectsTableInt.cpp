@@ -1,20 +1,8 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
-
-
-
-
-
 extern CRules* g_rules;
 
-class CGameEffect {
-public:
-    virtual ~CGameEffect();
-    int pad0[7];
-    int id;
-    int effectType;
-    int GetEffectsTableInt(unsigned int columnHash, int defaultValue);
-};
+#include "CGameEffect.h"
 
 // FUNCTION: 0x00A65260
 int CGameEffect::GetEffectsTableInt(unsigned int columnHash, int defaultValue)

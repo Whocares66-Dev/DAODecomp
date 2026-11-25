@@ -58,7 +58,7 @@ class GASPointProto : public GASPrototype<GASPointObject>
     static void ToString(const GASFnCall& fn);
 };
 
-class GASPointCtorFunction : public GASFunctionObject
+class GASPointCtorFunction : public GASCFunctionObject
 {
     protected:
     static const GASNameFunction StaticFunctionTable[];

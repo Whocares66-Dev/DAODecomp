@@ -1,5 +1,6 @@
 #pragma once
 #include "Math/Vector4f.h"
+#include "Math/Matrix4x4f.h"
 #include <xmmintrin.h>
 #include "ECBase/ECString.h"
 #include <Renderer/SubmissionQueue.h>
@@ -14,22 +15,8 @@ struct Viewport {
  virtual int Width(); virtual int Height();
  virtual int GetWidth(); virtual int GetHeight();
 };
-struct __declspec(align(16)) Matrix4x4f { __m128 r0,r1,r2,r3; };
 }
 namespace Math {
-
-struct __declspec(align(16)) Matrix4x4f {
- union { float m[16]; __m128 row[4]; struct { __m128 row0,row1,row2,row3; }; struct { __m128 r0,r1,r2,r3; }; };
- Matrix4x4f() {} 
- __forceinline Matrix4x4f(const Matrix4x4f& a) { row0=a.row0; row1=a.row1; row2=a.row2; row3=a.row3; }
- __forceinline Matrix4x4f& operator=(const Matrix4x4f& a) { row0=a.row0; row1=a.row1; row2=a.row2; row3=a.row3; return *this; }
- float* ToQuaternion(float*, float);  // 0x004D33F0 returns its out parameter
- Matrix4x4f* InverseRigid(Matrix4x4f*); float* InverseRigid(float*);
- static void OrthoOffCenterLH(float*, float, float, float, float, float, float);
- static Matrix4x4f* Multiply(Matrix4x4f*, Matrix4x4f*, Matrix4x4f*);
- static void FromQuaternion(Matrix4x4f*, float*); static void FromTranslation(Matrix4x4f*, float*);
- static float* __cdecl MultiplyVector4(float*, float*, float*);
-};
 struct __declspec(align(16)) Matrix4x4fBuf { float v[16]; };
 }
 namespace Renderer {
@@ -53,8 +40,8 @@ public:
     virtual void ProjectToScreenInt(float* world, int* x, int* y, char* inFront);  // override slot 18, matched, 0x00465700
     virtual void ProjectToScreen(float* world, float* x, float* y, char* inFront);  // override slot 19, matched, 0x00465BB0
     virtual SubmissionQueue* GetSubmissionQueue(int a0);  // override slot 25, matched, 0x004656F0
-    virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
-    virtual void SetProjectionMatrix(const Matrix4x4f* matrix);  // new slot 31, matched, 0x004659E0
+    virtual void slot27(); virtual void slot28(); virtual bool IsPerspective(); virtual void slot30();  // 29: IGenericMeshFrustumCuller::SetCamera 0x00A242D0 calls [vtable+0x74]
+    virtual void SetProjectionMatrix(const Math::Matrix4x4f* matrix);  // new slot 31, matched, 0x004659E0
     virtual void SetViewMatrix(float* matrix);  // new slot 32, matched, 0x00465960
     virtual float GetFieldOfView();
     virtual Math::Matrix4x4f GetProjectionMatrix();  // new slot 34, matched, 0x00465AA0

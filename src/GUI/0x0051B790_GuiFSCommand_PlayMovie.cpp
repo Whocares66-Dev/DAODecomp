@@ -9,11 +9,11 @@ void Post(void* message, void* receiver);
 
 class GuiFSCommand {
 public:
-    static void PlayMovie(int unused, const wchar_t* name);
+    static void PlayMovie(int unused, const char* name);
 };
 
 // FUNCTION: 0x0051B790
-void GuiFSCommand::PlayMovie(int unused, const wchar_t* name)
+void GuiFSCommand::PlayMovie(int unused, const char* name)
 {
     Messages::Post(new PlayMovieMessage(name), g_scaleformManager);
 }

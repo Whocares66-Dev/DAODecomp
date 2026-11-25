@@ -8,10 +8,7 @@ struct ClassInfo {
     ClassInfo* parent;
 };
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 class GameModePartyPicker {
 public:

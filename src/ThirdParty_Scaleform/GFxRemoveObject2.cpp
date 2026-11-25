@@ -10,7 +10,7 @@ struct Context { char pad0[0x1c]; char log[0xc]; char* allocator; char pad2c[0x2
 
 void FUN_009105E0(char*, const char*, int);
 
-class GMatrix2D { public: float data[6]; void SetIdentity(); };
+#include "gfx/GMatrix2D.h"
 
 class GFxRelease;
 
@@ -18,7 +18,7 @@ struct GFxReleaseV { void* f0; void (__fastcall *f1)(GFxRelease*, int); };
 
 class GFxRelease { public: int unk0, unk4; GFxReleaseV* unk8; };
 
-struct Info { int value; GRenderer::Cxform cx; GMatrix2D matrix; int unk3C; float unk40; int unk44; int unk48; short unk4C; char unk4E; char unk4F; GFxRelease* unk50; Info(int v) { matrix.SetIdentity(); unk40=0.0f; value=v; unk48=0x40000; unk50=0; unk4E=0; unk4F=0; unk44=0; unk4C=0; unk3C=0; } };
+struct Info { int value; GRenderer::Cxform cx; GMatrix2D matrix; int unk3C; float unk40; int unk44; int unk48; short unk4C; char unk4E; char unk4F; GFxRelease* unk50; Info(int v) { unk40=0.0f; value=v; unk48=0x40000; unk50=0; unk4E=0; unk4F=0; unk44=0; unk4C=0; unk3C=0; } };
 
 // From src/ThirdParty_Scaleform/0x00911B20_FUN_00911B20.cpp
 // FUNCTION: 0x00911B20

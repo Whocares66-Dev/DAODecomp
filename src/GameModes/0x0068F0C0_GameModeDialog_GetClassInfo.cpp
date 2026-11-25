@@ -1,9 +1,6 @@
 // Candidate for 0x0068F0C0 GameModeDialog::GetClassInfo. Check: python tools/daocheck.py <this file>
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 struct GameModeDialogClassInfo {
     int unk0;

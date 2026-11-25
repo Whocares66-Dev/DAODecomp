@@ -13,34 +13,8 @@
 #include "CProjectileManager.h"
 #include "StdWString.h"
 
-// These published headers contain independent compatibility declarations.
-namespace TlkStd { using namespace std; }
-#define std TlkStd
-#define Messages TlkMessages
 #include "CTlkTable.h"
-#undef Messages
-#undef std
-
-// Reuse the message base brought in by CTlkTable's canonical RimLoadedMessage.
-namespace RimMessages { typedef TlkMessages::GameMessage GameMessage; }
-#define std RimStd
-#define Messages RimMessages
-#define RimLoadedMessage TreeRimLoadedMessage
-#define RimUnloadedMessage TreeRimUnloadedMessage
 #include "RIMTreeManager.h"
-#undef RimUnloadedMessage
-#undef RimLoadedMessage
-#undef Messages
-#undef std
-
-
-namespace ECResMan {
-class ResMan {
-public:
-    void ReleaseRim(const ECBase::ECString& name);
-};
-ResMan* __cdecl Manager();
-}
 
 extern CTlkTable* g_tlkTable;
 

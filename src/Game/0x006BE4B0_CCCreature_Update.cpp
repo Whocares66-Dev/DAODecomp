@@ -1,11 +1,7 @@
 #include <new>
 #include "ObjectTimer.h"
-// Supplement the partial CDataArrays interface with the two event setters.
-// Neither is virtual, so the effects header's layouts are unchanged.
-#define SetInteger(i, v) SetInteger(i, v); void SetObject(unsigned, unsigned); void SetFloat(unsigned, float)
 #include "EffectList.h"
 #include "SEffectsHolder.h"
-#undef SetInteger
 class CCCreatureStats;
 class MeleeRing;
 namespace SmartData { template<class T> class Attribute { public: int pad0[3];

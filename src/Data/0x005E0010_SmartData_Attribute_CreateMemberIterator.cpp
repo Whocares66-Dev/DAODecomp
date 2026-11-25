@@ -1,17 +1,10 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <new>
 #include "SmartData/ArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 
-namespace SmartData {
-class IndexedMemberLookup;
-template <>
-class Attribute<StringArray, IndexedMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    char pad0[0xc];
-    void* CreateMemberIterator();
-};
-}
 
 // FUNCTION: 0x005E0010
+template <>
 void* SmartData::Attribute<SmartData::StringArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::ArrayMemberIteratorImpl<SmartData::StringArray> Impl;

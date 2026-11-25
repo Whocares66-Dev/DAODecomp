@@ -2,7 +2,7 @@
 #include "gfx/GRefCount.h"
 #include <GASExecuteTag.h>
 #include "GRenderer.h"
-class GMatrix2D { public: int data[6]; void SetIdentity() throw(); };
+#include "gfx/GMatrix2D.h"
 struct Ref { char pad[8]; struct VTable { void* unk0; void (__fastcall *release)(Ref*, int); } *vt; };
 struct Entry { char pad[16]; Ref* ref; };
 struct RefPtr { Ref* p; ~RefPtr() throw() { Ref* r=p; if (r) r->vt->release(r,0); } };
@@ -23,15 +23,21 @@ public:
  virtual void vf0C(void*);
  virtual void vf10(void*, int);
  virtual void vfunction9(unsigned* param_1);
- GFxPlaceObject2();
+ GFxPlaceObject2() throw();
  void FUN_0094D950(int* field, int* param, int mode);
  void FUN_0094ECC0(GFxSprite*, int);
  GFxPlaceObject2* ScalarDeletingDtor(unsigned flags);
  virtual ~GFxPlaceObject2() throw();
+ // The placement values (0x0C..0x5C), constructed as one inline unit.
+ struct PlaceData {
+  GRenderer::Cxform colorTransform;
+  GMatrix2D matrix;
+  int unk44; float unk48; unsigned field_0x4C; int unk50;
+  unsigned short unk54; unsigned char unk56, unk57;
+  RefPtr unk58;
+  PlaceData() throw() { (volatile int&)unk50 = 0x40000; (Ref* volatile&)unk58.p = 0; (volatile float&)unk48 = 0.0f; (volatile unsigned char&)unk56 = 0; (volatile unsigned char&)unk57 = 0; (volatile unsigned&)field_0x4C = 0; (volatile unsigned short&)unk54 = 0; (volatile int&)unk44 = 0; }
+ };
  int unk4; void* unk8;
- GRenderer::Cxform colorTransform;
- GMatrix2D matrix;
- int unk44; float unk48; unsigned field_0x4C; int unk50;
- unsigned short unk54; unsigned char unk56, unk57;
- RefPtr unk58; int unk5C; Array arr;
+ PlaceData placeData;
+ int unk5C; Array arr;
 };

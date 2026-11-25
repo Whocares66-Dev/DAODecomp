@@ -3,7 +3,7 @@
 
 #include "GFxObject.h"
 
-class GASCapabilitiesCtorFunction : public GASFunctionObject
+class GASCapabilitiesCtorFunction : public GASCFunctionObject
 {
     public:
     GASCapabilitiesCtorFunction (GASStringContext *psc);

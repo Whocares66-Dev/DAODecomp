@@ -3,7 +3,7 @@
 
 // From src/Messaging/0x0051B000_PlayMovieMessage_PlayMovieMessage.cpp
 // FUNCTION: 0x0051B000
-PlayMovieMessage::PlayMovieMessage(const std::wstring& text) : Messages::Message(), movieName(text)
+PlayMovieMessage::PlayMovieMessage(const ECBase::ECString& text) : Messages::Message(), movieName(text)
 {
 }
 

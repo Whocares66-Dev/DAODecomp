@@ -23,23 +23,7 @@ public:
     Quaternion orientation;   // +0x90
 };
 
-class GameMode {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~GameMode();
-    virtual bool AcceptData(void* data);
-    virtual void Enter();
-    virtual void Leave(int arg);
-    virtual void Update(float dt);
-    char pad4[0x54];
-    CameraRig* cameraRig;     // +0x58
-    char pad1[0x8];
-    int positionBlendFlag;    // +0x64
-    char pad68[0x1c];
-};
+#include "GameMode.h"
 
 class GameModeFlyCam : public GameMode {
 public:

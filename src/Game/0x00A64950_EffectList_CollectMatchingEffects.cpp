@@ -11,10 +11,8 @@ template<class T> struct ECDynArray {
  T* At(unsigned i) { if(i < size()) return &(*this)[i]; return &s_default; }
 };
 }
-class CGameEffect {
-public:
- int pad0[8]; int id; int effectType; int durationType; int pad2C[5]; int creatorId; int abilityId; int invalid;
-};
+#include "CGameEffect.h"
+
 class EffectList {
 public:
  CGameEffect* topAnimationEffect;

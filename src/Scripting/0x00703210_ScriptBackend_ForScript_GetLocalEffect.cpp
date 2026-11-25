@@ -1,9 +1,5 @@
-class CGameEffect {
-public:
-    int pad0[0x7c / 4];
-    CGameEffect(int flags);
-    CGameEffect(const CGameEffect& other);
-};
+
+#include "CGameEffect.h"
 
 class ScriptVariableTable {
 public:
