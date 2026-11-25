@@ -2,7 +2,7 @@
 #include <xmmintrin.h>
 #include "SyncAlign.h"
 #include "CCCreature.h"
-#include "CCCreatureAppearance.h"
+#include "CAppearance.h"
 #include "CClientExoApp.h"
 #include "AnimBase.h"
 #include "AnimModelLods.h"
@@ -112,9 +112,9 @@ void SyncAlign::SetDwarfOffsetFromTable(unsigned int tableId, int rowId, unsigne
     CCCreature* creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0) {
         GdaStore* store = g_rules->gdaStore;
-        CCCreatureAppearance* obj = creature->creatureAppearance;
+        CAppearance* obj = creature->creatureAppearance;
         C2DASource* table = store->FindTable(tableId);
-        if (table != 0 && obj != 0 && obj->restrictionKey == 3) {
+        if (table != 0 && obj != 0 && obj->appearanceType == 3) {
             float value = 1.0f;
             if (table->GetFloatByRowId(rowId, 0xe639a8c5, &value) && value > 9.999999974752427e-07f) {
                 SetDwarfOffset(value);
