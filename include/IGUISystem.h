@@ -14,7 +14,7 @@ public:
     virtual ~IGUISystem();  // slot 4
     virtual bool Initialize(void* arg);  // slot 5
     virtual void vf18();  // slot 6
-    virtual int Shutdown(int a0);  // slot 7
+    virtual void Shutdown();  // slot 7
     virtual void Update(float a, float b, int c);  // slot 8
     virtual void CacheInGameScenes();  // slot 9
     virtual void Unload();  // slot 10
