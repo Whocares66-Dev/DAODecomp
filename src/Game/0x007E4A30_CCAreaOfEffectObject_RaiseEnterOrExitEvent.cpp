@@ -5,9 +5,9 @@
 
 
 // FUNCTION: 0x007E4A30
-void CCAreaOfEffectObject::RaiseEnterOrExitEvent(int entering, unsigned int creatorId, unsigned int objectId, unsigned int abilityId, int immediate)
+void CCAreaOfEffectObject::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void* otherObject, unsigned char runNow)
 {
-    creatorId = this->creatorId;
-    abilityId = this->abilityId;
-    CCObject::RaiseEnterOrExitEvent((unsigned char)entering, creatorId, objectId, (void*)abilityId, (unsigned char)immediate);
+    a = this->creatorId;
+    otherObject = (void*)this->abilityId;
+    CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
 }
