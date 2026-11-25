@@ -1,20 +1,5 @@
-struct NodeValue { int pad[4]; unsigned hash; };
-struct Entry { int next; NodeValue* value; int pad[3]; };
-struct Table { int pad; unsigned mask; Entry entries[1]; };
-struct HashTable { Table* table; unsigned FUN_009350E0(NodeValue** key, unsigned index); };
-// Searches a hash chain for the supplied value pointer.
-// FUNCTION: 0x009350E0
-unsigned HashTable::FUN_009350E0(NodeValue** key, unsigned index) {
-    Table* t = table;
-    unsigned current = index;
-    Entry* e = &t->entries[index];
-    if (e->next != -2 && (e->value->hash & t->mask) == index) {
-        while ((e->value->hash & t->mask) != index || e->value != *key) {
-            current = e->next;
-            if (current == (unsigned)-1) return -1;
-            e = &t->entries[current];
-        }
-        return current;
-    }
-    return -1;
-}
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxAction.h"
+// GASStringHash<GASFunctionRef> (GASGlobalContext::RegisteredClasses's type): finds a key in its chain.
+// FUNCTION: 0x009350E0 std::ghash_set::find_index_core
+template ptrdiff_t GASStringHash<GASFunctionRef>::container::find_index_core<GASString>(const GASString&, size_t) const;

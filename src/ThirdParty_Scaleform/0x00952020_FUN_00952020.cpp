@@ -1,20 +1,7 @@
-struct EntryValue { int pad[4]; unsigned hash; };
-struct Entry { int next; EntryValue* value; int unk8; };
-struct Table { int unk0; unsigned mask; Entry entries[1]; };
-// Finds a matching value in a hash table chain.
-// FUNCTION: 0x00952020
-int __fastcall FUN_00952020(Table** self, void*, EntryValue*** key, unsigned index)
-{
-    Table* table = *self;
-    unsigned result = index;
-    Entry* entry = &table->entries[result];
-    if (entry->next != -2 && (entry->value->hash & table->mask) == index) {
-        while ((entry->value->hash & table->mask) != index || entry->value != **key) {
-            result = entry->next;
-            if (result == -1) return -1;
-            entry = &table->entries[result];
-        }
-        return result;
-    }
-    return -1;
-}
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxPlayerImpl.h"
+// GFxMovieRoot::StickyVariables: finds a key and value pair's key in its chain.
+// FUNCTION: 0x00952020 std::ghash_set::find_index_core
+template ptrdiff_t GASStringHash<GFxMovieRoot::StickyVarNode*>::container::find_index_core<GTL::ghash_node<GASString,
+GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref>(const GTL::ghash_node<GASString,
+GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref&, size_t) const;
