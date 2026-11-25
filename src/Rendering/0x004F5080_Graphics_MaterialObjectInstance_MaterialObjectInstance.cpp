@@ -1,58 +1,17 @@
 #include <string.h>
-#include "Graphics/IMemoryFootprint.h"
-#include "Graphics/TextureParameterMap.h"
-#include "Graphics/MaterialStateOverride.h"
-#include "Graphics/MaterialSemantic.h"
-#include "ECBase/ECDynArray.h"
+#include "Graphics/MaterialObjectInstance.h"
 
-struct Stub { void SetDword_0x18(void* obj); };
-namespace Graphics {
-
-struct ProviderMap : std::map<unsigned int, void*> {
-    unsigned int defaultKey;
-    void* defaultValue;
-    ProviderMap() : defaultValue(0) {}
-};
-
-class MaterialObjectInstance : public IMemoryFootprint {
-public:
-    Multithreading::SynchSafePointer<int> imf;
-    int unkC;
-    unsigned char unk10;
-    struct { int a,b,c,d,e,f; } unk14;
-    ECBase::ECDynArray<unsigned int> vec2c;
-    std::pair<MaterialSemantic*, int> pair3c;
-    int unk44;
-    int unk48;
-    TextureParameterMap textureParameters;
-    ProviderMap vector4ArrayProviders;
-    ProviderMap vector4Providers;
-    ProviderMap floatProviders;
-    ProviderMap matrixProviders;
-    MaterialStateOverride stateOverride;
-    static int s_constructDestructCount;
-
-    MaterialObjectInstance(const void* material_object);
-    virtual ~MaterialObjectInstance();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    virtual void Render();
-    virtual void VisitResources(void* sink);
-    void SetMaterialObject(void* objectHandle);
-};
-}
+struct Stub { void SetDword_0x18(void* obj); };  // 0x004F25A0, the linker-folded setter (stateOverride.instance)
 
 int Graphics::MaterialObjectInstance::s_constructDestructCount;
 
 // FUNCTION: 0x004F5080
 Graphics::MaterialObjectInstance::MaterialObjectInstance(const void* material_object)
-    : imf(0), unkC(0), unk10(1), vec2c(0), unk44(0), unk48(0),
-      vector4ArrayProviders(), vector4Providers(), floatProviders(), matrixProviders(),
+    : materialObject(0), semantic(0), flag10(1), passBlocks(0), inst44(0), unk48(0),
       textureParameters(Multithreading::SynchSafePointer<int>(0))
 {
     SetMaterialObject((void*)material_object);
     ((::Stub*)&stateOverride)->SetDword_0x18(this);
     s_constructDestructCount = s_constructDestructCount + 1;
-    memset(&unk14, 0, sizeof(unk14));
+    memset(unk14, 0, sizeof(unk14));
 }
-
-

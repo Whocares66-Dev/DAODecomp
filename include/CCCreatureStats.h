@@ -70,7 +70,7 @@ public:
     void RefreshQuickslotUsable(unsigned char all);  // 0x0071D1B0
     void RegisterAttributes();  // 0x0071A940
     void RegisterCreatureAbilitiesAttributes();  // 0x0071AB10
-    void RemoveAbility(unsigned int ability, int type, std::wstring* tag, int mode);  // 0x0071EF00
+    void RemoveAbility(unsigned int ability, int type, ECBase::ECString* tag, int mode);  // 0x0071EF00 (the tag is copied into an ECString with ECString::operator= 0x004C2AB0)
     void RemoveQueuedAbilityCommands(int ability);  // 0x0071E0D0
     static unsigned int __cdecl SaveSchema(void* builder);  // 0x0071DE50
     static void __cdecl SaveSchema_Fields(void* builder, unsigned char flag);  // 0x0071DDE0

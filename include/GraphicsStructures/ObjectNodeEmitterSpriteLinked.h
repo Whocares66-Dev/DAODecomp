@@ -14,13 +14,14 @@ public:
     virtual void GetMemoryFootprint(int* a, int* b);                               // 0x00584860
     virtual void Render(void* context);                                            // 0x00584790
     virtual void UnregisterPhysics(void* physicsWorld);                            // 0x00584D40
-    virtual void SpawnParticle(void* position, void* direction, void* updateContext, unsigned char flag);  // 0x00584A90
+    virtual void SpawnParticle(void* position, void* direction, void* updateContext, bool directionGiven);  // 0x00584A90
     virtual unsigned GetParticleCount();                                           // 0x00584760
     virtual void UpdateParticles(void* updateContext, float dt);                   // 0x00584FC0
     virtual void Clear();                                                          // 0x00584DB0
     virtual bool CreateDrawBatch(void* vertexDeclaration);                         // 0x005861A0
     virtual void Fill();                                                           // 0x005850E0
     virtual void RemoveOldestParticle(unsigned int index);                         // 0x00584F80
+    unsigned int NextRingIndex(unsigned int index);                                // 0x00584920 (both instances share it)
 
     unsigned int unk520;  // +0x520
     unsigned int unk524;  // +0x524

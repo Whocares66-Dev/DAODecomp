@@ -163,16 +163,30 @@ class GFxEventId
         Event_COUNT = 20 + (Event_End - Event_NextAfterCombined)
     };
 
+    // 16 bytes in the exe: the EventHandlers hash node copy 0x0097F170 moves the key as four dwords into 32-byte
+    // entries (next index, key, garray). GFx_GenerateMouseEvents (0x0096EF90) builds its events with its mouse
+    // index argument at +0xB and the character's roll-over count (+0x8F) at +0xC; GFxMovieRoot::Advance (0x00959B68)
+    // builds key events with SpecialKeysState at +0xD (the queued state | 0x80, Initialized_Bit). Default and
+    // id-only construction store 0xFF at +0xB (GFxMovieRoot::InsertEmptyAction 0x00955FE4, GFxSprite 0x00967C34),
+    // the key-press construction stores 0 (0x00967BC6); every construction zeroes +0xC.
     UInt32 Id;
     UInt32 WcharCode;
     short KeyCode;
     UByte AsciiCode;
+    UInt8 MouseIndex;
+    UInt8 RollOverCnt;
     GFxSpecialKeysState SpecialKeysState;
 
-    GFxEventId() : Id(Event_Invalid), WcharCode(0), KeyCode(GFxKey::VoidSymbol),AsciiCode(0) {}
+    GFxEventId() : Id(Event_Invalid), WcharCode(0), KeyCode(GFxKey::VoidSymbol), AsciiCode(0), MouseIndex(0xFF), RollOverCnt(0) {}
 
-    GFxEventId(UInt32 idArg, short cArg = GFxKey::VoidSymbol, UByte asciiArg = 0, UInt32 wcharCodeArg = 0)
-    : Id(idArg), WcharCode(wcharCodeArg), KeyCode(cArg), AsciiCode(asciiArg)
+    GFxEventId(UInt32 idArg)
+    : Id(idArg), WcharCode(0), KeyCode(GFxKey::VoidSymbol), AsciiCode(0), MouseIndex(0xFF), RollOverCnt(0)
+    {
+
+    }
+
+    GFxEventId(UInt32 idArg, short cArg, UByte asciiArg = 0, UInt32 wcharCodeArg = 0)
+    : Id(idArg), WcharCode(wcharCodeArg), KeyCode(cArg), AsciiCode(asciiArg), MouseIndex(0), RollOverCnt(0)
     {
 
     }

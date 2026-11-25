@@ -1,69 +1,22 @@
-#include "CGameObject.h"
+#include "CCArea.h"
 
-namespace std {
-struct wstring {
-    unsigned int unk0[5];
-    unsigned int length;
-    unsigned int capacity;
-};
+// out of line in the exe (stdext::hash_map<std::wstring,?>::count 0x005066E0; its caller tests the result's low byte)
+template<> CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map::_Mybase::count(const ECBase::ECString& key) const;
 
-template<class T> struct vector {
-    explicit vector(unsigned int count);
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
-}
-
-namespace ECBase {
-template<class T> struct ECDynArray : std::vector<T> {
-    explicit ECDynArray(unsigned int count);
-    int FindOrAppend(T* value);
-};
-}
-
-namespace stdext {
-template<class K, class V> struct hash_map {
-    bool count(const K& key) const;
-    int unk0[10];
-};
-}
-
-template<class T> struct StringMap {
-    stdext::hash_map<std::wstring, T> map;
-    std::wstring name;
-    T defaultValue;
-    unsigned char Insert(const std::wstring& key, const T& value);
-    T* FindOrDefault(const std::wstring& key);
-};
-
-typedef ECBase::ECDynArray<unsigned int> ObjectIds;
-
-class CCArea : public CGameObject {
-public:
-    char pad18[0x1d0 - sizeof(CGameObject)];
-    StringMap<ObjectIds*> creaturePool;
-    void AddPooledObject(const std::wstring& templateName, unsigned int id);
-};
-
-static __forceinline ObjectIds* AllocatePool() {
-    return new ObjectIds(0);
-}
-
-static __forceinline void InsertPool(StringMap<ObjectIds*>& pool, const std::wstring& key, ObjectIds* ids) {
-    pool.Insert(key, ids);
-}
+// inline helpers: the new pool's pointer passes by value through the insertion (the exe keeps it in a reused
+// argument slot)
+static __forceinline ECBase::ECDynArray<unsigned int>* NewPool() { return new ECBase::ECDynArray<unsigned int>(0); }
+static __forceinline void InsertPool(CCArea::CreaturePoolMap& pools, const ECBase::ECString& key, ECBase::ECDynArray<unsigned int>* ids) { pools.Insert(key, ids); }
 
 // FUNCTION: 0x00687360
-void CCArea::AddPooledObject(const std::wstring& templateName, unsigned int id)
+void CCArea::AddPooledObject(const ECBase::ECString& templateName, unsigned int id)
 {
-    if (templateName.length != 0) {
-        if (!creaturePool.map.count(templateName)) {
-            InsertPool(creaturePool, templateName, AllocatePool());
+    if (!templateName.empty()) {
+        if (!(unsigned char)creaturePools.map.count(templateName)) {
+            InsertPool(creaturePools, templateName, NewPool());
         }
-        ObjectIds* ids = *creaturePool.FindOrDefault(templateName);
+        ECBase::ECDynArray<unsigned int>* ids = *creaturePools.FindOrDefault(templateName);
         if (ids != 0)
-            ids->FindOrAppend(&id);
+            ids->FindOrAppend(id);
     }
 }

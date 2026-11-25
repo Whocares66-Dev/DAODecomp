@@ -1,36 +1,5 @@
 #include "GUI/DragData.h"
-#include "ECBase/ECHashParams.h"
-#include "ECBase/ECHashMap.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include "ECBase/ECString.h"
-#include <vector>
-#include "Messages/Observer.h"
-// These two inherited slots have out-of-line base implementations in this
-// hierarchy. Convert only their pure specifiers to static constant initializers;
-// the included class still owns the declarations and its layout is unchanged.
-#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
-#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
-#include "SmartData/IAttribute.h"
-#undef GetMemberId
-#undef HasMember
-#include "Messages/MessageObserver.h"
-// Observable.h supplies the concrete observable, with independent support types.
-#include "Messages/Observable.h"
 
-// The imported STL's string family is unused by the adopted interfaces.
-// Retain the original ABI declaration for the game's out-of-line string calls.
-
-unsigned int __cdecl Crc32Wide(void*, int);
-
-
-// A member registered under its name's hash: the name is the caller's temporary (AGENTS.md).
-static __forceinline void RegisterDragMember(SmartData::IAttribute* object, const ECBase::ECString& name, void* value)
-{
-    unsigned id = Crc32Wide((void*)name.c_str(), name.size());
-    object->AddMember(id, value);
-    object->SetMemberName(const_cast<ECBase::ECString*>(&name), id);
-}
 // FUNCTION: 0x0060DD80
 GUI::DragData::DragData()
  : a058(ECBase::ECString()),
@@ -51,21 +20,21 @@ GUI::DragData::DragData()
    a208(false),
    a218(false)
 {
-    RegisterDragMember(this, L"DragImage", &a058);
-    RegisterDragMember(this, L"AbilityID", &a080);
-    RegisterDragMember(this, L"ObjectID", &a090);
-    RegisterDragMember(this, L"ItemTag", &a0A0);
-    RegisterDragMember(this, L"RefTemplate", &a0C8);
-    RegisterDragMember(this, L"DragSource", &a0F0);
-    RegisterDragMember(this, L"OnPickupCallback", &a118);
-    RegisterDragMember(this, L"OnValidDropCallback", &a140);
-    RegisterDragMember(this, L"OnInvalidDropCallback", &a168);
-    RegisterDragMember(this, L"DragAbortAttribute", &a190);
-    RegisterDragMember(this, L"StackSize", &a1B8);
-    RegisterDragMember(this, L"InfiniteStock", &a1C8);
-    RegisterDragMember(this, L"OwnedByStore", &a1D8);
-    RegisterDragMember(this, L"OwnedByBook", &a1E8);
-    RegisterDragMember(this, L"OwnedByInventory", &a1F8);
-    RegisterDragMember(this, L"OwnedByQuickbar", &a208);
-    RegisterDragMember(this, L"Indestructible", &a218);
+    AddNamedMember(L"DragImage", &a058);
+    AddNamedMember(L"AbilityID", &a080);
+    AddNamedMember(L"ObjectID", &a090);
+    AddNamedMember(L"ItemTag", &a0A0);
+    AddNamedMember(L"RefTemplate", &a0C8);
+    AddNamedMember(L"DragSource", &a0F0);
+    AddNamedMember(L"OnPickupCallback", &a118);
+    AddNamedMember(L"OnValidDropCallback", &a140);
+    AddNamedMember(L"OnInvalidDropCallback", &a168);
+    AddNamedMember(L"DragAbortAttribute", &a190);
+    AddNamedMember(L"StackSize", &a1B8);
+    AddNamedMember(L"InfiniteStock", &a1C8);
+    AddNamedMember(L"OwnedByStore", &a1D8);
+    AddNamedMember(L"OwnedByBook", &a1E8);
+    AddNamedMember(L"OwnedByInventory", &a1F8);
+    AddNamedMember(L"OwnedByQuickbar", &a208);
+    AddNamedMember(L"Indestructible", &a218);
 }

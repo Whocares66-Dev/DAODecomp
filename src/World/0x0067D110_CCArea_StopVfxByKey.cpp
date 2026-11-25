@@ -1,41 +1,35 @@
-struct PooledVfx {
-    unsigned int handle;
-    int key;
-    unsigned char free;
-    unsigned char pad[3];
+#include "CCArea.h"
+#include "CCObject.h"
+#include "LoadVFXTask.h"
+
+// No header declares the effect class yet: CCVisualEffect is a CCObject (its vftable 0x00B23EF4 holds
+// CCObject::SetShownInRoom at slot 77, the call below).
+class CCVisualEffect : public CCObject {
 };
 
-class VfxManager {
-public:
-    static VfxManager* Get();
-    void* Find(unsigned int handle);
-};
-
-class CCArea {
-public:
-    char pad0[0x6dc];
-    PooledVfx* volatile first;
-    PooledVfx* volatile last;
-    static PooledVfx s_emptyPooledVfx;
-
-    __forceinline unsigned int Size() { PooledVfx* f = first; return f == 0 ? 0 : (unsigned int)(last - f); }
-    __forceinline PooledVfx* At(unsigned int i) {
-        return (i < Size()) ? first + i : &s_emptyPooledVfx;
-    }
-    void StopVfxByKey(int key);
-};
+// pooledVfx's element, or the area's empty element past the end (inline in the exe: no range check of its own)
+// The exe reloads the array's start for every test and access: read through volatile.
+static __forceinline unsigned int PooledVfxCount(ECBase::ECDynArray<PooledVfx>& vfx)
+{
+    PooledVfx* first = *(PooledVfx* volatile*)&vfx.RawFirstRef();
+    return first == 0 ? 0 : (unsigned int)(*(PooledVfx* volatile*)&vfx.RawLastRef() - first);
+}
+static __forceinline PooledVfx* PooledVfxAt(ECBase::ECDynArray<PooledVfx>& vfx, unsigned int i)
+{
+    return i < PooledVfxCount(vfx) ? *(PooledVfx* volatile*)&vfx.RawFirstRef() + i : &CCArea::s_emptyPooledVfx;
+}
 
 // FUNCTION: 0x0067D110
 void CCArea::StopVfxByKey(int key)
 {
-    for (unsigned int i = 0; i < Size(); ++i) {
-        if (At(i)->key == key) {
-            int* obj = (int*)VfxManager::Get()->Find(At(i)->handle);
-            if (obj != 0) {
-                (*(void (__thiscall**)(void*, int))(*(int*)obj + 0x134))(obj, 0);
+    for (unsigned int i = 0; i < PooledVfxCount(pooledVfx); ++i) {
+        if (PooledVfxAt(pooledVfx, i)->key == key) {
+            CCVisualEffect* effect = VfxManager::Get()->Find(PooledVfxAt(pooledVfx, i)->handle);
+            if (effect != 0) {
+                effect->SetShownInRoom(0);
             }
-            At(i)->free = 1;
-            At(i)->key = -1;
+            PooledVfxAt(pooledVfx, i)->free = 1;
+            PooledVfxAt(pooledVfx, i)->key = -1;
             return;
         }
     }

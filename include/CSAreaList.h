@@ -3,8 +3,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "ResRef.h"
-
-class CResRef;
+#include "CResRef.h"
 // Resources.h's own declarations stay out: CResLST.h needs only its Resources member.
 #pragma push_macro("DAO_ADOPT_AREA_LOAD_TYPES")
 #ifndef DAO_ADOPT_AREA_LOAD_TYPES
@@ -14,18 +13,6 @@ class CResRef;
 #pragma pop_macro("DAO_ADOPT_AREA_LOAD_TYPES")
 
 class CCArea;
-#pragma pack(push, 1)
-class CResRef {
-public:
-    char data[65];
-    __forceinline operator ResRef*() { return reinterpret_cast<ResRef*>(this); }
-    // Resource references use the implicit bytewise copy constructor.
-    __forceinline CResRef(const char* s) { FromCString(s); }
-    CResRef CopyLowered(const ResRef&);
-    void* FromCString(const char*);
-    CResRef SetFromWString(const ECBase::ECString&);
-};
-#pragma pack(pop)
 
 // 0xE0 bytes (CCModule::CreateAreaList 0x005FE19F); constructor 0x006FBE50.
 class CSAreaList : public CResLST {
@@ -41,7 +28,7 @@ public:
         __forceinline Entry() : id(-1) {}
         __forceinline Entry& operator=(const Entry& rhs) {
             id = rhs.id;
-            reinterpret_cast<CResRef*>(&ref)->CopyLowered(rhs.ref);
+            reinterpret_cast<CResRef*>(&ref)->CopyLowered(reinterpret_cast<const CResRef&>(rhs.ref));
             return *this;
         }
     };

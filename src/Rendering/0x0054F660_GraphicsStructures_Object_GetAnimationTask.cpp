@@ -1,13 +1,7 @@
-namespace GraphicsStructures {
-class Object {
-public:
-    char pad0[0x2a4];
-    int unk2A4;
-    int GetAnimationTask();
-};
-}
+#include "GraphicsStructures/Object.h"
+
 // FUNCTION: 0x0054F660
-int GraphicsStructures::Object::GetAnimationTask()
+Animation::AnimationTask* GraphicsStructures::Object::GetAnimationTask()
 {
-    return unk2A4;
+    return animationTask;
 }

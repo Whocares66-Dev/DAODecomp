@@ -1,24 +1,14 @@
 #include <d3d9.h>
-#include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
+#include "GraphicsStructures/VertexElement.h"
 
+// no header yet for the D3DDriver free functions (0x008699E0)
 namespace D3DDriver {
 unsigned int GetVertexElementTypeSize(int type);
 }
 
-namespace GraphicsStructures {
-
-class SpriteParticle;
-template<class T> class ObjectNodeEmitterSprite {
-public:
-    bool GetVertexDeclaration(VertexElement* outElements);
-private:
-    char pad0[0x510];
-    int unk510;
-};
-
-}
-
 // FUNCTION: 0x00550160
+template<>
 bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexDeclaration(VertexElement* e)
 {
     e[0].stream = 0;
@@ -75,4 +65,3 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     }
     return true;
 }
-

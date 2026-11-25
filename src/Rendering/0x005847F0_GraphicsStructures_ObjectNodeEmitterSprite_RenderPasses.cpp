@@ -9,7 +9,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     if (!(opacity <= zero)) {
         if ((owner->GetFlags() & 0x20) != 0) {
             if (GetParticleCount() > 0) {
-                materialInstance->RenderPasses(GetDrawBatch(), a, reinterpret_cast<void*>(1), static_cast<Graphics::MaterialParameterBlock*>(b), reinterpret_cast<unsigned>(c));
+                materialInstance->RenderPasses(GetDrawBatch(), a, reinterpret_cast<void*>(1), static_cast<Graphics::MaterialPass*>(b), reinterpret_cast<unsigned>(c));
             }
         }
     }

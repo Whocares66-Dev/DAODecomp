@@ -1,8 +1,7 @@
-#include "Renderer/ScaleformRenderer/FillStyle.h"
+#include "Renderer/ScaleformRenderer.h"
 
 // FUNCTION: 0x00A20D40
-void __fastcall FillStyleGouraud(Renderer::ScaleformRenderer* renderer, void*, int gfillType, void* tex0, void* tex1, void* tex2)
+void Renderer::ScaleformRenderer::FillStyleGouraud(GouraudFillType type, const FillTexture* tex0, const FillTexture* tex1, const FillTexture* tex2)
 {
-    Renderer::ScaleformRenderer::FillStyle* fillStyle = reinterpret_cast<Renderer::ScaleformRenderer::FillStyle*>(reinterpret_cast<char*>(renderer) + 0x30C);
-    fillStyle->SetGouraud(gfillType, static_cast<const Mat*>(tex0), static_cast<const Mat*>(tex1), static_cast<const Mat*>(tex2), reinterpret_cast<char*>(renderer) + 0x20C);
+    fillStyles[0].SetGouraud(type, tex0, tex1, tex2, &cxform);
 }

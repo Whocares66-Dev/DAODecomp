@@ -1,13 +1,5 @@
+#include "Physics/JointPrototype.h"
 namespace Physics {
-class JointPrototype {
-public:
-    JointPrototype();
-    virtual ~JointPrototype();
-    virtual void GetMemoryFootprint(unsigned int* size, unsigned int* other) = 0;
-    virtual void CreateJoint() = 0;
-    virtual void Clone() = 0;
-    int pad0[0x27];
-};
 
 struct Data {
     float a, b, c, d;
@@ -18,9 +10,9 @@ class DistanceJointPrototype : public JointPrototype {
 public:
     DistanceJointPrototype();
     virtual ~DistanceJointPrototype();
-    virtual void GetMemoryFootprint(unsigned int* size, unsigned int* other);
-    virtual void CreateJoint();
-    virtual void Clone();
+    virtual void GetMemoryFootprint(int* size, int* other);
+    virtual void* CreateJoint(ActorRef* a, ActorRef* b);
+    virtual JointPrototype* Clone();
     float unkA0;
     Data v;
     unsigned int unkB4;

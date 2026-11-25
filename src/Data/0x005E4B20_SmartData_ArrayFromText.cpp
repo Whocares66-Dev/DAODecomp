@@ -1,46 +1,16 @@
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    int unk00;
-    int unk04;
-    int unk08;
-};
-}
-
-namespace std {
-template <class T>
-class vector {
-public:
-    void _Tidy();
-};
-}
-
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    ECDynArray(unsigned int count);
-    void* operator=(const ECDynArray& other);
-    ~ECDynArray() { ((std::vector<T>*)this)->_Tidy(); }
-    int pad[4];
-};
-}
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
 
 namespace SmartData {
-template <class T>
-void ArrayFromText(void* text, void* dst);
+// no header declares it: the text parser of array attributes, one instantiation per array type (cdecl)
+template <class T> void ArrayFromText(void* text, T& values);
 }
-
-typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> AttrInt;
+// out of line in the exe (0x005E3D00): declared only, so the element needs no default constructor here
+template <> ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >::ECDynArray(unsigned int count);
 
 // FUNCTION: 0x005E4B20
 template <>
-void SmartData::ArrayFromText<ECBase::ECDynArray<AttrInt>>(void* text, void* dst)
+void SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >(void* text, ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >& values)
 {
-    ((ECBase::ECDynArray<AttrInt>*)dst)->operator=(ECBase::ECDynArray<AttrInt>(0));
+    values = ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >(0);
 }

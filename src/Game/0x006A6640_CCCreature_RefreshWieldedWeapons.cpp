@@ -1,18 +1,8 @@
 // Candidate for 0x006A6640 CCCreature::RefreshWieldedWeapons.
 
-class CCCombatData {
-public:
-    unsigned char WeaponsDrawn();
-};
+#include "CCCombatData.h"
+#include "CCCreature.h"
 
-class CCCreature {
-public:
-    char pad0[0xC60];
-    CCCombatData* combatData;  // 0xC60
-    void HandleEquipAnimationEvent(unsigned int eventId);
-    void UpdateWeaponTrees(int isEquip, int eventId);
-    void RefreshWieldedWeapons(int slot);
-};
 
 // FUNCTION: 0x006A6640
 void CCCreature::RefreshWieldedWeapons(int slot)

@@ -1,41 +1,18 @@
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    int unk00;
-    int unk04;
-    int unk08;
-    void* Set(void* value);
-};
-}
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    bool operator!=(void* other);
-    void* operator=(void* other);
-    int pad0;
-};
-}
-
-#include "Stub.h"
-
-namespace SmartData {
-class Bool {};
-}
+typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> BoolAttribute;
+typedef SmartData::Attribute<ECBase::ECDynArray<BoolAttribute>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> BoolAttributeArray;
 
 // FUNCTION: 0x00635560
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>>, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Set(void* value)
+BoolAttributeArray* BoolAttributeArray::Set(const ECBase::ECDynArray<BoolAttribute>& value)
 {
-    if (((ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>>*)((char*)this + 0xc))->operator!=(value))
+    if (this->value != value)
     {
-        ((ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>>*)((char*)this + 0xc))->operator=(value);
-        ((Stub*)((char*)this + 4))->TailCallVirtual_0xC(this);
+        this->value = value;
+        void (BoolAttributeArray::*notify)(void*) = &Messages::Observable::NotifyObservers;
+        (this->*notify)(this);
     }
     return this;
 }

@@ -1,37 +1,22 @@
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int);
-    ~vector();
-    void push_back(const T&);
-    int pad[4];
+#include "CCArea.h"
+#include "Gff4/BlockRef.h"
+
+// out of line in the exe (0x005801D0)
+template<> void std::vector<unsigned char>::push_back(const unsigned char& value);
+
+// Core::VectorReserveIfLarger<unsigned char> 0x006807B0: thiscall on the array, the count pushed (the library's name;
+// ECDynArray::ReserveIfAboveSize's shape). No header declares it under that name yet.
+struct Core {
+    template<class T> void VectorReserveIfLarger(unsigned int count);
 };
-}
-namespace Gff4 {
-class BlockRef {
-public:
-    void* block;
-    unsigned int unk4, offset;
-    bool HasField(unsigned int);
-    BlockRef GetStructFieldRef(unsigned int);
-    unsigned int GetListCount();
-    unsigned char GetListElementByte(int);
-};
-}
-class Core {
-public:
-    template<class T> void VectorReserveIfLarger(unsigned int);
-};
-class CCArea {
-public:
-    static std::vector<unsigned char> __stdcall ReadSavedAreaMap(Gff4::BlockRef saved);
-};
+
 // FUNCTION: 0x00681F50
-std::vector<unsigned char> __stdcall CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
+ECBase::ECDynArray<unsigned char> __stdcall CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
 {
-    std::vector<unsigned char> result(0);
+    ECBase::ECDynArray<unsigned char> result(0);
     if (saved.block && saved.HasField(0x3e90)) {
-        Gff4::BlockRef list = saved.GetStructFieldRef(0x3e90);
+        Gff4::BlockRef list;
+        saved.GetStructFieldRef(&list, 0x3e90);
         if (list.block) {
             unsigned int size = list.GetListCount();
             ((Core*)&result)->VectorReserveIfLarger<unsigned char>(size);

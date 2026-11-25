@@ -24,17 +24,7 @@ namespace Graphics { class ISceneInstance; }
 namespace Physics {
 class PhysicsWorld;
 class PhysicsScene;
-class PhysicsManager {
-public:
-    virtual void unk0();
-    virtual void unk1();
-    virtual void unk2();
-    virtual void unk3();
-    virtual void unk4();
-    virtual void unk5();
-    virtual PhysicsWorld* CreateWorld();
-    static PhysicsManager* Get();
-};
+class PhysicsManager;  // Physics/PhysicsManager.h
 }
 #include "GraphicsStructures/SpeedTreeWorld.h"
 namespace Renderer {

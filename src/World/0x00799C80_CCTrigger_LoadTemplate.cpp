@@ -45,7 +45,7 @@ int CCTrigger::LoadTemplate(void* templateStruct, bool flag, int unused)
 {
     unsigned int root;
     CExoGFF* gff = new CExoGFF(templateStruct, 0x7f0);
-    if (gff->field5c == 0)
+    if (gff->unk5C == 0)
     {
         delete gff;
         ECBase::ECString msg;

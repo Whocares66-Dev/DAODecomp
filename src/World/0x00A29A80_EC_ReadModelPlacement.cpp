@@ -19,11 +19,7 @@
 #include "Gff4/ListReader.h"
 
 #define stdext PlacementStdExt
-#define StructReader PlacementReader
-#define ListReader PlacementList
 #include "EC/ModelPlacement.h"
-#undef ListReader
-#undef StructReader
 #undef stdext
 typedef __m128 Vec4A;
 struct ViewStorage : Gff4::TemplateView { ViewStorage() {} };
@@ -123,6 +119,6 @@ void __stdcall ReadModelPlacement(Gff4::StructReader* reader, ModelPlacement* re
         } while (i < count);
     }
 
-    rec->ReadLightmapAtlases(reinterpret_cast<Gff4::PlacementReader*>(rd));
+    rec->ReadLightmapAtlases(rd);
 }
 }

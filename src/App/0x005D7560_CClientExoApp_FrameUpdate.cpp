@@ -6,6 +6,7 @@
 #undef Quaternion
 #include "Graphics/ICamera.h"  // verified class header (tools/adopt.py)
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
+#include "Physics/PhysicsManager.h"
 
 struct __declspec(align(16)) Vec3 { float x, y, z; };
 namespace SmartData {

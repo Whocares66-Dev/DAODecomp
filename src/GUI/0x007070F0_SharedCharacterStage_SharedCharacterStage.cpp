@@ -1,4 +1,5 @@
 #include "CResARE.h"
+#undef RegisterClass  // windows.h (through CResGFF.h's Resources.h) maps it to RegisterClassA; the member is RegisterClass
 #define wstring LibraryWString
 #include "SmartData/IAttribute.h"
 #include <vector>

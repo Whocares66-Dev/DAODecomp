@@ -1,80 +1,32 @@
-#define NOMINMAX
-#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
-// Keep the repository stand-in from shadowing the PhysX SDK type.
-#define NxMat34 DAO_Excluded_NxMat34
-#include <NxMat34.h>
-#undef NxMat34
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
-
-namespace Physics {
-template<class T> class PhysicsNxActorVariableSet {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    NxActor* nxActor;
-    float px;
-    float py;
-    float pz;
-    unsigned char flagA;
-    unsigned char flagB;
-};
-
-template<class T> class VariableSetPool {
-public:
-    T* Acquire();
-    void Release(T** slot);
-};
-
-namespace std {
-template<class T> struct vector {
-    int pad[4];
-    void push_back(T* v);
-};
-}
-
-class PhysicsScene {
-public:
-    int pad0;
-    int mutexStorage[0x2a];
-    unsigned char unkAC;
-    char padAD[0x23];
-    bool unkD0;
-    char padD1[0x104 - 0xd1];
-    std::vector<unsigned int> unk104;
-    char pad114[0x188 - 0x114];
-    bool muteActorPoseErrors;
-    static VariableSetPool<PhysicsNxActorVariableSet<NxVec3> > s_nxVec3VariableSetPool;
-    void SetActorGlobalPosition(NxActor* nxActor, const NxVec3* vec3);
-};
-
-}
+#include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsNxActorVariableSet.h"
+#include "Multithreading/ScopedLock.h"
+// out of line in the exe (0x0049D170)
+template<> void std::vector<Physics::IPhysicsVariableSet*>::push_back(Physics::IPhysicsVariableSet* const& value);
 
 // FUNCTION: 0x0082C770
-void Physics::PhysicsScene::SetActorGlobalPosition(NxActor* nxActor, const NxVec3* vec3)
+void Physics::PhysicsScene::SetActorGlobalPosition(NxActor* actor, const NxVec3& position)
 {
-    Multithreading::ScopedLock guard(&mutexStorage, false);
+    Multithreading::ScopedLock guard(&mutex, false);
     guard.Lock(-1);
     PhysicsNxActorVariableSet<NxVec3>* set = s_nxVec3VariableSetPool.Acquire();
-    unsigned char a = *(volatile unsigned char*)&unkAC;
-    bool b = *(volatile bool*)&muteActorPoseErrors;
-    set->nxActor = nxActor;
+    bool a = simulationEnabled;
+    bool b = muteActorPoseErrors;
+    set->nxActor = actor;
     PhysicsNxActorVariableSet<NxVec3>* released = set;
-    const float* v = (const float*)vec3;
-    set->px = v[0];
-    set->py = v[1];
-    set->pz = v[2];
-    *(volatile unsigned char*)&set->flagA = a;
-    *(volatile bool*)&set->flagB = b;
-    if (!unkD0) {
-        set->vf04();
+    set->value = position;
+    set->unk38 = a;
+    set->muteErrors = b;
+    if (!resultsPending) {
+        set->Apply();
         s_nxVec3VariableSetPool.Release(&released);
     } else {
-        nxActor = (NxActor*)set;
-        unk104.push_back((unsigned int*)&nxActor);
+        IPhysicsVariableSet* queued = set;
+        variableSets.push_back(queued);
     }
 }
-
-

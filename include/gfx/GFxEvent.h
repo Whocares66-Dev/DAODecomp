@@ -258,6 +258,10 @@ class GFxMouseCursorEvent : public GFxEvent
         IBEAM = 2
     };
     UInt CursorShape;
+    // 16 bytes in the exe: 0x009BF6E0 builds the event on its stack with Type 0xC (DoSetMouseCursor) at +0,
+    // SpecialKeysState 0 at +4, its cursor argument at +8 and its mouse index argument at +0xC, and passes it to
+    // the movie's user event handler.
+    UInt MouseIndex;
 
     GFxMouseCursorEvent() : GFxEvent(GFxEvent::DoSetMouseCursor), CursorShape(HAND)
     {
@@ -265,6 +269,11 @@ class GFxMouseCursorEvent : public GFxEvent
     }
     GFxMouseCursorEvent(UInt cursorShapeArg)
     : GFxEvent(GFxEvent::DoSetMouseCursor), CursorShape(cursorShapeArg)
+    {
+        GFC_DEBUG_EXPR(EventClassSize = sizeof(GFxMouseCursorEvent));
+    }
+    GFxMouseCursorEvent(CursorShapeType cursorShapeArg, UInt mouseIndexArg)
+    : GFxEvent(GFxEvent::DoSetMouseCursor), CursorShape(cursorShapeArg), MouseIndex(mouseIndexArg)
     {
         GFC_DEBUG_EXPR(EventClassSize = sizeof(GFxMouseCursorEvent));
     }

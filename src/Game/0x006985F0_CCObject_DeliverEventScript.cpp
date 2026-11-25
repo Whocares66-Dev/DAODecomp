@@ -1,54 +1,21 @@
-#include "CScriptEvent.h"
 // Candidate for 0x006985F0 CCObject::DeliverEventScript.
-
+#include "CCObject.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "CScriptEvent.h"
 #include "SmartData/Attribute.h"
 #include <vector>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
+#include "CClientExoApp.h"
 
 // out of line in the exe (0x0067D390)
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
-
-
-#include <CGameObject.h>
-
-#include "CVirtualMachine.h"
-
-extern CVirtualMachine* g_pVirtualMachine;
-
-#include "CClientExoApp.h"
-
-
-
 namespace SpellRimSlots {
 void OnScriptEvent(void* event);
 }
-
-#include "CCArea.h"
-
-
-class CCModule {
-public:
-    char pad0[0x38C];
-    CScriptEvent* redirectedEvent;
-    void RunEventScripts(CScriptEvent* ev);
-};
-
-class CCObject {
-public:
-    char pad0[4];
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
-    char pad1[0x2A8 - 0x14];
-    CScriptEvent* currentScriptEvent;   // 0x2A8
-    CScriptEvent* redirectedEvent;      // 0x2AC
-
-    int IsEventEnabled(unsigned int key);
-    void* FindEventEntry(int eventType);
-    void RunEventScript(CScriptEvent** ev);
-    void DeliverEventScript(CScriptEvent*& ev, ECBase::ECString* name);
-};
-
 // FUNCTION: 0x006985F0
 void CCObject::DeliverEventScript(CScriptEvent*& ev, ECBase::ECString* name)
 {
@@ -74,8 +41,8 @@ void CCObject::DeliverEventScript(CScriptEvent*& ev, ECBase::ECString* name)
             CScriptEvent* current = ev;
             int target = current->target;
             if (target == -1)
-                current->target = attr4.Get();
-            SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>& objectId = attr4;
+                current->target = CGameObject_data.Get();
+            SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>& objectId = CGameObject_data;
             int type = ev->type;
             int id = objectId.Get();
             g_pVirtualMachine->RunScript(name, id, 1, type);
@@ -89,16 +56,16 @@ void CCObject::DeliverEventScript(CScriptEvent*& ev, ECBase::ECString* name)
                     if (i < (unsigned int)vec->size()) {
                         do {
                             CClientExoApp* app = g_clientExoApp;
-                            CGameObject* obj = (CGameObject*)app->GetGameObjectById(
+                            CGameObject* obj = app->GetGameObjectById(
                                 *(int*)vec->At(i));
                             if (obj != 0 && IsEventEnabled(0x15) == 1) {
                                 tmp = new CScriptEvent();
                                 tmp->type = 0x15;
-                                tmp->creator = attr4.Get();
+                                tmp->creator = CGameObject_data.Get();
                                 if (obj->vf18() != 0) {
                                     CCObject* o = (CCObject*)obj->vf18();
                                     o->redirectedEvent = ev;
-                                    o->RunEventScript(&tmp);
+                                    o->RunEventScript(tmp);
                                     o->redirectedEvent = 0;
                                 } else if (obj->typeId == 4) {
                                     CCArea* a = (CCArea*)obj->vf08();

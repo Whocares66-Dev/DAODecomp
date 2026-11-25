@@ -1,18 +1,10 @@
+#include "Physics/JointPrototype.h"
 #include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace Physics {
-class JointPrototype {
-public:
-    JointPrototype(int);
-    virtual ~JointPrototype();
-    virtual void GetMemoryFootprint(unsigned int* size, unsigned int* other) = 0;
-    virtual void CreateJoint() = 0;
-    virtual void Clone() = 0;
-    int pad0[0x27];
-};
 
 // Stand-in for the six motion defaults at +0xA0.
 struct Ints6 {
@@ -22,11 +14,11 @@ struct Ints6 {
 
 class D6JointPrototype : public JointPrototype {
 public:
-    D6JointPrototype(int);
+    D6JointPrototype(const std::wstring& name);
     virtual ~D6JointPrototype() {}
-    virtual void GetMemoryFootprint(unsigned int* size, unsigned int* other);
-    virtual void CreateJoint();
-    virtual void Clone();
+    virtual void GetMemoryFootprint(int* size, int* other);
+    virtual void* CreateJoint(ActorRef* a, ActorRef* b);
+    virtual JointPrototype* Clone();
     D6JointPrototype* ScalarDelete(unsigned char flags);
 
     volatile int unkA0, unkA4, unkA8, unkAC, unkB0, unkB4;
@@ -64,7 +56,7 @@ extern const float s_infinity;
 }
 
 // FUNCTION: 0x008326A0
-Physics::D6JointPrototype::D6JointPrototype(int a) : JointPrototype(a), unk10C(0.0f), unk110(0.0f)
+Physics::D6JointPrototype::D6JointPrototype(const std::wstring& name) : JointPrototype(name), unk10C(0.0f), unk110(0.0f)
 {
     D6JointPrototype* __restrict p = this;
     p->unk108 = 0;

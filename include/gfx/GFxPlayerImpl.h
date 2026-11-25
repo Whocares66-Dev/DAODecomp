@@ -41,6 +41,7 @@ class GFxLoader;
 class GASIntervalTimer;
 
 class GFxIMECandidateListStyle;
+class GFxFontManagerStates;
 
 class GFxLoadQueueEntry : public GNewOverrideBase
 {
@@ -273,6 +274,21 @@ struct GFxMovieDefRootNode : public GPodDListNode<GFxMovieDefRootNode>, public G
     { }
 };
 
+// GFxMovieRoot+0xF8, 0x7FC bytes (up to BackgroundColor at +0x8F4). Its constructor 0x0094F0F0 zeroes +0x7D0, +0x7D4 and
+// +0x7F8 and nothing else; NotifyMouseState 0x009506F0 passes 0x0094DBF0 a mouse index and a position. The rest is not
+// read yet.
+class GFxInputEventsQueue
+{
+    public:
+    UInt8 unk000[0x7D0];
+    UInt unk7D0;
+    UInt unk7D4;
+    UInt8 unk7D8[0x20];
+    UInt unk7F8;
+
+    GFxInputEventsQueue();
+};
+
 class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 {
     public:
@@ -301,7 +317,11 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     Float ViewOffsetX, ViewOffsetY;
     ScaleModeType ViewScaleMode;
     AlignType ViewAlignment;
+    // Layout from the exe from here on: GFxMovieRoot::GFxMovieRoot 0x0095AB60 (allocated with 0x0B20 bytes by
+    // 0x00917C70; the 64-bit member at +0xA98 makes it 8-aligned), ~GFxMovieRoot 0x0095B470 and the vftable slots
+    // listed at GFxMovieView. SafeRect: GetSafeRect 0x0095B140 / SetSafeRect 0x0095B170.
     GRectF VisibleFrameRect;
+    GRectF SafeRect;
     Matrix ViewportMatrix;
 
     GPtr<GFxSharedStateImpl> pSharedState;
@@ -309,9 +329,15 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     bool CachedLogFlag;
     mutable GPtr<GFxLog> pCachedLog;
 
+    // +0xCC: 0x009BF6E0 sends the cursor event to the handler stored here.
     GPtr<GFxUserEventHandler> pUserEventHandler;
     GPtr<GFxFSCommandHandler> pFSCommandHandler;
     GPtr<GFxExternalInterface> pExtIntfHandler;
+    // +0xD8: the constructor stores a new GFxFontManagerStates (0x28 bytes, vftable 0x00B4C644) made on pSharedState.
+    GPtr<GFxFontManagerStates> pFontManagerStates;
+    // +0xDC, +0xE0: zeroed by the constructor; +0xDC is released like the pointers above by the destructor.
+    GPtr<GRefCountBaseImpl> unkDC;
+    UInt unkE0;
 
     GFxLog* GetCachedLog() const
     {
@@ -333,8 +359,11 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     Float FrameTime;
 
+    // +0xF8..+0x8F3: constructed by 0x0094F0F0; NotifyMouseState passes it the mouse index and position (0x0094DBF0).
+    GFxInputEventsQueue unkF8;
+
+    // +0x8F4: SetBackgroundColor 0x0095B020, Get/SetBackgroundAlpha read and write +0x8F7.
     GColor BackgroundColor;
-    int MouseX, MouseY;
     enum MouseButtonMask
     {
         MouseButton_Left = 1,
@@ -343,28 +372,26 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
         MouseButton_AllMask = MouseButton_Left | MouseButton_Right | MouseButton_Middle
     };
-    int MouseButtons;
-    bool MouseMoved;
-    int MouseWheelScroll;
-    UInt MouseCursorType;
-    void* pPrevTopMostEntityRawPtr;
+    enum { MaxMouseStates = 4 };
+    GFxMouseState MouseState[MaxMouseStates];
+    // +0x9B8: Set/GetMouseCursorCount (1 after construction); +0x9BC: GetUserData 0x0095B050 / SetUserData.
+    UInt MouseCursorCount;
     void* UserData;
     bool MouseSupportEnabled;
-    bool NeedMouseUpdate;
-    GFxMouseButtonState MouseButtonState;
 
     const GFxASMouseListener* pASMouseListener;
     bool LevelClipsChanged;
 
     bool AdvanceCalled;
+    // +0x9CA: GetDirtyFlag 0x0094D930; +0x9CB: Set/Clear/IsNoInvisibleAdvanceFlag; +0x9CC zeroed, read by 0x00956C00.
     bool DirtyFlag;
     bool NoInvisibleAdvanceFlag;
+    bool unk9CC;
 
+    // +0x9D0: the constructor's GFxKeyboardState (0x688 bytes); +0x9D4: its global context (0x29C bytes, made with this).
     GPtr<GFxKeyboardState> pKeyboardState;
 
     GPtr<GASGlobalContext> pGlobalContext;
-
-    GFxPointTestCache PointTestCache;
 
     struct ReturnValueHolder : public GNewOverrideBase
     {
@@ -400,6 +427,9 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     GASValue ExternalIntfRetVal;
 
+    // +0x9EC: an object the destructor deletes (0x00955BD0, then freed); the Invoke functions test it first.
+    void* unk9EC;
+    // +0x9F0: incremented by 0x0094E0C0 for each new instance name.
     UInt32 InstanceNameCount;
 
     class DragState
@@ -439,6 +469,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
         { pNext = nodeArg.pNext; Name = nodeArg.Name; Value = nodeArg.Value; Permanent = nodeArg.Permanent; return *this; }
     };
 
+    // +0xA14: ClearStickyVariables 0x00955A40 walks and clears the hash here (called from ~GFxMovieRoot).
     GASStringHash<StickyVarNode*> StickyVariables;
 
     struct ActionEntry : public GNewOverrideBase
@@ -553,21 +584,39 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     };
     ActionQueueType ActionQueue;
 
+    // +0xA80 (GetTopMostEntity 0x0094E6D0).
     GTL::garray<GPtr<GFxCharacter> > TopmostLevelCharacters;
+    // +0xA8C: an array the destructor clears like the one above (0x00951840); read by GFxSprite 0x00966C20.
+    GTL::garray<GPtr<GRefCountBaseImpl> > unkA8C;
+    // +0xA98: the constructor's start time, 0x0041A9D0() / 1000; 0x0094EB80 subtracts it as 64 bits.
+    UInt64 unkA98;
 
     bool OnEventXmlsocketOndataCalled;
     bool OnEventXmlsocketOnxmlCalled;
     bool OnEventLoadProgressCalled;
 
+    // +0xAA4 / +0xAB0: AddIntervalTimer 0x009559F0 appends here and returns the incremented id.
     GTL::garray<GASIntervalTimer *> IntervalTimers;
     int LastIntervalTimerId;
 
     bool IsShowingRect;
+    // +0xAB5 zeroed, set by 0x00952740, cleared by Advance and Restart; +0xAB8 an array the destructor clears (0x00951840).
+    bool unkAB5;
+    GTL::garray<GPtr<GRefCountBaseImpl> > unkAB8;
     mutable GWeakPtr<GFxASCharacter> LastFocused;
+    // +0xACC: Selection.modalClip (the setter 0x009BE260 passes it to 0x00950D30); released as a GFxCharacterHandle.
+    GPtr<GFxCharacterHandle> ModalClip;
+    // +0xAD0 a word (zeroed) and +0xAD4 four floats, written together by 0x009533A0 and read by 0x00952810.
+    UInt16 unkAD0;
+    GRectF unkAD4;
+    // +0xAE4..+0xAE7: the Selection properties disableFocusAutoRelease, alwaysEnableArrowKeys, disableFocusRolloverEvent
+    // and disableFocusKeys (setter 0x009BE260 stores 1 or 2, Bool3W's True/False; GFxSprite 0x00970350 tests +0xAE6 == 1).
     Bool3W DisableFocusAutoRelease;
     Bool3W AlwaysEnableFocusArrowKeys;
     Bool3W DisableFocusRolloverEvent;
+    Bool3W DisableFocusKeys;
 
+    // +0xAE8: 0x0094EF30 sets the color by tag only while this is false, then sets it; +0xAE9: IsMovieFocused 0x0095B070.
     bool BackgroundSetByTag;
     bool MovieIsFocused;
 
@@ -593,7 +642,13 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     void GetDragState(DragState* stArg) { *stArg = CurrentDragState; }
     void StopDrag() { CurrentDragState.pCharacter = NULL; }
 
-    void GetMouseState(int* x, int* y, int* buttons);
+    virtual void GetMouseState(UInt mouseIndex, Float* x, Float* y, UInt* buttons);
+    const GFxMouseState* GetMouseState(UInt mouseIndex) const
+    {
+        if (mouseIndex >= MaxMouseStates)
+        return NULL;
+        return &MouseState[mouseIndex];
+    }
 
     Float GetPixelScale() const { return PixelScale; }
 
@@ -655,6 +710,8 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     virtual void SetViewAlignment(AlignType);
     virtual AlignType GetViewAlignment() const { return ViewAlignment; }
     virtual GRectF GetVisibleFrameRect() const { return TwipsToPixels(VisibleFrameRect); }
+    virtual GRectF GetSafeRect() const { return SafeRect; }
+    virtual void SetSafeRect(const GRectF& rect) { SafeRect = rect; }
     const GRectF& GetVisibleFrameRectInTwips() const { return VisibleFrameRect; }
 
     void UpdateViewport();
@@ -677,9 +734,8 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     virtual Float Advance(Float deltaT, UInt frameCatchUpCount);
 
     virtual UInt HandleEvent(const GFxEvent &event);
-    virtual void NotifyMouseState(int x, int y, int buttons);
-    virtual bool HitTest(int x, int y, HitTestType testCond = HitTest_Shapes);
-    virtual bool EnableMouseSupport(bool mouseEnabled);
+    virtual void NotifyMouseState(Float x, Float y, UInt buttons, UInt mouseIndex = 0);
+    virtual bool HitTest(Float x, Float y, HitTestType testCond = HitTest_Shapes);
 
     virtual void* GetUserData() const { return UserData; }
     virtual void SetUserData(void* udArg) { UserData = udArg; }
@@ -737,11 +793,14 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     virtual bool IsMovieFocused() const { return MovieIsFocused; }
 
     virtual bool GetDirtyFlag(bool doReset = true);
+
+    virtual void SetMouseCursorCount(UInt nArg) { MouseCursorCount = (nArg <= MaxMouseStates) ? nArg : MaxMouseStates; }
+    virtual UInt GetMouseCursorCount() const { return MouseCursorCount; }
     void SetDirtyFlag() { DirtyFlag = true; }
 
-    void SetNoInvisibleAdvanceFlag(bool fArg) { NoInvisibleAdvanceFlag = fArg; }
-    void ClearNoInvisibleAdvanceFlag() { SetNoInvisibleAdvanceFlag(false); }
-    bool IsNoInvisibleAdvanceFlagSet() const { return NoInvisibleAdvanceFlag; }
+    virtual void SetNoInvisibleAdvanceFlag(bool fArg) { NoInvisibleAdvanceFlag = fArg; }
+    virtual void ClearNoInvisibleAdvanceFlag() { SetNoInvisibleAdvanceFlag(false); }
+    virtual bool IsNoInvisibleAdvanceFlagSet() const { return NoInvisibleAdvanceFlag; }
 
     GFxKeyboardState* GetKeyboardState() const { return pKeyboardState; }
 

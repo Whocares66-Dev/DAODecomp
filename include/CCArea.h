@@ -40,7 +40,13 @@ class EventListenerEntry;
 class HitInfo;
 class KDCreatureList;
 class KDCreatureNode;
-class PooledVfx;
+// An element of CCArea::pooledVfx: 12 bytes (StopVfxByKey 0x0067D110 divides the byte span by 12, 0x2AAAAAAB / sar 1);
+// +0 the effect handle it passes to VfxManager::Find, +4 the key it compares (and resets to -1), +8 the free flag it sets.
+struct PooledVfx {
+    unsigned int handle;
+    int key;
+    unsigned char free;
+};
 class QuerySphere;
 class Resources;
 class Room;
@@ -53,10 +59,17 @@ class ObjectTimer;
 class CPhysicsTriggerReport;
 class EffectList;
 namespace Renderer { class FrameBufferEffects; }
-namespace Graphics { class ISceneInstance; }
+namespace Graphics { class ISceneInstance; class Texture; }
+#include "Multithreading/SynchSafePointer.h"
 namespace EC { class ChunkManager; }
-class TeamMap;
-class MinimapScaleChangedMessage;
+#include "Map.h"
+#include "StringMap.h"
+#include <vector>
+// The team map of an object type: Map<int,?> (GetTeam 0x0066E3D0 passes GetTeamMapForType's result to Map<int,?>::FindValue
+// 0x005D0AB0); each value is a team's vector of objects (Core::MapEraseDeleteVector<int,?> 0x00680DE0 deletes it).
+// The members are an ECDynArray<void*> (RemoveObjectFromTeam 0x00687A8F calls ECDynArray<void*>::RemoveValue 0x004E9640 on one).
+typedef Map<int, ECBase::ECDynArray<void*>*> TeamMap;
+class OnMinimapScaleChangedMessage;
 #include "ResRef.h"
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject {
     // bases at offsets: CGameObject +0x0, CResARE +0x18, SEffectsHolder +0xCC, SmartData::SmartObject +0xD4
@@ -75,7 +88,7 @@ public:
     unsigned char ActivateSoundByTag(const ECBase::ECString& tag, bool active);  // 0x0067C230
     int AddObject(unsigned int id, int flag);  // 0x0068BF90
     void AddObjectToTeam(CGameObject* object, int team);  // 0x00687980 (reads the object's type byte +0x14 for GetTeamMapForType; ret 8)
-    void AddPooledObject(const std::wstring& templateName, unsigned int id);  // 0x00687360
+    void AddPooledObject(const ECBase::ECString& templateName, unsigned int id);  // 0x00687360 (the creature pools' key, an ECString)
     void AddToMobileObjectList(unsigned int objectId);  // 0x00682420
     void AddToObjectLists(volatile unsigned int objectId);  // 0x00682450
     void AddToStaticObjectList(unsigned int id);  // 0x006823F0
@@ -93,11 +106,19 @@ public:
     bool CreatePool(ResRef* name, unsigned int size);  // 0x00687410
     static int __stdcall CreatureContactTest(MovementPath* mover, const float* position, unsigned int id, float x, float y, float radius, int distanceMode, int discMode, unsigned int* outId);  // 0x0073D570
     void DeleteListedObjects();  // 0x0067CBA0
+    void DeleteObjectById(unsigned int id);  // 0x0067AE60 (DeleteListedObjects 0x0067CBE2: one id pushed, ecx = this)
+    // slot 3 of the SmartObject table at +0xD4 (CCArea::vftable_at_d4); 0x0067F9E0 calls the handler registration
+    // with MessageRegistry::Get() in ecx
+    virtual void RegisterMessageHandlers();  // 0x0067F9E0
+    static PooledVfx s_emptyPooledVfx;  // 0x00C34D50: StopVfxByKey 0x0067D110's out-of-range element of pooledVfx
     void DestroyAllMobileObjects();  // 0x0067FB90
     void DestroyMobileObject(unsigned int id);  // 0x0067FB20
     void DestroyOwnedObjects();  // 0x0067F5F0
     bool FanSearch(const Math::Vector4f* start, const Vector3* direction, float maxDistance, MovementPath* path, Math::Vector4f* result);  // 0x0073DF70
     EventListenerEntry* FindEventListenerEntry(unsigned int eventId);  // 0x0067C010
+    // the index in objectIds (sorted by x) to insert an object at x; 0 to append (AddToObjectLists 0x006824AB: the
+    // out pointer and the float pushed, ecx = this)
+    int FindObjectIndexByX(unsigned int* outIndex, float x);  // 0x0067CD00
     void* FindNearestNamedEntry(void* name, float* position);  // 0x0067CDD0
     int GetAreasOfEffectAffecting(const Math::Vector4f& position, std::vector<unsigned int>& outIds);  // 0x0073EFE0
     void GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::vector<void*>* outDoors);  // 0x00685100
@@ -106,15 +127,28 @@ public:
     float GetGridClearance(int unused);  // 0x0067C950
     float GetGridHeightAt(void* position);  // 0x0073DE20
     float GetGroundHeight(const float* position);  // 0x0073D520
+    float GroundHeight(float* position, void* found, void* outPoint);  // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three arguments, ret 0xC, the height in st0)
     int GetNextObjectId(unsigned int* outId);  // 0x0067CC80
     void* GetRoomById(int id);  // 0x0067B430
     void* GetRoomByIndex(int index);  // 0x0067B3F0
     unsigned int GetRoomCount();  // 0x0067B4B0
     int GetRoomIdAt(void* point);  // 0x0067B3D0
     void* GetTeam(int teamId, int teamType);  // 0x0066E3D0
+    // SEffectsHolder overrides (CCArea::vftable_at_cc 0x00B0DE7C: slot 15 0x0067AB40, slot 16 0x0067C070)
+    int CreateVisualForEffect(void* effect);
+    int CreateVisual(int a0, int a1, int a2, int a3, int a4);
     TeamMap* GetTeamMapForType(int object_type);  // 0x006863C0
-    void EventHandler(int type, int a2, void** p, int a4, int a5);  // 0x0067F180
-    bool HandleMessage_OnMinimapScaleChangedMessage(const MinimapScaleChangedMessage* msg);  // 0x0067A370
+    void HandleEvent(int type, int a2, void** p, int a4, int a5);  // 0x0067F180 (library name; was EventHandler)
+    int ResortObjectByX(void* object);  // 0x0067F660 (ret 4)
+    void RegisterEventListener(unsigned int listener, int eventType);  // 0x00682930 (ret 8)
+    unsigned int PlacePooledVfx(unsigned int owner, void* position, void* orientation);  // 0x00685E50 (ret 0xC)
+    void CreatePoolCreatures();  // 0x00687570
+    // 0x006849C0 / 0x00684DD0: the ids returned by value (the hidden result first)
+    ECBase::ECDynArray<unsigned int> GetNearestObjects(CCObject* source, int typeMask, int count, ECBase::ECString* tag, int type, int filter, int a, int b, int c);
+    ECBase::ECDynArray<unsigned int> GetNearestObjectsToLocation(Vector3* position, int typeMask, int count);
+    // 0x0067A370: fld [msg+4] / fstp [this+0x574]. The message class: the library's handler
+    // MemberFunctionMessageHandler<CCArea,OnMinimapScaleChangedMessage,...> (vftable 0x00B0DA94).
+    bool HandleMessage_OnMinimapScaleChangedMessage(const OnMinimapScaleChangedMessage* msg);
     static bool __stdcall ImportanceFilterMatches(int importance, int areaMinImportance, int mode);  // 0x0067A170
     bool IsChunkedLayout();  // 0x0067B4D0
     static bool IsCurrentAreaRoomLevel();  // 0x0067B860
@@ -133,7 +167,8 @@ public:
     int ReadAreaEffectList(void* areStruct, Gff4::BlockRef* saveStructPtr);  // 0x0067E0D0
     int ReadAreaFields(unsigned* are_gff);  // 0x00682A70
     void ReadFromSave(unsigned int* areStruct, Gff4::BlockRef* save);  // 0x006882C0
-    static std::vector<unsigned char> __stdcall ReadSavedAreaMap(Gff4::BlockRef saved);  // 0x00681F50
+    // the explored map's bytes as an ECDynArray (0x00681F87: ECDynArray<unsigned char>::ECDynArray(unsigned int) 0x00485630 on the hidden result)
+    static ECBase::ECDynArray<unsigned char> __stdcall ReadSavedAreaMap(Gff4::BlockRef saved);  // 0x00681F50
     int ReadSoundList(unsigned int* areStruct, Gff4::BlockRef* saveStructPtr);  // 0x0067DA40
     int ReadStoreList(unsigned int* tree, Gff4::BlockRef* structRef);  // 0x0067AC00
     void RebuildCreatureTree();  // 0x00686C10
@@ -176,12 +211,24 @@ public:
     unsigned char reverbStack[0xC];  // +0x12C (an ECStack<int>, type not declared yet)
     unsigned char unk138[0x48];
     ECBase::ECString tag;  // +0x180
-    unsigned char unk19C[0x98];
+    unsigned char unk19C[0x34];
+    // the creature pools by template name: AddPooledObject 0x00687360 calls hash_map<std::wstring,?>::count 0x005066E0,
+    // StringMap<?>::Insert 0x005CB460 and FindOrDefault 0x00680000 on this+0x1D0 and appends to the 0x10-byte
+    // ECDynArray<unsigned int> it finds (FindOrAppend 0x0076B540); 0x48 bytes up to teamMaps
+    // keyed by ECString: CreatePool 0x00687475 builds its key with the out-of-line empty-string constructor 0x004C0D90
+    typedef StringMap<ECBase::ECDynArray<unsigned int>*, ECBase::ECString> CreaturePoolMap;
+    CreaturePoolMap creaturePools;  // +0x1D0
+    // the team maps by object type: GetTeamMapForType 0x006863C0 calls Map<int,?>::FindValue 0x005D0AB0 on this+0x218 and
+    // inserts a new 0x14-byte TeamMap into its tree (std::map::insert 0x00A5F4B0)
+    Map<int, TeamMap*> teamMaps;  // +0x218
+    unsigned char unk22C[0x8];
     int loadedFromSave;  // +0x234
     unsigned char unk238[0x8];
     ECBase::ECDynArray<unsigned int> waitingPlaceables;  // +0x240
     ECBase::ECDynArray<unsigned int> waitingCreatures;  // +0x250
-    unsigned char unk260[0xD8];
+    unsigned char unk260[0xD4];
+    unsigned char isCurrent;  // +0x334 (SetCurrent 0x006880E0 compares the new value with it and stores it, a byte)
+    unsigned char unk335[0x3];
     unsigned char unk338[0x10];
     ECBase::ECDynArray<unsigned int> reverbTriggerIds;  // +0x348
     ECBase::ECDynArray<unsigned int> volumeTriggerIds;  // +0x358
@@ -189,7 +236,7 @@ public:
     std::vector<unsigned int>* reverbTriggersNow;  // +0x378
     std::vector<unsigned int>* reverbTriggersBefore;  // +0x37C
     unsigned char unk380[0xC];
-    std::wstring eventScriptName;  // +0x38C
+    ECBase::ECString eventScriptName;  // +0x38C (ScriptCommand::HANDLEEVENT_STRING 0x006589F5: ECString::operator= 0x004C2AB0 from it)
     unsigned char unk3A8[0xC];
     std::vector<EventListenerEntry*> eventListeners;  // +0x3B4
     CScriptEvent* currentEvent;  // +0x3C4
@@ -198,8 +245,8 @@ public:
     ObjectTimer* objectTimer;  // +0x400
     ECBase::ECDynArray<unsigned int> soundObjectIds;  // +0x404
     ECBase::ECDynArray<std::wstring> reverbPresets;  // +0x414
-    std::wstring reverbPreset;  // +0x424
-    std::wstring musicPreset;  // +0x440
+    ECBase::ECString reverbPreset;  // +0x424 (0x0067A080 passes it to SoundManager::SetReverbPreset(const ECString&) 0x005B7790)
+    ECBase::ECString musicPreset;  // +0x440 (SetSoundsAndMusicActive 0x0067C160 passes it to MusicController::SetTheme(ECString&) 0x005BB510)
     unsigned char sceneActive;  // +0x45C
     unsigned char unk45D[0x3];
     ECBase::ECDynArray<int> roomsViewed;  // +0x460
@@ -215,8 +262,10 @@ public:
     SmartData::Attribute<float> minimapRight;  // +0x53C
     SmartData::Attribute<float> minimapWidth;  // +0x54C
     SmartData::Attribute<float> minimapHeight;  // +0x55C
-    unsigned char unk56C[0x8];
-    float minimapScale;  // +0x574: a float (HandleMessage_OnMinimapScaleChangedMessage fstp at 0x0067A379, ClampToMapRadius fmul at 0x0060BE86)
+    // the minimap texture: SetCurrent 0x006880E0 assigns TextureManager::Load's result (SynchSafePointer<?>::operator=
+    // 0x004F4710) on this+0x56C, and clears it (operator=(T*) 0x00458420 with 0) when the area stops being current
+    Multithreading::SynchSafePointer<Graphics::Texture> minimapTexture;  // +0x56C
+    float minimapScale;  // +0x574 (0x0067A370 stores it with fstp)
     float mapPixelsX;  // +0x578
     float mapPixelsY;  // +0x57C
     int unk580;
@@ -224,8 +273,9 @@ public:
     ECBase::ECDynArray<KDCreatureNode*> treeLeavesByY;  // +0x588
     ECBase::ECDynArray<KDCreatureNode*> treeLeavesByX;  // +0x598
     ECBase::ECDynArray<CreatureTreeEntry> queryResult;  // +0x5A8
-    std::vector<void*> leafPool;  // +0x5B8
-    std::vector<void*> branchPool;  // +0x5C8
+    // the creature tree's node pools by node type, [0] leaves and [1] branches: AllocCreatureTreeNode 0x00685A60 indexes
+    // this+0x5B8 by type * 0x10 (treeNodesUsed by type * 4), one s_default (0x00C34D34) for both element types
+    ECBase::ECDynArray<IKDNode*> nodePools[2];  // +0x5B8
     unsigned int treeNodesUsed[2];  // +0x5D8
     unsigned char unk5E0[0x14];
     Renderer::FrameBufferEffects* frameEffects;  // +0x5F4
@@ -236,15 +286,21 @@ public:
     ECBase::ECDynArray<int> partyRooms;  // +0x61C
     Graphics::ISceneInstance* scene;  // +0x62C
     CPhysicsTriggerReport* physicsTriggerReport;  // +0x630
-    unsigned char unk634[0x24];
+    // the doors between two rooms, keyed by the (lower, higher) room id pair: GetDoorsBetweenRooms 0x00685100 calls
+    // Map::TryFind 0x0067FC80 on this+0x634 and reads the found node's value at +0x14 (an 8-byte, 4-aligned key) as an
+    // id array (ECDynArray<unsigned int>::s_default for an index past its end); 0x24 bytes up to chunkManager_658
+    typedef Map<std::pair<unsigned int, unsigned int>, ECBase::ECDynArray<unsigned int> > DoorMap;
+    DoorMap doorsBetweenRooms;  // +0x634
     EC::ChunkManager* chunkManager_658;  // +0x658
     EffectList* effectList;  // +0x65C
     unsigned char unk660[0x10];
     ECBase::ECDynArray<unsigned int> staticObjectIds;  // +0x670
     ECBase::ECDynArray<unsigned int> creatures;  // +0x680
     ECBase::ECDynArray<unsigned int> objectIds;  // +0x690
-    unsigned char unk6A0[0x18];
-    std::wstring colorCurveName;  // +0x6B8
+    unsigned char unk6A0[0x10];
+    int objectCursor;  // +0x6B0 (GetFirstObjectId 0x0067CC00: mov dword [esi+0x6b0],0; GetNextObjectId 0x0067CC80 increments it and compares it signed with objectIds' size)
+    int areaId;  // +0x6B4 (0x0067AFD0: the id it looks up in CRules table 0xE1)
+    ECBase::ECString colorCurveName;  // +0x6B8 (0x0067AFD0 assigns it with ECString::operator= 0x004C2AB0)
     int unk6D4;
     ECBase::ECDynArray<PooledVfx> pooledVfx;  // +0x6D8
     // static_assert(sizeof(CCArea) == 0x6E8);  // structs.csv
@@ -252,9 +308,12 @@ public:
 
 typedef char CCArea_reverbStack_at_0x12C[offsetof(CCArea, reverbStack) == 0x12C ? 1 : -1];
 typedef char CCArea_tag_at_0x180[offsetof(CCArea, tag) == 0x180 ? 1 : -1];
+typedef char CCArea_creaturePools_at_0x1D0[offsetof(CCArea, creaturePools) == 0x1D0 ? 1 : -1];
+typedef char CCArea_teamMaps_at_0x218[offsetof(CCArea, teamMaps) == 0x218 ? 1 : -1];
 typedef char CCArea_loadedFromSave_at_0x234[offsetof(CCArea, loadedFromSave) == 0x234 ? 1 : -1];
 typedef char CCArea_waitingPlaceables_at_0x240[offsetof(CCArea, waitingPlaceables) == 0x240 ? 1 : -1];
 typedef char CCArea_waitingCreatures_at_0x250[offsetof(CCArea, waitingCreatures) == 0x250 ? 1 : -1];
+typedef char CCArea_isCurrent_at_0x334[offsetof(CCArea, isCurrent) == 0x334 ? 1 : -1];
 typedef char CCArea_reverbTriggerIds_at_0x348[offsetof(CCArea, reverbTriggerIds) == 0x348 ? 1 : -1];
 typedef char CCArea_volumeTriggerIds_at_0x358[offsetof(CCArea, volumeTriggerIds) == 0x358 ? 1 : -1];
 typedef char CCArea_unk368_at_0x368[offsetof(CCArea, unk368) == 0x368 ? 1 : -1];
@@ -283,6 +342,7 @@ typedef char CCArea_minimapTop_at_0x52C[offsetof(CCArea, minimapTop) == 0x52C ? 
 typedef char CCArea_minimapRight_at_0x53C[offsetof(CCArea, minimapRight) == 0x53C ? 1 : -1];
 typedef char CCArea_minimapWidth_at_0x54C[offsetof(CCArea, minimapWidth) == 0x54C ? 1 : -1];
 typedef char CCArea_minimapHeight_at_0x55C[offsetof(CCArea, minimapHeight) == 0x55C ? 1 : -1];
+typedef char CCArea_minimapTexture_at_0x56C[offsetof(CCArea, minimapTexture) == 0x56C ? 1 : -1];
 typedef char CCArea_minimapScale_at_0x574[offsetof(CCArea, minimapScale) == 0x574 ? 1 : -1];
 typedef char CCArea_mapPixelsX_at_0x578[offsetof(CCArea, mapPixelsX) == 0x578 ? 1 : -1];
 typedef char CCArea_mapPixelsY_at_0x57C[offsetof(CCArea, mapPixelsY) == 0x57C ? 1 : -1];
@@ -290,8 +350,7 @@ typedef char CCArea_creatureTree_at_0x584[offsetof(CCArea, creatureTree) == 0x58
 typedef char CCArea_treeLeavesByY_at_0x588[offsetof(CCArea, treeLeavesByY) == 0x588 ? 1 : -1];
 typedef char CCArea_treeLeavesByX_at_0x598[offsetof(CCArea, treeLeavesByX) == 0x598 ? 1 : -1];
 typedef char CCArea_queryResult_at_0x5A8[offsetof(CCArea, queryResult) == 0x5A8 ? 1 : -1];
-typedef char CCArea_leafPool_at_0x5B8[offsetof(CCArea, leafPool) == 0x5B8 ? 1 : -1];
-typedef char CCArea_branchPool_at_0x5C8[offsetof(CCArea, branchPool) == 0x5C8 ? 1 : -1];
+typedef char CCArea_nodePools_at_0x5B8[offsetof(CCArea, nodePools) == 0x5B8 ? 1 : -1];
 typedef char CCArea_treeNodesUsed_at_0x5D8[offsetof(CCArea, treeNodesUsed) == 0x5D8 ? 1 : -1];
 typedef char CCArea_frameEffects_at_0x5F4[offsetof(CCArea, frameEffects) == 0x5F4 ? 1 : -1];
 typedef char CCArea_ownedObjects_at_0x5F8[offsetof(CCArea, ownedObjects) == 0x5F8 ? 1 : -1];
@@ -300,6 +359,7 @@ typedef char CCArea_lastPartyRooms_at_0x60C[offsetof(CCArea, lastPartyRooms) == 
 typedef char CCArea_partyRooms_at_0x61C[offsetof(CCArea, partyRooms) == 0x61C ? 1 : -1];
 typedef char CCArea_scene_at_0x62C[offsetof(CCArea, scene) == 0x62C ? 1 : -1];
 typedef char CCArea_physicsTriggerReport_at_0x630[offsetof(CCArea, physicsTriggerReport) == 0x630 ? 1 : -1];
+typedef char CCArea_doorsBetweenRooms_at_0x634[offsetof(CCArea, doorsBetweenRooms) == 0x634 ? 1 : -1];
 typedef char CCArea_chunkManager_658_at_0x658[offsetof(CCArea, chunkManager_658) == 0x658 ? 1 : -1];
 typedef char CCArea_effectList_at_0x65C[offsetof(CCArea, effectList) == 0x65C ? 1 : -1];
 typedef char CCArea_staticObjectIds_at_0x670[offsetof(CCArea, staticObjectIds) == 0x670 ? 1 : -1];

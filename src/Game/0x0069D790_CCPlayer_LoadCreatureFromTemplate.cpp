@@ -17,7 +17,7 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(void* templateName, CCCreature* 
     {
         reader = new CExoGFF(templateName, 0x7eb);
         if (reader != 0) {
-            if (reader->field5c != 0) {
+            if (reader->unk5C != 0) {
 
                 reader->GetRootStruct(&root);
                 int loaded = cr->Load(reader, &root, (Gff4::BlockRef *)(gffStruct), flag);

@@ -1,37 +1,30 @@
 #pragma once
-#include <xmmintrin.h>
-#include <math.h>
-#include <new>
-#include <xstring>
-namespace Physics { class PhysicsScene; }
+// GraphicsStructures::PhysicsSpriteParticle: a SpriteParticle (0x80 bytes) driven by a Physics::PhysicsParticleActor.
+// 0x90 bytes: Array<PhysicsSpriteParticle>::operator[] 0x005502C0 strides 0x90. The constructor 0x00553F40 zeroes
+// +0x80 and +0x84; CreatePhysicsActor 0x00554080 stores its scene argument at +0x84 and the new actor at +0x80;
+// RemoveParticleSwapLast 0x005521E0 clears both on the moved-from particle.
+// The emitter it belongs to is GraphicsStructures/ObjectNodeEmitterSprite.h / ObjectNodeEmitterSpriteLinked.h.
+#include "GraphicsStructures/SpriteParticle.h"
 
-
-namespace Physics {
-class RigidBodyPrototype;
-class PhysicsParticleActor {
-public:
-    virtual void Slot0(); virtual void Slot1(); virtual void Slot2(void*); virtual void Slot3(); virtual void Slot4(); virtual void Slot5(); virtual void Slot6(); virtual void Slot7(); virtual void Slot8(void*, int);
-    PhysicsParticleActor(PhysicsScene*); void Create(const __m128&, const __m128&, float, RigidBodyPrototype&, void*, int);
-    void* GetDword_0x14(); void ClearEmitter(); void SetSphereRadius(float);
-    char pad4[0x14];
-};
-}
+namespace Physics { class PhysicsParticleActor; class PhysicsScene; }
 namespace GraphicsStructures {
-class ObjectNodeEmitterBlueprint { public: char pad0[0x20c]; unsigned char splats; };
-class ObjectNodeEmitter { public:
-    __forceinline const ObjectNodeEmitterBlueprint& GetBlueprint() const { return *emitterBlueprint; }
-    const std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >& GetPhysicsMaterial() const;
-    char pad0[0x310]; ObjectNodeEmitterBlueprint* emitterBlueprint; char pad314[0x358-0x314]; float gravity;
-};
-class SpriteParticle { public:
-    SpriteParticle(); ~SpriteParticle();
-    // The vectors are __m128: 16-aligned (movaps) and trivially copyable (RemoveParticleSwapLast 0x005521E0 copies a
-    // particle, 0x90 bytes, with rep movsd), element access by index.
-    __m128 pos; __m128 velocity; char pad20[0x20]; __m128 A; __m128 B; __m128 rot; char pad70[5]; unsigned char flag75; char pad76[0xA];
-};
-class PhysicsSpriteParticle : public SpriteParticle { public:
-    PhysicsSpriteParticle(); ~PhysicsSpriteParticle(); void ReleasePhysicsActor(); void SetActorRadius(float); void RebindActorUserData(); void* CopyActorFrom(void*);
-    void CreatePhysicsActor(Physics::PhysicsScene*, ObjectNodeEmitter*); void UpdateFromPhysics(void*, void*, float); void OnContact(void*, void*);
-    Physics::PhysicsParticleActor* actor; Physics::PhysicsScene* physicsScene;
+class ObjectNodeEmitter;
+class EmitterParameters;
+
+class PhysicsSpriteParticle : public SpriteParticle {
+public:
+    PhysicsSpriteParticle();   // 0x00553F40
+    ~PhysicsSpriteParticle();  // 0x00553FF0
+    void ReleasePhysicsActor();                                                      // 0x00553F60
+    void SetActorRadius(float radius);                                               // 0x00553FB0
+    void RebindActorUserData();                                                      // 0x00553FD0
+    PhysicsSpriteParticle* CopyActorFrom(const PhysicsSpriteParticle* other);        // 0x00554050
+    void CreatePhysicsActor(Physics::PhysicsScene* scene, ObjectNodeEmitter* emitter);  // 0x00554080
+    void UpdateFromPhysics(void* updateContext, EmitterParameters* params, float dt);   // 0x00554220
+    void OnContact(void* contactPoint, void* contactNormal);                         // 0x00554280
+
+    Physics::PhysicsParticleActor* actor;  // +0x80
+    Physics::PhysicsScene* physicsScene;   // +0x84
 };
 }
+typedef char PhysicsSpriteParticle_size_0x90[sizeof(GraphicsStructures::PhysicsSpriteParticle) == 0x90 ? 1 : -1];

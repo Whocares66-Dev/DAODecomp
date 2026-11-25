@@ -1,4 +1,3 @@
-#include <windows.h>
 #include "EnableObjectGlowMessage.h"  // verified class header (tools/adopt.py)
 // Supplement the verified string's missing literal-constructor declaration,
 // without changing its fields or layout.

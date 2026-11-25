@@ -130,8 +130,18 @@ public:
     void PushFilterOps(int a, int b, int c);  // 0x0082A150
     void PopFilter();  // 0x0082C930
     void PopFilterOps();  // 0x008248A0
+    // 0x00821520 (library name; ret 8, this unread: PushFilter 0x0082D900 and PopFilter 0x0082C930 call it with ecx =
+    // this): the four words of both masks compared
+    bool GroupsMaskEquals(const NxGroupsMask& a, const NxGroupsMask& b);
     void MoveActorGlobalPose(NxActor* actor, const NxMat34& pose);  // 0x0082C480, ret 8
     void SetActorGlobalPose(NxActor* actor, const NxMat34& pose);  // 0x0082C580, ret 8
+    // 0x0082C680 / 0x0082C770 (library names, ret 8): a set from s_nxQuatVariableSetPool / s_nxVec3VariableSetPool
+    // filled under the mutex, applied now, or queued in variableSets while results are pending
+    void SetActorGlobalOrientation(NxActor* actor, const NxQuat& orientation);
+    void SetActorGlobalPosition(NxActor* actor, const NxVec3& position);
+    // 0x0082C2F0 (library name): under the mutex and PhysicsManager's lock, the queued releases, then each set in
+    // variableSets applied (slot 1) and released (ReleaseVariableSet), then variableSets cleared
+    void FlushDeferred();
     void ReleaseNxActor(NxActor* actor);  // 0x00823D20
     void ReleaseSdkResource(NxTriangleMesh* mesh);  // 0x00823DA0
     void ReleaseStaticActors();  // 0x008245E0

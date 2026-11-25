@@ -1,10 +1,5 @@
-#include "SmartData/Attribute.h"
-#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
-
-
-class CCParty;
-
-
+#include "CCCreature.h"
+#include "CCParty.h"
 
 extern unsigned int g_inventoryFlags;
 
@@ -22,32 +17,18 @@ public:
     }
 };
 
-class CCParty {
-public:
-    int IsInParty(unsigned int id);
-};
-
-class CCCreature {
-public:
-    int pad0[0x440 / 4];
-    CCParty* GetParty();
-    void OnItemRemoved(void* item);
-};
-
 // FUNCTION: 0x006A2FA0
 void CCCreature::OnItemRemoved(void* item)
 {
-    CCCreature* creature = (CCCreature*)((char*)this - 0x440);
-    if (creature->GetParty() != 0)
+    if (GetParty() != 0)
     {
-        SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this - 0x43c);
-        unsigned int id = attr->Get();
-        if (!creature->GetParty()->IsInParty(id))
+        unsigned int id = CGameObject_data.Get();
+        if (!GetParty()->IsInParty(id))
         {
             InventoryFlagScope scope(2);
-            ((ItemPossessor*)this)->ItemPossessor::OnItemRemoved(item);
+            ItemPossessor::OnItemRemoved(item);
             return;
         }
     }
-    ((ItemPossessor*)this)->ItemPossessor::OnItemRemoved(item);
+    ItemPossessor::OnItemRemoved(item);
 }

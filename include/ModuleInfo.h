@@ -15,11 +15,12 @@ public:
     // virtual ~ModuleInfo();  // override slot 2 of the table at +8, 0x005D6F80 (not declared: secondary table)
     // virtual ~ModuleInfo();  // override slot 1 of the table at +28, 0x005D6F60 (not declared: secondary table)
     // virtual ~ModuleInfo();  // override slot 0 of the table at +32, 0x005D6F70 (not declared: secondary table)
-    ModuleInfo(void* name, void* displayName, void* description);  // 0x005D6D90
+    // Each argument goes straight to Attribute<ECString>::Attribute(const ECString&) 0x00403280.
+    ModuleInfo(const ECBase::ECString& name, const ECBase::ECString& displayName, const ECBase::ECString& description);  // 0x005D6D90
 
     // ~ModuleInfo 0x005D6F90 destroys three Attribute<ECString> (0x00403310) at +0xA8, +0x80, +0x58: the whole 0xD0.
-    SmartData::Attribute<ECBase::ECString> a58;  // +0x58
-    SmartData::Attribute<ECBase::ECString> a80;  // +0x80
-    SmartData::Attribute<ECBase::ECString> aA8;  // +0xA8
+    SmartData::Attribute<ECBase::ECString> name;  // +0x58 registered as "Name" by 0x005D6D90
+    SmartData::Attribute<ECBase::ECString> displayName;  // +0x80 "DisplayName"
+    SmartData::Attribute<ECBase::ECString> description;  // +0xA8 "Description"
 };
 typedef char ModuleInfo_size[sizeof(ModuleInfo) == 0xD0 ? 1 : -1];

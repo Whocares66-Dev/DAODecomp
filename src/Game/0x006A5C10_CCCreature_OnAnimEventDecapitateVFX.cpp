@@ -1,28 +1,16 @@
-#include "SmartData/Attribute.h"
+#include "CCCreature.h"
+#include "LoadVFXTask.h"
 #include "Stub.h"
 
-class VfxManager {
-public:
-    static VfxManager* Get();
-    int Place(void* a, int id, int b, int c, int d, int e);
-};
-
+// VfxManager::Place's parameter block (no header yet; its destructor is 0x007E9840, unnamed upstream)
 class VfxParams {
 public:
     int type;
-    void* attr;
+    unsigned int objectId;
     float scale;
     int zero;
     VfxParams() : scale(1.0f), zero(0) {}
     ~VfxParams() { ((Stub*)this)->FreeBuffer_0xC(); }
-};
-
-class CCCreature {
-public:
-    int unk0;
-    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;   // 0x04
-    bool CanBleed();
-    bool OnAnimEventDecapitateVFX(void* event);
 };
 
 // FUNCTION: 0x006A5C10
@@ -32,7 +20,7 @@ bool CCCreature::OnAnimEventDecapitateVFX(void* event)
     {
         VfxParams p;
         p.type = 0x402;
-        p.attr = attr4.Get();
+        p.objectId = CGameObject_data.Get();
         int r = VfxManager::Get()->Place(&p, -1, 0, 0, 0, 0);
         return r != -1;
     }

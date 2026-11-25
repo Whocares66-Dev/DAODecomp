@@ -1,10 +1,6 @@
 #pragma once
 
-class IKDNode {
-public:
-    virtual ~IKDNode();
-    virtual void vf04();
-};
+#include "IKDNode.h"
 
 class KDCreatureNode : public IKDNode {
 public:

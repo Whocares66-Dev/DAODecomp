@@ -2341,8 +2341,9 @@ class GFxEditTextCharacter : public GASTextField
     {
 
         GFxMovieRoot* rootVar = GetMovieRoot();
-        int xVar, yVar, buttonsVar;
-        rootVar->GetMouseState(&xVar, &yVar, &buttonsVar);
+        Float xVar, yVar;
+        UInt buttonsVar;
+        rootVar->GetMouseState(0, &xVar, &yVar, &buttonsVar);
 
         Matrix mVar = GetWorldMatrix();
         GPointF aVar(PixelsToTwips(Float(xVar)), PixelsToTwips(Float(yVar)));
@@ -2359,7 +2360,7 @@ class GFxEditTextCharacter : public GASTextField
         GFxMovieRoot* rootVar = GetMovieRoot();
         if (!rootVar)
         return;
-        if (rootVar->MouseButtonState.TopmostEntity == this ||
+        if (rootVar->MouseState[idArg.MouseIndex].TopmostEntity == this ||
         (pDocument->HasEditorKit() && pDocument->GetEditorKit()->IsMouseCaptured()))
         {
             if (!GetVisible())
@@ -2371,8 +2372,9 @@ class GFxEditTextCharacter : public GASTextField
                     if (pDocument->HasEditorKit())
                     {
 
-                        int xVar, yVar, buttonsVar;
-                        rootVar->GetMouseState(&xVar, &yVar, &buttonsVar);
+                        Float xVar, yVar;
+                        UInt buttonsVar;
+                        rootVar->GetMouseState(idArg.MouseIndex, &xVar, &yVar, &buttonsVar);
 
                         Matrix mVar = GetWorldMatrix();
                         GPointF aVar(GFC_PIXELS_TO_TWIPS(xVar), GFC_PIXELS_TO_TWIPS(yVar));
@@ -2388,8 +2390,9 @@ class GFxEditTextCharacter : public GASTextField
                     if (pDocument->HasEditorKit())
                     {
 
-                        int xVar, yVar, buttonsVar;
-                        rootVar->GetMouseState(&xVar, &yVar, &buttonsVar);
+                        Float xVar, yVar;
+                        UInt buttonsVar;
+                        rootVar->GetMouseState(idArg.MouseIndex, &xVar, &yVar, &buttonsVar);
 
                         Matrix mVar = GetWorldMatrix();
                         GPointF aVar(GFC_PIXELS_TO_TWIPS(xVar), GFC_PIXELS_TO_TWIPS(yVar));
@@ -2405,8 +2408,9 @@ class GFxEditTextCharacter : public GASTextField
                     if (pDocument->HasEditorKit())
                     {
 
-                        int xVar, yVar, buttonsVar;
-                        rootVar->GetMouseState(&xVar, &yVar, &buttonsVar);
+                        Float xVar, yVar;
+                        UInt buttonsVar;
+                        rootVar->GetMouseState(idArg.MouseIndex, &xVar, &yVar, &buttonsVar);
 
                         Matrix mVar = GetWorldMatrix();
                         GPointF aVar(GFC_PIXELS_TO_TWIPS(xVar), GFC_PIXELS_TO_TWIPS(yVar));
@@ -2418,12 +2422,12 @@ class GFxEditTextCharacter : public GASTextField
                     if (IsHtml() && pDocument->MayHaveUrl())
                     {
                         SetHandCursor(IsUrlUnderMouseCursor());
-                        GASMouseCtorFunction::SetCursorType(rootVar, GetCursorType());
+                        GASMouseCtorFunction::SetCursorType(rootVar, idArg.MouseIndex, GetCursorType());
                     }
                     else if (IsHandCursor())
                     {
                         ClearHandCursor();
-                        GASMouseCtorFunction::SetCursorType(rootVar, GetCursorType());
+                        GASMouseCtorFunction::SetCursorType(rootVar, idArg.MouseIndex, GetCursorType());
                     }
                 }
                 break;
@@ -4547,3 +4551,5 @@ GFxTextKeyMap* GFxTextKeyMap::InitMacKeyMap()
 {
     return InitWindowsKeyMap();
 }
+
+// FUNCTION: 0x0092C050 GFxEditTextCharacter::GetBounds

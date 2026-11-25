@@ -17,6 +17,7 @@
 #endif
 
 namespace Graphics { class IBaseObject; }
+namespace ECBase { class ECString; }
 
 namespace GraphicsStructures {
 class Mesh;
@@ -39,12 +40,12 @@ public:
     virtual void RegisterObject(void* object);         // slot 8, 0x00578700: under the mutex, push_back on +0x78
     virtual void UnregisterObject(void* object);       // slot 9, 0x00575250: under the mutex, RemoveValue on +0x78
     virtual void* FindByName(void* name);              // slot 10, 0x005738F0: walks +0x78 comparing names with EqualsNoCase
-    virtual void* CreateMergeObject(void* a, void* b, int c, int d, int e);  // slot 11, 0x005771B0 (ret 0x14)
+    virtual void* CreateMergeObject(void* a, const ECBase::ECString& name, int c, int d, int e);  // slot 11, 0x005771B0 (ret 0x14): the second argument is read as a string (ConstructMergeObjectTask::Reset); GUI::ComposeMorphTask::ReloadPartModel 0x00800749 passes an ECString built from L"" (0x004C2480) and destroyed after the call (0x004C0DB0)
     virtual void* CreateMergeObjectDirect(void* partNames, void* objectName, int a3, int pool, int w1, int w2, int w3);  // slot 12, 0x0057B5A0 (ret 0x1C)
     virtual void* CreateMergeObjectWithMorph(void* name, int a, int b, int c, int d);  // slot 13, 0x00575170 (ret 0x14)
     virtual void ApplyLightmapToExistingModel(void* object, void* block, int a3, int pool);  // slot 14, 0x00573880 (ret 0x10)
     virtual void* GetMorph(void* out, void* name);     // slot 15, 0x00579A30 (ret 8): a morph by name through slot 36
-    virtual unsigned char AddObjectMorphTargets(void* object8, void* preset, int flag);  // slot 16, 0x0057AFB0 (ret 0xC)
+    virtual unsigned char AddObjectMorphTargets(void* object8, const ECBase::ECString& name, void* preset);  // slot 16, 0x0057AFB0 (ret 0xC): passes name and preset on to the object's IBaseObject slot 52 AddMorphTargets (0x0057B010-0x0057B024); ComposeMorphTask::Execute 0x00802F6E pushes &headPreset, the address of WideStringStream::str's ECString, object+8
     virtual unsigned char ExportObjectMorphXml(void* object8, void* name, void* arg);    // slot 17, 0x0057A0A0 (ret 0xC)
     virtual unsigned char ExportObjectMorph(void* object8, void* name, int a, int b, int c);  // slot 18, 0x0057A180 (ret 0x14)
     virtual bool FindObjectsByModelName(void* name, void* outVector);  // slot 19, 0x00578780 (ret 8)

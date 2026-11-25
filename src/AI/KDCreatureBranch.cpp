@@ -1,8 +1,5 @@
 #include "../../include/KDCreatureBranch.h"
-// Both headers declare IKDNode. Keep the branch's base name for its RTTI.
-#define IKDNode KDCreatureNodeHeaderBase
 #include "KDCreatureNode.h"  // verified class header (tools/adopt.py)
-#undef IKDNode
 
 typedef int (__thiscall *NodeKindQuery)(void*);
 

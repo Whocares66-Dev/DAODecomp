@@ -390,7 +390,20 @@ class GFxMovieView : public GFxMovie, public GFxSharedState
     virtual void SetViewAlignment(AlignType) = 0;
     virtual AlignType GetViewAlignment() const = 0;
 
+    // The slots below are GFxMovieRoot::vftable 0x00B4CA6C +0x68..+0xC4 (slots 26..49): GetVisibleFrameRect 0x0095B0E0,
+    // GetSafeRect 0x0095B140 (copies the rect at +0x98), SetSafeRect 0x0095B170, Restart 0x0095B200, Advance 0x00959590,
+    // Display 0x009525C0, SetBackgroundColor 0x0095B020, SetBackgroundAlpha 0x0095B1C0, GetBackgroundAlpha 0x0095B030,
+    // SetNoInvisibleAdvanceFlag 0x0095B080 (stores its bool at +0x9CB), ClearNoInvisibleAdvanceFlag 0x0095B090 (calls the
+    // slot before with false), IsNoInvisibleAdvanceFlagSet 0x0095B0A0, HandleEvent 0x009503F0, GetMouseState 0x009507D0
+    // (mouse index, x, y, buttons; ret 0x10), NotifyMouseState 0x009506F0 (float x, float y, buttons, mouse index; ret
+    // 0x10), HitTest 0x00950870 (float x, float y, type), SetExternalInterfaceRetVal 0x0094EA90, GetUserData 0x0095B050,
+    // SetUserData 0x0095B060, AttachDisplayCallback 0x0094D680, IsMovieFocused 0x0095B070, GetDirtyFlag 0x0094D930,
+    // SetMouseCursorCount 0x0095AFC0 (clamps to 4, stores +0x9B8), GetMouseCursorCount 0x0095AFE0. No slot for an
+    // EnableMouseSupport.
     virtual GRectF GetVisibleFrameRect() const = 0;
+
+    virtual GRectF GetSafeRect() const = 0;
+    virtual void SetSafeRect(const GRectF& rect) = 0;
 
     virtual void Restart() = 0;
 
@@ -403,6 +416,10 @@ class GFxMovieView : public GFxMovie, public GFxSharedState
     virtual void SetBackgroundAlpha(Float alpha) = 0;
     virtual Float GetBackgroundAlpha() const = 0;
 
+    virtual void SetNoInvisibleAdvanceFlag(bool f) = 0;
+    virtual void ClearNoInvisibleAdvanceFlag() = 0;
+    virtual bool IsNoInvisibleAdvanceFlagSet() const = 0;
+
     enum HE_ReturnValueType
     {
         HE_NotHandled = 0,
@@ -412,7 +429,9 @@ class GFxMovieView : public GFxMovie, public GFxSharedState
     };
     virtual UInt HandleEvent(const GFxEvent &event) = 0;
 
-    virtual void NotifyMouseState(int x, int y, int buttons) = 0;
+    virtual void GetMouseState(UInt mouseIndex, Float* x, Float* y, UInt* buttons) = 0;
+
+    virtual void NotifyMouseState(Float x, Float y, UInt buttons, UInt mouseIndex = 0) = 0;
 
     enum HitTestType
     {
@@ -422,9 +441,7 @@ class GFxMovieView : public GFxMovie, public GFxSharedState
         HitTest_ShapesNoInvisible = 3
     };
 
-    virtual bool HitTest(int x, int y, HitTestType testCond = HitTest_Shapes) = 0;
-
-    virtual bool EnableMouseSupport(bool mouseEnabled) = 0;
+    virtual bool HitTest(Float x, Float y, HitTestType testCond = HitTest_Shapes) = 0;
 
     virtual void SetExternalInterfaceRetVal(const GFxValue&) = 0;
 
@@ -437,6 +454,9 @@ class GFxMovieView : public GFxMovie, public GFxSharedState
     virtual bool IsMovieFocused() const = 0;
 
     virtual bool GetDirtyFlag(bool doReset = true) = 0;
+
+    virtual void SetMouseCursorCount(UInt n) = 0;
+    virtual UInt GetMouseCursorCount() const = 0;
 };
 
 #endif

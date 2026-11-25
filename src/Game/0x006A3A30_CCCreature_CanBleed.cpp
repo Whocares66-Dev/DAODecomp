@@ -1,23 +1,11 @@
 // Candidate for 0x006A3A30 CCCreature::CanBleed.
 
+#include "CCCreature.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
-
-
-
-
-
 
 extern CRules* g_rules;
 
 #include "CAppearance.h"
-
-
-class CCCreature {
-public:
-    int pad0[0x7B0 / 4];
-    CAppearance* appearance;  // +0x7B0
-    bool CanBleed();
-};
 
 // FUNCTION: 0x006A3A30
 bool CCCreature::CanBleed()

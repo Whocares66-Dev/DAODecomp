@@ -58,7 +58,7 @@ public:
     virtual void SetCurrentHealth(int value, int flag);                  // slot 73, 0x0074E8E0
     virtual int GetMaxHealth();                                          // slot 74, 0x00750F60
     virtual void SetMaxHealth(int value);                                // slot 75, 0x00750F70
-    virtual void ForScript_SetLocName(void* locName);                    // slot 76, 0x0074CFC0
+    virtual void ForScript_SetLocName(const LocString& locName);                    // slot 76, 0x0074CFC0
     virtual void SetShownInRoom(unsigned char on);                       // slot 77, 0x0074BDC0
     virtual void SetActive(unsigned char active);                        // slot 80, 0x0074F200
     virtual void UpdateAILevel();                                        // slot 85, 0x0074D840
@@ -70,7 +70,7 @@ public:
     virtual bool CanGlow();                                              // slot 103, 0x0074BCF0
     virtual bool IsWithinCameraRange();                                  // slot 104, 0x0074CA20
     virtual bool IsRoomInView();                                         // slot 105, 0x0074CA70
-    virtual void UpdateInteractionMarker(bool force, int unused);        // slot 106, 0x0074CA80
+    virtual void UpdateInteractionMarker(bool force, bool highlightHeld);  // slot 106, 0x0074CA80 (a bool: CCObject::SetVisible 0x0069AAA7 pushes a byte unextended)
     virtual float GetHeight(int a);                                      // slot 108, 0x00750F80
     virtual void SetGlow(int param_1);                                   // slot 110, 0x0074BD00
     // the message-receiver slots (table +0x18)

@@ -1,40 +1,16 @@
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#include <vector>
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
+
 namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    int unk00;
-    int unk04;
-    int unk08;
-    void* Set(void* value);
-};
-
-template <class T>
-void ArrayFromText(void* text, void* dst);
+// no header declares it: the text parser of array attributes, one instantiation per array type (cdecl)
+template <class T> void ArrayFromText(void* text, T& values);
 }
-
-namespace ECBase {
-template <class T>
-class ECDynArray : public std::vector<T> {
-public:
-    ECDynArray(unsigned int count);
-    void* operator=(const ECDynArray& other);
-};
-}
-
-typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> AttrT;
-
-template <>
-std::vector<AttrT>::~vector();
+// out of line in the exe (0x005E3560): declared only, so the element needs no default constructor here
+template <> ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >::ECDynArray(unsigned int count);
 
 // FUNCTION: 0x005E3C10
 template <>
-void SmartData::ArrayFromText<ECBase::ECDynArray<AttrT> >(void* text, void* dst)
+void SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >(void* text, ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >& values)
 {
-    ((ECBase::ECDynArray<AttrT>*)dst)->operator=(ECBase::ECDynArray<AttrT>(0));
+    values = ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >(0);
 }

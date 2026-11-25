@@ -59,7 +59,7 @@ public:
     int GetFieldType(void* structRef, unsigned int label, int index);  // 0x00A36CB0
     int GetList(void* outList, unsigned int* structHandle, char* label);  // 0x00A36CF0
     unsigned int GetListCount(void* volatile list);  // 0x00A36D70
-    int GetListElement(unsigned int* outStruct, unsigned int* list, unsigned int index);  // 0x00A36DC0
+    int GetListElement(unsigned int* outStruct, void* list, unsigned int index);  // 0x00A36DC0 (ghidra_fixes: void* list, the object GetList fills)
     void* GetListIndicesPtr(void* fieldEntry, int* bytesLeft);  // 0x00A36240
     int GetRootStruct(unsigned int* structHandle);  // 0x00A361B0
     int GetStruct(int* outStruct, unsigned int* structHandle, char* label);  // 0x00A36E40

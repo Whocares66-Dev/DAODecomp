@@ -16,7 +16,7 @@ struct WStringStub {
 // FUNCTION: 0x005470E0
 bool GraphicsStructures::Object::SetAnimationNodeWeightEased(const void* treeName, const void* nodeName, float weight, float second)
 {
-    Animation::ModelAnimationTree* tree = (Animation::ModelAnimationTree*)FindAnimationTree((ECBase::ECString *)(treeName));
+    Animation::ModelAnimationTree* tree = (Animation::ModelAnimationTree*)FindAnimationTree(*(const ECBase::ECString*)treeName);
     if (tree != 0) {
         const WStringStub* s = (const WStringStub*)nodeName;
         const void* name;

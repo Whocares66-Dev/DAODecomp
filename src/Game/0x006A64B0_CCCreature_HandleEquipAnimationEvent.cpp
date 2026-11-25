@@ -1,28 +1,12 @@
 // Candidate for 0x006A64B0 CCCreature::HandleEquipAnimationEvent. Check: python tools/daocheck.py <this file>
-
-class CAppearance;
-class AnimBaseWield;
-
+#include "CCCreature.h"
+#include "AnimBaseWield.h"
 #include "CRules.h"
+#include "CAppearance.h"
 
 extern CRules* g_rules;
 
-#include "CAppearance.h"
-
-
-bool AttachWeaponPart(AnimBaseWield* param_1, CAppearance* param_2, unsigned char param_3, unsigned char param_4);
-
-class CCCreature {
-public:
-    char pad0[0x154];
-    AnimBaseWield* unk154;      // 0x154
-    char pad1[0x7B0 - 0x158];
-    CAppearance* appearance;    // 0x7B0
-
-    void UpdateWeaponTrees(unsigned char isEquip, int eventId);
-    void SetSoundMaterials(bool keepFootstepAndSize);
-    void HandleEquipAnimationEvent(unsigned int eventId);
-};
+bool AttachWeaponPart(AnimBaseWield* param_1, CAppearance* param_2, unsigned char param_3, unsigned char param_4);  // 0x006A1350 (no header yet)
 
 // FUNCTION: 0x006A64B0
 void CCCreature::HandleEquipAnimationEvent(unsigned int eventId)
@@ -50,11 +34,8 @@ void CCCreature::HandleEquipAnimationEvent(unsigned int eventId)
                 value = (local_12 != 0) ? (unsigned char)a1 : (unsigned char)a2;
         }
     }
-    AttachWeaponPart(unk154, appearance, slot, value);
+    AttachWeaponPart(static_cast<AnimBaseWield*>(animBase), appearance, slot, value);
     value = (id == 3 || id == 4);
     UpdateWeaponTrees(value, id);
     SetSoundMaterials(true);
 }
-
-
-

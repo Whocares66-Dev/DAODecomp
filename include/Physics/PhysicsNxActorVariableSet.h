@@ -4,24 +4,29 @@
 // <NxMat34> 0x00B26FEC, <NxQuat> 0x00B2701C, <NxVec3> 0x00B2704C (11 slots each); sizeof is
 // 8 + sizeof(T) + 2 flag bytes, rounded to 4 (0x3C, 0x1C, 0x18), which VariableSetPool<T>::Grow multiplies by.
 // T must be complete where a set is instantiated (NxMat34.h / the PhysX types), not here.
+// RTTI of the three vftables: PhysicsNxActorVariableSet<T> : IPhysicsVariableSet (single inheritance).
+// Slots 2-10: 2 Stub::ReturnTrue 0x004137C0, 3 Stub::GetDword_0x4 0x00A222A0 (the actor; RemoveVariableSetsOfActor
+// 0x008246C0 compares it), 4 Stub::ReturnFalse, 5 Stub::ReturnZero (no cloth), then one ReturnTrue per type:
+// slot 6 for <NxVec3>, 7 for <NxQuat>, 8 for <NxMat34>, ReturnFalse in the others.
+#include "Physics/PhysicsNxClothVariableSet.h"
 class NxActor;
 
 namespace Physics {
 template<class T>
-class PhysicsNxActorVariableSet {
+class PhysicsNxActorVariableSet : public IPhysicsVariableSet {
 public:
     PhysicsNxActorVariableSet();  // 0x0082BFC0 for <NxQuat>; the other two are inlined into the pool's Acquire
     virtual ~PhysicsNxActorVariableSet();  // slot 0: <NxMat34> 0x008227B0 (scalar deleting)
     virtual void Apply();  // slot 1: <NxMat34> 0x00838C50, <NxQuat> 0x00838AD0, <NxVec3> 0x00838A60
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
+    virtual bool vf08();
+    virtual unsigned int vf0C();
+    virtual bool vf10();
+    virtual NxCloth* vf14();
+    virtual bool vf18();
+    virtual bool vf1C();
+    virtual bool vf20();
+    virtual bool vf24();
+    virtual bool vf28();
     void MuteErrors();    // <NxVec3> 0x008389A0, <NxQuat> 0x008389E0, <NxMat34> 0x00838A20
     void UnmuteErrors();  // <NxVec3> 0x008389C0, <NxQuat> 0x00838A00, <NxMat34> 0x00838A40
 

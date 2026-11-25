@@ -1,26 +1,10 @@
-namespace std {
-template <class T>
-class vector {
-public:
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
+class ModuleInfo;
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    void* operator=(std::vector<int>& other);
-};
-}
-
-namespace SmartData {
 // FUNCTION: 0x005DAE50
-void ArrayFromText(void* unused, void* array)
+template <>
+void SmartData::ArrayFromText<ECBase::ECDynArray<ModuleInfo*> >(void* text, ECBase::ECDynArray<ModuleInfo*>* array)
 {
-    ((ECBase::ECDynArray<unsigned char>*)array)->operator=(std::vector<int>(0));
-}
+    *array = ECBase::ECDynArray<ModuleInfo*>(0);
 }

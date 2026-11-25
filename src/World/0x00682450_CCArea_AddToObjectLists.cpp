@@ -1,40 +1,16 @@
-// Candidate for 0x00682450 CCArea::AddToObjectLists.
+#include "CCArea.h"
+#include "CCObject.h"
 
-struct CCObject {
-    int pad0[5];
-    unsigned char objectType;   // +0x14
-    int pad1[(0x120 - 0x18) / 4];
-    float x;                    // +0x120
-};
+// out of line (0x006F1340)
+namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
-void* __stdcall GetCCObjectById(unsigned int objectId);
-
-namespace ECBase {
-template<class T>
-class ECDynArray {
-public:
-    void InsertAt(T* value, unsigned int index);
-    void push_back(T* value);
-};
-}
-
-class CCArea {
-public:
-    int pad0[0x690 / 4];
-    ECBase::ECDynArray<void*> objectIds;
-
-    void AddToStaticObjectList(unsigned int id);
-    void AddToMobileObjectList(unsigned int objectId);
-    int FindObjectIndexByX(unsigned int* outIndex, float x);
-    void AddToObjectLists(unsigned int objectId);
-};
+CCObject* __stdcall GetCCObjectById(unsigned int objectId);  // 0x0067AE90: the game object's vftable slot 6 (as CCObject)
 
 // FUNCTION: 0x00682450
 void CCArea::AddToObjectLists(volatile unsigned int objectId)
 {
-    float x;
     unsigned int id = objectId;
-    CCObject* obj = (CCObject*)GetCCObjectById(id);
+    CCObject* obj = GetCCObjectById(id);
     if (obj != 0) {
         switch (obj->objectType) {
         case 6:
@@ -53,11 +29,13 @@ void CCArea::AddToObjectLists(volatile unsigned int objectId)
         default:
             break;
         }
-        x = obj->x;
-        if (FindObjectIndexByX((unsigned int*)&x, x) != 0) {
-            objectIds.InsertAt((void**)&objectId, *(unsigned int*)&x);
+        // one stack slot holds the x and then the index the search writes
+        union { float x; unsigned int index; } slot;
+        slot.x = obj->position.x;
+        if (FindObjectIndexByX(&slot.index, slot.x) != 0) {
+            objectIds.InsertAt(*(unsigned int*)&objectId, slot.index);
             return;
         }
-        objectIds.push_back((void**)&objectId);
+        objectIds.push_back(*(unsigned int*)&objectId);
     }
 }

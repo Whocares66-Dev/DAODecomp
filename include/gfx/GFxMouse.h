@@ -71,7 +71,8 @@ class GASMouseCtorFunction : public GASCFunctionObject, public GFxASMouseListene
     virtual bool GetMember(GASEnvironment *penv, const GASString& name, GASValue* val);
     virtual bool SetMember(GASEnvironment *penv, const GASString& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags());
 
-    static bool SetCursorType(GFxMovieRoot* proot, UInt cursorType);
+    // 0x009BF6E0, cdecl with three arguments: the mouse index goes to the cursor event's MouseIndex.
+    static bool SetCursorType(GFxMovieRoot* proot, UInt mouseIndex, UInt cursorType);
 };
 
 #endif

@@ -1,54 +1,28 @@
-#include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafePointer.h"
+#include "GraphicsStructures/Object.h"
+#include "Animation/AnimationTree.h"
+#include "Animation/ModelAnimationTree.h"
+
 // The exe pushes the tree through std::vector<unsigned int>::push_back out of line (0x0049D170).
-template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+template<> void std::vector<Animation::ModelAnimationTree*>::push_back(Animation::ModelAnimationTree* const&);
 
-namespace GraphicsStructures { class Object; }
-
-namespace Animation {
-class ModelAnimationTree {
-public:
-    int pad0;
-    GraphicsStructures::Object* owner;
-};
-
-
-}
-
-namespace Multithreading {
-}
-
-namespace GraphicsStructures {
-class Object {
-public:
-    virtual ~Object();
-    virtual void vfunction1();
-    virtual void GetAnimationTask();
-    virtual void UpdateAnimationNow();
-    virtual void FindNodeByName();
-    virtual Animation::ModelAnimationTree* FindAnimationTree(const ECBase::ECString& name);
-    virtual bool AddAnimationTree(Multithreading::SynchSafePointer<Animation::AnimationTree> animationTree);
-    __forceinline bool HasTree(const wchar_t* key) { return FindAnimationTree(key) != 0; }
-private:
-    int pad0[(0x17c - 4) / 4];
-    std::vector<unsigned int> animationTrees;
-};
+static __forceinline bool HasAnimationTree(GraphicsStructures::Object* object, const wchar_t* name)
+{
+    return object->FindAnimationTree(name) != 0;
 }
 
 // FUNCTION: 0x0054D230
 bool GraphicsStructures::Object::AddAnimationTree(Multithreading::SynchSafePointer<Animation::AnimationTree> animationTree)
 {
-    if (animationTree.target == 0) {
+    if (!animationTree.IsValid()) {
         return false;
     }
-    Animation::AnimationTree* factory = (Animation::AnimationTree*)animationTree.Get();
-    bool exists = HasTree((const wchar_t*)factory->unk14);
+    Animation::AnimationTree* factory = animationTree.Get();
+    bool exists = HasAnimationTree(this, (const wchar_t*)factory->unk14);
     if (!exists) {
         Animation::ModelAnimationTree* tree = (Animation::ModelAnimationTree*)factory->CreateInstance();
-        tree->owner = this;
-        unsigned int handle = (unsigned int)tree;
-        animationTrees.push_back(handle);
+        tree->model = (int)this;
+        Animation::ModelAnimationTree* added = tree;
+        animationTrees.push_back(added);
     }
     return true;
 }
-

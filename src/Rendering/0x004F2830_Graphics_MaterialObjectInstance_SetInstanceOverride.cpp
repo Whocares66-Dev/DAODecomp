@@ -1,26 +1,17 @@
-namespace Graphics {
-    struct Override {
-        void* material;
-        int clearAfterRender;
-    };
-    class MaterialObjectInstance {
-    public:
-        int pad0[0x44 / 4];
-        Override ov;
-        void SetInstanceOverride(void* instance, int clearAfterRender);
-    };
-}
+#include "Graphics/MaterialObjectInstance.h"
 
 // FUNCTION: 0x004F2830
 void Graphics::MaterialObjectInstance::SetInstanceOverride(void* instance, int clearAfterRender)
 {
-    Override o;
+    MaterialObjectInstance* p;
+    int c;
     if (instance == 0) {
-        o.clearAfterRender = 0;
-        o.material = instance;
+        c = 0;
+        p = (MaterialObjectInstance*)instance;
     } else {
-        o.clearAfterRender = clearAfterRender;
-        o.material = instance;
+        c = clearAfterRender;
+        p = (MaterialObjectInstance*)instance;
     }
-    ov = o;
+    unk48 = c;
+    inst44 = p;
 }

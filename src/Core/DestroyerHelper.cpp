@@ -1,4 +1,5 @@
 #include "../../include/Destroyer/DestroyerHelper.h"
+#include "AbilityInstance.h"
 
 // From src/Core/0x0062A100_Destroyer_DestroyerHelper_Destroy.cpp
 namespace Destroyer {

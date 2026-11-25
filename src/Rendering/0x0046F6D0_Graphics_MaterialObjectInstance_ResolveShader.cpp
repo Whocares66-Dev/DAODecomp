@@ -14,6 +14,6 @@ void* Graphics::MaterialObjectInstance::ResolveShader()
 {
  MaterialObjectInstance* p = this;
  while (AdvanceShaderInstance(p)) {}
- if (p->sem3c) return (void*)p->sem3c->GetTechnique();
+ if (p->semanticOverride.first) return (void*)p->semanticOverride.first->GetTechnique();
  return (void*)p->semantic->GetTechnique();
 }

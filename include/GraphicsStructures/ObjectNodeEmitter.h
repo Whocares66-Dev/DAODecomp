@@ -20,7 +20,18 @@ class ObjectNodeEmitterBlueprint;
 class EmitterRenderData;
 class SplatObject;
 class Object;
-struct EmitterAttachmentShape { float v[3]; };
+class SpriteParticle;
+// One physics shape the emitter spawns on (12 bytes): BindToPhysicsShapes 0x005420F0 grows shapes by one through
+// ResizeZeroFilled 0x00541AA0 (pad value: dword 0 at +0, fldz at +4, bytes 0 at +8 and +9), then stores the actor at
+// +0, 0 at +4 and its two bool arguments at +8 and +9. The pad value is built member by member (the bytes past +9 are
+// left as they were), so the struct has a constructor; a value-initialized aggregate zeroes all 12 bytes.
+struct EmitterAttachmentShape {
+    EmitterAttachmentShape() : actor(0), unk4(0.0f), spawnOnSurface(false), useNormalForVelocity(false) {}
+    void* actor;                 // +0x0
+    float unk4;                  // +0x4
+    bool spawnOnSurface;         // +0x8
+    bool useNormalForVelocity;   // +0x9
+};
 }
 template<> ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray(unsigned int);  // 0x00541A10
 template<> __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();  // 0x0046C760
@@ -42,7 +53,7 @@ public:
     virtual void RegisterPhysics(void* physicsWorld) = 0;               // 35
     virtual void UnregisterPhysics(void* physicsWorld) = 0;             // 36
     virtual void vf94();                                                // 37, Stub::NoOp
-    virtual void SpawnParticle(void* position, void* direction, void* updateContext, unsigned char flag) = 0;  // 38
+    virtual void SpawnParticle(void* position, void* direction, void* updateContext, bool directionGiven) = 0;  // 38 (bool: ObjectNodeEmitterSprite<PhysicsSpriteParticle>::SpawnParticle 0x005525B0 hands it to Birth's bool unconverted)
     virtual unsigned GetParticleCount() = 0;                                 // 39
     // the +0x180 table's overrides
     virtual void UpdateBonePalette() = 0;                               // slot 16
@@ -77,6 +88,11 @@ public:
     void UpdateParentTransform();                                       // 0x00540300
     void FillSplats();                                                  // 0x00540090
     void UpdateSplats(float dt);                                        // 0x005411B0
+    void SpawnSplat(SpriteParticle* particle);                          // 0x005405E0 (ObjectNodeEmitterSprite<PhysicsSpriteParticle>::UpdateParticles 0x00552491 passes a touched particle)
+    // the physics material name, text (+0x314): an out-of-line accessor, folded with Stub::GetAddress_0x314 0x0053DCA0
+    // (PhysicsSpriteParticle::CreatePhysicsActor 0x00554159 copies it into its sphere's material name; UnregisterPhysics
+    // 0x00550310 releases the scene material of that name)
+    const std::wstring& GetPhysicsMaterial() const;
 
     Math::AABB collision;                    // +0x1B0
     Math::Vector4f boundsMin;                // +0x2F0

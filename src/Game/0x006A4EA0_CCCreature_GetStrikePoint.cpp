@@ -1,30 +1,21 @@
+#include "CCCreature.h"
 #include "MeleeRings.h"
 
-class CCCreature {
-public:
-    int pad0[0x48];
-    float x;
-    float y;
-    float z;
-    int pad1[(0xB44 - 0x12C) / 4];
-    MeleeRings meleeRings;
-    Math::Vector4f* GetStrikePoint(Math::Vector4f* out, unsigned int* p);
-};
-
 // FUNCTION: 0x006A4EA0
-Math::Vector4f* CCCreature::GetStrikePoint(Math::Vector4f* out, unsigned int* p)
+Math::Vector4f* CCCreature::GetStrikePoint(Math::Vector4f* out, int from)
 {
     MeleeRing* r;
-    out->x = x;
-    out->y = y;
-    out->z = z;
-    r = meleeRings.NearestUsableRing(p);
+    out->x = position.x;
+    out->y = position.y;
+    out->z = position.z;
+    // the slot's second argument is a pointer (InStrikingReach 0x006A3DC0 passes a position); CCObject.h has it as int
+    r = meleeRings.NearestUsableRing((unsigned int*)from);
     if (r) {
         Math::Vector4f t;
         t.x = r->centre.x;
         t.y = r->centre.y;
         t.z = r->centre.z;
-        *(__m128*)out = *(__m128*)&t;
+        out->v = t.v;
     }
     return out;
 }

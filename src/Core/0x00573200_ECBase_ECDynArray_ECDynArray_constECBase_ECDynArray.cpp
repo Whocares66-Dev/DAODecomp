@@ -1,27 +1,11 @@
-// Candidate for 0x00573200 ECBase::ECDynArray<Math::Vector4f>::ECDynArray(const ECBase::ECDynArray<Math::Vector4f>&). Check: python tools/daocheck.py <this file>
+#include "GraphicsStructures/Array.h"
+#include "Math/Point4f.h"
 
-#include "Math/Vector4f.h"
-namespace GraphicsStructures {
-template <class T>
-class Array {
-public:
-    int unk0;
-    void* operator=(void* src);
-};
-}
-
-namespace ECBase {
-template <class T>
-class ECDynArray : public GraphicsStructures::Array<T> {
-public:
-    ECDynArray(const ECDynArray& source);
-};
-}
-
+// The address library: GraphicsStructures::Array<Math::Point4f>::Array(const Array&): zeroes the element block, then
+// Array<Math::Point4f>::operator= 0x005728C0.
 // FUNCTION: 0x00573200
-template <>
-ECBase::ECDynArray<Math::Vector4f>::ECDynArray(const ECBase::ECDynArray<Math::Vector4f>& source)
+template<> GraphicsStructures::Array<Math::Point4f>::Array(const Array& other)
+    : data(0)
 {
-    this->unk0 = 0;
-    GraphicsStructures::Array<Math::Vector4f>::operator=(const_cast<ECDynArray*>(&source));
+    operator=(other);
 }

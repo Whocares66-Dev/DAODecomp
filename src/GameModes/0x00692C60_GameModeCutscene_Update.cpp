@@ -1,4 +1,5 @@
-#include <intrin.h>
+#include "CCArea.h"
+#include "dao_vc8_intrin.h"
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> T ECDynArray<T>::s_default;
@@ -12,7 +13,6 @@ template<class T> __forceinline T& ArrayAt(ECBase::ECDynArray<T>& a, unsigned in
     return ECBase::ECDynArray<T>::s_default;
 }
 
-#include "CCArea.h"
 
 
 class CCModule {

@@ -49,7 +49,7 @@ public:
 int Store::LoadTemplate(void* resref, bool skipItems, int unused)
 {
     CExoGFF* gff = new CExoGFF(resref, 0x803);
-    if (gff->field5c == 0) {
+    if (gff->unk5C == 0) {
         delete gff;
         {
             ECBase::ECString s;

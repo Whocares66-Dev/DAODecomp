@@ -1,26 +1,13 @@
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class NoMemberLookup {};
-class ExternalStorage {};
-class ObserverNotification {};
+#include "ECBase/ECString.h"
+#include "SmartData/ExternalStorage.h"
+#include "SmartData/Attribute.h"
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    ECBase::ECString* Get();
-    void* GetTextInto(void* out);
-};
-}
-
-#pragma inline_depth(0)
-#pragma auto_inline(off)
+typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> ExternalStringAttribute;
 
 // FUNCTION: 0x00696800
 template <>
-void* SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification>::GetTextInto(void* out)
+void* ExternalStringAttribute::GetTextInto(void* out)
 {
-    ECBase::ECString* s = Get();
-    ECBase::ECString& (ECBase::ECString::*copy)(const ECBase::ECString&) = &ECBase::ECString::operator=;
-    (((ECBase::ECString*)out)->*copy)(*s);
+    *(ECBase::ECString*)out = *Get();
     return out;
 }

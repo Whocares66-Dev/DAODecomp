@@ -1,23 +1,5 @@
-namespace std {
-template<class T> struct vector {
-    void* operator=(void* other);
-};
-}
+#include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
 
-namespace SmartData {
-struct Attribute;
-}
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void* operator=(void* other);
-};
-}
-
-// FUNCTION: 0x005E0F00
-void* ECBase::ECDynArray<SmartData::Attribute>::operator=(void* other)
-{
-    std::vector<SmartData::Attribute>::operator=(other);
-    return this;
-}
+// FUNCTION: 0x005E0F00 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString>>::operator=
+template ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString>>& ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString>>::operator=(const ECDynArray& other);

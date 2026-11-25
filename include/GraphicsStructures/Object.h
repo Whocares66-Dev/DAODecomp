@@ -44,14 +44,17 @@ struct ExportValue;
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject,
                public Physics::ISimulatable, public FacialAnimation::IFaceAnimatable {
 public:
+    // 0x0054F990 (ret 0x14): the name is copied to modelName, a/b/groupsMask stored at +0x30/+0x34/+0x38; a set flag marks
+    // flags bit 4, else the object registers with GraphicsStructuresManager (slot 8, its IBaseObject)
+    Object(const ECBase::ECString& name, unsigned int a, unsigned int b, unsigned int groupsMask, bool flag);
     virtual ~Object();                                                                                             // slot  0, 0x0054F230
     // IAnimatable (this at +0): slots 1-40, then Object's own slots 41-63 of the primary table 0x00AF85DC
     virtual void vfunction1(void* array);                                                                          // slot  1, 0x005494F0
     virtual Animation::AnimationTask* GetAnimationTask();                                                          // slot  2, 0x0054F660 (returns animationTask +0x2A4; UpdateAnimationNow 0x00549600 calls its Execute)
     virtual void UpdateAnimationNow();                                                                             // slot  3, 0x00549600
     virtual ObjectNode* FindNodeByName(const ECBase::ECString* name);                                              // slot  4, 0x005426A0
-    virtual Animation::ModelAnimationTree* FindAnimationTree(ECBase::ECString* treeName);                          // slot  5, 0x005485E0
-    virtual bool AddAnimationTree(void* animationTree);  /* a SynchSafePointer<AnimationTree> by value, ret 8 */       // slot  6, 0x0054D230
+    virtual Animation::ModelAnimationTree* FindAnimationTree(const ECBase::ECString& treeName);                    // slot  5, 0x005485E0 (by reference: AddAnimationTree 0x0054D230 passes a temporary built from a wchar_t*)
+    virtual bool AddAnimationTree(Multithreading::SynchSafePointer<Animation::AnimationTree> animationTree);      // slot  6, 0x0054D230 (by value, ret 8: tests its target, Get, CreateInstance)
     virtual bool RemoveAnimationTree(const void* name);                                                            // slot  7, 0x0054D320
     virtual bool PlayAnimationNode(void* treeName, void* nodeName, float speed, float startTime);                  // slot  8, 0x005486C0
     virtual bool StopAnimationNode(const void* treeName, const ECBase::ECString& nodeName);                        // slot  9, 0x00546EB0
@@ -78,7 +81,7 @@ public:
     virtual bool IsAnimationNodeLooping(const void* clipName, const void* treeName);                               // slot 30, 0x005474A0
     virtual void slot31();                                                                                         // slot 31, 0x004431A0 (signature not settled)
     virtual bool HasAnimationNode(const ECBase::ECString& treeName, const ECBase::ECString& nodeName);             // slot 32, 0x00546C50
-    virtual void AddDependent(unsigned int dependency);                                                            // slot 33, 0x0054DCA0
+    virtual void AddDependent(Dependency* dependency);                                                             // slot 33, 0x0054DCA0 (push_back on dependents +0x264; Dependency::Initialize 0x00568BB0 passes itself)
     virtual void RemoveDependent(Dependency* dependency);                                                          // slot 34, 0x0054A2B0
     virtual void SetApplyAnimationTrees(bool value);                                                               // slot 35, 0x0054F6D0
     virtual void SetAnimationSpeed(double speed);                                                                  // slot 36, 0x0054F830
@@ -100,7 +103,7 @@ public:
     virtual void UpdateBoundsBoxAndExports(double unused);                                                         // slot 52, 0x005476A0
     virtual void SetByte_0xEF(const unsigned char* value);                                                         // slot 53, 0x0054F6E0
     virtual void* GetModelNameCopy(void* outName);                                                                 // slot 54, 0x00543440
-    virtual bool GetByte_0xEF();                                                                                   // slot 55, 0x0054F760
+    virtual unsigned char GetByte_0xEF();                                                                          // slot 55, 0x0054F760 (mov al,[ecx+0xEF]: flagEF; the library reads unsigned char)
     virtual float GetScale();                                                                                              // slot 56, 0x0054F7B0 (Stub::GetFloat_0x5C, folded)
     virtual Multithreading::SynchSafePointer<Morph>* GetMorphSafePointer();                                        // slot 57, 0x0054F7F0 (&morphRef)
     virtual void CacheSoundMaterial();                                                                             // slot 58, 0x00543E70
@@ -239,8 +242,10 @@ public:
     virtual unsigned int GetPhysicsDescriptionNames(void* outNames);                 // slot 12, 0x0054DB60
 
     // An export copy record (12 bytes): UpdateBoundsBoxAndExports 0x005476A0 copies `size` bytes from source to
-    // destination for each one in exportCopies (+0x1E4).
+    // destination for each one in exportCopies (+0x1E4). ECDynArray<ExportCopy>(count) 0x0054C960 pads with a value
+    // built member by member (byte 0 at +0, dword 0 at +4 and +8; +1..+3 not written): a constructor.
     struct ExportCopy {
+        ExportCopy() : size(0), source(0), destination(0) {}
         unsigned char size;
         void* source;
         void* destination;
@@ -252,7 +257,7 @@ public:
     void AddCrustNode(void* crustNode);                                              // 0x0054EA50
     void AddEmitterNode(ObjectNode* node);                                           // 0x0054D7F0
     void AddLightNode(void* lightInterface);                                         // 0x0054D7C0
-    void AddRenderableNode(unsigned int nodeInterface);                              // 0x0054D790
+    void AddRenderableNode(Graphics::IRenderableNode* node);                         // 0x0054D790 (ret 4: IndexOf, then push_back, on renderableNodes +0x60; CreateStandardEmitter 0x005609E0 passes static_cast<IRenderableNode*>(node))
     void ApplyRemoteMaterial(void* param);                                           // 0x00546350
     void ApplyTintColor(const void* tint);                                           // 0x005452C0
     void ClearAnimationArrays();                                                     // 0x0054CC40
@@ -280,6 +285,7 @@ public:
     void ClearDependents();
     void ReleaseNodePhysicsActor(void* actor);                                       // 0x00547880
     void ReleaseTrackRow(unsigned slot);                                             // 0x00546E20
+    void AcquireTrackRow(Animation::ModelAnimationTree* tree, void* entry);          // 0x0054D380 (ret 8; tree slot 26 BindClip(entry, &exportValues, the entry's rows in unk18C); stores the row index in the ModelAnimationTree::Entry's clipId +0x2C)
     void RemoveDependency(Dependency* dependency);                                   // 0x0054A280
     void ResetClipKeyCursors(void* clipEntry);                                       // 0x00549580
     void SetClothSimulationInTree(bool enable, void* node);                          // 0x005429E0
@@ -370,7 +376,7 @@ public:
     Math::Vector4f boundingSphereCenter;                                             // +0x2B0
     float boundingSphereRadius;                                                      // +0x2C0
     Math::VectorUA4f tintColor;                                                      // +0x2C4
-    float variationTint[4];                                                          // +0x2D4
+    Math::VectorUA4f variationTint;                                                  // +0x2D4 (Object::Object 0x0054FD57 builds it with VectorUA4f(1,1,1,1) 0x004D4DD0)
     char pad2E4[0x2E8 - 0x2E4];
     double animationSpeed;                                                           // +0x2E8
     int soundMaterial;                                                               // +0x2F0

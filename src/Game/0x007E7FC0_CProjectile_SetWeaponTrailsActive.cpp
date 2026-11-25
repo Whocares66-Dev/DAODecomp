@@ -1,71 +1,39 @@
-#include <vector>
-#include <intrin.h>
-#include "GraphicsStructures/ObjectNode.h"
-// The effect header carries its own minimal vector declaration.
-#define vector EffectHeaderVector
-#include "SEffectsHolder.h"
-#undef vector
+#include "CProjectile.h"
+#include "AnimBase.h"
+#include "AnimModelLods.h"
+#include "GraphicsStructures/ObjectNodeWeapontrail.h"
+#include "dao_vc8_intrin.h"
 
-extern "C" int atexit(void (__cdecl* func)(void));
-namespace Graphics { struct IRenderableNode { virtual ~IRenderableNode(); }; }
+// out of line in the exe (the 4-byte resize 0x005AE960)
+template<> void std::vector<unsigned int>::resize(size_type newSize);
 
-namespace GraphicsStructures {
-struct ObjectNodeWeapontrail : ObjectNode, Graphics::IRenderableNode {
-    int pad2[(0x1c0 - 0x184) / 4];
-    bool active;
-    bool visible;
-    bool fading;
-    bool finished;
-    int pad3[(0x1d4 - 0x1c4) / 4];
-    float fadeTime;
-
-    void SetActive(bool on)
-    {
-        if (active != on) {
-            finished = false;
-            active = on;
-            visible = on;
-            fading = !on;
-            if (fading)
-                fadeTime = 0.0f;
-        }
+// inline in the exe: a trail switched on or off starts or stops fading
+static __forceinline void SetTrailActive(GraphicsStructures::ObjectNodeWeapontrail* trail, bool on)
+{
+    if (trail->enabled != on) {
+        trail->curved = false;
+        trail->enabled = on;
+        trail->resetPending = on;
+        trail->fading = !on;
+        if (trail->fading)
+            trail->fadeProgress = 0.0f;
     }
-};
 }
-struct AnimModelLods { int pad; GraphicsStructures::Object* gfx; };
-struct AnimBase { int pad[6]; AnimModelLods* modelLods; };
-
-struct TrailVector : ECBase::ECDynArray<Graphics::IRenderableNode*> {
-    TrailVector(unsigned n) : ECBase::ECDynArray<Graphics::IRenderableNode*>(n) {}
-    void resize(unsigned n);
-};
-
-class CProjectile {
-public:
-    int pad0[0x70 / 4];
-    char fxStorage[sizeof(SEffectsHolder)];
-    char pad1[0x480 - 0x70 - sizeof(SEffectsHolder)];
-    int attachedVfxHandle;
-
-    void SetWeaponTrailsActive(bool active);
-};
 
 // FUNCTION: 0x007E7FC0
 void CProjectile::SetWeaponTrailsActive(bool active)
 {
     if (attachedVfxHandle == -1) {
-        SEffectsHolder& fx = *reinterpret_cast<SEffectsHolder*>(fxStorage);
-        GraphicsStructures::Object* gfx = reinterpret_cast<AnimBase*>(fx.GetAnimation())->modelLods->gfx;
-        if (gfx != 0) {
-            static TrailVector s_trailObjects(0);
+        Graphics::IBaseObject* model = GetAnimation()->modelLods->currentModel;
+        if (model != 0) {
+            static ECBase::ECDynArray<unsigned int> s_trailObjects(0);
             s_trailObjects.resize(0);
-            typedef void (__thiscall *CollectNodes)(GraphicsStructures::Object*, int, ECBase::ECDynArray<Graphics::IRenderableNode*>*);
-            reinterpret_cast<CollectNodes>((*reinterpret_cast<void***>(gfx))[26])(gfx, 0x15, &s_trailObjects);
+            model->GetNodesOfKind(0x15, &s_trailObjects);
             for (unsigned int i = 0; i < s_trailObjects.size(); ++i) {
-                Graphics::IRenderableNode** p = &s_trailObjects.ElementAt(i);
-                _ReadWriteBarrier();
-                GraphicsStructures::ObjectNodeWeapontrail* trail = static_cast<GraphicsStructures::ObjectNodeWeapontrail*>(*p);
-                trail->SetActive(active);
+                unsigned int* element = &s_trailObjects.ElementAt(i);
+                _ReadWriteBarrier();  // the exe takes the element's address before it reads it
+                Graphics::IRenderableNode* node = reinterpret_cast<Graphics::IRenderableNode*>(*element);
+                SetTrailActive(static_cast<GraphicsStructures::ObjectNodeWeapontrail*>(node), active);
             }
         }
     }

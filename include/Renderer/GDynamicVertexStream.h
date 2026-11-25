@@ -27,9 +27,11 @@ public:
 
     int unk0;  // +0x0
     int unk4;  // +0x4
-    char pad_0008[0x18];  // +0x8 nothing proves a field here
+    int unk8;  // +0x8: ScaleformRenderer::DrawLineStrip 0x00A20E80 draws only when the dword at renderer+0x244 (stream +0x8) is non-zero
+    char pad_000C[0x14];  // +0xC nothing proves a field here
     int unk20;  // +0x20
-    char pad_0024[0xC];  // +0x24 nothing proves a field here
+    char pad_0024[0x8];  // +0x24 nothing proves a field here
+    int unk2C;  // +0x2C: DrawLineStrip 0x00A20E80 clears the dword at renderer+0x268 (stream +0x2C) after drawing
     Graphics::IndexRenderStream* unk30;  // +0x30: ScaleformRenderer::SetIndexData 0x00A208E0 (stream at renderer+0x23C) clears it and stores the GraphicsDriver::CreateIndexStream result at renderer+0x26C
     char pad_0034[0x80];  // +0x34 to the end, nothing proves a field
 };

@@ -17,6 +17,7 @@
 class MovementPath;
 struct MovementUpdate;
 namespace Physics { class PhysicsControllerCapsule; }
+namespace Physics { class PhysicsActor; }
 
 class ClassRank;
 class AcquireItemMessage;
@@ -54,7 +55,6 @@ class EquipMessage;
 class Inventory;
 class PortraitProperties;
 class ScriptBackend;
-class ShapeObj;
 class SoundEventInstance;
 class SoundSetMessage;
 class UnequipMessage;
@@ -146,7 +146,7 @@ public:
     virtual void Update();  // override slot 87, matched, 0x006BE4B0
     virtual void AIUpdate(float dt);
     virtual void ForScript_SetPlot(unsigned char p);
-    virtual bool IsImmortal();
+    virtual int IsImmortal();  // 0x006A3750: returns 1/0 in eax (mov eax,1 / xor eax,eax)
     virtual void ForScript_Engine_SetImmortal(int param_1);
     virtual void ForScript_SetGroupId(int param_1);
     virtual SubActionProgress * GetOrCreateSubActionProgress();
@@ -156,13 +156,13 @@ public:
     virtual int IsPickable();
     virtual bool CanGlow();
     virtual bool IsWithinCameraRange();
-    virtual void UpdateInteractionMarker(bool force, int unused);
+    virtual void UpdateInteractionMarker(bool force, bool highlightHeld);  // slot 106: a bool (SetVisible 0x0069AAA7 stores Input::IsDown's al in a byte and pushes the dword unextended)
     virtual void SetHighlighted(bool value);
     virtual float GetHeight(int a);
     virtual void SetMouseOver(int value);  // 0x0069FFF0: loads the dword argument and passes it on to the bag's slot unchanged
     virtual void SetGlow(int param_1);
-    virtual void AppendModelObjects(void*outVector);
-    virtual void SetTag();
+    virtual void AppendModelObjects(std::vector<unsigned int>* outVector);  // slot 111, 0x006B7330 (CCObject's 0x0069A920 pushes into it with std::vector<unsigned int>::push_back 0x0049D170)
+    virtual void SetTag(void* tag);  // new slot 112, 0x006A2170 (ret 4: passes its argument on to CCObject::SetTag 0x00696590)
     virtual void vf1C4();
     virtual void vf1C8();
     virtual void ReleaseAnimationState();
@@ -178,6 +178,13 @@ public:
     virtual void SEffectsHolder_OnDeath();
     virtual void SEffectsHolder_OnRevive();
     virtual void SEffectsHolder_SetAbilityUpkeepCost(float value);
+    // ItemPossessor's slots (table at +0x440, CCCreature::vftable_at_440 0x00B10334)
+    virtual void* FindItemByTag(void* tag);  // slot 1, 0x006A2E60
+    virtual ItemMove TakeItemsByTag(void* tag, int count);  // slot 2, 0x006B3410
+    virtual int CountItemsByTag(void* tag);  // slot 3, 0x006A2EA0
+    virtual ItemLocation* GetItemLocation();  // slot 6, 0x006BA800
+    virtual void OnItemAdded(void* item);  // slot 7, 0x006A2EE0
+    virtual void OnItemRemoved(void* item);  // slot 8, 0x006A2FA0
     // matched methods not in the vtable listing above (exact signatures)
     void AddAbility(int abilityId, void* sourceObject);  // 0x006A8A70
     void AddPerceived(CCCreature* other, bool flag);  // 0x006B3240
@@ -235,6 +242,7 @@ public:
     void EyesLocal(float* out);  // 0x006A1BF0
     void FillCastRecordFromEffect(CDataArrays* effect);  // 0x006A3B90
     void* FindAbilityItem(int abilityId, ECBase::ECString* tag, bool allowAny);  // 0x006A6400
+    Physics::PhysicsActor* FindCoarseSelectionActor();  // 0x006A19E0 (returns PhysicsObject::FindActorByName, slot 25, of the model's physics object +0x1BC)
     int FindDeathblowSyncPlacement(CCCreature* target);  // 0x006A3780
     void ForEachHandSlotItem(void* callback);  // 0x006A0ED0
     void ForScript_AddItemProperty(CCItem* item, int propertyId, int power);  // 0x006AC9A0
@@ -302,9 +310,9 @@ public:
     bool HasParalyzeEffect();  // 0x006B9050
     bool HasPoisonEffect();  // 0x006B90E0
     int HasRangedWeapon();  // 0x006A2AD0
-    bool HeadTransform(int param_1);  // 0x006A1EF0
+    bool HeadTransform(float* out);  // 0x006A1EF0 (out goes to the head node's GetWorldTranslation, IAnimatableNode slot 2)
     bool InPartyByte();  // 0x0069F140
-    bool InStrikingReach(ShapeObj* param_1);  // 0x006A3DC0
+    bool InStrikingReach(CCObject* target);  // 0x006A3DC0 (target: its objectType +0x14 is tested for 6, then CCObject slot 29 GetStrikePoint; CSSubActionHandler::Swing 0x007A87C0 passes its CCObject target)
     void InitMembers();  // 0x006B4070
     bool IsActivePartyMember();  // 0x006A2CE0
     bool IsControlled();  // 0x006A7D30
@@ -399,7 +407,7 @@ public:
     bool ReleasePortrait();  // 0x0069F470
     void ReloadHeldItemModel(int slot);  // 0x006A0730
     void ReloadHeldItemModels();  // 0x006A0710
-    void RemoveAbility(int abilityId, unsigned int sourceId, unsigned char flag);  // 0x006A8A40
+    void RemoveAbility(int abilityId, ECBase::ECString* tag, unsigned char flag);  // 0x006A8A40 (the tag goes on as CCCreatureStats::RemoveAbility 0x0071EF00's tag)
     void RemoveFloaty();  // 0x0069E4C0
     static void RemoveItemGhostEffect(void* item);  // 0x006BBF10
     static void RemoveItemStealthEffect(void* item);  // 0x006BC290
@@ -475,8 +483,10 @@ public:
     bool UpdatePortrait();  // 0x006AE2D0
     void UpdateSelectionRing(bool param_1);  // 0x006AAC50
     void UpdateSoundEmitters(float elapsed);  // 0x006AA4D0
+    void UpdateTerrainTilt();  // 0x006A7520 (UpdateBodyTilt 0x006A7AE0 calls it with ecx = this, no arguments)
     void UpdateThreatTable();  // 0x006AB620
     void UpdateVegetationSound(const float* position);  // 0x006A5510
+    void UpdateWeaponTrees(unsigned char isEquip, int eventId);  // 0x006A56B0 (ret 8; HandleEquipAnimationEvent 0x006A64B0 pushes its byte flag unwidened)
     // data members at their proven offsets; secondary base(s) sit inside what follows: ItemPossessor at +0x440; bases occupy +0..+0x440 (CCObject sizeof, structs.csv)
     SmartData::Attribute<bool> isCreature;  // +0x444
     SmartData::Attribute<ECBase::ECString> tag;  // +0x454

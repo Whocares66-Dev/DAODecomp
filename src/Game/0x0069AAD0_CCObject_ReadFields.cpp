@@ -29,7 +29,7 @@ namespace std { template<> class vector<unsigned int> { typedef unsigned int T; 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 
-typedef LocString TlkString;
+#include "TlkString.h"
 namespace SmartData {
 class SmartObject { public: virtual ~SmartObject(); int pad[21]; };
 template<> class Attribute<TlkString,NoMemberLookup,InternalStorage,ObserverNotification> { public: TlkString* GetAddress_0xC(); int pad; };

@@ -1,14 +1,5 @@
-// Candidate for 0x006A21A0 CCCreature::PersonalSpace.
-
+#include "CCCreature.h"
 #include "CAppearance.h"
-
-
-class CCCreature {
-public:
-    int pad0[0x7B0 / 4];
-    CAppearance* appearance;   // 0x7B0
-    float PersonalSpace();
-};
 
 // FUNCTION: 0x006A21A0
 float CCCreature::PersonalSpace()

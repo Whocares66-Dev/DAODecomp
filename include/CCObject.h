@@ -28,6 +28,7 @@ namespace Gff4 { class Template; }
 class CCCreature;
 class CCArea;
 class SubActionProgress;
+class SubAction;
 class CScriptEvent;
 class ObjectTimer;
 class Command;
@@ -72,7 +73,8 @@ public:
     virtual float PersonalSpace();
     virtual CCArea* GetArea();                                     // slot 40, 0x00695CD0
     CCArea* Area();                                                // 0x00695180: the area object for areaId (non-virtual)
-    virtual void RequestAILevelUpdate(int ignored);
+    // slot 41; a bool: CCArea::SetCurrent 0x0068818A pushes its bool argument unextended (push ebx after test bl,bl)
+    virtual void RequestAILevelUpdate(bool current);
     virtual unsigned char IsInChunkedArea();
     virtual void UpdateControlledRoom();
     virtual void Play(int animId, float speed, float blend, unsigned char flag);
@@ -107,7 +109,7 @@ public:
     virtual void SetCurrentHealth(int value, int flag);
     virtual int GetMaxHealth();
     virtual void SetMaxHealth(int value);
-    virtual void ForScript_SetLocName(void* locName);
+    virtual void ForScript_SetLocName(const LocString& locName);
     virtual void SetShownInRoom(unsigned char on);
     virtual bool GetShownInRoom();
     virtual void SetVisible(bool visible);  // slot 79, 0x0069A950 (its matched source takes bool, mov bl,[esp+0xc]); SetActive 0x00698D81 pushes 1 / 0
@@ -121,7 +123,7 @@ public:
     virtual void Update() = 0;                                     // slot 87
     virtual void AIUpdate(float dt);                               // slot 88
     virtual void ForScript_SetPlot(unsigned char p);
-    virtual bool IsImmortal();
+    virtual int IsImmortal();  // slot 90, 0x00560070: mov eax,[ecx+0x2C0] (the int immortal), shared with CCPlaceable/CCItem
     virtual void ForScript_Engine_SetImmortal(int param_1);
     virtual void ForScript_SetGroupId(int param_1);
     virtual SubActionProgress * GetOrCreateSubActionProgress();
@@ -137,12 +139,12 @@ public:
     virtual bool CanGlow();
     virtual bool IsWithinCameraRange();
     virtual bool IsRoomInView();
-    virtual void UpdateInteractionMarker(bool force, int unused);
+    virtual void UpdateInteractionMarker(bool force, bool highlightHeld);  // slot 106: a bool (SetVisible 0x0069AAA7 stores Input::IsDown's al in a byte and pushes the dword unextended)
     virtual void SetHighlighted(bool value);
     virtual float GetHeight(int a);
     virtual void SetMouseOver(int value);  // 0x0069A110; an int: the override CCCreature::SetMouseOver 0x0069FFF0 loads the dword and passes it on
     virtual void SetGlow(int param_1);
-    virtual void AppendModelObjects(void*outVector);
+    virtual void AppendModelObjects(std::vector<unsigned int>* outVector);  // slot 111, 0x0069A920: pushes GetModelObject() with std::vector<unsigned int>::push_back 0x0049D170
     void SetModelRoom();                                           // 0x006951A0
     void UpdateGlow();                                             // 0x006965E0
     int IsEventEnabled(unsigned int key);                           // 0x00698490: int (xor eax,eax; sete al; RaiseEnterOrExitEvent 0x006988AF compares eax with 1)
@@ -163,6 +165,9 @@ public:
     void UpdateRoom();                                             // 0x00695D70
     void ReplayEffectAnimation(unsigned char flag);                // 0x006964D0
     void SetObjectInteractive(unsigned char value);                // 0x0069BA70
+    unsigned char GetObjectInteractive();                          // 0x0069A020: mov al,[ecx+0x42C] (interactive)
+    void AddInteractiveEffect();                                   // 0x0069B900
+    void ApplyShownInRoomFlag();                                   // 0x0069A7A0
     // save-template builders: each adds its fields to a Gff4::Template (the second argument is the registry, unused by most)
     static void __cdecl SaveSchema_ScriptVarTable(void* builder, int unused);     // 0x00695280
     static void __cdecl SaveSchema_IdTagPosition(void* builder, int arg2);        // 0x0069B660
@@ -172,7 +177,7 @@ public:
     // methods of the matched units (the signatures their files compile with)
     static int __stdcall AddApproachRangedSubAction(void* owner, unsigned int targetId, int flag1, float f0, float f1, int unused, int front);  // 0x007A1BD0
     void AddAttachedObject(unsigned int objectId);                 // 0x00698C70
-    int QueueCommand(CCommand* arg, int where, int param3);        // 0x0073CD10
+    int AddCommand(Command* command, int where, int mode);         // 0x0073CD10 (the library's name; was QueueCommand)
     static int __stdcall AddMoveToLocationSubAction(void* object, void* position, unsigned char flag, float value, int a, int b);  // 0x007A1B00
     void AddSubAction(int a, int b, int front, unsigned char c, int d);  // 0x0073D4D0
     static int __stdcall AddSubAction41(CCObject* owner, unsigned int targetId, float distance, int value, int front);  // 0x007A1D70
@@ -193,19 +198,19 @@ public:
     void ForScript_RemoveCommandByIndex(unsigned short param_1);   // 0x0073CA90
     float GetAppliedFade();                                        // 0x00695140
     int GetCommandByIndex(unsigned short param_1);                 // 0x0073C6D0
-    int GetCurrentCommand();                                       // 0x0073C5F0
+    Command* GetCurrentCommand();                                  // 0x0073C5F0: [[this+0x2DC]], CurrentActionQueue::command
     int GetCurrentCommandType();                                   // 0x0073C600
     float GetFadeTargetAlpha();                                    // 0x00695A60
     float GetInteractionRadius();                                  // 0x006953D0
     void* GetNameText();                                           // 0x00640310
     int GetPlayingAnimation();                                     // 0x006956B0
-    int GetPreviousCommand();                                      // 0x0073C5E0
+    Command* GetPreviousCommand();                                 // 0x0073C5E0: previousCommand (+0x2C8)
     unsigned int GetUnavailableLevels();                           // 0x00695240
     bool HasAnimation(int id);                                     // 0x00694E70
     unsigned char HasAnimationModel();                             // 0x00694FC0
     unsigned char HasCommandOfType(int type);                      // 0x0073C650
     int IsAnimationActive(int row);                                // 0x00694E20
-    void LinkSubAction(void* subAction, int front);                // 0x0073CF20
+    void LinkSubAction(SubAction* subAction, int front);           // 0x0073CF20: pushes it on currentActionQueue->subActions (AddSubAction 0x0073D4D0 passes the new SubAction)
     unsigned int ListPopFront();                                   // 0x00698460
     void MoveLinkedObjects();                                      // 0x006969F0
     static float PersonalSpaces(int* param_1, int* param_2);       // 0x00695320
@@ -245,6 +250,7 @@ public:
     void StartNextCommand();                                       // 0x0073C7D0
     void StepCommands(int p1, int p2);                             // 0x0073D320
     void UnregisterEventListener(unsigned int listenerId, int eventType);  // 0x006983A0
+    void RegisterEventListener(unsigned int listener, int eventType);  // 0x0069B270 (ret 8)
     void UpdateFade();                                             // 0x00695A90
     // +0x78: the attributes the constructor 0x00699670 builds (names Tag, WorldPositionX, WorldPositionY, WorldOrientationY)
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> tagAttribute;  // +0x78

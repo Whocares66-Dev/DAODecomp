@@ -683,6 +683,7 @@ class GASKeyAsObject : public GASObject
     static GASObject* CreateGlobalObject(GASStringContext *psc, GFxMovieRoot* root);
 };
 
+// FUNCTION: 0x00937D70
 void GASKeyAsObject::KeyAddListener(const GASFnCall& fnArg)
 {
     if (fnArg.NArgs < 1)
@@ -691,7 +692,7 @@ void GASKeyAsObject::KeyAddListener(const GASFnCall& fnArg)
         return;
     }
 
-    GASObject* listenerObjVar = fnArg.Arg(0).IsObject() ? fnArg.Arg(0).ToObject() : 0;
+    GASObject* listenerObjVar = fnArg.Arg(0).IsObject() ? fnArg.Arg(0).ToObject(fnArg.Env) : 0;
     GFxASCharacter* listenerCharVar = fnArg.Arg(0).ToASCharacter(fnArg.Env);
     GASObjectInterface* listenerVar;
     GRefCountBaseImpl* listenerRefVar;
@@ -769,6 +770,7 @@ void GASKeyAsObject::KeyIsToggled(const GASFnCall& fnArg)
     fnArg.Result->SetBool(koVar->IsKeyToggled(codeVar));
 }
 
+// FUNCTION: 0x00937E20
 void GASKeyAsObject::KeyRemoveListener(const GASFnCall& fnArg)
 {
     if (fnArg.NArgs < 1)
@@ -777,7 +779,7 @@ void GASKeyAsObject::KeyRemoveListener(const GASFnCall& fnArg)
         return;
     }
 
-    GASObject* listenerObjVar = fnArg.Arg(0).IsObject() ? fnArg.Arg(0).ToObject() : 0;
+    GASObject* listenerObjVar = fnArg.Arg(0).IsObject() ? fnArg.Arg(0).ToObject(fnArg.Env) : 0;
     GFxASCharacter* listenerCharVar = fnArg.Arg(0).ToASCharacter(fnArg.Env);
     GASObjectInterface* listenerVar;
     GRefCountBaseImpl* listenerRefVar;
@@ -1086,12 +1088,13 @@ static void GAS_GlobalASSetPropFlags(const GASFnCall& fnArg)
     }
 }
 
+// FUNCTION: 0x00932040
 static void GAS_ASnativeMouseButtonStates(const GASFnCall& fnArg)
 {
     if (fnArg.NArgs >= 1)
     {
         UInt maskVar = fnArg.Arg(0).ToUInt32(fnArg.Env);
-        fnArg.Result->SetBool((fnArg.Env->GetMovieRoot()->MouseButtons & maskVar) == maskVar);
+        fnArg.Result->SetBool((fnArg.Env->GetMovieRoot()->GetMouseState(0)->GetButtonsState() & maskVar) == maskVar);
     }
 }
 

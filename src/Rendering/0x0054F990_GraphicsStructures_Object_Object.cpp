@@ -1,45 +1,19 @@
-#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-#include "GraphicsStructures/ExportValue.h"  // verified class header (tools/adopt.py)
-#include "Graphics/IMemoryFootprint.h"
-#include "ObjectInterfaces.h"
-#include <string>
-#include "Multithreading/SynchSafePointer.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ExportValue.h"
+#include "Animation/AnimationTask.h"
+#include "Animation/BlendNode.h"
+#include "Animation/ClipContribution.h"
 
-// The executable calls these VC8 library instantiations out of line.
-extern template std::basic_string<wchar_t>::basic_string();
-extern template std::basic_string<wchar_t>::basic_string(const std::wstring&);
-extern template std::basic_string<wchar_t>::~basic_string();
-
-
-namespace Multithreading {
-}
-
-struct Elem8 {};
-namespace Animation { struct BlendNode {}; struct ClipContribution {}; }
-namespace ECBase {
-template<class T> struct ECDynArray { int pad[4]; ECDynArray(unsigned n); ~ECDynArray(); };
-}
-struct VecU { int pad[4]; VecU(unsigned n); ~VecU(); };
-struct PartsVec { int pad[4]; PartsVec(unsigned n); ~PartsVec(); };
-typedef ECBase::ECDynArray<Elem8> Elem8Arr;
-typedef ECBase::ECDynArray<GraphicsStructures::ExportValue> ExportValueArr;
-typedef ECBase::ECDynArray<Animation::BlendNode> BlendNodeArr;
-typedef ECBase::ECDynArray<Animation::ClipContribution> ClipArr;
-
-namespace GraphicsStructures { class Object; }
-
-namespace Animation {
-class AnimationTask {
-public:
-    int pad[7];
-    AnimationTask(GraphicsStructures::Object* object);
-    static void* operator new(unsigned int s) { return ::operator new(s); }
-    static void operator delete(void*) {}
-};
-}
+// out of line in the exe (0x0054C8A0); ExportValue has no default constructor for the vector's resize
+template<> ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray(unsigned int count);
+// out of line in the exe: 0x0054C960, 0x0054C9E0, 0x0054CAB0
+template<> ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray(unsigned int count);
+template<> ECBase::ECDynArray<Animation::BlendNode>::ECDynArray(unsigned int count);
+template<> ECBase::ECDynArray<Animation::ClipContribution>::ECDynArray(unsigned int count);
 
 namespace GraphicsStructures {
-class Manager {
+// No header yet (vftable 0x00AFA474, named by the address library): the slots up to the one this calls.
+class GraphicsStructuresManager {
 public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
@@ -473,22 +447,29 @@ public:
 // FUNCTION: 0x0054F930 [thunk]:GraphicsStructures::Object::GetWorldBoundingBoxCorners`adjustor{4}'
 // FUNCTION: 0x0054F960 [thunk]:GraphicsStructures::Object::GetWorldBoundingSphere`adjustor{4}'
 // FUNCTION: 0x0054F990
-GraphicsStructures::Object::Object(const std::wstring& name, unsigned int a, unsigned int b, unsigned int c, bool flag)
-    : modelName(name), hdr(a, b, c), blueprintRef(0), parts(0), renderableNodes(0), lightNodes(0), boneNodes(0), attachedObjects(0),
-      emitters(0), physicsNodes(0), snapToPointNodes(0), usePointNodes(0), animationTrees(0), arr18c(0), v19c(0), v1ac(0),
-      v1c4(0), exportValues(0), exportCopies(0), blendNodes(0), overrideClips(0), additiveClips(0),
-      boundingShapeObjects(0), dependents(0), morphRef(0),
-      tintColor(0.0f, 0.0f, 0.0f, 0.0f), variationTint(1.0f, 1.0f, 1.0f, 1.0f)
+GraphicsStructures::Object::Object(const ECBase::ECString& name, unsigned int a, unsigned int b, unsigned int groupsMask, bool flag)
+    : modelName(name), unk30(a), unk34(b), groupsMask(groupsMask), groupsMaskPending(false), blueprint(0), parts(0),
+      rootNode(0), scale(1.0f), renderableNodes(0), lightNodes(0), boneNodes(0), attachedObjects(0), emitters(0),
+      physicsNodes(0), snapToPointNodes(0), usePointNodes(0), physicsNodesBuilt(false), snapToPointsBuilt(false),
+      usePointsBuilt(false), headBaseNodeIndex(-1), trackedNode(0), transformsPending(true), forceUpdate(false),
+      hasEmitterBindRules(false), place(0.0f, 0.0f, 0.0f, 1.0f), lastPlace(0.0f, 0.0f, 0.0f, 1.0f),
+      orientation(0.0f, 0.0f, 0.0f, 1.0f), lastOrientation(0.0f, 0.0f, 0.0f, 1.0f), boundsMin(0.0f, 0.0f, 0.0f),
+      boundsMax(0.0f, 0.0f, 0.0f), animationTrees(0), unk18C(0), unk19C(0), controllers(0), physicsObject(0),
+      facialAnimationPlayer(0), unk1C4(0), exportValues(0), exportCopies(0), unk1F4(0), dependencies(0), blendNodes(0),
+      overrideClips(0), additiveClips(0), boundingShapeObjects(0), triggerSubObject(0), simulatableUserData(0),
+      boundsBox(0), unk254(0), room(0), scene(0), flags(0x4001), dependents(0), crustMap(0), isCrustEffect(false),
+      flag279(0), morphRef(0), animationScale(1.0f, 1.0f, 1.0f), applyAnimationTrees(true),
+      boundingSphereCenter(0.0f, 0.0f, 0.0f, 0.0f), boundingSphereRadius(0.0f), tintColor(0.0f, 0.0f, 0.0f, 0.0f),
+      variationTint(1.0f, 1.0f, 1.0f, 1.0f), animationSpeed(1.0), soundMaterial(-1), remoteMaterial(0),
+      appliedRemoteMaterial(0), hasAppliedRemoteMaterial(false), umbraProxy(0), roomId1(-1), roomId2(-1), lightState(0)
 {
-    Animation::AnimationTask* t = new Animation::AnimationTask((GraphicsStructures::Object*)this);
-    b5.animationTask = t;
-    b3.flags |= 0x80000;
-    b1a.placeChanged = true;
-    b1a.flagEF = true;
+    animationTask = new Animation::AnimationTask(this);
+    flags |= 0x80000;
+    placeChanged = true;
+    flagEF = true;
     if (flag) {
-        unsigned int fl = b3.flags;
-        b3.flags = fl | 4;
+        flags |= 4;
     } else {
-        GraphicsStructures::Manager::Get()->Notify((Graphics::IBaseObject*)this);
+        GraphicsStructuresManager::Get()->RegisterObject(this);
     }
 }

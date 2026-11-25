@@ -1,35 +1,15 @@
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-class StringAssignment {
-public:
-    std::wstring& FUN_004C2AB0(const std::wstring& other);
-};
-
-#include "Stub.h"
-
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    int unk00;
-    int unk04;
-    int unk08;
-    void* Set(void* value);
-};
-}
-
+#include "SmartData/Attribute.h"
 
 // FUNCTION: 0x00403380
 template <>
-void* SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Set(void* value)
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Set(const ECBase::ECString& text)
 {
-    if (((ECBase::ECString*)((char*)this + 0xc))->operator!=((ECBase::ECString*)value))
-    {
-        ((StringAssignment*)((char*)this + 0xc))->FUN_004C2AB0(*(const std::wstring*)value);
-        ((Stub*)((char*)this + 4))->TailCallVirtual_0xC(this);
+    if (this->value != const_cast<ECBase::ECString*>(&text)) {
+        this->value = text;
+        // the observers through Observable's slot 3 (NotifyObservers), called by member pointer: the vcall thunk 0x00868040
+        void (Attribute::*notify)(void*) = &Messages::Observable::NotifyObservers;
+        (this->*notify)(this);
     }
     return this;
 }

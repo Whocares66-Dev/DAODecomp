@@ -1403,55 +1403,49 @@ void GFxTextCompositionString::ClearHighlighting()
 
 #ifndef GFC_NO_IME_SUPPORT
 
-GFxTextCompositionString::GFxTextCompositionString(GFxTextEditorKit* editorKitArg) :
-pEditorKit(editorKitArg), String(editorKitArg->GetDocument()->GetAllocator()),
-CursorPos(0), HasHighlightingFlag(false)
+GFxTextCompositionString::GFxTextCompositionString(GFxTextEditorKit* peditorKit) :
+pEditorKit(peditorKit), pAllocator(pEditorKit->GetDocument()->GetAllocator()),
+String(peditorKit->GetDocument()->GetAllocator()),
+CursorPos(0), HasHighlightingFlag(false), HighlightIdsUsed(0)
 {
-    GFxTextFormat fmtVar;
-    const GFxTextFormat* defFmtVar = editorKitArg->GetDocument()->GetDefaultTextFormat();
-    if (!defFmtVar)
-    defFmtVar = &fmtVar;
-    pDefaultFormat = *GetAllocator()->AllocateTextFormat(*defFmtVar);
+    GFxTextFormat fmt;
+    const GFxTextFormat* pdefFmt = peditorKit->GetDocument()->GetDefaultTextFormat();
+    if (!pdefFmt)
+    pdefFmt = &fmt;
+    pDefaultFormat = *GetAllocator()->AllocateTextFormat(*pdefFmt);
 
     String.AppendTermNull(GetAllocator(), pDefaultFormat);
 
-    GFxTextHighlighter* highlighterVar = pEditorKit->GetDocument()->CreateHighlighterManager();
-    GASSERT(highlighterVar);
-    GFxTextHighlightDesc* descVar;
-    if ((descVar = highlighterVar->GetHighlighterPtr(GFX_COMPOSSTR_HIGHLIGHTING_INDEX)) == NULL)
+    GFxTextHighlighter* phighlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
+    GASSERT(phighlighter);
+    for (UPInt i = 0; i < sizeof(HighlightIds)/sizeof(HighlightIds[0]); i++)
     {
-        GFxTextHighlightDesc descPtrVar;
-        descPtrVar.StartPos = 0;
-        descPtrVar.Length = 0;
-        descPtrVar.Id = GFX_COMPOSSTR_HIGHLIGHTING_INDEX;
-
-        descVar = highlighterVar->CreateHighlighter(descPtrVar);
-        GASSERT(descVar);
-    }
-    if ((descVar = highlighterVar->GetHighlighterPtr(GFX_CLAUSE_HIGHLIGHTING_INDEX)) == NULL)
-    {
-        GFxTextHighlightDesc descPtrVar;
-        descPtrVar.StartPos = 0;
-        descPtrVar.Length = 0;
-        descPtrVar.Id = GFX_CLAUSE_HIGHLIGHTING_INDEX;
-
-        descVar = highlighterVar->CreateHighlighter(descPtrVar);
-        GASSERT(descVar);
+        GFxTextHighlightDesc* pdesc;
+        GFxTextHighlightDesc desc;
+        desc.StartPos = 0;
+        desc.Offset = 0;
+        desc.Length = 0;
+        pdesc = phighlighter->CreateNewHighlighter(&desc);
+        GASSERT(pdesc);
+        HighlightIds[i] = pdesc->Id;
     }
 
     Styles = GetDefaultStyles();
 }
 
+// FUNCTION: 0x0099AC50
 GFxTextCompositionString::~GFxTextCompositionString()
 {
-
+    GFxTextHighlighter* phighlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
+    GASSERT(phighlighter);
+    for (UPInt i = 0; i < sizeof(HighlightIds)/sizeof(HighlightIds[0]); i++)
+    {
+        phighlighter->FreeHighlighter(HighlightIds[i]);
+    }
+    String.FreeText(GetAllocator());
 }
 
-GFxTextAllocator* GFxTextCompositionString::GetAllocator() const
-{
-    return pEditorKit->GetDocument()->GetAllocator();
-}
-
+// FUNCTION: 0x00998F20
 GFxTextIMEStyle GFxTextCompositionString::GetDefaultStyles()
 {
     GFxTextIMEStyle stylesVar;
@@ -1466,6 +1460,7 @@ GFxTextIMEStyle GFxTextCompositionString::GetDefaultStyles()
     lainfoVar.SetTextColor(GFX_ACTIVE_SEL_TEXTCOLOR);
     stylesVar.SetElement(GFxTextIMEStyle::SC_PhraseLengthAdj, lainfoVar);
     GFxTextHighlightInfo lcsinfoVar(GFxTextHighlightInfo::Underline_Single);
+    lcsinfoVar.SetUnderlineColor(GColor(0,255,0));
     stylesVar.SetElement(GFxTextIMEStyle::SC_LowConfSegment, lcsinfoVar);
     return stylesVar;
 }

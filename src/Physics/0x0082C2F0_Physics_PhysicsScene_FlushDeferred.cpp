@@ -1,54 +1,36 @@
-#include <vector>
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+#include <NxPhysics.h>
+#include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsNxClothVariableSet.h"
+#include "Graphics/IMemoryFootprint.h"
 
-}
 namespace Physics {
-class PhysicsManager {
+// No PhysicsManager header yet (vftable 0x00B26A4C: slots 2/3 Lock 0x00818680 / Unlock 0x008186B0); the prefix this
+// file calls
+class PhysicsManager : public Graphics::IMemoryFootprint {
 public:
- virtual void Slot0(); virtual void Slot1(); virtual bool Lock(bool); virtual void Unlock();
- static PhysicsManager* Get();
-};
-class IPhysicsVariableSet {
-public: virtual void vf00(); virtual void vf04();
-};
-}
-namespace Core {
-template<class T> class Vector : public std::vector<T> {
-public:
- void VectorClear(bool);
- T* Begin() { if (!empty()) return &front(); return 0; }
- T* End() { if (!empty()) return &back() + 1; return 0; }
-};
-}
-namespace Physics {
-class PhysicsScene {
-public:
- int unk0;
- Multithreading::Mutex mutex;
- int pad24[(0x104-0x24)/4];
- Core::Vector<IPhysicsVariableSet*> deferred;
- void ProcessQueuedObjectReleases();
- void ProcessQueuedClothReleases();
- void ProcessQueuedControllerReleases();
- void ReleaseVariableSet(IPhysicsVariableSet*);
- void FlushDeferred();
+    virtual bool Lock(bool wait);
+    virtual void Unlock();
+    static PhysicsManager* Get();  // 0x00819550
 };
 }
 // FUNCTION: 0x0082C2F0
-void Physics::PhysicsScene::FlushDeferred() {
- Multithreading::Mutex* m = &mutex;
- m->Lock(-1);
- PhysicsManager::Get()->Lock(true);
- ProcessQueuedObjectReleases();
- ProcessQueuedClothReleases();
- ProcessQueuedControllerReleases();
- for (IPhysicsVariableSet** cur = deferred.Begin(); cur != deferred.End(); ++cur) {
-  (*cur)->vf04();
-  ReleaseVariableSet(*cur);
- }
- PhysicsManager::Get()->Unlock();
- m->Unlock();
- deferred.VectorClear(false);
+void Physics::PhysicsScene::FlushDeferred()
+{
+    Multithreading::Mutex* m = &mutex;
+    m->Lock(-1);
+    PhysicsManager::Get()->Lock(true);
+    ProcessQueuedObjectReleases();
+    ProcessQueuedClothReleases();
+    ProcessQueuedControllerReleases();
+    for (IPhysicsVariableSet** cur = variableSets.Begin(); cur != variableSets.End(); ++cur) {
+        (*cur)->Apply();
+        ReleaseVariableSet(*cur);
+    }
+    PhysicsManager::Get()->Unlock();
+    m->Unlock();
+    variableSets.Clear(false);
 }
-

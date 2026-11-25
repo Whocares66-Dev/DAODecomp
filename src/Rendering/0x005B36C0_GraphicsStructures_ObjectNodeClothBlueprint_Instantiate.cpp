@@ -121,7 +121,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeClothBlueprint::In
                 ((ObjectNode*)(void*)node)->AddChild(child);
             }
         }
-        ((Object*)owner)->AddRenderableNode((unsigned int)((char*)node + 0x180));
+        ((Object*)owner)->AddRenderableNode((Graphics::IRenderableNode*)((char*)node + 0x180));
         return (ObjectNode*)(void*)node;
     }
 }

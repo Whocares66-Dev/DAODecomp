@@ -9,17 +9,8 @@
 // ECBase/ECString.h and LocString.h themselves where they use them.
 namespace ECBase { class ECString; }
 class LocString;
-class CResGFF;
+class CResGFF;  // CResGFF.h: the units that read or write a command's fields include it
 namespace Gff4 { class RootedFile; class Template; }  // Gff4/RootedFile.h, Gff4/Template.h: the units that build templates include them
-class CResGFF {
-public:
-    int AddStructField(int* outStructIndex, void* structRef, char* label, unsigned int structType);
-    int WriteFieldBYTE(void* structRef, unsigned char value, char* label);
-    int WriteFieldWORD(void* structRef, unsigned short value, char* label);
-    int GetStruct(int* outStruct, unsigned int* structHandle, char* label);
-    unsigned char ReadFieldBYTE(unsigned int* structHandle, char* label, int* success, unsigned char defaultValue);
-    unsigned short ReadFieldWORD(unsigned int* structHandle, char* label, int* success, unsigned short defaultValue);
-};
 class Command {
 public:
     Command();

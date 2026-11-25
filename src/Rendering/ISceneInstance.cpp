@@ -6,6 +6,7 @@
 #include "Renderer/ICameraInternal.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsWorld.h"
+#include "Physics/PhysicsManager.h"
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the list clear)
 namespace std { template<> void vector<Math::Float4>::resize(size_type count); template<> void list<GraphicsStructures::Object*>::push_back(GraphicsStructures::Object* const& value); template<> void list<GraphicsStructures::Object*>::clear(); }
 

@@ -11,7 +11,7 @@ public:
     HostilityRow* FindHostilityRow(volatile unsigned int group);  // 0x0064B830
     HostilityRow* FindOrCreateHostilityRow(unsigned int group);  // 0x0064BF00
     int ForScript_GetGroupHostility(unsigned int a, unsigned int b);  // 0x0064B9A0
-    void ForScript_IsObjectHostile(unsigned int a, unsigned int b);  // 0x0064BB40
+    int ForScript_IsObjectHostile(unsigned int a, unsigned int b);  // 0x0064BB40: returns IsCreatureHostile 0x0064B900's eax (CCCreature::IsHostileTo 0x006A2B80 returns it)
     int ForScript_SetGroupHostility(unsigned int a, unsigned int b, int c);  // 0x0064C060
     void* InitHostilityTable();  // 0x0064BDE0
     int IsCreatureHostile(void* first, void* second);  // 0x0064B900

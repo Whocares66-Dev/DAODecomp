@@ -1,31 +1,15 @@
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-namespace SmartData {
-extern int g_nullAttribute;
-
-class ExplicitObjectIDMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* FindMember(unsigned int key);
-};
-}
+#include "SmartData/Attribute.h"
+#include "SmartData/NullAttribute.h"
+#include "CClientExoApp.h"
+#include "CCObject.h"
 
 // FUNCTION: 0x005D7010
 template <>
-void* SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::FindMember(unsigned int key)
+void* SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::FindMember(unsigned int id)
 {
-    int obj = g_clientExoApp->GetObjectById(key);
-    if (obj != 0) {
-        return (void*)(obj + 0x34);
+    CCObject* object = g_clientExoApp->GetObjectById(id);
+    if (object != 0) {
+        return static_cast<IAttribute*>(object);
     }
-    return &SmartData::g_nullAttribute;
+    return &g_nullAttribute;
 }

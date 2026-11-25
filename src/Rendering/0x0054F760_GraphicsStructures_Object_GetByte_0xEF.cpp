@@ -1,13 +1,7 @@
-namespace GraphicsStructures {
-class Object {
-public:
-    char pad0[0xef];
-    bool unkEF;
-    bool GetByte_0xEF();
-};
-}
+#include "GraphicsStructures/Object.h"
+
 // FUNCTION: 0x0054F760
-bool GraphicsStructures::Object::GetByte_0xEF()
+unsigned char GraphicsStructures::Object::GetByte_0xEF()
 {
-    return unkEF;
+    return flagEF;
 }

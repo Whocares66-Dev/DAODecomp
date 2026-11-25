@@ -28,6 +28,10 @@ public:
     ~VariableSetPool();
     bool Grow(unsigned int count);
     T* Allocate();
+    // <NxMat34> 0x0082BEE0, <NxVec3> 0x0082C070, <PhysicsNxClothVariableSet<float>> 0x0082C1B0 (library names): Allocate,
+    // then T's constructor in what it returned; PhysicsScene's SetActorGlobal*/MoveActorGlobalPose/SetClothParameter
+    // call it on the static pools
+    T* Acquire();
     void Release(T** item);
     void ReleaseAll();
 

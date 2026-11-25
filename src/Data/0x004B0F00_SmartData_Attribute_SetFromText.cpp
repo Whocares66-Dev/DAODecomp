@@ -1,63 +1,11 @@
-namespace std {
-template <class T>
-class vector {
-public:
-    vector(void* source);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
-
-#include "Stub.h"
-
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    static void Reset(void* self, void* vec);
-};
-}
-
-namespace SmartData {
-class ObjectIDArrayMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void Set(void* value);
-    void SetFromText(void* text);
-};
-}
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
 
 // FUNCTION: 0x004B0F00
 template <>
-void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, SmartData::ObjectIDArrayMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::SetFromText(void* text)
+void SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::SetFromText(void* text)
 {
-    std::vector<void*> local(((Stub*)this)->GetAddress_0xC());
-    ECBase::ECDynArray<unsigned int>::Reset(text, &local);
-    this->Set(&local);
+    ECBase::ECDynArray<int> local(*GetValueAddress());
+    ECBase::ECDynArray<int>::Reset((int)text, &local);
+    Set(local);
 }

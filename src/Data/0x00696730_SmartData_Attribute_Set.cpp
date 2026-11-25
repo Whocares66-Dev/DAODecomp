@@ -1,32 +1,18 @@
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-struct StringAssignment {
-    std::wstring& FUN_004C2AB0(const std::wstring& other);
-};
+#include "ECBase/ECString.h"
+#include "SmartData/ExternalStorage.h"
+#include "SmartData/Attribute.h"
 
-#include "Stub.h"
-
-namespace SmartData {
-class NoMemberLookup {};
-class ExternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    int unk00[3];
-    void* value0C;
-    void* Set(void* value);
-};
-}
+typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> ExternalStringAttribute;
 
 // FUNCTION: 0x00696730
 template <>
-void* SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification>::Set(void* value)
+ExternalStringAttribute* ExternalStringAttribute::Set(const ECBase::ECString& value)
 {
-    if (((ECBase::ECString*)value0C)->operator!=((ECBase::ECString*)value))
+    if (this->value->operator!=((ECBase::ECString*)&value))
     {
-        static_cast<StringAssignment*>(value0C)->FUN_004C2AB0(*static_cast<const std::wstring*>(value));
-        ((Stub*)((char*)this + 4))->TailCallVirtual_0xC(this);
+        *this->value = value;
+        void (ExternalStringAttribute::*notify)(void*) = &Messages::Observable::NotifyObservers;
+        (this->*notify)(this);
     }
     return this;
 }

@@ -1,37 +1,9 @@
+#include "CCObject.h"
+#include "CCArea.h"
+#include "CCModule.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
 #include "CClientExoApp.h"
-
-
-
-#include "CCObject.h"
-
-
-#include "CCArea.h"
-
-
-class CCModule {
-public:
-    void UnregisterEventListener(void* listener, int eventId);
-};
-
-class GameObject {
-public:
-    virtual int vf00();
-    virtual int vf04();
-    virtual int vf08();
-    virtual int vf0C();
-    virtual int vf10();
-    virtual int vf14();
-    virtual int vf18();
-    virtual int vf1C();
-    int unk04[4];
-    unsigned char objectType;
-};
-
-
 
 // FUNCTION: 0x00658F20
 int ScriptCommand::UNREGISTEREVENTLISTENER(int, int)
@@ -45,7 +17,7 @@ int ScriptCommand::UNREGISTEREVENTLISTENER(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&c) == 0)
         return -639;
-    GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(a);
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(a);
     if (obj != 0) {
         if (obj->vf18() != 0) {
             CCObject* o = (CCObject*)obj->vf18();

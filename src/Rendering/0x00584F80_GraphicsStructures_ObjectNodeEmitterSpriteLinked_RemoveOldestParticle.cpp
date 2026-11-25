@@ -1,33 +1,11 @@
-#include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
-namespace GraphicsStructures {
-
-
-
-
-
-template<class T> class Array {
-public:
-    void* operator[](unsigned int index);
-private:
-    int pad0[8];
-};
-
-template<class T> class ObjectNodeEmitterSpriteLinked {
-public:
-    unsigned int NextRingIndex(unsigned int index);
-    void RemoveOldestParticle(unsigned int index);
-private:
-    char pad0[0x500];
-    Array<PhysicsSpriteParticle> particles;
-    unsigned int ringIndex;
-};
-
-}
+#include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
 
 // FUNCTION: 0x00584F80
+template<>
 void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::RemoveOldestParticle(unsigned int index)
 {
-    PhysicsSpriteParticle* p = (PhysicsSpriteParticle*)particles[index];
-    p->ReleasePhysicsActor();
-    ringIndex = ((ObjectNodeEmitterSpriteLinked<SpriteParticle>*)this)->NextRingIndex(ringIndex);
+    particles[index].ReleasePhysicsActor();
+    unk520 = NextRingIndex(unk520);
 }

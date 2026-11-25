@@ -1,18 +1,8 @@
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    unsigned int GetSize();
-    int pad0;
-    int begin;
-    int end;
-};
-}
+#include "ScriptVariableTable.h"
 
+// ScriptVariableTable::~ScriptVariableTable 0x00703480 calls it on byType[0] (one folded body for 20-byte elements)
 // FUNCTION: 0x00546870
-unsigned int ECBase::ECDynArray<unsigned char>::GetSize()
+template<> unsigned int ECBase::ECDynArray<ScriptVariable>::GetSize()
 {
-    if (begin == 0) {
-        return 0;
-    }
-    return (end - begin) / 20;
+    return this->size();
 }

@@ -6,6 +6,7 @@ namespace ECBase { class ECString; template<class T> class ECDynArray; }
 namespace Math { class Vector4f; }
 namespace Animation { class ModelAnimationTree; class AnimationTree; class AnimationTask; }
 namespace GraphicsStructures { class ObjectNode; class Dependency; }
+namespace Multithreading { template<class T> class SynchSafePointer; }
 
 namespace Graphics {
 class IAnimatable {
@@ -15,8 +16,8 @@ public:
     virtual Animation::AnimationTask* GetAnimationTask() = 0;                                                      // slot  2, 0x0054F660 (returns Object +0x2A4; UpdateAnimationNow 0x00549600 calls its Execute)
     virtual void UpdateAnimationNow() = 0;                                                                         // slot  3, 0x00549600
     virtual GraphicsStructures::ObjectNode* FindNodeByName(const ECBase::ECString* name) = 0;                      // slot  4, 0x005426A0
-    virtual Animation::ModelAnimationTree* FindAnimationTree(ECBase::ECString* treeName) = 0;                      // slot  5, 0x005485E0
-    virtual bool AddAnimationTree(void* animationTree) = 0;  /* a SynchSafePointer<AnimationTree> by value, ret 8 */   // slot  6, 0x0054D230
+    virtual Animation::ModelAnimationTree* FindAnimationTree(const ECBase::ECString& treeName) = 0;                // slot  5, 0x005485E0 (by reference: AddAnimationTree 0x0054D230 builds a temporary ECString and passes its address with lea)
+    virtual bool AddAnimationTree(Multithreading::SynchSafePointer<Animation::AnimationTree> animationTree) = 0;  // slot  6, 0x0054D230 (by value, ret 8: tests its target, Get, CreateInstance)
     virtual bool RemoveAnimationTree(const void* name) = 0;                                                        // slot  7, 0x0054D320
     virtual bool PlayAnimationNode(void* treeName, void* nodeName, float speed, float startTime) = 0;              // slot  8, 0x005486C0
     virtual bool StopAnimationNode(const void* treeName, const ECBase::ECString& nodeName) = 0;                    // slot  9, 0x00546EB0
@@ -43,7 +44,7 @@ public:
     virtual bool IsAnimationNodeLooping(const void* clipName, const void* treeName) = 0;                           // slot 30, 0x005474A0
     virtual void slot31() = 0;                                                                                     // slot 31, 0x004431A0 (signature not settled)
     virtual bool HasAnimationNode(const ECBase::ECString& treeName, const ECBase::ECString& nodeName) = 0;         // slot 32, 0x00546C50
-    virtual void AddDependent(unsigned int dependency) = 0;                                                        // slot 33, 0x0054DCA0
+    virtual void AddDependent(GraphicsStructures::Dependency* dependency) = 0;                                     // slot 33, 0x0054DCA0 (push_back on Object::dependents, ECDynArray<Dependency*> +0x264; Dependency::Initialize 0x00568BB0 passes itself)
     virtual void RemoveDependent(GraphicsStructures::Dependency* dependency) = 0;                                  // slot 34, 0x0054A2B0
     virtual void SetApplyAnimationTrees(bool value) = 0;                                                           // slot 35, 0x0054F6D0
     virtual void SetAnimationSpeed(double speed) = 0;                                                              // slot 36, 0x0054F830

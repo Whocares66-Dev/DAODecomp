@@ -1,28 +1,5 @@
-#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafePointer.h"
-namespace std {
-    template<class K, class V> struct map {
-        V& operator[](const K&);
-    };
-}
-
-namespace Multithreading {
-}
-
-namespace Graphics {
-    class MaterialParameterNames {
-    public:
-        unsigned int GetOrAddId(void* name);
-        static MaterialParameterNames* Get();
-    };
-
-    class MaterialObjectInstance {
-    public:
-        char pad0[0x4c];
-        std::map<unsigned int, ResourceHandle> textureParameters;
-        void SetTextureParameter(const void* name, const void* resourceName);
-    };
-}
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialParameterNames.h"
 
 namespace TexManager {
     class TextureManager {
@@ -33,12 +10,12 @@ namespace TexManager {
 }
 
 // FUNCTION: 0x004F5CE0
-void Graphics::MaterialObjectInstance::SetTextureParameter(const void* name, const void* resourceName)
+void Graphics::MaterialObjectInstance::SetTextureParameter(const ECBase::ECString& name, const ECBase::ECString& resourceName)
 {
     Graphics::MaterialParameterNames* names = Graphics::MaterialParameterNames::Get();
-    name = (const void*)names->GetOrAddId((void*)name);
+    unsigned int id = names->GetOrAddId((void*)&name);
     TexManager::TextureManager* tm = TexManager::TextureManager::Get();
-    Multithreading::SynchSafePointer<int> local = tm->Load(resourceName, 0, 1);
-    ResourceHandle& h = textureParameters[*(const unsigned int*)&name];
-    h = *(const ResourceHandle*)&local;
+    Multithreading::SynchSafePointer<int> texture = tm->Load(&resourceName, 0, 1);
+    Multithreading::SynchSafePointer<int>& slot = textureParameters[id];
+    slot = texture;
 }

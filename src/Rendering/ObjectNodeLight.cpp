@@ -53,7 +53,7 @@ void GraphicsStructures::ObjectNodeLight::Color(float* out)
         *(int*)&out[3] = *(const int*)&color[3];
         return;
     }
-    float* t = owner->variationTint;
+    float* t = &owner->variationTint.x;
     const float* color = reinterpret_cast<const float*>(this + 1);
     out[0] = color[0] * t[0];
     out[1] = color[1] * t[1];

@@ -12,7 +12,7 @@ public:
     char pad0[0xc];
     MaterialSemantic* sem0c;
     char pad10[0x3c - 0x10];
-    MaterialSemantic* sem3c;
+    MaterialSemantic* semanticOverride.first;
     char pad40[4];
     MaterialObjectInstance* inst44;
     void* ResolveShader();
@@ -77,7 +77,7 @@ bool Renderer::SOMaterialSort::Less(void* a, void* b) const
     if (x->inst44 != 0) {
         pvVar1 = x->inst44->ResolveShader();
     } else {
-        s = x->sem3c;
+        s = x->semanticOverride.first;
         if (s == 0) {
             s = x->sem0c;
         }
@@ -86,7 +86,7 @@ bool Renderer::SOMaterialSort::Less(void* a, void* b) const
     if (y->inst44 != 0) {
         pvVar2 = y->inst44->ResolveShader();
     } else {
-        s = y->sem3c;
+        s = y->semanticOverride.first;
         if (s == 0) {
             s = y->sem0c;
         }

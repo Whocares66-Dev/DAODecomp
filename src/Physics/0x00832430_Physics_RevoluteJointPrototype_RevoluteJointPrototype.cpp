@@ -1,19 +1,4 @@
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-
-}
-
-namespace Physics {
-class JointPrototype : public Graphics::IMemoryFootprint {
-public:
-    JointPrototype(int p);
-    virtual ~JointPrototype();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    virtual void CreateJoint() = 0;
-    virtual void Clone() = 0;
-    int pad0[(0xA0 - 4) / 4];
-};
-}
+#include "Physics/JointPrototype.h"
 
 struct V3 {
     float x, y, z;
@@ -26,11 +11,11 @@ struct W { unsigned a, b; W() : a(0), b(0) {} };
 namespace Physics {
 class RevoluteJointPrototype : public Physics::JointPrototype {
 public:
-    RevoluteJointPrototype(int p);
+    RevoluteJointPrototype(const std::wstring& name);
     virtual ~RevoluteJointPrototype();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    virtual void CreateJoint();
-    virtual void Clone();
+    virtual void GetMemoryFootprint(int* size, int* other);
+    virtual void* CreateJoint(ActorRef* a, ActorRef* b);
+    virtual JointPrototype* Clone();
     V3 a;
     V3 b;
     int pad_b8[3];
@@ -42,8 +27,8 @@ public:
 }
 
 // FUNCTION: 0x00832430
-Physics::RevoluteJointPrototype::RevoluteJointPrototype(int p)
-    : JointPrototype(p)
+Physics::RevoluteJointPrototype::RevoluteJointPrototype(const std::wstring& name)
+    : JointPrototype(name)
 {
     field_0xD0 = 1.0f;
     field_0xD4 = 0.0872f;

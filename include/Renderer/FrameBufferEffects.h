@@ -18,7 +18,7 @@ __if_not_exists(Graphics::IMemoryFootprint) {
 #include "ECBase/ECDynArray.h"
 #include "FixedArray.h"
 #include "Graphics/MaterialSemantic.h"
-#include "Graphics/MaterialObjectInstance.h"
+namespace Graphics { class MaterialObjectInstance; }  // only pointers here; users include Graphics/MaterialObjectInstance.h
 #include "Graphics/GraphicsDriver.h"
 namespace Graphics {
 class RenderTarget : public General::Token, public IMemoryFootprint {

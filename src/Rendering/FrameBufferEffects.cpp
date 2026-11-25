@@ -1,6 +1,7 @@
 #include "ECBase/ECString.h"
 #include "Renderer/FrameBufferResource.h"
 #include "../../include/Renderer/FrameBufferEffects.h"
+#include "Graphics/MaterialObjectInstance.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
 #define DAO_ADOPT_AREA_LOAD_TYPES
