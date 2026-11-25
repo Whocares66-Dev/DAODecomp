@@ -25,7 +25,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -597,7 +597,6 @@ def clang_fields(cur, expand=False):
                 if es > 0:
                     for i in range(1, n):
                         out.append((off // 8 + i * es, '%s[%d]' % (f.spelling, i)))
-                    out.append((off // 8, '%s[0]' % f.spelling))
     visit(cur)
     return out
 
@@ -767,6 +766,46 @@ def repair_casts(text, errs):
     return '\n'.join(lines), n
 
 
+def vector_pad_edits(tu, fname, text):
+    """[(start, end, new)]: a private stand-in std::vector member is 12 bytes, the real VC8 vector 16. Where the stand-in
+    is followed by a padding array (`char pad[..]` / `int pad[..]`) that spelled out the real offsets, the padding gives
+    4 bytes back so the later members stay where they were."""
+    ci = _clang['ci']
+    K = ci.CursorKind
+    edits = []
+
+    def visit(node):
+        kids = list(node.get_children())
+        for i, f in enumerate(kids):
+            if f.kind in (K.CLASS_DECL, K.STRUCT_DECL, K.NAMESPACE, K.LINKAGE_SPEC) and _is_main(f, fname):
+                visit(f)
+            if f.kind != K.FIELD_DECL or not _is_main(f, fname):
+                continue
+            try:
+                t = f.type
+                d = t.get_declaration()
+                is_vec = d is not None and d.spelling == 'vector' and t.get_size() == 12
+            except Exception:
+                is_vec = False
+            if not is_vec or i + 1 >= len(kids):
+                continue
+            nx = kids[i + 1]
+            if nx.kind != K.FIELD_DECL or nx.type.kind != ci.TypeKind.CONSTANTARRAY or not nx.spelling.startswith('pad'):
+                continue
+            es = nx.type.element_type.get_size()
+            if es not in (1, 4) or nx.type.get_array_size() * es < 4 + (0 if es == 1 else 0):
+                continue
+            a, b = nx.extent.start.offset, nx.extent.end.offset
+            seg = text[a:b]
+            m = re.search(r'\[([^\]]+)\]\s*$', seg)
+            if not m:
+                continue
+            delta = 4 // es
+            edits.append((a + m.start(1), a + m.end(1), '(%s) - %d' % (m.group(1).strip(), delta)))
+    visit(tu.cursor)
+    return edits
+
+
 def check(path):
     p = subprocess.run([sys.executable, str(HERE / 'daocheck.py'), str(path), '--json'], cwd=str(REPO), capture_output=True,
                        text=True, timeout=900, creationflags=CNW)
@@ -855,6 +894,10 @@ def _absorb(rel, dry, keep_dir, extra, redef, pre=None, force=False):
                 edits.append((st, en, rep))
         if need_vc8:
             edits.append((include_top(text), include_top(text), '#include "VC8VectorAccess.h"\n'))
+        if any('<vector>' in sp[2] for sp in spans):
+            for st, en, rep in vector_pad_edits(tu, ntmp.resolve(), text):
+                if not any(a <= st < b for a, b, _ in edits):
+                    edits.append((st, en, rep))
         new = apply_edits(text, edits)
         new = re.sub(r'#include\s*<intrin\.h>', '#include "dao_vc8_intrin.h"', new)
     else:
@@ -907,6 +950,88 @@ def _absorb(rel, dry, keep_dir, extra, redef, pre=None, force=False):
     return 'moved', '%d classes: %s%s' % (len(classes), ','.join(c[0] for c in classes), '' if tu is not None else ' (regex)')
 
 
+def template_params(header_text, cls):
+    m = re.search(r'template\s*<([^>]*)>\s*(?:class|struct)\s+' + re.escape(cls) + r'\b', header_text)
+    if not m:
+        return None
+    return [re.sub(r'^(?:class|typename)\s+', '', x.strip()).split('=')[0].strip() for x in split_params(m.group(1))]
+
+
+def instantiation_prepass(text):
+    """A file of one member of a class template that the real header already defines (`template<class T> R C<T>::M`
+    with explicit instantiations, or `template<> R C<A>::M` as a specialization): the definition goes and an explicit
+    instantiation of the header's own member for each argument list takes its place, which makes the compiler emit
+    that instantiation from the real body. None when the file is not of that shape."""
+    fm = list(re.finditer(r'^[ \t]*// FUNCTION:[^\n]*\n', text, re.M))
+    if len(fm) != 1:
+        return None
+    m = fm[0]
+    head = re.compile(r'(?:template\s*<(?P<tp>[^>\n]*)>\s*)?(?P<ret>[^(\n;]*?)\s*(?P<cls>[A-Za-z_][\w:]*)<(?P<args>[^\n]*?)>::(?P<name>~?\w+)\s*\((?P<params>[^)]*)\)\s*(?P<const>const\b)?\s*(?::[^{;]*)?\{')
+    hm = head.match(text, m.end())
+    if not hm:
+        return None
+    close = match_brace(text, hm.end() - 1)
+    if close < 0:
+        return None
+    short = hm.group('cls').split('::')[-1]
+    hdr = pick_header(short, tuple(hm.group('cls').split('::')[:-1]))
+    if not hdr or not header_is_template(hdr, short):
+        return None
+    ht = (INCLUDE / hdr).read_text(encoding='utf-8', errors='replace')
+    tparams = template_params(ht, short)
+    if not tparams:
+        return None
+    rest = text[close + 1:]
+    inst = re.compile(r'^[ \t]*template\s+[^;(\n]*?' + re.escape(hm.group('cls')) + r'<(?P<a>[^\n]*?)>::' + re.escape(hm.group('name')) + r'\s*\([^;]*\)\s*(?:const)?\s*;[ \t]*\n?', re.M)
+    arglists = []
+    if hm.group('tp') is None or hm.group('tp').strip() == '':
+        arglists.append(hm.group('args'))     # a specialization names its arguments
+    else:
+        arglists += [x.group('a') for x in inst.finditer(rest)]
+    rest = inst.sub('', rest)
+    if not arglists:
+        return None
+    name = hm.group('name')
+    params_file = [re.sub(r'\s*=.*$', '', x).strip() for x in split_params(hm.group('params'))]
+    cands = header_methods(ht, short).get(name, [])
+    cands = [c for c in cands if len(split_params(c[1])) == len(params_file)]
+    if cands:
+        ret, params = cands[0]
+        params = [re.sub(r'\s*=.*$', '', x).strip() for x in split_params(params)]
+    elif name == short or name.startswith('~'):
+        ret, params = '', params_file
+    else:
+        return None
+    out = []
+    for al in arglists:
+        args = split_args_t(al)
+        if len(args) != len(tparams):
+            return None
+        sub = lambda t: re.sub(r'\b(' + '|'.join(re.escape(x) for x in tparams) + r')\b', lambda mm: args[tparams.index(mm.group(1))], t)
+        sig = '%s%s::%s(%s)' % ((sub(ret) + ' ') if ret else '', hm.group('cls') + '<' + al + '>', name, ', '.join(sub(x) for x in params))
+        out.append('template %s%s;\n' % (sig, ' const' if hm.group('const') else ''))
+    # the annotation names the function: an instantiated member has no source line of its own to map by
+    addr = re.search(r'0x[0-9A-Fa-f]+', m.group(0)).group(0)
+    annot = '// FUNCTION: %s %s<%s>::%s\n' % (addr, hm.group('cls'), arglists[0], name)
+    return text[:m.start()] + annot + ''.join(out) + rest.lstrip('\n')
+
+
+def split_args_t(a):
+    parts, depth, cur = [], 0, ''
+    for ch in a:
+        if ch in '<(':
+            depth += 1
+        elif ch in '>)':
+            depth -= 1
+        if ch == ',' and depth == 0:
+            parts.append(cur.strip())
+            cur = ''
+        else:
+            cur += ch
+    parts.append(cur.strip())
+    return parts
+
+
 def smartdata_prepasses(path, text):
     """Texts with the private SmartData view replaced by the real headers (absorb_smartdata's strip and retype): the
     non-template stand-in Attribute becomes SmartData::Attribute<T,L,S,N> (arguments from the library names of what the
@@ -943,6 +1068,20 @@ def absorb(rel, dry=False, keep_dir=None, force=False):
         pres = smartdata_prepasses(path, text)
     except Exception:
         pres = []
+    try:
+        ip = instantiation_prepass(text)
+    except Exception:
+        ip = None
+    if ip is not None:
+        both = []
+        for x in pres:  # the same rewrite on the text with the private SmartData view already replaced
+            try:
+                y = instantiation_prepass(x)
+            except Exception:
+                y = None
+            if y is not None:
+                both.append(y)
+        pres = [ip] + both + pres
     first, first_try = None, None
     for pre in pres + [None]:
         extra = set()
@@ -969,6 +1108,24 @@ def absorb(rel, dry=False, keep_dir=None, force=False):
     return first
 
 
+def _init_worker(registry):
+    """Once per worker process: the header registry (built once by the parent) and libclang."""
+    _registry.update(registry)
+    clang_index()
+
+
+def _one(job):
+    f, dry, keep_dir, force = job
+    err = ''
+    for attempt in range(2):  # one retry on an unexpected exception
+        try:
+            return f, absorb(f, dry, keep_dir, force)
+        except Exception as e:  # noqa
+            import traceback
+            err = repr(e) + ' @ ' + ' | '.join(l.strip() for l in traceback.format_exc().splitlines()[-6:-1])
+    return f, ('error', err)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--files')
@@ -977,6 +1134,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=6)
     ap.add_argument('--json')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--processes', action='store_true', help='one process per job instead of one thread (own caches per worker: slower on 20 cores)')
     ap.add_argument('--force', action='store_true', help='write every rewrite, also one that no longer compiles or matches (status forced, the first compile error or lost functions as the reason)')
     ap.add_argument('--keep-dir')
     ap.add_argument('--missing', help='write a TSV of members the real headers lack (class, member, files) from the rejects')
@@ -991,17 +1149,13 @@ def main():
     if a.limit:
         files = files[:a.limit]
 
-    def one(f):
-        err = ''
-        for attempt in range(2):  # one retry on an unexpected exception
-            try:
-                return f, absorb(f, a.dry_run, a.keep_dir, a.force)
-            except Exception as e:  # noqa
-                import traceback
-                err = repr(e) + ' @ ' + ' | '.join(l.strip() for l in traceback.format_exc().splitlines()[-6:-1])
-        return f, ('error', err)
-    with ThreadPoolExecutor(a.jobs) as ex:
-        res = dict(ex.map(one, files))
+    todo = [(f, a.dry_run, a.keep_dir, a.force) for f in files]
+    if a.processes:  # the Python work is not serialised by the GIL, but every worker redoes the layout probes
+        with ProcessPoolExecutor(a.jobs, initializer=_init_worker, initargs=(dict(header_registry()),)) as ex:
+            res = dict(ex.map(_one, todo, chunksize=1))
+    else:  # threads share the layout/probe caches: 200 files, 16 jobs, 20 cores: 2m52 against 7m35 with processes
+        with ThreadPoolExecutor(a.jobs) as ex:
+            res = dict(ex.map(_one, todo))
     for f, (st, why) in res.items():
         print('%-7s %s  %s' % (st, f, why[:160]))
     c = {}
