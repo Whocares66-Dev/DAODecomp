@@ -4,13 +4,14 @@
 // functions. Not D3DDriver::ShaderParameter (that one has a different layout). The destructor is the implicit one: the
 // vector's destroy loop calls only the string destructor (0x004C0DB0) on each element.
 #include "ECBase/ECString.h"
+#include <stddef.h>
 
 namespace Renderer {
 class ShaderParameter {
 public:
-    // 0x005279D0, ret 0x40: the string by value, then seven ints, one byte, one int; argument names are the library's
+    // The string by value, then seven ints, one byte, one int; argument names are the library's
     // parameter order (a7..a15 by stack position), roles unproven.
-    ShaderParameter(ECBase::ECString name, int a7, int a8, int a9, int a10, int a11, int a12, int a13, unsigned char a14, int a15);
+    ShaderParameter(ECBase::ECString name, int a7, int a8, int a9, int a10, int a11, int a12, int a13, unsigned char a14, int a15);  // 0x005279D0, ret 0x40
 
     ECBase::ECString name;  // +0x00
     int unk1C;              // +0x1C: a9
