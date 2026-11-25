@@ -57,13 +57,8 @@ public:
     ECBase::ECDynArray<SmartData::Attribute>* GetAddress_0xC();
 };
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    int unk4[7];
-    void SetObject(unsigned int index, unsigned int value);
-    void SetInteger(unsigned int index, int value);
-};
+#include "CDataArrays.h"
+
 class CScriptEvent : public CDataArrays {
 public:
     CScriptEvent();

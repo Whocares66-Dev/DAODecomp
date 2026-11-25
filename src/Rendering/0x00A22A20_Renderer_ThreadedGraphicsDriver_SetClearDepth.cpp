@@ -13,10 +13,7 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 void ::Renderer::ThreadedGraphicsDriver::SetClearDepth(float z)
 {
     if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId) {
-        typedef void (__thiscall *SlotFn)(void*, float);
-        void* d = wrappedDriver;
-        SlotFn f = (SlotFn)(*(void***)d)[13];
-        f(d, z);
+        wrappedDriver->SetClearDepth(z);
         return;
     }
     ::Renderer::GraphicsCommandRing* ring = commandRing;

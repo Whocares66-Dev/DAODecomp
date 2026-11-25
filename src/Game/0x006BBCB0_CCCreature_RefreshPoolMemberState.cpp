@@ -17,10 +17,8 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 class CCCreatureStats {
 public:

@@ -62,7 +62,7 @@ def private_block(text, cls):
                      text, re.S | re.M)
 
 
-def rewrite(path, cls, header, glob, real, min_off, workdir):
+def rewrite(path, cls, header, glob, real, min_off, workdir, subs=()):
     raw = Path(path).read_text(encoding='utf-8', errors='replace')
     crlf = '\r\n' in raw
     text = raw.replace('\r\n', '\n')
@@ -86,6 +86,8 @@ def rewrite(path, cls, header, glob, real, min_off, workdir):
         out = re.sub(r'^extern ' + re.escape(cls) + BS + '* ' + re.escape(glob) + ';[ ' + BS + 't]*' + BS + 'n', '', out, flags=re.M)
     for a, b in ren.items():
         out = re.sub(r'(?<![' + BS + 'w])' + re.escape(a) + r'(?![' + BS + 'w])', b, out)
+    for pat, rep in subs:
+        out = re.sub(pat, rep, out)
     return (out.replace('\n', '\r\n') if crlf else out), 'ok'
 
 
@@ -107,12 +109,13 @@ def main():
     ap.add_argument('--test', help='probe .cpp that includes the header (default: generated)')
     ap.add_argument('--global', dest='glob', default='')
     ap.add_argument('--min-offset', type=int, default=4)
+    ap.add_argument('--sub', action='append', default=[], help='REGEX=>REPLACEMENT applied to the moved text (repeatable)')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--jobs', type=int, default=6)
     ap.add_argument('--json')
     a = ap.parse_args()
     files = [l.strip() for l in open(a.files) if l.strip()]
-    work = Path(tempfile.mkdtemp(prefix='moveview', dir=str(REPO / 'build') if (REPO / 'build').is_dir() else None))
+    work = Path(tempfile.mkdtemp(prefix='moveview', dir=str((REPO / 'build').resolve()) if (REPO / 'build').is_dir() else None)).resolve()
     probe = a.test or str(work / 'probe.cpp')
     if not a.test:
         Path(probe).write_text('#include "%s"\n' % a.header)
@@ -125,7 +128,7 @@ def main():
         src = REPO / f
         before = check(src, REPO)
         try:
-            new, why = rewrite(src, a.cls, a.header, a.glob, real, a.min_offset, work)
+            new, why = rewrite(src, a.cls, a.header, a.glob, real, a.min_offset, work, [x.split('=>', 1) for x in a.sub])
         except Exception as e:  # noqa
             return f, 'error ' + str(e)
         if new is None:

@@ -4,10 +4,10 @@ public:
     void SetShowBlack(bool show);
 };
 
-class GUIScene {
-public:
-    void Close();
-};
+}
+#include "GUI/GUIScene.h"
+namespace GUI {
+
 
 class GUISystem {
 public:

@@ -1,0 +1,92 @@
+#pragma once
+// GraphicsStructures::ObjectNodeEmitterBlueprint: the emitter node's blueprint (vftable 0x00AF9A54), derived from
+// ObjectNodeBlueprint (0x130 bytes). Members through +0x30C from the matched users; bytes nothing proves are padding.
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "ECBase/ECString.h"
+#include <string>
+#include <xmmintrin.h>
+
+namespace GraphicsStructures {
+class SpawnVolume;
+class ParticleModel;
+struct EmitterPhysicsBindRule { char pad[0x24]; };
+class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint {
+public:
+    ObjectNodeEmitterBlueprint();  // 0x00561B10
+    virtual ~ObjectNodeEmitterBlueprint();  // 0x00561A70
+    virtual void GetMemoryFootprint(int* a, int* b);  // 0x005604D0
+    virtual ObjectNode* Instantiate(char** cursor, void* a2, Object* owner, Object* a4, ObjectBlueprint* a5, int* a6);  // 0x005613D0
+    virtual unsigned GetNodeSize();  // 0x0055FFE0
+    virtual void ResolveTargetNode(void* model, void* emitter);  // 0x00560370
+    virtual unsigned char GetUseVariationTint();
+    virtual void CollectResourceFootprint(void* collector);  // 0x005603B0
+    static void* ConstructLinkedPhysicsSpriteNode(void* memory, void* owner, void* blueprint);  // 0x005601A0
+    static void* ConstructLinkedSpriteNode(void* memory, void* owner, void* blueprint);  // 0x005600E0
+    static void* ConstructMeshNode(void* memory, void* owner, void* blueprint);  // 0x00560080
+    static void* __cdecl ConstructPhysicsSpriteNode(void* memory, void* owner, void* blueprint);  // 0x00560200
+    static void* ConstructSpriteNode(void* memory, void* owner, void* blueprint);  // 0x00560140
+    ObjectNode* CreatePhysicsEmitter(char** cursor, void* a2, Object* owner, void* a4, void* a5, void* a6);  // 0x00560E10
+    ObjectNode* CreateStandardEmitter(char** cursor, void* a2, Object* owner, void* a4, void* a5, void* a6);  // 0x005609E0
+    unsigned char flags130;  // +0x130
+    unsigned char flags131;  // +0x131
+    unsigned char field132;  // +0x132
+    char pad133[0x1];
+    std::wstring materialName;  // +0x134
+    std::wstring wsB;  // +0x150
+    int unk16C;  // +0x16C
+    int unk170;  // +0x170
+    int i174;  // +0x174
+    float f178;  // +0x178
+    float unk17C;  // +0x17C
+    float unk180;  // +0x180
+    float unk184;  // +0x184
+    float unk188;  // +0x188
+    float unk18C;  // +0x18C
+    float f190;  // +0x190
+    float unk194;  // +0x194
+    float unk198;  // +0x198
+    char pad19C[0x8];
+    float unk1A4;  // +0x1A4
+    float unk1A8;  // +0x1A8
+    float unk1AC;  // +0x1AC
+    __m128 unk1B0;  // +0x1B0
+    float unk1C0;  // +0x1C0
+    float unk1C4;  // +0x1C4
+    float unk1C8;  // +0x1C8
+    float unk1CC;  // +0x1CC
+    float unk1D0;  // +0x1D0
+    char pad1D4[0x10];
+    int unk1E4;  // +0x1E4
+    int unk1E8;  // +0x1E8
+    int unk1EC;  // +0x1EC
+    int unk1F0;  // +0x1F0
+    float unk1F4;  // +0x1F4
+    float unk1F8;  // +0x1F8
+    SpawnVolume* spawnVolume;  // +0x1FC
+    unsigned char unk200;  // +0x200
+    unsigned char unk201;  // +0x201
+    unsigned char unk202;  // +0x202
+    unsigned char unk203;  // +0x203
+    float unk204;  // +0x204
+    char pad208[0x4];
+    unsigned char splats;  // +0x20C
+    char pad20D[0x63];
+    ECBase::ECDynArray<EmitterPhysicsBindRule> physicsBindRules;  // +0x270
+    float unk280;  // +0x280
+    float unk284;  // +0x284
+    char pad288[0x1C];
+    float f2A4;  // +0x2A4
+    float f2A8;  // +0x2A8
+    char pad2AC[0x8];
+    unsigned char f2B4;  // +0x2B4
+    char pad2B5[0x3];
+    int i2B8;  // +0x2B8
+    unsigned char b2BC;  // +0x2BC
+    char pad2BD[0x3];
+    ParticleModel* meshParticleModel;  // +0x2C0
+    char pad2C4[0xC];
+    __m128 unk2D0;  // +0x2D0
+    __m128 unk2E0;  // +0x2E0
+    ECBase::ECString wsD;  // +0x2F0
+};
+}

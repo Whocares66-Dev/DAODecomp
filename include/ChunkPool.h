@@ -10,10 +10,6 @@
 extern void* DAT_00C355F8;
 extern unsigned int DAT_00c33ae4;
 
-struct Core {
-    template<class T> unsigned int VectorIndexOf(T* value);
-};
-
 // Keep these library operations out of line, as in the executable.
 template<> std::vector<void*>::~vector() throw();
 template<> std::vector<unsigned int>::~vector() throw();

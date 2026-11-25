@@ -1,3 +1,8 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "ECBase/ECString.h"
 // Candidate for 0x00A55820 GUI::GUIScene::OnShow.
 
@@ -46,13 +51,7 @@ public:
 
 }
 
-namespace SmartData {
-class SmartObject {
-public:
-    virtual ~SmartObject();
-    char pad0[0x58 - 4];
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -63,29 +62,9 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern int __security_cookie;
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene : public SmartData::SmartObject {
-public:
-    virtual void OnShow();
-    virtual void Close();
-    virtual void Hide();
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual ~GUIScene();
-    virtual void OnNotify(void* attribute);
-    ECBase::ECString name;
-    int filename[10];
-    int layer;
-    unsigned int behaviourMask;
-    unsigned int movieFlags;
-    int cached[4];
-    GUI::GUISystem* system;
-    bool shown;
-    bool hiddenKept;
-    char field_0xBE;
-    char field_0xBF;
-};
+
 }
 
 // The sound's name is the caller's temporary.

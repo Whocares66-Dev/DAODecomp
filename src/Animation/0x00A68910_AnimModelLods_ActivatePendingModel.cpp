@@ -1,8 +1,5 @@
-class AnimBase {
-public:
-    void OnModelActivated(int mode);
-    bool IsLodRequested(unsigned level);
-};
+#include "AnimBase.h"
+
 class AnimModelBase {
 public:
     virtual void vf00();

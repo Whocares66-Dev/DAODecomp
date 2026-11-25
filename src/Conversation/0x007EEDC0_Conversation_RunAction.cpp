@@ -35,16 +35,8 @@ public:
 extern CClientExoApp* volatile g_clientExoApp;
 extern CVirtualMachine* g_pVirtualMachine;
 
-class Conversation {
-public:
-    char pad0[0x28];
-    unsigned int ownerId;
-    unsigned int otherId;
-    unsigned int playerId;
-    unsigned char dialogueModeEntered;
-    unsigned char ambient;
-    bool RunAction(const wchar_t* script, int scriptParameter, const wchar_t* plotGuid, int plotFlag, bool plotValue);
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x007EEDC0
 bool Conversation::RunAction(const wchar_t* script, int scriptParameter, const wchar_t* plotGuid, int plotFlag, bool plotValue)

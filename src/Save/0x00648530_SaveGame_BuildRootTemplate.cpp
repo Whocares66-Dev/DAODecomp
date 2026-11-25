@@ -13,10 +13,8 @@ unsigned int __cdecl DefinePlayerStruct(void* builder);
 
 __forceinline void AddRootField(Gff4::Template& t, unsigned id, unsigned v) { t.AddField(id, v); }
 
-class CCArea {
-public:
-    static void __cdecl BuildSaveTemplate(void* definition_arg);
-};
+#include "CCArea.h"
+
 
 class CCParty {
 public:

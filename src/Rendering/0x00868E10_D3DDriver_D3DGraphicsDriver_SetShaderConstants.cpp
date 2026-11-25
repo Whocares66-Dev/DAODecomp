@@ -1,27 +1,19 @@
-namespace D3DDriver {
-
-class D3DGraphicsDriver {
-public:
-    int pad0[0x100 / 4];
-    void* device;  // +0x100
-    void SetShaderConstants(int startRegister, int data, int count, bool vertex, bool isFloat);
-};
-}
+#include "D3DDriver/D3DGraphicsDriver.h"
 
 // FUNCTION: 0x00868E10
-void D3DDriver::D3DGraphicsDriver::SetShaderConstants(int startRegister, int data, int count, bool vertex, bool isFloat)
+void D3DDriver::D3DGraphicsDriver::SetShaderConstants(int startRegister, void* data, int count, bool vertex, bool isFloat)
 {
     if (vertex) {
         if (isFloat) {
-            ((int (__stdcall*)(void*, int, int, int))(*(void***)device)[0x178 / 4])(device, startRegister, data, count);
+            device->SetVertexShaderConstantF(startRegister, (const float*)data, count);
             return;
         }
-        ((int (__stdcall*)(void*, int, int, int))(*(void***)device)[0x180 / 4])(device, startRegister, data, count);
+        device->SetVertexShaderConstantI(startRegister, (const int*)data, count);
         return;
     }
     if (isFloat) {
-        ((int (__stdcall*)(void*, int, int, int))(*(void***)device)[0x1b4 / 4])(device, startRegister, data, count);
+        device->SetPixelShaderConstantF(startRegister, (const float*)data, count);
         return;
     }
-    ((int (__stdcall*)(void*, int, int, int))(*(void***)device)[0x1bc / 4])(device, startRegister, data, count);
+    device->SetPixelShaderConstantI(startRegister, (const int*)data, count);
 }

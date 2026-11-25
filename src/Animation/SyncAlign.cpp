@@ -1,41 +1,37 @@
-#include "../../include/SyncAlign.h"
-
-
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-CCCreature* GetCreatureById(int id);
-};
-
-extern CClientExoApp* g_clientExoApp;
+#include <math.h>
+#include <xmmintrin.h>
+#include "SyncAlign.h"
+#include "CCCreature.h"
+#include "CCCreatureAppearance.h"
+#include "CClientExoApp.h"
+#include "AnimBase.h"
+#include "AnimModelLods.h"
+#include "CRules.h"
+#include "GraphicsStructures/Object.h"
+#include "Graphics/IBaseObject.h"
+#include "ECBase/ECString.h"
+#include "GraphicsStructures/ObjectNode.h"
 
 extern CRules* g_rules;
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-};
-}
-
-namespace GraphicsStructures {
-class Object {
-public:
-    Graphics::IAnimatableNode* FindRootNodeByName(const void* name);
-};
-}
 
 namespace Math {
 float __cdecl HomogeneousLength(float*);
 }
 
-struct Four { float x,y,z,w; };
+static __forceinline const ECBase::ECString* AddressOf(const ECBase::ECString& s) { return &s; }
 
-struct Aligned { __m128 v; };
+static __forceinline GraphicsStructures::Object* GraphicsObjectOf(CCCreature* creature)
+{
+    Graphics::IBaseObject* c = creature->GetAnimation()->modelLods->currentModel;
+    return c != 0 ? (GraphicsStructures::Object*)((char*)c - 8) : 0;
+}
 
-class CClientExoApp;
+static __forceinline RootMotion* GetRootMotion(AnimBase* anim) { return &anim->rootMotion; }
+
+static __forceinline void RebaseRootMotion(CCCreature* creature, Math::Vector4f* a, Math::Vector4f* b)
+{
+    GetRootMotion(creature->GetAnimation())->Rebase(a, b);
+}
 
 static __forceinline void CopyVector(Math::Vector4f& dst, const Math::Vector4f& src)
 {
@@ -116,9 +112,9 @@ void SyncAlign::SetDwarfOffsetFromTable(unsigned int tableId, int rowId, unsigne
     CCCreature* creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0) {
         GdaStore* store = g_rules->gdaStore;
-        CObj7B0* obj = creature->unk7B0;
+        CCCreatureAppearance* obj = creature->creatureAppearance;
         C2DASource* table = store->FindTable(tableId);
-        if (table != 0 && obj != 0 && obj->kind == 3) {
+        if (table != 0 && obj != 0 && obj->restrictionKey == 3) {
             float value = 1.0f;
             if (table->GetFloatByRowId(rowId, 0xe639a8c5, &value) && value > 9.999999974752427e-07f) {
                 SetDwarfOffset(value);
@@ -143,7 +139,7 @@ void SyncAlign::SetRate(float rate)
             }
             if (rate < 0.0f) {
                 rec->atGoal = 0;
-                owner->Rebase(&owner->unk120,&owner->unk130);
+                RebaseRootMotion(owner, &owner->position, &owner->orientation);
                 rec->rate = rate;
                 return;
             }
@@ -157,15 +153,14 @@ void SyncAlign::SetRate(float rate)
         float absOld = fabs(record->rate);
         if (absOld > 0.0f) {
             if (record->partner != 0) {
-                record->partner->unk748 = -1;
+                record->partner->syncAlign.followerId = -1;
                 record->partner = 0;
             }
             record->partnerNode = 0;
             record->ownRootNode = 0;
             record->atGoal = 0;
             record->rate = 0.0f;
-            AnimNode* anim = owner->animIface.GetAnimation();
-            RootMotion* rm = anim->GetRootMotion();
+            RootMotion* rm = &owner->GetAnimation()->rootMotion;
             rm->hasTargetPosition = 0;
             rm->hasTargetYaw = 0;
             rm->runWithoutClip = 0;
@@ -178,13 +173,8 @@ void SyncAlign::SetRate(float rate)
 void SyncAlign::UpdateRecord()
 {
     if (record != 0 && record->partner != 0) {
-        AnimNode* n = ((CCAnimBase*)((char*)record->partner + 0x70))->GetAnimation();
-        record->partnerNode = n->link->ctl->vf1F(3);
-        std::wstring name("root");
-        AnimNode* n2 = ((CCAnimBase*)((char*)owner + 0x70))->GetAnimation();
-        AnimCtl* c = n2->link->ctl;
-        GraphicsStructures::Object* obj = c != 0 ? (GraphicsStructures::Object*)((char*)c - 8) : 0;
-        record->ownRootNode = obj->FindRootNodeByName(&name);
+        record->partnerNode = (Graphics::IAnimatableNode*)record->partner->GetAnimation()->modelLods->currentModel->FindCrustHookNode(3);
+        record->ownRootNode = GraphicsObjectOf(owner)->FindRootNodeByName(AddressOf("root"));
     }
 }
 
@@ -226,7 +216,7 @@ void SyncAlign::ReverseIfPositive()
 {
     static float s_reverseRate = -10.0f;
     SyncRecord* rec = record;
-    if (rec != 0 && rec->unk0C > 9.999999974752427e-07f) {
+    if (rec != 0 && rec->rate > 9.999999974752427e-07f) {
         SetRate(s_reverseRate);
     }
 }
@@ -237,8 +227,8 @@ void SyncAlign::RefreshWithPartner()
 {
     if (followerId != -1) {
         CCCreature* c = g_clientExoApp->GetCreatureById(followerId);
-        if (c != 0 && c->ptr750 != 0 && *c->ptr750 == (int)owner) {
-            ((SyncAlign*)(c->pad0 + 0x744))->UpdateRecord();
+        if (c != 0 && c->syncAlign.record != 0 && c->syncAlign.record->partner == owner) {
+            c->syncAlign.UpdateRecord();
         }
     }
     UpdateRecord();
@@ -255,8 +245,8 @@ int SyncAlign::AreBothRatesStopped()
     bool partnerStopped = true;
     CCCreature* c = g_clientExoApp->GetCreatureById(followerId);
     if (c != 0) {
-        SyncRecord* r = c->syncRecord;
-        if (r != 0 && r->owner == owner) {
+        SyncRecord* r = c->syncAlign.record;
+        if (r != 0 && r->partner == owner) {
             partnerStopped = r->rate <= 9.999999974752427e-07f ? true : false;
         }
     }
@@ -277,8 +267,8 @@ void SyncAlign::AttachRecord(unsigned char flag)
     *(unsigned char*)(piVar1 + 4) = 0;
     if (iVar2 != 0) {
         *(unsigned char*)((char*)piVar1 + 0x11) = flag;
-        int v = owner->attr.Get();
-        *(int*)(iVar2 + 0x748) = v;
+        int v = owner->CGameObject_data.Get();
+        ((CCCreature*)iVar2)->syncAlign.followerId = v;
         UpdateRecord();
     }
 }
@@ -292,8 +282,7 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f* pos, Quaternion* inpu
     Quaternion* rotation = inputRotation;
     Math::Vector4f* position = pos;
     Math::Vector4f* outPosition = outPos;
-    AnimNode* anim = record->partner->animIface.GetAnimation();
-    record->partnerNode = anim->link->ctl->vf1F(3);
+    record->partnerNode = (Graphics::IAnimatableNode*)record->partner->GetAnimation()->modelLods->currentModel->FindCrustHookNode(3);
 
     __declspec(align(16)) Math::Vector4f work;
     __declspec(align(16)) Math::Vector4f nodeTransform;
@@ -304,7 +293,7 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f* pos, Quaternion* inpu
 
     if (!rec->useNodes) {
         // unk130 (SyncAlign.h, outside group 0) is read here as a Vector3; its declared type is not settled yet.
-        const Vector3& forward = *(const Vector3*)&rec->partner->unk130;
+        const Vector3& forward = *(const Vector3*)&rec->partner->orientation;
         work.x = forward.x;
         work.y = forward.y;
         work.z = forward.z;
@@ -366,9 +355,9 @@ void SyncAlign::StopPartnerRate()
     if (followerId != -1) {
         CCCreature* c = g_clientExoApp->GetCreatureById(followerId);
         if (c != 0) {
-            SyncPartnerInfo* p = c->info750;
-            if (p != 0 && p->owner == owner) {
-                ((SyncAlign*)&c->pad744)->SetRate(0.0f);
+            SyncRecord* p = c->syncAlign.record;
+            if (p != 0 && p->partner == owner) {
+                c->syncAlign.SetRate(0.0f);
             }
         }
     }

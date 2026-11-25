@@ -9,7 +9,6 @@ unsigned int GetCurrentThreadId();
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-namespace Renderer {
 
 // FUNCTION: 0x00A22430
 void ::Renderer::ThreadedGraphicsDriver::DestroyStream(Graphics::RenderStream* stream)
@@ -31,6 +30,4 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyStream(Graphics::RenderStream* s
     *(void**)r->writeCursor = stream;
     r->writeCursor = (char*)r->writeCursor + 4;
     InterlockedIncrement((LONG*)&commandRing->pendingCommands);
-}
-
 }

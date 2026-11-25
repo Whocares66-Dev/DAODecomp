@@ -34,10 +34,8 @@ public:
     ~GroupHostility();
 };
 
-class SaveGame {
-public:
-    ~SaveGame();
-};
+#include "SaveGame.h"
+
 
 class AbilityChains {
 public:

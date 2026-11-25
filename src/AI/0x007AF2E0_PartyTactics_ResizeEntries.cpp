@@ -1,11 +1,6 @@
 #include <vector>
-class PartyTacticEntry {
-public:
- PartyTacticEntry();
- virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3();
- virtual ~PartyTacticEntry();
- int pad0[(0x160-4)/4];
-};
+#include "PartyTacticEntry.h"
+
 template<> void std::vector<PartyTacticEntry*>::resize(unsigned);
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {

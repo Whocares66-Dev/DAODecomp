@@ -8,11 +8,8 @@ public:
 };
 }
 
-class CClientOptions {
-public:
-    char pad0[0x550];
-    ECBase::ECString prefix;
-};
+#include "CClientOptions.h"
+
 
 extern CClientOptions* g_ClientOptions;
 
@@ -26,6 +23,6 @@ public:
 void Input::LoadKeyBindings()
 {
     if (s_actionsRegistered) {
-        Eclipse::GroupedInputMappings::Get()->LoadFromConfig(g_ClientOptions->prefix + L"KeyBindings.ini");
+        Eclipse::GroupedInputMappings::Get()->LoadFromConfig(g_ClientOptions->str550 + L"KeyBindings.ini");
     }
 }

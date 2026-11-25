@@ -14,11 +14,8 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 // FUNCTION: 0x00A223A0
 void ::Renderer::ThreadedGraphicsDriver::DestroyViewport(Graphics::IViewport* viewport)
 {
-    typedef void (__thiscall *SlotFn)(void*, void*);
     if (Multithreading::GetCurrentThreadId() == g_renderThreadId) {
-        void* d = wrappedDriver;
-        SlotFn f = (SlotFn)(*(void***)d)[16];
-        f(d, viewport);
+        wrappedDriver->DestroyViewport(viewport);
         return;
     }
     GraphicsCommandRing* r = commandRing;

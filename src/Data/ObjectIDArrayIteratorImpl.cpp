@@ -2,10 +2,8 @@
 
 void __cdecl _invalid_parameter_noinfo();
 
-class CCObject {
-public:
-    virtual void vfunc0();
-};
+#include "CCObject.h"
+
 
 class CClientExoApp {
 public:

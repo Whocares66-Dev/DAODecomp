@@ -5,18 +5,14 @@ namespace Messages {
 
 
 
-class CClientOptions {
-public:
-    void HandleMessage_CommitOptionsMessage(CommitOptionsMessage* msg);
-};
+#include "CClientOptions.h"
+
 
 extern CClientOptions* g_ClientOptions;
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    virtual void Close();
-};
+
 
 class GUIDebugOptions : public GUIScene {
 public:

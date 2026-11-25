@@ -42,11 +42,8 @@ public:
     unsigned int GetHero();
 };
 
-class SaveGame {
-public:
-    char pad0[0x18];
-    ECBase::ECString characterFolderName;
-};
+#include "SaveGame.h"
+
 
 class CCObject;
 

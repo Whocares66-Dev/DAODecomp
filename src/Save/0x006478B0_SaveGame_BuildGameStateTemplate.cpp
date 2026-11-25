@@ -20,10 +20,8 @@ int __cdecl DefineSaveStruct(void* p);
 }
 }
 
-class SaveGame {
-public:
-    static unsigned int __stdcall BuildGameStateTemplate(void* file);
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x006478B0
 unsigned int __stdcall SaveGame::BuildGameStateTemplate(void* file)

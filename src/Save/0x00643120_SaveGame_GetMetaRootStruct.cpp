@@ -1,13 +1,8 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/BlockRef.h"
 
-class SaveGame {
-public:
-    void GetMetaRootStruct(void* outHandle);
-    char pad0[0x10];
-    Gff4::RootedFile* saveFile;
-    Gff4::RootedFile* metaFile;
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00643120
 void SaveGame::GetMetaRootStruct(void* outHandle)

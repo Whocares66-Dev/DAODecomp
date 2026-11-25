@@ -55,10 +55,8 @@ public:
 };
 }
 
-class SaveGame {
-public:
-    ~SaveGame();
-};
+#include "SaveGame.h"
+
 
 
 namespace SmartData {

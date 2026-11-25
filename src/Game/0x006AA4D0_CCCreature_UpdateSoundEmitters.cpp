@@ -1,3 +1,4 @@
+#include "CCCreature.h"
 #include <xmmintrin.h>
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 
@@ -94,12 +95,12 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
     }
     soundEmitter2.SetPosition(local2);
 
-    local_b4 = soundUpdateTimer - elapsed;
-    soundUpdateTimer = local_b4;
+    local_b4 = updateTimer - elapsed;
+    updateTimer = local_b4;
     if (local_b4 < 0.0f)
     {
         int r = rand() % 100;
-        soundUpdateTimer = (float)r * 0.0020000000949949026 + 0.30000001192092896;
+        updateTimer = (float)r * 0.0020000000949949026 + 0.30000001192092896;
         CCArea* area = GetArea();
         if (area != 0)
         {

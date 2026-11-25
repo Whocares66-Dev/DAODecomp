@@ -62,13 +62,8 @@ public:
     virtual int RaycastAll(void* out, __m128* a, __m128* b, int flags, int x, int y);
 };
 
-class CCArea {
-public:
-    int pad0[0x62C / 4];
-    Graphics::ISceneInstance* scene;
+#include "CCArea.h"
 
-    bool RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* outB, HitInfo* info);
-};
 
 // FUNCTION: 0x006851D0
 bool CCArea::RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* outB, HitInfo* info)

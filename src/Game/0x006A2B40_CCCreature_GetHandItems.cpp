@@ -1,9 +1,7 @@
 // Candidate for 0x006A2B40 CCCreature::GetHandItems. Check: python tools/daocheck.py <this file>
 
-class SlotItemLocation {
-public:
-    unsigned int GetItemIdAt(int slot);
-};
+#include "SlotItemLocation.h"
+
 
 class Equipment {
 public:

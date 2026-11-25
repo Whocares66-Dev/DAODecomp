@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class PartyTactics {
-public:
-    static int Of(int obj);
-};
+#include "PartyTactics.h"
+
 
 #include "Stub.h"
 

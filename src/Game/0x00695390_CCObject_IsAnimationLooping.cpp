@@ -1,10 +1,8 @@
 #include "CCObject.h"
 // Candidate for 0x00695390 CCObject::IsAnimationLooping.
 
-class AnimBase {
-public:
-    bool IsAnimationLooping(unsigned int animId);
-};
+#include "AnimBase.h"
+
 
 class GdaTables {
 public:

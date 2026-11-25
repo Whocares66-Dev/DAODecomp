@@ -1,10 +1,6 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
-    int pad0[0x100 / 4];
-    void* device;
-    bool Present();
-};
+
 }
 
 // FUNCTION: 0x00868400

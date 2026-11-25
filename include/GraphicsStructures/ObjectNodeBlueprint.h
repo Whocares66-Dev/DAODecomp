@@ -46,7 +46,7 @@ public:
     virtual void vf74();  // new: slot 29 (+0x74) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
     virtual void vf78();  // new: slot 30 (+0x78) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
     virtual void vf7C();  // new: slot 31 (+0x7C) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
-    virtual void vf80();  // new: slot 32 (+0x80) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
+    virtual ObjectNodeBlueprint* vf80();  // new: slot 32 (+0x80) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
     virtual void vf84();  // new: slot 33 (+0x84) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
     virtual ObjectNodeClothBlueprint* GetClothBlueprint();  // new: slot 34 (+0x88) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
     virtual void vf8C();  // new: slot 35 (+0x8C) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);

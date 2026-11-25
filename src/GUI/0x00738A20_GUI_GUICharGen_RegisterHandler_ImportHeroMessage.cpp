@@ -13,11 +13,9 @@ public:
 };
 }
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 
 class GUICharGenBase : public GUIScene {
 public:

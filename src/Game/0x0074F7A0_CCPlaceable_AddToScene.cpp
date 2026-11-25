@@ -95,7 +95,7 @@ void CCPlaceable::AddToScene(void* scene)
     unsigned short app = appearance;
     if (table->GetIntByRowId(app, 0xe19f98b1, &local_48)) {
         if (local_48 != 0 || collisionMask == -1) {
-            int anim = ((SEffectsHolder*)effects)->GetAnimation();
+            int anim = (int)((SEffectsHolder*)effects)->GetAnimation();
             if (anim != 0) {
                 int r = *(int*)(*(int*)(anim + 0x18) + 4);
                 if (r != 0) {

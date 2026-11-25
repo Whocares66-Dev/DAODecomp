@@ -4,10 +4,8 @@ struct SlotLocationRecord {
     unsigned int unkC;
 };
 
-class SlotItemLocation {
-public:
-    void* LocationToPosition(void* outPosition, void* record);
-};
+#include "SlotItemLocation.h"
+
 
 // FUNCTION: 0x00797490
 void* SlotItemLocation::LocationToPosition(void* outPosition, void* record)

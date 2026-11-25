@@ -76,10 +76,8 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 class CCommand {
 public:

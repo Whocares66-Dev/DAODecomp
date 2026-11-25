@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCObject {
-public:
-    void PlayOverlayAnimation(int animId, int force, float blend);
-};
+#include "CCObject.h"
+
 
 class CClientExoApp {
 public:

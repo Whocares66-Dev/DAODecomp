@@ -1,9 +1,5 @@
-class AnimBase {
-public:
-    virtual ~AnimBase();
-    virtual void AddToScene(void* scene);
-    void* GetSceneInstance();
-};
+#include "AnimBase.h"
+
 
 class AnimHolder {
 public:

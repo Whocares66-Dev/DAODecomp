@@ -1,11 +1,8 @@
 // Candidate for 0x0064A850 AIMaster::EventPending. Check: python tools/daocheck.py <this file>
 
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
-class AIEventList {
-public:
-    int IsEmpty();
-    void* GetFrontValue();
-};
+#include "AIEventList.h"
+
 
 namespace EC {
 
@@ -15,12 +12,8 @@ namespace EC {
 
 
 
-class AIMaster {
-public:
-    int EventPending(int param_1, int param_2);
-    char pad0[0x64];
-    AIEventList eventQueue;
-};
+#include "AIMaster.h"
+
 
 // FUNCTION: 0x0064A850
 int AIMaster::EventPending(int param_1, int param_2)

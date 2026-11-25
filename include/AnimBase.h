@@ -2,6 +2,13 @@
 #include <stddef.h>
 #include "RootMotion.h"
 #include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/Mutex.h"
+#include "WStringMap.h"
+#include "AnimWeightRequests.h"
+#include <map>
 
 class AnimModelLods;
 class AnimTbi;
@@ -9,22 +16,83 @@ class SoundEventInstance;
 class SoundEmitter;
 namespace Graphics { class ISceneInstance; }
 template<class K, class V> class Map;
-namespace ECBase { class ECString; }
 
 class AnimBase {
 public:
     class ClipEventsEntry;
     class TreeClipCache;
-    AnimBase();
-    static AnimBase* Create(int type);
-    void SetBlendTreePriority(void* treeName, int position);
-    bool SetWeightById(unsigned int animId, float weight, float blendTime, void* extra);
-    ClipEventsEntry* FindNodeByAnimationId(unsigned int animId);
-    int GetNodeLengthById(unsigned int animId);
+    AnimBase();                                                                  // 0x00A60B50
+    static AnimBase* Create(int type);                                           // 0x00A61770
+    void SetBlendTreePriority(void* treeName, int position);                     // 0x00A60810
+    void MoveTreeBefore(void* treeName, void* beforeName);                       // 0x00A60980
+    void SwapTreesIfOutOfOrder(ECBase::ECString* a, ECBase::ECString* b);        // 0x00A5E090
+    int FindTreeIndex(const ECBase::ECString& name);                             // 0x00A5E150
+    bool SetWeightById(unsigned int animId, float weight, float blendTime, void* extra);  // 0x00A5C840
+    bool SetBlendCurveById(unsigned int animId, void* curve, int fadeIn, void* extra);    // 0x00A5C8A0
+    bool SetAnimationTimeById(int animId, float time);                           // 0x00A5C980
+    ClipEventsEntry* FindNodeByAnimationId(unsigned int animId);                 // 0x00A5E500
+    int GetNodeLengthById(unsigned int animId);                                  // 0x00A5F7A0
+    int GetNodeLengthByName(void* name);                                         // 0x00A5EE50
     static bool __stdcall CacheClipEvents(Map<int, ClipEventsEntry*>* cache, const ECBase::ECString& clip, unsigned int hash);
-    void* GetNodeById(unsigned int animId);
-    void* GetOrientation(void* outQuat);
-    void* GetPosition(void* outPosition);
+    void* GetNodeById(unsigned int animId);                                      // 0x00A5E390
+    void* GetOrientation(void* outQuat);                                         // 0x00A5CD00
+    void* GetPosition(void* outPosition);                                        // 0x00A5D9B0
+    bool SetOrientation(void* orientation);                                      // 0x00A5CCC0
+    bool SetPosition(Math::Vector4f* position);                                  // 0x00A5CD50
+    bool SetPosition(Vector3* position);                                         // 0x00A5CDF0
+    bool SetFacingFromDirection(Vector3* direction, bool useElevation);          // 0x00A5CBE0
+    void AddLodModelName(void* name, unsigned int level);                        // 0x00A60B30
+    void AddModelToScene(void* model);                                           // 0x00A5C7F0
+    bool ApplyModelOpacity(void* model, float opacity, bool flag);               // 0x00A61280
+    static void __stdcall CallModelSlot37(void* model, int arg);                 // 0x00A5CB30
+    void EraseSharedTreeClipCache(void* result);                                 // 0x00A61FC0
+    void FadeInTreeIfSilent(void* tree, float blend);                            // 0x00A5F250
+    void* FindBlendCurve(int idA, int idB, void* treeA, void* treeB);            // 0x00A5F350
+    void* FindTreeNameForClip(const ECBase::ECString* clipName);                 // 0x00A5E730
+    static void __stdcall FormatModelKey(unsigned int value, void* dest);        // 0x00A5CA20
+    void ForwardAnimatable9C();                                                  // 0x00A5D2B0
+    int GetAnimationState(unsigned int animId);                                  // 0x00A5E8A0
+    int GetAnimationTime(void* name);                                            // 0x00A5F1E0
+    int GetAnimationTimeById(int animId);                                        // 0x00A5F980
+    void* GetClipRootTreeName(int clipId);                                       // 0x00A5F440
+    void* GetSceneInstance();                                                    // 0x00A5CBA0
+    float GetVoiceLength();                                                      // 0x00A5D4D0
+    float GetWeight(void* name, void* treeName);                                 // 0x00A5EFA0
+    float GetWeightById(int animId, void* treeName);                             // 0x00A5F810
+    bool HasAnimationById(unsigned int id, void* arg);                           // 0x00A5D920
+    bool HasAnimationByName(void* name, void* treeName);                         // 0x00A5CB50
+    bool HasAnyLodSlot();                                                        // 0x00A5CB20
+    bool HasSceneInstance();                                                     // 0x00A5C830
+    bool HasVoice();                                                             // 0x00A5C9D0
+    bool IsAnimationLooping(unsigned int animId);                                // 0x00A5E940
+    bool IsLodRequested(unsigned int level);                                     // 0x00A5CAB0
+    bool IsVoiceFinished();                                                      // 0x00A5D440
+    bool IsVoicePlaying();                                                       // 0x00A5C9E0
+    void KeepClipEventHandle(const ECBase::ECString& clipName, void* handle);    // 0x00A60260
+    static bool LoadAppearanceModels(void* animBase, void* nameList, int mask, int unused, void* appearance);  // 0x006A1180
+    bool LoadModel(void* a, unsigned int name, int b, int c, Math::Vector4f* d, void* e, int f);   // 0x00A5CEB0
+    bool LoadModels(void* a, unsigned int b, int name, int c, void* d, void* e, int f, void* g);   // 0x00A5CF90
+    void LoadTransitionMap(void* name);                                          // 0x00A5D5A0
+    void OnModelActivated(int param);                                            // 0x00A5D660
+    void PlayCurrentAnimation(float startOffset, bool startRootMotion);          // 0x00A5F9C0
+    bool PlayVoice(const ECBase::ECString& faceAnim, const ECBase::ECString& faceGroup, const ECBase::ECString& eventName, bool faceSync, bool keepPrevious, ECBase::ECString* reverbPreset);  // 0x00A5DA60
+    void ReapplyCurrentAnimation();                                              // 0x00A5FDA0
+    void ReleaseClipAttachments(const ECBase::ECString& clip);                   // 0x00A603C0
+    void ReleaseTransitionMap();                                                 // 0x00A5CA00
+    void SetAnimationPaused(unsigned char paused);                               // 0x00A5D820
+    void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, void* name, void* treeName, bool startRootMotion);  // 0x00A5FCC0
+    void SetCurrentAnimationByName(void* name, float speed, float blend, float startOffset, void* treeName, bool startRootMotion);        // 0x00A60220
+    static bool __stdcall SetMeshes28(void* model, int value);                   // 0x00A61500
+    void SetNextAnimationIfNotLooping(unsigned int animId);                      // 0x00A5F480
+    void SetOwnerLodLevel(int level);                                            // 0x00A5D640
+    void SetRequestedLods(unsigned int mask, int arg);                           // 0x00A5CA60
+    void SetRootBlendCurveById(int animId, void* curve, bool fadeIn);            // 0x00A5F300
+    void SetRootWeightById(int animId, float weight, float blend);               // 0x00A5F2A0
+    void SetUnavailableLevels(unsigned int levels);                              // 0x00A5CAE0
+    void SetWeightRequest(int slot, int mode, float value, float blend);         // 0x0069F620
+    void StopTreeAnimations(const ECBase::ECString& tree);                       // 0x00A60FC0
+    bool StopVoice(bool deleteEmitter, bool cancelFade);                         // 0x00A5D360
+    unsigned int UnavailableLevels();                                            // 0x00A5CB10
 
     virtual ~AnimBase();
     virtual void AddToScene(void* scene);
@@ -76,10 +144,16 @@ public:
     char pad_11[3];
     Graphics::ISceneInstance* sceneInstance;     // +0x14
     AnimModelLods* modelLods;                   // +0x18
-    char pad_1C[0x80 - 0x1C];
+    char pad_1C[0x28 - 0x1C];                   // +0x1C unproven
+    Math::VectorUA4f color;                     // +0x28
+    WStringMap<void*> treeRecords;              // +0x38
+    ECBase::ECDynArray<ECBase::ECString> treeNames;  // +0x64
+    char pad_74[0x80 - 0x74];                   // +0x74 unproven
     RootMotion rootMotion;                      // +0x80 (0x00A60BD8 lea ecx,[esi+0x80]; RootMotion::RootMotion 0x00A65B70)
     AnimTbi* transitionMap;                     // +0xF0
-    char pad_F4[0x13C - 0xF4];
+    Multithreading::Mutex mutex;                // +0xF4
+    std::multimap<ECBase::ECString, void*> clipSoundHandles;  // +0x114
+    ECBase::ECString currentAnimName;           // +0x120
     int currentAnimId;                          // +0x13C
     int nextAnimId;                             // +0x140
     int previousAnimId;                         // +0x144
@@ -89,13 +163,17 @@ public:
     int currentLodLevel;                        // +0x154
     unsigned int requestedLodMask;              // +0x158
     unsigned int unavailableLevels;             // +0x15C
-    char pad_160[0x1A8 - 0x160];
+    void* modelActivatedCallback;               // +0x160
+    void* modelActivatedCallbackArg;            // +0x164
+    ECBase::ECDynArray<ECBase::ECString> lodModelNames[4];  // +0x168
     bool voiceAtListener;                       // +0x1A8
     char pad_1A9[3];
     SoundEventInstance* voiceEvent;             // +0x1AC
     SoundEmitter* voiceEmitter;                 // +0x1B0
-    // Embedded types remain opaque until their shared declarations are reconciled.
-    char pad_1B4[0x230 - 0x1B4];
+    ECBase::ECString faceAnimName;              // +0x1B4
+    ECBase::ECString previousRootTree;          // +0x1D0
+    ECBase::ECString currentRootTree;           // +0x1EC
+    AnimWeightRequests weightRequests;          // +0x208
 };
 
 typedef char AnimBase_flags_at_0x10[offsetof(AnimBase, flags) == 0x10 ? 1 : -1];
@@ -103,3 +181,10 @@ typedef char AnimBase_rootMotion_at_0x80[offsetof(AnimBase, rootMotion) == 0x80 
 typedef char AnimBase_transitionMap_at_0xF0[offsetof(AnimBase, transitionMap) == 0xF0 ? 1 : -1];
 typedef char AnimBase_currentAnimId_at_0x13C[offsetof(AnimBase, currentAnimId) == 0x13C ? 1 : -1];
 typedef char AnimBase_size_must_be_0x230[sizeof(AnimBase) == 0x230 ? 1 : -1];
+typedef char AnimBase_treeNames_at_0x64[offsetof(AnimBase, treeNames) == 0x64 ? 1 : -1];
+typedef char AnimBase_mutex_at_0xF4[offsetof(AnimBase, mutex) == 0xF4 ? 1 : -1];
+typedef char AnimBase_clipSoundHandles_at_0x114[offsetof(AnimBase, clipSoundHandles) == 0x114 ? 1 : -1];
+typedef char AnimBase_currentAnimName_at_0x120[offsetof(AnimBase, currentAnimName) == 0x120 ? 1 : -1];
+typedef char AnimBase_lodModelNames_at_0x168[offsetof(AnimBase, lodModelNames) == 0x168 ? 1 : -1];
+typedef char AnimBase_faceAnimName_at_0x1B4[offsetof(AnimBase, faceAnimName) == 0x1B4 ? 1 : -1];
+typedef char AnimBase_weightRequests_at_0x208[offsetof(AnimBase, weightRequests) == 0x208 ? 1 : -1];

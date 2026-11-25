@@ -22,11 +22,9 @@ class GUIScene;
 }
 
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 
 class __multiple_inheritance GUIScreenshots : public GUIScene, public Messages::Observer {
 public:

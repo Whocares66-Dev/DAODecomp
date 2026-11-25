@@ -1,9 +1,7 @@
 // Candidate for 0x0068FE40 GameModeDialog::Enter. Check: python tools/daocheck.py <this file>
 
-class Conversation {
-public:
-    bool PlayStartLine();
-};
+#include "Conversation.h"
+
 
 class CutscenePlayer {
 public:

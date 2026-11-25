@@ -9,12 +9,8 @@ public:
     unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    char pad0[0x1ee];
-    bool unk1EE;
-};
+#include "EclipseGame.h"
+
 
 // 0x00401F30: a 6-byte thunk to EclipseGame::Get at 0x00402CA0 (the library gives the same name to both
 // addresses, so the call site that goes through the thunk is declared as the unnamed function it is).

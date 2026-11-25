@@ -18,11 +18,8 @@ struct CDataArraysData {
     void* quaternions;
 };
 #include "SubAction.h"
-class AnimBase {
-public:
-    class ClipEventsEntry;
-    ClipEventsEntry* FindNodeByAnimationId(unsigned);
-};
+#include "AnimBase.h"
+
 #define DAO_ANIMBASE_CLASS_DECLARED
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define _interlockedbittestandset sdk_interlockedbittestandset

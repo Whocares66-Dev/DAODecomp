@@ -68,11 +68,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    void SetObject(unsigned int idx, unsigned int id);
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent : public CDataArrays {
 public:

@@ -9,13 +9,8 @@ public:
 };
 }
 
-class SaveGame {
-public:
-    bool CreateCharacterFolder();
-    static ECBase::ECString __stdcall MakeNewHeroFolderName();
-    char pad0[0x18];
-    ECBase::ECString characterFolderName;
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00645FC0
 bool SaveGame::CreateCharacterFolder()

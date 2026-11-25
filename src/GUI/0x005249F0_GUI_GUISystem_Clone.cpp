@@ -1,14 +1,8 @@
 // Candidate for 0x005249F0 GUI::GUISystem::Clone.
 
+#include "GUI/GUISystem.h"
 namespace GUI {
 
-class GUISystem {
-public:
-    GUISystem(const GUISystem& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    char pad0[0x134 - 0x04];
-};
 
 }
 

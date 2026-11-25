@@ -88,19 +88,8 @@ namespace FacialAnimation {
     };
 }
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    char pad1[0x1A8 - 0x1C];
-    bool voiceAtListener;
-    char pad2[3];
-    SoundEventInstance* voiceEvent;
-    SoundEmitter* voiceEmitter;
-    std::wstring faceAnimName;
+#include "AnimBase.h"
 
-    bool StopVoice(bool deleteEmitter, bool cancelFade);
-};
 
 // FUNCTION: 0x00A5D360
 bool AnimBase::StopVoice(bool deleteEmitter, bool cancelFade)

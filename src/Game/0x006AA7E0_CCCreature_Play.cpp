@@ -1,35 +1,26 @@
 // Supply missing member declarations at the final field without changing the shared layout.
-#define unk7B0 unk7B0; void SetCombatTrees(int a); void MarkPlacementDirty(bool applyAtOnce); void Play(int animId, float speed, float blend, unsigned char flag)
-#include "SyncAlign.h"
-#undef unk7B0
+#include "CCCreature.h"
 
 class GdaTables {
 public:
     static int GetAnimState(int animId);
 };
 
-class CCObject {
-public:
-    int unk0;
-    int GetPlayingAnimation();
-    bool HasAnimation(int id);
-    void Play(int id, float speed, float blend, unsigned char flag);
-};
 
 
 
 // FUNCTION: 0x006AA7E0
 void CCCreature::Play(int animId, float speed, float blend, unsigned char flag)
 {
-    int oldState = GdaTables::GetAnimState(reinterpret_cast<CCObject*>(this)->GetPlayingAnimation());
+    int oldState = GdaTables::GetAnimState(CCObject::GetPlayingAnimation());
     int newState = GdaTables::GetAnimState(animId);
-    reinterpret_cast<CCObject*>(this)->Play(animId, speed, blend, 1);
+    CCObject::Play(animId, speed, blend, 1);
     if (flag != 0 || animId == 1)
     {
-        reinterpret_cast<SyncAlign*>(pad744)->SetRate(0.0f);
-        reinterpret_cast<SyncAlign*>(pad744)->StopPartnerRate();
+        syncAlign.SetRate(0.0f);
+        syncAlign.StopPartnerRate();
     }
-    if (!reinterpret_cast<CCObject*>(this)->HasAnimation(animId))
+    if (!CCObject::HasAnimation(animId))
     {
         return;
     }

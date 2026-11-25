@@ -1,7 +1,5 @@
-class CDataArrays {
-public:
-    int GetFlag(int index);
-};
+#include "CDataArrays.h"
+
 
 struct EffectObject {
     char pad0[0x24];

@@ -1,28 +1,12 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include <d3d9.h>
 
 void* __cdecl memset(void* dst, int value, unsigned int count);
 
-namespace D3DDriver {
-
-class D3DGraphicsDriver;
-
-class D3DSwapChain {
-public:
-    int pad0[0x28 / 4];
-    D3DSwapChain(IDirect3DSwapChain9* sc, D3DGraphicsDriver* drv, HWND hwnd, IDirect3DSurface9* depth, bool flag);
-};
-
-class D3DGraphicsDriver {
-public:
-    int pad0[0x100 / 4];
-    IDirect3DDevice9* device;  // +0x100
-    D3DSwapChain* CreateSwapChain(HWND hwnd, int p2, int p3, bool p4, int p5, bool p6);
-};
-
-}
+#include "D3DDriver/D3DSwapChain.h"
 
 // FUNCTION: 0x00869F30
-D3DDriver::D3DSwapChain* D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND hwnd, int p2, int p3, bool p4, int p5, bool p6)
+Graphics::SwapChain* D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND__* hwnd, int p2, int p3, bool p4, int p5, bool p6)
 {
     D3DSURFACE_DESC desc;
     D3DPRESENT_PARAMETERS pp;
@@ -54,6 +38,6 @@ D3DDriver::D3DSwapChain* D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND hwnd
         device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8, (D3DMULTISAMPLE_TYPE)desc.MultiSampleType, desc.MultiSampleQuality, TRUE, &depth, 0);
     }
     device->CreateAdditionalSwapChain((D3DPRESENT_PARAMETERS*)&pp, &swap);
-    return new D3DDriver::D3DSwapChain(swap, this, hwnd, depth, p6);
+    return (Graphics::SwapChain*)new D3DDriver::D3DSwapChain(swap, this, hwnd, depth, p6);
 }
 

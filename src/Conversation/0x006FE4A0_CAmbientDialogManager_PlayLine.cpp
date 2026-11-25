@@ -97,17 +97,11 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class AnimBase {
-public:
-    bool HasVoice();
-    bool PlayVoice(const ECBase::ECString& faceAnim, const ECBase::ECString& faceGroup, const ECBase::ECString& eventName, bool faceSync, bool keepPrevious, ECBase::ECString* reverbPreset);
-};
+#include "AnimBase.h"
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    bool IsCapturingMovie();
-};
+
+#include "EclipseGame.h"
+
 
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define _interlockedbittestandset sdk_interlockedbittestandset

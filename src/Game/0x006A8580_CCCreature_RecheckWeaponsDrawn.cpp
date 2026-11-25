@@ -2,12 +2,8 @@
 
 void* operator new(unsigned int size);
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    void SetInteger(int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class ArrayHolder {
 public:

@@ -19,12 +19,8 @@ public:
     AnimModelInstance* currentModel;
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    void SetModelFlags(unsigned int bits);
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5D710
 void AnimBase::SetModelFlags(unsigned int bits)

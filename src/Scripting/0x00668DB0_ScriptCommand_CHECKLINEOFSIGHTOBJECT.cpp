@@ -9,12 +9,8 @@ struct Vec4 {
     float x, y, z, w;
 };
 
-class CCArea {
-public:
-    int pad0;
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
-    bool LineOfSight(Vec4* a, Vec4* b, void* c, int d, int e);
-};
+#include "CCArea.h"
+
 
 class CCObject {
 public:
@@ -51,7 +47,7 @@ int ScriptCommand::CHECKLINEOFSIGHTOBJECT(int commandId, int argumentCount)
     if (a != 0 && ((CCObject*)a->vf18()) != 0 && b != 0 && ((CCObject*)b->vf18()) != 0) {
         CCArea* area = ((CCObject*)a->vf18())->Area();
         *(__m128*)&vA = ((CCObject*)a->vf18())->pos;
-        if (area != 0 && area->attr.Get() != ((CCObject*)b->vf18())->unk254) return g_pVirtualMachine->StackPushInteger(0) != 0 ? 0 : -0x27e;
+        if (area != 0 && area->CGameObject_data.Get() != ((CCObject*)b->vf18())->unk254) return g_pVirtualMachine->StackPushInteger(0) != 0 ? 0 : -0x27e;
         {
             *(__m128*)&vB = ((CCObject*)b->vf18())->pos;
             if (area != 0) {

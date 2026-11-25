@@ -8,11 +8,9 @@
 #undef GUILogin
 
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 
 class GUILogin : public GUIScene {
 public:

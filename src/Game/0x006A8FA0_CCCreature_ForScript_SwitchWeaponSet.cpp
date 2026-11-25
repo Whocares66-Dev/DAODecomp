@@ -1,11 +1,7 @@
 // Candidate for 0x006A8FA0 CCCreature::ForScript_SwitchWeaponSet.
 
-class Equipment {
-public:
-    int GetActiveWeaponSet();
-    int GetSetCount();
-    void SwitchToSet(unsigned int index);
-};
+#include "Equipment.h"
+
 
 #include "CCObject.h"
 

@@ -8,10 +8,8 @@ public:
 };
 }
 
-class SlotItemLocation {
-public:
-    void* ItemIn(int slot);
-};
+#include "SlotItemLocation.h"
+
 
 
 

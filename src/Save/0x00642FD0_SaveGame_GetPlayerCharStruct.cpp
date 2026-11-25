@@ -2,13 +2,8 @@
 // Candidate for 0x00642FD0 SaveGame::GetPlayerCharStruct.
 
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-class SaveGame {
-public:
-    void GetPlayerCharStruct(void* outHandle);
-    char pad0[0x10];
-    Gff4::RootedFile* saveFile;
-    Gff4::RootedFile* metaFile;
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00642FD0
 void SaveGame::GetPlayerCharStruct(void* outHandle)

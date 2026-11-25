@@ -3,13 +3,8 @@ public:
     static void* GetAnimName(int animId, bool* found);
 };
 
-class AnimBase {
-public:
-    char pad0[0x14];
-    void* sceneInstance;
-    int GetAnimationTime(void* name);
-    int GetAnimationTimeById(int animId);
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5F980
 int AnimBase::GetAnimationTimeById(int animId)

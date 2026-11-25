@@ -41,13 +41,8 @@ public:
     AnimModelBase* currentModel;
 };
 
-class AnimBase {
-public:
-    virtual ~AnimBase();
-    int pad4[5];
-    AnimModelLods* modelLods;
-    bool HasAnimationByName(void* name, void* treeName);
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5CB50
 bool AnimBase::HasAnimationByName(void* name, void* treeName)

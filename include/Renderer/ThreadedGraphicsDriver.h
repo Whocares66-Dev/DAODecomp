@@ -19,7 +19,7 @@ public:
     virtual Graphics::SwapChain* CreateSwapChain(HWND__* hwnd, int p2, int p3, bool p4, int p5, bool p6);  // 0x00A21F10
     virtual Graphics::SwapChain* CreateDefaultSwapChain(bool p);                  // 0x00A21F20
     virtual void DestroySwapChain(Graphics::SwapChain* swapChain);               // 0x00A22310
-    virtual void* GetDisplaySettings(void* out);                                 // 0x00A22040
+    virtual DisplaySettings GetDisplaySettings();                                // 0x00A22040
     virtual int vfunction7();                                                    // 0x00A22060
     virtual void vfunction8();                                                   // 0x00A22280
     virtual void vfunction9();                                                   // 0x00A22290
@@ -85,13 +85,15 @@ public:
     virtual void vfunction70(void* object, int a);                               // 0x00A22160
     virtual void SetTexture(void* texture, int stage);                           // 0x00A23630
     virtual void vfunction72(void* texture, int sampler);                        // 0x00A22140
-    virtual void SetShaderConstants(int startRegister, void* data, int count, bool vertex, bool isFloat);  // thunk 0x00A23AD0, body 0x00A23780
+    virtual void SetShaderConstants(int startRegister, void* data, int count, bool vertex, bool isFloat);  // 0x00A23AD0 (one jmp to the overload below)
+    void SetShaderConstants(int startRegister, const void* data, int count, bool vertex, bool isFloat);  // 0x00A23780: writes the command
     virtual void SetShaderParameterBool(void* param, int index, bool value);     // 0x00A239A0
     virtual void SetShaderParameterMatrix(void* param, int index, void* data);   // 0x00A23980
     virtual void SetShaderParameterVector(void* param, int index, void* data);   // 0x00A23960
     virtual void SetShaderParameterFloat4(void* param, int index, float* data);  // 0x00A23870
     virtual void SetShaderParameterScalar(void* param, int index, void* data);   // 0x00A23850
-    virtual void SetShaderParameterData(void* param, int index, void* data, int size);  // thunk 0x00A23A40, body 0x00A236C0
+    virtual void SetShaderParameterData(void* param, int index, void* data, int size);  // 0x00A23A40 (one jmp to the overload below)
+    void SetShaderParameterData(void* param, int index, const void* data, int size);    // 0x00A236C0: writes the command
     virtual void SetVertexShaderConstantsFloat(int startRegister, void* data, int count);  // 0x00A23A50
     virtual void SetVertexShaderConstantsInt(int startRegister, void* data, int count);    // 0x00A23A70
     virtual void SetPixelShaderConstantsFloat(int startRegister, void* data, int count);   // 0x00A23A90
@@ -102,7 +104,7 @@ public:
     virtual void UnlockBuffer(void* buffer);                                     // 0x00A22EA0
     virtual void* GetUmbraRenderer();                                            // 0x00A222B0
     virtual void DestroyUmbraRenderer(void* renderer);                           // 0x00A222C0
-    virtual void LockTexture(void* texture, void* a2, void* a3, void* a4, void* a5);  // 0x00A22170
+    virtual void vfunction91(void* texture, void* a2, void* a3, void* a4, void* a5);  // 0x00A22170
     virtual void UploadTextureLevel(void* texture, int level, int* rect, int unused, void* data);  // 0x00A23AE0
     virtual void SetGammaRamp(const int* red, const int* green, const int* blue);  // 0x00A23BF0
     virtual void SetMaxAnisotropy(int value);                                    // 0x00A221A0

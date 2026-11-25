@@ -5,7 +5,7 @@
 // The verified headers carry independent auxiliary vector and creature views.
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
 #define CCCreature SyncAlignCreatureLayout
-#include "SyncAlign.h"  // verified class header (tools/adopt.py)
+#include "SyncAlignLegacy.h"  // verified class header (tools/adopt.py)
 #undef CCCreature
 
 __declspec(align(16)) struct Vector4 {

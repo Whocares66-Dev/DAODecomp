@@ -60,12 +60,8 @@ public:
     AnimModel* currentModel;
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    bool SetTintMask(void* meshName, void* texture);
-};
+#include "AnimBase.h"
+
 
 struct TintTexture {
     char pad0[0x14];

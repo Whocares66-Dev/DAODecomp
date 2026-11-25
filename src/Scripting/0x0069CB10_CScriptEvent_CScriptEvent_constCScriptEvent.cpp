@@ -14,15 +14,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    CDataArrays();
-    CDataArrays(const CDataArrays& other);
-    virtual ~CDataArrays();
-    virtual bool Equals(const void* other);
-    virtual bool NotEquals(unsigned int arg);
-    int unk4[7];
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent : public CDataArrays {
 public:

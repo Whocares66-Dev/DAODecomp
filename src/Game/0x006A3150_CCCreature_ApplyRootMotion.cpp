@@ -26,11 +26,8 @@ public:
 
 class AnimBase;
 
-class AnimBase {
-public:
-    int pad0[0x20];
-    RootMotion rootMotion;   // 0x80
-};
+#include "AnimBase.h"
+
 
 class ModelObject {
 public:

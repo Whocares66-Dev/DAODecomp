@@ -16,24 +16,11 @@ public:
     unsigned short unk464;
 };
 
-class SlotItemLocation {
-public:
-    CCItem* ItemIn(int a);
-};
+#include "SlotItemLocation.h"
 
-class CDataArrays {
-public:
-    int data[8];
-    CDataArrays();
-    CDataArrays(const CDataArrays& other);
-    int GetObject(unsigned int index);
-    int GetInteger(unsigned int index);
-    float GetFloat(unsigned int index);
-    void SetObject(unsigned int index, int value);
-    void SetInteger(unsigned int index, int value);
-    void SetFloat(unsigned int index, float value);
-    void SetFlag(unsigned int index, int value);
-};
+
+#include "CDataArrays.h"
+
 
 class CCommand {
 public:

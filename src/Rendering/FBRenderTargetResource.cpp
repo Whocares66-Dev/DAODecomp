@@ -467,8 +467,8 @@ bool Renderer::FBRenderTargetResource::Create()
         if (unk54 != 0) {
             dirty = true;
             GetViewport(unk54)->Set(0,0,unk54->vf04(),unk54->vf08(),0.0f,1.0f);
-            *(float*)&unk54->pad0[0] = unk34;
-            *(float*)&unk54->pad0[1] = unk38;
+            unk54->unk8 = unk34;
+            unk54->unkC = unk38;
         }
         if (unk4C & 0x10) {
             RegisterSharedTarget(&GetName(), &sync58);

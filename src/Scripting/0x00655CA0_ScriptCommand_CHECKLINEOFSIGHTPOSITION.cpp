@@ -11,15 +11,11 @@ struct __declspec(align(16)) Vec3 {
     float z;
 };
 
-class CCArea {
-public:
-    bool LineOfSight(Vec3* a, Vec3* b, void* c, int d, int e);
-};
+#include "CCArea.h"
 
-class CCObject {
-public:
-    CCArea* Area();
-};
+
+#include "CCObject.h"
+
 
 
 

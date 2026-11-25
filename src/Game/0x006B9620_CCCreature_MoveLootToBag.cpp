@@ -10,16 +10,11 @@ public:
     void Subtract(int amount);
 };
 
-class Inventory {
-public:
-    char pad0[0x28];
-    SmartData::Attribute<Money*> money;
-};
+#include "Inventory.h"
 
-class Equipment {
-public:
-    int GetSetCount();
-};
+
+#include "Equipment.h"
+
 
 __forceinline bool IteratorValid(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->IsValidBool() : false; }
 __forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0; }

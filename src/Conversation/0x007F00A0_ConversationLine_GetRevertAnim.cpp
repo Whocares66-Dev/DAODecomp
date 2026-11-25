@@ -6,15 +6,13 @@ namespace Gff4 {
 
 }
 
-class Conversation {
-public:
-    void* GetLine(void* out, unsigned int index);
-};
+#include "Conversation.h"
+
 
 class ConversationLine {
 public:
     char pad0[0x20];
-    Conversation conv;
+    Conversation dlgData;
     bool GetRevertAnim(unsigned int param_2);
 };
 
@@ -24,7 +22,7 @@ bool ConversationLine::GetRevertAnim(unsigned int param_2)
     unsigned char local_21 = 0;
     int local_20[4];
     int local_10[4];
-    Gff4::StructReader* reader = (Gff4::StructReader*)conv.GetLine(local_20, param_2);
+    Gff4::StructReader* reader = (Gff4::StructReader*)dlgData.GetLine(local_20, param_2);
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local_10))->FindFieldById(0x2fb9);
     unsigned char v = reader->ReadByte(field, &local_21);
     return v != 0;

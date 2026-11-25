@@ -1,8 +1,7 @@
-// The shared emitter declaration omits this override. Declare it after the
-// final data member so the layout and inherited virtual slot stay intact.
-#define emitterBlueprint emitterBlueprint; virtual void CollectResourceFootprint(void*)
-#include "GraphicsStructures/ObjectNode.h"
-#undef emitterBlueprint
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/SplatObject.h"
+#include "GraphicsStructures/ParticleVertexPool.h"
 
 // FUNCTION: 0x0053EB80
 void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(void* context)

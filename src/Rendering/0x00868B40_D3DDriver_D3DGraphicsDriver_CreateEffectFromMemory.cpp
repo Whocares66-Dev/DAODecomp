@@ -1,18 +1,13 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DRenderFX.h"  // verified class header (tools/adopt.py)
 struct IDirect3DDevice9;
 
 namespace D3DDriver {
 
-class D3DGraphicsDriver {
-public:
-    int pad0[0x100 / 4];
-    IDirect3DDevice9* device;  // +0x100
-    D3DRenderFX* CreateEffectFromMemory(const void* data, unsigned int size);
-};
 }
 
 // FUNCTION: 0x00868B40
-D3DDriver::D3DRenderFX* D3DDriver::D3DGraphicsDriver::CreateEffectFromMemory(const void* data, unsigned int size)
+Graphics::RenderFX* D3DDriver::D3DGraphicsDriver::CreateEffectFromMemory(const void* data, unsigned int size)
 {
     if (device != 0) {
         return new D3DRenderFX(data, device, size);

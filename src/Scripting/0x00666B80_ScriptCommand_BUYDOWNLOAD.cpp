@@ -9,11 +9,8 @@ public:
     void* field_6d24;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 namespace Messages {
 bool Send(void* param_1, void* param_2);

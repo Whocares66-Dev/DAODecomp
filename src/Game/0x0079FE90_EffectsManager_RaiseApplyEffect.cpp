@@ -72,11 +72,8 @@ public:
     void SendOnlineTelemetry(unsigned int group, unsigned int event, ECBase::ECString* value, int flags);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class EffectsManager {
 public:

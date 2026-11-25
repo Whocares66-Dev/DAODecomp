@@ -41,12 +41,8 @@ public:
     virtual void SetRotation(Quaternion* q);
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    bool SetFacingFromDirection(Vector3* direction, bool useElevation);
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5CBE0
 bool AnimBase::SetFacingFromDirection(Vector3* direction, bool useElevation)

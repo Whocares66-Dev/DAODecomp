@@ -11,12 +11,8 @@ public:
     unsigned char WeaponsDrawn();
 };
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    void SetInteger(int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CCObject {
 public:

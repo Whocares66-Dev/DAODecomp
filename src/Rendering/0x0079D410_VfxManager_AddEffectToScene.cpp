@@ -23,10 +23,8 @@ public:
     virtual void* v100(); virtual void* v104(void* scene);
 };
 
-class AnimBase {
-public:
-    void* GetSceneInstance();
-};
+#include "AnimBase.h"
+
 
 class CClientExoApp {
 public:

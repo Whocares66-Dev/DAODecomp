@@ -1,10 +1,7 @@
 // Candidate for 0x0071E1D0 CCCreatureStats::RefreshQueuedAbilities.
 
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-    int GetObject(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 namespace std {
     struct _Tree_iterator { int node; int pad; };

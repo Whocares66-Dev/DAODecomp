@@ -26,10 +26,8 @@ public:
 };
 }
 
-class SlotItemLocation {
-public:
-    void* ItemIn(int hand);
-};
+#include "SlotItemLocation.h"
+
 
 class CommandParameterBlock {
 public:

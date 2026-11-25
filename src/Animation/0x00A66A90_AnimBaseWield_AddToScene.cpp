@@ -8,12 +8,8 @@ public:
     AnimModel* currentModel;
 };
 
-class AnimBase {
-public:
-    virtual ~AnimBase();
-    virtual void AddToScene(void* scene);
-    char pad0[0x230 - 4];
-};
+#include "AnimBase.h"
+
 
 class AnimBaseWield : public AnimBase {
 public:

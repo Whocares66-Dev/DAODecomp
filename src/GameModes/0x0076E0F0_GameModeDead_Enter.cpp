@@ -22,9 +22,8 @@ struct __declspec(align(4)) TelemetryLocals {
 #pragma pack(pop)
 #include "CGameObject.h"
 
-class CCArea : public CGameObject, public CResARE {
-public:
-};
+#include "CCArea.h"
+
 
 class CCModule {
 public:
@@ -36,21 +35,16 @@ public:
     void SetCollisionMode(int mode, bool clearPullIn);
 };
 
-class SaveLoadProxy {
-public:
-    void ChooseHeroAndRefreshSaves();
-};
+#include "SaveLoadProxy.h"
+
 
 class OnlineFeatures {
 public:
     void SendOnlineTelemetry(unsigned lo, unsigned hi, const ECBase::ECString* buf, int zero);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class CCreature { public: int pad0[0x120 / 4]; float x, y, z; };
 class IGUISystem { public:

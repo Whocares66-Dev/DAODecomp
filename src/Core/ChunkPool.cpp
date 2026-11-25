@@ -37,7 +37,7 @@ template bool ChunkPool<8>::Grow(unsigned int count);
 template<int N> void ChunkPool<N>::Release(unsigned int* value) {
  Multithreading::ScopedLock lock(&mutex, false);
  lock.Lock(-1);
- unsigned int idx = ((Core*)&records)->VectorIndexOf(value);
+ unsigned int idx = records.IndexOf(*value);
  if (idx == (unsigned int)-1) return;
  if (idx >= usedCount) return;
  --usedCount;

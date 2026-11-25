@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCObject {
-public:
-    void ForScript_RemoveCommandByIndex(unsigned short index);
-};
+#include "CCObject.h"
+
 
 class CClientExoApp {
 public:

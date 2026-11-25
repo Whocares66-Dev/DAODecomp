@@ -14,13 +14,8 @@ public:
 
 }
 
-class Conversation {
-public:
-    char pad0[0x20];
-    Gff4::ImageView dlgData;
-    bool IsLineAvailable(unsigned int line);
-    int FirstAvailable(unsigned int count, unsigned int* lines);
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x007F1100
 int Conversation::FirstAvailable(unsigned int count, unsigned int* lines)

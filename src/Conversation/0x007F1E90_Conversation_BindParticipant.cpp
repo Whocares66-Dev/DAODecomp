@@ -4,13 +4,8 @@ public:
     void Clear(unsigned int a, unsigned int b, unsigned int c);
 };
 
-class Conversation {
-public:
-    void * FindParticipant(unsigned int participantId);
-    void AddParticipant(unsigned int objectId);
-    static void __cdecl BindObjectForSceneByObjectId(unsigned int objectId);
-    bool BindParticipant(unsigned int objectId);
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x007F1E90
 bool Conversation::BindParticipant(unsigned int objectId)

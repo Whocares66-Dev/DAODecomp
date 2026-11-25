@@ -7,25 +7,8 @@ public:
     static void* GetAnimNameOrEmpty(unsigned int animId);
 };
 
-class AnimBase {
-public:
-    char pad0[0x120];
-    ECBase::ECString currentAnimName;
-    int currentAnimId;
-    int nextAnimId;
-    int previousAnimId;
-    float speed;
-    float blend;
-    char pad2[0x1D0 - 0x150];
-    ECBase::ECString previousRootTree;
-    ECBase::ECString currentRootTree;
+#include "AnimBase.h"
 
-    bool IsAnimationLooping(unsigned int animId);
-    void* FindTreeNameForClip(void* clipName);
-    void SetNextAnimationIfNotLooping(unsigned int animId);
-    void PlayCurrentAnimation(float startOffset, bool startRootMotion);
-    void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, void* name, void* treeName, bool startRootMotion);
-};
 
 // FUNCTION: 0x00A5FCC0
 void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float startOffset, void* name, void* treeName, bool startRootMotion)

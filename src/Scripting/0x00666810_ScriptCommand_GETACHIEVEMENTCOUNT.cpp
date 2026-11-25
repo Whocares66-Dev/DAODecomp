@@ -11,11 +11,8 @@ public:
     void* GetAchievement(void* out, int index);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 
 

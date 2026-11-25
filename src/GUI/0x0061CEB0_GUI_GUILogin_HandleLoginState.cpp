@@ -39,10 +39,8 @@ class OnlineFeatures { public:
     char pad3[0x2e];
     std::vector<unsigned> scenes;
 };
-class EclipseGame { public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 class Notifications { public:
     int pad;
     void AddConnectionLostAlert();

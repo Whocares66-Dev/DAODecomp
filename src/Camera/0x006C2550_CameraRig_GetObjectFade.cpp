@@ -1,9 +1,7 @@
 // Candidate for 0x006C2550 CameraRig::GetObjectFade. Check: python tools/daocheck.py <this file>
 
-class CCObject {
-public:
-    float GetAppliedFade();
-};
+#include "CCObject.h"
+
 
 class CClientExoApp {
 public:

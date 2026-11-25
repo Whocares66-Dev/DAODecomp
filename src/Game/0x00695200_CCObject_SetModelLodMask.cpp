@@ -1,10 +1,8 @@
 #include "CCObject.h"
 // Candidate for 0x00695200 CCObject::SetModelLodMask.
 
-class AnimBase {
-public:
-    void SetRequestedLods(unsigned int mask, int arg);
-};
+#include "AnimBase.h"
+
 
 class EffectsSub {
 public:
