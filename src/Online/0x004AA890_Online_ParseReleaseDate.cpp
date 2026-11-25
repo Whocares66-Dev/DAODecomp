@@ -1,20 +1,8 @@
 #include <stdio.h>
 #include <time.h>
 
-namespace std {
-struct wstring {
-    int alval;
-    union {
-        wchar_t* _Ptr;
-        int _Buf[4];
-    } _Bx;
-    unsigned _Mysize;
-    unsigned _Myres;
-    const wchar_t* c_str() const {
-        return 8 <= _Myres ? _Bx._Ptr : (const wchar_t*)_Bx._Buf;
-    }
-};
-}
+#include <string>
+
 
 namespace DateTimeLocalization {
 void __cdecl FormatDate(unsigned long long time, std::wstring& outString);

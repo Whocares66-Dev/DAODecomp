@@ -4,14 +4,10 @@
 #include "AttackRecordList.h"  // verified class header (tools/adopt.py)
 
 
-struct CProjectile {
-    char pad0[0x488];
-    AttackRecordList records;
-    void* GetAttackRecord();
-};
+#include "CProjectile.h"
 
 // FUNCTION: 0x007E68A0
-void* CProjectile::GetAttackRecord()
+AttackRecord* CProjectile::GetAttackRecord()
 {
-    return records.Get(0);
+    return (AttackRecord*)(records.Get(0));
 }

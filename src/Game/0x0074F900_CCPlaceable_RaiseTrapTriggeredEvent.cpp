@@ -1,18 +1,11 @@
 #include "CScriptEvent.h"
 #include <CCPlaceable.h>
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
+#include "AIMaster.h"
+#include "CClientExoApp.h"
 
 
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
 
 extern CClientExoApp* g_clientExoApp;
 

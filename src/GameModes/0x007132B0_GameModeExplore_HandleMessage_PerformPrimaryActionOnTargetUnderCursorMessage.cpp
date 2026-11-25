@@ -1,7 +1,4 @@
-class CClientExoApp {
-public:
-    void* GetObjectById(int id);
-};
+#include "CClientExoApp.h"
 
 #include <GameModeExplore.h>
 

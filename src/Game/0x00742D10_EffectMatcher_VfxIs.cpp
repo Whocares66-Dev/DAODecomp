@@ -1,9 +1,6 @@
 // Candidate for 0x00742D10 EffectMatcher::VfxIs. Check: python tools/daocheck.py <this file>
 
-class CDataArrays {
-public:
-    int GetInteger(int index);
-};
+#include "CDataArrays.h"
 
 class EffectMatcher {
 public:

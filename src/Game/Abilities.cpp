@@ -2,10 +2,7 @@
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
-class CDataArrays {
-public:
-    void SetObject(int index, int objectId);
-};
+#include "CDataArrays.h"
 
 // From src/Game/0x006A0DA0_Abilities_SetItemObjectForAbility.cpp
 // FUNCTION: 0x006A0DA0

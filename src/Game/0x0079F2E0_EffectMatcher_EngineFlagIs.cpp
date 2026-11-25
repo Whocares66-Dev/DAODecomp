@@ -1,9 +1,6 @@
 // Candidate for 0x0079F2E0 EffectMatcher::EngineFlagIs.
 
-class CDataArrays {
-public:
-    int GetFlag(int index);
-};
+#include "CDataArrays.h"
 
 class EffectMatcher {
 public:

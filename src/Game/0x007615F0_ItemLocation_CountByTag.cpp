@@ -27,10 +27,7 @@ static __forceinline CCItem* Current(ItemIteratorHandle& it) {
 static __forceinline void Next(ItemIteratorHandle& it) {
     if (it.handle) static_cast<ItemCursor*>(it.handle)->Advance();
 }
-class ItemLocation {
-public:
-    int CountByTag(const ECBase::ECString& tag);
-};
+#include "ItemLocation.h"
 // FUNCTION: 0x007615F0
 int ItemLocation::CountByTag(const ECBase::ECString& tag)
 {

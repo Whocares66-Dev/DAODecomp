@@ -1,9 +1,6 @@
 // Candidate for 0x00713300 GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetUnderCursorMessage.
 
-class CClientExoApp {
-public:
-    void* GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

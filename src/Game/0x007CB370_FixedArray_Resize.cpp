@@ -1,8 +1,5 @@
-namespace Core {
-struct PointerArray {
-    void Free();
-};
-}
+#include "Core/PointerArray.h"
+
 
 
 struct Pair {

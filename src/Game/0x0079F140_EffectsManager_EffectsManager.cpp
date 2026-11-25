@@ -3,12 +3,7 @@
 namespace ECMemory {
 }
 
-class EffectsManager {
-public:
-    ~EffectsManager();
-    void** applyHandlers;
-    void** removeHandlers;
-};
+#include "EffectsManager.h"
 
 // FUNCTION: 0x0079F140
 EffectsManager::~EffectsManager()

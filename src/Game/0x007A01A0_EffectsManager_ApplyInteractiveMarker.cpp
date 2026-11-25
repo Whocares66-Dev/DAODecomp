@@ -1,33 +1,17 @@
 // Candidate for 0x007A01A0 EffectsManager::ApplyInteractiveMarker.
 
-class CDataArrays {
-public:
-    void SetInteger(int index, int value);
-};
+#include "CDataArrays.h"
+#include "CClientOptions.h"
+#include "EffectsManager.h"
 
 #include "Stub.h"
 
-class CClientOptions {
-public:
-    char pad0[0x1D8];
-};
 
 extern CClientOptions* g_ClientOptions;
 
-class EffectsManager {
-public:
-    EffectsManager();
-    void MarkStaticsInitialized();
-    float GetEffectFloatProduct(void* holder, int type, float initial, int excludedId);
-    int ApplyAlpha(void* holder, void* effect);
-    int ApplyVisualEffect(void* holder, void* effect);
-    int ApplyInteractiveMarker(void* holder, void* effect);
-    void** applyHandlers;
-    void** removeHandlers;
-};
 
 // FUNCTION: 0x007A01A0
-int EffectsManager::ApplyInteractiveMarker(void* holder, void* effect)
+int EffectsManager::ApplyInteractiveMarker(SEffectsHolder* holder, CGameEffect* effect)
 {
     if (effect != 0) {
         ((CDataArrays*)effect)->SetInteger(0, 0x47b);

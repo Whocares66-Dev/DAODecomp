@@ -1,9 +1,6 @@
 // Candidate for 0x0070C970 GameModeExplore::AttackTargetById.
 
-class CClientExoApp {
-public:
-    void* GetCreatureById(int id);
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 
