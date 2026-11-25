@@ -18,13 +18,8 @@ public:
     GameMode* unk58;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
+#include "CClientExoApp.h"
 
-    void* GetLoadingData();
-};
 
 // FUNCTION: 0x005D5EA0
 void* CClientExoApp::GetLoadingData()

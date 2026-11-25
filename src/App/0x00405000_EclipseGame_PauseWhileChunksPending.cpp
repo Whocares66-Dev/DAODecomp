@@ -16,13 +16,8 @@ public:
     CCArea* CurrentArea();
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    void SetPaused(int a, int b);
-    char pad0[0xd8];
-    char pausedFlag;
-};
+#include "CClientExoApp.h"
+
 
 #include "Stub.h"
 
@@ -33,7 +28,6 @@ public:
     bool unk20b;
 };
 
-extern CClientExoApp* g_clientExoApp;
 extern unsigned char g_areaChunkQueueEmpty;
 
 

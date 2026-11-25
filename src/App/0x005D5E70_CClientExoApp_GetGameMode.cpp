@@ -3,13 +3,8 @@ public:
     int GetGameMode();
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
+#include "CClientExoApp.h"
 
-    int GetGameMode();
-};
 
 // FUNCTION: 0x005D5E70
 int CClientExoApp::GetGameMode()

@@ -11,11 +11,8 @@ public:
     EC::ChunkManager* chunkManager;
 };
 
-class CClientExoApp {
-public:
-    void* GetControlledCreatureArea();
-    void RemakeTreeBounds();
-};
+#include "CClientExoApp.h"
+
 
 // FUNCTION: 0x005D6C20
 void CClientExoApp::RemakeTreeBounds()

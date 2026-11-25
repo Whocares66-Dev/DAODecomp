@@ -6,11 +6,8 @@ public:
     Journal* journal;
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    Journal* GetJournal();
-};
+#include "CClientExoApp.h"
+
 
 // FUNCTION: 0x005D5810
 Journal* CClientExoApp::GetJournal()

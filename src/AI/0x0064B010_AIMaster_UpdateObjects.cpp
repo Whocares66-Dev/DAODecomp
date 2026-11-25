@@ -13,16 +13,9 @@ public:
     void UpdateAreaList();
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x100];
-    unsigned char worldClocksStopped;
-    int GetGameMode();
-    void* GetControlledCreatureArea();
-    CCModule* GetModule();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 extern int DAT_00b06afc[5];
 
 class Clock {

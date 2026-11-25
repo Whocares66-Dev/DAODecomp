@@ -31,19 +31,8 @@ public:
     GroupHostility();
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xc0];
-    ModuleResourceManager* moduleResourceManager;
-    char pad1[0x104 - 0xc4];
-    CProjectileManager* projectileManager;
-    char pad2[0x110 - 0x108];
-    GraphicsDriver* unk110;
-    char pad3[0x1b0 - 0x114];
-    GroupHostility* groupHostility;
+#include "CClientExoApp.h"
 
-    int LoadModuleResources(int a1);
-};
 
 
 // Retain the legacy out-of-line string lifetime while exposing the verified view.

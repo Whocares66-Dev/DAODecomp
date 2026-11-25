@@ -1,9 +1,6 @@
 #include "AlertPool.h"  // verified class header (tools/adopt.py)
-class CClientExoApp {
-public:
-    int GetGameMode();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class AlertType {
 public:

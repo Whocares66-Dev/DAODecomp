@@ -25,21 +25,8 @@ public:
 
 extern GraphicsObj* g_graphics;
 
-class CClientExoApp {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~CClientExoApp();
+#include "CClientExoApp.h"
 
-    char pad0[0xd4 - 4];
-    EC::WorldTimer* worldTimer;
-    char pad1[0x100 - 0xd8];
-    bool worldClocksStopped;
-
-    void SetWorldClocksStopped(bool paused);
-};
 
 // FUNCTION: 0x005D5540
 void CClientExoApp::SetWorldClocksStopped(bool paused)

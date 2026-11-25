@@ -11,12 +11,9 @@ public:
     ModuleX* unk498;
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class AttrBool {
 public:

@@ -1,17 +1,8 @@
 // Candidate for 0x005D42C0 CClientExoApp::DestroyInstance.
 
-class CClientExoApp {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~CClientExoApp();
+#include "CClientExoApp.h"
 
-    static void DestroyInstance();
-};
 
-extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x005D42C0
 void CClientExoApp::DestroyInstance()

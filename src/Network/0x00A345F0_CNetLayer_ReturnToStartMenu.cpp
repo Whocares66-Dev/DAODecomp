@@ -1,7 +1,5 @@
-class CClientExoApp {
-public:
-    void ReturnToStartMenu(int showCredits);
-};
+#include "CClientExoApp.h"
+
 
 struct CNetLayerData {
     int pad0;

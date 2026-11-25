@@ -5,13 +5,8 @@ public:
     void FUN_005198D0(int v);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x2DC];
-    TimeScaleHolds timeScaleHolds;
-    void SetTimeScale(float scale, float duration, int unk);
-    void ResetTimeScale();
-};
+#include "CClientExoApp.h"
+
 
 // FUNCTION: 0x005D8E50
 void CClientExoApp::ResetTimeScale()
