@@ -1,10 +1,9 @@
 #include "ECBase/ECString.h"
 
-class GraphicsStructures {
-public:
-    static void __cdecl SetNodeTreeFloatParameter(void* node, void* name, float value);
-    static void __cdecl SetPointSize(void* object8, float size);
-};
+namespace GraphicsStructures {
+void __cdecl SetNodeTreeFloatParameter(void* node, void* name, float value);
+void __cdecl SetPointSize(void* object8, float size);
+}
 
 static __forceinline void SetNamedFloat(const ECBase::ECString& name, void* object8, float value)
 {

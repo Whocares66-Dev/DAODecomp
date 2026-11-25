@@ -20,12 +20,11 @@ extern ResourceHandle g_primitiveCylinderMesh;
 extern ResourceHandle g_primitiveCapsuleMesh;
 extern ResourceHandle g_primitiveSphereMesh;
 
-class GraphicsStructures {
-public:
-    static const wchar_t* __cdecl GetPrimitiveMaterial(int a, int b, int c);
-    static void __cdecl SetNodeTreeMaterialName(void* node, void* name);
-    static void __cdecl SetPrimitiveMaterialFlags(int wireframe, int flagB);
-};
+namespace GraphicsStructures {
+const wchar_t* __cdecl GetPrimitiveMaterial(int a, int b, int c);
+void __cdecl SetNodeTreeMaterialName(void* node, void* name);
+void __cdecl SetPrimitiveMaterialFlags(int wireframe, int flagB);
+}
 
 // FUNCTION: 0x00556050
 void __cdecl GraphicsStructures::SetPrimitiveMaterialFlags(int wireframe, int flagB)

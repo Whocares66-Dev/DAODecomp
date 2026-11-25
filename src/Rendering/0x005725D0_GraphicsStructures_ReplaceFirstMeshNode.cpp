@@ -1,9 +1,8 @@
 // Candidate for 0x005725D0 GraphicsStructures::ReplaceFirstMeshNode.
 
-class GraphicsStructures {
-public:
-    static void __stdcall ReplaceFirstMeshNode(void* objectIface, void* mesh);
-};
+namespace GraphicsStructures {
+void __stdcall ReplaceFirstMeshNode(void* objectIface, void* mesh);
+}
 
 typedef void* (__thiscall *GetNodeFn)(void* self);
 typedef void (__thiscall *AttachFn)(void* self, void* mesh);

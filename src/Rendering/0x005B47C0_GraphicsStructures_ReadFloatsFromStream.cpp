@@ -8,10 +8,9 @@ public:
 };
 }
 
-class GraphicsStructures {
-public:
-    static void __stdcall ReadFloatsFromStream(void* stream, int count, float* out);
-};
+namespace GraphicsStructures {
+void __stdcall ReadFloatsFromStream(void* stream, int count, float* out);
+}
 
 // FUNCTION: 0x005B47C0
 void __stdcall GraphicsStructures::ReadFloatsFromStream(void* stream, int count, float* out)

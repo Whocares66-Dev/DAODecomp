@@ -3,10 +3,9 @@ namespace ECBase {
 
 }
 
-class GraphicsStructures {
-public:
-    static int __stdcall ParseParticleInheritance(void* name);
-};
+namespace GraphicsStructures {
+int __stdcall ParseParticleInheritance(void* name);
+}
 
 // FUNCTION: 0x00596B80
 int __stdcall GraphicsStructures::ParseParticleInheritance(void* name)

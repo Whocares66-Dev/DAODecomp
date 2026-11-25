@@ -6,14 +6,11 @@ extern ECBase::ECString g_emptyString;
 
 
 namespace GraphicsStructures {
-class GraphicsStructures {
-public:
-    static void __stdcall ReadXMLAgeMap(void* xmlNode, void* flatRef);
-};
+void __stdcall ReadXMLAgeMap(void* xmlNode, void* flatRef);
 }
 
 // FUNCTION: 0x00597F60
-void __stdcall GraphicsStructures::GraphicsStructures::ReadXMLAgeMap(void* xmlNode, void* flatRef)
+void __stdcall GraphicsStructures::ReadXMLAgeMap(void* xmlNode, void* flatRef)
 {
     int tmp[4];
     Gff4::FlatRef* flat = (Gff4::FlatRef*)flatRef;

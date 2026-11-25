@@ -4,10 +4,7 @@
 
 
 namespace GraphicsStructures {
-class GraphicsStructures {
-public:
-    static int __stdcall ParseEmitterAttachmentType(void* name);
-};
+int __stdcall ParseEmitterAttachmentType(void* name);
 }
 
 // The literal is the caller's temporary (no /GS buffer cookie).
@@ -17,7 +14,7 @@ static __forceinline bool EqualsNoCase(ECBase::ECString* name, const ECBase::ECS
 }
 
 // FUNCTION: 0x00597000
-int __stdcall GraphicsStructures::GraphicsStructures::ParseEmitterAttachmentType(void* name)
+int __stdcall GraphicsStructures::ParseEmitterAttachmentType(void* name)
 {
     bool bVar1;
     bVar1 = EqualsNoCase((ECBase::ECString*)name, "AllShapes");

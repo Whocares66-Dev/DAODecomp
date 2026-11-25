@@ -2,11 +2,10 @@
 #include <xmmintrin.h>
 
 struct SphereVec4;
-class GraphicsStructures {
-public:
-    static void __cdecl BuildCircleVertices(const float* centre, float radius, int count, float* out);
-    static void __cdecl BuildSphereMesh(const SphereVec4* centre, float radius, int slices, float** outVertices, int* outVertexCount, unsigned short** outIndices, int* outIndexCount);
-};
+namespace GraphicsStructures {
+void __cdecl BuildCircleVertices(const float* centre, float radius, int count, float* out);
+void __cdecl BuildSphereMesh(const SphereVec4* centre, float radius, int slices, float** outVertices, int* outVertexCount, unsigned short** outIndices, int* outIndexCount);
+}
 
 
 __forceinline unsigned int SphereSizeOf(unsigned __int64 v)

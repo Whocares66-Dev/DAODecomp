@@ -1,13 +1,12 @@
 #include "ECBase/ECString.h"
 
 
-class GraphicsStructures {
-public:
-    static const wchar_t* __cdecl GetPrimitiveMaterial(bool a, bool b, bool c);
-    static void __cdecl AddNodeTreeRenderFlags(void* node, unsigned int flags);
-    static void __cdecl SetNodeTreeMaterial(void* node, void* materialName);
-    static void __cdecl SetPrimitiveMaterial(void* object8, bool wireframe, bool depthFlag);
-};
+namespace GraphicsStructures {
+const wchar_t* __cdecl GetPrimitiveMaterial(bool a, bool b, bool c);
+void __cdecl AddNodeTreeRenderFlags(void* node, unsigned int flags);
+void __cdecl SetNodeTreeMaterial(void* node, void* materialName);
+void __cdecl SetPrimitiveMaterial(void* object8, bool wireframe, bool depthFlag);
+}
 
 extern unsigned char g_primitiveMaterialNoD;
 extern float g_primitiveAlpha;

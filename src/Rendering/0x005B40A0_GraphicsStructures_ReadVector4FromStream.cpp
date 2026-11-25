@@ -7,10 +7,9 @@ public:
 };
 }
 
-class GraphicsStructures {
-public:
-    static void __stdcall ReadVector4FromStream(void* stream, float* out);
-};
+namespace GraphicsStructures {
+void __stdcall ReadVector4FromStream(void* stream, float* out);
+}
 
 // FUNCTION: 0x005B40A0
 void __stdcall GraphicsStructures::ReadVector4FromStream(void* stream, float* out)

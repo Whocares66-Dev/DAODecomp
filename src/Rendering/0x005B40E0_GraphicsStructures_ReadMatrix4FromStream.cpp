@@ -8,10 +8,9 @@ template<class C, class T> struct basic_istream {
 template<class C> struct char_traits { };
 }
 
-class GraphicsStructures {
-public:
-    static void __stdcall ReadMatrix4FromStream(void* stream, float* out);
-};
+namespace GraphicsStructures {
+void __stdcall ReadMatrix4FromStream(void* stream, float* out);
+}
 
 // FUNCTION: 0x005B40E0
 void __stdcall GraphicsStructures::ReadMatrix4FromStream(void* stream, float* out)

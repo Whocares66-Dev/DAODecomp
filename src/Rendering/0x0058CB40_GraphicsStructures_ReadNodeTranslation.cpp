@@ -16,14 +16,11 @@ namespace Gff4 {
 }
 
 namespace GraphicsStructures {
-class GraphicsStructures {
-public:
-    static bool __stdcall ReadNodeTranslation(void* reader, void* node);
-};
+bool __stdcall ReadNodeTranslation(void* reader, void* node);
 }
 
 // FUNCTION: 0x0058CB40
-bool __stdcall GraphicsStructures::GraphicsStructures::ReadNodeTranslation(void* reader, void* node)
+bool __stdcall GraphicsStructures::ReadNodeTranslation(void* reader, void* node)
 {
     Math::Vector4f buf;
     Math::Vector4f out;

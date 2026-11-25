@@ -1,9 +1,8 @@
 #include <math.h>
 
-class GraphicsStructures {
-public:
-    static void __cdecl BuildCircleVertices(const float* centre, float radius, int count, float* out);
-};
+namespace GraphicsStructures {
+void __cdecl BuildCircleVertices(const float* centre, float radius, int count, float* out);
+}
 
 // FUNCTION: 0x005558A0
 void __cdecl GraphicsStructures::BuildCircleVertices(const float* centre, float radius, int count, float* out)
