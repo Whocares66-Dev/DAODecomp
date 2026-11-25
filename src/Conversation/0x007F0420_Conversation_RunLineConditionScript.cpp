@@ -3,11 +3,8 @@
 // Isolate the reader header's partial companion declarations.
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-class CVirtualMachine {
-public:
-    int RunScript(ECBase::ECString* script, unsigned int ownerId, int a, int b);
-    int GetReturnInteger(int* outType, int* outValue);
-};
+#include "CVirtualMachine.h"
+
 
 #include "CClientExoApp.h"
 

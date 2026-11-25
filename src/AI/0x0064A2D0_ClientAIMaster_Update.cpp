@@ -12,10 +12,8 @@
 
 #define V(n) virtual void vf##n() {}
 
-class CVirtualMachine {
-public:
-    int RunScriptSituation(void** savedScript, int a, int b);
-};
+#include "CVirtualMachine.h"
+
 extern CVirtualMachine* g_VirtualMachine;
 
 class CCObject {

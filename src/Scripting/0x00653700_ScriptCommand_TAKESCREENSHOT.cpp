@@ -5,11 +5,8 @@
 #undef wstring
 #include <LocString.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(ECBase::ECString* value);
-};
+#include "CVirtualMachine.h"
+
 
 extern CVirtualMachine* g_pVirtualMachine;
 
