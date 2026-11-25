@@ -28,8 +28,8 @@ public:
     virtual Vector3f GetFocus() const;  // override slot 12, 0x0076EC30
     virtual float* GetPivotOffset(float* out);  // override slot 13, 0x0076F640
     virtual int IsCameraAboveRoofCutoff();  // override slot 14, 0x0076F6E0
-    virtual bool IsTacticalCamera_slot15();  // override slot 15, 0x0076EF50
-    virtual bool IsTacticalCamera_slot17();  // override slot 17, 0x0076EF50
+    virtual bool vf3C();  // override slot 15, 0x0076EF50 (one body, library IsTacticalCamera, serves slots 2, 15, 17; slot name unproven)
+    virtual bool vf44();  // override slot 17, 0x0076EF50
     virtual bool IsPanDragging();  // override slot 18, 0x0076EF60
     virtual void SendCameraTelemetry();  // override slot 19, 0x0076EC50
     void ApplyOrbit();  // 0x0076EFA0
