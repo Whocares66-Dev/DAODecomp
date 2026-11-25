@@ -13,11 +13,8 @@ public:
     static int GetAnimTransitionTo(unsigned int animId);
 };
 
-class CCObject {
-public:
-    unsigned char IsAnimationLooping(int animId);
-    void SetNextAnimation(int animId);
-};
+#include "CCObject.h"
+
 
 class CCCreature {
 public:

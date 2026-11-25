@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCObject {
-public:
-    int GetPlayingAnimation();
-};
+#include "CCObject.h"
+
 
 class CClientExoApp {
 public:

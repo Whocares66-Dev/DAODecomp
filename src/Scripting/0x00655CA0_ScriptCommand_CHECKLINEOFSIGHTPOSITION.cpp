@@ -16,10 +16,8 @@ public:
     bool LineOfSight(Vec3* a, Vec3* b, void* c, int d, int e);
 };
 
-class CCObject {
-public:
-    CCArea* Area();
-};
+#include "CCObject.h"
+
 
 
 

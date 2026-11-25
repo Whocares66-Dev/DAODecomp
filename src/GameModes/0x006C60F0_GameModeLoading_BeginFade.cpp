@@ -42,12 +42,8 @@ public:
     void SetFocusObject(void* object);
 };
 
-class CCObject {
-public:
-    char pad0[0x41c];
-    void* room;
-    void UpdateRoom();
-};
+#include "CCObject.h"
+
 
 void* GetControlledCreature();
 
