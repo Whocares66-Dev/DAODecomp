@@ -1,10 +1,9 @@
 // Candidate for 0x00798DB0 CCTrigger::Update.
 
 #include "ObjectTimer.h"  // verified class header (tools/adopt.py)
-class Clock {
-public:
-    static __int64 Microseconds();
-};
+namespace Clock {
+__int64 Microseconds();
+}
 
 
 

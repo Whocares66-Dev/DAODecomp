@@ -56,10 +56,9 @@ public:
     CScriptEvent();
 };
 typedef char CheckEventSize[sizeof(CScriptEvent) == 0x50 ? 1 : -1];
-class FormPackage {
-public:
-    static void __cdecl WaitLoadedForAbility(int ability);
-};
+namespace FormPackage {
+void __cdecl WaitLoadedForAbility(int ability);
+}
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 class AIMaster {
 public:

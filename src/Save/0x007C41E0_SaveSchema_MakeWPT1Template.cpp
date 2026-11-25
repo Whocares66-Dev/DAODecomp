@@ -21,10 +21,9 @@ public:
     static void __cdecl SaveSchema_Active(void* builder, int unused);
 };
 
-class SaveSchema {
-public:
-    static void* __cdecl MakeWPT1Template(void* writer);
-};
+namespace SaveSchema {
+void* __cdecl MakeWPT1Template(void* writer);
+}
 
 // FUNCTION: 0x007C41E0
 void* __cdecl SaveSchema::MakeWPT1Template(void* writer)

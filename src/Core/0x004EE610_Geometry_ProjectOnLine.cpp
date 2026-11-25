@@ -16,10 +16,9 @@ inline float Dot3(const Vec4f& a, const Vec4f& b) { return a.y * b.y + a.x * b.x
 inline float Sq(float v) { return v * v; }
 inline float LengthSq3(const Vec4f& v) { return Sq(v.y) + Sq(v.x) + Sq(v.z); }
 
-class Geometry {
-public:
-    static Vec4f ProjectOnLine( const Vec4f* a, const Vec4f* b, const Vec4f* p);
-};
+namespace Geometry {
+Vec4f ProjectOnLine( const Vec4f* a, const Vec4f* b, const Vec4f* p);
+}
 
 // FUNCTION: 0x004EE610
 Vec4f Geometry::ProjectOnLine( const Vec4f* a, const Vec4f* b, const Vec4f* p)

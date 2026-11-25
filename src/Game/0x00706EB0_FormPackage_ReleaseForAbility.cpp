@@ -11,11 +11,10 @@ struct FormSlot {
     char pad1[7];
 };
 
-class FormPackage {
-public:
-    static FormSlot s_slots[9];
-    static void __cdecl ReleaseForAbility(int ability);
-};
+namespace FormPackage {
+extern FormSlot s_slots[9];
+void __cdecl ReleaseForAbility(int ability);
+}
 
 // FUNCTION: 0x00706EB0
 void __cdecl FormPackage::ReleaseForAbility(int ability)

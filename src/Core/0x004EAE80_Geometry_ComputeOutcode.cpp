@@ -5,10 +5,9 @@ struct __declspec(align(16)) Vec4f {
     float x, y, z, w;
 };
 
-class Geometry {
-public:
-    static unsigned char ComputeOutcode(const Vec4f* point, const Vec4f* boxMax, const Vec4f* boxMin);
-};
+namespace Geometry {
+unsigned char ComputeOutcode(const Vec4f* point, const Vec4f* boxMax, const Vec4f* boxMin);
+}
 
 // FUNCTION: 0x004EAE80
 unsigned char Geometry::ComputeOutcode(const Vec4f* point, const Vec4f* boxMax, const Vec4f* boxMin)

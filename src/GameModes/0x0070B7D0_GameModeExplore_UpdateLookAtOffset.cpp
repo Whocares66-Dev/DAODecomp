@@ -10,10 +10,9 @@ struct Vector3 {
 };
 }
 
-class Angle {
-public:
-    static float Wrap(float angle, float lo, float hi);
-};
+namespace Angle {
+float Wrap(float angle, float lo, float hi);
+}
 
 class CameraRig {
 public:

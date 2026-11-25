@@ -312,7 +312,9 @@ class VfxManager { public: static VfxManager* Get(); void RemoveEffectsOfObject(
 class SoundManager { public: static SoundManager* Get(); void UnloadProject(std::wstring*,unsigned char); };
 namespace GUI { class GUIFloatyLayer { public: void RemoveFloaty(unsigned*); }; }
 class FloatyLayer { public: static GUI::GUIFloatyLayer* Get(); };
-class FormPackage { public: static void ReleaseForCreatureTemplate(CCCreature*); };
+namespace FormPackage {
+void ReleaseForCreatureTemplate(CCCreature*);
+}
 namespace Core { class Vector { public: int pad[4]; template<class T> void VectorRemoveValue(const T*); }; }
 class CCCreature : public CCObject, public ItemPossessor {
 public:

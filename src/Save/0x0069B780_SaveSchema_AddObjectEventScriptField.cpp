@@ -1,10 +1,9 @@
 #include "Gff4/Template.h"
 #include "Gff4/TypeWord.h"
 
-class SaveSchema {
-public:
-    static void AddObjectEventScriptField(void* builder);
-};
+namespace SaveSchema {
+void AddObjectEventScriptField(void* builder);
+}
 
 // FUNCTION: 0x0069B780
 void SaveSchema::AddObjectEventScriptField(void* builder)

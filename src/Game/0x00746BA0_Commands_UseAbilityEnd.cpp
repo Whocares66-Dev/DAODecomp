@@ -89,10 +89,9 @@ public:
 
 extern CRules* g_rules;
 
-class FormPackage {
-public:
-    static void __cdecl ReleaseForAbility(int ability);
-};
+namespace FormPackage {
+void __cdecl ReleaseForAbility(int ability);
+}
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 

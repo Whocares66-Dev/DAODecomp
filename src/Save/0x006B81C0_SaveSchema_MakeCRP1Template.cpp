@@ -5,11 +5,10 @@
 // Restore the inline cleanup omitted from the verified specialization.
 #include "Gff4/Template.h"
 
-class SaveSchema {
-public:
-    static void __cdecl AddCRP1Fields(void*, void*);
-    static unsigned int __cdecl MakeCRP1Template(void*);
-};
+namespace SaveSchema {
+void __cdecl AddCRP1Fields(void*, void*);
+unsigned int __cdecl MakeCRP1Template(void*);
+}
 // FUNCTION: 0x006B81C0
 unsigned int __cdecl SaveSchema::MakeCRP1Template(void* file) {
     Gff4::Template t(0x31505243);

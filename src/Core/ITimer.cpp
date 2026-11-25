@@ -1,9 +1,8 @@
 #include "../../include/EC/ITimer.h"
 
-class Clock {
-public:
-static unsigned __int64 Microseconds();
-};
+namespace Clock {
+unsigned __int64 Microseconds();
+}
 
 // From src/Core/0x004CB130_EC_ITimer_ITimer.cpp
 // FUNCTION: 0x004CB130

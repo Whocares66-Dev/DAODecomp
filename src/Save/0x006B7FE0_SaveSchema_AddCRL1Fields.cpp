@@ -17,11 +17,10 @@ public:
     static unsigned int __cdecl MakeAppearancePoolTemplate(void* writer);
 };
 
-class SaveSchema {
-public:
-    static void __cdecl AddPartyCreatureFields(void* a, void* b);
-    static void __cdecl AddCRL1Fields(void* a, void* b);
-};
+namespace SaveSchema {
+void __cdecl AddPartyCreatureFields(void* a, void* b);
+void __cdecl AddCRL1Fields(void* a, void* b);
+}
 
 // FUNCTION: 0x006B7FE0
 void __cdecl SaveSchema::AddCRL1Fields(void* a, void* b)

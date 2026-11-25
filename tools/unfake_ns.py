@@ -59,7 +59,7 @@ def convert_body(body):
         res.append(s3)
     return '\n'.join(res)
 
-def rewrite(text, cls, in_ns):
+def rewrite(text, cls, in_ns, qual=None):
     if in_ns:
         pat = re.compile(r'^namespace ' + cls + r'\s*\{\s*\n(?:\s*//[^\n]*\n)*(?:class|struct) ' + cls + r'\s*\{', re.M)
     else:
@@ -81,6 +81,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cls', required=True)
     ap.add_argument('--files', required=True)
+    ap.add_argument('--qual', help='the real qualified namespace when the fake class has a different scope, e.g. TexManager::DDS')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--jobs', type=int, default=6)
     ap.add_argument('--json')
@@ -94,8 +95,11 @@ def main():
         raw = src.read_bytes().decode('utf-8', 'replace')
         crlf = '\r\n' in raw
         t0 = raw.replace('\r\n', '\n')
-        new, why = rewrite(t0, a.cls, True)
-        if new is None: new, why = rewrite(t0, a.cls, False)
+        if a.qual:
+            new, why = rewrite(t0, a.cls, False, a.qual)
+        else:
+            new, why = rewrite(t0, a.cls, True)
+            if new is None: new, why = rewrite(t0, a.cls, False)
         if new is None: return f, 'left: ' + why
         if crlf: new = new.replace('\n', '\r\n')
         before = M.check(src, root)

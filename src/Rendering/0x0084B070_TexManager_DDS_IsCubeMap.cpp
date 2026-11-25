@@ -1,7 +1,7 @@
 namespace TexManager {
-struct DDS {
-    static bool IsCubeMap(const unsigned int* caps);
-};
+namespace DDS {
+bool IsCubeMap(const unsigned int* caps);
+}
 }
 
 // FUNCTION: 0x0084B070

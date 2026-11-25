@@ -1,9 +1,9 @@
 // Candidate for 0x0084AF60 TexManager::DDS::IsR8G8B8.
 
 namespace TexManager {
-struct DDS {
-    static bool IsR8G8B8(const void* ddspf);
-};
+namespace DDS {
+bool IsR8G8B8(const void* ddspf);
+}
 }
 
 // FUNCTION: 0x0084AF60

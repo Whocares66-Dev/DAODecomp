@@ -14,12 +14,11 @@ class PartyTactics {
 public:
     static void __cdecl DefineSaveStructs(Gff4::Template* a, Gff4::RootedFile* b);
 };
-class SaveSchema {
-public:
-    static void __cdecl AddCreatureCommonFields(Gff4::Template* a, Gff4::RootedFile* b);
-    static void AddObjectNameField(Gff4::Template* builder, Gff4::RootedFile* file);
-    static void __cdecl AddPartyCreatureFields(Gff4::Template* a, Gff4::RootedFile* b);
-};
+namespace SaveSchema {
+void __cdecl AddCreatureCommonFields(Gff4::Template* a, Gff4::RootedFile* b);
+void AddObjectNameField(Gff4::Template* builder, Gff4::RootedFile* file);
+void __cdecl AddPartyCreatureFields(Gff4::Template* a, Gff4::RootedFile* b);
+}
 __forceinline void AddFieldValue(Gff4::Template* t, unsigned id, unsigned value) { t->AddField(id, Gff4::FieldType(value)); }
 // FUNCTION: 0x006B7CF0
 void __cdecl SaveSchema::AddPartyCreatureFields(Gff4::Template* a, Gff4::RootedFile* b)

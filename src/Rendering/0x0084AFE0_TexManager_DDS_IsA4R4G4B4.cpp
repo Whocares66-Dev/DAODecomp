@@ -1,9 +1,9 @@
 // Candidate for 0x0084AFE0 TexManager::DDS::IsA4R4G4B4.
 
 namespace TexManager {
-struct DDS {
-    static bool IsA4R4G4B4(const void* ddspf);
-};
+namespace DDS {
+bool IsA4R4G4B4(const void* ddspf);
+}
 }
 
 // FUNCTION: 0x0084AFE0

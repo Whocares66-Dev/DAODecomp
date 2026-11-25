@@ -36,10 +36,9 @@ static __forceinline float LengthSquared(const Vector3& v)
     return Square(v.y) + Square(v.x) + Square(v.z);
 }
 
-class Geometry {
-public:
-    static Vector3 NearestPointOnSegment(const Vector3* a, const Vector3* b, const Vector3* p);
-};
+namespace Geometry {
+Vector3 NearestPointOnSegment(const Vector3* a, const Vector3* b, const Vector3* p);
+}
 
 static __forceinline float Range(float& t, const double& hi, const double& lo)
 {

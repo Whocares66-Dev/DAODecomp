@@ -1,6 +1,6 @@
-struct Angle {
-    static float Wrap(float angle, float lo, float hi);
-};
+namespace Angle {
+float Wrap(float angle, float lo, float hi);
+}
 
 // FUNCTION: 0x004EDD70
 float Angle::Wrap(float angle, float lo, float hi)

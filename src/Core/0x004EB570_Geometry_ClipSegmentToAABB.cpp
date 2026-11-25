@@ -1,9 +1,9 @@
 #include <xmmintrin.h>
 struct Vec4f { float x,y,z,w; };
-class Geometry { public:
- static unsigned char ComputeOutcode(const Vec4f*,const Vec4f*,const Vec4f*);
- static bool ClipSegmentToAABB(const Vec4f*,const Vec4f*,const Vec4f*,const Vec4f*,Vec4f*,Vec4f*);
-};
+namespace Geometry {
+unsigned char ComputeOutcode(const Vec4f*,const Vec4f*,const Vec4f*);
+bool ClipSegmentToAABB(const Vec4f*,const Vec4f*,const Vec4f*,const Vec4f*,Vec4f*,Vec4f*);
+}
 unsigned char Geometry::ComputeOutcode(const Vec4f* point, const Vec4f* boxMax, const Vec4f* boxMin) {
  unsigned char r=0;
  if(point->x > boxMin->x) r=1; else if(point->x < boxMax->x) r=2;
