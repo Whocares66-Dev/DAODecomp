@@ -16,9 +16,8 @@ struct ItemSlot {
 
 #include "Stub.h"
 
-class Equipment : public ItemLocation {
-public:
-};
+#include "Equipment.h"
+
 
 class Inventory : public ItemLocation {
 public:

@@ -16,10 +16,8 @@ public:
     SmartData::Attribute<Money*> money;
 };
 
-class Equipment {
-public:
-    int GetSetCount();
-};
+#include "Equipment.h"
+
 
 __forceinline bool IteratorValid(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->IsValidBool() : false; }
 __forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0; }
