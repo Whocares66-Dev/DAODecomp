@@ -6,12 +6,7 @@ public:
     void Update(float dt);
 };
 
-class GameMode {
-public:
-    char pad0[0x58];
-    CameraRig* cameraRig;
-    void UpdateCamera(float dt);
-};
+#include "GameMode.h"
 
 // FUNCTION: 0x006942C0
 void GameMode::UpdateCamera(float dt)

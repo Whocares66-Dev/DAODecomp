@@ -46,10 +46,7 @@ public:
     static void Clear();
 };
 
-class GameMode {
-public:
-    static void SendTimeInModesTelemetry();
-};
+#include "GameMode.h"
 
 
 

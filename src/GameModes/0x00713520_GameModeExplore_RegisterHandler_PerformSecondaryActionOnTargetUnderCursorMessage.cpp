@@ -10,10 +10,7 @@ typedef Messages::ClassInfo ClassInfo;
 extern int DAT_00C1D264;
 #define GameMessageTypeGuard DAT_00C1D264
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 #define DAOH_GCI_GUARD_T int
 #define DAOH_STATIC_s_classInfo ClassInfo

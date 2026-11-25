@@ -13,10 +13,7 @@ __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name
 }
 
 
-class GameMode {
-public:
-    void Enter();
-};
+#include "GameMode.h"
 
 class GameModeMovie : public GameMode {
 public:

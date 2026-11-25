@@ -5,10 +5,7 @@
 // This adds only a nested type and static data, leaving the header layout intact.
 #include "SelectPartyMemberUnderCursorMessage.h"
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 struct GameModeExploreClassInfo {
     int id;

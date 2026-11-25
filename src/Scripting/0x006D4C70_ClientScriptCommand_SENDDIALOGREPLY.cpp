@@ -12,11 +12,7 @@ public:
     int unk00[0x5c / 4];
 };
 
-class GameMode {
-public:
-    int pad0[0x5c / 4];
-    int modeNumber;
-};
+#include "GameMode.h"
 
 class GameModeDialogHolder {
 public:

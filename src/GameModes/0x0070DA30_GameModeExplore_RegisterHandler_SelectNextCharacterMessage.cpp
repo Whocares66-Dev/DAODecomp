@@ -14,10 +14,7 @@
 
 typedef struct SelectNextCharacterMessage::GetType SelectTypeState;
 typedef struct Messages::GameMessage::GetType GameTypeState;
-class GameMode {
-public:
-    static int* StaticClassInfo();
-};
+#include "GameMode.h"
 
 // This receiver retains its multiple-inheritance layout.
 class GameModeExplore : public Messages::MessageReceiver, public Messages::Observer {

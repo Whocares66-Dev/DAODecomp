@@ -10,10 +10,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameMode {
-public:
-    virtual void UpdateCursorShape(float dt);
-};
+#include "GameMode.h"
 
 // Slot 68 of the GUI system takes the caller's string.
 static __forceinline void SetCursorText(GuiSystem* gui, const ECBase::ECString& text)
