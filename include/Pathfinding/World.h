@@ -7,6 +7,7 @@
 
 #include "Pathfinding/AreaGridMap.h"
 #include "Pathfinding/Path.h"
+#include "Pathfinding/Grid.h"
 #include "Math/Vector3.h"
 #include <EC/ITimer.h>
 #include "Quaternion.h"
@@ -20,18 +21,6 @@ public:
  bool CanWalkStraight(const float*, const float*, char, char);
  bool CanWalkStraight(void*, void*, char, char);
  char pad0[0xc4]; float moverSize; int unkC8; EC::ITimer* timer; float timeLimit; float unkD4; void* areaGrid;
-};
-class Grid {
-public:
- static float s_infinityClear;
- char pad0[0x20]; union { int columns; int unk20; }; union { int rows; int unk24; }; char pad1[8]; float cellSize;
- int RowOfPoint(float*); int ColumnOfPoint(float*);
- int RowOfPoint(Math::Vector4f*); int ColumnOfPoint(Math::Vector4f*);
- unsigned char CellSoundData(int,int); int GetLightSubset(int,int);
- float* CellCentreXY(float*,int,int); unsigned char CellKind(int,int);
- void AddRingCounter(int,int); void RemoveRingCounter(int,int); int CellRingCounter(int,int); void SetCellKind(int,int,unsigned char);
- void AddPlaceableCounter(int,int); void RemovePlaceableCounter(int,int); int CellCounter(int,int); float CellHeight(int,int);
- float* CellPosition(float*,int,int,bool,void*); Math::Vector4f* CellPosition(Math::Vector4f*,int,int,bool,void*);
 };
 }
 namespace Pathfinding {

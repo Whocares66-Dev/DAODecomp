@@ -33,8 +33,10 @@ public:
     int RowOfPoint(float* point);  // 0x00A49410
     void SetAbstraction(void* mapAbstraction);  // 0x00A497C0
     void SetArrays(unsigned char* cells, short* heights, unsigned char* soundData, unsigned char* lightSubsets8, unsigned short* lightSubsets16, unsigned int lightCount);  // 0x00A49470
-    void SetCellKind(int row, int column, int kind);  // 0x00A49550
+    void SetCellKind(int row, int column, unsigned char kind);  // 0x00A49550
     void SetNormal(Math::Vector4f* normal);  // 0x00A48F70
+
+    static float s_infinityClear;  // 0x00C4C0C0, +infinity copied by the startup initialiser 0x00AD48A0
 
     float originX;  // +0x0
     float originY;  // +0x4

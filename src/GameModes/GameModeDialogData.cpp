@@ -1,7 +1,5 @@
 #include "../../include/GameModeDialogData.h"
 
-struct ECMemory {
-};
 
 
 // From src/GameModes/0x0068CC00_GameModeDialogData_FreeContents.cpp

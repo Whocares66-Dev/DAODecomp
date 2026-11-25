@@ -330,7 +330,7 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void* position,
         return;
     }
     Pathfinding::Grid* g = (Pathfinding::Grid*)*slot;
-    if (g == 0 || g->unk20 <= 0 || g->unk24 <= 0) {
+    if (g == 0 || g->columns <= 0 || g->rows <= 0) {
         return;
     }
     float tmp[4];
@@ -343,12 +343,12 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void* position,
     int outer = 0;
     dir.z = qp->z;
     dir.w = qp->w;
-    if (extra->unk20 > 0) {
+    if (extra->columns > 0) {
         int inner = 0;
 
         do {
             inner = 0;
-            if (extra->unk24 > 0) {
+            if (extra->rows > 0) {
                 do {
                     float* pos = extra->CellPosition(tmp, inner, outer, false, 0);
 
@@ -372,10 +372,10 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void* position,
                         break;
                     }
                     ++inner;
-                } while (inner < extra->unk24);
+                } while (inner < extra->rows);
             }
             ++outer;
-        } while (outer < extra->unk20);
+        } while (outer < extra->columns);
     }
 }
 
@@ -406,11 +406,11 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, void* position,
             if (patchGrid->rows > 0) {
                 do {
                     Math::Vector4f cell;
-                    Math::Vector4f* pc = patchGrid->CellPosition(&cell, j, i, false, 0);
+                    float* pc = patchGrid->CellPosition((float*)&cell, j, i, false, 0);
                     Quaternion::RotateVector((Vector3*)&rot, &q, (const Vector3*)pc);
                     *(__m128*)&rot = _mm_add_ps(*(__m128*)position, *(__m128*)&rot);
-                    int row = grid->RowOfPoint(&rot);
-                    int column = grid->ColumnOfPoint(&rot);
+                    int row = grid->RowOfPoint((float*)&rot);
+                    int column = grid->ColumnOfPoint((float*)&rot);
                     switch (mode) {
                     case 0:
                         grid->AddPlaceableCounter(row, column);

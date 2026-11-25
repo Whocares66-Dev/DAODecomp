@@ -15,6 +15,8 @@ class LoadStateContext { public: int FUN_0091DD20(const char*, unsigned); void F
 
 bool __cdecl FUN_0094EFC0(int, void*, void*);
 
+typedef GFxLoadVarsTask::Ref Ref;
+typedef GFxLoadVarsTask::Owner Owner;
 struct Holder { Ref* p; };
 
 struct Args { int flags; Ref* a; Ref* b; };
@@ -23,7 +25,9 @@ __forceinline void release(Ref* p) { if (InterlockedExchangeAdd(&p->count,-1)-1 
 
 // From src/ThirdParty_Scaleform/0x0094DF30_FUN_0094DF30.cpp
 // FUNCTION: 0x0094DF30
-GFxLoadVarsTask::GFxLoadVarsTask(Owner* owner, Ref** a, Ref** b) throw() {
+GFxLoadVarsTask::GFxLoadVarsTask(Owner* owner, Ref** a, Ref** b) throw()
+    : GFxTask(Id_MovieDataLoad)
+{
     if (owner) owner->unk8->addRef(owner);
     unk18 = owner;
     unk1C = *a;
@@ -38,7 +42,7 @@ GFxLoadVarsTask::GFxLoadVarsTask(Owner* owner, Ref** a, Ref** b) throw() {
 
 // From src/ThirdParty_Scaleform/0x00952330_FUN_00952330.cpp
 // FUNCTION: 0x00952330
-void GFxLoadVarsTask::FUN_00952330() {
+void GFxLoadVarsTask::Execute() {
  Args args; args.a=unk20; args.flags=4; InterlockedExchangeAdd(&args.a->count,1);
  args.b=unk1C; InterlockedExchangeAdd(&args.b->count,1);
  Holder c; FUN_0090F280((int**)&c.p);
