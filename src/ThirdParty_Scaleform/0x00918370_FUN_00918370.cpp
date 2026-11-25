@@ -1,26 +1,8 @@
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f() {}
-    Vector4f(const Vector4f& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
-};
-}
+#include "GFxConstShapeCharacterDef.h"
 
-namespace GraphicsStructures {
-class Object {
-public:
-    Math::Vector4f GetPlace();
-private:
-    int pad0[0x14 / 4];
-    Math::Vector4f place;
-};
-}
-
+// Returns the shape's bound (the embedded shape's rectangle at +0x14).
 // FUNCTION: 0x00918370
-Math::Vector4f GraphicsStructures::Object::GetPlace()
+GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
 {
-    return place;
+    return GRectF(shape.rect[0], shape.rect[1], shape.rect[2], shape.rect[3]);
 }

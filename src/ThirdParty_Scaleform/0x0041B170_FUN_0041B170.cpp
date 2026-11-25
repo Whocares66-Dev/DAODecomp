@@ -1,18 +1,9 @@
-// Candidate for 0x0080CFF0 PlotItems::Load. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GStandardAllocator.h"
 
-class ItemLocation {
-public:
-    void LoadItemList(void* structReader, unsigned int listId);
-};
-
-class PlotItems : public ItemLocation {
-public:
-    void Load(void* saveStruct);
-};
-
+// GAllocator slot 2: frees through FreeImpl (0x0041AED0) with aligned = false.
 // FUNCTION: 0x0041B170
-void PlotItems::Load(void* saveStruct)
+void GStandardAllocator::Free(void *memArg)
 {
-    LoadItemList(saveStruct, 0x0);
+    FreeImpl(memArg, false);
 }

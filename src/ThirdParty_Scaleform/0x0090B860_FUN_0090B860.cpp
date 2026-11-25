@@ -1,25 +1,28 @@
-#include "GFxResource.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxResource.h"
 
-struct Object;
-struct ObjectVTable { void* unk0; void (__fastcall *unk4)(Object*, int); };
-struct Object { int unk0, unk4; ObjectVTable* unk8; GFxResource* GetRef(); };
-// Resolves and retains a reference, caching success or failure.
+// Resolves the slot once and keeps the resource, or remembers the failure.
 // FUNCTION: 0x0090B860
-GFxResource* __fastcall FUN_0090B860(int* value) {
-    if (value[0] == 1) {
-        ((GFxResource*)value[1])->AddRef();
-        return (GFxResource*)value[1];
+GFxResource* GFxResourceLib::BindHandle::WaitForResolve()
+{
+    if (State == RS_Available)
+    {
+        pResource->AddRef();
+        return pResource;
     }
-    if (value[0] == 4) return 0;
-    Object* obj = (Object*)value[1];
-    GFxResource* ref = obj->GetRef();
-    if (ref) {
-        value[0] = 1;
-        value[1] = (int)ref;
-        ref->AddRef();
-        obj->unk8->unk4(obj, 0);
-        return ref;
+    if (State == RS_Error)
+        return 0;
+
+    ResourceSlot* slotVar = pSlot;
+    GFxResource* resVar = slotVar->WaitForResolve();
+    if (resVar)
+    {
+        State = RS_Available;
+        pResource = resVar;
+        resVar->AddRef();
+        slotVar->Release();
+        return resVar;
     }
-    value[0] = 4;
+    State = RS_Error;
     return 0;
 }

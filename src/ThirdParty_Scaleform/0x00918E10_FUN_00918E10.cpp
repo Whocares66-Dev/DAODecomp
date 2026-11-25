@@ -1,20 +1,8 @@
-#include "GFxResource.h"  // verified class header (tools/adopt.py)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxMovieDef.h"
 
-struct PointerArray {
-    GFxResource** data;
-    unsigned size;
-    void FUN_00918730(unsigned);
-    void FUN_00918E10(const PointerArray& other);
-};
-// Copies resource pointers, retaining each incoming resource and releasing the old one.
-// FUNCTION: 0x00918E10
-void PointerArray::FUN_00918E10(const PointerArray& other) {
-    FUN_00918730(other.size);
-    for (unsigned i = 0; i < size; ++i) {
-        GFxResource** src = &other.data[i];
-        GFxResource** dst = &data[i];
-        if (*src) reinterpret_cast<GFxResource*>(*src)->AddRef();
-        if (*dst) (*dst)->Release();
-        *dst = *src;
-    }
-}
+// GFxMovieDefImpl::VisitResources (0x00919C10) copies the bind data's import source movies.
+typedef GTL::garray_base<GPtr<GFxMovieDefImpl>, GTL::garray<GPtr<GFxMovieDefImpl> > > GFxMovieDefImplPtrArrayBase;
+template<> void GFxMovieDefImplPtrArrayBase::resize(UPInt);
+// FUNCTION: 0x00918E10 std::garray_base::operator=
+template void GFxMovieDefImplPtrArrayBase::operator=(const GFxMovieDefImplPtrArrayBase&);

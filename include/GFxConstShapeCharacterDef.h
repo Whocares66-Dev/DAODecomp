@@ -35,7 +35,9 @@ public:
     virtual UInt GetResourceTypeCode() const;                            // +0x08
     virtual void f3();                             // +0x0C
     virtual void f4();                             // +0x10
-    virtual void f5();                             // +0x14
+    // +0x14: 0x00918370 returns the 16-byte bound at +0x14 by hidden pointer; GFxCharacterDef's slot 5 (after
+    // Display, DefPointTestLocal) in the SDK order.
+    virtual GRectF GetBoundsLocal() const;         // +0x14
     virtual void f6();                             // +0x18
     virtual void f7();                             // +0x1C
     virtual void f8();                             // +0x20
