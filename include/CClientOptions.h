@@ -7,6 +7,7 @@
 // Attribute<ECString> (0x28 bytes); names are the ones the constructor registers (AddNamedMember 0x004564F0) where it
 // does so with the member's address in view, else attr<offset>.
 #include "SmartData/SmartObject.h"
+#include "Messages/ClassInfo.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include <utility>
@@ -26,7 +27,7 @@ public:
     virtual void RegisterMessageHandlers();
     virtual ~CClientOptions();                 // 0x005E4CA0 (the slot 4 entry is 0x005E6040)
 
-    static void* StaticClassInfo();            // 0x005DD750
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()       // StaticClassInfo 0x005DD750
     static void __cdecl CreateGlobals();       // 0x005EC7A0
     static void __cdecl DestroyGlobals();      // 0x005DD600
     static bool __cdecl CompareResolutions(void* a, void* b);  // 0x005DD660

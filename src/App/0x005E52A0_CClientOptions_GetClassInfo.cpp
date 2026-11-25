@@ -1,10 +1,7 @@
-class CClientOptions {
-public:
-    int StaticClassInfo();
-    int GetClassInfo();
-};
+#include "CClientOptions.h"
+
 // FUNCTION: 0x005E52A0
-int CClientOptions::GetClassInfo()
+Messages::ClassInfo* CClientOptions::GetClassInfo()
 {
     return StaticClassInfo();
 }

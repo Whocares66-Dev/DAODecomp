@@ -7,6 +7,7 @@
 // are in the comments (OpenSlot, SavingEnabled, Mode, CurrentHero, CurrentHeroDir, SaveFileList, HeroList,
 // ImportItemIssues, SaveName).
 #include "SmartData/SmartObject.h"
+#include "Messages/ClassInfo.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -30,7 +31,7 @@ public:
     virtual void RegisterMessageHandlers();
     virtual ~SaveLoadProxy();                  // 0x006D02C0
 
-    static void* StaticClassInfo();            // 0x006CB690
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()       // StaticClassInfo 0x006CB690
     static bool CanSaveOrLoad();               // 0x006CB740
     bool CanOpenForRead(void* path);           // 0x006CB910
     unsigned char KeyFrameTimer(float dt);     // 0x006CB330
