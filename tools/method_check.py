@@ -18,6 +18,32 @@ DECL = re.compile(r'^\s*(?P<pre>(?:(?:virtual|static|inline|explicit|__forceinli
                   r'(?P<conv>__thiscall|__cdecl|__stdcall|__fastcall)?\s*(?P<name>~?\w+|operator\s*[^\s(]+)\s*'
                   r'\((?P<params>[^;{]*)\)\s*(?:const)?\s*(?:=\s*0)?\s*[;{].*?//(?P<comment>.*)$')
 ADDR = re.compile(r'\b0x([0-9A-Fa-f]{6,8})\b')
+BUILTIN = (r'(?:unsigned\s+|signed\s+)?(?:void|bool|char|short|int|long|float|double|__int64|wchar_t|unsigned|signed)'
+           r'(?:\s+(?:int|long|char|short))?')
+MACRO = re.compile(r'^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]*(__stdcall|__cdecl|__fastcall|__thiscall)?[ \t]*$', re.M)
+_MACROS = {}
+
+
+def macros():
+    """the project's empty or calling-convention macros (GKERNEL_EXPORT, GSTDCALL...): name -> expansion"""
+    if not _MACROS:
+        for p in Path('include').rglob('*.h'):
+            for m in MACRO.finditer(p.read_text(encoding='utf-8', errors='replace')):
+                _MACROS.setdefault(m.group(1), m.group(2) or '')
+        _MACROS['GSTDCALL'] = '__stdcall'
+    return _MACROS
+
+
+def expand_macros(line):
+    """the code before the `//` comment with those macros expanded, as the compiler would see it"""
+    code, sep, comment = line.partition('//')
+    table = macros()
+    return re.sub(r'\b\w+\b', lambda m: table.get(m.group(0), m.group(0)), code) + sep + comment
+
+
+def library_name(lib):
+    """the function's own name in a library name (no class, template arguments, parameters or adjustor)"""
+    return re.sub(r'<.*', '', re.sub(r"`adjustor\{\d+\}'", '', re.sub(r'\(.*', '', lib)).split('::')[-1])
 
 
 def param_type(p):
@@ -57,7 +83,7 @@ def check(header, lines):
     fails = 0
     for ln in lines:
         line = text.split('\n')[ln - 1] if 0 < ln <= len(text.split('\n')) else ''
-        m = DECL.match(line)
+        m = DECL.match(expand_macros(line))
         if not m:
             continue
         # the declaration's own address: the first one in its comment that is a function start (comments also cite
@@ -66,8 +92,10 @@ def check(header, lines):
         starts = [a for a in cands if F.name_at(a)]
         if not starts:
             continue
-        va = starts[0]
         name = re.sub(r'\s+', '', m.group('name'))
+        # a comment can cite several functions (the non-virtual wrapper beside a virtual slot): the one the declaration's
+        # own name agrees with, else the first
+        va = next((a for a in starts if library_name(F.name_at(a)) == re.sub(r'<.*', '', name)), starts[0])
         cls = '::'.join(header_spans.scope_at(text, offsets[ln - 1]))
         is_static = 'static' in m.group('pre')
         conv = m.group('conv') or ''
@@ -88,8 +116,7 @@ def check(header, lines):
         if lib is None:
             problems.append('no library function at %#x' % va)
         else:
-            libname = re.sub(r"`adjustor\{\d+\}'", '', re.sub(r'\(.*', '', lib)).split('::')[-1]
-            libname = re.sub(r'<.*', '', libname)
+            libname = library_name(lib)
             if libname != re.sub(r'<.*', '', name) and not lib.startswith(('Stub::', 'FUN_')):
                 problems.append('library name %s' % lib)
         rb = F.ret_n(va)
@@ -101,8 +128,10 @@ def check(header, lines):
         # a class returned by value: the caller passes a hidden pointer to the result
         hidden = bool(rtype and not builtin and not rtype.endswith(('*', '&')) and not name.startswith(('~', 'operator'))
                       and name != cls.split('::')[-1])
+        declared_stack = None
         if rb is not None and params is not None and not variadic:
             want = declared_bytes(header, cls, [param_type(p) for p in params if p.strip() != '...'])
+            declared_stack = want
             if want is not None and hidden:
                 want += 4
             if want is not None:
@@ -120,7 +149,14 @@ def check(header, lines):
             if n is not None:
                 if hidden and n == len([p for p in params if p.strip() != '...']) + 1:
                     n -= 1  # the row is in raw ABI form: its first parameter is the hidden result pointer
-                if n != len([p for p in params if p.strip() != '...']):
+                declared = len([p for p in params if p.strip() != '...'])
+                byvalue = any(not t.rstrip().endswith(('*', '&')) and not re.fullmatch(BUILTIN, t.replace('const', '').strip())
+                              for t in (param_type(p) for p in params if p.strip() != '...'))
+                if byvalue and declared_stack is not None:
+                    # a class by value is several raw dwords in the row: compare stack bytes, not counts
+                    if n * 4 != declared_stack:
+                        problems.append('row passes %d bytes, declaration %d: %s' % (n * 4, declared_stack, sig[:80]))
+                elif n != declared:
                     problems.append('%d parameters, signature row has %d: %s' % (len(params), n, sig[:80]))
         tag = 'FAIL' if problems else 'PASS'
         fails += bool(problems)
