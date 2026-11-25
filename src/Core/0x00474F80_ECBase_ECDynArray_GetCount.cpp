@@ -1,22 +1,10 @@
-namespace ECBase {
-struct Achievement {
-    int pad[73];
-};
-
-template<class T> class ECDynArray {
-public:
-    unsigned int GetCount();
-    int pad0;
-    int unk4;
-    int unk8;
-};
-}
-
-// FUNCTION: 0x00474F80
-unsigned int ECBase::ECDynArray<ECBase::Achievement>::GetCount()
+// ECDynArray<Achievement>::GetCount: VC8's size() out of line, one COMDAT per element type (as <AddInItem> 0x00479930).
+#include "Achievement.h"
+#include "ECBase/ECDynArray.h"
+template<class T> unsigned int ECBase::ECDynArray<T>::GetCount()
 {
-    if (unk4 == 0) {
-        return 0;
-    }
-    return (unk8 - unk4) / 0x124;
+    return this->size();
 }
+
+// FUNCTION: 0x00474F80 ECBase::ECDynArray<Achievement>::GetCount
+template unsigned int ECBase::ECDynArray<Achievement>::GetCount();

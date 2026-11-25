@@ -1,22 +1,9 @@
-namespace ECBase {
-struct OnlineRec24 {
-    int pad[9];
-};
-
-template<class T> class ECDynArray {
-public:
-    unsigned int GetCount();
-    int pad0;
-    int unk4;
-    int unk8;
-};
-}
-
-// FUNCTION: 0x00479910
-unsigned int ECBase::ECDynArray<ECBase::OnlineRec24>::GetCount()
+// ECDynArray<OnlineRec24>::GetCount: VC8's size() out of line, one COMDAT per element type (as <AddInItem> 0x00479930).
+#include "HttpManager.h"
+template<class T> unsigned int ECBase::ECDynArray<T>::GetCount()
 {
-    if (unk4 == 0) {
-        return 0;
-    }
-    return (unk8 - unk4) / 0x24;
+    return this->size();
 }
+
+// FUNCTION: 0x00479910 ECBase::ECDynArray<OnlineRec24>::GetCount
+template unsigned int ECBase::ECDynArray<OnlineRec24>::GetCount();

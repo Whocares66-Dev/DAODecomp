@@ -1,30 +1,14 @@
-#include "LockerUploadRequest.h"  // verified class header (tools/adopt.py)
-
+// ECDynArray<LockerUploadRequest>::At: the header's At body; the out-of-range element is the array's s_default, which
+// the address library names g_defaultLockerUploadRequest (0x00C2AFC8; its sibling 0x00C2B030 is
+// ECDynArray<LockerDownloadRequest>::s_default). Spelled out under the library's name until it is renamed.
+#include "LockerUploadRequest.h"
+#include "ECBase/ECDynArray.h"
 
 extern LockerUploadRequest g_defaultLockerUploadRequest;
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    void* At(unsigned int index);
-};
-}
-
 // FUNCTION: 0x00491DA0
-void* ECBase::ECDynArray<LockerUploadRequest>::At(unsigned int index)
+template<> void* ECBase::ECDynArray<LockerUploadRequest>::At(unsigned int n)
 {
-    if (index < size())
-        return &(*this)[index];
+    if (n < this->size()) return &std::vector<LockerUploadRequest>::operator[](n);
     return &g_defaultLockerUploadRequest;
 }

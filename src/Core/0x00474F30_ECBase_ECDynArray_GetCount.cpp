@@ -1,25 +1,14 @@
-namespace OnlineRec84 {
-}
+// ECDynArray<OnlineRec84>::GetCount: VC8's size() out of line, one COMDAT per element type (as <AddInItem> 0x00479930).
+#include "ECBase/ECDynArray.h"
 
-namespace ECBase {
+// The address library's OnlineRec84 (OnlineFeatures' game records): no header yet; 0x84 bytes, the stride this divides by.
 struct OnlineRec84 {
-    int pad[33];
+    char pad[0x84];
 };
-
-template<class T> class ECDynArray {
-public:
-    unsigned int GetCount();
-    int pad0;
-    int unk4;
-    int unk8;
-};
-}
-
-// FUNCTION: 0x00474F30
-unsigned int ECBase::ECDynArray<ECBase::OnlineRec84>::GetCount()
+template<class T> unsigned int ECBase::ECDynArray<T>::GetCount()
 {
-    if (unk4 == 0) {
-        return 0;
-    }
-    return (unk8 - unk4) / 0x84;
+    return this->size();
 }
+
+// FUNCTION: 0x00474F30 ECBase::ECDynArray<OnlineRec84>::GetCount
+template unsigned int ECBase::ECDynArray<OnlineRec84>::GetCount();
