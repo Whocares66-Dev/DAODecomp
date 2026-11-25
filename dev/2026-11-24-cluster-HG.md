@@ -243,3 +243,23 @@ Settled from the exe (item 3):
   GASObject constructors above), annotated `// FUNCTION: 0x00920440 GASObject::Set__proto__` like DataInterface::AddRef.
 Not done (no evidence gathered): the three near misses (0x00981B70, 0x00981120, 0x00981AE0), sprite Level +0x1A8 and SuppressActionErrors +0xE8,
 and the root-header switches (every one of the 290 units still defines its own copies; nothing could be switched).
+
+HG4 follow-up (steps 1-4 of the coordinator's list, evidence only; nothing in include/ or src/ changed)
+- GASObject members already agree with the exe: +0x18 Members (4-byte hash), +0x1C ResolveHandler (12-byte GASFunctionRef, Init 0x00980BA0),
+  +0x28 pWatchpoints, +0x2C ArePropertiesSet, +0x2D IsListenerSet; `GASObject::Init` 0x0099ADF0 is `IsListenerSet = false` only (5 bytes, out of line),
+  the constructor initialises the other two inline. Nothing to rewrite in gfx/GFxObject.h's GASObject (the two outputs of 0x0099CCA0 on the real
+  class differ only by what is below).
+- 0x0099CCA0 on the real class (scratch test) differs by three things: (1) the exe calls `GASGlobalContext::GetPrototype(GPtr<GASObject>*, type)`
+  out of line (0x00939640, args: out pointer, type; ecx = global context = `*(env+0x78)`); gfx has it inline over `Prototypes.get`. (2) the exe's
+  GASObject constructor stores only the final two vptrs (no GRefCountBase<GASObject> intermediate store); the real-class compile stores the
+  base's vftable between the two base-constructor calls. (3) `Set__proto__` is out of line (0x00920440) while 0x00981890 inlines it (see above).
+- 0x00939640 is not gfx's `Prototypes.get`: when the entry is absent it creates it (0x00939590: takes the builtin name string at
+  `self + type*4 + 0x10`, finds a registry entry {creator function, GASFunctionRef} via 0x00939010, calls the creator with a result slot, stores
+  the result into the entry, looks it up again) and returns the retained pointer. The game's GASGlobalContext therefore has a lazy built-in
+  class registry that gfx's release does not (the extra hash members at +0x274/+0x278 and the 0x14 unknown bytes at +0x27C in the HG2 note are
+  that). The registry's layout and the creator signature are the next thing to read from the global-context constructor; every prototype
+  constructor (47 units) and the GASObject(env) constructor depend on the out-of-line GetPrototype.
+- 0x00981AE0 (As destructor) on the real class: body and order agree with the exe up to the tail (the same `jmp` to the base destructor,
+  the same release sequence; sizes 151 vs 138); the only difference is the two vptr stores at entry that the exe lacks, with or without
+  `throw()`. The exe's scalar deleting destructor 0x009828A0 calls 0x00981AE0 directly. Unsolved: the spelling that makes cl drop dead vptr
+  stores in front of a tail call to an out-of-line base destructor.
