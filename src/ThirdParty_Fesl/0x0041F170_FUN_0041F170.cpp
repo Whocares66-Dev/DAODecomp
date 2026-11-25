@@ -1,19 +1,14 @@
-// Candidate for 0x0054F690 GraphicsStructures::Object::GetRoomIds.
-
-namespace GraphicsStructures {
-class Object {
-public:
-    void GetRoomIds(int* roomId1, int* roomId2);
-private:
-    int pad0[0x18 / 4];
-    int unk2FC;
-    int unk300;
+// Copies the two ints at +0x18 and +0x1C to the out parameters.
+struct Object {
+    int pad[6];
+    int unk18;
+    int unk1C;
+    void FUN_0041F170(int* a, int* b);
 };
-}
 
 // FUNCTION: 0x0041F170
-void GraphicsStructures::Object::GetRoomIds(int* roomId1, int* roomId2)
+void Object::FUN_0041F170(int* a, int* b)
 {
-    *roomId1 = unk2FC;
-    *roomId2 = unk300;
+    *a = unk18;
+    *b = unk1C;
 }
