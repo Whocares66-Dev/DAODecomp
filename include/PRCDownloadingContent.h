@@ -13,7 +13,6 @@ public:
 
     PRCDownloadingContent(ECBase::ECString* contentId, int status, int percent, int requestId);  // 0x004A9DE0
 
-    char padB8[0x18];  // +0xB8 (attributes of the base's neighbours; nothing proven)
     AttrInt a0d0;  // +0xD0
     AttrStr a0e0;  // +0xE0
     AttrInt a108;  // +0x108
