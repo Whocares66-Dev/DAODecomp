@@ -1,3 +1,4 @@
+#include "GameModeController.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
@@ -5,25 +6,6 @@
 
 
 
-class GameModeController : public SmartData::SmartObject {
-public:
-    char pad0[0xd8];
-    void RegisterHandler_GameMessage();
-    void RegisterHandler_ShutDownToStartMenuMessage();
-    void RegisterHandler_GUIMessage();
-    void RegisterHandler_SetGameModeMessage();
-    void RegisterHandler_TakeScreenshotMessage();
-    void RegisterHandler_OpenConsoleMessage();
-    void RegisterHandler_PauseMessage();
-    void RegisterHandler_UnpauseMessage();
-    void RegisterHandler_UserTogglePauseMessage();
-    void RegisterHandler_SaveGameMessage();
-    void RegisterHandler_LoadGameMessage();
-    void RegisterHandler_SelectNextCharacterMessage();
-    void RegisterHandler_SelectPreviousCharacterMessage();
-    void RegisterHandler_RawInputMessage();
-    void RegisterMessageHandlers();
-};
 
 // FUNCTION: 0x00642AD0
 void GameModeController::RegisterMessageHandlers()
