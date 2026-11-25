@@ -3,14 +3,10 @@
 extern __m128 g_speedTreeCameraPosition;
 
 namespace GraphicsStructures {
-class SpeedTreeForest {
-public:
-    void UpdateCameraMoved();
-    int pad0[0x48 / 4];
-    unsigned int drawFlags;
-    int pad1[(0x70 - 0x4C) / 4];
-    __m128 cameraPos;
-};
+}
+#include "GraphicsStructures/SpeedTreeForest.h"
+namespace GraphicsStructures {
+
 }
 
 // FUNCTION: 0x0052E520

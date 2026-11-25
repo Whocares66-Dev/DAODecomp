@@ -12,7 +12,6 @@ class CInstance;
 struct Position : Math::Vector4f { __forceinline Position() { x=0; y=0; z=0; } };
 struct Tint : Math::Vector4f { __forceinline Tint() { x=0; y=0; z=0; w=1; } using Math::Vector4f::operator=; };
 struct Alpha4 { float v[4]; __forceinline Alpha4() { v[0]=1; v[1]=1; } __forceinline operator float*() { return v; } };
-namespace Stub { class Buffer8 { public: Buffer8(); void* ClearDword_0x0(); int data[2]; }; }
 class CSpeedTreeRT { public: class SLodValues { public: int branchLod; float kindAlpha0; int frondLod; float kindAlpha1; int leaf0,leaf1; float kindAlpha2,kindAlpha3,fade; SLodValues(); }; void GetLodValues(SLodValues*,float); void GetBoundingBox(float*); int GetNumCollisionObjects(); void GetCollisionObject(int,int*,float*,float*,float*); };
 namespace Physics { class RigidBodyPrototype; }
 namespace Physics { class PhysicsObject; class PhysicsActor; }  // Physics/PhysicsObject.h, Physics/PhysicsActor.h
@@ -89,7 +88,7 @@ public:
     char pad_0117[0x1];  // +0x117 unproven
     float nearDistanceSquared;  // +0x118 own, 3 files
     float farDistanceSquared;  // +0x11C own, 3 files
-    Stub::Buffer8 field120;  // +0x120 own, 1 files [width from tsv]
+    int field120[2];  // +0x120 own, 1 files [width from tsv]
     int slotIndex;  // +0x128 own, 1 files
     char pad_012C[0x4];  // +0x12C to the end, unproven
 };
