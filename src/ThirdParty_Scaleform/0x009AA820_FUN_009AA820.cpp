@@ -1,21 +1,42 @@
-class FUN_009A0280_Class { public: void FUN_009A0280(unsigned char); };
-struct Entry { unsigned type; const wchar_t* text; unsigned length; };
-struct Args { Entry* entries; unsigned count; };
-struct Items { FUN_009A0280_Class** entries; unsigned count; };
-int __cdecl FUN_00985880(const wchar_t*, const char*, int);
-// Applies the none or underline value to each item.
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include <stdlib.h>
+#include "gfx/Text/GFxTextCore.h"
+#include "gfx/Text/GFxSGMLParser.h"
+
+// The CSS style sheet types: their header (Text/GFxStyleSheet.h) is not in include/, which is built with
+// GFC_NO_CSS_SUPPORT. Layouts from the handlers: a token is {type, text, length}; a style is a text format
+// (0x2C bytes) followed by a paragraph format (0x58 bytes in all, allocated by the selector handler 0x009AC070).
+template <typename Char> struct Token { int Type; const Char* pData; UPInt Length; };
+class GFxTextStyle
+{
+public:
+    GFxTextFormat mTextFormat;
+    GFxTextParagraphFormat mParagraphFormat;
+};
+
+// Applies the text decoration (none or underline) to each style.
 // FUNCTION: 0x009AA820
-void __stdcall FUN_009AA820(Items* items, Args* args) {
- unsigned i = 0;
- if (args->entries[0].type == 2) { i = 1; if (args->count < 2) return; }
- Entry* e = &args->entries[i];
- if (e->type != 0 && (e->type != 1 || e->length <= 2)) return;
- unsigned len = e->length;
- const wchar_t* text = e->text;
- if (e->type == 1) { text += 1; len -= 2; }
- if (FUN_00985880(text, "none", len < 4 ? len : 4) == 0) {
-   for (unsigned j=0; j<items->count; ++j) items->entries[j]->FUN_009A0280(0);
- } else if (FUN_00985880(text, "underline", len < 9 ? len : 9) == 0) {
-   for (unsigned j=0; j<items->count; ++j) items->entries[j]->FUN_009A0280(1);
- }
+void __stdcall FUN_009AA820(GTL::garray<GFxTextStyle*>& styles, const GTL::garray<Token<wchar_t> >& tokens)
+{
+    UPInt i = 0;
+    if (tokens[0].Type == 2)
+    {
+        i = 1;
+        if (tokens.size() < 2) return;
+    }
+    const Token<wchar_t>& t = tokens[i];
+    if (t.Type != 0 && (t.Type != 1 || t.Length <= 2)) return;
+    const wchar_t* text = t.pData;
+    UPInt len = t.Length;
+    if (t.Type == 1) { ++text; len -= 2; }
+    if (GFxSGMLParser<wchar_t>::StrCompare(text, "none", len < 4 ? len : 4) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->mTextFormat.SetUnderline(false);
+    }
+    else if (GFxSGMLParser<wchar_t>::StrCompare(text, "underline", len < 9 ? len : 9) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->mTextFormat.SetUnderline(true);
+    }
 }
