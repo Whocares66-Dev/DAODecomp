@@ -387,8 +387,8 @@ class GASCFunctionObject : public GASFunctionObject
     virtual ~GASCFunctionObject();
 
     virtual GASEnvironment* GetEnvironment(const GASFnCall& fn, GPtr<GFxASCharacter>* ptargetCh);
-    virtual void Invoke(const GASFnCall& fn, GASLocalFrame* localFrame, const char* pmethodName = 0);
-    virtual bool IsNull() const { return pFunction == 0; }
+    virtual void Invoke(const GASFnCall& fn, GASLocalFrame* localFrame, const char* pmethodName = 0) throw();
+    virtual bool IsNull() const;
     virtual bool operator== (const GASFunctionObject& f) const;
     virtual bool IsCFunction() const { return true; }
     virtual int GetNumArgs() const { return -1; }
@@ -420,7 +420,7 @@ class GASAsFunctionObject : public GASFunctionObject
     virtual ~GASAsFunctionObject();
 
     virtual GASEnvironment* GetEnvironment(const GASFnCall& fn, GPtr<GFxASCharacter>* ptargetCh);
-    virtual void Invoke(const GASFnCall& fn, GASLocalFrame* localFrame, const char* pmethodName = 0);
+    virtual void Invoke(const GASFnCall& fn, GASLocalFrame* localFrame, const char* pmethodName = 0) throw();
     virtual bool IsNull() const { return false; }
     virtual bool operator== (const GASFunctionObject& f) const { return false; }
     virtual bool IsAsFunction() const { return true; }
