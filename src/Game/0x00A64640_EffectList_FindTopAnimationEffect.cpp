@@ -19,10 +19,7 @@ struct ECDynArray {
 };
 }
 
-class CGameEffect {
-public:
-    int GetAnimationPriority();
-};
+#include "CGameEffect.h"
 
 class EffectList {
 public:

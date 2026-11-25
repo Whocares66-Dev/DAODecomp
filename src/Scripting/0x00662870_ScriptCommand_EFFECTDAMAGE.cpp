@@ -9,19 +9,7 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    char pad0[0x78];
-    void SetFloat(int index, float value);
-    void SetInteger(int index, int value);
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    CGameEffect(int kind);
-    static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId);
-};
+#include "CGameEffect.h"
 
 class CGameObjectArray {
 public:
@@ -79,5 +67,4 @@ int ScriptCommand::EFFECTDAMAGE(int, int)
         delete effect;
     return 0;
 }
-
 

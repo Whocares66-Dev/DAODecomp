@@ -10,17 +10,7 @@ struct ScopedVisualEffectParams : VisualEffectParams {
     ~ScopedVisualEffectParams() { ((Stub*)this)->FreeBuffer_0xC(); }
 };
 
-class CDataArrays {
-public:
-    char pad0[0x74];
-    int unk74;
-    Vector3* GetVector(unsigned int index);
-};
-
-class CGameEffect {
-public:
-    void GetVisualParams(void* effect, VisualEffectParams* p, void** out);
-};
+#include "CGameEffect.h"
 
 class CCArea : public CGameObject {
 public:
@@ -31,8 +21,8 @@ public:
 int CCArea::CreateVisualForEffect(void* effect)
 {
     ScopedVisualEffectParams p;
-    void* obj = effect;
-    ((CGameEffect*)this)->GetVisualParams(obj, &p, &effect);
-    int h = ((CDataArrays*)obj)->unk74;
-    return ((int (__thiscall *)(CCArea*, void*, int, int, int, int))(*(void***)this)[16])(this, &p, h, (int)effect, (int)((CDataArrays*)obj)->GetVector(0), (int)((CDataArrays*)obj)->GetVector(1));
+    CGameEffect* obj = (CGameEffect*)effect;
+    ((CGameEffect*)this)->GetVisualParams(obj, &p, (int*)&effect);
+    int h = obj->vfxHandle;
+    return ((int (__thiscall *)(CCArea*, void*, int, int, int, int))(*(void***)this)[16])(this, &p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
 }

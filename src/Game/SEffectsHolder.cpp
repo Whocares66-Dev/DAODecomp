@@ -125,7 +125,7 @@ bool SEffectsHolder::HasTopDeathEffect(bool requireFlag3)
     if (e != 0) {
         result = (e->durationType == 6 && e->invalid == 0);
         if (result && requireFlag3) {
-            result = (e->arrays.GetFlag(3) == 1);
+            result = (e->engineParams.GetFlag(3) == 1);
         }
     }
     return result;

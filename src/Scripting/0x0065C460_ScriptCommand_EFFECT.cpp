@@ -1,12 +1,6 @@
 #include <windows.h>
 
-class CGameEffect {
-public:
-    CGameEffect(int creatorOrType);
-    virtual ~CGameEffect();
-    char pad[0x78];
-    static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId);
-};
+#include "CGameEffect.h"
 
 class CGameObjectArray {
 public:

@@ -1,48 +1,8 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
-
-
-
-
-
 extern CRules* g_rules;
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    virtual bool Equals(const void* other);
-    virtual bool NotEquals(unsigned int arg);
-    int unk4;
-    int unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-    int unk18;
-    int unk1C;
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    virtual ~CGameEffect();
-    int id;
-    int effectType;
-    int durationType;
-    int duration;
-    int elapsed;
-    int animation;
-    int animationPriority;
-    int flags;
-    int creatorId;
-    int abilityId;
-    int invalid;
-    int syncState;
-    unsigned char started;
-    CDataArrays engineParams;
-    int vfxHandle;
-    int aoeObjectId;
-
-    void ReadEffectRow();
-};
+#include "CGameEffect.h"
 
 // FUNCTION: 0x00A650C0
 void CGameEffect::ReadEffectRow()

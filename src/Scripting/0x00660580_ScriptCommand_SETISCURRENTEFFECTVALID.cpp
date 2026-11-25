@@ -20,10 +20,7 @@ public:
     unsigned int GetIntegerAt(unsigned int index);
 };
 
-class CGameEffect {
-public:
-    void SetInvalidWord(int param_1);
-};
+#include "CGameEffect.h"
 
 class CRes {
 public:

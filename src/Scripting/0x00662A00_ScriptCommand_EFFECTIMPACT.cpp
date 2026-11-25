@@ -1,20 +1,7 @@
 #include <windows.h>
 #include <new>
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    void SetFloat(int index, float value);
-    void SetObject(int index, int value);
-    void SetInteger(int index, int value);
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    CGameEffect(int flags);
-    static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId);
-    int pad[(0x7c - 4) / 4];
-};
+#include "CGameEffect.h"
 
 class CVirtualMachine {
 public:

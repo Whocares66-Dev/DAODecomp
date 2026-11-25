@@ -32,21 +32,7 @@ public:
     EffectResourceString ToLowerAscii();
 };
 
-class CDataArrays {
-public:
-    int pad[0xa];
-    void SetInteger(unsigned int index, int value);
-    void SetString(unsigned int index, const ECBase::ECString* value);
-};
-
-class CGameEffect {
-public:
-    CGameEffect(int);
-    virtual ~CGameEffect();
-    int pad0[0x54 / 4 - 1];
-    CDataArrays engineParams;
-    void SetCreator(int id);
-};
+#include "CGameEffect.h"
 
 class CVirtualMachine {
 public:
@@ -102,6 +88,4 @@ int ScriptCommand::EFFECTAREAOFEFFECT(int, int argc)
     delete effect;
     return 0;
 }
-
-
 

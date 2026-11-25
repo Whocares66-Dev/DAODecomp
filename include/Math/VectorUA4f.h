@@ -14,6 +14,7 @@ public:
     void* Add(void* out, void* other);
     VectorUA4f(const void* src);
     VectorUA4f();
+    VectorUA4f* SetFromVector3W(const float* xyz, float w);  // 0x004D4E90
     VectorUA4f* DivideByW();                     // 0x004D4E10 (the library names it so; Math/Vector4f.h still declares it on Vector4f)
     explicit VectorUA4f(bool unitW);             // 0x004CC060: copies UnitW() or Zero(), with fld/fstp, on unaligned objects
     static const VectorUA4f* __cdecl Zero();     // 0x004CBFE0 (static 0x00C2BEC8, not 16-aligned)

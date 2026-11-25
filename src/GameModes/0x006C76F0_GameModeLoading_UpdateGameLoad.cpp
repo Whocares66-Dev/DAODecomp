@@ -42,7 +42,8 @@ extern std::wstring g_emptyString;
 class CTlkTable { public: void SetGender(bool); };
 extern CTlkTable* g_tlkTable;
 extern const bool DAT_00AF1110, DAT_00AF1111;
-class CGameEffect { public: static unsigned s_nextEffectId; };
+#include "CGameEffect.h"
+
 class SoundManager { public: static SoundManager* Get(); void SyncProjects(); };
 class WorldDatabase { public: static WorldDatabase* Get(); void Reset(bool); void ReadFromSave(Gff4::BlockRef*); };
 namespace EC { namespace Cutscene { char ReadAreaTagAndLodPosition(void*, std::wstring*, Math::Vector4f*); } }
@@ -79,7 +80,7 @@ void GameModeLoading::UpdateGameLoad() {
    Gff4::BlockRef root=g_clientExoApp->saveGame->GetRootStruct(); WorldDatabase::Get()->ReadFromSave(&root);
    Gff4::BlockRef game=g_clientExoApp->saveGame->GetGameStateStruct();
    if (game.block) { __declspec(align(16)) Gff4::BlockRef timer=game.GetStructField(0x413c); if(game.block) g_clientExoApp->worldTimer->Load(&timer);
-    if (!game.IsFieldUnset(0x40f2)) CGameEffect::s_nextEffectId=game.GetRawDword(0x40f2,&CGameEffect::s_nextEffectId);
+    if (!game.IsFieldUnset(0x40f2)) CGameEffect::s_nextEffectId=game.GetRawDword(0x40f2,(unsigned*)&CGameEffect::s_nextEffectId);
     else CGameEffect::s_nextEffectId=1;
    }
   } else CGameEffect::s_nextEffectId=1;

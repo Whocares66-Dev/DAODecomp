@@ -1,49 +1,12 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
-
-
-
-
-
 extern CRules* g_rules;
 
 struct Stub {
     static int GetDword_0x34();
 };
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    virtual bool Equals(const void* other);
-    virtual bool NotEquals(unsigned int arg);
-    int GetInteger(unsigned int index);
-    int pad4[7];
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    virtual ~CGameEffect();
-    int id;
-    int effectType;
-    int durationType;
-    int duration;
-    int elapsed;
-    int animation;
-    int animationPriority;
-    int flags;
-    int creatorId;
-    int abilityId;
-    int invalid;
-    int syncState;
-    unsigned char started;
-    int pad54;
-    CDataArrays engineParams;
-    int vfxHandle;
-    int aoeObjectId;
-
-    int GetAnimationPriority();
-    bool IsSync();
-};
+#include "CGameEffect.h"
 
 // FUNCTION: 0x00A653D0
 bool CGameEffect::IsSync()

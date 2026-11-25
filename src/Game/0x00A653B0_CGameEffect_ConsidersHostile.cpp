@@ -1,10 +1,6 @@
 // Candidate for 0x00A653B0 CGameEffect::ConsidersHostile.
 
-class CGameEffect {
-public:
-    int GetEffectsTableInt(unsigned int columnHash, int defaultValue);
-    bool ConsidersHostile();
-};
+#include "CGameEffect.h"
 
 // FUNCTION: 0x00A653B0
 bool CGameEffect::ConsidersHostile()

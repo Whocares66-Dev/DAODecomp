@@ -1,10 +1,7 @@
 // Candidate for 0x0079F2C0 EffectMatcher::IsSync. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CGameEffect {
-public:
-    bool IsSync();
-};
+#include "CGameEffect.h"
 
 class EffectMatcher {
 public:

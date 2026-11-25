@@ -6,14 +6,7 @@
     virtual void vf10() {} virtual void vf11() {} virtual void vf12() {} virtual void vf13() {} \
     virtual void vf14() {}
 
-struct CGameEffect {
-    char pad0[0x2c];
-    int duration;
-    int elapsed;
-    char pad1[0x44 - 0x34];
-    int abilityId;
-    bool ConsidersHostile();
-};
+#include "CGameEffect.h"
 
 struct AttrInt {
     DAO_VDUMMY_21

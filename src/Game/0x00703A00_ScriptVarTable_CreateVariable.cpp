@@ -15,7 +15,7 @@ __forceinline ECBase::ECString::ECString() {}
 
 #include "ECBase/ECDynArray.h"
 class CScriptEvent { public: CScriptEvent(); int pad[20]; };
-class CGameEffect { public: CGameEffect(int); int pad[31]; };
+#include "CGameEffect.h"
 
 class ScriptVariable {
 public:

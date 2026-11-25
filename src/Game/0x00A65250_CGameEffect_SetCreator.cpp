@@ -1,9 +1,5 @@
-class CGameEffect {
-public:
-    char pad0[0x40];
-    int creatorId;
-    void SetCreator(int id);
-};
+
+#include "CGameEffect.h"
 
 // FUNCTION: 0x00A65250
 void CGameEffect::SetCreator(int id)

@@ -2,10 +2,7 @@
 #include <xmmintrin.h>
 #include <dao_x87.h>
 #include <new>
-// The effect header carries a smaller CDataArrays declaration for CGameEffect.
-#define CDataArrays EffectDataArrays
 #include "SEffectsHolder.h"
-#undef CDataArrays
 #include "Pathfinding/World.h"
 namespace Math {
     struct Vector4f {

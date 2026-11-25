@@ -4,11 +4,7 @@ namespace std {
 class wstring;
 }
 
-// The shared header has a partial CDataArrays declaration. Add the two
-// nonvirtual accessors used here at its GetFlag declaration.
-#define GetFlag(indexType) GetFlag(indexType); int GetObject(unsigned int); std::wstring* GetString(unsigned int)
 #include "SEffectsHolder.h"
-#undef GetFlag
 
 class CScriptEvent;
 namespace SmartData {
@@ -182,6 +178,6 @@ void CCObject::EventHandler(int event, int a, void* data, int b, int c)
             return;
         }
         int g = attr4.Get();
-        g_pVirtualMachine->RunScript(((CDataArrays*)data)->GetString(0), g, 1, -1);
+        g_pVirtualMachine->RunScript((std::wstring*)((CDataArrays*)data)->GetString(0), g, 1, -1);
     }
 }

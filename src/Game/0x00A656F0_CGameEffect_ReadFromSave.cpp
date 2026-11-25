@@ -23,36 +23,7 @@ public:
 
 #include "Stub.h"
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    void ReadFromSave(CResGFF* resGff, unsigned int parentStruct, void* blockRef);
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    int id;
-    int effectType;
-    int durationType;
-    int duration;
-    int elapsed;
-    int animation;
-    int animationPriority;
-    int flags;
-    int creatorId;
-    int abilityId;
-    int invalid;
-    int syncState;
-    unsigned char started;
-    char pad54[3];
-    CDataArrays engineParams;
-    int vfxHandle;
-    int aoeObjectId;
-
-    void SetCreator(int id);
-    int GetAnimationPriority();
-    void ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4::BlockRef* blockRef);
-};
+#include "CGameEffect.h"
 
 // FUNCTION: 0x00A656F0
 void CGameEffect::ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4::BlockRef* blockRef)
@@ -93,7 +64,7 @@ void CGameEffect::ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4:
         v1 = *block->GetStructField(&tmp, 0x4100);
         if (block->HasField(0x40f0)) {
             v2 = *block->GetStructField(&tmp, 0x40f0);
-            engineParams.ReadFromSave(resGff, parentStruct, &v2);
+            engineParams.ReadFromSave(resGff, parentStruct, (Gff4::BlockRef*)&v2);
         }
     }
     else {
@@ -107,5 +78,5 @@ void CGameEffect::ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4:
         this->SetCreator(resGff->ReadFieldDWORD((void*)parentStruct, "CreatorId", (int*)&blockRef, 0));
         this->abilityId = resGff->ReadFieldDWORD((void*)parentStruct, "AbilityId", (int*)&blockRef, 0);
     }
-    CDataArrays::ReadFromSave(resGff, parentStruct, &v1);
+    CDataArrays::ReadFromSave(resGff, parentStruct, (Gff4::BlockRef*)&v1);
 }

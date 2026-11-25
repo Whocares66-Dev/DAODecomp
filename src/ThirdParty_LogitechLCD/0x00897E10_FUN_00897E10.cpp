@@ -16,10 +16,7 @@ public:
  CLCDText(); char pad[0x88];
 };
 class CLCDStreamingText : public CLCDText { public: CLCDStreamingText(); void FUN_00899E40(const wchar_t*); void FUN_00424050(int); void FUN_00899FE0(int); void FUN_00899FF0(int); void SetText(const wchar_t*); void SetGapText(const wchar_t*); void SetFontPointSize(int); void SetFontWeight(int); char extra[0x18]; };
-class CGameEffect { public: void SetInvalidWord(int); };
-
-
-
+#include "CGameEffect.h"
 
 class CLCDCollection { public: void AddObject(CLCDText*); CLCDText* FUN_00897E10(int,int,unsigned,int,int); };
 // Creates and configures a text object and adds it to the collection.

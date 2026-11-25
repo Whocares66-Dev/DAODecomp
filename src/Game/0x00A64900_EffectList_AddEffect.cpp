@@ -5,12 +5,7 @@ struct vector {
 };
 }
 
-class CGameEffect {
-public:
-    int GetAnimationPriority();
-    int pad0[0x48 / 4];
-    int invalid;
-};
+#include "CGameEffect.h"
 
 class EffectList {
 public:
