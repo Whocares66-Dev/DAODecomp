@@ -5,10 +5,8 @@
 
 #include "Stub.h"
 
-class CClientOptions {
-public:
-    char pad0[0x1D8];
-};
+#include "CClientOptions.h"
+
 
 extern CClientOptions* g_ClientOptions;
 

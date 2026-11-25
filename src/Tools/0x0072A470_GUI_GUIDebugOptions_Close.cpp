@@ -5,10 +5,8 @@ namespace Messages {
 
 
 
-class CClientOptions {
-public:
-    void HandleMessage_CommitOptionsMessage(CommitOptionsMessage* msg);
-};
+#include "CClientOptions.h"
+
 
 extern CClientOptions* g_ClientOptions;
 
