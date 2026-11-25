@@ -1,14 +1,8 @@
 #pragma once
 #include <Pathfinding/SearchEnvironment.h>
+#include <Pathfinding/Grid.h>
 
 namespace Pathfinding {
-class Grid {
-public:
-    unsigned char CellKind(int row, int column);
-    int CellCounter(int row, int column);
-    int CellRingCounter(int row, int col);
-    bool CanStep(unsigned fromRow, unsigned fromColumn, unsigned toRow, unsigned toColumn);
-};
 class Pathfinder { public: char pad0[0xC0]; char flag0C0; };
 class MapSearchEnvironment : public SearchEnvironment {
 public:
