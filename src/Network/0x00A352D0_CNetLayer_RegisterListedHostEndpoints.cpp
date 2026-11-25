@@ -1,70 +1,8 @@
+#include "CNetLayer.h"
 #include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 
 
-class CNetLayer {
-public:
-    virtual void vf0();
-    virtual int Initialize(void* owner);
-    virtual void vf08();
-    virtual int Shutdown();
-    virtual int OpenUdpSockets(int kind, int arg2, int arg3, int port);
-    virtual int CloseUdpSockets(int kind);
-    virtual int StartSession(void* sessionName, unsigned int maxPlayers);
-    virtual int HasPlayerPassword();
-    virtual void* GetPlayerPassword();
-    virtual int SetPlayerPassword(void* password);
-    virtual void* GetGameMasterPassword();
-    virtual int SetGameMasterPassword(void* password);
-    virtual int EndSession();
-    virtual int HasUsedConnection();
-    virtual void* GetPlayerInfo(unsigned int index);
-    virtual void* GetConnectionAddressString(int connectionId);
-    virtual int RemovePlayer(int playerId, int a2, int a3, int a4);
-    virtual unsigned int GetStartMenuReturnArgument();
-    virtual void SetStartMenuReturnArgument(unsigned int value);
-    virtual int AllocateHostConnection();
-    virtual int BeginResolveHost(void* host, int seconds);
-    virtual int PollResolveHost(void* outAddress);
-    virtual int EndResolveHost();
-    virtual int StartSessionListing(int a0, int a1, void* a2, unsigned short a3, int a4, unsigned short a5, void* a6, unsigned short a7, void* a8, unsigned short a9, void* a10);
-    virtual int KeepHostEndpointAlive();
-    virtual int RegisterListedHostEndpoints(int listKind);
-    virtual int HasSessionListEntries();
-    virtual int StopSessionListing();
-    virtual void ClearSessionList();
-    virtual int JoinSession(unsigned int index, int a2, int a3, int a4, void* password, int seconds, int a7, int a8);
-    virtual int UpdateSessionEntryPing(unsigned int index);
-    virtual int RecordSessionEntryPing(unsigned int index);
-    virtual int GetLocalAddressCount(int kind);
-    virtual void* GetLocalAddressString(int kind, unsigned int index);
-    virtual int vfunction35(unsigned int index);
-    virtual void SetSessionEntryMark(unsigned int index, int value);
-    virtual unsigned int GetSessionPageFlag(unsigned int page);
-    virtual void ClearSessionPageMarks(unsigned int page);
-    virtual unsigned int GetMaxPlayers();
-    virtual void SetMaxPlayers(unsigned int maxPlayers);
-    virtual void* GetSessionName();
-    virtual void* SetSessionName(void* name);
-    virtual int GetLocalPort();
-    virtual int GetSessionEntryPort(unsigned int index);
-    virtual int FindOrAddEndpoint(int kind, void* address, int flags, unsigned int port);
-
-    int pad4;
-    CNetLayerInternal* internal;
-    int pad0c[(0x431b8 - 0xc) / 4];
-    int joinInProgress;
-    int pad431bc[(0x43224 - 0x431bc) / 4];
-    unsigned short favoriteHostCount;
-    unsigned short pad43226;
-    ECBase::ECString* favoriteHosts;
-    unsigned short historyHostCount;
-    unsigned short pad4322e;
-    ECBase::ECString* historyHosts;
-    unsigned short buddyHostCount;
-    unsigned short pad43236;
-    ECBase::ECString* buddyHosts;
-};
 
 // FUNCTION: 0x00A352D0
 int CNetLayer::RegisterListedHostEndpoints(int listKind)
@@ -83,7 +21,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
         }
         state.result = 1;
         count = historyHostCount;
-        list = historyHosts;
+        list = (ECBase::ECString *)(historyHosts);
     }
     else if ((char)listKind == 2) {
         if (!(favoriteHostCount > 0)) goto done;
@@ -93,7 +31,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
         }
         state.result = 1;
         count = favoriteHostCount;
-        list = favoriteHosts;
+        list = (ECBase::ECString *)(favoriteHosts);
     }
     else {
         if ((char)listKind != 3 || !(buddyHostCount > 0)) goto done;
@@ -103,7 +41,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
         }
         state.result = 1;
         count = buddyHostCount;
-        list = buddyHosts;
+        list = (ECBase::ECString *)(buddyHosts);
     }
 
     if (joinInProgress == 0) {
