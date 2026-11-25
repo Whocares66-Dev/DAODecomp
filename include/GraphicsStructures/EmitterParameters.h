@@ -31,10 +31,7 @@ public:
     float unk44;  // +0x44
     float unk48;  // +0x48
     float unk4C;  // +0x4C
-    float unk50;  // +0x50
-    float unk54;  // +0x54
-    float unk58;  // +0x58
-    float unk5C;  // +0x5C
+    Math::Vector4f v50;  // +0x50
     float unk60;  // +0x60
     float unk64;  // +0x64
     float unk68;  // +0x68

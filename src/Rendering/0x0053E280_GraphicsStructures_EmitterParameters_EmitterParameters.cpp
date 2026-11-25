@@ -9,9 +9,9 @@ GraphicsStructures::EmitterParameters::EmitterParameters()
     unk40 = 0.0f;
     unk44 = 0.0f;
     unk48 = 0.0f;
-    unk50 = 0.0f;
-    unk54 = 0.0f;
-    unk58 = 0.0f;
+    v50.x = 0.0f;
+    v50.y = 0.0f;
+    v50.z = 0.0f;
     unk6C = 0.0f;
     unk70 = 0.0f;
     unk74 = 0.0f;
