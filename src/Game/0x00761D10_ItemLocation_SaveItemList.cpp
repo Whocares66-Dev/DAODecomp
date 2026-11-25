@@ -89,11 +89,11 @@ public:
     virtual int GetSortMode();
     virtual bool CanAdd(void* item, void* location);
     virtual bool CanRemove(void* item);
-    virtual void AddAt(void* item, void* location) = 0;
+    virtual void InsertItem(void* item, void* location) = 0;
     virtual void RemoveItem(void* item) = 0;
     virtual int GetItemCount() = 0;
     virtual bool ContainsItem(unsigned int itemId) = 0;
-    virtual void* GetItemAt(void* location) = 0;
+    virtual void* GetItemAtLocation(void* location) = 0;
     virtual void* FindItemLocation(void* out, void* item) = 0;
     virtual void* FindLocationFor(void* outLocation, void* item) = 0;
     virtual void OnItemAdded();

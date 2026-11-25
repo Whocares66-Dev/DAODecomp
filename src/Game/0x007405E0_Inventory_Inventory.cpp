@@ -95,7 +95,7 @@ public:
     virtual int GetSortMode();
     virtual unsigned char CanAdd(void* item, void* location);
     virtual unsigned char CanRemove(void* item);
-    virtual void AddAt(void* item, void* location);
+    virtual void InsertItem(void* item, void* location);
     virtual void RemoveItem(void* item);
     virtual int GetItemCount();
     virtual unsigned char ContainsItem(void* item);
@@ -122,7 +122,7 @@ public:
     virtual void* GetItemByIndex(unsigned int index);
     virtual unsigned char CanAdd(void* item, void* slot);
     virtual unsigned char CanRemove(void* item);
-    virtual void AddAt(void* item, void* location);
+    virtual void InsertItem(void* item, void* location);
     virtual void RemoveItem(void* item);
     virtual int GetItemCount();
     virtual unsigned char ContainsItem(void* item);

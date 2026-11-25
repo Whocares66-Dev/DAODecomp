@@ -26,11 +26,11 @@ public:
     virtual int GetSortMode();                                               // slot 11 (ReturnZero here; 0x007CAB80 in ListItemLocation)
     virtual bool CanAdd(CCItem* item, const ItemLocationKey& location);                       // slot 12, 0x007612A0
     virtual bool CanRemove(CCItem* item);                                   // slot 13, 0x007612B0
-    virtual void AddAt(CCItem* item, const ItemLocationKey& location) = 0;                 // slot 14 (Equipment: AddAt 0x00797AA0)
+    virtual void InsertItem(CCItem* item, const ItemLocationKey& location) = 0;                 // slot 14 (Equipment: AddAt 0x00797AA0)
     virtual void RemoveItem(CCItem* item) = 0;                                // slot 15
     virtual int GetItemCount() = 0;                                          // slot 16 (a body at 0x00761220 too)
     virtual unsigned char ContainsItem(void* item) = 0;                      // slot 17 (0x00761230 is ContainsItemOrFalse)
-    virtual CCItem* GetItemAt(const ItemLocationKey& location) = 0;  // slot 18 (the subclasses call theirs GetItemAt; 0x00761260 is the base wrapper)
+    virtual CCItem* GetItemAtLocation(const ItemLocationKey& location) = 0;  // slot 18 (the subclasses call theirs GetItemAt; 0x00761260 is the base wrapper)
     virtual ItemLocationKey* FindItemLocation(ItemLocationKey* out, CCItem* item) = 0;               // slot 19
     virtual ItemLocationKey FindLocationFor(CCItem* item) = 0;                 // slot 20
     virtual void OnItemAdded(void* item);                                    // slot 21 (NoOp_4 here; Equipment 0x00797D10)
