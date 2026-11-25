@@ -2,17 +2,7 @@
 
 void __cdecl FormatBoolToWString(bool* value, void* out);
 
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* GetTextInto(void* out);
-};
-}
+#include "SmartData/Attribute.h"
 
 // FUNCTION: 0x00489C80
 template <>
