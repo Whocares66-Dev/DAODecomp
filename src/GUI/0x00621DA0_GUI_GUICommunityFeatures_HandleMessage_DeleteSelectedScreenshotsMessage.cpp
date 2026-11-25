@@ -1,11 +1,8 @@
+#include "GUI/DragonAgeGUISystem.h"
 #include <ECBase/ECString.h>
 #include <PopupData.h>
 
 namespace GUI {
-class DragonAgeGUISystem {
-public:
-    bool ShowPopup(void* popupData);
-};
 
 class GUICommunityFeatures {
 public:

@@ -76,27 +76,70 @@ def strip_namespace_blocks(t, names=('SmartData',)):
 ECBASE_STANDINS = {'ECHashMap', 'ECHashParams', 'ECDynArray'}
 
 
-def strip_ecbase_standins(t, std=True):
-    """remove the private stand-ins for what the real headers bring in: `namespace ECBase { ... }` blocks that only
-    declare ECHashMap/ECHashParams/ECDynArray, and `namespace std { ... }` blocks that only declare vector or list"""
-    t = strip_standin_blocks(t, 'ECBase', ECBASE_STANDINS)
-    return strip_standin_blocks(t, 'std', {'vector', 'list'}) if std else t
+# private stand-in blocks that stand for a real header: namespace -> {declared name: header that brings in the real one}
+REAL_OF = {
+    'ECBase': {'ECHashMap': 'ECBase/ECHashMap.h', 'ECHashParams': 'ECBase/ECHashMap.h', 'ECDynArray': 'ECBase/ECDynArray.h',
+               'ECString': 'ECBase/ECString.h'},
+    'std': {'vector': '<vector>', 'list': '<list>', 'wstring': '<string>', 'basic_string': '<string>', 'string': '<string>',
+            'less': '<functional>', 'pair': '<utility>', 'allocator': '<memory>', 'map': '<map>', 'set': '<set>'},
+    'Messages': {'MessageReceiver': 'Messages/MessageReceiver.h', 'Observer': 'Messages/Observer.h',
+                 'MessageObserver': 'Messages/MessageObserver.h', 'IObservable': 'Messages/IObservable.h',
+                 'Observable': 'Messages/Observable.h'},
+}
+
+
+OLD_REAL = {'ECBase': {'ECHashMap', 'ECHashParams', 'ECDynArray'}, 'std': {'vector', 'list'}}
+
+
+def strip_ecbase_standins(t, std=True, old=False):
+    """remove the private stand-ins for what the real headers bring in (REAL_OF): blocks `namespace X { ... }` that only
+    declare such names (only vector/list of `std` when std is False). Returns the text with the real includes in front"""
+    inc = []
+    for ns, names in REAL_OF.items():
+        if old and ns not in OLD_REAL:
+            continue
+        allowed = set(names) if (std or ns != 'std') else {'vector', 'list'}
+        if old:
+            allowed &= OLD_REAL[ns]
+        t, got = strip_standin_blocks(t, ns, allowed)
+        for n in got:
+            h = names[n]
+            line = '#include %s\n' % (h if h.startswith('<') else '"%s"' % h)
+            if line not in inc and line not in t:
+                inc.append(line)
+    return ''.join(inc) + t
 
 
 def strip_standin_blocks(t, ns, allowed):
     pat = re.compile(r'^namespace\s+%s\s*\{' % ns, re.M)
-    out, i = '', 0
+    out, i, got = '', 0, []
     while True:
         m = pat.search(t, i)
         if not m:
-            return out + t[i:]
+            return out + t[i:], got
         e = balanced(t, m.end() - 1, '{', '}')
         if e < 0:
-            return out + t[i:]
+            return out + t[i:], got
         blk = t[m.start():e + 1]
         names = set(re.findall(r'\b(?:class|struct)\s+(\w+)', re.sub(r'template\s*<[^>]*>', '', blk)))
-        out += t[i:m.start()] + ('' if names and names <= allowed else blk)
+        drop = bool(names) and names <= allowed
+        if drop:
+            got += sorted(names)
+        out += t[i:m.start()] + ('' if drop else blk)
         i = e + 1
+
+
+def strip_private_stub(t):
+    """a private `class Stub { ... };` (a few of the folded bodies) is dropped for the shared include/Stub.h, which
+    declares them all under their address-derived names"""
+    m = re.search(r'^class Stub\s*\{', t, re.M)
+    if not m:
+        return t
+    e = balanced(t, m.end() - 1, '{', '}')
+    if e < 0 or t[e + 1:e + 2] != ';':
+        return t
+    t = t[:m.start()] + t[e + 2:].lstrip('\n')
+    return t if '"Stub.h"' in t else '#include "Stub.h"\n' + t
 
 
 def lib_name(addr):
@@ -228,6 +271,45 @@ def build_lookup(t, _variant):
     return forward_decls(T, '') + inc + '\n// FUNCTION: 0x%08X\ntemplate<>\n%s\n%s' % (addr, sig, body), 'lookup'
 
 
+GMN_BODIES = {  # variants of a forwarding GetMemberName: the lookup base called on the stored value
+    'gva': 'return %(L)s<%(T)s>::GetMemberName(GetValueAddress(), key);',
+    'addr': 'return %(L)s<%(T)s>::GetMemberName(&this->value, key);',
+    'val': 'return %(L)s<%(T)s>::GetMemberName(this->value, key);',
+    'get': 'return %(L)s<%(T)s>::GetMemberName(Get(), key);',
+    'keykey': 'return %(L)s<%(T)s>::GetMemberName(key, key);',
+    'keyaddr': 'return %(L)s<%(T)s>::GetMemberName(&key, key);',
+}
+
+
+def build_gmn(t, variant):
+    """GetMemberName of an Attribute whose member lookup is IndexedPointerMemberLookup / IndexedMemberLookup /
+    ExplicitObjectIDMemberLookup: a forwarder to the lookup base class on the stored value"""
+    m, addr = single_function(t)
+    if not m:
+        return None
+    nm = lib_name(addr)
+    mm = re.match(r'SmartData::Attribute<', nm)
+    if not mm:
+        return None
+    s = nm.index('<')
+    e = balanced(nm, s, '<', '>')
+    if not nm[e:].startswith('>::GetMemberName'):
+        return None
+    a = split_args(nm[s + 1:e])
+    if len(a) != 4 or not re.search(r'MemberLookup$', a[1]):
+        return None
+    T, L, S, N = [tidy(x) for x in a]
+    q = lambda x: x if x.startswith('SmartData::') else 'SmartData::' + x
+    L, S, N = q(L), q(S), q(N)
+    cls = 'SmartData::Attribute<%s, %s, %s, %s>' % (T, L, S, N)
+    hdr = '#include "SmartData/%s.h"\n' % L.split('::')[-1]
+    fn = 'template<>\nvoid* %s::GetMemberName(unsigned int key)\n{\n    %s\n}\n' % (cls, GMN_BODIES[variant] % dict(L=L, T=T))
+    body = clean_preamble(t[:m.start()])
+    out = (body + '\n' if body else '') + forward_decls(T, body) + includes_for(T) + '#include "SmartData/Attribute.h"\n' + hdr + \
+        '\n// FUNCTION: 0x%08X\n' % addr + fn
+    return out, 'gmn'
+
+
 def attr_args_from_exe(path):
     """template arguments of the Attribute a file's stand-in stands for: the library names of the Attribute member
     functions its code calls (daocheck's `learned`); one set, or None"""
@@ -261,7 +343,9 @@ def attr_args_from_exe(path):
 def build_strip(t, variant, args=None):
     keepstd = variant.endswith('+keepstd')
     variant = variant.replace('+keepstd', '')
-    out = strip_ecbase_standins(strip_namespace_blocks(t), not keepstd)
+    old = variant.endswith('+old')  # only the stand-ins of the first version of this tool
+    variant = variant.replace('+old', '')
+    out = strip_private_stub(strip_ecbase_standins(strip_namespace_blocks(t), not keepstd, old))
     fw = ''
     if variant == 'retype':
         if not args:
@@ -301,7 +385,8 @@ STRATEGIES = {  # name -> (builder, variants tried in turn)
     'ctor': (build_attr, ('value', 'copy', 'copyv')),
     'dtor': (build_attr, ('dtor',)),
     'lookup': (build_lookup, ('x',)),
-    'strip': (build_strip, ('x', 'retype', 'x+keepstd', 'retype+keepstd')),
+    'gmn': (build_gmn, ('gva', 'get', 'addr', 'val', 'keykey', 'keyaddr')),
+    'strip': (build_strip, ('x', 'retype', 'x+keepstd', 'retype+keepstd', 'x+old')),
 }
 
 
@@ -328,7 +413,7 @@ def absorb(path, only, dry, tmp):
     if not candidate(t):
         return 'skip'
     tried = []
-    for name in ('ctor', 'dtor', 'lookup', 'strip'):
+    for name in ('ctor', 'dtor', 'lookup', 'gmn', 'strip'):
         if name not in only:
             continue
         builder, variants = STRATEGIES[name]
@@ -339,6 +424,8 @@ def absorb(path, only, dry, tmp):
                 r = builder(t, 'value' if v == 'dtor' else v)
             if r is None and name == 'strip':
                 continue
+            if r is None and name == 'gmn':
+                break
             if r is None or (name in ('ctor', 'dtor') and r[1] != name):
                 break
             out = r[0].replace('\n', '\r\n')
@@ -360,7 +447,7 @@ def main():
     ap.add_argument('--offset', type=int, default=0)
     ap.add_argument('--count', type=int, default=0, help='batch size (0 = all)')
     ap.add_argument('--jobs', type=int, default=8)
-    ap.add_argument('--only', default='ctor,dtor,lookup,strip')
+    ap.add_argument('--only', default='ctor,dtor,lookup,gmn,strip')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--json')
     a = ap.parse_args()

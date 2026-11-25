@@ -1,23 +1,14 @@
+#include "Equipment.h"
+#include "CCCreature.h"
 #include "SmartData/Attribute.h"
 // Candidate for 0x006A2B40 CCCreature::GetHandItems. Check: python tools/daocheck.py <this file>
 
 #include "SlotItemLocation.h"
 
 
-class Equipment {
-public:
-    int pad0[0x24 / 4];
-    SlotItemLocation slots;   // 0x24
-};
 
 
 
-class CCCreature {
-public:
-    int pad0[0xBE0 / 4];
-    SmartData::Attribute<Equipment*> equipment;   // 0xBE0
-    void GetHandItems(void** mainHand, void** offHand);
-};
 
 // FUNCTION: 0x006A2B40
 void CCCreature::GetHandItems(void** mainHand, void** offHand)

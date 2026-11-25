@@ -1,12 +1,8 @@
+#include "ECPrivate/Block.h"
 #include <string.h>
 
 namespace ECPrivate {
 
-class Block {
-public:
-    void* __thiscall GetFooter(void* block);
-    void __thiscall SetFooter(void* block, unsigned int size, unsigned int tag);
-};
 
 class Pool {
 public:

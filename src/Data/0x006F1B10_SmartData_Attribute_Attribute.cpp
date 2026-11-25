@@ -1,17 +1,10 @@
+#include "SmartData/ObserverNotification.h"
 #include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
 
 namespace SmartData {
-class ObserverNotification : public Messages::Observable {
-public:
-    static const Messages::Observable& Initialize(Messages::Observable* value) {
-        value->observers = 0;
-        return *value;
-    }
-    ObserverNotification() : Messages::Observable(Initialize(this)) {}
-};
 
 class Storage {
 public:

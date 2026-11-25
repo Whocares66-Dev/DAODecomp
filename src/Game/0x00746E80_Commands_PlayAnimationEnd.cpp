@@ -20,7 +20,7 @@ int Commands::PlayAnimationEnd(void* command, void* object)
         CDataArrays* arr = *(CDataArrays**)((char*)command + 4);
         if (arr != 0) {
             CCObject* obj = (CCObject*)object;
-            CCCreature* creature = (CCCreature*)obj->vf10();
+            CCCreature* creature = (CCCreature*)obj->GetCreature();
             if (creature != 0) {
                 if (arr->GetFlag(5) == 1) {
                     creature->SetControllerInteractionCount(1);

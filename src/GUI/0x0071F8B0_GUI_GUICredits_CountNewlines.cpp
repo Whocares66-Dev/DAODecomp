@@ -1,10 +1,5 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include <string>
+
 
 namespace GUI {
 class GUICredits {

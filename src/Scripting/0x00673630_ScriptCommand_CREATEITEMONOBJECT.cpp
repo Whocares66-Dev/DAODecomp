@@ -70,7 +70,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
                 CCItem* last = bc.Back();
                 result = last->CGameObject_data.Get();
                 CCObject* obj = g_clientExoApp->GetObjectById(args[2]);
-                if (obj != 0 && obj->vf24() != 0)
+                if (obj != 0 && obj->AsPlaceable() != 0)
                     obj->SetObjectInteractive(1);
             }
 

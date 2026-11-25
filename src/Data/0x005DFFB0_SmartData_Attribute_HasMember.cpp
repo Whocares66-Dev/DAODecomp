@@ -1,8 +1,6 @@
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
 
-template <class T> class ECDynArray {};
-}
 
 #include "SmartData/Attribute.h"
 

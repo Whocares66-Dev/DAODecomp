@@ -1,18 +1,8 @@
+#include "ECBase/ECDynArray.h"
 #include "SmartData/IAttribute.h"
 class ArmyInfo;
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operatorAt(unsigned i) { return this->operator[](i); }
-    void Clear(bool freeMemory);
-    __forceinline T& operator[](unsigned i) {
-        if(i < size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
+
 namespace SmartData {
 class Attribute : public IAttribute {
 public:

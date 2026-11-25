@@ -1,5 +1,5 @@
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
-#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SpeedTreeForest.h"  // verified class header (tools/adopt.py)
 struct SpeedTreeUnk10 {
     char pad0[0xd28];
     void* unkD28;

@@ -20,7 +20,7 @@ public:
 // FUNCTION: 0x00742C30
 int Commands::FlyStart(CCommand* command, CCObject* object)
 {
-    if (object->vf10() != 0) {
+    if (object->GetCreature() != 0) {
         CDataArrays* b = new CDataArrays(*CommandData(command));
         object->AddSubAction(0x2f, (int)b, 0, 0, 0);
         return 1;

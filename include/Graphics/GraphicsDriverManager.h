@@ -1,21 +1,25 @@
 #pragma once
 #include "ExternalDeviceCaps.h"
 
+struct HWND__;
+
 // Keep the interface cleanup visible when destroying the embedded caps.
 inline IExternalDeviceCaps::~IExternalDeviceCaps() {}
 
 namespace Graphics {
+class GraphicsDriver;
+// The driver manager interface: vftable slots 0 to 9 (D3DDriver::D3DGraphicsDriverManager overrides them all).
 class GraphicsDriverManager {
 public:
     virtual ~GraphicsDriverManager();
-    virtual void AcquireGraphicsDriver() = 0;
+    virtual GraphicsDriver* AcquireGraphicsDriver(HWND__* hwnd, unsigned int* width, unsigned int* height, unsigned char samples, bool windowed, bool depth, unsigned char stencil, bool vsync, int p9, int p10) = 0;
     virtual void ReleaseDriver() = 0;
-    virtual void Initialize() = 0;
+    virtual bool Initialize() = 0;
     virtual void Shutdown();
     virtual void vf14() = 0;
     virtual void DestroyDriver() = 0;
     virtual void GetCurrentDriver() = 0;
-    virtual void BuildExternalDeviceCaps();
+    virtual ExternalDeviceCaps* BuildExternalDeviceCaps();
     virtual void vf24();
     ExternalDeviceCaps caps;
     int direct3D9;

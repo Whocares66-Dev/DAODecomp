@@ -1,11 +1,8 @@
 // Candidate for 0x007273C0 GUI::Recipe::AddIngredient.
+#include <vector>
 #include <windows.h>
 
-namespace std {
-template<class T> struct vector {
-    void push_back(const T& v);
-};
-}
+
 
 namespace GUI {
 class Ingredient {

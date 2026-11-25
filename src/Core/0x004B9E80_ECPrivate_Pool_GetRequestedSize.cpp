@@ -1,3 +1,4 @@
+#include "ECPrivate/Block.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
@@ -6,9 +7,6 @@ namespace Multithreading {
 }
 
 namespace ECPrivate {
-struct Block {
-    unsigned int GetFooterTag(void* block);
-};
 class Pool {
 public:
     virtual ~Pool();

@@ -1,61 +1,16 @@
 #include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
+#include "CCCreature.h"
+#include "CCArea.h"
+#include "CClientExoApp.h"
 #include "EffectsHolder.h"
-
-// The animation headers describe different subsets of the same engine types.
-// Keep their auxiliary declarations local to the interface that uses them.
 #include "RootMotion.h"
-
-#define CCCreature SyncCreature
-#include "SyncAlignLegacy.h"
-#undef CCCreature
+#include "AnimBase.h"
 
 struct __declspec(align(16)) Vec4 {
     float x, y, z, w;
 };
-
-
-
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-    void* GetControlledCreature();
-};
-extern CClientExoApp* g_clientExoApp;
-
-class MovementPath;
-class CCArea;
-
-class CCObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCObject* ReturnZero_10();
-    virtual void vf14();
-    virtual CCObject* ReturnThis();
-    CCArea* Area();
-    void SetPosition(void* position, bool force);
-    char pad4[0x10];
-    char type;
-};
-
-class CCCreature : public CCObject {
-public:
-    bool InPartyByte();
-    bool IsControlled();
-    MovementPath* Movement();
-    bool PlaceInPartyFormation(CCCreature* controlled, float* arg);
-};
-
-class CCArea {
-public:
-    int GetSafeLocation(void* position, float maxRadius, void* path, int reachable, void* out, bool snap, int creatureCheck, float minRadius);
-};
-
-
 
 // FUNCTION: 0x006554B0
 int ScriptCommand::SETPOSITION(int, int)
@@ -76,26 +31,26 @@ int ScriptCommand::SETPOSITION(int, int)
     CCObject* obj = (CCObject*)g_clientExoApp->GetGameObjectById(*(int*)&objF);
     if (obj == 0)
         return 0;
-    if (obj->ReturnThis() == 0)
+    if ((CCObject*)obj->vf18() == 0)
         return 0;
-    CCObject* o = obj->ReturnThis();
+    CCObject* o = (CCObject*)obj->vf18();
     if (o == 0)
         return 0;
-    if (o->ReturnThis() == 0)
+    if ((CCObject*)o->vf18() == 0)
         return 0;
-    if (flag == 0 || o->type != 6) {
-        o->SetPosition(&pos, false);
+    if (flag == 0 || o->objectType != 6) {
+        o->SetPosition((Math::Vector4f*)&pos, false);
         return 0;
     }
-    CCCreature* c = (CCCreature*)o->ReturnZero_10();
+    CCCreature* c = o->GetCreature();
     CCArea* area = o->Area();
     if (area != 0 && c != 0) {
         if (c->InPartyByte()) {
             if (!c->IsControlled()) {
-                CCCreature* controlled = (CCCreature*)g_clientExoApp->GetControlledCreature();
+                CCCreature* controlled = g_clientExoApp->GetControlledCreature();
                 if (controlled != 0) {
                     Vec4 diff;
-                    _mm_store_ps((float*)&diff, _mm_sub_ps(_mm_load_ps((float*)&pos), _mm_load_ps((float*)((char*)controlled + 0x120))));
+                    _mm_store_ps((float*)&diff, _mm_sub_ps(_mm_load_ps((float*)&pos), _mm_load_ps((float*)&controlled->position)));
                     if (Vector3::LengthSquared2D((float*)&diff) < 0.01f)
                         c->PlaceInPartyFormation(controlled, &pos.x);
                 }
@@ -104,16 +59,14 @@ int ScriptCommand::SETPOSITION(int, int)
         out.x = 0.0f;
         out.y = 0.0f;
         out.z = 0.0f;
-        int r = area->GetSafeLocation(&pos, 5.0f, c->Movement(), 1, &out, true, 1, 0.0f);
+        int r = area->GetSafeLocation((Math::Vector4f*)&pos, 5.0f, c->Movement(), 1, (Math::Vector4f*)&out, true, 1, 0.0f);
         if (r == 1) {
-            EffectsHolder* eh = (EffectsHolder*)((char*)c + 0x70);
-            eh->RemoveSyncEffects();
-            SyncAlign* sa = (SyncAlign*)((char*)c + 0x744);
-            sa->SetRate(0.0f);
-            sa->StopPartnerRate();
-            AnimNode* anim = ((CCAnimBase*)eh)->GetAnimation();
-            ((RootMotion*)anim->GetRootMotion())->Reset();
-            c->SetPosition(&out, false);
+            ((EffectsHolder*)(SEffectsHolder*)c)->RemoveSyncEffects();
+            c->syncAlign.SetRate(0.0f);
+            c->syncAlign.StopPartnerRate();
+            AnimBase* anim = c->GetAnimation();
+            anim->rootMotion.Reset();
+            c->SetPosition((Math::Vector4f*)&out, false);
             return 0;
         }
     }

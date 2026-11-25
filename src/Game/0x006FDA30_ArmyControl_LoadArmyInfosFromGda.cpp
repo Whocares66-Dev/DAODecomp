@@ -1,3 +1,4 @@
+#include <vector>
 #include <windows.h>
 #include "C2DASource.h"
 // CRules.h carries an older, partial C2DASource declaration.
@@ -5,11 +6,7 @@
 
 class ArmyInfo;
 
-namespace std {
-template<class T> struct vector {
-    void push_back(const T& value);
-};
-}
+
 
 extern CRules* g_rules;
 

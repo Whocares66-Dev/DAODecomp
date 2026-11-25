@@ -1,12 +1,8 @@
 // Candidate for 0x007FFA60 GUI::CharGenMorphConfig::EndElementCallback. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "GUI/CharGenMorphConfig.h"
 namespace GUI {
-class CharGenMorphConfig {
-public:
-    static void __cdecl EndElementCallback(void* userData, void* name);
-    void HandleEndElement(void* name);
-};
 
 struct CharGenMorphUserData {
     int unk0;

@@ -9,77 +9,8 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "RootMotion.h"
-struct TransitionState { char pad0[0xc]; unsigned id; };
-class LeanController {
-public:
-    virtual ~LeanController();
-    LeanController();
-    char pad04[0x20-4];
-    float leanValue;
-    char pad24[0xc];
-    void Reset();
-    float Update(unsigned, void*);
-    float Decay(unsigned);
-};
-class AnimBase {
-public:
-    virtual void unk00();
-    virtual void unk04();
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual bool PlayAnimationById(unsigned, float, float, float, float, void*, bool);
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void PlayLeafClipNames(const ECBase::ECDynArray<ECBase::ECString>*, float, float);
-    virtual void StopLeafClipNames(const ECBase::ECDynArray<ECBase::ECString>*);
-    virtual void SetSpeed(const void*, float, int);
-    virtual void unk78();
-    virtual void unk7C();
-    virtual void unk80();
-    virtual void SetBlendCurve(void*, void*, bool, void*);
-    virtual void SetWeight(const ECBase::ECString*, float, float, int);
-    char pad04[0xc0-4];
-    // RootMotion spans +0x80..+0xef; the partial AnimBase view below overlaps it.
-    __forceinline RootMotion* GetRootMotion() { return reinterpret_cast<RootMotion*>(reinterpret_cast<char*>(this) + 0x80); }
-    TransitionState* transition;
-    char padC4[0x13c-0xc4];
-    int unk13C;
-    union { unsigned nextAnimId; int unk140; };
-    void* GetClipRootTreeName(int);
-    void* FindTreeNameForClip(void*);
-    float GetWeightById(int, void*);
-    float GetWeight(void*, void*);
-    bool SetWeightById(unsigned, float, float, void*);
-    bool SetBlendCurveById(unsigned, void*, int, void*);
-    void SetRootWeightById(int, float, float);
-    void SetRootBlendCurveById(int, void*, bool);
-    void* FindBlendCurve(int, int, void*, void*);
-    void SetCurrentAnimation(int, float, float, float, void*, void*, bool);
-    bool HasAnimationById(unsigned, void*);
-    AnimClip* GetNodeById(int);
-    int GetAnimationTimeById(int);
-    void SwapTreesIfOutOfOrder(ECBase::ECString*, ECBase::ECString*);
-};
+#include "AnimBase.h"
+#include "LeanController.h"
 struct MovementInput { __m128 vecs[5]; float remainingDistance, speed, targetSpeed; };
 struct AnimEvent { int type; int unk04[5]; const wchar_t* name; const wchar_t* value; };
 class MovementAnimController {

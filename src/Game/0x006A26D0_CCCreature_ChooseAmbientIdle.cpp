@@ -1,3 +1,4 @@
+#include "CCCreature.h"
 #include "ScriptVariableTable.h"
 // Candidate for 0x006A26D0 CCCreature::ChooseAmbientIdle.
 
@@ -14,10 +15,6 @@ extern CRules* g_rules;
 #include "CCObject.h"
 
 
-class CCCreature {
-public:
-    void ChooseAmbientIdle();
-};
 
 // FUNCTION: 0x006A26D0
 void CCCreature::ChooseAmbientIdle()

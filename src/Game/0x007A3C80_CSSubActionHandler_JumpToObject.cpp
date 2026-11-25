@@ -5,140 +5,31 @@
 #undef _interlockedbittestandreset
 #include <xmmintrin.h>
 #include <intrin.h>
+#include "CSSubActionHandler.h"
+#include "CCCreature.h"
+#include "CCPlaceable.h"
+#include "CCArea.h"
+#include "CClientExoApp.h"
 #include "EffectsHolder.h"
-// Supplement the incomplete CDataArrays interface without changing its layout.
 #include "SubAction.h"
-// Establish the area-list string and resource views before the shared arrival record.
-#include "ResRef.h"
-typedef ResRef AreaListResRef;
-#define CResRef AreaListCResRef
-#define ResRef AreaListResRef
-#include "CSAreaList.h"
-#undef ResRef
-#undef CResRef
+#include "CDataArrays.h"
+#include "MovementPath.h"
 #include "ArrivalPoint.h"
 #include "GameModeLoadingData.h"
+#undef GetObject
 
-// The path and sync headers describe different partial views of these helper types.
-#include "MovementPath.h"
-#define CCCreature SyncCreatureView
-#include "SyncAlignLegacy.h"
-#undef CCCreature
-
-int __cdecl RandomSymmetric(int n);
-
-
-class CCArea;
-
-class CCPlaceable {
+// CSAreaList.h and CCArea.h cannot share a unit yet (each pulls in its own CResGFF); only this lookup is used.
+class CSAreaList {
 public:
-    void* GetNearestPointInList(void *out, void *pos);
-    int pad0[0x120 / 4];
-    Math::Vector4f position;
+    int FindAreaIndexById(unsigned);
 };
 
 class CCPlayer {
 public:
-    class CCObject* GetControlledCreature();
+    CCObject* GetControlledCreature();
 };
 
-class CCModule {
-public:
-    int pad0[0x2cc / 4];
-    class CSAreaList *areaList;
-};
-
-class CClientExoApp {
-public:
-    int pad0[0xd0 / 4];
-    CCPlayer *player;
-    class CCObject* GetObjectById(unsigned int id);
-    CCModule* GetModule();
-    void SetGameMode(int mode, int force, void *data);
-};
-extern CClientExoApp *g_clientExoApp;
-
-
-class CCObject {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual class CCCreature* vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual class CCPlaceable* vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
-    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
-    virtual void vf60(); virtual void vf64(); virtual void vf68(); virtual void vf6C();
-    virtual void vf70(); virtual void vf74(); virtual void vf78(); virtual void vf7C();
-    virtual void vf80(); virtual void vf84(); virtual void vf88(); virtual void vf8C();
-    virtual void vf90(); virtual void vf94(); virtual void vf98(); virtual float vf9C();
-    virtual class CCArea* vfA0();
-
-    SmartData::Attribute attr4;
-    char pad8[0x14 - 0x8];
-    unsigned char type;
-    char pad15[0x120 - 0x15];
-    // The embedded vectors are four-byte aligned in the object's packed ABI.
-    struct VectorStorage {
-        float x, y, z, w;
-        __forceinline Math::Vector4f* operator&() { return reinterpret_cast<Math::Vector4f*>(this); }
-    } position, orientation;
-    class CCArea* Area();
-    void SetPosition(void *position, bool force);
-    void SetOrientation(const void *v);
-};
-
-class CCCreature : public CCObject {
-public:
-    virtual void vfA4(); virtual void vfA8(); virtual void vfAC(); virtual void vfB0();
-    virtual void vfB4(); virtual void vfB8(); virtual void vfBC(); virtual void vfC0();
-    virtual void vfC4(); virtual void vfC8(); virtual void vfCC(); virtual void vfD0();
-    virtual void vfD4(); virtual void vfD8(); virtual void vfDC(); virtual void vfE0();
-    virtual void vfE4(); virtual void vfE8(); virtual void vfEC(); virtual void vfF0();
-    virtual void vfF4(); virtual void SetLocation(void *area, void *pos, int force);
-    virtual void vfFC(); virtual void vf100(); virtual void vf104(); virtual void vf108();
-    virtual void vf10C(); virtual void vf110(); virtual void vf114(); virtual void vf118();
-    virtual void vf11C(); virtual void vf120(); virtual void vf124(); virtual void vf128();
-    virtual void vf12C(); virtual void vf130(); virtual void vf134(); virtual void vf138();
-    virtual void vf13C(); virtual void vf140(); virtual void vf144(); virtual void vf148();
-    virtual void vf14C(); virtual void vf150(); virtual void vf154(); virtual void vf158();
-    virtual void vf15C(); virtual void vf160(); virtual void vf164(); virtual void vf168();
-    virtual void vf16C(); virtual void vf170(); virtual void vf174(); virtual void vf178();
-    virtual void vf17C(); virtual void vf180(); virtual void vf184(); virtual void vf188();
-    virtual void vf18C(); virtual void vf190(); virtual void vf194(); virtual void vf198();
-    virtual void vf19C(); virtual void vf1A0(); virtual void vf1A4(); virtual void vf1A8();
-    virtual void vf1AC(); virtual void vf1B0(); virtual void vf1B4(); virtual void vf1B8();
-    virtual void vf1BC(); virtual void vf1C0(); virtual void vf1C4(); virtual void vf1C8();
-    virtual void vf1CC(); virtual int IsDead();
-    bool IsControlled();
-    bool InPartyByte();
-    bool PlaceInPartyFormation(CCCreature *controlled, void *arg);
-    MovementPath* Movement();
-    void ReattachAreasOfEffect(void *pos, int attr);
-};
-
-class CCArea {
-public:
-    int unk0;
-    SmartData::Attribute attr4;
-    char pad8[0x180-8];
-    ECBase::ECString tag;
-    int GetSafeLocation(void *position, float maxRadius, void *path, int reachable,
-                        void *out, bool snap, int creatureCheck, float minRadius);
-};
-
-struct Owner {
-    virtual void v0();
-    virtual void v4();
-    virtual void v8();
-    virtual void vC();
-    virtual void *Get();
-};
-
-
-class CSSubActionHandler {
-public:
-    int JumpToObject(void *subAction, Owner *owner);
-};
+int __cdecl RandomSymmetric(int n);
 
 struct __declspec(align(16)) JumpVectors {
     Math::Vector4f facing, pos, outPos, d;
@@ -147,29 +38,29 @@ struct __declspec(align(16)) JumpVectors {
 };
 
 // FUNCTION: 0x007A3C80
-int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
+int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
 {
-    CCCreature *creature = (CCCreature *)owner->Get();
-    CDataArrays *arrays = ((SubAction *)subAction)->data;
+    CCCreature *creature = owner->GetCreature();
+    CDataArrays *arrays = subAction->data;
     CCObject *target = g_clientExoApp->GetObjectById(arrays->GetObject(0));
     if (creature != 0 && creature->IsDead() != 1 && target != 0
-        && target->attr4.Get() != creature->attr4.Get()) {
+        && target->CGameObject_data.Get() != creature->CGameObject_data.Get()) {
         JumpVectors v;
         __m128 lhs, rhs, fv, posValue;
         void* normalOut;
         v.pos.x = 0.0f; v.pos.y = 0.0f; v.pos.z = 0.0f;
         v.facing.x = 0.0f; v.facing.y = 0.0f; v.facing.z = 0.0f;
         _ReadWriteBarrier();
-        int ty = target->type;
+        int ty = target->objectType;
         switch (ty) {
         default:
-            rhs = *(__m128*)Vector3::Scale3(&v.scaleDefault, &target->orientation.x, creature->vf9C());
+            rhs = *(__m128*)Vector3::Scale3(&v.scaleDefault, (float*)&target->orientation, creature->PersonalSpace());
             lhs = *(__m128*)&target->position;
             normalOut = &v.normalDefault;
         _ReadWriteBarrier();
         posValue = _mm_add_ps(lhs, rhs);
         v.pos.v = posValue;
-        v.d.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
+        v.d.v = _mm_sub_ps(_mm_load_ps((float*)&target->position), posValue);
         fv = *(__m128*)Vector3::Normalized((Vector3*)normalOut, (const Vector3*)&v.d);
             goto Store;
         case 13:
@@ -178,7 +69,7 @@ int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
             goto Store;
         case 10:
             {
-                CCPlaceable* pl = target->vf24();
+                CCPlaceable* pl = target->AsPlaceable();
                 *(__m128*)&v.pos = *(__m128*)pl->GetNearestPointInList(&v.nearest, &pl->position);
                 *(__m128*)&v.d = _mm_sub_ps(*(__m128*)&pl->position, *(__m128*)&v.pos);
                 void* normalized = Vector3::Normalized((Vector3*)&v.normalPlaceable, (const Vector3*)&v.d);
@@ -188,16 +79,16 @@ int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
             goto Store;
         case 6:
             {
-                CCCreature* pc = target->vf10();
+                CCCreature* pc = target->GetCreature();
                 if (pc && pc->IsControlled() && creature->InPartyByte()) {
-                    creature->PlaceInPartyFormation(pc, &v.pos);
+                    creature->PlaceInPartyFormation(pc, (float *)&v.pos);
                     fv = *(__m128*)&creature->orientation;
                     goto Store;
                 }
                 float angle = (float)RandomSymmetric(0x168) * 0.017453279346227646;
                 Vector3::RotateAboutAxis((Vector3*)&v.d, Vector3::UnitX(), Vector3::UnitZ(), angle);
-                float ts = target->vf9C();
-                float s = creature->vf9C() + ts;
+                float ts = target->PersonalSpace();
+                float s = creature->PersonalSpace() + ts;
                 lhs = *(__m128*)Vector3::Scale3(&v.scaleCreature, &v.d.x, s);
                 rhs = *(__m128*)&target->position;
                 normalOut = &v.normalCreature;
@@ -206,7 +97,7 @@ int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
         _ReadWriteBarrier();
         posValue = _mm_add_ps(lhs, rhs);
         v.pos.v = posValue;
-        v.d.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
+        v.d.v = _mm_sub_ps(_mm_load_ps((float*)&target->position), posValue);
         fv = *(__m128*)Vector3::Normalized((Vector3*)normalOut, (const Vector3*)&v.d);
     Store:
         *(__m128*)&v.facing = fv;
@@ -222,24 +113,23 @@ int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
             int ok = area->GetSafeLocation(&v.pos, 5.0f, creature->Movement(), 0, &v.outPos, true, 1, 0.0f);
             if (ok != 1)
                 return -1;
-            ((EffectsHolder *)((char *)creature + 0x70))->RemoveSyncEffects();
-            SyncAlign *sync = (SyncAlign *)((char *)creature + 0x744);
-            sync->SetRate(0.0f);
-            sync->StopPartnerRate();
-            if (area == creature->vfA0()) {
+            ((EffectsHolder *)(SEffectsHolder *)creature)->RemoveSyncEffects();
+            creature->syncAlign.SetRate(0.0f);
+            creature->syncAlign.StopPartnerRate();
+            if (area == creature->GetArea()) {
                 creature->SetPosition(&v.outPos, false);
-                creature->SetOrientation(&v.facing);
-                creature->ReattachAreasOfEffect(&v.outPos, area->attr4.Get());
+                creature->SetOrientation((const __m128 *)&v.facing);
+                creature->ReattachAreasOfEffect(&v.outPos, area->CGameObject_data.Get());
                 return 1;
             }
             CCPlayer *player = g_clientExoApp->player;
             if (player != 0) {
                 CCObject *controlled = player->GetControlledCreature();
-                if (creature == controlled->vf10()) {
+                if (creature == controlled->GetCreature()) {
                     CCModule *module = g_clientExoApp->GetModule();
-                    CSAreaList *areas = module->areaList;
+                    CSAreaList *areas = *(CSAreaList **)((char *)module + 0x2CC);  // CCModule::areaList (CCModule.h cannot share a unit with CCArea.h yet)
                     if (areas != 0) {
-                        int idx = areas->FindAreaIndexById(area->attr4.Get());
+                        int idx = areas->FindAreaIndexById(area->CGameObject_data.Get());
                         if (idx != -1) {
                             ArrivalPoint ap;
                             ap.areaTag = area->tag;

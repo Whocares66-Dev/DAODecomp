@@ -1,0 +1,74 @@
+#pragma once
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "AddInItem.h"
+#include <string>
+#include <vector>
+#include <stddef.h>
+class Offer; class String; class TiXmlElement;
+namespace ECBase { class ECString; }
+
+class OfferManager {
+public:
+    static bool __stdcall AddOfferSource(const ECBase::ECString* a, const ECBase::ECString* b, int priority, bool withSubfolders);  // 0x00497670
+    void ApplyTextureQuality(int quality);  // 0x00498DC0
+    void BuildPresentationLists();  // 0x0049E4C0
+    void ClearAddInItems();  // 0x004A2850
+    void ClearContentLists();  // 0x0049B870
+    void ClearOffers();  // 0x0049FAC0
+    void ClearSecondOffers();  // 0x0049FAB0
+    static void __stdcall DecodeObfuscatedString(ECBase::ECString* key, ECBase::ECString* s);  // 0x004988B0
+    void GetAddInUidsForModule(String* moduleName, bool stripSpaces, std::vector<ECBase::ECString>* outNames);  // 0x0049F830
+    bool GetDecodedOfferTextById(int offerId, void* out);  // 0x0049B7B0
+    int* GetOfferList();  // 0x00497B60
+    static ECBase::ECString GetOfferXmlText(TiXmlElement* xmlElement);  // 0x0049B420
+    void HandlePurchaseResponse(ECBase::ECString* response);  // 0x004A18D0
+    void HandleWalletResponse(void* responseText);  // 0x0049B5B0
+    static bool __stdcall HasOffer(int unused, const ECBase::ECString& name);  // 0x004A5F10
+    OfferManager();  // 0x004A48C0
+    void ProcessResponses(void* responses);  // 0x004A1EB0
+    void ReloadOffers();  // 0x004A48A0
+    static bool RequestEntitlements();  // 0x004A1780
+    bool RequestWalletBalance();  // 0x004A1380
+    void ResolveAddInImage(unsigned int index);  // 0x0049A7C0
+    void SendAddInTelemetry();  // 0x00499880
+    void SetOfferSeen(int offerId, bool seen);  // 0x0049A730
+    void SnapshotAddInItems();  // 0x004A3CC0
+    void Update();  // 0x0049B310
+    ~OfferManager();  // 0x004A2AE0
+    bool __stdcall ReleaseOfferSource(void* name);  // 0x00497A30
+    void GetDecodedOfferText(void*offer, void*out_text);  // 0x0049A640
+    void ParseEntitlementListResponse(void*xmlText);  // 0x0049E6D0
+    void ReleaseAllOfferSources();  // 0x004A2BA0
+    void LoadOffers();  // 0x004A3D40
+
+    ECBase::ECDynArray<AddInItem> addIns0;  // +0x0
+    std::vector<AddInItem> addIns;  // +0x10
+    std::vector<AddInItem> addIns2;  // +0x20
+    std::vector<unsigned int> u30;  // +0x30
+    std::vector<unsigned int> u40;  // +0x40
+    std::vector<unsigned int> u50;  // +0x50
+    std::vector<unsigned int> u60;  // +0x60
+    ECBase::ECDynArray<Offer> offers70;  // +0x70
+    std::vector<Offer> offers80;  // +0x80
+    unsigned char unk90;  // +0x90
+    unsigned char unk91;  // +0x91
+    char pad_0092[0x6];  // +0x92 nothing proves a field here
+    unsigned char unk98;  // +0x98
+    unsigned char unk99;  // +0x99
+    unsigned char unk9A;  // +0x9A
+};
+typedef char OfferManager_off_addIns0[offsetof(OfferManager, addIns0) == 0x0 ? 1 : -1];
+typedef char OfferManager_off_addIns[offsetof(OfferManager, addIns) == 0x10 ? 1 : -1];
+typedef char OfferManager_off_addIns2[offsetof(OfferManager, addIns2) == 0x20 ? 1 : -1];
+typedef char OfferManager_off_u30[offsetof(OfferManager, u30) == 0x30 ? 1 : -1];
+typedef char OfferManager_off_u40[offsetof(OfferManager, u40) == 0x40 ? 1 : -1];
+typedef char OfferManager_off_u50[offsetof(OfferManager, u50) == 0x50 ? 1 : -1];
+typedef char OfferManager_off_u60[offsetof(OfferManager, u60) == 0x60 ? 1 : -1];
+typedef char OfferManager_off_offers70[offsetof(OfferManager, offers70) == 0x70 ? 1 : -1];
+typedef char OfferManager_off_offers80[offsetof(OfferManager, offers80) == 0x80 ? 1 : -1];
+typedef char OfferManager_off_unk90[offsetof(OfferManager, unk90) == 0x90 ? 1 : -1];
+typedef char OfferManager_off_unk91[offsetof(OfferManager, unk91) == 0x91 ? 1 : -1];
+typedef char OfferManager_off_unk98[offsetof(OfferManager, unk98) == 0x98 ? 1 : -1];
+typedef char OfferManager_off_unk99[offsetof(OfferManager, unk99) == 0x99 ? 1 : -1];
+typedef char OfferManager_off_unk9A[offsetof(OfferManager, unk9A) == 0x9A ? 1 : -1];

@@ -38,6 +38,8 @@ public:
 }
 #endif
 
+class CCCreature;
+class CCPlaceable;
 class CResGFF;
 class CGameEffect;
 class VisualEffectParams;
@@ -47,12 +49,12 @@ public:
     virtual void SetId(int unique);  /* new slot 1, not yet matched, named after CCObject::SetId */
     virtual int vf08();  /* new slot 2, not yet matched */
     virtual int vf0C();  /* new slot 3, not yet matched */
-    virtual int vf10();  /* new slot 4, not yet matched */
+    virtual CCCreature* GetCreature();  // slot 4: the object as a creature, or 0 (CCCreature returns itself)
     virtual int vf14();  /* new slot 5, not yet matched */
     virtual int vf18();  /* new slot 6, not yet matched */
     virtual int vf1C();  /* new slot 7, not yet matched */
     virtual int vf20();  /* new slot 8, not yet matched */
-    virtual int vf24();  /* new slot 9, not yet matched */
+    virtual CCPlaceable* AsPlaceable();  // slot 9 (INFERRED name): the object as a placeable, or 0
     virtual int vf28();  /* new slot 10, not yet matched */
     virtual int vf2C();  /* new slot 11, not yet matched */
     virtual int vf30();  /* new slot 12, not yet matched */

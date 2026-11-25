@@ -84,7 +84,7 @@ void CProjectile::QueueAbilityCastImpact(CGameObject* receiver, ECBase::ECDynArr
     ev->creator = ((ObjectIdAttribute*)&field4)->Get();
     ev->SetObject(0, eventTargetId);
     ev->SetObject(1, 0xffffffff);
-    Abilities* ab = (Abilities*)receiver->vf10();
+    Abilities* ab = (Abilities*)receiver->GetCreature();
     if (ab != 0) {
         // The legacy caller also passes the ability context in ECX; the
         // callee consumes the same four stack arguments as the static API.

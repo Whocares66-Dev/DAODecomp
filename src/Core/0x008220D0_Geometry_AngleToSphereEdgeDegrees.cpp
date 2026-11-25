@@ -1,3 +1,4 @@
+#include "Math/Vector3.h"
 #include <xmmintrin.h>
 
 struct __declspec(align(16)) Vec4f {
@@ -12,12 +13,6 @@ __forceinline void sum(Vec4f* v, __m128 a, const Vec4f* b) { _mm_store_ps(&v->x,
 __forceinline void sum2(__m128 a, Vec4f* v, const Vec4f* b) { _mm_store_ps(&v->x, _mm_sub_ps(_mm_add_ps(a, _mm_load_ps(&v->x)), _mm_load_ps(&b->x))); }
 __forceinline void sum3(Vec4f* v, const Vec4f* b, __m128 a) { _mm_store_ps(&v->x, _mm_sub_ps(_mm_add_ps(_mm_load_ps(&v->x), a), _mm_load_ps(&b->x))); }
 
-class Vector3 {
-public:
-    float x, y, z;
-    static Vector3* Normalized(Vector3* out, const Vector3* v);
-    static float AngleBetweenUnitDegrees(void* a, void* b);
-};
 
 namespace Geometry {
 float __stdcall AngleToSphereEdgeDegrees(const Vec4f* start, const Vec4f* end, const Vec4f* point, float distance);

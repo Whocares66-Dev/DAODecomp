@@ -67,7 +67,7 @@ void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
         }
         else
         {
-            CCCreature* creature = reinterpret_cast<CCCreature*>(vf10());
+            CCCreature* creature = reinterpret_cast<CCCreature*>(GetCreature());
             if (creature != 0)
                 creature->ApplyAnimationTree(2, animationName, false);
         }

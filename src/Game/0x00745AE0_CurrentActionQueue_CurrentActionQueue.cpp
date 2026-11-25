@@ -1,9 +1,5 @@
-namespace Core {
-template<class T>
-struct ListQueue {
-    ListQueue(int allocator);
-};
-}
+#include "Core/ListQueue.h"
+
 
 class CurrentActionQueue {
 public:

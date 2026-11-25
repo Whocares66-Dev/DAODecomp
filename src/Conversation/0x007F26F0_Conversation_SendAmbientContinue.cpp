@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 #include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 // Candidate for 0x007F26F0 Conversation::SendAmbientContinue.
@@ -11,11 +12,6 @@
 #include "AIMaster.h"
 
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
 
 extern CClientExoApp* g_clientExoApp;
 

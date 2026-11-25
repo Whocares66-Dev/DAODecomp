@@ -1,10 +1,7 @@
+#include "CCCreature.h"
 #include "CCItem.h"
 #include "CItem.h"
 
-class CCCreature {
-public:
-    void GetHandItems(void** mainHand, void** offHand);
-};
 
 
 

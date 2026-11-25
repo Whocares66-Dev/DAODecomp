@@ -9,7 +9,7 @@
 // FUNCTION: 0x00695A60
 float CCObject::GetFadeTargetAlpha()
 {
-    if (vf10() != 0) {
+    if (GetCreature() != 0) {
         if (g_clientExoApp->GetControlledCreature() == 0) {
             return 1.0f;
         }

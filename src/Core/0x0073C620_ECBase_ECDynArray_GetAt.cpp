@@ -1,15 +1,9 @@
+#include "ECBase/ECDynArray.h"
 class CGameEffect;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void* At(unsigned int index);
-    int pad0;
-    int unk4;
-    int unk8;
-};
 
 template<> class ECDynArray<CGameEffect*> {
 public:

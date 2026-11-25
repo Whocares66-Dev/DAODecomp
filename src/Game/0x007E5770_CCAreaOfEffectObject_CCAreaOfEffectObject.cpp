@@ -124,7 +124,7 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
         CGameObjectArray* objects = g_clientExoApp->stubObject;
         if (objects->GetGameObject(this->attachedToId, &obj) == DAT_00B59409) {
             CGameObject* o = (CGameObject*)obj;
-            void* p = (void*)o->vf10();
+            void* p = (void*)o->GetCreature();
             if (p != 0) {
                 {
                     void* item = (void*)((ObjectIdAttribute*)((char*)this + 4))->Get();

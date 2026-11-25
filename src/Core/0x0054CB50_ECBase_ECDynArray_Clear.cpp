@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include <vector>
 
 struct Elem12A {
@@ -8,12 +9,7 @@ struct Elem12A {
     Elem12A() : a(0), b(0.0f), c(0), d(0) {}
 };
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void Clear(bool freeMemory);
-};
-}
+
 
 // FUNCTION: 0x0054CB50
 void ECBase::ECDynArray<Elem12A>::Clear(bool freeMemory)

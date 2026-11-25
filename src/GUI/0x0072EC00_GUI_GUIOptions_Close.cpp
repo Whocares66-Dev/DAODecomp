@@ -1,3 +1,4 @@
+#include "CClientOptions.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
 #include <vector>
@@ -9,10 +10,6 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-class CClientOptions {
-public:
-    void RevertAll();
-};
 
 extern CClientOptions* g_ClientOptions;
 

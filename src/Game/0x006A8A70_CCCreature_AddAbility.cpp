@@ -1,15 +1,7 @@
+#include "CCCreatureStats.h"
+#include "CCCreature.h"
 #include "SmartData/Attribute.h"
-class CCCreatureStats {
-public:
-    void AddAbility(int abilityId, int a2, int a3);
-};
 
-class CCCreature {
-public:
-    int pad0[0x7C4 / 4];
-    SmartData::Attribute<CCCreatureStats*> stats;  // 0x7C4
-    void AddAbility(int abilityId, void* sourceObject);
-};
 
 // FUNCTION: 0x006A8A70
 void CCCreature::AddAbility(int abilityId, void* sourceObject)

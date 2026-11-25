@@ -1,6 +1,7 @@
+#include "Math/Vector3.h"
 #include "../../include/Math/AABB.h"
 
-namespace Math { class Vector3 { public: static void* DivideScalar(void*, void*, float); }; }
+
 
 // From src/Core/0x00451C10_Math_AABB_AABB.cpp
 // Emit the shared inline constructor for independent byte verification.

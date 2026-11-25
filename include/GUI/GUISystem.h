@@ -4,6 +4,7 @@
 // (ECDynArray), the TestString/TestInt/TestBool/Debug* attributes registered in the +0x1C member table, the viewport rectangle.
 #include "IGUISystem.h"
 #include "Map.h"
+#include "DeletingMap.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUIManager.h"
