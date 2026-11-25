@@ -2,15 +2,7 @@
 struct IDirect3DSwapChain9;
 struct IDirect3DSurface9;
 
-namespace D3DDriver {
-
-class D3DSwapChain {
-public:
-    int pad0[10];  // 0x28 bytes
-    D3DSwapChain(IDirect3DSwapChain9* sc, void* drv, int a2, IDirect3DSurface9* ds, bool p);
-};
-
-}
+#include "D3DDriver/D3DSwapChain.h"
 
 // FUNCTION: 0x0086A0C0
 Graphics::SwapChain* D3DDriver::D3DGraphicsDriver::CreateDefaultSwapChain(bool p)

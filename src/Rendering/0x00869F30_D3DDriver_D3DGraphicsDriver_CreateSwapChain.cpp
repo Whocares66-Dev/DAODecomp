@@ -3,15 +3,7 @@
 
 void* __cdecl memset(void* dst, int value, unsigned int count);
 
-namespace D3DDriver {
-
-class D3DSwapChain {
-public:
-    int pad0[0x28 / 4];
-    D3DSwapChain(IDirect3DSwapChain9* sc, D3DGraphicsDriver* drv, HWND hwnd, IDirect3DSurface9* depth, bool flag);
-};
-
-}
+#include "D3DDriver/D3DSwapChain.h"
 
 // FUNCTION: 0x00869F30
 Graphics::SwapChain* D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND__* hwnd, int p2, int p3, bool p4, int p5, bool p6)
