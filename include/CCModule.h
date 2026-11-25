@@ -66,6 +66,7 @@ public:
     void SetSharedChar2DAName(std::wstring name);  // 0x006523D0
     void SetSharedCharAreaName(std::wstring w0, int w1, int w2, int w3, int w4, int w5, int w6);  // 0x00652370
     void UnregisterEventListener(void* listener, int eventId);  // 0x005FFD50
+    void RegisterEventListener(unsigned int listener, int eventType);  // 0x00601D00 (ret 8)
     int Update(float dt);  // 0x005FE800
     void UpdateAreaList();  // 0x005FE200
     void WriteToSave();  // 0x005FEC00
