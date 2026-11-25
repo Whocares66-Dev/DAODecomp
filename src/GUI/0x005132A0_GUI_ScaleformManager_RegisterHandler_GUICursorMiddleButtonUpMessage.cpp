@@ -5,31 +5,13 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MessageHandler.h"
 // Keep this source's receiver layout alongside the template's overload list.
-#define ScaleformManager ScaleformManagerHandlerDeclarations
+#include "GUI/ScaleformManager.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef ScaleformManager
-
-
-namespace GUI {
-class __single_inheritance ScaleformManager {
-public:
-    static Messages::ClassInfo s_classInfo;
-    char pad0[0x204];
-    virtual int* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~ScaleformManager();
-    bool HandleMessage_GUICursorMiddleButtonUpMessage(const GUICursorMiddleButtonUpMessage& message);
-    void RegisterHandler_GUICursorMiddleButtonUpMessage();
-};
-}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 extern int DAT_00C31378;
 extern int DAT_00C1D264;
-extern int DAT_00C3139C;
 
 // FUNCTION: 0x005132A0
 void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonUpMessage() {
@@ -53,10 +35,6 @@ void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonUpMessage() {
         }
         GUICursorMiddleButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((DAT_00C3139C & 1) == 0) {
-        DAT_00C3139C |= 1;
-        GUI::ScaleformManager::s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
-    }
-    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUI::ScaleformManager::s_classInfo),
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         reinterpret_cast<unsigned int*>(&GUICursorMiddleButtonUpMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
