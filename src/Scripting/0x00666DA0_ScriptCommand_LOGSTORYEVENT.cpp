@@ -3,10 +3,8 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
 
-class SaveGame {
-public:
-    void ForScript_LogStoryEvent(int value, ECBase::ECString* text);
-};
+#include "SaveGame.h"
+
 
 class CClientExoApp {
 public:

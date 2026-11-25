@@ -1,7 +1,5 @@
-class SaveGame {
-public:
-    bool CreateCharacterFolder();
-};
+#include "SaveGame.h"
+
 
 class GameModeGUI {
 public:
