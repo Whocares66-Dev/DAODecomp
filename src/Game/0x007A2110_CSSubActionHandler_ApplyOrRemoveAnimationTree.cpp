@@ -34,7 +34,7 @@ class CSSubActionHandler : public CSubActionController {
 public:
     virtual ~CSSubActionHandler();
     virtual void Initialize();
-    virtual void Execute();
+    virtual int Execute(void* owner, SubAction* subAction);
     int ApplyOrRemoveAnimationTree(void *subAction, void *owner);
 };
 

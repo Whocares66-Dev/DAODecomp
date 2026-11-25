@@ -1,11 +1,97 @@
 #pragma once
-// CSSubActionHandler: the combat sub-action handler AIMaster creates (+0x70). 0xC8 bytes (AIMaster::AIMaster
-// 0x0064B3B3 pushes 0xC8 before operator new, then CSSubActionHandler::CSSubActionHandler 0x007AB830); two virtual
-// slots (destructor, Initialize, called through [vftable+4] at 0x0064B3E1). Members not read yet: padding.
-class CSSubActionHandler {
+// CSSubActionHandler: the server's sub-action executor (operator new(0xC8) in AIMaster::AIMaster 0x0064B3AE, constructor
+// 0x007AB830). Initialize 0x007AB8D0 builds two handler tables: 54 pointers indexed by sub-action type (handlers) and 43
+// indexed by command type (commandSteps); each handler is a member taking the sub-action and the owner object.
+#include "CSubActionController.h"
+#include "SubActionPool.h"
+#include "CombatAnimPicker.h"
+#include "ECBase/ECDynArray.h"
+#include <stddef.h>
+
+class CCObject;
+class CCCreature;
+class CCArea;
+class CDataArrays;
+struct Vector3;
+class SubAction;
+
+class CSSubActionHandler : public CSubActionController {
 public:
-    CSSubActionHandler();
-    virtual ~CSSubActionHandler();
-    virtual void Initialize();
-    int pad[0x31];
+    CSSubActionHandler();                                                 // 0x007AB830
+    virtual ~CSSubActionHandler();                                        // slot 0, 0x007AB8B0 (body 0x007AAB60)
+    virtual void Initialize();                                            // slot 1, 0x007AB8D0
+    virtual int Execute(void* owner, SubAction* subAction);               // slot 2, 0x007A7300
+
+    // sub-action type handlers
+    int AimWait(SubAction* subAction, CCObject* owner);                   // 0x007A2410
+    int ApplyOrRemoveAnimationTree(SubAction* subAction, CCObject* owner);  // 0x007A2110
+    int ApproachMelee(SubAction* subAction, CCObject* owner);             // 0x007AA560
+    int ApproachRanged(SubAction* subAction, CCObject* owner);            // 0x007AA200
+    int CommandStep(SubAction* subAction, CCObject* owner);               // 0x007A1E40
+    int Conjure(SubAction* subAction, CCObject* owner);                   // 0x007A66A0
+    int DropItem(SubAction* subAction, CCObject* owner);                  // 0x007A67C0
+    int Equip(SubAction* subAction, CCObject* owner);                     // 0x007A25C0
+    int Fly(SubAction* subAction, CCObject* owner);                       // 0x007A2B60
+    int ForceFollowObject(SubAction* subAction, CCObject* owner);         // 0x007A1F10
+    int GiveItem(SubAction* subAction, CCObject* owner);                  // 0x007A2990
+    int InteractWithObject(SubAction* subAction, CCObject* owner);        // 0x007A6EA0
+    int JumpToLocation(SubAction* subAction, CCObject* owner);            // 0x007A4100
+    int JumpToObject(SubAction* subAction, CCObject* owner);              // 0x007A3C80
+    int MoveToLocation(SubAction* subAction, CCObject* owner);            // 0x007A99B0
+    int PickUpItem(SubAction* subAction, CCObject* owner);                // 0x007A68F0
+    int PlayAnimation(SubAction* subAction, CCObject* owner);             // 0x007A4390
+    int ShotPending(SubAction* subAction, CCObject* owner);               // 0x007A6490
+    int SpeakString(SubAction* subAction, CCObject* owner);               // 0x007A1FC0
+    int SpeakStrref(SubAction* subAction, CCObject* owner);               // 0x007A2080
+    int StayNearLocation(SubAction* subAction, CCObject* owner);          // 0x007A4AF0
+    int StayNearObject(SubAction* subAction, CCObject* owner);            // 0x007A48B0
+    int StayNearObjectBand(SubAction* subAction, CCObject* owner);        // 0x007A49E0
+    int Swing(SubAction* subAction, CCObject* owner);                     // 0x007A87C0
+    int SwitchWeaponSet(SubAction* subAction, CCObject* owner);           // 0x007A1ED0
+    int TakeItem(SubAction* subAction, CCObject* owner);                  // 0x007A2A50
+    int Talk(SubAction* subAction, CCObject* owner);                      // 0x007A3700
+    int Turn(SubAction* subAction, CCObject* owner);                      // 0x007A6BA0
+    int TurnToObject(SubAction* subAction, CCObject* owner);              // 0x007A69E0
+    int TurnToPoint(SubAction* subAction, CCObject* owner);               // 0x007A6AF0
+    int Unequip(SubAction* subAction, CCObject* owner);                   // 0x007A2650
+    int UseObject(SubAction* subAction, CCObject* owner);                 // 0x007A78F0
+    int Wait(SubAction* subAction, CCObject* owner);                      // 0x007A20C0
+    int WaitForAnimationLength(SubAction* subAction, CCObject* owner);    // 0x007A1E70
+    bool SetApproachGoal(CCCreature* creature, CDataArrays* arrays, void* param3);  // 0x007A6CA0
+
+    // helpers
+    static void __cdecl ApplyAnimationPlacement(CCCreature* creature, int ms, void* placement);  // 0x007A3370
+    static bool __stdcall ApproachGoalMoved(void* creature, void* subAction, void* controller);  // 0x007A50F0
+    static bool __stdcall ApproachTargetValid(void* target, void* creature, float distance, int allowDead);  // 0x007A59C0
+    static bool __stdcall ApproachTimedOut(void* creature, void* data);   // 0x007A2210
+    static void __stdcall ClampRangeFloats(void* data);                   // 0x007A2270
+    static int __stdcall FilterMoveResult(void* creature, int result);    // 0x007A3190
+    static int __cdecl GetInteractionAnimation(unsigned int param1, char param2, int param3, int param4, int param5);  // 0x007A4BC0
+    static bool __stdcall HasCreatureAndSubAction(void* creature, void* subAction);  // 0x007A2240
+    static bool __stdcall HasData(int data, int creature);                // 0x007A2260
+    static void __cdecl KeepWalkerOutOfConversation(CCCreature* __restrict creature, float* param);  // 0x007A3B90
+    static bool __stdcall MoveBlockedByHoldPosition(void* creature);      // 0x007A2AE0
+    static Vector3* __stdcall PlainApproachGoal(Vector3* out, CCArea* area, CCCreature* creature, const Vector3* place, float distance, float minimum);  // 0x007A31C0
+    static int __stdcall PlayClipOnce(void* subAction, void* creature, int value, int p4, unsigned char p5, unsigned char p6, unsigned char p7);  // 0x007A5E80
+    static void __cdecl PlayClipTimed(CCCreature* creature, int p2, unsigned int value, void* out);  // 0x007A4D50
+    static void __cdecl PlayClipWithPlacement(CSSubActionHandler* self, int value, bool flag, void* clipRequest);  // 0x007A6C10
+    static void __cdecl PlayEffectOneShotPlaced(CSSubActionHandler* self, int p2, void* p3);  // 0x007A7290
+    static void __stdcall QueueAimFireIfSeen(CCObject* param_1, int param_2, float* param_3);  // 0x007A4DD0
+    static void __cdecl ReactToCreatureInTheWay(CCCreature* creature, ECBase::ECDynArray<CCCreature*>* list);  // 0x007A3A20
+    static void __stdcall SetWeaponState(void* creature, int mode, unsigned char overlay);  // 0x007A4F90
+    static void __stdcall StoreProgress(void* progress, void* subAction, int result);  // 0x007A3130
+    static void SyncEffectPlacement(CSSubActionHandler* self, void* p3, void* out);  // 0x007A6DA0 (__cdecl)
+    static int __stdcall TurnToward(CCObject* owner, CDataArrays* arrays, float* dir, int target, unsigned char flag);  // 0x007A51F0
+
+    SubActionPool pool;                          // +0x04: constructed with count 8; the next member is at +0x48
+    void** handlers;                             // +0x48: operator new(0xD8) = 54 handler pointers, by sub-action type
+    void** commandSteps;                         // +0x4C: operator new(0xAC) = 43 pointers, by command type
+    ECBase::ECDynArray<unsigned int> progressTypes;  // +0x50
+    CombatAnimPicker combatAnimPicker;           // +0x60: to the end of the object at 0xC8
 };
+
+typedef char CSSubActionHandler_pool_at_0x4[offsetof(CSSubActionHandler, pool) == 0x4 ? 1 : -1];
+typedef char CSSubActionHandler_handlers_at_0x48[offsetof(CSSubActionHandler, handlers) == 0x48 ? 1 : -1];
+typedef char CSSubActionHandler_progressTypes_at_0x50[offsetof(CSSubActionHandler, progressTypes) == 0x50 ? 1 : -1];
+typedef char CSSubActionHandler_combatAnimPicker_at_0x60[offsetof(CSSubActionHandler, combatAnimPicker) == 0x60 ? 1 : -1];
+typedef char CSSubActionHandler_size_0xC8[sizeof(CSSubActionHandler) == 0xC8 ? 1 : -1];

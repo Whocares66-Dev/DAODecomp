@@ -3,10 +3,8 @@ namespace SmartData {
 }
 
 
-class CSSubActionHandler {
-public:
-    static bool __stdcall ApproachTargetValid(void *target, void *creature, float distance, int allowDead);
-};
+#include "CSSubActionHandler.h"
+
 
 // FUNCTION: 0x007A59C0
 bool __stdcall CSSubActionHandler::ApproachTargetValid(void *target, void *creature, float distance, int allowDead)

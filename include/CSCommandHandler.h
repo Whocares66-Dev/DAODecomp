@@ -12,13 +12,7 @@ inline CCommandController::~CCommandController() {}
 
 
 
-class CombatAnimTable {
-public:
-    CombatAnimTable();
-    ~CombatAnimTable();
-    int pad[0x14];
-void Load(unsigned int tableId, void* firstColumns, void* secondColumns, void* thirdColumns);
-};
+#include "CombatAnimTable.h"
 
 class Commands;
 typedef int (Commands::*CSEndHandler)(void*, void*);

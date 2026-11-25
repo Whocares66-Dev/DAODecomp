@@ -22,13 +22,8 @@ template<> ActionIterator::pair();
 
 
 
-class CSSubActionHandler {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual int Execute(CCObject* obj, SubAction* subAction);
-    SubActionPool pool;
-};
+#include "CSSubActionHandler.h"
+
 
 class AIMaster {
 public:
