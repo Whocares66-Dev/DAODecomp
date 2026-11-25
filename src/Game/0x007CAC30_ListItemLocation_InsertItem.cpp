@@ -75,11 +75,11 @@ public:
     int pad0[2];
     ECBase::ECDynArray<void*> items;   // +0x08
     SmartData::Attribute itemCount;    // +0x18
-    void InsertItem(void* item, void* location);
+    void AddAt(void* item, void* location);
 };
 
 // FUNCTION: 0x007CAC30
-void ListItemLocation::InsertItem(void* item, void* location)
+void ListItemLocation::AddAt(void* item, void* location)
 {
     int* loc = (int*)location;
     unsigned int index = (unsigned int)loc[0];

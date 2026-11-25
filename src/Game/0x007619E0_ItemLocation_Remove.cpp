@@ -99,7 +99,7 @@ public:
     virtual int GetSortMode();
     virtual bool CanAdd(void* item, void* location);
     virtual bool CanRemove(void* item);
-    virtual void InsertItem(void* item, void* location) = 0;
+    virtual void AddAt(void* item, void* location) = 0;
     virtual void RemoveItem(void* item) = 0;
     virtual int GetItemCount() = 0;
     virtual bool ContainsItem(unsigned int itemId) = 0;
