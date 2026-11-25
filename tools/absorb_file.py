@@ -163,8 +163,22 @@ def header_is_template(hdr, name):
     return bool(re.search(r'template\s*<.*?>\s*(?:class|struct)\s+' + re.escape(name) + r'\b', t))
 
 
+_class_ns = {}
+
+
+def header_class_namespaces(hdr, name):
+    """Namespace paths under which hdr defines class `name` (top level of each namespace, not nested in a class)."""
+    key = (hdr, name)
+    if key not in _class_ns:
+        t = (INCLUDE / hdr).read_text(encoding='utf-8', errors='replace')
+        _class_ns[key] = {tuple(it[4]) for it in flatten(scan(t)) if it[1] == name}
+    return _class_ns[key]
+
+
 def pick_header(name, ns):
-    cands = header_registry().get(name)
+    """The real header for a private copy of `name` declared in namespace path `ns`: a clean header named after the
+    class that defines it in the SAME namespace path (a private `Entry` is not InputMapper::Entry)."""
+    cands = [c for c in header_registry().get(name, []) if tuple(ns) in header_class_namespaces(c, name)]
     if not cands:
         return None
     if len(cands) == 1:
