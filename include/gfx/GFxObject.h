@@ -19,7 +19,7 @@ class GASObjectCtorFunction;
 class GASFunctionObject;
 class GASCFunctionObject;
 class GASAsFunctionObject;
-class GFxMovieDefImpl;
+class GFxMovieRoot;
 class GFxCharacterHandle;
 class GASActionBuffer;
 class GASFunctionProto;
@@ -400,31 +400,33 @@ class GASAsFunctionObject : public GASFunctionObject
     {
         int Register;
         GASString Name;
+
+        ArgSpec(int rArg, const GASString &nArg) : Register(rArg), Name(nArg) { }
+        ArgSpec(const ArgSpec& sArg) : Register(sArg.Register), Name(sArg.Name) { }
     };
 
-    GWeakPtr<GFxMovieDefImpl> pMovieDef;
+    GWeakPtr<GFxMovieRoot> pRoot;
     GPtr<GFxCharacterHandle> TargetHandle;
     GPtr<GASActionBuffer> pActionBuffer;
     GTL::garray<GASWithStackEntry> WithStack;
     int StartPc;
     int Length;
     GTL::garray_cc<ArgSpec> Args;
-    void* pContextData;
-    GASString FileName;
     UInt16 Function2Flags;
     UByte ExecType;
     UByte LocalRegisterCount;
     public:
     GASAsFunctionObject(GASEnvironment* penv, GASActionBuffer* ab, int start, int length,
-    const GTL::garray<GASWithStackEntry>& withStack, int execType);
-    virtual ~GASAsFunctionObject();
+    const GTL::garray<GASWithStackEntry>& withStack, int execType) throw();
+    virtual ~GASAsFunctionObject() throw();
 
-    virtual GASEnvironment* GetEnvironment(const GASFnCall& fn, GPtr<GFxASCharacter>* ptargetCh);
+    virtual GASEnvironment* GetEnvironment(const GASFnCall& fn, GPtr<GFxASCharacter>* ptargetCh) throw();
     virtual void Invoke(const GASFnCall& fn, GASLocalFrame* localFrame, const char* pmethodName = 0) throw();
     virtual bool IsNull() const { return false; }
     virtual bool operator== (const GASFunctionObject& f) const { return false; }
     virtual bool IsAsFunction() const { return true; }
-    virtual GASObject* CreateNewObject(GASStringContext*) const;
+    virtual GASObject* CreateNewObject(GASStringContext*) const throw();
+    GFxASCharacter* GetTargetCharacter() throw();
     virtual int GetNumArgs() const { return (int)Args.size(); }
 };
 
