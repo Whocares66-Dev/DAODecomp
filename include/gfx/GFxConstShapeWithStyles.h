@@ -1,7 +1,8 @@
 #ifndef INC_GFXCONSTSHAPEWITHSTYLES_H
 #define INC_GFXCONSTSHAPEWITHSTYLES_H
 
-// GFxConstShapeWithStyles: size 0x5C (last member ends at +0x5C: the ctor 0x0094CAA0 writes up to +0x58).
+// GFxConstShapeWithStyles: size 0x5C: the loader allocates 0x6C bytes (alloc at 0x00911843, vftable 0x00B48364) and
+// this object is the member at +0x10; the ctor 0x0094CAA0 writes up to +0x58.
 // It is built inside another object, not allocated alone: the call at 0x00911872 is ctor 0x0094CAA0 on the member
 // at +0x10 of an object whose vftable is GFxConstShapeCharacterDef's (0x00B48364).
 // RTTI base GFxConstShapeNoStyles, vftable 0x00B4C4D4, 20 slots. Destructor body 0x0094D180, deleting stub 0x0094D260.
