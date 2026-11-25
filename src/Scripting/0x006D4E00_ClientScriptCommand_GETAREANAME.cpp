@@ -50,7 +50,7 @@ int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
             ResRef* ref = (ResRef*)refBuf;
             ref->ResRef::ResRef();
             p.src = area->res;
-            ((CResRef*)ref)->CopyLowered(&p.out, &p.src);
+            ((CResRef*)ref)->CopyLowered((CResRef*)&p.out, (const CResRef*)&p.src);
             char* text = ref->ToCString();
             result = text;
         }

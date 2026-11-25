@@ -52,7 +52,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
         if (p != 0) {
             ECBase::ECDynArray<CCItem*> bc(0);
             bool created;
-            { CResRef item(&resName); created = CCItem::CreateItemsFromTemplate(&item, &tag, args[0], &bc); }
+            { CResRef item(resName); created = CCItem::CreateItemsFromTemplate(&item, &tag, args[0], &bc); }
             if (created) {
                 for (unsigned int i = 0; i < bc.size(); ++i) {
                     bool interactive = args[3] != 0;

@@ -23,7 +23,7 @@ ArrivalPoint::ArrivalPoint() {
 // FUNCTION: 0x006C52B0
 void* ArrivalPoint::operator=(void* src) {
     PS tmp;
-    reinterpret_cast<CResRef*>(this)->CopyLowered((char*)&tmp + 7, src);
+    reinterpret_cast<CResRef*>(this)->CopyLowered((CResRef*)((char*)&tmp + 7), (const CResRef*)src);
     areaTag = ((ArrivalPoint*)src)->areaTag;
     waypointTag = ((ArrivalPoint*)src)->waypointTag;
     flags7C = ((ArrivalPoint*)src)->flags7C;

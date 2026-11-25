@@ -118,7 +118,7 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
     CCArea* area = g_clientExoApp->GetControlledCreatureArea();
     if (area) {
         a = (int)(log((double)a) / log(2.0)) + 1;
-        __declspec(align(1)) CResRef ref(&resource);
+        __declspec(align(1)) CResRef ref(resource);
         Math::Vector4f pos;
         pos.x = p->pos[0];
         pos.y = p->pos[1];
@@ -131,7 +131,7 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
             ori.z = p->ori[2];
             obj->SetOrientation(&ori);
             obj->SetActive(active != 0);
-            if (name.size != 0)
+            if (name.size() != 0)
                 obj->SetEventScript(&name);
             CCCreature* c = (CCCreature*)obj->ReturnZero_10();
             if (c && c->unkB60 != 0) {

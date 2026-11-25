@@ -32,7 +32,7 @@ int ScriptCommand::CREATEPOOL(int, int)
         return -639;
     CCArea* area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0) {
-        new (locals.name) CResRef(&locals.s);
+        new (locals.name) CResRef(locals.s);
         created = area->CreatePool((CResRef*)locals.name, size);
     }
     if (g_pVirtualMachine->StackPushInteger(created) == 0)

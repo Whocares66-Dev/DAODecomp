@@ -164,7 +164,7 @@ int CCItem::LoadFromListEntry(CResGFF* gff, unsigned int* entry)
     if (success == 0) {
         ((CResRef*)tmp)->FromCString("");
         void* src = gff->ReadFieldCResRef((CResRef*)res2, entry, "InventoryRes", &success, tmp);
-        ((CResRef*)res1)->CopyLowered(out, src);
+        ((CResRef*)res1)->CopyLowered((CResRef*)out, (const CResRef*)src);
         if (success == 0) goto fields;
     }
     if (((CResRef*)res1)->GetLength() > 0) {
