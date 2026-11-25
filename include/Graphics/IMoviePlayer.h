@@ -6,7 +6,7 @@ public:
     virtual bool Preload(void* name) = 0;
     virtual bool Play(void* name, bool loop) = 0;
     virtual void Pause(bool pause) = 0;
-    virtual void SetDirectSound(void* sound) = 0;
+    virtual int SetDirectSound(void* sound) = 0;
     virtual void SetSoundEnabled(bool enabled) = 0;
     virtual void SetVolume(int volume) = 0;
     virtual void Stop() = 0;
