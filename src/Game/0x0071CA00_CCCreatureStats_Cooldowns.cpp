@@ -1,10 +1,7 @@
 class CCCreatureStats;
 
-class CooldownManager {
-public:
-    CooldownManager(CCCreatureStats* s);
-    char pad0[0x24];
-};
+#include "CooldownManager.h"
+
 
 class CCCreatureStats {
 public:

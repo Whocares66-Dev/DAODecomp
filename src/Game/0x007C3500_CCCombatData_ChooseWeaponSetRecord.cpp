@@ -13,10 +13,8 @@ public:
     StringPairEntry& operator=(const StringPairEntry& source);
 };
 
-class SlotItemLocation {
-public:
-    CCItem* ItemIn(int which);
-};
+#include "SlotItemLocation.h"
+
 
 class EquipmentView {
 public:

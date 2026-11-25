@@ -11,11 +11,8 @@ public:
     static void __cdecl SaveSchema(void* schema, void* arg2);
 };
 
-class Inventory {
-public:
-    static void __cdecl DeclarePlotItemsField(void* a, void* b);
-    static void __cdecl SaveSchema(Gff4::Template* schema, void* arg2);
-};
+#include "Inventory.h"
+
 
 // FUNCTION: 0x00740750
 void __cdecl Inventory::SaveSchema(Gff4::Template* schema, void* arg2)
