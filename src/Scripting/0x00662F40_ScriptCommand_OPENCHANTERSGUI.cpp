@@ -1,16 +1,10 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 
 }
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class Journal {
 public:

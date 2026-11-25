@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CScriptEvent {
@@ -13,18 +14,12 @@ public:
     CScriptEvent* impactEvent;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopEngineStructure(int a, CScriptEvent** out);
-};
+
 
 class CClientExoApp {
 public:
     CProjectile* GetProjectileById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -37,12 +32,12 @@ public:
 // FUNCTION: 0x00661E50
 int ScriptCommand::SETPROJECTILEIMPACTEVENT(int, int)
 {
-    unsigned int id = 0xffffffff;
+    int id = 0xffffffff;
     CScriptEvent* ev;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     ev = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &ev) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&ev) == 0)
         return -639;
     CProjectile* p = g_clientExoApp->GetProjectileById(id);
     if (p != 0) {

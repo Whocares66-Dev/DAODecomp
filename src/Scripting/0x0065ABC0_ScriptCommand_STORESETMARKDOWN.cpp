@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class SubObj {
@@ -61,14 +62,6 @@ class CClientExoApp {
 public:
     CCObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -81,7 +74,7 @@ public:
 // FUNCTION: 0x0065ABC0
 int ScriptCommand::STORESETMARKDOWN(int, int)
 {
-    unsigned int objId;
+    int objId;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
     int value = -1;

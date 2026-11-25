@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCObject {
@@ -9,14 +10,6 @@ class CClientExoApp {
 public:
     CCObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(void* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {

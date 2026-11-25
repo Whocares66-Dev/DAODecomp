@@ -1,11 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

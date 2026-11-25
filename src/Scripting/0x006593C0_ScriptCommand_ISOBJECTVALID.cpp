@@ -1,18 +1,13 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushInteger(int value);
-};
+
 
 class GameObject;
 class CClientExoApp {
 public:
     GameObject* GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class GameObject {

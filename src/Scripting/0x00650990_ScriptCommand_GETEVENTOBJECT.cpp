@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #undef GetObject
 
@@ -6,15 +7,6 @@ public:
     virtual ~CDataArrays();
     int GetObject(unsigned int index);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-    int StackPopInteger(unsigned int* value);
-    int StackPushObject(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -25,8 +17,8 @@ public:
 int ScriptCommand::GETEVENTOBJECT(int, int)
 {
     CDataArrays* pStack;
-    unsigned int idx;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (int*)&pStack) == 0)
+    int idx;
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)(int*)&pStack) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return -639;

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
@@ -12,13 +13,9 @@ public:
     CCParty* GetParty();
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

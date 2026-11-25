@@ -1,15 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-    int StackPopInteger(unsigned int* value);
-    int StackPushObject(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand : public CommandPool {
 public:
@@ -27,9 +18,9 @@ struct EngineStruct {
 int ScriptCommand::GETCOMMANDOBJECT(int, int)
 {
     EngineStruct* local8 = 0;
-    unsigned int local4 = 0;
+    int local4 = 0;
     int value = -1;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (int*)&local8) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)(int*)&local8) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&local4) == 0)
         return -639;

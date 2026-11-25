@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "DetachRuneFromItemMessage.h"  // verified class header (tools/adopt.py)
 
@@ -10,14 +11,6 @@ class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -30,7 +23,7 @@ public:
 // FUNCTION: 0x00654F30
 int ScriptCommand::REMOVEITEMSUBITEM(int, int)
 {
-    unsigned int itemId;
+    int itemId;
     int rune;
     if (g_pVirtualMachine->StackPopObject(&itemId) == 0)
         return -639;

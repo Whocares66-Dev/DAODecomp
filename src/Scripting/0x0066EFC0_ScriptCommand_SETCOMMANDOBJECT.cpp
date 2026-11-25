@@ -1,16 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-    int StackPopObject(int* out);
-    int StackPopInteger(int* out);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -25,7 +15,7 @@ int ScriptCommand::SETCOMMANDOBJECT(int, int)
     int local_c = 0;
     int local_4 = 0;
     int local_8 = -1;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, &local_c) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&local_c) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopObject(&local_8) == 0)
         return -639;
@@ -35,7 +25,7 @@ int ScriptCommand::SETCOMMANDOBJECT(int, int)
         CDataArrays* arr = *(CDataArrays**)(local_c + 4);
         arr->SetObject(local_4, local_8);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, local_c) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)local_c) == 0)
         return -638;
     typedef void (__thiscall *ReleaseCommandFn)(CommandPool*, void*);
     ((CommandPool*)((CommandPool*)this))->ReleaseCommand(&local_c);

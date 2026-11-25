@@ -1,15 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
-
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(ECBase::ECString* value);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 namespace Console {
 class Console {

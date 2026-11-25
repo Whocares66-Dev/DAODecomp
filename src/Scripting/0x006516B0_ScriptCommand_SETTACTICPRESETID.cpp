@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void** value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class PartyTactics {
 public:
@@ -24,7 +17,7 @@ int ScriptCommand::SETTACTICPRESETID(int, int)
 {
     void* obj;
     int id;
-    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
         return -639;

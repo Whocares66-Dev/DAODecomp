@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned* obj);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CreatureObject {
 public:
@@ -29,7 +22,7 @@ public:
 // FUNCTION: 0x00664640
 int ScriptCommand::GETCOMBATANTTYPE(int, int)
 {
-    unsigned obj = 0xffffffff;
+    int obj = 0xffffffff;
     int type = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;

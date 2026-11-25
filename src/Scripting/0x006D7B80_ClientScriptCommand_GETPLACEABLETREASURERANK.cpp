@@ -1,10 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
+
 
 class Placeable {
 public:
@@ -16,8 +13,6 @@ class CClientExoApp {
 public:
     Placeable* GetPlaceableById(int id);
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {
@@ -30,7 +25,7 @@ int ClientScriptCommand::GETPLACEABLETREASURERANK(int commandId, int argumentCou
 {
     int value = 0;
     void* obj;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return -0x27f;
     Placeable* p = g_clientExoApp->GetPlaceableById((int)obj);
     if (p != 0)

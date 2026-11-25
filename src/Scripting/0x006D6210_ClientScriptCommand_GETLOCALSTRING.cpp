@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 // Supply out-of-line string members omitted by the verified facade; layout is unchanged.
 #define pad0 pad0; wstring(); wstring(const char*); wstring& operator=(const wstring&)
@@ -36,16 +37,6 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-class CVirtualMachine {
-public:
-    void* GetDword_0x0();
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* s);
-    int StackPushInteger(int value);
-    int StackPushFloat(float value);
-    int StackPushString(ECBase::ECString* s);
-};
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 class ClientScriptCommand {
 public:

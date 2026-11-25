@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class Equipment {
@@ -20,10 +21,7 @@ public:
     SmartData::Attribute equipAttr;
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
@@ -35,7 +33,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

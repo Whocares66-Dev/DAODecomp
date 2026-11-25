@@ -1,11 +1,8 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopString(ECBase::ECString* value);
-};
+
 
 #include "Stub.h"
 
@@ -32,8 +29,6 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

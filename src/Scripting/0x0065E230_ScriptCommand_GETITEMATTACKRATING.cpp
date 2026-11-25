@@ -1,20 +1,13 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPushFloat(float value);
-};
+
 
 class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);
 };
-
-
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern CRules* g_rules;
 
@@ -26,7 +19,7 @@ public:
 // FUNCTION: 0x0065E230
 int ScriptCommand::GETITEMATTACKRATING(int, int)
 {
-    unsigned int id = 0xffffffff;
+    int id = 0xffffffff;
     float value = 0.0f;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;

@@ -1,13 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -41,8 +34,8 @@ public:
 // FUNCTION: 0x00655910
 int ScriptCommand::GETANGLEBETWEENOBJECTS(int, int)
 {
-    unsigned int a;
-    unsigned int b;
+    int a;
+    int b;
     float angle;
     if (g_pVirtualMachine->StackPopObject(&a) == 0)
         return -639;

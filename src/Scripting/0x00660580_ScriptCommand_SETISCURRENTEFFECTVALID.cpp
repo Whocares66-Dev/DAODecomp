@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
@@ -5,13 +6,6 @@
 class CScriptEvent;
 class CGameEffect;
 class CRes;
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CScriptEvent {
 public:

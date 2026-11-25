@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 struct CCreature {
@@ -5,18 +6,12 @@ struct CCreature {
     float roamRadius;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopFloat(float* value);
-};
+
 
 class CClientExoApp {
 public:
     CCreature* GetCreatureById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -34,7 +29,7 @@ public:
 // FUNCTION: 0x00666AB0
 int ScriptCommand::SETROAMRADIUS(int, int)
 {
-    unsigned int id;
+    int id;
     float radius;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -7,18 +8,12 @@ __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* id);
-    int StackPushVector(Vec4* v);
-};
+
 
 class CClientExoApp {
 public:
     CGameObject* GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -49,5 +44,5 @@ int ScriptCommand::GETORIENTATION(int, int)
             }
         }
     }
-    return g_pVirtualMachine->StackPushVector(&v) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushVector((float *)&v) != 0 ? 0 : -638;
 }

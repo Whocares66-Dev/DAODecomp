@@ -1,19 +1,9 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string();
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
-
-
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-    int StackPopString(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class OnlineFeatures {
 public:
@@ -41,7 +31,7 @@ int ScriptCommand::UPDATESTAT(int, int)
     float f = 0.0f;
     int i1;
     int i2;
-    if (g_pVirtualMachine->StackPopString(&s1) == 0)
+    if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&s1) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&i1) == 0)
         return -639;
@@ -49,7 +39,7 @@ int ScriptCommand::UPDATESTAT(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopString(&s2) == 0)
+    if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&s2) == 0)
         return -639;
     if (EclipseGame::Get() != 0) {
         EclipseGame::Get()->GetOnlineFeatures()->ForScript_UpdateOnlineStatistic(s1, i1, i2, f, s2);

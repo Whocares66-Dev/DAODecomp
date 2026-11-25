@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
@@ -15,15 +16,6 @@ class ECResMan {
 public:
     static bool IsValidResourceName(ECBase::ECString* name, bool strictSingleDot);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, CScriptEvent** out);
-    int StackPopInteger(int* value);
-    int StackPushResource(ECBase::ECString* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -55,7 +47,7 @@ int ScriptCommand::GETEVENTRESOURCE(int, int)
     CScriptEvent* ev;
     int idx;
     ECBase::ECString s;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &ev) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&ev) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return -639;

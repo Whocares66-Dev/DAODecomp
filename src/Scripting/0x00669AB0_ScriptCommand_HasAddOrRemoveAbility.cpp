@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CRules.h"
 
@@ -48,15 +49,6 @@ public:
     CCCreature* GetCreatureById(unsigned int id);
     CCParty* GetParty();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopInteger(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern CRules* g_rules;
 

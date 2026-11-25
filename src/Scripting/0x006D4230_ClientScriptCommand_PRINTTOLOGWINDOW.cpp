@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "VC8StringOperations.h"
 #include <windows.h>
 #include "GUI/PrintToLogWindowMessage.h"  // verified class header (tools/adopt.py)
@@ -13,13 +14,6 @@ public:
 namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
-
-class CVirtualMachine {
-public:
-    int StackPopString(std::wstring* s);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class CClientExoAppData {
 public:
@@ -43,11 +37,11 @@ public:
 int ClientScriptCommand::PRINTTOLOGWINDOW(int id, int nArgs)
 {
     FUN_004C0D90 text;
-    if (g_VirtualMachine->StackPopString(&text) == 0)
+    if (g_VirtualMachine->StackPopString((ECBase::ECString *)&text) == 0)
         return -0x27f;
     FUN_004C0D90 logType;
     if (nArgs >= 2) {
-        if (g_VirtualMachine->StackPopString(&logType) == 0)
+        if (g_VirtualMachine->StackPopString((ECBase::ECString *)&logType) == 0)
             return -0x27f;
     }
     Messages::Send(&GUI::PrintToLogWindowMessage(text, logType, true), g_clientExoApp->CClientExoApp_data.GetGUI());

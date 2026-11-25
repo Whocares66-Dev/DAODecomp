@@ -1,14 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 int _ftol2_sse();
-
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

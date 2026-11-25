@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <CCItem.h>
 #include <ItemPossessor.h>
@@ -6,14 +7,7 @@
 // the exe calls the new items' back out of line (one folded body for pointer elements)
 template<> CCItem*& ECBase::ECDynArray<CCItem*>::Back();
 
-class CVirtualMachine {
-public:
-    int StackPopResource(ECBase::ECString* out);
-    int StackPopObject(unsigned int* out);
-    int StackPopInteger(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushObject(int value);
-};
+
 
 class CResRef {
 public:
@@ -26,8 +20,6 @@ public:
     ItemPossessor* GetItemPossessorById(unsigned int id);
     CCObject* GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern unsigned int g_inventoryFlags;
 extern int DAT_00B5940C;
@@ -52,7 +44,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
     ECBase::ECString resName;
     if (g_pVirtualMachine->StackPopResource(&resName) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopObject((unsigned int*)&args[2]) == 0)
+    if (g_pVirtualMachine->StackPopObject((int *)(unsigned int*)&args[2]) == 0)
         return -639;
     args[0] = 1;
     if (g_pVirtualMachine->StackPopInteger(&args[0]) == 0)

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
@@ -5,13 +6,6 @@
 namespace EffectPredicates {
 class EffectMatcher { public: static bool __stdcall IdIs(CGameEffect*, int); };
 }
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-extern CVirtualMachine* g_pVirtualMachine;
 
 class Item {
 public:

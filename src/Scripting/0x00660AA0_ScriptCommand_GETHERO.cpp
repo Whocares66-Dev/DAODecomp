@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty;
@@ -12,13 +13,9 @@ public:
     unsigned int GetHero();
 };
 
-class CVirtualMachine {
-public:
-    int StackPushObject(int value);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

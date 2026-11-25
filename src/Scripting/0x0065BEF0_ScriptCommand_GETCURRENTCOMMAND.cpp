@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -38,5 +31,5 @@ int ScriptCommand::GETCURRENTCOMMAND(int, int)
     CCObject* o = (CCObject*)g_clientExoApp->GetObjectById(obj);
     if (o != 0)
         esi = o->GetCurrentCommand();
-    return g_pVirtualMachine->StackPushEngineStructure(2, esi) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushEngineStructure(2, (void *)esi) != 0 ? 0 : -638;
 }

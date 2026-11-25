@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -18,13 +19,9 @@ public:
     CCParty& GetParty();
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

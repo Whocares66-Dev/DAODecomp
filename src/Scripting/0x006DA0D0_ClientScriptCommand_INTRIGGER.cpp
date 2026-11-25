@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class CClientExoApp {
 public:
@@ -44,8 +37,8 @@ public:
 // FUNCTION: 0x006DA0D0
 int ClientScriptCommand::INTRIGGER(int commandId, int argumentCount)
 {
-    unsigned int creatureId;
-    unsigned int value;
+    int creatureId;
+    int value;
     if (g_VirtualMachine->StackPopObject(&creatureId) == 0)
         return -0x27f;
     if (g_VirtualMachine->StackPopObject(&value) == 0)

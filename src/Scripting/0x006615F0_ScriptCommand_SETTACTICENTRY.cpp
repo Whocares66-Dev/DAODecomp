@@ -1,13 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
 

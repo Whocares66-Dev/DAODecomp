@@ -1,13 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class CCArea {
 public:
@@ -51,7 +44,7 @@ public:
 int ClientScriptCommand::GETROOMID(int commandId, int argumentCount)
 {
     Vec4 pos;
-    unsigned int id;
+    int id;
     int value = -1;
     pos.x = 0.0f;
     pos.y = 0.0f;

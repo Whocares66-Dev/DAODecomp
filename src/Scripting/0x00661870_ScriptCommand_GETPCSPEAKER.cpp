@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CClientExoApp {
@@ -5,13 +6,9 @@ public:
     DWORD GetControlledCreatureId();
 };
 
-class CVirtualMachine {
-public:
-    int StackPushObject(int value);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

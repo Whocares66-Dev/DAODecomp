@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class Notifications {
@@ -17,14 +18,6 @@ class CClientExoApp {
 public:
     CCParty* GetParty();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -38,7 +31,7 @@ public:
 int ScriptCommand::ADJUSTFOLLOWERAPPROVAL(int, int argc)
 {
     int optional = 0;
-    unsigned int value;
+    int value;
     int amount;
     CCParty* party;
     if (g_pVirtualMachine->StackPopObject(&value) == 0)

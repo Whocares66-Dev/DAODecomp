@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
@@ -26,13 +27,6 @@ public:
     int GetInteger(unsigned int index);
     float GetFloat(unsigned int index);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern bool DAT_00B59409;
 
@@ -48,7 +42,7 @@ public:
 int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
 {
     CDataArrays* arr;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (int*)&arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)(int*)&arr) == 0)
         return -639;
     if (arr != 0 && (arr->field24 == 0x3f4 || arr->field24 == 0x422)) {
         CGameObject* obj = 0;

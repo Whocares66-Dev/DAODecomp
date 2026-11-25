@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class Orders {
@@ -17,13 +18,6 @@ public:
     char pad0[0x114];
     GameModeController* gameModeController;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {

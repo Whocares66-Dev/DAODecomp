@@ -1,15 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include <LocString.h>
-
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include "ItemIteratorHandle.h"
 #include "ScriptArray.h"
@@ -18,8 +19,6 @@ class CCCreature { public: char pad[0xbe0]; ContainerAttribute inventory; Contai
 class CPlaceable { public: char pad[0x678]; ContainerAttribute inventory; };
 class Store { public: char pad[0x444]; ContainerAttribute inventory; };
 class CClientExoApp { public: CGameObject* GetGameObjectById(int); }; extern CClientExoApp* g_clientExoApp;
-
-class CVirtualMachine { public: int StackPopObject(int*); int StackPopInteger(int*); int StackPopString(ECBase::ECString*); int StackPushArray(const ScriptArray*); }; extern CVirtualMachine* g_pVirtualMachine;
 extern unsigned char DAT_00B593FC; extern unsigned char DAT_00B59400; extern unsigned char DAT_00B59403;
 class ScriptCommand { public: int GETITEMSININVENTORY(int,int); };
 // FUNCTION: 0x00672410

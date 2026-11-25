@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
@@ -13,15 +14,6 @@ class CClientExoApp {
 public:
     void* GetItemPossessorById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopString(ECBase::ECString* value);
-    int StackPushObject(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

@@ -1,13 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 DWORD FUN_0041E870();
-
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

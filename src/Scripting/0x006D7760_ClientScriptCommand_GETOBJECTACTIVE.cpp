@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreature;
@@ -58,15 +59,6 @@ class CClientExoApp {
 public:
     ClientObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopInteger(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {
@@ -78,7 +70,7 @@ public:
 int ClientScriptCommand::GETOBJECTACTIVE(int commandId, int argumentCount)
 {
     int skip;
-    unsigned int objectId;
+    int objectId;
     int value;
     if (g_VirtualMachine->StackPopObject(&objectId) == 0)
         return -0x27f;

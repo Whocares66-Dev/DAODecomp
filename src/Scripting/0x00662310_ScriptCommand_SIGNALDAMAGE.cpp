@@ -1,9 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-};
+
 
 class CClientExoApp {
 public:
@@ -25,8 +23,6 @@ public:
 #include "Stub.h"
 
 unsigned char __cdecl IsObjectOnScreen(void* object, void* offset, int marginX, int marginY);
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

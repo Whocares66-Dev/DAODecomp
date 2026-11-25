@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 // The standalone headers have incompatible auxiliary vector declarations.
@@ -24,19 +25,12 @@ public:
     char type;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopEngineStructure(int a, int* out);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -56,7 +50,7 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (int*)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)(int*)&cmd) == 0)
         return -639;
     GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(objectId);
     if (obj) {

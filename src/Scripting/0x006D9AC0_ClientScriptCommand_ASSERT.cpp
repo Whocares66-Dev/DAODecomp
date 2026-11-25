@@ -1,16 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    char pad0[0x64];
-    int nestingLevel;
-    CVirtualMachineScript scripts[1];
-    int StackPopInteger(int* out);
-    int StackPopString(ECBase::ECString* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

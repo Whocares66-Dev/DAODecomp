@@ -1,14 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CClientVirtualMachineCommands.h"  // verified class header (tools/adopt.py)
-
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 
 

@@ -1,16 +1,8 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include "ECBase/ECString.h"
 #include "CRules.h"
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CRules* g_rules;
 extern wchar_t DAT_00adee0c[];
 

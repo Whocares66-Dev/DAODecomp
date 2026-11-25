@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(void* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class CClientExoApp {
 public:
@@ -43,7 +36,7 @@ int ClientScriptCommand::SETANIMATION(int id, int nArgs)
     if (g_VirtualMachine->StackPopObject(&objId) == 0)
         return -0x27f;
     unsigned short animArr[2];
-    if (g_VirtualMachine->StackPopInteger(animArr) == 0)
+    if (g_VirtualMachine->StackPopInteger((int *)animArr) == 0)
         return -0x27f;
     void* obj = g_clientExoApp->GetObjectById(objId);
     if (obj != 0) {

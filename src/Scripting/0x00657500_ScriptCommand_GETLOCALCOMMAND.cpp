@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "Stub.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
@@ -25,17 +26,6 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    void* GetDword_0x0();
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushEngineStructure(int a, int b);
-};
-
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -82,7 +72,7 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
             b = sb->ForScript_GetLocalCommand(&key);
         }
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, b) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)b) == 0)
         return -638;
     return 0;
 }

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 // Isolate auxiliary declarations shared by the standalone verified headers.
 #include "Command.h"  // verified class header (tools/adopt.py)
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
@@ -16,14 +17,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushEngineStructure(int type, Command* command);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

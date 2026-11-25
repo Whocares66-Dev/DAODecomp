@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "Stub.h"
 #include <windows.h>
 // Supply the default constructor and assignment omitted by the verified string facade.
@@ -38,20 +39,12 @@ public:
     unsigned char type;
 };
 
-class CVirtualMachine {
-public:
-    void* GetDword_0x0();
-    int StackPopObject(int* value);
-    int StackPopString(ECBase::ECString* value);
-    int StackPushResource(ECBase::ECString* value);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

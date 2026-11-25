@@ -1,11 +1,8 @@
+#include "CVirtualMachine.h"
 #include <math.h>
 #include "ScriptArray.h"
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushArray(const ScriptArray* array);
-};
+
 
 
 class CCArea {
@@ -22,9 +19,6 @@ class CClientExoApp {
 public:
     CCModule* GetModule();
 };
-
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern int g_invalidTeamId;
 

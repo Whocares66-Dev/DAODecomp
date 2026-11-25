@@ -1,14 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <dao_x87.h>
 #include <xmmintrin.h>
-
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* value);
-    int StackPushVector(float* v);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

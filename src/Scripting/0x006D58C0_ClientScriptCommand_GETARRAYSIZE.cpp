@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
 #include <windows.h>
@@ -13,14 +14,6 @@ public:
     void ZeroDwords_0_4_8();
 };
 }
-
-class CVirtualMachine {
-public:
-    int StackPopValue(ScriptStackValue* v);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPeekString(void** outString, int depth);
-    int StackPopCells(int count);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 #include "Stub.h"
 

@@ -1,19 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
-
-
-
-
-
-
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CRules* g_rules;
 
 class ClientScriptCommand {

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 // The standalone Command header omits the setters used below.
 #undef small
@@ -26,15 +27,6 @@ public:
     int c;
     void NoOp();
 };
-
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, Stub** out);
-    int StackPushEngineStructure(int a, Command* b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class AIMaster {
 public:
@@ -71,7 +63,7 @@ int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
     Command* cmds[1];
     ScriptCommand* self = this;
     cmds[0] = cmd;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, &params) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&params) == 0)
         return -639;
     if (handler != 0) {
         cmd = reinterpret_cast<Command*>(handler->New());

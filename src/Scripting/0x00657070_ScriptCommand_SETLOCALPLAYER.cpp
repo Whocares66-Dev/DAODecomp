@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
 
@@ -26,15 +27,6 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopEngineStructure(int a, int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 void __cdecl Free(void* p);
@@ -56,7 +48,7 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(5, (int*)&structure) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(5, (void **)(int*)&structure) == 0)
         return -639;
     GameObject* go = (GameObject*)g_clientExoApp->GetGameObjectById(objectId);
     if (go != 0) {

@@ -1,17 +1,12 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(void* value);
-};
+
 
 class CClientExoApp {
 public:
     int GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -34,7 +29,7 @@ int ScriptCommand::SETMAXHEALTH(int, int)
     struct { int obj; short value; } s;
     if (g_pVirtualMachine->StackPopObject(&s.obj) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopInteger(&s.value) == 0)
+    if (g_pVirtualMachine->StackPopInteger((int *)&s.value) == 0)
         return -639;
     void* target = (void*)g_clientExoApp->GetObjectById(s.obj);
     if (target != 0) {

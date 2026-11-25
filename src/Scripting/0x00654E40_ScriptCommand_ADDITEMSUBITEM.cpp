@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
 #include "AttachRuneToItemMessage.h"  // verified class header (tools/adopt.py)
@@ -7,14 +8,6 @@ class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

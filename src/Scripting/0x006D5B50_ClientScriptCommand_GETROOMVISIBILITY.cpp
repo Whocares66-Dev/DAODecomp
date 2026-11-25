@@ -1,10 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* out);
-    int StackPushInteger(int value);
-};
+
 
 class CRoom {
 public:
@@ -22,8 +19,6 @@ public:
     int GetControlledCreatureId();
     CCArea* GetAreaById(unsigned int id);
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {

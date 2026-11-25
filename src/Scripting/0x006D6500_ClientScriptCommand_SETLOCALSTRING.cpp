@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 // Supply the two out-of-line string constructors used here, which the
 // verified header omits, without changing its data members or layout.
@@ -40,16 +41,6 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(int* out);
-    int StackPopFloat(float* out);
-    int StackPopString(ECBase::ECString* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {

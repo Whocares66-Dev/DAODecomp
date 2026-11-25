@@ -1,10 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPushObject(int value);
-};
+
 
 class CObjA;
 class CObjB {
@@ -27,8 +24,6 @@ class CClientExoApp {
 public:
     CObjA* GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -41,7 +36,7 @@ public:
 // FUNCTION: 0x00655000
 int ScriptCommand::GETAREAORATTACKTARGET(int param_1, int)
 {
-    unsigned int id = 0xffffffff;
+    int id = 0xffffffff;
     int value = -1;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;

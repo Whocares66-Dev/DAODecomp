@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 struct CObject {
@@ -9,14 +10,6 @@ class CClientExoApp {
 public:
     CObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern int g_invalidTeamId;
 

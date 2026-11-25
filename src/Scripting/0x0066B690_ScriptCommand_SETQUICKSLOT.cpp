@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 #include <string>
@@ -30,15 +31,6 @@ public:
     __forceinline CCCreatureStats* GetStats() { return stats.Get(); }
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopInteger(int* out);
-    int StackPopString(std::wstring* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class CClientExoApp {
 public:
     CCCreature* GetCreatureById(unsigned int id);
@@ -65,7 +57,7 @@ int ScriptCommand::SETQUICKSLOT(int, int argc)
         return -639;
     std::wstring tag;
     if (argc > 3) {
-        if (g_pVirtualMachine->StackPopString(&tag) == 0)
+        if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&tag) == 0)
             return -639;
     }
     CCCreature* creature = g_clientExoApp->GetCreatureById(obj);

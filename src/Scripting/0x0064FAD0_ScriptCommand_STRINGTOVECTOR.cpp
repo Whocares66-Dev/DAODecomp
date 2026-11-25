@@ -1,14 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 #pragma inline_depth(1)
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* value);
-    int StackPushVector(float* v);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

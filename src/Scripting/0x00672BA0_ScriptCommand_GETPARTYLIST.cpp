@@ -1,13 +1,6 @@
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void** value);
-    int StackPushArray(const ScriptArray* array);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCParty {
 public:
@@ -40,7 +33,7 @@ public:
 int ScriptCommand::GETPARTYLIST(int, int)
 {
     void* obj;
-    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
         return -639;
     ECBase::ECDynArray<unsigned int> ids;
     CCPlayer* pl = g_clientExoApp->player;

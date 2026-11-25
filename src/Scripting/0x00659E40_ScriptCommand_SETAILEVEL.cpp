@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class AIMaster;
@@ -26,14 +27,6 @@ public:
     int unk2B4;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class CClientExoApp {
 public:
     char pad0[0x1ac];
@@ -56,7 +49,7 @@ public:
 // FUNCTION: 0x00659E40
 int ScriptCommand::SETAILEVEL(int, int)
 {
-    unsigned int objId;
+    int objId;
     int level;
     CCObject* obj;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)

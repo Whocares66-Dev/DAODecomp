@@ -1,13 +1,9 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class AIMaster;
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned* out);
-    int StackPopEngineStructure(int a, int* out);
-    int StackPopInteger(int* value);
-};
+
 
 class VMStruct {
 public:
@@ -26,8 +22,6 @@ public:
     AIMaster* aiMaster;
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -41,12 +35,12 @@ public:
 // FUNCTION: 0x00657E40
 int ScriptCommand::SIGNALEVENT(int, int argc)
 {
-    unsigned int id;
+    int id;
     VMStruct* st;
     int flag = 0;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (int*)&st) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)(int*)&st) == 0)
         return -639;
     if (argc > 2 && g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return -639;

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string();
@@ -16,13 +17,6 @@ class CClientExoApp {
 public:
     CCModule* GetModule();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopString(std::wstring* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -35,9 +29,9 @@ int ScriptCommand::SETSHAREDCHARAREANAME(int, int)
 {
     std::wstring a;
     std::wstring b;
-    if (g_pVirtualMachine->StackPopString(&a) == 0)
+    if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&a) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopString(&b) == 0)
+    if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&b) == 0)
         return -639;
     if (g_clientExoApp->GetModule() != 0) {
         g_clientExoApp->GetModule()->SetSharedCharAreaName(a);

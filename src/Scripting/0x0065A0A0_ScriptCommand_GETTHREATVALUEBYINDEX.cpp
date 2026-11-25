@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class ThreatTable {
@@ -21,15 +22,6 @@ class CClientExoApp {
 public:
     CCreature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(unsigned int* value);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -43,7 +35,7 @@ int ScriptCommand::GETTHREATVALUEBYINDEX(int, int)
     int obj = -1;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
-    unsigned int idx = 0;
+    int idx = 0;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return -639;
     float result = 0.0f;

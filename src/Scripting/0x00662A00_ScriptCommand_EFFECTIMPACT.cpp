@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <new>
 
@@ -16,13 +17,7 @@ public:
     int pad[(0x7c - 4) / 4];
 };
 
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* value);
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-    int StackPushEngineStructure(int a, int b);
-};
+
 
 class CGameObjectArray {
 public:
@@ -34,8 +29,6 @@ public:
     char pad0[0xcc];
     CGameObjectArray* stubObject;
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern bool DAT_00B59409;
 
@@ -76,7 +69,7 @@ int ScriptCommand::EFFECTIMPACT(int, int)
     bool bVar = objects->GetGameObject(mode, &found);
     if (bVar == DAT_00B59409 && found != 0)
         CGameEffect::SetCreatorFromObjectId(effect, mode);
-    if (!g_pVirtualMachine->StackPushEngineStructure(3, (int)effect))
+    if (!g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)effect))
         return -638;
     if (effect)
         delete effect;

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 struct Vec3 {
@@ -5,14 +6,6 @@ struct Vec3 {
     float y;
     float z;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* out);
-    int StackPushVector(float* v);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

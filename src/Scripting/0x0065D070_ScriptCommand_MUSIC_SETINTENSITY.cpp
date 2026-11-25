@@ -1,12 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "SoundManager.h"
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class MusicController {
 public:

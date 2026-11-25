@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
@@ -16,12 +17,7 @@ private:
 };
 #pragma comment(linker, "/alternatename:?FUN_004C0D90@LocalWideString@@QAEXXZ=??0wstring@std@@QAE@XZ")
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* id);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopResource(ECBase::ECString* out);
-};
+
 
 #include "Stub.h"
 
@@ -34,8 +30,6 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

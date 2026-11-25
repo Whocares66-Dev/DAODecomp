@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -7,18 +8,12 @@ public:
 };
 }
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -29,7 +24,7 @@ public:
 // FUNCTION: 0x0066BD00
 int ScriptCommand::GETITEMVALUE(int, int)
 {
-    unsigned int id;
+    int id;
     int value = 0;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;

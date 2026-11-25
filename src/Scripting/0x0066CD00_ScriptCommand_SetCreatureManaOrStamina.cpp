@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class PropObj {
 public:
@@ -75,7 +68,7 @@ public:
 // FUNCTION: 0x0066CD00
 int ScriptCommand::SetCreatureManaOrStamina(int, int)
 {
-    unsigned int id;
+    int id;
     int amount;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;

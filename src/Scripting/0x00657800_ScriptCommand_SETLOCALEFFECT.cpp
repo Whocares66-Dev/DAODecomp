@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
@@ -14,15 +15,6 @@ class EngineStructure {
 public:
     virtual void vf0(int flags);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopEngineStructure(int a, EngineStructure** out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 #include "Stub.h"
 
@@ -48,7 +40,7 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, &st) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&st) == 0)
         return -639;
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0) {

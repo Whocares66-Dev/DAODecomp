@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CDataArrays {
@@ -12,15 +13,6 @@ __declspec(align(16)) struct Vec4f {
     float z;
     float w;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int, void*);
-    int StackPopInteger(int*);
-    int StackPushEngineStructure(int, void*);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class StubBase {
 public:
@@ -54,11 +46,11 @@ int ScriptCommand::SETEVENTLOCATION(int, int)
     StubBase* pos = 0;
     int idx;
     Vec4f vec;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&arr) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, &pos) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&pos) == 0)
         return -639;
     vec.x = ((Vec4f*)pos)->x;
     vec.y = ((Vec4f*)pos)->y;

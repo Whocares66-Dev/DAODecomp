@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreature;
@@ -12,13 +13,6 @@ public:
     CCCreatureStats* Get();
 };
 }
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopInteger(int* out);
-};
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCObject;
 
@@ -97,7 +91,7 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
 {
     int local_10 = 0;
     unsigned int local_c[3];
-    if (g_pVirtualMachine->StackPopObject(&local_c[0]) == 0)
+    if (g_pVirtualMachine->StackPopObject((int *)&local_c[0]) == 0)
         return -639;
     if (param_2 > 1 && g_pVirtualMachine->StackPopInteger(&local_10) == 0)
         return -639;

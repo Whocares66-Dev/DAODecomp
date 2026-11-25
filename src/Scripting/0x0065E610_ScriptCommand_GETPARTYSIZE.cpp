@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
@@ -16,14 +17,6 @@ public:
     int pad0[0xd0 / 4];
     CCPlayer* player;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

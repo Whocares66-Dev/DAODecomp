@@ -1,10 +1,8 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "LockerUploadRequest.h"  // verified class header (tools/adopt.py)
 
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-};
+
 
 class OnlineFeatures {
 public:
@@ -16,8 +14,6 @@ public:
     static EclipseGame* Get();
     OnlineFeatures* GetOnlineFeatures();
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

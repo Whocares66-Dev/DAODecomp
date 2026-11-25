@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
@@ -27,14 +28,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 #include "Stub.h"
 
 class ScriptCommand {
@@ -48,7 +41,7 @@ public:
 int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)
 {
     float* a = (float*)-1;
-    if (g_pVirtualMachine->StackPopObject(&a) == 0)
+    if (g_pVirtualMachine->StackPopObject((int *)&a) == 0)
         return -639;
     Vec4 v;
     v.x = 0.0;
@@ -62,7 +55,7 @@ int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)
         *(__m128*)&loc->position = *(__m128*)&v;
         *(__m128*)&loc->orientation = *(__m128*)&c->pos130;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(1, (int)loc) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(1, (void *)(int)loc) == 0)
         return -638;
     if (loc) {
         // Preserve the original folded destructor call.

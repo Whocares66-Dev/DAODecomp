@@ -1,14 +1,7 @@
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-    int StackPushArray(const ScriptArray* array);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

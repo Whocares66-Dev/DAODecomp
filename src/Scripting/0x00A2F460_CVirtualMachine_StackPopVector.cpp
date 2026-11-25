@@ -1,9 +1,5 @@
-class CVirtualMachine
-{
-public:
-    int StackPopFloat(float* out);
-    void StackPopVector(float* v);
-};
+#include "CVirtualMachine.h"
+
 
 // FUNCTION: 0x00A2F460
 void CVirtualMachine::StackPopVector(float* v)

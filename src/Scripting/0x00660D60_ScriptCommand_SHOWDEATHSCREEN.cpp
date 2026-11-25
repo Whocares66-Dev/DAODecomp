@@ -1,16 +1,10 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
 public:
     void ForScript_ShowDeathScreen(bool show);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class GameModeController {
 public:

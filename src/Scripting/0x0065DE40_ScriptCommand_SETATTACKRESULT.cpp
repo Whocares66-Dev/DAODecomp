@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #undef GetObject
 
@@ -38,15 +39,6 @@ class CClientExoApp {
 public:
     CCCreature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopInteger(int* out);
-    int StackPopEngineStructure(int type, CGameEffect** out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -57,20 +49,20 @@ public:
 // FUNCTION: 0x0065DE40
 int ScriptCommand::SETATTACKRESULT(int, int)
 {
-    unsigned int creatureId = 0xffffffff;
+    int creatureId = 0xffffffff;
     if (g_pVirtualMachine->StackPopObject(&creatureId) == 0)
         return -639;
     int resultMain = 0;
     if (g_pVirtualMachine->StackPopInteger(&resultMain) == 0)
         return -639;
     CGameEffect* effectMain = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, &effectMain) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&effectMain) == 0)
         return -639;
     int resultOff = 0;
     if (g_pVirtualMachine->StackPopInteger(&resultOff) == 0)
         return -639;
     CGameEffect* effectOff = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, &effectOff) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&effectOff) == 0)
         return -639;
     CCCreature* creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0) {

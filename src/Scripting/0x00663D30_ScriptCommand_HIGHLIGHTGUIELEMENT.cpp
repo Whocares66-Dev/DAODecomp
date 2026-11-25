@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace GUI {
@@ -6,13 +7,6 @@ public:
     void SetGuiHighlight(unsigned int index, bool highlight, int arg);
 };
 }
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:

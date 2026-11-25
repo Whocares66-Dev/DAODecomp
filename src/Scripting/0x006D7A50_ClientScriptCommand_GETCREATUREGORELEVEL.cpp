@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class CAppearance {
 public:
@@ -50,7 +43,7 @@ public:
 // FUNCTION: 0x006D7A50
 int ClientScriptCommand::GETCREATUREGORELEVEL(int commandId, int argumentCount)
 {
-    unsigned int objId;
+    int objId;
     if (g_VirtualMachine->StackPopObject(&objId) == 0)
         return -0x27f;
     float level = 0.0f;

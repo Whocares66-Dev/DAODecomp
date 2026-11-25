@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -5,14 +6,6 @@ struct __declspec(align(16)) Vector3 {
     float x, y, z, w;
     static float Magnitude(const Vector3& v);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class CClientExoApp {
 public:
@@ -46,10 +39,10 @@ public:
 int ClientScriptCommand::GETDISTANCEBETWEENOBJECTS(int id, int nArgs)
 {
     float dist = -1.0f;
-    unsigned int id1;
+    int id1;
     if (g_VirtualMachine->StackPopObject(&id1) == 0)
         return -0x27f;
-    unsigned int id2;
+    int id2;
     if (g_VirtualMachine->StackPopObject(&id2) == 0)
         return -0x27f;
     int o1 = g_clientExoApp->GetObjectById(id1);

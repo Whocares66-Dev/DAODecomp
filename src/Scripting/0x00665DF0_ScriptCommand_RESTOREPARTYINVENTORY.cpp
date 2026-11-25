@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
@@ -5,18 +6,13 @@ public:
     void ForScript_RestorePartyInventory(int placeable);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-};
+
 
 class CClientExoApp {
 public:
     CCParty* GetParty();
     int GetPlaceableById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

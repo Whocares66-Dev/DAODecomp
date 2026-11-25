@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 
@@ -6,11 +7,7 @@ namespace std {
 template<> void vector<int>::push_back(const int& value);
 }
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* id);
-    int StackPushArray(const ScriptArray* array);
-};
+
 
 class CCAreaOfEffectObject {
 public:
@@ -29,8 +26,6 @@ public:
     CCCreature* GetCreatureById(unsigned int id);
     CCAreaOfEffectObject* GetAreaOfEffectObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -41,7 +36,7 @@ public:
 // FUNCTION: 0x006734B0
 int ScriptCommand::GETABILITIESDUETOAOES(int, int)
 {
-    unsigned int id;
+    int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     CCCreature* creature = g_clientExoApp->GetCreatureById(id);

@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCObject {
 public:
@@ -46,7 +39,7 @@ public:
 // FUNCTION: 0x00659300
 int ScriptCommand::PLAYOVERLAYANIMATION(int, int)
 {
-    unsigned int obj = 0xffffffff;
+    int obj = 0xffffffff;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     int anim = 0;

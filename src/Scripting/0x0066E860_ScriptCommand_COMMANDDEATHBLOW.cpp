@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #undef small
 
@@ -19,15 +20,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPopInteger(int* value);
-    int StackPushEngineStructure(int type, Command* cmd);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

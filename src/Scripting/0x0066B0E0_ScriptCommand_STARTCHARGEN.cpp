@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "General/Token.h"  // verified class header (tools/adopt.py)
 #include "AutoLevelUpMessage.h"  // verified class header (tools/adopt.py)
@@ -123,14 +124,6 @@ class CClientOptions {
 public:
     char pad0[1];
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern CClientOptions* g_ClientOptions;
 

@@ -1,15 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-
-
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* value);
-    int StackPopInteger(int* value);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

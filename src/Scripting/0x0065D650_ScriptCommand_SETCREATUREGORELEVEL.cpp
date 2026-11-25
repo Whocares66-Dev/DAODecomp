@@ -1,15 +1,8 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class ScriptBackend;
 class CAppearance;
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopFloat(float* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CAppearance {
 public:
@@ -38,7 +31,7 @@ public:
 // FUNCTION: 0x0065D650
 int ScriptCommand::SETCREATUREGORELEVEL(int, int)
 {
-    unsigned int obj;
+    int obj;
     float gore;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;

@@ -1,15 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ItemPossessor.h"
 #include "ItemMove.h"
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(ECBase::ECString* value);
-    int StackPopObject(unsigned int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -28,7 +20,7 @@ public:
 // FUNCTION: 0x006660C0
 int ScriptCommand::REMOVEITEMSBYTAG(int, int argc)
 {
-    unsigned int objId;
+    int objId;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
     int count;

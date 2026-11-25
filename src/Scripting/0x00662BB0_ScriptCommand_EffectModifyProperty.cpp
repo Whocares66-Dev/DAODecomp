@@ -1,13 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CDataArrays {
 public:
@@ -91,7 +83,7 @@ int ScriptCommand::EffectModifyProperty(int kind, int unused)
     if (arr->GetGameObject(unk8, &obj) == DAT_00B59409 && obj != 0)
         CGameEffect::SetCreatorFromObjectId(e, unk8);
 
-    if (g_pVirtualMachine->StackPushEngineStructure(3, (int)e) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)e) == 0)
         return -638;
     delete e;
     return 0;

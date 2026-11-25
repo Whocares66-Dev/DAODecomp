@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class ThreatTable {
@@ -5,18 +6,12 @@ public:
     float ForScript_GetThreatValueByObjectID(int objectId);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushFloat(float value);
-};
+
 
 class CClientExoApp {
 public:
     int GetCreatureById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

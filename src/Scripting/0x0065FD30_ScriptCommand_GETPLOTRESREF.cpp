@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
@@ -18,14 +19,6 @@ class CClientExoApp {
 public:
     CCParty* GetParty();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

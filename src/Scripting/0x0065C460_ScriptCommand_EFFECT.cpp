@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CGameEffect {
@@ -21,14 +22,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 extern bool g_flag59409;
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushEngineStructure(int a, void* b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

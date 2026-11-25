@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
@@ -8,15 +9,6 @@ public:
     virtual ~CDataArrays();
     ECBase::ECString* GetString(unsigned int index);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, CDataArrays** out);
-    int StackPopInteger(int* value);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -29,7 +21,7 @@ int ScriptCommand::GETEVENTSTRING(int, int)
     ECBase::ECString s;
     CDataArrays* arr;
     int idx;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&arr) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return -639;

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "Math/Vector4f.h"
 #include <windows.h>
 #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
@@ -13,14 +14,6 @@ class CClientExoApp {
 public:
     CCModule* GetModule();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 using Math::Vector4f;

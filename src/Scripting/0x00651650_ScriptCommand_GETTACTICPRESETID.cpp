@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class PartyTactics {
@@ -5,14 +6,6 @@ public:
     static PartyTactics* Of(int object);
     int GetPresetId();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

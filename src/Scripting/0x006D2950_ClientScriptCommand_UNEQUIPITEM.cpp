@@ -1,11 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:
@@ -16,6 +10,6 @@ public:
 int ClientScriptCommand::UNEQUIPITEM(int commandId, int parameterCount)
 {
     void* obj;
-    int r = g_VirtualMachine->StackPopObject(&obj);
+    int r = g_VirtualMachine->StackPopObject((int *)&obj);
     return r != 0 ? 0 : -0x27f;
 }

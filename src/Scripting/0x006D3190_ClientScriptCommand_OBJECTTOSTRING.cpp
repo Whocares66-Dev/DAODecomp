@@ -1,14 +1,7 @@
+#include "CVirtualMachine.h"
 
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:
@@ -36,7 +29,7 @@ int ClientScriptCommand::OBJECTTOSTRING(int id, int nArgs)
 {
     ECBase::ECString s;
     void* obj;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return -0x27f;
     ECBase::ECString::Format(&s, L"%x", obj);
     if (g_VirtualMachine->StackPushString(&s) == 0)

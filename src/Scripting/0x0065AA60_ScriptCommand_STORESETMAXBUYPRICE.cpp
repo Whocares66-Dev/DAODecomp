@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class GameObject {
@@ -25,18 +26,12 @@ public:
     virtual int vf50();
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
+
 
 class CClientExoApp {
 public:
     GameObject* GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -48,7 +43,7 @@ public:
 int ScriptCommand::STORESETMAXBUYPRICE(int, int)
 {
     int value;
-    unsigned int objId;
+    int objId;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
     value = -1;

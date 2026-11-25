@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ShowCraftingGUIMessage.h"  // verified class header (tools/adopt.py)
 
@@ -22,13 +23,6 @@ public:
 namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:

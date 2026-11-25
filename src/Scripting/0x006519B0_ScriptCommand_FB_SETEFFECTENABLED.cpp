@@ -1,13 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(ECBase::ECString* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern Renderer::FrameBufferEffects* g_currentFrameBufferEffects;
 
 class ScriptCommand {

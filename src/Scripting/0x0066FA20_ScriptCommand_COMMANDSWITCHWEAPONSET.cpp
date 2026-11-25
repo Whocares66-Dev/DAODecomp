@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #undef small
 // Isolate the pool header's compact record and vector declarations.
@@ -19,14 +20,6 @@ public:
     int pad0[0x6b];
     AIMaster* aiMaster;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -50,7 +43,7 @@ int ScriptCommand::COMMANDSWITCHWEAPONSET(int, int)
     arr->SetInteger(0, value);
     cmd->SetType('(');
     cmd->data = arr;
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (int)cmd) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)(int)cmd) == 0)
         return -638;
     pool->ReleaseCommand(&ref);
     return 0;

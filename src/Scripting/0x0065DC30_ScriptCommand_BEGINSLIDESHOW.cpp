@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "GameModeDialogData.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -12,13 +13,6 @@ public:
     char pad0[0x114];
     GameModeController* gameModeController;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopResource(ECBase::ECString* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

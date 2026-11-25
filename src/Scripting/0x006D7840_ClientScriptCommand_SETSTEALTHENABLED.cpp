@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreature {
@@ -11,14 +12,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class GameObject {
 public:
@@ -38,7 +31,7 @@ public:
 int ClientScriptCommand::SETSTEALTHENABLED(int commandId, int argumentCount)
 {
     int value = 0;
-    unsigned int id;
+    int id;
     if (g_VirtualMachine->StackPopObject(&id) == 0)
         return -0x27f;
     if (argumentCount > 1) {

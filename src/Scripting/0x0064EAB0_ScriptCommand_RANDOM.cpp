@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "RandomGenerator.h"  // verified class header (tools/adopt.py)
 
@@ -6,14 +7,6 @@
 namespace EngineServices {
     void* __cdecl GetRandomGenerator();
 }
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

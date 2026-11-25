@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class EngineStructure {
@@ -6,15 +7,6 @@ public:
     int pad[8];
     int unk24;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, EngineStructure** out);
-    int StackPopObject(int* value);
-    int StackPushEngineStructure(int a, EngineStructure* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -26,7 +18,7 @@ int ScriptCommand::SETEVENTCREATOR(int, int)
 {
     EngineStructure* obj;
     int value;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&obj) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopObject(&value) == 0)
         return -639;

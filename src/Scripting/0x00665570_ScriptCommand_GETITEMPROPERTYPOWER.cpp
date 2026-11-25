@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
 
@@ -6,15 +7,6 @@ class CClientExoApp {
 public:
     CCItem* GetItemById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -29,7 +21,7 @@ int ScriptCommand::GETITEMPROPERTYPOWER(int, int)
 {
     int local_10 = 0;
     int local_c = -1;
-    unsigned int local_4;
+    int local_4;
     int local_8;
     CCItem* item;
 

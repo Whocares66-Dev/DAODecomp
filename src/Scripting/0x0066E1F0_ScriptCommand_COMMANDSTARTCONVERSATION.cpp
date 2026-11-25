@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #undef small
 // Isolate auxiliary declarations that conflict between standalone headers.
@@ -16,16 +17,6 @@ public:
     char pad0[0x1ac];
     AIMaster* aiMaster;
 };
-
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopResource(ECBase::ECString* value);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -57,7 +48,7 @@ int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
         cmd->SetType(0x12);
         cmd->data = arr;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (int)cmd) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)(int)cmd) == 0)
         return -638;
     AIMaster* master2 = g_clientExoApp->aiMaster;
     CommandPool* p2 = master2->pool;

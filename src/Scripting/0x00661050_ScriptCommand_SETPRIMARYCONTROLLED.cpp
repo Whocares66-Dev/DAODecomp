@@ -1,9 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-};
+
 
 class CCCreature;
 
@@ -17,8 +15,6 @@ public:
     CCParty* GetParty();
     CCCreature* GetCreatureById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class CCCreature {
@@ -153,7 +149,7 @@ public:
 // FUNCTION: 0x00661050
 int ScriptCommand::SETPRIMARYCONTROLLED(int, int)
 {
-    unsigned int id;
+    int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     CCParty* party = g_clientExoApp->GetParty();

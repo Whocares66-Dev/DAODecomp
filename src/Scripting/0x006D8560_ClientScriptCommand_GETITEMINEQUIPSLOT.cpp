@@ -1,8 +1,7 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
-class CVirtualMachine { public: int StackPopInteger(int*); int StackPopObject(unsigned*); int StackPushObject(int); };
-extern CVirtualMachine* g_VirtualMachine;
 extern bool DAT_00B59409;
 typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ObjectAttribute;
 class EquipSlotKey { public: int pad[6]; EquipSlotKey(int*); };
@@ -24,7 +23,7 @@ int ClientScriptCommand::GETITEMINEQUIPSLOT(int, int)
     v.gameObj = 0;
     int result = defaultSlot;
     if (!g_VirtualMachine->StackPopInteger(&v.type)) return -639;
-    if (!g_VirtualMachine->StackPopObject(&v.objId)) return -639;
+    if (!g_VirtualMachine->StackPopObject((int *)&v.objId)) return -639;
     if (!g_VirtualMachine->StackPopInteger(&v.slot)) return -639;
     if ((unsigned)v.type > 0x13) goto end;
     CGameObjectArray* objects = g_clientExoApp->objArray;

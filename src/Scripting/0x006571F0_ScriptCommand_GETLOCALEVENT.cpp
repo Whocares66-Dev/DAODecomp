@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "Stub.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
@@ -18,16 +19,6 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushEngineStructure(int a, int b);
-    void* GetDword_0x0();
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -67,7 +58,7 @@ int ScriptCommand::GETLOCALEVENT(int, int)
             b = sb->ForScript_GetLocalEvent(&key);
         }
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, (int)b) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, (void *)(int)b) == 0)
         return -638;
     if (b != 0)
         b->Release(1);

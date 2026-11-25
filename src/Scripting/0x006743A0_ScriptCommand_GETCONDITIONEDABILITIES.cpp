@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 
@@ -13,12 +14,7 @@ public:
 };
 }
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-    int StackPushArray(const ScriptArray* array);
-};
+
 
 class CClientExoApp {
 public:
@@ -30,8 +26,6 @@ public:
     int pad0[0x7c4 / 4];
     SmartData::Attribute attr;
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -42,7 +36,7 @@ public:
 // FUNCTION: 0x006743A0
 int ScriptCommand::GETCONDITIONEDABILITIES(int, int)
 {
-    unsigned int creatureId;
+    int creatureId;
     int conditions;
     ScriptArray* p;
     if (g_pVirtualMachine->StackPopObject(&creatureId) == 0)

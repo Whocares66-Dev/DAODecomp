@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "CRules.h"  // verified class header (tools/adopt.py)
@@ -13,8 +14,6 @@ public:
 };
 
 extern CRules* g_rules;
-class CVirtualMachine { public: int StackPopInteger(int*); int StackPopString(ECBase::ECString*); int StackPushString(ECBase::ECString*); int StackPushResource(ECBase::ECString*); int StackPushInteger(int); int StackPushFloat(float); };
-extern CVirtualMachine* g_VirtualMachine;
 class ClientScriptCommand { public: int GETM2DASTRING(int, int); };
 // FUNCTION: 0x006D6AF0
 int ClientScriptCommand::GETM2DASTRING(int commandId, int argumentCount) {

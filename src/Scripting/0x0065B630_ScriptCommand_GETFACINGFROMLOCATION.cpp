@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 __declspec(align(16)) class Vector3 {
@@ -9,14 +10,6 @@ public:
     static void Normalized(Vector3* __restrict out, const Vector3* v);
     static float ToAngle(const Vector3& v);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
 #include "Stub.h"
@@ -35,7 +28,7 @@ public:
 int ScriptCommand::GETFACINGFROMLOCATION(int, int)
 {
     EngineStructure* obj;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (int*)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&obj) == 0)
         return 0xfffffd81;
     Vector3 tmp;
     tmp.x = obj->pos.x;

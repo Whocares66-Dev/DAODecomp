@@ -1,17 +1,12 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
+
 
 class CClientExoApp {
 public:
     int GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -22,7 +17,7 @@ public:
 // FUNCTION: 0x0065BB00
 int ScriptCommand::SETGROUPID(int, int)
 {
-    unsigned int obj;
+    int obj;
     int id;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;

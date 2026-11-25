@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #undef small
 #include "Command.h"  // verified class header (tools/adopt.py)
@@ -16,14 +17,9 @@ public:
     AIMaster* aiMaster;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushEngineStructure(int a, int b);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -54,7 +50,7 @@ int ScriptCommand::COMMANDJUMPTOOBJECT(int, int)
         current.value->SetType(9);
         current.value->data = arr;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (int)current.value) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)(int)current.value) == 0)
         return -638;
     ((CommandPool*)self)->ReleaseCommand(rel);
     return 0;

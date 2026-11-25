@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #undef small
 // Keep the standalone header's auxiliary data-array declaration separate.
@@ -19,14 +20,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
 class ScriptCommand {
@@ -65,7 +58,7 @@ int ScriptCommand::CommandEquipOrUnequipItem(int argc, int unused)
         active->data = data;
         made = active;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (int)made) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)(int)made) == 0)
         return -638;
     ((CommandPool*)this)->ReleaseCommand(reinterpret_cast<unsigned int*>(&cmd));
     return 0;

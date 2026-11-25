@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CScriptEvent {
@@ -9,14 +10,6 @@ public:
     int unk24;
     int tail[10];
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -35,7 +28,7 @@ int ScriptCommand::EVENT(int, int)
     CScriptEvent* ev = new CScriptEvent();
     ev->unk20 = value;
     ev->unk24 = this->unk8;
-    if (g_pVirtualMachine->StackPushEngineStructure(0, (int)ev) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, (void *)(int)ev) == 0)
         return -638;
     ev->Fire(1);
     return 0;

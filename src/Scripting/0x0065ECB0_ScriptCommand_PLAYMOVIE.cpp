@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string();
@@ -31,13 +32,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CVirtualMachine {
-public:
-    int StackPopResource(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class ScriptCommand {
 public:
     int PLAYMOVIE(int, int);
@@ -47,7 +41,7 @@ public:
 int ScriptCommand::PLAYMOVIE(int, int)
 {
     std::wstring name;
-    if (g_pVirtualMachine->StackPopResource(&name) == 0)
+    if (g_pVirtualMachine->StackPopResource((ECBase::ECString *)&name) == 0)
         return -639;
     GameModeController* ctl = g_clientExoApp->gameModeController;
     GameModeMovie* movie = ctl->data->movie;

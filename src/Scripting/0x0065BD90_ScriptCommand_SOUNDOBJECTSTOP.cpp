@@ -1,14 +1,8 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "CCSoundObject.h"
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:

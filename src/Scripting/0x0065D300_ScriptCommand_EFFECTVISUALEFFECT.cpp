@@ -1,14 +1,6 @@
+#include "CVirtualMachine.h"
 // Supplement the static helper declaration without changing the verified layout.
 #include "SEffectsHolder.h"
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:

@@ -1,13 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 int __stdcall GetCreatureProperty(float* value);
-
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

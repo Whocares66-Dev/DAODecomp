@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
@@ -28,16 +29,6 @@ public:
     int pad1[(0x1ac - 0xd8) / 4];
     AIMaster* aiMaster;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* out);
-    int StackPopObject(int* out);
-    int StackPopEngineStructure(int a, int* out);
-    int StackPopString(ECBase::ECString* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -58,7 +49,7 @@ int ScriptCommand::DELAYEVENT(int, int argc)
         return -639;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (int*)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)(int*)&obj) == 0)
         return -639;
     ECBase::ECString name;
     if (argc >= 4) {

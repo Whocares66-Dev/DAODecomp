@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "CScriptLocation.h"
 #include "ScriptArray.h"
 #include <new>
@@ -14,9 +15,8 @@ class CCArea;
 class CCObject { public: CCArea* Area(); };
 class CCArea { public: ECBase::ECDynArray<unsigned int> GetNearestObjects(CCObject*, int, int, ECBase::ECString*, int, int, int, int, int); ECBase::ECDynArray<unsigned int> GetNearestObjectsToLocation(Vector3*, int, int); };
 class CClientExoApp { public: CCObject* GetObjectById(unsigned int); CCArea* GetGameObjectById(int); };
-class CVirtualMachine { public: int StackPopInteger(int*); int StackPopObject(int*); int StackPopString(ECBase::ECString*); int StackPopEngineStructure(int,int*); int StackPushArray(const ScriptArray*); };
+
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_VirtualMachine;
 class ClientScriptCommand { public: int GETNEARESTOBJECTBYTAG(int,int); };
 // FUNCTION: 0x006DAB80
 int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
@@ -33,7 +33,7 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
   if (!g_VirtualMachine->StackPopObject(&object)) return -0x27f;
  } else if (commandId == 0x99) {
   location = new CScriptLocation;
-  if (!g_VirtualMachine->StackPopEngineStructure(1,(int*)&location)) return -0x27f;
+  if (!g_VirtualMachine->StackPopEngineStructure(1,(void **)(int*)&location)) return -0x27f;
  }
  if (commandId == 0x95) { if (!g_VirtualMachine->StackPopString(&tag)) return -0x27f; }
  else if (commandId == 0x97) { if (!g_VirtualMachine->StackPopInteger(&type)) return -0x27f; }

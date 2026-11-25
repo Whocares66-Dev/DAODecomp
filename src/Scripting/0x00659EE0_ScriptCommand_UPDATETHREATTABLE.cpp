@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* v);
-    int StackPopFloat(float* v);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ThreatTable {
 public:

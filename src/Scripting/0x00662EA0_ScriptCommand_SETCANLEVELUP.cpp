@@ -1,10 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopObject(void** value);
-};
+
 
 class CCCreature {
 public:
@@ -15,8 +12,6 @@ class CClientExoApp {
 public:
     CCCreature* GetCreatureById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -28,7 +23,7 @@ public:
 int ScriptCommand::SETCANLEVELUP(int, int count)
 {
     void* obj = (void*)-1;
-    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
         return -639;
     if (count >= 2 && g_pVirtualMachine->StackPopInteger(&count) == 0)
         return -639;

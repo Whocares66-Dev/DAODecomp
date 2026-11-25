@@ -1,10 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
@@ -22,8 +19,6 @@ class CCCreatureStats {
 public:
     int ForScript_GetBackgroundDefaultsIndex();
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

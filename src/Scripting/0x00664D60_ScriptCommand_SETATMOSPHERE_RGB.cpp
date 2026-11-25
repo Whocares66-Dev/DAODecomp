@@ -1,15 +1,8 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCArea;
 class CClientExoApp;
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class CCParty {

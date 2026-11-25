@@ -1,15 +1,9 @@
+#include "CVirtualMachine.h"
 #include "Stub.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 
 // the party pool's member list (+0xC of the pool at the party's +0x244), through the linker-folded address getter
-
-class CVirtualMachine {
-public:
-    int StackPushArray(const ScriptArray* array);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCParty {
 public:

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
@@ -27,14 +28,6 @@ public:
     Token* Find(const ECBase::ECString* key, void* extra);
 };
 }
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* s);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

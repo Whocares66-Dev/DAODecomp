@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -13,13 +14,9 @@ public:
     SmartData::Attribute attr;
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+
 
 extern CClientOptions* g_ClientOptions;
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

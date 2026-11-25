@@ -1,20 +1,15 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
 
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushString(ECBase::ECString* s);
-};
+
 
 class CClientExoApp {
 public:
     int GetPlaceableById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

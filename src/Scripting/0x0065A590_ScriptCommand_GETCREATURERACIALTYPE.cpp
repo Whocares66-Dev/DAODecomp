@@ -1,10 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* obj);
-    int StackPushInteger(int value);
-};
+
 
 class CCCreature;
 
@@ -26,8 +23,6 @@ class CCCreature {
 public:
     int GetRacialType();
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -39,7 +34,7 @@ public:
 int ScriptCommand::GETCREATURERACIALTYPE(int, int)
 {
     int racial = -1;
-    unsigned int obj;
+    int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     GameObjectBase* go = (GameObjectBase*)g_clientExoApp->GetGameObjectById((int)obj);

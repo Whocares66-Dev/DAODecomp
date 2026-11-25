@@ -1,13 +1,6 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CClientVirtualMachineCommands.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    int pad0[0x19];
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 
 

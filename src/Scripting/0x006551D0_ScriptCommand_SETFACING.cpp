@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCObject;
@@ -12,19 +13,12 @@ public:
 
 void __cdecl SetFacing(CCObject* param_1, Vector3* param_2);
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopFloat(float* value);
-    int StackPopInteger(int* value);
-};
+
 
 class CClientExoApp {
 public:
     int GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -37,7 +31,7 @@ int ScriptCommand::SETFACING(int, int argc)
 {
     int flag;
     float angle;
-    unsigned int obj;
+    int obj;
     Vector3 v;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;

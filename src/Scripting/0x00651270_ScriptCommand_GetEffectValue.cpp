@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #undef GetObject
 #include "ECBase/ECString.h"
@@ -13,18 +14,6 @@ public:
     ECBase::ECString* GetString(unsigned int index);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-    int StackPushFloat(float value);
-    int StackPushString(ECBase::ECString* s);
-    int StackPushObject(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class ScriptCommand {
 public:
     int GetEffectValue(int id, int);
@@ -38,7 +27,7 @@ int ScriptCommand::GetEffectValue(int id, int)
     CDataArrays* arr = 0;
     unsigned int idx;
     float f;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (int*)&arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)(int*)&arr) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger((int*)&idx) == 0)
         return -639;

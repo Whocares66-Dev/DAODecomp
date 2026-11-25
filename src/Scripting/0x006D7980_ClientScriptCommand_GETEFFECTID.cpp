@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class EngineStruct {
@@ -6,14 +7,6 @@ public:
     int unk04[7];
     int unk20;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int type, EngineStruct** out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:
@@ -24,7 +17,7 @@ public:
 int ClientScriptCommand::GETEFFECTID(int commandId, int argumentCount)
 {
     EngineStruct* obj;
-    if (g_VirtualMachine->StackPopEngineStructure(3, &obj) == 0)
+    if (g_VirtualMachine->StackPopEngineStructure(3, (void **)&obj) == 0)
         return -0x27f;
     int v = -1;
     if (obj != 0)

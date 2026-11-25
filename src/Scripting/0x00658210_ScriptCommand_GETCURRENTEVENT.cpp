@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class ObjA {
@@ -37,13 +38,9 @@ public:
     GameObject* GetGameObjectById(int id);
 };
 
-class CVirtualMachine {
-public:
-    int StackPushEngineStructure(int a, int b);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -75,5 +72,5 @@ int ScriptCommand::GETCURRENTEVENT(int, int)
                 target = p->f390;
         }
     }
-    return g_pVirtualMachine->StackPushEngineStructure(0, target) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushEngineStructure(0, (void *)target) != 0 ? 0 : -638;
 }

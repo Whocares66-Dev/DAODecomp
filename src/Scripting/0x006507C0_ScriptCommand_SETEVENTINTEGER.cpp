@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CDataArrays {
@@ -5,15 +6,6 @@ public:
     virtual ~CDataArrays();
     void SetInteger(int, int);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int, CDataArrays**);
-    int StackPopInteger(int*);
-    int StackPushEngineStructure(int, CDataArrays*);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -39,7 +31,7 @@ int ScriptCommand::SETEVENTINTEGER(int, int)
     CDataArrays* cs;
     int a;
     int b;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &cs) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&cs) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)
         return -639;

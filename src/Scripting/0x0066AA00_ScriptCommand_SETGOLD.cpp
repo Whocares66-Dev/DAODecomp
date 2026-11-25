@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class Money {
@@ -53,14 +54,6 @@ public:
     Creature* GetCreatureById(unsigned int id);
     CCParty* GetParty();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopObject(unsigned int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -73,7 +66,7 @@ int ScriptCommand::SETGOLD(int, int)
 {
     int amount = 0;
     int flag = 1;
-    unsigned int id;
+    int id;
     if (g_pVirtualMachine->StackPopInteger(&amount) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)

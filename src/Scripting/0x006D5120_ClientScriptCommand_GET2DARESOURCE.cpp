@@ -1,8 +1,7 @@
+#include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
-class CVirtualMachine { public: int StackPopInteger(int* out); int StackPopString(ECBase::ECString* out); int StackPushResource(ECBase::ECString* in); };
-extern CVirtualMachine* g_VirtualMachine;
 extern CRules* g_rules;
 extern wchar_t DAT_00adee0c[];
 class ClientScriptCommand { public: int GET2DARESOURCE(int commandId, int argumentCount); };

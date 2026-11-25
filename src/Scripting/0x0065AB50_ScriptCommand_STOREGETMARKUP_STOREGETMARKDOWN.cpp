@@ -1,10 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPushInteger(int value);
-};
+
 
 class Store {
 public:
@@ -41,8 +38,6 @@ class CClientExoApp {
 public:
     GameObject* GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -53,7 +48,7 @@ public:
 // FUNCTION: 0x0065AB50
 int ScriptCommand::STOREGETMARKUP_STOREGETMARKDOWN(int, int)
 {
-    unsigned int id;
+    int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     int value = 100;

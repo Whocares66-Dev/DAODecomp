@@ -1,13 +1,6 @@
+#include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
 class CClientExoApp {
@@ -25,7 +18,7 @@ public:
 // FUNCTION: 0x006654B0
 int ScriptCommand::SETITEMIRREMOVABLE(int, int)
 {
-    unsigned int objectId;
+    int objectId;
     int value;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;

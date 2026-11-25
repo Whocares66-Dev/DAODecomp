@@ -1,16 +1,10 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
 public:
     void ForScript_StorePartyInventory(int placeable);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:

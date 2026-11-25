@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace Math { struct __declspec(align(16)) Vector4f { float x, y, z, w; }; }
@@ -27,15 +28,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class CVirtualMachine {
-public:
-    int StackPopArray(ScriptArray** a);
-    int StackPopInteger(int* value);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -89,7 +81,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
         data->SetFlag(1, a);
         data->SetFlag(0xf, c);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (int)cmd) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)(int)cmd) == 0)
         return -638;
     if (elems != 0)
         elems->DeleteAll(false);

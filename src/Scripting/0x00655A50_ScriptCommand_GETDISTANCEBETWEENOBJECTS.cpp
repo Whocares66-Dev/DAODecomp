@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -8,14 +9,6 @@ struct Vector3 {
     __forceinline Vector3& operator=(const Vector3& v) { *(__m128*)this = *(__m128*)&v; return *this; }
     static float Magnitude(const Vector3& v);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:

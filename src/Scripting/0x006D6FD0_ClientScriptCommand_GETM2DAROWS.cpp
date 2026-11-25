@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 // CRules.h still embeds the shorter C2DASource declaration.
 #include "C2DASource.h"
 #include <windows.h>
@@ -6,15 +7,6 @@
 #include "CRules.h"
 #undef LoadEnvironmentTables
 #include "StdWString.h"
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CRules* g_rules;
 
 class ClientScriptCommand {

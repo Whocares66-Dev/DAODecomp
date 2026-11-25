@@ -1,13 +1,10 @@
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "CVirtualMachineStack.h"
 #include "CVirtualMachineCmdImplementer.h"
 #include "ECBase/ECString.h"
 
-class CVirtualMachine {
-public:
-    char pad0[0x1968];
-    CVirtualMachineCmdImplementer* implementer;  // +0x1968
-};
+
 
 // FUNCTION: 0x00A2D4E0
 void CVirtualMachineStack::CopyValue(int tag, void* source, void* destination)

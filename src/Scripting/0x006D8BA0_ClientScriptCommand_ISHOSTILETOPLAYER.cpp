@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include "Stub.h"
@@ -6,14 +7,6 @@ class CClientExoApp {
 public:
     void* GetCreatureById(void* id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {
@@ -42,7 +35,7 @@ int ClientScriptCommand::ISHOSTILETOPLAYER(int commandId, int argumentCount)
 {
     int value = 0;
     void* obj;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return -0x27f;
     void* creature = g_clientExoApp->GetCreatureById(obj);
     if (creature != 0) {

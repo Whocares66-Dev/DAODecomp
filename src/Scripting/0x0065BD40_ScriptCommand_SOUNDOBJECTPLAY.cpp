@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CCSoundObject.h"
 
@@ -27,13 +28,6 @@ class CClientExoApp {
 public:
     CObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -44,7 +38,7 @@ public:
 // FUNCTION: 0x0065BD40
 int ScriptCommand::SOUNDOBJECTPLAY(int, int)
 {
-    unsigned int id;
+    int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     CObject* obj = g_clientExoApp->GetObjectById(id);

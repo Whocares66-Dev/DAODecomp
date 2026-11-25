@@ -1,13 +1,6 @@
+#include "CVirtualMachine.h"
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -63,7 +56,7 @@ int ScriptCommand::REMOVEALLEFFECTS(int, int)
     EffectMatchRule e;
     int ignoreDeath;
     int injury;
-    unsigned int objId;
+    int objId;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
     injury = 1;

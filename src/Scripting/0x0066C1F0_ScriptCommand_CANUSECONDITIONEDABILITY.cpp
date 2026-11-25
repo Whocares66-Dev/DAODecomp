@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreatureStats;
@@ -9,12 +10,7 @@ public:
 };
 }
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-};
+
 
 class CCCreature;
 
@@ -27,8 +23,6 @@ class CCCreatureStats {
 public:
     int ForScript_CanUseConditionedAbility(int a, int b, int c);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

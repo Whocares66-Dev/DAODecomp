@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include "Stub.h"
@@ -6,14 +7,6 @@ class CClientExoApp {
 public:
     int GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* obj);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -27,7 +20,7 @@ public:
 int ScriptCommand::GETNAMESTRREF(int, int)
 {
     int value = 0;
-    unsigned int obj;
+    int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     int o = g_clientExoApp->GetObjectById(obj);

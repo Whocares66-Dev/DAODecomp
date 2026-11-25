@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCObject {
 public:
@@ -29,7 +22,7 @@ public:
 int ScriptCommand::REMOVECOMMANDBYINDEX(int, int)
 {
     int index;
-    unsigned int objectId;
+    int objectId;
     index = 0;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;

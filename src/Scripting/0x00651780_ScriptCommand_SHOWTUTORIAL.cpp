@@ -1,9 +1,4 @@
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
+#include "CVirtualMachine.h"
 
 class ScriptCommand {
 public:

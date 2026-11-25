@@ -1,15 +1,8 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 // CRules.h embeds a shorter legacy C2DASource declaration.
 #include "CRules.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CRules* g_rules;
 
 class ClientScriptCommand {

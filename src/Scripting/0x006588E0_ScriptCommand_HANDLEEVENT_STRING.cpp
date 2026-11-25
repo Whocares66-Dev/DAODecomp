@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
@@ -34,18 +35,12 @@ public:
     void RunEventScript(CScriptEvent* ev, void* script, bool fire);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-    int StackPopString(ECBase::ECString* out);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -63,7 +58,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
     CGameObject* o = 0;
     ECBase::ECString s;
     CScriptEvent* ev = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (int*)&ev) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)(int*)&ev) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return -639;

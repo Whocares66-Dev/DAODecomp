@@ -1,17 +1,12 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {
@@ -38,7 +33,7 @@ public:
 // FUNCTION: 0x006D7F90
 int ClientScriptCommand::GETBASEITEMTYPE(int commandId, int argumentCount)
 {
-    unsigned int itemId = 0xffffffff;
+    int itemId = 0xffffffff;
     unsigned int value = 0;
     if (g_VirtualMachine->StackPopObject(&itemId) == 0)
         return -0x27f;

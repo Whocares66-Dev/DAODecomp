@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 struct Vector3 {
@@ -7,19 +8,12 @@ struct Vector3 {
     static float ToAngle(const Vector3& v);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-    int StackPushFloat(float value);
-};
+
 
 class CClientExoApp {
 public:
     int GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -31,7 +25,7 @@ public:
 int ScriptCommand::GETFACING(int, int argc)
 {
     volatile float facing = -1.0f;
-    unsigned int obj;
+    int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     int dir = 1;

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
@@ -16,15 +17,6 @@ struct Rules {
     char pad[4];
     GdaStore* gdaStore;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern Rules* g_rules;
 extern const wchar_t DAT_00adee0c[];
 

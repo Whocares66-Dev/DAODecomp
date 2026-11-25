@@ -1,17 +1,10 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
 public:
     int ForScript_GetFollowerState(int obj);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCPlayer {
 public:

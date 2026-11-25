@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
@@ -20,12 +21,7 @@ public:
     Vector3* GetVector(unsigned int index);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, CDataArrays** out);
-    int StackPopInteger(int* value);
-    int StackPushEngineStructure(int a, CScriptLocation* b);
-};
+
 
 class CCObject {
 public:
@@ -37,8 +33,6 @@ class CClientExoApp {
 public:
     CCObject* GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -73,7 +67,7 @@ public:
 int ScriptCommand::GETEVENTLOCATION(int, int)
 {
     CDataArrays* arr;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&arr) == 0)
         return -639;
     int idx;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)

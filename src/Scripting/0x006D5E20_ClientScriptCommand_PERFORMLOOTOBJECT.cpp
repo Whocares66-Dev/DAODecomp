@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 // Supplement the partial header with the inventory transfer operation.
 #define MoveItemFindingPlace(itemArg, destArg) MoveItemFindingPlace(itemArg, destArg); \
@@ -13,10 +14,7 @@ public:
 };
 }
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-};
+
 
 class CCParty;
 
@@ -41,8 +39,6 @@ public:
     char pad0[0x678];
     SmartData::Attribute attr;
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {
@@ -53,7 +49,7 @@ public:
 // FUNCTION: 0x006D5E20
 int ClientScriptCommand::PERFORMLOOTOBJECT(int commandId, int argumentCount)
 {
-    unsigned int obj;
+    int obj;
     if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return -0x27f;
     if (g_clientExoApp->gameModeController != 0) {

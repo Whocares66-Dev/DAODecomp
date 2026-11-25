@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class MapLocation {
 public:
@@ -39,7 +32,7 @@ public:
 // FUNCTION: 0x0066DC90
 int ScriptCommand::SETWORLDMAPLOCATIONSTATUS(int argc, int argCount)
 {
-    unsigned int obj;
+    int obj;
     int status;
     int flagInt;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)

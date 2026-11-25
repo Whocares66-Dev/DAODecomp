@@ -1,9 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
+
 
 class WorldMap {
 public:
@@ -14,8 +12,6 @@ class CClientExoApp {
 public:
     WorldMap* GetWorldMap();
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

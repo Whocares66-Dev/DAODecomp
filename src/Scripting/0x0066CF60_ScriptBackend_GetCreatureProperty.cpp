@@ -1,8 +1,5 @@
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopInteger(unsigned int* out);
-};
+#include "CVirtualMachine.h"
+
 
 class CreatureProperties {
 public:
@@ -35,8 +32,6 @@ class CClientExoApp {
 public:
     Creature* GetCreatureById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptBackend {
@@ -47,9 +42,9 @@ public:
 // FUNCTION: 0x0066CF60
 int __stdcall ScriptBackend::GetCreatureProperty(float* out)
 {
-    unsigned int c;
-    unsigned int mode;
-    unsigned int obj;
+    int c;
+    int mode;
+    int obj;
     if (!g_pVirtualMachine->StackPopObject(&obj))
         return 0xfffffd81;
     if (!g_pVirtualMachine->StackPopInteger(&c))

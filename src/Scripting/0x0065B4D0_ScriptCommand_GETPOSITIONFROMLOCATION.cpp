@@ -1,17 +1,10 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, int* out);
-    int StackPushVector(float* v);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 #include "Stub.h"
 
@@ -32,7 +25,7 @@ int ScriptCommand::GETPOSITIONFROMLOCATION(int, int)
     out.x = 0.0f;
     out.y = 0.0f;
     out.z = 0.0f;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (int*)&src) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&src) == 0)
         return -639;
     tmp.x = src[0];
     tmp.y = src[1];

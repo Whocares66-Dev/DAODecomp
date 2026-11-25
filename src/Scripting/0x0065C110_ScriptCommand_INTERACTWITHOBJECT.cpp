@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreature;
@@ -6,14 +7,6 @@ class CClientExoApp {
 public:
     CCCreature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class CCCreature {
@@ -31,8 +24,8 @@ public:
 // FUNCTION: 0x0065C110
 int ScriptCommand::INTERACTWITHOBJECT(int, int)
 {
-    unsigned int a;
-    unsigned int b;
+    int a;
+    int b;
     int i1;
     int i2;
     int i3;

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 // OPENSTORE consumes the pointer returned by virtual slot 0x50.
@@ -9,13 +10,6 @@
 namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -32,7 +26,7 @@ public:
 // FUNCTION: 0x0065A8B0
 int ScriptCommand::OPENSTORE(int, int)
 {
-    unsigned int id;
+    int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetObjectById(id);

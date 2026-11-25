@@ -1,16 +1,9 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CRoom;
 class CCArea;
 class CCCreature;
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCObject {
 public:
@@ -48,9 +41,9 @@ public:
 // FUNCTION: 0x0065A7B0
 int ScriptCommand::TRIGGERPERCEPTION(int, int)
 {
-    unsigned int id1;
+    int id1;
     bool active;
-    unsigned int id2;
+    int id2;
     if (g_pVirtualMachine->StackPopObject(&id1) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopObject(&id2) == 0)

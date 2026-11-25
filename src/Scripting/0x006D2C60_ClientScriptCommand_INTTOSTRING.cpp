@@ -1,14 +1,6 @@
+#include "CVirtualMachine.h"
 #include <xstring>
 #include "ECBase/ECString.h"
-
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(long* out);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:
@@ -35,7 +27,7 @@ public:
 int ClientScriptCommand::INTTOSTRING(int id, int nArgs)
 {
     long value;
-    if (g_VirtualMachine->StackPopInteger(&value) == 0)
+    if (g_VirtualMachine->StackPopInteger((int *)&value) == 0)
         return -0x27f;
     ECBase::ECString s(value, 0);
     if (g_VirtualMachine->StackPushString(&s) == 0) {

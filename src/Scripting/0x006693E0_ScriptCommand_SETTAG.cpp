@@ -1,16 +1,10 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string();
 template<> std::basic_string<wchar_t>::~basic_string();
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
-};
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCModule {
 public:
@@ -42,7 +36,7 @@ int ScriptCommand::SETTAG(int, int)
     std::wstring tag;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopString(&tag) == 0)
+    if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&tag) == 0)
         return -639;
     CCModule* module = g_clientExoApp->GetModule();
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(objId);

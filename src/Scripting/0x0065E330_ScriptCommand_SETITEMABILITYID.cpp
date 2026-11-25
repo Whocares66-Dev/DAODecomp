@@ -1,13 +1,6 @@
+#include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
 class CClientExoApp {

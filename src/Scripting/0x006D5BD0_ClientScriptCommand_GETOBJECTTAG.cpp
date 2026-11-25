@@ -1,20 +1,15 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
 
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPushString(ECBase::ECString* s);
-};
+
 
 class CClientExoApp {
 public:
     int GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {
@@ -41,7 +36,7 @@ public:
 // FUNCTION: 0x006D5BD0
 int ClientScriptCommand::GETOBJECTTAG(int commandId, int argumentCount)
 {
-    unsigned int obj;
+    int obj;
     ECBase::ECString s;
     if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return -0x27f;

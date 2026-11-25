@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class CCItem;
 
@@ -47,8 +40,8 @@ public:
 // FUNCTION: 0x006D3D80
 int ClientScriptCommand::EQUIPITEM(int id, int nArgs)
 {
-    unsigned int creatureId;
-    unsigned int itemId;
+    int creatureId;
+    int itemId;
     int slot;
     if (g_VirtualMachine->StackPopObject(&creatureId) == 0)
         return -0x27f;

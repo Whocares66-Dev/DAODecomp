@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
@@ -6,10 +7,7 @@ public:
     void ForScript_RestoreFollowerInventory(int creature, int placeable);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-};
+
 
 class CClientExoApp {
 public:
@@ -17,8 +15,6 @@ public:
     int GetCreatureById(unsigned int id);
     int GetPlaceableById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -31,10 +27,10 @@ public:
 // FUNCTION: 0x00665E50
 int ScriptCommand::RESTOREFOLLOWERINVENTORY(int, int)
 {
-    unsigned int a = 0;
+    int a = 0;
     if (g_pVirtualMachine->StackPopObject(&a) == 0)
         return -639;
-    unsigned int b = 0;
+    int b = 0;
     if (g_pVirtualMachine->StackPopObject(&b) == 0)
         return -639;
     CCParty* party = g_clientExoApp->GetParty();

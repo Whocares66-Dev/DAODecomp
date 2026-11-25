@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty;
@@ -27,14 +28,6 @@ public:
     char pad0[0xd0];
     CCPlayer* player;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -47,7 +40,7 @@ public:
 // FUNCTION: 0x006645A0
 int ScriptCommand::GETCANDIEPERMANENTLY(int, int)
 {
-    unsigned int id = 0xffffffff;
+    int id = 0xffffffff;
     int value = 0;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;

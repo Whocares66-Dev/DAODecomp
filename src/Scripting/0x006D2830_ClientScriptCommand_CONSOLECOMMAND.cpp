@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
@@ -14,14 +15,6 @@ public:
     static Console* Get();
 };
 }
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* s);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

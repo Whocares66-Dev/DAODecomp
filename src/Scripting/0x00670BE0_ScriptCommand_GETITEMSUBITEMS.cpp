@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 
@@ -13,14 +14,6 @@ class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPushArray(const ScriptArray* array);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -33,7 +26,7 @@ public:
 // FUNCTION: 0x00670BE0
 int ScriptCommand::GETITEMSUBITEMS(int, int)
 {
-    unsigned int id;
+    int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     CItem* item = (CItem*)g_clientExoApp->GetItemById(id);

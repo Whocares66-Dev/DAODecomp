@@ -1,14 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ItemMove.h"
 #include "CCItem.h"
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 #include "Stub.h"
 
@@ -25,7 +18,7 @@ public:
 // FUNCTION: 0x0066C400
 int ScriptCommand::REMOVEITEMFROMINVENTORY(int, int argc)
 {
-    unsigned int objId;
+    int objId;
     int count;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;

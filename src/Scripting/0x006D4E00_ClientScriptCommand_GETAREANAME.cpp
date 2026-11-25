@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 #include "ResRef.h"  // verified class header (tools/adopt.py)
@@ -40,13 +41,9 @@ public:
     void* GetControlledCreature();
 };
 
-class CVirtualMachine {
-public:
-    int StackPushString(ECBase::ECString* s);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

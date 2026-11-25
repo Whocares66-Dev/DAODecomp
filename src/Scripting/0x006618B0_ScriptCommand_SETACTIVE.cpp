@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 // Isolate the independent helper declarations carried by each verified header.
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
@@ -14,14 +15,6 @@
 #include "CommandPool.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
 

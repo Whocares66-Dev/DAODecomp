@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCModule {
@@ -11,13 +12,9 @@ public:
     CCModule* GetModule();
 };
 
-class CVirtualMachine {
-public:
-    void RequestDebuggerBreak(int value);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

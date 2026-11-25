@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushObject(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class CCombatInfo {
 public:
@@ -62,7 +55,7 @@ public:
 // FUNCTION: 0x006D75B0
 int ClientScriptCommand::GETATTACKTARGET(int commandId, int argumentCount)
 {
-    unsigned int id = 0xffffffff;
+    int id = 0xffffffff;
     int value = -1;
     if (g_VirtualMachine->StackPopObject(&id) == 0)
         return -0x27f;

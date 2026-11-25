@@ -1,12 +1,9 @@
+#include "CVirtualMachine.h"
 #include "ResourceHandle.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
+
 
 namespace Multithreading {
 }
@@ -50,8 +47,6 @@ class CClientExoApp {
 public:
     CCCreature* GetCreatureById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 

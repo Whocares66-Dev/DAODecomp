@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
@@ -8,11 +9,7 @@ public:
     void ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-};
+
 
 class CClientExoApp {
 public:
@@ -20,8 +17,6 @@ public:
 };
 
 #include "Stub.h"
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

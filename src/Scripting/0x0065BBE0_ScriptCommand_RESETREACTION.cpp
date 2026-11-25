@@ -1,18 +1,14 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned* object);
-};
+
 
 class CClientExoApp {
 public:
     CGameObject* GetObjectById(unsigned id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -23,7 +19,7 @@ public:
 // FUNCTION: 0x0065BBE0
 int ScriptCommand::RESETREACTION(int, int)
 {
-    unsigned object;
+    int object;
     if (g_pVirtualMachine->StackPopObject(&object) == 0)
         return -639;
     CGameObject* obj = g_clientExoApp->GetObjectById(object);

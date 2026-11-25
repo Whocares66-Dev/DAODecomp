@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include "ItemIteratorHandle.h"
 #include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
@@ -12,8 +13,6 @@ class CCItem { public: char pad[0xb8]; ECBase::ECString tag; char pad2[0x464-0xd
 class CCCreature { public: char pad[0xbe0]; SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory; SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> equipment; };
 class CPlaceable { public: char pad[0x678]; SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory; };
 class CClientExoApp { public: CGameObject* GetGameObjectById(int); }; extern CClientExoApp* g_clientExoApp;
-
-class CVirtualMachine { public: int StackPopObject(int*); int StackPopInteger(int*); int StackPopString(ECBase::ECString*); int StackPushArray(const ScriptArray*); }; extern CVirtualMachine* g_VirtualMachine;
 extern unsigned char DAT_00B593FC; extern unsigned char DAT_00B59400;
 class ClientScriptCommand { public: int GETITEMSININVENTORY(int,int); };
 // FUNCTION: 0x006DA490

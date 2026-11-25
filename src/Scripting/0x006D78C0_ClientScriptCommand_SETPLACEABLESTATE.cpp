@@ -1,10 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(void* out);
-};
+
 
 #include <CCPlaceable.h>
 
@@ -12,8 +9,6 @@ class CClientExoApp {
 public:
     CCPlaceable* GetPlaceableById(unsigned int id);
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {

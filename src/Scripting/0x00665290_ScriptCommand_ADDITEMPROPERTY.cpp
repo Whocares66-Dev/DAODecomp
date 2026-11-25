@@ -1,11 +1,8 @@
+#include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
+
 
 
 class CCCreature {
@@ -18,8 +15,6 @@ public:
     void* GetItemById(unsigned int id);
     int GetCreatureById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

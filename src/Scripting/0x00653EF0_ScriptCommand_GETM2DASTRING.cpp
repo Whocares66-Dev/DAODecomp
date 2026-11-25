@@ -1,17 +1,9 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 
 #include "ECBase/ECString.h"
 #include "CRules.h"
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern wchar_t DAT_00adee0c[];
 
 extern CRules* g_rules;

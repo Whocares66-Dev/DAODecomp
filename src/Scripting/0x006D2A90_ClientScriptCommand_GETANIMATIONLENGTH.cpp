@@ -1,16 +1,6 @@
+#include "CVirtualMachine.h"
 #include "Animation/AnimationManager.h"
 #include <windows.h>
-
-
-
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

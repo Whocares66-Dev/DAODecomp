@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
 
@@ -26,15 +27,6 @@ class CClientExoApp {
 public:
     GameObject* GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 
@@ -76,7 +68,7 @@ int ScriptCommand::GETLOCALLOCATION(int, int)
             found = table->ForScript_GetLocalLocation(&key);
         }
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(1, (int)found) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(1, (void *)(int)found) == 0)
         return -638;
     if (found != 0) {
         found->NoOp();

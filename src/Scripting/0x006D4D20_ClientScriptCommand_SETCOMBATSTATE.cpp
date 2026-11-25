@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreature {
@@ -9,14 +10,6 @@ class CClientExoApp {
 public:
     CCCreature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {
@@ -43,7 +36,7 @@ public:
 // FUNCTION: 0x006D4D20
 int ClientScriptCommand::SETCOMBATSTATE(int commandId, int argumentCount)
 {
-    unsigned int obj;
+    int obj;
     int state;
     if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return -0x27f;

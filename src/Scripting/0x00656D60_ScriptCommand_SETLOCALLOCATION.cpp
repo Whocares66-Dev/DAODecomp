@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 
@@ -36,19 +37,12 @@ public:
     char type;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopEngineStructure(int a, int* out);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -72,7 +66,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
     if (g_pVirtualMachine->StackPopString(name.get()) == 0) {
         return -639;
     }
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (int*)&loc) == 0) {
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&loc) == 0) {
         return -639;
     }
     GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(id);

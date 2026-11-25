@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty;
@@ -15,13 +16,6 @@ public:
     int GetControlledCreatureId();
     CCCreature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(unsigned int* value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {
@@ -48,7 +42,7 @@ public:
 // FUNCTION: 0x006D5DB0
 int ClientScriptCommand::SWITCHWEAPONSET(int commandId, int argumentCount)
 {
-    unsigned int value;
+    int value;
     if (g_VirtualMachine->StackPopInteger(&value) == 0)
         return -0x27f;
     if (g_clientExoApp->gameModeController != 0) {

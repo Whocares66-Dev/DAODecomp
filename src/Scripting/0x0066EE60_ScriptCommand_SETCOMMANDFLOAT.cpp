@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
@@ -7,16 +8,6 @@ public:
     int unk0;
     CDataArrays* data;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int, EngineStructure**);
-    int StackPopFloat(float*);
-    int StackPopInteger(int*);
-    int StackPushEngineStructure(int, EngineStructure*);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
 class ScriptCommand {
@@ -47,7 +38,7 @@ int ScriptCommand::SETCOMMANDFLOAT(int, int)
     f = 0.0f;
     cs = 0;
     idx = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, &cs) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cs) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
         return -639;

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 struct AddInManager {
@@ -18,13 +19,6 @@ public:
     void* GetAddInManager();
     OnlineFeatures* GetOnlineFeatures();
 };
-
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

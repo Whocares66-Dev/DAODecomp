@@ -1,11 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ThreatTable {
 public:
@@ -39,10 +33,10 @@ public:
 // FUNCTION: 0x00659F80
 int ScriptCommand::CLEARENEMYTHREAT(int, int)
 {
-    unsigned int a = 0xffffffff;
+    int a = 0xffffffff;
     if (g_pVirtualMachine->StackPopObject(&a) == 0)
         return 0xfffffd81;
-    unsigned int b = 0xffffffff;
+    int b = 0xffffffff;
     if (g_pVirtualMachine->StackPopObject(&b) == 0)
         return 0xfffffd81;
     CCCreature* c = g_clientExoApp->GetCreatureById(a);

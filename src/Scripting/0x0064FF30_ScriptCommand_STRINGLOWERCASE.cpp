@@ -1,13 +1,6 @@
+#include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-    int StackPushString(ECBase::ECString* in);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

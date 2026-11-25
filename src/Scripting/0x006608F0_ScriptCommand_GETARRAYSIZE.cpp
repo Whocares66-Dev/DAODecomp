@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"  // verified class header (tools/adopt.py)
 #include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
 
@@ -7,14 +8,6 @@ public:
     void ZeroDwords_0_4_8();
 };
 }
-
-class CVirtualMachine {
-public:
-    int StackPopValue(ScriptStackValue* v);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

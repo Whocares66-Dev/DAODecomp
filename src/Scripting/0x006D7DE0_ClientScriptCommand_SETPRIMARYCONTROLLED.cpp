@@ -1,11 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class CCParty {
 public:
@@ -55,7 +49,7 @@ public:
 int ClientScriptCommand::SETPRIMARYCONTROLLED(int commandId, int argumentCount)
 {
     void* obj;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return -0x27f;
     CCParty* party = g_clientExoApp->GetParty();
     if (party != 0) {
