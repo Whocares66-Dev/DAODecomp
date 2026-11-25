@@ -10,7 +10,7 @@ class MeleeRings { public:
     ECBase::ECDynArray<MeleeRing*> rings;
     static std::pair<unsigned,float> s_emptyEdgeKey;
     MeleeRings(); ~MeleeRings(); void DestroyRings();
-    void ClearBody(unsigned); void BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned,float> >*,Vec4f*);
+    void ClearBody(unsigned); void BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned,float> >*,Math::Vector4f*);
     void ReleaseClaim(unsigned); void GetBodiesInArc(void*,float,float,unsigned); void Clear(bool);
     MeleeRing* At(unsigned);
     MeleeRing* NearestUsableRing(unsigned int*);

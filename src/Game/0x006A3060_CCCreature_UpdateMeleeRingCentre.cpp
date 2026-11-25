@@ -84,7 +84,7 @@ public:
 class CCCreature {
 public:
     char pad0[0x120];
-    Vec3 position;              // 0x120
+    Math::Vector4f position;              // 0x120
     float orientation[4];       // 0x130
     char pad3[0xb44 - 0x140];
     MeleeRings meleeRings;      // 0xb44
