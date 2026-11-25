@@ -1,11 +1,7 @@
-class CCObject {
-public:
-    char pad0[0x248];
-    int unk248;
-    int GetObjectTimer();
-};
+#include "CCObject.h"
+
 // FUNCTION: 0x0069A0C0
-int CCObject::GetObjectTimer()
+void* CCObject::GetObjectTimer()
 {
-    return unk248;
+    return objectTimer;
 }
