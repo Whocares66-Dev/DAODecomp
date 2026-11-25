@@ -23,8 +23,12 @@ public:
     void AddResponse(const void* text, int icon);
 };
 #include "Stub.h"
-class ECLog { public: static void __cdecl Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...); };
-class EngineServices { public: static void* GetLog(); };
+namespace ECLog {
+void __cdecl Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
+}
+namespace EngineServices {
+void* GetLog();
+}
 extern ECBase::ECString g_emptyString;
 class GameModeDialog {
 public:

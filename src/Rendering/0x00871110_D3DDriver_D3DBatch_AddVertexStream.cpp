@@ -14,9 +14,8 @@ struct Vec {
 };
 }
 
-class D3DDriver {
-public:
-    class D3DBatch {
+namespace D3DDriver {
+class D3DBatch {
     public:
         char pad0[0x20];
         std::vector<void*> vertexStreams;        // +0x20
@@ -26,7 +25,7 @@ public:
 
         void AddVertexStream(void* stream, unsigned number, unsigned offset, unsigned stride, bool clear);
     };
-};
+}
 
 // FUNCTION: 0x00871110
 void D3DDriver::D3DBatch::AddVertexStream(void* stream, unsigned number, unsigned offset, unsigned stride, bool clear)

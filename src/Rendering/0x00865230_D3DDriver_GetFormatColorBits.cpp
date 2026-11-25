@@ -1,7 +1,6 @@
-class D3DDriver {
-public:
-    static int GetFormatColorBits(int format);
-};
+namespace D3DDriver {
+int GetFormatColorBits(int format);
+}
 
 // FUNCTION: 0x00865230
 int D3DDriver::GetFormatColorBits(int format)

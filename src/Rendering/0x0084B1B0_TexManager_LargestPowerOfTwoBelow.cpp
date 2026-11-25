@@ -1,7 +1,6 @@
-class TexManager {
-public:
-    static unsigned int LargestPowerOfTwoBelow(unsigned int n);
-};
+namespace TexManager {
+unsigned int LargestPowerOfTwoBelow(unsigned int n);
+}
 
 // FUNCTION: 0x0084B1B0
 unsigned int TexManager::LargestPowerOfTwoBelow(unsigned int n)

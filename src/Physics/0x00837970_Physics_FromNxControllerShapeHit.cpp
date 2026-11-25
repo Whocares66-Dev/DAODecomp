@@ -21,16 +21,13 @@ struct MyHitOut {
 };
 
 namespace Physics {
-class Physics {
-public:
-    static MyNxVec3 __cdecl ToNxVec3FromDoubles(const double* src);
-    static MyNxVec3 __cdecl ToNxVec3(const float* src);
-    static MyHitOut* __cdecl FromNxControllerShapeHit(MyHitOut* out, const NxControllerShapeHit* hit);
-};
+MyNxVec3 __cdecl ToNxVec3FromDoubles(const double* src);
+MyNxVec3 __cdecl ToNxVec3(const float* src);
+MyHitOut* __cdecl FromNxControllerShapeHit(MyHitOut* out, const NxControllerShapeHit* hit);
 }
 
 // FUNCTION: 0x00837970
-MyHitOut* __cdecl Physics::Physics::FromNxControllerShapeHit(MyHitOut* out, const NxControllerShapeHit* hit)
+MyHitOut* __cdecl Physics::FromNxControllerShapeHit(MyHitOut* out, const NxControllerShapeHit* hit)
 {
     unsigned int* __restrict puVar5 = (unsigned int*)hit->controller->getUserData();
     out->worldPos.Zero();

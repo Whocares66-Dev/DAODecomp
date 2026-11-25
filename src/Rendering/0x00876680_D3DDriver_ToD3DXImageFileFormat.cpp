@@ -1,9 +1,8 @@
 // Candidate for 0x00876680 D3DDriver::ToD3DXImageFileFormat.
 
-class D3DDriver {
-public:
-    static unsigned ToD3DXImageFileFormat(unsigned format);
-};
+namespace D3DDriver {
+unsigned ToD3DXImageFileFormat(unsigned format);
+}
 
 // FUNCTION: 0x00876680
 unsigned D3DDriver::ToD3DXImageFileFormat(unsigned format)

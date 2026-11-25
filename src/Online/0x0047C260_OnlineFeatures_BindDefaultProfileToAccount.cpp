@@ -5,10 +5,9 @@
 
 
 
-class EngineServices {
-public:
-    static int GetBuildVersion();
-};
+namespace EngineServices {
+int GetBuildVersion();
+}
 
 class Stub {
 public:

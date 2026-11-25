@@ -43,11 +43,10 @@ public:
     void DisableChannel(unsigned short channel);
 };
 
-class EngineServices {
-public:
-    static void* Get();
-    static ECLog* GetLog();
-};
+namespace EngineServices {
+void* Get();
+ECLog* GetLog();
+}
 
 class ECFileAccess {
 public:

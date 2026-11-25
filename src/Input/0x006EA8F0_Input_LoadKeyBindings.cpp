@@ -13,11 +13,10 @@ public:
 
 extern CClientOptions* g_ClientOptions;
 
-class Input {
-public:
-    static bool s_actionsRegistered;
-    static void LoadKeyBindings();
-};
+namespace Input {
+extern bool s_actionsRegistered;
+void LoadKeyBindings();
+}
 
 // FUNCTION: 0x006EA8F0
 void Input::LoadKeyBindings()

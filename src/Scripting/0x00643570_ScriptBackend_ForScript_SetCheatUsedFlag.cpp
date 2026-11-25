@@ -7,10 +7,9 @@ public:
     void GetVersionStruct(void* outHandle);
 };
 
-class EngineServices {
-public:
-    static int GetBuildVersion();
-};
+namespace EngineServices {
+int GetBuildVersion();
+}
 
 #include "Stub.h"
 

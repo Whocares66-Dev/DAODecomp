@@ -52,10 +52,9 @@ public:
 
 extern GraphicsDevice* g_graphics;
 
-class World {
-public:
-    static int CompareHitsByCameraDistance(Vec4* a, Vec4* b);
-};
+namespace World {
+int CompareHitsByCameraDistance(Vec4* a, Vec4* b);
+}
 
 // FUNCTION: 0x0070B1A0
 int World::CompareHitsByCameraDistance(Vec4* a, Vec4* b)

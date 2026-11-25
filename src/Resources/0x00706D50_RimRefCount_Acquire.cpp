@@ -10,12 +10,12 @@ struct map {
 
 extern std::map<std::wstring, int> g_rimRefCounts;
 
-struct ECResMan {
-    struct ResMan {
+namespace ECResMan {
+struct ResMan {
         void LoadRim(void* name, bool async, int a, int b, int offsetOverride, int c, int d);
     };
-    static ResMan* Manager();
-};
+ResMan* Manager();
+}
 
 // FUNCTION: 0x00706D50
 void __cdecl RimRefCount_Acquire(void* name)

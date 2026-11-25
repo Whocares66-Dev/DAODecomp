@@ -15,11 +15,10 @@ public:
     virtual void unk30(void* outHits, void* centre, float radius, unsigned int mask, int extra);
 };
 
-class World {
-public:
-    static Scene* CurrentScene();
-    static void __stdcall OverlapSphere(void* outHits, void* centre, float radius, unsigned int mask);
-};
+namespace World {
+Scene* CurrentScene();
+void __stdcall OverlapSphere(void* outHits, void* centre, float radius, unsigned int mask);
+}
 
 // FUNCTION: 0x00648C00
 void __stdcall World::OverlapSphere(void* outHits, void* centre, float radius, unsigned int mask)

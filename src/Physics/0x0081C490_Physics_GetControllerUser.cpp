@@ -25,10 +25,9 @@ struct PhysicsActorStandIn {
     void* controllerUser;
 };
 
-class Physics {
-public:
-    static void* __cdecl GetControllerUser(void* actor);
-};
+namespace Physics {
+void* __cdecl GetControllerUser(void* actor);
+}
 
 // FUNCTION: 0x0081C490
 void* __cdecl Physics::GetControllerUser(void* actor)

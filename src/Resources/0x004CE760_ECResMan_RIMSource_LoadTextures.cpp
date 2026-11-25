@@ -5,10 +5,9 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl _invalid_parameter_noinfo();
 
-class TexManager {
-public:
-    static void PreloadTexture(void* resource, void* data, int size);
-};
+namespace TexManager {
+void PreloadTexture(void* resource, void* data, int size);
+}
 
 extern ECBase::ECString g_ddsExtension;
 

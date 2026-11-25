@@ -4,11 +4,10 @@
 #include "Eclipse/IGraphics.h"  // verified class header (tools/adopt.py)
 extern unsigned char g_gameRenderingEnabled;
 
-class TexManager {
-public:
-    static void EnableAsyncLoading();
-    static void EnableTexturePool();
-};
+namespace TexManager {
+void EnableAsyncLoading();
+void EnableTexturePool();
+}
 
 #include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527B10

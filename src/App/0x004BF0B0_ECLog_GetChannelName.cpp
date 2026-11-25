@@ -5,11 +5,10 @@ namespace ECBase {
 
 }
 
-class ECLog {
-public:
-    static ECBase::ECString __stdcall GetChannelName(unsigned int id);
-    static const wchar_t* s_channelNames[0x30];
-};
+namespace ECLog {
+ECBase::ECString __stdcall GetChannelName(unsigned int id);
+extern const wchar_t* s_channelNames[0x30];
+}
 
 // FUNCTION: 0x004BF0B0
 ECBase::ECString __stdcall ECLog::GetChannelName(unsigned int id)

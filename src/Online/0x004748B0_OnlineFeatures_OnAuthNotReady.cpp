@@ -28,16 +28,14 @@ public:
 
 #include "Stub.h"
 
-class EngineServices {
-public:
-    static int Get();
-    static void* GetLog();
-};
+namespace EngineServices {
+int Get();
+void* GetLog();
+}
 
-class ECLog {
-public:
-    static void Log(void* log, const wchar_t* file, int line, int level, const wchar_t* msg);
-};
+namespace ECLog {
+void Log(void* log, const wchar_t* file, int line, int level, const wchar_t* msg);
+}
 
 class OnlineFeatures {
 public:

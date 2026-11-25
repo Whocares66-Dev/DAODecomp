@@ -1,7 +1,6 @@
-class Physics {
-public:
-    static bool __stdcall GroupsMaskEquals(void* a, void* b);
-};
+namespace Physics {
+bool __stdcall GroupsMaskEquals(void* a, void* b);
+}
 
 // FUNCTION: 0x00821520
 bool __stdcall Physics::GroupsMaskEquals(void* a, void* b)

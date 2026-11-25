@@ -11,11 +11,13 @@ public:
     __forceinline T& operator[](unsigned i) { if (i < size()) return at(i); return s_default; }
 };
 }
-class D3DDriver { public: class D3DBatch { public:
+namespace D3DDriver {
+class D3DBatch { public:
     char pad0[0x50];
     int unk50;
     ECBase::ECDynArray<int> streamStrides;
     unsigned GetVertexStreamStride(unsigned index);
-}; };
+};
+}
 // FUNCTION: 0x00870A00
 unsigned D3DDriver::D3DBatch::GetVertexStreamStride(unsigned index) { return streamStrides[index]; }

@@ -3,14 +3,11 @@
 
 #include "Eclipse/IGraphicsInternal.h"
 namespace Physics {
-class Physics {
-public:
-    static void* __cdecl MakeBoxBodyPrototype(void* shapeArg, float* position, void* rotation);
-};
+void* __cdecl MakeBoxBodyPrototype(void* shapeArg, float* position, void* rotation);
 }
 
 // FUNCTION: 0x0081C130
-void* __cdecl Physics::Physics::MakeBoxBodyPrototype(void* shapeArg, float* position, void* rotation)
+void* __cdecl Physics::MakeBoxBodyPrototype(void* shapeArg, float* position, void* rotation)
 {
     RigidBodyPrototype* body = 0;
     BoxShapePrototype* shape = new BoxShapePrototype((float*)shapeArg);

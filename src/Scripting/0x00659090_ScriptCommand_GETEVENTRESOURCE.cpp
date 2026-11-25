@@ -10,10 +10,9 @@ extern ECBase::ECString g_emptyString;
 
 
 
-class ECResMan {
-public:
-    static bool IsValidResourceName(ECBase::ECString* name, bool strictSingleDot);
-};
+namespace ECResMan {
+bool IsValidResourceName(ECBase::ECString* name, bool strictSingleDot);
+}
 
 
 

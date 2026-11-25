@@ -5,8 +5,13 @@ extern "C" int __stdcall WSAGetLastError();
 #include <string.h>
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-class ECLog { public: static void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...); };
-class EngineServices { public: static int Get(); static void* GetLog(); };
+namespace ECLog {
+void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...);
+}
+namespace EngineServices {
+int Get();
+void* GetLog();
+}
 class Stub { public: static bool ReturnFalse(); __declspec(noinline) bool ReturnTrue(); };
 class OfferManager { public: bool RequestEntitlements(); };
 class OnlineFeatures { public: char pad[0x6d1c]; OfferManager* offerMgr; };

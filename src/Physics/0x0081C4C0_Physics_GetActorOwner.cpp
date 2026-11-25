@@ -32,10 +32,9 @@ public:
     ActorLink* link4;
 };
 
-class Physics {
-public:
-    static void* __cdecl GetActorOwner(PhysicsObject* obj);
-};
+namespace Physics {
+void* __cdecl GetActorOwner(PhysicsObject* obj);
+}
 
 // FUNCTION: 0x0081C4C0
 void* __cdecl Physics::GetActorOwner(PhysicsObject* obj)

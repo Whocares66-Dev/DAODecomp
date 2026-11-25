@@ -1,17 +1,15 @@
 namespace Renderer {
 
-class ShadowMaps {
-public:
-    static void SetDetailLevel(int level);
-    static void Create();
-    static void Shutdown();
-    static void ResetMatrices();
-
-    static int s_flags;
-    static int s_detailLevel;
-    static float* s_partitionDescriptions;
-    static float s_farReachSquared;
-};
+namespace ShadowMaps {
+void SetDetailLevel(int level);
+void Create();
+void Shutdown();
+void ResetMatrices();
+extern int s_flags;
+extern int s_detailLevel;
+extern float* s_partitionDescriptions;
+extern float s_farReachSquared;
+}
 
 // FUNCTION: 0x004556E0
 void Renderer::ShadowMaps::SetDetailLevel(int level)

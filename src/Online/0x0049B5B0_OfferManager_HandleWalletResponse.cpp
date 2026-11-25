@@ -47,11 +47,10 @@ public:
 #include "EclipseGame.h"
 
 
-class EngineServices {
-public:
-    static void* Get();
-    static void* GetLog();
-};
+namespace EngineServices {
+void* Get();
+void* GetLog();
+}
 
 class ECLog {
 public:

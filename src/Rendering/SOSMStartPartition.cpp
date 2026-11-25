@@ -7,9 +7,9 @@ __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* 
 }
 
 namespace Renderer {
-struct ShadowMaps {
-    static void StartPartition(void* partition);
-};
+namespace ShadowMaps {
+void StartPartition(void* partition);
+}
 }
 
 // From src/Rendering/0x0046F510_Renderer_SOSMStartPartition_SOSMStartPartition.cpp

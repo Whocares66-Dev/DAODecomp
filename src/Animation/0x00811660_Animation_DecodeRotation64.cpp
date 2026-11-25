@@ -8,11 +8,10 @@ static __forceinline float inverseRoot(float value)
     return inverse;
 }
 
-class Animation {
-public:
-    static int g_rotationOrder[4][4];
-    static void DecodeRotation64(unsigned __int64 q, float* out);
-};
+namespace Animation {
+extern int g_rotationOrder[4][4];
+void DecodeRotation64(unsigned __int64 q, float* out);
+}
 
 // FUNCTION: 0x00811660
 void Animation::DecodeRotation64(unsigned __int64 q, float* out)

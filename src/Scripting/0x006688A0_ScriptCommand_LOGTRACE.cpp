@@ -38,16 +38,14 @@ public:
 
 #include "Stub.h"
 
-class EngineServices {
-public:
-    static void* Get();
-    static void* GetLog();
-};
+namespace EngineServices {
+void* Get();
+void* GetLog();
+}
 
-class ECLog {
-public:
-    static void LogNoFlush(void* log, const wchar_t* file, int line, int level, const wchar_t* fmt, ...);
-};
+namespace ECLog {
+void LogNoFlush(void* log, const wchar_t* file, int line, int level, const wchar_t* fmt, ...);
+}
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;

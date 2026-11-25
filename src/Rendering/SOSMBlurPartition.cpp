@@ -7,9 +7,9 @@ __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* 
 }
 
 namespace Renderer {
-struct ShadowMaps {
-    static void BlurPartition(void* partition);
-};
+namespace ShadowMaps {
+void BlurPartition(void* partition);
+}
 }
 
 // From src/Rendering/0x0046F5A0_Renderer_SOSMBlurPartition_SOSMBlurPartition.cpp

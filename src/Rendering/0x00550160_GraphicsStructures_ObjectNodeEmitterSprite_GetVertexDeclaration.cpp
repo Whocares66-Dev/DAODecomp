@@ -1,10 +1,9 @@
 #include <d3d9.h>
 #include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
 
-class D3DDriver {
-public:
-    static unsigned int GetVertexElementTypeSize(int type);
-};
+namespace D3DDriver {
+unsigned int GetVertexElementTypeSize(int type);
+}
 
 namespace GraphicsStructures {
 

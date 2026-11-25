@@ -1,11 +1,9 @@
 // Candidate for 0x008680E0 D3DDriver::GetPrimitiveCount.
 
-class D3DDriver {
-public:
-    static unsigned GetPrimitiveCount(unsigned count, unsigned primitiveType);
-    static int GetFormatDepthBits(int format);
-
-    class D3DBatch {
+namespace D3DDriver {
+unsigned GetPrimitiveCount(unsigned count, unsigned primitiveType);
+int GetFormatDepthBits(int format);
+class D3DBatch {
     public:
         char pad0[0x64];
         unsigned primitiveCount;   // +0x64
@@ -13,7 +11,7 @@ public:
 
         void SetElementCount(unsigned count);
     };
-};
+}
 
 // FUNCTION: 0x008680E0
 unsigned D3DDriver::GetPrimitiveCount(unsigned count, unsigned primitiveType)

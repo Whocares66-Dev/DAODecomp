@@ -13,11 +13,10 @@ public:
 
 extern CClientOptions* g_ClientOptions;
 
-class Input {
-public:
-    static bool s_actionsRegistered;
-    static void SaveKeyBindings();
-};
+namespace Input {
+extern bool s_actionsRegistered;
+void SaveKeyBindings();
+}
 
 // FUNCTION: 0x006EA970
 void Input::SaveKeyBindings()

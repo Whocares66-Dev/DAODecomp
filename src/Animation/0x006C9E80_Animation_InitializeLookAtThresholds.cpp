@@ -6,10 +6,9 @@ extern float DAT_00C35790;
 
 
 
-class Animation {
-public:
-    static void InitializeLookAtThresholds(void);
-};
+namespace Animation {
+void InitializeLookAtThresholds(void);
+}
 
 // FUNCTION: 0x006C9E80
 void __cdecl Animation::InitializeLookAtThresholds(void)

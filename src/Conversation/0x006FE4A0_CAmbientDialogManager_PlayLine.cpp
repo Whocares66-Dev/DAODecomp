@@ -33,15 +33,13 @@ public:
     ECBase::ECString GetString_0x0();
 };
 
-class EngineServices {
-public:
-    static void* GetLog();
-};
+namespace EngineServices {
+void* GetLog();
+}
 
-class ECLog {
-public:
-    static void Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
-};
+namespace ECLog {
+void Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
+}
 
 class Resources;
 namespace FacialAnimation {
