@@ -196,10 +196,7 @@ void CCPlaceable::InitFields()
     unk640 = 5;
     state = 0;
     baseType = 0;
-    {
-        struct { int words[17]; } scratch;
-        artMode.SetFromWideCString(&scratch, L"");
-    }
+    artMode.SetFromWideCString(L"");
     LocString().CopyTo(&locString590);
     LocString().CopyTo(&locPopupText);
     roomDarkness = 0.0f;

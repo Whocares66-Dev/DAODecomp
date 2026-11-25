@@ -1,10 +1,15 @@
 #include "SmartData/Attribute.h"
-#include "CResRef.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x006A91E0 CCCreature::ForScript_SpawnBodyBag.
 
 
 
+class CResRef {
+public:
+    char pad[0x44];
+    CResRef() {}
+    CResRef(const ECBase::ECString& wstr);
+};
 
 
 

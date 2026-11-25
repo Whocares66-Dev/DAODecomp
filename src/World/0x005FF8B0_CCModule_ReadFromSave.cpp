@@ -55,7 +55,7 @@ bool CCModule::ReadFromSave()
         Gff4::BlockRef saveStruct;
         g_clientExoApp->saveGame->GetCampaignStruct(&saveStruct);
         if (saveStruct.a != 0) {
-            ECBase::ECString s1(resRef.ToCString());
+            ECBase::ECString s1(((ResRef*)resRef)->ToCString());
             resRef.SetFromWString(saveStruct.GetStringById(0x42cc, &s1));
             ECBase::ECString s2(name114);
             name114 = saveStruct.GetStringById(0x42cd, &s2);

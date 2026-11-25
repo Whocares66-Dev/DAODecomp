@@ -21,8 +21,7 @@ public:
     __forceinline CResRef(const char* s) { FromCString((char*)s); }
     // CResRef::FromWString 0x00A2A2B0, from the engine string (EC::ChunkManager::LoadInteriorRooms 0x005C906F passes
     // GetRoomName's, and at 0x005C90BC the result of ECString::operator+ 0x004C3420)
-    // no exception state around it in the callers (ScriptCommand::CREATEPOOL 0x006598D0): the constructor cannot throw
-    CResRef(const ECBase::ECString& name) throw();
+    CResRef(const ECBase::ECString& name);
 
     __forceinline operator ResRef*() { return reinterpret_cast<ResRef*>(this); }
 

@@ -3,6 +3,6 @@
 
 
 // FUNCTION: 0x00A2A2B0
-CResRef::CResRef(const ECBase::ECString& name) throw() {
+CResRef::CResRef(const ECBase::ECString& name) {
     SetFromWString(name);
 }

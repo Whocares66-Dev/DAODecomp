@@ -1,5 +1,5 @@
-namespace std {
 #include "CResRef.h"
+namespace std {
 
 template<class T> class vector {
 public:
@@ -8,7 +8,6 @@ public:
 }
 
 #pragma pack(push, 1)
-#include "ECBase/ECString.h"
 
 struct RefStorage { char pad1, pad2, pad3; CResRef ref; __forceinline RefStorage(const ECBase::ECString& s) : ref(s) {} };
 #pragma pack(pop)
