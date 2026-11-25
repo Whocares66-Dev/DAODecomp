@@ -13,6 +13,12 @@
 #include "CKeyboardLCD.h"
 #include "Math/SineFade.h"
 #include "Math/Vector3.h"
+#ifdef GetClassInfo
+#undef GetClassInfo  // windows.h macros, which would rename the overrides below (to GetClassInfoA, RegisterClassA)
+#endif
+#ifdef RegisterClass
+#undef RegisterClass
+#endif
 
 class CCObject;
 class CCParty;
