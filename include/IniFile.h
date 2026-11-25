@@ -4,9 +4,11 @@
 // constructor) and the ListWithDefault at +0x1C (0x0048A880, from a default-constructed ListDefault 0x00483920); Clear
 // 0x004E2900 pops the list at +0x1C (its size read at +0x24, so the list's own head/size follow the 4-byte pad) and
 // assigns the string "". The destructor 0x0048A9D0 is Clear plus the members' destructors.
-// Size: not proven by an allocation (instances live on stacks); it ends where ListWithDefault ends, so no size assert.
+// The +0x1C member is a ListWithDefault (ctor 0x0048A880 taking a 0x44-byte ListDefault by value: `ret 0x44`; dtor 0x0048A900):
+// a list (+4 head, +8 size) followed by that 0x44-byte default, 0x50 bytes in all. include/ListWithDefault.h is not used: it
+// defines its own std::wstring, which cannot be included next to the real <string>. Size 0x6C follows from that; no
+// allocation proves it (instances live on stacks), so no size assert.
 #include "ECBase/ECString.h"
-#include "ListWithDefault.h"
 
 class IniFile {
 public:
@@ -15,5 +17,5 @@ public:
     void Clear();  // 0x004E2900, plain ret
 
     ECBase::ECString path;     // +0x00: base name (Clear assigns L"" to it)
-    ListWithDefault sections;  // +0x1C: the list Clear pops until its size (+0x24) is 0
+    char sections[0x50];       // +0x1C: ListWithDefault; Clear pops its list until the size at +0x24 is 0
 };
