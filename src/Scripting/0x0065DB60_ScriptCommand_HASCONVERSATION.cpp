@@ -1,12 +1,18 @@
-#include "CResRef.h"
-#include "CClientExoApp.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
+class CResRef {
+public:
+    int IsNotEmpty();
+};
 
+class CClientExoApp {
+public:
+    CGameObject* GetObjectById(unsigned int id);
+};
 extern CClientExoApp* g_clientExoApp;
 
 
@@ -18,7 +24,7 @@ int ScriptCommand::HASCONVERSATION(int, int)
     int obj = -1;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
-    CGameObject* go = (CGameObject *)(g_clientExoApp->GetObjectById(obj));
+    CGameObject* go = g_clientExoApp->GetObjectById(obj);
     if (go != 0) {
         result = (reinterpret_cast<CResRef*>(reinterpret_cast<char*>(go) + 0x3d8)->IsNotEmpty() != 0);
     }

@@ -1,5 +1,3 @@
-#include "CResRef.h"
-#include "CCArea.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
@@ -19,7 +17,19 @@ struct LowerPair {
     Blob65 out;
 };
 
+class CResRef {
+public:
+    int pad0[8];
+    char unk20;
+    char unk21[0x20];
+    void* CopyLowered(void* out, void* src);
+};
 
+class CCArea {
+public:
+    char pad0[0x80];
+    Blob65 res;
+};
 #pragma pack(pop)
 
 #include "CCObject.h"
@@ -45,7 +55,7 @@ int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
             char refBuf[0x41];
             ResRef* ref = (ResRef*)refBuf;
             ref->ResRef::ResRef();
-            p.src = area->ref68;
+            p.src = area->res;
             ((CResRef*)ref)->CopyLowered(&p.out, &p.src);
             char* text = ref->ToCString();
             result = text;

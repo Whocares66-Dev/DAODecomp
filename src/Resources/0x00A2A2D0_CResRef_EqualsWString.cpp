@@ -1,4 +1,3 @@
-#include "CResRef.h"
 #include <string.h>
 // Candidate for 0x00A2A2D0 CResRef::EqualsWString. Check: python tools/daocheck.py <this file>
 
@@ -21,10 +20,17 @@ public:
     void FUN_004C3AE0(void* out) throw();
 };
 
+class CResRef {
+public:
+    int pad0[8];
+    char unk20;
+    unsigned char unk21[0x20];
+    __forceinline const void* Name() const { return unk21; }
+    int EqualsWString(void* wstring);
+};
 
 // FUNCTION: 0x00A2A2D0
-int CResRef::EqualsWString(void* wstring)
-{
+int CResRef::EqualsWString(void* wstring) {
     StrBuf s;
     ((WStr*)wstring)->FUN_004C3AE0(&s);
     unsigned len = (unsigned)((WStr*)wstring)->len;

@@ -1,5 +1,3 @@
-#include "Gff4/BlockRef.h"
-#include "CResRef.h"
 #include <windows.h>
 #include "ItemMove.h"
 #include "CCItem.h"
@@ -14,8 +12,24 @@ extern unsigned int g_inventoryFlags;
 extern CClientExoApp* g_clientExoApp;
 
 // the file reads its GFF fields in the by-address form (Gff4/BlockRef.h's settled signatures take their defaults another way)
+namespace Gff4 {
+class BlockRef {
+public:
+    void* a;
+    int pad[2];
+    void GetStructListField(void* out, unsigned int id);
+    unsigned int GetListCount();
+    void* GetStructListElement(void* out, unsigned int index);
+    unsigned int GetRawDword(unsigned int id, const int& defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, const int& defaultValue);
+};
+}
 
-
+class CResRef {
+public:
+    char name[65];
+    CResRef(const ECBase::ECString& wstring);
+};
 
 // the template name the item was made from, kept at +0x220 of the object
 static __forceinline ECBase::ECString& TemplateName(CCItem* item) { return *reinterpret_cast<ECBase::ECString*>(reinterpret_cast<char*>(item) + 0x220); }
@@ -34,14 +48,14 @@ void ItemLocation::LoadItemList(void* structReader, unsigned int listId)
     if (*(int*)structReader != 0) {
         Gff4::BlockRef list;
         ((Gff4::BlockRef*)structReader)->GetStructListField(&list, listId);
-        if (list.block != 0) {
+        if (list.a != 0) {
             DestroyAllItems();
             InventoryFlagGuard guard;
             unsigned int count = list.GetListCount();
             for (unsigned int i = 0; i < count; ++i) {
                 Gff4::BlockRef entry;
                 list.GetStructListElement(&entry, i);
-                if (entry.block != 0) {
+                if (entry.a != 0) {
                     unsigned int itemId = entry.GetRawDword(0x17, -1);
                     CCItem* item = g_clientExoApp->GetItemById(itemId);
                     if (item == 0) {

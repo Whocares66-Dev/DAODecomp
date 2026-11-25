@@ -1,4 +1,3 @@
-#include "CResRef.h"
 #include "Money.h"
 #include "CCPlaceable.h"
 #include <windows.h>
@@ -20,6 +19,11 @@ __forceinline void IteratorNext(const ItemIteratorHandle& it) { if (it.handle) (
 #include "ItemPossessor.h"
 #include "ItemMove.h"
 
+class CResRef {
+public:
+    int pad0[16]; char unk40;
+    CResRef* FromWideCString(unsigned short* name);
+};
 
 extern int g_emptyString;
 

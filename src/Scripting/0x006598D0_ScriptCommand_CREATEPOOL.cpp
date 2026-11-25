@@ -1,5 +1,3 @@
-#include "CResRef.h"
-#include "CCArea.h"
 #include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
@@ -8,9 +6,19 @@
 
 
 
+class CResRef {
+public:
+    CResRef() {}
+    char pad[0x41];
+    __declspec(nothrow) CResRef(ECBase::ECString* wstring);
+};
 
 
 
+class CCArea {
+public:
+    bool CreatePool(CResRef* name, unsigned int size);
+};
 
 #include "CClientExoApp.h"
 
@@ -29,8 +37,8 @@ int ScriptCommand::CREATEPOOL(int, int)
         return -639;
     CCArea* area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0) {
-        new (locals.name) CResRef((const char *)(&locals.s));
-        created = area->CreatePool((ResRef *)((CResRef*)locals.name), size);
+        new (locals.name) CResRef(&locals.s);
+        created = area->CreatePool((CResRef*)locals.name, size);
     }
     if (g_pVirtualMachine->StackPushInteger(created) == 0)
         return -638;
