@@ -1,10 +1,11 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "Messages/MessageObserver.h"
 // Observer.h and MessageObserver.h carry independent observer declarations.
-#define std ObservableContainers
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef std
 #define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
 #undef MessageReceiver
@@ -18,11 +19,8 @@
 #undef DragonAgeGUISystem
 #include "Messages/Private/MessageHandler.h"
 
-namespace SmartData { class SmartObject : public Messages::MessageObserver { public: int unk0; }; }
-class IGUISystem : public SmartData::SmartObject {
-public:
-    static void* StaticClassIdPtr();
-};
+
+#include "IGUISystem.h"
 
 namespace GUI {
 class GUISystem : public IGUISystem {

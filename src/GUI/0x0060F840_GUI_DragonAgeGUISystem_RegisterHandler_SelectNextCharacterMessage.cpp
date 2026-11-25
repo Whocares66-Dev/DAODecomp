@@ -1,3 +1,8 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "SelectNextCharacterMessage.h"
 // The observer header carries its own class-node declaration.
 #define ClassInfo ObserverClassInfo
@@ -14,16 +19,8 @@
 inline Messages::Private::MessageHandler::MessageHandler() {}
 extern unsigned int DAT_00C33200;
 extern unsigned int DAT_00C1D264;
-namespace SmartData {
-class SmartObject : public Messages::MessageObserver {
-public:
-    int unk0;
-};
-}
-class IGUISystem : public SmartData::SmartObject {
-public:
-    static void* StaticClassIdPtr();
-};
+
+#include "IGUISystem.h"
 namespace GUI {
 class GUISystem : public IGUISystem {
 public:
