@@ -7,7 +7,7 @@ int __cdecl SegmentIntersectsPolygon(void* verts, int count, void* a, void* b, v
 }
 
 // FUNCTION: 0x00543AD0
-int GraphicsStructures::Object::IntersectTriggerPolygonSegment(void* start, void* endInOut, void* outHit, void* unused, void* outNormal)
+int GraphicsStructures::Object::IntersectTriggerPolygonSegment(void* start, void* endInOut, void* outHit, float unused, void* outNormal)
 {
     unsigned int index = 0;
     if (triggerSubObject->triangleCorners.size > 0) {
