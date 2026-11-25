@@ -3,9 +3,10 @@
 // sizeof 0x78 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include "SmartData/Attribute.h"
 #include "WeaponSetRecord.h"
+#include "ThreatTable.h"
 #include <vector>
 #include <stddef.h>
-class CGameEffect; class ThreatTable;
+class CGameEffect;
 
 class CCCombatData {
 public:
@@ -27,7 +28,7 @@ public:
     bool offHandDrawn;  // +0x9 structs.csv
     unsigned char templateWeaponsDrawn;  // +0xA
     char pad_000B[0x1];  // +0xB
-    char threatTable[0x10];  // +0xC, a vector of 12-byte entries (structs.csv); the entry type has no header yet: bytes
+    ThreatTable threatTable;  // +0xC (0x10 bytes): ScriptCommand::CLEARENEMYTHREAT 0x00659F80 and GETTHREATVALUEBYOBJECTID 0x0065A140 call ThreatTable::ForScript_* on combatData+0xC
     WeaponSetRecord weaponSetRecord;  // +0x1C structs.csv
     int unk58;  // +0x58
     int weaponStyle;  // +0x5C

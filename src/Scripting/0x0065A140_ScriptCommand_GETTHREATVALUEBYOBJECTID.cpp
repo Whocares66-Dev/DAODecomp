@@ -1,18 +1,13 @@
+#include "CCCreature.h"
+#include "CCCombatData.h"
+#include "CClientExoApp.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class ThreatTable {
-public:
-    float ForScript_GetThreatValueByObjectID(int objectId);
-};
 
 
 
-class CClientExoApp {
-public:
-    int GetCreatureById(unsigned int id);
-};
 extern CClientExoApp* g_clientExoApp;
 
 
@@ -30,10 +25,10 @@ int ScriptCommand::GETTHREATVALUEBYOBJECTID(int, int)
     if (g_pVirtualMachine->StackPopObject(&b) == 0)
         return -639;
     f = 0.0f;
-    int creature = g_clientExoApp->GetCreatureById(a);
+    CCCreature* creature = g_clientExoApp->GetCreatureById(a);
     if (creature != 0) {
-        int holder = *(int*)(creature + 0xc60);
-        f = ((ThreatTable*)(holder + 0xc))->ForScript_GetThreatValueByObjectID(b);
+        CCCombatData* combat = creature->combatData;
+        f = combat->threatTable.ForScript_GetThreatValueByObjectID(b);
     }
     int ok = g_pVirtualMachine->StackPushFloat(f);
     return ok != 0 ? 0 : -638;

@@ -1,13 +1,11 @@
+#include "CClientExoApp.h"
+#include "CCObject.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 
 
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
 extern CClientExoApp* g_clientExoApp;
 
 
@@ -19,8 +17,8 @@ int ScriptCommand::GETAILEVEL(int, int)
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
     int value = -1;
-    int obj = g_clientExoApp->GetObjectById(objId);
+    CCObject* obj = g_clientExoApp->GetObjectById(objId);
     if (obj != 0)
-        value = *(int*)(obj + 0x2b0);
+        value = obj->aiLevel;
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : -638;
 }

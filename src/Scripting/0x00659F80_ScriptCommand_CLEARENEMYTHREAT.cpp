@@ -1,27 +1,9 @@
+#include "CCCreature.h"
+#include "CCCombatData.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-class ThreatTable {
-public:
-    void ForScript_ClearEnemyThreat(unsigned int objectId);
-};
-
-struct CCombatData {
-    char pad0[0xc];
-    ThreatTable threatTable;
-};
-
-struct CCCreature {
-    char pad0[0xc60];
-    CCombatData* combatData;
-};
-
 #include "CClientExoApp.h"
-
-
-
-
+#include <windows.h>
 
 // FUNCTION: 0x00659F80
 int ScriptCommand::CLEARENEMYTHREAT(int, int)

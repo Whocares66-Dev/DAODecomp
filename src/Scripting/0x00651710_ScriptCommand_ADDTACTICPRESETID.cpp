@@ -1,12 +1,8 @@
+#include "PartyTactics.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class PartyTactics {
-public:
-    static PartyTactics* Of(int object);
-    void AddPresetId(int presetId);
-};
 
 
 

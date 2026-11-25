@@ -1,13 +1,11 @@
+#include "CClientExoApp.h"
+#include "CGameObject.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
 extern CClientExoApp* g_clientExoApp;
 
 
@@ -19,9 +17,9 @@ int ScriptCommand::GETOBJECTTYPE(int, int)
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     int t = 0;
-    unsigned int obj = g_clientExoApp->GetGameObjectById(id);
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(id);
     if (obj != 0) {
-        unsigned char ty = *(unsigned char*)(obj + 0x14);
+        unsigned char ty = obj->typeId;
         t = 1 << (ty - 1);
     }
     if (g_pVirtualMachine->StackPushInteger(t) != 0)

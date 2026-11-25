@@ -1,33 +1,18 @@
+#include "CCObject.h"
+#include "CCCreature.h"
+#include "CCArea.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 class CRoom;
-class CCArea;
-class CCCreature;
 
-class CCObject {
-public:
-    CCArea* Area();
-};
 
-class CCCreature : public CCObject {
-public:
-    bool IsActivePartyMember();
-    int TriggerPerception(unsigned int id, bool active, CCArea* area, CRoom* room, int* pos);
-    char pad0[0x120];
-    int field120[12];
-    int field150;
-};
 
 #include "CClientExoApp.h"
 
 
 
-class CCArea {
-public:
-    CRoom* GetRoomById(int id);
-};
 
 
 
@@ -47,9 +32,9 @@ int ScriptCommand::TRIGGERPERCEPTION(int, int)
         active = creature->IsActivePartyMember();
         CCArea* area = creature->Area();
         if (area != 0) {
-            CRoom* room = area->GetRoomById(creature->field150);
+            CRoom* room = (CRoom *)(area->GetRoomById(creature->roomId));
             if (room != 0)
-                result = creature->TriggerPerception(id2, active, area, room, &creature->field120[0]);
+                result = creature->TriggerPerception(id2, active, area, room, creature->position);
         }
     }
     result = g_pVirtualMachine->StackPushInteger(result);

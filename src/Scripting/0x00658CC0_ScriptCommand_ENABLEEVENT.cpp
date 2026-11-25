@@ -1,3 +1,4 @@
+#include "CCObject.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -12,22 +13,9 @@ public:
     void FUN_00681750(int, int);
 };
 
-class CCObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void* vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void* vf18();
-    virtual void* vf1C();
-    int pad0[4];
-    unsigned char kind;
-    void SetEventEnabled(int event, int enable);
-};
 
 #include "CClientExoApp.h"
+#include "CGameObject.h"
 
 
 
@@ -44,7 +32,7 @@ int ScriptCommand::ENABLEEVENT(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&event) == 0)
         return -639;
-    CCObject* obj = (CCObject*)g_clientExoApp->GetGameObjectById(objId);
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0)
     {
         if (obj->vf18() != 0)
@@ -53,13 +41,13 @@ int ScriptCommand::ENABLEEVENT(int, int)
             r->SetEventEnabled(event, enable);
             return 0;
         }
-        if (obj->kind == 4)
+        if (obj->typeId == 4)
         {
             Opaque* o = (Opaque*)obj->vf08();
             o->FUN_00681750(event, enable);
             return 0;
         }
-        if (obj->kind == 3)
+        if (obj->typeId == 3)
         {
             CCModule* m = (CCModule*)obj->vf1C();
             m->SetEventEnabled(event, enable);

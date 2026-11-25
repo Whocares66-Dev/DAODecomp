@@ -1,67 +1,10 @@
+#include "Store.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class SubObj {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54(int v);
-};
-
-class Owner {
-public:
-    char pad0[0x464];
-    SubObj sub;
-};
-
-class CCObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual Owner* GetOwner();
-};
 
 #include "CClientExoApp.h"
-
-
 
 
 // FUNCTION: 0x0065ABC0
@@ -76,9 +19,9 @@ int ScriptCommand::STORESETMARKDOWN(int, int)
     CCObject* obj = g_clientExoApp->GetObjectById(objId);
     if (obj == 0)
         return 0;
-    Owner* o = obj->GetOwner();
+    Store* o = obj->vf50();
     if (o == 0)
         return 0;
-    o->sub.vf54(value);
+    o->markDown.Set(value);
     return 0;
 }

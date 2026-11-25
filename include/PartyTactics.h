@@ -46,7 +46,8 @@ public:
     void RegisterHandler_SetBehaviourMessage();                  // 0x007AD210
     void RegisterHandler_ValidateActionMessage();                // 0x007B0810
 
-    static int Of(unsigned int id);                              // 0x007AD0D0
+    // 0x007AD0D0: the creature's tactics (CCCreature::tactics, SmartData::Attribute<PartyTactics*> at +0xC00, Get()), or 0
+    static PartyTactics* Of(unsigned int id);
     static void* EntryOf(int id, int index);                     // 0x007ADCF0
     static void CopyEntryValues(void* dst, void* src);           // 0x007AE160
     static void DefineSaveStructs(Gff4::Template* builder, Gff4::RootedFile* file);  // 0x007AF850
