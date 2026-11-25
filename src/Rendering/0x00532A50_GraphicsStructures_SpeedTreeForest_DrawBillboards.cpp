@@ -94,7 +94,7 @@ virtual void* LockBuffer(void*, int, int, unsigned);
 virtual void UnlockBuffer(void*);
 };
 }
-class Core {
+class CoreRange {
 public:
     int unk0;
     int* first;
@@ -103,7 +103,7 @@ public:
     template<class T> __declspec(noinline) void GetVectorRange(T** begin, T** end);
 };
 
-template<class T> __declspec(noinline) void Core::GetVectorRange(T** begin, T** end) {
+template<class T> __declspec(noinline) void CoreRange::GetVectorRange(T** begin, T** end) {
     if (first != last) { *begin = (T*)first; *end = (T*)last; }
     else { *begin = 0; *end = 0; }
 }
@@ -170,7 +170,7 @@ void SpeedTreeForest::DrawBillboards(void* context, bool perFrame)
         for (unsigned int i = 0; i < GetModelGroupCount(); ++i) {
             ModelGroup* g = GetModelGroupAt(i);
             if (*(unsigned char*)((char*)g->model + 0xD58) == 0) {
-                count += (((Core*)&g->thirdList)->first == 0) ? 0 : (((Core*)&g->thirdList)->last - ((Core*)&g->thirdList)->first);
+                count += (((CoreRange*)&g->thirdList)->first == 0) ? 0 : (((CoreRange*)&g->thirdList)->last - ((CoreRange*)&g->thirdList)->first);
             }
         }
         if (count > 0) {
@@ -184,7 +184,7 @@ void SpeedTreeForest::DrawBillboards(void* context, bool perFrame)
                     if (*(unsigned char*)((char*)g->model + 0xD58) == 0) {
                         GraphicsStructures::SpeedTreeInstance** begin;
                         GraphicsStructures::SpeedTreeInstance** end;
-                        ((Core*)&g->thirdList)->GetVectorRange(&begin, &end);
+                        ((CoreRange*)&g->thirdList)->GetVectorRange(&begin, &end);
 
                         GraphicsStructures::SpeedTreeInstance** pEnd = end;
                         while (begin < pEnd) {

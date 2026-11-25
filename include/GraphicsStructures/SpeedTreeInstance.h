@@ -12,10 +12,11 @@ class CInstance;
 struct Position : Math::Vector4f { __forceinline Position() { x=0; y=0; z=0; } };
 struct Tint : Math::Vector4f { __forceinline Tint() { x=0; y=0; z=0; w=1; } using Math::Vector4f::operator=; };
 struct Alpha4 { float v[4]; __forceinline Alpha4() { v[0]=1; v[1]=1; } __forceinline operator float*() { return v; } };
-class CSpeedTreeRT { public: class SLodValues { public: int branchLod; float kindAlpha0; int frondLod; float kindAlpha1; int leaf0,leaf1; float kindAlpha2,kindAlpha3,fade; SLodValues(); }; void GetLodValues(SLodValues*,float); void GetBoundingBox(float*); int GetNumCollisionObjects(); void GetCollisionObject(int,int*,float*,float*,float*); };
+#include "CSpeedTreeRT.h"
 namespace Physics { class RigidBodyPrototype; }
 namespace Physics { class PhysicsObject; class PhysicsActor; }  // Physics/PhysicsObject.h, Physics/PhysicsActor.h
-namespace GraphicsStructures { class SpeedTreeModel : public CSpeedTreeRT { public: void FillBillboardInstance(void*,void*); }; typedef Physics::ISimulatableNode SimulatableNode; }
+#include "GraphicsStructures/SpeedTreeModel.h"
+namespace GraphicsStructures { typedef Physics::ISimulatableNode SimulatableNode; }
 namespace GraphicsStructures {
 class SpeedTreeInstance : public Physics::ISimulatable {
 public:
