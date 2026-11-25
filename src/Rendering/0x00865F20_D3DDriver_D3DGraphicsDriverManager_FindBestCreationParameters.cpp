@@ -28,14 +28,14 @@ public:
     virtual void FindClosestDisplayResolution();
     virtual bool FindBestCreationParameters(CreationParameters*, int*, int*, HWND, D3DGraphicsDriver*, bool);
     virtual ~D3DGraphicsDriverManager();
-    virtual void AcquireGraphicsDriver();
+    virtual Graphics::GraphicsDriver* AcquireGraphicsDriver(HWND__*, unsigned int*, unsigned int*, unsigned char, bool, bool, unsigned char, bool, int, int);
     virtual void ReleaseDriver();
-    virtual void Initialize();
+    virtual bool Initialize();
     virtual void Shutdown();
     virtual void vf14();
     virtual void DestroyDriver();
     virtual void GetCurrentDriver();
-    virtual void BuildExternalDeviceCaps();
+    virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();
     virtual void vf24();
     bool initialized; CD3DEnumeration* enumeration; D3DGraphicsDriver* driver; int driverRefCount;
     int bestAdapterIndex, bestDeviceIndex, bestComboIndex;
