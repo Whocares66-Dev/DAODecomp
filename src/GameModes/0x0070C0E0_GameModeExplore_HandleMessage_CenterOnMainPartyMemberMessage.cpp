@@ -26,8 +26,9 @@ public:
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C0E0
-bool GameModeExplore::HandleMessage_CenterOnMainPartyMemberMessage(void* message)
+bool GameModeExplore::HandleMessage_CenterOnMainPartyMemberMessage(const ::CenterOnMainPartyMemberMessage& messageRef)
 {
+    void* message = (void*)&messageRef;
     CameraControllerExplore* cam = g_clientExoApp->gameModeController->cameraController;
     cam->SnapToTarget();
     return true;

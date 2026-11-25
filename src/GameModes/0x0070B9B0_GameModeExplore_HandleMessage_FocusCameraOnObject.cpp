@@ -23,8 +23,9 @@ struct FocusCameraOnObjectMessage {
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070B9B0
-bool GameModeExplore::HandleMessage_FocusCameraOnObject(FocusCameraOnObjectMessage* message)
+bool GameModeExplore::HandleMessage_FocusCameraOnObject(const ::FocusCameraOnObject& messageRef)
 {
+    FocusCameraOnObjectMessage* message = (FocusCameraOnObjectMessage*)&messageRef;
     GameModeController* gmc = g_clientExoApp->gameModeController;
     if (gmc != 0 && gmc->cameraController != 0) {
         gmc->cameraController->SetTarget(message->target);

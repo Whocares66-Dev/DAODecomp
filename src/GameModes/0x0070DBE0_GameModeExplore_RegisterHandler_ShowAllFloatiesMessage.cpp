@@ -1,56 +1,27 @@
 #include "MessageRegistry.h"
-// This TU retains the receiver's registration declarations.
-#define GameModeExplore HeaderGameModeExplore
-#define GameMode HeaderGameMode
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameMode
-#undef GameModeExplore
-#include "Messages/Private/MessageHandler.h"
-// Declare the legacy type-initialization guards alongside their metadata.
-// These nested declarations add no instance storage or virtual slots.
 #include "ShowAllFloatiesMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+
 inline Messages::Private::MessageHandler::MessageHandler() {}
-typedef Messages::ClassInfo ClassInfo;
-#define ShowAllFloatiesMessage_type_guard ShowAllFloatiesMessage::GetType::s_guard
-#define GameMessage_type_guard Messages::GameMessage::GetType::s_guard
-class GameModeExplore {
-public:
-    bool HandleMessage(const ShowAllFloatiesMessage& msg);
-    bool HandleMessage_ShowAllFloatiesMessage(void* message);
-    void RegisterHandler_ShowAllFloatiesMessage();
-    static ClassInfo s_classInfo;
-    struct StaticClassInfo { static unsigned s_guard; };
-};
-#include "GameMode.h"
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ShowAllFloatiesMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const ShowAllFloatiesMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_ShowAllFloatiesMessage);
+}
 
 // FUNCTION: 0x0070DBE0
-void GameModeExplore::RegisterHandler_ShowAllFloatiesMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ShowAllFloatiesMessage, &GameModeExplore::HandleMessage> Handler;
-    Handler* h = (Handler*)::operator new(0x10);
-    Handler* p;
-    if (h != 0) {
-        h->Handler::MemberFunctionMessageHandler();
-        struct Target { void* fn; int adj; } v;
-        bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_ShowAllFloatiesMessage;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        *(Target*)&h->handlerFn = v;
-        p = h;
-    } else {
-        p = 0;
-    }
-    h = p;
-    if ((ShowAllFloatiesMessage_type_guard & 1) == 0) {
-        ShowAllFloatiesMessage_type_guard |= 1;
-        if ((GameMessage_type_guard & 1) == 0) {
-            GameMessage_type_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ShowAllFloatiesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::StaticClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::StaticClassInfo::s_guard |= 1;
-        s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned*)&s_classInfo, (unsigned*)&ShowAllFloatiesMessage::s_classInfo, (unsigned)h);
+void GameModeExplore::RegisterHandler_ShowAllFloatiesMessage()
+{
+    Handler* h = new Handler();
+    if ((ShowAllFloatiesMessage::GetType::s_guard & 1) == 0) {
+        ShowAllFloatiesMessage::GetType::s_guard = ShowAllFloatiesMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        ShowAllFloatiesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ShowAllFloatiesMessage::s_classInfo, (unsigned int)h);
 }

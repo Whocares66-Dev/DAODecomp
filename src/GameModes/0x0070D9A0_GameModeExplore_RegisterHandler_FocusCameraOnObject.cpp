@@ -1,57 +1,27 @@
-// Candidate for 0x0070D9A0 GameModeExplore::RegisterHandler_FocusCameraOnObject.
-
 #include "MessageRegistry.h"
 #include "FocusCameraOnObject.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-// Function-local initialization guard not exposed by the message header.
-extern int DAT_00C1D264;
-#define GameMessage_GetType_guard DAT_00C1D264
-
-#include "GameMode.h"
-
-#define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo Messages::ClassInfo
-#include <GameModeExplore.h>
-
-class FocusCameraHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-
-extern int DAT_00B1647C;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, FocusCameraOnObject, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const FocusCameraOnObject&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_FocusCameraOnObject);
+}
 
 // FUNCTION: 0x0070D9A0
-void GameModeExplore::RegisterHandler_FocusCameraOnObject() {
-    FocusCameraHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        bool (GameModeExplore::*pm)(FocusCameraOnObjectMessage*) = &GameModeExplore::HandleMessage_FocusCameraOnObject;
-        FocusCameraHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        FocusCameraHandler* p = (FocusCameraHandler*)mem;
-        p->vptr = &DAT_00B1647C;
-        p->target = v;
-        h = p;
-    } else {
-        h = 0;
-    }
+void GameModeExplore::RegisterHandler_FocusCameraOnObject()
+{
+    Handler* h = new Handler();
     if ((FocusCameraOnObject::GetType::s_guard & 1) == 0) {
         FocusCameraOnObject::GetType::s_guard = FocusCameraOnObject::GetType::s_guard | 1;
-        if ((GameMessage_GetType_guard & 1) == 0) {
-            GameMessage_GetType_guard = GameMessage_GetType_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        FocusCameraOnObject::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&FocusCameraOnObject::s_classInfo, (unsigned int)h);
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        FocusCameraOnObject::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&FocusCameraOnObject::s_classInfo, (unsigned int)h);
 }

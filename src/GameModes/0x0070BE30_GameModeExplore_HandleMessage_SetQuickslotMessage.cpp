@@ -12,8 +12,9 @@ public:
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070BE30
-bool GameModeExplore::HandleMessage_SetQuickslotMessage(void* message)
+bool GameModeExplore::HandleMessage_SetQuickslotMessage(const ::SetQuickslotMessage& messageRef)
 {
+    void* message = (void*)&messageRef;
     int* msg = (int*)message;
     CCCreature* creature = g_clientExoApp->GetCreatureById(msg[1]);
     if (creature != 0) {

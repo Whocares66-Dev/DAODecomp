@@ -1,53 +1,27 @@
-#include "PerformDefaultActionOnTargetMessage.h"
 #include "MessageRegistry.h"
-// Receiver-only declarations in the template header are not the complete mode layouts.
-#define GameModeExplore HandlerGameModeExplore
-#define GameMode HandlerGameMode
+#include "PerformDefaultActionOnTargetMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameMode
-#undef GameModeExplore
 
-class GameModeBaseA { public: int unk0; };
-class GameModeBaseB { public: int unk0; };
-class GameMode { public: static int* StaticClassInfo(); };
-class GameModeExplore : public GameModeBaseA, public GameModeBaseB {
-public:
-    struct ClassInfoT { int unk0; int* parent; };
-    static ClassInfoT s_classInfo;
-    struct StaticClassInfo { static unsigned int s_guard; };
-    void RegisterHandler_PerformDefaultActionOnTargetMessage();
-    bool HandleMessage(const PerformDefaultActionOnTargetMessage& message);
-    bool HandleMessage_PerformDefaultActionOnTargetMessage(const PerformDefaultActionOnTargetMessage& message);
-};
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformDefaultActionOnTargetMessage, &GameModeExplore::HandleMessage> ActionHandler;
 inline Messages::Private::MessageHandler::MessageHandler() {}
-__forceinline ActionHandler* InitializeActionHandler(void* mem, bool (GameModeExplore::*pm)(const PerformDefaultActionOnTargetMessage&)) {
-    ActionHandler* h = new (mem) ActionHandler;
-    *(bool (GameModeExplore::**)(const PerformDefaultActionOnTargetMessage&))(&h->handlerFn) = pm;
-    return h;
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformDefaultActionOnTargetMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const PerformDefaultActionOnTargetMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage);
 }
 
 // FUNCTION: 0x007135B0
 void GameModeExplore::RegisterHandler_PerformDefaultActionOnTargetMessage()
 {
-    ActionHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        h = InitializeActionHandler(mem, &GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage);
-    } else {
-        h = 0;
-    }
-    if (!(PerformDefaultActionOnTargetMessage::GetType::s_guard & 1)) {
-        PerformDefaultActionOnTargetMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformDefaultActionOnTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (!(GameModeExplore::StaticClassInfo::s_guard & 1)) {
-        GameModeExplore::StaticClassInfo::s_guard |= 1;
-        GameModeExplore::s_classInfo.parent = GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&PerformDefaultActionOnTargetMessage::s_classInfo, (unsigned int)h);
+    Handler* h = new Handler();
+    if ((PerformDefaultActionOnTargetMessage::GetType::s_guard & 1) == 0) {
+        PerformDefaultActionOnTargetMessage::GetType::s_guard = PerformDefaultActionOnTargetMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        PerformDefaultActionOnTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&PerformDefaultActionOnTargetMessage::s_classInfo, (unsigned int)h);
 }

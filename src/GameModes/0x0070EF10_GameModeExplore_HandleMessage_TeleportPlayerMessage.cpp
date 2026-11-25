@@ -4,8 +4,9 @@
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070EF10
-bool GameModeExplore::HandleMessage_TeleportPlayerMessage(void* message)
+bool GameModeExplore::HandleMessage_TeleportPlayerMessage(const ::TeleportPlayerMessage& messageRef)
 {
+    void* message = (void*)&messageRef;
     TeleportPlayerToCursor();
     return true;
 }

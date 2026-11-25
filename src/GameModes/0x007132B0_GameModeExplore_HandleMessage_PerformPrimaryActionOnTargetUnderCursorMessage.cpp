@@ -1,7 +1,7 @@
 #include "CClientExoApp.h"
 
 
-#include <GameModeExplore.h>
+#include <GameModeExplore_view.h>
 
 
 // FUNCTION: 0x007132B0

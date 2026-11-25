@@ -1,71 +1,27 @@
-// Candidate for 0x007189D0 GameModeGUI::RegisterHandler_FindAbilityChainsMessage.
-
-// The registry header uses this legacy name for its send facade.
-#include "FindAbilityChainsMessage.h"  // verified class header (tools/adopt.py)
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-// The receiver declarations in this header contain only HandleMessage overloads.
-#define GameMode GameModeMessageOverloads
-#define GameModeGUI GameModeGUIMessageOverloads
-#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
-#undef GameModeGUI
-#undef GameMode
-#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-
-typedef Messages::ClassInfo ClassInfo;
-
-extern unsigned int DAT_00C36278; // FindAbilityChainsMessage type initialization guard
-extern unsigned int DAT_00C1D264; // Messages::GameMessage type initialization guard
+#include "MessageRegistry.h"
+#include "FindAbilityChainsMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeGUI.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
-#include "GameMode.h"
-
-class GameModeGUI : public GameMode, public GameModeGUIMessageOverloads {
-public:
-    using GameModeGUIMessageOverloads::HandleMessage;
-    bool HandleMessage(const FindAbilityChainsMessage& message);
-    bool HandleMessage_FindAbilityChainsMessage(const FindAbilityChainsMessage& message);
-    void RegisterHandler_FindAbilityChainsMessage();
-    static ClassInfo s_classInfo;
-    struct StaticClassInfo {
-        static int s_guard;
-    };
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, FindAbilityChainsMessage, &GameModeGUI::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeGUI::*Callback)(const FindAbilityChainsMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeGUI::HandleMessage_FindAbilityChainsMessage;
+}
 
 // FUNCTION: 0x007189D0
 void GameModeGUI::RegisterHandler_FindAbilityChainsMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, FindAbilityChainsMessage, &GameModeGUI::HandleMessage> Handler;
-    Handler* p = (Handler*)::operator new(0x10);
-    Handler* h;
-    if (p != 0) {
-        p->Handler::MemberFunctionMessageHandler();
-        typedef bool (Messages::Private::Target::*HandlerMethod)(void*);
-        struct Binding {
-            HandlerMethod method;
-            int adjust;
-        };
-        bool (GameModeGUI::*pm)(const FindAbilityChainsMessage&) =
-            &GameModeGUI::HandleMessage_FindAbilityChainsMessage;
-        Binding binding;
-        binding.method = *reinterpret_cast<HandlerMethod*>(&pm);
-        binding.adjust = 0;
-        *reinterpret_cast<Binding*>(&p->handlerFn) = binding;
-        h = p;
-    } else {
-        h = 0;
-    }
-    if ((DAT_00C36278 & 1) == 0) {
-        DAT_00C36278 |= 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        FindAbilityChainsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((StaticClassInfo::s_guard & 1) == 0) {
-        StaticClassInfo::s_guard |= 1;
-        s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&FindAbilityChainsMessage::s_classInfo, (unsigned int)h);
+    Handler* h = new Handler();
+    if ((FindAbilityChainsMessage::GetType::s_guard & 1) == 0) {
+        FindAbilityChainsMessage::GetType::s_guard = FindAbilityChainsMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        FindAbilityChainsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&FindAbilityChainsMessage::s_classInfo, (unsigned int)h);
 }

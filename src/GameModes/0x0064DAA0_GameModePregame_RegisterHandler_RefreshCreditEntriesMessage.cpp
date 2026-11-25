@@ -1,67 +1,27 @@
-// Candidate for 0x0064DAA0 GameModePregame::RegisterHandler_RefreshCreditEntriesMessage.
-#include <vector>
-
 #include "MessageRegistry.h"
 #include "RefreshCreditEntriesMessage.h"
-namespace ObserverDeclarations {
-#include "Messages/MessageObserver.h"
-}
-#include "Messages/Private/MessageHandler.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModePregame.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+
 inline Messages::Private::MessageHandler::MessageHandler() {}
-namespace Runtime {
-namespace SmartData {
-class SmartObject : public ObserverDeclarations::Messages::MessageObserver {
-public:
-    virtual ~SmartObject();
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, RefreshCreditEntriesMessage, &GameModePregame::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModePregame::*Callback)(const RefreshCreditEntriesMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModePregame::HandleMessage_RefreshCreditEntriesMessage;
 }
-class GameMode : public SmartData::SmartObject {
-public:
-    static void* StaticClassInfo();
-};
-class GameModePregame : public GameMode {
-public:
-    struct ClassNode { int unk0; void* parent; };
-    static ClassNode s_classInfo;
-    class GetClassInfo { public: static unsigned s_guard; };
-    bool HandleMessage_RefreshCreditEntriesMessage(const RefreshCreditEntriesMessage& msg);
-    void RegisterHandler_RefreshCreditEntriesMessage();
-};
-}
-namespace Messages { namespace Private {
-template<> inline MemberFunctionMessageHandler<Runtime::GameModePregame, RefreshCreditEntriesMessage, &Runtime::GameModePregame::HandleMessage_RefreshCreditEntriesMessage>::MemberFunctionMessageHandler()
-{
-    typedef bool (Runtime::GameModePregame::*Fn)(const RefreshCreditEntriesMessage&);
-    *(Fn*)&handlerFn = &Runtime::GameModePregame::HandleMessage_RefreshCreditEntriesMessage;
-}
-} }
-Messages::ClassInfo RefreshCreditEntriesMessage::s_classInfo;
-unsigned RefreshCreditEntriesMessage::GetType::s_guard;
-namespace GuardStorage { namespace Messages { struct GameMessage { struct GetType { static unsigned s_guard; }; }; } }
-unsigned GuardStorage::Messages::GameMessage::GetType::s_guard;
-#define gameMessageTypeGuard GuardStorage::Messages::GameMessage::GetType::s_guard
-namespace Runtime {
-GameModePregame::ClassNode GameModePregame::s_classInfo;
-unsigned GameModePregame::GetClassInfo::s_guard;
+
 // FUNCTION: 0x0064DAA0
 void GameModePregame::RegisterHandler_RefreshCreditEntriesMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<GameModePregame, RefreshCreditEntriesMessage, &GameModePregame::HandleMessage_RefreshCreditEntriesMessage>* h =
-        new Messages::Private::MemberFunctionMessageHandler<GameModePregame, RefreshCreditEntriesMessage, &GameModePregame::HandleMessage_RefreshCreditEntriesMessage>();
+    Handler* h = new Handler();
     if ((RefreshCreditEntriesMessage::GetType::s_guard & 1) == 0) {
-        RefreshCreditEntriesMessage::GetType::s_guard |= 1;
-        if ((gameMessageTypeGuard & 1) == 0) {
-            gameMessageTypeGuard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        RefreshCreditEntriesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModePregame::GetClassInfo::s_guard & 1) == 0) {
-        GameModePregame::GetClassInfo::s_guard |= 1;
-        GameModePregame::s_classInfo.parent = GameMode::StaticClassInfo();
-    }
-    ::MessageRegistry* reg = (::MessageRegistry*)this;
-    reg->Register((unsigned int*)&GameModePregame::s_classInfo, (unsigned int*)&RefreshCreditEntriesMessage::s_classInfo, (unsigned int)h);
-}
+        RefreshCreditEntriesMessage::GetType::s_guard = RefreshCreditEntriesMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        RefreshCreditEntriesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&RefreshCreditEntriesMessage::s_classInfo, (unsigned int)h);
 }

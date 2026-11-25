@@ -1,60 +1,27 @@
-// Candidate for 0x0070E720 GameModeExplore::RegisterHandler_DisableObjectGlowMessage.
-
 #include "MessageRegistry.h"
 #include "DisableObjectGlowMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-
-// Function-local GetType guards, not exposed by the message declarations.
-extern int DAT_00C36128;
-extern int DAT_00C1D264;
-#define DisableObjectGlowMessage_GetType_guard DAT_00C36128
-#define GameMessage_GetType_guard DAT_00C1D264
-
-#include "GameMode.h"
-
-#define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo Messages::ClassInfo
-#include <GameModeExplore.h>
-
-class DisableGlowHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-
-extern int DAT_00B16668;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, DisableObjectGlowMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const DisableObjectGlowMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_DisableObjectGlowMessage);
+}
 
 // FUNCTION: 0x0070E720
-void GameModeExplore::RegisterHandler_DisableObjectGlowMessage() {
-    DisableGlowHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_DisableObjectGlowMessage;
-        DisableGlowHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        DisableGlowHandler* p = (DisableGlowHandler*)mem;
-        p->vptr = &DAT_00B16668;
-        p->target = v;
-        h = p;
-    } else {
-        h = 0;
-    }
-    if ((DisableObjectGlowMessage_GetType_guard & 1) == 0) {
-        DisableObjectGlowMessage_GetType_guard = DisableObjectGlowMessage_GetType_guard | 1;
-        if ((GameMessage_GetType_guard & 1) == 0) {
-            GameMessage_GetType_guard = GameMessage_GetType_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DisableObjectGlowMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&DisableObjectGlowMessage::s_classInfo, (unsigned int)h);
+void GameModeExplore::RegisterHandler_DisableObjectGlowMessage()
+{
+    Handler* h = new Handler();
+    if ((DisableObjectGlowMessage::GetType::s_guard & 1) == 0) {
+        DisableObjectGlowMessage::GetType::s_guard = DisableObjectGlowMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        DisableObjectGlowMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&DisableObjectGlowMessage::s_classInfo, (unsigned int)h);
 }

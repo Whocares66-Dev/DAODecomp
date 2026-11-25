@@ -1,68 +1,27 @@
-// Candidate for 0x007109B0 GameModeExplore::RegisterHandler_SelectPreviousHostileTargetMessage.
+#include "MessageRegistry.h"
+#include "SelectPreviousHostileTargetMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-#include "SelectPreviousHostileTargetMessage.h"  // verified class header (tools/adopt.py)
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-
-
-
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPreviousHostileTargetMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const SelectPreviousHostileTargetMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectPreviousHostileTargetMessage);
 }
 
-
-
-#include "GameMode.h"
-
-
-
-#define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo ClassInfo
-#include <GameModeExplore.h>
-
-class FocusCameraHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-
-extern int DAT_00B16524;
-
 // FUNCTION: 0x007109B0
-void GameModeExplore::RegisterHandler_SelectPreviousHostileTargetMessage() {
-    FocusCameraHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        bool (GameModeExplore::*pm)(SelectPreviousHostileTargetMessage*) = &GameModeExplore::HandleMessage_SelectPreviousHostileTargetMessage;
-        FocusCameraHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        FocusCameraHandler* p = (FocusCameraHandler*)mem;
-        p->vptr = &DAT_00B16524;
-        p->target = v;
-        h = p;
-    } else {
-        h = 0;
-    }
+void GameModeExplore::RegisterHandler_SelectPreviousHostileTargetMessage()
+{
+    Handler* h = new Handler();
     if ((SelectPreviousHostileTargetMessage::GetType::s_guard & 1) == 0) {
         SelectPreviousHostileTargetMessage::GetType::s_guard = SelectPreviousHostileTargetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPreviousHostileTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&SelectPreviousHostileTargetMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        SelectPreviousHostileTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SelectPreviousHostileTargetMessage::s_classInfo, (unsigned int)h);
 }

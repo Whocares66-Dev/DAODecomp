@@ -1,57 +1,27 @@
-#include "ToggleTacticalCameraMessage.h"  // verified class header (tools/adopt.py)
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h"
+#include "ToggleTacticalCameraMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-struct GameModeClassInfo {
-    int unk0;
-    void* parent;
-};
-
-#include "GameMode.h"
-
-#define DAOH_GCI_GUARD_T unsigned
-#define DAOH_STATIC_s_classInfo GameModeClassInfo
-#include <GameModeExplore.h>
-
-class ToggleTacticalCameraHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        bool (GameModeExplore::*fn)(void*);
-        int adj;
-    } target;
-};
-
-extern int DAT_00B165B4;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleTacticalCameraMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const ToggleTacticalCameraMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_ToggleTacticalCameraMessage);
+}
 
 // FUNCTION: 0x0070DFD0
-void GameModeExplore::RegisterHandler_ToggleTacticalCameraMessage() {
-    ToggleTacticalCameraHandler* h = (ToggleTacticalCameraHandler*)::operator new(0x10);
-    ToggleTacticalCameraHandler* result;
-    if (h != 0) {
-        h->vptr = &DAT_00B165B4;
-        ToggleTacticalCameraHandler::Target v;
-        v.fn = &GameModeExplore::HandleMessage_ToggleTacticalCameraMessage;
-        v.adj = 0;
-        h->target = v;
-        result = h;
-    } else {
-        result = 0;
-    }
-    h = result;
+void GameModeExplore::RegisterHandler_ToggleTacticalCameraMessage()
+{
+    Handler* h = new Handler();
     if ((ToggleTacticalCameraMessage::GetType::s_guard & 1) == 0) {
         ToggleTacticalCameraMessage::GetType::s_guard = ToggleTacticalCameraMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ToggleTacticalCameraMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    {
-        if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-            GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-            GameModeExplore::s_classInfo.parent = GameMode::StaticClassInfo();
-        }
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&ToggleTacticalCameraMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        ToggleTacticalCameraMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ToggleTacticalCameraMessage::s_classInfo, (unsigned int)h);
 }

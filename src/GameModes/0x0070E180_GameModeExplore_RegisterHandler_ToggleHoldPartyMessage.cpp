@@ -1,58 +1,27 @@
-// Candidate for 0x0070E180 GameModeExplore::RegisterHandler_ToggleHoldPartyMessage.
-
 #include "MessageRegistry.h"
-// Expose the otherwise omitted GameMessage local-static guard.  This adds
-// only a nested type/static declaration; the verified instance layout is unchanged.
 #include "ToggleHoldPartyMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-
-#define GameMessage_GetType_guard Messages::GameMessage::GetType::s_guard
-
-#include "GameMode.h"
-
-#define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo Messages::ClassInfo
-#include <GameModeExplore.h>
-
-class ForwardHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-
-extern int DAT_00B165E4;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleHoldPartyMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const ToggleHoldPartyMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::ForwardMessageToParty);
+}
 
 // FUNCTION: 0x0070E180
-void GameModeExplore::RegisterHandler_ToggleHoldPartyMessage() {
-    ForwardHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        bool (GameModeExplore::*pm)(void*) = &GameModeExplore::ForwardMessageToParty;
-        ForwardHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        ForwardHandler* p = (ForwardHandler*)mem;
-        p->vptr = &DAT_00B165E4;
-        p->target = v;
-        h = p;
-    } else {
-        h = 0;
-    }
+void GameModeExplore::RegisterHandler_ToggleHoldPartyMessage()
+{
+    Handler* h = new Handler();
     if ((ToggleHoldPartyMessage::GetType::s_guard & 1) == 0) {
         ToggleHoldPartyMessage::GetType::s_guard = ToggleHoldPartyMessage::GetType::s_guard | 1;
-        if ((GameMessage_GetType_guard & 1) == 0) {
-            GameMessage_GetType_guard = GameMessage_GetType_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ToggleHoldPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&ToggleHoldPartyMessage::s_classInfo, (unsigned int)h);
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        ToggleHoldPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ToggleHoldPartyMessage::s_classInfo, (unsigned int)h);
 }

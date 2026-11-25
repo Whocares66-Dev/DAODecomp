@@ -18,8 +18,9 @@ struct SelectMessage {
 };
 
 // FUNCTION: 0x0070C0B0
-bool GameModeExplore::HandleMessage_SelectPartyMemberUnderCursorMessage(void* message)
+bool GameModeExplore::HandleMessage_SelectPartyMemberUnderCursorMessage(const ::SelectPartyMemberUnderCursorMessage& messageRef)
 {
+    void* message = (void*)&messageRef;
     SelectMessage* msg = (SelectMessage*)message;
     unsigned int id = cursorObject;
     g_clientExoApp->GetParty()->Select(id, msg->add);

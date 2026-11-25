@@ -1,60 +1,27 @@
 #include "MessageRegistry.h"
-// The metadata header declares CameraZoomInMessage's guard but omits the
-// nested guard type on GameMessage. Forward-declare it alongside the metadata;
-// a nested type declaration adds no data or virtual slots to the classes.
 #include "CameraZoomInMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-struct GameModeClassInfo {
-    int unk0;
-    void* parent;
-};
-
-#include "GameMode.h"
-
-#define DAOH_GCI_GUARD_T unsigned
-#define DAOH_STATIC_s_classInfo GameModeClassInfo
-#include <GameModeExplore.h>
-
-class CameraZoomInHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        bool (GameModeExplore::*fn)(void*);
-        int adj;
-    } target;
-};
-
-extern int DAT_00B16578;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CameraZoomInMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const CameraZoomInMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_CameraZoomInMessage);
+}
 
 // FUNCTION: 0x0070DD00
-void GameModeExplore::RegisterHandler_CameraZoomInMessage() {
-    CameraZoomInHandler* h = (CameraZoomInHandler*)::operator new(0x10);
-    CameraZoomInHandler* result;
-    if (h != 0) {
-        h->vptr = &DAT_00B16578;
-        CameraZoomInHandler::Target v;
-        v.fn = &GameModeExplore::HandleMessage_CameraZoomInMessage;
-        v.adj = 0;
-        h->target = v;
-        result = h;
-    } else {
-        result = 0;
-    }
-    h = result;
+void GameModeExplore::RegisterHandler_CameraZoomInMessage()
+{
+    Handler* h = new Handler();
     if ((CameraZoomInMessage::GetType::s_guard & 1) == 0) {
         CameraZoomInMessage::GetType::s_guard = CameraZoomInMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CameraZoomInMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    {
-        if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-            GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-            GameModeExplore::s_classInfo.parent = GameMode::StaticClassInfo();
-        }
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&CameraZoomInMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        CameraZoomInMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&CameraZoomInMessage::s_classInfo, (unsigned int)h);
 }

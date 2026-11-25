@@ -1,61 +1,27 @@
-// Candidate for 0x0070E210 GameModeExplore::RegisterHandler_SelectPartyMemberUnderCursorMessage.
-
 #include "MessageRegistry.h"
-// Supply the missing function-local guard declaration in GameMessage.
-// This adds only a nested type and static data, leaving the header layout intact.
 #include "SelectPartyMemberUnderCursorMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-#include "GameMode.h"
-
-struct GameModeExploreClassInfo {
-    int id;
-    Messages::ClassInfo* parent;
-};
-
-#define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo GameModeExploreClassInfo
-#include <GameModeExplore.h>
-
-class MemberHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-
-extern int DAT_00B165F0;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPartyMemberUnderCursorMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const SelectPartyMemberUnderCursorMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectPartyMemberUnderCursorMessage);
+}
 
 // FUNCTION: 0x0070E210
 void GameModeExplore::RegisterHandler_SelectPartyMemberUnderCursorMessage()
 {
-    MemberHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_SelectPartyMemberUnderCursorMessage;
-        MemberHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        MemberHandler* p = (MemberHandler*)mem;
-        p->vptr = &DAT_00B165F0;
-        p->target = v;
-        h = p;
-    } else {
-        h = 0;
-    }
+    Handler* h = new Handler();
     if ((SelectPartyMemberUnderCursorMessage::GetType::s_guard & 1) == 0) {
         SelectPartyMemberUnderCursorMessage::GetType::s_guard = SelectPartyMemberUnderCursorMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPartyMemberUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&SelectPartyMemberUnderCursorMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        SelectPartyMemberUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SelectPartyMemberUnderCursorMessage::s_classInfo, (unsigned int)h);
 }

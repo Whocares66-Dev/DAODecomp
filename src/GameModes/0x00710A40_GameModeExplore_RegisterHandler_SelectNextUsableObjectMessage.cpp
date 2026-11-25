@@ -1,59 +1,27 @@
-// Candidate for 0x00710A40 GameModeExplore::RegisterHandler_SelectNextUsableObjectMessage.
-
 #include "MessageRegistry.h"
 #include "SelectNextUsableObjectMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-// Function-local-static guards are not members exposed by the headers.
-extern int DAT_00C360D0;
-extern int DAT_00C1D264;
-#define SelectNextUsableObjectMessage_GetType_guard DAT_00C360D0
-#define GameMessage_GetType_guard DAT_00C1D264
-
-#include "GameMode.h"
-
-#define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo Messages::ClassInfo
-#include <GameModeExplore.h>
-
-class SelectNextHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-
-extern int DAT_00B16530;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextUsableObjectMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const SelectNextUsableObjectMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectNextUsableObjectMessage);
+}
 
 // FUNCTION: 0x00710A40
-void GameModeExplore::RegisterHandler_SelectNextUsableObjectMessage() {
-    SelectNextHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_SelectNextUsableObjectMessage;
-        SelectNextHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        SelectNextHandler* p = (SelectNextHandler*)mem;
-        p->vptr = &DAT_00B16530;
-        p->target = v;
-        h = p;
-    } else {
-        h = 0;
-    }
-    if ((SelectNextUsableObjectMessage_GetType_guard & 1) == 0) {
-        SelectNextUsableObjectMessage_GetType_guard = SelectNextUsableObjectMessage_GetType_guard | 1;
-        if ((GameMessage_GetType_guard & 1) == 0) {
-            GameMessage_GetType_guard = GameMessage_GetType_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectNextUsableObjectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&SelectNextUsableObjectMessage::s_classInfo, (unsigned int)h);
+void GameModeExplore::RegisterHandler_SelectNextUsableObjectMessage()
+{
+    Handler* h = new Handler();
+    if ((SelectNextUsableObjectMessage::GetType::s_guard & 1) == 0) {
+        SelectNextUsableObjectMessage::GetType::s_guard = SelectNextUsableObjectMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        SelectNextUsableObjectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SelectNextUsableObjectMessage::s_classInfo, (unsigned int)h);
 }

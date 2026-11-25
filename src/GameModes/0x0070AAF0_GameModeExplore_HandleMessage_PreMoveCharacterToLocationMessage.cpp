@@ -7,7 +7,8 @@
 bool GameModeExplore::s_movePressed;
 
 // FUNCTION: 0x0070AAF0
-bool GameModeExplore::HandleMessage_PreMoveCharacterToLocationMessage(void* message)
+bool GameModeExplore::HandleMessage_PreMoveCharacterToLocationMessage(const ::PreMoveCharacterToLocationMessage& messageRef)
 {
+    void* message = (void*)&messageRef;
     return s_movePressed = true;
 }

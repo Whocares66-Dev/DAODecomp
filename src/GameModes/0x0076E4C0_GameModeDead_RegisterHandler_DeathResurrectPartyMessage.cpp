@@ -1,53 +1,27 @@
 #include "MessageRegistry.h"
-// Receiver-only declarations in this template header are kept separate from
-// the registration metadata declarations below.
-#define GameMode GameModeReceiver
-#define GameModeDead GameModeDeadReceiver
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameModeDead
-#undef GameMode
 #include "DeathResurrectPartyMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeDead.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
-#include "GameMode.h"
-class GameModeDead : public GameMode {
-public:
-    struct ClassNode { int unk0; void* parent; };
-    static ClassNode s_classInfo;
-    struct StaticClassInfo { static int s_guard; };
-    static bool __stdcall HandleMessage_DeathResurrectPartyMessage(void* message);
-    void RegisterHandler_DeathResurrectPartyMessage();
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeDead, DeathResurrectPartyMessage, &GameModeDead::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeDead::*Callback)(const DeathResurrectPartyMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeDead::HandleMessage_DeathResurrectPartyMessage;
+}
 
 // FUNCTION: 0x0076E4C0
 void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameModeDeadReceiver, DeathResurrectPartyMessage, &GameModeDeadReceiver::HandleMessage> Handler;
-    Handler* p = (Handler*)::operator new(0x10);
-    Handler* h;
-    if (p != 0) {
-        struct Target { bool (__stdcall *fn)(void*); int adj; };
-        Target v;
-        v.fn = &GameModeDead::HandleMessage_DeathResurrectPartyMessage;
-        v.adj = 0;
-        p->Handler::MemberFunctionMessageHandler();
-        *(Target*)&p->handlerFn = v;
-        h = p;
-    } else {
-        h = 0;
-    }
+    Handler* h = new Handler();
     if ((DeathResurrectPartyMessage::GetType::s_guard & 1) == 0) {
-        DeathResurrectPartyMessage::GetType::s_guard |= 1;
+        DeathResurrectPartyMessage::GetType::s_guard = DeathResurrectPartyMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DeathResurrectPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeDead::StaticClassInfo::s_guard & 1) == 0) {
-        GameModeDead::StaticClassInfo::s_guard |= 1;
-        GameModeDead::s_classInfo.parent = GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeDead::s_classInfo, (unsigned int*)&DeathResurrectPartyMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        DeathResurrectPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&DeathResurrectPartyMessage::s_classInfo, (unsigned int)h);
 }

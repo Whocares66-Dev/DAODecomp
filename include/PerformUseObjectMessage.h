@@ -14,6 +14,7 @@ public:
     int field4;
     int field8;
     int fieldC;
+    struct GetType { static unsigned int s_guard; };
 };
 
 

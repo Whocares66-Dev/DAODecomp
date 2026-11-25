@@ -4,8 +4,9 @@
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070D680
-bool GameModeExplore::HandleMessage_ActivateAnalogTargetModeMessage(void* message)
+bool GameModeExplore::HandleMessage_ActivateAnalogTargetModeMessage(const ::ActivateAnalogTargetModeMessage& messageRef)
 {
+    void* message = (void*)&messageRef;
     SelectTarget(GetTargetingStartObjectId());
     return true;
 }

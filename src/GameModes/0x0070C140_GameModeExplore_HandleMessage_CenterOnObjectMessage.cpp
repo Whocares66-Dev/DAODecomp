@@ -31,8 +31,9 @@ struct GameModeController {
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C140
-bool GameModeExplore::HandleMessage_CenterOnObjectMessage(void* message)
+bool GameModeExplore::HandleMessage_CenterOnObjectMessage(const ::CenterOnObjectMessage& messageRef)
 {
+    void* message = (void*)&messageRef;
     CenterOnObjectMessage* msg = (CenterOnObjectMessage*)message;
     g_clientExoApp->GetParty()->Select(msg->unk4, false);
     g_clientExoApp->gameModeController->cameraController->SnapToTarget();

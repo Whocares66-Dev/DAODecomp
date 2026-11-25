@@ -17,5 +17,6 @@ public:
     virtual void vf28();
     static Messages::ClassInfo s_classInfo;
     static Messages::Message* Create();
+    struct GetType { static unsigned int s_guard; };
 };
 

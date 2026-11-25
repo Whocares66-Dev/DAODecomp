@@ -37,7 +37,7 @@ public:
 };
 
 #define DAOH_STATIC_g_abilityTargeting AbilityTargeting
-#include <GameModeExplore.h>
+#include <GameModeExplore_view.h>
 
 // FUNCTION: 0x00711E80
 void GameModeExplore::CheckTargeting()

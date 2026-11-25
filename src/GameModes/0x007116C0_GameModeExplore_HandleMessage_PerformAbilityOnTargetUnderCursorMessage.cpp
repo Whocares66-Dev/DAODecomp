@@ -56,7 +56,7 @@ extern CRules* g_rules;
 #define DAOH_STATIC_g_abilityTargeting AbilityTargeting
 #define DAOH_STATIC_g_abilityTargetShape int
 #define DAOH_STATIC_s_guiTargetedPlayer SmartData::Attribute
-#include <GameModeExplore.h>
+#include <GameModeExplore_view.h>
 
 SmartData::Attribute GameModeExplore::s_guiTargetedPlayer;
 AbilityTargeting GameModeExplore::g_abilityTargeting;
