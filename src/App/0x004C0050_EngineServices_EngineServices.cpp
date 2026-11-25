@@ -27,9 +27,6 @@ namespace Multithreading {
 }
 
 
-// Preserve the original allocation size while using the verified declaration.
-inline void* operator new(size_t size, int extra) { return ::operator new(size + extra); }
-inline void operator delete(void* storage, int) { ::operator delete(storage); }
 
 
 
@@ -45,6 +42,6 @@ EngineServices::EngineServices()
     for (int i = 0; i < 0x31; ++i) {
         names[i] = 0;
     }
-    random = new (4) RandomGenerator();
+    random = new RandomGenerator();
     mutex = new Multithreading::Mutex(true, 0);
 }

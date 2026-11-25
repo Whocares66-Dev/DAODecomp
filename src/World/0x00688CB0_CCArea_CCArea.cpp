@@ -235,7 +235,7 @@ void* __cdecl operator new(unsigned);
 void __cdecl operator delete(void*);
 namespace AreaSupport { class EclipseGame : public ::EclipseGame { public: Graphics::ISceneInstance* CreateScene(bool,bool); }; }
 namespace EC { class ChunkManager { public: ChunkManager(); int unk0[0x590/4]; }; }
-namespace AreaSupport { class EffectList : public ::EffectList { public: EffectList(); char storage[20]; }; }
+namespace AreaSupport { class EffectList : public ::EffectList { public: EffectList(); }; }
 class CGameObjectArray { public: unsigned AddObject(unsigned,CGameObject*); };
 struct AreaClientLayout { int unk0[0xcc/4]; CGameObjectArray* objects; };
 extern CClientExoApp* g_clientExoApp;

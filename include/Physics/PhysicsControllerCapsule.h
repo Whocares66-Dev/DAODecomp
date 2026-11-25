@@ -186,5 +186,8 @@ public:
     PhysicsScene* scene;
     IPhysicsControllerShape* shape;
     unsigned char flag0C; union { unsigned char flag0D; bool unkD; }; union { unsigned char flag0E; bool unkE; }; union { unsigned char flag0F; bool unkF; };
+    char pad_0010[4];  // the constructor (0x00837D60) never writes it and no virtual reads it; the allocation (0x00821EA9 call) pushes 0x14
 };
 }
+
+typedef char PhysicsControllerCapsule_size[sizeof(Physics::PhysicsControllerCapsule) == 0x14 ? 1 : -1];

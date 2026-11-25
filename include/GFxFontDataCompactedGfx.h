@@ -25,6 +25,11 @@ public:
     ObjectRef unk20; int pad24[2]; Buffer unk2C;
     GFxFont_data data; int pad60;
     union { unsigned unk64; int field_0x64; };
+    // +0x68, +0x6C, +0x70: read as floats by FUN_00961A10 0x00961A10 (copied to unk10, unk14, unk18). The constructor
+    // 0x00961010 does not write them; the allocation 0x00910AD5 pushes 0x74.
+    float unk68; float unk6c; float unk70;
 };
+
+typedef char GFxFontDataCompactedGfx_size[sizeof(GFxFontDataCompactedGfx) == 0x74 ? 1 : -1];
 
 

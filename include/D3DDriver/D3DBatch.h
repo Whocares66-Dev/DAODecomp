@@ -53,3 +53,5 @@ public:
     unsigned primitiveType;                               // +0x68 (structs.csv: constructor 0x008710E8)
 };
 }
+
+typedef char D3DBatch_size[sizeof(D3DDriver::D3DBatch) == 0x6c ? 1 : -1];

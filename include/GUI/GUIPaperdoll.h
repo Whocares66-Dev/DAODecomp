@@ -495,6 +495,13 @@ public:
     int field2F4;  // +0x2F4
     char pad_02F8[0x14];
     Anim30c* p30c;  // +0x30C
+    // Constructor 0x007BFE10: SynchSafePointer built at +0x310 (0x00534A70 stores the pointer at +0 and a byte at +4), +0x318
+    // zeroed (SetCreature reads it as a state number). Every allocation (0x007312DA, 0x00735517, 0x0073C2F8, 0x007BE449,
+    // 0x007C02ED) pushes 0x320.
+    char sync310[8];  // +0x310
+    int unk318;  // +0x318
+    char pad_031C[4];  // not written by the constructor; the allocations are 0x320
 };
 }
+typedef char GUIPaperdoll_size[sizeof(GUI::GUIPaperdoll) == 0x320 ? 1 : -1];
 #endif

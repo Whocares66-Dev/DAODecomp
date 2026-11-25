@@ -50,5 +50,8 @@ public:
     bool unk0D;  // +0xD own, 1 files
     bool unk0E;  // +0xE own, 1 files
     bool unk0F;  // +0xF own, 1 files
+    char pad_0010[4];  // the constructor (0x008381A0) never writes it and no virtual reads it; the allocation 0x00821CFE pushes 0x14
 };
 }
+
+typedef char PhysicsControllerBox_size[sizeof(Physics::PhysicsControllerBox) == 0x14 ? 1 : -1];

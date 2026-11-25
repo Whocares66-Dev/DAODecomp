@@ -154,12 +154,14 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
     FontSet CreatedFonts;
 
     GFxMovieDefImpl * pDefImpl;
+    void* pUnk18;  // +0x18, zeroed by the constructor 0x009A0070 (0x009A00B1)
 
     GFxSharedState* pSharedState;
 
     GPtr<GFxFontHandle> pEmptyFont;
 
     GFxFontMap::MapEntry FontMapEntry;
+    void* pUnk30;  // +0x30, a ref-counted pointer released in the destructor 0x0099FE30, zeroed at 0x009A00A6
 
     void RemoveFontHandle(GFxFontHandle *phandle);
 
@@ -190,4 +192,5 @@ inline GFxFontHandle::~GFxFontHandle()
     pFontManager->RemoveFontHandle(this);
 }
 
+typedef char GFxFontManager_size[sizeof(GFxFontManager) == 0x34 ? 1 : -1];  // the allocation (call at 0x0096CCA2) pushes 0x34
 #endif

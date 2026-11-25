@@ -28,4 +28,7 @@ public:
     char pad_006A[0x6];  // +0x6A unproven
     unsigned int counters[8];  // +0x70 own, 2 files; also: uint64_t[4] performanceCounters (structs.csv, 1 files)
     unsigned int tickCount;  // +0x90 own, 1 files; also: uint32_t tickCount (structs.csv, 1 files)
+    char pad_0094[4];  // the allocation 0x004C0118 pushes 0x98 (constructor 0x004E7510 writes nothing here); the +0x70 counters are 64-bit values (structs.csv), so the tail is probably alignment
 };
+
+typedef char RandomGenerator_size[sizeof(RandomGenerator) == 0x98 ? 1 : -1];
