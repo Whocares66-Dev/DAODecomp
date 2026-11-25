@@ -14,6 +14,7 @@ public:
     PartyTacticEntry();                                      // 0x007AD310
     virtual ~PartyTacticEntry();                             // slot 4, 0x007AD860 (body 0x007ACCA0)
     void Reset();                                            // 0x007ABEC0
+    void RefreshItem(bool flag);                             // 0x007ACDF0 (ghidra_fixes signature: __thiscall, one byte argument, ret 4)
     void ReadFromSave(void* saveStruct);                     // 0x007ADD20
     void WriteToSave(void* saveStruct);                      // 0x007AD880
     static unsigned int DefineSaveStruct(Gff4::RootedFile* file);  // 0x007AF190

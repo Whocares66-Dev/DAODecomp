@@ -5,6 +5,7 @@
 
 namespace EclipsePrivate { class CContent; }
 class SoundDuck;
+struct Vector3;
 
 // One playing (or pending) sound event. Size 0xC8 (operator new in SoundManager::PlayOneShot 0x005BC7F0). Offsets from
 // the address library's structs.csv; the member types from the constructor 0x005BA240: three strings built by the pool
@@ -36,6 +37,10 @@ public:
     void SetOrientationFromQuat(const float* quatXyzw);            // 0x005B6810
     void SetVolume(float db);                                      // 0x005B9450
     bool Start(int startArg, bool cutsceneScale);                  // 0x005BAC80
+    // 0x005B67A0: the position by value (ghidra_fixes: __thiscall, the result pointer pushed; SoundManager::UpdatePlaybackLimits)
+    Vector3 GetPosition();
+    // 0x005B6180: cdecl (a, b) (ghidra_fixes prototype), the predicate UpdatePlaybackLimits 0x005BBFF0 sorts a group with
+    static bool __cdecl LessByDistance(SoundEventInstance* a, SoundEventInstance* b);
 
     int unk00;                                // +0x00
     int unk04;                                // +0x04

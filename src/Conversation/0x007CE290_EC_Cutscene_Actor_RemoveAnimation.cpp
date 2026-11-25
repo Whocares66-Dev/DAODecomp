@@ -1,84 +1,61 @@
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-};
-}
+#include "AnimBase.h"
+#include "CCCreature.h"
+#include "SEffectsHolder.h"
 
-// stand-in for the virtual objects this function calls through
-class Iface {
+class CClientExoApp;
+extern CClientExoApp* g_clientExoApp;
+
+// the cutscene model at Actor+0x154: slot 19 returns its animation target, whose slot 9 removes a clip
+// (types not declared yet; only the slots this function calls)
+class CutsceneModelAnimation {
 public:
-    virtual void vf0() {}
-    virtual void vf1() {}
-    virtual void vf2() {}
-    virtual void vf3() {}
-    virtual void vf4() {}
-    virtual void vf5() {}
-    virtual void vf6() {}
-    virtual void vf7() {}
-    virtual void vf8() {}
-    virtual void vf9(void* a, void* b) {}
-    virtual void vf10() {}
-    virtual void vf11() {}
-    virtual void vf12() {}
-    virtual void vf13() {}
-    virtual void vf14() {}
-    virtual void vf15() {}
-    virtual void vf16() {}
-    virtual void vf17() {}
-    virtual void vf18() {}
-    virtual void* vf19() { return 0; }
-    virtual void vf20() {}
-    virtual void vf21() {}
-    virtual void vf22() {}
-    virtual void vf23() {}
-    virtual void* vf24() { return 0; }
-    virtual void vf25(void* a, void* b) {}
+    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10();
+    virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20();
+    virtual void vf24(void* treeName, void* clipName);
+    virtual void vf28(); virtual void vf2C(); virtual void vf30(); virtual void vf34(); virtual void vf38();
+    virtual void vf3C(); virtual void vf40(); virtual void vf44(); virtual void vf48();
+    virtual CutsceneModelAnimation* vf4c();
 };
 
 namespace EC {
 namespace Cutscene {
 class Actor {
 public:
-    void RemoveAnimation(std::wstring* treeName, std::wstring* clipName);
+    void RemoveAnimation(ECBase::ECString* treeName, ECBase::ECString* clipName);
     void* GetMappedCreature();
 
     char pad0[0x154];
-    void* model;
+    CutsceneModelAnimation* model;
     char pad1[0x1c0 - 0x158];
     unsigned int mappedCreatureId;
     char pad2[0x1e0 - 0x1c4];
-    void* assembledEntity;
+    AnimBase* assembledEntity;
 };
 }
 }
 
-extern void* g_clientExoApp;
-
 // FUNCTION: 0x007CE290
-void EC::Cutscene::Actor::RemoveAnimation(std::wstring* treeName, std::wstring* clipName)
+void EC::Cutscene::Actor::RemoveAnimation(ECBase::ECString* treeName, ECBase::ECString* clipName)
 {
-    if (clipName->pad[5] != 0) {
+    if (clipName->size() != 0) {
         if (mappedCreatureId != 0xffffffff) {
             if (g_clientExoApp != 0) {
-                void* creature = GetMappedCreature();
+                CCCreature* creature = (CCCreature*)GetMappedCreature();
                 if (creature != 0) {
-                    Iface* sub = (Iface*)((Iface*)((char*)creature + 0x70))->vf24();
-                    sub->vf25(clipName, treeName);
+                    AnimBase* sub = static_cast<SEffectsHolder*>(creature)->GetAnimation();
+                    sub->StopAnimation(*clipName, treeName);
                     return;
                 }
             }
         }
         else if (model != 0) {
-            if ((unsigned)treeName->pad[5] > 4) {
-                Iface* obj = (Iface*)((Iface*)model)->vf19();
-                ((Iface*)obj)->vf9(treeName, clipName);
+            if (treeName->size() > 4) {
+                CutsceneModelAnimation* obj = model->vf4c();
+                obj->vf24(treeName, clipName);
             }
         }
         else if (assembledEntity != 0) {
-            ((Iface*)assembledEntity)->vf25(clipName, treeName);
+            assembledEntity->StopAnimation(*clipName, treeName);
         }
     }
 }

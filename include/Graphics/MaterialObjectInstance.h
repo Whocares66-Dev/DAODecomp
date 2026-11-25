@@ -32,6 +32,9 @@ public:
     void* GetVector4ArrayParameter(void* name);
     void SetVector4ArrayParameter(void* name, void* values, bool);
     bool RenderPasses(void*, void*, void*, MaterialParameterBlock*, unsigned);  // 0x004F4AC0
+    // 0x004F5CE0 (ret 8 at 0x004F5D77): both strings by address; AnimBase::ResetGore 0x00A60E50, AnimBaseWield::LoadWeapon
+    // 0x00A672F0 and AnimBase::SetHeraldryMap 0x00A60D50 pass ECStrings (a literal's ECString temporary for the name)
+    void SetTextureParameter(const ECBase::ECString& name, const ECBase::ECString& resourceName);
     void SetTextureParameterFromHandle(void*, void*);
     void CopyParametersFrom(MaterialObjectInstance* source);  // 0x004F5E30 (Object::TakeOverFrom 0x0054E180)
 
