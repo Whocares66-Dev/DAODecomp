@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 void __cdecl _invalid_parameter_noinfo();
 
 struct ScriptVariable {
@@ -44,26 +45,7 @@ template<class T> struct CheckedDynIter {
     }
 };
 
-template<class T> class ECDynArray {
-public:
-    void* Back();
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    int pad0;
-    T* first;
-    T* last;
-    static T s_default;
-};
 }
 
-// FUNCTION: 0x00703410
-void* ECBase::ECDynArray<ScriptVariable>::Back()
-{
-    if (first != 0) {
-        ScriptVariable* end = last;
-        if (size() != 0) {
-            CheckedDynIter<ScriptVariable> it(end, this);
-            return &*(it - 1);
-        }
-    }
-    return &s_default;
-}
+// FUNCTION: 0x00703410 ECBase::ECDynArray<ScriptVariable>::Back
+template ScriptVariable& ECBase::ECDynArray<ScriptVariable>::Back();

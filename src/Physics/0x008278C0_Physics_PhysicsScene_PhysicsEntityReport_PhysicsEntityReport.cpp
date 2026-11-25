@@ -1,16 +1,9 @@
 // Candidate for 0x008278C0 Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::PhysicsEntityReport
 
+#include <vector>
 struct NxSweepQueryHit;
 
-namespace std {
-template <class T>
-struct vector {
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    int pad[3];
-};
-}
+
 
 namespace Physics {
 namespace PhysicsScene {

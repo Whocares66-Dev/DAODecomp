@@ -1,17 +1,9 @@
+#include "CCObject.h"
 #include "CDataArrays.h"
 
 
 class CCCreature;
 
-class CCObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCCreature* GetCreature();
-    void AddSubAction(int a, int b, int front, unsigned char c, int d);
-};
 
 struct EffectArg {
     int unk0;

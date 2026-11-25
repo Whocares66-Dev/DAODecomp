@@ -1,3 +1,4 @@
+#include "ECLog.h"
 #include <string.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
@@ -5,14 +6,6 @@ namespace Multithreading {
 
 }
 
-class ECLog {
-public:
-    void SetChannelEnabled(unsigned short channel, bool enabled);
-    char pad0[0x848];
-    unsigned char channelEnabled[0x30];
-    char pad1[0x880 - 0x878];
-    Multithreading::Mutex* lock;
-};
 
 // FUNCTION: 0x004BF1C0
 void ECLog::SetChannelEnabled(unsigned short channel, bool enabled)

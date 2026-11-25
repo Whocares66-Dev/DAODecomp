@@ -1,3 +1,4 @@
+#include "Physics/PhysicsActor.h"
 #include "Physics/SphericalJoint.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
@@ -8,11 +9,6 @@
 #include <NxPhysics.h>
 struct Vec3 { float x,y,z,w; };
 namespace Physics {
-class PhysicsActor {
-public:
- virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual NxActor* GetNxActor(unsigned int);
- int unk4; void* unk8;
-};
 
 NxVec3 ToNxVec3(const Vec3&);
 NxJointLimitDesc ToNxJointLimitDesc(const float*);
@@ -29,7 +25,7 @@ Physics::Joint* Physics::SphericalJointPrototype::CreateJoint(PhysicsActor* a, P
  NxSphericalJointDesc desc;
  NxActor* actor0 = a->GetNxActor(0);
  NxActor* actor1 = b->GetNxActor(0);
- void* owner = a->unk8;
+ void* owner = a->scene;
  NxScene* scene = *(NxScene**)((char*)owner + 0x24);
  desc.actor[0] = actor0;
  desc.actor[1] = actor1;

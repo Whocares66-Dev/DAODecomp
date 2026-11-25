@@ -1,12 +1,10 @@
+#include "Equipment.h"
+#include "CClientExoApp.h"
 #include "SmartData/Attribute.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class Equipment {
-public:
-    int GetActiveWeaponSet();
-};
 
 
 
@@ -20,14 +18,6 @@ public:
 
 
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    void* gameModeController;
-    CCParty* GetParty();
-    int GetControlledCreatureId();
-    CCreature* GetCreatureById(unsigned int id);
-};
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -44,7 +34,7 @@ int ClientScriptCommand::GETACTIVEWEAPONSET(int commandId, int argumentCount)
             id = -1;
         else
             id = g_clientExoApp->GetControlledCreatureId();
-        CCreature* c = g_clientExoApp->GetCreatureById(id);
+        CCreature* c = (CCreature *)(g_clientExoApp->GetCreatureById(id));
         if (c != 0) {
             Equipment* e = c->equipAttr.Get();
             weaponSet = e->GetActiveWeaponSet();

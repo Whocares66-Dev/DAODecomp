@@ -1,16 +1,8 @@
+#include "CCObject.h"
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
 class CCObject;
 
 
-class CCObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCObject* GetCreature();
-    void AddSubAction(int a, int b, int front, unsigned char c, int d);
-};
 
 
 
@@ -31,7 +23,7 @@ public:
 // FUNCTION: 0x00745870
 int Commands::DriveStart(void* command, void* object)
 {
-    CCObject* obj = ((CCObject*)object)->GetCreature();
+    CCObject* obj = (CCObject *)(((CCObject*)object)->GetCreature());
     CDataArrays* arr = 0;
     if (obj != 0) {
         CCommandRec* cmd = (CCommandRec*)command;

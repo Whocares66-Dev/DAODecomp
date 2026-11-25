@@ -1,3 +1,4 @@
+#include "CSSubActionHandler.h"
 #include "SubAction.h"
 
 inline bool IsClipDone(SubAction *sa) {
@@ -42,17 +43,9 @@ struct ClipRequest {
     float f58;
 };
 
-class CSSubActionHandler {
-public:
-    static void __cdecl ComputeClipPlacement(void *actor, void *clipRequest, unsigned char *outPlacement);
-    static void __cdecl PlayClipTimed(void *creature, int p2, unsigned int value, void *out);
-    static int __stdcall PlayClipOnce(void *subAction, void *creature, int value, int p4,
-                                      unsigned char p5, unsigned char p6, unsigned char p7);
-};
 
 // FUNCTION: 0x007A5E80
-int __stdcall CSSubActionHandler::PlayClipOnce(void *subAction, void *creature, int value, int p4,
-                                               unsigned char p5, unsigned char p6, unsigned char p7)
+int CSSubActionHandler::PlayClipOnce(void* subAction, void* creature, int value, int p4, unsigned char p5, unsigned char p6, unsigned char p7)
 {
     SubAction *sa = (SubAction *)subAction;
     CDataArrays *arrays = sa->data;
@@ -87,7 +80,7 @@ int __stdcall CSSubActionHandler::PlayClipOnce(void *subAction, void *creature, 
             req.b18 = 0;
             CSSubActionHandler::ComputeClipPlacement(creature, &req.a20, pb);
             req.b18 = p7;
-            CSSubActionHandler::PlayClipTimed(creature, (int)subAction, value, placement);
+            CSSubActionHandler::PlayClipTimed((CCCreature *)(creature), (int)subAction, value, placement);
         }
         if (sa->durationMs - sa->elapsedMs <= 0) {
             result = 1;

@@ -1,22 +1,13 @@
+#include "Stub.h"
+#include "CClientExoApp.h"
+#include "SmartData/Attribute.h"
+#include "ECBase/ECString.h"
 #include <LocString.h>
 
-namespace SmartData {
-class Attribute {
-public:
-	unsigned Get();
-};
-}
 
 
-class Stub {
-public:
-	LocString* GetAddress_0xC();
-};
 
-class CClientExoApp {
-public:
-	void* GetItemById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -31,14 +22,14 @@ public:
 bool FilteredGroupedItemView::EntryNameLess::operator()(void* a, void* b)
 {
 	bool result = true;
-	unsigned idA = ((SmartData::Attribute*)((char*)a + 0x58))->Get();
+	unsigned idA = ((SmartData::Attribute<unsigned, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)a + 0x58))->Get();
 	void* itemA = g_clientExoApp->GetItemById(idA);
-	unsigned idB = ((SmartData::Attribute*)((char*)b + 0x58))->Get();
+	unsigned idB = ((SmartData::Attribute<unsigned, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)b + 0x58))->Get();
 	void* itemB = g_clientExoApp->GetItemById(idB);
 	if (itemA != 0 && itemB != 0) {
-		LocString* la = ((Stub*)((char*)itemA + 0xd4))->GetAddress_0xC();
+		LocString* la = (LocString *)(((Stub*)((char*)itemA + 0xd4))->GetAddress_0xC());
 		ECBase::ECString* ta = la->GetText();
-		LocString* lb = ((Stub*)((char*)itemB + 0xd4))->GetAddress_0xC();
+		LocString* lb = (LocString *)(((Stub*)((char*)itemB + 0xd4))->GetAddress_0xC());
 		ECBase::ECString* tb = lb->GetText();
 		unsigned lenB = *(unsigned*)((char*)tb + 0x14);
 		const wchar_t* p;

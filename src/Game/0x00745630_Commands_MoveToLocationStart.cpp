@@ -1,18 +1,8 @@
+#include "CCObject.h"
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
 
 class CCCreature;
 
-class CCObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCObject* GetCreature();
-    void AddSubAction(int a, int b, int front, unsigned char c, int d);
-    char pad4[0x421 - 4];
-    unsigned char flag421;
-};
 
 class CCommand {
 public:
@@ -34,7 +24,7 @@ public:
 // FUNCTION: 0x00745630
 int Commands::MoveToLocationStart(CCommand* command, CCObject* object)
 {
-    CCObject* self = object->GetCreature();
+    CCObject* self = (CCObject *)(object->GetCreature());
     CDataArrays* arr = 0;
     if (self != 0) {
         CDataArrays* a = new CDataArrays();
@@ -55,7 +45,7 @@ int Commands::MoveToLocationStart(CCommand* command, CCObject* object)
         self->AddSubAction(0x2a, (int)c, 0, 0, 0);
 
         if (command->data->GetFlag(10) != 0) {
-            self->flag421 = 1;
+            self->deactivationPending = 1;
         }
     }
     return 1;

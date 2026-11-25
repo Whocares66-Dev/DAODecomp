@@ -1,8 +1,6 @@
-namespace Animation {
-struct ClipContribution {
-    int pad[5];
-};
-}
+#include "Animation/ClipContribution.h"
+#include "ECBase/ECDynArray.h"
+
 
 namespace ECBase {
 struct DynArrayHeader {
@@ -22,18 +20,7 @@ template<class T> struct DynArrayPointers {
     }
 };
 
-template<class T> class ECDynArray : public DynArrayPointers<T> {
-public:
-    ECDynArray(unsigned int count);
-    void FUN_0054B2A0(unsigned int count, T value);
-    DynArrayHeader header;
-};
 }
 
-// FUNCTION: 0x0054CAB0
-ECBase::ECDynArray<Animation::ClipContribution>::ECDynArray(unsigned int count)
-{
-    if (count > 0) {
-        FUN_0054B2A0(count, Animation::ClipContribution());
-    }
-}
+// FUNCTION: 0x0054CAB0 ECBase::ECDynArray<Animation::ClipContribution>::ECDynArray
+template ECBase::ECDynArray<Animation::ClipContribution>::ECDynArray(unsigned int count);

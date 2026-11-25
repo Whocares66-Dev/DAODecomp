@@ -1,5 +1,6 @@
 // Candidate for 0x007A6C10 CSSubActionHandler::PlayClipWithPlacement.
 
+#include "CSSubActionHandler.h"
 __declspec(align(16)) struct ClipPlacement {
     unsigned char b00;
     unsigned char b01;
@@ -16,15 +17,9 @@ __declspec(align(16)) struct ClipPlacement {
     unsigned char b28;
 };
 
-class CSSubActionHandler {
-public:
-    static void __cdecl ComputeClipPlacement(void *actor, void *clipRequest, ClipPlacement *outPlacement);
-    static void __cdecl PlayClipTimed(CSSubActionHandler *self, int p2, int value, void *out);
-    static void __cdecl PlayClipWithPlacement(CSSubActionHandler *self, int value, bool flag, void *clipRequest);
-};
 
 // FUNCTION: 0x007A6C10
-void __cdecl CSSubActionHandler::PlayClipWithPlacement(CSSubActionHandler *self, int value, bool flag, void *clipRequest)
+void CSSubActionHandler::PlayClipWithPlacement(CSSubActionHandler* self, int value, bool flag, void* clipRequest)
 {
     if (flag) {
         ClipPlacement cp;
@@ -37,7 +32,7 @@ void __cdecl CSSubActionHandler::PlayClipWithPlacement(CSSubActionHandler *self,
         cp.b01 = 0;
         cp.b28 = 0;
         ComputeClipPlacement(self, clipRequest, &cp);
-        PlayClipTimed(self, 0, value, &cp);
+        PlayClipTimed((CCCreature *)(self), 0, value, &cp);
         return;
     }
     void **vt = *(void ***)self;

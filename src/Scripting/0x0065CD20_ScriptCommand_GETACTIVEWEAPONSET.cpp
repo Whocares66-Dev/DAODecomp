@@ -1,12 +1,10 @@
+#include "Equipment.h"
+#include "CClientExoApp.h"
 #include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class Equipment {
-public:
-    int GetActiveWeaponSet();
-};
 
 
 
@@ -18,10 +16,6 @@ public:
 
 
 
-class CClientExoApp {
-public:
-    CCreature* GetCreatureById(unsigned int id);
-};
 extern CClientExoApp* g_clientExoApp;
 
 
@@ -33,7 +27,7 @@ int ScriptCommand::GETACTIVEWEAPONSET(int, int)
     int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
-    CCreature* c = g_clientExoApp->GetCreatureById(id);
+    CCreature* c = (CCreature *)(g_clientExoApp->GetCreatureById(id));
     if (c != 0) {
         if (c->equipAttr.Get() != 0) {
             Equipment* e = c->equipAttr.Get();

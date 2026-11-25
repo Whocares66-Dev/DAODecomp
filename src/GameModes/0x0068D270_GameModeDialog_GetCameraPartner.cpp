@@ -1,14 +1,9 @@
+#include "GameModeDialog.h"
 #include "SmartData/Attribute.h"
 void* __cdecl GetControlledCreature();
 // The original passes this in ecx and tail-jumps: a __fastcall free function with one argument in ecx.
 void* __fastcall GetHeroCreature(void* self);
 
-class GameModeDialog {
-public:
-    int pad0[0x170 / 4];
-    unsigned int ownerId;
-    void* GetCameraPartner();
-};
 
 // FUNCTION: 0x0068D270
 void* GameModeDialog::GetCameraPartner()

@@ -1,3 +1,4 @@
+#include "ResourceHandle.h"
 namespace Stub {
 class ICollectorOwner {
 public:
@@ -13,12 +14,6 @@ public:
     void CollectResourceFootprint(void* collector);
 };
 
-class ResourceHandle {
-public:
-    void* target;
-    int unk4;
-    Stub::ICollectorOwner* GetDword_0x0();
-};
 
 class ObjectNodeLightProbeBlueprint {
 public:
@@ -33,7 +28,7 @@ void GraphicsStructures::ObjectNodeLightProbeBlueprint::CollectResourceFootprint
 {
     ((ObjectNodeBlueprint*)this)->CollectResourceFootprint(collector);
     if (envMapHandle.target != 0) {
-        Stub::ICollectorOwner* p = envMapHandle.GetDword_0x0();
+        Stub::ICollectorOwner* p = (Stub::ICollectorOwner *)(envMapHandle.GetDword_0x0());
         p->CollectResourceFootprint(collector);
     }
 }
