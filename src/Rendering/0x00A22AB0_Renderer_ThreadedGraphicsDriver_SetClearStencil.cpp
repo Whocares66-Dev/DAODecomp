@@ -13,10 +13,7 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 void ::Renderer::ThreadedGraphicsDriver::SetClearStencil(unsigned int stencil)
 {
     if (Multithreading::GetCurrentThreadId() == g_renderThreadId) {
-        typedef void (__thiscall *WrappedFn)(void*, unsigned int);
-        void* d = wrappedDriver;
-        WrappedFn f = (WrappedFn)(*(void***)d)[0x38 / 4];
-        f(d, stencil);
+        wrappedDriver->SetClearStencil(stencil);
         return;
     }
     ::Renderer::GraphicsCommandRing* ring = commandRing;

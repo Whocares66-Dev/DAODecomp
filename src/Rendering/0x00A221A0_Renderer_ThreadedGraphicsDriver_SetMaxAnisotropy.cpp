@@ -5,8 +5,6 @@
 void ::Renderer::ThreadedGraphicsDriver::SetMaxAnisotropy(int value)
 {
     if (wrappedDriver) {
-        typedef void (__thiscall *SlotFn)(void*, int);
-        SlotFn f = (SlotFn)(*(void***)wrappedDriver)[94];
-        f(wrappedDriver, value);
+        wrappedDriver->SetMaxAnisotropy(value);
     }
 }

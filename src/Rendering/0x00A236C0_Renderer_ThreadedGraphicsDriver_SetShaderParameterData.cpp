@@ -9,7 +9,7 @@
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 // FUNCTION: 0x00A236C0
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(void* param, int index, void* data, int size)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(void* param, int index, const void* data, int size)
 {
     GraphicsCommandRing* ring = commandRing;
     int total = size + 0x10;

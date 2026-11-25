@@ -13,10 +13,7 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 void ::Renderer::ThreadedGraphicsDriver::DestroySwapChain(Graphics::SwapChain* swapChain)
 {
     if (Multithreading::GetCurrentThreadId() == g_renderThreadId) {
-        typedef void (__thiscall *SlotFn)(void*, void*);
-        void* d = wrappedDriver;
-        SlotFn f = (SlotFn)(*(void***)d)[5];
-        f(d, swapChain);
+        wrappedDriver->DestroySwapChain(swapChain);
         return;
     }
     ::Renderer::GraphicsCommandRing* ring = commandRing;

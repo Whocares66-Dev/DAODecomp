@@ -6,7 +6,7 @@
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 // FUNCTION: 0x00A23780
-void ::Renderer::ThreadedGraphicsDriver::SetShaderConstants(int startRegister, void* data, int count, bool vertex, bool isFloat)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderConstants(int startRegister, const void* data, int count, bool vertex, bool isFloat)
 {
     ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 0x18;
@@ -22,7 +22,7 @@ skip:;
     *(int*)ring->writeCursor = startRegister;
     ring->writeCursor = (char*)ring->writeCursor + 4;
     ring = commandRing;
-    *(void**)ring->writeCursor = data;
+    *(const void**)ring->writeCursor = data;
     ring->writeCursor = (char*)ring->writeCursor + 4;
     ring = commandRing;
     *(int*)ring->writeCursor = count;
