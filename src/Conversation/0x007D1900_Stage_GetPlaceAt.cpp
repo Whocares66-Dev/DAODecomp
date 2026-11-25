@@ -1,17 +1,11 @@
 // Candidate for 0x007D1900 Stage::GetPlaceAt.
 
+#include "Stage.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 
-class Stage {
-public:
-    void* data;
-    unsigned size;
-
-    Gff4::StructReader GetPlaceAt(unsigned int index);
-};
 
 // FUNCTION: 0x007D1900
 Gff4::StructReader Stage::GetPlaceAt(unsigned int index)

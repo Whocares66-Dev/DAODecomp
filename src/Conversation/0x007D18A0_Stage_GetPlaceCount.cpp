@@ -1,3 +1,4 @@
+#include "Stage.h"
 #include "Gff4/Field.h"
 // Candidate for 0x007D1AF0 Stage::GetPlaceCount.
 
@@ -5,7 +6,7 @@
 #include "Gff4/TemplateView.h"
 #include "Gff4/ListReader.h"
 
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <stddef.h>
 #include <xmmintrin.h>
 #pragma push_macro("TemplateView")
@@ -37,13 +38,6 @@ static __forceinline Gff4::ListReader GetList(Gff4::StructReader& reader, Gff4::
     return result;
 }
 
-class Stage {
-public:
-    void* data;
-    unsigned size;
-
-    unsigned int GetPlaceCount();
-};
 
 // FUNCTION: 0x007D18A0
 unsigned int Stage::GetPlaceCount()

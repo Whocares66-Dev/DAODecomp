@@ -1,3 +1,4 @@
+#include "EngineServices.h"
 #include "Stub.h"
 // Candidate for 0x004BFFA0 EngineServices::GetBuildVersion.
 
@@ -5,10 +6,6 @@
 class EngineServices;
 extern EngineServices* g_services;
 
-class EngineServices {
-public:
-    static int GetBuildVersion();
-};
 
 EngineServices* g_services;
 

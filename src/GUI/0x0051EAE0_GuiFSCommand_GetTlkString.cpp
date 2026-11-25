@@ -1,19 +1,8 @@
+#include "LocString.h"
+#include "GuiFSCommand.h"
 #include "ECBase/ECString.h"
 
 
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    void* GetText();
-    unsigned char EnsureResolved();
-    unsigned char resolved;
-    char pad0[3];
-    unsigned int stringId;
-    ECBase::ECString text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 struct FSValue {
     int type;
@@ -30,10 +19,6 @@ public:
 
 extern const wchar_t DAT_00adef14[];
 
-class GuiFSCommand {
-public:
-    static void GetTlkString(GuiMovie* movie, const char* text);
-};
 
 // FUNCTION: 0x0051EAE0
 void GuiFSCommand::GetTlkString(GuiMovie* movie, const char* text)

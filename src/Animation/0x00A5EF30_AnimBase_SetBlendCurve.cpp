@@ -1,3 +1,5 @@
+#include "AnimModelLods.h"
+#include "AnimBase.h"
 class AnimModel;
 
 class AnimModel {
@@ -25,31 +27,18 @@ public:
     virtual bool SetBlendCurveNode(void* treeName, void* name, void* curve, bool fadeIn);
 };
 
-class AnimModelLods {
-public:
-    int unk0;
-    AnimModel* currentModel;
-};
 
-class AnimBase {
-public:
-    char pad0[0x14];
-    void* sceneInstance;
-    AnimModelLods* modelLods;
-    void* FindTreeNameForClip(void* clipName);
-    bool SetBlendCurve(void* name, void* curve, bool fadeIn, void* treeName);
-};
 
 // FUNCTION: 0x00A5EF30
 bool AnimBase::SetBlendCurve(void* name, void* curve, bool fadeIn, void* treeName)
 {
     bool result = false;
-    AnimModel* model = modelLods->currentModel;
+    AnimModel* model = (AnimModel *)(modelLods->currentModel);
     if (model) {
         AnimModel* node = model->GetNode();
         if (node) {
             if (!treeName) {
-                treeName = FindTreeNameForClip(name);
+                treeName = FindTreeNameForClip((const ECBase::ECString *)(name));
                 if (!treeName) goto done;
             }
             result = node->SetBlendCurveNode(treeName, name, curve, fadeIn);

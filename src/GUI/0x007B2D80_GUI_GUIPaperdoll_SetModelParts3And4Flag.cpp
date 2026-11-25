@@ -1,5 +1,6 @@
 // Candidate for 0x007B2D80 GUI::GUIPaperdoll::SetModelParts3And4Flag.
 
+#include "AnimBaseWield.h"
 #include "Stub.h"
 
 class Weapon {
@@ -18,12 +19,6 @@ public:
     virtual void SetEnabledB(int v);   // slot 40 (+0xa0)
 };
 
-class AnimBaseWield {
-public:
-    char pad0[0x10];
-    unsigned char flags;
-    Weapon* GetWeapon(int index);
-};
 
 class AnimHolder {
 public:
@@ -57,7 +52,7 @@ void GUI::GUIPaperdoll::SetModelParts3And4Flag(bool flag)
     AnimBaseWield* w = o->holder.GetAnim();
     if (w != 0 && (w->flags & 2) != 0) {
         for (int i = 3; i < 5; ++i) {
-            Weapon* x = w->GetWeapon(i);
+            Weapon* x = (Weapon *)(w->GetWeapon(i));
             if (x != 0) {
                 if (flag)
                     x->SetEnabledA(1);

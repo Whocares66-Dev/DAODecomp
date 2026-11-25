@@ -1,10 +1,7 @@
-class EngineServices {
-public:
-    int Get();
-};
+#include "EngineServices.h"
 extern int g_services;
 // FUNCTION: 0x004BFFC0
-int EngineServices::Get()
+void* EngineServices::Get()
 {
-    return g_services;
+    return (void*)(g_services);
 }

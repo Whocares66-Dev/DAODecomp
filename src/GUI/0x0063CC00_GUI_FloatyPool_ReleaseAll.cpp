@@ -1,20 +1,11 @@
+#include "VC8VectorAccess.h"
+#include "ECBase/ECDynArray.h"
+#include "GUI/FloatyPool.h"
 namespace GUI {
 class StatsFloaty;
 }
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    static T s_default;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size() const {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-};
-}
+
 
 namespace GUI {
 
@@ -23,15 +14,6 @@ public:
     StatsFloaty();
 };
 
-template <class T>
-class FloatyPool {
-public:
-    char pad0[0x14];
-    ECBase::ECDynArray<StatsFloaty*> items;
-    unsigned int count;
-    void Release(void* floatyRef);
-    void ReleaseAll();
-};
 
 // FUNCTION: 0x0063CC00
 template <class T>
@@ -42,7 +24,7 @@ void FloatyPool<T>::ReleaseAll()
         do {
             T** ref;
             if (i < items.size()) {
-                ref = items.first + i;
+                ref = VC8VectorFirst(items) + i;
             } else {
                 ref = &ECBase::ECDynArray<StatsFloaty*>::s_default;
             }

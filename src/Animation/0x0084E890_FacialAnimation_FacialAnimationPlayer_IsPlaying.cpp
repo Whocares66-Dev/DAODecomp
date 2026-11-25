@@ -1,3 +1,4 @@
+#include "FacialAnimation/FacialAnimationPlayer.h"
 namespace FacialAnimation {
 class PlayerState {
 public:
@@ -5,18 +6,12 @@ public:
     int state;
 };
 
-class FacialAnimationPlayer {
-public:
-    char pad0[4];
-    PlayerState* state;
-    bool IsPlaying();
-};
 }
 
 // FUNCTION: 0x0084E890
 bool FacialAnimation::FacialAnimationPlayer::IsPlaying()
 {
-    PlayerState* s = state;
+    PlayerState* s = (FacialAnimation::PlayerState *)(actorInstance);
     if (s == 0) {
         return false;
     }

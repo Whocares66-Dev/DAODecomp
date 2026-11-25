@@ -1,16 +1,10 @@
+#include "Conversation.h"
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
 
 }
 
-class Conversation {
-public:
-    char pad0[0x20];
-    void * dlgData;
-    Gff4::StructReader * GetLine(void* out, unsigned int index);
-    unsigned int GetLineActiveCount(unsigned int line);
-};
 
 // FUNCTION: 0x007EFE90
 unsigned int Conversation::GetLineActiveCount(unsigned int line)
@@ -18,7 +12,7 @@ unsigned int Conversation::GetLineActiveCount(unsigned int line)
     int local20[4];
     int local10[4];
     void* list[4];
-    Gff4::StructReader* reader = GetLine(local20, line);
+    Gff4::StructReader* reader = (Gff4::StructReader *)(GetLine(local20, line));
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local10))->FindFieldById(0x30d4);
     reader->ReadList(list, field);
     if (list[0] != 0) {

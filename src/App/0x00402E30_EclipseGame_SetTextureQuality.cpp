@@ -1,10 +1,7 @@
+#include "ModuleResourceManager.h"
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-class ModuleResourceManager {
-public:
-    void SwitchTextureQuality(int oldQuality, int newQuality);
-};
 
 class AddInsManager {
 public:

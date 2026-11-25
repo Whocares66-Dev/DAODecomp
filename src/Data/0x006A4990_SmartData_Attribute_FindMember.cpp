@@ -1,18 +1,12 @@
+#include "AbilityInstance.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 #include "Stub.h"
 
-class AbilityInstance {};
 
 namespace SmartData {
-class PointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
 extern int g_nullAttribute;
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* FindMember(unsigned int token);
-};
 }
 
 // FUNCTION: 0x006A4990

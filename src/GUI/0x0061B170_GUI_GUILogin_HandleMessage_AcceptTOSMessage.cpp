@@ -1,9 +1,6 @@
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    void HideAndUnstack(int sceneId);
-};
-}
+#include "GUI/DragonAgeGUISystem.h"
+#include "CClientExoApp.h"
+
 
 class OnlineFeatures {
 public:
@@ -13,11 +10,6 @@ public:
 #include "EclipseGame.h"
 
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    GUI::DragonAgeGUISystem* guiSystem;
-};
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -62,7 +54,7 @@ public:
 
 // FUNCTION: 0x0061B170
 bool GUI::GUILogin::HandleMessage_AcceptTOSMessage(void* message) {
-    GUI::DragonAgeGUISystem* gui = g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem* gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
     if (EclipseGame::Get() != 0 && gui != 0) {
         widget258.SetActive(true);
         widget268.SetActive(true);

@@ -1,3 +1,4 @@
+#include "CameraRig.h"
 #include <xmmintrin.h>
 
 __declspec(align(16)) struct Vec4 {
@@ -8,16 +9,6 @@ __declspec(align(16)) struct Quat4 {
     float x, y, z, w;
 };
 
-class CameraRig {
-public:
-    char pad0[0x70];
-    Vec4 finalPosition;
-    Vec4 rawPosition;
-    Quat4 orientation;
-    float fieldOfViewDegrees;
-    bool GetCutsceneCameraView(void* outPosition, void* outOrientation, float* outFov);
-    bool UpdateCutsceneCamera(float dt, void* record);
-};
 
 // FUNCTION: 0x006C27B0
 bool CameraRig::UpdateCutsceneCamera(float dt, void* record)

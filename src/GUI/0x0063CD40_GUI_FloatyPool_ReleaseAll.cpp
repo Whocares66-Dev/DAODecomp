@@ -1,37 +1,16 @@
+#include "VC8VectorAccess.h"
+#include "ECBase/ECDynArray.h"
+#include "OffscreenIndicatorFloaty.h"
+#include "GUI/FloatyPool.h"
 namespace GUI {
 class OffscreenIndicatorFloaty;
 }
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    static T s_default;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size() const {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-};
-}
+
 
 namespace GUI {
 
-class OffscreenIndicatorFloaty {
-public:
-    OffscreenIndicatorFloaty();
-};
 
-template <class T>
-class FloatyPool {
-public:
-    char pad0[0x14];
-    ECBase::ECDynArray<OffscreenIndicatorFloaty*> items;
-    unsigned int count;
-    void Release(void* floatyRef);
-    void ReleaseAll();
-};
 
 // FUNCTION: 0x0063CD40
 template <class T>
@@ -42,7 +21,7 @@ void FloatyPool<T>::ReleaseAll()
         do {
             T** ref;
             if (i < items.size()) {
-                ref = items.first + i;
+                ref = VC8VectorFirst(items) + i;
             } else {
                 ref = &ECBase::ECDynArray<OffscreenIndicatorFloaty*>::s_default;
             }

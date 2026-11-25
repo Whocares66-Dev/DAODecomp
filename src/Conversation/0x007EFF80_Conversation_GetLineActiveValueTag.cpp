@@ -1,14 +1,8 @@
+#include "Conversation.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-class Conversation {
-public:
-    char pad0[0x20];
-    void * dlgData;
-    Gff4::StructReader * GetLine(void* out, unsigned int index);
-    int GetLineActiveValueTag(unsigned int line, unsigned int index);
-};
 
 // FUNCTION: 0x007EFF80
 int Conversation::GetLineActiveValueTag(unsigned int line, unsigned int index)
@@ -18,7 +12,7 @@ int Conversation::GetLineActiveValueTag(unsigned int line, unsigned int index)
     int local40[4];
     int local30[4];
     int local10[4];
-    Gff4::StructReader* reader = GetLine(local40, line);
+    Gff4::StructReader* reader = (Gff4::StructReader *)(GetLine(local40, line));
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local30))->FindFieldById(0x30d4);
     reader->ReadList(list, field);
     Gff4::StructReader* elem = (Gff4::StructReader*)&(const Gff4::StructReader&)((Gff4::ListReader*)list)->GetStructElement(index);

@@ -1,3 +1,4 @@
+#include "GameModeController.h"
 #include "GameModeData.h"  // verified class header (tools/adopt.py)
 class GameModeDialog {
 public:
@@ -5,10 +6,6 @@ public:
     void AbortConversation();
 };
 
-struct GameModeController {
-    char pad0[0x58];
-    GameModeDialog** modes;
-};
 
 struct ClientExoApp {
     char pad0[0x114];
@@ -24,12 +21,12 @@ extern ClientExoApp* g_clientExoApp;
 bool Conversation::LeaveDialogueMode(bool endConversation)
 {
     if (endConversation) {
-        GameModeDialog* m = g_clientExoApp->gameModeController->modes[4];
+        GameModeDialog* m = (GameModeDialog *)(g_clientExoApp->gameModeController->modes[4]);
         m->EndConversation(this);
         return true;
     }
     if (dialogueModeEntered) {
-        GameModeDialog* m = g_clientExoApp->gameModeController->modes[4];
+        GameModeDialog* m = (GameModeDialog *)(g_clientExoApp->gameModeController->modes[4]);
         m->AbortConversation();
         dialogueModeEntered = false;
     }

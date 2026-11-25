@@ -1,3 +1,4 @@
+#include "GuiFSCommand.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x0051C420 GuiFSCommand::SetCursor. Check: python tools/daocheck.py <this file>
 
@@ -9,10 +10,6 @@ public:
     ECBase::ECString cursor;
 };
 
-class GuiFSCommand {
-public:
-    static void SetCursor(GuiCursorHost* host, const char* text);
-};
 
 // FUNCTION: 0x0051C420
 void GuiFSCommand::SetCursor(GuiCursorHost* host, const char* text)

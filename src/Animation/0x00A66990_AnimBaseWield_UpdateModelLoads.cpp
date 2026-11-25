@@ -1,9 +1,6 @@
 // Candidate for 0x00A66990 AnimBaseWield::UpdateModelLoads.
 
-class AnimModelLods {
-public:
-    void PollLoads();
-};
+#include "AnimModelLods.h"
 
 #include "AnimBase.h"
 #include "AnimBaseWield.h"

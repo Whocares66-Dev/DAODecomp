@@ -1,3 +1,4 @@
+#include "AnimModelLods.h"
 #include <new>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
@@ -76,11 +77,6 @@ public:
     virtual void SetColor(void* vec4);
 };
 
-class AnimModelLods {
-public:
-    int unk0;
-    AnimModel* currentModel;
-};
 
 #include "AnimBase.h"
 
@@ -90,7 +86,7 @@ void AnimBase::SetColor(void* vec4)
 {
     if (Math::VectorUA4f::NotEquals4(static_cast<float*>(vec4), &color.x)) {
         color.Math::VectorUA4f::VectorUA4f(vec4);
-        AnimModel* model = modelLods->currentModel;
+        AnimModel* model = (AnimModel *)(modelLods->currentModel);
         if (model != 0) {
             model->SetColor(vec4);
         }

@@ -1,11 +1,8 @@
+#include <string>
+#include "SmartData/Attribute.h"
 // Candidate for 0x005E60E0 SmartData::Attribute<float,...>::GetTextInto.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-};
-}
+
 
 #include "Stub.h"
 
@@ -13,17 +10,7 @@ namespace String {
 void __cdecl FromFloat(float* value, void* textOut);
 }
 
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* GetTextInto(void* out);
-};
-}
 
 // FUNCTION: 0x005E60E0
 template <>

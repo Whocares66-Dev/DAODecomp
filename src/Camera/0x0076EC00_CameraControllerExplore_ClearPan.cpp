@@ -1,12 +1,6 @@
+#include "CameraControllerExplore.h"
 #include "Math/Vector4f.h"
 
-class CameraControllerExplore {
-public:
-    void ClearPan();
-    int pad0[0xF0 / 4];
-    Math::Vector4f dragPanOffset;
-    Math::Vector4f panOffset;
-};
 
 // FUNCTION: 0x0076EC00
 void CameraControllerExplore::ClearPan()

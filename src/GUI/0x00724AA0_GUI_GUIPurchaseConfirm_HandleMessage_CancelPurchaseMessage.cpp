@@ -1,3 +1,5 @@
+#include "CClientExoApp.h"
+#include "ContentManager.h"
 namespace GUI { class GUISystem; }
 
 struct GUISystemStandIn {
@@ -18,17 +20,9 @@ struct GUISystemStandIn {
     virtual void SetPriority(int p);
 };
 
-struct CClientExoApp {
-    char pad0[0x158];
-    GUISystemStandIn* guiSystem;
-};
 
 extern CClientExoApp* g_clientExoApp;
 
-class ContentManager {
-public:
-    bool ClearPurchaseList();
-};
 
 class OnlineFeatures {
 public:
@@ -53,7 +47,7 @@ public:
 bool GUI::GUIPurchaseConfirm::HandleMessage_CancelPurchaseMessage(void* message)
 {
     if (g_clientExoApp != 0) {
-        GUISystemStandIn* sys = g_clientExoApp->guiSystem;
+        GUISystemStandIn* sys = (GUISystemStandIn *)(g_clientExoApp->guiSystem);
         if (sys != 0) {
             sys->SetPriority(0x32);
         }

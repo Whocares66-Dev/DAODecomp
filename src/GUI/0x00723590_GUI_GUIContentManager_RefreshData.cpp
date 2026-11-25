@@ -1,9 +1,6 @@
 // Candidate for 0x00723590 GUI::GUIContentManager::RefreshData.
 
-class ContentManager {
-public:
-    void Refresh(char refresh_wallet, char refresh_content);
-};
+#include "ContentManager.h"
 
 class OnlineFeatures {
 public:

@@ -1,13 +1,10 @@
+#include "GuiFSCommand.h"
 #include "InputModeGroup.h"
 
 #include "InputModes.h"
 
 #include "Input/InputNameTable.h"
 
-class GuiFSCommand {
-public:
-    static void BlockGameState(int unused, const char* text);
-};
 
 // FUNCTION: 0x00521940
 void GuiFSCommand::BlockGameState(int unused, const char* text)

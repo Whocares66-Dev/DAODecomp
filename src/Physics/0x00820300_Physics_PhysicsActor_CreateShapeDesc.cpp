@@ -35,12 +35,6 @@ public:
 
 
 
-struct Holder24 {
-    int pad0[9];
-    PhysicsObject* unk24;                    // +0x24
-    int pad1[2];
-    std::map<std::wstring, unsigned int> m;   // +0x30
-};
 
 
 
@@ -49,8 +43,8 @@ struct Holder24 {
 // FUNCTION: 0x00820300
 bool Physics::PhysicsActor::CreateShapeDesc(PhysicsActor* out, const ShapePrototype* proto)
 {
-    Holder24*& owner = *reinterpret_cast<Holder24**>(unk4 + 4);
-    PhysicsScene* scene = owner->unk24->scene;
+    // the scene that owns this actor's NxScene (its user data)
+    PhysicsScene* scene = (PhysicsScene*)this->scene->nxScene->userData;
     scene->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
     bool ok = true;
@@ -77,8 +71,8 @@ bool Physics::PhysicsActor::CreateShapeDesc(PhysicsActor* out, const ShapeProtot
         return false;
     }
     if (reinterpret_cast<const unsigned char&>(proto->b71) == 1) {
-        Holder24* shapeOwner = owner;
-        unsigned int materialIndex = shapeOwner->m[reinterpret_cast<const std::wstring&>(proto->name74)];
+        PhysicsScene* owner = this->scene;
+        unsigned int materialIndex = owner->materialNames.map[reinterpret_cast<const ECBase::ECString&>(proto->name74)];
         NxShapeDesc* sd = *out->LastShapeDesc();
         sd->materialIndex = (unsigned short)materialIndex;
     }

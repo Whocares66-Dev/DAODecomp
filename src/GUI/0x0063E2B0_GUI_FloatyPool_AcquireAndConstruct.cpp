@@ -1,3 +1,4 @@
+#include "GUI/FloatyPool.h"
 #include <new>
 #include "OffscreenIndicatorFloaty.h"  // verified class header (tools/adopt.py)
 
@@ -6,13 +7,6 @@
 
 
 namespace GUI {
-template <class T>
-class FloatyPool {
-public:
-    char pad0[0x48];
-    T* Acquire();
-    T* AcquireAndConstruct();
-};
 
 template class FloatyPool<OffscreenIndicatorFloaty>;
 }

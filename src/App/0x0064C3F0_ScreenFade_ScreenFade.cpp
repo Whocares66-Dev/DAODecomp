@@ -1,23 +1,11 @@
 // Candidate for 0x0064C3F0 ScreenFade::ScreenFade.
 
+#include "ScreenFade.h"
 namespace Renderer {
 class FrameBufferEffect;
 class FrameBufferResource;
 }
 
-class ScreenFade {
-public:
-    Renderer::FrameBufferEffect* blurEffect;
-    Renderer::FrameBufferResource* blurTime;
-    Renderer::FrameBufferResource* blurFadeOutStart;
-    Renderer::FrameBufferResource* blurDirection;
-    int blurState;
-    Renderer::FrameBufferEffect* colorFadeEffect;
-    Renderer::FrameBufferResource* colorFadeTime;
-    float colorFadeValue;
-
-    ScreenFade();
-};
 
 // FUNCTION: 0x0064C3F0
 ScreenFade::ScreenFade()

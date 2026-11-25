@@ -1,14 +1,8 @@
 // Candidate for 0x006C31A0 CameraRig::GetOrbitCentre. Check: python tools/daocheck.py <this file>
 
+#include "CameraRig.h"
 #include <xmmintrin.h>
 
-class CameraRig {
-public:
-    char pad0[0x10];
-    void* FindBehaviour(int a, int b);
-    void* GetBehaviourCentre(void* out, void* record);
-    void* GetOrbitCentre(void* out);
-};
 
 // FUNCTION: 0x006C31A0
 void* CameraRig::GetOrbitCentre(void* out)
@@ -20,7 +14,7 @@ void* CameraRig::GetOrbitCentre(void* out)
     void* record = FindBehaviour(2, 0);
     if (record != 0) {
         struct Buf { int a, b, c, d; } local;
-        void* p = GetBehaviourCentre(&local, record);
+        void* p = GetBehaviourCentre((float *)(&local), record);
         *(__m128*)out = *(__m128*)p;
     }
     return out;

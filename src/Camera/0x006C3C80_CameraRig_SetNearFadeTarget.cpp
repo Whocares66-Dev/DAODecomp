@@ -1,3 +1,4 @@
+#include "CameraRig.h"
 #include <map>
 #include "Map.h"
 #include <xtree>
@@ -6,12 +7,6 @@
 
 
 
-class CameraRig {
-public:
-    char pad0[0xA8];
-    Map<unsigned int, float> nearFadeTargets;
-    void SetNearFadeTarget(float target, unsigned int objectId);
-};
 
 // FUNCTION: 0x006C3C80
 void CameraRig::SetNearFadeTarget(float target, unsigned int objectId)

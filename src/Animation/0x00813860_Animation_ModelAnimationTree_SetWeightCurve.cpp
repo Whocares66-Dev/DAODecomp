@@ -1,17 +1,7 @@
+#include "VC8VectorAccess.h"
+#include "ECBase/ECDynArray.h"
 #include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-	unsigned size() const {
-		return first == 0 ? 0 : (unsigned)(last - first);
-	}
-	static ECDynArray s_default;
-	int pad0;
-	T* first;
-	T* last;
-};
-}
+
 
 namespace Animation {
 class IModelAnimationTree {
@@ -68,7 +58,7 @@ using namespace Animation;
 bool ModelAnimationTree::SetWeightCurve(void* node, void* curve, bool fadeIn)
 {
     int idx = FindNode(node);
-    Entry* e = idx == -1 ? 0 : ((unsigned)idx < entries.size() ? entries.first + idx : (Entry*)&ECBase::ECDynArray<Entry>::s_default);
+    Entry* e = idx == -1 ? 0 : ((unsigned)idx < entries.size() ? VC8VectorFirst(entries) + idx : (Entry*)&ECBase::ECDynArray<Entry>::s_default);
     WeightTween* tw = e ? (WeightTween*)((char*)e + 8) : 0;
     if (!tw) return false;
     tw->SetCurve(curve, fadeIn);

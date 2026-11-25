@@ -1,3 +1,7 @@
+#include <vector>
+#include "EclipseGame.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "CClientExoApp.h"
 class ActiveWidget {
 public:
     virtual void unk0();
@@ -25,13 +29,7 @@ public:
     int pad[3];
 };
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void push_back(const T& v);
-};
-}
+
 
 class OnlineFeatures {
 public:
@@ -40,17 +38,8 @@ public:
     std::vector<unsigned int> list11c;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
 
 namespace GUI {
-class DragonAgeGUISystem {
-public:
-    void HideAndUnstack(int sceneId);
-};
 
 class GUILogin {
 public:
@@ -63,16 +52,11 @@ public:
 };
 }
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    GUI::DragonAgeGUISystem* guiSystem;
-};
 extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x0061D6B0
 bool GUI::GUILogin::HandleMessage_CancelTOSMessage(void* message) {
-    GUI::DragonAgeGUISystem* gui = g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem* gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
     if (EclipseGame::Get() != 0 && gui != 0) {
         widget258.unk21(0);
         widget268.unk21(0);

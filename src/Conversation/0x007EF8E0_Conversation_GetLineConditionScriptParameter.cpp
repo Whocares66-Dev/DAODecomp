@@ -1,18 +1,12 @@
+#include "Conversation.h"
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-class Conversation {
-public:
-    char pad0[0x20];
-    void * dlgData;
-    Gff4::StructReader * GetLine(void* out, unsigned int index);
-    int GetLineConditionScriptParameter(unsigned int line);
-};
 
 // FUNCTION: 0x007EF8E0
 int Conversation::GetLineConditionScriptParameter(unsigned int line)
 {
     Gff4::StructReader local20;
-    Gff4::StructReader* reader = GetLine(&local20, line);
+    Gff4::StructReader* reader = (Gff4::StructReader *)(GetLine(&local20, line));
     Gff4::Field* field;
     {
         Gff4::StructReader local10;

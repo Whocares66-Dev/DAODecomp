@@ -1,12 +1,11 @@
+#include "GUI/TournamentScoreboardEntry.h"
 #include <new>
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 
-namespace GUI {
-class TournamentScoreboardEntry {};
-}
+
 
 
 

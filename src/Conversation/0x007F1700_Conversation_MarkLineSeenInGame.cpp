@@ -1,3 +1,6 @@
+#include "LocString.h"
+#include "CClientExoApp.h"
+#include "Conversation.h"
 #include <string>
 namespace std {
 template<> wstring::~basic_string();
@@ -15,26 +18,13 @@ inline void PushBackUnique(ECBase::ECDynArray<unsigned int>& v, unsigned int val
         v.push_back(value);
 }
 
-class LocString { public: LocString(); int a; unsigned int b; std::wstring text; int c; };
 
 #include "CCParty.h"
 
 
-class CClientExoApp {
-public:
-    CCParty * GetParty();
-};
 
 extern CClientExoApp* g_clientExoApp;
 
-class Conversation {
-public:
-    char pad0[0x20];
-    void * dlgData;
-    Gff4::StructReader * GetLine(void* out, unsigned int index);
-    LocString GetLineText(unsigned int line);
-    void MarkLineSeenInGame(int line);
-};
 
 // FUNCTION: 0x007F1700
 void Conversation::MarkLineSeenInGame(int line)
@@ -43,12 +33,12 @@ void Conversation::MarkLineSeenInGame(int line)
     int buf1[4];
     int buf2[4];
     Conversation* dlg = reinterpret_cast<Conversation*>(&dlgData);
-    Gff4::StructReader* reader = dlg->GetLine(buf1, line);
+    Gff4::StructReader* reader = (Gff4::StructReader *)(dlg->GetLine(buf1, line));
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(buf2))->FindFieldById(0x2fae);
     if (reader->ReadDword(static_cast<unsigned int*>(field), &dw) == 2) {
         CCParty* party = g_clientExoApp->GetParty();
         if (party != 0) {
-            PushBackUnique(party->seenLines, dlg->GetLineText(line).b);
+            PushBackUnique(party->seenLines, dlg->GetLineText(line).unk04);
         }
     }
 }

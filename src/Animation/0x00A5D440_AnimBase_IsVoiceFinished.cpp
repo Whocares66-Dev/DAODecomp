@@ -1,7 +1,5 @@
-class SoundEventInstance {
-public:
-    bool IsPlaying(int arg);
-};
+#include "SoundEventInstance.h"
+#include "AnimModelLods.h"
 
 class VoiceB {
 public:
@@ -53,11 +51,6 @@ public:
     virtual VoiceA* GetA();
 };
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    SceneChild* child;
-};
 
 #include "AnimBase.h"
 
@@ -70,7 +63,7 @@ bool AnimBase::IsVoiceFinished()
             return false;
     }
     AnimModelLods* lods = modelLods;
-    SceneChild* child = lods->child;
+    SceneChild* child = (SceneChild *)(lods->currentModel);
     if (child != 0) {
         VoiceA* a = child->GetA();
         if (a != 0) {

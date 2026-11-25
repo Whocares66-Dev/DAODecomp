@@ -1,6 +1,7 @@
 // Candidate for 0x0072DFB0 GUI::GUISaveLoad::Close. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "GUI/GUISaveLoad.h"
 #include "SaveLoadProxy.h"
 
 
@@ -13,14 +14,7 @@ public:
 extern ClientExoApp* g_clientExoApp;
 
 #include "GUI/GUIScene.h"
-namespace GUI {
 
-
-class GUISaveLoad : public GUIScene {
-public:
-    virtual void Close();
-};
-}
 
 // FUNCTION: 0x0072DFB0
 void GUI::GUISaveLoad::Close()

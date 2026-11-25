@@ -1,3 +1,4 @@
+#include "Stage.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #include <string>
@@ -5,14 +6,6 @@
 
 extern int DAT_00adef14;
 
-class Stage {
-public:
-    void* data;
-    unsigned size;
-
-    void FindPlaceByTag(void* out, const wchar_t* tag);
-    void* GetPlaceDefaultCamera(void* out, void* placeTag);
-};
 
 // FUNCTION: 0x007D1E10
 void* Stage::GetPlaceDefaultCamera(void* out, void* placeTag)

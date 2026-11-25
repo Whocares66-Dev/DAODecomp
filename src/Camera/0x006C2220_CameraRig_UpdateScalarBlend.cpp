@@ -1,3 +1,4 @@
+#include "CameraRig.h"
 namespace Math {
 float __cdecl SineEaseLookup(float t);
 }
@@ -12,12 +13,6 @@ public:
     int mode;
 };
 
-class CameraRig {
-public:
-    char pad0[0xa0];
-    float fieldOfViewDegrees;
-    bool UpdateScalarBlend(float dt, ScalarBlend* b);
-};
 
 // FUNCTION: 0x006C2220
 bool CameraRig::UpdateScalarBlend(float dt, ScalarBlend* b)

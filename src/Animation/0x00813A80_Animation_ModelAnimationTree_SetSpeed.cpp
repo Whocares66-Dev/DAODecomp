@@ -1,20 +1,10 @@
+#include "VC8VectorAccess.h"
+#include "ECBase/ECDynArray.h"
 namespace Animation {
 class ModelAnimationTree;
 }
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-	unsigned size() const {
-		return first == 0 ? 0 : (unsigned)(last - first);
-	}
-	static ECDynArray s_default;
-	int pad0;
-	T* first;
-	T* last;
-};
-}
+
 
 namespace Animation {
 class IModelAnimationTree {
@@ -75,7 +65,7 @@ bool ModelAnimationTree::SetSpeed(void* name, float speed)
 	if (idx != -1) {
 		Entry* e;
 		if ((unsigned)idx < entries.size()) {
-			e = entries.first + idx;
+			e = VC8VectorFirst(entries) + idx;
 		} else {
 			e = (Entry*)&ECBase::ECDynArray<Entry>::s_default;
 		}

@@ -1,3 +1,4 @@
+#include "AnimModelLods.h"
 class AnimModelPart {
 public:
     virtual void unk00();
@@ -39,11 +40,6 @@ public:
     virtual AnimModelPart* unk4C();
 };
 
-class AnimModelLods {
-public:
-    int unk00;
-    AnimModel* currentModel;
-};
 
 #include "AnimBase.h"
 
@@ -51,7 +47,7 @@ public:
 // FUNCTION: 0x00A5D330
 void AnimBase::ForwardAnimatable30(int arg)
 {
-    AnimModel* m = modelLods->currentModel;
+    AnimModel* m = (AnimModel *)(modelLods->currentModel);
     if (m) {
         AnimModelPart* p = m->unk4C();
         if (p) {

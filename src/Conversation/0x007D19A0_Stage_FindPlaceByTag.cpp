@@ -1,3 +1,4 @@
+#include "Stage.h"
 #include <wchar.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
@@ -7,13 +8,6 @@
 
 extern int DAT_00ADEF14;
 
-class Stage {
-public:
-    void* data;
-    unsigned size;
-
-    void FindPlaceByTag(void* out, const wchar_t* tag);
-};
 
 // FUNCTION: 0x007D19A0
 void Stage::FindPlaceByTag(void* out, const wchar_t* tag)

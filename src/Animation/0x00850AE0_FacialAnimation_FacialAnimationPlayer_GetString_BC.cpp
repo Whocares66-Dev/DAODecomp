@@ -1,13 +1,7 @@
-namespace FacialAnimation {
-class FacialAnimationPlayer {
-public:
-    char pad0[0xbc];
-    int unkBC;
-    int* GetString_BC();
-};
-}
+#include "FacialAnimation/FacialAnimationPlayer.h"
+
 // FUNCTION: 0x00850AE0
 int* FacialAnimation::FacialAnimationPlayer::GetString_BC()
 {
-    return &unkBC;
+    return (int *)(&unkBC);
 }

@@ -1,3 +1,4 @@
+#include "GUI/FloatyPool.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "OffscreenIndicatorFloaty.h"  // verified class header (tools/adopt.py)
@@ -10,7 +11,6 @@ namespace Multithreading {
 
 }
 namespace GUI {
-template<class T> class FloatyPool { public: char pad0[0x10]; ECBase::ECDynArray<T*> items; unsigned int count; Multithreading::Mutex mutex; void Release(void*); };
 // FUNCTION: 0x0063C9C0
 template<class T> void FloatyPool<T>::Release(void* floatyRef) {
  unsigned int idx;

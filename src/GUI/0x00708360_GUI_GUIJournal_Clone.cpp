@@ -1,3 +1,5 @@
+#include "GUI/GUIScene.h"
+#include "GUI/GUIJournal.h"
 namespace GUI {
 
 struct ClassNode {
@@ -5,10 +7,6 @@ struct ClassNode {
     void* parent;
 };
 
-class GUIScene {
-public:
-    virtual void* GetClassInfo();
-};
 
 // Stand-in for the member objects' common vtable: slots 0..20 are unnamed.
 class PRCSubBase {
@@ -41,28 +39,6 @@ public:
     virtual void SetContent(const void* p);
 };
 
-class GUIJournal : public GUIScene {
-public:
-    static ClassNode s_classInfo;
-    GUIJournal(const GUIJournal& other);
-    virtual void* GetClassInfo();
-    void GoToJournalPRCTab(void* contentId);
-    void GoToCodex(void* codex);
-    void GoToQuest(void* quest, void* completed);
-    void* Clone();
-
-    char pad0[0xc0 - 4];
-    PRCSub m_c0;
-    char pad1[0x110 - 0xc4];
-    PRCSub m_110;
-    char pad2[0x120 - 0x114];
-    PRCSub m_120;
-    char pad3[0x248 - 0x124];
-    PRCSub m_248;
-    char pad4[0x258 - 0x24c];
-    PRCSub m_258;
-    char pad5[0x280 - 0x25c];
-};
 
 }
 

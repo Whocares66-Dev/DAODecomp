@@ -1,3 +1,5 @@
+#include "AnimModelLods.h"
+#include "AnimBase.h"
 class AnimModel {
 public:
     virtual void vf00();
@@ -32,37 +34,23 @@ public:
     virtual bool MatchClip2(void* clip, void* tree);  // slot 0x74
 };
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    AnimModel* currentModel;
-};
 
 #include "GdaTables.h"
 
 
-class AnimBase {
-public:
-    virtual ~AnimBase();
-    char pad0[0x18 - 4];
-    AnimModelLods* modelLods;
-
-    void* FindTreeNameForClip(void* clipName);
-    int GetAnimationState(unsigned int animId);
-};
 
 // FUNCTION: 0x00A5E8A0
 int AnimBase::GetAnimationState(unsigned int animId)
 {
     int result = 0;
-    AnimModel* model = modelLods->currentModel;
+    AnimModel* model = (AnimModel *)(modelLods->currentModel);
     if (model != 0) {
         unsigned char flag = 0;
         void* clipName = GdaTables::GetAnimName(animId, &flag);
         if (flag != 0) {
             AnimModel* sub = model->GetSubModel();
             if (sub != 0) {
-                void* tree = FindTreeNameForClip(clipName);
+                void* tree = FindTreeNameForClip((const ECBase::ECString *)(clipName));
                 if (tree != 0) {
                     if (sub->MatchClip(clipName, tree)) {
                         result = 1;

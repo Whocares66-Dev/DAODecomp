@@ -1,14 +1,10 @@
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "Stub.h"
 
 namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
 
-template <class T, class L, class S, class N>
-class Attribute {
-};
 
 typedef Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> ECStringAttribute;
 bool operator==(const ECStringAttribute& a, const ECStringAttribute& b);

@@ -1,13 +1,7 @@
+#include "Conversation.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-class Conversation {
-public:
-    char pad0[0x20];
-    void * dlgData;
-    Gff4::StructReader * GetLine(void* out, unsigned int index);
-    int GetLineActionPlotFlag(unsigned int line);
-};
 
 struct PlotScratch {
     int first[4];
@@ -18,7 +12,7 @@ struct PlotScratch {
 int Conversation::GetLineActionPlotFlag(unsigned int line)
 {
     PlotScratch s;
-    Gff4::StructReader* reader = GetLine(s.first, line);
+    Gff4::StructReader* reader = (Gff4::StructReader *)(GetLine(s.first, line));
     void* field = reinterpret_cast<Gff4::TemplateView*>(reader->GetTemplateView(s.second))->FindFieldById(0x2fb1);
     Gff4::StructReader local30 = reader->GetStructField(static_cast<Gff4::Field*>(field));
     if (local30.dataPtr != 0) {

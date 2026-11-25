@@ -1,3 +1,6 @@
+#include "CClientExoApp.h"
+#include "CCParty.h"
+#include "SmartData/Attribute.h"
 #include "../../include/EC/Cutscene/Actor/ActionAutoAdjustHeight.h"
 
 class CCParty;
@@ -6,24 +9,9 @@ class CClientExoApp;
 
 extern CClientExoApp* g_clientExoApp;
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    void* GetCreatureById(unsigned int id);
-};
 
-class CCParty {
-public:
-    char pad[0x1e8];
-    SmartData::Attribute leader;
-};
+
 
 // From src/Conversation/0x007D1280_EC_Cutscene_Actor_ActionAutoAdjustHeight_Update.cpp
 // FUNCTION: 0x007D1280

@@ -1,14 +1,9 @@
+#include "Math/Vector4f.h"
+#include "Math/Vector3.h"
 #include <xmmintrin.h>
 
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-};
-}
 
-struct Vector3 {
-    float x, y, z;
-};
+
 
 namespace Pathfinding {
 struct MapAbstraction;

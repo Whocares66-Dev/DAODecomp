@@ -1,15 +1,10 @@
 // Candidate for 0x0076FD30 CameraControllerExplore::GetRoofCutoffHeight.
 
+#include "CameraControllerExplore.h"
 namespace Camera {
 void* __cdecl GetCurrentAreaChunkManager();
 }
 
-class CameraControllerExplore {
-public:
-    float GetRoofCutoffHeight();
-    char pad0[0x9D];
-    unsigned char roomLevel;
-};
 
 // FUNCTION: 0x0076FD30
 float CameraControllerExplore::GetRoofCutoffHeight()

@@ -1,3 +1,4 @@
+#include "AnimModelLods.h"
 class AnimModel {
 public:
     virtual void unk00();
@@ -71,11 +72,6 @@ public:
     virtual void SetColorAlpha(const float* alpha);
 };
 
-class AnimModelLods {
-public:
-    void* unk0;
-    AnimModel* currentModel;
-};
 
 #include "AnimBase.h"
 
@@ -83,7 +79,7 @@ public:
 // FUNCTION: 0x00A5D780
 void AnimBase::SetColorAlpha(float a)
 {
-    AnimModel* m = modelLods->currentModel;
+    AnimModel* m = (AnimModel *)(modelLods->currentModel);
     if (m != 0) {
         m->SetColorAlpha(&a);
     }

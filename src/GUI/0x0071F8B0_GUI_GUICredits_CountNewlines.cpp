@@ -1,12 +1,8 @@
+#include "GUI/GUICredits.h"
 #include <string>
 
 
-namespace GUI {
-class GUICredits {
-public:
-    static unsigned __stdcall CountNewlines(std::wstring* text);
-};
-}
+
 
 // FUNCTION: 0x0071F8B0
 unsigned __stdcall GUI::GUICredits::CountNewlines(std::wstring* text)

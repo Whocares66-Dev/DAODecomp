@@ -1,3 +1,4 @@
+#include "GuiFSCommand.h"
 #include "ECBase/ECString.h"
 
 class GuiMovie {
@@ -6,10 +7,6 @@ public:
     void SetFSCommandReturnValue(int value);
 };
 
-class GuiFSCommand {
-public:
-    static void AddTokenObserver(GuiMovie* movie, const char* name);
-};
 
 struct FSValue {
     int type;

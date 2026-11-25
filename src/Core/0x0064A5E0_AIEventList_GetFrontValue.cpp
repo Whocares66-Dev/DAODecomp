@@ -1,15 +1,11 @@
 // Candidate for 0x0064A5E0 AIEventList::GetFrontValue. Check: python tools/daocheck.py <this file>
 
-class AIEventList {
-public:
-    int* firstEvent;
-    void* GetFrontValue();
-};
+#include "AIEventList.h"
 
 // FUNCTION: 0x0064A5E0
 void* AIEventList::GetFrontValue()
 {
-    int* node = firstEvent;
+    int* node = (int *)(data);
     if (*node == 0) {
         return 0;
     }

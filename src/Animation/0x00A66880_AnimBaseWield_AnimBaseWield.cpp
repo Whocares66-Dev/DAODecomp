@@ -1,11 +1,7 @@
 // Candidate for 0x00A66880 AnimBaseWield::AnimBaseWield.
 
 
-class AnimModelLods {
-public:
-    AnimModelLods(void* owner);
-    char pad0[0xc8];
-};
+#include "AnimModelLods.h"
 
 #include "AnimBase.h"
 #include "AnimBaseWield.h"

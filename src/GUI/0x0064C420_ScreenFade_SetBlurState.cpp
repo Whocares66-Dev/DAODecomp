@@ -1,17 +1,8 @@
+#include "ScreenFade.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FBFloat32Resource.h"  // verified class header (tools/adopt.py)
 
 
-class ScreenFade {
-public:
-    Renderer::FrameBufferEffect* blurEffect;
-    Renderer::FBFloat32Resource* blurTime;
-    Renderer::FBFloat32Resource* blurFadeOutStart;
-    Renderer::FBFloat32Resource* blurDirection;
-    int blurState;
-
-    void SetBlurState(int mode);
-};
 
 // FUNCTION: 0x0064C420
 void ScreenFade::SetBlurState(int mode)
@@ -21,7 +12,7 @@ void ScreenFade::SetBlurState(int mode)
         if (mode == 0) {
             if (blurState != 0) {
                 blurEffect->SetEnabled(true);
-                Renderer::FBFloat32Resource* d = blurDirection;
+                Renderer::FBFloat32Resource* d = (Renderer::FBFloat32Resource *)(blurDirection);
                 if (d != 0) {
                     switch (d->kind) {
                     case 3:
@@ -37,7 +28,7 @@ void ScreenFade::SetBlurState(int mode)
         else if (mode == 1) {
             if (blurState != 1) {
                 float v = 0.0f;
-                Renderer::FBFloat32Resource* t = blurTime;
+                Renderer::FBFloat32Resource* t = (Renderer::FBFloat32Resource *)(blurTime);
                 if (t != 0) {
                     switch (t->kind) {
                     case 3:
@@ -48,7 +39,7 @@ void ScreenFade::SetBlurState(int mode)
                         break;
                     }
                 }
-                Renderer::FBFloat32Resource* f = blurFadeOutStart;
+                Renderer::FBFloat32Resource* f = (Renderer::FBFloat32Resource *)(blurFadeOutStart);
                 if (f != 0) {
                     switch (f->kind) {
                     case 3:
@@ -59,7 +50,7 @@ void ScreenFade::SetBlurState(int mode)
                         break;
                     }
                 }
-                Renderer::FBFloat32Resource* d = blurDirection;
+                Renderer::FBFloat32Resource* d = (Renderer::FBFloat32Resource *)(blurDirection);
                 if (d != 0) {
                     switch (d->kind) {
                     case 3:
