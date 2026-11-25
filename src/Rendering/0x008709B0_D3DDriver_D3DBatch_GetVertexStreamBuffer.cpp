@@ -5,16 +5,8 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 
-namespace D3DDriver {
-class D3DBatch {
-    char pad0[0x1c];
-    ECBase::ECDynArray<D3DVertexStreamDriver*> vertexStreams;
+#include "D3DDriver/D3DBatch.h"
 
-
-public:
-    virtual IDirect3DVertexBuffer9* GetVertexStreamBuffer(unsigned index);
-};
-}
 
 __forceinline IDirect3DVertexBuffer9* GetNativeVertexBuffer(D3DDriver::D3DVertexStreamDriver* stream)
 {

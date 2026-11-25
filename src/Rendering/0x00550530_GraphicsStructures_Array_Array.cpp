@@ -1,20 +1,6 @@
-namespace GraphicsStructures {
-class __declspec(align(16)) PhysicsSpriteParticle {
-public:
-    ~PhysicsSpriteParticle();
-private:
-    int pad[0x24];
-};
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
+#include "GraphicsStructures/Array.h"
 
-template<class T>
-class Array {
-public:
-    ~Array();
-private:
-    T* data;
-    int unk4, unk8;
-};
-}
 
 // FUNCTION: 0x00550530
 template<>

@@ -3,12 +3,8 @@ namespace GraphicsStructures {
 
 }
 
-namespace GraphicsStructures {
-class ObjectNodeMesh : public ObjectNode {
-public:
-    virtual void GetMemoryFootprint(int *a, int *b);
-};
-}
+#include "GraphicsStructures/ObjectNodeMesh.h"
+
 
 // FUNCTION: 0x00559EB0
 void GraphicsStructures::ObjectNodeMesh::GetMemoryFootprint(int *a, int *b)

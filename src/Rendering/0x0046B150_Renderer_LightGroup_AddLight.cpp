@@ -1,16 +1,8 @@
 // Candidate for 0x0046B150 Renderer::LightGroup::AddLight.
 
 #include "Renderer/LightSlot.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T>
-struct vector {
-    int _Alval;
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    void push_back(const T& v);
-};
-}
+#include <vector>
+
 
 namespace Renderer {
 class LightGroup {

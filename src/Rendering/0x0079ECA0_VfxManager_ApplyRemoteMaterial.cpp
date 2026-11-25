@@ -10,10 +10,7 @@ public:
     unsigned int objectId;
 };
 
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

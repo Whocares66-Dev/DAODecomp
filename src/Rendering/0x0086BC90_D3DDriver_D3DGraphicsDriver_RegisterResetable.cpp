@@ -1,11 +1,6 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T>
-struct vector {
-    void push_back(const T& v);
-    int pad[4];
-};
-}
+#include <vector>
+
 
 namespace Multithreading {
 

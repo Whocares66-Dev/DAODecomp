@@ -1,9 +1,5 @@
-namespace std {
-    template<class T> struct vector {
-        int pad[4];
-        void push_back(const T& v);
-    };
-}
+#include <vector>
+
 
 struct Operation {
     int pad0;

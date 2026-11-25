@@ -1,16 +1,9 @@
 // Candidate for 0x00459060 SetTextureQuality.
 
-namespace Eclipse {
-struct IGraphicsInternal {
-    void WaitForRenderThread();
-};
-}
+#include "Eclipse/IGraphicsInternal.h"
+#include "EclipseGame.h"
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    void SetTextureQuality(int level);
-};
+
 
 namespace TexManager {
 class TextureManager {

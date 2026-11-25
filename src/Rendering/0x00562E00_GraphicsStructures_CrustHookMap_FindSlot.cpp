@@ -5,12 +5,8 @@ namespace Core {
 template<class K, class V> V __stdcall MapFindValue(const K& key);
 }
 
-namespace GraphicsStructures {
-class CrustHookMap {
-public:
-    void** FindSlot(unsigned int hookId);
-};
-}
+#include "GraphicsStructures/CrustHookMap.h"
+
 
 // FUNCTION: 0x00562E00
 void** GraphicsStructures::CrustHookMap::FindSlot(unsigned int hookId)

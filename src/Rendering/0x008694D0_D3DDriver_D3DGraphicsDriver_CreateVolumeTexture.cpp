@@ -3,12 +3,8 @@
 namespace D3DDriver { class D3DGraphicsDriver; }
 #include "D3DDriver/D3DTextureVolume.h"  // verified class header (tools/adopt.py)
 
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver();
-};
-}
+#include "Graphics/GraphicsDriver.h"
+
 
 namespace D3DDriver {
 

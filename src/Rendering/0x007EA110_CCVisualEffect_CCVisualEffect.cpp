@@ -4,7 +4,7 @@
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 // These inherited implementations are concrete in the visual-effect table.
-class SoundEventInstance { public: ~SoundEventInstance(); };
+#include "SoundEventInstance.h"
 
 
 class CCVisualEffect : public CCObject { public: 

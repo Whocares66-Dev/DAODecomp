@@ -2,16 +2,8 @@ void __cdecl operator delete(void*) throw();
 
 #include "Math/Point4f.h"
 
-namespace GraphicsStructures {
-template<class T>
-class Array {
-public:
-    void SetCapacity(unsigned int capacity);
-    T* data;
-    unsigned int size;
-    unsigned int capacity;
-};
-}
+#include "GraphicsStructures/Array.h"
+
 
 // FUNCTION: 0x00572980
 template<class T>

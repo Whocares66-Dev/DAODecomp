@@ -1,22 +1,7 @@
 
-namespace GraphicsStructures {
-class __declspec(align(16)) PhysicsSpriteParticle {
-public:
-    PhysicsSpriteParticle();
-    ~PhysicsSpriteParticle();
-    void* CopyActorFrom(void* other);
-    int pad[0x90 / 4];
-};
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
+#include "GraphicsStructures/Array.h"
 
-template<class T>
-class Array {
-public:
-    void SetCapacity(unsigned int n);
-    T* data;
-    unsigned int size;
-    unsigned int capacity;
-};
-}
 
 // FUNCTION: 0x00550560
 void GraphicsStructures::Array<GraphicsStructures::PhysicsSpriteParticle>::SetCapacity(unsigned int n)

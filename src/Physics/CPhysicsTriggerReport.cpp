@@ -36,10 +36,7 @@ struct PhysicsCtrlUser {
     virtual void vf7C(void* p, int n);
 };
 
-class CClientExoApp {
-public:
-    int GetPlaceableById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

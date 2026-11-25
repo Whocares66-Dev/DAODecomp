@@ -1,11 +1,6 @@
 #include "Eclipse/UpdateAndRenderLoadingGUITask.h"  // verified class header (tools/adopt.py)
 #include "Eclipse/IGraphicsInternal.h"
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    char pad0[0x25b];
-    unsigned char field25b;
-};
+#include "EclipseGame.h"
 
 // FUNCTION: 0x00527850
 void Eclipse::IGraphicsInternal::SetLoadingScreenRendering(bool on)

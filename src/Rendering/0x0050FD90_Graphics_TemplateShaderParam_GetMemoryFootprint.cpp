@@ -1,13 +1,8 @@
 #include "Math/Vector4f.h"
 #include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
 
-namespace Graphics {
-template <class T>
-class TemplateShaderParam {
-public:
-    void GetMemoryFootprint(int* own, int* children);
-};
-}
+#include "Graphics/TemplateShaderParam.h"
+
 
 __declspec(noinline) void Graphics::MaterialParam::GetMemoryFootprint(int* own, int* children)
 {
