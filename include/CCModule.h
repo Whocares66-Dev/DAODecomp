@@ -7,6 +7,7 @@
 #include "Messages/ClassInfo.h"
 #include <stddef.h>
 #include <set>
+#include <map>
 #include <vector>
 #include "Resources.h"
 #include "ScriptVariableTable.h"
@@ -35,6 +36,17 @@ class ObjectTimer;
 class CCModule : public CGameObject, public CResIFO {
     // bases at offsets: CGameObject +0x0, CResIFO +0x18
 public:
+    // One entry of the add-in area maps array (+0x2FC): 0x2C bytes (the vector's stride, _Copy_opt 0x00601C20 `add esi, 0x2C`).
+    // No virtual functions. The copy constructor 0x00602DC0 copies a std::map<int, string> (0x006017D0, 0xC bytes) at +0, a
+    // string (0x004C2510) at +0xC and a dword at +0x28.
+    class AreaListEntry {
+    public:
+        AreaListEntry(const AreaListEntry& other);  // 0x00602DC0, ret 4
+
+        std::map<int, ECBase::ECString> ids;  // +0x00 (the library names the copy std::map<int,std::wstring>::map, a pool string inside)
+        ECBase::ECString name;                // +0x0C
+        int unk28;                            // +0x28
+    };
     virtual ~CCModule();  // slot 0, 0x00604380
     virtual int vf1C();
     virtual void GetDebugString(void* outString);
