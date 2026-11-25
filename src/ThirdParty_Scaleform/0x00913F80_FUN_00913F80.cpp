@@ -4,7 +4,7 @@ typedef void (__thiscall *Fn0)(GFile*);
 typedef void (__fastcall *Fn1)(GFile*, int);
 struct Vt8 { Fn0 f0; Fn1 f1; };
 
-__forceinline void Read32(GFile* source, unsigned& v) { v = 0; source->Read(&v,4); }
+__forceinline void Read32(GFile* source, unsigned& v) { v = 0; source->Read((UByte*)&v,4); }
 struct Info { char pad[0x14]; int flags; };
 struct GFxZlibState { virtual void vf0(); virtual GFile* Create(GFile*); };
 struct GFxStream;
