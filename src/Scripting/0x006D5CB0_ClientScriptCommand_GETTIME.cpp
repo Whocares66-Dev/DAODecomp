@@ -5,11 +5,7 @@
 class WorldTimer;
 
 namespace EC { class WorldTimer; }
-class CClientExoApp {
-public:
-    int pad0[0x35];
-    EC::WorldTimer* worldTimer;
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

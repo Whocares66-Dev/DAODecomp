@@ -7,21 +7,11 @@ namespace EC {
 
 }
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
+#include "AIMaster.h"
+#include "CClientExoApp.h"
 
 
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-    char pad0[0xd4];
-    EC::WorldTimer* worldTimer;
-    char pad1[0x1ac - 0xd8];
-    AIMaster* aiMaster;
-};
 extern CClientExoApp* g_clientExoApp;
 
 

@@ -3,7 +3,7 @@
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 class CClientItem { public: char pad[0x70]; EffectsHolder effects; };
-class CClientExoApp { public: void* GetItemById(unsigned int); };
+#include "CClientExoApp.h"
 extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x006748E0

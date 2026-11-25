@@ -4,10 +4,7 @@
 #include "ItemPossessor.h"
 #include "ItemMove.h"
 
-class CClientExoApp {
-public:
-    void* GetItemPossessorById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

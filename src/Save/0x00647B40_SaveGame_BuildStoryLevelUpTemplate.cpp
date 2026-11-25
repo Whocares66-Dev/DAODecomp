@@ -7,9 +7,9 @@ __forceinline void AddFieldInline(Gff4::Template& local, unsigned int id, unsign
     Gff4::FieldType typeWord(value);
     local.AddField(id, typeWord);
 }
-class SaveGame { public: static unsigned int __stdcall BuildStoryLevelUpTemplate(Gff4::RootedFile*); };
+#include "SaveGame.h"
 // FUNCTION: 0x00647B40
-unsigned int __stdcall SaveGame::BuildStoryLevelUpTemplate(Gff4::RootedFile* file)
+unsigned int SaveGame::BuildStoryLevelUpTemplate(Gff4::RootedFile* file)
 {
     Gff4::Template root(0x4c465353);
     AddFieldInline(root, 0x424b, 4);

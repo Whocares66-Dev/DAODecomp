@@ -12,18 +12,11 @@ __declspec(align(16)) struct Vec4 {
     float w;
 };
 
-class SoundManager {
-public:
-    static void* Get();
-    void PlayOneShot(ECBase::ECString* name, Vec4* pos, bool loop, unsigned int* extra);
-};
+#include "SoundManager.h"
+#include "CClientExoApp.h"
 
 
 
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
 extern CClientExoApp* g_clientExoApp;
 
 

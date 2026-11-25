@@ -10,10 +10,7 @@ public:
     void CollectProperties(ECBase::ECDynArray<int>* out, bool flag);
 };
 
-class CClientExoApp {
-public:
-    CCItem* GetItemById(unsigned int id);
-};
+#include "CClientExoApp.h"
 extern CClientExoApp* g_clientExoApp;
 
 

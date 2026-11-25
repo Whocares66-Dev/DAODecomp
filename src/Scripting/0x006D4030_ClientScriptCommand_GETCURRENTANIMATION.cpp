@@ -2,15 +2,9 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCObject {
-public:
-    int GetPlayingAnimation();
-};
+#include "CCObject.h"
+#include "CClientExoApp.h"
 
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int id);
-};
 extern CClientExoApp* g_clientExoApp;
 
 

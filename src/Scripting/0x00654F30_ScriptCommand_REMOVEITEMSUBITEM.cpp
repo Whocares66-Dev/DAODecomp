@@ -8,10 +8,7 @@ public:
     void HandleMessage_DetachRuneFromItemMessage(Messages::Message* msg);
 };
 
-class CClientExoApp {
-public:
-    void* GetItemById(unsigned int id);
-};
+#include "CClientExoApp.h"
 extern CClientExoApp* g_clientExoApp;
 
 

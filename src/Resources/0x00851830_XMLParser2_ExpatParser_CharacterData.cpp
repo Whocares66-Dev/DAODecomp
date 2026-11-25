@@ -1,12 +1,8 @@
 // Candidate for 0x00851830 XMLParser2::ExpatParser::CharacterData.
 
 #include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T>
-struct vector {
-    T& back();
-};
-}
+#include <vector>
+
 
 namespace XMLParser2 {
 class ExpatParser {

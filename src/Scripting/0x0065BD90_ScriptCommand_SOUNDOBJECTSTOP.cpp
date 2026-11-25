@@ -5,10 +5,7 @@
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "CCSoundObject.h"
 
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

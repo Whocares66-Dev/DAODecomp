@@ -4,12 +4,7 @@
 
 #include "Stub.h"
 
-class CClientExoApp {
-public:
-    char pad0[0xd8];
-    int unkD8;
-    void SetPaused(bool paused, int unused);
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -22,7 +17,7 @@ int ScriptCommand::TOGGLEGAMEPAUSE(int, int)
     int r = g_pVirtualMachine->StackPopInteger(&flag);
     if (r == 0) {
         CClientExoApp* app = g_clientExoApp;
-        app->SetPaused(((Stub*)&app->unkD8)->GetByte_0xC() == 0, r);
+        app->SetPaused(((Stub*)&app->pausedFlag)->GetByte_0xC() == 0, r);
         return 0;
     }
     if (flag != 0) {

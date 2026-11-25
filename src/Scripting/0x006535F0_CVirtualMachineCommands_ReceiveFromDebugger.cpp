@@ -1,18 +1,12 @@
 class CNetLayer;
 
-struct CClientExoApp {
-    char pad0[0xc8];
-    CNetLayer* netLayer;
-};
+#include "CClientExoApp.h"
+#include "CVirtualMachineCommands.h"
 
 extern CClientExoApp* g_clientExoApp;
 
 typedef int (__thiscall *ReceiveTcpSocketFn)(CNetLayer*, int*, void*, void*);
 
-class CVirtualMachineCommands {
-public:
-    virtual int ReceiveFromDebugger(void* buffer, void* length);
-};
 
 // FUNCTION: 0x006535F0
 int CVirtualMachineCommands::ReceiveFromDebugger(void* buffer, void* length)

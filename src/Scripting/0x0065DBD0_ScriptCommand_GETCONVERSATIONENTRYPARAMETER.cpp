@@ -2,11 +2,7 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CClientExoApp {
-public:
-    int pad0[0x210 / 4];
-    int conversationParameter;
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

@@ -10,18 +10,7 @@ __forceinline void GetText(CTlkTable* table, int id, ECBase::ECString* out)
     table->GetString(id, static_cast<ECBase::ECString*>(out), 0);
 }
 
-class CVirtualMachineCommands {
-public:
-    virtual ~CVirtualMachineCommands();
-    virtual void InitializeCommands();
-    virtual int ExecuteCommand(int index, int arg);
-    virtual void ReportMessage(void* text);
-    virtual void ReportError(void* scriptName, int error);
-    int selfValid;
-    unsigned int selfId;
-    void** commandTable;
-    ECBase::ECString GetGameDefinedStructureDisplayName(int type);
-};
+#include "CVirtualMachineCommands.h"
 
 __forceinline ECBase::ECString LookupText(int id)
 {

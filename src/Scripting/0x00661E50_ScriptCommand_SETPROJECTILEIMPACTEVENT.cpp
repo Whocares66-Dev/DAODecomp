@@ -5,18 +5,11 @@
 
 
 
-class CProjectile {
-public:
-    char pad0[0x4f4];
-    CScriptEvent* impactEvent;
-};
+#include "CProjectile.h"
+#include "CClientExoApp.h"
 
 
 
-class CClientExoApp {
-public:
-    CProjectile* GetProjectileById(unsigned int id);
-};
 extern CClientExoApp* g_clientExoApp;
 
 

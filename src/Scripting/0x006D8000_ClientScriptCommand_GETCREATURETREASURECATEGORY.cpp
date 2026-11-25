@@ -4,11 +4,7 @@
 
 
 
-class CClientExoApp {
-public:
-    char pad0[0xbd0];
-    void* GetCreatureById(int id);
-};
+#include "CClientExoApp.h"
 extern CClientExoApp* g_clientExoApp;
 
 

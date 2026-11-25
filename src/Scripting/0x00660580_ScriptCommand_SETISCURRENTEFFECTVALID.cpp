@@ -23,10 +23,7 @@ public:
     CScriptEvent* ev3c4;
 };
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

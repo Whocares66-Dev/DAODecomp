@@ -3,11 +3,7 @@
 #include <windows.h>
 #undef GetObject
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    int GetObject(unsigned int index);
-};
+#include "CDataArrays.h"
 
 
 

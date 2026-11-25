@@ -12,9 +12,8 @@ extern CRules* g_rules;
 
 extern std::wstring g_emptyWString;
 
-namespace ECBase {
-template<class T> struct ECStaticArray { static float s_default; };
-}
+#include "ECBase/ECStaticArray.h"
+
 
 // From src/Rendering/0x007E9E00_VisualEffectCache_VisualEffectEntry_Load.cpp
 // FUNCTION: 0x007E9E00

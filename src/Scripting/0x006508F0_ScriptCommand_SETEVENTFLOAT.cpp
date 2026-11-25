@@ -2,11 +2,7 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    void SetFloat(unsigned int index, float value);
-};
+#include "CDataArrays.h"
 
 
 

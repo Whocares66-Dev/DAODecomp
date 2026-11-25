@@ -5,11 +5,7 @@
 
 
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    void* guiSystem;
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

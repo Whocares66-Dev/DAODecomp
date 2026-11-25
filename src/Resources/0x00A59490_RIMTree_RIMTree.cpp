@@ -1,20 +1,10 @@
 #include "ECBase/ECString.h"
 // Candidate for 0x00A59490 RIMTree::RIMTree. Check: python tools/daocheck.py <this file>
 
-namespace std {
+#include <vector>
+#include "WStringMap.h"
 
-template<class T> struct vector {
-    vector(unsigned int count);
-    ~vector();
-    int pad[4];
-};
-}
 
-template<class V> struct WStringMap {
-    WStringMap(V defaultValue);
-    ~WStringMap();
-    int pad[11];
-};
 
 class RIMTree {
 public:

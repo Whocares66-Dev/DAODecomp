@@ -4,13 +4,10 @@
 
 
 
-class ScriptCommand {
-public:
-    int ISSTRINGEMPTY(int, int);
-};
+#include "ScriptCommand.h"
 
 // FUNCTION: 0x00657D80
-int ScriptCommand::ISSTRINGEMPTY(int, int)
+int ScriptCommand::ISSTRINGEMPTY(int commandId, int argumentCount)
 {
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)

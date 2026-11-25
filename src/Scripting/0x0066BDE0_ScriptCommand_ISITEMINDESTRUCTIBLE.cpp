@@ -4,10 +4,7 @@
 
 
 
-class CClientExoApp {
-public:
-    void* GetItemById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 #include "Stub.h"
 extern CClientExoApp* g_clientExoApp;
