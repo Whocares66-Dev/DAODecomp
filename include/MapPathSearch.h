@@ -9,18 +9,8 @@ template<> void std::vector<unsigned int>::push_back(const unsigned int&);
 
 #include "ECBase/ECDynArray.h"
 
-class MapLocation {
-public:
-    unsigned int GetConnectionCount();
-    bool GetConnection(unsigned int, void*);
-};
-#include "Stub.h"
-class MapObject {
-public:
-    int pad0[0xD0 / 4];
-    Stub locations;
-    MapLocation* PinAt(unsigned int);
-};
+#include "MapLocation.h"
+#include "MapObject.h"
 
 // Non-polymorphic, 0x64 bytes. Each array occupies 0x10 bytes.
 class MapPathSearch {

@@ -84,7 +84,7 @@ MapPathSearch::~MapPathSearch() {
 // From src/World/0x007C6F00_MapPathSearch_Initialize.cpp
 // FUNCTION: 0x007C6F00
 void MapPathSearch::Initialize(unsigned int startIndex) {
-    unsigned int n=((std::vector<unsigned int>*)map->locations.GetAddress_0xC())->size();
+    unsigned int n=map->locations.GetValueAddress()->size();
     open.resize(n);
     for(unsigned int i=0;i<open.size();++i) open[i]=0;
     closed.resize(n);
