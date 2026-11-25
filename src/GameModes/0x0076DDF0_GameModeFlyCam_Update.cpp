@@ -1,3 +1,4 @@
+#include "Input.h"
 #include <xmmintrin.h>
 // Supplement Quaternion.h with the member declared in 0x004D4EF0_Vector3_NotEquals.cpp.
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
@@ -7,11 +8,7 @@ struct __declspec(align(16)) Vector4 {
     float w;
 };
 
-class Input {
-public:
-    static Input* Get();
-    bool IsDown(int* key);
-};
+
 
 class CameraRig {
 public:

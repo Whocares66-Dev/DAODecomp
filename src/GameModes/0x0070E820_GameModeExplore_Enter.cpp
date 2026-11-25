@@ -1,3 +1,4 @@
+#include "Input.h"
 #include <windows.h>
 #include "EnableObjectGlowMessage.h"  // verified class header (tools/adopt.py)
 // Supplement the verified string's missing literal-constructor declaration,
@@ -67,11 +68,7 @@ public:
 
 
 
-class Input {
-public:
-    static Input* Get();
-    bool IsDown(int* key);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 CCObject* GetControlledCreature();

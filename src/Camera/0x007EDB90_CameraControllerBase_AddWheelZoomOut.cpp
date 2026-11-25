@@ -1,11 +1,8 @@
+#include "Input.h"
 #include "CameraControllerBase.h"
 class Input;
 
-class Input {
-public:
-    static Input* Get();
-    bool IsDown(int* key);
-};
+
 
 
 // FUNCTION: 0x007EDB90

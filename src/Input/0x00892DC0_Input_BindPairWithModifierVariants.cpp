@@ -1,7 +1,8 @@
+#include "Input.h"
 #include "InputWord.h"
 typedef unsigned int uint;
 class Stub { public: void* CopyDword(const uint*); uint value; };
-class Input { public: static Input* Get(); int AppendBindingPair(int*,int*,int); static void __stdcall BindPairWithModifierVariants(uint*,int*,int,char); };
+
 struct BindFrame {
   uint local_200;
 
@@ -201,7 +202,7 @@ struct BindFrame {
 
 };
 // FUNCTION: 0x00892DC0
-void __stdcall Input::BindPairWithModifierVariants(uint* param_1,int* param_2,int param_3,char param_4)
+void __stdcall Input::BindPairWithModifierVariants(uint* param_1,int* param_2,int* param_3,char param_4)
 {
 BindFrame f; uint uVar1; uint* puVar2; Input* pIVar3; Stub *pSVar4, *pSVar5; int iVar6;
   if (param_4 != 0) {

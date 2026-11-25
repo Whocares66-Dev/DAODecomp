@@ -1,3 +1,4 @@
+#include "Input.h"
 extern "C" void __cdecl _ReadWriteBarrier();
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -44,11 +45,7 @@ public:
 #include "CClientExoApp.h"
 
 
-class Input {
-public:
-    static Input* Get();
-    bool IsDown(int* key);
-};
+
 
 
 

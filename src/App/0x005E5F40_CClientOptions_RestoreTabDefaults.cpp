@@ -1,11 +1,9 @@
+#include "Input.h"
 // Candidate for 0x005E5F40 CClientOptions::RestoreTabDefaults. Check: python tools/daocheck.py <this file>
 
 #include "CClientOptions.h"
 
 
-namespace Input {
-void ResetKeys();
-}
 
 extern CClientOptions* g_ClientOptionsDefaults;
 

@@ -13,8 +13,8 @@ public:
 };
 }
 
-namespace Input {
-struct Binding {
+namespace Physics {
+struct FilterOp {
     int a;
     int b;
     int c;
@@ -195,7 +195,7 @@ public:
     Multithreading::Mutex mutex;   // +0x04
     SceneContext* unk24;           // +0x24
     char pad2[0x150];
-    std::vector<Input::Binding> filterOps;  // +0x178
+    std::vector<Physics::FilterOp> filterOps;  // +0x178
     void PushFilterOps(int a, int b, int c);
 };
 }

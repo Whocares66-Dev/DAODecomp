@@ -1,12 +1,10 @@
+#include "Input.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
 #include "CClientOptions.h"
 
-namespace Input {
-void __cdecl SetPerformActionKeys();
-}
 
 // FUNCTION: 0x005E3B80
 void Messages::MessageObserver::OnNotify(void* observable)

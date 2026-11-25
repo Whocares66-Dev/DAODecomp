@@ -1,6 +1,7 @@
 #pragma once
 #include "ECBase/ECString.h"
 #include "WStringMap.h"
+#include "Input.h"
 
 namespace Online {
 // Online::TextTable has no header of its own yet: what InputNameTable needs of it. 0x2C bytes; constructed from a name
@@ -13,9 +14,8 @@ public:
 };
 }
 
-namespace Input {
 // The input names' ids, a WStringMap<void*> of ids by name (constructor 0x00521760).
-class InputNameTable : public Online::TextTable {
+class Input::InputNameTable : public Online::TextTable {
 public:
     InputNameTable();
     ~InputNameTable();
@@ -23,4 +23,3 @@ public:
     static InputNameTable* Get();
     int GetId(const ECBase::ECString& name);
 };
-}

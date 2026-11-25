@@ -1,3 +1,4 @@
+#include "Input.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x00641870 GameModeController::Initialize.
 
@@ -31,13 +32,6 @@ namespace Messages {
 void __cdecl RegisterFactories();
 }
 
-namespace Input {
-void __cdecl RegisterInputNames();
-void __cdecl RegisterInputMessages();
-void __cdecl RegisterActions();
-void __cdecl ResetKeys();
-void __cdecl LoadKeyBindings();
-}
 
 namespace SmartData {
 

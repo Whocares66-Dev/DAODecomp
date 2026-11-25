@@ -1,3 +1,4 @@
+#include "Input.h"
 // Candidate for 0x0070B540 GameModeExplore::ShouldShowSelectionRings. Check: python tools/daocheck.py <this file>
 
 class CameraControllerExplore {
@@ -19,11 +20,7 @@ public:
 
 
 
-class Input {
-public:
-    static Input* Get();
-    bool IsDown(int* key);
-};
+
 
 #include <GameModeExplore.h>
 

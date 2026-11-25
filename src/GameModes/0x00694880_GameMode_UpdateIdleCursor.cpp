@@ -1,3 +1,4 @@
+#include "Input.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x00694880 GameMode::UpdateIdleCursor. Check: python tools/daocheck.py <this file>
 
@@ -9,11 +10,7 @@ struct AxisPairResult {
     __forceinline bool operator!=(const AxisPairResult& o) const { return x != o.x || y != o.y; }
 };
 
-class Input {
-public:
-    static Input* Get();
-    int* AxisPair(int* out, int* key);
-};
+
 
 class CursorHost {
 public:

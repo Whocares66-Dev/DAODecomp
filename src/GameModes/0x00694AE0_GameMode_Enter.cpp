@@ -1,3 +1,4 @@
+#include "Input.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x00694AE0 GameMode::Enter.
 unsigned int __stdcall GetTickCount();
@@ -55,11 +56,7 @@ public:
 };
 extern LodManager g_lodManager;
 
-class Input {
-public:
-    static Input* Get();
-    int* AxisPair(int* a, int* b);
-};
+
 
 class GameMode {
 public:
