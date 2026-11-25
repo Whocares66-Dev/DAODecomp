@@ -75,7 +75,7 @@ class Graphics { public:
     virtual void vf7C();
     virtual IBaseObject* CreateModelNode(void*,void*,int,int,int);
     virtual void vf84();
-    virtual IBaseObject* CreateModelNode_88(void*,void*,IBaseObject*,int,int,int);
+    virtual IBaseObject* CreateModelNodeFromFile(void*,void*,IBaseObject*,int,int,int);
 };
 }
 extern Graphics::Graphics* g_graphics;
@@ -161,7 +161,7 @@ create_model:
                     Actor* target = player->FindActorById(crustTarget);
                     if (target) {
                         Graphics::IBaseObject* handle = target->GetModelHandle();
-                        model = g_graphics->CreateModelNode_88(&modelResRef,&modelResRef,handle,-1,-1,0);
+                        model = g_graphics->CreateModelNodeFromFile(&modelResRef,&modelResRef,handle,-1,-1,0);
                     }
                 }
             } else if (creatureResRef.size()) {

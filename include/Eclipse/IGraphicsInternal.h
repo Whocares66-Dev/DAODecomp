@@ -53,7 +53,7 @@ public:
     virtual void* CreateDebugMesh(void* points);
     virtual Graphics::IBaseObject* CreateModelNode(const ECBase::ECString& model, const ECBase::ECString& name, int a3, int a4, int a5);
     virtual void* CreateModelNodeFromNames(void* names, void* a2, void* a3, void* a4, void* a5);
-    virtual void* CreateModelNode_88(void* name, void* a2, void* a3, int a4, int a5, int a6);
+    virtual void* CreateModelNodeFromFile(void* name, void* a2, void* a3, int a4, int a5, int a6);
     virtual void RequestScreenshot(void* request, bool deferred, bool hideInterface);
     virtual void SaveScreenshots();
     virtual void SetScreenshotSequence(const ECBase::ECString& name);
