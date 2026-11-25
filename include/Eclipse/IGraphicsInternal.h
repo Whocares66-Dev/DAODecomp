@@ -85,14 +85,14 @@ public:
     virtual void BeginPillarbox();
     virtual void EndPillarbox();
     virtual ~IGraphicsInternal();
+    virtual void SetCutsceneRunning();                              // slot 66, 0x00527810
+    virtual void ClearCutsceneRunning();                            // slot 67, 0x00527820
+    virtual bool IsCutsceneRunning();                               // slot 68, 0x00527830
 
     // Not virtual
     void ApplySceneLightQuality(Graphics::ISceneInstance* scene);   // 0x005272F0
     void DrawOverlaySceneAndConsole();                              // 0x00527320
     void DrawVignette();                                            // 0x005277E0
-    void SetCutsceneRunning();                                      // 0x00527810
-    void ClearCutsceneRunning();                                    // 0x00527820
-    bool IsCutsceneRunning();                                       // 0x00527830
     void WaitForRenderThread();                                     // 0x00527840
     void RenderScene(Graphics::ISceneInstance* scene);              // 0x00527E10
     void DrawMixGui(const void* arg);                               // 0x00528090
