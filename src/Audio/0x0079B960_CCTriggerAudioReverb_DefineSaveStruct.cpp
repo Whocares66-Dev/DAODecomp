@@ -1,19 +1,8 @@
+#include "Gff4/Template.h"
 #include "CCTriggerAudioReverb.h"
 // Candidate for 0x0079B960 CCTriggerAudioReverb::DefineSaveStruct.
 
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
 
-class Template {
-public:
-    void AddField(unsigned int id, FieldType typeWord);
-};
-}
 
 
 

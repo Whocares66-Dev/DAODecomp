@@ -1,11 +1,9 @@
 // Candidate for 0x00720010 GUI::GUIItemExamine::HandleMessage_ShowItemExamineMessage.
 
+#include "GUI/DragonAgeGUISystem.h"
+#include "CClientExoApp.h"
 namespace GUI {
 
-class DragonAgeGUISystem {
-public:
-    void ShowAndPushScene(unsigned int sceneId);
-};
 
 class SubObject {
 public:
@@ -46,11 +44,6 @@ public:
 
 }
 
-class CClientExoApp {
-public:
-    int pad0[0x158 / 4];
-    GUI::DragonAgeGUISystem* guiSystem;
-};
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -60,7 +53,7 @@ bool GUI::GUIItemExamine::HandleMessage_ShowItemExamineMessage(int param_1)
     sub0xC0.Slot21(param_1 + 4);
     sub0xE8.Slot21((unsigned char)*(unsigned char*)(param_1 + 0x20));
     sub0xF8.Slot21((unsigned char)*(unsigned char*)(param_1 + 0x21));
-    GUI::DragonAgeGUISystem* gs = g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem* gs = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
     if (gs != 0) {
         gs->ShowAndPushScene(0x3a);
     }

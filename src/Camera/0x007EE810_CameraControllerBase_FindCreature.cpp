@@ -1,3 +1,5 @@
+#include "CClientExoApp.h"
+#include "CameraControllerBase.h"
 class GameObject {
 public:
     virtual void vf0();
@@ -7,21 +9,14 @@ public:
     virtual void* GetHandle();
 };
 
-class CClientExoApp {
-public:
-    GameObject* GetGameObjectById(int id);
-};
 
 extern CClientExoApp* g_clientExoApp;
 
-class CameraControllerBase {
-public:
-    static void* __stdcall FindCreature(unsigned int id);
-};
 
 // FUNCTION: 0x007EE810
-void* __stdcall CameraControllerBase::FindCreature(unsigned int id) {
-    GameObject* obj = g_clientExoApp->GetGameObjectById(id);
+void* CameraControllerBase::FindCreature(unsigned int id)
+{
+    GameObject* obj = (GameObject *)(g_clientExoApp->GetGameObjectById(id));
     if (obj != 0) {
         return obj->GetHandle();
     }

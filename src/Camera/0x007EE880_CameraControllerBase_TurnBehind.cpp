@@ -1,26 +1,16 @@
+#include "CameraRig.h"
+#include "CameraControllerBase.h"
 #include "Math/Vector3.h"
 
 namespace Angle {
 float Wrap(float angle, float lo, float hi);
 }
 
-class CameraRig {
-public:
-    void SetYaw(float value);
-};
 
 extern double DAT_00B10808;
 extern float DAT_00AF2670;
 extern double DAT_00AF14C0;
 
-class CameraControllerBase {
-public:
-    virtual ~CameraControllerBase();
-    CameraRig* rig;
-    char pad0[0x20 - 8];
-    static void* __stdcall FindCreature(unsigned int id);
-    void TurnBehind(unsigned int id);
-};
 
 // FUNCTION: 0x007EE880
 void CameraControllerBase::TurnBehind(unsigned int id)

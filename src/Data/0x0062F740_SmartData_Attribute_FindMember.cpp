@@ -1,17 +1,11 @@
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 #include "Stub.h"
 
 namespace SmartData {
 extern int g_nullAttribute;
 
-class PointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* FindMember(unsigned int token);
-};
 }
 
 class CCCreature;

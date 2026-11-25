@@ -1,10 +1,7 @@
 // The shared wstring declaration omits the narrow-string constructor.
+#include "GuiFSCommand.h"
 #include "InputModes.h"
 
-class GuiFSCommand {
-public:
-    static void BlockGameMessagesByDefault(int unused, const char* text);
-};
 
 // FUNCTION: 0x0051C390
 void GuiFSCommand::BlockGameMessagesByDefault(int unused, const char* text)

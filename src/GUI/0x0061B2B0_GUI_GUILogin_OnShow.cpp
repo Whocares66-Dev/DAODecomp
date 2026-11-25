@@ -1,14 +1,7 @@
+#include "LocString.h"
 #include "ECBase/ECString.h"
 
 
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    void* GetText();
-    int hdr[2];
-    ECBase::ECString str;
-    int tail;
-};
 
 class TextSink {
 public:

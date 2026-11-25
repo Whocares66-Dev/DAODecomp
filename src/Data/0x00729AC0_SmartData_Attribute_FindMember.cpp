@@ -1,3 +1,5 @@
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 #include "Stub.h"
 
 class FilteredGroupedItemView {
@@ -8,15 +10,7 @@ public:
 
 namespace SmartData {
 extern int g_nullAttribute;
-class IndexedPointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* FindMember(unsigned int key);
-};
 }
 
 // FUNCTION: 0x00729AC0

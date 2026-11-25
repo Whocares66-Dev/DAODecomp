@@ -1,12 +1,8 @@
 // Candidate for 0x005D57C0 CClientExoApp::GetParty.
 
+#include "CCPlayer.h"
 class CCParty;
 
-class CCPlayer {
-public:
-    char pad0[0x58];
-    CCParty* unk58;
-};
 
 #include "CClientExoApp.h"
 
@@ -15,7 +11,7 @@ public:
 CCParty* CClientExoApp::GetParty()
 {
     if (player != 0) {
-        return player->unk58;
+        return player->party;
     }
     return 0;
 }

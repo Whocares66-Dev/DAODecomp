@@ -1,27 +1,10 @@
-namespace Physics {
-class IMemoryFootprint {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Release();
-};
-
-class PhysicsActor {
-public:
-    void ReleaseOwner();
-private:
-    int pad0[7];
-public:
-    IMemoryFootprint* memoryOwner;
-};
-}
+#include "Physics/PhysicsActor.h"
+#include "Physics/ISimulatableNode.h"
 
 // FUNCTION: 0x0081CD70
 void Physics::PhysicsActor::ReleaseOwner() {
-    if (memoryOwner != 0) {
-        memoryOwner->Release();
-        memoryOwner = 0;
+    if (node != 0) {
+        node->ClearPhysicsActor();
+        node = 0;
     }
 }

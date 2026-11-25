@@ -1,9 +1,6 @@
 // Candidate for 0x00A67230 AnimBaseWield::~AnimBaseWield.
 
-class AnimModelLods {
-public:
-    ~AnimModelLods();
-};
+#include "AnimModelLods.h"
 
 #include "AnimBase.h"
 #include "AnimBaseWield.h"

@@ -1,10 +1,7 @@
+#include "AnimModelLods.h"
 #include "ECBase/ECString.h"
 
 
-class AnimModelLods {
-public:
-    void Reset();
-};
 
 #include "AnimBase.h"
 

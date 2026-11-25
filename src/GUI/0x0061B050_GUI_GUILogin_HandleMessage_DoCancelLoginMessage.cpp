@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 class OnlineFeatures {
 public:
     void LogoutByPlayer();
@@ -27,11 +28,6 @@ public:
     virtual void Fn14(int id);
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x158 / 4];
-    GuiSystem* guiSystem;
-};
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -54,7 +50,7 @@ bool GUI::GUILogin::HandleMessage_DoCancelLoginMessage(void* message) {
         flag309 = false;
     }
     if (g_clientExoApp != 0) {
-        GuiSystem* gs = g_clientExoApp->guiSystem;
+        GuiSystem* gs = (GuiSystem *)(g_clientExoApp->guiSystem);
         if (gs != 0) {
             gs->Fn14(0x31);
         }

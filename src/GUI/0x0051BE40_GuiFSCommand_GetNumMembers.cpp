@@ -1,3 +1,6 @@
+#include "GuiFSCommand.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/TokenManager.h"
 #include "ECBase/ECString.h"
 
 class TokenObject {
@@ -21,13 +24,7 @@ public:
     virtual int GetNumMembers();
 };
 
-namespace SmartData {
-class TokenManager {
-public:
-    static TokenManager* Get();
-    TokenObject* Find(const ECBase::ECString& name, void* unused);
-};
-}
+
 
 struct FSReturnValue {
     int type;
@@ -40,15 +37,11 @@ public:
     void SetFSCommandReturnValue(int value);
 };
 
-class GuiFSCommand {
-public:
-    static void GetNumMembers(GuiMovie* movie, const char* name);
-};
 
 // FUNCTION: 0x0051BE40
 void GuiFSCommand::GetNumMembers(GuiMovie* movie, const char* name)
 {
-    TokenObject* token = SmartData::TokenManager::Get()->Find(name, 0);
+    TokenObject* token = (TokenObject *)(SmartData::TokenManager::Get()->Find(name, 0));
     if (token) {
         int n = token->GetNumMembers();
         FSReturnValue v;

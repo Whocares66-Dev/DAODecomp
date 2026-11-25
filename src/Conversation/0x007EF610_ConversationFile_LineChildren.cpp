@@ -1,15 +1,12 @@
 // Candidate for 0x007EF610 ConversationFile::LineChildren.
 
+#include "Conversation.h"
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
 
 }
 
-class Conversation {
-public:
-    Gff4::StructReader* GetLine(void* out, unsigned int index);
-};
 
 class ConversationFile : public Conversation {
 public:
@@ -20,7 +17,7 @@ public:
 const unsigned int* ConversationFile::LineChildren(unsigned int line)
 {
     int lineOut[4];
-    Gff4::StructReader* reader = GetLine(lineOut, line);
+    Gff4::StructReader* reader = (Gff4::StructReader *)(GetLine(lineOut, line));
     int tvOut[4];
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(tvOut))->FindFieldById(0x3070);
     int listRef[2];

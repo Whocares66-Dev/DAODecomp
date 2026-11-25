@@ -1,3 +1,4 @@
+#include "GUI/GUIOptions.h"
 #include "CClientOptions.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
@@ -20,17 +21,7 @@ namespace GUI {
 
 }
 
-namespace GUI {
-class GUIOptions : public GUI::GUIScene {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~GUIOptions();
-    virtual void OnShow();
-    virtual void Close();
-};
-}
+
 
 // FUNCTION: 0x0072EC00
 void GUI::GUIOptions::Close()

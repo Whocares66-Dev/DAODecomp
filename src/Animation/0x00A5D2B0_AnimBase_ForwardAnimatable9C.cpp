@@ -1,3 +1,4 @@
+#include "AnimModelLods.h"
 class AnimModelState {
 public:
     virtual void unk00();
@@ -66,11 +67,6 @@ public:
     virtual AnimModelState* GetState();
 };
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    AnimModel* currentModel;
-};
 
 #include "AnimBase.h"
 
@@ -78,7 +74,7 @@ public:
 // FUNCTION: 0x00A5D2B0
 void AnimBase::ForwardAnimatable9C()
 {
-    AnimModel* m = modelLods->currentModel;
+    AnimModel* m = (AnimModel *)(modelLods->currentModel);
     if (m != 0) {
         AnimModelState* s = m->GetState();
         if (s != 0) {

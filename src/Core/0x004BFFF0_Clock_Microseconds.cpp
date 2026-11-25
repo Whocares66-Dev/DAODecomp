@@ -1,9 +1,6 @@
 // Candidate for 0x004BFFF0 Clock::Microseconds.
 
-class EngineServices {
-public:
-    unsigned __int64 GetMicroseconds();
-};
+#include "EngineServices.h"
 
 extern EngineServices* g_services;
 

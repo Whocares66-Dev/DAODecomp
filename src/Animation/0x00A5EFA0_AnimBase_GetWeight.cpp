@@ -1,5 +1,7 @@
 // Candidate for 0x00A5EFA0 AnimBase::GetWeight.
-#include <intrin.h>
+#include "AnimModelLods.h"
+#include "AnimBase.h"
+#include "dao_vc8_intrin.h"
 
 class AnimTree;
 
@@ -53,30 +55,18 @@ public:
     virtual float vf54(void* treeName, void* name);
 };
 
-class AnimModelLods {
-public:
-    int unk0;
-    AnimModel* currentModel;
-};
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    void* FindTreeNameForClip(void* clipName);
-    float GetWeight(void* name, void* treeName);
-};
 
 // FUNCTION: 0x00A5EFA0
 float AnimBase::GetWeight(void* name, void* treeName)
 {
     volatile float result = 0.0f;
-    AnimModel* model = modelLods->currentModel;
+    AnimModel* model = (AnimModel *)(modelLods->currentModel);
     if (model != 0) {
         AnimTree* tree = model->vf4C();
         if (tree != 0) {
             if (treeName == 0) {
-                treeName = FindTreeNameForClip(name);
+                treeName = FindTreeNameForClip((const ECBase::ECString *)(name));
             }
             if (treeName != 0) {
                 result = tree->vf54(treeName, name);

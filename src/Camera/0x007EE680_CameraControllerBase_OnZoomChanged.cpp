@@ -1,5 +1,6 @@
 // Candidate for 0x007EE680 CameraControllerBase::OnZoomChanged.
 
+#include "CameraControllerBase.h"
 class TutorialControl {
 public:
     void SendEvent(int eventId, void* scriptEvent);
@@ -12,23 +13,10 @@ public:
 
 
 
-class CameraControllerBase {
-public:
-    virtual void OnTargetChanged(void* a, void* b) = 0;
-    virtual void OnZoomChanged(float zoom);
-    char pad0[0x26 - 4];
-    unsigned char blocked;
-    char pad1[0x28 - 0x27];
-    float field_0x28;
-    char pad2[0x48 - 0x2c];
-    float zoomSetting;
-    char pad3[0x64 - 0x4c];
-    float zoomLeast;
-    float zoomMost;
-};
 
 // FUNCTION: 0x007EE680
-void CameraControllerBase::OnZoomChanged(float param_1) {
+void CameraControllerBase::OnZoomChanged(float param_1)
+{
     float fVar1;
     CCModule* pCVar2;
 

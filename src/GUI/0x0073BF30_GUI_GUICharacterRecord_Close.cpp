@@ -1,3 +1,4 @@
+#include "GUI/GUICharacterRecord.h"
 #include "GUI/GUIScene.h"
 namespace GUI {
 
@@ -11,21 +12,16 @@ public:
     virtual void Release(int flags);
 };
 
-class GUICharacterRecord : public GUIScene {
-public:
-    PendingObject* unkC0;
-    virtual void Close();
-};
 
 }
 
 // FUNCTION: 0x0073BF30
 void GUI::GUICharacterRecord::Close()
 {
-    PendingObject* p = unkC0;
+    PendingObject* p = (GUI::PendingObject *)(paperdoll);
     if (p != 0) {
         p->Release(1);
-        unkC0 = 0;
+        paperdoll = 0;
     }
     GUIScene::Close();
 }

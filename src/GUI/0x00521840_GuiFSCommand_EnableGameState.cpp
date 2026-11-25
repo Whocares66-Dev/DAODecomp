@@ -1,3 +1,4 @@
+#include "GuiFSCommand.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
@@ -8,10 +9,6 @@
 #include "InputModeGroup.h"
 
 
-class GuiFSCommand {
-public:
-    static void EnableGameState(int unused, const char* text);
-};
 
 // FUNCTION: 0x00521840
 void GuiFSCommand::EnableGameState(int unused, const char* text)

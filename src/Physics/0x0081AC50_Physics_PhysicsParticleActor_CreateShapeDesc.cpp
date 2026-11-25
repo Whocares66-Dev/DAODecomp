@@ -1,8 +1,6 @@
+#include "Physics/PhysicsScene.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring { int pad[7]; };
-template<class K, class V> struct map { V& operator[](const K& k); };
-}
+
 
 namespace Physics {
 
@@ -15,13 +13,6 @@ public:
     static PhysicsManager* Get();
 };
 
-class PhysicsScene {
-public:
-    char pad0[4];
-    Multithreading::Mutex mutex;
-    char pad24[0x0c];
-    std::map<std::wstring, int> map30;
-};
 
 struct GMask { unsigned b0, b1, b2, b3; };
 struct ShapeDesc {
@@ -38,8 +29,8 @@ struct ShapeProto {
     char pad1[0x71 - 8];
     unsigned char flag71;
     char pad2[0x74 - 0x72];
-    std::wstring key;
-    char pad3[0xd0 - 0x74 - sizeof(std::wstring)];
+    ECBase::ECString key;
+    char pad3[0xd0 - 0x74 - sizeof(ECBase::ECString)];
     unsigned flagsD0;
     unsigned short d4;
 };
@@ -81,7 +72,7 @@ bool Physics::PhysicsParticleActor::CreateShapeDesc(void** outDesc, ShapeProto* 
     }
     if (proto->flag71 == 1) {
         PhysicsScene* s = unk4;
-        int v = s->map30[proto->key];
+        int v = s->materialNames.map[proto->key];
         ShapeDesc* d = (ShapeDesc*)*out;
         d->f3e = (unsigned short)v;
     }

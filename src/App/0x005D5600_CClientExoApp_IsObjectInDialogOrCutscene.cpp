@@ -1,5 +1,6 @@
 // Candidate for 0x005D5600 CClientExoApp::IsObjectInDialogOrCutscene. Check: python tools/daocheck.py <this file>
 
+#include "GameModeController.h"
 class GameModeDialog {
 public:
     char pad0[0x5c];
@@ -12,11 +13,6 @@ public:
     bool HasActor(unsigned int objectId);
 };
 
-class GameModeController {
-public:
-    char pad0[0x74];
-    GameModeDialog* currentModeObject;
-};
 
 #include "CClientExoApp.h"
 
@@ -26,7 +22,7 @@ public:
 bool CClientExoApp::IsObjectInDialogOrCutscene(unsigned int objectId)
 {
     if (gameModeController != 0) {
-        GameModeDialog* mode = g_clientExoApp->gameModeController->currentModeObject;
+        GameModeDialog* mode = (GameModeDialog *)(g_clientExoApp->gameModeController->currentModeObject);
         switch (mode->modeNumber) {
         case 4:
             return mode->IsParticipant(objectId);

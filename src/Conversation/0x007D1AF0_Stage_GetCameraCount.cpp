@@ -1,3 +1,4 @@
+#include "Stage.h"
 #include "Gff4/Field.h"
 // Candidate for 0x007D1AF0 Stage::GetCameraCount.
 
@@ -29,13 +30,6 @@ __forceinline unsigned int Gff4::ListReader::GetCount() {
     return 0;
 }
 
-class Stage {
-public:
-    void* data;
-    unsigned size;
-
-    unsigned int GetCameraCount();
-};
 
 // FUNCTION: 0x007D1AF0
 unsigned int Stage::GetCameraCount()

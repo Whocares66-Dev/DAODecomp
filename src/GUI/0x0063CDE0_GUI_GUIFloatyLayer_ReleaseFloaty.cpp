@@ -1,31 +1,8 @@
+#include "GUI/FloatyPool.h"
+#include "GUI/GUIFloatyLayer.h"
 #include "Floaty.h"
 
-namespace GUI {
 
-class StatsFloaty;
-class MessageFloaty;
-class IconFloaty;
-class ActionBarFloaty;
-class OffscreenIndicatorFloaty;
-class DebugWorldSpaceTextFloaty;
-
-template<class T> class FloatyPool {
-public:
-    void Release(void* floatyRef);
-};
-
-class GUIFloatyLayer {
-public:
-    static FloatyPool<StatsFloaty> s_statsFloatyPool;
-    static FloatyPool<MessageFloaty> s_messageFloatyPool;
-    static FloatyPool<IconFloaty> s_iconFloatyPool;
-    static FloatyPool<ActionBarFloaty> s_actionBarFloatyPool;
-    static FloatyPool<OffscreenIndicatorFloaty> s_offscreenIndicatorFloatyPool;
-    static FloatyPool<DebugWorldSpaceTextFloaty> s_debugWorldSpaceTextFloatyPool;
-    void ReleaseFloaty(void* floatyRef);
-};
-
-}
 
 // FUNCTION: 0x0063CDE0
 void GUI::GUIFloatyLayer::ReleaseFloaty(void* floatyRef)

@@ -3,8 +3,9 @@
 // PhysicsActor : IPhysicsActor : Graphics::IMemoryFootprint, single inheritance). 0xCC bytes. Slot names are the
 // library's (each slot's address names its member); slots 13, 17, 19, 20 and 26 are folded stubs (getters/setters of
 // +0x40, false, +0x1C, +0x48), named from their use. Evidence: dev/2026-11-24-cluster-PO.md.
-// The fields are not declared yet (PhysicsActor's own units, 0x0081CD70..0x00820470, still carry private views).
+// Fields from the constructor 0x0081EFC0 and the small accessors; the rest (from +0x24) not declared yet.
 #include "Graphics/IMemoryFootprint.h"
+#include "ECBase/ECDynArray.h"
 
 class NxActor;
 class Quaternion;
@@ -12,6 +13,9 @@ namespace ECBase { class ECString; }
 namespace Physics {
 class RigidBodyPrototype;
 struct ShapeRef;
+class PhysicsObject;
+class PhysicsScene;
+class ISimulatableNode;
 
 // no vftable of its own in the exe; the interface's slots are declared on PhysicsActor
 class IPhysicsActor : public Graphics::IMemoryFootprint {
@@ -63,6 +67,17 @@ public:
     void SetGlobalPosition(float* pos);                                        // 0x0081E780
     void SetGlobalOrientation(Quaternion* q);                                  // 0x0081E7F0
 
-    char unk4[0xC8];                                                           // +0x04..+0xCC, not yet declared
+    // the constructor's first argument; RemoveFromScene 0x0081CD90 hands it this (its slot 6, RemoveActor), then clears it
+    PhysicsObject* object;                                                     // +0x04
+    // the constructor's second argument; the destructor 0x0081F100 releases through its NxScene
+    PhysicsScene* scene;                                                       // +0x08
+    ECBase::ECDynArray<NxActor*> nxActors;                                     // +0x0C (count constructor 0x0040D610)
+    // slots 19/20; ReleaseOwner 0x0081CD70 calls its ClearPhysicsActor and clears it, GetOwnerSimulatable 0x0081CDB0
+    // returns its GetOwnerSimulatable
+    ISimulatableNode* node;                                                    // +0x1C
+    bool unk20;                                                                // +0x20: GetOwnerSimulatable answers 0 while set
+    char pad24[0x40 - 0x24];                                                   // +0x24: a string (0x004C0D90), not yet declared
+    int unk40;                                                                 // +0x40: -1 after the constructor; slot 13; IsDynamic: == 0
+    char pad44[0xCC - 0x44];                                                   // +0x44..+0xCC, not yet declared
 };
 }

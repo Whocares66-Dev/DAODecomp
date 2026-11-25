@@ -1,3 +1,4 @@
+#include "GuiFSCommand.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x0051D4B0 GuiFSCommand::FormatFloat. Check: python tools/daocheck.py <this file>
 
@@ -19,10 +20,6 @@ public:
     void SetFSCommandReturnValue(int value);
 };
 
-class GuiFSCommand {
-public:
-    static void FormatFloat(GuiMovie* movie, const char* text);
-};
 
 // FUNCTION: 0x0051D4B0
 void GuiFSCommand::FormatFloat(GuiMovie* movie, const char* text)

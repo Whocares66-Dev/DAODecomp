@@ -1,7 +1,4 @@
-class Money {
-public:
-    int pad[1];
-};
+#include "Money.h"
 #include "SmartData/Attribute.h"
 
 // FUNCTION: 0x0073F9E0

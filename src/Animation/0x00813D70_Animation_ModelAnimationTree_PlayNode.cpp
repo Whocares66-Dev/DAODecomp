@@ -1,25 +1,9 @@
-namespace GraphicsStructures {
-class Object {
-public:
-	void ReleaseTrackRow(unsigned int slot);
-	void ResetClipKeyCursors(void* clipEntry);
-};
-}
+#include "VC8VectorAccess.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-	unsigned size() const {
-		return first == 0 ? 0 : (unsigned)(last - first);
-	}
-	int pad0;
-	T* first;
-	T* last;
-	int pad1;
-	static T s_default;
-};
-}
+
+
 
 namespace Stub {
 class NodeHolder {
@@ -108,7 +92,7 @@ bool ModelAnimationTree::PlayNode(void* node, float speed, float startTime)
 	if (idx != -1) {
 		ModelAnimationTree::Entry* e;
 		if ((unsigned)idx < entries.size()) {
-			e = entries.first + idx;
+			e = VC8VectorFirst(entries) + idx;
 		} else {
 			e = &ECBase::ECDynArray<Entry>::s_default;
 		}

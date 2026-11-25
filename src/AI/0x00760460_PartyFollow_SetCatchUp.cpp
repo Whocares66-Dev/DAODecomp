@@ -1,12 +1,9 @@
+#include "PartyFollow.h"
 #include <math.h>
 #include <xmmintrin.h>
 
 unsigned char __cdecl IsObjectOnScreen(void* object, void* offset, int marginX, int marginY);
 
-class PartyFollow {
-public:
-    static void __stdcall SetCatchUp(void* leader, void* follower);
-};
 
 struct __declspec(align(16)) Vec3f {
     float x;
@@ -15,7 +12,7 @@ struct __declspec(align(16)) Vec3f {
 };
 
 // FUNCTION: 0x00760460
-void __stdcall PartyFollow::SetCatchUp(void* leader, void* follower)
+void PartyFollow::SetCatchUp(void* leader, void* follower)
 {
     char* f = (char*)follower;
     int* p = *(int**)(f + 0xc60);

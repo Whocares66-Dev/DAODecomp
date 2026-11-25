@@ -1,3 +1,5 @@
+#include "AnimModelLods.h"
+#include "AnimBase.h"
 class AnimModelNode {
 public:
     virtual void vf00();
@@ -37,30 +39,18 @@ public:
     virtual AnimModelNode* GetRootNode();
 };
 
-class AnimModelLods {
-public:
-    int pad0;
-    AnimModel* currentModel;
-};
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    void* FindTreeNameForClip(void* clipName);
-    bool SetSpeed(void* name, float rate, void* treeName);
-};
 
 // FUNCTION: 0x00A5F090
 bool AnimBase::SetSpeed(void* name, float rate, void* treeName)
 {
     bool result = false;
-    AnimModel* model = modelLods->currentModel;
+    AnimModel* model = (AnimModel *)(modelLods->currentModel);
     if (model != 0) {
         AnimModelNode* node = model->GetRootNode();
         if (node != 0) {
             if (treeName == 0) {
-                treeName = FindTreeNameForClip(name);
+                treeName = FindTreeNameForClip((const ECBase::ECString *)(name));
             }
             if (treeName != 0) {
                 result = node->SetSpeed(treeName, name, rate);

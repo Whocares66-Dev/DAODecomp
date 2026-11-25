@@ -1,46 +1,25 @@
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-#ifndef WIN32
-#define WIN32
-#endif
-// Only the actor interface is needed; omit descriptor implementations.
-#define NX_PHYSICS_NXACTORDESC
-class NxActorDescBase;
-class NxBox;
-class NxCompartment;
-#include <NxActor.h>
-void __cdecl _invalid_parameter_noinfo();
-namespace ECBase { template<class T> class ECDynArray { public: static T s_default; }; }
+#include "Physics/PhysicsObject.h"
+#include "Physics/PhysicsScene.h"
+
 namespace Physics {
-class PhysicsManager { public: static PhysicsManager* Get(); virtual void Slot0(); virtual void Slot1(); virtual void Lock(int); virtual void Unlock(); };
-class PhysicsScene { public: int pad0; Multithreading::Mutex mutex; };
-class PhysicsSceneLink { public: int pad0; PhysicsScene* scene; };
-class Holder24 { public: int pad0[9]; PhysicsSceneLink* unk24; };
-struct Vec3 { float x,y,z; };
-NxVec3 ToNxVec3(const Vec3&);
-int ToNxEnum(int*);
-class PhysicsActor { public: int pad0[2]; Holder24* owner; int pad0C; NxActor** actorFirst; NxActor** actorLast; void AddLocalForceAtLocalPos(const Vec3&, const Vec3&, int); };
+class PhysicsManager { public: virtual void vf00(); virtual void vf04(); virtual void Lock(int); virtual void Unlock(); static PhysicsManager* Get(); };
+NxVec3 ToNxVec3(const float* v);
+NxForceMode ToNxEnum(int* mode);
 }
+
 // FUNCTION: 0x0081DFB0
-void Physics::PhysicsActor::AddLocalForceAtLocalPos(const Vec3& a, const Vec3& b, int mode) {
-    PhysicsScene* scene = owner->unk24->scene;
-    scene->mutex.Lock(-1);
+void Physics::PhysicsActor::AddLocalForceAtLocalPos(const float* force, const float* pos, int mode)
+{
+    // the scene that owns this actor's NxScene (its user data)
+    PhysicsScene* owner = (PhysicsScene*)scene->nxScene->userData;
+    owner->mutex.Lock(-1);
     PhysicsManager* mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    NxVec3 va = ToNxVec3(a);
-    NxVec3 vb = ToNxVec3(b);
-    int em = ToNxEnum(&mode);
-    NxActor** target;
-    unsigned n = 0;
-    if (actorFirst != 0) n = (unsigned)(actorLast - actorFirst);
-    if (n != 0) {
-        if (!(0u < n)) _invalid_parameter_noinfo();
-        target = actorFirst;
-    } else target = &ECBase::ECDynArray<NxActor*>::s_default;
-    (*target)->addLocalForceAtLocalPos(va, vb, (NxForceMode)em, true);
+    NxVec3 f = ToNxVec3(force);
+    NxVec3 p = ToNxVec3(pos);
+    NxForceMode m = ToNxEnum(&mode);
+    nxActors[0]->addLocalForceAtLocalPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
-    scene->mutex.Unlock();
+    owner->mutex.Unlock();
 }

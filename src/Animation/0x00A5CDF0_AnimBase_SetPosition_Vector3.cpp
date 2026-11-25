@@ -1,18 +1,12 @@
+#include "Math/Vector4f.h"
+#include "Math/Vector3.h"
+#include "AnimModelLods.h"
+#include "SoundEmitter.h"
+#include "AnimBase.h"
 #include <xmmintrin.h>
 
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-    __forceinline Vector4f() {}
-    __forceinline Vector4f(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
-};
-}
 
-class Vector3 {
-public:
-    float x, y, z;
-    static bool NotEquals(const Vector3* a, const Vector3* b);
-};
+
 
 class AnimModel {
 public:
@@ -25,34 +19,11 @@ public:
     virtual void SetPositionVec(Math::Vector4f* v);
 };
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    AnimModel* currentModel;
-};
 
-class SoundEmitter {
-public:
-    char pad0[0x1d];
-    unsigned char dirty;
-    char pad1[0x30 - 0x1e];
-    Math::Vector4f position;
-};
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    char pad1[0x1a8 - 0x1c];
-    bool voiceAtListener;
-    char pad2[0x1b0 - 0x1a9];
-    SoundEmitter* voiceEmitter;
-
-    bool SetPosition(Vector3* position);
-};
 
 // FUNCTION: 0x00A5CDF0
-bool AnimBase::SetPosition(Vector3* position)
+bool AnimBase::SetPosition(Math::Vector4f* position)
 {
     Math::Vector4f p;
     bool result = false;

@@ -1,36 +1,26 @@
 // Candidate for 0x00819B90 Physics::PhysicsParticleActor::SetGlobalPose.
 
+#include "Physics/PhysicsScene.h"
 namespace Physics {
 
-class PhysicsScene {
-public:
-    char pad0[0xac];
-    bool unkAC;
-    void MoveActorGlobalPose(void* actor, void* pose);
-    void SetActorGlobalPose(void* actor, void* pose);
-};
-
-void* ToNxMat34(void* out, void* in);
+NxMat34 ToNxMat34(const float* m);
 
 class PhysicsParticleActor {
 public:
     int unk0;
     PhysicsScene* unk4;
-    void* unk8;
-    void SetGlobalPose(void* pose);
+    NxActor* unk8;
+    void SetGlobalPose(const float* pose);
 };
 
 }
 
 // FUNCTION: 0x00819B90
-void Physics::PhysicsParticleActor::SetGlobalPose(void* pose)
+void Physics::PhysicsParticleActor::SetGlobalPose(const float* pose)
 {
-    int buf[12];
-    if (unk4->unkAC) {
-        void* m = ToNxMat34(buf, pose);
-        unk4->MoveActorGlobalPose(unk8, m);
+    if (unk4->simulationEnabled) {
+        unk4->MoveActorGlobalPose(unk8, ToNxMat34(pose));
         return;
     }
-    void* m = ToNxMat34(buf, pose);
-    unk4->SetActorGlobalPose(unk8, m);
+    unk4->SetActorGlobalPose(unk8, ToNxMat34(pose));
 }

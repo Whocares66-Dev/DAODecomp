@@ -1,3 +1,4 @@
+#include "CameraRig.h"
 class GameObject {
 public:
     virtual void* Slot0();
@@ -13,10 +14,6 @@ public:
 
 
 
-class CameraRig {
-public:
-    void* FindObject(unsigned int objectId);
-};
 
 // FUNCTION: 0x006C2850
 void* CameraRig::FindObject(unsigned int objectId)

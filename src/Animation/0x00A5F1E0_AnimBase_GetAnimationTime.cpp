@@ -1,3 +1,5 @@
+#include "AnimModelLods.h"
+#include "AnimBase.h"
 #include <windows.h>
 
 int _ftol2_sse();
@@ -46,30 +48,17 @@ public:
     virtual AnimTree* GetRootTree();
 };
 
-class AnimModelLods {
-public:
-    int pad0;
-    AnimModel* currentModel;
-};
 
-class AnimBase {
-public:
-    char pad0[0x14];
-    void* sceneInstance;
-    AnimModelLods* modelLods;
-    void* FindTreeNameForClip(void* clipName);
-    int GetAnimationTime(void* name);
-};
 
 // FUNCTION: 0x00A5F1E0
 int AnimBase::GetAnimationTime(void* name)
 {
     int result = 0;
-    AnimModel* model = modelLods->currentModel;
+    AnimModel* model = (AnimModel *)(modelLods->currentModel);
     if (model != 0) {
         AnimTree* tree = model->GetRootTree();
         if (tree != 0) {
-            void* clip = FindTreeNameForClip(name);
+            void* clip = FindTreeNameForClip((const ECBase::ECString *)(name));
             if (clip != 0) {
                 float t = tree->GetClipTime(clip, name);
                 float ms = (float)(t * 1000.0);

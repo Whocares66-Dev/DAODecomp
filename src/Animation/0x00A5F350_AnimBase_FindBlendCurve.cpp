@@ -1,9 +1,8 @@
-namespace std {
-template<class A, class B> struct pair { A first; B second; };
-template<class K, class V> struct map {
-    V* FindValueAddress(const K* key);
-};
-}
+#include <map>
+#include <utility>
+#include "AnimModelLods.h"
+#include "AnimBase.h"
+
 
 class AnimTbi {
 public:
@@ -64,34 +63,19 @@ public:
     virtual AnimModelSub* vf4C();
 };
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    AnimModel* field4;
-};
 
 class GdaTables {
 public:
     static void* GetAnimName(int id, void* out);
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    char pad1[0xF0 - 0x1C];
-    AnimTbi* transitionMap;
-
-    void* FindTreeNameForClip(void* clipName);
-    void* FindBlendCurve(int idA, int idB, void* treeA, void* treeB);
-};
 
 // FUNCTION: 0x00A5F350
 void* AnimBase::FindBlendCurve(int idA, int idB, void* treeA, void* treeB)
 {
     AnimBase* self = this;
     void* result = 0;
-    AnimModel* model = self->modelLods->field4;
+    AnimModel* model = (AnimModel *)(self->modelLods->currentModel);
     if (model != 0 && self->transitionMap != 0) {
         AnimModelSub* lod = model->vf4C();
         if (lod != 0) {
@@ -101,11 +85,11 @@ void* AnimBase::FindBlendCurve(int idA, int idB, void* treeA, void* treeB)
             if ((char)idA != 0 && okB != 0) {
                 void* tA = treeA;
                 if (treeA == 0) {
-                    tA = self->FindTreeNameForClip(clipA);
+                    tA = self->FindTreeNameForClip((const ECBase::ECString *)(clipA));
                 }
                 void* tB = treeB;
                 if (treeB == 0) {
-                    tB = self->FindTreeNameForClip(clipB);
+                    tB = self->FindTreeNameForClip((const ECBase::ECString *)(clipB));
                 }
                 if (tA != 0 && tB != 0) {
                     void* curveA = lod->vf5C(tA, clipA);

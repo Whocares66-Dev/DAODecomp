@@ -1,3 +1,4 @@
+#include "ECLog.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
@@ -5,20 +6,6 @@
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 
-class ECLog {
-public:
-    void OpenLogFile();
-    ECBase::ECString GetChannelName(int channel);
-    void WriteEntry(const wchar_t* srcFile, int line, short level, wchar_t* msg, bool flush);
-    char pad0[0x38];
-    ECFileAccess::FileAccess* file;
-    unsigned int entryCount;
-    unsigned int entryLimit;
-    char pad1[0x878 - 0x44];
-    bool enabled;
-    char pad2[0x87c - 0x879];
-    bool writeWide;
-};
 
 struct EntryPrefix {
     ECBase::ECString channel;

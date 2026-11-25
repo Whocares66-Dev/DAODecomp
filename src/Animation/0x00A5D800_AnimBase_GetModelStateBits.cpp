@@ -1,3 +1,4 @@
+#include "AnimModelLods.h"
 class ModelStateBits {
 public:
     virtual void unk00();
@@ -34,11 +35,6 @@ public:
     }
 };
 
-class AnimModelLods {
-public:
-    int pad0;
-    AnimModel* currentModel;
-};
 
 #include "AnimBase.h"
 
@@ -47,7 +43,7 @@ public:
 unsigned int AnimBase::GetModelStateBits()
 {
     unsigned int r = 0;
-    AnimModel* m = modelLods->currentModel;
+    AnimModel* m = (AnimModel *)(modelLods->currentModel);
     if (m) r = m->Bits(r);
     return r;
 }

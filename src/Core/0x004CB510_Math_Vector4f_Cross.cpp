@@ -1,14 +1,5 @@
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f* NormalizeW();
-    static Vector4f* __cdecl Cross(Vector4f* out, const Vector4f* a, const Vector4f* b);
-};
-}
+#include "Math/Vector4f.h"
+
 
 // FUNCTION: 0x004CB510
 Math::Vector4f* __cdecl Math::Vector4f::Cross(Vector4f* out, const Vector4f* a, const Vector4f* b) {

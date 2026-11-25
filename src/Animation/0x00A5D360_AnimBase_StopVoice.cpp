@@ -1,3 +1,6 @@
+#include "SoundEventInstance.h"
+#include "SoundEmitter.h"
+#include "AnimModelLods.h"
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> std::basic_string<wchar_t>::~basic_string();
@@ -6,15 +9,7 @@ template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(con
 
 extern wchar_t g_emptyString[];
 
-class SoundEventInstance {
-public:
-    ~SoundEventInstance();
-};
 
-class SoundEmitter {
-public:
-    ~SoundEmitter();
-};
 
 class FaceAnimPlayer {
 public:
@@ -65,11 +60,6 @@ public:
     virtual FaceChannel* GetChannel();
 };
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    ModelInstance* currentModel;
-};
 
 namespace FacialAnimation {
     class FacialAnimationManager {
@@ -95,7 +85,7 @@ namespace FacialAnimation {
 bool AnimBase::StopVoice(bool deleteEmitter, bool cancelFade)
 {
     bool result = true;
-    ModelInstance* m = modelLods->currentModel;
+    ModelInstance* m = (ModelInstance *)(modelLods->currentModel);
     if (m != 0) {
         FaceChannel* c = m->GetChannel();
         if (c != 0) {

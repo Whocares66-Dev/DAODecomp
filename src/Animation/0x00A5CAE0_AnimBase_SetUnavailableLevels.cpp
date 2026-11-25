@@ -1,7 +1,4 @@
-class AnimModelLods {
-public:
-    void ReleaseCurrentLodsInMask(unsigned int levelMask);
-};
+#include "AnimModelLods.h"
 
 #include "AnimBase.h"
 

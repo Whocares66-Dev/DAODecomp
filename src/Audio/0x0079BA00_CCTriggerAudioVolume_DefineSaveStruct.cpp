@@ -1,18 +1,7 @@
+#include "Gff4/Template.h"
 #include "CCSoundObject.h"
 #include "CCTriggerAudioVolume.h"
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
 
-class Template {
-public:
-    void AddField(unsigned int id, FieldType typeWord);
-};
-}
 
 
 

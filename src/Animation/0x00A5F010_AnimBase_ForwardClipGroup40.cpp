@@ -1,3 +1,5 @@
+#include "AnimModelLods.h"
+#include "AnimBase.h"
 class AnimModel {
 public:
     virtual void vf00();
@@ -22,11 +24,6 @@ public:
     virtual void* vf4C();
 };
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    AnimModel* currentModel;
-};
 
 namespace Core {
     class Vector {
@@ -35,25 +32,17 @@ namespace Core {
     };
 }
 
-class AnimBase {
-public:
-    char pad0[0x14];
-    void* sceneInstance;
-    AnimModelLods* modelLods;
-    bool ForwardClipGroup40(void* clips, float a, float b);
-    void* FindTreeNameForClip(void* clipName);
-};
 
 // FUNCTION: 0x00A5F010
 bool AnimBase::ForwardClipGroup40(void* clips, float a, float b)
 {
     bool result = false;
-    AnimModel* model = modelLods->currentModel;
+    AnimModel* model = (AnimModel *)(modelLods->currentModel);
     if (model != 0) {
         AnimModel* m2 = (AnimModel*)model->vf4C();
         if (m2 != 0) {
             void* tree = ((Core::Vector*)clips)->VectorAtOrEmpty(0);
-            tree = FindTreeNameForClip(tree);
+            tree = FindTreeNameForClip((const ECBase::ECString *)(tree));
             if (tree != 0) {
                 result = m2->vf40(tree, clips, a, b);
             }

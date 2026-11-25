@@ -1,24 +1,14 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-};
-}
+#include <string>
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
+
 
 #include "Stub.h"
 
 namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
 
 void __cdecl ConvertBoolToString(const unsigned char* value, void* outString);
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* GetTextInto(void* out);
-};
 }
 
 // FUNCTION: 0x0073B240

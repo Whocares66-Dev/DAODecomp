@@ -1,13 +1,10 @@
 // Supply the narrow-string constructor missing from the shared declaration.
 // Preserve the header's storage and existing members.
+#include "GuiFSCommand.h"
 #include <vector>
 #include "InputModes.h"  // verified class header (tools/adopt.py)
 
 
-class GuiFSCommand {
-public:
-    static void PushContext(int unused, const char* text);
-};
 
 extern std::vector<ECBase::ECString> g_guiContextStack;
 

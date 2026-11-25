@@ -1,3 +1,4 @@
+#include "GuiFSCommand.h"
 #include "InputModes.h"
 
 // The game's narrow-string constructor initializes a wstring in place.
@@ -11,10 +12,6 @@ public:
     ECBase::ECString* value() { return reinterpret_cast<ECBase::ECString*>(storage); }
 };
 
-class GuiFSCommand {
-public:
-    static void ActivateContext(int unused, const char* text);
-};
 
 // FUNCTION: 0x0051C000
 void GuiFSCommand::ActivateContext(int unused, const char* text)

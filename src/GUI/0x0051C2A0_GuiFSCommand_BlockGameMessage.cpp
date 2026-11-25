@@ -1,11 +1,8 @@
+#include "GuiFSCommand.h"
 #include "InputModeGroup.h"
 
 #include "InputModes.h"
 
-class GuiFSCommand {
-public:
-    static void BlockGameMessage(int unused, const char* text);
-};
 
 // FUNCTION: 0x0051C2A0
 void GuiFSCommand::BlockGameMessage(int unused, const char* text)

@@ -1,17 +1,6 @@
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-	unsigned size() const {
-		return first == 0 ? 0 : (unsigned)(last - first);
-	}
-	int pad0;
-	T* first;
-	T* last;
-	int pad1;
-	static T s_default;
-};
-}
+#include "VC8VectorAccess.h"
+#include "ECBase/ECDynArray.h"
+
 
 namespace Animation {
 class IModelAnimationTree {
@@ -71,7 +60,7 @@ float ModelAnimationTree::GetClipLength(void* node)
 	if (idx != -1) {
 		Entry* e;
 		if ((unsigned)idx < entries.size()) {
-			e = entries.first + idx;
+			e = VC8VectorFirst(entries) + idx;
 		} else {
 			e = &ECBase::ECDynArray<Entry>::s_default;
 		}

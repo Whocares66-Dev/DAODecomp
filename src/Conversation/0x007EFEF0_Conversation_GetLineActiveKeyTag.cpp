@@ -1,18 +1,12 @@
+#include "Conversation.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 extern unsigned short DAT_00adef14;
 
-class Conversation {
-public:
-    char pad0[0x20];
-    void * dlgData;
-    Gff4::StructReader * GetLine(void* out, unsigned int index);
-    void * GetLineActiveKeyTag(unsigned int line, unsigned int index);
-};
 
 // FUNCTION: 0x007EFEF0
-void * Conversation::GetLineActiveKeyTag(unsigned int line, unsigned int index)
+void* Conversation::GetLineActiveKeyTag(unsigned int line, unsigned int index)
 {
     void* defaultValue = &DAT_00adef14;
     int local40[4];
@@ -20,7 +14,7 @@ void * Conversation::GetLineActiveKeyTag(unsigned int line, unsigned int index)
     int local50[4];
     int local20[4];
     int local10[4];
-    Gff4::StructReader* reader = GetLine(local40, line);
+    Gff4::StructReader* reader = (Gff4::StructReader *)(GetLine(local40, line));
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local30))->FindFieldById(0x30d4);
     reader->ReadList(local50, field);
     // Expose the header method's hidden result buffer to retain its returned pointer.

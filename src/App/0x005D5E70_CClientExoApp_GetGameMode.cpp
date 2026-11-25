@@ -1,7 +1,4 @@
-class GameModeController {
-public:
-    int GetGameMode();
-};
+#include "GameModeController.h"
 
 #include "CClientExoApp.h"
 

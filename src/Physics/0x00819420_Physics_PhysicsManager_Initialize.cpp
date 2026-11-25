@@ -1,3 +1,4 @@
+#include "Physics/PhysicsAllocator.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -5,17 +6,6 @@
 #include <PhysXLoader.h>
 #include <NxCooking.h>
 namespace Physics {
-class PhysicsAllocator : public NxUserAllocator {
-public:
-    virtual void* mallocDEBUG(size_t, const char*, int);
-    virtual void* mallocDEBUG(size_t, const char*, int, const char*, NxMemoryType);
-    virtual void* malloc(size_t);
-    virtual void* malloc(size_t, NxMemoryType);
-    virtual void* realloc(void*, size_t);
-    virtual void free(void*);
-    static PhysicsAllocator* Get();
-};
-inline PhysicsAllocator* PhysicsAllocator::Get() { static PhysicsAllocator s_instance; return &s_instance; }
 class ErrorStream : public NxUserOutputStream {
 public:
     virtual void reportError(NxErrorCode, const char*, const char*, int);
@@ -77,4 +67,5 @@ bool Physics::PhysicsManager::Initialize(bool arg1, bool arg2)
     return false;
 }
 
-
+// The out-of-line copy of the inline PhysicsAllocator::Get, emitted for Initialize's second call.
+// FUNCTION: 0x008192E0 Physics::PhysicsAllocator::Get

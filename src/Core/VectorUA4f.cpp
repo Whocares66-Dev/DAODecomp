@@ -1,15 +1,7 @@
+#include "Math/Vector4f.h"
 #include "../../include/Math/VectorUA4f.h"
 
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f* NormalizeW();
-};
-}
+
 
 // From src/Core/0x004621A0_Math_VectorUA4f_VectorUA4f.cpp
 // FUNCTION: 0x004621A0

@@ -1,3 +1,4 @@
+#include "GuiFSCommand.h"
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 // CRules.h embeds a partial declaration of the table interface.
 #include "CRules.h"  // verified class header (tools/adopt.py)
@@ -18,10 +19,6 @@ public:
     void SetFSCommandReturnValue(int value);
 };
 
-class GuiFSCommand {
-public:
-    static void GetNum2DARows(GuiMovie* movie, const char* name);
-};
 
 // FUNCTION: 0x0051C4B0
 void GuiFSCommand::GetNum2DARows(GuiMovie* movie, const char* name)

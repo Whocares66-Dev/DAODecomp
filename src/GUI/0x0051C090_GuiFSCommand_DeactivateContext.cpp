@@ -1,10 +1,7 @@
 // Declare the narrow-string constructor used by the GUI context commands.
+#include "GuiFSCommand.h"
 #include "InputModes.h"
 
-class GuiFSCommand {
-public:
-    static void DeactivateContext(int unused, const char* name);
-};
 
 // FUNCTION: 0x0051C090
 void GuiFSCommand::DeactivateContext(int unused, const char* name)

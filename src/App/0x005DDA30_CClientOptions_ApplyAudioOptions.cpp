@@ -1,3 +1,5 @@
+#include "SoundManager.h"
+#include "CClientOptions.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 // Candidate for 0x005DDA30 CClientOptions::ApplyAudioOptions.
@@ -8,11 +10,6 @@
 
 #include "Stub.h"
 
-class SoundManager {
-public:
-    static void* Get();
-    void ApplyVolumeOptions(void* settings);
-};
 
 class GraphicsSub {
 public:
@@ -25,17 +22,6 @@ public:
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-class CClientOptions : public SmartData::SmartObject {
-public:
-    CClientOptions(const CClientOptions& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~CClientOptions();
-    void ApplyAudioOptions();
-    char pad1[0x940 - 0x58];
-};
 
 struct AudioBlock {
     unsigned char a;
@@ -66,5 +52,5 @@ void CClientOptions::ApplyAudioOptions()
     if (g_graphics->GetMoviePlayer() != 0) {
         ((GraphicsSub*)g_graphics->GetMoviePlayer())->Apply(enabled);
     }
-    ((SoundManager*)SoundManager::Get())->ApplyVolumeOptions(&blk);
+    ((SoundManager*)SoundManager::Get())->ApplyVolumeOptions((const SoundOptions *)(&blk));
 }
