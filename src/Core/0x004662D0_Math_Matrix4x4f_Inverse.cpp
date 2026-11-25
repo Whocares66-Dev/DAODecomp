@@ -1,7 +1,7 @@
 #include "../../include/Math/Matrix4x4f.h"
 
 // FUNCTION: 0x004662D0
-void __stdcall Math::Matrix4x4f::Inverse(float* out, float* in)
+void Math::Matrix4x4f::Inverse(float* out, float* in)
 {
 
 float fVar2;

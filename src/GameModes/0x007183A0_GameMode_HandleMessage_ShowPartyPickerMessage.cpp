@@ -13,10 +13,7 @@ public:
     void SetGameMode(int mode, int a, int b);
 };
 
-class GameMode {
-public:
-    bool HandleMessage_ShowPartyPickerMessage(void* message);
-};
+#include "GameMode.h"
 
 // FUNCTION: 0x007183A0
 bool GameMode::HandleMessage_ShowPartyPickerMessage(void* message)

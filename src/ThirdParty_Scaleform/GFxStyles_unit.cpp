@@ -110,6 +110,7 @@ GFxResourceWeakLib *libArg,
 GFxGradientParams *paramsArg,
 GFxImageCreator *imageCreatorArg,
 GFxRenderConfig* rconfigArg,
+GFxLog* logArg,
 bool threadedLoadingArg)
 {
 
@@ -123,7 +124,7 @@ bool threadedLoadingArg)
         GPtr<GImage> imageVar = *CreateGradientImage(paramsArg);
         if (imageVar)
         {
-            GFxImageCreateInfo icreateInfoVar(imageVar, GFxResource::Use_Gradient, rconfigArg);
+            GFxImageCreateInfo icreateInfoVar(imageVar, GFxResource::Use_Gradient, rconfigArg, logArg);
             icreateInfoVar.ThreadedLoading = threadedLoadingArg;
             GPtr<GImageInfoBase> imageInfoVar;
 
@@ -197,7 +198,7 @@ class GFxGradientImageResourceCreator : public GFxResourceData::DataInterface
         bindDataArg->pResource = *gdVar->CreateImageResource(lsArg->GetLib(),
         lsArg->GetBindStates()->pGradientParams,
         lsArg->GetBindStates()->pImageCreator,
-        lsArg->GetRenderConfig(), lsArg->IsThreadedLoading());
+        lsArg->GetRenderConfig(), lsArg->GetLog(), lsArg->IsThreadedLoading());
         return bindDataArg->pResource ? 1 : 0;
     }
 };
@@ -820,7 +821,7 @@ const GRenderer::Matrix* s9gImgAdjustArg) const
 
             imageResVar = pGradientData->CreateImageResource(
             dcArg.pWeakLib, dcArg.pGradientParams, dcArg.pImageCreator,
-            dcArg.GetRenderConfig(),false);
+            dcArg.GetRenderConfig(),dcArg.pLog,false);
 
             if (imageResVar)
             {

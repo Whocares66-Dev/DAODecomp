@@ -64,7 +64,7 @@ class GASStringProto : public GASPrototype<GASStringObject>
     static GASString CreateStringFromCStr(GASStringContext* psc, const char* start, const char* end = 0);
 };
 
-class GASStringCtorFunction : public GASFunctionObject
+class GASStringCtorFunction : public GASCFunctionObject
 {
     static const GASNameFunction StaticFunctionTable[];
 

@@ -463,7 +463,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
 
     int GetLocalFrameTop() const { return (UInt)LocalFrames.size(); }
     void SetLocalFrameTop(UInt tArg) { GASSERT(tArg <= LocalFrames.size()); LocalFrames.resize(tArg); }
-    void AddFrameBarrier() { LocalFrames.push_back(0); }
+    void AddFrameBarrier();
 
     GASLocalFrame* GetTopLocalFrame (int off = 0) const;
     GASLocalFrame* CreateNewLocalFrame ();
@@ -497,10 +497,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
 
     GASValue PrimitiveToTempObject(int index);
 
-    inline void CallPush(const GASFunctionObject* funcObjArg)
-    {
-        CallStack.Push(GPtr<GASFunctionObject>(const_cast<GASFunctionObject*>(funcObjArg)));
-    }
+    void CallPush(const GASFunctionObject* funcObjArg);
     inline void CallPop()
     {
         GASSERT(CallStack.TopIndex() >= 0);

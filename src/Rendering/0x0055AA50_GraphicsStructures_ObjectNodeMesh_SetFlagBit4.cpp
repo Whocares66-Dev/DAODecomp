@@ -1,8 +1,6 @@
+#include "Graphics/IRenderableNode.h"
 namespace Graphics {
-class IRenderableNode {
-public:
-    void SyncUmbraProperties(unsigned int oldFlags);
-};
+
 }
 namespace GraphicsStructures {
 class ObjectNodeMesh {

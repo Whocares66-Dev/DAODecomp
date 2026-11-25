@@ -42,6 +42,7 @@ struct Vector : std::vector<Messages::Observer*> {
 // FUNCTION: 0x004C4E40
 Messages::Observable::~Observable()
 {
+    Core::Vector*& observers = (Core::Vector*&)this->observers;
     if (observers != 0) {
         unsigned int i = 0;
         Core::Vector* v;
@@ -60,7 +61,7 @@ Messages::Observable::~Observable()
 // FUNCTION: 0x004C4F10
 void Messages::Observable::RemoveObserver(void* observer)
 {
-    Core::Vector* v = this->observers;
+    Core::Vector* v = (Core::Vector*)this->observers;
     if (v != 0) {
         v->VectorRemoveValue<void*>(&observer);
     }
@@ -70,7 +71,8 @@ void Messages::Observable::RemoveObserver(void* observer)
 // FUNCTION: 0x004C4F30
 void Messages::Observable::NotifyObservers(void* arg)
 {
-    if (this->observers != 0) {
+    Core::Vector* observers = (Core::Vector*)this->observers;
+    if (observers != 0) {
         Core::Vector list(*observers);
         for (unsigned int i = 0; i != list.count(); ++i) {
             list.atOrDefault(i)->OnNotify(arg);
@@ -83,10 +85,11 @@ void Messages::Observable::NotifyObservers(void* arg)
 void Messages::Observable::AddObserver(void* observer)
 {
     if (observer != 0) {
-        if (this->observers == 0) {
-            this->observers = new Core::Vector(0);
+        Core::Vector*& observers = (Core::Vector*&)this->observers;
+        if (observers == 0) {
+            observers = new Core::Vector(0);
         }
-        Core::Vector* v = this->observers;
+        Core::Vector* v = (Core::Vector*)this->observers;
         if (v->VectorIndexOf<void*>(&observer) == -1) {
             v->push_back<void*>(&observer);
         }

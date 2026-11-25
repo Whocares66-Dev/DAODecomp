@@ -1,10 +1,3 @@
 #pragma once
-#include "GFxState.h"
-
-struct RenderCaps { int a, b, c, d; };
-#include "GRenderer.h"
-struct GRendererRefOps { void (__thiscall *AddRef)(GRenderer*); void (__fastcall *Release)(GRenderer*, int); };
-struct Cfg { volatile float b; Cfg() : b(1.0f) {} };
-struct Zero { GRenderer* p; Zero() : p(0) {} operator GRenderer*() const { return p; } GRenderer* operator->() const { return p; } Zero& operator=(GRenderer* v) { p=v; return *this; } };
-class GFxRenderConfig : public GFxState { public: GFxRenderConfig(); GFxRenderConfig(void* a, int b, int c); virtual ~GFxRenderConfig(); void SetRenderer(GRenderer* renderer); Zero renderer; Cfg cfg; void* unk1C; float unk20; int unk24, unk28; };
-
+// The one definition is gfx/GFxRenderConfig.h.
+#include "gfx/GFxRenderConfig.h"

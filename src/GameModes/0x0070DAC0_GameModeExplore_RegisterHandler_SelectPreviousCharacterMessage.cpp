@@ -10,10 +10,7 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class GameMode : public GameModeOverloads {
-public:
-    static Messages::ClassInfo* StaticClassInfo();
-};
+#include "GameMode.h"
 class GameModeExplore : public GameMode, public Messages::Observer {
 public:
     bool HandleMessage(const SelectPreviousCharacterMessage&);

@@ -101,7 +101,7 @@ void EffectsManager::RaiseApplyEffect(PointerParameter<SEffectsHolder> holderArg
     SEffectsHolder* holder = holderArg.value;
     if (effect != 0) {
         if (holder->notify) {
-            const int& abilityId = *reinterpret_cast<const int*>(effect->pad30 + 0x14);
+            const int& abilityId = effect->abilityId;
             if (abilityId > 500000 && abilityId < 500100) {
                 unsigned int hero = g_clientExoApp->GetParty()->GetHero();
                 if (holder->Get() == hero) {

@@ -1,10 +1,6 @@
 #include "ECBase/ECDynArray.h"
 
-
-class CGameEffect {
-public:
-    virtual ~CGameEffect();
-};
+#include "CGameEffect.h"
 
 class EffectList {
 public:

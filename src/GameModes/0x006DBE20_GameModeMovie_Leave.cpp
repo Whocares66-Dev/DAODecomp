@@ -15,10 +15,7 @@ namespace GameModeController {
 void RequestCameraReset();
 }
 
-class GameMode {
-public:
-    void Leave(int arg);
-};
+#include "GameMode.h"
 
 class GameModeMovie : public GameMode {
 public:

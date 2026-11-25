@@ -18,10 +18,7 @@ extern unsigned int DAT_00C1D264; // Messages::GameMessage type initialization g
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class GameMode : public GameModeMessageOverloads {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 class GameModeGUI : public GameMode, public GameModeGUIMessageOverloads {
 public:

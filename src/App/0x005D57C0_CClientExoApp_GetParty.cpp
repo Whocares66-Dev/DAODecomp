@@ -8,13 +8,8 @@ public:
     CCParty* unk58;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xD0];
-    CCPlayer* player;
+#include "CClientExoApp.h"
 
-    CCParty* GetParty();
-};
 
 // FUNCTION: 0x005D57C0
 CCParty* CClientExoApp::GetParty()

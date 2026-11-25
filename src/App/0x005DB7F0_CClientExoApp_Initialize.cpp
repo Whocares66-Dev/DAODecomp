@@ -16,13 +16,7 @@
 #undef Stub
 #include "CClientVirtualMachineCommands.h"
 #include "Messages/Observer.h"
-#define ECDynArray TlkDynArray
-#define Observer TlkObserver
-#define Stub TlkStub
 #include "CTlkTable.h"
-#undef Stub
-#undef Observer
-#undef ECDynArray
 #include "Pathfinding/World.h"
 // Stand-ins below declare only the layout and operations used by Initialize.
 namespace SmartData {
@@ -91,14 +85,6 @@ class AIMaster {
     public:
     char pad[0xa0];
     AIMaster();
-};
-class AddInsManager {
-    public:
-    void LoadAddInsXml(bool);
-};
-class EclipseGame {
-    public:
-    static AddInsManager* Get();
 };
 class ModuleResourceManager {
     public:
@@ -276,7 +262,7 @@ bool CClientExoApp::Initialize() {
         if (!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(), L".\\cexoapp.cpp",0x281,0x16,L"Initialize - Main AI");
         aiMaster = new AIMaster;
     }
-    if (EclipseGame::Get()) EclipseGame::Get()->LoadAddInsXml(false);
+    if (EclipseGame::Get()) ((AddInsManager*)EclipseGame::Get())->LoadAddInsXml(false);
     Stub::NoOp(8);
     if (!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(), L".\\cexoapp.cpp",0x2a1,0x16,L"Initialize - Scripting Engine");
     g_pVirtualMachine = new CVirtualMachine(L".ncs",L".nss",L".ndb");

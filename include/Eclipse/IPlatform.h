@@ -9,7 +9,7 @@ public:
     virtual bool IsWindowActive();
     virtual void CreateMainWindow();
     virtual bool DestroyMainWindow();
-    virtual void vf10();
+    virtual void* vf10();  // slot 4: the main window handle (HWND; CTlkTable::CreateGlobal passes it to SetWindowTextW)
     virtual void CreateSplashScreen();
     virtual bool PumpSplashScreenMessages();
     virtual void DestroySplashScreen();

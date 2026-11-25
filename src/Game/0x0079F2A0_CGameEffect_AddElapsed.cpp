@@ -1,10 +1,5 @@
-class CGameEffect {
-public:
-    int pad0[0x0b];
-    int duration;
-    int elapsed;
-    void AddElapsed(int delta);
-};
+
+#include "CGameEffect.h"
 
 // FUNCTION: 0x0079F2A0
 void CGameEffect::AddElapsed(int delta)

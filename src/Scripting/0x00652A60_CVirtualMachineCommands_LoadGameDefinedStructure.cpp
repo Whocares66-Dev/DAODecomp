@@ -31,12 +31,7 @@ extern CClientExoApp* g_clientExoApp;
 
 class CResGFF;
 
-class CGameEffect {
-public:
-    int pad0[0x7c / 4];
-    CGameEffect(int param_1);
-    void ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4::BlockRef* blockRef);
-};
+#include "CGameEffect.h"
 
 // Supplemental reader operation absent from the verified Command header.
 class CResGFF : public CResGFFBase {
@@ -44,7 +39,6 @@ public:
     int GetStruct(int* outStruct, unsigned int* structHandle, char* label);
     unsigned int ReadFieldDWORD(void* structRef, char* label, int* success, unsigned int defaultValue);
 };
-
 
 class CVirtualMachineCommands : public CVirtualMachineCmdImplementer {
 public:

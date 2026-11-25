@@ -91,13 +91,7 @@ __forceinline Renderer::FrameBufferResource* FindEffectResource(Renderer::FrameB
 {
     return effect->FindResource(&name);
 }
-class GameMode {
-public:
-    int pad0[0x58/4];
-    CameraRig* cameraRig;
-    int pad5C[(0x84-0x5c)/4];
-    void Update(float);
-};
+#include "GameMode.h"
 class GameModeDialog : public GameMode {
 public:
     int pad84[(0x16c-0x84)/4];

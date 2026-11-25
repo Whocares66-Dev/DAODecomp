@@ -6,13 +6,8 @@ public:
     void SetGameMode(int mode, int force, void* data);
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x114 / 4];
-    GameModeController* gameModeController;
+#include "CClientExoApp.h"
 
-    void SetGameMode(int mode, int force, void* data);
-};
 
 // FUNCTION: 0x005D5E90
 void CClientExoApp::SetGameMode(int mode, int force, void* data)

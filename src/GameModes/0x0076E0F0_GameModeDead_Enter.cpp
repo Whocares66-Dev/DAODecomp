@@ -133,12 +133,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameMode {
-public:
-    void Enter();
-    char pad0[0x58];
-    CameraRig* cameraRig;
-};
+#include "GameMode.h"
 
 struct GameModeName : ECBase::ECString {
     inline GameModeName(const wchar_t* s) : ECBase::ECString(s) {}

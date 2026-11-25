@@ -2,11 +2,9 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class GameMode {
-public:
-    char pad0[0x5c];
-    int modeNumber;
-};
+
+
+#include "GameMode.h"
 
 class GameModeController {
 public:

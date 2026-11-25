@@ -109,6 +109,7 @@ class GFxGradientData : public GRefCountBase<GFxGradientData>
     GFxGradientParams *pparams,
     GFxImageCreator *pimageCreator,
     GFxRenderConfig* prconfig,
+    GFxLog* plog,
     bool threadedLoading);
 };
 

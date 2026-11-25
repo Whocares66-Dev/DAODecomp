@@ -78,7 +78,7 @@ typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData:
 class CClientOptions {
 public:
     int pad0[0x78/4];
-    IdAttribute unk78;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> unk78;
 };
 extern CClientOptions* g_ClientOptions;
 

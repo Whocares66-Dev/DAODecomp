@@ -8,11 +8,8 @@ public:
     WorldMap* worldMap;
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    WorldMap* GetWorldMap();
-};
+#include "CClientExoApp.h"
+
 
 // FUNCTION: 0x005D57E0
 WorldMap* CClientExoApp::GetWorldMap()

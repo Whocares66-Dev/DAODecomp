@@ -41,10 +41,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameMode {
-public:
-    void Leave(int arg);
-};
+#include "GameMode.h"
 
 class GameModeDead : public GameMode {
 public:

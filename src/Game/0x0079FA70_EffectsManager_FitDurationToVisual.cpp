@@ -53,14 +53,7 @@ public:
     unsigned char immediate;
 };
 
-class CGameEffect {
-public:
-    int pad0[10];
-    int durationType;   // +0x28
-    int duration;       // +0x2c
-    int pad30[17];
-    unsigned int visualHandle; // +0x74
-};
+#include "CGameEffect.h"
 
 class EffectsManager {
 public:
@@ -76,7 +69,7 @@ public:
 // FUNCTION: 0x0079FA70
 void EffectsManager::FitDurationToVisual(EffectHolder* holder, CGameEffect* effect, bool flag)
 {
-    unsigned int id = effect->visualHandle;
+    unsigned int id = effect->vfxHandle;
     CCObject* obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0 && obj->vf2C() != 0) {
         CCVisualEffect* vis = obj->vf2C();

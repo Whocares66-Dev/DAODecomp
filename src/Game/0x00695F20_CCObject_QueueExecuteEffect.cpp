@@ -1,23 +1,8 @@
 // Candidate for 0x00695F20 CCObject::QueueExecuteEffect.
 
-class CDataArrays {
-public:
-    int pad[8];
-    CDataArrays();
-    void SetInteger(int key, int value);
-    void SetObject(int key, int value);
-};
-
 #include "Stub.h"
 
-class CGameEffect {
-public:
-    int pad0[0xA];
-    int durationType;     // +0x28
-    int pad1[5];
-    int creatorId;        // +0x40
-    int GetAnimationPriority();
-};
+#include "CGameEffect.h"
 
 class CCObject {
 public:

@@ -27,7 +27,7 @@ class GASPrototype : public BaseClass
         for(int i = 0; funcTable[i].Name; i++)
         {
             BaseClass::SetMemberRaw(psc, psc->CreateConstString(funcTable[i].Name),
-            GASFunctionRef (*new GASFunctionObject(psc, pprototype, funcTable[i].Function)),
+            GASFunctionRef (*new GASCFunctionObject(psc, pprototype, funcTable[i].Function)),
             GASPropFlags::PropFlag_DontEnum);
         }
     }
@@ -183,8 +183,7 @@ class GASSuperObject : public GASObject
     GASObjectInterface* RealThis;
     GASFunctionRef Constructor;
     public:
-    GASSuperObject(GASObject* superProtoArg, GASObjectInterface* _thisArg, const GASFunctionRef& ctorArg) :
-    SuperProto(superProtoArg), RealThis(_thisArg), Constructor(ctorArg) { pProto = superProtoArg; }
+    GASSuperObject(GASObject* superProtoArg, GASObjectInterface* _thisArg, const GASFunctionRef& ctorArg);
 
     virtual bool SetMember(GASEnvironment* envArg, const GASString& nameArg, const GASValue& valArg, const GASPropFlags& flagsArg = GASPropFlags())
     {
@@ -241,15 +240,7 @@ class GASSuperObject : public GASObject
         SuperProto = altProtoArg;
         pProto = SuperProto;
     }
-    void ResetAltProto()
-    {
-        if (SavedProto)
-        {
-            SuperProto = SavedProto;
-            SavedProto = NULL;
-            pProto = SuperProto;
-        }
-    }
+    void ResetAltProto();
     GASObject* GetSuperProto() { return SuperProto; }
 };
 

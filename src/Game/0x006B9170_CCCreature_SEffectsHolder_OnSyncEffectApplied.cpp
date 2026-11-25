@@ -5,11 +5,7 @@
 #define unk7B0 unk7B0; bool GetSyncTreeName(ECBase::ECString&); void ApplyAnimationTree(int, const ECBase::ECString&, bool); void SetControllerInteractionCount(unsigned char)
 #include "SyncAlign.h"
 #undef unk7B0
-#define SetInteger(a,b) SetInteger(a,b); void SetFlag(unsigned int, int)
-#define SetCreator(a) SetCreator(a); bool IsHolderCreator(CGameEffect*); int GetAnimationId(); int SyncPartner(CGameEffect*)
 #include "SEffectsHolder.h"
-#undef SetCreator
-#undef SetInteger
 
 
 class AnimBase {
@@ -33,7 +29,7 @@ public:
 void SEffectsHolder::SEffectsHolder_OnSyncEffectApplied(CGameEffect* effect)
 {
     SEffectsHolder* holder = this;
-    CDataArrays* arrays = &effect->arrays;
+    CDataArrays* arrays = &effect->engineParams;
     ObjectId id = { *reinterpret_cast<unsigned int*>((char*)effect + 0x40) };
     CCCreature* creature = g_clientExoApp->GetCreatureById(id);
     ECBase::ECString name("");
@@ -60,7 +56,7 @@ void SEffectsHolder::SEffectsHolder_OnSyncEffectApplied(CGameEffect* effect)
     }
     else
     {
-        int isHolder = reinterpret_cast<CGameEffect*>(this)->IsHolderCreator(effect);
+        int isHolder = IsHolderCreator(effect);
         if (isHolder != 0)
         {
             SyncRecord* r = reinterpret_cast<SyncAlign*>((char*)holder + 0x6d4)->record;
@@ -69,11 +65,11 @@ void SEffectsHolder::SEffectsHolder_OnSyncEffectApplied(CGameEffect* effect)
             {
                 r->dwarfOffset = 1.0f;
             }
-            unsigned int partner = reinterpret_cast<CGameEffect*>(this)->SyncPartner(effect);
+            unsigned int partner = SyncPartner(effect);
             int row = *reinterpret_cast<int*>((char*)effect + 0x44);
             sync->SetDwarfOffsetFromTable(0x65, row, partner);
         }
-        int animId = effect->GetAnimationId();
+        int animId = effect->GetAnimation();
         CCCreature* owner = reinterpret_cast<CCCreature*>((char*)holder - 0x70);
         typedef void (__thiscall *PlayFn)(CCCreature*, int, float, float, unsigned char);
         reinterpret_cast<PlayFn>((*reinterpret_cast<void***>(owner))[44])(owner, animId, 1.0f, -2.0f, 1);

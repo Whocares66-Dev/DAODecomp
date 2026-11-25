@@ -11,13 +11,9 @@ public:
     void SetTextureQualitySources(int quality);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xc0];
-    ModuleResourceManager* moduleResourceManager;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 extern int g_resourceSourceSkipNames;
 
 // Word-aligned storage keeps VC8 from adding a second /GS cookie for the

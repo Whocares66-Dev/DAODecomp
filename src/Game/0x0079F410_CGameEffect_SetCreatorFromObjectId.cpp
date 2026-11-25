@@ -15,11 +15,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CGameEffect {
-public:
-    void SetCreator(int id);
-    static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId);
-};
+#include "CGameEffect.h"
 
 // FUNCTION: 0x0079F410
 void __cdecl CGameEffect::SetCreatorFromObjectId(CGameEffect* effect, int creatorId)

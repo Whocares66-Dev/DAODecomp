@@ -1,16 +1,5 @@
 #include "../../include/Messages/Private/MemberFunctionMessageHandler.h"
-// CTlkTable.h still declares its own message hierarchy and registry: keep them apart from the real ones.
-#pragma push_macro("GameMessage")
-#pragma push_macro("Message")
-#undef GameMessage
-#undef Message
-#define Messages CTlkTableMessages
-#define MessageRegistry CTlkTableLegacyRegistry
-#include <CTlkTable.h>
-#undef MessageRegistry
-#undef Messages
-#pragma pop_macro("Message")
-#pragma pop_macro("GameMessage")
+#include "../../include/CTlkTable.h"
 
 namespace Messages {
 namespace Private {

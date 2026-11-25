@@ -12,12 +12,7 @@ __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& na
 }
 
 
-class GameMode {
-public:
-    virtual void Leave(int arg);
-    int pad0[0x5c / 4];
-    int modeNumber;
-};
+#include "GameMode.h"
 
 class Camera {
 public:

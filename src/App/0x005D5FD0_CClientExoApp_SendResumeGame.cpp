@@ -7,15 +7,9 @@ bool Send(void* msg, void* proxy);
 
 class SaveLoadProxy;
 
-class CClientExoApp {
-public:
-    char pad0[0x150];
-    SaveLoadProxy* saveLoadProxy;
-    char pad1[0x204 - 0x154];
-    int unk204;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

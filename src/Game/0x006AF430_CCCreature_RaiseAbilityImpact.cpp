@@ -129,7 +129,7 @@ void CCCreature::RaiseAbilityImpact(CScriptEvent* param_1)
                 r = 1;
             ev->SetInteger(3, r);
         }
-        ev->SetVector(0, (void*)(rec + 4));
+        ev->SetVector(0, (Math::Vector4f*)(rec + 4));
         {
             EventNameTemporary tmp(L"ability_core");
             ev->name2c = tmp.get();

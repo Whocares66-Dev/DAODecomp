@@ -5,16 +5,12 @@
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-class CGameEffect {
-public:
-    virtual void Release(int);
-};
+#include "CGameEffect.h"
 
 class ScriptVariableTable {
 public:
     CGameEffect* ForScript_GetLocalEffect(ScriptVariableKey* key);
 };
-
 
 class CClientExoApp {
 public:
@@ -59,6 +55,6 @@ int ScriptCommand::GETLOCALEFFECT(int, int)
     if (g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)b) == 0)
         return -638;
     if (b != 0)
-        b->Release(1);
+        delete b;
     return 0;
 }

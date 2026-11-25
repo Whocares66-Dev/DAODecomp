@@ -101,11 +101,7 @@ public:
 
 extern ClientExoApp* g_clientExoApp;
 
-class GameMode {
-public:
-    virtual void UpdateInputContext();
-    virtual ~GameMode();
-};
+#include "GameMode.h"
 
 // FUNCTION: 0x00694730
 void GameMode::UpdateInputContext()

@@ -1,12 +1,9 @@
 // Candidate for 0x00402060 EclipseGame::InitializeGUISounds. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CClientExoApp {
-public:
-    bool InitializeGUISounds();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class EclipseGame {
 public:

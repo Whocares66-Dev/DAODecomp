@@ -1,17 +1,7 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CGameEffect {
-public:
-    virtual ~CGameEffect();
-    int pad4[12];
-    int animation;   // +0x34
-    int pad38;
-    int flags;       // +0x3c
-    int pad40;
-    int abilityId;   // +0x44
-    void SetCreator(int id);
-};
+#include "CGameEffect.h"
 
 class ScriptCommand {
 public:

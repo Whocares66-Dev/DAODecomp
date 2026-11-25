@@ -30,7 +30,7 @@ public:
     void GetListenerPosition(Vec4f* out);
 };
 
-namespace std { template<class T> class vector { public: int unk0; T* first; T* last; T* end; }; }
+#include <vector>
 template<class T> struct StackReference { const T& value; };
 template<class T> __forceinline StackReference<T> MakeStackReference(const T& v) { StackReference<T> r = { v }; return r; }
 namespace Core { template<class T> bool __fastcall VectorContains(const std::vector<T>& values, StackReference<T> key); }

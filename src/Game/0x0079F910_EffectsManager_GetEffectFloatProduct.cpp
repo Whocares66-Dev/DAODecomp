@@ -1,7 +1,7 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class EffectList;
-class CDataArrays { public: float GetFloat(unsigned int index); };
-class CGameEffect { public: char pad0[0x54]; CDataArrays data; };
+#include "CGameEffect.h"
+
 class EffectMatcher {
 public:
     typedef bool (__stdcall *Fn)(CGameEffect*, int);
@@ -68,7 +68,7 @@ float __stdcall EffectsManager::GetEffectFloatProduct(EffectHolder* holder, int 
         unsigned int i = 0;
         while (i < (found.first == 0 ? 0 : (unsigned int)(found.last - found.first))) {
             CGameEffect* effect = *found.AtPtr(i);
-            initial = effect->data.GetFloat(1) * initial;
+            initial = effect->engineParams.GetFloat(1) * initial;
             ++i;
         }
     }

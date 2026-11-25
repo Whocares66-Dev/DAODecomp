@@ -77,8 +77,6 @@ public:
     float GetModifier(int id);
 };
 
-
-
 class CClientAIMaster {
 public:
     char pad0[0x6c];
@@ -90,26 +88,19 @@ public:
     int AddCommand(int a, int b, int c);
 };
 
-
 class CScriptEvent {
 public:
     CScriptEvent(const CScriptEvent& other);
     int pad[0x50 / 4];
 };
 
-class CGameEffect {
-public:
-    CGameEffect(const CGameEffect& other);
-    int pad[0x7c / 4];
-};
-
+#include "CGameEffect.h"
 
 class CAIMaster {
 public:
     char pad0[0x6c];
     CSCommandHandler* commandHandler;
 };
-
 
 // From src/Scripting/0x006D2790_CClientVirtualMachineCommands_ExecuteCommand.cpp
 // FUNCTION: 0x006D2790

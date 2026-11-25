@@ -2,18 +2,8 @@
 #include <xmmintrin.h>
 #include "SyncAlign.h"  // verified class header (tools/adopt.py)
 
-class CGameEffect {
-public:
-    bool IsHolderCreator(CGameEffect* effect);
-    int SyncPartner(CGameEffect* effect);
-};
-
-class CDataArrays {
-public:
-    Vector3* GetVector(unsigned int index);
-    int GetInteger(unsigned int index);
-    float GetFloat(unsigned int index);
-};
+#include "CGameEffect.h"
+#include "SEffectsHolder.h"
 
 class CSSubActionHandler {
 public:
@@ -54,8 +44,8 @@ void __cdecl CSSubActionHandler::SyncEffectPlacement(CSSubActionHandler* self, v
     a.zf = 0.0f;
     a.zeroB = 0;
     a.pad34 = 0;
-    a.holder = ((CGameEffect*)((char*)self + 0x70))->IsHolderCreator((CGameEffect*)p3);
-    int partner = ((CGameEffect*)((char*)self + 0x70))->SyncPartner((CGameEffect*)p3);
+    a.holder = ((SEffectsHolder*)((char*)self + 0x70))->IsHolderCreator((CGameEffect*)p3);
+    int partner = ((SEffectsHolder*)((char*)self + 0x70))->SyncPartner((CGameEffect*)p3);
     a.partner = partner;
     a.rowId = *(int*)((char*)p3 + 0x44);
     a.tableId = 0x65;

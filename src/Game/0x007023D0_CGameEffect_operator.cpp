@@ -1,37 +1,6 @@
-class CDataArrays {
-public:
-    void* integers;
-    void* floats;
-    void* flags;
-    void* objects;
-    void* strings;
-    void* vectors;
-    void* quaternions;
-};
 
-class CGameEffect : public CDataArrays {
-public:
-    virtual ~CGameEffect();
-    int id;
-    int effectType;
-    int durationType;
-    int duration;
-    int elapsed;
-    int animation;
-    int animationPriority;
-    int flags;
-    int creatorId;
-    int abilityId;
-    int invalid;
-    int syncState;
-    unsigned char started;
-    int pad54;
-    CDataArrays engineParams;
-    int vfxHandle;
-    int aoeObjectId;
 
-    void* operator=(const void* source);
-};
+#include "CGameEffect.h"
 
 // FUNCTION: 0x007023D0
 void* CGameEffect::operator=(const void* source)

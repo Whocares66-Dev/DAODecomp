@@ -150,7 +150,7 @@ class GASNumberProto : public GASPrototype<GASNumberObject>
     GASNumberProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor);
 };
 
-class GASNumberCtorFunction : public GASFunctionObject
+class GASNumberCtorFunction : public GASCFunctionObject
 {
     public:
     GASNumberCtorFunction (GASStringContext *psc);

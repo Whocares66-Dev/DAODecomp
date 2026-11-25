@@ -1,9 +1,5 @@
-class CGameEffect {
-public:
-    int pad0[0x12];
-    int invalidWord48;
-    void SetInvalidWord(int param_1);
-};
+
+#include "CGameEffect.h"
 
 struct EffectHolder {
     void** vtbl;
@@ -21,7 +17,7 @@ public:
 int EffectsManager::EndEffect(void* holder, void* effect)
 {
     CGameEffect* fx = (CGameEffect*)effect;
-    if (fx != 0 && fx->invalidWord48 == 0) {
+    if (fx != 0 && fx->invalid == 0) {
         fx->SetInvalidWord(1);
         int r = RemoveEffect(holder, effect);
         if (r == 1) {

@@ -1,3 +1,4 @@
+#include "Graphics/IRenderableNode.h"
 #include <xmmintrin.h>
 #include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 // Keep the dependency declarations from the verified headers distinct.
@@ -12,7 +13,7 @@ struct __declspec(align(16)) BoundsStorage {
 };
 class Transformable { public: void TransformPositionInPlace(float*); };
 namespace Graphics {
-class IRenderableNode { public: virtual void vf0(); virtual void vf4(); virtual float* GetWorldMatrix(); };
+
 }
 namespace GraphicsStructures {
 class ObjectNodeMesh : public ObjectNode {

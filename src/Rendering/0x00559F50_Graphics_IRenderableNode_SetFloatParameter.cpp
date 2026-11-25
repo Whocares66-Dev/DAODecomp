@@ -1,13 +1,11 @@
+#include "Graphics/IRenderableNode.h"
 namespace Graphics {
 class MaterialObjectInstance {
 public:
     void SetFloatParameter(void* name, float* value, bool flag);
 };
 
-class IRenderableNode {
-public:
-    unsigned char SetFloatParameter(void* name, float value);
-};
+
 }
 
 // FUNCTION: 0x00559F50

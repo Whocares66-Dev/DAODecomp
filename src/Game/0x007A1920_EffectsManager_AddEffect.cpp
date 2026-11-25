@@ -11,14 +11,7 @@ public:
 };
 }
 
-class CGameEffect {
-public:
-    int pad0[0x28 / 4];
-    int unk28;
-    int pad1[(0x48 - 0x2c) / 4];
-    int unk48;
-    void SetInvalidWord(int param_1);
-};
+#include "CGameEffect.h"
 
 class EffectList;
 
@@ -58,10 +51,10 @@ int EffectsManager::AddEffect(EffectHolder* holder, CGameEffect** effectRef)
     EffectList* list;
     int flag;
     if (*effectRef != 0) {
-        flag = (*effectRef)->unk48;
+        flag = (*effectRef)->invalid;
         list = holder->GetEffectList();
         if (list != 0) {
-            int type = (*effectRef)->unk28;
+            int type = (*effectRef)->durationType;
             if (type == 6) {
                 std::vector<void*> matches(0);
                 list->CollectMatchingEffects(&matches, 0, 0, -1, 0, -1, 6);

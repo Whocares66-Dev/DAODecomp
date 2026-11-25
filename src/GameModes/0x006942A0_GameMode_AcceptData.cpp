@@ -3,10 +3,7 @@ public:
     virtual void Accept();
 };
 
-class GameMode {
-public:
-    virtual bool AcceptData(void* data);
-};
+#include "GameMode.h"
 
 // FUNCTION: 0x006942A0
 bool GameMode::AcceptData(void* data)

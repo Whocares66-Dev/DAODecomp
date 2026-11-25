@@ -12,10 +12,7 @@ __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& na
 
 
 
-class GameMode {
-public:
-    void Leave(int arg);
-};
+#include "GameMode.h"
 
 class GameModeFixed : public GameMode {
 public:

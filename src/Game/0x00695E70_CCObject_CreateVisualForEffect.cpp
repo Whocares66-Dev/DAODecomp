@@ -8,12 +8,8 @@ public:
     ScopedVisualEffectParams() { f0 = 0; owner = -1; scale = 1.0f; tint = 0; }
     ~ScopedVisualEffectParams() { ((Stub*)this)->FreeBuffer_0xC(); }
 };
-class CGameEffect {
-public:
-    char pad0[0x74];
-    int field74;
-    void GetVisualParams(CGameEffect* effect, VisualEffectParams* params, int* out);
-};
+#include "CGameEffect.h"
+#include "CGameObject.h"
 
 class CCObject {
 public:
@@ -124,8 +120,8 @@ void* CCObject::CreateVisualForEffect(void* effect)
     ScopedVisualEffectParams p;
     CGameEffect* e = (CGameEffect*)effect;
     int out;
-    ((CGameEffect*)this)->GetVisualParams(e, &p, &out);
-    int h = e->field74;
+    reinterpret_cast<CGameObject*>(this)->GetVisualParams(e, &p, &out);
+    int h = e->vfxHandle;
     return (void*)CreateVisual(&p, h, out, 0, 0);
 }
 

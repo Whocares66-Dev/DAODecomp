@@ -33,7 +33,7 @@ class GASStageProto : public GASPrototype<GASStageObject>
     static void GlobalCtor(const GASFnCall& fn);
 };
 
-class GASStageCtorFunction : public GASFunctionObject
+class GASStageCtorFunction : public GASCFunctionObject
 {
     GWeakPtr<GFxMovieRoot> MovieRoot;
     public:

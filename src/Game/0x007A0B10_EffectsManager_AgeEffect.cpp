@@ -12,26 +12,7 @@ extern CClientOptions* g_ClientOptions;
 
 #include "Stub.h"
 
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-};
-
-class CGameEffect {
-public:
-    void AddElapsed(int delta);
-    int pad0[0x24 / 4];
-    int effectType;      // 0x24
-    int durationType;    // 0x28
-    int duration;        // 0x2c
-    int elapsed;         // 0x30
-    int pad1[(0x48 - 0x34) / 4];
-    int invalid;         // 0x48
-    int pad2[(0x50 - 0x4c) / 4];
-    unsigned char started; // 0x50
-    unsigned char pad3[3];
-    CDataArrays engineParams; // 0x54
-};
+#include "CGameEffect.h"
 
 class EffectsManager {
 public:
