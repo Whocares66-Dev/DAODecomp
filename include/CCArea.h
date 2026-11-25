@@ -215,7 +215,7 @@ public:
     SmartData::Attribute<float> minimapWidth;  // +0x54C
     SmartData::Attribute<float> minimapHeight;  // +0x55C
     unsigned char unk56C[0x8];
-    int minimapScale;  // +0x574
+    float minimapScale;  // +0x574: a float (HandleMessage_OnMinimapScaleChangedMessage fstp at 0x0067A379, ClampToMapRadius fmul at 0x0060BE86)
     float mapPixelsX;  // +0x578
     float mapPixelsY;  // +0x57C
     int unk580;

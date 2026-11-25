@@ -25,8 +25,10 @@ public:
     // virtual ~GUIJournal();  // override slot 0 of the table at +32, 0x00708070 (not declared: secondary table)
     GUIJournal(const GUIJournal& other);  // 0x007080F0
     GUIJournal();  // 0x007083F0
-    void GoToCodex(void* codex);  // 0x00707E30
-    void GoToJournalPRCTab(void* contentId);  // 0x00707EA0
+    // the argument goes straight to a120's (Attribute<ECString>, +0x120) slot 21 setter (push at 0x00707E6F)
+    void GoToCodex(const ECBase::ECString& codex);  // 0x00707E30
+    // the argument goes on to a258's (Attribute<ECString>, +0x258) slot 21 setter (tail jump at 0x00707F05)
+    void GoToJournalPRCTab(const ECBase::ECString& contentId);  // 0x00707EA0
     void GoToQuest(void* quest, void* completed);  // 0x00707DB0
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a0c0;  // +0xC0

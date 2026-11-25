@@ -1,39 +1,9 @@
+#include "GameModeGUI.h"
+#include "GameModeCharGen.h"
+#include "GameModeController.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "SaveGame.h"
-
-
-class GameModeGUI {
-public:
-    void SetFinished();
-};
-
-class GameModeCharGen {
-public:
-    void RefreshPaperdoll();
-    void SetFinished();
-};
-
-class GameModeTable {
-public:
-    char pad0[0xc];
-    GameModeGUI* gui3;
-    char pad1[0x2c - 0x10];
-    GameModeCharGen* mode11;
-};
-
-class GameModeController {
-public:
-    char pad0[0x58];
-    GameModeTable* modes;
-    char pad1[0x78 - 0x5c];
-    int currentMode;
-};
-
 #include "CClientExoApp.h"
-
-
-
-
 
 // FUNCTION: 0x0060B200
 void GUI::DragonAgeGUISystem::FinishFullScreenGUIForMode()
@@ -41,14 +11,14 @@ void GUI::DragonAgeGUISystem::FinishFullScreenGUIForMode()
     GameModeController* gmc = g_clientExoApp->gameModeController;
     switch (gmc->currentMode) {
     case 3: {
-        GameModeGUI* gui = gmc->modes->gui3;
+        GameModeGUI* gui = static_cast<GameModeGUI*>(gmc->modes[3]);
         if (gui != 0) {
             gui->SetFinished();
         }
         break;
     }
     case 0xb: {
-        GameModeCharGen* cg = gmc->modes->mode11;
+        GameModeCharGen* cg = static_cast<GameModeCharGen*>(gmc->modes[0xb]);
         if (cg != 0) {
             SaveGame* sg = g_clientExoApp->saveGame;
             if (sg != 0 && sg->CreateCharacterFolder()) {

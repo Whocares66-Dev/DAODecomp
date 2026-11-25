@@ -1,37 +1,9 @@
+#include "GameModeGUI.h"
+#include "GameModeController.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/ShowDialogBoxMessage.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-
-
-bool Send(Message* message, void* receiver);
-}
-
-namespace GUI {
-
-}
-
-class GameModeGUI {
-public:
-    void SetScreen(int screenId);
-};
-
-struct GameModeTable {
-    GameModeGUI* modes[8];
-};
-
-class GameModeController {
-public:
-    char pad0[0x58];
-    GameModeTable* modeTable;
-    char pad1[0x78 - 0x5c];
-    int currentMode;
-};
-
 #include "CClientExoApp.h"
-
-
-
-
+#include "MessageRegistry.h"
 
 // FUNCTION: 0x0060BA80
 bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
@@ -47,7 +19,7 @@ bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
         if (mode != 3 && mode != 8 && mode != 0xb && mode != 2) {
             g_clientExoApp->SetGameMode(3, 0, 0);
             gmc = g_clientExoApp->gameModeController;
-            gm = gmc->modeTable->modes[3];
+            gm = static_cast<GameModeGUI*>(gmc->modes[3]);
             if (gm)
                 gm->SetScreen(0x1e);
         }
