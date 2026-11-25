@@ -1,9 +1,7 @@
 // Candidate for 0x0068CC30 GameModeDialog::IsParticipant. Check: python tools/daocheck.py <this file>
 
-class Conversation {
-public:
-    bool HasParticipant(unsigned int objectId);
-};
+#include "Conversation.h"
+
 
 class CutscenePlayer {
 public:
