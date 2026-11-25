@@ -23,5 +23,7 @@ class VfxManager {
 public:
     static VfxManager* Get();
     void LoadAndPlace(unsigned int* holder, void* descriptor, int crustTarget, float size);
+    int Place(void* request, int a, int b, int c, int d, int e);  // 0x0079EDC0 (CCArea::CreateVisual 0x0067C0B9: six stack arguments, ecx = Get())
+    void DestroyAllEffects();  // 0x0079E0B0 (GameModeLoading::ResetWorldForLoad 0x006C5E7F: no arguments, ecx = Get())
 };
 
