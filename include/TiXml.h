@@ -11,8 +11,8 @@ class TiXmlElement;
 class TiXmlNode {
 public:
     virtual ~TiXmlNode();
-    virtual void vf04();
-    virtual void vf08();
+    virtual void Print();  // slot 1 (exe library name)
+    virtual void Parse();  // slot 2 (exe library name)
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
