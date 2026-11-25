@@ -7,13 +7,7 @@ unsigned int GetCurrentThreadId();
 
 extern unsigned int g_renderThreadId;
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {

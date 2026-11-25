@@ -1,13 +1,7 @@
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -40,7 +34,7 @@ public:
 }
 
 // FUNCTION: 0x00A230E0
-void Renderer::ThreadedGraphicsDriver::SetSamplerState(unsigned int sampler, unsigned int state, unsigned int value)
+void ::Renderer::ThreadedGraphicsDriver::SetSamplerState(unsigned int sampler, unsigned int state, unsigned int value)
 {
     GraphicsCommandRing* r = commandRing;
     r->freeBytes = r->freeBytes - 12;

@@ -5,13 +5,7 @@ namespace GraphicsStructures {
 void * __cdecl CreateTriangleMeshPrimitive(int primitiveType, void * points, void * colours, int physics);
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void * CreateDebugMesh(void * points);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527ED0
 void * Eclipse::IGraphicsInternal::CreateDebugMesh(void * points)
 {

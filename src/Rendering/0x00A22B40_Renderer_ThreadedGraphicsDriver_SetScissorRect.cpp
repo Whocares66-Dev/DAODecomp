@@ -1,13 +1,7 @@
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -44,9 +38,9 @@ public:
 }
 
 // FUNCTION: 0x00A22B40
-void Renderer::ThreadedGraphicsDriver::SetScissorRect(const int* rect)
+void ::Renderer::ThreadedGraphicsDriver::SetScissorRect(const int* rect)
 {
-    Renderer::GraphicsCommandRing* ring = commandRing;
+    ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 0x14;
     if (!(ring->freeBytes > 0)) {
         g_graphics->WaitForRenderThread();

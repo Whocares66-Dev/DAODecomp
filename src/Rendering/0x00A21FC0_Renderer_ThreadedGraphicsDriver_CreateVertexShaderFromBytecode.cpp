@@ -59,7 +59,7 @@ public:
 }
 
 // FUNCTION: 0x00A21FC0
-void* Renderer::ThreadedGraphicsDriver::CreateVertexShaderFromBytecode(void* bytecode)
+void* ::Renderer::ThreadedGraphicsDriver::CreateVertexShaderFromBytecode(void* bytecode)
 {
     return ((WrappedDriver*)wrappedDriver)->CreateVertexShaderFromBytecode(bytecode);
 }

@@ -11,18 +11,9 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    char pad0[0x5C];
-    Renderer::PresentTarget* presentTarget;
-
-    void PresentRect(void* a, void* b, void* c, void* d, void* e);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527E90
 void Eclipse::IGraphicsInternal::PresentRect(void* a, void* b, void* c, void* d, void* e)
 {
-    presentTarget->Slot6(a, b, c, d, e);
+    ((Renderer::PresentTarget*)renderer)->Slot6(a, b, c, d, e);
 }

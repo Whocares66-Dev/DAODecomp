@@ -2,13 +2,7 @@
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Graphics {
@@ -33,7 +27,7 @@ public:
 }
 
 // FUNCTION: 0x00A22860
-void Renderer::ThreadedGraphicsDriver::EndScene()
+void ::Renderer::ThreadedGraphicsDriver::EndScene()
 {
     GraphicsCommandRing* r = commandRing;
     r->freeBytes = r->freeBytes - 4;

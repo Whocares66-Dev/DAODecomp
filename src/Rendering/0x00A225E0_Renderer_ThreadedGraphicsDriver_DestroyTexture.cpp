@@ -7,12 +7,7 @@ unsigned int GetCurrentThreadId();
 
 extern unsigned int g_renderThreadId;
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Graphics {
@@ -35,7 +30,7 @@ public:
 }
 
 // FUNCTION: 0x00A225E0
-void Renderer::ThreadedGraphicsDriver::DestroyTexture(int handle)
+void ::Renderer::ThreadedGraphicsDriver::DestroyTexture(int handle)
 {
     if (Multithreading::GetCurrentThreadId() == g_renderThreadId) {
         typedef void (__thiscall *SlotFn)(void*, int);

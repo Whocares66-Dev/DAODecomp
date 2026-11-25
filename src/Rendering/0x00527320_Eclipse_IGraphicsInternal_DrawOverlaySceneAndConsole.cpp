@@ -61,28 +61,17 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    char pad0[0x58];
-    void* unk58;
-    char pad1[4];
-    Overlay* overlay60;
-
-    void DrawOverlaySceneAndConsole();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527320
 void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
 {
     g_lastAppliedMaterialPass = 0;
-    Ctx* ctx = ((Ctx*)(((Stub*)unk58)->GetDword_0xC0()));
+    Ctx* ctx = ((Ctx*)(((Stub*)scene58)->GetDword_0xC0()));
     Graphics::ISceneInstance* scene = ctx->s22();
     if (scene != 0) {
         Graphics::ICamera* view = (Graphics::ICamera*)((Stub*)scene)->GetDword_0xC0();
         if (scene->SubmitOverlayRenderables(view)) {
-            overlay60->s0(view, Renderer::GetViewState());
+            ((Overlay*)overlay60)->s0(view, Renderer::GetViewState());
             Ctx* ctx2 = ((Ctx*)(((Stub*)scene)->GetDword_0xC0()));
             Renderable* r = ctx2->s25(0);
             void** slot = (*(void***)r) + 4;

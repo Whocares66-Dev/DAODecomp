@@ -1,7 +1,7 @@
 // Candidate for 0x005DDA30 CClientOptions::ApplyAudioOptions.
 
 #include "Graphics.h"  // verified class header (tools/adopt.py)
-#include "Eclipse/IGraphics.h"
+#include "Eclipse/IGraphicsInternal.h"
 namespace SmartData {
 class SmartObject {
 public:
@@ -30,7 +30,7 @@ public:
     virtual void Apply(bool on);
 };
 
-extern Eclipse::IGraphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 class CClientOptions : public SmartData::SmartObject {
 public:

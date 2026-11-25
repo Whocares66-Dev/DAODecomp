@@ -20,18 +20,9 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    virtual void * GetMoviePlayer();
-
-    char pad0[0x58];
-    GraphicsSubobject* subobject;
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x005277A0
 void * Eclipse::IGraphicsInternal::GetMoviePlayer()
 {
-    return subobject->GetMoviePlayerObject();
+    return ((Eclipse::GraphicsSubobject*)renderer)->GetMoviePlayerObject();
 }

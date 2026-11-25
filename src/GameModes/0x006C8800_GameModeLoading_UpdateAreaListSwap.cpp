@@ -1,4 +1,4 @@
-#include <Eclipse/IGraphics.h>
+#include <Eclipse/IGraphicsInternal.h>
 #define DAO_LIST_SWAP_TYPES
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define DAO_EXTERNAL_WSTRING_OPERATIONS
@@ -182,7 +182,7 @@ class CClientExoApp {
     void SetPaused(bool, bool);
 };
 extern CClientExoApp* g_clientExoApp;
-extern Eclipse::IGraphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 #pragma pack(push, 4)
 class GameModeLoading {
     public:

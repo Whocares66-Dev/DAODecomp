@@ -1,4 +1,4 @@
-// Candidate for 0x00A223A0 Renderer::ThreadedGraphicsDriver::DestroyViewport.
+// Candidate for 0x00A223A0 ::Renderer::ThreadedGraphicsDriver::DestroyViewport.
 
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
@@ -7,13 +7,7 @@ unsigned int GetCurrentThreadId();
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile* addend);
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern unsigned int g_renderThreadId;
 extern Eclipse::IGraphicsInternal* g_graphics;
 
@@ -32,7 +26,7 @@ public:
 }
 
 // FUNCTION: 0x00A223A0
-void Renderer::ThreadedGraphicsDriver::DestroyViewport(void* viewport)
+void ::Renderer::ThreadedGraphicsDriver::DestroyViewport(void* viewport)
 {
     typedef void (__thiscall *SlotFn)(void*, void*);
     if (Multithreading::GetCurrentThreadId() == g_renderThreadId) {

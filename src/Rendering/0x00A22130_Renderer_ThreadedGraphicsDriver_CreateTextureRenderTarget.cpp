@@ -77,7 +77,7 @@ public:
 }
 
 // FUNCTION: 0x00A22130
-void* Renderer::ThreadedGraphicsDriver::CreateTextureRenderTarget(void* a1, int a2, int a3)
+void* ::Renderer::ThreadedGraphicsDriver::CreateTextureRenderTarget(void* a1, int a2, int a3)
 {
     return ((WrappedDriver*)wrappedDriver)->CreateTextureRenderTarget(a1, a2, a3);
 }

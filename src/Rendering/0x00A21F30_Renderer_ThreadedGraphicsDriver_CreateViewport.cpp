@@ -35,7 +35,7 @@ public:
 }
 
 // FUNCTION: 0x00A21F30
-void* Renderer::ThreadedGraphicsDriver::CreateViewport()
+void* ::Renderer::ThreadedGraphicsDriver::CreateViewport()
 {
     return ((Graphics::GraphicsDriver*)wrappedDriver)->CreateViewport();
 }

@@ -34,26 +34,13 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void TickScene(void* scene, bool tickFaces, bool stepWorld, bool frameFirst);
-    void WaitForRenderThread();
-    void FlushDeferredDeletes();
-
-    char pad0[0x48];
-    double field48;
-    char pad1[0x58 - 0x50];
-    void* field58;
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x0052A090
-void Eclipse::IGraphicsInternal::TickScene(void* scene, bool tickFaces, bool stepWorld, bool frameFirst)
+void Eclipse::IGraphicsInternal::TickScene(Graphics::ISceneInstance* scene, bool tickFaces, bool stepWorld, bool frameFirst)
 {
-    void* saved = field58;
-    field58 = scene;
-    Graphics::ISceneInstance* s = (Graphics::ISceneInstance*)scene;
+    Graphics::ISceneInstance* saved = scene58;
+    scene58 = scene;
+    Graphics::ISceneInstance* s = scene;
     void* cfg = s->GetCamera();
     Graphics::MaterialPass::ResetFrameStat();
     GraphicsStructures::AdvanceFrameStamp();
@@ -75,5 +62,5 @@ void Eclipse::IGraphicsInternal::TickScene(void* scene, bool tickFaces, bool ste
     }
     s->BeginEmitterUpdate((void*)((void**)cfg)[1]);
     s->WaitEmitterUpdate();
-    field58 = saved;
+    scene58 = saved;
 }

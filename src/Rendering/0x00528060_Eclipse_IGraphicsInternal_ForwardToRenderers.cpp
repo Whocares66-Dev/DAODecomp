@@ -22,22 +22,12 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    char pad0[0x5C];
-    Renderer::Renderer* renderer0;
-    Renderer::Renderer* renderer1;
-
-    void ForwardToRenderers(void* x);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00528060
 void Eclipse::IGraphicsInternal::ForwardToRenderers(void* x)
 {
-    if (renderer0 != 0)
-        renderer0->ForwardEvent(x);
-    if (renderer1 != 0)
-        renderer1->ForwardEvent(x);
+    if (renderer != 0)
+        renderer->ForwardEvent(x);
+    if (overlay60 != 0)
+        overlay60->ForwardEvent(x);
 }

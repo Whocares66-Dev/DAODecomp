@@ -3,13 +3,7 @@
 
 extern int g_renderThreadId;
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -46,9 +40,9 @@ public:
 }
 
 // FUNCTION: 0x00A23270
-void Renderer::ThreadedGraphicsDriver::StretchRect(void* src, void* srcRect, void* dst, void* dstRect, int filter)
+void ::Renderer::ThreadedGraphicsDriver::StretchRect(void* src, void* srcRect, void* dst, void* dstRect, int filter)
 {
-    Renderer::GraphicsCommandRing* ring = commandRing;
+    ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 0x18;
     if (!(ring->freeBytes > 0)) {
         g_graphics->WaitForRenderThread();

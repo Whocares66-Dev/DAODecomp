@@ -7,16 +7,7 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    char pad0[0x58];
-    Renderer::Renderer* renderer;
-
-    virtual void SetClearColor(float* rgba);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527310
 void Eclipse::IGraphicsInternal::SetClearColor(float* rgba)
 {

@@ -52,22 +52,7 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    virtual void SaveScreenshots();
-
-    char pad0[0x58];
-    Renderer::Renderer* renderer;      // 0x5C
-    int unk60;
-    ECBase::ECDynArray<Graphics::ISceneInstance*> offscreenScenes;
-    char pad2[0x94 - 0x74];
-    std::wstring screenshotSequence;
-    int screenshotSequenceFrame;       // 0xB0
-    Graphics::GraphicsDriver* directDriver;                     // 0xB4
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x005284E0
 void Eclipse::IGraphicsInternal::SaveScreenshots()
 {

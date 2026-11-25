@@ -1,13 +1,7 @@
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 namespace Multithreading {
 unsigned int GetCurrentThreadId();
 }
@@ -55,7 +49,7 @@ public:
 }
 
 // FUNCTION: 0x00A22920
-void Renderer::ThreadedGraphicsDriver::SetClearColor(float r, float g, float b, float a)
+void ::Renderer::ThreadedGraphicsDriver::SetClearColor(float r, float g, float b, float a)
 {
     typedef void (__thiscall *SlotFn)(void*, float, float, float, float);
     if (Multithreading::GetCurrentThreadId() == g_renderThreadId) {
@@ -64,7 +58,7 @@ void Renderer::ThreadedGraphicsDriver::SetClearColor(float r, float g, float b, 
         f(d, r, g, b, a);
         return;
     }
-    Renderer::GraphicsCommandRing* ring = commandRing;
+    ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes += -0x14;
     if (!(ring->freeBytes > 0)) {
         g_graphics->WaitForRenderThread();

@@ -31,25 +31,19 @@ public:
 typedef void* (__thiscall *Slot4Fn)(void* self, void* a1, void* a2, int maxInt, unsigned int poolId, int a3, int a4, int a5,
                                     const void* s1, const void* s2, int zero);
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void* CreateModelNode(void* a1, void* a2, int a3, int a4, int a5);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527EF0
-void* Eclipse::IGraphicsInternal::CreateModelNode(void* a1, void* a2, int a3, int a4, int a5)
+Graphics::IBaseObject* Eclipse::IGraphicsInternal::CreateModelNode(const ECBase::ECString& a1, const ECBase::ECString& a2, int a3, int a4, int a5)
 {
     if (g_streamingThreadId != -1) {
         if (Multithreading::GetCurrentThreadId() == (unsigned int)g_streamingThreadId) {
             GraphicsStructures::GraphicsStructuresManager* m = GraphicsStructures::GraphicsStructuresManager::Get();
             int iVar1 = *(int*)m;
             int* slot = (int*)(iVar1 + 0x10);
-            return ((Slot4Fn)*slot)(m, a1, a2, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5,
+            return (Graphics::IBaseObject*)((Slot4Fn)*slot)(m, (void*)&a1, (void*)&a2, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5,
                             (const void*)&g_emptyString, (const void*)&g_emptyString, 0);
         }
     }
     GraphicsStructures::GraphicsStructuresManager* m = GraphicsStructures::GraphicsStructuresManager::Get();
-    return m->slot2((int)a1, (int)a2, a3, a4, a5, (const void*)&g_emptyString, (const void*)&g_emptyString);
+    return (Graphics::IBaseObject*)m->slot2((int)&a1, (int)&a2, a3, a4, a5, (const void*)&g_emptyString, (const void*)&g_emptyString);
 }

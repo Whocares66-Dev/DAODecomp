@@ -6,12 +6,13 @@
 #define _interlockedbittestandset _dao_intrin_bittestandset
 #define _interlockedbittestandreset _dao_intrin_bittestandreset
 #include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphicsInternal.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 
 extern int g_observerMutex;
 
-extern Graphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 
 // These operations are out of line in the game.
@@ -84,7 +85,7 @@ void Messages::Observer::StopObservingAll()
 {
     Multithreading::ScopedLock lock(&g_observerMutex, false);
     if (g_graphics != 0) {
-        if (((bool (__thiscall*)(Graphics*))(*(void***)g_graphics)[0x3D])(g_graphics)) {
+        if (g_graphics->GetByte_0x16C()) {
             lock.Lock(-1);
         }
     }
