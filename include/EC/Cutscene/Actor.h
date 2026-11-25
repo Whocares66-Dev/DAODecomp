@@ -140,7 +140,7 @@ public:
     char pad_0068[0x8];
     float travelSlope[4];  // +0x70
     int cameraTarget;  // +0x80
-    int cameraTargetActor;  // +0x84
+    Actor* cameraTargetActor;  // +0x84 (structs.csv: EC::Cutscene::Actor*)
     char pad_0088[0x8];
     Math::Vector4f basePosition;  // +0x90
     Quaternion baseOrientation;  // +0xA0
