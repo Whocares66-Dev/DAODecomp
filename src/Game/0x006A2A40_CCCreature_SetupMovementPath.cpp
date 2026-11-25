@@ -70,7 +70,7 @@ void CCCreature::SetupMovementPath()
         path->SetRadius(fVar1, areaId);
         float h = GetHeight(false);
         path->parameters->height = h;
-        path->parameters->unk0C = reinterpret_cast<SEffectsHolder*>(effects)->GetModelLodLevel();
+        path->parameters->modelLodLevel = reinterpret_cast<SEffectsHolder*>(effects)->GetModelLodLevel();
         path->parameters->moverId = attr4.Get();
     }
 }

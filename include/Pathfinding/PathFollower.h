@@ -1,5 +1,5 @@
 #pragma once
-#include <vector>
+#include "ECBase/ECDynArray.h"
 namespace Pathfinding {
 class PathFollower {
 public:
@@ -11,7 +11,7 @@ public:
     float moverRadius;
     float unkC;
     int fineExpansions;
-    std::vector<float> list14;
-    std::vector<void*> list24;
+    ECBase::ECDynArray<float> list14;
+    ECBase::ECDynArray<void*> list24;
 };
 }

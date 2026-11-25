@@ -1,72 +1,12 @@
 #pragma once
 #include "Math/Vector4f.h"
 #include "Pathfinding/Vector4f.h"
+#include "Pathfinding/Path.h"
+#include "Pathfinding/World.h"
+#include "MovementParameters.h"
 #include <xmmintrin.h>
 #include <string.h>
 using Math::Vector4f;
-class MovementParameters {
-public:
-    int moverId;
-    union { float radius; float unk4; };
-    float height;
-    int unk0C;
-    Vector4f stampPosition;
-    char pad20[0x10];
-    int stampAreaId;
-    char pad34[0xc];
-    unsigned char stamped;
-    float stampedRadius;
-    void* stampRecord;
-    unsigned char stampRecordSize, ghost, soft;
-    __forceinline float GetRadius() const { return radius; }
-};
-class Vector3 {
-public:
-    float x, y, z;
-    void* CopyXYZ(void* src);
-};
-namespace std { template<class T> class vector { public: int pad0[4]; void resize(unsigned int count, T value); }; }
-namespace Pathfinding {
-typedef ::Vector3 Vector3;
-struct Vector3List { int unk0; Vector3* first; Vector3* last; };
-typedef Vector3List Waypoints;
-struct IntVec { int* first; int* last; int size() const { return first == 0 ? 0 : last-first; } };
-struct PathFollower { int unk0, unk4; float moverRadius; };
-struct PathData { int pad0[2]; float unk8; };
-class Path {
-public:
-    bool active, done; char pad0[2];
-    std::vector<void*> firstLevelRoute;
-    union { std::vector<void*> superRoute; struct { int padRoute; IntVec route; int padRouteEnd; }; };
-    int unk24, unk28, unk2C, unk30, unk34;
-    float tailLength;
-    int unk3C, unk40, unk44, unk48;
-    char pad4C[0x70-0x4c];
-    union { Vector3List waypoints; struct { int padWaypoints; Vector3* first; Vector3* last; }; struct { int padWaypoints2; Vector3* waypointsFirst; Vector3* waypointsLast; }; };
-    char pad7C[4];
-    union { PathFollower* waypointExtra; PathData* data80; };
-    int pad84;
-    union { int nextIndex; int unk88; };
-    unsigned char farGoal, wide;
-    char pad8E[2];
-    Path(); ~Path();
-    void ClearWaypoints(); void* GetWaypoint(int); void AddWaypoint(const Vector3&);
-    void RemoveWaypoints(int, int); void SetWaypointAndTruncate(void*, int);
-    __forceinline void Reset() {
-        tailLength = -1.0f; active = false; done = false; unk30 = 0; unk34 = 0; unk2C = 0; unk28 = 0; unk40 = 0; unk3C = 0; unk24 = 0; unk48 = 0;
-        firstLevelRoute.resize(0, (void*)0); superRoute.resize(0, (void*)0);
-    }
-};
-class ITimer { public: virtual void vf0(); virtual float Update(float); virtual void vf8(); virtual void vfC(); virtual float SinceUpdate(); };
-class World {
-public:
-    char pad0[0xe0]; ITimer* timer;
-    float GetCellSize(int); int Step(const ::Vector4f&, const ::Vector4f&, unsigned int, Path**, float);
-    bool CanWalkStraight(void*, void*, int, int); int GetStampRecordSize(int, float);
-    void StampCreature(bool, void*, float, unsigned char, unsigned char, void*);
-    bool CircleClear(int, void*, float, int, int); bool CanWalkStraightInArea(int, void*, void*, int, int);
-};
-}
 class MovementPath {
 public:
     int HasPathSearch();
@@ -91,7 +31,7 @@ public:
     bool IsFree(void* position, int areaId, int flagA, int flagB);
     static int RandomWaitMs();
     MovementPath(Pathfinding::World* w, MovementParameters* p);
-    void AddWaypoint(const Pathfinding::Vector3& point);
+    void AddWaypoint(const ::Vector3& point);
     void HoldAtWaypoint();
     void FinishDirectPath();
     bool LookAheadApproach(void* start, void* target, float budget);

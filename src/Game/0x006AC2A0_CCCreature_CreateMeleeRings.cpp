@@ -136,7 +136,7 @@ void CCCreature::CreateMeleeRings()
     } while (i < 9);
 
     for (unsigned int j = 0;
-         j < rings->rings._Size();
+         j < rings->rings.InlineSize();
          ++j) {
         self->UpdateMeleeRingCentre((int)j);
     }

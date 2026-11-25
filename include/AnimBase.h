@@ -1,6 +1,7 @@
 #pragma once
 #include <stddef.h>
 #include "RootMotion.h"
+#include "Math/Vector4f.h"
 
 class AnimModelLods;
 class AnimTbi;

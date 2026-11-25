@@ -2,17 +2,9 @@
 #include "CGameObject.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include <xmmintrin.h>
-// Isolate the path header's embedded helper declarations from World.h.
-#define Pathfinding MovementPathfinding
-#define Vector3 MovementVector3
-#define vector MovementRouteVector
-#include "MovementPath.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef Vector3
-#undef Pathfinding
-// Retain the call-site aliasing contract of the original declaration.
+// Retain the call-site aliasing contract of the original declaration (left: a noalias attribute on this one call).
 #define GetCellData __declspec(noalias) GetCellData
-#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 #undef GetCellData
 #include "Eclipse/IGraphics.h"  // verified class header (tools/adopt.py)
 

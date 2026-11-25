@@ -49,6 +49,7 @@ public:
     CGameObject* GetGameObjectById(unsigned int id);  // 0x005D5840
     CCTrigger* GetTriggerById(unsigned int id);       // 0x005D5AA0
     CCPlaceable* GetPlaceableById(unsigned int id);   // 0x005D5B40
+    CCObject* GetAreaOfEffectObjectById(unsigned int id);  // 0x005D5B90
     int GetControlledCreatureId();             // 0x005D5CA0: the player's (+0xD0) +0x5C, or -1
     CCCreature* GetControlledCreature();       // 0x005D5CC0: the controlled creature (+0xD0 player, +0x5C id), or 0
     CCArea* GetControlledCreatureArea();       // 0x005D6B30

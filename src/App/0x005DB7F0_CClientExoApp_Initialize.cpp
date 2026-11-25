@@ -16,13 +16,11 @@
 #undef Stub
 #include "CClientVirtualMachineCommands.h"
 #include "Messages/Observer.h"
-#define ECDynArray TlkDynArray
 #define Observer TlkObserver
 #define Stub TlkStub
 #include "CTlkTable.h"
 #undef Stub
 #undef Observer
-#undef ECDynArray
 #include "Pathfinding/World.h"
 // Stand-ins below declare only the layout and operations used by Initialize.
 namespace SmartData {

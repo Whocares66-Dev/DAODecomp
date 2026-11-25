@@ -39,46 +39,6 @@ __declspec(align(16)) struct Vec4f {
     float x, y, z, w;
 };
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void Clear(bool freeStorage);
-    char pad[0x10];
-};
-}
-
-namespace Pathfinding {
-class PathSub24 {
-public:
-    void FUN_005198D0(bool b);
-    char pad[0x20];
-};
-}
-
-namespace Pathfinding {
-class PathData {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    float unkC;
-    int unk10;
-    ECBase::ECDynArray<int> unk14;
-    PathSub24 sub24;
-};
-}
-
-namespace Pathfinding {
-class PathState {
-public:
-    char pad0[0x74];
-    int unk74;
-    int unk78;
-    char pad7C[4];
-    PathData* data;
-};
-}
-
 // From src/AI/0x00A454D0_Pathfinding_World_CreateInstance.cpp
 // FUNCTION: 0x00A454D0
 Pathfinding::World* Pathfinding::World::CreateInstance()
@@ -118,14 +78,14 @@ namespace Pathfinding {
 // FUNCTION: 0x00A46630
 bool World::AddAreaGrid(unsigned int areaId, unsigned int arg2, AreaGridBounds bounds, unsigned int arg7)
 {
-    return areaGrids->AddAreaGrid(areaId, arg2, bounds, arg7);
+    return areaGrids->AddAreaGrid(areaId, arg2, bounds, (void*)arg7);
 }
 
 }
 
 // From src/AI/0x00A46670_Pathfinding_World_RemoveAreaGrid.cpp
 // FUNCTION: 0x00A46670
-int Pathfinding::World::RemoveAreaGrid(int a0)
+bool Pathfinding::World::RemoveAreaGrid(int a0)
 {
     return p->RemoveAreaGrid(a0);
 }
@@ -269,7 +229,7 @@ float Pathfinding::World::GetCellSize(int areaId)
 
 // From src/AI/0x00A469C0_Pathfinding_World_StampCreature.cpp
 // FUNCTION: 0x00A469C0
-void Pathfinding::World::StampCreature(bool lift, void* position, float radius, bool ghost, bool soft, void* record)
+void Pathfinding::World::StampCreature(bool lift, void* position, float radius, unsigned char ghost, unsigned char soft, void* record)
 {
     float radiusPadding = soft ? 0.5f : 1.0f;
     float* pos = (float*)position;
@@ -376,12 +336,13 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void* position,
     float tmp[4];
     __declspec(align(16)) float sum[4];
     StampVec4 dir(0.0f, 0.0f, 0.0f, 1.0f);
-    float* qp = Quaternion::FromTo(sum, Vector3::UnitY(), facing);
-    dir.x = qp[0];
-    dir.y = qp[1];
+    typedef Quaternion* (__cdecl *FromToWithResult)(Quaternion*, const Vector3*, const Vector3*);
+    Quaternion* qp = reinterpret_cast<FromToWithResult>(&Quaternion::FromTo)((Quaternion*)sum, Vector3::UnitY(), (const Vector3*)facing);
+    dir.x = qp->x;
+    dir.y = qp->y;
     int outer = 0;
-    dir.z = qp[2];
-    dir.w = qp[3];
+    dir.z = qp->z;
+    dir.w = qp->w;
     if (extra->unk20 > 0) {
         int inner = 0;
 
@@ -391,7 +352,7 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void* position,
                 do {
                     float* pos = extra->CellPosition(tmp, inner, outer, false, 0);
 
-                    Quaternion::RotateVector(sum, (float*)&dir, pos);
+                    Quaternion::RotateVector((Vector3*)sum, (const Quaternion*)&dir, (const Vector3*)pos);
                     *(__m128*)sum = _mm_add_ps(*(__m128*)pv, *(__m128*)sum);
                     int row = g->RowOfPoint(sum);
                     int column = g->ColumnOfPoint(sum);
@@ -429,10 +390,11 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, void* position,
     if (grid->columns <= 0) return;
     if (grid->rows <= 0) return;
 
-    Quat4 q;
+    Quaternion q;
     q.x = 0; q.y = 0; q.z = 0; q.w = 1;
-    Vec4 rot;
-    Vec4* f = Quaternion::FromTo(&rot, Vector3::UnitY(), orientation);
+    Math::Vector4f rot;
+    typedef Quaternion* (__cdecl *FromToWithResult)(Quaternion*, const Vector3*, const Vector3*);
+    Quaternion* f = reinterpret_cast<FromToWithResult>(&Quaternion::FromTo)((Quaternion*)&rot, Vector3::UnitY(), (const Vector3*)orientation);
     q.x = f->x; q.y = f->y; q.z = f->z; q.w = f->w;
 
     Grid* patchGrid = (Grid*)patch;
@@ -443,9 +405,9 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, void* position,
             j = 0;
             if (patchGrid->rows > 0) {
                 do {
-                    Vec4 cell;
-                    Vec4* pc = patchGrid->CellPosition(&cell, j, i, false, 0);
-                    Quaternion::RotateVector(&rot, &q, pc);
+                    Math::Vector4f cell;
+                    Math::Vector4f* pc = patchGrid->CellPosition(&cell, j, i, false, 0);
+                    Quaternion::RotateVector((Vector3*)&rot, &q, (const Vector3*)pc);
                     *(__m128*)&rot = _mm_add_ps(*(__m128*)position, *(__m128*)&rot);
                     int row = grid->RowOfPoint(&rot);
                     int column = grid->ColumnOfPoint(&rot);
@@ -467,7 +429,7 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, void* position,
 
 // From src/AI/0x00A46FC0_Pathfinding_World_CircleClear.cpp
 // FUNCTION: 0x00A46FC0
-bool Pathfinding::World::CircleClear(int areaId, void* position, float radius, bool flagA, bool flagB)
+bool Pathfinding::World::CircleClear(int areaId, void* position, float radius, unsigned char flagA, unsigned char flagB)
 {
     void* volatile spill = position;
     float* pos = (float*)position;
@@ -605,14 +567,14 @@ float World::GetCellHeight(int areaId, void* position)
 int Pathfinding::World::Step(void* start, void* goal, unsigned int params, void** pathPtr, float timeLimit)
 {
     int iVar3 = 8;
-    if (*pathPtr != 0 && ((Pathfinding::PathState*)*pathPtr)->data != 0) {
-        Pathfinding::PathData* d = ((Pathfinding::PathState*)*pathPtr)->data;
-        if (((Pathfinding::PathState*)*pathPtr)->unk74 == 0 ||
-            (((Pathfinding::PathState*)*pathPtr)->unk78 - ((Pathfinding::PathState*)*pathPtr)->unk74) / 12 == 0) {
-            d->unk10 = 0;
-            ((Pathfinding::PathState*)*pathPtr)->data->unkC = 0.0f;
-            ((Pathfinding::PathState*)*pathPtr)->data->unk14.Clear(false);
-            ((Pathfinding::PathState*)*pathPtr)->data->sub24.FUN_005198D0(false);
+    if (*pathPtr != 0 && ((Path*)*pathPtr)->waypointExtra != 0) {
+        PathFollower* d = ((Path*)*pathPtr)->waypointExtra;
+        if ((int)((Path*)*pathPtr)->waypoints.RawFirst() == 0 ||
+            ((int)((Path*)*pathPtr)->waypoints.RawLast() - (int)((Path*)*pathPtr)->waypoints.RawFirst()) / 12 == 0) {
+            d->fineExpansions = 0;
+            ((Path*)*pathPtr)->waypointExtra->unkC = 0.0f;
+            ((Path*)*pathPtr)->waypointExtra->list14.Clear(false);
+            ((Path*)*pathPtr)->waypointExtra->list24.FUN_005198D0(false);
             d->unk0 = 0;
         }
         iVar3 = StepPath(start, goal, params, pathPtr, timeLimit);

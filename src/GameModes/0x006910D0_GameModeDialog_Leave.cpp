@@ -14,11 +14,7 @@
 #include "InputModeGroup.h"
 #include "InputModes.h"
 
-#define std MovementContainers
-#define Vector3 MovementVector3
 #include "MovementPath.h"
-#undef Vector3
-#undef std
 
 #include "Eclipse/IGraphics.h"
 namespace Renderer {
@@ -124,17 +120,7 @@ public:
 
 
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void Clear(bool freeMemory);
-    static T s_default;
-    T& operator[](unsigned int i) {
-        if (i < this->size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
+#include "ECBase/ECDynArray.h"
 
 class GameModeDialog : public GameMode {
 public:
