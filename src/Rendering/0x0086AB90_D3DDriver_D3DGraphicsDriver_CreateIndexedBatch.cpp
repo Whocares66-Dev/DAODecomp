@@ -15,8 +15,7 @@ namespace D3DDriver { unsigned GetPrimitiveCount(unsigned count, unsigned primit
 namespace GraphicsStructures { bool GetVertexElementMasks(void* elements, unsigned int* usageMask, unsigned int* texcoordMask, unsigned char* colorMask); }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> struct vector {
+template<class T> struct StreamVectorView {
     int unk0;
     T* first;
     T* last;
@@ -31,9 +30,7 @@ template<class T> struct vector {
         return first[index];
     }
 };
-}
-
-typedef std::vector<Renderer::VertexStream> VertexStreams;
+typedef StreamVectorView<Renderer::VertexStream> VertexStreams;
 __forceinline Renderer::VertexStream& StreamAt(VertexStreams& streams, unsigned index)
 {
     return index < streams.size() ? streams[index] : DAT_00c2c088;
@@ -41,18 +38,8 @@ __forceinline Renderer::VertexStream& StreamAt(VertexStreams& streams, unsigned 
 
 namespace D3DDriver { class D3DBatchIndex; }
 
-// The registration header describes the driver's vtable. Supply the
-// additional members used here in the same class, after its final placeholder.
-#define vf106() vf106(); \
-    static unsigned int s_primitiveTypeToD3D[6]; \
-    int pad4[(0x100 - 4) / 4]; \
-    IDirect3DDevice9* device; \
-    D3DBatchIndex* CreateIndexedBatch(Renderer::Obj* indexBuffer, VertexStreams* streams, unsigned indexCount, \
-        unsigned primitiveType, int p5, int p6, int p7, GraphicsStructures::VertexElement* elements, \
-        int vertexCount, int unused, bool alternateType);
-#include "D3DDriver/D3DResetableRegistration.h"
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DResetable.h"
-#undef vf106
 
 #include "Graphics/IMemoryFootprint.h"
 
@@ -90,10 +77,13 @@ public:
 }
 
 // FUNCTION: 0x0086AB90
-D3DDriver::D3DBatchIndex* D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(Renderer::Obj* indexBuffer, VertexStreams* streams, unsigned indexCount,
-        unsigned primitiveType, int p5, int p6, int p7, GraphicsStructures::VertexElement* elements,
+Graphics::Batch* D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(void* indexBufferArg, void* streamsArg, unsigned int indexCount,
+        unsigned int primitiveType, int p5, int p6, int p7, void* elementsArg,
         int vertexCount, int unused, bool alternateType)
 {
+    Renderer::Obj* indexBuffer = static_cast<Renderer::Obj*>(indexBufferArg);
+    VertexStreams* streams = static_cast<VertexStreams*>(streamsArg);
+    GraphicsStructures::VertexElement* elements = static_cast<GraphicsStructures::VertexElement*>(elementsArg);
     D3DBatchIndex* batch = 0;
     Graphics::VertexStreamMask mask;
     unsigned int usage;
@@ -116,6 +106,6 @@ D3DDriver::D3DBatchIndex* D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(Rende
                                StreamAt(*streams, i).offset, StreamAt(*streams, i).stride, 0);
     }
     batch->SetIndexStream(indexBuffer);
-    return batch;
+    return reinterpret_cast<Graphics::Batch*>(batch);
 }
 

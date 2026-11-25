@@ -1,4 +1,4 @@
-#include "D3DDriver/D3DResetableRegistration.h"
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DStateCache.h"
 
@@ -16,7 +16,7 @@ public:
 }
 
 // FUNCTION: 0x0086AFB0
-void D3DDriver::D3DGraphicsDriver::vf104() // RestoreResetables
+void D3DDriver::D3DGraphicsDriver::RestoreResetables()
 {
     ResetableDriverLayout& layout = *reinterpret_cast<ResetableDriverLayout*>(this);
     if (layout.device != 0) {
