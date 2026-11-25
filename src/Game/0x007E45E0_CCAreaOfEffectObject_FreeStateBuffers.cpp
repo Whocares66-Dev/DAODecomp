@@ -1,3 +1,4 @@
+#include "CCAreaOfEffectObject.h"
 namespace ECMemory {
 void __cdecl Free(void* p);
 }
@@ -7,19 +8,6 @@ public:
     virtual void vf00(int flags);
 };
 
-class CCAreaOfEffectObject {
-public:
-    int pad0[0x440 / 4];
-    void* stateBuffer0;
-    void* stateBuffer1;
-    unsigned int* stateFlags;
-    int pad1[(0x484 - 0x44c) / 4];
-    void* stateBuffer2;
-    int pad2[(0x48c - 0x488) / 4];
-    unsigned short* stateAnimIds;
-    StateAnimator* stateAnimator;
-    void FreeStateBuffers();
-};
 
 // FUNCTION: 0x007E45E0
 void CCAreaOfEffectObject::FreeStateBuffers()
