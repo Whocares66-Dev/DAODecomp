@@ -25,3 +25,18 @@ Library names the inlined guards `...::GetClassInfo::s_guard`; they are StaticCl
 Replacing `class GameMode {` with `#include "GameMode.h"` breaks 35 RegisterHandler sources that define a private
 SmartObject/Attribute (they include the handler header under `#define` tricks): they must be moved onto the real
 SmartObject.h first. Reverted; needs those 35 files moved (or the 5 GameMode RegisterHandler files first).
+
+## SmartData::Attribute conversion (second core agent)
+- ObserverNotification has no constructor body: Observable's inline constructor stores `observers` once; the exe's Attribute
+  constructors store observers=0 before the ObserverNotification vftable (0x00403280). Measured over 675 files: 0 regressions.
+- Constructor exception specs: scalar and pointer value types construct nothrow (call sites in e.g. ScaleformManager 0x00517790
+  keep no unwinding state around the call), arrays and strings can throw. Primary template keeps `throw()`; a partial
+  specialization for ECDynArray<E> (members in the DAO_SMARTDATA_ATTRIBUTE_SLOTS macro) and the ECString specialization do not.
+- Constructors: `Attribute(T const&) : InternalStorage<T>(v)` (value form) or the copy form `: InternalStorage<T>(other.value)`
+  (reads the source's +0xC); the form is whichever matches. 74 + 12 files converted, dtors 44 (`template<> ...::~Attribute() {}`,
+  they keep the `inline IAttribute::~IAttribute() {}` and the vector `_Tidy` declaration in the file).
+- Left on private views: dtor files that carry `namespace std` vector specializations for Attribute elements; files using
+  `CustomStorage` (float attributes with getter/setter functors: layout is two functor pointers at +0xC/+0x10 after
+  ObserverNotification, not yet in a header); non-constructor members using Stub idioms; the IndexedPointerMemberLookup
+  GetMemberName files (~50; library names carry the array type, to be moved by template specialization).
+- Scripts: scratch/conv2.py (ctor/dtor), scratch/conv3.py (lookups), scratch/measure.py (reach measurement vs a git archive).

@@ -12,6 +12,7 @@
 #include "SmartData/ObjectIDMemberLookup.h"
 #include "SmartData/ExplicitObjectIDMemberLookup.h"
 #include "SmartData/InternalStorage.h"
+#include "SmartData/CustomStorage.h"
 #include "SmartData/ObserverNotification.h"
 namespace ECBase { template<class T> class ECDynArray; }
 namespace SmartData {
@@ -37,7 +38,7 @@ namespace SmartData {
     virtual void vf48(); \
     virtual void* GetOwner(); \
     virtual void RefreshData(); \
-    virtual void Set(T);
+    virtual Attribute* Set(T);
 template<class T, template<class> class L = NoMemberLookup, template<class> class S = InternalStorage, class N = ObserverNotification>
 class Attribute : public IAttribute, public L<T>, public S<T>, public N {
 public:
