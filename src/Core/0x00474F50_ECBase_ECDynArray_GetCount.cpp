@@ -1,22 +1,14 @@
-namespace ECBase {
+// ECDynArray<Elem148>::GetCount: VC8's size() out of line, one COMDAT per element type (as <AddInItem> 0x00479930).
+#include "ECBase/ECDynArray.h"
+
+// The address library's Elem148: no header yet; 0x94 bytes, the stride this divides by.
 struct Elem148 {
-    int pad[37];
+    char pad[0x94];
 };
-
-template<class T> class ECDynArray {
-public:
-    int GetCount();
-    int pad0;
-    int unk4;
-    int unk8;
-};
-}
-
-// FUNCTION: 0x00474F50
-int ECBase::ECDynArray<ECBase::Elem148>::GetCount()
+template<class T> unsigned int ECBase::ECDynArray<T>::GetCount()
 {
-    if (unk4 == 0) {
-        return 0;
-    }
-    return (unk8 - unk4) / 0x94;
+    return this->size();
 }
+
+// FUNCTION: 0x00474F50 ECBase::ECDynArray<Elem148>::GetCount
+template unsigned int ECBase::ECDynArray<Elem148>::GetCount();

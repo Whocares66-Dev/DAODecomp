@@ -20,6 +20,10 @@ public:
     }
 
     Cursor erase(Cursor* cursor);
+    // 0x00413100 (<unsigned int, SmartData::IAttribute*>, the address library's ECHashMap<...>::Insert): __cdecl, the
+    // map pushed first (SmartData::Attribute::AddMember's call at 0x00413385 pops 0xC); inserts the pair unless the key
+    // is present (lower_bound 0x006FE370, then hash_map<unsigned int,unsigned int>::insert 0x00827140)
+    void __cdecl Insert(K key, V value);
     // out of line (0x008170B0 for <unsigned int, unsigned int>, the address library's ECHashMap<unsigned int,?>::Find):
     // the found value's address, or the default value's when the key is absent (FlatFile::GetRefAtOffset 0x00A2AEB0)
     V* Find(const K& key);
