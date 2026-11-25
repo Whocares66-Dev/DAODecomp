@@ -1,4 +1,5 @@
 extern "C" void _ReadBarrier();
+#include "CResRef.h"
 #pragma intrinsic(_ReadBarrier)
 namespace std { class wstring; }
 class CAppearance;
@@ -109,13 +110,6 @@ virtual void ForScript_DestroyObject(int);
 };
 // Candidate for 0x006C1E30 CCCreature::ForScript_LoadItemsFromTemplate. Check: python tools/daocheck.py <this file>
 
-class CResRef {
-public:
-    CResRef(const std::wstring& wstring);
-    CResRef(void* wstring) { this->CResRef::CResRef(*(const std::wstring*)wstring); }
-    
-    char pad0[65];
-};
 
 class CResGFF {
 public:

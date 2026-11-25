@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "CResRef.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 __forceinline const wchar_t* StoreTagChars(const ECBase::ECString& text) {
@@ -6,13 +7,6 @@ __forceinline const wchar_t* StoreTagChars(const ECBase::ECString& text) {
 }
 #pragma inline_depth(0)
 
-class CResRef {
-public:
-    void* FromCString(const char* name);
-    CResRef(const std::wstring& wstring);
-    CResRef() {}
-    char name[0x41];
-};
 
 class CResGFF {
 public:

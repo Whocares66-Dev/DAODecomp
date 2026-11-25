@@ -1,32 +1,13 @@
 #include <windows.h>
+#include "CResRef.h"
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
-}
-
-#pragma pack(push, 1)
-class CResRef {
-public:
-    char data[0x41];
-    CResRef() {}
-    __forceinline CResRef(const char* name) { FromCString(name); }
-    CResRef(const std::wstring& str);
-    CResRef& FromCString(const char* name);
-    int IsNotEqual(const CResRef& other);
-    CResRef CopyLowered(const CResRef& src);
-};
-#pragma pack(pop)
 namespace Gff4 {
 class Block;
 class BlockRef {
 public:
     Block* block;
-    std::wstring GetStringById(unsigned int id, void* defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, void* defaultValue);
 };
 }
 class CResGFF {

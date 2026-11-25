@@ -1,16 +1,10 @@
 // Candidate for 0x006A0750 CCCreature::MakeAmmunition.
+#include "CResRef.h"
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CItem.h"  // verified class header (tools/adopt.py)
 #include "VC8StringOperations.h"
-#pragma pack(push, 1)
-class CResRef {
-public:
-    int pad0[16]; char unk40;
-    CResRef(const std::wstring& s);
-};
 
-#pragma pack(pop)
 namespace SmartData {
 template<class T> class Attribute {
 public:

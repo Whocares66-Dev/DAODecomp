@@ -1,29 +1,7 @@
 // Candidate for 0x006C06F0 CCCreature::ReadFields. Check: python tools/daocheck.py <this file>
-
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(int) {}
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    unsigned int rfind(wchar_t c) const;
-    wstring substr(unsigned int pos, unsigned int len) const;
-    char data[24]; int alignment;
-};
-}
+#include "CResRef.h"
 
 #include "ResRef.h"
-class CResRef {
-public:
-    char data[65];
-    void ToString(void* p) { ((ResRef*)this)->ToString(p); }
-    CResRef() {}
-    CResRef(const char* name) { FromCString(name); }
-    void* FromCString(const char* name);
-    int IsNotEmpty();
-    CResRef CopyLowered(const CResRef& src);
-};
 
 class CResGFF {
 public:
@@ -33,7 +11,7 @@ public:
     unsigned int ReadFieldDWORD(unsigned int* structHandle, const char* label, int* success, unsigned int defaultValue);
     float ReadFieldFLOAT(unsigned int* structHandle, const char* label, int* success, float defaultValue);
     CResRef ReadFieldCResRef(unsigned int* structHandle, const char* label, int* success, const CResRef& defaultValue);
-    std::wstring ReadFieldCExoString(unsigned int* structHandle, const char* label, int* success, const std::wstring& defaultValue);
+    ECBase::ECString ReadFieldCExoString(unsigned int* structHandle, const char* label, int* success, const ECBase::ECString& defaultValue);
     int GetFieldType(unsigned int* structHandle, const char* label, int index);
 };
 
@@ -118,7 +96,7 @@ public:
     virtual void vf19C(); virtual void vf1A0(); virtual void vf1A4(); virtual void vf1A8();
     virtual void vf1AC(); virtual void vf1B0(); virtual void vf1B4(); virtual void vf1B8();
     virtual void vf1BC();
-    virtual void SetTag(const std::wstring& tag);                          // 112 (0x1C0)
+    virtual void SetTag(const ECBase::ECString& tag);                          // 112 (0x1C0)
     virtual void vf1C4(); virtual void vf1C8(); virtual void vf1CC(); virtual void vf1D0();
     virtual void vf1D4(); virtual void vf1D8();
 
@@ -129,7 +107,7 @@ public:
     void ChooseAmbientIdle();
     void ApplySpawnDead();
     void LoadEquipItemList(CResGFF* gff, unsigned int* structHandle, bool replaceInventory);
-    void ForScript_SetSoundSet(std::wstring* name, bool flag);
+    void ForScript_SetSoundSet(ECBase::ECString* name, bool flag);
 
     char pad_0004[0xB8 - 4];
     char tagText[0x1C];                                      // +0xB8 (default for Tag)
@@ -156,7 +134,7 @@ public:
     char pad_07F8[0x860 - 0x7F8];
     bool dlgNotEmpty;                                        // +0x860
     char pad_0861[0x988 - 0x861];
-    std::wstring soundSetName;                               // +0x988
+    ECBase::ECString soundSetName;                               // +0x988
     char pad_09A4[0xB94 - 0x9A4];
     int trackable;                                           // +0xB94
     char pad_0B98[0xBD0 - 0xB98];
@@ -178,7 +156,7 @@ int CCCreature::ReadFields(CResGFF* gff, unsigned int* structHandle, unsigned in
     appearance->ReadFields(gff, structHandle, flags);
     ((CCObject*)this)->CreateAnimBase(appearance->GetModelKind(0));
     stats.Get()->LoadFromTemplate(gff, structHandle, flags);
-    SetTag(gff->ReadFieldCExoString(structHandle, "Tag", &success, *(std::wstring*)tagText));
+    SetTag(gff->ReadFieldCExoString(structHandle, "Tag", &success, *(ECBase::ECString*)tagText));
     int race = GetRacialType();
     race = gff->ReadFieldINT(structHandle, "Race", &success, race);
     SetRacialType(race);
@@ -203,7 +181,7 @@ int CCCreature::ReadFields(CResGFF* gff, unsigned int* structHandle, unsigned in
         {
             if (ref.IsNotEmpty())
             {
-                std::wstring name;
+                ECBase::ECString name;
                 ref.ToString(&name);
                 unsigned int pos = name.rfind(L'.');
                 if (pos != 0xffffffff)

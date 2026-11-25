@@ -1,4 +1,5 @@
 #include "Money.h"
+#include "CResRef.h"
 #include "CCPlaceable.h"
 #include <windows.h>
 #include "ItemIteratorHandle.h"  // first: its iterator interface still names the key type ItemLocation
@@ -19,11 +20,6 @@ __forceinline void IteratorNext(const ItemIteratorHandle& it) { if (it.handle) (
 #include "ItemPossessor.h"
 #include "ItemMove.h"
 
-class CResRef {
-public:
-    int pad0[16]; char unk40;
-    CResRef* FromWideCString(unsigned short* name);
-};
 
 extern int g_emptyString;
 

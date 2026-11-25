@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "CResRef.h"
 namespace std
 {
 struct wstring
@@ -39,13 +40,6 @@ struct Vector3
 struct Vector4
 {
     float x, y, z, w;
-};
-class CResRef
-{
-  public:
-    CResRef SetFromWString(const std::wstring&);
-    int EqualsWString(const std::wstring*);
-    char pad[0x41];
 };
 class CCArea
 {

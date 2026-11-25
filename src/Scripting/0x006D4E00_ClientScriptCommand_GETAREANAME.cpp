@@ -1,4 +1,5 @@
 #include "ClientScriptCommand.h"
+#include "CResRef.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
@@ -17,13 +18,6 @@ struct LowerPair {
     Blob65 out;
 };
 
-class CResRef {
-public:
-    int pad0[8];
-    char unk20;
-    char unk21[0x20];
-    void* CopyLowered(void* out, void* src);
-};
 
 class CCArea {
 public:

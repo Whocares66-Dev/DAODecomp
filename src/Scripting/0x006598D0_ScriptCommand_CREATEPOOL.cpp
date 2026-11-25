@@ -1,4 +1,5 @@
 #include "ScriptCommand.h"
+#include "CResRef.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -6,12 +7,6 @@
 
 
 
-class CResRef {
-public:
-    CResRef() {}
-    char pad[0x41];
-    __declspec(nothrow) CResRef(ECBase::ECString* wstring);
-};
 
 
 

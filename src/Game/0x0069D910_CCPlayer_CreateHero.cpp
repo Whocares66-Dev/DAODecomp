@@ -1,30 +1,12 @@
 // Candidate for 0x0069D910 CCPlayer::CreateHero.
+#include "CResRef.h"
 
-namespace std {
-class wstring {
-public:
-    int pad0[7];
-    ~wstring();
-};
-}
-
-#pragma pack(push, 1)
-class CResRef {
-public:
-    char pad0[0x41];
-    CResRef* FromWideCString(unsigned short* name);
-    CResRef() {}
-    CResRef(const std::wstring& wstring);
-    CResRef CopyLowered(const CResRef& src);
-};
-
-#pragma pack(pop)
 
 namespace Gff4 {
 class BlockRef {
 public:
     int unk0;
-    std::wstring GetStringById(unsigned int id, void* defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, void* defaultValue);
 };
 }
 

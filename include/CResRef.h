@@ -36,7 +36,9 @@ public:
     // the same 0x00A2A090 with the hidden result as an explicit argument: LoadInteriorRooms 0x005C8F90 passes the address of a
     // field of its stack struct, which a returned CResRef cannot target
     void CopyLowered(CResRef* result, const CResRef* src);
-    void* SetFromCString(void* out, char* name);  // 0x00A2A0D0
+    // 0x00A2A0D0: the same shape (result first, ret 8; ghidra_fixes), lowers up to 0x20 characters of the C string into
+    // this (+0x21) and returns a copy of this by value.
+    CResRef SetFromCString(const char* name);
     // 0x00A2A140: the same shape (result first, ret 8): clears +0x21..+0x40, lowers up to 0x20 of the NUL-terminated
     // wide characters at [esp+8] into this, returns a copy of this by value.
     CResRef SetFromWideCString(const wchar_t* name);

@@ -1,37 +1,14 @@
 #include <windows.h>
+#include "CResRef.h"
 #include "ResRef.h"
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring() {}
-    ~wstring();
-};
-}
 
 namespace Gff4 {
 class BlockRef {
 public:
     int unk0;
-    std::wstring GetStringById(unsigned int id, void* defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, void* defaultValue);
 };
 }
-
-#pragma pack(push, 1)
-class CResRef {
-public:
-    char data[65];
-    CResRef() {}
-    CResRef(const char* name) { FromCString((char*)name); }
-    CResRef(const std::wstring& wstring);
-    int IsNotEmpty() const;
-    int IsNotEqualNoCase(char* name);
-    CResRef CopyLowered(const CResRef& src);
-    void* FromCString(char* name);
-    int IsNotEqual(void* other);
-};
-#pragma pack(pop)
 
 class CResGFF {
 public:

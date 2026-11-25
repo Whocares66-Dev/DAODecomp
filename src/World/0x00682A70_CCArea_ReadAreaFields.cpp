@@ -1,4 +1,5 @@
 #include "Quaternion.h"
+#include "CResRef.h"
 #include "ResRef.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
@@ -38,12 +39,6 @@ public:
     const AreaText& GetText();
 };
 
-class CResRef {
-public:
-    char data[65];
-    __forceinline CResRef(char* s) { FromCString(s); }
-    void* FromCString(char*);
-};
 
 class CResGFF {
 public:

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CResRef.h"
 #include "ECBase/ECString.h"
 
 #undef GetClassInfo
@@ -36,9 +37,6 @@ virtual bool SetFromAttribute(void*); virtual void* CreateMemberIterator(); };
 typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> MemberMap;
 class SmartObject : public Messages::MessageObserver, public MemberMap { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
 }
-#pragma pack(push, 1)
-class CResRef { public: CResRef(const ECBase::ECString&); int data[16]; unsigned char length; };
-#pragma pack(pop)
 struct RecipeResRefStorage { unsigned char pad0, pad1, pad2; CResRef value; __forceinline RecipeResRefStorage(const ECBase::ECString& s) : value(s) {} };
 namespace ItemTemplate {
 void ReadDisplay(CResRef*,void*,void*,void*,void*);

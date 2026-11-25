@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "CResRef.h"
 #include <map>
 #include <string>
 #include <set>
@@ -34,7 +35,6 @@ namespace SmartData {
 class SmartObject { public: virtual ~SmartObject(); int pad[21]; };
 template<> class Attribute<TlkString,NoMemberLookup,InternalStorage,ObserverNotification> { public: TlkString* GetAddress_0xC(); int pad; };
 }
-class CResRef { public: char data[65]; CResRef() {} CResRef(const char* s) { FromCString(s); } void FromCString(const char*); unsigned char GetLength() const; CResRef CopyLowered(const ResRef&); };
 
 class CResGFF { public:
  float ReadFieldFLOAT(unsigned*,const char*,int*,float); int ReadFieldINT(unsigned*,const char*,int*,int); unsigned char ReadFieldBYTE(unsigned*,const char*,int*,unsigned char); unsigned ReadFieldDWORD(unsigned*,const char*,int*,unsigned);

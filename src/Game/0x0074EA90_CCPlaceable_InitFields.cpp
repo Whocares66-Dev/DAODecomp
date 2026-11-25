@@ -1,4 +1,5 @@
 #include <new>
+#include "CResRef.h"
 #include <CGameObject.h>
 #include <Messages/MessageReceiver.h>
 #include <StdWString.h>
@@ -41,11 +42,6 @@ public:
 };
 }
 
-class CResRef {
-public:
-    void SetFromWideCString(void* out, const wchar_t* name);  // 0x00A2A140
-    unsigned char raw[0x41];
-};
 
 class ItemRepository {
 public:
