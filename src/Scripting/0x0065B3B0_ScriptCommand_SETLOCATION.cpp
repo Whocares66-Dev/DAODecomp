@@ -1,11 +1,10 @@
+#include "ECMemory/ECMemory.h"
+#include "CVirtualMachine.h"
+#include "ScriptCommand.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* id);
-    int StackPopEngineStructure(int a, int* out);
-};
+
 
 class Stub {
 public:
@@ -13,10 +12,7 @@ public:
     void NoOp();
 };
 
-class ECMemory {
-public:
-    static void Free(void* p);
-};
+
 
 class CCObject {
 public:
@@ -94,32 +90,9 @@ public:
     int GetObjectById(unsigned int id);
     unsigned int GetAreaById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int SETCONTROLLABLE(int, int);
-    int SETROAMRADIUS(int, int);
-    int GETITEMMATERIALPROGRESSION(int, int);
-    int GETPREVIOUSCOMMAND(int, int);
-    int GETBASEITEMTYPE(int, int);
-    int GETCURRENTCOMMAND(int, int);
-    int CLEARAMBIENTDIALOGS(int, int);
-    int GETCOMMANDBYINDEX(int, int);
-    int SETWORLDMAPLOCATIONSTATUS(int, int);
-    int PLAYOVERLAYANIMATION(int, int);
-    int SETEVENTINTEGER(int, int);
-    int SETCOMMANDFLOAT(int, int);
-    int SETEVENTLOCATION(int, int);
-    int SETEVENTSTRING(int, int);
-    int SETEVENTRESOURCE(int, int);
-    int SETLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 __declspec(align(16)) struct Vec3 {
     float x;
@@ -130,11 +103,11 @@ __declspec(align(16)) struct Vec3 {
 // FUNCTION: 0x0065B3B0
 int ScriptCommand::SETLOCATION(int, int)
 {
-    unsigned int objId;
+    int objId;
     Stub* p = 0;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (int*)&p) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&p) == 0)
         return -639;
     CCObject* obj = (CCObject*)g_clientExoApp->GetObjectById(objId);
     if (obj != 0)
