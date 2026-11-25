@@ -1,6 +1,6 @@
 #include "../../include/AddInItem.h"
 #include "../../include/EclipseGame.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 class OfferManager { public: static ECBase::ECString GetOfferXmlText(TiXmlElement*); };

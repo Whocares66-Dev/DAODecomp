@@ -1,10 +1,7 @@
 // Candidate for 0x00407E00 EclipseGame::Destroy. Check: python tools/daocheck.py <this file>
 
-class EclipseGame {
-public:
-    ~EclipseGame();
-    static void Destroy();
-};
+#include "EclipseGame.h"
+
 
 extern EclipseGame* g_eclipseGame;
 

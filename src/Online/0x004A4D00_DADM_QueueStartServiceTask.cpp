@@ -17,11 +17,8 @@ public:
     char pad[0x6d2c];
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x004A4D00
 bool DADM::QueueStartServiceTask()

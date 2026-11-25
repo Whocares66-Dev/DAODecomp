@@ -30,12 +30,8 @@ public:
 };
 }
 
-class EclipseGame {
-public:
-    void SetDisplayMode(int width, int height, bool fullscreen);
-    char pad0[0xc8];
-    Eclipse::PlatformWin32* platform;
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x004027E0
 void EclipseGame::SetDisplayMode(int width, int height, bool fullscreen)

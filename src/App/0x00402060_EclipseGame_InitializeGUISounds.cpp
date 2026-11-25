@@ -5,10 +5,8 @@
 
 
 
-class EclipseGame {
-public:
-    bool InitializeGUISounds();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00402060
 bool EclipseGame::InitializeGUISounds()

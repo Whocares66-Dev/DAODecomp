@@ -15,12 +15,8 @@ public:
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-class EclipseGame {
-public:
-    void SetCurrentScene(void* scene);
-    char pad0[0x4c];
-    void* mainScene;
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x004028C0
 void EclipseGame::SetCurrentScene(void* scene)

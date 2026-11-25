@@ -5,10 +5,8 @@ namespace Input {
 
 }
 
-class EclipseGame {
-public:
-    bool InitializeInput();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00402E10
 bool EclipseGame::InitializeInput()
