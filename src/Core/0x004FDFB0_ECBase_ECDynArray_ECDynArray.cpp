@@ -1,30 +1,8 @@
+// ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialShader> >'s count constructor (MaterialShaderManager's
+// constructor 0x004FE020 builds its shader lists with it), the header's template body instantiated here.
+#include "Graphics/MaterialShader.h"
 #include "Multithreading/SynchSafePointer.h"
-namespace Multithreading {
-}
+#include "ECBase/ECDynArray.h"
 
-struct Guard {
-    Guard() {}
-    ~Guard();
-};
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    ECDynArray(unsigned int count);
-    void FUN_004FDDA0(unsigned int count, Multithreading::SynchSafePointer<int> guard);
-    int pad0;
-    int unk4;
-    int unk8;
-    int unkC;
-    Guard unk10;
-};
-}
-
-// FUNCTION: 0x004FDFB0
-ECBase::ECDynArray<int>::ECDynArray(unsigned int count)
-    : unk4(0), unk8(0), unkC(0)
-{
-    if (count > 0) {
-        FUN_004FDDA0(count, Multithreading::SynchSafePointer<int>(0));
-    }
-}
+// FUNCTION: 0x004FDFB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialShader> >::ECDynArray
+template ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialShader> >::ECDynArray(unsigned int);

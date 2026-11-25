@@ -113,9 +113,26 @@ public:
     // 0x0071D410 (one folded body; the library calls it std::vector<unsigned int>::append): __thiscall, ret 4, the other
     // array by address; appends its elements (ItemLocation::MoveItemList adds a move's displaced items to its own).
     void append(const ECDynArray* other);
+    // 0x004ABFB0 / 0x004ABFD0 (<ECBase::ECString>): __thiscall, ret 4, the other array by address; the vectors'
+    // comparison (std::operator== 0x004ABEF0, out of line), and its negation through the out-of-line operator==
+    // (Attribute<ECDynArray<ECString>>::Set 0x004AC7B0 calls operator!=)
+    bool operator==(const ECDynArray& other);
+    bool operator!=(const ECDynArray& other);
+    // 0x0050BA70 (<void*>; MaterialPassTemp::AddParam 0x0050BD20, Object::RemoveAnimationTree 0x0054D320): __thiscall,
+    // ret 4; when the start is set and the index in range, the last element moves into index and the size drops by one
+    // (resize through std::vector<int>::resize 0x004A66D0)
+    void RemoveAtSwap(unsigned int index);
+    // 0x004F2EC0 (<Math::VectorUA4f>): out of line, the first element's address or 0 when empty (Begin's body)
+    T* DataOrNull();
 };
 
 template<class T> ECDynArray<T>::~ECDynArray() {}
+
+template<class T> T* ECDynArray<T>::DataOrNull()
+{
+    if (!this->empty()) return &this->front();
+    return 0;
+}
 
 template<class T> void* ECDynArray<T>::At(unsigned int n)
 {
