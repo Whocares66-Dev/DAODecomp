@@ -12,7 +12,7 @@
 // own vftable 0x00B50B44 (6 slots, +0x10 0x00B50AE4). Size 0x50: alloc at 0x009AE5E3, constructor 0x009AE500 (it runs
 // 0x009AE260, stores both vftables, then installs the native table at 0x00B508E0 through 0x009AC430).
 
-#include "GFxObject.h"
+#include "GFxAction.h"
 #include "GFxObjectProto.h"
 
 class GASStyleSheetObject : public GASObject
