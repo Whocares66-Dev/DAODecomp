@@ -34,19 +34,14 @@ public:
     bool GetGameObject(unsigned int id, int* out);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xcc];
-    CGameObjectArray* stubObject;
+#include "CClientExoApp.h"
 
-    void* GetMapLocationById(unsigned int id);
-};
 
 // FUNCTION: 0x005D5A50
 void* CClientExoApp::GetMapLocationById(unsigned int id)
 {
     GameObject* obj = 0;
-    bool ok = stubObject->GetGameObject(id, (int*)&obj);
+    bool ok = objectArray->GetGameObject(id, (int*)&obj);
     if (ok == DAT_00B59409) {
         if (obj != 0) {
             if (obj->kind == DAT_00B59406) {

@@ -6,13 +6,8 @@ public:
     int unk5C;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xD0];
-    CCPlayer* player;
+#include "CClientExoApp.h"
 
-    int GetControlledCreatureId();
-};
 
 // FUNCTION: 0x005D5CA0
 int CClientExoApp::GetControlledCreatureId()

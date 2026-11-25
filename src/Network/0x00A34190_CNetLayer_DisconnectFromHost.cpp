@@ -1,8 +1,5 @@
-class CClientExoApp {
-public:
-    int pad0[0x1e8 / 4];
-    int field1E8;
-};
+#include "CClientExoApp.h"
+
 
 class CNetLayerWindow {
 public:

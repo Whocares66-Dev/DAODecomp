@@ -25,13 +25,9 @@ public:
     Notifications notifications;
 };
 
-class CClientExoApp {
-public:
-    int GetGameMode();
-    CCParty* GetParty();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class OfferManager {
 public:

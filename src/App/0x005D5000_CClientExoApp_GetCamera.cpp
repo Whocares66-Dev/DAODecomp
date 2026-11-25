@@ -12,13 +12,8 @@ public:
     GameMode* currentModeObject;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
+#include "CClientExoApp.h"
 
-    void* GetCamera();
-};
 
 // FUNCTION: 0x005D5000
 void* CClientExoApp::GetCamera()
