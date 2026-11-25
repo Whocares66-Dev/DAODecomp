@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 
@@ -36,15 +37,7 @@ public:
     SmartData::Attribute field_0x4;
 };
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    char pad0[0x20];
-    int type;
-    int creator;
-    int target;
-    char pad1[0x50 - 0x2c];
-};
+
 
 class CCParty {
 public:

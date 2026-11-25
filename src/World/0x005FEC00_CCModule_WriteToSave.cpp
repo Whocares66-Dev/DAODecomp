@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "SmartData/Attribute.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CSAreaList.h"  // verified class header (tools/adopt.py)
@@ -67,11 +68,7 @@ public:
     void SaveHostility(Gff4::BlockRef* saveStruct);
 };
 
-class ScriptVariableTable {
-public:
-    char pad0[0xd4];
-    void WriteToSave(Gff4::BlockRef* saveStruct);
-};
+
 
 class Journal {
 public:

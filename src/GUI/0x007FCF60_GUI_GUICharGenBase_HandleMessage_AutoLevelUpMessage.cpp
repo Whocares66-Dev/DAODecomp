@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x007FCF60 GUI::GUICharGenBase::HandleMessage_AutoLevelUpMessage.
 
 namespace SmartData {
@@ -26,19 +27,9 @@ public:
     void DeliverNow(int a, int b, int c, void* ev);
 };
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    void SetObject(int a, int b);
-};
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;
-    int creator;
-    char pad1[0x50 - 0x28];
-};
+
+
 
 extern CClientExoApp* g_clientExoApp;
 

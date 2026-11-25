@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include <windows.h>
 #include "ResRef.h"
 #include <new>
@@ -82,22 +83,8 @@ class CCObject {
     CCArea* Area();
 };
 class CCCreature : public CCObject {};
-class CDataArrays {
-    public: virtual ~CDataArrays();
-    virtual bool Equals(const void*);
-    virtual bool NotEquals(unsigned);
-    int unk4[7];
-};
-class CScriptEvent : public CDataArrays {
-    public: CScriptEvent();
-    virtual ~CScriptEvent();
-    int type;
-    unsigned creator;
-    unsigned target;
-    ECBase::ECString ownScript;
-    void* resourceNames;
-    void* attachedPointers;
-};
+
+
 class AIMaster {
     public: int AddEventDeltaTime(int,int,unsigned,unsigned,int,CScriptEvent*);
     void Update(unsigned char);

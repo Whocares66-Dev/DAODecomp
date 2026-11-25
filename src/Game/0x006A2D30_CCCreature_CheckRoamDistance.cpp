@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "Math/Vector4f.h"
 #include <math.h>
 
@@ -8,13 +9,7 @@ public:
 };
 }
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    char pad0[0x20];
-    int unk20;
-    char pad1[0x50 - 0x24];
-};
+
 
 class AIMaster {
 public:
@@ -65,7 +60,7 @@ void CCCreature::CheckRoamDistance()
                 if (!roamReturnPending)
                 {
                     CScriptEvent* ev = new CScriptEvent();
-                    ev->unk20 = 0x61;
+                    ev->type = 0x61;
                     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, attr.Get(), attr.Get(), 10, (int)ev);
                     roamReturnPending = true;
                 }

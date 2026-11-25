@@ -1,10 +1,6 @@
+#include "CScriptEvent.h"
 #include "ScriptVariableTable.h"
-class CScriptEvent {
-public:
-    int pad0[0x50 / 4];
-    CScriptEvent();
-    CScriptEvent(const CScriptEvent& other);
-};
+
 
 
 

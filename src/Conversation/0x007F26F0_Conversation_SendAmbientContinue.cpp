@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x007F26F0 Conversation::SendAmbientContinue.
 
 namespace SmartData {
@@ -7,20 +8,9 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    void SetObject(int index, unsigned int obj);
-};
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int unk20;
-    unsigned int unk24;
-    unsigned int unk28;
-    int pad1[9];
-};
+
+
 
 class AIMaster {
 public:
@@ -49,10 +39,10 @@ void __cdecl SendAmbientContinue(void* creature)
             {
                 ev = new CScriptEvent();
                 SmartData::Attribute* attr = (SmartData::Attribute*)((char*)creature + 4);
-                ev->unk20 = 0x402;
-                ev->unk24 = attr->Get();
+                ev->type = 0x402;
+                ev->creator = attr->Get();
                 ev->SetObject(0, attr->Get());
-                ev->unk28 = attr->Get();
+                ev->target = attr->Get();
                 ai->DeliverNow(attr->Get(), attr->Get(), 10, ev);
                 typedef void (__thiscall *VFn)(void*);
                 int* vt = *(int**)creature;

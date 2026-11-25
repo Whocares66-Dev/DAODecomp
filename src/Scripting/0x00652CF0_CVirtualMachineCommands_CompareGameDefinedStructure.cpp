@@ -1,9 +1,7 @@
+#include "CScriptEvent.h"
 #include "Command.h"  // verified class header (tools/adopt.py)
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
-class CScriptEvent {
-public:
-    int Equals(const void* other);
-};
+
 
 
 

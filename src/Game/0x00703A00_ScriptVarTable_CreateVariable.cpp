@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x00703A00 ScriptVarTable::CreateVariable.
 
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
@@ -14,7 +15,7 @@ template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Strin
 __forceinline ECBase::ECString::ECString() {}
 
 #include "ECBase/ECDynArray.h"
-class CScriptEvent { public: CScriptEvent(); int pad[20]; };
+
 #include "CGameEffect.h"
 
 class ScriptVariable {

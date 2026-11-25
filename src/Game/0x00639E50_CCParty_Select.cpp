@@ -1,14 +1,7 @@
+#include "CScriptEvent.h"
 // Candidate for 0x00639E50 CCParty::Select.
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    char pad0[0x20];
-    int type;
-    unsigned int creator;
-    unsigned int target;
-    char pad1[0x50 - 0x2c];
-};
+
 
 class ScriptEventPtr {
 public:

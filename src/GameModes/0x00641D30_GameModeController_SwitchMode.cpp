@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "GameModeRequest.h"
 
 #include "Messages/MessageObserver.h"
@@ -50,20 +51,9 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    void SetObject(unsigned index, unsigned obj);
-    void SetInteger(unsigned index, int value);
-    char pad0[0x20];
-};
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;
-    unsigned creator;
-    char pad28[0x28];
-};
+
+
 
 class CCModule {
 public:

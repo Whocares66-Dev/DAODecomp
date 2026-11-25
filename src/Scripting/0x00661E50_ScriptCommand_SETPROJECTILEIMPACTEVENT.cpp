@@ -1,13 +1,9 @@
+#include "CScriptEvent.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CScriptEvent {
-public:
-    char pad[0x4c];
-    CScriptEvent(const CScriptEvent& other);
-    virtual ~CScriptEvent();
-};
+
 
 class CProjectile {
 public:

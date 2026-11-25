@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x006985F0 CCObject::DeliverEventScript.
 
 #include "SmartData/Attribute.h"
@@ -8,16 +9,7 @@
 // out of line in the exe (0x0067D390)
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
-class CScriptEvent {
-public:
-    virtual ~CScriptEvent();
-    char pad4[0x1C];
-    int type;      // 0x20
-    int creator;   // 0x24
-    int target;    // 0x28
-    char pad2c[0x50 - 0x2C];
-    CScriptEvent();
-};
+
 
 #include <CGameObject.h>
 

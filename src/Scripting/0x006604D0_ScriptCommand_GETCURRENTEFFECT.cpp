@@ -1,13 +1,9 @@
+#include "CScriptEvent.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CScriptEvent {
-public:
-    char pad0[0x20];
-    int type;
-    unsigned int GetIntegerAt(unsigned int index);
-};
+
 
 class GameObject {
 public:
