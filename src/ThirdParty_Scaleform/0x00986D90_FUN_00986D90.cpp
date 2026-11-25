@@ -1,25 +1,6 @@
-struct Value { char FUN_00985BA0(int value); };
-struct Entry { int next; int hash; Value* value; };
-struct Table { int pad[2]; Entry entries[1]; };
-
-// Searches a chain of entries for a matching value.
-// FUNCTION: 0x00986D90
-int __fastcall FUN_00986D90(Table** self, void*, int* key, int hash) {
-    Entry* entry = &(*self)->entries[hash];
-    int index = hash;
-    if (entry->next != -2 && entry->hash == hash) {
-        do {
-            if (entry->hash == hash) {
-                Value* value = entry->value;
-                int lookup = *key;
-                char equal = value->FUN_00985BA0(lookup);
-                if (equal) return index;
-            }
-            index = entry->next;
-            if (index == -1) break;
-            entry = &(*self)->entries[index];
-        } while (true);
-    }
-    return -1;
-}
-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/Text/GFxTextCore.h"
+// GFxTextAllocator::TextFormatStorage's type (a cached set of GFxTextFormatPtr): finds a format in its chain (the find of AllocateTextFormat's get;
+// set's GFxTextFormat* key compiles to the same code).
+// FUNCTION: 0x00986D90 std::ghash_set::find_index_core
+template ptrdiff_t GTL::ghash_set<GFxTextFormatPtr, GFxTextFormatPtr::HashFunctor>::find_index_core<const GFxTextFormat*>(const GFxTextFormat* const&, size_t) const;

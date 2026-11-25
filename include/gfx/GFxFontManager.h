@@ -23,25 +23,27 @@ class GFxFontHandle : public GNewOverrideBase
 
     public:
 
+    // At +0x10, before pFont (+0x14) and pSourceMovieDef (+0x18): the exe's construction (0x0099FD60, Alloc(0x1C))
+    // stores 1.0f at +0x10, and the inlined destructor (in 0x00993BF0) releases +0x18, then +0x14, then FontName.
+    Float FontScaleFactor;
+
     GPtr<GFxFontResource> pFont;
 
     GPtr<GFxMovieDef> pSourceMovieDef;
-
-    Float FontScaleFactor;
 
     GFxFontHandle(GFxFontManager *managerArg, GFxFontResource *fontArg,
     const char* fontNameArg = 0, UInt overridenFontFlagsArg = 0,
     GFxMovieDef* defImplArg = 0)
     : RefCount(1), pFontManager(managerArg), OverridenFontFlags(overridenFontFlagsArg),
-    pFont(fontArg), pSourceMovieDef(defImplArg), FontScaleFactor(1.f)
+    FontScaleFactor(1.f), pFont(fontArg), pSourceMovieDef(defImplArg)
     {
 
         if (fontNameArg && (GFxString::CompareNoCase(fontArg->GetName(), fontNameArg) != 0))
         FontName = fontNameArg;
     }
     GFxFontHandle(const GFxFontHandle& fArg) : RefCount(1), pFontManager(fArg.pFontManager),
-    OverridenFontFlags(fArg.OverridenFontFlags), FontName(fArg.FontName), pFont(fArg.pFont),
-    pSourceMovieDef(fArg.pSourceMovieDef), FontScaleFactor(fArg.FontScaleFactor)
+    OverridenFontFlags(fArg.OverridenFontFlags), FontName(fArg.FontName),
+    FontScaleFactor(fArg.FontScaleFactor), pFont(fArg.pFont), pSourceMovieDef(fArg.pSourceMovieDef)
     {
     }
     inline ~GFxFontHandle();
