@@ -11,13 +11,8 @@ public:
     virtual ~Disposable() {}
 };
 
-class EclipseGame {
-public:
-    char pad0[0xb4];
-    Disposable* unkB4;
-    Disposable* unkB8;
-    bool ShutdownGame();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00402090
 bool EclipseGame::ShutdownGame()
@@ -27,13 +22,13 @@ bool EclipseGame::ShutdownGame()
         net->DisconnectIfConnected();
     }
     g_clientExoApp->ShutdownGame();
-    if (unkB4 != 0) {
-        delete unkB4;
+    if (timerB4 != 0) {
+        delete timerB4;
     }
-    unkB4 = 0;
-    if (unkB8 != 0) {
-        delete unkB8;
+    timerB4 = 0;
+    if (timerB8 != 0) {
+        delete timerB8;
     }
-    unkB8 = 0;
+    timerB8 = 0;
     return true;
 }

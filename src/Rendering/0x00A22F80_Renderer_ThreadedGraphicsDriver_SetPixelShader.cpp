@@ -1,13 +1,7 @@
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -23,7 +17,7 @@ public:
 }
 
 // FUNCTION: 0x00A22F80
-void Renderer::ThreadedGraphicsDriver::SetPixelShader(void* shader)
+void ::Renderer::ThreadedGraphicsDriver::SetPixelShader(void* shader)
 {
     GraphicsCommandRing* ring = commandRing;
     ring->freeBytes = ring->freeBytes - 8;

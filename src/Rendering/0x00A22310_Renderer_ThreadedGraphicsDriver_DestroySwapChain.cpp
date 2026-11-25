@@ -1,13 +1,7 @@
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 namespace Multithreading {
 unsigned int GetCurrentThreadId();
 }
@@ -47,7 +41,7 @@ public:
 }
 
 // FUNCTION: 0x00A22310
-void Renderer::ThreadedGraphicsDriver::DestroySwapChain(void* swapChain)
+void ::Renderer::ThreadedGraphicsDriver::DestroySwapChain(void* swapChain)
 {
     if (Multithreading::GetCurrentThreadId() == g_renderThreadId) {
         typedef void (__thiscall *SlotFn)(void*, void*);
@@ -56,7 +50,7 @@ void Renderer::ThreadedGraphicsDriver::DestroySwapChain(void* swapChain)
         f(d, swapChain);
         return;
     }
-    Renderer::GraphicsCommandRing* ring = commandRing;
+    ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 8;
     int left = ring->freeBytes;
     if (!(left > 0)) {

@@ -58,7 +58,7 @@ public:
 }
 
 // FUNCTION: 0x00A21FD0
-void* Renderer::ThreadedGraphicsDriver::vfunction34(int a1, int a2, int a3)
+void* ::Renderer::ThreadedGraphicsDriver::vfunction34(int a1, int a2, int a3)
 {
     return ((WrappedDriver*)wrappedDriver)->CreateVertexShaderFromSource(a1, a2, a3);
 }

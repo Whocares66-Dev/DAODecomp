@@ -26,11 +26,8 @@ extern ECBase::ECString g_emptyString;
 extern unsigned DAT_00AF0444;
 extern unsigned DAT_00AF0458;
 
-class EclipseGame {
-public:
-    void ProcessCommandIni();
-    void ProcessCommandLineOption(ECBase::ECString* key, ECBase::ECString* value, bool applyDirs);
-};
+#include "EclipseGame.h"
+
 
 #define TRIM(s) (s).Trim(L"\n\r \t=")
 

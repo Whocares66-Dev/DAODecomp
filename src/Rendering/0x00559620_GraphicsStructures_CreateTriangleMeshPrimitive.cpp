@@ -17,14 +17,8 @@ namespace Graphics
 {
 class MaterialState;
 }
-namespace Eclipse
-{
-class IGraphicsInternal
-{
-  public:
-    void RegisterObject(unsigned int);
-};
-} // namespace Eclipse
+#include "Eclipse/IGraphicsInternal.h"
+// namespace Eclipse
 namespace Physics
 {
 class PhysicsManager
@@ -150,7 +144,7 @@ void *__cdecl GraphicsStructures::CreateTriangleMeshPrimitive(int primitiveType,
         manager->CookTriangleMesh(mesh, mesh->GetMesh());
         blueprint.Get()->node->body = new Physics::RigidBodyPrototype;
         ((Eclipse::IGraphicsInternal *)blueprint.Get()->node->body)
-            ->RegisterObject(reinterpret_cast<unsigned int>(mesh));
+            ->Eclipse::IGraphicsInternal::RegisterObject((Graphics::IBaseObject*)mesh);
         {
             Physics::RigidBodyPrototype *body = blueprint.Get()->node->body;
             body->unk50 = 2;

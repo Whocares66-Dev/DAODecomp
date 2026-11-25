@@ -1,3 +1,8 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "MessageRegistry.h"
 #include "HideContextMenuMessage.h"
 #include "Messages/Private/MessageHandler.h"
@@ -40,10 +45,7 @@ public:
     virtual void vfB();
 };
 
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 class GUISystem {
 public:

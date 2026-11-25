@@ -114,7 +114,7 @@ public:
 }
 
 // FUNCTION: 0x00A222C0
-void Renderer::ThreadedGraphicsDriver::DestroyUmbraRenderer(void* renderer)
+void ::Renderer::ThreadedGraphicsDriver::DestroyUmbraRenderer(void* renderer)
 {
     ((WrappedDriver*)wrappedDriver)->DestroyUmbraRenderer(renderer);
 }

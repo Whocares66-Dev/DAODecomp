@@ -1,13 +1,7 @@
 #include "Physics/BoxShapePrototype.h"
 #include "Physics/RigidBodyPrototype.h"
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void RegisterObject(unsigned int obj);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 namespace Physics {
 class Physics {
 public:
@@ -27,7 +21,7 @@ void* __cdecl Physics::Physics::MakeBoxBodyPrototype(void* shapeArg, float* posi
     pose.w = 1.0f;
     shape->SetPose(*(const IntVec4*)&pose, *(const Math::Vec4a*)rotation);
     body = new RigidBodyPrototype();
-    ((Eclipse::IGraphicsInternal*)body)->RegisterObject((unsigned int)shape);
+    ((Eclipse::IGraphicsInternal*)body)->Eclipse::IGraphicsInternal::RegisterObject((Graphics::IBaseObject*)shape);
     return body;
 }
 

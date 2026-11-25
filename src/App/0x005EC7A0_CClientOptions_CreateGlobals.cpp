@@ -14,12 +14,8 @@ public:
     __forceinline unsigned size() { return ((ECBase::ECString*)this)->size(); }
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    StringTemporary GetVOLanguageOverride();
-    StringTemporary GetLocaleOverride();
-};
+#include "EclipseGame.h"
+
 
 unsigned int Crc32Wide(void* data, int length);
 void* operator new(unsigned int size);

@@ -28,26 +28,15 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    char pad0[0x4C];
-    int width;
-    int height;
-    void* unk58;
-
-    virtual void SetWindowSize(int width, int height);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527A70
 void Eclipse::IGraphicsInternal::SetWindowSize(int width, int height)
 {
-    this->width = width;
-    this->height = height;
-    if (unk58 != 0) {
-        if (((Stub*)unk58)->GetDword_0xC0() != 0) {
-            Renderer::Renderer* r = (Renderer::Renderer*)((Stub*)unk58)->GetDword_0xC0();
+    this->field50 = width;
+    this->field54 = height;
+    if (scene58 != 0) {
+        if (((Stub*)scene58)->GetDword_0xC0() != 0) {
+            Renderer::Renderer* r = (Renderer::Renderer*)((Stub*)scene58)->GetDword_0xC0();
             r->SetWindowRect(0, 0, width, height);
         }
     }

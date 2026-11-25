@@ -1,4 +1,4 @@
-// Candidate for 0x00A23850 Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar.
+// Candidate for 0x00A23850 ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar.
 
 namespace Renderer {
 class ThreadedGraphicsDriver {
@@ -9,7 +9,7 @@ public:
 }
 
 // FUNCTION: 0x00A23850
-void Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(void* param, int index, void* data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(void* param, int index, void* data)
 {
     SetShaderParameterData(param, index, data, 4);
 }

@@ -14,10 +14,7 @@
 
 #include "MessageRegistry.h"
 
-class IGUISystem : public Messages::MessageReceiver, public Messages::Observer {
-public:
-    static Messages::ClassInfo* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 namespace GUI {
 class GUISystem : public IGUISystem {

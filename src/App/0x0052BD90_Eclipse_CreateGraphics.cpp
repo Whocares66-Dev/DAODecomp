@@ -1,11 +1,4 @@
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    IGraphicsInternal();
-    int pad0[0x188 / 4];
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 // FUNCTION: 0x0052BD90

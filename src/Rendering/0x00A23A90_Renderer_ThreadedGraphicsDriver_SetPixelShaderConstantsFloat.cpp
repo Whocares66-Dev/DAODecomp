@@ -7,7 +7,7 @@ public:
 }
 
 // FUNCTION: 0x00A23A90
-void Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, void* data, int count)
+void ::Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, void* data, int count)
 {
     SetShaderConstants(startRegister, data, count, false, true);
 }

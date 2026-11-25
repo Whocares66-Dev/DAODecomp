@@ -11,10 +11,8 @@ public:
 };
 }
 
-class EclipseGame {
-public:
-    bool ShutdownFacialAnimation();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00402000
 bool EclipseGame::ShutdownFacialAnimation()

@@ -16,6 +16,7 @@
 #undef RegisterClass
 #include "ECBase/ECString.h"
 #include "Resources.h"
+#include "EclipseGame.h"
 #define Stub AttributeStub
 #include "SmartData/IAttribute.h"
 #undef Stub

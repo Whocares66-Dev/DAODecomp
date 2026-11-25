@@ -63,7 +63,7 @@ public:
     int field240;
     unsigned char field244;
     char pad1[0x250 - 0x245];
-    unsigned char field250;
+    unsigned char f250;
     char pad2[0x278 - 0x251];
 };
 
@@ -84,13 +84,8 @@ public:
     bool SetGUISystem(GUI::DragonAgeGUISystem* sys);
 };
 
-class EclipseGame {
-public:
-    bool IsInputSuspended();
-    bool CreateGUISystem();
-    char pad0[0x250];
-    unsigned char field250;
-};
+#include "EclipseGame.h"
+
 
 extern CClientOptions* g_ClientOptions;
 extern CClientExoApp* g_clientExoApp;
@@ -104,7 +99,7 @@ bool EclipseGame::CreateGUISystem()
         sys->field244 = *(unsigned char*)(p ? p + 0xc : 0);
         sys->field240 = *(int*)((p ? p + 4 : 0) + 4);
         bool r = g_clientExoApp->SetGUISystem(sys);
-        if (field250 != 0) {
+        if (f250 != 0) {
             sys->SetGuiVisible(false);
         }
         return r;

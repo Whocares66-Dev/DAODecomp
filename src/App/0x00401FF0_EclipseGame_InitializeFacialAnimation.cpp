@@ -8,10 +8,8 @@ public:
 };
 }
 
-class EclipseGame {
-public:
-    bool InitializeFacialAnimation();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00401FF0
 bool EclipseGame::InitializeFacialAnimation()

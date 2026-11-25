@@ -24,13 +24,7 @@ public:
     int unk14;
 };
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -44,7 +38,7 @@ public:
 }
 
 // FUNCTION: 0x00A22EA0
-void Renderer::ThreadedGraphicsDriver::UnlockBuffer(void* buffer)
+void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(void* buffer)
 {
     BufferStandIn* b = (BufferStandIn*)buffer;
     if ((b->unk14 & 2) != 0) {

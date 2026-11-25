@@ -1,5 +1,6 @@
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include "Resources.h"  // verified class header (tools/adopt.py)
+#include "EclipseGame.h"
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 class CCArea;

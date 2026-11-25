@@ -11,11 +11,8 @@ template<> vector<int>::vector(size_type);
 template<> vector<int>::~vector();
 }
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    class OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class OnlineFeatures {
 public:

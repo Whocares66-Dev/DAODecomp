@@ -34,11 +34,8 @@ extern CClientOptions* g_ClientOptions;
 
 class OnlineFeatures;
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class OnlineFeatures {
 public:

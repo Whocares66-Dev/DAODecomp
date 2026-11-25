@@ -81,7 +81,7 @@ public:
 }
 
 // FUNCTION: 0x00A22070
-void* Renderer::ThreadedGraphicsDriver::CreateFontGlyphBatch(int a, int b, int c, int d)
+void* ::Renderer::ThreadedGraphicsDriver::CreateFontGlyphBatch(int a, int b, int c, int d)
 {
     return ((WrappedDriver*)wrappedDriver)->CreateFontGlyphBatch(a, b, c, d);
 }

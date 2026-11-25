@@ -1,4 +1,5 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
+#include "EclipseGame.h"
 class GameMode {
 public:
     int pad0[0x84 / 4];

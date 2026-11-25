@@ -44,7 +44,7 @@ void SetRenderTarget(void* view, unsigned int slot);
 
 // From src/Rendering/0x0045D7E0_Renderer_FBIBindTarget_FBIBindTarget.cpp
 // FUNCTION: 0x0045D7E0
-Renderer::FBIBindTarget::~FBIBindTarget()
+::Renderer::FBIBindTarget::~FBIBindTarget()
 {
     if (field18 != 0) {
         Graphics::GetSubmitDriver()->DestroyViewport(field18);
@@ -54,7 +54,7 @@ Renderer::FBIBindTarget::~FBIBindTarget()
 
 // From src/Rendering/0x0045E190_Renderer_FBIBindTarget_FBIBindTarget.cpp
 // FUNCTION: 0x0045E190
-Renderer::FBIBindTarget::FBIBindTarget(RenderTarget* target, int slot, int viewportMode)
+::Renderer::FBIBindTarget::FBIBindTarget(RenderTarget* target, int slot, int viewportMode)
     : FrameBufferInstruction(10)
 {
     if (target == 0 || target->unk28 != 0) {
@@ -67,11 +67,11 @@ Renderer::FBIBindTarget::FBIBindTarget(RenderTarget* target, int slot, int viewp
             RenderObj* in = s->field10;
             unsigned w = s->GetW();
             unsigned h = s->GetH();
-            float sy = Renderer::FrameBufferEffects::s_viewportScaleY;
-            unsigned mh = Renderer::FrameBufferEffects::s_mainHeight;
-            float sx = Renderer::FrameBufferEffects::s_viewportScaleX;
+            float sy = ::Renderer::FrameBufferEffects::s_viewportScaleY;
+            unsigned mh = ::Renderer::FrameBufferEffects::s_mainHeight;
+            float sx = ::Renderer::FrameBufferEffects::s_viewportScaleX;
             unsigned mrh = g_mainRenderTarget->vf08();
-            unsigned mw = Renderer::FrameBufferEffects::s_mainWidth;
+            unsigned mw = ::Renderer::FrameBufferEffects::s_mainWidth;
             unsigned mrw = g_mainRenderTarget->vf04();
             field18->Run((unsigned)(((float)mw / (float)mrw) * (float)w),
                 (unsigned)(((float)mh / (float)mrh) * (float)h),
@@ -88,7 +88,7 @@ Renderer::FBIBindTarget::FBIBindTarget(RenderTarget* target, int slot, int viewp
 #define Slot1 GetW
 #define Slot2 GetH
 // FUNCTION: 0x0045E410
-void Renderer::FBIBindTarget::Execute()
+void ::Renderer::FBIBindTarget::Execute()
 {
     if (enabled == 0) {
         return;
@@ -133,7 +133,7 @@ void Renderer::FBIBindTarget::Execute()
 #define field18 refreshField18
 // From src/Rendering/0x0045E650_Renderer_FBIBindTarget_Refresh.cpp
 // FUNCTION: 0x0045E650
-void Renderer::FBIBindTarget::Refresh() {
+void ::Renderer::FBIBindTarget::Refresh() {
  RenderOwner* owner = field10;
  if (owner) {
   ViewScaler* s = owner->scaler;

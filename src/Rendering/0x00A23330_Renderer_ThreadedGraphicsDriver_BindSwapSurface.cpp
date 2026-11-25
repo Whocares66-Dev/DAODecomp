@@ -1,4 +1,4 @@
-// Candidate for 0x00A23330 Renderer::ThreadedGraphicsDriver::BindSwapSurface.
+// Candidate for 0x00A23330 ::Renderer::ThreadedGraphicsDriver::BindSwapSurface.
 
 namespace Graphics {
 class GraphicsDriver {
@@ -7,13 +7,7 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile* addend);
@@ -32,7 +26,7 @@ public:
 }
 
 // FUNCTION: 0x00A23330
-void Renderer::ThreadedGraphicsDriver::BindSwapSurface(void* surface)
+void ::Renderer::ThreadedGraphicsDriver::BindSwapSurface(void* surface)
 {
     char* ring = (char*)commandRing;
     *(int*)(ring + 0x60000c) -= 8;

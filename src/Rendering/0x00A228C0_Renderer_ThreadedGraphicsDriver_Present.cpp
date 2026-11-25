@@ -2,13 +2,7 @@
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -23,9 +17,9 @@ public:
 }
 
 // FUNCTION: 0x00A228C0
-bool Renderer::ThreadedGraphicsDriver::Present()
+bool ::Renderer::ThreadedGraphicsDriver::Present()
 {
-    Renderer::GraphicsCommandRing* ring = commandRing;
+    ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes = ring->freeBytes + -4;
     if (ring->freeBytes <= 0) {
         g_graphics->WaitForRenderThread();

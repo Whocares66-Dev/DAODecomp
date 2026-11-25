@@ -93,7 +93,7 @@ public:
 }
 
 // FUNCTION: 0x00A22150
-int Renderer::ThreadedGraphicsDriver::vfunction69(void* object, int a)
+int ::Renderer::ThreadedGraphicsDriver::vfunction69(void* object, int a)
 {
     return ((WrappedDriver*)wrappedDriver)->vfunction69(object, a);
 }

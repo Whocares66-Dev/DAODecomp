@@ -57,21 +57,15 @@ public:
 };
 }
 
-class EclipseGame {
-public:
-    int level;                    // +0x00
-    ECBase::ECString textureQualityName; // +0x04
-    ECBase::ECString str20;           // +0x20
-    AddInsManager* GetAddInManager();
-    void SetTextureQuality(int level);
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00402E30
 void EclipseGame::SetTextureQuality(int level)
 {
     int old = this->level;
     if (old != level) {
-        if (!textureQualityName.empty()) {
+        if (!str4.empty()) {
             {
                 TextureStringStorage s(L"PATCH_TEXTURES:");
                 ECResMan::Manager()->ReleaseSource(s);
@@ -92,19 +86,19 @@ void EclipseGame::SetTextureQuality(int level)
         this->level = level;
         switch (level) {
         case 2:
-            textureQualityName.Assign(L"high");
+            str4.Assign(L"high");
             break;
         default:
-            textureQualityName.Assign(L"medium");
+            str4.Assign(L"medium");
             break;
         }
         {
             TextureStringStorage s(L"PATCH_TEXTURES");
-            ECFileAccess::Aliases::Get()->Add(s, ((const StringConcat&)((const StringConcat&)((const StringConcat&)str20).FUN_004C3420(L"packages\\core\\textures\\patch_")).FUN_004C3360(textureQualityName)).FUN_004C3420(L"\\"));
+            ECFileAccess::Aliases::Get()->Add(s, ((const StringConcat&)((const StringConcat&)((const StringConcat&)str20).FUN_004C3420(L"packages\\core\\textures\\patch_")).FUN_004C3360(str4)).FUN_004C3420(L"\\"));
         }
         {
             TextureStringStorage s(L"TEXTURES");
-            ECFileAccess::Aliases::Get()->Add(s, ((const StringConcat&)((const StringConcat&)((const StringConcat&)str20).FUN_004C3420(L"packages\\core\\textures\\")).FUN_004C3360(textureQualityName)).FUN_004C3420(L"\\"));
+            ECFileAccess::Aliases::Get()->Add(s, ((const StringConcat&)((const StringConcat&)((const StringConcat&)str20).FUN_004C3420(L"packages\\core\\textures\\")).FUN_004C3360(str4)).FUN_004C3420(L"\\"));
         }
         {
             TextureStringStorage s(L"TEXTURES:");

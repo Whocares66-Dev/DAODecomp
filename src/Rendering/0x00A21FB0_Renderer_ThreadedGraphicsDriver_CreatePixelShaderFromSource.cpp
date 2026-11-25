@@ -1,4 +1,4 @@
-// Candidate for 0x00A21FB0 Renderer::ThreadedGraphicsDriver::vfunction32.
+// Candidate for 0x00A21FB0 ::Renderer::ThreadedGraphicsDriver::vfunction32.
 
 namespace Graphics {
 class GraphicsDriver {
@@ -20,7 +20,7 @@ public:
 }
 
 // FUNCTION: 0x00A21FB0
-void* Renderer::ThreadedGraphicsDriver::vfunction32()
+void* ::Renderer::ThreadedGraphicsDriver::vfunction32()
 {
     typedef void* (__thiscall *Slot32)(void*);
     void* d = wrappedDriver;

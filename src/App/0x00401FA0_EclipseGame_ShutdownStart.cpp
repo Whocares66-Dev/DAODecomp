@@ -11,10 +11,8 @@ public:
 
 extern GraphicsDevice* g_graphics;
 
-class EclipseGame {
-public:
-    bool ShutdownStart();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00401FA0
 bool EclipseGame::ShutdownStart()

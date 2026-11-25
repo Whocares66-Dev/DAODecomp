@@ -214,3 +214,52 @@ HG3 progress (measured on the 132 units that include gfx/ headers plus every uni
   struct of temporaries). The old private-copy unit stays on master until that matches.
 - Not started: sprite Level (+0x1A8), SuppressActionErrors (+0xE8), the Set__proto__/Get__constructor__ signatures (env instead of string context), the unit
   conversions beyond these, the root-header switches.
+
+## HG4 (2026-11-24): interpreter-unit conversion, measured scope; no code changed
+
+Baseline: the 290 units that include one of the five root headers (GASObjectInterface/GASEnvironment/GASGlobalContext/GASFnCall/GASLocalFrame)
+all MATCH (290/290, scratch/measure.py, 6 jobs); the 162 units reaching gfx/ headers: 158 pass, the four others are the known three plus
+0x00981890 only while Set__proto__ was out of line (below).
+Why no unit was converted: the units are not copies of one shape. The private classes by count (class definitions inside the 290 units):
+GASObject 210, State 70, GASStringContext 57, GASString 50, Value/GASValue 94, RefObj/RefObject 107, FUN_00982C80 view 47, Pair 44,
+Context 42, Table 39, Obj 38; each unit hand-fits them to one function's offsets. A conversion recipe per group does not exist because the
+real classes differ from the exe's, not only from the copies. Measured on two samples:
+- 0x009A8470 GASRectangleProto constructor on gfx (GASPrototype ctor + InitFunctionMembers + SetMemberRaw of GASValue(0)): 847 bytes against 1212 and
+  a different frame; the exe's prototype constructor is inlined, interns its names itself (StringTable lookup + refcount) and builds each
+  GASCFunctionObject with GMemory::Alloc + InitNewRefCountMem; gfx's loop shape is a different release. The 47 `FUN_00982C80` prototype
+  constructors (GASPrototype<...> with State unk3c/unk48/unk54) need gfx's GASPrototype rewritten on the exe's members first.
+- 0x0099CCA0 GASObject(GASEnvironment*) on gfx: layout differs (exe: GASFunctionRef state at +0x1C, +0x28/+0x2C plain members; gfx GASObject has
+  Members hash, ResolveHandler, pWatchpoints, flags) and the exe's `GASObject::Init` 0x0099ADF0 is out of line. GASObject's real members must
+  be settled from the constructors (0x0099CC40, 0x0099CCA0, 0x00981810 dtor) before any prototype/object unit can move.
+Settled from the exe (item 3):
+- Set__proto__ (0x00920440) and Get__constructor__ (0x009203E0) take the string context, as gfx declares them: 0x0099CCA0 passes `env + 0x78`
+  (the string context embedded in the environment, `*psc` = global context) and the bodies read the builtin strings through `*(char**)arg + 0x120`
+  (__proto__) and `+ 0x128` (__constructor__); Get__constructor__ returns a 12-byte GASFunctionRef through the hidden result pointer. So the
+  earlier "environment instead of string context" note was a misreading; no signature change is needed.
+- 0x00920440 on gfx's own body (`if (!pProto) SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin___proto__), GASValue(GASValue::UNSET),
+  DontDelete|DontEnum); pProto = proto;`) MATCHes (117 bytes) as an out-of-line function. But it must stay `__forceinline virtual` in
+  gfx/GFxObject.h: the CFunction constructor 0x00981890 inlines it (virtual call through slot 12), while the proto constructors call 0x00920440 out of
+  line. Taking it out of the header broke 0x00981890 (reverted). It becomes a unit when a unit that emits GASObject's vftable exists (the real
+  GASObject constructors above), annotated `// FUNCTION: 0x00920440 GASObject::Set__proto__` like DataInterface::AddRef.
+Not done (no evidence gathered): the three near misses (0x00981B70, 0x00981120, 0x00981AE0), sprite Level +0x1A8 and SuppressActionErrors +0xE8,
+and the root-header switches (every one of the 290 units still defines its own copies; nothing could be switched).
+
+HG4 follow-up (steps 1-4 of the coordinator's list, evidence only; nothing in include/ or src/ changed)
+- GASObject members already agree with the exe: +0x18 Members (4-byte hash), +0x1C ResolveHandler (12-byte GASFunctionRef, Init 0x00980BA0),
+  +0x28 pWatchpoints, +0x2C ArePropertiesSet, +0x2D IsListenerSet; `GASObject::Init` 0x0099ADF0 is `IsListenerSet = false` only (5 bytes, out of line),
+  the constructor initialises the other two inline. Nothing to rewrite in gfx/GFxObject.h's GASObject (the two outputs of 0x0099CCA0 on the real
+  class differ only by what is below).
+- 0x0099CCA0 on the real class (scratch test) differs by three things: (1) the exe calls `GASGlobalContext::GetPrototype(GPtr<GASObject>*, type)`
+  out of line (0x00939640, args: out pointer, type; ecx = global context = `*(env+0x78)`); gfx has it inline over `Prototypes.get`. (2) the exe's
+  GASObject constructor stores only the final two vptrs (no GRefCountBase<GASObject> intermediate store); the real-class compile stores the
+  base's vftable between the two base-constructor calls. (3) `Set__proto__` is out of line (0x00920440) while 0x00981890 inlines it (see above).
+- 0x00939640 is not gfx's `Prototypes.get`: when the entry is absent it creates it (0x00939590: takes the builtin name string at
+  `self + type*4 + 0x10`, finds a registry entry {creator function, GASFunctionRef} via 0x00939010, calls the creator with a result slot, stores
+  the result into the entry, looks it up again) and returns the retained pointer. The game's GASGlobalContext therefore has a lazy built-in
+  class registry that gfx's release does not (the extra hash members at +0x274/+0x278 and the 0x14 unknown bytes at +0x27C in the HG2 note are
+  that). The registry's layout and the creator signature are the next thing to read from the global-context constructor; every prototype
+  constructor (47 units) and the GASObject(env) constructor depend on the out-of-line GetPrototype.
+- 0x00981AE0 (As destructor) on the real class: body and order agree with the exe up to the tail (the same `jmp` to the base destructor,
+  the same release sequence; sizes 151 vs 138); the only difference is the two vptr stores at entry that the exe lacks, with or without
+  `throw()`. The exe's scalar deleting destructor 0x009828A0 calls 0x00981AE0 directly. Unsolved: the spelling that makes cl drop dead vptr
+  stores in front of a tail call to an out-of-line base destructor.

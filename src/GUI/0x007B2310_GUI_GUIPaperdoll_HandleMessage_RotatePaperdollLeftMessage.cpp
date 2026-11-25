@@ -3,11 +3,12 @@
 // Isolate the renderer header's independent Vector4f declaration.
 #include "Graphics.h"  // verified class header (tools/adopt.py)
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphicsInternal.h"
 __forceinline void* operator new(unsigned int, Quaternion* p) { return p; }
 
 
 
-extern Graphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 extern const double DAT_00AE7118;
 
 namespace GUI {
@@ -25,7 +26,7 @@ public:
 // FUNCTION: 0x007B2310
 bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage(void* msg)
 {
-    float scale = (float)g_graphics->field_0x48;
+    float scale = (float)g_graphics->field48;
     float angle = (float)(scale * field_0x11C * DAT_00AE7118);
     Quaternion local20;
     Quaternion local10;

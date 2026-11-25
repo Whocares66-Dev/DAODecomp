@@ -6,10 +6,10 @@ public:
     void PlaySound(void* eventName);
 };
 
-class GUISystem {
-public:
-    void PlaySound(void* eventName);
-};
+}
+#include "GUI/GUISystem.h"
+namespace GUI {
+
 
 }
 

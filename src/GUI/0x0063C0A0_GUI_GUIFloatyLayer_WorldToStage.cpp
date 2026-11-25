@@ -1,5 +1,5 @@
 #include "Graphics.h"  // verified class header (tools/adopt.py)
-#include "Eclipse/IGraphics.h"
+#include "Eclipse/IGraphicsInternal.h"
 namespace GUI {
 class GUIManager {
 public:
@@ -34,7 +34,7 @@ public:
     virtual void WorldToScreen(void* v, float* x, float* y, bool* onScreen);
 };
 
-extern Eclipse::IGraphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 __declspec(align(16)) struct Vec4f {
     float x, y, z, w;
