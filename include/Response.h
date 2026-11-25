@@ -1,0 +1,25 @@
+#pragma once
+// sizeof 0xA8 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
+#include "SmartData/Attribute.h"
+#include "SmartData/InternalStorage.h"
+#include "SmartData/NoMemberLookup.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <stddef.h>
+
+class Response : public SmartData::SmartObject {
+public:
+    virtual ~Response();  // override slot 4, 0x0068D490
+    // virtual ~Response();  // override slot 2 of the table at +8, 0x0068D410 (not declared: secondary table)
+    // virtual ~Response();  // override slot 1 of the table at +28, 0x0068D3F0 (not declared: secondary table)
+    // virtual ~Response();  // override slot 0 of the table at +32, 0x0068D400 (not declared: secondary table)
+    Response(const void* text_ecstring,int icon);  // 0x0068D2A0
+
+    SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrStr;  // +0x58
+    SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrInt;  // +0x80
+    char pad_0090[0x18];  // +0x90 to the end, nothing proves a field
+};
+typedef char Response_off_attrStr[offsetof(Response, attrStr) == 0x58 ? 1 : -1];
+typedef char Response_off_attrInt[offsetof(Response, attrInt) == 0x80 ? 1 : -1];
+typedef char Response_size[sizeof(Response) == 0xA8 ? 1 : -1];
