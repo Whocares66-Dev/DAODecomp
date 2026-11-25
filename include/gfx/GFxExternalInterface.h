@@ -33,7 +33,7 @@ class GASExternalInterfaceProto : public GASPrototype<GASExternalInterface>
     static void GlobalCtor(const GASFnCall& fn);
 };
 
-class GASExternalInterfaceCtorFunction : public GASFunctionObject
+class GASExternalInterfaceCtorFunction : public GASCFunctionObject
 {
     static const GASNameFunction StaticFunctionTable[];
     public:

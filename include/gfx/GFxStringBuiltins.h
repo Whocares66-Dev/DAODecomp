@@ -32,6 +32,7 @@ enum GASBuiltinType
     GASBuiltin_AsBroadcaster,
     GASBuiltin_Date,
     GASBuiltin_Selection,
+    GASBuiltin_IME,
     GASBuiltin_XML,
     GASBuiltin_XMLNode,
     GASBuiltin_Math,
@@ -42,6 +43,10 @@ enum GASBuiltinType
     GASBuiltin_BitmapData,
     GASBuiltin_LoadVars,
     GASBuiltin_TextFormat,
+    GASBuiltin_StyleSheet,
+    GASBuiltin_NetConnection,
+    GASBuiltin_NetStream,
+    GASBuiltin_Video,
 
     GASBuiltin_unknown_,
     GASBuiltin_badtype_,
@@ -145,6 +150,7 @@ enum GASBuiltinType
     GASBuiltin_xMax,
     GASBuiltin_yMin,
     GASBuiltin_yMax,
+    GASBuiltin_hitArea,
 
     GASBuiltin_setCursorType,
     GASBuiltin_LEFT,
@@ -162,6 +168,8 @@ enum GASBuiltinType
     GASBuiltin_5,
     GASBuiltin_6,
     GASBuiltin_7,
+    GASBuiltin_rendererString,
+    GASBuiltin_rendererFloat,
 
     GASBuiltin_length,
     GASBuiltinConst_Count_,

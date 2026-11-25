@@ -287,7 +287,7 @@ class GASFnCall : public GFxLogBase<GASFnCall>
         ThisFunctionRef = thisInArg.ToFunction();
     }
 
-    virtual ~GASFnCall () { }
+    __forceinline virtual ~GASFnCall () { }
 
     GASValue& Arg(int n) const;
 

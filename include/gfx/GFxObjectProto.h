@@ -27,7 +27,7 @@ class GASPrototype : public BaseClass
         for(int i = 0; funcTable[i].Name; i++)
         {
             BaseClass::SetMemberRaw(psc, psc->CreateConstString(funcTable[i].Name),
-            GASFunctionRef (*new GASFunctionObject(psc, pprototype, funcTable[i].Function)),
+            GASFunctionRef (*new GASCFunctionObject(psc, pprototype, funcTable[i].Function)),
             GASPropFlags::PropFlag_DontEnum);
         }
     }
@@ -241,15 +241,7 @@ class GASSuperObject : public GASObject
         SuperProto = altProtoArg;
         pProto = SuperProto;
     }
-    void ResetAltProto()
-    {
-        if (SavedProto)
-        {
-            SuperProto = SavedProto;
-            SavedProto = NULL;
-            pProto = SuperProto;
-        }
-    }
+    void ResetAltProto();
     GASObject* GetSuperProto() { return SuperProto; }
 };
 
