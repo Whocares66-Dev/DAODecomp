@@ -130,7 +130,8 @@ class GASObjectInterface
         Object_ASCharacter_Begin = Object_Sprite,
         Object_Button,
         Object_TextField,
-        Object_ASCharacter_End = Object_TextField,
+        Object_Video,
+        Object_ASCharacter_End = Object_Video,
 
         Object_ASObject,
         Object_ASObject_Begin = Object_ASObject,
@@ -141,6 +142,7 @@ class GASObjectInterface
         Object_MovieClipObject,
         Object_ButtonASObject,
         Object_TextFieldASObject,
+        Object_VideoASObject,
         Object_Matrix,
         Object_Point,
         Object_Rectangle,
@@ -157,8 +159,12 @@ class GASObjectInterface
         Object_XML,
         Object_XMLNode,
         Object_TextFormat,
+        Object_StyleSheet,
+        Object_NetConnection,
+        Object_NetStream,
         Object_Date,
-        Object_ASObject_End = Object_TextFormat
+        Object_ASObject_End = Object_Date,
+        Object_AsBroadcaster
     };
 
     virtual const char* GetTextValue(GASEnvironment* envArg = 0) const { GUNUSED(envArg); return 0; }
