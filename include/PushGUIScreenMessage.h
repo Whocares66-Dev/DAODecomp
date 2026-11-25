@@ -1,11 +1,12 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include <xstring>
+#include "ECBase/ECString.h"
 
 class PushGUIScreenMessage : public Messages::GameMessage {
 public:
     PushGUIScreenMessage();
-    PushGUIScreenMessage(const std::wstring&);
+    PushGUIScreenMessage(const ECBase::ECString& name);  // 0x0051B200: copy-constructs name (+0x04) from it
     PushGUIScreenMessage(const PushGUIScreenMessage&);
     virtual void* GetType();
     virtual void* Clone();
@@ -20,5 +21,5 @@ public:
     static Messages::ClassInfo s_classInfo;
     static void* Create();
     struct GetType { static unsigned int s_guard; };
-    std::wstring name;
+    ECBase::ECString name;  // +0x04 (HandleMessage_PushGUIScreenMessage 0x00610D20 passes its address to SceneIdByName, slot 12, const ECString&)
 };

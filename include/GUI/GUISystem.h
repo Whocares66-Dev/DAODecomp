@@ -26,11 +26,11 @@ public:
     virtual bool Initialize(void* arg);  // slot 5
     virtual void vf18();  // slot 6
     virtual void Shutdown();  // slot 7
-    virtual void Update(float a, float b, int c);  // slot 8
+    virtual void Update(float a, float b, bool paused);  // slot 8
     virtual void SetGuiVisible(bool visible);  // slot 11
     virtual int SceneIdByName(const ECBase::ECString& name);  // slot 12
-    virtual void OpenScreen(unsigned int name);  // slot 17
-    virtual void CloseScreen(unsigned int name);  // slot 18
+    virtual void OpenScreen(const ECBase::ECString& name);  // slot 17
+    virtual void CloseScreen(const ECBase::ECString& name);  // slot 18
     virtual void HideScreen(const ECBase::ECString& name);  // slot 19
     virtual void CacheScene(unsigned int id);  // slot 20
     virtual void UncacheScene(unsigned int id);  // slot 21
@@ -42,7 +42,7 @@ public:
     virtual int GetSelectionBox();  // slot 72
     virtual void PlayGUISound(int row, const ECBase::ECString& column);  // slot 73
     virtual void PlaySound(void* eventName);  // slot 74
-    virtual void PlayOutroByName(void* name);  // slot 81
+    virtual void PlayOutroByName(const ECBase::ECString& name);  // slot 81 (0x00523C70: the argument goes unchanged to SceneIdByName (slot 12, const ECString&))
     virtual void vf148();  // slot 82
     virtual void vf14C();  // slot 83
     virtual void vf150();  // slot 84
@@ -58,7 +58,7 @@ public:
     ~GUISystem();  // 0x00524880
     static ECBase::ECString s_name;  // 0x00C31608: the name the TokenManager knows the system by
     DeletingMap<int, GUIScene*> scenes;  // +0x58
-    ECBase::ECDynArray<int> cachedSceneIds;  // +0x6C
+    ECBase::ECDynArray<unsigned int> cachedSceneIds;  // +0x6C (unsigned: UncacheScene 0x00524085 and CacheScene 0x00524158 pass the unsigned id's own address to RemoveValue / ECDynArray<unsigned int>::IndexOf 0x0063C4B0)
     bool guiVisible;  // +0x7C
     Messages::MessageReceiver* field80;  // +0x80: deleted through slot 4 by the destructor, zeroed after; the constructor stores 0
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> testString;  // +0x84 ("TestString")

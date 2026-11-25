@@ -1,54 +1,12 @@
-namespace ECMemory {
-void __cdecl Free(void* p);
-}
+#include "StringMap.h"
+#include "GraphicsStructures/Morph.h"
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-
-template<class T> struct list {
-    int unk0;
-    void* head;
-    int pad[2];
-    void clear();
-};
-}
-
-struct IMemoryFootprint {
-    virtual ~IMemoryFootprint() {}
-};
-
-struct HashMapStandIn {
-    int pad0;
-    std::list<int> nodes;     // +0x04
-    void* bFirst;             // +0x14
-    void* bLast;              // +0x18
-    void* bEnd;               // +0x1c
-    ~HashMapStandIn() {
-        if (bFirst != 0) {
-            ECMemory::Free(bFirst);
-        }
-        bFirst = 0;
-        bLast = 0;
-        bEnd = 0;
-        std::list<int>* l = &nodes;
-        l->clear();
-        ECMemory::Free(l->head);
-        l->head = 0;
-    }
-};
-
-struct StringMap {
-    HashMapStandIn map;         // +0x00
-    int pad2[2];              // +0x20
-    std::wstring name;        // +0x28
-    IMemoryFootprint footprint; // +0x44
-    ~StringMap();
-};
+// the exe calls the key string's destructor out of line (std::wstring::~wstring 0x004C0DB0)
+template<> std::basic_string<wchar_t>::~basic_string();
 
 // FUNCTION: 0x0056A2A0
-StringMap::~StringMap() {
+template<class T, class K> StringMap<T, K>::~StringMap()
+{
 }
+
+template StringMap<GraphicsStructures::Morph::NodeInfo>::~StringMap();

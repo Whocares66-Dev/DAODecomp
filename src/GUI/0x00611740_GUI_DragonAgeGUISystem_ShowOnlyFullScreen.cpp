@@ -1,19 +1,6 @@
-namespace std {
-    template<class T> struct vector {
-        bool empty();
-    };
-}
-
-namespace GUI {
-    class DragonAgeGUISystem {
-    public:
-        char pad0[0x1e4];
-        std::vector<void*> fullScreens;
-        void PopFullScreen();
-        void ShowAndPushScene(unsigned int sceneId);
-        void ShowOnlyFullScreen(unsigned int sceneId);
-    };
-}
+#include "GUI/DragonAgeGUISystem.h"
+// The exe calls empty out of line (0x0086BEE0, one folded body for 4-byte elements).
+template<> bool std::vector<unsigned int>::empty() const;
 
 // FUNCTION: 0x00611740
 void GUI::DragonAgeGUISystem::ShowOnlyFullScreen(unsigned int sceneId)

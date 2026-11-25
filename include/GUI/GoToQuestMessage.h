@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 namespace GUI {
 class GoToQuestMessage : public Messages::Message {
 public:
@@ -16,7 +17,7 @@ public:
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
     typedef struct GetType GetTypeGuard;
-    std::wstring text;
+    ECBase::ECString text;  // +0x04
     unsigned char flag;
 };
 }

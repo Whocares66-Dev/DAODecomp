@@ -1,26 +1,8 @@
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~DragonAgeGUISystem();
-    virtual bool Initialize(void* arg);
-    virtual void vf18();
-    virtual void Shutdown();
-    virtual void Update();
-    virtual void CacheInGameScenes();
-    virtual void Unload();
-    virtual void SetGuiVisible();
-    virtual void SceneIdByName();
-    virtual void ShowScene(unsigned int sceneId);
-    bool HandleMessage_ShowCharGenGUIMessage(void* message);
-};
-}
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUIScene.h"
 
 // FUNCTION: 0x006067A0
-bool GUI::DragonAgeGUISystem::HandleMessage_ShowCharGenGUIMessage(void* message)
+bool GUI::DragonAgeGUISystem::HandleMessage_ShowCharGenGUIMessage(const ::GUI::ShowCharGenGUIMessage& message)
 {
     ShowScene(1);
     return true;
