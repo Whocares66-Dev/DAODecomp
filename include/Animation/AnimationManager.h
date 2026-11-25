@@ -36,7 +36,8 @@ template<class T> struct HandleArgument {
     __forceinline void AssignTo(Multithreading::SynchSafePointer<T>& destination) const { destination = *handle; }
 };
 
-class IAnimationManager {
+// RTTI: IAnimationManager contains IMemoryFootprint, both at +0, and AnimationManager's one base chain is this
+class IAnimationManager : public Graphics::IMemoryFootprint {
 public:
 };
 
@@ -46,7 +47,7 @@ public:
     virtual void vf00(int flag);
 };
 
-class AnimationManager : public IAnimationManager, public Graphics::IMemoryFootprint {
+class AnimationManager : public IAnimationManager {
 public:
     WStringMap<Multithreading::SynchSafePointer<ModelAnimation> > animations;  // +0x04
     WStringMap<Multithreading::SynchSafePointer<AnimationTree> > trees;        // +0x34
