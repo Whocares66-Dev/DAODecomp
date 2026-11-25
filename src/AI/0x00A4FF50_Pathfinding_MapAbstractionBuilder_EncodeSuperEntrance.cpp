@@ -1,3 +1,4 @@
+#include "Pathfinding/MapAbstractionBuilder.h"
 #include "Pathfinding/MapAbstraction.h"
 
 namespace ECMemory { void __cdecl Free(void*) throw(); }
@@ -7,31 +8,19 @@ struct Entry {
     unsigned char count, unk3;
 };
 
-namespace Pathfinding {
-class MapAbstractionBuilder {
-public:
-    char pad0[0x30];
-    int blocksX, blocksY, blockSide, blockArea, unk40;
 
-    int FirstChildBlock(int superBlock);
-    __declspec(noinline) int ParentBlock(int block) {
-        int col = block % blocksX;
-        int row = block / blocksX;
-        return col / 2 + ((blocksX + 1) / 2) * (row / 2);
-    }
-    int ParentEntrance(void* offsets, void* bytes, unsigned block, int entrance);
-    int AddEdgeByte(void* bytes, int start, int count, int fromBlock, int fromEntrance, int toBlock, int toEntrance);
-    void WriteByte(unsigned i, unsigned char value, void* bytes);
-    int EncodeSuperEntrance(MapAbstraction* map, std::vector<Entry>* offsets, std::vector<unsigned char>* bytes,
-                            int offset, int start, int superBlock, int index);
-};
-}
 
 using namespace Pathfinding;
 
+__declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
+{
+    int col = block % blocksX;
+    int row = block / blocksX;
+    return col / 2 + ((blocksX + 1) / 2) * (row / 2);
+}
+
 // FUNCTION: 0x00A4FF50
-int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction* map, std::vector<Entry>* offsets,
-        std::vector<unsigned char>* bytes, int offset, int start, int superBlock, int index)
+int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction* map, std::vector<Entry>* offsets, std::vector<unsigned char>* bytes, int offset, int start, int superBlock, int index)
 {
     int edgeCount = 0;
     int childOffsets[4] = {0, blocksX, 1, blocksX + 1};

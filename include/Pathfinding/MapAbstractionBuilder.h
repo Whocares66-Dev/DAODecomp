@@ -31,11 +31,11 @@ public:
     int LabelBlockRegions(int blockColumn, int blockRow);  // 0x00A4EAC0
     MapAbstractionBuilder(void* grid, int blockSize);  // 0x00A51B40
     int ParentBlock(int block);  // 0x00A4E5B0
-    static int __stdcall ParentEntrance(void* offsets, void* bytes, unsigned int block, int k);  // 0x00A4EBD0
+    int ParentEntrance(void* offsets, void* bytes, unsigned int block, int k);  // 0x00A4EBD0: __thiscall (EncodeSuperEntrance 0x00A4FF50+0xEF loads ecx = this before the call; ret 0x10)
     int RemoveInteriorRegions(unsigned int col, int row);  // 0x00A4F9A0
     void SetParentEntrance(const EntryVec& offsets, void* bytes, unsigned int block, int k, int unused, unsigned char value);  // 0x00A4ECA0
     int SuperBlockCount();  // 0x00A4E580
-    static void __stdcall WriteByte(unsigned int index, unsigned char value, void* bytes);  // 0x00A4EC30
+    void WriteByte(unsigned int index, unsigned char value, void* bytes);  // 0x00A4EC30: __thiscall (SetParentEntrance 0x00A4ECA0 loads ecx = this before the call; ret 0xC)
     ~MapAbstractionBuilder();  // 0x00A48870
 
     char counts[16];  // +0x0

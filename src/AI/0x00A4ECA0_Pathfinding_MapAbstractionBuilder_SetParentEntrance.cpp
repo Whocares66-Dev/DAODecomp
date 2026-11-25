@@ -1,3 +1,4 @@
+#include "Pathfinding/MapAbstractionBuilder.h"
 void __cdecl _invalid_parameter_noinfo();
 
 struct Entry {
@@ -17,15 +18,7 @@ struct EntryVec {
     unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
 };
 
-namespace Pathfinding {
-class MapAbstractionBuilder {
-public:
-    char pad0[0x30];
-    int unk30;
-    void WriteByte(unsigned int index, unsigned char value, void* bytes);
-    void SetParentEntrance(const EntryVec& offsets, void* bytes, unsigned int block, int k, int unused, unsigned char value);
-};
-}
+
 
 using namespace Pathfinding;
 
