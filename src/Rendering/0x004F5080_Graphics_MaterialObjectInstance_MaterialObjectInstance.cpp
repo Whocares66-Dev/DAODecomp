@@ -1,12 +1,9 @@
 #include <string.h>
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/TextureParameterMap.h"
-// Avoid collisions with the native map header's pair and wstring declarations.
-#define wstring MaterialStateWstring
-#define MaterialObjectInstance MaterialObjectInstanceParameters
 #include "Graphics/MaterialStateOverride.h"
-#undef MaterialObjectInstance
-#undef wstring
+#include "Graphics/MaterialSemantic.h"
+#include "ECBase/ECDynArray.h"
 
 struct Stub { void SetDword_0x18(void* obj); };
 namespace Graphics {
@@ -23,7 +20,7 @@ public:
     int unkC;
     unsigned char unk10;
     struct { int a,b,c,d,e,f; } unk14;
-    std::vector<unsigned int> vec2c;
+    ECBase::ECDynArray<unsigned int> vec2c;
     std::pair<MaterialSemantic*, int> pair3c;
     int unk44;
     int unk48;

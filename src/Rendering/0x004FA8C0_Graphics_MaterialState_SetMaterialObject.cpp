@@ -29,12 +29,12 @@ bool Graphics::MaterialState::SetMaterialObject(void* safePointer)
     if (driver == 0 || *(int*)safePointer == 0) {
         return false;
     }
-    if (*(int*)&safePtr == 0 || ((G2DA*)((Stub*)&safePtr)->GetDword_0x0())->G2DA::GetColumnCount() != ((G2DA*)((Stub*)safePointer)->GetDword_0x0())->G2DA::GetColumnCount()) {
-        safePtr.operator=(*(Multithreading::SynchSafePointer<MaterialShader>*)safePointer);
-        safePtr.MakeWeak();
+    if (*(int*)&shader == 0 || ((G2DA*)((Stub*)&shader)->GetDword_0x0())->G2DA::GetColumnCount() != ((G2DA*)((Stub*)safePointer)->GetDword_0x0())->G2DA::GetColumnCount()) {
+        shader.operator=(*(Multithreading::SynchSafePointer<MaterialVertexShader>*)safePointer);
+        shader.MakeWeak();
         CreateDeviceStates(safePointer);
     }
     static MaterialStateManager* s_stateManager = MaterialStateManager::Get();
-    s_stateManager->SetState(&stateData);
+    s_stateManager->SetState(&self);
     return true;
 }

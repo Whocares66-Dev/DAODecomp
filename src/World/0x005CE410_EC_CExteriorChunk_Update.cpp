@@ -1,6 +1,7 @@
 // Candidate for 0x005CE410 EC::CExteriorChunk::Update
 #include "EC/ChunkTile.h"
 
+#include "ECBase/ECDynArray.h"
 namespace GraphicsStructures { class Object; }
 
 namespace EC {
@@ -15,8 +16,8 @@ public:
     char pad0[0x104];
     int* roomPtr;
     char pad1[0x2a8 - 0x108];
-    Core::Core sceneObjects;
-    char pad2[0x340 - 0x2a8 - sizeof(Core::Core)];
+    ECBase::ECDynArray<GraphicsStructures::Object*> sceneObjects;
+    char pad2[0x340 - 0x2a8 - sizeof(ECBase::ECDynArray<GraphicsStructures::Object*>)];
     TileRange vectorRange;
     char pad3[0x360 - 0x340 - sizeof(TileRange)];
     float cutoffFade;
@@ -33,8 +34,8 @@ void EC::ExteriorChunkUpdate::Update(float dt, void* layout)
         cutoffFade = g_cutoffFade;
         roomPtr[3] = -1;
     }
-    Core::Core* objs = &sceneObjects;
-    objs->VectorClear<GraphicsStructures::Object*>(0);
+    ECBase::ECDynArray<GraphicsStructures::Object*>* objs = &sceneObjects;
+    objs->Clear(false);
     __declspec(align(16)) struct Vec4 { float x, y, z, w; };
     Vec4 pos;
     *(__m128*)&pos = *(__m128*)((char*)layout + 0x550);

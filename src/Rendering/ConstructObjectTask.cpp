@@ -1,12 +1,6 @@
 #include "../../include/GraphicsStructures/ConstructObjectTask.h"
-#undef vector
-// Keep the task header's legacy container names for its out-of-line calls.
-#define vector MsvcVector
-#define wstring MsvcWideString
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#undef vector
 
 namespace Multithreading {
 class Event {
@@ -102,13 +96,13 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(void* event, void* 
 {
     unkAC = a;
     unkB0 = b;
-    unk20.name = *(ConstructObjectTaskTypes::wstring*)name;
-    unk20.name2 = *(ConstructObjectTaskTypes::wstring*)name2;
+    unk20.name = *(ECBase::ECString*)name;
+    unk20.name2 = *(ECBase::ECString*)name2;
     unk20.unk38 = c;
     unk20.name3 = name3;
     unk20.variant = variant;
-    unk20.word = *(ConstructObjectTaskTypes::wstring*)word;
-    unk20.pool = *(ConstructObjectTaskTypes::wstring*)pool;
+    unk20.word = *(ECBase::ECString*)word;
+    unk20.pool = *(ECBase::ECString*)pool;
     unk20.meshes._Tidy(0);
 }
 

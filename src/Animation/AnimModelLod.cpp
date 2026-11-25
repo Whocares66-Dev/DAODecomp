@@ -15,8 +15,8 @@ namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> { public: static T s_default; T& At(unsigned i) { if (i < size()) return operator[](i); return s_default; } };
 }
 namespace GraphicsStructures {
-class ConstructMergeObjectTask : public Multithreading::Task { public: ConstructMergeObjectTask(void*, void*, ECBase::ECString*, int, unsigned int, int, int, int); int pad[(0x54 - 0x18)/4]; };
-class ConstructMorphMergeObjectTask : public Multithreading::Task { public: ConstructMorphMergeObjectTask(void*, void*, Multithreading::SynchSafePointer<int>, unsigned char, void*, int, int, int, int, int); int pad[(0x60 - 0x18)/4]; };
+class ConstructMergeObjectTask : public Multithreading::Task { public: int Execute(float); ConstructMergeObjectTask(void*, void*, ECBase::ECString*, int, unsigned int, int, int, int); int pad[(0x54 - 0x18)/4]; };
+class ConstructMorphMergeObjectTask : public Multithreading::Task { public: int Execute(float); ConstructMorphMergeObjectTask(void*, void*, Multithreading::SynchSafePointer<int>, unsigned char, void*, int, int, int, int, int); int pad[(0x60 - 0x18)/4]; };
 }
 class AnimModelLod : public std::vector<void*> {
 public:
