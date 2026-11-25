@@ -7,6 +7,7 @@ bytes equal the exe's `ret N` and with a call site agreeing on ecx. Nothing else
 usage: python fillhdr.py            (edits the worktree headers in place; reports in C:\\dao\\fix\\fillhdr-work)
 """
 import bisect, collections, csv, os, re, subprocess, sys, tempfile, threading, json
+_ARGV = list(sys.argv)
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
@@ -377,7 +378,8 @@ def norm_type(t, ns, need, ret=False):
     need[q] = True
     if not stars:
         raise ValueError('class by value: ' + base)
-    return lead_const + '::'.join(q.split('::')) + ' ' + stars.replace('const', ' const'), 4
+    # from the global scope: a class with the namespace's name (Renderer::Renderer) can't capture it
+    return lead_const + '::' + '::'.join(q.split('::')) + ' ' + stars.replace('const', ' const'), 4
 
 
 def split_params(s):
@@ -431,6 +433,13 @@ def parse_sig(value, ns, owner_short, need):
             params = params[1:]
     if conv == '__thiscall' and not has_this:
         raise ValueError('thiscall without this')
+    if params:
+        t1, n1 = split_name(params[0])
+        if (n1 or '').lower() in ('out', 'result', 'ret', 'res') and re.sub(r'\s+', '', t1) == re.sub(r'\s+', '', rt) \
+                and rt.strip().endswith('*'):
+            # a raw-ABI row: the first parameter is the hidden result pointer, returned; the C++ declaration returns
+            # the class by value, which the row's text doesn't give: left to a by-value declaration by hand
+            raise ValueError('hidden-result row (returns its first parameter): declare by value')
     if has_this and conv != '__thiscall':
         raise ValueError('this with ' + conv)
     rtxt, _ = norm_type(rt, ns, need, ret=True)
@@ -490,7 +499,8 @@ def method_candidates(c, S_body):
 VT = {}
 TEMPLATES = set()
 for _p in INC.rglob('*.h'):
-    TEMPLATES.update(re.findall(r'template\s*<[^>]*>\s*(?:class|struct)\s+(\w+)\s*[:{]', _p.read_text(encoding='utf-8', errors='replace')))
+    TEMPLATES.update(re.findall(r'template\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>\s*(?:class|struct)\s+(\w+)\s*[:{;]',
+                                _p.read_text(encoding='utf-8', errors='replace')))
 
 
 def build_methods():
@@ -967,6 +977,14 @@ def main():
             return rel, None, [], [], [], [], 'EXC %r' % (e,)
 
     rels = sorted(PARSED)
+    # --headers a.h,b.h  or  --headers @list.txt : fill only those headers (paths relative to include/); every header is
+    # still parsed, so every class is known (vm-agent's option)
+    if '--headers' in _ARGV:
+        spec = _ARGV[_ARGV.index('--headers') + 1]
+        names = [l.strip() for l in open(spec[1:], encoding='utf-8')] if spec.startswith('@') else spec.split(',')
+        names = {n.replace('\\', '/').removeprefix('include/') for n in names if n.strip()}
+        rels = [r for r in rels if r in names]
+        print('filling', len(rels), 'of', len(PARSED), 'headers', flush=True)
     with ThreadPoolExecutor(10) as ex:
         for rel, new, mrec, notes, mdrec, skipd, why in ex.map(one, rels):
             alln += [(rel,) + x for x in notes]
