@@ -1,21 +1,20 @@
 #include <xstring>
 namespace std { template<> basic_string<char>::~basic_string(); }
-#include "Physics/ShapePrototype.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
-#pragma include_alias("NxMat34.h", "../../Foundation/include/NxMat34.h")
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
 #include <string.h>
+#include "Physics/ShapePrototype.h"
+#include "Physics/PhysicsActor.h"
+
+// the shape's name as ECString::ToNarrow 0x004C3AE0 returns it (a pool char string, viewed without a char array: the
+// original has no /GS cookie here)
 struct ShapeNameBuffer { int unk0; char* ptr; int unk8[3]; int size; unsigned cap;  ShapeNameBuffer* FUN_004C3AE0(void*); };
-namespace std {
-
-template<class T> struct vector { void push_back(const T&); };
-}
-
+template<> void std::vector<NxShapeDesc*>::push_back(NxShapeDesc* const& value);  // out of line
 namespace Physics {
-NxMat34* __cdecl ToNxMat34(void*, const float*);
-class PhysicsActor { public: char pad0[0x20]; bool unk20; bool MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>*, ShapePrototype*); };
+NxMat34* __cdecl ToNxMat34(void*, const float*);  // 0x00837AE0
 }
 // FUNCTION: 0x0081F540
 bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto)
@@ -29,8 +28,6 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out,
     if (len > 0) {
         desc->name = (char*)::operator new(len + 1);
         if (desc->name) {
-
-
             ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0(raw);
             const char* src;
             if (s->cap >= 16) src = s->ptr; else src = (char*)&s->ptr;
@@ -49,12 +46,3 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out,
     }
     return false;
 }
-
-
-
-
-
-
-
-
-

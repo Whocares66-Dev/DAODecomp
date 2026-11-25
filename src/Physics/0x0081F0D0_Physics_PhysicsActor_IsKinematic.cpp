@@ -1,18 +1,6 @@
-// Candidate for 0x0081F0D0 Physics::PhysicsActor::IsKinematic. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
-
-namespace Physics {
-class PhysicsActor {
-public:
-    bool IsKinematic() const;
-private:
-    int pad0[0x10];
-public:
-    int unk40;
-};
-}
+#include "Physics/PhysicsActor.h"
 
 // FUNCTION: 0x0081F0D0
-bool Physics::PhysicsActor::IsKinematic() const {
+bool Physics::PhysicsActor::IsKinematic() {
     return unk40 == 1;
 }

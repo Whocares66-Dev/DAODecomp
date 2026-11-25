@@ -1,78 +1,22 @@
-#include "Physics/Joint.h"  // verified class header (tools/adopt.py)
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
-template<class T> class vector {
-public:
-    class iterator {
-    public:
-        __forceinline iterator(T* p, const vector* v) : cont(v), ptr(p) {
-            if (!(v->first <= p)) _invalid_parameter_noinfo();
-        }
-        const vector* cont;
-        T* ptr;
-    };
-    int alval;
-    T* first;
-    T* last;
-    T* end_;
-    __forceinline unsigned size() const { return first == 0 ? 0 : last - first; }
-    __forceinline unsigned capacity() const { return first == 0 ? 0 : end_ - first; }
-    __forceinline iterator end() { return iterator(last, this); }
-    iterator insert(iterator where, const T& val);
-    __forceinline void push_back(const T& val) {
-        if (size() < capacity()) {
-            T* p = last;
-            *p = val;
-            last = p + 1;
-        } else {
-            insert(end(), val);
-        }
-    }
-};
-}
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int alval;
-    T* first;
-    T* last;
-    T* end_;
-    static T s_default;
-    __forceinline unsigned size() const { return first == 0 ? 0 : last - first; }
-    T& at(unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return *(first + i);
-    }
-    T& operator[](unsigned i) {
-        if (i < size())
-            return at(i);
-        return s_default;
-    }
-};
-}
-
-namespace Physics {
-class PhysicsActor {
-public:
-    virtual ~PhysicsActor();
-    void GetJointsWithActor(PhysicsActor* actor, std::vector<Joint*>& out);
-    int pad4[42];
-    ECBase::ECDynArray<Joint*> joints;
-};
-}
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+#include <NxPhysics.h>
+#include "Physics/PhysicsActor.h"
+#include "Physics/Joint.h"
 
 // FUNCTION: 0x00820010
-void Physics::PhysicsActor::GetJointsWithActor(PhysicsActor* actor, std::vector<Joint*>& out)
+void Physics::PhysicsActor::GetJointsWithActor(PhysicsActor* actor, void* out)
 {
+    std::vector<Joint*>& found = *(std::vector<Joint*>*)out;
     for (unsigned i = 0; i < joints.size(); ++i) {
         void* a;
         void* b;
         joints[i]->GetActors(&a, &b);
         if (a == actor || b == actor) {
             Joint* joint = joints[i];
-            out.push_back(joint);
+            found.push_back(joint);
         }
     }
 }

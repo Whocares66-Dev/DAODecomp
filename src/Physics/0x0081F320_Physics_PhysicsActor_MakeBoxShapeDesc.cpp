@@ -3,19 +3,24 @@ namespace std { template<> basic_string<char>::~basic_string(); }
 #ifndef WIN32
 #define WIN32
 #endif
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
+
+#include "Math/Vector3.h"
 #include "Physics/ShapePrototype.h"
-struct ShapeNameBuffer { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap;  ShapeNameBuffer* FUN_004C3AE0(ShapeNameBuffer*); };
-namespace std {  template<class T> class vector { public: void push_back(const T&); }; }
-struct Vec3 { float x,y,z; };
+#include "Physics/PhysicsActor.h"
+
+// the shape's name as ECString::ToNarrow 0x004C3AE0 returns it (a pool char string, viewed without a char array: the
+// original has no /GS cookie here)
+struct ShapeNameBuffer { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; ShapeNameBuffer* FUN_004C3AE0(ShapeNameBuffer*); };
+template<> void std::vector<NxShapeDesc*>::push_back(NxShapeDesc* const& value);  // out of line
 namespace Physics {
-NxVec3 ToNxVec3(const Vec3&);
-NxMat34 ToNxMat34(const float*);
-class PhysicsActor { public: bool MakeBoxShapeDesc(std::vector<NxShapeDesc*>*, ShapePrototype*); char pad[0x20]; bool unk20; };
+NxVec3 ToNxVec3(const Vector3&);  // 0x00837A40
+NxMat34 ToNxMat34(const float*);  // 0x00837AE0
 }
 // FUNCTION: 0x0081F320
 bool Physics::PhysicsActor::MakeBoxShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto) {
-    Vec3& dims = *(Vec3*)((char*)proto + 0xe0);
+    Vector3& dims = *(Vector3*)((char*)proto + 0xe0);
     if (!(dims.x <= 0.0f) && !(dims.y <= 0.0f) && !(dims.z <= 0.0f)) {
         NxBoxShapeDesc* p = new NxBoxShapeDesc;
         if (((ShapeNameBuffer*)&proto->name8)->size > 0) {

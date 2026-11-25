@@ -1,26 +1,35 @@
-#include "Physics/MeshShapePrototype.h"
 #ifndef WIN32
 #define WIN32
 #endif
-#pragma include_alias("NxMat34.h", "../../Foundation/include/NxMat34.h")
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
-#include "Multithreading/Mutex.h"
-#include <vector>
+
+#include "Physics/MeshShapePrototype.h"
+#include "Physics/PhysicsActor.h"
+#include "Physics/PhysicsScene.h"
+
+// the shape's name as ECString::ToNarrow 0x004C3AE0 returns it (a pool char string, viewed without a char array: the
+// original has no /GS cookie here)
 struct ShapeNameBuffer { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; ShapeNameBuffer* FUN_004C3AE0(ShapeNameBuffer*); };
-template<> void std::vector<NxTriangleMesh*>::push_back(NxTriangleMesh* const&);
-template<> void std::vector<NxShapeDesc*>::push_back(NxShapeDesc* const&);
+template<> void std::vector<NxTriangleMesh*>::push_back(NxTriangleMesh* const& value);  // out of line
+template<> void std::vector<NxShapeDesc*>::push_back(NxShapeDesc* const& value);  // out of line
 namespace Physics {
-class MeshShapeData;
-class PhysicsManager { public: static PhysicsManager* Get(); virtual void Slot0(); virtual void Slot1(); virtual void Lock(int); virtual void Unlock(); NxTriangleMesh* CreateTriangleMesh(MeshShapeData*); };
-NxMat34* __cdecl ToNxMat34(void*, const float*);
-struct PhysicsScene { int pad; Multithreading::Mutex mutex; }; struct Holder24Ref { int pad; PhysicsScene* scene; }; struct Holder24 { char pad[0x24]; Holder24Ref* unk24; };
-class PhysicsActor { public: int pad0[2]; Holder24* owner; char padC[0x14]; bool unk20; char pad21[0x5b]; std::vector<NxTriangleMesh*> meshes; void MakeTriangleMeshShapeDesc(std::vector<NxShapeDesc*>*, ShapePrototype*); };
+class PhysicsManager {
+public:
+    virtual void unk0();
+    virtual void unk1();
+    virtual void Lock(int flag);
+    virtual void Unlock();
+    static PhysicsManager* Get();  // 0x00819550
+    NxTriangleMesh* CreateTriangleMesh(MeshShapeData* data);
+};
+NxMat34* __cdecl ToNxMat34(void*, const float*);  // 0x00837AE0
 }
 // FUNCTION: 0x0081F910
 void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto) {
-    PhysicsScene* scene = owner->unk24->scene;
-    __assume(scene != 0);
-    Multithreading::Mutex* mutex = &scene->mutex;
+    PhysicsScene* owner = (PhysicsScene*)scene->nxScene->userData;
+    __assume(owner != 0);
+    Multithreading::Mutex* mutex = &owner->mutex;
     mutex->Lock(-1);
     PhysicsManager::Get()->Lock(1);
     NxTriangleMeshShapeDesc* desc = new NxTriangleMeshShapeDesc;
@@ -41,13 +50,10 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(std::vector<NxShapeDesc*>*
     MeshShapeData* data = ((MeshShapePrototype*)proto)->GetMesh();
     NxTriangleMesh* mesh = PhysicsManager::Get()->CreateTriangleMesh(data);
     Math::Matrix4x4f pose;
-    desc->localPose = *ToNxMat34(raw, (float*)(proto->*reinterpret_cast<Math::Matrix4x4f* (ShapePrototype::*)(Math::Matrix4x4f*)>(&ShapePrototype::GetLocalPose))(&pose));
+    desc->localPose = *ToNxMat34(raw, (float*)((proto->*reinterpret_cast<Math::Matrix4x4f* (ShapePrototype::*)(Math::Matrix4x4f*)>(&ShapePrototype::GetLocalPose))(&pose)));
     desc->meshData = mesh;
-    meshes.push_back(mesh);
+    triangleMeshes.push_back(mesh);
     out->push_back((NxShapeDesc* const&)desc);
     PhysicsManager::Get()->Unlock();
     mutex->Unlock();
 }
-
-
-

@@ -1,46 +1,8 @@
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include <vector>
-
-
-class NxShape;
-class Holder24;
-class IMemoryFootprint;
-
-namespace Physics {
-class IPhysicsActor {
-public:
-    ~IPhysicsActor();
-};
-
-class PhysicsActor : public IPhysicsActor {
-public:
-    PhysicsActor(int a, int b);
-    virtual ~PhysicsActor();
-    virtual void GetMemoryFootprint(int* size, int* extra);
-private:
-    int memFoot;                        // +4
-    Holder24* owner;                    // +8
-    ECBase::ECDynArray<unsigned int> v0C;      // +0xC
-    IMemoryFootprint* memoryOwner;      // +0x1C
-    bool unk20;                         // +0x20
-    ECBase::ECString name;                  // +0x24
-    int unk40;                          // +0x40
-    int unk44;                          // +0x44
-    int pad48;                          // +0x48
-    ECBase::ECDynArray<NxShape*> v4C;          // +0x4C
-    ECBase::ECDynArray<NxShape*> v5C;          // +0x5C
-    ECBase::ECDynArray<unsigned int> v6C;      // +0x6C
-    ECBase::ECDynArray<unsigned int> v7C;      // +0x7C
-    ECBase::ECDynArray<unsigned int> v8C;      // +0x8C
-    ECBase::ECDynArray<unsigned int> v9C;      // +0x9C
-    ECBase::ECDynArray<unsigned int> vAC;      // +0xAC
-    ECBase::ECDynArray<unsigned int> vBC;      // +0xBC
-};
-}
+#include "Physics/PhysicsActor.h"
 
 // FUNCTION: 0x0081EFC0
 Physics::PhysicsActor::PhysicsActor(int a, int b)
-    : memFoot(a), owner((Holder24*)b), v0C(0), memoryOwner(0), unk20(false), name(), unk40(-1), unk44(-1),
-      v4C(0), v5C(0), v6C(0), v7C(0), v8C(0), v9C(0), vAC(0), vBC(0) {
+    : object((PhysicsObject*)a), scene((PhysicsScene*)b), nxActors(0), node(0), unk20(false), name(), unk40(-1),
+      unk44(-1), shapes(0), triggerShapes(0), convexMeshes(0), triangleMeshes(0), jointPrototypes(0),
+      linkedObjectPrototypes(0), joints(0), linkedObjects(0) {
 }

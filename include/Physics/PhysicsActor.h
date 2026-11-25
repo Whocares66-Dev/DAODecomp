@@ -6,12 +6,20 @@
 // Fields from the constructor 0x0081EFC0 and the small accessors; the rest (from +0x24) not declared yet.
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 
 class NxActor;
+class NxShape;
+class NxShapeDesc;
+class NxConvexMesh;
+class NxTriangleMesh;
 class Quaternion;
-namespace ECBase { class ECString; }
 namespace Physics {
 class RigidBodyPrototype;
+class ShapePrototype;
+struct JointPrototype;
+class LinkedObjectPrototype;
+class Joint;
 struct ShapeRef;
 class PhysicsObject;
 class PhysicsScene;
@@ -66,6 +74,15 @@ public:
     void CreateLinkedObjects();                                                // 0x0081FF00
     void SetGlobalPosition(float* pos);                                        // 0x0081E780
     void SetGlobalOrientation(Quaternion* q);                                  // 0x0081E7F0
+    void ReleaseNxActorAt(unsigned int index);                                 // 0x0081EAA0
+    void ReleaseNxActor(NxActor* actor);                                       // 0x0081ED60
+    bool MakeBoxShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* prototype);        // 0x0081F320
+    bool MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* prototype);    // 0x0081F540
+    bool MakeSphereShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* prototype);     // 0x0081F730
+    void MakeTriangleMeshShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* prototype);  // 0x0081F910
+    void MakeConvexShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* prototype);     // 0x0081FB50
+    void AddShapesOf(NxActor* actor);                                          // 0x0081FD90
+    PhysicsActor* DeletingDestructor(unsigned char flags);                     // 0x008202E0, the scalar deleting destructor
 
     // the constructor's first argument; RemoveFromScene 0x0081CD90 hands it this (its slot 6, RemoveActor), then clears it
     PhysicsObject* object;                                                     // +0x04
@@ -76,8 +93,27 @@ public:
     // returns its GetOwnerSimulatable
     ISimulatableNode* node;                                                    // +0x1C
     bool unk20;                                                                // +0x20: GetOwnerSimulatable answers 0 while set
-    char pad24[0x40 - 0x24];                                                   // +0x24: a string (0x004C0D90), not yet declared
+    // the constructor builds it with the string constructor 0x004C0D90; GetMemoryFootprint 0x0081E3F0 adds twice its
+    // length (+0x38) to 0xCC
+    ECBase::ECString name;                                                     // +0x24
     int unk40;                                                                 // +0x40: -1 after the constructor; slot 13; IsDynamic: == 0
-    char pad44[0xCC - 0x44];                                                   // +0x44..+0xCC, not yet declared
+    int unk44;                                                                 // +0x44: -1 after the constructor
+    int unk48;                                                                 // +0x48: slot 26; the constructor leaves it
+    // The arrays: the constructor builds each with ECDynArray's count constructor (0).
+    // +0x4C: AddShapesOf 0x0081FD90 appends an NxActor's getShapes(); CreateTriggerShapes 0x00820120 builds a trigger
+    // shape from each and appends it to +0x5C, after releasing the old ones through NxActor::releaseShape
+    ECBase::ECDynArray<NxShape*> shapes;                                       // +0x4C
+    ECBase::ECDynArray<NxShape*> triggerShapes;                                // +0x5C
+    // the destructor 0x0081F100 hands each to NxPhysicsSDK::releaseConvexMesh / releaseTriangleMesh;
+    // MakeTriangleMeshShapeDesc 0x0081F910 appends the mesh it creates
+    ECBase::ECDynArray<NxConvexMesh*> convexMeshes;                            // +0x6C
+    ECBase::ECDynArray<NxTriangleMesh*> triangleMeshes;                        // +0x7C
+    // CreateJoints 0x0081FDF0 calls each prototype's CreateJoint (slot 2) with the actor its name (+0x7C) finds,
+    // appends a non-null result to +0xAC and empties this; GetJointsWithActor 0x00820010 asks each joint for its actors
+    ECBase::ECDynArray<JointPrototype*> jointPrototypes;                       // +0x8C
+    // CreateLinkedObjects 0x0081FF00: the same walk over the linked-object prototypes, results appended to +0xBC
+    ECBase::ECDynArray<LinkedObjectPrototype*> linkedObjectPrototypes;         // +0x9C
+    ECBase::ECDynArray<Joint*> joints;                                         // +0xAC
+    ECBase::ECDynArray<void*> linkedObjects;                                   // +0xBC
 };
 }
