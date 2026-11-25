@@ -25,6 +25,8 @@ A byte-accurate decompilation of Dragon Age: Origins, `DAOrigins.exe` GOG 1.05.1
 | `tools/alloc_index.py` | every heap allocation in the exe traced (capstone) to its constructor and final vftable: the size evidence the gate uses |
 | `tools/member_witness.py` | every `[this+N]` access in a class's own functions, with width and instruction: the evidence a header member needs |
 | `tools/reach_compare.py` | a branch against master over the whole reach of the headers it changes: every function matched before and not after |
+| `tools/header_gen.py --compare` (`header_compare`, `header_measure`, `header_cv`, `header_spans`) | every declaration measured by VC8 in the units that use it (CodeView: members' offsets, widths, signedness, bases, slots, sizes), compared with every exe witness; `--classes all` about 25 min with 8 jobs |
+| `tools/compare_subset.py`, `tools/header_triage.py` | the comparison for a class list, compiling only the units that can see those classes (one class ~45 s); the contradictions in include/ grouped by header |
 | `src/<Subsystem>/0xADDR_Name.cpp` | matched functions, one a file, each with its own declarations |
 | `build/attempts.jsonl` | every finished attempt: model, checks, score, notes |
 | `docs/` | project reference only: toolchain, compiler knowledge, build recipes, agent procedures |
