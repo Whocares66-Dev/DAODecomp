@@ -35,24 +35,14 @@ struct Vector3 { static void Normalized(Vector3*,const Vector3*); };
 }
 class Quaternion { public: Quaternion() {} Quaternion& operator=(const Quaternion& o) { x=o.x; y=o.y; z=o.z; w=o.w; return *this; } static Vector3* RotateVector(Vector3*,const Quaternion*,const Vector3*); static Quaternion FromYawPitchRoll(float,float,float); float x,y,z,w; };
 #include <xutility>
-namespace std {
-template<class T> struct list { int pad[4]; list(int); ~list() throw(); void push_back(const T&); void _Tidy() throw(); template<class U> void ListRemoveValue(U*); };
-template<class T> class vector { public:
-    vector(unsigned int); void _Tidy() throw(); ~vector() { _Tidy(); }
-    void push_back(const T&); void push_back(T&);
-    int allocator; T *first,*last,*end;
-    unsigned size() const;
-    __forceinline unsigned _Size() const { return first == 0 ? 0 : last-first; }
-    __forceinline T& operator[](unsigned i) { if(i>=_Size()) _invalid_parameter_noinfo(); return first[i]; }
-    void resize(unsigned); void resize(unsigned,T);
-    void clear() { T* l=last; if (first>l) _invalid_parameter_noinfo(); T* f=first; if (f>last) _invalid_parameter_noinfo(); if (f!=l) { int n=last-l; T* p=f+n; if (n>0) memmove_s(f,n*sizeof(T),l,n*sizeof(T)); last=p; } }
-};
-}
+#include <vector>
+#include <list>
+#include "ECBase/ECDynArray.h"
+#include "Core/ListQueue.h"
 namespace ECBase {
 template<class T> struct ECStaticArray { static T s_default; };
-template<class T> struct ECDynArray : std::vector<T> { static T s_default; void RemoveAt(unsigned); explicit ECDynArray(unsigned n):std::vector<T>(n) {} __forceinline T& operator[](unsigned i) { return i<this->_Size()?std::vector<T>::operator[](i):(T&)ECDynArray<int>::s_default; } };
 }
-namespace Core { template<class T> struct ListQueue { int pad[4]; ListQueue(int); ~ListQueue() throw() { ((std::list<T>*)this)->_Tidy(); } void push_back(const T&); template<class U> void ListRemoveValue(U*); }; class PointerArray { public: void DeleteAllRaw(); void Free(); }; template<class T> int VectorIndexOf(std::vector<T>*,T*); template<class T> void VectorReserveIfLarger(unsigned); }
+namespace Core { class PointerArray { public: void DeleteAllRaw(); void Free(); }; template<class T> int VectorIndexOf(std::vector<T>*,T*); template<class T> void VectorReserveIfLarger(unsigned); }
 template<class T> class FixedArray { public: T* data; unsigned count; FixedArray(unsigned); ~FixedArray() throw() { ((Core::PointerArray*)this)->Free(); } void Resize(unsigned); void DeleteAllRaw() { ((Core::PointerArray*)this)->DeleteAllRaw(); } void Free() { ((Core::PointerArray*)this)->Free(); } unsigned Size() const { return count; } __forceinline unsigned ReloadSize() const { _ReadWriteBarrier(); return count; } T* SlotAt(unsigned i) { return i>=count?&ECBase::ECStaticArray<T>::s_default:data+i; } __forceinline T& operator[](unsigned i) { return i >= count ? ECBase::ECStaticArray<T>::s_default : data[i]; } T At(unsigned i) { return *SlotAt(i); } };
 
 class MeleeRing {
@@ -140,7 +130,7 @@ public:
         typedef void (__thiscall *ReserveCall)(std::vector<unsigned int>*, unsigned);
         ((ReserveCall)&Core::VectorReserveIfLarger<unsigned int>)(&hits, places.count >> 1);
         PlacesCoveredBy(&hits, &q, radius);
-        unsigned int count = hits._Size();
+        unsigned int count = hits.InlineSize();
         for (i = 0; i < count; ++i) {
             Place* pl = places[hits[i]];
             if (pl->slot.id == 0xffffffff || dist < pl->slot.val) {
