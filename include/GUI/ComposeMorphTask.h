@@ -3,8 +3,7 @@
 namespace Multithreading {
 class Event {
 public:
-    void* handle;
-    char pad4[0x0C];
+    void* handle;  // the whole object: constructor 0x004E60D0 stores only the CreateEventW result
     Event(unsigned char manualReset, unsigned char initialState);
     ~Event();
     bool Set();
@@ -49,6 +48,11 @@ public:
     static void ReloadPartModel(void* model, void* newPartNames, void* storedPartNames);
 };
 }
+
+
+// constructor 0x007C0AC0: HeadPreset at +0x1C, SynchSafePointer at +0x7C, +0x84, +0x88, Event (4 bytes) at +0x8C; the allocation
+// 0x007C12BB pushes 0x90
+typedef char ComposeMorphTask_size[sizeof(GUI::ComposeMorphTask) == 0x90 ? 1 : -1];
 
 namespace std {
 template<class T> class vector { public: unsigned int size(); };
