@@ -1,12 +1,9 @@
+#include "CutscenePlayer.h"
 struct Vec4 { float x, y, z, w; };
 
 #include "CCArea.h"
 
 
-class CutscenePlayer {
-public:
-    CCArea* area;
-};
 
 class Room {
 public:

@@ -1,10 +1,4 @@
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static float ToAngle(const Vector3& v);
-};
+#include "Math/Vector3.h"
 
 namespace Angle {
 float Wrap(float angle, float lo, float hi);

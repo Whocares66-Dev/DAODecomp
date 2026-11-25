@@ -1,5 +1,6 @@
 // Candidate for 0x006C3270 CameraRig::GetOrbitPlace. Check: python tools/daocheck.py <this file>
 
+#include "Math/Vector3.h"
 #include <xmmintrin.h>
 
 class CameraRig {
@@ -17,10 +18,6 @@ struct Vec4f {
     float x, y, z, w;
 };
 
-class Vector3 {
-public:
-    static void* __cdecl FromSphericalVector(void* out, void* v);
-};
 
 // FUNCTION: 0x006C3270
 float* CameraRig::GetOrbitPlace(float* out)
