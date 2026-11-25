@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "SmartData/Attribute.h"
 #include <xmmintrin.h>
 #include "CResARE.h"  // verified class header (tools/adopt.py)
@@ -25,13 +26,7 @@ namespace Gff4 { class BlockRef; }
 
 void* operator new(unsigned int size);
 
-class ScriptVariableTable {
-public:
-    char pad[0xD4];
-    void ReadFromGff3(CResGFF* gff, void* structRef, int mode, bool b);
-    void ReadFromSave(void* saveStruct, int a, bool b);
-    int ForScript_GetLocalInt(void* key);
-};
+
 
 class EventListener {
 public:
@@ -139,10 +134,10 @@ void CCArea::ReadFromSave(unsigned int* areStruct, Gff4::BlockRef* save)
 
     ScriptVariableTable* vt = &variableTable;
     if (vt != 0) {
-        vt->ReadFromGff3(this, areStruct, 1, false);
+        vt->ReadFromGff3(this, (unsigned int)areStruct, 1, false);
         vt->ReadFromSave(save, 0, true);
         unsigned int key[2] = {0, 2};
-        areaId = vt->ForScript_GetLocalInt(key);
+        areaId = vt->ForScript_GetLocalInt((const ScriptVariableKey *)key);
     }
 
     CResGFF::GetStruct(&saveStruct, areStruct, "EventScripts");
