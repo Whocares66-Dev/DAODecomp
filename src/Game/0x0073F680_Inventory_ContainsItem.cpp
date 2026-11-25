@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 class ItemLocation {
 public:
     int pad0[2];
@@ -7,13 +8,7 @@ public:
 class Backpack : public ItemLocation {};
 class PlotItems : public ItemLocation {};
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    int pad0[4];
-    T Get();
-};
-}
+
 
 class Inventory : public ItemLocation {
 public:

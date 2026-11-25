@@ -1,12 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0074CFA0 CCPlaceable::FindItemByTag. Check: python tools/daocheck.py <this file>
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int unk0;
-};
-}
+
 
 class ItemLocation {
 public:
@@ -17,7 +12,7 @@ public:
 class CCPlaceable {
 public:
     int pad0[0x238 / 4];
-    SmartData::Attribute attr;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
     void* FindItemByTag(void* tag);
 };
 

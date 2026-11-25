@@ -1,12 +1,7 @@
+#include "SmartData/Attribute.h"
+#include "ECBase/ECString.h"
 #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-template <class T>
-class Attribute {
-public:
-    T Get();
-    int pad[4];
-};
-}
+
 
 namespace Math {
 

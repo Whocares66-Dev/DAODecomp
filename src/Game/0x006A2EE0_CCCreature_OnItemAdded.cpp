@@ -1,12 +1,8 @@
+#include "SmartData/Attribute.h"
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 extern unsigned int g_inventoryFlags;
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 
 
@@ -18,7 +14,7 @@ public:
 class CCCreature {
 public:
     char pad0[4];
-    SmartData::Attribute attr;   // 0x004
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;   // 0x004
     CCParty* GetParty();
     void OnItemAdded(void* item);
 };

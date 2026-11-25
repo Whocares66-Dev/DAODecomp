@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -14,12 +15,7 @@ public:
     void ForScript_CharGen_ClearAbilityList(unsigned int param);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    ::CCCreatureStats* Get();
-};
-}
+
 
 
 
@@ -34,7 +30,7 @@ int ScriptCommand::CLEARABILITYLIST(int, int b)
         return -639;
     int c = g_clientExoApp->GetCreatureById(obj);
     if (c != 0) {
-        SmartData::Attribute* a = (SmartData::Attribute*)((char*)c + 0x7c4);
+        SmartData::Attribute<::CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* a = (SmartData::Attribute<::CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)c + 0x7c4);
         a->Get()->ForScript_CharGen_ClearAbilityList(n);
     }
     return 0;

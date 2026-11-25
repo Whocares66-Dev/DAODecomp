@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
 void __cdecl _invalid_parameter_noinfo();
@@ -5,20 +6,7 @@ namespace GraphicsStructures {
 class Object;
 }
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-	static T s_default;
-	__forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-	__forceinline T& vec_at(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-	__forceinline T& operator[](unsigned i) { if (i < size()) return vec_at(i); return s_default; }
-	int unk0;
-	T* first;
-	T* last;
-	int unk1;
-};
-}
+
 
 namespace Multithreading {
 }

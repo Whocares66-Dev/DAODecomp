@@ -1,5 +1,6 @@
 // Candidate for 0x005D5B40 CClientExoApp::GetPlaceableById.
 
+#include "CClientExoApp.h"
 extern char DAT_00B59409;
 extern char DAT_00B59400;
 
@@ -22,25 +23,18 @@ public:
     char GetGameObject(unsigned int id, GameObject** out);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xcc];
-    CGameObjectArray* stubObject;
-
-    int GetPlaceableById(unsigned int id);
-};
 
 // FUNCTION: 0x005D5B40
-int CClientExoApp::GetPlaceableById(unsigned int id)
+CCPlaceable* CClientExoApp::GetPlaceableById(unsigned int id)
 {
     GameObject* obj = 0;
-    char r = stubObject->GetGameObject(id, &obj);
+    char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409) {
         if (obj != 0) {
             if (*((char*)obj + 0x14) == DAT_00B59400) {
-                return obj->vf24();
+                return (CCPlaceable*)(obj->vf24());
             }
         }
     }
-    return 0;
+    return (CCPlaceable*)(0);
 }

@@ -1,13 +1,9 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 #include "Stub.h"
 
@@ -36,7 +32,7 @@ int ScriptCommand::GETMAXINVENTORYSIZE(int, int)
         int* p = (int*)((Stub*)(creature + 0xbf0))->GetAddress_0xC();
         int* q = (int*)((Stub*)(char*)(*p + 8))->GetAddress_0xC();
         if (*q != 0)
-            value = ((SmartData::Attribute*)(*q + 0x28))->Get();
+            value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(*q + 0x28))->Get();
     }
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : -638;
 }

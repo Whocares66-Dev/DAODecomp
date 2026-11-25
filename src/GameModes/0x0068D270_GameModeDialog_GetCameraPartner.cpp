@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 void* __cdecl GetControlledCreature();
 // The original passes this in ecx and tail-jumps: a __fastcall free function with one argument in ecx.
 void* __fastcall GetHeroCreature(void* self);
@@ -22,7 +16,7 @@ void* GameModeDialog::GetCameraPartner()
     void* creature = GetControlledCreature();
     bool useHero = true;
     if (creature != 0) {
-        SmartData::Attribute* attr = reinterpret_cast<SmartData::Attribute*>((char*)creature + 4);
+        SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = reinterpret_cast<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>((char*)creature + 4);
         if (attr->Get() != ownerId) {
             useHero = false;
         }

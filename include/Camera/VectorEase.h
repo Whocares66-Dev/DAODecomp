@@ -2,7 +2,7 @@
 #include <xmmintrin.h>
 
 #include "Math/SineEase.h"
-namespace Math { struct Vector4f { float x, y, z, w; }; }  // plain 16 bytes, 4-aligned: the includers' views of the camera state
+#include "Math/Vector4f.h"
 
 namespace Camera {
 class VectorEase {

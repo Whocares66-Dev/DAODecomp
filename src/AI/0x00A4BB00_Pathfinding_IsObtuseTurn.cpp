@@ -1,7 +1,6 @@
-class Pathfinding {
-public:
-    static int __stdcall IsObtuseTurn(float* a, float* b, float* c);
-};
+namespace Pathfinding {
+int __stdcall IsObtuseTurn(float* a, float* b, float* c);
+}
 
 // FUNCTION: 0x00A4BB00
 int __stdcall Pathfinding::IsObtuseTurn(float* a, float* b, float* c)

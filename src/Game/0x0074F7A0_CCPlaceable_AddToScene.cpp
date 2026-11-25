@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <xmmintrin.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
@@ -6,13 +7,7 @@ struct __declspec(align(16)) Vec4f { float x, y, z, w; };
 
 struct __declspec(align(16)) CellLocation { Vec4f pos; float x, y, z, w; int area; };
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int unk0;
-};
-}
+
 
 
 
@@ -126,7 +121,7 @@ void CCPlaceable::AddToScene(void* scene)
             cell.x = 0.0f;
             cell.y = 0.0f;
             cell.z = 0.0f;
-            cell.area = (int)((SmartData::Attribute*)(area + 4))->Get();
+            cell.area = (int)((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(area + 4))->Get();
             *(__m128*)&cell.pos = *(__m128*)&position;
             world->GetCellData(&cell, 0, &local_44);
         }

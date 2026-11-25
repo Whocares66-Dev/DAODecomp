@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class CDataArrays {
 public:
     void SetObject(int index, int value);
@@ -28,7 +22,7 @@ public:
 class CCModule {
 public:
     char pad0[4];
-    SmartData::Attribute field4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field4;
 };
 
 class CClientExoApp {

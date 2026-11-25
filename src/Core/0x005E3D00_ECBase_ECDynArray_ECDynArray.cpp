@@ -1,22 +1,4 @@
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-template<class T, class L, class S, class N> class Attribute {
-public:
-    Attribute(const T& v);
-    ~Attribute() {}
-    int pad[4];
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    void resize(unsigned int newSize, T v);
-};
-}
-
+#include "SmartData/Attribute.h"
 namespace ECBase {
 class Guard {
 public:

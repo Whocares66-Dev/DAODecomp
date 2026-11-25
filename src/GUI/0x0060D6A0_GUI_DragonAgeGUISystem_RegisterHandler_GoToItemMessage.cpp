@@ -2,15 +2,36 @@
 #include "GUI/GoToItemMessage.h"
 #include "MessageRegistry.h"
 // Import callback declarations while retaining the registration receiver layout.
-#include "GUI/DragonAgeGUISystem.h"
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 #undef GetClassInfo
 
 #include "IGUISystem.h"
 
 namespace GUI {
-
+class GUISystem : public IGUISystem {
+public:
+    struct StaticClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
+};
+class StubObserver {
+public:
+    virtual void OnNotify(void* message);
+    int unkObs;
+};
+class DragonAgeGUISystem : public GUISystem, public StubObserver {
+public:
+    struct StaticClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_GoToItemMessage(const GoToItemMessage& message);
+    void RegisterHandler_GoToItemMessage();
+};
 unsigned int GoToItemMessage::GetType::s_guard;
+unsigned int GUISystem::StaticClassInfo::s_guard;
+unsigned int DragonAgeGUISystem::StaticClassInfo::s_guard;
 Messages::ClassInfo GoToItemMessage::s_classInfo;
 }
 
@@ -30,6 +51,14 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToItemMessage()
         GUI::GoToItemMessage::GetType::s_guard = GUI::GoToItemMessage::GetType::s_guard | 1;
         GUI::GoToItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+    if ((GUI::DragonAgeGUISystem::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::DragonAgeGUISystem::StaticClassInfo::s_guard = GUI::DragonAgeGUISystem::StaticClassInfo::s_guard | 1;
+        if ((GUI::GUISystem::StaticClassInfo::s_guard & 1) == 0) {
+            GUI::GUISystem::StaticClassInfo::s_guard = GUI::GUISystem::StaticClassInfo::s_guard | 1;
+            GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
+        }
+        GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
         (unsigned int*)&GUI::GoToItemMessage::s_classInfo, (unsigned int)h);
 }

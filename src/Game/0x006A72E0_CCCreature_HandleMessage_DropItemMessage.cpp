@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A72E0 CCCreature::HandleMessage_DropItemMessage.
 
 // Supply the missing static member alongside the shared ItemLocation declaration.
@@ -13,12 +14,7 @@ public:
     void UpdateQuickbarUsable();
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -31,7 +27,7 @@ extern int g_inventoryFlags;
 class CCCreature {
 public:
     char pad0[0x7C4];
-    SmartData::Attribute stats;   // 0x7C4
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;   // 0x7C4
     bool HandleMessage_DropItemMessage(unsigned int* msg);
 };
 

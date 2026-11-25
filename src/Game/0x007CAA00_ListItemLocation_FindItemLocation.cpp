@@ -1,16 +1,12 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CCItem {
 public:
     int pad0[0x600 / 4];
-    SmartData::Attribute stackingGroupId;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stackingGroupId;
 };
 
 struct ItemLocationKey {

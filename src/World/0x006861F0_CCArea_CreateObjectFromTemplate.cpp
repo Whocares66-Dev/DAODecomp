@@ -6,10 +6,9 @@
 
 
 
-class SpellRimSlots {
-public:
-    static void __cdecl WaitForTemplateRim( const ECBase::ECString& name);
-};
+namespace SpellRimSlots {
+void __cdecl WaitForTemplateRim( const ECBase::ECString& name);
+}
 
 class CCArea;
 namespace Math { struct Vector4f; }

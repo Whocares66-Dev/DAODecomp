@@ -1,3 +1,6 @@
+#include "PartyTacticEntry.h"
+#include "ECBase/ECDynArray.h"
+#include "PartyTactics.h"
 #include "Gff4/BlockRef.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x007AD9B0 PartyTactics::WriteEntriesToSave.
@@ -7,41 +10,12 @@ class PartyTacticEntry;
 namespace Gff4 {
 }
 
-class PartyTacticEntry {
-public:
-    void WriteToSave(void* saveStruct);
-};
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    static T s_default;
-    unsigned int size() {
-        return first == 0 ? 0 : (((int)last - (int)first) >> 2);
-    }
-    __forceinline T& at(unsigned int index) {
-        if (!(index < size())) _invalid_parameter_noinfo();
-        return first[index];
-    }
-    T& operator[](unsigned int index) {
-        if (index < size()) {
-            return at(index);
-        }
-        return s_default;
-    }
-};
-}
 
-class PartyTactics {
-public:
-    static void __stdcall WriteEntriesToSave(Gff4::BlockRef* saveBlock, ECBase::ECDynArray<PartyTacticEntry*>* entryVector);
-};
+
 
 // FUNCTION: 0x007AD9B0
-void __stdcall PartyTactics::WriteEntriesToSave(Gff4::BlockRef* saveBlock, ECBase::ECDynArray<PartyTacticEntry*>* entryVector)
+void PartyTactics::WriteEntriesToSave(Gff4::BlockRef* saveBlock, ECBase::ECDynArray<PartyTacticEntry*>* entryVector)
 {
     Gff4::BlockRef list;
     Gff4::BlockRef elem;

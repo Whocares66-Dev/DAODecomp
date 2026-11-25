@@ -1,17 +1,8 @@
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace std {
 
-}
 
-namespace ECBase {
 
-template <class T>
-struct ECDynArray {
-    ECDynArray(const ECDynArray& other);
-    ~ECDynArray();
-    int pad0, pad1, pad2, pad3;
-};
-}
 
 namespace EC {
 namespace Cutscene {

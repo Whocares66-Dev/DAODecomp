@@ -2,12 +2,8 @@
 #include "Eclipse/IPlatform.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class PlatformWin32 : public IPlatform {
-public:
-    virtual ECBase::ECString GetExecutableVersion();
-};
-}
+#include "Eclipse/PlatformWin32.h"
+
 
 // FUNCTION: 0x004142C0
 ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()

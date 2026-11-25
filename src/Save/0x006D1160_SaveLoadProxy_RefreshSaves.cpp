@@ -96,10 +96,9 @@ public:
     int ForScript_GetPlayTime();
 };
 
-class DateTimeLocalization {
-public:
-    static void __cdecl FormatElapsedTime(int seconds, ECBase::ECString* outString);
-};
+namespace DateTimeLocalization {
+void __cdecl FormatElapsedTime(int seconds, ECBase::ECString* outString);
+}
 
 typedef SmartData::Attribute<int> IntAttr;
 typedef SmartData::Attribute<ECBase::ECString> StringAttribute;

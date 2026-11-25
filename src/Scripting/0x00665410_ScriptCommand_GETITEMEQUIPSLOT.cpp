@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -16,12 +17,7 @@ public:
     ItemLocationKey FindItemLocationOrInvalid(void* item);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    ItemLocation* Get();
-};
-}
+
 
 
 
@@ -45,7 +41,7 @@ int ScriptCommand::GETITEMEQUIPSLOT(int, int)
     if (item != 0 && *(unsigned int*)((char*)item + 0x4a8) != 0xffffffff) {
         int creature = g_clientExoApp->GetCreatureById(*(unsigned int*)((char*)item + 0x4a8));
         if (creature != 0) {
-            SmartData::Attribute* attr = (SmartData::Attribute*)((char*)creature + 0xbe0);
+            SmartData::Attribute<ItemLocation*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<ItemLocation*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0xbe0);
             slot = attr->Get()->FindItemLocationOrInvalid(item).unk8;
         }
     }

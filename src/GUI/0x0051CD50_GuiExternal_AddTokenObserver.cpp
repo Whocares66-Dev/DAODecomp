@@ -90,10 +90,9 @@ struct TokenInfo {
     const char* tokenPath;
 };
 
-class GuiExternal {
-public:
-    static void AddTokenObserver(GuiMovie* movie, const TokenInfo* info);
-};
+namespace GuiExternal {
+void AddTokenObserver(GuiMovie* movie, const TokenInfo* info);
+}
 
 // FUNCTION: 0x0051CD50
 void GuiExternal::AddTokenObserver(GuiMovie* movie, const TokenInfo* info) {

@@ -1,3 +1,4 @@
+#include "MapObject.h"
 #include "SmartData/Attribute.h"
 #include <string.h>
 // Keep RootedFile's minimal vector separate from the STL declaration.
@@ -14,7 +15,6 @@ namespace Gff4 {
 unsigned int __cdecl DefineMapLocationStruct(void*);
 unsigned int __cdecl DefineMapTravelPointStruct(void*);
 }
-class MapObject { public: static int SaveTemplate(Gff4::RootedFile*); };
 // FUNCTION: 0x007C7CB0
 int MapObject::SaveTemplate(Gff4::RootedFile* rf) {
  unsigned int locId=Gff4::DefineMapLocationStruct(rf);

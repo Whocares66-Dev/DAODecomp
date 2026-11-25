@@ -1,6 +1,29 @@
 // The item ABI uses an out-of-line string assignment. Complete the legacy
 // string declaration beside its storage without changing its size.
 #define pad : 0; wstring& operator=(const wstring&); int pad
+#define CITEM_EXTERNAL_TYPES
+// Private copies of the string and location types this unit was written against (it still carries private CCObject/CCItem).
+namespace std {
+class wstring {
+public:
+    int pad[7];
+    wstring();
+    ~wstring();
+wstring(const wstring& other);
+};
+}
+class ItemLocation {
+public:
+    int index;
+    int group;
+    int slot;
+    int set;
+    int field4;
+    int field5;
+    static ItemLocation s_invalidLocation;
+};
+typedef ItemLocation CItemLocationKey;
+typedef std::wstring CItemString;
 #include "CItem.h"
 #undef pad
 // Keep the library typedef distinct from CItem.h's layout declaration.

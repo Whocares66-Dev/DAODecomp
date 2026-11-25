@@ -4,6 +4,29 @@
     wchar_t* text() { return static_cast<unsigned int>(pad[6]) >= 8 \
         ? reinterpret_cast<wchar_t*>(pad[1]) : reinterpret_cast<wchar_t*>(&pad[1]); } \
     explicit wstring(const wchar_t*); int pad
+#define CITEM_EXTERNAL_TYPES
+// Private copies of the string and location types this unit was written against (it still carries private CCObject/CCItem).
+namespace std {
+class wstring {
+public:
+    int pad[7];
+    wstring();
+    ~wstring();
+wstring(const wstring& other);
+};
+}
+class ItemLocation {
+public:
+    int index;
+    int group;
+    int slot;
+    int set;
+    int field4;
+    int field5;
+    static ItemLocation s_invalidLocation;
+};
+typedef ItemLocation CItemLocationKey;
+typedef std::wstring CItemString;
 #include "CItem.h"
 #undef pad
 // No hash containers are used here; the ABI-only string in CItem.h must not

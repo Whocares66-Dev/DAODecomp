@@ -1,12 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x00736860 GUI::GUICharGen::HandleMessage_CharGenSelectRaceMessage.
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-    char pad0[0x28];
-};
-}
+
 
 class CDataArrays {
 public:
@@ -31,7 +26,7 @@ public:
 class CCModule {
 public:
     char pad0[4];
-    SmartData::Attribute attr4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
 };
 
 class CClientExoApp {

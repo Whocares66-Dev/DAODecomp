@@ -1,19 +1,15 @@
+#include "SmartData/Attribute.h"
 class CCCreatureStats {
 public:
     void RemoveAbility(int abilityId, int type, unsigned int sourceId, int mode);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 class CCCreature {
 public:
     int pad0[0x7C4 / 4];          // 0x000 - 0x7C3
-    SmartData::Attribute stats;   // 0x7C4
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;   // 0x7C4
     void RemoveAbility(int abilityId, unsigned int sourceId, unsigned char flag);
 };
 

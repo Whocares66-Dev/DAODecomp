@@ -15,7 +15,9 @@ public:
 struct CClientOptions { char pad[0x118]; Stub unk118; };
 extern CClientOptions* g_ClientOptions;
 class LocString { public: int unk0; int unk4; ECBase::ECString text; unsigned char tlkFlag, hasText, isLiteral, pad27; LocString(unsigned); ECBase::ECString* GetText(); };
-class DateTimeLocalization { public: static void __cdecl ApplyDateTimeFormat(unsigned __int64, ECBase::ECString*); };
+namespace DateTimeLocalization {
+void __cdecl ApplyDateTimeFormat(unsigned __int64, ECBase::ECString*);
+}
 // FUNCTION: 0x0061FFE0
 void __cdecl DateTimeLocalization::ApplyDateTimeFormat(unsigned __int64 time, ECBase::ECString* formatInOut) {
     tm* t = _localtime64((const __time64_t*)&time);

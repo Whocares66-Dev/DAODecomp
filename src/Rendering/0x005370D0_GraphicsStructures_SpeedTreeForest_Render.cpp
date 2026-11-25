@@ -3,19 +3,10 @@ extern unsigned char g_depthPassColorWrite;
 extern unsigned char g_shadowPartitionActive;
 
 namespace GraphicsStructures {
-class SpeedTreeForest {
-public:
-    bool TryDrawStaticBillboards(void* context);
-    void UpdateCameraMoved();
-    void UpdateLods();
-    void UpdateVisibility();
-    void DrawModels(void* context);
-    void Render(void* renderContext);
-    char pad0[0x2d];
-    unsigned char allBillboards;
-    char pad1[0x48 - 0x2e];
-    unsigned int drawFlags;
-};
+}
+#include "GraphicsStructures/SpeedTreeForest.h"
+namespace GraphicsStructures {
+
 }
 
 extern int g_cameraMovedFlag;

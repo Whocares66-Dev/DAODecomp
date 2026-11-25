@@ -1,23 +1,86 @@
-#include "GUI/DragonAgeGUISystem.h"
-#include "GUI/GoToOnlineProfileMessage.h"
-#include "MessageRegistry.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
+#include "GUI/GoToOnlineProfileMessage.h"  // verified class header (tools/adopt.py)
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#undef GUISystem
+#undef DragonAgeGUISystem
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace GUI { class DragonAgeGUISystem; }
+extern int DAT_00C3139C;
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToOnlineProfileMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage> Handler;
+#include "IGUISystem.h"
+
+namespace GUI {
+struct ClassNode {
+    int unk0;
+    void* parent;
+};
+
+class GUISystem {
+public:
+    static ClassNode s_classInfo;
+    struct StaticClassInfo {
+        static unsigned s_guard;
+    };
+    __forceinline static void* GetClassInfoInline() {
+        if ((StaticClassInfo::s_guard & 1) == 0) {
+            StaticClassInfo::s_guard = StaticClassInfo::s_guard | 1;
+            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
+        }
+        return &s_classInfo;
+    }
+};
+
+class DragonAgeGUISystem : public GUISystem, public ::Messages::Observer {
+public:
+    virtual void* GetClassInfo();
+    virtual void* Clone();
+    virtual void RegisterClass();
+    virtual void RegisterMessageHandlers();
+    virtual ~DragonAgeGUISystem();
+    void RegisterHandler_GoToOnlineProfileMessage();
+    bool HandleMessage_GoToOnlineProfileMessage(const GoToOnlineProfileMessage& message);
+    static ClassNode s_classInfo;
+    struct StaticClassInfo {
+        static unsigned s_guard;
+    };
+    __forceinline static void* GetClassInfoInline() {
+        if ((StaticClassInfo::s_guard & 1) == 0) {
+            StaticClassInfo::s_guard = StaticClassInfo::s_guard | 1;
+            GUISystem::GetClassInfoInline();
+            s_classInfo.parent = &GUISystem::s_classInfo;
+        }
+        return &s_classInfo;
+    }
+};
+}
+
+__forceinline void* GUI::GoToOnlineProfileMessage::GetType() {
+    static unsigned s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+Messages::ClassInfo GUI::GoToOnlineProfileMessage::s_classInfo;
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    GUI::GoToOnlineProfileMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
-    typedef bool (GUI::DragonAgeGUISystem::*Callback)(const GUI::GoToOnlineProfileMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage;
+    *(bool (GUI::DragonAgeGUISystem::**)(const GUI::GoToOnlineProfileMessage&))&handlerFn =
+        &GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage;
 }
 
 // FUNCTION: 0x0060D970
 void GUI::DragonAgeGUISystem::RegisterHandler_GoToOnlineProfileMessage()
 {
-    Handler* h = new Handler;
-    if ((GUI::GoToOnlineProfileMessage::GetType::s_guard & 1) == 0) {
-        GUI::GoToOnlineProfileMessage::GetType::s_guard |= 1;
-        GUI::GoToOnlineProfileMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&GUI::GoToOnlineProfileMessage::s_classInfo, (unsigned int)h);
+    Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GoToOnlineProfileMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage>* h = new Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GoToOnlineProfileMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage>();
+    ((GoToOnlineProfileMessage*)0)->GoToOnlineProfileMessage::GetType();
+    void* c = GetClassInfoInline();
+    ((MessageRegistry*)this)->Register((unsigned int*)c, (unsigned int*)&GoToOnlineProfileMessage::s_classInfo, (unsigned int)h);
 }

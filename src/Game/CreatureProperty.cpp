@@ -1,49 +1,22 @@
-#include "../../include/CreatureProperty.h"
-#include "../../include/DerivedFunctionality.h"
+#include "CreatureProperty.h"
+#include "DerivedFunctionality.h"
 
-// This file's own view of the template: the real Gff4/Template.h cannot be included here, because the header's
-// std::wstring / std::vector layout views (the matched Create) clash with the real <string>/<vector>.
-namespace Gff4 {
-class FieldType { public: unsigned int value; FieldType(unsigned int v) : value(v) {} FieldType(const FieldType& o) : value(o.value) {} };
-class Template { public: void AddField(unsigned int, FieldType); };
-}
+#include "CreaturePropertySimple.h"
+#include "CreaturePropertyAttribute.h"
+#include "CreaturePropertyDepletable.h"
+#include "CreaturePropertyDerived.h"
+#include "ECBase/ECString.h"
 
 extern float DAT_00ae2e00;
 
 extern "C" wchar_t* __cdecl wcsncpy(wchar_t*, const wchar_t*, size_t);
 
-namespace ECBase {
-class ECString { public: int pad[7]; ECString(const char* s) { ((std::wstring*)this)->std::wstring::wstring(s); } ~ECString() { ((std::wstring*)this)->std::wstring::~wstring(); } bool operator==(const ECString&); bool operator!=(ECString*); };
-}
-
-class CreaturePropertySimple : public CreatureProperty, public DerivedFunctionality {
-public:
- CreaturePropertySimple(void*,int); virtual void vf00(); virtual ~CreaturePropertySimple(); virtual void* Clone(void*); virtual float GetTotal(); virtual void SetBase(float); virtual float GetBase(); virtual int GetSaveStructType(); virtual bool IsModified(); virtual void WriteToSave(void*); virtual void ReadFromSave(void*); virtual void ClearModified();
- float base, baseAsCleared;
-};
-
-class CreaturePropertyAttribute : public CreaturePropertySimple {
-public:
- CreaturePropertyAttribute(void* stats,int link):CreaturePropertySimple(stats,link) { modifier = 0.0; modifierAsCleared = 0.0; }
- virtual ~CreaturePropertyAttribute(); virtual void* Clone(void*); virtual float GetTotal(); virtual float GetModifier(); virtual void AddModifier(float); virtual void SetModifier(float); virtual int GetSaveStructType(); virtual bool IsModified(); virtual void WriteToSave(void*); virtual void ReadFromSave(void*); virtual void ClearModified();
- float modifier, modifierAsCleared;
-};
-
-class CreaturePropertyDepletable : public CreaturePropertySimple { public: CreaturePropertyDepletable(void*,int); char pad[0x28]; };
-
-class CreaturePropertyDerived : public CreatureProperty, public DerivedFunctionality { public: CreaturePropertyDerived(void*,int); virtual void vf00(); virtual ~CreaturePropertyDerived(); virtual void* Clone(void*); virtual float GetTotal(); virtual int GetSaveStructType(); };
-
 __forceinline void PushProperty(std::vector<CreatureProperty*>* list, CreatureProperty* obj, std::wstring* a2) {
- const wchar_t* src;
- if (*(unsigned*)((char*)a2+0x18) >= 8) src = *(wchar_t**)((char*)a2+4);
- else src = (wchar_t*)((char*)a2+4);
- wcsncpy(obj->name, src, 20);
- list->push_back(&obj);
+ wcsncpy(obj->name, a2->c_str(), 20);
+ list->push_back(obj);
 }
 
-__forceinline bool EqualType(ECBase::ECString& upper, const char* type) { return upper == ECBase::ECString(type); }
-
-extern "C" wchar_t * __cdecl wcsncpy(wchar_t *dst, const wchar_t *src, size_t count);
+__forceinline bool EqualType(ECBase::ECString& upper, const char* type) { ECBase::ECString temp(type); return upper == temp; }
 
 class RowTable {
 public:
@@ -90,12 +63,11 @@ float CreatureProperty::GetCurrent()
 
 // From src/Game/0x00796230_CreatureProperty_Create.cpp
 // FUNCTION: 0x00796230
-CreatureProperty* CreatureProperty::Create(String* a1, std::wstring* a2, std::vector<CreatureProperty*>* a3, void* container, int engineLink)
+CreatureProperty* CreatureProperty::Create(ECBase::ECString* a1, std::wstring* a2, std::vector<CreatureProperty*>* a3, void* container, int engineLink)
 {
- std::vector<CreatureProperty*>* list[1] = {a3};
+ std::vector<CreatureProperty*>* list = a3;
  CreatureProperty* obj;
- std::wstring value = a1->ToUpperAscii();
- ECBase::ECString& upper = *(ECBase::ECString*)&value;
+ ECBase::ECString upper = a1->ToUpperAscii();
  if (EqualType(upper, "ATTRIBUTE")) {
   obj = new CreaturePropertyAttribute(container, engineLink);
  } else if (EqualType(upper, "SIMPLE")) {
@@ -109,7 +81,7 @@ CreatureProperty* CreatureProperty::Create(String* a1, std::wstring* a2, std::ve
   upper.operator!=(&temp); }
   obj = new CreaturePropertySimple(container, engineLink);
  }
- PushProperty(list[0], obj, a2);
+ PushProperty(list, obj, a2);
  return obj;
 }
 

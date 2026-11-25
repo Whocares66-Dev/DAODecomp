@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 #include "ObjectTimer.h"  // verified class header (tools/adopt.py)
 // Complete the missing nonvirtual SetObject declaration in CDataArrays.
@@ -36,12 +37,7 @@ unsigned __int64 Microseconds();
 
 
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CCAreaOfEffectObject {
 public:
@@ -78,7 +74,7 @@ int CCAreaOfEffectObject::Update()
         CScriptEvent* ev = new CScriptEvent();
         ev->type = 0x4a;
         ev->creator = (int)this->creatorId;
-        ((CDataArrays*)ev)->SetObject(0, (int)((SmartData::Attribute*)((char*)this + 4))->Get());
+        ((CDataArrays*)ev)->SetObject(0, (int)((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4))->Get());
         ((CDataArrays*)ev)->SetInteger(0, this->abilityId);
         ((CCObject*)this)->RunEventScript((CScriptEvent*)&ev);
     }

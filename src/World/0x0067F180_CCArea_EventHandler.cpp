@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 #include "CVirtualMachine.h"
 
 
@@ -13,7 +7,7 @@ extern CVirtualMachine* g_pVirtualMachine;
 class CCArea {
 public:
     int pad0;
-    SmartData::Attribute attr;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
     void RunAreaEventScript(void* event);
     void EventHandler(int type, int a2, void** p, int a4, int a5);
 };

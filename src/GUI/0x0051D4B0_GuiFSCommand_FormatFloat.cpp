@@ -3,10 +3,9 @@
 
 
 
-class DateTimeLocalization {
-public:
-    static bool FormatNumber(ECBase::ECString* number, ECBase::ECString* out, int decimals);
-};
+namespace DateTimeLocalization {
+bool FormatNumber(ECBase::ECString* number, ECBase::ECString* out, int decimals);
+}
 
 struct FSCommandValue {
     int type;

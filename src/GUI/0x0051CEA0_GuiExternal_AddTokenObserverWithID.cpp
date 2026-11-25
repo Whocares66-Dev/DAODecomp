@@ -52,10 +52,9 @@ public:
     Ptr GetMovieView();
 };
 
-class GuiExternal {
-public:
-    static void AddTokenObserverWithID(GuiMovie* movie, const GFxValue* args, unsigned argc);
-};
+namespace GuiExternal {
+void AddTokenObserverWithID(GuiMovie* movie, const GFxValue* args, unsigned argc);
+}
 
 // FUNCTION: 0x0051CEA0
 void GuiExternal::AddTokenObserverWithID(GuiMovie* movie, const GFxValue* args, unsigned argc) {

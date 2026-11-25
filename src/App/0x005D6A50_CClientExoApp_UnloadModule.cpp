@@ -37,10 +37,9 @@ public:
 #include "SaveGame.h"
 
 
-class AbilityChains {
-public:
-    static void Clear();
-};
+namespace AbilityChains {
+void Clear();
+}
 
 #include "GameMode.h"
 

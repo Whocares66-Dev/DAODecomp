@@ -50,3 +50,30 @@
 ## Names
 - ScriptVariableTable.h: add/add conflict with the script family's header on merge, theirs taken (mine had a 16-byte
   stand-in ScriptVariable).
+
+## Session 2 (second game-object agent)
+- Real headers landed: CCCreature.h (full: all structs.csv members, sizeof 0xD20 and ~170 offsets asserted; the members
+  speedMultiplier..combatSpeed the first draft carried belong to MovementController and were removed; perceivedIds is
+  DefaultSet<int>; creatureAppearance is CCCreatureAppearance*), CCArea.h (0x6E8, offsets asserted), CCParty.h (0x4B0;
+  StaticClassInfo via DAO_DECLARE_CLASS_INFO_OUT_OF_LINE, 0x0062EF80 file on DAO_IMPLEMENT_CLASS_INFO), CCModule.h (0x4B0,
+  +0x32C ECDynArray<Gff4::ListReader>), CCCreatureStats.h (0x1C0). CCItem.h/CCPlaceable.h completed (the plot virtuals,
+  two RegisterHandlers). Unproven types stay byte arrays with a comment (Notifications, Map, WStringMap, StringMap).
+- ChunkPool.h's dead `struct Core` removed (Release uses ECDynArray::IndexOf); MeleeRings on the real ECDynArray.
+- Sweeps with tools/move_view.py over all of src/: CCArea 47 files, CCCreature 118, CCParty 75, CCModule 35,
+  CCCreatureStats 24. The bulk of the rejects are "compile error after the move": the file also has private
+  SmartData::Attribute / std / ECBase blocks that collide with the real headers (not the class).
+- Files moved by hand off the SyncAlign private view onto CCCreature.h: OnAttachPointEvent, OnCommandStarted, Play, SetActive,
+  OnSyncEffectApplied, UpdateCorpseDecay, PlayAnimationEnd, ExecuteEffectEnd, DeathblowEnd. Five still use SyncAlignLegacy.h
+  (JumpToObject, JumpToLocation, SyncEffectPlacement, TeleportPlayerToCursor, SETPOSITION): each carries a private CCObject
+  view with vtable placeholders; they need a rewrite on CCObject.h (GetCreature is CGameObject slot 4 vf10, area id is
+  CGameObject_data, position/orientation are CCObject members). Delete SyncAlignLegacy.h once they move.
+- CGameObject.h switch (agent CG's cgs.patch): NOT landed. Replacing the legacy SmartData::Attribute block by the real include
+  regresses 22 matched files that carry private SmartData/std/ECBase blocks (e.g. CCObject_CCObject, CCItem_CCItem,
+  CCArea_CCArea/AddObject/AddPooledObject, CCParty_CCParty_Clone/AddToPool/RemoveFromPartyPool, CCPlaceable_InitFields,
+  CAmbientDialogManager_EndEntry/Update, SharedCharacterStage, MapObject_*, MapLocation_MapLocation,
+  CProjectile_QueueAbilityCastImpact, EffectsManager_StartEffectVisual, CCAreaOfEffectObject_AttachToObject/GetCreaturesInside,
+  CCItem_CreateItemsFromTemplate, CCArea_UpdateTriggersAtListener/ObjectsNearCreature). Land it after absorb_file.py has
+  removed those private blocks; the patch (git apply -3, without MovementPath.h and SmartData/Attribute.h) also touches 5 files.
+- CCObject::GetArea returns CCArea* (real), GetObjectTimer returns the real objectTimer member; GetStrikePoint stays: CCObject's
+  body writes 3 floats and returns nothing while CCPlaceable/CCCreature return Vector4f* and the line-of-sight caller uses the
+  return, so the slot's return type is unsettled.

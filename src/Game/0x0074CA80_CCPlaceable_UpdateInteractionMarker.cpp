@@ -9,10 +9,9 @@ public:
 };
 }
 
-class FloatyLayer {
-public:
-    static GUI::GUIFloatyLayer* Get();
-};
+namespace FloatyLayer {
+GUI::GUIFloatyLayer* Get();
+}
 
 // keeps its own CCPlaceable: C2621 member 'CCPlaceable::effects' of union 'CCPlaceable::<unnamed-tag>' has copy constructor
 class CCPlaceable {

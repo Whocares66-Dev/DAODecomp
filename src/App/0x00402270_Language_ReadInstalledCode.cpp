@@ -1,18 +1,15 @@
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace std {
 
-}
 
 namespace ECBase {
 
 }
 
-class Language {
-public:
-    static ECBase::ECString __stdcall ReadInstalledCode();
-};
+namespace Language {
+ECBase::ECString __stdcall ReadInstalledCode();
+}
 
 // FUNCTION: 0x00402270
 ECBase::ECString __stdcall Language::ReadInstalledCode() {

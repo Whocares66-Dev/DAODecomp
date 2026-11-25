@@ -1,15 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0074E8E0 CCPlaceable::SetCurrentHealth.
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-};
-}
+
 
 class ItemLocation {
 public:
@@ -29,7 +21,7 @@ public:
     char pad1[0x66C - 0x65A];
     int health;
     char pad2[0x678 - 0x670];
-    SmartData::Attribute inventory;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory;
 
     bool IsRemovedWhenDead();
     void ApplyWalkPatch(unsigned short state, int flag);

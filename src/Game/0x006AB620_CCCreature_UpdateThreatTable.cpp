@@ -1,14 +1,9 @@
+#include "SmartData/Attribute.h"
 #include "Math/Vector4f.h"
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class CCCreatureStats;
-namespace SmartData {
-class Attribute {
-public:
-    int pad0[4];
-    CCCreatureStats* Get();
-};
-}
+
 class CreatureProperties {
 public:
     int pad0;
@@ -58,7 +53,7 @@ public:
     int pad1[(0x2B8-0x130)/4];
     Threat2B8* field2B8;
     int pad2[(0x7C4-0x2BC)/4];
-    SmartData::Attribute stats;
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;
     int pad3[(0xC60-0x7D4)/4];
     CCCombatData* combatData;
     void UpdateThreatTable();

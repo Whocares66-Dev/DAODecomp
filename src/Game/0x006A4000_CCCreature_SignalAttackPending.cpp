@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A4000 CCCreature::SignalAttackPending.
 
 class CDataArrays {
@@ -15,12 +16,7 @@ public:
     char pad1[0x50 - 0x28];
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CCObject {
 public:
@@ -30,7 +26,7 @@ public:
 
 class CCCreature : public CCObject {
 public:
-    SmartData::Attribute attr4;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     void SignalAttackPending(void* param);
 };
 

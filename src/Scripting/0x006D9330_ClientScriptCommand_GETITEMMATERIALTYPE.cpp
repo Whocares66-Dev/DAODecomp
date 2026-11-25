@@ -1,13 +1,9 @@
+#include "SmartData/Attribute.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -26,7 +22,7 @@ int ClientScriptCommand::GETITEMMATERIALTYPE(int commandId, int argumentCount)
         return -0x27f;
     void* item = g_clientExoApp->GetItemById(obj);
     if (item != 0)
-        value = ((SmartData::Attribute*)((char*)item + 0x4fc))->Get();
+        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)item + 0x4fc))->Get();
     int r = g_VirtualMachine->StackPushInteger(value);
     return r != 0 ? 0 : -0x27e;
 }

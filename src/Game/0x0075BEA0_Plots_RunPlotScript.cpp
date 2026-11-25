@@ -75,10 +75,9 @@ __forceinline CScriptEvent* CreatePlotEvent(int type, CCObject* object) {
     return event;
 }
 
-class Plots {
-public:
-    static bool __stdcall RunPlotScript(int eventType, const std::wstring& script, const std::wstring& templateResRef, const std::wstring& plotGuid, int entryType, int flag, int ownerId, unsigned char newValue, unsigned char oldValue);
-};
+namespace Plots {
+bool __stdcall RunPlotScript(int eventType, const std::wstring& script, const std::wstring& templateResRef, const std::wstring& plotGuid, int entryType, int flag, int ownerId, unsigned char newValue, unsigned char oldValue);
+}
 
 // FUNCTION: 0x0075BEA0
 bool __stdcall Plots::RunPlotScript(int eventType, const std::wstring& script, const std::wstring& templateResRef, const std::wstring& plotGuid, int entryType, int flag, int ownerId, unsigned char newValue, unsigned char oldValue)

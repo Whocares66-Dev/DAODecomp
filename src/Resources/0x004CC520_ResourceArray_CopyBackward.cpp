@@ -3,9 +3,8 @@
 
 
 
-class ResourceArray {
-public:
-    struct Entry {
+namespace ResourceArray {
+struct Entry {
         ECBase::ECString name;
         int unk1C;
         int unk20;
@@ -21,8 +20,8 @@ public:
         unsigned char unk3D;
         char pad3E[2];
     };
-    static Entry* CopyBackward(Entry* first, Entry* last, Entry* dest);
-};
+Entry* CopyBackward(Entry* first, Entry* last, Entry* dest);
+}
 
 // FUNCTION: 0x004CC520
 ResourceArray::Entry* ResourceArray::CopyBackward(Entry* first, Entry* last, Entry* dest)

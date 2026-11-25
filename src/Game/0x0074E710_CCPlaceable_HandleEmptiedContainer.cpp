@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0074E710 CCPlaceable::HandleEmptiedContainer.
 
 #include "ECBase/ECString.h"
@@ -6,13 +7,7 @@ public:
     int GetItemCount();
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int unk0[4];
-};
-}
+
 
 class CCCreature {
 public:
@@ -145,7 +140,7 @@ public:
     char pad1[0x664 - 0x61C];
     unsigned int lootableObjectId;
     char pad2[0x678 - 0x668];
-    SmartData::Attribute inventory;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory;
 
     void GetBodyBagModelName(void* out, void* creature);
     void HandleEmptiedContainer();

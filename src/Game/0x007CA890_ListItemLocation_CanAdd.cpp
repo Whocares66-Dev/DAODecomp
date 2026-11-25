@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 extern unsigned int g_inventoryFlags;
 
 class CCItem {
@@ -6,12 +7,7 @@ public:
     bool CanStack(void* other);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class ItemLocation {
 public:
@@ -26,7 +22,7 @@ public:
 class ListItemLocation : public ItemLocation {
 public:
     int pad14[(0x28 - 0x14) / 4];
-    SmartData::Attribute maxItems;   // +0x28
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> maxItems;   // +0x28
     bool CanAdd(void* item, void* location);
 };
 
@@ -40,7 +36,7 @@ bool ListItemLocation::CanAdd(void* item, void* location)
         count = 0;
     else
         count = (last - first) >> 2;
-    SmartData::Attribute* attr = &maxItems;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = &maxItems;
     bool full;
     if (count >= attr->Get() && attr->Get() != -1)
         full = true;

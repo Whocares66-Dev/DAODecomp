@@ -90,7 +90,17 @@ def rewrite(path, cls, header, glob, real, min_off, workdir, subs=(), slots=None
                 ren[name] = real[off]
         elif off >= min_off:
             return None, 'field %s at 0x%X does not start a real member' % (name, off)
-    out = text[:m.start()] + '#include "' + header + '"\n' + text[m.end():]
+    start, end = m.start(), m.end()
+    wrap = re.search(r'(^|\n)[ \t]*namespace \w+[ \t]*\{[ \t]*\n\s*$', text[:start])
+    if wrap and re.match(r'\s*\}', text[end:]):
+        start = wrap.start() + (1 if wrap.group(1) else 0)
+        end = end + re.match(r'\s*\}[ \t]*', text[end:]).end()
+    if slots:
+        priv = virtual_names(m.group(0))
+        for i, n in enumerate(priv):
+            if i < len(slots) and n != '~' and slots[i] != '~' and n != slots[i]:
+                ren_slots[n] = slots[i]
+    out = text[:start] + '#include "' + header + '"\n' + text[end:]
     if glob:
         out = re.sub(r'^extern ' + re.escape(cls) + BS + '* ' + re.escape(glob) + ';[ ' + BS + 't]*' + BS + 'n', '', out, flags=re.M)
     for a, b in ren.items():

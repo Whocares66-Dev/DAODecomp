@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
@@ -7,12 +8,7 @@
 
 class CCCreatureStats;
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 class CCCreatureStats {
 public:
@@ -51,7 +47,7 @@ int ScriptCommand::SETCOOLDOWN(int, int argc)
     }
     int creature = g_clientExoApp->GetCreatureById(obj);
     if (creature != 0) {
-        CCCreatureStats* stats = ((SmartData::Attribute*)((char*)creature + 0x7c4))->Get();
+        CCCreatureStats* stats = ((SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0x7c4))->Get();
         stats->SetCooldown(ability, duration, &tag);
     }
     return 0;

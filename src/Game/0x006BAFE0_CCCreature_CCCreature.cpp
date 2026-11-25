@@ -311,7 +311,9 @@ class CAmbientDialogManager { public: static CAmbientDialogManager* Get(); void 
 class VfxManager { public: static VfxManager* Get(); void RemoveEffectsOfObject(unsigned,bool); };
 class SoundManager { public: static SoundManager* Get(); void UnloadProject(std::wstring*,unsigned char); };
 namespace GUI { class GUIFloatyLayer { public: void RemoveFloaty(unsigned*); }; }
-class FloatyLayer { public: static GUI::GUIFloatyLayer* Get(); };
+namespace FloatyLayer {
+GUI::GUIFloatyLayer* Get();
+}
 namespace FormPackage {
 void ReleaseForCreatureTemplate(CCCreature*);
 }

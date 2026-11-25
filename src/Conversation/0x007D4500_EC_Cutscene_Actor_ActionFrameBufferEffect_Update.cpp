@@ -1,14 +1,11 @@
+#include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FBFloat32Resource.h"
 #include "Math/VectorUA4f.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include <new>
 
 namespace Renderer {
-class FrameBufferEffect {
-public:
-    void SetEnabled(bool enabled);
-};
 class FrameBufferEffects {
 public:
     void Add(FrameBufferEffect* effect, unsigned char sort);

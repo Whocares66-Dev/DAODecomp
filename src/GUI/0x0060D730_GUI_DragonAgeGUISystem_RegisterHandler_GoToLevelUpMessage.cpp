@@ -2,13 +2,32 @@
 #include "GUI/GoToLevelUpMessage.h"
 #include "MessageRegistry.h"
 // Import callback declarations while retaining the registration receiver layout.
-#include "GUI/DragonAgeGUISystem.h"
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 
 #include "IGUISystem.h"
 
 namespace GUI {
-
+class GUISystem : public IGUISystem {
+public:
+    struct StaticClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
+};
+class StubObserver {
+public:
+    virtual void OnNotify(void* message);
+    int unkObs;
+};
+class DragonAgeGUISystem : public GUISystem, public StubObserver {
+public:
+    struct StaticClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_GoToLevelUpMessage(const GoToLevelUpMessage& message);
+    void RegisterHandler_GoToLevelUpMessage();
+};
 unsigned int GoToLevelUpMessage::GetType::s_guard;
 Messages::ClassInfo GoToLevelUpMessage::s_classInfo;
 }
@@ -29,6 +48,14 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToLevelUpMessage()
         GUI::GoToLevelUpMessage::GetType::s_guard = GUI::GoToLevelUpMessage::GetType::s_guard | 1;
         GUI::GoToLevelUpMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+    if ((GUI::DragonAgeGUISystem::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::DragonAgeGUISystem::StaticClassInfo::s_guard = GUI::DragonAgeGUISystem::StaticClassInfo::s_guard | 1;
+        if ((GUI::GUISystem::StaticClassInfo::s_guard & 1) == 0) {
+            GUI::GUISystem::StaticClassInfo::s_guard = GUI::GUISystem::StaticClassInfo::s_guard | 1;
+            GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
+        }
+        GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
         (unsigned int*)&GUI::GoToLevelUpMessage::s_classInfo, (unsigned int)h);
 }

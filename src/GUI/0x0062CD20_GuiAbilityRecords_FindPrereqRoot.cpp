@@ -1,15 +1,12 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0062CD20 GuiAbilityRecords::FindPrereqRoot.
 
-namespace SmartData {
-struct Attribute {
-    unsigned Get();
-};
-}
+
 
 class GuiAbilityRecords {
 public:
     char pad0[0x168];
-    SmartData::Attribute attr;
+    SmartData::Attribute<unsigned, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
     static GuiAbilityRecords* Find(unsigned int id);
 };
 

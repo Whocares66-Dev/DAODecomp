@@ -1,14 +1,9 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A8860 CCCreature::CanPerformPlaceableAction.
 
 class CCCreatureStats;
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    CCCreatureStats* Get();
-};
-}
+
 
 class CCCreatureStats {
 public:
@@ -99,9 +94,9 @@ public:
 class CCCreature {
 public:
     char pad0[0x7C4];
-    SmartData::Attribute stats;      // 0x7C4
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;      // 0x7C4
     char pad1[0xBF0 - 0x7D4];
-    SmartData::Attribute inventory;  // 0xBF0
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory;  // 0xBF0
     bool CanPerformPlaceableAction(CCPlaceable* placeable);
 };
 

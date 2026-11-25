@@ -35,11 +35,10 @@ public:
 
 typedef ECBase::ECDynArray<Entry> PairArray;
 
-class AbilityChains {
-public:
-    static Entry s_outOfRangeEntry;
-    static PairArray CollectEntriesNotIn(PairArray* list, PairArray* other);
-};
+namespace AbilityChains {
+extern Entry s_outOfRangeEntry;
+PairArray CollectEntriesNotIn(PairArray* list, PairArray* other);
+}
 
 __forceinline unsigned SizeOf(PairArray* a)
 {

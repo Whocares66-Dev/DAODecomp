@@ -3,10 +3,9 @@
 #include <LocString.h>
 
 namespace Data {
-class StructAccessor {
-public:
-    static void* ReadFieldNameSet(void* dst, void* accessor, unsigned int offset);
-};
+namespace StructAccessor {
+void* ReadFieldNameSet(void* dst, void* accessor, unsigned int offset);
+}
 }
 
 namespace Gff4 {

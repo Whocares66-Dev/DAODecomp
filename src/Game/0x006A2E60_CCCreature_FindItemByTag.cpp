@@ -1,21 +1,16 @@
+#include "SmartData/Attribute.h"
 class ItemLocation {
 public:
     void* FindByTag(void* tag);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad0[4];
-    ::ItemLocation* Get();
-};
-}
+
 
 class CCCreature {
 public:
     int pad0[0x7A0 / 4];
-    SmartData::Attribute equipment;   // 0x7A0
-    SmartData::Attribute inventory;   // 0x7B0
+    SmartData::Attribute<::ItemLocation*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> equipment;   // 0x7A0
+    SmartData::Attribute<::ItemLocation*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory;   // 0x7B0
     void* FindItemByTag(void* tag);
 };
 

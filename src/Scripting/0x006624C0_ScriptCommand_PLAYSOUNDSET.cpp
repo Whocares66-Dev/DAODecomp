@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
@@ -7,12 +8,7 @@
 
 class CCCreature;
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreature* Get();
-};
-}
+
 
 class CCCreature {
 public:
@@ -23,7 +19,7 @@ class Inner {
 public:
     char pad0[0x58];
     CCCreature* creature58;
-    SmartData::Attribute attr5c;
+    SmartData::Attribute<CCCreature*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr5c;
 };
 
 class ObjHolder {

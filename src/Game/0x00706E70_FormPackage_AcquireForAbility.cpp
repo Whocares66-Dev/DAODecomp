@@ -1,9 +1,8 @@
 // Candidate for 0x00706E70 FormPackage::AcquireForAbility.
 
-class RimRefCount {
-public:
-    static void Acquire(void* slot);
-};
+namespace RimRefCount {
+void Acquire(void* slot);
+}
 
 namespace FormPackage {
 extern char s_slots[1];

@@ -88,10 +88,9 @@ struct GuiItemRef {
     double value;
 };
 
-class GuiExternal {
-public:
-    static void IgnoreItemRequirements(GuiMovie* movie, const GuiItemRef* ref, int flag);
-};
+namespace GuiExternal {
+void IgnoreItemRequirements(GuiMovie* movie, const GuiItemRef* ref, int flag);
+}
 
 // FUNCTION: 0x00713F00
 void GuiExternal::IgnoreItemRequirements(GuiMovie* movie, const GuiItemRef* ref, int flag) {

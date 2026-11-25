@@ -3,12 +3,26 @@
 #include "Messages/Private/MessageHandler.h"
 #include "MessageRegistry.h"
 // The shared receiver declarations supply callbacks, not registration members.
-#include "GUI/DragonAgeGUISystem.h"
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 
 namespace GUI {
 class StubBaseB { public: int unkB; };
-
+class GUISystem : public GUISystemCallbacks {
+public:
+    static Messages::ClassInfo s_classInfo;
+    struct StaticClassInfo { static unsigned s_guard; };
+};
+class DragonAgeGUISystem : public GUISystem, public StubBaseB {
+public:
+    static Messages::ClassInfo s_classInfo;
+    struct StaticClassInfo { static unsigned s_guard; };
+    bool HandleMessage_SetSoundSetMessage(const SetSoundSetMessage& message);
+    void RegisterHandler_SetSoundSetMessage();
+};
 }
 #include "IGUISystem.h"
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -31,5 +45,13 @@ void GUI::DragonAgeGUISystem::RegisterHandler_SetSoundSetMessage()
         }
         SetSoundSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&SetSoundSetMessage::s_classInfo, (unsigned int)h);
+    if ((DragonAgeGUISystem::StaticClassInfo::s_guard & 1) == 0) {
+        DragonAgeGUISystem::StaticClassInfo::s_guard = DragonAgeGUISystem::StaticClassInfo::s_guard | 1;
+        if ((GUISystem::StaticClassInfo::s_guard & 1) == 0) {
+            GUISystem::StaticClassInfo::s_guard = GUISystem::StaticClassInfo::s_guard | 1;
+            GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
+        }
+        DragonAgeGUISystem::s_classInfo.parent = &GUISystem::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)&DragonAgeGUISystem::s_classInfo, (unsigned int*)&SetSoundSetMessage::s_classInfo, (unsigned int)h);
 }

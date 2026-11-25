@@ -127,7 +127,7 @@ public:
     virtual float GetHeight(bool followed);
     SmartData::Attribute unk4;
     int pad8[(0x120-8)/4];
-    Math::Vector4f position;
+    float position[4];
 };
 
 namespace ECBase {
@@ -160,7 +160,7 @@ public:
     ECBase::ECList followedObjects;
     int tacticalViewFlag;
     char pad1[0x120 - 0x94];
-    Math::Vector4f flatRight;
+    float flatRight[4];
 };
 
 class CameraControllerExplore : public CameraControllerExploreBase {
@@ -200,7 +200,7 @@ void CameraControllerExplore::BeginFocusEase(CCObject* param1, CCObject* from)
     Math::Vector4f* endPosition;
     Math::Vector4f* startPosition;
     if (focusEase.active) {
-        endPosition = &target->position;
+        endPosition = (Math::Vector4f*)target->position;
         startPosition = (Math::Vector4f*)&focusEase.current;
         *(float*)&param1 = Vector4f::Distance(startPosition, endPosition);
         if (*(float*)&param1 > s_focusEaseMaxDistance) {
@@ -217,8 +217,8 @@ void CameraControllerExplore::BeginFocusEase(CCObject* param1, CCObject* from)
         return;
         
     }
-    endPosition = &target->position;
-    startPosition = &from->position;
+    endPosition = (Math::Vector4f*)target->position;
+    startPosition = (Math::Vector4f*)from->position;
     *(float*)&param1 = Vector4f::Distance(startPosition, endPosition);
     if (*(float*)&param1 <= s_focusEaseMaxDistance) {
         double t = (1.0 - *(float*)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;

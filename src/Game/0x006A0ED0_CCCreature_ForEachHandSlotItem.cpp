@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A0ED0 CCCreature::ForEachHandSlotItem.
 
 #include "SlotItemLocation.h"
@@ -9,13 +10,7 @@ public:
     SlotItemLocation slots;  // 0x24
 };
 
-namespace SmartData {
-template <class T>
-class Attribute {
-public:
-    T Get();
-};
-}
+
 
 class CCCreature {
 public:

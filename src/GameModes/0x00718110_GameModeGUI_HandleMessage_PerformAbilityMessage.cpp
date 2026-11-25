@@ -1,10 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "HideFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    T Get();
-};
-}
+
 
 namespace Messages {
 

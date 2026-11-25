@@ -1,6 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "CCPlaceable.h"
-namespace SmartData {
-}
+
 
 namespace Core {
 class Vector {

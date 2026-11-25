@@ -3,13 +3,30 @@
 #include "MessageRegistry.h"
 #include "ShowCraftingGUIMessage.h"
 // The handler header supplies callback interfaces rather than receiver layouts.
-#include "GUI/DragonAgeGUISystem.h"
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 
 extern unsigned int DAT_00C1D264;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 #include "IGUISystem.h"
+namespace GUI {
+class GUISystem {
+public:
+    struct StaticClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
+};
+class DragonAgeGUISystem : public GUISystem, public Messages::Observer {
+public:
+    struct StaticClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
+    void RegisterHandler_ShowCraftingGUIMessage();
+    bool HandleMessage_ShowCraftingGUIMessage(const ShowCraftingGUIMessage& message);
+};
+}
 
 template<> inline Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     ShowCraftingGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage_ShowCraftingGUIMessage>::MemberFunctionMessageHandler()
@@ -32,6 +49,14 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowCraftingGUIMessage()
         }
         ShowCraftingGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+    if ((GUI::DragonAgeGUISystem::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::DragonAgeGUISystem::StaticClassInfo::s_guard |= 1;
+        if ((GUI::GUISystem::StaticClassInfo::s_guard & 1) == 0) {
+            GUI::GUISystem::StaticClassInfo::s_guard |= 1;
+            GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
+        }
+        GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
                                        (unsigned int*)&ShowCraftingGUIMessage::s_classInfo, (unsigned int)h);
 }

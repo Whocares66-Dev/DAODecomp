@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 #include "CSubActionController.h"
 // Supplement CDataArrays with its four nonvirtual accessors until their
@@ -8,13 +9,7 @@
 
 
 
-namespace SmartData {
-class Attribute {
-public:
-    int unk0[4];
-    int Get();
-};
-}
+
 
 class CCCreature;
 class CCObject {
@@ -136,7 +131,7 @@ public:
     virtual void vf1C8();
     virtual void vf1CC();
     virtual int IsDead();
-    SmartData::Attribute objectId;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> objectId;
     int ForScript_IsDead();
     void RunEventScript(CScriptEvent **ev);
 };

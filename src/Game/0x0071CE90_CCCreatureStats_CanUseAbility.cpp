@@ -6,14 +6,6 @@
 template<> std::vector<unsigned int>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-// Isolate the header's unrelated partial support declarations from EffectsHolder.
-#define Template CreaturePropertyTemplate
-#define vector CreaturePropertyVector
-#define wstring CreaturePropertyWString
-#include "CreatureProperty.h"
-#undef wstring
-#undef vector
-#undef Template
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)

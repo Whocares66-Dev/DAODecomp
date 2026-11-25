@@ -1,14 +1,10 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x0070D8D0 GameModeExplore::DeliverTargetEvent.
 
 
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CDataArrays {
 public:
@@ -59,7 +55,7 @@ void GameModeExplore::DeliverTargetEvent(int targetId, void* point)
 {
     void* creature = GetControlledCreature();
     CScriptEvent* evt = new CScriptEvent();
-    void* attr = ((SmartData::Attribute*)((char*)creature + 4))->Get();
+    void* attr = ((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 4))->Get();
     evt->unk24 = attr;
     evt->unk20 = modeNumber;
     evt->SetObject(0, targetId);

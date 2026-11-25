@@ -1,14 +1,9 @@
+#include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 
-namespace std {
 
-template<class T> struct vector {
-    void push_back(const T& v);
-    int pad[4];
-};
-}
 
 class Core {
 public:
@@ -19,12 +14,7 @@ public:
 
 extern CRules* g_rules;
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 #include "SlotItemLocation.h"
 
@@ -71,14 +61,14 @@ void ScriptBackend::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int sta
     ECBase::ECString text;
     g_rules->GetString(1, id, 0x70f463fa, &text);
     x1 = 1;
-    char* obj = (char*)((SmartData::Attribute*)((char*)creature + 0xbe0))->Get();
+    char* obj = (char*)((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0xbe0))->Get();
     void* it = ((SlotItemLocation*)(obj + 0x24))->ItemIn(0);
     if (it != 0) {
         unsigned short w = *(unsigned short*)((char*)it + 0x464);
         g_rules->GetInt(6, w, 0x74dc804, &x1);
     }
     x2 = 1;
-    obj = (char*)((SmartData::Attribute*)((char*)creature + 0xbe0))->Get();
+    obj = (char*)((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0xbe0))->Get();
     it = ((SlotItemLocation*)(obj + 0x24))->ItemIn(1);
     if (it != 0) {
         unsigned short w = *(unsigned short*)((char*)it + 0x464);

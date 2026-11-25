@@ -1,10 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class VfxManager {
 public:
     void* Find(unsigned int id);
@@ -20,7 +14,7 @@ int VfxManager::Place(void* a, int id, int b, int c, int d, int e)
     }
     void* effect = CreateEffect(a, b, c, d, e);
     if (effect != 0) {
-        SmartData::Attribute* attr = (SmartData::Attribute*)((char*)effect + 4);
+        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)effect + 4);
         return attr->Get();
     }
     return -1;

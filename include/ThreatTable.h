@@ -1,0 +1,27 @@
+#pragma once
+// sizeof 0x10 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+#include <vector>
+#include <stddef.h>
+class EntryLess; class ThreatEntry; class Vec4;
+
+class ThreatTable {
+public:
+    int FindEntryIndex(unsigned int objectId);  // 0x00740D70
+    void ForScript_ClearEnemyThreat(unsigned int objectId);  // 0x00741900
+    unsigned int ForScript_GetThreatEnemy(unsigned int index);  // 0x00740CC0
+    float ForScript_GetThreatValueByIndex(unsigned int index);  // 0x00740D10
+    float ForScript_GetThreatValueByObjectID(unsigned int objectId);  // 0x00740FA0
+    void ForScript_UpdateThreatTable(unsigned int objectId, float value);  // 0x00741D80
+    ThreatEntry* GetEntry(unsigned int index);  // 0x00740AF0
+    ThreatEntry* GetLastEntry();  // 0x00741730
+    void RemoveAt(unsigned int index);  // 0x00741840
+    void Resize(int n);  // 0x00670BA0
+    void Sort(const EntryLess& comparer);  // 0x00741A60
+    ThreatTable(unsigned int count);  // 0x00741CF0
+    void UpdateAndSort(float amount,const Vec4* position);  // 0x00741AC0
+    ~ThreatTable();  // 0x00741EC0
+
+    std::vector<ThreatEntry> entries;  // +0x0
+};
+typedef char ThreatTable_off_entries[offsetof(ThreatTable, entries) == 0x0 ? 1 : -1];
+typedef char ThreatTable_size[sizeof(ThreatTable) == 0x10 ? 1 : -1];

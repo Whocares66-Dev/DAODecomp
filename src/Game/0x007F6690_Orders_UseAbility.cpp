@@ -118,11 +118,10 @@ public:
     void* attachedPointers;
 };
 
-class Orders {
-public:
-    static void OrderReceived(CCObject* param_1, unsigned param_2);
-    static void __stdcall UseAbility(unsigned int row, unsigned int creatureId, unsigned int itemId, void* target, Math::Vector4f* vec);
-};
+namespace Orders {
+void OrderReceived(CCObject* param_1, unsigned param_2);
+void __stdcall UseAbility(unsigned int row, unsigned int creatureId, unsigned int itemId, void* target, Math::Vector4f* vec);
+}
 
 // FUNCTION: 0x007F6690
 void __stdcall Orders::UseAbility(unsigned int row, unsigned int creatureId, unsigned int itemId, void* target, Math::Vector4f* vec)

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 
 #include "Stub.h"
@@ -7,12 +8,7 @@ struct JournalEntry {
     Stub resRef;
 };
 
-namespace SmartData {
-template <class T>
-struct Attribute {
-    T Get();
-};
-}
+
 
 class Journal {
 public:

@@ -1,10 +1,6 @@
 // Candidate for 0x00A5CBA0 AnimBase::GetSceneInstance.
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    void* currentModel;
-};
+#include "AnimModelLods.h"
 
 class SceneObj {
 public:

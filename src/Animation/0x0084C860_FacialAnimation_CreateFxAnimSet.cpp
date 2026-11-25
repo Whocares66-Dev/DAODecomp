@@ -15,14 +15,11 @@ public:
 }
 
 namespace FacialAnimation {
-class FacialAnimation {
-public:
-    static void * __cdecl CreateFxAnimSet(void);
-};
+void * __cdecl CreateFxAnimSet(void);
 }
 
 // FUNCTION: 0x0084C860
-void * __cdecl FacialAnimation::FacialAnimation::CreateFxAnimSet(void)
+void * __cdecl FacialAnimation::CreateFxAnimSet(void)
 {
     return new OC3Ent::Face::FxAnimSet();
 }

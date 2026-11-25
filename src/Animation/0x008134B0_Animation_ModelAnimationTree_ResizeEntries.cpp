@@ -1,11 +1,5 @@
-namespace std {
-template<class T> struct vector {
-	void resize(unsigned int n, T e);
-	T* first;
-	T* last;
-	T* end;
-};
-}
+#include <vector>
+
 
 namespace Animation {
 class ModelAnimationTree {

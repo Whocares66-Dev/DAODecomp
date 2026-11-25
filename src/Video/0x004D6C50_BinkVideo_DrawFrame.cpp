@@ -26,19 +26,18 @@ struct BinkVertex { float x,y,z,w,u,v; };
 
 namespace Graphics { class GraphicsDriver; }
 
-class BinkVideo {
-public:
-    static int s_alphaPsAlpha;
-    static int s_alphaPsYplane;
-    static int s_alphaPsCrplane;
-    static int s_alphaPsCbplane;
-    static int s_alphaPsAplane;
-    static int s_noAlphaPsAlpha;
-    static int s_noAlphaPsYplane;
-    static int s_noAlphaPsCrplane;
-    static int s_noAlphaPsCbplane;
-    static void DrawFrame(Graphics::GraphicsDriver* dev, void* frame, int b, int c, float f1, float f2, float f3, float f4, float f5);
-};
+namespace BinkVideo {
+extern int s_alphaPsAlpha;
+extern int s_alphaPsYplane;
+extern int s_alphaPsCrplane;
+extern int s_alphaPsCbplane;
+extern int s_alphaPsAplane;
+extern int s_noAlphaPsAlpha;
+extern int s_noAlphaPsYplane;
+extern int s_noAlphaPsCrplane;
+extern int s_noAlphaPsCbplane;
+void DrawFrame(Graphics::GraphicsDriver* dev, void* frame, int b, int c, float f1, float f2, float f3, float f4, float f5);
+}
 
 // FUNCTION: 0x004D6C50
 void BinkVideo::DrawFrame(Graphics::GraphicsDriver* dev, void* frame, int b, int c, float f1, float f2, float f3, float f4, float f5)

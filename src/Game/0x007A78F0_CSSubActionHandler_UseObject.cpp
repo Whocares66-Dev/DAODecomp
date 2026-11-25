@@ -105,10 +105,9 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class Combat {
-public:
-    static bool LineOfSight(CCObject* actor, CCObject* target, unsigned targetId, int flags);
-};
+namespace Combat {
+bool LineOfSight(CCObject* actor, CCObject* target, unsigned targetId, int flags);
+}
 
 
 

@@ -2,7 +2,7 @@
 #include "Gff4/StructReader.h"
 
 // VC8 passes the result string in the first, hidden stack argument.
-typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
+typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString&);
 
 MapTrailPoint::MapTrailPoint() {}
 
@@ -13,7 +13,7 @@ void* MapTrail::operator=(void* other)
     MapTrail* o = (MapTrail*)other;
     primaryPinTag = o->primaryPinTag;
     secondPinTag = o->secondPinTag;
-    points = o->points;
+    points.std::vector<MapTrailPoint>::operator=(o->points);
     return this;
 }
 
@@ -25,7 +25,7 @@ bool MapTrail::GetPoint(unsigned int index, void* outPoint)
     if (outPoint != 0) {
         ECBase::ECDynArray<MapTrailPoint>* arr = &points;
         if (index < (unsigned int)arr->size()) {
-            MapTrailPoint* p = (*arr)[index];
+            MapTrailPoint* p = (MapTrailPoint*)arr->At(index);
             MapTrailPoint* out = (MapTrailPoint*)outPoint;
             out->x = p->x;
             out->y = p->y;
@@ -62,11 +62,11 @@ MapTrail::MapTrail()
 void MapTrail::LoadFromResource(Gff4::StructReader* resourceStruct)
 {
     Gff4::StructReader* reader = resourceStruct;
-    primaryPinTag = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x5dcf, std::wstring());
-    secondPinTag = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x5dd0, std::wstring());
+    primaryPinTag = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x5dcf, ECBase::ECString());
+    secondPinTag = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x5dd0, ECBase::ECString());
 
     Gff4::ListReader list = reader->ReadList(reader->GetTemplateView().FindFieldById(0x5dd1));
-    for (unsigned int i = 0; i < list.size(); ++i) {
+    for (unsigned int i = 0; i < (list.first ? *list.first : 0u); ++i) {
         Gff4::StructReader s = list.GetStructElement(i);
         MapTrailPoint p;
         p.LoadFromResource(&s);

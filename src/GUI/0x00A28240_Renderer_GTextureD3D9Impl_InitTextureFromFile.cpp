@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x00A28240 Renderer::GTextureD3D9Impl::InitTextureFromFile. Check: python tools/daocheck.py <this file>
 
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
@@ -21,11 +22,7 @@ __declspec(noinline) void* __fastcall GetResourceTarget(const ResourceHandle* ha
     return handle->target;
 }
 
-namespace SmartData {
-struct Attribute {
-    void* Get();
-};
-}
+
 
 struct GTextureInner {
     virtual int v0();
@@ -98,8 +95,8 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(char* filename, int targetW
         field_0x38 = *(ResourceHandle*)&TexManager::TextureManager::Get()->Load(ECBase::ECString(filename), 1, 0);
     }
     if (field_0x38.target != 0) {
-        if (((SmartData::Attribute*)GetResourceTarget(&field_0x38))->Get() != 0) {
-            GTextureInner* p = (GTextureInner*)((SmartData::Attribute*)GetResourceTarget(&field_0x38))->Get();
+        if (((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)GetResourceTarget(&field_0x38))->Get() != 0) {
+            GTextureInner* p = (GTextureInner*)((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)GetResourceTarget(&field_0x38))->Get();
             field_0x40 = p;
             field_0x20 = targetWidth;
             field_0x24 = targetHeight;

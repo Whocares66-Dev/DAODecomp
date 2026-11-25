@@ -1,18 +1,10 @@
+#include "SmartData/Attribute.h"
 #include "LoadGameMessage.h"  // verified class header (tools/adopt.py)
 #include "ResumeGameMessage.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 
 
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-template<class T, class A, class B, class C> class Attribute {
-public:
-    int Get();
-    int pad[4];
-};
-}
+
 
 
 #include "Stub.h"

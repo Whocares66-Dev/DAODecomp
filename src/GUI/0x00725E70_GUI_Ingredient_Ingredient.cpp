@@ -62,7 +62,9 @@ template<class L,class S,class N> class Attribute<int,L,S,N> : public IAttribute
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner(); };
 }
 class CResRef { public: char data[65]; CResRef() {} CResRef(const ECBase::ECString&); };
-class ItemTemplate { public: static void ReadDisplay(CResRef*,void*,void*,ECBase::ECString*,void*); };
+namespace ItemTemplate {
+void ReadDisplay(CResRef*,void*,void*,ECBase::ECString*,void*);
+}
 unsigned int __cdecl Crc32Wide(const void*,int);
 namespace GUI { class Ingredient : public SmartData::SmartObject { public:
  ECBase::ECString name58;

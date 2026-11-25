@@ -1,10 +1,9 @@
 #include <math.h>
 
-class Audio {
-public:
-    static float __stdcall DecibelsToGain(float decibels);
-    static float __stdcall VolumeSliderToDecibels(float slider);
-};
+namespace Audio {
+float __stdcall DecibelsToGain(float decibels);
+float __stdcall VolumeSliderToDecibels(float slider);
+}
 
 extern float DAT_00AE7110;
 

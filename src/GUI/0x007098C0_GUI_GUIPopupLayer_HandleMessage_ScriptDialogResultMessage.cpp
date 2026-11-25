@@ -1,20 +1,17 @@
+#include "SmartData/Attribute.h"
+#include "ECBase/ECString.h"
 #include "CScriptEvent.h"
 // Candidate for 0x007098C0 GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage
 
 #include <windows.h>
 #include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned Get();
-};
-}
+
 
 class CCModule {
 public:
     char pad0[4];
-    SmartData::Attribute field_0x4;
+    SmartData::Attribute<unsigned, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x4;
 };
 
 class AIMaster {

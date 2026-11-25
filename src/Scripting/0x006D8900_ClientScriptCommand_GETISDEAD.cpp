@@ -1,13 +1,9 @@
+#include "SmartData/Attribute.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 
 
@@ -32,7 +28,7 @@ int ClientScriptCommand::GETISDEAD(int commandId, int argumentCount)
     if (o != 0) {
         if (((VFn)((void**)(*(void**)o))[4])(o) != 0) {
             char* p = (char*)((VFn)((void**)(*(void**)o))[4])(o);
-            SmartData::Attribute* a = (SmartData::Attribute*)(p + 0x7c4);
+            SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* a = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(p + 0x7c4);
             if (a->Get() != 0) {
                 value = ((VFn)((void**)(*(void**)p))[0x1d0 / 4])(p);
             }

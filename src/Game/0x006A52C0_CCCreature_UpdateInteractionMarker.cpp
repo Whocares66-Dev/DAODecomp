@@ -11,10 +11,9 @@ public:
 };
 }
 
-class FloatyLayer {
-public:
-    static GUI::GUIFloatyLayer* Get();
-};
+namespace FloatyLayer {
+GUI::GUIFloatyLayer* Get();
+}
 
 // The float accessor is folded with other SmartData attribute accessors.
 namespace SmartData {

@@ -9,10 +9,9 @@ struct Vec4f {
 
 #include "CCObject.h"
 
-class SubActions {
-public:
-    static bool WithinBand(Vec4f* a, Vec4f* b, float p3, float p4);
-};
+namespace SubActions {
+bool WithinBand(Vec4f* a, Vec4f* b, float p3, float p4);
+}
 
 class CCCreature {
 public:

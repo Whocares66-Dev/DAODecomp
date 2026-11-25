@@ -109,10 +109,9 @@ public:
 
 void ReplaceDesignerTags(std::wstring& s);
 
-class GuiExternal {
-public:
-    static void ReplaceDesignerTags(GuiMovie* movie, const GFxValue* args, unsigned argc);
-};
+namespace GuiExternal {
+void ReplaceDesignerTags(GuiMovie* movie, const GFxValue* args, unsigned argc);
+}
 
 // FUNCTION: 0x0051F2F0
 void GuiExternal::ReplaceDesignerTags(GuiMovie* movie, const GFxValue* args, unsigned argc)

@@ -1,0 +1,37 @@
+#pragma once
+// sizeof 0x1A8 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include "LocString.h"
+#include "TlkString.h"
+#include <stddef.h>
+
+class JournalEntry : public SmartData::SmartObject {
+public:
+    virtual ~JournalEntry();  // override slot 4, 0x006EC400
+    // virtual ~JournalEntry();  // override slot 2 of the table at +8, 0x006EC310 (not declared: secondary table)
+    // virtual ~JournalEntry();  // override slot 1 of the table at +28, 0x006EC2F0 (not declared: secondary table)
+    // virtual ~JournalEntry();  // override slot 0 of the table at +32, 0x006EC300 (not declared: secondary table)
+    JournalEntry();  // 0x006EBD60
+
+    SmartData::Attribute<ECBase::ECString> resRef;  // +0x58
+    SmartData::Attribute<LocString> unk80;  // +0x80
+    SmartData::Attribute<TlkString> description;  // +0xB4
+    SmartData::Attribute<ECBase::ECString> parentPlot;  // +0xE8
+    SmartData::Attribute<ECBase::ECString> areaTag;  // +0x110
+    SmartData::Attribute<bool> completed;  // +0x138
+    SmartData::Attribute<ECBase::ECString> name;  // +0x148
+    SmartData::Attribute<bool> updated;  // +0x170
+    SmartData::Attribute<ECBase::ECString> offerId;  // +0x180
+};
+typedef char JournalEntry_off_resRef[offsetof(JournalEntry, resRef) == 0x58 ? 1 : -1];
+typedef char JournalEntry_off_unk80[offsetof(JournalEntry, unk80) == 0x80 ? 1 : -1];
+typedef char JournalEntry_off_description[offsetof(JournalEntry, description) == 0xB4 ? 1 : -1];
+typedef char JournalEntry_off_parentPlot[offsetof(JournalEntry, parentPlot) == 0xE8 ? 1 : -1];
+typedef char JournalEntry_off_areaTag[offsetof(JournalEntry, areaTag) == 0x110 ? 1 : -1];
+typedef char JournalEntry_off_completed[offsetof(JournalEntry, completed) == 0x138 ? 1 : -1];
+typedef char JournalEntry_off_name[offsetof(JournalEntry, name) == 0x148 ? 1 : -1];
+typedef char JournalEntry_off_updated[offsetof(JournalEntry, updated) == 0x170 ? 1 : -1];
+typedef char JournalEntry_off_offerId[offsetof(JournalEntry, offerId) == 0x180 ? 1 : -1];
+typedef char JournalEntry_size[sizeof(JournalEntry) == 0x1A8 ? 1 : -1];

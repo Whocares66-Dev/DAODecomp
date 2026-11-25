@@ -1,17 +1,13 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 // Candidate for 0x0069DA70 CCPlayer::RaiseEntryEvents.
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class CCModule {
 public:
     int pad0;
-    SmartData::Attribute attr4;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     int IsEventEnabled(unsigned int eventType);
 };
 
@@ -34,7 +30,7 @@ extern CClientExoApp* g_clientExoApp;
 class CCObject {
 public:
     int pad0;
-    SmartData::Attribute attr4;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     int ForScript_IsDead();
     int IsEventEnabled(unsigned int key);
 };
@@ -71,7 +67,7 @@ void CCPlayer::RaiseEntryEvents(void* creature)
                 ev2->type = 4;
                 CCreature* c = GetControlledCreature();
                 g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, -1,
-                    ((SmartData::Attribute*)((char*)c + 4))->Get(), 10, (int)ev2);
+                    ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)c + 4))->Get(), 10, (int)ev2);
             }
         }
     }
