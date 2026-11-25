@@ -25,7 +25,7 @@ public:
     virtual void DestroyDriver();
     virtual Graphics::GraphicsDriver* GetCurrentDriver();
     virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();
-    virtual void vf24();
+    virtual unsigned int vf24();
     bool initialized;          // +0x34
     void* enumeration;         // +0x38
     void* driver;              // +0x3C

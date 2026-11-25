@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 namespace Renderer {
 class Target {
 public:
@@ -102,21 +103,6 @@ public:
 };
 }
 
-namespace D3DDriver {
-class D3DGraphicsDriverManager {
-public:
-    static D3DGraphicsDriverManager* Get();
-    virtual void unk0();
-    virtual void unk1();
-    virtual void unk2();
-    virtual void unk3();
-    virtual void unk4();
-    virtual void unk5();
-    virtual void unk6();
-    virtual Renderer::Target* GetTarget();
-};
-}
-
 namespace Stub {
 class Holder {
 public:
@@ -146,12 +132,12 @@ void GUI::GUIMap::BeginMaskRender(bool clear)
         SmartData::Attribute* attr = holder.GetDword_0x0()->Get();
         Renderer::Target* view = attr->GetValue();
         D3DDriver::D3DGraphicsDriverManager* mgr = D3DDriver::D3DGraphicsDriverManager::Get();
-        Renderer::Target* target = mgr->GetTarget();
+        Graphics::GraphicsDriver* target = mgr->GetCurrentDriver();
         Renderer::SetRenderTarget(view, 0);
         if (clear) {
-            target->unk12(0.0f, 0.0f, 0.0f, 0.0f);
-            target->unk11(1);
+            target->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+            target->Clear(1);
         }
-        target->unk68(unk0);
+        target->vfunction68((void*)unk0);
     }
 }

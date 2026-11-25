@@ -43,7 +43,7 @@ public:
     virtual void DestroyDriver();
     virtual Graphics::GraphicsDriver* GetCurrentDriver();
     virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();
-    virtual void vf24();
+    virtual unsigned int vf24();
     bool initialized;
     CD3DEnumeration* enumeration;
     D3DGraphicsDriver* driver;

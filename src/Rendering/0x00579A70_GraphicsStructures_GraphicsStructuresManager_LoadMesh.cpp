@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/Mesh.h"
@@ -78,21 +79,6 @@ public:
 };
 }
 
-namespace D3DDriver {
-class D3DGraphicsDriverManager {
-public:
-    static D3DGraphicsDriverManager* Get();
-    virtual void* vf00();
-    virtual void* vf04();
-    virtual void* vf08();
-    virtual void* vf0C();
-    virtual void* vf10();
-    virtual void* vf14();
-    virtual void* vf18();
-    virtual void* vf1C();
-};
-}
-
 namespace XMLParser2 { XMLParserBase* CreateXMLParser(void* buffer, unsigned int length); void DestroyXMLParser(XMLParserBase* parser); }
 
 // FUNCTION: 0x00579A70
@@ -106,7 +92,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
     Resources res = Resources::Find(&(t1 + g_xmlExtension), DAT_00AF046C);
     if (res.resource != 0) {
         XMLParserBase* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
-        GraphicsStructures::MeshBuilderXML2* piVar7 = new GraphicsStructures::MeshBuilderXML2(parser, D3DDriver::D3DGraphicsDriverManager::Get()->vf1C());
+        GraphicsStructures::MeshBuilderXML2* piVar7 = new GraphicsStructures::MeshBuilderXML2(parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         void* local88;
         if (parser->IsValid()) {
             result = piVar7->GetBlueprint();
@@ -118,7 +104,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
     }
     GraphicsStructures::StreamDataXMLBuilder::ClearFullPrecisionPositions();
     if (result.target == 0) {
-        GraphicsStructures::MeshBuilderGFF gff(D3DDriver::D3DGraphicsDriverManager::Get()->vf1C());
+        GraphicsStructures::MeshBuilderGFF gff(D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         void* local88;
         if (gff.Load(name)) {
             result = gff.GetMesh();

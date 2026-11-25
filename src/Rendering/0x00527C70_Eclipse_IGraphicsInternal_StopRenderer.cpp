@@ -1,5 +1,6 @@
 // Candidate for 0x00527C70 Eclipse::IGraphicsInternal::StopRenderer.
 
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #define NOMINMAX
 #define _interlockedbittestandset windows_bittestandset
 #define _interlockedbittestandreset windows_bittestandreset
@@ -7,7 +8,7 @@
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #include "Multithreading/SynchSafeDeleteQueue.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include <new>
 
@@ -59,28 +60,10 @@ namespace GraphicsStructures {
     };
 }
 
-
 namespace TexManager { class TextureManager { public: static void DestroyInstance(); }; }
-
-namespace D3DDriver {
-    class D3DGraphicsDriverManager {
-    public:
-        static D3DGraphicsDriverManager* Get();
-        virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4();
-    };
-}
 
 namespace Eclipse {
 class SlotObj { public: virtual void slot0(int); };
-class Ctrl {
-public:
-    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4();
-    virtual void s5(); virtual void s6(); virtual void s7(); virtual void s8(); virtual void s9();
-    virtual void s10(); virtual void s11(); virtual void s12(); virtual void s13(); virtual void s14();
-    virtual void s15(); virtual void s16(); virtual void s17(); virtual void s18(); virtual void s19();
-    virtual void s20(); virtual void s21(); virtual void s22(); virtual void s23(); virtual void s24();
-    virtual void s25(); virtual void s26(); virtual void slot27(void* p);
-};
 
 #include "Eclipse/IGraphicsInternal.h"
 
@@ -101,7 +84,7 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
         fieldF0 = 0;
     }
     if (objE != 0) {
-        ((Eclipse::Ctrl*)submitDriver)->slot27(objE);
+        submitDriver->DestroyBatch((Graphics::Batch*)objE);
         objE = 0;
     }
     if (objD != 0) {
@@ -109,7 +92,7 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
         objD = 0;
     }
     if (vignetteMesh != 0) {
-        ((Eclipse::Ctrl*)submitDriver)->slot27(vignetteMesh);
+        submitDriver->DestroyBatch((Graphics::Batch*)vignetteMesh);
         vignetteMesh = 0;
     }
     if (vignetteMaterial != 0) {
@@ -135,12 +118,12 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     TexManager::TextureManager::DestroyInstance();
     renderThreadDriver = 0;
     submitDriver = 0;
-    D3DDriver::D3DGraphicsDriverManager::Get()->s2();
+    D3DDriver::D3DGraphicsDriverManager::Get()->ReleaseDriver();
     if (threadedDriver != 0)
         ((Eclipse::SlotObj*)threadedDriver)->slot0(1);
     Renderer::ReleaseDriverManagerObject();
     GraphicsStructures::GraphicsStructuresManager::Destroy();
-    D3DDriver::D3DGraphicsDriverManager::Get()->s4();
+    D3DDriver::D3DGraphicsDriverManager::Get()->Shutdown();
     Graphics::MaterialObjectManager::Get()->Clear();
     return true;
 }

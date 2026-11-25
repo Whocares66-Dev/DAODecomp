@@ -1,28 +1,8 @@
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-class GraphicsDriver {
-public:
-    void ApplyBrightnessContrastGamma(float brightness, float contrast, float gamma);
-};
-}
-
-namespace D3DDriver {
-class D3DGraphicsDriverManager {
-public:
-    static D3DGraphicsDriverManager* Get();
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual Graphics::GraphicsDriver* Slot7();
-};
-}
 
 #include "CClientOptions.h"
-
 
 namespace Input {
 void __cdecl SetPerformActionKeys();
@@ -32,9 +12,9 @@ void __cdecl SetPerformActionKeys();
 void Messages::MessageObserver::OnNotify(void* observable)
 {
     if (observable == ((char*)this + 8) + 0x488) {
-        if (D3DDriver::D3DGraphicsDriverManager::Get()->Slot7() != 0) {
+        if (D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver() != 0) {
             D3DDriver::D3DGraphicsDriverManager* m = D3DDriver::D3DGraphicsDriverManager::Get();
-            m->Slot7()->ApplyBrightnessContrastGamma(0.0f, 0.0f, ((CClientOptions*)(((char*)this + 8) - 8))->GetGamma());
+            m->GetCurrentDriver()->ApplyBrightnessContrastGamma(0.0f, 0.0f, ((CClientOptions*)(((char*)this + 8) - 8))->GetGamma());
             return;
         }
     }

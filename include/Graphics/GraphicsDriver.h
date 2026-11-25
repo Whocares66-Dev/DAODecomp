@@ -128,6 +128,8 @@ public:
     virtual int GetMaxAnisotropy();                                       // 0x17C (base: ReturnOne)
     virtual void FlushUmbraLines();                                       // 0x180 (base: NoOp)
     virtual float GetAspectCorrection();                                  // 0x184
+
+    void ApplyBrightnessContrastGamma(float brightness, float contrast, float gamma);  // 0x0053AB10 (ret 0xC)
 };
 GraphicsDriver* GetSubmitDriver();  // the driver the submit side draws through
 }
