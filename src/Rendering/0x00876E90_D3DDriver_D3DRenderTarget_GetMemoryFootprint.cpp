@@ -1,22 +1,4 @@
-#include "General/Token.h"
-#include "D3DDriver/D3DResetable.h"
-
-#include "Graphics/RenderTarget.h"
-namespace D3DDriver {
-
-
-class D3DRenderTarget : public Graphics::RenderTarget, public D3DDriver::D3DResetable {
-public:
-    virtual ~D3DRenderTarget();
-    virtual void BindAsRenderTarget(int index, bool colour, bool depth);
-    virtual void MarkUnbound();
-    virtual void SaveToFile();
-    virtual void vf18();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    virtual void OnDeviceReset();
-    virtual void OnDeviceLost(int unused);
-};
-}
+#include "D3DDriver/D3DRenderTarget.h"
 
 // FUNCTION: 0x00876E90
 void D3DDriver::D3DRenderTarget::GetMemoryFootprint(int* a, int* b)

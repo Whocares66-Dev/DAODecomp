@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 namespace D3DDriver {
 class D3DTexture {
 public:
@@ -5,15 +6,12 @@ public:
     virtual int Slot1();
 };
 
-class D3DGraphicsDriver {
-public:
-    void DestroyTexture(D3DTexture* texture);
-};
 }
 
 // FUNCTION: 0x008695D0
-void D3DDriver::D3DGraphicsDriver::DestroyTexture(D3DTexture* texture)
+void D3DDriver::D3DGraphicsDriver::DestroyTexture(void* texture_)
 {
+    D3DTexture* texture = (D3DTexture*)texture_;
     if (texture) {
         if (texture->Slot1() == 1) {
             texture->Slot0(1);

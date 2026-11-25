@@ -1,6 +1,6 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
-
 
 class D3DPixelShaderObject {
 public:
@@ -21,17 +21,12 @@ public:
     virtual void* GetNativePixelShader();
 };
 
-class D3DGraphicsDriver {
-public:
-    int pad0[0x1ac / 4];
-    D3DStateCache stateCache;
-    void SetPixelShader(D3DPixelShaderObject* obj);
-};
 }
 
 // FUNCTION: 0x00868CF0
-void D3DDriver::D3DGraphicsDriver::SetPixelShader(D3DPixelShaderObject* obj)
+void D3DDriver::D3DGraphicsDriver::SetPixelShader(void* obj_)
 {
+    D3DPixelShaderObject* obj = (D3DPixelShaderObject*)obj_;
     void* pixelShader = obj->GetNativePixelShader();
     stateCache.SetPixelShader(pixelShader, false);
 }

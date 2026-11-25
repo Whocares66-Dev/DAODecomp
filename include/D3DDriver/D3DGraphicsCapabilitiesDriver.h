@@ -2,9 +2,8 @@
 #include "D3DDriver/D3DResetable.h"
 #include <d3d9.h>
 #include <Graphics/GraphicsCapabilitiesDriver.h>
-namespace D3DDriver { class D3DGraphicsDriver; }
+#include "D3DDriver/D3DGraphicsDriver.h"
 namespace D3DDriver {
-class D3DGraphicsDriver { public: char pad[0x100]; IDirect3DDevice9* device; };
 
 class D3DGraphicsCapabilitiesDriver : public Graphics::GraphicsCapabilitiesDriver, private D3DResetable {
 public:

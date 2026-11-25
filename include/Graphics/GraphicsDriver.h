@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Graphics/DisplaySettings.h"
+
 struct HWND__;
 struct tagRECT;
 namespace ECBase { class ECString; }
@@ -34,7 +36,7 @@ public:
     virtual SwapChain* CreateSwapChain(HWND__* hwnd, int p2, int p3, bool p4, int p5, bool p6) = 0;  // 0x0C
     virtual SwapChain* CreateDefaultSwapChain(bool p) = 0;                 // 0x10
     virtual void DestroySwapChain(SwapChain* swapChain) = 0;              // 0x14
-    virtual void* GetDisplaySettings(void* out) = 0;                      // 0x18
+    virtual DisplaySettings GetDisplaySettings() = 0;                     // 0x18
     virtual int vfunction7() = 0;                                         // 0x1C
     virtual void vfunction8();                                            // 0x20 (base: NoOp)
     virtual void vfunction9();                                            // 0x24 (base: NoOp)
@@ -89,7 +91,7 @@ public:
     virtual void DestroyFontGlyphBatch(void* batch);                      // 0xE8 (0x0053AC50)
     virtual unsigned int PackColor(const float* color) = 0;               // 0xEC
     virtual void GetClearColor(float* r, float* g, float* b, float* a);   // 0xF0 (0x0041D430)
-    virtual void ExtractMeshData(int a1, int a2, int a3, int a4, int a5, int a6, int a7);  // 0xF4 (0x00868150, ret 28)
+    virtual void LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6, int a7);  // 0xF4 (0x00868150, ret 28)
     virtual void* GetDevice();                                            // 0xF8 (base: ReturnZero)
     virtual GraphicsDriver* vfunction62();                                // 0xFC (base: ReturnThis)
     virtual void BindSwapSurface(void* surface);                          // 0x100 (0x0053A7A0)
@@ -119,7 +121,7 @@ public:
     virtual bool ResetDevice();                                           // 0x160 (base: ReturnTrue)
     virtual void* GetUmbraRenderer();                                     // 0x164 (base: ReturnZero)
     virtual void DestroyUmbraRenderer(void* renderer);                    // 0x168 (base: NoOp_4)
-    virtual void LockTexture(void* texture, void* a2, void* a3, void* a4, void* a5);    // 0x16C (0x0053A950)
+    virtual void vfunction91(void* texture, void* a2, void* a3, void* a4, void* a5);    // 0x16C (0x0053A950)
     virtual void UploadTextureLevel(void* texture, int level, int* rect, int unused, void* data);  // 0x170 (0x0053AAB0)
     virtual void SetGammaRamp(const int* red, const int* green, const int* blue);       // 0x174 (base: NoOp_12)
     virtual void SetMaxAnisotropy(int value);                             // 0x178 (base: NoOp_4)

@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 struct IDirect3DDevice9;
 
 namespace D3DDriver {
@@ -7,18 +8,6 @@ struct D3DVIEWPORTX {
     float MinZ, MaxZ;
 };
 
-class D3DGraphicsDriver {
-public:
-    int pad0[0x100 / 4];
-    IDirect3DDevice9* device;        // +0x100
-    unsigned int clearColor;         // +0x104
-    unsigned int clearStencil;       // +0x108
-    int unk10C;                      // +0x10C
-    float clearDepth;                // +0x110
-    int pad1[(0x12c - 0x114) / 4];
-    void* parameterCopy;             // +0x12C
-    void Clear(unsigned int flags);
-};
 }
 
 // FUNCTION: 0x008685F0

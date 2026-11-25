@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 namespace D3DDriver {
 class D3DShaderObject {
 public:
@@ -5,16 +6,12 @@ public:
     virtual int unk4();
 };
 
-class D3DGraphicsDriver {
-public:
-    int unk0;
-    void DestroyShader(D3DShaderObject* shader);
-};
 }
 
 // FUNCTION: 0x00868D30
-void D3DDriver::D3DGraphicsDriver::DestroyShader(D3DShaderObject* shader)
+void D3DDriver::D3DGraphicsDriver::DestroyShader(void* shader_)
 {
+    D3DShaderObject* shader = (D3DShaderObject*)shader_;
     int r = shader->unk4();
     if (r == 1)
         shader->unk0(1);
