@@ -17,6 +17,7 @@
 #include <set>
 #include <vector>
 class AnimBase;
+class RootMotion;
 class AnimationRequest;
 class EffectList;
 class CRoom;
@@ -51,7 +52,9 @@ public:
     virtual void PlayAnimation(unsigned int animId);               // 0x00699F30
     virtual int CreateVisualForEffect(void* effect);               // slot 15, 0x00695E70 (renamed by addr-lib from StartEffectVfx, 2026-11-24)
     virtual int CreateVisual(int a0, int a1, int a2, int a3, int a4);  // 0x00697830
+    virtual void RemoveVfx(int handle, int immediate);             // slot 17, 0x00695360 (table 0x00B0ED8C)
     virtual void ApplyCameraShake(void* effect);                   // 0x00695FE0
+    virtual void SetAnimationPaused(unsigned char paused);         // slot 19, 0x00695380 (table 0x00B0ED8C)
     virtual int GetModelLodLevel();                                // 0x00695DE0
     virtual int IsActive();                                        // 0x00699FA0
     virtual Math::Vector4f* GetStrikePoint(Math::Vector4f* out, int unused);   // slot 29, 0x0069A090
@@ -97,7 +100,7 @@ public:
     virtual void UpdateMovement(float dt);
     virtual void OnAnimationPlayed();
     virtual void ApplyRootMotion(float dt);
-    virtual  void MoveTo(/* signature not read: see the disassembly */);
+    virtual void MoveTo(float dt, Math::Vector4f* position, RootMotion* rootMotion);  // slot 71: ret 0xC (CCObject's Stub::NoOp_12); CCObject::ApplyRootMotion 0x00695A01 passes dt (fld), its position and &anim->rootMotion; CCCreature's 0x006BBB70 compares the position with Vector3::NotEquals
     virtual int GetHealth();
     virtual void SetCurrentHealth(int value, int flag);
     virtual int GetMaxHealth();
@@ -204,7 +207,7 @@ public:
     unsigned int ListPopFront();                                   // 0x00698460
     void MoveLinkedObjects();                                      // 0x006969F0
     static float PersonalSpaces(int* param_1, int* param_2);       // 0x00695320
-    void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, void* name1, void* name2, int rootMotion);  // 0x006958F0
+    void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, void* name1, void* name2, bool rootMotion);  // 0x006958F0 (pushes rootMotion unchanged as SetCurrentAnimation's bool, tests bl)
     void PlayOverlayAnimation(int animId, unsigned char force, float blend);  // 0x00696B50
     void QueueExecuteEffect(CGameEffect* param_1);                 // 0x00695F20
     int QueueJumpToLocation(void* position, int area, int flag, int a4, int a5);  // 0x0073D080
@@ -272,7 +275,7 @@ public:
     float fadeScale;              // +0x198: constructed 1.0
     float unk19C;
     int unk1A0;
-    unsigned char fadeFlag;       // +0x1A4
+    bool fadeFlag;                // +0x1A4: bool (ApplyFade 0x00695101 and UpdateFade push it zero-extended, unnormalized, as SetOpacity's / SetFade's bool)
     unsigned char unk1A5;
     unsigned char unk1A6;
     unsigned char unk1A7;

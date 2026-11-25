@@ -1,17 +1,6 @@
 // Candidate for 0x00695080 CCObject::ApplyFade.
 
-class AnimBase {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual bool SetOpacity(float a, unsigned int flag);
-};
+#include "AnimBase.h"
 
 #include "CCObject.h"
 

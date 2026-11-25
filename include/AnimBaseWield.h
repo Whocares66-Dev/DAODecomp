@@ -14,7 +14,7 @@ public:
     virtual void AddToScene(void* scene);
     virtual void RemoveFromScene();
     virtual void Unload();
-    virtual void SetOpacity(float alpha, bool flag);
+    virtual bool SetOpacity(float alpha, bool flag);  // 0x00A66FB0: returns AnimBase::SetOpacity's result (call 0x00A61900, eax kept to ret 8)
     virtual void SetTintColor(const Vector3* color, bool skipCompare);
     virtual void SetColorAlpha(float a);
     virtual void SetColor(void* colour);

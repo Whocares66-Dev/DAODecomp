@@ -105,7 +105,7 @@ public:
     virtual bool ApplyMaterialOverrides(std::vector<TintBlock>* overrides);
     virtual bool AddModelByName(ECBase::ECString* name, int flag);
     virtual void Unload();
-    virtual void SetOpacity(float a, bool b);
+    virtual bool SetOpacity(float a, bool b);  // slot 8, 0x00A61900: returns ApplyModelOpacity's result (call 0x00A61280; ret 8); CCObject::ApplyFade 0x00695112 returns its al
     virtual void SetTintColor(const Vector3* color, bool skipCompare);
     virtual void SetColorAlpha(float a);
     virtual void SetColor(void* vec4);
