@@ -1,22 +1,12 @@
+#include "CCCreatureStats.h"
+#include "CCCreature.h"
 #include "SmartData/Attribute.h"
-class CCCreatureStats {
-public:
-    void SetRacialType(int race);
-};
 
 #include "Stub.h"
 
 #include "CAppearance.h"
 
 
-class CCCreature {
-public:
-    int pad0[0x7B0 / 4];
-    CAppearance* appearance;
-    int pad1[(0x7C4 - 0x7B4) / 4];
-    SmartData::Attribute<CCCreatureStats*> stats;
-    void SetRacialType(int race);
-};
 
 // FUNCTION: 0x006A7D50
 void CCCreature::SetRacialType(int race)
@@ -25,8 +15,8 @@ void CCCreature::SetRacialType(int race)
     {
         stats.Get()->SetRacialType(race);
     }
-    if (appearance != 0)
+    if (creatureAppearance != 0)
     {
-        ((Stub*)appearance)->SetDword_0x54(race);
+        ((Stub*)creatureAppearance)->SetDword_0x54(race);
     }
 }

@@ -1,24 +1,14 @@
+#include "Equipment.h"
+#include "CCCreature.h"
 #include "SmartData/Attribute.h"
 // Candidate for 0x006A0ED0 CCCreature::ForEachHandSlotItem.
 
 #include "SlotItemLocation.h"
 
 
-class Equipment {
-public:
-    int pad0[0x24 / 4];
-    SlotItemLocation slots;  // 0x24
-};
 
 
 
-class CCCreature {
-public:
-    int pad0[0xBE0 / 4];
-    SmartData::Attribute<Equipment*> equipment;  // 0xBE0
-
-    void ForEachHandSlotItem(void* callback);
-};
 
 // FUNCTION: 0x006A0ED0
 void CCCreature::ForEachHandSlotItem(void* callback)
