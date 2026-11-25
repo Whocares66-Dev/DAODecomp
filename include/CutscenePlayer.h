@@ -4,12 +4,6 @@
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
 #include "ECBase/ECString.h"
-#include "dao_vc8_intrin.h"
-#define _interlockedbittestandset sdk_bittestandset
-#define _interlockedbittestandreset sdk_bittestandreset
-#include "Resources.h"
-#undef _interlockedbittestandreset
-#undef _interlockedbittestandset
 
 namespace ECBase { class ECString; }
 namespace EC { namespace Cutscene { class Actor; class Curve; } }
@@ -107,7 +101,7 @@ public:
     char unk09A[0xA0 - 0x9A];         // +0x09A
     Math::Vector4f stagePosition;     // +0x0A0 (SetStage 0x007CDC55 movaps)
     Quaternion stageOrientation;      // +0x0B0 (SetStage 0x007CDC5E..)
-    Resources stageResource;          // +0x0C0 (SetStageByTag 0x007D2C1E; the constructor clears the handle, Stub::ClearDword_0x0 at 0x007E27D1)
+    void* stageResource;          // +0x0C0 a Resources handle (4 bytes; not included here: Resources.h conflicts with private copies; SetStageByTag 0x007D2C1E; the constructor clears the handle, Stub::ClearDword_0x0 at 0x007E27D1)
     void* stageData;                  // +0x0C4 (SetStageByTag 0x007D2C5A: the resource's data pointer; GetStageBounds compares its first word with the GFF magic)
     unsigned int stageSize;           // +0x0C8 (SetStageByTag 0x007D2C60: the resource's size)
     ECBase::ECString endScript;       // +0x0CC (Load 0x007E1B5D assigns it from field 5001; the constructor 0x007E27ED builds it)
