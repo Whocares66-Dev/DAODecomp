@@ -1,42 +1,7 @@
-#include <vector>
-#include "Messages/Observable.h"
-#include "SmartData/IAttribute.h"
-
 namespace GUI { class GeneralScoreboardEntry; }
-namespace ECBase { template<class T> class ECDynArray {}; }
-namespace SmartData {
-class IndexedPointerMemberLookup {}; class InternalStorage {};
-class ObserverNotification : public Messages::Observable {
-public:
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
 
-};
-class Storage { public: Storage(void* p) : value(*(std::vector<unsigned int>*)((char*)p + 12)) {} std::vector<unsigned int> value; };
-template<class T, class L, class S, class N>
-class Attribute : public IAttribute, public Storage, public ObserverNotification {
-public:
-    Attribute(void* p);
-    virtual void* FindMember(unsigned int token);
-    virtual ~Attribute();
-    virtual int HasMember(unsigned int id);
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int key);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void* text);
-    virtual void* GetTextInto(void* outText);
-    virtual void* GetText(void* out);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void* other);
-    virtual int GetMemberCount();
-    virtual void* CreateMemberIterator();
-    virtual void vf48();
-};
-}
 // FUNCTION: 0x0072D6B0
-template<> SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* p) : Storage(p) {}
-
-
+template<>
+SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other) : InternalStorage<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>>(other.value) {}

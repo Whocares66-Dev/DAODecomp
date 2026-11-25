@@ -13,7 +13,31 @@
 #include "SmartData/ExplicitObjectIDMemberLookup.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/ObserverNotification.h"
+namespace ECBase { template<class T> class ECDynArray; }
 namespace SmartData {
+#define DAO_SMARTDATA_ATTRIBUTE_SLOTS \
+    virtual void* FindMember(unsigned int); \
+    virtual ~Attribute(); \
+    virtual int HasMember(unsigned int); \
+    virtual void AddMember(unsigned int, void*); \
+    virtual void RemoveMember(unsigned int); \
+    virtual unsigned char SetMemberName(void*, unsigned int); \
+    virtual unsigned int GetMemberId(void*); \
+    virtual void* GetMemberName(unsigned int); \
+    virtual void vf20(); \
+    virtual void NotifyObservers(); \
+    virtual void SetFromText(void*); \
+    virtual void* GetTextInto(void*); \
+    virtual void* GetText(void*); \
+    virtual double GetNumber(); \
+    virtual int* GetTypeTag(); \
+    virtual bool SetFromAttribute(void*); \
+    virtual int GetMemberCount(); \
+    virtual void* CreateMemberIterator(); \
+    virtual void vf48(); \
+    virtual void* GetOwner(); \
+    virtual void RefreshData(); \
+    virtual void Set(T);
 template<class T, template<class> class L = NoMemberLookup, template<class> class S = InternalStorage, class N = ObserverNotification>
 class Attribute : public IAttribute, public L<T>, public S<T>, public N {
 public:
@@ -24,28 +48,20 @@ public:
     // out of line in the exe: callers copy the value from the address it returns (0x006B156D, folded at
     // 0x00403C70, which returns this+0xC)
     T* GetValueAddress();
-    virtual void* FindMember(unsigned int);
-    virtual ~Attribute();
-    virtual int HasMember(unsigned int);
-    virtual void AddMember(unsigned int, void*);
-    virtual void RemoveMember(unsigned int);
-    virtual unsigned char SetMemberName(void*, unsigned int);
-    virtual unsigned int GetMemberId(void*);
-    virtual void* GetMemberName(unsigned int);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void*);
-    virtual void* GetTextInto(void*);
-    virtual void* GetText(void*);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void*);
-    virtual int GetMemberCount();
-    virtual void* CreateMemberIterator();
-    virtual void vf48();
-    virtual void* GetOwner();
-    virtual void RefreshData();
-    virtual void Set(T);
+    DAO_SMARTDATA_ATTRIBUTE_SLOTS
+};
+// Arrays: the constructors can throw (the array's copy allocates), so callers keep the unwinding state around the call;
+// scalar and pointer values (the primary template) construct without it.
+template<class E, template<class> class L, template<class> class S, class N>
+class Attribute<ECBase::ECDynArray<E>, L, S, N> : public IAttribute, public L<ECBase::ECDynArray<E> >, public S<ECBase::ECDynArray<E> >, public N {
+public:
+    typedef ECBase::ECDynArray<E> T;
+    Attribute(const T&);
+    Attribute(const Attribute&);
+    T Get();
+    T& GetRef() { return this->value; }
+    T* GetValueAddress();
+    DAO_SMARTDATA_ATTRIBUTE_SLOTS
 };
 template<template<class> class L, template<class> class S, class N>
 class Attribute<ECBase::ECString, L, S, N> : public IAttribute, public L<ECBase::ECString>, public S<ECBase::ECString>, public N {
