@@ -8,6 +8,7 @@ struct ItemLocationKeyHead {
     unsigned int index;   // +0x0: the item's index in a list location; 0 in a slot location's keys
     unsigned int group;   // +0x4: the item's stacking group id; 0 in a slot location's keys
     ItemLocationKeyHead() { index = 0; group = 0; }
+    ItemLocationKeyHead(unsigned int i, unsigned int g) { index = i; group = g; }
 };
 struct ItemLocationKeyTail {
     unsigned int slot;    // +0x8: the slot number; 0xFF in a list location's keys and in the invalid key
@@ -19,6 +20,8 @@ struct ItemLocationKeyTail {
 // The key has a destructor of its own: ItemLocation::MoveItemTo (0x00762990) destroys the temporary that
 // FindItemLocationOrInvalid returns, which needs the unwinding state a trivial type does not get.
 struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail {
+    ItemLocationKey() {}
+    ItemLocationKey(unsigned int i, unsigned int g) : ItemLocationKeyHead(i, g) {}
     ~ItemLocationKey() {}
 };
 typedef char ItemLocationKey_size_0x18[sizeof(ItemLocationKey) == 0x18 ? 1 : -1];

@@ -19,7 +19,7 @@ public:
     virtual int IsValid();
     virtual CCItem* Current();
     virtual int CurrentId();
-    virtual ItemLocation CurrentLocation();
+    virtual ItemLocationKey CurrentLocation();
     ItemIteratorHandle liveSlots, set0, set1;
 };
 

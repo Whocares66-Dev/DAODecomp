@@ -5,5 +5,5 @@
 class ListItemIteratorImpl : public ArrayItemIteratorImpl {
 public:
     ListItemIteratorImpl(void* itemVector);
-    virtual ItemLocation CurrentLocation();
+    virtual ItemLocationKey CurrentLocation();
 };

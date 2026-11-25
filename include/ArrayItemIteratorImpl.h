@@ -10,7 +10,7 @@ public:
     virtual int IsValid();
     virtual CCItem* Current();
     virtual int CurrentId();
-    virtual ItemLocation CurrentLocation();
+    virtual ItemLocationKey CurrentLocation();
 protected:
     ECBase::ECDynArray<CCItem*> items;
     union { unsigned int index; int unk14; };

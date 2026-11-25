@@ -47,7 +47,7 @@ public:
     ItemIterator* handle;
     operator ItemIteratorImpl*() const { return reinterpret_cast<ItemIteratorImpl*>(handle); }
     unsigned char IsValid() const { if (handle != 0) return (unsigned char)reinterpret_cast<ItemIteratorImpl*>(handle)->IsValid(); return 0; }
-    ItemLocation* CurrentLocation(ItemLocation* out) const;
+    ItemLocationKey* CurrentLocation(ItemLocationKey* out) const;
     ItemLocationKey GetLocation();
 };
 
