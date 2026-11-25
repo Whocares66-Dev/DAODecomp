@@ -4,10 +4,8 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
-class CCAreaOfEffectObject {
-public:
-    int GetCreaturesInside(ECBase::ECDynArray<unsigned int>* out);
-};
+#include "CCAreaOfEffectObject.h"
+
 
 class CCModule {
 public:
