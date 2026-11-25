@@ -24,14 +24,14 @@ public:
     virtual void Enter();  // override slot 6, 0x006C5950
     virtual void Leave(int arg);  // override slot 7, 0x006C5A00
     virtual void Update(float dt);  // override slot 8, 0x006C9680
-    virtual void vf24();  // override slot 9, 0x004137C0
+    virtual bool TakesData();  // override slot 9, 0x004137C0
     virtual bool IsFinished();  // override slot 11, 0x006C51E0
     virtual int IsInterruptible();  // override slot 12, 0x006C58C0
     virtual unsigned short GetLoadKind();  // override slot 13, 0x006C58D0
     virtual bool SetLoadKind(unsigned short kind);  // override slot 14, 0x006C63F0
     virtual bool ShouldUpdateLod();  // override slot 17, 0x006C58E0
     virtual void vf48();  // override slot 18, 0x005C5E80
-    virtual void vf50();  // override slot 20, 0x005C5E80
+    virtual bool UpdatesModule();  // override slot 20, 0x005C5E80
     virtual void SetLodBandEdges();  // override slot 26, 0x0070AB10
     // virtual ~GameModeLoading();  // override slot 2 of the table at +8, 0x006C58F0 (not declared: secondary table)
     // virtual ~GameModeLoading();  // override slot 1 of the table at +28, 0x006C5900 (not declared: secondary table)
