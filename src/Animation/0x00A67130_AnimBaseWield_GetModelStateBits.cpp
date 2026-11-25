@@ -1,3 +1,6 @@
+#include "AnimModelLods.h"
+#include "AnimBase.h"
+#include "AnimBaseWield.h"
 class ModelStateBits {
 public:
     virtual void unk00();
@@ -30,25 +33,8 @@ public:
     ModelStateBits* stateBits;
 };
 
-class AnimModelLods {
-public:
-    int pad0;
-    AnimModel* currentModel;
-};
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    unsigned int GetModelStateBits();
-};
 
-class AnimBaseWield : public AnimBase {
-public:
-    char pad1[0x230 - 0x1c];
-    AnimModelLods* weaponLods[2];
-    unsigned int GetModelStateBits();
-};
 
 // FUNCTION: 0x00A67130
 unsigned int AnimBaseWield::GetModelStateBits()
@@ -58,7 +44,7 @@ unsigned int AnimBaseWield::GetModelStateBits()
     for (int i = 2; i != 0; --i) {
         AnimModelLods* l = *p;
         if (l) {
-            AnimModel* m = l->currentModel;
+            AnimModel* m = (AnimModel *)(l->currentModel);
             if (m) {
                 ModelStateBits* s = m->stateBits;
                 if (s) r |= s->unk54();

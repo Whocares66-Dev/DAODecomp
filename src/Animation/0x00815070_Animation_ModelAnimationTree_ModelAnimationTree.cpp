@@ -1,15 +1,10 @@
+#include <vector>
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
 }
 
-namespace std {
-template <class T>
-struct vector {
-	vector(unsigned int count);
-	~vector();
-	int pad0[4];
-};
-}
+
 
 namespace Animation {
 class IModelAnimationTree {
@@ -61,7 +56,7 @@ public:
 	int unk4;
 	Multithreading::SynchSafePointer<int> unk8;
 	EntryVector entries;
-	std::vector<int> unk50;
+	ECBase::ECDynArray<void*> unk50;
 };
 }
 

@@ -1,11 +1,7 @@
-namespace std {
-struct wstring {
-    wstring();
-    ~wstring();
-    char pad[0x1c];
-};
-}
+#include <string>
 
+
+template<> std::basic_string<wchar_t>::basic_string();
 namespace Animation {
 namespace AnimationTreeBuilder {
 

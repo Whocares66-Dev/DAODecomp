@@ -1,13 +1,7 @@
+#include <vector>
+#include "ECBase/ECDynArray.h"
 #include "XMLParser2/XMLBuilderBase.h"  // verified class header (tools/adopt.py)
-namespace std {
-template <class T>
-struct vector {
-    vector(unsigned int n);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
+
 
 namespace Animation {
 class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase {
@@ -31,7 +25,7 @@ public:
 private:
     NodeVector nodesA;         // +0x08
     NodeVector nodesB;         // +0x18
-    std::vector<void*> ptrs;   // +0x28
+    ECBase::ECDynArray<void*> ptrs;   // +0x28
     ECBase::ECString text;         // +0x38
     int unk54;                 // +0x54
 };

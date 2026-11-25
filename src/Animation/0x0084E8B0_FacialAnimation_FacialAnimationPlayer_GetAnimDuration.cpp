@@ -1,10 +1,6 @@
+#include "Clip.h"
+#include "FacialAnimation/FacialAnimationPlayer.h"
 namespace FacialAnimation {
-class Clip {
-public:
-    char pad0[0x18];
-    float start;
-    float end;
-};
 
 class Holder {
 public:
@@ -12,23 +8,15 @@ public:
     Clip* clip;
 };
 
-class FacialAnimationPlayer {
-public:
-    virtual ~FacialAnimationPlayer();
-    virtual void GetMemoryFootprint(int* size, int unused);
-    virtual bool SetAnimatable(void* animatable, bool bind);
-    virtual bool BindBone(void* name, void* node, int level);
-    virtual bool SetPoseStore(void* store);
-    virtual bool UnbindBones();
-    Holder* holder;
-    float GetAnimDuration();
-};
 }
+
+#define startOf(c) (*(float*)((char*)(c) + 0x18))
+#define endOf(c) (*(float*)((char*)(c) + 0x1c))
 
 // FUNCTION: 0x0084E8B0
 float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
 {
-    Holder* h = this->holder;
+    Holder* h = (FacialAnimation::Holder *)(this->actorInstance);
     if (h == 0) {
         return 0.0f;
     }
@@ -37,10 +25,10 @@ float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
         return 0.0f;
     }
     float r;
-    if (*(volatile float*)&c->end > (float)(c->end - c->start)) {
-        r = c->end;
+    if (*(volatile float*)&endOf(c) > (float)(endOf(c) - startOf(c))) {
+        r = endOf(c);
     } else {
-        volatile float d = c->end - c->start;
+        volatile float d = endOf(c) - startOf(c);
         r = d;
     }
     return r;

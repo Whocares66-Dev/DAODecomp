@@ -1,23 +1,10 @@
+#include <vector>
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
 }
 
-namespace std {
-template <class T>
-struct vector {
-	void _Tidy();
-	~vector() { _Tidy(); }
-	int pad[4];
-};
 
-template <>
-struct vector<void*> {
-	void _Tidy() throw();
-	~vector() throw() { _Tidy(); }
-	int pad[4];
-};
-}
 
 namespace Animation {
 class ModelAnimationTree : public Graphics::IMemoryFootprint {
@@ -36,6 +23,8 @@ public:
 };
 }
 
+template<> std::vector<Animation::ModelAnimationTree::Entry>::~vector();
+template<> __declspec(noinline) void std::vector<void*>::_Tidy() throw();
 using namespace Animation;
 
 // FUNCTION: 0x00814530

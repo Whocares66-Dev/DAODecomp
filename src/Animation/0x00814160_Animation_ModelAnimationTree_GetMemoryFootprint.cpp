@@ -1,10 +1,6 @@
-namespace std {
-template<class T> struct vector {
-	T* first;
-	T* last;
-	T* end;
-};
-}
+#include "VC8VectorAccess.h"
+#include <vector>
+
 
 namespace Animation {
 class ModelAnimationTree {
@@ -16,7 +12,7 @@ public:
 		~Entry();
 		int pad0[13];
 	};
-	int pad0[5];
+	int pad0[4];
 	std::vector<Entry> entries;
 	void GetMemoryFootprint(unsigned int* bytes, unsigned int* other);
 };
@@ -27,12 +23,12 @@ void Animation::ModelAnimationTree::GetMemoryFootprint(unsigned int* bytes, unsi
 {
 	*bytes = 0;
 	*other = 0;
-	ModelAnimationTree::Entry* begin = entries.first;
+	ModelAnimationTree::Entry* begin = VC8VectorFirst(entries);
 	unsigned int count;
 	if (begin == 0) {
 		count = (unsigned int)begin;
 	} else {
-		count = entries.last - begin;
+		count = VC8VectorLast(entries) - begin;
 	}
 	*bytes = *bytes + count * 0x34 + 0x60;
 }

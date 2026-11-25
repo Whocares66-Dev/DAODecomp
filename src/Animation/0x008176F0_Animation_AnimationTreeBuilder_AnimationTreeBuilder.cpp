@@ -1,20 +1,8 @@
+#include <vector>
 #include "XMLParser2/XMLBuilderBase.h"
 #include "XMLParser2/IBuilder.h"
 
-namespace std {
-template <class T>
-struct vector {
-    void _Tidy();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-template <>
-struct vector<void*> {
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
+
 
 namespace Animation {
 class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase {
@@ -36,7 +24,9 @@ private:
     ECBase::ECString text;         // +0x38
 };
 
-// FUNCTION: 0x008176F0
-AnimationTreeBuilder::~AnimationTreeBuilder() {
 }
+template<> __declspec(noinline) void std::vector<void*>::_Tidy() throw();
+template<> std::vector<Animation::AnimationTreeBuilder::Node>::~vector();
+// FUNCTION: 0x008176F0
+Animation::AnimationTreeBuilder::~AnimationTreeBuilder() {
 }

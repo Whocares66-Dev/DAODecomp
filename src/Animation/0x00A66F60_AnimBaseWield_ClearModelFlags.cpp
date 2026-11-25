@@ -1,3 +1,6 @@
+#include "AnimModelLods.h"
+#include "AnimBase.h"
+#include "AnimBaseWield.h"
 class AnimModel {
 public:
     virtual ~AnimModel();
@@ -14,23 +17,8 @@ public:
     virtual void V28(unsigned bits);
 };
 
-class AnimModelLods {
-public:
-    int unk0;
-    AnimModel* currentModel;
-};
 
-class AnimBase {
-public:
-    virtual void ClearModelFlags(unsigned int bits);
-};
 
-class AnimBaseWield : public AnimBase {
-public:
-    virtual void ClearModelFlags(unsigned int bits);
-    char pad0[0x22c];
-    AnimModelLods* weaponLods[2];
-};
 
 // FUNCTION: 0x00A66F60
 void AnimBaseWield::ClearModelFlags(unsigned int bits)
@@ -40,7 +28,7 @@ void AnimBaseWield::ClearModelFlags(unsigned int bits)
     do {
         AnimModelLods* l = *p;
         if (l != 0) {
-            AnimModel* m = l->currentModel;
+            AnimModel* m = (AnimModel *)(l->currentModel);
             if (m != 0) {
                 m->V28(bits);
             }
