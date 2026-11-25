@@ -8,7 +8,6 @@
 
 class ItemTemplate {
 public:
-    // 0x007532E0, plain ret. Argument roles from the field names it reads and the order the outputs are written.
-    static void __cdecl ReadDisplay(void* resourceName, ECBase::ECString* name, ECBase::ECString* icon,
-                                    ECBase::ECString* description, int* abilityId);
+    // Plain ret. Argument roles from the field names it reads and the order the outputs are written.
+    static void __cdecl ReadDisplay(void* resourceName, ECBase::ECString* name, ECBase::ECString* icon, ECBase::ECString* description, int* abilityId);  // 0x007532E0
 };
