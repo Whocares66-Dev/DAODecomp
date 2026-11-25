@@ -1,21 +1,7 @@
 #pragma once
 
 #include "SpawnVolume.h"
-#include <xmmintrin.h>
-#define NEG(out, vv) (*(Vector3*)(out) = -*(vv))
-#define CPY(out, vv) (*(Vector3*)(out) = *(vv))
-
-class __declspec(align(16)) Vector3 {
-public:
-    float x, y, z;
-    static Vector3* UnitX();
-    static Vector3* UnitY();
-    static Vector3* UnitZ();
-    __forceinline Vector3& operator=(const Vector3& v) { *(__m128*)this = *(const __m128*)&v; return *this; }
-    __forceinline Vector3 operator-() const {
-        Vector3 v; v.x = -x; v.y = -y; v.z = -z; return v;
-    }
-};
+#include "Math/Vector3.h"
 
 namespace GraphicsStructures {
 class SpawnVolumeBox : public GraphicsStructures::SpawnVolume {
