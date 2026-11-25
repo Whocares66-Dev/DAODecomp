@@ -28,10 +28,8 @@ public:
     int pad[3];
 };
 
-class AnimBase {
-public:
-    bool SetPosition(void* position);
-};
+#include "AnimBase.h"
+
 
 class CCArea {
 public:

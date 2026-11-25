@@ -82,14 +82,8 @@ public:
     AnimModel* currentModel;
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    char pad1[0x28 - 0x1C];
-    Math::VectorUA4f color;
-    void SetColor(void* vec4);
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5D7A0
 void AnimBase::SetColor(void* vec4)

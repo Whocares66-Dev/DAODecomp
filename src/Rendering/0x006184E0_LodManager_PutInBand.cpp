@@ -8,10 +8,8 @@ public:
 };
 }
 
-class AnimBase {
-public:
-    bool HasAnyLodSlot();
-};
+#include "AnimBase.h"
+
 
 class LodComponent {
 public:

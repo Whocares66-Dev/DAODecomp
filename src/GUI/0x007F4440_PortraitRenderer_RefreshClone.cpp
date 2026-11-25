@@ -5,10 +5,8 @@
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 #undef vector
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
-class AnimBase {
-public:
-    bool SetAnimationTimeById(int animId, float time);
-};
+#include "AnimBase.h"
+
 
 namespace SmartData {
 class SmartObject { public: virtual void* GetClassInfo(); int pad4[21]; };

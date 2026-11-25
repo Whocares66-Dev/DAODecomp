@@ -6,12 +6,8 @@ public:
     void PollLoads();
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    void UpdateModelLoads();
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5CA40
 void AnimBase::UpdateModelLoads()

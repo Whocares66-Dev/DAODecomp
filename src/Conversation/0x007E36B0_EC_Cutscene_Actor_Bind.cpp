@@ -4,6 +4,7 @@
 #include <windows.h>
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
+#include "AnimBase.h"
 #include "ECBase/ECString.h"
 #include "CutscenePlayer.h"
 #include <vector>

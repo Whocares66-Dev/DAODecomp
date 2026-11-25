@@ -5,12 +5,8 @@ public:
     void Release();
 };
 
-class AnimBase {
-public:
-    char pad0[0xf0];
-    AnimTbi* transitionMap;
-    void ReleaseTransitionMap();
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5CA00
 void AnimBase::ReleaseTransitionMap()

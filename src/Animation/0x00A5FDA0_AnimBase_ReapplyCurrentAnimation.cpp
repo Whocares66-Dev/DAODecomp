@@ -1,14 +1,7 @@
 #include "ECBase/ECString.h"
 
-class AnimBase {
-public:
-    virtual ~AnimBase();
-    char pad0[0x13c - 4];
-    int currentAnimId;
+#include "AnimBase.h"
 
-    void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, void* name, void* treeName, bool startRootMotion);
-    void ReapplyCurrentAnimation();
-};
 
 static __forceinline void SetNamedAnimation(AnimBase* self, int animId, float blend, const ECBase::ECString& name, const ECBase::ECString& treeName)
 {

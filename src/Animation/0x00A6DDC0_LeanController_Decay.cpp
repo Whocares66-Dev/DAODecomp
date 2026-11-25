@@ -1,23 +1,4 @@
-#include <xmmintrin.h>
-
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    Vector4f() {}
-    Vector4f(float a, float b, float c) : x(a), y(b), z(c) {}
-};
-}
-
-class LeanController {
-public:
-    float Decay(unsigned int dtMs);
-    virtual ~LeanController();
-    char pad0[0xc];
-    Math::Vector4f direction;
-    float lean;
-    float decayStep;
-    int hasDirection;
-};
+#include "LeanController.h"
 
 // FUNCTION: 0x00A6DDC0
 float LeanController::Decay(unsigned int dtMs)

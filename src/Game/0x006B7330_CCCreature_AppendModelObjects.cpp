@@ -21,13 +21,8 @@ public:
 
 class AnimBaseWield;
 
-class AnimBase {
-public:
-    char pad0[0x10];
-    unsigned char flags;        // 0x10
-    char pad1[7];
-    AnimModelLods* modelLods;       // 0x18
-};
+#include "AnimBase.h"
+
 
 class AnimBaseWield : public AnimBase {
 public:
