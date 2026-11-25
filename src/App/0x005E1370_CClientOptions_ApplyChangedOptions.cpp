@@ -234,7 +234,10 @@ namespace Eclipse { class IGraphicsInternal { public:
  virtual void ResetDevice(); }; }
 extern Eclipse::IGraphicsInternal* g_graphics;
 class ECLog;
-class EngineServices { public: static int Get(); static ECLog* GetLog(); };
+namespace EngineServices {
+int Get();
+ECLog* GetLog();
+}
 class ECLog { public: static void __cdecl Log(ECLog*,const wchar_t*,int,unsigned short,const wchar_t*,...); };
 bool __cdecl ReturnFalse();
 

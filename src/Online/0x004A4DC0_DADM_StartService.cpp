@@ -1,8 +1,13 @@
 #include <windows.h>
 #undef StartService
 #include "Stub.h"
-class EngineServices { public: static int Get(); static void* GetLog(); };
-class ECLog { public: static void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...); };
+namespace EngineServices {
+int Get();
+void* GetLog();
+}
+namespace ECLog {
+void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...);
+}
 class DADM { public: bool StartService(); };
 #define LOG(line, ...) if (!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
 // FUNCTION: 0x004A4DC0

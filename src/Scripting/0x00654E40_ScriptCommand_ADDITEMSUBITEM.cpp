@@ -5,11 +5,8 @@
 #include "AttachRuneToItemMessage.h"  // verified class header (tools/adopt.py)
 
 
-class CClientExoApp {
-public:
-    void* GetItemById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

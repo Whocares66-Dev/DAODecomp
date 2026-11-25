@@ -49,10 +49,9 @@ public:
 extern Graphics::IGraphics* g_graphics;
 extern ECBase::ECString g_emptyString;
 
-class ECResMan {
-public:
-    static unsigned char __stdcall ReloadModelInstances(void* resource);
-};
+namespace ECResMan {
+unsigned char __stdcall ReloadModelInstances(void* resource);
+}
 
 // The scene header omits the out-of-line string constructor and assignment.
 struct NameStorage {

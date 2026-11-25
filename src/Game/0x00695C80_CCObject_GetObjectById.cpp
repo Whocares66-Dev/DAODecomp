@@ -1,12 +1,9 @@
 // Candidate for 0x00695C80 CCObject::GetObjectById. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CClientExoApp {
-public:
-    void* GetObjectById(unsigned int objectId);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 #include "CCObject.h"
 

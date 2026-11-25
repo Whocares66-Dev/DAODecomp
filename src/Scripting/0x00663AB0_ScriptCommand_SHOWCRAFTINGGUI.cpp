@@ -25,13 +25,9 @@ namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    void* guiSystem;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

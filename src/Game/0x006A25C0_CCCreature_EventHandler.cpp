@@ -11,21 +11,12 @@ __declspec(align(16)) struct Vec3 {
 
 #include <CNetLayer.h>
 
-class CClientExoApp {
-public:
-    char pad0[0xC8];
-    CNetLayer* netLayer;
-    int GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    float GetFloat(unsigned int index);
-    int GetObject(unsigned int index);
-};
+
+#include "CDataArrays.h"
+
 
 class CCObject {
 public:

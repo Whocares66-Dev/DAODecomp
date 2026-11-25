@@ -34,10 +34,9 @@ public:
     virtual unsigned char vf27();
 };
 
-class World {
-public:
-    static float __cdecl DistanceToCamera(void* object);
-};
+namespace World {
+float __cdecl DistanceToCamera(void* object);
+}
 
 unsigned char __cdecl IsObjectOnScreen(void* object, void* offset, int marginX, int marginY);
 

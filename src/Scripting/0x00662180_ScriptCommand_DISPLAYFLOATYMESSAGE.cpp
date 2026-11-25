@@ -3,17 +3,12 @@
 #include <windows.h>
 #include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
 
-class CCObject {
-public:
-    int unk0;
-};
+#include "CCObject.h"
 
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int id);
-};
 
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
+
 
 bool __cdecl IsObjectNearCameraFocus(CCObject* obj);
 

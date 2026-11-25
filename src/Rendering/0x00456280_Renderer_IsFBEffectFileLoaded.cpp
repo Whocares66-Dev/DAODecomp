@@ -13,10 +13,9 @@ public:
 
 extern ECBase::ECDynArray<ECBase::ECString> DAT_00C1EB0C;
 
-class Renderer {
-public:
-    static bool IsFBEffectFileLoaded(ECBase::ECString* name);
-};
+namespace Renderer {
+bool IsFBEffectFileLoaded(ECBase::ECString* name);
+}
 
 // FUNCTION: 0x00456280
 bool Renderer::IsFBEffectFileLoaded(ECBase::ECString* name)

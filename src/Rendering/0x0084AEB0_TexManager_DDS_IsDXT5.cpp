@@ -1,9 +1,9 @@
 // Candidate for 0x0084AEB0 TexManager::DDS::IsDXT5.
 
 namespace TexManager {
-struct DDS {
-    static bool IsDXT5(const void* ddspf);
-};
+namespace DDS {
+bool IsDXT5(const void* ddspf);
+}
 }
 
 // FUNCTION: 0x0084AEB0

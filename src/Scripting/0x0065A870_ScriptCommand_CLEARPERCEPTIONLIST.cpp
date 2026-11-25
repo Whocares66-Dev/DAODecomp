@@ -5,11 +5,8 @@
 #include "CCCreature.h"
 
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

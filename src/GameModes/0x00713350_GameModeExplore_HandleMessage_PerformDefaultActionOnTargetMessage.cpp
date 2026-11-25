@@ -1,9 +1,7 @@
 // Candidate for 0x00713350 GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage.
 
-class CClientExoApp {
-public:
-    void* GetObjectById(int id);
-};
+#include "CClientExoApp.h"
+
 
 // keeps its own GameModeExplore: DIFFERS 0x00713350 GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage  (64 bytes, original 59)
 class GameModeExplore {
@@ -14,7 +12,6 @@ public:
 };
 
 extern int g_selectedTarget;
-extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x00713350
 bool GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage(void* message)

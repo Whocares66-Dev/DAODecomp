@@ -19,8 +19,12 @@ class CCObject { public: int pad[0xb8/4]; std::wstring tagText; };
 class CClientExoApp { public: int pad[0x114/4]; GameModeController* gameModeController; CCObject* GetObjectById(unsigned); };
 extern CClientExoApp* g_clientExoApp;
 #include "Stub.h"
-class EngineServices { public: static void* GetLog(); };
-class ECLog { public: static void Log(void*,const wchar_t*,int,unsigned short,const wchar_t*,...); };
+namespace EngineServices {
+void* GetLog();
+}
+namespace ECLog {
+void Log(void*,const wchar_t*,int,unsigned short,const wchar_t*,...);
+}
 namespace GUI { void __fastcall InvokeConversationOnNPCLineFinished(GameModeDialog* dialog); }
 struct CutscenePlayer { CCArea* area; int pad04[10]; std::wstring name; int pad48[(0x94-0x48)/4]; int state; int pad98[(0xe8-0x98)/4]; int speakingLines; int padec[(0x118-0xec)/4]; bool paused; };
 namespace EC { namespace Cutscene { class Actor { public:

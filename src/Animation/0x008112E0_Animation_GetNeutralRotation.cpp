@@ -2,10 +2,9 @@
 
 #include <stdlib.h>
 
-class Animation {
-public:
-    static float* GetNeutralRotation();
-};
+namespace Animation {
+float* GetNeutralRotation();
+}
 
 void __cdecl FUN_00AD8980(void);
 

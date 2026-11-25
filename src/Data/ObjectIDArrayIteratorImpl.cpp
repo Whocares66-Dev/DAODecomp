@@ -2,18 +2,12 @@
 
 void __cdecl _invalid_parameter_noinfo();
 
-class CCObject {
-public:
-    virtual void vfunc0();
-};
+#include "CCObject.h"
 
-class CClientExoApp {
-public:
-    int pad0[0xcc / 4];
-    CCObject* GetObjectById(unsigned int id);
-};
 
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
+
 
 namespace SmartData {
 extern int g_nullAttribute;

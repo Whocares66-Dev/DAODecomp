@@ -1,10 +1,10 @@
 // Candidate for 0x0084BF60 TexManager::CreateTextureFromDDS.
 
 namespace TexManager {
-struct DDS {
-    static bool IsVolume(const unsigned char* ddsHeader);
-    static bool IsCubeMap(const unsigned int* caps);
-};
+namespace DDS {
+bool IsVolume(const unsigned char* ddsHeader);
+bool IsCubeMap(const unsigned int* caps);
+}
 
 void* __cdecl CreateTexture2DFromDDS(const void* ddsHeader, const void* data, void* device, const void* formatInfo, int keepSmallMips);
 void* __cdecl CreateVolumeTextureFromDDS(const void* ddsHeader, const void* data, void* device, const void* formatInfo, int arg5);

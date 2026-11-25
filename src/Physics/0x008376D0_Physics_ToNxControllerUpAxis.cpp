@@ -1,7 +1,6 @@
-class Physics {
-public:
-    static int __cdecl ToNxControllerUpAxis(int* axis);
-};
+namespace Physics {
+int __cdecl ToNxControllerUpAxis(int* axis);
+}
 
 // FUNCTION: 0x008376D0
 int __cdecl Physics::ToNxControllerUpAxis(int* axis)

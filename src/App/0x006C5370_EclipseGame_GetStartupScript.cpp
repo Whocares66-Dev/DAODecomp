@@ -4,16 +4,10 @@ template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wcha
 template<> std::basic_string<wchar_t>::~basic_string();
 
 
-class EclipseGame {
-public:
-    std::wstring GetStartupScript();
-private:
-    char pad0[0x128];
-    std::wstring startupScript;
-};
+#include "EclipseGame.h"
 
 // FUNCTION: 0x006C5370
-std::wstring EclipseGame::GetStartupScript()
+ECBase::ECString EclipseGame::GetStartupScript()
 {
     return startupScript;
 }

@@ -1,14 +1,6 @@
-#include <intrin.h>
-namespace std {
-template<class T> struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned size() const { return first == 0 ? 0 : last - first; }
-    T& operator[](unsigned i) { return first[i]; }
-};
-}
+#include "dao_vc8_intrin.h"
+#include <vector>
+
 namespace SmartData {
 class TokenStringObserver {
 public:

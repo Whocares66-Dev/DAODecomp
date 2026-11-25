@@ -1,11 +1,8 @@
 // Candidate for 0x00695A60 CCObject::GetFadeTargetAlpha.
 
-class CClientExoApp {
-public:
-    void* GetControlledCreature();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 #include "CCObject.h"
 

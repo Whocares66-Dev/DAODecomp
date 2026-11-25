@@ -5,10 +5,7 @@
 #include "Graphics/ISceneInstance.h"
 
 namespace Renderer {
-class Renderer {
-public:
-    static void Destroy(void* obj);
-};
+void Destroy(void* obj);
 }
 
 namespace Graphics {
@@ -92,7 +89,7 @@ void PortraitRenderer::Release()
     if (creature.HasAnimationModel())
         creature.ResetVisualState();
     if (unk1C != 0) {
-        Renderer::Renderer::Destroy(unk1C);
+        Renderer::Destroy(unk1C);
         unk1C = 0;
     }
     if (unk14 != 0) {

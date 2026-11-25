@@ -12,13 +12,9 @@ public:
     CCParty* party;  // +0x58
 };
 
-class CClientExoApp {
-public:
-    int pad[0xd0 / 4];
-    CCPlayer* player;  // +0xD0
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

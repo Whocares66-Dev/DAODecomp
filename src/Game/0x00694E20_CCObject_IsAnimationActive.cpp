@@ -1,9 +1,7 @@
 // Candidate for 0x00694E20 CCObject::IsAnimationActive.
 
-class AnimBase {
-public:
-    float GetWeightById(int animId, void* treeName);
-};
+#include "AnimBase.h"
+
 
 #include "CCObject.h"
 

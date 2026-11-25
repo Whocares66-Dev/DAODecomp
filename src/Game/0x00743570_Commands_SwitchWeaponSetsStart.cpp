@@ -1,12 +1,7 @@
 #include <windows.h>
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    int GetInteger(unsigned int index);
-    void SetInteger(unsigned int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CCCombatData {
 public:

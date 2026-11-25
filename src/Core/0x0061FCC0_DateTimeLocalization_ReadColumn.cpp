@@ -3,9 +3,7 @@
 
 #include "Stub.h"
 
-struct CClientOptions {
-    char pad0[0x118];
-};
+#include "CClientOptions.h"
 
 extern CClientOptions* g_ClientOptions;
 

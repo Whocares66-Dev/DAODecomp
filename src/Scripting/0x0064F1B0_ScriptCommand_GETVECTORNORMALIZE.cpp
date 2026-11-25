@@ -11,11 +11,7 @@ struct __declspec(align(16)) VecAligned {
     float w;
 };
 
-class Vector3 {
-public:
-    static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);
-    float x, y, z;
-};
+#include "Math/Vector3.h"
 
 
 

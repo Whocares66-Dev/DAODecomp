@@ -8,10 +8,9 @@ namespace ECBase {
 }
 
 
-class ECResMan {
-public:
-    static bool IsGpuRimName(void* name);
-};
+namespace ECResMan {
+bool IsGpuRimName(void* name);
+}
 
 // FUNCTION: 0x004CC2F0
 bool ECResMan::IsGpuRimName(void* name)

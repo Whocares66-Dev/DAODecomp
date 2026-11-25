@@ -10,11 +10,8 @@ public:
     bool ForScript_LinkAreaMiniMaps(const ECBase::ECString& a, const ECBase::ECString& b);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

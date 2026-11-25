@@ -4,13 +4,10 @@
 
 
 
-class ScriptCommand {
-public:
-    int GETSTRINGLENGTH(int, int);
-};
+#include "ScriptCommand.h"
 
 // FUNCTION: 0x00657CC0
-int ScriptCommand::GETSTRINGLENGTH(int, int)
+int ScriptCommand::GETSTRINGLENGTH(int commandId, int argumentCount)
 {
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)

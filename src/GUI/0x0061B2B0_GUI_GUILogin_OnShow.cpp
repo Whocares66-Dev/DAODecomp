@@ -47,19 +47,12 @@ public:
     void ClearSavedLogin();
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
 
+
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    virtual void* GetClassInfo();
-    void OnShow();
-    int pad[(0xc0 - 4) / 4];
-};
+
 
 class GUILogin : public GUIScene {
 public:

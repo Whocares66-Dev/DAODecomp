@@ -5,10 +5,9 @@ struct __declspec(align(16)) Vec4f {
     float x, y, z, w;
 };
 
-class Geometry {
-public:
-    static int WithinRadius2D(const Vec4f* a, float ra, const Vec4f* b, float rb);
-};
+namespace Geometry {
+int WithinRadius2D(const Vec4f* a, float ra, const Vec4f* b, float rb);
+}
 
 // FUNCTION: 0x004EB340
 int Geometry::WithinRadius2D(const Vec4f* a, float ra, const Vec4f* b, float rb)

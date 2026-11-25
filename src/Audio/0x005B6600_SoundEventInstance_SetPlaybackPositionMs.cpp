@@ -3,12 +3,7 @@ namespace EclipsePrivate {
 
 }
 
-class SoundEventInstance {
-public:
-    char pad0[0x70];
-    EclipsePrivate::CContent* content;
-    unsigned char SetPlaybackPositionMs(unsigned long long ms);
-};
+#include "SoundEventInstance.h"
 
 // FUNCTION: 0x005B6600
 unsigned char SoundEventInstance::SetPlaybackPositionMs(unsigned long long ms)

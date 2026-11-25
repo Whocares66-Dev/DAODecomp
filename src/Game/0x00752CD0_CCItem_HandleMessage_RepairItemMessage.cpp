@@ -3,13 +3,8 @@
 
 
 
-namespace GUI {
-class GUIManager {
-public:
-    static GUIManager* Get();
-    void PlayGUISound(int row, const ECBase::ECString& column);
-};
-}
+#include "GUI/GUIManager.h"
+
 
 class SmartIntAttr {
 public:

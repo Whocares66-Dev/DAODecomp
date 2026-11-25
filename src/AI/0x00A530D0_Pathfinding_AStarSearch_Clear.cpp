@@ -1,10 +1,5 @@
-namespace std {
-template<class T> class vector {
-public:
-    int pad0[4];
-    void resize(unsigned int count, T value);
-};
-}
+#include <vector>
+
 
 namespace stdext {
 template<class K, class V> class hash_map {

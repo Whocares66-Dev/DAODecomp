@@ -72,12 +72,8 @@ public:
 };
 
 class CCModule;
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    char pad0[0x114];
-    GameModeController* gameModeController;
-};
+#include "CClientExoApp.h"
+
 
 class CCModule {
 public:
@@ -85,7 +81,6 @@ public:
     CCArea* overrideArea;
 };
 
-extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
 class GUIPaperdoll {

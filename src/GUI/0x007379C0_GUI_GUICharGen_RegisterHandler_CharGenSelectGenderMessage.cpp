@@ -20,7 +20,7 @@ public:
 
 class GUICharGenBase {
 public:
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
     static ClassNode s_classInfo;
@@ -30,7 +30,7 @@ public:
 
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
     static ClassNode s_classInfo;
@@ -66,10 +66,10 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectGenderMessage()
         }
         CharGenSelectGenderMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (!(GUICharGen::GetClassInfo::s_guard & 1)) {
-        GUICharGen::GetClassInfo::s_guard |= 1;
-        if (!(GUICharGenBase::GetClassInfo::s_guard & 1)) {
-            GUICharGenBase::GetClassInfo::s_guard |= 1;
+    if (!(GUICharGen::StaticClassInfo::s_guard & 1)) {
+        GUICharGen::StaticClassInfo::s_guard |= 1;
+        if (!(GUICharGenBase::StaticClassInfo::s_guard & 1)) {
+            GUICharGenBase::StaticClassInfo::s_guard |= 1;
             GUICharGenBase::s_classInfo.parent = (ClassNode*)GUI::GUIScene::GetClassInfo();
         }
         GUICharGen::s_classInfo.parent = &GUICharGenBase::s_classInfo;

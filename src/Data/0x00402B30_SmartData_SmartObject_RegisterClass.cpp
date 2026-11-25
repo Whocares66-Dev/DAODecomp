@@ -9,7 +9,7 @@ public:
         int unk0;
         void* parent;
     };
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static int s_guard;
     };
     static ClassNode s_classInfo;
@@ -20,13 +20,13 @@ public:
 
 Messages::ClassInfo Messages::MessageObserver::s_classInfo;
 SmartData::SmartObject::ClassNode SmartData::SmartObject::s_classInfo;
-int SmartData::SmartObject::GetClassInfo::s_guard;
+int SmartData::SmartObject::StaticClassInfo::s_guard;
 
 // FUNCTION: 0x00402B30
 void* SmartData::SmartObject::RegisterClass()
 {
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
+    if ((StaticClassInfo::s_guard & 1) == 0) {
+        StaticClassInfo::s_guard = StaticClassInfo::s_guard | 1;
         if ((DAT_00C1D1B4 & 1) == 0) {
             DAT_00C1D1B4 = DAT_00C1D1B4 | 1;
             Messages::MessageObserver::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;

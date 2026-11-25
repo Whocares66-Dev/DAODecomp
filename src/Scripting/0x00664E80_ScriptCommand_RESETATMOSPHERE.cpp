@@ -9,14 +9,11 @@ namespace EC { class ChunkManager { public: void ResetAtmosphere(); }; }
 #include "CCParty.h"
 
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
+#include "CClientExoApp.h"
 
 
 
-extern CClientExoApp* g_clientExoApp;
+
 
 // FUNCTION: 0x00664E80
 int ScriptCommand::RESETATMOSPHERE(int, int)

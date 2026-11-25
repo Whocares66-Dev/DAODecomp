@@ -1,24 +1,12 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "EC/ITimer.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-template<class T> class list {
-public:
-    int pad[4];
-    ~list() throw();
-};
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include <list>
+#include <string>
+#include <vector>
+#include "CClientExoApp.h"
+#include "CClientOptions.h"
+#include "EclipseGame.h"
+
 
 namespace Multithreading {
 
@@ -28,48 +16,25 @@ namespace Multithreading {
 
 #include "Stub.h"
 
-class EngineServices {
-public:
-    static void* Get();
-    static void* GetLog();
-};
+namespace EngineServices {
+void* Get();
+void* GetLog();
+}
 
-class ECLog {
-public:
-    static void Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
-};
+namespace ECLog {
+void Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
+}
 
 namespace Console {
 const wchar_t* __cdecl ExecuteFile(const wchar_t* args);
 }
 
-class CClientExoApp {
-public:
-    bool Initialize();
-    void PlayStartupMoviesOrReturnToStartMenu();
-};
 
-class CClientOptions {
-public:
-    char pad0[0x1000];
-};
 
 extern CClientOptions* g_ClientOptions;
 extern CClientExoApp* g_clientExoApp;
 extern unsigned char DAT_00C1D078;
 
-class EclipseGame {
-public:
-    char pad0[0xb4];
-    EC::ITimer* timerB4;
-    EC::ITimer* timerB8;
-    char pad1[0x208 - 0xbc];
-    unsigned char f208;
-    unsigned char f209;
-    unsigned char f20a;
-    char pad2[0x1000];
-    bool InitializeGame();
-};
 
 // FUNCTION: 0x00404350
 bool EclipseGame::InitializeGame()

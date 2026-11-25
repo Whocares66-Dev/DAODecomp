@@ -2,17 +2,12 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
 
-class CCObject {
-public:
-    void UnregisterEventListener(unsigned int listenerId, int eventType);
-};
+
+#include "CCObject.h"
+
 
 #include "CCArea.h"
 

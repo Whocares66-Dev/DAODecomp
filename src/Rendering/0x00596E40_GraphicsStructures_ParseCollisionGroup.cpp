@@ -9,10 +9,9 @@ public:
     __forceinline CollisionGroupName(const char* text) { FUN_004C4140(text); }
     __forceinline ~CollisionGroupName() { FUN_004C0DB0(); }
 };
-class GraphicsStructures {
-public:
-    static int __stdcall ParseCollisionGroup(void* groupName);
-};
+namespace GraphicsStructures {
+int __stdcall ParseCollisionGroup(void* groupName);
+}
 
 // FUNCTION: 0x00596E40
 int __stdcall GraphicsStructures::ParseCollisionGroup(void* groupName)

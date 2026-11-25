@@ -24,14 +24,11 @@ public:
     virtual void vfunc21(void* obj);
 };
 
-class CClientExoApp {
-public:
-    void* GetMapObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class WorldMap {
 public:

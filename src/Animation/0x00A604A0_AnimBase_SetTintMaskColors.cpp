@@ -8,12 +8,9 @@
 // The exe calls this instantiation's push_back as a function of its own.
 template<> void std::vector<Math::Float4>::push_back(const Math::Float4& value);
 
-namespace Graphics {
-    class MaterialObjectInstance {
-    public:
-        void SetVector4ArrayParameter(ECBase::ECString* name, ECBase::ECDynArray<Math::Float4>* value, bool byReference);
-    };
-}
+#include "Graphics/MaterialObjectInstance.h"
+#include "AnimBase.h"
+
 
 class ObjectWithMaterial {
 public:
@@ -26,10 +23,6 @@ public:
     virtual Graphics::MaterialObjectInstance* GetMaterialInstance();
 };
 
-class AnimBase {
-public:
-    bool SetTintMaskColors(void* node, void* tintBlock);
-};
 
 // The parameter name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie).
 static __forceinline void SetVector4Array(ObjectWithMaterial* node, const ECBase::ECString& name,

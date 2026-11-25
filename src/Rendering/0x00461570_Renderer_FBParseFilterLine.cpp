@@ -3,19 +3,17 @@
 int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 wchar_t* __cdecl wcstok(wchar_t* string, const wchar_t* delimiters);
 
-class Renderer {
-public:
-    class FrameBufferEffect {
+namespace Renderer {
+class FrameBufferEffect {
     public:
         static bool __cdecl ParseRunInstruction(void* filter, void* effect);
     };
-
-    static bool __cdecl FBParseAssignment(const wchar_t* name, void* filter, void* effect);
-    static bool __cdecl FBParseCopy(void* filter, void* effect);
-    static bool __cdecl FBParseBind(void* filter, void* effect);
-    static bool __cdecl FBParseDump(void* filter, void* effect);
-    static bool __cdecl FBParseFilterLine(void* effect, void* filter, wchar_t* line);
-};
+bool __cdecl FBParseAssignment(const wchar_t* name, void* filter, void* effect);
+bool __cdecl FBParseCopy(void* filter, void* effect);
+bool __cdecl FBParseBind(void* filter, void* effect);
+bool __cdecl FBParseDump(void* filter, void* effect);
+bool __cdecl FBParseFilterLine(void* effect, void* filter, wchar_t* line);
+}
 
 // FUNCTION: 0x00461570
 bool __cdecl Renderer::FBParseFilterLine(void* effect, void* filter, wchar_t* line)

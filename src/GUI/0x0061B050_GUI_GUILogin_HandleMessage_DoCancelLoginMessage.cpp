@@ -5,11 +5,8 @@ public:
     void SetPrcRebootFlag(unsigned char connecting);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class GuiSystem {
 public:

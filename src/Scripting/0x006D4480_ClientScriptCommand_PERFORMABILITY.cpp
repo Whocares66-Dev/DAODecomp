@@ -15,12 +15,8 @@ public:
     Orders* orders;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 __declspec(align(16)) struct AlignedVec {
     float x, y, z, w;

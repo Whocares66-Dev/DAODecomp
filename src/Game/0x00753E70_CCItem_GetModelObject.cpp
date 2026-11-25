@@ -8,10 +8,8 @@ public:
 }
 typedef SmartData::Attribute SmartAttr;
 
-class SlotItemLocation {
-public:
-    void* ItemIn(int slot);
-};
+#include "SlotItemLocation.h"
+
 
 class AnimBaseWield {
 public:

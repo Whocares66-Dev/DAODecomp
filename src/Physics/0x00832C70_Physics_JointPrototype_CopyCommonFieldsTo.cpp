@@ -8,19 +8,8 @@ namespace Graphics {
 
 }
 
-namespace Physics {
-class JointPrototype : public Graphics::IMemoryFootprint {
-public:
-    virtual void CreateJoint() = 0;
-    virtual void Clone() = 0;
-    virtual ~JointPrototype();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    void CopyCommonFieldsTo(void* dest);
-    int pad0[0x1e];
-    ECBase::ECString name;
-    int pad1[0x10];
-};
-}
+#include "Physics/JointPrototype.h"
+
 
 // FUNCTION: 0x00832C70
 void Physics::JointPrototype::CopyCommonFieldsTo(void* dest)

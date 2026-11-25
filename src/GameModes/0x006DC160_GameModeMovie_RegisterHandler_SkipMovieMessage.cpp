@@ -28,7 +28,7 @@ public:
     GameModeMovie(const GameModeMovie& other);
     void RegisterHandler_SkipMovieMessage();
     static ClassInfo s_classInfo;
-    struct GetClassInfo { static int s_guard; };
+    struct StaticClassInfo { static int s_guard; };
     char pad0[0x84];
 };
 
@@ -56,8 +56,8 @@ void GameModeMovie::RegisterHandler_SkipMovieMessage() {
         }
         SkipMovieMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModeMovie::GetClassInfo::s_guard & 1) == 0) {
-        GameModeMovie::GetClassInfo::s_guard |= 1;
+    if ((GameModeMovie::StaticClassInfo::s_guard & 1) == 0) {
+        GameModeMovie::StaticClassInfo::s_guard |= 1;
         GameModeMovie::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     ((::MessageRegistry*)this)->Register((unsigned int*)&GameModeMovie::s_classInfo, (unsigned int*)&SkipMovieMessage::s_classInfo, (unsigned int)h);

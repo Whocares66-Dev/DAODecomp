@@ -5,17 +5,11 @@ namespace Math {
 
 }
 
-namespace std {
-template<class K, class V> struct map {
-    V& operator[](const K& key);
-};
-}
+#include <map>
+#include "Graphics/MaterialParameterNames.h"
+
 
 namespace Graphics {
-struct MaterialParameterNames {
-    unsigned int GetOrAddId(void* name);
-    static MaterialParameterNames* Get();
-};
 
 struct MaterialObject {
     char pad0[0xB0];

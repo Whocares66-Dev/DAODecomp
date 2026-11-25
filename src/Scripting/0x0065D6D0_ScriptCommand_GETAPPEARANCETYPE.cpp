@@ -6,11 +6,8 @@
 
 
 
-class CClientExoApp {
-public:
-    CGameObject* GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 struct AppearInfo {
     char pad[0x58];

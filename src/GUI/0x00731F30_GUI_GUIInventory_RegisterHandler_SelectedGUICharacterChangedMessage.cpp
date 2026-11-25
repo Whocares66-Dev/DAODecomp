@@ -18,7 +18,7 @@ class MultiBaseStandIn {};
         bool HandleMessage_SelectedGUICharacterChangedMessage(const SelectedGUICharacterChangedMessage&); \
         void RegisterHandler_SelectedGUICharacterChangedMessage(); \
         static Messages::ClassInfo s_classInfo; \
-        struct GetClassInfo { static unsigned s_guard; }; } }
+        struct StaticClassInfo { static unsigned s_guard; }; } }
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef HandleMessage
 #undef GUIInventory
@@ -40,8 +40,8 @@ void GUI::GUIInventory::RegisterHandler_SelectedGUICharacterChangedMessage()
         SelectedGUICharacterChangedMessage::GetType::s_guard |= 1;
         SelectedGUICharacterChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUIInventory::GetClassInfo::s_guard & 1) == 0) {
-        GUIInventory::GetClassInfo::s_guard |= 1;
+    if ((GUIInventory::StaticClassInfo::s_guard & 1) == 0) {
+        GUIInventory::StaticClassInfo::s_guard |= 1;
         GUIInventory::s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
     }
     MessageRegistry* r = (MessageRegistry*)this;

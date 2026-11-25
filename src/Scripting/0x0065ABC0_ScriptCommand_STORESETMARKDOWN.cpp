@@ -59,11 +59,8 @@ public:
     virtual Owner* GetOwner();
 };
 
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

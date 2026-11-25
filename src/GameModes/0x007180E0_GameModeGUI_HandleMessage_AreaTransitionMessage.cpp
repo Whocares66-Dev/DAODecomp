@@ -1,16 +1,11 @@
 // Candidate for 0x007180E0 GameModeGUI::HandleMessage_AreaTransitionMessage.
 
-class WorldMap {
-public:
-    void BeginTravelFromAreaTransition(void* a, int b);
-};
+#include "WorldMap.h"
 
-class CClientExoApp {
-public:
-    WorldMap* GetWorldMap();
-};
 
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
+
 
 class GameModeGUI {
 public:

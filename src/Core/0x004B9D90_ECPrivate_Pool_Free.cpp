@@ -7,10 +7,7 @@ namespace Multithreading {
 }
 
 namespace ECPrivate {
-class Block {
-public:
-    bool TryMerge(void* a, void* b);
-};
+#include "ECPrivate/Block.h"
 
 class Pool {
 public:

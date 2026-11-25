@@ -2,20 +2,13 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    void RequestExit(int exitCode);
-    void Shutdown();
-};
-
-class CClientExoApp {
-public:
-    void ReturnToStartMenu(int showCredits);
-};
+#include "EclipseGame.h"
 
 
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
+
+
 
 
 

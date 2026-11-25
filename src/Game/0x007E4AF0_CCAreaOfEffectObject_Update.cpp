@@ -30,10 +30,9 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class Clock {
-public:
-    static unsigned __int64 Microseconds();
-};
+namespace Clock {
+unsigned __int64 Microseconds();
+}
 
 
 

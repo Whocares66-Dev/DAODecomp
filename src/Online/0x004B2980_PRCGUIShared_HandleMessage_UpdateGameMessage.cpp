@@ -8,13 +8,9 @@ namespace GUI {
 
 }
 
-class CClientExoApp {
-public:
-    int pad0[0x158 / 4];
-    void* guiSystem;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class PRCGUIShared { public: bool HandleMessage_UpdateGameMessage(void* message); };
 

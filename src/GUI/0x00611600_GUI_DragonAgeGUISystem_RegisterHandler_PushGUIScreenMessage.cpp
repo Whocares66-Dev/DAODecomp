@@ -15,11 +15,9 @@ typedef Messages::ClassInfo ClassInfo;
 
 #include "IGUISystem.h"
 
+#include "GUI/GUISystem.h"
 namespace GUI {
-class GUISystem {
-public:
-    static ClassInfo s_classInfo;
-};
+
 
 class SecondBase {
 public:

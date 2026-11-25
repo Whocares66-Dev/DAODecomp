@@ -9,19 +9,8 @@ void operator delete(void *p);
 
 inline CSubActionController::~CSubActionController() {}
 
-class CSSubActionHandler : public CSubActionController {
-public:
-    CSSubActionHandler();
-    virtual ~CSSubActionHandler();
-    virtual void Initialize();
-    virtual void Execute();
+#include "CSSubActionHandler.h"
 
-    SubActionPool pool;
-    void **handlers;
-    void **commandSteps;
-    ECBase::ECDynArray<unsigned int> progressTypes;
-    CombatAnimPicker combatAnimPicker;
-};
 
 // FUNCTION: 0x007AAB60
 CSSubActionHandler::~CSSubActionHandler()

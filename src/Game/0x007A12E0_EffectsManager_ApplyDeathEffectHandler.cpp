@@ -27,11 +27,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-    void SetInteger(int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class GdaTables {
 public:

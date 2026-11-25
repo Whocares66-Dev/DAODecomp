@@ -1,10 +1,7 @@
-class EclipseGame {
-public:
-    int* GetAddInManager();
-};
+#include "EclipseGame.h"
 extern int g_addInsManager;
 // FUNCTION: 0x004028F0
-int* EclipseGame::GetAddInManager()
+AddInsManager* EclipseGame::GetAddInManager()
 {
-    return &g_addInsManager;
+    return (AddInsManager*)(&g_addInsManager);
 }

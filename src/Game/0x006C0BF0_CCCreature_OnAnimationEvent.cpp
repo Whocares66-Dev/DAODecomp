@@ -10,10 +10,8 @@ public:
     long WideToLongSigned();
 };
 
-class CCObject {
-public:
-    bool OnAnimationEvent(void* event, bool skip);
-};
+#include "CCObject.h"
+
 
 class CCCreature : public CCObject {
 public:

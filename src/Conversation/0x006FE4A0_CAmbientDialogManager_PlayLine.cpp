@@ -33,15 +33,13 @@ public:
     ECBase::ECString GetString_0x0();
 };
 
-class EngineServices {
-public:
-    static void* GetLog();
-};
+namespace EngineServices {
+void* GetLog();
+}
 
-class ECLog {
-public:
-    static void Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
-};
+namespace ECLog {
+void Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
+}
 
 class Resources;
 namespace FacialAnimation {
@@ -97,17 +95,11 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class AnimBase {
-public:
-    bool HasVoice();
-    bool PlayVoice(const ECBase::ECString& faceAnim, const ECBase::ECString& faceGroup, const ECBase::ECString& eventName, bool faceSync, bool keepPrevious, ECBase::ECString* reverbPreset);
-};
+#include "AnimBase.h"
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    bool IsCapturingMovie();
-};
+
+#include "EclipseGame.h"
+
 
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define _interlockedbittestandset sdk_interlockedbittestandset

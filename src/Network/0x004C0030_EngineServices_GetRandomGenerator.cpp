@@ -2,10 +2,9 @@
 
 #include "Stub.h"
 
-class EngineServices {
-public:
-    static void* GetRandomGenerator();
-};
+namespace EngineServices {
+void* GetRandomGenerator();
+}
 
 extern Stub* g_services;
 

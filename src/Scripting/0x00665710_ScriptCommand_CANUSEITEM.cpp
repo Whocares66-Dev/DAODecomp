@@ -9,12 +9,8 @@ public:
     char ForScript_CanUseItem(CCItem* item);
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-    CCItem* GetItemById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

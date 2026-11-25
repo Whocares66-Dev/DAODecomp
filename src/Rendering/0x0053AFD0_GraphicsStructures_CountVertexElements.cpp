@@ -1,12 +1,9 @@
 namespace GraphicsStructures {
-class GraphicsStructures {
-public:
-    static unsigned int __cdecl CountVertexElements(void* elements);
-};
+unsigned int __cdecl CountVertexElements(void* elements);
 }
 
 // FUNCTION: 0x0053AFD0
-unsigned int __cdecl GraphicsStructures::GraphicsStructures::CountVertexElements(void* elements)
+unsigned int __cdecl GraphicsStructures::CountVertexElements(void* elements)
 {
     if (elements == 0) {
         return 0;

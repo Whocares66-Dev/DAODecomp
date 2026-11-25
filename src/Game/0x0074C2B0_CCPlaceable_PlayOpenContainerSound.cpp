@@ -1,9 +1,5 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-class SoundManager {
-public:
-    static SoundManager* Get();
-    void PlayOneShot(void* a, int b, bool c, int d);
-};
+#include "SoundManager.h"
 
 
 

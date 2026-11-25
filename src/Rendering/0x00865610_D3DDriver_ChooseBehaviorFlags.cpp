@@ -1,21 +1,18 @@
-class D3DDriver {
-public:
-    class BehaviorOut {
+namespace D3DDriver {
+class BehaviorOut {
     public:
         char pad0[0xc];
         unsigned flags;   // +0x0c
     };
-
-    class DeviceCaps {
+class DeviceCaps {
     public:
         char pad0[0x1c];
         unsigned caps;    // +0x1c
         char pad1[0xa4];
         unsigned swVertexCap;   // +0xc4
     };
-
-    static void __stdcall ChooseBehaviorFlags(BehaviorOut* out, DeviceCaps* src);
-};
+void __stdcall ChooseBehaviorFlags(BehaviorOut* out, DeviceCaps* src);
+}
 
 // FUNCTION: 0x00865610
 void __stdcall D3DDriver::ChooseBehaviorFlags(BehaviorOut* out, DeviceCaps* src)

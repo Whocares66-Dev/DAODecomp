@@ -6,12 +6,7 @@ namespace Math {
 
 }
 
-class GuiMovieEntry {
-public:
-    char pad0[0x14];
-    GuiMovieEntry(const GuiMovieEntry& other);
-    ~GuiMovieEntry();
-};
+#include "GuiMovieEntry.h"
 
 class DefaultSet {
 public:

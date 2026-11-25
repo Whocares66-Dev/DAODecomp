@@ -26,12 +26,9 @@ public:
     bool Deselect(unsigned int id);
 };
 
-class CClientExoApp {
-public:
-    void* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 // FUNCTION: 0x00639DB0
 bool CCParty::Deselect(unsigned int id)

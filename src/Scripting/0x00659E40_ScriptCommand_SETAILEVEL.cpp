@@ -28,14 +28,9 @@ public:
     int unk2B4;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-    CCObject* GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class AIMaster {
 public:

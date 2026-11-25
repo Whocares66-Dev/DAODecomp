@@ -1,7 +1,5 @@
-class CDataArrays {
-public:
-    float GetFloat(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 class Effect {
 public:

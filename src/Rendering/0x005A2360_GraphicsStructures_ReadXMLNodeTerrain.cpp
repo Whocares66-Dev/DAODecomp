@@ -3,10 +3,9 @@
 
 extern ECBase::ECString g_emptyString;
 
-class GraphicsStructures {
-public:
-    static void __stdcall ReadXMLNodeTerrain(void* node, void* out);
-};
+namespace GraphicsStructures {
+void __stdcall ReadXMLNodeTerrain(void* node, void* out);
+}
 
 // FUNCTION: 0x005A2360
 void __stdcall GraphicsStructures::ReadXMLNodeTerrain(void* node, void* out)

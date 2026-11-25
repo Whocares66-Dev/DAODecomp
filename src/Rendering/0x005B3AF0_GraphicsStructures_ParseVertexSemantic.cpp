@@ -3,10 +3,9 @@ namespace ECBase {
 
 }
 
-class GraphicsStructures {
-public:
-    static int __cdecl ParseVertexSemantic(void* semanticName);
-};
+namespace GraphicsStructures {
+int __cdecl ParseVertexSemantic(void* semanticName);
+}
 
 // FUNCTION: 0x005B3AF0
 int __cdecl GraphicsStructures::ParseVertexSemantic(void* semanticName)

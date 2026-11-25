@@ -3,10 +3,8 @@ public:
     int GetBaseItemType();
 };
 
-class SlotItemLocation {
-public:
-    CCItem* ItemIn(int which);
-};
+#include "SlotItemLocation.h"
+
 
 namespace SmartData {
 class Attribute {

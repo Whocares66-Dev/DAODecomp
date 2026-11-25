@@ -16,17 +16,8 @@ namespace KeyedEntryList {
     void __cdecl Replace(unsigned int key, void* object, unsigned int extra);
 }
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    char pad1[0x150 - 0x1C];
-    int ownerLodLevel;
+#include "AnimBase.h"
 
-    bool LoadModels(void* a, unsigned int b, int name, int c, void* d, void* e, int f, void* g);
-    void SetOwnerLodLevel(int level);
-    static bool LoadAppearanceModels(void* animBase, void* nameList, int mask, int unused, void* appearance);
-};
 
 struct __declspec(align(16)) AppearanceBlock {
     int pad0[2];

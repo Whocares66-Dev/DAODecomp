@@ -43,11 +43,8 @@ template<class T> void __fastcall VectorRemoveValue(ECBase::ECDynArray<T>& value
 #include "CCCreature.h"
 
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(ObjectId id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class CCAreaOfEffectObject : public CCObject {
 public:

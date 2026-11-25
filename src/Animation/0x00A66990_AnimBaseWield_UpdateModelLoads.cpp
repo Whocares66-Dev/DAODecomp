@@ -5,17 +5,9 @@ public:
     void PollLoads();
 };
 
-class AnimBase {
-public:
-    void UpdateModelLoads();
-};
+#include "AnimBase.h"
+#include "AnimBaseWield.h"
 
-class AnimBaseWield : public AnimBase {
-public:
-    char pad0[0x230];
-    AnimModelLods* weaponLods[2];
-    void UpdateModelLoads();
-};
 
 // FUNCTION: 0x00A66990
 void AnimBaseWield::UpdateModelLoads()

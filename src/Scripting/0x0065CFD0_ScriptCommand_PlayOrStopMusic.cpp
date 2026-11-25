@@ -5,10 +5,7 @@
 
 
 
-class SoundManager {
-public:
-    static void* Get();
-};
+#include "SoundManager.h"
 
 
 

@@ -65,7 +65,9 @@ static __forceinline Vec4 Sub(const Vec4& a, const Vec4& b)
     return r;
 }
 
-class World { public: static float __cdecl DistanceToCamera(WorldObject* object, ...); };
+namespace World {
+float __cdecl DistanceToCamera(WorldObject* object, ...);
+}
 
 // FUNCTION: 0x007C4E20
 float __cdecl World::DistanceToCamera(WorldObject* object, ...)

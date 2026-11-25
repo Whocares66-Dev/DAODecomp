@@ -11,15 +11,11 @@ class CCArea;
 #include "CCParty.h"
 
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    CCParty* GetParty();
-};
+#include "CClientExoApp.h"
 
 
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

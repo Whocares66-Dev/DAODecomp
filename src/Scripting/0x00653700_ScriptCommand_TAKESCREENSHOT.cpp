@@ -5,11 +5,8 @@
 #undef wstring
 #include <LocString.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(ECBase::ECString* value);
-};
+#include "CVirtualMachine.h"
+
 
 extern CVirtualMachine* g_pVirtualMachine;
 
@@ -41,12 +38,8 @@ public:
     Notifications notifications;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameMode;
-    CCParty* GetParty();
-};
+#include "CClientExoApp.h"
+
 
 struct ByteOption {
     unsigned char GetByte_0xC();
@@ -59,7 +52,6 @@ struct CClientOptions {
     ByteOption opt300;
 };
 
-extern CClientExoApp* g_clientExoApp;
 extern CClientOptions* g_ClientOptions;
 extern int g_emptyString;
 
@@ -115,7 +107,7 @@ int ScriptCommand::TAKESCREENSHOT(int, int argc)
         ((ECBase::ECString&)msg.name24) = *(ECBase::ECString*)LocString(id2).GetText();
         ((ECBase::ECString&)msg.name40) = text;
         ((ECBase::ECString&)msg.name5c) = name;
-        GameModeController* gm = g_clientExoApp->gameMode;
+        GameModeController* gm = g_clientExoApp->gameModeController;
         gm->HandleMessage_TakeScreenshotMessage(&msg);
         if (g_ClientOptions->opt300.GetByte_0xC() && g_clientExoApp->GetParty() != 0) {
             LocString* alert;

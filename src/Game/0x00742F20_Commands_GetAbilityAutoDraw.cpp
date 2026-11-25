@@ -1,10 +1,8 @@
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
-class SlotItemLocation {
-public:
-    void* ItemIn(int a);
-};
+#include "SlotItemLocation.h"
+
 
 class AttrHolder {
 public:

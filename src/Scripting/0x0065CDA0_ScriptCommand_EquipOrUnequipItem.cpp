@@ -14,13 +14,9 @@ public:
     unsigned char* Unequip(ItemMove* move, CCItem* item);
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-    CCItem* GetItemById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

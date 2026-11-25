@@ -7,13 +7,9 @@ public:
     int ForScript_IsObjectHostile(int a, int b);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1b0];
-    GroupHostility* groupHostility;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

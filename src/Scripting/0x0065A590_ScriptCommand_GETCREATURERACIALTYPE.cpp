@@ -6,10 +6,8 @@
 
 class CCCreature;
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
+
 
 class GameObjectBase {
 public:
@@ -20,9 +18,10 @@ public:
     virtual CCCreature* GetCreature();
 };
 
-#include "CCCreature.h"
-
-extern CClientExoApp* g_clientExoApp;
+class CCCreature {
+public:
+    int GetRacialType();
+};
 
 
 

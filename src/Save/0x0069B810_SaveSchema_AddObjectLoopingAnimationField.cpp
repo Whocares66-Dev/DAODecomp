@@ -5,10 +5,9 @@
 
 
 
-class SaveSchema {
-public:
-    static void AddObjectLoopingAnimationField(void* builder);
-};
+namespace SaveSchema {
+void AddObjectLoopingAnimationField(void* builder);
+}
 
 // FUNCTION: 0x0069B810
 void SaveSchema::AddObjectLoopingAnimationField(void* builder)

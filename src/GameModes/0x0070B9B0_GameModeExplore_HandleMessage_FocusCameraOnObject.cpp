@@ -11,13 +11,9 @@ public:
     CameraControllerBase* cameraController;
 };
 
-class CClientExoApp {
-public:
-    int pad0[69];
-    GameModeController* gameModeController;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 struct FocusCameraOnObjectMessage {
     int unk0;

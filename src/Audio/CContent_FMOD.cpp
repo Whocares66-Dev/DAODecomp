@@ -8,10 +8,7 @@ FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT* event, FMOD_EVENT_CALLBACKT
 
 
 
-class Vector3 {
-public:
-    static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);
-};
+#include "Math/Vector3.h"
 
 bool GetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int* posMs);
 

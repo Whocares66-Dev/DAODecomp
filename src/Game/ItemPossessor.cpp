@@ -12,16 +12,9 @@ public:
 
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-    int GetObjectById(unsigned int id);
-    ItemPossessor* GetItemPossessorById(unsigned int id);
+#include "CClientExoApp.h"
 
-};
 
-extern CClientExoApp* g_clientExoApp;
 
 #include "Stub.h"
 

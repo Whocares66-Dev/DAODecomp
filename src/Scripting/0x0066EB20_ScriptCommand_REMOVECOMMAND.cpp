@@ -3,16 +3,11 @@
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
-class CCObject {
-public:
-    void ForScript_RemoveCommand(unsigned short id);
-};
+#include "CCObject.h"
 
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+
+#include "CClientExoApp.h"
+
 
 
 

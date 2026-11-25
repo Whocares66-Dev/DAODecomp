@@ -13,11 +13,8 @@ public:
 #include "CCParty.h"
 
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

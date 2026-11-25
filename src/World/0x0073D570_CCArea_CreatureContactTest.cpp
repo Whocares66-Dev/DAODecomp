@@ -9,12 +9,9 @@ public:
     __m128 pos;
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 #include "CCArea.h"
 

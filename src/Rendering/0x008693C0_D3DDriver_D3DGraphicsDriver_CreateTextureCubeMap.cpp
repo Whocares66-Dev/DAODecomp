@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 
 namespace D3DDriver { class D3DGraphicsDriver; }
 #include "D3DDriver/D3DTextureCubeMap.h"
@@ -9,16 +10,6 @@ struct TextureFlags {
     unsigned writeOnly : 1;
     unsigned autoGenMipmap : 1;
     unsigned renderTarget : 1;
-};
-
-class D3DGraphicsDriver {
-public:
-    int pad0[0x100 / 4];
-    IDirect3DDevice9* device;  // +0x100
-    static unsigned s_poolToD3D[4];
-    static unsigned s_formatToD3D[42];
-    static unsigned s_formatElementSize[42];
-    D3DTextureCubeMap* CreateTextureCubeMap(unsigned edge, unsigned levels, unsigned flags, unsigned fmt, unsigned pool);
 };
 
 }
@@ -37,7 +28,7 @@ static __forceinline int ConvertUsage(unsigned f, unsigned pool, unsigned& p)
 }
 
 // FUNCTION: 0x008693C0
-D3DDriver::D3DTextureCubeMap* D3DDriver::D3DGraphicsDriver::CreateTextureCubeMap(unsigned edge, unsigned levels, unsigned flags, unsigned fmt, unsigned pool)
+Graphics::TextureCubeMap* D3DDriver::D3DGraphicsDriver::CreateTextureCubeMap(unsigned int edge, unsigned int levels, unsigned int flags, unsigned int fmt, unsigned int pool)
 {
     unsigned f = flags;
     unsigned p;

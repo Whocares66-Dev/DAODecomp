@@ -1,11 +1,8 @@
 // Candidate for 0x00632BB0 CCParty::GetFollowerFormationPositionForControlled.
 
-class CClientExoApp {
-public:
-    int GetControlledCreatureId();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class CCParty {
 public:

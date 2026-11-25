@@ -66,11 +66,10 @@ public:
 
 #include "Stub.h"
 
-class EngineServices {
-public:
-    static int Get();
-    static void* GetLog();
-};
+namespace EngineServices {
+int Get();
+void* GetLog();
+}
 
 class ECLog {
 public:

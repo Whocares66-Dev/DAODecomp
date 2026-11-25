@@ -9,10 +9,8 @@
 typedef void *(__thiscall *VFn)(void *);
 typedef int (__thiscall *IFn)(void *);
 
-class CClientExoApp {
-public:
-    void *GetItemById(unsigned int id);
-};
+#include "CClientExoApp.h"
+
 
 extern CClientExoApp *g_clientExoApp;
 

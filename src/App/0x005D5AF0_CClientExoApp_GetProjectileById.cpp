@@ -15,23 +15,17 @@ public:
 extern unsigned char DAT_00B59409;
 extern unsigned char DAT_00B593FF;
 
-class CClientExoApp {
-public:
-    char pad0[0xcc];
-    CGameObjectArray* stubObject;
-
-    int GetProjectileById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 // FUNCTION: 0x005D5AF0
-int CClientExoApp::GetProjectileById(unsigned int id)
+CProjectile* CClientExoApp::GetProjectileById(unsigned int id)
 {
     CGameObject* obj = 0;
-    bool ok = stubObject->GetGameObject(id, &obj);
+    bool ok = objectArray->GetGameObject(id, &obj);
     if (ok == DAT_00B59409) {
         if (obj != 0 && *((unsigned char*)obj + 0x14) == DAT_00B593FF) {
-            return obj->vf20();
+            return (CProjectile*)(obj->vf20());
         }
     }
-    return 0;
+    return (CProjectile*)(0);
 }

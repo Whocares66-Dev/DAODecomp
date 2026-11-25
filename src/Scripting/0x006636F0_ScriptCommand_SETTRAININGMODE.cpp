@@ -7,10 +7,8 @@ class TutorialControl;
 #include "CCModule.h"
 
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+#include "CClientExoApp.h"
+
 
 
 
@@ -18,7 +16,6 @@ class TutorialControl {
 public:
     void ForScript_SetTrainingMode(int mode);
 };
-extern CClientExoApp* g_clientExoApp;
 
 
 

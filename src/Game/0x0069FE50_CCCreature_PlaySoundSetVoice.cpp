@@ -12,12 +12,8 @@ public:
     bool PlayVoice(void* faceAnim, void* faceGroup, void* eventName, bool faceSync, bool keepPrevious, void* reverbPreset);
 };
 
-class EclipseGame {
-public:
-    int pad0[0x254 / 4];
-    float f254;
-    static EclipseGame* Get();
-};
+#include "EclipseGame.h"
+
 
 namespace Conversation {
     void BuildVoiceOverName(int lineStrref, void* bankName, void* outEventPath, void* outLineName);
@@ -52,7 +48,7 @@ void CCCreature::PlaySoundSetVoice(int strId, unsigned char force)
                 anim->StopVoice(false, true);
             }
             EclipseGame* game = EclipseGame::Get();
-            int nonZero = (game->f254 != 0.0f) ? 1 : 0;
+            int nonZero = (game->unk254 != 0.0f) ? 1 : 0;
             anim->PlayVoice(&local_2c, &local_0c, &local_28, ((unsigned char)nonZero == 0), true, soundEmitter);
         }
     }

@@ -17,12 +17,9 @@ public:
     bool ApplyGoreLevel(ScriptBackend* backend);
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

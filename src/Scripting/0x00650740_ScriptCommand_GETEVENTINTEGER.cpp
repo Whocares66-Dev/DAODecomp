@@ -2,11 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    int GetInteger(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 
 

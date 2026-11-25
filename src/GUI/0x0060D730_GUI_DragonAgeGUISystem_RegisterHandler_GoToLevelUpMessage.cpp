@@ -13,7 +13,7 @@
 namespace GUI {
 class GUISystem : public IGUISystem {
 public:
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
 };
 class StubObserver {
@@ -23,7 +23,7 @@ public:
 };
 class DragonAgeGUISystem : public GUISystem, public StubObserver {
 public:
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
     bool HandleMessage_GoToLevelUpMessage(const GoToLevelUpMessage& message);
     void RegisterHandler_GoToLevelUpMessage();
@@ -48,10 +48,10 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToLevelUpMessage()
         GUI::GoToLevelUpMessage::GetType::s_guard = GUI::GoToLevelUpMessage::GetType::s_guard | 1;
         GUI::GoToLevelUpMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUI::DragonAgeGUISystem::GetClassInfo::s_guard & 1) == 0) {
-        GUI::DragonAgeGUISystem::GetClassInfo::s_guard = GUI::DragonAgeGUISystem::GetClassInfo::s_guard | 1;
-        if ((GUI::GUISystem::GetClassInfo::s_guard & 1) == 0) {
-            GUI::GUISystem::GetClassInfo::s_guard = GUI::GUISystem::GetClassInfo::s_guard | 1;
+    if ((GUI::DragonAgeGUISystem::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::DragonAgeGUISystem::StaticClassInfo::s_guard = GUI::DragonAgeGUISystem::StaticClassInfo::s_guard | 1;
+        if ((GUI::GUISystem::StaticClassInfo::s_guard & 1) == 0) {
+            GUI::GUISystem::StaticClassInfo::s_guard = GUI::GUISystem::StaticClassInfo::s_guard | 1;
             GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
         }
         GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;

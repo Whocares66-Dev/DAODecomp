@@ -1,12 +1,9 @@
 namespace Physics {
-class Physics {
-public:
-    static int __cdecl ToNxPlatform(int* platform);
-};
+int __cdecl ToNxPlatform(int* platform);
 }
 
 // FUNCTION: 0x008376A0
-int __cdecl Physics::Physics::ToNxPlatform(int* platform)
+int __cdecl Physics::ToNxPlatform(int* platform)
 {
     switch (*platform) {
     case 1:

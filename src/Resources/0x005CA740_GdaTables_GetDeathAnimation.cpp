@@ -7,10 +7,8 @@
 
 extern CRules* g_rules;
 
-class GdaTables {
-public:
-    static int __cdecl GetDeathAnimation(unsigned int row, int unsync, int castColumn);
-};
+#include "GdaTables.h"
+
 
 // FUNCTION: 0x005CA740
 int __cdecl GdaTables::GetDeathAnimation(unsigned int row, int unsync, int castColumn)

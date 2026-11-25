@@ -1,3 +1,8 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "SmartData/IAttribute.h"
 #include "SmartData/MemberIterator.h"
 struct GFxValue {
@@ -8,26 +13,13 @@ struct GFxValue {
     __forceinline void SetBoolean(bool b) { type=2; value.boolean=b; }
     __forceinline void SetNumber(double n) { type=3; value.number=n; }
 };
-namespace SmartData {
-class NoMemberLookup;
-class InternalStorage;
-class ObserverNotification;
-template<class T, class L=NoMemberLookup, class S=InternalStorage, class N=ObserverNotification> class Attribute {
-public:
-    int unk0, unk4, unk8, unkC;
-    Attribute(const T& value);
-    ~Attribute();
-    bool SetFromAttribute(void* other);
-    int* GetTypeTag();
-    T Get();
-};
-}
+
 template<> SmartData::Attribute<float>::Attribute(const float& value) throw();
 class GuiMovie {
 public:
     void Invoke(const char* method, GFxValue* result, GFxValue* args, int count);
 };
-namespace ECBase { class ECString; }
+
 class DebugOptions {
 public:
     int pad[7];
@@ -44,17 +36,10 @@ class ScaleformManager {
 public:
     GuiMovie* FindMovie(const ECBase::ECString& name);
 };
-class GUIScene {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~GUIScene();
-    virtual void OnShow();
-    int pad[0x70/4];
-    SmartData::Attribute<std::wstring> filename;
-};
+}
+#include "GUI/GUIScene.h"
+namespace GUI {
+
 class GUIDebugOptions : public GUIScene {
 public:
     virtual void OnShow();

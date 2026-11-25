@@ -42,11 +42,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    int unk4[7];
-};
+#include "CDataArrays.h"
+
 
 class CGameEffect;
 class CScriptEvent : public CDataArrays {

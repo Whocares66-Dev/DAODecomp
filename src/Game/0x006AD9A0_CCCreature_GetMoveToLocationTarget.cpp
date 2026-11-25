@@ -13,11 +13,8 @@ template<class A, class B> struct pair {
 };
 }
 
-class CDataArrays {
-public:
-    void* GetVector(unsigned int index);
-    int GetFlag(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 namespace ECBase {
 template<class T> class ECList {

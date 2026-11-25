@@ -1,16 +1,7 @@
-namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
-    int pad0[0x100 / 4];
-    int* device;
-    void SetPixelShaderConstantsFloat(int startRegister, int data, int count);
-};
-}
+#include "D3DDriver/D3DGraphicsDriver.h"
 
 // FUNCTION: 0x00868DB0
-void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, int data, int count)
+void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, void* data, int count)
 {
-    typedef void (__stdcall *SetPSConstF)(void* self, int startRegister, int data, int count);
-    SetPSConstF fn = (SetPSConstF)(*(void***)device)[109];
-    fn(device, startRegister, data, count);
+    device->SetPixelShaderConstantF(startRegister, (const float*)data, count);
 }

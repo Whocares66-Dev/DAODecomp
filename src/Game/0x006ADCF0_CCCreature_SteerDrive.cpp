@@ -7,10 +7,9 @@ public:
     static float ToAngle(const Vector3& v);
 };
 
-class Angle {
-public:
-    static float Wrap(float angle, float lo, float hi);
-};
+namespace Angle {
+float Wrap(float angle, float lo, float hi);
+}
 
 class CCParty {
 public:

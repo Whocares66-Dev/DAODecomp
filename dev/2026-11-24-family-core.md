@@ -25,3 +25,29 @@ Library names the inlined guards `...::GetClassInfo::s_guard`; they are StaticCl
 Replacing `class GameMode {` with `#include "GameMode.h"` breaks 35 RegisterHandler sources that define a private
 SmartObject/Attribute (they include the handler header under `#define` tricks): they must be moved onto the real
 SmartObject.h first. Reverted; needs those 35 files moved (or the 5 GameMode RegisterHandler files first).
+
+## SmartData::Attribute conversion (second core agent)
+- ObserverNotification has no constructor body: Observable's inline constructor stores `observers` once; the exe's Attribute
+  constructors store observers=0 before the ObserverNotification vftable (0x00403280). Measured over 675 files: 0 regressions.
+- Constructor exception specs: scalar and pointer value types construct nothrow (call sites in e.g. ScaleformManager 0x00517790
+  keep no unwinding state around the call), arrays and strings can throw. Primary template keeps `throw()`; a partial
+  specialization for ECDynArray<E> (members in the DAO_SMARTDATA_ATTRIBUTE_SLOTS macro) and the ECString specialization do not.
+- Constructors: `Attribute(T const&) : InternalStorage<T>(v)` (value form) or the copy form `: InternalStorage<T>(other.value)`
+  (reads the source's +0xC); the form is whichever matches. 74 + 12 files converted, dtors 44 (`template<> ...::~Attribute() {}`,
+  they keep the `inline IAttribute::~IAttribute() {}` and the vector `_Tidy` declaration in the file).
+- Left on private views: dtor files that carry `namespace std` vector specializations for Attribute elements; files using
+  `CustomStorage` (float attributes with getter/setter functors: layout is two functor pointers at +0xC/+0x10 after
+  ObserverNotification, not yet in a header); non-constructor members using Stub idioms; the IndexedPointerMemberLookup
+  GetMemberName files (~50; library names carry the array type, to be moved by template specialization).
+- Scripts: scratch/conv2.py (ctor/dtor), scratch/conv3.py (lookups), scratch/measure.py (reach measurement vs a git archive).
+
+## Lookup policies and storage (headers, measured over 826-827 files, 0 regressions each)
+- CustomStorage<T>: getter/setter functor pointers (+0xC/+0x10); ctor 0x00735950, Get 0x007359F0, Set 0x00735A00 (Set returns the
+  attribute, notifies through the folded Stub::TailCallVirtual_0xC 0x00868040) MATCH on the real header. GetterFunctor/SetterFunctor
+  moved to CustomPolicyHelpers/Functors.h.
+- NamedMemberLookup<Table>: FindMember 0x004072F0, GetMemberName 0x00407350 MATCH with the real ECHashMap (s_memberNames).
+- IndexedPointerMemberLookup<A>: GetMemberName (0x006249F0 shape), GetMemberId 0x007268E0; ExplicitObjectIDMemberLookup,
+  ObjectIDArrayMemberLookup (global namespace in the header, as the exe's name has it): GetMemberName 0x005D6400/0x00631990. MATCH.
+- Open: IndexedMemberLookup member (static stdcall, same body, header declared, unchecked); ObjectIDMemberLookup; ExternalStorage
+  users; the dtor files that carry `namespace std` vector specializations; SmartObject sweeps and the remaining classes of core/other
+  (not reached: time went into measuring Attribute.h's 827-file reach, ~12 min a run).

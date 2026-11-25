@@ -9,12 +9,8 @@
 #include "CCCreature.h"
 
 
-class CClientExoApp {
-public:
-    void* GetItemById(unsigned int id);
-    int GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

@@ -6,11 +6,8 @@ struct IGraphicsInternal {
 };
 }
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    void SetTextureQuality(int level);
-};
+#include "EclipseGame.h"
+
 
 namespace TexManager {
 class TextureManager {

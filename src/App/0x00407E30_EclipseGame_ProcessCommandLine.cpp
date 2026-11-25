@@ -8,13 +8,14 @@
 #include <vector>
 #include "ECBase/ECString.h"
 extern wchar_t DAT_00ADEE0C[];
-class EclipseGame { public: void ProcessCommandLineOption(ECBase::ECString*, ECBase::ECString*, bool); void ProcessCommandLine(ECBase::ECString*, bool); };
+#include "EclipseGame.h"
 __forceinline wchar_t CommandLineCharAt(const ECBase::ECString* s, unsigned p) {
  if (p <= s->GetLength()) return s->textref()[p];
  return 0;
 }
 // FUNCTION: 0x00407E30
-void EclipseGame::ProcessCommandLine(ECBase::ECString* commandLine, bool applyDirs) {
+void EclipseGame::ProcessCommandLine(ECBase::ECString* commandLine, bool applyDirs)
+{
  unsigned end = commandLine->size();
  unsigned p = 0;
  do {

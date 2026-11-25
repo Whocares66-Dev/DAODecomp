@@ -44,10 +44,9 @@ public:
     unsigned char flag23c;
 };
 
-class World {
-public:
-    static float DistanceToCamera(void* object);
-};
+namespace World {
+float DistanceToCamera(void* object);
+}
 
 class GameModeExplore {
 public:

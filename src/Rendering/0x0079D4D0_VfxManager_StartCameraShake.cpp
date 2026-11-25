@@ -3,12 +3,9 @@ public:
     bool StartShake(float frequencyX, float frequencyY, float amplitudeX, float amplitudeY, float seconds);
 };
 
-class CClientExoApp {
-public:
-    void* GetCamera();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class VfxManager {
 public:

@@ -1,15 +1,11 @@
 #include "CCObject.h"
 // Candidate for 0x00695390 CCObject::IsAnimationLooping.
 
-class AnimBase {
-public:
-    bool IsAnimationLooping(unsigned int animId);
-};
+#include "AnimBase.h"
 
-class GdaTables {
-public:
-    static bool __cdecl AnimTypeHasFlag(unsigned int animId, unsigned int mask);
-};
+
+#include "GdaTables.h"
+
 
 class EffectsSub {
 public:

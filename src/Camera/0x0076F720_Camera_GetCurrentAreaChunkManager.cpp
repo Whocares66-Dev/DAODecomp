@@ -11,12 +11,9 @@ public:
     CArea* CurrentArea();
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class Camera {
 public:

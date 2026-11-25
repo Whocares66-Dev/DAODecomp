@@ -1,14 +1,6 @@
 #include <d3d9.h>
 
-namespace D3DDriver {
-class D3DSwapChain {
-public:
-    int pad0[4];
-    IDirect3DSwapChain9* d3dSwapChain;
-    HWND hwnd;
-    bool PresentSurfaceRect(int left, int right, int top, int bottom, HWND hwndOverride);
-};
-}
+#include "D3DDriver/D3DSwapChain.h"
 
 // FUNCTION: 0x008791A0
 bool D3DDriver::D3DSwapChain::PresentSurfaceRect(int left, int right, int top, int bottom, HWND hwndOverride)

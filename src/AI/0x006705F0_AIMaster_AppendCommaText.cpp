@@ -1,15 +1,9 @@
 #include "ECBase/ECString.h"
 
-class AIMaster {
-public:
-    void AppendCommaText(const ECBase::ECString& text);
-    char pad0[0x74];
-    int recordScriptNames;
-    ECBase::ECString scriptNames;
-};
+#include "AIMaster.h"
 
 // FUNCTION: 0x006705F0
-void AIMaster::AppendCommaText(const ECBase::ECString& text)
+void AIMaster::AppendCommaText(const wchar_t* text)
 {
     if (recordScriptNames != 0) {
         scriptNames = (scriptNames + text) + L',';

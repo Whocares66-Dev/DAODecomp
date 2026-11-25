@@ -3,17 +3,9 @@ public:
     void FUN_00A67CF0(int lod);
 };
 
-class AnimBase {
-public:
-    void ReleaseModelLod(int lod);
-};
+#include "AnimBase.h"
+#include "AnimBaseWield.h"
 
-class AnimBaseWield : public AnimBase {
-public:
-    char pad0[0x230];
-    AnimModelLods* weaponLods[2];
-    void ReleaseModelLod(int lod);
-};
 
 // FUNCTION: 0x00A66A00
 void AnimBaseWield::ReleaseModelLod(int lod)

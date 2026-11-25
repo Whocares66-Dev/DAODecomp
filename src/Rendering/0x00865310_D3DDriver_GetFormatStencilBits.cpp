@@ -1,7 +1,6 @@
-class D3DDriver {
-public:
-    static unsigned GetFormatStencilBits(unsigned format);
-};
+namespace D3DDriver {
+unsigned GetFormatStencilBits(unsigned format);
+}
 
 // FUNCTION: 0x00865310
 unsigned D3DDriver::GetFormatStencilBits(unsigned format)

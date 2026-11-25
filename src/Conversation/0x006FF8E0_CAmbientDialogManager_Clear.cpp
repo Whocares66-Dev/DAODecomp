@@ -7,10 +7,8 @@
 #undef _interlockedbittestandset
 #undef DAO_ADOPT_AREA_LOAD_TYPES
 
-class Conversation {
-public:
-    bool HasParticipant(unsigned int objectId);
-};
+#include "Conversation.h"
+
 
 
 

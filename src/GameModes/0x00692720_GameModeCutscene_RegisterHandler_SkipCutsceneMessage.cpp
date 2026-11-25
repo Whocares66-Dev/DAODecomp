@@ -13,14 +13,14 @@ public:
 namespace RegistrationMetadata {
 namespace Messages { namespace GameMessage { struct GetType { static unsigned int s_guard; }; } }
 namespace GameModeCutscene {
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     extern ::Messages::ClassInfo s_classInfo;
     bool HandleMessage_SkipCutsceneMessage(const ::SkipCutsceneMessage&);
 }
 namespace GameMode { ::Messages::ClassInfo* StaticClassInfo(); }
 }
 #define GameMessage_GetType_guard RegistrationMetadata::Messages::GameMessage::GetType::s_guard
-#define GameModeCutscene_GetClassInfo_guard RegistrationMetadata::GameModeCutscene::GetClassInfo::s_guard
+#define GameModeCutscene_GetClassInfo_guard RegistrationMetadata::GameModeCutscene::StaticClassInfo::s_guard
 #define GameModeCutscene_classInfo RegistrationMetadata::GameModeCutscene::s_classInfo
 #define GameMode_StaticClassInfo RegistrationMetadata::GameMode::StaticClassInfo
 

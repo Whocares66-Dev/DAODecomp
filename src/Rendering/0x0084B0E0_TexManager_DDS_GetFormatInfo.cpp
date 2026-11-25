@@ -1,17 +1,17 @@
 namespace TexManager {
-struct DDS {
-    static bool IsDXT1(const void* ddspf);
-    static bool IsDXT3(const void* ddspf);
-    static bool IsDXT5(const void* ddspf);
-    static bool IsATI2(const void* ddspf);
-    static bool IsA8R8G8B8(const void* ddspf);
-    static bool IsR8G8B8(const void* ddspf);
-    static bool IsX8R8G8B8(const void* ddspf);
-    static bool IsA4R4G4B4(const void* ddspf);
-    static bool IsFloatFourCC(const void* ddspf);
-    static bool IsL8(const void* ddspf);
-    static unsigned int* GetFormatInfo(const void* header);
-};
+namespace DDS {
+bool IsDXT1(const void* ddspf);
+bool IsDXT3(const void* ddspf);
+bool IsDXT5(const void* ddspf);
+bool IsATI2(const void* ddspf);
+bool IsA8R8G8B8(const void* ddspf);
+bool IsR8G8B8(const void* ddspf);
+bool IsX8R8G8B8(const void* ddspf);
+bool IsA4R4G4B4(const void* ddspf);
+bool IsFloatFourCC(const void* ddspf);
+bool IsL8(const void* ddspf);
+unsigned int* GetFormatInfo(const void* header);
+}
 }
 
 extern unsigned int DAT_00b2b3e0;

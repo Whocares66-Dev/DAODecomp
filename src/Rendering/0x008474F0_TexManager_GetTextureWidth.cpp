@@ -15,15 +15,14 @@ public:
  ~SynchSafePointer() { Release(); }
 };
 }
-class TexManager {
-public:
- class TextureManager {
+namespace TexManager {
+class TextureManager {
  public:
   Multithreading::SynchSafePointer<SmartData::Attribute> FindCachedTexture(void* name);
   static TextureManager* Get();
  };
- static int GetTextureWidth(void* name);
-};
+int GetTextureWidth(void* name);
+}
 // FUNCTION: 0x008474F0
 int TexManager::GetTextureWidth(void* name)
 {

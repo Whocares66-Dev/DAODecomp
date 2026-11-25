@@ -1,10 +1,8 @@
 #include "RootMotion.h"
 #include "ECBase/ECString.h"
 
-class GdaTables {
-public:
-    static void* __cdecl GetAnimNameOrEmpty(unsigned int animId);
-};
+#include "GdaTables.h"
+
 
 class AnimModel {
 public:

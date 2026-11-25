@@ -2,11 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    void SetInteger(int, int);
-};
+#include "CDataArrays.h"
+
 
 
 

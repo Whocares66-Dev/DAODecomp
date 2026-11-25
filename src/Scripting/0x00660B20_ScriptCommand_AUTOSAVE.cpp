@@ -12,18 +12,12 @@ namespace Messages {
     bool Send(void* param_1, void* param_2);
 }
 
-class CClientOptions {
-public:
-    char pad[0xc8];
-};
+#include "CClientOptions.h"
+
 extern CClientOptions* g_ClientOptions;
 
-class CClientExoApp {
-public:
-    char pad[0x150];
-    void* saveLoadProxy;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

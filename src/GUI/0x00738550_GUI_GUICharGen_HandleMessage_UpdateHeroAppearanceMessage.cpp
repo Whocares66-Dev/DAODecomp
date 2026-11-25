@@ -32,15 +32,9 @@ public:
     bool ImportHeroFromSave(unsigned int a, unsigned int b, bool c, bool d);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x150];
-    SaveLoadProxy* saveLoadProxy;
-    CCParty* GetParty();
-    int GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace GUI {
 

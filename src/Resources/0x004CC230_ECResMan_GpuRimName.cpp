@@ -4,10 +4,9 @@
 struct SearchTraits : std::char_traits<wchar_t> {};
 typedef std::basic_string<wchar_t, SearchTraits> SearchString;
 
-class ECResMan {
-public:
-    static void GpuRimName(void* name);
-};
+namespace ECResMan {
+void GpuRimName(void* name);
+}
 
 
 #pragma inline_depth(0)

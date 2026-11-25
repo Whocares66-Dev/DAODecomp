@@ -143,12 +143,9 @@ public:
     int CanPerceive(unsigned int id, int flag, CRoom* r, float* pos);
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 // FUNCTION: 0x006A2BB0
 int CCCreature::CanPerceive(unsigned int id, int flag, CRoom* r, float* pos)

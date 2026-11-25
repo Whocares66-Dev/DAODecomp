@@ -2,10 +2,9 @@
 
 void FUN_00A1E7A4(int status, char* buf);
 
-class D3DDriver {
-public:
-    static bool NvapiStatusIsError(int status);
-};
+namespace D3DDriver {
+bool NvapiStatusIsError(int status);
+}
 
 // FUNCTION: 0x0086E020
 bool D3DDriver::NvapiStatusIsError(int status)

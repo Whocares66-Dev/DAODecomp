@@ -7,9 +7,9 @@ __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* 
 }
 
 namespace Renderer {
-struct ShadowMaps {
-    static void StopPartition();
-};
+namespace ShadowMaps {
+void StopPartition();
+}
 }
 
 // From src/Rendering/0x0046F540_Renderer_SOSMStopPartition_SOSMStopPartition.cpp

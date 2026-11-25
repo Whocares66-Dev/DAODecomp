@@ -6,12 +6,9 @@ public:
     void EndCreditsMusic();
 };
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    char pad0[0xc0];
-    void Close();
-};
+
 
 class GUICredits : public GUIScene {
 public:

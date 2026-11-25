@@ -7,9 +7,9 @@ __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* 
 }
 
 namespace Renderer {
-struct ShadowMaps {
-    static void BindBackbuffer();
-};
+namespace ShadowMaps {
+void BindBackbuffer();
+}
 }
 
 // From src/Rendering/0x0046F5E0_Renderer_SOSMBindBackbuffer_SOSMBindBackbuffer.cpp

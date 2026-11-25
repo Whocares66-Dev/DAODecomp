@@ -27,11 +27,8 @@ public:
     void SetEventEnabled(int event, int enable);
 };
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

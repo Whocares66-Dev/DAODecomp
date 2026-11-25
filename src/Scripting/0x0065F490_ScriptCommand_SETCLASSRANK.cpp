@@ -7,11 +7,8 @@
 #include "CCCreature.h"
 
 
-class CClientExoApp {
-public:
-    int GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

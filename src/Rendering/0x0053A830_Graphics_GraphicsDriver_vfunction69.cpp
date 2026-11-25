@@ -13,15 +13,8 @@ public:
     virtual void slot10(int arg);
 };
 
-namespace Graphics {
+#include "Graphics/GraphicsDriver.h"
 
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver();
-    void vfunction69(void *object, int arg);
-};
-
-}
 
 // FUNCTION: 0x0053A830
 void Graphics::GraphicsDriver::vfunction69(void *object, int arg)

@@ -1,11 +1,7 @@
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
-class CClientExoApp {
-public:
-    char pad0[0x118];
-    Pathfinding::World* pathfindingWorld;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 #include <CCPlaceable.h>
 

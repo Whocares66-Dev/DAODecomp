@@ -8,10 +8,7 @@ namespace Gff4 {
 }
 
 namespace GraphicsStructures {
-class GraphicsStructures {
-public:
-    static bool __stdcall ReadNodeScale(void* reader, void* node);
-};
+bool __stdcall ReadNodeScale(void* reader, void* node);
 }
 
 __declspec(align(16)) struct ScaleVec4 {
@@ -22,7 +19,7 @@ __declspec(align(16)) struct ScaleVec4 {
 };
 
 // FUNCTION: 0x0058CFB0
-bool __stdcall GraphicsStructures::GraphicsStructures::ReadNodeScale(void* reader, void* node)
+bool __stdcall GraphicsStructures::ReadNodeScale(void* reader, void* node)
 {
     Gff4::StructReader* r = (Gff4::StructReader*)reader;
     float def = 1.0f;

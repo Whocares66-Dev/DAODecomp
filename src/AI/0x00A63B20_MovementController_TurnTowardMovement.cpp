@@ -7,9 +7,9 @@
 
 using Math::Vector4f;
 
-struct Angle {
-    static float Wrap(float angle, float lo, float hi);
-};
+namespace Angle {
+float Wrap(float angle, float lo, float hi);
+}
 
 class MovementController {
 public:

@@ -1,17 +1,12 @@
 #include "ScriptCommand.h"
 #include <windows.h>
 
-class WorldMap {
-public:
-    void ForScript_ClosePrimaryWorldMap();
-};
+#include "WorldMap.h"
 
-class CClientExoApp {
-public:
-    WorldMap* GetWorldMap();
-};
 
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
+
 
 
 

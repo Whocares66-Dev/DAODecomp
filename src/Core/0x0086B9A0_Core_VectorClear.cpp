@@ -1,11 +1,7 @@
 #include <vector>
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void Clear(bool freeMemory);
-};
-}
+#include "ECBase/ECDynArray.h"
+
 
 // FUNCTION: 0x0086B9A0
 void ECBase::ECDynArray<unsigned int>::Clear(bool freeMemory)

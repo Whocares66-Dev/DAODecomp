@@ -39,15 +39,8 @@ extern CClientExoApp* g_clientExoApp;
 unsigned int __cdecl RandomBelow(unsigned int param_1);
 int __fastcall ControlledCreatureId(CCParty* party);
 
-class CSSubActionHandler {
-public:
-    virtual ~CSSubActionHandler();
-    virtual void Initialize();
-    virtual void Execute();
-    virtual void vf0C();
-    virtual void* vf10();
-    static void __cdecl ReactToCreatureInTheWay(CCCreature* creature, ECBase::ECDynArray<CCCreature*>* list);
-};
+#include "CSSubActionHandler.h"
+
 
 // FUNCTION: 0x007A3A20
 void __cdecl CSSubActionHandler::ReactToCreatureInTheWay(CCCreature* creature, ECBase::ECDynArray<CCCreature*>* list)

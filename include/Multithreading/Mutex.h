@@ -1,6 +1,11 @@
 #pragma once
 
+#include <intrin.h>
+#define _interlockedbittestandset sdk_bittestandset
+#define _interlockedbittestandreset sdk_bittestandreset
 #include <windows.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 
 namespace Multithreading {
 class Mutex {

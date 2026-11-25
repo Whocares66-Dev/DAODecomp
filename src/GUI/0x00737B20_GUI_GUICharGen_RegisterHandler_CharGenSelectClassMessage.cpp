@@ -10,11 +10,9 @@
 #undef GUICharGen
 #include "MessageRegistry.h"
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 class GUICharGenBase : public GUIScene, public GUICharGenBaseCallbacks {
 public:
     static Messages::ClassInfo s_classInfo;

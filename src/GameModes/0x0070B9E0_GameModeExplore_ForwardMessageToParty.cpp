@@ -3,11 +3,8 @@ class CCParty : public Base18 {
 public:
     char pad0[0x18];
 };
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 namespace Messages {
 bool Send(void* param_1, void* param_2);
 }

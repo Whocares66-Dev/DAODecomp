@@ -19,11 +19,8 @@ public:
     void RegisterEventListener(unsigned int listener, int eventType);
 };
 
-class CClientExoApp {
-public:
-    CGameObject* GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

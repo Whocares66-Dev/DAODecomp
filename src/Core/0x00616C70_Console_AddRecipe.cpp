@@ -4,10 +4,8 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef throw
 
-class Inventory {
-public:
-    void LearnRecipe(int recipe);
-};
+#include "Inventory.h"
+
 
 #include "CCParty.h"
 

@@ -1,15 +1,9 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include <d3d9.h>
 #include <string.h>
 #include "D3DDriver/D3DVertexStreamDriver.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
-class D3DGraphicsDriver;
 
-class D3DGraphicsDriver {
-public:
- int pad0[0x100/4];
- IDirect3DDevice9* device;
- D3DVertexStreamDriver* CreateVertexStream(void*, unsigned int, unsigned int, int, bool, bool);
-};
 }
 static __forceinline unsigned int ToUsage(unsigned int flags)
 {
@@ -19,7 +13,7 @@ static __forceinline unsigned int ToUsage(unsigned int flags)
     return usage;
 }
 // FUNCTION: 0x008687B0
-D3DDriver::D3DVertexStreamDriver* D3DDriver::D3DGraphicsDriver::CreateVertexStream(void* data, unsigned int size, unsigned int flags, int a4, bool a5, bool a6)
+Graphics::VertexRenderStream* D3DDriver::D3DGraphicsDriver::CreateVertexStream(void* data, unsigned int size, unsigned int flags, int a4, bool a5, bool a6)
 {
  unsigned int length = size;
  unsigned int usage = ToUsage(flags);
@@ -34,6 +28,4 @@ D3DDriver::D3DVertexStreamDriver* D3DDriver::D3DGraphicsDriver::CreateVertexStre
  }
  return new D3DVertexStreamDriver(buffer, length, usage, data, a4, a5, a6, this);
 }
-
-
 

@@ -24,10 +24,9 @@ public:
 
 void __cdecl _invalid_parameter_noinfo();
 
-class GraphicsStructures {
-public:
-    static void __stdcall ReadFloatListFromStream(void* stream, void* floatVector);
-};
+namespace GraphicsStructures {
+void __stdcall ReadFloatListFromStream(void* stream, void* floatVector);
+}
 
 struct FloatIterPair {
     int a;

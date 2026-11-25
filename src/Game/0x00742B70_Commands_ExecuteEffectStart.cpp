@@ -1,9 +1,5 @@
-class CDataArrays {
-public:
-    char pad0[0x20];
-    CDataArrays(const CDataArrays& other);
-    void SetInteger(int a, int b);
-};
+#include "CDataArrays.h"
+
 
 class CCCreature;
 

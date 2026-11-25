@@ -3,21 +3,17 @@
 
 
 
-class ECResMan {
-public:
-    class ResMan {
+namespace ECResMan {
+class ResMan {
     public:
         void ReleaseSource();
     };
-    static ResMan* __stdcall Manager(const ECBase::ECString& name);
-};
+ResMan* __stdcall Manager(const ECBase::ECString& name);
+}
 
+#include "GUI/GUIScene.h"
 namespace GUI {
 
-class GUIScene {
-public:
-    void Close();
-};
 
 class GUIScreenshots : public GUIScene {
 public:

@@ -1,10 +1,6 @@
 #include "Renderer/FBEffectRequest.h"  // verified class header (tools/adopt.py)
-namespace std {
-template <class T>
-struct vector {
-    void push_back(const T& v);
-};
-}
+#include <vector>
+
 
 namespace Renderer {
 extern std::vector<unsigned int>* s_pendingFBEffectRequests;

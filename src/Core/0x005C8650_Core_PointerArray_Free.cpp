@@ -1,14 +1,8 @@
 namespace ECMemory {
 }
 
-namespace Core {
-class PointerArray {
-public:
-    void *data;
-    int count;
-    void Free();
-};
-}
+#include "Core/PointerArray.h"
+
 
 // FUNCTION: 0x005C8650
 void Core::PointerArray::Free()

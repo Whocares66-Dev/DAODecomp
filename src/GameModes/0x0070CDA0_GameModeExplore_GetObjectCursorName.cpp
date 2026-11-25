@@ -41,12 +41,8 @@ public:
 #include "CCParty.h"
 
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    CCCreature* GetControlledCreature();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class Input {
 public:

@@ -8,13 +8,9 @@ public:
 
 
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 // FUNCTION: 0x0074F900
 void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void* position)

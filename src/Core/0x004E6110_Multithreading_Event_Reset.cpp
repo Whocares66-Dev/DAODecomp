@@ -3,20 +3,13 @@
 
 #include <windows.h>
 
-namespace Multithreading {
-class Event {
-public:
-    bool Reset();
-    ~Event();
-    HANDLE unk0;
-    char pad1[0xc];
-};
-}
+#include "Multithreading/Event.h"
+
 
 // FUNCTION: 0x004E6110
 bool Multithreading::Event::Reset()
 {
-    if (ResetEvent(unk0) == 1)
+    if (ResetEvent(handle) == 1)
         return true;
     return false;
 }

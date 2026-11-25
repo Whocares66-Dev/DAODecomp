@@ -18,7 +18,7 @@ namespace GUI {
 class GUIPaperdoll : public SmartData::SmartObject, public GUIPaperdollCallbacks {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
     bool HandleMessage_UpdatePortraitMessage(const UpdatePortraitMessage& message);
     void RegisterHandler_UpdatePortraitMessage();
 };
@@ -52,8 +52,8 @@ void GUI::GUIPaperdoll::RegisterHandler_UpdatePortraitMessage()
         DAT_00C331BC |= 1;
         UpdatePortraitMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUI::GUIPaperdoll::GetClassInfo::s_guard & 1) == 0) {
-        GUI::GUIPaperdoll::GetClassInfo::s_guard |= 1;
+    if ((GUI::GUIPaperdoll::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::GUIPaperdoll::StaticClassInfo::s_guard |= 1;
         GUI::GUIPaperdoll::s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
     }
     ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUI::GUIPaperdoll::s_classInfo), reinterpret_cast<unsigned int*>(&UpdatePortraitMessage::s_classInfo), reinterpret_cast<unsigned int>(h));

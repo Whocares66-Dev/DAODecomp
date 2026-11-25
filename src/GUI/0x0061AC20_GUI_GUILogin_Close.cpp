@@ -48,11 +48,8 @@ public:
     void* ptr6d24;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 
 namespace Messages {

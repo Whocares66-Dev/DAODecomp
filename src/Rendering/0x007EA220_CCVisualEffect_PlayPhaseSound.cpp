@@ -23,12 +23,9 @@ public:
     bool PlayOneShot(const void* path, void* pos, bool loadProject, SoundPlayParams* params);
 };
 
-class CClientExoApp {
-public:
-    int GetGameMode();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 extern VisualEffectCache g_visualEffectCache;
 

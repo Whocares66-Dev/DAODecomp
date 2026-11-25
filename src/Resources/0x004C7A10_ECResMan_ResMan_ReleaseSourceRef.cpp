@@ -12,13 +12,8 @@ public:
     template<class T> void ListRemoveValue(T* value);
 };
 
-namespace ECBase {
-template<class T>
-class ECList {
-private:
-    int pad0[0x14];
-};
-}
+#include "ECBase/ECList.h"
+
 
 namespace ECResMan {
 class ResMan {

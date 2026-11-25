@@ -1,10 +1,4 @@
-class CVirtualMachineStack {
-public:
-    char pad0[0xC];
-    int* tags;
-    int* values;
-    void SetCellType(int type, int index);
-};
+#include "CVirtualMachineStack.h"
 
 // FUNCTION: 0x00A2D090
 void CVirtualMachineStack::SetCellType(int type, int index)

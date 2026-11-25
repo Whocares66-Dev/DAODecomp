@@ -8,13 +8,11 @@
 
 // Keep the implicit FieldType conversion inside an inline forwarding helper.
 __forceinline void AddMetaField(Gff4::Template& t, unsigned id, unsigned k) { t.AddField(id, k); }
-struct SaveGame {
-    static unsigned char __stdcall BuildMetaTemplate(Gff4::RootedFile* file);
-};
+#include "SaveGame.h"
 
 
 // FUNCTION: 0x00647710
-unsigned char __stdcall SaveGame::BuildMetaTemplate(Gff4::RootedFile* file)
+unsigned char SaveGame::BuildMetaTemplate(Gff4::RootedFile* file)
 {
     Gff4::Template t(0);
     AddMetaField(t, 0x41a7, 0xe);

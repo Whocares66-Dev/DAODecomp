@@ -110,14 +110,8 @@ public:
     void SendOnlineTelemetry(unsigned int a, unsigned int b, ECBase::ECString* s, int c);
 };
 
-class EclipseGame {
-public:
-    char pad0[0x250];
-    char f250;
-    char f251;
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 #include "Stub.h"
 

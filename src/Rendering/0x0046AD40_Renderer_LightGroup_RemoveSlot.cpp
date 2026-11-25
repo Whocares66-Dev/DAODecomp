@@ -5,21 +5,8 @@ namespace Renderer {
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
-namespace ECBase {
-template<class T>
-struct ECDynArray {
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T& operator[](unsigned int pos) {
-        if (!(pos < size())) { _invalid_parameter_noinfo(); }
-        return *(first + pos);
-    }
-    void RemoveAt(unsigned int index);
-};
-}
+#include "ECBase/ECDynArray.h"
+
 
 extern Renderer::LightSlot* DAT_00C1EF24;
 

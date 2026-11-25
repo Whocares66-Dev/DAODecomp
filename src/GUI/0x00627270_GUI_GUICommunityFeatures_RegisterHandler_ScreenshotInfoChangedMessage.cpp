@@ -10,7 +10,7 @@ class StubBaseB { public: int unkB; };
 class GUICommunityFeatures : public StubBaseA, public StubBaseB, public GUICommunityFeaturesCallbacks {
 public:
     static struct { int id; void* parent; } s_classInfo;
-    struct GetClassInfo { static int s_guard; };
+    struct StaticClassInfo { static int s_guard; };
     bool HandleMessage_ScreenshotInfoChangedMessage(const ScreenshotInfoChangedMessage& message);
     void RegisterHandler_ScreenshotInfoChangedMessage();
 };
@@ -45,8 +45,8 @@ void GUI::GUICommunityFeatures::RegisterHandler_ScreenshotInfoChangedMessage()
         ScreenshotInfoChangedMessage::GetType::s_guard |= 1;
         ScreenshotInfoChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUICommunityFeatures::GetClassInfo::s_guard & 1) == 0) {
-        GUICommunityFeatures::GetClassInfo::s_guard |= 1;
+    if ((GUICommunityFeatures::StaticClassInfo::s_guard & 1) == 0) {
+        GUICommunityFeatures::StaticClassInfo::s_guard |= 1;
         GUICommunityFeatures::s_classInfo.parent = GUIScene::GetClassInfo();
     }
     ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUICommunityFeatures::s_classInfo),

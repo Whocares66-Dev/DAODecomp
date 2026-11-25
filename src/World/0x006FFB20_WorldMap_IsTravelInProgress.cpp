@@ -1,11 +1,7 @@
-class WorldMap {
-public:
-    char pad0[0x100];
-    bool unk100;
-    bool IsTravelInProgress();
-};
+#include "WorldMap.h"
+
 // FUNCTION: 0x006FFB20
 bool WorldMap::IsTravelInProgress()
 {
-    return unk100;
+    return transitionBegun;
 }

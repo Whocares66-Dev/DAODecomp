@@ -7,10 +7,8 @@
 
 extern CRules* g_rules;
 
-class GdaTables {
-public:
-    static unsigned char GetAnimDisableLookAt(unsigned int animId);
-};
+#include "GdaTables.h"
+
 
 // FUNCTION: 0x005CA660
 unsigned char GdaTables::GetAnimDisableLookAt(unsigned int animId)

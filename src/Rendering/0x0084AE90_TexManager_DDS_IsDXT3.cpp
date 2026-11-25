@@ -1,9 +1,9 @@
 // Candidate for 0x0084AE90 TexManager::DDS::IsDXT3.
 
 namespace TexManager {
-struct DDS {
-    static bool IsDXT3(const void* ddspf);
-};
+namespace DDS {
+bool IsDXT3(const void* ddspf);
+}
 }
 
 // FUNCTION: 0x0084AE90

@@ -10,11 +10,8 @@ public:
     void SetLocName(void* update);
 };
 
-class CClientExoApp {
-public:
-    void* GetMapLocationById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

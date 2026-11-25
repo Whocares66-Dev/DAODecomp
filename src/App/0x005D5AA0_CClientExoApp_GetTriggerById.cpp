@@ -25,27 +25,15 @@ public:
     bool GetGameObject(unsigned int id, GameObject** out);
 };
 
-class CClientExoApp {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~CClientExoApp();
-
-    char pad0[0xc8];
-    CGameObjectArray* stubObject;
-
-    void* GetTriggerById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 // FUNCTION: 0x005D5AA0
-void* CClientExoApp::GetTriggerById(unsigned int id)
+CCTrigger* CClientExoApp::GetTriggerById(unsigned int id)
 {
     GameObject* obj = 0;
-    bool r = stubObject->GetGameObject(id, &obj);
+    bool r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FE) {
-        return obj->vf28();
+        return (CCTrigger*)(obj->vf28());
     }
-    return 0;
+    return (CCTrigger*)(0);
 }

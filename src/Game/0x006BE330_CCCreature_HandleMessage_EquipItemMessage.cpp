@@ -5,12 +5,9 @@
 
 
 
-class CClientExoApp {
-public:
-    void* GetItemById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 extern unsigned int g_inventoryFlags;
 
 namespace GUI {

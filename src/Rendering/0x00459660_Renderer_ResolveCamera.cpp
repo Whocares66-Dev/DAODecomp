@@ -11,10 +11,9 @@ public:
     void* camera;   // 0x04
 };
 
-class Renderer {
-public:
-    static void* ResolveCamera(void* node);
-};
+namespace Renderer {
+void* ResolveCamera(void* node);
+}
 
 // FUNCTION: 0x00459660
 void* __cdecl Renderer::ResolveCamera(void* node)

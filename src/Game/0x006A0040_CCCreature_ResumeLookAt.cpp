@@ -4,11 +4,8 @@
 class AnimBase;
 class LookAt;
 
-class AnimBase {
-public:
-    int pad0[0x13C / 4];
-    unsigned int animId;  // 0x13C
-};
+#include "AnimBase.h"
+
 
 class LookAt {
 public:
@@ -18,10 +15,8 @@ public:
     void ResetToNeutralNoRestart();
 };
 
-class GdaTables {
-public:
-    static unsigned char GetAnimDisableLookAt(unsigned int animId);
-};
+#include "GdaTables.h"
+
 
 class CCCreature {
 public:
@@ -37,7 +32,7 @@ void CCCreature::ResumeLookAt()
     AnimBase* anim = reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(effects)->GetAnimation());
     if (anim != 0)
     {
-        if (GdaTables::GetAnimDisableLookAt(anim->animId))
+        if (GdaTables::GetAnimDisableLookAt(anim->currentAnimId))
         {
             LookAt* look = GetLookAt();
             look->ResetToNeutralNoRestart();

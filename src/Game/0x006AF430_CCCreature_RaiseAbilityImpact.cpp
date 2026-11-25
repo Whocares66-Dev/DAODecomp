@@ -44,11 +44,8 @@ public:
     char pad0[0x10];
 };
 }
-class AnimBase {
-public:
-    char pad0[0x13c];
-    int animationId;
-};
+#include "AnimBase.h"
+
 class CScriptEvent : public CDataArrays {
 public:
     int type20;
@@ -59,10 +56,9 @@ public:
     CScriptEvent();
 };
 typedef char CheckEventSize[sizeof(CScriptEvent) == 0x50 ? 1 : -1];
-class FormPackage {
-public:
-    static void __cdecl WaitLoadedForAbility(int ability);
-};
+namespace FormPackage {
+void __cdecl WaitLoadedForAbility(int ability);
+}
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 class AIMaster {
 public:
@@ -101,7 +97,7 @@ void CCCreature::RaiseAbilityImpact(CScriptEvent* param_1)
     {
         int iVar3 = ((AnimationEvent*)param_1)->GetAnimationId();
         AnimBase* anim = (AnimBase*)((SEffectsHolder*)effects)->GetAnimation();
-        bVar6 = iVar3 != anim->animationId;
+        bVar6 = iVar3 != anim->currentAnimId;
     }
     if (rec[0] != 0 && !bVar6)
     {

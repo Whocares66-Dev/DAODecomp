@@ -11,11 +11,8 @@ __declspec(align(16)) struct Vec4 {
 
 
 
-class CClientExoApp {
-public:
-    CGameObject* GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

@@ -98,10 +98,8 @@ public:
     ~CutscenePlayer();
 };
 
-class Conversation {
-public:
-    ~Conversation();
-};
+#include "Conversation.h"
+
 
 namespace Math { struct Vector4f; }
 struct Quaternion;

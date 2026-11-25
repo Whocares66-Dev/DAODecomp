@@ -26,14 +26,9 @@ public:
 #include "CCParty.h"
 
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-    CCParty* GetParty();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class IEffectSource {
 public:

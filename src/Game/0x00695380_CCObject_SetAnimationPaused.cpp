@@ -1,7 +1,5 @@
-class AnimBase {
-public:
-    void SetAnimationPaused(unsigned char paused);
-};
+#include "AnimBase.h"
+
 
 class CCObject {
 public:

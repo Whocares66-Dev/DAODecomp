@@ -10,11 +10,8 @@ template<> void vector<int>::push_back(const int& value);
 
 
 
-class CCAreaOfEffectObject {
-public:
-    char pad0[0x4d4];
-    int abilityId;  // +0x4D4
-};
+#include "CCAreaOfEffectObject.h"
+
 
 #include "CCCreature.h"
 

@@ -4,19 +4,20 @@
 
 class CCCreatureStats;
 
-#include "CCCreature.h"
-
-
-class CClientExoApp {
+class CCCreature {
 public:
-    CCCreature* GetCreatureById(unsigned int id);
+    CCCreatureStats* GetStats();
 };
 
+#include "CClientExoApp.h"
 
 
-#include "CCCreatureStats.h"
 
-extern CClientExoApp* g_clientExoApp;
+
+class CCCreatureStats {
+public:
+    bool IsAbilityAvailable(int ability);
+};
 
 
 

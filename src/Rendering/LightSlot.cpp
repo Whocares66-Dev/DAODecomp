@@ -1,11 +1,7 @@
 #include "../../include/Renderer/LightSlot.h"
 
-namespace Renderer {
-class LightState {
-public:
-    static float s_fadeRate;
-};
-}
+#include "Renderer/LightState.h"
+
 
 // From src/Rendering/0x0046A430_Renderer_LightSlot_SetFadeState.cpp
 namespace Renderer {

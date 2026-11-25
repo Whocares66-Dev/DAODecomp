@@ -43,10 +43,9 @@ extern void* g_primitiveSphereIndexBuffer;
 extern void* g_primitiveBoxIndexBuffer;
 extern int DAT_00c31aa8;
 
-class GraphicsStructures {
-public:
-    static void __cdecl ShutdownPrimitives(void);
-};
+namespace GraphicsStructures {
+void __cdecl ShutdownPrimitives(void);
+}
 
 // FUNCTION: 0x00556C50
 void __cdecl GraphicsStructures::ShutdownPrimitives(void)

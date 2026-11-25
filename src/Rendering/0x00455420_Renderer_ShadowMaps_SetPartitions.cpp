@@ -1,8 +1,7 @@
 namespace Renderer {
 
-class ShadowMaps {
-public:
-    class __declspec(align(16)) Partition {
+namespace ShadowMaps {
+class __declspec(align(16)) Partition {
     public:
         Partition();
         ~Partition();
@@ -11,21 +10,19 @@ public:
     private:
         int pad0[0x6d0 / 4];
     };
-
-    struct PartitionDescription {
+struct PartitionDescription {
         int a;
         int b;
         int c;
     };
-
-    static void SetPartitions(PartitionDescription* descs, unsigned int count);
-    static void CreateTargets();
-    static Partition* s_partitions;
-    static int s_partitionCount;
-    static int s_activePartitionCount;
-    static PartitionDescription* s_partitionDescriptions;
-    static float s_unusedArgument;
-};
+void SetPartitions(PartitionDescription* descs, unsigned int count);
+void CreateTargets();
+extern Partition* s_partitions;
+extern int s_partitionCount;
+extern int s_activePartitionCount;
+extern PartitionDescription* s_partitionDescriptions;
+extern float s_unusedArgument;
+}
 
 }
 

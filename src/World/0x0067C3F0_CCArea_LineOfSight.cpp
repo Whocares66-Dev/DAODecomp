@@ -17,11 +17,8 @@ public:
     bool BlocksSight();
 };
 
-class CClientExoApp {
-public:
-    CCPlaceable* GetPlaceableById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class PhysicsScene {
 public:

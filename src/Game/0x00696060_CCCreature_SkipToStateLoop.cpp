@@ -1,10 +1,7 @@
 // Candidate for 0x00696060 CCCreature::SkipToStateLoop.
 
-class GdaTables {
-public:
-    static int __cdecl GetAnimState(int animId);
-    static int __cdecl GetAnimTransitionTo(unsigned int animId);
-};
+#include "GdaTables.h"
+
 
 #include "CCObject.h"
 

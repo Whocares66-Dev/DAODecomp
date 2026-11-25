@@ -18,10 +18,8 @@ void* __cdecl GetViewState();
 }
 
 #include "Eclipse/IGraphicsInternal.h"
-class CClientExoApp {
-public:
-    void RemakeTreeBounds();
-};
+#include "CClientExoApp.h"
+
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 extern bool g_lowEndHardwareMode;
@@ -31,7 +29,6 @@ extern float g_emitterLodDistance1;
 extern float g_emitterLodDistance2;
 extern float g_treeLodFactor;
 extern float g_creatureShowDistance;
-extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x00458EB0
 void SetGraphicsDetailLevel(int level)

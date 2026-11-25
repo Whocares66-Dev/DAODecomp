@@ -24,11 +24,8 @@ public:
     int* GetCastRecord();
 };
 
-class CClientExoApp {
-public:
-    int GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 struct CCommandRec {
     int unk0;

@@ -5,6 +5,7 @@
 #include <vector>
 #include <hash_map>
 #include "D3DDriver/D3DStateCache.h"
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Math/VectorUA4f.h"
 
@@ -33,27 +34,6 @@ struct QueryHead {
 };
 
 namespace D3DDriver {
-
-struct D3DDeviceStateCache : D3DStateCache {
-    void DrawIndexedPrimitiveUP(unsigned int primitiveType, unsigned int minVertexIndex,
-        unsigned int numVertices, unsigned int primitiveCount, void* indexData,
-        unsigned int indexFormat, void* vertexData, unsigned int stride);
-    void DrawPrimitiveUP(unsigned int primitiveType, unsigned int primitiveCount,
-        void* vertexData, unsigned int stride);
-};
-
-class D3DGraphicsDriver {
-public:
-#define V10(n) virtual void n##0(); virtual void n##1(); virtual void n##2(); virtual void n##3(); virtual void n##4(); virtual void n##5(); virtual void n##6(); virtual void n##7(); virtual void n##8(); virtual void n##9();
-    V10(a) V10(b) V10(c)
-#undef V10
-    virtual void d0(); virtual void d1(); virtual void d2(); virtual void d3();
-    virtual void d4(); virtual void d5(); virtual void d6(); virtual void d7();
-    virtual void d8();
-    virtual void SetRenderState(unsigned int state, unsigned int value);
-    char pad0[0x1ac - 4];
-    D3DDeviceStateCache stateCache;
-};
 
 struct Vec3 { int x, y, z; };
 struct Vec4 { float x, y, z, w; };

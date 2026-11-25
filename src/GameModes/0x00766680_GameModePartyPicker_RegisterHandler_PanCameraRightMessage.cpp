@@ -19,7 +19,7 @@ struct PanCameraRightMessage {
 class GameModePartyPicker {
 public:
     static ClassInfo s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static int s_guard;
     };
     bool HandleMessage_PanCameraRightMessage(void* msg);
@@ -58,8 +58,8 @@ void GameModePartyPicker::RegisterHandler_PanCameraRightMessage() {
         PanCameraRightMessage::GetType::s_guard = PanCameraRightMessage::GetType::s_guard | 1;
         PanCameraRightMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GameModePartyPicker::GetClassInfo::s_guard & 1) == 0) {
-        GameModePartyPicker::GetClassInfo::s_guard = GameModePartyPicker::GetClassInfo::s_guard | 1;
+    if ((GameModePartyPicker::StaticClassInfo::s_guard & 1) == 0) {
+        GameModePartyPicker::StaticClassInfo::s_guard = GameModePartyPicker::StaticClassInfo::s_guard | 1;
         GameModePartyPicker::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     ((::MessageRegistry*)this)->Register((unsigned int*)&GameModePartyPicker::s_classInfo, (unsigned int*)&PanCameraRightMessage::s_classInfo, (unsigned int)h);

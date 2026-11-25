@@ -1,10 +1,7 @@
 // Candidate for 0x007C68E0 MapObject::SetPlayerLocationByPinId.
 
-class CClientExoApp {
-public:
-    void* GetMapLocationById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 namespace Core {
 template <class T>

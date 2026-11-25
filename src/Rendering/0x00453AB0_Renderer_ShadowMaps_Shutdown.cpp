@@ -1,9 +1,6 @@
 void __stdcall __ehvec_dtor(void* ptr, unsigned int size, int count, void (__thiscall *dtor)(void*));
 
-class FrameBufferEffect {
-public:
-    virtual ~FrameBufferEffect();
-};
+#include "Renderer/FrameBufferEffect.h"
 
 namespace Renderer {
 namespace ShadowMaps {

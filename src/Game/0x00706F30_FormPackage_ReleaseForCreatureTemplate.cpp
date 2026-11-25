@@ -7,10 +7,9 @@ public:
     static void Release(void* slot);
 };
 
-class FormPackage {
-public:
-    static char s_slots[1];
-};
+namespace FormPackage {
+extern char s_slots[1];
+}
 
 // FUNCTION: 0x00706F30
 void __cdecl ReleaseForCreatureTemplate(void* creature)

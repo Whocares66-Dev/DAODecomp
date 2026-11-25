@@ -1,9 +1,9 @@
 // Candidate for 0x0084AED0 TexManager::DDS::IsATI2.
 
 namespace TexManager {
-struct DDS {
-    static bool IsATI2(const void* ddspf);
-};
+namespace DDS {
+bool IsATI2(const void* ddspf);
+}
 }
 
 // FUNCTION: 0x0084AED0

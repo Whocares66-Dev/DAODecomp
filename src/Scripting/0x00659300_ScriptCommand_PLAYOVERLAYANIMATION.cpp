@@ -2,23 +2,15 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCObject {
-public:
-    int GetPlayingAnimation();
-    void PlayOverlayAnimation(int animId, unsigned char force, float blend);
-};
+#include "CCObject.h"
 
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int id);
-};
 
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
 
-class GdaTables {
-public:
-    static int GetAnimState(int animId);
-};
+
+
+#include "GdaTables.h"
+
 
 
 

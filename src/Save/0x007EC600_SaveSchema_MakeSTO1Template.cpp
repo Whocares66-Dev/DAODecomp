@@ -16,17 +16,13 @@ namespace ListItemLocation {
 void __cdecl AddSaveFieldsToSchema(void* tmpl, unsigned int listLabel, unsigned int unused);
 }
 
-class CCObject {
-public:
-    static void __cdecl SaveSchema_IdTagPosition(void* builder, int arg2);
-    static void __cdecl SaveSchema_TemplateResRef(void* builder, int unused);
-};
+#include "CCObject.h"
 
-class SaveSchema {
-public:
-    static void AddObjectEventScriptField(void* builder, int unused);
-    static unsigned int __cdecl MakeSTO1Template(void* schema);
-};
+
+namespace SaveSchema {
+void AddObjectEventScriptField(void* builder, int unused);
+unsigned int __cdecl MakeSTO1Template(void* schema);
+}
 
 // FUNCTION: 0x007EC600
 unsigned int __cdecl SaveSchema::MakeSTO1Template(void* schema)

@@ -18,17 +18,9 @@ extern CVirtualMachine* g_pVirtualMachine;
 class CCCreature;
 class CCPlayer;
 namespace GUI { class DragonAgeGUISystem; }
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int id);
-    CCCreature* GetCreatureById(unsigned int id);
-    char pad0[0xd0];
-    CCPlayer* player;
-    char pad1[0x158 - 0xd4];
-    GUI::DragonAgeGUISystem* guiSystem;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

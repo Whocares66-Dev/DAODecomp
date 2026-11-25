@@ -7,7 +7,9 @@ struct __declspec(align(16)) AVector3 {
     AVector3 operator-(const AVector3& b) const { AVector3 r; *(__m128*)&r = _mm_sub_ps(*(__m128*)this, *(__m128*)&b); return r; }
 };
 namespace std { template<> void list<unsigned int>::push_back(const unsigned int&); }  // out of line in the exe
-struct Angle { static float Wrap(float,float,float); };
+namespace Angle {
+float Wrap(float,float,float);
+}
 
 struct ClientExoApp { char pad0[0x118]; Pathfinding::World* pathfindingWorld; };
 extern ClientExoApp* g_clientExoApp;

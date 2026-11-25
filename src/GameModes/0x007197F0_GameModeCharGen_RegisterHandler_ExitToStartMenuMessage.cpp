@@ -63,7 +63,7 @@ public:
     bool finished;
 
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
 };
@@ -90,8 +90,8 @@ void GameModeCharGen::RegisterHandler_ExitToStartMenuMessage()
         }
         ExitToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModeCharGen::GetClassInfo::s_guard & 1) == 0) {
-        GameModeCharGen::GetClassInfo::s_guard |= 1;
+    if ((GameModeCharGen::StaticClassInfo::s_guard & 1) == 0) {
+        GameModeCharGen::StaticClassInfo::s_guard |= 1;
         GameModeCharGen::s_classInfo.parent = GameMode::StaticClassInfo();
     }
     MessageRegistry* reg = (MessageRegistry*)this;

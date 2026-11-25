@@ -8,11 +8,10 @@ public:
     static unsigned int __cdecl MakeAppearanceCreatureTemplate(void* writer);
 };
 
-class SaveSchema {
-public:
-    static void __cdecl AddCreatureCommonFields(void* a, void* b);
-    static void __cdecl AddCRE1Fields(void* a, void* b);
-};
+namespace SaveSchema {
+void __cdecl AddCreatureCommonFields(void* a, void* b);
+void __cdecl AddCRE1Fields(void* a, void* b);
+}
 
 // FUNCTION: 0x006B7E70
 void __cdecl SaveSchema::AddCRE1Fields(void* a, void* b)

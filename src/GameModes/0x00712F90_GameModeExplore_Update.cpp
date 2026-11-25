@@ -18,21 +18,17 @@ public:
     float colorFadeValue;
     void SetColorFade(float value);
 };
-#include "CCParty.h"
-
-#include "CCCreature.h"
-
-class CClientExoApp {
+class CCParty {
 public:
-    char pad0[0x100];
-    char worldClocksStopped;
-    char pad101[0x53];
-    ScreenFade* screenFade;
-    CCParty* GetParty();
-    int GetControlledCreatureId();
-    void SetPaused(int a, int b);
+    void UpdateMemberGuiStats();
+    void UpdateHostileIndicators(float dt);
 };
-extern CClientExoApp* g_clientExoApp;
+class CCCreature {
+public:
+    void UpdateAbilityEffectStatus();
+};
+#include "CClientExoApp.h"
+
 
 class CameraRig {
 public:

@@ -85,8 +85,13 @@ class OnlineFeatures { public: void SendOnlineTelemetry(int,int,const std::wstri
 class GameClock { public: virtual void vf0(); virtual void vf4(); virtual float GetDelta(); };
 class EclipseGame { public: char pad0[0xb4]; GameClock* clock; char padB8[0x144-0xb8]; std::wstring unk144; char pad160[0x17c-0x160]; std::wstring unk17C; char pad198[0x1e8-0x198]; int unk1E8; static EclipseGame* Get(); OnlineFeatures* GetOnlineFeatures(); __forceinline GameClock* GetClock() { return clock; } };
 EclipseGame* FUN_00402CA0();
-class EngineServices { public: static int Get(); static void* GetLog(); };
-class ECLog { public: static void Log(void*,const wchar_t*,int,unsigned short,const wchar_t*,...); };
+namespace EngineServices {
+int Get();
+void* GetLog();
+}
+namespace ECLog {
+void Log(void*,const wchar_t*,int,unsigned short,const wchar_t*,...);
+}
 namespace Stub { bool ReturnFalse(); }
 class WorldTimer { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void Load(Gff4::BlockRef*); };
 class IGUISystem { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void NoOp_24(); };

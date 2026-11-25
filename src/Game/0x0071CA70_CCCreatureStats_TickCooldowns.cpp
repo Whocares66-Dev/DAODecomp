@@ -1,10 +1,8 @@
 // Candidate for 0x0071CA70 CCCreatureStats::TickCooldowns. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CooldownManager {
-public:
-    void Tick(float dt);
-};
+#include "CooldownManager.h"
+
 
 class CCCreatureStats {
 public:

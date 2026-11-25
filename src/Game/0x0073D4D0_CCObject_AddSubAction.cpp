@@ -1,11 +1,8 @@
 #include "SubActionPool.h"  // verified class header (tools/adopt.py)
 
 
-class CSSubActionHandler {
-public:
-    int pad0;
-    SubActionPool pool;
-};
+#include "CSSubActionHandler.h"
+
 
 class AIMaster {
 public:
@@ -13,13 +10,9 @@ public:
     CSSubActionHandler* subActionHandler;
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x6b];
-    AIMaster* aiMaster;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 #include "CCObject.h"
 

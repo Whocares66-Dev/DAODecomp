@@ -13,15 +13,14 @@ public:
 };
 }
 
-class GraphicsStructures {
-public:
-    static Multithreading::SynchSafePointer<int> __cdecl CreateBoxMesh();
-    static Multithreading::SynchSafePointer<int> __cdecl CreateConeMesh();
-    static Multithreading::SynchSafePointer<int> __cdecl CreateCylinderMesh();
-    static Multithreading::SynchSafePointer<int> __cdecl CreateCapsuleMesh();
-    static Multithreading::SynchSafePointer<int> __cdecl CreateSphereMesh();
-    static void __cdecl InitializePrimitives(Graphics::GraphicsDriver* device, int a, int segments);
-};
+namespace GraphicsStructures {
+Multithreading::SynchSafePointer<int> __cdecl CreateBoxMesh();
+Multithreading::SynchSafePointer<int> __cdecl CreateConeMesh();
+Multithreading::SynchSafePointer<int> __cdecl CreateCylinderMesh();
+Multithreading::SynchSafePointer<int> __cdecl CreateCapsuleMesh();
+Multithreading::SynchSafePointer<int> __cdecl CreateSphereMesh();
+void __cdecl InitializePrimitives(Graphics::GraphicsDriver* device, int a, int segments);
+}
 
 extern Graphics::GraphicsDriver* g_primitiveGraphicsDriver;
 extern int g_primitiveSegments;

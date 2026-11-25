@@ -13,10 +13,9 @@ public:
     ShapeUserRecord* userRecord;
 };
 
-class Physics {
-public:
-    static void __cdecl SetShapeVolume(void* shape, float volume);
-};
+namespace Physics {
+void __cdecl SetShapeVolume(void* shape, float volume);
+}
 }
 
 // FUNCTION: 0x0081C7D0

@@ -18,7 +18,7 @@ public:
 class GUICharGenBase : public GUICharGenBaseCallbacks {
 public:
     virtual ~GUICharGenBase();
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
 };
 
@@ -26,7 +26,7 @@ class GUICharGen : public GUICharGenBase, public IPaperdollLister, public GUICha
 public:
     virtual ~GUICharGen();
     virtual void OnPaperdollChanged();
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
     bool HandleMessage_CharGenSelectNameMessage(const CharGenSelectNameMessage&);
     void RegisterHandler_CharGenSelectNameMessage();
@@ -68,10 +68,10 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectNameMessage()
         }
         CharGenSelectNameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (!(GUI::GUICharGen::GetClassInfo::s_guard & 1)) {
-        GUI::GUICharGen::GetClassInfo::s_guard |= 1;
-        if (!(GUI::GUICharGenBase::GetClassInfo::s_guard & 1)) {
-            GUI::GUICharGenBase::GetClassInfo::s_guard |= 1;
+    if (!(GUI::GUICharGen::StaticClassInfo::s_guard & 1)) {
+        GUI::GUICharGen::StaticClassInfo::s_guard |= 1;
+        if (!(GUI::GUICharGenBase::StaticClassInfo::s_guard & 1)) {
+            GUI::GUICharGenBase::StaticClassInfo::s_guard |= 1;
             GUI::GUICharGenBase::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
         }
         GUI::GUICharGen::s_classInfo.parent = &GUI::GUICharGenBase::s_classInfo;

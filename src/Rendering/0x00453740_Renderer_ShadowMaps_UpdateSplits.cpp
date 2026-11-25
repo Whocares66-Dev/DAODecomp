@@ -17,9 +17,8 @@ public:
     virtual float GetFloat138();
 };
 
-class ShadowMaps {
-public:
-    class Partition {
+namespace ShadowMaps {
+class Partition {
     public:
         void BeginFrame(void* camera);
 
@@ -31,17 +30,15 @@ public:
     private:
         char pad1[0x6d0 - 0xC8];
     };
-
-    static void __cdecl UpdateSplits(void* arg);
-
-    static Camera* s_camera;
-    static float* s_partitionDescriptions;
-    static float s_farReachSquared;
-    static float s_splitBlendReach;
-    static float s_cameraNear;
-    static float s_cameraFar;
-    static Partition* s_partitions;
-};
+void __cdecl UpdateSplits(void* arg);
+extern Camera* s_camera;
+extern float* s_partitionDescriptions;
+extern float s_farReachSquared;
+extern float s_splitBlendReach;
+extern float s_cameraNear;
+extern float s_cameraFar;
+extern Partition* s_partitions;
+}
 
 }
 

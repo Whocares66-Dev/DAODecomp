@@ -14,17 +14,12 @@ __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned i
     t.AddField(id, Gff4::FieldType(value));
 }
 
-class CCObject {
-public:
-    static void __cdecl SaveSchema_IdTagPosition(void* builder, int arg2);
-    static void __cdecl SaveSchema_Orientation(Gff4::Template* builder, int unused);
-    static void __cdecl SaveSchema_Active(void* builder, int unused);
-};
+#include "CCObject.h"
 
-class SaveSchema {
-public:
-    static void* __cdecl MakeWPT1Template(void* writer);
-};
+
+namespace SaveSchema {
+void* __cdecl MakeWPT1Template(void* writer);
+}
 
 // FUNCTION: 0x007C41E0
 void* __cdecl SaveSchema::MakeWPT1Template(void* writer)

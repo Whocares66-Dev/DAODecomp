@@ -1,11 +1,7 @@
 #include "../../include/Pathfinding/MapSearchEnvironment.h"
 
-namespace std {
-template<class T> class vector {
-public:
-    void push_back(const T& value);
-};
-}
+#include <vector>
+
 
 // From src/AI/0x00A45570_Pathfinding_MapSearchEnvironment_IsDoorCell.cpp
 // FUNCTION: 0x00A45570

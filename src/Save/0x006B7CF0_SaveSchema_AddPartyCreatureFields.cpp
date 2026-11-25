@@ -6,12 +6,12 @@
 #include "Gff4/Template.h"
 
 
-#include "CCCreatureStats.h"
-
-class PartyTactics {
+class CCCreatureStats {
 public:
-    static void __cdecl DefineSaveStructs(Gff4::Template* a, Gff4::RootedFile* b);
+    static unsigned int __cdecl BuildCPS1Template(Gff4::RootedFile* file);
 };
+#include "PartyTactics.h"
+
 class SaveSchema {
 public:
     static void __cdecl AddCreatureCommonFields(Gff4::Template* a, Gff4::RootedFile* b);

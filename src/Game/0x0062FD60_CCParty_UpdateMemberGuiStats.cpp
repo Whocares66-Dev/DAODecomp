@@ -65,11 +65,8 @@ public:
     int AddEventDeltaTime(int days, int ms, unsigned int caller, unsigned int target, int eventType, CScriptEvent* event);
 };
 
-class CDataArrays {
-public:
-    int pad0[8];
-    void SetInteger(unsigned int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent : public CDataArrays {
 public:

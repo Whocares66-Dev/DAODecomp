@@ -8,16 +8,9 @@ public:
     void SetControlled(void* creature);
 };
 
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-    char pad0[0xd0];
-    CCPlayer* player;
-    char pad1[0x114 - 0xd4];
-    void* gameModeController;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace Messages {
 void Send(void* msg, void* controller);

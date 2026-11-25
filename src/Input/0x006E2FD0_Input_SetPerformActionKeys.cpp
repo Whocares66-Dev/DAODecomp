@@ -9,11 +9,10 @@ public:
 };
 }
 
-class Input {
-public:
-    static void SetPerformActionKeys();
-    static bool s_actionsRegistered;
-};
+namespace Input {
+void SetPerformActionKeys();
+extern bool s_actionsRegistered;
+}
 
 // FUNCTION: 0x006E2FD0
 void Input::SetPerformActionKeys()

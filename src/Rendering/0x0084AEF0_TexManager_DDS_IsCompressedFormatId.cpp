@@ -1,7 +1,7 @@
 namespace TexManager {
-struct DDS {
-    static bool IsCompressedFormatId(unsigned int formatId);
-};
+namespace DDS {
+bool IsCompressedFormatId(unsigned int formatId);
+}
 }
 
 // FUNCTION: 0x0084AEF0

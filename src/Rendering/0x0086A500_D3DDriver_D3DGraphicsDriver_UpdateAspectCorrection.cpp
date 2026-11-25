@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include <windows.h>
 #include <math.h>
 
@@ -11,14 +12,7 @@ public:
 extern CClientOptions* g_ClientOptions;
 
 namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
-    int pad0[0x12c / 4];
-    void* parameterCopy;  // +0x12C
-    int pad1[(0x7368 - 0x130) / 4];
-    float aspectCorrection;  // +0x7368
-    void UpdateAspectCorrection();
-};
+
 }
 
 static __forceinline float U2F(unsigned int v) { return (float)v; }
@@ -58,7 +52,4 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
     d = (float)fabs(d);
     if (d > 0.05f) aspectCorrection = local_e4; else aspectCorrection = 1.0f;
 }
-
-
-
 

@@ -19,12 +19,12 @@ public:
 class GUICharGenBase : public GUICharGenBaseCallbacks {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
 };
 class GUILevelUp : public GUICharGenBase, public GUILevelUpCallbacks {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
     bool HandleMessage_CharGenStartMessage(const CharGenStartMessage&);
     void RegisterHandler_CharGenStartMessage();
 };
@@ -59,10 +59,10 @@ void GUI::GUILevelUp::RegisterHandler_CharGenStartMessage()
         }
         CharGenStartMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard |= 1;
-        if ((GUICharGenBase::GetClassInfo::s_guard & 1) == 0) {
-            GUICharGenBase::GetClassInfo::s_guard |= 1;
+    if ((StaticClassInfo::s_guard & 1) == 0) {
+        StaticClassInfo::s_guard |= 1;
+        if ((GUICharGenBase::StaticClassInfo::s_guard & 1) == 0) {
+            GUICharGenBase::StaticClassInfo::s_guard |= 1;
             GUICharGenBase::s_classInfo.parent = GUIScene::GetClassInfo();
         }
         s_classInfo.parent = &GUICharGenBase::s_classInfo;

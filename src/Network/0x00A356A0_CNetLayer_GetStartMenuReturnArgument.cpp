@@ -1,11 +1,6 @@
-class CNetLayer {
-public:
-    char pad0[0x43220];
-    int unk43220;
-    int GetStartMenuReturnArgument();
-};
+#include "CNetLayer.h"
 // FUNCTION: 0x00A356A0
-int CNetLayer::GetStartMenuReturnArgument()
+unsigned int CNetLayer::GetStartMenuReturnArgument()
 {
-    return unk43220;
+    return (unsigned int)(startMenuReturnArgument);
 }

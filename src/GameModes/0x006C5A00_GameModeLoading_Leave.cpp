@@ -16,12 +16,8 @@ class GuiSystem;
 
 extern GraphicsDevice* g_graphics;
 
-class CClientExoApp {
-public:
-    int pad0[0x158 / 4];
-    GuiSystem* guiSystem;
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class GameModeLoading {
 public:

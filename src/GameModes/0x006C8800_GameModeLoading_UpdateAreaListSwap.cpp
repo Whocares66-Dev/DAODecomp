@@ -33,15 +33,13 @@ EclipseGame* FUN_00402CA0();
 namespace Stub {
     bool ReturnFalse();
 }
-class ECLog {
-    public:
-        static void __cdecl Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...);
-};
-class EngineServices {
-    public:
-        static int Get();
-    static void* GetLog();
-};
+namespace ECLog {
+void __cdecl Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...);
+}
+namespace EngineServices {
+int Get();
+void* GetLog();
+}
 class OnlineFeatures {
     public:
         void SendOnlineTelemetry(int, int, void*, int);
@@ -125,10 +123,8 @@ class CCModule {
     void RestoreStateOnAreas();
     CCArea* CurrentArea();
 };
-class SaveGame {
-    public:
-        bool IsFileValid();
-};
+#include "SaveGame.h"
+
 class AIMaster {
     public:
         void Update(unsigned char);

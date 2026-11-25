@@ -3,11 +3,9 @@
 
 #include "MessageRegistry.h"
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static Messages::ClassInfo* GetClassInfo();
-};
+
 }
 
 // Supplement the receiver-only declaration with the store's registration members.

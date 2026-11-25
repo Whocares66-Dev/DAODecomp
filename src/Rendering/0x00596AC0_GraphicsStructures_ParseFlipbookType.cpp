@@ -3,10 +3,9 @@ namespace ECBase {
 
 }
 
-class GraphicsStructures {
-public:
-    static unsigned char __stdcall ParseFlipbookType(void* name);
-};
+namespace GraphicsStructures {
+unsigned char __stdcall ParseFlipbookType(void* name);
+}
 
 // FUNCTION: 0x00596AC0
 unsigned char __stdcall GraphicsStructures::ParseFlipbookType(void* name)

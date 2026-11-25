@@ -36,17 +36,9 @@ public:
 
 extern GUI::CClientExoApp* g_clientExoApp;
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    virtual void unk00();
-    virtual void unk04();
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void Close();
-};
+
 
 class GUIStartMenu : public GUIScene {
 public:

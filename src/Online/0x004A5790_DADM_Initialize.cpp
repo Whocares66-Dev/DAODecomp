@@ -8,16 +8,14 @@ template<> basic_string<unsigned short>& basic_string<unsigned short>::append(co
 
 #include "Stub.h"
 
-class EngineServices {
-public:
-    static void* Get();
-    static void* GetLog();
-};
+namespace EngineServices {
+void* Get();
+void* GetLog();
+}
 
-class ECLog {
-public:
-    static void Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
-};
+namespace ECLog {
+void Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
+}
 
 class DADM {
 public:

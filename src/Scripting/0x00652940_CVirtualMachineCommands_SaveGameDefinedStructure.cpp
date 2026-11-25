@@ -13,18 +13,7 @@ public:
 
 #include "CGameEffect.h"
 
-class CVirtualMachineCommands {
-public:
-    virtual ~CVirtualMachineCommands();
-    virtual void InitializeCommands();
-    virtual int ExecuteCommand(int index, int arg);
-    virtual void ReportMessage(void* text);
-    virtual void ReportError(void* scriptName, int error);
-    int selfValid;
-    unsigned int selfId;
-    void** commandTable;
-    int SaveGameDefinedStructure(int type, void* structure, void* gff, void* gffStruct);
-};
+#include "CVirtualMachineCommands.h"
 
 // FUNCTION: 0x00652940
 int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void* structure, void* gff, void* gffStruct)

@@ -1,12 +1,6 @@
 #include "Graphics/IRenderableNode.h"
-namespace Graphics {
-class MaterialObjectInstance {
-public:
-    void SetParameter(void* name, void* value, int flag);
-};
+#include "Graphics/MaterialObjectInstance.h"
 
-
-}
 
 // FUNCTION: 0x00559EF0
 unsigned char Graphics::IRenderableNode::SetVectorParameter(void* name, void* value)

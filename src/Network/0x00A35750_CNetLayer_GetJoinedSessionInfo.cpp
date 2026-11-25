@@ -1,11 +1,6 @@
-class CNetLayer {
-public:
-    char pad0[0x4324c];
-    int unk4324C;
-    int GetJoinedSessionInfo();
-};
+#include "CNetLayer.h"
 // FUNCTION: 0x00A35750
-int CNetLayer::GetJoinedSessionInfo()
+void* CNetLayer::GetJoinedSessionInfo()
 {
-    return unk4324C;
+    return (void*)(joinedSession);
 }

@@ -68,10 +68,8 @@ public:
     char pad0[0x2c];
 };
 
-class GdaTables {
-public:
-    static int GetAnimId(const ECBase::ECString*);
-};
+#include "GdaTables.h"
+
 
 namespace Animation { class AnimationTree; }
 

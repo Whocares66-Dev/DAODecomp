@@ -39,15 +39,9 @@ public:
     int ForScript_IsObjectHostile(int targetId, int userId);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1b0];
-    GroupHostility* scriptBackend;   // +0x1b0
-    CCObject* GetObjectById(unsigned int id);
-    CCParty* GetParty();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class Commands {
 public:
@@ -78,7 +72,7 @@ bool Commands::IsValidAbilityTarget(int userId, int targetId, char flags)
                     return false;
                 }
             } else {
-                int h = g_clientExoApp->scriptBackend->ForScript_IsObjectHostile(targetId, userId);
+                int h = g_clientExoApp->groupHostility->ForScript_IsObjectHostile(targetId, userId);
                 if (h == 0) {
                     if ((flags & 2) == 0) {
                         return false;
@@ -90,7 +84,7 @@ bool Commands::IsValidAbilityTarget(int userId, int targetId, char flags)
                             return false;
                         }
                     } else {
-                        h = g_clientExoApp->scriptBackend->ForScript_IsObjectHostile(targetId, userId);
+                        h = g_clientExoApp->groupHostility->ForScript_IsObjectHostile(targetId, userId);
                         if (h != 0 && (flags & 4) == 0) {
                             return false;
                         }

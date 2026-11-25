@@ -34,10 +34,9 @@ public:
     ActorUserRecord* userRec;
 };
 
-class Physics {
-public:
-    static void __cdecl SetActorObjectId(void* actor, int objectId);
-};
+namespace Physics {
+void __cdecl SetActorObjectId(void* actor, int objectId);
+}
 
 }
 

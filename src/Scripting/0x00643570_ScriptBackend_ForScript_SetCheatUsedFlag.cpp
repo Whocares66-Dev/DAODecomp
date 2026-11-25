@@ -2,15 +2,12 @@
 namespace Gff4 {
 }
 
-class SaveGame {
-public:
-    void GetVersionStruct(void* outHandle);
-};
+#include "SaveGame.h"
 
-class EngineServices {
-public:
-    static int GetBuildVersion();
-};
+
+namespace EngineServices {
+int GetBuildVersion();
+}
 
 #include "Stub.h"
 

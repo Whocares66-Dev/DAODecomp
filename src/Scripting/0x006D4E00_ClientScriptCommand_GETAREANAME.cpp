@@ -32,19 +32,14 @@ public:
 };
 #pragma pack(pop)
 
-class CCObject {
-public:
-    CCArea* Area();
-};
+#include "CCObject.h"
 
-class CClientExoApp {
-public:
-    void* GetControlledCreature();
-};
+
+#include "CClientExoApp.h"
 
 
 
-extern CClientExoApp* g_clientExoApp;
+
 
 
 

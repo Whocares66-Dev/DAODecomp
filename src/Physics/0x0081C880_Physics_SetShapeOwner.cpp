@@ -1,20 +1,19 @@
 
-class Physics {
-public:
-    class ShapeUserRecord {
+namespace Physics {
+class ShapeUserRecord {
     public:
         ShapeUserRecord() throw();
         void* prototype;
         float unk4;
         bool unk8;
     };
-    class Shape {
+class Shape {
     public:
         int unk0;
         ShapeUserRecord* userRecord;
     };
-    static void __cdecl SetShapeOwner(void* shape, void* prototype);
-};
+void __cdecl SetShapeOwner(void* shape, void* prototype);
+}
 
 // FUNCTION: 0x0081C880
 void __cdecl Physics::SetShapeOwner(void* shape, void* prototype)

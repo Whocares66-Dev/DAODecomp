@@ -1,9 +1,8 @@
 #include "ECBase/ECString.h"
 
-class ECResMan {
-public:
-    static ECBase::ECString GetFileExtension(ECBase::ECString* path);
-};
+namespace ECResMan {
+ECBase::ECString GetFileExtension(ECBase::ECString* path);
+}
 
 extern ECBase::ECString g_emptyString;
 

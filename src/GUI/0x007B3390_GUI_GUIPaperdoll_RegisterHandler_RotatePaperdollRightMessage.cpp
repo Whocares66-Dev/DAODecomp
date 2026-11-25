@@ -25,7 +25,7 @@ public:
     void RegisterMessageHandlers();
     bool HandleMessage_RotatePaperdollRightMessage(const RotatePaperdollRightMessage&);
     static ClassNode s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
 };
 }
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -47,8 +47,8 @@ void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollRightMessage()
         RegistrationMetadata::RotatePaperdollRightMessage::GetType::s_guard |= 1;
         RegistrationMetadata::RotatePaperdollRightMessage::s_classInfo.parent = &RegistrationMetadata::Message::s_classInfo;
     }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard |= 1;
+    if ((StaticClassInfo::s_guard & 1) == 0) {
+        StaticClassInfo::s_guard |= 1;
         s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
     }
     ((MessageRegistry*)this)->Register((unsigned*)&s_classInfo,

@@ -1,9 +1,9 @@
 // Candidate for 0x0084B040 TexManager::DDS::IsL8.
 
 namespace TexManager {
-struct DDS {
-    static bool IsL8(const void* ddspf);
-};
+namespace DDS {
+bool IsL8(const void* ddspf);
+}
 }
 
 // FUNCTION: 0x0084B040

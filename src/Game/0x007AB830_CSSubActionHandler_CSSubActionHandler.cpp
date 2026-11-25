@@ -6,19 +6,8 @@
 // The progress types are an ECDynArray<unsigned int> (count constructor 0x007A9950); its out-of-line destructor folds
 // with vector::_Tidy (0x0046C760).
 
-class CSSubActionHandler : public CSubActionController {
-public:
-    CSSubActionHandler();
-    virtual ~CSSubActionHandler();
-    virtual void Initialize();
-    virtual void Execute();
+#include "CSSubActionHandler.h"
 
-    SubActionPool pool;
-    void **handlers;
-    void **commandSteps;
-    ECBase::ECDynArray<unsigned int> progressTypes;
-    CombatAnimPicker combatAnimPicker;
-};
 
 // FUNCTION: 0x007AB830
 CSSubActionHandler::CSSubActionHandler()

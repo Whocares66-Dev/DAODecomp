@@ -1,12 +1,9 @@
 // Candidate for 0x007FC540 GUI::GUICharGenBase::HandleMessage_ResetMessage. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CClientExoApp {
-public:
-    void NewSaveGame();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace GUI {
 class GUICharGenBase {

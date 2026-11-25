@@ -9,11 +9,8 @@ class ArrivalPoint;
 #include "CCModule.h"
 
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 using Math::Vector4f;
 

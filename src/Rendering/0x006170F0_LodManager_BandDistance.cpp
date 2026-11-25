@@ -1,10 +1,8 @@
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
-class AnimBase {
-public:
-    void* GetPosition(void* outPosition);
-};
+#include "AnimBase.h"
+
 
 
 __declspec(align(16)) struct Vec4 {
@@ -61,13 +59,9 @@ public:
     unsigned int GetControlledCreatureAreaId();
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xd0];
-    CCPlayer* player;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class LodComponent {
 public:

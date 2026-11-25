@@ -1,12 +1,9 @@
 // Candidate for 0x007281C0 GUI::GUIFadeToBlackLoading::OnShow. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    int pad0[0x30];      // 0x00..0xBF
-    void OnShow();
-};
+
 }
 
 namespace GUI {

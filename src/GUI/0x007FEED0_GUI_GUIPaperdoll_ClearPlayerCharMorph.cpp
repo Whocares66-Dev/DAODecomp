@@ -9,13 +9,9 @@ public:
     void GetPlayerCharCharStruct(void* outHandle);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x14C];
-    SaveGame* field_0x14C;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 namespace GUI {
 }
@@ -28,7 +24,7 @@ void GUI::GUIPaperdoll::ClearPlayerCharMorph()
 {
     Gff4::BlockRef local_18;
     Gff4::BlockRef local_c;
-    g_clientExoApp->field_0x14C->GetPlayerCharCharStruct(&local_18);
+    g_clientExoApp->saveGame->GetPlayerCharCharStruct(&local_18);
     if (local_18.block != 0) {
         local_18.GetStructFieldRef(&local_c, 0x4236);
         if (local_c.block != 0) {

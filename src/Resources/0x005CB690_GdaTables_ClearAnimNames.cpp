@@ -25,10 +25,8 @@ extern AnimNameMap DAT_00C32770;
 extern int DAT_00C32780;
 extern int DAT_00C32784;
 
-class GdaTables {
-public:
-    static void ClearAnimNames(void);
-};
+#include "GdaTables.h"
+
 
 // FUNCTION: 0x005CB690
 void GdaTables::ClearAnimNames(void)

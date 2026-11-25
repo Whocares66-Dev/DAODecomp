@@ -1,10 +1,7 @@
 // Candidate for 0x005F8AF0 AddInsManager::~AddInsManager.
 
 #include "AddInRecord.h"  // verified class header (tools/adopt.py)
-struct AddInXmlEntry {
-    int pad[4];
-    ~AddInXmlEntry();
-};
+#include "AddInXmlEntry.h"
 
 class AddInsManager {
 public:

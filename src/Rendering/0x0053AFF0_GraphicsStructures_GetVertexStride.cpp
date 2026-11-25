@@ -1,12 +1,9 @@
 namespace GraphicsStructures {
-class GraphicsStructures {
-public:
-    static unsigned int __cdecl CountVertexElements(void* elements);
-    static unsigned int __cdecl GetVertexStride(void* elements);
-};
+unsigned int __cdecl CountVertexElements(void* elements);
+unsigned int __cdecl GetVertexStride(void* elements);
 }
 
-__declspec(noinline) unsigned int __cdecl GraphicsStructures::GraphicsStructures::CountVertexElements(void* elements)
+__declspec(noinline) unsigned int __cdecl GraphicsStructures::CountVertexElements(void* elements)
 {
     if (elements == 0) {
         return 0;
@@ -30,7 +27,7 @@ struct VertexElement {
 };
 
 // FUNCTION: 0x0053AFF0
-unsigned int __cdecl GraphicsStructures::GraphicsStructures::GetVertexStride(void* elements)
+unsigned int __cdecl GraphicsStructures::GetVertexStride(void* elements)
 {
     unsigned int count = CountVertexElements(elements);
     unsigned int r;

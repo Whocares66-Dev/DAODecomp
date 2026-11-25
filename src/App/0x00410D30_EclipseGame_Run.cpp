@@ -11,11 +11,10 @@ public:
     void SetLogFile(const ECBase::ECString* name, unsigned char mode, unsigned int codePage);
 };
 
-class EngineServices {
-public:
-    static int Get();
-    static ECLog* GetLog();
-};
+namespace EngineServices {
+int Get();
+ECLog* GetLog();
+}
 
 namespace ECFileAccess {
 class Aliases {

@@ -4,41 +4,13 @@
 #include "GraphicsStructures/SpawnVolume.h"
 
 
-namespace std {
-template<class T>
-struct vector {
-    vector(unsigned int count);
-    ~vector();
-    int unk0, unk4, unk8;
-};
-}
+#include <vector>
+#include "GraphicsStructures/Array.h"
+#include "GraphicsStructures/TriangleIndices16.h"
+#include "GraphicsStructures/SpawnVolumeMesh.h"
 
-namespace GraphicsStructures {
 
-template<class T>
-class Array {
-public:
-    Array(int growBy);
-    ~Array();
-private:
-    int unk0, unk4, unk8;
-};
 
-struct TriangleIndices16 { unsigned short a, b, c; };
-
-class SpawnVolumeMesh : public SpawnVolume {
-public:
-    SpawnVolumeMesh();
-    virtual ~SpawnVolumeMesh();
-    virtual void vf04();
-    virtual void Sample(Vector3* outPosition, Vector3* outNormal, bool within, bool invertNormals, bool normalsAsDirection);
-private:
-    Array<Math::Vector4f> verts;
-    Array<Math::Vector4f> normals;
-    std::vector<TriangleIndices16> tris;
-};
-
-}
 
 // FUNCTION: 0x0058E3A0
 GraphicsStructures::SpawnVolumeMesh::SpawnVolumeMesh()

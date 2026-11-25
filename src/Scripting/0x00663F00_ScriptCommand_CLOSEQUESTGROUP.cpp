@@ -12,11 +12,8 @@ public:
     void CompletePlotGroup(void* groupName, unsigned char postEvent);
 };
 
-class CClientExoApp {
-public:
-    Journal* GetJournal();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 
 

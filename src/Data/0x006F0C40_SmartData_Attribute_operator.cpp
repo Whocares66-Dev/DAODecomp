@@ -1,6 +1,6 @@
 #include "SmartData/Attribute.h"
 
-class TlkString {};
+#include "TlkString.h"
 
 #include <LocString.h>
 

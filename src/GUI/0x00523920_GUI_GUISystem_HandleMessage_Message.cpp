@@ -5,12 +5,10 @@ public:
     int unk0;
 };
 
-class GUISystem {
-public:
-    int pad0[0x120 / 4];
-    ScaleformManager* scaleformManager;
-    bool HandleMessage_Message(int message);
-};
+}
+#include "GUI/GUISystem.h"
+namespace GUI {
+
 
 }
 

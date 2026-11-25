@@ -3,10 +3,9 @@
 #include "CClientOptions.h"
 
 
-class Input {
-public:
-    static void ResetKeys();
-};
+namespace Input {
+void ResetKeys();
+}
 
 extern CClientOptions* g_ClientOptionsDefaults;
 

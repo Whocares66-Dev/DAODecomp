@@ -8,13 +8,9 @@ public:
     void SetGameMode(int mode, int a, int* b);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class SoundManager {
 public:
