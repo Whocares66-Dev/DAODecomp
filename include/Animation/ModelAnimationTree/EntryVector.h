@@ -1,16 +1,3 @@
 #pragma once
-
-#include <vector>
-#include "Animation/ModelAnimationTree/Entry.h"
-
-namespace Animation {
-namespace ModelAnimationTree {
-
-class EntryVector : public std::vector<Entry> {
-public:
-    EntryVector(unsigned int n);
-    Entry* Back();
-};
-
-}
-}
+// EntryVector is a nested class of Animation::ModelAnimationTree.
+#include "Animation/ModelAnimationTree.h"
