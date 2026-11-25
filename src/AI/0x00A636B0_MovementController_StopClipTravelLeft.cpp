@@ -26,10 +26,10 @@ float MovementController::StopClipTravelLeft()
             int id = anim->GetTransitionClipId(0);
             AnimClip* clip = 0;
             if (id != 0) {
-                clip = base->GetNodeById(id);
+                clip = (AnimClip*)base->GetNodeById(id);
             } else if (state == 3) {
-                clip = reinterpret_cast<AnimClip*>(base->transition);
-                timeMs = base->GetRootMotion()->clipTimeMs;
+                clip = base->rootMotion.clip;
+                timeMs = base->rootMotion.clipTimeMs;
             }
             if (clip != 0) {
                 __declspec(align(16)) Vector3 v(0.0f, 0.0f, 0.0f);

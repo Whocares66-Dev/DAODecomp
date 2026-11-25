@@ -89,7 +89,7 @@ void MovementAnimController::StopLeafClips()
     if (data.leafClipsRunning) {
         data.leafClipsRunning = false;
         const ECBase::ECDynArray<ECBase::ECString>* names = data.combat ? &s_leafNamesCombat : &s_leafNamesNonCombat;
-        data.animBase->StopLeafClipNames(names);
+        data.animBase->StopClipGroup((void*)names);
         data.appliedPlayRate = 0.0f;
     }
 }
@@ -103,7 +103,7 @@ void MovementAnimController::StartLeafClips(unsigned int offset)
     }
     data.leafClipsRunning = true;
     const ECBase::ECDynArray<ECBase::ECString>* names = data.combat ? &s_leafNamesCombat : &s_leafNamesNonCombat;
-    data.animBase->PlayLeafClipNames(names, 1.0f, (float)offset + data.leafStartOffset);
+    data.animBase->ForwardClipGroup40((void*)names, 1.0f, (float)offset + data.leafStartOffset);
     data.leafStartOffset = 0.0f;
     data.appliedPlayRate = 1.0f;
 }
@@ -307,9 +307,9 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
 void MovementAnimController::ClearTransition()
 {
     if (data.transitionClip != 0) {
-        TransitionState* t = data.animBase->transition;
+        AnimClip* t = data.animBase->rootMotion.clip;
         if (t != 0 && t->id == data.transitionClip) {
-            data.animBase->GetRootMotion()->Reset();
+            data.animBase->rootMotion.Reset();
         }
         data.animBase->SetWeightById(data.transitionClip, 0.0f, data.blend, 0);
         data.transitionClip = 0;
@@ -483,7 +483,7 @@ float MovementAnimController::ComputeRunLean(int dtMs, void* heading, float spee
             bool bit5 = ((flags >> 5) & 1) != 0;
             if (!bit4 && !bit5) {
                 result = data.lean->Update(dtMs, heading);
-                if (result == 0.0f && data.lean->leanValue != 0.0f) {
+                if (result == 0.0f && data.lean->lean != 0.0f) {
                     result = data.lean->Decay(dtMs);
                 }
             }
@@ -541,13 +541,13 @@ void MovementAnimController::EnterIdle()
     if (data.lean) {
         data.lean->Reset();
     }
-    if (data.animBase->unk13C == 0) {
+    if (data.animBase->currentAnimId == 0) {
         {
             WordString s1(L"");
             WordString s2(L"");
             data.animBase->SetCurrentAnimation(1, 1.0f, data.blend, 0.0f, &s2, &s1, true);
         }
-        data.animBase->unk140 = 1;
+        data.animBase->nextAnimId = 1;
     }
     data.animBase->SetWeight(currentTreeName, 0.0f, data.blend, 0);
     DeactivateWhenFaded();
@@ -558,7 +558,7 @@ void MovementAnimController::EnterIdle()
 float MovementAnimController::StopTriggerGuard()
 {
     float r = 0.0f;
-    AnimClip* node = data.animBase->GetNodeById(GetTransitionClipId(0));
+    AnimClip* node = (AnimClip*)data.animBase->GetNodeById(GetTransitionClipId(0));
     if (node != 0) {
         float sum = node->endTranslation.y * node->endTranslation.y + node->endTranslation.x * node->endTranslation.x + node->endTranslation.z * node->endTranslation.z;
         r = (float)((double)sqrtf(sum) * 0.25);
@@ -577,7 +577,7 @@ void MovementAnimController::EnterStop()
     if (clip != 0) {
         float rate = 1.0f;
         if (data.remainingDistance >= 0.0f) {
-            AnimClip* node = data.animBase->GetNodeById(clip);
+            AnimClip* node = (AnimClip*)data.animBase->GetNodeById(clip);
             if (node) {
                 __declspec(align(16)) Vector3 gob;
                 gob.x = 0.0f;
@@ -593,7 +593,7 @@ void MovementAnimController::EnterStop()
             }
         }
         PlayTransition(clip, 1.0f);
-        data.animBase->GetRootMotion()->translationScale = rate;
+        data.animBase->rootMotion.translationScale = rate;
         data.nextStopClip = 0;
         return;
     }
@@ -616,7 +616,7 @@ void MovementAnimController::EnterStart() {
             if (!(data.moveFlags & 1)) goto end;
             clip = SelectDirectionalStart(this, local_c, s_straightStartMaxDegrees, s_halfTurnStartMinDegrees);
         }
-        AnimClip* node = data.animBase->GetNodeById(clip);
+        AnimClip* node = (AnimClip*)data.animBase->GetNodeById(clip);
         if (node) {
             float length = sqrtf((node->endTranslation.y*node->endTranslation.y + node->endTranslation.x*node->endTranslation.x) + node->endTranslation.z*node->endTranslation.z);
             if (data.remainingDistance > 0.0f && data.remainingDistance < length)
@@ -648,7 +648,7 @@ void MovementAnimController::EnterTurnInPlace()
             }
             id = 0x3b;
         }
-        AnimClip* clip = data.animBase->GetNodeById(id);
+        AnimClip* clip = (AnimClip*)data.animBase->GetNodeById(id);
         if (clip) {
             int len = clip->GetLengthMs();
             float maxRate = data.combat ? 3.0f : 1.3f;
@@ -777,7 +777,7 @@ void MovementAnimController::UpdatePlayRate()
                 name = words->first + i;
             }
             AnimBase* __restrict ab = data.animBase;
-            ab->SetSpeed(name, ((volatile float&)rate), 0);
+            ab->SetSpeed((void*)name, ((volatile float&)rate), 0);
         }
     }
 }

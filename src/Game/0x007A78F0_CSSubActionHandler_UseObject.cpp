@@ -129,7 +129,7 @@ int CSSubActionHandler::UseObject(SubAction* subAction, CCObject* owner)
         return -3;
 
     CCObject* target = reinterpret_cast<CCObject*>(obj->vf18());
-    CCPlaceable* placeable = reinterpret_cast<CCPlaceable*>(target->vf24());
+    CCPlaceable* placeable = reinterpret_cast<CCPlaceable*>(target->AsPlaceable());
     if (reinterpret_cast<CCObject*>(obj->vf18())->ForScript_IsDead() == 1 &&
         (!placeable || placeable->IsInventoryEmpty()))
         return -3;
@@ -156,7 +156,7 @@ int CSSubActionHandler::UseObject(SubAction* subAction, CCObject* owner)
 
         if (actor->objectType == 6 && placeable->trapFlag == 1) {
             if (placeable->IsEventEnabled(0x10) == 1) {
-                CCCreature* creator = reinterpret_cast<CCCreature*>(actor->vf10());
+                CCCreature* creator = reinterpret_cast<CCCreature*>(actor->GetCreature());
                 event = new CScriptEvent;
                 event->type = 0x10;
                 event->creator = creator->CGameObject_data.Get();

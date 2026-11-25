@@ -41,7 +41,7 @@ void MovementController::SetDesiredFacing(float* dir)
         *(__m128*)&desiredFacing = *(__m128*)FUN_00451a30((Vector3*)&n, (const Vector3*)&v);
         float dot = DotPair(&facing, &facing);
         if (dot <= 1e-6f || Vector3::AngleBetween((const Vector3*)&desiredFacing, (const Vector3*)&facing) > g_minTurnAngleDegrees) {
-            if (state == 0 && (!visible || animationController->data.animBase->transition == 0)) {
+            if (state == 0 && (!visible || animationController->data.animBase->rootMotion.clip == 0)) {
                 SetState(4);
             }
         }

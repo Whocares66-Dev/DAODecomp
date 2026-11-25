@@ -38,12 +38,12 @@ int ScriptCommand::GETAPPEARANCETYPE(int, int)
         unsigned int t = p->objectType;
         if (t != 6) {
             if (t == 0xa) {
-                ObjY* y = (ObjY*)p->vf24();
+                ObjY* y = (ObjY*)p->AsPlaceable();
                 if (y != 0)
                     value = y->v;
             }
         } else {
-            ActorX* a = (ActorX*)p->vf10();
+            ActorX* a = (ActorX*)p->GetCreature();
             if (a != 0 && a->info != 0)
                 value = a->info->appearance;
         }

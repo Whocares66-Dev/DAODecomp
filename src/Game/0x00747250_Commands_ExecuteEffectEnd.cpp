@@ -28,7 +28,7 @@ void Commands::ExecuteEffectEnd(void* command, void* object)
     CCObject* obj = (CCObject*)object;
     if (obj != 0) {
         if (command != 0 && ((int*)command)[1] != 0) {
-            CCCreature* c = (CCCreature*)obj->vf10();
+            CCCreature* c = (CCCreature*)obj->GetCreature();
             if (c != 0) {
                 c->SetControllerInteractionCount(1);
                 EndManualPlacement(c);

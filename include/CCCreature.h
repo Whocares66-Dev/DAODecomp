@@ -102,7 +102,7 @@ public:
     bool HandleMessage(const SwitchWeaponSetNowMessage& message);
     bool HandleMessage(const UnequipItemMessage& message);
     virtual ~CCCreature();  // slot 0, 0x006BD4B0
-    virtual int vf10();
+    virtual CCCreature* GetCreature();
     virtual void* GetItemContainer();
     virtual void SaveToStruct(void* saveBlock);
     virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);

@@ -24,7 +24,7 @@ public:
 };
 class CCCreature : public CCObject {
 public:
-    virtual int vf10();
+    virtual CCCreature* GetCreature();
     int AnimationStepLength(unsigned int animId);
     __forceinline void MeasureStep(unsigned int animId, int& total);
     int GetDeathblowAttackAnimationId();
@@ -66,7 +66,7 @@ __forceinline void CCCreature::MeasureStep(unsigned int animId, int& total)
     else if (stepKind == 1)
     {
         total = animBase->GetNodeLengthById(animId);
-        self = (CCCreature*)vf10();
+        self = (CCCreature*)GetCreature();
         if (self != 0)
         {
             id = self->GetDeathblowAttackAnimationId();
@@ -77,7 +77,7 @@ __forceinline void CCCreature::MeasureStep(unsigned int animId, int& total)
     else
     {
         total = animBase->GetNodeLengthById(animId);
-        self = (CCCreature*)vf10();
+        self = (CCCreature*)GetCreature();
         if (self != 0)
         {
             id = self->GetKillerDeathAnimation();
