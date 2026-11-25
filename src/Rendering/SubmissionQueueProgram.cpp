@@ -204,7 +204,7 @@ void Renderer::SubmissionQueueProgram::MakeDefault()
     SubmissionGroup* group = AddGroup();
     SubmissionStage* stage = group->AddClass();
     void* directive = CreateAffinityDirective(0, (void*)0);
-    stage->AddAffinityDirective(directive);
+    stage->AddAffinityDirective((AffinityDirective*)directive);
 }
 
 // From src/Rendering/0x0046CE90_Renderer_SubmissionQueueProgram_LoadXml.cpp
