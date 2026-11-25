@@ -2,6 +2,7 @@
 // GFxExporterInfo: the SDK class as the game has it (loader layer, SR4).
 #include "GFxState.h"
 #include "GFxLoaderForward.h"
+#include "gfx/GFxResource.h"
 
 struct GFxExporterInfo
 {

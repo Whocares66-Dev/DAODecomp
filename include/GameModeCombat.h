@@ -6,9 +6,9 @@
 
 class GameModeCombat : public GameModeExplore {
 public:
-    virtual void* GetClassInfo();  // override slot 0, 0x0076E7F0
+    virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0076E7F0 (same type as GameModeExplore slot 0)
     virtual void* Clone();  // override slot 1, 0x0076E8A0
-    virtual void RegisterClass();  // override slot 2, 0x0076E830
+    virtual int RegisterClass();  // override slot 2, 0x0076E830 (same type as GameModeExplore slot 2)
     virtual void RegisterMessageHandlers();  // override slot 3, 0x005BDCF0
     virtual ~GameModeCombat();  // override slot 4, 0x0076E880
     virtual void Enter();  // override slot 6, 0x0076E5B0
