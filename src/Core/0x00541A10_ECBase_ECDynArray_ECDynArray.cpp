@@ -1,3 +1,4 @@
+#include <vector>
 struct Elem12A {
     int a;
     float b;
@@ -10,12 +11,7 @@ struct Guard {
     ~Guard();
 };
 
-namespace std {
-template<class T> class vector {
-public:
-    void resize(unsigned int n, T v);
-};
-}
+
 
 namespace ECBase {
 class ECDynArray {

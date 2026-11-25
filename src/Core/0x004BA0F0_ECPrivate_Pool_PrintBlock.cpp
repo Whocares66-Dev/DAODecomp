@@ -1,3 +1,4 @@
+#include "ECPrivate/Block.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
@@ -7,9 +8,6 @@ namespace ECPrivate {
 void LogPrintf(const wchar_t* fmt, ...);
 extern const char DAT_00AEC7B4[];
 
-struct Block {
-    unsigned int GetFooterTag(void* block);
-};
 
 class Pool {
 public:
