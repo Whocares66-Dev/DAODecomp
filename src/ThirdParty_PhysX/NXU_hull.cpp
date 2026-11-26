@@ -1871,6 +1871,7 @@ ConvexH *ConvexHMakeCube(const REAL3 &bmin, const REAL3 &bmax) {
 	convex->facets[5] = Plane(REAL3(0,0,1), -bmax.z);
 	return convex;
 }
+// FUNCTION: 0x008DB5F0
 ConvexH *ConvexHCrop(ConvexH &convex,const Plane &slice)
 {
 	int i;

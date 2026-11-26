@@ -166,7 +166,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  int unk384;
  int unk388;
  std::wstring eventScriptName;
- struct { std::set<unsigned int> tree; } disabledEvents;
+ struct DisabledEventsSet { std::set<unsigned int> tree; } disabledEvents;
  std::vector<EventListenerEntry*> eventListeners;
  CScriptEvent* currentEvent;
  CScriptEvent* redirectedEvent;
@@ -202,7 +202,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> minimapRight;
  SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> minimapWidth;
  SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> minimapHeight;
- struct { Multithreading::SynchSafePointer<Resource> pointer; } field56c;
+ struct Field56CHolder { Multithreading::SynchSafePointer<Resource> pointer; } field56c;
  float minimapScale;
  float mapPixelsX;
  float mapPixelsY;
