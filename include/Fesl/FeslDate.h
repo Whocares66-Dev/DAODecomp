@@ -13,10 +13,11 @@ public:
     virtual ~FeslDate();                                 // slot 0, 0x0041CF00 (scalar deleting: stores the vftable, then operator delete when bit 0 of the flag)
     virtual int Parse(const char* text);                 // slot 1, 0x0041D820 (ret 4): sscanf of the text, then the same range checks as SetDate; 0 on success
     virtual void SetToNow();                             // slot 2, 0x0041D8C0: _time64/_localtime64 into the three fields
-    virtual int Format(char* buffer, unsigned int size); // slot 3, 0x0041D920 (ret 8): _snprintf of the month, day and year
+    virtual int ToString(char* buffer, unsigned int size); // slot 3, 0x0041D920 (ret 8): _snprintf of the month, day and year
     virtual bool IsEqual(const FeslDate* other);         // slot 4, 0x00422B60 (ret 4): a comparison through 0x0041DD20 == 0
     virtual bool IsLess(const FeslDate* other);          // slot 5, 0x00422B80 (ret 4): the comparison < 0
     virtual bool IsGreater(const FeslDate* other);       // slot 6, 0x00422BA0 (ret 4): the comparison > 0
+    const char* FUN_0041D730(const int* month);          // 0x0041D730: month number -> 3-letter abbreviation
     int SetDate(int month, int day, int year);           // 0x0041D7E0 (ret 0xC): month 1..12 and year >= 1900 or an error code (-2 / -4)
     FeslDate& operator=(const FeslDate& other);          // 0x0041D9A0 (ret 4): copies the three fields, not the vftable
 

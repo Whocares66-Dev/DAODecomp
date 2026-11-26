@@ -8,6 +8,16 @@
 #include <vector>
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "CResGFF.h"
+#include "Gff4/BlockRef.h"
+#include <windows.h>
+
+// The exe calls the getter 0x00A53690 (folded with other classes' +0x34 getters); defined here so the compiler
+// knows it keeps ecx, as the exe's caller assumes.
+int CGameEffect::GetAnimation() { return animation; }
+
+namespace Gff4 {
+}
 
 extern CRules* g_rules;
 
@@ -29,6 +39,7 @@ public:
 
 
 // From src/Game/0x00424030_CGameEffect_SetInvalidWord.cpp
+
 // FUNCTION: 0x00424030
 void CGameEffect::SetInvalidWord(int param_1)
 {
@@ -207,4 +218,123 @@ unsigned int __cdecl CGameEffect::DefineSaveStruct(void* templateSet)
     t.AddFieldInline(0x40f0, r | 0x40000000);
     r = ((Gff4::RootedFile*)templateSet)->AddTemplate(&t);
     return r;
+}
+
+// From src/Game/0x00A656F0_CGameEffect_ReadFromSave.cpp
+// FUNCTION: 0x00A656F0
+void CGameEffect::ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4::BlockRef* blockRef)
+{
+    Gff4::BlockRef* block = blockRef;
+    Gff4::BlockRef v1;
+    Gff4::BlockRef v2;
+    if (*(int*)block != 0) {
+        v1.block = 0; v1.unk4 = 0; v1.offset = 0;
+        v2.block = 0; v2.unk4 = 0; v2.offset = 0;
+        blockRef = 0;
+        this->id = block->GetRawDword(0x40e5, (unsigned int*)&blockRef);
+        blockRef = (Gff4::BlockRef*)this->effectType;
+        this->effectType = block->GetRawDword(0x40e6, (unsigned int*)&blockRef);
+        blockRef = (Gff4::BlockRef*)this->durationType;
+        this->durationType = block->GetRawDword(0x40e7, (unsigned int*)&blockRef);
+        blockRef = (Gff4::BlockRef*)this->duration;
+        this->duration = block->GetRawDword(0x40e8, (unsigned int*)&blockRef);
+        blockRef = (Gff4::BlockRef*)this->elapsed;
+        this->elapsed = block->GetRawDword(0x40ea, (unsigned int*)&blockRef);
+        blockRef = (Gff4::BlockRef*)((Stub*)this)->GetDword_0x34();
+        this->animation = block->GetRawDword(0x40eb, (unsigned int*)&blockRef);
+        blockRef = (Gff4::BlockRef*)this->GetAnimationPriority();
+        this->animationPriority = block->GetRawDword(0x40ec, (unsigned int*)&blockRef);
+        blockRef = (Gff4::BlockRef*)this->creatorId;
+        this->SetCreator(block->GetRawDword(0x40ed, (unsigned int*)&blockRef));
+        blockRef = (Gff4::BlockRef*)this->abilityId;
+        this->abilityId = block->GetRawDword(0x40ee, (unsigned int*)&blockRef);
+        if (block->HasField(0x40f1)) {
+            blockRef = (Gff4::BlockRef*)this->aoeObjectId;
+            this->aoeObjectId = block->GetRawDword(0x40f1, (unsigned int*)&blockRef);
+        }
+        if (!block->IsFieldUnset(0x40f3)) {
+            blockRef = (Gff4::BlockRef*)((Stub*)this)->GetDword_0x3C();
+            this->flags = block->GetRawDword(0x40f3, (unsigned int*)&blockRef);
+        }
+        v1 = block->GetStructField(0x4100);
+        if (block->HasField(0x40f0)) {
+            v2 = block->GetStructField(0x40f0);
+            engineParams.ReadFromSave(resGff, parentStruct, &v2);
+        }
+    }
+    else {
+        v1.block = 0; v1.unk4 = 0; v1.offset = 0;
+        v2.block = 0; v2.unk4 = 0; v2.offset = 0;
+        this->id = resGff->ReadFieldDWORD((void*)parentStruct, "Id", (int*)&blockRef, 0);
+        this->effectType = resGff->ReadFieldWORD((unsigned int*)parentStruct, "Type", (int*)&blockRef, 0);
+        this->durationType = resGff->ReadFieldBYTE((unsigned int*)parentStruct, "DurationType", (int*)&blockRef, 0);
+        this->duration = resGff->ReadFieldDWORD((void*)parentStruct, "Duration", (int*)&blockRef, 0);
+        this->elapsed = resGff->ReadFieldDWORD((void*)parentStruct, "Time", (int*)&blockRef, 0);
+        this->SetCreator(resGff->ReadFieldDWORD((void*)parentStruct, "CreatorId", (int*)&blockRef, 0));
+        this->abilityId = resGff->ReadFieldDWORD((void*)parentStruct, "AbilityId", (int*)&blockRef, 0);
+    }
+    CDataArrays::ReadFromSave(resGff, parentStruct, &v1);
+}
+
+// From src/Game/0x00A65380_CGameEffect_GetAnimationPriority.cpp
+// FUNCTION: 0x00A65380
+int CGameEffect::GetAnimationPriority()
+{
+    if (durationType == 6)
+        return 999;
+    if (GetAnimation() == 0 && effectType >= 12)
+        return 0;
+    return animationPriority;
+}
+
+// From src/Game/0x00A65490_CGameEffect_WriteToSave.cpp
+// FUNCTION: 0x00A65490
+void CGameEffect::WriteToSave(void* resGff, unsigned int parentStruct, void* blockRef)
+{
+    Gff4::BlockRef* this_00 = (Gff4::BlockRef*)blockRef;
+    Gff4::BlockRef a;
+    Gff4::BlockRef b;
+
+    void* ps = (void*)parentStruct;
+
+    if ((*(int*)blockRef != 0) ? (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, true) : (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, false)) {
+        blockRef = (void*)(unsigned int)id;
+        this_00->SetInt32(0x40e5, &blockRef);
+        blockRef = (void*)(unsigned int)effectType;
+        this_00->SetInt32(0x40e6, &blockRef);
+        blockRef = (void*)(unsigned int)durationType;
+        this_00->SetInt32(0x40e7, &blockRef);
+        blockRef = (void*)(unsigned int)duration;
+        this_00->SetInt32(0x40e8, &blockRef);
+        blockRef = (void*)(unsigned int)elapsed;
+        this_00->SetInt32(0x40ea, &blockRef);
+        blockRef = (void*)(unsigned int)((Stub*)this)->GetDword_0x34();
+        this_00->SetInt32(0x40eb, &blockRef);
+        blockRef = (void*)(unsigned int)GetAnimationPriority();
+        this_00->SetInt32(0x40ec, &blockRef);
+        blockRef = (void*)(unsigned int)creatorId;
+        this_00->SetUInt32(0x40ed, &blockRef);
+        blockRef = (void*)(unsigned int)abilityId;
+        this_00->SetInt32(0x40ee, &blockRef);
+        if (this_00->HasField(0x40f1)) {
+            blockRef = (void*)(unsigned int)aoeObjectId;
+            this_00->SetInt32(0x40f1, &blockRef);
+        }
+        if (this_00->HasField(0x40f3)) {
+            blockRef = (void*)(unsigned int)((Stub*)this)->GetDword_0x3C();
+            this_00->SetInt32(0x40f3, &blockRef);
+        }
+        a = this_00->GetStructField(0x4100);
+        b = this_00->GetStructField(0x40f0);
+    } else {
+        ((CResGFF*)resGff)->WriteFieldDWORD(ps, id, "Id");
+        ((CResGFF*)resGff)->WriteFieldWORD(ps, (unsigned short)effectType, "Type");
+        ((CResGFF*)resGff)->WriteFieldBYTE(ps, (unsigned char)durationType, "DurationType");
+        ((CResGFF*)resGff)->WriteFieldDWORD(ps, duration, "Duration");
+        ((CResGFF*)resGff)->WriteFieldDWORD(ps, elapsed, "Time");
+        ((CResGFF*)resGff)->WriteFieldDWORD(ps, creatorId, "CreatorId");
+        ((CResGFF*)resGff)->WriteFieldDWORD(ps, abilityId, "AbilityId");
+    }
+    ((CDataArrays*)this)->WriteToSave(resGff, parentStruct, &a);
+    engineParams.WriteToSave(resGff, parentStruct, &b);
 }

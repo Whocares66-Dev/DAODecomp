@@ -16,6 +16,31 @@
 #include "SmartData/TokenManager.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
+#include "SoundManager.h"
+#include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphicsInternal.h"
+
+class GraphicsSub {
+public:
+    virtual void s0();
+    virtual void s1();
+    virtual void s2();
+    virtual void s3();
+    virtual void Apply(bool on);
+};
+
+extern Eclipse::IGraphicsInternal* g_graphics;
+
+
+struct AudioBlock {
+    unsigned char a;
+    unsigned char b;
+    unsigned char c;
+    unsigned char pad;
+    float gamma;
+    float f2;
+    float f3;
+};
 
 extern CClientOptions* g_ClientOptionsSaved;
 extern CClientOptions* g_ClientOptionsDefaults;
@@ -63,6 +88,7 @@ struct NarrowTemp : ECBase::ECString {
 }
 
 // From src/App/0x005DD660_CClientOptions_CompareResolutions.cpp
+
 // FUNCTION: 0x005DD660
 bool __cdecl CClientOptions::CompareResolutions(void* a, void* b)
 {
@@ -335,4 +361,27 @@ void __cdecl CClientOptions::CreateGlobals(void)
         g_ClientOptions->attr118.Set(EclipseGame::Get()->GetLocaleOverride());
     }
     g_ClientOptions->CopyToSaved(false);
+}
+
+// From src/App/0x005DDA30_CClientOptions_ApplyAudioOptions.cpp
+// FUNCTION: 0x005DDA30
+void CClientOptions::ApplyAudioOptions()
+{
+    AudioBlock blk;
+    blk.gamma = ((Stub*)((char*)this + 0x390))->GetFloat_0xC();
+    unsigned char a = ((Stub*)((char*)this + 0x3A0))->GetByte_0xC();
+    blk.a = a;
+    blk.f3 = ((Stub*)((char*)this + 0x3B0))->GetFloat_0xC();
+    blk.c = ((Stub*)((char*)this + 0x3C0))->GetByte_0xC();
+    blk.f2 = ((Stub*)((char*)this + 0x3E0))->GetFloat_0xC();
+    blk.b = ((Stub*)((char*)this + 0x3F0))->GetByte_0xC();
+    bool enabled = true;
+    float zero = 0.0f;
+    if (a != 0 || blk.gamma <= zero) {
+        enabled = false;
+    }
+    if (g_graphics->GetMoviePlayer() != 0) {
+        ((GraphicsSub*)g_graphics->GetMoviePlayer())->Apply(enabled);
+    }
+    ((SoundManager*)SoundManager::Get())->ApplyVolumeOptions((const SoundOptions *)(&blk));
 }

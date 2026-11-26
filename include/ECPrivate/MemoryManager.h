@@ -1,47 +1,75 @@
 #pragma once
 #include "Multithreading/Mutex.h"
 
-namespace Multithreading {
-
-}
-
 namespace ECPrivate {
 class Pool {
 public:
     Pool();
-    ~Pool();
-    int pad[0x120 / 4];
-};
-}
+    virtual ~Pool();
+    virtual bool FormatArena();
+    virtual void Reset();
+    virtual void WalkBlocks();
+    virtual void* Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
+    virtual void* Reallocate(void* ptr, unsigned int newSize);
+    virtual void Free(void* ptr);
+    virtual void* TakeFreeBlock(int size);
+    virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);
+    virtual void AddFreeBlock(void* block);
+    virtual void RemoveFreeBlock(void* block);
+    virtual unsigned int GetLargestFreeBlock();
+    virtual float GetFragmentation();
+    virtual unsigned int GetUsedBytes();
+    virtual unsigned int GetFreeBytes();
+    virtual bool ContainsAddress(void* ptr);
+    virtual void vf40();
+    virtual void AccumulateUsedByTag(unsigned int* totals);
+    virtual bool SetSubPoolGranule(unsigned int size);
+    virtual int CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, void* name);
+    virtual void DestroySubPool(unsigned int id);
+    unsigned int freeLists[20];
+    wchar_t name[64];
+    int id;
+    void* arena;
+    void* firstBlock;
+    unsigned int arenaSize;
+    unsigned int usableSize;
+    unsigned int alignShift;
+    unsigned int granule;
+    int unkF0;
+    unsigned int unkF4;
+    int unkF8;
+    unsigned char unkFC;
+    unsigned char unkFD;
+    char pad1[2];
+    Multithreading::Mutex mutex;
 
-namespace ECPrivate {
-class StringPool {
+    bool Initialize(int id, const wchar_t* name, void* a, unsigned int size, unsigned int c, unsigned int d);
+};
+
+class StringPool : public Pool {
 public:
     StringPool();
     ~StringPool();
-    int pad[0x130 / 4];
+    int unk120[4];
 };
-}
 
-namespace ECPrivate {
-class BlockPool {
+class BlockPool : public Pool {
 public:
     BlockPool();
     ~BlockPool();
-    int pad[0x128 / 4];
+    int subPoolCount;
+    Pool* subPools;
 };
-}
 
-namespace ECPrivate {
 class MemoryManager {
 public:
     MemoryManager();
-    Multithreading::Mutex mutex;  // +0x0 own, 1 files [width from tsv]
-    ECPrivate::Pool pool;  // +0x20 own, 1 files [width from tsv]
-    ECPrivate::StringPool stringPool;  // +0x140 own, 1 files [width from tsv]
-    ECPrivate::BlockPool blockPoolA;  // +0x270 own, 1 files [width from tsv]
-    ECPrivate::BlockPool blockPoolB;  // +0x398 own, 1 files [width from tsv]
-    int poolSlots[4];  // +0x4C0 own, 1 files; also: ECPrivate::Pool*[4] poolSlots (structs.csv, 1 files)
-    unsigned currentPoolIndex;  // +0x4D0 own, 1 files [width from tsv]; also: uint32_t currentPoolIndex (structs.csv, 1 files)
+    Multithreading::Mutex mutex;  // +0x0
+    ECPrivate::Pool pool;  // +0x20
+    ECPrivate::StringPool stringPool;  // +0x140
+    ECPrivate::BlockPool blockPoolA;  // +0x270
+    ECPrivate::BlockPool blockPoolB;  // +0x398
+    ECPrivate::Pool* poolSlots[4];  // +0x4C0
+    unsigned currentPoolIndex;  // +0x4D0
 };
 }

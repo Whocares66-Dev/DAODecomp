@@ -7,6 +7,12 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+
+extern int DAT_00C3139C;
+extern int DAT_00BF64F0;
+extern Messages::ClassInfo DAT_00BF64EC;
+extern int DAT_00BF0440;
 
 // GuiMovie has no header yet: the two members this calls.
 class GuiMovie {
@@ -27,6 +33,7 @@ unsigned int StopMovieMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 // From src/GUI/0x00510930_GUI_ScaleformManager_MapKeyCode.cpp
+
 // FUNCTION: 0x00510930
 int GUI::ScaleformManager::MapKeyCode(int key) {
     static int s_keyMap[30];
@@ -200,4 +207,14 @@ void GUI::ScaleformManager::RegisterHandler_StopMovieMessage()
         (unsigned int*)StaticClassInfo(),
         reinterpret_cast<unsigned int*>(&StopMovieMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00517BF0_GUI_ScaleformManager_GetClassInfo.cpp
+// FUNCTION: 0x00517BF0
+Messages::ClassInfo* GUI::ScaleformManager::GetClassInfo() {
+    if ((DAT_00C3139C & 1) == 0) {
+        DAT_00C3139C = DAT_00C3139C | 1;
+        DAT_00BF64F0 = (int)&DAT_00BF0440;
+    }
+    return &DAT_00BF64EC;
 }

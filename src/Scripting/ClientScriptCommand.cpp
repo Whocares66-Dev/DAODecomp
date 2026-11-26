@@ -15,17 +15,12 @@
 #include "CCCreature.h"
 #include "CCObject.h"
 #include "GameMode.h"
-#define throw(...)
-#undef throw
-#pragma inline_depth(0)
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 #include "Equipment.h"
 #include "SmartData/Attribute.h"
 #include "C2DASource.h"
-#define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
 #include "CRules.h"
-#undef LoadEnvironmentTables
 #include <CCPlaceable.h>
 #include "CCParty.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
@@ -38,6 +33,152 @@
 #include "ECBase/ECDynArray.h"
 #include "GameModeController.h"
 #include "GdaStore.h"
+#include "CResRef.h"
+#include "ResRef.h"  // verified class header (tools/adopt.py)
+
+namespace Console {
+class Console {
+public:
+    virtual void vslot00();
+    virtual void vslot04();
+    virtual void vslot08();
+    virtual void vslot0C();
+    virtual ECBase::ECString* Convert(const ECBase::ECString& s, int flag);
+    static Console* Get();
+};
+}
+
+namespace SmartData {
+class TokenObject {
+public:
+    virtual void vslot00();
+    virtual void vslot04();
+    virtual void vslot08();
+    virtual void vslot0C();
+    virtual void vslot10();
+    virtual void vslot14();
+    virtual void vslot18();
+    virtual void vslot1C();
+    virtual void vslot20();
+    virtual void vslot24();
+    virtual void vslot28();
+    virtual void vslot2C();
+    virtual ECBase::ECString GetString();
+};
+
+class TokenManager {
+public:
+    void* Find(ECBase::ECString* name, int extra);
+    static TokenManager* Get();
+};
+}
+
+
+
+__forceinline ECBase::ECString* AsString(const ECBase::ECString& s)
+{
+    return (ECBase::ECString*)&s;
+}
+
+#pragma pack(push, 1)
+struct Blob65 {
+    int w0, w1, w2, w3, w4, w5, w6, w7;
+    int w8, w9, w10, w11, w12, w13, w14, w15;
+    char c;
+};
+
+struct LowerPair {
+    unsigned short unk0;
+    Blob65 src;
+    Blob65 out;
+};
+
+
+class CCArea {
+public:
+    char pad0[0x80];
+    Blob65 res;
+};
+#pragma pack(pop)
+
+class TacticSub {
+public:
+    virtual void vslot00();
+    virtual void vslot04();
+    virtual void vslot08();
+    virtual void vslot0C();
+    virtual void vslot10();
+    virtual void vslot14();
+    virtual void vslot18();
+    virtual void vslot1C();
+    virtual void vslot20();
+    virtual void vslot24();
+    virtual void vslot28();
+    virtual void vslot2C();
+    virtual void vslot30();
+    virtual void vslot34();
+    virtual void vslot38();
+    virtual void vslot3C();
+    virtual void vslot40();
+    virtual void vslot44();
+    virtual void vslot48();
+    virtual void vslot4C();
+    virtual void vslot50();
+    virtual void SetState(int on);
+private:
+    int unk04[3];
+};
+
+class TacticFlag {
+public:
+    virtual void vslot00();
+    virtual void vslot04();
+    virtual void vslot08();
+    virtual void vslot0C();
+    virtual void vslot10();
+    virtual void vslot14();
+    virtual void vslot18();
+    virtual void vslot1C();
+    virtual void vslot20();
+    virtual void vslot24();
+    virtual void vslot28();
+    virtual void vslot2C();
+    virtual void vslot30();
+    virtual void vslot34();
+    virtual void vslot38();
+    virtual void vslot3C();
+    virtual void vslot40();
+    virtual void vslot44();
+    virtual void vslot48();
+    virtual void vslot4C();
+    virtual void vslot50();
+    virtual void SetState(bool on);
+private:
+    int unk04[3];
+};
+
+class PartyTacticEntry {
+public:
+    char pad0[0x58];
+    TacticFlag s58;
+    TacticSub s68;
+    char pad1[0x10];
+    TacticSub s88;
+    char pad2[0x10];
+    TacticSub sa8;
+    TacticSub sb8;
+};
+
+class PartyTactics {
+public:
+    static void* __cdecl EntryOf(int id, int index);
+};
+
+#define throw(...)
+#undef throw
+#pragma inline_depth(0)
+#define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
+#undef LoadEnvironmentTables
 
 int _ftol2_sse();
 
@@ -160,6 +301,7 @@ class CClientItem;
 
 
 // From src/Scripting/0x006D2950_ClientScriptCommand_UNEQUIPITEM.cpp
+
 // FUNCTION: 0x006D2950
 int ClientScriptCommand::UNEQUIPITEM(int commandId, int parameterCount)
 {
@@ -1402,4 +1544,98 @@ int ClientScriptCommand::GETCREATUREPROPERTY(int commandId, int argumentCount)
         return r;
     r = g_VirtualMachine->StackPushFloat(value);
     return r != 0 ? 0 : -0x27e;
+}
+
+// From src/Scripting/0x006D2830_ClientScriptCommand_CONSOLECOMMAND.cpp
+// FUNCTION: 0x006D2830
+int ClientScriptCommand::CONSOLECOMMAND(int commandId, int parameterCount)
+{
+    ECBase::ECString popped;
+    ECBase::ECString result;
+    if (g_VirtualMachine->StackPopString(&popped) == 0)
+        return -0x27f;
+    Console::Console* console = Console::Console::Get();
+    result = *console->Convert(popped, 0);
+    if (g_VirtualMachine->StackPushString(&result) == 0)
+        return -0x27e;
+    return 0;
+}
+
+// From src/Scripting/0x006D4560_ClientScriptCommand_GETINTTOKEN.cpp
+// FUNCTION: 0x006D4560
+int ClientScriptCommand::GETINTTOKEN(int commandId, int argumentCount)
+{
+    ECBase::ECString name;
+    int result = -1;
+    if (g_VirtualMachine->StackPopString(&name) == 0)
+        return -0x27f;
+    SmartData::TokenObject* found = (SmartData::TokenObject*)SmartData::TokenManager::Get()->Find(&name, 0);
+    if (found != 0) {
+        result = AsString(found->GetString())->WideToLongSigned();
+    }
+    if (g_VirtualMachine->StackPushInteger(result) == 0)
+        return -0x27e;
+    return 0;
+}
+
+// From src/Scripting/0x006D4E00_ClientScriptCommand_GETAREANAME.cpp
+// FUNCTION: 0x006D4E00
+int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
+{
+    LowerPair p;
+    ECBase::ECString result;
+    CCObject* obj = (CCObject*)g_clientExoApp->GetControlledCreature();
+    if (obj != 0) {
+        CCArea* area = obj->Area();
+        if (area != 0) {
+            char refBuf[0x41];
+            ResRef* ref = (ResRef*)refBuf;
+            ref->ResRef::ResRef();
+            p.src = area->res;
+            ((CResRef*)ref)->CopyLowered((CResRef*)&p.out, (const CResRef*)&p.src);
+            char* text = ref->ToCString();
+            result = text;
+        }
+        if (g_VirtualMachine->StackPushString(&result) == 0)
+            return -0x27e;
+    }
+    return 0;
+}
+
+// From src/Scripting/0x006D7CB0_ClientScriptCommand_SETTACTICENTRY.cpp
+// FUNCTION: 0x006D7CB0
+int ClientScriptCommand::SETTACTICENTRY(int commandId, int argumentCount)
+{
+    int idx;
+    int obj;
+    int b;
+    int c;
+    int d;
+    int e;
+    int f;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&idx) == 0)
+        return -0x27f;
+    idx = idx - 1;
+    if (g_VirtualMachine->StackPopInteger(&b) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&c) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&d) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&e) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&f) == 0)
+        return -0x27f;
+    PartyTacticEntry* p = (PartyTacticEntry*)PartyTactics::EntryOf(obj, idx);
+    if (p != 0) {
+        p->s58.SetState(b != 0);
+
+        p->s68.SetState(c);
+        p->s88.SetState(d);
+        p->sa8.SetState(e);
+        p->sb8.SetState(f);
+    }
+    return 0;
 }
