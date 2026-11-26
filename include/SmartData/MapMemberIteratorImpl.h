@@ -3,13 +3,7 @@
 #include <xutility>
 #include "SmartData/MemberIteratorImpl.h"
 #include "ECBase/ECHashMap.h"
-
-namespace ECBase {
-template<class T> class ECList {
-public:
-    void Advance(int* pos);
-};
-}
+#include "ECBase/ECList.h"
 
 namespace SmartData {
 class IAttribute;

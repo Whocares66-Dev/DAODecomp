@@ -1,7 +1,26 @@
 #pragma once
+#include <stddef.h>
 #include <wchar.h>
 #include <hash_map>
-namespace Graphics { class MaterialObject; class MaterialObjectBuilderXML2 { public: MaterialObjectBuilderXML2(void*, void*); virtual ~MaterialObjectBuilderXML2(); virtual void StartElement(const wchar_t*, const wchar_t**); virtual void unk8(const wchar_t*); int pad[7]; }; }
+#include "Graphics/MaterialObjectBuilderXML2.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
-namespace GraphicsStructures { class MaterialObjectInstancePropertiesBuilder : public XMLParser3000::XMLNodeBuilder { public: MaterialObjectInstancePropertiesBuilder(void*); virtual ~MaterialObjectInstancePropertiesBuilder(); virtual void ReadAttributes(void*); virtual void* StartChildElement(const wchar_t*, void*); virtual bool EndChildElement(const wchar_t*, void*, bool*); virtual void EndElement(const wchar_t*); int pad[4]; Graphics::MaterialObjectBuilderXML2 builder; char tail[208]; }; }
 
+namespace GraphicsStructures {
+
+class MaterialObjectInstancePropertiesBuilder : public XMLParser3000::XMLNodeBuilder {
+public:
+    MaterialObjectInstancePropertiesBuilder(void* makeMaterialObject);              // 0x00587C30
+    virtual ~MaterialObjectInstancePropertiesBuilder();                             // 0x00587E30
+    virtual void ReadAttributes(void* attributeMap);                                // 0x00587CD0
+    virtual void* StartChildElement(const wchar_t* name, void* attributeMap);       // 0x005882D0
+    virtual bool EndChildElement(const wchar_t*, void*, bool*);
+    virtual void EndElement(const wchar_t* name);                                   // 0x00587CF0
+
+    int pad[4];                                                                     // +0x10
+    Graphics::MaterialObjectBuilderXML2 builder;                                    // +0x20 (size 0xF0)
+};
+
+typedef char MaterialObjectInstancePropertiesBuilder_off_builder[offsetof(MaterialObjectInstancePropertiesBuilder, builder) == 0x20 ? 1 : -1];
+typedef char MaterialObjectInstancePropertiesBuilder_size[sizeof(MaterialObjectInstancePropertiesBuilder) == 0x110 ? 1 : -1];
+
+}

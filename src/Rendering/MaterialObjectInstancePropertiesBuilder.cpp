@@ -48,7 +48,7 @@ static __forceinline void* MakeMaterial(void* p) {
 }
 // From src/Rendering/0x00587C30_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_MaterialObjectInstanc.cpp
 // FUNCTION: 0x00587C30
-GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInstancePropertiesBuilder(void* makeMaterialObject) : builder(0, (void*)(pad[0] = (int)MakeMaterial(makeMaterialObject)))
+GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInstancePropertiesBuilder(void* makeMaterialObject) : builder((void*)0, (void*)(pad[0] = (int)MakeMaterial(makeMaterialObject)))
 {
 
 }
@@ -66,10 +66,10 @@ void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndElement(con
 {
     if (pad[0] != 0) {
         if (_wcsicmp(name, L"MaterialObjectParameters") == 0) {
-            builder.unk8(L"MaterialObject");
+            builder.EndElement((unsigned short*)L"MaterialObject");
             return;
         }
-        builder.unk8(name);
+        builder.EndElement((unsigned short*)name);
     }
 }
 
@@ -102,7 +102,7 @@ void* GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildEle
                 output += 2;
             } while (state.more);
         }
-        builder.StartElement(name, list);
+        builder.StartElement((unsigned short*)name, (unsigned short**)list);
         delete[] list;
     }
     return this;

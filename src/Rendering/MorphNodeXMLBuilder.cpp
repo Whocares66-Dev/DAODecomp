@@ -1,25 +1,27 @@
-#include "../../include/GraphicsStructures/MorphNodeXMLBuilder.h"
-#include "../../include/GraphicsStructures/StreamDataXMLBuilder.h"
+#include "GraphicsStructures/MorphNodeXMLBuilder.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
 
-namespace std {
-template<> vector<void*>::vector(size_type);
-template<> void vector<void*>::_Tidy() throw();
-template<> void vector<unsigned>::push_back(const unsigned&);
-template<> basic_string<wchar_t>::basic_string();
-template<> basic_string<wchar_t>::~basic_string();
-template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
-}
+template<> ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder*>::ECDynArray(unsigned int);
+template<> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder*>::~ECDynArray() {}
+template<> void std::vector<GraphicsStructures::StreamDataXMLBuilder*>::_Tidy() throw();
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
 
-extern "C" int __cdecl _wcsicmp(const wchar_t*,const wchar_t*);
+extern "C" int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
 extern GraphicsStructures::StreamDataXMLBuilder* DAT_00c32358;
 extern std::wstring g_morphNameAttribute;
- 
-template<class T> __forceinline T* ECBase::ECDynArray<T>::Lookup(unsigned int i) { if(i<size()) return &(*this)[i]; return (T*)&DAT_00c32358; }
+
+static __forceinline GraphicsStructures::StreamDataXMLBuilder** LookupStream(
+    ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder*>& arr, unsigned int i)
+{
+    if (i < arr.InlineSize()) return &arr.CheckedAt(i);
+    return &DAT_00c32358;
+}
+
 // From src/Rendering/0x00588410_GraphicsStructures_MorphNodeXMLBuilder_MorphNodeXMLBuilder.cpp
 // FUNCTION: 0x00588410
 GraphicsStructures::MorphNodeXMLBuilder::~MorphNodeXMLBuilder()
 {
-    reinterpret_cast<ECBase::ECDynArray<void*>&>(list).DeleteAll(false);
+    reinterpret_cast<ECBase::ECDynArray<void*>&>(list).DestroyAll(false);
 }
 
 // From src/Rendering/0x00588490_GraphicsStructures_MorphNodeXMLBuilder_EndChildElement.cpp
@@ -48,14 +50,14 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t* nam
         t.z = 0.0f;
         float pad70[4];
         ((TransformBuilder*)child)->ApplyToMatrix(pad50, pad60, (float*)&t, pad70);
-        nodeInfo.unk4 = t.x;
-        nodeInfo.unk8 = t.y;
-        nodeInfo.unkC = t.z;
+        nodeInfo.unk4.x = t.x;
+        nodeInfo.unk4.y = t.y;
+        nodeInfo.unk4.z = t.z;
         *done = true;
         return true;
     }
     if (_wcsicmp(name, L"MaterialObjectParameters") == 0) {
-        nodeInfo.unk20 = *(int*)((char*)child + 0x10);
+        nodeInfo.material = *(Graphics::MaterialObject**)((char*)child + 0x10);
         *done = true;
         return true;
     }
@@ -66,64 +68,64 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t* nam
 // FUNCTION: 0x005885B0
 void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t* unused)
 {
-    if (list.size() == 0 || owner == 0) {
+    if (list.InlineSize() == 0 || owner == 0) {
         flag64 = true;
         return;
     }
-    unsigned int n = list.size();
+    unsigned int n = list.InlineSize();
     VertexElement* p = new VertexElement[n + 1];
-    nodeInfo.elements = p;
+    nodeInfo.unk14 = (int)p;
     if (p == 0) {
-        list.DeleteAll(false);
-        nodeInfo.Release((int)owner);
+        list.DestroyAll(false);
+        nodeInfo.Release(owner);
         return;
     }
-    nodeInfo.unk18 = list.At(0)[0]->vf30();
+    nodeInfo.unk18 = (*(StreamDataXMLBuilder**)list.At(0))->vf30();
     int total = 0;
     unsigned int i = 0;
-    for (; i < list.size(); ++i) {
-        StreamDataXMLBuilder* s = *list.Lookup(i);
+    for (; i < list.InlineSize(); ++i) {
+        StreamDataXMLBuilder* s = *LookupStream(list, i);
         if (s->vf30() != nodeInfo.unk18) {
-            list.DeleteAll(false);
-            nodeInfo.Release((int)owner);
+            list.DestroyAll(false);
+            nodeInfo.Release(owner);
             return;
         }
-        nodeInfo.elements[i].stream = 0;
-        nodeInfo.elements[i].unk4 = total;
+        ((VertexElement*)nodeInfo.unk14)[i].stream = 0;
+        ((VertexElement*)nodeInfo.unk14)[i].unk4 = total;
         total += s->vf38();
-        nodeInfo.elements[i].unk8 = s->vf20();
-        nodeInfo.elements[i].usage = s->vf64();
-        nodeInfo.elements[i].usageIndex = 0;
-        nodeInfo.elements[i].unk14 = 0;
+        ((VertexElement*)nodeInfo.unk14)[i].unk8 = s->vf20();
+        ((VertexElement*)nodeInfo.unk14)[i].usage = s->vf64();
+        ((VertexElement*)nodeInfo.unk14)[i].usageIndex = 0;
+        ((VertexElement*)nodeInfo.unk14)[i].unk14 = 0;
     }
-    nodeInfo.elements[i].stream = -1;
+    ((VertexElement*)nodeInfo.unk14)[i].stream = -1;
     {
         int bytes = nodeInfo.unk18 * total;
         void* data = ::operator new((unsigned int)bytes);
         if (data == 0) {
-            list.DeleteAll(false);
-            nodeInfo.Release((int)owner);
+            list.DestroyAll(false);
+            nodeInfo.Release(owner);
             return;
         }
         unsigned int j = 0;
-        for (; j < list.size(); ++j) {
-            StreamDataXMLBuilder* s = *list.Lookup(j);
+        for (; j < list.InlineSize(); ++j) {
+            StreamDataXMLBuilder* s = *LookupStream(list, j);
             int k = 0;
             int cnt = s->vf30();
             if (0 < cnt) {
                 int dst = 0;
                 do {
                     int offset = s->vf38() * k;
-                    memcpy((char*)data + nodeInfo.elements[j].unk4 + dst, (char*)s->GetColumnCount() + offset, s->vf38());
+                    memcpy((char*)data + ((VertexElement*)nodeInfo.unk14)[j].unk4 + dst, (char*)s->GetColumnCount() + offset, s->vf38());
                     ++k;
                     dst += total;
                 } while (k < s->vf30());
             }
         }
-        nodeInfo.unk10 = owner->CreateVertexStream(data, (unsigned int)bytes, 2, 1, 0, 0);
+        *(void* volatile*)&nodeInfo.unk10 = owner->CreateVertexStream(data, (unsigned int)bytes, 2, 1, false, false);
         flag64 = true;
         ::operator delete(data);
-        list.DeleteAll(false);
+        list.DestroyAll(false);
         return;
     }
 }
@@ -166,5 +168,5 @@ void* GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t* 
 // FUNCTION: 0x00589C90
 void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void* attributeMap)
 {
-    morphName = (*static_cast<stdext::hash_map<std::wstring, std::wstring>*>(attributeMap))[g_morphNameAttribute];
+    morphName = (*static_cast<stdext::hash_map<std::wstring, ECBase::ECString>*>(attributeMap))[g_morphNameAttribute];
 }

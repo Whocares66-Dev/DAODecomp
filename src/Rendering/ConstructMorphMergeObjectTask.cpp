@@ -1,38 +1,14 @@
-#include <string>
-#include "../../include/GraphicsStructures/ConstructMorphMergeObjectTask.h"
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ConstructMorphMergeObjectTask.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Multithreading/Mutex.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
 
-
-
-extern template class std::vector<std::wstring>;
+template<> std::vector<ECBase::ECString>::~vector();
+template<> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray() {}
 
 namespace ECMemory {
 void __cdecl PushPoolId(unsigned int id);
-}
-
-namespace ECMemory {
 void __cdecl PopPoolId(unsigned int id) throw();
-}
-
-namespace GraphicsStructures {
-class GraphicsStructuresManager {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual MorphObject* Slot12(void* a, void* b, int c, unsigned int d, int e, int f, int g);
-    static GraphicsStructuresManager* Get();
-};
 }
 
 class PoolScope {
@@ -42,9 +18,6 @@ public:
     ~PoolScope() throw() { ECMemory::PopPoolId(id); }
 };
 
-
-void operator delete(void* p);
-
 // From src/Rendering/0x00572DC0_GraphicsStructures_ConstructMorphMergeObjectTask_Execute.cpp
 // FUNCTION: 0x00572DC0
 int GraphicsStructures::ConstructMorphMergeObjectTask::Execute(float timeout)
@@ -53,8 +26,8 @@ int GraphicsStructures::ConstructMorphMergeObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue* q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructuresManager* mgr = GraphicsStructuresManager::Get();
-    field18 = mgr->Slot12(field20, &field30, field58, field5C, field4C, field50, field54);
-    field18->Slot49(&field24, field2C);
+    unk18 = mgr->CreateMergeObjectDirect(field20, &field30, field58, field5C, field4C, field50, field54);
+    static_cast<MorphObject*>(unk18)->Slot49(&field24, field2C);
     q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Unlock();
     if (field1C != 0) {
@@ -65,7 +38,13 @@ int GraphicsStructures::ConstructMorphMergeObjectTask::Execute(float timeout)
 
 // From src/Rendering/0x005794F0_GraphicsStructures_ConstructMorphMergeObjectTask_ConstructMorphMergeObjectTask.cpp
 // FUNCTION: 0x005794F0
-GraphicsStructures::ConstructMorphMergeObjectTask::ConstructMorphMergeObjectTask(Multithreading::Event* event, ECBase::ECDynArray<ECBase::ECString>* partNames, Multithreading::SynchSafePointer<MorphObject> morphHandle, unsigned char flag, const std::wstring& name, int w58, int pool, int w4c, int w50, int w54)
+GraphicsStructures::ConstructMorphMergeObjectTask::ConstructMorphMergeObjectTask(
+    Multithreading::Event* event,
+    ECBase::ECDynArray<ECBase::ECString>* partNames,
+    Multithreading::SynchSafePointer<MorphObject> morphHandle,
+    unsigned char flag,
+    const ECBase::ECString& name,
+    int w58, int pool, int w4c, int w50, int w54)
     : ConstructTask(), field1C(event), field20(0), field24(morphHandle), field2C(flag), field30(name)
 {
     field4C = w4c;
@@ -80,11 +59,10 @@ GraphicsStructures::ConstructMorphMergeObjectTask::ConstructMorphMergeObjectTask
 // FUNCTION: 0x005795F0
 GraphicsStructures::ConstructMorphMergeObjectTask::~ConstructMorphMergeObjectTask()
 {
-    std::vector<std::wstring>* v = reinterpret_cast<std::vector<std::wstring>*>(field20);
+    std::vector<ECBase::ECString>* v = field20;
     if (v) {
         v->~vector();
         ::operator delete(v);
         field20 = 0;
     }
 }
-

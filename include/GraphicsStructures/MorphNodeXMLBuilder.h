@@ -1,36 +1,45 @@
 #pragma once
-#include "Graphics/IMemoryFootprint.h"
+#include <stddef.h>
 #include <xmmintrin.h>
 #include <string.h>
+#include <vector>
+#include <hash_map>
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "Graphics/IMemoryFootprint.h"
+#include "Graphics/GraphicsDriver.h"
 #include "GraphicsStructures/XMLBuilder.h"
 #include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
+#include "GraphicsStructures/Morph.h"
+#include "GraphicsStructures/TransformBuilder.h"
 #include "GraphicsStructures/VertexElement.h"
-#include <vector>
-#include <string>
-#include <hash_map>
-
-#include <xutility>
-namespace ECBase {
-template<class T> struct ECDynArray : std::vector<void*> {
- ECDynArray(unsigned int n):std::vector<void*>(n) {}
- void DeleteAll(bool); T* At(unsigned int); T* Lookup(unsigned int);
- unsigned int size() const { return this->_Myfirst == 0 ? 0 : (unsigned int)(this->_Mylast-this->_Myfirst); }
- __forceinline T& operator[](unsigned int i) { if (!(i<size())) _invalid_parameter_noinfo(); return ((T*)this->_Myfirst)[i]; }
-};
-}
 #include "XMLParser3000/XMLNodeBuilder.h"
-namespace Graphics {  class GraphicsDriver { public:
- virtual ~GraphicsDriver(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C(); virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C(); virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C(); virtual void vf50(); virtual void* CreateVertexStream(void*,unsigned int,int,int,int,int);
-}; }
+
 namespace GraphicsStructures {
 class StreamDataXMLBuilder;
-class TransformBuilder : public XMLParser3000::XMLNodeBuilder { public: char pad[0x90]; TransformBuilder(bool,bool); void ApplyToMatrix(float*,float*,float*,const float*); };
-struct Vec4 { float x,y,z,w; };
-namespace Morph { class NodeInfo : public Graphics::IMemoryFootprint { public:
- NodeInfo() { unk4=0.0f; unk8=0.0f; unkC=0.0f; unk10=0; elements=0; unk18=0; unk1C=true; unk20=0; }
- virtual ~NodeInfo() {} virtual void GetMemoryFootprint(int*, int*); volatile float unk4,unk8; float unkC; void* volatile unk10; VertexElement* elements; int unk18; bool unk1C; int unk20; void Release(int);
-}; }
-class MorphNodeXMLBuilder : public XMLParser3000::XMLNodeBuilder { public:
- Morph::NodeInfo nodeInfo; std::wstring morphName; ECBase::ECDynArray<StreamDataXMLBuilder*> list; Graphics::GraphicsDriver* owner; bool flag64;
- MorphNodeXMLBuilder(void*); virtual void vf18(); virtual ~MorphNodeXMLBuilder(); virtual void ReadAttributes(void*); virtual void* StartChildElement(const wchar_t*,void*); virtual bool EndChildElement(const wchar_t*,void*,bool*); virtual void EndElement(const wchar_t*);
-}; }
+struct Vec4 { float x, y, z, w; };
+
+class MorphNodeXMLBuilder : public XMLParser3000::XMLNodeBuilder {
+public:
+    MorphNodeXMLBuilder(void* owner);                                               // 0x005888A0
+    virtual void vf18();
+    virtual ~MorphNodeXMLBuilder();                                                 // 0x00588410
+    virtual void ReadAttributes(void* attributeMap);                                // 0x00589C90
+    virtual void* StartChildElement(const wchar_t* name, void* attributeMap);       // 0x005892C0
+    virtual bool EndChildElement(const wchar_t* name, void* child, bool* done);     // 0x00588490
+    virtual void EndElement(const wchar_t* unused);                                 // 0x005885B0
+
+    Morph::NodeInfo nodeInfo;                                                       // +0x10
+    ECBase::ECString morphName;                                                     // +0x34
+    ECBase::ECDynArray<StreamDataXMLBuilder*> list;                                 // +0x50
+    Graphics::GraphicsDriver* owner;                                                // +0x60
+    bool flag64;                                                                    // +0x64
+};
+
+typedef char MorphNodeXMLBuilder_off_nodeInfo[offsetof(MorphNodeXMLBuilder, nodeInfo) == 0x10 ? 1 : -1];
+typedef char MorphNodeXMLBuilder_off_morphName[offsetof(MorphNodeXMLBuilder, morphName) == 0x34 ? 1 : -1];
+typedef char MorphNodeXMLBuilder_off_list[offsetof(MorphNodeXMLBuilder, list) == 0x50 ? 1 : -1];
+typedef char MorphNodeXMLBuilder_off_owner[offsetof(MorphNodeXMLBuilder, owner) == 0x60 ? 1 : -1];
+typedef char MorphNodeXMLBuilder_off_flag64[offsetof(MorphNodeXMLBuilder, flag64) == 0x64 ? 1 : -1];
+
+}

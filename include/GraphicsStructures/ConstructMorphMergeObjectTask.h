@@ -1,19 +1,14 @@
 #pragma once
 
 #include <stddef.h>
-
-#include <vector>
-
-#include "VC8StringOperations.h"
-
-namespace Multithreading {
-class Event {
-public:
-    bool Set();
-};
-}
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/Event.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "GraphicsStructures/ConstructTask.h"
 
 namespace GraphicsStructures {
+
 class MorphObject {
 public:
     virtual void Slot0();
@@ -67,68 +62,35 @@ public:
     virtual void Slot48();
     virtual void Slot49(void* p, unsigned char flag);
 };
-}
 
-namespace ECBase {
-struct ECString;
-}
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int pad[4];
-    ECDynArray(const ECDynArray& other);
-};
-}
-
-namespace Multithreading {
-class Event;
-}
-
-namespace Multithreading {
-template<class T> struct SynchSafePointer {
-    T* ptr;
-    unsigned char weak;
-    void CopyFrom(const SynchSafePointer& other);
-    SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); }
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
-}
-
-namespace GraphicsStructures {
-class MorphObject;
-}
-
-namespace Multithreading { class Task { public: __declspec(noinline) Task(int kind) {} virtual ~Task() {} virtual int RunInline(float timeout); virtual int Execute(float timeout); virtual Task* RemoveFromQueue(class QueueOwner* owner); virtual int GetStageCount(); }; }
-namespace GraphicsStructures {
-class ConstructTask : public Multithreading::Task {
-public:
-    int unk4[5];
-    MorphObject* field18;
-    ConstructTask() : Multithreading::Task(5) { field18 = 0; }
-};
-}
-
-namespace GraphicsStructures {
 class ConstructMorphMergeObjectTask : public GraphicsStructures::ConstructTask {
 public:
-    virtual ~ConstructMorphMergeObjectTask();  // slot 0, 0x00579680
-    virtual int Execute(float timeout);  // override slot 2, matched, 0x00572DC0
-    ConstructMorphMergeObjectTask(Multithreading::Event* event, ECBase::ECDynArray<ECBase::ECString>* partNames, Multithreading::SynchSafePointer<MorphObject> morphHandle, unsigned char flag, const std::wstring& name, int w58, int pool, int w4c, int w50, int w54);
-    Multithreading::Event* field1C;
-    ECBase::ECDynArray<ECBase::ECString>* field20;
-    Multithreading::SynchSafePointer<MorphObject> field24;
-    unsigned char field2C;  // +0x2C own, 2 files; overlapped by weaker: int[2] unk28 +0x28
-    char pad_002D[0x3];  // +0x2D unproven
-    std::wstring field30;  // +0x30 own, 3 files
-    int field4C;  // +0x4C own, 2 files
-    int field50;  // +0x50 own, 2 files
-    int field54;  // +0x54 own, 2 files
-    int field58;  // +0x58 own, 2 files
-    unsigned int field5C;  // +0x5C own, 1 files; also: int field5C (own, 1 files)
+    virtual ~ConstructMorphMergeObjectTask();                                       // 0x005795F0
+    virtual int Execute(float timeout);                                             // 0x00572DC0
+    ConstructMorphMergeObjectTask(Multithreading::Event* event,
+        ECBase::ECDynArray<ECBase::ECString>* partNames,
+        Multithreading::SynchSafePointer<MorphObject> morphHandle,
+        unsigned char flag,
+        const ECBase::ECString& name,
+        int w58, int pool, int w4c, int w50, int w54);                              // 0x005794F0
+
+    Multithreading::Event* field1C;                                                 // +0x1C
+    ECBase::ECDynArray<ECBase::ECString>* field20;                                  // +0x20
+    Multithreading::SynchSafePointer<MorphObject> field24;                          // +0x24
+    unsigned char field2C;                                                          // +0x2C
+    char pad_002D[0x3];
+    ECBase::ECString field30;                                                       // +0x30
+    int field4C;                                                                    // +0x4C
+    int field50;                                                                    // +0x50
+    int field54;                                                                    // +0x54
+    int field58;                                                                    // +0x58
+    unsigned int field5C;                                                           // +0x5C
 };
+
+typedef char ConstructMorphMergeObjectTask_off_1C[offsetof(ConstructMorphMergeObjectTask, field1C) == 0x1C ? 1 : -1];
+typedef char ConstructMorphMergeObjectTask_off_24[offsetof(ConstructMorphMergeObjectTask, field24) == 0x24 ? 1 : -1];
+typedef char ConstructMorphMergeObjectTask_off_30[offsetof(ConstructMorphMergeObjectTask, field30) == 0x30 ? 1 : -1];
+typedef char ConstructMorphMergeObjectTask_off_5C[offsetof(ConstructMorphMergeObjectTask, field5C) == 0x5C ? 1 : -1];
+typedef char ConstructMorphMergeObjectTask_size[sizeof(ConstructMorphMergeObjectTask) == 0x60 ? 1 : -1];
+
 }
-
-
-
