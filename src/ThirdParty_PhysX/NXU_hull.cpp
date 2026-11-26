@@ -2667,3 +2667,24 @@ int FUN_008DC5A0(float3 *verts,int verts_count, int vlimit)
 
 
 }
+
+// Additional NXU_hull functions emitted by this translation unit:
+// FUNCTION: 0x008D8A70 NXU::sqr
+// FUNCTION: 0x008D8C50 NXU::normalize
+// FUNCTION: 0x008D91A0 NXU::Tri::neib
+// FUNCTION: 0x008DA030 NXU::Array<int>::~Array
+// FUNCTION: 0x008DA110 NXU::Array<NXU::Plane>::allocate
+// FUNCTION: 0x008DA180 NXU::Array<int>::allocate
+// FUNCTION: 0x008DA1D0 NXU::maxdirfiltered<Vector3>
+// FUNCTION: 0x008DA260 NXU::Array<Vector3>::allocate
+// FUNCTION: 0x008DA2D0 NXU::VectorMin
+// FUNCTION: 0x008DA320 NXU::VectorMax
+// FUNCTION: 0x008DA780 NXU::b2bfix
+// FUNCTION: 0x008DA830 NXU::extrudable
+// FUNCTION: 0x008DA930 NXU::Array<Vector3>::Add
+// FUNCTION: 0x008DA990 NXU::Array<NXU::Plane>::Array
+// FUNCTION: 0x008DAA20 NXU::Array<int>::Array
+// FUNCTION: 0x008DAA90 NXU::Array<NXU::Tri *>::Add
+// FUNCTION: 0x008DAD70 NXU::Array<Vector3>::Array
+// FUNCTION: 0x008DBF00 NXU::removeb2b
+// FUNCTION: 0x008DBF50 NXU::extrude
