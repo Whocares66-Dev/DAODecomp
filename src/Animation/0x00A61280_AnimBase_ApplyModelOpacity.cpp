@@ -1,5 +1,6 @@
 #include "ECBase/ECDynArray.h"
 #include "Graphics.h"
+#include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialStateOverride.h"
 
 class AnimModelInstance {
@@ -23,7 +24,7 @@ bool AnimBase::ApplyModelOpacity(AnimModelInstance* model,float opacity,bool fla
  if (opacity < 1.0f) {
   unsigned bits=0x10; if (flag) bits=0x80010;
   for(unsigned i=0;i<count;++i) {
-   Graphics::MaterialStateOverride* state=(Graphics::MaterialStateOverride*)((char*)list[i]->vf06() + 0xb4);
+   Graphics::MaterialStateOverride* state=(Graphics::MaterialStateOverride*)((char*)list[i]->GetMaterialInstance() + 0xb4);
    if (!state->SetMaterialOpacity(4, opacity)) {
     if (state->IsIdle()) {
      state->Reset(4); state->AddState(11,1); state->AddState(5,12); state->AddState(6,13);
@@ -44,7 +45,7 @@ bool AnimBase::ApplyModelOpacity(AnimModelInstance* model,float opacity,bool fla
  } else {
   unsigned count2=nodes.size(); list=(Graphics::IRenderableNode**)nodes.Begin();
   for(unsigned i=0;i<count2;++i) {
-   void* g=list[i]->vf06(); ((Graphics::MaterialStateOverride*)((char*)g + 0xb4))->End();
+   void* g=list[i]->GetMaterialInstance(); ((Graphics::MaterialStateOverride*)((char*)g + 0xb4))->End();
    Graphics::IRenderableNode* node=list[i]; unsigned old=node->flags; unsigned value=old & ~0x80010; node->flags=value;
    if (value != old) node->SyncUmbraProperties(old);
   }

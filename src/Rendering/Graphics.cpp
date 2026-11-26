@@ -13,6 +13,11 @@
 #include "../../include/Renderer/RenderContext.h"
 #include "Renderer/FBFloat32Resource.h"
 #include "../../include/Graphics.h"
+#include "Graphics/IAnimatable.h"
+#include "Graphics/IRenderable.h"
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/ISceneInstance.h"
+#include "Renderer/LightState.h"
 
 class Graphics::MaterialParam {
     public:

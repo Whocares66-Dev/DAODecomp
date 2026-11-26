@@ -1,5 +1,6 @@
 #include <xutility>
 #include "Graphics.h"
+#include "Graphics/IRenderableNode.h"
 
 #include "Graphics/MaterialStateOverride.h"
 
@@ -17,7 +18,7 @@ public:
 bool Renderer::EclipseUmbraScene::ApplyCutoffToMesh(void* meshNode)
 {
     Graphics::IRenderableNode* node = (Graphics::IRenderableNode*)((char*)meshNode + 0x180);
-    Graphics::MaterialStateOverride* m = (Graphics::MaterialStateOverride*)(static_cast<char*>(node->vf06()) + 0xb4);
+    Graphics::MaterialStateOverride* m = (Graphics::MaterialStateOverride*)(static_cast<char*>(node->GetMaterialInstance()) + 0xb4);
     unsigned old = node->flags;
     unsigned nw = old & 0xfffffffeu;
     node->flags = nw;
