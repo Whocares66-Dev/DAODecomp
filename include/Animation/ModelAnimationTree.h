@@ -1,7 +1,7 @@
 #pragma once
 
 #include <vector>
-#include "Graphics/IMemoryFootprint.h"
+#include "Animation/IModelAnimationTree.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Animation/WeightTween.h"
 
@@ -14,7 +14,7 @@ struct BlendTreeNode;
 struct ClipContribution;
 
 // vftable 0x00B26674 (32 slots, slot 0 the scalar deleting destructor), constructor 0x00815070, size 0x60.
-class ModelAnimationTree : public Graphics::IMemoryFootprint {
+class ModelAnimationTree : public IModelAnimationTree {
 public:
     // 0x34 bytes
     class Entry : public Multithreading::SynchSafePointer<int> {

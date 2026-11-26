@@ -3,11 +3,12 @@
 #ifndef CNETLAYER_H
 #define CNETLAYER_H
 class CClientExoApp; class CNetLayerBufferPool; class CNetLayerInternal; class CNetLayerSessionInfo; class CNetLayerSessionListEntry; class SessionListEntry; class Stub;
+#include "INetLayer.h"
 #include "ECBase/ECString.h"
 #include "CNetLayerWindow.h"
 #include "CNetLayerPlayerInfo.h"
 #include "Core/ListQueue.h"
-class CNetLayer {
+class CNetLayer : public INetLayer {
 public:
     virtual ~CNetLayer();  // slot 0: scalar deleting destructor 0x00A358D0, body 0x00A35760
     virtual int Initialize(void* owner);

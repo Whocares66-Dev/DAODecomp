@@ -3,7 +3,10 @@
 // 0x00A12AF0), no data of its own.
 namespace OC3Ent {
 namespace Face {
-class FxObject {
+class FxUseAllocator {
+public:
+};
+class FxObject : public FxUseAllocator {
 public:
     virtual void vf00();
     virtual void vf04();

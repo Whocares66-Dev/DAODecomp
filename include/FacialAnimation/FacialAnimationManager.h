@@ -3,7 +3,7 @@
 // 0xCC bytes up to its init guard 0x00C39FFC; constructor 0x0084D7E0, vftable 0x00B2B4EC). Its vtable carries
 // Graphics::IMemoryFootprint's two slots, then fourteen of its own (the library has a typeinfo for an abstract
 // IFacialAnimationManager but no table of it, so the slots are declared here).
-#include "Graphics/IMemoryFootprint.h"
+#include "FacialAnimation/IFacialAnimationManager.h"
 #include "Multithreading/Mutex.h"
 #include "StringMap.h"
 #include "ECBase/ECString.h"
@@ -16,7 +16,7 @@ namespace FacialAnimation {
 class FacialAnimationBlueprint;
 class FacialAnimationPlayer;
 
-class FacialAnimationManager : public Graphics::IMemoryFootprint {
+class FacialAnimationManager : public IFacialAnimationManager {
 public:
     FacialAnimationManager();  // 0x0084D7E0
     virtual ~FacialAnimationManager();  // slot 0, 0x0084D380 (scalar deleting), body 0x0084D2F0

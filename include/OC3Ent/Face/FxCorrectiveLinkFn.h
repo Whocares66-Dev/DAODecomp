@@ -14,6 +14,7 @@ class FxCorrectiveLinkFn : public FxLinkFn {
 public:
     FxCorrectiveLinkFn();  // 0x00A121C0
     virtual ~FxCorrectiveLinkFn();  // body 0x00A114A0, deleting 0x00A122A0
+    virtual void vf20();  // slot 8
 
     FxString description;        // +0x24
     FxArray<Param> extraParams;  // +0x30

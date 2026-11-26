@@ -12,7 +12,7 @@ namespace D3DDriver {
 class D3DGraphicsDriver;
 class D3DTexture2D;
 
-class D3DRenderTarget : public Graphics::RenderTarget, public D3DResetable {
+class D3DRenderTarget : public Graphics::RenderTarget, private D3DResetable {
 public:
     D3DRenderTarget(IDirect3DSurface9* colour, IDirect3DSurface9* depth, bool sharesDepth,
                     D3DGraphicsDriver* drv, bool isBack, int index);                      // 0x008766C0

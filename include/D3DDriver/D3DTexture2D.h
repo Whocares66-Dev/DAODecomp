@@ -9,7 +9,7 @@ class D3DGraphicsDriver;
 
 // 0x68 bytes (GetMemoryFootprint reports 0x68). vftable 0x00B2E91C (23 slots), IMemoryFootprint's at +4 0x00B2E910,
 // D3DTextureMixIn's at +0x2C 0x00B2E904, D3DResetable's at +0x38 0x00B2E8EC; constructor 0x00874D60.
-class D3DTexture2D : public Graphics::Texture2D, public D3DTextureMixIn, public D3DResetable {
+class D3DTexture2D : public Graphics::Texture2D, private D3DTextureMixIn, private D3DResetable {
 public:
     D3DTexture2D(IDirect3DTexture9* texture, int width, int height, int levels, unsigned usage, int format,
                  unsigned bytesPerPixel, int pool, D3DGraphicsDriver* driver);  // 0x00874D60

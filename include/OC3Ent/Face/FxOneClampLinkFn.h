@@ -14,6 +14,7 @@ class FxOneClampLinkFn : public FxLinkFn {
 public:
     FxOneClampLinkFn();  // 0x00A12010
     virtual ~FxOneClampLinkFn();  // body 0x00A11310, deleting 0x00A120B0
+    virtual void vf20();  // slot 8
 
     FxString description;        // +0x24
     FxArray<Param> extraParams;  // +0x30

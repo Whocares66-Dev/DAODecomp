@@ -14,6 +14,7 @@ class FxQuadraticLinkFn : public FxLinkFn {
 public:
     FxQuadraticLinkFn();  // 0x00A11BC0
     virtual ~FxQuadraticLinkFn();  // body 0x00A10F10, deleting 0x00A11C90
+    virtual void vf20();  // slot 8
 
     FxString description;        // +0x24
     FxArray<Param> extraParams;  // +0x30

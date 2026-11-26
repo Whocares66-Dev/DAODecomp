@@ -36,13 +36,9 @@ public:
     void FUN_00A14140(const FxFaceGraphNodeLink&);
 };
 
-class FxUseAllocator {
+class FxFaceGraphNodeLink : public FxObject {
 public:
-    int unk0;
-    FxUseAllocator(const FxUseAllocator&);
-};
-class FxFaceGraphNodeLink : public FxObject, public FxUseAllocator {
-public:
+    int unk04;
     FaceFXRefPtr unk08;
     int unk0C;
     FaceFXRefPtr unk10;

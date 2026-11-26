@@ -9,7 +9,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace Messages { namespace Private {
 template<> inline MemberFunctionMessageHandler<GUI::GUISystem, Messages::Message,
-    &GUI::GUISystem::HandleMessage_Message>::MemberFunctionMessageHandler()
+    &GUI::GUISystem::HandleMessage>::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUISystem::*HandlerFn)(const Messages::Message&);
     *reinterpret_cast<HandlerFn*>(&handlerFn) = &GUI::GUISystem::HandleMessage_Message;
@@ -20,7 +20,7 @@ template<> inline MemberFunctionMessageHandler<GUI::GUISystem, Messages::Message
 void GUI::GUISystem::RegisterHandler_Message()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GUISystem, Messages::Message,
-        &GUISystem::HandleMessage_Message> Handler;
+        &GUISystem::HandleMessage> Handler;
     Handler* h = new Handler;
     ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         reinterpret_cast<unsigned int*>(&Messages::Message::s_classInfo), reinterpret_cast<unsigned int>(h));

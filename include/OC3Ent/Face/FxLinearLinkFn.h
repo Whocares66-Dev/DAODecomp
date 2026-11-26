@@ -14,6 +14,7 @@ class FxLinearLinkFn : public FxLinkFn {
 public:
     FxLinearLinkFn();  // 0x00A11A90
     virtual ~FxLinearLinkFn();  // body 0x00A10E50, deleting 0x00A11BA0
+    virtual void vf20();  // slot 8
 
     FxString description;        // +0x24
     FxArray<Param> extraParams;  // +0x30

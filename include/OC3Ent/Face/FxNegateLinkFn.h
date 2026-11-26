@@ -14,6 +14,7 @@ class FxNegateLinkFn : public FxLinkFn {
 public:
     FxNegateLinkFn();  // 0x00A11E90
     virtual ~FxNegateLinkFn();  // body 0x00A11170, deleting 0x00A11F30
+    virtual void vf20();  // slot 8
 
     FxString description;        // +0x24
     FxArray<Param> extraParams;  // +0x30

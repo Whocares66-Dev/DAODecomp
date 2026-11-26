@@ -1,19 +1,21 @@
 #pragma once
 
+namespace ECBase { class ECString; }
+
 class INetLayer {
 public:
     virtual ~INetLayer();
     virtual int Initialize(void* owner) = 0;
-    virtual void vf08() = 0;
+    virtual void vf2() = 0;
     virtual int Shutdown() = 0;
     virtual int OpenUdpSockets(int kind, int arg2, int arg3, int port) = 0;
     virtual int CloseUdpSockets(int kind) = 0;
     virtual int StartSession(void* sessionName, unsigned int maxPlayers) = 0;
     virtual int HasPlayerPassword() = 0;
     virtual void* GetPlayerPassword() = 0;
-    virtual int SetPlayerPassword(void* password) = 0;
+    virtual int SetPlayerPassword(const ECBase::ECString& password) = 0;
     virtual void* GetGameMasterPassword() = 0;
-    virtual int SetGameMasterPassword(void* password) = 0;
+    virtual int SetGameMasterPassword(const ECBase::ECString& password) = 0;
     virtual int EndSession() = 0;
     virtual int HasUsedConnection() = 0;
     virtual void* GetPlayerInfo(unsigned int index) = 0;
@@ -31,7 +33,7 @@ public:
     virtual int HasSessionListEntries() = 0;
     virtual int StopSessionListing() = 0;
     virtual void ClearSessionList() = 0;
-    virtual int JoinSession(unsigned int index, int a2, int a3, int a4, void* password, int seconds, int a7, int a8) = 0;
+    virtual int JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::ECString* password, int seconds, int a7, int a8) = 0;
     virtual int UpdateSessionEntryPing(unsigned int index) = 0;
     virtual int RecordSessionEntryPing(unsigned int index) = 0;
     virtual int GetLocalAddressCount(int kind) = 0;
@@ -43,7 +45,7 @@ public:
     virtual unsigned int GetMaxPlayers() = 0;
     virtual void SetMaxPlayers(unsigned int maxPlayers) = 0;
     virtual void* GetSessionName() = 0;
-    virtual void* SetSessionName(void* name) = 0;
+    virtual ECBase::ECString& SetSessionName(const ECBase::ECString& name) = 0;
     virtual int GetLocalPort() = 0;
     virtual int GetSessionEntryPort(unsigned int index) = 0;
     virtual int FindOrAddEndpoint(int kind, void* address, int flags, unsigned int port) = 0;
@@ -62,12 +64,12 @@ public:
     virtual int GetEndpointAddress(int endpointId, int* outKind, unsigned int** outAddress, int unused, unsigned int* outPort) = 0;
     virtual int QueueReceivedDatagram(void* data, unsigned int size) = 0;
     virtual unsigned int vfunction60() = 0;
-    virtual int ParseAddressString(void* text, int* outKind, void* outAddress, void* arg4, void* outPort) = 0;
+    virtual int ParseAddressString(char* text, int* outKind, unsigned int* outAddress, void* arg4, unsigned int* outPort) = 0;
     virtual void* GetHostAddressPortString() = 0;
     virtual void* GetLocalHostAddressString() = 0;
-    virtual int GetUdpSocket() = 0;
+    virtual int* GetUdpSocket() = 0;
     virtual void ReturnToStartMenu(int value) = 0;
-    virtual void vf104() = 0;
+    virtual void vf65() = 0;
     virtual void vfunction67(unsigned short value) = 0;
     virtual unsigned short vfunction68() = 0;
     virtual int GetPlayerEndpointId(int playerIndex, int* outEndpointId) = 0;

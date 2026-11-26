@@ -10,7 +10,7 @@
 namespace D3DDriver {
 class D3DGraphicsDriver;
 
-class D3DSwapChain : public Graphics::SwapChain, public D3DResetable {
+class D3DSwapChain : public Graphics::SwapChain, private D3DResetable {
 public:
     D3DSwapChain(IDirect3DSwapChain9* sc, D3DGraphicsDriver* drv, HWND wnd, IDirect3DSurface9* depth, bool flag);  // 0x00869DA0
     virtual ~D3DSwapChain();                                                        // 0x00869E60

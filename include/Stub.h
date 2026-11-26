@@ -5,8 +5,12 @@
 // dev/2026-11-24-cluster-ST.md). Each member: its address and the start of its body in the exe.
 // Overloads are call shapes of the same body (one 4-byte argument as int or as a pointer, ...).
 
+namespace GraphicsStructures { class GraphicsStructuresManager; }
+
 class Stub {
 public:
+    // 0x00555810: jmp GraphicsStructuresManager::Get
+    static GraphicsStructures::GraphicsStructuresManager* GraphicsStructuresManager_Get_0x555810();
     // 0x00403C70: lea eax, [ecx + 0xc]; ret
     void* GetAddress_0xC();
     // 0x004137C0: mov al, 1; ret

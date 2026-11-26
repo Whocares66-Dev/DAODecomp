@@ -1,7 +1,6 @@
 #include "OC3Ent/Face/FxObject.h"
 #include "OC3Ent/Face/FxNamedObject.h"
 namespace OC3Ent { namespace Face {
-class FxUseAllocator {};
 
 
 
