@@ -5,6 +5,7 @@
 // +0x40, false, +0x1C, +0x48), named from their use. Evidence: dev/2026-11-24-cluster-PO.md.
 // Fields from the constructor 0x0081EFC0 and the small accessors; the rest (from +0x24) not declared yet.
 #include "Graphics/IMemoryFootprint.h"
+#include "Physics/IPhysicsActor.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
@@ -24,10 +25,6 @@ struct ShapeRef;
 class PhysicsObject;
 class PhysicsScene;
 class ISimulatableNode;
-
-// no vftable of its own in the exe; the interface's slots are declared on PhysicsActor
-class IPhysicsActor : public Graphics::IMemoryFootprint {
-};
 
 class PhysicsActor : public IPhysicsActor {
 public:

@@ -3,11 +3,11 @@
 #include <math.h>
 #include "Graphics/IWindInstanceContainer.h"
 #include "Resources.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 struct __declspec(align(16)) Vector3 { float x,y,z,w; __forceinline Vector3& operator=(const Vector3& src) { *(__m128*)this=*(__m128*)&src; return *this; } static __forceinline float* UnitX(); static Vector3* Normalized(Vector3* __restrict, const Vector3*); };
 
-namespace ECBase { template<class T> class ECDynArray { public: static T s_default; T* data; unsigned count; __forceinline T& At(unsigned i) { if(i>=count) return s_default; return data[i]; } }; }
-namespace Core { class PointerArray { public: void* data; unsigned count; void Free() throw(); }; }
-template<class T> class FixedArray : public Core::PointerArray { public: FixedArray(unsigned); __forceinline ~FixedArray() throw() { Free(); } void Resize(unsigned); };
 namespace GraphicsStructures {
 class CSpeedTreeWind : public Graphics::IWindInstanceContainer {
 public:

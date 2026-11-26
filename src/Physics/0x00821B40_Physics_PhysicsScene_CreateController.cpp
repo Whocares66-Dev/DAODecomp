@@ -1,8 +1,6 @@
 #define NOMINMAX
 #include "Physics/PhysicsControllerCapsule.h"
-#define IPhysicsController BoxControllerBase
 #include "Physics/PhysicsControllerBox.h"
-#undef IPhysicsController
 #include "Physics/PhysicsControllerHitReport.h"
 #define NxUserControllerHitReport SdkUserControllerHitReport
 #ifndef WIN32

@@ -1,5 +1,6 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
+#include "Physics/IPhysicsController.h"
 #include <Multithreading/Mutex.h>
 namespace Physics { class PhysicsScene; }  // Physics/PhysicsScene.h: a pointer here; the units that call it include it
 #include "Stub.h"
@@ -78,7 +79,7 @@ struct MaskSource {
 };
 
 namespace Physics {
-class IPhysicsObject {
+class CapsuleNxObject {
 public:
     virtual void vf00();
     virtual void vf04();
@@ -100,7 +101,7 @@ public:
     virtual void vf44();
     virtual void vf48();
     virtual void vf4C();
-    virtual IPhysicsObject** GetHandle();  // slot 20 (+0x50)
+    virtual CapsuleNxObject** GetHandle();  // slot 20 (+0x50)
 };
 }
 
@@ -114,11 +115,10 @@ public:
 }
 
 namespace Physics {
-class IPhysicsController : public Graphics::IMemoryFootprint {};
 class IPhysicsControllerCapsule : public IPhysicsController {};
 class Holder { public: int unk00; Stub sub; };
 class ActorUserData { public: int unk00; void* userData; };
-class IPhysicsActor { public:
+class CapsuleNxActor { public:
 virtual void vf00();
 virtual void vf04();
 virtual void vf08();
@@ -144,7 +144,7 @@ class IPhysicsControllerShape { public:
  virtual void vf04(float*, unsigned int, float, unsigned char*, float, unsigned int*);
  virtual bool SetPosition(double*);
  virtual void vf0C(); virtual void vf10(); virtual int* vf14();
- virtual IPhysicsActor* vf18(); virtual void vf1C(float); virtual void SetCollision(unsigned char);
+ virtual CapsuleNxActor* vf18(); virtual void vf1C(float); virtual void SetCollision(unsigned char);
  virtual void vf24(int); virtual int GetInteraction(); virtual void vf2C();
  virtual Holder* vf30(); virtual void vf34(); virtual float vf38(); virtual bool SetRadius(float);
  virtual float GetHeight(); virtual void vf44(); virtual bool vf48(float);

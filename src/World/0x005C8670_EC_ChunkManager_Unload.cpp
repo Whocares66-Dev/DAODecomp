@@ -7,11 +7,7 @@
 #undef _interlockedbittestandset
 #include <intrin.h>
 #define Vector3 WindVector3
-#define ECDynArray WindDynArray
-#define PointerArray WindPointerArray
 #include "GraphicsStructures/CSpeedTreeWind.h"
-#undef PointerArray
-#undef ECDynArray
 #undef Vector3
 #define IRoomLayout SceneRoomLayout
 #include "Graphics/ISceneInstance.h"
@@ -46,21 +42,6 @@ public:
 };
 
 }
-namespace ECBase {
-template<class T> class ECStaticArray {
-public:
-    static T s_default;
-};
-}
-
-namespace Core {
-class PointerArray {
-public:
-    void DeleteAll();
-    IRoomLayout** items;
-    unsigned int count;
-};
-}
 
 namespace EC {
 class ChunkManager {
@@ -80,7 +61,7 @@ public:
 
     __forceinline IRoomLayout** roomSlot(unsigned int i)
     {
-        return (i >= rooms424.count) ? &ECBase::ECStaticArray<IRoomLayout*>::s_default : (rooms424.items + i);
+        return (i >= rooms424.count) ? &ECBase::ECStaticArray<IRoomLayout*>::s_default : ((IRoomLayout**)rooms424.data + i);
     }
 
     void Unload();

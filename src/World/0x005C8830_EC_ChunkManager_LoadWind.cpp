@@ -1,15 +1,7 @@
 // Candidate for 0x005C8830 EC::ChunkManager::LoadWind.
 
-// CSpeedTreeWind.h still carries its own Vector3, ECDynArray, Core::PointerArray and FixedArray: kept apart here until
-// that header is on the real ones.
 #define Vector3 WindVector3
-#define ECDynArray WindDynArray
-#define PointerArray WindPointerArray
-#define FixedArray WindFixedArray
 #include "GraphicsStructures/CSpeedTreeWind.h"
-#undef FixedArray
-#undef PointerArray
-#undef ECDynArray
 #undef Vector3
 
 #include "EC/ChunkManager.h"

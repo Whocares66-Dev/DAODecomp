@@ -1,12 +1,11 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
-
+#include "Physics/IPhysicsController.h"
 #include <Multithreading/Mutex.h>
 namespace Physics { class PhysicsScene; }  // Physics/PhysicsScene.h: a pointer here; the units that call it include it
 
 
 namespace Physics {
-class IPhysicsController : public Graphics::IMemoryFootprint {};
 class IPhysicsControllerBox : public IPhysicsController {};
 }
 

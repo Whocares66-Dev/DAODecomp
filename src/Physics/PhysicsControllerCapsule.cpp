@@ -219,7 +219,7 @@ void Physics::PhysicsControllerCapsule::SetActorGroup(int group)
     scene->mutex.Lock(-1);
     Physics::PhysicsManager* mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    Physics::IPhysicsActor* actor = shape->vf18();
+    Physics::CapsuleNxActor* actor = shape->vf18();
     actor->SetActorGroup(group);
     Physics::PhysicsScene* s = scene;
     mgr = Physics::PhysicsManager::Get();
@@ -374,8 +374,8 @@ void Physics::PhysicsControllerCapsule::SetTrigger(int trigger)
     scene->mutex.Lock(-1);
     PhysicsManager* mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    IPhysicsObject* body = (IPhysicsObject*)shape->vf18();
-    IPhysicsObject* obj = *body->GetHandle();
+    CapsuleNxObject* body = (CapsuleNxObject*)shape->vf18();
+    CapsuleNxObject* obj = *body->GetHandle();
     obj->SetFlag(7, trigger);
     PhysicsScene* s = scene;
     PhysicsManager::Get()->Unlock();
@@ -389,7 +389,7 @@ void Physics::PhysicsControllerCapsule::SetShapesGroup(int arg)
     scene->mutex.Lock(-1);
     PhysicsManager* mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    IPhysicsActor* actor = shape->vf18();
+    CapsuleNxActor* actor = shape->vf18();
     IPhysicsShape** shapes;
     unsigned int count = actor->vf4C();
     actor = shape->vf18();

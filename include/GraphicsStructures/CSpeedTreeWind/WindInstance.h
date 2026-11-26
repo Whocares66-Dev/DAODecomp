@@ -8,11 +8,8 @@
 #include "Math/Matrix4x4fArray.h"
 #include "Math/VectorUA4f.h"
 #include "Graphics/IWindInstance.h"
-namespace ECBase {
-template<class T> struct ECStaticArray { T* data; unsigned count; static T s_default; T& At(unsigned i) { return i>=count?s_default:data[i]; } };
-}
-namespace Core { class PointerArray { public: void Free() throw(); }; }
-template<class T> class FixedArray { public: FixedArray(unsigned); void Free() throw(); ~FixedArray() throw() { Free(); } T* data; unsigned count; };
+#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 struct S1 { float a; S1():a(0.0f) {} };
 namespace GraphicsStructures {
 struct ClothParameters { int unk[16]; };
