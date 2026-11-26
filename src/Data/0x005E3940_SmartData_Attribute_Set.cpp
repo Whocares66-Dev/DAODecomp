@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "SmartData/ObserverNotification.h"
 namespace ECBase {
 template <class T>
 class ECDynArray {
@@ -15,7 +16,7 @@ namespace SmartData {
 class NoMemberLookup {};
 class IndexedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

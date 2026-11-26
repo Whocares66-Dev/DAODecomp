@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 namespace ECBase {
 template <class T>
 class ECDynArray {
@@ -14,7 +15,7 @@ class TlkString {};
 class NoMemberLookup {};
 class IndexedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

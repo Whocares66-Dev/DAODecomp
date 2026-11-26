@@ -3,17 +3,9 @@
 // Candidate for 0x00755F60 CCItem::~CCItem. Check: python tools/daocheck.py <this file>
 
 #include "CGameObject.h"
+#include "ECBase/ECString.h"
 #define CITEM_EXTERNAL_TYPES
 // Private copies of the string and location types this unit was written against (it still carries private CCObject/CCItem).
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-wstring(const wstring& other);
-};
-}
 class ItemLocation {
 public:
     int index;
@@ -63,7 +55,7 @@ public:
         return s_default;
     }
 };
-class ECString {};
+
 }
 
 class TlkString {};

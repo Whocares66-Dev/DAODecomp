@@ -1,10 +1,11 @@
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 namespace Messages {
 class MessageReceiver { public: virtual void GetClassInfo(); virtual void* Clone() = 0; virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; };
 class Observer { public: virtual void OnNotify(void*) = 0; virtual void OnNotifierDestroyed(void*); virtual ~Observer(); int observed[4]; };
 class MessageObserver : public MessageReceiver, public Observer { public: virtual void GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~MessageObserver(); virtual void OnNotify(void*); };
 class Observable { public: virtual void G0(); virtual void AddObserver(void*); virtual void RemoveObserver(void*); virtual void NotifyObservers(void*); virtual ~Observable(); };
 }
-namespace ECBase { template<class K> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); virtual void HasMember(); };
 class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};

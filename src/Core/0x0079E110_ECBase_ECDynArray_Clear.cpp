@@ -1,5 +1,6 @@
 #include <vector>
 #include <utility>
+#include "ECBase/ECDynArray.h"
 
 struct CCVisualEffect;
 
@@ -8,13 +9,6 @@ template<> struct pair<unsigned int, CCVisualEffect*> {
     unsigned int first;
     CCVisualEffect* second;
     pair() {}
-};
-}
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void Clear(bool release);
 };
 }
 

@@ -1,4 +1,7 @@
 #include "DeleteHeroMessage.h"  // verified class header (tools/adopt.py)
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/NoMemberLookup.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef throw
@@ -32,10 +35,10 @@ void DeleteTree(const ECBase::ECString&, int,int,int,int);
 }
 struct HeroInfo { int pad0[0x98/4]; ECBase::ECString name98; };
 namespace SmartData {
-template<class T> class IndexedPointerMemberLookup {};
-template<class T> class NoMemberLookup {};
+
+
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T,template<class> class L,class S,class N> class Attribute {
 public:
     T* Get();

@@ -1,23 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
-namespace ECBase {
-
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-
-    __forceinline unsigned int _Size() const {
-        return this->_Myfirst == 0 ? 0 : static_cast<unsigned int>(this->_Mylast - this->_Myfirst);
-    }
-
-    __forceinline T& operator[](unsigned int index) {
-        if (index < this->_Size())
-            return std::vector<T>::operator[](index);
-        return s_default;
-    }
-};
-}
-
+#include "ECBase/ECDynArray.h"
 namespace SmartData {
 struct NoMemberLookup;
 struct IndexedPointerMemberLookup;

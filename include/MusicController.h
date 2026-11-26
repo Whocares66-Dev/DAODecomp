@@ -10,11 +10,13 @@ class MusicController {
 public:
     bool IsThemePlaying();                                    // 0x005B70A0
     void StopTheme(int arg);                                  // 0x005B7080
+    void RestartTheme();                                      // 0x005B7070
     void SetVolume(float volume);                             // 0x005B7130
     bool SetIntensity(float state, float delay);              // 0x005B6CD0 (CCArea::SetSoundsAndMusicActive 0x0067C219: two floats pushed)
     // plays the named theme from now on (a one-shot theme is not returned to); false, and the theme stopped, when
     // music is off or the name is empty
     bool SetTheme(ECBase::ECString& name, bool oneShot);      // 0x005BB510
+    void Update(float dt);                                    // 0x005BB630
     // starts or stops the explore and combat music ducking events as the theme's track and playing state change
     void UpdateDucks();                                       // 0x005BCCD0
 
@@ -24,7 +26,7 @@ public:
     int lastMode;                                             // +0x54
     MusicThemeWrapper* theme;                                 // +0x58
     ECBase::ECString pendingTrack;                            // +0x5C
-    unsigned char pendingReturnToMain;                        // +0x78
+    bool pendingReturnToMain;                                 // +0x78
     char pad79[3];
     float pendingTrackDelay;                                  // +0x7C
     float volume;                                             // +0x80

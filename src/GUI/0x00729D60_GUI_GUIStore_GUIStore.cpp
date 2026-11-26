@@ -1,3 +1,5 @@
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #define DAO_ADOPT_STORE_TYPES
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "PartyBackpackChangedMessage.h"  // verified class header (tools/adopt.py)
@@ -9,12 +11,6 @@
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"
 #include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-template<class T> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
-
-}
-
 struct FilteredGroupedItemView;
 
 namespace SmartData {

@@ -2,6 +2,9 @@
 
 // AttackRecordList's legacy string declaration is not used by this destructor.
 #include "SoundEventInstance.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #define wstring AttackRecordWString
 #include "AttackRecordList.h"  // verified class header (tools/adopt.py)
 #undef wstring
@@ -25,8 +28,7 @@ struct SmartObject : Messages::MessageObserver {
 };
 }
 typedef SmartData::SmartObject Base18;
-namespace ECBase { template<class K, class V, class P> struct ECHashMap {}; template<class T> struct ECHashParams {}; }
-namespace SmartData { struct IAttribute; struct NamedMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {}; template<class A, class B, class C, class D> struct Attribute { virtual void FindMember(); virtual ~Attribute(); }; }
+namespace SmartData { struct IAttribute; struct NamedMemberLookup {}; struct InternalStorage {};  template<class A, class B, class C, class D> struct Attribute { virtual void FindMember(); virtual ~Attribute(); }; }
 typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> Base34;
 struct Base38 { virtual ~Base38(); char pad[0x38 - 4]; };
 struct Base70 { virtual ~Base70(); };

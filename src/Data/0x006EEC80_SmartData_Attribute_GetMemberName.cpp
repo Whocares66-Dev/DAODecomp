@@ -1,4 +1,6 @@
 #include "Stub.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/NoMemberLookup.h"
 
 namespace SmartData {
 class IndexedPointerMemberLookup {
@@ -6,9 +8,9 @@ public:
     void* GetMemberName(void* array, unsigned int index);
 };
 
-class NoMemberLookup {};
+
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

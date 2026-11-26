@@ -1,9 +1,10 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "SmartData/ObserverNotification.h"
 namespace String { void FromFloat(float* value, ECBase::ECString* textOut); }
 namespace SmartData {
 class NoMemberLookup {};
 class CustomStorage { public: virtual float vf00(); };
-class ObserverNotification {};
+
 template<class T, class L, class S, class N>
 class Attribute {
 public:

@@ -4,10 +4,14 @@
 // the destructor, whose bodies are not named yet.
 #include "GFxState.h"
 
+class GFile;
+class GImage;
+class GJPEGInput;
+
 class GFxJpegSupport : public GFxState {
 public:
-    virtual void vf04();
-    virtual void vf08();
+    virtual GJPEGInput* CreateSwfJpeg2HeaderOnly(GFile* pin); // 0x0090CB10
+    virtual GImage* ReadJpeg(GFile* pin); // 0x0090CB00
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();

@@ -1,5 +1,6 @@
 // Keep the message header's legacy string separate from the native STL string.
 #include "SaveGameMessage.h"
+#include "SmartData/ObserverNotification.h"
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
 #include <intrin.h>
@@ -10,7 +11,7 @@
 #undef std
 #pragma intrinsic(_ReadWriteBarrier)
 namespace SmartData {
-struct NoMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
+struct NoMemberLookup {}; struct InternalStorage {}; 
 template<class T, class A=NoMemberLookup, class B=InternalStorage, class C=ObserverNotification> class Attribute {
 public: int pad[4]; T Get();
 };

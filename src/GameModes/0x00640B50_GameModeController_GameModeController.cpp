@@ -2,6 +2,9 @@
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
 #include "CameraRig.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 
 // The map attribute inherits these two implementations from IAttribute.
 // Preserve the header's signatures and slots, but attach the = 0 markers
@@ -13,12 +16,11 @@
 #undef HasMember
 #include "Messages/Observable.h"
 
-namespace ECBase { template<class K> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NamedMemberLookup {};
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template<class T, class L, class S, class N> class Attribute : public IAttribute, public Messages::Observable {
 public:

@@ -4,6 +4,9 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 // These two inherited slots have out-of-line implementations in this build.
 // Consume their pure specifiers without adding instance storage.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
@@ -11,18 +14,6 @@
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-template <class T>
-class ECDynArray {
-public:
-    ECDynArray();
-    ~ECDynArray();
-    void DestroyAll(bool freeStorage);
-};
-}
-
 namespace GUI {
 class ChampionshipScoreboardEntry;
 }

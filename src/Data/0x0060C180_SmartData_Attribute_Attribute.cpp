@@ -1,8 +1,5 @@
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-
-}
-
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
 class IAttribute {
 public:
@@ -12,7 +9,7 @@ public:
 
 class ObjectIDMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute : public IAttribute, public Messages::Observable {

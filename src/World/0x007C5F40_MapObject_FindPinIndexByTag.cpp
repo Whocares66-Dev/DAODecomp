@@ -1,27 +1,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class MapLocation;
-namespace ECBase {
-
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    static T s_default;
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline T& ElementAt(unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return *(first + i);
-    }
-    __forceinline T* GetOrDefault(unsigned i) {
-        if (first != 0) {
-            if (i < size()) return &ElementAt(i);
-        }
-        return &s_default;
-    }
-};
-}
 namespace SmartData {
 template<class T> class Attribute {
 public:

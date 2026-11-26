@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "ECBase/ECDynArray.h"
 namespace std {
 template<> struct vector<void*, allocator<void*> > {
     int unk00;
@@ -10,13 +11,6 @@ template<> struct vector<void*, allocator<void*> > {
     int size() const { return first == 0 ? 0 : ((int)last - (int)first) >> 2; }
     void _Tidy() throw();
     ~vector() { _Tidy(); }
-};
-}
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
 };
 }
 

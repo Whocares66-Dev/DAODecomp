@@ -1,6 +1,9 @@
 #include "ECBase/ECString.h"
 #include "SmartData/IAttribute.h"
 #include "LocString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #undef GetClassInfo
 #undef RegisterClass
 // The message implementation headers have distinct private views of their
@@ -21,9 +24,8 @@ public:
 };
 
 struct TlkString {};
-namespace ECBase { template<class K> struct ECHashParams {}; template<class K,class V,class P> struct ECHashMap {}; }
 namespace SmartData {
-struct NoMemberLookup {}; struct NamedMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
+struct NoMemberLookup {}; struct NamedMemberLookup {}; struct InternalStorage {}; 
 template<class T> struct AttributeSize;
 template<> struct AttributeSize<TlkString> { enum { value = 0x34 }; };
 template<> struct AttributeSize<bool> { enum { value = 0x10 }; };

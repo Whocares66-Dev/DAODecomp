@@ -4,6 +4,9 @@
 #include <windows.h>
 #include <vector>
 #include "ECBase/ECString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
@@ -28,16 +31,11 @@ public:
     __forceinline ~MemberName() { value().~ECString(); }
 };
 
-namespace ECBase {
-template<class K, class V, class P> struct ECHashMap { int pad[1]; };
-template<class K> struct ECHashParams { int pad[1]; };
-}
-
 namespace SmartData {
 struct NoMemberLookup {};
 struct NamedMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 
 class AttrNotify {
 public:

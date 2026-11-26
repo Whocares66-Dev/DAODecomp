@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 class ItemLocation {
 public:
     int GetItemCount();
@@ -8,7 +9,7 @@ class Equipment {};
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

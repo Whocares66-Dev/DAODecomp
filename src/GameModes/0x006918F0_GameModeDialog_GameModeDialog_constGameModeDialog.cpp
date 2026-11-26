@@ -1,17 +1,11 @@
 #include <string>
 #include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECDynArray.h"
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
 // Candidate for 0x006918F0 GameModeDialog::GameModeDialog(const GameModeDialog&).
 
 
-
-namespace ECBase { template<class T> class ECDynArray {
-public:
-    int pad[4];
-    ECDynArray(const ECDynArray& other);
-    ~ECDynArray();
-}; }
 
 class Conversation;
 class CutscenePlayer;
@@ -24,9 +18,6 @@ public:
     _Hash(const _Hash& other);
     ~_Hash();
 };
-}
-
-namespace Multithreading {
 }
 
 namespace ECBase { template<class K> class ECHashParams {}; template<class K, class V, class P> class ECHashMap : public stdext::_Hash {}; }

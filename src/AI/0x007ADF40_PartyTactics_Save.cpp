@@ -1,8 +1,8 @@
 #include "Gff4/BlockRef.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // best attempt, score 254 (0 = match), openai:gpt-6.1-terra: Score 254 at best, 21 checks; differs from +0x3: this/preset array/count occupy ebx/ebp/edi instead of ebp/edi/ebx, first loop uses different index address and byte-store ordering, later loop bounds/address scheduling also differ. Tried typed ECDynArray size/operator[], explicit and volatile offsets, separate counts, loop shapes, first-pointer capture. Volatile offset placed stack induction variable correctly, but perturbs allocation.
-namespace Gff4 {
-}
 #include "Stub.h"
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -22,7 +22,7 @@ public:
 }
 class PartyTacticEntry;
 namespace SmartData {
-class NoMemberLookup {}; class IndexedPointerMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+class NoMemberLookup {};  class InternalStorage {}; 
 template<class T, class L=NoMemberLookup, class S=InternalStorage, class N=ObserverNotification> class Attribute {
 public:
     int pad[4];

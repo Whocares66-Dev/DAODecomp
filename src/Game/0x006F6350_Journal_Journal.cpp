@@ -4,6 +4,8 @@
 // Constructs journal attributes, registers their names, and loads enabled codex groups.
 #include "ECBase/ECString.h"
 #include "LocString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 
 
 
@@ -22,12 +24,6 @@ class CCObject;
 class PlotTip;
 class ConversationRecord;
 class ChanterBoard;
-
-namespace ECBase {
-template<class T> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
-
-}
 
 namespace SmartData {
 struct IndexedPointerMemberLookup {};

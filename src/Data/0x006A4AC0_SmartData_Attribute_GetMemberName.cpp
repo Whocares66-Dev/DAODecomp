@@ -1,3 +1,5 @@
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/NoMemberLookup.h"
 class Equipment;
 
 namespace SmartData {
@@ -6,9 +8,9 @@ public:
     void* GetMemberName(void* container, unsigned int index);
 };
 
-class NoMemberLookup {};
+
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

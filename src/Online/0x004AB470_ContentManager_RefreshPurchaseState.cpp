@@ -1,6 +1,8 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
 #include "OnlineFeatures.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x004AB470 ContentManager::RefreshPurchaseState.
 
@@ -51,9 +53,9 @@ public:
 
 namespace SmartData {
 struct NoMemberLookup {};
-template<class T> struct IndexedPointerMemberLookup {};
+
 struct InternalStorage {};
-struct ObserverNotification {};
+
 template<class T, class Lookup, class Storage, class Notification>
 class Attribute {
 public:

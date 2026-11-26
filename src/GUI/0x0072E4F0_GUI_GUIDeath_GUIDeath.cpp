@@ -1,6 +1,9 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
 #include "LocString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 // These two concrete defaults are inherited by the named member map.
 #define HasMember(arg) HasMember(arg); static const int hasMemberPureSpecifier
 #define GetMemberId(arg) GetMemberId(arg); static const int memberIdPureSpecifier
@@ -36,10 +39,9 @@ public:
 
 
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 class TlkString;
 namespace SmartData {
-class NoMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+class NoMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; 
 template<class T,class L,class S,class N> class Attribute {
 public:
     Attribute(const LocString& s);

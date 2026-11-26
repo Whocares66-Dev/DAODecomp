@@ -22,7 +22,7 @@ public:
     FxFaceGraphNode();  // 0x00A14790
     virtual ~FxFaceGraphNode() = 0;  // body 0x00A14680 (the vftable slot holds _purecall)
     virtual void vf10() = 0;
-    virtual void vf14();  // 0x00A14010 (slot 5)
+    virtual void vfunction6(FxFaceGraphNode* dst);  // 0x00A14010 (slot 5)
     virtual void vf18();  // 0x00A14750 (slot 6)
 
     char unk8[4];                  // +0x8 an FxName

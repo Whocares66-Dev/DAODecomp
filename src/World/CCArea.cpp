@@ -54,6 +54,9 @@
 #include "Pathfinding/World.h" // verified class header (tools/adopt.py)
 #include "KDCreatureBranch.h"
 #include "KDCreatureNode.h"
+#include "Resources.h"
+
+inline Resources::~Resources() { Release(); }
 
 // Slot 1 returns the node kind in the binary; the headers still declare void.
 typedef int(__thiscall* NodeKindQuery)(void*);
@@ -1282,4 +1285,27 @@ void CCArea::RemoveCreature(KDCreatureNode* node, void* creature)
     node->GetEntry(entry);
     if (entry[0] == (unsigned int)c)
         node->creature = 0;
+}
+
+// From src/World/0x0067F290_CCArea_LoadLayout.cpp
+// FUNCTION: 0x0067F290
+bool CCArea::LoadLayout(void* are_gff) {
+    int success = 0;
+    layoutName = ReadFieldCExoString(are_gff, "Layout", &success, L"");
+    if (g_clientExoApp->GetModule() != 0 && !g_clientExoApp->GetModule()->unk174) {
+        ECBase::ECString rim = layoutName + L".rim";
+        ECResMan::Manager()->LoadRim(&rim, false, 0, 0, -1, -1, -1);
+    }
+    EC::ChunkManager* layout = chunkManager_658;
+    if (layout != 0) {
+        unsigned int id = CGameObject_data.Get();
+        bool loaded = layout->Load(&layoutName, id);
+        Resources res(layout->res420);
+        if (loaded) {
+            LoadPathfindExport(&res);
+            LoadLevelPhysics(&res);
+        }
+        return loaded;
+    }
+    return false;
 }

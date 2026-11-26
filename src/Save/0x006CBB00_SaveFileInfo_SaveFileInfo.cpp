@@ -1,4 +1,7 @@
 #include "ECBase/ECString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 // This vtable inherits IAttribute's implementations of these two methods.
 // Bind the header's pure specifiers to layout-neutral constants for this TU.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
@@ -15,15 +18,11 @@
 
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap { int pad[4]; };
-}
 namespace SmartData {
 class NoMemberLookup {};
 class NamedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class L, class S, class N> class Attribute {
 public:
     ~Attribute();

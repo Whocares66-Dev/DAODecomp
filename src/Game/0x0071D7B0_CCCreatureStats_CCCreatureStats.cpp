@@ -1,18 +1,19 @@
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
 #include "CreatureProperties.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 
 class CooldownManager { public: ~CooldownManager(); };
 class CreatureAbilities { public: ~CreatureAbilities(); };
 
 class StringMap { public: ~StringMap(); char pad[0x48]; };
 
-namespace ECBase { template<class T> struct ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
-
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 struct TlkString { char pad[0x28]; };
 
 template<class T> struct AttrSize { enum { value = 0x10 }; };

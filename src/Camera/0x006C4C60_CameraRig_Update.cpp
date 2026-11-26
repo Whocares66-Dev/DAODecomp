@@ -1,16 +1,10 @@
 // Candidate for 0x006C4C60 CameraRig::Update.
 #include "CameraRigShake.h"
 #include "CameraRigBehaviour.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 namespace ECBase {
 template<class T> class ECDynArray;
-template<> class ECDynArray<unsigned int> {
-public:
-    int pad0;
-    unsigned int* first;
-    unsigned int* last;
-    unsigned int* end;
-    void RemoveAt(unsigned int index);
-};
+
 }
 #include "ChunkPool.h"  // verified class header (tools/adopt.py)
 

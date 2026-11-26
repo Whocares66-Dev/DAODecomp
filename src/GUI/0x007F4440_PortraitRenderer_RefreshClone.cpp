@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
+#include "SmartData/SmartObject.h"
 // These verified headers provide different partial vector declarations.
 #define vector EffectHolderVector
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
@@ -8,9 +9,6 @@
 #include "AnimBase.h"
 
 
-namespace SmartData {
-class SmartObject { public: virtual void* GetClassInfo(); int pad4[21]; };
-}
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
     virtual void vf74();

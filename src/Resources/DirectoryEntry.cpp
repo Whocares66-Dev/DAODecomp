@@ -5,8 +5,7 @@ extern "C" int __cdecl _wcsnicmp(const wchar_t* a, const wchar_t* b, unsigned n)
 // FUNCTION: 0x00401C50
 ECFileAccess::DirectoryEntry::DirectoryEntry()
 {
-    unk20low = 0;
-    unk24 = 0;
+    unk20 = 0;
     unk28 = 0;
     unk2C = 0;
 }

@@ -1,34 +1,9 @@
 #include "ECBase/ECString.h"
 #include <windows.h>
+#include "ECBase/ECDynArray.h"
 
 
 void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-
-
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* begin;
-    T* end;
-    int cap;
-    static T s_default;
-
-    __forceinline unsigned size() const {
-        return begin == 0 ? 0 : (unsigned)(end - begin);
-    }
-
-    __forceinline T& operator[](unsigned i) {
-        if (begin == 0 || i >= size())
-            return s_default;
-        // The underlying checked vector access retains its validation here.
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return begin[i];
-    }
-};
-}
 
 namespace GUI {
 class CharGenMorphConfig {

@@ -258,7 +258,7 @@ void FUN_00A0C740_Construct(void* p) {
 
 // From src/ThirdParty_FaceFX/0x00A0C790_FUN_00A0C790.cpp
 // FUNCTION: 0x00A0C790
-void FxArchive::FUN_00A0C790(void* buffer, unsigned int count)
+void ::FxArchive::FUN_00A0C790(void* buffer, unsigned int count)
 {
     typedef unsigned char WordBytes[4];
     WordBytes* words = static_cast<WordBytes*>(buffer);

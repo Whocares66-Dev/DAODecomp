@@ -1,3 +1,6 @@
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #define wstring VC8WideString
 #include <vector>
 #undef wstring
@@ -34,17 +37,12 @@ public:
 }
 
 
-namespace ECBase {
-template<class K, class V, class P> class ECHashMap { public: int pad[4]; };
-template<class K> struct ECHashParams { };
-}
-
 namespace SmartData {
 class IAttribute;
 struct NoMemberLookup {};
 struct NamedMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 class IAttributeBase {
 public:
     virtual void FindMember();

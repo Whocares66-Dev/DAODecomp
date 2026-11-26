@@ -1,5 +1,7 @@
 // These IAttribute defaults have out-of-line implementations in src/Data/IAttribute.cpp.
 // Retain their signatures and slots while treating those defaults as concrete.
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #define HasMember(...) HasMember(__VA_ARGS__); static const int HasMemberHasDefault
 #define GetMemberId(...) GetMemberId(__VA_ARGS__); static const int GetMemberIdHasDefault
 #define NotifyObservers(...) NotifyObservers(__VA_ARGS__); static const int NotifyObserversHasDefault
@@ -23,8 +25,8 @@
 
 namespace ECBase {
 class ECString;
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
+
+
 }
 
 namespace SmartData {

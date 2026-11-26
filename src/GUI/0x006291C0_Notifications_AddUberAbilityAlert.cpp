@@ -1,16 +1,13 @@
 // Candidate for 0x006291C0 Notifications::AddUberAbilityAlert.
 
+#include "Stub.h"
 namespace std {
 template<class T> struct vector {
     void push_back(const T& v);
 };
 }
 
-class Stub {
-public:
-    int unk;
-    void* GetAddress_0xC();
-};
+
 
 namespace SmartData {
 class Attribute {

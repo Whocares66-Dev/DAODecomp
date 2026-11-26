@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 namespace std {
 template<class T> class list {
 public:
@@ -5,14 +6,6 @@ public:
     void* head;
     int unk8;
     void clear();
-};
-}
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int pad0[4];
-    void Clear(char release);
 };
 }
 

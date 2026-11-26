@@ -2,6 +2,9 @@
 #include <windows.h>
 #include <xstring>
 #include <xlocale>
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/NoMemberLookup.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
 #include <string>
 #include <sstream>
@@ -50,10 +53,10 @@ public:
 }
 
 namespace SmartData {
-template<class T> class NoMemberLookup {};
-template<class T> class IndexedPointerMemberLookup {};
+
+
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, template<class> class L = NoMemberLookup,
          class S = InternalStorage, class N = ObserverNotification> class Attribute {
 public:

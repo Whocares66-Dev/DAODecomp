@@ -3,10 +3,13 @@
 
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
- class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+ 
 class AttrA {
 public:
     virtual void* FindMember();
@@ -16,11 +19,7 @@ class AttrB {
 public:
     virtual ~AttrB();
 };
-template<class Map, class Lookup, class Storage, class Notify> class Attribute : public AttrA, public AttrB {
-public:
-    virtual ~Attribute();
-    virtual void* FindMember();
-};
+
 class SmartObject : public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int>>, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> {
 public:
     virtual Messages::ClassInfo* GetClassInfo();

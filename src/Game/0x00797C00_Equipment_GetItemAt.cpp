@@ -1,16 +1,6 @@
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace SmartData {
-struct NoMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
-template<class T, class A, class B, class C>
-class Attribute {
-public:
-    T Get();
-    int pad[4];
-};
-}
 
 class SlotItemLocation {
 public:

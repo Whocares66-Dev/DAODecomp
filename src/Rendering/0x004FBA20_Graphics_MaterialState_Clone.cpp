@@ -1,4 +1,5 @@
 #include "Graphics/MaterialBuilderTemp.h"  // verified class header (tools/adopt.py)
+#include "Stub.h"
 namespace std {
  template<class A, class B> struct pair { A first; B second; };
 template <class T>
@@ -23,9 +24,7 @@ struct SafePointer {
 };
 }
 
-struct Stub {
-    void* GetDword_0x0();
-};
+
 
 namespace D3DDriver {
 struct D3DGraphicsDriverManager {

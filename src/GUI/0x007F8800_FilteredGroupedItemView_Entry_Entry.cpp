@@ -1,4 +1,6 @@
 // The recovered headers embed independent versions of their dependencies.
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #define wstring LibraryWString
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
@@ -15,7 +17,6 @@
 
 unsigned int Crc32Wide(void* data, int length);
 
-namespace ECBase { template<class K, class V, class P> class ECHashMap {}; template<class K> class ECHashParams {}; }
 namespace SmartData {
 class IAttribute;
 struct PointerMemberLookup;

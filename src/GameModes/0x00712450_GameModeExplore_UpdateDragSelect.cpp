@@ -1,7 +1,9 @@
 #include <stdlib.h>
 #include "GameModeController.h"
+#include "ECBase/ECDynArray.h"
+#include "CCParty.h"
+#include "CClientExoApp.h"
 struct Point { int x,y; Point() {} Point(int a,int b):x(a),y(b) {} };
-namespace ECBase { template<class T> struct ECDynArray { int unk0; T *first, *last, *end; __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(((int)last-(int)first)>>2); } }; }
 typedef ECBase::ECDynArray<unsigned int> Selection;
 #include <GraphicsStructures/SelectionBox.h>
 class IGUISystem { public:
@@ -10,8 +12,8 @@ V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) 
 virtual GraphicsStructures::SelectionBox* GetSelectionBox(); };
 class CameraControllerExplore { public: V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15) virtual bool vf16(); };
 
-class CCParty { public: bool SetSelection(Selection*,bool); };
-class CClientExoApp { public: int pad[69]; GameModeController* gameModeController; int pad118[16]; IGUISystem* guiSystem; CCParty* GetParty(); };
+
+
 extern CClientExoApp* g_clientExoApp;
 class Input { public: static Input* Get(); bool IsDown(int*); int* AxisPair(int*,int*); };
 class GameModeExplore { public: int pad[23]; int modeNumber; static bool s_dragSelecting, s_dragBoxMoved; static Point s_dragSelectStart; static Selection s_dragSelection; void BeginDragSelect(); void SetDragSelectHighlight(Selection*,bool); void RebuildDragSelection(Selection*); void UpdateDragSelect(); };

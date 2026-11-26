@@ -1,4 +1,5 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "SmartData/ObserverNotification.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class TlkString {};
 namespace ECBase {
@@ -15,7 +16,7 @@ public:
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 extern int g_nullAttribute;
 class IndexedMemberLookup {

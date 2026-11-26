@@ -1,5 +1,7 @@
 #include "VC8StringOperations.h"
 #include "AnimBase.h"
+#include "SmartData/SmartObject.h"
+#include "CCObject.h"
 // Updates projectile fade and marks it for removal when cessation finishes.
 
 // These independently verified headers contain incompatible auxiliary declarations.
@@ -28,12 +30,7 @@ __forceinline ProjectileCache::ProjectileEntry* GetProjectile(ProjectileCache* c
 }
 
 #include "CGameObject.h"
-namespace SmartData { class SmartObject { public: virtual void* GetClassInfo(); int pad0[21]; }; }
-class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
-public:
-    virtual AnimBase* GetAnimation();
-    int pad0[(0x440 - 0x78)/4];
-};
+
 class CProjectile : public CCObject {
 public:
     int pad440;

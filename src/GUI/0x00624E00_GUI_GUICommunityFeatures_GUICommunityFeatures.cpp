@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 #define throw(spec)
 #include "ECBase/ECString.h"
 #include <vector>
@@ -31,7 +32,7 @@ struct IAttribute;
 struct NamedMemberLookup {};
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 struct PointerMemberLookup {};
 struct IndexedPointerMemberLookup {};
 

@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 namespace Stub {
 class Holder {
 public:
@@ -8,7 +9,7 @@ public:
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

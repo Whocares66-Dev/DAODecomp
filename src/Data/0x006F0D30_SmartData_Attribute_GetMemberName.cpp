@@ -1,17 +1,19 @@
 #include "Stub.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/NoMemberLookup.h"
 
 namespace ECBase {
 class ECDynArray {};
 }
 
 namespace SmartData {
-class NoMemberLookup {};
+
 class IndexedMemberLookup {
 public:
     void* GetMemberName(void* array, unsigned int index);
 };
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

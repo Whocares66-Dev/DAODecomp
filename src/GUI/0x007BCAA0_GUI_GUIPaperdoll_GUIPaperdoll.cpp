@@ -2,6 +2,9 @@
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
 #include "GUI/GUIPaperdoll/Command.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 // SmartObject and its notifier use the same Messages::Observer declaration.
 #define DAO_USE_MESSAGE_OBSERVER_BASE
 #include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
@@ -21,10 +24,7 @@ public:
 
 namespace ECBase {
 template<class K> class ECHashParams;
-template<class K, class V, class P>
-struct ECHashMap {
-    int pad[12];
-};
+
 
 template<class T>
 class ECDynArray : public std::vector<T> {
@@ -50,10 +50,10 @@ public:
 namespace SmartData {
 class NoMemberLookup {};
 class PointerMemberLookup {};
-template<class T> class IndexedPointerMemberLookup {};
+
 class NamedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template<class T, class L, class S, class N>
 class Attribute : public IAttribute {

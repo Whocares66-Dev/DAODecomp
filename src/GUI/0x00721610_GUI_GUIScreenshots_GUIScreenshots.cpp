@@ -1,3 +1,6 @@
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 namespace ECBase { template<class T> class ECDynArray; }
 // Keep the older observer header's auxiliary declarations separate from the
 // canonical MessageObserver bases and the standard library.
@@ -14,9 +17,8 @@ namespace ECBase { template<class T> class ECDynArray; }
 #include "ECBase/ECString.h"
 #undef GetClassInfo
 #undef RegisterClass
-namespace ECBase { template<class K> struct ECHashParams {}; template<class K,class V,class P> struct ECHashMap {}; }
 namespace SmartData {
-struct NoMemberLookup {}; struct NamedMemberLookup {}; struct IndexedMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
+struct NoMemberLookup {}; struct NamedMemberLookup {}; struct IndexedMemberLookup {}; struct InternalStorage {}; 
 template<class T,class L,class S,class N> class Attribute { public: ~Attribute(); int pad[7]; };
 
 }

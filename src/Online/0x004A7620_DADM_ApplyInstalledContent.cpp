@@ -1,35 +1,13 @@
-#include <intrin.h>
-class OnlineFeatures;
-class AddInRecord;
-namespace ECBase { template<class T> class ECDynArray; }
-
-// Supply the caller-visible members omitted by the partial declarations.
-#define find(c, pos) find(c, pos); wstring(const wchar_t* text)
-#define Get() Get(); OnlineFeatures* GetOnlineFeatures(); ECBase::ECDynArray<AddInRecord>* GetAddInManager(); char padCC[0x1bc - 0xcc]; int unk1bc; char pad1C0[0x20]; bool unk1e0
-#pragma push_macro("_Tidy")
-#define _Tidy() push_back(const T& value); void _Tidy() __pragma(pop_macro("_Tidy"))
-#include "Legacy/AddInRecordStandIns.h"
-#undef Get
-#undef find
-
-namespace ECBase {
-template<> class ECDynArray<AddInRecord> {
-public:
-    unsigned GetCount();
-    AddInRecord* At(unsigned);
-    void* operator=(void* other);
-};
-}
-
-template<> std::vector<std::wstring>::~vector();
-
-class DirectoryName {
-    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
-public:
-    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage); }
-    __forceinline DirectoryName(const wchar_t* text) { value().wstring::wstring(text); }
-    __forceinline ~DirectoryName() { value().~wstring(); }
-};
+#include "DADM.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "OfferManager.h"
+#include "ContentManager.h"
+#include "AddInsManager.h"
+#include "ECResMan/ResMan.h"
+#include "Stub.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 namespace ECBase {
 class ECDynArrayPtr {
@@ -38,45 +16,13 @@ public:
 };
 }
 
-class OfferManager {
-public:
-    void SnapshotAddInItems();
-    char pad0[0x90];
-    bool unk90;
-};
-
-class ContentManager {
-public:
-    void Refresh(char refresh_wallet, char refresh_content);
-};
-
-class OnlineFeatures {
-public:
-    char pad0[0x6d1c];
-    OfferManager* offerMgr;
-    ContentManager* contentManager;
-    ContentManager* contentManager2;
-};
-
-
-
-EclipseGame* FUN_00401F30();
-
 namespace GUI {
 void __stdcall ShowDialogBoxOk(unsigned int param_1);
 }
 
 namespace ECResMan {
-class ResMan {
-public:
-    std::vector<std::wstring>* RescanDirectorySources(std::vector<std::wstring>* names);
-    int count;
-};
-ResMan* __cdecl Manager();
 void __cdecl ReloadChangedResources(unsigned char flag);
 }
-
-
 
 class ModuleInfoList {
 public:
@@ -109,28 +55,31 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class DADM {
+class DirectoryName {
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
 public:
-    void ApplyInstalledContent(bool apply, bool success);
-    char pad0[0x162];
-    bool unk162;
-    bool unk163;
+    __forceinline ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    __forceinline DirectoryName(const wchar_t* text) { value().ECString::ECString(text); }
+    __forceinline ~DirectoryName() { value().~ECString(); }
 };
+
+template<>
+std::vector<ECBase::ECString>::~vector();
 
 // FUNCTION: 0x004A7620
 void DADM::ApplyInstalledContent(bool apply, bool success)
 {
-    if (ECResMan::Manager() != 0 && ECResMan::Manager()->count > 0) {
-        ECResMan::Manager()->count--;
+    if (ECResMan::Manager() != 0 && ECResMan::Manager()->field0 > 0) {
+        ECResMan::Manager()->field0--;
     }
-    if (apply && FUN_00401F30() != 0 && ECResMan::Manager() != 0) {
-        OnlineFeatures* of = FUN_00401F30()->GetOnlineFeatures();
+    if (apply && EclipseGame::Get() != 0 && ECResMan::Manager() != 0) {
+        OnlineFeatures* of = EclipseGame::Get()->GetOnlineFeatures();
         OfferManager* om = of->offerMgr;
         if (om != 0) {
             om->SnapshotAddInItems();
         }
-        if (EclipseGame::Get() != 0 && EclipseGame::Get()->unk1bc == 0 && EclipseGame::Get()->unk1e0 == 0) {
-            std::vector<std::wstring> names(0);
+        if (EclipseGame::Get() != 0 && EclipseGame::Get()->unk1BC == 0 && EclipseGame::Get()->unk1E0 == 0) {
+            ECBase::ECDynArray<ECBase::ECString> names(0);
             {
                 DirectoryName s1(L"WRITE_OVERRIDE:");
                 names.push_back(s1.value());
@@ -147,15 +96,15 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
                 om->unk90 = true;
             }
         } else {
-            if (!unk163 && FUN_00401F30() != 0 && EclipseGame::Get() != 0) {
-                ECBase::ECDynArray<AddInRecord>* arr = EclipseGame::Get()->GetAddInManager();
+            if (!unk163 && EclipseGame::Get() != 0 && EclipseGame::Get() != 0) {
+                AddInsManager* arr = EclipseGame::Get()->GetAddInManager();
                 unsigned int index = 0;
                 unsigned int count = arr->GetCount();
                 if (count > 0) {
                     do {
-                        AddInRecord* rec = (AddInRecord*)arr->At(index);
+                        AddInRecord* rec = static_cast<AddInRecord*>(arr->At(index));
                         if (rec->unk177 == false) {
-                            OnlineFeatures* of2 = FUN_00401F30()->GetOnlineFeatures();
+                            OnlineFeatures* of2 = EclipseGame::Get()->GetOnlineFeatures();
                             ContentManager* t = of2->contentManager2;
                             _ReadWriteBarrier();
                             if (t != 0) {
@@ -170,7 +119,7 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
                     } while (index < count);
                 }
             }
-            OnlineFeatures* of3 = FUN_00401F30()->GetOnlineFeatures();
+            OnlineFeatures* of3 = EclipseGame::Get()->GetOnlineFeatures();
             if (of3->contentManager != 0) {
                 of3->contentManager->Refresh(1, 1);
                 if (g_clientExoApp != 0) {

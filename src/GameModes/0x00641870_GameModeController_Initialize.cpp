@@ -5,9 +5,9 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
 #include <string>
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 
-namespace std {
-}
 class InitializationString : public ECBase::ECString {
 public:
     InitializationString(const wchar_t* text) : ECBase::ECString(text) {}
@@ -68,13 +68,10 @@ class SmartObject : public Messages::MessageObserver, public AttrBase {
 public:
 };
 
-template<class T, class A, class B, class C> class Attribute {
-public:
-    int pad[4];
-};
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
+
+
+
+
 }
 
 class InputMapper {

@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 namespace std {
 template <class T>
 class vector {
@@ -25,7 +26,7 @@ class HighlightInfo {};
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

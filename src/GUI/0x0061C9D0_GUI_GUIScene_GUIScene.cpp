@@ -2,22 +2,20 @@
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #undef GetClassInfo
 #undef RegisterClass
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x0061C9D0 GUI::GUIScene::GUIScene (copy constructor).
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-template<class T> struct ECHashParams {};
- template<class K, class V, class P> struct ECHashMap {};
-}
-
 namespace SmartData {
 struct NamedMemberLookup {};
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 
 template<class T, class L, class S, class N>
 class Attribute {

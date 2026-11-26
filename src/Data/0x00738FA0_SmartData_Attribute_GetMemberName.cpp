@@ -1,18 +1,15 @@
 #include "Stub.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 
 namespace GUI {
 template <class T>
 class AppearanceSlider {};
 }
 
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
-
 namespace SmartData {
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T>
 class IndexedPointerMemberLookup {

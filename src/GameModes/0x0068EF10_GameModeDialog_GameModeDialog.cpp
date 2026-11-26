@@ -1,5 +1,6 @@
 // Candidate for 0x0068EF10 GameModeDialog::~GameModeDialog.
 
+#include "Multithreading/SynchSafePointer.h"
 void operator delete(void* p) throw();
 
 namespace Messages {
@@ -103,14 +104,7 @@ public:
 
 } // namespace std
 
-namespace Multithreading { template<class T> class SynchSafePointer {
-public:
-    void Release();
-    ~SynchSafePointer() { Release(); }
-    int pad[4];
-};
-
-} // namespace Multithreading
+// namespace Multithreading
 
 class CutscenePlayer {
 public:

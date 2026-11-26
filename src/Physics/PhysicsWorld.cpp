@@ -1,4 +1,6 @@
 #include "Physics/PhysicsWorld.h"
+#include "Stub.h"
+
 namespace Physics {
 class PhysicsWorldHandle { public: virtual void vfunction0(); virtual float SetStep(float); };
 class PhysicsManager { public:
@@ -12,7 +14,6 @@ class PhysicsManager { public:
 class IPhysicsObject { public: virtual void Slot0(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3(); virtual void Slot4(void*); virtual void slot5(void*); };
 class DebugLineBatch { public: void Clear(); void AddLines(unsigned int, void*, void*); static DebugLineBatch* Get(); };
 }
-#include "Stub.h"
 extern float g_physicsGravityZ;
 
 __forceinline void AddScene(std::vector<unsigned int>& v, const unsigned int& value, NxScene* sdk, Physics::PhysicsScene* scene) {
@@ -21,6 +22,7 @@ __forceinline void AddScene(std::vector<unsigned int>& v, const unsigned int& va
 }
 
 // From src/Physics/0x008370C0_Physics_PhysicsWorld_BeginUpdate.cpp
+
 // FUNCTION: 0x008370C0
 void Physics::PhysicsWorld::BeginUpdate()
 {
@@ -156,4 +158,11 @@ Physics::PhysicsScene* Physics::PhysicsWorld::CreateScene(int flag)
     PhysicsScene* scene = new PhysicsScene(sdkScene, this, (bool&)flag);
     AddScene((std::vector<unsigned int>&)scenes, (unsigned int)scene, sdkScene, scene);
     return scene;
+}
+
+// From src/Physics/0x008372B0_Physics_PhysicsWorld_AddRadialImpulse.cpp
+// FUNCTION: 0x008372B0
+void Physics::PhysicsWorld::AddRadialImpulse(unsigned int index, const float* position, float magnitude, float radius)
+{
+    scenes[index]->AddRadialImpulse(position, magnitude, radius);
 }

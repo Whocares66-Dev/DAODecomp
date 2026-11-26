@@ -1,6 +1,7 @@
 #include "Gff4/BlockRef.h"
 #include <windows.h>
 #include "ItemLocation.h"
+#include "Stub.h"
 
 namespace SmartData {
 class IndexedMemberLookup; class IndexedPointerMemberLookup; class PointerMemberLookup; class NoMemberLookup; class InternalStorage; class ObserverNotification;
@@ -27,11 +28,7 @@ public:
 }
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > RecipeArray;
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-    int pad[7];
-};
+
 
 class Backpack {
 public:

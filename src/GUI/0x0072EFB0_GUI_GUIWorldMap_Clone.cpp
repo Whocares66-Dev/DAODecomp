@@ -1,4 +1,7 @@
 // These slots inherit the concrete implementations used by the object table.
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #define INHERITED_SLOT(method, args) method args; static const int method##PureSpecifier
 #define HasMember(id) INHERITED_SLOT(HasMember, (id))
 #define GetMemberId(name) INHERITED_SLOT(GetMemberId, (name))
@@ -18,9 +21,8 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observable.h"
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
-class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+class NamedMemberLookup {}; class InternalStorage {}; 
 template<class T, class A, class B, class C> class Attribute : public IAttribute, public Messages::Observable { public:
     virtual void* FindMember(unsigned int token);
     virtual ~Attribute();

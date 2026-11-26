@@ -1,11 +1,8 @@
 #include "Stub.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 
 class PlotGroup;
-
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
 
 namespace SmartData {
 class IndexedPointerMemberLookup {
@@ -13,7 +10,7 @@ public:
     void* GetMemberName(void* array, unsigned int index);
 };
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

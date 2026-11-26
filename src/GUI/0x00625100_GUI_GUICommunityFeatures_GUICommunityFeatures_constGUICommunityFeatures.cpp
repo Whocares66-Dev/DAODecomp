@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 namespace ECBase { template<class T> class ECDynArray; }
 #include "ECBase/ECString.h"
 #undef GetClassInfo
@@ -21,7 +22,7 @@ struct IAttribute;
 struct NamedMemberLookup {};
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 struct PointerMemberLookup {};
 struct IndexedPointerMemberLookup {};
 

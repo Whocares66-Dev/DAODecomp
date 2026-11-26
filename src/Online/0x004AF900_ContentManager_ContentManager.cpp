@@ -1,6 +1,7 @@
 // Candidate for 0x004AF900 ContentManager::~ContentManager. Check: python tools/daocheck.py <this file>
 
 #include "ECBase/ECString.h"
+#include "SmartData/ObserverNotification.h"
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
 #include "Messages/Observer.h"
@@ -23,7 +24,7 @@ namespace SmartData {
 class NoMemberLookup {};
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template<class T, class L, class S, class N> class Attribute {
 public:

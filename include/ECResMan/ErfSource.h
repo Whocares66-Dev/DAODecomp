@@ -1,7 +1,9 @@
 #pragma once
 #include <stddef.h>
+#include <vector>
 #include "ECResMan/ResourceSource.h"
 #include "ECFileAccess/FileAccess.h"
+#include "Resource.h"
 
 namespace ECResMan {
 // sizeof 0xD0 (proven-class-sizes; RIMSource's Task base starts at +0xD0).
@@ -28,7 +30,7 @@ public:
     unsigned char keyCheck[16];  // +0x98
     char padA8[0x10];
     ECFileAccess::FileAccess* file;  // +0xB8
-    char padBC[0x10];
+    ECBase::ECDynArray<Resource> resources;  // +0xBC
     bool flag;  // +0xCC
     char padCD[3];
 };

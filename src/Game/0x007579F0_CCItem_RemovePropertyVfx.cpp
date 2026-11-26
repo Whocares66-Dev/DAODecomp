@@ -1,11 +1,12 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "SmartData/ObserverNotification.h"
 
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class L, class S, class N>
 class Attribute {
 public:

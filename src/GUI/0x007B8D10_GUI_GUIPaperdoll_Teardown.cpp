@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 
 class CCObject {
 public:
@@ -49,16 +50,6 @@ class VObj {
 public:
     virtual void vf0(int flags);
 };
-
-namespace Multithreading {
-template<> class SynchSafePointer<int> {
-public:
-    void MakeWeak();
-    int* target;
-    void* unk4;
-};
-}
-
 
 namespace Eclipse {
 class IGraphicsInternal {

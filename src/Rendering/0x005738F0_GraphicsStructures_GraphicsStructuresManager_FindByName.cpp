@@ -1,18 +1,12 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 namespace ECBase {
 
 
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
+
 template<class T> T ECDynArray<T>::s_default;
-}
-
-namespace Multithreading {
-
 }
 
 namespace GraphicsStructures {

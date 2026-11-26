@@ -65,7 +65,7 @@ public:
     bool UpdateScalarBlend(float dt, ScalarBlend* b);  // 0x006C2220
     void UpdateTacticalCollision();  // 0x006C3180
     ~CameraRig();  // 0x006C4070
-    // void * CameraRig();  // 0x006C3E80 (signature not declarable here)
+    CameraRig();  // 0x006C3E80
     void FadeNearbyObjects(float dt);  // 0x006C4130
 
     unsigned char trailing;  // +0x0 structs.csv
@@ -73,13 +73,15 @@ public:
     float trailCountdown;  // +0x4 structs.csv
     float pitchMax;  // +0x8
     float pitchMin;  // +0xC
-    char pad_0010[0x8];  // +0x10 nothing proves a field here
+    float unk10;  // +0x10
+    float unk14;  // +0x14
     float measuredYaw;  // +0x18
     float yaw;  // +0x1C
     float measuredPitch;  // +0x20
     float zoom;  // +0x24
     float measuredRadius;  // +0x28
-    char pad_002C[0x4];  // +0x2C nothing proves a field here
+    unsigned char unk2C;  // +0x2C
+    char pad_002D[0x3];  // +0x2D nothing proves a field here
     int collisionMode;  // +0x30
     float pullIn;  // +0x34
     float pullInReleaseSpeed;  // +0x38
@@ -91,7 +93,8 @@ public:
     float pitchRate;  // +0x48
     float orbitFarRadius;  // +0x4C
     float pitchKept;  // +0x50
-    char pad_0054[0x1C];  // +0x54 nothing proves a field here
+    char pad_0054[0xC];  // +0x54 nothing proves a field here
+    Math::Vector4f unk60;  // +0x60
     Math::Vector4f finalPosition;  // +0x70
     __m128 rawPosition;  // +0x80
     Quaternion orientation;  // +0x90

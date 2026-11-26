@@ -3,16 +3,12 @@
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CCCreature.h"
+#include "CClientExoApp.h"
 
-class CCCreature {
-public:
-    void ForScript_ScaleEquippedItems(int level);
-};
 
-class CClientExoApp {
-public:
-    CGameObject* GetObjectById(unsigned int id);
-};
+
+
 extern CClientExoApp* g_clientExoApp;
 
 

@@ -1,45 +1,8 @@
 #include "Gff4/TypeWord.h"
 #include <map>
+#include "Map.h"
 
-template<class K, class V>
-class Map {
-public:
-    typedef std::map<K, V> Tree;
 
-    Tree tree;
-    K defaultKey;
-    V defaultValue;
-
-    struct Iterator {
-        typename Tree::iterator it;
-        bool valid;
-        Iterator() {}
-    };
-
-    __forceinline Iterator Begin() {
-        bool nonempty = !tree.empty();
-        Iterator i;
-        if (nonempty) {
-            i.it = tree.begin();
-            i.valid = true;
-        } else {
-            i.valid = false;
-        }
-        return i;
-    }
-
-    __forceinline const K& Key(Iterator i) const {
-        return i.valid ? i.it->first : defaultKey;
-    }
-
-    __forceinline void Next(Iterator& i) {
-        if (i.valid) {
-            ++i.it;
-            if (i.it == tree.end())
-                i.valid = false;
-        }
-    }
-};
 
 namespace Gff4 {
 class File {

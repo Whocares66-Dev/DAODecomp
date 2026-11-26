@@ -1,10 +1,11 @@
 #include "ECBase/ECString.h"
+#include "SmartData/ObserverNotification.h"
 
 namespace ECBase { class ECString; }
 namespace SmartData {
 class NoMemberLookup {};
 class ExternalStorage {};
-class ObserverNotification {};
+
 template<class T, class L, class S, class N>
 class Attribute {
 public:

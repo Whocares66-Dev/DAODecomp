@@ -1,4 +1,7 @@
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 // These two slots have concrete IAttribute implementations in this binary.
 // Retain their header signatures while consuming the legacy pure specifiers.
 #define HasMember(...) HasMember(__VA_ARGS__); static const int hasMemberPureSpecifier
@@ -12,14 +15,10 @@
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #undef Observer
 #undef std
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-}
 namespace SmartData {
 class NamedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class A, class B, class C>
 class Attribute : public IAttribute, public Messages::Observable {
 public:

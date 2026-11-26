@@ -2,13 +2,14 @@
 #include "ECBase/ECString.h"
 #include <windows.h>
 #include "AIMaster.h"
+#include "SmartData/ObserverNotification.h"
 
 
 namespace ECBase { class ECString; }
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class L, class S, class O> class Attribute {
 public:
     virtual void vf0();

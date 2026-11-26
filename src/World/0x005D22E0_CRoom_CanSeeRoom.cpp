@@ -1,36 +1,7 @@
+#include "ECBase/ECDynArray.h"
 namespace EC { class ChunkManager; }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    unsigned int unk0;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-
-    __forceinline unsigned int size() const
-    {
-        return first == 0 ? 0 : last - first;
-    }
-
-    __forceinline T& checked(unsigned int index)
-    {
-        if (index >= size())
-            _invalid_parameter_noinfo();
-        return first[index];
-    }
-
-    __forceinline T& operator[](unsigned int index)
-    {
-        if (index < size())
-            return checked(index);
-        return s_default;
-    }
-};
-}
 
 class IRoomLayout {
 public:

@@ -1,17 +1,5 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-namespace Math {
-
-}
-
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    ECDynArray(const ECDynArray& source);
-    ~ECDynArray();
-    int pad0[4];
-};
-}
+#include "ECBase/ECDynArray.h"
 
 namespace Graphics {
 namespace MaterialObjectInstance {

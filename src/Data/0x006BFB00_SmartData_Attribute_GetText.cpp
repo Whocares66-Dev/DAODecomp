@@ -1,5 +1,6 @@
 #include <sstream>
 #include "ECBase/ECString.h"
+#include "SmartData/ObserverNotification.h"
 
 // The game uses an out-of-line default constructor for its wide strings.
 namespace std {
@@ -11,7 +12,7 @@ namespace GUI { class DragData; }
 namespace SmartData {
 class PointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class L, class S, class N>
 class Attribute {
 public:

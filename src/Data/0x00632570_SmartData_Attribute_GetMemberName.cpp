@@ -1,14 +1,15 @@
 #include "Stub.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 
 namespace ECBase {
 class PartyMemberApproval;
-template <class T>
-class ECDynArray {};
+
 }
 
 namespace SmartData {
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T>
 class IndexedPointerMemberLookup {

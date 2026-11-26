@@ -1,6 +1,8 @@
 #include "Messages/MessageReceiver.h"
 #include <vector>
 #include "Messages/MessageObserver.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 // The original vtable uses concrete IAttribute defaults for these two slots.
 // Preserve their header signatures and ownership while consuming the header's
 // pure specifiers as static constants, which occupy no object storage.
@@ -12,7 +14,6 @@
 // These headers carry their own legacy vector declarations.
 #include "Messages/Observer.h"
 #include "Messages/Observable.h"
-namespace ECBase { template<class T> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 class TlkString;
 namespace SmartData {
 class NamedMemberLookup; class NoMemberLookup; class InternalStorage; class ObserverNotification;

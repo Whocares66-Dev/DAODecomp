@@ -1,3 +1,5 @@
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/NoMemberLookup.h"
 class CCCreature;
 namespace SmartData {
 class PointerMemberLookup {
@@ -6,9 +8,9 @@ public:
     virtual void vf04();
     virtual bool vf08(unsigned int token);
 };
-class NoMemberLookup {};
+
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

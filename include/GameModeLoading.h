@@ -44,6 +44,7 @@ public:
     GameModeLoading(const GameModeLoading& other);  // 0x006C61E0
     bool IsAnyObjectLoading();  // 0x006C6EE0
     void NotifyGuiLoadStarted();  // 0x006C5EC0
+    void PlaceParty();  // 0x006C73C0
     bool ReadArrivalPoint(ArrivalPoint* ap);  // 0x006C7080
     void RegisterAreaToken();  // 0x006C6FD0
     static void ReleaseGraphicsCaches();  // 0x006C5200
@@ -55,6 +56,7 @@ public:
     void UpdateAreaListSwap();  // 0x006C8800
     void UpdateAreaTransition();  // 0x006C7380
     void UpdateGameLoad();  // 0x006C76F0
+    void UpdateLightLoading();  // 0x006C8420
     bool UseWorldMapAsScreen();  // 0x006C6060
 
     unsigned short loadKind;  // +0x84 structs.csv
@@ -62,7 +64,15 @@ public:
     ArrivalPoint arrivalPoint;  // +0x90
     GameModeLoadingState* state;  // +0x130
     Resources field134;  // +0x134
-    char field138[16];  // +0x138, type Guard138 has no real header yet: bytes
+    union {
+        char field138[16];  // +0x138, type Guard138 has no real header yet: bytes
+        struct {
+            int unk138;
+            int field13C;
+            unsigned long field140;
+            int field144;
+        };
+    };
     bool interruptible;  // +0x148
     unsigned char field149;  // +0x149
     unsigned char saveFailed;  // +0x14A structs.csv

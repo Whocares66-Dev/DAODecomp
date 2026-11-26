@@ -58,13 +58,14 @@ public:
         return buf.data;
     }
     __forceinline const char* GetData() { return c_str(); }
-    FxTicker* FUN_00A08E60(FxTicker*);
+    __declspec(noalias) FxTicker* FUN_00A08E60(FxTicker*);
+    FxString* FUN_00A08CF0(const FxString&);  // 0x00A08CF0
     FxString(unsigned int reserve);
 #ifdef DAO_FX_STRING_LOCAL_COPY_CONSTRUCTOR
     __forceinline FxString(const FxString& other);
 #else
     __forceinline FxString(const FxString& other)
-        : buf(other.buf.length, true) {
+        : buf(other.buf.length == 0 ? 0 : other.buf.length + 1) {
         buf.length = Copy(buf.data, other.buf.data, other.buf.length, other);
         if (buf.length)
             buf.data[buf.length] = 0;

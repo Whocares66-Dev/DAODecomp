@@ -1,4 +1,6 @@
 #include "Messages/MessageObserver.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 // This vtable uses the out-of-line IAttribute implementations of these two
 // methods. Bind the header's pure specifiers to static constants so the
 // declarations retain the header signatures and occupy their original slots.
@@ -16,10 +18,6 @@
 class ConversationLine;
 #include "Messages/Private/ObserverArray.h"
 
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K,class V,class P> class ECHashMap {};
-}
 namespace SmartData {
 class NamedMemberLookup;
 class IndexedPointerMemberLookup;

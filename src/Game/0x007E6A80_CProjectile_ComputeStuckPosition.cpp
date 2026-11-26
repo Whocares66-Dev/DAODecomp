@@ -4,6 +4,7 @@
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TypeWord.h"
+#include "SmartData/SmartObject.h"
 // The two verified headers carry independent declarations of their helpers.
 namespace EffectsHolderDeclarations {
 namespace Gff4 { using ::Gff4::TypeWord; }
@@ -24,13 +25,6 @@ struct __declspec(align(16)) Quaternion {
 struct AnimBase {
     Quaternion GetOrientation() const;
 };
-
-namespace SmartData {
-struct SmartObject {
-    virtual void* GetClassInfo();
-    int pad04[(0x58 - 4) / 4];
-};
-}
 
 struct CCObject : CGameObject, SmartData::SmartObject, SEffectsHolder {
     int pad78[(0x440 - 0x78) / 4];

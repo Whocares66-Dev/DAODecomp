@@ -1,5 +1,7 @@
 #include "ECBase/ECString.h"
 #include "LocString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 
 
 
@@ -16,11 +18,6 @@ struct NamedMemberLookup {};
 struct InternalStorage {};
 struct ObserverNotification {};
 }
-namespace ECBase {
-template<class K> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
-}
-
 namespace SmartData {
 template<class T, class L, class S, class N>
 class Attribute {

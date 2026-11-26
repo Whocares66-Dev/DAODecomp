@@ -3,18 +3,14 @@
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 
 #include <string>
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 
 // This standard-library operation is out of line in the game.
 namespace std {
 template<> void vector<void*>::_Tidy() throw();
-}
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-    int pad[4];
-};
 }
 
 // VC8's SDK string contains a character buffer that changes /GS instrumentation.
@@ -39,16 +35,11 @@ public:
     virtual ~ArmyInfo();
 };
 
-namespace ECBase {
-template<class K> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
-}
-
 namespace SmartData {
 struct NoMemberLookup {};
 struct IndexedPointerMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 
 template<class T, class L, class S, class N>
 class Attribute {
@@ -93,8 +84,6 @@ public:
     TokenNameTable names;
 };
 }
-
-namespace ScriptBackend_ns {}
 
 namespace Messages {
 class ObservableBase {

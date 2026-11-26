@@ -3,25 +3,25 @@
 #include "Messages/MessageObserver.h"
 
 #include "Stub.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 
 struct unk_ptr {};
 
 namespace ECBase {
 // Retain the verified storage layout and expose the legacy cleanup entry point.
-template<class T>
-class ECDynArray : public std::vector<T> {
-public:
-    void DestroyAll(char freeStorage);
-};
-template<class K, class V, class P> struct ECHashMap { int pad[4]; };
-template<class K> struct ECHashParams { };
+
+
+
 }
 
 namespace SmartData {
 struct NoMemberLookup { };
 struct IndexedPointerMemberLookup { };
 struct InternalStorage { };
-struct ObserverNotification { };
+
 struct TlkString { };
 struct NamedMemberLookup { };
 class IAttribute;

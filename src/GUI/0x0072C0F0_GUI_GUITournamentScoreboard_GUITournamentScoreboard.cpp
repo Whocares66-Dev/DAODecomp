@@ -1,3 +1,6 @@
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 namespace ECBase { template<class T> class ECDynArray; }
 // These reconstructed headers contain distinct declarations of the same base
 // classes. Keep the MessageObserver hierarchy and the full Observable type.
@@ -16,9 +19,7 @@ namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/Observer.h"
 
 #include "Messages/Observable.h"
-namespace ECBase { template<class T> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace GUI { class TournamentScoreboardEntry; }
-namespace ECBase { template<> class ECDynArray<GUI::TournamentScoreboardEntry*> { public: void DestroyAll(char); }; }
 namespace SmartData {
 class NamedMemberLookup; class IndexedPointerMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T,class L,class S,class N> class Attribute;

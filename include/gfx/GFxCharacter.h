@@ -308,7 +308,7 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         Mask_UsedAsMask = 0x8000
     };
     UInt16 Flags;
-    UByte unk8E;
+    bool unk8E;
     UByte RollOverCnt;
 public:
     UInt IncrementRollOverCnt() { return RollOverCnt++; }
@@ -690,6 +690,8 @@ protected:
     virtual bool ExecuteCFunction(const GASCFunctionPtr function, const GASValueArray& params);
 
     virtual UInt GetCursorType() const { return GFxMouseCursorEvent::ARROW; }
+
+    virtual bool vfA0();  // 0x0091FDD0
 };
 
 class GFxPointTestCache;

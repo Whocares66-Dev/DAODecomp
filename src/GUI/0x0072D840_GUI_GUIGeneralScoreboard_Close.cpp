@@ -1,12 +1,9 @@
 // Candidate for 0x0072D840 GUI::GUIGeneralScoreboard::Close.
 
+#include "ECBase/ECDynArray.h"
 namespace ECBase {
 class unk_ptr;
-template <class T>
-class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-};
+
 }
 
 namespace Stub {

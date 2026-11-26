@@ -1,19 +1,12 @@
 #include <windows.h>
 #include "Renderer/SubmissionQueueProgram.h"  // verified class header (tools/adopt.py)
-
-namespace Renderer {
-
-}
+#include "GraphicsStructures/Array.h"
 
 namespace GraphicsStructures {
 class MeshParticle {
 };
 
-template<class T> class Array {
-public:
-    ~Array();
-    int pad0[3];
-};
+
 
 class IfaceA4 {
 public:

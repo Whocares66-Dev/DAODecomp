@@ -17,7 +17,10 @@ struct __declspec(align(8)) GJPEGDecompressStruct {
     void* err;
     char pad4[0x14];
     void* src;
-    char pad1C[0x194];
+    char pad1C[0x40];
+    UInt output_width;               // +0x5C (+0x64 in GJPEGInputImpl_jpeglib)
+    UInt output_height;              // +0x60 (+0x68 in GJPEGInputImpl_jpeglib)
+    char pad64[0x14C];
 };
 
 class GJPEGInputImpl_jpeglib : public GJPEGInput {

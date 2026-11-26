@@ -1,12 +1,9 @@
 #include <windows.h>
-
-namespace std {
-    class wstring { public: int pad[7]; };
-}
+#include "ECBase/ECDynArray.h"
 
 namespace ECBase {
     class ECString;
-    template<class T> class ECDynArray { public: static int s_default; };
+
 }
 
 #include <Multithreading/ScopedLock.h>

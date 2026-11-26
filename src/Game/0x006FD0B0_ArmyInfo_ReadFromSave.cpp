@@ -4,22 +4,17 @@
 #include "Messages/MessageObserver.h"  // Includes the observer hierarchy.
 #include "Messages/MessageReceiver.h"
 #include <string>
-
-namespace Gff4 {
-}
+#include "ECBase/ECHashParams.h"
 
 #include "Stub.h"
-
-namespace ECBase {
-template<class K, class V, class P> struct ECHashMap { int pad[4]; };
-template<class K> struct ECHashParams { };
-}
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 
 namespace SmartData {
 struct NoMemberLookup { };
 struct NamedMemberLookup { };
 struct InternalStorage { };
-struct ObserverNotification { };
+
 
 class AttrSub {
 public:

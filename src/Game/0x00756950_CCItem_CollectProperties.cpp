@@ -1,4 +1,5 @@
 // Candidate for 0x00756950 CCItem::CollectProperties.
+#include "SmartData/ObserverNotification.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
@@ -31,7 +32,7 @@ public:
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class L, class S, class N> class Attribute {
 public:
     int pad[4];

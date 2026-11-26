@@ -6,6 +6,9 @@
 // Keep them isolated; the controller uses the consolidated MessageObserver ABI.
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 
 namespace SmartData {
 template<class T, class A, class B, class C> class Attribute {
@@ -16,7 +19,7 @@ public:
 };
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 }
 
 namespace Math {
@@ -32,10 +35,6 @@ struct SineFade {
 };
 }
 
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-}
 namespace SmartData {
 class IAttribute;
 class NamedMemberLookup {};

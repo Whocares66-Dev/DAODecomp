@@ -43,6 +43,7 @@ namespace Multithreading
 }
 
 // From src/Game/0x00747B40_CAppearance_SetOriginalType.cpp
+
 // FUNCTION: 0x00747B40
 void CAppearance::SetOriginalType(unsigned short type)
 {
@@ -488,4 +489,14 @@ bool CAppearance::LoadHairTint(void* dest)
 CAppearance::~CAppearance()
 {
     loaded = false;
+}
+
+// From src/Game/0x00748240_CAppearance_ClearSlots.cpp
+// FUNCTION: 0x00748240
+void CAppearance::ClearSlots()
+{
+    for (unsigned char slot = 0; slot < 7; ++slot) {
+        SetSlotBaseItem(slot, 0xffff);
+        SetSlotVariation(slot, 0xff);
+    }
 }

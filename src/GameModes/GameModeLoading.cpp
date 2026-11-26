@@ -29,6 +29,17 @@
 #include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
 #include "Graphics/MaterialStateManager.h" // verified class header (tools/adopt.py)
 #include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
+#include "GameModeLoadingState.h"
+#include "Eclipse/IGraphics.h"
+#include "CCObject.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "EngineServices.h"
+#include "ECLog.h"
+
+extern "C" unsigned long __stdcall GetTickCount();
+extern Eclipse::IGraphics* g_graphics;
+template<> unsigned int std::vector<unsigned int>::size() const;
 
 namespace TexManager
 {
@@ -201,4 +212,78 @@ void GameModeLoading::ReleaseGraphicsCaches()
     Graphics::MaterialStateManager::Get()->PurgeExpired();
     Graphics::MaterialShaderManager::Get()->PurgeReleased();
     Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
+}
+
+// From src/GameModes/0x006C8420_GameModeLoading_UpdateLightLoading.cpp
+// FUNCTION: 0x006C8420
+void GameModeLoading::UpdateLightLoading()
+{
+    GameModeLoadingState* st = state;
+    int fail = st->failCode;
+    if (fail == 0) {
+        ECBase::ECString a;
+        switch (st->listSwapStep) {
+        case 0: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 11:
+            return;
+        case 1:
+            if (!Stub::ReturnFalse() && EngineServices::Get() != 0) {
+                ECLog::Log((ECLog*)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x708, 0x16, L"Area Transition - Start");
+            }
+            field13C = 5;
+            field140 = GetTickCount();
+            SendLoadFrameRateTelemetry();
+            g_clientExoApp->SetPaused(1, 0);
+            ResetWorldForLoad();
+            st->SetListSwapStep(2);
+            break;
+        case 2:
+            g_graphics->SetLoadingScreenRendering(true);
+            st->SetListSwapStep(10);
+            break;
+        case 10:
+            SwitchToArrivalArea();
+            st->SetListSwapStep(0xd);
+            // fall through
+        case 0xd:
+            if (!IsAnyObjectLoading()) {
+                if (EclipseGame::Get() != 0) {
+                    int sum = 0;
+                    CCArea* area = g_clientExoApp->GetModule()->CurrentArea();
+                    if (area != 0) {
+                        CCArea* area2 = g_clientExoApp->GetModule()->CurrentArea();
+                        ECBase::ECDynArray<unsigned int>* ids = &area2->objectIds;
+                        unsigned int index = 0;
+                        if (ids->size() > 0) {
+                            do {
+                                CClientExoApp* app = g_clientExoApp;
+                                unsigned int* p = (unsigned int*)ids->At(index);
+                                CCObject* obj = app->GetObjectById(*p);
+                                if (obj != 0) {
+                                    unsigned char r = obj->ShouldShowInteractiveEffect();
+                                    sum += r;
+                                }
+                                index = index + 1;
+                            } while (index < ids->size());
+                        }
+                        ECBase::ECString b;
+                        ECBase::ECString::Format(&b, L"%s/%d", area->tag.c_str(), sum);
+                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x494e4c54, &b, 0);
+                    }
+                }
+                PlaceParty();
+                updateLod = true;
+                st->SetListSwapStep(0xe);
+            }
+            break;
+        case 0xe:
+            g_clientExoApp->SetPaused(0, 0);
+            arrivalPoint.areaTag.Assign(L"");
+            st->SetAreaStep(1);
+            SetLoadKind(6);
+            if (!Stub::ReturnFalse() && EngineServices::Get() != 0) {
+                ECLog::Log((ECLog*)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x769, 0x16, L"Area Transition - End");
+            }
+            break;
+        }
+    }
 }

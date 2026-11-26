@@ -1,14 +1,6 @@
 #include "SmartData/IAttribute.h"
 #include "Messages/IObservable.h"
-
-namespace ECBase {
-template<class T> class ECDynArray {
-    int unk0;
-    T* begin;
-    T* end;
-    T* capacity;
-};
-}
+#include "ECBase/ECDynArray.h"
 
 namespace SmartData {
 class NoMemberLookup;

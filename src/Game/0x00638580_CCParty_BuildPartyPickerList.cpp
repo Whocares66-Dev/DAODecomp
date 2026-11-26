@@ -1,5 +1,6 @@
 // Candidate for 0x00638580 CCParty::BuildPartyPickerList.
 
+#include "ECBase/ECHashMap.h"
 #pragma auto_inline(off)
 #define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -23,11 +24,7 @@ public:
     static T s_default;
 };
 
-template <class K, class V>
-class ECHashMap {
-public:
-    __declspec(noalias) V* Find(const K& key);
-};
+
 }
 
 class CCCreature;

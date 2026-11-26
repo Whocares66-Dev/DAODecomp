@@ -1,5 +1,6 @@
 #include <vector>
 #include "SmartData/IAttribute.h"
+#include "SmartData/ObserverNotification.h"
 
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
@@ -27,7 +28,7 @@ class NoMemberLookup {};
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class CustomStorage {};
-class ObserverNotification {};
+
 
 template<class T, class L, class S, class N>
 class Attribute : public IAttribute {

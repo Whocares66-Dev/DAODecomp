@@ -1,13 +1,7 @@
 // Candidate for 0x00493850 LockerManager::FinishDownload.
 
+#include "ECBase/ECDynArray.h"
 struct OnlineRec48 { int data[12]; };
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void RemoveAt(unsigned int index);
-};
-}
 
 class OnlineDownload {
 public:

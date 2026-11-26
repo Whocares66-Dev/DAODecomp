@@ -1,4 +1,7 @@
 #include "CResGFF.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "Map.h"
 #define _interlockedbittestandset windows_interlockedbittestandset
 #define _interlockedbittestandreset windows_interlockedbittestandreset
 #include <windows.h>
@@ -73,7 +76,6 @@ class CResARE : public CResGFF { public: virtual ~CResARE(); };
 template<> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArray<unsigned int>&);
 template<> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(const ECBase::ECDynArray<ECBase::ECString>&);
 
-namespace ECBase { template<class K> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace SmartData {
 template<class K,class V,class P> class Attribute<ECBase::ECHashMap<K,V,P>,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable {
 public:
@@ -112,7 +114,7 @@ class NamedHashMap { public: NamedHashMap(const NamedHashMap&); ~NamedHashMap();
 class RoomDoorMap { public: RoomDoorMap(const RoomDoorMap&); ~RoomDoorMap(); int unk0[9]; };
 struct unk_20byte { int unk0[5]; }; struct unk_8byte { int unk0[2]; };
 
-template<class K,class V> class Map : public std::map<K,V> { public: int unkC, unk10; };
+
 class ScriptVariableTable { public: std::vector<unk_20byte> values[13]; int unkD0; };
 class ExploredAreaMap; class ObjectTimer; class CScriptEvent; class KDCreatureNode; class CPhysicsTriggerReport; class EffectList; class EventListenerEntry;
 namespace Graphics { class ISceneInstance; } namespace EC { class ChunkManager; } namespace Renderer { class FrameBufferEffects; }

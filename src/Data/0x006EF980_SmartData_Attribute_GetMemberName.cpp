@@ -1,9 +1,6 @@
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 class CodexEntry {};
-
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
 
 #include "Stub.h"
 
@@ -15,7 +12,7 @@ public:
 };
 class IndexedPointerMemberLookupTag {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

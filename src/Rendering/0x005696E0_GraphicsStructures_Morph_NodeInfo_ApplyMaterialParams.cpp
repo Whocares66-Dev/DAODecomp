@@ -2,12 +2,12 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 #include <map>
 #include <string>
+#include "ECBase/ECDynArray.h"
 namespace Graphics { class IResourceVisitable; }
 #include <stdlib.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Multithreading { template<class T> struct SynchSafePointer { T* ptr; int unk4; }; }
-namespace Math {  }
-namespace ECBase { template<class T> struct ECDynArray { T* data; int size, capacity, unkC; }; }
+
 namespace Graphics {
 class Texture;
 class MaterialParameterNames { public: static MaterialParameterNames* Get(); void* GetName(unsigned); };

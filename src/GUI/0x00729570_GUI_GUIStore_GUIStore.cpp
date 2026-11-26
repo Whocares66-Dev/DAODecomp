@@ -2,15 +2,13 @@
 
 #include "Messages/MessageReceiver.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
 #include "SmartData/TokenStringNotifier.h"
-namespace ECBase {
-template<class T> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
-}
-
 struct FilteredGroupedItemView;
 
 namespace SmartData {
@@ -19,7 +17,7 @@ struct IAttribute;
 struct NoMemberLookup {};
 struct IndexedPointerMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 
 template<class T, class L, class S, class N>
 class Attribute {

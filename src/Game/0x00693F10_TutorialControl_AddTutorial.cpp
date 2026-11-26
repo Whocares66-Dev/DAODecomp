@@ -1,6 +1,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
 #include "LocString.h"
+#include "SmartData/ObserverNotification.h"
 
 
 class Tutorial;
@@ -58,7 +59,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 #include "Stub.h"
 namespace SmartData {
-struct IndexedPointerMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
+struct IndexedPointerMemberLookup {}; struct InternalStorage {}; 
 template<class T, class L, class S, class N> class Attribute {
 public:
     virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void NotifyObservers();

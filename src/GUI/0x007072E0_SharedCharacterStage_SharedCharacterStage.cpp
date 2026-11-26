@@ -1,4 +1,7 @@
 #include "RIMTreeManager.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 // IAttribute does not use hash_map; avoid the incompatible STL declarations.
 #define _HASH_MAP_
 #include "SmartData/IAttribute.h"
@@ -64,13 +67,12 @@ public:
 };
 }
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class __declspec(novtable) SmartObject : public Messages::MessageObserver {
 public:
     virtual ~SmartObject();
 };
-class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+class NamedMemberLookup {}; class InternalStorage {}; 
 template<class T, class L, class S, class N> class __declspec(novtable) Attribute { public: virtual void FindMember(); virtual ~Attribute(); };
 class __declspec(novtable) AttrMap2 {
 public:

@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/MessageReceiver.h"
 #include <vector>
@@ -17,7 +18,7 @@ namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/Observable.h"
 namespace ECBase {
 struct unk_ptr;
-template<> class ECDynArray<unk_ptr> { public: void DestroyAll(char); };
+
 template<class T> struct ECHashParams;
 template<class K, class V, class P> struct ECHashMap;
 }

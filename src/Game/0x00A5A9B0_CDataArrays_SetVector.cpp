@@ -1,17 +1,6 @@
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
-
-namespace GraphicsStructures {
-template<class T>
-class Array {
-public:
-    Array(unsigned int capacity);
-    void SetSize(unsigned int n);
-    int pad0;
-    unsigned int size;
-    int pad8;
-};
-}
+#include "GraphicsStructures/Array.h"
 
 namespace ECBase {
 template<class T>

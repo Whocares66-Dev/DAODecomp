@@ -4,8 +4,8 @@
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialTechnique.h"
 
-
 // From src/Rendering/0x004F25B0_Graphics_MaterialStateOverride_IsIdle.cpp
+
 // FUNCTION: 0x004F25B0
 unsigned char Graphics::MaterialStateOverride::IsIdle()
 {
@@ -163,4 +163,15 @@ void Graphics::MaterialStateOverride::Apply()
     }
 }
 
-
+// From src/Rendering/0x004F4900_Graphics_SetMaterialOpacity.cpp
+// FUNCTION: 0x004F4900
+bool Graphics::MaterialStateOverride::SetMaterialOpacity(int id, float opacity)
+{
+    if (id == mode) {
+        if (opacity >= 0.0f)
+            SetOpacity(opacity);
+        dirty = true;
+        return true;
+    }
+    return false;
+}

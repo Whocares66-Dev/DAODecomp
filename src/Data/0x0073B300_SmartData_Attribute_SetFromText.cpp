@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 namespace String {
 void __cdecl ToFloat(void* text, float* out);
 }
@@ -5,7 +6,7 @@ void __cdecl ToFloat(void* text, float* out);
 namespace SmartData {
 class NoMemberLookup {};
 class CustomStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

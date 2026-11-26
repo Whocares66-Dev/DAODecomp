@@ -1,8 +1,9 @@
 #pragma inline_depth(255)
 #include "ECBase/ECString.h"
 #include "SmartData/IAttribute.h"
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
-class NoMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+class NoMemberLookup {}; class InternalStorage {}; 
 class ConcreteAttribute : public IAttribute { public:
  virtual void* FindMember(unsigned);
  virtual int HasMember(unsigned);

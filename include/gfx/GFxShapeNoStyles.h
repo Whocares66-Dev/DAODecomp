@@ -25,6 +25,8 @@ public:
 
     void AddPath(GFxPathPacker* p) { if (!p->IsEmpty()) p->Pack(&PathAllocator, &Paths); }
     UInt32 ComputeGeometryHash() const;                              // 0x00947E20
+    bool FUN_00947F50(const GFxShapeBase& other) const;              // 0x00947F50
+    void FUN_009482B0(GRectF* out) const;                            // 0x009482B0
 
 protected:
     GFxPathAllocator PathAllocator;   // +0x30 (0xC): ctor 0x0094C380 calls 0x00944860 with the page size argument

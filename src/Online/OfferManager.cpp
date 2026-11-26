@@ -7,6 +7,10 @@
 #include <intrin.h>
 #include "ECResMan/ResMan.h"
 
+template<> void* ECBase::ECDynArray<AddInItem>::At(unsigned int);
+
+template<> void std::vector<AddInItem>::push_back(const AddInItem& value);
+
 class OnlineFeatures {
 public:
     void SendOnlineTelemetry(unsigned int a, unsigned int b, const ECBase::ECString& s, int c);
@@ -60,4 +64,104 @@ bool OfferManager::ReleaseOfferSource(const ECBase::ECString& name)
     }
     _ReadWriteBarrier();
     return true;
+}
+
+// From src/Online/0x004A2850_OfferManager_ClearAddInItems.cpp
+// FUNCTION: 0x004A2850
+void OfferManager::ClearAddInItems()
+{
+    ClearContentLists();
+    while (addIns0.GetCount() > 0) {
+        if (addIns0.RawFirst() != 0) {
+            unsigned int n = (unsigned int)(addIns0.RawLast() - addIns0.RawFirst());
+            if (n != 0 && !(n > 0u)) {
+                _invalid_parameter_noinfo();
+            }
+        }
+        addIns0.RemoveAt(0);
+    }
+}
+
+// From src/Online/0x004A3CC0_OfferManager_SnapshotAddInItems.cpp
+// FUNCTION: 0x004A3CC0
+void OfferManager::SnapshotAddInItems()
+{
+    std::vector<AddInItem>* list = &addIns;
+    reinterpret_cast<ECBase::ECDynArray<AddInItem>*>(list)->Clear(false);
+
+    for (unsigned int i = 0; i < addIns0.GetCount(); ++i) {
+        AddInItem* v;
+        if (addIns0.RawFirst() == 0 || i >= addIns0.InlineSize())
+            v = &ECBase::ECDynArray<AddInItem>::s_default;
+        else
+            v = (AddInItem* volatile&)addIns0.RawFirstRef() + i;
+        list->push_back(*v);
+    }
+}
+
+// From src/Online/0x00498DC0_OfferManager_ApplyTextureQuality.cpp
+// FUNCTION: 0x00498DC0
+void OfferManager::ApplyTextureQuality(int quality)
+{
+    if (unk99) {
+        ECBase::ECString current, previous;
+        int value;
+        switch (quality) {
+        default:
+            current.Assign(L"medium");
+            previous.Assign(L"high");
+            value = 1;
+            break;
+        case 2:
+            current.Assign(L"high");
+            previous.Assign(L"medium");
+            value = 2;
+            break;
+        }
+        int count = (int)addIns0.InlineSize();
+        for (int i = count - 1; i >= 0; --i) {
+            if (addIns0[i].unk1ac != value && addIns0[i].unk1a8) {
+                switch (addIns0[i].unk138) {
+                case 0: {
+                    ECBase::ECString base(L"core");
+                    base = base + "\\" + L"textures" + "\\";
+                    ReleaseOfferSource(static_cast<AddInItem*>(addIns0.At(i))->w38 + "\\" + base + L"patch_" + previous);
+                    ReleaseOfferSource(static_cast<AddInItem*>(addIns0.At(i))->w38 + "\\" + base + previous);
+                    AddOfferSource(&static_cast<AddInItem*>(addIns0.At(i))->w38, &(base + current + L"\\"), 0x30d3d, true);
+                    AddOfferSource(&static_cast<AddInItem*>(addIns0.At(i))->w38, &(base + L"patch_" + current + L"\\"), 0x30d3d, true);
+                    static_cast<AddInItem*>(addIns0.At(i))->unk1ac = value;
+                } break;
+                case 1:
+                case 2: {
+                    ECBase::ECString base(L"core");
+                    base = base + "\\" + L"textures" + "\\";
+                    ReleaseOfferSource(static_cast<AddInItem*>(addIns0.At(i))->w38 + "\\" + base + L"patch_" + previous);
+                    ReleaseOfferSource(static_cast<AddInItem*>(addIns0.At(i))->w38 + "\\" + base + previous);
+                    AddOfferSource(&static_cast<AddInItem*>(addIns0.At(i))->w38, &(base + current + L"\\"), 0x30d3d, true);
+                    AddOfferSource(&static_cast<AddInItem*>(addIns0.At(i))->w38, &(base + L"patch_" + current + L"\\"), 0x30d3d, true);
+                    static_cast<AddInItem*>(addIns0.At(i))->unk1ac = value;
+                } break;
+                }
+            }
+        }
+    }
+}
+
+// From src/Online/0x0049A7C0_OfferManager_ResolveAddInImage.cpp
+// FUNCTION: 0x0049A7C0
+void OfferManager::ResolveAddInImage(unsigned int index)
+{
+    bool notFound;
+    if ((int)index < 0)
+        return;
+    int count = (int)addIns0.InlineSize();
+    if ((int)index >= count)
+        return;
+    notFound = !ECResMan::Manager()->HasResource(&(static_cast<AddInItem*>(addIns0.At(index))->w118 + L".dds"));
+    if (!notFound)
+        return;
+    notFound = !ECResMan::Manager()->HasResource(&(static_cast<AddInItem*>(addIns0.At(index))->w118 + L".png"));
+    if (!notFound)
+        return;
+    static_cast<AddInItem*>(addIns0.At(index))->w118.Assign(L"DefaultAddIn");
 }

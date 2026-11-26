@@ -2,6 +2,7 @@
 
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
+#include "SmartData/ObserverNotification.h"
 
 // These specializations are supplied out of line in the executable.
 namespace std {
@@ -19,7 +20,7 @@ template<> void vector<void*>::_Tidy() throw();
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 struct IndexedPointerMemberLookup {};
 struct NamedMemberLookup {};
 }

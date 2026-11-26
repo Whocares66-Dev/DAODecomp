@@ -2,14 +2,17 @@
 // The standalone header declares a different receiver interface at the same size.
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #undef GetClassInfo
 #undef RegisterClass
 struct HeroInfo;
 struct SaveFileInfo;
 
 namespace ECBase {
-template<class K, class V, class P> struct ECHashMap { int pad[4]; };
-template<class K> struct ECHashParams { };
+
+
 template<class T> class ECDynArray;
 
 }
@@ -19,7 +22,7 @@ struct NamedMemberLookup { };
 struct NoMemberLookup { };
 struct IndexedPointerMemberLookup { };
 struct InternalStorage { };
-struct ObserverNotification { };
+
 
 class AttrSub {
 public:

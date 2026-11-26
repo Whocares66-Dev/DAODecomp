@@ -1,7 +1,8 @@
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
 class NoMemberLookup {};
 class CustomStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

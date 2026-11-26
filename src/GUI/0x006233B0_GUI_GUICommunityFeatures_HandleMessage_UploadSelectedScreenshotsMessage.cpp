@@ -1,4 +1,5 @@
 // Keep ECString's VC8 string alias distinct from the request header's ABI declaration.
+#include "ECBase/ECDynArray.h"
 #define wstring NativeWString
 #include "ECMemory/StringAllocator.h"
 #include <string>
@@ -13,22 +14,6 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include <PopupData.h>
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int pad0; T* first; T* last; T* end;
-    static T s_default;
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(((int)last-(int)first)>>2); }
-    __forceinline T& checked(unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline T& operator[](unsigned i) {
-        if (i < size()) return checked(i);
-        return s_default;
-    }
-};
-}
 namespace std {
 template<> vector<unsigned>::size_type vector<unsigned>::size() const;
 }

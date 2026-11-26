@@ -1,19 +1,11 @@
 #include <xmmintrin.h>
 #include "EC/Cutscene/Curve.h"  // verified class header (tools/adopt.py)
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace EC { namespace Cutscene {  } }
-#include <vector>
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned i) {
-        if (i < this->size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
+namespace EC { 
 }
+#include <vector>
 class CutscenePlayer {
 public:
     int pad0[0xa0/4];

@@ -1,5 +1,6 @@
 // Candidate for 0x0073C1D0 GUI::GUICharacterRecord::OnShow.
 
+#include "Stub.h"
 class ObjectIDMemberLookup;
 namespace SmartData {
 class InternalStorage;
@@ -15,11 +16,7 @@ public:
 }
 
 namespace GUI {
-class Stub {
-public:
-    int unk0;
-    void* GetAddress_0xC();
-};
+
 
 class ScaleformManager {
 public:

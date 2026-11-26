@@ -1,3 +1,6 @@
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #define wstring ObserverSDKWString
 #include <vector>
 #undef wstring
@@ -44,7 +47,6 @@ public:
 class SmartObject;
 }
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NamedMemberLookup {
 public:
@@ -58,7 +60,7 @@ public:
 };
 
 class IAttribute;
-class ObserverNotification {};
+
 template<class T, class L, class S, class N> class Attribute : public L, public S {
 public:
     virtual void* FindMember();

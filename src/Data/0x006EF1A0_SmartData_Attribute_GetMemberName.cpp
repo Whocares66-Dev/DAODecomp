@@ -1,12 +1,10 @@
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 class ConversationRecord;
-
-namespace ECBase {
-template <class T> class ECDynArray {};
-}
 
 namespace SmartData {
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T>
 class IndexedPointerMemberLookup {

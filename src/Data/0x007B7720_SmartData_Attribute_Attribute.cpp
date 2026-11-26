@@ -1,22 +1,14 @@
 #include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 
 namespace SmartData {
 class IndexedMemberLookup {}; class InternalStorage {}; class NoMemberLookup {};
-class ObserverNotification : public Messages::Observable {
-public:
-    ObserverNotification() : Messages::Observable(Initialize(this)) {}
-private:
-    static __forceinline const Messages::Observable& Initialize(Messages::Observable* value) {
-        value->observers = 0;
-        return *value;
-    }
-};
+
 template<class T,class L,class S,class N> class Attribute;
 }
-namespace ECBase { template<class T> class ECDynArray {}; }
-
 namespace SmartData {
 template<class T,class L,class S,class N>
 class Attribute : public IAttribute, public std::vector<Attribute<float,NoMemberLookup,InternalStorage,ObserverNotification> >, public ObserverNotification {

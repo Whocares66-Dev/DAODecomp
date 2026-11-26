@@ -1,10 +1,7 @@
 // Candidate for 0x00583D10 GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::ObjectNodeEmitterMesh.
 
 #include "Renderer/SubmissionQueueProgram.h"  // verified class header (tools/adopt.py)
-namespace Renderer {
-
-}
-
+#include "GraphicsStructures/Array.h"
 namespace GraphicsStructures {
 class ObjectNodeEmitter {
 public:
@@ -16,13 +13,7 @@ public:
 class MeshParticle {
 };
 
-template<class T> class Array {
-public:
-    Array(unsigned int capacity);
-    ~Array();
-private:
-    int pad0[3];
-};
+
 
 class __declspec(novtable) EmitterVf4 { public: virtual void Vf4(); };
 class __declspec(novtable) EmitterVf8 { public: virtual void Vf8(); };

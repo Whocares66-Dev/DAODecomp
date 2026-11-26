@@ -1,14 +1,7 @@
 // Candidate for 0x00727BF0 GUI::GUICrafting::Close. Check: python tools/daocheck.py <this file>
 
 #include "Stub.h"
-
-namespace ECBase {
-template<class T>
-class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-};
-}
+#include "ECBase/ECDynArray.h"
 
 class unk_ptr;
 

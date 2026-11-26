@@ -3,14 +3,11 @@
 // Candidate for 0x00721B10 GUI::GUIScreenshots::ClearLists.
 
 #include "Stub.h"
+#include "ECBase/ECDynArray.h"
 
 namespace ECBase {
 class ECString;
-template<class T>
-class ECDynArray {
-public:
-    void Clear(bool freeStorage);
-};
+
 }
 
 

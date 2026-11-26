@@ -66,15 +66,16 @@ public:
     virtual void AddMesh(void* handle);                // slot 34, 0x0057AD10 (ret 4): push_back on +0x58 then MakeWeak on the new last element
     virtual Multithreading::SynchSafePointer<Mesh>* LoadMesh(Multithreading::SynchSafePointer<Mesh>* out, void* name);  // slot 35, 0x00579A70 (ret 8)
     virtual Multithreading::SynchSafePointer<Morph>* FindOrLoadMorph(Multithreading::SynchSafePointer<Morph>* out, void* name, void* device);  // slot 36, 0x0057ADA0 (ret 0xC): walks +0x48
-    virtual Multithreading::SynchSafePointer<ObjectBlueprint>* FindObjectBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint>* out, void* name);  // slot 37, 0x00579D20 (ret 8): walks +0x68
+    virtual Multithreading::SynchSafePointer<ObjectBlueprint> FindObjectBlueprint(void* name);  // slot 37, 0x00579D20: walks +0x68
     virtual void AddObjectBlueprint(void* handle);     // slot 38, 0x0057B2D0 (ret 4): push_back on +0x68, MakeWeak
-    virtual void* LoadObjectBlueprint(void* out, void* name);  // slot 39, 0x0057A6F0 (ret 8)
+    virtual Multithreading::SynchSafePointer<ObjectBlueprint> LoadObjectBlueprint(void* name);  // slot 39, 0x0057A6F0 (ret 8)
     virtual void SetMaterialGlobalFlag(int flag);      // slot 40, 0x00572610 (ret 4): calls the free setter 0x00503120 (the library names this slot's target Graphics::SetMaterialGlobalFlag)
     virtual unsigned char GetMaterialGlobalFlag();     // slot 41, 0x00572620: jumps to the free getter 0x00503130 (the library: Graphics::GetMaterialGlobalFlag)
 
     static GraphicsStructuresManager* Create();        // 0x0057B250 (cdecl, no arguments)
     static void Destroy();                             // 0x00572510
     static GraphicsStructuresManager* Get();           // 0x00572500: the s_instance pointer
+    void ReplaceFirstMeshNode(void* objectIface, void* mesh);  // 0x005725D0
     void ReleaseLightState(void* lightState);          // 0x005752D0 (ret 4)
 
     DependencyList dependencies;                       // +0x04, size 0x44: constructor 0x0057B150 builds it with 0x005796A0, then Load(L"modelhierarchies.fdl", string at 0x00AFA51C))

@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 namespace Gff4 {
 class BlockRef {
 public:
@@ -11,17 +12,6 @@ struct ListHandle {
     int b;
     int c;
 };
-
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-};
-}
 
 class CreatureProperty;
 

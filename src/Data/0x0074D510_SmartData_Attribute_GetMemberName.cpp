@@ -1,8 +1,9 @@
+#include "SmartData/ObserverNotification.h"
 class ItemRepository;
 
 namespace SmartData {
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T>
 class IndexedPointerMemberLookup {

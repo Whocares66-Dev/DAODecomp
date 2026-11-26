@@ -1,19 +1,6 @@
 // Candidate for 0x00768AE0 GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage.
 
-namespace SmartData {
-template<class T, int N>
-class Attribute {
-public:
-    T Get();
-};
-}
-
-class CCParty {
-public:
-    char pad0[0x74];
-    SmartData::Attribute<int, 0x1c> partyPickerGuiStatus;
-};
-
+#include "CCParty.h"
 class GuiSystem {
 public:
     virtual void unkSlot0();

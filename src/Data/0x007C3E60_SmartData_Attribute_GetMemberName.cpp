@@ -1,11 +1,8 @@
 #include "Stub.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 
 class CCWayPoint {};
-
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
 
 namespace SmartData {
 template <class T>
@@ -14,7 +11,7 @@ public:
     void* GetMemberName(void* array, unsigned int key);
 };
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

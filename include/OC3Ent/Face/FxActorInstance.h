@@ -11,6 +11,7 @@ public:
     virtual ~FxActorInstance();  // 0x00A0C5C0
     virtual void vf10();
     virtual void vf14();
+    void SetActor(void* actor);  // 0x00A0C5E0
     bool PlayAnim(const FxName& animation, const FxName& group, bool flag);  // 0x00A0C0A0
     void PlayAnimAt(const FxName& group, const FxName& animation, float time);  // 0x00A0C370
     void StopAnim();  // 0x00A0B990

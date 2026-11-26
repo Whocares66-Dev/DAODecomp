@@ -5,11 +5,12 @@
 // These legacy headers each declare their own ABI string surrogate.
 // Keep those declarations separate from the standard library and each other.
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #define std ArrivalPointStd
 #include "ArrivalPoint.h"  // verified class header
 #undef std
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData { class IAttribute; class NamedMemberLookup; class InternalStorage; class ObserverNotification; template<class M, class N, class S, class O> class Attribute { public: virtual void FindMember(); }; }
 
 class VB20 {

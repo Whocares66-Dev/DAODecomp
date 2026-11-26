@@ -1,30 +1,13 @@
 // Candidate for 0x006FC480 ArmyControl::HandleMessage_UsePlotActionMessage.
 #include <windows.h>
+#include "ECBase/ECDynArray.h"
+#include "AIMaster.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class ArmyInfo;
 class CScriptEvent;
 class AIMaster;
 class CClientExoApp;
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    typedef T value_type;
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    T& vec_at(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    T& operator[](unsigned i) {
-        if (i < size())
-            return vec_at(i);
-        return s_default;
-    }
-};
-}
 
 namespace SmartData {
 class Attribute {
@@ -58,10 +41,7 @@ public:
     int unk28[10];
 };
 
-class AIMaster {
-public:
-    void DeliverNow(unsigned a, unsigned b, int c, CScriptEvent* d);
-};
+
 
 class CClientExoApp {
 public:

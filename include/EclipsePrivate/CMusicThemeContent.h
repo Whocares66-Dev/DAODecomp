@@ -8,7 +8,7 @@ public:
     virtual ~CMusicThemeContent() {}  // slot 0, 0x005BE1A0
     virtual bool SetTheme(const ECBase::ECString& name, int delay);  /* new slot 1, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::SetTheme */
     virtual bool SetTrack(ECBase::ECString* name, bool p2, bool p3);  /* new slot 2, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::SetTrack */
-    virtual void Update(float dt, int mode);  /* new slot 3, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::Update */
+    virtual void Update(float dt, bool mode);  /* new slot 3, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::Update */
     virtual void Restart();  /* new slot 4, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::Restart */
     virtual void SetPaused(bool paused);  /* new slot 5, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::SetPaused */
     virtual void SetVolume(float volume);  /* new slot 6, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::SetVolume */

@@ -1,30 +1,11 @@
 #include <SmartData/IAttribute.h>
+#include "ECBase/ECDynArray.h"
 
 class CCCreature;
 
 namespace std {
 template<> __declspec(noinline) unsigned int vector<unsigned int>::size() const;
 template __declspec(noinline) void vector<CCCreature*>::push_back(CCCreature* const& value);
-}
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void Clear(bool freeMemory);
-    static T s_default;
-
-    __forceinline T& operator[](unsigned int index) {
-        unsigned int count = this->_Myfirst ? this->_Mylast - this->_Myfirst : 0;
-        if (index < count) {
-            // VC8's checked vector subscript repeats the dynamic array's bounds check.
-            unsigned int checkedCount = this->_Myfirst ? this->_Mylast - this->_Myfirst : 0;
-            if (index >= checkedCount)
-                _invalid_parameter_noinfo();
-            return this->_Myfirst[index];
-        }
-        return s_default;
-    }
-};
 }
 
 class CCCreature {

@@ -1,3 +1,5 @@
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 namespace ECBase { template<class T> class ECDynArray; }
 // Candidate for 0x0072AA00 GUI::GUIDebugOptions::~GUIDebugOptions.
 
@@ -18,10 +20,6 @@ namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/MessageObserver.h"
 class CCCreature;
 class ObjectIDArrayMemberLookup;
-namespace ECBase {
-template<class K, class V, class P> class ECHashMap { public: char pad[0x10]; };
-template<class K> class ECHashParams { public: char pad[4]; };
-}
 namespace SmartData {
 class IAttribute;
 class NoMemberLookup;

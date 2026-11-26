@@ -1,6 +1,7 @@
 #include <LocString.h>
 
 #include "Stub.h"
+#include "SmartData/ObserverNotification.h"
 
 
 class TlkString {};
@@ -8,7 +9,7 @@ class TlkString {};
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

@@ -1,11 +1,13 @@
 #include "Stub.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 class ObjectIDMemberLookup {};
-namespace ECBase { template<class K, class V, class P> class ECHashMap {}; template<class T> class ECHashParams {}; }
 namespace SmartData {
 class IAttribute;
 class NamedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class L, class S, class N> class Attribute {
 public:
     virtual void vf00();

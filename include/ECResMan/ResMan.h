@@ -18,12 +18,13 @@ public:
     ResMan();  // 0x004C7880
     bool Lock(char tryOnly);  // 0x004C5390
     bool Unlock();  // 0x004C53B0
-    void __stdcall ReleaseResource(void* resource);  // 0x004C5450
+    void ReleaseResource(void* resource);  // 0x004C5450
     bool ListNames(void* a0, ECBase::ECString* name, void* a2, void* a3, ECBase::ECString* filter);  // 0x004C56B0
     void NotifySourceListeners(int event, void* source);  // 0x004C57A0
     void LoadRimTextures();  // 0x004C5AB0
     Source* MakeSource(ResMan* owner, int key, int c, int d, int e);  // 0x004C5BA0
     Resource* FindResource(String* name, int type, void* arg3, bool wait);  // 0x004C5C80
+    Resource* ReturnZero_16(void* name, void* list, int flag, int zero);  // 0x006D27D0
     bool HasResource(void* name);  // 0x004C5E40
     int GetRimLoadState(void* name);  // 0x004C5FA0
     int GetRimSize(void* name, bool zeroIfMissing);  // 0x004C6090
@@ -39,6 +40,7 @@ public:
     bool ReleaseSource(const ECBase::ECString& source);  // 0x004C80F0
     bool FinishRimLoad(void* source, int a, int b);  // 0x004C8190
     bool ReleaseRim(void* name);  // 0x004C8330
+    void* RescanDirectorySources(void* names);  // 0x004C6930
 
     int field0;  // +0x00: zeroed first in the constructor (0x004C78B2 mov [esi],ebx)
     char sourceList[0x10];  // +0x04: Core::ListQueue<?>, constructor 0x004C5C60 called with ecx = this+4 (0x004C78AF)

@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
@@ -10,11 +12,6 @@
 #undef GetMemberId
 #undef HasMember
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-}
 
 namespace SmartData {
 struct NoMemberLookup {};

@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "ECBase/ECDynArray.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 template<class T> inline T* GetTexture(std::vector<T>& values, unsigned i, T* dflt)
@@ -7,8 +8,6 @@ template<class T> inline T* GetTexture(std::vector<T>& values, unsigned i, T* df
     return i < values.size() ? &values[i] : dflt;
 }
 namespace GUI { namespace HeadPreset { struct Texture; } }
-namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
-
 namespace GUI {
 namespace HeadPreset {
 struct Texture {

@@ -2,18 +2,8 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T, std::allocator<T> > {
-public:
-    static T s_default;
-    void Clear(bool);
-    __forceinline T& operator[](unsigned i) { if (i < this->size()) return std::vector<T, std::allocator<T> >::operator[](i); return s_default; }
-};
-}
-namespace Multithreading {
+#include "ECBase/ECDynArray.h"
 
-
-}
 namespace GraphicsStructures {
 class Object {
 public:

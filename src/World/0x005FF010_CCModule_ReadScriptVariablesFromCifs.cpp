@@ -1,32 +1,9 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 void __cdecl _invalid_parameter_noinfo();
 
 
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-    unsigned int size() const { return first == 0 ? 0 : last - first; }
-    T& vec_at(unsigned int index) {
-        if (!(index < size())) {
-            _invalid_parameter_noinfo();
-        }
-        return first[index];
-    }
-    T& operator[](unsigned int index) {
-        if (index < size()) {
-            return vec_at(index);
-        }
-        return s_default;
-    }
-    int alval;
-    T* first;
-    T* last;
-    T* end;
-};
-}
 
 inline void InitImageView(Gff4::ImageView& view, void* data, unsigned int size)
 {

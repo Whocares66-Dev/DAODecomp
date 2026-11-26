@@ -1,4 +1,7 @@
 // These slots inherit the concrete implementations used by the object table.
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #define INHERITED_SLOT(method, args) method args; static const int method##PureSpecifier
 #define HasMember(id) INHERITED_SLOT(HasMember, (id))
 #define GetMemberId(name) INHERITED_SLOT(GetMemberId, (name))
@@ -19,7 +22,7 @@
 #include "Messages/Observable.h"
 
 namespace GUI { class GeneralScoreboardEntry; }
-namespace ECBase { class unk_ptr; template<class T> class ECDynArray { public: void DestroyAll(char); }; template<class T> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
+namespace ECBase { class unk_ptr;    }
 namespace SmartData {
 class NamedMemberLookup; class IndexedPointerMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T,class L,class S,class N> class Attribute;

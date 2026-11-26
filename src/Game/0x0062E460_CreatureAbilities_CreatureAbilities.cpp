@@ -1,7 +1,8 @@
+#include "SmartData/ObserverNotification.h"
 class AbilityInstance; class AbilityGUIInfo; class QuickslotEntry;
 #include "Stub.h"
 namespace SmartData {
-struct NoMemberLookup {}; struct IndexedMemberLookup {}; struct IndexedPointerMemberLookup {}; struct PointerMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
+struct NoMemberLookup {}; struct IndexedMemberLookup {}; struct IndexedPointerMemberLookup {}; struct PointerMemberLookup {}; struct InternalStorage {}; 
 template<class T, class L=NoMemberLookup, class S=InternalStorage, class N=ObserverNotification> class Attribute {
 public:
  Attribute(const T&); ~Attribute();

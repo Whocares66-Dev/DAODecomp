@@ -1,4 +1,5 @@
 #include "EffectVectorStorage.h"
+#include "ECBase/ECDynArray.h"
 template<> std::vector<unsigned int>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
@@ -11,13 +12,6 @@ public:
     char pad0[0x70];
     EffectsHolder effects;
 };
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
 
 class PartyStorage {
 public:

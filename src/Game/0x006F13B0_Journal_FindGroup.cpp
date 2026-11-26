@@ -1,14 +1,8 @@
 #include "ECBase/ECString.h"
 #include <vector>
+#include "ECBase/ECDynArray.h"
 
 class PlotGroup;
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
 
 namespace std {
 template<> class vector<void*, allocator<void*> > {

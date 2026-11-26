@@ -5,13 +5,15 @@
 #include "QuickslotEntry.h"
 
 #include "Stub.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 
 void __cdecl _invalid_parameter_noinfo();
 
 class AbilityInstance;
 namespace SmartData {
 struct IndexedMemberLookup {};
-struct PointerMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
+struct PointerMemberLookup {}; struct InternalStorage {}; 
 template<class T, class L=PointerMemberLookup,class S=InternalStorage,class N=ObserverNotification> struct Attribute {
     virtual void vfunc0();
     virtual void vfunc1();
@@ -39,12 +41,6 @@ template<class T, class L=PointerMemberLookup,class S=InternalStorage,class N=Ob
 };
 }
 typedef SmartData::Attribute<AbilityInstance*> AbilityAttr;
-
-namespace ECBase {
-template<class T> struct ECDynArray {
-    static T s_default;
-};
-}
 
 namespace SmartData {
 template<> struct Attribute<ECBase::ECDynArray<AbilityAttr>, IndexedMemberLookup> {

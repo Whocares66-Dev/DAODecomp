@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 #define _HASH_MAP_ // IAttribute does not use hash_map; retain Observable's vector declarations.
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
@@ -9,7 +10,7 @@ template<> std::basic_string<wchar_t>::~basic_string();
 struct TlkString { unsigned char a00; int a04; std::wstring s08; unsigned char b24, b25, b26; };
 namespace SmartData {
 class NoMemberLookup {}; class InternalStorage {};
-class ObserverNotification : public Messages::Observable {};
+
 class Storage { public: Storage(const TlkString* v, void*& observers) : value(*v) {} TlkString value; };
 template<class T, class L, class S, class N> class Attribute : public IAttribute, public Storage, public ObserverNotification { public: Attribute(const T* value); virtual void* FindMember(unsigned int token);
     virtual ~Attribute();

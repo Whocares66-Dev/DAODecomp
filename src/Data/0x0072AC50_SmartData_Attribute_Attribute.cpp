@@ -1,24 +1,12 @@
 #include "Messages/Observable.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 #define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    ECDynArray(const ECDynArray& other);
-    ~ECDynArray();
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
-}
 class ObjectIDArrayMemberLookup {};
 namespace SmartData {
 class InternalStorage {};
-class ObserverNotification : public Messages::Observable {
-public:
-    ObserverNotification() {}
-};
+
 class Storage {
 public:
     Storage(const void* other, void** observers)

@@ -1,19 +1,11 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #include "SmartData/IAttribute.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-
-    using std::vector<T>::_Myfirst;
-    using std::vector<T>::_Mylast;
-    static T s_default;
-    __forceinline T& operator[](unsigned i) { if (i < size()) return std::vector<T>::operator[](i); return s_default; }
-};
-}
 namespace SmartData {
-class NoMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+class NoMemberLookup {}; class InternalStorage {}; 
 template<class T, class L=NoMemberLookup, class S=InternalStorage, class N=ObserverNotification>
 class Attribute : public IAttribute {
 public:

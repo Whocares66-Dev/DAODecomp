@@ -1,4 +1,5 @@
 // The observable header's ancillary vector has a different layout from storage.
+#include "SmartData/ObserverNotification.h"
 #define vector ObserverVector
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #undef vector
@@ -23,10 +24,7 @@ namespace ECBase { template<class T> class ECDynArray; }
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification : public Messages::Observable {
-public:
-    ObserverNotification() : Messages::Observable((observers = 0, *this)) {}
-};
+
 
 class Storage {
 public:

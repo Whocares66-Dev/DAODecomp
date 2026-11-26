@@ -2,6 +2,7 @@
 #include <vector>
 #include "SEffectsHolder.h"
 #include "CGameObject.h"
+#include "SmartData/SmartObject.h"
 
 // Candidate for 0x006B7330 CCCreature::AppendModelObjects.
 
@@ -29,9 +30,6 @@ public:
     int GetWeapon(int slot);
 };
 
-namespace SmartData {
-class SmartObject { public: virtual void* GetClassInfo(); int pad4[0x54 / 4]; };
-}
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {};
 class CCCreature : public CCObject {
 public:

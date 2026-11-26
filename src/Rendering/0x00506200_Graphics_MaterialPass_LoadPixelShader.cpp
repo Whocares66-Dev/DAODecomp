@@ -2,24 +2,13 @@
 
 #include "Renderer/FrameBufferResource.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
-namespace Renderer {
-
-}
-
-struct Stub {
-    void* GetDword_0x0();
-    int GetDword_0x34();
-};
-
+#include "Stub.h"
 struct Renderable {
     virtual void Slot0();
     virtual void Slot1();
     virtual void Slot2();
     virtual void Slot3();
 };
-
-namespace Multithreading {
-}
 
 namespace Graphics {
 class MaterialShaderManager {

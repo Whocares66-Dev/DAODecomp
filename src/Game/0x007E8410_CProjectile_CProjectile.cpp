@@ -1,4 +1,6 @@
 // Isolate the legacy string stand-in in AttackRecordList from the STL.
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #define wstring AttackRecordWString
 #include "AttackRecordList.h"  // verified class header (tools/adopt.py)
 #undef wstring
@@ -6,7 +8,6 @@
 struct B0  { virtual ~B0(); char pad[0x14]; };
 namespace SmartData { struct SmartObject : Messages::MessageObserver { virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~SmartObject(); }; }
 typedef SmartData::SmartObject B18;
-namespace ECBase { template<class T> struct ECHashParams {}; template<class K, class V, class P> struct ECHashMap {}; }
 namespace SmartData { struct IAttribute; struct NamedMemberLookup; struct InternalStorage; struct ObserverNotification; template<class T, class N, class S, class O> struct Attribute { virtual void FindMember(); }; }
 typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> B34;
 struct B38 { virtual ~B38(); char pad[0x34]; };

@@ -1,9 +1,10 @@
 // Candidate for 0x007562E0 CCItem::RemoveProperty. Check: python tools/daocheck.py <this file>
 
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class L, class S, class N> class Attribute {
 public:
     Attribute(const T& v) throw();

@@ -1,9 +1,10 @@
+#include "SmartData/ObserverNotification.h"
 class CCCreature {};
 
 namespace SmartData {
 class PointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 class MemberObject {
 public:

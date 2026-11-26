@@ -1,0 +1,27 @@
+#include "Math/Point4f.h"
+void* __cdecl memcpy(void* dst, const void* src, unsigned int count) throw();
+
+
+namespace GraphicsStructures {
+class Array {
+public:
+    void* operator=(void* src);
+private:
+    Math::Point4f* data;
+    unsigned int size;
+    unsigned int capacity;
+};
+}
+
+// FUNCTION: 0x005728C0
+void* GraphicsStructures::Array::operator=(void* src)
+{
+    Array* s = (Array*)src;
+    size = s->size;
+    capacity = s->capacity;
+    if (data != 0) {
+        ::operator delete(data);
+    }
+    memcpy(data = new Math::Point4f[s->capacity], s->data, size << 4);
+    return this;
+}

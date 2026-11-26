@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 #define _HASH_MAP_
 #include <string>
 #include <new>
@@ -7,7 +8,7 @@ template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string(const s
 struct TlkString { unsigned char unk00; int unk04; std::wstring unk08; unsigned char unk24, unk25, unk26; };
 namespace SmartData {
 class NoMemberLookup {};
-class ObserverNotification : public Messages::Observable { public: ObserverNotification() : Messages::Observable(Initialize(this)) {} static Messages::Observable& Initialize(Messages::Observable* p) { p->observers = 0; return *p; } virtual ~ObserverNotification(); };
+
 template<class T, class L, class S, class N> class Attribute;
 class InternalStorage { public: InternalStorage(const Attribute<TlkString, NoMemberLookup, InternalStorage, ObserverNotification>&); };
 template<class T, class L, class S, class N> class Attribute : public IAttribute, public S, public N {

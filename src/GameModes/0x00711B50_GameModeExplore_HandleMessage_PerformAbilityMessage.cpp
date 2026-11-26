@@ -1,25 +1,9 @@
 #include <CRules.h>
 #include "PerformAbilityMessage.h"  // verified class header (tools/adopt.py)
+#include "SmartData/Attribute.h"
+#include "CCCreatureStats.h"
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    int data[4];
-    T Get();
-};
-}
 
-namespace std {
-class wstring {
-    int data[7];
-};
-}
-
-class CCCreatureStats {
-public:
-    unsigned int IsModeOn(int ability);
-    int CanUseAbility(unsigned int ability, int* out, std::wstring* item);
-};
 
 class CCObject {
 public:

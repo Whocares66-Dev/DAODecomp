@@ -1,14 +1,15 @@
 #include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 
-namespace AbilityInstance_ns {}
 class AbilityInstance;
 
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 class PointerMemberLookup {};
 class IndexedMemberLookup {};
 
@@ -52,11 +53,6 @@ public:
     virtual void* GetOwner();
     virtual void RefreshData();
 };
-}
-
-namespace ECBase {
-template <class T>
-class ECDynArray {};
 }
 
 // FUNCTION: 0x006F0BD0

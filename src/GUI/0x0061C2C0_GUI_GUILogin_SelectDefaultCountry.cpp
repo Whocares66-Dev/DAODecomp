@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ECBase/ECDynArray.h"
 // Preserve the original out-of-line string cleanup and exception states.
 #pragma optimize("", off)
 #define throw(...)
@@ -29,13 +30,6 @@ template<class T> __forceinline int Count(T* first, T* last) { return first == 0
 
 
 #include "Stub.h"
-
-namespace ECBase {
-template <class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
 
 class GUIISOEntry {
 public:

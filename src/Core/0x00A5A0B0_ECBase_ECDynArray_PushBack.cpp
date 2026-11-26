@@ -1,11 +1,5 @@
 #include "Math/Vector4f.h"
-namespace GraphicsStructures {
-template<class T> class Array {
-public:
-    void SetCapacity(unsigned int n);
-};
-}
-
+#include "GraphicsStructures/Array.h"
 namespace ECBase {
 template<class T> class ECDynArray {
 public:

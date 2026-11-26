@@ -1,7 +1,8 @@
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
 class ObjectIDMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 class MemberSink {
 public:

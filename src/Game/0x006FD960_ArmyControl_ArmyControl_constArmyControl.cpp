@@ -1,15 +1,10 @@
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 
 class ArmyInfo;
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int pad[4];
-};
-}
 
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 
@@ -19,7 +14,7 @@ struct NamedMemberLookup {};
 struct NoMemberLookup {};
 struct IndexedPointerMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 
 template<class T, class L, class S, class N>
 class Attribute {

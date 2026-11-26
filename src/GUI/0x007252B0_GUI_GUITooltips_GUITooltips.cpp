@@ -6,6 +6,7 @@
 #include "Messages/Observer.h"
 #include "Messages/Observable.h"
 #include "ECBase/ECString.h"
+#include "SmartData/ObserverNotification.h"
 #undef GetClassInfo
 #undef RegisterClass
 namespace ECBase {
@@ -18,7 +19,7 @@ namespace SmartData {
 class NoMemberLookup { public: int unused; };
 class NamedMemberLookup { public: int unused; };
 class InternalStorage { public: int unused; };
-class ObserverNotification { public: int unused; };
+
 
 template<class T, class L, class S, class N>
 class Attribute {

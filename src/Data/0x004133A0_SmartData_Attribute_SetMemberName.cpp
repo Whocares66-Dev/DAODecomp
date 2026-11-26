@@ -1,5 +1,6 @@
 // Candidate for 0x004133A0 SmartData::Attribute<...>::SetMemberName
 
+#include "SmartData/ObserverNotification.h"
 namespace std {
 class wstring {
 public:
@@ -19,7 +20,7 @@ public:
     static HashMapUIntToString s_memberNames;
 };
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

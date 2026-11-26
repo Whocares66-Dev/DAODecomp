@@ -24,6 +24,10 @@
 #include "CCItem.h"
 #include "AcquireItemMessage.h"
 #include "InventoryClosedMessage.h"
+#include "CRules.h"  // verified class header (tools/adopt.py)
+
+#define DAOH_NOUNION
+#define DAOH_HAS_std_wstring
 
 extern CRules* g_rules;
 class C2DASource;
@@ -122,6 +126,7 @@ template <> bool vector<void*>::empty() const;
 }
 
 // From src/Game/0x0067A670_CCPlaceable_BlocksSight.cpp
+
 // FUNCTION: 0x0067A670
 int CCPlaceable::BlocksSight()
 {
@@ -611,4 +616,17 @@ void CCPlaceable::RegisterHandler_InventoryClosedMessage()
         InventoryClosedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     ((Messages::MessageRegistry*)this)->Register(StaticClassInfo(), &InventoryClosedMessage::s_classInfo, h);
+}
+
+// From src/Game/0x0074CB80_CCPlaceable_GetBodyBagModelName.cpp
+// FUNCTION: 0x0074CB80
+void CCPlaceable::GetBodyBagModelName(void* out, void* creature)
+{
+    CacheBodyBagAppearanceType(creature);
+    C2DASource* table = g_rules->gdaStore->FindTable(2);
+    table->GetStringByRowId(bodyBagAppearanceType, 0xce39bfcd, out);
+    ECBase::ECString* s = (ECBase::ECString*)out;
+    if (((int*)out)[5] == 0) {
+        *s = ECBase::ECString("PLC_BonePile_01_0");
+    }
 }

@@ -1,15 +1,9 @@
 #include <windows.h>
+#include "ECBase/ECDynArray.h"
 
 void __cdecl _invalid_parameter_noinfo();
 
 class CCItem;
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
 
 class ScriptCommand {
 public:

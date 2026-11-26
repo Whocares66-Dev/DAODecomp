@@ -1,5 +1,6 @@
 // Candidate for 0x0069DBB0 CCPlayer::LoadFromSavegame.
 
+#include "SmartData/ObserverNotification.h"
 namespace Gff4 {
 class Block;
 class BlockRef {
@@ -36,7 +37,7 @@ public:
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class Lookup, class Storage, class Notification> class Attribute {
 public:
     virtual void Slot0();

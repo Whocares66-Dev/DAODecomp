@@ -1,4 +1,5 @@
 #include "ListWithDefault.h"
+#include "SmartData/Attribute.h"
 
 class IniFile {
 public:
@@ -9,38 +10,6 @@ public:
     ECBase::ECString path;
     ListWithDefault list;
 };
-
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    virtual void* FindMember(unsigned int token);
-    virtual ~Attribute();
-    virtual int HasMember(unsigned int id);
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int key);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void* text);
-    virtual void* GetTextInto(void* outText);
-    virtual void* GetText(void* out);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void* other);
-    virtual int GetMemberCount();
-    virtual void* CreateMemberIterator();
-    virtual void vf48();
-    virtual void* GetOwner();
-    virtual void RefreshData();
-    virtual void Set(T value);
-    T Get() const;
-
-    int unk4[2];
-    T value;
-};
-}
 
 class DebugOptions {
 public:

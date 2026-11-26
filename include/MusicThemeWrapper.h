@@ -12,7 +12,7 @@ public:
     void Restart();                                                    // 0x005B6D10
     bool SetTheme(const ECBase::ECString& name, int delay);            // 0x005B6D20
     bool SetTrack(ECBase::ECString* track, bool flag, bool force);     // 0x005B6D40
-    void Update(float dt, int mode);                                   // 0x005B6D60
+    void Update(float dt, bool mode);                                  // 0x005B6D60
     void SetVolume(float volume);                                      // 0x005B6D80
     void Stop(int arg);                                                // 0x005B6DA0
     bool GetReturnToMainOnEnd();                                       // 0x005B6DB0

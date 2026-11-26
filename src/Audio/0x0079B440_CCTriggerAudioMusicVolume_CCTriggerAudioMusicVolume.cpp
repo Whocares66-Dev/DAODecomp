@@ -1,4 +1,6 @@
 #include "Messages/MessageObserver.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 // The member-map vtable inherits concrete implementations of these two
 // functions from IAttribute. The shared header marks both slots pure.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
@@ -21,7 +23,6 @@
 #undef Stub
 #undef std
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NamedMemberLookup; class InternalStorage; class ObserverNotification;
 typedef ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> > MemberMap;

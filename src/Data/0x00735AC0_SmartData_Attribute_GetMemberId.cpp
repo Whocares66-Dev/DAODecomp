@@ -1,6 +1,7 @@
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
 class NoMemberLookup {};
-class ObserverNotification {};
+
 class CustomStorage {
 public:
     virtual float vf00();

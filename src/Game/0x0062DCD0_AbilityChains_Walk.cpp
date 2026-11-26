@@ -2,6 +2,7 @@
 // CRules.h embeds an older C2DASource declaration; keep it distinct from the full header.
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
+#include "SmartData/ObserverNotification.h"
 extern "C" void _invalid_parameter_noinfo();
 // Candidate for 0x0062DCD0 AbilityChains::Walk.
 namespace std {
@@ -33,7 +34,7 @@ namespace SmartData {
 struct PointerMemberLookup {};
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 template<class T, class Lookup = NoMemberLookup, class Storage = InternalStorage, class Notify = ObserverNotification>
 class Attribute {
 public:

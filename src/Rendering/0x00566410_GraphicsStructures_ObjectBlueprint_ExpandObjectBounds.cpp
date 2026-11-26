@@ -1,11 +1,10 @@
 // Candidate for 0x00566410 GraphicsStructures::ObjectBlueprint::ExpandObjectBounds.
 #include <xmmintrin.h>
 #include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECDynArray.h"
 
 namespace GraphicsStructures { class Mesh; }
 
-namespace Multithreading {
-}
 typedef Multithreading::SynchSafePointer<GraphicsStructures::Mesh> MeshPointer;
 
 extern MeshPointer DAT_00c31c1c;
@@ -20,24 +19,7 @@ struct __declspec(align(16)) Vector4f {
 
 namespace ECBase {
 template<class T> struct ECDynArray;
-template<> struct ECDynArray<MeshPointer> {
-    typedef MeshPointer T;
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    __forceinline unsigned size() const {
-        if (first == 0) return 0;
-        return unsigned(last - first);
-    }
-    __forceinline T& operator[](unsigned i) {
-        if (i < size()) {
-            if (!(i < size())) _invalid_parameter_noinfo();
-            return first[i];
-        }
-        return DAT_00c31c1c;
-    }
-};
+
 }
 namespace GraphicsStructures {
 class ObjectNode;

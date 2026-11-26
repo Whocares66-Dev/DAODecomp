@@ -1,9 +1,10 @@
 // Candidate for 0x006B75B0 CCCreature::HandleMessage_HideAbilityHeaderMessage.
 
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template<class T, class L, class S, class N>
 class Attribute {

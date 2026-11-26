@@ -39,7 +39,7 @@ bool MusicThemeWrapper::SetTrack(ECBase::ECString* track, bool flag, bool force)
 
 // From src/Audio/0x005B6D60_MusicThemeWrapper_Update.cpp
 // FUNCTION: 0x005B6D60
-void MusicThemeWrapper::Update(float dt, int mode)
+void MusicThemeWrapper::Update(float dt, bool mode)
 {
     if (content != 0)
         content->Update(dt, mode);

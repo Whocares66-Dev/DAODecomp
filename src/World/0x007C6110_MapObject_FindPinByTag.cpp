@@ -1,36 +1,14 @@
 // Candidate for 0x007C6110 MapObject::FindPinByTag.
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 class MapLocation;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
 
-template <class T>
-class ECDynArray {
-public:
-    int pad0;
-    T* first;
-    T* last;
-    static T s_default;
 
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-
-    __forceinline T& ElementAt(unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-
-    __forceinline T* GetOrDefault(unsigned int index) {
-        if (first != 0) {
-            if (index < size()) {
-                return &ElementAt(index);
-            }
-        }
-        return &s_default;
-    }
-};
 template <class T> T ECDynArray<T>::s_default;
 
 }

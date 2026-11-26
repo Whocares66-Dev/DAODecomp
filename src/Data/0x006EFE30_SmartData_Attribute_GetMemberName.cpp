@@ -1,8 +1,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-
-template <class T> class ECDynArray {};
-}
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/NoMemberLookup.h"
 class PlotTip;
 
 #include "Stub.h"
@@ -13,8 +12,8 @@ public:
     void* GetMemberName(void* array, unsigned int index);
 };
 class InternalStorage {};
-class ObserverNotification {};
-class NoMemberLookup {};
+
+
 
 template <class T, class L, class S, class N>
 class Attribute {

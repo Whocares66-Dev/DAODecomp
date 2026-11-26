@@ -1,25 +1,10 @@
 #include "SmartData/IAttribute.h"
 #include <vector>
+#include "ECBase/ECDynArray.h"
 
 class CodexGroup;
 namespace std {
 template<> vector<CodexGroup*>::size_type vector<CodexGroup*>::size() const;
-}
-
-namespace ECBase {
-template<class T> struct ECDynArray : public std::vector<T> {
-    static T s_default;
-    unsigned count() const { return this->_Myfirst == 0 ? 0 : (unsigned)(this->_Mylast - this->_Myfirst); }
-    T& checked(unsigned i) {
-        if (!(i < count())) _invalid_parameter_noinfo();
-        return *(this->_Myfirst + i);
-    }
-    T& operator[](unsigned i) {
-        if (i < this->count())
-            return checked(i);
-        return s_default;
-    }
-};
 }
 
 namespace SmartData {

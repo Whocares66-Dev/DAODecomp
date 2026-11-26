@@ -3,21 +3,19 @@
 // Keep the observer header's legacy vector separate from the standard containers.
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 // Windows API macros must not rename the receiver overrides.
 #undef GetClassInfo
 #undef RegisterClass
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-}
-
 namespace SmartData {
 
 class NamedMemberLookup {};
 class NoMemberLookup {};
 class ObjectIDMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template<class T, class L, class S, class N>
 class Attribute {

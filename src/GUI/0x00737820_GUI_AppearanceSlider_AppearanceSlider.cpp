@@ -1,8 +1,10 @@
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-namespace ECBase { template<class K> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
-class NoMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; class CustomStorage {}; class ObserverNotification {};
+class NoMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; class CustomStorage {}; 
 template<class T,class L,class S,class N> class Attribute { public: ~Attribute(); int pad[4]; };
 template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual void* FindMember(unsigned int); virtual ~Attribute(); };
 class Observable { public: virtual ~Observable(); int pad[13]; };

@@ -3,10 +3,12 @@
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
- class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+ class NamedMemberLookup {}; class InternalStorage {}; 
 class AttrA {
 public:
     virtual void* FindMember();

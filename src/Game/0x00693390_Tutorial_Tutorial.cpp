@@ -1,10 +1,11 @@
 #include "ECBase/ECString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #define wstring ObserverSDKWString
 #include <vector>
 #undef wstring
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 struct TlkString { int v; };
 
 namespace Messages {
@@ -40,7 +41,6 @@ public:
     virtual void RemoveMember(unsigned int);
     virtual unsigned char SetMemberName(void*, unsigned int);
 };
-namespace detail {}
 class ObserverNotification { public: virtual ~ObserverNotification(); };
 template<class T, class L, class S, class N>
 class Attribute {

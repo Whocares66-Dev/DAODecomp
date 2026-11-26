@@ -1,3 +1,5 @@
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 namespace ECBase { template<class T> class ECDynArray; }
 // Candidate for 0x00693DE0 TutorialControl::~TutorialControl.
 
@@ -24,10 +26,7 @@ class Tutorial;
 
 namespace ECBase {
 class unk_ptr;
-template<> class ECDynArray<unk_ptr> {
-public:
-    void DestroyAll(char freeStorage);
-};
+
 template <class T> class ECHashParams;
 template <class K, class V, class P> class ECHashMap;
 }
@@ -36,7 +35,7 @@ namespace SmartData {
 struct NoMemberLookup {};
 struct NamedMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 struct IndexedPointerMemberLookup {};
 class IAttribute;
 template <class T, class L, class S, class N>

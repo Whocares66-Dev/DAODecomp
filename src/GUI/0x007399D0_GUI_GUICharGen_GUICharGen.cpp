@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 namespace ECBase { template<class T> class ECDynArray; }
 // These recovered headers carry overlapping dependency declarations.
 #include "Messages/Observer.h"
@@ -25,7 +26,7 @@ class IAttribute;
 class NamedMemberLookup {};
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 class IndexedPointerMemberLookup {};
 
 template<class T, class L, class S, class N>

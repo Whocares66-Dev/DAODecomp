@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
@@ -8,7 +9,7 @@ template<class I, class O> O copy(I first, I last, O out);
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 template<class T, class L, class S, class N> class Attribute {
 public:
     virtual void unk0();

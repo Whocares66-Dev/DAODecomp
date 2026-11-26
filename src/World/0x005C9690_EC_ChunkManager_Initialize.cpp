@@ -1,13 +1,7 @@
 #include <windows.h>
 #include <xmmintrin.h>
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-
-namespace ECBase {
-template<> class ECDynArray<unsigned char> : public std::vector<unsigned char> {
-public:
-    void ReserveIfAboveSize(unsigned int n);
-};
-}
+#include "ECBase/ECDynArray.h"
 
 #include "EclipseGame.h"
 

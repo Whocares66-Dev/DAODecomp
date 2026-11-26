@@ -1,16 +1,10 @@
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "ECBase/ECDynArray.h"
 
 class AbilityInstance;
 class Ability;
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
 
 namespace SmartData {
 template<class T> class Attribute {

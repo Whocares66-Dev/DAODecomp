@@ -1,17 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-template<class T>
-struct ECDynArray {
-    int unk0;
-    T* volatile first;
-    T* volatile last;
-    static T s_default;
-    __forceinline unsigned size() const { T* f=first; if (!f) return 0; return last-f; }
-    __forceinline T& operator[](unsigned i) { if (i<size()) return first[i]; return s_default; }
-};
-}
-
-
+#include "ECBase/ECDynArray.h"
 class ModuleResourceManager {
 public:
     char pad0[0x84];

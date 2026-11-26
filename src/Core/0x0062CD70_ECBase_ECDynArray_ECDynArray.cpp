@@ -1,9 +1,10 @@
+#include "SmartData/ObserverNotification.h"
 class AbilityInstance;
 
 namespace SmartData {
 struct PointerMemberLookup { int pad[1]; };
 struct InternalStorage { int pad[1]; };
-struct ObserverNotification { int pad[1]; };
+
 template<class V, class L, class S, class N> class Attribute {
 public:
     int pad[1];

@@ -2,21 +2,11 @@
 
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECDynArray.h"
 namespace General {
 template <class T> struct SafePointer { int unk0; };
 }
 
-namespace ECBase {
-template <class T> class ECDynArray {
-public:
-    ECDynArray(unsigned int count);
-    ~ECDynArray();
-    char pad0[0x10];
-};
-}
-
-namespace Multithreading {
-}
 
 namespace Graphics {
 

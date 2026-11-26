@@ -48,4 +48,6 @@ struct AddInXmlEntry {
     int unk2C0;
     AddInXmlEntry();                               // 0x005F3240
     AddInXmlEntry(const AddInXmlEntry& other);     // 0x005F2A90
+    void ToAddInRecord(class AddInRecord* out);    // 0x005F3AB0
+    bool IsComplete();                             // 0x005EE150
 };

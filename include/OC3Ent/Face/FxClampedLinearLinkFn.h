@@ -14,6 +14,7 @@ class FxClampedLinearLinkFn : public FxLinkFn {
 public:
     FxClampedLinearLinkFn();  // 0x00A122C0
     virtual ~FxClampedLinearLinkFn();  // body 0x00A11560, deleting 0x00A12430
+    virtual const FxString& vf10() const;  // 0x00A11390 (slot 4)
     virtual void vf20();  // slot 8
 
     FxString description;        // +0x24

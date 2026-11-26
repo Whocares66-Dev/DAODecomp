@@ -1,9 +1,12 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
 struct NoMemberLookup {};
 struct IndexedPointerMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -33,10 +36,6 @@ public:
     char pad4[0x10];
 };
 
-}
-namespace ECBase {
-template <class K, class V, class P> struct ECHashMap {};
-template <class K> struct ECHashParams {};
 }
 namespace SmartData {
 

@@ -1,4 +1,7 @@
 // The named-member vtable inherits these two IAttribute implementations.
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #define HasMember(args) HasMember(args); static const int HasMemberPureMarker
 #define GetMemberId(args) GetMemberId(args); static const int GetMemberIdPureMarker
 #include "SmartData/IAttribute.h"
@@ -15,8 +18,8 @@ class GUIISOEntry;
 namespace ECBase {
 template <class T> class ECDynArray;
 
-template <class K, class V, class P> class ECHashMap {};
-template <class K> class ECHashParams {};
+
+
 }
 
 namespace SmartData {
@@ -24,7 +27,7 @@ class NoMemberLookup {};
 class NamedMemberLookup {};
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 class Observable;
 

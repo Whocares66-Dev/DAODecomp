@@ -1,11 +1,4 @@
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-};
-}
-
+#include "ECBase/ECDynArray.h"
 class PartyPickerEntry;
 
 class PartyPickerAttr {

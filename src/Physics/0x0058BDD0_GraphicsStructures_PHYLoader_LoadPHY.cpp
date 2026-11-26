@@ -6,12 +6,7 @@
 
 namespace Multithreading {
 template<class T> class SynchSafePointer;
-template<> class SynchSafePointer<void> {
-public:
-    SynchSafePointer(const SynchSafePointer& p);
-    int unk0;
-    unsigned char weak;
-};
+
 }
 
 namespace Gff4 {

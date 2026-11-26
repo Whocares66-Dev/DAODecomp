@@ -1,15 +1,13 @@
 #include <intrin.h>
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Stub.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 namespace Graphics { class MaterialShader; }
 
-class Stub {
-public:
-    void* GetAddress_0x4();
-};
+
 
 namespace Multithreading {
 template <class T> class __declspec(align(8)) SynchSafePointer {

@@ -2,14 +2,16 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include <string>
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
 
 
 namespace ECBase {
 class ECString;
-template<class T> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
+
+
 }
 
 namespace SmartData {

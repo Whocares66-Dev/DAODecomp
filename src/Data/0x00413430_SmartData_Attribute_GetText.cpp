@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"
 #include <sstream>
+#include "SmartData/ObserverNotification.h"
 
 class String {
 public:
@@ -16,7 +17,7 @@ void String::IntToText(const int& value, ECBase::ECString& text)
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template<class T, class Lookup, class Storage, class Notification>
 class Attribute {

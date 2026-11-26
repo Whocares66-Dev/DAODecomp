@@ -1,6 +1,10 @@
 // Candidate for 0x004AF720 ContentManager::ContentManager(const ContentManager&).
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #undef RegisterClass
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 namespace Messages {
@@ -11,11 +15,6 @@ public:
 };
 }
 
-namespace ECBase {
-template<class T> class ECDynArray {};
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-}
 class PRCInstalledContent;
 class PRCDownloadingContent;
 class PRCOffer;
@@ -26,7 +25,7 @@ class NamedMemberLookup {};
 class NoMemberLookup {};
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template<class T> struct AttrSizeOf { enum { value = 0x10 }; };
 template<class T> struct AttrSizeOf<ECBase::ECDynArray<T> > { enum { value = 0x1c }; };

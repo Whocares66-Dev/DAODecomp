@@ -1,34 +1,6 @@
 #include <intrin.h>
 #include "SmartData/IAttribute.h"
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-
-    __forceinline unsigned Size() const {
-        return first == 0 ? 0 : static_cast<unsigned>(last - first);
-    }
-    __forceinline T& operator[](unsigned i) {
-        return i < Size() ? *CheckedElement(i) : s_default;
-    }
-    __forceinline const T& operator[](unsigned i) const {
-        return i < Size() ? *CheckedElement(i) : s_default;
-    }
-
-private:
-    __forceinline T* CheckedElement(unsigned i) const {
-        if (i >= Size())
-            _invalid_parameter_noinfo();
-        _WriteBarrier();
-        return first + i;
-    }
-};
-}
+#include "ECBase/ECDynArray.h"
 
 class CCParty {
 public:

@@ -1,5 +1,6 @@
 // Candidate for 0x007BAE00 SmartData::Attribute<ECBase::ECDynArray<...>>::SetFromText
 
+#include "SmartData/ObserverNotification.h"
 namespace std {
 template <class T>
 class vector {
@@ -25,7 +26,7 @@ namespace SmartData {
 class NoMemberLookup {};
 class IndexedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

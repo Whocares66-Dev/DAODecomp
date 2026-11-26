@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #include "CRules.h"
@@ -6,7 +7,7 @@ extern CRules* g_rules;
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 template<class T, class L = NoMemberLookup, class S = InternalStorage, class N = ObserverNotification> class Attribute {
 public:
     int unk0[4];

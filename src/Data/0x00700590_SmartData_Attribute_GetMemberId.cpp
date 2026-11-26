@@ -1,9 +1,10 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "SmartData/ObserverNotification.h"
 class CCCreature {};
 namespace SmartData {
 class PointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

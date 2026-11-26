@@ -1,15 +1,12 @@
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
-
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 class CCObject {};
 
 #include "Stub.h"
 
 namespace SmartData {
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class K>
 class IndexedPointerMemberLookup {

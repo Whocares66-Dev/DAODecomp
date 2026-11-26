@@ -1,16 +1,10 @@
 #include "Math/Vector3f.h"
+#include "GraphicsStructures/Array.h"
 extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
 
 namespace GraphicsStructures {
-template <class T>
-class Array {
-public:
-    T* data;
-    unsigned int size;
-    unsigned int capacity;
-    Array& operator=(const Array& other);
-};
+
 
 // FUNCTION: 0x00A59E50
 template <>

@@ -1,5 +1,6 @@
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
+#include "SmartData/ObserverNotification.h"
 class FilteredGroupedItemView;
 unsigned int Crc32Wide(const void*, int);
 class PartyBackpackChangedMessage : public Messages::Message { public:
@@ -44,14 +45,7 @@ public:
     virtual ~Observer();
     int observed[4];
 };
-class Observable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void*);
-    virtual void RemoveObserver(void*);
-    virtual void NotifyObservers(void*);
-    int observers;
-};
+
 }
 namespace Messages {
 class MessageReceiver {
@@ -115,10 +109,7 @@ public:
     ~Attribute();
     int pad[4];
 };
-class ObserverNotification : public Messages::Observable {
-public:
-    virtual ~ObserverNotification();
-};
+
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public ObserverNotification {
 public:
     virtual void* FindMember(unsigned int);

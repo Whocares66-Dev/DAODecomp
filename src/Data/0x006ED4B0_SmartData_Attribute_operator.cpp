@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "SmartData/ObserverNotification.h"
 
 
 class TlkString {};
@@ -6,7 +7,7 @@ class TlkString {};
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 struct Rec {
     unsigned char a;

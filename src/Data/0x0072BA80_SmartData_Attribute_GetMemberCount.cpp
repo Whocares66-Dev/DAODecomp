@@ -1,13 +1,14 @@
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 namespace ECBase {
 class PRCInstalledContent;
-template <class T>
-class ECDynArray {};
+
 }
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

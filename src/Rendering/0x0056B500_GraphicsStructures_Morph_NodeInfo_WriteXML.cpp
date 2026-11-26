@@ -5,6 +5,7 @@
 #include <string>
 #include <ios>
 #include "Graphics/GraphicsDriver.h"
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const basic_string<wchar_t>&);
 }
@@ -18,7 +19,6 @@ public:
 struct Vector3 { float x,y,z; static Vector3* Zero(); static int Equals(const Vector3*,const Vector3*); static bool NotEquals(const Vector3*,const Vector3*); };
 
 namespace Graphics { class Texture; class IResourceVisitable; }
-namespace Multithreading { template<class T> struct SynchSafePointer { int pad[2]; }; }
 namespace std {
 template<class T> struct vector {
  int proxy; T* first; T* last; T* end;

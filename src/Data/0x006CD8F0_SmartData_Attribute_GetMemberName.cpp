@@ -1,15 +1,17 @@
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/NoMemberLookup.h"
 namespace ECBase {
 class SaveFileInfo;
-template <class T>
-class ECDynArray {};
+
 }
 
 #include "Stub.h"
 
 namespace SmartData {
-class NoMemberLookup {};
+
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T>
 class IndexedPointerMemberLookup {

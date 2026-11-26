@@ -1,5 +1,8 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 // These two slots use the out-of-line IAttribute defaults in this hierarchy.
 // Retain their declarations and vtable positions, but make the defaults concrete.
 #define HasMember(arg) HasMember(arg); static const int HasMemberIsAbstract
@@ -8,14 +11,10 @@
 #undef GetMemberId
 #undef HasMember
 
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-}
 namespace SmartData {
 class NamedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 class AttrB {
 public:
     virtual ~AttrB();

@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -31,7 +32,7 @@ extern CRules* g_rules;
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class L, class S, class O>
 class Attribute {
 public:

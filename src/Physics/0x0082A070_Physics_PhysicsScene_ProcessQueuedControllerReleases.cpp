@@ -1,4 +1,5 @@
 #include "Physics/PhysicsControllerHitReport.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -40,24 +41,8 @@ template<class T> struct CheckedDynIter {
   return *_Myptr;
  }
 };
-template<class T> class ECDynArray {
-public:
- int unk0; T* first; T* last; T* capacity;
- __forceinline int size() const { return first == 0 ? 0 : (int)(last-first); }
- __forceinline T* Begin() {
-  if(size()) { CheckedDynIter<T> it(first,this); return &*it; }
-  return 0;
- }
- __forceinline T* End() {
-  if(size()) { CheckedDynIter<T> it(last,this); return &*(it-1)+1; }
-  return 0;
- }
- void DeleteAll(bool);
-};
-}
-namespace ECMemory {
-}
 
+}
 namespace Physics {
 class IPhysicsControllerCapsule {
 public:

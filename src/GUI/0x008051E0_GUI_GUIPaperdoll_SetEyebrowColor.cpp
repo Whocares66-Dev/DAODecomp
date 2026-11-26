@@ -1,14 +1,12 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 
 
 namespace ECBase {
 typedef ECBase::ECString ECString;
-template<class T> class ECDynArray {
-public:
-    static ECString s_default;
-};
+
 }
 
 namespace GUI {

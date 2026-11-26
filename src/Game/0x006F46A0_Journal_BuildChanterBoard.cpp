@@ -1,16 +1,10 @@
 #include "ECBase/ECString.h"
 #include "LocString.h"
 #include "OnlineFeatures.h"
+#include "ECBase/ECDynArray.h"
 
 
 struct unk_ptr;
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-};
-}
 
 #include "Stub.h"
 

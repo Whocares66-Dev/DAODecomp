@@ -1,37 +1,14 @@
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "CCArea.h"
+#include "CClientExoApp.h"
 void __cdecl _invalid_parameter_noinfo();
 
 
 
-namespace ECBase {
-template<class T> struct ECDynArray {
-    int unk0;
-    T* first;
-    T* last;
-    T* capacity;
-    static T s_default;
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : (unsigned)(last - first);
-    }
-    __forceinline T& CheckedAt(unsigned index) {
-        if (!(index < size()))
-            _invalid_parameter_noinfo();
-        return first[index];
-    }
-    __forceinline T& operator[](unsigned index) {
-        if (index < size())
-            return CheckedAt(index);
-        return s_default;
-    }
-};
-}
-
 class CCTriggerAudioReverb;
 class CCTrigger;
-class CClientExoApp {
-public:
-    CCTrigger* GetTriggerById(unsigned int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 class CCTrigger {
@@ -163,15 +140,7 @@ public:
     ECBase::ECString reverbString;
 };
 
-class CCArea {
-public:
-    char pad0[0x348];
-    ECBase::ECDynArray<unsigned int> reverbTriggerIds;
-    char pad1[0x424 - 0x358];
-    ECBase::ECString reverbPreset;
 
-    void GetReverbPresetAtPoint(float* point, ECBase::ECString* outName);
-};
 
 // FUNCTION: 0x0067DCB0
 void CCArea::GetReverbPresetAtPoint(float* point, ECBase::ECString* outName)

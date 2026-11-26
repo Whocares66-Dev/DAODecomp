@@ -5,6 +5,9 @@
 #include "Messages/Observer.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/Attribute.h"
 #undef GetClassInfo
 #undef RegisterClass
 // These two interface slots have concrete inherited implementations.
@@ -13,69 +16,8 @@
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-namespace ECBase {
-template<class T> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
-}
-
 namespace SmartData {
-struct NamedMemberLookup {};
-struct NoMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification { virtual ~ObserverNotification(); int unk4[13]; };
 
-template<class T, class L, class S, class N>
-class Attribute {
-public:
-    ~Attribute();
-};
-
-template<>
-class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    int pad[0x28 / 4];
-    Attribute(const Attribute& other);
-    Attribute(const ECBase::ECString&);
-    ~Attribute();
-};
-
-template<>
-class Attribute<bool, NoMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    int pad[0x10 / 4];
-    Attribute(const Attribute& other) throw();
-    Attribute(const bool&) throw();
-    ~Attribute();
-};
-
-template<>
-class Attribute<int, NoMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    int pad[0x10 / 4];
-    Attribute(const Attribute& other) throw();
-    Attribute(const int&) throw();
-    ~Attribute();
-};
-}
-
-namespace SmartData {
-template<>
-class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public ObserverNotification {
-public:
-    virtual void* FindMember(unsigned int);
-    virtual void AddMember(unsigned int, void*); virtual void RemoveMember(unsigned int);
-    virtual unsigned char SetMemberName(void*, unsigned int);
-    virtual void* GetMemberName(unsigned int);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void*);
-    virtual void* GetTextInto(void*);
-    virtual void* GetText(void*);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void*);
-    virtual void* CreateMemberIterator();
-};
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:

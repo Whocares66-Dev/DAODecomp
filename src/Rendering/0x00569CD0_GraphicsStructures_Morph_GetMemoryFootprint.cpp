@@ -1,4 +1,5 @@
 // The SDK and intrin.h use different pointer types for these intrinsics.
+#include "ECBase/ECDynArray.h"
 #define _interlockedbittestandset morph_intrin_bittestandset
 #define _interlockedbittestandreset morph_intrin_bittestandreset
 #include <intrin.h>
@@ -17,17 +18,7 @@ class Stub { public: int unk0[2]; void** first; void** last; __declspec(noinline
 int Stub::GetVectorByteSize_0x8() { if (first == 0) return 0; return (last-first)*4; }
 namespace ECBase {
 template<class T> class ECDynArray;
-template<> class ECDynArray<ECString> { public:
- static ECString s_default;
- int unk0; ECString* volatile first; ECString* last; ECString* end;
- __forceinline unsigned size() const { ECString* f=first; return f == 0 ? 0u : (unsigned)(last-f); }
- __forceinline ECString& operator[](unsigned i) const {
-   ECString* f=first;
-   unsigned n=f ? last-f : 0;
-   if (i<n) { ECString* item=first+i; _ReadWriteBarrier(); return *item; }
-   _ReadWriteBarrier(); return s_default;
- }
-};
+
 }
 template<class V> class StringMap {
 public:

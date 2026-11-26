@@ -1,10 +1,7 @@
 // Candidate for 0x006BA810 CCCreature::IsPickable.
 
-class Stub {
-public:
-    int unk0;
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
+
 
 class CCCreature {
 public:

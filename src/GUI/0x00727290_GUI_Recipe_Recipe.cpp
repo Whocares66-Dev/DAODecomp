@@ -1,6 +1,8 @@
 // Candidate for 0x00727290 GUI::Recipe::~Recipe.
 // Isolate the older observer container family from VC8's standard containers.
 // The address library names this out-of-line array operation DestroyAll.
+#include "ECBase/ECHashParams.h"
+#include "SmartData/ObserverNotification.h"
 #define Clear DestroyAll
 #include "Messages/Observer.h"
 #undef Clear
@@ -14,7 +16,7 @@
 
 namespace ECBase {
 struct unk_ptr {};
-template<class K> struct ECHashParams {};
+
 template<class K, class V, class P> class ECHashMap;
 }
 
@@ -27,7 +29,7 @@ struct NoMemberLookup {};
 struct IndexedPointerMemberLookup {};
 struct NamedMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 class IAttribute;
 
 template<class T, class L, class S, class N> class Attribute {

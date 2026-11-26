@@ -1,5 +1,8 @@
 #include <vector>
 #include "LocString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 template<> void std::vector<void*>::_Tidy() throw();
 // Candidate for 0x006F7070 Journal::~Journal.
 
@@ -28,17 +31,12 @@ class PlotTip;
 class ConversationRecord;
 class ChanterBoard;
 
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-}
-
 namespace SmartData {
 struct IndexedPointerMemberLookup {};
 struct PointerMemberLookup {};
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 struct NamedMemberLookup {};
 class IAttribute;
 

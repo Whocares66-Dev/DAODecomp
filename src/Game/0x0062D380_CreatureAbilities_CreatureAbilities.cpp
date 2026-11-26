@@ -1,6 +1,7 @@
 // Candidate for 0x0062D380 CreatureAbilities::~CreatureAbilities.
 
 #include "Stub.h"
+#include "SmartData/ObserverNotification.h"
 
 struct unk_ptr;
 struct AbilityInstance;
@@ -17,7 +18,7 @@ struct ECDynArray {
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 struct IndexedPointerMemberLookup {};
 struct IndexedMemberLookup {};
 struct PointerMemberLookup {};

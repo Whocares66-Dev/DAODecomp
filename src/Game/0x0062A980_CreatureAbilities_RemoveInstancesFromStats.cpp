@@ -1,4 +1,6 @@
 #include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
+#include "CCCreatureStats.h"
 // Candidate for 0x0062A980 CreatureAbilities::RemoveInstancesFromStats.
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -13,36 +15,7 @@ public:
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
-class CCCreatureStats {
-public:
-    void RemoveAbility(int abilityId, unsigned int type, void* tag, int extra);
-};
 
-namespace ECBase {
-template<class T>
-class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    static T s_default;
-    unsigned int size() const {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    T& vec_at(unsigned int i) {
-        if (!(i < size())) {
-            _invalid_parameter_noinfo();
-        }
-        return first[i];
-    }
-    T& operator[](unsigned int i) {
-        if (i < size()) {
-            return vec_at(i);
-        }
-        return s_default;
-    }
-};
-}
 
 class CreatureAbilities {
 public:

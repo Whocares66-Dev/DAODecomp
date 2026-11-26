@@ -1,6 +1,7 @@
 #include <hash_map>
 #include "AIMaster.h"
 #include "CScriptEvent.h"
+#include "ECBase/ECHashParams.h"
 // Candidate for 0x00636F50 CCParty::HandleMessage_ApplyPartyPickerChangesMessage.
 
 namespace SmartData {
@@ -44,10 +45,7 @@ struct PartyPickerEntry {
 extern "C" void __cdecl _invalid_parameter_noinfo();
 struct FollowerInfo { int state, substate; unsigned char locked, unk; };
 namespace ECBase {
-template<class K> struct ECHashParams : stdext::hash_compare<K> {
-    size_t operator()(const K& key) const { return key; }
-    bool operator()(const K& a, const K& b) const { return a < b; }
-};
+
 template<class K,class V> class ECHashMap {
 public:
     stdext::hash_map<K,V,ECHashParams<K> > map;

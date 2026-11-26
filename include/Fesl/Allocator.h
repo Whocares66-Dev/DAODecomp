@@ -25,6 +25,10 @@ public:
     // slot 8, 0x0041CDB0 (ret 8): does nothing when +8 or the pointer is null, else calls +8 as (p, flags).
     virtual void vf08_Free(void* p, int flags);
 
+    typedef void* (__cdecl* AllocFn)(unsigned size, const char* what, int flags);
+    typedef void (__cdecl* FreeFn)(void* p, int flags);
+
+    static void Init(AllocFn allocFn, FreeFn freeFn); // 0x00426A10
     static Allocator* GetInstance(); // 0x00422470
 
 protected:

@@ -4,6 +4,9 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 // These two slots use the concrete base implementations in this build.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
 #define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
@@ -12,15 +15,11 @@
 #undef HasMember
 #include "Messages/Observable.h"
 
-namespace ECBase {
-template<class T> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
-}
 namespace SmartData {
 struct NamedMemberLookup {};
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 template<class T, class L, class S, class N>
 class Attribute : public IAttribute {
 public:

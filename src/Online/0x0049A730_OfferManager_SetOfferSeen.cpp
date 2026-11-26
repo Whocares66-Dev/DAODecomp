@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "ECBase/ECDynArray.h"
 struct Offer {
     ECBase::ECString uid;
     int pad0[0xE];
@@ -7,20 +8,6 @@ struct Offer {
     int pad1[0x47];
 };
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline unsigned Count() const {
-        return this->size();
-    }
-    __forceinline T& operator[](unsigned i) {
-        if (i < Count())
-            return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
 class AddInsManager {
 public:
     void MarkAddInSeen(const ECBase::ECString& uid, bool quiet);

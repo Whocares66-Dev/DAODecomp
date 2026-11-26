@@ -1,4 +1,6 @@
 #include "Stub.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 
 class Equipment {};
 class ItemLocation {
@@ -9,15 +11,11 @@ public:
 
 namespace SmartData {
 extern int g_nullAttribute;
-class IndexedPointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* FindMember(unsigned int index);
-};
+
+
+
+
 }
 
 // FUNCTION: 0x0073FA20

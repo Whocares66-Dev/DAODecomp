@@ -1,12 +1,13 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/ObserverNotification.h"
 namespace ECBase { class ECString; template<class K> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 
 namespace SmartData {
 class NoMemberLookup {};
 class NamedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 class IAttribute;
 
 template <class T, class L, class S, class N>

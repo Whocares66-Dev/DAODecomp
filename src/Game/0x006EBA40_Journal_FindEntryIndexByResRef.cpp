@@ -1,14 +1,8 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "SmartData/Attribute.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class JournalEntry;
 namespace ECBase { class ECString; }
-
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    T* Get();
-};
-}
 
 namespace ECBase {
 

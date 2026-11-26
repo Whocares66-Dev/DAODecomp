@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 class PlotItems;
 
 namespace SmartData {
@@ -6,7 +7,7 @@ public:
     void* GetMemberName(void* array, unsigned int index);
 };
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

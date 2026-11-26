@@ -1,25 +1,11 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern char DAT_00c3955c;
-
-namespace ECBase {
-template<class T> struct ECDynArray {
-    int unk0; T* first; T* last; int capacity;
-    __forceinline unsigned size() const { return first == 0 ? 0 : last - first; }
-    __forceinline T& checked(unsigned i) {
-        if (i >= size()) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline T& operator[](unsigned index) {
-        if (index < size()) return checked(index);
-        return *(T*)&DAT_00c3955c;
-    }
-};
-}
 
 namespace GUI {
 class GUIPaperdoll {

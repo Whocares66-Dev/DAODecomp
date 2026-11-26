@@ -1,16 +1,16 @@
 #include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
 class ObservableStorage : public Messages::Observable { public: ObservableStorage() { observers = 0; } };
-class ObserverNotification : public ObservableStorage { public: ObserverNotification() {} virtual ~ObserverNotification(); };
+
 class NoMemberLookup {};
 class IndexedMemberLookup {};
 class InternalStorage {};
 template<class T, class L, class S, class N> class Attribute;
 }
-namespace ECBase { template<class T> class ECDynArray {}; }
-
 namespace SmartData {
 template<class T, class L, class S, class N>
 class Attribute : public IAttribute, public std::vector<Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotification> >, public ObserverNotification {

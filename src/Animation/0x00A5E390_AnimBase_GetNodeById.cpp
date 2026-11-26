@@ -1,5 +1,6 @@
 #include <Multithreading/ScopedLock.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 
 namespace std {
 
@@ -21,31 +22,6 @@ struct map {
     int unk0;
     node* head;
     int pad8[8];
-};
-}
-
-namespace ECBase {
-
-
-template<class T>
-struct ECDynArray {
-    int unk0;
-    T* volatile first;
-    T* last;
-    T* end;
-    static T s_default;
-
-    __forceinline unsigned size() const {
-        unsigned count = 0;
-        T* begin = first;
-        if (begin)
-            count = last - begin;
-        return count;
-    }
-
-    __forceinline T& operator[](unsigned index) {
-        return index < size() ? first[index] : s_default;
-    }
 };
 }
 

@@ -4,6 +4,8 @@
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include <vector>
+#include "CCParty.h"
+#include "CClientExoApp.h"
 
 // out of line in the exe: the list of directory entries is cleared by a call
 template<> void std::list<ECFileAccess::DirectoryEntry>::clear();
@@ -13,11 +15,11 @@ template<> std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::p
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false) {}
 
 namespace ECFileAccess { bool FindFiles(const ECBase::ECString&, const ECBase::ECString&, std::vector<DirectoryEntry>&, bool); }
-class LocString { public: ECBase::ECString* GetText(); };
+
 class CCObject { public: char pad[0xd4]; Stub nameAttribute; };
-class CCParty { public: unsigned GetHero(); };
+
 class CCPlayer { public: char pad0[0x58]; CCParty* unk58; };
-class CClientExoApp { public: char pad0[0xD0]; CCPlayer* player; void* GetControlledCreature(); CCParty* GetParty(); CCObject* GetObjectById(unsigned); };
+
 CCParty* CClientExoApp::GetParty() { if (player) return player->unk58; return 0; }
 extern CClientExoApp* g_clientExoApp;
 class SaveGame { public: static ECBase::ECString __stdcall MakeNewHeroFolderName(); static ECBase::ECString __cdecl PlayersFolder(); };

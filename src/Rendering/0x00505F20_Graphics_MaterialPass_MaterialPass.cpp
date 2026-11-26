@@ -1,5 +1,6 @@
 #include "Math/Vector4f.h"
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Stub.h"
 namespace std {
 class wstring {
 public:
@@ -22,9 +23,6 @@ public:
     ~vector() { _Tidy(); }
 };
 }
-namespace std {
-}
-
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:
@@ -65,13 +63,7 @@ template<class A, class B> struct pair {
 };
 }
 
-class Stub {
-public:
-    int x;
-    Stub() : x(0) {}
-    void NoOp();
-    ~Stub() { NoOp(); }
-};
+
 
 namespace Graphics {
 

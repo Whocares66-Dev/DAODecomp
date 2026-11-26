@@ -10,7 +10,7 @@ namespace ECBase { class ECString; }
 
 class OfferManager {
 public:
-    static bool __stdcall AddOfferSource(const ECBase::ECString* a, const ECBase::ECString* b, int priority, bool withSubfolders);  // 0x00497670
+    bool AddOfferSource(const ECBase::ECString* a, const ECBase::ECString* b, int priority, bool withSubfolders);  // 0x00497670
     void ApplyTextureQuality(int quality);  // 0x00498DC0
     void BuildPresentationLists();  // 0x0049E4C0
     void ClearAddInItems();  // 0x004A2850
@@ -18,9 +18,10 @@ public:
     void ClearOffers();  // 0x0049FAC0
     void ClearSecondOffers();  // 0x0049FAB0
     void DecodeObfuscatedString(ECBase::ECString* key, ECBase::ECString* s);  // 0x004988B0
-    void GetAddInUidsForModule(String* moduleName, bool stripSpaces, std::vector<ECBase::ECString>* outNames);  // 0x0049F830
+    void GetAddInUidsForModule(ECBase::ECString* moduleName, bool stripSpaces, std::vector<ECBase::ECString>* outNames);  // 0x0049F830
     bool GetDecodedOfferTextById(int offerId, void* out);  // 0x0049B7B0
     int* GetOfferList();  // 0x00497B60
+    ECBase::ECDynArray<AddInItem>* GetAddInItems();  // 0x004621C0 (Stub::GetDword_0x0 / &addIns0)
     static ECBase::ECString GetOfferXmlText(TiXmlElement* xmlElement);  // 0x0049B420
     void HandlePurchaseResponse(ECBase::ECString* response);  // 0x004A18D0
     void HandleWalletResponse(void* responseText);  // 0x0049B5B0

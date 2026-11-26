@@ -181,12 +181,12 @@ def build(kind, jobs, only, force):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--set', default='both', choices=['plain', 'gl', 'both'])
-    ap.add_argument('--jobs', type=int, default=12)
+    ap.add_argument('--jobs', type=int, default=18)
     ap.add_argument('--only', help='a regex on src paths: build only those (for trials)')
     ap.add_argument('--force', action='store_true', help='rebuild even when the hash is unchanged')
     a = ap.parse_args()
     for kind in (['plain', 'gl'] if a.set == 'both' else [a.set]):
-        build(kind, min(a.jobs, 12), a.only, a.force)
+        build(kind, max(1, a.jobs), a.only, a.force)
 
 
 if __name__ == '__main__':

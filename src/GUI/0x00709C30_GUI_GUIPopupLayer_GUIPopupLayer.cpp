@@ -1,4 +1,6 @@
 #include "ECBase/ECString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #pragma optimize("", off)
 #define __forceinline __declspec(noinline)
 #define throw(...)
@@ -30,11 +32,6 @@ public:
     __forceinline const wchar_t* c_str() { return value().c_str(); }
     __forceinline unsigned size() { return value().size(); }
 };
-
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-}
 
 namespace SmartData {
 

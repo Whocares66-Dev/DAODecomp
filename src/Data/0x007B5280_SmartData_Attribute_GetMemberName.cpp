@@ -1,19 +1,16 @@
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 namespace GUI {
 namespace GUIPaperdoll {
 class CharData;
 }
 }
 
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
-
 #include "Stub.h"
 
 namespace SmartData {
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T>
 class IndexedPointerMemberLookup {

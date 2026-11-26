@@ -7,6 +7,7 @@
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Graphics/IMemoryFootprint.h"
+#include "Stub.h"
 #define vector ClothVector
 #include "Physics/PhysicsCloth.h"
 #undef vector
@@ -22,18 +23,7 @@ template<> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count);
 template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 template<> __declspec(nothrow) void std::vector<Elem8>::_Tidy();
 
-class Stub {
-public:
-    void* ClearDword_0x0() throw();
-};
 
-namespace Physics {
-
-
-
-
-
-}
 
 namespace Graphics {
 
@@ -57,12 +47,6 @@ public:
 
 #include "EclipseGame.h"
 
-
-namespace FacialAnimation {
-
-
-
-}
 
 namespace GraphicsStructures {
 

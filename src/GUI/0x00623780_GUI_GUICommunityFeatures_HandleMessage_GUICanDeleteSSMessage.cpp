@@ -2,23 +2,10 @@
 #include "GUICanDeleteSSMessage.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 
 // ECFileAccess uses this name independently of the Windows API macro.
 #undef DeleteFile
-
-namespace ECBase {
-template<class T>
-class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-
-    __forceinline const T& operator[](unsigned index) const {
-        if (index < this->size())
-            return std::vector<T>::operator[](index);
-        return s_default;
-    }
-};
-}
 
 namespace SmartData {
 template<class T> class IndexedPointerMemberLookup;

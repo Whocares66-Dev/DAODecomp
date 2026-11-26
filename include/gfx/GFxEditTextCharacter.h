@@ -20,6 +20,9 @@ public:
     {
     public:
         UInt8 pad_0014[4];  // written (zero) by the GFxEditTextCharacter constructor at +0xE8
+
+        void FUN_00927F90(GFxTextDocView& view);  // 0x00927F90
+        virtual void View_OnMaxScrollChanged(GFxTextDocView& view);  // 0x009281F0
     };
 
     GFxEditTextCharacterDef* pDef;      // +0x98 constructor argument; its +0x4C/+0x50/+0x54 are read in the constructor
@@ -39,6 +42,9 @@ public:
     TextDocumentListener TextDocListener;   // +0xD4
     GPtr<GASTextFieldObject> ASTextFieldObj;  // +0xEC new 0x3C object (ctor 0x00929900) stored with release of the old
     void* pad_00F0;                     // +0xF0 zeroed by the ctor; lazily allocated pointer
+
+    virtual GASObject* GetASObject();  // 0x0092AC70
+    virtual GASObject* GetASObject() const;  // 0x0092AC70
 
     // Virtual slots: the vftable 0x00B49FCC has 95 slots and GASTextField (the base, as in the exe's RTTI) accounts for all
     // of them; no override is redeclared here. Note: the exe's GFxASCharacter vftable 0x00B4E984 has 73 slots

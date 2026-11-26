@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "ECBase/ECDynArray.h"
 template<class T>
 __forceinline T* GetVectorElement(std::vector<T>& values, unsigned i, T* dflt)
 {
@@ -7,8 +8,6 @@ __forceinline T* GetVectorElement(std::vector<T>& values, unsigned i, T* dflt)
 }
 
 namespace GUI { namespace HeadPreset { struct MaterialVectorParam; } }
-namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
-
 namespace GUI {
 namespace HeadPreset {
 struct MaterialVectorParam {

@@ -3,23 +3,10 @@
 
 #include <map>
 #include <vector>
+#include "ECBase/ECDynArray.h"
 
 template<> std::map<ECBase::ECString, void*>::iterator
 std::map<ECBase::ECString, void*>::find(const ECBase::ECString& key);
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    T& operator[](unsigned int i) {
-        if (i < size()) {
-            _ReadWriteBarrier();
-            return _Myfirst[i];
-        }
-        return s_default;
-    }
-};
-}
 
 class CClientExoApp {
 public:

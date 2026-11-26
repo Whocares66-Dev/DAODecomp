@@ -1,10 +1,11 @@
 #include "ECBase/ECString.h"
 #include <sstream>
+#include "SmartData/ObserverNotification.h"
 class AbilityInstance;
 namespace SmartData {
 class PointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class L, class S, class N>
 class Attribute {
 public:

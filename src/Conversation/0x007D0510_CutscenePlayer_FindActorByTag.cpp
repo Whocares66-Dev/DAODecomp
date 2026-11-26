@@ -1,19 +1,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "ECBase/ECDynArray.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    T& operator[](unsigned int i) {
-        if (i < this->size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
-
-
 
 namespace EC {
 namespace Cutscene {

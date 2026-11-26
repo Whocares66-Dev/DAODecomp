@@ -1,4 +1,5 @@
 #include "Stub.h"
+#include "SmartData/ObserverNotification.h"
 
 namespace ECBase {
 class ECDynArray {};
@@ -8,7 +9,7 @@ class PRCInstalledContent {};
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

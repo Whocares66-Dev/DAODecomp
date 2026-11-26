@@ -139,6 +139,7 @@ public:
     bool AddOfferRequest(void* s1, void* s2, void* s3, void* s4, bool flag);   // 0x004A83F0, ret 0x14
     bool ConnectControlSocket();                                               // 0x004A4AF0
     bool IsIdle();                                                             // 0x004A52E0
+    bool IsOfferKnown(const ECBase::ECString& name, const ECBase::ECString& key, const ECBase::ECString& unused);  // 0x004A5DF0
     void AddRequestsForStoreOffers();                                          // 0x004A8C30
     bool ParseOfferXmlQueryResponse(ECBase::ECString* xmlText);                // 0x004A71E0, ret 4
     void HandleOfferResponses(ECBase::ECDynArray<OnlineRec24>* responses);     // 0x004A8F70, ret 4

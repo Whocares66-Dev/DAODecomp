@@ -1,3 +1,5 @@
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #define wstring ObserverSDKWString
 #include <vector>
 #undef wstring
@@ -15,8 +17,6 @@ namespace std {
 template<> vector<int>::~vector();
 template<> void vector<void*>::_Tidy() throw();
 }
-
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 
 namespace SmartData {
 class IAttribute; class NamedMemberLookup; class InternalStorage; class ObserverNotification;

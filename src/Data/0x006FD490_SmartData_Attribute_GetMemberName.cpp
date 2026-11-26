@@ -1,15 +1,12 @@
 #include "Stub.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 
 class ArmyInfo;
 
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
-
 namespace SmartData {
 class InternalStorage {};
-class ObserverNotification {};
+
 class IndexedPointerMemberLookupBase {};
 
 template <class T>

@@ -1,4 +1,6 @@
 #include <hash_map>
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 
 // This vtable inherits both implementations from IAttribute. Bind the
 // header's pure specifiers to constants so the two slots remain concrete.
@@ -13,7 +15,6 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observable.h"
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NamedMemberLookup; class NoMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T, class U, class V, class W> class Attribute : public IAttribute, public Messages::Observable {

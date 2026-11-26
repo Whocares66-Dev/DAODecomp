@@ -1,4 +1,5 @@
 #include <string>
+#include "SmartData/ObserverNotification.h"
 template<> std::basic_string<wchar_t>::basic_string();
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
@@ -11,7 +12,7 @@ class TlkString {};
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 }
 
 class LocString {

@@ -1,5 +1,10 @@
 #include <windows.h>
 #include <xstring>
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #undef RegisterClass
 #undef GetClassInfo
 #include "ECBase/ECString.h"
@@ -16,17 +21,10 @@ template<> void vector<unsigned int>::_Tidy();
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public: __forceinline ECDynArray(unsigned n) : std::vector<T>(n) {}
-};
-template<class T> class ECHashParams {};
-template<class K,class V,class P> class ECHashMap {};
-}
 class PRCInstalledContent; class PRCDownloadingContent; class PRCOffer;
 namespace SmartData {
-class NoMemberLookup {}; class NamedMemberLookup {}; template<class T> class IndexedPointerMemberLookup {};
-class InternalStorage {}; class ObserverNotification {};
+class NoMemberLookup {}; class NamedMemberLookup {}; 
+class InternalStorage {}; 
 #define ATTRIBUTE_OVERRIDES virtual void* FindMember(unsigned int token); \
     virtual void AddMember(unsigned int key, void* value); \
     virtual void RemoveMember(unsigned int key); \

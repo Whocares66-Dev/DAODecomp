@@ -4,20 +4,8 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CItem.h"  // verified class header (tools/adopt.py)
 #include "VC8StringOperations.h"
-
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3();
-    virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
-    virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11();
-    virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15();
-    virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
-    virtual void vf20();
-    virtual void Set(T value);
-    int pad4[3];
-};
-}
+#include "SmartData/Attribute.h"
+#include "CCCreature.h"
 
 class CCItem {
 public:
@@ -73,11 +61,7 @@ public:
 extern CRules* g_rules;
 extern unsigned int g_inventoryFlags;
 
-class CCCreature {
-public:
-    void MakeAmmunition(int ammoBaseItem, CCItem* launcher, int weaponSet);
-    void Equip(CCItem* item, int slot, int set);
-};
+
 
 // FUNCTION: 0x006A0750
 void CCCreature::MakeAmmunition(int ammoBaseItem, CCItem* launcher, int weaponSet)

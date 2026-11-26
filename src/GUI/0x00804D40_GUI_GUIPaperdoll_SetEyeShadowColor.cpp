@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ECBase/ECDynArray.h"
 #define __forceinline __declspec(noinline) inline
 #pragma optimize("", off)
 #define throw(...)
@@ -15,22 +16,6 @@ struct LocalString {
     __forceinline ~LocalString() { ((ECBase::ECString*)storage)->~ECString(); }
 };
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* begin;
-    T* end;
-    int cap;
-    static T s_default;
-    __forceinline unsigned size() const { return begin == 0 ? 0 : (unsigned)(end - begin); }
-    __forceinline T& operator[](unsigned i) {
-        if (begin == 0 || i >= size()) return s_default;
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return begin[i];
-    }
-};
-}
 namespace GUI {
 class CharGenMorphConfig {
 public:

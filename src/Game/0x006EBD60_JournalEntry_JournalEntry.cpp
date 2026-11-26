@@ -1,13 +1,17 @@
 // Candidate for 0x006EBD60 JournalEntry::JournalEntry.
 #include "ECBase/ECString.h"
 #include "LocString.h"
+#include "Stub.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 
 
 
 
 namespace ECBase {
-template <class K, class V, class P> class ECHashMap { public: int pad; };
-template <class K> class ECHashParams { public: int pad; };
+
+
 
 class TlkString { public: int pad[13]; };
 }
@@ -16,14 +20,7 @@ unsigned int Crc32Wide(void* data, int length);
 
 
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-    class TailCallVirtual {
-    public:
-        void TailCallVirtual_0xC(void* owner);
-    };
-};
+
 namespace SmartData {
 class IAttribute {
 public:
@@ -87,22 +84,12 @@ public:
 
 
 #include "Messages/IObservable.h"
-namespace Messages {
-class Observable : public IObservable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void*);
-    virtual void RemoveObserver(void*);
-    virtual void NotifyObservers(void*);
-    void* observers;
-};
-}
 class TlkString;
 namespace SmartData {
 class NoMemberLookup {};
 class NamedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification : public Messages::Observable {};
+
 template<class T> struct AttributeSize { enum { value = 0x28 }; };
 template<> struct AttributeSize<TlkString> { enum { value = 0x34 }; };
 template<> struct AttributeSize<bool> { enum { value = 0x10 }; };

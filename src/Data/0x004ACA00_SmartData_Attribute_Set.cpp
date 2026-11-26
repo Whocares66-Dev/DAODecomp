@@ -1,3 +1,5 @@
+#include "Stub.h"
+#include "SmartData/ObserverNotification.h"
 namespace std {
 template <class T>
 class vector {
@@ -18,11 +20,9 @@ public:
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
 
-struct Stub {
-    void TailCallVirtual_0xC(void* arg);
-};
+
+
 
 template <class T, class L, class S, class N>
 class Attribute {

@@ -10,12 +10,14 @@
 #include "Messages/Observer.h"
 
 #include "Messages/Observable.h"
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
 
 class NamedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class A, class B, class C, class D> class Attribute {
 public:
     virtual void FindMember();

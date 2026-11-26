@@ -1,12 +1,13 @@
 #include "ECBase/ECString.h"
 #include "LocString.h"
+#include "SmartData/ObserverNotification.h"
 
 
 class TlkString {};
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template<class T, class L, class S, class N> class Attribute {
 public:
     T* Get();

@@ -3,6 +3,7 @@
 #include "SmartData/Attribute.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 #include "TlkString.h"
+#include "SmartData/SmartObject.h"
 namespace Graphics { class ISceneInstance; }
 void* operator new(unsigned int size);
 void operator delete(void* p);
@@ -69,13 +70,6 @@ public:
     void SetAppearanceType(unsigned short appearanceType, unsigned char gender);
 };
 
-namespace SmartData {
-class SmartObject {
-public:
-    virtual void* GetClassInfo();
-    char pad0[0x58 - 4];
-};
-}
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
     virtual void vf74(); virtual void vf78(); virtual void vf7C();

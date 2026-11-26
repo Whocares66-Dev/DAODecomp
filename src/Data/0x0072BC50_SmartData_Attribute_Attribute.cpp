@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 #define _HASH_MAP_
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
@@ -16,10 +17,7 @@ class InitializeObservers {
 public:
     InitializeObservers(void** p) { *p = 0; }
 };
-class ObserverNotification : private InitializeObservers, public Messages::Observable {
-public:
-    ObserverNotification() : InitializeObservers(&observers) {}
-};
+
 
 class Storage {
 public:

@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 namespace std {
 class wstring {
 public:
@@ -20,7 +21,7 @@ public:
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 class IndexedMemberLookup {};
 
 template <class T, class L, class S, class N>

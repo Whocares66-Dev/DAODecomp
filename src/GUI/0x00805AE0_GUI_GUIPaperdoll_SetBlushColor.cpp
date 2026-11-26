@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ECBase/ECDynArray.h"
 #define __forceinline __declspec(noinline) inline
 #define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -6,30 +7,6 @@
 #undef __forceinline
 
 void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* begin;
-    T* end;
-    int cap;
-    static T s_default;
-
-    __forceinline unsigned size() const {
-        return begin == 0 ? 0 : (unsigned)(end - begin);
-    }
-
-    __forceinline T& operator[](unsigned i) {
-        if (begin == 0 || i >= size())
-            return s_default;
-        // The underlying checked vector access retains its validation here.
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return begin[i];
-    }
-};
-}
 
 // Own a real ECString in naturally aligned storage. Integer storage preserves
 // the original EH-only cookie instead of adding a second /GS buffer cookie.

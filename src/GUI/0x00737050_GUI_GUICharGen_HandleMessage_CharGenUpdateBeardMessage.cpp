@@ -1,4 +1,6 @@
 #include <vector>
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern "C" void _ReadWriteBarrier();
 extern "C" void _ReadBarrier();
@@ -10,40 +12,6 @@ namespace Messages {
     class CharGenUpdateBeardMessage;
 }
 
-namespace SmartData {
-    class NoMemberLookup {};
-    class CustomStorage {};
-    class InternalStorage {};
-    class ObserverNotification {};
-    template<class T, class L, class S, class N>
-    class Attribute {
-    public:
-        T Get();
-    };
-}
-
-namespace SmartData {
-template<> class Attribute<bool,NoMemberLookup,InternalStorage,ObserverNotification> : public IAttribute {
-public:
-    virtual void* FindMember(unsigned int token);
-    virtual ~Attribute();
-    virtual int HasMember(unsigned int id);
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int key);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void* text);
-    virtual void* GetTextInto(void* outText);
-    virtual void* GetText(void* out);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void* other);
-    virtual void Set(bool value);
-};
-}
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:

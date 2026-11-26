@@ -2,6 +2,9 @@
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 // These two slots have out-of-line IAttribute implementations in this binary.
 // Consume the header's pure specifiers as constant initializers for this translation unit.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
@@ -12,11 +15,10 @@
 #include "ECBase/ECString.h"
 #undef GetClassInfo
 #undef RegisterClass
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 template <class T, class L, class S, class N>
 class Attribute {
 public:

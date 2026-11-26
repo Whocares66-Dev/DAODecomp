@@ -1,5 +1,8 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #undef GetClassInfo
 #undef RegisterClass
 
@@ -16,16 +19,11 @@
 #include "Messages/Observable.h"
 
 #include "Messages/Observer.h"
-namespace ECBase {
-template <class K, class V, class P> class ECHashMap {};
-template <class T> class ECHashParams {};
-}
-
 namespace SmartData {
 class NoMemberLookup {};
 class NamedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute : public IAttribute, public Messages::Observable {

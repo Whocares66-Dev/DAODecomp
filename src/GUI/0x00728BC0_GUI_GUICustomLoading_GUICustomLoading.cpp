@@ -2,6 +2,7 @@
 #include <vector>
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/ObserverNotification.h"
 
 namespace ECBase {
 class ECString;
@@ -12,7 +13,7 @@ template <class K> class ECHashParams;
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 class NamedMemberLookup {};
 
 class __declspec(novtable) IAttribute {

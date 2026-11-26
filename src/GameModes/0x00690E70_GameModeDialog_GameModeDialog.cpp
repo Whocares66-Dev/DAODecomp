@@ -2,6 +2,8 @@
 #include <string>
 #include "Quaternion.h"
 #include <vector>
+#include "ECBase/ECHashMap.h"
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 template<> vector<unsigned>::vector(size_type);
 template<> vector<unsigned>::~vector();
@@ -111,14 +113,6 @@ public:
 namespace std {
 template<> basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::basic_string();
 }
-namespace ECBase {
-template<class K,class V,class P> class ECHashMap:public stdext::hash_map<K,V> {
-public:
- ECHashMap():unk28(0),unk2C(0){}
- int unk28,unk2C;
-};
-}
-namespace Multithreading { template<class T> class SynchSafePointer { public: SynchSafePointer(void*); ~SynchSafePointer(); int pad[2]; }; }
 static __forceinline float InitialPosition(Math::Vector4f& v) {
  v.x=0.0f; v.y=0.0f; v.z=0.0f; return 0.0f;
 }

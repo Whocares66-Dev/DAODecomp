@@ -1,16 +1,7 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 void __cdecl _invalid_parameter_noinfo();
 
-namespace Math {
-
-}
-
-namespace ECBase {
-template <class T>
-struct ECDynArray {
-    static ECDynArray s_default;
-};
-}
 
 class SpeedTree {
 public:

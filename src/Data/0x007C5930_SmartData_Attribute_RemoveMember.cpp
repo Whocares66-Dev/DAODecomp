@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 namespace std {
 class wstring {
 public:
@@ -12,7 +13,7 @@ class CCCreature;
 namespace SmartData {
 class PointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 class MemberTable {
 public:

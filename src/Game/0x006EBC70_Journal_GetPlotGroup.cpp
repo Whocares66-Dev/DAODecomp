@@ -1,29 +1,10 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase { class ECString; }
 extern ECBase::ECString g_emptyString;
 
 class JournalEntry;
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    __forceinline T& vec_at(unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    T& operator[](unsigned i) {
-        if (i < size()) return vec_at(i);
-        return s_default;
-    }
-};
-}
 
 namespace SmartData {
 template<class T> class Attribute {

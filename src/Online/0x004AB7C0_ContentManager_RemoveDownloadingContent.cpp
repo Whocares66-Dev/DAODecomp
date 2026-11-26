@@ -1,11 +1,4 @@
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    void RemoveAt(unsigned int index);
-};
-}
-
+#include "ECBase/ECDynArray.h"
 class Stub {
 public:
     virtual void unk0();

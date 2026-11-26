@@ -1,27 +1,8 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 void __cdecl _invalid_parameter_noinfo();
 class Resource;
 
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0; T* begin;
-    T* end; T* capacity;
-    static T s_default;
-    unsigned size() const {
-        return begin == 0 ? 0 : (unsigned)(end - begin);
-    }
-    T& vec_at(unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return begin[i];
-    }
-    T& operator[](unsigned i) {
-        if (i < size()) return vec_at(i);
-        return s_default;
-    }
-};
-}
 
 class CCModule {
 public:

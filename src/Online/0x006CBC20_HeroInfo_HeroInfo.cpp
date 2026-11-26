@@ -8,6 +8,7 @@
 #include <xstring>
 // Preserve the game's opaque, out-of-line wide-string destructor and EH states.
 #include "ECBase/ECString.h"
+#include "SmartData/ObserverNotification.h"
 
 // Windows API aliases must not rename the messaging virtual overrides.
 #undef GetClassInfo
@@ -28,7 +29,7 @@ namespace SmartData {
 class NoMemberLookup { public: int unused; };
 class NamedMemberLookup { public: int unused; };
 class InternalStorage { public: int unused; };
-class ObserverNotification { public: int unused; };
+
 
 template<class T, class L, class S, class N>
 class Attribute {

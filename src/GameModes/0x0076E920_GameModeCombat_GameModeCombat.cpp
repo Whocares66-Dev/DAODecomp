@@ -1,4 +1,6 @@
 #include "ECBase/ECString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 
 class SubTok {
 public:
@@ -60,7 +62,6 @@ public:
 };
 }
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
 class IAttribute {

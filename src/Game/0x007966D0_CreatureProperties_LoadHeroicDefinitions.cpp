@@ -1,6 +1,7 @@
 #include <windows.h>
 #include "C2DASource.h"
 #include "CreatureProperty.h"
+#include "ECBase/ECDynArray.h"
 
 class GdaStore {
 public:
@@ -12,19 +13,6 @@ struct GameRules {
     GdaStore* gdaStore;
 };
 extern GameRules* g_rules;
-
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    void ReserveIfAboveSize(unsigned int n);
-    void DeleteAllVirtual(bool freeStorage);
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-};
-}
 
 class CreatureProperties {
 public:

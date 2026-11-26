@@ -1,20 +1,16 @@
 #include "Messages/Message.h"
 #include "CResRef.h"
 #include "ECBase/ECString.h"
+#include "Stub.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 namespace Messages {
 class MessageReceiver { public: MessageReceiver(); virtual ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; };
 class Observer { public: virtual void OnNotify(void*); virtual void OnNotifierDestroyed(void*); virtual ~Observer(); int observed[4]; };
 class MessageObserver : public MessageReceiver, public Observer { public: virtual ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~MessageObserver(); virtual void OnNotify(void*); };
 }
 #include "Messages/IObservable.h"
-class Stub {
-public:
-    void* GetAddress_0xC();
-    class TailCallVirtual {
-    public:
-        void TailCallVirtual_0xC(void* owner);
-    };
-};
+
 namespace SmartData {
 class IAttribute {
 public:
@@ -46,7 +42,6 @@ public:
 
 
 
-namespace ECBase {  template<class T> struct ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace Messages { class Observable : public IObservable { public: virtual ~Observable(); virtual void AddObserver(void*); virtual void RemoveObserver(void*); virtual void NotifyObservers(void*); }; }
 namespace SmartData {
 struct NoMemberLookup {}; struct NamedMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};

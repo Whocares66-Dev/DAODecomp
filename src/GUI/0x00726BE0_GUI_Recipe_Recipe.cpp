@@ -1,6 +1,9 @@
 #include <windows.h>
 #include "CResRef.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 
 #undef GetClassInfo
 #undef RegisterClass
@@ -13,10 +16,9 @@
 #include "Messages/Observer.h"
 #include "Messages/Observable.h"
 #include "Messages/Private/ObserverArray.h"
-namespace ECBase { template<class K> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace GUI { class Ingredient; }
 namespace SmartData {
-class NoMemberLookup {}; class NamedMemberLookup {}; class IndexedPointerMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+class NoMemberLookup {}; class NamedMemberLookup {}; class IndexedPointerMemberLookup {}; class InternalStorage {}; 
 template<class T,class L,class S,class N> class Attribute { public: Attribute(const T&) throw(); ~Attribute(); char data[16]; void* GetAddress_0xC(); };
 template<> class Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,ObserverNotification> { public: Attribute(const ECBase::ECString&); ~Attribute(); char data[40]; void* GetAddress_0xC(); };
 template<> class Attribute<ECBase::ECDynArray<GUI::Ingredient*>,IndexedPointerMemberLookup,InternalStorage,ObserverNotification> { public: Attribute(void*); ~Attribute(); char data[28]; };

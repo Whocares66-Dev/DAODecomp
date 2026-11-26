@@ -1,4 +1,5 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "SmartData/ObserverNotification.h"
 // Observable's legacy vector declaration is separate from VC8's hash-map vector.
 #define vector ObserverVector
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
@@ -15,15 +16,7 @@ public:
 }
 
 namespace SmartData {
-class ObserverNotification : public Messages::Observable {
-public:
-    ObserverNotification() : Messages::Observable(InitializeObservers(this)) {}
-private:
-    static __forceinline const Messages::Observable& InitializeObservers(Messages::Observable* value) {
-        value->observers = 0;
-        return *value;
-    }
-};
+
 
 class Storage {
 public:

@@ -1,20 +1,48 @@
 #pragma once
-// Fesl::Debug: the FESL debug logger singleton. Init (0x00427580) does nothing when 0x00C1D9E8 is set; otherwise it
-// allocates 0x40 bytes through the Fesl::Allocator at 0x00C1D9E0 (virtual slot 7, called with 0x40 and 0; it prints
-// "no FESL allocator defined" first when none is set) and constructs it with 0x00422BF0, which stores the vftable
-// 0x00AE2F5C at +0, two callbacks at +4 and +8, a 0x400-byte buffer at +0x10 (size at +0x14) and a critical section
-// "PlasmaLoggingCrit" at +0x18. GetInstance (0x0041DF60) returns the pointer at 0x00C1D9E8.
-// The object itself (0x40 bytes) is not modelled yet: the gate cannot trace the allocation through the allocator's
-// virtual call, so this class carries only the two static functions.
+// Fesl::Debug: the FESL debug logger singleton (pointer at 0x00C1D9E8).
+// Init (0x00427580) allocates 0x40 bytes through Fesl::Allocator (0x00C1D9E0, slot 7) and constructs it with
+// 0x00422BF0, storing vftable 0x00AE2F5C (12 slots, no RTTI) at +0, two callbacks at +4 and +8, a dword at +0xC,
+// a 0x400-byte buffer at +0x10 (size at +0x14), a DirtySDK::NetCrit ("PlasmaLoggingCrit", 0x24 bytes) at +0x18,
+// and an enabled flag byte at +0x3C (set to 1 in ctor 0x00422BF0 and slot 2 0x00422C70, cleared in slot 3 0x00422C80).
+// GetInstance (0x0041DF60) returns the pointer at 0x00C1D9E8.
+#include <stddef.h>
 
 namespace Fesl {
 
 class Debug {
 public:
-    static void Init(); // 0x00427580
-    static Debug* GetInstance(); // 0x0041DF60
+    Debug();                                                            // 0x00422BF0
 
+    virtual void SetOutputCallback(int unk, void (*callback)());        // slot 0, 0x0041DD90 (ret 8)
+    virtual void SetFlushCallback(void (*callback)());                  // slot 1, 0x0041CD70 (ret 4)
+    virtual void Enable();                                              // slot 2, 0x00422C70 (sets +0x3C = 1)
+    virtual void Disable();                                             // slot 3, 0x00422C80 (sets +0x3C = 0)
+    virtual void Write(const char* text);                               // slot 4, 0x0041DDB0 (ret 4)
+    virtual void __cdecl Printf(int level, const char* fmt, ...);       // slot 5, 0x0041DEA0 (variadic)
+    virtual void vf18(int a, int b, int c);                             // slot 6, 0x00427630 (ret 0xC)
+    virtual void vf1C(int a, int b, int c);                             // slot 7, 0x00427710 (ret 0xC)
+    virtual void vf20(int a, int b, int c, int d);                      // slot 8, 0x0041DF00 (ret 0x10)
+    // slot 9, ICF-folded at 0x00417250 (cmp dword ptr [ecx+4], 0; setne al; ret)
+    virtual bool HasOutputCallback() const;
+    virtual void vf28();                                                // slot 10, 0x0041DE50
+    virtual ~Debug();                                                   // slot 11, 0x004275E0 (scalar deleting; body 0x00422C90)
+
+    static void Init();                                                 // 0x00427580
+    static Debug* GetInstance();                                        // 0x0041DF60
+
+    void (*outputCallback)();                                           // +0x04
+    void (*flushCallback)();                                            // +0x08
+    int unk0C;                                                          // +0x0C
+    char* buffer;                                                       // +0x10
+    unsigned int bufferSize;                                            // +0x14
+    char crit[0x24];                                                    // +0x18 (DirtySDK::NetCrit "PlasmaLoggingCrit")
+    bool enabled;                                                       // +0x3C
+    char pad3D[3];                                                      // +0x3D
 };
 
+typedef char Fesl__Debug_off_buffer[offsetof(Debug, buffer) == 0x10 ? 1 : -1];
+typedef char Fesl__Debug_off_crit[offsetof(Debug, crit) == 0x18 ? 1 : -1];
+typedef char Fesl__Debug_off_enabled[offsetof(Debug, enabled) == 0x3C ? 1 : -1];
+typedef char Fesl__Debug_size[sizeof(Debug) == 0x40 ? 1 : -1];
 
 }

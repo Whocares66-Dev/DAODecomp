@@ -1,4 +1,5 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include <intrin.h>
 // Use the VC8 standard string supplied by the verified header.
@@ -63,17 +64,6 @@ public:
     int pad68[0x10/4];
     SmartData::Attribute<LocString> desc;
 };
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned int i) {
-        if (i < this->size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
 
 class CCParty {
 public:

@@ -3,6 +3,7 @@
 #include <map>
 #include <string>
 #include <set>
+#include "SmartData/SmartObject.h"
 namespace std {
 template<> basic_string<wchar_t>::~basic_string();
 template<> basic_string<wchar_t>::basic_string();
@@ -32,7 +33,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #include "TlkString.h"
 namespace SmartData {
-class SmartObject { public: virtual ~SmartObject(); int pad[21]; };
+
 template<> class Attribute<TlkString,NoMemberLookup,InternalStorage,ObserverNotification> { public: TlkString* GetAddress_0xC(); int pad; };
 }
 

@@ -1,7 +1,8 @@
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 template<class T, class A, class B, class C> class Attribute {
 public:
     int pad0;

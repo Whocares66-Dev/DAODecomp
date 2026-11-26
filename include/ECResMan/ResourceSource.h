@@ -32,6 +32,7 @@ class ResourceMap : public ECBase::ECHashMap<ECBase::ECString*, Resource*> {
 public:
     Resource** Find(ECBase::ECString* const& key);  // 0x004CEF10: the value's address, or the default's
     void Remove(ECBase::ECString* const& key);  // 0x004CEF80: erases the entry and deletes its resource
+    bool Add(ECBase::ECString* const& key, Resource* const& val);  // 0x004D0030
 };
 
 class ResourceSource {
@@ -54,6 +55,7 @@ public:
     void RemoveReference();           // 0x004E65D0
     int GetReferenceCount();          // 0x004E6600
     int ComesBefore(void* other);     // 0x004E6660
+    bool ReplaceBufferIfValid(Resource* resource, unsigned int a, unsigned int b, unsigned int c);  // 0x004E6550
 
     ECBase::ECString name;                                                     // +0x04
     ResourceMap map;                                                           // +0x20

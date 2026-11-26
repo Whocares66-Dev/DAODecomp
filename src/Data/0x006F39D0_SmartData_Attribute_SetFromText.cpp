@@ -1,5 +1,4 @@
-namespace Stub_ns {}
-
+#include "SmartData/ObserverNotification.h"
 #include "Stub.h"
 
 namespace std {
@@ -15,7 +14,7 @@ namespace SmartData {
 class NoMemberLookup {};
 class IndexedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 class TlkString {};
 
 template <class T, class L, class S, class N>

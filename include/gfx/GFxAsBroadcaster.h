@@ -28,6 +28,8 @@ class GASAsBroadcaster : public GASObject
     GASAsBroadcaster (GASStringContext *scArg = 0) : GASObject() { GUNUSED(scArg); }
     GASAsBroadcaster (GASEnvironment* penv);
 
+    virtual ObjectType GetObjectType() const { return Object_AsBroadcaster; }
+
     static bool Initialize(GASStringContext* psc, GASObjectInterface* pobj);
     static bool InitializeProto(GASStringContext* psc, GASObjectInterface* pobj);
     static bool InitializeInstance(GASStringContext* psc, GASObjectInterface* pobj);

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
+#include "SmartData/ObserverNotification.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
@@ -14,7 +15,7 @@ template<class K, class V, class P> class ECHashMap;
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 struct NamedMemberLookup {};
 class IAttribute;
 

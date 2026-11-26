@@ -2,6 +2,7 @@
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "ECBase/ECDynArray.h"
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class GameObject;
@@ -55,27 +56,6 @@ public:
 };
 }
 
-
-namespace ECBase {
-template <class T>
-struct ECDynArray {
-    int hdr;
-    T* first;
-    T* last;
-    static T s_default;
-    __forceinline unsigned int count() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    __forceinline T& ElementAt(unsigned int n) {
-        if (!(n < count())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    __forceinline T* GetOrDefault(unsigned int i) {
-        if (first != 0) {
-            if (i < count()) return &ElementAt(i);
-        }
-        return &s_default;
-    }
-};
-}
 
 class CCModule {
 public:

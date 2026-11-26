@@ -3,6 +3,10 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 #include "LocString.h"
+#include "Stub.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/InternalStorage.h"
+#include "SmartData/NoMemberLookup.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
@@ -25,9 +29,9 @@ public:
 }
 
 namespace SmartData {
-template<class T> struct NoMemberLookup {};
-template<class T> struct InternalStorage {};
-struct ObserverNotification {};
+
+
+
 template<class T, template<class> class L, template<class> class S, class N> class Attribute {
 public:
     int pad[3];
@@ -59,12 +63,7 @@ ECBase::ECString FUN_004C35F0(const wchar_t* text, void* name);
 
 extern CRules* g_rules;
 
-class Stub {
-public:
-    int unk0;
-    void* GetAddress_0xC();
-    bool VectorEmpty_Shift4();
-};
+
 
 class Inventory {
 public:

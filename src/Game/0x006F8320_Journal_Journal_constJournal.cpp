@@ -1,5 +1,8 @@
 #include <vector>
 #include "LocString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
@@ -20,17 +23,12 @@ class PlotTip;
 class ConversationRecord;
 class ChanterBoard;
 
-namespace ECBase {
-template<class T> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
-}
-
 namespace SmartData {
 struct IndexedPointerMemberLookup {};
 struct PointerMemberLookup {};
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 struct NamedMemberLookup {};
 class IAttribute;
 

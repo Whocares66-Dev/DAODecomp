@@ -1,4 +1,5 @@
 #include "EffectVectorStorage.h"
+#include "ECBase/ECDynArray.h"
 class CGameEffect;
 template<> std::vector<CGameEffect*>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<CGameEffect*>::_Tidy();
@@ -36,13 +37,6 @@ struct ScopedMatchers {
     }
     ~ScopedMatchers() { get()->_Tidy(); }
 };
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
 
 namespace NameRegistry { class Entry40; }
 class CCCombatData {

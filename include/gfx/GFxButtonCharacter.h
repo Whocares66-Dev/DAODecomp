@@ -26,7 +26,9 @@ public:
 
     virtual GFxCharacterDef* GetCharacterDef() const;
     virtual bool IsTabable() const;
+    virtual GASObject* GetASObject(); // 0x0042F9C0
     virtual bool OnButtonEvent(const GFxEventId& id);
+    virtual UInt32 GetStandardMemberBitMask() const; // 0x00970410
     virtual bool GetMember(GASEnvironment* penv, const GASString& name, GASValue* val);
 
     // Slots 72..74 of vftable 0x00B4DDF4 (GFxASCharacter.h declares 72 slots; the exe's GFxASCharacter vftable has 73, so slot 72

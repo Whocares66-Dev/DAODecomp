@@ -1,8 +1,6 @@
 #include <windows.h>
-// Add the literal constructor missing from this header's string declaration.
-#define find(...) find(__VA_ARGS__); wstring(const wchar_t* text)
-#include "Legacy/AddInRecordStandIns.h"  // verified class header (tools/adopt.py)
-#undef find
+#include "AddInsManager.h"
+#include "LocString.h"
 
 class GuiMovieView;
 
@@ -83,23 +81,6 @@ public:
     Ptr GetMovieView();
 };
 
-class LocString {
-public:
-    unsigned char resolved;
-    char pad0[3];
-    unsigned int stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-    LocString(unsigned int stringId);
-    std::wstring* GetText();
-};
-
-class AddInsManager {
-public:
-    AddInRecord* Find(const std::wstring& key);
-};
 extern AddInsManager g_addInsManager;
 
 struct GuiItemRef {
@@ -114,7 +95,7 @@ void GetMainModuleName(GuiMovie* movie, const GuiItemRef* ref, unsigned int flag
 __forceinline void SetMovieValue(GuiMovie* movie, const GFxValue& value) { movie->GetMovieView().p->SetValue(value); }
 // FUNCTION: 0x0051EF50
 void GuiExternal::GetMainModuleName(GuiMovie* movie, const GuiItemRef* ref, unsigned int flag) {
-    std::wstring name;
+    ECBase::ECString name;
     if (flag > 0) {
         double d = ref->value;
         if (d == 0.0) {
@@ -124,12 +105,12 @@ void GuiExternal::GetMainModuleName(GuiMovie* movie, const GuiItemRef* ref, unsi
             if (e == 1.0) {
                 AddInRecord* rec = g_addInsManager.Find(L"DAO_PRC_EP_1");
                 if (rec != 0 && rec->field15d) {
-                    name = *(std::wstring*)rec->GetLocalizedText();
+                    name = *static_cast<ECBase::ECString*>(rec->GetLocalizedText());
                 }
             }
         }
     }
-    const wchar_t* str = *(const wchar_t**)&name.pad[2]; if (*(const unsigned*)&name.pad[12] < 8) str = &name.pad[2]; SetMovieValue(movie, GFxValue(5, str));
+    SetMovieValue(movie, GFxValue(5, name.c_str()));
 }
 
 

@@ -1,3 +1,7 @@
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 namespace ECBase { template<class T> class ECDynArray; }
 #include "ECBase/ECString.h"
 #undef GetClassInfo
@@ -13,14 +17,6 @@ namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/Observer.h"
 
 class unk_ptr;
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-template<> class ECDynArray<unk_ptr> : public std::vector<unk_ptr*> {
-public:
-    void DestroyAll(char freeStorage);
-};
-}
 inline GUI::IPaperdollLister::~IPaperdollLister() {}
 namespace GUI {
 template<class T> class AppearanceSlider;
@@ -50,7 +46,7 @@ public:
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 class IndexedPointerMemberLookup {};
 class NamedMemberLookup {};
 class IAttribute;

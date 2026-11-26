@@ -1,4 +1,6 @@
 #include <string>
+#include "ECBase/ECDynArray.h"
+#include "EclipseGame.h"
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -14,25 +16,6 @@ public:
 }
 
 class GUIISOEntry;
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    static T s_default;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    __forceinline const T& ElementAt(unsigned n) const {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return first[n];
-    }
-    __forceinline const T& operator[](unsigned n) const {
-        if (n < size()) return ElementAt(n);
-        return s_default;
-    }
-};
-}
 
 class Stub {
 public:
@@ -50,11 +33,7 @@ public:
                        std::wstring wEbp, std::wstring wEdi, bool b220, int zero);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+
 
 namespace GUI {
 class GUILogin {

@@ -1,0 +1,44 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Graphics/RenderTarget.h"  // verified class header (tools/adopt.py)
+namespace Multithreading {
+
+}
+
+
+template<class T> class FixedArray;
+template<> class FixedArray<Graphics::RenderTarget*> {
+public:
+    static Graphics::RenderTarget* s_default;
+};
+
+extern Multithreading::Mutex g_renderTargetMutex;
+extern int DAT_00c1e8d4;
+
+namespace Renderer {
+extern Graphics::RenderTarget** s_boundTargets;
+void ReleaseRenderTargets(unsigned char release);
+}
+
+__forceinline Graphics::RenderTarget** BoundSlot(unsigned i)
+{
+    if (!(i < (unsigned)DAT_00c1e8d4)) {
+        return &FixedArray<Graphics::RenderTarget*>::s_default;
+    }
+    return &Renderer::s_boundTargets[i];
+}
+
+// FUNCTION: 0x00455EC0
+void __cdecl Renderer::ReleaseRenderTargets(unsigned char release)
+{
+    g_renderTargetMutex.Lock(-1);
+    unsigned i = 0;
+    do {
+        if (*BoundSlot(i) != 0 && release != 0) {
+            (*BoundSlot(i))->MarkUnbound();
+        }
+        Graphics::RenderTarget** p = BoundSlot(i);
+        i = i + 1;
+        *p = 0;
+    } while (i < 5);
+    g_renderTargetMutex.Unlock();
+}

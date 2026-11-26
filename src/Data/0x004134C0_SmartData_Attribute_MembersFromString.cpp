@@ -1,10 +1,11 @@
+#include "ECBase/ECHashParams.h"
+#include "SmartData/ObserverNotification.h"
 void __cdecl operator delete(void*) throw();
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
 
 namespace ECBase {
-template <class K>
-class ECHashParams {};
+
 
 template <class K, class V, class P>
 class ECHashMap {
@@ -41,7 +42,7 @@ public:
 namespace SmartData {
 class NamedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

@@ -1,8 +1,9 @@
 #include "ECBase/ECString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 
 unsigned int Crc32Wide(void* data, int length);
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};

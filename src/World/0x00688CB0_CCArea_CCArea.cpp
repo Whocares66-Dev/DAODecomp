@@ -1,6 +1,8 @@
 #include "ScriptVariableTable.h"
 #include "CResGFF.h"
 #include "EC/ChunkManager.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #define _interlockedbittestandset intrinsic_bittestandset
 #define _interlockedbittestandreset intrinsic_bittestandreset
 #include <intrin.h>
@@ -80,7 +82,6 @@ template<> struct Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,Obse
 }
 
 class CResARE : public CResGFF { public: CResARE(const void*); virtual ~CResARE(); };
-namespace ECBase { template<class K> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace AreaSupport {
 class IAttribute : public SmartData::IAttribute {
 public:

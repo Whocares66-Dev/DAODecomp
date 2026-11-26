@@ -1,7 +1,10 @@
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 class IAttribute;
 struct NamedMemberLookup {};
 template <class T, class L, class S, class N>
@@ -10,11 +13,6 @@ public:
     Attribute(void* other);
     char pad[0x10];
 };
-}
-
-namespace ECBase {
-template <class T> struct ECHashParams {};
-template <class K, class V, class P> struct ECHashMap {};
 }
 
 namespace SmartData {

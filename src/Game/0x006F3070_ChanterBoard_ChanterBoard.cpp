@@ -1,6 +1,8 @@
 #include <vector>
 #include "ECBase/ECString.h"
 #include "LocString.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/Observer.h"
@@ -18,7 +20,7 @@ class ChanterEntry;
 template<> std::vector<ChanterEntry*>::vector(unsigned int);
 template<> void std::vector<ChanterEntry*>::_Tidy();
 class TlkString {};
-namespace ECBase { template<class T> class ECDynArray; template<class K,class V,class P> class ECHashMap {}; template<class K> class ECHashParams {}; }
+namespace ECBase { template<class T> class ECDynArray;   }
 namespace SmartData {
 struct NoMemberLookup {}; struct IndexedPointerMemberLookup {}; struct NamedMemberLookup {}; struct InternalStorage {}; class ObserverNotification { public: virtual ~ObserverNotification(); };
 template<class A,class B,class C,class D> class Attribute;

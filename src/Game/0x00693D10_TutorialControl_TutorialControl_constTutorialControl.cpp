@@ -2,6 +2,8 @@
 
 // The game supplies base implementations for these two slots. Keep the
 // signatures from the header while accounting for its pure specifiers.
+#include "ECBase/ECHashParams.h"
+#include "SmartData/ObserverNotification.h"
 #define HasMember(arg) HasMember(arg); static const int hasMemberPureSpecifier
 #define GetMemberId(arg) GetMemberId(arg); static const int getMemberIdPureSpecifier
 #include "SmartData/IAttribute.h"
@@ -26,11 +28,11 @@ class ECDynArray;
 namespace SmartData {
 struct NamedMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 
 }
 namespace ECBase {
-template <class K> struct ECHashParams {};
+
 template <class K, class V, class P> class ECHashMap;
 }
 namespace SmartData {

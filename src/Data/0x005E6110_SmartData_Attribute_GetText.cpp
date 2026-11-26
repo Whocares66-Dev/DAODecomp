@@ -1,6 +1,7 @@
 #include "ECBase/ECString.h"
 
 #include <sstream>
+#include "SmartData/ObserverNotification.h"
 namespace String {
 void FromFloat(const float& value, ECBase::ECString& text)
 {
@@ -13,7 +14,7 @@ void FromFloat(const float& value, ECBase::ECString& text)
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template<class T, class Lookup, class Storage, class Notification>
 class Attribute {

@@ -1,0 +1,36 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
+#include "ScriptArray.h"
+#include "ECBase/ECDynArray.h"
+
+
+
+class CCItem {
+public:
+    void CollectProperties(ECBase::ECDynArray<int>* out, bool flag);
+};
+
+#include "CClientExoApp.h"
+
+
+
+
+// FUNCTION: 0x00674260
+int ScriptCommand::GETITEMPROPERTIES(int, int)
+{
+    int flag = 0;
+    int id;
+    if (g_pVirtualMachine->StackPopObject(&id) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
+        return -639;
+    ECBase::ECDynArray<int> v;
+    CCItem* item = g_clientExoApp->GetItemById(id);
+    if (item != 0)
+        item->CollectProperties(&v, flag != 0);
+    ScriptArray* p = new ScriptArray(&v);
+    if (g_pVirtualMachine->StackPushArray(p) == 0)
+        return -638;
+    delete p;
+    return 0;
+}

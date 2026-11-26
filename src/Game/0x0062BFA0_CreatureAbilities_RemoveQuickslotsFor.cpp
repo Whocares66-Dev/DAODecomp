@@ -1,6 +1,8 @@
 #include <xtree>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "QuickslotEntry.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
 namespace std {
 template<class K, class V, class Compare, class Alloc, bool Multi>
 class _Tmap_traits : public _Container_base {
@@ -11,14 +13,9 @@ public:
 };
 template<class K,class V> class map : public _Tree<_Tmap_traits<K,V,less<K>,allocator<pair<const K,V> >,false> > {};
 }
-namespace ECBase {  template<class T> class ECDynArray { public: int unk0; T* first; T* last; static T s_default;
- __forceinline unsigned size() const { return first == 0 ? 0 : last-first; }
- __forceinline T& vec_at(unsigned i) { if(!(i<size())) _invalid_parameter_noinfo(); return first[i]; }
- __forceinline T& operator[](unsigned i) { if(i<size()) return vec_at(i); return s_default; }
- }; }
 class AbilityInstance;
 namespace SmartData {
-struct IndexedMemberLookup {}; struct PointerMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
+struct IndexedMemberLookup {}; struct PointerMemberLookup {}; struct InternalStorage {}; 
 template<class T, class A, class B, class C> struct Attribute {
  virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void Set(T);
  int pad[3];

@@ -1,4 +1,8 @@
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
@@ -12,7 +16,7 @@ template<> void vector<void*, allocator<void*> >::_Tidy() throw();
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 class IndexedPointerMemberLookup {};
 class PointerMemberLookup {};
 }
@@ -38,10 +42,7 @@ public:
 
 namespace ECBase {
 class unk_ptr;
-template <class T> class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-};
+
 
 }
 
@@ -52,7 +53,6 @@ class DragData;
 
 #include "Stub.h"
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData { class IAttribute; class NamedMemberLookup {};
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:

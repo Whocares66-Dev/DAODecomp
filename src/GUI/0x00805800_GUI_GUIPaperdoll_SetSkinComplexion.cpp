@@ -1,14 +1,8 @@
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static ECBase::ECString s_default;
-};
-}
 
 namespace GUI {
 class CharGenMorphConfig {

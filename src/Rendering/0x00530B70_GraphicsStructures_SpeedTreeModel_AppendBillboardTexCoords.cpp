@@ -1,14 +1,5 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-namespace Math {
-
-}
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static Math::VectorUA4f s_default;
-};
-}
+#include "ECBase/ECDynArray.h"
 
 namespace GraphicsStructures {
 

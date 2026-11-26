@@ -1,15 +1,7 @@
 // Candidate for 0x006CF4E0 SaveLoadProxy::ClearSaves.
 
+#include "ECBase/ECDynArray.h"
 struct unk_ptr {};
-
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    virtual void s0() {}
-    void DestroyAll(char freeStorage);
-};
-}
 
 class Stub {
 public:

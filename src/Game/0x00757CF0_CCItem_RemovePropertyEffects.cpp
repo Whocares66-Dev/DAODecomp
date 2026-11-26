@@ -2,6 +2,7 @@
 #include "CGameObject.h"
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 namespace EffectPredicates {
 class EffectMatcher { public: static bool __stdcall IdIs(CGameEffect*, int); };
 }
@@ -9,25 +10,6 @@ namespace std {
 template<> class vector<EffectMatcher> { public: void clear(bool release); };
 }
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase {
-template<class T> class ECDynArray { public:
-    int unk0; T* first; T* last; T* capacity;
-    static T s_default;
-    void Clear(bool release);
-    __forceinline unsigned size() { return first ? (unsigned)(last-first) : 0; }
-    struct Range { T* begin; unsigned count; };
-    __forceinline Range range() { Range r = {first, size()}; return r; }
-    __forceinline T& Checked(unsigned i) {
-        if (i >= size()) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline T& operator[](unsigned i) {
-        Range r = range();
-        if (i < r.count) return Checked(i);
-        return s_default;
-    }
-};
-}
 __forceinline void PushBackMatcher(EffectMatcherVector& matchers, bool (__stdcall *fn)(CGameEffect*, int), unsigned id, bool flag) {
     EffectMatcher m;
     m.fn=(void*)fn; m.arg=id; m.flag=flag;

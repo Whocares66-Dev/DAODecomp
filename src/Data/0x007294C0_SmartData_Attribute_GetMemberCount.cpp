@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 class FilteredGroupedItemView {
 public:
     int GetEntryCount();
@@ -6,7 +7,7 @@ public:
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

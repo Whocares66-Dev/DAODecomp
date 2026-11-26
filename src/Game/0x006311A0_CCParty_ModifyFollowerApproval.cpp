@@ -1,11 +1,5 @@
 #include "SmartData/IAttribute.h"
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned i) { return i < this->size() ? std::vector<T>::operator[](i) : s_default; }
-};
-}
+#include "ECBase/ECDynArray.h"
 namespace SmartData {
 template<class T> class Attribute : public IAttribute {
 public:

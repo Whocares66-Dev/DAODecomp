@@ -1,6 +1,9 @@
 // Candidate for 0x006C61E0 GameModeLoading::GameModeLoading(const GameModeLoading&).
 
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 // These legacy headers each supply an independent string declaration.
 #define wstring ResourcesWString
 #include "Resources.h"  // verified class header (tools/adopt.py)
@@ -15,15 +18,11 @@
 #undef wstring
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
-namespace ECBase {
-template<class K> struct ECHashParams {};
-template<class K, class V, class P> struct ECHashMap {};
-}
 namespace SmartData {
 
 struct NamedMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 template<class M, class L, class S, class N>
 class Attribute {
 public:

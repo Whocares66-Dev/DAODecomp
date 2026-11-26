@@ -15,7 +15,6 @@
 // out of line in the exe (0x006F1340)
 template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 class CCItem { public: char pad[0xb8]; ECBase::ECString tag; char pad2[0x464-0xb8-sizeof(ECBase::ECString)]; unsigned short type; };
-namespace SmartData { template<> class Attribute<ItemContainer*, NoMemberLookup, InternalStorage, ObserverNotification> { public: ItemContainer* Get(); char pad[16]; }; }
 typedef SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ContainerAttribute;
 class CCCreature { public: char pad[0xbe0]; ContainerAttribute inventory; ContainerAttribute equipment; };
 class CPlaceable { public: char pad[0x678]; ContainerAttribute inventory; };

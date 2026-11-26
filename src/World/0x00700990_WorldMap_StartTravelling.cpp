@@ -1,16 +1,18 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #include "ECBase/ECString.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/NamedMemberLookup.h"
 
 
 struct MapObject;
 
 namespace SmartData {
 struct NoMemberLookup {};
-struct NamedMemberLookup {};
+
 struct PointerMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 
 template<class T, class L, class S, class N> class Attribute {
 public:

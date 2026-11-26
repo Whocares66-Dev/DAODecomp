@@ -1,6 +1,8 @@
 // Candidate for 0x00759190 CCItem::ApplyProperty.
 #include "CRules.h"
 #include "ECBase/ECString.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 // The effects header's minimal vector declaration is independent of the STL vector.
 #define vector EffectsHeaderVector
 #define _interlockedbittestandset effects_interlockedbittestandset
@@ -42,14 +44,10 @@ struct PropertyString {
     __declspec(noinline) ~PropertyString() { typedef ECBase::ECString W; ((W*)storage)->~W(); }
 };
 namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-template<class T, class L, class S, class N> class Attribute {
-public:
-    int pad[4];
-    T Get();
-};
+
+
+
+
 template<class T> class ArrayAttribute {
 public:
     int pad[7];

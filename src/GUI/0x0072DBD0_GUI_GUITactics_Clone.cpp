@@ -1,4 +1,8 @@
 #include "Messages/MessageObserver.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 // IAttribute.cpp supplies both defaults used in the GUITactics vtable.
 // Consume their pure specifiers on constants without adding vtable slots.
 #define HasMember(arg) HasMember(arg); static const int hasMemberPadding
@@ -12,25 +16,9 @@
 #include "Messages/MessageReceiver.h"
 
 #include "Messages/Observable.h"
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
-class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
-template<class M, class L, class S, class N> class Attribute : public IAttribute, public Messages::Observable { public:
-    virtual void* FindMember(unsigned int);
-    virtual void AddMember(unsigned int, void*);
-    virtual void RemoveMember(unsigned int);
-    virtual unsigned char SetMemberName(void*, unsigned int);
-    virtual void* CreateMemberIterator();
-    virtual void* GetMemberName(unsigned int);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void*);
-    virtual void* GetTextInto(void*);
-    virtual void* GetText(void*);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void*);
-};
+ 
+
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual ~SmartObject(); };
 }
 namespace GUI {

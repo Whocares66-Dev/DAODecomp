@@ -1,4 +1,4 @@
-#include "ECBase/ECString.h"
+#include "OfferManager.h"
 
 namespace ECResMan {
 class ResMan {
@@ -8,13 +8,8 @@ public:
 ResMan* __cdecl Manager();
 }
 
-class OfferManager {
-public:
-    static bool __stdcall AddOfferSource(const ECBase::ECString* a, const ECBase::ECString* b, int priority, bool withSubfolders);
-};
-
 // FUNCTION: 0x00497670
-bool __stdcall OfferManager::AddOfferSource(const ECBase::ECString* a, const ECBase::ECString* b, int priority, bool withSubfolders)
+bool OfferManager::AddOfferSource(const ECBase::ECString* a, const ECBase::ECString* b, int priority, bool withSubfolders)
 {
     bool result = false;
     if (withSubfolders) {

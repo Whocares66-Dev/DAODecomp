@@ -1,5 +1,6 @@
 // Candidate for 0x00624140 GUI::GUICommunityFeatures::GUIAchievementInfo::GUIAchievementInfo
 
+#include "SmartData/ObserverNotification.h"
 #define throw(spec)
 #include "ECBase/ECString.h"
 #undef throw
@@ -29,7 +30,7 @@ namespace SmartData {
 class NoMemberLookup { public: int unused; };
 class NamedMemberLookup { public: int unused; };
 class InternalStorage { public: int unused; };
-class ObserverNotification { public: int unused; };
+
 
 template<class T, class L, class S, class N>
 class Attribute {

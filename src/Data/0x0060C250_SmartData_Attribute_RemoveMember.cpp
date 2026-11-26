@@ -1,4 +1,5 @@
 #include "Stub.h"
+#include "SmartData/ObserverNotification.h"
 
 class CClientExoApp {
 public:
@@ -23,7 +24,7 @@ struct ObjWithHolder {
 
 namespace SmartData {
 class InternalStorage {};
-class ObserverNotification {};
+
 class ObjectIDMemberLookup {};
 
 template <class T, class L, class S, class N>

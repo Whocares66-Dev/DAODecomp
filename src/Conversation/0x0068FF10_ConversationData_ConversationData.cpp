@@ -1,3 +1,6 @@
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 namespace ECBase { template<class T> class ECDynArray; }
 // Constructs conversation attributes, registers their names, and binds the object token.
 #include <windows.h>
@@ -23,10 +26,9 @@ template<> vector<void*>::vector(size_type count);
 template<> void vector<void*>::_Tidy() throw();
 }
 
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 class Response;
 namespace SmartData {
-class NoMemberLookup {}; class IndexedPointerMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+class NoMemberLookup {}; class IndexedPointerMemberLookup {}; class InternalStorage {}; 
 template<class T, class L, class S, class O> class Attribute;
 class NamedMemberLookup {};
 template<> class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> {

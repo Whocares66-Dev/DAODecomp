@@ -3,6 +3,7 @@
 #include "SoundManager.h"
 
 // From src/Audio/0x005B6CD0_MusicController_SetIntensity.cpp
+
 // FUNCTION: 0x005B6CD0
 bool MusicController::SetIntensity(float state, float delay)
 {
@@ -107,4 +108,73 @@ both:
 store:
     seenTrack = track;
     themePlayingSeen = playing;
+}
+
+// From src/Audio/0x005BB630_MusicController_Update.cpp
+// FUNCTION: 0x005BB630
+void MusicController::Update(float dt)
+{
+    int mode = SoundManager::Get()->gameMode;
+    if (!theme)
+        return;
+
+    if (mode != 9 && pendingStateDelay >= 0.0f) {
+        pendingStateDelay -= dt;
+        if (pendingStateDelay <= 0.0f) {
+            pendingStateDelay = -1.0f;
+            theme->SetMusicState(pendingState);
+        }
+    }
+
+    if (lastMode != mode) {
+        if (lastMode == 9)
+            RestartTheme();
+        pendingTrackDelay = -1.0f;
+        if (mode == 1) {
+            static ECBase::ECString s_combatTrack(L"combat");
+            if (lastMode == 5 || lastMode == 4 || lastMode == 3) {
+                pendingTrackDelay = 6.0f;
+                pendingTrack = s_combatTrack;
+                pendingReturnToMain = false;
+            } else {
+                theme->SetTrack(&s_combatTrack, false, false);
+            }
+        } else if (mode == 5) {
+            if (lastMode != 4) {
+                static ECBase::ECString s_mainTrack5(L"main");
+                theme->SetTrack(&s_mainTrack5, false, false);
+            }
+        } else if (mode == 4) {
+            if (lastMode != 5) {
+                static ECBase::ECString s_mainTrack4(L"main");
+                theme->SetTrack(&s_mainTrack4, false, false);
+            }
+        } else if (mode == 0 || mode == 8) {
+            static ECBase::ECString s_mainTrack0(L"main");
+            theme->SetTrack(&s_mainTrack0, false, false);
+        } else if (mode == 2) {
+            static ECBase::ECString s_deathTrack(L"death");
+            theme->SetTrack(&s_deathTrack, false, false);
+        } else if (mode == 11) {
+            static ECBase::ECString s_chargenTrack(L"chargen");
+            theme->SetTrack(&s_chargenTrack, false, false);
+        }
+        lastMode = mode;
+    } else if (pendingTrackDelay >= 0.0f) {
+        pendingTrackDelay -= dt;
+        if (pendingTrackDelay <= 0.0f) {
+            pendingTrackDelay = -1.0f;
+            if (pendingTrack.size() != 0) {
+                theme->SetTrack(&pendingTrack, pendingReturnToMain, false);
+                pendingTrack.Assign(L"");
+            }
+        }
+    }
+
+    if (oneShotTheme && theme->HasTrackEnded()) {
+        SetTheme(returnTheme, false);
+        oneShotTheme = 0;
+    }
+
+    theme->Update(dt, mode == 5 || mode == 4);
 }

@@ -12,10 +12,10 @@ public:
 class FxAnimGroup : public FxNamedObject {
 public:
     FxArray<int> unk8;
-    virtual void vf00();
+    virtual FxClass* vf00();
     virtual void vf04();
     virtual void vf08();
-    virtual void vf0C();
+    virtual void Serialize(FxArchive& arc);
     virtual ~FxAnimGroup();
 };
 }}

@@ -1,5 +1,6 @@
 // Keep the library vector used internally by hash_map distinct from the
 // engine's verified vector declaration in Observable.h.
+#include "SmartData/ObserverNotification.h"
 #define vector LibraryVector
 #include "SmartData/IAttribute.h"
 #undef vector
@@ -19,9 +20,7 @@ class NotificationObservable : public Messages::Observable {
 public:
     NotificationObservable() { observers = 0; }
 };
-class ObserverNotification : public NotificationObservable {
-public:
-};
+
 
 class Storage {
 public:

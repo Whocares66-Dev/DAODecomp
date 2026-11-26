@@ -1,5 +1,7 @@
 // Candidate for 0x0075AC60 AbilityGUIInfo::~AbilityGUIInfo
 
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 namespace SmartData {
 struct NoMemberLookup {};
 struct PointerMemberLookup {};
@@ -13,11 +15,6 @@ public:
     ~Attribute();
     int pad[4];
 };
-}
-
-namespace ECBase {
-template<class K, class V, class P> struct ECHashMap { int pad[4]; };
-template<class K> struct ECHashParams {};
 }
 
 class AbilityInstance;

@@ -1,4 +1,6 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECHashParams.h"
+#include "SmartData/ObserverNotification.h"
 class ECStandIn {};
 
 bool FUN_00406C80(void* a, void* b);
@@ -6,12 +8,11 @@ bool FUN_00406C80(void* a, void* b);
 namespace SmartData {
 class NamedMemberLookup {};
 class InternalStorage {};
-class ObserverNotification {};
+
 }
 
 namespace ECBase {
-template <class K>
-class ECHashParams {};
+
 
 template <class K, class V, class P>
 class ECHashMap {

@@ -23,7 +23,7 @@ public:
 
     FxLinkFn();  // 0x00A11950
     virtual ~FxLinkFn();  // body 0x00A10CA0, deleting 0x00A119B0
-    virtual void vf10();  // 0x004F9390 (slot 4)
+    virtual const FxString& vf10() const;  // 0x004F9390 (slot 4)
     virtual void vf14();  // 0x0086A210 (slot 5)
     virtual void vf18(unsigned int);  // 0x00A10D60 (slot 6; takes the element index)
     virtual float vf1C(unsigned int);  // 0x00A10D80 (slot 7; returns the float of that element)

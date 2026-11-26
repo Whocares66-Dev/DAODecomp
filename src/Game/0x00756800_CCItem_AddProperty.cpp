@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -6,7 +7,7 @@ extern "C" void _ReadWriteBarrier();
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
-struct ObserverNotification {};
+
 template<class T, class L, class S, class N> class Attribute {
 public:
     Attribute(const T& v);

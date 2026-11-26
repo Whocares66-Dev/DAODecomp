@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 namespace ECBase {
 class ECDynArray {};
 class MapTravelPoint {};
@@ -9,7 +10,7 @@ public:
     void* GetMemberName(void* array, unsigned int index);
 };
 class InternalStorage {};
-class ObserverNotification {};
+
 
 template <class T, class L, class S, class N>
 class Attribute {

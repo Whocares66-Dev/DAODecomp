@@ -1,11 +1,7 @@
+#include "Stub.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-    unsigned char GetByte_0xC();
-    char data[16];
-};
+
 
 namespace std {
 template<class T> class vector {

@@ -1,10 +1,4 @@
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
-
+#include "ECBase/ECDynArray.h"
 class ItemLocation {
 public:
     int pad0[8];

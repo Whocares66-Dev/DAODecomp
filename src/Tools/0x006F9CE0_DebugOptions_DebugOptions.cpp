@@ -3,17 +3,20 @@
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/ObserverNotification.h"
 
 namespace ECBase {
-template<class K, class V, class P> struct ECHashMap { int pad[4]; };
-template<class K> struct ECHashParams { };
+
+
 class ECString;
 }
 
 namespace SmartData {
 struct NamedMemberLookup { };
 struct InternalStorage { };
-struct ObserverNotification { };
+
 struct NoMemberLookup { };
 
 class AttrSub {

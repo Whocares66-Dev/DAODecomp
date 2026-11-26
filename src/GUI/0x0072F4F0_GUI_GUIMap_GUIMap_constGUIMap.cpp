@@ -1,3 +1,5 @@
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 namespace Multithreading {
 class SynchSafePointer {
 public:
@@ -32,10 +34,6 @@ public:
 };
 }
 
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-}
 namespace SmartData {
 class IAttribute;
 class NamedMemberLookup;

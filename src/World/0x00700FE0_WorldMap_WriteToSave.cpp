@@ -1,20 +1,11 @@
 #include "Gff4/BlockRef.h"
 #include <vector>
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/NamedMemberLookup.h"
+#include "SmartData/Attribute.h"
 struct MapObject;
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned i) {
-        if (i < size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
-
-namespace Gff4 {
-}
 
 #include "Stub.h"
 
@@ -48,17 +39,13 @@ struct MapObject {
 };
 
 namespace SmartData {
-struct NoMemberLookup {};
-struct NamedMemberLookup {};
-struct PointerMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
 
-template<class T, class L, class S, class N> class Attribute {
-public:
-    int pad0[4];
-    T Get();
-};
+
+
+
+
+
+
 class SmartObject {
 public:
     virtual void* GetClassInfo();

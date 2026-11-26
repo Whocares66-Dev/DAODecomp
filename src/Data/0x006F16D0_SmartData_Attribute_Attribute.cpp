@@ -1,4 +1,5 @@
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+#include "SmartData/ObserverNotification.h"
 // IAttribute does not use its legacy hash_map dependency, which conflicts
 // with the vector declaration supplied by Observable.
 #define _HASH_MAP_
@@ -16,14 +17,7 @@ public:
 }
 
 namespace SmartData {
-class ObserverNotification : public Messages::Observable {
-public:
-    static Messages::Observable& Initialize(Messages::Observable* observable) {
-        observable->observers = 0;
-        return *observable;
-    }
-    ObserverNotification() : Messages::Observable(Initialize(this)) {}
-};
+
 
 class Storage {
 public:

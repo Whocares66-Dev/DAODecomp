@@ -35,6 +35,7 @@ public:
     void FUN_00A686E0(unsigned int level, bool role, bool flag);  // 0x00A686E0 (unnamed)
     void Reset();  // 0x00A67FC0
     void PollLoads();  // 0x00A68A40
+    void Queue(Graphics::IBaseObject* model);  // 0x00A67B00 (all 7 exe callers pass AnimModelLods* in ecx)
 
     AnimBase* owner;                                 // +0x00
     Graphics::IBaseObject* currentModel;             // +0x04: the GraphicsStructures::Object's IBaseObject base (+8)

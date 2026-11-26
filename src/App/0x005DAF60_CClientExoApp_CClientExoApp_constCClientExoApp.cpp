@@ -6,6 +6,7 @@
 // the independently published observer and interface headers.
 #include "Messages/Observable.h"
 #include "Messages/IObservable.h"
+#include "ECBase/ECDynArray.h"
 namespace std { template<> vector<unsigned int>::vector(const vector<unsigned int>&); }
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
@@ -23,12 +24,7 @@ namespace ECBase {
 class ECString;
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
-template<class T> class ECDynArray {
-public:
-    ECDynArray(const ECDynArray& other);
-    ~ECDynArray();
-    int pad[4];
-};
+
 }
 class ModuleInfo;
 

@@ -1,4 +1,5 @@
 #include "LocString.h"
+#include "ECBase/ECDynArray.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace SmartData {
@@ -12,24 +13,6 @@ public:
     int pad0[0x80 / 4];
     SmartData::Attribute<LocString> unk80;
 };
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-    int unk0;
-    T* begin;
-    T* end;
-    __forceinline unsigned size() const { return begin == 0 ? 0 : (unsigned)(end - begin); }
-    __forceinline T& vec_at(unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return begin[i];
-    }
-    __forceinline T& operator[](unsigned i) {
-        if (i < size()) return vec_at(i);
-        return s_default;
-    }
-};
-}
 class Journal {
 public:
     static int __stdcall FindEntryIndexByName(LocString& key, SmartData::Attribute<ECBase::ECDynArray<JournalEntry*> >& list);
