@@ -112,3 +112,42 @@ Measured by `python tools/header_topo.py` (2026-11-25):
 - **All `1,713` direct `src/` includers of `ECBase/ECString.h`:** **0 regressions** (`lost_clean = 0`, `lost_standin = 0`, `lost_flaky = 0`).
 
 
+## Waves 0–4 Execution Results (2026-11-25, branch `agy/headers-fix`)
+
+### Summary Metrics
+
+| Metric | Before (`fb64571240`) | After (`agy/headers-fix`) |
+|---|---:|---:|
+| Standalone `include/` compile (`header_census.py --jobs 16`) | 2,039 / 2,052 (13 FAIL) | **2,057 / 2,057 (0 FAIL, 100%)** |
+| Missing non-PhysX RTTI headers | 5 | **0** (all 62 remaining are SDK `Nx*`/`NXU::*` in PhysX 2.8.1) |
+| Poison-pill headers (`namespace_std` / `define_std` / `legacy_standin`) | 36 (26 after specialization filter) | **2** (only transitional `Legacy/AddIn*StandIns.h`) |
+| `define_std` headers (`#define std` / `#define wstring`) | 4 | **0** |
+| Non-legacy `namespace_std` headers | 20+ | **0** |
+| `header_gate.py . fb64571240 HEAD` | — | **0 failures** |
+| `method_check.py fb64571240 HEAD` | — | **0 failures** |
+| Newly matched functions gained across cleaned clusters | — | **+14 gained, 0 regressions** |
+
+### Completed Commits on `agy/headers-fix`
+
+1. `e6756b529b` — Plan, tooling (`header_topo.py`, `subobject_witness.py`, `header_census.py`, `method_check.py`, `reach_compare.py`), `ECBase/ECString.h` proof (72/72 `method_check` PASS), 13 standalone header compile fixes, 5 missing exe headers (`OC3Ent/Face/FxFaceGraph.h`, `OnlineFeatures/Achievement.h`, `InputNames/WordByName.h`, `ServiceHubImpl.h`, `TransactorImpl.h`).
+2. `e78d170ad0` — Wave 1 (Tier 0): `ScaleformAtlasReader.h`, `GUI/ScaleformAtlas.h` + 8 `src/` files (15/15 MATCH, +4 gained).
+3. `d987e2ec78` — Wave 1 (Tier 0): `GuiMovieSet.h` + 6 `src/` files (15/15 MATCH, +2 gained).
+4. `357d390195` — Wave 1 (Tier 0): `ListWithDefault.h`, `LodBand.h` + 6 `src/` files (15/15 MATCH, +1 gained).
+5. `56db440e03` — Wave 1 (Tier 0 COMPLETE): `AnimBase/TreeClipCache.h`, `AnimBase/ClipEventsEntry.h`, `ECResMan/ReadRequestTask.h` + 5 `src/` files (17/17 MATCH, +4 gained).
+6. `323da048ed` — Wave 2 (Tier 1): `D3DDriver/D3DVertexShader.h`, `Renderer/LightStatePool.h` + 5 `src/` files (26/26 MATCH, +3 gained).
+7. `ef5fec48ec` — Waves 2–4: 8 poison-pill headers cleaned (`FacialAnimation/FacialAnimationBlueprint.h`, `MapItemIteratorImpl.h`, `GraphicsStructures/PHYToXMLBuilder.h`, `Graphics/MaterialObjectBuilderXML2.h`, `GraphicsStructures/MorphPartXMLBuilder.h`, `Renderer/SQProgramBuilderXML2.h`, `ECResMan/TaskPool.h`, `Renderer/EclipseUmbraCommander.h`) — 124/124 MATCH.
+8. `da86f1cbb2` — `EC/ModelPlacementOverrides.h`, `PlotDestinationMap.h`, `Graphics/MaterialStateBuilderXML2.h` + `tools/header_topo.py` (`has_std_standin()` refinement) — 15/15 MATCH, 14/14 `method_check` PASS.
+9. `cd13d1cb26` — Last 4 non-legacy poison-pill headers cleaned: `Multithreading/SynchSafePointerListBase.h` & `SynchSafePointerList.h` (retired `DAO_SSPL_LEGACY`, rewrote `0x0056EC40_GraphicsStructures_Morph_Morph.cpp` onto real STL/engine types), `Renderer/FrameBufferEffects.h` (removed `namespace std { void _Sort; }`), `D3DDriver/D3DUmbraRenderer.h` (replaced fake `std::vector<DebugLine>` with `ECBase::ECDynArray<DebugLine>`), `EC/ModelPlacement.h` (removed fake `namespace stdext` and duplicate class copies) — 49/49 MATCH across all direct clusters.
+
+### `DAOAddressLibrary` Updates (14 exe-proven rows in `C:\project\DAOAddressLibrary\data\addresses.csv`, `addrlib.py check` 0 faults)
+
+- 7 `ECBase::ECString` / `PoolString` rows (`4502`, `4510`–`4513`, `4545`, `10310`)
+- 2 `Map<unsigned int,LodEntry>` rows (`11681` `0x00617A70`, `11693` `0x00618740`)
+- 4 misnamed VC8 STL constructor rows (`6451` `0x0050ECB0` `std::vector<ECBase::ECString>::vector(unsigned int)`, `7965` `0x0054B420` `stdext::_Hash::_Hash`, `10332` `0x005CDC80` `stdext::_Hash::_Hash(const _Hash&)`, `15783` `0x006F6FE0` `std::_Tree::_Tree(const _Tree&)`)
+- 1 misnamed `ECDynArray::Clear(bool)` row (`24012` `0x008783C0` `ECBase::ECDynArray<D3DDriver::DebugLine>::Clear(bool)`)
+
+### Remaining Follow-Up Work
+
+1. **2 transitional `Legacy/` headers** (`include/Legacy/AddInItemStandIns.h`, `include/Legacy/AddInRecordStandIns.h`, 23 includers): their canonical replacements (`include/AddInItem.h`, `include/AddInRecord.h`) already exist and are clean; retiring the 23 legacy includers requires making `ECString`'s ctors/dtor inline wrappers over `PoolString` (`dev/2026-11-24-cluster-AD.md`).
+2. **Non-canonical duplicate class copies (`dup_class`)**: 115 headers still carry private copies of another header's class (top duplicates: `Ref` in Scaleform headers, `GFxTask`, `ECBase::ECDynArray` in 4 `GraphicsStructures/` headers, `GUI::GUIPaperdoll` in 4 `Command*.h` headers, `SmartData::Attribute` in 3 headers, `EC::ModelPlacement` in `EC/ChunkTile.h` and `EC/ModelPlacementArray.h`). These can now be deduplicated cleanly bottom-up with zero remaining `namespace std` / `#define std` blockers.
+3. **Commit `C:\project\DAOAddressLibrary`**: the 14 verified rows in `data/addresses.csv` are currently uncommitted in the sibling `DAOAddressLibrary` repo.
