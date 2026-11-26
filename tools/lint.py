@@ -17,6 +17,7 @@ Usage:
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -28,13 +29,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import workgraph  # noqa: E402
 
+_HOME_USER = os.path.basename(os.path.expanduser("~"))
+
 # Obfuscated DLC password samples previously scrubbed from OnlineFeatures::UnlockErfSource.
 FORBIDDEN_PATTERNS = [
-    ("External proprietary path ref", re.compile(r"(?i)c:[/\\]modding|scaleform-gfx-v\d")),
+    ("Local user home path (PII)", re.compile(r"(?i)(?:(?:[a-z]:|/[a-z])[/\\]+users[/\\]+|/home/|/Users/)[A-Za-z0-9._-]+")),
     ("Raw __declspec(naked)", re.compile(r"__declspec\s*\(\s*naked\s*\)")),
     ("Cross-src #include hack", re.compile(r'#\s*include\s*[<"](?:\.\./)+src/')),
     ("Hardcoded exe address deref", re.compile(r"\*\s*\([^)]*\*\s*\)\s*0x00[4-9A-Fa-f][0-9A-Fa-f]{5}\b")),
 ]
+if _HOME_USER and len(_HOME_USER) >= 3:
+    FORBIDDEN_PATTERNS.append(("Local username (PII)", re.compile(r"(?i)\b" + re.escape(_HOME_USER) + r"\b")))
 
 RAW_ASM_RX = re.compile(r"\b__asm\b")
 RAW_ASM_ALLOWLIST = {
