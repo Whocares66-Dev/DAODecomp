@@ -219,7 +219,7 @@ bool Renderer::SubmissionQueueProgram::LoadXml(const ECBase::ECString& name)
         SQProgramBuilderXML2* builder = new SQProgramBuilderXML2(parser, this);
         ok = parser->vf04();
         if (ok == 1)
-            ok = builder->unk40 == 0;
+            ok = builder->field40 == 0;
         XMLParser2::DestroyXMLParser(parser);
         if (builder)
             delete builder;

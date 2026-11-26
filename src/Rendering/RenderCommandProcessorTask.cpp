@@ -1,6 +1,20 @@
-#include "../../include/Renderer/RenderCommandProcessorTask.h"
+#include "Renderer/RenderCommandProcessorTask.h"
 
 template<class T> __forceinline T Read(Renderer::GraphicsCommandRing* r) { T value=*(T*)r->readCursor; r->readCursor=(char*)r->readCursor+sizeof(T); return value; }
+
+struct ShaderVectorSlot {
+    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3();
+    virtual void s4(); virtual void s5(); virtual void s6();
+    virtual void SetVector(unsigned, const float*);
+};
+struct SwapChainSaveSlot {
+    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3();
+    virtual void SaveToFile(const wchar_t*, unsigned, unsigned, Graphics::Rect, unsigned, bool, int) = 0;
+};
+struct RenderTargetSaveSlot {
+    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4();
+    virtual void SaveToFile(const wchar_t*, unsigned, Graphics::Rect, unsigned) = 0;
+};
 
 extern unsigned int g_renderThreadId;
 
@@ -23,7 +37,7 @@ void Renderer::RenderCommandProcessorTask::DrainAndReset()
 Renderer::RenderCommandProcessorTask::RenderCommandProcessorTask(Renderer::ThreadedGraphicsDriver* threadedDriver)
     : Multithreading::Task(2)
 {
-    this->wrappedDriver = threadedDriver->GetWrappedDriver();
+    this->wrappedDriver = threadedDriver->vfunction62();
     this->threadedDriver = threadedDriver;
 }
 
@@ -54,7 +68,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      rect[1]=Read<unsigned>(ring);
      rect[2]=Read<unsigned>(ring);
      rect[3]=Read<unsigned>(ring);
-     wrappedDriver->SetScissorRect(rect);
+     wrappedDriver->SetScissorRect((const tagRECT*)rect);
      break;
      }
  case 5: {
@@ -64,12 +78,12 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      }
  case 6: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->BindSwapSurface(a0);
+     wrappedDriver->BindSwapSurface((void*)a0);
      break;
      }
  case 7: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->PresentSurface(a0);
+     wrappedDriver->PresentSurface((void*)a0);
      break;
      }
  case 8: {
@@ -79,7 +93,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      unsigned a3=Read<unsigned>(ring);
      unsigned a4=Read<unsigned>(ring);
      unsigned a5=Read<unsigned>(ring);
-     wrappedDriver->PresentSurfaceRect(a0,a1,a2,a3,a4,a5);
+     wrappedDriver->PresentSurfaceRect((void*)a0,(int)a1,(int)a2,(int)a3,(int)a4,(int)a5);
      break;
      }
  case 9: {
@@ -92,34 +106,34 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      }
  case 10: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->vfunction68(a0);
+     wrappedDriver->vfunction68((void*)a0);
      break;
      }
  case 11: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->SetVertexShader(a0);
+     wrappedDriver->SetVertexShader((void*)a0);
      break;
      }
  case 12: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->SetPixelShader(a0);
+     wrappedDriver->SetPixelShader((void*)a0);
      break;
      }
  case 13: {
      int a0=Read<int>(ring);
-     wrappedDriver->SetRenderState(a0&255,(a0>>8)&255);
+     ((void (__thiscall*)(Graphics::GraphicsDriver*,int,unsigned))(*(void***)wrappedDriver)[0x9c/4])(wrappedDriver,a0&255,(a0>>8)&255);
      break;
      }
  case 14: {
      unsigned a0=Read<unsigned>(ring);
      unsigned a1=Read<unsigned>(ring);
-     wrappedDriver->SetSamplerState(a0&255,(a0>>8)&255,a1);
+     ((void (__thiscall*)(Graphics::GraphicsDriver*,unsigned,unsigned,unsigned))(*(void***)wrappedDriver)[0xa4/4])(wrappedDriver,a0&255,(a0>>8)&255,a1);
      break;
      }
  case 15: {
      unsigned a0=Read<unsigned>(ring);
      unsigned a1=Read<unsigned>(ring);
-     wrappedDriver->SetTexture(a0,a1);
+     wrappedDriver->SetTexture((void*)a0,(int)a1);
      break;
      }
  case 17: {
@@ -128,7 +142,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      unsigned a2=Read<unsigned>(ring);
      unsigned a3=Read<unsigned>(ring);
      unsigned a4=Read<unsigned>(ring);
-     wrappedDriver->DrawBatch(a0,a3,a4,a1,a2);
+     wrappedDriver->DrawBatch((Graphics::Batch*)a0,(int)a3,(int)a4,(int)a1,(int)a2);
      break;
      }
  case 35: {
@@ -142,7 +156,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      unsigned a7=Read<unsigned>(ring);
      unsigned a8=Read<unsigned>(ring);
      unsigned a9=Read<unsigned>(ring);
-     wrappedDriver->DrawBatchIndexedRange(a0,a3,a4,a5,a6,a7,a8,a9,a1,a2);
+     wrappedDriver->DrawBatchIndexedRange((int)a0,(int)a3,(int)a4,(int)a5,(int)a6,(int)a7,(int)a8,(int)a9,(int)a1,(int)a2);
      break;
      }
  case 18: {
@@ -153,13 +167,13 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      unsigned a4=Read<unsigned>(ring);
      unsigned a5=Read<unsigned>(ring);
      unsigned a6=Read<unsigned>(ring);
-     wrappedDriver->DrawBatchRange(a0,a3,a4,a5,a6,a1,a2);
+     wrappedDriver->DrawBatchRange((Graphics::Batch*)a0,(int)a3,(int)a4,(int)a5,(int)a6,(int)a1,(int)a2);
      break;
      }
  case 16: {
      unsigned a0=Read<unsigned>(ring);
      unsigned a1=Read<unsigned>(ring);
-     wrappedDriver->CopyBackBufferToSurface(a0,a1);
+     wrappedDriver->CopyBackBufferToSurface((void*)a0,(int)a1);
      break;
      }
  case 33: {
@@ -168,7 +182,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      unsigned a2=Read<unsigned>(ring);
      unsigned a3=Read<unsigned>(ring);
      unsigned a4=Read<unsigned>(ring);
-     wrappedDriver->StretchRect(a0,a1,a2,a3,a4);
+     wrappedDriver->StretchRect((void*)a0,(void*)a1,(const tagRECT*)a2,(const tagRECT*)a3,(int)a4);
      break;
      }
  case 19: {
@@ -190,14 +204,14 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      break;
      }
  case 24: {
-     D3DDriver::ShaderParameter* a0=Read<D3DDriver::ShaderParameter*>(ring);
+     ShaderVectorSlot* a0=Read<ShaderVectorSlot*>(ring);
      unsigned a1=Read<unsigned>(ring);
      Graphics::CommandVector v;
      v.x=Read<float>(ring);
      v.y=Read<float>(ring);
      v.z=Read<float>(ring);
      v.w=Read<float>(ring);
-     a0->vf1C(a1,&v.x);
+     a0->SetVector(a1,&v.x);
      break;
      }
  case 34: {
@@ -221,50 +235,50 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      unsigned a2=Read<unsigned>(ring);
      unsigned a3=Read<unsigned>(ring);
      bool a4=Read<unsigned>(ring)!=0;
-     if(a3) { if(a4) wrappedDriver->SetVertexShaderConstantsFloat(a0,a1,a2);
-     else wrappedDriver->SetVertexShaderConstantsInt(a0,a1,a2);
-     } else { if(a4) wrappedDriver->SetPixelShaderConstantsFloat(a0,a1,a2);
-     else wrappedDriver->SetPixelShaderConstantsInt(a0,a1,a2);
+     if(a3) { if(a4) wrappedDriver->SetVertexShaderConstantsFloat((int)a0,(void*)a1,(int)a2);
+     else wrappedDriver->SetVertexShaderConstantsInt((int)a0,(void*)a1,(int)a2);
+     } else { if(a4) wrappedDriver->SetPixelShaderConstantsFloat((int)a0,(void*)a1,(int)a2);
+     else wrappedDriver->SetPixelShaderConstantsInt((int)a0,(void*)a1,(int)a2);
      } break;
      }
  case 25: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->DestroySwapChain(a0);
+     wrappedDriver->DestroySwapChain((Graphics::SwapChain*)a0);
      break;
      }
  case 26: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->DestroyViewport(a0);
+     wrappedDriver->DestroyViewport((Graphics::IViewport*)a0);
      break;
      }
  case 27: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->DestroyStream(a0);
+     wrappedDriver->DestroyStream((Graphics::RenderStream*)a0);
      break;
      }
  case 28: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->DestroyBatch(a0);
+     wrappedDriver->DestroyBatch((Graphics::Batch*)a0);
      break;
      }
  case 29: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->DestroyShader(a0);
+     wrappedDriver->DestroyShader((void*)a0);
      break;
      }
  case 30: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->DestroyTexture(a0);
+     wrappedDriver->DestroyTexture((void*)a0);
      break;
      }
  case 31: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->DestroyRenderTarget(a0);
+     wrappedDriver->DestroyRenderTarget((Graphics::RenderTarget*)a0);
      break;
      }
  case 32: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->DestroyFontGlyphBatch(a0);
+     wrappedDriver->DestroyFontGlyphBatch((void*)a0);
      break;
      }
  case 38: {
@@ -301,12 +315,12 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      }
  case 36: {
      unsigned a0=Read<unsigned>(ring);
-     wrappedDriver->vf174(a0,a0+0x200,a0+0x400);
+     wrappedDriver->SetGammaRamp((const int*)a0,(const int*)(a0+0x200),(const int*)(a0+0x400));
      ECMemory::Free((void*)a0);
      break;
      }
  case 39: {
-     Graphics::SwapChain* obj=Read<Graphics::SwapChain*>(ring);
+     SwapChainSaveSlot* obj=Read<SwapChainSaveSlot*>(ring);
      wchar_t path[512];
      memcpy(path,ring->readCursor,1024);
      ring->readCursor=(char*)ring->readCursor+1024;
@@ -327,7 +341,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      break;
      }
  case 40: {
-     Graphics::RenderTarget* obj=Read<Graphics::RenderTarget*>(ring);
+     RenderTargetSaveSlot* obj=Read<RenderTargetSaveSlot*>(ring);
      wchar_t path[512];
      memcpy(path,ring->readCursor,1024);
      ring->readCursor=(char*)ring->readCursor+1024;
@@ -366,4 +380,3 @@ int Renderer::RenderCommandProcessorTask::Execute(float unused)
         result = 3;
     return result;
 }
-

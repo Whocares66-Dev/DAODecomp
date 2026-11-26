@@ -1,24 +1,18 @@
 #pragma once
 
 namespace EC {
-class __declspec(align(16)) ModelPlacement {
-public:
-    ModelPlacement();
-    ~ModelPlacement();
-    void* operator=(void* other);
-    int pad[0x50];
-};
+class ModelPlacement;
+
 class ModelPlacementArray {
 public:
-    void* GetAt(int index);
-    ~ModelPlacementArray();
-    void SetCapacity(unsigned int count);
-    ModelPlacementArray(int count);
-    void* Data();
-    void SetSize(unsigned int count);
+    void* GetAt(int index);                     // 0x005380D0
+    ~ModelPlacementArray();                     // 0x005CE1B0
+    void SetCapacity(unsigned int count);       // 0x005CEF40
+    ModelPlacementArray(int count);             // 0x005CF760
+    void* Data();                               // 0x005D2120
+    void SetSize(unsigned int count);           // 0x005D3560
     ModelPlacement* base;
     union { int unk4; unsigned int count; };
-    int unk8;  // +0x8 own, 3 files; also: unsigned int unk8 (own, 1 files)
+    int unk8;
 };
 }
-

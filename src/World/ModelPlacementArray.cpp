@@ -1,4 +1,5 @@
-#include "../../include/EC/ModelPlacementArray.h"
+#include "EC/ModelPlacementArray.h"
+#include "EC/ModelPlacement.h"
 
 extern "C" void __stdcall __ehvec_dtor(void*, unsigned int, int, void (__thiscall*)(void*));
 void FUN_005CD610(void*);

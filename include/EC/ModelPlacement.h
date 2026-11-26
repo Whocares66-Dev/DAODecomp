@@ -25,7 +25,7 @@ struct Block24 {
     }
 };
 
-class ModelPlacement {
+class __declspec(align(16)) ModelPlacement {
 public:
     struct LightmapAtlas {
         LightmapAtlas(const ECBase::PoolString& n, const void* v, const ECBase::PoolString& p)

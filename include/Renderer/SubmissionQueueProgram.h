@@ -99,12 +99,4 @@ namespace XMLParser2 {
 void __cdecl DestroyXMLParser(XMLParserBase* parser);
 }
 
-namespace Renderer {
-class SQProgramBuilderXML2 {
-public:
-    int pad0[0xf];
-    unsigned unk40;
-    SQProgramBuilderXML2(void* parser, void* program);
-    virtual ~SQProgramBuilderXML2();
-};
-}
+#include "Renderer/SQProgramBuilderXML2.h"

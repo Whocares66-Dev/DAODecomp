@@ -17,7 +17,9 @@ template<> std::list<int>::~list() throw();
 
 namespace Renderer {
 class AffinityDirective;
+class SubmissionGroup;
 class SubmissionQueueProgram;
+class SubmissionStage;
 
 class SQProgramBuilderXML2 : public XMLParser2::IBuilder {
 public:
