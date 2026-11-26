@@ -99,7 +99,21 @@ __forceinline PartyTacticEntry** ElementAt(void* list, unsigned int idx)
 template<> void std::vector<ECBase::ECDynArray<PartyTacticEntry*> >::_Tidy() throw();
 
 
-// From src/AI/0x007AC3E0_PartyTactics_StaticClassInfo.cpp
+// From src/AI/0x007AC000_PartyTactics_TargetTypeToAbilityTargetBit.cpp
+// FUNCTION: 0x007AC000
+unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
+{
+    unsigned int result = 2;
+    if (targetType == 1) {
+        return 1;
+    }
+    if (targetType == 3) {
+        result = 4;
+    }
+    return result;
+}
+
+// From src/AI/PartyTactics.cpp
 // FUNCTION: 0x007AC3E0
 DAO_IMPLEMENT_CLASS_INFO(PartyTactics, SmartData::SmartObject::StaticClassInfo())
 
@@ -470,4 +484,16 @@ void PartyTactics::RegisterMessageHandlers()
 SmartData::SmartObject* PartyTactics::Clone()
 {
     return new PartyTactics(*this);
+}
+
+// From src/AI/0x007ADCF0_PartyTactics_EntryOf.cpp
+// FUNCTION: 0x007ADCF0
+void* PartyTactics::EntryOf(int id, int index)
+{
+    void* result = 0;
+    PartyTactics* self = Of(id);
+    if (self != 0) {
+        result = self->GetEntryAt(index);
+    }
+    return result;
 }

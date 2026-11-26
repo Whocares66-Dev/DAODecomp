@@ -7,6 +7,9 @@
 #include "Gff4/Block.h"  // verified class header (tools/adopt.py)
 #include <xmmintrin.h>
 #include <string.h>
+#include "Gff4/Field.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/TypeWord.h"
 
 namespace Gff4 {
 __forceinline unsigned int GetFieldOffset(const Field* field) { return field->unk08; }
@@ -48,8 +51,12 @@ namespace Gff4 {
 class Block;
 }
 
+namespace Gff4 {
+__forceinline unsigned int GetOffset(const Field* field) { return field->unk08; }
+}
 
-// From src/Resources/0x004782F0_Gff4_BlockRef_SetListUInt8.cpp
+
+// From src/Resources/BlockRef.cpp
 // FUNCTION: 0x004782F0
 void Gff4::BlockRef::SetListUInt8(unsigned int index, unsigned char* value)
 {
@@ -641,4 +648,43 @@ float Gff4::BlockRef::GetListElementFloat(unsigned int index)
         return child->ReadFloatAt(size * index + 4, TypeWord(offset));
     }
     return 0.0f;
+}
+
+// From src/Resources/0x0062AB60_Gff4_BlockRef_GetUInt8.cpp
+// FUNCTION: 0x0062AB60
+unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char* defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field* field = static_cast<Gff4::Field*>(view.FindFieldById(fieldId));
+    if (field != 0) {
+        return block->ReadByteChecked(unk4 + GetOffset(field), reinterpret_cast<const TypeWord&>(field->typeWord));
+    }
+    return *defaultValue;
+}
+
+// From src/Resources/0x006315C0_Gff4_BlockRef_GetFloat.cpp
+// FUNCTION: 0x006315C0
+float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float& defaultValue)
+{
+    TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Field* field = static_cast<Field*>(view.FindFieldById(fieldId));
+    if (field) {
+        return block->ReadFloatAt(unk4 + GetOffset(field), reinterpret_cast<const TypeWord&>(field->typeWord));
+    }
+    return defaultValue;
+}
+
+// From src/Resources/0x006AD530_Gff4_BlockRef_GetUInt16.cpp
+// FUNCTION: 0x006AD530
+unsigned short Gff4::BlockRef::GetUInt16(int fieldId, short* defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field* field = static_cast<Gff4::Field*>(view.FindFieldById(fieldId));
+    if (field != 0) {
+        return block->ReadUInt16Checked(unk4 + GetOffset(field), reinterpret_cast<const TypeWord&>(field->typeWord));
+    }
+    return *defaultValue;
 }

@@ -2,8 +2,8 @@
 // Drafted by tools/gen_headers.py for GraphicsStructures::EmitterSplatParameters: verify and fix; every line is from what matched files prove.
 // sizeof 0x64 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include "GraphicsStructures/EmitterFlipbook.h"
-#include <string>
 #include <stddef.h>
 class Vector4;
 
@@ -11,9 +11,9 @@ namespace GraphicsStructures {
 class EmitterSplatParameters {
 public:
     EmitterSplatParameters();  // 0x00541AE0
-    ~EmitterSplatParameters();  // 0x00561960
 
-    int unk00;  // +0x0
+    unsigned char unk00;  // +0x0
+    char pad01[3];
     float unk04;  // +0x4
     float unk08;  // +0x8
     int unk0c;  // +0xC
@@ -21,7 +21,7 @@ public:
     float unk14;  // +0x14
     float unk18;  // +0x18
     EmitterFlipbook flip;  // +0x1C
-    std::wstring name;  // +0x28
+    ECBase::ECString name;  // +0x28
     ECBase::ECDynArray<void*> list;  // +0x44
     char unk54[16];  // +0x54, type Vector4 has no real header yet: bytes
 };

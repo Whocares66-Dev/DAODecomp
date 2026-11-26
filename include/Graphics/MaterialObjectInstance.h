@@ -10,6 +10,7 @@
 #include "Map.h"
 #include <string>
 namespace ECBase { class ECString; }
+namespace Math { class VectorUA4f; }
 namespace Graphics {
 class MaterialObject;
 class MaterialSemantic;
@@ -56,6 +57,7 @@ public:
     virtual bool Render(void* p1, void* p2, void* p3);                 // 0x004F5840
     virtual void VisitResources(void* sink);                           // 0x004F2C50
     bool SelectSemantic(void* name);
+    void ApplyDeclaredTextures(const ECBase::ECString& infix);         // 0x004F6310
     void SetSemanticOverride(void* material, int clearAfterRender);   // 0x004F2810
     void SetInstanceOverride(void* instance, int clearAfterRender);   // 0x004F2830
     bool IsValid() const;
@@ -78,6 +80,7 @@ public:
     void SetFloatParameter(void* name, float* value, bool byReference);  // 0x004F3FE0
     void SetMatrixParameter(void* name, const void* value, bool byReference);  // 0x004F40B0
     void SetParameter(void* name, void* value, int byRef);
+    void SetParameter(const ECBase::ECString& name, const Math::VectorUA4f& value, bool byRef);  // 0x004F3F40
     void SetLightmapOffsetAndScale(void* value);                       // 0x004F4760
     void SetMaterialObject(void* objectHandle);                        // 0x004F49B0
     void ClearParameters();                                            // 0x004F4A60

@@ -4,6 +4,8 @@
 #include "ECBase/ECString.h"
 
 namespace Console {
+extern float s_lineFadeSeconds;
+
 class ConsoleString {
 public:
     virtual ~ConsoleString();  // slot 0, 0x00844BA0 (scalar deleting)
@@ -11,11 +13,15 @@ public:
     virtual void vf08();  // slot 2
     virtual int* GetColor();  // slot 3, 0x00844A80
     virtual void vf10();  // slot 4
-    virtual void vf14();  // slot 5
+    virtual void vf14(float seconds);  // slot 5, 0x00A55D60
     virtual void SetText(const wchar_t* text);  // slot 6, 0x008449A0
 
     ConsoleString();  // 0x00844A90
+    ConsoleString(const wchar_t* text, float timeToLive);  // 0x008449B0
     void UpdateColor();  // 0x00844AA0
+
+    static int s_visibleColor[4];
+    static int s_nextId;
 
     ECBase::ECString str;  // +0x4
     float unk20;  // +0x20

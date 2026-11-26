@@ -12,6 +12,7 @@
 #include "Physics/JointPrototype.h"
 #include <string.h>
 #include "Physics/PhysicsManager.h"
+#include <intrin.h>
 
 namespace Physics {
 void* __cdecl FromNxMat34(void* outMatrix, void* nxMat34);
@@ -75,8 +76,24 @@ namespace Physics {
 void __cdecl SetShapeOwner(NxShape* shape, void* owner);
 }
 
+namespace Physics {
+NxMat34* __cdecl ToNxMat34(NxMat34* out, const float* matrix);
+}
 
-// From src/Physics/0x0081CD70_Physics_PhysicsActor_ReleaseOwner.cpp
+namespace Physics {
+void __cdecl SetActorRoomId(NxActor* actor, int roomId);
+}
+
+namespace Physics {
+void __cdecl DestroyActorUserRecord(NxActor* actor);
+}
+
+namespace Physics {
+void __cdecl DestroyShapeUserRecord(NxShape* shape);
+}
+
+
+// From src/Physics/PhysicsActor.cpp
 // FUNCTION: 0x0081CD70
 void Physics::PhysicsActor::ReleaseOwner() {
     if (node != 0) {
@@ -385,4 +402,77 @@ Physics::PhysicsActor* Physics::PhysicsActor::DeletingDestructor(unsigned char f
         operator delete(this);
     }
     return this;
+}
+
+// From src/Physics/0x0081E860_Physics_PhysicsActor_SetGlobalPose.cpp
+// FUNCTION: 0x0081E860
+void Physics::PhysicsActor::SetGlobalPose(const float* pose)
+{
+    NxMat34 buffer(false);
+    unsigned i = 0;
+    while (i < nxActors.size()) {
+        if (scene->simulationEnabled) {
+            NxActor** p = &nxActors[i];
+            NxMat34* m = ToNxMat34(&buffer, pose);
+            PhysicsScene* s = ((PhysicsScene* volatile&)scene);
+            _ReadWriteBarrier();
+            s->MoveActorGlobalPose(*p, *m);
+            ++i;
+        } else {
+            NxActor** p = &nxActors[i];
+            NxMat34* m = ToNxMat34(&buffer, pose);
+            PhysicsScene* s = ((PhysicsScene* volatile&)scene);
+            _ReadWriteBarrier();
+            s->SetActorGlobalPose(*p, *m);
+            ++i;
+        }
+    }
+}
+
+// From src/Physics/0x0081EA30_Physics_PhysicsActor_SetRoomId.cpp
+// FUNCTION: 0x0081EA30
+void Physics::PhysicsActor::SetRoomId(int roomId)
+{
+    for (unsigned int i = 0; i < nxActors.size(); ++i) {
+        SetActorRoomId(nxActors[i], roomId);
+    }
+}
+
+// From src/Physics/0x0081EAA0_Physics_PhysicsActor_ReleaseNxActorAt.cpp
+// FUNCTION: 0x0081EAA0
+void Physics::PhysicsActor::ReleaseNxActorAt(unsigned int index) {
+    NxActor* actor = nxActors[index];
+    if (actor != 0) {
+        if (actor->userData != 0) {
+            DestroyActorUserRecord(actor);
+            actor->userData = 0;
+        }
+        unsigned int count = actor->getNbShapes();
+        NxShape* const* shapes = actor->getShapes();
+        for (unsigned int i = 0; i < count; i++) {
+            DestroyShapeUserRecord(shapes[i]);
+        }
+        for (unsigned int j = 0; j < count; j++) {
+            const char* shapeName = shapes[j]->getName();
+            shapes[j]->setName(0);
+            ::operator delete((void*)shapeName);
+        }
+        const char* actorName = actor->getName();
+        actor->setName(0);
+        ::operator delete((void*)actorName);
+        PhysicsScene* s = scene;
+        if (s != 0) {
+            s->nxScene->releaseActor(*actor);
+        }
+        nxActors.RemoveAt(index);
+    }
+}
+
+// From src/Physics/0x0081ED60_Physics_PhysicsActor_ReleaseNxActor.cpp
+// FUNCTION: 0x0081ED60
+void Physics::PhysicsActor::ReleaseNxActor(NxActor* actor) {
+    int index = nxActors.IndexOf(actor);
+    if (index >= 0) {
+        ReleaseNxActorAt(index);
+    }
 }

@@ -18,6 +18,7 @@ public:
     int PopState();  // 0x004698F0
     void PushState(int state);  // 0x00469960
     void ReadElementAttributes(wchar_t** attrs);  // 0x00469E60
+    void StartResourceElement(wchar_t* element, wchar_t** attrs);  // 0x00469980
     static void __cdecl StartElementHandler(void* userData, wchar_t* name, wchar_t** attrs);  // 0x0046A340
 
     void* expat;  // +0x4

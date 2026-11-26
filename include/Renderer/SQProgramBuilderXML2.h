@@ -30,6 +30,7 @@ public:
     virtual void CharacterData(const wchar_t* text, int count);              // 0x00473F60
     static int __stdcall SplitInstructions(wchar_t* text);                   // 0x004724B0
     static int s_instructionLines[0x1000];
+    static wchar_t s_characterData[0x200];
     static int __stdcall ParseRenderMode(unsigned short* text);              // 0x004725F0
     static unsigned int __stdcall ParseNodeFlagName(unsigned short* text);   // 0x00472670
     void SelectStage(unsigned short* name);                                  // 0x00472800

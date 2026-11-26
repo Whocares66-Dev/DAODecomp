@@ -15,10 +15,13 @@ class StringMap {
 public:
     typedef stdext::hash_map<K, T> Map;
     typedef std::pair<typename Map::iterator, bool> Cursor;
+    typedef std::pair<typename Map::const_iterator, bool> ConstCursor;
 
     StringMap(T defaultValue = T());
     ~StringMap();                                // 0x0056A2A0
     T* FindOrDefault(const K& key);   // 0x00680000 (<Morph::NodeInfo>): find, else &defaultValue
+    Cursor FUN_004C5BF0(const K& key);
+    const T& GetValueOrDefault(const ConstCursor& cursor) const;  // 0x00569BA0
     // 0x0084D460 (<unsigned int>, ret 8; the library's StringMap<unsigned int>::Insert): copies the key, reads *value and
     // inserts the pair into the hash map; returns the insertion's bool (MoviePlayerInternal::Preload 0x00468E20)
     bool Insert(const K& key, const T& value);
@@ -48,3 +51,12 @@ public:
     K name;                                      // +0x28 (default-constructed; not read yet)
     T defaultValue;                              // +0x44
 };
+
+template<class T, class K>
+const T& StringMap<T, K>::GetValueOrDefault(const ConstCursor& cursor) const
+{
+    if (cursor.second) {
+        return cursor.first->second;
+    }
+    return defaultValue;
+}

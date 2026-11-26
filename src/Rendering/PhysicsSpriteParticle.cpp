@@ -75,7 +75,8 @@ void GraphicsStructures::PhysicsSpriteParticle::CreatePhysicsActor(Physics::Phys
     Physics::RigidBodyPrototype body;
     Physics::SphereShapePrototype* sphere = new Physics::SphereShapePrototype(0.1f);
     sphere->collisionMask = 0x40;
-    if (emitter->emitterBlueprint->splats == 1) {
+    ObjectNodeEmitterBlueprint* bp = emitter->emitterBlueprint;
+    if (bp->splat.unk00 == 1) {
         actorType = 6;
         shapeType = 6;
     }

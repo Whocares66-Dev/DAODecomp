@@ -20,8 +20,18 @@ struct BlendTreeNode {
 };
 }
 
+class AnimationTree {
+public:
+	bool GetNodeNames(void* outVector);
+};
 
-// From src/Animation/0x00813630_Animation_ModelAnimationTree_GetWeightByName.cpp
+class ModelAnimation {
+public:
+	void BindTracks(void* bones, void* outTracks);
+};
+
+
+// From src/Animation/ModelAnimationTree.cpp
 // FUNCTION: 0x00813630
 float ModelAnimationTree::GetWeightByName(const void* name)
 {
@@ -157,4 +167,20 @@ bool Animation::ModelAnimationTree::AppendCachedRoot(std::vector<BlendTreeNode>*
 		return true;
 	}
 	return false;
+}
+
+// From src/Animation/0x00813D30_Animation_ModelAnimationTree_GetNodeNames.cpp
+// FUNCTION: 0x00813D30
+void Animation::ModelAnimationTree::GetNodeNames(void* outVector)
+{
+	Stub* s = reinterpret_cast<Stub*>(reinterpret_cast<char*>(this) + 8);
+	reinterpret_cast<AnimationTree*>(s->GetDword_0x0())->GetNodeNames(outVector);
+}
+
+// From src/Animation/0x00813D50_Animation_ModelAnimationTree_BindClip.cpp
+// FUNCTION: 0x00813D50
+bool Animation::ModelAnimationTree::BindClip(void* clipHandle, void* nodes, void* out)
+{
+	reinterpret_cast<ModelAnimation*>(reinterpret_cast<Stub*>(clipHandle)->GetDword_0x0())->BindTracks(nodes, out);
+	return true;
 }

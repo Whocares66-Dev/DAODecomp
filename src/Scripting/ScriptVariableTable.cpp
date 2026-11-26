@@ -103,3 +103,35 @@ void ScriptVariableTable::DefineSaveStruct(void* builder, void* registry)
 
     AddFieldInline(*(Gff4::Template*)builder, 0x4268, 0xa000ffff);
 }
+
+// From src/Scripting/0x00702510_ScriptVariableTable_GetTypeForSaveLabel.cpp
+// FUNCTION: 0x00702510
+unsigned char __stdcall ScriptVariableTable::GetTypeForSaveLabel(unsigned int label)
+{
+    if (label == 0x31495653) {
+        return 1;
+    }
+    if (label == 0x31465653) {
+        return 2;
+    }
+    if (label == 0x31535653) {
+        return 3;
+    }
+    if (label == 0x314f5653) {
+        return 4;
+    }
+    char c = (char)(label != 0x31525653);
+    c = c - 1;
+    return (unsigned char)(c & 0xc);
+}
+
+// From src/Scripting/0x00703BF0_ScriptVariableTable_FindOrCreateVariable.cpp
+// FUNCTION: 0x00703BF0
+ScriptVariable* ScriptVariableTable::FindOrCreateVariable(void* name, int type, int create)
+{
+    ScriptVariable* found = FindVariable((ScriptVariableKey*)name, (unsigned char)type);
+    if (found == 0 && (char)create != 0) {
+        return CreateVariable(name, (unsigned char)type);
+    }
+    return found;
+}

@@ -2,14 +2,18 @@
 // GraphicsStructures::ObjectNodeEmitterBlueprint: the emitter node's blueprint (vftable 0x00AF9A54), derived from
 // ObjectNodeBlueprint (0x130 bytes). Members through +0x30C from the matched users; bytes nothing proves are padding.
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "GraphicsStructures/EmitterSplatParameters.h"
+#include "GraphicsStructures/SpawnVolume.h"
 #include "ECBase/ECString.h"
 #include <string>
 #include <xmmintrin.h>
 
 namespace GraphicsStructures {
-class SpawnVolume;
 class ParticleModel;
-struct EmitterPhysicsBindRule { char pad[0x24]; };
+struct EmitterPhysicsBindRule {
+    char pad0[8];
+    ECBase::ECString name;
+};
 class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint {
 public:
     ObjectNodeEmitterBlueprint();  // 0x00561B10
@@ -31,8 +35,8 @@ public:
     unsigned char flags131;  // +0x131
     unsigned char field132;  // +0x132
     char pad133[0x1];
-    std::wstring materialName;  // +0x134
-    std::wstring wsB;  // +0x150
+    ECBase::ECString materialName;  // +0x134
+    ECBase::ECString wsB;  // +0x150
     int unk16C;  // +0x16C
     int unk170;  // +0x170
     int i174;  // +0x174
@@ -56,7 +60,7 @@ public:
     float unk1C8;  // +0x1C8
     float unk1CC;  // +0x1CC
     float unk1D0;  // +0x1D0
-    char pad1D4[0x10];
+    ECBase::ECDynArray<void*> unk1D4;  // +0x1D4
     int unk1E4;  // +0x1E4
     int unk1E8;  // +0x1E8
     int unk1EC;  // +0x1EC
@@ -70,12 +74,11 @@ public:
     unsigned char unk203;  // +0x203
     float unk204;  // +0x204
     char pad208[0x4];
-    unsigned char splats;  // +0x20C
-    char pad20D[0x63];
+    EmitterSplatParameters splat;  // +0x20C
     ECBase::ECDynArray<EmitterPhysicsBindRule> physicsBindRules;  // +0x270
     float unk280;  // +0x280
     float unk284;  // +0x284
-    char pad288[0x1C];
+    ECBase::ECString wsC;  // +0x288
     float f2A4;  // +0x2A4
     float f2A8;  // +0x2A8
     char pad2AC[0x4];
