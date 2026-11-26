@@ -1,10 +1,7 @@
 // Candidate for 0x00819E30 Physics::PhysicsParticleActor::AddForce.
 
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-
-}
-
+#include "Physics/PhysicsScene.h"
 namespace Physics {
 
 class IPhysicsActor {
@@ -43,11 +40,7 @@ public:
     virtual void AddForceNx(float* force, int mode, int flag);
 };
 
-class PhysicsScene {
-public:
-    int pad0;
-    Multithreading::Mutex mutex;
-};
+
 
 class PhysicsParticleActor : public Physics::IPhysicsActor {
 public:

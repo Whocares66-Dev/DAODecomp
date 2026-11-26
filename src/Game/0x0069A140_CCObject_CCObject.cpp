@@ -5,6 +5,7 @@
 #include "Messages/IObservable.h"
 #include "ObjectTimer.h"  // verified class header (tools/adopt.py)
 #include "AnimationRequest.h"  // verified class header (tools/adopt.py)
+#include "Command.h"
 
 class TlkString { public: int pad[13]; };
 
@@ -155,7 +156,7 @@ class AnimBase { public: virtual ~AnimBase(); };
 class EffectList { public: ~EffectList(); };
 
 
-class Command { public: char pad[4]; };
+
 class CCommand { public: char pad[4]; };
 class ScriptVariableTable { public: ~ScriptVariableTable(); char pad[0xD8]; };
 class VfxManager {

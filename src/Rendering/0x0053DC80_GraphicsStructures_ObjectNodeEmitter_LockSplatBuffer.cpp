@@ -2,6 +2,7 @@
 
 #include "GraphicsStructures/SplatObject.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/ParticleVertexPool.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 namespace GraphicsStructures {
 
 class SplatObjectVertexPool : public VertexPool {
@@ -11,12 +12,7 @@ public:
     virtual bool Unlock();
 };
 
-class ObjectNodeEmitter {
-public:
-    int pad0[0x4d8 / 4];
-    SplatObject* splatObject;
-    void LockSplatBuffer();
-};
+
 
 }
 

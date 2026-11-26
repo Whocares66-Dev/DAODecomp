@@ -4,37 +4,42 @@
 #include "AnimBase.h"
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IAnimatable.h"
-#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CRules.h" // verified class header (tools/adopt.py)
 #include "CAppearance.h"
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include <xmmintrin.h>
-#include "Quaternion.h"  // verified class header (tools/adopt.py)
+#include "Quaternion.h" // verified class header (tools/adopt.py)
 #include "CutscenePlayer.h"
 #include "ECBase/ECDynArray.h"
-#include "GraphicsStructures/ObjectNodePointLight.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNodePointLight.h" // verified class header (tools/adopt.py)
 
 extern CClientExoApp* g_clientExoApp;
 extern CRules* g_rules;
 
-namespace EC {
+namespace EC
+{
 }
 
 class CClientExoApp;
 extern CClientExoApp* g_clientExoApp;
 
-namespace EC {
+namespace EC
+{
 }
 
-namespace EC {
-namespace Cutscene {
-class Actor;
+namespace EC
+{
+namespace Cutscene
+{
+    class Actor;
 }
 }
 
 class CClientExoApp;
 extern CClientExoApp* g_clientExoApp;
 
-namespace EC {
+namespace EC
+{
 }
 
 class CClientExoApp;
@@ -42,43 +47,46 @@ extern CClientExoApp* g_clientExoApp;
 
 class AnimBase;
 
-namespace EC {
-namespace Cutscene {
-class Entity {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual AnimBase* GetEntityFromSlot60();
-};
-
+namespace EC
+{
+namespace Cutscene
+{
+    class Entity
+    {
+    public:
+        virtual void vf00();
+        virtual void vf04();
+        virtual void vf08();
+        virtual void vf0C();
+        virtual void vf10();
+        virtual void vf14();
+        virtual void vf18();
+        virtual void vf1C();
+        virtual void vf20();
+        virtual void vf24();
+        virtual void vf28();
+        virtual void vf2C();
+        virtual void vf30();
+        virtual void vf34();
+        virtual void vf38();
+        virtual void vf3C();
+        virtual void vf40();
+        virtual void vf44();
+        virtual void vf48();
+        virtual void vf4C();
+        virtual void vf50();
+        virtual void vf54();
+        virtual void vf58();
+        virtual void vf5C();
+        virtual AnimBase* GetEntityFromSlot60();
+    };
 
 }
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace EC {
+namespace EC
+{
 }
 
 // From src/Conversation/0x007CE600_EC_Cutscene_Actor_ResetModelAnimation.cpp
@@ -150,17 +158,17 @@ void EC::Cutscene::Actor::ResetModel()
             void* creature = GetMappedCreature();
             if (creature != 0) {
                 void* sub = (char*)creature + 0x70;
-                void* obj = ((void* (__thiscall*)(void*))(*(void***)sub)[24])(sub);
-                ((void (__thiscall*)(void*))(*(void***)obj)[32])(obj);
+                void* obj = ((void*(__thiscall*)(void*))(*(void***)sub)[24])(sub);
+                ((void(__thiscall*)(void*))(*(void***)obj)[32])(obj);
                 return;
             }
         }
     } else {
         if (model != 0) {
-            ((void (__thiscall*)(void*, int))(*(void***)model)[39])(model, 0x20);
-            ((void (__thiscall*)(void*, int))(*(void***)model)[76])(model, 1);
+            ((void(__thiscall*)(void*, int))(*(void***)model)[39])(model, 0x20);
+            ((void(__thiscall*)(void*, int))(*(void***)model)[76])(model, 1);
         } else if (assembledEntity != 0) {
-            ((void (__thiscall*)(void*))(*(void***)assembledEntity)[32])(assembledEntity);
+            ((void(__thiscall*)(void*))(*(void***)assembledEntity)[32])(assembledEntity);
             return;
         }
     }
@@ -211,8 +219,7 @@ void* EC::Cutscene::Actor::GetAppearanceRecord()
                 return *(void**)((char*)creature + 0x7b0);
             }
         }
-    }
-    else if (assembledEntity != 0) {
+    } else if (assembledEntity != 0) {
         return &appearance;
     }
     return 0;
@@ -240,8 +247,7 @@ AnimBase* EC::Cutscene::Actor::GetEntity()
             if (m != 0)
                 result = ((Entity*)((char*)m + 0x70))->GetEntityFromSlot60();
         }
-    }
-    else if (assembledEntity != 0) {
+    } else if (assembledEntity != 0) {
         result = assembledEntity;
     }
     return result;
@@ -264,7 +270,8 @@ void EC::Cutscene::Actor::SetStagePlace(const Math::Vector4f* localPosition, int
 {
     CutscenePlayer* p = player;
     Math::Vector4f tmp;
-    Math::Vector4f* r = (Math::Vector4f*)Quaternion::RotateVector((Vector3*)&tmp, &p->stageOrientation, (const Vector3*)localPosition);
+    Math::Vector4f* r = (Math::Vector4f*)Quaternion::RotateVector(
+        (Vector3*)&tmp, &p->stageOrientation, (const Vector3*)localPosition);
     Math::Vector4f out;
     _mm_store_ps(&out.x, _mm_add_ps(_mm_load_ps(&p->stagePosition.x), _mm_load_ps(&r->x)));
     SetModelPlace(&out, (unsigned char)flag);
@@ -274,13 +281,14 @@ void EC::Cutscene::Actor::SetStagePlace(const Math::Vector4f* localPosition, int
 // FUNCTION: 0x007D0C00
 void EC::Cutscene::Actor::SetLightColor(const float* rgba)
 {
-    ECBase::ECDynArray<GraphicsStructures::ILight*>* c = (ECBase::ECDynArray<GraphicsStructures::ILight*>*)GetModelComponents();
+    ECBase::ECDynArray<GraphicsStructures::ILight*>* c
+        = (ECBase::ECDynArray<GraphicsStructures::ILight*>*)GetModelComponents();
     if (c != 0) {
         unsigned n = c->size();
         for (unsigned i = 0; i < n; ++i) {
             GraphicsStructures::ILight* p = *c->GetOrDefault(i);
             // The caller consumes the integer returned in EAX by ILight slot 0x10.
-            typedef int (__thiscall *LightKind)(GraphicsStructures::ILight*);
+            typedef int(__thiscall * LightKind)(GraphicsStructures::ILight*);
             if ((*reinterpret_cast<LightKind**>(p))[4](p) == 1)
                 ((GraphicsStructures::ObjectNodePointLight*)((char*)p - 0x180))->SetColor(rgba);
         }
@@ -291,13 +299,15 @@ void EC::Cutscene::Actor::SetLightColor(const float* rgba)
 // FUNCTION: 0x007D0C80
 void EC::Cutscene::Actor::SetLightIntensity(float intensity)
 {
-    ECBase::ECDynArray<GraphicsStructures::ILight*>* c = (ECBase::ECDynArray<GraphicsStructures::ILight*>*)GetModelComponents();
+    ECBase::ECDynArray<GraphicsStructures::ILight*>* c
+        = (ECBase::ECDynArray<GraphicsStructures::ILight*>*)GetModelComponents();
     if (c != 0) {
         unsigned n = c->size();
         for (unsigned i = 0; i < n; ++i) {
             GraphicsStructures::ILight* p = *c->GetOrDefault(i);
             // ILight::vf10 (slot 4) returns a kind code here; its verified declaration is void.
-            if (reinterpret_cast<int (__thiscall *)(GraphicsStructures::ILight*)>((*reinterpret_cast<void***>(p))[4])(p) == 1)
+            if (reinterpret_cast<int(__thiscall*)(GraphicsStructures::ILight*)>((*reinterpret_cast<void***>(p))[4])(p)
+                == 1)
                 ((GraphicsStructures::ObjectNodePointLight*)((char*)p - 0x180))->SetIntensity(intensity);
         }
     }

@@ -19,15 +19,18 @@
 #include "LoadModuleSkipUnauthorizedMessage.h" // verified class header (tools/adopt.py)
 #include "CCArea.h"
 
-namespace GUI {
+namespace GUI
+{
 
-class GUIFloatyLayer {
+class GUIFloatyLayer
+{
 public:
     void Update();
 };
 }
 
-namespace FloatyLayer {
+namespace FloatyLayer
+{
 void* Get();
 }
 

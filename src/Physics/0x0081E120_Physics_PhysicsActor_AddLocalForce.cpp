@@ -1,8 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-
-}
-
+#include "Physics/PhysicsScene.h"
 namespace Physics {
 
 class IPhysicsActor {
@@ -27,11 +24,7 @@ public:
     static PhysicsManager* Get();
 };
 
-class PhysicsScene {
-public:
-    int unk0;
-    Multithreading::Mutex mutex;
-};
+
 
 class PhysicsShape {
 public:
@@ -116,13 +109,6 @@ class NxActor;
 }
 
 void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
 
 namespace Physics {
 

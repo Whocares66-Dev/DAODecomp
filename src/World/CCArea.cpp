@@ -51,7 +51,7 @@
 #include "OnMinimapScaleChangedMessage.h" // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h" // verified class header (tools/adopt.py)
 #include "Messages/Private/MemberFunctionMessageHandler.h" // verified class header (tools/adopt.py)
-#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
+#include "Pathfinding/World.h" // verified class header (tools/adopt.py)
 #include "KDCreatureBranch.h"
 #include "KDCreatureNode.h"
 
@@ -1239,7 +1239,9 @@ void Registration::CCArea::RegisterHandler_OnMinimapScaleChangedMessage()
 float CCArea::GetGridClearance(int unused)
 {
     int areaId;
-    areaId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4))->Get();
+    areaId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                  SmartData::ObserverNotification>*)((char*)this + 4))
+                 ->Get();
     Pathfinding::World* world = g_clientExoApp->pathfindingWorld;
     return world->GetClearance(&areaId);
 }

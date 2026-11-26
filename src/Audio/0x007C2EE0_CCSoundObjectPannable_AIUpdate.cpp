@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "CGameObject.h"
+#include "CCSoundObject.h"
 
 __declspec(align(16)) struct Vec4f {
     float x, y, z, w;
@@ -43,12 +44,7 @@ public:
     bool GetNearestPointOnOutline(const Vec4f* point, Vec4f* out);
 };
 
-class CCSoundObject : public CCObject {
-public:
-    SoundEventInstance* eventInstance;
-    char pad444[0x4B0 - 0x444];
-    virtual void AIUpdate(float seconds);
-};
+
 
 class CCSoundObjectPannable : public CCSoundObject {
 public:

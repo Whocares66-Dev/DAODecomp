@@ -1,3 +1,4 @@
+#include "Physics/PhysicsScene.h"
 namespace Physics {
 
 class NxActor {
@@ -29,22 +30,11 @@ public:
     virtual void SetKinematicOff(int flags);  // slot 0x168
 };
 
-class PhysicsScene {
-public:
-    void RemoveDynamicActor(void* actor);
-    void AddDynamicActor(void* actor);
-};
+
 
 }
 
 void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
 
 namespace Physics {
 

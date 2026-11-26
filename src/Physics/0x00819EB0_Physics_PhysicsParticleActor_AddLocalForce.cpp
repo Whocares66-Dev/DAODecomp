@@ -1,8 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-
-}
-
+#include "Physics/PhysicsScene.h"
 namespace Physics {
 
 class IPhysicsActor {
@@ -18,11 +15,7 @@ public:
     static PhysicsManager* Get();
 };
 
-class PhysicsScene {
-public:
-    int unk0;
-    Multithreading::Mutex mutex;
-};
+
 
 float* __cdecl ToNxVec3(float* dst, const float* src);
 int __cdecl ToNxEnum(const int* mode);

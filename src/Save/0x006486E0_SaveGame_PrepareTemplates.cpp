@@ -1,6 +1,7 @@
 #include "CreaturePropertyAttribute.h"
 
 #include "Gff4/RootedFile.h"
+#include "CCTrigger.h"
 
 // CAIEvent.h supplies its own partial registry declaration.
 #define RootedFile EventRegistryDeclaration
@@ -9,7 +10,7 @@
 
 #include "CreaturePropertyDepletable.h"
 
-class CCTrigger { public: static int s_saveTemplate; };
+
 class CCTriggerTrap { public: static int s_saveTemplate; };
 class CCTriggerAreaTransition { public: static int s_saveTemplate; };
 class CCTriggerAudioReverb { public: static int s_dataClass; };

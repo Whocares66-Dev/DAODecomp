@@ -1,5 +1,6 @@
 #include "AIMaster.h"
 #include "GameModeController.h"
+#include "CVirtualMachine.h"
 #define wstring ObserverSDKWString
 #include <vector>
 #undef wstring
@@ -70,7 +71,7 @@ public:
 class ClientAIMaster { public: ~ClientAIMaster(); };
 
 class GroupHostility { public: ~GroupHostility(); };
-class CVirtualMachine { public: ~CVirtualMachine(); static __forceinline void operator delete(void* p) { ::operator delete(p); } };
+
 #include "Stub.h"
 class ScreenFade { public: void Release(); };
 

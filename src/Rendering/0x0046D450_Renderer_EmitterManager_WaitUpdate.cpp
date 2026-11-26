@@ -1,4 +1,5 @@
 #include "ECBase/ECDynArray.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 namespace Multithreading {
 class TaskGroup {
 public:
@@ -8,14 +9,8 @@ public:
 }
 
 namespace GraphicsStructures {
-class ObjectNodeEmitter {
-public:
-    bool UnlockSplatBuffer();
-};
-void UnlockParticleVertexPools();
-}
 
-namespace Renderer {
+void UnlockParticleVertexPools();
 }
 
 namespace Renderer {

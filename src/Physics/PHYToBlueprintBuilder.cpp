@@ -788,3 +788,94 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginRoot(void* wideName)
     ((General::SafePointer*)&data)->Assign(bp);
     ((ECBase::ECString*)((char*)((HandleAccess*)&data)->GetDword_0x0() + 8))->Assign((const wchar_t*)wideName);
 }
+
+// From src/Physics/0x005AFE90_GraphicsStructures_PHYToBlueprintBuilder_SetD6LinearLimit.cpp
+namespace Physics {
+void __fastcall CopyJointLimitSoftDesc(void*, void*, float* d, float* s);
+}
+
+// FUNCTION: 0x005AFE90
+void GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearLimit(float* desc)
+{
+    if (data28) {
+        Physics::CopyJointLimitSoftDesc(this, desc, (float*)((char*)data28 + 0xb8), desc);
+    }
+}
+
+// From src/Physics/0x005AFF30_GraphicsStructures_PHYToBlueprintBuilder_SetDistanceSpring.cpp
+namespace Physics {
+void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
+}
+
+// FUNCTION: 0x005AFF30
+void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceSpring(float* desc)
+{
+    if (data28) {
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xa8), desc);
+    }
+}
+
+// From src/Physics/0x005AFF90_GraphicsStructures_PHYToBlueprintBuilder_SetRevoluteSpring.cpp
+namespace Physics {
+void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
+}
+
+// FUNCTION: 0x005AFF90
+void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteSpring(float* desc)
+{
+    if (data28) {
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xc4), desc);
+    }
+}
+
+// From src/Physics/0x005AFFF0_GraphicsStructures_PHYToBlueprintBuilder_SetSphericalSwingLimit.cpp
+namespace Physics {
+void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
+}
+
+// FUNCTION: 0x005AFFF0
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingLimit(float* desc)
+{
+    if (data28) {
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xcc), desc);
+    }
+}
+
+// From src/Physics/0x005B0010_GraphicsStructures_PHYToBlueprintBuilder_SetSphericalTwistSpring.cpp
+namespace Physics {
+void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
+}
+
+// FUNCTION: 0x005B0010
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistSpring(float* desc)
+{
+    if (data28) {
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xd8), desc);
+    }
+}
+
+// From src/Physics/0x005B0030_GraphicsStructures_PHYToBlueprintBuilder_SetSphericalSwingSpring.cpp
+namespace Physics {
+void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
+}
+
+// FUNCTION: 0x005B0030
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingSpring(float* desc)
+{
+    if (data28) {
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xe4), desc);
+    }
+}
+
+// From src/Physics/0x005B0050_GraphicsStructures_PHYToBlueprintBuilder_SetSphericalJointSpring.cpp
+namespace Physics {
+void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
+}
+
+// FUNCTION: 0x005B0050
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring(float* desc)
+{
+    if (data28) {
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xf0), desc);
+    }
+}

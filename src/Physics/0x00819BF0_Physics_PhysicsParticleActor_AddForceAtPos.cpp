@@ -1,8 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-
-}
-
+#include "Physics/PhysicsScene.h"
 namespace Physics {
 
 class PhysicsManager {
@@ -13,11 +10,7 @@ public:
     static PhysicsManager* Get();
 };
 
-class PhysicsScene {
-public:
-    int pad0;
-    Multithreading::Mutex mutex;   // at +4
-};
+
 
 class KinematicTarget {
 public:

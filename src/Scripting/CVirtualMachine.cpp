@@ -1,5 +1,5 @@
 #include "CVirtualMachine.h"
-#include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
+#include "CVirtualMachineCmdImplementer.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 #include <string>
 #include "ScriptArray.h"
@@ -7,8 +7,8 @@
 #include "CVirtualMachineCmdImplementer.h"
 #include "CVirtualMachineScript.h"
 #include "Resources.h"
-#include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
-#include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
+#include "CVirtualMachineScript.h" // verified class header (tools/adopt.py)
+#include "ScriptStackValue.h" // verified class header (tools/adopt.py)
 #include <windows.h>
 #include "Stub.h"
 #include "ScriptCache.h"
@@ -28,11 +28,12 @@ public:
     void* ReturnZero();
 };
 
-#pragma comment(linker, "/alternatename:?FUN_00A2DB10@StackValueEntry@@QAEXHPAXPAVCVirtualMachineStack@@@Z=?Init@ScriptStackValue@@QAEXHPAXPAVCVirtualMachineStack@@@Z")
+#pragma comment(linker,                                                                                                \
+    "/alternatename:?FUN_00A2DB10@StackValueEntry@@QAEXHPAXPAVCVirtualMachineStack@@@Z=?Init@ScriptStackValue@@QAEXHPAXPAVCVirtualMachineStack@@@Z")
 
-template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 
-template<> std::basic_string<wchar_t>::~basic_string();
+template <> std::basic_string<wchar_t>::~basic_string();
 
 struct WStringBox {
     ECBase::ECString str;
@@ -42,25 +43,31 @@ extern unsigned int DAT_00AF046C;
 
 static __forceinline const wchar_t* StringData(const ECBase::ECString& s)
 {
- return s.c_str();
+    return s.c_str();
 }
 
-__forceinline Resources::~Resources() { Release(); }
+__forceinline Resources::~Resources()
+{
+    Release();
+}
 
-__declspec(noinline) int CVirtualMachineStack::GetDword_0x0() { return sp; }
+__declspec(noinline) int CVirtualMachineStack::GetDword_0x0()
+{
+    return sp;
+}
 
 struct StackValueEntry {
- void FUN_00A2DB10(int tag, void* source, CVirtualMachineStack* owner);
+    void FUN_00A2DB10(int tag, void* source, CVirtualMachineStack* owner);
 };
 
 class Stub;
 
 class CVirtualMachineStack;
 
-namespace Clock {
+namespace Clock
+{
 unsigned __int64 Microseconds();
 }
-
 
 // From src/Scripting/0x00A2D140_CVirtualMachine_PopReturnAddress.cpp
 
@@ -214,23 +221,29 @@ int CVirtualMachine::StackPushObject(int value)
 // FUNCTION: 0x00A2DC10
 int CVirtualMachine::LoadScript(ECBase::ECString* scriptName)
 {
- ++nestingLevel;
- if (nestingLevel >= 10) {
-  int i = nestingLevel - 1;
-  ECBase::ECString msg;
-  ECBase::ECString::Format(&msg, L"%s", StringData(*scriptName));
-  for (; i >= 0; --i)
-   ECBase::ECString::Format(&msg, L"%s <- %s", StringData(msg), StringData(scripts[i].name));
-  --nestingLevel;
-  return -633;
- }
- ECBase::ECString fullName;
- ECBase::ECString::Format(&fullName, L"%ls%ls", StringData(*scriptName), StringData(compiledExtension));
- Resources res = Resources::Find(&fullName, DAT_00AF046C);
- if (!res.resource) { --nestingLevel; return -634; }
- scripts[nestingLevel].name = *scriptName;
- if (!scripts[nestingLevel].ParseHeader(&res)) { --nestingLevel; return -635; }
- return 0;
+    ++nestingLevel;
+    if (nestingLevel >= 10) {
+        int i = nestingLevel - 1;
+        ECBase::ECString msg;
+        ECBase::ECString::Format(&msg, L"%s", StringData(*scriptName));
+        for (; i >= 0; --i)
+            ECBase::ECString::Format(&msg, L"%s <- %s", StringData(msg), StringData(scripts[i].name));
+        --nestingLevel;
+        return -633;
+    }
+    ECBase::ECString fullName;
+    ECBase::ECString::Format(&fullName, L"%ls%ls", StringData(*scriptName), StringData(compiledExtension));
+    Resources res = Resources::Find(&fullName, DAT_00AF046C);
+    if (!res.resource) {
+        --nestingLevel;
+        return -634;
+    }
+    scripts[nestingLevel].name = *scriptName;
+    if (!scripts[nestingLevel].ParseHeader(&res)) {
+        --nestingLevel;
+        return -635;
+    }
+    return 0;
 }
 
 // From src/Scripting/0x00A2DE20_CVirtualMachine_PushScript.cpp
@@ -242,8 +255,7 @@ int CVirtualMachine::PushScript(CVirtualMachineScript* scriptState)
         if (r != 0) {
             return r;
         }
-    }
-    else {
+    } else {
         nestingLevel = nestingLevel + 1;
         if (nestingLevel >= 10) {
             nestingLevel = nestingLevel - 1;
@@ -309,11 +321,14 @@ int CVirtualMachine::StackPopInteger(int* out)
 
 // From src/Scripting/0x00A2F410_CVirtualMachine_StackPopFloat.cpp
 // FUNCTION: 0x00A2F410
-int CVirtualMachine::StackPopFloat(float* out) {
+int CVirtualMachine::StackPopFloat(float* out)
+{
     int n = stack.GetDword_0x0();
-    if (n <= 0) return 0;
+    if (n <= 0)
+        return 0;
     n = n - 1;
-    if (stack.tags[n] != 4) return 0;
+    if (stack.tags[n] != 4)
+        return 0;
     *out = ((float*)stack.values)[n];
     stack.Truncate(n);
     return 1;
@@ -429,15 +444,19 @@ int CVirtualMachine::StackPopObject(int* out)
 
 // From src/Scripting/0x00A2F720_CVirtualMachine_StackPopValue.cpp
 // FUNCTION: 0x00A2F720
-int CVirtualMachine::StackPopValue(ScriptStackValue* value) {
- int count = stack.GetDword_0x0();
- if (count <= 0) { return 0; } else {
-  --count;
-  typedef void (ScriptStackValue::*InitMethod)(int, void*, CVirtualMachineStack*);
-  (value->*reinterpret_cast<InitMethod>(&StackValueEntry::FUN_00A2DB10))(stack.tags[count], &stack.values[count], &stack);
-  stack.Truncate(count);
-  return 1;
- }
+int CVirtualMachine::StackPopValue(ScriptStackValue* value)
+{
+    int count = stack.GetDword_0x0();
+    if (count <= 0) {
+        return 0;
+    } else {
+        --count;
+        typedef void (ScriptStackValue::*InitMethod)(int, void*, CVirtualMachineStack*);
+        (value->*reinterpret_cast<InitMethod>(&StackValueEntry::FUN_00A2DB10))(
+            stack.tags[count], &stack.values[count], &stack);
+        stack.Truncate(count);
+        return 1;
+    }
 }
 
 // From src/Scripting/0x00A2F780_CVirtualMachine_StackPopCells.cpp
@@ -472,13 +491,15 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript** out)
     (*out)->savedLevelBaseDepth = levelBaseDepth;
     (*out)->savedReturnDepth = returnDepth;
 
-    for (int i = 0; i < 128; ++i) (*out)->savedReturnAddresses[i] = returnAddresses[i];
+    for (int i = 0; i < 128; ++i)
+        (*out)->savedReturnAddresses[i] = returnAddresses[i];
     return 1;
 }
 
 // From src/Scripting/0x00A2FF60_CVirtualMachine_CVirtualMachine.cpp
 // FUNCTION: 0x00A2FF60
-CVirtualMachine::CVirtualMachine(ECBase::ECString* scriptPath, ECBase::ECString* secondName, ECBase::ECString* thirdName)
+CVirtualMachine::CVirtualMachine(
+    ECBase::ECString* scriptPath, ECBase::ECString* secondName, ECBase::ECString* thirdName)
     : stringScratch(0)
 {
     variableNames = 0;
@@ -517,8 +538,7 @@ CVirtualMachine::~CVirtualMachine()
 // FUNCTION: 0x00A30190
 void CVirtualMachine::DeleteScript(CVirtualMachineScript* script)
 {
-    if (script != 0)
-    {
+    if (script != 0) {
         script->~CVirtualMachineScript();
         ::operator delete(script);
     }
@@ -654,7 +674,7 @@ int CVirtualMachine::RunScriptSituation(void** savedScript, int a, int b)
     }
     returnDepth = 0;
     instructionCount = 0;
-    if (PushScript((CVirtualMachineScript *)savedScript) == 0) {
+    if (PushScript((CVirtualMachineScript*)savedScript) == 0) {
         levelBaseDepth = scripts[nestingLevel].savedLevelBaseDepth;
         int d = scripts[nestingLevel].savedReturnDepth;
         returnDepth = d;
@@ -699,8 +719,7 @@ void CVirtualMachine::RunDebugSession(void* programCounter)
     dbg->vm = (int)this;
     dbg->programCounter = programCounter;
     if (dbg->ReturnZero() == (void*)1) {
-        while (dbg->Poll() == 1) {
-        }
+        while (dbg->Poll() == 1) { }
         dbg->EndSession();
     }
     dbg->programCounter = 0;

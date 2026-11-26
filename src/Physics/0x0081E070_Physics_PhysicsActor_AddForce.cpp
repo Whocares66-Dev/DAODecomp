@@ -1,8 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-
-}
-
+#include "Physics/PhysicsScene.h"
 namespace Physics {
 
 class PhysicsManager {
@@ -37,11 +34,7 @@ public:
     virtual void AddForceNx(float* force, int mode, int flag);
 };
 
-class PhysicsScene {
-public:
-    int pad0;
-    Multithreading::Mutex mutex;
-};
+
 
 class PhysicsSceneLink {
 public:
@@ -69,13 +62,6 @@ public:
     NxActor** actorLast;
 };
 
-}
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
 }
 
 namespace Physics {

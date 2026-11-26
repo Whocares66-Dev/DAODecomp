@@ -1,7 +1,7 @@
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "Console/Console.h"
 #include "Console/IConsole.h"
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
@@ -9,11 +9,13 @@
 
 extern int DAT_00B190A4;
 
-namespace Console {
+namespace Console
+{
 extern float s_lineFadeSeconds;
 }
 
-namespace Multithreading {
+namespace Multithreading
+{
 
 }
 
@@ -72,7 +74,8 @@ void Console::Console::PrintQueuedLines()
         do {
             {
                 ECBase::ECString a(unkAC[i]);
-                ECBase::ECString g = ((ECBase::ECString(L" [") + a) + ECBase::ECString(L"] ")) + ExecuteCommand(a, true);
+                ECBase::ECString g
+                    = ((ECBase::ECString(L" [") + a) + ECBase::ECString(L"] ")) + ExecuteCommand(a, true);
                 row = row + PrintAt(&g, row, 1, s_lineFadeSeconds);
             }
             i = i + 1;
@@ -83,7 +86,16 @@ void Console::Console::PrintQueuedLines()
 
 // From src/App/0x00843F90_Console_Console_Console.cpp
 // FUNCTION: 0x00843F90
-Console::Console::Console() : nameMap(0), unk58(0), unk68(0), unk80(ECBase::ECString()), unkAC(0), unkBC(0), unkCC(0), unkDC(0), unk118(true, 0)
+Console::Console::Console()
+    : nameMap(0)
+    , unk58(0)
+    , unk68(0)
+    , unk80(ECBase::ECString())
+    , unkAC(0)
+    , unkBC(0)
+    , unkCC(0)
+    , unkDC(0)
+    , unk118(true, 0)
 {
     unkEC = 0;
     unkEE = 0;

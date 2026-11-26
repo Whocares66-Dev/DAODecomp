@@ -1,13 +1,15 @@
 #include "CResGFF.h"
 #include <string.h>
-#include "Resources.h"  // verified class header (tools/adopt.py)
-#include "Elem16.h"  // verified class header (tools/adopt.py)
+#include "Resources.h" // verified class header (tools/adopt.py)
+#include "Elem16.h" // verified class header (tools/adopt.py)
 
 void operator delete(void* p);
 
 void operator delete(void* p);
 
-struct Elem12 { int a, b, c; };
+struct Elem12 {
+    int a, b, c;
+};
 
 void* __cdecl memcpy(void* dst, const void* src, size_t count);
 
@@ -17,12 +19,14 @@ struct CResGFFEntry {
     int b;
 };
 
-__forceinline unsigned int Count(unsigned int* handle, CResGFF* self, void** bytes) {
+__forceinline unsigned int Count(unsigned int* handle, CResGFF* self, void** bytes)
+{
     if (handle) {
         int* field = (int*)self->GetStructField(handle, self->FindFieldIndex(handle, (char*)handle + 4));
         if (field && *field == 15) {
             unsigned int* p = (unsigned int*)self->GetListIndicesPtr(field, (int*)bytes);
-            if (p && (unsigned int)*bytes >= 4) return *p;
+            if (p && (unsigned int)*bytes >= 4)
+                return *p;
         }
     }
     return 0;
@@ -108,28 +112,29 @@ void* CResGFF::AllocFieldIndices(int oldOffset, unsigned int oldSize, int newSiz
 // FUNCTION: 0x00A368A0
 void* CResGFF::AllocListIndices(int oldOffset, unsigned int oldSize, int newSize)
 {
- int* piVar2 = unk1C;
- if (piVar2 != 0 && unk4C != 0) {
-  int iVar4 = piVar2[0xd];
-  if (iVar4 == (int)(oldSize + oldOffset)) iVar4 = oldOffset;
-  int endOff = iVar4 + newSize;
-  if ((unsigned int)endOff >= (unsigned int)unk50) {
-   unk50 = unk18 + iVar4 + newSize;
-   unk18 = unk18 + unk18;
-   void* dst = ::operator new(unk50);
-   memcpy(dst, unk4C, unk1C[0xd]);
-   operator delete(unk4C);
-   unk4C = (int*)dst;
-  }
-  if (iVar4 != oldOffset) {
-   char* base = (char*)unk4C;
-   memcpy(base + iVar4, base + oldOffset, oldSize);
-   unk54 += oldSize;
-  }
-  unk1C[0xd] = endOff;
-  return (char*)unk4C + iVar4;
- }
- return 0;
+    int* piVar2 = unk1C;
+    if (piVar2 != 0 && unk4C != 0) {
+        int iVar4 = piVar2[0xd];
+        if (iVar4 == (int)(oldSize + oldOffset))
+            iVar4 = oldOffset;
+        int endOff = iVar4 + newSize;
+        if ((unsigned int)endOff >= (unsigned int)unk50) {
+            unk50 = unk18 + iVar4 + newSize;
+            unk18 = unk18 + unk18;
+            void* dst = ::operator new(unk50);
+            memcpy(dst, unk4C, unk1C[0xd]);
+            operator delete(unk4C);
+            unk4C = (int*)dst;
+        }
+        if (iVar4 != oldOffset) {
+            char* base = (char*)unk4C;
+            memcpy(base + iVar4, base + oldOffset, oldSize);
+            unk54 += oldSize;
+        }
+        unk1C[0xd] = endOff;
+        return (char*)unk4C + iVar4;
+    }
+    return 0;
 }
 
 // From src/Resources/0x00A36960_CResGFF_GetStructType.cpp
@@ -180,16 +185,20 @@ void* CResGFF::GetStructField(unsigned int* structHandle, unsigned int index)
     int* base;
     unsigned int count;
     unsigned int first;
-    if (entry == 0) goto invalid;
+    if (entry == 0)
+        goto invalid;
     base = unk28;
-    if (base == 0) goto invalid;
+    if (base == 0)
+        goto invalid;
     count = entry[2];
-    if (index >= count) goto invalid;
+    if (index >= count)
+        goto invalid;
     if (count == 1) {
         first = entry[1];
-        if (first >= (unsigned int)unk1C[5]) goto invalid;
+        if (first >= (unsigned int)unk1C[5])
+            goto invalid;
         return (char*)base + first * 12;
-invalid:
+    invalid:
         return 0;
     }
     if (unk40 != 0) {
@@ -259,7 +268,8 @@ unsigned char CResGFF::ReadFieldBYTE(unsigned int* structHandle, char* label, in
 
 // From src/Resources/0x00A36F00_CResGFF_ReadFieldWORD.cpp
 // FUNCTION: 0x00A36F00
-unsigned short CResGFF::ReadFieldWORD(unsigned int* structHandle, char* label, int* success, unsigned short defaultValue)
+unsigned short CResGFF::ReadFieldWORD(
+    unsigned int* structHandle, char* label, int* success, unsigned short defaultValue)
 {
     if (structHandle == 0 || label == 0) {
         *success = 0;
@@ -368,7 +378,8 @@ int CResGFF::WriteFieldCExoString(void* structRef, const ECBase::ECString& value
         GrowBuffers();
     }
     void* f;
-    if (unkB0 == 0 || (f = GetStructField((unsigned int*)structRef, FindFieldIndex((unsigned int*)structRef, label))) == 0) {
+    if (unkB0 == 0
+        || (f = GetStructField((unsigned int*)structRef, FindFieldIndex((unsigned int*)structRef, label))) == 0) {
         f = AddField((unsigned int*)structRef, label, 10);
         if (f == 0) {
             return 0;
@@ -497,6 +508,7 @@ unsigned int CResGFF::AddStruct(unsigned int type)
 
 // From src/Resources/0x00A36D70_CResGFF_GetListCount.cpp
 // FUNCTION: 0x00A36D70
-unsigned int CResGFF::GetListCount(void* volatile list) {
+unsigned int CResGFF::GetListCount(void* volatile list)
+{
     return Count((unsigned int*)list, this, (void**)&list);
 }

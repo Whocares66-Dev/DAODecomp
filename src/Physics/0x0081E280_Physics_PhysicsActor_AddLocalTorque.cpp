@@ -1,9 +1,6 @@
 #include <windows.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-
-namespace Multithreading {
-
-}
+#include "Physics/PhysicsScene.h"
 
 namespace Physics {
 class NxActor;
@@ -17,11 +14,7 @@ public:
     virtual void Unlock();
 };
 
-class PhysicsScene {
-public:
-    int pad0;
-    Multithreading::Mutex mutex;  // +4
-};
+
 
 struct Holder4 {
     int pad0;
@@ -38,13 +31,6 @@ int __cdecl ToNxEnum(int* mode);
 }
 
 void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
 
 namespace Physics {
 class PhysicsActor {

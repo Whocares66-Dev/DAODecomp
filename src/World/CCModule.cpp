@@ -1,18 +1,20 @@
 #include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECDynArray.h"
 #include "CCModule.h"
-#include "CSAreaList.h"  // verified class header (tools/adopt.py)
-#include "ObjectTimer.h"  // verified class header (tools/adopt.py)
+#include "CSAreaList.h" // verified class header (tools/adopt.py)
+#include "ObjectTimer.h" // verified class header (tools/adopt.py)
 #include "SmartData/Attribute.h"
 
-class CScriptEvent {
+class CScriptEvent
+{
 public:
     virtual void Fire(int flag);
     char pad4[0x20 - 4];
     int id20;
 };
 
-class CVirtualMachine {
+class CVirtualMachine
+{
 public:
     int RunScript(void* script, int a, int b, int c);
 };
@@ -113,7 +115,8 @@ void CCModule::UpdateAreaList()
 
 // From src/World/0x005FE230_CCModule_LoadAreas.cpp
 // FUNCTION: 0x005FE230
-int CCModule::LoadAreas() {
+int CCModule::LoadAreas()
+{
     return areaList->LoadAreas();
 }
 
@@ -130,7 +133,11 @@ void CCModule::RunEventScript(CScriptEvent* ev, void* script, bool fire)
 {
     CScriptEvent* prev = currentEvent;
     currentEvent = ev;
-    g_pVirtualMachine->RunScript(script, ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4))->Get(), 1, ev->id20);
+    g_pVirtualMachine->RunScript(script,
+        ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+             SmartData::ObserverNotification>*)((char*)this + 4))
+            ->Get(),
+        1, ev->id20);
     if (fire) {
         ev->Fire(1);
     }
