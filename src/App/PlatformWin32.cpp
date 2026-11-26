@@ -14,6 +14,13 @@
 #include "WStringMap.h"  // verified class header (tools/adopt.py)
 #include "ECFileAccess/Aliases.h"
 #include "Physics/PhysicsManager.h"
+#include <intrin.h>
+#define _interlockedbittestandset dao_windows_bittestandset
+#define _interlockedbittestandreset dao_windows_bittestandreset
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphicsInternal.h"
 
 extern HWND g_splashScreen;
 
@@ -63,8 +70,30 @@ struct KeyEvent {
 };
 }
 
+extern Eclipse::IGraphicsInternal* g_graphics;
 
-// From src/App/0x004138F0_Eclipse_PlatformWin32_HideMainWindow.cpp
+class Driver {
+public:
+    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
+    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
+    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
+    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
+    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
+    virtual bool vf50();
+};
+
+struct GfxInner {
+    char pad0[0x4d];
+    bool flag;
+};
+
+struct GfxSub {
+    char pad0[0xd4];
+    GfxInner* inner;
+};
+
+
+// From src/App/PlatformWin32.cpp
 // FUNCTION: 0x004138F0
 bool Eclipse::PlatformWin32::HideMainWindow()
 {
@@ -399,4 +428,62 @@ Eclipse::PlatformWin32::~PlatformWin32()
     for (cursors.Begin(i); i.valid; cursors.Next(i)) {
         DestroyCursor((HCURSOR)cursors.Value(i));
     }
+}
+
+// From src/App/0x004139C0_Eclipse_PlatformWin32_GetCursorEdge.cpp
+// FUNCTION: 0x004139C0
+bool Eclipse::PlatformWin32::GetCursorEdge(int* out)
+{
+    POINT pt;
+    if (GetCursorPos(&pt) == 1) {
+        if (ScreenToClient((HWND)unk48, &pt) != 0) {
+            if (pt.x <= 0) {
+                out[0] = -1;
+            } else {
+                int n = g_graphics->vf40() - 1;
+                out[0] = (pt.x >= n);
+            }
+            if (pt.y <= 0) {
+                out[1] = -1;
+            } else {
+                int n = g_graphics->GetFrequency() - 1;
+                out[1] = (pt.y >= n);
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+// From src/App/0x00413CB0_Eclipse_PlatformWin32_ApplyPendingDisplayMode.cpp
+// FUNCTION: 0x00413CB0
+void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
+{
+    if (!unk60) {
+        return;
+    }
+    GfxSub* sub = (GfxSub*)g_graphics->GetCurrentScene();
+    GfxInner* inner = sub->inner;
+    void (WINAPI* sleepFn)(DWORD) = Sleep;
+    inner->flag = true;
+    bool busy = true;
+    while (busy) {
+        busy = static_cast<Driver*>(Graphics::GetCurrentDriver())->vf50();
+        if (busy) {
+            sleepFn(10);
+        }
+    }
+    if (HideMainWindow() == true) {
+        if (!g_graphics->ChangeDisplayMode((void*)unk48, unk54, unk50, fullscreen)) {
+            g_graphics->ChangeDisplayMode((void*)unk48, -1, -1, false);
+        }
+    }
+    unk60 = false;
+    sub = (GfxSub*)g_graphics->GetCurrentScene();
+    sub->inner->flag = false;
+    if (fullscreen) {
+        ClipCursorToWindow();
+        return;
+    }
+    UnclipCursor();
 }

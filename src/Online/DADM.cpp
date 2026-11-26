@@ -37,8 +37,12 @@ __declspec(noinline) void DADM::PacketBuffer::WriteDword(unsigned int value)
     consumed += 4;
 }
 
+namespace ECResMan {
+int* Manager();
+}
 
-// From src/Online/0x004A4AF0_DADM_ConnectControlSocket.cpp
+
+// From src/Online/DADM.cpp
 // FUNCTION: 0x004A4AF0
 bool DADM::ConnectControlSocket()
 {
@@ -367,5 +371,18 @@ void DADM::HandleOfferResponses(ECBase::ECDynArray<OnlineRec24>* responses)
                 responses->RemoveAt(i);
             }
         }
+    }
+}
+
+// From src/Online/0x004A5500_DADM_BeginContentEvent.cpp
+// FUNCTION: 0x004A5500
+void DADM::BeginContentEvent(bool installed)
+{
+    if (ECResMan::Manager() != 0) {
+        int* p = ECResMan::Manager();
+        *p = *p + 1;
+    }
+    if (!installed) {
+        unk162 = true;
     }
 }

@@ -2,11 +2,20 @@
 #include <vector>
 #include "ECBase/ECDynArray.h"
 #include "EC/Cutscene/Actor.h"
+#include "Conversation.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
+class SmartData {
+public:
+    class Attribute {
+    public:
+        unsigned int Get();
+    };
+};
 
-// From src/Conversation/0x007CD0F0_CutscenePlayer_Skip.cpp
+
+// From src/Conversation/CutscenePlayer.cpp
 // FUNCTION: 0x007CD0F0
 void CutscenePlayer::Skip()
 {
@@ -45,4 +54,17 @@ void CutscenePlayer::MoveCrustActorsToEnd()
             --i;
         }
     }
+}
+
+// From src/Conversation/0x007CF390_CutscenePlayer_BindObject.cpp
+// FUNCTION: 0x007CF390
+void CutscenePlayer::BindObject(CCObject* object)
+{
+    Conversation* c = conversation;
+    if (c != 0) {
+        unsigned int objectId = reinterpret_cast<SmartData::Attribute*>((char*)object + 4)->Get();
+        c->BindParticipant(objectId);
+        return;
+    }
+    Conversation::BindObjectForScene(object);
 }

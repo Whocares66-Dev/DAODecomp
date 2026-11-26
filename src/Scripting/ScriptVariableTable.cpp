@@ -1,5 +1,9 @@
 #include "ScriptVariableTable.h"
 #include "Gff4/BlockRef.h"
+#include <string.h>
+#include "Gff4/RootedFile.h"
+#include <vector>
+#include "Gff4/Template.h"
 
 extern unsigned int g_scriptVarTemplateSVI1;
 
@@ -11,8 +15,10 @@ extern unsigned int g_scriptVarTemplateSVO1;
 
 extern unsigned int g_scriptVarTemplateSVR1;
 
+__forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int v) { t.AddField(id, Gff4::FieldType(v)); }
 
-// From src/Scripting/0x00702490_ScriptVariableTable_SaveStructHasList.cpp
+
+// From src/Scripting/ScriptVariableTable.cpp
 // FUNCTION: 0x00702490
 bool ScriptVariableTable::SaveStructHasList(void* saveStruct)
 {
@@ -64,4 +70,36 @@ void __stdcall ScriptVariableTable::WriteValueField(void* volatile record, void*
         ((Gff4::BlockRef*)saveStruct)->SetStringById(0x426b, *(void**)(rec + 0xc));
         return;
     }
+}
+
+// From src/Scripting/0x007048D0_ScriptVariableTable_DefineSaveStruct.cpp
+// FUNCTION: 0x007048D0
+void ScriptVariableTable::DefineSaveStruct(void* builder, void* registry)
+{
+    Gff4::Template svi(0x31495653);
+    AddFieldInline(svi, 0x4269, 0xe);
+    AddFieldInline(svi, 0x426b, 5);
+    g_scriptVarTemplateSVI1 = ((Gff4::RootedFile*)registry)->AddTemplate(&svi);
+
+    Gff4::Template svf(0x31465653);
+    AddFieldInline(svf, 0x4269, 0xe);
+    AddFieldInline(svf, 0x426b, 8);
+    g_scriptVarTemplateSVF1 = ((Gff4::RootedFile*)registry)->AddTemplate(&svf);
+
+    Gff4::Template svs(0x31535653);
+    AddFieldInline(svs, 0x4269, 0xe);
+    AddFieldInline(svs, 0x426b, 0xe);
+    g_scriptVarTemplateSVS1 = ((Gff4::RootedFile*)registry)->AddTemplate(&svs);
+
+    Gff4::Template svo(0x314f5653);
+    AddFieldInline(svo, 0x4269, 0xe);
+    AddFieldInline(svo, 0x426b, 4);
+    g_scriptVarTemplateSVO1 = ((Gff4::RootedFile*)registry)->AddTemplate(&svo);
+
+    Gff4::Template svr(0x31525653);
+    AddFieldInline(svr, 0x4269, 0xe);
+    AddFieldInline(svr, 0x426b, 0xe);
+    g_scriptVarTemplateSVR1 = ((Gff4::RootedFile*)registry)->AddTemplate(&svr);
+
+    AddFieldInline(*(Gff4::Template*)builder, 0x4268, 0xa000ffff);
 }

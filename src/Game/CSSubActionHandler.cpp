@@ -1,4 +1,5 @@
 #include "CSSubActionHandler.h"
+#include "CDataArrays.h"
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include <windows.h>
@@ -12,7 +13,6 @@
 #include "CClientExoApp.h"
 #include "EffectsHolder.h"
 #include "SubAction.h"
-#include "CDataArrays.h"
 #include "MovementPath.h"
 #include "ArrivalPoint.h"
 #include "GameModeLoadingData.h"
@@ -27,6 +27,8 @@
 #include "SubActionPool.h"  // verified class header (tools/adopt.py)
 #include "CCPlayer.h"
 #include "CSAreaList.h"
+#include "SubAction.h"  // verified class header (tools/adopt.py)
+#include "ClampedUnitFloat.h"
 
 int __cdecl RandomSymmetric(int n);
 
@@ -141,7 +143,21 @@ void operator delete(void *p);
 inline CSubActionController::~CSubActionController() {}
 
 
-// From src/Game/0x007A2260_CSSubActionHandler_HasData.cpp
+// From src/Game/0x007A2210_CSSubActionHandler_ApproachTimedOut.cpp
+// FUNCTION: 0x007A2210
+bool __stdcall CSSubActionHandler::ApproachTimedOut(void *creature, void *data)
+{
+    CDataArrays *arrays = (CDataArrays *)data;
+    if (arrays->GetFloat(5) > 0.0f) {
+        CCCreature *c = (CCCreature *)creature;
+        if (c->UpdateApproachTimeout()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// From src/Game/CSSubActionHandler.cpp
 // FUNCTION: 0x007A2260
 bool __stdcall CSSubActionHandler::HasData(int data, int creature)
 {
@@ -487,4 +503,53 @@ CSSubActionHandler::CSSubActionHandler()
 {
     handlers = 0;
     commandSteps = 0;
+}
+
+// From src/Game/0x007A2270_CSSubActionHandler_ClampRangeFloats.cpp
+// FUNCTION: 0x007A2270
+void __stdcall CSSubActionHandler::ClampRangeFloats(void *data)
+{
+    CDataArrays *arrays = (CDataArrays *)data;
+    float local_4 = arrays->GetFloat(0);
+    float fVar1 = arrays->GetFloat(1);
+    if (local_4 < 0.0f) {
+        local_4 = 0.0f;
+        arrays->SetFloat(0, 0.0f);
+    }
+    if (fVar1 < 0.0f) {
+        fVar1 = 0.0f;
+        arrays->SetFloat(1, fVar1);
+    }
+    if (fVar1 > local_4) {
+        arrays->SetFloat(0, fVar1);
+    }
+}
+
+// From src/Game/0x007A3130_CSSubActionHandler_StoreProgress.cpp
+// FUNCTION: 0x007A3130
+void __stdcall CSSubActionHandler::StoreProgress(void *progress, void *subAction, int result)
+{
+    if (progress != 0 && subAction != 0) {
+        if (result == 0) {
+            ((ClampedUnitFloat *)progress)->SetValue(((SubAction *)subAction)->GetProgress());
+            return;
+        }
+        if (result == 1) {
+            ((ClampedUnitFloat *)progress)->SetValue(1.0f);
+            return;
+        }
+        ((ClampedUnitFloat *)progress)->SetValue(0.0f);
+    }
+}
+
+// From src/Game/0x007A3190_CSSubActionHandler_FilterMoveResult.cpp
+// FUNCTION: 0x007A3190
+int __stdcall CSSubActionHandler::FilterMoveResult(void *creature, int result)
+{
+    if (result == 0 || result == 2) {
+        if (MoveBlockedByHoldPosition(creature)) {
+            return -8;
+        }
+    }
+    return result;
 }
