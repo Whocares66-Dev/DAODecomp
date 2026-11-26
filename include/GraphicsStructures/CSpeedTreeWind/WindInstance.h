@@ -10,16 +10,9 @@
 #include "Graphics/IWindInstance.h"
 #include "ECBase/ECStaticArray.h"
 #include "FixedArray.h"
+#include "GraphicsStructures/CSpeedTreeWind.h"
 struct S1 { float a; S1():a(0.0f) {} };
 namespace GraphicsStructures {
-struct ClothParameters { int unk[16]; };
-class CSpeedTreeWind { public:
- float unk0, maxBendAngle, response, limit, unk10, unk14, gustDurationMin, gustDurationMax, gustFrequency, unk24, unk28;
- char pad2c[8]; float strength; char pad38[0x18];
- char branchOscillationX[0x10], branchOscillationY[0x10], leafRocking[0x10], leafRustling[0x10];
- ClothParameters clothParameters;
- class WindInstance;
-};
 class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance { public:
  struct Smoother { float target,value,unk8,unkc; void Advance(float,float,float); };
  struct Oscillation { float unk0; ECBase::ECStaticArray<float> values; void Fill(void*,float,float); };

@@ -1,4 +1,5 @@
-#include "../../include/GraphicsStructures/CSpeedTreeWind.h"
+#include "GraphicsStructures/CSpeedTreeWind.h"
+#include "GraphicsStructures/CSpeedTreeWind/WindInstance.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
 
@@ -151,8 +152,8 @@ void GraphicsStructures::CSpeedTreeWind::SetStrengthAndDirection(float strength,
         WindInstance** pp = i >= windInstances.count ? &ECBase::ECDynArray<WindInstance*>::s_default : &((WindInstance**)windInstances.data)[i];
         WindInstance* w = *pp;
         if (w) {
-            w->unk44 = strength; w->unk54=n.x; w->unk64=n.y; w->unk74=n.z;
-            if (all) { w->unk48=strength; w->unk58=n.x; w->unk68=n.y; w->unk78=n.z; }
+            w->v44.x = strength; w->v54.x = n.x; w->v64.x = n.y; w->v74.x = n.z;
+            if (all) { w->v44.y = strength; w->v54.y = n.x; w->v64.y = n.y; w->v74.y = n.z; }
         }
     }
 }
@@ -242,7 +243,7 @@ void GraphicsStructures::CSpeedTreeWind::Advance(float time, void* cameraDirecti
             WindInstance** slot = (i >= windInstances.count) ? (WindInstance**)&DAT_00C4C0E4 : (WindInstance**)windInstances.data + i;
             WindInstance* w = *slot;
             if (w != 0) {
-                w->Advance(time, cameraDirection, a, b);
+                w->Advance(time, (float*)cameraDirection, a, b);
             }
             ++i;
         } while (i < count);

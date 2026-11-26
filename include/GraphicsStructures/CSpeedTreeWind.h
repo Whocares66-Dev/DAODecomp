@@ -11,11 +11,7 @@ struct __declspec(align(16)) Vector3 { float x,y,z,w; __forceinline Vector3& ope
 namespace GraphicsStructures {
 class CSpeedTreeWind : public Graphics::IWindInstanceContainer {
 public:
- class WindInstance { public:
- virtual ~WindInstance() {}
- char pad4[0x40]; float unk44,unk48; char pad4C[8]; float unk54,unk58; char pad5C[8]; float unk64,unk68; char pad6C[8]; float unk74,unk78; char pad7C[0x20];
- WindInstance(CSpeedTreeWind*); void SetMatrixAndLeafAngleCounts(int,int); void Advance(float,void*,bool,bool);
- };
+ class WindInstance;
  class OscillationParameters { public: float v[4]; OscillationParameters(); __forceinline float& operator[](int i) { return v[i]; } };
  typedef Vector3 ClothDirection;
  struct Vector3;

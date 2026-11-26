@@ -140,10 +140,10 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float* cameraDirection, b
  float len=((Smoother*)&v64)->value*((Smoother*)&v64)->value+((Smoother*)&v54)->value*((Smoother*)&v54)->value+((Smoother*)&v74)->value*((Smoother*)&v74)->value;
  if (len != 0.0f) len=(float)sqrt(len);
  unk84=p1*owner->maxBendAngle*len;
- ((Oscillation*)&s14)->Fill(owner->branchOscillationX,dt,p1);
- ((Oscillation*)&unk20)->Fill(owner->branchOscillationY,dt,p1);
- ((Oscillation*)&unk2C)->Fill(owner->leafRocking,dt,p2);
- ((Oscillation*)&unk38)->Fill(owner->leafRustling,dt,p2);
+ ((Oscillation*)&s14)->Fill(&owner->branchOscillationX,dt,p1);
+ ((Oscillation*)&unk20)->Fill(&owner->branchOscillationY,dt,p1);
+ ((Oscillation*)&unk2C)->Fill(&owner->leafRocking,dt,p2);
+ ((Oscillation*)&unk38)->Fill(&owner->leafRustling,dt,p2);
  if (a) {
   float angle=-(float)atan2(((Smoother*)&v54)->value,((Smoother*)&v64)->value), s,c;
   DAO_SinCos(angle,&s,&c);
