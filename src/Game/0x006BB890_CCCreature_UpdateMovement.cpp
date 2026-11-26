@@ -5,6 +5,7 @@
 // RootMotion and MovementPath each declare a legacy Vector3 helper.
 #include "MovementPath.h"
 #include "AnimBase.h"
+#include "MovementController.h"
 struct CameraMovementState { bool flag; float value; bool IsFloatAt0x4_NotNegative(); };
 
 
@@ -19,7 +20,7 @@ struct __declspec(align(16)) MovementUpdate {
 
 };
 
-class MovementController { public: int pad0[4]; MovementPath* path; int pad1[(0xd0-0x14)/4]; unsigned int moveTargetId; int pad2[(0xf0-0xd4)/4]; int state; bool driven; bool IsMoving(); int GetPathPointCount(); bool Update(MovementUpdate*); };
+
 
 class CClientExoApp { public: void* GetCamera(); int GetObjectById(unsigned int); };
 

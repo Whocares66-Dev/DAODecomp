@@ -1,9 +1,10 @@
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
+#include "CreatureProperties.h"
 
 class CooldownManager { public: ~CooldownManager(); };
 class CreatureAbilities { public: ~CreatureAbilities(); };
-class CreatureProperties { public: ~CreatureProperties(); char pad[0x24]; };
+
 class StringMap { public: ~StringMap(); char pad[0x48]; };
 
 namespace ECBase { template<class T> struct ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }

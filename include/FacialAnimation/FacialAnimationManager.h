@@ -40,6 +40,7 @@ public:
     static void* __cdecl Allocate(unsigned int size);  // 0x0084C600
     static void* __cdecl AllocateDebug(unsigned int size);  // 0x0084C620
     static void __cdecl Free(void* p, unsigned int size);  // 0x0084C630
+    static void __fastcall DeleteAllBlueprints(StringMap<FacialAnimationBlueprint*, ECBase::ECString>::Map& blueprints);  // 0x0084DD20
     bool UpdatePlayers(double dt);  // 0x0084CAF0
     void EraseBlueprint(const ECBase::ECString& name);  // 0x0084D120
     bool LoadAnimSetFromResource(void* name, Resources* res);  // 0x0084DBA0

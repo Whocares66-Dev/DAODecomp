@@ -1,6 +1,6 @@
 #include "GUI/PrintToConsoleMessage.h"
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 extern unsigned int DAT_00C313B8;
 
@@ -22,7 +22,7 @@ public:
 
 // From src/GUI/0x00524FB0_GUI_PrintToConsoleMessage_PrintToConsoleMessage.cpp
 // FUNCTION: 0x00524FB0
-GUI::PrintToConsoleMessage::PrintToConsoleMessage(const std::wstring& text, int kind, float seconds)
+GUI::PrintToConsoleMessage::PrintToConsoleMessage(const ECBase::ECString& text, int kind, float seconds)
     : text(text)
 {
     this->kind = kind;

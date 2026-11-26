@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "Math/Vector4f.h"
+#include "CSSubActionHandler.h"
 
 
 class Combat {
@@ -24,10 +25,7 @@ public:
     void AddSubAction(int a, int b, int front, unsigned char c, int d);
 };
 
-class CSSubActionHandler {
-public:
-    static void __stdcall QueueAimFireIfSeen(CCObject *param_1, int param_2, float *param_3);
-};
+
 
 // FUNCTION: 0x007A4DD0
 void __stdcall CSSubActionHandler::QueueAimFireIfSeen(CCObject *param_1, int param_2, float *param_3)

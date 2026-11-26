@@ -3,6 +3,7 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "Physics/PhysicsManager.h"
 // out of line in the exe (0x0063D330)
 template <> void std::vector<unsigned>::resize(unsigned);
 #include "Physics/MeshShapePrototype.h"
@@ -15,24 +16,7 @@ class MaterialState;
 }
 #include "Eclipse/IGraphicsInternal.h"
 // namespace Eclipse
-namespace Physics
-{
-class PhysicsManager
-{
-  public:
-    virtual void f0();
-    virtual void f4();
-    virtual void f8();
-    virtual void fc();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void CookTriangleMesh(MeshShapePrototype *, MeshShapeData *);
-    static PhysicsManager *Get();
-};
-} // namespace Physics
+// namespace Physics
 namespace GraphicsStructures
 {
 class ObjectBlueprint;

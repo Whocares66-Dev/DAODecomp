@@ -7,11 +7,9 @@
 #include "CClientExoApp.h"
 #include "CCParty.h"
 #include "AIMaster.h"
+#include "Inventory.h"
 
-class Inventory {
-public:
-    void CraftRecipe(int recipe);
-};
+
 
 
 

@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "EclipseGame.h"
+#include "GUI/DragonAgeGUISystem.h"
 
 #define LOCSTRING_DTOR
 #include <PopupData.h>
@@ -18,12 +19,7 @@ public:
 #include "GUI/GUIScene.h"
 namespace GUI {
 
-class DragonAgeGUISystem {
-public:
- virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~DragonAgeGUISystem();
- virtual bool Initialize(void*); virtual void vf18(); virtual void Shutdown(); virtual void Update(); virtual void CacheInGameScenes(); virtual void Unload(); virtual void SetGuiVisible(); virtual int SceneIdByName(void*); virtual void ShowScene(unsigned); virtual void CloseScene(int); virtual void HideScene(int); virtual void PopAllFullScreens(); virtual void OpenScreen(); virtual void CloseScreen(); virtual void HideScreen(); virtual void CacheScene(); virtual void UncacheScene(); virtual void InvokeOnScene(int,void*,void*); virtual void DisplayStatusMessage(void*,int); virtual GUIScene* Scene(int);
- bool ShowPopup(void*);
-};
+
 class GUILogin {
 public: int pad0[0x308/4]; bool flag308, flag309;
  void HandleLoginState(int); void ShowErrorResult(int result,int a,const wchar_t* b);

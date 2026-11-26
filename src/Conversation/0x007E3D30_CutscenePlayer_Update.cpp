@@ -9,6 +9,7 @@
 #include "AtmosphereConstants.h"
 #include "Quaternion.h"
 #include "Stub.h"
+#include "SoundManager.h"
 class CProjectileManager;
 #include "EC/ChunkManager.h"
 // The scene header carries alternate declarations for these support types.
@@ -208,7 +209,7 @@ class Conversation { public: void RemoveMarkedParticipants(); };
 class CClientExoApp { public: int pad0[0x104/4]; CProjectileManager* projectileManager; int pad108[3]; GameModeController* gameModeController; int pad118[(0x158-0x118)/4]; IGUISystem* guiSystem; __forceinline GameModeController* GetGameModeController() { return gameModeController; } void* GetCamera(); CCObject* GetObjectById(unsigned); };
 extern CClientExoApp* g_clientExoApp;
 class EclipseGame { public: char pad0[0x259]; bool unk259; static EclipseGame* Get(); void SetCurrentScene(Graphics::ISceneInstance*); };
-class SoundManager { public: static SoundManager* Get(); bool SetListenerPosition(float*,float*); };
+
 class LodManager { public: char pad0[0x15c]; char updatePending; void Update(float); };
 extern LodManager g_lodManager;
 extern char g_areaChunkQueueEmpty;

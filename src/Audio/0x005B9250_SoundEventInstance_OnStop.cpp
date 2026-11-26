@@ -3,15 +3,12 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "SoundDuck.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECDynArray.h"
+#include "SoundManager.h"
 
 
 
 
-class SoundManager {
-public:
-    static SoundManager* Get();
-    bool SetCategoryPaused(const ECBase::ECString& categoryName, bool paused);
-};
+
 
 class SoundEventInstance {
 public:

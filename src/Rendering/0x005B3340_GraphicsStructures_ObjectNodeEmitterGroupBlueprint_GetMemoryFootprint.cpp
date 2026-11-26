@@ -1,9 +1,6 @@
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
 namespace GraphicsStructures {
-class ObjectNodeBlueprint {
-public:
-    virtual ~ObjectNodeBlueprint();
-    void GetMemoryFootprint(int* size, int* extra);
-};
+
 
 class ObjectNodeEmitterGroupBlueprint : public ObjectNodeBlueprint {
 public:

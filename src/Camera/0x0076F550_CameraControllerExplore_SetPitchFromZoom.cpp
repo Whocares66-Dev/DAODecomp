@@ -1,7 +1,5 @@
-class CameraRig {
-public:
-    void SetPitch(float pitch);
-};
+#include "CameraRig.h"
+
 
 class CameraControllerBase {
 public:

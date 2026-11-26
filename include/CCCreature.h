@@ -36,7 +36,7 @@ class SwitchWeaponSetNowMessage;
 class UnequipItemMessage;
 
 class AbilityMessage;
-class AnimEvent;
+struct AnimEvent;
 class CAppearance;
 class CCCreatureAppearance;
 class CastRecord;
@@ -349,6 +349,7 @@ public:
     void MoveToLocation(Math::Vector4f* point, int run, float distance, int playerIssued, int delay);  // 0x006ADF70
     MovementPath* Movement();  // 0x006A2570
     void OnAnimEventAttackImpact(void* event);  // 0x006A6230
+    bool OnHideShowNodeEvent(AnimEvent* event);  // 0x006A05C0
     void OnAnimEventDeathblowDamage(AnimEvent* event);  // 0x006A62F0
     bool OnAnimEventDeathblowDieMerge(void* animEvent);  // 0x006BFC80
     bool OnAnimEventDecapitateVFX(void* event);  // 0x006A5C10

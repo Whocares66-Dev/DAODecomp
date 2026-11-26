@@ -75,6 +75,7 @@ public:
     static void __stdcall ReadMetaStoryText(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);  // 0x006CC270
     static void __stdcall ReadMetaTimePlayed(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);  // 0x006CC040
     bool FindResumePath(ECBase::ECString* outPath);  // 0x006CC8C0
+    static ECBase::ECString __stdcall ScreenshotPath(const ECBase::ECString& character, int slot, int kind, bool checkExists);  // 0x006CB7A0
 
     bool HandleMessage_DeleteHeroMessage(const ::DeleteHeroMessage& message);  // 0x006D0900
     bool HandleMessage_DeleteSaveGameMessage(const ::DeleteSaveGameMessage& message);  // 0x006D16B0

@@ -36,6 +36,7 @@ public:
     bool ReleaseSourceRef(ResourceSource* source);  // 0x004C7A10
     bool AddSource(ECBase::ECString* name, unsigned key, void* p3, void* p4, ResourceSource** volatile out, void* p6, void* p7);  // 0x004C7EA0
     bool ReleaseSource(void* source);  // 0x004C80F0
+    bool ReleaseSource(const ECBase::ECString& source);  // 0x004C80F0
     bool FinishRimLoad(void* source, int a, int b);  // 0x004C8190
     bool ReleaseRim(void* name);  // 0x004C8330
 

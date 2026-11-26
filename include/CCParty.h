@@ -76,6 +76,7 @@ public:
     void FlipFormationSide();  // 0x0062EB50
     int ForScript_AddNonPartyFollower(unsigned int id);  // 0x006342E0
     unsigned char ForScript_GetFollowPartyLeader(unsigned int key);  // 0x00632A80
+    int ForScript_GetFollowerApproval(unsigned int key);  // 0x006341C0
     int ForScript_GetFollowerState(unsigned int id);  // 0x00632810
     int ForScript_GetFollowerSubState(unsigned int id);  // 0x006328E0
     unsigned char ForScript_IsFollowerLocked(unsigned int id);  // 0x006329B0

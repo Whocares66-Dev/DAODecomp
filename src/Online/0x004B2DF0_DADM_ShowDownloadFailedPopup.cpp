@@ -1,13 +1,7 @@
 #include "ECBase/ECString.h"
 // ECString supplies the VC2005 ECBase::ECString used by PopupData.
 #include "PopupData.h"
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    bool ShowPopup(void* popupData);
-};
-}
-
+#include "GUI/DragonAgeGUISystem.h"
 class CClientExoApp {
 public:
     int pad0[0x158 / 4];

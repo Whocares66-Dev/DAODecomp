@@ -56,7 +56,9 @@ class GFxLoadQueueEntry : public GNewOverrideBase
         LTF_None = 0,
         LTF_UnloadFlag = 0x01,
         LTF_LevelFlag = 0x02,
-        LTF_VarsFlag = 0x04
+        LTF_VarsFlag = 0x04,
+        LTF_XMLFlag = 0x08,
+        LTF_CSSFlag = 0x10
     };
     enum LoadType
     {
@@ -82,7 +84,13 @@ class GFxLoadQueueEntry : public GNewOverrideBase
 
     GASValue MovieClipLoaderHolder;
     GASValue LoadVarsHolder;
+    GASValue XMLHolder;
+    GPtr<GRefCountBaseImpl> pXMLFileLoader;
+    GASValue CSSHolder;
+    GPtr<GRefCountBaseImpl> pCSSFileLoader;
     bool Canceled;
+
+    ~GFxLoadQueueEntry(); // 0x0094F6F0
 
     void PConstruct(LoadType typeArg, GFxCharacterHandle* charArg, SInt levelArg, const GFxString &urlArg, LoadMethod methodArg, bool queitOpenArg)
     {
@@ -146,6 +154,16 @@ class GFxLoadQueueEntry : public GNewOverrideBase
     void CancelByLevel(SInt levelArg)
     {
         if (Level != -1 && Level == levelArg)
+        Canceled = true;
+    }
+    void CancelByXML(GASObject* pxmlObj)
+    {
+        if (!XMLHolder.IsUndefined() && pxmlObj == XMLHolder.ToObject())
+        Canceled = true;
+    }
+    void CancelByCSS(GASObject* pcssObj)
+    {
+        if (!CSSHolder.IsUndefined() && pcssObj == CSSHolder.ToObject())
         Canceled = true;
     }
 };
@@ -238,6 +256,30 @@ class GFxLoadQueueEntryMT_LoadVars : public GFxLoadQueueEntryMT
     public:
     GFxLoadQueueEntryMT_LoadVars(GFxLoadQueueEntry* pqueueEntry, GFxMovieRoot* pmovieRoot);
     ~GFxLoadQueueEntryMT_LoadVars();
+
+    bool LoadFinished();
+};
+
+class GFxLoadQueueEntryMT_LoadXML : public GFxLoadQueueEntryMT
+{
+    GPtr<GRefCountBaseImpl> pTask;
+    GPtr<GFxLoadStates> pLoadStates;
+
+    public:
+    GFxLoadQueueEntryMT_LoadXML(GFxLoadQueueEntry* pqueueEntry, GFxMovieRoot* pmovieRoot);
+    ~GFxLoadQueueEntryMT_LoadXML();
+
+    bool LoadFinished();
+};
+
+class GFxLoadQueueEntryMT_LoadCSS : public GFxLoadQueueEntryMT
+{
+    GPtr<GRefCountBaseImpl> pTask;
+    GPtr<GFxLoadStates> pLoadStates;
+
+    public:
+    GFxLoadQueueEntryMT_LoadCSS(GFxLoadQueueEntry* pqueueEntry, GFxMovieRoot* pmovieRoot);
+    ~GFxLoadQueueEntryMT_LoadCSS();
 
     bool LoadFinished();
 };

@@ -1,17 +1,7 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-
-}
-
+#include "Physics/PhysicsManager.h"
 namespace Physics {
-class PhysicsManager {
-public:
-    static PhysicsManager* Get();
-    virtual void vf0();
-    virtual void vf4();
-    virtual void Lock(int a);
-    virtual void Unlock();
-};
+
 
 class PhysicsScene {
 public:

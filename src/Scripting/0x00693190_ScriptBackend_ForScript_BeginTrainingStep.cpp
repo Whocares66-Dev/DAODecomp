@@ -1,10 +1,4 @@
-namespace GUI {
-    class DragonAgeGUISystem {
-    public:
-        void SetAllGuiHighlights(bool on);
-    };
-}
-
+#include "GUI/DragonAgeGUISystem.h"
 struct CClientExoApp {
     int pad0[0x158 / 4];
     GUI::DragonAgeGUISystem* guiSystem;

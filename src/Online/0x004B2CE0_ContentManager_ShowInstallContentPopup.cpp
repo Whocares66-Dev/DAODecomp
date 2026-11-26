@@ -1,13 +1,7 @@
 // ECString supplies the VC8 standard wide-string definition.
 #include "ECBase/ECString.h"
 #include "PopupData.h"
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    bool ShowPopup(void* popupData);
-};
-}
-
+#include "GUI/DragonAgeGUISystem.h"
 class CClientExoApp {
 public:
     char pad0[0x158];

@@ -1,17 +1,11 @@
 #include <windows.h>
+#include "GUI/DragonAgeGUISystem.h"
 // ECString uses the VC8 basic_string specialization. PopupData uses the
 // shared out-of-line wstring declaration for the same ABI.
 #define wstring vc8_wstring
 #include "ECBase/ECString.h"
 #undef wstring
 #include "PopupData.h"
-
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    bool ShowPopup(void* popupData);
-};
-}
 
 class SaveGame {
 public:

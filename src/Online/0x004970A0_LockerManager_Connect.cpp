@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ECBase/ECString.h>
+#include "GUI/DragonAgeGUISystem.h"
 #define LOCSTRING_DTOR
 #include <PopupData.h>
 #pragma inline_depth(0)
@@ -23,13 +24,6 @@ public:
     wchar_t buf[N / 2];
     CA2WEX(const char* s);
     __forceinline ~CA2WEX() { if (psz != buf) free(psz); }
-};
-}
-
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    bool ShowPopup(void* popupData);
 };
 }
 

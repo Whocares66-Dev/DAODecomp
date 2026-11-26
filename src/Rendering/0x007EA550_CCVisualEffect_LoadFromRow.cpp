@@ -4,13 +4,14 @@
 #include "TwoDimArrayCache.h"
 #include "VisualEffectCache.h"
 #include "Math/VectorUA4f.h"
+#include "SoundEventInstance.h"
 namespace ECBase { template<class T> class ECStaticArray { public: T* data; unsigned count; static T s_default; T& operator[](unsigned i) { if (i>=count) return s_default; return data[i]; } }; }
 extern ECBase::ECString g_emptyWString;
 template<> __forceinline ECBase::ECString& ECBase::ECStaticArray<ECBase::ECString>::operator[](unsigned i) { if (i>=count) return g_emptyWString; return data[i]; }
 
 struct Entry { char pad0[13]; bool unkD, unkE; char padF[0x2c-0xf]; ECBase::ECString color; char pad48[0xb4-0x48]; ECBase::ECStaticArray<ECBase::ECString> names; ECBase::ECStaticArray<float> sizes; };
 extern VisualEffectCache g_visualEffectCache;
-class SoundEventInstance { public: ~SoundEventInstance(); };
+
 #include "Stub.h"
 namespace SmartData { class Attribute { public: int Get(); }; }
 

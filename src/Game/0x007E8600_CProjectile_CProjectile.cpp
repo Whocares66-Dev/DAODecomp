@@ -1,23 +1,17 @@
 // Candidate for 0x007E8600 CProjectile::~CProjectile.
 
 // AttackRecordList's legacy string declaration is not used by this destructor.
+#include "SoundEventInstance.h"
 #define wstring AttackRecordWString
 #include "AttackRecordList.h"  // verified class header (tools/adopt.py)
 #undef wstring
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-struct SoundEventInstance {
-    ~SoundEventInstance();
-};
+
 
 struct ProjectileEvent {
     virtual void Release(int how);
 };
 
-namespace ECBase {
-template<class T> struct ECDynArray {
-    void DeleteAllVirtual(unsigned char freeStorage);
-};
-}
 struct unk_ptr;
 
 

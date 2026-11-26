@@ -251,7 +251,7 @@ public:
     void RegisterHandler_ToggleTacticalCameraMessage();  // 0x0070DFD0
     void ResetAbilityTargeting();  // 0x0070AB60
     static void __stdcall SetDragSelectHighlight(ECBase::ECDynArray<unsigned int>* param_1, unsigned char param_2);  // 0x0070C900
-    static void __stdcall SetHoverObject(int param_1);  // 0x0070C040
+    void SetHoverObject(int param_1);  // 0x0070C040
     void TeleportPlayerToCursor();  // 0x0070D490
     void UpdateAim();  // 0x00710F80
     void UpdateCursor();  // 0x0070F270

@@ -1,12 +1,9 @@
 #include "AnimBase.h"
+#include "CutscenePlayer.h"
 class CClientExoApp;
 extern CClientExoApp* g_clientExoApp;
 
-class CutscenePlayer {
-public:
-    char pad0[0x11b];
-    unsigned char animSoundEvents;
-};
+
 
 class AnimModelPlayer {
 public:

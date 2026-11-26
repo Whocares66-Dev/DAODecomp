@@ -2,6 +2,7 @@
 #include <windows.h>
 #include "HttpManager.h"  // verified class header (tools/adopt.py)
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#include "ContentManager.h"
 
 void operator delete(void* p);
 
@@ -37,14 +38,7 @@ public:
     void ReleaseAllOfferSources();
 };
 
-class ContentManager {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual ~ContentManager();
-};
+
 
 class Blob {
 public:

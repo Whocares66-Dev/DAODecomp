@@ -4,18 +4,9 @@
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "TexManager/TextureManager.h"
 
 
-namespace Multithreading {
-}
-
-namespace TexManager {
-class TextureManager {
-public:
-    static TextureManager* Get();
-    Multithreading::SynchSafePointer<int> Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
-};
-}
 
 __declspec(noinline) void* __fastcall GetResourceTarget(const ResourceHandle* handle)
 {

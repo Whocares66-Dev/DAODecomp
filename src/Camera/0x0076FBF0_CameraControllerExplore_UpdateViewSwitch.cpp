@@ -1,8 +1,5 @@
-class CameraRig {
-public:
-    int pad0[8];
-    float measuredPitch;
-};
+#include "CameraRig.h"
+
 
 class CameraControllerBase {
 public:

@@ -1,12 +1,11 @@
 // Candidate for 0x0068FE40 GameModeDialog::Enter. Check: python tools/daocheck.py <this file>
 
 #include "Conversation.h"
+#include "CameraRig.h"
+#include "CutscenePlayer.h"
 
 
-class CutscenePlayer {
-public:
-    ~CutscenePlayer();
-};
+
 
 class CCParty {
 public:
@@ -26,13 +25,7 @@ public:
     void SetPaused(int paused, bool flag);
 };
 
-class CameraRig {
-public:
-    void SetCollisionMode(int mode, bool clearPullIn);
-};
 
-namespace ECMemory {
-}
 
 namespace GameModes {
     void ClearType2EffectVisualsInArea();

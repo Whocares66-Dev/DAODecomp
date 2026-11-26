@@ -1,6 +1,7 @@
 // Candidate for 0x0052DE10 GraphicsStructures::SpeedTreeModel::DrawLeafInstance.
 
 // The geometry headers use namespaces for the nested SDK and model types.
+#include "Graphics/GraphicsDriver.h"
 #define CSpeedTreeRT SpeedTreeGeometryTypes
 #include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"  // verified class header (tools/adopt.py)
@@ -12,49 +13,7 @@ namespace Graphics {
 class GraphicsDriver;
 GraphicsDriver* __cdecl GetCurrentDriver();
 
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver();
-    virtual void ToggleFullscreen();
-    virtual void SetDisplayMode();
-    virtual void CreateSwapChain();
-    virtual void CreateDefaultSwapChain();
-    virtual void DestroySwapChain();
-    virtual void GetDisplaySettings();
-    virtual void vfunction7();
-    virtual void vfunction8();
-    virtual void vfunction9();
-    virtual void Present();
-    virtual void Clear();
-    virtual void SetClearColor();
-    virtual void SetClearDepth();
-    virtual void SetClearStencil();
-    virtual void CreateViewport();
-    virtual void DestroyViewport();
-    virtual void SetScissorRect();
-    virtual void BeginScene();
-    virtual void EndScene();
-    virtual void IsInScene();
-    virtual void CreateVertexStream();
-    virtual void CreateIndexStream();
-    virtual void DestroyStream();
-    virtual void CreateIndexedBatch();
-    virtual void CreateBatch();
-    virtual void CreateBatchWithPrimitive();
-    virtual void DestroyBatch();
-    virtual void DrawBatch();
-    virtual void DrawBatchRange();
-    virtual void DrawBatchIndexedRange();
-    virtual void CreateEffectFromMemory();
-    virtual void CreatePixelShaderFromSource();
-    virtual void CreatePixelShaderFromBytecode();
-    virtual void CreateVertexShaderFromSource();
-    virtual void CreateVertexShaderFromBytecode();
-    virtual void DestroyShader();
-    virtual void SetPixelShader();
-    virtual void SetVertexShader();
-    virtual void SetRenderState(int state, unsigned int value);
-};
+
 
 class MaterialObjectInstance {
 public:

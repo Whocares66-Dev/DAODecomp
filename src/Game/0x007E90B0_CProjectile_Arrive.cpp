@@ -2,9 +2,8 @@
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 #include "ProjectileCache.h"  // verified class header (tools/adopt.py)
 #include "CClientExoApp.h"
-struct SoundEventInstance {
-    void Stop(unsigned char immediate);
-};
+#include "SoundEventInstance.h"
+
 
 
 

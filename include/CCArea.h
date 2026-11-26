@@ -163,6 +163,8 @@ public:
     bool IsSegmentClearExceptMover(void* from, void* to, void* controller, bool excludeCreatures);  // 0x0067CFA0
     unsigned char LineOfSight(void* from, void* to, Math::Vector4f* out, int ignoreId, int flags);  // 0x0067C3F0
     bool LineOfSightRaised(float* from, float* to, int mask, float fromRaise, float toRaise, unsigned int flags);  // 0x0067C610
+    bool LoadLayout(void* are_gff);  // 0x0067F290
+    void LoadLevelPhysics(Resources* resource);  // 0x0067D850
     unsigned char LoadPathfindExport(Resources* resource);  // 0x0067D6F0
     void LoadStaticPhysicsFile(void* position);  // 0x0067B210
     static unsigned int __stdcall ObjectPassesSearchFilter(CCObject* candidate, unsigned int type_mask, ECBase::ECString* tag, int group, CCObject* source, int hostility, int living, int perceived);  // 0x0067FEC0
@@ -218,7 +220,9 @@ public:
     unsigned char reverbStack[0xC];  // +0x12C (an ECStack<int>, type not declared yet)
     unsigned char unk138[0x48];
     ECBase::ECString tag;  // +0x180
-    unsigned char unk19C[0x24];
+    int unk19C;
+    ECBase::ECString layoutName;  // +0x1A0 (CCArea::LoadLayout 0x0067F290)
+    int unk1BC;
     ECBase::ECDynArray<unsigned int> triggerAndAreaOfEffectIds;  // +0x1C0 (structs.csv): GetAreasOfEffectAffecting 0x0073EFE0 walks +0x1C4..+0x1C8, CCTrigger::SetLocation pushes at 0x0079B710
     // the creature pools by template name: AddPooledObject 0x00687360 calls hash_map<std::wstring,?>::count 0x005066E0,
     // StringMap<?>::Insert 0x005CB460 and FindOrDefault 0x00680000 on this+0x1D0 and appends to the 0x10-byte

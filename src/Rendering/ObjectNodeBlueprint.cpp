@@ -7,6 +7,31 @@
 #include "Math/Matrix4x4f.h" // verified class header (tools/adopt.py)
 #include "Quaternion.h"
 
+namespace GraphicsStructures {
+
+class DrawBatchStandIn {
+public:
+    virtual ~DrawBatchStandIn();
+    virtual void vf4();
+    virtual void vf8();
+    virtual void vfC();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38(void* collector);
+};
+
+
+
+}
+
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // From src/Rendering/0x005B0590_GraphicsStructures_ObjectNodeUsePointBlueprint_GetMemoryFootprint.cpp
@@ -124,5 +149,14 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(
     for (unsigned i = 0; i < n; i++) {
         (*(ObjectNodeBlueprint**)children.GetOrDefault(i))
             ->ComputeBindMatrices((const float*)&local_80, (const float*)&local_70);
+    }
+}
+
+// From src/Rendering/0x00571520_GraphicsStructures_ObjectNodeBlueprint_CollectResourceFootprint.cpp
+// FUNCTION: 0x00571520
+void GraphicsStructures::ObjectNodeBlueprint::CollectResourceFootprint(void* collector)
+{
+    if (drawBatch) {
+        ((DrawBatchStandIn*)drawBatch)->vf38(collector);
     }
 }

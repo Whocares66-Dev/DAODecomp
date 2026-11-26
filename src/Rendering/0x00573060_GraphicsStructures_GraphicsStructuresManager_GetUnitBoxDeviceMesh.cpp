@@ -1,3 +1,4 @@
+#include "GraphicsStructures/GraphicsStructuresManager.h"
 namespace GraphicsStructures {
 __declspec(align(16)) struct Vec3 {
     float x, y, z, w;
@@ -5,12 +6,7 @@ __declspec(align(16)) struct Vec3 {
 
 void* __cdecl CreateBoxDeviceMesh(Vec3* corner0, Vec3* corner1);
 
-class GraphicsStructuresManager {
-public:
-    int pad0[0xac / 4];
-    void* unitBoxDeviceMesh;
-    void* GetUnitBoxDeviceMesh();
-};
+
 }
 
 // FUNCTION: 0x00573060

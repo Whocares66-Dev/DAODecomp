@@ -3,6 +3,7 @@
 
 #include "Stub.h"
 #include "CClientExoApp.h"
+#include "CreatureAbilities.h"
 
 
 
@@ -21,11 +22,7 @@ public:
     bool ForScript_CanUseItem(void* item);
 };
 
-class CreatureAbilities {
-public:
-    void* GetInstanceList(unsigned int abilityType);
-    bool CanUseItem(int abilityId, void* creature, void* tag);
-};
+
 
 // FUNCTION: 0x0062AA80
 bool CreatureAbilities::CanUseItem(int abilityId, void* creature, void* tag)

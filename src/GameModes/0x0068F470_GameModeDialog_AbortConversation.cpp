@@ -2,7 +2,8 @@
 #include <windows.h>
 #include "CCObject.h"
 #include "EclipseGame.h"
-class CutscenePlayer { public: ~CutscenePlayer(); };
+#include "CutscenePlayer.h"
+
 
 class CClientExoApp { public: CCObject* GetCreatureById(unsigned); };
 extern CClientExoApp* g_clientExoApp;

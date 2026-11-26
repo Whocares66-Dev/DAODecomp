@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "AIMaster.h"
+#include "GUI/GUICharGen.h"
 class CDataArrays {
 public:
     void SetObject(int index, int value);
@@ -40,13 +41,7 @@ public:
     void LoadHeadPreset(float preset, bool refresh, bool queue);
 };
 
-class GUICharGen {
-public:
-    char pad0[0x110];
-    GUIPaperdoll* paperdoll110;
-    void RebuildPaperCreature(int flag);
-    bool HandleMessage_CharGenSelectGenderMessage(int* msg);
-};
+
 
 }
 

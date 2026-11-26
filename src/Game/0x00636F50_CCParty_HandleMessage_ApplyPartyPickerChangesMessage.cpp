@@ -1,5 +1,6 @@
 #include <hash_map>
 #include "AIMaster.h"
+#include "CScriptEvent.h"
 // Candidate for 0x00636F50 CCParty::HandleMessage_ApplyPartyPickerChangesMessage.
 
 namespace SmartData {
@@ -14,14 +15,7 @@ public:
 
 #include "CDataArrays.h"
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;
-    unsigned int creator;
-    int pad28[(0x50-0x28)/4];
 
-};
 
 class CCModule {
 public:

@@ -1,18 +1,12 @@
 // Candidate for 0x004B0660 ContentManager::Refresh.
 
+#include "ContentManager.h"
 class OnlineFeatures {
 public:
     void RequestWalletBalance();
 };
 
-class ContentManager {
-public:
-    int pad0[0xdc / 4];
-    void UpdateInstalledContentList();
-    void UpdateOfferList();
-    void RefreshPurchaseOffer();
-    void Refresh(char refresh_wallet, char refresh_content);
-};
+
 
 // FUNCTION: 0x004B0660
 void ContentManager::Refresh(char refresh_wallet, char refresh_content)

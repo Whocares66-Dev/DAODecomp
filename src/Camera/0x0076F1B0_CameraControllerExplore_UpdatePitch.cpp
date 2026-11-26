@@ -1,12 +1,7 @@
 #include <math.h>
+#include "CameraRig.h"
 
-class CameraRig {
-public:
-    char pad0[8];
-    float pitchMax;
-    float pitchMin;
-    void SetPitch(float pitch);
-};
+
 
 class CameraControllerBase {
 public:

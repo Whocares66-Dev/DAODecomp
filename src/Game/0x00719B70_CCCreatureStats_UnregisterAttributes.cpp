@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"
 #include <windows.h>
+#include "CreatureAbilities.h"
 
 
 // Virtual slots of the member table's vftable (slot 4 = RemoveMember, slot 6 = GetMemberId).
@@ -17,10 +18,7 @@ public:
     virtual unsigned int GetMemberId(ECBase::ECString* name);
 };
 
-class CreatureAbilities {
-public:
-    ~CreatureAbilities();
-};
+
 
 class CreatureProperties {
 public:

@@ -1,19 +1,6 @@
 #include "Physics/PhysicsScene.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-
-}
-
-namespace Physics {
-class PhysicsManager {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual bool Lock(bool wait);
-    static PhysicsManager* Get();
-};
-
-}
+#include "Physics/PhysicsManager.h"
 
 // FUNCTION: 0x00819900
 namespace Physics {

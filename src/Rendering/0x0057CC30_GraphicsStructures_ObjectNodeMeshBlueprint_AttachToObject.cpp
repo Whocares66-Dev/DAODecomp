@@ -1,9 +1,7 @@
 #include "Renderer/LightStatePool.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/GraphicsStructuresManager.h"
 namespace GraphicsStructures {
-class GraphicsStructuresManager {
-public:
-    static void* Get();
-};
+
 
 class ObjectNodeMeshBlueprint {
 public:

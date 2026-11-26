@@ -1,11 +1,9 @@
+#include "GUI/ScaleformManager.h"
 namespace GuiCommands {
 void __cdecl RegisterDragonAgeCommands(void* commandTable);
 }
 
-struct ScaleformManager {
-    int pad0[0x2a];
-    int commands;
-};
+
 
 namespace GUI {
 class GUISystem {

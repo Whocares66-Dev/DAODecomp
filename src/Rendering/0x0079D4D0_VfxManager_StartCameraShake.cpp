@@ -1,7 +1,5 @@
-class CameraRig {
-public:
-    bool StartShake(float frequencyX, float frequencyY, float amplitudeX, float amplitudeY, float seconds);
-};
+#include "CameraRig.h"
+
 
 #include "CClientExoApp.h"
 

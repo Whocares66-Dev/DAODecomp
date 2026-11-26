@@ -90,7 +90,9 @@ public:
     void UpdateAreaList();  // 0x005FE200
     void WriteToSave();  // 0x005FEC00
     // data members at their structs.csv offsets; the bytes between stay unkNNN until a function proves them
-    unsigned char unkCC[0xAC];
+    unsigned char unkCC[0xA8];
+    bool unk174;  // +0x174 (CCArea::LoadLayout 0x0067F290)
+    unsigned char unk175[0x3];
     std::set<int> disabledEvents;  // +0x178
     unsigned char unk184[0x10];
     unsigned char flag194;  // +0x194

@@ -2,6 +2,7 @@
 
 #include "SmartData/Attribute.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "TlkString.h"
 namespace Graphics { class ISceneInstance; }
 void* operator new(unsigned int size);
 void operator delete(void* p);
@@ -10,7 +11,7 @@ void operator delete(void* p);
 #include <LocString.h>
 #include <CGameObject.h>
 
-class TlkString : public LocString {};
+
 class AnimBase;
 class LookAt {
 public:

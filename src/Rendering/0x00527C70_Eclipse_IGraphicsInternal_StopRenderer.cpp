@@ -1,6 +1,7 @@
 // Candidate for 0x00527C70 Eclipse::IGraphicsInternal::StopRenderer.
 
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "TexManager/TextureManager.h"
 #define NOMINMAX
 #define _interlockedbittestandset windows_bittestandset
 #define _interlockedbittestandreset windows_bittestandreset
@@ -59,8 +60,6 @@ namespace GraphicsStructures {
         virtual void s25(); virtual void s26();
     };
 }
-
-namespace TexManager { class TextureManager { public: static void DestroyInstance(); }; }
 
 namespace Eclipse {
 class SlotObj { public: virtual void slot0(int); };

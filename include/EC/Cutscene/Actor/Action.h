@@ -88,6 +88,7 @@ public:
     LookAt* GetLookAt();
     void GetModelPlacement(float*, float*, float*, unsigned int);
     void RealignOrientation(float);
+    void AddExtendedGad(float time, float* position, float* orientation, unsigned char flag);  // 0x007D81E0
     class Action {
     public:
         Action(Gff4::StructReader* reader, Actor* actor);

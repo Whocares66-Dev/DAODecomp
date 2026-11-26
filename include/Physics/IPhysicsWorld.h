@@ -15,7 +15,7 @@ public:
     virtual void ReleaseScene(IPhysicsScene* scene) = 0;
     virtual void UpdateDebugLines(void* scene) = 0;
     virtual void AddImpulseToAllActors(unsigned int index, float* a, float* b) = 0;
-    virtual void AddRadialImpulse() = 0;
+    virtual void AddRadialImpulse(unsigned int index, const float* position, float magnitude, float radius) = 0;
     IPhysicsWorld* DeletingDestructor(unsigned char flags);
 };
 }

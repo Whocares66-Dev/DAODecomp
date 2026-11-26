@@ -1,13 +1,5 @@
 #include "Multithreading/SynchSafePointer.h"
-namespace Multithreading {
-}
-
-namespace TexManager {
-struct TextureManager {
-    Multithreading::SynchSafePointer<void> Load(void* name, int flags, unsigned char allowAsync);
-    static TextureManager* __cdecl Get();
-};
-}
+#include "TexManager/TextureManager.h"
 
 namespace Graphics {
 struct MaterialObject {

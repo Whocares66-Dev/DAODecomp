@@ -1,6 +1,7 @@
 // Candidate for 0x00717FA0 GameModeGUI::Update.
 
 #include "CCParty.h"
+#include "GUI/GUICharGen.h"
 
 
 class LodManager {
@@ -17,12 +18,7 @@ public:
     void UpdatePaperdoll(float dt);
 };
 
-class GUICharGen {
-public:
-    char pad0[0xbc];
-    bool shown;
-    void UpdatePaperdoll(float dt);
-};
+
 }
 
 class GUISystem {

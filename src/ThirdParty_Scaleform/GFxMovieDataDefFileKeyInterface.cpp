@@ -1,4 +1,4 @@
-#include "../../include/GFxMovieDataDefFileKeyInterface.h"
+#include "GFxMovieDataDefFileKeyInterface.h"
 
 struct Holder {
     char pad0[0x10];
@@ -8,6 +8,7 @@ struct Holder {
 unsigned __stdcall FUN_0090F0D0(const char* a, unsigned b, unsigned c);
 
 // From src/ThirdParty_Scaleform/0x00917A10_FUN_00917A10.cpp
+
 // FUNCTION: 0x00917A10
 const char* GFxMovieDataDefFileKeyInterface::GetFileURL(GFxResourceKey::KeyHandle hdata) const
 {
@@ -35,3 +36,6 @@ bool GFxMovieDataDefFileKeyInterface::KeyEquals(GFxResourceKey::KeyHandle hdata,
 
 GFxMovieDataDefFileKeyInterface g_GFxMovieDataDefFileKeyInterface;
 
+// From src/ThirdParty_Scaleform/0x0097AD60_FUN_0097AD60.cpp
+// FUNCTION: 0x0097AD60
+GFxResourceKey::KeyType GFxMovieDataDefFileKeyInterface::GetKeyType(GFxResourceKey::KeyHandle) const { return GFxResourceKey::Key_File; }

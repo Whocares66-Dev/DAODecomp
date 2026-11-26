@@ -1,5 +1,6 @@
 #include <Multithreading/ScopedLock.h>
 #include <Physics/IPhysicsScene.h>
+#include "Physics/PhysicsManager.h"
 namespace Physics {
 class Contact {
 public:
@@ -10,14 +11,7 @@ public:
     static Contact s_empty;
 };
 
-class PhysicsManager {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual bool Lock(bool wait);
-    virtual void Unlock();
-    static PhysicsManager* Get();
-};
+
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();

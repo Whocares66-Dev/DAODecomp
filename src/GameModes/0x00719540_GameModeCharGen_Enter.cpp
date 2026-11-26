@@ -4,6 +4,7 @@
 // Declare the out-of-line wide-string constructor omitted by InputModes.h.
 #include <windows.h>
 #include "InputModes.h"  // verified class header (tools/adopt.py)
+#include "CameraRig.h"
 
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
 // taking them by const reference (AGENTS.md's string rules).
@@ -44,10 +45,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CameraRig {
-public:
-    void SetCollisionMode(int mode, bool clearPullIn);
-};
+
 
 
 

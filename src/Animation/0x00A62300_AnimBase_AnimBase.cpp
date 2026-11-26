@@ -4,6 +4,7 @@
 #include "RootMotion.h"  // verified class header (tools/adopt.py)
 
 #include <AnimWeightRequests.h>
+#include "SoundEventInstance.h"
 
 namespace std {
     template<> basic_string<wchar_t>::~basic_string();
@@ -39,10 +40,7 @@ public:
     ~WStringMap();
 };
 
-class SoundEventInstance {
-public:
-    ~SoundEventInstance();
-};
+
 
 class SoundEmitter {
 public:

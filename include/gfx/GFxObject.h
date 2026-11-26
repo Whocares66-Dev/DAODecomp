@@ -184,10 +184,10 @@ class GASObjectInterface
         VisitMember_DontEnum = 0x04
     };
 
-    virtual bool SetMember(GASEnvironment* penv, const GASValue& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags());
     virtual bool SetMember(GASEnvironment* penv, const GASString& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags()) = 0;
-    virtual bool GetMember(GASEnvironment* penv, const GASValue& name, GASValue* val);
+    virtual bool SetMember(GASEnvironment* penv, const GASValue& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags());
     virtual bool GetMember(GASEnvironment* penv, const GASString& name, GASValue* val) = 0;
+    virtual bool GetMember(GASEnvironment* penv, const GASValue& name, GASValue* val);
     virtual bool FindMember(GASStringContext *psc, const GASString& name, GASMember* pmember) = 0;
     virtual bool DeleteMember(GASStringContext *psc, const GASString& name) = 0;
     virtual bool SetMemberFlags(GASStringContext *psc, const GASString& name, const UByte flags) = 0;

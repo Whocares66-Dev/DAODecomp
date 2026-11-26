@@ -1,5 +1,6 @@
 // Candidate for 0x007A4F90 CSSubActionHandler::SetWeaponState.
 
+#include "CSSubActionHandler.h"
 namespace NameRegistry {
 class Entry40 {
 public:
@@ -37,10 +38,7 @@ public:
     void SetCombatTrees(int v);
 };
 
-class CSSubActionHandler {
-public:
-    static void __stdcall SetWeaponState(void *creature, int mode, unsigned char overlay);
-};
+
 
 // FUNCTION: 0x007A4F90
 void __stdcall CSSubActionHandler::SetWeaponState(void *creatureP, int mode, unsigned char overlay)

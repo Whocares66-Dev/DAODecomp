@@ -53,7 +53,8 @@ class GASValue
         PROPERTY,
 
         UNSET,
-        FUNCTION_11
+        FUNCTION_11,
+        RESOLVEHANDLER
     };
 
     struct TypeDesc
@@ -296,6 +297,8 @@ class GASFnCall : public GFxLogBase<GASFnCall>
     bool IsVerboseAction() const;
     bool IsVerboseActionErrors() const;
 
+    bool CheckThisPtr(UInt type) const;
+    void ThisPtrError(const char* className, const char* psrcfile, int line) const;
     bool CheckThisPtr
     (UInt type, const char* className, const char* psrcfile, int line) const;
 };
@@ -303,14 +306,16 @@ class GASFnCall : public GFxLogBase<GASFnCall>
 #ifdef GFC_BUILD_DEBUG
 #define CHECK_THIS_PTR(fn,classname,classnamestr)\
 do {\
-    if (!fn.CheckThisPtr(GASObjectInterface::Object_##classname, classnamestr, __FILE__, __LINE__)) \
-    return; \
+    if (!fn.CheckThisPtr(GASObjectInterface::Object_##classname)) {\
+    fn.ThisPtrError(classnamestr, __FILE__, __LINE__); \
+    return; }\
 } while(0)
 #else
 #define CHECK_THIS_PTR(fn,classname,classnamestr)\
 do {\
-    if (!fn.CheckThisPtr(GASObjectInterface::Object_##classname, classnamestr, NULL, 0)) \
-    return; \
+    if (!fn.CheckThisPtr(GASObjectInterface::Object_##classname)) {\
+    fn.ThisPtrError(classnamestr, NULL, 0); \
+    return; }\
 } while(0)
 #endif
 

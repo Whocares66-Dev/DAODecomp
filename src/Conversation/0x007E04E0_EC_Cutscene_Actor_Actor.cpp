@@ -7,6 +7,7 @@
 #include "AnimBase.h"
 #include "AnimWeightRequests.h"
 #include "CClientExoApp.h"
+#include "CutscenePlayer.h"
 namespace ClipDeclarations {
 #include "EC/Cutscene/Actor/ClipRecord.h"
 }
@@ -75,14 +76,7 @@ public:
 namespace EC { namespace Cutscene { class Actor; } }
 using EC::Cutscene::Actor;
 
-class CutscenePlayer {
-public:
-    char pad0[0x1c];
-    Graphics::ISceneInstance* scene;
-    char pad1[0x140 - 0x20];
-    char blendtree[0x1d8 - 0x140];
-    Actor* cameraActor;
-};
+
 
 class CCCreature {
 public:

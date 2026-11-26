@@ -1,5 +1,6 @@
 #include "ScriptVariableTable.h"
 #include "CResGFF.h"
+#include "EC/ChunkManager.h"
 #define _interlockedbittestandset intrinsic_bittestandset
 #define _interlockedbittestandreset intrinsic_bittestandreset
 #include <intrin.h>
@@ -111,7 +112,7 @@ struct unk_20byte { int unk0[5]; }; struct unk_8byte { int unk0[2]; };
 
 
 #pragma pack(push,4)
-template<class K,class V> class Map : public AreaContainers::_Tree<K> { public: int unkC, unk10; Map() : unk10(0) {} };
+
 template<> class Map<unsigned __int64,std::vector<unsigned int> > { public: int unk0[9]; Map(std::vector<unsigned int>); ~Map(); };
 #pragma pack(pop)
 
@@ -233,7 +234,6 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
 void* __cdecl operator new(unsigned);
 void __cdecl operator delete(void*);
 namespace AreaSupport { class EclipseGame : public ::EclipseGame { public: Graphics::ISceneInstance* CreateScene(bool,bool); }; }
-namespace EC { class ChunkManager { public: ChunkManager(); int unk0[0x590/4]; }; }
 namespace AreaSupport { class EffectList : public ::EffectList { public: EffectList(); }; }
 class CGameObjectArray { public: unsigned AddObject(unsigned,CGameObject*); };
 struct AreaClientLayout { int unk0[0xcc/4]; CGameObjectArray* objects; };

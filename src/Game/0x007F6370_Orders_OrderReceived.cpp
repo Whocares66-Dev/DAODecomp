@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 namespace SmartData {
 class Attribute {
 public:
@@ -8,28 +9,6 @@ public:
 
 #include "CDataArrays.h"
 
-
-namespace std {
-class wstring {
-public:
-    wstring();
-    void operator=(const wstring& other);
-    int pad[7];
-};
-}
-
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    virtual ~CScriptEvent();
-    static void InitStaticOnce();
-    int type;
-    unsigned creator;
-    unsigned target;
-    std::wstring ownScript;
-    void* resourceNames;
-    void* attachedPointers;
-};
 
 class CCObject {
 public:

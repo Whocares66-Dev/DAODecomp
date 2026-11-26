@@ -1,8 +1,23 @@
 #include "gfx/GRefCount.h"
-#include "../../include/GFxConstShapeCharacterDef.h"
+#include "GFxConstShapeCharacterDef.h"
+#include "GFxConstShapeCharacterDef.h"  // verified class header (tools/adopt.py)
+#include <windows.h>
+#include "GFxResource.h"
+
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+
+// The standalone resource header describes a different resource layout.
+namespace StandaloneResource {
+}
+
+// Forwards to the embedded shape's virtual slot 16.
 
 // From src/ThirdParty_Scaleform/0x009117E0_FUN_009117E0.cpp
 // Loads and registers a shape resource.
+
 // FUNCTION: 0x009117E0
 void __stdcall GFxConstShapeCharacterDef::FUN_009117E0(Loader* loader, Tag* tag) {
  Stream* stream = loader->current ? loader->current : &loader->stream;
@@ -62,4 +77,25 @@ void GFxConstShapeCharacterDef::vfunction11(float param_1, GFxRenderConfig* para
     shape.FUN_0094AA90(param_1, param_2, DAT_00AE752C);
 }
 
+// From src/ThirdParty_Scaleform/0x00918370_FUN_00918370.cpp
+// FUNCTION: 0x00918370
+GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
+{
+    return GRectF(shape.Bound[0], shape.Bound[1], shape.Bound[2], shape.Bound[3]);
+}
 
+// From src/ThirdParty_Scaleform/0x00945EB0_FUN_00945EB0.cpp
+// FUNCTION: 0x00945EB0
+void GFxConstShapeCharacterDef::f17()
+{
+    ((GFxConstShapeCharacterDef*)&shape)->f19();
+}
+
+// From src/ThirdParty_Scaleform/0x00910940_FUN_00910940.cpp
+// FUNCTION: 0x00910940
+void GFxConstShapeCharacterDef::f18()
+{
+    typedef void (__thiscall *ShapeMethod)(GFxConstShapeWithStyles*);
+    ShapeMethod* methods = *reinterpret_cast<ShapeMethod**>(&shape);
+    methods[16](&shape);
+}

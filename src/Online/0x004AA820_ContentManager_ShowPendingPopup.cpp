@@ -1,4 +1,5 @@
 #include "Stub.h"
+#include "ContentManager.h"
 
 class SaveLoadProxy {
 public:
@@ -21,13 +22,7 @@ public:
 #include "EclipseGame.h"
 
 
-class ContentManager {
-public:
-    char pad0[0x1ec];
-    char field_0x1EC;
-    char ShowInstallContentPopup();
-    void ShowPendingPopup();
-};
+
 
 // FUNCTION: 0x004AA820
 void ContentManager::ShowPendingPopup()

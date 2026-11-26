@@ -40,6 +40,7 @@ public:
     int AppendBinding(int* key, int* input);  // input: the id           // 0x00892210
     int AppendBindingPair(int* key1, int* key2, int* input);  // 0x008922A0
     bool IsDown(int* key);                            // 0x00892340
+    bool IsDown(const int& key);                      // 0x00892340
     int IntValue(int* key);                           // 0x008924F0
     float FloatValue(int* key);                       // 0x008925B0
     int* AxisPair(int* out, int* key);                // 0x00892670

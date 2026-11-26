@@ -3,8 +3,11 @@
 #include "SmartData/Attribute.h"
 #include <stddef.h>
 
+class Ability;
+
 class GuiAbilityRecords {
 public:
+    static Ability* __cdecl Find(unsigned int abilityId);  // 0x0062C730
     // 0x0062CD20: cdecl (the caller pops 8 at 0x00716031), the root of an ability's prerequisite chain, walked at most
     // maxSteps times; unsigned (FirstPrereqOf 0x00715F70 converts it with the 2^32 correction at 0x00716040)
     static unsigned int __cdecl FindPrereqRoot(unsigned int abilityId, int maxSteps);

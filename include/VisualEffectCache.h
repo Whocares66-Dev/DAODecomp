@@ -10,7 +10,6 @@ class VisualEffectCache : public TwoDimArrayCache {
 public:
     class VisualEffectEntry : public TwoDimArrayCache::Entry {
     public:
-        virtual ~VisualEffectEntry();  // slot 0, 0x007EAF40
         virtual void Load();  // override slot 1, matched, 0x007E9E00
         VisualEffectEntry();
         unsigned char unk0C;

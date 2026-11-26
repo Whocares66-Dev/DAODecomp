@@ -1,6 +1,7 @@
 #include "ECBase/ECDynArray.h"
+#include "SoundEventInstance.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-class SoundEventInstance { public: bool Stop(unsigned char immediate); };
+
 class SoundEmitter { public:
     void StopAllInstances();
     int pad0[7]; unsigned char registered, dirty; short unk1E;

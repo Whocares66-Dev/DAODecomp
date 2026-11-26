@@ -1,10 +1,8 @@
 #include "ECBase/ECDynArray.h"
+#include "CameraRig.h"
 
 
-class CameraRig {
-public:
-    void SetCollisionMode(int mode, bool clearPullIn);
-};
+
 
 class CameraControllerBase {
 public:

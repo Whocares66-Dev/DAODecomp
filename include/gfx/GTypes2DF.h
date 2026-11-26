@@ -279,7 +279,7 @@ class GRect
     GINLINE void SetRect(T l, T t, T r, T b) { Left=l; Top=t; Right=r; Bottom=b; }
     GINLINE void SetRect(const GSize<T> &sz) { SetRect(0, 0, sz.Width, sz.Height); }
     GINLINE void SetRect(T w, T h) { SetRect(0, 0, w, h); }
-    GINLINE void SetRect(const GRect<T> &rc) { SetRect(rc.Left, rc.Top, rc.Right, rc.Bottom); }
+    GINLINE void SetRect(const GRect<T> &rc) { Left=rc.Left; Top=rc.Top; Right=rc.Right; Bottom=rc.Bottom; }
     GINLINE void SetRect(const GPoint<T> &tl, const GPoint<T> &br) { SetRect(tl.x, tl.y, br.x, br.y); }
     GINLINE void SetRect(T x, T y, const GSize<T> &sz) { SetRect(x, y, x+sz.Width, y+sz.Height); }
     GINLINE void SetRect(const GPoint<T> &tl, const GSize<T> &sz) { SetRect(tl.x, tl.y, sz); }

@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <string.h>
 #include "CCModule.h"
+#include "CameraRig.h"
 #define __forceinline __declspec(noinline)
 #define throw(...)
 #include "ECBase/ECString.h"
@@ -28,10 +29,7 @@ struct __declspec(align(4)) TelemetryLocals {
 
 
 
-class CameraRig {
-public:
-    void SetCollisionMode(int mode, bool clearPullIn);
-};
+
 
 #include "SaveLoadProxy.h"
 

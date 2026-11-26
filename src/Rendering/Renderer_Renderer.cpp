@@ -4,6 +4,54 @@
 #include "TexManager/TextureManager.h"
 #include "Renderer/MoviePlayerInternal.h"
 #include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
+#include "Physics/PhysicsManager.h"
+#include <windows.h>
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
+
+namespace Graphics {
+void* __cdecl GetCurrentDriver();
+}
+
+namespace Physics {
+
+
+class DebugLineBatch {
+public:
+    static DebugLineBatch* Get();
+    void Draw(void* material, void* context);
+};
+}
+
+namespace Renderer {
+void* __cdecl GetViewState();
+
+
+}
+
+class RenderObject {
+public:
+    virtual void vfn0();
+    virtual void vfn1();
+    virtual void vfn2();
+    virtual void vfn3();
+    virtual void vfn4();
+    virtual void vfn5();
+    virtual void vfn6();
+};
+
+extern unsigned char g_rendererSceneEnabled;
+
+namespace Renderer {
+
+void* __cdecl GetViewState();
+
+
+
+}
+
+namespace Graphics { class GraphicsDriver; }
+class RenderObject;
 
 namespace Renderer
 {
@@ -11,6 +59,7 @@ void __cdecl CreateMainRenderTarget(unsigned int size); // 0x004569F0
 }
 
 // From src/Rendering/0x00459570_Renderer_Renderer_AttachWindow.cpp
+
 // FUNCTION: 0x00459570
 bool Renderer::Renderer::AttachWindow(void* hwnd, int* width, int* height, int flag)
 {
@@ -80,4 +129,69 @@ void Renderer::Renderer::ResetDisplay()
         vf34()->OnDeviceReset();
         vf34()->SetHidden(false);
     }
+}
+
+// From src/Rendering/0x004593F0_Renderer_Renderer_SetClearFlags.cpp
+// FUNCTION: 0x004593F0
+void Renderer::Renderer::SetClearFlags(unsigned int* flags)
+{
+    unk48 = *flags;
+}
+
+// From src/Rendering/0x00459440_Renderer_Renderer_PresentSurface.cpp
+// FUNCTION: 0x00459440
+void Renderer::Renderer::PresentSurface()
+{
+    if (surface0C != 0) {
+        static_cast<Graphics::GraphicsDriver*>(Graphics::GetCurrentDriver())->PresentSurface(surface0C);
+    }
+}
+
+// From src/Rendering/0x00459630_Renderer_Renderer_DrawPhysicsDebug.cpp
+// FUNCTION: 0x00459630
+void Renderer::Renderer::DrawPhysicsDebug()
+{
+    Physics::PhysicsManager* mgr = Physics::PhysicsManager::Get();
+    if (mgr->IsDebugVisualizationEnabled()) {
+        void* context = ::Renderer::GetViewState();
+        Physics::DebugLineBatch::Get()->Draw(field28, context);
+    }
+}
+
+// From src/Rendering/0x00459B00_Renderer_Renderer_BeginRender.cpp
+// FUNCTION: 0x00459B00
+void Renderer::Renderer::BeginRender(void* camera)
+{
+    void* drv = Graphics::GetCurrentDriver();
+    g_rendererSceneEnabled = flag7C;
+    void* cam = ResolveCamera(camera);
+    if (surface0C != 0) {
+        ((void (__thiscall*)(void*, void*))(*(void***)drv)[0x100 / 4])(drv, surface0C);
+    } else {
+        void** dvt = *(void***)drv;
+        ((void (__thiscall*)(void*, void*, int, int, int))dvt[0x10c / 4])(drv, r10, 0, 1, 1);
+    }
+    if (camera != 0) {
+        void** vt = *(void***)this;
+        void* vs = GetViewState();
+        ((void (__thiscall*)(void*, void*, void*))vt[0])(this, cam, vs);
+        savedFrameEffects = g_currentFrameBufferEffects;
+        FrameBufferEffects* fe = &frameEffects;
+        unsigned count = fe->effects.RawLast() - fe->effects.RawFirst();
+        if (fe->effects.RawFirst() != 0 && count > 0) {
+            g_currentFrameBufferEffects = fe;
+        }
+    }
+}
+
+// From src/Rendering/0x0045AE70_Renderer_Renderer_CreateForTexture.cpp
+// FUNCTION: 0x0045AE70
+Renderer::Renderer* __cdecl Renderer::Renderer::CreateForTexture(Graphics::GraphicsDriver* device, const Multithreading::SynchSafePointer<void>& smartPtr)
+{
+    ::Renderer::Renderer* r = new ::Renderer::Renderer(device, smartPtr);
+    if (!r->IsValid()) {
+        delete r;
+        return 0;
+    }
+    return r;
 }

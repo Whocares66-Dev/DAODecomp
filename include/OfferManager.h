@@ -17,7 +17,7 @@ public:
     void ClearContentLists();  // 0x0049B870
     void ClearOffers();  // 0x0049FAC0
     void ClearSecondOffers();  // 0x0049FAB0
-    static void __stdcall DecodeObfuscatedString(ECBase::ECString* key, ECBase::ECString* s);  // 0x004988B0
+    void DecodeObfuscatedString(ECBase::ECString* key, ECBase::ECString* s);  // 0x004988B0
     void GetAddInUidsForModule(String* moduleName, bool stripSpaces, std::vector<ECBase::ECString>* outNames);  // 0x0049F830
     bool GetDecodedOfferTextById(int offerId, void* out);  // 0x0049B7B0
     int* GetOfferList();  // 0x00497B60
@@ -36,8 +36,8 @@ public:
     void SnapshotAddInItems();  // 0x004A3CC0
     void Update();  // 0x0049B310
     ~OfferManager();  // 0x004A2AE0
-    bool __stdcall ReleaseOfferSource(void* name);  // 0x00497A30
-    void GetDecodedOfferText(void*offer, void*out_text);  // 0x0049A640
+    bool ReleaseOfferSource(const ECBase::ECString& name);  // 0x00497A30
+    void GetDecodedOfferText(const Offer* offer, ECBase::ECString& outText);  // 0x0049A640
     void ParseEntitlementListResponse(void*xmlText);  // 0x0049E6D0
     void ReleaseAllOfferSources();  // 0x004A2BA0
     void LoadOffers();  // 0x004A3D40

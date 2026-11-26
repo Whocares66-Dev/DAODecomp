@@ -60,7 +60,7 @@ public:
     // count through resize with Attribute<unsigned int>::Attribute 0x004A9730 called on a zero temporary.
     Attribute(const T& = T()) throw();
     Attribute(const Attribute&) throw();
-    T Get();
+    T Get() throw();
     T& GetRef() { return this->value; }
     // out of line in the exe: callers copy the value from the address it returns (0x006B156D, folded at
     // 0x00403C70, which returns this+0xC)

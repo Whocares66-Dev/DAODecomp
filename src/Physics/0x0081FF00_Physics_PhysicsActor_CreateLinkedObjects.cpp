@@ -1,8 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-
-}
-
+#include "Physics/PhysicsManager.h"
 namespace std {
 template<class T> class vector {
 public:
@@ -73,14 +70,7 @@ public:
     virtual void* GetNxActor(void* out);
 };
 
-class PhysicsManager {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void Lock(int flag);
-    virtual void Unlock();
-    static PhysicsManager* Get();
-};
+
 
 class PhysicsActor;
 

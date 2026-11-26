@@ -1,10 +1,4 @@
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    bool ShowPendingDialogBox();
-};
-}
-
+#include "GUI/DragonAgeGUISystem.h"
 class CClientExoApp {
 public:
     char pad0[0x158];

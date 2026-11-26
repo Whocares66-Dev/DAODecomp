@@ -1,11 +1,5 @@
+#include "Animation/ModelAnimationTree.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace Animation {
-class ModelAnimationTree {
-public:
-    virtual ~ModelAnimationTree() {}
-};
-}
 
 namespace ECBase {
 template <class T>

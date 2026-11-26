@@ -30,6 +30,8 @@ class GFxSpriteDef : public GFxTimelineIODef
     GTL::garray<Frame> Playlist;
 
     GFxScale9Grid* pScale9Grid;
+    // +0x30: zeroed in GFxSpriteDef::GFxSpriteDef (0x0096C670); GFx_SpriteLoader (0x00910C80) allocates 0x34 bytes.
+    bool unk30;
 
     public:
 

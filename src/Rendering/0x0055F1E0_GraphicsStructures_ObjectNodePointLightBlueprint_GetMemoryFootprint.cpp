@@ -1,11 +1,4 @@
-namespace GraphicsStructures {
-class ObjectNodeBlueprint {
-public:
-    virtual ~ObjectNodeBlueprint();
-    virtual void GetMemoryFootprint(int* a, int* b);
-};
-}
-
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
 namespace GraphicsStructures {
 class ObjectNodePointLightBlueprint : public GraphicsStructures::ObjectNodeBlueprint {
 public:

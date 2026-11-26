@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUIPaperdoll.h"
+#include "GUI/GUICharGen.h"
 
 namespace SmartData {
 class TokenHashMapStub {
@@ -36,19 +37,6 @@ public:
 #include "CClientExoApp.h"
 
 
-
-namespace GUI {
-
-
-
-class GUICharGen {
-public:
-    char pad0[0x110];
-    GUIPaperdoll* paperdoll110;
-    bool HandleMessage_UpdateHeroAppearanceMessage(int* msg);
-};
-
-}
 
 __forceinline CClientExoApp* GetAppForCharGen() { return g_clientExoApp; }
 

@@ -5,8 +5,8 @@
 #include "C2DASource.h"
 #include "CRules.h"
 #include <PopupData.h>
+#include "GUI/DragonAgeGUISystem.h"
 
-namespace GUI { class DragonAgeGUISystem { public: bool ShowPopup(void*); }; }
 class CClientExoApp { public: int pad0[0x158 / 4]; GUI::DragonAgeGUISystem* guiSystem; };
 extern CRules* g_rules;
 extern CClientExoApp* g_clientExoApp;

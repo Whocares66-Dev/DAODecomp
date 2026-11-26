@@ -3,6 +3,7 @@
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #include "CClientExoApp.h"
 #include "CCModule.h"
+#include "CameraRig.h"
 namespace ECBase {
 template<class T> T ECDynArray<T>::s_default;
 }
@@ -120,11 +121,7 @@ public:
     bool Update(float dt);
 };
 
-class CameraRig {
-public:
-    char pad0[0x70];
-    int finalPosition[3];
-};
+
 
 class GameMode {
 public:

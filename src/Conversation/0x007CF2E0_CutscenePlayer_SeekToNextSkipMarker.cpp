@@ -1,29 +1,11 @@
+#include "SoundManager.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class MusicController {
 public:
     void ReturnToMainIfFlagged();
 };
 
-class SoundManager {
-public:
-    char pad0[0x120];
-    MusicController* music;
-    static void* Get();
-};
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    __forceinline unsigned size() const { if(first) return (unsigned)(last-first); return 0; }
-    __forceinline T& vec_at(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    __forceinline T& operator[](unsigned i) { if(i < size()) return vec_at(i); return s_default; }
-};
-}
 
 class CutscenePlayer {
 public:

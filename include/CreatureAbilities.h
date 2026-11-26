@@ -4,7 +4,7 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#include <map>
+#include "Map.h"
 #include <string>
 #include <vector>
 #include <stddef.h>
@@ -20,7 +20,7 @@ public:
     CreatureAbilities();  // 0x0062E460
     void DetachInstanceCooldown(int abilityId, int type, void* tag);  // 0x0062AF50
     void* FindInstance(int abilityId, void* itemTag);  // 0x0062AF90
-    void* GetInstanceList(unsigned int abilityType);  // 0x00629F90
+    SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*> >* GetInstanceList(unsigned int abilityType);  // 0x00629F90
     ECBase::ECString GetModuleListWithCurrent();  // 0x0062A3B0
     bool HasItemAbilitySource(int abilityId, void* itemTag, int itemId);  // 0x0062AA20
     bool HasQuickslotFor(int abilityId, ECBase::ECString* itemTag);  // 0x0062ACA0
@@ -34,7 +34,7 @@ public:
     void SetInstanceError(int abilityId, int errorStrRef, void* itemTag);  // 0x0062AFD0
     ~CreatureAbilities();  // 0x0062D380
     void * GetModuleOverrideListWithCurrent(void*outString);  // 0x0062A560
-    void LoadQuickbars(void*saveStruct);  // 0x0062C3D0
+    void LoadQuickbars(Gff4::BlockRef* saveStruct);  // 0x0062C3D0
     void AddOrUpdateInstance(int abilityId, int type, unsigned int itemId, void*cooldown);  // 0x0062D760
 
     SmartData::Attribute<bool> quickbarLocked;  // +0x0 structs.csv
@@ -52,8 +52,7 @@ public:
     ECBase::ECString moduleList;  // +0x104
     ECBase::ECString moduleOverrideList;  // +0x120
     ECBase::ECDynArray<unsigned long long> lastQueuedAbilities;  // +0x13C
-    std::map<int, QuickslotEntry*> quickbars[5];  // +0x14C
-    char pad_0188[0x28];  // +0x188 nothing proves a field here
+    Map<int, QuickslotEntry*> quickbars[5];  // +0x14C
     int activeQuickbar;  // +0x1B0
 };
 typedef char CreatureAbilities_off_quickbarLocked[offsetof(CreatureAbilities, quickbarLocked) == 0x0 ? 1 : -1];

@@ -4,6 +4,7 @@
 #include "InputModes.h"
 #include "CCCreature.h"
 #include "CCParty.h"
+#include "CameraRig.h"
 
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
 // taking them by const reference (AGENTS.md's string rules).
@@ -25,10 +26,7 @@ public:
 #include "CClientExoApp.h"
 
 
-class CameraRig {
-public:
-    bool IsPositionBlending();
-};
+
 class Input {
 public:
     static Input* __cdecl Get();

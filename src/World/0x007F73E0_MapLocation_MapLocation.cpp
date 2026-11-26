@@ -6,6 +6,7 @@
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "TlkString.h"
 
 // Preserve engine method names after the Windows SDK included by ECString.
 #undef GetClassInfo
@@ -13,9 +14,7 @@
 
 
 
-struct TlkString {
-    int pad[10];
-};
+
 
 
 

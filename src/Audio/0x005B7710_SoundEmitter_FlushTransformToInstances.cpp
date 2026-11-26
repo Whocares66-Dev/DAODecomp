@@ -1,8 +1,9 @@
 #include "Math/Vector4f.h"
 #include "ECBase/ECDynArray.h"
 #include <xmmintrin.h>
+#include "SoundEventInstance.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-class SoundEventInstance { public: void Set3DPosition(void*); void Set3DOrientation(void*); void Set3DVelocity(void*); };
+
 class SoundEmitter { public:
  void FlushTransformToInstances();
  int pad0[7]; unsigned char registered, dirty; short unk1E;

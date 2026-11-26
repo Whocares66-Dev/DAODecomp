@@ -1,13 +1,6 @@
 // Candidate for 0x005D31D0 CRoom::SetState.
 
-namespace EC {
-class ChunkManager {
-public:
-    void RemovePendingRoom(void* room);
-    void AddPendingRoom(void* room);
-};
-}
-
+#include "EC/ChunkManager.h"
 class CRoom {
 public:
     virtual ~CRoom() {}

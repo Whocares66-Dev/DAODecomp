@@ -7,6 +7,7 @@
 #include "SmartData/MemberIterator.h"
 #include "GuiMovie.h"
 #include "CClientOptions.h"
+#include "GUI/ScaleformManager.h"
 struct GFxValue {
     GFxValue() : type(0) {}
     int type, unk4;
@@ -22,12 +23,6 @@ template<> SmartData::Attribute<float>::Attribute(const float& value) throw();
 
 
 extern CClientOptions* g_ClientOptions;
-namespace GUI {
-class ScaleformManager {
-public:
-    GuiMovie* FindMovie(const ECBase::ECString& name);
-};
-}
 #include "GUI/GUIScene.h"
 namespace GUI {
 

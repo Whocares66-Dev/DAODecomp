@@ -1,6 +1,7 @@
 #include "ScriptVariableTable.h"
 #include "CGameObject.h"
 #include <intrin.h>
+#include "SaveGame.h"
 #define _interlockedbittestandset sdk_bittestandset
 #define _interlockedbittestandreset sdk_bittestandreset
 #include <windows.h>
@@ -35,7 +36,7 @@ class WorldMap { int p[65]; public: WorldMap(); };
 class Journal { int p[123]; public: Journal(); };
 class ArmyControl { int p[46]; public: ArmyControl(); };
 class TutorialControl { int p[41]; public: TutorialControl(); };
-class SaveGame { public: void GetCampaignStruct(void*); };
+
 class CGameObjectArray { public: unsigned AddObject(unsigned,CGameObject*); };
 struct ClientLayout { char pad[0xcc]; CGameObjectArray* objects; char pad2[0x7c]; SaveGame* saveGame; };
 extern CClientExoApp* g_clientExoApp;

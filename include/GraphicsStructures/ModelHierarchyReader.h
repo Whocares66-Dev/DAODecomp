@@ -11,6 +11,7 @@ namespace Gff4 { class StructReader; }
 namespace GraphicsStructures {
 class ObjectBlueprint;
 class ObjectNodeBlueprint;
+class ObjectNodeClothBlueprint;
 
 class ModelHierarchyReader {
 public:
@@ -19,6 +20,8 @@ public:
     bool ReadGff4(const void* image, unsigned int size);  // 0x00596830
     bool LoadModelHierarchy(void* id);  // 0x005968B0
     bool ReadExport(Gff4::StructReader* structReader, void* nodeBlueprint);  // 0x0058F690
+    bool ReadClothAttachment(Gff4::StructReader* structReader, ObjectNodeClothBlueprint* clothBlueprint);  // 0x0058F3E0
+    bool ReadClothAttachmentList(Gff4::StructReader* structReader, ObjectNodeClothBlueprint* clothBlueprint);  // 0x00590B90
     Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint();  // 0x0057A510: the pointer at +0x24
     bool FinishBlueprint(void* handle);  // 0x00596540
     bool FinishOwnBlueprint();  // 0x00596820

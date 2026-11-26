@@ -29,6 +29,7 @@ class GFxSetBackgroundColor;
 class GFxMovieBindProcess;
 
 class GFxLoadStates;
+class GFxZlibSupport;
 
 class GFxFontPackParams;
 
@@ -531,7 +532,7 @@ class GFxLoadStates : public GRefCountBase<GFxLoadStates>
 
     GPtr<GFxRenderConfig> pRenderConfig;
     GPtr<GRefCountBaseImpl> unk2C;
-    GPtr<GRefCountBaseImpl> unk30;
+    GPtr<GFxZlibSupport> pZlibSupport;
     GPtr<GRefCountBaseImpl> unk34;
 
     GPtr<GFxResourceWeakLib> pWeakResourceLib;
@@ -557,6 +558,7 @@ class GFxLoadStates : public GRefCountBase<GFxLoadStates>
     GFxLog* GetLog() const { return pLog; }
     GFxTaskManager* GetTaskManager() const { return pTaskManager; }
     GFxRenderConfig* GetRenderConfig() const { return pRenderConfig; }
+    GFxZlibSupport* GetZlibSupport() const { return pZlibSupport; }
     GFxFontCacheManager* GetFontCacheManager() const { return pFontCacheManager; }
     GFxProgressHandler* GetProgressHandler() const { return pProgressHandler; }
 

@@ -4,6 +4,8 @@
 #include "CClientExoApp.h"
 #include "CCParty.h"
 #include "Notifications.h"
+#include <intrin.h>
+#include "ECResMan/ResMan.h"
 
 class OnlineFeatures {
 public:
@@ -12,6 +14,7 @@ public:
 
 
 // From src/Online/0x0049B310_OfferManager_Update.cpp
+
 // FUNCTION: 0x0049B310
 void OfferManager::Update()
 {
@@ -43,4 +46,18 @@ void OfferManager::ReloadOffers()
     ClearContentLists();
     ClearAddInItems();
     LoadOffers();
+}
+
+// From src/Online/0x00497A30_OfferManager_ReleaseOfferSource.cpp
+// FUNCTION: 0x00497A30
+bool OfferManager::ReleaseOfferSource(const ECBase::ECString& name)
+{
+    if (!ECResMan::Manager()->ReleaseSource(ECBase::ECString(L"OFFERS:") + name)) {
+        return false;
+    }
+    if (!ECResMan::Manager()->ReleaseSource(ECBase::ECString(L"BUILD_OFFERS:") + name)) {
+        return false;
+    }
+    _ReadWriteBarrier();
+    return true;
 }

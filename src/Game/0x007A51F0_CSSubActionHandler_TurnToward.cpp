@@ -3,6 +3,7 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "CSSubActionHandler.h"
 
 struct __declspec(align(16)) Vector3 {
     union { struct { float x, y, z, w; }; __m128 simd; };
@@ -94,10 +95,7 @@ public:
     MovementController movement;
 };
 
-class CSSubActionHandler {
-public:
-    static int __stdcall TurnToward(CCObject *owner, CDataArrays *arrays, float *dir, int target, unsigned char flag);
-};
+
 
 // FUNCTION: 0x007A51F0
 int __stdcall CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *dir, int target, unsigned char flag)

@@ -6,6 +6,7 @@
 #include "Messages/MessageObserver.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
+#include "CameraRig.h"
 
 
 
@@ -54,10 +55,7 @@ public:
 
 class CameraControllerExplore;
 
-class CameraRig {
-public:
-    void ClearBehaviours();
-};
+
 
 class GameMode {
 public:

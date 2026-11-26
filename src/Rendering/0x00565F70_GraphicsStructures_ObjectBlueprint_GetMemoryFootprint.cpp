@@ -1,4 +1,5 @@
 // Declare only the barrier intrinsic to avoid the SDK/intrin.h overload conflict.
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -42,7 +43,7 @@ __forceinline ECString& ECDynArray<ECString>::operator[](unsigned i) const {
 }
 }
 namespace GraphicsStructures {
-class ObjectNodeBlueprint : public Graphics::IMemoryFootprint {};
+
 class ObjectBlueprint : public Multithreading::SynchSafePointerList<ObjectBlueprint>, public Graphics::IMemoryFootprint {
 public:
     virtual ~ObjectBlueprint();

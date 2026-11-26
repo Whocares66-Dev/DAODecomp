@@ -1,6 +1,7 @@
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CClientExoApp.h"
+#include "GUI/GUICharGen.h"
 
 
 
@@ -43,12 +44,7 @@ public:
     void CommitHeadMorph();
 };
 
-class GUICharGen {
-public:
-    char pad0[0x110];
-    GUIPaperdoll* paperdoll110;
-    bool HandleMessage_CharGenSelectAppearanceAndSoundSetMessage(int* msg);
-};
+
 }
 
 // FUNCTION: 0x00736E10

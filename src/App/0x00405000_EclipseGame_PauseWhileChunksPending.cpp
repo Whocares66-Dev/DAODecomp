@@ -1,11 +1,5 @@
 #include "CCModule.h"
-namespace EC {
-class ChunkManager {
-public:
-    bool HasPendingRooms();
-};
-}
-
+#include "EC/ChunkManager.h"
 #include "CCArea.h"
 
 

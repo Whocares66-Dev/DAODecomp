@@ -139,6 +139,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     GINLINE GRectF GetLevelBounds() const { return GetBounds(GetLevelMatrix()); }
 
     GFxScale9GridInfo* CreateScale9Grid(Float pixelScale) const;
+    GFxScale9GridInfo* GetScale9GridInfo(Float pixelScale) const;
 
     enum HitTestMask
     {

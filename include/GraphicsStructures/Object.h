@@ -188,7 +188,7 @@ public:
     virtual void OnObjectAttached(Graphics::IBaseObject* childInterface);                                          // slot 79, 0x00549970
     virtual void RemoveRemoteMaterial(void* material);                                                             // slot 80, 0x00546490
     virtual bool HasRemoteMaterial();                                                                              // slot 81, 0x0054F880
-    virtual void SetEnvModelCutAwayOverride();                                                                     // slot 82, 0x00546650 (signature not settled)
+    virtual void SetEnvModelCutAwayOverride(bool override);                                                        // slot 82, 0x00546650
     virtual void CollectUserParamNames(ECBase::ECDynArray<ECBase::ECString>* outNames);                            // slot 83, 0x0054C170
     virtual void ClearEmittersOnNextUpdate();                                                                      // slot 84, 0x005482C0
     virtual void PresimulateEmitters();                                                                            // slot 85, 0x00548320

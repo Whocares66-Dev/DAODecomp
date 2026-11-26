@@ -37,6 +37,8 @@
 #include "SetSaveLoadModeMessage.h" // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"
 #include "LoadGameMessage.h"
+#include "SaveGame.h"
+#include "ECFileAccess/FileAccess.h"
 
 class GameModeHolder
 {
@@ -568,4 +570,18 @@ void SaveLoadProxy::RegisterHandler_LoadGameMessage()
     }
     ((MessageRegistry*)this)
         ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&LoadGameMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/Save/0x006CB7A0_SaveLoadProxy_ScreenshotPath.cpp
+// FUNCTION: 0x006CB7A0
+ECBase::ECString __stdcall SaveLoadProxy::ScreenshotPath(const ECBase::ECString& character, int slot, int kind, bool checkExists)
+{
+    ECBase::ECString result = SaveGame::SlotFolder(character, slot, kind) + L"\\" + L"screen.dds";
+    if (checkExists) {
+        ECFileAccess::FileAccess fa(result, DAT_00AF0444, DAT_00AF0458, 2);
+        if (fa.handle == INVALID_HANDLE_VALUE) {
+            result.Assign(L"");
+        }
+    }
+    return result;
 }

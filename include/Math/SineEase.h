@@ -4,6 +4,7 @@
 namespace Math {
 class SineEase {
 public:
+    float operator()(const float& from, const float& to, float t);  // 0x005CBC90
     void* EaseVector(void* out, void* from, void* to, float t);
 };
 }

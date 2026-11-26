@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "AIMaster.h"
+#include "GUI/GUICharGen.h"
 // Candidate for 0x00736860 GUI::GUICharGen::HandleMessage_CharGenSelectRaceMessage.
 
 
@@ -43,13 +44,7 @@ public:
     void LoadHeadPreset(float preset, bool refresh, bool queue);
 };
 
-class GUICharGen {
-public:
-    char pad0[0x110];
-    GUIPaperdoll* paperdoll110;
-    void RebuildPaperCreature(bool rebuild);
-    bool HandleMessage_CharGenSelectRaceMessage(int* msg);
-};
+
 }
 
 // FUNCTION: 0x00736860

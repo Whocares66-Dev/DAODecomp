@@ -3,6 +3,7 @@
 
 #include "Stub.h"
 #include "CCCreatureStats.h"
+#include "CreatureAbilities.h"
 
 
 
@@ -24,16 +25,7 @@ struct DynArr {
     __forceinline AbilityInstance*& operator[](unsigned int i) { if (i < size()) return vec_at(i); return ECBase::ECDynArray<AbilityInstance*>::s_default; }
 };
 
-class CreatureAbilities {
-public:
-    char pad0[0x40];
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> spells;
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> talents;
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> skills;
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> itemAbilities;
-    void* GetInstanceList(unsigned int abilityType);
-    void AddInstancesToStats(unsigned int abilityType, void* creature);
-};
+
 
 // FUNCTION: 0x0062A8A0
 void CreatureAbilities::AddInstancesToStats(unsigned int abilityType, void* creature)

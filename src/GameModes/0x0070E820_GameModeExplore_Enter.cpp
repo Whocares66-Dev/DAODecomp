@@ -4,6 +4,7 @@
 // without changing its fields or layout.
 #include "InputModes.h"  // verified class header (tools/adopt.py)
 #include "GameModeController.h"
+#include "GUI/DragonAgeGUISystem.h"
 
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
 // taking them by const reference (AGENTS.md's string rules).
@@ -35,15 +36,6 @@ public:
 
 
 #include "CCObject.h"
-
-
-namespace GUI {
-    class DragonAgeGUISystem {
-    public:
-        void SelectDefaultCharacter();
-    };
-}
-
 
 
 class CClientExoApp {

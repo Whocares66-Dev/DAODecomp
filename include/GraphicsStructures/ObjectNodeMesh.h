@@ -50,5 +50,7 @@ public:
     char pad1B6[0x1BC - 0x1B6];
     void* lightState1BC;                       // +0x1BC (released through GraphicsStructuresManager::ReleaseLightState)
     Multithreading::SynchSafePointer<void> sp1C0;  // +0x1C0 (released by the destructor: 0x00538F30)
+    unsigned char pad1C8;
+    bool byte1C9;                              // +0x1C9 (SetEnvModelCutAwayOverride 0x00546650, GetByte1C9 0x0055B460)
 };
 }

@@ -66,6 +66,7 @@ public:
     void* GetQuaternion(void* out, unsigned int fieldId, void* defaultValue);           // 0x00697C10
     ECBase::ECString GetStringById(unsigned int id, const ECBase::ECString& defaultValue);// 0x00479960
     void* GetWideStringPointer(unsigned int fieldId, void* defaultValue);                // 0x0062A260
+    const wchar_t* GetWideStringPointer(unsigned int fieldId, const wchar_t* const& defaultValue); // 0x0062A260
     LocString GetTlkString(unsigned int id, const LocString& defaultValue);              // 0x00630880
 
     // fields and structs

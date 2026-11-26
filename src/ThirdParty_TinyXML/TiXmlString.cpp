@@ -1,4 +1,4 @@
-#include "../../include/TiXmlString.h"
+#include "TiXmlString.h"
 
 void __cdecl Free(void* p);
 
@@ -13,6 +13,7 @@ void* __cdecl memmove(void* dst, const void* src, size_t count);
 typedef unsigned int size_type;
 
 // From src/ThirdParty_TinyXML/0x004980A0_TiXmlString_TiXmlString.cpp
+
 // FUNCTION: 0x004980A0
 inline TiXmlString::~TiXmlString() {
     if (rep_ != nullrep_) {
@@ -58,5 +59,13 @@ TiXmlString& TiXmlString::operator=(const char* copy) {
     return assign(copy, (size_type)strlen(copy));
 }
 
-
-
+// From src/ThirdParty_TinyXML/0x004B50F0_FUN_004B50F0.cpp
+// FUNCTION: 0x004B50F0
+void __fastcall FUN_004B50F0(TiXmlString* self, void*, unsigned sz, unsigned cap) {
+    if (cap) {
+        self->rep_ = (char*)new int[(cap + 15) >> 2];
+        ((TiXmlString::Rep*)self->rep_)->size = sz;
+        self->rep_[sz + sizeof(TiXmlString::Rep)] = 0;
+        ((TiXmlString::Rep*)self->rep_)->capacity = cap;
+    } else self->rep_ = TiXmlString::nullrep_;
+}

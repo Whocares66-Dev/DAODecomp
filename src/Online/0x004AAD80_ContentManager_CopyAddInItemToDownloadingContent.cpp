@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "EclipseGame.h"
+#include "ContentManager.h"
 #define std AddInStd
 #define ECBase AddInECBase
 #include "Legacy/AddInItemStandIns.h"
@@ -75,10 +76,7 @@ public:
     AttrObj field_0x218;
 };
 
-class ContentManager {
-public:
-    bool CopyAddInItemToDownloadingContent(const ECBase::ECString& contentId, PRCDownloadingContent* content);
-};
+
 
 // FUNCTION: 0x004AAD80
 bool ContentManager::CopyAddInItemToDownloadingContent(const ECBase::ECString& contentId, PRCDownloadingContent* content)

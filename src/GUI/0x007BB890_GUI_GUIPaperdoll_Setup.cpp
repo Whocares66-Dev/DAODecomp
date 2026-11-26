@@ -2,6 +2,7 @@
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 #include "CCModule.h"
 #include "GameModeController.h"
+#include "CameraRig.h"
 #define NOMINMAX
 #include "ECBase/ECString.h"
 
@@ -62,10 +63,7 @@ public:
 #include "CCArea.h"
 
 
-class CameraRig {
-public:
-    void SetCollisionMode(int mode, bool clearPullIn);
-};
+
 
 
 

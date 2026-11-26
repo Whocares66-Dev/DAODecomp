@@ -1,6 +1,7 @@
 // Candidate for 0x00707040 CCArea::ActivateSavingPrevious.
 
 #include "CClientExoApp.h"
+#include "EC/ChunkManager.h"
 
 
 namespace EC {
@@ -11,9 +12,7 @@ public:
     virtual void vf08();
     virtual void* GetRoomAtIndex(int index);
 };
-class ChunkManager : public IAreaLayout {
-public:
-};
+
 }
 
 class IRoom {

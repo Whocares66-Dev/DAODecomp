@@ -2,6 +2,9 @@
 
 // Preserve the SDK basic_string specialization for the iterator, but leave
 // the wstring spelling available for the game's out-of-line constructors.
+#include "CameraRig.h"
+#include "CutscenePlayer.h"
+#include "SoundManager.h"
 #define wstring SDKWString
 #include <map>
 #include <string>
@@ -93,10 +96,7 @@ class FrameBufferEffect;
 
 #include "Multithreading/SynchSafePointer.h"
 
-class CutscenePlayer {
-public:
-    ~CutscenePlayer();
-};
+
 
 #include "Conversation.h"
 
@@ -104,13 +104,7 @@ public:
 namespace Math { struct Vector4f; }
 struct Quaternion;
 
-class CameraRig {
-public:
-    void ClearBehaviours();
-    void SetPosition(const Math::Vector4f* pos, float seconds, int ease);
-    void SetOrientation(Quaternion* ori, float seconds, bool ease);
-    void SetFOV(float fov, float seconds, int ease);
-};
+
 
 class GameModeController {
 public:
@@ -122,11 +116,7 @@ public:
     void CatchUpMembers();
 };
 
-class SoundManager {
-public:
-    static SoundManager* Get();
-    unsigned char UnloadProject(void* name, unsigned char force);
-};
+
 
 class IGUISystem {
 public:

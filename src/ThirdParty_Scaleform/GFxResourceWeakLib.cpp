@@ -1,5 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "../../include/GFxResourceWeakLib.h"
+#include "GFxResourceWeakLib.h"
+#include "GFxResourceLib/ResourceSlot.h"
+#include "gfx/GFxResource.h"
+
+template<> void GTL::ghash_set<GFxResource*, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, GTL::ghashset_entry<GFxResource*, GFxResourceLib::GFxResourcePtrHashFunc> >::clear();
 
 // FUNCTION: 0x0090BD30
 GFxResourceWeakLib::GFxResourceWeakLib(GFxResourceLib *pstrongLib)
@@ -49,4 +53,61 @@ void GFxResourceWeakLib::RemoveResourceOnRelease(GFxResource *pres)
     ResourceNode* pnode = Resources.get(pres->GetKey());
     if (pnode && pnode->IsResource() && pnode->pResource == pres)
         Resources.remove(pres->GetKey());
+}
+
+// From src/ThirdParty_Scaleform/0x0090BE50_FUN_0090BE50.cpp
+// FUNCTION: 0x0090BE50
+GFxResourceLib::ResolveState GFxResourceWeakLib::BindResourceKey(GFxResourceLib::BindHandle *phandle,
+                                                                 const GFxResourceKey &k)
+{
+    GLock::Locker lock(&ResourceLock);
+
+    ResourceNode* pnode = Resources.get(k);
+    if (pnode)
+    {
+        if (pnode->IsResource())
+        {
+            if (pnode->pResource->AddRef_NotZero())
+            {
+                phandle->pResource = pnode->pResource;
+                phandle->State = GFxResourceLib::RS_Available;
+                return GFxResourceLib::RS_Available;
+            }
+            Resources.remove(k);
+        }
+        else
+        {
+            phandle->pSlot = pnode->pResolver;
+            phandle->State = GFxResourceLib::RS_WaitingResolve;
+            phandle->pSlot->AddRef();
+            return phandle->State;
+        }
+    }
+
+    ResourceSlot* pslot = new ResourceSlot(this, k);
+    if (!pslot)
+        return GFxResourceLib::RS_Error;
+
+    ResourceNode node;
+    node.Type = ResourceNode::Node_Resolver;
+    node.pResolver = pslot;
+    Resources.add(node);
+
+    phandle->pSlot = pslot;
+    phandle->State = GFxResourceLib::RS_NeedsResolve;
+    return GFxResourceLib::RS_NeedsResolve;
+}
+
+// From src/ThirdParty_Scaleform/0x0090C070_FUN_0090C070.cpp
+// FUNCTION: 0x0090C070
+void GFxResourceWeakLib::UnpinAll()
+{
+    GLock::Locker lock(&ResourceLock);
+    if (pStrongLib)
+    {
+        GFxResourceLib::PinHashSet::iterator ihash = pStrongLib->PinSet.begin();
+        for (; ihash != pStrongLib->PinSet.end(); ++ihash)
+            (*ihash)->Release();
+        pStrongLib->PinSet.clear();
+    }
 }

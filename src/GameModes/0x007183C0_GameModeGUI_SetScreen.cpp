@@ -1,15 +1,7 @@
 // Candidate for 0x007183C0 GameModeGUI::SetScreen.
 
 #include "GameModeController.h"
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    void ShowOnlyFullScreen(unsigned int sceneId);
-};
-}
-
-
-
+#include "GUI/DragonAgeGUISystem.h"
 class CClientExoApp {
 public:
     int pad0[0x114 / 4];

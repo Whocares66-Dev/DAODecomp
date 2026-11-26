@@ -2,6 +2,7 @@
 // Drafted by tools/gen_headers.py for Graphics::MaterialShaderManager: verify and fix; every line is from what matched files prove.
 // sizeof 0x24 (structs.csv / matched files), 1 virtual slots own, 2 overrides.
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <string>
@@ -24,10 +25,13 @@ public:
     MaterialShaderManager();  // 0x004FE020
     void ReloadPixelShaders();  // 0x004FE580
     void ReloadVertexShaders();  // 0x004FE600
-    void * LoadPixelShader(void*out, void*name, void*existing);  // 0x004FE240
+    Multithreading::SynchSafePointer<Graphics::MaterialShader> LoadPixelShader(const ECBase::ECString* name, const Multithreading::SynchSafePointer<MaterialShader>* existing);  // 0x004FE240
 
-    char vertexShaders[16];  // +0x4, type ECBase::ECDynArray<Multithreading::SynchSafePointer> not declarable here
-    char pixelShaders[16];  // +0x14, type std::vector<Multithreading::SynchSafePointer> not declarable here
+    static Multithreading::SynchSafePointer<MaterialShader> s_defaultPixelShader;
+    static ECBase::ECString s_pixelShaderExtension;
+
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialShader> > vertexShaders;  // +0x4
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialShader> > pixelShaders;  // +0x14
 };
 }
 typedef char Graphics__MaterialShaderManager_off_vertexShaders[offsetof(Graphics::MaterialShaderManager, vertexShaders) == 0x4 ? 1 : -1];

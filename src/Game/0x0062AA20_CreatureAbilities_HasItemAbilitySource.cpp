@@ -2,6 +2,7 @@
 // Candidate for 0x0062AA20 CreatureAbilities::HasItemAbilitySource.
 
 #include "Stub.h"
+#include "CreatureAbilities.h"
 
 
 
@@ -12,16 +13,7 @@ public:
     void* FindInList(int abilityId, void* instanceList, void* itemTag);
 };
 
-class CreatureAbilities {
-public:
-    char pad0[0x40];
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> spells;
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> talents;
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> skills;
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> itemAbilities;
-    void* GetInstanceList(unsigned int abilityType);
-    bool HasItemAbilitySource(int abilityId, void* itemTag, int itemId);
-};
+
 
 // FUNCTION: 0x0062AA20
 bool CreatureAbilities::HasItemAbilitySource(int abilityId, void* itemTag, int itemId)

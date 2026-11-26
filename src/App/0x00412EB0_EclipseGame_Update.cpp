@@ -3,6 +3,7 @@
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ThreadManager.h"
 #include "ECResMan/ResMan.h"
+#include "Graphics/GraphicsDriver.h"
 class OnlineFeatures {
 public:
     char pad0[0xed];
@@ -14,13 +15,6 @@ class AddInsManager {
 public:
     void WriteAddInsXmlIfDirty();
 };
-
-namespace Graphics {
-class GraphicsDriver {
-public:
-    void ApplyBrightnessContrastGamma(float brightness, float contrast, float gamma);
-};
-}
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager {

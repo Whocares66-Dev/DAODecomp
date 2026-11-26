@@ -1,4 +1,5 @@
 #include "Graphics/GraphicsDriver.h"
+#include "TexManager/TextureManager.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Eclipse/IGraphics.h"
 #include "IGameRenderOperation.h"
@@ -57,13 +58,6 @@ bool __cdecl IsEnabled();
 void __cdecl SetEnabled(unsigned char enabled);
 void __cdecl Update(void* a, void* b);
 }
-}
-
-namespace TexManager {
-class TextureManager {
-public:
-    static TextureManager* Get();
-};
 }
 
 #include "Stub.h"

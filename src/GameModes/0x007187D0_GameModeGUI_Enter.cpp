@@ -1,5 +1,6 @@
 // Supply the wide-string constructor omitted by the shared declaration.
 #include "InputModes.h"  // verified class header (tools/adopt.py)
+#include "GUI/DragonAgeGUISystem.h"
 
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
 // taking them by const reference (AGENTS.md's string rules).
@@ -36,14 +37,6 @@ public:
     virtual void SetValue(bool value);
     int pad[3];
 };
-
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    void SelectDefaultCharacter();
-    void ShowOnlyFullScreen(unsigned int sceneId);
-};
-}
 
 #include "Stub.h"
 

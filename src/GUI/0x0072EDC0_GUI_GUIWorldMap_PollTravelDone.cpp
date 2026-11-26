@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "GUI/ScaleformManager.h"
 
 
 class GuiMovie {
@@ -7,10 +8,7 @@ public:
 };
 
 namespace GUI {
-class ScaleformManager {
-public:
-    GuiMovie* FindMovie(const ECBase::ECString& name);
-};
+
 
 class GUIWorldMap {
 public:

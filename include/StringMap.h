@@ -17,6 +17,14 @@ public:
     typedef std::pair<typename Map::iterator, bool> Cursor;
     typedef std::pair<typename Map::const_iterator, bool> ConstCursor;
 
+    struct Iterator {
+        bool valid;
+        typename Map::iterator it;
+        struct UninitTag {};
+        __forceinline explicit Iterator(UninitTag) {}
+        __forceinline Iterator() : valid(false) {}
+    };
+
     StringMap(T defaultValue = T());
     ~StringMap();                                // 0x0056A2A0
     T* FindOrDefault(const K& key);   // 0x00680000 (<Morph::NodeInfo>): find, else &defaultValue
@@ -26,6 +34,17 @@ public:
     // inserts the pair into the hash map; returns the insertion's bool (MoviePlayerInternal::Preload 0x00468E20)
     bool Insert(const K& key, const T& value);
     __forceinline bool HasKey(const K& key) { return !map.empty() && map.find(key) != map.end(); }
+
+    __forceinline Iterator Begin() {
+        Iterator first((typename Iterator::UninitTag()));
+        if (!map.empty()) {
+            first.it = map.begin();
+            first.valid = true;
+        } else {
+            first.valid = false;
+        }
+        return first;
+    }
 
     // the engine maps' cursor walk (ECHashMap's First/GetValue/Next): ~Morph 0x0056EC40 walks its nodes so, the
     // cursor's copy of the iterator keeping every checked-iterator test the exe makes

@@ -1,7 +1,5 @@
-class CameraRig {
-public:
-    void SetCollisionMode(int mode, bool clearPullIn);
-};
+#include "CameraRig.h"
+
 
 class CameraControllerBase {
 public:

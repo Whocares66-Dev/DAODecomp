@@ -1,10 +1,4 @@
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver() {}
-};
-}
-
+#include "Graphics/GraphicsDriver.h"
 namespace Renderer {
 class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
 public:

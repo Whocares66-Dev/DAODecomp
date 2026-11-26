@@ -6,6 +6,7 @@
 #include "ResRef.h"
 #include "ECBase/ECString.h"
 #include "CClientExoApp.h"
+#include "SaveGame.h"
 
 
 struct Vec3 { float x,y,z; int pad[4]; };
@@ -21,7 +22,7 @@ public:
     Vector ReadVector3ById(unsigned int label, void* defaultValue);
 };
 }
-class SaveGame { public: void GetCampaignStruct(void* outHandle); };
+
 class GroupHostility { public: void Load(void* saveReader); };
 class Journal { public: void ReadFromSave(void* save); };
 class WorldMap { public: void ReadFromSave(void* saveStruct); };

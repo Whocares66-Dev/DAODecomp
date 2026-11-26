@@ -1,6 +1,7 @@
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"
 #include "AnimBase.h"
+#include "Animation/ModelAnimationTree.h"
 // Integer storage preserves the original stack frame while constructing a real ECString.
 class ClipString {
  int storage[7];
@@ -9,7 +10,6 @@ public:
  ~ClipString() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
  ECBase::ECString* get() { return (ECBase::ECString*)storage; }
 };
-namespace Animation { class ModelAnimationTree { public: int FindEntryIndex(const void*); }; }
 class LookAt { public: void ResetToNeutral(); void ClearEyeOffsetRotation(); };
 
 class CutscenePlayer { public: char pad[0x140]; ECBase::ECString blendtree; std::wstring blendtreeName; };

@@ -117,6 +117,7 @@ public:
     // 0x00541AA0 (<GraphicsStructures::EmitterAttachmentShape>, ObjectNodeEmitter::BindToPhysicsShapes 0x005420F0):
     // __thiscall, ret 4: the vector's resize(count, T()) with a value-initialized pad element
     void ResizeZeroFilled(unsigned int count);
+    template<class Pred> void Sort(const Pred& pred);
     // 0x00568570 (<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>, ObjectBlueprint::Instantiate
     // 0x00568590): __thiscall, ret 4: operator= 0x00568430 from the other array, then returns this
     ECDynArray& Assign(const ECDynArray& other);

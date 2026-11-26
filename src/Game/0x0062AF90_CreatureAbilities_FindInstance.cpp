@@ -1,6 +1,7 @@
 // Candidate for 0x0062AF90 CreatureAbilities::FindInstance. Check: python tools/daocheck.py <this file>
 
 #include "Stub.h"
+#include "CreatureAbilities.h"
 
 unsigned int GetAbilityType(int abilityId, int flag);
 
@@ -9,11 +10,7 @@ public:
     void* FindInList(int abilityId, void* instanceList, void* itemTag);
 };
 
-class CreatureAbilities {
-public:
-    void* GetInstanceList(unsigned int abilityType);
-    void* FindInstance(int abilityId, void* itemTag);
-};
+
 
 // FUNCTION: 0x0062AF90
 void* CreatureAbilities::FindInstance(int abilityId, void* itemTag)

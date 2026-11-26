@@ -1,5 +1,6 @@
 // Candidate for 0x006C60F0 GameModeLoading::BeginFade.
 
+#include "CameraRig.h"
 class CameraControllerBase {
 public:
     virtual void vf00();
@@ -15,10 +16,7 @@ public:
     unsigned char resetPending;
 };
 
-class CameraRig {
-public:
-    void Update(float dt);
-};
+
 
 class GameModeController {
 public:

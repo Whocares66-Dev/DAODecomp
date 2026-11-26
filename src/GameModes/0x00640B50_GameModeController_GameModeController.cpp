@@ -1,6 +1,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
+#include "CameraRig.h"
 
 // The map attribute inherits these two implementations from IAttribute.
 // Preserve the header's signatures and slots, but attach the = 0 markers
@@ -45,10 +46,7 @@ public:
 };
 }
 
-class CameraRig {
-public:
-    ~CameraRig();
-};
+
 
 class CameraControllerExplore {
 public:

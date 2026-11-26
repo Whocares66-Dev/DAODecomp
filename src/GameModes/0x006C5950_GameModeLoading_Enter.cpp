@@ -1,11 +1,8 @@
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
+#include "CameraRig.h"
 
 
-class CameraRig {
-public:
-    void SetCollisionMode(int mode, bool clearPullIn);
-    void Update(float dt);
-};
+
 
 class CameraControllerBase {
 public:

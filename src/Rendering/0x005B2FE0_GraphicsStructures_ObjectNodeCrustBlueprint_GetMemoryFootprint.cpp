@@ -1,8 +1,6 @@
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
 namespace GraphicsStructures {
-class ObjectNodeBlueprint {
-public:
-    void GetMemoryFootprint(int* a, int* b);
-};
+
 class ObjectNodeCrustBlueprint : public ObjectNodeBlueprint {
 public:
     void GetMemoryFootprint(int* size, int* extra);

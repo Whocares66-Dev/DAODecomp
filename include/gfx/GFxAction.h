@@ -488,6 +488,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
 
     GPtr<GASObject> OperatorNew(const GASFunctionRef& constructor, int nargs = 0, int argsTopOff = -1);
     GPtr<GASObject> OperatorNew(const GASString &className, int nargs = 0, int argsTopOff = -1);
+    GASObject* OperatorNew(GASObject* ppackageObj, const GASString &className, int nargs = 0, int argsTopOff = -1); // 0x0093ACF0
 
     GASFunctionRef GetConstructor(GASBuiltinType className);
 
@@ -533,6 +534,7 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
 {
     GTL::ghash_uncached<GASBuiltinType, GPtr<GASObject> > Prototypes;
     GASStringHash<GASFunctionRef> RegisteredClasses;
+    UInt8 pad278[0x18]; // pGlobal is at +0x290 in exe (GASGlobalContext size 0x29C)
     public:
 
     GASGlobalContext(GFxMovieRoot*);
@@ -549,12 +551,7 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
         Prototypes.get(typeArg, objPtrArg);
     }
 
-    GPtr<GASObject> GetPrototype(GASBuiltinType typeArg) const
-    {
-        GPtr<GASObject> resultVar;
-        GetPrototype(&resultVar, typeArg);
-        return resultVar;
-    }
+    GPtr<GASObject> GetPrototype(GASBuiltinType typeArg) const; // 0x00939640
 
     bool RegisterClass(GASStringContext* psc, const GASString& className, const GASFunctionRef& ctorFunction);
     bool UnregisterClass(GASStringContext* psc, const GASString& className);
@@ -656,7 +653,7 @@ const GASValue& method,
 GASValue* presult,
 GASObjectInterface* pthisPtr,
 GASEnvironment* penv,
-int nargs, int firstArgBottomIndex);
+int nargs, int firstArgBottomIndex, const char* pmethodName = 0);
 
 bool GAS_Invoke(
 const GASValue& method,

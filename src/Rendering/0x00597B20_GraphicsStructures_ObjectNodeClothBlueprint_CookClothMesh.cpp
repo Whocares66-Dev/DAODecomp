@@ -3,6 +3,7 @@
 #include "Physics/MemoryStream.h"  // verified class header (tools/adopt.py)
 #include <string>
 #include <new>
+#include "Physics/PhysicsManager.h"
 
 struct MeshChunk {
     int pad0[8];
@@ -27,24 +28,6 @@ namespace GraphicsStructures {
 unsigned int GetVertexStride(void* elements);
 }
 void __cdecl _invalid_parameter_noinfo();
-
-namespace Physics {
-class PhysicsManager {
-public:
-    static PhysicsManager* Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual bool CookClothMesh(ClothMeshPrototype* proto, MemoryStream* stream);
-};
-}
 
 namespace GraphicsStructures {
 class ObjectNodeBlueprint : public Graphics::IMemoryFootprint {

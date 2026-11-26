@@ -5,20 +5,14 @@
 #include "CGameObject.h"
 #include "Quaternion.h"
 #include "CClientExoApp.h"
+#include "CScriptEvent.h"
 
 struct ObjectId { unsigned int id; };
 
 #include "CDataArrays.h"
 
 
-class CScriptEvent : public CDataArrays {
-public:
-    int type;
-    unsigned int creator;
-    unsigned int target;
-    char pad1[0x50 - 0x2C];
-    CScriptEvent();
-};
+
 
 class AIMaster {
 public:

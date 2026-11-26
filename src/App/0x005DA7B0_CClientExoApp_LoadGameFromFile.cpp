@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 #include <PopupData.h>
+#include "GUI/DragonAgeGUISystem.h"
 
 class SaveGame {
 public:
@@ -11,12 +12,6 @@ public:
     unsigned char Read(ECBase::ECString* path);
     ECBase::ECString GetCampaignResource();
 };
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    bool ShowPopup(void* data);
-};
-}
 class CClientExoApp {
 public:
     bool LoadGameFromFile(ECBase::ECString* path);

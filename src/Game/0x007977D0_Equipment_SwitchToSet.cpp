@@ -4,6 +4,7 @@
 #include <ItemIteratorImpl.h>
 #include <ItemMove.h>
 #include <CCItem.h>
+#include "Inventory.h"
 
 class ContainerLocation : public ItemContainer {
 public:
@@ -39,7 +40,7 @@ struct InventoryFlagGuard {
     __forceinline ~InventoryFlagGuard() { g_inventoryFlags = saved; }
 };
 struct EquipmentSet : ContainerLocation { int unk8, unkC, unk10, unk14, unk18, unk1C; };
-class Inventory : public ContainerLocation {};
+
 class CCCreature {
 public:
     int pad0[0xbf0 / 4];

@@ -1,16 +1,8 @@
 // Candidate for 0x007193C0 GameModeCharGen::Update.
 
 #include "AIMaster.h"
+#include "GUI/GUICharGen.h"
 
-
-namespace GUI {
-class GUICharGen {
-public:
-    void UpdatePaperdoll(float dt);
-    char pad0[0xbc];
-    bool shown;
-};
-}
 
 class GUISystem {
 public:

@@ -1,7 +1,5 @@
-class CameraRig {
-public:
-    void SetFOV(float fov, float seconds, int easeKind);
-};
+#include "CameraRig.h"
+
 
 class CameraControllerBase {
 public:

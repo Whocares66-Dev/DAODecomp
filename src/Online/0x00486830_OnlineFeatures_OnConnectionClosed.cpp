@@ -2,6 +2,7 @@
 
 #include "HttpManager.h"  // verified class header (tools/adopt.py)
 #include "CClientExoApp.h"
+#include "ContentManager.h"
 class OnlineSub {
 public:
     virtual void vf00();
@@ -28,10 +29,7 @@ public:
     virtual void vf54(int arg);
 };
 
-class ContentManager {
-public:
-    void SetWalletBalance(int value);
-};
+
 
 class LockerManager {
 public:

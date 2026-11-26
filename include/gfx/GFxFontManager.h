@@ -7,6 +7,7 @@
 #include "GFxStringHash.h"
 
 class GFxFontManager;
+class GFxFontManagerStates;
 class GFxMovieDefImpl;
 
 class GFxFontHandle : public GNewOverrideBase
@@ -170,6 +171,8 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
     public:
     GFxFontManager(GFxMovieDefImpl *pdefImpl,
     GFxSharedState* psharedState);
+    GFxFontManager(GFxMovieDefImpl *pdefImpl,
+    GFxFontManagerStates* pstates);
     ~GFxFontManager();
 
     struct FontSearchPathInfo;

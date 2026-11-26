@@ -1,6 +1,7 @@
 // Candidate for 0x0062AF50 CreatureAbilities::DetachInstanceCooldown.
 
 #include "Stub.h"
+#include "CreatureAbilities.h"
 
 class AbilityInstance {
 public:
@@ -8,11 +9,7 @@ public:
     void SetCooldownEntry(void* cooldown_entry);
 };
 
-class CreatureAbilities {
-public:
-    void* GetInstanceList(int abilityType);
-    void DetachInstanceCooldown(int abilityId, int type, void* tag);
-};
+
 
 // FUNCTION: 0x0062AF50
 void CreatureAbilities::DetachInstanceCooldown(int abilityId, int type, void* tag)

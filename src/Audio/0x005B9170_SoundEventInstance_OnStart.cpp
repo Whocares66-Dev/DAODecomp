@@ -3,12 +3,9 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "SoundDuck.h"
+#include "SoundManager.h"
 
-class SoundManager {
-public:
-    static SoundManager* Get();
-    bool SetCategoryPaused(const ECBase::ECString& categoryName, bool paused);
-};
+
 
 class SoundEventInstance {
 public:

@@ -58,6 +58,28 @@
 #include "GUI/TestSoundSetMessage.h"
 #include "SelectNextCharacterMessage.h"
 #include "DisplayLastFullScreenGUIMessage.h"
+#include "GameModeData.h"  // verified class header (tools/adopt.py)
+#include "GameMode.h"
+#include "Stub.h"
+
+struct CModuleSub {
+    char pad0[0x88];
+    int unk88;
+};
+
+class CCModule {
+public:
+    char pad0[0x498];
+    CModuleSub* unk498;
+};
+
+class CCParty;
+class CCCreature {
+public:
+    char pad0[0x604];
+    Stub isSummonedCreature;
+    int GetSummonEffectObject();
+};
 
 namespace Messages
 {
@@ -1842,4 +1864,77 @@ void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUILeftMessage()
     ((MessageRegistry*)this)
         ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&CycleFullScreenGUILeftMessage::s_classInfo,
             (unsigned int)h);
+}
+
+// From src/GUI/0x0060BC60_GUI_DragonAgeGUISystem_OnGameModeChanged.cpp
+// FUNCTION: 0x0060BC60
+void GUI::DragonAgeGUISystem::OnGameModeChanged()
+{
+    int gameMode = g_clientExoApp->GetGameMode();
+    if (gameMode == 0 || gameMode == 1) {
+        ShowHud();
+        CCModule* module = g_clientExoApp->GetModule();
+        if (module == 0) {
+            return;
+        }
+        if (module->unk498 == 0) {
+            return;
+        }
+        if (module->unk498->unk88 == 0) {
+            return;
+        }
+    } else {
+        bool bVar2 = (gameMode == 3 || gameMode == 0xb) && (char)IsFullScreenPanelShown();
+        bool bVar1 = gameMode == 3 && dialogBoxUp;
+        bool bVar7 = false;
+        if (gameMode == 9) {
+            GameMode* m = g_clientExoApp->gameModeController->modes[9];
+            if (m != 0) {
+                bVar7 = m->GetLoadKind() == 3;
+            }
+        }
+        if (!bVar2 && !bVar1 && !bVar7) {
+            if (gameMode == 3) {
+                HideHud();
+            } else {
+                CloseHud();
+            }
+            return;
+        }
+        g_clientExoApp->guiSystem->ShowScene(0x28);
+        g_clientExoApp->guiSystem->ShowScene(0x1c);
+        g_clientExoApp->guiSystem->ShowScene(0x2a);
+        g_clientExoApp->guiSystem->ShowScene(0x2b);
+        g_clientExoApp->guiSystem->ShowScene(0x29);
+        g_clientExoApp->guiSystem->HideScene(0x2f);
+    }
+    g_clientExoApp->guiSystem->HideScene(0x2c);
+}
+
+// From src/GUI/0x0060C890_GUI_DragonAgeGUISystem_SelectDefaultCharacter.cpp
+// FUNCTION: 0x0060C890
+void GUI::DragonAgeGUISystem::SelectDefaultCharacter()
+{
+    if (followerForGui != 0xffffffff) {
+        SetSelectedChar(followerForGui);
+        followerForGui = 0xffffffff;
+        return;
+    }
+    g_clientExoApp->GetParty();
+    int id;
+    if (g_clientExoApp == 0) {
+        id = -1;
+    } else {
+        id = g_clientExoApp->GetControlledCreatureId();
+    }
+    CCCreature* c = (CCCreature*)g_clientExoApp->GetCreatureById(id);
+    if (c != 0 && c->isSummonedCreature.GetByte_0xC()) {
+        if (g_clientExoApp->GetGameMode() == 3) {
+            int obj = c->GetSummonEffectObject();
+            if (obj != -1) {
+                id = obj;
+            }
+        }
+    }
+    SetSelectedChar(id);
 }

@@ -17,7 +17,7 @@ class PhysicsWorld : public IPhysicsWorld { public:
  virtual PhysicsScene* CreateScene(int); virtual void vfunction5(void*, void*);
  virtual void vfunction6(void*, void*); virtual void ReleaseScene(IPhysicsScene*);
  virtual void UpdateDebugLines(void*); virtual void AddImpulseToAllActors(unsigned int, float*, float*);
- virtual void AddRadialImpulse();
+ virtual void AddRadialImpulse(unsigned int index, const float* position, float magnitude, float radius);
  void StepScene(PhysicsScene*);
  ECBase::ECDynArray<PhysicsScene*> scenes;
  int unk14; int unk18; bool unk1C; NxPhysicsSDK* unk20;

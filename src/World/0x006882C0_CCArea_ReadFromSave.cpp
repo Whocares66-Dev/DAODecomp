@@ -2,6 +2,7 @@
 #include "SmartData/Attribute.h"
 #include <xmmintrin.h>
 #include "CResARE.h"  // verified class header (tools/adopt.py)
+#include "CameraRig.h"
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
 #include <intrin.h>
@@ -54,10 +55,7 @@ public:
     Math::Vector4f facing;
 };
 
-class CameraRig {
-public:
-    void Update(float dt);
-};
+
 
 class CameraControllerBase {
 public:

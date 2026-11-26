@@ -2,6 +2,7 @@
 #include <windows.h>
 #include "ResRef.h"
 #include <new>
+#include "EC/ChunkManager.h"
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
@@ -18,12 +19,6 @@ namespace SmartData {
         public: int pad0[3];
         int unkC;
         int Get();
-    };
-}
-namespace EC {
-    class ChunkManager {
-        public: void Update();
-        int CountPendingRooms();
     };
 }
 class CCPlayer;

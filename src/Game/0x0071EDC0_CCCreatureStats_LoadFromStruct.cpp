@@ -1,13 +1,11 @@
 #include "Gff4/BlockRef.h"
+#include "CreatureAbilities.h"
 namespace Core {
 class Vector {
 public:
     int pad[4];
     void VectorClear(unsigned char c);
 };
-}
-
-namespace Gff4 {
 }
 
 #include "CCCreature.h"
@@ -19,10 +17,7 @@ public:
     void Load(void* saveStruct, bool isHero);
 };
 
-class CreatureAbilities {
-public:
-    void LoadQuickbars(void* saveStruct);
-};
+
 
 class ScriptBackend {
 public:

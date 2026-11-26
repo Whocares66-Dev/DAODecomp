@@ -1,15 +1,5 @@
 #include <windows.h>
-
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual void s0();
-    virtual void s1();
-    virtual void s2(void* a, int b, int c);
-    virtual void* s3(void* a, int b, int c, int d, int e, int f);
-    virtual void* s4(int a);
-};
-}
+#include "Graphics/GraphicsDriver.h"
 
 class RenderObject {
 public:
