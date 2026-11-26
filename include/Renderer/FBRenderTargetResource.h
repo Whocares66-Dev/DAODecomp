@@ -4,6 +4,7 @@
 #pragma auto_inline(off)
 
 #include "Multithreading/SynchSafePointer.h"
+#include "TexManager/TextureManager.h"
 
 struct Vec4Field {
     Vec4Field() {
@@ -14,15 +15,6 @@ struct Vec4Field {
     }
     Renderer::ClearColor color;
 };
-
-namespace TexManager {
-class TextureManager {
-public:
-    static TextureManager* Get();
-    Multithreading::SynchSafePointer<int> CreateRenderTarget(
-        void*, int, int, int, int, unsigned char, unsigned char, unsigned char);
-};
-}
 
 namespace Graphics { class RenderTarget; }
 
@@ -38,6 +30,7 @@ struct Color4 {
 class FBRenderTargetResource : public IFBGenericSurfaceResource {
 public:
     FBRenderTargetResource(const std::basic_string<wchar_t>&);
+    FBRenderTargetResource(const ECBase::ECString&);
     virtual void SetAttribute(const wchar_t*, const wchar_t*);
     virtual bool Create();
     virtual ~FBRenderTargetResource();

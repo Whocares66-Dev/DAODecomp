@@ -20,22 +20,9 @@ __if_not_exists(Graphics::IMemoryFootprint) {
 #include "Graphics/MaterialSemantic.h"
 namespace Graphics { class MaterialObjectInstance; }  // only pointers here; users include Graphics/MaterialObjectInstance.h
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/RenderTarget.h"
 namespace Graphics {
-class RenderTarget : public General::Token, public IMemoryFootprint {
-public:
-    virtual ~RenderTarget() {}
-    virtual int vf04();
-    virtual int vf08();
-    virtual void BindAsRenderTarget(int index, bool colour, bool depth) = 0;
-    virtual void MarkUnbound() = 0;
-    virtual void SaveToFile() = 0;
-    virtual void vf18() = 0;
-    float f8, fC;
-    IViewport* viewport;
-    unsigned flags14;
-    int width;
-    int height;
-};
+class Texture;
 void* __cdecl GetCurrentDriver();
 GraphicsDriver* __cdecl GetSubmitDriver();
 }
@@ -45,44 +32,12 @@ class Resources;
 #include "Gff4/Field.h"
 #include "Gff4/ListReader.h"
 #include "Multithreading/SynchSafePointer.h"
-namespace TexManager {
-class TextureManager {
-public:
-    static TextureManager* Get();
-    Multithreading::SynchSafePointer<void> Load(void* name, int flags, unsigned char allowAsync);
-    Multithreading::SynchSafePointer<void> Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
-    void ReloadTextures(bool all);  // 0x00846E50
-};
-}
-namespace SmartData {
-class TokenData {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(ECBase::ECString* out, unsigned token);
-};
-class TokenManager {
-public:
-    int pad0; TokenData data4;
-    void SetObject(unsigned token, void* obj);
-    static TokenManager* Get();
-};
-}
 
 #include "Renderer/FrameBufferEffect.h"
 
 namespace Renderer {
 class FrameBufferResource;
-class ICameraInternal { public: void ApplyViewport(); };
-class FBRenderTargetResource {
-public:
-    virtual void vf00(); virtual bool Create(); virtual void vf08();
-    virtual void vf0C(int flags); virtual void vf10(); virtual void SetFormat(int format);
-    int pad4[10]; int field2C, field30;
-    int pad34[8]; Graphics::RenderTarget* target54;
-    int pad58[6]; int unk70; int pad74;
-    FBRenderTargetResource(const ECBase::ECString& name);
-    void SetTextureParam8(float value); void SetTextureParamC(float value);
-};
+class FBRenderTargetResource;
 class FrameBufferEffects {
 public:
     ECBase::ECDynArray<FrameBufferEffect*> effects;

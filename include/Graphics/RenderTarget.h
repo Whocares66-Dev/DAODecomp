@@ -3,10 +3,11 @@
 #include "Graphics/IMemoryFootprint.h"
 
 namespace Graphics {
+class IViewport;
 
 class __declspec(dllexport) RenderTarget : public General::Token, public IMemoryFootprint {
 public:
-    virtual ~RenderTarget();
+    virtual ~RenderTarget() {}
     virtual int vf04();
     virtual int vf08();
     virtual void BindAsRenderTarget(int index, bool colour, bool depth) = 0;
@@ -17,7 +18,7 @@ public:
     RenderTarget() : viewport(0), flags(0), width(0), height(0) {}
     float unk8;             // +0x08 (-1.0f from the D3D constructor)
     float unkC;             // +0x0C (-1.0f)
-    void* viewport;         // +0x10
+    IViewport* viewport;    // +0x10
     unsigned int flags;     // +0x14
     int width;              // +0x18
     int height;             // +0x1C

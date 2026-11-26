@@ -16,8 +16,8 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
     Graphics::RenderTarget* t = FrameBufferEffects::s_driver->CreateBackBufferRenderTarget(0, (size << 16) | 2);
     g_mainRenderTarget = t;
     if (t != 0) {
-        t->f8 = 1.0f;
-        ((Graphics::RenderTarget* volatile&)g_mainRenderTarget)->fC = 1.0f;
+        t->unk8 = 1.0f;
+        ((Graphics::RenderTarget* volatile&)g_mainRenderTarget)->unkC = 1.0f;
         ReleaseRenderTargets(0);
         FrameBufferEffects::OnResize(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
             g_mainRenderTarget->vf04(), g_mainRenderTarget->vf08(), 1);

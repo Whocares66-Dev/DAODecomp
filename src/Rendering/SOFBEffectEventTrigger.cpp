@@ -18,5 +18,5 @@ Renderer::SOFBEffectEventTrigger::SOFBEffectEventTrigger(int kind, int event)
 // FUNCTION: 0x0046F440
 void Renderer::SOFBEffectEventTrigger::Execute(void* objects)
 {
-    Renderer::FrameBufferEffects::TriggerEvent(this->unk0C);
+    ::Renderer::FrameBufferEffects::TriggerEvent(this->unk0C);
 }

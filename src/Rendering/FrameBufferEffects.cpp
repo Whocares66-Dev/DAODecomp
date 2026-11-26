@@ -2,6 +2,10 @@
 #include "Renderer/FrameBufferResource.h"
 #include <algorithm>
 #include "../../include/Renderer/FrameBufferEffects.h"
+#include "TexManager/TextureManager.h"
+#include "SmartData/TokenManager.h"
+#include "Renderer/ICameraInternal.h"
+#include "Renderer/FBRenderTargetResource.h"
 
 template<> void std::_Sort<Renderer::FrameBufferEffect**, int, int>(
     Renderer::FrameBufferEffect**, Renderer::FrameBufferEffect**, int, int);
@@ -190,12 +194,12 @@ void ::Renderer::FrameBufferEffects::ClearTargets()
     drv->GetClearColor(&c.r, &c.g, &c.b, &c.a);
     for (void** it = begin; it < end; ++it) {
         FBRenderTargetResource* res = static_cast<FBRenderTargetResource*>(*it);
-        Graphics::RenderTarget* target = res->target54;
+        Graphics::RenderTarget* target = res->unk54;
         drv->SetRenderTargetTexture(target, 0, 1, 1);
         ::Renderer::ClearColor cc = reinterpret_cast<const FrameBufferResource*>(res)->GetClearColor();
         drv->SetClearColor(cc.r, cc.g, cc.b, cc.a);
         drv->Clear((unsigned int)res->unk70);
-        target->flags14 &= ~0x100u;
+        target->flags &= ~0x100u;
     }
     drv->SetRenderTargetTexture(g_mainRenderTarget, 0, 1, 1);
     Graphics::RenderTarget** slot = &FixedArray<Graphics::RenderTarget*>::s_default;
@@ -422,7 +426,7 @@ void ::Renderer::FrameBufferEffects::Shutdown()
         if (s_preallocatedResources[0] != 0) {
             FBRenderTargetResource* e = s_preallocatedResources[0];
             if (e != 0) {
-                e->vf0C(1);
+                delete e;
             }
         }
         ::operator delete(s_preallocatedResources);
@@ -457,9 +461,9 @@ void ::Renderer::FrameBufferEffects::CreatePreallocatedResource()
     s_preallocatedResources = (FBRenderTargetResource**)::operator new(4);
     int a = g_mainRenderTarget->vf04();
     int b = g_mainRenderTarget->vf08();
-    FBRenderTargetResource* r = new FBRenderTargetResource(L"PreallocatedResource");
-    r->field2C = a;
-    r->field30 = b;
+    FBRenderTargetResource* r = new FBRenderTargetResource(static_cast<const ECBase::ECString&>(L"PreallocatedResource"));
+    r->unk2C = a;
+    r->unk30 = b;
     r->SetFormat(3);
     if (r->Create()) {
         *s_preallocatedResources = r;
@@ -467,7 +471,7 @@ void ::Renderer::FrameBufferEffects::CreatePreallocatedResource()
         r->SetTextureParamC(1.0f);
         return;
     }
-    r->vf0C(1);
+    delete r;
     *s_preallocatedResources = 0;
 }
 
@@ -496,9 +500,7 @@ void FrameBufferEffects::ClearAreaColorCurve(void)
 static __forceinline void RegisterTokenObject(const ECBase::ECString& name, void* object)
 {
     SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-    unsigned int crc = Crc32Wide(name.c_str(), name.size());
-    tm->SetObject(crc, object);
-    tm->data4.vf14(const_cast<ECBase::ECString*>(&name), crc);
+    tm->RegisterToken(name, static_cast<SmartData::SmartObject*>(object));
 }
 
 // FUNCTION: 0x00458B10
@@ -522,8 +524,8 @@ void ::Renderer::FrameBufferEffects::Startup(void* device, void* initialEffects)
         g_renderTargetMutex.Unlock();
 
         g_mainRenderTarget = s_driver->CreateBackBufferRenderTarget(0, 1);
-        g_mainRenderTarget->f8 = 1.0f;
-        g_mainRenderTarget->fC = 1.0f;
+        g_mainRenderTarget->unk8 = 1.0f;
+        g_mainRenderTarget->unkC = 1.0f;
 
         CreatePreallocatedResource();
         s_pendingFBEffectRequests = new ECBase::ECDynArray<unsigned int>(0);
@@ -533,7 +535,7 @@ void ::Renderer::FrameBufferEffects::Startup(void* device, void* initialEffects)
         RegisterTokenObject(L"FrameBuffer", &s_smartObject);
 
         LoadFBEffectFileByName(initialEffects);
-        g_defaultColorCurveTexture = TexManager::TextureManager::Get()->Load(static_cast<const ECBase::ECString&>(L"da_defaultcc"), 1, 0);
+        g_defaultColorCurveTexture = TexManager::TextureManager::Get()->Load(const_cast<ECBase::ECString*>(&static_cast<const ECBase::ECString&>(L"da_defaultcc")), 1, 0);
         s_started = 1;
         g_frameEffectsEnabled = 1;
     }

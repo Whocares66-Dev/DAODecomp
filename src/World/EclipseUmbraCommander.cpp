@@ -2,6 +2,7 @@
 #include <xmmintrin.h>
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/Renderer.h"
+#include "Renderer/FBRenderTargetResource.h"
 #include "Eclipse/IGraphics.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Graphics/ICamera.h"
@@ -123,7 +124,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd) {
         Graphics::GraphicsDriver* driver = (Graphics::GraphicsDriver*)Graphics::GetCurrentDriver();
         if (g_depthPassColorWrite) {
             FBRenderTargetResource* resource = (FBRenderTargetResource*)GetPreallocatedResource(1);
-            driver->CopyBackBufferToSurface(resource->target54, 0);
+            driver->CopyBackBufferToSurface(resource->unk54, 0);
         }
         driver->SetRenderState(0x20, 0xf);
         if (g_rendererSceneEnabled && !g_umbraDrawDisabled) {
