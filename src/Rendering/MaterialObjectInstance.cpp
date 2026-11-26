@@ -1,0 +1,414 @@
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
+#include "Graphics/MaterialObject.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/Texture.h"
+#include <intrin.h>
+#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include "Graphics/TextureParameterMap.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialParameterBlock.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialParameterNames.h"
+#include <string.h>
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
+#include "Stub.h"
+
+namespace Graphics {
+__forceinline bool AdvanceShaderInstance(MaterialObjectInstance*& p) {
+ MaterialObjectInstance* n = p->inst44;
+ if (!n) return false;
+ p = n;
+ return true;
+}
+}
+
+template<> bool std::vector<Graphics::MaterialTextureDeclaration>::empty() const;
+
+template<> void DAO_WStringMultimapTree::const_iterator::_Inc();
+
+template<> void std::map<unsigned int, void*>::_Mybase::const_iterator::_Inc();
+
+struct DAO_WStringMultimapTreeAccess : DAO_WStringMultimapTree {
+    using DAO_WStringMultimapTree::_Nodeptr;
+};
+
+typedef std::map<unsigned int, void*> ProviderMap;
+
+struct ProviderTreeAccess : ProviderMap {
+    using ProviderMap::_Myhead;
+    using ProviderMap::_Mysize;
+};
+
+struct ScanIterator : DAO_WStringMultimapTree::const_iterator {
+    using DAO_WStringMultimapTree::const_iterator::_Ptr;
+    __forceinline ScanIterator() {}
+    __forceinline ScanIterator(void* node, const std::_Container_base* owner) {
+        _Ptr = (_NodePointer)node;
+        _ReadWriteBarrier();
+        _Mycont = owner;
+    }
+private:
+    typedef DAO_WStringMultimapTreeAccess::_Nodeptr _NodePointer;
+};
+
+struct ProviderIterator : ProviderMap::const_iterator {
+    using ProviderMap::const_iterator::_Ptr;
+};
+
+void __cdecl _invalid_parameter_noinfo();
+
+extern int DAT_00c303a4;
+
+template<> void Map<unsigned int, void*>::Tree::_Mybase::clear();
+
+int Graphics::MaterialObjectInstance::s_constructDestructCount;
+
+template<> __declspec(nothrow) void std::vector<Graphics::MaterialParameterBlock*>::_Tidy();
+
+template<> inline ECBase::ECDynArray<Graphics::MaterialParameterBlock*>::~ECDynArray() {}
+
+template<> __declspec(nothrow) void std::vector<Graphics::MaterialParameterBlock::Range>::_Tidy();
+
+template<> std::vector<Graphics::MaterialPass*>::iterator std::vector<Graphics::MaterialPass*>::begin();
+
+
+// From src/Rendering/0x0046F6D0_Graphics_MaterialObjectInstance_ResolveShader.cpp
+// FUNCTION: 0x0046F6D0
+void* Graphics::MaterialObjectInstance::ResolveShader()
+{
+ MaterialObjectInstance* p = this;
+ while (AdvanceShaderInstance(p)) {}
+ if (p->semanticOverride.first) return (void*)p->semanticOverride.first->GetTechnique();
+ return (void*)p->semantic->GetTechnique();
+}
+
+// From src/Rendering/0x004F2510_Graphics_MaterialObjectInstance_GetCategories.cpp
+// FUNCTION: 0x004F2510
+unsigned long long Graphics::MaterialObjectInstance::GetCategories()
+{
+    if (this->semantic != 0)
+        return this->semantic->GetCategories();
+    return 0;
+}
+
+// From src/Rendering/0x004F2810_Graphics_MaterialObjectInstance_SetSemanticOverride.cpp
+// FUNCTION: 0x004F2810
+void Graphics::MaterialObjectInstance::SetSemanticOverride(void* mat, int clear)
+{
+    MaterialSemantic* s;
+    int c;
+    if (mat == 0) {
+        c = 0;
+        s = 0;
+    } else {
+        c = clear;
+        s = (MaterialSemantic*)mat;
+    }
+    semanticOverride.second = c;
+    semanticOverride.first = s;
+}
+
+// From src/Rendering/0x004F2830_Graphics_MaterialObjectInstance_SetInstanceOverride.cpp
+// FUNCTION: 0x004F2830
+void Graphics::MaterialObjectInstance::SetInstanceOverride(void* instance, int clearAfterRender)
+{
+    MaterialObjectInstance* p;
+    int c;
+    if (instance == 0) {
+        c = 0;
+        p = (MaterialObjectInstance*)instance;
+    } else {
+        c = clearAfterRender;
+        p = (MaterialObjectInstance*)instance;
+    }
+    unk48 = c;
+    inst44 = p;
+}
+
+// From src/Rendering/0x004F2990_Graphics_MaterialObjectInstance_HasTextureParameters.cpp
+// FUNCTION: 0x004F2990
+bool Graphics::MaterialObjectInstance::HasTextureParameters()
+{
+    return !materialObject.Get()->GetDeclaredTextures()->empty();
+}
+
+// From src/Rendering/0x004F2C50_Graphics_MaterialObjectInstance_VisitResources.cpp
+// FUNCTION: 0x004F2C50
+void Graphics::MaterialObjectInstance::VisitResources(void* sink)
+{
+    if (materialObject.target)
+        materialObject.Get()->CollectResourceFootprint(sink);
+    if (semantic)
+        semantic->NotifyPasses(sink);
+    if (semanticOverride.first)
+        semanticOverride.first->NotifyPasses(sink);
+    MaterialObjectInstance* instance = inst44;
+    if (instance)
+        instance->VisitResources(sink);
+    // the texture map walked as Map<unsigned int,RefHandle>'s Begin/Value/Next do it, inline, with an iterator whose
+    // valid byte is left unset until the walk starts
+    typedef std::map<unsigned int, Multithreading::SynchSafePointer<int> > Tree;
+    struct { Tree::const_iterator it; bool valid; } i;
+    const Tree* map = &textureParameters;
+    if (map->size()) {
+        i.it = map->begin();
+        i.valid = true;
+        do {
+            if ((i.valid ? const_cast<Multithreading::SynchSafePointer<int>&>(i.it->second) : textureParameters.defaultValue.ptr).target) {
+                Texture* texture = (Texture*)(i.valid ? const_cast<Multithreading::SynchSafePointer<int>&>(i.it->second) : textureParameters.defaultValue.ptr).Get();
+                texture->CollectResourceFootprint((int)sink);
+            }
+            if (!i.valid)
+                break;
+            ++i.it;
+        } while (i.it != static_cast<const Tree&>(textureParameters).end() && i.valid);
+    }
+}
+
+// From src/Rendering/0x004F2D80_Graphics_MaterialObjectInstance_GetMemoryFootprint.cpp
+// FUNCTION: 0x004F2D80
+void Graphics::MaterialObjectInstance::GetMemoryFootprint(int* systemBytes, int* otherBytes)
+{
+    struct Scan {
+        ScanIterator it;
+        bool ok;
+    } s;
+    ProviderTreeAccess* m;
+    *systemBytes = 0;
+    *otherBytes = 0;
+    *systemBytes += 0xe0;
+    s.it._Mycont = 0;
+    s.it._Ptr = 0;
+    m = (ProviderTreeAccess*)&this->textureParameters;
+    if (m->_Mysize != 0) {
+        s.it = ScanIterator(*(void**)m->_Myhead, m);
+        s.ok = true;
+        do {
+            *systemBytes += 4;
+            if (s.ok == false) break;
+            s.it._Inc();
+            void* h = m->_Myhead;
+            if (s.it._Mycont == 0 || s.it._Mycont != m) _invalid_parameter_noinfo();
+            if ((void*)s.it._Ptr == h) break;
+        } while (s.ok != false);
+    }
+    s.it._Mycont = 0;
+    s.it._Ptr = 0;
+    m = (ProviderTreeAccess*)&this->vector4Providers;
+    if (m->_Mysize != 0) {
+        s.it = ScanIterator(*(void**)m->_Myhead, m);
+        s.ok = true;
+        do {
+            *systemBytes += 0x14;
+            if (s.ok == false) break;
+            ((ProviderIterator*)&s.it)->_Inc();
+            void* h = m->_Myhead;
+            if (s.it._Mycont == 0 || s.it._Mycont != m) _invalid_parameter_noinfo();
+            if ((void*)s.it._Ptr == h) break;
+        } while (s.ok != false);
+    }
+    s.it._Mycont = 0;
+    s.it._Ptr = 0;
+    m = (ProviderTreeAccess*)&this->floatProviders;
+    if (m->_Mysize != 0) {
+        void* head=m->_Myhead;
+        _ReadWriteBarrier();
+        s.it._Ptr = (DAO_WStringMultimapTreeAccess::_Nodeptr)*(void**)head;
+        _ReadWriteBarrier();
+        s.it._Mycont = m;
+        s.ok = true;
+        do {
+            *systemBytes += 8;
+            if (s.ok == false) break;
+            ((ProviderIterator*)&s.it)->_Inc();
+            void* h = m->_Myhead;
+            if (s.it._Mycont == 0 || s.it._Mycont != m) _invalid_parameter_noinfo();
+            if ((void*)s.it._Ptr == h) break;
+        } while (s.ok != false);
+    }
+}
+
+// From src/Rendering/0x004F3340_Graphics_MaterialObjectInstance_ApplyPassParameters.cpp
+// FUNCTION: 0x004F3340
+void Graphics::MaterialObjectInstance::ApplyPassParameters(MaterialPass* pass, unsigned int index)
+{
+    if (flag10) {
+        MaterialParameterBlock* block = passBlocks[index];
+        ParameterRequest** cur;
+        ParameterRequest** end;
+        pass->parameterRequests.GetRange(&cur, &end);
+        for (; cur < end; ++cur) {
+            ParameterRequest* request = *cur;
+            if (!ProvideParameter(request, block))
+                materialObject.Get()->ProvideParameter(request, block);
+        }
+    }
+}
+
+// From src/Rendering/0x004F4250_Graphics_MaterialObjectInstance_PreparePassBlock.cpp
+// FUNCTION: 0x004F4250
+void Graphics::MaterialObjectInstance::PreparePassBlock(MaterialPass* pass, unsigned int index)
+{
+    while (!(index < passBlocks.InlineSize())) {
+        MaterialParameterBlock* block = new MaterialParameterBlock();
+        passBlocks.push_back(block);
+    }
+    MaterialParameterBlock* pb = passBlocks[index];
+    if (pb->owner != pass)
+        pass->InitParameterBlock(pb);
+    else
+        pb->Allocate(pass->registers);
+}
+
+// From src/Rendering/0x004F4760_Graphics_MaterialObjectInstance_SetLightmapOffsetAndScale.cpp
+// FUNCTION: 0x004F4760
+void Graphics::MaterialObjectInstance::SetLightmapOffsetAndScale(void* value)
+{
+    SetParameter((void*)&DAT_00c303a4, value, 0);
+}
+
+// From src/Rendering/0x004F49B0_Graphics_MaterialObjectInstance_SetMaterialObject.cpp
+// FUNCTION: 0x004F49B0
+void Graphics::MaterialObjectInstance::SetMaterialObject(void* objectHandle)
+{
+    MaterialObjectManager::Handle* handle = (MaterialObjectManager::Handle*)objectHandle;
+    if (!handle->Get()->IsValid()) {
+        MaterialObjectManager* m = MaterialObjectManager::Get();
+        materialObject = m->GetObject(MaterialObjectManager::GetDefaultMaterialName());
+    } else {
+        materialObject = *handle;
+    }
+    semantic = (MaterialSemantic*)materialObject.Get()->GetSemantic();
+}
+
+// From src/Rendering/0x004F4A60_Graphics_MaterialObjectInstance_ClearParameters.cpp
+// FUNCTION: 0x004F4A60
+void Graphics::MaterialObjectInstance::ClearParameters()
+{
+    textureParameters.clear();
+    vector4Providers.entries.clear();
+    vector4ArrayProviders.entries.clear();
+    floatProviders.entries.clear();
+    matrixProviders.entries.clear();
+}
+
+// From src/Rendering/0x004F4CC0_Graphics_MaterialObjectInstance_RemoveTextureParameter.cpp
+// FUNCTION: 0x004F4CC0
+void Graphics::MaterialObjectInstance::RemoveTextureParameter(void* name)
+{
+    Graphics::MaterialParameterNames* names = Graphics::MaterialParameterNames::Get();
+    unsigned int id = names->FindId(name);
+    if (textureParameters.find(id) != textureParameters.end())
+        textureParameters.erase(id);
+}
+
+// From src/Rendering/0x004F5080_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp
+// FUNCTION: 0x004F5080
+Graphics::MaterialObjectInstance::MaterialObjectInstance(const void* material_object)
+    : materialObject(0), semantic(0), flag10(1), passBlocks(0), inst44(0), unk48(0),
+      textureParameters(Multithreading::SynchSafePointer<int>(0))
+{
+    SetMaterialObject((void*)material_object);
+    ((::Stub*)&stateOverride)->SetDword_0x18(this);
+    s_constructDestructCount = s_constructDestructCount + 1;
+    memset(unk14, 0, sizeof(unk14));
+}
+
+// From src/Rendering/0x004F5220_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp
+// FUNCTION: 0x004F5220
+Graphics::MaterialObjectInstance::~MaterialObjectInstance()
+{
+    ECBase::ECDynArray<MaterialParameterBlock*>* blocks = &passBlocks;
+    int count;
+    if (blocks->RawFirst() == 0)
+        count = 0;
+    else
+        count = blocks->RawLast() - blocks->RawFirst();
+    for (unsigned i = 0; i < static_cast<unsigned>(count); ++i) {
+        unsigned bound = passBlocks.InlineSize();
+        MaterialParameterBlock** slot = blocks->RawFirst();
+        if (i < bound)
+            slot += i;
+        else
+            slot = &ECBase::ECDynArray<MaterialParameterBlock*>::s_default;
+        delete *slot;
+    }
+    ++s_constructDestructCount;
+    ClearParameters();
+}
+
+// From src/Rendering/0x004F5840_Graphics_MaterialObjectInstance_Render.cpp
+// FUNCTION: 0x004F5840
+bool Graphics::MaterialObjectInstance::Render(void* p1, void* p2, void* p3)
+{
+    unsigned int index = 0;
+    if (inst44 != 0) {
+        bool r = inst44->Render(p1, p2, p3);
+        if (unk48 == 1)
+            SetInstanceOverride(0, 0);
+        return r;
+    }
+    MaterialSemantic* overrideSemantic = semanticOverride.first;
+    bool hasOverride = overrideSemantic != 0;
+    MaterialSemantic* sem;
+    int force = 0;
+    if (!hasOverride) {
+        if (stateOverride.dirty != 0)
+            stateOverride.Apply();
+        sem = semantic;
+        if (stateOverride.pad1 != 0) {
+            float* opacity = stateOverride.opacityValue;
+            if (opacity != 0 && *opacity == 0.0f)
+                return true;
+            force = 1;
+        }
+    }
+    else { sem = overrideSemantic; }
+    if (sem != 0) {
+        MaterialTechnique* technique = (MaterialTechnique*)sem->GetTechnique();
+        std::vector<MaterialPass*>* passes = technique->vf0C();
+        typedef MaterialPass** (std::vector<MaterialPass*>::*FirstFn)();
+        MaterialPass** first = (passes->*reinterpret_cast<FirstFn>(static_cast<std::vector<MaterialPass*>::iterator (std::vector<MaterialPass*>::*)()>(&std::vector<MaterialPass*>::begin)))();
+        ECBase::ECDynArray<MaterialPass*>* array = static_cast<ECBase::ECDynArray<MaterialPass*>*>(passes);
+        unsigned int count;
+        if (array->RawFirst() == 0) count = 0; else count = (unsigned int)(array->RawLast() - array->RawFirst());
+        _ReadWriteBarrier();
+        if ((unsigned&)count > index) {
+            do {
+                MaterialPass* pass = first[index];
+                PreparePassBlock(pass, index);
+                ApplyPassParameters(pass, index);
+                MaterialParameterBlock* block = passBlocks[index];
+                if (!pass->Apply(p1, p2, p3, block, force)) {
+                    if (flag10 == 1) {
+                        MaterialObjectManager* m = MaterialObjectManager::Get();
+                        MaterialObjectManager::Handle fallback = m->GetObject(&s_fallbackMaterialObjectName);
+                        SetMaterialObject(&fallback);
+                        flag10 = 0;
+                    }
+                    break;
+                }
+                index++;
+            } while (index < (unsigned&)count);
+        }
+        if (hasOverride && semanticOverride.second == 1)
+            SetSemanticOverride(0, 0);
+    }
+    return false;
+}
+
+// From src/Rendering/0x004F5D80_Graphics_MaterialObjectInstance_SetTextureParameterFromHandle.cpp
+// FUNCTION: 0x004F5D80
+void Graphics::MaterialObjectInstance::SetTextureParameterFromHandle(void* name, void* textureHandle)
+{
+    Multithreading::SynchSafePointer<int>* texture = (Multithreading::SynchSafePointer<int>*)textureHandle;
+    if (texture->target != 0) {
+        MaterialParameterNames* names = MaterialParameterNames::Get();
+        unsigned int id = names->GetOrAddId(name);
+        Multithreading::SynchSafePointer<int>& slot = textureParameters[id];
+        slot = *texture;
+    }
+}

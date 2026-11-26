@@ -1,0 +1,378 @@
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+
+// From src/Resources/0x00456140_Gff4_ReadStringPtrAt.cpp
+extern char DAT_00adef14;
+
+namespace Gff4 {
+void* ReadStringPtrAt(void* base, int offset);
+}
+
+// FUNCTION: 0x00456140
+void* Gff4::ReadStringPtrAt(void* base, int offset)
+{
+    int v = *(int*)((char*)base + offset);
+    if (v != -1) {
+        return (char*)base + v + 4;
+    }
+    return &DAT_00adef14;
+}
+
+// From src/Resources/0x004785E0_Gff4_ReadUint32.cpp
+// Candidate for 0x004785E0 Gff4::ReadUint32. Check: python tools/daocheck.py <this file>
+// Put the declarations it needs above (classes, callees, globals), then the function.
+
+namespace Gff4 {
+struct Block {
+    int pad0[2];
+    int base;   // +0x8
+};
+}
+
+// FUNCTION: 0x004785E0
+namespace Gff4 {
+unsigned int ReadUint32(void* block, unsigned int offset) {
+    return *(unsigned int*)(offset + ((Block*)block)->base);
+}
+}
+
+// From src/Resources/0x00487570_Gff4_DefineSaveprofileAddinStructFields.cpp
+// Preserve the original nontrivial argument construction with the verified field layout.
+
+// FUNCTION: 0x00487570
+void __stdcall DefineSaveprofileAddinStructFields(void* builder, void* file)
+{
+    Gff4::Template* t = (Gff4::Template*)builder;
+    typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*ConstructedAddFieldMethod)(unsigned int, Gff4::FieldType);
+    ConstructedAddFieldMethod addField = reinterpret_cast<ConstructedAddFieldMethod>(static_cast<AddFieldMethod>(&Gff4::Template::AddField));
+    (t->*addField)(0x65f6, Gff4::FieldType(0xe));
+    (t->*addField)(0x65f9, Gff4::FieldType(0xe));
+    (t->*addField)(0x65fa, Gff4::FieldType(0xe));
+    (t->*addField)(0x65f8, Gff4::FieldType(0));
+    (t->*addField)(0x65f7, Gff4::FieldType(0));
+}
+
+// From src/Resources/0x004875F0_Gff4_DefineSaveprofileAddinTokenStructFields.cpp
+namespace Gff4 {
+// Retain the original nontrivial value-copy calling convention.
+
+// FUNCTION: 0x004875F0
+void __stdcall DefineSaveprofileAddinTokenStructFields(Template* builder, void* file)
+{
+    typedef void (Template::*AddFieldMethod)(unsigned int, FieldType);
+    typedef void (Template::*AddFieldArgumentMethod)(unsigned int, Gff4::FieldType);
+    AddFieldArgumentMethod addField = reinterpret_cast<AddFieldArgumentMethod>(
+        static_cast<AddFieldMethod>(&Template::AddField));
+    Gff4::FieldType a(0xe);
+    (builder->*addField)(0x65f6, a);
+    Gff4::FieldType b(0xe);
+    (builder->*addField)(0x65f9, b);
+}
+}
+
+// From src/Resources/0x00487630_Gff4_DefineSaveprofileOfferStructFields.cpp
+namespace Gff4 {
+
+// FUNCTION: 0x00487630
+void __stdcall DefineSaveprofileOfferStructFields(Template* builder, void* file)
+{
+    typedef void (Template::*AddFieldMethod)(unsigned int, FieldType);
+    typedef void (Template::*AddTypeWordMethod)(unsigned int, TypeWord);
+    AddTypeWordMethod addField = reinterpret_cast<AddTypeWordMethod>(
+        static_cast<AddFieldMethod>(&Template::AddField));
+    (builder->*addField)(0x65f6, TypeWord(0xe));
+    (builder->*addField)(0x65f7, TypeWord(0));
+}
+}
+
+// From src/Resources/0x004876B0_Gff4_DefineSaveprofileAchievementStructFields.cpp
+namespace Gff4 {
+namespace {
+// Preserve the original argument construction ABI using the verified field value.
+}
+// FUNCTION: 0x004876B0
+void __stdcall DefineSaveprofileAchievementStructFields(void* builder, void* file)
+{
+    Gff4::Template* t = (Gff4::Template*)builder;
+    typedef void (Template::*VerifiedAddField)(unsigned int, FieldType);
+    typedef void (Template::*ConstructedAddField)(unsigned int, Gff4::FieldType);
+    ConstructedAddField addField = reinterpret_cast<ConstructedAddField>(
+        static_cast<VerifiedAddField>(&Template::AddField));
+    (t->*addField)(0x6597, Gff4::FieldType(4));
+    (t->*addField)(0x6598, Gff4::FieldType(4));
+    (t->*addField)(0x6599, Gff4::FieldType(4));
+    (t->*addField)(0x659a, Gff4::FieldType(4));
+    (t->*addField)(0x659b, Gff4::FieldType(0xe));
+}
+}
+
+// From src/Resources/0x004D92C0_Gff4_GetPrimitiveSize.cpp
+namespace Gff4 {
+unsigned int GetPrimitiveSize(unsigned int type);
+}
+
+// FUNCTION: 0x004D92C0
+unsigned int __cdecl Gff4::GetPrimitiveSize(unsigned int type)
+{
+    switch (type) {
+    case 0:
+        return 1;
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 3:
+        return 2;
+    case 6:
+        return 8;
+    case 7:
+        return 8;
+    case 9:
+        return 8;
+    case 0x11:
+        return 8;
+    case 10:
+        return 0x10;
+    case 0xc:
+        return 0x10;
+    case 0xd:
+        return 0x10;
+    case 0xf:
+        return 0x10;
+    case 0x10:
+        return 0x40;
+    default:
+        return 4;
+    }
+}
+
+// From src/Resources/0x004EBCF0_Gff4_ReadDwordAt.cpp
+// Candidate for 0x004EBCF0 Gff4::ReadDwordAt. Check: python tools/daocheck.py <this file>
+// Put the declarations it needs above (classes, callees, globals), then the function.
+
+namespace Gff4 {
+unsigned int ReadDwordAt(void* base, unsigned int offset);
+}
+
+// FUNCTION: 0x004EBCF0
+unsigned int Gff4::ReadDwordAt(void* base, unsigned int offset)
+{
+    return *(unsigned int*)((char*)base + offset);
+}
+
+// From src/Resources/0x004EBD00_Gff4_ReadWString.cpp
+namespace Gff4 {
+void* __cdecl ReadStringAt(void* out, void* base, unsigned int offset);
+}
+
+// FUNCTION: 0x004EBD00
+namespace Gff4 {
+void* __cdecl ReadWString(void* out, void* base, int fieldOffset)
+{
+    volatile int zero = 0;
+    ReadStringAt(out, base, *(unsigned int*)((char*)base + fieldOffset));
+    return out;
+}
+}
+
+// From src/Resources/0x004EBD30_Gff4_ReadFloat.cpp
+// Candidate for 0x004EBD30 Gff4::ReadFloat. Check: python tools/daocheck.py <this file>
+// Put the declarations it needs above (classes, callees, globals), then the function.
+
+namespace Gff4 {
+float ReadFloat(void* base, int fieldOffset);
+}
+
+// FUNCTION: 0x004EBD30
+namespace Gff4 {
+float ReadFloat(void* base, int fieldOffset) {
+    return *(float*)((char*)base + fieldOffset);
+}
+}
+
+// From src/Resources/0x004EBD40_Gff4_ReadByte.cpp
+// Candidate for 0x004EBD40 Gff4::ReadByte. Check: python tools/daocheck.py <this file>
+// Put the declarations it needs above (classes, callees, globals), then the function.
+
+namespace Gff4 {
+unsigned char ReadByte(void* base, int fieldOffset);
+}
+
+// FUNCTION: 0x004EBD40
+unsigned char Gff4::ReadByte(void* base, int fieldOffset)
+{
+    return *(unsigned char*)((char*)base + fieldOffset);
+}
+
+// From src/Resources/0x00587F00_Gff4_CopyFloatVector3.cpp
+namespace Gff4 {
+float* CopyFloatVector3(float* __restrict dst, const void* base, int offset);
+}
+
+// FUNCTION: 0x00587F00
+namespace Gff4 {
+float* CopyFloatVector3(float* __restrict dst, const void* base, int offset) {
+    const char* b = (const char*)base;
+    dst[0] = *(const float*)(b + offset);
+    dst[1] = *(const float*)(b + offset + 4);
+    dst[2] = *(const float*)(b + offset + 8);
+    return dst;
+}
+}
+
+// From src/Resources/0x00589CB0_Gff4_CopyFloatVector4At.cpp
+namespace Gff4 {
+struct V4 { float x, y, z, w; };
+// FUNCTION: 0x00589CB0
+V4 CopyFloatVector4At(void* data, int offset)
+{
+    V4 v;
+    v.x = *(float*)((char*)data + offset);
+    v.y = *(float*)((char*)data + offset + 4);
+    v.z = *(float*)((char*)data + offset + 8);
+    v.w = *(float*)((char*)data + offset + 12);
+    return v;
+}
+}
+
+// From src/Resources/0x00589CE0_Gff4_ReadFloatVector4At.cpp
+namespace Gff4 {
+void* __cdecl CopyFloatVector4At(void* out, void* data, int offset);
+
+// FUNCTION: 0x00589CE0
+void* __cdecl ReadFloatVector4At(void* out, void* data, int offset)
+{
+    CopyFloatVector4At(out, data, offset);
+    return out;
+}
+}
+
+// From src/Resources/0x0058C600_Gff4_ReadUInt16At.cpp
+// Candidate for 0x0058C600 Gff4::ReadUInt16At. Check: python tools/daocheck.py <this file>
+// Put the declarations it needs above (classes, callees, globals), then the function.
+
+namespace Gff4 {
+unsigned short ReadUInt16At(unsigned char* base, int offset);
+}
+
+// FUNCTION: 0x0058C600
+namespace Gff4 {
+unsigned short ReadUInt16At(unsigned char* base, int offset) {
+    return *(unsigned short*)(base + offset);
+}
+}
+
+// From src/Resources/0x0058C660_Gff4_ReadMatrix4At.cpp
+namespace GraphicsStructures {
+void* __cdecl ReadMatrix4x4(void* out, unsigned char* base, int offset);
+}
+
+namespace Gff4 {
+// FUNCTION: 0x0058C660
+void* __cdecl ReadMatrix4At(void* out, unsigned char* base, int offset)
+{
+    GraphicsStructures::ReadMatrix4x4(out, base, offset);
+    return out;
+}
+}
+
+// From src/Resources/0x0058CA80_Gff4_ReadVector4At.cpp
+namespace Gff4 {
+void __cdecl CopyVector4At(void* out, unsigned char* base, int offset);
+
+// FUNCTION: 0x0058CA80
+void* __cdecl ReadVector4At(void* out, unsigned char* base, int offset)
+{
+    CopyVector4At(out, base, offset);
+    return out;
+}
+}
+
+// From src/Resources/0x006454D0_Gff4_HasPcV40Header.cpp
+namespace Gff4 { bool __stdcall HasPcV40Header(const void* data, unsigned int size); }
+// FUNCTION: 0x006454D0
+bool __stdcall Gff4::HasPcV40Header(const void* data, unsigned int size)
+{
+const unsigned int* p=(const unsigned int*)data;
+bool valid=p && size>28 && p[0]==0x20464647 && p[1]==0x302e3456;
+if(!valid) return valid;
+bool r=p[2]==0x20204350;
+return r;
+}
+
+// From src/Resources/0x00A2A430_Gff4_SwapPrimitiveArray.cpp
+namespace Endian {
+void __cdecl SwapUInt16Array(void* p, int count);
+void __cdecl SwapUInt32Array(void* p, int count);
+void __cdecl SwapUInt64Array(void* p, int count);
+void __cdecl SwapVector3Array(void* p, int count);
+void __cdecl SwapVector4Array(void* p, int count);
+void __cdecl SwapColorArray(void* p, int count);
+}
+
+namespace Stub {
+void __cdecl SwapUInt32ArrayB(void* p, int count);
+void __cdecl SwapUInt64ArrayB(void* p, int count);
+void __cdecl SwapVector4ArrayB(void* p, int count);
+void __cdecl SwapUInt32ArrayC(void* p, int count);
+void __cdecl SwapUInt64ArrayC(void* p, int count);
+void __cdecl SwapUInt16ArrayB(void* p, int count);
+}
+
+namespace Gff4 {
+void __cdecl SwapMatrix4x4fArray(void* data, int count);
+
+// FUNCTION: 0x00A2A430
+void __cdecl SwapPrimitiveArray(unsigned int type, void* data, int count)
+{
+    switch (type) {
+    case 2:
+        Endian::SwapUInt16Array(data, count);
+        return;
+    case 3:
+        Stub::SwapUInt16ArrayB(data, count);
+        return;
+    case 4:
+        Endian::SwapUInt32Array(data, count);
+        return;
+    case 5:
+        Stub::SwapUInt32ArrayB(data, count);
+        return;
+    case 6:
+        Endian::SwapUInt64Array(data, count);
+        return;
+    case 7:
+        Stub::SwapUInt64ArrayB(data, count);
+        return;
+    case 8:
+        Stub::SwapUInt32ArrayC(data, count);
+        return;
+    case 9:
+        Stub::SwapUInt64ArrayC(data, count);
+        return;
+    case 10:
+        Endian::SwapVector3Array(data, count);
+        return;
+    case 0xc:
+        Endian::SwapVector4Array(data, count);
+        return;
+    case 0xd:
+        Endian::SwapVector4Array(data, count);
+        return;
+    case 0xf:
+        Endian::SwapColorArray(data, count);
+        return;
+    case 0x10:
+        SwapMatrix4x4fArray(data, count);
+        return;
+    case 0xe:
+        Endian::SwapUInt32Array(data, count);
+        return;
+    case 0x11:
+        Endian::SwapUInt32Array(data, count * 2);
+        return;
+    }
+    return;
+}
+}
