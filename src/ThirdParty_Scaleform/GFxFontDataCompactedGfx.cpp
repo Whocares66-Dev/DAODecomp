@@ -1,7 +1,10 @@
-#include "../../include/GFxFontData.h"
-#include "../../include/GFxFontDataCompactedGfx.h"
+#include "GFxFontData.h"
+#include "GFxFontDataCompactedGfx.h"
 
-struct Helper { int pad[12]; float FUN_00960880(int value); };
+struct Helper {
+    int pad[12];
+    float FUN_00960880(int value);
+};
 
 extern float DAT_00B4CC84;
 extern float DAT_00B4CC88;
@@ -15,12 +18,14 @@ bool GFxFontDataCompactedGfx::vf3C()
 
 // From src/ThirdParty_Scaleform/0x00960150_FUN_00960150.cpp
 // FUNCTION: 0x00960150
-GFxFontDataCompactedGfx::~GFxFontDataCompactedGfx() throw() {}
+GFxFontDataCompactedGfx::~GFxFontDataCompactedGfx() throw() { }
 
 // From src/ThirdParty_Scaleform/0x009601C0_FUN_009601C0.cpp
 // FUNCTION: 0x009601C0
-float GFxFontDataCompactedGfx::vfunction9(unsigned index) {
-    if (index == -1) return 512.0f;
+float GFxFontDataCompactedGfx::vfunction9(unsigned index)
+{
+    if (index == -1)
+        return 512.0f;
     unsigned char* p = (unsigned char*)(data.unk48 + index * 8 + 2);
     p += (unsigned)data.unk40->bytes;
     unsigned value = (short)(p[1] << 8) | p[0];
@@ -29,13 +34,15 @@ float GFxFontDataCompactedGfx::vfunction9(unsigned index) {
 
 // From src/ThirdParty_Scaleform/0x00960230_FUN_00960230.cpp
 // FUNCTION: 0x00960230
-float GFxFontDataCompactedGfx::vfunction10(unsigned a, unsigned b) {
+float GFxFontDataCompactedGfx::vfunction10(unsigned a, unsigned b)
+{
     return (float)(data.FUN_0095EEF0(a, b) * 1024.0 / (float)unk64);
 }
 
 // From src/ThirdParty_Scaleform/0x009610A0_FUN_009610A0.cpp
 // FUNCTION: 0x009610A0
-float GFxFontDataCompactedGfx::vfunction11(unsigned p) {
+float GFxFontDataCompactedGfx::vfunction11(unsigned p)
+{
     if (p == -1)
         return 512.0f;
     int i = unk64;
@@ -46,8 +53,10 @@ float GFxFontDataCompactedGfx::vfunction11(unsigned p) {
 
 // From src/ThirdParty_Scaleform/0x009610F0_FUN_009610F0.cpp
 // FUNCTION: 0x009610F0
-float GFxFontDataCompactedGfx::vfunction12(unsigned param_2) {
-    if (param_2 == -1) return DAT_00B4CC88;
+float GFxFontDataCompactedGfx::vfunction12(unsigned param_2)
+{
+    if (param_2 == -1)
+        return DAT_00B4CC88;
     int count = field_0x64;
     return ((Helper*)((char*)this + 0x30))->FUN_00960880(param_2) * 1024.0f / (unsigned int)count;
 }
@@ -76,4 +85,3 @@ Rect* GFxFontDataCompactedGfx::vf30(unsigned glyphIndex, Rect* prect)
 {
     return FUN_009615F0(this, glyphIndex, prect);
 }
-

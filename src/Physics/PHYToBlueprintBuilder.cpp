@@ -1,33 +1,79 @@
 #include <new>
-__forceinline void* operator new(size_t, int* storage) { return storage; }
+__forceinline void* operator new(size_t, int* storage)
+{
+    return storage;
+}
 #include "VC8StringOperations.h"
-#include "../../include/GraphicsStructures/PHYToBlueprintBuilder.h"
+#include "GraphicsStructures/PHYToBlueprintBuilder.h"
 #include "Physics/BoxShapePrototype.h"
 #include "Physics/CapsuleShapePrototype.h"
 #include "Physics/ConvexShapePrototype.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
 // Integer storage preserves the original compiler's stack-protection choice.
-class PHYStringTemporary {
+class PHYStringTemporary
+{
     int storage[sizeof(ECBase::ECString) / sizeof(int)];
+
 public:
     __forceinline PHYStringTemporary(const wchar_t* text) { new (storage) ECBase::ECString(text); }
     __forceinline ~PHYStringTemporary() { reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::~ECString(); }
-    __forceinline operator const ECBase::ECString&() const { return *reinterpret_cast<const ECBase::ECString*>(storage); }
+    __forceinline operator const ECBase::ECString&() const
+    {
+        return *reinterpret_cast<const ECBase::ECString*>(storage);
+    }
 };
-class WStringBuilder { public: void FUN_004C3F90(int); };
-class JointDeleteView { public: virtual void Release(int); };
-class CookedStream { public: virtual void Process(int); };
-namespace Eclipse { class IGraphicsInternal { public: void RegisterObject(int); }; }
-class HandleAccess { public: int* GetDword_0x0(); };
-class VolumeAccess { public: GraphicsStructures::VolumeHolder* GetDword_0x0(); };
-struct D6DriveData { unsigned driveType; float spring,damping,forceLimit; };
-namespace Physics {
-__declspec(noinline) void __fastcall CopyJointLimitSoftDesc(void*,void*,float* d,float* s) {
-    d[0]=s[0]; d[1]=s[1]; d[2]=s[2]; d[3]=s[3];
+class WStringBuilder
+{
+public:
+    void FUN_004C3F90(int);
+};
+class JointDeleteView
+{
+public:
+    virtual void Release(int);
+};
+class CookedStream
+{
+public:
+    virtual void Process(int);
+};
+namespace Eclipse
+{
+class IGraphicsInternal
+{
+public:
+    void RegisterObject(int);
+};
 }
-__declspec(noinline) void __fastcall CopyJointSpringDesc(void*,void*,float* d,float* s) {
-    d[0]=s[0]; d[1]=s[1]; d[2]=s[2];
+class HandleAccess
+{
+public:
+    int* GetDword_0x0();
+};
+class VolumeAccess
+{
+public:
+    GraphicsStructures::VolumeHolder* GetDword_0x0();
+};
+struct D6DriveData {
+    unsigned driveType;
+    float spring, damping, forceLimit;
+};
+namespace Physics
+{
+__declspec(noinline) void __fastcall CopyJointLimitSoftDesc(void*, void*, float* d, float* s)
+{
+    d[0] = s[0];
+    d[1] = s[1];
+    d[2] = s[2];
+    d[3] = s[3];
+}
+__declspec(noinline) void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s)
+{
+    d[0] = s[0];
+    d[1] = s[1];
+    d[2] = s[2];
 }
 }
 
@@ -168,19 +214,33 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistMotionOrDistanceFlags(
 
 // From src/Physics/0x005AEF50_GraphicsStructures_PHYToBlueprintBuilder_SetD6Drive.cpp
 // FUNCTION: 0x005AEF50
-void GraphicsStructures::PHYToBlueprintBuilder::SetD6Drive(unsigned int index, unsigned int driveType, float spring, float damping, float forceLimit)
+void GraphicsStructures::PHYToBlueprintBuilder::SetD6Drive(
+    unsigned int index, unsigned int driveType, float spring, float damping, float forceLimit)
 {
     int base = (int)data28;
     if (base != 0) {
         D6DriveData* d;
         switch (index) {
-        case 0: d = (D6DriveData*)(base + 0x108); break;
-        case 1: d = (D6DriveData*)(base + 0x118); break;
-        case 2: d = (D6DriveData*)(base + 0x128); break;
-        case 3: d = (D6DriveData*)(base + 0x138); break;
-        case 4: d = (D6DriveData*)(base + 0x148); break;
-        case 5: d = (D6DriveData*)(base + 0x158); break;
-        default: return;
+        case 0:
+            d = (D6DriveData*)(base + 0x108);
+            break;
+        case 1:
+            d = (D6DriveData*)(base + 0x118);
+            break;
+        case 2:
+            d = (D6DriveData*)(base + 0x128);
+            break;
+        case 3:
+            d = (D6DriveData*)(base + 0x138);
+            break;
+        case 4:
+            d = (D6DriveData*)(base + 0x148);
+            break;
+        case 5:
+            d = (D6DriveData*)(base + 0x158);
+            break;
+        default:
+            return;
         }
         d->spring = spring;
         d->driveType = driveType;
@@ -191,7 +251,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6Drive(unsigned int index, u
 
 // From src/Physics/0x005AEFD0_GraphicsStructures_PHYToBlueprintBuilder_SetD6Projection.cpp
 // FUNCTION: 0x005AEFD0
-void GraphicsStructures::PHYToBlueprintBuilder::SetD6Projection(unsigned int projectionMode, float distance, float angle)
+void GraphicsStructures::PHYToBlueprintBuilder::SetD6Projection(
+    unsigned int projectionMode, float distance, float angle)
 {
     if (data28) {
         data28->projectionMode = projectionMode;
@@ -273,8 +334,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyFlags(unsigned int flag
 // FUNCTION: 0x005AF120
 void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteProjection(int mode, float a, float b)
 {
-    if (data28)
-    {
+    if (data28) {
         data28->projectionModeRevolute = mode;
         data28->projectionA = a;
         data28->projectionB = b;
@@ -370,11 +430,21 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeType(int type)
 {
     unk24 = type;
     switch (type) {
-    case 2: shape = new Physics::BoxShapePrototype(); break;
-    case 3: shape = new Physics::CapsuleShapePrototype(); break;
-    case 1: shape = new Physics::SphereShapePrototype(); break;
-    case 5: shape = new Physics::MeshShapePrototype(); break;
-    case 4: shape = new Physics::ConvexShapePrototype(); break;
+    case 2:
+        shape = new Physics::BoxShapePrototype();
+        break;
+    case 3:
+        shape = new Physics::CapsuleShapePrototype();
+        break;
+    case 1:
+        shape = new Physics::SphereShapePrototype();
+        break;
+    case 5:
+        shape = new Physics::MeshShapePrototype();
+        break;
+    case 4:
+        shape = new Physics::ConvexShapePrototype();
+        break;
     }
 }
 
@@ -717,9 +787,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistLimits(float* a
 
 // From src/Physics/0x005B0070_GraphicsStructures_PHYToBlueprintBuilder_PHYToBlueprintBuilder.cpp
 // FUNCTION: 0x005B0070
-GraphicsStructures::PHYToBlueprintBuilder::~PHYToBlueprintBuilder()
-{
-}
+GraphicsStructures::PHYToBlueprintBuilder::~PHYToBlueprintBuilder() { }
 
 // From src/Physics/0x005B01F0_GraphicsStructures_PHYToBlueprintBuilder_BeginNode.cpp
 // FUNCTION: 0x005B01F0
@@ -755,7 +823,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::EndNode()
 
 // From src/Physics/0x005B03A0_GraphicsStructures_PHYToBlueprintBuilder_PHYToBlueprintBuilder.cpp
 // FUNCTION: 0x005B03A0
-GraphicsStructures::PHYToBlueprintBuilder::PHYToBlueprintBuilder() : data((void*)0), list(0)
+GraphicsStructures::PHYToBlueprintBuilder::PHYToBlueprintBuilder()
+    : data((void*)0)
+    , list(0)
 {
     unk24 = -1;
     unk2C = -1;
@@ -790,7 +860,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginRoot(void* wideName)
 }
 
 // From src/Physics/0x005AFE90_GraphicsStructures_PHYToBlueprintBuilder_SetD6LinearLimit.cpp
-namespace Physics {
+namespace Physics
+{
 void __fastcall CopyJointLimitSoftDesc(void*, void*, float* d, float* s);
 }
 
@@ -803,7 +874,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearLimit(float* desc)
 }
 
 // From src/Physics/0x005AFF30_GraphicsStructures_PHYToBlueprintBuilder_SetDistanceSpring.cpp
-namespace Physics {
+namespace Physics
+{
 void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 
@@ -816,7 +888,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceSpring(float* desc)
 }
 
 // From src/Physics/0x005AFF90_GraphicsStructures_PHYToBlueprintBuilder_SetRevoluteSpring.cpp
-namespace Physics {
+namespace Physics
+{
 void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 
@@ -829,7 +902,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteSpring(float* desc)
 }
 
 // From src/Physics/0x005AFFF0_GraphicsStructures_PHYToBlueprintBuilder_SetSphericalSwingLimit.cpp
-namespace Physics {
+namespace Physics
+{
 void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 
@@ -842,7 +916,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingLimit(float* de
 }
 
 // From src/Physics/0x005B0010_GraphicsStructures_PHYToBlueprintBuilder_SetSphericalTwistSpring.cpp
-namespace Physics {
+namespace Physics
+{
 void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 
@@ -855,7 +930,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistSpring(float* d
 }
 
 // From src/Physics/0x005B0030_GraphicsStructures_PHYToBlueprintBuilder_SetSphericalSwingSpring.cpp
-namespace Physics {
+namespace Physics
+{
 void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 
@@ -868,7 +944,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingSpring(float* d
 }
 
 // From src/Physics/0x005B0050_GraphicsStructures_PHYToBlueprintBuilder_SetSphericalJointSpring.cpp
-namespace Physics {
+namespace Physics
+{
 void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 

@@ -1,6 +1,9 @@
 #include <xlocale>
-namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
-#include "../../include/ECBase/ECString.h"
+namespace std
+{
+template <> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&);
+}
+#include "ECBase/ECString.h"
 
 #include <windows.h>
 #include <stdarg.h>
@@ -11,8 +14,8 @@ namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(cons
 
 #pragma intrinsic(wcslen)
 
-__declspec(noinline) ECBase::ECString::ECString() {}
-ECBase::ECString::~ECString() {}
+__declspec(noinline) ECBase::ECString::ECString() { }
+ECBase::ECString::~ECString() { }
 
 // From src/Core/0x004C0A10_ECBase_ECString_ToInt64.cpp
 // FUNCTION: 0x004C0A10
@@ -69,19 +72,23 @@ bool ECBase::ECString::PrefixEqualsNoCase(ECString* other, unsigned n)
 // FUNCTION: 0x004C0B60
 bool ECBase::ECString::EqualsNoCase(const wchar_t* s, unsigned count)
 {
- if (!s) s = s_emptyChars;
- unsigned len = size();
- unsigned n = count;
+    if (!s)
+        s = s_emptyChars;
+    unsigned len = size();
+    unsigned n = count;
 
- if (len < n) {
-   if (len == wcslen(s)) n = len; else return false;
+    if (len < n) {
+        if (len == wcslen(s))
+            n = len;
+        else
+            return false;
 
- } else {
-   if (wcslen(s) < n) return false;
-
- }
- const wchar_t* a = c_str();
- return WideEqualNoCase(a, s, n);
+    } else {
+        if (wcslen(s) < n)
+            return false;
+    }
+    const wchar_t* a = c_str();
+    return WideEqualNoCase(a, s, n);
 }
 
 // From src/Core/0x004C0DE0_ECBase_ECString_operator.cpp
@@ -96,8 +103,10 @@ bool ECBase::ECString::operator==(const ECString& other)
 
 // From src/Core/0x004C0E10_ECBase_ECString_operator.cpp
 // FUNCTION: 0x004C0E10
-bool ECBase::ECString::operator==(const wchar_t* text) {
-    if (!text) text = s_emptyChars;
+bool ECBase::ECString::operator==(const wchar_t* text)
+{
+    if (!text)
+        text = s_emptyChars;
     return compare(0, _Mysize, text, wcslen(text)) == 0;
 }
 
@@ -133,8 +142,10 @@ bool ECBase::ECString::EndsWith(void* suffix, unsigned n)
 // FUNCTION: 0x004C0FB0
 int ECBase::ECString::Find(const wchar_t* chars, unsigned start)
 {
-    if (!chars) chars = s_emptyChars;
-    if (start > (unsigned)_Mysize) return -1;
+    if (!chars)
+        chars = s_emptyChars;
+    if (start > (unsigned)_Mysize)
+        return -1;
     return (int)BaseString::find(chars, start, wcslen(chars));
 }
 #pragma inline_depth(8)
@@ -143,14 +154,15 @@ int ECBase::ECString::Find(const wchar_t* chars, unsigned start)
 // FUNCTION: 0x004C1150
 unsigned int ECBase::ECString::Crc32()
 {
-return Crc32Wide((void*)c_str(), size());
+    return Crc32Wide((void*)c_str(), size());
 }
 
 // From src/Core/0x004C25F0_ECBase_ECString_Insert.cpp
 // FUNCTION: 0x004C25F0
 void ECBase::ECString::Insert(const wchar_t* value, unsigned position)
 {
-    if (!value) value = s_emptyChars;
+    if (!value)
+        value = s_emptyChars;
     if (position <= size())
         insert(position, value, wcslen(value));
 }
@@ -168,22 +180,24 @@ ECBase::ECString* ECBase::ECString::Assign(const wchar_t* value)
 
 // From src/Core/0x004C2BF0_ECBase_ECString_AssignUtf8.cpp
 // FUNCTION: 0x004C2BF0
-void ECBase::ECString::AssignUtf8(const char* s) {
- erase(0, -1);
- if (s && *s) {
-  int len = (int)strlen(s);
-  if (len > 0) {
-   int count = MultiByteToWideChar(65001, 0, s, len, 0, 0);
-   if (count > 0) {
-    wchar_t* buf = new wchar_t[count + 1];
-    if (buf) {
-     wmemset(buf, 0, count + 1);
-     if (MultiByteToWideChar(65001, 0, s, len, buf, count) > 0) assign(buf);
-     delete[] buf;
+void ECBase::ECString::AssignUtf8(const char* s)
+{
+    erase(0, -1);
+    if (s && *s) {
+        int len = (int)strlen(s);
+        if (len > 0) {
+            int count = MultiByteToWideChar(65001, 0, s, len, 0, 0);
+            if (count > 0) {
+                wchar_t* buf = new wchar_t[count + 1];
+                if (buf) {
+                    wmemset(buf, 0, count + 1);
+                    if (MultiByteToWideChar(65001, 0, s, len, buf, count) > 0)
+                        assign(buf);
+                    delete[] buf;
+                }
+            }
+        }
     }
-   }
-  }
- }
 }
 
 // From src/Core/0x004C2CC0_ECBase_ECString_ToUtf8.cpp
@@ -218,18 +232,21 @@ std::string ECBase::ECString::ToUtf8()
 // FUNCTION: 0x004C2E50
 bool ECBase::ECString::StartsWith(wchar_t* s, unsigned n)
 {
-    if (!s) s = s_emptyChars;
+    if (!s)
+        s = s_emptyChars;
     wchar_t* str = s;
     unsigned length = size();
     if (length < n) {
-        if (length == wcslen(str)) n = length;
-        else return false;
+        if (length == wcslen(str))
+            n = length;
+        else
+            return false;
     } else {
-        if (wcslen(str) < n) return false;
+        if (wcslen(str) < n)
+            return false;
     }
     return compare(0, n, BaseString(str), 0, n) == 0;
 }
-
 
 #pragma intrinsic(wcslen)
 #pragma inline_depth(0)
@@ -244,7 +261,6 @@ int ECBase::ECString::ReplaceFirst(ECString* from, ECString* to, int start)
     }
     return -1;
 }
-
 
 #pragma inline_depth(8)
 // From src/Core/0x004C3000_ECBase_ECString_ReplaceAll.cpp
@@ -285,7 +301,8 @@ void __cdecl ECBase::ECString::Format(void* dest, unsigned short* format, ...)
 
 // From src/Core/0x004C30F0_ECBase_ECString_Left.cpp
 // FUNCTION: 0x004C30F0
-ECBase::ECString ECBase::ECString::Left(unsigned n) {
+ECBase::ECString ECBase::ECString::Left(unsigned n)
+{
     ECString result;
     unsigned count = length();
     if (n < count)
@@ -293,7 +310,6 @@ ECBase::ECString ECBase::ECString::Left(unsigned n) {
     result.assign(static_cast<const BaseString&>(*this).substr(0, count), 0, ~0u);
     return result;
 }
-
 
 // From src/Core/0x004C31A0_ECBase_ECString_Right.cpp
 // FUNCTION: 0x004C31A0
@@ -308,7 +324,6 @@ ECBase::ECString ECBase::ECString::Right(unsigned n)
     return result;
 }
 
-
 // From src/Core/0x004C3310_ECBase_ECString_Trim.cpp
 // FUNCTION: 0x004C3310
 ECBase::ECString ECBase::ECString::Trim(const wchar_t* chars)
@@ -320,7 +335,6 @@ ECBase::ECString ECBase::ECString::Trim(const wchar_t* chars)
     count += (int)last;
     return CheckedSubstring(first, count);
 }
-
 
 // From src/Core/0x004C3CF0_ECBase_ECString_RemoveInvalidCharacters.cpp
 // FUNCTION: 0x004C3CF0
@@ -357,10 +371,17 @@ bool ECBase::ECString::RemoveInvalidCharacters(bool lowercase, bool addAtDot, bo
 
 // From src/Core/0x004C42B0_ECBase_ECString_ECString.cpp
 // FUNCTION: 0x004C42B0
-ECBase::ECString::ECString(const char* text, unsigned n) : BaseString(allocator_type()) {
+ECBase::ECString::ECString(const char* text, unsigned n)
+    : BaseString(allocator_type())
+{
     if (text && *text) {
         unsigned count = n;
-        for (unsigned i = 0; i < n; ++i) { if (!text[i]) { count = i; break; } }
+        for (unsigned i = 0; i < n; ++i) {
+            if (!text[i]) {
+                count = i;
+                break;
+            }
+        }
         std::string value(text, count);
         assign(value.begin(), value.end());
     }
@@ -398,26 +419,27 @@ void ECBase::ECString::Split(void* delims, void* out)
     }
 }
 
-
 #pragma inline_depth(8)
 // From src/Core/0x004CA910_ECBase_ECString_HasExtensionOfThree.cpp
 // FUNCTION: 0x004CA910
-int __stdcall ECBase::ECString::HasExtensionOfThree(const ECString* self) {
+int __stdcall ECBase::ECString::HasExtensionOfThree(const ECString* self)
+{
     if (self->GetLength() > 4) {
         unsigned idx = self->GetLength() - 4;
-        if (self->CharAt(idx) == L'.') return 1;
+        if (self->CharAt(idx) == L'.')
+            return 1;
     }
     return 0;
 }
 
 // From src/Core/0x006BF9F0_ECBase_ECString_AssignInt.cpp
 // FUNCTION: 0x006BF9F0
-void __cdecl ECBase::ECString::AssignInt(int value, ECString* out) {
+void __cdecl ECBase::ECString::AssignInt(int value, ECString* out)
+{
     std::wstringstream stream;
     stream << (unsigned __int64)(__int64)value;
     out->Assign(stream.str().c_str());
 }
-
 
 // The checked substring at 0x004C3250 returns an empty string for an invalid offset.
 ECBase::ECString ECBase::ECString::CheckedSubstring(unsigned offset, unsigned count) const
