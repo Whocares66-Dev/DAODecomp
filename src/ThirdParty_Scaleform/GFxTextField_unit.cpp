@@ -48,6 +48,7 @@ GFxEditTextCharacterDef::~GFxEditTextCharacterDef()
 {
 }
 
+// FUNCTION: 0x009230A0
 void GFxEditTextCharacterDef::Read(GFxLoadProcess* pArg, GFxTagType tagTypeArg)
 {
     GUNUSED(tagTypeArg);
@@ -990,6 +991,7 @@ class GFxEditTextCharacter : public GASTextField
         return Object_TextField;
     }
 
+// FUNCTION: 0x0092AAC0
     virtual UInt32 GetStandardMemberBitMask() const
     {
         return M_BitMask_PhysicalMembers |
@@ -4554,3 +4556,8 @@ GFxTextKeyMap* GFxTextKeyMap::InitMacKeyMap()
 }
 
 // FUNCTION: 0x0092C050 GFxEditTextCharacter::GetBounds
+
+// FUNCTION: 0x0091FC60 GFxCharacter::PropagateMouseEvent
+// FUNCTION: 0x0091FC70 GFxCharacter::PropagateKeyEvent
+// FUNCTION: 0x00920640 GFxTextDocView::DocumentListener::Editor_OnKey
+// FUNCTION: 0x00920720 GFxEditTextCharacterDef::GetResourceTypeCode

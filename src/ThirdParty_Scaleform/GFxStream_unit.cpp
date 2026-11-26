@@ -191,6 +191,7 @@ void GFxStream::SyncFileStream()
     }
 }
 
+// FUNCTION: 0x009169A0
 char* GFxStream::ReadString()
 {
     Align();
@@ -503,6 +504,7 @@ void GFxStream::ReadRgba(GColor *pcArg)
 
 GFxLog* GFxStream::GetLog() const
 { return pLog; }
+// FUNCTION: 0x00915AF0
 bool GFxStream::IsVerboseParse() const
 { return (ParseFlags & GFxParseControl::VerboseParse) != 0; }
 bool GFxStream::IsVerboseParseShape() const

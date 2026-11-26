@@ -1201,3 +1201,6 @@ GFxLog* logArg)
 }
 
 #endif
+
+// FUNCTION: 0x009DDEF0 GFx_RecursiveBlur<GFxImgBlurWrapperX,GPodVector<float>,GPodVector<unsigned char>>
+// FUNCTION: 0x009DEB40 std::ghash_set<GFxGlyphParam,GFxGlyphNode *>::remove_alt

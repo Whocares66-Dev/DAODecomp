@@ -256,6 +256,7 @@ GImage* GImage::ConvertImage(ImageFormat destFormatArg)
     return dstImageVar;
 }
 
+// FUNCTION: 0x00419730
 static const UByte* ParseUInt32(const UByte* bufArg, UInt32* valArg)
 {
     *valArg = GByteUtil::LEToSystem(*(UInt32*)bufArg);

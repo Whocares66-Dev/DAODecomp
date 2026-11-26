@@ -2470,3 +2470,6 @@ void GTessellator::TriangulateMonotone(unsigned idxArg)
 }
 
 #endif
+
+// FUNCTION: 0x009E3970 GAlg::QuickSort<GPodVector<GTessellator::MonoChainType *>>
+// FUNCTION: 0x009E4A60 GPodBVector<GTessellator::TriangleType,10>::last

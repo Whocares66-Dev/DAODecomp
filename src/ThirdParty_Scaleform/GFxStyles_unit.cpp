@@ -515,6 +515,7 @@ UInt GFxGradientData::ComputeRadialGradientImageSize(GFxGradientParams *paramsAr
 #endif
 }
 
+// FUNCTION: 0x009CFC60
 GImage* GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
 {
 #ifndef GFC_NO_GRADIENT_GEN
@@ -667,6 +668,7 @@ GFxFillStyle::~GFxFillStyle()
     }
 }
 
+// FUNCTION: 0x009CF480
 void GFxFillStyle::Read(GFxLoadProcess* pArg, GFxTagType tagTypeArg)
 {
     Type = pArg->ReadU8();

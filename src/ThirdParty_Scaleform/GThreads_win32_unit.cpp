@@ -468,15 +468,18 @@ GWaitCondition::~GWaitCondition()
     delete pImpl;
 }
 
+// FUNCTION: 0x004185E0
 bool GWaitCondition::Wait(GMutex *mutexArg, UInt delayArg)
 {
     return pImpl->Wait(mutexArg, delayArg);
 }
 
+// FUNCTION: 0x004185F0
 void GWaitCondition::Notify()
 {
     pImpl->Notify();
 }
+// FUNCTION: 0x00418600
 void GWaitCondition::NotifyAll()
 {
     pImpl->NotifyAll();
@@ -627,6 +630,7 @@ class GThreadList : public GNewOverrideBase
 
 GThreadList* volatile GThreadList::pRunningThreads = 0;
 
+// FUNCTION: 0x00418D40
 void GThread::FinishAllThreads()
 {
     GThreadList::FinishAllThreads();

@@ -216,6 +216,7 @@ GFxMovieDataDef::LoadTaskData::~LoadTaskData()
     }
 }
 
+// FUNCTION: 0x00917250
 void GFxMovieDataDef::LoadTaskData::OnMovieDataDefRelease()
 {
     if (LoadState <= LS_LoadingFrames)
@@ -423,6 +424,7 @@ void GFxMovieDataDef::LoadTaskData::Read(GFxLoadProcess *lpArg, GFxMovieBindProc
     }
 }
 
+// FUNCTION: 0x00918D40
 bool GFxMovieDataDef::LoadTaskData::FinishLoadingFrame(GFxLoadProcess *lpArg, bool finishedArg)
 {
     lpArg->CommitFrameTags();
@@ -1545,6 +1547,7 @@ GFxMovieDefBindStates* bindStatesArg)
     (GFxResourceKey::KeyHandle)keyVar.GetPtr());
 }
 
+// FUNCTION: 0x0091AB00
 bool GFxMovieDefImpl::GetExportedResource(GFxResourceBindData *dataArg, const GFxString& symbolArg)
 {
 
@@ -1666,6 +1669,7 @@ void GFxMovieDefImpl::VisitImportedMovies(GFxMovieDefImpl::ImportVisitor* visito
     }
 }
 
+// FUNCTION: 0x00919C10
 void GFxMovieDefImpl::VisitResources(ResourceVisitor* visitorArg, UInt visitMaskArg)
 {
 
@@ -1891,3 +1895,11 @@ void GFxInitImportActions::ExecuteInContext(GFxSprite* mArg, GFxMovieDefImpl *bi
         mArg->ExecuteImportedInitActions(sourceImportMovieVar);
     }
 }
+
+// FUNCTION: 0x009176E0 GFxMovieDataDef::GetResourceTypeCode
+// FUNCTION: 0x009176F0 GFxMovieDataDef::GetVersion
+// FUNCTION: 0x00917700 GFxMovieDataDef::GetLoadingFrame
+// FUNCTION: 0x00917710 GFxMovieDataDef::GetSWFFlags
+// FUNCTION: 0x00917720 GFxMovieDataDef::GetFrameCount
+// FUNCTION: 0x009184A0 GFxMovieDefImpl::GetResourceTypeCode
+// FUNCTION: 0x00918B90 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>>::clear

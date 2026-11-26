@@ -137,6 +137,7 @@ void GFxFontCacheManagerImpl::InvalidateAll()
     }
 }
 
+// FUNCTION: 0x00974B30
 void GFxFontCacheManagerImpl::CleanUpFont(GFxFontResource* fontArg)
 {
     GLock::Locker lockVar(&StateLock);

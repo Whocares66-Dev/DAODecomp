@@ -3775,3 +3775,7 @@ static bool (GASValue::*const EmitIsPrimitive)() const = &GASValue::IsPrimitive;
 // FUNCTION: 0x0091F910 GASString::~GASString
 // FUNCTION: 0x00937190 std::ghash_set<RecursionDescr>::add<node_ref>
 // FUNCTION: 0x00972830 std::ghash_set<GASFunctionObject>::find_index_core
+
+// FUNCTION: 0x00910170 GFxLoadProcess::GetStream
+// FUNCTION: 0x00928250 std::ghash_set<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_althashf,std::ghashset_entry<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_ref>
+// FUNCTION: 0x0092FD00 GFxActionLogger::IsVerboseActionErrors

@@ -212,6 +212,7 @@ void GStandardAllocator::SystemFree(void* memArg, bool alignedArg)
     pSystemAllocator->FreeAligned(memArg);
 }
 
+// FUNCTION: 0x0041AC60
 void* GStandardAllocator::AllocImpl(UPInt usizeArg, UPInt alignArg, UPInt extraArg)
 {
     void *retVar;
@@ -391,6 +392,7 @@ void* GStandardAllocator::AllocImpl(UPInt usizeArg, UPInt alignArg, UPInt extraA
     return retVar;
 }
 
+// FUNCTION: 0x0041AED0
 void GStandardAllocator::FreeImpl(void *memArg, bool alignedArg)
 {
 
@@ -1097,3 +1099,5 @@ void GDebugAllocator::Dump()
 {
     GAllocList::Dump();
 }
+
+// FUNCTION: 0x0041B360 GStandardAllocator::GetStats

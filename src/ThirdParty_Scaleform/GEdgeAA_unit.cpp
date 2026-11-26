@@ -407,3 +407,5 @@ void GEdgeAA::SortTrianglesByStyle()
 }
 
 #endif
+
+// FUNCTION: 0x009F23C0 GAlg::QuickSort<GPodVector<unsigned int>,GEdgeAA::EdgeIdxLess>

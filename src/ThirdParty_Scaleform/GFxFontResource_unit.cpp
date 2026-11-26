@@ -949,3 +949,6 @@ bool GFxFont::IsCJK(UInt16 codeArg)
     }
     return false;
 }
+
+// FUNCTION: 0x0095E9F0 GFxFontResource::GetResourceTypeCode
+// FUNCTION: 0x009624F0 std::ghash_set<GFxResourceId,GFxResourcePtr<GFxImageResource>>::add

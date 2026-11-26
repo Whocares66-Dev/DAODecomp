@@ -453,6 +453,7 @@ void GFxTextParagraph::AppendPlainText(GFxTextAllocator* allocatorArg, const cha
     }
 }
 
+// FUNCTION: 0x0098BD20
 void GFxTextParagraph::AppendTermNull(GFxTextAllocator* allocatorArg, const GFxTextFormat* defTextFmtArg)
 {
     if (!HasTermNull())
@@ -655,6 +656,7 @@ GFxTextParagraph::FormatRunIterator& GFxTextParagraph::FormatRunIterator::operat
     return *this;
 }
 
+// FUNCTION: 0x00987770
 const GFxTextParagraph::StyledTextRun& GFxTextParagraph::FormatRunIterator::operator* ()
 {
     if (!FormatIterator.IsFinished())
@@ -764,6 +766,7 @@ GFxTextParagraph::CharacterInfo& GFxTextParagraph::CharactersIterator::operator*
     return PlaceHolder;
 }
 
+// FUNCTION: 0x009879C0
 void GFxTextParagraph::CharactersIterator::operator++()
 {
     if (!IsFinished())
@@ -858,6 +861,7 @@ GFxTextParagraph* GFxStyledText::AppendCopyOfParagraph(const GFxTextParagraph& s
     return paraVar;
 }
 
+// FUNCTION: 0x0098C550
 GFxTextParagraph* GFxStyledText::InsertNewParagraph(GFxStyledText::ParagraphsIterator& iterArg,
 const GFxTextParagraphFormat* defParaFmtArg)
 {
@@ -1405,6 +1409,7 @@ void GFxStyledText::SetDefaultParagraphFormat(const GFxTextParagraphFormat* defa
     pDefaultParagraphFormat = const_cast<GFxTextParagraphFormat*>(defaultParagraphFmtArg);
 }
 
+// FUNCTION: 0x00987AF0
 GFxString GFxStyledText::GetHtml() const
 {
     GFxString retStrVar;
@@ -1668,6 +1673,7 @@ UPInt GFxStyledText::GetLength() const
     return lengthVar;
 }
 
+// FUNCTION: 0x009884F0
 GFxString GFxStyledText::GetText() const
 {
     GFxString retStrVar;
@@ -3218,3 +3224,7 @@ bool multilineArg, bool condenseWhiteArg, const GFxTextStyleManager* styleMgrArg
 }
 
 // FUNCTION: 0x00984E80 GFxTextParagraphFormat::IsBullet
+
+// FUNCTION: 0x009866A0 GFxSGMLCharIter<wchar_t>::DecodeEscapedChar
+// FUNCTION: 0x0098A5B0 GRangeDataArray<GPtr<GFxTextFormat>>::SetRange
+// FUNCTION: 0x0098A980 GRangeDataArray<GPtr<GFxTextFormat>>::RemoveRange

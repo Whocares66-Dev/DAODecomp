@@ -2508,11 +2508,12 @@ static void GFx_SpriteDuplicateMovieClip(const GASFnCall& fnArg)
     }
 }
 
+// FUNCTION: 0x0096E210
 static void GFx_SpriteAttachMovie(const GASFnCall& fnArg)
 {
     fnArg.Result->SetUndefined();
-    GFxSprite* spriteVar = GFx_SpriteGetTarget(fnArg);
-    if (spriteVar == NULL || fnArg.NArgs < 3) return;
+    GPtr<GFxSprite> spriteVar = GFx_SpriteGetTarget(fnArg);
+    if (!spriteVar || fnArg.NArgs < 3) return;
 
     GASString sa0Var(fnArg.Arg(0).ToString(fnArg.Env));
 
@@ -2559,16 +2560,17 @@ static void GFx_SpriteAttachMovie(const GASFnCall& fnArg)
     }
 }
 
+// FUNCTION: 0x0096E500
 static void GFx_SpriteAttachBitmap(const GASFnCall& fnArg)
 {
     fnArg.Result->SetUndefined();
-    GFxSprite* spriteVar = GFx_SpriteGetTarget(fnArg);
-    if (spriteVar == NULL || fnArg.NArgs < 2)
+    GPtr<GFxSprite> spriteVar = GFx_SpriteGetTarget(fnArg);
+    if (!spriteVar || fnArg.NArgs < 2)
     return;
     if (spriteVar->GetVersion() < 8)
     return;
 
-    GPtr<GASObject> objVar = fnArg.Arg(0).ToObject();
+    GPtr<GASObject> objVar = fnArg.Arg(0).ToObject(fnArg.Env);
     if (!objVar || objVar->GetObjectType() != GASObject::Object_BitmapData)
     {
         spriteVar->LogScriptWarning("Error: %s.attachBitmap() failed - the argument is not a BitmapData.\n",
@@ -2622,11 +2624,12 @@ static void GFx_SpriteAttachBitmap(const GASFnCall& fnArg)
     }
 }
 
+// FUNCTION: 0x0096E820
 static void GFx_SpriteCreateEmptyMovieClip(const GASFnCall& fnArg)
 {
     fnArg.Result->SetUndefined();
-    GFxSprite* spriteVar = GFx_SpriteGetTarget(fnArg);
-    if (spriteVar == NULL || fnArg.NArgs < 2) return;
+    GPtr<GFxSprite> spriteVar = GFx_SpriteGetTarget(fnArg);
+    if (!spriteVar || fnArg.NArgs < 2) return;
 
     GTL::garray<GFxSwfEvent*> dummyEventHandlersVar;
     GFxCharPosInfo osVar = GFxCharPosInfo( GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip),
@@ -2644,11 +2647,12 @@ static void GFx_SpriteCreateEmptyMovieClip(const GASFnCall& fnArg)
     fnArg.Result->SetAsCharacter(spriteChVar);
 }
 
+// FUNCTION: 0x0096E980
 static void GFx_SpriteCreateTextField(const GASFnCall& fnArg)
 {
     fnArg.Result->SetUndefined();
-    GFxSprite* spriteVar = GFx_SpriteGetTarget(fnArg);
-    if (spriteVar == NULL || fnArg.NArgs < 6) return;
+    GPtr<GFxSprite> spriteVar = GFx_SpriteGetTarget(fnArg);
+    if (!spriteVar || fnArg.NArgs < 6) return;
 
     GTL::garray<GFxSwfEvent*> dummyEventHandlersVar;
     GFxCharPosInfo osVar = GFxCharPosInfo( GFxResourceId(GFxCharacterDef::CharId_EmptyTextField),
@@ -3715,3 +3719,8 @@ void GASMovieClipProto::GlobalCtor(const GASFnCall& fnArg)
 }
 
 // FUNCTION: 0x0091FCF0 GFxASCharacter::GetFocusRect
+
+// FUNCTION: 0x0095AFF0 GFxASCharacter::GetTabIndex
+// FUNCTION: 0x0096BDE0 GFxSpriteDef::GetWidth
+// FUNCTION: 0x0096BE40 GFxSpriteDef::GetResourceTypeCode
+// FUNCTION: 0x0096CD90 GFxSprite::GetASEnvironment
