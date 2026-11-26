@@ -19,6 +19,8 @@ namespace GraphicsStructures {
 class ObjectNodeEmitterBlueprint;
 class EmitterRenderData;
 class SplatObject;
+class Splat;
+template<class T> class Array;
 class Object;
 class SpriteParticle;
 // One physics shape the emitter spawns on (12 bytes): BindToPhysicsShapes 0x005420F0 grows shapes by one through
@@ -88,6 +90,7 @@ public:
     void UpdateParentTransform();                                       // 0x00540300
     void FillSplats();                                                  // 0x00540090
     void UpdateSplats(float dt);                                        // 0x005411B0
+    void RemoveAt(unsigned int index, Array<Splat>* array);             // 0x005404E0
     void SpawnSplat(SpriteParticle* particle);                          // 0x005405E0 (ObjectNodeEmitterSprite<PhysicsSpriteParticle>::UpdateParticles 0x00552491 passes a touched particle)
     // the physics material name, text (+0x314): an out-of-line accessor, folded with Stub::GetAddress_0x314 0x0053DCA0
     // (PhysicsSpriteParticle::CreatePhysicsActor 0x00554159 copies it into its sphere's material name; UnregisterPhysics

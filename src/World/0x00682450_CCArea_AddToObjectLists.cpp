@@ -4,8 +4,6 @@
 // out of line (0x006F1340)
 namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
-CCObject* __stdcall GetCCObjectById(unsigned int objectId);  // 0x0067AE90: the game object's vftable slot 6 (as CCObject)
-
 // FUNCTION: 0x00682450
 void CCArea::AddToObjectLists(volatile unsigned int objectId)
 {

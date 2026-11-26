@@ -2,7 +2,10 @@
 // GraphicsStructures::PHYLoader: loads a PHY physics resource; 0xC bytes (the part, then the SynchSafePointer holder).
 #include "Multithreading/SynchSafePointer.h"
 
+namespace Gff4 { class StructReader; }
+
 namespace GraphicsStructures {
+class PHYBuilder;
 class PHYLoaderPart;
 class PHYLoader {
 public:
@@ -10,8 +13,10 @@ public:
     ~PHYLoader();  // 0x0058B9A0
     bool LoadFromResource(const void* name, int unused);  // 0x0058BF00
     bool LoadPHY(void* data, unsigned size, int type);  // 0x0058BDD0
+    bool ReadPHYRoot(Gff4::StructReader* reader);  // 0x0058BB90
+    void ReadPHYNode(Gff4::StructReader* reader);  // 0x0058BA10
 
-    PHYLoaderPart* part;  // +0x0
+    PHYBuilder* part;  // +0x0
     Multithreading::SynchSafePointer<int> sync;  // +0x4
 };
 }

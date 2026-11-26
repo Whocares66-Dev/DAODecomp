@@ -172,7 +172,14 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
     GFxSharedState* psharedState);
     ~GFxFontManager();
 
+    struct FontSearchPathInfo;
+
     GFxFontHandle* CreateFontHandle(const char* pfontName, UInt matchFontFlags);
+    GFxFontHandle* CreateFontHandle(const char* pfontName, UInt matchFontFlags,
+                                    bool allowListOfFonts, FontSearchPathInfo* psearchInfo); // 0x009A00F0
+    GFxFontHandle* CreateFontHandle(const char* fontNameArg, bool boldArg, bool italicArg,
+                                    bool deviceArg, bool allowListOfFonts,
+                                    FontSearchPathInfo* psearchInfo); // 0x00990800
 
     GFxFontHandle* CreateFontHandle(const char* fontNameArg, bool boldArg, bool italicArg, bool deviceArg = 0)
     {

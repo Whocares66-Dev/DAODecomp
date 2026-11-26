@@ -121,6 +121,7 @@ public:
     // the index in objectIds (sorted by x) to insert an object at x; 0 to append (AddToObjectLists 0x006824AB: the
     // out pointer and the float pushed, ecx = this)
     int FindObjectIndexByX(unsigned int* outIndex, float x);  // 0x0067CD00
+    CCObject* GetCCObjectById(unsigned int objectId);  // 0x0067AE90
     void* FindNearestNamedEntry(void* name, float* position);  // 0x0067CDD0
     int GetAreasOfEffectAffecting(const Math::Vector4f& position, ECBase::ECDynArray<unsigned int>& outIds);  // 0x0073EFE0: outIds is the this of ECDynArray<unsigned int>::VectorContains 0x008663A0 (0x0073F033)
     void GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::vector<void*>* outDoors);  // 0x00685100

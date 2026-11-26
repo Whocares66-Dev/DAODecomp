@@ -1,35 +1,14 @@
-// Candidate for 0x0067AE90 GetCCObjectById.
-
-class CGameObjectArray {
-public:
-    void GetGameObject(unsigned int objectId, void** out);
-};
-
-class GameObject {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void* Slot6();
-};
-
-class ClientExoApp {
-public:
-    char pad0[0xcc];
-    CGameObjectArray* gameObjectArray;
-};
-
-extern ClientExoApp* g_clientExoApp;
+#include "CCArea.h"
+#include "CClientExoApp.h"
+#include "CGameObjectArray.h"
+#include "CGameObject.h"
 
 // FUNCTION: 0x0067AE90
-void* __stdcall GetCCObjectById(unsigned int objectId)
+CCObject* CCArea::GetCCObjectById(unsigned int objectId)
 {
-    g_clientExoApp->gameObjectArray->GetGameObject(objectId, (void**)&objectId);
+    g_clientExoApp->objectArray->GetGameObject(objectId, reinterpret_cast<int*>(&objectId));
     if (objectId != 0) {
-        return ((GameObject*)objectId)->Slot6();
+        return reinterpret_cast<CCObject*>(reinterpret_cast<CGameObject*>(objectId)->vf18());
     }
     return 0;
 }

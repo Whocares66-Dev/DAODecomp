@@ -52,13 +52,14 @@ public:
     bool HasTextureParameter(void* name);                       // 0x004FF330
     void SetTextureParameterByName(void* name, void* resourceName);  // 0x00502840
     bool ApplyParamDefaults(ECBase::ECDynArray<MaterialArtParameter*>& params);  // 0x005028C0
+    bool ApplyMaterialDefaults();                               // 0x00502BB0
     void SetVector4ArrayParameter(void* name, void* array);     // 0x00502770
     void ProvideParameter(class ParameterRequest* request, void* passBlock);  // 0x004FF7A0 (MaterialObjectInstance::ApplyPassParameters 0x004F33AF)
     static unsigned int s_nextId;                               // 0x00C310BC
     static int s_instanceCount;                                 // 0x00C310C0
 
     Multithreading::SynchSafePointer<int> handle;               // +0x08
-    unsigned char field10;                                      // +0x10 (set to 1)
+    bool field10;                                               // +0x10 (set to 1)
     unsigned int field14;                                       // +0x14
     int field18;                                                // +0x18 (-1)
     ECBase::ECString name1C, name38, name54;                    // +0x1C, +0x38, +0x54

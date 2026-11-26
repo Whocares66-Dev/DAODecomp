@@ -1,13 +1,28 @@
 #pragma once
-// Drafted by tools/gen_headers.py for TexManager::TexturePool: verify and fix; every line is from what matched files prove.
 #include "Multithreading/Mutex.h"
+#include "ECBase/ECDynArray.h"
+#include "TexManager/TextureShape.h"
+#include <map>
+#include <vector>
 #include <string>
 #include <stddef.h>
-namespace TexManager { class Texture; }
 
+namespace Graphics { class GraphicsDriver; }
 namespace TexManager {
+class Texture;
+struct PoolEntry {
+    union {
+        __int64 raw;
+        struct { Texture* texture; bool inUse; };
+    };
+};
+
 class TexturePool {
 public:
+    struct Spec : TextureShape {
+        unsigned int count;
+    };
+
     void AddTextureSize(TexManager::Texture* texture);  // 0x008477B0
     void DestroyAll();  // 0x008490A0
     void* find_pair(void* out, const std::wstring& key);  // 0x00847BE0
@@ -19,15 +34,20 @@ public:
     void RecreateTextures();  // 0x00847C80
     void PreallocateTextures();  // 0x00849820
     void * AcquireTexture(int width, int height, int mips, int format, int flags);  // 0x00849980
+    Texture* CreatePooledDeviceTexture(const TextureShape* shape, Graphics::GraphicsDriver* renderer);  // 0x00847830
 
-    char pad_0000[0x44];  // +0x0 nothing proves a field here
+    ECBase::ECDynArray<Spec> specs;  // +0x00
+    int unk10;  // +0x10
+    std::map<TextureShape, std::vector<PoolEntry> > shapes;  // +0x14
+    char pad_0020[0x24];  // +0x20
     Multithreading::Mutex mutex;  // +0x44 structs.csv
-    char pad_0064[0x4];  // +0x64 nothing proves a field here
+    int unk64;  // +0x64
     int pooledBytes;  // +0x68 structs.csv
     int freeCount;  // +0x6C structs.csv
 };
 }
 typedef char TexManager__TexturePool_size[sizeof(TexManager::TexturePool) == 0x70 ? 1 : -1];
+typedef char TexManager__TexturePool_off_shapes[offsetof(TexManager::TexturePool, shapes) == 0x14 ? 1 : -1];
 typedef char TexManager__TexturePool_off_mutex[offsetof(TexManager::TexturePool, mutex) == 0x44 ? 1 : -1];
 typedef char TexManager__TexturePool_off_pooledBytes[offsetof(TexManager::TexturePool, pooledBytes) == 0x68 ? 1 : -1];
 typedef char TexManager__TexturePool_off_freeCount[offsetof(TexManager::TexturePool, freeCount) == 0x6C ? 1 : -1];

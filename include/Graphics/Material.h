@@ -18,10 +18,10 @@ public:
     virtual void GetMemoryFootprint(int* systemBytes, int* otherBytes);  // slot 1, 0x00503410
     virtual ECBase::ECString* vf08();                                   // slot 2: the name of the material
     virtual void vf0C();
-    virtual void vf10();
+    virtual ECBase::ECDynArray<MaterialSemantic*>* GetSemantics();       // slot 4 (+0x10)
     virtual void vf14();
     virtual void* FindSemanticByName(void* name);                       // slot 6, 0x00503140
-    virtual void vf1C();
+    virtual bool IsValid();                                             // slot 7 (+0x1C)
     virtual void VisitPassShaders(void* device);                         // slot 8, 0x005034C0
     virtual void AddSemantic(MaterialSemantic* semantic);                // slot 9, 0x00503520
     virtual void SetName(const ECBase::ECString& name);                  // slot 10 (MaterialTemp::Build 0x0050B2E0)

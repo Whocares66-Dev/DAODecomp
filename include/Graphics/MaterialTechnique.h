@@ -10,6 +10,7 @@
 namespace Graphics {
 class MaterialParameterBlock;
 class ParameterRequest;
+class MaterialArtParameter;
 
 struct TechniquePassState {
     int data[3];
@@ -36,6 +37,7 @@ class MaterialPass : public IMemoryFootprint { public:
  void AddBinding(class MaterialParam* parameter);
  void SetName(const void* name);                                     // the folded empty 0x00455850
  void InitParameterBlock(MaterialParameterBlock* block);             // 0x005063B0 (ret 4)
+ ECBase::ECDynArray<MaterialArtParameter*>* GetArtParameters();      // 0x00439320 (Stub::GetAddress_0x68)
  unsigned char data[0x94];  // +0x04: 0x114 bytes (the builder's new); fields not declared yet
  // +0x98: the parameter requests MaterialObjectInstance::ApplyPassParameters 0x004F3340 walks (ECDynArray::GetRange
  // 0x005D2480 on pass+0x98, each element handed to ProvideParameter)
@@ -48,7 +50,7 @@ class MaterialPass : public IMemoryFootprint { public:
 };
 class MaterialTechnique : public IMemoryFootprint {
 public:
- virtual ~MaterialTechnique(); virtual void GetMemoryFootprint(int*, int*); virtual void vf08(); virtual std::vector<MaterialPass*>* vf0C(); virtual void* GetPass(unsigned int);
+ virtual ~MaterialTechnique(); virtual void GetMemoryFootprint(int*, int*); virtual void vf08(); virtual ECBase::ECDynArray<MaterialPass*>* vf0C(); virtual void* GetPass(unsigned int);
  bool ValidatePasses(); bool Validate(); void VisitShaders(void*); MaterialTechnique(); void AddPass(MaterialPass*);
  std::wstring name; bool unk20; unsigned char unk21, unk22, unk23;
  TechniquePassState pr; ECBase::ECDynArray<MaterialPass*> passes;
