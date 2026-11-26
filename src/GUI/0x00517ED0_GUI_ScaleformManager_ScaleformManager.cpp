@@ -16,9 +16,8 @@
 #include <stddef.h>
 
 
-// Their headers still carry their own std (GuiCommands.h, GUI/ScaleformAtlas.h): declared here until they are real.
 #include "GuiCommands.h"
-namespace GUI { class ScaleformAtlas { public: ScaleformAtlas(); ~ScaleformAtlas(); int pad[26]; }; }
+#include "GUI/ScaleformAtlas.h"
 
 class GuiMovie;
 namespace Graphics { class MaterialState; }

@@ -1,55 +1,13 @@
 // Candidate for 0x00518190 GUI::ScaleformManager::LoadIconAtlases.
 
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#include <vector>
-// The atlas header owns legacy STL stand-ins; isolate those from ECString's VC8 STL.
-#define std ScaleformAtlasStd
-#include "GUI/ScaleformAtlas.h"  // verified class header (tools/adopt.py)
+#include "GUI/ScaleformAtlas.h"
 #include "Multithreading/SynchSafePointer.h"
-#undef std
-namespace Multithreading {
-class ResourceHandleBase {
-public:
-    __int64 unk0;
-};
-}
 
 class Texture;
 
-namespace std {
-template<> class vector<ECBase::ECString, allocator<ECBase::ECString> > {
-public:
-    int unk0;
-    ECBase::ECString* _Myfirst;
-    ECBase::ECString* _Mylast;
-    ECBase::ECString* _Myend;
-    unsigned size() const;
-};
-template<> class vector<Multithreading::SynchSafePointer<Texture>, allocator<Multithreading::SynchSafePointer<Texture> > > {
-public:
-    int unk0;
-    Multithreading::SynchSafePointer<Texture>* _Myfirst;
-    Multithreading::SynchSafePointer<Texture>* _Mylast;
-    Multithreading::SynchSafePointer<Texture>* _Myend;
-    void push_back(const Multithreading::SynchSafePointer<Texture>& value);
-};
-}
-namespace ECBase {
-template<> class ECDynArray<Multithreading::SynchSafePointer<Texture> > : public std::vector<Multithreading::SynchSafePointer<Texture> > {
-public:
-    void Clear(bool release);  // 0x004F7F00
-};
-template<> class ECDynArray<ECString> : public std::vector<ECString> {
-public:
-    static ECString s_default;
-    __forceinline unsigned Count() const { return this->_Myfirst == 0 ? 0 : (unsigned)(this->_Mylast - this->_Myfirst); }
-    __forceinline ECString& operator[](unsigned i) {
-        if (i < Count())
-            return ((ECString* volatile&)this->_Myfirst)[i];
-        return s_default;
-    }
-};
-}
+template<> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
+template<> void std::vector<Multithreading::SynchSafePointer<Texture> >::push_back(const Multithreading::SynchSafePointer<Texture>&);
+template<> void ECBase::ECDynArray<Multithreading::SynchSafePointer<Texture> >::Clear(bool release);
 
 namespace TexManager {
 class TextureManager {
@@ -73,7 +31,7 @@ public:
 // FUNCTION: 0x00518190
 void GUI::ScaleformManager::LoadIconAtlases() {
     iconAtlasTextures.Clear(false);
-    ECBase::ECDynArray<ECBase::ECString>* names = (ECBase::ECDynArray<ECBase::ECString>*)atlas.GetTextureNames();
+    ECBase::ECDynArray<ECBase::ECString>* names = atlas.GetTextureNames();
     for (unsigned i = 0; i < names->size(); ++i) {
         if ((*names)[i].Find(L"atl_ico_", 0) == 0) {
             iconAtlasTextures.push_back(TexManager::TextureManager::Get()->Load((*names)[i], 1, 0));

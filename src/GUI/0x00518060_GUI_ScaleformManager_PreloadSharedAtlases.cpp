@@ -1,52 +1,12 @@
 // Candidate for 0x00518060 GUI::ScaleformManager::PreloadSharedAtlases.
 
-// Isolate the atlas header's legacy STL declarations from ECString's VC8 STL.
-#define std AtlasHeaderStd
 #include "GUI/ScaleformAtlas.h"
-#undef std
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#include <vector>
 #include "Multithreading/SynchSafePointer.h"
-namespace Multithreading {
-class ResourceHandleBase {
-public:
-    void* target;
-    char weak;
-};
-}
 
 class Texture;
 
-namespace std {
-template<> class vector<ECBase::ECString> {
-public:
-    int unk0;
-    ECBase::ECString* _Myfirst;
-    ECBase::ECString* _Mylast;
-    ECBase::ECString* _Myend;
-    unsigned size() const;
-};
-template<> class vector<Multithreading::SynchSafePointer<Texture> > {
-public:
-    int unk0;
-    Multithreading::SynchSafePointer<Texture>* _Myfirst;
-    Multithreading::SynchSafePointer<Texture>* _Mylast;
-    Multithreading::SynchSafePointer<Texture>* _Myend;
-    void push_back(const Multithreading::SynchSafePointer<Texture>&);
-};
-}
-namespace ECBase {
-template<> class ECDynArray<ECString> : public std::vector<ECString> {
-public:
-    static ECString s_default;
-    __forceinline unsigned Count() const { return this->_Myfirst == 0 ? 0 : (unsigned)(this->_Mylast - this->_Myfirst); }
-    __forceinline ECString& operator[](unsigned i) {
-        if (i < Count())
-            return ((ECString* volatile&)this->_Myfirst)[i];
-        return s_default;
-    }
-};
-}
+template<> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
+template<> void std::vector<Multithreading::SynchSafePointer<Texture> >::push_back(const Multithreading::SynchSafePointer<Texture>&);
 
 namespace TexManager {
 class TextureManager {
@@ -69,7 +29,7 @@ public:
 
 // FUNCTION: 0x00518060
 void GUI::ScaleformManager::PreloadSharedAtlases() {
-    ECBase::ECDynArray<ECBase::ECString>* names = reinterpret_cast<ECBase::ECDynArray<ECBase::ECString>*>(atlas.GetTextureNames());
+    ECBase::ECDynArray<ECBase::ECString>* names = atlas.GetTextureNames();
     for (unsigned i = 0; i < names->size(); ++i) {
         if ((*names)[i].Find(L"_shared_", 0) != -1) {
             sharedAtlasTextures.push_back(TexManager::TextureManager::Get()->Load((*names)[i], 1, 0));
