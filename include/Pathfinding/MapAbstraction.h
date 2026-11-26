@@ -1,6 +1,7 @@
 #pragma once
 #include <string.h>
 #include "Gff4/StructReader.h"
+#include "Pathfinding/Grid.h"
 #include <vector>
 #include <utility>
 struct Word { unsigned int x; };
@@ -24,28 +25,6 @@ template<class T> __forceinline const VectorStorage<T>& Storage(const std::vecto
 }
 namespace Pathfinding {
 class MapAbstraction;
-struct Grid {
-    int pad[8];
-    union { int width; int columns; };
-    union { int height; int rows; };
-    char pad28[0x14];
-    unsigned char* cells;
-    short* heights;
-    unsigned char* soundData;
-    unsigned char* lightSubsets8;
-    unsigned short* lightSubsets16;
-    int lightSubsetShift;
-    MapAbstraction* abstraction;  // +0x54
-    bool ownsArrays;
-    ~Grid();
-    void SetAbstraction(void* mapAbstraction);
-    unsigned char CellKind(int, int);
-    int CellCounter(int, int);
-    int CellRingCounter(int, int);
-    bool CanStepOnto(unsigned int, unsigned int);
-    int ColumnOfPoint(float*);
-    int RowOfPoint(float*);
-};
 struct Block { unsigned short offset; unsigned char entranceCount; unsigned char unk3; };
 struct FloodBits { int bitCount; std::vector<unsigned int> words; FloodBits() : bitCount(0) {} };
 class MapAbstraction {

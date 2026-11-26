@@ -31,8 +31,8 @@ using namespace Pathfinding;
 void* MapAbstractionBuilder::Build()
 {
     Grid* g = gridPtr;
-    int h24 = g->height;
-    int h20 = g->width;
+    int h24 = g->rows;
+    int h20 = g->columns;
     int bs = blockSide;
     int y = (bs + h24 - 1) / bs;
     int x = (bs + h20 - 1) / bs;

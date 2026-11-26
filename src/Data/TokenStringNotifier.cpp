@@ -17,7 +17,7 @@ public:
 
 // From src/Data/0x005C75A0_SmartData_TokenStringNotifier_Notify.cpp
 // FUNCTION: 0x005C75A0
-void SmartData::TokenStringNotifier::Notify()
+void SmartData::TokenStringNotifier::UpdateValue()
 {
     Messages::Send(unk44, unk48);
 }

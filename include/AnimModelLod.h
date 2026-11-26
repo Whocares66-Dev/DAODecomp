@@ -10,10 +10,8 @@ class Resources;
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-namespace GraphicsStructures {
-class ConstructMergeObjectTask : public Multithreading::Task { public: ConstructMergeObjectTask(void*, void*, std::wstring*, int, unsigned int, int, int, int); int pad[(0x54 - 0x18)/4]; };
-class ConstructMorphMergeObjectTask : public Multithreading::Task { public: ConstructMorphMergeObjectTask(void*, void*, Multithreading::SynchSafePointer<int>, unsigned char, void*, int, int, int, int, int); int pad[(0x60 - 0x18)/4]; };
-}
+#include "GraphicsStructures/ConstructMergeObjectTask.h"
+#include "GraphicsStructures/ConstructMorphMergeObjectTask.h"
 class AnimModelLod : public std::vector<void*> {
 public:
  // 0x54 bytes. The constructor 0x00A6D960 copies the name (ECString) to +0x0, builds the arrays at +0x1C and +0x2C with
