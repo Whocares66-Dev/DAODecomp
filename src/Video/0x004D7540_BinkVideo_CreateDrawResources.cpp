@@ -77,7 +77,8 @@ public:
 extern float g_binkTargetWidth, g_binkTargetHeight;
 extern int g_binkQuadVertexBuffer, g_binkVertexDeclaration;
 extern Multithreading::SynchSafePointer<Graphics::MaterialShader> g_binkNoAlphaPixelShader,g_binkAlphaPixelShader,g_binkVertexShader;
-extern int DAT_00c2c088[4];
+namespace Renderer { struct VertexStream; }
+namespace ECBase { template<class T> struct ECDynArray { static int s_default[4]; }; }
 extern "C" void _invalid_parameter_noinfo();
 void __cdecl operator delete(void*);
 namespace BinkVideo {
@@ -87,7 +88,7 @@ extern int s_noAlphaPsYplane,s_noAlphaPsCrplane,s_noAlphaPsCbplane,s_noAlphaPsAl
 typedef int (__thiscall *CreateStream)(void*,int,int,int,int,int,int);
 typedef int (__thiscall *CreateBatch)(void*,void*,int,int,int,void*,int);
 typedef int (__thiscall *GetParam)(void*,void*,std::string*);
-__forceinline int* element(std::vector<Math::Vector4f>& v) { if (v.first && (v.last-v.first)) { if ((unsigned)(v.last-v.first) <= 0) _invalid_parameter_noinfo(); return (int*)v.first; } return DAT_00c2c088; }
+__forceinline int* element(std::vector<Math::Vector4f>& v) { if (v.first && (v.last-v.first)) { if ((unsigned)(v.last-v.first) <= 0) _invalid_parameter_noinfo(); return (int*)v.first; } return ECBase::ECDynArray<Renderer::VertexStream>::s_default; }
 __forceinline void param(int& out, Graphics::GraphicsDriver* device, void* shader, const char* name, unsigned len, int slot) { std::string s; s.capacity=15; s.size=0; *(char*)s.buf=0; s.assign(name,len); out=((GetParam)(*(void***)device)[slot/4])(device,shader,&s); if(s.capacity>=16) operator delete(s.ptr); }
 __forceinline void vertexParam(int& out, Graphics::GraphicsDriver* device, Multithreading::SynchSafePointer<Graphics::MaterialShader>& shader, const char* name, unsigned len, int slot) { std::string s; s.capacity=15; s.size=0; *(char*)s.buf=0; s.assign(name,len); out=((GetParam)(*(void***)device)[slot/4])(device,static_cast<ShaderHandleEntry*>(shader.GetDword_0x0())->GetDword_0x34(),&s); if(s.capacity>=16) operator delete(s.ptr); }
 // FUNCTION: 0x004D7540

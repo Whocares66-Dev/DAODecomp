@@ -47,7 +47,7 @@ public:
 };
 }
 
-extern char DAT_00c31c90;
+namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
 
 // FUNCTION: 0x00802870
 void GUI::GUIPaperdoll::SetMorphTexture(const ECBase::ECString& part, const ECBase::ECString& parameter, const ECBase::ECString& texture)
@@ -59,6 +59,6 @@ void GUI::GUIPaperdoll::SetMorphTexture(const ECBase::ECString& part, const ECBa
         t.b = parameter;
         idx = field_0x1E4->tex.push_back_index(t);
     }
-    HeadPreset::Texture* p = field_0x1E4->tex.get(idx, (HeadPreset::Texture*)&DAT_00c31c90);
+    HeadPreset::Texture* p = field_0x1E4->tex.get(idx, &ECBase::ECDynArray<HeadPreset::Texture>::s_default);
     p->c = texture;
 }

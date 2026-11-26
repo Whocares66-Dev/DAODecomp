@@ -2,13 +2,14 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Math { struct Vector4f { int a,b,c,d; }; }
 namespace D3DDriver { struct D3DStateChange { int a,b,c,d; }; }
-extern Math::Vector4f DAT_00c2c088;
+namespace Renderer { struct VertexStream; }
+namespace ECBase { template<class T> struct ECDynArray { static Math::Vector4f s_default; }; }
 namespace std {
 template<class T> class vector { public:
  int proxy; T* first; T* last; T* end;
  vector(unsigned int); void resize(unsigned int); __declspec(nothrow) void _Tidy();
  ~vector() { _Tidy(); }
- T& at0() { if (!first || (last-first)==0) return *(T*)&DAT_00c2c088; if ((unsigned)(last-first)<=0) _invalid_parameter_noinfo(); return *first; }
+ T& at0() { if (!first || (last-first)==0) return *(T*)&ECBase::ECDynArray<Renderer::VertexStream>::s_default; if ((unsigned)(last-first)<=0) _invalid_parameter_noinfo(); return *first; }
 };
 }
 namespace Graphics { class GraphicsDriver { public:

@@ -400,6 +400,7 @@ public:
     union {  // +0x204
         float unk204;
         float field_0x204;
+        float overbiteUnderbite;
     };
     union {  // +0x208
         float unk208;
@@ -415,7 +416,10 @@ public:
     };
     float field_0x214;  // +0x214
     char pad_0218[0x8];
-    float unk220;  // +0x220
+    union {  // +0x220
+        float unk220;
+        float eyeShape;
+    };
     union {  // +0x224
         float cheekboneWeight;
         float unk224;
@@ -427,12 +431,16 @@ public:
     union {  // +0x22C
         float unk22C;
         float field_0x22C;
+        float cheekShallowFull;
     };
     union {  // +0x230
         float unk230;
         float cheekboneHeight;
     };
-    float unk234;  // +0x234
+    union {  // +0x234
+        float unk234;
+        float cheekWidth;
+    };
     union {  // +0x238
         float browWeight;
         float unk238;
@@ -465,7 +473,10 @@ public:
         float unk254;
         float bridgeWidth;
     };
-    float unk258;  // +0x258
+    union {  // +0x258
+        float unk258;
+        float noseHeight;
+    };
     union {  // +0x25C
         float unk25C;
         float noseDepth;
@@ -482,14 +493,23 @@ public:
         float tipWeight;
         float tipDepth;
     };
-    float unk26C;  // +0x26C
+    union {  // +0x26C
+        float unk26C;
+        float nostrilWidth;
+    };
     float noseShape;  // +0x270
     union {  // +0x274
         float unk274;
         float earHeight;
     };
-    float unk278;  // +0x278
-    float unk27C;  // +0x27C
+    union {  // +0x278
+        float unk278;
+        float earSize;
+    };
+    union {  // +0x27C
+        float unk27C;
+        float neckThickness;
+    };
     char pad_0280[0xC];
     float field_0x28C;  // +0x28C
     char pad_0290[0x1C];

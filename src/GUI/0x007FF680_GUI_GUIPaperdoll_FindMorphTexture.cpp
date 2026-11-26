@@ -6,7 +6,8 @@ template<class T> inline T* GetTexture(std::vector<T>& values, unsigned i, T* df
 {
     return i < values.size() ? &values[i] : dflt;
 }
-extern char DAT_00C31C90;
+namespace GUI { namespace HeadPreset { struct Texture; } }
+namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
 
 namespace GUI {
 namespace HeadPreset {
@@ -35,8 +36,8 @@ public:
 int GUI::GUIPaperdoll::FindMorphTexture(ECBase::ECString* part, ECBase::ECString* parameter)
 {
     for (unsigned i = 0; i < field_0x1E4->tex.size(); ++i) {
-        if (GetTexture(field_0x1E4->tex, i, (HeadPreset::Texture*)&DAT_00C31C90)->a.EqualsNoCase(part)
-            && GetTexture(field_0x1E4->tex, i, (HeadPreset::Texture*)&DAT_00C31C90)->b.EqualsNoCase(parameter))
+        if (GetTexture(field_0x1E4->tex, i, &ECBase::ECDynArray<HeadPreset::Texture>::s_default)->a.EqualsNoCase(part)
+            && GetTexture(field_0x1E4->tex, i, &ECBase::ECDynArray<HeadPreset::Texture>::s_default)->b.EqualsNoCase(parameter))
             return i;
     }
     return -1;

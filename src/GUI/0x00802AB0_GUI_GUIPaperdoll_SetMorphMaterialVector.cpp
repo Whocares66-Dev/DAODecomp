@@ -2,7 +2,8 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-extern char DAT_00c31ce8;
+namespace GUI { namespace HeadPreset { struct MaterialVectorParam; } }
+namespace ECBase { template<class T> struct ECDynArray { static char s_default; }; }
 namespace std {
 struct wstring {
     int pad[7];
@@ -29,15 +30,13 @@ struct vector {
     __forceinline unsigned size() const { T* p = first; if (p == 0) return 0; return last-p; }
     __forceinline unsigned checked_size() const { return first == 0 ? 0 : last - first; }
     __forceinline T& operator[](unsigned i) { if (!(i < checked_size())) _invalid_parameter_noinfo(); return first[i]; }
-    __forceinline T* get(unsigned i) { return i < checked_size() ? &(*this)[i] : (T*)&DAT_00c31ce8; }
+    __forceinline T* get(unsigned i) { return i < checked_size() ? &(*this)[i] : (T*)&ECBase::ECDynArray<GUI::HeadPreset::MaterialVectorParam>::s_default; }
 };
 }
 
 namespace Math {
 
 }
-
-extern char DAT_00c31ce8;
 
 namespace GUI {
 namespace HeadPreset {

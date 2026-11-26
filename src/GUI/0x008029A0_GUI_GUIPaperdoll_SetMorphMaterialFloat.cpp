@@ -46,7 +46,8 @@ public:
 };
 }
 
-extern char DAT_00c31d38[];
+namespace GUI { namespace HeadPreset { struct MaterialParam; } }
+namespace ECBase { template<class T> struct ECDynArray { static char s_default[0x40]; }; }
 
 // FUNCTION: 0x008029A0
 void GUI::GUIPaperdoll::SetMorphMaterialFloat(void* part, void* parameter, int component, float value)
@@ -65,7 +66,7 @@ void GUI::GUIPaperdoll::SetMorphMaterialFloat(void* part, void* parameter, int c
     HeadPreset::MaterialValue* first = v.first;
     HeadPreset::MaterialValue* target;
     if (first == 0 || (unsigned)idx >= (unsigned)v.size()) {
-        target = (HeadPreset::MaterialValue*)DAT_00c31d38;
+        target = (HeadPreset::MaterialValue*)ECBase::ECDynArray<GUI::HeadPreset::MaterialParam>::s_default;
     } else {
         target = first + idx;
     }

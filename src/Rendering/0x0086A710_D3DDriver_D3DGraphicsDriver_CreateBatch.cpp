@@ -9,7 +9,7 @@ struct VertexStream {
     unsigned stride;
 };
 }
-extern Renderer::VertexStream DAT_00c2c088;
+namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
 
 namespace D3DDriver { unsigned GetPrimitiveCount(unsigned count, unsigned primitiveType); }
 namespace GraphicsStructures { bool GetVertexElementMasks(void* elements, unsigned int* usageMask, unsigned int* texcoordMask, unsigned char* colorMask); }
@@ -36,7 +36,7 @@ template<class T> struct vector {
 typedef std::vector<Renderer::VertexStream> VertexStreams;
 __forceinline Renderer::VertexStream& StreamAt(VertexStreams& streams, unsigned index)
 {
-    return index < streams.size() ? streams[index] : DAT_00c2c088;
+    return index < streams.size() ? streams[index] : ECBase::ECDynArray<Renderer::VertexStream>::s_default;
 }
 
 #include "D3DDriver/D3DVertexDeclaration.h"

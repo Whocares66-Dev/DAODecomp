@@ -6,7 +6,8 @@ template<class T> inline T* GetVectorElement(std::vector<T>& values, unsigned i,
     return i < values.size() ? &values[i] : dflt;
 }
 
-extern char DAT_00C31D38;
+namespace GUI { namespace HeadPreset { struct MaterialParam; } }
+namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
 
 namespace GUI {
 namespace HeadPreset {
@@ -36,9 +37,9 @@ public:
 int GUI::GUIPaperdoll::FindMorphMaterialParam(ECBase::ECString* material, ECBase::ECString* parameter, int index)
 {
     for (unsigned i = 0; i < field_0x1E4->params.size(); ++i) {
-        if (GetVectorElement(field_0x1E4->params, i, (HeadPreset::MaterialParam*)&DAT_00C31D38)->material.EqualsNoCase(material)
-            && GetVectorElement(field_0x1E4->params, i, (HeadPreset::MaterialParam*)&DAT_00C31D38)->parameter.EqualsNoCase(parameter)
-            && GetVectorElement(field_0x1E4->params, i, (HeadPreset::MaterialParam*)&DAT_00C31D38)->index == index)
+        if (GetVectorElement(field_0x1E4->params, i, &ECBase::ECDynArray<HeadPreset::MaterialParam>::s_default)->material.EqualsNoCase(material)
+            && GetVectorElement(field_0x1E4->params, i, &ECBase::ECDynArray<HeadPreset::MaterialParam>::s_default)->parameter.EqualsNoCase(parameter)
+            && GetVectorElement(field_0x1E4->params, i, &ECBase::ECDynArray<HeadPreset::MaterialParam>::s_default)->index == index)
             return i;
     }
     return -1;
