@@ -5,6 +5,7 @@
 namespace Graphics {
 
 class NativeTexture;
+class TextureInternal;
 class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMemoryFootprint {
 public:
     Texture();
@@ -18,6 +19,8 @@ public:
     bool Unlock();
     void UnlockMutex();
     void ReleaseNative();
+    TextureInternal* GetNativeTexture();
+    void SetNativeTexture(TextureInternal* tex);
     bool ownsNative;
     NativeTexture* nativeTexture;
     void* overrideTexture;

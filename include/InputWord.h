@@ -22,5 +22,6 @@ public:
     static InputWord* __cdecl Validated(InputWord* out, unsigned int unused, InputWord* word);
     unsigned int* Parse(ECBase::ECString* text);
     ECBase::ECString ToIniText() const;
+    ECBase::ECString ToDisplayText() const;  // 0x00881090
     union { unsigned int value; unsigned int word; unsigned short unk0; };
 };

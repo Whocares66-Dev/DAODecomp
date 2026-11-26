@@ -2159,7 +2159,7 @@ bool GFxSprite::IsFocusEnabled() const
     return FocusEnabled.IsTrue();
 }
 
-void GFxSprite::FillTabableArray(GTL::garray<GPtr<GFxASCharacter> >& arrayArg, bool* tabIndexedArg)
+void GFxSprite::FillTabableArray(GTL::garray<GPtr<GFxASCharacter> >& arrayArg, bool* tabIndexedArg, Bool3W tabChildrenArg)
 {
     if (TabChildren.IsFalse()) return;
     GASSERT(tabIndexedArg);
@@ -2182,7 +2182,7 @@ void GFxSprite::FillTabableArray(GTL::garray<GPtr<GFxASCharacter> >& arrayArg, b
 
             if (aschVar->IsTabable() && (!(*tabIndexedArg) || aschVar->IsTabIndexed()))
             arrayArg.push_back(aschVar);
-            aschVar->FillTabableArray(arrayArg, tabIndexedArg);
+            aschVar->FillTabableArray(arrayArg, tabIndexedArg, tabChildrenArg);
         }
     }
 }

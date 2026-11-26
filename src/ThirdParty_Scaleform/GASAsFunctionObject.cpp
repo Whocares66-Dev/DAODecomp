@@ -1,8 +1,10 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxObject.h"
 #include "gfx/GFxCharacter.h"
+#include "gfx/GFxPlayerImpl.h"
 
 // From src/ThirdParty_Scaleform/0x009811A0_FUN_009811A0.cpp
+
 // FUNCTION: 0x009811A0
 GASEnvironment* GASAsFunctionObject::GetEnvironment(const GASFnCall& fn, GPtr<GFxASCharacter>* ptargetCh) throw()
 {
@@ -22,4 +24,20 @@ GASEnvironment* GASAsFunctionObject::GetEnvironment(const GASFnCall& fn, GPtr<GF
 GASObject* GASAsFunctionObject::CreateNewObject(GASStringContext* psc) const throw()
 {
     return new GASObject(psc);
+}
+
+// From src/ThirdParty_Scaleform/0x00981970_FUN_00981970.cpp
+// FUNCTION: 0x00981970
+GASAsFunctionObject::GASAsFunctionObject(GASEnvironment* penv, GASActionBuffer* ab, int start, int length,
+    const GTL::garray<GASWithStackEntry>& withStack, int execType) throw()
+    : GASFunctionObject(0), pActionBuffer(ab), WithStack(withStack), StartPc(start), Length(length),
+      Args(GASAsFunctionObject::ArgSpec(0, penv->GetBuiltin(GASBuiltin_empty_))),
+      Function2Flags(0), ExecType((UByte)execType), LocalRegisterCount(0)
+{
+    if (execType != GASActionBuffer::Exec_Event)
+    {
+        GFxASCharacter* ptarget = penv->GetTarget();
+        TargetHandle = ptarget->GetCharacterHandle();
+        pRoot = ptarget->GetMovieRoot();
+    }
 }

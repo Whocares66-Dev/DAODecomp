@@ -51,13 +51,13 @@ template<> class GFxVirtualPathIterator<GFxShapeNoStyles,GFxPathData> : public G
 public:
  PathData data; PathCursor cur; unsigned state; float fx,fy; float a,b; unsigned c;
  GFxVirtualPathIterator(PathSource*) throw();
- virtual int FUN_00947750(unsigned*);
+ virtual bool GetNext(StateInfo*);
 };
 template<> class GFxVirtualPathIterator<GFxConstShapeNoStyles,GFxSwfPathData> : public GFxShapeBase::PathsIterator {
 public:
  SwfIteratorData data; FUN_00945810_Object bounds;
  int unk8C; float unk90,unk94; int unk98,unk9C,unkA0;
  GFxVirtualPathIterator(int) throw();
- virtual bool FUN_00948DF0(Record*);
+ virtual bool GetNext(StateInfo*);
  __forceinline void Advance();
 };

@@ -225,7 +225,7 @@ namespace GTL {
             }
         }
 
-        void insert(UPInt index, const C& val = C())
+        GINLINE void insert(UPInt index, const C& val = C())
         {
             GASSERT(index <= Size_);
 

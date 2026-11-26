@@ -272,11 +272,7 @@ class GWeakPtr
     GINLINE void operator=(const GPtr<C>& ptr)
     { operator=(ptr.GetPtr()); }
 
-    inline operator GPtr<C>()
-    {
-        CheckProxy();
-        return GPtr<C>(pObject);
-    }
+    operator GPtr<C>();
 
     GINLINE bool operator==(C* ptr)
     { CheckProxy(); return pObject == ptr; }
@@ -302,5 +298,12 @@ class GWeakPtr
     GPtr<GWeakPtrProxy> pProxy;
     C* pObject;
 };
+
+template<class C>
+GWeakPtr<C>::operator GPtr<C>()
+{
+    CheckProxy();
+    return GPtr<C>(pObject);
+}
 
 #endif

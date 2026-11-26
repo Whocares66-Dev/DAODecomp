@@ -3,6 +3,8 @@
 #include <stddef.h>
 #include "Console/IConsole.h"
 #include "Console/ConsoleFunc.h"
+#include "Console/ConsoleString.h"
+#include "EC/ITimer.h"
 #include "Multithreading/Mutex.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -33,6 +35,7 @@ public:
     void AutoComplete();  // 0x00843B80
     void ClearInput();  // 0x00840B30
     void EchoInput();  // 0x00840B50
+    void ExpireStrings();  // 0x008435F0
     void ExtendToCommonPrefix();  // 0x00841480
     void FindMatchingFunctions(ECBase::ECString* prefix);  // 0x00843A00
     static void* Get();  // 0x008445D0
@@ -50,10 +53,10 @@ public:
     static ECBase::ECString s_result;
 
     WStringMap<void*> nameMap;  // +0x4
-    Map<unsigned int, int> treeA;  // +0x30
-    Map<unsigned int, int> treeB;  // +0x44
-    ECBase::ECDynArray<unsigned int> unk58;
-    ECBase::ECDynArray<unsigned int> unk68;
+    Map<int, void*> treeA;  // +0x30
+    Map<int, void*> treeB;  // +0x44
+    ECBase::ECDynArray<ConsoleString*> unk58;
+    ECBase::ECDynArray<void*> unk68;
     void* unk78;
     int unk7C;
     Online::TextTable unk80;
@@ -68,7 +71,7 @@ public:
     int unkF0;
     int unkF4;
     ECBase::ECString unkF8;
-    int unk114;
+    EC::ITimer* unk114;
     Multithreading::Mutex unk118;
     unsigned char unk138;
     unsigned char pad139[3];

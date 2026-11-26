@@ -3,8 +3,9 @@
 // The handlers are members (holder, effect), stored in the tables by InitHandlerTables (0x007A1820);
 // RemoveAlpha 0x0079FA30 keeps ecx (this) live and returns with ret 8.
 #include "SEffectsHolder.h"
+#include "CGameEffect.h"
+#include "EffectList.h"
 #include "EffectMatcherVector.h"
-class CGameEffect;
 
 class EffectsManager {
 public:
@@ -28,6 +29,8 @@ public:
     void FitDurationToVisual(SEffectsHolder* holder, CGameEffect* effect, bool flag);  // 0x0079FA70
     void StartEffectVisual(SEffectsHolder* holder, CGameEffect* effect, int flag);  // 0x0079FC10
     int RemoveVisualEffectKeep(SEffectsHolder* holder, CGameEffect* effect);  // 0x007A0210
+    void RaiseRemoveEffect(SEffectsHolder* holder, CGameEffect* effect);  // 0x007A0840
+    int RemoveEffect(SEffectsHolder* holder, CGameEffect* effect);  // 0x007A08E0
     int EndEffect(SEffectsHolder* holder, CGameEffect* effect);  // 0x007A0A90
     int EndMatchingEffects(SEffectsHolder* holder, EffectMatcherVector* filter);  // 0x007A0AF0
     int AgeEffect(SEffectsHolder* holder, CGameEffect* effect);  // 0x007A0B10

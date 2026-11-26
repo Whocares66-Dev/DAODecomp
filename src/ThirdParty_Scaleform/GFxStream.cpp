@@ -3,6 +3,8 @@
 #include "gfx/GFxLoader.h"
 #include "gfx/GFxLog.h"
 
+void __stdcall FUN_00915C40(int value);
+
 // FUNCTION: 0x00915EA0
 GFxStream::GFxStream(GFile* inputArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
 {
@@ -33,3 +35,9 @@ GFxStream::~GFxStream() throw()
 }
 
 // FUNCTION: 0x00915EF0 GFxStream::`scalar deleting destructor'
+
+// From src/ThirdParty_Scaleform/0x00915D20_FUN_00915D20.cpp
+// FUNCTION: 0x00915D20
+void FUN_00915D20() {
+    FUN_00915C40(1);
+}

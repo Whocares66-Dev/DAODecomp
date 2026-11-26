@@ -14,14 +14,17 @@ public:
 
     virtual bool PointTestLocal(const GPointF& pt, bool testShape, const GFxCharacter* pinst) const;   // slot 3, 0x0094C540 (via 0x0094CA80)
     virtual void vf04(GFxMeshSet* mesh, Float tolerance, GFxDisplayContext& ctx, GFxScale9GridInfo* s9g) const; // 0x0094C300
-    virtual void vf05(GRectF* out) const;                            // 0x00949730 -> 0x00948F80
-    virtual void vf06(Float masterScale, const GFxRenderConfig& config); // 0x0094C330
-    virtual void vf07(GCompoundShape* cs, Float tolerance) const;    // 0x009469F0
+    virtual void ComputeBound(GRectF* out) const;                    // 0x00949730 -> 0x00948F80
+    virtual void MakeCompoundShape(GCompoundShape* cs, Float tolerance) const; // 0x0094C330
+    virtual UInt32 vf07() const;                                     // 0x009469F0
     virtual bool vf08(const GFxShapeBase& other) const;              // 0x00948B90
     virtual const UByte* vf16() const;                               // 0x004431A0: returns pPaths
     virtual UInt vf17() const;                                       // 0x004137B0 (Stub::ReturnZero)
     virtual void vf18(UInt* a, UInt* b) const;                       // 0x00946A10
-    virtual void* vf19() const;                                      // 0x0094A1E0
+    virtual PathsIterator* GetPathsIterator() const;                 // 0x0094A1E0
+
+    UInt32 ComputeGeometryHash() const;                              // 0x00948830
+    void Read(GFxLoadProcess* p, GFxTagType tagType, UInt lenInBytes, bool withStyle, GFxFillStyleArray* fillStyles = NULL, GFxLineStyleArray* lineStyles = NULL, GFxPathAllocator* pathAllocator = NULL); // 0x00949740
 
 protected:
     const UByte* pPaths;              // +0x30

@@ -3027,7 +3027,7 @@ GFxASCharacter* GASEnvironment::FindTarget(const GASString& athArg, UInt exclude
     return envVar;
 }
 
-GPtr<GASObject> GASEnvironment::OperatorNew(const GASFunctionRef& constructorArg, int nargsArg, int argsTopOffArg)
+GASObject* GASEnvironment::OperatorNew(const GASFunctionRef& constructorArg, int nargsArg, int argsTopOffArg)
 {
     GASValue newObjValVar;
 
@@ -3043,7 +3043,7 @@ GPtr<GASObject> GASEnvironment::OperatorNew(const GASFunctionRef& constructorArg
         rototypeValVar.SetAsObject(GetPrototype(GASBuiltin_Object));
     }
 
-    newObjVar = *constructorArg->CreateNewObject(GetSC());
+    newObjVar = *constructorArg->CreateNewObject(this);
     if (newObjVar)
     {
 
@@ -3077,7 +3077,7 @@ GPtr<GASObject> GASEnvironment::OperatorNew(const GASFunctionRef& constructorArg
         newObjVar->SetValue(this, resultVar);
     }
 
-    return newObjVar;
+    return newObjVar.GetPtr();
 }
 
 GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &classNameArg, int nargsArg, int argsTopOffArg)

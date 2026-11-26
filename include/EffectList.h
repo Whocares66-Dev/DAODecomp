@@ -1,8 +1,10 @@
 #pragma once
+namespace ECBase { template<class T> class ECDynArray; }
 
 class CGameEffect;
 class EffectList { public:
  CGameEffect* GetDword_0x0();
+ const ECBase::ECDynArray<CGameEffect*>& GetEffects();  // 0x006EF100 (folded Stub::GetAddress_0x4)
  void WriteToSave(void*);
  void ReadFromSave(void*, void*, void*);
  void CollectEffectsMatchingPattern(void*, void*);

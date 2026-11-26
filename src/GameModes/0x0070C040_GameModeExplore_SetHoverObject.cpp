@@ -41,7 +41,7 @@ extern CClientExoApp* g_clientExoApp;
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C040
-void __stdcall GameModeExplore::SetHoverObject(int param_1)
+void GameModeExplore::SetHoverObject(int param_1)
 {
     int cur = s_pendingTargetId.Get();
     if (param_1 != cur) {

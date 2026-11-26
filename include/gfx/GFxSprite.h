@@ -140,7 +140,7 @@ class GFxSprite : public GFxASCharacter
     // The constructor 0x0096CA80 zeroes three more words at +0x1BC, +0x1C0, +0x1C4 before the flag byte at +0x1C8 (the
     // flags are updated at 0x0096CB84, the Bool3W bytes sit at +0x1C9, +0x1CA and the mouse state at +0x1CC). GetTopMostMouseEntity
     // 0x0096B610 reads a sprite pointer at +0x1C0; 0x00967580 reads +0x1C4. Every allocation pushes 0x1D0.
-    UInt unk1BC;
+    GFxCharacterHandle* pHitArea;
     GFxSprite* unk1C0;
     void* unk1C4;
     UByte Flags;
@@ -364,7 +364,7 @@ class GFxSprite : public GFxASCharacter
     void NotifyMemberChanged (const GASString& name, const GASValue& val);
 
     virtual bool IsTabable() const;
-    virtual void FillTabableArray(GTL::garray<GPtr<GFxASCharacter> >& array, bool* tabIndexed);
+    virtual void FillTabableArray(GTL::garray<GPtr<GFxASCharacter> >& array, bool* tabIndexed, Bool3W tabChildren = Bool3W());
 
     virtual bool IsFocusEnabled() const;
 

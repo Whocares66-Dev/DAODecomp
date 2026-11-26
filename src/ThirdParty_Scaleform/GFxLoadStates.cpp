@@ -1,4 +1,9 @@
 #include "GFxLoadStates.h"
+
+struct FUN_0091DCC0 {
+    int* Get(unsigned char flags);
+};
+
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 int** __fastcall FUN_0090F280(int**);
@@ -7,6 +12,7 @@ struct RefOps { void (__thiscall *add)(GRefCountBaseImpl*); void (__fastcall *re
 #define ADD(p) if(p) ((RefOps*)(p)->GRefCountBaseImpl::pRefCountImpl)->add(p)
 #define GET(field,id) { GRefCountBaseImpl* p=bag->GetStateAddRef((GFxState::StateType)(id)); ADD(p); RELEASE(field); field=p; RELEASE(p); }
 // From src/ThirdParty_Scaleform/0x0091F160_FUN_0091F160.cpp
+
 // FUNCTION: 0x0091F160
 GFxLoadStates::GFxLoadStates() throw()
 {
@@ -77,3 +83,15 @@ GFxLoadStates::GFxLoadStates(GFxLoaderImpl* loader, GFxSharedState* bag, GFxMovi
 // FUNCTION: 0x0091F500
 GFxLoadStates::~GFxLoadStates() throw() {}
 
+// From src/ThirdParty_Scaleform/0x0091DCC0_FUN_0091DCC0.cpp
+// FUNCTION: 0x0091DCC0
+int* FUN_0091DCC0::Get(unsigned char flags) {
+    int* result = 0;
+    if ((flags & 0x80) == 0) {
+        int* p = *(int**)((char*)this + 0x10);
+        p = *(int**)((char*)p + 0x18);
+        if (p != 0 && *(unsigned char*)((char*)p + 0x14) == 0)
+            result = p;
+    }
+    return result;
+}

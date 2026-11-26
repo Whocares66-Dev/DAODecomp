@@ -308,6 +308,13 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         Mask_UsedAsMask = 0x8000
     };
     UInt16 Flags;
+    UByte unk8E;
+    UByte RollOverCnt;
+public:
+    UInt IncrementRollOverCnt() { return RollOverCnt++; }
+    UInt DecrementRollOverCnt() { return (RollOverCnt != 0) ? --RollOverCnt : ~0u; }
+    UByte GetRollOverCnt() const { return RollOverCnt; }
+protected:
 
     void SetVisibleFlag(bool vArg = true) { (vArg) ? Flags |= Mask_Visible : Flags &= (~Mask_Visible); }
     void ClearVisibleFlag() { SetVisibleFlag(false); }
@@ -429,7 +436,7 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
     virtual bool IsFocusEnabled() const { return true; }
 
     virtual bool DoesAcceptMouseFocus() const { return false; }
-    virtual void FillTabableArray(GTL::garray<GPtr<GFxASCharacter> >&, bool* ) { }
+    virtual void FillTabableArray(GTL::garray<GPtr<GFxASCharacter> >&, bool*, Bool3W = Bool3W()) { }
 
     virtual void OnEventUnload();
     enum FocusEventType
@@ -530,6 +537,7 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         M_tabChildren,
         M_transform,
         M_scale9Grid,
+        M_hitArea,
 
         M_text,
         M_textWidth,
@@ -538,6 +546,7 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         M_length,
         M_html,
         M_htmlText,
+        M_styleSheet,
         M_autoSize,
         M_wordWrap,
         M_multiline,

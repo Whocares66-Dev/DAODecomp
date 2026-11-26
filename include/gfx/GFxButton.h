@@ -29,11 +29,11 @@ class GFxLoadProcess;
 class GFxMouseState
 {
     public:
-    GWeakPtr<GFxASCharacter> ActiveEntity;
-    GWeakPtr<GFxASCharacter> PrevActiveEntity;
     GWeakPtr<GFxASCharacter> TopmostEntity;
+    GWeakPtr<GFxASCharacter> PrevTopmostEntity;
+    GWeakPtr<GFxASCharacter> ActiveEntity;
     UInt CurButtonsState;
-    UInt unk1C;
+    UInt PrevButtonsState;
     GPointF LastPosition;
     UInt unk28;
     UInt8 unk2C_0 : 1;
@@ -44,7 +44,9 @@ class GFxMouseState
 
     GFxMouseState();
 
-    void SetActiveEntity(GFxASCharacter* pent);
+    GPtr<GFxASCharacter> GetActiveEntity();
+    GPtr<GFxASCharacter> GetTopmostEntity() { return TopmostEntity; }
+    void SetActiveEntity(GFxASCharacter* pent) { ActiveEntity = pent; }
 
     GPointF GetLastPosition() const { return LastPosition; }
     UInt GetButtonsState() const { return CurButtonsState; }
@@ -58,16 +60,23 @@ class GFxButtonRecord
     public:
     GRenderer::Matrix ButtonMatrix;
     GRenderer::Cxform ButtonCxform;
-
     GFxResourceId CharacterId;
-    int ButtonLayer;
-
+    UInt16 ButtonLayer;
     GRenderer::BlendType BlendMode;
+    enum
+    {
+        Flag_HitTest = 1,
+        Flag_Down    = 2,
+        Flag_Over    = 4,
+        Flag_Up      = 8
+    };
+    UByte Flags;
 
-    bool HitTest;
-    bool Down;
-    bool Over;
-    bool Up;
+    GFxButtonRecord() : Flags(0) {}
+    GINLINE GFxButtonRecord(const GFxButtonRecord& src)
+        : ButtonMatrix(src.ButtonMatrix), ButtonCxform(src.ButtonCxform),
+          CharacterId(src.CharacterId), ButtonLayer(src.ButtonLayer),
+          BlendMode(src.BlendMode), Flags(src.Flags) {}
 
     enum MouseState
     {
@@ -77,9 +86,9 @@ class GFxButtonRecord
     };
     bool MatchMouseState(MouseState mouseStateArg) const
     {
-        if ((mouseStateArg == Event_MouseUp && Up) ||
-        (mouseStateArg == Event_MouseDown && Down) ||
-        (mouseStateArg == MOUSE_OVER && Over) )
+        if ((mouseStateArg == Event_MouseUp && (Flags & Flag_Up)) ||
+        (mouseStateArg == Event_MouseDown && (Flags & Flag_Down)) ||
+        (mouseStateArg == MOUSE_OVER && (Flags & Flag_Over)) )
         return 1;
         return 0;
     }

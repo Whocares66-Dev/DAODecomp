@@ -236,11 +236,7 @@ class GASObjectInterface
 
     inline GASObject* Get__proto__() { return pProto; }
 
-    void Set__constructor__(GASStringContext *scArg, const GASFunctionRef& ctorFuncArg)
-    {
-        SetMemberRaw(scArg, scArg->GetBuiltin(GASBuiltin___constructor__), GASValue(ctorFuncArg),
-        GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
-    }
+    void Set__constructor__(GASStringContext *scArg, const GASFunctionRef& ctorFuncArg); // 0x009317B0
 
     virtual GASFunctionRef Get__constructor__(GASStringContext *scArg)
     {
@@ -377,7 +373,7 @@ class GASFunctionObject : public GASObject
     bool operator!= (const GASFunctionObject& f) const { return !operator==(f); }
     virtual bool IsCFunction() const { return false; }
     virtual bool IsAsFunction() const { return false; }
-    virtual GASObject* CreateNewObject(GASStringContext*) const { return 0; }
+    virtual GASObject* CreateNewObject(GASEnvironment*) const { return 0; }
     virtual int GetNumArgs() const = 0;
 
     void SetProtoAndCtor(GASStringContext* psc, GASObject* pprototype);
@@ -445,7 +441,7 @@ class GASObjectCtorFunction : public GASCFunctionObject
     public:
     GASObjectCtorFunction(GASStringContext *psc);
 
-    virtual GASObject* CreateNewObject(GASStringContext*) const { return 0; }
+    virtual GASObject* CreateNewObject(GASEnvironment*) const { return 0; }
 };
 
 class GASFunctionCtorFunction : public GASCFunctionObject

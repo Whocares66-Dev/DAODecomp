@@ -31,7 +31,7 @@ public:
         return *this;
     }
     struct Iterator {
-        typename Tree::const_iterator it;
+        typename Tree::iterator it;
         bool valid;
         __forceinline Iterator() : valid(false) {}
         struct UninitTag {};
@@ -53,7 +53,7 @@ public:
         bool nonempty = entries.size() != 0;
         Iterator first((typename Iterator::UninitTag()));
         if (nonempty) {
-            first.it = entries.begin();
+            first.it = const_cast<Tree&>(entries).begin();
             first.valid = true;
         } else {
             first.valid = false;
@@ -62,7 +62,7 @@ public:
     }
     __forceinline void Begin(Iterator& i) const {
         if (entries.size() != 0) {
-            i.it = entries.begin();
+            i.it = const_cast<Tree&>(entries).begin();
             i.valid = true;
         } else {
             i.valid = false;
@@ -73,7 +73,7 @@ public:
     __forceinline void Next(Iterator& i) const {
         if (i.valid) {
             ++i.it;
-            if (i.it == entries.end()) i.valid = false;
+            if (i.it == const_cast<Tree&>(entries).end()) i.valid = false;
         }
     }
     // the found entry's value, dereferenced inline (FindFloatParameter 0x004FF250 and its siblings): the checked iterator read

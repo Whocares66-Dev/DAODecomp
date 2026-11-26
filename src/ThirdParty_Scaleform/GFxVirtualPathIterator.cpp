@@ -40,7 +40,8 @@ GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>::GFxVirtualPathIterator(Pa
 
 // From src/ThirdParty_Scaleform/0x00947750_FUN_00947750.cpp
 // FUNCTION: 0x00947750
-int GFxVirtualPathIterator<GFxShapeNoStyles,GFxPathData>::FUN_00947750(unsigned* out) {
+bool GFxVirtualPathIterator<GFxShapeNoStyles,GFxPathData>::GetNext(StateInfo* outInfo) {
+ unsigned* out = (unsigned*)outInfo;
  struct Output { unsigned state; float x,y,a,b; unsigned c; }; *(Output*)out=*(Output*)&state;
  struct Locals { Result r; State s; } local;
  
@@ -81,4 +82,4 @@ GFxVirtualPathIterator<GFxConstShapeNoStyles,GFxSwfPathData>::GFxVirtualPathIter
 
 // From src/ThirdParty_Scaleform/0x00948DF0_FUN_00948DF0.cpp
 // FUNCTION: 0x00948DF0
-bool GFxVirtualPathIterator<GFxConstShapeNoStyles,GFxSwfPathData>::FUN_00948DF0(Record* out) { *out=*(Record*)&unk8C; Advance(); return out->type != 4; }
+bool GFxVirtualPathIterator<GFxConstShapeNoStyles,GFxSwfPathData>::GetNext(StateInfo* outInfo) { Record* out = (Record*)outInfo; *out=*(Record*)&unk8C; Advance(); return out->type != 4; }

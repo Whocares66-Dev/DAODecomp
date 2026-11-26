@@ -675,6 +675,7 @@ class GFxMovieDefImpl : public GFxMovieDef
         void ResolveImport(GFxImportData* pimport, GFxMovieDefImpl* pdefImpl,
         GFxLoadStates* pls, bool recursive);
 
+        bool ResolveImportThroughFontLib(GFxImportData* pimport);
         bool ResolveImportThroughFontLib(GFxImportData* pimport,
         GFxLoadStates* pls,
         GFxMovieDefImpl* pourDefImpl);

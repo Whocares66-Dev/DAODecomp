@@ -21,6 +21,8 @@ public:
     void SetDword_0x8(int);
     // 0x0041F050: mov eax, dword ptr [ecx + 0x10]; ret
     unsigned int GetDword_0x10();
+    // 0x0041F060: mov eax, dword ptr [ecx + 0x14]; ret
+    void* GetDword_0x14();
     // 0x0041FCE0: xor eax, eax; cmp dword ptr [ecx + 0x20], eax; setne al; ret
     bool IsDwordSet_0x20();
     // 0x00423ED0: mov eax, dword ptr [esp + 4]; mov dword ptr [ecx + 0xc], eax; ret 4

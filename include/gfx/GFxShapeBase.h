@@ -29,11 +29,11 @@ public:
     // slot 4: ret 0x10 (4 arguments).
     virtual void vf04(GFxMeshSet* mesh, Float tolerance, GFxDisplayContext& ctx, GFxScale9GridInfo* s9g) const = 0;
     // slot 5: ret 4 (one out pointer: NoStyles 0x009482B0 writes a 4-float rectangle).
-    virtual void vf05(GRectF* out) const = 0;
-    // slot 6: ret 8 (two arguments).
-    virtual void vf06(Float masterScale, const GFxRenderConfig& config) = 0;
-    // slot 7: ret 8 (two arguments).
-    virtual void vf07(GCompoundShape* cs, Float tolerance) const = 0;
+    virtual void ComputeBound(GRectF* out) const = 0;
+    // slot 6: ret 8 (0x0094C420 MakeCompoundShape(GCompoundShape*, Float) const).
+    virtual void MakeCompoundShape(GCompoundShape* cs, Float tolerance) const = 0;
+    // slot 7: ret 0 (0x00948C70 -> 0x00947E20 ComputeGeometryHash).
+    virtual UInt32 vf07() const = 0;
     // slot 8: ret 4 (one argument).
     virtual bool vf08(const GFxShapeBase& other) const = 0;
     // slot 9, 0x004137B0 (Stub::ReturnZero); the styled classes return their member at +0x4C / +0x34.
@@ -55,24 +55,61 @@ public:
     virtual UInt vf17() const = 0;
     // slot 18: ret 8; NoStyles 0x00945AD0 stores [+0x44] and [+0x40] through its two out pointers.
     virtual void vf18(UInt* a, UInt* b) const = 0;
+
+    class PathsIterator : public GRefCountBase<PathsIterator>
+    {
+    public:
+        struct StateInfo
+        {
+            enum StateType
+            {
+                St_Setup = 0,
+                St_NewPath = 1,
+                St_NewShape = 2,
+                St_Edge = 3
+            };
+            StateType State;
+            union
+            {
+                struct
+                {
+                    Float MoveX, MoveY;
+                    UInt Fill0, Fill1, Line;
+                } Setup;
+                struct
+                {
+                    Float Cx, Cy, Ax, Ay;
+                    bool Curve;
+                } Edge;
+            };
+        };
+
+        virtual bool GetNext(StateInfo* pinfo) = 0;
+    };
+
     // slot 19: ret 0, returns a newly allocated path iterator (library: GFxVirtualPathIterator<...>).
-    virtual void* vf19() const = 0;
+    virtual PathsIterator* GetPathsIterator() const = 0;
 
     // The shape is reference counted through +0x18 (GPtr<GFxShapeWithStyles> in the text image descriptor and the
     // drawing context); both calls are out-of-line in the exe, Release is 0x00948990 (the library leaves it unnamed).
     void AddRef();
     void Release();
 
-    // Display 0x0094B9A0 is the library's GFxShapeBase::Display (not virtual).
+    enum Flags
+    {
+        Flags_TexturedFill      = 1,
+        Flags_Sfactor20         = 2,
+        Flags_LocallyAllocated  = 4,
+        Flags_ValidBounds       = 0x10,
+        Flags_StylesSupport     = 0x40
+    };
 
-    // The path iterator slot 19 returns: RTTI "GFxShapeBase::PathsIterator" (typeinfo 0x00C18CD4), base
-    // GRefCountBase<GFxShapeBase::PathsIterator> (typeinfo 0x00C18C98); the concrete ones are
-    // GFxVirtualPathIterator<GFxShapeNoStyles,GFxPathData> (vftable 0x00B4C0FC) and
-    // GFxVirtualPathIterator<GFxConstShapeNoStyles,GFxSwfPathData> (vftable 0x00B4C160).
-    class __declspec(novtable) PathsIterator : public GRefCountBase<PathsIterator> {};
+    void SetValidBoundsFlag(bool flag = true) { (flag) ? Flags2C |= Flags_ValidBounds : Flags2C &= ~Flags_ValidBounds; }
+    void SetRectBoundsLocal(const GRectF& r) { vf02_00455850(&r); }
+    void SetMaxStrokeExtent(Float v) { vf14_00455850(v); }
 
 public:
-    float  Bound[4];        // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them out
+    GRectF Bound;           // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them out
     int    unk14;           // +0x14, ctor stores 0x7FFFFFFF
     volatile long RefCount; // +0x18, ctor calls InterlockedExchange(&RefCount, 1); Release 0x00948990 does InterlockedExchangeAdd(-1) and, at zero, the virtual deleting destructor
     int    unk1C;           // +0x1C, 0x7FFFFFFF

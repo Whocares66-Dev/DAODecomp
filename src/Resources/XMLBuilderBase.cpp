@@ -62,7 +62,7 @@ void XMLParser2::XMLBuilderBase::StartElement(unsigned short* name, unsigned sho
     XMLAttributes map;
     for (int i = 0; attrs[i] != 0; i += 2) {
         ECBase::ECString key((const wchar_t*)attrs[i]);
-        ECBase::ECString& value = map.values[key];
+        ECBase::ECString& value = map[key];
         value.Assign((const wchar_t*)attrs[i + 1]);
     }
     StartElement(ECBase::ECString((const wchar_t*)name), map);

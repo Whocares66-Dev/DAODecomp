@@ -7,8 +7,10 @@
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
+class InputWord;
 class LocString;
 class DisableKeyRemappingMessage;
 class EnableKeyRemappingMessage;
@@ -22,8 +24,15 @@ public:
     typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> StringAttr;
 
     struct Mapping {  // sizeof 8
-        unsigned int key;
-        unsigned int state;
+        union {
+            bool isMapper;
+            unsigned int key;
+        };
+        union {
+            unsigned int mappingIndex;
+            int inputIndex;
+            unsigned int state;
+        };
     };
 
     // One action of the key remapping UI. sizeof 0x13C.
@@ -36,14 +45,15 @@ public:
         int* GetKeyWord(int* out, int slot);  // 0x00893810
         ECBase::ECString GetName();  // 0x008927F0
         bool IsKeyValid(unsigned int* key);  // 0x00893840
+        void SetKey(const InputWord& word, int slot);  // 0x00893A40
 
         BoolAttr field58;  // +0x58
         BoolAttr field68;  // +0x68
         StringAttr field78;  // +0x78
         StringAttr fieldA0;  // +0xA0
         StringAttr fieldC8;  // +0xC8
-        std::vector<Mapping> firstKeyMappings;  // +0xF0
-        std::vector<Mapping> secondKeyMappings;  // +0x100
+        ECBase::ECDynArray<Mapping> firstKeyMappings;  // +0xF0
+        ECBase::ECDynArray<Mapping> secondKeyMappings;  // +0x100
         unsigned int keyWord0;  // +0x110
         unsigned int keyWord1;  // +0x114
         bool anyMappingValid;  // +0x118

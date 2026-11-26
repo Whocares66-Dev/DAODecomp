@@ -41,6 +41,7 @@ public:
     void LockMutex();                                  // 0x00554470
     void UnlockMutex();                                // 0x005544F0
     void SetFormat(int format);                        // a folded setter of +0x10 (Stub::SetDword_0x10)
+    unsigned int GetLevels();                          // 0x007B51E0 (folded Stub::GetDword_0x8)
 
     unsigned levels;                // +0x08
     int kind;                       // +0x0C, 1 Texture2D, 2 TextureCubeMap, 3 TextureVolume

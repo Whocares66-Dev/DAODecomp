@@ -6,6 +6,7 @@
 #include "GRenderer.h"
 #include "GContainers.h"
 #include "GStroker.h"
+class GFxShapeBase;
 
 #ifndef GFC_NO_GLYPH_CACHE
 #include "GFxGlyphCache.h"
@@ -272,7 +273,7 @@ class GFxFontCacheManagerImpl : public GNewOverrideBase
 
     bool isOuterContourCW(const GCompoundShape& shape) const;
     void copyAndTransformShape(GFxShapeNoStyles* dst,
-    const GFxShapeCharacterDef* src,
+    const GFxShapeBase* src,
     GRectF* bbox,
     bool fauxBold, bool fauxItalic);
 

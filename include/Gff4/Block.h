@@ -22,7 +22,7 @@ public:
     // the child blocks by offset; unnamed upstream, names inferred from the bodies
     void SetChild(unsigned int offset, void* child);    // 0x004DC530: replaces (Clear + delete) any child there, then
                                                        //   inserts it and writes the offset word (WriteUint32)
-    void RemoveChild(unsigned int offset);             // 0x004DC680: clears, deletes and erases the child there
+    bool RemoveChild(unsigned int offset);             // 0x004DC680: clears, deletes and erases the child there
     void ResizeData(unsigned int a, unsigned int b, unsigned int c);  // 0x004DC750: reallocates the data (memset/memmove)
     void WriteUint32(unsigned int offset, const unsigned int* value);                         // 0x00474E10
     void WriteVector4AlignedAt(unsigned int offset, __m128* source);                          // 0x005FE3E0

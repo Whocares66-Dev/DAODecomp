@@ -47,7 +47,7 @@ static void* FUN_00962080(GFxFontDataCompactedSwf* self, void* out)
 
 // Formats the character ranges of this compacted SWF font into out and returns out.
 // FUNCTION: 0x009635C0
-void* GFxFontDataCompactedSwf::vfunction17(void* out)
+void* GFxFontDataCompactedSwf::GetCharRanges(void* out)
 {
     FUN_00962080(this, out);
     return out;

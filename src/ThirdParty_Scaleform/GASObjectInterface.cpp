@@ -1,10 +1,22 @@
 #include "GASObjectInterface.h"
 
+struct Outer { char pad[0x6c]; };
+
+struct Inner {
+    virtual void v0();
+    virtual void v1();
+    virtual int GetType();
+    Outer* ToOuter();
+};
+
+// Returns the enclosing object (this - 0x6c) when GetType() is 2, else null.
+
 void __fastcall FUN_00980BA0(char*, void*, void*, unsigned char);
 
 struct SomeObject { void FUN_00980BA0(int, int); };
 
 // From src/ThirdParty_Scaleform/0x009203E0_FUN_009203E0.cpp
+
 // FUNCTION: 0x009203E0
 GASValue* GASObjectInterface::FUN_009203E0(GASValue* out, GASEnvironment* env) {
     GASValue value;
@@ -47,3 +59,11 @@ GASObjectInterface* GASObjectInterface::ScalarDeletingDtor(unsigned flags)
     return this;
 }
 
+// From src/ThirdParty_Scaleform/0x0099ADB0_FUN_0099ADB0.cpp
+// FUNCTION: 0x0099ADB0
+Outer* Inner::ToOuter()
+{
+    if (GetType() == 2)
+        return (Outer*)((char*)this - 0x6c);
+    return 0;
+}

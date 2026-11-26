@@ -80,6 +80,7 @@ public:
     virtual void Free(void* ptr);
     virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);
     virtual bool SetSubPoolGranule(unsigned int size);
+    virtual int CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, void* name);  // 0x004BB630
     virtual void DestroySubPool(unsigned int id);
     int subPoolCount;
     Pool* subPools;

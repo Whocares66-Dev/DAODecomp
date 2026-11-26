@@ -4,6 +4,7 @@
 #include "CResIFO.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "WStringMap.h"
 #include "Messages/ClassInfo.h"
 #include <stddef.h>
 #include <set>
@@ -13,6 +14,7 @@
 #include "ScriptVariableTable.h"
 #include "ResRef.h"
 #include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
 
 class AreaListEntry;
 class ArrivalPoint;
@@ -39,13 +41,9 @@ public:
     // One entry of the add-in area maps array (+0x2FC): 0x2C bytes (the vector's stride, _Copy_opt 0x00601C20 `add esi, 0x2C`).
     // No virtual functions. The copy constructor 0x00602DC0 copies a std::map<int, string> (0x006017D0, 0xC bytes) at +0, a
     // string (0x004C2510) at +0xC and a dword at +0x28.
-    class AreaListEntry {
+    class AreaListEntry : public WStringMap<int> {
     public:
         AreaListEntry(const AreaListEntry& other);  // 0x00602DC0, ret 4
-
-        std::map<int, ECBase::ECString> ids;  // +0x00 (the library names the copy std::map<int,std::wstring>::map, a pool string inside)
-        ECBase::ECString name;                // +0x0C
-        int unk28;                            // +0x28
     };
     virtual ~CCModule();  // slot 0, 0x00604380
     virtual int vf1C();
@@ -61,6 +59,7 @@ public:
     std::wstring ForScript_GetName();  // 0x0051B370
     int ForScript_GetObjectByTag(ECBase::ECString* tag, int offset);  // 0x005FF450
     bool ForScript_LinkAreaMiniMaps(const ECBase::ECString& a, const ECBase::ECString& b);  // 0x00602AF0: LINKAREAMINIMAPS 0x0065F7C0 passes two CVirtualMachine::StackPopString results
+    Gff4::StructReader GetAreaRowByTag(ECBase::ECString tag);  // 0x00600BD0
     std::vector<std::pair<std::wstring, std::wstring> > GetLinkAreaMiniMaps();  // 0x006825E0
     int GetObjectIdByTag(ECBase::ECString* tag, unsigned objectType, unsigned skip);  // 0x005FF580
     void GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vector<unsigned int>* out);  // 0x00601860
@@ -104,9 +103,10 @@ public:
     ECBase::ECDynArray<ECBase::ECString> extraEventScriptNames;  // +0x268
     unsigned char unk278[0x54];
     CSAreaList* areaList;  // +0x2CC
-    unsigned char areaMap[0x2C];  // +0x2D0 (a WStringMap<void*>, type not declared yet)
+    WStringMap<int> areaMap;  // +0x2D0
     ECBase::ECDynArray<AreaListEntry> addInAreaMaps;  // +0x2FC
-    unsigned char unk30C[0x20];
+    Gff4::StructReader unk30C;  // +0x30C
+    Gff4::ListReader areaListReader;  // +0x31C
     ECBase::ECDynArray<Gff4::ListReader> unk32C;  // +0x32C: the array the module loads its GFF lists into
     unsigned char unk33C[0x4];
     std::vector<std::pair<std::wstring,std::wstring> > linkedMiniMaps;  // +0x340

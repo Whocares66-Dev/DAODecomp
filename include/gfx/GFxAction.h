@@ -486,7 +486,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     GFxASCharacter* FindTarget(const GASString& path, UInt excludeFlags = 0) const;
     GFxASCharacter* FindTargetByValue(const GASValue& val);
 
-    GPtr<GASObject> OperatorNew(const GASFunctionRef& constructor, int nargs = 0, int argsTopOff = -1);
+    GASObject* OperatorNew(const GASFunctionRef& constructor, int nargs = 0, int argsTopOff = -1);
     GPtr<GASObject> OperatorNew(const GASString &className, int nargs = 0, int argsTopOff = -1);
     GASObject* OperatorNew(GASObject* ppackageObj, const GASString &className, int nargs = 0, int argsTopOff = -1); // 0x0093ACF0
 
@@ -534,8 +534,13 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
 {
     GTL::ghash_uncached<GASBuiltinType, GPtr<GASObject> > Prototypes;
     GASStringHash<GASFunctionRef> RegisteredClasses;
-    UInt8 pad278[0x18]; // pGlobal is at +0x290 in exe (GASGlobalContext size 0x29C)
+    UInt8 pad278[0x08];
     public:
+
+    GASObject* FlashGeomPackage;
+    GASObject* SystemPackage;
+    GASObject* FlashExternalPackage;
+    GASObject* FlashDisplayPackage;
 
     GASGlobalContext(GFxMovieRoot*);
     ~GASGlobalContext();
@@ -567,6 +572,7 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
     static GASObject* AddPackage(GASStringContext *psc, GASObject* pparent, GASObject* objProto, const char* const packageName);
 
     GASString FindClassName(GASStringContext *psc, GASObjectInterface* iobj);
+    GASString FindClassName(GASEnvironment *penv, GASObjectInterface* iobj);
 
     inline bool CheckExtensions() const { return GFxExtensions.IsTrue(); }
     protected:

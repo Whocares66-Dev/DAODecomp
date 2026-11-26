@@ -185,10 +185,10 @@ class GFxEventId
 
     }
 
-    GFxEventId(UInt32 idArg, short cArg, UByte asciiArg = 0, UInt32 wcharCodeArg = 0)
-    : Id(idArg), WcharCode(wcharCodeArg), KeyCode(cArg), AsciiCode(asciiArg), MouseIndex(0), RollOverCnt(0)
+    GFxEventId(UInt32 idArg, short cArg, UByte asciiArg = 0, UInt32 wcharCodeArg = 0, UInt8 mouseIndexArg = 0, UInt8 rollOverCntArg = 0)
+    : Id(idArg), WcharCode(wcharCodeArg), KeyCode(cArg), AsciiCode(asciiArg), MouseIndex(mouseIndexArg)
     {
-
+        RollOverCnt = rollOverCntArg;
     }
 
     GINLINE bool IsButtonEvent() const

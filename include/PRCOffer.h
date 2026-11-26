@@ -8,9 +8,11 @@
 #include "ECBase/ECString.h"
 #include "PRCContent.h"
 #include <stddef.h>
+class AddInItem;
 
 class PRCOffer : public PRCContent {
 public:
+    PRCOffer(AddInItem* item);  // 0x004AD8E0
     virtual ~PRCOffer();  // override slot 4, 0x004AC4D0
     // virtual ~PRCOffer();  // override slot 2 of the table at +8, 0x004AC410 (not declared: secondary table)
     // virtual ~PRCOffer();  // override slot 1 of the table at +28, 0x004AC420 (not declared: secondary table)

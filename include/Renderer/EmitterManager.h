@@ -20,9 +20,11 @@ public:
     virtual void OnObjectEvent(void* object, int kind);  // override slot 8, 0x00810D30
     EmitterManager(void* owner);  // 0x0046DD80
 
+    static int s_updateEnabled;
+
     Multithreading::TaskGroup taskGroup;  // +0xC
     ECBase::ECDynArray<Physics::Contact> contacts;  // +0x40 structs.csv
-    std::vector<GraphicsStructures::ObjectNodeEmitter*> splatEmitters;  // +0x50
+    ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter*> splatEmitters;  // +0x50
     bool lockSplatBuffers;  // +0x60
     char pad_0061[0x3];  // +0x61 to the end, nothing proves a field
 };

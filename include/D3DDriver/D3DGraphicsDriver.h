@@ -141,7 +141,7 @@ public:
     HWND hwnd;                                      // +0x168
     bool resetFailed;                               // +0x16C
     unsigned int windowStyle;                       // +0x170
-    ECBase::ECDynArray<unsigned int> resetables;    // +0x174
+    ECBase::ECDynArray<D3DResetable*> resetables;   // +0x174
     Multithreading::Mutex resetablesMutex;          // +0x184
     unsigned int unsupportedFilterFlags;            // +0x1A4
     volatile unsigned int unsupportedFilterFlags2;  // +0x1A8

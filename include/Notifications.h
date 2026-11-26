@@ -35,9 +35,9 @@ public:
     void SetLevelUp(unsigned int id, Alert* p);  // 0x00629770
     void AddApprovalChange(int follower, int amount);  // 0x006298F0
 
-    ECBase::ECDynArray<Alert*> vec58;  // +0x58
-    SmartData::Attribute<ECBase::ECDynArray<void*> > alerts;  // +0x68 structs.csv
-    SmartData::Attribute<ECBase::ECDynArray<void*> > uberAlerts;  // +0x84 structs.csv
+    ECBase::ECDynArray<void*> vec58;  // +0x58
+    SmartData::Attribute<ECBase::ECDynArray<Alert*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> alerts;  // +0x68 structs.csv
+    SmartData::Attribute<ECBase::ECDynArray<Alert*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> uberAlerts;  // +0x84 structs.csv
     AlertPool pool;  // +0xA0
 };
 typedef char Notifications_off_vec58[offsetof(Notifications, vec58) == 0x58 ? 1 : -1];

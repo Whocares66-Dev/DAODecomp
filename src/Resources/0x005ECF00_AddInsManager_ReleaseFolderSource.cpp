@@ -1,11 +1,9 @@
 // Candidate for 0x005ECF00 AddInsManager::ReleaseFolderSource.
 #include "ECBase/ECString.h"
+#include "ECResMan/ResMan.h"
 
 namespace ECResMan {
-class ResMan {
-public:
-    bool ReleaseSource(const ECBase::ECString& param_1);
-};
+
 ResMan* __cdecl Manager();
 }
 

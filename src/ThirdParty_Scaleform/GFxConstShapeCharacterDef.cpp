@@ -51,7 +51,7 @@ void __stdcall GFxConstShapeCharacterDef::FUN_009117E0(Loader* loader, Tag* tag)
  }
  FUN_009105E0(log,"  bound rect:");
  stream = loader->current ? loader->current : &loader->stream;
- stream->FUN_00916750(shape->shape.Bound);
+ stream->FUN_00916750(&shape->shape.Bound.Left);
  if (!loader->unk2e4) loader->owner->FUN_0091BB70(id,shape);
  if (shape) shape->Release();
 }
@@ -81,7 +81,7 @@ void GFxConstShapeCharacterDef::vfunction11(float param_1, GFxRenderConfig* para
 // FUNCTION: 0x00918370
 GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
 {
-    return GRectF(shape.Bound[0], shape.Bound[1], shape.Bound[2], shape.Bound[3]);
+    return shape.Bound;
 }
 
 // From src/ThirdParty_Scaleform/0x00945EB0_FUN_00945EB0.cpp
