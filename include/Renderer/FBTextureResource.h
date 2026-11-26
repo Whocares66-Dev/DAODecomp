@@ -5,11 +5,11 @@
 namespace Renderer {
 class FBTextureResource : public FrameBufferResource {
 public:
-    FBTextureResource(const std::wstring&);
+    FBTextureResource(const ECBase::ECString&);
     virtual void SetAttribute(const wchar_t* name, const wchar_t* value) {}
     virtual bool Create();
     virtual ~FBTextureResource();
     Multithreading::SynchSafePointer<int> sp;
-    std::wstring text;
+    ECBase::ECString text;
 };
 }

@@ -12,7 +12,7 @@ template<class T> __forceinline T* RangeEnd(ECBase::ECDynArray<T>& v) { return v
 // FUNCTION: 0x0054DB60
 unsigned int GraphicsStructures::Object::GetPhysicsDescriptionNames(void* outNames)
 {
-    ECBase::ECDynArray<std::wstring>* out = (ECBase::ECDynArray<std::wstring>*)outNames;
+    ECBase::ECDynArray<ECBase::ECString>* out = (ECBase::ECDynArray<ECBase::ECString>*)outNames;
     HasPhysicsNodes();
     ObjectNode** cur = RangeBegin(physicsNodes);
     for (;;) {

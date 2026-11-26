@@ -45,9 +45,9 @@ public:
     void SetAutoClear(float*);
     void AdoptShared(void*);
 
-    __forceinline std::basic_string<wchar_t>& GetName() { return name; }
+    __forceinline ECBase::ECString& GetName() { return name; }
     __forceinline void AssignTarget(TexManager::TextureManager* tm,
-        const std::basic_string<wchar_t>& n, unsigned char fB, unsigned char fA) {
+        const ECBase::ECString& n, unsigned char fB, unsigned char fA) {
         int mode = unk3C;
         int height = unk30;
         int width = unk2C;

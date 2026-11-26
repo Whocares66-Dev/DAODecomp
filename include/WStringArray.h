@@ -1,10 +1,10 @@
 #pragma once
 
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 
 class WStringArray {
 public:
-    std::wstring* items;
+    ECBase::ECString* items;
     unsigned int count;
     WStringArray(unsigned int count = 0);
     ~WStringArray() { Clear(); }

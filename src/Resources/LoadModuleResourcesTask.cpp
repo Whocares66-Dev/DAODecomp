@@ -2,7 +2,7 @@
 
 class ModuleResourceManager {
 public:
-    void LoadModuleResources(std::wstring name, int a, int b, int c);
+    void LoadModuleResources(ECBase::ECString name, int a, int b, int c);
 };
 
 struct ExoApp {
@@ -14,7 +14,7 @@ extern ExoApp* g_clientExoApp;
 
 // From src/Resources/0x005FBB10_LoadModuleResourcesTask_LoadModuleResourcesTask.cpp
 // FUNCTION: 0x005FBB10
-LoadModuleResourcesTask::LoadModuleResourcesTask(const std::wstring& name)
+LoadModuleResourcesTask::LoadModuleResourcesTask(const ECBase::ECString& name)
     : Multithreading::Task(5)
 {
     moduleName = name;

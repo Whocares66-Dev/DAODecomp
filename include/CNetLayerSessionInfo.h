@@ -1,6 +1,6 @@
 #pragma once
 
-#include <xstring>
+#include "ECBase/ECString.h"
 
 class CNetLayerSessionInfo {
 public:
@@ -13,15 +13,15 @@ private:
     unsigned char unk5;
     char unk6;
     char unk7;
-    std::wstring first;
+    ECBase::ECString first;
     int unk24;
     int unk28;
     int unk2C;
     unsigned char unk30;
     char unk31;
     char pad0[0x34 - 0x32];
-    std::wstring second;
-    std::wstring third;
+    ECBase::ECString second;
+    ECBase::ECString third;
     short unk6C;
     int unk70;
     int unk74;

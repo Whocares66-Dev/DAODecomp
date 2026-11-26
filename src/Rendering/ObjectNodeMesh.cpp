@@ -9,16 +9,11 @@
 #include "Graphics/IAnimatableNode.h"  // verified class header (tools/adopt.py)
 #include "Eclipse/IGraphicsInternal.h"
 #include "EclipseGame.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
 
 inline GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh() {}
 
 extern Eclipse::IGraphicsInternal* g_graphics;
-
-class GraphicsStructuresManager {
-public:
-    static GraphicsStructuresManager* Get();
-    void ReleaseLightState(void* lightState);
-};
 
 
 // From src/Rendering/0x00559EB0_GraphicsStructures_ObjectNodeMesh_GetMemoryFootprint.cpp

@@ -1,8 +1,8 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
+#include "ECBase/ECString.h"
 #include <xmmintrin.h>
 #include <new>
-#include <string>
 
 struct __declspec(align(16)) Vec4f {
     float x, y, z, w;
@@ -34,14 +34,14 @@ public:
     void GetLocalPose(Math::Matrix4x4f* __restrict out);
     void CopyCommonFieldsTo(void* dest);
     int kind;
-    std::wstring name8;  // shape name
+    ECBase::ECString name8;  // shape name
     int pad1[3];
     Vec4f v30, v40;
     Vec4f v50;
     Vec4f v60;
     union { bool b70; volatile unsigned char flag; };
     bool b71;
-    std::wstring name74; // physics material name
+    ECBase::ECString name74; // physics material name
     Math::Matrix4x4f m90;
     unsigned collisionMask, collisionGroup;
     float volume;

@@ -6,7 +6,7 @@ struct Triple { int a; int b; int c; };
 namespace Renderer {
 class IFBGenericSurfaceResource : public FrameBufferResource {
 public:
-    IFBGenericSurfaceResource(const std::basic_string<wchar_t>& name, int kind);
+    IFBGenericSurfaceResource(const ECBase::ECString& name, int kind);
     virtual void SetAttribute(const wchar_t* name, const wchar_t* value);
     virtual void SetFormat(int format);
     void ReadBackBufferSize();

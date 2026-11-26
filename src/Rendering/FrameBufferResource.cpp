@@ -7,7 +7,7 @@ typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x
 
 // From src/Rendering/0x004557D0_Renderer_FrameBufferResource_FrameBufferResource.cpp
 // FUNCTION: 0x004557D0
-Renderer::FrameBufferResource::FrameBufferResource(const std::wstring& n, int k) : kind(k), exposeMode(2) {
+Renderer::FrameBufferResource::FrameBufferResource(const ECBase::ECString& n, int k) : kind(k), exposeMode(2) {
     dirty = false;
     exposed = false;
     animatable = false;

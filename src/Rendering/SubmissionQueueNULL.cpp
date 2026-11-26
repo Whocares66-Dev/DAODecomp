@@ -10,9 +10,7 @@ namespace Graphics {
 class RenderObject;
 }
 
-namespace PtrVector_AtOrDefault {
-extern Graphics::RenderObject* s_default;
-}
+#include "ECBase/ECDynArray.h"
 
 namespace Graphics {
 class MaterialObjectInstance;
@@ -134,7 +132,7 @@ static __forceinline Graphics::RenderObject*& RenderObjectAtOrDefault(
         if (!(index < checkedCount)) _invalid_parameter_noinfo();
         return range->first[index];
     }
-    return PtrVector_AtOrDefault::s_default;
+    return ECBase::ECDynArray<Graphics::RenderObject*>::s_default;
 }
 
 #include <xmmintrin.h>

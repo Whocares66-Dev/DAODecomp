@@ -109,13 +109,7 @@ namespace SpeedTree {
 void __cdecl GetInstanceWindMatrices(void* instance, void** outData, unsigned int* outSize);
 }
 
-namespace GraphicsStructures {
-class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject {
-public:
-    char pad0[0x2fc - 12];
-    bool unk2FC;
-};
-}
+#include "GraphicsStructures/Object.h"
 
 extern bool g_depthPassColorWrite;
 
@@ -574,13 +568,13 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, void* render
     }
     case 0x15: {
         Renderer::LightState* pLVar2 = (Renderer::LightState*)((Graphics::IRenderableNode*)*(void**)((char*)renderContext + 0xe8))->GetLightState();
-        Renderer::ShaderControlBooleans* sb = (Renderer::ShaderControlBooleans*)((Graphics::IRenderableNode*)*(void**)((char*)renderContext + 0xe8))->vf06();
+        Renderer::ShaderControlBooleans* sb = (Renderer::ShaderControlBooleans*)((Graphics::IRenderableNode*)*(void**)((char*)renderContext + 0xe8))->GetMaterialInstance();
         if (pLVar2 != 0) {
             pLVar2->SetShaderControlBooleans(sb, flag);
         }
         Graphics::IBaseObject* owner = ((Graphics::IRenderableNode*)*(void**)((char*)renderContext + 0xe8))->GetOwnerObject();
         GraphicsStructures::Object* object = static_cast<GraphicsStructures::Object*>(owner);
-        sb->SetBoolean(4, flag, object->unk2FC);
+        sb->SetBoolean(4, flag, *(bool*)((char*)object + 0x2fc));
         sb->SetBoolean(5, flag, g_depthPassColorWrite);
         sb->GetData(outData, outSize);
         return true;

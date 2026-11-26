@@ -1,19 +1,12 @@
 #include "../../include/General/SafePointerList.h"
 #include "General/SafePointer.h"
-
-namespace Core {
-class Core {
-public:
-    void GetVectorRange(void* outBegin, void* outEnd);
-};
-}
-
 #include "ECBase/ECDynArray.h"
 
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
 // These vector operations have separate call targets in the executable.
+template<> void ECBase::ECDynArray<LightPointer*>::GetRange(LightPointer***, LightPointer***);
 template<> void std::vector<LightPointer*>::push_back(LightPointer* const&);
 template<> LightPointer*& std::vector<LightPointer*>::back();
 template<> bool std::vector<LightPointer*>::empty() const;
@@ -25,7 +18,7 @@ void General::SafePointerList<Renderer::ObjectNodeLightReference>::RemoveReferen
 {
     LightPointer** begin;
     LightPointer** end;
-    ((Core::Core*)&list)->GetVectorRange(&begin, &end);
+    ((ECBase::ECDynArray<LightPointer*>*)&list)->GetRange(&begin, &end);
     LightPointer** it = begin;
     if (begin < end) {
         do {

@@ -1,5 +1,6 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
+#include "ECBase/ECString.h"
 #include <string>
 namespace Graphics {
 class MaterialLogicBlock;  // Graphics/MaterialLogicBlock.h; the semantic only holds its technique tree
@@ -17,13 +18,14 @@ public:
     void AddCategories(unsigned int, unsigned int);
     void RemoveCategories(unsigned int, unsigned int);
     bool Validate();
-    void SetCategories(const std::wstring&);
+    void SetCategories(const ECBase::ECString&);
     static int NameToId(const void*);
+    static int NameToId(const ECBase::ECString&);
     static int NameToId(const std::wstring&);
-    void SetName(const std::wstring&);
+    void SetName(const ECBase::ECString&);
     static int s_nextInstanceId;
     static int s_nextNameId;
-    std::wstring name;
+    ECBase::ECString name;
 
     union { MaterialLogicBlock* unk20; void* techniqueTree; };
     union { int unk24; void* technique; };

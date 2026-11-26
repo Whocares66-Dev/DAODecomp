@@ -9,7 +9,7 @@ class D3DGraphicsDriver;
 
 // 0x54 bytes (GetMemoryFootprint reports 0x54). vftable 0x00B2E9AC (23 slots), IMemoryFootprint's at +4 0x00B2E9A0,
 // D3DTextureMixIn's at +0x24 0x00B2E994, D3DResetable's at +0x30 0x00B2E97C; constructor 0x00875140.
-class D3DTextureVolume : public Graphics::TextureVolume, public D3DTextureMixIn, public D3DResetable {
+class D3DTextureVolume : public Graphics::TextureVolume, private D3DTextureMixIn, private D3DResetable {
 public:
     D3DTextureVolume(IDirect3DVolumeTexture9* texture, unsigned width, unsigned height, unsigned depth,
                      unsigned levels, unsigned format, unsigned bytesPerPixel, D3DGraphicsDriver* driver);  // 0x00875140

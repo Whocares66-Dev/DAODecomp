@@ -58,7 +58,7 @@ typedef char StdOffset0_cur[offsetof(StdLayoutClass0, cur) == 0x40 ? 1 : -1];
 
 // From src/Rendering/0x00455860_Renderer_IFBGenericSurfaceResource_IFBGenericSurfaceResource.cpp
 // FUNCTION: 0x00455860
-Renderer::IFBGenericSurfaceResource::IFBGenericSurfaceResource(const std::wstring& name, int kind)
+Renderer::IFBGenericSurfaceResource::IFBGenericSurfaceResource(const ECBase::ECString& name, int kind)
     : FrameBufferResource(name, kind)
 {
     unk34 = -1.0f;

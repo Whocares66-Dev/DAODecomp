@@ -7,7 +7,7 @@ class IViewport;
 
 class __declspec(dllexport) RenderTarget : public General::Token, public IMemoryFootprint {
 public:
-    virtual ~RenderTarget() {}
+    virtual ~RenderTarget();
     virtual int vf04();
     virtual int vf08();
     virtual void BindAsRenderTarget(int index, bool colour, bool depth) = 0;

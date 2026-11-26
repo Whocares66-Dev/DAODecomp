@@ -22,6 +22,7 @@ class ObjectNodeLight : public ObjectNode, public ILight {
 public:
     ObjectNodeLight(Object* owner, ObjectNodeBlueprint* blueprint);                         // 0x0053CAF0
     virtual ~ObjectNodeLight();                                                             // 0x0053CC50
+    virtual void GetMemoryFootprint(int* a, int* b) = 0;                                    // IMemoryFootprint slot 1 (_purecall on abstract base)
     virtual int GetKind();
     virtual void* GetExportValue(int id, unsigned char* type);                              // 0x0053C860
     virtual void SetRoom(void* room);                                                       // 0x0053D150

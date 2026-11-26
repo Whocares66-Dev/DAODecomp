@@ -1,15 +1,15 @@
 #pragma once
 
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 
 #include "Multithreading/Task.h"
 
 class LoadModuleResourcesTask : public Multithreading::Task {
 public:
-    LoadModuleResourcesTask(const std::wstring& name);
+    LoadModuleResourcesTask(const ECBase::ECString& name);
     virtual ~LoadModuleResourcesTask();
     virtual int Execute(float dt);
-    std::wstring moduleName;
+    ECBase::ECString moduleName;
 };
 
 

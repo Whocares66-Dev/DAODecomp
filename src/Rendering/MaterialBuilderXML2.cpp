@@ -355,9 +355,8 @@ void Graphics::MaterialSemanticTemp::SetLogic(void* child)
 void Graphics::MaterialSemanticTemp::Build()
 {
     semantic = new MaterialSemantic();
-    // MaterialSemantic.h still declares its strings as std::wstring; the exe's are ECStrings (same layout)
-    semantic->SetName(reinterpret_cast<const std::wstring&>(name));
-    semantic->SetCategories(reinterpret_cast<const std::wstring&>(renderClass));
+    semantic->SetName(name);
+    semantic->SetCategories(renderClass);
     if (logic) {
         MaterialLogicBlock* tree = logic->GetBlock();
         tree->Validate();

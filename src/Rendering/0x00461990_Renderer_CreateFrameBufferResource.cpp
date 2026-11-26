@@ -23,7 +23,7 @@ void* __cdecl Renderer::CreateFrameBufferResource(const wchar_t* name, int kind)
             break;
         }
         case 2: {
-            FBTextureResource* r = new FBTextureResource(s);
+            FBTextureResource* r = new FBTextureResource(reinterpret_cast<const ECBase::ECString&>(s));
             pvVar2 = r;
             break;
         }

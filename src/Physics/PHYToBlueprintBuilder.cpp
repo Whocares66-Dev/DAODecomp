@@ -9,11 +9,11 @@ __forceinline void* operator new(size_t, int* storage) { return storage; }
 #include "Physics/SphereShapePrototype.h"
 // Integer storage preserves the original compiler's stack-protection choice.
 class PHYStringTemporary {
-    int storage[sizeof(std::wstring) / sizeof(int)];
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
 public:
-    __forceinline PHYStringTemporary(const wchar_t* text) { new (storage) std::wstring(text); }
-    __forceinline ~PHYStringTemporary() { reinterpret_cast<std::wstring*>(storage)->std::wstring::~wstring(); }
-    __forceinline operator const std::wstring&() const { return *reinterpret_cast<const std::wstring*>(storage); }
+    __forceinline PHYStringTemporary(const wchar_t* text) { new (storage) ECBase::ECString(text); }
+    __forceinline ~PHYStringTemporary() { reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::~ECString(); }
+    __forceinline operator const ECBase::ECString&() const { return *reinterpret_cast<const ECBase::ECString*>(storage); }
 };
 class WStringBuilder { public: void FUN_004C3F90(int); };
 class JointDeleteView { public: virtual void Release(int); };
@@ -74,7 +74,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCookedData(void* cookedS
     if (shape != 0) {
         switch (unk24) {
         case 4:
-            static_cast<Physics::ConvexShapePrototype*>(shape)->SetMesh(cookedStream);
+            static_cast<Physics::MeshShapePrototype*>(shape)->SetMesh((const void*)cookedStream);
             return;
         case 5:
             static_cast<Physics::MeshShapePrototype*>(shape)->SetMesh(cookedStream);

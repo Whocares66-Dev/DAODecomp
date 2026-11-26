@@ -15,6 +15,8 @@ namespace D3DDriver {
 class D3DTexture2D;
 }
 
+__forceinline Graphics::RenderTarget::~RenderTarget() {}
+
 
 // From src/Rendering/0x00876A50_D3DDriver_D3DRenderTarget_D3DRenderTarget.cpp
 // FUNCTION: 0x00876A50

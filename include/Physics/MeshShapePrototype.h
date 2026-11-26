@@ -22,6 +22,7 @@ public:
     virtual void GetMemoryFootprint(int* sizeOut, int* extraOut);
     virtual MeshShapePrototype* Clone();
     void SetMesh(void* mesh);
+    void SetMesh(const void* mesh);
     MeshShapeData* GetMesh();
     MeshShapePrototype* ScalarDelete(unsigned char flags);
     int unkE0, unkE4, unkE8, unkEC, unkF0;

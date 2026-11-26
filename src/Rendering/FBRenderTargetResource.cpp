@@ -243,7 +243,7 @@ void AddClearedResource(FBRenderTargetResource* effect);
 
 // From src/Rendering/0x00458620_Renderer_FBRenderTargetResource_FBRenderTargetResource.cpp
 // FUNCTION: 0x00458620
-Renderer::FBRenderTargetResource::FBRenderTargetResource(const std::wstring& name)
+Renderer::FBRenderTargetResource::FBRenderTargetResource(const ECBase::ECString& name)
     : IFBGenericSurfaceResource(name, 0), sync58(0)
 {
     const Math::Vector4f& o = Math::Vector4f::GetOrigin();
@@ -298,7 +298,7 @@ void Renderer::FBRenderTargetResource::ReleaseTexture()
 // FUNCTION: 0x0045EC30
 bool Renderer::FBRenderTargetResource::ApplyProperties(const wchar_t* name)
 {
-    std::wstring s(name);
+    ECBase::ECString s(name);
     if (static_cast<unsigned char>(FBEclipseResource::IsRegistered(&s))) {
         Stub* st = (Stub*)GetSharedTarget(&s);
         IAttrValue* a = (IAttrValue*)((SmartData::Attribute*)st->GetDword_0x0())->Get();
@@ -453,11 +453,7 @@ bool Renderer::FBRenderTargetResource::Create()
         unsigned char fA = (unsigned char)((flags >> 2) & 1);
         unsigned cnt = s_anonymousCount;
         s_anonymousCount = cnt + 1;
-        typedef LinkedStringOperation<const wchar_t*> AppendText;
-        typedef LinkedStringOperation<unsigned> AppendNumber;
-        AppendText::Member appendText = AppendText::Bind(&std::operator+);
-        AppendNumber::Member appendNumber = AppendNumber::Bind(&FUN_004C3580);
-        AssignTarget(tm, (((GetName().*appendText)(L"_FBE")).*appendNumber)(cnt), fB, fA);
+        AssignTarget(tm, (GetName() + L"_FBE") + (unsigned long)cnt, fB, fA);
         if (sync58.target != 0) {
             AttrObj* o = ((SmartData::Attribute*)((Stub*)&sync58)->GetDword_0x0())->Get();
             if (o != 0) {

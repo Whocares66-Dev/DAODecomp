@@ -8,11 +8,11 @@ namespace std {
 class CreaturePoolRef {
 public:
     CreaturePool* pool;
-    void Ensure(const std::wstring& name);
+    void Ensure(const ECBase::ECString& name);
 };
 
 // FUNCTION: 0x0069FCC0
-void CreaturePoolRef::Ensure(const std::wstring& name)
+void CreaturePoolRef::Ensure(const ECBase::ECString& name)
 {
     if (pool == 0) {
         pool = new CreaturePool(name);

@@ -11,7 +11,7 @@ public:
 
 // From src/Rendering/0x00461860_Renderer_FBTextureResource_FBTextureResource.cpp
 // FUNCTION: 0x00461860
-Renderer::FBTextureResource::FBTextureResource(const std::wstring& name) : FrameBufferResource(name, 2), sp(0) {
+Renderer::FBTextureResource::FBTextureResource(const ECBase::ECString& name) : FrameBufferResource(name, 2), sp(0) {
     text = name;
 }
 

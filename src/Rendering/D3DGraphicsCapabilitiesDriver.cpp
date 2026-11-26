@@ -1,23 +1,5 @@
 #include "../../include/D3DDriver/D3DGraphicsCapabilitiesDriver.h"
-
-namespace std {
-struct wstring_storage {
-    int pad0;
-    union { wchar_t buf[8]; wchar_t* ptr; } u;
-    unsigned int size;
-    unsigned int cap;
-};
-}
-
-namespace std {
-class wstring : public wstring_storage {
-public:
-    wstring(const char* text);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-    const wchar_t* c_str() const { const wchar_t* p = u.ptr; if (cap < 8) p = u.buf; return p; }
-};
-}
+#include "ECBase/ECString.h"
 
 namespace EngineServices {
 int Get();
@@ -103,7 +85,7 @@ bool D3DDriver::D3DGraphicsCapabilitiesDriver::SupportsShaderModel(unsigned int 
 // FUNCTION: 0x0086E110
 void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9* c)
 {
-    static std::wstring_storage s_adapterDescription;
+    static char s_adapterDescription[sizeof(ECBase::ECString)];
     caps = *c;
     unk04 = *(int*)((char*)&caps + 0x58);
     unk08 = *(int*)((char*)&caps + 0x5c);
@@ -121,8 +103,8 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9* c)
         dev->GetCreationParameters(&cp);
         dev->GetDirect3D(&d3d);
         d3d->GetAdapterIdentifier(cp.AdapterOrdinal, 0, &id);
-        static_cast<std::wstring&>(s_adapterDescription) = std::wstring(id.Description);
-        DAO_LOG(0x68, L"Adapter is '%ls'", static_cast<std::wstring&>(s_adapterDescription).c_str());
+        *reinterpret_cast<ECBase::ECString*>(s_adapterDescription) = ECBase::ECString(id.Description);
+        DAO_LOG(0x68, L"Adapter is '%ls'", reinterpret_cast<ECBase::ECString*>(s_adapterDescription)->c_str());
         if (id.VendorId == 0x10de) {
             vendor = 0;
             if (D3DDriver::NvapiStatusIsError(NvAPI_Initialize()))

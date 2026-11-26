@@ -29,7 +29,13 @@ struct ID3DXBuffer : IUnknown {
 };
 
 namespace Graphics {
-class VertexShader : public General::Token {
+class Shader : public General::Token {
+public:
+    int unk4;
+    virtual ~Shader() {}
+    virtual void vf04() = 0;
+};
+class VertexShader : public Shader {
 public:
     VertexShader() { unk4 = 2; }
     virtual ~VertexShader() {}
@@ -44,7 +50,6 @@ public:
     virtual bool IsValid() const = 0;
     virtual void GetMemoryFootprint(void*) = 0;
     virtual void vf2C() = 0;
-    int unk4;
 };
 }
 

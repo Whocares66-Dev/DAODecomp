@@ -1,11 +1,3 @@
-#include <string>
-
-namespace std {
-template<> basic_string<wchar_t>::basic_string();
-template<> basic_string<wchar_t>::~basic_string();
-template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
-}
-
 #include "../../include/Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialLogicBlock.h"
 
@@ -158,7 +150,7 @@ void Graphics::MaterialSemantic::GetMemoryFootprint(int* first, int* second)
 
 // From src/Rendering/0x004F6D60_Graphics_MaterialSemantic_SetCategories.cpp
 // FUNCTION: 0x004F6D60
-void Graphics::MaterialSemantic::SetCategories(const std::wstring& list)
+void Graphics::MaterialSemantic::SetCategories(const ECBase::ECString& list)
 {
     if (!list.empty())
         categories = ParseMaterialCategories(list.c_str());
@@ -168,8 +160,8 @@ void Graphics::MaterialSemantic::SetCategories(const std::wstring& list)
 // FUNCTION: 0x004F6DA0
 int Graphics::MaterialSemantic::NameToId(const void* name)
 {
-    static std::map<std::wstring, unsigned int> s_idsByName;
-    std::wstring lower = ((String*)name)->ToLowerAscii();
+    static std::map<ECBase::ECString, unsigned int> s_idsByName;
+    ECBase::ECString lower = ((const ECBase::ECString*)name)->ToLowerAscii();
     int id = *(int*)s_idsByName.FUN_006003E0(lower);
     if (id != -1)
         return id;
@@ -183,7 +175,7 @@ int Graphics::MaterialSemantic::NameToId(const void* name)
 
 // From src/Rendering/0x004F6E80_Graphics_MaterialSemantic_SetName.cpp
 // FUNCTION: 0x004F6E80
-void Graphics::MaterialSemantic::SetName(const std::wstring& n)
+void Graphics::MaterialSemantic::SetName(const ECBase::ECString& n)
 {
     name = n;
     id = NameToId(name);

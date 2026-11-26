@@ -57,10 +57,10 @@ struct CategoryIterator {
 };
 
 struct FindResult { CategoryIterator it; unsigned char found; };
-struct CategoryTable : std::map<std::wstring, CategoryData*> {
-    FindResult find(const ECBase::ECString& key);
+template<class V> struct WStringMap : std::map<std::wstring, V> {
+    FindResult Find(const ECBase::ECString& key);
 };
-extern CategoryTable g_audioCategoryTable;
+extern WStringMap<CategoryData*> g_audioCategoryTable;
 
 extern ECBase::ECString g_emptyString;
 
@@ -449,7 +449,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::GetCurrentTrackName(ECBase::ECStri
 void EclipsePrivate::CMusicThemeContent_FMOD::UpdateVolumeAndPitch(float param_1)
 {
     unk110 = 1.0f;
-    FindResult res = g_audioCategoryTable.find(L"music");
+    FindResult res = g_audioCategoryTable.Find(L"music");
     if (res.found) {
         CategoryHead* head = (CategoryHead* volatile&)res.it.head;
         if (!head) _invalid_parameter_noinfo();

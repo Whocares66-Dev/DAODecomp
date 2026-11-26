@@ -53,7 +53,6 @@ struct MoveFlags {
 class String : public ECBase::ECString {
 public:
     __forceinline String(const wchar_t* text) : ECBase::ECString(text) {}
-    long WideToLongSigned();
 };
 
 class GdaTables {

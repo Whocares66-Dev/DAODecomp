@@ -1,7 +1,6 @@
 #include "../../include/Renderer/ADSemanticNameAffinity.h"
 #include "Graphics/MaterialSemantic.h"
-
-namespace std { template<> basic_string<wchar_t>::basic_string(const wchar_t*); template<> basic_string<wchar_t>::~basic_string(); }
+#include "ECBase/ECString.h"
 
 namespace SmartData {
 class Attribute {
@@ -37,6 +36,6 @@ bool Renderer::ADSemanticNameAffinity::Matches(void* node) {
 // From src/Rendering/0x0046E500_Renderer_ADSemanticNameAffinity_ADSemanticNameAffinity.cpp
 // FUNCTION: 0x0046E500
 Renderer::ADSemanticNameAffinity::ADSemanticNameAffinity(const wchar_t* name) {
-    std::wstring local(name);
+    ECBase::ECString local(name);
     unk4 = Graphics::MaterialSemantic::NameToId(local);
 }

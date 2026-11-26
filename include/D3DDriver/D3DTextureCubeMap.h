@@ -9,7 +9,7 @@ class D3DGraphicsDriver;
 
 // 0x54 bytes (GetMemoryFootprint reports 0x54). vftable 0x00B2E88C (23 slots), IMemoryFootprint's at +4 0x00B2E87C,
 // D3DTextureMixIn's at +0x24 0x00B2E870, D3DResetable's at +0x30 0x00B2E858; constructor 0x00874BD0.
-class D3DTextureCubeMap : public Graphics::TextureCubeMap, public D3DTextureMixIn, public D3DResetable {
+class D3DTextureCubeMap : public Graphics::TextureCubeMap, private D3DTextureMixIn, private D3DResetable {
 public:
     D3DTextureCubeMap(IDirect3DCubeTexture9* texture, unsigned edge, unsigned levels, unsigned usage,
                       unsigned format, int bytesPerPixel, int pool, D3DGraphicsDriver* driver);  // 0x00874BD0

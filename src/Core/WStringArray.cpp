@@ -17,7 +17,7 @@ WStringArray::WStringArray(unsigned int count)
     this->items = 0;
     this->count = count;
     if (count > 0) {
-        this->items = new std::wstring[count];
+        this->items = new ECBase::ECString[count];
     }
 }
 
@@ -37,7 +37,7 @@ void WStringArray::Clear()
 void WStringArray::Resize(unsigned int count)
 {
     if (count > 0) {
-        std::wstring* newItems = new std::wstring[count];
+        ECBase::ECString* newItems = new ECBase::ECString[count];
         unsigned int n = this->count;
         if (count < n) {
             n = count;

@@ -6,9 +6,7 @@ namespace std {
 template<> bool vector<void*>::empty() const;
 }
 
-namespace PtrVector_AtOrDefault {
-extern void* s_default;
-}
+#include "ECBase/ECDynArray.h"
 
 namespace SmartData {
 class Attribute {
@@ -88,7 +86,7 @@ bool Renderer::SubmissionClass::GetFirstObjectMaterial(void** out)
         void** p;
         int n = 0;
         if (v->_Myfirst == 0 || (n = ((int)v->_Mylast - (int)v->_Myfirst) >> 2) == 0) {
-            p = (void**)&PtrVector_AtOrDefault::s_default;
+            p = (void**)&ECBase::ECDynArray<void*>::s_default;
         } else {
             if (!((unsigned int)n > 0u)) {
                 _invalid_parameter_noinfo();

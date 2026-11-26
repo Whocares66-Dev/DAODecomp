@@ -1,9 +1,5 @@
 #include "../../include/Renderer/SOSemanticOverride.h"
-
-namespace std {
-template<> basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> basic_string<wchar_t>::~basic_string();
-}
+#include "ECBase/ECString.h"
 
 __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* arg) { unk4 = 0; unk8 = arg; }
 
@@ -34,7 +30,7 @@ Renderer::SOSemanticOverride::SOSemanticOverride(wchar_t* semantic)
 {
     field10 = 0;
     fieldC = -1;
-    std::wstring name(semantic);
+    ECBase::ECString name(semantic);
     field14 = Graphics::MaterialSemantic::NameToId(name);
 }
 
