@@ -90,7 +90,7 @@ void Renderer::FBFloat32Resource::BlendFrom(FrameBufferResource* other, float du
 
 // From src/Rendering/0x0045F180_Renderer_FBFloat32Resource_FBFloat32Resource.cpp
 // FUNCTION: 0x0045F180
-Renderer::FBFloat32Resource::FBFloat32Resource(const std::wstring& name)
+Renderer::FBFloat32Resource::FBFloat32Resource(const ECBase::ECString& name)
     : FrameBufferResource(name, 3), value(0.0f), rangeMin(0.0f), rangeMax(0.0f)
 {
     dirty = false;

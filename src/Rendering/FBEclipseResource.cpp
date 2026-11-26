@@ -56,7 +56,7 @@ int __cdecl Renderer::FBEclipseResource::IsRegistered(void* key)
 
 // From src/Rendering/0x0045D080_Renderer_FBEclipseResource_FBEclipseResource.cpp
 // FUNCTION: 0x0045D080
-Renderer::FBEclipseResource::FBEclipseResource(const std::wstring& name)
+Renderer::FBEclipseResource::FBEclipseResource(const ECBase::ECString& name)
     : ::Renderer::FrameBufferResource(name, 5)
 {
     this->value = 0.0f;

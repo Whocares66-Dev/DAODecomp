@@ -3,7 +3,7 @@
 namespace Renderer {
 class FBEclipseResource : public FrameBufferResource {
 public:
-    FBEclipseResource(const std::basic_string<wchar_t>& name);
+    FBEclipseResource(const ECBase::ECString& name);
     virtual void SetAttribute(const wchar_t* name, const wchar_t* value);
     virtual bool Create() { return dirty; }
     virtual void OnEvent(int event);

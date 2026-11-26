@@ -19,55 +19,13 @@ bool OnlineFeatures::UnlockErfSource(ECResMan::ErfSource* source) {
  ECResMan::ErfSource* erfSource = source;
  bool result = false; std::wstring password; int id = source->id;
  switch(id) {
- case 100: password = "<REDACTED_DLC_KEY>"; break;
- case 0x65: password = "<REDACTED_DLC_KEY>"; break;
- case 0x66: password = "<REDACTED_DLC_KEY>"; break;
- case 0x67: password = "<REDACTED_DLC_KEY>"; break;
- case 0x68: password = "<REDACTED_DLC_KEY>"; break;
- case 0x69: password = "<REDACTED_DLC_KEY>"; break;
- case 0x6a: password = "<REDACTED_DLC_KEY>"; break;
- case 0x6b: password = "<REDACTED_DLC_KEY>"; break;
- case 0x6c: password = "<REDACTED_DLC_KEY>"; break;
- case 0x6d: password = "<REDACTED_DLC_KEY>"; break;
- case 0x6e: password = "<REDACTED_DLC_KEY>"; break;
- case 0x6f: password = "<REDACTED_DLC_KEY>"; break;
- case 0x70: password = "<REDACTED_DLC_KEY>"; break;
- case 0x71: password = "<REDACTED_DLC_KEY>"; break;
- case 0x72: password = "<REDACTED_DLC_KEY>"; break;
- case 0x73: password = "<REDACTED_DLC_KEY>"; break;
- case 0x74: password = "<REDACTED_DLC_KEY>"; break;
- case 0x75: password = "<REDACTED_DLC_KEY>"; break;
- case 0x76: password = "<REDACTED_DLC_KEY>"; break;
- case 0x77: password = "<REDACTED_DLC_KEY>"; break;
- case 0x78: password = "<REDACTED_DLC_KEY>"; break;
- case 0x79: password = "<REDACTED_DLC_KEY>"; break;
- case 0x7a: password = "<REDACTED_DLC_KEY>"; break;
- case 0x7b: password = "<REDACTED_DLC_KEY>"; break;
- case 0x7c: password = "<REDACTED_DLC_KEY>"; break;
- case 0x7d: password = "<REDACTED_DLC_KEY>"; break;
- case 0x7e: password = "<REDACTED_DLC_KEY>"; break;
- case 0x7f: password = "<REDACTED_DLC_KEY>"; break;
- case 0x80: password = "<REDACTED_DLC_KEY>"; break;
- case 0x81: password = "<REDACTED_DLC_KEY>"; break;
- case 0x82: password = "<REDACTED_DLC_KEY>"; break;
- case 0x83: password = "<REDACTED_DLC_KEY>"; break;
- case 0x84: password = "<REDACTED_DLC_KEY>"; break;
- case 0x85: password = "<REDACTED_DLC_KEY>"; break;
- case 0x86: password = "<REDACTED_DLC_KEY>"; break;
- case 0x87: password = "<REDACTED_DLC_KEY>"; break;
- case 0x88: password = "<REDACTED_DLC_KEY>"; break;
- case 0x8a: password = "<REDACTED_DLC_KEY>"; break;
- case 0x8b: password = "<REDACTED_DLC_KEY>"; break;
- case 0x8c: password = "<REDACTED_DLC_KEY>"; break;
- case 0x8e: password = "<REDACTED_DLC_KEY>"; break;
- case 0x8f: password = "<REDACTED_DLC_KEY>"; break;
- case 0x90: password = "<REDACTED_DLC_KEY>"; break;
- case 0x91: password = "<REDACTED_DLC_KEY>"; break;
- case 0x92: password = "<REDACTED_DLC_KEY>"; break;
- case 0x93: password = "<REDACTED_DLC_KEY>"; break;
- case 0x94: password = "<REDACTED_DLC_KEY>"; break;
- case 0x95: password = "<REDACTED_DLC_KEY>"; break;
- case 0x96: password = "<REDACTED_DLC_KEY>"; break;
+#ifdef DAO_LOCAL_DLC_KEYS
+ #include "local_dlc_keys.inc"
+#else
+ // Built-in DLC ERF obfuscated passwords are omitted from this repository.
+ // Supply a gitignored local_dlc_keys.inc and compile with -DDAO_LOCAL_DLC_KEYS for a byte-exact match.
+ default: break;
+#endif
  }
  if (password.size == 0) {
    if (offerMgr && offerMgr->GetDecodedOfferTextById(id, &password)) {

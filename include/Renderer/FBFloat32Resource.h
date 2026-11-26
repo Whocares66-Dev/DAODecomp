@@ -5,7 +5,7 @@
 namespace Renderer {
 class FBFloat32Resource : public FrameBufferResource {
 public:
-    FBFloat32Resource(const std::basic_string<wchar_t>& name);
+    FBFloat32Resource(const ECBase::ECString& name);
     virtual void SetAttribute(const wchar_t* name, const wchar_t* value);
     virtual bool Create() { return dirty; }
     virtual void OnEvent(int event);

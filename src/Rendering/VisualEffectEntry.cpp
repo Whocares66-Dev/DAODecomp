@@ -10,7 +10,7 @@
 
 extern CRules* g_rules;
 
-extern std::wstring g_emptyWString;
+extern ECBase::ECString g_emptyWString;
 
 #include "ECBase/ECStaticArray.h"
 
@@ -50,7 +50,7 @@ void VisualEffectCache::VisualEffectEntry::Load()
         m->Resize(3);
         FixedArray<float>* s = &sizes;
         s->Resize(3);
-        std::wstring* w = &g_emptyWString;
+        ECBase::ECString* w = &g_emptyWString;
         if (m->count > 0) w = m->items;
         t->GetStringByRowId(key, 0xe2c28829, w);
         float* f = &ECBase::ECStaticArray<float>::s_default;

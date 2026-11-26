@@ -7,7 +7,7 @@ int __cdecl _wtoi(const wchar_t *str);
 
 // From src/Rendering/0x0045D0E0_Renderer_FBBackbufferResource_FBBackbufferResource.cpp
 // FUNCTION: 0x0045D0E0
-Renderer::FBBackbufferResource::FBBackbufferResource(const std::wstring& name, int sizeClass)
+Renderer::FBBackbufferResource::FBBackbufferResource(const ECBase::ECString& name, int sizeClass)
     : FrameBufferResource(name, 1)
 {
     this->sizeClass = sizeClass;
