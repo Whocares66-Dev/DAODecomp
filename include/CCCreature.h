@@ -247,6 +247,7 @@ public:
     int FindDeathblowSyncPlacement(CCCreature* target);  // 0x006A3780
     void ForEachHandSlotItem(void* callback);  // 0x006A0ED0
     void ForScript_AddItemProperty(CCItem* item, int propertyId, int power);  // 0x006AC9A0
+    void ForScript_ScaleEquippedItems(int param_1);  // 0x006A88F0
     void ForScript_ClearPerceptionList();  // 0x006B8D20
     // 0x006AE8B0, ret 4: GuiFSCommand::CreatureCanUseItem passes the item and widens al (movzx at 0x0071527D)
     bool ForScript_CanUseItem(CCItem* item);

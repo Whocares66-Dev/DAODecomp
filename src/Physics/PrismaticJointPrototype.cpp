@@ -4,7 +4,7 @@
 // FUNCTION: 0x005AF380
 Physics::PrismaticJointPrototype::PrismaticJointPrototype() : JointPrototype() {}
 
-inline Physics::PrismaticJointPrototype::PrismaticJointPrototype(const std::wstring& name)
+inline Physics::PrismaticJointPrototype::PrismaticJointPrototype(const ECBase::ECString& name)
     : JointPrototype(name) {}
 
 inline Physics::PrismaticJointPrototype::~PrismaticJointPrototype() {}

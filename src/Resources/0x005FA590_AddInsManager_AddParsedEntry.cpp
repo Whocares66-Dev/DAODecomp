@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "OnlineFeatures.h"
 // Isolate the legacy dependency declarations supplied by the record header.
 #define ECString RecordECString
 #define wstring RecordWideString
@@ -57,11 +58,7 @@ public:
     std::vector<Offer>* GetOfferList();
 };
 
-class OnlineFeatures {
-public:
-    int pad[0x6d1c / 4];
-    OfferManager* offerMgr;
-};
+
 
 class EclipseGame {
 public:

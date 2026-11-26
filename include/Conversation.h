@@ -62,6 +62,7 @@ public:
     void MarkLineUsedThisConversation(int line);  // 0x007F1640
     void MarkParticipantForRemoval(unsigned int objectId);  // 0x007F0770
     bool Open(unsigned int ownerId, unsigned int otherId, void* dlgName);  // 0x007EF310
+    void OfferReplies(int line);  // 0x007F1A40
     bool PlayStartLine();  // 0x007F2370
     bool PlotConditionHolds(void* plotGuid, int flag, bool expected);  // 0x007EF090
     bool ReleaseAllParticipants(bool onlyMarked);  // 0x007F0870

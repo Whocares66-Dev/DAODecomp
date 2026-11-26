@@ -25,6 +25,14 @@
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "RefreshCreditEntriesMessage.h"
+#include "CClientOptions.h"
+
+extern CClientOptions* g_ClientOptions;
+
+__forceinline void ReplaceAllStr(ECBase::ECString& s, const ECBase::ECString& from, const ECBase::ECString& to)
+{
+    s.ReplaceAll(const_cast<ECBase::ECString*>(&from), const_cast<ECBase::ECString*>(&to));
+}
 
 class AcceptDataSource
 {
@@ -52,6 +60,7 @@ template <> inline Handler::MemberFunctionMessageHandler()
 }
 
 // From src/GameModes/0x0064CA30_GameModePregame_AcceptData.cpp
+
 // FUNCTION: 0x0064CA30
 bool GameModePregame::AcceptData(void* data)
 {
@@ -149,4 +158,18 @@ void GameModePregame::RegisterHandler_RefreshCreditEntriesMessage()
     ((MessageRegistry*)this)
         ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RefreshCreditEntriesMessage::s_classInfo,
             (unsigned int)h);
+}
+
+// From src/GameModes/0x0064CD70_GameModePregame_MakeCreditsFileName.cpp
+// FUNCTION: 0x0064CD70
+ECBase::ECString __cdecl GameModePregame::MakeCreditsFileName(const ECBase::ECString& name)
+{
+    ECBase::ECString lang(L"");
+    if (g_ClientOptions != 0) {
+        lang = *g_ClientOptions->attr118.Get();
+    }
+    ECBase::ECString lower = name.ToLowerAscii();
+    ReplaceAllStr(lower, L" ", L"");
+    ECBase::ECString result = lower + L"_" + lang + L".cre";
+    return result;
 }

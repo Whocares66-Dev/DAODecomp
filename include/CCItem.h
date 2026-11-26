@@ -74,6 +74,7 @@ public:
     void SetIndestructible(int value);                              // 0x00752C30
     int GetBaseItemType();                                          // 0x00752C70
     bool GetShowMaterial();                                         // 0x00752C80
+    void SetMaterialType(int type);                                 // 0x00756540
     bool HandleMessage_RepairItemMessage(void* message);            // 0x00752CD0
     bool IsCurrentVfxProperty(int propertyId);                      // 0x00752D60
     void SetAbilityId(unsigned int id);                             // 0x00752D80

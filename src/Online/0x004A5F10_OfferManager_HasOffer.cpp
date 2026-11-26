@@ -3,6 +3,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
 #include "EclipseGame.h"
+#include "OnlineFeatures.h"
 struct Offer {
     ECBase::ECString name;
     char pad1C[0x158];
@@ -10,11 +11,7 @@ struct Offer {
 
 class OfferManager;
 
-class OnlineFeatures {
-public:
-    char pad0[0x6d1c];
-    OfferManager* offerMgr;
-};
+
 
 
 

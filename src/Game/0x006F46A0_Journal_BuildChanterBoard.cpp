@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"
 #include "LocString.h"
+#include "OnlineFeatures.h"
 
 
 struct unk_ptr;
@@ -61,11 +62,7 @@ extern CRules* g_rules;
 extern const wchar_t DAT_00AEC7B4[];
 ECBase::ECString FUN_004C35F0(const wchar_t* fmt, const ECBase::ECString& arg);
 
-class OnlineFeatures {
-public:
-    int pad0[0x6d1c / 4];
-    void* offerMgr;
-};
+
 
 class EclipseGame {
 public:

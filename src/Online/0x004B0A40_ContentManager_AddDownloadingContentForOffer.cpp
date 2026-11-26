@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"
 #include <vector>
+#include "OnlineFeatures.h"
 // The consolidated layout headers carry compact versions of their STL dependencies.
 #define std AddInItemStd
 #define ECBase AddInItemECBase
@@ -66,11 +67,7 @@ __forceinline ECString* getSub(AddInItem* it, unsigned j) {
 }
 struct OfferManager { ECDynArray<AddInItem>* GetAddInItems(); };
 
-class OnlineFeatures {
-public:
-    char pad0[0x6d1c];
-    OfferManager* offerMgr;
-};
+
 
 class ContentManager {
 public:

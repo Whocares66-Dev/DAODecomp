@@ -53,6 +53,7 @@ public:
     void RestoreTabDefaults(unsigned int tab);  // 0x005E5F40
     void RevertAll();                          // 0x005E5F60
     void SaveToDragonAgeIni();                 // 0x005E6280
+    void SendOptionTelemetry(unsigned int tab, ECBase::ECString* name, unsigned int id);  // 0x005DEC10
     int VectorIndexOf(const std::pair<int,int>& value);  // 0x005DF7E0
 
     SmartData::Attribute<int> attr58;  // +0x58

@@ -185,9 +185,9 @@ class GASObjectInterface
     };
 
     virtual bool SetMember(GASEnvironment* penv, const GASString& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags()) = 0;
-    virtual bool SetMember(GASEnvironment* penv, const GASValue& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags());
+    virtual bool SetMember(GASEnvironment* penv, const GASValue& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags()) = 0;
     virtual bool GetMember(GASEnvironment* penv, const GASString& name, GASValue* val) = 0;
-    virtual bool GetMember(GASEnvironment* penv, const GASValue& name, GASValue* val);
+    virtual bool GetMember(GASEnvironment* penv, const GASValue& name, GASValue* val) = 0;
     virtual bool FindMember(GASStringContext *psc, const GASString& name, GASMember* pmember) = 0;
     virtual bool DeleteMember(GASStringContext *psc, const GASString& name) = 0;
     virtual bool SetMemberFlags(GASStringContext *psc, const GASString& name, const UByte flags) = 0;
@@ -311,7 +311,9 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
     virtual const char* GetTextValue(GASEnvironment* envArg = 0) const { GUNUSED(envArg); return NULL; }
 
     virtual bool SetMember(GASEnvironment* penv, const GASString& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags());
+    virtual bool SetMember(GASEnvironment* penv, const GASValue& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags());
     virtual bool GetMember(GASEnvironment* penv, const GASString& name, GASValue* val);
+    virtual bool GetMember(GASEnvironment* penv, const GASValue& name, GASValue* val);
     virtual bool FindMember(GASStringContext *psc, const GASString& name, GASMember* pmember);
     virtual bool DeleteMember(GASStringContext *psc, const GASString& name);
     virtual bool SetMemberFlags(GASStringContext *psc, const GASString& name, const UByte flags);

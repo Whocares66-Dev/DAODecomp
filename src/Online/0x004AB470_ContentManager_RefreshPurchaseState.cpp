@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "OnlineFeatures.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x004AB470 ContentManager::RefreshPurchaseState.
 
@@ -98,11 +99,7 @@ public:
     ECBase::ECDynArray<ECBase::AddInItem>* ReturnThis();
 };
 
-class OnlineFeatures {
-public:
-    char pad0[0x6d1c];
-    OfferManager* offerMgr;
-};
+
 
 class EclipseGame {
 public:

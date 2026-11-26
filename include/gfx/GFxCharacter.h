@@ -628,8 +628,10 @@ protected:
     virtual bool GetStandardMember(StandardMember member, GASValue* val, bool opcodeFlag) const;
 
     virtual bool SetMember(GASEnvironment* penv, const GASString& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags());
+    virtual bool SetMember(GASEnvironment* penv, const GASValue& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags());
     virtual bool GetMember(GASEnvironment* envArg, const GASString& nameArg, GASValue* valArg)
     { GUNUSED3(envArg, nameArg, valArg); GASSERT(0); return false; }
+    virtual bool GetMember(GASEnvironment* penv, const GASValue& name, GASValue* val);
     virtual void VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags = 0) const;
     virtual bool DeleteMember(GASStringContext *psc, const GASString& name);
     virtual bool SetMemberFlags(GASStringContext *psc, const GASString& name, const UByte flags);

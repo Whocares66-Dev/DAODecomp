@@ -1,11 +1,10 @@
 #include "GUI/DragonAgeGUISystem.h"
+#include "OnlineFeatures.h"
 #define LOCSTRING_GETTEXT_REF
 #include <LocString.h>
 
 
-class OnlineFeatures {
-public:
-};
+
 
 // the callee takes its object in ecx and 0x1c bytes of stack (the url)
 void __fastcall OpenWebPage(OnlineFeatures* self, ECBase::ECString url);

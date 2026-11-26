@@ -1,6 +1,7 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
 #include "EclipseGame.h"
 #include "ECBase/ECDynArray.h"
+#include "OnlineFeatures.h"
 extern unsigned DAT_00AF0468;
 
 inline Resources::Resources() { ((Stub*)this)->ClearDword_0x0(); }
@@ -11,11 +12,7 @@ public:
     void GetAddInUidsForModule(void*, bool, void*);
 };
 
-class OnlineFeatures {
-public:
-    char pad[0x6d1c];
-    OfferManager* offerMgr;
-};
+
 
 // Additional interfaces used by CIF preloading, absent from Resources.h.
 namespace CifInterfaces {

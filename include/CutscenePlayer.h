@@ -68,6 +68,7 @@ public:
     void SetView(void* position, void* orientation, float fov);
     void Step(float dt, bool playAll);
     void Skip();
+    bool SeekToNextSkipMarker();                                                            // 0x007CF2E0
     bool Update(float dt);
     __forceinline BindRecord& GetBindRecord(unsigned int i) {  // inline in Update 0x007E3D30
         if (i < bindRecords.size()) return bindRecords.RawFirst()[i];

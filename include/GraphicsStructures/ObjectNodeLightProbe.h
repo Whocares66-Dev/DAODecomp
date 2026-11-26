@@ -1,6 +1,7 @@
 #pragma once
 // GraphicsStructures::ObjectNodeLightProbe, 0x1A0 bytes (structs.csv): no members of its own after ObjectNodeLight.
 #include "GraphicsStructures/ObjectNodeLight.h"
+#include "ECBase/ECString.h"
 #include <xmmintrin.h>
 namespace GraphicsStructures {
 class ObjectNodeLightProbe : public ObjectNodeLight {
@@ -32,7 +33,7 @@ public:
     void ClearIrradiance();                                                   // 0x0055F460
     bool LoadIrradianceFile(void* fileName);                                  // 0x0055FCB0
     void LoadEnvMap(std::wstring* name);                                      // 0x0055FED0
-    std::wstring envMapName;           // +0x130
+    ECBase::ECString envMapName;       // +0x130
     char envMapHandle[8];              // +0x14C (a SynchSafePointer)
     int unk154[3];                     // +0x154
     Math::Matrix4x4f irradianceRed;    // +0x160

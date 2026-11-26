@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "OnlineFeatures.h"
 // Isolate the compact dependency declarations from the verified ECString and VC8 STL.
 #define std AddInItemStd
 #define ECBase AddInItemECBase
@@ -35,11 +36,7 @@ public:
     ECBase::ECDynArray<AddInItem>* GetAddInItems();
 };
 
-class OnlineFeatures {
-public:
-    int pad0[0x6d1c / 4];
-    OfferManager* offerMgr;
-};
+
 
 class EclipseGame {
 public:

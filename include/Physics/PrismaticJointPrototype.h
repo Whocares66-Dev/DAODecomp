@@ -5,7 +5,7 @@ namespace Physics {
 class PrismaticJointPrototype : public JointPrototype {
 public:
     PrismaticJointPrototype();
-    PrismaticJointPrototype(const std::wstring& name);
+    PrismaticJointPrototype(const ECBase::ECString& name);
     virtual ~PrismaticJointPrototype();
     virtual void* CreateJoint(ActorRef*, ActorRef*);
     virtual JointPrototype* Clone();

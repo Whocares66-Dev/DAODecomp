@@ -26,19 +26,6 @@ namespace Graphics {
 unsigned long long ParseMaterialCategories(const wchar_t* text);
 }
 
-namespace std {
-template<class K, class V>
-struct map {
-    V* FUN_006003E0(const K& key);
-    unsigned char insert(const K& key, V* value);
-};
-}
-
-class String {
-public:
-    std::wstring ToLowerAscii();
-};
-
 // From src/Rendering/0x004F6A60_Graphics_MaterialSemantic_GetCategories.cpp
 // FUNCTION: 0x004F6A60
 __int64 Graphics::MaterialSemantic::GetCategories()
@@ -160,12 +147,11 @@ void Graphics::MaterialSemantic::SetCategories(const ECBase::ECString& list)
 // FUNCTION: 0x004F6DA0
 int Graphics::MaterialSemantic::NameToId(const void* name)
 {
-    static std::map<ECBase::ECString, unsigned int> s_idsByName;
     ECBase::ECString lower = ((const ECBase::ECString*)name)->ToLowerAscii();
-    int id = *(int*)s_idsByName.FUN_006003E0(lower);
+    int id = s_idsByName.GetOrDefault(lower);
     if (id != -1)
         return id;
-    if (s_idsByName.insert(lower, (unsigned int*)&s_nextNameId)) {
+    if (s_idsByName.Insert(lower, s_nextNameId)) {
         int r = s_nextNameId + 1;
         s_nextNameId = r;
         return r - 1;

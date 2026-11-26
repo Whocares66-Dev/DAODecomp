@@ -77,7 +77,9 @@ public:
     void CreateLeafMeshLodMeshes(void* buffer, unsigned int baseOffset);  // 0x00535A80
     void BuildIndexBuffers(void* vertexBuffers, unsigned int baseVertex, unsigned int kind);  // 0x00536E80
     void EnsureSptExtension(ECBase::ECString* wstr);  // 0x0052BFA0
+    void ScaleExtent(float* colors, float scale);  // 0x0052C040
     bool LoadTree(const ECBase::ECString& name, CSpeedWind* speedWind, float width, float height);  // 0x00531B80
+    bool Compute(CSpeedTreeRT::ELightingMethod* lightingMethods, CSpeedTreeRT::EWindMethod* windMethods);  // 0x00533DA0
 
     char pad_0004[0xF4];  // +0x4: no witness for these bytes (CSpeedTreeRT subobject region before +0xF8)
     void* library;  // +0xF8: 0x005355F7 mov [esi+0xF8],eax: the SpeedTreeLibrary

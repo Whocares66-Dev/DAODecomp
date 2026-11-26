@@ -1,6 +1,7 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
+#include "WStringMap.h"
 #include <string>
 namespace Graphics {
 class MaterialLogicBlock;  // Graphics/MaterialLogicBlock.h; the semantic only holds its technique tree
@@ -25,6 +26,7 @@ public:
     void SetName(const ECBase::ECString&);
     static int s_nextInstanceId;
     static int s_nextNameId;
+    static WStringMap<int> s_idsByName;
     ECBase::ECString name;
 
     union { MaterialLogicBlock* unk20; void* techniqueTree; };

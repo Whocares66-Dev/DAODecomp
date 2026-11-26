@@ -56,6 +56,8 @@ public:
     void UpdateUsageStats(float dt);  // 0x0076F750
     void UpdateViewSwitch(float dt);  // 0x0076FBF0
     void* CollectActivePartyMembers();  // 0x00770E80
+    bool ObjectScreenPosition(CCObject* object, const Math::Vector4f* offset);  // 0x0076EBE0
+    bool PartyInView(CCObject* obj, std::vector<unsigned int>* party, Math::Vector4f* offset);  // 0x00770230
 
     // +0x0..0x70: CameraControllerBase
     Math::Vector4f focus;  // +0x70

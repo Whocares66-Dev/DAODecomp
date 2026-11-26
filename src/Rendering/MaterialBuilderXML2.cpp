@@ -58,20 +58,18 @@ public:
 // StartElement's cleanup-state stores land as in the exe only when the optimizer sees what push_back touches
 // (an address passed to a call whose body is hidden counts as escaped; docs/compiler_tips.md). Why the original
 // did not inline these in-class STL members is open (dev/2026-11-24-open-shims.md).
-namespace std {
-template<> inline __declspec(noinline) void vector<unsigned int>::push_back(const unsigned int& _Val)
+template<> inline __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int& _Val)
 {
     if (size() < capacity())
         _Mylast = _Ufill(_Mylast, 1, _Val);
     else
         insert(end(), _Val);
 }
-template<> void vector<Graphics::MaterialParam*>::push_back(Graphics::MaterialParam* const& value);
-template<> void vector<ECBase::ECString>::push_back(const ECBase::ECString& value);
-template<> void vector<Graphics::MaterialSemanticTemp*>::push_back(Graphics::MaterialSemanticTemp* const& value);
-template<> void vector<Graphics::MaterialPassTemp*>::push_back(Graphics::MaterialPassTemp* const& value);
-template<> void vector<Graphics::MaterialBuilderTemp*>::push_back(Graphics::MaterialBuilderTemp* const& value);
-}
+template<> void std::vector<Graphics::MaterialParam*>::push_back(Graphics::MaterialParam* const& value);
+template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString& value);
+template<> void std::vector<Graphics::MaterialSemanticTemp*>::push_back(Graphics::MaterialSemanticTemp* const& value);
+template<> void std::vector<Graphics::MaterialPassTemp*>::push_back(Graphics::MaterialPassTemp* const& value);
+template<> void std::vector<Graphics::MaterialBuilderTemp*>::push_back(Graphics::MaterialBuilderTemp* const& value);
 namespace ECBase {
 // 0x0050BA70 (one folded body for 4-byte elements): the last element moves into the removed one's place
 template<> void ECDynArray<void*>::RemoveAt(unsigned int index);

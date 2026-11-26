@@ -7,6 +7,8 @@ class CSpeedTreeRT {
 public:
     virtual ~CSpeedTreeRT();  // the one virtual: SpeedTreeModel (the only class derived from it) has a one-slot vftable and its constructor calls 0x0090A530 on offset 0, then stores its own vftable there (0x005355F1)
     CSpeedTreeRT();   // 0x0090A530, called on the model by GraphicsStructures::SpeedTreeModel::SpeedTreeModel (0x005355DC)
+    enum ELightingMethod {};
+    enum EWindMethod {};
     // 0x20 bytes at SpeedTreeModel+0x19C: constructor 0x0090A52A (0x00535607); the eight floats are the structs.csv rows
     // SpeedTreeModel.lightScalarGlobal..billboardScalarZ (+0x19C..+0x1B8, one witness each, see SpeedTreeModel.h)
     struct SLightShaderParams {
@@ -61,4 +63,19 @@ public:
     bool LoadTree(void* data, int size);
     static const char* GetCurrentError();
     static void SetNumWindMatrices(int n);
+    void SetBranchLightingMethod(ELightingMethod m);
+    void SetLeafLightingMethod(ELightingMethod m);
+    void SetFrondLightingMethod(ELightingMethod m);
+    void SetBranchWindMethod(EWindMethod m);
+    void SetLeafWindMethod(EWindMethod m);
+    void SetFrondWindMethod(EWindMethod m);
+    void SetTreeSize(float a, float b);
+    bool Compute(const float* p, unsigned a, bool b);
+    const float* GetBranchMaterial() const;
+    const float* GetLeafMaterial() const;
+    const float* GetFrondMaterial() const;
+    void GetLightShaderParams(SLightShaderParams& p) const;
+    void SetLeafRockingState(bool on);
+    static void __cdecl SetDropToBillboard(bool on);
+    static void SetTextureFlip(bool on);
 };

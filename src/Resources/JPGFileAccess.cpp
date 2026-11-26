@@ -6,6 +6,41 @@
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 #include "ECFileAccess/ImageTextInfo.h"  // verified class header (tools/adopt.py)
 
+struct ImageTextIterator {
+    std::map<ECBase::ECString, ECBase::ECString>::const_iterator it;
+    bool valid;
+    __forceinline ImageTextIterator() : it() {}
+};
+
+static __forceinline bool BeginInfo(const ECFileAccess::ImageTextInfo* info, ImageTextIterator& iter)
+{
+    if (info->entries.size() != 0) {
+        iter.it = info->entries.begin();
+        iter.valid = true;
+        return true;
+    }
+    return false;
+}
+
+static __forceinline const ECBase::ECString& GetKey(const ECFileAccess::ImageTextInfo* info, const ImageTextIterator& iter)
+{
+    return iter.valid ? iter.it->first : info->defaultKey;
+}
+
+static __forceinline const ECBase::ECString& GetValue(const ECFileAccess::ImageTextInfo* info, const ImageTextIterator& iter)
+{
+    return iter.valid ? iter.it->second : info->defaultValue;
+}
+
+static __forceinline void NextInfo(const ECFileAccess::ImageTextInfo* info, ImageTextIterator& iter)
+{
+    if (iter.valid) {
+        ++iter.it;
+        if (iter.it == info->entries.end())
+            iter.valid = false;
+    }
+}
+
 extern unsigned char DAT_00bf4a84;
 
 extern unsigned char DAT_00bf4a85;
@@ -22,6 +57,7 @@ extern unsigned char DAT_00af0460;
 
 
 // From src/Resources/0x00495990_ECFileAccess_JPGFileAccess_JPGFileAccess.cpp
+
 // FUNCTION: 0x00495990
 ECFileAccess::JPGFileAccess::~JPGFileAccess()
 {
@@ -89,4 +125,21 @@ ECFileAccess::JPGFileAccess::JPGFileAccess(void* path, void* b, void* c, void* d
 {
     name = *(ECBase::ECString*)path;
     ReadExif();
+}
+
+// From src/Resources/0x004E2B70_ECFileAccess_JPGFileAccess_SerializeScreenshotInfo.cpp
+// FUNCTION: 0x004E2B70
+void __stdcall ECFileAccess::JPGFileAccess::SerializeScreenshotInfo(const ImageTextInfo* info, ECBase::ECString* out)
+{
+    ImageTextIterator iter;
+    *out = "";
+    if (BeginInfo(info, iter)) {
+        while (iter.valid) {
+            const ECBase::ECString& value = GetValue(info, iter);
+            if (value.length() != 0) {
+                out->append(((GetKey(info, iter) + L"^") + value) + L"~");
+            }
+            NextInfo(info, iter);
+        }
+    }
 }

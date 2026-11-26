@@ -4,6 +4,7 @@
 #include "DADM/PacketBuffer.h"  // verified class header (tools/adopt.py)
 #include <string.h>
 #include "dao_vc8_intrin.h"
+#include "OnlineFeatures.h"
 #pragma intrinsic(_ReadWriteBarrier)
 namespace ECLog {
 void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...);
@@ -12,7 +13,7 @@ namespace EngineServices {
 int Get();
 void* GetLog();
 }
-class OnlineFeatures { public: char pad[0x6d1c]; OfferManager* offerMgr; };
+
 
 #define LOG(line, message) do { if (!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", line, 14, L##message); } while (0)
 bool Stub::ReturnTrue()

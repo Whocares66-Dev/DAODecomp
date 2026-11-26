@@ -4,7 +4,12 @@
 
 class CSpeedWind {
 public:
+    CSpeedWind();
+    ~CSpeedWind();
     int GetNumWindMatrices();
+    void Load(const char* data, unsigned len);
+    void SetWindStrengthAndDirection(float a, float b, float c, float d);
+    void SetGusting(float a, float b, float c, float d, float e);
 
     int unk0;  // +0x0
 };

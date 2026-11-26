@@ -25,6 +25,7 @@ public:
     void SubmitBatched(RenderContext* ctx);  // 0x00470EB0
     void SubmitDefault(RenderContext* ctx);  // 0x004709B0
     void SubmitDisabled();  // 0x00471270
+    void SubmitMultipass(RenderContext* ctx);  // 0x00470C00
     void SubmitPass(void* ctx);  // 0x00471440
 
     char pad_0000[0x4];
