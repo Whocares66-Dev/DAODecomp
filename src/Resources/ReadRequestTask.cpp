@@ -1,38 +1,23 @@
 #include "Multithreading/ThreadManager.h"
-#define std RequestStrings
-#include "../../include/ECResMan/ReadRequestTask.h"
-#undef std
-
-// ReadRequestTask already supplies this unit's string type; FileAccess's string overloads are unused.
-#define std FileAccessLibrary
+#include "ECResMan/ReadRequestTask.h"
+#include "ECResMan/ReadRequest.h"
+#include "Resource.h"
 #include "ECFileAccess/FileAccess.h"
-#undef std
 
 extern int DAT_00AF0444;
-
 extern int DAT_00AF0458;
-
 extern unsigned char DAT_00AF0460;
-
-
 
 namespace ECMemory {
 void __cdecl PushPoolId(unsigned int id);
-}
-
-namespace ECMemory {
 void __cdecl PopPoolId(unsigned int id) throw();
-}
+unsigned int __cdecl GetCurrentPoolId();
 
-namespace ECMemory {
-class PoolGuard { public: unsigned int id; PoolGuard(const unsigned int& n):id(n) { PushPoolId(id); } ~PoolGuard() throw() { PopPoolId(id); } };
-}
-
-namespace ECResMan {
-struct ReadState {
-    ReadRequestTask* req;
-    int status;
-    Multithreading::Mutex mutex;
+class PoolGuard {
+public:
+    unsigned int id;
+    PoolGuard(const unsigned int& n) : id(n) { PushPoolId(id); }
+    ~PoolGuard() throw() { PopPoolId(id); }
 };
 }
 
@@ -40,20 +25,19 @@ namespace Stub {
 int __cdecl ReturnMaxInt();
 }
 
-namespace ECMemory {
-unsigned int __cdecl GetCurrentPoolId();
-}
+namespace ECResMan {
+class TaskPool {
+public:
+    void Release(void* taskRef);
+    ReadRequestTask* NewReadRequestTask();
+};
 
-namespace ECMemory {
-unsigned int __cdecl GetCurrentPoolId(void);
+__forceinline void ReleaseReadRequestTask(ReadRequestTask* task)
+{
+    ReadRequestTask* self = task;
+    ReadRequestTask::s_taskPool.Release(&self);
 }
-
-#define pad1C name
-#define unk1C name.unk1C
-#define buffer name.buffer
-#define unk28 name.unk28
-#define unk2C name.unk2C
-#define unk30 name.unk30
+}
 
 // From src/Resources/0x004E9B20_ECResMan_ReadRequestTask_ReadRequestTask.cpp
 // FUNCTION: 0x004E9B20
@@ -86,10 +70,10 @@ void ECResMan::ReadRequestTask::Init(void* file, int a1, int a2, int a3, unsigne
 
 // From src/Resources/0x004E9C20_ECResMan_ReadRequestTask_InitWithPath.cpp
 // FUNCTION: 0x004E9C20
-void ECResMan::ReadRequestTask::InitWithPath(void* path, int a1, int a2, int a3, unsigned int a4, unsigned int a5)
+void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString& path, int a1, int a2, int a3, unsigned int a4, unsigned int a5)
 {
     unk18 = 0;
-    ((RequestStrings::wstring*)&pad1C)->operator=(path);
+    name = path;
     unk38 = a3;
     unk3C = a4;
     unk40 = a5;
@@ -102,26 +86,26 @@ void ECResMan::ReadRequestTask::InitWithPath(void* path, int a1, int a2, int a3,
 int ECResMan::ReadRequestTask::Execute(float param_1)
 {
     ECMemory::PoolGuard guard(this->poolId);
-    if (this->state == 0) {
+    if (this->unk8 == 0) {
         return 5;
     }
     ECFileAccess::FileAccess* f = this->file;
-    this->state->mutex.Lock(-1);
-    ReadState* st = this->state;
-    int status = st->status;
+    ((ReadRequest*)this->unk8)->mutex.Lock(-1);
+    ReadRequest* st = (ReadRequest*)this->unk8;
+    int status = st->unk4;
     if (status != 4) {
-        ReadRequestTask* r;
+        Resource* r;
         status = 5;
-        r = st->req;
-        if (f == 0 && this->unk30 > 0) {
-            f = new ECFileAccess::FileAccess((void*)&this->unk1C, DAT_00AF0444, DAT_00AF0458, this->unk44);
+        r = (Resource*)st->resource;
+        if (f == 0 && this->name.size() > 0) {
+            f = new ECFileAccess::FileAccess(this->name, DAT_00AF0444, DAT_00AF0458, this->unk44);
         }
         if (f != 0) {
             if (f->handle != INVALID_HANDLE_VALUE) {
-                if (f->Seek((unsigned char)DAT_00AF0460, r->unk28, 0) != 0xffffffff) {
-                    unsigned int size = r->unk2C;
+                if (f->Seek((unsigned char)DAT_00AF0460, r->offset, 0) != 0xffffffff) {
+                    unsigned int size = r->fileSize;
                     void* buf = ::operator new(size);
-                    r->buffer = buf;
+                    r->bytes = buf;
                     if (buf != 0) {
                         if (f->Read(buf, size, 1) == size) status = 3;
                     }
@@ -130,10 +114,10 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
         }
     }
     if (f != 0 && this->file == 0) delete f;
-    this->state->status = status;
-    this->state->mutex.Unlock();
+    ((ReadRequest*)this->unk8)->unk4 = status;
+    ((ReadRequest*)this->unk8)->mutex.Unlock();
     if (status == 4) {
-        ReadState* s = this->state;
+        ReadRequest* s = (ReadRequest*)this->unk8;
         if (s != 0) {
             s->mutex.~Mutex();
             ::operator delete(s);
@@ -142,7 +126,7 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
     if (this->waiter != 0 && status == 3) {
         Multithreading::ThreadManager::Get()->QueueTask(this->waiter, 0);
     }
-    ReleaseSelf();
+    ReleaseReadRequestTask(this);
     return status;
 }
 
@@ -163,8 +147,7 @@ void* __cdecl ECResMan::ReadRequestTask::CreateForPath(void* path, int a, int b,
 {
     ReadRequestTask* task = s_taskPool.NewReadRequestTask();
     if (task != 0) {
-        task->InitWithPath(path, a, b, c, ECMemory::GetCurrentPoolId(), Stub::ReturnMaxInt());
+        task->InitWithPath(*(const ECBase::ECString*)path, a, b, c, ECMemory::GetCurrentPoolId(), Stub::ReturnMaxInt());
     }
     return task;
 }
-

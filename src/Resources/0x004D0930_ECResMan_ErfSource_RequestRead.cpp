@@ -1,18 +1,9 @@
 // Resource::GetReadRequest is defined in 0x004BE8E0_Resource_GetReadRequest.cpp.
 // Add its declaration after the last Resource field without changing layout.
 #include "ECResMan/ResourceSource.h"
-
-// These headers carry different partial definitions of the VC8 library and
-// task base. Scope their private layout types to this translation unit.
-#define std ReadRequestLibrary
-#define Mutex ReadRequestMutex
-#define Task ReadRequestTaskBase
 #include "ECResMan/ReadRequestTask.h"
-#undef Task
-#undef Mutex
-#undef std
-
 #include "Multithreading/ThreadManager.h"
+
 namespace ECResMan {
 class ErfSource : public ResourceSource {
 public:
@@ -32,7 +23,7 @@ bool ECResMan::ErfSource::RequestRead(Resource* resource, unsigned int a, unsign
             ReadRequestTask* waiter = (ReadRequestTask*)ReadRequestTask::CreateForFile(file, a, 1, b);
             void* task = resource->GetReadRequest();
             if (immediate) {
-                waiter->state = (ReadState*)task;
+                waiter->unk8 = (Multithreading::Task*)task;
                 waiter->Execute(0.0f);
             } else {
                 ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task*)waiter, (Multithreading::Task*)task);
