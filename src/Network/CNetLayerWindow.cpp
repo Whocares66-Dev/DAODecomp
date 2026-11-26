@@ -1,13 +1,14 @@
 #include "CNetLayerWindow.h"
 #include <windows.h>
-#define PopFront() PopFront(); ~CNetLayerIdQueue()
 #include "CNetLayerIdQueue.h"
-#undef PopFront
 #include "CNetLayerIdQueue.h"  // verified class header (tools/adopt.py)
 #include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
 #include <CNetLayer.h>
 #include <list>
 #include "ZStream.h"
+
+#define PopFront() PopFront(); ~CNetLayerIdQueue()
+#undef PopFront
 
 extern int DAT_00B588F0;
 
@@ -37,6 +38,7 @@ template<> void std::list<unsigned short>::push_back(const unsigned short&);
 
 
 // From src/Network/0x00A417C0_CNetLayerWindow_ResetCompressionStreams.cpp
+
 // FUNCTION: 0x00A417C0
 void CNetLayerWindow::ResetCompressionStreams()
 {
@@ -334,5 +336,40 @@ int CNetLayerWindow::QueueFrameSecondary(unsigned short frameBufferId)
     }
     secondaryQueue.ids.push_back(frameBufferId);
     SendPendingFrames();
+    return 1;
+}
+
+// From src/Network/0x00A419A0_CNetLayerWindow_IsAckTimerExpired.cpp
+// FUNCTION: 0x00A419A0
+int CNetLayerWindow::IsAckTimerExpired(unsigned int now)
+{
+    int r = 1;
+    if (unk48 != 1 || now <= unk44)
+        r = 0;
+    return r;
+}
+
+// From src/Network/0x00A41A40_CNetLayerWindow_IsSlotTimerExpired.cpp
+// FUNCTION: 0x00A41A40
+int CNetLayerWindow::IsSlotTimerExpired(unsigned int slot, unsigned int now)
+{
+    if (slot < unk92C && b84[slot] == 1 && now > bc4[slot])
+        return 1;
+    return 0;
+}
+
+// From src/Network/0x00A41C90_CNetLayerWindow_FlushQueuedFrames.cpp
+// FUNCTION: 0x00A41C90
+int CNetLayerWindow::FlushQueuedFrames()
+{
+    layer->QueueFrame(unkC, 1, &frame1, unk928, 1);
+    unsigned int flags = unk4C;
+    unk928 = 0;
+    if ((flags & 7) == 0) {
+        layer->QueueFrame(unkC, 0, &frame0, unk924, 1);
+        unk924 = 0;
+    }
+    unk4C = unk4C + 1;
+    StartSendTimer();
     return 1;
 }

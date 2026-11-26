@@ -1,10 +1,6 @@
 #include "CSSubActionHandler.h"
 #include "CDataArrays.h"
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include <windows.h>
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #include <xmmintrin.h>
 #include <intrin.h>
 #include "CCCreature.h"
@@ -16,7 +12,6 @@
 #include "MovementPath.h"
 #include "ArrivalPoint.h"
 #include "GameModeLoadingData.h"
-#undef GetObject
 #include "MovementParameters.h"
 #include "SmartData/Attribute.h"
 #include "CCObject.h"
@@ -29,6 +24,29 @@
 #include "CSAreaList.h"
 #include "SubAction.h"  // verified class header (tools/adopt.py)
 #include "ClampedUnitFloat.h"
+#include "Command.h"  // verified class header (tools/adopt.py)
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "Stub.h"
+
+// The two verified headers have unrelated auxiliary declarations with
+// overlapping names. Keep EffectsHolder's auxiliary types distinct.
+#define Stub EffectsHolderStub
+#undef Stub
+#undef vector
+#undef Template
+
+
+class CCParty {
+public:
+    char pad0[0xa4];
+    Stub holdPositions;
+};
+
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#undef GetObject
 
 int __cdecl RandomSymmetric(int n);
 
@@ -144,6 +162,7 @@ inline CSubActionController::~CSubActionController() {}
 
 
 // From src/Game/0x007A2210_CSSubActionHandler_ApproachTimedOut.cpp
+
 // FUNCTION: 0x007A2210
 bool __stdcall CSSubActionHandler::ApproachTimedOut(void *creature, void *data)
 {
@@ -552,4 +571,39 @@ int __stdcall CSSubActionHandler::FilterMoveResult(void *creature, int result)
         }
     }
     return result;
+}
+
+// From src/Game/0x007A2240_CSSubActionHandler_HasCreatureAndSubAction.cpp
+// FUNCTION: 0x007A2240
+bool __stdcall CSSubActionHandler::HasCreatureAndSubAction(void *creature, void *subAction)
+{
+    if (creature == 0)
+        return false;
+    return subAction != 0 ? true : false;
+}
+
+// From src/Game/0x007A2AE0_CSSubActionHandler_MoveBlockedByHoldPosition.cpp
+// FUNCTION: 0x007A2AE0
+bool __stdcall CSSubActionHandler::MoveBlockedByHoldPosition(void *creature)
+{
+    CCCreature *c = (CCCreature *)creature;
+    unsigned int flags = ((EffectsHolder *)((char *)creature + 0x70))->GetEffectsFlags();
+    if ((flags & 1) != 0) {
+        return true;
+    }
+    if (c->GetCurrentCommand() != 0) {
+        Command *cmd = (Command *)c->GetCurrentCommand();
+        if (cmd->playerIssued == 0) {
+            if (((Stub *)((char *)creature + 0x4f8))->GetByte_0xC()) {
+                if (c->GetParty() != 0) {
+                    if (c->GetParty()->holdPositions.GetByte_0xC()) {
+                        if (cmd->RespectsHoldPosition()) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return false;
 }

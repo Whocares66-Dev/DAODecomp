@@ -480,6 +480,8 @@ static void DrawRect(GRenderer* prenderer, const GRenderer::Matrix& mat, const G
 }
 #endif
 
+// The function below uses the older SDK shape layout (GFxShapeCharacterDef / GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes. Kept for reference, not compiled.
+#if 0
 void GFxTextLineBuffer::Display(GFxDisplayContext &contextArg,
 const Matrix& matrixArg, const Cxform& cxformArg,
 bool nextFrameArg,
@@ -1007,6 +1009,7 @@ const GFxTextHighlighter* highlighterArg)
 #endif
     }
 }
+#endif
 
 void GFxTextLineBuffer::SetFirstVisibleLine(UInt lineArg)
 {

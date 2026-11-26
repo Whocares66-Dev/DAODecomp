@@ -11,6 +11,68 @@
 #include "CameraRig.h"
 #include "GameModeController.h"
 #include "LodManager.h"
+#include "GameModeDialog.h"
+#include "GameModeExplore.h"
+#include "PlayerSteering.h"  // verified class header (tools/adopt.py)
+#include <windows.h>
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+
+// keeps its own GameModeExplore: C2352 'GameMode::SetLodBandEdges' : illegal call of non-static member function
+
+
+extern LodManager g_lodManager;
+
+void* GetControlledCreature();
+
+
+// keeps its own GameModeExplore: C2352 'GameMode::OnPausedChanged' : illegal call of non-static member function
+
+// Add the wide-string constructor overload used by this function.
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
+}
+
+
+
+class Camera {
+public:
+    virtual void vf0();
+    virtual void vf4();
+    virtual void vf8();
+    virtual void vfC();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void SetClip(float nearPlane, float farPlane);
+};
+
+class GraphicsDevice {
+public:
+    virtual void vf0();
+    virtual void vf4();
+    virtual void vf8();
+    virtual void vfC();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void* vf24();
+};
+
+
+extern GraphicsDevice* g_graphics;
+extern float g_cameraFarClipDistance;
+extern float DAT_00aff3e8;
+
+class GameModeFlyCam : public GameMode {
+public:
+    virtual void Leave(int arg);
+};
 
 class AcceptDataTarget {
 public:
@@ -31,6 +93,7 @@ class GameModeController;
 
 
 // From src/GameModes/0x0064CAF0_GameMode_StaticClassInfo.cpp
+
 // FUNCTION: 0x0064CAF0
 Messages::ClassInfo* GameMode::StaticClassInfo() throw()
 {
@@ -171,4 +234,46 @@ bool GameMode::HandleMessage_ShowPartyPickerMessage(void* message)
 {
     g_clientExoApp->gameModeController->SetGameMode(0xc, 0, 0);
     return true;
+}
+
+// From src/GameModes/0x0068CD50_GameModeDialog_UpdateCursorShape.cpp
+// FUNCTION: 0x0068CD50
+void GameModeDialog::UpdateCursorShape(float dt)
+{
+    GameMode::UpdateIdleCursor(dt);
+}
+
+// From src/GameModes/0x0070AB10_GameModeExplore_SetLodBandEdges.cpp
+// FUNCTION: 0x0070AB10
+void GameModeExplore::SetLodBandEdges()
+{
+    GameMode::SetLodBandEdges();
+    g_lodManager.skipDistanceScale = true;
+}
+
+// From src/GameModes/0x0070B950_GameModeExplore_OnPausedChanged.cpp
+// FUNCTION: 0x0070B950
+void GameModeExplore::OnPausedChanged(bool paused)
+{
+    GameMode::OnPausedChanged(paused);
+    if ((unsigned char)paused == 0) {
+        void* creature = GetControlledCreature();
+        if (creature != 0) {
+            PlayerSteering* steering = *(PlayerSteering**)((char*)creature + 0x764);
+            steering->StopIfNoInput();
+        }
+    }
+}
+
+// From src/GameModes/0x0076D560_GameModeFlyCam_Leave.cpp
+// FUNCTION: 0x0076D560
+void GameModeFlyCam::Leave(int arg)
+{
+    {
+        DeactivateInputMode(0, L"GameModeFlyCam");
+    }
+    Stub* s = (Stub*)g_graphics->vf24();
+    Camera* cam = ((Camera*)(s->GetDword_0xC0()));
+    cam->SetClip(DAT_00aff3e8, g_cameraFarClipDistance);
+    GameMode::Leave(arg);
 }

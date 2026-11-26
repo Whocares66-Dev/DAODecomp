@@ -5,6 +5,22 @@
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include <string>
 
+struct MapObject;
+
+
+class MapLocation {
+public:
+    char pad[0x1cc];
+    MapLocation(unsigned int ownerMapId);
+    ~MapLocation();
+};
+
+class MapObject {
+public:
+    void* FindPinByString(void* areaTag);
+    void* PinAt(unsigned int index);
+};
+
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>& other);
 
 template<> std::basic_string<wchar_t>::~basic_string();
@@ -17,6 +33,7 @@ void* operator new(unsigned int size);
 
 
 // From src/World/0x006FFB20_WorldMap_IsTravelInProgress.cpp
+
 // FUNCTION: 0x006FFB20
 bool WorldMap::IsTravelInProgress()
 {
@@ -63,4 +80,23 @@ WorldMap::WorldMap(const WorldMap& other)
 SmartData::SmartObject* WorldMap::Clone()
 {
     return new WorldMap(*this);
+}
+
+// From src/World/0x00700CA0_WorldMap_BeginTravelFromAreaTransition.cpp
+// FUNCTION: 0x00700CA0
+void WorldMap::BeginTravelFromAreaTransition(void* param_1, unsigned int param_2)
+{
+    void* fromLocation;
+    void* toLocation;
+    if (primaryMap.Get() != 0) {
+        MapLocation loc(0xffffffff);
+        fromLocation = primaryMap.Get()->FindPinByString(param_1);
+        toLocation = primaryMap.Get()->PinAt(param_2);
+        if (fromLocation == 0) {
+            fromLocation = &loc;
+        }
+        if (toLocation != 0) {
+            RaiseBeginTravelEvent(fromLocation, toLocation);
+        }
+    }
 }

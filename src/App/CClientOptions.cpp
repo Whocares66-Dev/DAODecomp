@@ -1,0 +1,338 @@
+#include "CClientOptions.h"
+#include "Stub.h"
+#include "SetClientOptionMessage.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/MemberIterator.h"  // verified class header (tools/adopt.py)
+#include "Input.h"
+#include "RestoreDefaultsMessage.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/IAttribute.h"
+#include "SmartData/TokenManager.h"
+#include "ECBase/ECString.h"
+#include "EclipseGame.h"
+
+extern CClientOptions* g_ClientOptionsSaved;
+extern CClientOptions* g_ClientOptionsDefaults;
+extern CClientOptions* g_ClientOptions;
+
+// This header's minimal receiver declarations name template specializations.
+// Retain the receiver declaration and member names owned by this source.
+
+class MiBase1 {
+public:
+    int unk0;
+};
+class MiBase2 {
+public:
+    int unk0;
+};
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+template<>
+inline Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage,
+    &CClientOptions::HandleMessage_SetClientOptionMessage>::MemberFunctionMessageHandler()
+{
+    // The handler stores the function word and receiver adjustment together.
+    typedef bool (CClientOptions::*Handler)(const SetClientOptionMessage&);
+    *reinterpret_cast<Handler*>(&handlerFn) = &CClientOptions::HandleMessage_SetClientOptionMessage;
+}
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+namespace Renderer { void __cdecl SetMultisampleRequest(int level); }
+
+extern bool g_useVSync;
+
+extern CClientOptions* g_ClientOptions;
+extern CClientOptions* g_ClientOptionsSaved;
+extern CClientOptions* g_ClientOptionsDefaults;
+
+namespace {
+// the comparison's temporary, its address taken after the call's own (the derived constructor inlined, so the call
+// uses the temporary's address rather than the base constructor's return value)
+struct NarrowTemp : ECBase::ECString {
+    __forceinline NarrowTemp(const char* s) : ECBase::ECString(s) {}
+};
+}
+
+// From src/App/0x005DD660_CClientOptions_CompareResolutions.cpp
+// FUNCTION: 0x005DD660
+bool __cdecl CClientOptions::CompareResolutions(void* a, void* b)
+{
+    int* ra = (int*)a;
+    int* rb = (int*)b;
+    int countA = ra[0];
+    bool result = false;
+    if (countA != 0) {
+        int countB = rb[0];
+        if (countB != 0) {
+            int ratioA = (ra[1] << 4) / countA;
+            int ratioB = (rb[1] << 4) / countB;
+            if (ratioB < ratioA) {
+                result = false;
+            } else if (ratioB > ratioA) {
+                result = true;
+            } else {
+                result = countA >= countB;
+            }
+        }
+    }
+    return !result;
+}
+
+// From src/App/0x005DDB00_CClientOptions_GetGamma.cpp
+// FUNCTION: 0x005DDB00
+float CClientOptions::GetGamma()
+{
+    double d = gamma.Get();
+    if (d < 0.5) {
+        d = gamma.Get();
+        return (float)(d + 0.5);
+    }
+    d = gamma.Get();
+    return (float)((d - 0.5) * 4.0 + 1.0);
+}
+
+// From src/App/0x005DE180_CClientOptions_HandleMessage_SetClientOptionMessage.cpp
+// FUNCTION: 0x005DE180
+bool CClientOptions::HandleMessage_SetClientOptionMessage(const ::SetClientOptionMessage& message)
+{
+    ::SetClientOptionMessage* msg = const_cast< ::SetClientOptionMessage*>(&message);
+    ECBase::ECString* name = &msg->name;
+    int dot = name->find(L'.', 0);
+    if (dot >= 0) {
+        ECBase::ECString prefix = name->CheckedSubstring(0, dot);
+        ECBase::ECString rest = name->CheckedSubstring(dot + 1, 0xffffffff);
+        unsigned int id = GetMemberId(&prefix);
+        SmartData::IAttribute* sub = (SmartData::IAttribute*)((Stub*)&static_cast<SmartData::IAttribute&>(*this))->CallVirtualSlot0(id);
+        unsigned int id2 = sub->GetMemberId(&rest);
+        SmartData::IAttribute* sub2 = (SmartData::IAttribute*)((Stub*)sub)->CallVirtualSlot0(id2);
+        sub2->SetFromText(&msg->value);
+    } else {
+        unsigned int id = GetMemberId(name);
+        SmartData::IAttribute* sub = (SmartData::IAttribute*)((Stub*)&static_cast<SmartData::IAttribute&>(*this))->CallVirtualSlot0(id);
+        sub->SetFromText(&msg->value);
+    }
+    ApplyAudioOptions();
+    return true;
+}
+
+// From src/App/0x005E4880_CClientOptions_CopyToSaved.cpp
+// FUNCTION: 0x005E4880
+void CClientOptions::CopyToSaved(bool rebuildVideoModes)
+{
+    int i = 0;
+    do {
+        {
+        SmartData::SmartObject* e=*tabs.GetOrDefault(i);
+        SmartData::MemberIterator it(static_cast<SmartData::IAttribute*>(e));
+        if (it.IsValid()) {
+            do {
+                SmartData::SmartObject** s2=g_ClientOptionsSaved->tabs.GetOrDefault(i);
+                void* name = it.GetName();
+                SmartData::IAttribute* dst = reinterpret_cast<SmartData::IAttribute*>(reinterpret_cast<char*>(*s2)+0x1c);
+                unsigned int r = dst->GetMemberId(name);
+                SmartData::IAttribute* obj = (SmartData::IAttribute*)((Stub*)dst)->CallVirtualSlot0(r);
+                obj->SetFromAttribute(it.GetValue());
+                it.MoveNext();
+            } while (it.IsValid());
+        }
+        }
+        i = i + 1;
+    } while (i < 6);
+    if (rebuildVideoModes) {
+        BuildResolutionChoices();
+    }
+}
+
+// From src/App/0x005E49C0_CClientOptions_CopyTabFrom.cpp
+// FUNCTION: 0x005E49C0
+void CClientOptions::CopyTabFrom(CClientOptions* source, unsigned group)
+{
+    if (group <= 5) {
+        {
+            SmartData::SmartObject* e = *tabs.GetOrDefault(group);
+            SmartData::MemberIterator it(static_cast<SmartData::IAttribute*>(e));
+            if(it.IsValid()) {
+                do {
+                    SmartData::IAttribute* val = static_cast<SmartData::IAttribute*>(it.GetValue());
+                    SmartData::SmartObject** slot = source->tabs.GetOrDefault(group);
+                    void* name = it.GetName();
+                    SmartData::IAttribute* sub = reinterpret_cast<SmartData::IAttribute*>(reinterpret_cast<char*>(*slot)+0x1c);
+                    unsigned id = sub->GetMemberId(name);
+                    SmartData::IAttribute* attr = (SmartData::IAttribute*)((Stub*)sub)->CallVirtualSlot0(id);
+                    val->SetFromAttribute(attr);
+                    it.MoveNext();
+                } while(it.IsValid());
+            }
+        }
+        if(group==3) ApplyAudioOptions();
+        else if(group==4) BuildResolutionChoices();
+        else if(group==2) Input::LoadKeyBindings();
+    }
+}
+
+// From src/App/0x005E52A0_CClientOptions_GetClassInfo.cpp
+// FUNCTION: 0x005E52A0
+Messages::ClassInfo* CClientOptions::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// From src/App/0x005E5F40_CClientOptions_RestoreTabDefaults.cpp
+// FUNCTION: 0x005E5F40
+void CClientOptions::RestoreTabDefaults(unsigned int tab)
+{
+    CopyTabFrom(g_ClientOptionsDefaults, tab);
+    if (tab == 2) {
+        Input::ResetKeys();
+    }
+}
+
+// From src/App/0x005E61A0_CClientOptions_HandleMessage_RestoreDefaultsMessage.cpp
+// FUNCTION: 0x005E61A0
+bool CClientOptions::HandleMessage_RestoreDefaultsMessage(const RestoreDefaultsMessage& msg)
+{
+    RestoreTabDefaults(msg.unk4);
+    return true;
+}
+
+// From src/App/0x005E7C70_CClientOptions_Clone.cpp
+// FUNCTION: 0x005E7C70
+SmartData::SmartObject* CClientOptions::Clone()
+{
+    return new CClientOptions(*this);
+}
+
+// From src/App/0x005E7CE0_CClientOptions_RegisterMessageHandlers.cpp
+// FUNCTION: 0x005E7CE0
+void CClientOptions::RegisterMessageHandlers()
+{
+    CClientOptions* self = (CClientOptions*)MessageRegistry::Get();
+    self->RegisterHandler_SetClientOptionMessage();
+    self = (CClientOptions*)MessageRegistry::Get();
+    self->RegisterHandler_CommitOptionsMessage();
+    self = (CClientOptions*)MessageRegistry::Get();
+    self->RegisterHandler_RestoreDefaultsMessage();
+}
+
+// From src/App/0x006CB8D0_CClientOptions_SetLastPlayedGame.cpp
+// FUNCTION: 0x006CB8D0
+void CClientOptions::SetLastPlayedGame(void* path)
+{
+    CClientOptions* self = g_ClientOptions;
+    if (self != 0) {
+        self->attr1A0.Set(*(const ECBase::ECString*)path);
+        self->SaveToDragonAgeIni();
+        self->CopyToSaved(true);
+    }
+}
+
+// From src/App/0x007C4BD0_CClientOptions_GetCorpseLimit.cpp
+// FUNCTION: 0x007C4BD0
+int CClientOptions::GetCorpseLimit()
+{
+    int iVar2 = 0;
+    int v = g_ClientOptions->graphicsDetailLevel.Get();
+    switch (v) {
+    case 0:
+        iVar2 = 5;
+        break;
+    case 1:
+        iVar2 = 10;
+        break;
+    case 2:
+        iVar2 = 15;
+        break;
+    case 3:
+        iVar2 = 20;
+        break;
+    }
+    return iVar2;
+}
+
+// From src/App/0x005DE8A0_CClientOptions_RegisterHandler_SetClientOptionMessage.cpp
+// FUNCTION: 0x005DE8A0
+void CClientOptions::RegisterHandler_SetClientOptionMessage()
+{
+    Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage, &CClientOptions::HandleMessage_SetClientOptionMessage>* h =
+        new Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage, &CClientOptions::HandleMessage_SetClientOptionMessage>();
+    if ((SetClientOptionMessage::GetType::s_guard & 1) == 0) {
+        SetClientOptionMessage::GetType::s_guard = SetClientOptionMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SetClientOptionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()), reinterpret_cast<unsigned int*>(&SetClientOptionMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/App/0x005DEE10_CClientOptions_ApplyVideoSelections.cpp
+// FUNCTION: 0x005DEE10
+void CClientOptions::ApplyVideoSelections()
+{
+    register unsigned i;
+    if (screenResIndex.Get() >= 0) {
+        int n = resolutions.InlineSize();
+        if (screenResIndex.Get() < n) {
+            resolutionWidth.Set(resolutions.GetOrDefault(screenResIndex.Get())->first);
+            resolutionHeight.Set(resolutions.GetOrDefault(screenResIndex.Get())->second);
+        }
+    }
+    if (refreshRateIndex.Get() >= 0) {
+        int n = refreshRates.InlineSize();
+        if (refreshRateIndex.Get() < n) {
+            i = refreshRateIndex.Get();
+            int* e;
+            e = refreshRates.GetOrDefault(i);
+            refreshRate.Set(*e);
+        }
+    }
+    if (antialiasIndex.Get() >= 0) {
+        ECBase::ECDynArray<SmartData::Attribute<int> >* arr = antialiasList.GetValueAddress();
+        int n = arr->InlineSize();
+        if (antialiasIndex.Get() < n) {
+            i = antialiasIndex.Get();
+            SmartData::Attribute<int>* e = arr->GetOrDefault(i);
+            antialiasingLevel = *e;
+            Renderer::SetMultisampleRequest(antialiasingLevel.Get());
+        }
+    }
+    if (anisotropicIndex.Get() >= 0) {
+        int n = anisotropicLevels.InlineSize();
+        if (anisotropicIndex.Get() < n) {
+            i = anisotropicIndex.Get();
+            int* e;
+            e = anisotropicLevels.GetOrDefault(i);
+            anisotropicFilteringLevel.Set(*e);
+        }
+    }
+    g_useVSync = useVSync.Get();
+}
+
+// From src/App/0x005EC7A0_CClientOptions_CreateGlobals.cpp
+// FUNCTION: 0x005EC7A0
+void __cdecl CClientOptions::CreateGlobals(void)
+{
+    g_ClientOptions = new CClientOptions();
+    SmartData::TokenManager::Get()->RegisterToken(L"ClientOptions", g_ClientOptions);
+    SmartData::TokenManager::Get()->RegisterToken(L"DebugOptions", &g_ClientOptions->debugOptions);
+    g_ClientOptionsSaved = new CClientOptions();
+    g_ClientOptionsDefaults = new CClientOptions();
+    g_ClientOptions->LoadFromDragonAgeIni();
+    if (EclipseGame::Get()->GetVOLanguageOverride() != &NarrowTemp("")) {
+        g_ClientOptions->attr140.Set(EclipseGame::Get()->GetVOLanguageOverride());
+    }
+    if (EclipseGame::Get()->GetLocaleOverride() != &NarrowTemp("")) {
+        g_ClientOptions->attr118.Set(EclipseGame::Get()->GetLocaleOverride());
+    }
+    g_ClientOptions->CopyToSaved(false);
+}

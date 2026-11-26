@@ -11,11 +11,20 @@
 #include <string.h>
 #include <vector>
 #include "Gff4/Template.h"
+#include "CCPlayer.h"
+
+namespace ECFileAccess {
+class Aliases {
+public:
+    static Aliases* Get();
+    ECBase::ECString* Find(const ECBase::ECString& name);
+};
+}
+
 #define private public
 #define protected public
 #undef protected
 #undef private
-#include "CCPlayer.h"
 
 namespace EngineServices {
 int __cdecl GetBuildVersion();
@@ -49,6 +58,7 @@ __forceinline void Field(Gff4::Template& t, unsigned int id)
 
 
 // From src/Save/0x00642BD0_SaveGame_IsFileValid.cpp
+
 // FUNCTION: 0x00642BD0
 bool SaveGame::IsFileValid()
 {
@@ -482,4 +492,11 @@ bool SaveGame::ParseData()
         saveFile = 0;
     }
     return ok;
+}
+
+// From src/Save/0x00642BE0_SaveGame_PlayersFolder.cpp
+// FUNCTION: 0x00642BE0
+ECBase::ECString __cdecl SaveGame::PlayersFolder()
+{
+    return ECBase::ECString(*ECFileAccess::Aliases::Get()->Find(L"PLAYERS"));
 }

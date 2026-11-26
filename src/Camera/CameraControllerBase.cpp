@@ -5,6 +5,7 @@
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include <list>
+#include <math.h>
 
 class Input;
 
@@ -36,6 +37,7 @@ extern double DAT_00AF14C0;
 
 
 // From src/Camera/0x007EDB60_CameraControllerBase_AddWheelZoomIn.cpp
+
 // FUNCTION: 0x007EDB60
 void CameraControllerBase::AddWheelZoomIn()
 {
@@ -161,4 +163,12 @@ void CameraControllerBase::ResetBehind()
 // From src/Camera/0x007EEA40_CameraControllerBase_CameraControllerBase.cpp
 // FUNCTION: 0x007EEA40
 CameraControllerBase::~CameraControllerBase() {
+}
+
+// From src/Camera/0x007EE750_CameraControllerBase_GetZoomRange.cpp
+// FUNCTION: 0x007EE750
+float CameraControllerBase::GetZoomRange()
+{
+    float a = fabsf(zoomLeast);
+    return a + fabsf(zoomMost);
 }

@@ -11,16 +11,10 @@
 #include <hash_map>
 #include "Resources.h"
 #include "ArrivalPoint.h"
-#undef GetClassInfo
-#undef RegisterClass
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
-#define HasMember(arg) HasMember(arg); static const int hasMemberPureFlag
-#define GetMemberId(arg) GetMemberId(arg); static const int getMemberIdPureFlag
 #include "SmartData/IAttribute.h"
-#undef GetMemberId
-#undef HasMember
 #include "Messages/Observable.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
@@ -30,6 +24,63 @@
 #include "SmartData/NamedMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
+#include "Graphics/MaterialShaderManager.h"
+#include "Animation/AnimationManager.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
+#include "Graphics/MaterialStateManager.h"  // verified class header (tools/adopt.py)
+#include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
+
+namespace TexManager {
+class TextureManager {
+public:
+    static TextureManager* Get();
+    void FUN_00845A50();
+};
+}
+
+
+
+namespace GraphicsStructures {
+class GraphicsStructuresManager {
+public:
+    static GraphicsStructuresManager* Get();
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void vf4C();
+    virtual void vf50();
+    virtual void vf54();
+    virtual void vf58();
+    virtual void vf5C();
+    virtual void vf60();
+    virtual void vf64();
+    virtual void vf68();
+    virtual void vf6C();
+};
+}
+
+#undef GetClassInfo
+#undef RegisterClass
+#define HasMember(arg) HasMember(arg); static const int hasMemberPureFlag
+#define GetMemberId(arg) GetMemberId(arg); static const int getMemberIdPureFlag
+#undef GetMemberId
+#undef HasMember
 
 class CProjectileManager;
 
@@ -37,6 +88,7 @@ extern CClientExoApp* g_clientExoApp;
 
 
 // From src/GameModes/0x006C51E0_GameModeLoading_IsFinished.cpp
+
 // FUNCTION: 0x006C51E0
 bool GameModeLoading::IsFinished()
 {
@@ -127,4 +179,21 @@ bool GameModeLoading::SetLoadKind(unsigned short kind)
         return false;
     }
     return true;
+}
+
+// From src/GameModes/0x006C5200_GameModeLoading_ReleaseGraphicsCaches.cpp
+// FUNCTION: 0x006C5200
+void GameModeLoading::ReleaseGraphicsCaches()
+{
+    TexManager::TextureManager::Get()->FUN_00845A50();
+    if (Animation::AnimationManager::Get() != 0) {
+        Animation::AnimationManager::Get()->PurgeReleased();
+    }
+    if (GraphicsStructures::GraphicsStructuresManager::Get() != 0) {
+        GraphicsStructures::GraphicsStructuresManager::Get()->vf6C();
+    }
+    Graphics::MaterialManager::Get()->PurgeExpired();
+    Graphics::MaterialStateManager::Get()->PurgeExpired();
+    Graphics::MaterialShaderManager::Get()->PurgeReleased();
+    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
 }

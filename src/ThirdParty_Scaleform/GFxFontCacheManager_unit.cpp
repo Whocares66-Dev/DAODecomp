@@ -457,6 +457,8 @@ bool canUseTgdArg)
     return true;
 }
 
+// The function below uses the older SDK shape layout (GFxShapeCharacterDef / GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes. Kept for reference, not compiled.
+#if 0
 static bool GFx_ClipBitmapDesc(GFxBatchPackageData::BitmapDesc* bdArg,
 const GRectF& visibleRectArg)
 {
@@ -933,6 +935,7 @@ UInt numGlyphsInBatchArg)
         }
     }
 }
+#endif
 
 // FUNCTION: 0x00972EE0
 bool GFxFontCacheManagerImpl::isOuterContourCW(const GCompoundShape& shapeArg) const
@@ -1004,6 +1007,8 @@ bool fauxBoldArg, bool fauxItalicArg) const
     return *boundsArg;
 }
 
+// The function below uses the older SDK shape layout (GFxShapeCharacterDef / GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes. Kept for reference, not compiled.
+#if 0
 void GFxFontCacheManagerImpl::copyAndTransformShape(GFxShapeNoStyles* dstArg,
 const GFxShapeCharacterDef* srcArg,
 GRectF* bboxArg,
@@ -1105,6 +1110,7 @@ bool fauxBoldArg, bool fauxItalicArg)
         dstArg->ComputeBound(bboxArg);
     }
 }
+#endif
 
 GFxShapeCharacterDef*
 GFxFontCacheManagerImpl::GetGlyphShape(GFxFontResource* fontArg, UInt indexArg, UInt sizeArg,
@@ -1115,6 +1121,8 @@ GFxLog* logArg)
     GLock::Locker guardVar(&StateLock);
     return GetGlyphShape_NoLock(fontArg,indexArg, sizeArg, fauxBoldArg, fauxItalicArg, logArg);
 }
+// The function below uses the older SDK shape layout (GFxShapeCharacterDef / GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes. Kept for reference, not compiled.
+#if 0
 GFxShapeCharacterDef*
 GFxFontCacheManagerImpl::GetGlyphShape_NoLock(GFxFontResource* fontArg, UInt indexArg, UInt sizeArg,
 bool fauxBoldArg, bool fauxItalicArg,
@@ -1198,6 +1206,7 @@ GFxLog* logArg)
 
     return shapeVar->pShape;
 }
+#endif
 
 void GFxFontCacheManagerImpl::UnlockAllGlyphs()
 {
@@ -1241,4 +1250,6 @@ void GFxFontCacheManagerImpl::InitTextures(GRenderer* renArg)
 
 // FUNCTION: 0x00974AB0 GFxBatchPackageData::GFxBatchPackageData
 
+// Force out-of-line emission of inline GFxTextLineBuffer::GlyphEntry::GetAdvance (previously triggered by fillBatchPackage).
+static SInt (GFxTextLineBuffer::GlyphEntry::* volatile s_forceEmitGetAdvance)() const = &GFxTextLineBuffer::GlyphEntry::GetAdvance;
 // FUNCTION: 0x00972590 GFxTextLineBuffer::GlyphEntry::GetAdvance

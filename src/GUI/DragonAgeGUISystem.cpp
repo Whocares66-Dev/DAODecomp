@@ -13,6 +13,127 @@
 #include "Math/Vector4f.h"
 #include "GUI/GUISystem.h"
 #include "ECBase/ECDynArray.h"
+#include "FloatyLayer.h"
+#include "GUI/UpdateFloatyLayerStageSizeMessage.h"
+#include "GUI/GUIJournal.h"
+#include "GUI/GoToCodexMessage.h"
+#include "SetFullScreenGUIMessage.h"
+#include "MessageRegistry.h"
+#include "GUI/GoToJournalPRCTabMessage.h"
+#include "WorldMap.h"
+#include "GUI/GUICrafting.h"
+#include "ShowCraftingGUIMessage.h"
+#include "GUI/ShowDialogBoxMessage.h"  // verified class header (tools/adopt.py)
+#include "HideFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
+#include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
+#include "ToggleFullScreenGUIMessage.h"
+#include "HideGUIScreenMessage.h"
+#include "PushGUIScreenMessage.h"
+#include "CycleFullScreenGUILeftMessage.h"
+#include "CycleFullScreenGUIRightMessage.h"
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "GUI/HideInventoryGUIMessage.h"  // verified class header (tools/adopt.py)
+#include "GUI/GoToQuestMessage.h"
+#include <vector>
+#include <LocString.h>
+#include "CCParty.h"
+#include "GUI/ShowInventoryGUIMessage.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"
+#include "Messages/Observer.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Messages/Private/MessageHandler.h"
+#include "IGUISystem.h"
+
+namespace Messages {
+
+}
+
+namespace GUI {
+
+}
+
+namespace Messages {
+bool Send(const Messages::Message& message, void* target);  // 0x004D20C0
+}
+
+namespace Messages {
+    bool Send(void* param_1, void* param_2);
+}
+
+class PopupSubObject {
+public:
+    virtual void vf0();
+    virtual void vf4();
+    virtual void vf8();
+    virtual void vfC();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void vf4C();
+    virtual void vf50();
+    virtual void vf54(int arg);
+};
+
+namespace GUI {
+class GUIPopupLayer {
+public:
+    void SetPopupData(void* popupData);
+    int pad0[0x4c];
+    PopupSubObject sub130;
+};
+}
+
+namespace Messages {
+bool Send(void* param_1, void* param_2);
+}
+
+namespace Messages {
+
+}
+
+struct ShowContainerGUIMessageData {
+    int vf0;
+    int unk4;
+    bool unk8;
+};
+
+struct InventoryMessage {
+    GUI::ShowInventoryGUIMessage message;
+    __forceinline InventoryMessage(int container, bool show) {
+        message.unk4 = true;
+        message.unk8 = container;
+        message.unkC = show;
+    }
+};
+
+Messages::ClassInfo Messages::Message::s_classInfo;
+Messages::ClassInfo Messages::GameMessage::s_classInfo;
+Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo;
+unsigned int Messages::GameMessage::GetType::s_guard;
+unsigned int SetFullScreenGUIMessage::GetType::s_guard;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    SetFullScreenGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage_SetFullScreenGUIMessage> FullScreenHandler;
+template<> inline FullScreenHandler::MemberFunctionMessageHandler() {}
+__forceinline FullScreenHandler* ConstructHandler(FullScreenHandler* h,
+    bool (GUI::DragonAgeGUISystem::*callback)(const SetFullScreenGUIMessage&)) {
+    h->FullScreenHandler::MemberFunctionMessageHandler();
+    *reinterpret_cast<bool (GUI::DragonAgeGUISystem::**)(const SetFullScreenGUIMessage&)>(&h->handlerFn) = callback;
+    return h;
+}
+
 #pragma warning(disable: 4716)
 
 template<> bool std::vector<unsigned int>::empty() const;
@@ -21,6 +142,7 @@ template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 
 
 // From src/GUI/0x006065B0_GUI_DragonAgeGUISystem_Shutdown.cpp
+
 // FUNCTION: 0x006065B0
 void GUI::DragonAgeGUISystem::Shutdown()
 {
@@ -619,4 +741,533 @@ int GUI::DragonAgeGUISystem::RegisterClass()
         GUISystem::RegisterClass();
         DragonAgeGUISystem::RegisterMessageHandlers();
     }
+}
+
+// From src/GUI/0x00606720_GUI_DragonAgeGUISystem_HandleMessage_ToggleMainInterfaceMessage.cpp
+// FUNCTION: 0x00606720
+bool GUI::DragonAgeGUISystem::HandleMessage_ToggleMainInterfaceMessage(const ::ToggleMainInterfaceMessage& message)
+{
+    if (mainInterfaceOn)
+        HideHud();
+    else
+        ShowHud();
+    mainInterfaceOn = !mainInterfaceOn;
+    return true;
+}
+
+// From src/GUI/0x00606750_GUI_DragonAgeGUISystem_HandleMessage_DisplayContextMenuMessage.cpp
+// FUNCTION: 0x00606750
+bool GUI::DragonAgeGUISystem::HandleMessage_DisplayContextMenuMessage(const ::DisplayContextMenuMessage& message)
+{
+    ShowScene(3);
+    return true;
+}
+
+// From src/GUI/0x00606760_GUI_DragonAgeGUISystem_HandleMessage_HideContextMenuMessage.cpp
+// FUNCTION: 0x00606760
+bool GUI::DragonAgeGUISystem::HandleMessage_HideContextMenuMessage(const ::HideContextMenuMessage& message)
+{
+    CloseScene(3);
+    return true;
+}
+
+// From src/GUI/0x00606770_GUI_DragonAgeGUISystem_HandleMessage_HideInventoryGUIMessage.cpp
+// FUNCTION: 0x00606770
+bool GUI::DragonAgeGUISystem::HandleMessage_HideInventoryGUIMessage(const ::GUI::HideInventoryGUIMessage& message)
+{
+    CloseScene(8);
+    return true;
+}
+
+// From src/GUI/0x00606780_GUI_DragonAgeGUISystem_HandleMessage_ShowJournalGUIMessage.cpp
+// FUNCTION: 0x00606780
+bool GUI::DragonAgeGUISystem::HandleMessage_ShowJournalGUIMessage(const ::GUI::ShowJournalGUIMessage& message)
+{
+    ShowScene(9);
+    return true;
+}
+
+// From src/GUI/0x00606790_GUI_DragonAgeGUISystem_HandleMessage_HideJournalGUIMessage.cpp
+// FUNCTION: 0x00606790
+bool GUI::DragonAgeGUISystem::HandleMessage_HideJournalGUIMessage(const ::GUI::HideJournalGUIMessage& message)
+{
+    CloseScene(9);
+    return true;
+}
+
+// From src/GUI/0x006067A0_GUI_DragonAgeGUISystem_HandleMessage_ShowCharGenGUIMessage.cpp
+// FUNCTION: 0x006067A0
+bool GUI::DragonAgeGUISystem::HandleMessage_ShowCharGenGUIMessage(const ::GUI::ShowCharGenGUIMessage& message)
+{
+    ShowScene(1);
+    return true;
+}
+
+// From src/GUI/0x006067B0_GUI_DragonAgeGUISystem_HandleMessage_HideCharGenGUIMessage.cpp
+// FUNCTION: 0x006067B0
+bool GUI::DragonAgeGUISystem::HandleMessage_HideCharGenGUIMessage(const ::GUI::HideCharGenGUIMessage& message)
+{
+    CloseScene(1);
+    return true;
+}
+
+// From src/GUI/0x00606840_GUI_DragonAgeGUISystem_HandleMessage_UpdateFloatyLayerStageSizeMessage.cpp
+// FUNCTION: 0x00606840
+bool GUI::DragonAgeGUISystem::HandleMessage_UpdateFloatyLayerStageSizeMessage(const UpdateFloatyLayerStageSizeMessage& message)
+{
+    FloatyLayer* layer = FloatyLayer::Get();
+    if (layer != 0) {
+        int h = message.unk8;
+        int w = message.unk4;
+        layer->stageWidth = w;
+        layer->stageHeight = h;
+    }
+    return true;
+}
+
+// From src/GUI/0x00606910_GUI_DragonAgeGUISystem_HandleMessage_GoToCodexMessage.cpp
+// FUNCTION: 0x00606910
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToCodexMessage(const ::GUI::GoToCodexMessage& message)
+{
+    GUIJournal* journal = static_cast<GUIJournal*>(Scene(9));
+    if (journal != 0) {
+        journal->GoToCodex(message.text);
+    }
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
+    return true;
+}
+
+// From src/GUI/0x006069C0_GUI_DragonAgeGUISystem_HandleMessage_GoToJournalPRCTabMessage.cpp
+// FUNCTION: 0x006069C0
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToJournalPRCTabMessage(const ::GUI::GoToJournalPRCTabMessage& message)
+{
+    GUIJournal* journal = static_cast<GUIJournal*>(Scene(9));
+    if (journal != 0) {
+        journal->GoToJournalPRCTab(message.name);
+    }
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
+    return true;
+}
+
+// From src/GUI/0x0060B260_GUI_DragonAgeGUISystem_HandleMessage_SetFullScreenGUIMessage.cpp
+// FUNCTION: 0x0060B260
+bool GUI::DragonAgeGUISystem::HandleMessage_SetFullScreenGUIMessage(const ::SetFullScreenGUIMessage& message)
+{
+    int screenId = SceneIdByName(message.name);
+    if (screenId != -1) {
+        WorldMap* worldMap = g_clientExoApp->GetWorldMap();
+        if (screenId == 0x10 && worldMap != 0) {
+            if (worldMap->GetGuiStatus() == 0) {
+                return true;
+            }
+        }
+        g_clientExoApp->SetGameMode(3, 0, 0);
+        GameModeGUI* gm = static_cast<GameModeGUI*>(g_clientExoApp->gameModeController->modes[3]);
+        if (gm != 0) {
+            gm->SetScreen(screenId);
+        }
+    } else {
+        PopAllFullScreens();
+    }
+    return true;
+}
+
+// From src/GUI/0x0060B2E0_GUI_DragonAgeGUISystem_HandleMessage_HideFullScreenGUIMessage.cpp
+// FUNCTION: 0x0060B2E0
+bool GUI::DragonAgeGUISystem::HandleMessage_HideFullScreenGUIMessage(const ::HideFullScreenGUIMessage& message)
+{
+    FinishFullScreenGUIForMode();
+    PopAllFullScreens();
+    return true;
+}
+
+// From src/GUI/0x0060B300_GUI_DragonAgeGUISystem_HandleMessage_ShowCraftingGUIMessage.cpp
+// FUNCTION: 0x0060B300
+bool GUI::DragonAgeGUISystem::HandleMessage_ShowCraftingGUIMessage(const ::ShowCraftingGUIMessage& message)
+{
+    GUICrafting* crafting = static_cast<GUICrafting*>(Scene(0x26));
+    if (crafting != 0) {
+        unsigned int value = message.unk4;
+        crafting->GUICrafting_data.Set(value);
+        if (!crafting->shown) {
+            HandleMessage_SetFullScreenGUIMessage(SetFullScreenGUIMessage(L"Crafting"));
+        }
+    }
+    return true;
+}
+
+// From src/GUI/0x0060BA80_GUI_DragonAgeGUISystem_ShowPendingDialogBox.cpp
+// FUNCTION: 0x0060BA80
+bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
+{
+    GameModeGUI* gm;
+    bool result = false;
+    if (popupPending) {
+        result = true;
+        popupPending = false;
+        dialogBoxUp = true;
+        GameModeController* gmc = g_clientExoApp->gameModeController;
+        int mode = gmc->currentMode;
+        if (mode != 3 && mode != 8 && mode != 0xb && mode != 2) {
+            g_clientExoApp->SetGameMode(3, 0, 0);
+            gmc = g_clientExoApp->gameModeController;
+            gm = static_cast<GameModeGUI*>(gmc->modes[3]);
+            if (gm)
+                gm->SetScreen(0x1e);
+        }
+        GUI::ShowDialogBoxMessage msg;
+        Messages::Send(&msg, this);
+    }
+    return result;
+}
+
+// From src/GUI/0x0060F270_GUI_DragonAgeGUISystem_HandleMessage_PopGUIScreenMessage.cpp
+// FUNCTION: 0x0060F270
+bool GUI::DragonAgeGUISystem::HandleMessage_PopGUIScreenMessage(const ::PopGUIScreenMessage& message)
+{
+    PopFullScreen();
+    if (fullScreens.empty()) {
+        FinishFullScreenGUIForMode();
+    }
+    return false;
+}
+
+// From src/GUI/0x0060F2A0_GUI_DragonAgeGUISystem_HandleMessage_ToggleFullScreenGUIMessage.cpp
+// FUNCTION: 0x0060F2A0
+bool GUI::DragonAgeGUISystem::HandleMessage_ToggleFullScreenGUIMessage(const ::ToggleFullScreenGUIMessage& message)
+{
+    unsigned int id = (unsigned int)SceneIdByName(message.name);
+    if (id != 0xffffffff) {
+        if (fullScreens.InlineSize() != 0) {
+            if (fullScreens.Back() == id) {
+                HideFullScreenGUIMessage msg;
+                HandleMessage_HideFullScreenGUIMessage(msg);
+                return true;
+            }
+        }
+        HandleMessage_SetFullScreenGUIMessage(SetFullScreenGUIMessage(message.name));
+        return true;
+    }
+    return false;
+}
+
+// From src/GUI/0x0060F3B0_GUI_DragonAgeGUISystem_HandleMessage_SelectNextCharacterMessage.cpp
+// FUNCTION: 0x0060F3B0
+bool GUI::DragonAgeGUISystem::HandleMessage_SelectNextCharacterMessage(const ::SelectNextCharacterMessage& message)
+{
+    SelectAdjacentCharacter(1);
+    return true;
+}
+
+// From src/GUI/0x0060F3C0_GUI_DragonAgeGUISystem_HandleMessage_SelectPreviousCharacterMessage.cpp
+// FUNCTION: 0x0060F3C0
+bool GUI::DragonAgeGUISystem::HandleMessage_SelectPreviousCharacterMessage(const ::SelectPreviousCharacterMessage& message)
+{
+    SelectAdjacentCharacter(-1);
+    return true;
+}
+
+// From src/GUI/0x0060FAF0_GUI_DragonAgeGUISystem_HandleMessage_HideGUIScreenMessage.cpp
+// FUNCTION: 0x0060FAF0
+bool GUI::DragonAgeGUISystem::HandleMessage_HideGUIScreenMessage(const ::HideGUIScreenMessage& message)
+{
+    int id = SceneIdByName(message.screenNameStr);
+    if (id != -1) {
+        HideAndUnstack(id);
+        if (fullScreens.empty()) {
+            GameModeGUI* gui = static_cast<GameModeGUI*>(g_clientExoApp->gameModeController->modes[3]);
+            if (gui != 0) {
+                gui->SetFinished();
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// From src/GUI/0x0060FB50_GUI_DragonAgeGUISystem_HandleMessage_DialogBoxClosedMessage.cpp
+// FUNCTION: 0x0060FB50
+bool GUI::DragonAgeGUISystem::HandleMessage_DialogBoxClosedMessage(const ::GUI::DialogBoxClosedMessage& message)
+{
+    unsigned int id = 0x1e;
+    fullScreens.RemoveValue(id);
+    if (fullScreens.empty()) {
+        GameModeGUI* gui = static_cast<GameModeGUI*>(g_clientExoApp->gameModeController->modes[3]);
+        if (gui != 0) {
+            gui->SetFinished();
+        }
+    }
+    dialogBoxUp = false;
+    return true;
+}
+
+// From src/GUI/0x00610D20_GUI_DragonAgeGUISystem_HandleMessage_PushGUIScreenMessage.cpp
+// FUNCTION: 0x00610D20
+bool GUI::DragonAgeGUISystem::HandleMessage_PushGUIScreenMessage(const ::PushGUIScreenMessage& message)
+{
+    unsigned int sceneId = SceneIdByName(message.name);
+    if (sceneId != 0xffffffff) {
+        ShowAndPushScene(sceneId);
+        return true;
+    }
+    return false;
+}
+
+// From src/GUI/0x00611780_GUI_DragonAgeGUISystem_HandleMessage_DisplayLastFullScreenGUIMessage.cpp
+// FUNCTION: 0x00611780
+bool GUI::DragonAgeGUISystem::HandleMessage_DisplayLastFullScreenGUIMessage(const ::DisplayLastFullScreenGUIMessage& message_)
+{
+    int message = (int)&message_;
+    g_clientExoApp->SetGameMode(3, 0, 0);
+    ShowOnlyFullScreen(lastRingFullScreen);
+    return true;
+}
+
+// From src/GUI/0x006117B0_GUI_DragonAgeGUISystem_HandleMessage_CycleFullScreenGUILeftMessage.cpp
+// FUNCTION: 0x006117B0
+bool GUI::DragonAgeGUISystem::HandleMessage_CycleFullScreenGUILeftMessage(const ::CycleFullScreenGUILeftMessage& message)
+{
+    if (fullScreens.size() == 1) {
+        int idx = fullScreenRing.IndexOf(fullScreens[0]);
+        if (idx != -1) {
+            unsigned int r = (fullScreenRing.size() + (unsigned int)idx - 1U) % fullScreenRing.size();
+            ShowOnlyFullScreen(fullScreenRing[r]);
+        }
+    }
+    return true;
+}
+
+// From src/GUI/0x00611890_GUI_DragonAgeGUISystem_HandleMessage_CycleFullScreenGUIRightMessage.cpp
+// FUNCTION: 0x00611890
+bool GUI::DragonAgeGUISystem::HandleMessage_CycleFullScreenGUIRightMessage(const ::CycleFullScreenGUIRightMessage& message)
+{
+    if (fullScreens.size() == 1) {
+        int idx = fullScreenRing.IndexOf(fullScreens[0]);
+        if (idx != -1) {
+            unsigned int r = ((unsigned int)idx + 1U) % fullScreenRing.size();
+            ShowOnlyFullScreen(fullScreenRing[r]);
+        }
+    }
+    return true;
+}
+
+// From src/GUI/0x00616780_GUI_DragonAgeGUISystem_RegisterMessageHandlers.cpp
+// FUNCTION: 0x00616780
+void GUI::DragonAgeGUISystem::RegisterMessageHandlers()
+{
+    DragonAgeGUISystem* self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_InvokeCallbackMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_HideGUIScreenMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_PopGUIScreenMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_PushGUIScreenMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_SetFullScreenGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_ToggleMainInterfaceMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_HideFullScreenGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_ToggleFullScreenGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_DisplayLastFullScreenGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_CycleFullScreenGUIRightMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_CycleFullScreenGUILeftMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_DisplayContextMenuMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_HideContextMenuMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_ShowInventoryGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_HideInventoryGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_ShowJournalGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_HideJournalGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_ShowCharGenGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_HideCharGenGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_ShowCraftingGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_HideCraftingGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_ShowContainerGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_HideContainerGUIMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_UpdateFloatyLayerStageSizeMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_GoToQuestMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_GoToCodexMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_GoToJournalPRCTabMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_GoToItemMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_GoToLevelUpMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_GoToGuiWithFollowerMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_GoToStoreMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_GoToForumsMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_GoToOnlineProfileMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_GoToForgotPasswordMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_ShowDialogBoxMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_ShowItemSplitDialogMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_SelectNextCharacterMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_SelectPreviousCharacterMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_SetSoundSetMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_TestSoundSetMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_StartDraggingMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_StopDraggingMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_DialogBoxClosedMessage();
+    self = (DragonAgeGUISystem*)MessageRegistry::Get();
+    self->RegisterHandler_ForceInventoryRefreshMessage();
+}
+
+// From src/GUI/0x006067C0_GUI_DragonAgeGUISystem_HandleMessage_HideContainerGUIMessage.cpp
+// FUNCTION: 0x006067C0
+bool GUI::DragonAgeGUISystem::HandleMessage_HideContainerGUIMessage(const ::GUI::HideContainerGUIMessage& message_)
+{
+    void* message = (void*)&message_;
+    GUI::HideInventoryGUIMessage msg;
+    return HandleMessage_HideInventoryGUIMessage(msg);
+}
+
+// From src/GUI/0x00606860_GUI_DragonAgeGUISystem_HandleMessage_GoToQuestMessage.cpp
+// FUNCTION: 0x00606860
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToQuestMessage(const ::GUI::GoToQuestMessage& message)
+{
+    GUIJournal* journal = static_cast<GUIJournal*>(Scene(9));
+    if (journal != 0) {
+        journal->GoToQuest(message.text, message.flag);
+    }
+    Messages::Send(SetFullScreenGUIMessage(L"Journal"), this);
+    return true;
+}
+
+// From src/GUI/0x00606A70_GUI_DragonAgeGUISystem_HandleMessage_GoToItemMessage.cpp
+// FUNCTION: 0x00606A70
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToItemMessage(const ::GUI::GoToItemMessage& message)
+{
+    struct InventoryName {
+        int storage[sizeof(ECBase::ECString) / sizeof(int)];
+        __forceinline InventoryName() { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(L"Inventory"); }
+        __forceinline ~InventoryName() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
+        __forceinline operator const ECBase::ECString&() const { return *(const ECBase::ECString*)storage; }
+    } name;
+    {
+        Messages::Send(&SetFullScreenGUIMessage(name), this);
+    }
+    return true;
+}
+
+// From src/GUI/0x00606BD0_GUI_DragonAgeGUISystem_ShowPopup.cpp
+// FUNCTION: 0x00606BD0
+bool GUI::DragonAgeGUISystem::ShowPopup(void* popupData)
+{
+    bool result = false;
+    if (!popupPending && !dialogBoxUp) {
+        LocString* s = (LocString*)((char*)popupData + 0x28);
+        if (s->EnsureResolved()) {
+            result = true;
+            popupPending = true;
+            GUIPopupLayer* layer = (GUI::GUIPopupLayer *)(Scene(0x1e));
+            if (layer != 0) {
+                layer->SetPopupData(popupData);
+                layer->sub130.vf54(1);
+            }
+        }
+    }
+    return result;
+}
+
+// From src/GUI/0x00606C40_GUI_DragonAgeGUISystem_HandleMessage_ForceInventoryRefreshMessage.cpp
+// FUNCTION: 0x00606C40
+bool GUI::DragonAgeGUISystem::HandleMessage_ForceInventoryRefreshMessage(const ::GUI::ForceInventoryRefreshMessage& message_)
+{
+    void* message = (void*)&message_;
+    void* p = Scene(8);
+    if (p != 0) {
+        Messages::Send(message, p);
+    }
+    return true;
+}
+
+// From src/GUI/0x0060B3C0_GUI_DragonAgeGUISystem_HandleMessage_HideCraftingGUIMessage.cpp
+// FUNCTION: 0x0060B3C0
+bool GUI::DragonAgeGUISystem::HandleMessage_HideCraftingGUIMessage(const ::HideCraftingGUIMessage& message_)
+{
+    void* message = (void*)&message_;
+    HideFullScreenGUIMessage local;
+    HandleMessage_HideFullScreenGUIMessage(local);
+    return true;
+}
+
+// From src/GUI/0x0060B430_GUI_DragonAgeGUISystem_HandleMessage_GoToGuiWithFollowerMessage.cpp
+// FUNCTION: 0x0060B430
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToGuiWithFollowerMessage(const ::GUI::GoToGuiWithFollowerMessage& message_)
+{
+    void* message = (void*)&message_;
+    int* m = (int*)message;
+    if (g_clientExoApp->GetParty()->IsInPartyPool(m[8])) {
+        SetFollowerForGui(m[8]);
+        Messages::Send(&SetFullScreenGUIMessage(*(ECBase::ECString*)((char*)message + 4)), this);
+    }
+    return true;
+}
+
+// From src/GUI/0x0060C670_GUI_DragonAgeGUISystem_HandleMessage_ShowContainerGUIMessage.cpp
+// FUNCTION: 0x0060C670
+bool GUI::DragonAgeGUISystem::HandleMessage_ShowContainerGUIMessage(const ::GUI::ShowContainerGUIMessage& message_)
+{
+    void* message = (void*)&message_;
+    ShowContainerGUIMessageData* m = (ShowContainerGUIMessageData*)message;
+    bool v8 = m->unk8;
+    int v4 = m->unk4;
+    InventoryMessage msg(v4, v8);
+    return HandleMessage_ShowInventoryGUIMessage(msg.message);
+}
+
+// From src/GUI/0x0060CB10_GUI_DragonAgeGUISystem_RegisterHandler_SetFullScreenGUIMessage.cpp
+// FUNCTION: 0x0060CB10
+void GUI::DragonAgeGUISystem::RegisterHandler_SetFullScreenGUIMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, SetFullScreenGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage_SetFullScreenGUIMessage> Handler;
+    void* memory = ::operator new(sizeof(Handler));
+    Handler* h;
+    if (memory) {
+        h = ConstructHandler(static_cast<Handler*>(memory), &GUI::DragonAgeGUISystem::HandleMessage_SetFullScreenGUIMessage);
+    } else {
+        h = 0;
+    }
+    if ((SetFullScreenGUIMessage::GetType::s_guard & 1) == 0) {
+        SetFullScreenGUIMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SetFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), reinterpret_cast<unsigned int*>(&SetFullScreenGUIMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

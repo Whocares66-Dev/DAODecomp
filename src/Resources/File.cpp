@@ -11,6 +11,15 @@
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 #include "Map.h"
 
+class Stub {
+public:
+    int SetDword_0x8(int);
+};
+
+namespace Gff4 {
+
+}
+
 namespace Gff4 {
 unsigned int __cdecl GetPrimitiveAlignment(unsigned int type);
 }
@@ -27,6 +36,7 @@ template<> void std::vector<Gff4::Template>::push_back(const Gff4::Template& val
 
 
 // From src/Resources/0x004D96A0_Gff4_File_GetStructAlignment.cpp
+
 // FUNCTION: 0x004D96A0
 unsigned int Gff4::File::GetStructAlignment(void* view)
 {
@@ -238,4 +248,11 @@ bool Gff4::File::AssignBlockOffsets(Block* block, unsigned int* outStart, unsign
         }
     }
     return true;
+}
+
+// From src/Resources/0x004D9830_Gff4_File_SetPlatform.cpp
+// FUNCTION: 0x004D9830
+int Gff4::File::SetPlatform(int a0)
+{
+    return ((Stub*)this)->SetDword_0x8(a0);
 }

@@ -5,8 +5,6 @@
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef GetClassInfo
-#undef RegisterClass
 #include "SmartData/SmartObject.h"
 #include "SetSaveLoadModeMessage.h"
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
@@ -19,6 +17,32 @@
 #include "SmartData/NamedMemberLookup.h"
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
+#include "GameMode.h"
+#include "CClientExoApp.h"
+#include "LoadExternalSaveMessage.h"  // verified class header (tools/adopt.py)
+#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+
+class GameModeHolder {
+public:
+    char pad0[0x24];
+    GameMode* mode9;
+};
+
+class GameModeController {
+public:
+    char pad0[0x58];
+    GameModeHolder* holder;
+    bool HasLoadingRequest();
+    bool IsLoading();
+};
+
+// Retain this receiver's layout and registration declarations.
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+#undef GetClassInfo
+#undef RegisterClass
 
 extern unsigned int DAT_00AF0444;
 
@@ -45,6 +69,7 @@ class IAttribute;
 
 
 // From src/Save/0x006CB330_SaveLoadProxy_KeyFrameTimer.cpp
+
 // FUNCTION: 0x006CB330
 unsigned char SaveLoadProxy::KeyFrameTimer(float dt)
 {
@@ -154,4 +179,54 @@ void SaveLoadProxy::RegisterMessageHandlers()
     self->RegisterHandler_SelectHeroMessage();
     self = (SaveLoadProxy*)MessageRegistry::Get();
     self->RegisterHandler_DeleteHeroMessage();
+}
+
+// From src/Save/0x006CB740_SaveLoadProxy_CanSaveOrLoad.cpp
+// FUNCTION: 0x006CB740
+bool SaveLoadProxy::CanSaveOrLoad()
+{
+    bool result = false;
+    GameModeController* gmc = g_clientExoApp->gameModeController;
+    if (gmc != 0) {
+        if (!gmc->HasLoadingRequest()) {
+            if (!gmc->IsLoading()) {
+                result = true;
+            } else {
+                GameMode* m = gmc->holder->mode9;
+                if (m != 0) {
+                    short k = m->GetLoadKind();
+                    if (k != 2 && k != 3) {
+                        result = true;
+                    }
+                }
+            }
+        }
+    }
+    return result;
+}
+
+// From src/Save/0x006CBD70_SaveLoadProxy_RegisterHandler_LoadExternalSaveMessage.cpp
+// FUNCTION: 0x006CBD70
+void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage() {
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, LoadExternalSaveMessage, &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage> Handler;
+    Handler* h = (Handler*)::operator new(0x10);
+    if (h != 0) {
+        h->Handler::MemberFunctionMessageHandler();
+        struct MemberPointer { void* fn; int adj; } v;
+        bool (SaveLoadProxy::*pm)(const LoadExternalSaveMessage&) = &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage;
+        v.fn = *(void**)&pm;
+        v.adj = 0;
+        *reinterpret_cast<MemberPointer*>(&h->handlerFn) = v;
+    } else {
+        h = 0;
+    }
+    if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0) {
+        LoadExternalSaveMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        LoadExternalSaveMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&LoadExternalSaveMessage::s_classInfo, (unsigned int)h);
 }

@@ -116,6 +116,8 @@ GFxFontData::~GFxFontData()
     }
 }
 
+// The function below uses the older SDK shape layout (GFxShapeCharacterDef / GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes. Kept for reference, not compiled.
+#if 0
 void GFxFontData::Read(GFxLoadProcess* pArg, const GFxTagInfo& tagInfoArg)
 {
     GASSERT(tagInfoArg.TagType == GFxTag_DefineFont ||
@@ -401,6 +403,7 @@ void GFxFontData::Read(GFxLoadProcess* pArg, const GFxTagInfo& tagInfoArg)
         }
     }
 }
+#endif
 
 // FUNCTION: 0x009649E0
 void GFxFontData::ReadFontInfo(GFxStream* inArg, GFxTagType tagTypeArg)
@@ -567,6 +570,8 @@ Float GFxFontData::GetGlyphHeight(UInt glyphIndexArg) const
     }
 }
 
+// The function below uses the older SDK shape layout (GFxShapeCharacterDef / GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes. Kept for reference, not compiled.
+#if 0
 GRectF& GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF* rectArg) const
 {
     if (glyphIndexArg == (UInt)-1)
@@ -622,6 +627,7 @@ GRectF& GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF* rectArg) const
     }
     return *rectArg;
 }
+#endif
 
 Float GFxFontData::GetKerningAdjustment(UInt lastCodeArg, UInt codeArg) const
 {
@@ -670,6 +676,8 @@ GFxFontResource::GFxFontResource(GFxFont *fontArg, const GFxResourceKey& keyArg)
     UpperCaseTop = 0;
 }
 
+// The function below uses the older SDK shape layout (GFxShapeCharacterDef / GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes. Kept for reference, not compiled.
+#if 0
 UInt16 GFxFontResource::calcTopBound(UInt16 codeArg)
 {
     GFxShapeCharacterDef* shapeVar;
@@ -687,6 +695,7 @@ UInt16 GFxFontResource::calcTopBound(UInt16 codeArg)
     }
     return 0;
 }
+#endif
 
 void GFxFontResource::calcLowerUpperTop(GFxLog* logArg)
 {

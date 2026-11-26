@@ -8,15 +8,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/MessageObserver.h"
 #include "ECBase/ECString.h"
-#undef GetClassInfo
-#undef RegisterClass
-#define INHERITED_SLOT(method, args) method args; static const int method##PureSpecifier
-#define HasMember(id) INHERITED_SLOT(HasMember, (id))
-#define GetMemberId(name) INHERITED_SLOT(GetMemberId, (name))
 #include "SmartData/IAttribute.h"
-#undef GetMemberId
-#undef HasMember
-#undef INHERITED_SLOT
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
@@ -31,6 +23,16 @@
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
+#include "LocString.h"
+
+#undef GetClassInfo
+#undef RegisterClass
+#define INHERITED_SLOT(method, args) method args; static const int method##PureSpecifier
+#define HasMember(id) INHERITED_SLOT(HasMember, (id))
+#define GetMemberId(name) INHERITED_SLOT(GetMemberId, (name))
+#undef GetMemberId
+#undef HasMember
+#undef INHERITED_SLOT
 
 namespace Messages {
 bool Send(void* param_1, void* param_2);
@@ -75,6 +77,7 @@ typedef SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::Indexe
 
 
 // From src/GUI/0x00619340_GUI_GUILogin_SetEmail.cpp
+
 // FUNCTION: 0x00619340
 void GUI::GUILogin::SetEmail(ECBase::ECString email)
 {
@@ -165,4 +168,13 @@ void GUI::GUILogin::RegisterMessageHandlers()
     self->RegisterHandler_HandleOptionChangesMessage();
     self = (GUILogin*)MessageRegistry::Get();
     self->RegisterHandler_SetForwardingIdMessage();
+}
+
+// From src/GUI/0x00619430_GUI_GUILogin_ResetTOSText.cpp
+// FUNCTION: 0x00619430
+void GUI::GUILogin::ResetTOSText()
+{
+    LocString text(0x5ff2a);
+    s230.Set(*text.GetText());
+    b278.Set(false);
 }

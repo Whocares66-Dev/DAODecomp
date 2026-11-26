@@ -51,6 +51,30 @@
 #include "Animation/AnimationManager.h"
 #include "GraphicsStructures/ObjectNodeCloth.h"
 #include "Graphics/IRenderableNode.h"
+#include <math.h>
+#include <intrin.h>
+
+// SetForceUpdate 0x00542960's body is in this unit: under /GL the caller then knows it leaves edx alone, and keeps the
+// crust map there across the call, as the exe does.
+__declspec(noinline) void GraphicsStructures::Object::SetForceUpdate(bool force)
+{
+    forceUpdate = force;
+}
+
+// The callees take the name by address; the exe passes a temporary bound to a reference, whose address is taken
+// again at the call (lea), not the constructor's returned this.
+static __forceinline const ECBase::ECString* NameArgument(const ECBase::ECString& name) { return &name; }
+
+// ObjectNode.h carries private copies of Object, Quaternion, Vector3 and Matrix4x4f: kept apart from the real ones.
+
+
+// 64-byte matrix storage (4 rows), written by FromQuaternionTranslationScale.
+struct Mat4Storage {
+    Math::Vector4f r0;
+    Math::Vector4f r1;
+    Math::Vector4f r2;
+    Math::Vector4f r3;
+};
 
 #define Object ObjectNodeOwnerHeaderView
 #undef Object
@@ -270,6 +294,7 @@ template<> __declspec(nothrow) void std::vector<Multithreading::SynchSafePointer
 
 
 // From src/Rendering/0x00542660_GraphicsStructures_Object_FindMaterialInstanceFromRoot.cpp
+
 // FUNCTION: 0x00542660
 void GraphicsStructures::Object::FindMaterialInstanceFromRoot(void* argument)
 {
@@ -2314,5 +2339,99 @@ void GraphicsStructures::Object::OnFlagsChanged(unsigned int oldFlags)
         SyncUmbraProxyVisibility();
     } else if (MaskedFlagsDiffer(0x4000, oldFlags, curFlags)) {
         SyncUmbraProxyVisibility();
+    }
+}
+
+// From src/Rendering/0x00568270_GraphicsStructures_Object_ReleaseContents.cpp
+// FUNCTION: 0x00568270
+void GraphicsStructures::Object::ReleaseContents(void* object)
+{
+    Object* o = (Object*)object;
+    if (o != 0) {
+        Graphics::IBaseObject* b = o;  // the IBaseObject sub-object (+8)
+        unsigned int flags = b->GetFlags();
+        if ((flags & 2) == 0 || o->rootNode != 0) {
+            o->blueprint = 0;
+            o->ClearAnimationArrays();
+            o->renderableNodes.Clear(false);
+            o->lightNodes.Clear(false);
+            o->renderableNodes.Clear(false);
+            o->emitters.Clear(false);
+            CrustHookMap* m = o->crustMap;
+            if (m != 0) {
+                m->Tidy();
+                ::operator delete(m);
+                o->crustMap = 0;
+            }
+            if (o->physicsObject != 0) {
+                delete o->physicsObject;
+            }
+            o->physicsObject = 0;
+            o->rootNode->~ObjectNode();
+            if (o->rootNode != 0) {
+                delete o->rootNode;
+            }
+            o->rootNode = 0;
+            o->SetFlagBits(2);
+        }
+    }
+}
+
+// From src/Rendering/0x00543BD0_GraphicsStructures_Object_AttachEffectObject.cpp
+// FUNCTION: 0x00543BD0
+bool GraphicsStructures::Object::AttachEffectObject(void* effectObject)
+{
+    if (crustMap != 0) {
+        Object* other = effectObject ? (Object*)((char*)effectObject - 8) : 0;
+        CrustHookMap* cm = other->crustMap;
+        if (cm != 0) {
+            other->SetForceUpdate(true);
+            cm->AttachObject(this);
+        }
+    }
+    ObjectNode* node;
+    {
+        node = FindNodeByName(NameArgument(L"GOB"));
+    }
+    ((Graphics::IBaseObject*)effectObject)->AttachToObjectNode(this, node, NameArgument(L"GOB"), 0, 0);
+    return true;
+}
+
+// From src/Rendering/0x00545E30_GraphicsStructures_Object_BakeStatic.cpp
+// FUNCTION: 0x00545E30
+void GraphicsStructures::Object::BakeStatic()
+{
+    Mat4Storage mat;
+    Math::Vector4f pos;
+    Math::Vector4f sc;
+    Math::Vector4f c;
+    __declspec(align(16)) Math::Vector4f diff;
+    float len;
+    if (controllers.size() == 0) {
+        ClearFlagBits(0x40);
+        placeChanged = true;
+        transformsPending = true;
+        UpdateTransforms(0);
+        rootNode->BakeWorldPlacement();
+        SetFlagBits(0x40);
+        _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&boundsMax.x), _mm_load_ps(&boundsMin.x)));
+        len = sqrtf((diff.y * diff.y + diff.x * diff.x) + diff.z * diff.z);
+        pos.x = place.x;
+        pos.y = place.y;
+        pos.z = place.z;
+        sc.x = scale;
+        sc.y = scale;
+        sc.z = scale;
+        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f*)&mat, &orientation.x, &pos.x, &sc.x);
+        c.x = (diff.x / 2.0) + boundsMin.x;
+        c.y = (diff.y / 2.0) + boundsMin.y;
+        c.z = (diff.z / 2.0) + boundsMin.z;
+        c.w = 1.0f;
+        float* r = Math::Matrix4x4f::MultiplyVector4(&diff.x, &mat.r0.x, &c.x);
+        if (&boundingSphereCenter != (Math::Vector4f*)r) {
+            boundingSphereCenter = *(Math::Vector4f*)r;
+        }
+        boundingSphereRadius = (float)(len * 0.5);
+        SetFlagBits(0x20000);
     }
 }
