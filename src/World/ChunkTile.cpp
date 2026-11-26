@@ -7,40 +7,14 @@
 #include <vector>
 #include "Graphics/MaterialStateOverride.h"
 #include "../../include/EC/ChunkTile.h"
+#include "EC/CExteriorChunk.h"
 #include "Graphics/ISceneInstance.h"
 #include "Multithreading/ThreadManager.h"
 #undef far
 
-namespace GraphicsStructures {
-class GraphicsStructuresManager {
-public:
-    virtual void vslot0();
-    virtual void vslot1();
-    virtual void vslot2();
-    virtual void vslot3();
-    virtual void vslot4();
-    virtual void vslot5();
-    virtual void vslot6();
-    virtual void vslot7();
-    virtual void vslot8();
-    virtual void vslot9();
-    virtual void vslot10();
-    virtual void vslot11();
-    virtual void vslot12();
-    virtual void vslot13();
-    virtual void vslot14(void* model, void* record, int maxInt, unsigned int poolId);
-    static GraphicsStructuresManager* __cdecl Get();
-};
-}
-
 namespace ECMemory {
 unsigned int __cdecl GetCurrentPoolId();
 }
-
-namespace Stub {
-int __cdecl ReturnMaxInt();
-}
-
 
 namespace Graphics {
 bool __cdecl SetMaterialOpacity(MaterialStateOverride* self, int id, float opacity);
@@ -154,10 +128,9 @@ void ChunkTile::RemoveOtherDetailModels(void* layout) {
 }
 
 // From src/World/0x005CC7D0_EC_ChunkTile_SetModelOpacity.cpp
-namespace PtrVector_AtOrDefault { extern void* s_default; }  // 0x00C1EF60: the default element the exe's checked access returns
 static __forceinline unsigned* NodeAt(ECBase::ECDynArray<unsigned int>* nodes, unsigned i) {
     if (i < nodes->InlineSize()) return &nodes->CheckedAt(i);
-    return (unsigned*)&PtrVector_AtOrDefault::s_default;
+    return &ECBase::ECDynArray<unsigned int>::s_default;
 }
 namespace EC {
 // FUNCTION: 0x005CC7D0
@@ -294,7 +267,7 @@ void ChunkTile::SetDetail(int d, void* layout, bool block) {
     if (d == unk2BC) {
         return;
     }
-    if (records[d].flagC4 != 0 && d != 1) {
+    if (((int*)&records[d].unkB0)[5] != 0 && d != 1) {
         if (!unk288->LoadDetailRim(d, block)) {
             return;
         }
@@ -304,7 +277,7 @@ void ChunkTile::SetDetail(int d, void* layout, bool block) {
     int old = unk2B8;
     void* oldModel = detail[old];
     (void)0;
-    if (records[d].flagC4 == 0) {
+    if (((int*)&records[d].unkB0)[5] == 0) {
         detail[d] = 0;
         if (unk2B8 != -1) {
             float one = 1.0f;
@@ -316,7 +289,7 @@ void ChunkTile::SetDetail(int d, void* layout, bool block) {
         return;
     }
     if (old != -1 && oldModel != 0 &&
-        ((ECBase::ECString*)records[d].pad1)->operator==(*(ECBase::ECString*)records[old].pad1)) {
+        ((ECBase::ECString*)&records[d].unkB0)->operator==(*(ECBase::ECString*)&records[old].unkB0)) {
         unk288->AddDetailRef(unk2BC);
         unk288->ReleaseDetailRef(unk2B8);
         detail[unk2B8] = 0;
@@ -325,7 +298,7 @@ void ChunkTile::SetDetail(int d, void* layout, bool block) {
             PlaceModel((DetailModel*)oldModel, layout, 0);
             return;
         }
-        task = new GraphicsStructures::ConstructLightmapForExistingModelTask(&waitEvent, records[d].pad1, oldModel, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
+        task = new GraphicsStructures::ConstructLightmapForExistingModelTask(&waitEvent, &records[d].unkB0, oldModel, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
         if (!((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->IsShuttingDown())
             ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task*)task, 0);
         return;
@@ -338,7 +311,7 @@ void ChunkTile::SetDetail(int d, void* layout, bool block) {
         }
         task = (GraphicsStructures::ConstructLightmapForExistingModelTask*)
             new GraphicsStructures::ConstructObjectTask(
-                &waitEvent, records[d].pad1, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
+                &waitEvent, &records[d].unkB0, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
     }
     if (((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->IsShuttingDown()) {
         return;

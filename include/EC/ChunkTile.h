@@ -10,9 +10,10 @@
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template<> void std::vector<unsigned int>::push_back(const unsigned int&);  // 0x0049D170
 #include "Multithreading/Event.h"
-namespace Math { class SineFade { public: void Advance(float); }; }
+#include "Math/SineFade.h"
+#include "EC/ModelPlacement.h"
 namespace EC {
-class CExteriorChunk { public: void ReleaseDetailRef(int); void AddDetailRef(int); bool LoadDetailRim(int, bool); };
+class CExteriorChunk;
 class DetailModel {
 public:
     virtual void vslot0(int flags);
@@ -58,13 +59,8 @@ public:
     virtual void vslot40();
     virtual unsigned int vslot41();
 };
-class ModelPlacement { public: ModelPlacement(); ~ModelPlacement(); static void* __cdecl CreateObject(void*); int pad0[0x2c]; int pad1[5]; int flagC4; int pad2[30]; };
 class Job { public: virtual void Release(int); int unk4[5]; Job* child; };
 class TileFade { public: TileFade(); ~TileFade() throw(); float Begin(); void End(); unsigned char active; char pad[3]; };
-struct SineFade {
-    float from, to, duration, current, saved, elapsed, fraction; unsigned char active; char pad[3];
-    SineFade() { fraction = 0.0f; elapsed = 0.0f; duration = 0.0f; active = false; saved = 0.0f; }
-};
 union __declspec(align(16)) V4 { struct { float x, y, z, w; }; __m128 m; };
 struct BoundsSphere { union { struct { float x,y,z,w; }; __m128 m; }; BoundsSphere() : x(0.0f), y(0.0f), z(0.0f) {} };
 class ChunkTile {
@@ -75,7 +71,7 @@ public:
     BoundsSphere boundsSphere;
     float unk2A0; union { float unk2A4; float radiusSq; }; float unk2A8, unk2AC, unk2B0, unk2B4;
     int unk2B8, unk2BC;
-    TileFade fade; SineFade sine;
+    TileFade fade; Math::SineFade sine;
     float distSq; bool unk2E8; char pad2E9[3];
     union { GraphicsStructures::ConstructLightmapForExistingModelTask* task; Job* unk2EC; };
     Multithreading::Event waitEvent;

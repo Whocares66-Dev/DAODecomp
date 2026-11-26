@@ -34,7 +34,8 @@ public:
     // 0x00442940: mov eax, dword ptr [ecx]; mov edx, dword ptr [eax + 4]; jmp edx
     void TailCallVirtual_0x4();
     // 0x00451780: mov eax, ecx; mov dword ptr [eax], 0; ret
-    void* ClearDword_0x0();
+    void* ClearDword_0x0() throw();
+    static int __cdecl ReturnMaxInt();
     // 0x00455850: ret 4
     void NoOp_4(const char*);
     void NoOp_4(const wchar_t*);

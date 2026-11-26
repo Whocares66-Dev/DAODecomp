@@ -11,14 +11,8 @@ namespace GraphicsStructures { class ObjectNodePointLight; }
 namespace Renderer { class ObjectNodeLightReference; }
 #include "General/SafePointer.h"
 #include "Renderer/LightGroup.h"
+#include "Renderer/LightState.h"
 namespace Renderer {
-class LightState {
-public:
- int pad0[4]; LightGroup staticGroup,probeGroup,ambientGroup;
- int pad40[(0x200-0x40)/4]; float unk200; int pad204[3];
- int lightsStamp,layoutStamp,frameStamp; unsigned char flag21c;
- void EaseSun(float,bool); void SetSun(float*,float*);
-};
 class LightList {
 public:
  union { int unk0[2]; struct { int score,count; }; };

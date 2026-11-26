@@ -7,66 +7,16 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 
-
-namespace Stub {
-struct Stub0 {
-    void* ClearDword_0x0() throw();
-};
-}
-
 #include "Umbra/Commander.h"
 
 #include "Renderer/ShadowMaps/Partition.h"
+#include "Graphics/IRenderableNode.h"
 
 namespace Math { class Sphere; }
 namespace Graphics {
 struct IRenderableNode_data {
     unsigned unk4, unk8;
     int stamp;
-};
-}
-
-namespace Graphics {
-struct IRenderableNode {
-    virtual int GetPrimitiveCount();
-    virtual void unk1();
-    virtual void unk2();
-    virtual void unk3();
-    virtual void unk4();
-    virtual void unk5();
-    virtual void unk6();
-    virtual void unk7();
-    virtual bool vf20();
-    virtual void vfunction9();
-    virtual void vfunction10();
-    virtual void vfunction11();
-    virtual void vfunction12();
-    virtual void vfunction13();
-    virtual void vfunction14();
-    virtual void vfunction15();
-    virtual void vfunction16();
-    virtual void vfunction17();
-    virtual void vfunction18();
-    virtual void vfunction19();
-    virtual void vfunction20();
-    virtual void vfunction21();
-    virtual void vfunction22();
-    virtual void vfunction23();
-    virtual void vfunction24();
-    virtual void vfunction25();
-    virtual void vfunction26();
-    virtual void vfunction27();
-    virtual void vfunction28();
-    virtual void vfunction29();
-    virtual void vfunction30();
-    virtual unsigned char GetWorldBoundingSphere(Math::Sphere* sphere);
-    virtual void vfunction32();
-    virtual char* GetOwnerRenderable();
-    virtual ~IRenderableNode();
-    IRenderableNode_data data;
-    int pad10[5];
-    unsigned flags;
-    void SyncUmbraProperties(unsigned oldFlags);
 };
 }
 
@@ -91,7 +41,7 @@ public:
     virtual void command(unsigned int command);  // new slot 1, matched, 0x004552A0
     __forceinline IPartitionUmbraCommander() : Umbra::Commander() {
         partition8 = 0;
-        ((Stub::Stub0*)&unkC)->ClearDword_0x0();
+        reinterpret_cast<Stub*>(&unkC)->ClearDword_0x0();
     }
     static void EnsureInstance();
     void MarkObjectInPartition(Graphics::IBaseObject* object);

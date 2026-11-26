@@ -31,9 +31,11 @@ typedef void* (__thiscall *Fn_70)(void* self);
 typedef void (__thiscall *Fn_74)(void* self, void* out);
 
 namespace Math {
+namespace PointUA4f {
+    void* GetOrigin();
+}
 namespace {
 namespace Vector4f {
-    void* GetOrigin();
     namespace UnitW {
         extern Math::Float4 s_vector;
         extern unsigned s_guard;
@@ -290,7 +292,7 @@ void Renderer::LightManagerDefault::SetSunOf(void* state, void* subset, float* d
     }
     Renderer::LightState* s = (Renderer::LightState*)state;
     s->EaseSun(k, atOnce);
-    k = s->unk200;
+    k = s->sunShare;
     SunVec4 v;
     v = *(SunVec4*)colour;
     v.x = v.x * k;
@@ -310,7 +312,7 @@ void Renderer::LightManagerDefault::BoundsOf(void* owner, void* renderable, void
     c.x = 0.0f;
     c.y = 0.0f;
     c.z = 0.0f;
-    if (((LightState*)state)->flag21c != 0) {
+    if (((LightStateOwner*)state)->useOwnerBounds != 0) {
         if (!((Fn_bc)(*(void***)owner)[0x2f])(owner, &c.x, &r)) {
             void* src = ((Fn_34)(*(void***)owner)[0x0d])(owner, &tmp);
             ((Math::Vector4f*)&c.x)->NormalizedW((float*)src);
@@ -362,8 +364,8 @@ bool Renderer::LightManagerDefault::GetSun(float* outDirection, float* outLevelC
             unsigned d2 = *(unsigned*)&shadowDirection.z;
             outDirection[3] = 1.0f;
             d[2] = d2;
-            *(Math::Float4*)outLevelColour = *(Math::Float4*)Math::SunVector::GetOrigin();
-            *(Math::Float4*)outFigureColour = *(Math::Float4*)Math::SunVector::GetOrigin();
+            *(Math::Float4*)outLevelColour = *(Math::Float4*)Math::PointUA4f::GetOrigin();
+            *(Math::Float4*)outFigureColour = *(Math::Float4*)Math::PointUA4f::GetOrigin();
             *outOccludable = 0;
             result = true;
         }
@@ -379,7 +381,7 @@ bool Renderer::LightManagerDefault::GetSun(float* outDirection, float* outLevelC
     if (outDirection != &Math::SunVector::UnitW::s_vector.x) {
         *(Math::Float4*)outDirection = Math::SunVector::UnitW::s_vector;
     }
-    *(Math::Float4*)outFigureColour = *(Math::Float4*)Math::SunVector::GetOrigin();
+    *(Math::Float4*)outFigureColour = *(Math::Float4*)Math::PointUA4f::GetOrigin();
     *(Math::Float4*)outLevelColour = *(Math::Float4*)outFigureColour;
     *outOccludable = 0;
     }
@@ -496,7 +498,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode** 
 
     GraphicsStructures::ObjectNode* node = *pr ? (GraphicsStructures::ObjectNode*)((char*)*pr - 0x180) : 0;
     Graphics::IRenderableNode* renderable = (Graphics::IRenderableNode*)(node + 1);
-    LightState* state = renderable->GetLightState();
+    LightStateOwner* state = (LightStateOwner*)renderable->GetLightState();
     if (!state || state->frameStamp == frameStamp) return;
     state->frameStamp = frameStamp;
     bool changed = state->layoutStamp != layoutStamp;

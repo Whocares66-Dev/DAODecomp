@@ -2,13 +2,7 @@
 
 #include <Graphics/GraphicsCapabilitiesDriver.h>
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
-// These headers carry incompatible local helper declarations. Keep the
-// commander's helper names distinct without changing either class layout.
-#define Stub PartitionUmbraStub
-#define vector PartitionUmbraVector
 #include "Renderer/IPartitionUmbraCommander.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef Stub
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager {

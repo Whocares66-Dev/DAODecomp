@@ -12,9 +12,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #undef RemoveObject
 #undef EXPAND_REMOVE_NAME
 #undef SELECT_REMOVE_NAME
-#define CExteriorChunk ChunkTileExteriorChunk
 #include "EC/ChunkTile.h"
-#undef CExteriorChunk
 
 #include "ECBase/ECDynArray.h"
 
@@ -24,14 +22,6 @@ void __cdecl Free(void* p);
 
 namespace Core {
 template<class T> void VectorClear(T& array, bool flag);
-}
-
-namespace ECResMan {
-class ResMan {
-public:
-    bool ReleaseRim(const ECBase::ECString& name);
-};
-ResMan* __cdecl Manager();
 }
 
 namespace GraphicsStructures {

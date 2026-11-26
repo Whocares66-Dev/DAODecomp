@@ -4,22 +4,20 @@
 #include "ECBase/ECDynArray.h"
 namespace GraphicsStructures { class Object; }
 
-namespace EC {
-struct TileRange {
-    void GetVectorRange(ChunkTile*** begin, ChunkTile*** end);
-};
+namespace ECBase {
+template<class T> void ECDynArray<T>::GetRange(T** begin, T** end);
+}
 
-// ChunkTile.h declares the detail-reference methods on the chunk.
-// Describe the additional state used by the per-frame update here.
-class ExteriorChunkUpdate : public CExteriorChunk {
+namespace EC {
+class ExteriorChunkUpdate {
 public:
     char pad0[0x104];
     int* roomPtr;
     char pad1[0x2a8 - 0x108];
     ECBase::ECDynArray<GraphicsStructures::Object*> sceneObjects;
     char pad2[0x340 - 0x2a8 - sizeof(ECBase::ECDynArray<GraphicsStructures::Object*>)];
-    TileRange vectorRange;
-    char pad3[0x360 - 0x340 - sizeof(TileRange)];
+    ECBase::ECDynArray<ChunkTile*> vectorRange;
+    char pad3[0x360 - 0x340 - sizeof(ECBase::ECDynArray<ChunkTile*>)];
     float cutoffFade;
     void Update(float dt, void* layout);
 };
@@ -41,7 +39,7 @@ void EC::ExteriorChunkUpdate::Update(float dt, void* layout)
     *(__m128*)&pos = *(__m128*)((char*)layout + 0x550);
     ChunkTile** begin;
     ChunkTile** end;
-    vectorRange.GetVectorRange(&begin, &end);
+    vectorRange.GetRange(&begin, &end);
     ChunkTile** it = begin;
     if (it < end) {
         do {

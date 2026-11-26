@@ -25,6 +25,9 @@ public:
     bool LoadTiles(ChunkManager* layout);                       // 0x005CF4D0 (ret 4)
     void LoadRml(ChunkManager* parent);                         // 0x005CEA80
     void BuildTreeForests(ChunkManager* chunkManager);          // 0x005CBDE0
+    void AddDetailRef(int index);                               // 0x005CBC70
+    bool LoadDetailRim(int index, bool blocking);               // 0x005CC0D0
+    void ReleaseDetailRef(int index);                           // 0x005CC640
 
     char pad_02E0[0x90];  // +0x2E0 to the end: nothing a matched file proves
 };

@@ -93,8 +93,8 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
         if (it < bounds.end) {
             do {
                 Graphics::IRenderableNode* current = *it;
-                Graphics::IRenderableNode_data* mark = &current->data;
-                if (!current->vf20() || ((*it)->flags & 0x400) != 0) {
+                Graphics::IRenderableNode_data* mark = reinterpret_cast<Graphics::IRenderableNode_data*>(&current->data);
+                if (!current->slot08() || ((*it)->flags & 0x400) != 0) {
                     ShadowMaps::GetFrameStamp(reinterpret_cast<int*>(mark));
                 } else {
                     any = true;
@@ -122,7 +122,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
                         bounds.nodeId = reinterpret_cast<unsigned>(*it);
                         partition8->invisibleCasters.push_back(bounds.nodeId);
                     }
-                    (*it)->data.stamp = -1;
+                    (*it)->stamp = -1;
                 }
                 ++it;
             } while (it < bounds.end);
@@ -153,10 +153,10 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
     Math::Sphere& sphere = sphereStorage.get();
     Graphics::IRenderableNode* n = node;
 
-    Graphics::IRenderableNode_data* data = &n->data;
+    Graphics::IRenderableNode_data* data = reinterpret_cast<Graphics::IRenderableNode_data*>(&n->data);
     if (n->GetWorldBoundingSphere(&sphere)) {
         if (!(n->flags & 0x400)) {
-            if (n->vf20()) {
+            if (n->slot08()) {
                 if (data->unk8 != this->unk10) {
                     data->unk4 = this->unkC;
                     data->unk8 = this->unk10;
@@ -178,7 +178,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                     n->flags = flags & 0xfffeffff;
                     if ((flags & 0xfffeffff) != flags) {
                         n->SyncUmbraProperties(flags);
-                        n->data.stamp = -1;
+                        n->stamp = -1;
                         return;
                     }
                 } else {
@@ -189,7 +189,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                     unsigned int id = (unsigned int)node;
                     partition8->invisibleCasters.push_back(id);
                 }
-                n->data.stamp = -1;
+                n->stamp = -1;
             } else {
                 ShadowMaps::GetFrameStamp((int*)&data->unk4);
             }
@@ -220,7 +220,7 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
             }
         }
         if (up->node != 0) {
-            char* p = up->node->GetOwnerRenderable();
+            char* p = reinterpret_cast<char*>(up->node->GetOwnerRenderable());
             if (p != 0) {
                 char* o = p - 4;
                 if (o != 0) {
