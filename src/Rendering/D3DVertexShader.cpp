@@ -1,10 +1,9 @@
-void __cdecl operator delete(void*) throw();
 #include "../../include/D3DDriver/D3DVertexShader.h"
+#include "D3DDriver/ShaderConstantTable.h"
 class ID3DXConstantTable { public: virtual long __stdcall QueryInterface(void*,void**); virtual unsigned long __stdcall AddRef(); virtual unsigned long __stdcall Release(); };
 long __stdcall D3DXGetShaderConstantTable(const unsigned long*,ID3DXConstantTable**);
 long __stdcall D3DXCompileShaderFromFileW(const wchar_t*,const void*,void*,const char*,const char*,unsigned long,ID3DXBuffer**,ID3DXBuffer**,ID3DXConstantTable**);
 void* __cdecl memcpy(void*,const void*,size_t);
-namespace D3DDriver { class ShaderConstantTable { public: static void __cdecl ReadConstants(ID3DXConstantTable*,std::vector<ShaderConstant>*); void ReadParameters(ID3DXConstantTable*); }; }
 // From src/Rendering/0x008740D0_D3DDriver_D3DVertexShader_OnDeviceReset.cpp
 // FUNCTION: 0x008740D0
 void D3DDriver::D3DVertexShader::OnDeviceReset(IDirect3DDevice9* device)
@@ -128,19 +127,19 @@ D3DDriver::D3DVertexShader::~D3DVertexShader()
 
 // From src/Rendering/0x00874400_D3DDriver_D3DVertexShader_D3DVertexShader.cpp
 // FUNCTION: 0x00874400
-D3DDriver::D3DVertexShader::D3DVertexShader(const std::wstring& file, const std::wstring& entry, const std::wstring& profile, IDirect3DDevice9* dev, D3DGraphicsDriver* drv)
+D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString& file, const ECBase::ECString& entry, const ECBase::ECString& profile, IDirect3DDevice9* dev, D3DGraphicsDriver* drv)
     : D3DResetable(drv), unk24((D3DStateCache*)((char*)drv + 0x1ac)), params(0), unk70(true), constants(0)
 {
     bytecodeCopy = 0; shader = 0; unk14 = 0; unk1C = false; device = dev;
-    std::wstring e(entry.c_str());
-    std::wstring p(profile.c_str());
-    { std::string tmp(e.begin(), e.end()); unk38.assign(tmp, 0, -1); }
-    { std::string tmp(p.begin(), p.end()); unk54.assign(tmp, 0, -1); }
+    ECBase::PoolString e(entry.c_str());
+    ECBase::PoolString p(profile.c_str());
+    unk38 = ECBase::PoolCharString(e.begin(), e.end());
+    unk54 = ECBase::PoolCharString(p.begin(), p.end());
     ID3DXConstantTable* table;
     ID3DXBuffer* errors;
     D3DXCompileShaderFromFileW(file.c_str(), 0, 0, unk38.c_str(), unk54.c_str(), 1, &unk14, &errors, &table);
     if (errors) errors->Release();
-    ((ShaderConstantTable*)&params)->ReadParameters(table);
+    ((ShaderConstantTable*)&params)->ReadParameters((D3DGraphicsDriver*)table);
     table->Release();
     dev->CreateVertexShader((const unsigned long*)unk14->GetBufferPointer(), &shader);
     bytecodeCopy = 0;
@@ -158,8 +157,8 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const unsigned long* bytecode, IDire
     dev->CreateVertexShader(bytecode, &shader);
     ID3DXConstantTable* table;
     D3DXGetShaderConstantTable(bytecode, &table);
-    ShaderConstantTable::ReadConstants(table, &constants);
-    ((ShaderConstantTable*)&params)->ReadParameters(table);
+    ShaderConstantTable::ReadConstants((D3DGraphicsDriver*)table, &constants);
+    ((ShaderConstantTable*)&params)->ReadParameters((D3DGraphicsDriver*)table);
     (table)->Release();
     unsigned int size;
     shader->GetFunction(0, &size);

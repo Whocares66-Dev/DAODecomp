@@ -3,10 +3,8 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
-template<> inline std::vector<int>::~vector()
-{
-    void (std::vector<int>::*tidy)() = &std::vector<int>::_Tidy;
-    (this->*tidy)();
+namespace std {
+template<> void vector<int>::_Tidy();
 }
 
 

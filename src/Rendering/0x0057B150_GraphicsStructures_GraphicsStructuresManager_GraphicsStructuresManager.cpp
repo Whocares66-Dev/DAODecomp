@@ -1,15 +1,15 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Renderer/LightStatePool.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #undef GetObject
 
+namespace ECBase {
+template<> ECDynArray<int>::ECDynArray(unsigned int);
+template<> ECDynArray<unsigned int>::ECDynArray(unsigned int);
+}
 namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-
+template<> void vector<int>::_Tidy() throw();
+template<> void vector<unsigned int>::_Tidy() throw();
 }
 
 namespace GraphicsStructures {
@@ -17,7 +17,7 @@ class DependencyList {
 public:
     DependencyList();
     ~DependencyList();
-    bool Load(const void* name);
+    bool Load(const ECBase::ECString& name);
     int pad[0x44 / 4];
 };
 }
@@ -72,10 +72,10 @@ public:
     virtual void * FindOrLoadMorph(void*out, void*name, void*device);
 
     DependencyList dependencies;
-    std::vector<int> list48;
-    std::vector<int> list58;
-    std::vector<int> list68;
-    std::vector<unsigned int> list78;
+    ECBase::ECDynArray<int> list48;
+    ECBase::ECDynArray<int> list58;
+    ECBase::ECDynArray<int> list68;
+    ECBase::ECDynArray<unsigned int> list78;
     Multithreading::Mutex mutex88;
     int unkA8;
     int unkAC;
@@ -87,6 +87,5 @@ public:
 GraphicsStructures::GraphicsStructuresManager::GraphicsStructuresManager()
     : mutex88(true, 0), unkA8(0), unkAC(0), lightStatePool(500)
 {
-    std::wstring name(L"modelhierarchies.fdl");
-    dependencies.Load(&name);
+    dependencies.Load(L"modelhierarchies.fdl");
 }
