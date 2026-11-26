@@ -1,0 +1,338 @@
+#include "CNetLayerWindow.h"
+#include <windows.h>
+#define PopFront() PopFront(); ~CNetLayerIdQueue()
+#include "CNetLayerIdQueue.h"
+#undef PopFront
+#include "CNetLayerIdQueue.h"  // verified class header (tools/adopt.py)
+#include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
+#include <CNetLayer.h>
+#include <list>
+#include "ZStream.h"
+
+extern int DAT_00B588F0;
+
+int __cdecl deflateInit_(void* strm, int level, const char* version, int stream_size);
+
+int __cdecl deflateReset(void* strm);
+
+int __cdecl inflateInit_(void* strm, const char* version, int stream_size);
+
+int __cdecl inflateReset(void* strm);
+
+unsigned int FUN_0041E870();
+
+class CNetLayer;
+
+extern int DAT_00B588B4;
+
+extern int DAT_00B58DF4;
+
+void __cdecl Free(void* p);
+
+int __cdecl deflateEnd(void* strm);
+
+int __cdecl inflateEnd(void* strm);
+
+template<> void std::list<unsigned short>::push_back(const unsigned short&);
+
+
+// From src/Network/0x00A417C0_CNetLayerWindow_ResetCompressionStreams.cpp
+// FUNCTION: 0x00A417C0
+void CNetLayerWindow::ResetCompressionStreams()
+{
+    if (deflStream == 0) {
+        deflStream = (ZStream*)::operator new(0x38);
+        deflStream->unk0 = 0;
+        deflStream->unk20 = 0;
+        deflStream->unk24 = 0;
+        if (deflateInit_(deflStream, DAT_00B588F0, "1.2.3", 0x38) != 0) {
+            ::operator delete(deflStream);
+            deflStream = 0;
+        }
+    } else {
+        if (deflateReset(deflStream) != 0) {
+            ::operator delete(deflStream);
+            deflStream = 0;
+        }
+    }
+
+    if (inflStream == 0) {
+        inflStream = (ZStream*)::operator new(0x38);
+        inflStream->unk0 = 0;
+        inflStream->unk20 = 0;
+        inflStream->unk24 = 0;
+        if (inflateInit_(inflStream, "1.2.3", 0x38) != 0) {
+            ::operator delete(inflStream);
+            inflStream = 0;
+        }
+    } else {
+        if (inflateReset(inflStream) != 0) {
+            ::operator delete(inflStream);
+            inflStream = 0;
+        }
+    }
+}
+
+// From src/Network/0x00A418C0_CNetLayerWindow_IsInWrappedRange.cpp
+// FUNCTION: 0x00A418C0
+int __stdcall CNetLayerWindow::IsInWrappedRange(unsigned int lo, unsigned int x, unsigned int hi)
+{
+    if (((lo > x) || (x >= hi)) && ((hi >= lo) || (lo > x)) && ((x >= hi) || (hi >= lo))) {
+        return 0;
+    }
+    return 1;
+}
+
+// From src/Network/0x00A41950_CNetLayerWindow_IsBeforeIdleDeadline.cpp
+// FUNCTION: 0x00A41950
+int CNetLayerWindow::IsBeforeIdleDeadline(unsigned int now)
+{
+    if (unk60 == 0)
+        return 1;
+    return now < unk5C;
+}
+
+// From src/Network/0x00A41970_CNetLayerWindow_StartAckTimer.cpp
+// FUNCTION: 0x00A41970
+void CNetLayerWindow::StartAckTimer()
+{
+    unk48 = 1;
+    unk44 = FUN_0041E870() + unk38;
+    if (unk44 > 0xffffdfffu)
+        unk44 = 0;
+}
+
+// From src/Network/0x00A419C0_CNetLayerWindow_StartSendTimer.cpp
+// FUNCTION: 0x00A419C0
+void CNetLayerWindow::StartSendTimer()
+{
+    unk54 = 1;
+    DWORD t = FUN_0041E870();
+    unk50 = t + unk40;
+    if (unk50 > 0xffffdfffu)
+        unk50 = 0;
+}
+
+// From src/Network/0x00A419F0_CNetLayerWindow_StartSlotTimer.cpp
+// FUNCTION: 0x00A419F0
+void CNetLayerWindow::StartSlotTimer(unsigned int slot)
+{
+    if (slot < unk92C) {
+        b84[slot] = 1;
+        bc4[slot] = FUN_0041E870() + unk34;
+        if (bc4[slot] > 0xffffdfffu)
+            bc4[slot] = 0;
+    }
+}
+
+// From src/Network/0x00A41A70_CNetLayerWindow_ShrinkWindow.cpp
+// FUNCTION: 0x00A41A70
+void CNetLayerWindow::ShrinkWindow()
+{
+    unsigned int size = unk92C;
+    if (size <= 4) {
+        if (unk93C == 1) {
+            unk93C = 0;
+        }
+        if (unk92C <= 4) {
+            return;
+        }
+    }
+    if (unk93C == 1) {
+        unsigned int start = unk1C;
+        unsigned int cur = start;
+        unsigned int count = 0;
+        while (cur != unk20) {
+            cur++;
+            count++;
+            if (cur > 0xffff) {
+                cur = 0;
+            }
+        }
+        if (count <= (size >> 1)) {
+            unsigned int i = unk1C;
+            if (i != unk20) {
+                do {
+                    unsigned int idx = i % unk92C;
+                    if (idx >= (unk92C >> 1)) {
+                        a64[idx - (unk92C >> 1)] = a64[idx];
+                        b84[idx - (unk92C >> 1)] = b84[idx];
+                        bc4[idx - (unk92C >> 1)] = bc4[idx];
+                        a64[idx] = 0;
+                        b84[idx] = 0;
+                        bc4[idx] = 0;
+                    }
+                    i++;
+                    if (i > 0xffff) {
+                        i = 0;
+                    }
+                } while (i != unk20);
+            }
+            unk92C = unk92C >> 1;
+            unk93C = 0;
+        }
+    }
+}
+
+// From src/Network/0x00A41B70_CNetLayerWindow_GrowWindow.cpp
+// FUNCTION: 0x00A41B70
+void CNetLayerWindow::GrowWindow()
+{
+    if (unk92C < 0x10)
+        unk92C = unk92C * 2;
+}
+
+// From src/Network/0x00A41B90_CNetLayerWindow_Reset.cpp
+// FUNCTION: 0x00A41B90
+void CNetLayerWindow::Reset(void* netLayer)
+{
+    layer = (CNetLayer*)netLayer;
+    unk8 = 0;
+    unk18 = 100;
+    unkC = DAT_00B588B4;
+    unk10 = DAT_00B58DF4;
+    unk14 = DAT_00B58DF4;
+    unk20 = 0;
+    unk28 = 0x10;
+    unk1C = 0;
+    unk2C = 0;
+    unk24 = 0;
+    unk30 = 1;
+    unk34 = 0xdac;
+    unk38 = 0x7d0;
+    unk40 = 0x1f4;
+    unk3C = 0xea60;
+    unk940 = 0;
+    unk944 = 0;
+    for (int i = 0; i < 16; ++i) {
+        a64[i] = 0;
+        b84[i] = 0;
+        bc4[i] = 0;
+        d104[i] = 0;
+        e124[i] = 0;
+    }
+    unk924 = 0;
+    unk928 = 0;
+    unk4C = 0;
+    StartSendTimer();
+    StartAckTimer();
+    StartIdleTimer();
+    unk934 = 0;
+    unk938 = 0;
+    unk93C = 0;
+    unk92C = 0x10;
+    unk930 = 0x10;
+    unk0 = 1;
+}
+
+// From src/Network/0x00A42060_CNetLayerWindow_CNetLayerWindow.cpp
+// FUNCTION: 0x00A42060
+CNetLayerWindow::CNetLayerWindow()
+    : primaryQueue(0), secondaryQueue(0), unk184(0), unk194(0)
+{
+    deflStream = 0;
+    inflStream = 0;
+    unk0 = 1;
+    Reset(0);
+}
+
+// From src/Network/0x00A42110_CNetLayerWindow_ReleaseAllFrames.cpp
+// FUNCTION: 0x00A42110
+void CNetLayerWindow::ReleaseAllFrames()
+{
+    while (unk184.ids.size() != 0) {
+        unsigned short id = unk184.PopFront();
+        layer->bufferPool->ChangeRefCount(id, -1, 1);
+    }
+    while (unk194.ids.size() != 0) {
+        unsigned short id = unk194.PopFront();
+        layer->bufferPool->ChangeRefCount(id, -1, 1);
+    }
+    while (primaryQueue.ids.size() != 0) {
+        unsigned short id = primaryQueue.PopFront();
+        layer->bufferPool->ChangeRefCount(id, -1, 1);
+    }
+    while (secondaryQueue.ids.size() != 0) {
+        unsigned short id = secondaryQueue.PopFront();
+        layer->bufferPool->ChangeRefCount(id, -1, 1);
+    }
+    unsigned short* puVar4 = a64;
+    unsigned int* piVar2 = b84;
+    int iVar3 = 0x10;
+    do {
+        if (piVar2[0x28] == 1) {
+            layer->bufferPool->ChangeRefCount(puVar4[0x50], -1, 1);
+        }
+        if (*piVar2 == 1) {
+            layer->bufferPool->ChangeRefCount(*puVar4, -1, 1);
+        }
+        piVar2 = piVar2 + 1;
+        puVar4 = puVar4 + 1;
+        iVar3 = iVar3 - 1;
+    } while (iVar3 != 0);
+    if (deflStream != 0) {
+        deflateEnd(deflStream);
+        Free(deflStream);
+        deflStream = 0;
+    }
+    if (inflStream != 0) {
+        inflateEnd(inflStream);
+        Free(inflStream);
+        inflStream = 0;
+    }
+    Reset(layer);
+}
+
+// From src/Network/0x00A422B0_CNetLayerWindow_SendPendingFrames.cpp
+// FUNCTION: 0x00A422B0
+void CNetLayerWindow::SendPendingFrames()
+{
+    if (unk2C < unk92C && unk93C == 0) {
+        if (unk20 % unk92C == 0 && secondaryQueue.ids.size() != 0) {
+            unsigned short id = secondaryQueue.PopFront();
+            SendQueuedFrame(id);
+        }
+        while (primaryQueue.ids.size() != 0 && unk2C < unk92C && unk93C == 0) {
+            unsigned short id = primaryQueue.PopFront();
+            SendQueuedFrame(id);
+        }
+        while (secondaryQueue.ids.size() != 0 && unk2C < unk92C && unk93C == 0) {
+            unsigned short id = secondaryQueue.PopFront();
+            SendQueuedFrame(id);
+        }
+    }
+}
+
+// From src/Network/0x00A428F0_CNetLayerWindow_CNetLayerWindow.cpp
+// FUNCTION: 0x00A428F0
+CNetLayerWindow::~CNetLayerWindow()
+{
+    ReleaseAllFrames();
+    unk0 = 0;
+}
+
+// From src/Network/0x00A42A50_CNetLayerWindow_QueueFramePrimary.cpp
+// FUNCTION: 0x00A42A50
+int CNetLayerWindow::QueueFramePrimary(unsigned short frameBufferId)
+{
+    if (primaryQueue.ids.size() == 0 && unk2C < unk92C && unk93C == 0) {
+        SendQueuedFrame(frameBufferId);
+        return 1;
+    }
+    primaryQueue.ids.push_back(frameBufferId);
+    SendPendingFrames();
+    return 1;
+}
+
+// From src/Network/0x00A42AB0_CNetLayerWindow_QueueFrameSecondary.cpp
+// FUNCTION: 0x00A42AB0
+int CNetLayerWindow::QueueFrameSecondary(unsigned short frameBufferId)
+{
+    if (secondaryQueue.ids.size() == 0 && primaryQueue.ids.size() == 0 &&
+        unk2C < unk92C && unk93C == 0) {
+        SendQueuedFrame(frameBufferId);
+    }
+    secondaryQueue.ids.push_back(frameBufferId);
+    SendPendingFrames();
+    return 1;
+}

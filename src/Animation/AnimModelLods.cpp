@@ -1,0 +1,280 @@
+#include "AnimModelLods.h"
+#include "AnimModelLod.h"  // verified class header (tools/adopt.py)
+#include "Resources.h"
+#include <string.h>
+#include "Physics/ISimulatable.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "LodManager.h"
+
+__forceinline bool IsFlag1(const AnimModelLod* lod) { return ((lod->flags >> 1) & 1) != 0; }
+
+__forceinline bool IsFlag2(const AnimModelLod* lod) { return ((lod->flags >> 2) & 1) != 0; }
+
+namespace std {
+template<> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
+}
+
+extern ECBase::ECString g_emptyString;
+
+struct Core {
+    template<class T> void VectorClear(char c);
+};
+
+extern Eclipse::IGraphicsInternal* g_graphics;
+
+
+// From src/Animation/0x00A67920_AnimModelLods_DeleteAllLodSlots.cpp
+// FUNCTION: 0x00A67920
+void AnimModelLods::DeleteAllLodSlots()
+{
+    AnimModelLod** p = lodSlots;
+    unsigned int i = 4;
+    do {
+        AnimModelLod* m = *p;
+        if (m != 0) {
+            m->~AnimModelLod();
+            ::operator delete(m);
+        }
+        *p = 0;
+        p = p + 1;
+        i = i - 1;
+    } while (i != 0);
+}
+
+// From src/Animation/0x00A67960_AnimModelLods_ReleaseCurrentLod.cpp
+// FUNCTION: 0x00A67960
+void AnimModelLods::ReleaseCurrentLod()
+{
+    AnimModelLod** p = lodSlots;
+    for (int i = 0; i < 4; ++i, ++p) {
+        if (*p != 0) {
+            bool active = (((*p)->flags >> 1) & 1) != 0;
+            if (active) {
+                AnimModelLod* cur = *p;
+                bool keep = (((cur->flags) >> 2) & 1) != 0;
+                if (!keep) {
+                    if (*p != 0) {
+                        cur->~AnimModelLod();
+                        ::operator delete(cur);
+                    }
+                    *p = 0;
+                } else {
+                    *(volatile unsigned int*)&cur->flags ^= 2;
+                }
+                return;
+            }
+        }
+    }
+}
+
+// From src/Animation/0x00A679C0_AnimModelLods_ReleasePendingLod.cpp
+// FUNCTION: 0x00A679C0
+void AnimModelLods::ReleasePendingLod(unsigned int level)
+{
+    AnimModelLod* m = lodSlots[level];
+    if (m != 0) {
+        bool a = ((m->flags >> 2) & 1) != 0;
+        if (a) {
+            bool b = ((m->flags >> 1) & 1) != 0;
+            if (!b) {
+                m->~AnimModelLod();
+                ::operator delete(m);
+                lodSlots[level] = 0;
+                return;
+            }
+            *(volatile unsigned int*)&m->flags ^= 4;
+        }
+    }
+}
+
+// From src/Animation/0x00A67A20_AnimModelLods_ReleaseCurrentLodsInMask.cpp
+// FUNCTION: 0x00A67A20
+void AnimModelLods::ReleaseCurrentLodsInMask(unsigned int levelMask)
+{
+    AnimModelLod** p = lodSlots;
+    for (int i = 0; i < 4; ++i) {
+        if ((levelMask & (1u << i)) != 0 && *p != 0 && IsFlag1(*p)) {
+            goto found;
+        }
+        ++p;
+    }
+    return;
+found:
+    if (!IsFlag2(*p)) {
+        AnimModelLod* m = *p;
+        if (m != 0) {
+            m->~AnimModelLod();
+            ::operator delete(m);
+        }
+        *p = 0;
+    } else {
+        (*p)->flags ^= 2;
+    }
+}
+
+// From src/Animation/0x00A67A90_AnimModelLods_HasAnyLodSlot.cpp
+// FUNCTION: 0x00A67A90
+bool AnimModelLods::HasAnyLodSlot()
+{
+    unsigned int i = 0;
+    AnimModelLod** p = lodSlots;
+    do {
+        if (*p != 0) {
+            return true;
+        }
+        i = i + 1;
+        p = p + 1;
+    } while (i < 4);
+    return false;
+}
+
+// From src/Animation/0x00A67AB0_AnimModelLods_GetOwnerLodLevel.cpp
+// FUNCTION: 0x00A67AB0
+int AnimModelLods::GetOwnerLodLevel()
+{
+    int result = 3;
+    int lod = owner->ownerLodLevel;
+    if (lod != -1) {
+        result = lod;
+    }
+    return result;
+}
+
+// From src/Animation/0x00A67BE0_AnimModelLods_ModelFileForLevel.cpp
+// FUNCTION: 0x00A67BE0
+int AnimModelLods::ModelFileForLevel(ECBase::ECString* name, unsigned int level, ECBase::ECString* out)
+{
+    int result = -1;
+    ECBase::ECDynArray<ECBase::ECString>* list = 0;
+    if (level <= 3) {
+        list = &owner->lodModelNames[level];
+    }
+    if (name->size() != 0 && !(list != 0 && list->Contains(*name))) {
+        int* row = (int*)LodManager::LevelOrderRow(level);
+        for (int id = 0; id < 4; id++) {
+            ECBase::ECString::Format(out, L"%ls_%d.mmh", name->c_str(), row[id]);
+            if (ECResMan::Manager()->HasResource(*out)) {
+                result = row[id];
+                break;
+            }
+        }
+        if (result == -1) {
+            ECBase::ECString::Format(out, L"%ls.mmh", name->c_str());
+            if (!ECResMan::Manager()->HasResource(*out)) {
+                ECBase::ECString::Format(out, L"%ls_0.mmh", name->c_str());
+            }
+            result = 0;
+        }
+        out->resize(out->size() - 4);
+    } else {
+        *out = g_emptyString;
+    }
+    return result;
+}
+
+// From src/Animation/0x00A68100_AnimModelLods_CollectModelFilesForLevel.cpp
+// FUNCTION: 0x00A68100
+void AnimModelLods::CollectModelFilesForLevel(ECBase::ECDynArray<ECBase::ECString>* names, unsigned int level, ECBase::ECDynArray<ECBase::ECString>* files, ECBase::ECDynArray<unsigned int>* hashes)
+{
+    files->Clear(false);
+    ((Core*)hashes)->VectorClear<unsigned int>(0);
+    ECBase::ECString local;
+    for (unsigned int i = 0; i < names->size(); ++i) {
+        const ECBase::ECString* p;
+        if (names->RawFirstRef() == 0 || i >= (unsigned int)(names->RawLastRef() - names->RawFirstRef())) {
+            p = &ECBase::ECDynArray<ECBase::ECString>::s_default;
+        } else {
+            p = &(*(ECBase::ECString* volatile*)&names->RawFirstRef())[i];
+        }
+        unsigned int h = ModelFileForLevel((ECBase::ECString*)p, level, &local);
+        if (local.size() > 0) {
+            files->push_back(local);
+            hashes->push_back(h);
+        }
+    }
+}
+
+// From src/Animation/0x00A68220_AnimModelLods_AnimModelLods.cpp
+// FUNCTION: 0x00A68220
+AnimModelLods::AnimModelLods(AnimBase* o) : owner(o), currentModel(0), pendingModel(0)
+{
+    ownerLodLevel = -1;
+    memset(lodSlots, 0, sizeof(lodSlots));
+}
+
+// From src/Animation/0x00A68320_AnimModelLods_AnimModelLods.cpp
+// FUNCTION: 0x00A68320
+AnimModelLods::~AnimModelLods()
+{
+    Reset();
+}
+
+// From src/Animation/0x00A68400_AnimModelLods_CollectModelFiles.cpp
+// FUNCTION: 0x00A68400
+void AnimModelLods::CollectModelFiles(ECBase::ECDynArray<ECBase::ECString>* modelNames)
+{
+    unsigned int level = 0;
+    ECBase::ECDynArray<ECBase::ECString>* outFileNames = lodNames;
+    do {
+        CollectModelFilesForLevel(modelNames, level, outFileNames, (ECBase::ECDynArray<unsigned int>*)(outFileNames + 4));
+        level = level + 1;
+        outFileNames = outFileNames + 1;
+    } while (level <= 3);
+}
+
+// From src/Animation/0x00A68640_AnimModelLods_RequestLodLikeCurrent.cpp
+// FUNCTION: 0x00A68640
+void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)
+{
+    if (lod != -1) {
+        int a = (int)currentModel->slot02();
+        int iVar1 = currentModel->AsSimulatable() != 0 ? currentModel->AsSimulatable()->GetColumnCount() : 0;
+        int b = currentModel->slot15();
+        int c = -1;
+        if (currentModel->AsSimulatable() != 0) {
+            Physics::ISimulatable* p = currentModel->AsSimulatable();
+            c = p->vf20();
+        }
+        RequestLodModel(lod, reason, a, b, c, iVar1);
+    }
+}
+
+// From src/Animation/0x00A68C60_AnimModelLods_LoadModels.cpp
+// FUNCTION: 0x00A68C60
+bool AnimModelLods::LoadModels(void* modelNames, const ECBase::ECString& name, int b, int c, int d, int async, void* readyModel)
+{
+    bool result = false;
+    ReleaseCurrentLod();
+    CollectModelFiles((ECBase::ECDynArray<ECBase::ECString>*)modelNames);
+    int level = GetOwnerLodLevel();
+    ECBase::ECDynArray<ECBase::ECString>* r = &lodNames[level];
+    if (r->RawFirstRef() != 0 && (r->RawLastRef() - r->RawFirstRef()) != 0) {
+        if (readyModel == 0) {
+            if ((char)async != 0) {
+                RequestLodModel(level, 0, (int)&name, b, c, d);
+                result = true;
+            } else {
+                pendingModel = (Graphics::IBaseObject*)g_graphics->CreateModelNodeFromNames(r, (void*)&name, (void*)b, (void*)c, (void*)d);
+                AnimBase* o = owner;
+                result = ActivatePendingModel(0, o->ownerLodLevel);
+            }
+        } else {
+            AnimBase* o = owner;
+            pendingModel = (Graphics::IBaseObject*)readyModel;
+            int lvl = o->ownerLodLevel;
+            result = ActivatePendingModel(0, lvl);
+        }
+    }
+    return result;
+}
+
+// From src/Animation/0x00A68D50_AnimModelLods_LoadCrustModel.cpp
+// FUNCTION: 0x00A68D50
+bool AnimModelLods::LoadCrustModel(int a, int b, int c, int d, int e, void* crustTarget)
+{
+    ReleaseCurrentLod();
+    pendingModel = (Graphics::IBaseObject*)g_graphics->CreateModelNodeFromFile((void*)a, (void*)b, crustTarget, c, d, e);
+    ActivatePendingModel(0, owner->ownerLodLevel);
+    return true;
+}

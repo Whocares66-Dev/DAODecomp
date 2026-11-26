@@ -1,9 +1,17 @@
+#include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
-#include "../../include/Math/VectorUA4f.h"
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+
+namespace Math {
+class UnitWVector : public VectorUA4f {
+public:
+    UnitWVector(const void* src) throw() : VectorUA4f(src) {}
+    ~UnitWVector() throw() {}
+};
+}
 
 
-
-// From src/Core/0x004621A0_Math_VectorUA4f_VectorUA4f.cpp
+// From src/Core/VectorUA4f.cpp
 // FUNCTION: 0x004621A0
 Math::VectorUA4f::VectorUA4f(const VectorUA4f& o)
 {
@@ -120,4 +128,26 @@ Math::VectorUA4f::VectorUA4f()
     w = 0.0f;
 }
 
+// From src/Core/0x004CC020_Math_Vector4f_UnitW.cpp
+// FUNCTION: 0x004CC020
+const Math::VectorUA4f* __cdecl Math::VectorUA4f::UnitW() {
+    static const float s_components[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    static UnitWVector s_vector(s_components);
+    return &s_vector;
+}
 
+// From src/Core/0x004CC060_Math_Vector4f_Vector4f.cpp
+// FUNCTION: 0x004CC060
+#include "Math/VectorUA4f.h"
+Math::VectorUA4f::VectorUA4f(bool unitW) {
+    float* p;
+    if (unitW) {
+        p = (float*)UnitW();
+    } else {
+        p = (float*)Zero();
+    }
+    x = p[0];
+    y = p[1];
+    z = p[2];
+    w = p[3];
+}

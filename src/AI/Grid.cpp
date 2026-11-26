@@ -1,0 +1,328 @@
+#include "Pathfinding/Grid.h"
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
+#include <stdlib.h>
+#include <xmmintrin.h>
+#include "Math/Vector4f.h"
+#include "Pathfinding/MapAbstraction.h"  // verified class header (tools/adopt.py)
+
+extern float DAT_00C4C0D0;
+
+struct ECMemory {
+};
+
+void operator delete(void* p);
+
+
+// From src/AI/0x00A455A0_Pathfinding_Grid_CanStepOnto.cpp
+// FUNCTION: 0x00A455A0
+bool Pathfinding::Grid::CanStepOnto(unsigned row, unsigned column)
+{
+    unsigned char kind = CellKind(row, column);
+    return kind < 8;
+}
+
+// From src/AI/0x00A49010_Pathfinding_Grid_GetLightSubset.cpp
+// FUNCTION: 0x00A49010
+int Pathfinding::Grid::GetLightSubset(int row, int column)
+{
+    int iVar4 = row >> lightSubsetShift;
+    int result = -1;
+    int iVar5 = column >> lightSubsetShift;
+    if (iVar4 < lightSubsetRows && iVar5 < lightSubsetColumns && iVar4 >= 0 && iVar5 >= 0) {
+        int idx = lightSubsetColumns * iVar4 + iVar5;
+        if (lightSubsets8 != 0) {
+            unsigned char b = lightSubsets8[idx];
+            if (b != 0xff) return b;
+        } else if (lightSubsets16 != 0) {
+            unsigned short v = lightSubsets16[idx];
+            if (v != 0xff) result = v;
+        }
+    }
+    return result;
+}
+
+// From src/AI/0x00A49070_Pathfinding_Grid_CellKind.cpp
+// FUNCTION: 0x00A49070
+unsigned char Pathfinding::Grid::CellKind(int row, int column)
+{
+    unsigned char result = 9;
+    if (this->cells != 0) {
+        if (row < this->rows && column < this->columns && row >= 0 && column >= 0) {
+            result = this->cells[column + this->columns * row] & 0xf;
+        }
+    }
+    return result;
+}
+
+// From src/AI/0x00A490B0_Pathfinding_Grid_AddPlaceableCounter.cpp
+// FUNCTION: 0x00A490B0
+void Pathfinding::Grid::AddPlaceableCounter(int row, int column)
+{
+    if (this->cells != 0) {
+        if (row < this->rows && column < this->columns && row >= 0 && column >= 0) {
+            int idx = this->columns * row + column;
+            int bVar2 = (this->cells[idx] >> 4) & 3;
+            if (bVar2 < 3) {
+                bVar2 = bVar2 + 1;
+            }
+            this->cells[idx] = this->cells[idx] ^ ((unsigned char)(bVar2 << 4) ^ this->cells[idx]) & 0x30;
+        }
+    }
+}
+
+// From src/AI/0x00A49110_Pathfinding_Grid_RemovePlaceableCounter.cpp
+// FUNCTION: 0x00A49110
+void Pathfinding::Grid::RemovePlaceableCounter(int row, int column)
+{
+    if (this->cells != 0) {
+        if (row < this->rows && column < this->columns && row >= 0 && column >= 0) {
+            int idx = this->columns * row + column;
+            int count = (this->cells[idx] >> 4) & 3;
+            if (count > 0) count = count - 1;
+            this->cells[idx] = this->cells[idx] ^ ((unsigned char)(count << 4) ^ this->cells[idx]) & 0x30;
+        }
+    }
+}
+
+// From src/AI/0x00A49160_Pathfinding_Grid_CellCounter.cpp
+// FUNCTION: 0x00A49160
+int Pathfinding::Grid::CellCounter(int row, int column)
+{
+    int result = 0;
+    if (this->cells != 0 && row < this->rows && column < this->columns && row >= 0 && column >= 0) {
+        result = (this->cells[this->columns * row + column] >> 4) & 3;
+    }
+    return result;
+}
+
+// From src/AI/0x00A491A0_Pathfinding_Grid_AddRingCounter.cpp
+// FUNCTION: 0x00A491A0
+void Pathfinding::Grid::AddRingCounter(int row, int column)
+{
+    if (this->cells != 0) {
+        if (row < this->rows && column < this->columns && row >= 0 && column >= 0) {
+            int idx = this->columns * row + column;
+            unsigned int level = this->cells[idx] >> 6;
+            if ((int)level < 3) {
+                level = level + 1;
+            }
+            this->cells[idx] = (unsigned char)((this->cells[idx] & 0x3f) | (level << 6));
+        }
+    }
+}
+
+// From src/AI/0x00A491F0_Pathfinding_Grid_RemoveRingCounter.cpp
+// FUNCTION: 0x00A491F0
+void Pathfinding::Grid::RemoveRingCounter(int row, int column)
+{
+    if (cells != 0 && row < rows && column < columns && row >= 0 && column >= 0) {
+        int idx = columns * row + column;
+        int v = cells[idx] >> 6;
+        if (v > 0) {
+            v = v - 1;
+        }
+        cells[idx] = (unsigned char)((cells[idx] & 0x3f) | (v << 6));
+    }
+}
+
+// From src/AI/0x00A49240_Pathfinding_Grid_CellRingCounter.cpp
+// FUNCTION: 0x00A49240
+int Pathfinding::Grid::CellRingCounter(int row, int col)
+{
+    unsigned char* data = cells;
+    int result = 0;
+    if (data != 0 && row < rows && col < columns && row >= 0 && col >= 0) {
+        row = columns * row + col;
+        _ReadWriteBarrier();
+        unsigned char value = data[row];
+        result = (value & 0xc0) > 0x40 ? 1 : value >> 6;
+    }
+    return result;
+}
+
+// From src/AI/0x00A49290_Pathfinding_Grid_CellSoundData.cpp
+// FUNCTION: 0x00A49290
+unsigned char Pathfinding::Grid::CellSoundData(int row, int column)
+{
+    unsigned char result = 0;
+    if (this->soundData != 0) {
+        if (row < this->rows && column < this->columns && row >= 0 && column >= 0) {
+            result = this->soundData[column + this->columns * row];
+        }
+    }
+    return result;
+}
+
+// From src/AI/0x00A492D0_Pathfinding_Grid_CellHeight.cpp
+// FUNCTION: 0x00A492D0
+float Pathfinding::Grid::CellHeight(int row, int column)
+{
+    float result = 0.0f;
+    if (heights != 0 && row < rows) {
+        if (column < columns && row >= 0 && column >= 0) {
+            result = (float)(int)heights[columns * row + column] * 0.0625;
+        }
+    }
+    return result;
+}
+
+// From src/AI/0x00A49320_Pathfinding_Grid_CellHeightDifference.cpp
+// FUNCTION: 0x00A49320
+float Pathfinding::Grid::CellHeightDifference(int row1, int column1, int row2, int column2)
+{
+    float result = DAT_00C4C0D0;
+    if (heights != 0 && row1 < rows && column1 < columns && row1 >= 0 && column1 >= 0 &&
+        row2 < rows && column2 < columns && row2 >= 0 && column2 >= 0) {
+        int diff = (int)heights[columns * row1 + column1] - (int)heights[columns * row2 + column2];
+        int absDiff = abs(diff);
+        result = (float)(absDiff * 0.0625);
+    }
+    return result;
+}
+
+// From src/AI/0x00A49410_Pathfinding_Grid_RowOfPoint.cpp
+// FUNCTION: 0x00A49410
+int Pathfinding::Grid::RowOfPoint(float* point)
+{
+    int row = (int)(((point[1] - cellPadding) - originY) / cellSize + 0.5);
+    return row < 0 ? 0 : row;
+}
+
+// From src/AI/0x00A49440_Pathfinding_Grid_ColumnOfPoint.cpp
+// FUNCTION: 0x00A49440
+int Pathfinding::Grid::ColumnOfPoint(float* point)
+{
+    int col = (int)(((*point - cellPadding) - originX) / cellSize + 0.5);
+    return col < 0 ? 0 : col;
+}
+
+// From src/AI/0x00A49550_Pathfinding_Grid_SetCellKind.cpp
+// FUNCTION: 0x00A49550
+void Pathfinding::Grid::SetCellKind(int row, int column, unsigned char kind)
+{
+    if (row < this->rows) {
+        if (column < this->columns && row >= 0 && column >= 0) {
+            int index = this->columns * row + column;
+            unsigned char* cell = this->cells + index;
+            *cell = *cell ^ ((unsigned char)(this->cells[index] ^ kind) & 0xf);
+        }
+    }
+}
+
+// From src/AI/0x00A49590_Pathfinding_Grid_HasOpenCellInBox.cpp
+// FUNCTION: 0x00A49590
+bool Pathfinding::Grid::HasOpenCellInBox(Math::Vector4f* boxMin, Math::Vector4f* boxMax, float margin, float heightTolerance)
+{
+    Math::Vector4f lo; lo.v = boxMin->v;
+    lo.x = lo.x - margin;
+    lo.y = lo.y - margin;
+    Math::Vector4f hi; hi.v = boxMax->v;
+    hi.x = hi.x + margin;
+    hi.y = hi.y + margin;
+
+    int row = RowOfPoint(&lo.x);
+    int maxRow = rows;
+    int row0 = row < (maxRow - 1) ? row : (maxRow - 1);
+    row0 = row0 < 0 ? 0 : (row < (maxRow - 1) ? row : (maxRow - 1));
+    --maxRow;
+    int col = ColumnOfPoint(&lo.x);
+    int columnLimit = columns;
+    // Preserve the column limit across the two upper-point lookups.
+    volatile int maxCol = columnLimit - 1;
+    int col0 = col < (columnLimit - 1) ? col : (columnLimit - 1);
+    col0 = col0 < 0 ? 0 : (col < (columnLimit - 1) ? col : (columnLimit - 1));
+    int rowHi = RowOfPoint(&hi.x);
+    int row1 = rowHi < maxRow ? rowHi : maxRow;
+    row1 = row1 < 0 ? 0 : (rowHi < maxRow ? rowHi : maxRow);
+    int colHi = ColumnOfPoint(&hi.x);
+    int columnCap = maxCol;
+    int col1 = (colHi < columnCap ? colHi : columnCap) < 0 ? 0 : (colHi < columnCap ? colHi : columnCap);
+
+    if (row0 <= row1 && col0 <= col1) {
+        do {
+            int c = col0;
+            do {
+                unsigned char kind = CellKind(row0, c);
+                if (kind < 8) {
+                    float h = CellHeight(row0, c);
+                    if (boxMax->z > h - 1.0 && boxMin->z <= h + heightTolerance) {
+                        return true;
+                    }
+                }
+                ++c;
+            } while (c <= col1);
+            ++row0;
+        } while (row0 <= row1);
+    }
+    return false;
+}
+
+// From src/AI/0x00A497C0_Pathfinding_Grid_SetAbstraction.cpp
+// FUNCTION: 0x00A497C0
+void Pathfinding::Grid::SetAbstraction(void* mapAbstraction)
+{
+    MapAbstraction* old = this->abstraction;
+    if (old != 0) {
+        old->Free();
+        ::operator delete(old);
+        this->abstraction = 0;
+    }
+    this->abstraction = (MapAbstraction*)mapAbstraction;
+}
+
+// From src/AI/0x00A49800_Pathfinding_Grid_Grid.cpp
+// FUNCTION: 0x00A49800
+Pathfinding::Grid::~Grid()
+{
+    if (ownsArrays) {
+        if (soundData) {
+            ::operator delete(soundData);
+            soundData = 0;
+        }
+        if (lightSubsets8) {
+            ::operator delete(lightSubsets8);
+            lightSubsets8 = 0;
+        }
+        if (lightSubsets16) {
+            ::operator delete(lightSubsets16);
+            lightSubsets16 = 0;
+        }
+        if (heights) {
+            ::operator delete(heights);
+            heights = 0;
+        }
+        if (cells) {
+            ::operator delete(cells);
+            cells = 0;
+        }
+    }
+    MapAbstraction* p = abstraction;
+    if (p) {
+        p->Free();
+        ::operator delete(p);
+        abstraction = 0;
+    }
+}
+
+// From src/AI/0x00A49BF0_Pathfinding_Grid_CanStepCoarse.cpp
+// FUNCTION: 0x00A49BF0
+int Pathfinding::Grid::CanStepCoarse(int row1, int column1, int row2, int column2)
+{
+    if (CellKind(row1, column1) < 9) {
+        if (CellKind(row2, column2) < 9) {
+            if (CellHeightDifference(row1, column1, row2, column2) <= 0.5f) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// From src/AI/0x00A49C50_Pathfinding_Grid_IsWalkableCell.cpp
+// FUNCTION: 0x00A49C50
+bool Pathfinding::Grid::IsWalkableCell(int row, int column)
+{
+    unsigned char kind = CellKind(row, column);
+    return kind < 9;
+}
