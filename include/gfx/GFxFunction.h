@@ -134,6 +134,7 @@ class GASFunctionRefBase
     bool IsInternal () const { return (Flags & FuncRef_Internal); }
     void SetInternal (bool internal = false);
 
+    void Invoke(const GASFnCall& fn, const char* pmethodName = 0) const;
     void operator() (const GASFnCall& fn) const;
     bool operator== (const GASFunctionRefBase& f) const;
     bool operator== (const GASFunctionRefBase* f) const;

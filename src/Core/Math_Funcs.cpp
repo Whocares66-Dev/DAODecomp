@@ -1168,19 +1168,16 @@ float __cdecl Math::FastSqrt(float x)
     return result;
 }
 
-// From src/Core/0x005CBC90_Math_SineEase.cpp
-namespace Math
-{
-float __stdcall SineEase(void* from, void* to, float t);
-}
+#include "Math/SineFade.h"
 
+// From src/Core/0x005CBC90_Math_SineEase.cpp
 // FUNCTION: 0x005CBC90
-float __stdcall Math::SineEase(void* from, void* to, float t)
+float Math::SineEase::operator()(const float& from, const float& to, float t)
 {
     float x = (float)(t * 3.1415927410125732 - 1.5707963705062866);
     float s = (float)sin(x);
     float h = (float)((s + 1.0) * 0.5);
-    return (*(float*)to - *(float*)from) * h + *(float*)from;
+    return (to - from) * h + from;
 }
 
 // From src/Core/0x0063BF60_Math_Lerp.cpp

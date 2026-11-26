@@ -226,6 +226,7 @@ class GASValue
     void SetAsCharacter(GFxASCharacter* pchar);
     void SetAsObjectInterface(GASObjectInterface* pobj);
     void SetAsFunction(const GASFunctionRefBase& func);
+    void SetAsResolveHandler(const GASFunctionRefBase& func);
     void SetUnset() { DropRefs(); T.Type = UNSET; }
 
     bool IsEqual (GASEnvironment* penv, const GASValue& v) const;

@@ -22,8 +22,8 @@ class GFxFontGlyphPacker
         UInt GlyphIndex;
         UInt GlyphReuse;
         UInt TextureIdx;
-        GRect<int> PixBounds;
-        GPoint<int> PixOrigin;
+        GRectF PixBounds;
+        GPointF PixOrigin;
     };
 
     struct GlyphGeometryKey

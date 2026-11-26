@@ -1,7 +1,8 @@
 #pragma once
 #include "ILodRecycler.h"
+#include "LodBand.h"
 #include <stddef.h>
-class LodEntry; class LodOwner;
+class LodOwner;
 
 class LodManager : public ILodRecycler {
 public:
@@ -28,8 +29,8 @@ public:
     char pad_0028[0x1];  // +0x28 nothing proves a field here
     bool skipDistanceScale;  // +0x29
     char pad_002A[0x32];  // +0x2A nothing proves a field here
-    float bandData[45];  // +0x5C structs.csv
-    char pad_0110[0x4C];  // +0x110 nothing proves a field here
+    LodBand bands[4];  // +0x5C..+0x14C
+    char pad_014C[0x10];  // +0x14C
     char updatePending;  // +0x15C
     char pad_015D[3];  // +0x15D nothing proves a field here
     int field160;  // +0x160 (the constructor 0x00618CC0 stores a dword here; extent 0x164)
@@ -37,5 +38,5 @@ public:
 typedef char LodManager_off_origin[offsetof(LodManager, origin) == 0x10 ? 1 : -1];
 typedef char LodManager_off_bandPassTimer[offsetof(LodManager, bandPassTimer) == 0x24 ? 1 : -1];
 typedef char LodManager_off_skipDistanceScale[offsetof(LodManager, skipDistanceScale) == 0x29 ? 1 : -1];
-typedef char LodManager_off_bandData[offsetof(LodManager, bandData) == 0x5C ? 1 : -1];
+typedef char LodManager_off_bands[offsetof(LodManager, bands) == 0x5C ? 1 : -1];
 typedef char LodManager_off_updatePending[offsetof(LodManager, updatePending) == 0x15C ? 1 : -1];
