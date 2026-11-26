@@ -19,6 +19,7 @@
 #include "Math/VectorUA4f.h"
 #include "Math/Float4.h"
 namespace Graphics { class MaterialObjectInstance; }
+class CSpeedWind;
 
 namespace GraphicsStructures {
 class SpeedTreeInstance; struct LeafLod; class BillboardLibrary;
@@ -75,6 +76,8 @@ public:
     void FillVertexBuffer(void* dest, int kind);  // 0x005359F0
     void CreateLeafMeshLodMeshes(void* buffer, unsigned int baseOffset);  // 0x00535A80
     void BuildIndexBuffers(void* vertexBuffers, unsigned int baseVertex, unsigned int kind);  // 0x00536E80
+    void EnsureSptExtension(ECBase::ECString* wstr);  // 0x0052BFA0
+    bool LoadTree(const ECBase::ECString& name, CSpeedWind* speedWind, float width, float height);  // 0x00531B80
 
     char pad_0004[0xF4];  // +0x4: no witness for these bytes (CSpeedTreeRT subobject region before +0xF8)
     void* library;  // +0xF8: 0x005355F7 mov [esi+0xF8],eax: the SpeedTreeLibrary

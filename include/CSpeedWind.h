@@ -4,6 +4,7 @@
 
 class CSpeedWind {
 public:
+    int GetNumWindMatrices();
 
     int unk0;  // +0x0
 };

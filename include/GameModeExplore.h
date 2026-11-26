@@ -3,7 +3,9 @@
 // GameModeExplore: a GameMode (sizeof 0x700). Drafted by tools/gen_headers.py from the matched files.
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
+#include "World/RaycastHit.h"
 #include "AIMaster.h"
 #include "GameMode.h"
 #include <string>
@@ -266,31 +268,29 @@ public:
     void SelectTarget(int param_1);  // 0x0070D030
     void AutoLevelUpParty();  // 0x0070D760
 
-    char pad_0084[0xC];  // +0x84 nothing proves a field here
-    int unk90;  // +0x90
+    int unk84;  // +0x84
+    float unk88;  // +0x88
+    __declspec(align(16)) int unk90;  // +0x90
     int unk94;  // +0x94
-    char pad_0098[0x4];  // +0x98 nothing proves a field here
+    int unk98;  // +0x98
     ObjectId cursorLookTarget;  // +0x9C structs.csv
-    Math::Vector4f lastMoveDestination;  // +0xA0 structs.csv
+    Vector3f lastMoveDestination;  // +0xA0 structs.csv
     int cursorLookDelay;  // +0xB0 structs.csv
-    int unkB4;  // +0xB4
-    int unkB8;  // +0xB8
+    float unkB4;  // +0xB4
+    float unkB8;  // +0xB8
     ObjectId controlledAttackTarget;  // +0xBC structs.csv
     float unkC0;  // +0xC0
     unsigned char unkC4;  // +0xC4
-    char pad_00C5[0x3];  // +0xC5 nothing proves a field here
     float unkC8;  // +0xC8
     ObjectId cursorObject;  // +0xCC structs.csv
     world::Hit* cursorHit;  // +0xD0 structs.csv
     bool groundWalkable;  // +0xD4
-    char pad_00D5[0xB];  // +0xD5 nothing proves a field here
-    char hits[1536];  // +0xE0, type world::Hit[32] has no real header yet: bytes
+    World::RaycastHit hits[32];  // +0xE0
     int hitCount;  // +0x6E0 structs.csv
     float pickTimer;  // +0x6E4
     ObjectId lastPickedObject;  // +0x6E8 structs.csv
     int unk6EC;  // +0x6EC
     ObjectId highlightedObject;  // +0x6F0 structs.csv
-    char pad_06F4[0xC];  // +0x6F4 to the end, nothing proves a field
 
     // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
     // registrations in the sources use the library-named HandleMessage_<Message> members.

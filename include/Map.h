@@ -34,6 +34,8 @@ public:
         typename Tree::const_iterator it;
         bool valid;
         __forceinline Iterator() : valid(false) {}
+        struct UninitTag {};
+        __forceinline explicit Iterator(UninitTag) {}
     };
     Iterator TryFind(const K& key);                      // 0x004F2F00
     Iterator Find(const K& key);                         // 0x004FF0E0 (the same body as TryFind)
@@ -47,6 +49,17 @@ public:
     // keeps the hook id in a register and reuses the key temporary's slot only when it is (the frame is 4 bytes larger,
     // or the id stays on the stack, when FindValue is only declared).
     V& FindValue(const K& key);
+    __forceinline Iterator Begin() const {
+        bool nonempty = entries.size() != 0;
+        Iterator first((typename Iterator::UninitTag()));
+        if (nonempty) {
+            first.it = entries.begin();
+            first.valid = true;
+        } else {
+            first.valid = false;
+        }
+        return first;
+    }
     __forceinline void Begin(Iterator& i) const {
         if (entries.size() != 0) {
             i.it = entries.begin();

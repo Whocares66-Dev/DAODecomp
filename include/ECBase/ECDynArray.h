@@ -100,6 +100,7 @@ public:
     void Clear(bool release);
     void Resize(unsigned int count);
     void RemoveAt(unsigned int index);  // 0x00A478E0 (<Vector3>)
+    void VectorEraseAt(unsigned int index);  // 0x00847E80
     // 0x00A479A0 (<Vector3>; 0x00617B30 for <std::pair<unsigned int,float>>): out of line, erases `count` elements from
     // index (clamped to the end) when the start is set and the index is below the size
     void RemoveRange(unsigned int index, unsigned int count);

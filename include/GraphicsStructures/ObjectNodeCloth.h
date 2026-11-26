@@ -41,6 +41,7 @@ public:
     // virtual IRenderable* GetOwnerRenderable();  // override slot 33 of the table at +384, 0x0053D9A0 (not declared: secondary table)
     // virtual ~ObjectNodeCloth();  // override slot 34 of the table at +384, 0x00564920 (not declared: secondary table)
     bool BuildVertexDeclaration(void* vertexElements);  // 0x00563E20
+    static void __stdcall CollectVertexRanges(void* elements, int* outOffset, void* ranges);  // 0x005651F0
     bool CreateDrawBatch(MeshBuffers* meshData);  // 0x005650E0
     bool CreateMaterialInstance(void* materialName);  // 0x00563740
     bool CreateRenderBuffers(MeshBuffers* meshData);  // 0x00563D60

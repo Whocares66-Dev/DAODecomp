@@ -2791,6 +2791,7 @@ class StringTokenizer
     StringTokenizer& operator=(const StringTokenizer&) { return *this; }
 };
 
+// FUNCTION: 0x00930DB0
 static bool GAS_IsRelativePathToken(GASStringContext* scArg, const GASString& athComponentArg)
 {
 

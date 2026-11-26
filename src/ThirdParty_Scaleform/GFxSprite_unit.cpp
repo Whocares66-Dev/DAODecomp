@@ -2341,6 +2341,7 @@ void GFxSprite::SetVisible(bool visibleArg)
     SetDirtyFlag();
 }
 
+// FUNCTION: 0x009655F0
 static GFxSprite* GFx_SpriteGetTarget(const GASFnCall& fnArg)
 {
     GFxSprite* spriteVar = NULL;
@@ -2357,6 +2358,7 @@ static GFxSprite* GFx_SpriteGetTarget(const GASFnCall& fnArg)
     return spriteVar;
 }
 
+// FUNCTION: 0x00965630
 static GFxASCharacter* GFx_CharacterGetTarget(const GASFnCall& fnArg)
 {
     GFxASCharacter* spriteVar = NULL;
@@ -2443,6 +2445,7 @@ static void GFx_SpriteGotoAndStop(const GASFnCall& fnArg)
     spriteVar->SetPlayState(GFxMovie::Stopped);
 }
 
+// FUNCTION: 0x009666F0
 static void GFx_SpriteNextFrame(const GASFnCall& fnArg)
 {
     GFxSprite* spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -2455,6 +2458,7 @@ static void GFx_SpriteNextFrame(const GASFnCall& fnArg)
     spriteVar->SetPlayState(GFxMovie::Stopped);
 }
 
+// FUNCTION: 0x009656B0
 static void GFx_SpritePrevFrame(const GASFnCall& fnArg)
 {
     GFxSprite* spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -2908,6 +2912,7 @@ void GFxSprite::SpriteSwapDepths(const GASFnCall& fnArg)
     }
 }
 
+// FUNCTION: 0x00966900
 static void GFx_SpriteGetNextHighestDepth(const GASFnCall& fnArg)
 {
     GFxSprite* spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -3464,6 +3469,7 @@ static void GFx_SpriteMoveTo(const GASFnCall& fnArg)
     }
 }
 
+// FUNCTION: 0x00966C80
 static void GFx_SpriteLineTo(const GASFnCall& fnArg)
 {
     GFxSprite* spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -3499,6 +3505,7 @@ void GASMovieClipObject::commonInit ()
     HasButtonHandlers = 0;
 }
 
+// FUNCTION: 0x00965B10
 static bool IsButtonEventName(GASStringContext* scArg, const GASString& nameArg)
 {
     return ((scArg->GetBuiltin(GASBuiltin_onPress) == nameArg) ||

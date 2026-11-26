@@ -3,6 +3,8 @@
 class CreatureProperty;
 class CreatureProperties : public ECBase::ECDynArray<CreatureProperty*> {
 public:
+    CreatureProperties();  // 0x00796AD0
+    ~CreatureProperties();  // 0x00796A50
     CreatureProperty** GetProperty(unsigned int index);
     float GetTotal(unsigned int id);
     float GetBase(unsigned int id);      // 0x006436B0

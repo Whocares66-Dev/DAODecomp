@@ -9,6 +9,7 @@
 #include <vector>
 #include "TlkString.h"
 #include "CreatureProperties.h"
+#include "StringMap.h"
 
 namespace Gff4 { class Template; class BlockRef; class RootedFile; }
 class AbilityList;
@@ -20,6 +21,7 @@ class CCCreatureStats : public SmartData::SmartObject {
 public:
     virtual ~CCCreatureStats();  // slot 4, 0x0071DDC0
     virtual int LoadFromTemplate(CResGFF* gff, unsigned int* structure, unsigned int flags);  // new slot 5, matched, 0x0071F520
+    CCCreatureStats(CCCreature* c);  // 0x0071E940
     // matched methods not in the vtable listing above (exact signatures)
     void AddAbility(unsigned int ability, int unused, unsigned int itemId);  // 0x0071EAC0
     void AddModifier(unsigned int id, float value, int a3);  // 0x0071B2D0
@@ -105,11 +107,8 @@ public:
     // ECBase::ECDynArray<unsigned int>::VectorContains 0x008663A0 is called on +0xF8 (GuiFSCommand::IsModalAbilityActive
     // 0x00716346, CCCreatureStats::HasActiveModalAbility 0x0066DD60)
     ECBase::ECDynArray<unsigned int> activeModalAbilities;  // +0xF8
-    unsigned char animationTrees[0x48];  // +0x108 (a StringMap<?>, type not declared yet)
-    ECBase::ECDynArray<unsigned int> talents;  // +0x150
-    ECBase::ECDynArray<unsigned int> spells;  // +0x160
-    ECBase::ECDynArray<unsigned int> skills;  // +0x170
-    ECBase::ECDynArray<unsigned int> itemAbilities;  // +0x180
+    StringMap<int> animationTrees;  // +0x108
+    ECBase::ECDynArray<unsigned int> talents[4];  // +0x150 (talents, spells, skills, itemAbilities)
     CreatureProperties properties;  // +0x190
     CreatureAbilities* creatureAbilities;  // +0x1B4
     int appliedStyleCondition;  // +0x1B8
@@ -129,9 +128,6 @@ typedef char CCCreatureStats_cooldowns_at_0xF4[offsetof(CCCreatureStats, cooldow
 typedef char CCCreatureStats_activeModalAbilities_at_0xF8[offsetof(CCCreatureStats, activeModalAbilities) == 0xF8 ? 1 : -1];
 typedef char CCCreatureStats_animationTrees_at_0x108[offsetof(CCCreatureStats, animationTrees) == 0x108 ? 1 : -1];
 typedef char CCCreatureStats_talents_at_0x150[offsetof(CCCreatureStats, talents) == 0x150 ? 1 : -1];
-typedef char CCCreatureStats_spells_at_0x160[offsetof(CCCreatureStats, spells) == 0x160 ? 1 : -1];
-typedef char CCCreatureStats_skills_at_0x170[offsetof(CCCreatureStats, skills) == 0x170 ? 1 : -1];
-typedef char CCCreatureStats_itemAbilities_at_0x180[offsetof(CCCreatureStats, itemAbilities) == 0x180 ? 1 : -1];
 typedef char CCCreatureStats_properties_at_0x190[offsetof(CCCreatureStats, properties) == 0x190 ? 1 : -1];
 typedef char CCCreatureStats_creatureAbilities_at_0x1B4[offsetof(CCCreatureStats, creatureAbilities) == 0x1B4 ? 1 : -1];
 typedef char CCCreatureStats_appliedStyleCondition_at_0x1B8[offsetof(CCCreatureStats, appliedStyleCondition) == 0x1B8 ? 1 : -1];

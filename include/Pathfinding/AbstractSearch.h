@@ -16,6 +16,7 @@ public:
     void HeapPop();
     void HeapPush(const Quad& node);
     void HeapPush(void* node);
+    void HeapSiftUp(unsigned short index);
     void HeapUpdate(void* node);
     void Clear();
     int NodeState(Quad* node);
@@ -28,6 +29,10 @@ public:
         unsigned int id;           // +0x08
         unsigned int parent;       // +0x0C
         unsigned short heapIndex;  // +0x10
+    };
+    struct IsWorse {
+        IsWorse() {}
+        bool operator()(const Node& a, const Node& b) const;
     };
     std::vector<unsigned> heap;                    // +0x00
     // +0x10: the constructor builds it (0x00A53065 lea esi,[edi+0x10]; call 0x00A52620, the hash map's constructor)

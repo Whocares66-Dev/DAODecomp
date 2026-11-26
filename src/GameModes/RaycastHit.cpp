@@ -4,9 +4,9 @@
 // FUNCTION: 0x0070B4F0
 World::RaycastHit& World::RaycastHit::operator=(const RaycastHit& src)
 {
-    unk0 = src.unk0;
-    unk4 = src.unk4;
-    unk8 = src.unk8;
+    unk0.x = src.unk0.x;
+    unk0.y = src.unk0.y;
+    unk0.z = src.unk0.z;
     unk10 = src.unk10;
     unk14 = src.unk14;
     unk18 = src.unk18;

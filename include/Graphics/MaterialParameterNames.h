@@ -1,5 +1,7 @@
 #pragma once
 
+namespace ECBase { class ECString; }
+
 namespace Graphics {
 
 // The process-wide name <-> id table of material parameters (a singleton). Only the members its users call are
@@ -10,6 +12,7 @@ class MaterialParameterNames {
 public:
     static MaterialParameterNames* Get();
     unsigned int GetOrAddId(void* name);   // an ECString*
+    unsigned int GetOrAddId(const ECBase::ECString& name);  // 0x00506D40
     unsigned int FindId(void* name);       // 0x005067A0: the id of a name already registered
     void* GetName(unsigned int id);        // the name, an ECString*
 };

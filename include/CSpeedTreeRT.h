@@ -58,4 +58,7 @@ public:
     void GetBoundingBox(float*);
     int GetNumCollisionObjects();
     void GetCollisionObject(int, int*, float*, float*, float*);
+    bool LoadTree(void* data, int size);
+    static const char* GetCurrentError();
+    static void SetNumWindMatrices(int n);
 };

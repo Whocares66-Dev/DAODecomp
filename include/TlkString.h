@@ -4,6 +4,9 @@
 #include "LocString.h"
 #include "SmartData/Attribute.h"
 class TlkString : public LocString {
+public:
+    __forceinline TlkString() : LocString() {}
+    __forceinline TlkString(unsigned int id) : LocString(id) {}
 };
 typedef char TlkString_size_0x28[sizeof(TlkString) == 0x28 ? 1 : -1];
 

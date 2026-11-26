@@ -420,7 +420,8 @@ public:
     void ReserveAreaSlot(Math::Vector4f* position, const Vector3& orientation);  // 0x006A0CE0 (UpdatePartyAreaSlot 0x006AE780 passes the slot position and a local zero Vector3)
     void ResetPooledCreature();  // 0x006AB900
     void ResetRootMotion();  // 0x006A2150
-    void ReattachAreasOfEffect(Math::Vector4f* position, int count);  // 0x006B3070
+    int ReattachAreasOfEffect(const Math::Vector4f* position, unsigned int areaId);  // 0x006B3070
+    unsigned char UpdateTriggerSet(ECBase::ECDynArray<unsigned int>* ids);  // 0x006AE100
     void ResetStealthCheckCountdown(int otherId, bool force);  // 0x006A3690
     void ResetTwitchCountdown(int initial);  // 0x006A59D0
     void ResumeLookAt();  // 0x006A0040

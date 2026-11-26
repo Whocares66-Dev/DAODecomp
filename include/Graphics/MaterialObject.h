@@ -34,6 +34,7 @@ public:
     void ClearParameters();                                     // 0x00501A50
     int GetResourceContext();                                   // 0x004FE900
     ECBase::ECDynArray<MaterialTextureDeclaration>* GetDeclaredTextures();  // 0x004FE910
+    void AddTextureRequest(const ECBase::ECString& name, const ECBase::ECString& resource_name);  // 0x00500DF0
     void SetOverride(const ECBase::ECString& name);             // 0x004FE930
     void SetSemantic(void* semantic);                           // 0x004FE940
     unsigned int GetSemantic();                                 // 0x0042F940 (the folded getter of +0x74; MaterialObjectInstance::SetMaterialObject 0x004F4A41)

@@ -14,5 +14,6 @@ struct __declspec(align(16)) Vector3f {
     float x, y, z;
     // From a Vector3: ObjectNode's constructor builds its 16-aligned unk120/unk130 from Vector3::Zero()'s static.
     __forceinline Vector3f(const Vector3& v) : x(v.x), y(v.y), z(v.z) {}
+    __forceinline Vector3f(const Vector3f& o) { x = o.x; y = o.y; z = o.z; }
     __forceinline Vector3f() { x = 0.0f; y = 0.0f; z = 0.0f; }  // 0x00451950 out of line
 };

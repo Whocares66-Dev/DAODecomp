@@ -52,6 +52,9 @@ public:
     TemplateView* GetTemplateViewRef(TemplateView* out, unsigned int index);                   // 0x004D9F10
     bool FieldLess(void* a, void* b);                                                          // 0x004DAB30
     bool WriteBlock(Block* block, unsigned int offset, unsigned char* dest, unsigned int capacity); // 0x004DADD0
+    bool GetTypeLayout(File* file, TypeWord typeWord, unsigned int count, unsigned int offset, unsigned int* outSize,
+                       unsigned int* outPadded, unsigned int* outAlign);                       // 0x004DA8E0
+    bool AssignBlockOffsets(Block* block, unsigned int* outStart, unsigned int* outEnd);       // 0x004DAF10
     bool GetTypeLayoutFwd(TypeWord typeWord, unsigned int count, unsigned int offset, unsigned int* outSize,
                           unsigned int* outPadded, unsigned int* outAlign);                    // 0x004DB0B0
     Block* NewBlockFwd(TypeWord typeWord, unsigned int count, void* data);                     // 0x004DB0E0
