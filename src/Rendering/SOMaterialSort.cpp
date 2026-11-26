@@ -54,10 +54,8 @@ struct SOMaterialSortNodes {
 };
 }
 
-namespace std {
-template<class T, class D, class P>
-void _Sort(T first, T last, D count, P pred);
-}
+#include <algorithm>
+template<> void std::_Sort<void**, int, Renderer::SOMaterialSortLess>(void** first, void** last, int count, Renderer::SOMaterialSortLess pred);
 
 // From src/Rendering/0x0046F4F0_Renderer_SOMaterialSort_SOMaterialSort.cpp
 // FUNCTION: 0x0046F4F0

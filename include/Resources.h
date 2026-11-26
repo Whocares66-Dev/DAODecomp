@@ -64,7 +64,7 @@ public:
     static Resources Find(void* name, unsigned int mode);
     static ECBase::ECString __stdcall BuildModulePath(const ECBase::ECString&, unsigned char);
     static void LoadCoreRimFiles();
-    static bool AreCoreRimFilesLoaded();
+    bool AreCoreRimFilesLoaded();
     static unsigned s_coreRimCount;
     static int s_coreRimTags[4];
     static const wchar_t* s_coreRimNames[4];

@@ -1,9 +1,5 @@
 #include "../../include/D3DDriver/D3DSaveSurfaceTask.h"
-
-// ECString already supplies this unit's string type; FileAccess's string overloads are unused.
-#define std FileAccessLibrary
 #include "ECFileAccess/FileAccess.h"
-#undef std
 
 extern const DWORD DAT_00AF0448;
 

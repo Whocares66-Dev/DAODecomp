@@ -24,7 +24,7 @@ void* PooledList::GetNodeValue(void* node) {
 
 // From src/Core/0x00A37E60_PooledList_StepForward.cpp
 // FUNCTION: 0x00A37E60
-void* __stdcall PooledList::StepForward(void** iterator) {
+void* PooledList::StepForward(void** iterator) {
     void* node = *iterator;
     if (node == 0) {
         return 0;
@@ -40,7 +40,7 @@ void* __stdcall PooledList::StepForward(void** iterator) {
 
 // From src/Core/0x00A37E80_PooledList_StepBack.cpp
 // FUNCTION: 0x00A37E80
-void* __stdcall PooledList::StepBack(void** iterator) {
+void* PooledList::StepBack(void** iterator) {
     if (*iterator != 0) {
         if (**(int**)iterator == 0) {
             *iterator = 0;

@@ -15,22 +15,23 @@ __declspec(noinline) void Floaty::Init(bool announce, void* obj, unsigned int id
     ClearUnk40();
 }
 
-namespace std {
-template<class T> class vector {
-    public:
-        void push_back(T value);
-    };
-}
+#include <vector>
+#include "ECBase/ECString.h"
 
-extern std::vector<void*> g_floatyBatchUpdateMessageIDs;
+template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
+template<> void std::vector<int>::push_back(const int& value);
+template<> void std::vector<float>::push_back(const float& value);
+template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString& value);
 
-extern std::vector<std::wstring*> g_floatyBatchUpdateMessageStrings;
+extern std::vector<unsigned int> g_floatyBatchUpdateMessageIDs;
 
-extern std::vector<void*> g_floatyBatchUpdateMessageStyles;
+extern std::vector<ECBase::ECString> g_floatyBatchUpdateMessageStrings;
 
-extern std::vector<void*> g_floatyBatchUpdateMessageColours;
+extern std::vector<int> g_floatyBatchUpdateMessageStyles;
 
-extern std::vector<float*> g_floatyBatchUpdateMessageDurations;
+extern std::vector<unsigned int> g_floatyBatchUpdateMessageColours;
+
+extern std::vector<float> g_floatyBatchUpdateMessageDurations;
 
 typedef float (__thiscall *SlotFn)(void*, int);
 
@@ -92,10 +93,10 @@ void MessageFloaty::SetMessage(std::wstring* text, int style, unsigned int colou
     }
     this->duration = (float)(duration + 2.0);
 done:
-    g_floatyBatchUpdateMessageIDs.push_back(&this->messageId);
-    g_floatyBatchUpdateMessageStrings.push_back(text);
-    g_floatyBatchUpdateMessageStyles.push_back(&style);
-    g_floatyBatchUpdateMessageColours.push_back(&colour);
-    g_floatyBatchUpdateMessageDurations.push_back(&duration);
+    g_floatyBatchUpdateMessageIDs.push_back(this->messageId);
+    g_floatyBatchUpdateMessageStrings.push_back(*reinterpret_cast<const ECBase::ECString*>(text));
+    g_floatyBatchUpdateMessageStyles.push_back(style);
+    g_floatyBatchUpdateMessageColours.push_back(colour);
+    g_floatyBatchUpdateMessageDurations.push_back(duration);
 }
 

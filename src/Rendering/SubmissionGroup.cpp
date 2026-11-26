@@ -155,14 +155,12 @@ void Renderer::SubmissionGroup::AddExclusion(ExclusionDirective* directive)
     }
 }
 
-namespace std {
-    template<> inline void vector<void*>::_Tidy() throw() {
-        if (_Myfirst != 0) {
-            _Destroy(_Myfirst, _Mylast);
-            this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-        }
-        _Myfirst = 0, _Mylast = 0, _Myend = 0;
+template<> inline void std::vector<void*>::_Tidy() throw() {
+    if (_Myfirst != 0) {
+        _Destroy(_Myfirst, _Mylast);
+        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
     }
+    _Myfirst = 0, _Mylast = 0, _Myend = 0;
 }
 
 // FUNCTION: 0x0046EC10

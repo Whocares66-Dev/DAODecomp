@@ -115,11 +115,9 @@ int __cdecl Math::IsWithinTolerance(float a, float b, float tol)
     return 0;
 }
 
+#include "dao_x87.h"
+
 // From src/Core/0x004EDF40_Math_SineEaseLookup.cpp
-__forceinline int FloatToInt(float f)
-{
-    __asm cvttss2si eax, f
-}
 
 namespace Math {
 float __cdecl SineEaseLookup(float t);
@@ -258,7 +256,7 @@ float __cdecl Math::SineEaseLookup(float t)
         1.0f,
     };
     t = (float)(t * 1000.0);
-    unsigned int i = FloatToInt(t);
+    unsigned int i = DAO_FloatToInt(t);
     if (i > 1000) {
         i &= ((int)i < 0) - 1;
         if ((int)i > 1000) i = 1000;

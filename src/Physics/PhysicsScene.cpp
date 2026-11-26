@@ -37,10 +37,8 @@ void __cdecl DestroyShapeUserRecord(NxShape* shape);
 // call sites across the exe) while its body is visible to the optimizer, as the original unit's <utility> gave it:
 // FetchResults matches only so (declared without a body it is 449 bytes, inlined 451). inline for the COMDAT, noinline
 // for the call; why the original did not inline this in-class member is open (dev/2026-11-24-open-shims.md).
-namespace std {
-template<> inline __declspec(noinline) pair<set<Physics::PhysicsActor*>::const_iterator, bool>::pair() : first(), second()
+template<> inline __declspec(noinline) std::pair<std::set<Physics::PhysicsActor*>::const_iterator, bool>::pair() : first(), second()
 {
-}
 }
 
 // The CRT registers the filter's destructor at startup. Its vptr is already present in the data image before any

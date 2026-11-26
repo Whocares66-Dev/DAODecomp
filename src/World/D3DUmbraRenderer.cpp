@@ -9,22 +9,14 @@ extern IDirect3DVertexShader9* g_umbraSavedVertexShader;
 extern IDirect3DPixelShader9* g_umbraSavedPixelShader;
 struct QIter { QueryHead* cont; QNode* ptr; };
 
-namespace std {
-template<> void vector<unsigned int>::_Tidy() throw();
-}
-
-namespace std {
-template<> vector<unsigned int>::iterator vector<unsigned int>::insert(iterator, const unsigned int&);
-}
-
-namespace std {
-template<> __forceinline void vector<unsigned int>::push_back(const unsigned int& key)
+template<> void std::vector<unsigned int>::_Tidy() throw();
+template<> std::vector<unsigned int>::iterator std::vector<unsigned int>::insert(iterator, const unsigned int&);
+template<> __forceinline void std::vector<unsigned int>::push_back(const unsigned int& key)
 {
     if (size() < capacity())
         _Mylast = _Ufill(_Mylast, 1, key);
     else
         insert(end(), key);
-}
 }
 
 

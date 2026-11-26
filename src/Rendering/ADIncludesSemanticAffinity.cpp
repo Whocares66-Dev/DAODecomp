@@ -3,9 +3,6 @@
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 #include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-}
-
 namespace Graphics {
 class MaterialObjectInstance {
 public:

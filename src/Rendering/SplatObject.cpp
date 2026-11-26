@@ -1,21 +1,15 @@
 #include "../../include/GraphicsStructures/SplatObject.h"
 #include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
 
+#include <vector>
+
 namespace Renderer {
 struct VertexStream { unsigned int index,unk4,unk8,unkC; };
 }
 
-namespace std {
-template<class T> class vector;
-}
-
-namespace std {
-template<> class vector<void*> { public: void _Tidy() throw(); };
-}
-
-namespace std {
-template<class T> class vector { public: vector(unsigned int); void push_back(const T&); void _Tidy() throw(); ~vector() { ((vector<void*>*)this)->_Tidy(); } int pad[4]; };
-}
+template<> std::vector<Renderer::VertexStream>::vector(size_type);
+template<> void std::vector<Renderer::VertexStream>::push_back(const Renderer::VertexStream&);
+template<> __declspec(nothrow) void std::vector<Renderer::VertexStream>::_Tidy();
 
 namespace Graphics {
 

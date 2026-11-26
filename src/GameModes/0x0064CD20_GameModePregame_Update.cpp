@@ -48,10 +48,7 @@ void GameModePregame::Update(float dt)
     ProcessGUIRequest();
     PregameMember* m = &member8C;
     if (!m->GetByte_0xC()) {
-        EclipseGame::Get();
-        // Preserve the original unused this-register setup for this static call.
-        __asm mov ecx, eax
-        if (Resources::AreCoreRimFilesLoaded()) {
+        if (reinterpret_cast<Resources*>(EclipseGame::Get())->AreCoreRimFilesLoaded()) {
             m->Slot21(1);
         }
     }

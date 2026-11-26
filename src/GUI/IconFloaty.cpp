@@ -1,22 +1,15 @@
 #include "../../include/IconFloaty.h"
+#include "ECBase/ECString.h"
+#include <vector>
 
 __declspec(noinline) Floaty::Floaty() {}
 
-namespace std {
-template<class T> struct vector {
-    void push_back(const T& value);
-};
-}
+template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
+template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString& value);
 
-namespace std {
-template<> struct vector<void*> {
-    void push_back(void* value);
-};
-}
+extern std::vector<unsigned int> g_floatyBatchUpdateIconIDs;
 
-extern std::vector<void*> g_floatyBatchUpdateIconIDs;
-
-extern std::vector<std::wstring> g_floatyBatchUpdateIconNames;
+extern std::vector<ECBase::ECString> g_floatyBatchUpdateIconNames;
 
 // From src/GUI/0x00764610_IconFloaty_IconFloaty.cpp
 // FUNCTION: 0x00764610
@@ -45,7 +38,6 @@ void IconFloaty::Init(bool announce, void* obj, unsigned int id)
 // FUNCTION: 0x007651F0
 void IconFloaty::SetIcon(const std::wstring* name)
 {
-    g_floatyBatchUpdateIconIDs.push_back(&this->unk14);
-    g_floatyBatchUpdateIconNames.push_back(*name);
+    g_floatyBatchUpdateIconIDs.push_back(this->unk14);
+    g_floatyBatchUpdateIconNames.push_back(*reinterpret_cast<const ECBase::ECString*>(name));
 }
-

@@ -1,9 +1,6 @@
 #include "../../include/GraphicsStructures/ConstructCrustObjectTask.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-// Preserve the opaque string declarations in the consolidated task header.
-#define wstring vc8_wstring
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
-#undef wstring
 
 namespace Multithreading {
 

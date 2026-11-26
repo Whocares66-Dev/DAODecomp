@@ -1,10 +1,7 @@
 #include "../../include/Renderer/SQObjectVector.h"
+#include <algorithm>
 
-namespace std {
-template<class T, class D, class P> void _Sort(T first, T last, D ideal, P pred);
-}
-
-void __cdecl _invalid_parameter_noinfo();
+template<> void std::_Sort<Graphics::IRenderableNode**, int, Renderer::CameraDistanceLess>(Graphics::IRenderableNode** first, Graphics::IRenderableNode** last, int ideal, Renderer::CameraDistanceLess pred);
 
 // From src/Rendering/0x00472010_Renderer_SQObjectVector_SortNearestFirst.cpp
 // FUNCTION: 0x00472010

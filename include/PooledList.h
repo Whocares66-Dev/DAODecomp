@@ -10,8 +10,8 @@ public:
     void Clear();
     ~PooledList();
     void* GetNodeValue(void* node);
-    static void* __stdcall StepForward(void** iterator);
-    static void* __stdcall StepBack(void** iterator);
+    void* StepForward(void** iterator);
+    void* StepBack(void** iterator);
     static PooledListNodePool s_nodePool;
     void* RemoveNode(void* node);
     void* PopFront();

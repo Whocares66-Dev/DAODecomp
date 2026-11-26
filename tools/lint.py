@@ -36,6 +36,12 @@ FORBIDDEN_PATTERNS = [
     ("Hardcoded exe address deref", re.compile(r"\*\s*\([^)]*\*\s*\)\s*0x00[4-9A-Fa-f][0-9A-Fa-f]{5}\b")),
 ]
 
+RAW_ASM_RX = re.compile(r"\b__asm\b")
+RAW_ASM_ALLOWLIST = {
+    "include/dao_x87.h",
+    "src/Core/CpuFeatures.cpp",
+}
+
 
 def iter_code_files():
     for base in (ROOT / "include", ROOT / "src"):
@@ -63,6 +69,12 @@ def run_lint(strict=False):
             if m:
                 line_no = text.count("\n", 0, m.start()) + 1
                 hard_errors.append(f"{rel}:{line_no}: {label}: {m.group(0)}")
+
+        if rel not in RAW_ASM_ALLOWLIST:
+            m = RAW_ASM_RX.search(text)
+            if m:
+                line_no = text.count("\n", 0, m.start()) + 1
+                hard_errors.append(f"{rel}:{line_no}: Raw inline __asm: {m.group(0)}")
 
         if p.suffix.lower() == ".cpp":
             total_cpp += 1

@@ -1,8 +1,5 @@
 #include "../../include/Renderer/ISubmissionOperation.h"
-
-namespace std {
-class wstring;
-}
+#include <string>
 
 namespace Renderer {
 class SODistanceSort : public ISubmissionOperation {

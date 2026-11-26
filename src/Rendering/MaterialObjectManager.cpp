@@ -1,9 +1,7 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/MaterialObjectBuilderXML2.h"
-#define std ResourceStd
 #include "Resources.h"
-#undef std
 
 typedef Graphics::MaterialObjectManager::Handle Handle;
 typedef WStringMap<Handle> MaterialMap;

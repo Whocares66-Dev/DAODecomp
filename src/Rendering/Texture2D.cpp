@@ -12,15 +12,7 @@ namespace ECMemory {
 
 __declspec(noinline) Graphics::LockedRect::LockedRect() { pitch = 0; bits = 0; }
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    char buf[16];
-    int unk10[3];
-};
-}
+#include "ECBase/ECString.h"
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
@@ -105,7 +97,7 @@ bool Graphics::Texture2D::ReadRect(int *rect, void *buffer, int level, int unuse
     }
     int pixel = self->GetBytesPerPixel();
     int count = (rect[2] - rect[0] + 1) * pixel;
-    std::wstring text;
+    ECBase::ECString text;
     for (int y = rect[1]; y <= rect[3]; ++y) {
         char* src = (char*)bits + lr.pitch * y + rect[0] * pixel;
         char* dest = (char*)dst + (y - rect[1]) * count;

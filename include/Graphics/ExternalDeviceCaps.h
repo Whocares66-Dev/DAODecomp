@@ -10,7 +10,7 @@ class ExternalDeviceCaps : public IExternalDeviceCaps {
 public:
     virtual ~ExternalDeviceCaps() {}
     virtual int GetTechnique() { return unk24; }
-    virtual void vf08() { __asm lea eax, [ecx+4] }
+    virtual void* vf08() { return &multisampleTypes; }
     virtual int* GetValuePointer() { return reinterpret_cast<int*>(&displayModes); }
     int vf04() { return GetTechnique(); }
     void* vf0C() { return &displayModes; }
