@@ -1,66 +1,29 @@
-#include <new>
-#include "SelectScreenshotMessage.h"
 #include "Messages/Private/MessageHandler.h"
-#define GUICommunityFeatures GUICommunityFeaturesCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICommunityFeatures
-
+#include "GUI/GUICommunityFeatures.h"
+#include "SelectScreenshotMessage.h"
 #include "MessageRegistry.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace GUI {
-class GUIScene {
-public:
-    static Messages::ClassInfo* GetClassInfo();
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, SelectScreenshotMessage,
+    &GUI::GUICommunityFeatures::HandleMessage> Handler;
 
-class GUICommunityFeatures : public GUICommunityFeaturesCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_SelectScreenshotMessage(const SelectScreenshotMessage& message);
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            s_classInfo.parent = GUIScene::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
-    void RegisterHandler_SelectScreenshotMessage();
-};
-}
-
-typedef bool (GUI::GUICommunityFeatures::*ScreenshotCallback)(const SelectScreenshotMessage&);
-namespace Messages {
-namespace Private {
-template<>
-inline MemberFunctionMessageHandler<GUI::GUICommunityFeatures, SelectScreenshotMessage,
-    &GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage>::MemberFunctionMessageHandler()
+template<> inline Handler::MemberFunctionMessageHandler()
 {
-    ScreenshotCallback callback = &GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage;
-    reinterpret_cast<ScreenshotCallback&>(handlerFn) = callback;
-}
-}
+    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::SelectScreenshotMessage& message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage;
 }
 
 // FUNCTION: 0x006239C0
 void GUI::GUICommunityFeatures::RegisterHandler_SelectScreenshotMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GUICommunityFeatures,
-        SelectScreenshotMessage, &GUICommunityFeatures::HandleMessage_SelectScreenshotMessage> Handler;
-    Handler* h;
-    void* mem = ::operator new(sizeof(Handler));
-    if (mem) {
-        h = new (mem) Handler();
-    } else {
-        h = 0;
-    }
+    Handler* h = new Handler;
     if ((SelectScreenshotMessage::GetType::s_guard & 1) == 0) {
         SelectScreenshotMessage::GetType::s_guard |= 1;
         SelectScreenshotMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    GetClassInfo();
+    StaticClassInfo();
     reinterpret_cast<MessageRegistry*>(this)->Register(
         reinterpret_cast<unsigned int*>(&s_classInfo),
         reinterpret_cast<unsigned int*>(&SelectScreenshotMessage::s_classInfo),

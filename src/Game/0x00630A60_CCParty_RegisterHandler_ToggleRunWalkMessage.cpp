@@ -3,6 +3,7 @@
 #include "Messages/Private/MessageHandler.h"
 // Use the executable's name for the receiver overload instantiated here.
 #define HandleMessage HandleMessage_ToggleRunWalkMessage
+#include "CCParty.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef HandleMessage
 

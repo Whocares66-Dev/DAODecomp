@@ -68,6 +68,12 @@ public:
     std::wstring encounterArea;                 // +0xC8
     std::wstring encounterWaypoint;             // +0xE4
     bool transitionBegun;                        // +0x100
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).
+public:
+    bool HandleMessage(const ::WorldMapClosedMessage& message);
+    bool HandleMessage(const ::WorldMapPreTransitionMessage& message);
+    bool HandleMessage(const ::WorldMapSwapMapsMessage& message);
 };
 
 typedef char WorldMap_size_0x104[sizeof(WorldMap) == 0x104 ? 1 : -1];

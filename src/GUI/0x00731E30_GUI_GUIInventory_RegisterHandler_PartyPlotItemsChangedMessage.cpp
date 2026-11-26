@@ -5,9 +5,7 @@
 
 #include "MessageRegistry.h"
 
-#define GUIInventory GUIInventoryCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIInventory
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -15,14 +13,14 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace GUI {
 
 
-class GUIInventory : public GUIScene, public Messages::Observer, public GUIInventoryCallbacks {
+class GUIInventory : public GUIScene, public Messages::Observer {
 public:
     struct ClassNode {
         int unk0;
         void* parent;
     };
     static ClassNode s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
     bool HandleMessage_PartyPlotItemsChangedMessage(const PartyPlotItemsChangedMessage& message);
@@ -31,7 +29,7 @@ public:
 }
 
 unsigned PartyPlotItemsChangedMessage::GetType::s_guard;
-unsigned GUI::GUIInventory::GetClassInfo::s_guard;
+unsigned GUI::GUIInventory::StaticClassInfo::s_guard;
 
 namespace Messages {
 namespace Private {
@@ -56,9 +54,9 @@ void GUI::GUIInventory::RegisterHandler_PartyPlotItemsChangedMessage()
         PartyPlotItemsChangedMessage::GetType::s_guard = PartyPlotItemsChangedMessage::GetType::s_guard | 1;
         PartyPlotItemsChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUIInventory::GetClassInfo::s_guard & 1) == 0) {
-        GUIInventory::GetClassInfo::s_guard = GUIInventory::GetClassInfo::s_guard | 1;
-        GUIInventory::s_classInfo.parent = GUIScene::GetClassInfo();
+    if ((GUIInventory::StaticClassInfo::s_guard & 1) == 0) {
+        GUIInventory::StaticClassInfo::s_guard = GUIInventory::StaticClassInfo::s_guard | 1;
+        GUIInventory::s_classInfo.parent = static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned*>(&GUIInventory::s_classInfo), reinterpret_cast<unsigned*>(&PartyPlotItemsChangedMessage::s_classInfo), reinterpret_cast<unsigned>(h));
 }

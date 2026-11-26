@@ -3,11 +3,7 @@
 #include "Messages/Private/MessageHandler.h"
 #include "MessageRegistry.h"
 // Keep the receiver's inheritance while importing the callback-only declarations.
-#define GUICharGen GUICharGenCallbacks
-#define GUICharGenBase GUICharGenBaseCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICharGenBase
-#undef GUICharGen
 
 extern unsigned int DAT_00C1D264; // Messages::GameMessage::GetType::s_guard
 
@@ -17,12 +13,12 @@ namespace GUI {
 class GUICharGenBase : public GUIScene {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
 };
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
     void RegisterHandler_CharGenSaveInfoMessage();
     bool HandleMessage_CharGenSaveInfoMessage(const CharGenSaveInfoMessage& msg);
 };
@@ -58,11 +54,11 @@ void GUI::GUICharGen::RegisterHandler_CharGenSaveInfoMessage()
         }
         CharGenSaveInfoMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUICharGen::GetClassInfo::s_guard & 1) == 0) {
-        GUICharGen::GetClassInfo::s_guard |= 1;
-        if ((GUICharGenBase::GetClassInfo::s_guard & 1) == 0) {
-            GUICharGenBase::GetClassInfo::s_guard |= 1;
-            GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
+    if ((GUICharGen::StaticClassInfo::s_guard & 1) == 0) {
+        GUICharGen::StaticClassInfo::s_guard |= 1;
+        if ((GUICharGenBase::StaticClassInfo::s_guard & 1) == 0) {
+            GUICharGenBase::StaticClassInfo::s_guard |= 1;
+            GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
         }
         GUICharGen::s_classInfo.parent = &GUICharGenBase::s_classInfo;
     }

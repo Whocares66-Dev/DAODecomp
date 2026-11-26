@@ -3,6 +3,7 @@
 #include "MessageRegistry.h"
 #include "RefreshTacticsDataMessage.h"
 #include "Messages/Private/MessageHandler.h"
+#include "PartyTactics.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 namespace Messages {

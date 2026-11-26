@@ -2,9 +2,7 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/MessageReceiver.h"
 // Import the callback-only receiver separately from the scene declaration.
-#define GUICharGenBase GUICharGenBaseCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICharGenBase
 #include "MessageRegistry.h"
 
 #include "GUI/GUIScene.h"
@@ -12,7 +10,7 @@ namespace GUI {
 
 class GUICharGenBase : public GUIScene {
 public:
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
     static Messages::ClassInfo s_classInfo;
     bool HandleMessage_ResetMessage(const ResetMessage& message);
     void RegisterHandler_ResetMessage();
@@ -41,9 +39,9 @@ void GUI::GUICharGenBase::RegisterHandler_ResetMessage()
         }
         ResetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUICharGenBase::GetClassInfo::s_guard & 1) == 0) {
-        GUICharGenBase::GetClassInfo::s_guard = GUICharGenBase::GetClassInfo::s_guard | 1;
-        GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
+    if ((GUICharGenBase::StaticClassInfo::s_guard & 1) == 0) {
+        GUICharGenBase::StaticClassInfo::s_guard = GUICharGenBase::StaticClassInfo::s_guard | 1;
+        GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     MessageRegistry* reg = (MessageRegistry*)this;
     reg->Register(reinterpret_cast<unsigned int*>(&GUICharGenBase::s_classInfo),

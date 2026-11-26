@@ -35,6 +35,15 @@ class SelectPartyMemberIndexMessage;
 class PartyMemberApproval;
 class PartyPickerEntry;
 class SelectionIds;
+class ApplyPartyPickerChangesMessage;
+class HideAlertMessage;
+class HideUberAlertMessage;
+class SelectCharacterMessage;
+class SelectNextCharacterMessage;
+class SelectPreviousCharacterMessage;
+class ToggleFullPartySelectMessage;
+class ToggleHoldPartyMessage;
+class ToggleRunWalkMessage;
 class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPossessor {
     // bases at offsets: CGameObject +0x0, SmartData::SmartObject +0x18, ItemPossessor +0x70
 public:
@@ -210,6 +219,19 @@ public:
     unsigned char heroEquipmentChanged;  // +0x4AA
     unsigned char inventoryFullTelemetrySent;  // +0x4AB
     unsigned char unk4AC[0x4];
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).
+public:
+    bool HandleMessage(const ::ApplyPartyPickerChangesMessage& message);
+    bool HandleMessage(const ::HideAlertMessage& message);
+    bool HandleMessage(const ::HideUberAlertMessage& message);
+    bool HandleMessage(const ::SelectCharacterMessage& message);
+    bool HandleMessage(const ::SelectNextCharacterMessage& message);
+    bool HandleMessage(const ::SelectPartyMemberIndexMessage& message);
+    bool HandleMessage(const ::SelectPreviousCharacterMessage& message);
+    bool HandleMessage(const ::ToggleFullPartySelectMessage& message);
+    bool HandleMessage(const ::ToggleHoldPartyMessage& message);
+    bool HandleMessage(const ::ToggleRunWalkMessage& message);
 };
 
 typedef char CCParty_partyPickerGuiStatus_at_0x74[offsetof(CCParty, partyPickerGuiStatus) == 0x74 ? 1 : -1];

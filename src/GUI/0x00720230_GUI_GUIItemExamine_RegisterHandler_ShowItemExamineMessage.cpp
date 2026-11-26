@@ -2,9 +2,7 @@
 #include "Messages/Observer.h"
 #include "MessageRegistry.h"
 #include "ShowItemExamineMessage.h"
-#define GUIItemExamine GUIItemExamineCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIItemExamine
 #include "Messages/Private/MessageHandler.h"
 
 #include "GUI/GUIScene.h"
@@ -13,7 +11,7 @@ namespace GUI {
 class GUIItemExamine : public GUIScene, public Messages::Observer {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
     bool HandleMessage_ShowItemExamineMessage(const ShowItemExamineMessage& message);
     void RegisterHandler_ShowItemExamineMessage();
 };
@@ -45,9 +43,9 @@ void GUI::GUIItemExamine::RegisterHandler_ShowItemExamineMessage()
         ShowItemExamineMessage::GetType::s_guard |= 1;
         ShowItemExamineMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard |= 1;
-        s_classInfo.parent = static_cast<Messages::ClassInfo*>(GUIScene::GetClassInfo());
+    if ((StaticClassInfo::s_guard & 1) == 0) {
+        StaticClassInfo::s_guard |= 1;
+        s_classInfo.parent = static_cast<Messages::ClassInfo*>(static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)());
     }
     MessageRegistry* reg = (MessageRegistry*)this;
     reg->Register(reinterpret_cast<unsigned int*>(&s_classInfo),

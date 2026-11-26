@@ -2,9 +2,7 @@
 
 #include "Messages/Observer.h"
 #include "HideBookFrontMessage.h"
-#define GUIBookback GUIBookbackCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIBookback
 #include "Messages/Private/MessageHandler.h"
 typedef Messages::ClassInfo ClassInfo;
 namespace Messages {
@@ -18,12 +16,12 @@ namespace GUI {
 
 }
 namespace GUI {
-class GUIBookback : public GUI::GUIScene, public Messages::Observer, public GUIBookbackCallbacks {
+class GUIBookback : public GUI::GUIScene, public Messages::Observer {
 public:
     bool HandleMessage_HideBookFrontMessage(const HideBookFrontMessage& message);
     static ClassInfo s_classInfo;
     void RegisterHandler_HideBookFrontMessage();
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned int s_guard;
     };
 };
@@ -50,9 +48,9 @@ void GUI::GUIBookback::RegisterHandler_HideBookFrontMessage()
         HideBookFrontMessage::GetType::s_guard |= 1;
         HideBookFrontMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard |= 1;
-        s_classInfo.parent = (ClassInfo*)GUI::GUIScene::GetClassInfo();
+    if ((StaticClassInfo::s_guard & 1) == 0) {
+        StaticClassInfo::s_guard |= 1;
+        s_classInfo.parent = (ClassInfo*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     Messages::MessageRegistry* reg = (Messages::MessageRegistry*)this;
     reg->Register(&s_classInfo, &HideBookFrontMessage::s_classInfo, handler);

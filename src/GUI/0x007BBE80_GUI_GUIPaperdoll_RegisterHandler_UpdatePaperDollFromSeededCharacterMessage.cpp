@@ -2,14 +2,9 @@
 #include "MessageRegistry.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
 #include "Messages/Private/MessageHandler.h"
-
-// Use the full paperdoll layout below in place of the callback-only declaration.
-#define GUIPaperdoll GUIPaperdollCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIPaperdoll
 #define DAOH_STATIC_s_classInfo Messages::ClassInfo
-#define DAOH_GCI_GUARD_T unsigned int
-#define HandleMessage_UpdatePaperDollFromSeededCharacterMessage(arg) HandleMessage_UpdatePaperDollFromSeededCharacterMessage(const UpdatePaperDollFromSeededCharacterMessage& message)
+#define HandleMessage_UpdatePaperDollFromSeededCharacterMessage(arg) HandleMessage_UpdatePaperDollFromSeededCharacterMessage(const UpdatePaperDollFromSeededCharacterMessage& message); struct StaticClassInfo { static unsigned int s_guard; }
 #include "GUI/GUIPaperdoll.h"
 #undef HandleMessage_UpdatePaperDollFromSeededCharacterMessage
 
@@ -35,8 +30,8 @@ void GUI::GUIPaperdoll::RegisterHandler_UpdatePaperDollFromSeededCharacterMessag
         UpdatePaperDollFromSeededCharacterMessage::GetType::s_guard |= 1;
         UpdatePaperDollFromSeededCharacterMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard |= 1;
+    if ((StaticClassInfo::s_guard & 1) == 0) {
+        StaticClassInfo::s_guard |= 1;
         s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
     }
     reinterpret_cast<MessageRegistry*>(this)->Register(

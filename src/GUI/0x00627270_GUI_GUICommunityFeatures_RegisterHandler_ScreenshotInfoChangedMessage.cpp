@@ -1,13 +1,11 @@
 #include "ScreenshotInfoChangedMessage.h"
 #include "MessageRegistry.h"
-#define GUICommunityFeatures GUICommunityFeaturesCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICommunityFeatures
 
 namespace GUI {
 class StubBaseA { public: int unkA; };
 class StubBaseB { public: int unkB; };
-class GUICommunityFeatures : public StubBaseA, public StubBaseB, public GUICommunityFeaturesCallbacks {
+class GUICommunityFeatures : public StubBaseA, public StubBaseB {
 public:
     static struct { int id; void* parent; } s_classInfo;
     struct StaticClassInfo { static int s_guard; };

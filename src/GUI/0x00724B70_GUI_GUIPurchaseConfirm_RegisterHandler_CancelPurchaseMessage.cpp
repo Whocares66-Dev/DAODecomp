@@ -2,9 +2,7 @@
 #include "MessageRegistry.h"
 #include "CancelPurchaseMessage.h"
 // The shared receiver declaration contains only callback overloads.
-#define GUIPurchaseConfirm GUIPurchaseConfirmCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIPurchaseConfirm
 
 #include "GUI/GUIScene.h"
 namespace GUI {
@@ -13,9 +11,9 @@ class MultiBase {
 public:
     virtual void unkB();
 };
-class GUIPurchaseConfirm : public GUIScene, public MultiBase, public GUIPurchaseConfirmCallbacks {
+class GUIPurchaseConfirm : public GUIScene, public MultiBase {
 public:
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
     static Messages::ClassInfo s_classInfo;
     bool HandleMessage_CancelPurchaseMessage(const CancelPurchaseMessage& message);
     void RegisterHandler_CancelPurchaseMessage();
@@ -40,9 +38,9 @@ void GUI::GUIPurchaseConfirm::RegisterHandler_CancelPurchaseMessage() {
         CancelPurchaseMessage::GetType::s_guard |= 1;
         CancelPurchaseMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if (!(GUI::GUIPurchaseConfirm::GetClassInfo::s_guard & 1)) {
-        GUI::GUIPurchaseConfirm::GetClassInfo::s_guard |= 1;
-        s_classInfo.parent = GUI::GUIScene::GetClassInfo();
+    if (!(GUI::GUIPurchaseConfirm::StaticClassInfo::s_guard & 1)) {
+        GUI::GUIPurchaseConfirm::StaticClassInfo::s_guard |= 1;
+        s_classInfo.parent = static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&s_classInfo), reinterpret_cast<unsigned int*>(&CancelPurchaseMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

@@ -1,6 +1,7 @@
 // Candidate for 0x007ED210 Store::RegisterHandler_SellItemMessage.
 #include "SellItemMessage.h"
 #include "MessageRegistry.h"
+#include "Store.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

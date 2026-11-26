@@ -10,6 +10,9 @@
 #include "ECBase/ECString.h"
 
 class LocString;
+class DisableKeyRemappingMessage;
+class EnableKeyRemappingMessage;
+class RawInputMessage;
 
 namespace Eclipse {
 // sizeof 0xE8 (proven-class-sizes). GroupedInputs (sizeof 0x13C) is nested here.
@@ -77,6 +80,12 @@ public:
     StringAttr attrString;  // +0x94
     ECBase::ECString name;  // +0xBC
     std::vector<GroupedInputs*> actions;  // +0xD8
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).
+public:
+    bool HandleMessage(const ::DisableKeyRemappingMessage& message);
+    bool HandleMessage(const ::EnableKeyRemappingMessage& message);
+    bool HandleMessage(const ::RawInputMessage& message);
 };
 }
 typedef char GroupedInputMappings_size[sizeof(Eclipse::GroupedInputMappings) == 0xE8 ? 1 : -1];

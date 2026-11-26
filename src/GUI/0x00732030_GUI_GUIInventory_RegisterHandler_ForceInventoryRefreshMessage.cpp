@@ -39,7 +39,7 @@ void GUI::GUIInventory::RegisterHandler_ForceInventoryRefreshMessage()
     }
     ((ForceInventoryRefreshMessage*)0)->ForceInventoryRefreshMessage::GetType();
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register((unsigned int*)GUIInventory::GetClassInfo(),
+    reg->Register((unsigned int*)GUIInventory::StaticClassInfo(),
         (unsigned int*)&ForceInventoryRefreshMessage::s_classInfo, (unsigned int)h);
 }
 

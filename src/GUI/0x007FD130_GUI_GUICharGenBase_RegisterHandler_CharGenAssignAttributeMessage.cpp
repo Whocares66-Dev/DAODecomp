@@ -19,7 +19,7 @@ namespace GUI {
 namespace Registration {
 class GUICharGenBase : public GUI::GUIScene {
 public:
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
     static Messages::ClassInfo s_classInfo;
     bool HandleMessage_CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage& message);
     void RegisterHandler_CharGenAssignAttributeMessage();
@@ -52,9 +52,9 @@ void Registration::GUICharGenBase::RegisterHandler_CharGenAssignAttributeMessage
         }
         CharGenAssignAttributeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUICharGenBase::GetClassInfo::s_guard & 1) == 0) {
-        GUICharGenBase::GetClassInfo::s_guard = GUICharGenBase::GetClassInfo::s_guard | 1;
-        GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)GUI::GUIScene::GetClassInfo();
+    if ((GUICharGenBase::StaticClassInfo::s_guard & 1) == 0) {
+        GUICharGenBase::StaticClassInfo::s_guard = GUICharGenBase::StaticClassInfo::s_guard | 1;
+        GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     MessageRegistry* reg = (MessageRegistry*)this;
     reg->Register((unsigned int*)&GUICharGenBase::s_classInfo, (unsigned int*)&CharGenAssignAttributeMessage::s_classInfo, (unsigned int)h);

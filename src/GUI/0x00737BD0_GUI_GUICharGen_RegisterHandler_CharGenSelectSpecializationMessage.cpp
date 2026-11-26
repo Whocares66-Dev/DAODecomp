@@ -2,11 +2,7 @@
 #include "CharGenSelectSpecializationMessage.h"
 #include "MessageRegistry.h"
 // Receiver declarations in the shared template header contain callback overloads only.
-#define GUICharGen GUICharGenCallbacks
-#define GUICharGenBase GUICharGenBaseCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICharGenBase
-#undef GUICharGen
 
 extern unsigned DAT_00C36A4C;
 extern unsigned DAT_00C1D264;
@@ -16,9 +12,9 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace GUI {
 
 
-class GUICharGenBase : public GUIScene, public GUICharGenBaseCallbacks {
+class GUICharGenBase : public GUIScene {
 public:
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
     static Messages::ClassInfo s_classInfo;
@@ -26,9 +22,9 @@ public:
 
 
 
-class __multiple_inheritance GUICharGen : public GUICharGenBase, public GUICharGenCallbacks, public IPaperdollLister {
+class __multiple_inheritance GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
     static Messages::ClassInfo s_classInfo;
@@ -62,11 +58,11 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectSpecializationMessage()
         }
         CharGenSelectSpecializationMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUICharGen::GetClassInfo::s_guard & 1) == 0) {
-        GUICharGen::GetClassInfo::s_guard |= 1;
-        if ((GUICharGenBase::GetClassInfo::s_guard & 1) == 0) {
-            GUICharGenBase::GetClassInfo::s_guard |= 1;
-            GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
+    if ((GUICharGen::StaticClassInfo::s_guard & 1) == 0) {
+        GUICharGen::StaticClassInfo::s_guard |= 1;
+        if ((GUICharGenBase::StaticClassInfo::s_guard & 1) == 0) {
+            GUICharGenBase::StaticClassInfo::s_guard |= 1;
+            GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
         }
         GUICharGen::s_classInfo.parent = &GUICharGenBase::s_classInfo;
     }

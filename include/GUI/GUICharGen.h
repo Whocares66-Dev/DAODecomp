@@ -13,6 +13,20 @@
 #include "GUI/IPaperdollLister.h"
 #include <stddef.h>
 class IUnk150; class ImportHeroMessage;
+class CharGenResetCreatureMessage;
+class CharGenSaveInfoMessage;
+class CharGenSelectAppearanceAndSoundSetMessage;
+class CharGenSelectBackgroundMessage;
+class CharGenSelectClassMessage;
+class CharGenSelectGenderMessage;
+class CharGenSelectNameMessage;
+class CharGenSelectRaceMessage;
+class CharGenSelectSpecializationMessage;
+class CharGenStartAppearanceSceneMessage;
+class CharGenStartMessage;
+class CharGenUpdateBeardMessage;
+class CharGenUploadInfoMessage;
+class UpdateHeroAppearanceMessage;
 namespace GUI { template<class T> class AppearanceSlider; class AppearanceSliderGroup; class GUIPaperdoll; }
 namespace Messages { class CharGenUpdateBeardMessage; class ClassInfo; }
 
@@ -43,7 +57,7 @@ public:
         float unk48;  // +0x48
         char pad_004C[0x4];  // +0x4C
     };
-    DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
+    DAO_DECLARE_CLASS_INFO_MEMBER(GUICharGenBase::StaticClassInfo())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00739890
     virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0073A610
     virtual int RegisterClass();  // override slot 2, 0x0073B400
@@ -95,6 +109,24 @@ public:
     SmartData::Attribute<ECBase::ECDynArray<AppearanceSliderGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr118;  // +0x118
     SmartData::Attribute<ECBase::ECDynArray<AppearanceSlider<float>*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr134;  // +0x134
     IUnk150* unk150;  // +0x150
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).
+public:
+    bool HandleMessage(const ::CharGenResetCreatureMessage& message);
+    bool HandleMessage(const ::CharGenSaveInfoMessage& message);
+    bool HandleMessage(const ::CharGenSelectAppearanceAndSoundSetMessage& message);
+    bool HandleMessage(const ::CharGenSelectBackgroundMessage& message);
+    bool HandleMessage(const ::CharGenSelectClassMessage& message);
+    bool HandleMessage(const ::CharGenSelectGenderMessage& message);
+    bool HandleMessage(const ::CharGenSelectNameMessage& message);
+    bool HandleMessage(const ::CharGenSelectRaceMessage& message);
+    bool HandleMessage(const ::CharGenSelectSpecializationMessage& message);
+    bool HandleMessage(const ::CharGenStartAppearanceSceneMessage& message);
+    bool HandleMessage(const ::CharGenStartMessage& message);
+    bool HandleMessage(const ::CharGenUpdateBeardMessage& message);
+    bool HandleMessage(const ::CharGenUploadInfoMessage& message);
+    bool HandleMessage(const ::ImportHeroMessage& message);
+    bool HandleMessage(const ::UpdateHeroAppearanceMessage& message);
 };
 }
 typedef char GUI__GUICharGen_off_attrC8[offsetof(GUI::GUICharGen, attrC8) == 0xC8 ? 1 : -1];

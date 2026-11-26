@@ -4,9 +4,7 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "RetrieveAchievementListMessage.h"  // verified class header (tools/adopt.py)
 // The specialization catalog supplies a minimal receiver interface.
-#define GUICommunityFeatures GUICommunityFeaturesHandlerInterface
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICommunityFeatures
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"
 void* __cdecl operator new(unsigned int size);
@@ -27,7 +25,7 @@ public:
         int id;
         void* parent;
     } s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static int s_guard;
     };
     bool HandleMessage_RetrieveAchievementListMessage(const RetrieveAchievementListMessage& message);
@@ -63,9 +61,9 @@ void GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementListMessage()
         RetrieveAchievementListMessage::GetType::s_guard |= 1;
         RetrieveAchievementListMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUICommunityFeatures::GetClassInfo::s_guard & 1) == 0) {
-        GUICommunityFeatures::GetClassInfo::s_guard |= 1;
-        GUICommunityFeatures::s_classInfo.parent = GUIScene::GetClassInfo();
+    if ((GUICommunityFeatures::StaticClassInfo::s_guard & 1) == 0) {
+        GUICommunityFeatures::StaticClassInfo::s_guard |= 1;
+        GUICommunityFeatures::s_classInfo.parent = static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&GUICommunityFeatures::s_classInfo,
                                        (unsigned int*)&RetrieveAchievementListMessage::s_classInfo, (unsigned int)h);

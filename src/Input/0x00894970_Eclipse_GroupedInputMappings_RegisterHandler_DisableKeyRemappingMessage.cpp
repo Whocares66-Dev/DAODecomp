@@ -1,4 +1,5 @@
 #include "MessageRegistry.h"
+#include "Eclipse/GroupedInputMappings.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "DisableKeyRemappingMessage.h"
 

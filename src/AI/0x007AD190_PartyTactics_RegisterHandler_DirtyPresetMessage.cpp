@@ -1,6 +1,7 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "DirtyPresetMessage.h"
+#include "PartyTactics.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

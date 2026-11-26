@@ -1,7 +1,5 @@
 #include "SetItemListFilterMessage.h"  // verified class header (tools/adopt.py)
-#define GUIInventory GUIInventoryCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
-#undef GUIInventory
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
@@ -27,7 +25,7 @@ public:
     bool HandleMessage_SetItemListFilterMessage(const SetItemListFilterMessage& msg);
     void RegisterHandler_SetItemListFilterMessage();
     static Messages::ClassNode s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
 };
@@ -58,9 +56,9 @@ void GUI::GUIInventory::RegisterHandler_SetItemListFilterMessage()
         SetItemListFilterMessage::GetType::s_guard |= 1;
         SetItemListFilterMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUIInventory::GetClassInfo::s_guard & 1) == 0) {
-        GUIInventory::GetClassInfo::s_guard |= 1;
-        GUIInventory::s_classInfo.parent = GUIScene::GetClassInfo();
+    if ((GUIInventory::StaticClassInfo::s_guard & 1) == 0) {
+        GUIInventory::StaticClassInfo::s_guard |= 1;
+        GUIInventory::s_classInfo.parent = static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     MessageRegistry* r = (MessageRegistry*)this;
     r->Register(reinterpret_cast<unsigned int*>(&s_classInfo),

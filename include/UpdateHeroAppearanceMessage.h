@@ -12,6 +12,7 @@ public:
     virtual void vf24();
     virtual void vf28();
     virtual void* GetType();
+    struct GetType { static int s_guard; };
     virtual void* Clone();
     virtual void InitType();
     virtual void Read(void* stream);

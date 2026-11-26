@@ -3,11 +3,7 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 // The receiver lists supply callback declarations. Registration also uses the GUI layout.
-#define GUICharGen GUICharGenCallbacks
-#define GUICharGenBase GUICharGenBaseCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICharGenBase
-#undef GUICharGen
 
 namespace GUI {
 class GUIScene {
@@ -15,14 +11,14 @@ public:
     static Messages::ClassInfo* GetClassInfo();
 };
 
-class GUICharGenBase : public GUICharGenBaseCallbacks {
+class GUICharGenBase  {
 public:
     virtual ~GUICharGenBase();
     struct StaticClassInfo { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
 };
 
-class GUICharGen : public GUICharGenBase, public IPaperdollLister, public GUICharGenCallbacks {
+class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:
     virtual ~GUICharGen();
     virtual void OnPaperdollChanged();

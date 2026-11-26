@@ -1,10 +1,6 @@
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 // Keep the header's callback-only receivers separate from the complete local layouts.
-#define GUICharGen GUICharGenCallbacks
-#define GUICharGenBase GUICharGenBaseCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICharGenBase
-#undef GUICharGen
 #include "Messages/Private/MessageHandler.h"
 #include "MessageRegistry.h"
 
@@ -22,7 +18,7 @@ namespace GUI {
 class GUICharGenBase : public GUIScene {
 public:
     static Messages::ClassNode s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
 };
 
 
@@ -30,7 +26,7 @@ public:
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:
     static Messages::ClassNode s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
     void RegisterHandler_CharGenStartMessage();
     bool HandleMessage_CharGenStartMessage(const Messages::CharGenStartMessage& msg);
 };
@@ -66,11 +62,11 @@ void GUI::GUICharGen::RegisterHandler_CharGenStartMessage()
         }
         Messages::CharGenStartMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUICharGen::GetClassInfo::s_guard & 1) == 0) {
-        GUICharGen::GetClassInfo::s_guard |= 1;
-        if ((GUICharGenBase::GetClassInfo::s_guard & 1) == 0) {
-            GUICharGenBase::GetClassInfo::s_guard |= 1;
-            GUICharGenBase::s_classInfo.parent = (Messages::ClassNode*)GUIScene::GetClassInfo();
+    if ((GUICharGen::StaticClassInfo::s_guard & 1) == 0) {
+        GUICharGen::StaticClassInfo::s_guard |= 1;
+        if ((GUICharGenBase::StaticClassInfo::s_guard & 1) == 0) {
+            GUICharGenBase::StaticClassInfo::s_guard |= 1;
+            GUICharGenBase::s_classInfo.parent = (Messages::ClassNode*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
         }
         GUICharGen::s_classInfo.parent = &GUICharGenBase::s_classInfo;
     }

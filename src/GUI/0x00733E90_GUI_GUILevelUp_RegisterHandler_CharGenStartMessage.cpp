@@ -5,23 +5,19 @@
 
 // The template header carries callback-only declarations, without the
 // registration metadata or the entry point defined in this translation unit.
-#define GUILevelUp GUILevelUpCallbacks
-#define GUICharGenBase GUICharGenBaseCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICharGenBase
-#undef GUILevelUp
 
 namespace GUI {
 class GUIScene {
 public:
     static Messages::ClassInfo* GetClassInfo();
 };
-class GUICharGenBase : public GUICharGenBaseCallbacks {
+class GUICharGenBase  {
 public:
     static Messages::ClassInfo s_classInfo;
     struct StaticClassInfo { static unsigned s_guard; };
 };
-class GUILevelUp : public GUICharGenBase, public GUILevelUpCallbacks {
+class GUILevelUp : public GUICharGenBase {
 public:
     static Messages::ClassInfo s_classInfo;
     struct StaticClassInfo { static unsigned s_guard; };

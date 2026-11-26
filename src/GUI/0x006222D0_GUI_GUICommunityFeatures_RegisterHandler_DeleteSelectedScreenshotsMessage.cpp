@@ -1,7 +1,5 @@
 #include "Messages/Private/MessageHandler.h"
-#define GUICommunityFeatures GUICommunityFeaturesCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICommunityFeatures
 #include "DeleteSelectedScreenshotsMessage.h"
 
 namespace Messages {
@@ -17,12 +15,12 @@ namespace GUI {
 }
 
 namespace GUI {
-class GUICommunityFeatures : public GUIScene, public GUICommunityFeaturesCallbacks {
+class GUICommunityFeatures : public GUIScene {
 public:
     bool HandleMessage_DeleteSelectedScreenshotsMessage(const DeleteSelectedScreenshotsMessage& message);
     void RegisterHandler_DeleteSelectedScreenshotsMessage();
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
 };
 }
 
@@ -49,9 +47,9 @@ void GUI::GUICommunityFeatures::RegisterHandler_DeleteSelectedScreenshotsMessage
         DeleteSelectedScreenshotsMessage::GetType::s_guard |= 1;
         DeleteSelectedScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if (!(GUI::GUICommunityFeatures::GetClassInfo::s_guard & 1)) {
-        GUI::GUICommunityFeatures::GetClassInfo::s_guard |= 1;
-        GUI::GUICommunityFeatures::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
+    if (!(GUI::GUICommunityFeatures::StaticClassInfo::s_guard & 1)) {
+        GUI::GUICommunityFeatures::StaticClassInfo::s_guard |= 1;
+        GUI::GUICommunityFeatures::s_classInfo.parent = static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     reg->Register(&GUI::GUICommunityFeatures::s_classInfo, &DeleteSelectedScreenshotsMessage::s_classInfo, h);
 }

@@ -13,6 +13,16 @@ namespace ECBase { class ECString; }
 namespace Graphics { class ISceneInstance; }
 namespace Messages { class ClassInfo; class MessageReceiver; }
 namespace Renderer { class Renderer; }
+class CharGenAssignAbilityMessage;
+class CharGenAssignAttributeMessage;
+class EquipmentChangedMessage;
+class LoadSeededCharactersMessage;
+class RotatePaperdollCameraMessage;
+class RotatePaperdollLeftMessage;
+class RotatePaperdollRightMessage;
+class SetCameraPresetMessage;
+class UpdatePaperDollFromSeededCharacterMessage;
+class UpdatePortraitMessage;
 namespace GUI {
 class GUIPaperdoll {
 public:
@@ -501,6 +511,19 @@ public:
     char sync310[8];  // +0x310
     int unk318;  // +0x318
     char pad_031C[4];  // not written by the constructor; the allocations are 0x320
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).
+public:
+    bool HandleMessage(const ::CharGenAssignAbilityMessage& message);
+    bool HandleMessage(const ::CharGenAssignAttributeMessage& message);
+    bool HandleMessage(const ::EquipmentChangedMessage& message);
+    bool HandleMessage(const ::LoadSeededCharactersMessage& message);
+    bool HandleMessage(const ::RotatePaperdollCameraMessage& message);
+    bool HandleMessage(const ::RotatePaperdollLeftMessage& message);
+    bool HandleMessage(const ::RotatePaperdollRightMessage& message);
+    bool HandleMessage(const ::SetCameraPresetMessage& message);
+    bool HandleMessage(const ::UpdatePaperDollFromSeededCharacterMessage& message);
+    bool HandleMessage(const ::UpdatePortraitMessage& message);
 };
 }
 typedef char GUIPaperdoll_size[sizeof(GUI::GUIPaperdoll) == 0x320 ? 1 : -1];

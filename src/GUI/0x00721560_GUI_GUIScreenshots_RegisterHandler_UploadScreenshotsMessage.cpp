@@ -2,9 +2,7 @@
 #include "UploadScreenshotsMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"
 // The template header supplies a separate receiver overload inventory.
-#define GUIScreenshots GUIScreenshotsCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIScreenshots
 #include "Messages/Private/MessageHandler.h"
 inline Messages::Private::MessageHandler::MessageHandler() {}
 class UploadScreenshotsMessage;
@@ -29,7 +27,7 @@ namespace GUI {
 class __multiple_inheritance GUIScreenshots : public GUIScene, public Messages::Observer {
 public:
     static ClassNode s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
     bool HandleMessage_UploadScreenshotsMessage(const UploadScreenshotsMessage& m);
@@ -57,9 +55,9 @@ void GUI::GUIScreenshots::RegisterHandler_UploadScreenshotsMessage()
         UploadScreenshotsMessage::GetType::s_guard |= 1;
         UploadScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if (!(GUIScreenshots::GetClassInfo::s_guard & 1)) {
-        GUIScreenshots::GetClassInfo::s_guard |= 1;
-        GUIScreenshots::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
+    if (!(GUIScreenshots::StaticClassInfo::s_guard & 1)) {
+        GUIScreenshots::StaticClassInfo::s_guard |= 1;
+        GUIScreenshots::s_classInfo.parent = static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUIScreenshots::s_classInfo), reinterpret_cast<unsigned int*>(&UploadScreenshotsMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

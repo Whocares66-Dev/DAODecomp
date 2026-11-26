@@ -1,6 +1,7 @@
 #include "HideUberAlertMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
+#include "CCParty.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 namespace Registration {

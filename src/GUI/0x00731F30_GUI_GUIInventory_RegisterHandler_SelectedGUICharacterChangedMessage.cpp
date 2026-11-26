@@ -1,53 +1,31 @@
-#include <string.h>
+#include "GUI/GUIInventory.h"
 #include "SelectedGUICharacterChangedMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
-
-namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
-class MultiBaseStandIn {};
-}
-
-// Extend the receiver declaration with this translation unit's registration members.
-#define GUIInventory GUIInventory : public GUIScene, public MultiBaseStandIn
-#define HandleMessage(arg) HandleMessage(arg); \
-    __if_exists(MultiBaseStandIn) { __if_not_exists(s_classInfo) { \
-        bool HandleMessage_SelectedGUICharacterChangedMessage(const SelectedGUICharacterChangedMessage&); \
-        void RegisterHandler_SelectedGUICharacterChangedMessage(); \
-        static Messages::ClassInfo s_classInfo; \
-        struct StaticClassInfo { static unsigned s_guard; }; } }
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef HandleMessage
-#undef GUIInventory
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, SelectedGUICharacterChangedMessage,
-    &GUI::GUIInventory::HandleMessage> InventoryHandler;
-template<> inline InventoryHandler::MemberFunctionMessageHandler()
+    &GUI::GUIInventory::HandleMessage> Handler;
+
+template<> inline Handler::MemberFunctionMessageHandler()
 {
-    bool (GUI::GUIInventory::*callback)(const SelectedGUICharacterChangedMessage&) = &GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage;
-    memcpy(&handlerFn, &callback, sizeof(callback));
+    typedef bool (GUI::GUIInventory::*Callback)(const ::SelectedGUICharacterChangedMessage& message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage;
 }
+
 // FUNCTION: 0x00731F30
 void GUI::GUIInventory::RegisterHandler_SelectedGUICharacterChangedMessage()
 {
-    InventoryHandler* h = new InventoryHandler();
+    Handler* h = new Handler;
     if ((SelectedGUICharacterChangedMessage::GetType::s_guard & 1) == 0) {
         SelectedGUICharacterChangedMessage::GetType::s_guard |= 1;
         SelectedGUICharacterChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUIInventory::StaticClassInfo::s_guard & 1) == 0) {
-        GUIInventory::StaticClassInfo::s_guard |= 1;
-        GUIInventory::s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
-    }
-    MessageRegistry* r = (MessageRegistry*)this;
-    r->Register((unsigned int*)&s_classInfo, (unsigned int*)&SelectedGUICharacterChangedMessage::s_classInfo, (unsigned int)h);
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&SelectedGUICharacterChangedMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
-
-
-
-

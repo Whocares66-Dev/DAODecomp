@@ -1,6 +1,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "Messages/Private/MessageHandler.h"
+#include "WorldMap.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "WorldMapClosedMessage.h"
 

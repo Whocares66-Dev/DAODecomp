@@ -1,48 +1,24 @@
-// Candidate for 0x007B0810 PartyTactics::RegisterHandler_ValidateActionMessage.
-
+#include "PartyTactics.h"
 #include "ValidateActionMessage.h"
 #include "MessageRegistry.h"
-
-// The observer header carries a separate two-word class-info declaration.
-#define ClassInfo ObserverClassInfo
-#include "Messages/MessageObserver.h"
-#undef ClassInfo
-
-namespace SmartData {
-class SmartObject : public Messages::MessageObserver {};
-}
-
-// Add the registration members to the header's receiver overload declarations.
-#define PartyTactics PartyTactics : public SmartData::SmartObject
-#define HandleMessage(arg) HandleMessage(arg); \
-    __if_exists(SmartObject) { __if_not_exists(StaticClassInfo) { \
-        void RegisterHandler_ValidateActionMessage(); \
-        bool HandleMessage_ValidateActionMessage(const ::ValidateActionMessage&); \
-        static void* StaticClassInfo(); } }
+#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef HandleMessage
-#undef PartyTactics
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
+typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, ValidateActionMessage,
+    &PartyTactics::HandleMessage> Handler;
 
-typedef Messages::Private::MemberFunctionMessageHandler<
-    PartyTactics, ValidateActionMessage,
-    &PartyTactics::HandleMessage> ValidateActionHandler;
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (PartyTactics::*Callback)(void* message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PartyTactics::HandleMessage_ValidateActionMessage;
+}
 
 // FUNCTION: 0x007B0810
 void PartyTactics::RegisterHandler_ValidateActionMessage()
 {
-    ValidateActionHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        h = (ValidateActionHandler*)mem;
-        h->ValidateActionHandler::MemberFunctionMessageHandler();
-        bool (PartyTactics::*callback)(const ValidateActionMessage&) = &PartyTactics::HandleMessage_ValidateActionMessage;
-        memcpy(&h->handlerFn, &callback, sizeof(callback));
-    } else {
-        h = 0;
-    }
+    Handler* h = new Handler;
     if ((ValidateActionMessage::GetType::s_guard & 1) == 0) {
         ValidateActionMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
@@ -51,5 +27,8 @@ void PartyTactics::RegisterHandler_ValidateActionMessage()
         }
         ValidateActionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&ValidateActionMessage::s_classInfo, (unsigned int)h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&ValidateActionMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

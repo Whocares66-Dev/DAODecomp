@@ -1,47 +1,18 @@
-#include "Messages/Observer.h"
-#include "ClearAchievementStatusMessage.h"
 #include "Messages/Private/MessageHandler.h"
-
-#define GUICommunityFeatures GUICommunityFeaturesHandlers
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICommunityFeatures
-
+#include "GUI/GUICommunityFeatures.h"
+#include "ClearAchievementStatusMessage.h"
 #include "MessageRegistry.h"
-
-namespace GUI {
-class GUIScene {
-public:
-    static Messages::ClassInfo* GetClassInfo();
-};
-
-class GUICommunityFeatures : public GUIScene, public Messages::Observer,
-                             public GUICommunityFeaturesHandlers {
-public:
-    bool HandleMessage_ClearAchievementStatusMessage(const ClearAchievementStatusMessage& message);
-    virtual void OnNotify(void* message);
-    void RegisterHandler_ClearAchievementStatusMessage();
-    static Messages::ClassInfo s_classInfo;
-    __forceinline static Messages::ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            s_classInfo.parent = GUIScene::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
-};
-}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-typedef Messages::Private::MemberFunctionMessageHandler<
-    GUI::GUICommunityFeatures, ClearAchievementStatusMessage,
-    &GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage> Handler;
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, ClearAchievementStatusMessage,
+    &GUI::GUICommunityFeatures::HandleMessage> Handler;
 
 template<> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Method)(const ClearAchievementStatusMessage&);
-    *reinterpret_cast<Method*>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage;
+    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::ClearAchievementStatusMessage& message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage;
 }
 
 // FUNCTION: 0x006221D0
@@ -52,7 +23,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_ClearAchievementStatusMessage()
         ClearAchievementStatusMessage::GetType::s_guard |= 1;
         ClearAchievementStatusMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    GetClassInfo();
+    StaticClassInfo();
     reinterpret_cast<MessageRegistry*>(this)->Register(
         reinterpret_cast<unsigned int*>(&s_classInfo),
         reinterpret_cast<unsigned int*>(&ClearAchievementStatusMessage::s_classInfo),

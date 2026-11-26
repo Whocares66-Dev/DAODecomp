@@ -1,59 +1,29 @@
+#include "GUI/GUIStore.h"
 #include "StoreChangedMessage.h"
-#include "Messages/Private/MessageHandler.h"
-
 #include "MessageRegistry.h"
-
-#include "GUI/GUIScene.h"
-namespace GUI {
-
-}
-
-// Supplement the receiver-only declaration with the store's registration members.
-#pragma push_macro("public")
-#define public public: \
-    static Messages::ClassInfo s_classInfo; \
-    struct GetClassInfo { static unsigned s_guard; }; \
-    bool HandleMessage_StoreChangedMessage(const ::StoreChangedMessage&); \
-    void RegisterHandler_StoreChangedMessage(); \
-public __pragma(pop_macro("public"))
-#pragma push_macro("public")
-#undef public
-#define GUIStore GUIStore; __pragma(pop_macro("public")) class GUIStore : GUIScene
+#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef public
-#undef GUIStore
-
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, StoreChangedMessage,
-    &GUI::GUIStore::HandleMessage> StoreChangedHandler;
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-template<>
-inline StoreChangedHandler::MemberFunctionMessageHandler()
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, StoreChangedMessage,
+    &GUI::GUIStore::HandleMessage> Handler;
+
+template<> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIStore::*Handler)(const StoreChangedMessage&);
-    reinterpret_cast<Handler&>(handlerFn) = &GUI::GUIStore::HandleMessage_StoreChangedMessage;
+    typedef bool (GUI::GUIStore::*Callback)(const ::StoreChangedMessage& message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIStore::HandleMessage_StoreChangedMessage;
 }
 
 // FUNCTION: 0x00729BC0
 void GUI::GUIStore::RegisterHandler_StoreChangedMessage()
 {
-    StoreChangedHandler* h;
-    void* p = ::operator new(0x10);
-    if (p != 0) {
-        h = new (p) StoreChangedHandler();
-    } else {
-        h = 0;
-    }
+    Handler* h = new Handler;
     if ((StoreChangedMessage::GetType::s_guard & 1) == 0) {
         StoreChangedMessage::GetType::s_guard |= 1;
         StoreChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard |= 1;
-        s_classInfo.parent = GUIScene::GetClassInfo();
-    }
+    StaticClassInfo();
     reinterpret_cast<MessageRegistry*>(this)->Register(
         reinterpret_cast<unsigned int*>(&s_classInfo),
         reinterpret_cast<unsigned int*>(&StoreChangedMessage::s_classInfo),

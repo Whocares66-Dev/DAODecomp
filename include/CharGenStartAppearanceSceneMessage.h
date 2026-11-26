@@ -15,6 +15,7 @@ public:
     }
     static void* Create(void);
     virtual void* GetType();
+    struct GetType { static int s_guard; };
     virtual void* Clone();
     virtual void InitType();
     virtual void Read(void* stream);

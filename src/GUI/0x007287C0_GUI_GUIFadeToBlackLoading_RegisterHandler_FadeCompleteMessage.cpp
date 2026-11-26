@@ -2,9 +2,7 @@
 #include "MessageRegistry.h"
 #include "FadeCompleteMessage.h"
 // Import the callback-only receiver separately from its full local layout.
-#define GUIFadeToBlackLoading GUIFadeToBlackLoadingCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIFadeToBlackLoading
 
 #include "GUI/GUIScene.h"
 namespace GUI {
@@ -13,12 +11,12 @@ class GUIFadeToBlackLoading : public GUIScene, public Messages::Observer {
 public:
     struct ClassNode { int unk0; void* parent; };
     static ClassNode s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
     bool HandleMessage_FadeCompleteMessage(const FadeCompleteMessage& message);
     void RegisterHandler_FadeCompleteMessage();
 };
 }
-unsigned GUI::GUIFadeToBlackLoading::GetClassInfo::s_guard;
+unsigned GUI::GUIFadeToBlackLoading::StaticClassInfo::s_guard;
 // The verified GameMessage declaration omits its inline type guard.
 extern unsigned DAT_00C1D264;
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -42,9 +40,9 @@ void GUI::GUIFadeToBlackLoading::RegisterHandler_FadeCompleteMessage()
         }
         FadeCompleteMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUI::GUIFadeToBlackLoading::GetClassInfo::s_guard & 1) == 0) {
-        GUI::GUIFadeToBlackLoading::GetClassInfo::s_guard = GUI::GUIFadeToBlackLoading::GetClassInfo::s_guard | 1;
-        GUI::GUIFadeToBlackLoading::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
+    if ((GUI::GUIFadeToBlackLoading::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::GUIFadeToBlackLoading::StaticClassInfo::s_guard = GUI::GUIFadeToBlackLoading::StaticClassInfo::s_guard | 1;
+        GUI::GUIFadeToBlackLoading::s_classInfo.parent = static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUI::GUIFadeToBlackLoading::s_classInfo), reinterpret_cast<unsigned int*>(&FadeCompleteMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

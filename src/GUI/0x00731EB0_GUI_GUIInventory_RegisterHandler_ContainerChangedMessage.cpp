@@ -1,64 +1,31 @@
-#include "SmartData/SmartObject.h"
-#include "ECBase/ECString.h"
-#include <vector>
-#include <string>
-#include <list>
-// Candidate for 0x00731EB0 GUI::GUIInventory::RegisterHandler_ContainerChangedMessage.
-#include <vector>
-#define GetClassInfo ObserverGetClassInfo
-#include "Messages/MessageReceiver.h"
-#include "Messages/Observer.h"
-#include "Messages/MessageObserver.h"
-#undef GetClassInfo
+#include "GUI/GUIInventory.h"
 #include "ContainerChangedMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
-#define GUIInventory HandlerGUIInventory
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIInventory
 
-void* operator_new(unsigned int size);
-__forceinline void* operator new(unsigned int size) { return operator_new(size); }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, ContainerChangedMessage,
+    &GUI::GUIInventory::HandleMessage> Handler;
 
-#include "GUI/GUIScene.h"
-namespace GUI {
-
-class GUIInventory : public GUIScene {
-public:
-    struct ClassNode { int unk0; void* parent; };
-    static ClassNode s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
-    bool HandleMessage_ContainerChangedMessage(const ContainerChangedMessage& msg);
-    void RegisterHandler_ContainerChangedMessage();
-};
-}
-unsigned ContainerChangedMessage::GetType::s_guard;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::HandlerGUIInventory, ContainerChangedMessage,
-    &GUI::HandlerGUIInventory::HandleMessage> ContainerHandler;
-template<> inline ContainerHandler::MemberFunctionMessageHandler()
+template<> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIInventory::*Method)(const ContainerChangedMessage&);
-    Method fn = &GUI::GUIInventory::HandleMessage_ContainerChangedMessage;
-    *reinterpret_cast<Method*>(&handlerFn) = fn;
+    typedef bool (GUI::GUIInventory::*Callback)(const ::ContainerChangedMessage& message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIInventory::HandleMessage_ContainerChangedMessage;
 }
+
 // FUNCTION: 0x00731EB0
 void GUI::GUIInventory::RegisterHandler_ContainerChangedMessage()
 {
-    ContainerHandler* h = new ContainerHandler();
+    Handler* h = new Handler;
     if ((ContainerChangedMessage::GetType::s_guard & 1) == 0) {
-        ContainerChangedMessage::GetType::s_guard = ContainerChangedMessage::GetType::s_guard | 1;
+        ContainerChangedMessage::GetType::s_guard |= 1;
         ContainerChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUIInventory::GetClassInfo::s_guard & 1) == 0) {
-        GUIInventory::GetClassInfo::s_guard = GUIInventory::GetClassInfo::s_guard | 1;
-        GUIInventory::s_classInfo.parent = GUIScene::GetClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUIInventory::s_classInfo,
-        (unsigned int*)&ContainerChangedMessage::s_classInfo, (unsigned int)h);
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&ContainerChangedMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
-
-
-

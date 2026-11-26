@@ -1,6 +1,7 @@
 #include "VC8StringOperations.h"
 #include <vector>
 // Candidate for 0x008948F0 Eclipse::GroupedInputMappings::RegisterHandler_EnableKeyRemappingMessage.
+#include "Eclipse/GroupedInputMappings.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "EnableKeyRemappingMessage.h"
 #include "Messages/Private/MessageHandler.h"

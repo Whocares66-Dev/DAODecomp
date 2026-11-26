@@ -3,14 +3,12 @@
 #include "Messages/MessageReceiver.h"
 #include "UpdatePortraitMessage.h"
 #include "MessageRegistry.h"
-#define GUIPaperdoll GUIPaperdollCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIPaperdoll
 
 
 
 namespace GUI {
-class GUIPaperdoll : public SmartData::SmartObject, public GUIPaperdollCallbacks {
+class GUIPaperdoll : public SmartData::SmartObject {
 public:
     static Messages::ClassInfo s_classInfo;
     struct StaticClassInfo { static unsigned s_guard; };

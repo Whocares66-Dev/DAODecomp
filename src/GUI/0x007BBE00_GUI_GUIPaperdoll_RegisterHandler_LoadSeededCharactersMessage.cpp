@@ -1,10 +1,7 @@
 #include "Messages/MessageReceiver.h"
 #include "LoadSeededCharactersMessage.h"
 #include "MessageRegistry.h"
-// Keep the catalog's minimal receiver distinct from the consolidated class.
-#define GUIPaperdoll GUIPaperdollHandlerInterface
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIPaperdoll
 #define DAOH_STATIC_s_classInfo Messages::ClassInfo
 #include <GUI/GUIPaperdoll.h>
 
@@ -17,8 +14,8 @@ struct MemFnPtr {
 };
 
 typedef Messages::Private::MemberFunctionMessageHandler<
-    GUI::GUIPaperdollHandlerInterface, LoadSeededCharactersMessage,
-    &GUI::GUIPaperdollHandlerInterface::HandleMessage> SeededCharactersHandler;
+    GUI::GUIPaperdoll, LoadSeededCharactersMessage,
+    &GUI::GUIPaperdoll::HandleMessage> SeededCharactersHandler;
 
 extern int DAT_00c38b90;
 extern int DAT_00c38b98;

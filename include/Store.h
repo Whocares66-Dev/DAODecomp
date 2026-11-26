@@ -13,6 +13,8 @@
 #include <stddef.h>
 class BuyItemMessage; class CResGFF; class ItemRepository; class SellItemMessage; class StoreItem;
 namespace Gff4 { class BlockRef; }
+class CloseStoreMessage;
+class OpenStoreMessage;
 
 class Store : public CCObject, public ItemPossessor {
 public:
@@ -64,6 +66,13 @@ public:
     std::vector<unsigned int> willNotBuy;  // +0x47C
     std::vector<unsigned int> willOnlyBuy;  // +0x48C
     char pad_049C[0x4];  // +0x49C to the end, nothing proves a field
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).
+public:
+    bool HandleMessage(const ::BuyItemMessage& message);
+    bool HandleMessage(const ::CloseStoreMessage& message);
+    bool HandleMessage(const ::OpenStoreMessage& message);
+    bool HandleMessage(const ::SellItemMessage& message);
 };
 typedef char Store_off_inventory[offsetof(Store, inventory) == 0x444 ? 1 : -1];
 typedef char Store_off_markUp[offsetof(Store, markUp) == 0x454 ? 1 : -1];

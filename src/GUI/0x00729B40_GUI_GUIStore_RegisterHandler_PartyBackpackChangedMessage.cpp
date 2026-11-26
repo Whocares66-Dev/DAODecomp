@@ -1,40 +1,29 @@
-// Candidate for 0x00729B40 GUI::GUIStore::RegisterHandler_PartyBackpackChangedMessage.
-
-#include "GUI/GUIScene.h"
 #include "GUI/GUIStore.h"
-#include "MessageRegistry.h"
 #include "PartyBackpackChangedMessage.h"
+#include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
-#define GUIStore GUIStoreCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIStore
-
-
-
-Messages::ClassInfo GUI::GUIStore::s_classInfo;
-Messages::ClassInfo PartyBackpackChangedMessage::s_classInfo;
-unsigned int PartyBackpackChangedMessage::GetType::s_guard;
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-typedef bool (GUI::GUIStore::*BackpackCallback)(const PartyBackpackChangedMessage&);
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore,
-    PartyBackpackChangedMessage, &GUI::GUIStore::HandleMessage_PartyBackpackChangedMessage> BackpackHandler;
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, PartyBackpackChangedMessage,
+    &GUI::GUIStore::HandleMessage> Handler;
 
-template<> inline BackpackHandler::MemberFunctionMessageHandler()
+template<> inline Handler::MemberFunctionMessageHandler()
 {
-    *reinterpret_cast<BackpackCallback*>(&handlerFn) = &GUI::GUIStore::HandleMessage_PartyBackpackChangedMessage;
+    typedef bool (GUI::GUIStore::*Callback)(const ::PartyBackpackChangedMessage& message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIStore::HandleMessage_PartyBackpackChangedMessage;
 }
 
 // FUNCTION: 0x00729B40
 void GUI::GUIStore::RegisterHandler_PartyBackpackChangedMessage()
 {
-    BackpackHandler* h = new BackpackHandler;
+    Handler* h = new Handler;
     if ((PartyBackpackChangedMessage::GetType::s_guard & 1) == 0) {
         PartyBackpackChangedMessage::GetType::s_guard |= 1;
         PartyBackpackChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    GetClassInfo();
+    StaticClassInfo();
     reinterpret_cast<MessageRegistry*>(this)->Register(
         reinterpret_cast<unsigned int*>(&s_classInfo),
         reinterpret_cast<unsigned int*>(&PartyBackpackChangedMessage::s_classInfo),

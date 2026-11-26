@@ -1,79 +1,35 @@
-#include "VC8StringOperations.h"
-#include <vector>
-#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
-#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "GUI/GUICharGen.h"
 #include "CharGenSelectAppearanceAndSoundSetMessage.h"
-#include "Messages/Private/MessageHandler.h"
 #include "MessageRegistry.h"
-#undef GetClassInfo
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-namespace GUI {
-struct ClassNode { int unk0; void* parent; };
-class GUIScene { public: static void* GetClassInfo(); };
-ClassNode DAT_00c0b33c;
-ClassNode DAT_00c0b79c;
-unsigned DAT_00c369a8;
-unsigned DAT_00c36b48;
-__forceinline void* InitCharGenBaseInfo() {
-    if ((DAT_00c369a8 & 1) == 0) {
-        DAT_00c369a8 = DAT_00c369a8 | 1;
-        DAT_00c0b33c.parent = GUIScene::GetClassInfo();
-    }
-    return &DAT_00c0b33c;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectAppearanceAndSoundSetMessage,
+    &GUI::GUICharGen::HandleMessage> Handler;
+
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUICharGen::*Callback)(int* msg);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSelectAppearanceAndSoundSetMessage;
 }
-__forceinline void* InitCharGenInfo() {
-    if ((DAT_00c36b48 & 1) == 0) {
-        DAT_00c36b48 = DAT_00c36b48 | 1;
-        InitCharGenBaseInfo();
-        DAT_00c0b79c.parent = &DAT_00c0b33c;
-    }
-    return &DAT_00c0b79c;
-}
-// Registration uses only the incoming receiver address.
-class CharGenRegistration {
-public:
-    void RegisterHandler_CharGenSelectAppearanceAndSoundSetMessage();
-};
-}
-Messages::ClassInfo CharGenSelectAppearanceAndSoundSetMessage::s_classInfo;
-__forceinline void InitAppearanceMessageType() {
-    unsigned int& s_guard = CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        unsigned int& gameGuard = Messages::GameMessage::GetType::s_guard;
-        if ((gameGuard & 1) == 0) {
-            gameGuard = gameGuard | 1;
+
+// FUNCTION: 0x00737D30
+void GUI::GUICharGen::RegisterHandler_CharGenSelectAppearanceAndSoundSetMessage()
+{
+    Handler* h = new Handler;
+    if ((CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard & 1) == 0) {
+        CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         CharGenSelectAppearanceAndSoundSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&CharGenSelectAppearanceAndSoundSetMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
-inline Messages::Private::MessageHandler::MessageHandler() {}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectAppearanceAndSoundSetMessage,
-    &GUI::GUICharGen::HandleMessage> AppearanceHandler;
-// Address-library spelling predates the shared header's overloaded HandleMessage.
-// This address alias retains the header receiver's member-pointer representation.
-class AppearanceHandlerAddress : public GUI::GUICharGen {
-public:
-    bool FUN_00736e10(const CharGenSelectAppearanceAndSoundSetMessage&);
-};
-struct AppearanceHandlerStorage {
-    AppearanceHandler handler;
-    AppearanceHandlerStorage(bool (GUI::GUICharGen::*member)(const CharGenSelectAppearanceAndSoundSetMessage&)) {
-        typedef bool (GUI::GUICharGen::*Member)(const CharGenSelectAppearanceAndSoundSetMessage&);
-        *reinterpret_cast<Member*>(&handler.handlerFn) = member;
-    }
-};
-// FUNCTION: 0x00737D30
-void GUI::CharGenRegistration::RegisterHandler_CharGenSelectAppearanceAndSoundSetMessage()
-{
-    AppearanceHandlerStorage* h = new AppearanceHandlerStorage(static_cast<bool (GUICharGen::*)(const CharGenSelectAppearanceAndSoundSetMessage&)>(&AppearanceHandlerAddress::FUN_00736e10));
-    InitAppearanceMessageType();
-    InitCharGenInfo();
-    ((MessageRegistry*)this)->Register((unsigned int*)&DAT_00c0b79c,
-        (unsigned int*)&CharGenSelectAppearanceAndSoundSetMessage::s_classInfo, (unsigned int)h);
-}
-
-
-

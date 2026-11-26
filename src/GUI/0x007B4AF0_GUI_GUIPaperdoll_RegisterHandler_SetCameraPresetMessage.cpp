@@ -3,15 +3,13 @@
 #include "Messages/MessageReceiver.h"
 #include "MessageRegistry.h"
 #include "SetCameraPresetMessage.h"
-#define GUIPaperdoll GUIPaperdollCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIPaperdoll
 
 
 namespace GUI {
 struct ClassNode { int unk0; void* parent; };
 struct SecondBase {};
-class __multiple_inheritance GUIPaperdoll : public SmartData::SmartObject, public SecondBase, public GUIPaperdollCallbacks {
+class __multiple_inheritance GUIPaperdoll : public SmartData::SmartObject, public SecondBase {
 public:
     void RegisterHandler_SetCameraPresetMessage();
     void RegisterMessageHandlers();

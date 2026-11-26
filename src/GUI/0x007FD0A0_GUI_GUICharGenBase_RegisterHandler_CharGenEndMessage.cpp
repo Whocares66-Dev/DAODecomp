@@ -1,9 +1,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MessageHandler.h"
 // The catalog supplies a minimal receiver interface, separate from this definition.
-#define GUICharGenBase GUICharGenBaseHandlerInterface
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUICharGenBase
 #include "CharGenEndMessage.h"
 #include "MessageRegistry.h"
 
@@ -14,7 +12,7 @@ namespace GUI {
 
 class GUICharGenBase : public GUIScene {
 public:
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
     static Messages::ClassInfo s_classInfo;
     bool HandleMessage_CharGenEndMessage(const CharGenEndMessage& message);
     void RegisterHandler_CharGenEndMessage();
@@ -48,9 +46,9 @@ void GUI::GUICharGenBase::RegisterHandler_CharGenEndMessage()
         }
         CharGenEndMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUICharGenBase::GetClassInfo::s_guard & 1) == 0) {
-        GUICharGenBase::GetClassInfo::s_guard = GUICharGenBase::GetClassInfo::s_guard | 1;
-        GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
+    if ((GUICharGenBase::StaticClassInfo::s_guard & 1) == 0) {
+        GUICharGenBase::StaticClassInfo::s_guard = GUICharGenBase::StaticClassInfo::s_guard | 1;
+        GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     MessageRegistry* reg = (MessageRegistry*)this;
     reg->Register((unsigned int*)&GUICharGenBase::s_classInfo, (unsigned int*)&CharGenEndMessage::s_classInfo, (unsigned int)h);

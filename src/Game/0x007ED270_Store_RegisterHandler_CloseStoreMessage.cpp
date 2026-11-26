@@ -4,14 +4,12 @@
 #include "MessageRegistry.h"
 // Keep the header's receiver overload set as a base: this translation unit
 // also needs the executable's specialization-specific registration names.
-#define Store StoreMessageReceiver
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef Store
 #include "CloseStoreMessage.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class Store : public StoreMessageReceiver {
+class Store  {
 public:
     static int* StaticClassInfo();
     bool HandleMessage_CloseStoreMessage(const CloseStoreMessage&);

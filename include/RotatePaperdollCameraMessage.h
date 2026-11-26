@@ -8,6 +8,7 @@ public:
     RotatePaperdollCameraMessage() : unk4(0.0f), unk8(0.0f) {}
     virtual void * GetName();
     virtual void * GetType();
+    struct GetType { static int s_guard; };
     virtual void* Clone();
     virtual void InitType();
     virtual void Read(void* stream);

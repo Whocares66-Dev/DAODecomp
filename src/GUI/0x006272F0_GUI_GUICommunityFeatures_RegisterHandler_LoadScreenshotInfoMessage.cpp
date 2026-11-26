@@ -1,71 +1,30 @@
-#include <vector>
-#include "Messages/MessageReceiver.h"
-// Keep the independent legacy dependency declarations in separate scopes.
-#include "Messages/Observer.h"
-#include "Messages/MessageObserver.h"
-#define GUI HandlerReceiverDeclarations
+#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUI
+#include "GUI/GUICommunityFeatures.h"
 #include "LoadScreenshotInfoMessage.h"
-
 #include "MessageRegistry.h"
 
-__forceinline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace ClassMetadata {
-class GUIScene {
-public:
-    static Messages::ClassInfo* GetClassInfo();
-};
-}
-namespace GUI {
-class GUIScene : public Messages::MessageReceiver, public Messages::Observer {};
-struct ClassNode { int unk0; void* parent; };
-class GUICommunityFeatures : public GUIScene {
-public:
-    char pad0[0x174];
-    static ClassNode s_classInfo;
-    bool HandleMessage_LoadScreenshotInfoMessage(const LoadScreenshotInfoMessage& message);
-    void RegisterHandler_LoadScreenshotInfoMessage();
-    __forceinline virtual Messages::ClassInfo* GetClassInfo() {
-        static unsigned int s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            s_classInfo.parent = ClassMetadata::GUIScene::GetClassInfo();
-        }
-        return reinterpret_cast<Messages::ClassInfo*>(&s_classInfo);
-    }
-};
-}
-Messages::ClassInfo LoadScreenshotInfoMessage::s_classInfo;
-unsigned int LoadScreenshotInfoMessage::GetType::s_guard;
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, LoadScreenshotInfoMessage,
+    &GUI::GUICommunityFeatures::HandleMessage> Handler;
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures,
-    LoadScreenshotInfoMessage, &GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage> ScreenshotInfoHandler;
-
-__forceinline ScreenshotInfoHandler* ConstructScreenshotInfoHandler(void* mem,
-    bool (GUI::GUICommunityFeatures::*fn)(const LoadScreenshotInfoMessage&)) {
-    ScreenshotInfoHandler* h = new (mem) ScreenshotInfoHandler;
-    *reinterpret_cast<bool (GUI::GUICommunityFeatures::**)(const LoadScreenshotInfoMessage&)>(&h->handlerFn) = fn;
-    return h;
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::LoadScreenshotInfoMessage& message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage;
 }
 
 // FUNCTION: 0x006272F0
 void GUI::GUICommunityFeatures::RegisterHandler_LoadScreenshotInfoMessage()
 {
-    ScreenshotInfoHandler* h;
-    void* mem = ::operator new(sizeof(ScreenshotInfoHandler));
-    if (mem) {
-        h = ConstructScreenshotInfoHandler(mem, &GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage);
-    } else {
-        h = 0;
-    }
+    Handler* h = new Handler;
     if ((LoadScreenshotInfoMessage::GetType::s_guard & 1) == 0) {
         LoadScreenshotInfoMessage::GetType::s_guard |= 1;
         LoadScreenshotInfoMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    GUICommunityFeatures::GetClassInfo();
-    ((::MessageRegistry*)this)->Register(
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
         reinterpret_cast<unsigned int*>(&s_classInfo),
         reinterpret_cast<unsigned int*>(&LoadScreenshotInfoMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));

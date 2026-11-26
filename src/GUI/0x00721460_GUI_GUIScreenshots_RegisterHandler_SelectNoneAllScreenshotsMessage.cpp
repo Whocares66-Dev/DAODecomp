@@ -1,48 +1,31 @@
-// Candidate for 0x00721460 GUI::GUIScreenshots::RegisterHandler_SelectNoneAllScreenshotsMessage.
-#include "GUI/GUIScene.h"
 #include "GUI/GUIScreenshots.h"
+#include "SelectNoneAllScreenshotsMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
-#include "SelectNoneAllScreenshotsMessage.h"
-// This overload list does not include the receiver's registration or layout.
-#define GUIScreenshots GUIScreenshotsHandlerDeclarations
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIScreenshots
-
-namespace GUI {
-class StubBaseA { public: int unkA; };
-class StubBaseB { public: int unkB; };
-}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots,
-    SelectNoneAllScreenshotsMessage, &GUI::GUIScreenshots::HandleMessage_SelectNoneAllScreenshotsMessage> ScreenshotHandler;
-template<> inline ScreenshotHandler::MemberFunctionMessageHandler()
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots, SelectNoneAllScreenshotsMessage,
+    &GUI::GUIScreenshots::HandleMessage> Handler;
+
+template<> inline Handler::MemberFunctionMessageHandler()
 {
-    *(bool (GUI::GUIScreenshots::**)(const SelectNoneAllScreenshotsMessage&))&handlerFn = &GUI::GUIScreenshots::HandleMessage_SelectNoneAllScreenshotsMessage;
+    typedef bool (GUI::GUIScreenshots::*Callback)(const ::SelectNoneAllScreenshotsMessage& message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIScreenshots::HandleMessage_SelectNoneAllScreenshotsMessage;
 }
-Messages::ClassInfo GUI::GUIScreenshots::s_classInfo;
-Messages::ClassInfo SelectNoneAllScreenshotsMessage::s_classInfo;
 
 // FUNCTION: 0x00721460
 void GUI::GUIScreenshots::RegisterHandler_SelectNoneAllScreenshotsMessage()
 {
-    void* mem = ::operator new(16);
-    ScreenshotHandler* h;
-    if (mem) {
-        h = (ScreenshotHandler*)mem;
-        h->ScreenshotHandler::MemberFunctionMessageHandler();
-        h = (ScreenshotHandler*)mem;
-    } else {
-        h = 0;
-    }
+    Handler* h = new Handler;
     if ((SelectNoneAllScreenshotsMessage::GetType::s_guard & 1) == 0) {
         SelectNoneAllScreenshotsMessage::GetType::s_guard |= 1;
         SelectNoneAllScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    GUIScreenshots::GetClassInfo();
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUIScreenshots::s_classInfo,
-        (unsigned int*)&SelectNoneAllScreenshotsMessage::s_classInfo, (unsigned int)h);
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&SelectNoneAllScreenshotsMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
-
-

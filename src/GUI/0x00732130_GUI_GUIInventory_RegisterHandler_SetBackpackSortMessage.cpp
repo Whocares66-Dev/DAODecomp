@@ -1,75 +1,31 @@
-#include "SetBackpackSortMessage.h"  // verified class header (tools/adopt.py)
-#define GUIInventory GUIInventoryHandlerInterface
+#include "GUI/GUIInventory.h"
+#include "SetBackpackSortMessage.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIInventory
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, SetBackpackSortMessage,
+    &GUI::GUIInventory::HandleMessage> Handler;
 
-struct PmfVal {
-    void* fn;
-    int adj;
-};
-
-namespace Messages {
-class MessageRegistry {
-public:
-    void Register(ClassNode* receiverClass, Messages::ClassInfo* messageClass, void* handler);
-};
-
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUIInventory::*Callback)(const ::SetBackpackSortMessage& message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIInventory::HandleMessage_SetBackpackSortMessage;
 }
-
-namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
-
-class GUIInventory : public GUIScene, public GUIInventoryHandlerInterface {
-public:
-    static ClassNode s_classInfo;
-    __forceinline void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = GUIScene::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
-    bool HandleMessage_SetBackpackSortMessage(const SetBackpackSortMessage& msg);
-    void RegisterHandler_SetBackpackSortMessage();
-};
-}
-
-Messages::ClassInfo SetBackpackSortMessage::s_classInfo;
-ClassNode GUI::GUIInventory::s_classInfo;
 
 // FUNCTION: 0x00732130
 void GUI::GUIInventory::RegisterHandler_SetBackpackSortMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GUIInventory, SetBackpackSortMessage,
-        &GUIInventory::HandleMessage_SetBackpackSortMessage> Handler;
-    Handler* h;
-    void* p = ::operator new(0x10);
-    if (p != 0) {
-        bool (GUI::GUIInventory::*pmf)(const SetBackpackSortMessage&) = &GUI::GUIInventory::HandleMessage_SetBackpackSortMessage;
-        PmfVal v;
-        v.fn = *(void**)&pmf;
-        v.adj = 0;
-        ((Handler*)p)->Handler::MemberFunctionMessageHandler();
-        *(PmfVal*)&((Handler*)p)->handlerFn = v;
-        h = (Handler*)p;
-    } else {
-        h = 0;
-    }
+    Handler* h = new Handler;
     if ((SetBackpackSortMessage::GetType::s_guard & 1) == 0) {
-        SetBackpackSortMessage::GetType::s_guard = SetBackpackSortMessage::GetType::s_guard | 1;
+        SetBackpackSortMessage::GetType::s_guard |= 1;
         SetBackpackSortMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    GetClassInfo();
-    ((Messages::MessageRegistry*)this)->Register(&GUI::GUIInventory::s_classInfo, &SetBackpackSortMessage::s_classInfo, h);
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&SetBackpackSortMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

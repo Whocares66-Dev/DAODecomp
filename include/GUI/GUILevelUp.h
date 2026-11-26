@@ -5,6 +5,8 @@
 #include <stddef.h>
 class MessageData;
 namespace Messages { class ClassInfo; }
+class CharGenSelectLevelupClassMessage;
+class CharGenStartMessage;
 
 namespace GUI {
 class GUILevelUp : public GUI::GUICharGenBase {
@@ -21,6 +23,11 @@ public:
     bool HandleMessage_CharGenStartMessage(int* msg);  // 0x00733D10
     void RegisterHandler_CharGenSelectLevelupClassMessage();  // 0x00733F40
     void RegisterHandler_CharGenStartMessage();  // 0x00733E90
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).
+public:
+    bool HandleMessage(const ::CharGenSelectLevelupClassMessage& message);
+    bool HandleMessage(const ::CharGenStartMessage& message);
 };
 }
 typedef char GUI__GUILevelUp_size[sizeof(GUI::GUILevelUp) == 0xC4 ? 1 : -1];

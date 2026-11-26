@@ -12,6 +12,12 @@
 #include <stddef.h>
 
 namespace Gff4 { class BlockRef; class Template; class RootedFile; }
+class DirtyPresetMessage;
+class LoadPresetMessage;
+class RefreshTacticsDataMessage;
+class SavePresetMessage;
+class SetBehaviourMessage;
+class ValidateActionMessage;
 
 class PartyTactics : public SmartData::SmartObject {
 public:
@@ -72,6 +78,15 @@ public:
     SmartData::Attribute<int> presetIndex;                       // +0xC4
     SmartData::Attribute<int> presetType;                        // +0xD4
     SmartData::Attribute<bool> dirty;                            // +0xE4
+
+    // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).
+public:
+    bool HandleMessage(const ::DirtyPresetMessage& message);
+    bool HandleMessage(const ::LoadPresetMessage& message);
+    bool HandleMessage(const ::RefreshTacticsDataMessage& message);
+    bool HandleMessage(const ::SavePresetMessage& message);
+    bool HandleMessage(const ::SetBehaviourMessage& message);
+    bool HandleMessage(const ::ValidateActionMessage& message);
 };
 
 typedef char PartyTactics_ownerId_at_0x58[offsetof(PartyTactics, ownerId) == 0x58 ? 1 : -1];

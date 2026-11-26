@@ -1,10 +1,8 @@
 #include "MessageRegistry.h"
 #include "SelectPreviousCharacterMessage.h"
-#define CCParty CCPartyHandlerInterface
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef CCParty
 
-class CCParty : public CCPartyHandlerInterface {
+class CCParty  {
 public:
     bool HandleMessage(const SelectPreviousCharacterMessage& message);
     static int* StaticClassInfo();

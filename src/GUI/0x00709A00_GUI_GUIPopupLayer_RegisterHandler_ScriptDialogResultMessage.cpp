@@ -2,9 +2,7 @@
 #include "MessageRegistry.h"
 #include "ScriptDialogResultMessage.h"
 // The shared declaration contains callback overloads without receiver layouts.
-#define GUIPopupLayer GUIPopupLayerCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUIPopupLayer
 
 #include "GUI/GUIScene.h"
 namespace GUI {
@@ -17,7 +15,7 @@ public:
 
 class GUIPopupLayer : public GUIScene, public MultiBase {
 public:
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
     static Messages::ClassInfo s_classInfo;
@@ -49,9 +47,9 @@ void GUI::GUIPopupLayer::RegisterHandler_ScriptDialogResultMessage() {
         ScriptDialogResultMessage::GetType::s_guard |= 1;
         ScriptDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if (!(GUI::GUIPopupLayer::GetClassInfo::s_guard & 1)) {
-        GUI::GUIPopupLayer::GetClassInfo::s_guard |= 1;
-        s_classInfo.parent = (Messages::ClassInfo*)GUI::GUIScene::GetClassInfo();
+    if (!(GUI::GUIPopupLayer::StaticClassInfo::s_guard & 1)) {
+        GUI::GUIPopupLayer::StaticClassInfo::s_guard |= 1;
+        s_classInfo.parent = (Messages::ClassInfo*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&ScriptDialogResultMessage::s_classInfo, (unsigned int)h);
 }

@@ -15,7 +15,7 @@ public:
     void RegisterHandler_EquipmentChangedMessage();
     bool HandleMessage_EquipmentChangedMessage(const EquipmentChangedMessage& msg);
     static Messages::ClassInfo s_classInfo;
-    __forceinline Messages::ClassInfo* GetClassInfo() {
+    __forceinline Messages::ClassInfo* StaticClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
             s_guard |= 1;
@@ -45,7 +45,7 @@ void GUI::GUIPaperdoll::RegisterHandler_EquipmentChangedMessage()
         EquipmentChangedMessage::GetType::s_guard |= 1;
         EquipmentChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    GUIPaperdoll::GetClassInfo();
+    GUIPaperdoll::StaticClassInfo();
     reinterpret_cast<MessageRegistry*>(this)->Register(
         reinterpret_cast<unsigned int*>(&GUI::GUIPaperdoll::s_classInfo),
         reinterpret_cast<unsigned int*>(&EquipmentChangedMessage::s_classInfo),

@@ -16,7 +16,9 @@
 #include <vector>
 #include <stddef.h>
 class GUICanDeleteSSMessage; class GUIScreenshotSource;
+#ifndef DAO_ONLINEFEATURES_CLASS_DEFINED
 namespace OnlineFeatures { class Achievement; }
+#endif
 namespace Messages { class ClassInfo; }
 class ClearAchievementStatusMessage;
 class DeleteSelectedScreenshotsMessage;

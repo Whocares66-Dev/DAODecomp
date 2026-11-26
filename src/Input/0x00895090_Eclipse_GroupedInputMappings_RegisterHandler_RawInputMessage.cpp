@@ -1,6 +1,7 @@
 #include "RawInputMessage.h"  // verified class header (tools/adopt.py)
 
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/GroupedInputMappings.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 
 namespace Eclipse {

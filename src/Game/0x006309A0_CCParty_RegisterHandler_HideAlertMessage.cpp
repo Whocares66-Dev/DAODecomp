@@ -1,9 +1,7 @@
 #include "HideAlertMessage.h"
 // The specialization header exposes only the receiver overloads. Keep that
 // view as a base of the registration-side declaration below.
-#define CCParty CCPartyHandlers
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef CCParty
 
 #include "MessageRegistry.h"
 
@@ -18,7 +16,7 @@ public:
     virtual ~PartyBaseB();
     int padB[3];
 };
-class CCParty : public PartyBaseA, public PartyBaseB, public CCPartyHandlers {
+class CCParty : public PartyBaseA, public PartyBaseB {
 public:
     static int* StaticClassInfo();
     void RegisterHandler_HideAlertMessage();
