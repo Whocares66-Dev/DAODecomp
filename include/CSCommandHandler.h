@@ -25,6 +25,7 @@ public:
     virtual int Start(void* object, void* command);  // override slot 2, matched, 0x00742DA0
     virtual int End(void* object, void* command, int result, int extra);  // override slot 3, matched, 0x00742190
     CSCommandHandler();
+    Command* NewCommand();  // 0x007468C0
     CSEndHandler GetEndHandler(unsigned int idx);
     int GetMovementMode(void* creature, unsigned int commandType);
     CommandPool pool;  // +0x4 own, 13 files [width from tsv]

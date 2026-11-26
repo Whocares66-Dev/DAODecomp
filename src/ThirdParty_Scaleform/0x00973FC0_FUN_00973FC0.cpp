@@ -1,6 +1,11 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#define _interlockedbittestandset win_interlockedbittestandset
+#define _interlockedbittestandreset win_interlockedbittestandreset
+#include <GRenderer/EventHandler.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include <intrin.h>
 #include <math.h>
-#include <GRenderer/EventHandler.h>
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -21,20 +26,6 @@ struct ScaleformSettings00947160
 
 ScaleformSettings00947160* __fastcall FUN_00947160(ScaleformSettings00947160*) throw();
 extern unsigned DAT_00C1965C[];
-
-class GMatrix2D
-{
-public:
-    float m[6];
-    void SetIdentity() throw();
-};
-
-class GLock
-{
-public:
-    GLock(unsigned spinCount) throw();
-    int unk00, unk04, unk08, unk0C, unk10;
-};
 
 class GFxFontResource { public: class DisposeHandler { public: virtual ~DisposeHandler() throw() {} virtual void vf04(); }; };
 
@@ -75,7 +66,7 @@ public:
     ScaleformSettings00947160 settings[2];
     int unk9D8;
     float unk9DC, unk9E0;
-    GMatrix2D matrix;
+    float matrix[6];
     unsigned lockStorage[sizeof(GLock) / sizeof(unsigned)];
 
     GFxFontCacheManagerImpl();
@@ -131,7 +122,7 @@ GFxFontCacheManagerImpl::GFxFontCacheManagerImpl() : unk00(0)
     unk9DC = 0.3f;
     unk9E0 = 0.055f;
     unk9D8 = 512;
-    matrix.SetIdentity();
+    reinterpret_cast<GMatrix2D*>(matrix)->SetIdentity();
     reinterpret_cast<GLock*>(lockStorage)->GLock::GLock(0);
 
     float tmp[6];
@@ -142,7 +133,7 @@ GFxFontCacheManagerImpl::GFxFontCacheManagerImpl() : unk00(0)
     tmp[4] = 1.0f;
     tmp[5] = 0.0f;
 
-    float* dest = matrix.m;
+    float* dest = matrix;
     float* source = tmp;
     dest[0] = source[0];
     dest[1] = source[1];

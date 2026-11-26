@@ -48,7 +48,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<MemberMap
 public:
     virtual void* GetOwner();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
 };
 }
@@ -160,7 +160,7 @@ public:
     virtual void ApplyCameraShake(void* effect);
     virtual void SetAnimationPaused(unsigned char paused);
     virtual void SetFadeScale(float value);
-    virtual int GetAnimation();
+    virtual AnimBase* GetAnimation();
     virtual int GetModelLodLevel();
     virtual unsigned char IsNotDeathblowing();
     virtual int IsActive();
@@ -196,7 +196,7 @@ public:
     CCTriggerAudioMusicVolume();
     virtual ~CCTriggerAudioMusicVolume();
     virtual void SaveToStruct(void* blockRef);
-    virtual int ReadFields(void* gff, void* gffStruct, void* mode);
+    virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int mode);
     virtual int LoadFromStruct(void* blockRef);
     virtual int Load();
     virtual int GetDataClass();

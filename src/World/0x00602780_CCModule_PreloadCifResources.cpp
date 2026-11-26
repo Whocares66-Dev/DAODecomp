@@ -1,37 +1,7 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
 #include "EclipseGame.h"
+#include "ECBase/ECDynArray.h"
 extern unsigned DAT_00AF0468;
-
-namespace ECBase {
-class ECString;
-template<class T> class ECDynArray {
-public:
-    static ECBase::ECString s_default;
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int);
-    ~vector();
-    void push_back(const T&);
-    int pad;
-    T* first;
-    T* last;
-    T* end;
-
-    __forceinline unsigned count() {
-        if (first) return last - first;
-        return 0;
-    }
-    __forceinline T& at(unsigned i) {
-        if (!first || i >= count())
-            return ECBase::ECDynArray<ECBase::ECString>::s_default;
-        return first[i];
-    }
-};
-}
 
 inline Resources::Resources() { ((Stub*)this)->ClearDword_0x0(); }
 inline Resources::~Resources() { Release(); }
@@ -70,15 +40,15 @@ public:
 
 // FUNCTION: 0x00602780
 void CCModule::PreloadCifResources(void* name) {
-    std::vector<ECBase::ECString> unused(0);
+    ECBase::ECDynArray<ECBase::ECString> unused;
     if (EclipseGame::Get()) {
-        std::vector<ECBase::ECString> names(0);
+        ECBase::ECDynArray<ECBase::ECString> names;
         ((CifInterfaces::AddInsManager*)EclipseGame::Get()->GetAddInManager())->CollectEnabledAddInNames(name, 1, &names);
         unsigned i = 0;
-        while (i < names.count()) {
+        while (i < names.size()) {
             {
                 Resources r;
-                ECBase::ECString str(names.at(i));
+                ECBase::ECString str(names[i]);
                 str.append(L".cif");
                 r = Resources::FindNoWait(&str, DAT_00AF0468);
                 if (r.resource) cifs.push_back(r);
@@ -86,13 +56,13 @@ void CCModule::PreloadCifResources(void* name) {
             ++i;
         }
         if (((CifInterfaces::EclipseGame*)EclipseGame::Get())->GetOnlineFeatures()->offerMgr) {
-            std::vector<ECBase::ECString> offers(0);
+            ECBase::ECDynArray<ECBase::ECString> offers;
             OnlineFeatures* online = ((CifInterfaces::EclipseGame*)EclipseGame::Get())->GetOnlineFeatures();
             OfferManager* manager = online->offerMgr;
             manager->GetAddInUidsForModule(name, true, &offers);
-            for (unsigned i = 0; i < offers.count(); ++i) {
+            for (unsigned i = 0; i < offers.size(); ++i) {
                 Resources r;
-                ECBase::ECString str(offers.at(i));
+                ECBase::ECString str(offers[i]);
                 str.append(L".cif");
                 r = Resources::FindNoWait(&str, DAT_00AF0468);
                 if (r.resource) cifs.push_back(r);

@@ -1,22 +1,15 @@
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
 #include "GameMode.h"
-
 #define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo ClassNode
-#include <GameModeExplore.h>
+#include "GameModeExplore.h"
 
 class GameModeCombat {
 public:
-    static ClassNode s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     void* GetClassInfo();
 };
 
-ClassNode GameModeExplore::s_classInfo;
-ClassNode GameModeCombat::s_classInfo;
+Messages::ClassInfo GameModeExplore::s_classInfo;
+Messages::ClassInfo GameModeCombat::s_classInfo;
 int GameModeExplore::GetClassInfo::s_guard;
 
 // FUNCTION: 0x0076E7F0

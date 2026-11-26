@@ -65,7 +65,7 @@ unsigned short PlaceableStateTable::GetAction(int state, int index)
 
 // From src/Game/0x00A3BB10_PlaceableStateTable_GetActionResult.cpp
 // FUNCTION: 0x00A3BB10
-unsigned short PlaceableStateTable::GetActionResult(int state, unsigned int action, unsigned int variation)
+unsigned short PlaceableStateTable::GetActionResult(int state, unsigned int action, bool variation)
 {
     unsigned short result = 0xffff;
     if (state >= 0 && state < stateCount && action != 0) {

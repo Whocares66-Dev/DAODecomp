@@ -15,12 +15,12 @@ public:
         static int s_guard;
     };
     static ClassNode s_classInfo;
-    void RegisterClass();
+    int RegisterClass();
 };
 
 
 // FUNCTION: 0x0076E830
-void GameModeCombat::RegisterClass()
+int GameModeCombat::RegisterClass()
 {
     if ((GameModeCombat::GetClassInfo::s_guard & 1) == 0) {
         GameModeCombat::GetClassInfo::s_guard = GameModeCombat::GetClassInfo::s_guard | 1;
@@ -31,7 +31,7 @@ void GameModeCombat::RegisterClass()
         GameModeCombat::s_classInfo.parent = &GameModeExplore::s_classInfo;
     }
     if (GameModeCombat::s_classInfo.unk0 == -1) {
-        GameModeExplore::RegisterClass();
-        return;
+        return GameModeExplore::RegisterClass();
     }
+    return 0;
 }

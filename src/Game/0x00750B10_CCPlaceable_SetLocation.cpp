@@ -96,7 +96,7 @@ void CCPlaceable::SetLocation(CCArea* area, void* position, int flag)
                     if ((roomId1 != -1 || roomId2 != -1) && roomId1 != roomId2) {
                         area->RegisterDoorBetweenRooms(attr4.Get(), roomId1, roomId2);
                         usesOwnRoom = 0;
-                        int pCVar1 = effects.GetAnimation();
+                        AnimBase* pCVar1 = effects.GetAnimation();
                         int iVar5 = (int)pCVar1;
                         if (iVar5 != 0) {
                             int* piVar2 = *(int**)(*(int*)(iVar5 + 0x18) + 4);

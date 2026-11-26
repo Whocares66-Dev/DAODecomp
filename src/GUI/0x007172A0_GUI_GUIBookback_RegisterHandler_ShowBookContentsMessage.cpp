@@ -25,7 +25,7 @@ namespace GUI {
 
 class GUIBookback : public GUIScene {
 public:
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned int s_guard;
     };
     static ClassInfoRec s_classInfo;
@@ -59,9 +59,9 @@ void GUI::GUIBookback::RegisterHandler_ShowBookContentsMessage()
         ShowBookContentsMessage::GetType::s_guard |= 1;
         ShowBookContentsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if (!(GUI::GUIBookback::GetClassInfo::s_guard & 1)) {
-        GUI::GUIBookback::GetClassInfo::s_guard |= 1;
-        GUI::GUIBookback::s_classInfo.parent = (ClassInfoRec*)GUI::GUIScene::GetClassInfo();
+    if (!(GUI::GUIBookback::StaticClassInfo::s_guard & 1)) {
+        GUI::GUIBookback::StaticClassInfo::s_guard |= 1;
+        GUI::GUIBookback::s_classInfo.parent = (ClassInfoRec*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     reg->Register((unsigned int*)&GUI::GUIBookback::s_classInfo,
                   (unsigned int*)&ShowBookContentsMessage::s_classInfo, (unsigned int)h);

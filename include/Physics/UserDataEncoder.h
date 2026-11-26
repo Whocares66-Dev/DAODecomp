@@ -24,6 +24,7 @@ public:
     // shapes' userData at the scene's next actor / shape user record when the id is not -1
     virtual void NXU_notifyActor(NxActor* actor, const char* userProperties);
     virtual void NXU_notifyTriangleMesh(NxTriangleMesh* mesh, const char* userProperties);  // slot 10
+    const char* EncodeUserProperties(NxActor* actor);  // 0x0082A370, ret 4
 
     unsigned int actorRecordCount;  // +0x04: the scene's actor user records handed out
     unsigned int shapeRecordCount;  // +0x08: the scene's shape user records handed out

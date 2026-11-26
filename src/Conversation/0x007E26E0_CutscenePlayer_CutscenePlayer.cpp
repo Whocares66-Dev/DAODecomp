@@ -10,15 +10,8 @@ class CCArea;
 class Conversation;
 namespace Gff4 { class StructReader; }
 namespace Graphics { class ISceneInstance; }
+#include <vector>
 namespace EC { namespace Cutscene { class Actor; class Curve; } }
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int count = 0);
-    ~vector();
-    int unk[4];
-};
-}
 // Initialize the position components without changing the homogeneous component.
 __forceinline float InitializePosition(Math::Vector4f& position) {
     position.x = 0;
@@ -28,7 +21,10 @@ __forceinline float InitializePosition(Math::Vector4f& position) {
 }
 class CutscenePlayer {
 public:
-    struct BindRecord;
+    struct BindRecord {
+        char pad[0x3C];
+        ECBase::ECDynArray<ECBase::ECString> animationTreeNames;
+    };
     CutscenePlayer(const ECBase::ECString& resourceName);
     void Load(Gff4::StructReader*, bool);
     CCArea* area;

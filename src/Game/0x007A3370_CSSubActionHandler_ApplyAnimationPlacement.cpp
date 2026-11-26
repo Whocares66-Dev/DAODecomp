@@ -1,7 +1,6 @@
 // Candidate for 0x007A3370 CSSubActionHandler::ApplyAnimationPlacement.
 
-struct __declspec(align(16)) __m128_stub { float f[4]; };
-typedef __m128_stub __m128;
+#include <xmmintrin.h>
 
 struct __declspec(align(16)) Vec3f {
     float x;

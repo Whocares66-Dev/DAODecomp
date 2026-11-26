@@ -1,13 +1,7 @@
 // Candidate for 0x00711AC0 GameModeExplore::HandleMessage_CancelAbilityTargetingMessage. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+#include <GameModeExplore.h>
+#include "ECBase/ECString.h"
 
 class GuiSystem {
 public:
@@ -20,7 +14,7 @@ public:
     virtual void vf48(); virtual void vf49(); virtual void vf50(); virtual void vf51(); virtual void vf52(); virtual void vf53(); virtual void vf54(); virtual void vf55();
     virtual void vf56(); virtual void vf57(); virtual void vf58(); virtual void vf59(); virtual void vf60(); virtual void vf61(); virtual void vf62(); virtual void vf63();
     virtual void vf64(); virtual void vf65(); virtual void vf66(); virtual void vf67(); virtual void vf68(); virtual void vf69(); virtual void vf70(); virtual void vf71();
-    virtual void vf72(); virtual void vf73(int mode, std::wstring* text);
+    virtual void vf72(); virtual void vf73(int mode, const ECBase::ECString& text);
 };
 
 class CClientExoApp {
@@ -31,15 +25,10 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-#include <GameModeExplore.h>
-
 // FUNCTION: 0x00711AC0
 bool GameModeExplore::HandleMessage_CancelAbilityTargetingMessage(void* message)
 {
-    {
-        std::wstring text(L"Click");
-        g_clientExoApp->guiSystem->vf73(3, &text);
-    }
+    g_clientExoApp->guiSystem->vf73(3, L"Click");
     EndTargeting();
     return true;
 }

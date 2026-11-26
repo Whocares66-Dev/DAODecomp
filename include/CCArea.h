@@ -136,7 +136,8 @@ public:
     unsigned int GetRoomCount();  // 0x0067B4B0
     int GetRoomIdAt(void* point);  // 0x0067B3D0
     void* GetTeam(int teamId, int teamType);  // 0x0066E3D0
-    // SEffectsHolder overrides (CCArea::vftable_at_cc 0x00B0DE7C: slot 15 0x0067AB40, slot 16 0x0067C070)
+    // SEffectsHolder overrides (CCArea::vftable_at_cc 0x00B0DE7C: slot 9 0x006898D0, slot 15 0x0067AB40, slot 16 0x0067C070)
+    unsigned char GetObjectType();  // 0x006898D0
     int CreateVisualForEffect(void* effect);
     int CreateVisual(int a0, int a1, int a2, int a3, int a4);
     TeamMap* GetTeamMapForType(int object_type);  // 0x006863C0

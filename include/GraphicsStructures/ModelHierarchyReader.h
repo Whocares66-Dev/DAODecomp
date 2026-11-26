@@ -7,6 +7,7 @@
 #include "Multithreading/SynchSafePointer.h"
 #include <stddef.h>
 
+namespace Gff4 { class StructReader; }
 namespace GraphicsStructures {
 class ObjectBlueprint;
 class ObjectNodeBlueprint;
@@ -16,6 +17,8 @@ public:
     ModelHierarchyReader(unsigned int arg);  // 0x00590C80
     ~ModelHierarchyReader();  // 0x00576060
     bool ReadGff4(const void* image, unsigned int size);  // 0x00596830
+    bool LoadModelHierarchy(void* id);  // 0x005968B0
+    bool ReadExport(Gff4::StructReader* structReader, void* nodeBlueprint);  // 0x0058F690
     Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint();  // 0x0057A510: the pointer at +0x24
     bool FinishBlueprint(void* handle);  // 0x00596540
     bool FinishOwnBlueprint();  // 0x00596820

@@ -19,7 +19,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public AttrPair {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
@@ -33,7 +33,7 @@ public:
     virtual void* Close();
     virtual void* Hide();
     static Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotified(void* attribute);
@@ -49,7 +49,7 @@ public:
     };
     static ClassNode s_classInfo;
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUISpellsTalents();
     virtual void* OnShow();

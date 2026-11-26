@@ -7,6 +7,7 @@
 // scene's units still carry their own vector views). Slots 14-16 are not decompiled yet: their parameters are unread.
 
 namespace Gff4 { class StructReader; }
+namespace Pathfinding { class Grid; }
 namespace Physics {
 class MaterialPrototype;
 class PhysicsObject;
@@ -53,7 +54,7 @@ public:
     virtual void GetContacts(void* filter, void* out) = 0;  // slot 32, ret 8
     virtual void GetFilteredContacts(void* out) = 0;  // slot 33, ret 4
     virtual void LoadEnvStatPhys(Gff4::StructReader* in) = 0;  // slot 34, ret 4
-    virtual void SaveStaticPhysics(/* signature not read: ret 0x10 */) = 0;  // slot 35
+    virtual bool SaveStaticPhysics(Pathfinding::Grid* grid, void** out, int* size, bool remove) = 0;  // slot 35, ret 0x10
     virtual bool LoadStaticPhysics(void* data, bool flag) = 0;  // slot 36, ret 8
     virtual bool IsStaticPhysicsLoaded() = 0;  // slot 37: +0x18B
     IPhysicsScene* DeletingDestructor(unsigned char flags);

@@ -20,7 +20,9 @@ public:
         static PhysicsAllocator s_instance;
         return &s_instance;
     }
-    virtual ~PhysicsAllocator();
+    virtual ~PhysicsAllocator() {}
+    using NxUserAllocator::malloc;
+    using NxUserAllocator::mallocDEBUG;
     virtual void* malloc(NxU32 size);
     virtual void* mallocDEBUG(NxU32 size, const char* fileName, int line);
     virtual void* realloc(void* memory, NxU32 size);

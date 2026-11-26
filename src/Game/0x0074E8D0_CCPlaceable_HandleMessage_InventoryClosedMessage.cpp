@@ -4,7 +4,7 @@
 #include <CCPlaceable.h>
 
 // FUNCTION: 0x0074E8D0
-bool CCPlaceable::HandleMessage_InventoryClosedMessage(int unused) {
+bool CCPlaceable::HandleMessage_InventoryClosedMessage(const ::InventoryClosedMessage&) {
     HandleEmptiedContainer();
     return true;
 }

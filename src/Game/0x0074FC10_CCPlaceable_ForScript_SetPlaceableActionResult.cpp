@@ -4,7 +4,7 @@
 #include <CCPlaceable.h>
 
 // FUNCTION: 0x0074FC10
-void CCPlaceable::ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, unsigned int param_3)
+void CCPlaceable::ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, bool param_3)
 {
     if (stateTable != 0 && param_2) {
         unsigned short r = stateTable->GetActionResult(state, param_1, param_3);

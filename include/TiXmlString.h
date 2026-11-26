@@ -6,6 +6,7 @@ class TiXmlString {
 public:
     struct Rep { size_t size; size_t capacity; };
     TiXmlString() : rep_(nullrep_) {}
+    TiXmlString(const char* copy);
     ~TiXmlString();
     inline char* alloc(unsigned int sz, unsigned int cap) {
         unsigned int* p = (unsigned int*)nullrep_;
@@ -25,6 +26,7 @@ public:
     TiXmlString& assign(const char* str, unsigned int len);
     TiXmlString& append(const char* str, size_t len);
     TiXmlString& operator=(const char* copy);
+    TiXmlString& operator+=(const TiXmlString& suffix);
     static char nullrep_[12];
     char* rep_;
 };

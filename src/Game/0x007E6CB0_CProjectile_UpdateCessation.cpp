@@ -40,7 +40,7 @@ __forceinline ProjectileCache::ProjectileEntry* GetProjectile(ProjectileCache* c
 namespace SmartData { class SmartObject { public: virtual void* GetClassInfo(); int pad0[21]; }; }
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
-    virtual int GetAnimation();
+    virtual AnimBase* GetAnimation();
     int pad0[(0x440 - 0x78)/4];
 };
 class CProjectile : public CCObject {

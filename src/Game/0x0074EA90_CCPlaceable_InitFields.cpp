@@ -36,7 +36,7 @@ typedef SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLoo
 namespace SmartData {
 class SmartObject : public Messages::MessageReceiver {
 public:
-    virtual void* Clone();
+    virtual Messages::MessageReceiver* Clone();
     int unk8[5];
     NamedMembers namedMembers;
 };

@@ -12,17 +12,8 @@ class StructReader;
 namespace Graphics { class ISceneInstance; }
 namespace EC { namespace Cutscene { class Actor; class Curve; } }
 
+#include <vector>
 extern float g_shadowRangeOverrideSq;
-
-namespace std {
-template<class T>
-class vector {
-public:
-    vector(unsigned int count = 0);
-    ~vector();
-    int unk[4];
-};
-}
 
 
 
@@ -32,7 +23,10 @@ __forceinline void InitializePosition(Math::Vector4f& v) {
 
 class CutscenePlayer {
 public:
-    struct BindRecord;
+    struct BindRecord {
+        char pad[0x3C];
+        ECBase::ECDynArray<ECBase::ECString> animationTreeNames;
+    };
 
     CutscenePlayer(Gff4::StructReader* gff4Struct, const ECBase::ECString& name);
     void Load(Gff4::StructReader* gff4Struct, bool loadResources);

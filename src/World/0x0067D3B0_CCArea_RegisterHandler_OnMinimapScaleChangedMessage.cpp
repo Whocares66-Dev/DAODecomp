@@ -21,9 +21,6 @@ public:
 };
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCArea, OnMinimapScaleChangedMessage,
-    &CCArea::HandleMessage> MinimapScaleHandler;
-
 // Name the executable's shared handler vtable without emitting a new one.
 namespace RegistrationMetadata { namespace Messages { namespace Private {
 template<class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType&)>
@@ -45,7 +42,7 @@ struct MinimapScaleHandlerStorage {
 // FUNCTION: 0x0067D3B0
 void Registration::CCArea::RegisterHandler_OnMinimapScaleChangedMessage()
 {
-    MinimapScaleHandler* h = reinterpret_cast<MinimapScaleHandler*>(new MinimapScaleHandlerStorage);
+    void* h = new MinimapScaleHandlerStorage;
     if ((OnMinimapScaleChangedMessage::GetType::s_guard & 1) == 0) {
         OnMinimapScaleChangedMessage::GetType::s_guard |= 1;
         OnMinimapScaleChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;

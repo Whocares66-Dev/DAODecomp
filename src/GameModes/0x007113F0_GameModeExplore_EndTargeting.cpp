@@ -1,13 +1,8 @@
 // Candidate for 0x007113F0 GameModeExplore::EndTargeting. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+#define DAOH_STATIC_g_abilityTargeting char
+#include <GameModeExplore.h>
+#include "ECBase/ECString.h"
 
 class GuiSystem {
 public:
@@ -20,7 +15,7 @@ public:
     virtual void vf48(); virtual void vf49(); virtual void vf50(); virtual void vf51(); virtual void vf52(); virtual void vf53(); virtual void vf54(); virtual void vf55();
     virtual void vf56(); virtual void vf57(); virtual void vf58(); virtual void vf59(); virtual void vf60(); virtual void vf61(); virtual void vf62(); virtual void vf63();
     virtual void vf64(); virtual void vf65(); virtual void vf66(); virtual void vf67();
-    virtual void SetText(std::wstring* s);
+    virtual void SetText(const ECBase::ECString& s);
 };
 
 class CClientExoApp {
@@ -31,14 +26,10 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-#define DAOH_STATIC_g_abilityTargeting char
-#include <GameModeExplore.h>
-
 // FUNCTION: 0x007113F0
 void GameModeExplore::EndTargeting()
 {
     reinterpret_cast<GameModeExplore*>(&g_abilityTargeting)->ResetAbilityTargeting();
     UpdateAim();
-    std::wstring s(L"standard");
-    g_clientExoApp->guiSystem->SetText(&s);
+    g_clientExoApp->guiSystem->SetText(L"standard");
 }

@@ -138,7 +138,7 @@ public:
     virtual void ApplyCameraShake(void*);
     virtual void SetAnimationPaused(unsigned char);
     virtual void SetFadeScale(float);
-    virtual int GetAnimation();
+    virtual AnimBase* GetAnimation();
     virtual int GetModelLodLevel();
     virtual unsigned char IsNotDeathblowing();
     virtual int IsActive();
@@ -165,7 +165,7 @@ public:
     virtual int ReadFields(void*, void*, void*);
     virtual void* GetItemContainer();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     static Messages::ClassInfo* StaticClassInfo();
     virtual void RegisterMessageHandlers();

@@ -24,12 +24,6 @@ public:
 }
 
 namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    unsigned int Crc32();
-};
-
 template<class T> class ECDynArray {
 public:
     void RemoveAt(unsigned int index);

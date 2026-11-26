@@ -97,7 +97,7 @@ public:
 class GUICharacterRecord : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageReceiver* Clone();
     virtual int RegisterClass();
     virtual ~GUICharacterRecord();
     virtual void OnShow();

@@ -82,7 +82,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual void* GetOwner();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
 };
 }
@@ -105,7 +105,7 @@ public:
     virtual void ApplyCameraShake(void*);
     virtual void SetAnimationPaused(unsigned char);
     virtual void SetFadeScale(float);
-    virtual int GetAnimation();
+    virtual AnimBase* GetAnimation();
     virtual int GetModelLodLevel();
     virtual unsigned char IsNotDeathblowing();
     virtual int IsActive();

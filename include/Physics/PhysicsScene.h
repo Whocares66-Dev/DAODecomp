@@ -90,7 +90,7 @@ public:
     virtual void GetContacts(void* filter, void* out);  // slot 32, 0x00826CD0
     virtual void GetFilteredContacts(void* out);  // slot 33, 0x00826E60
     virtual void LoadEnvStatPhys(Gff4::StructReader* in);  // slot 34, 0x00822B10
-    virtual void SaveStaticPhysics();  // slot 35, 0x0082A830, not yet matched (ret 0x10)
+    virtual bool SaveStaticPhysics(Pathfinding::Grid* grid, void** out, int* size, bool remove);  // slot 35, 0x0082A830 (ret 0x10)
     virtual bool LoadStaticPhysics(void* data, bool flag);  // slot 36, 0x0082B990
     virtual bool IsStaticPhysicsLoaded();  // slot 37, 0x0082D7E0
     virtual void Step();  // slot 38, 0x0082D7F0

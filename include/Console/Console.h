@@ -16,7 +16,7 @@ public:
     virtual bool BindKey(unsigned short key, void* command);  // 0x00843E70
     virtual bool UnbindKey(unsigned short key);  // 0x00843EC0
     virtual void* OnCharacter(unsigned short ch);  // 0x00844420
-    virtual void ExecuteCommand();
+    virtual const ECBase::ECString& ExecuteCommand(const ECBase::ECString& line, bool quiet);
     virtual void ExecuteStream();
     virtual void NavigateHistory();  // 0x00841B20
     virtual void* GetMatchingNames(void* prefix);  // 0x00843AF0
@@ -24,7 +24,7 @@ public:
     virtual void SetViewportHeight(int height);  // 0x00840D60
     virtual void SetDisabled(bool disabled);  // 0x00840D70
     virtual void AddMessage();  // 0x008434C0
-    virtual void PrintAt();  // 0x008431A0
+    virtual int PrintAt(ECBase::ECString* text, int row, int fromBottom, float seconds);  // 0x008431A0
     virtual void vfunction14(int value);  // 0x00844120
 
     Console();  // 0x00843F90
@@ -37,6 +37,7 @@ public:
     void GetLineScreenPosition(int* outX, int* outY, int mode, int index, float x);  // 0x00840C20
     void HandleCharacter(unsigned short ch);  // 0x008442B0
     void PrintCompletions();  // 0x008413A0
+    void PrintQueuedLines();  // 0x00841160
     void RemoveMessage(int id);  // 0x00841BF0
     void SetField_0x7C(int value);  // 0x00840D20
     void SetFont(void* font);  // 0x00840D30

@@ -84,7 +84,7 @@ public:
     virtual int ParseAddressString(void* text, int* outKind, void* outAddress, void* arg4, void* outPort);
     virtual void* GetHostAddressPortString();
     virtual void* GetLocalHostAddressString();
-    virtual int GetUdpSocket();
+    virtual int* GetUdpSocket();
     virtual void ReturnToStartMenu(int value);
     virtual void vf104();
     virtual void vfunction67(unsigned short value);
