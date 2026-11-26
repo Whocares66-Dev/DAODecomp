@@ -1,5 +1,5 @@
-#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
-#include "Resources.h"  // verified class header (tools/adopt.py)
+#include "ECFileAccess/FileAccess.h" // verified class header (tools/adopt.py)
+#include "Resources.h" // verified class header (tools/adopt.py)
 #include <fmod.hpp>
 #include <windows.h>
 #include <fmod_event.hpp>
@@ -8,7 +8,8 @@
 #include "EclipsePrivate/ReverbChannelGroup.h"
 
 // From src/Audio/0x005BE2D0_FMODFileReadCallback.cpp
-namespace Multithreading {
+namespace Multithreading
+{
 struct Semaphore {
     bool Wait(unsigned int timeoutMs);
     bool Release(long count);
@@ -16,11 +17,11 @@ struct Semaphore {
 }
 
 struct FMODFileState {
-    ECFileAccess::FileAccess* file;   // +0
-    Resources res;                    // +4
-    unsigned int pos;                 // +8
-    unsigned int size;                // +0xc
-    Multithreading::Semaphore sem;    // +0x10
+    ECFileAccess::FileAccess* file; // +0
+    Resources res; // +4
+    unsigned int pos; // +8
+    unsigned int size; // +0xc
+    Multithreading::Semaphore sem; // +0x10
 };
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned int count);
@@ -114,19 +115,19 @@ bool GetChannelGroupSoundLengthMs(FMOD::ChannelGroup* channelGroup, unsigned int
         return false;
     for (int i = 0; i < numChannels; ++i) {
         FMOD::Channel* channel;
-        if (channelGroup->getChannel(i, &channel) == FMOD_OK && channel != 0 &&
-            channel->getPosition(outLengthMs, FMOD_TIMEUNIT_MS) == FMOD_OK) {
+        if (channelGroup->getChannel(i, &channel) == FMOD_OK && channel != 0
+            && channel->getPosition(outLengthMs, FMOD_TIMEUNIT_MS) == FMOD_OK) {
 
-            if (channel->getCurrentSound(&sound) == FMOD_OK &&
-                sound->getLength(outLengthMs, FMOD_TIMEUNIT_MS) == FMOD_OK)
+            if (channel->getCurrentSound(&sound) == FMOD_OK
+                && sound->getLength(outLengthMs, FMOD_TIMEUNIT_MS) == FMOD_OK)
                 return true;
         }
     }
     if (channelGroup->getNumGroups(&numGroups) == FMOD_OK) {
         for (int j = 0; j < numGroups; ++j) {
 
-            if (channelGroup->getGroup(j, &group) == FMOD_OK && group != 0 &&
-                GetChannelGroupSoundLengthMs(group, outLengthMs))
+            if (channelGroup->getGroup(j, &group) == FMOD_OK && group != 0
+                && GetChannelGroupSoundLengthMs(group, outLengthMs))
                 return true;
         }
     }
@@ -169,23 +170,23 @@ bool SetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int positionM
 // From src/Audio/0x005C02D0_FMODFileCloseCallback.cpp
 // Candidate for 0x005C02D0 FMODFileCloseCallback.
 
-class FMODStream {
+class FMODStream
+{
 public:
     virtual void Dispose(int freeMemory);
 };
 
-
-
-class FMODFileHandle {
+class FMODFileHandle
+{
 public:
     ~FMODFileHandle();
     FMODStream* stream0;
     Resources unk4;
 };
 
-
 // FUNCTION: 0x005C02D0
-int __stdcall FMODFileCloseCallback(FMODFileHandle* h, void* userData) {
+int __stdcall FMODFileCloseCallback(FMODFileHandle* h, void* userData)
+{
     if (h == 0) {
         return (int)((char*)h + 0x25);
     }
@@ -208,9 +209,12 @@ struct ReverbProps;
 
 extern FMOD::EventSystem* g_fmodEventSystem;
 
-struct ReverbBlock31 { int v[31]; };
+struct ReverbBlock31 {
+    int v[31];
+};
 
-class ReverbChannelGroup {
+class ReverbChannelGroup
+{
 public:
     int unk00;
     int unk04;
@@ -326,8 +330,10 @@ void ReverbChannelGroup::UpdateFade(float dt)
         unk198 = unk198 - dt / unk19C;
         BlendInt(unk34, unkB0, &unk12C);
         if (unk04 != 0) {
-            if (unk12C > -10000) ((FMOD::DSP*)unk04)->setBypass(false);
-            else ((FMOD::DSP*)unk04)->setBypass(true);
+            if (unk12C > -10000)
+                ((FMOD::DSP*)unk04)->setBypass(false);
+            else
+                ((FMOD::DSP*)unk04)->setBypass(true);
         }
         if (unk198 > zero) {
             BlendFloat(unk84, unk100, &unk17C);
@@ -357,8 +363,10 @@ void ReverbChannelGroup::UpdateFade(float dt)
             unk198 = 0.0f;
             *(ReverbBlock31*)&unk11C = *(ReverbBlock31*)&unk24;
             if (old != 0) {
-                if (unk34 <= -10000) ((FMOD::DSP*)old)->setBypass(true);
-                else ((FMOD::DSP*)old)->setBypass(false);
+                if (unk34 <= -10000)
+                    ((FMOD::DSP*)old)->setBypass(true);
+                else
+                    ((FMOD::DSP*)old)->setBypass(false);
             }
         }
         if (unk04 != 0) {
@@ -376,12 +384,14 @@ void ReverbChannelGroup::UpdateFade(float dt)
 // From src/Audio/0x005C4140_CreateReverbChannelGroup.cpp
 // Candidate for 0x005C4140 CreateReverbChannelGroup.
 
-namespace EclipsePrivate {
-    extern std::vector<ReverbChannelGroup*> g_reverbChannelGroups;
+namespace EclipsePrivate
+{
+extern std::vector<ReverbChannelGroup*> g_reverbChannelGroups;
 }
 
 // FUNCTION: 0x005C4140
-EclipsePrivate::ReverbChannelGroup* __cdecl CreateReverbChannelGroup(ECBase::ECString* name, int index, EclipsePrivate::ReverbChannelGroup* parent, bool withDsp)
+EclipsePrivate::ReverbChannelGroup* __cdecl CreateReverbChannelGroup(
+    ECBase::ECString* name, int index, EclipsePrivate::ReverbChannelGroup* parent, bool withDsp)
 {
     EclipsePrivate::ReverbChannelGroup* group = new EclipsePrivate::ReverbChannelGroup();
     {

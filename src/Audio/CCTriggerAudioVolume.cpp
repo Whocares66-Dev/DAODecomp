@@ -73,7 +73,9 @@ int CCTriggerAudioVolume::LoadFromStruct(void* saveStruct)
 
 // From src/Audio/0x0079B550_CCTriggerAudioVolume_CCTriggerAudioVolume.cpp
 // FUNCTION: 0x0079B550
-CCTriggerAudioVolume::CCTriggerAudioVolume() : unk530(0.0f), sounds(0)
+CCTriggerAudioVolume::CCTriggerAudioVolume()
+    : unk530(0.0f)
+    , sounds(0)
 {
     unk534 = 4.0f;
 }

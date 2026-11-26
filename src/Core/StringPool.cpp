@@ -8,20 +8,20 @@
 #include "Multithreading/ScopedLock.h"
 #include "Stub.h"
 
-namespace ECPrivate {
+namespace ECPrivate
+{
 void __cdecl LogPrintf(const char* fmt, ...);
 unsigned int __cdecl AlignedBlockSize(unsigned int size, unsigned int alignShift);
 }
 
-
 // From src/Core/0x004BACA0_ECPrivate_StringPool_StringPool.cpp
 // FUNCTION: 0x004BACA0
-ECPrivate::StringPool::~StringPool() {
-}
+ECPrivate::StringPool::~StringPool() { }
 
 // From src/Core/0x004BAF80_ECPrivate_StringPool_Reallocate.cpp
 // FUNCTION: 0x004BAF80
-void* ECPrivate::StringPool::Reallocate(void* ptr, unsigned int newSize) {
+void* ECPrivate::StringPool::Reallocate(void* ptr, unsigned int newSize)
+{
     void* dst;
     unsigned int* footer;
     if (ptr != 0) {

@@ -1,7 +1,7 @@
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
 #include "AnimBase.h"
-#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h" // verified class header (tools/adopt.py)
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IRenderableNode.h"
 #include "ECBase/ECDynArray.h"
@@ -10,45 +10,106 @@ class AnimModelLods;
 
 class AnimModel;
 
-class AnimModelInstance {
+class AnimModelInstance
+{
 public:
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
-    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
-    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
-    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
-    virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
-    virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
-    virtual void v36(); virtual void v37(); virtual void v38();
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
     virtual void SetModelFlags(unsigned int bits);
 };
 
-class AnimModel {
+class AnimModel
+{
 public:
     virtual ~AnimModel();
-    virtual void V01(); virtual void V02(); virtual void V03();
-    virtual void V04(); virtual void V05(); virtual void V06(); virtual void V07();
-    virtual void V08(); virtual void V09(); virtual void V0A(); virtual void V0B();
-    virtual void V0C(); virtual void V0D(); virtual void V0E(); virtual void V0F();
-    virtual void V10(); virtual void V11(); virtual void V12(); virtual void V13();
-    virtual void V14(); virtual void V15(); virtual void V16(); virtual void V17();
-    virtual void V18(); virtual void V19(); virtual void V1A(); virtual void V1B();
-    virtual void V1C(); virtual void V1D(); virtual void V1E(); virtual void V1F();
-    virtual void V20(); virtual void V21(); virtual void V22(); virtual void V23();
-    virtual void V24(); virtual void V25(); virtual void V26(); virtual void V27();
+    virtual void V01();
+    virtual void V02();
+    virtual void V03();
+    virtual void V04();
+    virtual void V05();
+    virtual void V06();
+    virtual void V07();
+    virtual void V08();
+    virtual void V09();
+    virtual void V0A();
+    virtual void V0B();
+    virtual void V0C();
+    virtual void V0D();
+    virtual void V0E();
+    virtual void V0F();
+    virtual void V10();
+    virtual void V11();
+    virtual void V12();
+    virtual void V13();
+    virtual void V14();
+    virtual void V15();
+    virtual void V16();
+    virtual void V17();
+    virtual void V18();
+    virtual void V19();
+    virtual void V1A();
+    virtual void V1B();
+    virtual void V1C();
+    virtual void V1D();
+    virtual void V1E();
+    virtual void V1F();
+    virtual void V20();
+    virtual void V21();
+    virtual void V22();
+    virtual void V23();
+    virtual void V24();
+    virtual void V25();
+    virtual void V26();
+    virtual void V27();
     virtual void V28(unsigned bits);
 };
 
-namespace PtrVector_AtOrDefault {
+namespace PtrVector_AtOrDefault
+{
 extern Graphics::IRenderableNode* s_default;
 }
 
-
 // From src/Animation/AnimBaseWield.cpp
 // FUNCTION: 0x00A66880
-AnimBaseWield::AnimBaseWield() : AnimBase()
+AnimBaseWield::AnimBaseWield()
+    : AnimBase()
 {
     flags = flags | 2;
     for (int i = 0; i < 2; ++i) {
@@ -113,7 +174,8 @@ void AnimBaseWield::AddToScene(void* scene)
             if (lod != 0 && lod->currentModel != 0) {
                 AnimModel* model = 0;
                 AnimModelLods* currentLods = *p;
-                if (currentLods) model = (AnimModel *)(currentLods->currentModel);
+                if (currentLods)
+                    model = (AnimModel*)(currentLods->currentModel);
                 ((Graphics::ISceneInstance*)scene)->AddObject(reinterpret_cast<Graphics::IBaseObject*>(model), true);
             }
             ++p;
@@ -127,7 +189,7 @@ void AnimBaseWield::AddToScene(void* scene)
 // FUNCTION: 0x00A66AF0
 void AnimBaseWield::RemoveWeaponsFromScene()
 {
-    Graphics::ISceneInstance* scene = (Graphics::ISceneInstance *)(GetSceneInstance());
+    Graphics::ISceneInstance* scene = (Graphics::ISceneInstance*)(GetSceneInstance());
     if (scene != 0) {
         AnimModelLods** p = weaponLods;
         for (int i = 2; i != 0; --i) {
@@ -135,7 +197,8 @@ void AnimBaseWield::RemoveWeaponsFromScene()
             if (lod != 0 && lod->currentModel != 0) {
                 void* model = 0;
                 AnimModelLods*& other = *p;
-                if (other) model = other->currentModel;
+                if (other)
+                    model = other->currentModel;
                 scene->RemoveObject(model, 0);
             }
             ++p;
@@ -151,7 +214,7 @@ void AnimBaseWield::SetModelFlags(unsigned int bits)
     int n = 2;
     do {
         if (*p != 0) {
-            AnimModelInstance* m = (AnimModelInstance *)((*p)->currentModel);
+            AnimModelInstance* m = (AnimModelInstance*)((*p)->currentModel);
             if (m != 0) {
                 m->SetModelFlags(bits);
             }
@@ -237,7 +300,7 @@ void AnimBaseWield::ClearModelFlags(unsigned int bits)
     do {
         AnimModelLods* l = *p;
         if (l != 0) {
-            AnimModel* m = (AnimModel *)(l->currentModel);
+            AnimModel* m = (AnimModel*)(l->currentModel);
             if (m != 0) {
                 m->V28(bits);
             }
@@ -258,8 +321,8 @@ bool AnimBaseWield::ApplyWeaponTint(void* tint, unsigned char slot)
             ECBase::ECDynArray<unsigned int> list(0);
             weapon->GetNodesOfKind(1, &list);
             for (unsigned int i = 0; i < list.InlineSize(); ++i) {
-                Graphics::IRenderableNode** p = i < list.InlineSize()
-                    ? (Graphics::IRenderableNode**)&list.CheckedAt(i) : &PtrVector_AtOrDefault::s_default;
+                Graphics::IRenderableNode** p = i < list.InlineSize() ? (Graphics::IRenderableNode**)&list.CheckedAt(i)
+                                                                      : &PtrVector_AtOrDefault::s_default;
                 SetTintMaskColors(*p, tint);
             }
         }

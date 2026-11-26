@@ -11,8 +11,10 @@ extern unsigned int DAT_00AF046C;
 extern bool g_inUmbraDepthPass;
 extern float g_cutoffFade;
 
-namespace Graphics {
-class GraphicsDriver {
+namespace Graphics
+{
+class GraphicsDriver
+{
 public:
     virtual ~GraphicsDriver();
     virtual void ToggleFullscreen();
@@ -56,7 +58,8 @@ public:
     virtual void SetRenderState(int state, unsigned int value);
 };
 
-class MaterialObjectInstance {
+class MaterialObjectInstance
+{
 public:
     virtual void vf0();
     virtual void vf4();
@@ -66,11 +69,8 @@ public:
 GraphicsDriver* __cdecl GetCurrentDriver();
 }
 
-namespace GraphicsStructures {
-
-
-
-
+namespace GraphicsStructures
+{
 
 }
 
@@ -95,7 +95,8 @@ void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int* level, flo
 
 // From src/Rendering/0x00531B80_GraphicsStructures_SpeedTreeModel_LoadTree.cpp
 // FUNCTION: 0x00531B80
-bool GraphicsStructures::SpeedTreeModel::LoadTree(const ECBase::ECString& name, CSpeedWind* speedWind, float width, float height)
+bool GraphicsStructures::SpeedTreeModel::LoadTree(
+    const ECBase::ECString& name, CSpeedWind* speedWind, float width, float height)
 {
     if ((flags & 0x1000000) != 0) {
         return false;

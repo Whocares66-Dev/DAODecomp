@@ -1,9 +1,9 @@
 #include "CClientExoApp.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 #include <windows.h>
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 
@@ -32,16 +32,14 @@ float __stdcall ClampReach60(float value)
 // From src/Game/0x006A0FA0_ApplyFacialHairColor.cpp
 // Candidate for 0x006A0FA0 ApplyFacialHairColor.
 
-
-
-namespace Math {
+namespace Math
+{
 
 }
 
-
-
 // Virtual table stand-in: slots 0..27 unknown, slot 28 (+0x70) takes the name, slot 6 (+0x18) takes none.
-class VT {
+class VT
+{
 public:
     virtual void* s0();
     virtual void* s1();
@@ -90,47 +88,74 @@ void __cdecl ApplyFacialHairColor(void* creature, void* model, void* name, void*
     static ECBase::ECString s_facialHairColourParamName(L"g_vFacialHairColour");
     VT* c = (VT*)((Model*)model)->stage->b->s28(name);
     if (c != 0) {
-        void* v = ((Graphics::MaterialObjectInstance*)c->s6())->GetVector4Parameter((void*)&s_facialHairColourParamName);
+        void* v
+            = ((Graphics::MaterialObjectInstance*)c->s6())->GetVector4Parameter((void*)&s_facialHairColourParamName);
         if (v != 0) {
             ((Math::VectorUA4f*)v)->Math::VectorUA4f::VectorUA4f((char*)block + 0x4c);
             return;
         }
-        ((Graphics::MaterialObjectInstance*)c->s6())->SetParameter((void*)&s_facialHairColourParamName, (char*)block + 0x4c, 0);
+        ((Graphics::MaterialObjectInstance*)c->s6())
+            ->SetParameter((void*)&s_facialHairColourParamName, (char*)block + 0x4c, 0);
     }
 }
 
 // From src/Game/0x006A1090_FindEquipmentPartNode.cpp
-class CAppearance {
+class CAppearance
+{
 public:
     void EquipmentPartName(ECBase::ECString* out, unsigned char part);
 };
 
-class ModelNode {
+class ModelNode
+{
 public:
-    virtual void vf00();  virtual void vf04();  virtual void vf08();  virtual void vf0C();
-    virtual void vf10();  virtual void vf14();  virtual void vf18();  virtual void vf1C();
-    virtual void vf20();  virtual void vf24();  virtual void vf28();  virtual void vf2C();
-    virtual void vf30();  virtual void vf34();  virtual void vf38();  virtual void vf3C();
-    virtual void vf40();  virtual void vf44();  virtual void vf48();  virtual void vf4C();
-    virtual void vf50();  virtual void vf54();  virtual void vf58();  virtual void vf5C();
-    virtual void vf60();  virtual void vf64();  virtual void vf68();  virtual void vf6C();
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void vf4C();
+    virtual void vf50();
+    virtual void vf54();
+    virtual void vf58();
+    virtual void vf5C();
+    virtual void vf60();
+    virtual void vf64();
+    virtual void vf68();
+    virtual void vf6C();
     virtual ModelNode* FindNode(const ECBase::ECString* name);
 };
 
 struct Holder {
     int unk0;
-    ModelNode* model;        // +0x04
+    ModelNode* model; // +0x04
 };
 
 struct ModelRef {
     int pad0[6];
-    Holder* holder;          // +0x18
+    Holder* holder; // +0x18
 };
 
 // FUNCTION: 0x006A1090
 ModelNode* FindEquipmentPartNode(CAppearance* app, ModelRef* obj, unsigned char part)
 {
-    struct ChestName { int pad[7]; };
+    struct ChestName {
+        int pad[7];
+    };
     static ChestName s_chestNodeNames[3];
     ECBase::ECString name;
     ModelNode* node = 0;
@@ -142,7 +167,8 @@ ModelNode* FindEquipmentPartNode(CAppearance* app, ModelRef* obj, unsigned char 
                 unsigned i = 0;
                 do {
                     node = obj->holder->model->FindNode(p);
-                    if (node != 0) break;
+                    if (node != 0)
+                        break;
                     i += 0x1c;
                     p += 1;
                 } while (i < 0x54);
@@ -157,7 +183,8 @@ ModelNode* FindEquipmentPartNode(CAppearance* app, ModelRef* obj, unsigned char 
 // From src/Game/0x006A1240_LoadWeaponAndApplyTint.cpp
 // Stand-in declarations for LoadWeaponAndApplyTint (0x006A1240)
 
-class AnimBaseWield {
+class AnimBaseWield
+{
 public:
     char pad0[0x10];
     unsigned char unk10;
@@ -181,21 +208,16 @@ bool __cdecl LoadWeaponAndApplyTint(void* animBase, void* a2, void* tint, int sl
 // From src/Game/0x006AD2A0_FindInListByAttribute0x58.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-
-
-class EffectGUIInfo {
+class EffectGUIInfo
+{
 public:
     int pad0[0x58 / 4];
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> unk58;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
+        unk58;
 };
 
-
-
-
-
 // FUNCTION: 0x006AD2A0
-EffectGUIInfo* __cdecl FindInListByAttribute0x58(
-    int id, ECBase::ECDynArray<EffectGUIInfo*>* list)
+EffectGUIInfo* __cdecl FindInListByAttribute0x58(int id, ECBase::ECDynArray<EffectGUIInfo*>* list)
 {
     for (unsigned i = 0; i < list->size(); ++i) {
         if ((*list)[i]->unk58.Get() == id)

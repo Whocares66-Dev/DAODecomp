@@ -1,18 +1,22 @@
 #include "DADM.h"
 #include "DADM/PacketBuffer.h"
-#define StartService StartService(); bool QueueStartServiceTask
+#define StartService                                                                                                   \
+    StartService();                                                                                                    \
+    bool QueueStartServiceTask
 #include "StartDADMServiceTask.h"
 #undef StartService
 #include "Multithreading/ThreadManager.h"
 #include "EclipseGame.h"
 #include "CClientExoApp.h"
-#include "DADM/PacketBuffer.h"  // verified class header (tools/adopt.py)
+#include "DADM/PacketBuffer.h" // verified class header (tools/adopt.py)
 #include "VC8VectorAccess.h"
 #include "HttpManager.h"
 #include "GameModeController.h"
 #include <windows.h>
 #include "Stub.h"
-#define LOG(line, ...) if (!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
+#define LOG(line, ...)                                                                                                 \
+    if (!Stub::ReturnFalse() && EngineServices::Get())                                                                 \
+    ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
 
 inline StartDADMServiceTask::StartDADMServiceTask(DADM* service)
     : Multithreading::Task(4)
@@ -21,7 +25,8 @@ inline StartDADMServiceTask::StartDADMServiceTask(DADM* service)
     started = 0;
 }
 
-class OnlineFeatures {
+class OnlineFeatures
+{
 public:
     char pad[0x6d2c];
 };
@@ -40,22 +45,25 @@ __declspec(noinline) void DADM::PacketBuffer::WriteDword(unsigned int value)
     consumed += 4;
 }
 
-namespace ECResMan {
+namespace ECResMan
+{
 int* Manager();
 }
 
-namespace EngineServices {
+namespace EngineServices
+{
 int Get();
 }
 
-namespace EngineServices {
+namespace EngineServices
+{
 void* GetLog();
 }
 
-namespace ECLog {
+namespace ECLog
+{
 void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...);
 }
-
 
 // From src/Online/DADM.cpp
 // FUNCTION: 0x004A4AF0
@@ -130,8 +138,9 @@ bool DADM::QueueStartServiceTask()
 
 // From src/Online/0x004A52C0_DADM_RequestEntitlementRefresh.cpp
 // FUNCTION: 0x004A52C0
-void DADM::RequestEntitlementRefresh() {
-	unk159 = 1;
+void DADM::RequestEntitlementRefresh()
+{
+    unk159 = 1;
 }
 
 // From src/Online/0x004A52F0_DADM_IsGameModePregame.cpp
@@ -306,7 +315,8 @@ bool DADM::AddOfferRequest(void* s1, void* s2, void* s3, void* s4, bool flag)
 void DADM::StartQueuedDownloads()
 {
     for (unsigned int i = 0; i < messages.size(); ++i) {
-        if (!IsIdle()) return;
+        if (!IsIdle())
+            return;
         if (messages[i]->state == 4)
             RequestDownloadOf(messages[i]);
     }
@@ -334,7 +344,8 @@ void DADM::ProcessReceivedData()
         } else if (!unk150) {
             return;
         }
-        if (packet->Size() < unk14c) return;
+        if (packet->Size() < unk14c)
+            return;
         if (unk14c == packet->Size()) {
             ProcessPacket();
             packet->Free();
@@ -345,7 +356,8 @@ void DADM::ProcessReceivedData()
             }
             packet = 0;
         } else {
-            if (unk14c >= packet->Size()) return;
+            if (unk14c >= packet->Size())
+                return;
             if (!ProcessPacket()) {
                 unsigned int n = unk14c;
                 PacketBuffer* b = packet;
@@ -404,43 +416,108 @@ void DADM::BeginContentEvent(bool installed)
 
 // From src/Online/0x004A4DC0_DADM_StartService.cpp
 // FUNCTION: 0x004A4DC0
-bool DADM::StartService() {
- SC_HANDLE manager = OpenSCManagerW(0, 0, 0x20015);
- if (!manager) { LOG(0x6c4, L"OpenSCManager failed (%d)", GetLastError()); return false; }
- SC_HANDLE service = OpenServiceW(manager, L"DAUpdaterSvc", 0x20015);
- if (!service) { LOG(0x6ce, L"OpenService failed (%d)", GetLastError()); CloseServiceHandle(manager); return false; }
- SERVICE_STATUS_PROCESS status; DWORD needed;
- if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE*)&status, sizeof(status), &needed)) { LOG(0x6dc, L"QueryServiceStatusEx failed (%d)", GetLastError()); CloseServiceHandle(service); CloseServiceHandle(manager); return false; }
- if (status.dwCurrentState != SERVICE_STOPPED) {
-  if (status.dwCurrentState != SERVICE_STOP_PENDING) { LOG(0x6e5, L"Cannot start the service because it is already running"); CloseServiceHandle(service); CloseServiceHandle(manager); return true; }
-  do {
-   DWORD start = GetTickCount(); DWORD checkpoint = status.dwCheckPoint; DWORD wait = status.dwWaitHint / 10;
-   if (wait < 1000) wait = 1000; else if (wait > 10000) wait = 10000;
-   Sleep(wait);
-   if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE*)&status, sizeof(status), &needed)) { LOG(0x70d, L"QueryServiceStatusEx failed (%d)", GetLastError()); CloseServiceHandle(service); CloseServiceHandle(manager); return false; }
-   if (status.dwCheckPoint > checkpoint) { start = GetTickCount(); checkpoint = status.dwCheckPoint; }
-   else if (GetTickCount() - start > status.dwWaitHint) { LOG(0x71d, L"Timeout waiting for service to stop"); CloseServiceHandle(service); CloseServiceHandle(manager); return false; }
-  } while (status.dwCurrentState == SERVICE_STOP_PENDING);
- }
- if (!StartServiceW(service, 0, 0)) { LOG(0x72a, L"StartService failed (%d)", GetLastError()); CloseServiceHandle(service); CloseServiceHandle(manager); return false; }
- LOG(0x731, L"Service start pending...");
- if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE*)&status, sizeof(status), &needed)) { LOG(0x73b, L"QueryServiceStatusEx failed (%d)", GetLastError()); CloseServiceHandle(service); CloseServiceHandle(manager); return false; }
- DWORD start = GetTickCount(); DWORD checkpoint = status.dwCheckPoint;
- while (status.dwCurrentState == SERVICE_START_PENDING) {
-  DWORD wait = status.dwWaitHint / 10; if (wait < 1000) wait = 1000; else if (wait > 10000) wait = 10000;
-  Sleep(wait);
-  if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE*)&status, sizeof(status), &needed)) { LOG(0x75e, L"QueryServiceStatusEx failed (%d)", GetLastError()); break; }
-  if (status.dwCheckPoint > checkpoint) { start = GetTickCount(); checkpoint = status.dwCheckPoint; }
-  else if (GetTickCount() - start > status.dwWaitHint) break;
- }
- bool result = false;
- if (status.dwCurrentState == SERVICE_RUNNING) { LOG(0x777, L"Service started successfully."); result = true; }
- else { LOG(0x780, L"Service not started. Current State: %d - Exit Code: %d - Check Point: %d - Wait Hint: %d", status.dwCurrentState, status.dwWin32ExitCode, status.dwCheckPoint, status.dwWaitHint); }
- CloseServiceHandle(service); CloseServiceHandle(manager); return result;
+bool DADM::StartService()
+{
+    SC_HANDLE manager = OpenSCManagerW(0, 0, 0x20015);
+    if (!manager) {
+        LOG(0x6c4, L"OpenSCManager failed (%d)", GetLastError());
+        return false;
+    }
+    SC_HANDLE service = OpenServiceW(manager, L"DAUpdaterSvc", 0x20015);
+    if (!service) {
+        LOG(0x6ce, L"OpenService failed (%d)", GetLastError());
+        CloseServiceHandle(manager);
+        return false;
+    }
+    SERVICE_STATUS_PROCESS status;
+    DWORD needed;
+    if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE*)&status, sizeof(status), &needed)) {
+        LOG(0x6dc, L"QueryServiceStatusEx failed (%d)", GetLastError());
+        CloseServiceHandle(service);
+        CloseServiceHandle(manager);
+        return false;
+    }
+    if (status.dwCurrentState != SERVICE_STOPPED) {
+        if (status.dwCurrentState != SERVICE_STOP_PENDING) {
+            LOG(0x6e5, L"Cannot start the service because it is already running");
+            CloseServiceHandle(service);
+            CloseServiceHandle(manager);
+            return true;
+        }
+        do {
+            DWORD start = GetTickCount();
+            DWORD checkpoint = status.dwCheckPoint;
+            DWORD wait = status.dwWaitHint / 10;
+            if (wait < 1000)
+                wait = 1000;
+            else if (wait > 10000)
+                wait = 10000;
+            Sleep(wait);
+            if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE*)&status, sizeof(status), &needed)) {
+                LOG(0x70d, L"QueryServiceStatusEx failed (%d)", GetLastError());
+                CloseServiceHandle(service);
+                CloseServiceHandle(manager);
+                return false;
+            }
+            if (status.dwCheckPoint > checkpoint) {
+                start = GetTickCount();
+                checkpoint = status.dwCheckPoint;
+            } else if (GetTickCount() - start > status.dwWaitHint) {
+                LOG(0x71d, L"Timeout waiting for service to stop");
+                CloseServiceHandle(service);
+                CloseServiceHandle(manager);
+                return false;
+            }
+        } while (status.dwCurrentState == SERVICE_STOP_PENDING);
+    }
+    if (!StartServiceW(service, 0, 0)) {
+        LOG(0x72a, L"StartService failed (%d)", GetLastError());
+        CloseServiceHandle(service);
+        CloseServiceHandle(manager);
+        return false;
+    }
+    LOG(0x731, L"Service start pending...");
+    if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE*)&status, sizeof(status), &needed)) {
+        LOG(0x73b, L"QueryServiceStatusEx failed (%d)", GetLastError());
+        CloseServiceHandle(service);
+        CloseServiceHandle(manager);
+        return false;
+    }
+    DWORD start = GetTickCount();
+    DWORD checkpoint = status.dwCheckPoint;
+    while (status.dwCurrentState == SERVICE_START_PENDING) {
+        DWORD wait = status.dwWaitHint / 10;
+        if (wait < 1000)
+            wait = 1000;
+        else if (wait > 10000)
+            wait = 10000;
+        Sleep(wait);
+        if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE*)&status, sizeof(status), &needed)) {
+            LOG(0x75e, L"QueryServiceStatusEx failed (%d)", GetLastError());
+            break;
+        }
+        if (status.dwCheckPoint > checkpoint) {
+            start = GetTickCount();
+            checkpoint = status.dwCheckPoint;
+        } else if (GetTickCount() - start > status.dwWaitHint)
+            break;
+    }
+    bool result = false;
+    if (status.dwCurrentState == SERVICE_RUNNING) {
+        LOG(0x777, L"Service started successfully.");
+        result = true;
+    } else {
+        LOG(0x780, L"Service not started. Current State: %d - Exit Code: %d - Check Point: %d - Wait Hint: %d",
+            status.dwCurrentState, status.dwWin32ExitCode, status.dwCheckPoint, status.dwWaitHint);
+    }
+    CloseServiceHandle(service);
+    CloseServiceHandle(manager);
+    return result;
 }
 
 // From src/Online/0x004A52E0_DADM_IsIdle.cpp
 // FUNCTION: 0x004A52E0
-bool DADM::IsIdle() {
-	return unk21 == 0;
+bool DADM::IsIdle()
+{
+    return unk21 == 0;
 }

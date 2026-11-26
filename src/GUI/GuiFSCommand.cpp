@@ -6,7 +6,7 @@
 #include "EclipseGame.h"
 #include "GUI/GUIManager.h"
 #include <windows.h>
-#include "InputModes.h"  // verified class header (tools/adopt.py)
+#include "InputModes.h" // verified class header (tools/adopt.py)
 #include "InputModes.h"
 #include "InputModeGroup.h"
 #include "GuiMovie.h"
@@ -34,20 +34,28 @@ extern CRules* g_rules;
 void Gui_Get2DACellAsString(C2DASource* table, ECBase::ECString* out, int row, int column);
 
 // the column name's hash, inline: Crc32Wide over the lowered copy's characters
-__forceinline unsigned int Hash(const ECBase::ECString& s) { return Crc32Wide(s.c_str(), s.size()); }
+__forceinline unsigned int Hash(const ECBase::ECString& s)
+{
+    return Crc32Wide(s.c_str(), s.size());
+}
 
 extern CRules* g_rules;
 
 // the column name's hash, inline: Crc32Wide over the lowered copy's characters
-__forceinline unsigned int HashLower(const ECBase::ECString& s) { return Crc32Wide(s.c_str(), s.size()); }
+__forceinline unsigned int HashLower(const ECBase::ECString& s)
+{
+    return Crc32Wide(s.c_str(), s.size());
+}
 
 extern GUI::ScaleformManager* g_scaleformManager;
 
-namespace Messages {
+namespace Messages
+{
 void Post(void* message, void* receiver);
 }
 
-class ContextName {
+class ContextName
+{
     __declspec(align(4)) char storage[sizeof(ECBase::ECString)];
     void FUN_004C4140(const char* text);
 
@@ -57,18 +65,20 @@ public:
     ECBase::ECString* value() { return reinterpret_cast<ECBase::ECString*>(storage); }
 };
 
-class GuiCursorHost {
+class GuiCursorHost
+{
 public:
     int pad0[0xe4 / 4];
     ECBase::ECString cursor;
 };
 
-template<> void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type count);
+template <>
+void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
+    size_type count);
 
 void ReplaceDesignerTags(ECBase::ECString* text);
 
 extern std::vector<ECBase::ECString> g_guiContextStack;
-
 
 // From src/GUI/0x0051B3A0_GuiFSCommand_Warning.cpp
 
@@ -248,7 +258,8 @@ void GuiFSCommand::ListTacticItems(GuiMovie* param_1, char* param_2)
     ECBase::ECDynArray<unsigned int> items(0);
     int target = atoi(param_2);
     PartyTactics::ListItems(target, &items);
-    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(), items.size(), GFxMovie::SV_Sticky);
+    param_1->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(), items.size(), GFxMovie::SV_Sticky);
 }
 
 // From src/GUI/0x005207A0_GuiFSCommand_RemoveTokenObserverByID.cpp
@@ -367,16 +378,18 @@ void GuiFSCommand::Get2DAValue(GuiMovie* movie, const char* text)
     stream << text;
     int inputTable;
     {
-    int tableId = 0;
-    stream.stream >> tableId;
-    inputTable = tableId;
+        int tableId = 0;
+        stream.stream >> tableId;
+        inputTable = tableId;
     }
     int inputRow;
     {
-    union { int rowId; } value;
-    value.rowId = 0;
-    stream.stream >> value.rowId;
-    inputRow = value.rowId;
+        union {
+            int rowId;
+        } value;
+        value.rowId = 0;
+        stream.stream >> value.rowId;
+        inputRow = value.rowId;
     }
     int col = 0;
     stream.stream >> (unsigned int&)col;
@@ -548,7 +561,8 @@ void GuiFSCommand::FirstPrereqOf(GuiMovie* movie, const char* name)
 
 // From src/GUI/0x00716250_GuiFSCommand_IsModalAbilityActive.cpp
 // FUNCTION: 0x00716250
-void GuiFSCommand::IsModalAbilityActive(GuiMovie* movie, const char* name) {
+void GuiFSCommand::IsModalAbilityActive(GuiMovie* movie, const char* name)
+{
     ECBase::ECString key(name);
     WideStringStream ss;
     ss << name;
@@ -601,16 +615,18 @@ void GuiFSCommand::Get2DAValueByColumnName(GuiMovie* movie, const char* text)
     stream << text;
     int inputTable;
     {
-    int tableId = 0;
-    stream.stream >> tableId;
-    inputTable = tableId;
+        int tableId = 0;
+        stream.stream >> tableId;
+        inputTable = tableId;
     }
     int inputRow;
     {
-    union { int rowId; } value;
-    value.rowId = 0;
-    stream.stream >> value.rowId;
-    inputRow = value.rowId;
+        union {
+            int rowId;
+        } value;
+        value.rowId = 0;
+        stream.stream >> value.rowId;
+        inputRow = value.rowId;
     }
     ECBase::ECString key;
     key.ReadFrom(stream.stream);

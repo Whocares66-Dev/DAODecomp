@@ -1,9 +1,11 @@
-#include "FacialAnimation/IFaceAnimatable.h"  // verified class header (tools/adopt.py)
+#include "FacialAnimation/IFaceAnimatable.h" // verified class header (tools/adopt.py)
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "Clip.h"
 
-namespace FacialAnimation {
-class PlayerState {
+namespace FacialAnimation
+{
+class PlayerState
+{
 public:
     char pad0[0x34];
     int state;
@@ -11,9 +13,11 @@ public:
 
 }
 
-namespace FacialAnimation {
+namespace FacialAnimation
+{
 
-class Holder {
+class Holder
+{
 public:
     char pad0[0x18];
     Clip* clip;
@@ -34,9 +38,9 @@ bool FacialAnimation::FacialAnimationPlayer::SetAnimatable(void* animatable, boo
     this->animatable = (IFaceAnimatable*)animatable;
     if (bind) {
         // vfunction3's binding call takes the player and returns a bool here.
-        typedef bool (__thiscall *BindPlayerFunction)(IFaceAnimatable*, FacialAnimationPlayer*);
-        return reinterpret_cast<BindPlayerFunction>(
-            (*reinterpret_cast<void***>(this->animatable))[3])(this->animatable, this);
+        typedef bool(__thiscall * BindPlayerFunction)(IFaceAnimatable*, FacialAnimationPlayer*);
+        return reinterpret_cast<BindPlayerFunction>((*reinterpret_cast<void***>(this->animatable))[3])(
+            this->animatable, this);
     }
     return true;
 }
@@ -61,14 +65,14 @@ bool FacialAnimation::FacialAnimationPlayer::CancelFadeOut()
 // FUNCTION: 0x00850AE0
 int* FacialAnimation::FacialAnimationPlayer::GetString_BC()
 {
-    return (int *)(&unkBC);
+    return (int*)(&unkBC);
 }
 
 // From src/Animation/0x0084E890_FacialAnimation_FacialAnimationPlayer_IsPlaying.cpp
 // FUNCTION: 0x0084E890
 bool FacialAnimation::FacialAnimationPlayer::IsPlaying()
 {
-    PlayerState* s = (FacialAnimation::PlayerState *)(actorInstance);
+    PlayerState* s = (FacialAnimation::PlayerState*)(actorInstance);
     if (s == 0) {
         return false;
     }
@@ -79,7 +83,7 @@ bool FacialAnimation::FacialAnimationPlayer::IsPlaying()
 // FUNCTION: 0x0084E8B0
 float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
 {
-    Holder* h = (FacialAnimation::Holder *)(this->actorInstance);
+    Holder* h = (FacialAnimation::Holder*)(this->actorInstance);
     if (h == 0) {
         return 0.0f;
     }

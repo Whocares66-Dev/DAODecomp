@@ -1,11 +1,11 @@
 #include "AIEventList.h"
-#include "PooledList.h"  // verified class header (tools/adopt.py)
+#include "PooledList.h" // verified class header (tools/adopt.py)
 
 // From src/Core/0x0064A5E0_AIEventList_GetFrontValue.cpp
 // FUNCTION: 0x0064A5E0
 void* AIEventList::GetFrontValue()
 {
-    int* node = (int *)(data);
+    int* node = (int*)(data);
     if (*node == 0) {
         return 0;
     }

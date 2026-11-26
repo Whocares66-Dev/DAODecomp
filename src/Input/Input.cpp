@@ -1,17 +1,20 @@
 #include "Input.h"
-#include "InputModeGroup.h"  // verified class header (tools/adopt.py)
+#include "InputModeGroup.h" // verified class header (tools/adopt.py)
 #include <windows.h>
 #include "InputModes.h"
 #include "Eclipse/GroupedInputMappings.h"
 #include "InputWordLegacyTypes.h"
-#include "InputWord.h"  // verified class header (tools/adopt.py)
+#include "InputWord.h" // verified class header (tools/adopt.py)
 #include "Stub.h"
 #include "InputMapper.h"
 
 Input* g_input;
 
 // out of line in the exe (0x00698C30)
-namespace std { template<> void list<unsigned int>::push_back(const unsigned int&); }
+namespace std
+{
+template <> void list<unsigned int>::push_back(const unsigned int&);
+}
 
 // From src/Input/0x006DC880_Input_AllowModes.cpp
 // FUNCTION: 0x006DC880
@@ -61,8 +64,10 @@ void Input::Bind(int* key, int input)
 {
     unsigned idx = (unsigned)*key;
     Binding* p;
-    if (idx < bindings.size()) p = &bindings[idx];
-    else p = &ECBase::ECDynArray<Binding>::s_default;
+    if (idx < bindings.size())
+        p = &bindings[idx];
+    else
+        p = &ECBase::ECDynArray<Binding>::s_default;
     int* value = ((Stub*)&key)->CopyDword(input);
     *p = *(Binding*)&InputBinding(*value);
 }
@@ -81,7 +86,7 @@ Input* Input::Get()
 // FUNCTION: 0x00892820
 void __stdcall Input::AddMapperEntry(unsigned int* key, unsigned int* state, void* text, unsigned char* flag)
 {
-    InputMapper::Get()->AddEntry(key, state, (ECBase::ECString *)(text), (bool *)(flag));
+    InputMapper::Get()->AddEntry(key, state, (ECBase::ECString*)(text), (bool*)(flag));
 }
 
 // From src/Input/0x008937D0_Input_AddBinding.cpp

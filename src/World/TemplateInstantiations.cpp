@@ -1,12 +1,13 @@
 
-namespace stdext {
-template <class K, class V>
-struct hash_map {
+namespace stdext
+{
+template <class K, class V> struct hash_map {
     unsigned int erase(unsigned int* key);
 };
 }
 
-class GameObject {
+class GameObject
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -17,28 +18,34 @@ public:
     virtual unsigned int GetId();
 };
 
-class WorldDatabase : public stdext::hash_map<unsigned int, int> {
+class WorldDatabase : public stdext::hash_map<unsigned int, int>
+{
 public:
     WorldDatabase();
     static void* CreateInstance();
     void ReleaseObjectRef(GameObject** slot);
+
 private:
     char pad0[0x3c];
 };
 
-namespace ECBase {
+namespace ECBase
+{
 template <class T> struct ECStaticArray {
     static T s_default;
 };
 }
 
-class IRoomLayout {
+class IRoomLayout
+{
 public:
     void BuildVisibilityMasks(void* chunkManager);
 };
 
-namespace EC {
-class ChunkManager {
+namespace EC
+{
+class ChunkManager
+{
 public:
     void BuildRoomMasks();
     char pad0[0x424];
@@ -50,28 +57,39 @@ public:
 template <> IRoomLayout* ECBase::ECStaticArray<IRoomLayout*>::s_default;
 
 class CCItem;
-namespace GraphicsStructures { class Object; }
+namespace GraphicsStructures
+{
+class Object;
+}
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
-namespace ECBase {
-template <class T> class ECDynArray {
+namespace ECBase
+{
+template <class T> class ECDynArray
+{
 public:
     T* m_first;
     T* m_last;
     T* m_end;
     static T s_default;
     __forceinline unsigned int size() const { return m_first == 0 ? 0 : (unsigned int)(m_last - m_first); }
-    __forceinline T& at(unsigned int i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
+    __forceinline T& at(unsigned int i)
+    {
+        if (!(i < size()))
+            _invalid_parameter_noinfo();
         return *(m_first + i);
     }
-    __forceinline T& operator[](unsigned int i) {
-        if (i < size()) return at(i);
+    __forceinline T& operator[](unsigned int i)
+    {
+        if (i < size())
+            return at(i);
         return s_default;
     }
 };
 }
-namespace EC {
-class CExteriorChunk {
+namespace EC
+{
+class CExteriorChunk
+{
 public:
     int pad0[0x2ac / 4];
     ECBase::ECDynArray<GraphicsStructures::Object*> sceneObjects;
@@ -79,14 +97,15 @@ public:
 };
 }
 
-namespace Core {
+namespace Core
+{
 struct Vector {
-    template <class T>
-    void VectorRemoveValue(void* value);
+    template <class T> void VectorRemoveValue(void* value);
 };
 }
 
-class CCArea {
+class CCArea
+{
 public:
     char pad0[0x680];
     Core::Vector mobileObjectIds;

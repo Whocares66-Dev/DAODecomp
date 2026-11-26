@@ -2,7 +2,7 @@
 #include "Stub.h"
 #include "CClientExoApp.h"
 #include "CCAreaOfEffectObject.h"
-#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CRules.h" // verified class header (tools/adopt.py)
 #include <string.h>
 #include <new>
 #include <vector>
@@ -14,29 +14,43 @@
 
 // The exe calls the getter 0x00A53690 (folded with other classes' +0x34 getters); defined here so the compiler
 // knows it keeps ecx, as the exe's caller assumes.
-int CGameEffect::GetAnimation() { return animation; }
+int CGameEffect::GetAnimation()
+{
+    return animation;
+}
 
-namespace Gff4 {
+namespace Gff4
+{
 }
 
 extern CRules* g_rules;
 
 struct FieldArgument {
     unsigned int value;
-    FieldArgument(unsigned int v) : value(v) {}
-    FieldArgument(const FieldArgument& o) : value(o.value) {}
+    FieldArgument(unsigned int v)
+        : value(v)
+    {
+    }
+    FieldArgument(const FieldArgument& o)
+        : value(o.value)
+    {
+    }
 };
 
-class SaveTemplate : public Gff4::Template {
+class SaveTemplate : public Gff4::Template
+{
 public:
-    __forceinline SaveTemplate(unsigned int id) : Gff4::Template(id) {}
-    __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
+    __forceinline SaveTemplate(unsigned int id)
+        : Gff4::Template(id)
+    {
+    }
+    __forceinline void AddFieldInline(unsigned int id, unsigned int v)
+    {
         typedef void (Gff4::Template::*Method)(unsigned int, Gff4::FieldType);
         typedef void (Gff4::Template::*AbiMethod)(unsigned int, FieldArgument);
         (this->*reinterpret_cast<AbiMethod>(static_cast<Method>(&Gff4::Template::AddField)))(id, FieldArgument(v));
     }
 };
-
 
 // From src/Game/0x00424030_CGameEffect_SetInvalidWord.cpp
 
@@ -136,19 +150,29 @@ void CGameEffect::ReadEffectRow()
 // From src/Game/0x00A65130_CGameEffect_CGameEffect_constCGameEffect.cpp
 // FUNCTION: 0x00A65130
 CGameEffect::CGameEffect(const CGameEffect& other)
-    : CDataArrays(other), id(other.id), effectType(other.effectType), durationType(other.durationType),
-      duration(other.duration), elapsed(other.elapsed), animation(other.animation),
-      animationPriority(other.animationPriority), flags(other.flags), creatorId(other.creatorId),
-      abilityId(other.abilityId), invalid(other.invalid), syncState(other.syncState), started(other.started),
-      engineParams(other.engineParams), vfxHandle(other.vfxHandle), aoeObjectId(other.aoeObjectId)
+    : CDataArrays(other)
+    , id(other.id)
+    , effectType(other.effectType)
+    , durationType(other.durationType)
+    , duration(other.duration)
+    , elapsed(other.elapsed)
+    , animation(other.animation)
+    , animationPriority(other.animationPriority)
+    , flags(other.flags)
+    , creatorId(other.creatorId)
+    , abilityId(other.abilityId)
+    , invalid(other.invalid)
+    , syncState(other.syncState)
+    , started(other.started)
+    , engineParams(other.engineParams)
+    , vfxHandle(other.vfxHandle)
+    , aoeObjectId(other.aoeObjectId)
 {
 }
 
 // From src/Game/0x00A651F0_CGameEffect_CGameEffect.cpp
 // FUNCTION: 0x00A651F0
-CGameEffect::~CGameEffect()
-{
-}
+CGameEffect::~CGameEffect() { }
 
 // From src/Game/0x00A65250_CGameEffect_SetCreator.cpp
 // FUNCTION: 0x00A65250
@@ -172,9 +196,22 @@ int CGameEffect::GetEffectsTableInt(unsigned int columnHash, int defaultValue)
 
 // From src/Game/0x00A652A0_CGameEffect_CGameEffect.cpp
 // FUNCTION: 0x00A652A0
-CGameEffect::CGameEffect(int type) : id(0), effectType(type), durationType(0), duration(0),
-    elapsed(0), animation(0), animationPriority(0), flags(0), creatorId(-1), abilityId(0),
-    invalid(0), syncState(-1), started(0), vfxHandle(-1), aoeObjectId(-1)
+CGameEffect::CGameEffect(int type)
+    : id(0)
+    , effectType(type)
+    , durationType(0)
+    , duration(0)
+    , elapsed(0)
+    , animation(0)
+    , animationPriority(0)
+    , flags(0)
+    , creatorId(-1)
+    , abilityId(0)
+    , invalid(0)
+    , syncState(-1)
+    , started(0)
+    , vfxHandle(-1)
+    , aoeObjectId(-1)
 {
     if (effectType != 0) {
         id = NextEffectId();
@@ -228,8 +265,12 @@ void CGameEffect::ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4:
     Gff4::BlockRef v1;
     Gff4::BlockRef v2;
     if (*(int*)block != 0) {
-        v1.block = 0; v1.unk4 = 0; v1.offset = 0;
-        v2.block = 0; v2.unk4 = 0; v2.offset = 0;
+        v1.block = 0;
+        v1.unk4 = 0;
+        v1.offset = 0;
+        v2.block = 0;
+        v2.unk4 = 0;
+        v2.offset = 0;
         blockRef = 0;
         this->id = block->GetRawDword(0x40e5, (unsigned int*)&blockRef);
         blockRef = (Gff4::BlockRef*)this->effectType;
@@ -261,10 +302,13 @@ void CGameEffect::ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4:
             v2 = block->GetStructField(0x40f0);
             engineParams.ReadFromSave(resGff, parentStruct, &v2);
         }
-    }
-    else {
-        v1.block = 0; v1.unk4 = 0; v1.offset = 0;
-        v2.block = 0; v2.unk4 = 0; v2.offset = 0;
+    } else {
+        v1.block = 0;
+        v1.unk4 = 0;
+        v1.offset = 0;
+        v2.block = 0;
+        v2.unk4 = 0;
+        v2.offset = 0;
         this->id = resGff->ReadFieldDWORD((void*)parentStruct, "Id", (int*)&blockRef, 0);
         this->effectType = resGff->ReadFieldWORD((unsigned int*)parentStruct, "Type", (int*)&blockRef, 0);
         this->durationType = resGff->ReadFieldBYTE((unsigned int*)parentStruct, "DurationType", (int*)&blockRef, 0);
@@ -297,7 +341,9 @@ void CGameEffect::WriteToSave(void* resGff, unsigned int parentStruct, void* blo
 
     void* ps = (void*)parentStruct;
 
-    if ((*(int*)blockRef != 0) ? (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, true) : (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, false)) {
+    if ((*(int*)blockRef != 0)
+            ? (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, true)
+            : (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, false)) {
         blockRef = (void*)(unsigned int)id;
         this_00->SetInt32(0x40e5, &blockRef);
         blockRef = (void*)(unsigned int)effectType;

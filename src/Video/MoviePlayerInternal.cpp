@@ -6,14 +6,18 @@
 #include "Graphics/GraphicsDriver.h"
 
 // Graphics::GetDirectDriver 0x005278B0: Graphics.h declares it returning void*, which conflicts with GraphicsDriver.h
-namespace Graphics { GraphicsDriver* GetDirectDriver(); }
+namespace Graphics
+{
+GraphicsDriver* GetDirectDriver();
+}
 
 // BinkVideo (no header declares it yet)
-namespace BinkVideo {
-void DestroyPlaneTextures(Graphics::GraphicsDriver* driver, void* frameBuffers);  // 0x004D68D0
-void ReleaseDrawResources(Graphics::GraphicsDriver* driver);                      // 0x004D74F0
-void CreateDrawResources(Graphics::GraphicsDriver* driver, unsigned int width, unsigned int height);  // 0x004D7540
-int CreatePlaneTextures(Graphics::GraphicsDriver* driver, void* frameBuffers);    // 0x004D6960
+namespace BinkVideo
+{
+void DestroyPlaneTextures(Graphics::GraphicsDriver* driver, void* frameBuffers); // 0x004D68D0
+void ReleaseDrawResources(Graphics::GraphicsDriver* driver); // 0x004D74F0
+void CreateDrawResources(Graphics::GraphicsDriver* driver, unsigned int width, unsigned int height); // 0x004D7540
+int CreatePlaneTextures(Graphics::GraphicsDriver* driver, void* frameBuffers); // 0x004D6960
 }
 
 extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(void* bink, void* info);
@@ -26,10 +30,10 @@ extern "C" __declspec(dllimport) void __stdcall BinkClose(void* bink);
 // The Bink handle's frame count and rate (Bink's own structure; no header declares it)
 struct BinkInfo {
     char pad0[8];
-    int frames;          // +0x8
+    int frames; // +0x8
     char pad1[8];
-    int frameRate;       // +0x14
-    int frameRateDiv;    // +0x18
+    int frameRate; // +0x14
+    int frameRateDiv; // +0x18
 };
 
 // From src/Video/0x00469390_Renderer_MoviePlayerInternal_Play.cpp
@@ -60,7 +64,8 @@ void Renderer::MoviePlayerInternal::OnDeviceReset()
             BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), frameBuffers);
         }
         BinkVideo::ReleaseDrawResources(Graphics::GetSubmitDriver());
-        BinkVideo::CreateDrawResources(Graphics::GetDirectDriver(), field4->GetDisplaySettings().width, field4->GetDisplaySettings().height);
+        BinkVideo::CreateDrawResources(
+            Graphics::GetDirectDriver(), field4->GetDisplaySettings().width, field4->GetDisplaySettings().height);
         if (frameBuffers != 0 && binkHandle != 0) {
             memset(frameBuffers, 0, 0x98);
             BinkGetFrameBuffersInfo(binkHandle, (char*)frameBuffers + 0x20);
@@ -82,7 +87,8 @@ float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString& name)
     void* bink = OpenBink(path, 0x400);
     if (bink != 0) {
         BinkInfo* info = (BinkInfo*)bink;
-        result = (float)(unsigned int)info->frames / ((float)(unsigned int)info->frameRate / (float)(unsigned int)info->frameRateDiv);
+        result = (float)(unsigned int)info->frames
+            / ((float)(unsigned int)info->frameRate / (float)(unsigned int)info->frameRateDiv);
         BinkClose(bink);
     }
     return result;

@@ -1,16 +1,16 @@
 #include "CClientExoApp.h"
 #include "EclipseGame.h"
 
-class OnlineFeatures {
+class OnlineFeatures
+{
 public:
     void LogoutByPlayer();
     void CancelLogin();
     void SetPrcRebootFlag(unsigned char connecting);
 };
 
-
-
-class GuiSystem {
+class GuiSystem
+{
 public:
     virtual void unk0();
     virtual void unk1();
@@ -29,11 +29,12 @@ public:
     virtual void Fn14(int id);
 };
 
-
 extern CClientExoApp* g_clientExoApp;
 
-namespace GUI {
-class GUILogin {
+namespace GUI
+{
+class GUILogin
+{
 public:
     int pad0[0x308 / 4];
     bool flag308;
@@ -42,21 +43,25 @@ public:
 };
 }
 
-namespace GUI {
-class GUIContentManager {
+namespace GUI
+{
+class GUIContentManager
+{
 public:
     bool HandleMessage_AddInStatusMessage(int param_1);
 };
 }
 
-class AddInsManager {
+class AddInsManager
+{
 public:
     bool IsEnabled(void* uid);
 };
 
 // From src/GUI/0x0061B050_GUI_GUILogin_HandleMessage_DoCancelLoginMessage.cpp
 // FUNCTION: 0x0061B050
-bool GUI::GUILogin::HandleMessage_DoCancelLoginMessage(void* message) {
+bool GUI::GUILogin::HandleMessage_DoCancelLoginMessage(void* message)
+{
     if (!flag308) {
         EclipseGame::Get()->GetOnlineFeatures()->LogoutByPlayer();
     } else {
@@ -64,7 +69,7 @@ bool GUI::GUILogin::HandleMessage_DoCancelLoginMessage(void* message) {
         flag309 = false;
     }
     if (g_clientExoApp != 0) {
-        GuiSystem* gs = (GuiSystem *)(g_clientExoApp->guiSystem);
+        GuiSystem* gs = (GuiSystem*)(g_clientExoApp->guiSystem);
         if (gs != 0) {
             gs->Fn14(0x31);
         }

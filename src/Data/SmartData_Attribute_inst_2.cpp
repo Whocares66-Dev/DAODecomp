@@ -8,7 +8,7 @@
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
 #include "GUIISOEntry.h"
-#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
+#include "SmartData/PointerArrayMemberIteratorImpl.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 #include "GUI/GUIScreenshotInfo.h"
 #include "GUI/GUICommunityFeatures.h"
@@ -20,7 +20,8 @@
 // From src/Data/0x0060C150_SmartData_Attribute_FindMember.cpp
 // FUNCTION: 0x0060C150
 template <>
-void* SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::FindMember(unsigned int token)
+void* SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::FindMember(unsigned int token)
 {
     CCObject* object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0) {
@@ -32,7 +33,8 @@ void* SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartD
 // From src/Data/0x0060C2C0_SmartData_Attribute_GetMemberId.cpp
 // FUNCTION: 0x0060C2C0
 template <>
-unsigned int SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberId(void* name)
+unsigned int SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::GetMemberId(void* name)
 {
     CCObject* object = g_clientExoApp->GetObjectById(Get());
     if (object != 0) {
@@ -43,11 +45,12 @@ unsigned int SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup,
 }
 
 // From src/Data/0x0060C2F0_SmartData_Attribute_GetMemberName.cpp
-extern ECBase::ECString g_emptyString;  // 0x00C2BE00
+extern ECBase::ECString g_emptyString; // 0x00C2BE00
 
 // FUNCTION: 0x0060C2F0
 template <>
-void* SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+void* SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
     CCObject* object = g_clientExoApp->GetObjectById(Get());
     if (object != 0) {
@@ -60,7 +63,8 @@ void* SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartD
 // From src/Data/0x0060C320_SmartData_Attribute_GetMemberCount.cpp
 // FUNCTION: 0x0060C320
 template <>
-int SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberCount()
+int SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::GetMemberCount()
 {
     unsigned int id = this->value;
     CCObject* object = g_clientExoApp->GetObjectById(id);
@@ -74,7 +78,8 @@ int SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartDat
 // From src/Data/0x0060C340_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x0060C340
 template <>
-void* SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::CreateMemberIterator()
 {
     unsigned int id = this->value;
     CCObject* object = g_clientExoApp->GetObjectById(id);
@@ -87,9 +92,11 @@ void* SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::I
 // From src/Data/0x0060FD50_SmartData_Attribute_GetMemberName.cpp
 // FUNCTION: 0x0060FD50
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+void* SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
-    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::HighlightInfo*>>::GetMemberName(GetValueAddress(), key);
+    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::HighlightInfo*> >::GetMemberName(
+        GetValueAddress(), key);
 }
 
 // From src/Data/0x0060FD70_SmartData_Attribute_CreateMemberIterator.cpp
@@ -105,14 +112,18 @@ inline void* operator new(size_t size, ECBase::ECDynArray<GUI::HighlightInfo*>* 
 
 static __forceinline void* MakeIterator(void* view)
 {
-    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo*> >* result = new ((ECBase::ECDynArray<GUI::HighlightInfo*>*)view) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo*> >;
-    if (result) result->index = 0;
+    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo*> >* result
+        = new ((ECBase::ECDynArray<GUI::HighlightInfo*>*)view)
+            SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo*> >;
+    if (result)
+        result->index = 0;
     return result;
 }
 
 // FUNCTION: 0x0060FD70
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     return MakeIterator((unsigned char*)this + 0xc);
 }
@@ -120,9 +131,11 @@ void* SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo*>, SmartData::I
 // From src/Data/0x0061C210_SmartData_Attribute_GetMemberName.cpp
 // FUNCTION: 0x0061C210
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+void* SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
-    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUIISOEntry*>>::GetMemberName(GetValueAddress(), key);
+    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUIISOEntry*> >::GetMemberName(
+        GetValueAddress(), key);
 }
 
 // From src/Data/0x0061C230_SmartData_Attribute_CreateMemberIterator.cpp
@@ -136,10 +149,11 @@ inline void* operator new(size_t size, ECBase::ECDynArray<GUIISOEntry*>* owner) 
 
 // FUNCTION: 0x0061C230
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry*> >* iterator =
-        new ((ECBase::ECDynArray<GUIISOEntry*>*)((char*)this + 0xc))
+    PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry*> >* iterator
+        = new ((ECBase::ECDynArray<GUIISOEntry*>*)((char*)this + 0xc))
             PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry*> >;
     if (iterator) {
         iterator->index = 0;
@@ -151,18 +165,29 @@ void* SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::IndexedP
 class GUIISOEntry;
 
 // FUNCTION: 0x0061C440
-template<>
-SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(ECBase::ECDynArray<GUIISOEntry*> const& value) : InternalStorage<ECBase::ECDynArray<GUIISOEntry*>>(value) {}
+template <>
+SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(ECBase::ECDynArray<GUIISOEntry*> const&
+        value)
+    : InternalStorage<ECBase::ECDynArray<GUIISOEntry*> >(value)
+{
+}
 
 // From src/Data/0x0061CB60_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x0061CB60
-template<>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other) : InternalStorage<ECBase::ECString>(other.value) {}
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::Attribute(const Attribute& other)
+    : InternalStorage<ECBase::ECString>(other.value)
+{
+}
 
 // From src/Data/0x00621ED0_SmartData_Attribute_operator.cpp
 // FUNCTION: 0x00621ED0
 template <>
-SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>& SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::operator+=(int amount)
+SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>&
+SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::operator+=(int amount)
 {
     Set(Get() + amount);
     return *this;
@@ -171,18 +196,21 @@ SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
 // From src/Data/0x00624A70_SmartData_Attribute_GetMemberName.cpp
 // FUNCTION: 0x00624A70
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
-    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>>::GetMemberName(GetValueAddress(), key);
+    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIScreenshotInfo*> >::GetMemberName(
+        GetValueAddress(), key);
 }
 
 // From src/Data/0x00624A90_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x00624A90
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo*> >* p =
-        (SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo*> >*)::operator new(12);
+    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo*> >* p
+        = (SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo*> >*)::operator new(12);
     if (p != 0) {
         new (p) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo*> >;
         p->view = (ECBase::ECDynArray<GUI::GUIScreenshotInfo*>*)((char*)this + 0xc);
@@ -195,20 +223,28 @@ void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>, SmartDat
 // From src/Data/0x00624C20_SmartData_Attribute_GetMemberName.cpp
 // FUNCTION: 0x00624C20
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*>,
+    SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
-    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*>>::GetMemberName(GetValueAddress(), key);
+    return SmartData::IndexedPointerMemberLookup<
+        ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*> >::GetMemberName(GetValueAddress(), key);
 }
 
 // From src/Data/0x00624C40_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x00624C40
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*>,
+    SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::CreateMemberIterator()
 {
     void* p = ::operator new(0xc);
     if (p != 0) {
-        ((SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*> >*)p)->view = (ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*>*)((char*)this + 0xc);
-        SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*> >* iterator = new (p) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*> >;
+        ((SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*> >*)p)
+            ->view = (ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*>*)((char*)this + 0xc);
+        SmartData::PointerArrayMemberIteratorImpl<
+            ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*> >* iterator = new (p)
+            SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*> >;
         iterator->index = 0;
         return iterator;
     }
@@ -218,36 +254,51 @@ void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilt
 // From src/Data/0x00624FD0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x00624FD0
 template <>
-SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other) : InternalStorage<int>(other.value) {}
+SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::Attribute(const Attribute& other)
+    : InternalStorage<int>(other.value)
+{
+}
 
 // From src/Data/0x00625000_SmartData_Attribute_Attribute.cpp
-namespace GUI { class GUIScreenshotInfo; }
+namespace GUI
+{
+class GUIScreenshotInfo;
+}
 
 // FUNCTION: 0x00625000
-template<>
-SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other) : InternalStorage<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>>(other.value) {}
+template <>
+SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other)
+    : InternalStorage<ECBase::ECDynArray<GUI::GUIScreenshotInfo*> >(other.value)
+{
+}
 
 // From src/Data/0x006288C0_SmartData_Attribute_GetMemberName.cpp
 class Alert;
 
 // FUNCTION: 0x006288C0
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<Alert*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+void* SmartData::Attribute<ECBase::ECDynArray<Alert*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
-    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Alert*>>::GetMemberName(GetValueAddress(), key);
+    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Alert*> >::GetMemberName(GetValueAddress(), key);
 }
 
 // From src/Data/0x00628920_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x00628920
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<Alert*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<ECBase::ECDynArray<Alert*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >* iterator = static_cast<SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >*>(operator new(sizeof(SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >)));
+    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >* iterator
+        = static_cast<SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >*>(operator new(
+            sizeof(SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >)));
     if (iterator) {
-    iterator->view = reinterpret_cast<ECBase::ECDynArray<Alert*>*>(&value);
-    new (iterator) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >;
-    iterator->index = 0;
-    return iterator;
+        iterator->view = reinterpret_cast<ECBase::ECDynArray<Alert*>*>(&value);
+        new (iterator) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >;
+        iterator->index = 0;
+        return iterator;
     }
     return 0;
 }
@@ -255,18 +306,21 @@ void* SmartData::Attribute<ECBase::ECDynArray<Alert*>, SmartData::IndexedPointer
 // From src/Data/0x0062B730_SmartData_Attribute_GetMemberName.cpp
 // FUNCTION: 0x0062B730
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+void* SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
-    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityInstance*>>::GetMemberName(GetValueAddress(), key);
+    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityInstance*> >::GetMemberName(
+        GetValueAddress(), key);
 }
 
 // From src/Data/0x0062B790_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x0062B790
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance*> >* p =
-        (SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance*> >*)::operator new(0xc);
+    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance*> >* p
+        = (SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance*> >*)::operator new(0xc);
     if (p != 0) {
         p->view = (ECBase::ECDynArray<AbilityInstance*>*)((char*)this + 0xc);
         new (p) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance*> >;
@@ -279,15 +333,18 @@ void* SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*>, SmartData::Inde
 // From src/Data/0x0062B8C0_SmartData_Attribute_GetMemberName.cpp
 // FUNCTION: 0x0062B8C0
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+void* SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
-    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityGUIInfo*>>::GetMemberName(GetValueAddress(), key);
+    return SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityGUIInfo*> >::GetMemberName(
+        GetValueAddress(), key);
 }
 
 // From src/Data/0x0062B8E0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x0062B8E0
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo*> > Impl;
     Impl* p = (Impl*)::operator new(12);
@@ -303,15 +360,22 @@ void* SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo*>, SmartData::Index
 // From src/Data/0x0062BB40_SmartData_Attribute_GetMemberName.cpp
 // FUNCTION: 0x0062BB40
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int index)
+void* SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup,
+                               SmartData::InternalStorage, SmartData::ObserverNotification> >,
+    SmartData::IndexedMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::GetMemberName(unsigned int index)
 {
-    return this->SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>>>::GetMemberName(GetValueAddress(), index);
+    return this->SmartData::IndexedMemberLookup<
+        ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup,
+            SmartData::InternalStorage, SmartData::ObserverNotification> > >::GetMemberName(GetValueAddress(), index);
 }
 
 // From src/Data/0x0062BB60_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x0062BB60
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup,
+                               SmartData::InternalStorage, SmartData::ObserverNotification> >,
+    SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::ArrayMemberIteratorImpl<SmartData::AbilityArray> Iterator;
     Iterator* iterator = (Iterator*)operator new(sizeof(Iterator));
@@ -325,12 +389,15 @@ void* SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstan
 }
 
 // From src/Data/0x0062BBC0_SmartData_Attribute_FindMember.cpp
-typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> IntAttribute;
+typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>
+    IntAttribute;
 typedef ECBase::ECDynArray<IntAttribute> IntArray;
 
 // FUNCTION: 0x0062BBC0
-template<>
-void* SmartData::Attribute<IntArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::FindMember(unsigned int token)
+template <>
+void* SmartData::Attribute<IntArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::FindMember(unsigned int token)
 {
     IntArray* array = GetValueAddress();
     if (array->InlineSize() > token) {
@@ -341,35 +408,52 @@ void* SmartData::Attribute<IntArray, SmartData::IndexedMemberLookup, SmartData::
 
 // From src/Data/0x0062D060_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x0062D060
-template<>
-SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>>& value) : InternalStorage<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>>>(value)
+template <>
+SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup,
+                         SmartData::InternalStorage, SmartData::ObserverNotification> >,
+    SmartData::IndexedMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::Attribute(const ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*,
+        SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >& value)
+    : InternalStorage<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup,
+          SmartData::InternalStorage, SmartData::ObserverNotification> > >(value)
 {
 }
 
 // From src/Data/0x0062D1A0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x0062D1A0
-template<>
-SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const ECBase::ECDynArray<AbilityInstance*>& value) : InternalStorage<ECBase::ECDynArray<AbilityInstance*>>(value)
+template <>
+SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const ECBase::ECDynArray<AbilityInstance*>&
+        value)
+    : InternalStorage<ECBase::ECDynArray<AbilityInstance*> >(value)
 {
 }
 
 // From src/Data/0x0062D220_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x0062D220
-template<>
-SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const ECBase::ECDynArray<AbilityGUIInfo*>& value) : InternalStorage<ECBase::ECDynArray<AbilityGUIInfo*>>(value)
+template <>
+SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo*>, SmartData::IndexedPointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const ECBase::ECDynArray<AbilityGUIInfo*>&
+        value)
+    : InternalStorage<ECBase::ECDynArray<AbilityGUIInfo*> >(value)
 {
 }
 
 // From src/Data/0x0062D310_SmartData_Attribute_Set.cpp
-typedef SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> AbilityInstanceAttribute;
+typedef SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>
+    AbilityInstanceAttribute;
 
 // out of line in the exe (the array's operator!=): declared, not instantiated here
-template<> bool ECBase::ECDynArray<AbilityInstanceAttribute>::operator!=(const ECDynArray& other);
+template <> bool ECBase::ECDynArray<AbilityInstanceAttribute>::operator!=(const ECDynArray& other);
 
 // FUNCTION: 0x0062D310
 template <>
-SmartData::Attribute<ECBase::ECDynArray<AbilityInstanceAttribute>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*
-SmartData::Attribute<ECBase::ECDynArray<AbilityInstanceAttribute>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Set(const ECBase::ECDynArray<AbilityInstanceAttribute>& newArray)
+SmartData::Attribute<ECBase::ECDynArray<AbilityInstanceAttribute>, SmartData::IndexedMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>*
+SmartData::Attribute<ECBase::ECDynArray<AbilityInstanceAttribute>, SmartData::IndexedMemberLookup,
+    SmartData::InternalStorage,
+    SmartData::ObserverNotification>::Set(const ECBase::ECDynArray<AbilityInstanceAttribute>& newArray)
 {
     if (this->value != newArray) {
         this->value = newArray;
@@ -380,18 +464,26 @@ SmartData::Attribute<ECBase::ECDynArray<AbilityInstanceAttribute>, SmartData::In
 }
 
 // From src/Data/0x0062F590_SmartData_Attribute_Attribute.cpp
-namespace GUI {
-class DragData {};
+namespace GUI
+{
+class DragData
+{
+};
 }
 
 // FUNCTION: 0x0062F590
 template <>
-SmartData::Attribute<GUI::DragData*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(GUI::DragData* const& value) : InternalStorage<GUI::DragData*>(value) {}
+SmartData::Attribute<GUI::DragData*, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::Attribute(GUI::DragData* const& value)
+    : InternalStorage<GUI::DragData*>(value)
+{
+}
 
 // From src/Data/0x0062F5E0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x0062F5E0
 template <>
-void* SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::CreateMemberIterator()
 {
     CCCreature* creature = this->value;
     if (creature != 0) {

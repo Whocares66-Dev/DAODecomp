@@ -1,4 +1,4 @@
-#include "AttackRecordList.h"  // verified class header (tools/adopt.py)
+#include "AttackRecordList.h" // verified class header (tools/adopt.py)
 #include "CProjectile.h"
 #include "AnimBase.h"
 #include "AnimModelLods.h"
@@ -6,7 +6,7 @@
 #include "dao_vc8_intrin.h"
 
 // out of line in the exe (the 4-byte resize 0x005AE960)
-template<> void std::vector<unsigned int>::resize(size_type newSize);
+template <> void std::vector<unsigned int>::resize(size_type newSize);
 
 // inline in the exe: a trail switched on or off starts or stops fading
 static __forceinline void SetTrailActive(GraphicsStructures::ObjectNodeWeapontrail* trail, bool on)
@@ -40,7 +40,7 @@ void CProjectile::SetWeaponTrailsActive(bool active)
             model->GetNodesOfKind(0x15, &s_trailObjects);
             for (unsigned int i = 0; i < s_trailObjects.size(); ++i) {
                 unsigned int* element = &s_trailObjects.ElementAt(i);
-                _ReadWriteBarrier();  // the exe takes the element's address before it reads it
+                _ReadWriteBarrier(); // the exe takes the element's address before it reads it
                 Graphics::IRenderableNode* node = reinterpret_cast<Graphics::IRenderableNode*>(*element);
                 SetTrailActive(static_cast<GraphicsStructures::ObjectNodeWeapontrail*>(node), active);
             }

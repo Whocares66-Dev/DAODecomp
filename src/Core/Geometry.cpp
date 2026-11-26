@@ -6,23 +6,40 @@ struct __declspec(align(16)) Vec4f {
     float x, y, z, w;
 };
 
-namespace Geometry {
+namespace Geometry
+{
 unsigned char ComputeOutcode(const Vec4f* point, const Vec4f* boxMax, const Vec4f* boxMin);
 }
 
-namespace Geometry {
+namespace Geometry
+{
 bool PointInTriangle(Math::Vector4f* p, Math::Vector4f* a, Math::Vector4f* b, Math::Vector4f* c);
 }
 
 struct Vector3 {
     union {
-        struct { float x, y, z, w; };
+        struct {
+            float x, y, z, w;
+        };
         __m128 m;
     };
-    Vector3(const Vector3& v) : x(v.x), y(v.y), z(v.z) {}
-    Vector3() {}
-    Vector3(__m128 v) : m(v) {}
-    Vector3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
+    Vector3(const Vector3& v)
+        : x(v.x)
+        , y(v.y)
+        , z(v.z)
+    {
+    }
+    Vector3() { }
+    Vector3(__m128 v)
+        : m(v)
+    {
+    }
+    Vector3(float ax, float ay, float az)
+        : x(ax)
+        , y(ay)
+        , z(az)
+    {
+    }
     static int __cdecl Equals(const Vector3* a, const Vector3* b);
 };
 
@@ -41,14 +58,18 @@ static __forceinline float Dot3(const Vector3& a, const Vector3& b, float offset
     return a.y * b.y + a.x * b.x + offsetZ * b.z;
 }
 
-static __forceinline float Square(float v) { return v * v; }
+static __forceinline float Square(float v)
+{
+    return v * v;
+}
 
 static __forceinline float LengthSquared(const Vector3& v)
 {
     return Square(v.y) + Square(v.x) + Square(v.z);
 }
 
-namespace Geometry {
+namespace Geometry
+{
 Vector3 NearestPointOnSegment(const Vector3* a, const Vector3* b, const Vector3* p);
 }
 
@@ -65,7 +86,8 @@ struct Vec2f {
     float x, y;
 };
 
-namespace Geometry {
+namespace Geometry
+{
 bool SegmentIntersection2D(const Vec2f* p0, const Vec2f* p1, const Vec2f* q0, const Vec2f* q1, Vec2f* out);
 }
 
@@ -108,7 +130,8 @@ bool Geometry::PointInTriangle(Math::Vector4f* p, Math::Vector4f* a, Math::Vecto
     }
     const double pointX = (pp[0] - pc[0]);
     _ReadBarrier();
-    if (!(pointX * (pa[1] - pc[1]) - (pa[0] - pc[0]) * (pp[1] - pc[1]) < 0.0f)) return true;
+    if (!(pointX * (pa[1] - pc[1]) - (pa[0] - pc[0]) * (pp[1] - pc[1]) < 0.0f))
+        return true;
     return false;
 }
 

@@ -1,4 +1,4 @@
-#include "GFile.h"  // verified class header (tools/adopt.py)
+#include "GFile.h" // verified class header (tools/adopt.py)
 #include "gfx/GMemory.h"
 #include <string.h>
 
@@ -74,8 +74,12 @@ SInt GBufferedFile::Tell()
     SInt pos = pFile->Tell();
     if (pos != -1) {
         switch (BufferMode) {
-        case ReadBuffer: pos += Pos - DataSize; break;
-        case WriteBuffer: pos += Pos; break;
+        case ReadBuffer:
+            pos += Pos - DataSize;
+            break;
+        case WriteBuffer:
+            pos += Pos;
+            break;
         }
     }
     return pos;
@@ -90,8 +94,12 @@ SInt64 GBufferedFile::LTell()
     SInt64 pos = pFile->LTell();
     if (pos != -1) {
         switch (BufferMode) {
-        case ReadBuffer: pos -= (UInt)(DataSize - Pos); break;
-        case WriteBuffer: pos += Pos; break;
+        case ReadBuffer:
+            pos -= (UInt)(DataSize - Pos);
+            break;
+        case WriteBuffer:
+            pos += Pos;
+            break;
         }
     }
     return pos;
@@ -154,8 +162,14 @@ SInt GBufferedFile::BytesAvailable()
 {
     SInt n = pFile->BytesAvailable();
     switch (BufferMode) {
-    case ReadBuffer: n += DataSize - Pos; break;
-    case WriteBuffer: n -= Pos; if (n < 0) n = 0; break;
+    case ReadBuffer:
+        n += DataSize - Pos;
+        break;
+    case WriteBuffer:
+        n -= Pos;
+        if (n < 0)
+            n = 0;
+        break;
     }
     return n;
 }
@@ -220,8 +234,12 @@ bool GBufferedFile::ChangeSize(SInt newSize)
 bool GBufferedFile::Close()
 {
     switch (BufferMode) {
-    case ReadBuffer: BufferMode = NoBuffer; break;
-    case WriteBuffer: FlushBuffer(); break;
+    case ReadBuffer:
+        BufferMode = NoBuffer;
+        break;
+    case WriteBuffer:
+        FlushBuffer();
+        break;
     }
     return pFile->Close();
 }

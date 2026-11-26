@@ -9,16 +9,20 @@ using namespace Pathfinding;
 
 void __cdecl _invalid_parameter_noinfo();
 
-struct CellCoordinates { int row, column; };
+struct CellCoordinates {
+    int row, column;
+};
 
-__forceinline CellCoordinates CellPosition(int side, int blockRow, int blockColumn, int cell) {
+__forceinline CellCoordinates CellPosition(int side, int blockRow, int blockColumn, int cell)
+{
     CellCoordinates c;
     c.column = side * blockColumn + cell % side;
     c.row = side * blockRow + cell / side;
     return c;
 }
 
-__forceinline unsigned char CellKindAt(Grid* grid, CellCoordinates c) {
+__forceinline unsigned char CellKindAt(Grid* grid, CellCoordinates c)
+{
     return grid->CellKind(c.row, c.column);
 }
 
@@ -32,14 +36,17 @@ struct EntryVec {
     Entry* first;
     Entry* last;
     Entry* end;
-    const Entry& operator[](unsigned int i) const {
-        if (!(i < size())) _invalid_parameter_noinfo();
+    const Entry& operator[](unsigned int i) const
+    {
+        if (!(i < size()))
+            _invalid_parameter_noinfo();
         return first[i];
     }
     unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
 };
 
-namespace ECMemory {
+namespace ECMemory
+{
 void __cdecl Free(void*) throw();
 }
 
@@ -49,7 +56,6 @@ __declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
     int row = block / blocksX;
     return col / 2 + ((blocksX + 1) / 2) * (row / 2);
 }
-
 
 // From src/AI/MapAbstractionBuilder.cpp
 // FUNCTION: 0x00A4E580
@@ -204,7 +210,8 @@ void MapAbstractionBuilder::ConnectAllBlocks()
 
 // From src/AI/0x00A4ECA0_Pathfinding_MapAbstractionBuilder_SetParentEntrance.cpp
 // FUNCTION: 0x00A4ECA0
-void MapAbstractionBuilder::SetParentEntrance(const EntryVec& offsets, void* bytes, unsigned int block, int k, int unused, unsigned char value)
+void MapAbstractionBuilder::SetParentEntrance(
+    const EntryVec& offsets, void* bytes, unsigned int block, int k, int unused, unsigned char value)
 {
     MapAbstractionBuilder* self = this;
     unsigned int idx = offsets[block].a - k - 1;
@@ -220,7 +227,9 @@ int MapAbstractionBuilder::AddEdgeByte(void* bytes, int start, int count, int a4
     int index = start + count;
     if (start < index) {
         do {
-            unsigned int size = VC8VectorFirst(*(vec)) == 0 ? 0 : (unsigned int)((char*)VC8VectorLast(*(vec)) - (char*)VC8VectorFirst(*(vec)));
+            unsigned int size = VC8VectorFirst(*(vec)) == 0
+                ? 0
+                : (unsigned int)((char*)VC8VectorLast(*(vec)) - (char*)VC8VectorFirst(*(vec)));
             if (!((unsigned int)start < size)) {
                 _invalid_parameter_noinfo();
             }
@@ -237,10 +246,11 @@ int MapAbstractionBuilder::AddEdgeByte(void* bytes, int start, int count, int a4
 
 // From src/AI/0x00A4FF50_Pathfinding_MapAbstractionBuilder_EncodeSuperEntrance.cpp
 // FUNCTION: 0x00A4FF50
-int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction* map, std::vector<Entry>* offsets, std::vector<unsigned char>* bytes, int offset, int start, int superBlock, int index)
+int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction* map, std::vector<Entry>* offsets,
+    std::vector<unsigned char>* bytes, int offset, int start, int superBlock, int index)
 {
     int edgeCount = 0;
-    int childOffsets[4] = {0, blocksX, 1, blocksX + 1};
+    int childOffsets[4] = { 0, blocksX, 1, blocksX + 1 };
     int firstChild = FirstChildBlock(superBlock);
     int totalColumn;
     int totalRow = totalColumn = 0;

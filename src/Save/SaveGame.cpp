@@ -1,20 +1,22 @@
 #include "SaveGame.h"
-#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#include "Gff4/RootedFile.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/BlockRef.h"
 #include "Stub.h"
 #include "CClientExoApp.h"
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h" // verified class header (tools/adopt.py)
+#include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
+#include "Gff4/ImageView.h" // verified class header (tools/adopt.py)
 #include <string.h>
 #include <vector>
 #include "Gff4/Template.h"
 #include "CCPlayer.h"
 
-namespace ECFileAccess {
-class Aliases {
+namespace ECFileAccess
+{
+class Aliases
+{
 public:
     static Aliases* Get();
     ECBase::ECString* Find(const ECBase::ECString& name);
@@ -26,21 +28,26 @@ public:
 #undef protected
 #undef private
 
-namespace EngineServices {
+namespace EngineServices
+{
 int __cdecl GetBuildVersion();
 }
 
 extern "C" __int64 __cdecl _time64(__int64* timer);
 
-__forceinline void AddMetaField(Gff4::Template& t, unsigned id, unsigned k) { t.AddField(id, k); }
+__forceinline void AddMetaField(Gff4::Template& t, unsigned id, unsigned k)
+{
+    t.AddField(id, k);
+}
 
 __forceinline void AddFieldInline(Gff4::Template& tmpl, unsigned int id, unsigned int value)
 {
     tmpl.AddField(id, Gff4::FieldType(value));
 }
 
-namespace std {
-template<> void vector<int*>::_Tidy() throw();
+namespace std
+{
+template <> void vector<int*>::_Tidy() throw();
 }
 
 inline void AddStoryField(Gff4::Template& tmpl, unsigned int id, unsigned int value)
@@ -55,7 +62,6 @@ __forceinline void Field(Gff4::Template& t, unsigned int id)
 {
     t.AddField(id, Gff4::FieldType(0xe));
 }
-
 
 // From src/Save/0x00642BD0_SaveGame_IsFileValid.cpp
 
@@ -312,7 +318,9 @@ void SaveGame::ForScript_LogStoryEvent(unsigned int a, void* b)
 bool __stdcall SaveGame::IsSupportedVersion(void* data, unsigned int size)
 {
     static unsigned char s_acceptOldBuilds;
-    struct { unsigned int base, size; } imageStorage;
+    struct {
+        unsigned int base, size;
+    } imageStorage;
     Gff4::ImageView& image = reinterpret_cast<Gff4::ImageView&>(imageStorage);
     image.unk0 = (unsigned int)data;
     image.unk4 = size;
@@ -323,11 +331,13 @@ bool __stdcall SaveGame::IsSupportedVersion(void* data, unsigned int size)
     bool result;
 
     image.GetRootStructReader(&root);
-    if (root.dataPtr == 0) goto fail;
+    if (root.dataPtr == 0)
+        goto fail;
     {
         void* fld = reinterpret_cast<Gff4::TemplateView*>(root.GetTemplateView(&tv))->FindFieldById(0x3e84);
         Gff4::StructReader section = root.GetStructField(static_cast<Gff4::Field*>(fld));
-        if (section.dataPtr == 0) goto fail;
+        if (section.dataPtr == 0)
+            goto fail;
         {
             data = (void*)minVer;
             void* f1 = reinterpret_cast<Gff4::TemplateView*>(section.GetTemplateView(&tv))->FindFieldById(0x4182);
@@ -338,12 +348,13 @@ bool __stdcall SaveGame::IsSupportedVersion(void* data, unsigned int size)
             *(unsigned char*)&data = 0;
             void* f3 = reinterpret_cast<Gff4::TemplateView*>(section.GetTemplateView(&tv))->FindFieldById(0x3e87);
             section.ReadByte(f3, (unsigned char*)&data);
-            if (r2 == -1) goto fail;
+            if (r2 == -1)
+                goto fail;
             goto success;
-fail:
+        fail:
             result = false;
             goto tail;
-success:
+        success:
             result = r2 >= 0;
             goto tail;
         }

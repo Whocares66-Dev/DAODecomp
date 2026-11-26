@@ -1,29 +1,34 @@
 #include "Animation/AnimationManager.h"
 #include "Animation/RandomWaveController.h"
 
-namespace Stub {
-class Unused {
+namespace Stub
+{
+class Unused
+{
 public:
-	void* GetDword_0x0();
+    void* GetDword_0x0();
 };
 }
 
 void __cdecl _invalid_parameter_noinfo();
 
-namespace stdext {
-template <class K, class V>
-class hash_map {
+namespace stdext
+{
+template <class K, class V> class hash_map
+{
 public:
-	void* find(void* out, const void* key);
+    void* find(void* out, const void* key);
 };
 }
 
-namespace Animation {
-class ModelAnimationTree {
+namespace Animation
+{
+class ModelAnimationTree
+{
 public:
-	int pad0[9];
-	stdext::hash_map<const wchar_t*, int> nameMap;
-	int FindEntryIndex(const void* nameKey);
+    int pad0[9];
+    stdext::hash_map<const wchar_t*, int> nameMap;
+    int FindEntryIndex(const void* nameKey);
 };
 }
 
@@ -31,19 +36,20 @@ using namespace Animation;
 
 #pragma pack(push, 1)
 struct FindResult {
-	int node;
-	int entry;
-	bool found;
+    int node;
+    int entry;
+    bool found;
 };
 #pragma pack(pop)
 
 struct FindOut {
-	int a;
-	int b;
-	int c;
+    int a;
+    int b;
+    int c;
 };
 
-namespace Animation {
+namespace Animation
+{
 extern unsigned int g_randomWaveSeed;
 
 }
@@ -56,24 +62,23 @@ template class std::map<ECBase::ECString, Multithreading::SynchSafePointer<Anima
 // FUNCTION: 0x00812320
 int ModelAnimationTree::FindEntryIndex(const void* nameKey)
 {
-	FindOut out;
-	FindResult r = *(FindResult*)nameMap.find(&out, &nameKey);
-	if (r.found) {
-		if (r.node == 0) {
-			_invalid_parameter_noinfo();
-		}
-		if (r.entry == *(int*)(r.node + 4)) {
-			_invalid_parameter_noinfo();
-		}
-		return *(int*)(r.entry + 0xc);
-	}
-	return -1;
+    FindOut out;
+    FindResult r = *(FindResult*)nameMap.find(&out, &nameKey);
+    if (r.found) {
+        if (r.node == 0) {
+            _invalid_parameter_noinfo();
+        }
+        if (r.entry == *(int*)(r.node + 4)) {
+            _invalid_parameter_noinfo();
+        }
+        return *(int*)(r.entry + 0xc);
+    }
+    return -1;
 }
 
 // From src/Animation/0x008156E0_Animation_RandomWaveController_Update.cpp
 // FUNCTION: 0x008156E0
-template<class T>
-void Animation::RandomWaveController<T>::Update(double delta)
+template <class T> void Animation::RandomWaveController<T>::Update(double delta)
 {
     this->time = delta + this->time;
     if (this->time > this->length) {

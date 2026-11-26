@@ -3,12 +3,12 @@
 #include "SetClientOptionMessage.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
-#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#include "SmartData/MemberIterator.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h" // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
+#include "SmartData/MemberIterator.h" // verified class header (tools/adopt.py)
 #include "Input.h"
-#include "RestoreDefaultsMessage.h"  // verified class header (tools/adopt.py)
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "RestoreDefaultsMessage.h" // verified class header (tools/adopt.py)
+#include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "ECBase/ECDynArray.h"
@@ -17,12 +17,13 @@
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "SoundManager.h"
-#include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Graphics.h" // verified class header (tools/adopt.py)
 #include "Eclipse/IGraphicsInternal.h"
 #include "RestoreDefaultsMessage.h"
 #include "CommitOptionsMessage.h"
 
-class GraphicsSub {
+class GraphicsSub
+{
 public:
     virtual void s0();
     virtual void s1();
@@ -32,7 +33,6 @@ public:
 };
 
 extern Eclipse::IGraphicsInternal* g_graphics;
-
 
 struct AudioBlock {
     unsigned char a;
@@ -51,18 +51,20 @@ extern CClientOptions* g_ClientOptions;
 // This header's minimal receiver declarations name template specializations.
 // Retain the receiver declaration and member names owned by this source.
 
-class MiBase1 {
+class MiBase1
+{
 public:
     int unk0;
 };
-class MiBase2 {
+class MiBase2
+{
 public:
     int unk0;
 };
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
-template<>
+template <>
 inline Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage,
     &CClientOptions::HandleMessage_SetClientOptionMessage>::MemberFunctionMessageHandler()
 {
@@ -73,7 +75,10 @@ inline Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClient
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace Renderer { void __cdecl SetMultisampleRequest(int level); }
+namespace Renderer
+{
+void __cdecl SetMultisampleRequest(int level);
+}
 
 extern bool g_useVSync;
 
@@ -81,11 +86,15 @@ extern CClientOptions* g_ClientOptions;
 extern CClientOptions* g_ClientOptionsSaved;
 extern CClientOptions* g_ClientOptionsDefaults;
 
-namespace {
+namespace
+{
 // the comparison's temporary, its address taken after the call's own (the derived constructor inlined, so the call
 // uses the temporary's address rather than the base constructor's return value)
 struct NarrowTemp : ECBase::ECString {
-    __forceinline NarrowTemp(const char* s) : ECBase::ECString(s) {}
+    __forceinline NarrowTemp(const char* s)
+        : ECBase::ECString(s)
+    {
+    }
 };
 }
 
@@ -139,13 +148,15 @@ bool CClientOptions::HandleMessage_SetClientOptionMessage(const ::SetClientOptio
         ECBase::ECString prefix = name->CheckedSubstring(0, dot);
         ECBase::ECString rest = name->CheckedSubstring(dot + 1, 0xffffffff);
         unsigned int id = GetMemberId(&prefix);
-        SmartData::IAttribute* sub = (SmartData::IAttribute*)((Stub*)&static_cast<SmartData::IAttribute&>(*this))->CallVirtualSlot0(id);
+        SmartData::IAttribute* sub
+            = (SmartData::IAttribute*)((Stub*)&static_cast<SmartData::IAttribute&>(*this))->CallVirtualSlot0(id);
         unsigned int id2 = sub->GetMemberId(&rest);
         SmartData::IAttribute* sub2 = (SmartData::IAttribute*)((Stub*)sub)->CallVirtualSlot0(id2);
         sub2->SetFromText(&msg->value);
     } else {
         unsigned int id = GetMemberId(name);
-        SmartData::IAttribute* sub = (SmartData::IAttribute*)((Stub*)&static_cast<SmartData::IAttribute&>(*this))->CallVirtualSlot0(id);
+        SmartData::IAttribute* sub
+            = (SmartData::IAttribute*)((Stub*)&static_cast<SmartData::IAttribute&>(*this))->CallVirtualSlot0(id);
         sub->SetFromText(&msg->value);
     }
     ApplyAudioOptions();
@@ -159,19 +170,20 @@ void CClientOptions::CopyToSaved(bool rebuildVideoModes)
     int i = 0;
     do {
         {
-        SmartData::SmartObject* e=*tabs.GetOrDefault(i);
-        SmartData::MemberIterator it(static_cast<SmartData::IAttribute*>(e));
-        if (it.IsValid()) {
-            do {
-                SmartData::SmartObject** s2=g_ClientOptionsSaved->tabs.GetOrDefault(i);
-                void* name = it.GetName();
-                SmartData::IAttribute* dst = reinterpret_cast<SmartData::IAttribute*>(reinterpret_cast<char*>(*s2)+0x1c);
-                unsigned int r = dst->GetMemberId(name);
-                SmartData::IAttribute* obj = (SmartData::IAttribute*)((Stub*)dst)->CallVirtualSlot0(r);
-                obj->SetFromAttribute(it.GetValue());
-                it.MoveNext();
-            } while (it.IsValid());
-        }
+            SmartData::SmartObject* e = *tabs.GetOrDefault(i);
+            SmartData::MemberIterator it(static_cast<SmartData::IAttribute*>(e));
+            if (it.IsValid()) {
+                do {
+                    SmartData::SmartObject** s2 = g_ClientOptionsSaved->tabs.GetOrDefault(i);
+                    void* name = it.GetName();
+                    SmartData::IAttribute* dst
+                        = reinterpret_cast<SmartData::IAttribute*>(reinterpret_cast<char*>(*s2) + 0x1c);
+                    unsigned int r = dst->GetMemberId(name);
+                    SmartData::IAttribute* obj = (SmartData::IAttribute*)((Stub*)dst)->CallVirtualSlot0(r);
+                    obj->SetFromAttribute(it.GetValue());
+                    it.MoveNext();
+                } while (it.IsValid());
+            }
         }
         i = i + 1;
     } while (i < 6);
@@ -188,22 +200,26 @@ void CClientOptions::CopyTabFrom(CClientOptions* source, unsigned group)
         {
             SmartData::SmartObject* e = *tabs.GetOrDefault(group);
             SmartData::MemberIterator it(static_cast<SmartData::IAttribute*>(e));
-            if(it.IsValid()) {
+            if (it.IsValid()) {
                 do {
                     SmartData::IAttribute* val = static_cast<SmartData::IAttribute*>(it.GetValue());
                     SmartData::SmartObject** slot = source->tabs.GetOrDefault(group);
                     void* name = it.GetName();
-                    SmartData::IAttribute* sub = reinterpret_cast<SmartData::IAttribute*>(reinterpret_cast<char*>(*slot)+0x1c);
+                    SmartData::IAttribute* sub
+                        = reinterpret_cast<SmartData::IAttribute*>(reinterpret_cast<char*>(*slot) + 0x1c);
                     unsigned id = sub->GetMemberId(name);
                     SmartData::IAttribute* attr = (SmartData::IAttribute*)((Stub*)sub)->CallVirtualSlot0(id);
                     val->SetFromAttribute(attr);
                     it.MoveNext();
-                } while(it.IsValid());
+                } while (it.IsValid());
             }
         }
-        if(group==3) ApplyAudioOptions();
-        else if(group==4) BuildResolutionChoices();
-        else if(group==2) Input::LoadKeyBindings();
+        if (group == 3)
+            ApplyAudioOptions();
+        else if (group == 4)
+            BuildResolutionChoices();
+        else if (group == 2)
+            Input::LoadKeyBindings();
     }
 }
 
@@ -290,8 +306,10 @@ int CClientOptions::GetCorpseLimit()
 // FUNCTION: 0x005DE8A0
 void CClientOptions::RegisterHandler_SetClientOptionMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage, &CClientOptions::HandleMessage_SetClientOptionMessage>* h =
-        new Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage, &CClientOptions::HandleMessage_SetClientOptionMessage>();
+    Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage,
+        &CClientOptions::HandleMessage_SetClientOptionMessage>* h
+        = new Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage,
+            &CClientOptions::HandleMessage_SetClientOptionMessage>();
     if ((SetClientOptionMessage::GetType::s_guard & 1) == 0) {
         SetClientOptionMessage::GetType::s_guard = SetClientOptionMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
@@ -300,7 +318,9 @@ void CClientOptions::RegisterHandler_SetClientOptionMessage()
         }
         SetClientOptionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()), reinterpret_cast<unsigned int*>(&SetClientOptionMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry*)this)
+        ->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()),
+            reinterpret_cast<unsigned int*>(&SetClientOptionMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
 
 // From src/App/0x005DEE10_CClientOptions_ApplyVideoSelections.cpp
@@ -385,7 +405,7 @@ void CClientOptions::ApplyAudioOptions()
     if (g_graphics->GetMoviePlayer() != 0) {
         ((GraphicsSub*)g_graphics->GetMoviePlayer())->Apply(enabled);
     }
-    ((SoundManager*)SoundManager::Get())->ApplyVolumeOptions((const SoundOptions *)(&blk));
+    ((SoundManager*)SoundManager::Get())->ApplyVolumeOptions((const SoundOptions*)(&blk));
 }
 
 // From src/App/0x005E6200_CClientOptions_RegisterHandler_RestoreDefaultsMessage.cpp
@@ -394,11 +414,10 @@ void CClientOptions::ApplyAudioOptions()
 
 typedef bool (CClientOptions::*RestoreDefaultsMethod)(const RestoreDefaultsMessage&);
 typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, RestoreDefaultsMessage,
-    &CClientOptions::HandleMessage_RestoreDefaultsMessage> RestoreDefaultsHandler;
+    &CClientOptions::HandleMessage_RestoreDefaultsMessage>
+    RestoreDefaultsHandler;
 
-
-template<>
-inline RestoreDefaultsHandler::MemberFunctionMessageHandler()
+template <> inline RestoreDefaultsHandler::MemberFunctionMessageHandler()
 {
     // The receiver method occupies handlerFn and its adjacent this adjustment.
     RestoreDefaultsMethod method = &CClientOptions::HandleMessage_RestoreDefaultsMessage;
@@ -424,12 +443,12 @@ void CClientOptions::RegisterHandler_RestoreDefaultsMessage()
 // From src/App/0x005E7BF0_CClientOptions_RegisterHandler_CommitOptionsMessage.cpp
 // Supply the registration declarations and the executable's name for this overload.
 
-
-typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, CommitOptionsMessage, &CClientOptions::HandleMessage> CommitHandler;
+typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, CommitOptionsMessage,
+    &CClientOptions::HandleMessage>
+    CommitHandler;
 typedef bool (CClientOptions::*CommitMethod)(const CommitOptionsMessage&);
 
-template<>
-inline CommitHandler::MemberFunctionMessageHandler()
+template <> inline CommitHandler::MemberFunctionMessageHandler()
 {
     CommitMethod fn = &CClientOptions::HandleMessage_CommitOptionsMessage;
     // The VC8 member pointer fills handlerFn and the adjacent this adjustment.
@@ -448,5 +467,7 @@ void CClientOptions::RegisterHandler_CommitOptionsMessage()
         }
         CommitOptionsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)CClientOptions::StaticClassInfo(), (unsigned int*)&CommitOptionsMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)CClientOptions::StaticClassInfo(), (unsigned int*)&CommitOptionsMessage::s_classInfo,
+            (unsigned int)h);
 }

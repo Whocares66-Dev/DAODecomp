@@ -2,14 +2,15 @@
 #include "Physics/RigidBodyPrototype.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Physics/CapsuleShapePrototype.h"
-#include "Physics/ActorUserRecord.h"  // verified class header (tools/adopt.py)
+#include "Physics/ActorUserRecord.h" // verified class header (tools/adopt.py)
 #include <stddef.h>
 #include "SmartData/Attribute.h"
 
 // From src/Physics/0x005AFE40_Physics_CopyJointLimitSoftDesc.cpp
 // Candidate for 0x005AFE40 Physics::CopyJointLimitSoftDesc. Check: python tools/daocheck.py <this file>
 
-namespace Physics {
+namespace Physics
+{
 void __stdcall CopyJointLimitSoftDesc(float* dest, float* src);
 }
 
@@ -25,7 +26,8 @@ void __stdcall Physics::CopyJointLimitSoftDesc(float* dest, float* src)
 // From src/Physics/0x005AFE70_Physics_CopyJointSpringDesc.cpp
 // Candidate for 0x005AFE70 Physics::CopyJointSpringDesc.
 
-namespace Physics {
+namespace Physics
+{
 void __stdcall CopyJointSpringDesc(float* dest, float* src);
 }
 
@@ -38,9 +40,10 @@ void __stdcall Physics::CopyJointSpringDesc(float* dest, float* src)
 }
 
 // From src/Physics/0x008187E0_Physics_GetGeodesicSphere.cpp
-int __cdecl atexit(void (__cdecl *func)(void));
+int __cdecl atexit(void(__cdecl* func)(void));
 
-class GeodesicSphere {
+class GeodesicSphere
+{
 public:
     GeodesicSphere(int levels);
     ~GeodesicSphere();
@@ -48,7 +51,8 @@ public:
     int unk4;
 };
 
-namespace Physics {
+namespace Physics
+{
 GeodesicSphere* GetGeodesicSphere();
 }
 
@@ -60,7 +64,8 @@ GeodesicSphere* Physics::GetGeodesicSphere()
 }
 
 // From src/Physics/0x0081C130_Physics_MakeBoxBodyPrototype.cpp
-namespace Physics {
+namespace Physics
+{
 void* __cdecl MakeBoxBodyPrototype(void* shapeArg, float* position, void* rotation);
 }
 
@@ -81,7 +86,8 @@ void* __cdecl Physics::MakeBoxBodyPrototype(void* shapeArg, float* position, voi
 }
 
 // From src/Physics/0x0081C210_Physics_MakeCapsuleBody.cpp
-namespace Physics {
+namespace Physics
+{
 Eclipse::IGraphicsInternal* MakeCapsuleBody(float radius, float height, float* pos, int flag);
 }
 
@@ -97,7 +103,8 @@ Eclipse::IGraphicsInternal* Physics::MakeCapsuleBody(float radius, float height,
     pose.w = 1.0f;
     shape->SetPose(reinterpret_cast<const IntVec4&>(pose), *reinterpret_cast<const Math::Vec4a*>(flag));
     RigidBodyPrototype* body = new RigidBodyPrototype();
-    reinterpret_cast<Eclipse::IGraphicsInternal*>(body)->Eclipse::IGraphicsInternal::RegisterObject((Graphics::IBaseObject*)shape);
+    reinterpret_cast<Eclipse::IGraphicsInternal*>(body)->Eclipse::IGraphicsInternal::RegisterObject(
+        (Graphics::IBaseObject*)shape);
     return reinterpret_cast<Eclipse::IGraphicsInternal*>(body);
 }
 
@@ -129,7 +136,8 @@ struct PhysicsActorStandIn {
     void* controllerUser;
 };
 
-namespace Physics {
+namespace Physics
+{
 void* __cdecl GetControllerUser(void* actor);
 }
 
@@ -152,8 +160,10 @@ inline void* __cdecl operator new(size_t, Physics::ActorUserRecord* record) thro
     return record;
 }
 
-namespace Physics {
-class ActorObject {
+namespace Physics
+{
+class ActorObject
+{
 public:
     virtual void vf00() = 0;
     virtual void vf04() = 0;
@@ -181,8 +191,9 @@ public:
     ActorUserRecord* userRec;
 };
 
-namespace Physics {
-void __cdecl SetActorSoundMaterial(void* actor, int soundMaterial);
+namespace Physics
+{
+    void __cdecl SetActorSoundMaterial(void* actor, int soundMaterial);
 }
 }
 
@@ -194,7 +205,8 @@ void __cdecl Physics::Physics::SetActorSoundMaterial(void* actor, int soundMater
         if (a->GetActorType() != 4) {
             if (a->userRec == 0) {
                 if (soundMaterial != 0) {
-                    ActorUserRecord* r = new ((ActorUserRecord*)operator new(sizeof(ActorUserRecord))) ActorUserRecord();
+                    ActorUserRecord* r
+                        = new ((ActorUserRecord*)operator new(sizeof(ActorUserRecord))) ActorUserRecord();
                     r->unkC = soundMaterial;
                     a->userRec = r;
                 }
@@ -206,14 +218,17 @@ void __cdecl Physics::Physics::SetActorSoundMaterial(void* actor, int soundMater
 }
 
 // From src/Physics/0x0081C770_Physics_GetShapeVolume.cpp
-namespace Physics {
-class ShapeData {
+namespace Physics
+{
+class ShapeData
+{
 public:
     int unk0;
     float volume;
 };
 
-class Shape {
+class Shape
+{
 public:
     int unk0;
     ShapeData* data;
@@ -232,9 +247,11 @@ float __cdecl GetShapeVolume(Shape* shape)
 // From src/Physics/0x0081C7B0_Physics_GetShapeOwner.cpp
 // Candidate for 0x0081C7B0 Physics::GetShapeOwner
 
-namespace Physics {
+namespace Physics
+{
 // FUNCTION: 0x0081C7B0
-void* __cdecl GetShapeOwner(void* shape) {
+void* __cdecl GetShapeOwner(void* shape)
+{
     if (shape != 0) {
         void* link = *(void**)((char*)shape + 4);
         if (link != 0) {
@@ -246,8 +263,10 @@ void* __cdecl GetShapeOwner(void* shape) {
 }
 
 // From src/Physics/0x0081C7D0_Physics_SetShapeVolume.cpp
-namespace Physics {
-class ShapeUserRecord {
+namespace Physics
+{
+class ShapeUserRecord
+{
 public:
     ShapeUserRecord() throw();
     int unk0;
@@ -255,14 +274,16 @@ public:
     int unk8;
 };
 
-class ShapeHolder {
+class ShapeHolder
+{
 public:
     int unk0;
     ShapeUserRecord* userRecord;
 };
 
-namespace Physics {
-void __cdecl SetShapeVolume(void* shape, float volume);
+namespace Physics
+{
+    void __cdecl SetShapeVolume(void* shape, float volume);
 }
 }
 
@@ -286,7 +307,8 @@ void __cdecl Physics::Physics::SetShapeVolume(void* shape, float volume)
 // From src/Physics/0x0081C940_Physics_DestroyShapeUserRecord.cpp
 void operator delete(void*);
 
-namespace Physics {
+namespace Physics
+{
 // FUNCTION: 0x0081C940
 void DestroyShapeUserRecord(void* shape)
 {
@@ -299,7 +321,8 @@ void DestroyShapeUserRecord(void* shape)
 }
 
 // From src/Physics/0x0081C970_Physics_GetActorObjectId.cpp
-class ActorRef {
+class ActorRef
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -327,7 +350,8 @@ public:
     int* holder;
 };
 
-namespace Physics {
+namespace Physics
+{
 unsigned int __cdecl GetActorObjectId(ActorRef* p);
 }
 
@@ -336,7 +360,9 @@ unsigned int __cdecl Physics::GetActorObjectId(ActorRef* p)
 {
     if (p != 0 && p->holder != 0) {
         if (p->GetObjectKind() == 4) {
-            return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)p->holder + 4))->Get();
+            return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                        SmartData::ObserverNotification>*)((char*)p->holder + 4))
+                ->Get();
         }
         return (unsigned int)*p->holder;
     }
@@ -344,7 +370,8 @@ unsigned int __cdecl Physics::GetActorObjectId(ActorRef* p)
 }
 
 // From src/Physics/0x00837640_Physics_ToNxJointProjectionMode.cpp
-namespace Physics {
+namespace Physics
+{
 // FUNCTION: 0x00837640
 int __cdecl ToNxJointProjectionMode(int* mode)
 {
@@ -358,7 +385,8 @@ int __cdecl ToNxJointProjectionMode(int* mode)
 }
 
 // From src/Physics/0x00837670_Physics_ToNxD6JointMotion.cpp
-namespace Physics {
+namespace Physics
+{
 // FUNCTION: 0x00837670
 int __cdecl ToNxD6JointMotion(int* motion)
 {
@@ -373,7 +401,8 @@ int __cdecl ToNxD6JointMotion(int* motion)
 }
 
 // From src/Physics/0x00837690_Physics_ToNxEnum.cpp
-namespace Physics {
+namespace Physics
+{
 int ToNxEnum(int* p);
 }
 // FUNCTION: 0x00837690
@@ -383,7 +412,8 @@ int Physics::ToNxEnum(int* p)
 }
 
 // From src/Physics/0x008376A0_Physics_ToNxPlatform.cpp
-namespace Physics {
+namespace Physics
+{
 int __cdecl ToNxPlatform(int* platform);
 }
 
@@ -403,7 +433,8 @@ int __cdecl Physics::ToNxPlatform(int* platform)
 }
 
 // From src/Physics/0x008376D0_Physics_ToNxControllerUpAxis.cpp
-namespace Physics {
+namespace Physics
+{
 int __cdecl ToNxControllerUpAxis(int* axis);
 }
 
@@ -424,7 +455,8 @@ int __cdecl Physics::ToNxControllerUpAxis(int* axis)
 }
 
 // From src/Physics/0x00837700_Physics_ToNxControllerAction.cpp
-namespace Physics {
+namespace Physics
+{
 // FUNCTION: 0x00837700
 int __cdecl ToNxControllerAction(int* action)
 {
@@ -439,7 +471,8 @@ int __cdecl ToNxControllerAction(int* action)
 }
 
 // From src/Physics/0x00837720_Physics_FromNxTriggerFlags.cpp
-namespace Physics {
+namespace Physics
+{
 unsigned int __cdecl FromNxTriggerFlags(unsigned int* flags);
 }
 
@@ -448,15 +481,20 @@ unsigned int __cdecl Physics::FromNxTriggerFlags(unsigned int* flags)
 {
     unsigned int r = 0;
     unsigned int f = *flags;
-    if (f & 1) r = 1;
-    if (f & 4) r |= 2;
-    if (f & 2) r |= 4;
+    if (f & 1)
+        r = 1;
+    if (f & 4)
+        r |= 2;
+    if (f & 2)
+        r |= 4;
     return r;
 }
 
 // From src/Physics/0x008377D0_Physics_FromNxControllersHit.cpp
-namespace Physics {
-class NxControllerObject {
+namespace Physics
+{
+class NxControllerObject
+{
 public:
     virtual void vf0();
     virtual void vf4();
@@ -485,14 +523,21 @@ unsigned long long __cdecl FromNxControllersHit(void* hit)
     Physics::NxControllersHitPair* h = (Physics::NxControllersHitPair*)hit;
     int* a = h->first->GetHitValue();
     int* b = h->second->GetHitValue();
-    union { unsigned long long v; struct { int lo; int hi; } s; } u;
+    union {
+        unsigned long long v;
+        struct {
+            int lo;
+            int hi;
+        } s;
+    } u;
     u.s.lo = *a;
     u.s.hi = *b;
     return u.v;
 }
 
 // From src/Physics/0x00837820_Physics_ToNxJointLimitDesc.cpp
-namespace Physics {
+namespace Physics
+{
 float* ToNxJointLimitDesc(float* out, const float* in);
 }
 
@@ -505,7 +550,8 @@ float* Physics::ToNxJointLimitDesc(float* out, const float* in)
 }
 
 // From src/Physics/0x00837840_Physics_ToNxJointDriveDesc.cpp
-namespace Physics {
+namespace Physics
+{
 struct NxJointDriveDesc {
     unsigned int driveType;
     float spring;
@@ -564,7 +610,8 @@ void* __cdecl ToNxMotorDesc(void* __restrict out, void* __restrict in)
 }
 
 // From src/Physics/0x008378A0_Physics_CopyNamedDesc.cpp
-namespace Physics {
+namespace Physics
+{
 void* __cdecl CopyNamedDesc(void* __restrict dst, const void* src);
 }
 
@@ -619,14 +666,22 @@ void* __cdecl Physics::CopyNamedDesc(void* __restrict dst, const void* src)
 }
 
 // From src/Physics/0x00837A40_Physics_ToNxVec3.cpp
-struct Vec3 { float x, y, z; };
+struct Vec3 {
+    float x, y, z;
+};
 struct NxVec3 {
     float x, y, z;
-    NxVec3() {}
-    NxVec3(float a, float b, float c) : x(a), y(b), z(c) {}
+    NxVec3() { }
+    NxVec3(float a, float b, float c)
+        : x(a)
+        , y(b)
+        , z(c)
+    {
+    }
 };
 
-namespace Physics {
+namespace Physics
+{
 // FUNCTION: 0x00837A40
 NxVec3 ToNxVec3(const Vec3& v)
 {
@@ -635,7 +690,8 @@ NxVec3 ToNxVec3(const Vec3& v)
 }
 
 // From src/Physics/0x00837A60_Physics_ToNxExtendedVec3.cpp
-namespace Physics {
+namespace Physics
+{
 
 // FUNCTION: 0x00837A60
 double* ToNxExtendedVec3(double* __restrict out, const float* __restrict in)
@@ -649,11 +705,17 @@ double* ToNxExtendedVec3(double* __restrict out, const float* __restrict in)
 }
 
 // From src/Physics/0x00837A80_Physics_ToNxVec3FromDoubles.cpp
-namespace Physics {
+namespace Physics
+{
 struct NxVec3 {
     float x, y, z;
-    NxVec3() {}
-    NxVec3(float a, float b, float c) : x(a), y(b), z(c) {}
+    NxVec3() { }
+    NxVec3(float a, float b, float c)
+        : x(a)
+        , y(b)
+        , z(c)
+    {
+    }
 };
 NxVec3 ToNxVec3FromDoubles(const double* src);
 }

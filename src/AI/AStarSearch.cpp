@@ -1,6 +1,7 @@
 #include "Pathfinding/AbstractSearch.h"
 
-__declspec(noinline) bool Pathfinding::AStarSearch::IsWorse::operator()(const Pathfinding::AStarSearch::Node& a, const Pathfinding::AStarSearch::Node& b) const
+__declspec(noinline) bool Pathfinding::AStarSearch::IsWorse::operator()(
+    const Pathfinding::AStarSearch::Node& a, const Pathfinding::AStarSearch::Node& b) const
 {
     const double epsilon = 0.001f;
     const double upper = b.priority + epsilon;
@@ -13,9 +14,7 @@ __declspec(noinline) bool Pathfinding::AStarSearch::IsWorse::operator()(const Pa
 
 // From src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp
 // FUNCTION: 0x00A4AB30
-Pathfinding::AStarSearch::~AStarSearch() throw()
-{
-}
+Pathfinding::AStarSearch::~AStarSearch() throw() { }
 
 // From src/AI/0x00A52BD0_Pathfinding_AStarSearch_HeapSiftUp.cpp
 // FUNCTION: 0x00A52BD0

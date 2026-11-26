@@ -8,12 +8,12 @@
 #include "EngineServices.h"
 #include <string>
 #include "ECBase/ECString.h"
-#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
 #include <CNetLayer.h>
 #include "ModuleResourceManager.h"
 #include <windows.h>
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
 #include <list>
 #include <vector>
 #include <wctype.h>
@@ -28,16 +28,19 @@ extern int g_addInsManager;
 extern int g_onlineFeatures;
 void operator delete(void* p);
 extern EngineServices* g_services;
-template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
-template<> std::basic_string<wchar_t>::~basic_string();
-template<> std::basic_string<wchar_t>::basic_string();
+template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template <> std::basic_string<wchar_t>::~basic_string();
+template <> std::basic_string<wchar_t>::basic_string();
 
-namespace Multithreading {
+namespace Multithreading
+{
 
 }
 
-namespace Physics {
-class PhysicsManager {
+namespace Physics
+{
+class PhysicsManager
+{
 public:
     virtual void unk0();
     virtual void unk4();
@@ -49,8 +52,10 @@ public:
 };
 }
 
-namespace FacialAnimation {
-class FacialAnimationManager {
+namespace FacialAnimation
+{
+class FacialAnimationManager
+{
 public:
     static FacialAnimationManager* Get();
     virtual void unk0();
@@ -59,45 +64,46 @@ public:
 };
 }
 
-class Disposable {
+class Disposable
+{
 public:
-    virtual ~Disposable() {}
+    virtual ~Disposable() { }
 };
 
-class AddInsManager {
+class AddInsManager
+{
 public:
     void SetTextureQualitySources(int quality);
 };
-
-
 
 extern int g_resourceSourceSkipNames;
 
 // Word-aligned storage keeps VC8 from adding a second /GS cookie for the
 // string's SSO array. The object itself is a real allocator-aware ECString.
-class TextureStringStorage {
+class TextureStringStorage
+{
 public:
-    __forceinline TextureStringStorage(const wchar_t* text) {
-        get().ECBase::ECString::ECString(text);
-    }
+    __forceinline TextureStringStorage(const wchar_t* text) { get().ECBase::ECString::ECString(text); }
     __forceinline ~TextureStringStorage() { get().~ECString(); }
-    __forceinline ECBase::ECString& get() {
-        return *reinterpret_cast<ECBase::ECString*>(words);
-    }
+    __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(words); }
     __forceinline operator ECBase::ECString&() { return get(); }
+
 private:
     unsigned words[sizeof(ECBase::ECString) / sizeof(unsigned)];
 };
 
 // Member-call view for the LTCG concatenation entry points.
-class StringConcat {
+class StringConcat
+{
 public:
     TextureStringStorage FUN_004C3420(const wchar_t*) const;
     TextureStringStorage FUN_004C3360(const ECBase::ECString&) const;
 };
 
-namespace ECResMan {
-class ResMan {
+namespace ECResMan
+{
+class ResMan
+{
 public:
     bool ReleaseSource(ECBase::ECString& name);
     void AddSource(ECBase::ECString& name, bool flag, int size, void* skip, int p, int u10, int u12);
@@ -105,8 +111,10 @@ public:
 ResMan* Manager();
 }
 
-namespace ECFileAccess {
-class Aliases {
+namespace ECFileAccess
+{
+class Aliases
+{
 public:
     static Aliases* Get();
     bool Add(ECBase::ECString& name, ECBase::ECString& path);
@@ -114,25 +122,33 @@ public:
 };
 }
 
-class OnlineFeatures {
+class OnlineFeatures
+{
 public:
     static void* GetLocaleLanguageCode();
     bool Initialize(void* arg);
 };
 
-namespace Eclipse {
+namespace Eclipse
+{
 void __cdecl DestroyGraphics();
 }
 
 extern wchar_t DAT_00ADEE0C[];
-__forceinline wchar_t CommandLineCharAt(const ECBase::ECString* s, unsigned p) {
- if (p <= s->GetLength()) return s->textref()[p];
- return 0;
+__forceinline wchar_t CommandLineCharAt(const ECBase::ECString* s, unsigned p)
+{
+    if (p <= s->GetLength())
+        return s->textref()[p];
+    return 0;
 }
 
-template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
-template<> std::basic_string<wchar_t>::~basic_string();
-// best attempt, score 4 (0 = match), Claude Sonnet 5.5: NAME: 0x004C2510 std::wstring::wstring_copy cannot be right as a member name: it is the std::wstring copy constructor. Candidate is `std::wstring EclipseGame::GetVOLanguageOverride() { return voLanguage; }` with `wstring(const wstring&)` and `~wstring()` declared. 0 bytes differ (score 4, only the name reference differs). The by-value return gives the push ecx and `mov [esp+8],0` flag.
+template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template <> std::basic_string<wchar_t>::~basic_string();
+// best attempt, score 4 (0 = match), Claude Sonnet 5.5: NAME: 0x004C2510 std::wstring::wstring_copy cannot be right as
+// a member name: it is the std::wstring copy constructor. Candidate is `std::wstring
+// EclipseGame::GetVOLanguageOverride() { return voLanguage; }` with `wstring(const wstring&)` and `~wstring()`
+// declared. 0 bytes differ (score 4, only the name reference differs). The by-value return gives the push ecx and `mov
+// [esp+8],0` flag.
 
 // From src/App/0x00401F30_EclipseGame_Get.cpp
 // FUNCTION: 0x00401F30
@@ -192,7 +208,7 @@ void EclipseGame::DispatchInput()
 // FUNCTION: 0x004027C0
 void* EclipseGame::GetClientRect(void* out)
 {
-    platform->GetClientRect((int *)(out));
+    platform->GetClientRect((int*)(out));
     return out;
 }
 
@@ -349,11 +365,19 @@ void EclipseGame::SetTextureQuality(int level)
         }
         {
             TextureStringStorage s(L"PATCH_TEXTURES");
-            ECFileAccess::Aliases::Get()->Add(s, ((const StringConcat&)((const StringConcat&)((const StringConcat&)str20).FUN_004C3420(L"packages\\core\\textures\\patch_")).FUN_004C3360(str4)).FUN_004C3420(L"\\"));
+            ECFileAccess::Aliases::Get()->Add(s,
+                ((const StringConcat&)((const StringConcat&)((const StringConcat&)str20)
+                                           .FUN_004C3420(L"packages\\core\\textures\\patch_"))
+                        .FUN_004C3360(str4))
+                    .FUN_004C3420(L"\\"));
         }
         {
             TextureStringStorage s(L"TEXTURES");
-            ECFileAccess::Aliases::Get()->Add(s, ((const StringConcat&)((const StringConcat&)((const StringConcat&)str20).FUN_004C3420(L"packages\\core\\textures\\")).FUN_004C3360(str4)).FUN_004C3420(L"\\"));
+            ECFileAccess::Aliases::Get()->Add(s,
+                ((const StringConcat&)((const StringConcat&)((const StringConcat&)str20)
+                                           .FUN_004C3420(L"packages\\core\\textures\\"))
+                        .FUN_004C3360(str4))
+                    .FUN_004C3420(L"\\"));
         }
         {
             TextureStringStorage s(L"TEXTURES:");
@@ -392,37 +416,34 @@ EclipseGame::~EclipseGame()
 // FUNCTION: 0x00407E30
 void EclipseGame::ProcessCommandLine(ECBase::ECString* commandLine, bool applyDirs)
 {
- unsigned end = commandLine->size();
- unsigned p = 0;
- do {
-  __pragma(inline_depth(0))
-  p = commandLine->find(L'-', p);
-  __pragma(inline_depth(255))
-  if (p == 0xffffffff) return;
-  {
-   ECBase::ECString key;
-   ECBase::ECString value;
-   ++p;
-   while (p != end) {
-    if (!iswalnum(CommandLineCharAt(commandLine, p))) {
-     if (p != end && CommandLineCharAt(commandLine, p) == L'=') {
-      ++p;
-      while (p != end && !(CommandLineCharAt(commandLine, p) == L'-')) {
-       value.append(1, CommandLineCharAt(commandLine, p));
-       ++p;
-      }
-      __pragma(inline_depth(0))
-      value = value.Trim(DAT_00ADEE0C);
-      __pragma(inline_depth(255))
-     }
-     break;
-    }
-    key.append(1, CommandLineCharAt(commandLine, p));
-    ++p;
-   }
-   ProcessCommandLineOption(&key, &value, applyDirs);
-  }
- } while (p != 0xffffffff && p != end);
+    unsigned end = commandLine->size();
+    unsigned p = 0;
+    do {
+        __pragma(inline_depth(0)) p = commandLine->find(L'-', p);
+        __pragma(inline_depth(255)) if (p == 0xffffffff) return;
+        {
+            ECBase::ECString key;
+            ECBase::ECString value;
+            ++p;
+            while (p != end) {
+                if (!iswalnum(CommandLineCharAt(commandLine, p))) {
+                    if (p != end && CommandLineCharAt(commandLine, p) == L'=') {
+                        ++p;
+                        while (p != end && !(CommandLineCharAt(commandLine, p) == L'-')) {
+                            value.append(1, CommandLineCharAt(commandLine, p));
+                            ++p;
+                        }
+                        __pragma(inline_depth(0)) value = value.Trim(DAT_00ADEE0C);
+                        __pragma(inline_depth(255))
+                    }
+                    break;
+                }
+                key.append(1, CommandLineCharAt(commandLine, p));
+                ++p;
+            }
+            ProcessCommandLineOption(&key, &value, applyDirs);
+        }
+    } while (p != 0xffffffff && p != end);
 }
 
 // From src/App/0x005DD7D0_EclipseGame_GetVOLanguageOverride.cpp

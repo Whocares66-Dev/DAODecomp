@@ -1,13 +1,15 @@
 #include "ECBase/ECDynArray.h"
-#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointerListBase.h" // verified class header (tools/adopt.py)
 #include "Graphics/MaterialVertexShader.h"
 #include "Multithreading/SynchSafePointerBodies.h"
 #include "GraphicsStructures/Morph.h"
 #include "Multithreading/SynchSafePointer.h"
 
 // From src/Core/0x00458420_General_SafePointer_Assign.cpp
-namespace General {
-class SafePointer {
+namespace General
+{
+class SafePointer
+{
 public:
     void* target;
     bool weak;
@@ -16,20 +18,21 @@ public:
 }
 
 // FUNCTION: 0x00458420
-General::SafePointer& General::SafePointer::Assign(void* object) {
+General::SafePointer& General::SafePointer::Assign(void* object)
+{
     if (target != object) {
         if (target != 0) {
             int* vbt = *(int**)((char*)target + 0x4);
-            Multithreading::SynchSafePointerListBase* list =
-                (Multithreading::SynchSafePointerListBase*)((char*)target + 0x4 + vbt[1]);
+            Multithreading::SynchSafePointerListBase* list
+                = (Multithreading::SynchSafePointerListBase*)((char*)target + 0x4 + vbt[1]);
             list->Remove((unsigned int)this, weak);
         }
         target = object;
         weak = 0;
         if (object != 0) {
             int* vbt = *(int**)((char*)object + 0x4);
-            Multithreading::SynchSafePointerListBase* list =
-                (Multithreading::SynchSafePointerListBase*)((char*)object + 0x4 + vbt[1]);
+            Multithreading::SynchSafePointerListBase* list
+                = (Multithreading::SynchSafePointerListBase*)((char*)object + 0x4 + vbt[1]);
             list->AddHolder(this, 0);
         }
     }
@@ -65,19 +68,21 @@ template void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::
 template void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::MakeStrong();
 
 // From src/Core/0x00534A70_Multithreading_SynchSafePointer_SynchSafePointer.cpp
-// SynchSafePointer<T>::SynchSafePointer for the targets whose vbptr is at +4 (one body for the family, folded by the linker);
-// instantiated here on one of them, GraphicsStructures::Morph (vbtable 0x00AF9EF4 at +4).
+// SynchSafePointer<T>::SynchSafePointer for the targets whose vbptr is at +4 (one body for the family, folded by the
+// linker); instantiated here on one of them, GraphicsStructures::Morph (vbtable 0x00AF9EF4 at +4).
 
 // FUNCTION: 0x00534A70 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer
 template Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer(void*);
 
 // From src/Core/0x00569130_Multithreading_SynchSafePointer_operator.cpp
-namespace Multithreading {
+namespace Multithreading
+{
 }
 
 // FUNCTION: 0x00569130
-bool Multithreading::SynchSafePointer<int>::operator==(const SynchSafePointer& other) const {
-	return target == other.target;
+bool Multithreading::SynchSafePointer<int>::operator==(const SynchSafePointer& other) const
+{
+    return target == other.target;
 }
 
 // From src/Core/0x00572810_Multithreading_SynchSafePointer_MakeStrong.cpp

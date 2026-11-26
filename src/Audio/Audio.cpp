@@ -1,14 +1,16 @@
 #include <math.h>
 #include "CClientExoApp.h"
 
-namespace Audio {
+namespace Audio
+{
 float __stdcall DecibelsToGain(float decibels);
 float __stdcall VolumeSliderToDecibels(float slider);
 }
 
 extern float DAT_00AE7110;
 
-class Sub70 {
+class Sub70
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -38,7 +40,8 @@ public:
     virtual int vf64();
 };
 
-class Creature {
+class Creature
+{
 public:
     char pad0[0x70];
     Sub70 unk70;
@@ -46,7 +49,8 @@ public:
     int unk934;
 };
 
-namespace Audio {
+namespace Audio
+{
 unsigned char __cdecl ShouldPlayMovementSound(Creature* creature);
 }
 
@@ -77,8 +81,7 @@ unsigned char __cdecl Audio::ShouldPlayMovementSound(Creature* creature)
     if (creature->unk934 == 0xd0ed12a || creature->unk934 == -0x31f5ac98) {
         iVar1 = creature->unk70.vf64();
         if (iVar1 == 3) {
-            if (g_clientExoApp == 0 ||
-                (g_clientExoApp->GetGameMode() != 5 && g_clientExoApp->GetGameMode() != 4)) {
+            if (g_clientExoApp == 0 || (g_clientExoApp->GetGameMode() != 5 && g_clientExoApp->GetGameMode() != 4)) {
                 return 0;
             }
         }

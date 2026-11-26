@@ -7,55 +7,61 @@
 #include "CCModule.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/SineFade.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include <vector>
 #include "SmartData/Attribute.h"
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h" // verified class header (tools/adopt.py)
 #include "SoundManager.h"
 #include "ECBase/ECString.h"
 #include "CreatureArea.h"
 #include "CCCreature.h"
-#include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
-#include "LoadModuleSkipUnauthorizedMessage.h"  // verified class header (tools/adopt.py)
+#include "GUI/DialogBoxClosedMessage.h" // verified class header (tools/adopt.py)
+#include "LoadModuleSkipUnauthorizedMessage.h" // verified class header (tools/adopt.py)
 
 extern CClientOptions* g_ClientOptions;
 class CCParty;
 class WorldMap;
 class Journal;
-template<> bool std::vector<unsigned int>::empty() const;
+template <> bool std::vector<unsigned int>::empty() const;
 
 class CCModule;
 
-class CGameObjectArray {
+class CGameObjectArray
+{
 public:
     void GetGameObject(unsigned int id, CGameObject** out);
 };
 
-class GameModeDialog {
+class GameModeDialog
+{
 public:
     char pad0[0x5c];
     int modeNumber;
     bool IsParticipant(unsigned int creatureId);
 };
 
-class GameModeCutscene {
+class GameModeCutscene
+{
 public:
     bool HasActor(unsigned int objectId);
 };
 
-class CCreature {
+class CCreature
+{
 public:
     char pad0[0x254];
     unsigned int areaId;
 };
 
-class GameModeLoadInfo {
+class GameModeLoadInfo
+{
 public:
     char pad0[0x130];
     void* unk130;
 };
 
-class TutorialControl {
+class TutorialControl
+{
 public:
     char pad0[0x88];
     int i88;
@@ -65,23 +71,26 @@ public:
     void SendEvent(int type, class CScriptEvent* ev);
 };
 
-
-
-
 extern CClientExoApp* g_clientExoApp;
 // the exe calls the import thunk 0x0041E870 directly (no dllimport)
 extern "C" unsigned long __stdcall GetTickCount();
 
-namespace {
+namespace
+{
 // A temporary whose address is taken after the arguments are pushed (as with the original's reference binding): the
 // derived constructor inlined, so the call uses the temporary's address, not the base constructor's return value.
 struct PathTemp : ECBase::ECString {
-    __forceinline PathTemp(const wchar_t* s) : ECBase::ECString(s) {}
+    __forceinline PathTemp(const wchar_t* s)
+        : ECBase::ECString(s)
+    {
+    }
 };
 }
 
-namespace EC {
-class ChunkManager {
+namespace EC
+{
+class ChunkManager
+{
 public:
     void RemakeTreeBounds();
 };
@@ -89,47 +98,60 @@ public:
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
+struct CArea {
+    char pad0[0x680];
+    ECBase::ECDynArray<unsigned> creatures;
+};
 
-
-
-struct CArea { char pad0[0x680]; ECBase::ECDynArray<unsigned> creatures; };
-
-class TimeScaleHolds {
+class TimeScaleHolds
+{
 public:
     void FUN_005198D0(int v);
 };
 
-namespace Messages {
+namespace Messages
+{
 bool Send(void* param_1, void* param_2);
 }
 
-namespace Messages {
-
-
+namespace Messages
+{
 
 }
 
-
-
 #pragma pack(4)
-class B1 { public: virtual void a(); };
-class B2 { public: virtual void b(); };
-
+class B1
+{
+public:
+    virtual void a();
+};
+class B2
+{
+public:
+    virtual void b();
+};
 
 typedef bool (CClientExoApp::*HandlerPtr)(const LoadModuleSkipUnauthorizedMessage&);
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler() {}
-    void* unk4;
-    HandlerPtr handler;
-    MemberFunctionMessageHandler(HandlerPtr h) : handler(h) {}
-};
+namespace Messages
+{
+namespace Private
+{
+    class MemberFunctionMessageHandler
+    {
+    public:
+        virtual ~MemberFunctionMessageHandler() { }
+        void* unk4;
+        HandlerPtr handler;
+        MemberFunctionMessageHandler(HandlerPtr h)
+            : handler(h)
+        {
+        }
+    };
 }
 
-class MessageRegistry {
+class MessageRegistry
+{
 public:
     void Register(void* a, Messages::ClassInfo* b, Private::MemberFunctionMessageHandler* c);
 };
@@ -223,7 +245,7 @@ int CClientExoApp::GetGameMode()
 // FUNCTION: 0x005D5E90
 void CClientExoApp::SetGameMode(int mode, int force, void* data)
 {
-    gameModeController->SetGameMode(mode, force, (GameModeRequestDataAccess *)(data));
+    gameModeController->SetGameMode(mode, force, (GameModeRequestDataAccess*)(data));
 }
 
 // From src/App/0x005D6B30_CClientExoApp_GetControlledCreatureArea.cpp
@@ -326,7 +348,7 @@ CCModule* CClientExoApp::GetModule()
 bool CClientExoApp::IsObjectInDialogOrCutscene(unsigned int objectId)
 {
     if (gameModeController != 0) {
-        GameModeDialog* mode = (GameModeDialog *)(g_clientExoApp->gameModeController->currentModeObject);
+        GameModeDialog* mode = (GameModeDialog*)(g_clientExoApp->gameModeController->currentModeObject);
         switch (mode->modeNumber) {
         case 4:
             return mode->IsParticipant(objectId);
@@ -342,7 +364,7 @@ bool CClientExoApp::IsObjectInDialogOrCutscene(unsigned int objectId)
 unsigned int CClientExoApp::GetControlledCreatureAreaId()
 {
     unsigned int r = 0xffffffff;
-    CCreature* c = (CCreature *)(GetControlledCreature());
+    CCreature* c = (CCreature*)(GetControlledCreature());
     if (c != 0) {
         r = c->areaId;
     }
@@ -353,8 +375,8 @@ unsigned int CClientExoApp::GetControlledCreatureAreaId()
 // FUNCTION: 0x005D5EA0
 void* CClientExoApp::GetLoadingData()
 {
-    GameMode* mode = (GameMode *)(gameModeController->modes);
-    GameModeLoadInfo* info = (GameModeLoadInfo *)(mode->observers);
+    GameMode* mode = (GameMode*)(gameModeController->modes);
+    GameModeLoadInfo* info = (GameModeLoadInfo*)(mode->observers);
     if (info != 0) {
         return info->unk130;
     }
@@ -389,23 +411,40 @@ void CClientExoApp::SetPaused(bool paused, bool param2)
         GameModeController* controller = gameModeController;
         int mode = controller->currentMode;
         if (mode == 1 || mode == 0 || mode == 2 || mode == 4 || mode == 5) {
-            { SoundManager::Get()->PlayOneShot(&PathTemp(L"audio_categories/ducking/OnGamePause"), 0, false, 0); }
+            {
+                SoundManager::Get()->PlayOneShot(&PathTemp(L"audio_categories/ducking/OnGamePause"), 0, false, 0);
+            }
         }
         if (mode == 3) {
-            {SoundManager::Get()->SetCategoryPaused(L"VOambient", true); }
-            {SoundManager::Get()->SetCategoryPaused(L"VOconversation", true); }
-            {SoundManager::Get()->SetCategoryPaused(L"VOnarration", true); }
+            {
+                SoundManager::Get()->SetCategoryPaused(L"VOambient", true);
+            }
+            {
+                SoundManager::Get()->SetCategoryPaused(L"VOconversation", true);
+            }
+            {
+                SoundManager::Get()->SetCategoryPaused(L"VOnarration", true);
+            }
         }
     } else {
-        { SoundManager::Get()->StopByPath(&PathTemp(L"audio_categories/ducking/OnGamePause")); }
-        {SoundManager::Get()->SetCategoryPaused(L"VOambient", false); }
-        {SoundManager::Get()->SetCategoryPaused(L"VOconversation", false); }
-        {SoundManager::Get()->SetCategoryPaused(L"VOnarration", false); }
+        {
+            SoundManager::Get()->StopByPath(&PathTemp(L"audio_categories/ducking/OnGamePause"));
+        }
+        {
+            SoundManager::Get()->SetCategoryPaused(L"VOambient", false);
+        }
+        {
+            SoundManager::Get()->SetCategoryPaused(L"VOconversation", false);
+        }
+        {
+            SoundManager::Get()->SetCategoryPaused(L"VOnarration", false);
+        }
     }
     pausedFlag.Set(paused);
     secondPausedFlag.Set(param2);
     if (paused) {
-        if (param2) pausedSince = GetTickCount();
+        if (param2)
+            pausedSince = GetTickCount();
     } else if (pausedSince != 0) {
         pausedTotal += GetTickCount() - pausedSince;
     }
@@ -467,8 +506,8 @@ bool CClientExoApp::HandleMessage_LoadModuleSkipUnauthorizedMessage(const ::Load
 // FUNCTION: 0x005DB5A0
 void CClientExoApp::RegisterHandler_LoadModuleSkipUnauthorizedMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&CClientExoApp::HandleMessage_LoadModuleSkipUnauthorizedMessage);
+    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(
+        &CClientExoApp::HandleMessage_LoadModuleSkipUnauthorizedMessage);
     if ((LoadModuleSkipUnauthorizedMessage::GetType::s_guard & 1) == 0) {
         LoadModuleSkipUnauthorizedMessage::GetType::s_guard |= 1;
         LoadModuleSkipUnauthorizedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;

@@ -9,21 +9,23 @@
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "SmartData/Attribute.h"
-#include "DetachRuneFromItemMessage.h"  // verified class header (tools/adopt.py)
+#include "DetachRuneFromItemMessage.h" // verified class header (tools/adopt.py)
 #include "ScriptVariableTable.h"
-#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
+#include "ScriptVariableKey.h" // verified class header (tools/adopt.py)
 #include "Stub.h"
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h" // verified class header (tools/adopt.py)
 #include <new>
-#include "ItemMove.h"  // verified class header (tools/adopt.py)
-#include "GameModeDialogData.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ItemMove.h" // verified class header (tools/adopt.py)
+#include "GameModeDialogData.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "CCParty.h"
-#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CRules.h" // verified class header (tools/adopt.py)
 #include <LocString.h>
 
-namespace Console {
-class Console {
+namespace Console
+{
+class Console
+{
 public:
     static void* Get();
     virtual void vf0();
@@ -34,23 +36,25 @@ public:
 };
 }
 
-class OnlineFeatures {
+class OnlineFeatures
+{
 public:
     unsigned char HasAchievementByIndex(unsigned int index);
     unsigned char HasAchievementByName(ECBase::ECString* name);
 };
 
-class CClientOptions {
+class CClientOptions
+{
 public:
     int pad0[0x4F0 / 4];
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_4F0;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
+        field_4F0;
 };
-
-
 
 extern CClientOptions* g_ClientOptions;
 
-class CCItem {
+class CCItem
+{
 public:
     void HandleMessage_DetachRuneFromItemMessage(Messages::Message* msg);
 };
@@ -64,10 +68,8 @@ struct LocalName {
     __forceinline ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
 };
 
-
-
-
-class GameObject {
+class GameObject
+{
 public:
     virtual char* v0();
     virtual char* v1();
@@ -81,15 +83,20 @@ public:
     unsigned char type14;
 };
 
-__forceinline ScriptVariableTable* TableAt(int base, int offset) { return (ScriptVariableTable*)(base + offset); }
+__forceinline ScriptVariableTable* TableAt(int base, int offset)
+{
+    return (ScriptVariableTable*)(base + offset);
+}
 
 // The game exports the default constructor, which the shared header omits.
 // On x86 this one-argument fastcall passes the object address in ECX.
 extern "C" void __fastcall ConstructLocalString(ECBase::ECString*);
 #pragma comment(linker, "/alternatename:@ConstructLocalString@4=??0wstring@std@@QAE@XZ")
 
-class LocalString {
+class LocalString
+{
     __declspec(align(4)) wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
+
 public:
     __forceinline ECBase::ECString* get() { return reinterpret_cast<ECBase::ECString*>(storage); }
     __forceinline LocalString() { ConstructLocalString(get()); }
@@ -98,14 +105,14 @@ public:
 
 class CScriptEvent;
 
-
-
-class EngineStructure {
+class EngineStructure
+{
 public:
     virtual void vf0(int flags);
 };
 
-class CScriptEvent {
+class CScriptEvent
+{
 public:
     CScriptEvent();
     virtual void Fire(int flag);
@@ -115,43 +122,45 @@ public:
     int tail[10];
 };
 
-class CResRef {
+class CResRef
+{
 public:
-    CResRef() {}
+    CResRef() { }
     char pad[0x41];
     __declspec(nothrow) CResRef(ECBase::ECString* wstring);
 };
 
-
-
-class CCArea {
+class CCArea
+{
 public:
     bool CreatePool(CResRef* name, unsigned int size);
 };
 
 class CCItem;
 
-
-
-class CCCreature {
+class CCCreature
+{
 public:
     bool Equip(CCItem* item, int a, int b);
     unsigned char* Unequip(ItemMove* move, CCItem* item);
 };
 
-class GameModeController {
+class GameModeController
+{
 public:
     void SetGameMode(int a, int b, void* dlg);
 };
 
-class PlotManager {
+class PlotManager
+{
 public:
     ECBase::ECString GetFlagName(ECBase::ECString& guid, int flagId);
 };
 
 extern CRules* g_rules;
 
-class TacticSub {
+class TacticSub
+{
 public:
     virtual void vslot00();
     virtual void vslot04();
@@ -175,11 +184,13 @@ public:
     virtual void vslot4C();
     virtual void vslot50();
     virtual void SetState(int on);
+
 private:
     int unk04[3];
 };
 
-class TacticFlag {
+class TacticFlag
+{
 public:
     virtual void vslot00();
     virtual void vslot04();
@@ -203,11 +214,13 @@ public:
     virtual void vslot4C();
     virtual void vslot50();
     virtual void SetState(bool on);
+
 private:
     int unk04[3];
 };
 
-class PartyTacticEntry {
+class PartyTacticEntry
+{
 public:
     char pad0[0x58];
     TacticFlag s58;
@@ -219,41 +232,49 @@ public:
     TacticSub sb8;
 };
 
-class PartyTactics {
+class PartyTactics
+{
 public:
     static void* __cdecl EntryOf(int id, int index);
     static bool __cdecl IsCommandValid(int creature, int target, int conditionBase, int command, int param, int item);
 };
 
-namespace GUI {
-class GUIFloatyLayer {
+namespace GUI
+{
+class GUIFloatyLayer
+{
 public:
     void ShowFloatyIcon(void* object, ECBase::ECString* icon);
 };
 }
 
-namespace FloatyLayer {
+namespace FloatyLayer
+{
 GUI::GUIFloatyLayer* Get();
 }
 
-class Journal {
+class Journal
+{
 public:
     bool IsInPlotGroups(void* resref);
     void CompletePlot(void* resref, bool fireEvent);
     void CompletePlotGroup(void* groupName, unsigned char postEvent);
 };
 
-class WorldMap {
+class WorldMap
+{
 public:
     void ForScript_SetWorldMapGuiStatus(int value);
 };
 
-class MapLocation {
+class MapLocation
+{
 public:
     void SetLocName(void* update);
 };
 
-class SaveGame {
+class SaveGame
+{
 public:
     void ForScript_SetCheatUsedFlag();
 };
@@ -322,8 +343,7 @@ int ScriptCommand::GetHasAchievement(int cmd, int argc)
             if (EclipseGame::Get()->GetOnlineFeatures()->HasAchievementByName(&name) != 0)
                 found = true;
         }
-    }
-    else if (cmd == 0x25b) {
+    } else if (cmd == 0x25b) {
         if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
             return -639;
         if (EclipseGame::Get() != 0) {
@@ -410,7 +430,10 @@ int ScriptCommand::SETLOCALSTRING(int, int)
     LocalString name;
     LocalString value;
     int id;
-    struct { ScriptVariableNames* table; unsigned mode; } keyStorage;
+    struct {
+        ScriptVariableNames* table;
+        unsigned mode;
+    } keyStorage;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(name.get()) == 0)
@@ -430,9 +453,10 @@ int ScriptCommand::SETLOCALSTRING(int, int)
             backend = TableAt(obj->vf18(), 0x2e0);
         }
         if (backend != 0) {
-            
-            reinterpret_cast<ScriptVariableKey*>(&keyStorage)->ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), name.get(), 1);
-            backend->ForScript_SetLocalString((const ScriptVariableKey *)&keyStorage, value.get(), 0, true);
+
+            reinterpret_cast<ScriptVariableKey*>(&keyStorage)
+                ->ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), name.get(), 1);
+            backend->ForScript_SetLocalString((const ScriptVariableKey*)&keyStorage, value.get(), 0, true);
         }
     }
     return 0;
@@ -449,7 +473,7 @@ int ScriptCommand::SETLOCALEVENT(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&st) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void**)&st) == 0)
         return -639;
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0) {
@@ -472,7 +496,7 @@ int ScriptCommand::SETLOCALEVENT(int, int)
             unsigned int keyStorage[2];
             ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
             key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
-            backend->ForScript_SetLocalEvent(&key, (CScriptEvent *)(const CScriptEvent*)st, 0, true);
+            backend->ForScript_SetLocalEvent(&key, (CScriptEvent*)(const CScriptEvent*)st, 0, true);
         }
     }
     if (st != 0) {
@@ -491,7 +515,7 @@ int ScriptCommand::EVENT(int, int)
     CScriptEvent* ev = new CScriptEvent();
     ev->unk20 = value;
     ev->unk24 = this->selfId;
-    if (g_pVirtualMachine->StackPushEngineStructure(0, (void *)(int)ev) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, (void*)(int)ev) == 0)
         return -638;
     ev->Fire(1);
     return 0;
@@ -501,7 +525,11 @@ int ScriptCommand::EVENT(int, int)
 // FUNCTION: 0x006598D0
 int ScriptCommand::CREATEPOOL(int, int)
 {
-    struct { char pad[3]; char name[0x41]; ECBase::ECString s; } locals;
+    struct {
+        char pad[3];
+        char name[0x41];
+        ECBase::ECString s;
+    } locals;
     bool created = false;
     if (g_pVirtualMachine->StackPopResource(&locals.s) == 0)
         return -639;
@@ -593,7 +621,11 @@ int ScriptCommand::GETPLOTFLAGNAME(int, int)
 // FUNCTION: 0x006615F0
 int ScriptCommand::SETTACTICENTRY(int, int)
 {
-    struct { int a0, idx, v08, v0c, v10, a14, a18, a1c, a20, obj, v28; C2DASource* t8d; int v30; } x;
+    struct {
+        int a0, idx, v08, v0c, v10, a14, a18, a1c, a20, obj, v28;
+        C2DASource* t8d;
+        int v30;
+    } x;
     if (g_pVirtualMachine->StackPopObject(&x.obj) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&x.idx) == 0)

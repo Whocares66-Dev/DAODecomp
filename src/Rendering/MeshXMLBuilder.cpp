@@ -1,6 +1,6 @@
 #include "GraphicsStructures/MeshXMLBuilder.h"
 #include <vector>
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/XMLBuilder.h"
 #include "Gff4/FlatRef.h"
@@ -22,17 +22,19 @@ int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
 int __cdecl _wtoi(const wchar_t* s);
 
-namespace Stub {
-class Folded {
+namespace Stub
+{
+class Folded
+{
 public:
     void SetDword_0x24(int value);
 };
 }
 
-namespace Graphics {
+namespace Graphics
+{
 class Model;
 }
-
 
 // From src/Rendering/0x0057F610_GraphicsStructures_MeshXMLBuilder_SetName.cpp
 
@@ -67,8 +69,11 @@ void GraphicsStructures::MeshXMLBuilder::AddChunk(unsigned int chunkBuilder)
 
 // From src/Rendering/0x005810F0_GraphicsStructures_MeshXMLBuilder_MeshXMLBuilder.cpp
 // FUNCTION: 0x005810F0
-GraphicsStructures::MeshXMLBuilder::MeshXMLBuilder(const Multithreading::SynchSafePointer<Graphics::Model>& modelPointer, Gff4::FlatRef flatRef)
-    : XMLBuilder((unk4 = 1, *this)), model(modelPointer), flatRef40(flatRef)
+GraphicsStructures::MeshXMLBuilder::MeshXMLBuilder(
+    const Multithreading::SynchSafePointer<Graphics::Model>& modelPointer, Gff4::FlatRef flatRef)
+    : XMLBuilder((unk4 = 1, *this))
+    , model(modelPointer)
+    , flatRef40(flatRef)
 {
 }
 

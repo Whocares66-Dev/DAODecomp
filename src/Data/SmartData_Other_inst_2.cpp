@@ -4,11 +4,15 @@
 #include <windows.h>
 
 // From src/Data/0x0072D290_SmartData_IndexedPointerMemberLookup_GetMemberName.cpp
-namespace GUI { class GeneralScoreboardEntry; }
+namespace GUI
+{
+class GeneralScoreboardEntry;
+}
 
 // FUNCTION: 0x0072D290
-template<>
-void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>>::GetMemberName(ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>* array, unsigned int index)
+template <>
+void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*> >::GetMemberName(
+    ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>* array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -16,11 +20,15 @@ void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GeneralScore
 }
 
 // From src/Data/0x00738CA0_SmartData_IndexedPointerMemberLookup_GetMemberName.cpp
-namespace GUI { class AppearanceSliderGroup; }
+namespace GUI
+{
+class AppearanceSliderGroup;
+}
 
 // FUNCTION: 0x00738CA0
-template<>
-void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::AppearanceSliderGroup*>>::GetMemberName(ECBase::ECDynArray<GUI::AppearanceSliderGroup*>* array, unsigned int index)
+template <>
+void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::AppearanceSliderGroup*> >::GetMemberName(
+    ECBase::ECDynArray<GUI::AppearanceSliderGroup*>* array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -31,8 +39,7 @@ void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::AppearanceSl
 class Backpack;
 
 // FUNCTION: 0x0073F870
-template<>
-void* SmartData::IndexedPointerMemberLookup<Backpack>::GetMemberName(Backpack* array, unsigned int index)
+template <> void* SmartData::IndexedPointerMemberLookup<Backpack>::GetMemberName(Backpack* array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -43,8 +50,7 @@ void* SmartData::IndexedPointerMemberLookup<Backpack>::GetMemberName(Backpack* a
 class PlotItems;
 
 // FUNCTION: 0x0073F960
-template<>
-void* SmartData::IndexedPointerMemberLookup<PlotItems>::GetMemberName(PlotItems* array, unsigned int index)
+template <> void* SmartData::IndexedPointerMemberLookup<PlotItems>::GetMemberName(PlotItems* array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -55,7 +61,7 @@ void* SmartData::IndexedPointerMemberLookup<PlotItems>::GetMemberName(PlotItems*
 class ItemRepository;
 
 // FUNCTION: 0x0074D3F0
-template<>
+template <>
 void* SmartData::IndexedPointerMemberLookup<ItemRepository>::GetMemberName(ItemRepository* array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -64,8 +70,10 @@ void* SmartData::IndexedPointerMemberLookup<ItemRepository>::GetMemberName(ItemR
 }
 
 // From src/Data/0x0076A180_SmartData_IndexedMemberLookup_GetMemberName.cpp
-namespace SmartData {
-class IndexedMemberLookup {
+namespace SmartData
+{
+class IndexedMemberLookup
+{
 public:
     static void* __stdcall GetMemberName(void* array, unsigned int index);
 };
@@ -83,8 +91,9 @@ void* __stdcall SmartData::IndexedMemberLookup::GetMemberName(void* array, unsig
 class PartyTacticEntry;
 
 // FUNCTION: 0x007AE9D0
-template<>
-void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyTacticEntry*>>::GetMemberName(ECBase::ECDynArray<PartyTacticEntry*>* array, unsigned int index)
+template <>
+void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyTacticEntry*> >::GetMemberName(
+    ECBase::ECDynArray<PartyTacticEntry*>* array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -95,8 +104,9 @@ void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyTacticEntry*
 class CCWayPoint;
 
 // FUNCTION: 0x007C3DE0
-template<>
-void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCWayPoint*>>::GetMemberName(ECBase::ECDynArray<CCWayPoint*>* array, unsigned int index)
+template <>
+void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCWayPoint*> >::GetMemberName(
+    ECBase::ECDynArray<CCWayPoint*>* array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -107,8 +117,9 @@ void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCWayPoint*>>::Ge
 class MapTravelPoint;
 
 // FUNCTION: 0x007C69C0
-template<>
-void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint*>>::GetMemberName(ECBase::ECDynArray<MapTravelPoint*>* array, unsigned int index)
+template <>
+void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint*> >::GetMemberName(
+    ECBase::ECDynArray<MapTravelPoint*>* array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -119,8 +130,9 @@ void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint*>>
 class MapLocation;
 
 // FUNCTION: 0x007C6C30
-template<>
-void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation*>>::GetMemberName(ECBase::ECDynArray<MapLocation*>* array, unsigned int index)
+template <>
+void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation*> >::GetMemberName(
+    ECBase::ECDynArray<MapLocation*>* array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);

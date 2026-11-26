@@ -1,5 +1,5 @@
 #include "SmartData/Attribute.h"
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h" // verified class header (tools/adopt.py)
 #include "CClientExoApp.h"
 #include "Stub.h"
 #include <windows.h>
@@ -11,10 +11,8 @@
 
 class CAreaComponent;
 
-
-
-
-class CAreaComponent {
+class CAreaComponent
+{
 public:
     virtual void* unkSlot0();
     virtual void* unkSlot1();
@@ -84,15 +82,17 @@ __declspec(align(16)) struct Vec4 {
     }
 };
 
-class WorldObject {
+class WorldObject
+{
 public:
     int pad0[0x48];
-    float posX;   // +0x120
-    float posY;   // +0x124
-    float posZ;   // +0x128
+    float posX; // +0x120
+    float posY; // +0x124
+    float posZ; // +0x128
 };
 
-class GfxDevice {
+class GfxDevice
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -106,7 +106,8 @@ public:
     virtual void* vf24();
 };
 
-class Projector {
+class Projector
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -138,15 +139,13 @@ public:
     }
 };
 
-
 extern GfxDevice* g_graphics;
 
-class Rect {
+class Rect
+{
 public:
     bool ContainsPointWithMargin(int* point, int marginX, int marginY);
 };
-
-
 
 // FUNCTION: 0x007C4D20
 unsigned char IsObjectOnScreen(WorldObject* object, const Vec4* offset, int marginX, int marginY)
@@ -156,8 +155,7 @@ unsigned char IsObjectOnScreen(WorldObject* object, const Vec4* offset, int marg
         p.x = object->posX;
         p.y = object->posY;
         p.z = object->posZ;
-        if (offset != 0)
-        {
+        if (offset != 0) {
             __m128 a = *(__m128*)&p;
             __m128 b = *(const __m128*)offset;
             *(__m128*)&p = _mm_add_ps(b, a);

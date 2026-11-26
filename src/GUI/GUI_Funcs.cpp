@@ -1,6 +1,6 @@
 #include "GUI/DragonAgeGUISystem.h"
 #include "CClientExoApp.h"
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "PopupData.h"
 #include "ECBase/ECString.h"
 #include "CreatureArea.h"
@@ -11,11 +11,10 @@
 
 // ECString supplies the VC8 standard wide-string definition.
 
-
-
 extern CClientExoApp* g_clientExoApp;
 
-namespace GUI {
+namespace GUI
+{
 // FUNCTION: 0x004B2C00
 void __stdcall ShowDialogBoxOk(unsigned int param_1)
 {
@@ -24,7 +23,7 @@ void __stdcall ShowDialogBoxOk(unsigned int param_1)
     *(volatile char*)&popup.pad138 = 0;
     popup.locs28[0].SetStringId(0x4f76b);
     ((ECBase::ECString&)popup.slots[0]).Assign(L"GUI.DialogBoxClosed");
-    GUI::DragonAgeGUISystem* gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem* gui = (GUI::DragonAgeGUISystem*)(g_clientExoApp->guiSystem);
     if (gui != 0) {
         gui->ShowPopup(&popup);
     }
@@ -34,13 +33,15 @@ void __stdcall ShowDialogBoxOk(unsigned int param_1)
 // From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
 // Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python tools/daocheck.py <this file>
 
-namespace GMemory {
+namespace GMemory
+{
 void __stdcall SetAllocator(void* allocator);
 void __stdcall SetDebugAllocator(void* allocator);
 void __stdcall SetSystemAllocator(void* allocator);
 }
 
-namespace GUI {
+namespace GUI
+{
 extern int g_scaleformAllocator;
 extern int g_scaleformDebugAllocator;
 
@@ -54,9 +55,11 @@ void __cdecl InstallScaleformAllocators()
 }
 
 // From src/GUI/0x00523170_GUI_ReplaceExtension.cpp
-namespace GUI {
+namespace GUI
+{
 // FUNCTION: 0x00523170
-ECBase::ECString __stdcall ReplaceExtension(const ECBase::ECString& path, const ECBase::ECString& ext) {
+ECBase::ECString __stdcall ReplaceExtension(const ECBase::ECString& path, const ECBase::ECString& ext)
+{
     ECBase::ECString result(path);
     result = result.Left(result.length() - 4);
     result.append(ext);
@@ -67,9 +70,8 @@ ECBase::ECString __stdcall ReplaceExtension(const ECBase::ECString& path, const 
 // From src/GUI/0x00526430_GUI_RegisterMessageFactories.cpp
 // Candidate for 0x00526430 GUI::RegisterMessageFactories.
 
-
-
-namespace GUI {
+namespace GUI
+{
 class PrintToConsoleMessage;
 class PrintToLogMessage;
 class PrintToLogWindowMessage;
@@ -79,21 +81,23 @@ class RunScriptMessage;
 class SetCursorMessage;
 }
 
-class MessageFactoryRegistry {
+class MessageFactoryRegistry
+{
 public:
     static MessageFactoryRegistry* Get();
-    template<class T> void RegisterText(const ECBase::ECString& name);
+    template <class T> void RegisterText(const ECBase::ECString& name);
 };
 
-template<> void MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>(const ECBase::ECString& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogMessage>(const ECBase::ECString& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>(const ECBase::ECString& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::RunConsoleCommandMessage>(const ECBase::ECString& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::RunClientScriptMessage>(const ECBase::ECString& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>(const ECBase::ECString& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>(const ECBase::ECString& name);
+template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>(const ECBase::ECString& name);
+template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogMessage>(const ECBase::ECString& name);
+template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>(const ECBase::ECString& name);
+template <> void MessageFactoryRegistry::RegisterText<GUI::RunConsoleCommandMessage>(const ECBase::ECString& name);
+template <> void MessageFactoryRegistry::RegisterText<GUI::RunClientScriptMessage>(const ECBase::ECString& name);
+template <> void MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>(const ECBase::ECString& name);
+template <> void MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>(const ECBase::ECString& name);
 
-namespace GUI {
+namespace GUI
+{
 
 // FUNCTION: 0x00526430
 void RegisterMessageFactories()
@@ -126,22 +130,23 @@ void RegisterMessageFactories()
 // From src/GUI/0x0060CA10_GUI_WorldToMapPosition.cpp
 extern CClientExoApp* g_clientExoApp;
 
-namespace GUI {
+namespace GUI
+{
 
 // FUNCTION: 0x0060CA10
 float* __stdcall WorldToMapPosition(float* out, float x, float y)
 {
-    CreatureArea* area = (CreatureArea *)(g_clientExoApp->GetControlledCreatureArea());
+    CreatureArea* area = (CreatureArea*)(g_clientExoApp->GetControlledCreatureArea());
     float a = reinterpret_cast<Stub*>((char*)area + 0x51c)->GetFloat_0xC();
-    area = (CreatureArea *)(g_clientExoApp->GetControlledCreatureArea());
+    area = (CreatureArea*)(g_clientExoApp->GetControlledCreatureArea());
     float b = reinterpret_cast<Stub*>((char*)area + 0x52c)->GetFloat_0xC();
-    area = (CreatureArea *)(g_clientExoApp->GetControlledCreatureArea());
+    area = (CreatureArea*)(g_clientExoApp->GetControlledCreatureArea());
     float c = reinterpret_cast<Stub*>((char*)area + 0x53c)->GetFloat_0xC();
-    area = (CreatureArea *)(g_clientExoApp->GetControlledCreatureArea());
+    area = (CreatureArea*)(g_clientExoApp->GetControlledCreatureArea());
     float d = reinterpret_cast<Stub*>((char*)area + 0x50c)->GetFloat_0xC();
-    area = (CreatureArea *)(g_clientExoApp->GetControlledCreatureArea());
+    area = (CreatureArea*)(g_clientExoApp->GetControlledCreatureArea());
     float e = area->f578;
-    area = (CreatureArea *)(g_clientExoApp->GetControlledCreatureArea());
+    area = (CreatureArea*)(g_clientExoApp->GetControlledCreatureArea());
     float t = (x - a) / (c - a);
     float* o = out;
     o[0] = t * e;
@@ -155,7 +160,8 @@ float* __stdcall WorldToMapPosition(float* out, float x, float y)
 
 // From src/GUI/0x007294F0_GUI_IntToStaticString.cpp
 // FUNCTION: 0x007294F0
-namespace GUI {
+namespace GUI
+{
 void* __stdcall IntToStaticString(int unused, int value)
 {
     static ECBase::ECString s_buffer;

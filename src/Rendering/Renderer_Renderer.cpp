@@ -3,10 +3,11 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "TexManager/TextureManager.h"
 #include "Renderer/MoviePlayerInternal.h"
-#include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
+#include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
 
-namespace Renderer {
-void __cdecl CreateMainRenderTarget(unsigned int size);  // 0x004569F0
+namespace Renderer
+{
+void __cdecl CreateMainRenderTarget(unsigned int size); // 0x004569F0
 }
 
 // From src/Rendering/0x00459570_Renderer_Renderer_AttachWindow.cpp

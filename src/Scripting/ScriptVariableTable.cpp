@@ -15,8 +15,10 @@ extern unsigned int g_scriptVarTemplateSVO1;
 
 extern unsigned int g_scriptVarTemplateSVR1;
 
-__forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int v) { t.AddField(id, Gff4::FieldType(v)); }
-
+__forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int v)
+{
+    t.AddField(id, Gff4::FieldType(v));
+}
 
 // From src/Scripting/ScriptVariableTable.cpp
 // FUNCTION: 0x00702490

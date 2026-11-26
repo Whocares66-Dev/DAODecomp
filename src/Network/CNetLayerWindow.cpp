@@ -1,13 +1,15 @@
 #include "CNetLayerWindow.h"
 #include <windows.h>
 #include "CNetLayerIdQueue.h"
-#include "CNetLayerIdQueue.h"  // verified class header (tools/adopt.py)
-#include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
+#include "CNetLayerIdQueue.h" // verified class header (tools/adopt.py)
+#include "CNetLayerBufferPool.h" // verified class header (tools/adopt.py)
 #include <CNetLayer.h>
 #include <list>
 #include "ZStream.h"
 
-#define PopFront() PopFront(); ~CNetLayerIdQueue()
+#define PopFront()                                                                                                     \
+    PopFront();                                                                                                        \
+    ~CNetLayerIdQueue()
 #undef PopFront
 
 extern int DAT_00B588F0;
@@ -34,8 +36,7 @@ int __cdecl deflateEnd(void* strm);
 
 int __cdecl inflateEnd(void* strm);
 
-template<> void std::list<unsigned short>::push_back(const unsigned short&);
-
+template <> void std::list<unsigned short>::push_back(const unsigned short&);
 
 // From src/Network/0x00A417C0_CNetLayerWindow_ResetCompressionStreams.cpp
 
@@ -230,7 +231,10 @@ void CNetLayerWindow::Reset(void* netLayer)
 // From src/Network/0x00A42060_CNetLayerWindow_CNetLayerWindow.cpp
 // FUNCTION: 0x00A42060
 CNetLayerWindow::CNetLayerWindow()
-    : primaryQueue(0), secondaryQueue(0), unk184(0), unk194(0)
+    : primaryQueue(0)
+    , secondaryQueue(0)
+    , unk184(0)
+    , unk194(0)
 {
     deflStream = 0;
     inflStream = 0;
@@ -330,8 +334,7 @@ int CNetLayerWindow::QueueFramePrimary(unsigned short frameBufferId)
 // FUNCTION: 0x00A42AB0
 int CNetLayerWindow::QueueFrameSecondary(unsigned short frameBufferId)
 {
-    if (secondaryQueue.ids.size() == 0 && primaryQueue.ids.size() == 0 &&
-        unk2C < unk92C && unk93C == 0) {
+    if (secondaryQueue.ids.size() == 0 && primaryQueue.ids.size() == 0 && unk2C < unk92C && unk93C == 0) {
         SendQueuedFrame(frameBufferId);
     }
     secondaryQueue.ids.push_back(frameBufferId);

@@ -5,21 +5,25 @@
 #include "Graphics/GraphicsDriver.h"
 #include <vector>
 
-template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+template <> void std::vector<unsigned int>::push_back(const unsigned int&);
 
 extern __m128 g_speedTreeCameraPosition;
 
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 }
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 
 }
 
-namespace Graphics {
+namespace Graphics
+{
 void* __cdecl GetCurrentDriver();
 }
 
-class VirtualSink {
+class VirtualSink
+{
 public:
     virtual void vf00();
     virtual void vf01();
@@ -27,7 +31,9 @@ public:
 };
 
 // out of line in the exe (0x005C91F0)
-template<> std::vector<GraphicsStructures::SpeedTreeInstance*>::iterator std::vector<GraphicsStructures::SpeedTreeInstance*>::begin();
+template <>
+std::vector<GraphicsStructures::SpeedTreeInstance*>::iterator
+std::vector<GraphicsStructures::SpeedTreeInstance*>::begin();
 
 __declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsVisible()
 {
@@ -46,7 +52,12 @@ extern float g_cutoffFade;
 
 using namespace GraphicsStructures;
 
-__forceinline SpeedTreeForest::ModelGroup** getModels(ECBase::ECDynArray<SpeedTreeForest::ModelGroup*>& a) { if (a.size()) return &*a.begin(); return 0; }
+__forceinline SpeedTreeForest::ModelGroup** getModels(ECBase::ECDynArray<SpeedTreeForest::ModelGroup*>& a)
+{
+    if (a.size())
+        return &*a.begin();
+    return 0;
+}
 
 // From src/Rendering/0x0052CFD0_GraphicsStructures_SpeedTreeForest_GetWorldBoundingSphere.cpp
 // FUNCTION: 0x0052CFD0
@@ -125,7 +136,10 @@ void GraphicsStructures::SpeedTreeForest::DrawModelGroup(void* context, ModelGro
         unsigned count = group->pendingInstances.InlineSize();
         typedef SpeedTreeInstance** (std::vector<SpeedTreeInstance*>::*FirstFn)();
         std::vector<SpeedTreeInstance*>& list = group->pendingInstances;
-        SpeedTreeInstance** base = (list.*reinterpret_cast<FirstFn>(static_cast<std::vector<SpeedTreeInstance*>::iterator (std::vector<SpeedTreeInstance*>::*)()>(&std::vector<SpeedTreeInstance*>::begin)))();
+        SpeedTreeInstance** base = (list
+            .*reinterpret_cast<FirstFn>(
+                static_cast<std::vector<SpeedTreeInstance*>::iterator (std::vector<SpeedTreeInstance*>::*)()>(
+                    &std::vector<SpeedTreeInstance*>::begin)))();
         if (static_cast<SpeedTreeModel*>(group->model)->SelectKind(kind)) {
             unsigned i = 0;
             if (count > 0) {
@@ -149,10 +163,22 @@ void GraphicsStructures::SpeedTreeForest::DrawModels(void* context)
         unsigned int i;
         unsigned int count = modelGroups.size();
         ModelGroup** p = getModels(modelGroups);
-        for (i = 0; i < count; ++i) { if (p[i]->anyVisible) DrawModelGroup(context, p[i], 4); }
-        for (i = 0; i < count; ++i) { if (p[i]->anyVisible) DrawModelGroup(context, p[i], 8); }
-        for (i = 0; i < count; ++i) { if (p[i]->anyVisible) DrawModelGroup(context, p[i], 2); }
-        for (i = 0; i < count; ++i) { if (p[i]->anyVisible) DrawModelGroup(context, p[i], 1); }
+        for (i = 0; i < count; ++i) {
+            if (p[i]->anyVisible)
+                DrawModelGroup(context, p[i], 4);
+        }
+        for (i = 0; i < count; ++i) {
+            if (p[i]->anyVisible)
+                DrawModelGroup(context, p[i], 8);
+        }
+        for (i = 0; i < count; ++i) {
+            if (p[i]->anyVisible)
+                DrawModelGroup(context, p[i], 2);
+        }
+        for (i = 0; i < count; ++i) {
+            if (p[i]->anyVisible)
+                DrawModelGroup(context, p[i], 1);
+        }
     }
     DrawBillboards(context, true);
 }

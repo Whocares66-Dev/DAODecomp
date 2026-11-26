@@ -1,20 +1,23 @@
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECDynArray.h"
 #include "CCModule.h"
 
-class CCArea {
+class CCArea
+{
 public:
     int Update(float dt);
 };
 
-class ArmyControl {
+class ArmyControl
+{
 public:
     void UpdateCooldowns(float dt);
 };
 
-class Core {
+class Core
+{
 public:
-    template<class T> void VectorRemoveValue(T value);
+    template <class T> void VectorRemoveValue(T value);
 };
 
 // From src/World/0x00602650_CCModule_SetNamedSlot.cpp

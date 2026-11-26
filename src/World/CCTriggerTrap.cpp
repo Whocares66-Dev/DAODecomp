@@ -4,21 +4,23 @@
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
-#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Template.h" // verified class header (tools/adopt.py)
 #include <windows.h>
-#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#include "Gff4/RootedFile.h" // verified class header (tools/adopt.py)
 #include "SmartData/Attribute.h"
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h" // verified class header (tools/adopt.py)
 #include "Gff4/BlockRef.h"
 
 int CCTriggerTrap::s_saveTemplate;
 
-class CResGFF {
+class CResGFF
+{
 public:
     unsigned char ReadFieldBYTE(unsigned int* structHandle, char* label, int* success, unsigned char defaultValue);
 };
 
-namespace Gff4 {
+namespace Gff4
+{
 }
 
 // From src/World/0x0079A9B0_CCTrigger_LoadFromStruct.cpp
@@ -58,8 +60,8 @@ void CCTriggerTrap::DefineSaveStruct(void* templ, void* registry)
     Gff4::Template* t = (Gff4::Template*)templ;
     typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*AddFieldArgumentMethod)(unsigned int, Gff4::FieldType);
-    AddFieldArgumentMethod addField = reinterpret_cast<AddFieldArgumentMethod>(
-        static_cast<AddFieldMethod>(&Gff4::Template::AddField));
+    AddFieldArgumentMethod addField
+        = reinterpret_cast<AddFieldArgumentMethod>(static_cast<AddFieldMethod>(&Gff4::Template::AddField));
     (t->*addField)(0x3ee7, Gff4::FieldType(0));
     (t->*addField)(0x3ee8, Gff4::FieldType(0));
     (t->*addField)(0x3ee9, Gff4::FieldType(5));

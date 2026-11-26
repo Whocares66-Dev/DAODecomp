@@ -1,11 +1,11 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
-#include "C2DASource.h"  // verified class header (tools/adopt.py)
+#include "C2DASource.h" // verified class header (tools/adopt.py)
 #include <string.h>
 #include <wchar.h>
 #include <stdarg.h>
 #include <xstring>
-#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CRules.h" // verified class header (tools/adopt.py)
 #include "GUI/GUISystem.h"
 #include "CClientExoApp.h"
 
@@ -34,8 +34,8 @@ unsigned int Crc32(const unsigned char* data, unsigned int len)
 // From src/GUI/0x0051C580_Gui_Get2DACellAsString.cpp
 // Candidate for 0x0051C580 Gui_Get2DACellAsString.
 
-
-class GuiTable {
+class GuiTable
+{
 public:
     virtual void vf00();
     virtual void vf01();
@@ -100,7 +100,10 @@ ECBase::ECString ExpandDesignerTag(const ECBase::ECString& tag);
 
 // Keep the character-search call out of line while inlining the public accessors below.
 #pragma inline_depth(0)
-__forceinline unsigned FindTagEnd(const ECBase::ECString* s, unsigned i) { return s->find(L'>', i); }
+__forceinline unsigned FindTagEnd(const ECBase::ECString* s, unsigned i)
+{
+    return s->find(L'>', i);
+}
 
 #pragma inline_depth(8)
 // FUNCTION: 0x0051F110
@@ -113,7 +116,7 @@ void ReplaceDesignerTags(ECBase::ECString* param_1)
         ECBase::ECString a;
         ECBase::ECString b;
         // The game returns a signed row count from slot 0x14.
-        typedef int (__thiscall *RowCount)(C2DASource*);
+        typedef int(__thiscall * RowCount)(C2DASource*);
         int count = (*reinterpret_cast<RowCount**>(table))[0x14 / sizeof(RowCount)](table);
         for (int i = 0; i < count; ++i) {
             table->GetStringByIndices(i, 1, &a);
@@ -134,7 +137,8 @@ void ReplaceDesignerTags(ECBase::ECString* param_1)
             }
             if (*ch == L'<') {
                 unsigned j = FindTagEnd(s, i);
-                if (j == (unsigned)-1) break;
+                if (j == (unsigned)-1)
+                    break;
                 ECBase::ECString tag = s->CheckedSubstring(i, j - i + 1);
                 s->replace(i, tag.size(), ExpandDesignerTag(tag));
             }
@@ -145,8 +149,6 @@ void ReplaceDesignerTags(ECBase::ECString* param_1)
 
 // From src/GUI/0x007C9C40_GetFullMapScene.cpp
 // Candidate for 0x007C9C40 GetFullMapScene. Check: python tools/daocheck.py <this file>
-
-
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -162,17 +164,18 @@ void* GetFullMapScene(void)
 void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int mode);
 
 // FUNCTION: 0x00A27970
-void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPitch, void *src, int srcWidth, int srcHeight, int srcPitch, int bytesPerPixel)
+void __cdecl SoftwareResample(void* dst, int dstWidth, int dstHeight, int dstPitch, void* src, int srcWidth,
+    int srcHeight, int srcPitch, int bytesPerPixel)
 {
-	switch (bytesPerPixel) {
-	case 1:
-		ResampleImage((int)dst, dstWidth, dstHeight, dstPitch, (int)src, srcWidth, srcHeight, srcPitch, 3);
-		return;
-	case 3:
-		ResampleImage((int)dst, dstWidth, dstHeight, dstPitch, (int)src, srcWidth, srcHeight, srcPitch, 2);
-		return;
-	case 4:
-		ResampleImage((int)dst, dstWidth, dstHeight, dstPitch, (int)src, srcWidth, srcHeight, srcPitch, 1);
-		return;
-	}
+    switch (bytesPerPixel) {
+    case 1:
+        ResampleImage((int)dst, dstWidth, dstHeight, dstPitch, (int)src, srcWidth, srcHeight, srcPitch, 3);
+        return;
+    case 3:
+        ResampleImage((int)dst, dstWidth, dstHeight, dstPitch, (int)src, srcWidth, srcHeight, srcPitch, 2);
+        return;
+    case 4:
+        ResampleImage((int)dst, dstWidth, dstHeight, dstPitch, (int)src, srcWidth, srcHeight, srcPitch, 1);
+        return;
+    }
 }

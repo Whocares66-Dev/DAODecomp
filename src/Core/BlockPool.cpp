@@ -8,11 +8,11 @@
 #include "Multithreading/ScopedLock.h"
 #include "Stub.h"
 
-namespace ECPrivate {
+namespace ECPrivate
+{
 void __cdecl LogPrintf(const char* fmt, ...);
 unsigned int __cdecl AlignedBlockSize(unsigned int size, unsigned int alignShift);
 }
-
 
 // From src/Core/0x004BBA90_ECPrivate_BlockPool_Reallocate.cpp
 // FUNCTION: 0x004BBA90

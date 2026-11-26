@@ -4,7 +4,8 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+#pragma include_alias("NxMat34.h",                                                                                     \
+    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
 #include <NxController.h>
 #include <NxControllerManager.h>
@@ -18,9 +19,11 @@
 #include "Physics/PhysicsObject.h"
 #include <Multithreading/ScopedLock.h>
 
-namespace Physics {
+namespace Physics
+{
 // the physics manager's scene lock (slots 2 and 3); its class is declared with the manager's own unit
-class PhysicsManager {
+class PhysicsManager
+{
 public:
     virtual void Slot0();
     virtual void Slot1();
@@ -37,7 +40,10 @@ void __cdecl DestroyShapeUserRecord(NxShape* shape);
 // call sites across the exe) while its body is visible to the optimizer, as the original unit's <utility> gave it:
 // FetchResults matches only so (declared without a body it is 449 bytes, inlined 451). inline for the COMDAT, noinline
 // for the call; why the original did not inline this in-class member is open (dev/2026-11-24-open-shims.md).
-template<> inline __declspec(noinline) std::pair<std::set<Physics::PhysicsActor*>::const_iterator, bool>::pair() : first(), second()
+template <>
+inline __declspec(noinline) std::pair<std::set<Physics::PhysicsActor*>::const_iterator, bool>::pair()
+    : first()
+    , second()
 {
 }
 
@@ -115,7 +121,8 @@ void Physics::PhysicsScene::FetchResults()
                     PhysicsCloth* owner = static_cast<PhysicsCloth*>(cloth->userData);
                     if (owner) {
                         ISimulatableNode* node = reinterpret_cast<ISimulatableNode*>(owner->simulatableNode);
-                        if (node) node->Update();
+                        if (node)
+                            node->Update();
                     }
                 }
             }
@@ -238,7 +245,8 @@ Physics::PhysicsScene::~PhysicsScene()
         NxActor* actor = nxScene->getActors()[0];
         unsigned int count = actor->getNbShapes();
         NxShape* const* shapes = actor->getShapes();
-        for (unsigned int i = 0; i < count; ++i) DestroyShapeUserRecord(shapes[i]);
+        for (unsigned int i = 0; i < count; ++i)
+            DestroyShapeUserRecord(shapes[i]);
         PhysicsObject* owner = GetActorOwner(actor);
         if (owner) {
             delete owner;
@@ -294,13 +302,34 @@ void Physics::PhysicsScene::Step()
 
 // FUNCTION: 0x0082DA80
 Physics::PhysicsScene::PhysicsScene(NxScene* scene, PhysicsWorld* owner, bool enabled)
-    : mutex(true, 7), nxScene(scene), world(owner), materialNames(0),
-      materials(0), materialPrototypes(0), simulationEnabled(enabled), paused(false),
-      unkCC(0.0f), resultsPending(false), dynamicActors(0), loadedActors(0), loadedMeshes(0),
-      variableSets(0), objectReleaseQueue(0), clothReleaseQueue(0), controllerReleaseQueue(0),
-      filterMasks0(0), filterMasks1(0), filterOps(0), muteActorPoseErrors(false),
-      unk189(false), promoteStaticToKinematic(false), staticPhysicsLoaded(false), maskBufferCount(0), actorUserRecords(0),
-      opsBufferCount(0), shapeUserRecords(0)
+    : mutex(true, 7)
+    , nxScene(scene)
+    , world(owner)
+    , materialNames(0)
+    , materials(0)
+    , materialPrototypes(0)
+    , simulationEnabled(enabled)
+    , paused(false)
+    , unkCC(0.0f)
+    , resultsPending(false)
+    , dynamicActors(0)
+    , loadedActors(0)
+    , loadedMeshes(0)
+    , variableSets(0)
+    , objectReleaseQueue(0)
+    , clothReleaseQueue(0)
+    , controllerReleaseQueue(0)
+    , filterMasks0(0)
+    , filterMasks1(0)
+    , filterOps(0)
+    , muteActorPoseErrors(false)
+    , unk189(false)
+    , promoteStaticToKinematic(false)
+    , staticPhysicsLoaded(false)
+    , maskBufferCount(0)
+    , actorUserRecords(0)
+    , opsBufferCount(0)
+    , shapeUserRecords(0)
 {
     controllerManager = NxCreateControllerManager(PhysicsAllocator::Get());
     nxScene->setUserContactReport(&contactReport);

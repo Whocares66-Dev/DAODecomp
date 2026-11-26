@@ -1,18 +1,20 @@
 #include <new>
-#include "GraphicsStructures/ObjectNodeLightProbe.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNodeLightProbe.h" // verified class header (tools/adopt.py)
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include <intrin.h>
 
 // From src/Rendering/0x0055F2E0_GraphicsStructures_ObjectNodeLightProbeBlueprint_ConstructNode.cpp
 // FUNCTION: 0x0055F2E0
-void* __cdecl GraphicsStructures::ObjectNodeLightProbeBlueprint::ConstructNode(void* memory, void* owner, void* blueprint)
+void* __cdecl GraphicsStructures::ObjectNodeLightProbeBlueprint::ConstructNode(
+    void* memory, void* owner, void* blueprint)
 {
     return new (memory) ObjectNodeLightProbe((Object*)owner, (ObjectNodeBlueprint*)blueprint);
 }
 
 // From src/Rendering/0x0055F910_GraphicsStructures_ObjectNodeLightProbeBlueprint_Instantiate.cpp
 // FUNCTION: 0x0055F910
-GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeLightProbeBlueprint::Instantiate(char** cursor, void* context, Object* owner, Object* crustTarget, ObjectBlueprint* objectBlueprint, int* readerWord)
+GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeLightProbeBlueprint::Instantiate(
+    char** cursor, void* context, Object* owner, Object* crustTarget, ObjectBlueprint* objectBlueprint, int* readerWord)
 {
     ObjectNodeLightProbe* node = (ObjectNodeLightProbe*)ConstructNode(*cursor, owner, this);
     *cursor = *cursor + sizeof(ObjectNodeLightProbe);

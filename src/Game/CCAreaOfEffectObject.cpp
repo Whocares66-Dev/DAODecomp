@@ -2,11 +2,13 @@
 #include <xmmintrin.h>
 #include "Quaternion.h"
 
-namespace ECMemory {
+namespace ECMemory
+{
 void __cdecl Free(void* p);
 }
 
-class StateAnimator {
+class StateAnimator
+{
 public:
     virtual void vf00(int flags);
 };

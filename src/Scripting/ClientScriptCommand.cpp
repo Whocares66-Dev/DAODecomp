@@ -7,7 +7,7 @@
 #include "Animation/AnimationManager.h"
 #include <xstring>
 #include <stdlib.h>
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include <math.h>
 #include "EclipseGame.h"
 #include "CCModule.h"
@@ -15,29 +15,31 @@
 #include "CCCreature.h"
 #include "CCObject.h"
 #include "GameMode.h"
-#include "CRules.h"  // verified class header (tools/adopt.py)
-#include "C2DASource.h"  // verified class header (tools/adopt.py)
+#include "CRules.h" // verified class header (tools/adopt.py)
+#include "C2DASource.h" // verified class header (tools/adopt.py)
 #include "Equipment.h"
 #include "SmartData/Attribute.h"
 #include "C2DASource.h"
 #include "CRules.h"
 #include <CCPlaceable.h>
 #include "CCParty.h"
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h" // verified class header (tools/adopt.py)
 #include <xmmintrin.h>
 #include "CProjectileManager.h"
 #include "CProjectile.h"
 #include "CCItem.h"
-#include "CClientVirtualMachineCommands.h"  // verified class header (tools/adopt.py)
+#include "CClientVirtualMachineCommands.h" // verified class header (tools/adopt.py)
 #include "CCCreatureStats.h"
 #include "ECBase/ECDynArray.h"
 #include "GameModeController.h"
 #include "GdaStore.h"
 #include "CResRef.h"
-#include "ResRef.h"  // verified class header (tools/adopt.py)
+#include "ResRef.h" // verified class header (tools/adopt.py)
 
-namespace Console {
-class Console {
+namespace Console
+{
+class Console
+{
 public:
     virtual void vslot00();
     virtual void vslot04();
@@ -48,8 +50,10 @@ public:
 };
 }
 
-namespace SmartData {
-class TokenObject {
+namespace SmartData
+{
+class TokenObject
+{
 public:
     virtual void vslot00();
     virtual void vslot04();
@@ -66,14 +70,13 @@ public:
     virtual ECBase::ECString GetString();
 };
 
-class TokenManager {
+class TokenManager
+{
 public:
     void* Find(ECBase::ECString* name, int extra);
     static TokenManager* Get();
 };
 }
-
-
 
 __forceinline ECBase::ECString* AsString(const ECBase::ECString& s)
 {
@@ -93,15 +96,16 @@ struct LowerPair {
     Blob65 out;
 };
 
-
-class CCArea {
+class CCArea
+{
 public:
     char pad0[0x80];
     Blob65 res;
 };
 #pragma pack(pop)
 
-class TacticSub {
+class TacticSub
+{
 public:
     virtual void vslot00();
     virtual void vslot04();
@@ -125,11 +129,13 @@ public:
     virtual void vslot4C();
     virtual void vslot50();
     virtual void SetState(int on);
+
 private:
     int unk04[3];
 };
 
-class TacticFlag {
+class TacticFlag
+{
 public:
     virtual void vslot00();
     virtual void vslot04();
@@ -153,11 +159,13 @@ public:
     virtual void vslot4C();
     virtual void vslot50();
     virtual void SetState(bool on);
+
 private:
     int unk04[3];
 };
 
-class PartyTacticEntry {
+class PartyTacticEntry
+{
 public:
     char pad0[0x58];
     TacticFlag s58;
@@ -169,7 +177,8 @@ public:
     TacticSub sb8;
 };
 
-class PartyTactics {
+class PartyTactics
+{
 public:
     static void* __cdecl EntryOf(int id, int index);
 };
@@ -177,12 +186,15 @@ public:
 #define throw(...)
 #undef throw
 #pragma inline_depth(0)
-#define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
+#define LoadEnvironmentTables()                                                                                        \
+    LoadEnvironmentTables();                                                                                           \
+    void* FindTableByName(void* name)
 #undef LoadEnvironmentTables
 
 int _ftol2_sse();
 
-class OnlineFeatures {
+class OnlineFeatures
+{
 public:
     unsigned char HasAchievementByIndex(unsigned int index);
 };
@@ -210,7 +222,8 @@ struct Rules {
 
 class WorldTimer;
 
-namespace EC {
+namespace EC
+{
 class WorldTimer;
 }
 
@@ -218,51 +231,117 @@ DWORD FUN_0041E870();
 
 class CCParty;
 
-class CCreature {
+class CCreature
+{
 public:
     char pad0[0xbe0];
-    SmartData::Attribute<Equipment*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> equipAttr;
+    SmartData::Attribute<Equipment*, SmartData::NoMemberLookup, SmartData::InternalStorage,
+        SmartData::ObserverNotification>
+        equipAttr;
 };
 
 extern CClientExoApp* g_clientExoApp;
 
-class GUISystem {
+class GUISystem
+{
 public:
-    virtual void vslot00(); virtual void vslot04(); virtual void vslot08(); virtual void vslot0C();
-    virtual void vslot10(); virtual void vslot14(); virtual void vslot18(); virtual void vslot1C();
-    virtual void vslot20(); virtual void vslot24(); virtual void vslot28(); virtual void vslot2C();
-    virtual void vslot30(); virtual void vslot34(); virtual void vslot38(); virtual void vslot3C();
-    virtual void vslot40(); virtual void vslot44(); virtual void vslot48(); virtual void vslot4C();
-    virtual void vslot50(); virtual void vslot54(); virtual void vslot58(); virtual void vslot5C();
-    virtual void vslot60(); virtual void vslot64(); virtual void vslot68(); virtual void vslot6C();
-    virtual void vslot70(); virtual void vslot74(); virtual void vslot78(); virtual void vslot7C();
-    virtual void vslot80(); virtual void vslot84(); virtual void vslot88(); virtual void vslot8C();
-    virtual void vslot90(); virtual void vslot94(); virtual void vslot98(); virtual void vslot9C();
-    virtual void vslotA0(); virtual void vslotA4(); virtual void vslotA8(); virtual void vslotAC();
-    virtual void vslotB0(); virtual void vslotB4(); virtual void vslotB8(); virtual void vslotBC();
-    virtual void vslotC0(); virtual void vslotC4(); virtual void vslotC8(); virtual void vslotCC();
-    virtual void vslotD0(); virtual void vslotD4(); virtual void vslotD8(); virtual void vslotDC();
-    virtual void vslotE0(); virtual void vslotE4(); virtual void vslotE8(); virtual void vslotEC();
-    virtual void vslotF0(); virtual void vslotF4(); virtual void vslotF8(); virtual void vslotFC();
-    virtual void vslot100(); virtual void vslot104(); virtual void vslot108(); virtual void vslot10C();
-    virtual void vslot110(); virtual void vslot114(); virtual void vslot118(); virtual void vslot11C();
-    virtual void vslot120(); virtual void vslot124(); virtual void vslot128(); virtual void vslot12C();
-    virtual void vslot130(); virtual void vslot134(); virtual void vslot138(ECBase::ECString* s);
+    virtual void vslot00();
+    virtual void vslot04();
+    virtual void vslot08();
+    virtual void vslot0C();
+    virtual void vslot10();
+    virtual void vslot14();
+    virtual void vslot18();
+    virtual void vslot1C();
+    virtual void vslot20();
+    virtual void vslot24();
+    virtual void vslot28();
+    virtual void vslot2C();
+    virtual void vslot30();
+    virtual void vslot34();
+    virtual void vslot38();
+    virtual void vslot3C();
+    virtual void vslot40();
+    virtual void vslot44();
+    virtual void vslot48();
+    virtual void vslot4C();
+    virtual void vslot50();
+    virtual void vslot54();
+    virtual void vslot58();
+    virtual void vslot5C();
+    virtual void vslot60();
+    virtual void vslot64();
+    virtual void vslot68();
+    virtual void vslot6C();
+    virtual void vslot70();
+    virtual void vslot74();
+    virtual void vslot78();
+    virtual void vslot7C();
+    virtual void vslot80();
+    virtual void vslot84();
+    virtual void vslot88();
+    virtual void vslot8C();
+    virtual void vslot90();
+    virtual void vslot94();
+    virtual void vslot98();
+    virtual void vslot9C();
+    virtual void vslotA0();
+    virtual void vslotA4();
+    virtual void vslotA8();
+    virtual void vslotAC();
+    virtual void vslotB0();
+    virtual void vslotB4();
+    virtual void vslotB8();
+    virtual void vslotBC();
+    virtual void vslotC0();
+    virtual void vslotC4();
+    virtual void vslotC8();
+    virtual void vslotCC();
+    virtual void vslotD0();
+    virtual void vslotD4();
+    virtual void vslotD8();
+    virtual void vslotDC();
+    virtual void vslotE0();
+    virtual void vslotE4();
+    virtual void vslotE8();
+    virtual void vslotEC();
+    virtual void vslotF0();
+    virtual void vslotF4();
+    virtual void vslotF8();
+    virtual void vslotFC();
+    virtual void vslot100();
+    virtual void vslot104();
+    virtual void vslot108();
+    virtual void vslot10C();
+    virtual void vslot110();
+    virtual void vslot114();
+    virtual void vslot118();
+    virtual void vslot11C();
+    virtual void vslot120();
+    virtual void vslot124();
+    virtual void vslot128();
+    virtual void vslot12C();
+    virtual void vslot130();
+    virtual void vslot134();
+    virtual void vslot138(ECBase::ECString* s);
 };
 
-typedef bool (__thiscall *GUIFindFn)(void* self, ECBase::ECString* a, ECBase::ECString* b);
+typedef bool(__thiscall* GUIFindFn)(void* self, ECBase::ECString* a, ECBase::ECString* b);
 
-class ScriptString {
+class ScriptString
+{
     wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
     void FUN_004C0D90();
     void FUN_004C0DB0();
+
 public:
     __forceinline ScriptString() { FUN_004C0D90(); }
     __forceinline ~ScriptString() { FUN_004C0DB0(); }
     __forceinline ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(this); }
 };
 
-class GameObject {
+class GameObject
+{
 public:
     virtual void vslot00();
     virtual void vslot04();
@@ -271,27 +350,30 @@ public:
     virtual CCCreature* GetCreature();
 };
 
-class EngineStruct {
+class EngineStruct
+{
 public:
     virtual void vslot00(int flag);
     int unk04[7];
     int unk20;
 };
 
-class EngineStructure {
+class EngineStructure
+{
 public:
     virtual void vslot00(int flag);
 };
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase {
-template<class T> T ECDynArray<T>::s_default;
+namespace ECBase
+{
+template <class T> T ECDynArray<T>::s_default;
 }
 
 extern CVirtualMachine* g_VirtualMachine;
 
-typedef int (__thiscall *VFn)(void*);
+typedef int(__thiscall* VFn)(void*);
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z;
@@ -299,14 +381,13 @@ __declspec(align(16)) struct Vec4 {
 
 class CClientItem;
 
-
 // From src/Scripting/0x006D2950_ClientScriptCommand_UNEQUIPITEM.cpp
 
 // FUNCTION: 0x006D2950
 int ClientScriptCommand::UNEQUIPITEM(int commandId, int parameterCount)
 {
     void* obj;
-    int r = g_VirtualMachine->StackPopObject((int *)&obj);
+    int r = g_VirtualMachine->StackPopObject((int*)&obj);
     return r != 0 ? 0 : -0x27f;
 }
 
@@ -364,7 +445,7 @@ int ClientScriptCommand::GETANIMATIONEVENTTIME(int id, int nArgs)
 int ClientScriptCommand::INTTOSTRING(int id, int nArgs)
 {
     long value;
-    if (g_VirtualMachine->StackPopInteger((int *)&value) == 0)
+    if (g_VirtualMachine->StackPopInteger((int*)&value) == 0)
         return -0x27f;
     ECBase::ECString s(value, 0);
     if (g_VirtualMachine->StackPushString(&s) == 0) {
@@ -445,7 +526,7 @@ int ClientScriptCommand::OBJECTTOSTRING(int id, int nArgs)
 {
     ECBase::ECString s;
     void* obj;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
         return -0x27f;
     ECBase::ECString::Format(&s, L"%x", obj);
     if (g_VirtualMachine->StackPushString(&s) == 0)
@@ -669,7 +750,7 @@ int ClientScriptCommand::GETISOBJECTVALID(int id, int nArgs)
 {
     void* obj;
     int found = 0;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
         return -0x27f;
     if (g_clientExoApp->GetGameObjectById((int)obj) != 0)
         found = 1;
@@ -719,11 +800,11 @@ int ClientScriptCommand::SETANIMATION(int id, int nArgs)
     if (g_VirtualMachine->StackPopObject(&objId) == 0)
         return -0x27f;
     unsigned short animArr[2];
-    if (g_VirtualMachine->StackPopInteger((int *)animArr) == 0)
+    if (g_VirtualMachine->StackPopInteger((int*)animArr) == 0)
         return -0x27f;
     void* obj = g_clientExoApp->GetObjectById(objId);
     if (obj != 0) {
-        typedef void (__thiscall *AnimFn)(void*, int, float, float, int);
+        typedef void(__thiscall * AnimFn)(void*, int, float, float, int);
         void** vt = *(void***)obj;
         ((AnimFn)vt[0xb0 / 4])(obj, animArr[0], 1.0f, -2.0f, 1);
     }
@@ -818,21 +899,25 @@ int ClientScriptCommand::VECTORTOSTRING(int commandId, int argumentCount)
 // FUNCTION: 0x006D5120
 int ClientScriptCommand::GET2DARESOURCE(int commandId, int argumentCount)
 {
- ECBase::ECString name;
- ECBase::ECString result;
- int tableId = -1;
- int rowId;
- if (!g_VirtualMachine->StackPopInteger(&tableId)) return -0x27f;
- if (!g_VirtualMachine->StackPopString(&name)) return -0x27f;
- if (!g_VirtualMachine->StackPopInteger(&rowId)) return -0x27f;
- GdaStore* store = g_rules->gdaStore;
- C2DASource* table = store->FindTable(tableId);
- if (table) {
-  unsigned int crc = ((ECBase::ECString*)&name)->Trim(DAT_00adee0c).ToLowerAscii().Crc32();
-  table->GetStringByRowId(rowId, crc, &result);
- }
- if (!g_VirtualMachine->StackPushResource(&result)) return -0x27e;
- return 0;
+    ECBase::ECString name;
+    ECBase::ECString result;
+    int tableId = -1;
+    int rowId;
+    if (!g_VirtualMachine->StackPopInteger(&tableId))
+        return -0x27f;
+    if (!g_VirtualMachine->StackPopString(&name))
+        return -0x27f;
+    if (!g_VirtualMachine->StackPopInteger(&rowId))
+        return -0x27f;
+    GdaStore* store = g_rules->gdaStore;
+    C2DASource* table = store->FindTable(tableId);
+    if (table) {
+        unsigned int crc = ((ECBase::ECString*)&name)->Trim(DAT_00adee0c).ToLowerAscii().Crc32();
+        table->GetStringByRowId(rowId, crc, &result);
+    }
+    if (!g_VirtualMachine->StackPushResource(&result))
+        return -0x27e;
+    return 0;
 }
 
 // From src/Scripting/0x006D54C0_ClientScriptCommand_GET2DAINT.cpp
@@ -852,7 +937,8 @@ int ClientScriptCommand::GET2DAINT(int commandId, int argumentCount)
     GdaStore* store = g_rules->gdaStore;
     C2DASource* table = store->FindTable(id);
     if (table != 0) {
-        table->GetIntByRowId(row, ((ECBase::ECString*)&((ECBase::ECString*)&popped)->Trim(DAT_00adee0c))->ToLowerAscii().Crc32(), &value);
+        table->GetIntByRowId(row,
+            ((ECBase::ECString*)&((ECBase::ECString*)&popped)->Trim(DAT_00adee0c))->ToLowerAscii().Crc32(), &value);
     }
     if (g_VirtualMachine->StackPushInteger(value) == 0)
         return -0x27e;
@@ -876,7 +962,8 @@ int ClientScriptCommand::GET2DAFLOAT(int commandId, int argumentCount)
     GdaStore* store = g_rules->gdaStore;
     C2DASource* table = store->FindTable(id);
     if (table != 0) {
-        table->GetFloatByRowId(row, ((ECBase::ECString*)&((ECBase::ECString*)&popped)->Trim(DAT_00adee0c))->ToLowerAscii().Crc32(), &value);
+        table->GetFloatByRowId(row,
+            ((ECBase::ECString*)&((ECBase::ECString*)&popped)->Trim(DAT_00adee0c))->ToLowerAscii().Crc32(), &value);
     }
     if (g_VirtualMachine->StackPushFloat(value) == 0)
         return -0x27e;
@@ -893,10 +980,9 @@ int ClientScriptCommand::GET2DAROWS(int commandId, int argumentCount)
         return -0x27f;
     GdaStore* store = g_rules->gdaStore;
     C2DASource* table = reinterpret_cast<C2DASource*>(store->FindTable(tableId));
-    if (table != 0)
-    {
+    if (table != 0) {
         // vf14 returns the row count in this implementation despite its void declaration.
-        typedef void* (__thiscall *RowCountMethod)(C2DASource*);
+        typedef void*(__thiscall * RowCountMethod)(C2DASource*);
         rows = reinterpret_cast<RowCountMethod>((*reinterpret_cast<void***>(table))[5])(table);
     }
     int r = g_VirtualMachine->StackPushInteger((int)rows);
@@ -925,7 +1011,7 @@ int ClientScriptCommand::GETISVISIBLE(int commandId, int argumentCount)
 {
     void* obj;
     int visible = 0;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
         return -0x27f;
     void* o = g_clientExoApp->GetObjectById((unsigned int)obj);
     if (o != 0)
@@ -974,7 +1060,7 @@ int ClientScriptCommand::GETACTIVEWEAPONSET(int commandId, int argumentCount)
             id = -1;
         else
             id = g_clientExoApp->GetControlledCreatureId();
-        CCreature* c = (CCreature *)(g_clientExoApp->GetCreatureById(id));
+        CCreature* c = (CCreature*)(g_clientExoApp->GetCreatureById(id));
         if (c != 0) {
             Equipment* e = c->equipAttr.Get();
             weaponSet = e->GetActiveWeaponSet();
@@ -1012,7 +1098,7 @@ int ClientScriptCommand::GUIPRINTHIERARCHY(int commandId, int argumentCount)
     ECBase::ECString s;
     if (g_VirtualMachine->StackPopString(&s) == 0)
         return -0x27f;
-    GUISystem* gui = (GUISystem *)(g_clientExoApp->guiSystem);
+    GUISystem* gui = (GUISystem*)(g_clientExoApp->guiSystem);
     if (gui != 0)
         gui->vslot138(&s);
     return 0;
@@ -1042,40 +1128,63 @@ int ClientScriptCommand::GUIFINDELEMENT(int commandId, int argumentCount)
 
 // From src/Scripting/0x006D6AF0_ClientScriptCommand_GETM2DASTRING.cpp
 // FUNCTION: 0x006D6AF0
-int ClientScriptCommand::GETM2DASTRING(int commandId, int argumentCount) {
- int tableId = -1;
- ScriptString name;
- ScriptString value;
- ScriptString resource;
- float fval = 0.0f;
- int row = 0;
- int ival = 0;
- ScriptString tableName;
- if (!g_VirtualMachine->StackPopInteger(&tableId)) return -639;
- if (!g_VirtualMachine->StackPopString(&name.value())) return -639;
- if (!g_VirtualMachine->StackPopInteger(&row)) return -639;
- if (argumentCount > 3 && !g_VirtualMachine->StackPopString(&tableName.value())) return -639;
- C2DASource* src = 0;
- if (g_rules) { if (tableId != -1) { GdaStore* store = g_rules->gdaStore; src = store->FindTable(tableId); } else { GdaStore* store = g_rules->gdaStore; src = store->FindTableByName(&tableName.value()); } }
- switch(commandId) {
- case 99:
-  if (src) src->GetStringByRowId(row, name.value().Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &value);
-  if (!g_VirtualMachine->StackPushString(&value.value())) return -638;
-  break;
- case 100:
-  if (src) { unsigned crc = name.value().Trim(DAT_00adee0c).ToLowerAscii().Crc32(); src->GetStringByRowId(row, crc, &resource); }
-  if (!g_VirtualMachine->StackPushResource(&resource.value())) return -638;
-  break;
- case 101:
-  if (src) src->GetIntByRowId(row, name.value().Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &ival);
-  if (!g_VirtualMachine->StackPushInteger(ival)) return -638;
-  break;
- case 102:
-  if (src) src->GetFloatByRowId(row, name.value().Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &fval);
-  if (!g_VirtualMachine->StackPushFloat(fval)) return -638;
-  break;
- }
- return 0;
+int ClientScriptCommand::GETM2DASTRING(int commandId, int argumentCount)
+{
+    int tableId = -1;
+    ScriptString name;
+    ScriptString value;
+    ScriptString resource;
+    float fval = 0.0f;
+    int row = 0;
+    int ival = 0;
+    ScriptString tableName;
+    if (!g_VirtualMachine->StackPopInteger(&tableId))
+        return -639;
+    if (!g_VirtualMachine->StackPopString(&name.value()))
+        return -639;
+    if (!g_VirtualMachine->StackPopInteger(&row))
+        return -639;
+    if (argumentCount > 3 && !g_VirtualMachine->StackPopString(&tableName.value()))
+        return -639;
+    C2DASource* src = 0;
+    if (g_rules) {
+        if (tableId != -1) {
+            GdaStore* store = g_rules->gdaStore;
+            src = store->FindTable(tableId);
+        } else {
+            GdaStore* store = g_rules->gdaStore;
+            src = store->FindTableByName(&tableName.value());
+        }
+    }
+    switch (commandId) {
+    case 99:
+        if (src)
+            src->GetStringByRowId(row, name.value().Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &value);
+        if (!g_VirtualMachine->StackPushString(&value.value()))
+            return -638;
+        break;
+    case 100:
+        if (src) {
+            unsigned crc = name.value().Trim(DAT_00adee0c).ToLowerAscii().Crc32();
+            src->GetStringByRowId(row, crc, &resource);
+        }
+        if (!g_VirtualMachine->StackPushResource(&resource.value()))
+            return -638;
+        break;
+    case 101:
+        if (src)
+            src->GetIntByRowId(row, name.value().Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &ival);
+        if (!g_VirtualMachine->StackPushInteger(ival))
+            return -638;
+        break;
+    case 102:
+        if (src)
+            src->GetFloatByRowId(row, name.value().Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &fval);
+        if (!g_VirtualMachine->StackPushFloat(fval))
+            return -638;
+        break;
+    }
+    return 0;
 }
 
 // From src/Scripting/0x006D6FD0_ClientScriptCommand_GETM2DAROWS.cpp
@@ -1101,9 +1210,8 @@ int ClientScriptCommand::GETM2DAROWS(int commandId, int argumentCount)
     }
     if (table != 0) {
         // vf14 returns the row count in EAX in the game ABI.
-        typedef int (__thiscall *RowCount)(C2DASource*);
-        C2DASource* source =
-            reinterpret_cast<C2DASource*>(table);
+        typedef int(__thiscall * RowCount)(C2DASource*);
+        C2DASource* source = reinterpret_cast<C2DASource*>(table);
         value = (*reinterpret_cast<RowCount**>(source))[0x14 / sizeof(void*)](source);
     }
     if (g_VirtualMachine->StackPushInteger(value) == 0)
@@ -1132,7 +1240,8 @@ int ClientScriptCommand::GETM2DACOLUMNS(int commandId, int argumentCount)
 int ClientScriptCommand::GETCURRENTSCRIPTNAME(int commandId, int argumentCount)
 {
     CVirtualMachine* vm = g_VirtualMachine;
-    ECBase::ECString* n = &vm->scripts[vm->nestingLevel].name; int r = vm->StackPushString(n);
+    ECBase::ECString* n = &vm->scripts[vm->nestingLevel].name;
+    int r = vm->StackPushString(n);
     return r != 0 ? 0 : -0x27e;
 }
 
@@ -1191,7 +1300,7 @@ int ClientScriptCommand::GETPLACEABLESTATE(int commandId, int argumentCount)
 {
     void* obj;
     int result = -1;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
         return -0x27f;
     void* p = g_clientExoApp->GetPlaceableById((int)obj);
     if (p != 0)
@@ -1204,7 +1313,7 @@ int ClientScriptCommand::GETPLACEABLESTATE(int commandId, int argumentCount)
 int ClientScriptCommand::GETEFFECTID(int commandId, int argumentCount)
 {
     EngineStruct* obj;
-    if (g_VirtualMachine->StackPopEngineStructure(3, (void **)&obj) == 0)
+    if (g_VirtualMachine->StackPopEngineStructure(3, (void**)&obj) == 0)
         return -0x27f;
     int v = -1;
     if (obj != 0)
@@ -1221,7 +1330,7 @@ int ClientScriptCommand::GETEFFECTID(int commandId, int argumentCount)
 int ClientScriptCommand::ISEFFECTVALID(int commandId, int argumentCount)
 {
     EngineStructure* obj = 0;
-    if (g_VirtualMachine->StackPopEngineStructure(3, (void **)(int*)&obj) == 0)
+    if (g_VirtualMachine->StackPopEngineStructure(3, (void**)(int*)&obj) == 0)
         return -0x27f;
     int result = 1;
     if (obj == 0 || ((int*)obj)[9] == 0 || ((int*)obj)[0x12] == 1)
@@ -1252,11 +1361,11 @@ int ClientScriptCommand::GETOBJECTVISIBILITY(int commandId, int argumentCount)
 {
     void* obj;
     int visible = 0;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
         return -0x27f;
     void* o = g_clientExoApp->GetObjectById((unsigned int)obj);
     if (o != 0)
-        visible = ((unsigned char (__thiscall*)(void*))(*(void***)o)[0x138 / 4])(o);
+        visible = ((unsigned char(__thiscall*)(void*))(*(void***)o)[0x138 / 4])(o);
     int r = g_VirtualMachine->StackPushInteger(visible);
     return r != 0 ? 0 : -0x27e;
 }
@@ -1266,14 +1375,14 @@ int ClientScriptCommand::GETOBJECTVISIBILITY(int commandId, int argumentCount)
 int ClientScriptCommand::SETPRIMARYCONTROLLED(int commandId, int argumentCount)
 {
     void* obj;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
         return -0x27f;
     CCParty* party = g_clientExoApp->GetParty();
     if (party != 0) {
         CCCreature* creature = g_clientExoApp->GetCreatureById((unsigned int)obj);
         creature->ForScript_SetControllable(true);
         if (creature != 0 && creature->controllable) {
-            int click = ((int (__thiscall*)(CCCreature*))((void**)*(void**)creature)[0x1d0 / 4])(creature);
+            int click = ((int(__thiscall*)(CCCreature*))((void**)*(void**)creature)[0x1d0 / 4])(creature);
             if (click == 0)
                 party->SetSelection((unsigned int)obj, (unsigned char)click, 1);
         }
@@ -1287,7 +1396,7 @@ int ClientScriptCommand::GETPLACEABLEBASETYPE(int commandId, int argumentCount)
 {
     void* obj;
     unsigned int result = 0;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
         return -0x27f;
     void* p = g_clientExoApp->GetPlaceableById((int)obj);
     if (p != 0)
@@ -1315,7 +1424,7 @@ int ClientScriptCommand::GETCREATURETREASURECATEGORY(int commandId, int argument
 {
     void* obj;
     int value = 0;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
         return -0x27f;
     int creature = (int)g_clientExoApp->GetCreatureById((int)obj);
     if (creature != 0)
@@ -1329,7 +1438,7 @@ int ClientScriptCommand::GETCREATURERACIALTYPE(int commandId, int argumentCount)
 {
     void* obj;
     int racial = -1;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
         return -0x27f;
     CGameObject* go = g_clientExoApp->GetGameObjectById((int)obj);
     if (go != 0) {
@@ -1385,7 +1494,9 @@ int ClientScriptCommand::GETISDEAD(int commandId, int argumentCount)
     if (o != 0) {
         if (((VFn)((void**)(*(void**)o))[4])(o) != 0) {
             char* p = (char*)((VFn)((void**)(*(void**)o))[4])(o);
-            SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* a = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(p + 0x7c4);
+            SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                SmartData::ObserverNotification>* a = (SmartData::Attribute<void*, SmartData::NoMemberLookup,
+                SmartData::InternalStorage, SmartData::ObserverNotification>*)(p + 0x7c4);
             if (a->Get() != 0) {
                 value = ((VFn)((void**)(*(void**)p))[0x1d0 / 4])(p);
             }
@@ -1448,7 +1559,9 @@ int ClientScriptCommand::GETITEMMATERIALTYPE(int commandId, int argumentCount)
         return -0x27f;
     void* item = g_clientExoApp->GetItemById(obj);
     if (item != 0)
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)item + 0x4fc))->Get();
+        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>*)((char*)item + 0x4fc))
+                    ->Get();
     int r = g_VirtualMachine->StackPushInteger(value);
     return r != 0 ? 0 : -0x27e;
 }
@@ -1511,11 +1624,13 @@ int ClientScriptCommand::GETITEMVALUE(int commandId, int argumentCount)
 {
     int value = 0;
     void* obj;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
         return -0x27f;
     void* item = g_clientExoApp->GetItemById((unsigned int)obj);
     if (item != 0)
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)item + 0x5a8))->Get();
+        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>*)((char*)item + 0x5a8))
+                    ->Get();
     int r = g_VirtualMachine->StackPushInteger(value);
     return r != 0 ? 0 : -0x27e;
 }

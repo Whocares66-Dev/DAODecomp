@@ -5,9 +5,9 @@
 #include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "LodManager.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
-#include "FocusCameraOnObject.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h" // verified class header (tools/adopt.py)
+#include "CGameObject.h" // verified class header (tools/adopt.py)
+#include "FocusCameraOnObject.h" // verified class header (tools/adopt.py)
 #include "Inventory.h"
 #include "Stub.h"
 #include <windows.h>
@@ -17,28 +17,28 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern CClientExoApp* g_clientExoApp;
 extern LodManager g_lodManager;
 
-class PlotManager {
+class PlotManager
+{
 public:
     char pad0[0x6c];
     PlotManager();
     bool LoadPlotResources();
 };
 
-class CCPlayer {
+class CCPlayer
+{
 public:
     void SetControlled(void* creature);
 };
 
-
-
-
-namespace Messages {
+namespace Messages
+{
 void Send(void* msg, void* controller);
 }
 
@@ -47,7 +47,8 @@ struct FocusMessageScope {
     __forceinline FocusMessageScope(unsigned int id) { msg.unk4 = id; }
 };
 
-class BackpackSortTarget {
+class BackpackSortTarget
+{
 public:
     virtual void vslot0();
     virtual void vslot1();
@@ -73,21 +74,18 @@ public:
     virtual void SetSort(int sort);
 };
 
-class BackpackOwner {
+class BackpackOwner
+{
 public:
     char pad0[0x38];
     BackpackSortTarget sub;
 };
 
-class PartyFollow {
+class PartyFollow
+{
 public:
     float* WouldBeLocation(float* out, void* follower, void* leader, unsigned int slot, int arrival);
 };
-
-
-
-
-
 
 struct __declspec(align(16)) WouldBeVec4 {
     float f[4];
@@ -122,19 +120,24 @@ bool CCParty::HandleMessage_ToggleRunWalkMessage(void* message)
 // FUNCTION: 0x0062F390
 unsigned int CCParty::GetHero()
 {
-    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 0x1F8))->Get();
+    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                SmartData::ObserverNotification>*)((char*)this + 0x1F8))
+        ->Get();
 }
 
 // From src/Game/0x0062F9F0_CCParty_IsPerceivingHostiles.cpp
 // FUNCTION: 0x0062F9F0
 bool CCParty::IsPerceivingHostiles()
 {
- bool found = false;
- for (unsigned i = 0; i < activePartyIds.size(); ++i) {
-  CCCreature* creature = g_clientExoApp->GetCreatureById(activePartyIds[i]);
-  if (creature && creature->IsPerceivingHostiles()) { found = true; break; }
- }
- return found;
+    bool found = false;
+    for (unsigned i = 0; i < activePartyIds.size(); ++i) {
+        CCCreature* creature = g_clientExoApp->GetCreatureById(activePartyIds[i]);
+        if (creature && creature->IsPerceivingHostiles()) {
+            found = true;
+            break;
+        }
+    }
+    return found;
 }
 
 // From src/Game/0x00630040_CCParty_RefreshMembers.cpp
@@ -249,7 +252,9 @@ Messages::ClassInfo* CCParty::GetClassInfo()
 // FUNCTION: 0x00639DA0
 unsigned int CCParty::GetOwnerId()
 {
-    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this - 0x6C))->Get();
+    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                SmartData::ObserverNotification>*)((char*)this - 0x6C))
+        ->Get();
 }
 
 // From src/Game/0x0063B830_CCParty_RegisterMessageHandlers.cpp
@@ -317,7 +322,9 @@ void CCParty::SetControlled(unsigned int id)
 void CCParty::SetBackpackSort(int sort)
 {
     if (this->inventory != 0) {
-        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this->inventory + 8);
+        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+            SmartData::ObserverNotification>* attr = (SmartData::Attribute<int, SmartData::NoMemberLookup,
+            SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this->inventory + 8);
         if (attr->Get()) {
             Stub* stub = (Stub*)attr;
             BackpackOwner* owner = *(BackpackOwner**)stub->GetAddress_0xC();
@@ -351,20 +358,20 @@ bool CCParty::HandleMessage_SelectCharacterMessage(CharacterSelectMessage* messa
 }
 
 // From src/Game/0x00630A00_CCParty_RegisterHandler_HideUberAlertMessage.cpp
-namespace Registration {
-class CCParty : public ::CCParty {
+namespace Registration
+{
+class CCParty : public ::CCParty
+{
 public:
     static int* StaticClassInfo();
     void RegisterHandler_HideUberAlertMessage();
 };
 }
 
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideUberAlertMessage, &CCParty::HandleMessage>
+    HideUberAlertHandler;
 
-
-typedef Messages::Private::MemberFunctionMessageHandler<
-    CCParty, HideUberAlertMessage, &CCParty::HandleMessage> HideUberAlertHandler;
-
-template<> inline HideUberAlertHandler::MemberFunctionMessageHandler()
+template <> inline HideUberAlertHandler::MemberFunctionMessageHandler()
 {
     typedef bool (CCParty::*Callback)(const HideUberAlertMessage&);
     *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage;
@@ -384,6 +391,7 @@ void Registration::CCParty::RegisterHandler_HideUberAlertMessage()
         HideUberAlertMessage::GetType::s_guard |= 1;
         HideUberAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
-        (unsigned int*)&HideUberAlertMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register(
+            (unsigned int*)StaticClassInfo(), (unsigned int*)&HideUberAlertMessage::s_classInfo, (unsigned int)h);
 }

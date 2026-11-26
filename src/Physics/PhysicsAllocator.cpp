@@ -4,7 +4,8 @@
 void* operator_new(size_t size);
 
 // 0x004136A0 ECMemory::ReallocateOrAllocate: cdecl, two stack arguments (ptr, size).
-namespace ECMemory {
+namespace ECMemory
+{
 void* __cdecl ReallocateOrAllocate(void* ptr, unsigned int size);
 }
 

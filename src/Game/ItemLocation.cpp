@@ -8,7 +8,7 @@
 #include "Gff4/Template.h"
 #include <ItemMove.h>
 #include <CCItem.h>
-#include "ItemIteratorHandle.h"  // first: its iterator interface still names the key type ItemLocation
+#include "ItemIteratorHandle.h" // first: its iterator interface still names the key type ItemLocation
 #include "CResGFF.h"
 #include "ItemLocationKey.h"
 
@@ -16,7 +16,8 @@ extern unsigned int g_inventoryFlags;
 
 class Item;
 
-class DroppableItemIterator : public ItemIterator {
+class DroppableItemIterator : public ItemIterator
+{
 public:
     virtual void Advance();
     virtual void vf08();
@@ -24,19 +25,24 @@ public:
     virtual Item* Current();
 };
 
-__forceinline bool Valid(const ItemIteratorHandle& it) {
+__forceinline bool Valid(const ItemIteratorHandle& it)
+{
     return it.handle && static_cast<DroppableItemIterator*>(it.handle)->IsValid();
 }
 
-__forceinline Item* Cur(const ItemIteratorHandle& it) {
+__forceinline Item* Cur(const ItemIteratorHandle& it)
+{
     return it.handle ? static_cast<DroppableItemIterator*>(it.handle)->Current() : 0;
 }
 
-__forceinline void Next(const ItemIteratorHandle& it) {
-    if (it.handle) static_cast<DroppableItemIterator*>(it.handle)->Advance();
+__forceinline void Next(const ItemIteratorHandle& it)
+{
+    if (it.handle)
+        static_cast<DroppableItemIterator*>(it.handle)->Advance();
 }
 
-class Item {
+class Item
+{
 public:
     char pad0[0x4b0];
     bool unk4B0;
@@ -44,35 +50,39 @@ public:
 
 struct InventoryFlagGuard {
     unsigned int saved;
-    InventoryFlagGuard(unsigned int bits) {
+    InventoryFlagGuard(unsigned int bits)
+    {
         saved = g_inventoryFlags;
         g_inventoryFlags = g_inventoryFlags | bits;
     }
-    ~InventoryFlagGuard() {
-        g_inventoryFlags = saved;
-    }
+    ~InventoryFlagGuard() { g_inventoryFlags = saved; }
 };
 
-__forceinline void AddListField(Gff4::Template* schema, Gff4::RootedFile* file, Gff4::Template* t, unsigned int id) {
+__forceinline void AddListField(Gff4::Template* schema, Gff4::RootedFile* file, Gff4::Template* t, unsigned int id)
+{
     typedef void (Gff4::Template::*AddFieldFn)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*AddWordFn)(unsigned int, Gff4::TypeWord);
     AddFieldFn add = &Gff4::Template::AddField;
     (schema->*reinterpret_cast<AddWordFn>(add))(id, file->AddTemplate(t) | 0xc0000000);
 }
 
-namespace std {
-template<> unsigned int vector<unsigned int>::size() const;
+namespace std
+{
+template <> unsigned int vector<unsigned int>::size() const;
 }
 
-namespace std {
-template<> bool vector<void*>::empty() const;
+namespace std
+{
+template <> bool vector<void*>::empty() const;
 }
 
-namespace std {
-template<> void vector<CCItem*>::push_back(CCItem* const& value);
+namespace std
+{
+template <> void vector<CCItem*>::push_back(CCItem* const& value);
 }
 
-class ItemIteratorOperations : public ItemIterator {
+class ItemIteratorOperations : public ItemIterator
+{
 public:
     virtual void Advance();
     virtual void Slot8();
@@ -80,18 +90,21 @@ public:
     virtual CCItem* Current();
 };
 
-__forceinline bool IteratorValid(ItemIteratorHandle& it) {
+__forceinline bool IteratorValid(ItemIteratorHandle& it)
+{
     return it.handle != 0 && static_cast<ItemIteratorOperations*>(it.handle)->IsValid();
 }
 
-__forceinline CCItem* IteratorCurrent(ItemIteratorHandle& it) {
+__forceinline CCItem* IteratorCurrent(ItemIteratorHandle& it)
+{
     return it.handle ? static_cast<ItemIteratorOperations*>(it.handle)->Current() : 0;
 }
 
-__forceinline void IteratorNext(ItemIteratorHandle& it) {
-    if (it.handle) static_cast<ItemIteratorOperations*>(it.handle)->Advance();
+__forceinline void IteratorNext(ItemIteratorHandle& it)
+{
+    if (it.handle)
+        static_cast<ItemIteratorOperations*>(it.handle)->Advance();
 }
-
 
 // From src/Game/0x00761170_ItemLocation_ItemLocation.cpp
 // FUNCTION: 0x00761170
@@ -102,7 +115,7 @@ ItemLocation::ItemLocation(unsigned int ownerId)
 
 // From src/Game/0x00761190_ItemLocation_ItemLocation.cpp
 // FUNCTION: 0x00761190
-ItemLocation::~ItemLocation() {}
+ItemLocation::~ItemLocation() { }
 
 // From src/Game/0x007611A0_ItemLocation_CanAddChecked.cpp
 // FUNCTION: 0x007611A0
@@ -244,8 +257,7 @@ ItemMove ItemLocation::MoveItemTo(CCItem* item, ItemLocation* location, const It
     ItemMove move;
     move.item = item;
     if (item && location) {
-        if (item->location == location &&
-            location->SameKey(location->FindItemLocationOrInvalid(item), *requestedKey)) {
+        if (item->location == location && location->SameKey(location->FindItemLocationOrInvalid(item), *requestedKey)) {
             move.item = item;
             move.success = 1;
             return move;

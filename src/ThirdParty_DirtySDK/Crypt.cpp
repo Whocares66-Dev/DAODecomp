@@ -3,7 +3,8 @@
 #include <stddef.h>
 
 // From src/ThirdParty_DirtySDK/0x0044F010_DirtySDK_CryptArc4Init.cpp
-namespace DirtySDK {
+namespace DirtySDK
+{
 struct CryptArc4T {
     unsigned char state[256];
     unsigned char walk;
@@ -12,13 +13,16 @@ struct CryptArc4T {
 
 // RC4 key schedule: 256-byte state, key, key length, iteration count.
 // FUNCTION: 0x0044F010
-void CryptArc4Init(CryptArc4T* st, const unsigned char* key, int keyLen, int iter) {
+void CryptArc4Init(CryptArc4T* st, const unsigned char* key, int keyLen, int iter)
+{
     unsigned int i;
     unsigned char k;
-    if (iter < 1) iter = 1;
+    if (iter < 1)
+        iter = 1;
     st->walk = 0;
     st->swap = 0;
-    for (i = 0; i < 256; i++) st->state[i] = (unsigned char)i;
+    for (i = 0; i < 256; i++)
+        st->state[i] = (unsigned char)i;
     if (keyLen > 0) {
         for (k = 0; iter > 0; iter--) {
             for (i = 0; i < 256; i++) {
@@ -33,13 +37,21 @@ void CryptArc4Init(CryptArc4T* st, const unsigned char* key, int keyLen, int ite
 }
 
 // From src/ThirdParty_DirtySDK/0x0044F0B0_DirtySDK_CryptArc4Apply.cpp
-namespace DirtySDK {
-class CryptArc4State { public: unsigned char table[256]; unsigned char i; unsigned char j; };
+namespace DirtySDK
+{
+class CryptArc4State
+{
+public:
+    unsigned char table[256];
+    unsigned char i;
+    unsigned char j;
+};
 // FUNCTION: 0x0044F0B0
-void CryptArc4Apply(CryptArc4State* state, unsigned char* data, int length) {
+void CryptArc4Apply(CryptArc4State* state, unsigned char* data, int length)
+{
     unsigned int j = state->j;
     unsigned int i = state->i;
-    
+
     while (length > 0) {
         unsigned int next = i + 1;
         i = next & 0xff;
@@ -50,7 +62,8 @@ void CryptArc4Apply(CryptArc4State* state, unsigned char* data, int length) {
         state->table[i] = b;
         state->table[j] = a;
         *data ^= state->table[(a + b) & 0xff];
-        --length; ++data;
+        --length;
+        ++data;
     }
     state->i = (unsigned char)i;
     state->j = (unsigned char)j;
@@ -58,7 +71,8 @@ void CryptArc4Apply(CryptArc4State* state, unsigned char* data, int length) {
 }
 
 // From src/ThirdParty_DirtySDK/0x004505A0_DirtySDK_CryptSha1Init.cpp
-namespace DirtySDK {
+namespace DirtySDK
+{
 struct CryptSha1T {
     unsigned count;
     unsigned count2;
@@ -70,7 +84,8 @@ struct CryptSha1T {
 };
 
 // FUNCTION: 0x004505A0
-void CryptSha1Init(CryptSha1T* ctx) {
+void CryptSha1Init(CryptSha1T* ctx)
+{
     ctx->count = 0;
     ctx->count2 = 0;
     ctx->state0 = 0x67452301;
@@ -82,7 +97,8 @@ void CryptSha1Init(CryptSha1T* ctx) {
 }
 
 // From src/ThirdParty_DirtySDK/0x00450E40_DirtySDK_CryptMD5Init.cpp
-namespace DirtySDK {
+namespace DirtySDK
+{
 struct CryptMD5T {
     int pad[0x48 / 4];
     unsigned count;
@@ -90,7 +106,8 @@ struct CryptMD5T {
 };
 
 // FUNCTION: 0x00450E40
-void CryptMD5Init(CryptMD5T* context) {
+void CryptMD5Init(CryptMD5T* context)
+{
     context->count = 0;
     context->state[0] = 0x67452301;
     context->state[1] = 0xefcdab89;
@@ -100,10 +117,11 @@ void CryptMD5Init(CryptMD5T* context) {
 }
 
 // From src/ThirdParty_DirtySDK/0x00451640_DirtySDK_CryptRSAInit.cpp
-namespace DirtySDK {
+namespace DirtySDK
+{
 // FUNCTION: 0x00451640
-void CryptRSAInit(void* state, const void* modulus, int modulusLength,
-                  const void* exponent, int exponentLength) {
+void CryptRSAInit(void* state, const void* modulus, int modulusLength, const void* exponent, int exponentLength)
+{
     if (modulusLength > 0x100)
         modulusLength = 0x100;
     if (exponentLength > 0x100)
@@ -118,11 +136,17 @@ void CryptRSAInit(void* state, const void* modulus, int modulusLength,
 }
 
 // From src/ThirdParty_DirtySDK/0x004516A0_DirtySDK_CryptRSAInitMaster.cpp
-namespace DirtySDK {
+namespace DirtySDK
+{
 unsigned int NetTick();
-struct CryptRSAState { int size; int unk4; unsigned char data[1]; };
+struct CryptRSAState {
+    int size;
+    int unk4;
+    unsigned char data[1];
+};
 // FUNCTION: 0x004516A0
-void CryptRSAInitMaster(CryptRSAState* state, const void* secret, int length) {
+void CryptRSAInitMaster(CryptRSAState* state, const void* secret, int length)
+{
     unsigned int seed = NetTick();
     int i;
     for (i = 0; i < state->size; ++i)
@@ -145,9 +169,11 @@ void CryptRSAInitMaster(CryptRSAState* state, const void* secret, int length) {
 
 // From src/ThirdParty_DirtySDK/0x00451730_DirtySDK_CryptRSAInitSignature.cpp
 void* __cdecl memcpy(void* dst, const void* src, size_t count);
-namespace DirtySDK {
+namespace DirtySDK
+{
 // FUNCTION: 0x00451730
-void CryptRSAInitSignature(void* state, const void* data, size_t length) {
+void CryptRSAInitSignature(void* state, const void* data, size_t length)
+{
     memcpy((char*)state + 8, data, length);
 }
 }

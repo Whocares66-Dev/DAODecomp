@@ -13,12 +13,12 @@
 #include "ItemMove.h"
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
-#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "EffectsHolder.h" // verified class header (tools/adopt.py)
 #include "CCObject.h"
 #include "CCArea.h"
 #include "CCPlayer.h"
 
-template<> CCItem*& ECBase::ECDynArray<CCItem*>::Back();
+template <> CCItem*& ECBase::ECDynArray<CCItem*>::Back();
 
 extern unsigned int g_inventoryFlags;
 
@@ -26,11 +26,16 @@ extern int DAT_00B5940C;
 
 struct InventoryFlagsGuard {
     unsigned int saved;
-    __forceinline InventoryFlagsGuard(unsigned int bits) : saved(g_inventoryFlags) { g_inventoryFlags |= bits; }
+    __forceinline InventoryFlagsGuard(unsigned int bits)
+        : saved(g_inventoryFlags)
+    {
+        g_inventoryFlags |= bits;
+    }
     __forceinline ~InventoryFlagsGuard() { g_inventoryFlags = saved; }
 };
 
-class GameObject {
+class GameObject
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -50,40 +55,49 @@ public:
     virtual EffectsHolder* GetEffectsHolder();
 };
 
-namespace EffectPredicates {
-class EffectMatcher {
+namespace EffectPredicates
+{
+class EffectMatcher
+{
 public:
     static bool __stdcall IgnoreDeathIs(CGameEffect*, int);
     static int __stdcall AbilityIsInjury(void*, int);
 };
 }
 
-namespace EffectPredicates {
-class EffectMatcherVector {
+namespace EffectPredicates
+{
+class EffectMatcherVector
+{
 public:
     void PushBackMatcher(void* testFunction, int value, bool flag);
 };
 }
 
-template<> std::vector<unsigned int>::vector(size_type);
+template <> std::vector<unsigned int>::vector(size_type);
 
-template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 
-template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 static inline unsigned int* ElementOrDefault(ECBase::ECDynArray<unsigned int>* a, unsigned int i)
 {
     if (i < a->InlineSize()) {
-        if (!(i < a->InlineSize())) _invalid_parameter_noinfo();
+        if (!(i < a->InlineSize()))
+            _invalid_parameter_noinfo();
         return &a->RawFirst()[i];
     }
     return &ECBase::ECDynArray<unsigned int>::s_default;
 }
 
-class CClientItem { public: char pad[0x70]; EffectsHolder effects; };
+class CClientItem
+{
+public:
+    char pad[0x70];
+    EffectsHolder effects;
+};
 
 extern CClientExoApp* g_clientExoApp;
-
 
 // From src/Scripting/0x00670D40_ScriptCommand_GETPERCEIVEDCREATURELIST.cpp
 // FUNCTION: 0x00670D40
@@ -114,7 +128,7 @@ int ScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCount)
 int ScriptCommand::GETPARTYLIST(int, int)
 {
     void* obj;
-    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_pVirtualMachine->StackPopObject((int*)&obj) == 0)
         return -639;
     ECBase::ECDynArray<unsigned int> ids;
     CCPlayer* pl = g_clientExoApp->player;
@@ -156,7 +170,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
     ECBase::ECString resName;
     if (g_pVirtualMachine->StackPopResource(&resName) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopObject((int *)(unsigned int*)&args[2]) == 0)
+    if (g_pVirtualMachine->StackPopObject((int*)(unsigned int*)&args[2]) == 0)
         return -639;
     args[0] = 1;
     if (g_pVirtualMachine->StackPopInteger(&args[0]) == 0)
@@ -176,7 +190,10 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
         if (p != 0) {
             ECBase::ECDynArray<CCItem*> bc(0);
             bool created;
-            { CResRef item(resName); created = CCItem::CreateItemsFromTemplate(&item, &tag, args[0], &bc); }
+            {
+                CResRef item(resName);
+                created = CCItem::CreateItemsFromTemplate(&item, &tag, args[0], &bc);
+            }
             if (created) {
                 for (unsigned int i = 0; i < bc.size(); ++i) {
                     bool interactive = args[3] != 0;
@@ -184,7 +201,8 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
                     (*e)->droppable = interactive;
                 }
                 unsigned int bits = 0x10;
-                if (args[1] != 0) bits = 0x14;
+                if (args[1] != 0)
+                    bits = 0x14;
                 InventoryFlagsGuard flags(bits);
                 p->MoveItemListIn(&bc);
                 CCItem* last = bc.Back();
@@ -193,7 +211,6 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
                 if (obj != 0 && obj->AsPlaceable() != 0)
                     obj->SetObjectInteractive(1);
             }
-
         }
     }
     if (g_pVirtualMachine->StackPushObject(result) == 0)
@@ -271,7 +288,8 @@ int ScriptCommand::REMOVEALLEFFECTS(int, int)
         if (holder != 0) {
             EffectMatcherVector matchers(0);
             if (ignoreDeath != 0)
-                ((EffectPredicates::EffectMatcherVector*)&matchers)->PushBackMatcher((void*)EffectPredicates::EffectMatcher::IgnoreDeathIs, 0, false);
+                ((EffectPredicates::EffectMatcherVector*)&matchers)
+                    ->PushBackMatcher((void*)EffectPredicates::EffectMatcher::IgnoreDeathIs, 0, false);
             if (injury != 0) {
                 EffectMatchRule e;
                 e.fn = (void*)EffectPredicates::EffectMatcher::AbilityIsInjury;
@@ -300,7 +318,8 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
     if (obj != 0) {
         ECBase::ECDynArray<unsigned int>* areaVec = 0;
         CCArea* area = g_clientExoApp->GetAreaById(obj->areaId);
-        if (area) areaVec = &area->objectIds;
+        if (area)
+            areaVec = &area->objectIds;
         unsigned i = 0;
         if (areaVec->size() > i) {
             do {
@@ -327,14 +346,17 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
 
 // From src/Scripting/0x006748E0_ScriptCommand_REMOVEALLITEMVFXS.cpp
 // FUNCTION: 0x006748E0
-int ScriptCommand::REMOVEALLITEMVFXS(int, int) {
- int id;
- if (!g_pVirtualMachine->StackPopObject(&id)) return -639;
- CClientItem* item = (CClientItem*)g_clientExoApp->GetItemById(id);
- if (item) {
-  item->effects.immediate = true;
-  item->effects.RemoveMatchingEffects(&EffectMatcherVector((EffectMatcher::Fn)&EffectMatcher::TypeIs, 4, false), false);
-  item->effects.immediate = false;
- }
- return 0;
+int ScriptCommand::REMOVEALLITEMVFXS(int, int)
+{
+    int id;
+    if (!g_pVirtualMachine->StackPopObject(&id))
+        return -639;
+    CClientItem* item = (CClientItem*)g_clientExoApp->GetItemById(id);
+    if (item) {
+        item->effects.immediate = true;
+        item->effects.RemoveMatchingEffects(
+            &EffectMatcherVector((EffectMatcher::Fn)&EffectMatcher::TypeIs, 4, false), false);
+        item->effects.immediate = false;
+    }
+    return 0;
 }

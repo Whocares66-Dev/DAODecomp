@@ -11,12 +11,14 @@
 extern CRules* g_rules;
 class CCCreatureStats;
 
-class CreatureAbilities {
+class CreatureAbilities
+{
 public:
     void* FindInstance(int abilityId, void* itemTag);
 };
 
-class AbilityGuiInfo {
+class AbilityGuiInfo
+{
 public:
     virtual void slot0();
     virtual void slot1();
@@ -42,17 +44,20 @@ public:
     virtual void SetGuiValue(int value);
 };
 
-class CreatureAbilityInstance {
+class CreatureAbilityInstance
+{
 public:
     char pad0[0x68];
     AbilityGuiInfo guiInfo;
 };
 
-namespace AbilityChains {
+namespace AbilityChains
+{
 void Find(void* stats, int a, int b);
 }
 
-class CResGFF {
+class CResGFF
+{
 public:
     int GetList(void* outList, void* structHandle, char* label);
     unsigned int GetListCount(void* list);
@@ -119,7 +124,8 @@ unsigned int CCCreatureStats::GetWeaponStyleCondition()
 
 // From src/Game/0x0071CA00_CCCreatureStats_Cooldowns.cpp
 // FUNCTION: 0x0071CA00
-void* CCCreatureStats::Cooldowns() {
+void* CCCreatureStats::Cooldowns()
+{
     if (cooldowns == 0) {
         cooldowns = new CooldownManager(this);
     }
@@ -138,18 +144,18 @@ unsigned int __cdecl CCCreatureStats::SaveSchema(void* builder)
 // From src/Game/0x0071E940_CCCreatureStats_CCCreatureStats.cpp
 // FUNCTION: 0x0071E940
 CCCreatureStats::CCCreatureStats(CCCreature* c)
-    : regenerationAccumulatorMs(0),
-      creature(c),
-      startingPackage(0),
-      perceptionClass(9),
-      perceptionRange(0.0f),
-      classHasMana(false),
-      className(TlkString(0u)),
-      race(0),
-      raceName(TlkString(0u)),
-      cooldowns(0),
-      activeModalAbilities(0),
-      animationTrees(0)
+    : regenerationAccumulatorMs(0)
+    , creature(c)
+    , startingPackage(0)
+    , perceptionClass(9)
+    , perceptionRange(0.0f)
+    , classHasMana(false)
+    , className(TlkString(0u))
+    , race(0)
+    , raceName(TlkString(0u))
+    , cooldowns(0)
+    , activeModalAbilities(0)
+    , animationTrees(0)
 {
     creatureAbilities = 0;
     appliedStyleCondition = 0xff;
@@ -159,7 +165,8 @@ CCCreatureStats::CCCreatureStats(CCCreature* c)
 
 // From src/Game/0x0071F1F0_CCCreatureStats_LoadTemplateAbilityLists.cpp
 // FUNCTION: 0x0071F1F0
-void CCCreatureStats::LoadTemplateAbilityLists(void* gff, void* structure) {
+void CCCreatureStats::LoadTemplateAbilityLists(void* gff, void* structure)
+{
     LoadTemplateAbilityList(gff, structure, 2);
     LoadTemplateAbilityList(gff, structure, 1);
     LoadTemplateAbilityList(gff, structure, 3);
@@ -167,7 +174,8 @@ void CCCreatureStats::LoadTemplateAbilityLists(void* gff, void* structure) {
 
 // From src/Game/0x00719A40_CCCreatureStats_SetAbilityGuiAttribute.cpp
 // FUNCTION: 0x00719A40
-void CCCreatureStats::SetAbilityGuiAttribute(int ability, int value) {
+void CCCreatureStats::SetAbilityGuiAttribute(int ability, int value)
+{
     CreatureAbilities* abilities = creatureAbilities;
     if (abilities) {
         CreatureAbilityInstance* inst = (CreatureAbilityInstance*)abilities->FindInstance(ability, 0);
@@ -179,13 +187,15 @@ void CCCreatureStats::SetAbilityGuiAttribute(int ability, int value) {
 
 // From src/Game/0x00719A90_CCCreatureStats_FindAbilityChains.cpp
 // FUNCTION: 0x00719A90
-void CCCreatureStats::FindAbilityChains(int a, int b) {
+void CCCreatureStats::FindAbilityChains(int a, int b)
+{
     AbilityChains::Find(this, a, b);
 }
 
 // From src/Game/0x0071ECD0_CCCreatureStats_LoadTemplateAbilityList.cpp
 // FUNCTION: 0x0071ECD0
-void CCCreatureStats::LoadTemplateAbilityList(void* gff, void* structure, int type) {
+void CCCreatureStats::LoadTemplateAbilityList(void* gff, void* structure, int type)
+{
     char* label = 0;
     char* label_00 = 0;
     CResGFF* g = (CResGFF*)gff;

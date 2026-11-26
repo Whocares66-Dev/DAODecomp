@@ -2,7 +2,7 @@
 #include "GUI/GUICharGenBase.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "AutoLevelUpMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
@@ -14,12 +14,13 @@
 #include "Messages/MessageReceiver.h"
 #include "CharGenAssignAttributeMessage.h"
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, AutoLevelUpMessage,
-    &GUI::GUICharGenBase::HandleMessage> Handler;
+    &GUI::GUICharGenBase::HandleMessage>
+    Handler;
 
-template<> inline Handler::MemberFunctionMessageHandler()
+template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUICharGenBase::*Callback)(const ::AutoLevelUpMessage& message);
     *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage_AutoLevelUpMessage;
@@ -60,20 +61,23 @@ void GUI::GUICharGenBase::RegisterHandler_AutoLevelUpMessage()
         AutoLevelUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo),
-        reinterpret_cast<unsigned int*>(&AutoLevelUpMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&AutoLevelUpMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
 
 // From src/GUI/0x007FD130_GUI_GUICharGenBase_RegisterHandler_CharGenAssignAttributeMessage.cpp
-namespace GUI {
+namespace GUI
+{
 
 }
-namespace Registration {
-class GUICharGenBase : public GUI::GUIScene {
+namespace Registration
+{
+class GUICharGenBase : public GUI::GUIScene
+{
 public:
-    struct StaticClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo {
+        static unsigned s_guard;
+    };
     static Messages::ClassInfo s_classInfo;
     bool HandleMessage_CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage& message);
     void RegisterHandler_CharGenAssignAttributeMessage();
@@ -81,14 +85,21 @@ public:
 }
 
 extern unsigned int DAT_00c1d264;
-typedef Messages::Private::MemberFunctionMessageHandler<Registration::GUICharGenBase,
-    CharGenAssignAttributeMessage, &Registration::GUICharGenBase::HandleMessage_CharGenAssignAttributeMessage> AttributeHandler;
+typedef Messages::Private::MemberFunctionMessageHandler<Registration::GUICharGenBase, CharGenAssignAttributeMessage,
+    &Registration::GUICharGenBase::HandleMessage_CharGenAssignAttributeMessage>
+    AttributeHandler;
 
-template<> inline AttributeHandler::MemberFunctionMessageHandler()
+template <> inline AttributeHandler::MemberFunctionMessageHandler()
 {
-    union { bool (Registration::GUICharGenBase::*method)(const CharGenAssignAttributeMessage&); void* address; } fn;
+    union {
+        bool (Registration::GUICharGenBase::*method)(const CharGenAssignAttributeMessage&);
+        void* address;
+    } fn;
     fn.method = &Registration::GUICharGenBase::HandleMessage_CharGenAssignAttributeMessage;
-    struct MemberPointer { void* address; int adjustment; } value;
+    struct MemberPointer {
+        void* address;
+        int adjustment;
+    } value;
     value.address = fn.address;
     value.adjustment = 0;
     *reinterpret_cast<MemberPointer*>(&handlerFn) = value;
@@ -108,8 +119,10 @@ void Registration::GUICharGenBase::RegisterHandler_CharGenAssignAttributeMessage
     }
     if ((GUICharGenBase::StaticClassInfo::s_guard & 1) == 0) {
         GUICharGenBase::StaticClassInfo::s_guard = GUICharGenBase::StaticClassInfo::s_guard | 1;
-        GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
+        GUICharGenBase::s_classInfo.parent
+            = (Messages::ClassInfo*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
     }
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register((unsigned int*)&GUICharGenBase::s_classInfo, (unsigned int*)&CharGenAssignAttributeMessage::s_classInfo, (unsigned int)h);
+    reg->Register((unsigned int*)&GUICharGenBase::s_classInfo,
+        (unsigned int*)&CharGenAssignAttributeMessage::s_classInfo, (unsigned int)h);
 }

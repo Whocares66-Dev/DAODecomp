@@ -1,28 +1,28 @@
 #include "D3DDriver/D3DGraphicsDriver.h"
-#include "D3DDriver/D3DViewport.h"  // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DViewport.h" // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DStateCache.h" // verified class header (tools/adopt.py)
 #include <d3d9.h>
 #include <string.h>
-#include "D3DDriver/D3DVertexStreamDriver.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DVertexStreamDriver.h" // verified class header (tools/adopt.py)
 #include "D3DDriver/D3DBatch.h"
-#include "D3DDriver/D3DPixelShader.h"  // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DRenderFX.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DPixelShader.h" // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DRenderFX.h" // verified class header (tools/adopt.py)
 #include <windows.h>
 #include "D3DDriver/D3DTexture2D.h"
 #include <new>
-#include "D3DDriver/D3DTextureVolume.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DTextureVolume.h" // verified class header (tools/adopt.py)
 #include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DRenderTarget.h"
 #include <dao_x87.h>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DUmbraRenderer.h"
 #include "D3DDriver/D3DSwapChain.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DIndexStreamDriver.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECDynArray.h"
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DStateCache.h"
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DGraphicsCapabilitiesDriver.h" // verified class header (tools/adopt.py)
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
 #include <math.h>
 #include "Stub.h"
@@ -31,26 +31,33 @@
 #define D3DGraphicsDriver D3DGraphicsDriverCapsView
 #undef D3DGraphicsDriver
 
-namespace D3DDriver {
+namespace D3DDriver
+{
 
 }
 
-class CClientOptions {
+class CClientOptions
+{
 public:
     int pad0[0x520 / 4];
 };
 
 extern CClientOptions* g_ClientOptions;
 
-namespace D3DDriver {
+namespace D3DDriver
+{
 
 }
 
-static __forceinline float U2F(unsigned int v) { return (float)v; }
+static __forceinline float U2F(unsigned int v)
+{
+    return (float)v;
+}
 
 struct IDirect3DDevice9;
 
-namespace D3DDriver {
+namespace D3DDriver
+{
 struct D3DVIEWPORTX {
     unsigned X, Y, Width, Height;
     float MinZ, MaxZ;
@@ -65,16 +72,20 @@ static __forceinline unsigned int ToUsage(unsigned int flags)
     return usage;
 }
 
-namespace D3DDriver {
-class D3DStream {
+namespace D3DDriver
+{
+class D3DStream
+{
 public:
     virtual void Destroy(int freeMemory);
     virtual unsigned char GetFlags();
 };
 }
 
-namespace D3DDriver {
-class D3DPixelShaderObject {
+namespace D3DDriver
+{
+class D3DPixelShaderObject
+{
 public:
     virtual void Slot0();
     virtual void Slot1();
@@ -94,8 +105,10 @@ public:
 };
 }
 
-namespace D3DDriver {
-class D3DShaderObject {
+namespace D3DDriver
+{
+class D3DShaderObject
+{
 public:
     virtual void unk0(int flags);
     virtual int unk4();
@@ -116,14 +129,15 @@ __forceinline unsigned ConvertUsage(unsigned f)
     return a | ((f >> 3) & 1);
 }
 
-extern "C" HRESULT WINAPI D3DXCreateVolumeTextureFromFileInMemoryEx(
-    IDirect3DDevice9* dev, LPCVOID data, UINT dataSize, UINT w, UINT h, UINT d, UINT mips,
-    DWORD usage, D3DFORMAT fmt, D3DPOOL pool, DWORD filter, DWORD mipFilter, DWORD colorKey,
-    void* srcInfo, PALETTEENTRY* palette, IDirect3DVolumeTexture9** texture);
+extern "C" HRESULT WINAPI D3DXCreateVolumeTextureFromFileInMemoryEx(IDirect3DDevice9* dev, LPCVOID data, UINT dataSize,
+    UINT w, UINT h, UINT d, UINT mips, DWORD usage, D3DFORMAT fmt, D3DPOOL pool, DWORD filter, DWORD mipFilter,
+    DWORD colorKey, void* srcInfo, PALETTEENTRY* palette, IDirect3DVolumeTexture9** texture);
 
-HRESULT __stdcall D3DXCreateTextureFromFileInMemoryEx(IDirect3DDevice9*, const void*, unsigned, unsigned, unsigned, unsigned, unsigned, D3DFORMAT, D3DPOOL, unsigned, unsigned, D3DCOLOR, void*, void*, IDirect3DTexture9**);
+HRESULT __stdcall D3DXCreateTextureFromFileInMemoryEx(IDirect3DDevice9*, const void*, unsigned, unsigned, unsigned,
+    unsigned, unsigned, D3DFORMAT, D3DPOOL, unsigned, unsigned, D3DCOLOR, void*, void*, IDirect3DTexture9**);
 
-namespace D3DDriver {
+namespace D3DDriver
+{
 struct TextureFlags {
     unsigned dynamic : 1;
     unsigned writeOnly : 1;
@@ -145,8 +159,10 @@ static __forceinline int ConvertUsage(unsigned f, unsigned pool, unsigned& p)
     return a | ((f >> 3) & 1);
 }
 
-namespace D3DDriver {
-class D3DTexture {
+namespace D3DDriver
+{
+class D3DTexture
+{
 public:
     virtual void Slot0(int flags);
     virtual int Slot1();
@@ -155,7 +171,8 @@ public:
 
 struct IDirect3DSurface9;
 
-class TextureStandIn {
+class TextureStandIn
+{
 public:
     virtual ~TextureStandIn();
     virtual void slot1();
@@ -163,15 +180,19 @@ public:
     virtual void slot3(int stage);
 };
 
-namespace D3DDriver {
-class D3DSubTexture {
+namespace D3DDriver
+{
+class D3DSubTexture
+{
 public:
     virtual void* GetNative();
 };
 }
 
-namespace D3DDriver {
-class D3DTextureObject {
+namespace D3DDriver
+{
+class D3DTextureObject
+{
 public:
     int pad0[0x2c / 4];
     D3DSubTexture sub;
@@ -190,7 +211,8 @@ void* __cdecl memset(void* dst, int value, unsigned int count);
 
 struct IDirect3DSwapChain9;
 
-namespace D3DDriver {
+namespace D3DDriver
+{
 struct ResetableDriverLayout {
 public:
     int pad0[0x100 / 4];
@@ -202,10 +224,10 @@ public:
 };
 }
 
-namespace D3DDriver {
+namespace D3DDriver
+{
 class D3DGraphicsDriverManager;
 }
-
 
 // From src/Rendering/0x008681B0_D3DDriver_D3DGraphicsDriver_ClearStateValueTables.cpp
 
@@ -295,7 +317,7 @@ void D3DDriver::D3DGraphicsDriver::InitStateValueTables()
 bool D3DDriver::D3DGraphicsDriver::Present()
 {
     void* dev = device;
-    int hr = ((int (__stdcall*)(void*, int, int, int, int))(*(void***)dev)[0x44 / 4])(dev, 0, 0, 0, 0);
+    int hr = ((int(__stdcall*)(void*, int, int, int, int))(*(void***)dev)[0x44 / 4])(dev, 0, 0, 0, 0);
     if (hr == 0x88760868)
         return false;
     return true;
@@ -369,7 +391,7 @@ void D3DDriver::D3DGraphicsDriver::SetScissorRect(const tagRECT* rect)
 void D3DDriver::D3DGraphicsDriver::Clear(unsigned int flags)
 {
     D3DVIEWPORTX vp;
-    ((int (__stdcall*)(void*, void*))(*(void***)device)[0xc0 / 4])(device, &vp);
+    ((int(__stdcall*)(void*, void*))(*(void***)device)[0xc0 / 4])(device, &vp);
     bool restore = false;
     if (vp.X > 0) {
         D3DVIEWPORTX nvp;
@@ -379,13 +401,13 @@ void D3DDriver::D3DGraphicsDriver::Clear(unsigned int flags)
         nvp.Height = ((unsigned int*)parameterCopy)[5];
         nvp.MinZ = vp.MinZ;
         nvp.MaxZ = vp.MaxZ;
-        ((int (__stdcall*)(void*, void*))(*(void***)device)[0xbc / 4])(device, &nvp);
+        ((int(__stdcall*)(void*, void*))(*(void***)device)[0xbc / 4])(device, &nvp);
         restore = true;
     }
-    ((int (__stdcall*)(void*, unsigned, unsigned, unsigned, unsigned, float, unsigned))(*(void***)device)[0xac / 4])(
+    ((int(__stdcall*)(void*, unsigned, unsigned, unsigned, unsigned, float, unsigned))(*(void***)device)[0xac / 4])(
         device, 0, 0, flags & 7, clearColor, clearDepth, clearStencil);
     if (restore) {
-        ((int (__stdcall*)(void*, void*))(*(void***)device)[0xbc / 4])(device, &vp);
+        ((int(__stdcall*)(void*, void*))(*(void***)device)[0xbc / 4])(device, &vp);
     }
 }
 
@@ -429,20 +451,21 @@ bool D3DDriver::D3DGraphicsDriver::IsInScene()
 
 // From src/Rendering/0x008687B0_D3DDriver_D3DGraphicsDriver_CreateVertexStream.cpp
 // FUNCTION: 0x008687B0
-Graphics::VertexRenderStream* D3DDriver::D3DGraphicsDriver::CreateVertexStream(void* data, unsigned int size, unsigned int flags, int a4, bool a5, bool a6)
+Graphics::VertexRenderStream* D3DDriver::D3DGraphicsDriver::CreateVertexStream(
+    void* data, unsigned int size, unsigned int flags, int a4, bool a5, bool a6)
 {
- unsigned int length = size;
- unsigned int usage = ToUsage(flags);
- IDirect3DVertexBuffer9* buffer;
- device->CreateVertexBuffer(size, usage, 0, D3DPOOL_DEFAULT, &buffer, 0);
+    unsigned int length = size;
+    unsigned int usage = ToUsage(flags);
+    IDirect3DVertexBuffer9* buffer;
+    device->CreateVertexBuffer(size, usage, 0, D3DPOOL_DEFAULT, &buffer, 0);
 
- if (data) {
-  void* locked = 0;
-  buffer->Lock(0, 0, &locked, 0);
-  memcpy(locked, data, length);
-  buffer->Unlock();
- }
- return new D3DVertexStreamDriver(buffer, length, usage, data, a4, a5, a6, this);
+    if (data) {
+        void* locked = 0;
+        buffer->Lock(0, 0, &locked, 0);
+        memcpy(locked, data, length);
+        buffer->Unlock();
+    }
+    return new D3DVertexStreamDriver(buffer, length, usage, data, a4, a5, a6, this);
 }
 
 // From src/Rendering/0x008688C0_D3DDriver_D3DGraphicsDriver_DestroyStream.cpp
@@ -463,7 +486,8 @@ void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch* batch_, int p2, in
     D3DBatch* batch = (D3DBatch*)batch_;
     if (batch->vf04() & 0x10) {
         if (batch->indexed) {
-            DrawBatchIndexedRange((int)batch, batch->GetParam(), batch->GetResourceContext(), batch->GetVertexCount(), batch->vf1C(), batch->vf0C(), p2, p3, p4, p5);
+            DrawBatchIndexedRange((int)batch, batch->GetParam(), batch->GetResourceContext(), batch->GetVertexCount(),
+                batch->vf1C(), batch->vf0C(), p2, p3, p4, p5);
             return;
         }
         DrawBatchRange(batch, batch->GetParam(), batch->vf0C(), p2, p3, p4, p5);
@@ -474,7 +498,8 @@ void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch* batch_, int p2, in
 
 // From src/Rendering/0x008689A0_D3DDriver_D3DGraphicsDriver_DrawBatchRange.cpp
 // FUNCTION: 0x008689A0
-void D3DDriver::D3DGraphicsDriver::DrawBatchRange(Graphics::Batch* batch, int p2, int p3, int p4, int p5, int p6, int p7)
+void D3DDriver::D3DGraphicsDriver::DrawBatchRange(
+    Graphics::Batch* batch, int p2, int p3, int p4, int p5, int p6, int p7)
 {
     ((D3DBatch*)batch)->DrawRange(&stateCache, p2, p3, p4, p5, p6, p7);
 }
@@ -558,7 +583,8 @@ void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsInt(int startRegister,
 
 // From src/Rendering/0x00868E10_D3DDriver_D3DGraphicsDriver_SetShaderConstants.cpp
 // FUNCTION: 0x00868E10
-void D3DDriver::D3DGraphicsDriver::SetShaderConstants(int startRegister, void* data, int count, bool vertex, bool isFloat)
+void D3DDriver::D3DGraphicsDriver::SetShaderConstants(
+    int startRegister, void* data, int count, bool vertex, bool isFloat)
 {
     if (vertex) {
         if (isFloat) {
@@ -634,29 +660,38 @@ void D3DDriver::D3DGraphicsDriver::SetSamplerStateUnchecked(int sampler, int sta
 
 // From src/Rendering/0x00868FB0_D3DDriver_D3DGraphicsDriver_CreateTexture2D.cpp
 // FUNCTION: 0x00868FB0
-Graphics::Texture2D* D3DDriver::D3DGraphicsDriver::CreateTexture2D(int width, int height, int levels, unsigned int usage, int formatIndex, int pool)
+Graphics::Texture2D* D3DDriver::D3DGraphicsDriver::CreateTexture2D(
+    int width, int height, int levels, unsigned int usage, int formatIndex, int pool)
 {
     unsigned inputUsage = usage;
     unsigned flags = ConvertUsage(inputUsage);
     flags &= 0xfffffdff;
     int d3dPool = s_poolToD3D[pool];
     inputUsage &= 8;
-    if (inputUsage) { d3dPool = 0; pool = 0; }
-    if (d3dPool == 0 && inputUsage == 0) flags |= 0x200;
+    if (inputUsage) {
+        d3dPool = 0;
+        pool = 0;
+    }
+    if (d3dPool == 0 && inputUsage == 0)
+        flags |= 0x200;
     int d3dFormat = s_formatToD3D[formatIndex];
-    device->CreateTexture(width, height, levels, flags, (D3DFORMAT)d3dFormat, (D3DPOOL)d3dPool, (IDirect3DTexture9**)&usage, 0);
+    device->CreateTexture(
+        width, height, levels, flags, (D3DFORMAT)d3dFormat, (D3DPOOL)d3dPool, (IDirect3DTexture9**)&usage, 0);
     if (usage == 0) {
         return 0;
     }
     unsigned elementSize = s_formatElementSize[formatIndex];
-    D3DTexture2D* result = new D3DTexture2D((IDirect3DTexture9*)usage, width, height, levels, flags, d3dFormat, elementSize, pool, this);
+    D3DTexture2D* result
+        = new D3DTexture2D((IDirect3DTexture9*)usage, width, height, levels, flags, d3dFormat, elementSize, pool, this);
     result->SetFormat(formatIndex);
     return result;
 }
 
 // From src/Rendering/0x008690F0_D3DDriver_D3DGraphicsDriver_CreateVolumeTextureFromMemory.cpp
 // FUNCTION: 0x008690F0
-Graphics::TextureVolume* D3DDriver::D3DGraphicsDriver::CreateVolumeTextureFromMemory(unsigned int width, unsigned int height, unsigned int depth, unsigned int mips, unsigned int flags, int formatIndex, const void* data, unsigned int dataSize)
+Graphics::TextureVolume* D3DDriver::D3DGraphicsDriver::CreateVolumeTextureFromMemory(unsigned int width,
+    unsigned int height, unsigned int depth, unsigned int mips, unsigned int flags, int formatIndex, const void* data,
+    unsigned int dataSize)
 {
     IDirect3DVolumeTexture9* tex;
     unsigned upper = ((flags & 1) ? D3DUSAGE_DYNAMIC : 0) | ((flags & 4) ? D3DUSAGE_AUTOGENMIPMAP : 0);
@@ -664,12 +699,12 @@ Graphics::TextureVolume* D3DDriver::D3DGraphicsDriver::CreateVolumeTextureFromMe
     D3DFORMAT d3dFmt = s_formatToD3D[formatIndex];
     unsigned target = ((flags & 8) ? D3DUSAGE_RENDERTARGET : 0);
     unsigned usage = target | upper;
-    D3DXCreateVolumeTextureFromFileInMemoryEx(device, data, dataSize, width, height, depth, mips,
-        flags, d3dFmt, D3DPOOL_MANAGED, 0xffffffff, 0xffffffff, usage,
-        0, 0, &tex);
+    D3DXCreateVolumeTextureFromFileInMemoryEx(device, data, dataSize, width, height, depth, mips, flags, d3dFmt,
+        D3DPOOL_MANAGED, 0xffffffff, 0xffffffff, usage, 0, 0, &tex);
     unsigned elemSize = s_formatElementSize[formatIndex];
     int fmt = formatIndex;
-    D3DTextureVolume* obj = new D3DTextureVolume(tex, width, height, depth, mips, d3dFmt, elemSize, reinterpret_cast<D3DDriver::D3DGraphicsDriver*>(this));
+    D3DTextureVolume* obj = new D3DTextureVolume(
+        tex, width, height, depth, mips, d3dFmt, elemSize, reinterpret_cast<D3DDriver::D3DGraphicsDriver*>(this));
     obj->SetFormat(fmt);
     return obj;
 }
@@ -684,19 +719,35 @@ Graphics::Texture2D* D3DDriver::D3DGraphicsDriver::CreateTextureFromMemory(const
     textureLoadWidth = -1;
     textureLoadHeight = -1;
     IDirect3DTexture9* tex = 0;
-    if (D3DXCreateTextureFromFileInMemoryEx(device, data, size, w, h, 1, 0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, -1, -1, 0, 0, 0, &tex) < 0) return 0;
+    if (D3DXCreateTextureFromFileInMemoryEx(
+            device, data, size, w, h, 1, 0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, -1, -1, 0, 0, 0, &tex)
+        < 0)
+        return 0;
     IDirect3DSurface9* surf;
     tex->GetSurfaceLevel(0, &surf);
     D3DSURFACE_DESC desc;
     surf->GetDesc(&desc);
     int value;
     switch (desc.Format) {
-    case 32: value=7; break;
-    case 33: value=8; break;
-    case 21: value=3; break;
-    case 22: value=4; break;
-    case 20: value=2; break;
-    default: surf->Release(); tex->Release(); return 0;
+    case 32:
+        value = 7;
+        break;
+    case 33:
+        value = 8;
+        break;
+    case 21:
+        value = 3;
+        break;
+    case 22:
+        value = 4;
+        break;
+    case 20:
+        value = 2;
+        break;
+    default:
+        surf->Release();
+        tex->Release();
+        return 0;
     }
     D3DTexture2D* obj = new D3DTexture2D(tex, desc.Width, desc.Height, 0, 0, desc.Format, 4, 1, this);
     obj->SetFormat(value);
@@ -705,15 +756,18 @@ Graphics::Texture2D* D3DDriver::D3DGraphicsDriver::CreateTextureFromMemory(const
 
 // From src/Rendering/0x008693C0_D3DDriver_D3DGraphicsDriver_CreateTextureCubeMap.cpp
 // FUNCTION: 0x008693C0
-Graphics::TextureCubeMap* D3DDriver::D3DGraphicsDriver::CreateTextureCubeMap(unsigned int edge, unsigned int levels, unsigned int flags, unsigned int fmt, unsigned int pool)
+Graphics::TextureCubeMap* D3DDriver::D3DGraphicsDriver::CreateTextureCubeMap(
+    unsigned int edge, unsigned int levels, unsigned int flags, unsigned int fmt, unsigned int pool)
 {
     unsigned f = flags;
     unsigned p;
     unsigned usage = ConvertUsage(f, pool, p);
     unsigned format = s_formatToD3D[fmt];
-    if (f & 8) p = 0;
+    if (f & 8)
+        p = 0;
     IDirect3DCubeTexture9* tex;
-    device->CreateCubeTexture(edge, levels, usage, (D3DFORMAT)format, (D3DPOOL)p, reinterpret_cast<IDirect3DCubeTexture9**>(&tex), 0);
+    device->CreateCubeTexture(
+        edge, levels, usage, (D3DFORMAT)format, (D3DPOOL)p, reinterpret_cast<IDirect3DCubeTexture9**>(&tex), 0);
     unsigned bpp = s_formatElementSize[fmt];
     D3DTextureCubeMap* result = new D3DTextureCubeMap(tex, edge, levels, usage, format, bpp, pool, this);
     result->SetFormat(fmt);
@@ -722,7 +776,8 @@ Graphics::TextureCubeMap* D3DDriver::D3DGraphicsDriver::CreateTextureCubeMap(uns
 
 // From src/Rendering/0x008694D0_D3DDriver_D3DGraphicsDriver_CreateVolumeTexture.cpp
 // FUNCTION: 0x008694D0
-Graphics::TextureVolume* D3DDriver::D3DGraphicsDriver::CreateVolumeTexture(unsigned int width, unsigned int height, unsigned int depth, unsigned int levels, unsigned int usage, int format)
+Graphics::TextureVolume* D3DDriver::D3DGraphicsDriver::CreateVolumeTexture(
+    unsigned int width, unsigned int height, unsigned int depth, unsigned int levels, unsigned int usage, int format)
 {
     IDirect3DVolumeTexture9* d3dTex;
     D3DFORMAT d3dFmt = s_formatToD3D[format];
@@ -759,8 +814,9 @@ Graphics::RenderTarget* D3DDriver::D3DGraphicsDriver::CreateBackBufferRenderTarg
 {
     IDirect3DSurface9* backBuffer;
     IDirect3DSurface9* depth;
-    ((int (__stdcall*)(void*, unsigned int, int, int, IDirect3DSurface9**))(*(void***)device)[0x48 / 4])(device, 0, index, 0, &backBuffer);
-    int hr = ((int (__stdcall*)(void*, IDirect3DSurface9**))(*(void***)device)[0xa0 / 4])(device, &depth);
+    ((int(__stdcall*)(void*, unsigned int, int, int, IDirect3DSurface9**))(*(void***)device)[0x48 / 4])(
+        device, 0, index, 0, &backBuffer);
+    int hr = ((int(__stdcall*)(void*, IDirect3DSurface9**))(*(void***)device)[0xa0 / 4])(device, &depth);
     if (hr == (int)0x88760866)
         depth = 0;
     return (Graphics::RenderTarget*)new D3DRenderTarget(backBuffer, depth, 1, this, 1, index);
@@ -768,9 +824,11 @@ Graphics::RenderTarget* D3DDriver::D3DGraphicsDriver::CreateBackBufferRenderTarg
 
 // From src/Rendering/0x00869840_D3DDriver_D3DGraphicsDriver_StretchRect.cpp
 // FUNCTION: 0x00869840
-void D3DDriver::D3DGraphicsDriver::StretchRect(void* src, void* dst, const tagRECT* srcRect, const tagRECT* dstRect, int filter)
+void D3DDriver::D3DGraphicsDriver::StretchRect(
+    void* src, void* dst, const tagRECT* srcRect, const tagRECT* dstRect, int filter)
 {
-    device->StretchRect(((D3DRenderTarget*)src)->vf1C(), srcRect, ((D3DRenderTarget*)dst)->vf1C(), dstRect, (D3DTEXTUREFILTERTYPE)samplerStateValueTable[filter]);
+    device->StretchRect(((D3DRenderTarget*)src)->vf1C(), srcRect, ((D3DRenderTarget*)dst)->vf1C(), dstRect,
+        (D3DTEXTUREFILTERTYPE)samplerStateValueTable[filter]);
 }
 
 // From src/Rendering/0x00869890_D3DDriver_D3DGraphicsDriver_SetTexture.cpp
@@ -791,7 +849,7 @@ void D3DDriver::D3DGraphicsDriver::UpdateTexture(void* src_, void* dst_)
     D3DTextureObject* src = (D3DTextureObject*)src_;
     D3DTextureObject* dst = (D3DTextureObject*)dst_;
     void** vt = *(void***)device;
-    ((void (__stdcall*)(void*, void*, void*))vt[0x7c / 4])(device, src->sub.GetNative(), dst->sub.GetNative());
+    ((void(__stdcall*)(void*, void*, void*))vt[0x7c / 4])(device, src->sub.GetNative(), dst->sub.GetNative());
 }
 
 // From src/Rendering/0x00869900_D3DDriver_D3DGraphicsDriver_CopyBackBufferToSurface.cpp
@@ -800,10 +858,12 @@ void D3DDriver::D3DGraphicsDriver::CopyBackBufferToSurface(void* target, int ind
 {
     void* surface = target;
     if (surface) {
-        ((int (__stdcall*)(void*, unsigned int, int, unsigned int, void**))(*(void***)device)[0x48 / 4])(device, 0, index, 0, &target);
-        void* dst = ((void* (__thiscall*)(void*))(*(void***)surface)[0x1c / 4])(surface);
-        ((int (__stdcall*)(void*, void*, void*, void*, void*, unsigned int))(*(void***)device)[0x88 / 4])(device, target, 0, dst, 0, 0);
-        ((int (__stdcall*)(void*))(*(void***)target)[8 / 4])(target);
+        ((int(__stdcall*)(void*, unsigned int, int, unsigned int, void**))(*(void***)device)[0x48 / 4])(
+            device, 0, index, 0, &target);
+        void* dst = ((void*(__thiscall*)(void*))(*(void***)surface)[0x1c / 4])(surface);
+        ((int(__stdcall*)(void*, void*, void*, void*, void*, unsigned int))(*(void***)device)[0x88 / 4])(
+            device, target, 0, dst, 0, 0);
+        ((int(__stdcall*)(void*))(*(void***)target)[8 / 4])(target);
     }
 }
 
@@ -902,7 +962,7 @@ void D3DDriver::D3DGraphicsDriver::ApplyWindowStyle()
     } else {
         SetWindowLongW(hwnd, -0x10, 0x90080000);
     }
-    bool ok = ((bool (__thiscall*)(void*))((*(void***)g_graphics)[0xf8 / 4]))(g_graphics);
+    bool ok = ((bool(__thiscall*)(void*))((*(void***)g_graphics)[0xf8 / 4]))(g_graphics);
     if (ok) {
         ShowWindow(hwnd, 5);
     }
@@ -917,7 +977,7 @@ void D3DDriver::D3DGraphicsDriver::SetGammaRamp(const int* red, const int* green
         memcpy(ramp.red, red, 512);
         memcpy(ramp.green, green, 512);
         memcpy(ramp.blue, blue, 512);
-        ((int (__stdcall*)(void*, unsigned int, unsigned int, void*))(*(void***)device)[0x54 / 4])(device, 0, 0, &ramp);
+        ((int(__stdcall*)(void*, unsigned int, unsigned int, void*))(*(void***)device)[0x54 / 4])(device, 0, 0, &ramp);
     }
 }
 
@@ -949,7 +1009,8 @@ void D3DDriver::D3DGraphicsDriver::FlushUmbraLines()
 
 // From src/Rendering/0x00869F30_D3DDriver_D3DGraphicsDriver_CreateSwapChain.cpp
 // FUNCTION: 0x00869F30
-Graphics::SwapChain* D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND__* hwnd, int p2, int p3, bool p4, int p5, bool p6)
+Graphics::SwapChain* D3DDriver::D3DGraphicsDriver::CreateSwapChain(
+    HWND__* hwnd, int p2, int p3, bool p4, int p5, bool p6)
 {
     D3DSURFACE_DESC desc;
     D3DPRESENT_PARAMETERS pp;
@@ -978,7 +1039,8 @@ Graphics::SwapChain* D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND__* hwnd,
     if ((char)(int)p4 != 0) {
         pp.EnableAutoDepthStencil = 1;
         pp.AutoDepthStencilFormat = D3DFMT_D24S8;
-        device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8, (D3DMULTISAMPLE_TYPE)desc.MultiSampleType, desc.MultiSampleQuality, TRUE, &depth, 0);
+        device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8, (D3DMULTISAMPLE_TYPE)desc.MultiSampleType,
+            desc.MultiSampleQuality, TRUE, &depth, 0);
     }
     device->CreateAdditionalSwapChain((D3DPRESENT_PARAMETERS*)&pp, &swap);
     return (Graphics::SwapChain*)new D3DDriver::D3DSwapChain(swap, this, hwnd, depth, p6);
@@ -991,8 +1053,8 @@ Graphics::SwapChain* D3DDriver::D3DGraphicsDriver::CreateDefaultSwapChain(bool p
     if (device != 0) {
         IDirect3DSwapChain9* sc = 0;
         IDirect3DSurface9* ds;
-        ((int (__stdcall*)(void*, unsigned int, IDirect3DSwapChain9**))(*(void***)device)[0x38 / 4])(device, 0, &sc);
-        ((int (__stdcall*)(void*, IDirect3DSurface9**))(*(void***)device)[0xa0 / 4])(device, &ds);
+        ((int(__stdcall*)(void*, unsigned int, IDirect3DSwapChain9**))(*(void***)device)[0x38 / 4])(device, 0, &sc);
+        ((int(__stdcall*)(void*, IDirect3DSurface9**))(*(void***)device)[0xa0 / 4])(device, &ds);
         return (Graphics::SwapChain*)new D3DSwapChain(sc, this, 0, ds, p);
     }
     return 0;
@@ -1000,7 +1062,8 @@ Graphics::SwapChain* D3DDriver::D3DGraphicsDriver::CreateDefaultSwapChain(bool p
 
 // From src/Rendering/0x0086A3F0_D3DDriver_D3DGraphicsDriver_CreateIndexStream.cpp
 // FUNCTION: 0x0086A3F0
-Graphics::IndexRenderStream* D3DDriver::D3DGraphicsDriver::CreateIndexStream(const void* initial, unsigned int size, unsigned int flags, unsigned int fmtIndex)
+Graphics::IndexRenderStream* D3DDriver::D3DGraphicsDriver::CreateIndexStream(
+    const void* initial, unsigned int size, unsigned int flags, unsigned int fmtIndex)
 {
     static const unsigned int s_indexFormatToD3D[2] = { 0x65, 0x66 };
     D3DFORMAT fmt = (D3DFORMAT)s_indexFormatToD3D[fmtIndex];
@@ -1035,7 +1098,7 @@ void D3DDriver::D3DGraphicsDriver::RestoreResetables()
     if (layout.device != 0) {
         unsigned int count = layout.resetables.size();
         for (unsigned int i = 0; i < count; ++i) {
-            typedef void (__thiscall *ResetWithDevice)(D3DResetable*, IDirect3DDevice9*);
+            typedef void(__thiscall * ResetWithDevice)(D3DResetable*, IDirect3DDevice9*);
             D3DResetable* resource = layout.resetables[i];
             (*reinterpret_cast<ResetWithDevice**>(resource))[2](resource, layout.device);
         }
@@ -1090,28 +1153,43 @@ float D3DDriver::D3DGraphicsDriver::GetAspectCorrection()
 // FUNCTION: 0x0086B560
 void D3DDriver::D3DGraphicsDriver::QueryTextureFilterSupport()
 {
- if (device) {
- D3DCAPS9 caps;
- (*(IDirect3DDevice9* volatile*)&device)->GetDeviceCaps(&caps);
- unsigned int f = caps.TextureFilterCaps;
- if (!(f & 0x2000000)) unsupportedFilterFlags |= 2;
- if (!(f & 0x4000000)) unsupportedFilterFlags |= 4;
- unsigned int b10 = 0x10, b20 = 0x20;
- if (!(f & 0x200)) unsupportedFilterFlags |= b10;
- if (!(f & 0x400)) unsupportedFilterFlags |= b20;
- if (!(f & 0x20000)) unsupportedFilterFlags |= 0x80;
- unsupportedFilterFlags |= 0x100;
- unsupportedFilterFlags2 |= 8;
- unsupportedFilterFlags2 |= b10;
- unsupportedFilterFlags2 |= b20;
- }
+    if (device) {
+        D3DCAPS9 caps;
+        (*(IDirect3DDevice9* volatile*)&device)->GetDeviceCaps(&caps);
+        unsigned int f = caps.TextureFilterCaps;
+        if (!(f & 0x2000000))
+            unsupportedFilterFlags |= 2;
+        if (!(f & 0x4000000))
+            unsupportedFilterFlags |= 4;
+        unsigned int b10 = 0x10, b20 = 0x20;
+        if (!(f & 0x200))
+            unsupportedFilterFlags |= b10;
+        if (!(f & 0x400))
+            unsupportedFilterFlags |= b20;
+        if (!(f & 0x20000))
+            unsupportedFilterFlags |= 0x80;
+        unsupportedFilterFlags |= 0x100;
+        unsupportedFilterFlags2 |= 8;
+        unsupportedFilterFlags2 |= b10;
+        unsupportedFilterFlags2 |= b20;
+    }
 }
 
 // From src/Rendering/0x0086BA80_D3DDriver_D3DGraphicsDriver_D3DGraphicsDriver.cpp
 // FUNCTION: 0x0086BA80
-D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(unsigned int* params, bool windowed, D3DDriver::D3DGraphicsDriverManager* mgr, HWND hwnd)
-    : maxAnisotropy(1), windowed(windowed), manager(mgr), hwnd(hwnd), resetFailed(false), windowStyle(0),
-      resetables(), resetablesMutex(true, 0), unsupportedFilterFlags(0), unsupportedFilterFlags2(0), stateCache()
+D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(
+    unsigned int* params, bool windowed, D3DDriver::D3DGraphicsDriverManager* mgr, HWND hwnd)
+    : maxAnisotropy(1)
+    , windowed(windowed)
+    , manager(mgr)
+    , hwnd(hwnd)
+    , resetFailed(false)
+    , windowStyle(0)
+    , resetables()
+    , resetablesMutex(true, 0)
+    , unsupportedFilterFlags(0)
+    , unsupportedFilterFlags2(0)
+    , stateCache()
 {
     aspectCorrection = 1.0f;
     inScene = false;
@@ -1130,7 +1208,11 @@ D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(unsigned int* params, bool windo
     unk154 = rc2;
     memset(&fullscreenRect, 0, sizeof(fullscreenRect));
     windowStyle = GetWindowLongW(hwnd, -16);
-    RECT bounds; bounds.left = 0; bounds.top = 0; bounds.bottom = params[5]; bounds.right = params[4];
+    RECT bounds;
+    bounds.left = 0;
+    bounds.top = 0;
+    bounds.bottom = params[5];
+    bounds.right = params[4];
     fullscreenRect = bounds;
     capsDriver = new D3DGraphicsCapabilitiesDriver(this);
     ClearStateValueTables();
@@ -1157,8 +1239,7 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
 {
     float local_e4 = 1.0f;
     bool bVar6;
-    if (g_ClientOptions == 0 ||
-        ((Stub*)&g_ClientOptions->pad0[0x520 / 4])->GetByte_0xC() == 0) {
+    if (g_ClientOptions == 0 || ((Stub*)&g_ClientOptions->pad0[0x520 / 4])->GetByte_0xC() == 0) {
         bVar6 = false;
     } else {
         bVar6 = true;
@@ -1169,8 +1250,7 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
         local_e0.dmSize = 0xdc;
         local_e0.dmDriverExtra = 0;
         BOOL BVar8 = EnumDisplaySettingsW(NULL, (DWORD)-2, &local_e0);
-        if (BVar8 != 0 && (local_e0.dmFields & 0x80000) != 0 &&
-            (local_e0.dmFields & 0x100000) != 0) {
+        if (BVar8 != 0 && (local_e0.dmFields & 0x80000) != 0 && (local_e0.dmFields & 0x100000) != 0) {
             unsigned w = *(unsigned*)((char*)parameterCopy + 0x10);
             unsigned h = *(unsigned*)((char*)parameterCopy + 0x14);
             if ((local_e0.dmFields & 0x80) != 0) {
@@ -1185,5 +1265,8 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
     }
     float d = 1.0f - local_e4;
     d = (float)fabs(d);
-    if (d > 0.05f) aspectCorrection = local_e4; else aspectCorrection = 1.0f;
+    if (d > 0.05f)
+        aspectCorrection = local_e4;
+    else
+        aspectCorrection = 1.0f;
 }

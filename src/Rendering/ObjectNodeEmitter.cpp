@@ -13,18 +13,26 @@
 
 typedef StringMap<Math::VectorUA4f, ECBase::ECString> UserParamMap;
 
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 struct __declspec(align(16)) Vector3 {
     float x, y, z, w;
-    Vector3() : x(0), y(0), z(0) {}
-    static __forceinline Vector3& Zero() {
+    Vector3()
+        : x(0)
+        , y(0)
+        , z(0)
+    {
+    }
+    static __forceinline Vector3& Zero()
+    {
         static Vector3 s_vector;
         return s_vector;
     }
 };
 }
 
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 __forceinline bool IsExpired(const Splat& splat)
 {
     if (splat.age < 0.0f)
@@ -34,9 +42,9 @@ __forceinline bool IsExpired(const Splat& splat)
 }
 
 // Preserve the executable's out-of-line library calls.
-template<> std::basic_string<wchar_t>::~basic_string();
-inline Math::Sphere::~Sphere() {}
-inline Math::CollisionObject::~CollisionObject() {}
+template <> std::basic_string<wchar_t>::~basic_string();
+inline Math::Sphere::~Sphere() { }
+inline Math::CollisionObject::~CollisionObject() { }
 
 // From src/Rendering/0x0053DAD0_GraphicsStructures_ObjectNodeEmitter_GetExportValue.cpp
 // FUNCTION: 0x0053DAD0
@@ -136,7 +144,7 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(void* conte
     ctx[9] = 4;
     ObjectNode::CollectResourceFootprint(context);
     if (emitterBlueprint) {
-        typedef void (__thiscall *CollectFootprint)(ObjectNodeEmitterBlueprint*, void*);
+        typedef void(__thiscall * CollectFootprint)(ObjectNodeEmitterBlueprint*, void*);
         CollectFootprint* methods = *reinterpret_cast<CollectFootprint**>(emitterBlueprint);
         methods[11](emitterBlueprint, context);
     }
@@ -145,7 +153,8 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(void* conte
 
 // From src/Rendering/0x0053EBC0_GraphicsStructures_ObjectNodeEmitter_BuildUpdateContext.cpp
 // FUNCTION: 0x0053EBC0
-void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(void* outContext, const float* v0, const float* v1, const float* v2, const float* v3)
+void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(
+    void* outContext, const float* v0, const float* v1, const float* v2, const float* v3)
 {
     float* o = (float*)outContext;
     *(__m128*)(o + 4) = *(const __m128*)v1;
@@ -176,7 +185,8 @@ void GraphicsStructures::ObjectNodeEmitter::SubmitSplats(void* drawContext)
     SplatObject* splats = splatObject;
     if (splats != 0 && splats->arr.size != 0) {
         // +0 is the MaterialObjectManager::CreateInstance result (SplatObject::SplatObject 0x00541C49)
-        static_cast<Graphics::MaterialObjectInstance*>(splats->materialInstance)->Render(splats->unk4, drawContext, (void*)1);
+        static_cast<Graphics::MaterialObjectInstance*>(splats->materialInstance)
+            ->Render(splats->unk4, drawContext, (void*)1);
     }
 }
 
@@ -314,7 +324,8 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
         size = deps->size();
         found = false;
         do {
-            if (i >= size) break;
+            if (i >= size)
+                break;
             Dependency* dep = (*deps)[i];
             if (dep && dep->IsObjectAttachment() && dep->targetNode) {
                 parent = dep->targetNode;
@@ -352,7 +363,8 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
         const ObjectNodeEmitterBlueprint* blueprint = emitterBlueprint;
         if (blueprint->splat.flip.flag0) {
             holdLastFrame = blueprint->splat.flip.flag8;
-            unsigned int numFrames = (unsigned int)blueprint->splat.flip.flag2 * (unsigned int)blueprint->splat.flip.flag1;
+            unsigned int numFrames
+                = (unsigned int)blueprint->splat.flip.flag2 * (unsigned int)blueprint->splat.flip.flag1;
             float frames = (float)numFrames;
             delta = blueprint->splat.flip.unk4 * dt / frames;
             lastFrame = frames / (float)(numFrames + 1);

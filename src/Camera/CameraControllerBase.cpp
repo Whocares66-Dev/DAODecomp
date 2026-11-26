@@ -9,12 +9,14 @@
 
 class Input;
 
-class TutorialControl {
+class TutorialControl
+{
 public:
     void SendEvent(int eventId, void* scriptEvent);
 };
 
-class GameObject {
+class GameObject
+{
 public:
     virtual void vf0();
     virtual void vf4();
@@ -25,7 +27,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-namespace Angle {
+namespace Angle
+{
 float Wrap(float angle, float lo, float hi);
 }
 
@@ -34,7 +37,6 @@ extern double DAT_00B10808;
 extern float DAT_00AF2670;
 
 extern double DAT_00AF14C0;
-
 
 // From src/Camera/0x007EDB60_CameraControllerBase_AddWheelZoomIn.cpp
 
@@ -108,9 +110,8 @@ void CameraControllerBase::OnZoomChanged(float param_1)
     }
     zoomSetting = fVar1;
     field_0x28 = 0.0f;
-    if (((zoomMost == fVar1) || (param_1 > 0.0f)) &&
-        (pCVar2 = g_clientExoApp->GetModule(), pCVar2 != 0) &&
-        (pCVar2 = g_clientExoApp->GetModule(), pCVar2->field_0x498 != 0)) {
+    if (((zoomMost == fVar1) || (param_1 > 0.0f)) && (pCVar2 = g_clientExoApp->GetModule(), pCVar2 != 0)
+        && (pCVar2 = g_clientExoApp->GetModule(), pCVar2->field_0x498 != 0)) {
         pCVar2 = g_clientExoApp->GetModule();
         pCVar2->field_0x498->SendEvent(0x429, 0);
     }
@@ -128,7 +129,7 @@ float CameraControllerBase::GetNormalizedZoom()
 // FUNCTION: 0x007EE810
 void* CameraControllerBase::FindCreature(unsigned int id)
 {
-    GameObject* obj = (GameObject *)(g_clientExoApp->GetGameObjectById(id));
+    GameObject* obj = (GameObject*)(g_clientExoApp->GetGameObjectById(id));
     if (obj != 0) {
         return obj->GetHandle();
     }
@@ -141,7 +142,8 @@ void CameraControllerBase::TurnBehind(unsigned int id)
 {
     void* c = FindCreature(id);
     if (c != 0) {
-        float yaw = Angle::Wrap((float)(Vector3::ToAngle(*(Vector3*)((char*)c + 0x130)) + DAT_00B10808), 0.0f, DAT_00AF2670);
+        float yaw
+            = Angle::Wrap((float)(Vector3::ToAngle(*(Vector3*)((char*)c + 0x130)) + DAT_00B10808), 0.0f, DAT_00AF2670);
         rig->SetYaw((float)(yaw * DAT_00AF14C0));
     }
 }
@@ -162,8 +164,7 @@ void CameraControllerBase::ResetBehind()
 
 // From src/Camera/0x007EEA40_CameraControllerBase_CameraControllerBase.cpp
 // FUNCTION: 0x007EEA40
-CameraControllerBase::~CameraControllerBase() {
-}
+CameraControllerBase::~CameraControllerBase() { }
 
 // From src/Camera/0x007EE750_CameraControllerBase_GetZoomRange.cpp
 // FUNCTION: 0x007EE750

@@ -1,17 +1,17 @@
 #include <CCPlaceable.h>
 #include <ItemLocation.h>
 #include "CCPlaceable.h"
-#include "PlaceableStateTable.h"  // verified class header (tools/adopt.py)
-#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "PlaceableStateTable.h" // verified class header (tools/adopt.py)
+#include "CRules.h" // verified class header (tools/adopt.py)
 #include "SoundManager.h"
-#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
+#include "Pathfinding/World.h" // verified class header (tools/adopt.py)
 #include "CClientExoApp.h"
 #include <MessageRegistry.h>
 #include <LocString.h>
-#include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
+#include "DisplayFloatyMessage.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
-#include "ResRef.h"  // verified class header (tools/adopt.py)
-#include "CExoGFF.h"  // verified class header (tools/adopt.py)
+#include "ResRef.h" // verified class header (tools/adopt.py)
+#include "CExoGFF.h" // verified class header (tools/adopt.py)
 #include "ScriptVariableTable.h"
 #include <windows.h>
 #include "MessageRegistry.h"
@@ -31,14 +31,17 @@ class CCPlaceable;
 
 // keeps its own CCPlaceable: C2352 'CCObject::CanGlow' : illegal call of non-static member function
 
-namespace GUI {
-class GUIFloatyLayer {
+namespace GUI
+{
+class GUIFloatyLayer
+{
 public:
     int AddMessageFloaty(void* object, void* text, int style, unsigned int colour, float duration);
 };
 }
 
-namespace FloatyLayer {
+namespace FloatyLayer
+{
 GUI::GUIFloatyLayer* Get();
 }
 
@@ -47,14 +50,16 @@ struct TagRec {
     int field14;
 };
 
-
 // keeps its own CCPlaceable: C2065 'unk1CC' : undeclared identifier
 
 // Keep the conversion temporary and its member address distinct: VC8 then
 // preserves both string stack slots and the address calculation for assignment.
 struct TemplateText {
     ECBase::ECString value;
-    __forceinline TemplateText(const char* text) : value(text) {}
+    __forceinline TemplateText(const char* text)
+        : value(text)
+    {
+    }
     __forceinline operator const ECBase::ECString&() const { return value; }
 };
 
@@ -65,20 +70,25 @@ static __forceinline bool IsSetAndNotNone(ECBase::ECString& s)
 
 // This header declares a minimal receiver; retain the local complete layout.
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
-class CCObjectBase {
+class CCObjectBase
+{
 public:
     virtual void vf00();
 };
-class ItemPossessorBase {
+class ItemPossessorBase
+{
 public:
     virtual void vf00();
 };
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, DisplayFloatyMessage, &CCPlaceable::HandleMessage_DisplayFloatyMessage> DisplayFloatyHandler;
+typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, DisplayFloatyMessage,
+    &CCPlaceable::HandleMessage_DisplayFloatyMessage>
+    DisplayFloatyHandler;
 
-class AIMaster {
+class AIMaster
+{
 public:
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
 };
@@ -86,9 +96,8 @@ public:
 class CCArea;
 class PlaceableStateTable;
 
-
-
-class CCArea {
+class CCArea
+{
 public:
     void VisitCreatures_NoOp();
     char pad0[0x608];
@@ -98,13 +107,18 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern unsigned int g_inventoryFlags;
 struct InventoryFlagRestore {
- unsigned int saved;
- InventoryFlagRestore(unsigned int bits) : saved(g_inventoryFlags) { g_inventoryFlags |= bits; }
- ~InventoryFlagRestore() { g_inventoryFlags = saved; }
+    unsigned int saved;
+    InventoryFlagRestore(unsigned int bits)
+        : saved(g_inventoryFlags)
+    {
+        g_inventoryFlags |= bits;
+    }
+    ~InventoryFlagRestore() { g_inventoryFlags = saved; }
 };
 // The exe calls the displaced list's empty out of line (0x0086BEE0).
-namespace std {
-template<> bool vector<void*>::empty() const;
+namespace std
+{
+template <> bool vector<void*>::empty() const;
 }
 
 // From src/Game/0x0067A670_CCPlaceable_BlocksSight.cpp
@@ -191,7 +205,8 @@ short CCPlaceable::GetAction(unsigned int param_1)
 
 // From src/Game/0x0074CA70_CCPlaceable_IsRoomInView.cpp
 // FUNCTION: 0x0074CA70
-bool CCPlaceable::IsRoomInView() {
+bool CCPlaceable::IsRoomInView()
+{
     return roomSeenState == 1 ? true : false;
 }
 
@@ -238,7 +253,8 @@ void CCPlaceable::StampTrapPatch()
         if (piVar1 != 0) {
             int* patch = (int*)*piVar1;
             if (patch != 0) {
-                g_clientExoApp->pathfindingWorld->StampPlaceablePatch((int)CGameObject_data.Get(), areaId, &position, &orientation, patch, 0);
+                g_clientExoApp->pathfindingWorld->StampPlaceablePatch(
+                    (int)CGameObject_data.Get(), areaId, &position, &orientation, patch, 0);
             }
         }
     }
@@ -255,7 +271,8 @@ void CCPlaceable::UnstampTrapPatch()
         if (piVar1 != 0) {
             void* patch = (void*)*piVar1;
             if (patch != 0) {
-                g_clientExoApp->pathfindingWorld->StampPlaceablePatch(CGameObject_data.Get(), areaId, &position, &orientation, patch, 1);
+                g_clientExoApp->pathfindingWorld->StampPlaceablePatch(
+                    CGameObject_data.Get(), areaId, &position, &orientation, patch, 1);
             }
         }
     }
@@ -263,7 +280,8 @@ void CCPlaceable::UnstampTrapPatch()
 
 // From src/Game/0x0074E8D0_CCPlaceable_HandleMessage_InventoryClosedMessage.cpp
 // FUNCTION: 0x0074E8D0
-bool CCPlaceable::HandleMessage_InventoryClosedMessage(const ::InventoryClosedMessage&) {
+bool CCPlaceable::HandleMessage_InventoryClosedMessage(const ::InventoryClosedMessage&)
+{
     HandleEmptiedContainer();
     return true;
 }
@@ -362,7 +380,8 @@ void CCPlaceable::SetMaxHealth(int value)
 
 // From src/Game/0x00750F80_CCPlaceable_GetHeight.cpp
 // FUNCTION: 0x00750F80
-float CCPlaceable::GetHeight(bool unused) {
+float CCPlaceable::GetHeight(bool unused)
+{
     return height;
 }
 
@@ -385,7 +404,8 @@ void CCPlaceable::OnModelReadyCallback(unsigned int objectId, int failed)
 
 // From src/Game/0x0074BCF0_CCPlaceable_CanGlow.cpp
 // FUNCTION: 0x0074BCF0
-bool CCPlaceable::CanGlow() {
+bool CCPlaceable::CanGlow()
+{
     return CCObject::CanGlow() ? true : false;
 }
 
@@ -403,8 +423,7 @@ bool CCPlaceable::HandleMessage_DisplayFloatyMessage(const ::DisplayFloatyMessag
 int CCPlaceable::LoadTemplate(ResRef* resref, bool flag, void* tag)
 {
     CExoGFF* gff = new CExoGFF(resref, 0x7fc);
-    if (gff->unk5C == 0)
-    {
+    if (gff->unk5C == 0) {
         delete gff;
         {
             ECBase::ECString s;
@@ -418,8 +437,7 @@ int CCPlaceable::LoadTemplate(ResRef* resref, bool flag, void* tag)
     wsA = TemplateText(text);
     this->ReadFields(gff, &root, flag ? 9u : 1u);
     delete gff;
-    if (tag != 0 && ((TagRec*)tag)->field14 != 0)
-    {
+    if (tag != 0 && ((TagRec*)tag)->field14 != 0) {
         this->SetTag(tag);
     }
     return 1;
@@ -437,7 +455,7 @@ bool CCPlaceable::HasLosMask()
             key[0] = 0;
             key[1] = 0xc;
             {
-                ECBase::ECString s = sb->ForScript_GetLocalString((const ScriptVariableKey *)key);
+                ECBase::ECString s = sb->ForScript_GetLocalString((const ScriptVariableKey*)key);
                 r = IsSetAndNotNone(s);
             }
             if (r)
@@ -468,7 +486,9 @@ void CCPlaceable::RegisterHandler_DisplayFloatyMessage()
         }
         DisplayFloatyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)CCPlaceable::StaticClassInfo(), (unsigned int*)&DisplayFloatyMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)CCPlaceable::StaticClassInfo(), (unsigned int*)&DisplayFloatyMessage::s_classInfo,
+            (unsigned int)h);
 }
 
 // From src/Game/0x0074F900_CCPlaceable_RaiseTrapTriggeredEvent.cpp
@@ -481,8 +501,9 @@ void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void* position)
         ev->type = 0x10;
         ev->creator = CGameObject_data.Get();
         ev->SetObject(0, objectId);
-        ev->SetVector(0, (Math::Vector4f *)position);
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10, (int)ev);
+        ev->SetVector(0, (Math::Vector4f*)position);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(
+            0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10, (int)ev);
     }
 }
 
@@ -536,24 +557,27 @@ void CCPlaceable::ForScript_SetPlaceableState(int param_1, int param_2)
 
 // From src/Game/0x0074FCC0_CCPlaceable_HandleMessage_AcquireItemMessage.cpp
 // FUNCTION: 0x0074FCC0
-bool CCPlaceable::HandleMessage_AcquireItemMessage(const AcquireItemMessage& msg) {
- CCItem* item = g_clientExoApp->GetItemById(msg.field_0x4);
- if (item) {
-  ItemLocation* holder = item->location;
-  InventoryFlagRestore restore(0x400);
-  ItemMove result = MoveItemIn(item);
-  if (!result.success && !reinterpret_cast<std::vector<void*>&>(result.displaced).empty()) result.MoveItemsTo(holder);
-  return true;
- }
- return false;
+bool CCPlaceable::HandleMessage_AcquireItemMessage(const AcquireItemMessage& msg)
+{
+    CCItem* item = g_clientExoApp->GetItemById(msg.field_0x4);
+    if (item) {
+        ItemLocation* holder = item->location;
+        InventoryFlagRestore restore(0x400);
+        ItemMove result = MoveItemIn(item);
+        if (!result.success && !reinterpret_cast<std::vector<void*>&>(result.displaced).empty())
+            result.MoveItemsTo(holder);
+        return true;
+    }
+    return false;
 }
 
 // From src/Game/0x0074EA10_CCPlaceable_RegisterHandler_InventoryClosedMessage.cpp
 // The callback catalog doesn't describe CCPlaceable's multiple inheritance.
 
-
-namespace Messages {
-class MessageRegistry {
+namespace Messages
+{
+class MessageRegistry
+{
 public:
     void Register(void* staticInfo, void* classInfo, void* handler);
 };
@@ -561,8 +585,9 @@ public:
 extern unsigned int DAT_00C1D264; // GameMessage type guard
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, InventoryClosedMessage,
-    &CCPlaceable::HandleMessage_InventoryClosedMessage> Handler;
-template<> inline Handler::MemberFunctionMessageHandler()
+    &CCPlaceable::HandleMessage_InventoryClosedMessage>
+    Handler;
+template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (CCPlaceable::*Callback)(const InventoryClosedMessage&);
     *reinterpret_cast<Callback*>(&handlerFn) = &CCPlaceable::HandleMessage_InventoryClosedMessage;

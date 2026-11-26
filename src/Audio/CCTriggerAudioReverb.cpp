@@ -1,5 +1,5 @@
 #include "CCTriggerAudioReverb.h"
-#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#include "Gff4/RootedFile.h" // verified class header (tools/adopt.py)
 #include <string>
 #include <vector>
 #include "CCObject.h"
@@ -9,37 +9,46 @@
 #include "EffectsHolder.h"
 #include <list>
 
-namespace std {
-template<> basic_string<wchar_t>::~basic_string();
+namespace std
+{
+template <> basic_string<wchar_t>::~basic_string();
 }
-class Attr38 {
+class Attr38
+{
 public:
     virtual ~Attr38();
     int pad[0xD];
 };
-namespace Core {
-template<class T>
-struct ListBase {
+namespace Core
+{
+template <class T> struct ListBase {
     void ListRemoveValue(const T* value);
 };
 }
-class SEffectsHolderBase {
+class SEffectsHolderBase
+{
 public:
     virtual ~SEffectsHolderBase();
     int pad[0x3D0 / 4 - 1];
 };
 
 // These headers carry independent, incompatible legacy support declarations.
-namespace EffectDeclarations {
-namespace Gff4 { using ::Gff4::TypeWord; }
+namespace EffectDeclarations
+{
+namespace Gff4
+{
+    using ::Gff4::TypeWord;
 }
-template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
+}
+template <> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
 
 // the exe calls this out of line
-namespace std {
-template<> void list<unsigned int>::push_back(const unsigned int& value);
+namespace std
+{
+template <> void list<unsigned int>::push_back(const unsigned int& value);
 }
-class SoundManager {
+class SoundManager
+{
 public:
     static void* Get();
     void SetReverbPreset(void* nameWString, float unused, float time);
@@ -74,7 +83,10 @@ CCTriggerAudioReverb::~CCTriggerAudioReverb()
 
 // From src/Audio/0x0079B340_CCTriggerAudioReverb_CCTriggerAudioReverb.cpp
 // FUNCTION: 0x0079B340
-CCTriggerAudioReverb::CCTriggerAudioReverb() { priority = 0; }
+CCTriggerAudioReverb::CCTriggerAudioReverb()
+{
+    priority = 0;
+}
 
 // From src/Audio/0x0079B3D0_CCTriggerAudioReverb_OnEnter.cpp
 // FUNCTION: 0x0079B3D0

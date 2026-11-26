@@ -4,9 +4,9 @@
 #include "CGameObject.h"
 #include "AnimBase.h"
 #include "ItemMove.h"
-#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CRules.h" // verified class header (tools/adopt.py)
 #include <windows.h>
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include <AttachRuneToItemMessage.h>
 #include <CCItem.h>
 #include <ItemMove.h>
@@ -16,12 +16,13 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
 extern CRules* g_rules;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class SmartAttributeInt {
+class SmartAttributeInt
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -49,7 +50,10 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-static __forceinline void GetWearer(unsigned int id, CCCreature*& out) { out = g_clientExoApp->GetCreatureById(id); }
+static __forceinline void GetWearer(unsigned int id, CCCreature*& out)
+{
+    out = g_clientExoApp->GetCreatureById(id);
+}
 
 // From src/Game/0x006A4440_CCItem_IsDroppableByte.cpp
 // FUNCTION: 0x006A4440
@@ -154,8 +158,7 @@ int CCItem::GetSoundVariation()
 int CCItem::GetPiercingType()
 {
     int result = 0;
-    if (g_rules != 0)
-    {
+    if (g_rules != 0) {
         g_rules->GetInt(6, baseItemRow, 0x97f088c1, &result);
     }
     return result;
@@ -221,8 +224,10 @@ bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage* msg)
 }
 
 // From src/Game/0x00753FA0_CCItem_RegisterHandler_RepairItemMessage.cpp
-namespace Registration {
-class CCItem : public ::CCItem {
+namespace Registration
+{
+class CCItem : public ::CCItem
+{
 public:
     static void* StaticClassInfo();
     bool HandleMessage_RepairItemMessage(const RepairItemMessage& msg);
@@ -230,11 +235,9 @@ public:
 };
 }
 
+typedef Messages::Private::MemberFunctionMessageHandler<CCItem, RepairItemMessage, &CCItem::HandleMessage> Handler;
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCItem,
-    RepairItemMessage, &CCItem::HandleMessage> Handler;
-
-template<> inline Handler::MemberFunctionMessageHandler()
+template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (Registration::CCItem::*Callback)(const RepairItemMessage&);
     *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCItem::HandleMessage_RepairItemMessage;
@@ -252,5 +255,6 @@ void Registration::CCItem::RegisterHandler_RepairItemMessage()
         }
         RepairItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RepairItemMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RepairItemMessage::s_classInfo, (unsigned int)h);
 }

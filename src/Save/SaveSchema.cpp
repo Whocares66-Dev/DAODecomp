@@ -1,41 +1,47 @@
 #include "Gff4/Template.h"
 #include "Gff4/TypeWord.h"
-#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
-#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
+#include "Gff4/Template.h" // verified class header (tools/adopt.py)
 #include <string.h>
 #include "Gff4/RootedFile.h"
 #include <vector>
 #include "CCCreatureStats.h"
 
-namespace SaveSchema {
+namespace SaveSchema
+{
 void AddObjectEventScriptField(void* builder);
 }
 
-namespace Command {
+namespace Command
+{
 int __cdecl BuildSaveTemplate(void* builder);
 }
 
-namespace CurrentActionQueue {
+namespace CurrentActionQueue
+{
 int __cdecl BuildSaveTemplate(void* builder);
 }
 
-namespace SaveSchema {
+namespace SaveSchema
+{
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template* builder, void* arg);
 }
 
-namespace SaveSchema {
+namespace SaveSchema
+{
 void AddObjectNameField(void* builder);
 }
 
-namespace SaveSchema {
+namespace SaveSchema
+{
 void AddObjectLoopingAnimationField(void* builder);
 }
 
 // Isolate RootedFile's minimal vector declaration from the STL.
 // Supply the vector specialization's inline cleanup.
 
-
-class CCObject {
+class CCObject
+{
 public:
     static void __cdecl SaveSchema_IdTagPosition(void* builder, int arg2);
     static void __cdecl SaveSchema_TemplateResRef(void* builder, int unused);
@@ -49,34 +55,42 @@ public:
     static void __cdecl SaveSchema_InteractionRadius(void* builder, int unused);
 };
 
-class Equipment {
+class Equipment
+{
 public:
     static void __cdecl SaveSchema(void* builder, void* itemListField);
 };
 
-class Inventory {
+class Inventory
+{
 public:
     static void __cdecl SaveSchema(void* schema, void* arg2);
 };
 
-namespace SaveSchema {
+namespace SaveSchema
+{
 void __cdecl AddCreatureCommonFields(void* a, void* b);
 void __cdecl AddObjectEventScriptField(void* builder, void* arg);
 void __cdecl AddCommandListAndActionQueueFields(void* builder, void* arg);
 void __cdecl AddObjectLoopingAnimationField(void* builder, void* arg);
 }
 
-__forceinline void AddFieldValue(Gff4::Template* t, unsigned id, unsigned value) { typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
+__forceinline void AddFieldValue(Gff4::Template* t, unsigned id, unsigned value)
+{
+    typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*WordMethod)(unsigned int, Gff4::TypeWord);
     FieldMethod addField = &Gff4::Template::AddField;
-    (t->*reinterpret_cast<WordMethod>(addField))(id, Gff4::TypeWord(value)); }
+    (t->*reinterpret_cast<WordMethod>(addField))(id, Gff4::TypeWord(value));
+}
 
-class SaveGame {
+class SaveGame
+{
 public:
     static unsigned int __cdecl MakeAppearanceCreatureTemplate(void* writer);
 };
 
-namespace SaveSchema {
+namespace SaveSchema
+{
 void __cdecl AddCreatureCommonFields(void* a, void* b);
 void __cdecl AddCRE1Fields(void* a, void* b);
 }
@@ -84,16 +98,16 @@ void __cdecl AddCRE1Fields(void* a, void* b);
 // Keep the rooted-file header's minimal vector separate from the STL declaration.
 // Restore the inline lifetime operations used by the original caller.
 
-
-namespace SaveSchema {
+namespace SaveSchema
+{
 void __cdecl AddCRE1Fields(void* a, void* b);
 unsigned int __cdecl MakeCRE1Template(void* a);
 }
 
 // Restore the inline cleanup operations omitted from the verified specialization.
 
-
-namespace SaveSchema {
+namespace SaveSchema
+{
 void __cdecl AddCRL1Fields(void* a, void* b);
 unsigned int __cdecl MakeCRL1Template(void* a);
 }
@@ -101,7 +115,8 @@ unsigned int __cdecl MakeCRL1Template(void* a);
 // Isolate RootedFile's minimal vector from the STL declaration.
 // Restore the inline cleanup omitted from the verified specialization.
 
-namespace SaveSchema {
+namespace SaveSchema
+{
 void __cdecl AddCRP1Fields(void*, void*);
 unsigned int __cdecl MakeCRP1Template(void*);
 }
@@ -113,8 +128,8 @@ void SaveSchema::AddObjectEventScriptField(void* builder)
     // This call constructs the type word directly in the outgoing argument slot.
     typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*AddTypeWordMethod)(unsigned int, Gff4::TypeWord);
-    AddTypeWordMethod addField = reinterpret_cast<AddTypeWordMethod>(
-        static_cast<AddFieldMethod>(&Gff4::Template::AddField));
+    AddTypeWordMethod addField
+        = reinterpret_cast<AddTypeWordMethod>(static_cast<AddFieldMethod>(&Gff4::Template::AddField));
     (static_cast<Gff4::Template*>(builder)->*addField)(0x3f5d, Gff4::TypeWord(0xe));
 }
 
@@ -137,8 +152,7 @@ void SaveSchema::AddObjectNameField(void* builder)
 {
     typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*TypeWordMethod)(unsigned int, Gff4::TypeWord);
-    TypeWordMethod addField = reinterpret_cast<TypeWordMethod>(
-        static_cast<FieldMethod>(&Gff4::Template::AddField));
+    TypeWordMethod addField = reinterpret_cast<TypeWordMethod>(static_cast<FieldMethod>(&Gff4::Template::AddField));
     (((Gff4::Template*)builder)->*addField)(0x3f7f, Gff4::TypeWord(0x11));
 }
 
@@ -149,8 +163,8 @@ void SaveSchema::AddObjectLoopingAnimationField(void* builder)
     // Preserve construction in the argument slot, as in the original ABI.
     typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*AddFieldValueMethod)(unsigned int, Gff4::FieldType);
-    AddFieldValueMethod addField = reinterpret_cast<AddFieldValueMethod>(
-        static_cast<AddFieldMethod>(&Gff4::Template::AddField));
+    AddFieldValueMethod addField
+        = reinterpret_cast<AddFieldValueMethod>(static_cast<AddFieldMethod>(&Gff4::Template::AddField));
     (((Gff4::Template*)builder)->*addField)(0x3f80, Gff4::FieldType(4));
 }
 
@@ -206,8 +220,7 @@ void __cdecl SaveSchema::AddCRE1Fields(void* a, void* b)
     // outgoing stack while resolving the call through the verified declaration.
     typedef void (Gff4::Template::*AddFieldWord)(unsigned int, Gff4::TypeWord);
     AddFieldWord addField = reinterpret_cast<AddFieldWord>(
-        static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(
-            &Gff4::Template::AddField));
+        static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(&Gff4::Template::AddField));
     SaveSchema::AddCreatureCommonFields(a, b);
     unsigned int v = CCCreatureStats::SaveSchema(b);
     (((Gff4::Template*)a)->*addField)(0x3f51, Gff4::TypeWord(v | 0x60000000));
@@ -223,7 +236,8 @@ void __cdecl SaveSchema::AddCRE1Fields(void* a, void* b)
 
 // From src/Save/0x006B7F50_SaveSchema_MakeCRE1Template.cpp
 // FUNCTION: 0x006B7F50
-unsigned int __cdecl SaveSchema::MakeCRE1Template(void* a) {
+unsigned int __cdecl SaveSchema::MakeCRE1Template(void* a)
+{
     Gff4::Template t(0x31455243);
     AddCRE1Fields(&t, a);
     return ((Gff4::RootedFile*)a)->AddTemplate(&t);
@@ -231,7 +245,8 @@ unsigned int __cdecl SaveSchema::MakeCRE1Template(void* a) {
 
 // From src/Save/0x006B8020_SaveSchema_MakeCRL1Template.cpp
 // FUNCTION: 0x006B8020
-unsigned int __cdecl SaveSchema::MakeCRL1Template(void* a) {
+unsigned int __cdecl SaveSchema::MakeCRL1Template(void* a)
+{
     Gff4::Template t(0x314c5243);
     SaveSchema::AddCRL1Fields(&t, a);
     return ((Gff4::RootedFile*)a)->AddTemplate(&t);
@@ -239,7 +254,8 @@ unsigned int __cdecl SaveSchema::MakeCRL1Template(void* a) {
 
 // From src/Save/0x006B81C0_SaveSchema_MakeCRP1Template.cpp
 // FUNCTION: 0x006B81C0
-unsigned int __cdecl SaveSchema::MakeCRP1Template(void* file) {
+unsigned int __cdecl SaveSchema::MakeCRP1Template(void* file)
+{
     Gff4::Template t(0x31505243);
     AddCRP1Fields(&t, file);
     return ((Gff4::RootedFile*)file)->AddTemplate(&t);

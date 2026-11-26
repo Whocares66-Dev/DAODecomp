@@ -9,11 +9,11 @@
 #include <LocString.h>
 #include "CScriptEvent.h"
 #include "SmartData/Attribute.h"
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h" // verified class header (tools/adopt.py)
 #include "CGameEffect.h"
 #include "CDataArrays.h"
-#include "ScriptArray.h"  // verified class header (tools/adopt.py)
-#include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
+#include "ScriptArray.h" // verified class header (tools/adopt.py)
+#include "ScriptStackValue.h" // verified class header (tools/adopt.py)
 #include "Stub.h"
 #include "GameModeController.h"
 #include "GUI/GUISystem.h"
@@ -28,23 +28,23 @@
 #include "CProjectileManager.h"
 #include "CProjectile.h"
 #include "CCItem.h"
-#include "GUI/InvokeCallbackMessage.h"  // verified class header (tools/adopt.py)
-#include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
+#include "GUI/InvokeCallbackMessage.h" // verified class header (tools/adopt.py)
+#include "DisplayFloatyMessage.h" // verified class header (tools/adopt.py)
 #include "CCObject.h"
 #include "FloatyLayer.h"
 #include <new>
-#include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
-#include "ShowPartyPickerMessage.h"  // verified class header (tools/adopt.py)
+#include "SetFullScreenGUIMessage.h" // verified class header (tools/adopt.py)
+#include "ShowPartyPickerMessage.h" // verified class header (tools/adopt.py)
 #include "CCModule.h"
-#include "ShowCraftingGUIMessage.h"  // verified class header (tools/adopt.py)
+#include "ShowCraftingGUIMessage.h" // verified class header (tools/adopt.py)
 #include "CCArea.h"
 #include "WorldMap.h"
-#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
+#include "ItemPossessor.h" // verified class header (tools/adopt.py)
 #include "ItemMove.h"
 #include "ItemPossessor.h"
 #include "EclipseGame.h"
-#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
-#include "GUI/GoToJournalPRCTabMessage.h"  // verified class header (tools/adopt.py)
+#include "CScriptLocation.h" // verified class header (tools/adopt.py)
+#include "GUI/GoToJournalPRCTabMessage.h" // verified class header (tools/adopt.py)
 #include "SaveGame.h"
 #include "PartyTactics.h"
 #include "AIMaster.h"
@@ -52,8 +52,8 @@
 #include "CSCommandHandler.h"
 #include "Command.h"
 #include "ScriptVariableTable.h"
-#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
-#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#include "ScriptVariableKey.h" // verified class header (tools/adopt.py)
+#include "CommandPool.h" // verified class header (tools/adopt.py)
 #include "CCCreatureStats.h"
 #include "CCPlayer.h"
 #include "CGameObjectArray.h"
@@ -70,7 +70,8 @@ class CGameEffect;
 
 class CRes;
 
-class CRes {
+class CRes
+{
 public:
     char pad0[0x2a8];
     CScriptEvent* ev2a8;
@@ -80,7 +81,8 @@ public:
     CScriptEvent* ev3c4;
 };
 
-class EngineStructure {
+class EngineStructure
+{
 public:
     virtual void Release(int deleting);
 };
@@ -93,17 +95,19 @@ extern CClientExoApp* g_clientExoApp;
 
 class CCCreature;
 
-typedef int (__thiscall *ItemFn)(void*);
+typedef int(__thiscall* ItemFn)(void*);
 
-template<> void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
+template <> void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
 
-namespace Messages {
+namespace Messages
+{
 bool Send(void* param_1, void* param_2);
 }
 
 bool __cdecl IsObjectNearCameraFocus(CCObject* obj);
 
-namespace Messages {
+namespace Messages
+{
 bool __cdecl Send(void* param_1, void* param_2);
 }
 
@@ -111,38 +115,44 @@ unsigned char __cdecl IsObjectOnScreen(void* object, void* offset, int marginX, 
 
 extern bool DAT_00B59409;
 
-class Journal {
+class Journal
+{
 public:
     void BuildChanterBoard(int);
 };
 
 class TutorialControl;
 
-class TutorialControl {
+class TutorialControl
+{
 public:
     void ForScript_SetTrainingMode(int mode);
 };
 
 class ScopedCraftingMessage;
 
-inline void* operator new(size_t, ScopedCraftingMessage* storage) throw() { return storage; }
+inline void* operator new(size_t, ScopedCraftingMessage* storage) throw()
+{
+    return storage;
+}
 
-class ScopedCraftingMessage {
+class ScopedCraftingMessage
+{
 public:
     int storage[sizeof(ShowCraftingGUIMessage) / sizeof(int)];
-    __forceinline ScopedCraftingMessage(const int& value) {
+    __forceinline ScopedCraftingMessage(const int& value)
+    {
         int savedValue = value;
         ShowCraftingGUIMessage* msg = new (this) ShowCraftingGUIMessage;
         msg->unk4 = savedValue;
     }
-    ~ScopedCraftingMessage() {
-        reinterpret_cast<Messages::Message*>(storage)->Message::~Message();
-    }
+    ~ScopedCraftingMessage() { reinterpret_cast<Messages::Message*>(storage)->Message::~Message(); }
 };
 
 class WorldMap;
 
-class ExploredAreaMap {
+class ExploredAreaMap
+{
 public:
     void SetAllExplored(unsigned char explored);
 };
@@ -151,23 +161,24 @@ extern int g_timeBeforeDecay;
 
 class CCItem;
 
-class ArmyControl {
+class ArmyControl
+{
 public:
     void ForScript_SetPlotActionSet(int value);
 };
 
 extern unsigned int g_inventoryFlags;
 
-class InventoryFlagsScope {
+class InventoryFlagsScope
+{
 public:
     unsigned int saved;
-    InventoryFlagsScope() {
+    InventoryFlagsScope()
+    {
         saved = g_inventoryFlags;
         g_inventoryFlags |= 0x10;
     }
-    ~InventoryFlagsScope() {
-        g_inventoryFlags = saved;
-    }
+    ~InventoryFlagsScope() { g_inventoryFlags = saved; }
 };
 
 static __forceinline float Clamp01(float x)
@@ -180,9 +191,11 @@ static __forceinline float Clamp01(float x)
     return 0.0f;
 }
 
-class OnlineFeatures {
+class OnlineFeatures
+{
 public:
-    class Achievement {
+    class Achievement
+    {
     public:
         ~Achievement() throw();
     };
@@ -195,14 +208,17 @@ struct AchievementBuffer {
     char tail[12];
 };
 
-namespace LocationDestruction {
-class CScriptLocation {
-    public:
-        ~CScriptLocation();
-    };
+namespace LocationDestruction
+{
+class CScriptLocation
+{
+public:
+    ~CScriptLocation();
+};
 }
 
-class CClientCreature {
+class CClientCreature
+{
 public:
     char pad0[0x254];
     unsigned int f254;
@@ -212,10 +228,15 @@ public:
     float fcd8;
 };
 
-__forceinline void* operator new(unsigned int, void* storage, int) { return storage; }
+__forceinline void* operator new(unsigned int, void* storage, int)
+{
+    return storage;
+}
 
-template<class T, unsigned int Size> class LocalObject {
+template <class T, unsigned int Size> class LocalObject
+{
     wchar_t storage[Size / sizeof(wchar_t)];
+
 public:
     __forceinline LocalObject() { new (storage, 0) T(); }
     __forceinline ~LocalObject() { get().T::~T(); }
@@ -230,19 +251,23 @@ struct MessageDestruction {
     void FUN_00722970();
 };
 
-template<> __forceinline LocalObject<GUI::GoToJournalPRCTabMessage, 32>::~LocalObject() {
+template <> __forceinline LocalObject<GUI::GoToJournalPRCTabMessage, 32>::~LocalObject()
+{
     reinterpret_cast<MessageDestruction*>(&get())->FUN_00722970();
 }
 
-namespace EngineServices {
+namespace EngineServices
+{
 void* Get();
 }
 
-namespace EngineServices {
+namespace EngineServices
+{
 void* GetLog();
 }
 
-namespace ECLog {
+namespace ECLog
+{
 void LogNoFlush(void* log, const wchar_t* file, int line, int level, const wchar_t* fmt, ...);
 }
 
@@ -252,14 +277,17 @@ int __stdcall GetCreatureProperty(float* value);
 
 int __stdcall GetCreatureProperty(float* out);
 
-namespace Core {
-class VectorHolder {
+namespace Core
+{
+class VectorHolder
+{
 public:
-    template<class T> bool VectorContains(T* value);
+    template <class T> bool VectorContains(T* value);
 };
 }
 
-class GameObject {
+class GameObject
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -277,7 +305,6 @@ struct EngineStruct {
     char pad0[4];
     CDataArrays* arrays;
 };
-
 
 // From src/Scripting/0x0065FD30_ScriptCommand_GETPLOTRESREF.cpp
 // FUNCTION: 0x0065FD30
@@ -367,7 +394,7 @@ int ScriptCommand::GetPartyPlotFlag(int param_1, int param_2)
                 goto have;
         }
     } else {
-have:
+    have:
         if (party->plotManager != 0 && param_1 == 0x294) {
             value = party->plotManager->GetPlotFlag(&name, a, b != 0, this->selfId);
         }
@@ -443,7 +470,7 @@ int ScriptCommand::SetEffectEngineValue(int param_1, int)
     int obj;
     Math::Vector4f vec;
 
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&eng) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void**)&eng) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return -639;
@@ -455,7 +482,7 @@ int ScriptCommand::SetEffectEngineValue(int param_1, int)
     obj = -1;
     switch (param_1) {
     case 0x28f:
-        if (g_pVirtualMachine->StackPopInteger((int *)(unsigned int*)&value) == 0)
+        if (g_pVirtualMachine->StackPopInteger((int*)(unsigned int*)&value) == 0)
             return -639;
         break;
     case 0x2f9:
@@ -467,7 +494,7 @@ int ScriptCommand::SetEffectEngineValue(int param_1, int)
             return -639;
         break;
     case 0x2d7:
-        if (g_pVirtualMachine->StackPopVector((float *)&vec) == 0)
+        if (g_pVirtualMachine->StackPopVector((float*)&vec) == 0)
             return -639;
         break;
     }
@@ -503,11 +530,10 @@ int ScriptCommand::GETARRAYSIZE(int, int)
     ScriptStackValue local = (((Stub*)&local)->ZeroDwords_0_4_8(), local);
     if (g_pVirtualMachine->StackPopValue(&local) == 0)
         return -0x27f;
-    if ((local.tag == 0x40 || local.tag == 0x41 || local.tag == 0x42 || local.tag == 0x43 ||
-         local.tag == 0x44 || local.tag == 0x50 || local.tag == 0x51 || local.tag == 0x52 ||
-         local.tag == 0x53 || local.tag == 0x54 || local.tag == 0x55 || local.tag == 0x56 ||
-         local.tag == 0x57 || local.tag == 0x58 || local.tag == 0x59) && local.value != 0)
-    {
+    if ((local.tag == 0x40 || local.tag == 0x41 || local.tag == 0x42 || local.tag == 0x43 || local.tag == 0x44
+            || local.tag == 0x50 || local.tag == 0x51 || local.tag == 0x52 || local.tag == 0x53 || local.tag == 0x54
+            || local.tag == 0x55 || local.tag == 0x56 || local.tag == 0x57 || local.tag == 0x58 || local.tag == 0x59)
+        && local.value != 0) {
         value = ((ScriptArray*)local.value)->Size();
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
@@ -607,18 +633,15 @@ int ScriptCommand::SETDEATHHINT(int, int argc)
     if (g_pVirtualMachine->StackPopInteger(&rowId) == 0)
         return -639;
     int tableId = 0xcd;
-    if (argc >= 2)
-    {
+    if (argc >= 2) {
         if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
             return -639;
     }
     GUI::GUIDeath* death = static_cast<GUI::GUIDeath*>(g_clientExoApp->guiSystem->Scene(0x13));
-    if (death != 0)
-    {
+    if (death != 0) {
         GdaStore* store = g_rules->gdaStore;
         C2DASource* table = store->FindTable(tableId);
-        if (table != 0)
-        {
+        if (table != 0) {
             if (table->GetIntByRowId(rowId, 0x406341be, &argc))
                 death->deathHint.Set(LocString(argc));
         }
@@ -886,7 +909,7 @@ int ScriptCommand::SETPROJECTILEIMPACTEVENT(int, int)
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     ev = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&ev) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void**)&ev) == 0)
         return -639;
     CProjectile* p = g_clientExoApp->GetProjectileById(id);
     if (p != 0) {
@@ -908,7 +931,7 @@ int ScriptCommand::DISPLAYPORTRAITMESSAGE(int, int)
     void* obj = (void*)-1;
     ECBase::ECString s;
     int n = 0xffffff;
-    if (g_pVirtualMachine->StackPopObject((int *)(void**)&obj) == 0)
+    if (g_pVirtualMachine->StackPopObject((int*)(void**)&obj) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return -639;
@@ -923,7 +946,8 @@ int ScriptCommand::DISPLAYPORTRAITMESSAGE(int, int)
         text.append((unsigned long)n);
         text.append(L" ");
         text.append(s);
-        Messages::Send(&GUI::InvokeCallbackMessage(L"Portraits", L"SharedLibrary.Portrait.DisplayPortraitMessage", text), gui);
+        Messages::Send(
+            &GUI::InvokeCallbackMessage(L"Portraits", L"SharedLibrary.Portrait.DisplayPortraitMessage", text), gui);
     }
     return 0;
 }
@@ -1029,7 +1053,7 @@ int ScriptCommand::EFFECTDAMAGE(int, int)
     bool found = objects->GetGameObject(selfId, &obj);
     if ((found == DAT_00B59409) && obj != 0)
         CGameEffect::SetCreatorFromObjectId(effect, selfId);
-    if (g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)effect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(3, (void*)(int)effect) == 0)
         return -638;
     if (effect != 0)
         delete effect;
@@ -1066,7 +1090,7 @@ int ScriptCommand::EFFECTIMPACT(int, int)
     bool bVar = objects->GetGameObject(selfId, &found);
     if (bVar == DAT_00B59409 && found != 0)
         CGameEffect::SetCreatorFromObjectId(effect, selfId);
-    if (!g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)effect))
+    if (!g_pVirtualMachine->StackPushEngineStructure(3, (void*)(int)effect))
         return -638;
     if (effect)
         delete effect;
@@ -1119,7 +1143,7 @@ int ScriptCommand::EffectModifyProperty(int kind, int unused)
     if (arr->GetGameObject(selfId, &obj) == DAT_00B59409 && obj != 0)
         CGameEffect::SetCreatorFromObjectId(e, selfId);
 
-    if (g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)e) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(3, (void*)(int)e) == 0)
         return -638;
     delete e;
     return 0;
@@ -1130,7 +1154,7 @@ int ScriptCommand::EffectModifyProperty(int kind, int unused)
 int ScriptCommand::SETCANLEVELUP(int, int count)
 {
     void* obj = (void*)-1;
-    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_pVirtualMachine->StackPopObject((int*)&obj) == 0)
         return -639;
     if (count >= 2 && g_pVirtualMachine->StackPopInteger(&count) == 0)
         return -639;
@@ -1230,7 +1254,7 @@ int ScriptCommand::SETLOCNAME(int, int)
     if (obj == 0)
         return 0;
     LocString s(stringId);
-    typedef void (__thiscall *SetFn)(void*, LocString*);
+    typedef void(__thiscall * SetFn)(void*, LocString*);
     ((SetFn)((*(void***)obj)[76]))(obj, &s);
     return 0;
 }
@@ -1627,7 +1651,7 @@ int ScriptCommand::GETROAMLOCATION(int, int)
     CScriptLocation* loc = new CScriptLocation();
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
-    CClientCreature* c = (CClientCreature *)(g_clientExoApp->GetCreatureById(id));
+    CClientCreature* c = (CClientCreature*)(g_clientExoApp->GetCreatureById(id));
     if (c != 0) {
         Vec4 v;
         loc->area = c->f254;
@@ -1640,7 +1664,7 @@ int ScriptCommand::GETROAMLOCATION(int, int)
         v.z = 0.0f;
         *(__m128*)&loc->orientation = *(__m128*)&v;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(1, (void *)(int)loc) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(1, (void*)(int)loc) == 0)
         return -638;
     if (loc != 0) {
         reinterpret_cast<LocationDestruction::CScriptLocation*>(loc)->~CScriptLocation();
@@ -1669,7 +1693,7 @@ int ScriptCommand::OPENJOURNALPRCTAB(int, int count)
 {
     LocalObject<std::wstring, 28> text;
     if (0 < count) {
-        if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&text.get()) == 0)
+        if (g_pVirtualMachine->StackPopString((ECBase::ECString*)&text.get()) == 0)
             return 0xfffffd81;
     }
     LocalObject<GUI::GoToJournalPRCTabMessage, 32> msg;
@@ -1686,10 +1710,8 @@ int ScriptCommand::LOGSTORYEVENT(int, int)
     int v = 0;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
         return -639;
-    if (v > 0)
-    {
-        if (g_clientExoApp != 0 && g_clientExoApp->saveGame != 0)
-        {
+    if (v > 0) {
+        if (g_clientExoApp != 0 && g_clientExoApp->saveGame != 0) {
             ECBase::ECString s(L"");
             SaveGame* sg = g_clientExoApp->saveGame;
             sg->ForScript_LogStoryEvent(v, &s);
@@ -1789,11 +1811,12 @@ int ScriptCommand::SETCREATUREPROPERTY(int, int)
     char* creature = (char*)g_clientExoApp->GetCreatureById(objId);
     if (creature == 0)
         return 0;
-    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(creature + 0x7c4);
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*
+        attr = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage,
+            SmartData::ObserverNotification>*)(creature + 0x7c4);
     if (attr->Get() == 0)
         return 0;
-    switch (flag)
-    {
+    switch (flag) {
     case 1:
     case 2:
         ((CCCreatureStats*)attr->Get())->SetBase(value, f, 1);
@@ -1818,7 +1841,9 @@ int ScriptCommand::GETITEMMATERIALTYPE(int, int)
         return -639;
     void* item = g_clientExoApp->GetItemById(id);
     if (item != 0)
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)item + 0x4fc))->Get();
+        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>*)((char*)item + 0x4fc))
+                    ->Get();
     if (g_pVirtualMachine->StackPushInteger(value) != 0)
         return 0;
     return -638;
@@ -1833,9 +1858,10 @@ int ScriptCommand::GETITEMMATERIALPROGRESSION(int, int)
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     void* item = g_clientExoApp->GetItemById(id);
-    if (item != 0)
-    {
-        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)item + 0x50c);
+    if (item != 0) {
+        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+            SmartData::ObserverNotification>* attr = (SmartData::Attribute<int, SmartData::NoMemberLookup,
+            SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)item + 0x50c);
         result = attr->Get();
     }
     if (g_pVirtualMachine->StackPushInteger(result) != 0)
@@ -1904,7 +1930,9 @@ int ScriptCommand::GETTACTICTARGETTYPE(int, int)
     idx = idx - 1;
     void* e = PartyTactics::EntryOf(obj, idx);
     if (e != 0) {
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)e + 0x68))->Get();
+        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>*)((char*)e + 0x68))
+                    ->Get();
     }
     int r = g_pVirtualMachine->StackPushInteger(value);
     return r != 0 ? 0 : -638;
@@ -1924,7 +1952,9 @@ int ScriptCommand::GETTACTICTARGETOBJECT(int, int)
     idx = idx - 1;
     void* entry = PartyTactics::EntryOf(obj, idx);
     if (entry != 0) {
-        value = (int)((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)entry + 0x78))->Get();
+        value = (int)((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                          SmartData::ObserverNotification>*)((char*)entry + 0x78))
+                    ->Get();
     }
     return g_pVirtualMachine->StackPushObject(value) != 0 ? 0 : -638;
 }
@@ -1943,7 +1973,9 @@ int ScriptCommand::GETTACTICCONDITION(int, int)
     idx = idx - 1;
     void* entry = PartyTactics::EntryOf(obj, idx);
     if (entry != 0) {
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)entry + 0x88))->Get();
+        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>*)((char*)entry + 0x88))
+                    ->Get();
     }
     if (g_pVirtualMachine->StackPushInteger(value) != 0)
         return 0;
@@ -1964,7 +1996,9 @@ int ScriptCommand::GETTACTICCONDITIONOBJECT(int, int)
     idx = idx - 1;
     void* entry = PartyTactics::EntryOf(obj, idx);
     if (entry != 0) {
-        SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)entry + 0x98);
+        SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage,
+            SmartData::ObserverNotification>* attr = (SmartData::Attribute<void*, SmartData::NoMemberLookup,
+            SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)entry + 0x98);
         value = (int)attr->Get();
     }
     if (g_pVirtualMachine->StackPushObject(value) != 0)
@@ -1986,7 +2020,9 @@ int ScriptCommand::GETTACTICCOMMAND(int, int)
     idx = idx - 1;
     void* entry = PartyTactics::EntryOf(obj, idx);
     if (entry != 0)
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)entry + 0xa8))->Get();
+        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>*)((char*)entry + 0xa8))
+                    ->Get();
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : -638;
 }
 
@@ -2002,9 +2038,11 @@ int ScriptCommand::SETAUTOLEVELUP(int, int)
     if (g_pVirtualMachine->StackPopInteger(&value) == 0)
         return -639;
     CCCreature* creature = g_clientExoApp->GetCreatureById(obj);
-    if (creature != 0)
-    {
-        CCCreatureStats* stats = ((SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0x7c4))->Get();
+    if (creature != 0) {
+        CCCreatureStats* stats
+            = ((SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                   SmartData::ObserverNotification>*)((char*)creature + 0x7c4))
+                  ->Get();
         if (stats != 0)
             stats->ForScript_SetAutoLevelUp(value);
     }
@@ -2021,7 +2059,9 @@ int ScriptCommand::GETITEMVALUE(int, int)
         return -639;
     void* item = g_clientExoApp->GetItemById(id);
     if (item != 0)
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)item + 0x5a8))->Get();
+        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                     SmartData::ObserverNotification>*)((char*)item + 0x5a8))
+                    ->Get();
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : -638;
 }
 
@@ -2073,7 +2113,9 @@ int ScriptCommand::GETMAXINVENTORYSIZE(int, int)
         int* p = (int*)((Stub*)(creature + 0xbf0))->GetAddress_0xC();
         int* q = (int*)((Stub*)(char*)(*p + 8))->GetAddress_0xC();
         if (*q != 0)
-            value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(*q + 0x28))->Get();
+            value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                         SmartData::ObserverNotification>*)(*q + 0x28))
+                        ->Get();
     }
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : -638;
 }
@@ -2180,7 +2222,7 @@ int ScriptCommand::ADDCOMMAND(int, int paramCount)
 
     if (g_pVirtualMachine->StackPopObject(&local_c) == 0)
         return -0x27f;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&local_14) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void**)&local_14) == 0)
         return -0x27f;
     if (g_pVirtualMachine->StackPopInteger(&local_4) == 0)
         return -0x27f;
@@ -2213,7 +2255,7 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)(int*)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void**)(int*)&cmd) == 0)
         return -639;
     GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(objectId);
     if (obj) {
@@ -2221,12 +2263,10 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
         if (obj->type == 4) {
             int sub = obj->vf08();
             table = (ScriptVariableTable*)(sub + 0x260);
-        }
-        else if (obj->type == 3) {
+        } else if (obj->type == 3) {
             int sub = obj->vf1C();
             table = (ScriptVariableTable*)(sub + 0x394);
-        }
-        else {
+        } else {
             table = 0;
             if (obj->vf18() != 0) {
                 int sub = obj->vf18();
@@ -2253,13 +2293,13 @@ int ScriptCommand::REMOVECOMMAND(int, int)
     unsigned short* cmd;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void**)&cmd) == 0)
         return -639;
     CCObject* o = g_clientExoApp->GetObjectById(obj);
     if (o != 0)
         o->ForScript_RemoveCommand(*cmd);
     CommandPool* pool = (CommandPool*)this;
-    typedef void (__thiscall *ReleaseCommandCall)(CommandPool*, void*);
+    typedef void(__thiscall * ReleaseCommandCall)(CommandPool*, void*);
     ((CommandPool*)(pool))->ReleaseCommand(&cmd);
     return 0;
 }
@@ -2270,13 +2310,13 @@ int ScriptCommand::GETCOMMANDTYPE(int, int)
 {
     int cmd = 0;
     unsigned char type = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void**)&cmd) == 0)
         return -639;
     if (cmd != 0)
         type = *(unsigned char*)(cmd + 2);
     if (g_pVirtualMachine->StackPushInteger(type) == 0)
         return -638;
-    typedef void (__thiscall *ReleaseCommandFn)(CommandPool*, void*);
+    typedef void(__thiscall * ReleaseCommandFn)(CommandPool*, void*);
     ((CommandPool*)((CommandPool*)this))->ReleaseCommand(&cmd);
     return 0;
 }
@@ -2286,11 +2326,11 @@ int ScriptCommand::GETCOMMANDTYPE(int, int)
 int ScriptCommand::GETCOMMANDPRIORITY(int, int)
 {
     int cmd = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void**)&cmd) == 0)
         return -639;
     if (g_pVirtualMachine->StackPushInteger(0) == 0)
         return -638;
-    typedef void (__thiscall *ReleaseCommandCall)(CommandPool*, void*);
+    typedef void(__thiscall * ReleaseCommandCall)(CommandPool*, void*);
     ((CommandPool*)((CommandPool*)this))->ReleaseCommand(&cmd);
     return 0;
 }
@@ -2302,7 +2342,7 @@ int ScriptCommand::GETCOMMANDINT(int, int)
     int value = 0;
     int cmd = 0;
     int idx = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void**)&cmd) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return -639;
@@ -2310,7 +2350,7 @@ int ScriptCommand::GETCOMMANDINT(int, int)
         value = ((CDataArrays*)*(int*)(cmd + 4))->GetInteger(idx);
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return -638;
-    typedef void (__thiscall *ReleaseCommandCall)(CommandPool*, void*);
+    typedef void(__thiscall * ReleaseCommandCall)(CommandPool*, void*);
     ((CommandPool*)((CommandPool*)this))->ReleaseCommand(&cmd);
     return 0;
 }
@@ -2322,7 +2362,7 @@ int ScriptCommand::SETCOMMANDINT(int, int)
     int local_c = 0;
     int local_4 = 0;
     int local_8 = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&local_c) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void**)&local_c) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&local_8) == 0)
         return -639;
@@ -2341,7 +2381,7 @@ int ScriptCommand::GETCOMMANDOBJECT(int, int)
     EngineStruct* local8 = 0;
     int local4 = 0;
     int value = -1;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)(int*)&local8) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void**)(int*)&local8) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&local4) == 0)
         return -639;
@@ -2349,7 +2389,7 @@ int ScriptCommand::GETCOMMANDOBJECT(int, int)
         value = local8->arrays->GetObject(local4);
     if (g_pVirtualMachine->StackPushObject(value) == 0)
         return -638;
-    typedef void (__thiscall *ReleaseFunction)(CommandPool*, void*);
+    typedef void(__thiscall * ReleaseFunction)(CommandPool*, void*);
     ((CommandPool*)(this))->ReleaseCommand(&local8);
     return 0;
 }
@@ -2361,7 +2401,7 @@ int ScriptCommand::SETCOMMANDOBJECT(int, int)
     int local_c = 0;
     int local_4 = 0;
     int local_8 = -1;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&local_c) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void**)&local_c) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopObject(&local_8) == 0)
         return -639;
@@ -2371,9 +2411,9 @@ int ScriptCommand::SETCOMMANDOBJECT(int, int)
         CDataArrays* arr = *(CDataArrays**)(local_c + 4);
         arr->SetObject(local_4, local_8);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)local_c) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (void*)local_c) == 0)
         return -638;
-    typedef void (__thiscall *ReleaseCommandFn)(CommandPool*, void*);
+    typedef void(__thiscall * ReleaseCommandFn)(CommandPool*, void*);
     ((CommandPool*)((CommandPool*)this))->ReleaseCommand(&local_c);
     return 0;
 }

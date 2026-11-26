@@ -6,24 +6,45 @@
 typedef Graphics::MaterialObjectManager::Handle Handle;
 typedef WStringMap<Handle> MaterialMap;
 // the map's operations the exe calls out of line
-template<> Handle& std::map<ECBase::ECString, Handle>::operator[](const ECBase::ECString& key);
+template <> Handle& std::map<ECBase::ECString, Handle>::operator[](const ECBase::ECString& key);
 extern int DAT_00c3092c;
 extern int DAT_00AF046C;
 class Resource;
 
-class XMLParserBase { public: virtual void dummy(); virtual void Parse(); };
+class XMLParserBase
+{
+public:
+    virtual void dummy();
+    virtual void Parse();
+};
 
-namespace XMLParser2 {
+namespace XMLParser2
+{
 XMLParserBase* CreateXMLParser(void*, unsigned);
 void DestroyXMLParser(XMLParserBase*);
 }
 
-namespace D3DDriver {
-class D3DGraphicsDriverManager { public: virtual ~D3DGraphicsDriverManager(); virtual void AcquireGraphicsDriver(); virtual void ReleaseDriver(); virtual bool Initialize(); virtual void Shutdown(); virtual void vf14(); virtual void DestroyDriver(); virtual void* GetCurrentDriver(); static D3DGraphicsDriverManager* Get(); };
+namespace D3DDriver
+{
+class D3DGraphicsDriverManager
+{
+public:
+    virtual ~D3DGraphicsDriverManager();
+    virtual void AcquireGraphicsDriver();
+    virtual void ReleaseDriver();
+    virtual bool Initialize();
+    virtual void Shutdown();
+    virtual void vf14();
+    virtual void DestroyDriver();
+    virtual void* GetCurrentDriver();
+    static D3DGraphicsDriverManager* Get();
+};
 }
 
-namespace Graphics {
-class MaterialObjectInstance {
+namespace Graphics
+{
+class MaterialObjectInstance
+{
 public:
     int pad0[0x38];
     MaterialObjectInstance(Handle* p);
@@ -134,15 +155,14 @@ void Graphics::MaterialObjectManager::Clear()
 // From src/Rendering/0x004F76B0_Graphics_MaterialObjectManager_MaterialObjectManager.cpp
 // FUNCTION: 0x004F76B0
 Graphics::MaterialObjectManager::MaterialObjectManager()
-    : materials(Handle(0)), mutex(true, 0)
+    : materials(Handle(0))
+    , mutex(true, 0)
 {
 }
 
 // From src/Rendering/0x004F7730_Graphics_MaterialObjectManager_MaterialObjectManager.cpp
 // FUNCTION: 0x004F7730
-Graphics::MaterialObjectManager::~MaterialObjectManager()
-{
-}
+Graphics::MaterialObjectManager::~MaterialObjectManager() { }
 
 // From src/Rendering/0x004F77C0_Graphics_MaterialObjectManager_Get.cpp
 // FUNCTION: 0x004F77C0

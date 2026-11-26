@@ -1,35 +1,41 @@
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 
 extern int DAT_00adef14;
 
-namespace Graphics {
+namespace Graphics
+{
 
 }
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
-namespace Umbra {
-class Object {
+namespace Umbra
+{
+class Object
+{
 public:
     void set(int a, bool b);
 };
 }
 
-namespace Graphics {
+namespace Graphics
+{
 
 }
 
-namespace Graphics {
+namespace Graphics
+{
 
 }
 
-namespace Graphics {
-
+namespace Graphics
+{
 
 // Primary-base view used for the thunk: slot 16 is at +0x40.
-class RenderableOwner {
+class RenderableOwner
+{
 public:
     virtual void s0();
     virtual void s1();
@@ -67,8 +73,7 @@ unsigned char Graphics::IRenderableNode::SetVectorParameter(void* name, void* va
 // FUNCTION: 0x00559F20
 bool Graphics::IRenderableNode::SetVector4ArrayParameter(int name, void* array)
 {
-    Graphics::MaterialObjectInstance* inst =
-        *(Graphics::MaterialObjectInstance**)((char*)this - 0x30);
+    Graphics::MaterialObjectInstance* inst = *(Graphics::MaterialObjectInstance**)((char*)this - 0x30);
     if (inst != 0) {
         inst->SetVector4ArrayParameter((void*)name, array, false);
         return true;
@@ -104,7 +109,8 @@ void Graphics::IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
         Umbra::Object* a = (Umbra::Object*)blk[0];
         Umbra::Object* b = (Umbra::Object*)blk[1];
         unsigned int flags = this->flags;
-        if (MaskedFlagsDiffer(0x400, oldFlags, flags) || MaskedFlagsDiffer(0x100, oldFlags, flags) || MaskedFlagsDiffer(0x200, oldFlags, flags)) {
+        if (MaskedFlagsDiffer(0x400, oldFlags, flags) || MaskedFlagsDiffer(0x100, oldFlags, flags)
+            || MaskedFlagsDiffer(0x200, oldFlags, flags)) {
             bool v = true;
             if (flags & 0x700) {
                 v = false;

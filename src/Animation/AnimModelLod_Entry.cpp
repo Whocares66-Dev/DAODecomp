@@ -19,16 +19,18 @@ bool AnimModelLod::Entry::PollResources()
 
 // From src/Animation/0x00A6CC60_AnimModelLod_Entry_Entry.cpp
 // FUNCTION: 0x00A6CC60
-AnimModelLod::Entry::~Entry()
-{
-}
+AnimModelLod::Entry::~Entry() { }
 
 // From src/Animation/0x00A6D960_AnimModelLod_Entry_Entry.cpp
 // FUNCTION: 0x00A6D960
 AnimModelLod::Entry::Entry(const ECBase::ECString& name)
-	: name(name), resources(0), ptrs(0), ptrA(0), ptrB(0)
+    : name(name)
+    , resources(0)
+    , ptrs(0)
+    , ptrA(0)
+    , ptrB(0)
 {
-	unk4C = 0;
-	unk50 = false;
-	RequestResources();
+    unk4C = 0;
+    unk50 = false;
+    RequestResources();
 }

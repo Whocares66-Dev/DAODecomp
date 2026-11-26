@@ -1,11 +1,13 @@
 #include "Multithreading/Task.h"
 
-class ECMemory {
+class ECMemory
+{
 public:
     static int GetCurrentPoolId();
 };
 
-namespace Stub {
+namespace Stub
+{
 int __cdecl ReturnMaxInt();
 }
 

@@ -9,7 +9,6 @@
 extern ECPrivate::MemoryManager* g_memoryManager;
 extern int DAT_00BF4624;
 
-
 // From src/Core/0x004136D0_ECMemory_AllocateSwapped.cpp
 // FUNCTION: 0x004136D0
 void* __cdecl ECMemory::AllocateSwapped(int poolId, unsigned int size)

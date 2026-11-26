@@ -1,9 +1,8 @@
 #include "Console/ConsoleString.h"
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include <string>
 
-template<> std::basic_string<wchar_t>::~basic_string();
-
+template <> std::basic_string<wchar_t>::~basic_string();
 
 // From src/App/0x008449A0_Console_ConsoleString_SetText.cpp
 
@@ -22,9 +21,7 @@ int* Console::ConsoleString::GetColor()
 
 // From src/App/0x00844A90_Console_ConsoleString_ConsoleString.cpp
 // FUNCTION: 0x00844A90
-Console::ConsoleString::~ConsoleString()
-{
-}
+Console::ConsoleString::~ConsoleString() { }
 
 // From src/App/0x008449B0_Console_ConsoleString_ConsoleString.cpp
 // FUNCTION: 0x008449B0

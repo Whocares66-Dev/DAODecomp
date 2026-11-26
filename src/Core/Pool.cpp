@@ -8,16 +8,14 @@
 #include "Multithreading/ScopedLock.h"
 #include "Stub.h"
 
-namespace ECPrivate {
+namespace ECPrivate
+{
 void __cdecl LogPrintf(const char* fmt, ...);
 unsigned int __cdecl AlignedBlockSize(unsigned int size, unsigned int alignShift);
 }
 
-
 // FUNCTION: 0x004B93D0
-ECPrivate::Pool::~Pool()
-{
-}
+ECPrivate::Pool::~Pool() { }
 
 // From src/Core/0x004B99A0_ECPrivate_Pool_TakeFreeBlock.cpp
 // FUNCTION: 0x004B99A0
@@ -81,7 +79,8 @@ void ECPrivate::Pool::RemoveFreeBlock(void* block)
 
 // From src/Core/0x004B93F0_ECPrivate_Pool_Initialize.cpp
 // FUNCTION: 0x004B93F0
-bool ECPrivate::Pool::Initialize(int id, const wchar_t* name, void* a, unsigned int size, unsigned int c, unsigned int d)
+bool ECPrivate::Pool::Initialize(
+    int id, const wchar_t* name, void* a, unsigned int size, unsigned int c, unsigned int d)
 {
     if (name == 0 || a == 0 || size == 0 || id == -1) {
         return false;
@@ -129,7 +128,8 @@ unsigned int ECPrivate::Pool::GetLargestFreeBlock()
     lock.Lock(-1);
     unsigned int* p = &freeLists[19];
     do {
-        if (*p != 0) break;
+        if (*p != 0)
+            break;
         --i;
         --p;
     } while (i > 0);
@@ -182,7 +182,8 @@ bool ECPrivate::Pool::ContainsAddress(void* ptr)
 
 // From src/Core/0x004B9850_ECPrivate_Pool_Pool.cpp
 // FUNCTION: 0x004B9850
-ECPrivate::Pool::Pool() : mutex(true, 0)
+ECPrivate::Pool::Pool()
+    : mutex(true, 0)
 {
     Pool::Reset();
 }
@@ -271,7 +272,7 @@ void ECPrivate::Pool::AccumulateUsedByTag(unsigned int* totals)
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     for (unsigned char* block = (unsigned char*)GetNextBlock(0); block != 0;
-         block = (unsigned char*)GetNextBlock(block)) {
+        block = (unsigned char*)GetNextBlock(block)) {
         if (block[7] != 0) {
             totals[block[4]] += *(unsigned int*)block;
         }
@@ -340,8 +341,7 @@ void ECPrivate::Pool::WalkBlocks()
     void* block = GetNextBlock(0);
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    for (; block != 0; block = GetNextBlock(block)) {
-    }
+    for (; block != 0; block = GetNextBlock(block)) { }
 }
 
 // From src/Core/0x004BA1D0_ECPrivate_Pool_FormatArena.cpp

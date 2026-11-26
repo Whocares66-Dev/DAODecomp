@@ -17,7 +17,7 @@
 #include "GameMode.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"
 #include "SmartData/IndexedMemberLookup.h"
 #include "SmartData/InternalStorage.h"
@@ -26,7 +26,8 @@
 #include "SmartData/ObserverNotification.h"
 #include "RefreshCreditEntriesMessage.h"
 
-class AcceptDataSource {
+class AcceptDataSource
+{
 public:
     virtual void Slot0();
     virtual void Slot1();
@@ -37,15 +38,18 @@ public:
     virtual int Query();
 };
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, ShowCreditsMessage, &GameModePregame::HandleMessage> Handler;
+typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, ShowCreditsMessage,
+    &GameModePregame::HandleMessage>
+    Handler;
 
-template<> inline Handler::MemberFunctionMessageHandler() {
+template <> inline Handler::MemberFunctionMessageHandler()
+{
     typedef bool (GameModePregame::*Callback)(const ShowCreditsMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModePregame::HandleMessage_ShowCreditsMessage);
+    *reinterpret_cast<Callback*>(&handlerFn)
+        = reinterpret_cast<Callback>(&GameModePregame::HandleMessage_ShowCreditsMessage);
 }
-
 
 // From src/GameModes/0x0064CA30_GameModePregame_AcceptData.cpp
 // FUNCTION: 0x0064CA30
@@ -71,15 +75,17 @@ void GameModePregame::RegisterHandler_ShowCreditsMessage()
         ShowCreditsMessage::GetType::s_guard = ShowCreditsMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
-        ShowCreditsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
-        (unsigned int*)&ShowCreditsMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        ShowCreditsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&ShowCreditsMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/GameModes/0x0064D1B0_GameModePregame_GameModePregame.cpp
 // FUNCTION: 0x0064D1B0
-GameModePregame::~GameModePregame() {}
+GameModePregame::~GameModePregame() { }
 
 // From src/GameModes/0x0064D370_GameModePregame_GetClassInfo.cpp
 // FUNCTION: 0x0064D370
@@ -91,8 +97,12 @@ Messages::ClassInfo* GameModePregame::GetClassInfo()
 // From src/GameModes/0x0064D450_GameModePregame_GameModePregame_constGameModePregame.cpp
 // FUNCTION: 0x0064D450
 GameModePregame::GameModePregame(const GameModePregame& other)
-    : GameMode(other), field84(other.field84), field88(other.field88),
-      member8C(other.member8C), member9C(other.member9C), memberB8(other.memberB8)
+    : GameMode(other)
+    , field84(other.field84)
+    , field88(other.field88)
+    , member8C(other.member8C)
+    , member9C(other.member9C)
+    , memberB8(other.memberB8)
 {
 }
 
@@ -114,10 +124,14 @@ void GameModePregame::RegisterMessageHandlers()
 }
 
 // From src/GameModes/0x0064DAA0_GameModePregame_RegisterHandler_RefreshCreditEntriesMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, RefreshCreditEntriesMessage, &GameModePregame::HandleMessage> Handler_0x0064DAA0;
-template<> inline Handler_0x0064DAA0::MemberFunctionMessageHandler() {
+typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, RefreshCreditEntriesMessage,
+    &GameModePregame::HandleMessage>
+    Handler_0x0064DAA0;
+template <> inline Handler_0x0064DAA0::MemberFunctionMessageHandler()
+{
     typedef bool (GameModePregame::*Callback)(const RefreshCreditEntriesMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModePregame::HandleMessage_RefreshCreditEntriesMessage);
+    *reinterpret_cast<Callback*>(&handlerFn)
+        = reinterpret_cast<Callback>(&GameModePregame::HandleMessage_RefreshCreditEntriesMessage);
 }
 
 // FUNCTION: 0x0064DAA0
@@ -128,8 +142,11 @@ void GameModePregame::RegisterHandler_RefreshCreditEntriesMessage()
         RefreshCreditEntriesMessage::GetType::s_guard = RefreshCreditEntriesMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
-        RefreshCreditEntriesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
-        (unsigned int*)&RefreshCreditEntriesMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        RefreshCreditEntriesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RefreshCreditEntriesMessage::s_classInfo,
+            (unsigned int)h);
 }

@@ -1,11 +1,12 @@
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/Object.h"
 
-inline Math::Sphere::~Sphere() {}
+inline Math::Sphere::~Sphere() { }
 
-class Core {
+class Core
+{
 public:
-    template<class T> void VectorClear(bool release);
+    template <class T> void VectorClear(bool release);
 };
 
 // From src/Rendering/0x0053D4E0_GraphicsStructures_ObjectNodeEmitterGroup_GetMemoryFootprint.cpp
@@ -50,8 +51,14 @@ void GraphicsStructures::ObjectNodeEmitterGroup::UpdateBonePalette()
 // From src/Rendering/0x0053D7F0_GraphicsStructures_ObjectNodeEmitterGroup_ObjectNodeEmitterGroup.cpp
 // FUNCTION: 0x0053D7F0
 GraphicsStructures::ObjectNodeEmitterGroup::ObjectNodeEmitterGroup(Object* owner, ObjectNodeBlueprint* blueprint)
-    : ObjectNode(owner, blueprint), unk1AC(0), head(0.0f, 0.0f, 0.0f), unk200(0.0f, 0.0f, 0.0f),
-      unk210(0.0f, 0.0f, 0.0f, 1.0f), unk220(0.0f, 0.0f, 0.0f), unk230(0.0f, 0.0f, 0.0f), emitters(0)
+    : ObjectNode(owner, blueprint)
+    , unk1AC(0)
+    , head(0.0f, 0.0f, 0.0f)
+    , unk200(0.0f, 0.0f, 0.0f)
+    , unk210(0.0f, 0.0f, 0.0f, 1.0f)
+    , unk220(0.0f, 0.0f, 0.0f)
+    , unk230(0.0f, 0.0f, 0.0f)
+    , emitters(0)
 {
 }
 

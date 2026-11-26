@@ -1,4 +1,4 @@
-#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h" // verified class header (tools/adopt.py)
 #include "AnimBase.h"
 #include "SoundEventInstance.h"
 #include "AnimModelLods.h"
@@ -14,33 +14,33 @@
 #include "Math/Vector4f.h"
 #include "Multithreading/ScopedLock.h"
 #include "SoundManager.h"
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#include "Quaternion.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "Quaternion.h" // verified class header (tools/adopt.py)
 #include "Math/Float4.h"
 #include <windows.h>
 #include "ECBase/ECDynArray.h"
-#include "Vec4Vector.h"  // verified class header (tools/adopt.py)
+#include "Vec4Vector.h" // verified class header (tools/adopt.py)
 #include "AnimBaseWield.h"
 #include "AnimBaseHead.h"
 #include "AnimBaseParts.h"
 
 class SoundEventInstance;
 extern ECBase::ECString g_emptyString;
-class AnimModelInstance; 
+class AnimModelInstance;
 
-class AppearanceData {
+class AppearanceData
+{
 public:
     char pad0[0x58];
     short a58;
     short a5a;
 };
 
-namespace KeyedEntryList {
-    void* __cdecl TakeByKey(unsigned int key, unsigned int* extra);
-    void __cdecl Replace(unsigned int key, void* object, unsigned int extra);
+namespace KeyedEntryList
+{
+void* __cdecl TakeByKey(unsigned int key, unsigned int* extra);
+void __cdecl Replace(unsigned int key, void* object, unsigned int extra);
 }
-
-
 
 struct __declspec(align(16)) AppearanceBlock {
     int pad0[2];
@@ -52,22 +52,26 @@ struct __declspec(align(16)) AppearanceBlock {
     float w1, w2, w3;
 };
 
-namespace ECBase {
+namespace ECBase
+{
 
 }
 
 extern char DAT_00adef14[];
 
-class AnimTbi {
+class AnimTbi
+{
 public:
     void Release();
 };
 
-namespace ECBase {
+namespace ECBase
+{
 
 }
 
-class SceneObj {
+class SceneObj
+{
 public:
     virtual void* unk00();
     virtual void* unk04();
@@ -110,7 +114,7 @@ public:
     virtual void* unk98();
     virtual void* unk9C();
     virtual void* unkA0();
-    virtual void* GetSceneNode();   // slot 0xA4
+    virtual void* GetSceneNode(); // slot 0xA4
 };
 
 // Bind the angle helpers to the static methods defined in src/Core.
@@ -122,12 +126,12 @@ extern "C" float __cdecl FUN_004EE5A0(const Vector3* direction);
 // Roll takes its four floats by value with a memberwise copy.
 struct RollArgument : Quaternion {
     RollArgument(const Quaternion& source) { Quaternion::operator=(source); }
-    ~RollArgument() {}
+    ~RollArgument() { }
 };
 
-
 // object at currentModel-4
-class LodPart {
+class LodPart
+{
 public:
     virtual void S0();
     virtual void S1();
@@ -137,7 +141,8 @@ public:
 };
 
 // object at currentModel
-class ModelObj {
+class ModelObj
+{
 public:
     virtual void S0();
     virtual void S1();
@@ -149,7 +154,8 @@ public:
     virtual void SetRotation(Quaternion* q);
 };
 
-class AnimModelState {
+class AnimModelState
+{
 public:
     virtual void unk00();
     virtual void unk04();
@@ -193,7 +199,8 @@ public:
     virtual void ForwardAnimatable9C();
 };
 
-class AnimModel {
+class AnimModel
+{
 public:
     virtual void unk00();
     virtual void unk04();
@@ -217,11 +224,13 @@ public:
     virtual AnimModelState* GetState();
 };
 
-namespace GdaTables {
-    void* __cdecl GetAnimName(int id, bool* out);
+namespace GdaTables
+{
+void* __cdecl GetAnimName(int id, bool* out);
 }
 
-class VoiceB {
+class VoiceB
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -235,14 +244,16 @@ public:
     virtual char IsDone();
 };
 
-class VoiceA {
+class VoiceA
+{
 public:
     virtual void vf00();
     virtual void vf04();
     virtual VoiceB* GetB();
 };
 
-class SceneChild {
+class SceneChild
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -271,7 +282,8 @@ public:
     virtual VoiceA* GetA();
 };
 
-namespace Graphics {
+namespace Graphics
+{
 
 }
 
@@ -283,17 +295,17 @@ static __forceinline int NodeLength(const ECBase::ECString& tree, AnimBase* self
     return r;
 }
 
-static __forceinline void SetNamedAnimation(AnimBase* self, int animId, float blend, const ECBase::ECString& name, const ECBase::ECString& treeName)
+static __forceinline void SetNamedAnimation(
+    AnimBase* self, int animId, float blend, const ECBase::ECString& name, const ECBase::ECString& treeName)
 {
     self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void*)&name, (void*)&treeName, true);
 }
 
 // The exe calls this instantiation's push_back as a function of its own.
-template<> void std::vector<Math::Float4>::push_back(const Math::Float4& value);
+template <> void std::vector<Math::Float4>::push_back(const Math::Float4& value);
 
-
-
-class ObjectWithMaterial {
+class ObjectWithMaterial
+{
 public:
     virtual void Slot0();
     virtual void Slot1();
@@ -304,15 +316,15 @@ public:
     virtual Graphics::MaterialObjectInstance* GetMaterialInstance();
 };
 
-
 // The parameter name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie).
-static __forceinline void SetVector4Array(ObjectWithMaterial* node, const ECBase::ECString& name,
-                                          ECBase::ECDynArray<Math::Float4>* values)
+static __forceinline void SetVector4Array(
+    ObjectWithMaterial* node, const ECBase::ECString& name, ECBase::ECDynArray<Math::Float4>* values)
 {
     node->GetMaterialInstance()->SetVector4ArrayParameter((ECBase::ECString*)&name, values, false);
 }
 
-class AnimBaseVFX : public AnimBase {
+class AnimBaseVFX : public AnimBase
+{
 public:
     AnimBaseVFX();
 };
@@ -435,7 +447,8 @@ void AnimBase::CallModelSlot37(Graphics::IBaseObject* model, int arg)
 // FUNCTION: 0x00A5CB50
 bool AnimBase::IsAnimationLoaded(void* name, void* treeName)
 {
-    return modelLods->currentModel->AsAnimatable()->HasAnimationNode(*(const ECBase::ECString*)name, *(const ECBase::ECString*)treeName);
+    return modelLods->currentModel->AsAnimatable()->HasAnimationNode(
+        *(const ECBase::ECString*)name, *(const ECBase::ECString*)treeName);
 }
 
 // From src/Animation/0x00A5CB70_AnimBase_AddToScene.cpp
@@ -464,7 +477,6 @@ void* AnimBase::GetOrientation(void* outQuat)
     out->w = 1.0f;
     if (model) {
         *out = lods->currentModel->GetOrientation();
-
     }
     return outQuat;
 }
@@ -529,17 +541,20 @@ bool AnimBase::AddModelByName(ECBase::ECString* name, int flag)
     if (model) {
         if (((ECBase::ECString&)name->Right(s_m1SuffixLength)) == *reinterpret_cast<ECBase::ECString*>(s_m1Suffix)) {
             bool result = true;
-            for (int i = 1; ; ++i) {
-                int n = name->size() - s_m1SuffixLength + 1; ECBase::ECString s = name->Left(n);
+            for (int i = 1;; ++i) {
+                int n = name->size() - s_m1SuffixLength + 1;
+                ECBase::ECString s = name->Left(n);
                 s.append((long)i);
                 Graphics::IRenderableNode* p = modelLods->currentModel->FindRenderableNodeByName(&s);
-                if (!p) break;
+                if (!p)
+                    break;
                 result &= SetTintMaskColors(p, (void*)flag);
             }
             return result;
         }
         Graphics::IRenderableNode* p = modelLods->currentModel->FindRenderableNodeByName(name);
-        if (p) return SetTintMaskColors(p, (void*)flag);
+        if (p)
+            return SetTintMaskColors(p, (void*)flag);
     }
     return false;
 }
@@ -550,9 +565,11 @@ bool AnimBase::SetTintMask(void* meshName, void* texture)
 {
     const ECBase::ECString* textureName = (const ECBase::ECString*)texture;
     if (!textureName->empty()) {
-        Graphics::IRenderableNode* node = modelLods->currentModel->FindRenderableNodeByName((const ECBase::ECString*)meshName);
+        Graphics::IRenderableNode* node
+            = modelLods->currentModel->FindRenderableNodeByName((const ECBase::ECString*)meshName);
         if (node != 0) {
-            static_cast<Graphics::MaterialObjectInstance*>(node->GetMaterialInstance())->SetTextureParameter(L"mml_tTintMask", *textureName);
+            static_cast<Graphics::MaterialObjectInstance*>(node->GetMaterialInstance())
+                ->SetTextureParameter(L"mml_tTintMask", *textureName);
         }
     }
     return true;
@@ -587,7 +604,7 @@ void AnimBase::OnModelActivated(int state)
         AddModelToScene(modelLods->currentModel);
         ResetGore();
     }
-    void (__cdecl* cb)(unsigned int, int) = modelActivatedCallback;
+    void(__cdecl * cb)(unsigned int, int) = modelActivatedCallback;
     currentLodLevel = ownerLodLevel;
     if (cb != 0) {
         cb(modelActivatedCallbackArg, state);
@@ -703,7 +720,8 @@ void AnimBase::Unload()
 
 // From src/Animation/0x00A5E940_AnimBase_IsAnimationLooping.cpp
 // FUNCTION: 0x00A5E940
-bool AnimBase::IsAnimationLooping(unsigned int animId) {
+bool AnimBase::IsAnimationLooping(unsigned int animId)
+{
     bool result = false;
     unsigned char found;
     if (modelLods->currentModel) {
@@ -714,12 +732,21 @@ bool AnimBase::IsAnimationLooping(unsigned int animId) {
             Graphics::IAnimatable* obj = modelLods->currentModel->AsAnimatable();
             if (obj) {
                 void* tree = FindTreeNameForClip(clip);
-                if (tree) result = obj->IsAnimationNodeLooping(clip, tree);
-                else { if (GdaTables::AnimTypeHasFlag(id, 1) == 1) result = true; else result = false; }
+                if (tree)
+                    result = obj->IsAnimationNodeLooping(clip, tree);
+                else {
+                    if (GdaTables::AnimTypeHasFlag(id, 1) == 1)
+                        result = true;
+                    else
+                        result = false;
+                }
             }
         }
     } else {
-        if (GdaTables::AnimTypeHasFlag(animId, 1) == 1) result = true; else result = false;
+        if (GdaTables::AnimTypeHasFlag(animId, 1) == 1)
+            result = true;
+        else
+            result = false;
     }
     return result;
 }
@@ -761,7 +788,8 @@ void AnimBase::FadeInTreeIfSilent(void* tree, float blend)
 int AnimBase::GetNodeLengthById(unsigned int id)
 {
     int result = 0;
-    if (id == 0) return 0;
+    if (id == 0)
+        return 0;
     AnimClip* clip = GetNodeById(id);
     if (clip) {
         result = clip->GetLengthMs();
@@ -770,7 +798,8 @@ int AnimBase::GetNodeLengthById(unsigned int id)
         if (model && model->AsAnimatable()) {
             unsigned char found = 0;
             ECBase::ECString* name = GdaTables::GetAnimName(id, &found);
-            if (found) result = GetNodeLengthByName(name);
+            if (found)
+                result = GetNodeLengthByName(name);
         }
     }
     return result;
@@ -795,7 +824,8 @@ float AnimBase::GetWeightById(int animId, void* treeName)
 
 // From src/Animation/0x00A5F860_AnimBase_PlayAnimationByName.cpp
 // FUNCTION: 0x00A5F860
-bool AnimBase::PlayAnimationByName(void* name, void* treeName, float speed, float startOffset, float weight, float blend)
+bool AnimBase::PlayAnimationByName(
+    void* name, void* treeName, float speed, float startOffset, float weight, float blend)
 {
     bool result = false;
     Graphics::IBaseObject* holder = modelLods->currentModel;
@@ -823,7 +853,8 @@ bool AnimBase::PlayAnimationByName(void* name, void* treeName, float speed, floa
 
 // From src/Animation/0x00A5FCC0_AnimBase_SetCurrentAnimation.cpp
 // FUNCTION: 0x00A5FCC0
-void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float startOffset, void* name, void* treeName, bool startRootMotion)
+void AnimBase::SetCurrentAnimation(
+    int animId, float speed, float blend, float startOffset, void* name, void* treeName, bool startRootMotion)
 {
     if (IsAnimationLooping(animId)) {
         nextAnimId = animId;
@@ -854,7 +885,8 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
 
 // From src/Animation/0x00A60220_AnimBase_SetCurrentAnimationByName.cpp
 // FUNCTION: 0x00A60220
-void AnimBase::SetCurrentAnimationByName(void* name, float speed, float blend, float startOffset, void* treeName, bool startRootMotion)
+void AnimBase::SetCurrentAnimationByName(
+    void* name, float speed, float blend, float startOffset, void* treeName, bool startRootMotion)
 {
     SetCurrentAnimation(0, speed, blend, startOffset, name, treeName, startRootMotion);
 }
@@ -961,7 +993,10 @@ void AnimBase::AddLodModelName(void* name, unsigned int level)
 // From src/Animation/0x00A61900_AnimBase_SetOpacity.cpp
 // FUNCTION: 0x00A61900
 bool AnimBase::SetOpacity(float a, bool b)
-{ AnimModelInstance* m = (AnimModelInstance *)(((AnimModelLods* volatile&)modelLods)->currentModel); return ApplyModelOpacity(m,a,b); }
+{
+    AnimModelInstance* m = (AnimModelInstance*)(((AnimModelLods* volatile&)modelLods)->currentModel);
+    return ApplyModelOpacity(m, a, b);
+}
 
 // From src/Animation/0x00A61920_AnimBase_SetFlaggedMeshValue.cpp
 // FUNCTION: 0x00A61920
@@ -1063,7 +1098,7 @@ bool AnimBase::SetFacingFromDirection(Vector3* direction, bool useElevation)
             part->GetOrientation(&q);
             float yaw = FUN_004EE570(*direction);
             float pitch = useElevation ? FUN_004EE5A0(direction) : Quaternion::Pitch(&q);
-            float roll = reinterpret_cast<float (__cdecl *)(RollArgument)>(&Quaternion::Roll)(q);
+            float roll = reinterpret_cast<float(__cdecl*)(RollArgument)>(&Quaternion::Roll)(q);
             Quaternion out;
             ModelObj* m = (ModelObj*)(base + 8);
             m->SetRotation(Quaternion::FromYawPitchRoll(&out, yaw, pitch, roll));
@@ -1077,7 +1112,7 @@ bool AnimBase::SetFacingFromDirection(Vector3* direction, bool useElevation)
 // FUNCTION: 0x00A5D2B0
 void AnimBase::ForwardAnimatable9C()
 {
-    AnimModel* m = (AnimModel *)(modelLods->currentModel);
+    AnimModel* m = (AnimModel*)(modelLods->currentModel);
     if (m != 0) {
         AnimModelState* s = m->GetState();
         if (s != 0) {
@@ -1112,7 +1147,7 @@ bool AnimBase::IsVoiceFinished()
             return false;
     }
     AnimModelLods* lods = modelLods;
-    SceneChild* child = (SceneChild *)(lods->currentModel);
+    SceneChild* child = (SceneChild*)(lods->currentModel);
     if (child != 0) {
         VoiceA* a = child->GetA();
         if (a != 0) {
@@ -1128,7 +1163,7 @@ bool AnimBase::IsVoiceFinished()
 // FUNCTION: 0x00A5D980
 void AnimBase::RemoveFromScene()
 {
-    Graphics::ISceneInstance* scene = (Graphics::ISceneInstance *)(GetSceneInstance());
+    Graphics::ISceneInstance* scene = (Graphics::ISceneInstance*)(GetSceneInstance());
     if (scene != 0) {
         scene->RemoveObject(modelLods->currentModel, 0);
     }

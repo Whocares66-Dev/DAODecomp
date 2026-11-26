@@ -4,7 +4,7 @@
 #include "CCTriggerTrap.h"
 #include "Math/Vector4f.h"
 #include "CCTrigger.h"
-#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#include "Gff4/RootedFile.h" // verified class header (tools/adopt.py)
 #include <math.h>
 #include <string>
 #include <vector>
@@ -12,19 +12,24 @@
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 #include "CCModule.h"
-#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Template.h" // verified class header (tools/adopt.py)
 
-__forceinline float Abs(float v) { return (float)fabs(v); }
+__forceinline float Abs(float v)
+{
+    return (float)fabs(v);
+}
 
 // 0x0079ADD0 CCTrigger::~CCTrigger.
 
 // the exe calls these out of line
-namespace std {
-template<> basic_string<wchar_t>::~basic_string();
-template<> void vector<void*>::_Tidy() throw();
+namespace std
+{
+template <> basic_string<wchar_t>::~basic_string();
+template <> void vector<void*>::_Tidy() throw();
 }
 
-namespace SaveSchema {
+namespace SaveSchema
+{
 void __cdecl AddObjectEventScriptField(void* builder, void* arg);
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template* builder, void* arg);
 }
@@ -118,20 +123,25 @@ int CCTrigger::ContainsPoint(const float* point)
                 if (yAt > point[1]) {
                     if (Abs(points[b].y - points[a].y) > Abs(points[b].x - points[a].x)) {
                         if (points[b].y > points[a].y) {
-                            if (points[a].y <= yAt && points[b].y > yAt) ++crossings;
+                            if (points[a].y <= yAt && points[b].y > yAt)
+                                ++crossings;
                         } else if (points[a].y > points[b].y) {
-                            if (points[b].y < yAt && points[a].y >= yAt) ++crossings;
+                            if (points[b].y < yAt && points[a].y >= yAt)
+                                ++crossings;
                         }
                     } else {
                         if (points[b].x > points[a].x) {
-                            if (px >= points[a].x && points[b].x > px) ++crossings;
+                            if (px >= points[a].x && points[b].x > px)
+                                ++crossings;
                         } else if (points[a].x > points[b].x) {
-                            if (px > points[b].x && points[a].x >= px) ++crossings;
+                            if (px > points[b].x && points[a].x >= px)
+                                ++crossings;
                         }
                     }
                 }
             }
-            if (points[b].x == point[0] && (points[b].y > point[1] || points[a].y >= point[1])) ++crossings;
+            if (points[b].x == point[0] && (points[b].y > point[1] || points[a].y >= point[1]))
+                ++crossings;
             ++i;
         } while (i < outlineCount);
     }
@@ -175,8 +185,7 @@ void CCTrigger::DefineSaveStruct(void* templ, void* registry)
     CCObject::SaveSchema_ScriptVarTable(templ, (int)registry);
     typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*SaveFieldMethod)(unsigned int, Gff4::FieldType);
-    SaveFieldMethod addField = reinterpret_cast<SaveFieldMethod>(
-        static_cast<FieldMethod>(&Gff4::Template::AddField));
+    SaveFieldMethod addField = reinterpret_cast<SaveFieldMethod>(static_cast<FieldMethod>(&Gff4::Template::AddField));
     (((Gff4::Template*)templ)->*addField)(0x3ef0, Gff4::FieldType(5));
     (((Gff4::Template*)templ)->*addField)(0x3ee5, Gff4::FieldType(0x8000000a));
 }

@@ -2,7 +2,7 @@
 #include "Graphics/MaterialParameterNames.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Float4.h"
-#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
+#include "Math/Matrix4x4f.h" // verified class header (tools/adopt.py)
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "Graphics/MaterialArtVector4f.h"
@@ -17,26 +17,39 @@
 
 int Graphics::MaterialObject::s_instanceCount;
 
-namespace std {
-template<> void vector<Math::Float4>::resize(size_type newSize);
+namespace std
+{
+template <> void vector<Math::Float4>::resize(size_type newSize);
 }
-
 
 // From src/Rendering/0x004FE900_Graphics_MaterialObject_GetResourceContext.cpp
 // FUNCTION: 0x004FE900
-int Graphics::MaterialObject::GetResourceContext() { return materialId; }
+int Graphics::MaterialObject::GetResourceContext()
+{
+    return materialId;
+}
 
 // From src/Rendering/0x004FE910_Graphics_MaterialObject_GetDeclaredTextures.cpp
 // FUNCTION: 0x004FE910
-ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>* Graphics::MaterialObject::GetDeclaredTextures() { return &declaredTextures; }
+ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>* Graphics::MaterialObject::GetDeclaredTextures()
+{
+    return &declaredTextures;
+}
 
 // From src/Rendering/0x004FE930_Graphics_MaterialObject_SetOverride.cpp
 // FUNCTION: 0x004FE930
-void Graphics::MaterialObject::SetOverride(const ECBase::ECString& name) { name38 = name; }
+void Graphics::MaterialObject::SetOverride(const ECBase::ECString& name)
+{
+    name38 = name;
+}
 
 // From src/Rendering/0x004FE940_Graphics_MaterialObject_SetSemantic.cpp
 // FUNCTION: 0x004FE940
-void Graphics::MaterialObject::SetSemantic(void* sem) { if (sem != 0) semantic = (unsigned int)sem; }
+void Graphics::MaterialObject::SetSemantic(void* sem)
+{
+    if (sem != 0)
+        semantic = (unsigned int)sem;
+}
 
 // From src/Rendering/0x004FF370_Graphics_MaterialObject_HasVector4Parameter.cpp
 // FUNCTION: 0x004FF370
@@ -132,15 +145,20 @@ void Graphics::MaterialObject::ClearParameters()
 // From src/Rendering/0x00502220_Graphics_MaterialObject_MaterialObject.cpp
 // FUNCTION: 0x00502220
 Graphics::MaterialObject::MaterialObject(void* resource_context)
- : handle(0), field14(0), field18(-1), textureDefaults(0),
- vector4ArrayDefaults(ECBase::ECDynArray<Math::Float4>(0)), vector4Defaults(Math::Float4()), declaredTextures(0)
+    : handle(0)
+    , field14(0)
+    , field18(-1)
+    , textureDefaults(0)
+    , vector4ArrayDefaults(ECBase::ECDynArray<Math::Float4>(0))
+    , vector4Defaults(Math::Float4())
+    , declaredTextures(0)
 {
- materialId = (unsigned)resource_context;
- handle = (int*)0;
- field10 = 1;
- serial = s_nextId;
- ++s_nextId;
- ++s_instanceCount;
+    materialId = (unsigned)resource_context;
+    handle = (int*)0;
+    field10 = 1;
+    serial = s_nextId;
+    ++s_nextId;
+    ++s_instanceCount;
 }
 
 // From src/Rendering/0x00502430_Graphics_MaterialObject_MaterialObject.cpp
@@ -165,7 +183,7 @@ void Graphics::MaterialObject::SetVector4ArrayParameter(void* name, void* array)
 bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::MaterialArtParameter*>& params)
 {
     bool ok = true;
-    for (unsigned int idx = params.size(); idx != 0; ) {
+    for (unsigned int idx = params.size(); idx != 0;) {
         MaterialArtParameter* param = params[--idx];
         void* name = param->GetName();
         if (param->GetType() == 0) {
@@ -175,7 +193,8 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
         } else if (param->GetType() == 1) {
             if (!HasFloatParameter(name)) {
                 if (param->IsDefault()) {
-                    const float* value = static_cast<const float*>(static_cast<MaterialArtFloat*>(param)->GetValuePointer());
+                    const float* value
+                        = static_cast<const float*>(static_cast<MaterialArtFloat*>(param)->GetValuePointer());
                     SetFloatParameter(name, *value);
                 } else {
                     SetFloatParameter(name, 0.0f);
@@ -184,8 +203,8 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
         } else if (param->GetType() == 2) {
             if (!HasVector4Parameter(name)) {
                 if (param->IsDefault()) {
-                    ECBase::ECDynArray<Math::Float4>* values =
-                        static_cast<ECBase::ECDynArray<Math::Float4>*>(static_cast<MaterialArtVector4f*>(param)->GetValuePointer());
+                    ECBase::ECDynArray<Math::Float4>* values = static_cast<ECBase::ECDynArray<Math::Float4>*>(
+                        static_cast<MaterialArtVector4f*>(param)->GetValuePointer());
                     if (values->Count() == 1)
                         SetVector4Parameter(name, *static_cast<const Math::Float4*>(values->At(0)));
                     else
@@ -198,8 +217,8 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             if (!HasVector4ArrayParameter(name)) {
                 if (param->IsDefault()) {
                     MaterialArtVector4f* vectorParam = static_cast<MaterialArtVector4f*>(param);
-                    ECBase::ECDynArray<Math::Float4>* values =
-                        static_cast<ECBase::ECDynArray<Math::Float4>*>(vectorParam->GetValuePointer());
+                    ECBase::ECDynArray<Math::Float4>* values
+                        = static_cast<ECBase::ECDynArray<Math::Float4>*>(vectorParam->GetValuePointer());
                     if (values->size() >= vectorParam->count) {
                         values->resize(vectorParam->count);
                         SetVector4ArrayParameter(name, values);
@@ -237,8 +256,8 @@ void Graphics::MaterialObject::GetMemoryFootprint(int* size, int* video_size)
 
     {
         Map<unsigned int, Multithreading::SynchSafePointer<int> >::Iterator it;
-        const Map<unsigned int, Multithreading::SynchSafePointer<int> >* texMap =
-            reinterpret_cast<const Map<unsigned int, Multithreading::SynchSafePointer<int> >*>(&textureDefaults);
+        const Map<unsigned int, Multithreading::SynchSafePointer<int> >* texMap
+            = reinterpret_cast<const Map<unsigned int, Multithreading::SynchSafePointer<int> >*>(&textureDefaults);
         texMap->Begin(it);
         while (it.valid) {
             *size += sizeof(unsigned int);
@@ -315,11 +334,11 @@ bool Graphics::MaterialObject::ApplyMaterialDefaults()
     }
     if (field10) {
         ECBase::ECDynArray<MaterialSemantic*>* semantics = ((Material*)handle.Get())->GetSemantics();
-        for (unsigned int i = semantics->Count(); i != 0; ) {
+        for (unsigned int i = semantics->Count(); i != 0;) {
             MaterialTechnique* technique = (MaterialTechnique*)(*semantics)[--i]->GetTechnique();
             if (technique) {
                 ECBase::ECDynArray<MaterialPass*>* passes = technique->vf0C();
-                for (unsigned int j = passes->Count(); j != 0; ) {
+                for (unsigned int j = passes->Count(); j != 0;) {
                     if (!ApplyParamDefaults(*(*passes)[--j]->GetArtParameters())) {
                         field10 = false;
                         break;

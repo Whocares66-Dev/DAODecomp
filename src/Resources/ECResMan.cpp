@@ -1,26 +1,35 @@
 #include "ECBase/ECString.h"
 #include <windows.h>
-#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h" // verified class header (tools/adopt.py)
 
-namespace ECResMan {
-    bool __cdecl IsValidResourceName(const ECBase::ECString& name, bool strictSingleDot);
+namespace ECResMan
+{
+bool __cdecl IsValidResourceName(const ECBase::ECString& name, bool strictSingleDot);
 }
 
-namespace ECResMan {
+namespace ECResMan
+{
 ECBase::ECString GetFileExtension(ECBase::ECString* path);
 }
 
 extern ECBase::ECString g_emptyString;
 
-// best attempt, score 41 (0 = match), GPT-6.1 Terra (Codex): Best score 41, 581 bytes, no reference problems; differences at +0xb2-0xd4 initialization and color stack offset, +0xec-0x109 selection registers, +0x11d comparison direction, +0x14c-0x163 and +0x1e3 color offset. Grouped vector and temporary locals to match frame and calls, pointer selection improved score from 333 to 41; alignment and declaration-order variants failed to fix color allocation. Suspect padded or naturally aligned color type and source-level accessor shape.
+// best attempt, score 41 (0 = match), GPT-6.1 Terra (Codex): Best score 41, 581 bytes, no reference problems;
+// differences at +0xb2-0xd4 initialization and color stack offset, +0xec-0x109 selection registers, +0x11d comparison
+// direction, +0x14c-0x163 and +0x1e3 color offset. Grouped vector and temporary locals to match frame and calls,
+// pointer selection improved score from 333 to 41; alignment and declaration-order variants failed to fix color
+// allocation. Suspect padded or naturally aligned color type and source-level accessor shape.
 
-namespace GraphicsStructures {
-class GraphicsStructuresManager {
+namespace GraphicsStructures
+{
+class GraphicsStructuresManager
+{
 public:
     static GraphicsStructuresManager* Get();
     virtual void vf00();
     virtual void vf04();
-    virtual Graphics::IBaseObject* vf08(void* a, void* b, int c, int d, int e, const ECBase::ECString* f, const ECBase::ECString* g);
+    virtual Graphics::IBaseObject* vf08(
+        void* a, void* b, int c, int d, int e, const ECBase::ECString* f, const ECBase::ECString* g);
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -41,8 +50,10 @@ public:
 };
 }
 
-namespace Graphics {
-class IGraphics {
+namespace Graphics
+{
+class IGraphics
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -60,7 +71,8 @@ public:
 extern Graphics::IGraphics* g_graphics;
 extern ECBase::ECString g_emptyString;
 
-namespace ECResMan {
+namespace ECResMan
+{
 unsigned char __stdcall ReloadModelInstances(void* resource);
 }
 
@@ -76,7 +88,8 @@ struct NameStorage {
 
 typedef Graphics::IBaseObject Model;
 // IBaseObject has placeholder signatures for these four slots.
-class ModelMethods {
+class ModelMethods
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -110,9 +123,8 @@ bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString& name, bool st
             if (lastDot > 0 && strictSingleDot == true)
                 return false;
             lastDot = i;
-        } else if ((c < L'a' || c > L'z') && (c < L'A' || c > L'Z') &&
-                   (c < L'0' || c > L'9') && c != L'_' && c != L'-' &&
-                   c != L'(' && c != L')' && c != L' ') {
+        } else if ((c < L'a' || c > L'z') && (c < L'A' || c > L'Z') && (c < L'0' || c > L'9') && c != L'_' && c != L'-'
+            && c != L'(' && c != L')' && c != L' ') {
             return false;
         }
     }
@@ -134,7 +146,8 @@ ECBase::ECString ECResMan::GetFileExtension(ECBase::ECString* path)
 
 // From src/Resources/0x00602B70_ECResMan_ReloadModelInstances.cpp
 // FUNCTION: 0x00602B70
-unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource) {
+unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource)
+{
     struct Locals {
         int pad[3];
         Quaternion orientation;
@@ -142,36 +155,53 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource) {
         void* key;
         Math::Vector4f transform;
         Quaternion color;
-        __forceinline Locals(void* p) : ids((key = p, 0)) {}
+        __forceinline Locals(void* p)
+            : ids((key = p, 0))
+        {
+        }
     } ctx(resource);
     if (!GraphicsStructures::GraphicsStructuresManager::Get()->FillIds(resource, &ctx.ids)) {
         return 0;
     }
     Graphics::ISceneInstance* scene = g_graphics->GetScene();
     int count = ctx.ids.RawFirst() == 0 ? 0 : (ctx.ids.RawLast() - ctx.ids.RawFirst());
-    Quaternion& col = ctx.orientation; col.x=0.0f; col.y=0.0f; col.z=0.0f; col.w=1.0f;
-    Math::Vector4f pos; pos.w=1.0f; pos.x=0.0f; pos.y=0.0f; pos.z=0.0f;
+    Quaternion& col = ctx.orientation;
+    col.x = 0.0f;
+    col.y = 0.0f;
+    col.z = 0.0f;
+    col.w = 1.0f;
+    Math::Vector4f pos;
+    pos.w = 1.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
     NameStorage name;
     for (int i = 0; i < count; ++i) {
         Model* obj;
         GraphicsStructures::Object** entry;
         GraphicsStructures::Object** first = ctx.ids.RawFirst();
-        unsigned size = first ? ctx.ids.RawLast()-first : 0;
-        if ((unsigned)i < size) entry=first+i;
-        else entry=&ECBase::ECDynArray<GraphicsStructures::Object*>::s_default;
-        obj=reinterpret_cast<Model*>(*entry);
+        unsigned size = first ? ctx.ids.RawLast() - first : 0;
+        if ((unsigned)i < size)
+            entry = first + i;
+        else
+            entry = &ECBase::ECDynArray<GraphicsStructures::Object*>::s_default;
+        obj = reinterpret_cast<Model*>(*entry);
         Math::Vector4f* r = reinterpret_cast<ModelMethods*>(obj)->GetPosition(&ctx.transform);
         if (&pos != r) {
             pos = *r;
         }
         Quaternion* c = reinterpret_cast<ModelMethods*>(obj)->GetOrientation(&ctx.color);
-        col.x = c->x; col.y = c->y; col.z = c->z; col.w = c->w;
+        col.x = c->x;
+        col.y = c->y;
+        col.z = c->z;
+        col.w = c->w;
         name.FUN_004C2AB0(reinterpret_cast<ModelMethods*>(obj)->GetName());
         if (scene)
             scene->RemoveObject(obj, false);
         GraphicsStructures::GraphicsStructuresManager::Get()->vf24(obj);
         delete obj;
-        Model* n = GraphicsStructures::GraphicsStructuresManager::Get()->vf08(ctx.key, &name.get(), -1, -1, 0, &g_emptyString, &g_emptyString);
+        Model* n = GraphicsStructures::GraphicsStructuresManager::Get()->vf08(
+            ctx.key, &name.get(), -1, -1, 0, &g_emptyString, &g_emptyString);
         if (n) {
             reinterpret_cast<ModelMethods*>(n)->SetPosition(&pos);
             n->SetOrientation(&col);

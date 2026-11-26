@@ -1,7 +1,7 @@
-#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CRules.h" // verified class header (tools/adopt.py)
 #include "GdaTables.h"
 #include <xmmintrin.h>
-#include "Quaternion.h"  // verified class header (tools/adopt.py)
+#include "Quaternion.h" // verified class header (tools/adopt.py)
 
 extern CRules* g_rules;
 
@@ -93,7 +93,8 @@ int __cdecl GdaTables::GetDeathAnimation(unsigned int row, int unsync, int castC
 
 // From src/Resources/0x005CA7B0_GdaTables_GetSyncPlacement.cpp
 // FUNCTION: 0x005CA7B0
-bool __cdecl GdaTables::GetSyncPlacement(int table, int row, float* percentage, float* angleAttack, float* angleTarget, float* distance)
+bool __cdecl GdaTables::GetSyncPlacement(
+    int table, int row, float* percentage, float* angleAttack, float* angleTarget, float* distance)
 {
     bool ok = false;
     float v;
@@ -120,21 +121,23 @@ bool __cdecl GdaTables::GetSyncPlacement(int table, int row, float* percentage, 
 
 // From src/Resources/0x005CA860_GdaTables_ComputeSyncPlacement.cpp
 // FUNCTION: 0x005CA860
-bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, float* partnerPos, float* partnerOrient, float* outPos, float* outFacing)
+bool __cdecl GdaTables::ComputeSyncPlacement(
+    int table, int row, float* partnerPos, float* partnerOrient, float* outPos, float* outFacing)
 {
     float* facing = outFacing;
-    struct { float distance, angleTarget, angleAttack; } values;
-
+    struct {
+        float distance, angleTarget, angleAttack;
+    } values;
 
     bool ok;
     {
-    float percentage;
-    ok = GdaTables::GetSyncPlacement(table, row, &percentage, &values.angleAttack, &values.angleTarget, &values.distance);
+        float percentage;
+        ok = GdaTables::GetSyncPlacement(
+            table, row, &percentage, &values.angleAttack, &values.angleTarget, &values.distance);
     }
     if (ok) {
         __declspec(align(16)) float off[4];
         __declspec(align(16)) float rv[4];
-        
 
         __declspec(align(16)) Quaternion q = Quaternion::FromYawPitchRoll(-values.angleTarget, 0.0f, 0.0f);
         Quaternion::RotateVector((Vector3*)rv, &q, (Vector3*)partnerOrient);
@@ -143,7 +146,8 @@ bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, float* partnerP
         off[2] = rv[2] * values.distance;
         *(__m128*)outPos = _mm_add_ps(*(__m128*)partnerPos, *(__m128*)off);
         __declspec(align(16)) float res[4];
-        *(__m128*)facing = *(__m128*)Quaternion::RotateVector((Vector3*)res, &(Quaternion::FromYawPitchRoll((float)(180.0 - values.angleAttack), 0.0f, 0.0f)), (Vector3*)partnerOrient);
+        *(__m128*)facing = *(__m128*)Quaternion::RotateVector((Vector3*)res,
+            &(Quaternion::FromYawPitchRoll((float)(180.0 - values.angleAttack), 0.0f, 0.0f)), (Vector3*)partnerOrient);
     }
     return ok;
 }

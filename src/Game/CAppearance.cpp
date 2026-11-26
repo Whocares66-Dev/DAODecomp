@@ -1,13 +1,13 @@
 #include "CAppearance.h"
 #include "ECBase/ECString.h"
 #include <math.h>
-#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CRules.h" // verified class header (tools/adopt.py)
 #include <windows.h>
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/IBaseObject.h"
 #include "AnimModelLods.h"
 #include "AnimBase.h"
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
 
 class C2DASource;
@@ -18,23 +18,28 @@ struct NumberedNameOperand {
     ECBase::ECString FUN_004C3510(long value) const;
 };
 
-Graphics::IRenderableNode* FindEquipmentPartNode(CAppearance* app, AnimBase* model, unsigned char part);  // 0x006A1090
+Graphics::IRenderableNode* FindEquipmentPartNode(CAppearance* app, AnimBase* model, unsigned char part); // 0x006A1090
 
 // The node's hidden bit (0x400 of its flags), synced to Umbra when it changes.
 static __forceinline void SetNodeHidden(Graphics::IRenderableNode* node, bool hidden)
 {
     unsigned int oldFlags = node->flags;
-    if (hidden) node->flags |= 0x400;
-    else node->flags &= ~0x400;
-    if (node->flags != oldFlags) node->SyncUmbraProperties(oldFlags);
+    if (hidden)
+        node->flags |= 0x400;
+    else
+        node->flags &= ~0x400;
+    if (node->flags != oldFlags)
+        node->SyncUmbraProperties(oldFlags);
 }
 
-class TintFile {
+class TintFile
+{
 public:
     bool LoadFromGdaRow(void* out, unsigned int row, int tableId);
 };
 
-namespace Multithreading {
+namespace Multithreading
+{
 }
 
 // From src/Game/0x00747B40_CAppearance_SetOriginalType.cpp
@@ -68,8 +73,19 @@ void CAppearance::SetMorphName(const ECBase::ECString* name)
 void CAppearance::SetGore(float value)
 {
     value = (0.0 > (value < 1.0 ? value : 1.0f)) ? 0.0f : (value < 1.0 ? value : 1.0f);
-    gore[0] = value; gore[1] = value; gore[2] = value; gore[3] = value; gore[4] = value; gore[5] = value; gore[6] = value;
-    headPartGore[0] = value; headPartGore[1] = value; headPartGore[2] = value; headPartGore[3] = value; headPartGore[4] = value; headPartGore[5] = value;
+    gore[0] = value;
+    gore[1] = value;
+    gore[2] = value;
+    gore[3] = value;
+    gore[4] = value;
+    gore[5] = value;
+    gore[6] = value;
+    headPartGore[0] = value;
+    headPartGore[1] = value;
+    headPartGore[2] = value;
+    headPartGore[3] = value;
+    headPartGore[4] = value;
+    headPartGore[5] = value;
 }
 
 // From src/Game/0x00747CF0_CAppearance_GetSlotBaseItem.cpp
@@ -393,10 +409,18 @@ unsigned int CAppearance::GetModelKind(unsigned char original)
         if (g_rules->GetString(2, type, 0x5d092182, &name)) {
             unsigned short c = *name.ToLowerAscii().c_str();
             switch (c) {
-            case 0x73: kind = 1; break;
-            case 0x77: kind = 2; break;
-            case 0x68: kind = 4; break;
-            case 0x70: kind = 8; break;
+            case 0x73:
+                kind = 1;
+                break;
+            case 0x77:
+                kind = 2;
+                break;
+            case 0x68:
+                kind = 4;
+                break;
+            case 0x70:
+                kind = 8;
+                break;
             }
         }
     }
@@ -415,21 +439,27 @@ void CAppearance::UpdateHeadPartVisibility(void* appearance, void* model)
             for (; part < 6; ++part) {
                 ECBase::ECString name;
                 ((CAppearance*)appearance)->HeadPartName(&name, part);
-                if (name.size() == 0) continue;
+                if (name.size() == 0)
+                    continue;
                 {
                     int i;
                     for (i = 1; i < 10; ++i) {
-                        ECBase::ECString key = reinterpret_cast<const NumberedNameOperand&>(name.Left(name.size() - 1)).FUN_004C3510(i);
+                        ECBase::ECString key
+                            = reinterpret_cast<const NumberedNameOperand&>(name.Left(name.size() - 1)).FUN_004C3510(i);
                         Graphics::IRenderableNode* node = holderModel->FindRenderableNodeByName(&key);
                         if (node == 0) {
                             break;
                         }
                         if (decap == 1) {
-                            if (part == 4) SetNodeHidden(node, false);
-                            else SetNodeHidden(node, true);
+                            if (part == 4)
+                                SetNodeHidden(node, false);
+                            else
+                                SetNodeHidden(node, true);
                         } else {
-                            if (part == 4) SetNodeHidden(node, true);
-                            else SetNodeHidden(node, false);
+                            if (part == 4)
+                                SetNodeHidden(node, true);
+                            else
+                                SetNodeHidden(node, false);
                         }
                     }
                 }
@@ -437,8 +467,10 @@ void CAppearance::UpdateHeadPartVisibility(void* appearance, void* model)
 
             Graphics::IRenderableNode* n = FindEquipmentPartNode((CAppearance*)appearance, (AnimBase*)model, 5);
             if (n != 0) {
-                if (decap == 1) SetNodeHidden(n, true);
-                else SetNodeHidden(n, false);
+                if (decap == 1)
+                    SetNodeHidden(n, true);
+                else
+                    SetNodeHidden(n, false);
             }
         }
     }

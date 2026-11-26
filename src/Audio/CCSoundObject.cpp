@@ -15,7 +15,10 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 
-namespace std { template<> basic_string<wchar_t>::~basic_string(); }
+namespace std
+{
+template <> basic_string<wchar_t>::~basic_string();
+}
 // Other matched SmartObject constructors inherit these two concrete methods.
 // Turn the incorrect pure specifiers into static constants without changing layout.
 // These headers carry different declarations for their dependencies.
@@ -24,7 +27,8 @@ extern unsigned char DAT_00B59404;
 void RemoveFromArea();
 
 // Complete the verified vector specialization's cleanup declarations.
-__forceinline void AddFieldInline(Gff4::Template& local, unsigned int id, unsigned int value) {
+__forceinline void AddFieldInline(Gff4::Template& local, unsigned int id, unsigned int value)
+{
     Gff4::FieldType typeWord(value);
     local.AddField(id, typeWord);
 }
@@ -165,27 +169,27 @@ CCSoundObject::~CCSoundObject()
 // FUNCTION: 0x007C3170
 unsigned int CCSoundObject::SaveTemplate(void* schema)
 {
- Gff4::Template local(0x31444e53);
- CCObject::SaveSchema_IdTagPosition(&local,(int)schema);
- AddFieldInline(local,0x4204,0xe);
- AddFieldInline(local,0x4205,5);
- AddFieldInline(local,0x4206,0xe);
- AddFieldInline(local,0x4207,8);
- AddFieldInline(local,0x4208,8);
- AddFieldInline(local,0x4209,8);
- AddFieldInline(local,0x420a,8);
- AddFieldInline(local,0x420b,8);
- AddFieldInline(local,0x420c,8);
- AddFieldInline(local,0x420d,8);
- AddFieldInline(local,0x420e,8);
- AddFieldInline(local,0x420f,8);
- AddFieldInline(local,0x4210,5);
- AddFieldInline(local,0x4211,5);
- AddFieldInline(local,0x4212,8);
- AddFieldInline(local,0x4213,8);
- AddFieldInline(local,0x4214,8);
- AddFieldInline(local,0x4215,8);
- AddFieldInline(local,0x4216,5);
- AddFieldInline(local,0x4217,5);
- return ((Gff4::RootedFile*)schema)->AddTemplate(&local);
+    Gff4::Template local(0x31444e53);
+    CCObject::SaveSchema_IdTagPosition(&local, (int)schema);
+    AddFieldInline(local, 0x4204, 0xe);
+    AddFieldInline(local, 0x4205, 5);
+    AddFieldInline(local, 0x4206, 0xe);
+    AddFieldInline(local, 0x4207, 8);
+    AddFieldInline(local, 0x4208, 8);
+    AddFieldInline(local, 0x4209, 8);
+    AddFieldInline(local, 0x420a, 8);
+    AddFieldInline(local, 0x420b, 8);
+    AddFieldInline(local, 0x420c, 8);
+    AddFieldInline(local, 0x420d, 8);
+    AddFieldInline(local, 0x420e, 8);
+    AddFieldInline(local, 0x420f, 8);
+    AddFieldInline(local, 0x4210, 5);
+    AddFieldInline(local, 0x4211, 5);
+    AddFieldInline(local, 0x4212, 8);
+    AddFieldInline(local, 0x4213, 8);
+    AddFieldInline(local, 0x4214, 8);
+    AddFieldInline(local, 0x4215, 8);
+    AddFieldInline(local, 0x4216, 5);
+    AddFieldInline(local, 0x4217, 5);
+    return ((Gff4::RootedFile*)schema)->AddTemplate(&local);
 }

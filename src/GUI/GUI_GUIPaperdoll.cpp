@@ -5,12 +5,14 @@
 #include "Stub.h"
 #include "CCCreature.h"
 #include <windows.h>
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "Gff4/BlockRef.h"
 #include "CClientExoApp.h"
 
-namespace SmartData {
-class TokenData {
+namespace SmartData
+{
+class TokenData
+{
 public:
     virtual void Slot0();
     virtual void Slot1();
@@ -21,18 +23,21 @@ public:
     virtual unsigned int GetTokenHash(const ECBase::ECString& name);
 };
 
-class TokenManager {
+class TokenManager
+{
 public:
     int pad0;
-    TokenData data;   // +0x4
+    TokenData data; // +0x4
     static TokenManager* Get();
     void ClearObject(unsigned int hash);
 };
 }
 
-namespace GUI {
+namespace GUI
+{
 }
-namespace GUI {
+namespace GUI
+{
 }
 
 // The token object of that name is cleared: the name is the caller's temporary.
@@ -42,83 +47,142 @@ static __forceinline void ClearToken(const ECBase::ECString& name)
     tm->ClearObject(tm->data.GetTokenHash(name));
 }
 
-class Weapon {
+class Weapon
+{
 public:
-    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3();
-    virtual void s4(); virtual void s5(); virtual void s6(); virtual void s7();
-    virtual void s8(); virtual void s9(); virtual void s10(); virtual void s11();
-    virtual void s12(); virtual void s13(); virtual void s14(); virtual void s15();
-    virtual void s16(); virtual void s17(); virtual void s18(); virtual void s19();
-    virtual void s20(); virtual void s21(); virtual void s22(); virtual void s23();
-    virtual void s24(); virtual void s25(); virtual void s26(); virtual void s27();
-    virtual void s28(); virtual void s29(); virtual void s30(); virtual void s31();
-    virtual void s32(); virtual void s33(); virtual void s34(); virtual void s35();
-    virtual void s36(); virtual void s37(); virtual void s38();
-    virtual void SetEnabledA(int v);   // slot 39 (+0x9c)
-    virtual void SetEnabledB(int v);   // slot 40 (+0xa0)
+    virtual void s0();
+    virtual void s1();
+    virtual void s2();
+    virtual void s3();
+    virtual void s4();
+    virtual void s5();
+    virtual void s6();
+    virtual void s7();
+    virtual void s8();
+    virtual void s9();
+    virtual void s10();
+    virtual void s11();
+    virtual void s12();
+    virtual void s13();
+    virtual void s14();
+    virtual void s15();
+    virtual void s16();
+    virtual void s17();
+    virtual void s18();
+    virtual void s19();
+    virtual void s20();
+    virtual void s21();
+    virtual void s22();
+    virtual void s23();
+    virtual void s24();
+    virtual void s25();
+    virtual void s26();
+    virtual void s27();
+    virtual void s28();
+    virtual void s29();
+    virtual void s30();
+    virtual void s31();
+    virtual void s32();
+    virtual void s33();
+    virtual void s34();
+    virtual void s35();
+    virtual void s36();
+    virtual void s37();
+    virtual void s38();
+    virtual void SetEnabledA(int v); // slot 39 (+0x9c)
+    virtual void SetEnabledB(int v); // slot 40 (+0xa0)
 };
 
-
-class AnimHolder {
+class AnimHolder
+{
 public:
-    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3();
-    virtual void s4(); virtual void s5(); virtual void s6(); virtual void s7();
-    virtual void s8(); virtual void s9(); virtual void s10(); virtual void s11();
-    virtual void s12(); virtual void s13(); virtual void s14(); virtual void s15();
-    virtual void s16(); virtual void s17(); virtual void s18(); virtual void s19();
-    virtual void s20(); virtual void s21(); virtual void s22(); virtual void s23();
+    virtual void s0();
+    virtual void s1();
+    virtual void s2();
+    virtual void s3();
+    virtual void s4();
+    virtual void s5();
+    virtual void s6();
+    virtual void s7();
+    virtual void s8();
+    virtual void s9();
+    virtual void s10();
+    virtual void s11();
+    virtual void s12();
+    virtual void s13();
+    virtual void s14();
+    virtual void s15();
+    virtual void s16();
+    virtual void s17();
+    virtual void s18();
+    virtual void s19();
+    virtual void s20();
+    virtual void s21();
+    virtual void s22();
+    virtual void s23();
     virtual AnimBaseWield* GetAnim();
 };
 
-class SmartHolder {
+class SmartHolder
+{
 public:
     char pad0[0x70];
     AnimHolder holder;
 };
 
-namespace GUI {
+namespace GUI
+{
 }
-namespace GUI {
-}
-
-namespace GUI {
-}
-namespace GUI {
+namespace GUI
+{
 }
 
-namespace ECBase {
+namespace GUI
+{
+}
+namespace GUI
+{
+}
+
+namespace ECBase
+{
 
 }
 
-namespace GUI {
+namespace GUI
+{
 }
-namespace GUI {
+namespace GUI
+{
 }
 
-namespace Gff4 {
+namespace Gff4
+{
 }
 
-class SaveGame {
+class SaveGame
+{
 public:
     void GetPlayerCharCharStruct(void* outHandle);
 };
 
-
-
-
-namespace GUI {
+namespace GUI
+{
 }
-namespace GUI {
+namespace GUI
+{
 }
 
-namespace GUI {
+namespace GUI
+{
 }
-namespace GUI {
+namespace GUI
+{
 }
 
 // The morph material's part and parameter names are the caller's temporaries (the parameter is built first).
-static __forceinline void SetEyebrowWeight(GUI::GUIPaperdoll* doll, const ECBase::ECString& part,
-                                           const ECBase::ECString& parameter, float value)
+static __forceinline void SetEyebrowWeight(
+    GUI::GUIPaperdoll* doll, const ECBase::ECString& part, const ECBase::ECString& parameter, float value)
 {
     doll->SetMorphMaterialFloat((void*)&part, (void*)&parameter, (unsigned)doll->field_0x28C, value);
 }
@@ -166,7 +230,7 @@ void GUI::GUIPaperdoll::SetModelParts3And4Flag(bool flag)
     AnimBaseWield* w = o->holder.GetAnim();
     if (w != 0 && (w->flags & 2) != 0) {
         for (int i = 3; i < 5; ++i) {
-            Weapon* x = (Weapon *)(w->GetWeapon(i));
+            Weapon* x = (Weapon*)(w->GetWeapon(i));
             if (x != 0) {
                 if (flag)
                     x->SetEnabledA(1);
@@ -215,7 +279,8 @@ int GUI::GUIPaperdoll::GetHeroRaceGenderIndex()
 
 // From src/GUI/0x007FE330_GUI_GUIPaperdoll_GetEyeShapeTargets.cpp
 // FUNCTION: 0x007FE330
-void GUI::GUIPaperdoll::GetEyeShapeTargets(int shape, ECBase::ECString* outFace, ECBase::ECString* outLashes, float* outWeight)
+void GUI::GUIPaperdoll::GetEyeShapeTargets(
+    int shape, ECBase::ECString* outFace, ECBase::ECString* outLashes, float* outWeight)
 {
     float local_120[24];
     const wchar_t* local_c0[48];

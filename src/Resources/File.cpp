@@ -1,39 +1,44 @@
 #include "Gff4/File.h"
-#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h" // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"
-#include "Gff4/File.h"  // verified class header (tools/adopt.py)
+#include "Gff4/File.h" // verified class header (tools/adopt.py)
 #include "Gff4/Template.h"
 #include <string.h>
 #include "Gff4/Block.h"
-#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Field.h" // verified class header (tools/adopt.py)
 #include <algorithm>
-#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Template.h" // verified class header (tools/adopt.py)
 #include "Map.h"
 
-class Stub {
+class Stub
+{
 public:
     int SetDword_0x8(int);
 };
 
-namespace Gff4 {
+namespace Gff4
+{
 
 }
 
-namespace Gff4 {
+namespace Gff4
+{
 unsigned int __cdecl GetPrimitiveAlignment(unsigned int type);
 }
 
-namespace Gff4 {
+namespace Gff4
+{
 unsigned int __cdecl GetPrimitiveSize(unsigned int type);
 }
 
-namespace Gff4 {
-bool __stdcall GetTypeLayout(void* file, TypeWord typeWord, unsigned int count, unsigned int offset, unsigned int* outSize, unsigned int* outPadded, unsigned int* outAlign);
+namespace Gff4
+{
+bool __stdcall GetTypeLayout(void* file, TypeWord typeWord, unsigned int count, unsigned int offset,
+    unsigned int* outSize, unsigned int* outPadded, unsigned int* outAlign);
 }
 
-template<> void std::vector<Gff4::Template>::push_back(const Gff4::Template& value);
-
+template <> void std::vector<Gff4::Template>::push_back(const Gff4::Template& value);
 
 // From src/Resources/0x004D96A0_Gff4_File_GetStructAlignment.cpp
 
@@ -100,13 +105,15 @@ unsigned int Gff4::File::GetTypeSize(TypeWord typeWord)
 
 // From src/Resources/0x004DAAF0_Gff4_File_GetTypeAlignmentFwd.cpp
 // FUNCTION: 0x004DAAF0
-unsigned int Gff4::File::GetTypeAlignmentFwd(TypeWord typeWord) {
+unsigned int Gff4::File::GetTypeAlignmentFwd(TypeWord typeWord)
+{
     return GetTypeAlignment(typeWord);
 }
 
 // From src/Resources/0x004DAB10_Gff4_File_GetTypeSizeFwd.cpp
 // FUNCTION: 0x004DAB10
-unsigned int Gff4::File::GetTypeSizeFwd(TypeWord typeWord) {
+unsigned int Gff4::File::GetTypeSizeFwd(TypeWord typeWord)
+{
     return GetTypeSize(typeWord);
 }
 
@@ -128,19 +135,24 @@ bool Gff4::File::FieldLess(void* a, void* b)
 
 // From src/Resources/0x004DB0B0_Gff4_File_GetTypeLayoutFwd.cpp
 // FUNCTION: 0x004DB0B0
-bool Gff4::File::GetTypeLayoutFwd(TypeWord typeWord, unsigned int count, unsigned int offset, unsigned int* outSize, unsigned int* outPadded, unsigned int* outAlign) {
+bool Gff4::File::GetTypeLayoutFwd(TypeWord typeWord, unsigned int count, unsigned int offset, unsigned int* outSize,
+    unsigned int* outPadded, unsigned int* outAlign)
+{
     return GetTypeLayout(this, typeWord, count, offset, outSize, outPadded, outAlign);
 }
 
 // From src/Resources/0x004DB0E0_Gff4_File_NewBlockFwd.cpp
 // FUNCTION: 0x004DB0E0
-Gff4::Block* Gff4::File::NewBlockFwd(TypeWord typeWord, unsigned int count, void* data) {
+Gff4::Block* Gff4::File::NewBlockFwd(TypeWord typeWord, unsigned int count, void* data)
+{
     return NewBlock(this, typeWord, count, data);
 }
 
 // From src/Resources/0x004DEE40_Gff4_File_File.cpp
 // FUNCTION: 0x004DEE40
-Gff4::File::File() : head(), templates(0)
+Gff4::File::File()
+    : head()
+    , templates(0)
 {
     head.magic = 0x20464647;
     head.version = 0x302e3456;
@@ -169,7 +181,8 @@ int Gff4::File::AddTemplate(void* templateByValue)
 
 // From src/Resources/0x007025B0_Gff4_File_NewInt32Value.cpp
 // FUNCTION: 0x007025B0
-void* Gff4::File::NewInt32Value(const int* value) {
+void* Gff4::File::NewInt32Value(const int* value)
+{
     Block* block = NewBlockFwd(TypeWord(5), 0, 0);
     block->WriteUint32(0, (unsigned int*)value);
     return block;
@@ -177,7 +190,8 @@ void* Gff4::File::NewInt32Value(const int* value) {
 
 // From src/Resources/0x007025E0_Gff4_File_NewFloatValue.cpp
 // FUNCTION: 0x007025E0
-void* Gff4::File::NewFloatValue(const float* value) {
+void* Gff4::File::NewFloatValue(const float* value)
+{
     Gff4::Field* f = (Gff4::Field*)NewBlockFwd(Gff4::TypeWord(8), 0, 0);
     f->StoreFloat(0, (float*)value);
     return f;
@@ -185,7 +199,8 @@ void* Gff4::File::NewFloatValue(const float* value) {
 
 // From src/Resources/0x007028A0_Gff4_File_NewUInt32Value.cpp
 // FUNCTION: 0x007028A0
-void* Gff4::File::NewUInt32Value(const unsigned int* value) {
+void* Gff4::File::NewUInt32Value(const unsigned int* value)
+{
     Block* block = NewBlockFwd(TypeWord(4), 0, 0);
     block->WriteUint32(0, value);
     return block;
@@ -193,9 +208,11 @@ void* Gff4::File::NewUInt32Value(const unsigned int* value) {
 
 // From src/Resources/0x00A2B720_Gff4_File_MakeSortedStruct.cpp
 // FUNCTION: 0x00A2B720
-Gff4::Template Gff4::File::MakeSortedStruct(Template def) {
+Gff4::Template Gff4::File::MakeSortedStruct(Template def)
+{
     std::sort(def.fields.begin(), def.fields.end(), (bool (*)(const Field&, const Field&))Field::LabelLess);
-    if (!def.unkC) def.unkC = 1;
+    if (!def.unkC)
+        def.unkC = 1;
     return def;
 }
 

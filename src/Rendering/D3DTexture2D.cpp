@@ -1,20 +1,22 @@
 #include "D3DDriver/D3DTexture2D.h"
 #include "D3DDriver/D3DStateCache.h"
-#include "Graphics/MemoryFootprintTally.h"  // verified class header (tools/adopt.py)
+#include "Graphics/MemoryFootprintTally.h" // verified class header (tools/adopt.py)
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
-namespace D3DDriver {
-inline D3DTextureMixIn::~D3DTextureMixIn() {}
+namespace D3DDriver
+{
+inline D3DTextureMixIn::~D3DTextureMixIn() { }
 }
 
-namespace D3DDriver {
+namespace D3DDriver
+{
 void* GetScratchTexture(int width, int height, unsigned format, unsigned pool);
 }
 
-namespace D3DDriver {
+namespace D3DDriver
+{
 void* GetScratchTexture(int w, int h, unsigned format, IDirect3DDevice9* device);
 }
-
 
 // From src/Rendering/0x008749D0_D3DDriver_D3DTexture2D_BindToStage.cpp
 // FUNCTION: 0x008749D0
@@ -58,8 +60,10 @@ void D3DDriver::D3DTexture2D::CreateDeviceTexture(IDirect3DDevice9* device, int 
     if (deviceTexture == 0) {
         width = w;
         height = h;
-        int (__stdcall *fn)(IDirect3DDevice9*, int, int, unsigned, unsigned, unsigned, unsigned, IDirect3DTexture9**, void**);
-        fn = (int (__stdcall *)(IDirect3DDevice9*, int, int, unsigned, unsigned, unsigned, unsigned, IDirect3DTexture9**, void**))(*(void***)device)[23];
+        int(__stdcall * fn)(
+            IDirect3DDevice9*, int, int, unsigned, unsigned, unsigned, unsigned, IDirect3DTexture9**, void**);
+        fn = (int(__stdcall*)(IDirect3DDevice9*, int, int, unsigned, unsigned, unsigned, unsigned, IDirect3DTexture9**,
+            void**))(*(void***)device)[23];
         fn(device, w, h, levels, usage, format, 0, (IDirect3DTexture9**)&w, 0);
         deviceTexture = (IDirect3DTexture9*)w;
     }
@@ -91,8 +95,8 @@ void D3DDriver::D3DTexture2D::GetMemoryFootprint(int* size, int* footprint)
     int a = GetWidth();
     int b = GetHeight();
     unsigned fmt = format;
-    if (fmt == 0x31545844 || fmt == 0x32545844 || fmt == 0x33545844 ||
-        fmt == 0x34545844 || fmt == 0x35545844 || fmt == 0x32495441) {
+    if (fmt == 0x31545844 || fmt == 0x32545844 || fmt == 0x33545844 || fmt == 0x34545844 || fmt == 0x35545844
+        || fmt == 0x32495441) {
         a = a / 4;
         b = b / 4;
     }
@@ -135,7 +139,7 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, int* rect, Graphics::LockedRe
             h = 1;
         }
         void* m = D3DGraphicsDriverManager::Get();
-        typedef void* (__thiscall *VFn)(void*);
+        typedef void*(__thiscall * VFn)(void*);
         void* dev = ((VFn)(*(void***)m)[7])(m);
         unsigned fmt2 = (unsigned)(size_t)((VFn)(*(void***)dev)[62])(dev);
         void* scratch = GetScratchTexture(w, h, format, fmt2);
@@ -149,7 +153,7 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, int* rect, Graphics::LockedRe
         flags *= 8;
         flags |= mask & 2;
         flags *= 8;
-        typedef long (__stdcall *LockFn)(void*, unsigned, void*, void*, unsigned);
+        typedef long(__stdcall * LockFn)(void*, unsigned, void*, void*, unsigned);
         ((LockFn)(*(void***)scratch)[19])(scratch, 0, out, 0, flags);
         return;
     }
@@ -163,7 +167,7 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, int* rect, Graphics::LockedRe
     flags *= 8;
     flags |= mask & 2;
     flags *= 8;
-    typedef long (__stdcall *LockFn2)(void*, int, void*, void*, unsigned);
+    typedef long(__stdcall * LockFn2)(void*, int, void*, void*, unsigned);
     ((LockFn2)(*(void***)deviceTexture)[19])(deviceTexture, level, out, rect, flags);
 }
 
@@ -181,28 +185,30 @@ void D3DDriver::D3DTexture2D::UnlockLevel(int level)
             h = 1;
         }
         D3DGraphicsDriverManager* mgr = D3DGraphicsDriverManager::Get();
-        void* a = ((void* (__thiscall*)(void*))(*(void***)mgr)[7])(mgr);
-        IDirect3DDevice9* dev = (IDirect3DDevice9*)((void* (__thiscall*)(void*))(*(void***)a)[62])(a);
+        void* a = ((void*(__thiscall*)(void*))(*(void***)mgr)[7])(mgr);
+        IDirect3DDevice9* dev = (IDirect3DDevice9*)((void*(__thiscall*)(void*))(*(void***)a)[62])(a);
         IDirect3DTexture9* scratch = (IDirect3DTexture9*)GetScratchTexture(w, h, format, dev);
-        ((void (__stdcall*)(IDirect3DTexture9*, unsigned))(*(void***)scratch)[20])(scratch, 0);
+        ((void(__stdcall*)(IDirect3DTexture9*, unsigned))(*(void***)scratch)[20])(scratch, 0);
         void* scratchSurf;
-        ((void (__stdcall*)(IDirect3DTexture9*, unsigned, void**))(*(void***)scratch)[18])(scratch, 0, &scratchSurf);
+        ((void(__stdcall*)(IDirect3DTexture9*, unsigned, void**))(*(void***)scratch)[18])(scratch, 0, &scratchSurf);
         void* levelSurf;
-        ((void (__stdcall*)(IDirect3DTexture9*, int, void**))(*(void***)deviceTexture)[18])(deviceTexture, level, &levelSurf);
-        ((void (__stdcall*)(IDirect3DDevice9*, void*, void*, void*, void*))(*(void***)dev)[30])(dev, scratchSurf, 0, levelSurf, 0);
-        ((unsigned (__stdcall*)(void*))(*(void***)scratchSurf)[2])(scratchSurf);
-        ((unsigned (__stdcall*)(void*))(*(void***)levelSurf)[2])(levelSurf);
+        ((void(__stdcall*)(IDirect3DTexture9*, int, void**))(*(void***)deviceTexture)[18])(
+            deviceTexture, level, &levelSurf);
+        ((void(__stdcall*)(IDirect3DDevice9*, void*, void*, void*, void*))(*(void***)dev)[30])(
+            dev, scratchSurf, 0, levelSurf, 0);
+        ((unsigned(__stdcall*)(void*))(*(void***)scratchSurf)[2])(scratchSurf);
+        ((unsigned(__stdcall*)(void*))(*(void***)levelSurf)[2])(levelSurf);
     } else {
-        ((void (__stdcall*)(IDirect3DTexture9*, unsigned))(*(void***)deviceTexture)[20])(deviceTexture, level);
+        ((void(__stdcall*)(IDirect3DTexture9*, unsigned))(*(void***)deviceTexture)[20])(deviceTexture, level);
     }
 }
 
 // From src/Rendering/0x00874D60_D3DDriver_D3DTexture2D_D3DTexture2D.cpp
 // FUNCTION: 0x00874D60
-D3DDriver::D3DTexture2D::D3DTexture2D(IDirect3DTexture9* texture, int width, int height,
-                                      int levels, unsigned usage, int format,
-                                      unsigned bytesPerPixel, int pool, D3DGraphicsDriver* driver)
-    : D3DTextureMixIn(driver), D3DResetable(driver)
+D3DDriver::D3DTexture2D::D3DTexture2D(IDirect3DTexture9* texture, int width, int height, int levels, unsigned usage,
+    int format, unsigned bytesPerPixel, int pool, D3DGraphicsDriver* driver)
+    : D3DTextureMixIn(driver)
+    , D3DResetable(driver)
 {
     this->width = width;
     this->height = height;

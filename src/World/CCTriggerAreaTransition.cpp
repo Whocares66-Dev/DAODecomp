@@ -8,17 +8,19 @@
 #include "EffectMatcherVector.h"
 #include "EffectList.h"
 #include "CCTriggerAreaTransition.h"
-#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Template.h" // verified class header (tools/adopt.py)
 #include <windows.h>
-#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#include "Gff4/RootedFile.h" // verified class header (tools/adopt.py)
 #include "Gff4/BlockRef.h"
 
-class CResGFF {
+class CResGFF
+{
 public:
     unsigned short ReadFieldWORD(unsigned int* structHandle, char* label, int* success, unsigned short defaultValue);
 };
 
-namespace Gff4 {
+namespace Gff4
+{
 }
 
 // From src/World/0x0079B2C0_CCTriggerAreaTransition_CCTriggerAreaTransition.cpp

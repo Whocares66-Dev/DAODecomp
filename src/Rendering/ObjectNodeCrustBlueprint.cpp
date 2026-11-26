@@ -11,7 +11,8 @@ int GraphicsStructures::ObjectNodeCrustBlueprint::GetHookID()
 
 // From src/Rendering/0x005B3080_GraphicsStructures_ObjectNodeCrustBlueprint_Instantiate.cpp
 // FUNCTION: 0x005B3080
-GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeCrustBlueprint::Instantiate(char** cursor, void* auxiliary, Object* owner, Object* target, ObjectBlueprint* objectBlueprint, int* readerWord)
+GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeCrustBlueprint::Instantiate(
+    char** cursor, void* auxiliary, Object* owner, Object* target, ObjectBlueprint* objectBlueprint, int* readerWord)
 {
     if (target != 0) {
         unsigned int count = 0;

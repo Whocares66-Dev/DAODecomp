@@ -1,23 +1,25 @@
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-#include "Renderer/LightManagerDefault.h"  // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h" // verified class header (tools/adopt.py)
+#include "Renderer/LightManagerDefault.h" // verified class header (tools/adopt.py)
 #include "Stub.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
-#include "GraphicsStructures/SceneCamera.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SceneCamera.h" // verified class header (tools/adopt.py)
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Renderer/RenderCommandProcessorTask.h"  // verified class header (tools/adopt.py)
-#include "Eclipse/UpdateAndRenderLoadingGUITask.h"  // verified class header (tools/adopt.py)
+#include "Renderer/RenderCommandProcessorTask.h" // verified class header (tools/adopt.py)
+#include "Eclipse/UpdateAndRenderLoadingGUITask.h" // verified class header (tools/adopt.py)
 #include "EclipseGame.h"
-#include "Eclipse/IGraphics.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphics.h" // verified class header (tools/adopt.py)
 #include "Console/Console.h"
 #include "GUI/ScaleformManager.h"
 #include "PtrVector.h"
 #include "Renderer/Renderer.h"
 #include "Renderer/ScaleformRenderer.h"
 
-namespace Graphics {
-class MaterialObjectInstance {
+namespace Graphics
+{
+class MaterialObjectInstance
+{
 public:
     virtual void slot0();
     virtual void slot1();
@@ -25,12 +27,15 @@ public:
 };
 }
 
-namespace Renderer {
+namespace Renderer
+{
 void* __cdecl GetViewState();
 }
 
-namespace Graphics {
-class MaterialPass {
+namespace Graphics
+{
+class MaterialPass
+{
 public:
     static void ResetFrameStat();
     static void ResetParameterPool();
@@ -38,12 +43,15 @@ public:
 
 }
 
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 void AdvanceFrameStamp();
 }
 
-namespace FacialAnimation {
-class FacialAnimationManager {
+namespace FacialAnimation
+{
+class FacialAnimationManager
+{
 public:
     static FacialAnimationManager* Get();
     virtual void slot0();
@@ -64,15 +72,17 @@ public:
 };
 }
 
-inline Eclipse::IGraphics::~IGraphics() {}
+inline Eclipse::IGraphics::~IGraphics() { }
 
 extern int g_lastAppliedMaterialPass;
 
-namespace Renderer {
+namespace Renderer
+{
 void* GetViewState();
 }
 
-class Renderable {
+class Renderable
+{
 public:
     virtual void s0();
     virtual void s1();
@@ -81,12 +91,14 @@ public:
     virtual void s4(void* v);
 };
 
-class Overlay {
+class Overlay
+{
 public:
     virtual void s0(void* a, void* b);
 };
 
-class Ctx {
+class Ctx
+{
 public:
     virtual void s0();
     virtual void s1();
@@ -120,14 +132,16 @@ extern GUI::ScaleformManager* g_scaleformManager;
 
 extern double g_aspectRatioSixteenByNine;
 
-class RectTarget {
+class RectTarget
+{
 public:
     virtual void slot0();
     virtual void slot1();
     virtual void SetRect(int a, int b, int c, int d);
 };
 
-class Flagged {
+class Flagged
+{
 public:
     char pad0[0x24];
     unsigned char flag;
@@ -137,12 +151,15 @@ public:
     int unk34;
 };
 
-namespace Graphics {
+namespace Graphics
+{
 void SetForceSimplePixelShader(bool value);
 }
 
-namespace Eclipse {
-class GraphicsSubobject {
+namespace Eclipse
+{
+class GraphicsSubobject
+{
 public:
     virtual void vf0();
     virtual void vf4();
@@ -157,22 +174,26 @@ public:
     virtual void vf28();
     virtual void vf2C();
     virtual void vf30();
-    virtual void * GetMoviePlayerObject();
+    virtual void* GetMoviePlayerObject();
 };
 }
 
 extern unsigned char g_gameRenderingEnabled;
 
-namespace TexManager {
+namespace TexManager
+{
 void EnableAsyncLoading();
 }
 
-namespace TexManager {
+namespace TexManager
+{
 void EnableTexturePool();
 }
 
-namespace Renderer {
-class PresentTarget {
+namespace Renderer
+{
+class PresentTarget
+{
 public:
     virtual void Slot0();
     virtual void Slot1();
@@ -184,60 +205,80 @@ public:
 };
 }
 
-namespace GraphicsStructures {
-void * __cdecl CreateBoxPrimitive(void* corner, void* size, int physics, int ownerId, int flagA, int flagB, float lifetime);
+namespace GraphicsStructures
+{
+void* __cdecl CreateBoxPrimitive(
+    void* corner, void* size, int physics, int ownerId, int flagA, int flagB, float lifetime);
 }
 
-namespace GraphicsStructures {
-void * __cdecl CreateTriangleMeshPrimitive(int primitiveType, void * points, void * colours, int physics);
+namespace GraphicsStructures
+{
+void* __cdecl CreateTriangleMeshPrimitive(int primitiveType, void* points, void* colours, int physics);
 }
 
-namespace Renderer {
-namespace ShadowMaps {
-void SetEnabled(bool enabled);
+namespace Renderer
+{
+namespace ShadowMaps
+{
+    void SetEnabled(bool enabled);
 }
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace Graphics {
+namespace Graphics
+{
 class ISceneInstance;
 }
 
-__forceinline int ObjectCount(const std::vector<Graphics::IBaseObject*>& v) { return (int)v.size(); }
+__forceinline int ObjectCount(const std::vector<Graphics::IBaseObject*>& v)
+{
+    return (int)v.size();
+}
 
-__forceinline Graphics::IBaseObject*& ObjectFront(std::vector<Graphics::IBaseObject*>& v) { return *v.begin(); }
+__forceinline Graphics::IBaseObject*& ObjectFront(std::vector<Graphics::IBaseObject*>& v)
+{
+    return *v.begin();
+}
 
-__forceinline Graphics::IBaseObject** ObjectBegin(std::vector<Graphics::IBaseObject*>& v) {
+__forceinline Graphics::IBaseObject** ObjectBegin(std::vector<Graphics::IBaseObject*>& v)
+{
     return ObjectCount(v) ? &ObjectFront(v) : 0;
 }
 
-__forceinline Graphics::IBaseObject** ObjectEnd(std::vector<Graphics::IBaseObject*>& v) {
-    return ObjectCount(v) ? &*(v.end()-1)+1 : 0;
+__forceinline Graphics::IBaseObject** ObjectEnd(std::vector<Graphics::IBaseObject*>& v)
+{
+    return ObjectCount(v) ? &*(v.end() - 1) + 1 : 0;
 }
 
-namespace Renderer {
+namespace Renderer
+{
 void SelectDepthPath();
 }
 
-class SceneDataSink {
+class SceneDataSink
+{
 public:
     virtual void s0();
     virtual void s1();
     virtual void Slot2(void* a, void* b, bool c);
 };
 
-class RenderableItem {
+class RenderableItem
+{
 public:
     virtual void s0();
     virtual void s1();
     virtual void Draw();
 };
 
-template<> void ECBase::ECDynArray<IGameRenderOperation*>::GetRange(IGameRenderOperation** *first, IGameRenderOperation** *last);
+template <>
+void ECBase::ECDynArray<IGameRenderOperation*>::GetRange(IGameRenderOperation*** first, IGameRenderOperation*** last);
 
-namespace Renderer {
-class EndFrameTask {
+namespace Renderer
+{
+class EndFrameTask
+{
 public:
     virtual void slot0();
     virtual void slot1();
@@ -245,13 +286,14 @@ public:
 };
 }
 
-namespace Core {
-class Core {
+namespace Core
+{
+class Core
+{
 public:
-    template<class T> void VectorRemoveValue(const T& value);
+    template <class T> void VectorRemoveValue(const T& value);
 };
 }
-
 
 // From src/Rendering/0x005272F0_Eclipse_IGraphicsInternal_ApplySceneLightQuality.cpp
 
@@ -278,7 +320,7 @@ void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
             Renderable* r = ctx2->s25(0);
             void** slot = (*(void***)r) + 4;
             void* v = Renderer::GetViewState();
-            (*(void (__thiscall**)(void*, void*))slot)(r, v);
+            (*(void(__thiscall**)(void*, void*))slot)(r, v);
         }
     }
     Console::Console* console = (Console::Console*)Console::Console::Get();
@@ -353,7 +395,7 @@ void* Eclipse::IGraphicsInternal::CreateSceneCamera(void* name)
 
 // From src/Rendering/0x005275B0_Eclipse_IGraphicsInternal_DestroyScene.cpp
 // FUNCTION: 0x005275B0
-void Eclipse::IGraphicsInternal::DestroyScene(Graphics::ISceneInstance * scene)
+void Eclipse::IGraphicsInternal::DestroyScene(Graphics::ISceneInstance* scene)
 {
     Graphics::ISceneInstance::Destroy(scene);
 }
@@ -388,7 +430,7 @@ ECBase::ECString& Eclipse::IGraphicsInternal::SetString_0xD0(const ECBase::ECStr
 
 // From src/Rendering/0x005277A0_Eclipse_IGraphicsInternal_GetMoviePlayer.cpp
 // FUNCTION: 0x005277A0
-void * Eclipse::IGraphicsInternal::GetMoviePlayer()
+void* Eclipse::IGraphicsInternal::GetMoviePlayer()
 {
     return ((Eclipse::GraphicsSubobject*)renderer)->GetMoviePlayerObject();
 }
@@ -511,14 +553,14 @@ void Eclipse::IGraphicsInternal::PresentRect(void* a, void* b, void* c, void* d,
 
 // From src/Rendering/0x00527EA0_Eclipse_IGraphicsInternal_CreateDebugBox.cpp
 // FUNCTION: 0x00527EA0
-void * Eclipse::IGraphicsInternal::CreateDebugBox(void * min, void * max)
+void* Eclipse::IGraphicsInternal::CreateDebugBox(void* min, void* max)
 {
     return GraphicsStructures::CreateBoxPrimitive(min, max, 0, -1, 0, 0, 10.0f);
 }
 
 // From src/Rendering/0x00527ED0_Eclipse_IGraphicsInternal_CreateDebugMesh.cpp
 // FUNCTION: 0x00527ED0
-void * Eclipse::IGraphicsInternal::CreateDebugMesh(void * points)
+void* Eclipse::IGraphicsInternal::CreateDebugMesh(void* points)
 {
     return GraphicsStructures::CreateTriangleMeshPrimitive(4, points, 0, 0);
 }
@@ -569,7 +611,8 @@ void Eclipse::IGraphicsInternal::ApplyLightQuality()
 
 // From src/Rendering/0x00528B00_Eclipse_IGraphicsInternal_DestroyRegisteredObjects.cpp
 // FUNCTION: 0x00528B00
-bool Eclipse::IGraphicsInternal::DestroyRegisteredObjects() {
+bool Eclipse::IGraphicsInternal::DestroyRegisteredObjects()
+{
     Graphics::IBaseObject** it = ObjectBegin(objects);
     while (it != ObjectEnd(objects)) {
         scene58->RemoveObject(*it, false);
@@ -663,7 +706,8 @@ void Eclipse::IGraphicsInternal::HandleDeviceEvents()
         r = renderer;
         f_c4 = r->IsFullScreen();
     } else {
-        if (fieldED != true) goto after;
+        if (fieldED != true)
+            goto after;
         Renderer::ScaleformRenderer* s = fieldF0;
         fieldED = false;
         if (s != 0)
@@ -696,11 +740,34 @@ after:
 // From src/Rendering/0x0052AC20_Eclipse_IGraphicsInternal_IGraphicsInternal.cpp
 // FUNCTION: 0x0052AC20
 Eclipse::IGraphicsInternal::IGraphicsInternal()
-    : objects(0), pillarboxOn(false), mutex18(true, 0), offscreenScenes(0), str74(L"RenderComponent"),
-      event90(0, 0), screenshotSequence(), f_c9(0), applicationTimePaused(0), f_cb(true), strD0(),
-      fieldF0(0), guiMovies(GuiMovieEntry()), objD(0), objE(0), vignetteMaterial(0), vignetteMesh(0),
-      gameRenderingFlag(0), f_115(false), unk118(0), vecRange(0), screenshotName(), hideInterface(0),
-      field158(0), vec15C(0), loadingScreenOn(false), loadingTask(0), deferredDeletes(0)
+    : objects(0)
+    , pillarboxOn(false)
+    , mutex18(true, 0)
+    , offscreenScenes(0)
+    , str74(L"RenderComponent")
+    , event90(0, 0)
+    , screenshotSequence()
+    , f_c9(0)
+    , applicationTimePaused(0)
+    , f_cb(true)
+    , strD0()
+    , fieldF0(0)
+    , guiMovies(GuiMovieEntry())
+    , objD(0)
+    , objE(0)
+    , vignetteMaterial(0)
+    , vignetteMesh(0)
+    , gameRenderingFlag(0)
+    , f_115(false)
+    , unk118(0)
+    , vecRange(0)
+    , screenshotName()
+    , hideInterface(0)
+    , field158(0)
+    , vec15C(0)
+    , loadingScreenOn(false)
+    , loadingTask(0)
+    , deferredDeletes(0)
 {
     field50 = 0x400;
     field54 = 0x300;
@@ -813,7 +880,8 @@ void Eclipse::IGraphicsInternal::DrawVignette()
 
 // From src/Rendering/0x0052A090_Eclipse_IGraphicsInternal_TickScene.cpp
 // FUNCTION: 0x0052A090
-void Eclipse::IGraphicsInternal::TickScene(Graphics::ISceneInstance* scene, bool tickFaces, bool stepWorld, bool frameFirst)
+void Eclipse::IGraphicsInternal::TickScene(
+    Graphics::ISceneInstance* scene, bool tickFaces, bool stepWorld, bool frameFirst)
 {
     Graphics::ISceneInstance* saved = scene58;
     scene58 = scene;

@@ -3,14 +3,16 @@
 #include "Stub.h"
 #include "Gff4/StructReader.h"
 
-namespace Physics {
-class PhysicsManager {
+namespace Physics
+{
+class PhysicsManager
+{
 public:
     virtual void unk0();
     virtual void unk1();
     virtual bool Lock(bool wait);
     virtual void Unlock();
-    static PhysicsManager* Get();  // 0x00819550
+    static PhysicsManager* Get(); // 0x00819550
 };
 }
 
@@ -46,7 +48,17 @@ void Physics::PhysicsScene::SetTriggerReport(int value)
 void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader* in)
 {
     if (((Stub*)&g_ClientOptions->field7bc)->GetByte_0xC()) {
-        struct ListRef { char* a; int b; int c; int d; __forceinline void GetData(int& out) const { if(a != 0 && b != -1) out = (int)a + b + 4; } } ref;
+        struct ListRef {
+            char* a;
+            int b;
+            int c;
+            int d;
+            __forceinline void GetData(int& out) const
+            {
+                if (a != 0 && b != -1)
+                    out = (int)a + b + 4;
+            }
+        } ref;
         Gff4::Field* f1 = in->GetTemplateView(&ref)->FindFieldById(0xc26);
         if (f1 != 0) {
             Gff4::StructReader local20 = in->GetStructField(f1);

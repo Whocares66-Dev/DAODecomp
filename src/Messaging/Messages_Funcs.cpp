@@ -4,7 +4,8 @@
 #include <hash_map>
 
 // From src/Messaging/0x004D1FC0_Messages_EnsureMessageSuffix.cpp
-namespace Messages {
+namespace Messages
+{
 // FUNCTION: 0x004D1FC0
 ECBase::ECString EnsureMessageSuffix(const ECBase::ECString& name)
 {
@@ -26,7 +27,8 @@ bool Messages::Send(Message* message, MessageReceiver* receiver)
 }
 
 // From src/Messaging/0x004EDC90_Messages_StreamReadInt2.cpp
-namespace Messages {
+namespace Messages
+{
 // FUNCTION: 0x004EDC90
 void* StreamReadInt2(std::wistream* stream, int* value)
 {
@@ -37,7 +39,8 @@ void* StreamReadInt2(std::wistream* stream, int* value)
 }
 
 // From src/Messaging/0x004EDCC0_Messages_StreamReadInt4.cpp
-namespace Messages {
+namespace Messages
+{
 // FUNCTION: 0x004EDCC0
 void* StreamReadInt4(std::wistream* stream, int* values)
 {
@@ -50,7 +53,8 @@ void* StreamReadInt4(std::wistream* stream, int* values)
 }
 
 // From src/Messaging/0x004EDD30_Messages_StreamReadFloat4.cpp
-namespace Messages {
+namespace Messages
+{
 // FUNCTION: 0x004EDD30
 void* StreamReadFloat4(std::wistream* stream, float* value)
 {
@@ -63,11 +67,17 @@ void* StreamReadFloat4(std::wistream* stream, float* value)
 }
 
 // From src/Messaging/0x00613A30_Messages_GetBindingTextRegistry.cpp
-namespace GUI {
-struct SharedMapEntry { int a; int b; int c; };
+namespace GUI
+{
+struct SharedMapEntry {
+    int a;
+    int b;
+    int c;
+};
 }
 
-class MessageFactoryRegistry {
+class MessageFactoryRegistry
+{
 public:
     static void* GetBindingTextRegistry();
 };

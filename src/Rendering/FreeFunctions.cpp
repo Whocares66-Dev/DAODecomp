@@ -1,6 +1,6 @@
 #include <intrin.h>
 #include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
+#include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
 #include "Eclipse/IGraphicsInternal.h"
 #include "CClientExoApp.h"
 #include "Math/Vector4f.h"
@@ -16,15 +16,15 @@
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 
-namespace Renderer {
-namespace ShadowMaps {
-void __cdecl SetEnabled(unsigned char enabled);
-void SetDetailLevel(int level);
+namespace Renderer
+{
+namespace ShadowMaps
+{
+    void __cdecl SetEnabled(unsigned char enabled);
+    void SetDetailLevel(int level);
 }
 void* __cdecl GetViewState();
 }
-
-
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 extern bool g_lowEndHardwareMode;
@@ -98,11 +98,13 @@ void SetGraphicsDetailLevel(int level)
 // From src/Rendering/0x004D4FF0_TransformPositionInPlace.cpp
 // Candidate for 0x004D4FF0 TransformPositionInPlace.
 
-namespace Homogeneous {
+namespace Homogeneous
+{
 using Math::Vector4f;
 }
 
-class Transformable {
+class Transformable
+{
 public:
     char pad0[0x10];
     __declspec(align(16)) Math::Vector4f position;
@@ -118,7 +120,8 @@ void Transformable::TransformPositionInPlace(float* matrix)
     v.z = position.z;
     v.w = 1.0f;
     Homogeneous::Vector4f out;
-    float* r = ((float* (__cdecl *)(float*, float*, float*))Math::Matrix4x4f::MultiplyVector4)((float*)&out, matrix, (float*)&v);
+    float* r = ((float*(__cdecl*)(float*, float*, float*))Math::Matrix4x4f::MultiplyVector4)(
+        (float*)&out, matrix, (float*)&v);
     Homogeneous::Vector4f res;
     res.x = r[0];
     res.y = r[1];
@@ -141,7 +144,7 @@ bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b
 // From src/Rendering/0x0053DF30_RandomSignedUnitFloat.cpp
 // Candidate for 0x0053DF30 RandomSignedUnitFloat.
 
-extern unsigned int g_randomState;   // 0x00C31994
+extern unsigned int g_randomState; // 0x00C31994
 
 // FUNCTION: 0x0053DF30
 float __cdecl RandomSignedUnitFloat(void)
@@ -151,7 +154,8 @@ float __cdecl RandomSignedUnitFloat(void)
 }
 
 // From src/Rendering/0x00586770_RandomFloatInRange.cpp
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 extern unsigned int ClothWindRandomSeed;
 }
 

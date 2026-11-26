@@ -1,8 +1,8 @@
 #include "WorldMap.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h" // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
+#include "Messages/Observer.h" // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
 #include <string>
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
@@ -10,34 +10,34 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "WorldMapClosedMessage.h"
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
 struct MapObject;
 
-
-class MapLocation {
+class MapLocation
+{
 public:
     char pad[0x1cc];
     MapLocation(unsigned int ownerMapId);
     ~MapLocation();
 };
 
-class MapObject {
+class MapObject
+{
 public:
     void* FindPinByString(void* areaTag);
     void* PinAt(unsigned int index);
 };
 
-template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>& other);
+template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>& other);
 
-template<> std::basic_string<wchar_t>::~basic_string();
+template <> std::basic_string<wchar_t>::~basic_string();
 
 struct MapObject;
 
 struct unk_ptr;
 
 void* operator new(unsigned int size);
-
 
 // From src/World/0x006FFB20_WorldMap_IsTravelInProgress.cpp
 
@@ -49,7 +49,8 @@ bool WorldMap::IsTravelInProgress()
 
 // From src/World/0x00700150_WorldMap_GetGuiStatus.cpp
 // FUNCTION: 0x00700150
-int WorldMap::GetGuiStatus() {
+int WorldMap::GetGuiStatus()
+{
     return guiStatus.Get();
 }
 
@@ -68,17 +69,17 @@ void WorldMap::RegisterMessageHandlers()
 // From src/World/0x00701800_WorldMap_WorldMap_constWorldMap.cpp
 // FUNCTION: 0x00701800
 WorldMap::WorldMap(const WorldMap& other)
-    : SmartData::SmartObject(other),
-      maps(other.maps),
-      primaryMap(other.primaryMap),
-      secondaryMap(other.secondaryMap),
-      fadeMap(other.fadeMap),
-      guiStatus(other.guiStatus),
-      guiTravelStatus(other.guiTravelStatus),
-      lastClickedPinIndex(other.lastClickedPinIndex),
-      encounterArea(other.encounterArea),
-      encounterWaypoint(other.encounterWaypoint),
-      transitionBegun(other.transitionBegun)
+    : SmartData::SmartObject(other)
+    , maps(other.maps)
+    , primaryMap(other.primaryMap)
+    , secondaryMap(other.secondaryMap)
+    , fadeMap(other.fadeMap)
+    , guiStatus(other.guiStatus)
+    , guiTravelStatus(other.guiTravelStatus)
+    , lastClickedPinIndex(other.lastClickedPinIndex)
+    , encounterArea(other.encounterArea)
+    , encounterWaypoint(other.encounterWaypoint)
+    , transitionBegun(other.transitionBegun)
 {
 }
 
@@ -109,15 +110,19 @@ void WorldMap::BeginTravelFromAreaTransition(void* param_1, unsigned int param_2
 }
 
 // From src/World/0x00700B10_WorldMap_RegisterHandler_WorldMapClosedMessage.cpp
-namespace Messages {
-class MessageRegistry {
+namespace Messages
+{
+class MessageRegistry
+{
 public:
     void Register(void* ci, void* classInfo, void* handler);
 };
 }
 
-namespace Registration {
-class WorldMap : public Messages::MessageReceiver, public Messages::Observer, public ::WorldMap {
+namespace Registration
+{
+class WorldMap : public Messages::MessageReceiver, public Messages::Observer, public ::WorldMap
+{
 public:
     static void* StaticClassInfo();
     bool HandleMessage_WorldMapClosedMessage(const WorldMapClosedMessage& message);
@@ -126,8 +131,9 @@ public:
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<Registration::WorldMap, WorldMapClosedMessage,
-    &Registration::WorldMap::HandleMessage_WorldMapClosedMessage> Handler;
-template<> inline Handler::MemberFunctionMessageHandler()
+    &Registration::WorldMap::HandleMessage_WorldMapClosedMessage>
+    Handler;
+template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (Registration::WorldMap::*Method)(const WorldMapClosedMessage&);
     Method method = &Registration::WorldMap::HandleMessage_WorldMapClosedMessage;
@@ -147,5 +153,6 @@ void Registration::WorldMap::RegisterHandler_WorldMapClosedMessage()
         }
         WorldMapClosedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<Messages::MessageRegistry*>(this)->Register(StaticClassInfo(), &WorldMapClosedMessage::s_classInfo, h);
+    reinterpret_cast<Messages::MessageRegistry*>(this)->Register(
+        StaticClassInfo(), &WorldMapClosedMessage::s_classInfo, h);
 }

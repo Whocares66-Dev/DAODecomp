@@ -1,7 +1,13 @@
 #include <xmmintrin.h>
 #include <intrin.h>
 
-namespace SmartData { class Attribute { int unk0[5]; }; }
+namespace SmartData
+{
+class Attribute
+{
+    int unk0[5];
+};
+}
 class CCCreature;
 class CCArea;
 
@@ -11,23 +17,27 @@ struct __declspec(align(16)) Vector3 {
     static float* UnitZ();
 };
 
-class CCCombatData {
+class CCCombatData
+{
 public:
     float RangedSightOffset(SmartData::Attribute* equipment);
 };
 
-class CCPlaceable {
+class CCPlaceable
+{
 public:
     bool HasLosMask();
 };
 
-class CCArea {
+class CCArea
+{
 public:
-    bool LineOfSightRaised(Vector3* from, Vector3* to, unsigned int ignoreId,
-                           float fromRaise, float toRaise, unsigned int flags);
+    bool LineOfSightRaised(
+        Vector3* from, Vector3* to, unsigned int ignoreId, float fromRaise, float toRaise, unsigned int flags);
 };
 
-class CCObject {
+class CCObject
+{
 public:
     virtual void vfn0();
     virtual void vfn1();
@@ -142,7 +152,8 @@ public:
     Vector3 position;
 };
 
-class CCCreature : public CCObject {
+class CCCreature : public CCObject
+{
 public:
     char pad130[0xbe0 - 0x130];
     SmartData::Attribute equipment;
@@ -150,9 +161,9 @@ public:
     CCCombatData* combatData;
 };
 
-namespace Combat {
-bool LineOfSight(CCObject* source, CCObject* target, unsigned int ignoreId,
-                            const Vector3* from);
+namespace Combat
+{
+bool LineOfSight(CCObject* source, CCObject* target, unsigned int ignoreId, const Vector3* from);
 }
 
 static __forceinline Vector3* MakeSideVector(Vector3& dir, Vector3& fwd)
@@ -167,14 +178,14 @@ static __forceinline Vector3* MakeSideVector(Vector3& dir, Vector3& fwd)
 }
 
 #pragma intrinsic(_ReadWriteBarrier)
-namespace Combat {
+namespace Combat
+{
 int __stdcall MergeAttackResults(int a, int b);
 }
 
 // From src/Game/0x0067C750_Combat_LineOfSight.cpp
 // FUNCTION: 0x0067C750
-bool Combat::LineOfSight(CCObject* source, CCObject* target, unsigned int ignoreId,
-                         const Vector3* from)
+bool Combat::LineOfSight(CCObject* source, CCObject* target, unsigned int ignoreId, const Vector3* from)
 {
     CCArea* area = source->GetArea();
     if (area) {
@@ -198,21 +209,47 @@ bool Combat::LineOfSight(CCObject* source, CCObject* target, unsigned int ignore
         }
 
         if (target->AsCreature()) {
-            return area->LineOfSightRaised(&p, &target->position, ignoreId,
-                                           source->GetHeight(1), target->GetHeight(1), 0x24);
+            return area->LineOfSightRaised(
+                &p, &target->position, ignoreId, source->GetHeight(1), target->GetHeight(1), 0x24);
         }
         CCPlaceable* placeable = target->AsPlaceable();
         unsigned int flags = 4;
         if (placeable && placeable->HasLosMask())
             flags = 0x24;
-        return area->LineOfSightRaised(&p, target->GetStrikePoint(&dir, &p), ignoreId,
-                                       source->GetHeight(1), 0.0f, flags);
+        return area->LineOfSightRaised(
+            &p, target->GetStrikePoint(&dir, &p), ignoreId, source->GetHeight(1), 0.0f, flags);
     }
     return false;
 }
 
 // From src/Game/0x0069F530_Combat_MergeAttackResults.cpp
 // FUNCTION: 0x0069F530
-int __stdcall Combat::MergeAttackResults(int a, int b) {
-int r=0; if(a==2)a=1; if(b==2)b=1; else if(b==0) r=a; if(b!=0) { if(a==0) r=b; else { if(a==1) { if(b==1 || b==3) r=1; else _ReadWriteBarrier(); } else if(a==3) { if(b==1) r=1; else if(b==3) r=a; } else if(a==4) r=1; } } return r;
+int __stdcall Combat::MergeAttackResults(int a, int b)
+{
+    int r = 0;
+    if (a == 2)
+        a = 1;
+    if (b == 2)
+        b = 1;
+    else if (b == 0)
+        r = a;
+    if (b != 0) {
+        if (a == 0)
+            r = b;
+        else {
+            if (a == 1) {
+                if (b == 1 || b == 3)
+                    r = 1;
+                else
+                    _ReadWriteBarrier();
+            } else if (a == 3) {
+                if (b == 1)
+                    r = 1;
+                else if (b == 3)
+                    r = a;
+            } else if (a == 4)
+                r = 1;
+        }
+    }
+    return r;
 }

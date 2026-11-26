@@ -2,12 +2,13 @@
 #include <xmmintrin.h>
 #include <math.h>
 
-#define MIN(a,b) ((a)<(b)?(a):(b))
-#define MAX(a,b) ((a)>(b)?(a):(b))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 // From src/Core/0x004519D0_Math_Vector4f_Distance.cpp
 // FUNCTION: 0x004519D0
-float __cdecl Math::Vector4f::Distance(const Vector4f& a, const Vector4f& b) {
+float __cdecl Math::Vector4f::Distance(const Vector4f& a, const Vector4f& b)
+{
     __m128 d = _mm_sub_ps(a.v, b.v);
     float s = (d.m128_f32[1] * d.m128_f32[1] + d.m128_f32[0] * d.m128_f32[0]) + d.m128_f32[2] * d.m128_f32[2];
     return sqrtf(s);
@@ -15,7 +16,8 @@ float __cdecl Math::Vector4f::Distance(const Vector4f& a, const Vector4f& b) {
 
 // From src/Core/0x00452EF0_Math_Vector4f_NormalizedW.cpp
 // FUNCTION: 0x00452EF0
-Math::Vector4f* Math::Vector4f::NormalizedW(const float* source) {
+Math::Vector4f* Math::Vector4f::NormalizedW(const float* source)
+{
     Math::Vector4f tmp(source[0], source[1], source[2], source[3]);
     tmp.NormalizeW();
     v = tmp.v;
@@ -24,7 +26,8 @@ Math::Vector4f* Math::Vector4f::NormalizedW(const float* source) {
 
 // From src/Core/0x0045B080_Math_Vector4f_DistanceSquared.cpp
 // FUNCTION: 0x0045B080
-float Math::Vector4f::DistanceSquared(const Vector4f* a, const Vector4f* b) {
+float Math::Vector4f::DistanceSquared(const Vector4f* a, const Vector4f* b)
+{
     __m128 va = _mm_load_ps(&a->x);
     __m128 vb = _mm_load_ps(&b->x);
     __m128 d = _mm_sub_ps(va, vb);
@@ -37,14 +40,16 @@ float Math::Vector4f::DistanceSquared(const Vector4f* a, const Vector4f* b) {
 // From src/Core/0x00461FD0_Math_Vector4f_UnitW.cpp
 // FUNCTION: 0x00461FD0
 #include "Math/Vector4f.h"
-const Math::Vector4f* __cdecl Math::Vector4f::UnitW() {
+const Math::Vector4f* __cdecl Math::Vector4f::UnitW()
+{
     static Math::Vector4f s_vector(0.0f, 0.0f, 0.0f, 1.0f);
     return &s_vector;
 }
 
 // From src/Core/0x00462010_Math_Vector4f_ScaledXYZ.cpp
 // FUNCTION: 0x00462010
-float* __cdecl Math::Vector4f::ScaledXYZ(float* out, const float* v, float s) {
+float* __cdecl Math::Vector4f::ScaledXYZ(float* out, const float* v, float s)
+{
     out[0] = v[0];
     out[1] = v[1];
     out[2] = v[2];
@@ -60,7 +65,8 @@ float* __cdecl Math::Vector4f::ScaledXYZ(float* out, const float* v, float s) {
 
 // From src/Core/0x00462060_Math_Vector4f_NormalizedXYZ.cpp
 // FUNCTION: 0x00462060
-float* __cdecl Math::Vector4f::NormalizedXYZ(float* out, const float* v) {
+float* __cdecl Math::Vector4f::NormalizedXYZ(float* out, const float* v)
+{
     Math::Vector4f local(v[0], v[1], v[2], v[3]);
     local.NormalizeW();
     float d = Dot4(local, local);
@@ -100,7 +106,8 @@ float* __cdecl Math::Vector4f::NormalizedXYZ(float* out, const float* v) {
 
 // From src/Core/0x004CB510_Math_Vector4f_Cross.cpp
 // FUNCTION: 0x004CB510
-Math::Vector4f* __cdecl Math::Vector4f::Cross(Vector4f* out, const Vector4f* a, const Vector4f* b) {
+Math::Vector4f* __cdecl Math::Vector4f::Cross(Vector4f* out, const Vector4f* a, const Vector4f* b)
+{
     Math::Vector4f la;
     Math::Vector4f lb;
     la.x = ((const float*)a)[0];
@@ -133,7 +140,8 @@ Math::Vector4f* __cdecl Math::Vector4f::Cross(Vector4f* out, const Vector4f* a, 
 
 // From src/Core/0x004D4210_Math_Vector4f_DivideInPlace.cpp
 // FUNCTION: 0x004D4210
-void Math::Vector4f::DivideInPlace(float s) {
+void Math::Vector4f::DivideInPlace(float s)
+{
     __m128 v = _mm_load_ps(&x);
     float r = 1.0f / s;
     float t[3];
@@ -145,7 +153,8 @@ void Math::Vector4f::DivideInPlace(float s) {
 
 // From src/Core/0x004D4820_Math_Vector4f_DivideXYZ.cpp
 // FUNCTION: 0x004D4820
-Math::Vector4f* __cdecl Math::Vector4f::DivideXYZ(Vector4f* out, const Vector4f* v, float s) {
+Math::Vector4f* __cdecl Math::Vector4f::DivideXYZ(Vector4f* out, const Vector4f* v, float s)
+{
     float* o = &out->x;
     const float* p = &v->x;
     float r = 1.0f / s;
@@ -175,7 +184,8 @@ float __cdecl Math::Vector4f::Dot4(const Vector4f& a, const Vector4f& b)
 // From src/Core/0x004D4E10_Math_Vector4f_DivideByW.cpp
 // FUNCTION: 0x004D4E10
 #include "Math/Vector4f.h"
-Math::Vector4f* Math::Vector4f::DivideByW() {
+Math::Vector4f* Math::Vector4f::DivideByW()
+{
     if (w != 0.0f) {
         float r = 1.0f / w;
         x = r * x;
@@ -188,7 +198,7 @@ Math::Vector4f* Math::Vector4f::DivideByW() {
 
 // From src/Core/0x004EADF0_Math_Vector4f_DistanceSquaredXY.cpp
 // FUNCTION: 0x004EADF0
-float __cdecl Math::Vector4f::DistanceSquaredXY(const float *a, const float *b)
+float __cdecl Math::Vector4f::DistanceSquaredXY(const float* a, const float* b)
 {
     __m128 va = _mm_load_ps(a);
     __m128 vb = _mm_load_ps(b);
@@ -200,7 +210,8 @@ float __cdecl Math::Vector4f::DistanceSquaredXY(const float *a, const float *b)
 // From src/Core/0x0053DD30_Math_Vector4f_UnitZW.cpp
 // FUNCTION: 0x0053DD30
 #include "Math/Vector4f.h"
-const Math::Vector4f* __cdecl Math::Vector4f::UnitZW() {
+const Math::Vector4f* __cdecl Math::Vector4f::UnitZW()
+{
     static Math::Vector4f s_vector(0.0f, 0.0f, 1.0f, 0.0f);
     return &s_vector;
 }
@@ -208,7 +219,8 @@ const Math::Vector4f* __cdecl Math::Vector4f::UnitZW() {
 // From src/Core/0x0053DEC0_Math_Vector4f_Scaled.cpp
 // FUNCTION: 0x0053DEC0
 #include "Math/Vector4f.h"
-void Math::Vector4f::Scaled(Vector4f* out, float s) const {
+void Math::Vector4f::Scaled(Vector4f* out, float s) const
+{
     float* o = &out->x;
     o[0] = s * x;
     o[1] = y * s;
@@ -218,7 +230,8 @@ void Math::Vector4f::Scaled(Vector4f* out, float s) const {
 
 // From src/Core/0x00568D30_Math_Vector4f_AddHomogeneous.cpp
 // FUNCTION: 0x00568D30
-Math::Vector4f* Math::Vector4f::AddHomogeneous(const Vector4f* other) {
+Math::Vector4f* Math::Vector4f::AddHomogeneous(const Vector4f* other)
+{
     Math::Vector4f tmp(other->x, other->y, other->z, other->w);
     this->NormalizeW();
     tmp.NormalizeW();
@@ -230,7 +243,8 @@ Math::Vector4f* Math::Vector4f::AddHomogeneous(const Vector4f* other) {
 
 // From src/Core/0x0067A000_Math_Vector4f_Distance2D.cpp
 // FUNCTION: 0x0067A000
-float Math::Vector4f::Distance2D(const Vector4f* a, const Vector4f* b) {
+float Math::Vector4f::Distance2D(const Vector4f* a, const Vector4f* b)
+{
     __m128 va = _mm_load_ps(&a->x);
     __m128 vb = _mm_load_ps(&b->x);
     __m128 d = _mm_sub_ps(va, vb);
@@ -244,7 +258,8 @@ float Math::Vector4f::Distance2D(const Vector4f* a, const Vector4f* b) {
 // From src/Core/0x00810ED0_Math_Vector4f_DividedByScalar.cpp
 // FUNCTION: 0x00810ED0
 #include "Math/Vector4f.h"
-Math::Vector4f* Math::Vector4f::DividedByScalar(Vector4f* out, float divisor) const {
+Math::Vector4f* Math::Vector4f::DividedByScalar(Vector4f* out, float divisor) const
+{
     float inv = 1.0f / divisor;
     float* o = &out->x;
     o[0] = x * inv;
@@ -257,7 +272,8 @@ Math::Vector4f* Math::Vector4f::DividedByScalar(Vector4f* out, float divisor) co
 // From src/Core/0x008377B0_Math_Vector4f_Copy.cpp
 // FUNCTION: 0x008377B0
 #include "Math/Vector4f.h"
-Math::Vector4f* Math::Vector4f::Copy(Math::Vector4f* __restrict dst, const Math::Vector4f* __restrict src) {
+Math::Vector4f* Math::Vector4f::Copy(Math::Vector4f* __restrict dst, const Math::Vector4f* __restrict src)
+{
     unsigned int* d = (unsigned int*)dst;
     const unsigned int* s = (const unsigned int*)src;
     unsigned int a = s[0];
@@ -273,16 +289,18 @@ Math::Vector4f* Math::Vector4f::Copy(Math::Vector4f* __restrict dst, const Math:
 
 // From src/Core/0x00A38A20_Math_Vector4f_Add.cpp
 // FUNCTION: 0x00A38A20
-Math::Vector4f* Math::Vector4f::Add(Vector4f* result, const Vector4f* other) const {
+Math::Vector4f* Math::Vector4f::Add(Vector4f* result, const Vector4f* other) const
+{
     result->v = _mm_add_ps(other->v, v);
     return result;
 }
 
 // From src/Core/0x0053DD70_Math_Vector4f_Saturate.cpp
 // FUNCTION: 0x0053DD70
-void Math::Vector4f::Saturate() {
- x=MAX(0.0f,MIN(1.0f,x));
- y=MAX(0.0f,MIN(1.0f,y));
- z=MAX(0.0f,MIN(1.0f,z));
- w=MAX(0.0f,MIN(1.0f,w));
+void Math::Vector4f::Saturate()
+{
+    x = MAX(0.0f, MIN(1.0f, x));
+    y = MAX(0.0f, MIN(1.0f, y));
+    z = MAX(0.0f, MIN(1.0f, z));
+    w = MAX(0.0f, MIN(1.0f, w));
 }

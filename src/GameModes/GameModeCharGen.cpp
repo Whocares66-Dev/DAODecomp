@@ -1,7 +1,7 @@
 #include "GameModeCharGen.h"
 #include "CClientExoApp.h"
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h" // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h"
 #include <hash_map>
 #include "SmartData/IAttribute.h"
@@ -15,7 +15,7 @@
 #include "Messages/Message.h"
 #include "Messages/GameMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "GameMode.h"
@@ -27,45 +27,58 @@
 #include "ExitToStartMenuMessage.h"
 #include "CharGenGoBackMessage.h"
 
-#define HasMember(parameters) HasMember(parameters); static const int hasMemberPureSpecifier
-#define GetMemberId(parameters) GetMemberId(parameters); static const int getMemberIdPureSpecifier
+#define HasMember(parameters)                                                                                          \
+    HasMember(parameters);                                                                                             \
+    static const int hasMemberPureSpecifier
+#define GetMemberId(parameters)                                                                                        \
+    GetMemberId(parameters);                                                                                           \
+    static const int getMemberIdPureSpecifier
 #undef GetMemberId
 #undef HasMember
 
-class MessageObserver : public Messages::Observer {
+class MessageObserver : public Messages::Observer
+{
 public:
     virtual void OnNotify(void* message);
 };
 
-namespace SmartData {
+namespace SmartData
+{
 class IAttribute;
 }
 
-class AttrBase2 {
+class AttrBase2
+{
 public:
     virtual void* GetOwner2();
 };
 
-namespace SmartData {
-typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
+namespace SmartData
+{
+typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup,
+    InternalStorage, ObserverNotification>
+    ObjectAttribute;
 }
 
 struct FindAbilityMessage {
     int pad0;
-    unsigned int creatureId;   // +4
-    int a;                     // +8
-    int b;                     // +0xc
+    unsigned int creatureId; // +4
+    int a; // +8
+    int b; // +0xc
 };
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, FindAbilityChainsMessage, &GameModeCharGen::HandleMessage> Handler;
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, FindAbilityChainsMessage,
+    &GameModeCharGen::HandleMessage>
+    Handler;
 
-template<> inline Handler::MemberFunctionMessageHandler() {
+template <> inline Handler::MemberFunctionMessageHandler()
+{
     typedef bool (GameModeCharGen::*Callback)(const FindAbilityChainsMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_FindAbilityChainsMessage);
+    *reinterpret_cast<Callback*>(&handlerFn)
+        = reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_FindAbilityChainsMessage);
 }
-
 
 // From src/GameModes/0x006400C0_GameModeCharGen_HandleMessage_ExitToStartMenuMessage.cpp
 // FUNCTION: 0x006400C0
@@ -96,7 +109,7 @@ int GameModeCharGen::IsInterruptible()
 
 // From src/GameModes/0x00719270_GameModeCharGen_GameModeCharGen.cpp
 // FUNCTION: 0x00719270
-GameModeCharGen::~GameModeCharGen() {}
+GameModeCharGen::~GameModeCharGen() { }
 
 // From src/GameModes/0x00719290_GameModeCharGen_SetFinished.cpp
 // FUNCTION: 0x00719290
@@ -144,10 +157,13 @@ void GameModeCharGen::RegisterHandler_FindAbilityChainsMessage()
         FindAbilityChainsMessage::GetType::s_guard = FindAbilityChainsMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
-        FindAbilityChainsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
-        (unsigned int*)&FindAbilityChainsMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        FindAbilityChainsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register(
+            (unsigned int*)StaticClassInfo(), (unsigned int*)&FindAbilityChainsMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/GameModes/0x00719910_GameModeCharGen_RegisterMessageHandlers.cpp
@@ -163,10 +179,14 @@ void GameModeCharGen::RegisterMessageHandlers()
 }
 
 // From src/GameModes/0x007197F0_GameModeCharGen_RegisterHandler_ExitToStartMenuMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, ExitToStartMenuMessage, &GameModeCharGen::HandleMessage> Handler_0x007197F0;
-template<> inline Handler_0x007197F0::MemberFunctionMessageHandler() {
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, ExitToStartMenuMessage,
+    &GameModeCharGen::HandleMessage>
+    Handler_0x007197F0;
+template <> inline Handler_0x007197F0::MemberFunctionMessageHandler()
+{
     typedef bool (GameModeCharGen::*Callback)(const ExitToStartMenuMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
+    *reinterpret_cast<Callback*>(&handlerFn)
+        = reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
 }
 
 // FUNCTION: 0x007197F0
@@ -177,17 +197,24 @@ void GameModeCharGen::RegisterHandler_ExitToStartMenuMessage()
         ExitToStartMenuMessage::GetType::s_guard = ExitToStartMenuMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
-        ExitToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
-        (unsigned int*)&ExitToStartMenuMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        ExitToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register(
+            (unsigned int*)StaticClassInfo(), (unsigned int*)&ExitToStartMenuMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/GameModes/0x00719880_GameModeCharGen_RegisterHandler_CharGenGoBackMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, CharGenGoBackMessage, &GameModeCharGen::HandleMessage> Handler_0x00719880;
-template<> inline Handler_0x00719880::MemberFunctionMessageHandler() {
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, CharGenGoBackMessage,
+    &GameModeCharGen::HandleMessage>
+    Handler_0x00719880;
+template <> inline Handler_0x00719880::MemberFunctionMessageHandler()
+{
     typedef bool (GameModeCharGen::*Callback)(const CharGenGoBackMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_CharGenGoBackMessage);
+    *reinterpret_cast<Callback*>(&handlerFn)
+        = reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_CharGenGoBackMessage);
 }
 
 // FUNCTION: 0x00719880
@@ -198,8 +225,11 @@ void GameModeCharGen::RegisterHandler_CharGenGoBackMessage()
         CharGenGoBackMessage::GetType::s_guard = CharGenGoBackMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
-        CharGenGoBackMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
-        (unsigned int*)&CharGenGoBackMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        CharGenGoBackMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register(
+            (unsigned int*)StaticClassInfo(), (unsigned int*)&CharGenGoBackMessage::s_classInfo, (unsigned int)h);
 }

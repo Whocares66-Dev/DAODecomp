@@ -1,7 +1,8 @@
 #include <xmmintrin.h>
 
 // From src/AI/0x00A4BAA0_Pathfinding_IsObtuseTurn.cpp
-namespace Pathfinding {
+namespace Pathfinding
+{
 bool __stdcall IsObtuseTurn(int x1, int y1, int x2, int y2, int x3, int y3);
 }
 
@@ -9,11 +10,12 @@ bool __stdcall IsObtuseTurn(int x1, int y1, int x2, int y2, int x3, int y3);
 bool __stdcall Pathfinding::IsObtuseTurn(int x1, int y1, int x2, int y2, int x3, int y3)
 {
     return (y2 - y3) * (y2 - y3) + (x2 - x3) * (x2 - x3) + (y1 - y2) * (y1 - y2) + (x1 - x2) * (x1 - x2)
-         < (y1 - y3) * (y1 - y3) + (x1 - x3) * (x1 - x3);
+        < (y1 - y3) * (y1 - y3) + (x1 - x3) * (x1 - x3);
 }
 
 // From src/AI/0x00A4BB00_Pathfinding_IsObtuseTurn.cpp
-namespace Pathfinding {
+namespace Pathfinding
+{
 int __stdcall IsObtuseTurn(float* a, float* b, float* c);
 }
 
@@ -38,17 +40,20 @@ struct Point3 {
     __forceinline Point3& operator=(const Vector3& direction);
 };
 
-namespace Pathfinding {
-    int __stdcall IsGentleTurn(int x1, int y1, int x2, int y2, int x3, int y3);
+namespace Pathfinding
+{
+int __stdcall IsGentleTurn(int x1, int y1, int x2, int y2, int x3, int y3);
 }
 
 struct __declspec(align(16)) Vector3 {
     union {
         __m128 lanes;
-        struct { float x, y, z, w; };
+        struct {
+            float x, y, z, w;
+        };
     };
     __forceinline explicit Vector3(const Point3& point) { CopyXYZ(point); }
-    __forceinline Vector3() {}
+    __forceinline Vector3() { }
     __forceinline Vector3 operator-(const Vector3& other) const;
     Vector3& CopyXYZ(const Point3& src);
     static Vector3 Normalized(const Vector3& v);

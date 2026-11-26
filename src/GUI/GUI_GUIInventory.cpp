@@ -8,12 +8,13 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, PartyBackpackChangedMessage,
-    &GUI::GUIInventory::HandleMessage> Handler;
+    &GUI::GUIInventory::HandleMessage>
+    Handler;
 
-template<> inline Handler::MemberFunctionMessageHandler()
+template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUIInventory::*Callback)(const GUI::ForceInventoryRefreshMessage&);
     *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage;
@@ -36,10 +37,8 @@ void GUI::GUIInventory::RegisterHandler_PartyBackpackChangedMessage()
         PartyBackpackChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo),
-        reinterpret_cast<unsigned int*>(&PartyBackpackChangedMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&PartyBackpackChangedMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
 
 // From src/GUI/0x00732030_GUI_GUIInventory_RegisterHandler_ForceInventoryRefreshMessage.cpp
@@ -47,9 +46,8 @@ void GUI::GUIInventory::RegisterHandler_PartyBackpackChangedMessage()
 #define GUIInventory GUIInventoryHandlerDeclarations
 #undef GUIInventory
 
-
-
-inline void* GUI::ForceInventoryRefreshMessage::GetType() {
+inline void* GUI::ForceInventoryRefreshMessage::GetType()
+{
     static unsigned s_guard;
     if ((s_guard & 1) == 0) {
         s_guard |= 1;
@@ -61,8 +59,9 @@ inline void* GUI::ForceInventoryRefreshMessage::GetType() {
 // FUNCTION: 0x00732030
 void GUI::GUIInventory::RegisterHandler_ForceInventoryRefreshMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GUIInventory,
-        ForceInventoryRefreshMessage, &GUIInventory::HandleMessage_ForceInventoryRefreshMessage> Handler;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUIInventory, ForceInventoryRefreshMessage,
+        &GUIInventory::HandleMessage_ForceInventoryRefreshMessage>
+        Handler;
     typedef bool (GUIInventory::*HandlerFn)(const ForceInventoryRefreshMessage&);
     Handler* p = (Handler*)::operator new(0x10);
     Handler* h;

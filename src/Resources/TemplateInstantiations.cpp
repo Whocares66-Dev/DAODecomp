@@ -11,20 +11,23 @@
 #include "PrereqItem.h"
 #include "AddInXmlEntry.h"
 
-class AddInsManager {
+class AddInsManager
+{
 public:
-    template<class T> void VectorClear(bool freeStorage);
+    template <class T> void VectorClear(bool freeStorage);
 };
 
-namespace ECBase {
-template <class K, class V>
-struct ECHashMap {
+namespace ECBase
+{
+template <class K, class V> struct ECHashMap {
     V* Find(const K& key);
 };
 }
 
-namespace Gff4 {
-class FlatFile {
+namespace Gff4
+{
+class FlatFile
+{
 public:
     char pad0[0x40];
     void* GetOffsetFirstRefAt(void* __restrict out, unsigned int offset);
@@ -33,7 +36,7 @@ public:
 
 // From src/Resources/0x005F8ED0_AddInsManager_VectorClear.cpp
 // FUNCTION: 0x005F8ED0
-template<class T> void AddInsManager::VectorClear(bool freeStorage)
+template <class T> void AddInsManager::VectorClear(bool freeStorage)
 {
     std::vector<T>& v = *(std::vector<T>*)this;
     if (freeStorage) {
@@ -54,8 +57,8 @@ template void AddInsManager::VectorClear<AddInXmlEntry>(bool);
 void* Gff4::FlatFile::GetOffsetFirstRefAt(void* __restrict out, unsigned int offset)
 {
     unsigned int k = *(volatile unsigned int*)&offset;
-    ECBase::ECHashMap<unsigned int, unsigned short>* map =
-        (ECBase::ECHashMap<unsigned int, unsigned short>*)((char*)this + 0x40);
+    ECBase::ECHashMap<unsigned int, unsigned short>* map
+        = (ECBase::ECHashMap<unsigned int, unsigned short>*)((char*)this + 0x40);
     offset = k;
     unsigned short* p = map->Find(offset);
     unsigned int value = *p;

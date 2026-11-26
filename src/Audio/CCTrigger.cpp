@@ -10,13 +10,15 @@
 extern unsigned int DAT_00c34aa0;
 extern unsigned int DAT_00C34AA0[];
 
-class CResGFF {
+class CResGFF
+{
 public:
     ECBase::ECString ReadFieldCExoString(void* structRef, const char* label, int* success, const ECBase::ECString& def);
     int ReadFieldINT(void* structRef, const char* label, int* success, int defaultValue);
 };
 
-namespace Gff4 {
+namespace Gff4
+{
 }
 
 // From src/Audio/0x0079A480_CCTriggerAudioMusicVolume_Load.cpp

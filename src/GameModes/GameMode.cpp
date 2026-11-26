@@ -7,23 +7,21 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "PrevPageMessage.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "CameraRig.h"
 #include "GameModeController.h"
 #include "LodManager.h"
 #include "GameModeDialog.h"
 #include "GameModeExplore.h"
-#include "PlayerSteering.h"  // verified class header (tools/adopt.py)
+#include "PlayerSteering.h" // verified class header (tools/adopt.py)
 #include <windows.h>
-#include "InputModes.h"  // verified class header (tools/adopt.py)
+#include "InputModes.h" // verified class header (tools/adopt.py)
 
 // keeps its own GameModeExplore: C2352 'GameMode::SetLodBandEdges' : illegal call of non-static member function
-
 
 extern LodManager g_lodManager;
 
 void* GetControlledCreature();
-
 
 // keeps its own GameModeExplore: C2352 'GameMode::OnPausedChanged' : illegal call of non-static member function
 
@@ -37,9 +35,8 @@ __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& na
     static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
 }
 
-
-
-class Camera {
+class Camera
+{
 public:
     virtual void vf0();
     virtual void vf4();
@@ -50,7 +47,8 @@ public:
     virtual void SetClip(float nearPlane, float farPlane);
 };
 
-class GraphicsDevice {
+class GraphicsDevice
+{
 public:
     virtual void vf0();
     virtual void vf4();
@@ -64,17 +62,18 @@ public:
     virtual void* vf24();
 };
 
-
 extern GraphicsDevice* g_graphics;
 extern float g_cameraFarClipDistance;
 extern float DAT_00aff3e8;
 
-class GameModeFlyCam : public GameMode {
+class GameModeFlyCam : public GameMode
+{
 public:
     virtual void Leave(int arg);
 };
 
-class AcceptDataTarget {
+class AcceptDataTarget
+{
 public:
     virtual void Accept();
 };
@@ -87,10 +86,9 @@ extern float DAT_00b0eb3c;
 
 int Stub_ReturnTrue_4();
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
 class GameModeController;
-
 
 // From src/GameModes/0x0064CAF0_GameMode_StaticClassInfo.cpp
 
@@ -123,7 +121,7 @@ SmartData::SmartObject* GameMode::Clone()
 
 // From src/GameModes/0x00694280_GameMode_GameMode.cpp
 // FUNCTION: 0x00694280
-GameMode::~GameMode() {}
+GameMode::~GameMode() { }
 
 // From src/GameModes/0x006942A0_GameMode_AcceptData.cpp
 // FUNCTION: 0x006942A0
@@ -170,12 +168,17 @@ void GameMode::OnPausedChanged(bool paused)
 
 // From src/GameModes/0x006949E0_GameMode_RegisterHandler_NextPageMessage.cpp
 // FUNCTION: 0x006949E0
-void GameMode::RegisterHandler_NextPageMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameMode, NextPageMessage, &GameMode::HandleMessage> Handler;
+void GameMode::RegisterHandler_NextPageMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<GameMode, NextPageMessage, &GameMode::HandleMessage>
+        Handler;
     Handler* h = (Handler*)::operator new(sizeof(Handler));
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        struct HandlerTarget { void* fn; int adj; } v;
+        struct HandlerTarget {
+            void* fn;
+            int adj;
+        } v;
         v.fn = (void*)Stub_ReturnTrue_4;
         v.adj = 0;
         *(HandlerTarget*)&h->handlerFn = v;
@@ -190,17 +193,24 @@ void GameMode::RegisterHandler_NextPageMessage() {
         }
         NextPageMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)GameMode::StaticClassInfo(), (unsigned int*)&NextPageMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register(
+            (unsigned int*)GameMode::StaticClassInfo(), (unsigned int*)&NextPageMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/GameModes/0x00694A60_GameMode_RegisterHandler_PrevPageMessage.cpp
 // FUNCTION: 0x00694A60
-void GameMode::RegisterHandler_PrevPageMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameMode, PrevPageMessage, &GameMode::HandleMessage> Handler;
+void GameMode::RegisterHandler_PrevPageMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<GameMode, PrevPageMessage, &GameMode::HandleMessage>
+        Handler;
     Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        struct TargetValue { void* fn; int adj; } v;
+        struct TargetValue {
+            void* fn;
+            int adj;
+        } v;
         v.fn = (void*)Stub_ReturnTrue_4;
         v.adj = 0;
         *(TargetValue*)&h->handlerFn = v;
@@ -215,7 +225,9 @@ void GameMode::RegisterHandler_PrevPageMessage() {
         }
         PrevPageMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)GameMode::StaticClassInfo(), (unsigned int*)&PrevPageMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register(
+            (unsigned int*)GameMode::StaticClassInfo(), (unsigned int*)&PrevPageMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/GameModes/0x00694C20_GameMode_RegisterMessageHandlers.cpp

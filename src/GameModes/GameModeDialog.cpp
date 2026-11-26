@@ -3,7 +3,7 @@
 #include "Conversation.h"
 #include "SmartData/Attribute.h"
 #include "CCObject.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include <vector>
 #include "MessageRegistry.h"
 #include "SelectResponseMessage.h"
@@ -15,19 +15,21 @@
 void* __cdecl GetControlledCreature();
 void* __fastcall GetHeroCreature(void* self);
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SelectResponseMessage, &GameModeDialog::HandleMessage> Handler;
-template<> inline Handler::MemberFunctionMessageHandler() {
+inline Messages::Private::MessageHandler::MessageHandler() { }
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SelectResponseMessage,
+    &GameModeDialog::HandleMessage>
+    Handler;
+template <> inline Handler::MemberFunctionMessageHandler()
+{
     typedef bool (GameModeDialog::*Callback)(const SelectResponseMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeDialog::HandleMessage_SelectResponseMessage);
+    *reinterpret_cast<Callback*>(&handlerFn)
+        = reinterpret_cast<Callback>(&GameModeDialog::HandleMessage_SelectResponseMessage);
 }
 
-namespace ECMemory {
+namespace ECMemory
+{
 void __cdecl Free(void* p);
 }
-
-
-
 
 struct AcceptRecord {
     int unk0;
@@ -36,7 +38,8 @@ struct AcceptRecord {
     Conversation* conv;
 };
 
-class AcceptDataSource {
+class AcceptDataSource
+{
 public:
     virtual void Slot0();
     virtual void Slot1();
@@ -44,7 +47,8 @@ public:
     virtual AcceptRecord* Query();
 };
 
-class MoviePlayer {
+class MoviePlayer
+{
 public:
     virtual void vf0();
     virtual void vf4();
@@ -57,7 +61,8 @@ public:
     virtual unsigned char IsPlaying();
 };
 
-class GraphicsDriver {
+class GraphicsDriver
+{
 public:
     virtual void vf0();
     virtual void vf4();
@@ -134,7 +139,10 @@ void* GameModeDialog::GetCameraPartner()
     void* creature = GetControlledCreature();
     bool useHero = true;
     if (creature != 0) {
-        SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = reinterpret_cast<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>((char*)creature + 4);
+        SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+            SmartData::ObserverNotification>* attr
+            = reinterpret_cast<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                SmartData::ObserverNotification>*>((char*)creature + 4);
         if (attr->Get() != ownerId) {
             useHero = false;
         }
@@ -189,10 +197,13 @@ void GameModeDialog::RegisterHandler_SelectResponseMessage()
         SelectResponseMessage::GetType::s_guard = SelectResponseMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
-        SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
-        (unsigned int*)&SelectResponseMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register(
+            (unsigned int*)StaticClassInfo(), (unsigned int*)&SelectResponseMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/GameModes/0x0068FDA0_GameModeDialog_AcceptData.cpp
@@ -236,10 +247,14 @@ bool GameModeDialog::ShouldUpdateLod()
 }
 
 // From src/GameModes/0x0068F1F0_GameModeDialog_RegisterHandler_SkipDialogMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDialogMessage, &GameModeDialog::HandleMessage> Handler_0x0068F1F0;
-template<> inline Handler_0x0068F1F0::MemberFunctionMessageHandler() {
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDialogMessage,
+    &GameModeDialog::HandleMessage>
+    Handler_0x0068F1F0;
+template <> inline Handler_0x0068F1F0::MemberFunctionMessageHandler()
+{
     typedef bool (GameModeDialog::*Callback)(const SkipDialogMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeDialog::HandleMessage_SkipDialogMessage);
+    *reinterpret_cast<Callback*>(&handlerFn)
+        = reinterpret_cast<Callback>(&GameModeDialog::HandleMessage_SkipDialogMessage);
 }
 
 // FUNCTION: 0x0068F1F0
@@ -250,8 +265,10 @@ void GameModeDialog::RegisterHandler_SkipDialogMessage()
         SkipDialogMessage::GetType::s_guard = SkipDialogMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
-        SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
-        (unsigned int*)&SkipDialogMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&SkipDialogMessage::s_classInfo, (unsigned int)h);
 }

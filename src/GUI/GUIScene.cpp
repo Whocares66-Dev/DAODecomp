@@ -5,7 +5,8 @@
 #include <string>
 #include <list>
 
-namespace GUI {
+namespace GUI
+{
 
 }
 

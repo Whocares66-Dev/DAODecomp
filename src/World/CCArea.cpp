@@ -1,5 +1,5 @@
 #include "CCArea.h"
-#include "ObjectTimer.h"  // verified class header (tools/adopt.py)
+#include "ObjectTimer.h" // verified class header (tools/adopt.py)
 #include "SoundManager.h"
 #include "OnMinimapScaleChangedMessage.h"
 #include "CClientExoApp.h"
@@ -18,7 +18,7 @@
 #include "MusicController.h"
 #include "CCTriggerAudioMusicVolume.h"
 #include "EclipseGame.h"
-#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
+#include "Renderer/FrameBufferEffects.h" // verified class header (tools/adopt.py)
 #include "CCPlayer.h"
 #include "CCCreature.h"
 #include "CScriptEvent.h"
@@ -26,21 +26,21 @@
 #include "MessageRegistry.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h" // verified class header (tools/adopt.py)
 #include "Math/Vector4f.h"
 #include <string.h>
-#include "ResRef.h"  // verified class header (tools/adopt.py)
-#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-#include "VisualEffectParams.h"  // verified class header (tools/adopt.py)
+#include "ResRef.h" // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h" // verified class header (tools/adopt.py)
+#include "VisualEffectParams.h" // verified class header (tools/adopt.py)
 #include "Stub.h"
 #include "CGameEffect.h"
-#include "CResARE.h"  // verified class header (tools/adopt.py)
+#include "CResARE.h" // verified class header (tools/adopt.py)
 #include "CCPlaceable.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Math/Vector3.h"
-#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h" // verified class header (tools/adopt.py)
 #include <xmmintrin.h>
-#include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
+#include "Math/CollisionOutputParameter.h" // verified class header (tools/adopt.py)
 #include "CCParty.h"
 #include "MinimapRefreshOperation.h"
 #include "TexManager/DDSResourceHelper.h"
@@ -48,11 +48,11 @@
 #include <vector>
 #include "Math/Sphere.h"
 #include <new>
-#include "OnMinimapScaleChangedMessage.h"  // verified class header (tools/adopt.py)
-#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#include "OnMinimapScaleChangedMessage.h" // verified class header (tools/adopt.py)
+#include "Messages/Private/MessageHandler.h" // verified class header (tools/adopt.py)
+#include "Messages/Private/MemberFunctionMessageHandler.h" // verified class header (tools/adopt.py)
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
 extern unsigned int DAT_00AF0444;
 extern int DAT_00AF0458;
@@ -60,24 +60,32 @@ extern CClientExoApp* g_clientExoApp;
 
 #pragma pack(push, 1)
 
-
 struct LocalRes {
     char a;
     char b;
     char c;
-    struct { int w[16]; char tail; } ref; // Unconstructed ResRef representation.
+    struct {
+        int w[16];
+        char tail;
+    } ref; // Unconstructed ResRef representation.
 };
 #pragma pack(pop)
 
 struct Vector3;
 
-
 struct ScopedVisualEffectParams : VisualEffectParams {
-    ScopedVisualEffectParams() { f0 = 0; owner = -1; scale = 1.0f; tint = 0; }
+    ScopedVisualEffectParams()
+    {
+        f0 = 0;
+        owner = -1;
+        scale = 1.0f;
+        tint = 0;
+    }
     ~ScopedVisualEffectParams() { ((Stub*)this)->FreeBuffer_0xC(); }
 };
 
-namespace Gff4 {
+namespace Gff4
+{
 struct BlockRef {
     void* a;
     int b;
@@ -90,7 +98,8 @@ struct BlockRef {
 
 class CCArea;
 
-class Store {
+class Store
+{
 public:
     Store();
     virtual ~Store();
@@ -162,34 +171,38 @@ public:
 
 struct StoreAllocation {
     void* memory;
-    __forceinline StoreAllocation() : memory(::operator new(sizeof(Store))) {}
+    __forceinline StoreAllocation()
+        : memory(::operator new(sizeof(Store)))
+    {
+    }
     __forceinline ~StoreAllocation() { ::operator delete(memory); }
 };
 
-__forceinline void* operator new(unsigned int, StoreAllocation& allocation) throw() {
+__forceinline void* operator new(unsigned int, StoreAllocation& allocation) throw()
+{
     return allocation.memory;
 }
 
 struct StoreConstruction {
     StoreAllocation allocation;
-    __forceinline StoreConstruction(Store*& store) {
-        store = new (allocation) Store();
-    }
+    __forceinline StoreConstruction(Store*& store) { store = new (allocation) Store(); }
 };
 
-namespace Renderer {
+namespace Renderer
+{
 
 }
 
-
 Renderer::FrameBufferEffects* g_currentFrameBufferEffects;
 
-// The destructor is inline and empty in the exe's callers (no call after the local's scope; out-of-line copy 0x0069F740).
-inline Math::CollisionOutputParameter::~CollisionOutputParameter() {}
+// The destructor is inline and empty in the exe's callers (no call after the local's scope; out-of-line copy
+// 0x0069F740).
+inline Math::CollisionOutputParameter::~CollisionOutputParameter() { }
 
 // No header declares the effect class yet: CCVisualEffect is a CCObject (its vftable 0x00B23EF4 holds
 // CCObject::SetShownInRoom at slot 77, the call below).
-class CCVisualEffect : public CCObject {
+class CCVisualEffect : public CCObject
+{
 };
 
 // pooledVfx's element, or the area's empty element past the end (inline in the exe: no range check of its own)
@@ -204,17 +217,25 @@ static __forceinline PooledVfx* PooledVfxAt(ECBase::ECDynArray<PooledVfx>& vfx, 
     return i < PooledVfxCount(vfx) ? *(PooledVfx* volatile*)&vfx.RawFirstRef() + i : &CCArea::s_emptyPooledVfx;
 }
 
-namespace Graphics {
+namespace Graphics
+{
 
 }
 
-namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
+namespace std
+{
+template <> void vector<unsigned int>::push_back(const unsigned int& value);
+}
 
 // out of line (0x006F1340)
-namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
+namespace std
+{
+template <> void vector<unsigned int>::push_back(const unsigned int& value);
+}
 
 // Aligned storage for the raycast's XYZ copy and SIMD output.
-namespace RaycastWalk {
+namespace RaycastWalk
+{
 __declspec(align(16)) struct Vector3 : ::Vector3 {
     float w;
     void* CopyXYZ(void* src);
@@ -230,9 +251,9 @@ using Math::CollisionOutputParameter;
 
 struct HitInfo {
     int pad0;
-    unsigned flags;    // +4
-    Pos3 pos;          // +8
-    Pos3 normal;       // +0x14
+    unsigned flags; // +4
+    Pos3 pos; // +8
+    Pos3 normal; // +0x14
     int unk20;
     int unk24;
     int pad28[6];
@@ -243,24 +264,30 @@ struct HitInfo {
 extern CollisionOutputParameter g_collisionOutputParameter;
 // the hit array is ECBase::ECDynArray<CollisionOutputParameter> (count constructor 0x005D1DA0); its
 // vector::operator[] is out of line in the exe (0x005CFC70)
-namespace std {
-template<> Math::CollisionOutputParameter& vector<Math::CollisionOutputParameter>::operator[](unsigned);
+namespace std
+{
+template <> Math::CollisionOutputParameter& vector<Math::CollisionOutputParameter>::operator[](unsigned);
 }
 
 // the first hit by pointer when in range, else the global default hit (the exe inlines this; it is not GetOrDefault,
 // whose default is s_default)
-__forceinline CollisionOutputParameter* GetHit(ECBase::ECDynArray<CollisionOutputParameter>& hits, unsigned i) {
+__forceinline CollisionOutputParameter* GetHit(ECBase::ECDynArray<CollisionOutputParameter>& hits, unsigned i)
+{
     return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i : &g_collisionOutputParameter;
 }
 
 struct Frame {
     ECBase::ECDynArray<CollisionOutputParameter> hits;
     SegmentVector vv;
-    __forceinline Frame() : hits(0) {}
+    __forceinline Frame()
+        : hits(0)
+    {
+    }
 };
 extern CollisionOutputParameter g_collisionOutputParameter;
 
-class PhysicsScene {
+class PhysicsScene
+{
 public:
     virtual void vf00();
     virtual void vf04();
@@ -272,22 +299,33 @@ public:
 };
 
 // out of line in the exe (stdext::hash_map<std::wstring,?>::count 0x005066E0; its caller tests the result's low byte)
-template<> CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map::_Mybase::count(const ECBase::ECString& key) const;
+template <>
+CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map::_Mybase::count(const ECBase::ECString& key) const;
 
 // inline helpers: the new pool's pointer passes by value through the insertion (the exe keeps it in a reused
 // argument slot)
-static __forceinline ECBase::ECDynArray<unsigned int>* NewPool() { return new ECBase::ECDynArray<unsigned int>(0); }
-static __forceinline void InsertPool(CCArea::CreaturePoolMap& pools, const ECBase::ECString& key, ECBase::ECDynArray<unsigned int>* ids) { pools.Insert(key, ids); }
+static __forceinline ECBase::ECDynArray<unsigned int>* NewPool()
+{
+    return new ECBase::ECDynArray<unsigned int>(0);
+}
+static __forceinline void InsertPool(
+    CCArea::CreaturePoolMap& pools, const ECBase::ECString& key, ECBase::ECDynArray<unsigned int>* ids)
+{
+    pools.Insert(key, ids);
+}
 
 // SAMEUNIT: the folded getter's body (0x00478290) is visible here: the caller's stack packing (the texture temporary's
 // slot reused for the height) depends on it.
-__declspec(noinline) float Stub::GetFloat_0xC() { return *(float*)((char*)this + 0xC); }
+__declspec(noinline) float Stub::GetFloat_0xC()
+{
+    return *(float*)((char*)this + 0xC);
+}
 
-__forceinline Math::Sphere::Sphere() : center() {}
-__forceinline Math::Sphere::~Sphere() {}
-
-
-
+__forceinline Math::Sphere::Sphere()
+    : center()
+{
+}
+__forceinline Math::Sphere::~Sphere() { }
 
 struct ScriptKey {
     int b;
@@ -306,9 +344,18 @@ struct Hdr {
     Entry* last;
     __forceinline unsigned size() const { return first == 0 ? 0 : last - first; }
     __forceinline bool empty() const { return size() == 0; }
-    __forceinline Entry* data() { if (empty()) return 0; Entry* p=first; if(p>last) _invalid_parameter_noinfo(); if(p>=last) _invalid_parameter_noinfo(); return p; }
+    __forceinline Entry* data()
+    {
+        if (empty())
+            return 0;
+        Entry* p = first;
+        if (p > last)
+            _invalid_parameter_noinfo();
+        if (p >= last)
+            _invalid_parameter_noinfo();
+        return p;
+    }
 };
-
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -727,11 +774,23 @@ int CCArea::CreateVisualForEffect(void* effect)
 // FUNCTION: 0x0067AC00
 int CCArea::ReadStoreList(unsigned int* tree, Gff4::BlockRef* structRef)
 {
-    struct { Gff4::BlockRef ref; Gff4::BlockRef elem; } data = {{0, 0, 0}, {0, 0, 0}};
+    struct {
+        Gff4::BlockRef ref;
+        Gff4::BlockRef elem;
+    } data = { { 0, 0, 0 }, { 0, 0, 0 } };
 
-    union { void* storage; unsigned int handle; } slot;
+    union {
+        void* storage;
+        unsigned int handle;
+    } slot;
     Store* s0;
-    struct { Gff4::BlockRef tmp; struct { unsigned int handle; char label[16]; } list; } buffers;
+    struct {
+        Gff4::BlockRef tmp;
+        struct {
+            unsigned int handle;
+            char label[16];
+        } list;
+    } buffers;
     if (structRef->a != 0) {
 
         data.ref = *((Gff4::BlockRef*)structRef)->GetStructListField(&buffers.tmp, 0x3e91);
@@ -760,13 +819,13 @@ int CCArea::ReadStoreList(unsigned int* tree, Gff4::BlockRef* structRef)
         }
     }
 
-    
     if (CResGFF::GetList(&buffers.list, tree, "StoreList") != 0) {
         unsigned int index = 0;
         {
-            
+
             for (; index < CResGFF::GetListCount(&buffers.list); ++index) {
-                if (CResGFF::GetListElement(&slot.handle, &buffers.list.handle, index) != 0 && CResGFF::GetStructType(&slot.handle) == 0xb) {
+                if (CResGFF::GetListElement(&slot.handle, &buffers.list.handle, index) != 0
+                    && CResGFF::GetStructType(&slot.handle) == 0xb) {
                     Store* s2 = new Store();
                     if (s2 != 0) {
                         if (s2->LoadFromAreaStruct(static_cast<CResGFF*>(this), &slot.handle, &data.elem) == 0) {
@@ -807,14 +866,16 @@ unsigned char CCArea::LineOfSight(void* from, void* to, Math::Vector4f* out, int
         Physics::IPhysicsScene* ps = static_cast<Physics::IPhysicsScene*>(scene->GetPhysicsScene(0));
         if (ps != 0) {
             Math::CollisionOutputParameter co;
-            if (ps->RaycastClosestSegment((Physics::RaycastResult*)&co, (const float*)from, (const float*)to, flags, 0)) {
+            if (ps->RaycastClosestSegment(
+                    (Physics::RaycastResult*)&co, (const float*)from, (const float*)to, flags, 0)) {
                 bool ok = true;
                 if (co.i20 & 4) {
                     if (co.i28 == ignoreId) {
                         ok = false;
                     } else {
                         CCPlaceable* p = g_clientExoApp->GetPlaceableById(co.i28);
-                        if (p != 0 && !(unsigned char)p->BlocksSight()) ok = false;
+                        if (p != 0 && !(unsigned char)p->BlocksSight())
+                            ok = false;
                     }
                 }
                 if (ok) {
@@ -867,8 +928,7 @@ void CCArea::SetFocusObject(void* object)
 void CCArea::AddToStaticObjectList(unsigned int id)
 {
     ECBase::ECDynArray<unsigned int>* ids = &staticObjectIds;
-    if (ids->IndexOf(id) == -1)
-    {
+    if (ids->IndexOf(id) == -1) {
         ids->push_back(id);
     }
 }
@@ -907,7 +967,10 @@ void CCArea::AddToObjectLists(volatile unsigned int objectId)
             break;
         }
         // one stack slot holds the x and then the index the search writes
-        union { float x; unsigned int index; } slot;
+        union {
+            float x;
+            unsigned int index;
+        } slot;
         slot.x = obj->position.x;
         if (FindObjectIndexByX(&slot.index, slot.x) != 0) {
             objectIds.InsertAt(*(unsigned int*)&objectId, slot.index);
@@ -923,9 +986,11 @@ bool CCArea::RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* o
 {
     *outA = *a;
     *outB = *b;
-    if (scene == 0) return true;
+    if (scene == 0)
+        return true;
     PhysicsScene* ps = (PhysicsScene*)scene->GetPhysicsScene(0);
-    if (ps == 0) return true;
+    if (ps == 0)
+        return true;
     Frame frame;
     ECBase::ECDynArray<CollisionOutputParameter>& hits = frame.hits;
     ps->RaycastAll(&hits, a, b, 0x24, 0, 0);
@@ -945,9 +1010,12 @@ bool CCArea::RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* o
         p = hits.RawFirst();
         if (p) {
             unsigned n = hits.RawLast() - p;
-            if (idx < n) p += idx;
-            else p = &g_collisionOutputParameter;
-        } else p = &g_collisionOutputParameter;
+            if (idx < n)
+                p += idx;
+            else
+                p = &g_collisionOutputParameter;
+        } else
+            p = &g_collisionOutputParameter;
         tmp.x = p->f8;
         tmp.y = p->fC;
         tmp.z = p->f10;
@@ -1056,16 +1124,20 @@ void CCArea::ObjectsNearCreature(CGameObject* creature, float radius, bool filte
         // Integer backing preserves the original stack-buffer security classification;
         // a direct Sphere member's opaque char padding would introduce a GS cookie.
         int storage[sizeof(Math::Sphere) / sizeof(int)];
-        __forceinline Wrapper(float* p, float r) {
+        __forceinline Wrapper(float* p, float r)
+        {
             Math::Sphere* sphere = new (storage) Math::Sphere;
-            sphere->center.x=p[0]; sphere->center.y=p[1]; sphere->center.z=p[2]; sphere->radius=r;
+            sphere->center.x = p[0];
+            sphere->center.y = p[1];
+            sphere->center.z = p[2];
+            sphere->radius = r;
         }
         __forceinline ~Wrapper() { ((Math::Sphere*)storage)->Math::Sphere::~Sphere(); }
     } wrapper((float*)((char*)creature + 0x120), radius);
 
     int room = RoomAt((float*)((char*)creature + 0x120));
     if (room != 0) {
-        Hdr* q = (Hdr *)(SpatialQuerySphere(room + 0x278, (QuerySphere *)((Math::Sphere*)wrapper.storage)));
+        Hdr* q = (Hdr*)(SpatialQuerySphere(room + 0x278, (QuerySphere*)((Math::Sphere*)wrapper.storage)));
         unsigned int count = q->size();
         Entry* base = q->data();
         for (unsigned int i = 0; i < count; ++i) {
@@ -1075,7 +1147,7 @@ void CCArea::ObjectsNearCreature(CGameObject* creature, float radius, bool filte
             key.b = 0;
             key.c = 4;
             ScriptVariableTable* sb = (ScriptVariableTable*)((char*)obj + 0x2e0);
-            int v = sb->ForScript_GetLocalInt((const ScriptVariableKey *)(&key.b));
+            int v = sb->ForScript_GetLocalInt((const ScriptVariableKey*)(&key.b));
             if ((!filter || ((base[i].flags & 2) > 0)) && v <= 0 && obj != 0) {
                 unsigned int a = obj->CGameObject_data.Get();
                 unsigned int b = creature->CGameObject_data.Get();
@@ -1088,15 +1160,19 @@ void CCArea::ObjectsNearCreature(CGameObject* creature, float radius, bool filte
 }
 
 // From src/World/0x0067D3B0_CCArea_RegisterHandler_OnMinimapScaleChangedMessage.cpp
-namespace Messages {
-class MessageRegistry {
+namespace Messages
+{
+class MessageRegistry
+{
 public:
     void Register(void* ci, void* classInfo, void* handler);
 };
 }
 
-namespace Registration {
-class CCArea : public ::CCArea {
+namespace Registration
+{
+class CCArea : public ::CCArea
+{
 public:
     static void* GetClassInfo();
     bool HandleMessage_OnMinimapScaleChangedMessage(const OnMinimapScaleChangedMessage& msg);
@@ -1105,21 +1181,32 @@ public:
 }
 
 // Name the executable's shared handler vtable without emitting a new one.
-namespace RegistrationMetadata { namespace Messages { namespace Private {
-template<class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType&)>
-struct MemberFunctionMessageHandler {
-    static void* vftable[];
-};
-} } }
+namespace RegistrationMetadata
+{
+namespace Messages
+{
+    namespace Private
+    {
+        template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType&)>
+        struct MemberFunctionMessageHandler {
+            static void* vftable[];
+        };
+    }
+}
+}
 typedef RegistrationMetadata::Messages::Private::MemberFunctionMessageHandler<Registration::CCArea,
-    OnMinimapScaleChangedMessage, &Registration::CCArea::HandleMessage_OnMinimapScaleChangedMessage> HandlerMetadata;
+    OnMinimapScaleChangedMessage, &Registration::CCArea::HandleMessage_OnMinimapScaleChangedMessage>
+    HandlerMetadata;
 
 struct MinimapScaleHandlerStorage {
     void** vtable;
     int unk4;
     bool (Registration::CCArea::*method)(const OnMinimapScaleChangedMessage&);
-    MinimapScaleHandlerStorage() : vtable(HandlerMetadata::vftable),
-        method(&Registration::CCArea::HandleMessage_OnMinimapScaleChangedMessage) {}
+    MinimapScaleHandlerStorage()
+        : vtable(HandlerMetadata::vftable)
+        , method(&Registration::CCArea::HandleMessage_OnMinimapScaleChangedMessage)
+    {
+    }
 };
 
 // FUNCTION: 0x0067D3B0
@@ -1130,5 +1217,6 @@ void Registration::CCArea::RegisterHandler_OnMinimapScaleChangedMessage()
         OnMinimapScaleChangedMessage::GetType::s_guard |= 1;
         OnMinimapScaleChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    reinterpret_cast<Messages::MessageRegistry*>(this)->Register(GetClassInfo(), &OnMinimapScaleChangedMessage::s_classInfo, h);
+    reinterpret_cast<Messages::MessageRegistry*>(this)->Register(
+        GetClassInfo(), &OnMinimapScaleChangedMessage::s_classInfo, h);
 }

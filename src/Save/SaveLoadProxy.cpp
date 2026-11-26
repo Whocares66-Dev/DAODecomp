@@ -1,13 +1,13 @@
 #include "SaveLoadProxy.h"
 #include "SaveKeyFrameMessage.h"
-#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
-#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "ECFileAccess/FileAccess.h" // verified class header (tools/adopt.py)
+#include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "SmartData/SmartObject.h"
 #include "SetSaveLoadModeMessage.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
@@ -19,32 +19,34 @@
 #include "SmartData/ObserverNotification.h"
 #include "GameMode.h"
 #include "CClientExoApp.h"
-#include "LoadExternalSaveMessage.h"  // verified class header (tools/adopt.py)
-#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
-#include "SaveKeyFrameMessage.h"  // verified class header (tools/adopt.py)
+#include "LoadExternalSaveMessage.h" // verified class header (tools/adopt.py)
+#include "Messages/Private/MessageHandler.h" // verified class header (tools/adopt.py)
+#include "Messages/Private/MemberFunctionMessageHandler.h" // verified class header (tools/adopt.py)
+#include "SaveKeyFrameMessage.h" // verified class header (tools/adopt.py)
 #include <string.h>
 #include "RefreshHeroesMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "RefreshHeroesForImportMessage.h"
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "DeleteHeroMessage.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h" // verified class header (tools/adopt.py)
+#include "DeleteHeroMessage.h" // verified class header (tools/adopt.py)
 #include "ResumeGameMessage.h"
 #include "DeleteSaveGameMessage.h"
-#include "SelectHeroMessage.h"  // verified class header (tools/adopt.py)
-#include "SetSaveLoadModeMessage.h"  // verified class header (tools/adopt.py)
+#include "SelectHeroMessage.h" // verified class header (tools/adopt.py)
+#include "SetSaveLoadModeMessage.h" // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"
 #include "LoadGameMessage.h"
 
-class GameModeHolder {
+class GameModeHolder
+{
 public:
     char pad0[0x24];
     GameMode* mode9;
 };
 
-class GameModeController {
+class GameModeController
+{
 public:
     char pad0[0x58];
     GameModeHolder* holder;
@@ -54,7 +56,7 @@ public:
 
 // Retain this receiver's layout and registration declarations.
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler() { }
 
 #undef GetClassInfo
 #undef RegisterClass
@@ -63,7 +65,8 @@ extern unsigned int DAT_00AF0444;
 
 extern unsigned int DAT_00AF0458;
 
-namespace DateTimeLocalization {
+namespace DateTimeLocalization
+{
 void FormatElapsedTime(int seconds, void* outString);
 }
 
@@ -71,17 +74,19 @@ struct HeroInfo;
 
 struct SaveFileInfo;
 
-namespace SmartData {
-class AttrSub {
+namespace SmartData
+{
+class AttrSub
+{
 public:
     virtual ~AttrSub();
 };
 }
 
-namespace SmartData {
+namespace SmartData
+{
 class IAttribute;
 }
-
 
 // From src/Save/0x006CB330_SaveLoadProxy_KeyFrameTimer.cpp
 
@@ -119,7 +124,8 @@ bool SaveLoadProxy::CanOpenForRead(void* path)
 
 // From src/Save/0x006CC040_SaveLoadProxy_ReadMetaTimePlayed.cpp
 // FUNCTION: 0x006CC040
-void __stdcall SaveLoadProxy::ReadMetaTimePlayed(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest)
+void __stdcall SaveLoadProxy::ReadMetaTimePlayed(
+    unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest)
 {
     unsigned int local_14;
     unsigned int local_10[4];
@@ -222,13 +228,20 @@ bool SaveLoadProxy::CanSaveOrLoad()
 
 // From src/Save/0x006CBD70_SaveLoadProxy_RegisterHandler_LoadExternalSaveMessage.cpp
 // FUNCTION: 0x006CBD70
-void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, LoadExternalSaveMessage, &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage> Handler;
+void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, LoadExternalSaveMessage,
+        &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage>
+        Handler;
     Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        struct MemberPointer { void* fn; int adj; } v;
-        bool (SaveLoadProxy::*pm)(const LoadExternalSaveMessage&) = &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage;
+        struct MemberPointer {
+            void* fn;
+            int adj;
+        } v;
+        bool (SaveLoadProxy::*pm)(const LoadExternalSaveMessage&)
+            = &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage;
         v.fn = *(void**)&pm;
         v.adj = 0;
         *reinterpret_cast<MemberPointer*>(&h->handlerFn) = v;
@@ -243,17 +256,21 @@ void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage() {
         }
         LoadExternalSaveMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&LoadExternalSaveMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(),
+            (unsigned int*)&LoadExternalSaveMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/Save/0x006CBDF0_SaveLoadProxy_RegisterHandler_SaveKeyFrameMessage.cpp
 // The shared receiver declaration supplies the overloads. Add this file's
 // registration declarations at the start of SaveLoadProxy's public section.
 
-
 // FUNCTION: 0x006CBDF0
-void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SaveKeyFrameMessage, &SaveLoadProxy::HandleMessage> Handler_0x006CBDF0;
+void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SaveKeyFrameMessage,
+        &SaveLoadProxy::HandleMessage>
+        Handler_0x006CBDF0;
     Handler_0x006CBDF0* h = (Handler_0x006CBDF0*)::operator new(0x10);
     if (h != 0) {
         h->Handler_0x006CBDF0::MemberFunctionMessageHandler();
@@ -270,17 +287,20 @@ void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage() {
         }
         SaveKeyFrameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&SaveKeyFrameMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&SaveKeyFrameMessage::s_classInfo,
+            (unsigned int)h);
 }
 
 // From src/Save/0x006D1430_SaveLoadProxy_RegisterHandler_RefreshHeroesMessage.cpp
 // The callback catalog supplies only the receiver overloads.
 
-
-
 // FUNCTION: 0x006D1430
-void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, RefreshHeroesMessage, &SaveLoadProxy::HandleMessage> Handler_0x006D1430;
+void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, RefreshHeroesMessage,
+        &SaveLoadProxy::HandleMessage>
+        Handler_0x006D1430;
     Handler_0x006D1430* h = (Handler_0x006D1430*)::operator new(0x10);
     if (h != 0) {
         h->Handler_0x006D1430::MemberFunctionMessageHandler();
@@ -299,7 +319,9 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage() {
         }
         RefreshHeroesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&RefreshHeroesMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&RefreshHeroesMessage::s_classInfo,
+            (unsigned int)h);
 }
 
 // From src/Save/0x006D14B0_SaveLoadProxy_RegisterHandler_RefreshHeroesForImportMessage.cpp
@@ -308,8 +330,11 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage() {
 extern int DAT_00c1d264;
 
 // FUNCTION: 0x006D14B0
-void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, RefreshHeroesForImportMessage, &SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage> Handler_0x006D14B0;
+void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, RefreshHeroesForImportMessage,
+        &SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage>
+        Handler_0x006D14B0;
     Handler_0x006D14B0* h = (Handler_0x006D14B0*)::operator new(0x10);
     if (h != 0) {
         h->Handler_0x006D14B0::MemberFunctionMessageHandler();
@@ -327,29 +352,34 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage() {
         }
         RefreshHeroesForImportMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&RefreshHeroesForImportMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(),
+            (unsigned int*)&RefreshHeroesForImportMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/Save/0x006D1530_SaveLoadProxy_RegisterHandler_DeleteHeroMessage.cpp
-class SaveLoadProxyBase {
+class SaveLoadProxyBase
+{
 public:
-    virtual ~SaveLoadProxyBase() {}
+    virtual ~SaveLoadProxyBase() { }
     int unk4;
 };
 
 // Extend the receiver declaration supplied by the verified handler header.
 
-namespace Messages {
-class MessageRegistry {
+namespace Messages
+{
+class MessageRegistry
+{
 public:
     void Register(void* info, ClassInfo* classInfo, void* handler);
 };
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage> DeleteHeroHandler;
+typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage>
+    DeleteHeroHandler;
 typedef bool (SaveLoadProxy::*DeleteHeroMethod)(const DeleteHeroMessage&);
-template<>
-inline DeleteHeroHandler::MemberFunctionMessageHandler()
+template <> inline DeleteHeroHandler::MemberFunctionMessageHandler()
 {
     DeleteHeroMethod fn = &SaveLoadProxy::HandleMessage_DeleteHeroMessage;
     *reinterpret_cast<DeleteHeroMethod*>(&handlerFn) = fn;
@@ -373,14 +403,19 @@ void SaveLoadProxy::RegisterHandler_DeleteHeroMessage()
 // From src/Save/0x006D1AC0_SaveLoadProxy_RegisterHandler_ResumeGameMessage.cpp
 // Declare the executable's nested initialization guard without adding object fields.
 
-
 // FUNCTION: 0x006D1AC0
-void SaveLoadProxy::RegisterHandler_ResumeGameMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, ResumeGameMessage, &SaveLoadProxy::HandleMessage_ResumeGameMessage> Handler_0x006D1AC0;
+void SaveLoadProxy::RegisterHandler_ResumeGameMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, ResumeGameMessage,
+        &SaveLoadProxy::HandleMessage_ResumeGameMessage>
+        Handler_0x006D1AC0;
     Handler_0x006D1AC0* h = (Handler_0x006D1AC0*)::operator new(0x10);
     if (h != 0) {
         h->Handler_0x006D1AC0::MemberFunctionMessageHandler();
-        struct Target { void* fn; int adj; } v;
+        struct Target {
+            void* fn;
+            int adj;
+        } v;
         bool (SaveLoadProxy::*pm)(const ResumeGameMessage&) = &SaveLoadProxy::HandleMessage_ResumeGameMessage;
         v.fn = *(void**)&pm;
         v.adj = 0;
@@ -396,16 +431,20 @@ void SaveLoadProxy::RegisterHandler_ResumeGameMessage() {
         }
         ResumeGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&ResumeGameMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&ResumeGameMessage::s_classInfo,
+            (unsigned int)h);
 }
 
 // From src/Save/0x006D1B40_SaveLoadProxy_RegisterHandler_DeleteSaveGameMessage.cpp
 // Add this translation unit's declarations to the header's receiver catalog.
 
-
 // FUNCTION: 0x006D1B40
-void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteSaveGameMessage, &SaveLoadProxy::HandleMessage> Handler_0x006D1B40;
+void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteSaveGameMessage,
+        &SaveLoadProxy::HandleMessage>
+        Handler_0x006D1B40;
     Handler_0x006D1B40* h = (Handler_0x006D1B40*)::operator new(0x10);
     if (h != 0) {
         h->Handler_0x006D1B40::MemberFunctionMessageHandler();
@@ -424,21 +463,27 @@ void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage() {
         }
         DeleteSaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&DeleteSaveGameMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&DeleteSaveGameMessage::s_classInfo,
+            (unsigned int)h);
 }
 
 // From src/Save/0x006D1BC0_SaveLoadProxy_RegisterHandler_SelectHeroMessage.cpp
 // The template header supplies receiver overloads; retain this receiver's layout.
 
-
-
 // FUNCTION: 0x006D1BC0
-void SaveLoadProxy::RegisterHandler_SelectHeroMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SelectHeroMessage, &SaveLoadProxy::HandleMessage_SelectHeroMessage> Handler_0x006D1BC0;
+void SaveLoadProxy::RegisterHandler_SelectHeroMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SelectHeroMessage,
+        &SaveLoadProxy::HandleMessage_SelectHeroMessage>
+        Handler_0x006D1BC0;
     Handler_0x006D1BC0* h = (Handler_0x006D1BC0*)::operator new(0x10);
     if (h != 0) {
         h->Handler_0x006D1BC0::MemberFunctionMessageHandler();
-        struct MemberPointer { void* fn; int adj; } v;
+        struct MemberPointer {
+            void* fn;
+            int adj;
+        } v;
         bool (SaveLoadProxy::*pm)(const SelectHeroMessage&) = &SaveLoadProxy::HandleMessage_SelectHeroMessage;
         v.fn = *(void**)&pm;
         v.adj = 0;
@@ -454,21 +499,28 @@ void SaveLoadProxy::RegisterHandler_SelectHeroMessage() {
         }
         SelectHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&SelectHeroMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&SelectHeroMessage::s_classInfo,
+            (unsigned int)h);
 }
 
 // From src/Save/0x006D2000_SaveLoadProxy_RegisterHandler_SetSaveLoadModeMessage.cpp
 // The callback catalog supplies overloads, not this receiver's layout.
 
-
 // FUNCTION: 0x006D2000
-void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SetSaveLoadModeMessage, &SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage> Handler_0x006D2000;
+void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SetSaveLoadModeMessage,
+        &SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage>
+        Handler_0x006D2000;
     Handler_0x006D2000* h = (Handler_0x006D2000*)::operator new(0x10);
     if (h != 0) {
         h->Handler_0x006D2000::MemberFunctionMessageHandler();
 
-        struct TargetValue { void* fn; int adj; } v;
+        struct TargetValue {
+            void* fn;
+            int adj;
+        } v;
         bool (SaveLoadProxy::*pm)(const SetSaveLoadModeMessage&) = &SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage;
         v.fn = *(void**)&pm;
         v.adj = 0;
@@ -484,18 +536,20 @@ void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage() {
         }
         SetSaveLoadModeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&SetSaveLoadModeMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&SetSaveLoadModeMessage::s_classInfo,
+            (unsigned int)h);
 }
 
 // From src/Save/0x006D2100_SaveLoadProxy_RegisterHandler_LoadGameMessage.cpp
 // Complete the receiver declaration with its bases and registration members.
 
-
 // FUNCTION: 0x006D2100
 void SaveLoadProxy::RegisterHandler_LoadGameMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<
-        SaveLoadProxy, LoadGameMessage, &SaveLoadProxy::HandleMessage> Handler;
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, LoadGameMessage,
+        &SaveLoadProxy::HandleMessage>
+        Handler;
     Handler* h = (Handler*)::operator new(sizeof(Handler));
     if (h) {
         h->Handler::MemberFunctionMessageHandler();
@@ -512,6 +566,6 @@ void SaveLoadProxy::RegisterHandler_LoadGameMessage()
         }
         LoadGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
-        (unsigned int*)&LoadGameMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&LoadGameMessage::s_classInfo, (unsigned int)h);
 }

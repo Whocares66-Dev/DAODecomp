@@ -3,8 +3,9 @@
 #include "Physics/ShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
 #include "Physics/PhysicsScene.h"
-namespace std {
-template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
+namespace std
+{
+template <> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
 }
 #include "Physics/PhysicsParticleActor.h"
 #include "Physics/RigidBodyPrototype.h"
@@ -57,7 +58,8 @@ GraphicsStructures::PhysicsSpriteParticle::~PhysicsSpriteParticle()
 }
 
 // FUNCTION: 0x00554050
-GraphicsStructures::PhysicsSpriteParticle* GraphicsStructures::PhysicsSpriteParticle::CopyActorFrom(const PhysicsSpriteParticle* other)
+GraphicsStructures::PhysicsSpriteParticle* GraphicsStructures::PhysicsSpriteParticle::CopyActorFrom(
+    const PhysicsSpriteParticle* other)
 {
     actor = other->actor;
     physicsScene = other->physicsScene;
@@ -66,7 +68,8 @@ GraphicsStructures::PhysicsSpriteParticle* GraphicsStructures::PhysicsSpritePart
 }
 
 // FUNCTION: 0x00554080
-void GraphicsStructures::PhysicsSpriteParticle::CreatePhysicsActor(Physics::PhysicsScene* scene, ObjectNodeEmitter* emitter)
+void GraphicsStructures::PhysicsSpriteParticle::CreatePhysicsActor(
+    Physics::PhysicsScene* scene, ObjectNodeEmitter* emitter)
 {
     physicsScene = scene;
     touchedWorld = 0;
@@ -87,12 +90,14 @@ void GraphicsStructures::PhysicsSpriteParticle::CreatePhysicsActor(Physics::Phys
     body.unk50 = 0;
     Physics::PhysicsParticleActor* particleActor = new Physics::PhysicsParticleActor(physicsScene);
     float gravity = emitter->params.unk28;
-    particleActor->Create(position.m128_f32, velocity.m128_f32, gravity, &body, this, static_cast<const volatile int&>(actorType));
+    particleActor->Create(
+        position.m128_f32, velocity.m128_f32, gravity, &body, this, static_cast<const volatile int&>(actorType));
     actor = particleActor;
 }
 
 // FUNCTION: 0x00554220
-void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(void* updateContext, EmitterParameters* params, float dt)
+void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(
+    void* updateContext, EmitterParameters* params, float dt)
 {
     Math::Matrix4x4f mtx;
     if (actor != 0) {
@@ -108,7 +113,11 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(void* contactPoint, vo
     touchedWorld = 1;
     Math::Float4* puVar2 = (Math::Float4*)&axisB;
     Math::Float4* puVar1 = (Math::Float4*)&axisA;
-    struct __declspec(align(16)) { Vector3 c; float pad; Math::Float4 m; } temps;
+    struct __declspec(align(16)) {
+        Vector3 c;
+        float pad;
+        Math::Float4 m;
+    } temps;
 
     temps.c.x = puVar1->y * puVar2->z - puVar1->z * puVar2->y;
     temps.c.y = ((volatile Math::Float4*)puVar1)->z * puVar2->x - puVar1->x * puVar2->z;

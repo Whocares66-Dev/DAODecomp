@@ -1,6 +1,7 @@
 #include <StdWString.h>
 
-class LocString {
+class LocString
+{
 public:
     LocString();
     ~LocString();
@@ -12,13 +13,15 @@ public:
     char pad8[0x20];
 };
 
-namespace LocalisedString {
+namespace LocalisedString
+{
 LocString __cdecl ReadGFF4(const void* base, int offset);
 }
 
 void* __cdecl FUN_0075BD30(void* out, const void* base, int offset);
 
-namespace LocalisedString {
+namespace LocalisedString
+{
 void* __cdecl ReadGFF4(void* out, const void* base, int offset);
 }
 

@@ -1,5 +1,5 @@
 #include "GameModeLoading.h"
-#include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
+#include "GameModeLoadingState.h" // verified class header (tools/adopt.py)
 #include "CCArea.h"
 #include "CAmbientDialogManager.h"
 #include "CClientExoApp.h"
@@ -26,22 +26,24 @@
 #include "SmartData/SmartObject.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "Animation/AnimationManager.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
-#include "Graphics/MaterialStateManager.h"  // verified class header (tools/adopt.py)
-#include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
+#include "Graphics/MaterialStateManager.h" // verified class header (tools/adopt.py)
+#include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
 
-namespace TexManager {
-class TextureManager {
+namespace TexManager
+{
+class TextureManager
+{
 public:
     static TextureManager* Get();
     void FUN_00845A50();
 };
 }
 
-
-
-namespace GraphicsStructures {
-class GraphicsStructuresManager {
+namespace GraphicsStructures
+{
+class GraphicsStructuresManager
+{
 public:
     static GraphicsStructuresManager* Get();
     virtual void vf00();
@@ -77,15 +79,18 @@ public:
 
 #undef GetClassInfo
 #undef RegisterClass
-#define HasMember(arg) HasMember(arg); static const int hasMemberPureFlag
-#define GetMemberId(arg) GetMemberId(arg); static const int getMemberIdPureFlag
+#define HasMember(arg)                                                                                                 \
+    HasMember(arg);                                                                                                    \
+    static const int hasMemberPureFlag
+#define GetMemberId(arg)                                                                                               \
+    GetMemberId(arg);                                                                                                  \
+    static const int getMemberIdPureFlag
 #undef GetMemberId
 #undef HasMember
 
 class CProjectileManager;
 
 extern CClientExoApp* g_clientExoApp;
-
 
 // From src/GameModes/0x006C51E0_GameModeLoading_IsFinished.cpp
 

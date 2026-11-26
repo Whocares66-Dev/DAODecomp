@@ -5,7 +5,8 @@
 class Vector3;
 class MovementController;
 
-class CCSubObject {
+class CCSubObject
+{
 public:
     virtual void vf0();
     virtual void vf1();
@@ -37,7 +38,8 @@ public:
     virtual bool IsActive();
 };
 
-class CCObject {
+class CCObject
+{
 public:
     virtual void vf0();
     virtual void vf1();
@@ -75,12 +77,14 @@ public:
     void SetOrientation(const void* v);
 };
 
-class Vector3 {
+class Vector3
+{
 public:
     static float __cdecl ToAngle(Vector3* v);
 };
 
-class MovementController {
+class MovementController
+{
 public:
     void SetDesiredFacing(Vector3* v);
 };
@@ -98,11 +102,12 @@ void __cdecl SetFacing(CCObject* param_1, Vector3* param_2)
         return;
     }
     int* vt = *(int**)param_1;
-    ((void (__thiscall*)(CCObject*, float))vt[30])(param_1, Vector3::ToAngle(param_2));
+    ((void(__thiscall*)(CCObject*, float))vt[30])(param_1, Vector3::ToAngle(param_2));
 }
 
 // From src/Scripting/0x0066CF60_ScriptBackend_GetCreatureProperty.cpp
-class CreatureProperties {
+class CreatureProperties
+{
 public:
     float GetTotal(unsigned int id);
     float GetBase(unsigned int id);
@@ -110,27 +115,31 @@ public:
     float GetModifier(unsigned int id);
 };
 
-class CreatureData {
+class CreatureData
+{
 public:
     char pad0[0x190];
     CreatureProperties props;
 };
 
-
-
-class Creature {
+class Creature
+{
 public:
     char pad0[0x7c4];
-    SmartData::Attribute<CreatureData*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
+    SmartData::Attribute<CreatureData*, SmartData::NoMemberLookup, SmartData::InternalStorage,
+        SmartData::ObserverNotification>
+        attr;
 };
 
-class CClientExoApp {
+class CClientExoApp
+{
 public:
     Creature* GetCreatureById(unsigned int id);
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptBackend {
+class ScriptBackend
+{
 public:
     static int __stdcall GetCreatureProperty(float* out);
 };
@@ -152,7 +161,8 @@ int __stdcall ScriptBackend::GetCreatureProperty(float* out)
     if (!creature)
         return 0;
     {
-        SmartData::Attribute<CreatureData*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* a = &creature->attr;
+        SmartData::Attribute<CreatureData*, SmartData::NoMemberLookup, SmartData::InternalStorage,
+            SmartData::ObserverNotification>* a = &creature->attr;
         if (a->Get()) {
             switch (mode) {
             case 1: {

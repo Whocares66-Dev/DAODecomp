@@ -5,9 +5,7 @@
 
 // From src/Rendering/0x00576060_GraphicsStructures_ModelHierarchyReader_ModelHierarchyReader.cpp
 // FUNCTION: 0x00576060
-GraphicsStructures::ModelHierarchyReader::~ModelHierarchyReader()
-{
-}
+GraphicsStructures::ModelHierarchyReader::~ModelHierarchyReader() { }
 
 // From src/Rendering/0x00596820_GraphicsStructures_ModelHierarchyReader_FinishOwnBlueprint.cpp
 // FUNCTION: 0x00596820
