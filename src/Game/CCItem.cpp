@@ -11,6 +11,12 @@
 #include <CCItem.h>
 #include <ItemMove.h>
 #include <CClientExoApp.h>
+#include "MessageRegistry.h"
+#include "RepairItemMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 extern CRules* g_rules;
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -47,7 +53,6 @@ static __forceinline void GetWearer(unsigned int id, CCCreature*& out) { out = g
 
 // From src/Game/0x006A4440_CCItem_IsDroppableByte.cpp
 // FUNCTION: 0x006A4440
-#include "CCItem.h"
 unsigned char CCItem::IsDroppableByte(CCItem* item)
 {
     return item->droppable;
@@ -80,7 +85,6 @@ int CCItem::GetBaseItemType()
 
 // From src/Game/0x00752C80_CCItem_GetShowMaterial.cpp
 // FUNCTION: 0x00752C80
-#include "CCItem.h"
 bool CCItem::GetShowMaterial()
 {
     return showMaterial != 0;
@@ -98,7 +102,6 @@ void CCItem::ForScript_DestroyObject(int param_1)
 
 // From src/Game/0x00752D60_CCItem_IsCurrentVfxProperty.cpp
 // FUNCTION: 0x00752D60
-#include "CCItem.h"
 bool CCItem::IsCurrentVfxProperty(int propertyId)
 {
     return propertyId == currentVfxPropertyId;
@@ -160,7 +163,6 @@ int CCItem::GetPiercingType()
 
 // From src/Game/0x007532D0_CCItem_GetRuneSlotMask.cpp
 // FUNCTION: 0x007532D0
-#include "CCItem.h"
 unsigned int CCItem::GetRuneSlotMask()
 {
     return runeSlotMask.Get();
@@ -216,4 +218,39 @@ bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage* msg)
     runeSlots.NotifyObservers();
     vf64();
     return success;
+}
+
+// From src/Game/0x00753FA0_CCItem_RegisterHandler_RepairItemMessage.cpp
+namespace Registration {
+class CCItem : public ::CCItem {
+public:
+    static void* StaticClassInfo();
+    bool HandleMessage_RepairItemMessage(const RepairItemMessage& msg);
+    void RegisterHandler_RepairItemMessage();
+};
+}
+
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCItem,
+    RepairItemMessage, &CCItem::HandleMessage> Handler;
+
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::CCItem::*Callback)(const RepairItemMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCItem::HandleMessage_RepairItemMessage;
+}
+
+// FUNCTION: 0x00753FA0
+void Registration::CCItem::RegisterHandler_RepairItemMessage()
+{
+    Handler* h = new Handler();
+    if ((RepairItemMessage::GetType::s_guard & 1) == 0) {
+        RepairItemMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        RepairItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RepairItemMessage::s_classInfo, (unsigned int)h);
 }

@@ -9,6 +9,13 @@
 #include "Messages/Message.h"
 #include "Messages/GameMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "AreaTransitionMessage.h"
+#include "ExitToStartMenuMessage.h"
+#include "GameModeCharGen.h"
+#include "PerformAbilityMessage.h"
+#include "GiftItemMessage.h"
+#include "ShowAllGuiLabelsMessage.h"
+#include "ShowPartyPickerMessage.h"
 
 class AIMaster {
 public:
@@ -95,4 +102,130 @@ void GameModeGUI::RegisterHandler_FindAbilityChainsMessage()
         FindAbilityChainsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
     ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&FindAbilityChainsMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GameModes/0x00718A60_GameModeGUI_RegisterHandler_AreaTransitionMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, AreaTransitionMessage, &GameModeGUI::HandleMessage> Handler_0x00718A60;
+template<> inline Handler_0x00718A60::MemberFunctionMessageHandler() {
+    typedef bool (GameModeGUI::*Callback)(const AreaTransitionMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeGUI::HandleMessage_AreaTransitionMessage);
+}
+
+// FUNCTION: 0x00718A60
+void GameModeGUI::RegisterHandler_AreaTransitionMessage()
+{
+    Handler_0x00718A60* h = new Handler_0x00718A60();
+    if ((AreaTransitionMessage::GetType::s_guard & 1) == 0) {
+        AreaTransitionMessage::GetType::s_guard = AreaTransitionMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        AreaTransitionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&AreaTransitionMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GameModes/0x00718AF0_GameModeGUI_RegisterHandler_ExitToStartMenuMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, ExitToStartMenuMessage, &GameModeGUI::HandleMessage> Handler_0x00718AF0;
+template<> inline Handler_0x00718AF0::MemberFunctionMessageHandler() {
+    typedef bool (GameModeGUI::*Callback)(const ExitToStartMenuMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
+}
+
+// FUNCTION: 0x00718AF0
+void GameModeGUI::RegisterHandler_ExitToStartMenuMessage()
+{
+    Handler_0x00718AF0* h = new Handler_0x00718AF0();
+    if ((ExitToStartMenuMessage::GetType::s_guard & 1) == 0) {
+        ExitToStartMenuMessage::GetType::s_guard = ExitToStartMenuMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        ExitToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ExitToStartMenuMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GameModes/0x00718B80_GameModeGUI_RegisterHandler_PerformAbilityMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, PerformAbilityMessage, &GameModeGUI::HandleMessage> Handler_0x00718B80;
+template<> inline Handler_0x00718B80::MemberFunctionMessageHandler() {
+    typedef bool (GameModeGUI::*Callback)(const PerformAbilityMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeGUI::HandleMessage_PerformAbilityMessage);
+}
+
+// FUNCTION: 0x00718B80
+void GameModeGUI::RegisterHandler_PerformAbilityMessage()
+{
+    Handler_0x00718B80* h = new Handler_0x00718B80();
+    if ((PerformAbilityMessage::GetType::s_guard & 1) == 0) {
+        PerformAbilityMessage::GetType::s_guard = PerformAbilityMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        PerformAbilityMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&PerformAbilityMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GameModes/0x00718C10_GameModeGUI_RegisterHandler_GiftItemMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, GiftItemMessage, &GameModeGUI::HandleMessage> Handler_0x00718C10;
+template<> inline Handler_0x00718C10::MemberFunctionMessageHandler() {
+    typedef bool (GameModeGUI::*Callback)(const GiftItemMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeGUI::HandleMessage_GiftItemMessage);
+}
+
+// FUNCTION: 0x00718C10
+void GameModeGUI::RegisterHandler_GiftItemMessage()
+{
+    Handler_0x00718C10* h = new Handler_0x00718C10();
+    if ((GiftItemMessage::GetType::s_guard & 1) == 0) {
+        GiftItemMessage::GetType::s_guard = GiftItemMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        GiftItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&GiftItemMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GameModes/0x00718CA0_GameModeGUI_RegisterHandler_ShowAllGuiLabelsMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, ShowAllGuiLabelsMessage, &GameModeGUI::HandleMessage> Handler_0x00718CA0;
+template<> inline Handler_0x00718CA0::MemberFunctionMessageHandler() {
+    typedef bool (GameModeGUI::*Callback)(const ShowAllGuiLabelsMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeGUI::HandleMessage_ShowAllGuiLabelsMessage);
+}
+
+// FUNCTION: 0x00718CA0
+void GameModeGUI::RegisterHandler_ShowAllGuiLabelsMessage()
+{
+    Handler_0x00718CA0* h = new Handler_0x00718CA0();
+    if ((ShowAllGuiLabelsMessage::GetType::s_guard & 1) == 0) {
+        ShowAllGuiLabelsMessage::GetType::s_guard = ShowAllGuiLabelsMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        ShowAllGuiLabelsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ShowAllGuiLabelsMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GameModes/0x00718D30_GameModeGUI_RegisterHandler_ShowPartyPickerMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, ShowPartyPickerMessage, &GameModeGUI::HandleMessage> Handler_0x00718D30;
+template<> inline Handler_0x00718D30::MemberFunctionMessageHandler() {
+    typedef bool (GameModeGUI::*Callback)(const ShowPartyPickerMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameMode::HandleMessage_ShowPartyPickerMessage);
+}
+
+// FUNCTION: 0x00718D30
+void GameModeGUI::RegisterHandler_ShowPartyPickerMessage()
+{
+    Handler_0x00718D30* h = new Handler_0x00718D30();
+    if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0) {
+        ShowPartyPickerMessage::GetType::s_guard = ShowPartyPickerMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        ShowPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ShowPartyPickerMessage::s_classInfo, (unsigned int)h);
 }

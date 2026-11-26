@@ -10,6 +10,7 @@
 #include "Messages/Message.h"
 #include "Messages/GameMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "SkipDialogMessage.h"
 
 void* __cdecl GetControlledCreature();
 void* __fastcall GetHeroCreature(void* self);
@@ -232,4 +233,25 @@ bool GameModeDialog::ShouldUpdateLod()
 {
     MoviePlayer* player = g_graphics->GetMoviePlayer();
     return !player->IsPlaying();
+}
+
+// From src/GameModes/0x0068F1F0_GameModeDialog_RegisterHandler_SkipDialogMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDialogMessage, &GameModeDialog::HandleMessage> Handler_0x0068F1F0;
+template<> inline Handler_0x0068F1F0::MemberFunctionMessageHandler() {
+    typedef bool (GameModeDialog::*Callback)(const SkipDialogMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeDialog::HandleMessage_SkipDialogMessage);
+}
+
+// FUNCTION: 0x0068F1F0
+void GameModeDialog::RegisterHandler_SkipDialogMessage()
+{
+    Handler_0x0068F1F0* h = new Handler_0x0068F1F0();
+    if ((SkipDialogMessage::GetType::s_guard & 1) == 0) {
+        SkipDialogMessage::GetType::s_guard = SkipDialogMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SkipDialogMessage::s_classInfo, (unsigned int)h);
 }

@@ -8,6 +8,16 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "GUICursorScrollUpMessage.h"
+#include "GUICursorScrollDownMessage.h"
+#include "GUICursorLeftButtonDownMessage.h"
+#include "GUICursorLeftButtonDblClickMessage.h"
+#include "GUICursorLeftButtonUpMessage.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
+#include "GUICursorRightButtonDblClickMessage.h"  // verified class header (tools/adopt.py)
+#include "GUICursorMiddleButtonDownMessage.h"
+#include "GUICursorMiddleButtonUpMessage.h"
 
 extern int DAT_00C3139C;
 extern int DAT_00BF64F0;
@@ -217,4 +227,312 @@ Messages::ClassInfo* GUI::ScaleformManager::GetClassInfo() {
         DAT_00BF64F0 = (int)&DAT_00BF0440;
     }
     return &DAT_00BF64EC;
+}
+
+// From src/GUI/0x00512840_GUI_ScaleformManager_RegisterHandler_GUICursorScrollUpMessage.cpp
+// Keep this source's receiver layout alongside the template's overload list.
+
+
+extern int DAT_00C3138C;
+extern int DAT_00C1D264;
+
+// FUNCTION: 0x00512840
+void GUI::ScaleformManager::RegisterHandler_GUICursorScrollUpMessage() {
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorScrollUpMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorScrollUpMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
+        GUICursorScrollUpMessage,
+        &GUI::ScaleformManager::HandleMessage_GUICursorScrollUpMessage> Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool (__thiscall **)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00C3138C & 1) == 0) {
+        DAT_00C3138C |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorScrollUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&GUICursorScrollUpMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x005128D0_GUI_ScaleformManager_RegisterHandler_GUICursorScrollDownMessage.cpp
+// Keep this source's receiver layout alongside the template's overload list.
+
+
+extern int DAT_00C31390;
+extern int DAT_00C1D264;
+
+// FUNCTION: 0x005128D0
+void GUI::ScaleformManager::RegisterHandler_GUICursorScrollDownMessage() {
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorScrollDownMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorScrollDownMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
+        GUICursorScrollDownMessage,
+        &GUI::ScaleformManager::HandleMessage_GUICursorScrollDownMessage> Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool (__thiscall **)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00C31390 & 1) == 0) {
+        DAT_00C31390 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorScrollDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&GUICursorScrollDownMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00512E20_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonDownMessage.cpp
+// Keep this source's receiver layout alongside the template's overload list.
+
+
+extern int DAT_00C31368;
+extern int DAT_00C1D264;
+
+// FUNCTION: 0x00512E20
+void GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDownMessage() {
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorLeftButtonDownMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDownMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
+        GUICursorLeftButtonDownMessage,
+        &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDownMessage> Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool (__thiscall **)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00C31368 & 1) == 0) {
+        DAT_00C31368 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorLeftButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&GUICursorLeftButtonDownMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00512EB0_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonDblClickMessage.cpp
+// Keep this source's receiver layout alongside the template's overload list.
+
+
+extern int DAT_00c31370;
+extern int DAT_00c1d264;
+
+// FUNCTION: 0x00512EB0
+void GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDblClickMessage() {
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorLeftButtonDblClickMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDblClickMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
+        GUICursorLeftButtonDblClickMessage,
+        &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDblClickMessage> Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool (__thiscall **)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00c31370 & 1) == 0) {
+        DAT_00c31370 |= 1;
+        if ((DAT_00c1d264 & 1) == 0) {
+            DAT_00c1d264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorLeftButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&GUICursorLeftButtonDblClickMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00512F40_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonUpMessage.cpp
+// This entry point supplements the minimal receiver declaration in the shared header.
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
+    GUICursorLeftButtonUpMessage,
+    &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonUpMessage> Handler;
+
+template<> inline Handler::MemberFunctionMessageHandler() {
+    union {
+        bool (GUI::ScaleformManager::*method)(const GUICursorLeftButtonUpMessage&);
+        bool (__thiscall *address)(void*, void*);
+    } fn;
+    fn.method = &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonUpMessage;
+    scaleformHandlerFn = fn.address;
+}
+
+extern int DAT_00C1D264;
+
+// FUNCTION: 0x00512F40
+void GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonUpMessage() {
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h = new (h) Handler();
+    } else {
+        h = 0;
+    }
+    if ((GUICursorLeftButtonUpMessage::GetType::s_guard & 1) == 0) {
+        GUICursorLeftButtonUpMessage::GetType::s_guard |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorLeftButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    MessageRegistry* reg = (MessageRegistry*)this;
+    reg->Register((unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&GUICursorLeftButtonUpMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00513060_GUI_ScaleformManager_RegisterHandler_GUICursorRightButtonDblClickMessage.cpp
+extern int DAT_00c31388;
+extern int DAT_00c1d264;
+extern int DAT_00c3139c;
+
+extern Messages::ClassInfo DAT_00BF64EC; // GUI::ScaleformManager::s_classInfo
+
+// FUNCTION: 0x00513060
+void __fastcall RegisterHandler_GUICursorRightButtonDblClickMessage(MessageRegistry* registry) {
+    typedef Messages::Private::MemberFunctionMessageHandler<
+        GUI::ScaleformManager, GUICursorRightButtonDblClickMessage,
+        &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDblClickMessage> Handler;
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorRightButtonDblClickMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDblClickMessage;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *(bool (__thiscall **)(void*, void*))&fp;
+    } else {
+        h = 0;
+    }
+    if ((DAT_00c31388 & 1) == 0) {
+        DAT_00c31388 |= 1;
+        if ((DAT_00c1d264 & 1) == 0) {
+            DAT_00c1d264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorRightButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if ((DAT_00c3139c & 1) == 0) {
+        DAT_00c3139c |= 1;
+        DAT_00BF64EC.parent = (Messages::ClassInfo*)&Messages::MessageReceiver::s_classInfo;
+    }
+    registry->Register((unsigned int*)&DAT_00BF64EC, (unsigned int*)&GUICursorRightButtonDblClickMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GUI/0x00513180_GUI_ScaleformManager_RegisterHandler_GUICursorMiddleButtonDownMessage.cpp
+// Keep this source's receiver layout alongside the template's overload list.
+
+
+extern int DAT_00C31374;
+extern int DAT_00C1D264;
+
+// FUNCTION: 0x00513180
+void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDownMessage() {
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorMiddleButtonDownMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDownMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
+        GUICursorMiddleButtonDownMessage,
+        &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDownMessage> Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool (__thiscall **)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00C31374 & 1) == 0) {
+        DAT_00C31374 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorMiddleButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&GUICursorMiddleButtonDownMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x005132A0_GUI_ScaleformManager_RegisterHandler_GUICursorMiddleButtonUpMessage.cpp
+// Keep this source's receiver layout alongside the template's overload list.
+
+
+extern int DAT_00C31378;
+extern int DAT_00C1D264;
+
+// FUNCTION: 0x005132A0
+void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonUpMessage() {
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorMiddleButtonUpMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonUpMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
+        GUICursorMiddleButtonUpMessage,
+        &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonUpMessage> Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool (__thiscall **)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00C31378 & 1) == 0) {
+        DAT_00C31378 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorMiddleButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&GUICursorMiddleButtonUpMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00515150_GUI_ScaleformManager_RegisterHandler_PlayMovieMessage.cpp
+// The shared header describes only the receiver's callback overloads.
+
+namespace GUI {
+
+}
+
+Messages::ClassInfo PlayMovieMessage::s_classInfo;
+unsigned int PlayMovieMessage::GetType::s_guard;
+
+// FUNCTION: 0x00515150
+void GUI::ScaleformManager::RegisterHandler_PlayMovieMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<ScaleformManager,
+        PlayMovieMessage, &ScaleformManager::HandleMessage_PlayMovieMessage> Handler;
+    Handler* h = static_cast<Handler*>(::operator new(8));
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        bool (ScaleformManager::*callback)(const PlayMovieMessage&) =
+            &ScaleformManager::HandleMessage_PlayMovieMessage;
+        h->scaleformHandlerFn = *reinterpret_cast<bool (__thiscall **)(void*, void*)>(&callback);
+    } else {
+        h = 0;
+    }
+    if ((PlayMovieMessage::GetType::s_guard & 1) == 0) {
+        PlayMovieMessage::GetType::s_guard |= 1;
+        PlayMovieMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        (unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&PlayMovieMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

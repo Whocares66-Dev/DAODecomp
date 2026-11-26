@@ -92,6 +92,11 @@
 #include "CWalkHitInfo.h"
 #include "Quaternion.h"
 #include "SEffectsHolder.h"
+#include "MessageRegistry.h"
+#include "AcquireItemMessage.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 extern int g_timeBeforeDecay;
 extern CClientExoApp* g_clientExoApp;
@@ -3431,4 +3436,44 @@ void CCCreature::UpdateCorpseDecay(int dtMs)
         SetActive(false);
     dtMs = CGameObject_data.Get();
     reinterpret_cast<ECBase::ECDynArray<void*>*>(&s_pendingCorpseIds)->RemoveValue(reinterpret_cast<void* const&>(dtMs));
+}
+
+// From src/Game/0x006AA0B0_CCCreature_RegisterHandler_AcquireItemMessage.cpp
+namespace Registration {
+class CCCreature : public ::CCCreature {
+public:
+    static unsigned int* StaticClassInfo();
+    bool HandleMessage_AcquireItemMessage(const AcquireItemMessage& message);
+    void RegisterHandler_AcquireItemMessage();
+};
+}
+
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCCreature, AcquireItemMessage, &CCCreature::HandleMessage> AcquireItemMessageHandler;
+
+template<> inline AcquireItemMessageHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::CCCreature::*Callback)(const AcquireItemMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCCreature::HandleMessage_AcquireItemMessage;
+}
+
+// FUNCTION: 0x006AA0B0
+void Registration::CCCreature::RegisterHandler_AcquireItemMessage()
+{
+    AcquireItemMessageHandler* h = (AcquireItemMessageHandler*)::operator new(0x10);
+    if (h != 0) {
+        new (h) AcquireItemMessageHandler();
+    } else {
+        h = 0;
+    }
+    if ((AcquireItemMessage::GetType::s_guard & 1) == 0) {
+        AcquireItemMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        AcquireItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register(StaticClassInfo(), (unsigned int*)&AcquireItemMessage::s_classInfo, (unsigned int)h);
 }

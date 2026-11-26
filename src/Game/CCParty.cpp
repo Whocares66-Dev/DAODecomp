@@ -12,6 +12,12 @@
 #include "Stub.h"
 #include <windows.h>
 #include <xmmintrin.h>
+#include "HideUberAlertMessage.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern CClientExoApp* g_clientExoApp;
@@ -342,4 +348,42 @@ bool CCParty::HandleMessage_SelectCharacterMessage(CharacterSelectMessage* messa
 {
     this->Select(message->characterId, false);
     return true;
+}
+
+// From src/Game/0x00630A00_CCParty_RegisterHandler_HideUberAlertMessage.cpp
+namespace Registration {
+class CCParty : public ::CCParty {
+public:
+    static int* StaticClassInfo();
+    void RegisterHandler_HideUberAlertMessage();
+};
+}
+
+
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, HideUberAlertMessage, &CCParty::HandleMessage> HideUberAlertHandler;
+
+template<> inline HideUberAlertHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(const HideUberAlertMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage;
+}
+
+// FUNCTION: 0x00630A00
+void Registration::CCParty::RegisterHandler_HideUberAlertMessage()
+{
+    HideUberAlertHandler* h;
+    void* mem = ::operator new(sizeof(HideUberAlertHandler));
+    if (mem != 0) {
+        h = new (mem) HideUberAlertHandler();
+    } else {
+        h = 0;
+    }
+    if (!(HideUberAlertMessage::GetType::s_guard & 1)) {
+        HideUberAlertMessage::GetType::s_guard |= 1;
+        HideUberAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&HideUberAlertMessage::s_classInfo, (unsigned int)h);
 }

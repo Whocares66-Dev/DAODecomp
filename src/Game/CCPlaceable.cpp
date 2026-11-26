@@ -23,6 +23,7 @@
 #include "ItemMove.h"
 #include "CCItem.h"
 #include "AcquireItemMessage.h"
+#include "InventoryClosedMessage.h"
 
 extern CRules* g_rules;
 class C2DASource;
@@ -156,7 +157,6 @@ void CCPlaceable::SetIsBodyBag(int flag)
 
 // From src/Game/0x0074BDE0_CCPlaceable_SetRoomSeenState.cpp
 // FUNCTION: 0x0074BDE0
-#include "CCPlaceable.h"
 void CCPlaceable::SetRoomSeenState(int* state)
 {
     if (roomSeenState != *state) {
@@ -385,7 +385,6 @@ void CCPlaceable::OnModelReadyCallback(unsigned int objectId, int failed)
 
 // From src/Game/0x0074BCF0_CCPlaceable_CanGlow.cpp
 // FUNCTION: 0x0074BCF0
-#include "CCPlaceable.h"
 bool CCPlaceable::CanGlow() {
     return CCObject::CanGlow() ? true : false;
 }
@@ -547,4 +546,44 @@ bool CCPlaceable::HandleMessage_AcquireItemMessage(const AcquireItemMessage& msg
   return true;
  }
  return false;
+}
+
+// From src/Game/0x0074EA10_CCPlaceable_RegisterHandler_InventoryClosedMessage.cpp
+// The callback catalog doesn't describe CCPlaceable's multiple inheritance.
+
+
+namespace Messages {
+class MessageRegistry {
+public:
+    void Register(void* staticInfo, void* classInfo, void* handler);
+};
+}
+extern unsigned int DAT_00C1D264; // GameMessage type guard
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, InventoryClosedMessage,
+    &CCPlaceable::HandleMessage_InventoryClosedMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCPlaceable::*Callback)(const InventoryClosedMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCPlaceable::HandleMessage_InventoryClosedMessage;
+}
+
+// FUNCTION: 0x0074EA10
+void CCPlaceable::RegisterHandler_InventoryClosedMessage()
+{
+    Handler* h = (Handler*)::operator new(0x10);
+    if (h != 0) {
+        h->Handler::MemberFunctionMessageHandler();
+    } else {
+        h = 0;
+    }
+    if ((InventoryClosedMessage::GetType::s_guard & 1) == 0) {
+        InventoryClosedMessage::GetType::s_guard |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        InventoryClosedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((Messages::MessageRegistry*)this)->Register(StaticClassInfo(), &InventoryClosedMessage::s_classInfo, h);
 }

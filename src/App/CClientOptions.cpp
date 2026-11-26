@@ -19,6 +19,8 @@
 #include "SoundManager.h"
 #include "Graphics.h"  // verified class header (tools/adopt.py)
 #include "Eclipse/IGraphicsInternal.h"
+#include "RestoreDefaultsMessage.h"
+#include "CommitOptionsMessage.h"
 
 class GraphicsSub {
 public:
@@ -384,4 +386,67 @@ void CClientOptions::ApplyAudioOptions()
         ((GraphicsSub*)g_graphics->GetMoviePlayer())->Apply(enabled);
     }
     ((SoundManager*)SoundManager::Get())->ApplyVolumeOptions((const SoundOptions *)(&blk));
+}
+
+// From src/App/0x005E6200_CClientOptions_RegisterHandler_RestoreDefaultsMessage.cpp
+// The template header supplies only the receiver overload set. Extend it
+// with the registration API and the executable's name for this overload.
+
+typedef bool (CClientOptions::*RestoreDefaultsMethod)(const RestoreDefaultsMessage&);
+typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, RestoreDefaultsMessage,
+    &CClientOptions::HandleMessage_RestoreDefaultsMessage> RestoreDefaultsHandler;
+
+
+template<>
+inline RestoreDefaultsHandler::MemberFunctionMessageHandler()
+{
+    // The receiver method occupies handlerFn and its adjacent this adjustment.
+    RestoreDefaultsMethod method = &CClientOptions::HandleMessage_RestoreDefaultsMessage;
+    *reinterpret_cast<RestoreDefaultsMethod*>(&handlerFn) = method;
+}
+
+// FUNCTION: 0x005E6200
+void CClientOptions::RegisterHandler_RestoreDefaultsMessage()
+{
+    RestoreDefaultsHandler* h = new RestoreDefaultsHandler;
+    if ((RestoreDefaultsMessage::GetType::s_guard & 1) == 0) {
+        RestoreDefaultsMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        RestoreDefaultsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&RestoreDefaultsMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/App/0x005E7BF0_CClientOptions_RegisterHandler_CommitOptionsMessage.cpp
+// Supply the registration declarations and the executable's name for this overload.
+
+
+typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, CommitOptionsMessage, &CClientOptions::HandleMessage> CommitHandler;
+typedef bool (CClientOptions::*CommitMethod)(const CommitOptionsMessage&);
+
+template<>
+inline CommitHandler::MemberFunctionMessageHandler()
+{
+    CommitMethod fn = &CClientOptions::HandleMessage_CommitOptionsMessage;
+    // The VC8 member pointer fills handlerFn and the adjacent this adjustment.
+    *reinterpret_cast<CommitMethod*>(&handlerFn) = fn;
+}
+
+// FUNCTION: 0x005E7BF0
+void CClientOptions::RegisterHandler_CommitOptionsMessage()
+{
+    CommitHandler* h = new CommitHandler;
+    if ((CommitOptionsMessage::GetType::s_guard & 1) == 0) {
+        CommitOptionsMessage::GetType::s_guard = CommitOptionsMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        CommitOptionsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)CClientOptions::StaticClassInfo(), (unsigned int*)&CommitOptionsMessage::s_classInfo, (unsigned int)h);
 }

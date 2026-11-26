@@ -7,6 +7,12 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
+#include "Messages/MessageReceiver.h"
+#include "CharGenAssignAttributeMessage.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -58,4 +64,52 @@ void GUI::GUICharGenBase::RegisterHandler_AutoLevelUpMessage()
         reinterpret_cast<unsigned int*>(&s_classInfo),
         reinterpret_cast<unsigned int*>(&AutoLevelUpMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x007FD130_GUI_GUICharGenBase_RegisterHandler_CharGenAssignAttributeMessage.cpp
+namespace GUI {
+
+}
+namespace Registration {
+class GUICharGenBase : public GUI::GUIScene {
+public:
+    struct StaticClassInfo { static unsigned s_guard; };
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage& message);
+    void RegisterHandler_CharGenAssignAttributeMessage();
+};
+}
+
+extern unsigned int DAT_00c1d264;
+typedef Messages::Private::MemberFunctionMessageHandler<Registration::GUICharGenBase,
+    CharGenAssignAttributeMessage, &Registration::GUICharGenBase::HandleMessage_CharGenAssignAttributeMessage> AttributeHandler;
+
+template<> inline AttributeHandler::MemberFunctionMessageHandler()
+{
+    union { bool (Registration::GUICharGenBase::*method)(const CharGenAssignAttributeMessage&); void* address; } fn;
+    fn.method = &Registration::GUICharGenBase::HandleMessage_CharGenAssignAttributeMessage;
+    struct MemberPointer { void* address; int adjustment; } value;
+    value.address = fn.address;
+    value.adjustment = 0;
+    *reinterpret_cast<MemberPointer*>(&handlerFn) = value;
+}
+
+// FUNCTION: 0x007FD130
+void Registration::GUICharGenBase::RegisterHandler_CharGenAssignAttributeMessage()
+{
+    AttributeHandler* h = new AttributeHandler();
+    if ((CharGenAssignAttributeMessage::GetType::s_guard & 1) == 0) {
+        CharGenAssignAttributeMessage::GetType::s_guard = CharGenAssignAttributeMessage::GetType::s_guard | 1;
+        if ((DAT_00c1d264 & 1) == 0) {
+            DAT_00c1d264 = DAT_00c1d264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        CharGenAssignAttributeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if ((GUICharGenBase::StaticClassInfo::s_guard & 1) == 0) {
+        GUICharGenBase::StaticClassInfo::s_guard = GUICharGenBase::StaticClassInfo::s_guard | 1;
+        GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)static_cast<Messages::ClassInfo* (*)(...)>(&GUI::GUIScene::GetClassInfo)();
+    }
+    MessageRegistry* reg = (MessageRegistry*)this;
+    reg->Register((unsigned int*)&GUICharGenBase::s_classInfo, (unsigned int*)&CharGenAssignAttributeMessage::s_classInfo, (unsigned int)h);
 }

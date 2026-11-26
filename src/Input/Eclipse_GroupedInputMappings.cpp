@@ -1,11 +1,16 @@
 #include "VC8StringOperations.h"
 #include <vector>
-// Candidate for 0x008948F0 Eclipse::GroupedInputMappings::RegisterHandler_EnableKeyRemappingMessage.
 #include "Eclipse/GroupedInputMappings.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "EnableKeyRemappingMessage.h"
 #include "Messages/Private/MessageHandler.h"
+#include "RawInputMessage.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+// From src/Input/0x008948F0_Eclipse_GroupedInputMappings_RegisterHandler_EnableKeyRemappingMessage.cpp
 namespace Messages {
 class MessageRegistry {
 public:
@@ -27,7 +32,6 @@ public:
 };
 }
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace Messages { namespace Private {
 template<>
 inline MemberFunctionMessageHandler<Eclipse::GroupedInputMappings, EnableKeyRemappingMessage,
@@ -67,3 +71,48 @@ void Eclipse::GroupedInputMappingsRegistration::RegisterHandler_EnableKeyRemappi
     ((Messages::MessageRegistry*)this)->Register(FUN_00892790(), &EnableKeyRemappingMessage::s_classInfo, h);
 }
 
+// From src/Input/0x00895090_Eclipse_GroupedInputMappings_RegisterHandler_RawInputMessage.cpp
+namespace Eclipse {
+namespace Registration {
+class GroupedInputMappings : public Eclipse::GroupedInputMappings {
+public:
+    static void* StaticClassInfo();
+    bool HandleRawInput(const RawInputMessage& message);
+    void RegisterHandler_RawInputMessage();
+};
+}
+}
+
+struct InputMemberPointer {
+    bool (Messages::Private::Target::*function)(void*);
+    int adjustment;
+};
+
+
+template<>
+inline Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMappings, RawInputMessage,
+    &Eclipse::GroupedInputMappings::HandleMessage>::MemberFunctionMessageHandler()
+{
+    union {
+        bool (Eclipse::Registration::GroupedInputMappings::*member)(const RawInputMessage&);
+        InputMemberPointer parts;
+    } pointer;
+    pointer.member = &Eclipse::Registration::GroupedInputMappings::HandleRawInput;
+    *reinterpret_cast<InputMemberPointer*>(&handlerFn) = pointer.parts;
+}
+
+// FUNCTION: 0x00895090
+void Eclipse::Registration::GroupedInputMappings::RegisterHandler_RawInputMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMappings, RawInputMessage, &Eclipse::GroupedInputMappings::HandleMessage> Handler_0x00895090;
+    Handler_0x00895090* h = new Handler_0x00895090();
+    if (!(RawInputMessage::GetType::s_guard & 1)) {
+        RawInputMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        RawInputMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((::MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RawInputMessage::s_classInfo, (unsigned int)h);
+}
