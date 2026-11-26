@@ -1,18 +1,46 @@
 #include "../../include/Graphics/MaterialObjectBuilderXML2.h"
+#include <wchar.h>
+#include <stdlib.h>
+#include "Math/VectorUA4f.h"
+#include "WideStringStream.h"
+
 int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
 void __cdecl XML_SetUserData(void*, void*);
 void __cdecl XML_SetElementHandler(void*, void*, void*);
 void __cdecl XML_SetCharacterDataHandler(void*, void*);
 bool __cdecl XML_ParserReset(void*, void*);
-namespace std {
-template<class T> class char_traits;
-template<class T> class allocator;
-class ios_base { public: ~ios_base(); int pad[0x22]; };
-template<class T, class Traits=char_traits<T> > class basic_istream { public: basic_istream& operator>>(float&); };
-template<class T, class Traits=char_traits<T>, class Alloc=allocator<T> > class basic_stringstream : public ios_base { public: basic_stringstream(); };
-}
 namespace Core { class WideIostream { public: void* WideIostreamClearAndWrite(wchar_t*); }; }
-unsigned char __fastcall FUN_004D29D0(std::basic_istream<wchar_t>*);
+
+class Stub {
+public:
+    Stub* GetAddress_0x8();
+    Stub* GetDword_0x0();
+    virtual void v0(); virtual void v1(); virtual void v2();
+    virtual void v3(); virtual void v4(); virtual void v5();
+    virtual void* v6(ECBase::ECString*);
+};
+
+namespace Graphics {
+class MaterialObject {
+public:
+    int pad[0x158 / 4];
+    MaterialObject(void*, int);
+    bool ApplyMaterialDefaults();
+    Stub* GetAddress_0x8();
+    void AddTextureRequest(void*, void*);
+    void SetTextureParameterByName(void*, void*);
+    void SetVector4Parameter(void*, void*);
+    void SetVector4ArrayParameter(void*, void*);
+    void SetMatrixParameter(void*, void*);
+    void SetMaterial(void*);
+    void SetSemantic(void*);
+    void SetSoundTypeParameter(void*, unsigned);
+    void SetOverride(const ECBase::ECString&);
+    void SetFloatParameter(void*, float);
+    void* GetResourceContext();
+    void* AssignWString_0x1C(const void*);
+};
+}
 
 // From src/Rendering/0x00507700_Graphics_MaterialObjectBuilderXML2_TakeMaterialObject.cpp
 // FUNCTION: 0x00507700
@@ -37,17 +65,17 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short* rawName) {
  const wchar_t* name = (const wchar_t*)rawName;
  if (_wcsicmp(name,L"Meta") == 0) { fEC=0; return; }
  if (!materialObject) { v08.pop_back(); return; }
- ECBase::ECString* p = v08.back();
- if (p->EqualsNoCase(&std::wstring(L"Texture"))) { if (f20 && f21) { if (f28 == 1) materialObject->AddTextureRequest(&s2c,&s48); else materialObject->SetTextureParameterByName(&s2c,&s48); } }
- else if (p->EqualsNoCase(&std::wstring(L"Vector4f"))) { if (f20 && f24) materialObject->SetVector4Parameter(&s2c,vec); }
- else if (p->EqualsNoCase(&std::wstring(L"Vector4fArray"))) { if (f20 && f25) materialObject->SetVector4ArrayParameter(&s2c,&v0c0); }
- else if (p->EqualsNoCase(&std::wstring(L"Matrix4x4f"))) { if (f20 && f26) materialObject->SetMatrixParameter(&s2c,matrix); }
- else if (p->EqualsNoCase(&std::wstring(L"Material"))) { if (f20) materialObject->SetMaterial(&s2c); }
- else if (p->EqualsNoCase(&std::wstring(L"DefaultSemantic"))) { if (f20) s64=s2c; }
- else if (p->EqualsNoCase(&std::wstring(L"SoundType"))) { if (f20 && f23) materialObject->SetSoundTypeParameter(&s2c,fE4); }
- else if (p->EqualsNoCase(&std::wstring(L"Override"))) { if (f20) materialObject->SetOverride(s2c); }
- else if (p->EqualsNoCase(&std::wstring(L"Float"))) { if (f20 && f22) materialObject->SetFloatParameter(&s2c,value); }
- else if (p->EqualsNoCase(&std::wstring(L"MaterialObject"))) { if (s64.length > 0) { materialObject->SetSemantic(materialObject->GetAddress_0x8()->GetDword_0x0()->v6(&s64)); s64.Assign(L""); } }
+ ECBase::ECString* p = &v08.Back();
+ if (p->EqualsNoCase(&ECBase::ECString(L"Texture"))) { if (f20 && f21) { if (f28 == 1) materialObject->AddTextureRequest(&s2c,&s48); else materialObject->SetTextureParameterByName(&s2c,&s48); } }
+ else if (p->EqualsNoCase(&ECBase::ECString(L"Vector4f"))) { if (f20 && f24) materialObject->SetVector4Parameter(&s2c,vec); }
+ else if (p->EqualsNoCase(&ECBase::ECString(L"Vector4fArray"))) { if (f20 && f25) materialObject->SetVector4ArrayParameter(&s2c,&v0c0); }
+ else if (p->EqualsNoCase(&ECBase::ECString(L"Matrix4x4f"))) { if (f20 && f26) materialObject->SetMatrixParameter(&s2c,matrix); }
+ else if (p->EqualsNoCase(&ECBase::ECString(L"Material"))) { if (f20) materialObject->SetMaterial(&s2c); }
+ else if (p->EqualsNoCase(&ECBase::ECString(L"DefaultSemantic"))) { if (f20) s64=s2c; }
+ else if (p->EqualsNoCase(&ECBase::ECString(L"SoundType"))) { if (f20 && f23) materialObject->SetSoundTypeParameter(&s2c,fE4); }
+ else if (p->EqualsNoCase(&ECBase::ECString(L"Override"))) { if (f20) materialObject->SetOverride(s2c); }
+ else if (p->EqualsNoCase(&ECBase::ECString(L"Float"))) { if (f20 && f22) materialObject->SetFloatParameter(&s2c,value); }
+ else if (p->EqualsNoCase(&ECBase::ECString(L"MaterialObject"))) { if (s64.length() > 0) { materialObject->SetSemantic(materialObject->GetAddress_0x8()->GetDword_0x0()->v6(&s64)); s64.Assign(L""); } }
  v08.pop_back(); f20=0; f21=0; f22=0; f23=0; f24=0; f25=0; f26=0; hasObject=1; f28=0;
 }
 
@@ -67,10 +95,7 @@ void Graphics::MaterialObjectBuilderXML2::StartElement(unsigned short* rawName, 
         fEC = 1;
         return;
     }
-    {
-        std::wstring tmp(name);
-        v08.push_back(tmp);
-    }
+    v08.push_back(name);
     if (_wcsicmp(name, L"MaterialObject") == 0 && f27 == 0) {
         if (materialObject != 0) {
             return;
@@ -104,7 +129,7 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void* parser, voi
     this->f28 = 0;
     this->fE4 = 0;
     if (parser != 0) {
-        void* p = ((XmlSource*)parser)->GetParser();
+        void* p = (void*)((XMLParser2::IXMLParser*)parser)->GetExpatParser();
         this->parserHandle = p;
         XML_ParserReset(this->parserHandle, 0);
         XML_SetUserData(this->parserHandle, this);
@@ -120,7 +145,7 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void* parser, voi
 
 // From src/Rendering/0x00508110_Graphics_MaterialObjectBuilderXML2_MaterialObjectBuilderXML2.cpp
 // FUNCTION: 0x00508110
-Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XmlSource* parser, void* device)
+Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLParser* parser, void* device)
 {
     this->device1c = device;
     this->fEC = 0;
@@ -134,7 +159,7 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XmlSource* parser
     this->f18 = 0;
     this->f27 = 0;
     this->f28 = 0;
-    void* p = parser->GetParser();
+    void* p = (void*)parser->GetExpatParser();
     this->parserHandle = p;
     XML_ParserReset(p, 0);
     XML_SetUserData(this->parserHandle, this);
@@ -152,22 +177,22 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t** attribu
  if (!attributes[0]) return;
  do {
   if (!materialObject) break;
-  ECBase::ECString* p=v08.back();
+  ECBase::ECString* p=&v08.Back();
   if (_wcsicmp(attributes[i],L"Name")==0 || _wcsicmp(attributes[i],L"ID")==0) {
-   if (p->EqualsNoCase(&std::wstring(L"MaterialObject"))) materialObject->AssignWString_0x1C(&std::wstring(attributes[i+1]));
-   else if (p->EqualsNoCase(&std::wstring(L"Texture")) || p->EqualsNoCase(&std::wstring(L"Vector4f")) || p->EqualsNoCase(&std::wstring(L"Vector4fArray")) || p->EqualsNoCase(&std::wstring(L"Matrix4x4f")) || p->EqualsNoCase(&std::wstring(L"Float")) || p->EqualsNoCase(&std::wstring(L"Material")) || p->EqualsNoCase(&std::wstring(L"Override")) || p->EqualsNoCase(&std::wstring(L"SoundType")) || p->EqualsNoCase(&std::wstring(L"DefaultSemantic"))) { s2c=std::wstring(attributes[i+1]); f20=1; }
+   if (p->EqualsNoCase(&ECBase::ECString(L"MaterialObject"))) materialObject->AssignWString_0x1C(&ECBase::ECString(attributes[i+1]));
+   else if (p->EqualsNoCase(&ECBase::ECString(L"Texture")) || p->EqualsNoCase(&ECBase::ECString(L"Vector4f")) || p->EqualsNoCase(&ECBase::ECString(L"Vector4fArray")) || p->EqualsNoCase(&ECBase::ECString(L"Matrix4x4f")) || p->EqualsNoCase(&ECBase::ECString(L"Float")) || p->EqualsNoCase(&ECBase::ECString(L"Material")) || p->EqualsNoCase(&ECBase::ECString(L"Override")) || p->EqualsNoCase(&ECBase::ECString(L"SoundType")) || p->EqualsNoCase(&ECBase::ECString(L"DefaultSemantic"))) { s2c=ECBase::ECString(attributes[i+1]); f20=1; }
   } else if (_wcsicmp(attributes[i],L"ResName")==0) {
-   if (p->EqualsNoCase(&std::wstring(L"Texture"))) { s48=std::wstring(attributes[i+1]); f21=1; }
+   if (p->EqualsNoCase(&ECBase::ECString(L"Texture"))) { s48=ECBase::ECString(attributes[i+1]); f21=1; }
   } else if (_wcsicmp(attributes[i],L"RequiresID")==0) {
-   if (p->EqualsNoCase(&std::wstring(L"Texture"))) { if (std::wstring(attributes[i+1]).EqualsNoCase(L"true") == true) f28=1; }
+   if (p->EqualsNoCase(&ECBase::ECString(L"Texture"))) { if (ECBase::ECString(attributes[i+1]).EqualsNoCase(L"true") == true) f28=1; }
   } else if (_wcsicmp(attributes[i],L"Value")==0) {
-   if (p->EqualsNoCase(&std::wstring(L"Vector4fArray"))) {
-    std::basic_stringstream<wchar_t> stream; ((Core::WideIostream*)&stream)->WideIostreamClearAndWrite((wchar_t*)attributes[i+1]); v0c0.Clear(false);
-    while (FUN_004D29D0((std::basic_istream<wchar_t>*)&stream)!=1) { Math::VectorUA4f v(0,0,0,0); std::basic_istream<wchar_t>& in=*(std::basic_istream<wchar_t>*)&stream; in>>v.x; in>>v.y; in>>v.z; in>>v.w; v0c0.push_back(*(Math::Vector4f*)&v); } f25=1;
-   } else if (p->EqualsNoCase(&std::wstring(L"Vector4f"))) {
-    std::basic_stringstream<wchar_t> stream; ((Core::WideIostream*)&stream)->WideIostreamClearAndWrite((wchar_t*)attributes[i+1]); std::basic_istream<wchar_t>& in=*(std::basic_istream<wchar_t>*)&stream; in>>vec[0]; in>>vec[1]; in>>vec[2]; in>>vec[3]; f24=1;
-   } else if (p->EqualsNoCase(&std::wstring(L"Matrix4x4f"))) {
-    std::basic_stringstream<wchar_t> stream; ((Core::WideIostream*)&stream)->WideIostreamClearAndWrite((wchar_t*)attributes[i+1]); std::basic_istream<wchar_t>& in=*(std::basic_istream<wchar_t>*)&stream;
+   if (p->EqualsNoCase(&ECBase::ECString(L"Vector4fArray"))) {
+    WideStringStream stream; ((Core::WideIostream*)&stream)->WideIostreamClearAndWrite((wchar_t*)attributes[i+1]); v0c0.Clear(false);
+    while (stream.AtEnd()!=1) { Math::VectorUA4f v(0,0,0,0); std::basic_istream<wchar_t>& in=stream.stream; in>>v.x; in>>v.y; in>>v.z; in>>v.w; v0c0.push_back(*(Math::Float4*)&v); } f25=1;
+   } else if (p->EqualsNoCase(&ECBase::ECString(L"Vector4f"))) {
+    WideStringStream stream; ((Core::WideIostream*)&stream)->WideIostreamClearAndWrite((wchar_t*)attributes[i+1]); std::basic_istream<wchar_t>& in=stream.stream; in>>vec[0]; in>>vec[1]; in>>vec[2]; in>>vec[3]; f24=1;
+   } else if (p->EqualsNoCase(&ECBase::ECString(L"Matrix4x4f"))) {
+    WideStringStream stream; ((Core::WideIostream*)&stream)->WideIostreamClearAndWrite((wchar_t*)attributes[i+1]); std::basic_istream<wchar_t>& in=stream.stream;
     in>>matrix[0];
     in>>matrix[1];
     in>>matrix[2];
@@ -185,8 +210,8 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t** attribu
     in>>matrix[14];
     in>>matrix[15];
     f26=1;
-   } else if (p->EqualsNoCase(&std::wstring(L"SoundType"))) { fE4=_wtoi(attributes[i+1]); f23=1; }
-   else if (p->EqualsNoCase(&std::wstring(L"Float"))) { value=(float)_wtof(attributes[i+1]); f22=1; }
+   } else if (p->EqualsNoCase(&ECBase::ECString(L"SoundType"))) { fE4=_wtoi(attributes[i+1]); f23=1; }
+   else if (p->EqualsNoCase(&ECBase::ECString(L"Float"))) { value=(float)_wtof(attributes[i+1]); f22=1; }
   }
   i+=2;
  } while (attributes[i]);

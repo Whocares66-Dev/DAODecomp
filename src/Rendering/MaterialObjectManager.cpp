@@ -1,14 +1,6 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialObject.h"
-#define std BuilderStd
-#define ECBase BuilderECBase
-#define Stub BuilderStub
-#define MaterialObject BuilderMaterialObject
 #include "Graphics/MaterialObjectBuilderXML2.h"
-#undef MaterialObject
-#undef Stub
-#undef ECBase
-#undef std
 #define std ResourceStd
 #include "Resources.h"
 #undef std
@@ -120,7 +112,7 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString* name)
     if (res.resource) {
         XMLParserBase* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
         MaterialObjectBuilderXML2* builder = new MaterialObjectBuilderXML2(
-            (XmlSource*)parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
+            (XMLParser2::IXMLParser*)parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         parser->Parse();
         // SynchSafePointer<?>::operator=(T*) 0x00458420 (the +4 family)
         obj = (MaterialObject*)builder->TakeMaterialObject();

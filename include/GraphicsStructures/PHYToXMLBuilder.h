@@ -1,61 +1,24 @@
 #pragma once
-#ifndef WIN32
-#define WIN32
-#endif
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 #include <windows.h>
 #include <msxml.h>
 #include <xmmintrin.h>
-#include <NxConvexMesh.h>
-#include <NxTriangleMesh.h>
-#include <cloth/NxClothMesh.h>
-#include <NxConvexMeshDesc.h>
-#include <NxTriangleMeshDesc.h>
-#include <cloth/NxClothMeshDesc.h>
-#include <xutility>
-#include <iterator>
-namespace std {
-template<class T> class vector : public _Container_base {
-    char allocator;
-    T* _Myfirst;
-    T* _Mylast;
-    T* limit;
-public:
-    vector(unsigned); void _Tidy() throw(); ~vector() { _Tidy(); }
-    void resize(int); void push_back(const T&);
-    class iterator : public _Ranit<T, ptrdiff_t, T*, T&> {
-    public:
-        T* _Myptr;
-        __forceinline iterator(T* p, const vector* owner) {
-            _SCL_SECURE_VALIDATE(owner && owner->_Myfirst <= p && p <= owner->_Mylast);
-            this->_Mycont = owner; _Myptr = p;
-        }
-        __forceinline iterator& operator--() {
-            _SCL_SECURE_VALIDATE(this->_Mycont);
-            _SCL_SECURE_VALIDATE_RANGE(_Myptr > static_cast<const vector*>(this->_Mycont)->_Myfirst);
-            --_Myptr; return *this;
-        }
-        __forceinline T& operator*() const {
-            _SCL_SECURE_VALIDATE(this->_Mycont);
-            _SCL_SECURE_VALIDATE_RANGE(_Myptr < static_cast<const vector*>(this->_Mycont)->_Mylast);
-            return *_Myptr;
-        }
-    };
-    typedef std::reverse_iterator<iterator> reverse_iterator;
-    __forceinline iterator end() { return iterator(_Mylast, this); }
-    __forceinline reverse_iterator rbegin() { return reverse_iterator(end()); }
-    struct _Iter {
-        vector* _Mycont; T* _Myptr;
-        _Iter(vector* c, T* p):_Mycont(c),_Myptr(p) {}
-        _Iter& operator-=(int n) { if (_Myptr <= _Mycont->_Myfirst) _invalid_parameter_noinfo(); _Myptr -= n; return *this; }
-        _Iter operator-(int n) const { _Iter t=*this; t-=n; return t; }
-        T& operator*() const { if (_Myptr >= _Mycont->_Mylast) _invalid_parameter_noinfo(); return *_Myptr; }
-    };
-    __forceinline T& back() { T* e=_Mylast; if (_Myfirst>e) _invalid_parameter_noinfo(); return *(_Iter(this,e)-1); }
-}; class wstring { public: int proxy; union { wchar_t* ptr; wchar_t buf[8]; } storage; unsigned length, capacity; wstring(); ~wstring(); wstring& append(const wstring&); void resize(unsigned); const wchar_t* c_str() const { const wchar_t* p=storage.ptr; if(capacity<8) p=storage.buf; return p; } }; }
-namespace ECBase { class ECString { public: std::wstring text; ECString* Assign(const wchar_t*); void Set(BSTR value, UINT length) { if(length) Assign(value); else text.resize(0); } static void __cdecl Format(void*, unsigned short*, ...); static void __cdecl Format(void*, const wchar_t*, ...); void* c_str() { return text.capacity >= 8 ? text.storage.ptr : text.storage.buf; } }; }
-namespace GraphicsStructures { struct NodeVec { unsigned f0, f4, f8; }; }
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include "GraphicsStructures/PHYBuilder.h"
+
+// Out-of-line vector / ECDynArray / PoolString instantiations called by PHYToXMLBuilder:
+// ECDynArray<void*>: ctor 0x0040D610, _Tidy 0x0046C760, push_back 0x0049D170, resize 0x005AE960
+// PoolString::resize: 0x004C3F90
+template<> ECBase::ECDynArray<void*>::ECDynArray(unsigned int);
+template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
+template<> inline ECBase::ECDynArray<void*>::~ECDynArray() {}
+template<> void std::vector<void*>::push_back(void* const&);
+template<> void std::vector<void*>::resize(std::vector<void*>::size_type);
+template<> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
 namespace GraphicsStructures {
 class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder {
 public:
@@ -145,7 +108,7 @@ public:
     __declspec(noinline) int PopNode();
     PHYToXMLBuilder();
     IXMLDOMDocument* obj4;  // +0x4 own, 6 files; also: IXMLDOMDocument* obj4 (own, 1 files), PHYObj* obj4 (own, 1 files)
-    std::vector<void*> nodes8;  // +0x8 own, 16 files [width from tsv]; also: std::vector<void*> nodes8 (own, 15 files), std::vector<unsigned int> nodes8 (own, 2 files), std::vector<IXMLDOMElement*> nodes8 (own, 1 files)
+    ECBase::ECDynArray<void*> nodes8;  // +0x8 own, 16 files [width from tsv]
     int unk18;  // +0x18 own, 10 files; also: ? unk18 (own, 2 files)
     int unk1C;  // +0x1C own, 5 files; also: ? unk1C (own, 2 files)
     ECBase::ECString str20;  // +0x20 own, 4 files [width from tsv]; also: std::wstring str20 (own, 2 files), ? str20 (own, 2 files)

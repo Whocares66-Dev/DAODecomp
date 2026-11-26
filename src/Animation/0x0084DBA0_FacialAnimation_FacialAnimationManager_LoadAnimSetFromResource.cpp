@@ -14,6 +14,10 @@ public:
     virtual void vf04();
     virtual void vf08(int flags);
 };
+class FxActor {
+public:
+    void MountAnimSet(FxAnimSet* set, int flag);
+};
 char FxLoadFromMemory(FxAnimSet* set, void* data, int size, int zero, float tolerance);
 }
 }
@@ -74,7 +78,7 @@ namespace FacialAnimation {
 class FacialAnimationManager {
 public:
     char pad0[8];
-    StringMap<unsigned int> unk8;
+    StringMap<unsigned int, ECBase::ECString> unk8;
     char pad50[0x10];
     ECBase::ECList unk60;
     bool LoadAnimSetFromResource(void* name, Resources* res);

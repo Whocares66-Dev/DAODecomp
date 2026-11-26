@@ -1,19 +1,17 @@
 #include "../../include/Renderer/SQProgramBuilderXML2.h"
-#include <stddef.h>
+#include "ECStack.h"
+#include "Stub.h"
+#include "XMLParser2/ExpatApi.h"
+#include "XMLParser2/IXMLParser.h"
+#include "XMLParser2/XMLBuilderBase.h"
+// Renderer/SubmissionQueueProgram.h still carries a legacy SQProgramBuilderXML2
+// stand-in at line 103; isolate only that duplicate until SubmissionQueueProgram.h is cleaned.
+#define SQProgramBuilderXML2 _SubmissionQueueProgram_SQProgramBuilderXML2_Dup
+#include "Renderer/SubmissionQueueProgram.h"
+#undef SQProgramBuilderXML2
+
 extern ECBase::ECString g_emptyString;
 struct StateKey { StateKey(); int words[3]; };
-template<class T> struct ECStack { T* Top(const void*); };
-namespace Renderer { class ECList { public: template<class T> int ListPopBack(); }; }
-class ParserSource { public: virtual void vf00(); virtual void vf04(); virtual void* CreateParser(); };
-extern "C" {
-int XML_ParserReset(void*, void*);
-void XML_SetUserData(void*, void*);
-void XML_SetElementHandler(void*, void*, void*);
-void XML_SetCharacterDataHandler(void*, void*);
-}
-namespace XMLParser2 { namespace XMLBuilderBase {
-void StartElementCallback(); void EndElementCallback(); void CharacterDataCallback();
-} }
 struct NameStorage { unsigned words[sizeof(ECBase::ECString)/sizeof(unsigned)]; };
 __forceinline void* operator new(size_t, NameStorage& storage) { return storage.words; }
 namespace {
@@ -30,10 +28,9 @@ public:
 __forceinline void SetName(Renderer::SubmissionGroup* group, const ECBase::ECString& name) { reinterpret_cast<ECBase::ECString&>(group->name) = name; }
 namespace Graphics { unsigned __int64 ParseMaterialCategory(unsigned short*); }
 namespace Renderer {
-void* CreateAffinityDirective(int, const void*);
 int __cdecl ParseFBEffectEvent(void*);
 }
-typedef char BuilderSize[sizeof(Renderer::SQProgramBuilderXML2) == 0x44 ? 1 : -1];
+
 // From src/Rendering/0x004724B0_Renderer_SQProgramBuilderXML2_SplitInstructions.cpp
 // FUNCTION: 0x004724B0
 int __stdcall Renderer::SQProgramBuilderXML2::SplitInstructions(wchar_t* text)
@@ -135,16 +132,16 @@ void Renderer::SQProgramBuilderXML2::SelectStage(unsigned short* name)
         if (name != 0) {
             SubmissionStage* found = reinterpret_cast<SubmissionStage*>(group->FindClass((const wchar_t*)name));
             if (found == 0) {
-                SubmissionStage* added = reinterpret_cast<SubmissionStage*>(group->AddClass());
+                SubmissionStage* added = group->AddClass();
                 stage = added;
-                ((ECBase::ECString*)((char*)added + 0x50))->Assign((const wchar_t*)name);
+                reinterpret_cast<ECBase::ECString*>(&added->name50)->Assign((const wchar_t*)name);
                 return;
             }
             stage = found;
         } else {
             if (stage != 0)
                 return;
-            stage = reinterpret_cast<SubmissionStage*>(group->AddClass());
+            stage = group->AddClass();
         }
     }
 }
@@ -153,7 +150,7 @@ void Renderer::SQProgramBuilderXML2::SelectStage(unsigned short* name)
 // FUNCTION: 0x00472850
 void Renderer::SQProgramBuilderXML2::ParseForceDraw()
 {
-    stage->SetForceDraw(true);
+    reinterpret_cast<SubmissionClass*>(stage)->SetForceDraw(true);
     text = g_emptyString;
 }
 
@@ -165,11 +162,11 @@ void Renderer::SQProgramBuilderXML2::ParseKeepDepth()
     if (token != 0) {
         SelectStage(0);
         if (_wcsicmp(token, L"copy") == 0) {
-            stage->SetKeepCopy(true);
+            reinterpret_cast<SubmissionClass*>(stage)->SetKeepCopy(true);
             return;
         }
         if (_wcsicmp(token, L"original") == 0) {
-            stage->SetKeepCopy(false);
+            reinterpret_cast<SubmissionClass*>(stage)->SetKeepCopy(false);
         }
     }
 }
@@ -179,7 +176,7 @@ void Renderer::SQProgramBuilderXML2::ParseKeepDepth()
 int Renderer::SQProgramBuilderXML2::GetCurrentState()
 {
     StateKey key;
-    int* p = reinterpret_cast<ECStack<int>*>(&items)->Top(&key);
+    int* p = reinterpret_cast<ECStack<int>*>(&items)->Top(reinterpret_cast<ECStack<int>::Cursor*>(&key));
     return *p;
 }
 
@@ -192,7 +189,7 @@ void Renderer::SQProgramBuilderXML2::ReadProgramId(wchar_t** attrs)
         switch (state) {
         case 1:
             if (_wcsicmp(attrs[0], L"id") == 0) {
-                reinterpret_cast<ECBase::ECString&>(program->name) = ECBase::ECString(attrs[1]);
+                program->name = ECBase::ECString(attrs[1]);
             }
             break;
         }
@@ -210,7 +207,7 @@ Renderer::SQProgramBuilderXML2::~SQProgramBuilderXML2()
 int Renderer::SQProgramBuilderXML2::PopState()
 {
     if (reinterpret_cast<const unsigned*>(&items)[2] != 0)
-        return reinterpret_cast<ECList*>(&items)->ListPopBack<int>();
+        return items.PopBack();
     return 3;
 }
 
@@ -231,7 +228,7 @@ void Renderer::SQProgramBuilderXML2::EndElement(unsigned short* name)
 // From src/Rendering/0x00472AF0_Renderer_SQProgramBuilderXML2_SQProgramBuilderXML2.cpp
 // FUNCTION: 0x00472AF0
 Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2(void* parser, void* program)
-    : xmlParser(((ParserSource*)parser)->CreateParser()), program((SubmissionQueueProgram*)program), items(0), text()
+    : xmlParser((void*)((XMLParser2::IXMLParser*)parser)->GetExpatParser()), program((SubmissionQueueProgram*)program), items(0), text()
 {
     XML_ParserReset(xmlParser, 0);
     XML_SetUserData(xmlParser, this);
@@ -274,7 +271,7 @@ void Renderer::SQProgramBuilderXML2::StartElement(unsigned short* name, unsigned
         }
         name = (unsigned short*)2;
         items.push_back((const int&)name);
-        group = reinterpret_cast<SubmissionGroup*>(program->AddGroup());
+        group = program->AddGroup();
         unsigned short** attributes = attrs;
         _ReadWriteBarrier();
         if (attributes[0] && _wcsicmp((const wchar_t*)attributes[0], L"id") == 0) {
@@ -290,7 +287,7 @@ void Renderer::SQProgramBuilderXML2::StartElement(unsigned short* name, unsigned
         }
         name = (unsigned short*)2;
         items.push_back((const int&)name);
-        group = reinterpret_cast<SubmissionGroup*>(program->AddGroup());
+        group = program->AddGroup();
         unsigned short** attributes = attrs;
         _ReadWriteBarrier();
         if (attributes[0] && _wcsicmp((const wchar_t*)attributes[0], L"id") == 0) {
@@ -304,30 +301,30 @@ void Renderer::SQProgramBuilderXML2::StartElement(unsigned short* name, unsigned
 // FUNCTION: 0x00472E00
 void* Renderer::SQProgramBuilderXML2::MakeAffinityDirective(int kind, unsigned short* text)
 {
- int type = kind;
- void* result = 0;
- switch (kind) {
- case 1: {
-  unsigned __int64 cat = Graphics::ParseMaterialCategory(text);
-  if (!cat) { text = (unsigned short*)3; items.push_back((const int&)text); field40 = 4; return 0; } else { result = CreateAffinityDirective(type, &cat); }
-  break;
- }
- case 3: case 4: return CreateAffinityDirective(kind, text);
- case 2: {
-  int flag = ((int (__thiscall*)(SQProgramBuilderXML2*, unsigned short*))&ParseNodeFlagName)(this, text);
-  if (!flag) { text = (unsigned short*)3; items.push_back((const int&)text); field40 = 4; return 0; } else { result = CreateAffinityDirective(type, &flag); }
-  break; }
- case 7:
-  text = (unsigned short*)_wtoi((wchar_t*)text);
-  return CreateAffinityDirective(type, &text);
- case 8:
-  text = (unsigned short*)_wtoi((wchar_t*)text);
-  return CreateAffinityDirective(type, &text);
- case 9:
-  *(bool*)&text = _wcsicmp((wchar_t*)text, L"true") == 0;
-  result = CreateAffinityDirective(type, &text);
- }
- return result;
+    int type = kind;
+    void* result = 0;
+    switch (kind) {
+    case 1: {
+        unsigned __int64 cat = Graphics::ParseMaterialCategory(text);
+        if (!cat) { text = (unsigned short*)3; items.push_back((const int&)text); field40 = 4; return 0; } else { result = CreateAffinityDirective(type, &cat); }
+        break;
+    }
+    case 3: case 4: return CreateAffinityDirective(kind, text);
+    case 2: {
+        int flag = ((int (__thiscall*)(SQProgramBuilderXML2*, unsigned short*))&ParseNodeFlagName)(this, text);
+        if (!flag) { text = (unsigned short*)3; items.push_back((const int&)text); field40 = 4; return 0; } else { result = CreateAffinityDirective(type, &flag); }
+        break; }
+    case 7:
+        text = (unsigned short*)_wtoi((wchar_t*)text);
+        return CreateAffinityDirective(type, &text);
+    case 8:
+        text = (unsigned short*)_wtoi((wchar_t*)text);
+        return CreateAffinityDirective(type, &text);
+    case 9:
+        *(bool*)&text = _wcsicmp((wchar_t*)text, L"true") == 0;
+        result = CreateAffinityDirective(type, &text);
+    }
+    return result;
 }
 
 // From src/Rendering/0x00472F60_Renderer_SQProgramBuilderXML2_ParseForce.cpp
@@ -379,18 +376,18 @@ void Renderer::SQProgramBuilderXML2::ParseForce(unsigned short* text)
             string1 = (unsigned short*)wcstok(0, L" \t");
         } while (string1 != 0);
     }
-        if (op == 0) {
-            _ReadWriteBarrier();
-            text = (unsigned short*)3;
-            items.push_back((const int&)text);
-            field40 = 4;
-            return;
-        }
-        if (state == 2) {
-            SelectStage(0);
-            stage->AddOperation(op);
-            return;
-        }
+    if (op == 0) {
+        _ReadWriteBarrier();
+        text = (unsigned short*)3;
+        items.push_back((const int&)text);
+        field40 = 4;
+        return;
+    }
+    if (state == 2) {
+        SelectStage(0);
+        stage->AddOperation((unsigned int)op);
+        return;
+    }
     text = (unsigned short*)3;
     items.push_back((const int&)text);
     field40 = 4;
@@ -416,7 +413,7 @@ void Renderer::SQProgramBuilderXML2::ParseEffect(unsigned short* text)
             ISubmissionOperation* op = ((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(6, string, string + idx + 1);
             if (op != 0) {
                 SelectStage(0);
-                stage->AddOperation(op);
+                stage->AddOperation((unsigned int)op);
                 return;
             }
         }
@@ -455,7 +452,7 @@ void Renderer::SQProgramBuilderXML2::ParseRequires(unsigned short* text)
     }
     if (cond) {
         SelectStage(0);
-        stage->SetCondition(cond);
+        reinterpret_cast<SubmissionClass*>(stage)->SetCondition(cond);
         return;
     }
 fallback:
@@ -495,7 +492,7 @@ void Renderer::SQProgramBuilderXML2::ParseTrigger(unsigned short* text)
     }
     ISubmissionOperation* op = ((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(5, (void*)pv, (void*)b);
     SelectStage(0);
-    stage->AddOperation(op);
+    stage->AddOperation((unsigned int)op);
 }
 
 // From src/Rendering/0x00473420_Renderer_SQProgramBuilderXML2_ParseSort.cpp
@@ -553,7 +550,7 @@ void Renderer::SQProgramBuilderXML2::ParseSort(unsigned short* text)
         field40 = 4;
     } else {
         SelectStage(0);
-        stage->AddOperation(op);
+        stage->AddOperation((unsigned int)op);
     }
 }
 
@@ -591,7 +588,7 @@ void Renderer::SQProgramBuilderXML2::ParseRender()
             case 2:
                 SelectStage(0);
                 mode = ((int (__thiscall*)(SQProgramBuilderXML2*, unsigned short*))&ParseRenderMode)(this, (unsigned short*)tok);
-                stage->SetDword_0x70(mode);
+                reinterpret_cast<Stub*>(stage)->SetDword_0x70(mode);
                 switch (mode) {
                 case 2: state = 3; break;
                 default: state = 4; break;
@@ -599,7 +596,7 @@ void Renderer::SQProgramBuilderXML2::ParseRender()
                 break;
             case 3:
                 switch (mode) {
-                case 2: stage->field78 = _wtoi(tok); break;
+                case 2: stage->unk78 = _wtoi(tok); break;
                 }
                 state = 4;
                 break;
@@ -627,7 +624,7 @@ void Renderer::SQProgramBuilderXML2::ParseSpeedTree()
     if (token != 0) {
         if (_wcsicmp(token, L"renderAllFadedTrees") == 0) {
             ISubmissionOperation* op = ((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(0xc);
-            stage->AddOperation(op);
+            stage->AddOperation((unsigned int)op);
         }
     } else {
         int s = 3;
@@ -638,35 +635,47 @@ void Renderer::SQProgramBuilderXML2::ParseSpeedTree()
 
 // From src/Rendering/0x00473730_Renderer_SQProgramBuilderXML2_ParseShadows.cpp
 // FUNCTION: 0x00473730
-void Renderer::SQProgramBuilderXML2::ParseShadows() {
- int v;
- wchar_t* tok = wcstok(0,L" \t");
- if (tok) {
-  if (!_wcsicmp(tok,L"partitiongroup")) {
-   tok = wcstok(0,L" \t");
-   if (tok) {
-    ISubmissionOperation* op = ((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(7,(void*)_wtoi(tok));
-    ISubmissionOperation* op2 = ((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(8);
-    SelectStage(0); stage->AddOperation(op); stage->AddOperation(op2); return;
-   }
-   v=3; items.push_back(v); field40=3; return;
-  }
-  if (!_wcsicmp(tok,L"blurpartition")) {
-   tok=wcstok(0,L" \t"); int val=0; if(tok) val=_wtoi(tok);
-   ISubmissionOperation* op=((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(9,(void*)val);
-   SelectStage(0); stage->AddOperation(op); return;
-  }
-  if (!_wcsicmp(tok,L"bindbackbuffer")) {
-   ISubmissionOperation* op=((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(10);
-   SelectStage(0); stage->AddOperation(op); return;
-  }
-  if (!_wcsicmp(tok,L"resetinvisiblecasters")) {
-   ISubmissionOperation* op=((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(11);
-   SelectStage(0); stage->AddOperation(op); return;
-  }
-  v=3; items.push_back(v); field40=3; return;
- }
- v=3; items.push_back(v); field40=4;
+void Renderer::SQProgramBuilderXML2::ParseShadows()
+{
+    int v;
+    wchar_t* tok = wcstok(0, L" \t");
+    if (tok) {
+        if (!_wcsicmp(tok, L"partitiongroup")) {
+            tok = wcstok(0, L" \t");
+            if (tok) {
+                ISubmissionOperation* op = ((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(7, (void*)_wtoi(tok));
+                ISubmissionOperation* op2 = ((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(8);
+                SelectStage(0);
+                stage->AddOperation((unsigned int)op);
+                stage->AddOperation((unsigned int)op2);
+                return;
+            }
+            v = 3; items.push_back(v); field40 = 3; return;
+        }
+        if (!_wcsicmp(tok, L"blurpartition")) {
+            tok = wcstok(0, L" \t");
+            int val = 0;
+            if (tok) val = _wtoi(tok);
+            ISubmissionOperation* op = ((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(9, (void*)val);
+            SelectStage(0);
+            stage->AddOperation((unsigned int)op);
+            return;
+        }
+        if (!_wcsicmp(tok, L"bindbackbuffer")) {
+            ISubmissionOperation* op = ((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(10);
+            SelectStage(0);
+            stage->AddOperation((unsigned int)op);
+            return;
+        }
+        if (!_wcsicmp(tok, L"resetinvisiblecasters")) {
+            ISubmissionOperation* op = ((ISubmissionOperation* (__cdecl*)(int, ...))&ISubmissionOperation::Create)(11);
+            SelectStage(0);
+            stage->AddOperation((unsigned int)op);
+            return;
+        }
+        v = 3; items.push_back(v); field40 = 3; return;
+    }
+    v = 3; items.push_back(v); field40 = 4;
 }
 
 // From src/Rendering/0x004738D0_Renderer_SQProgramBuilderXML2_ParseAffinityKind.cpp
@@ -893,26 +902,26 @@ void Renderer::SQProgramBuilderXML2::ParseInstruction(unsigned short* text)
                 return;
             }
             if (this->text.size() != 0) {
-            if (_wcsicmp(this->text.c_str(), L"include") == 0) {
-                ParseInclude((int)string1);
-                return;
-            }
-            if (_wcsicmp(this->text.c_str(), L"exclude") == 0) {
-                ParseExclude((int)string1);
-                return;
-            }
-            if (_wcsicmp(this->text.c_str(), L"except") == 0) {
-                ParseExclude((int)string1);
-                return;
-            }
-            if (_wcsicmp(this->text.c_str(), L"effect") == 0) {
-                ParseEffect((unsigned short*)string1);
-                return;
-            }
-            if (_wcsicmp(this->text.c_str(), L"requires") == 0) {
-                ParseRequires((unsigned short*)string1);
-                return;
-            }
+                if (_wcsicmp(this->text.c_str(), L"include") == 0) {
+                    ParseInclude((int)string1);
+                    return;
+                }
+                if (_wcsicmp(this->text.c_str(), L"exclude") == 0) {
+                    ParseExclude((int)string1);
+                    return;
+                }
+                if (_wcsicmp(this->text.c_str(), L"except") == 0) {
+                    ParseExclude((int)string1);
+                    return;
+                }
+                if (_wcsicmp(this->text.c_str(), L"effect") == 0) {
+                    ParseEffect((unsigned short*)string1);
+                    return;
+                }
+                if (_wcsicmp(this->text.c_str(), L"requires") == 0) {
+                    ParseRequires((unsigned short*)string1);
+                    return;
+                }
             } else {
                 text = (unsigned short*)3;
                 items.push_back(*(int*)&text);

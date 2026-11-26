@@ -1,49 +1,31 @@
-#include "../../include/ECResMan/TaskPool.h"
-// Isolate the dependency name already declared by the consolidated TaskPool header.
-#define Mutex ScopedLockMutex
-#define _interlockedbittestandset taskpool_windows_bittestandset
-#define _interlockedbittestandreset taskpool_windows_bittestandreset
+#include "ECResMan/TaskPool.h"
 #include "Multithreading/ScopedLock.h"
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-#undef Mutex
 
-class TaskObj {
-public:
-    virtual void Free(int flags);
-};
+template<> ECBase::ECDynArray<void*>::ECDynArray(unsigned int);
+template<> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
+template<> inline ECBase::ECDynArray<void*>::~ECDynArray() {}
+template<> inline ECBase::ECDynArray<unsigned int>::~ECDynArray() {}
+template<> unsigned int& ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
+template<> void std::vector<void*>::_Tidy() throw();
+template<> void std::vector<unsigned int>::_Tidy() throw();
+template<> std::vector<void*>::size_type std::vector<void*>::size() const;
+template<> void std::vector<void*>::push_back(void* const&);
+template<> void std::vector<unsigned int>::resize(size_type);
 
-struct Core {
-    template<class T> int VectorIndexOf(T* value);
-};
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    T* first; T* last; T* end;
-    static T s_default;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    T* At(unsigned i) { if (i < size()) return &(*this)[i]; return &s_default; }
-};
-}
-namespace ECMemory {
-}
-
-
-namespace Multithreading {
-class Task { public: Task(int); };
+static __forceinline unsigned int* InlineAt(ECBase::ECDynArray<unsigned int>& arr, unsigned int n)
+{
+    if (n < arr.InlineSize()) {
+        return &arr.CheckedAt(n);
+    }
+    return &ECBase::ECDynArray<unsigned int>::s_default;
 }
 
 namespace ECResMan {
 struct Slot {
     ReadRequestTask* volatile p;
 };
-}
 
-namespace ECResMan {
 struct TaskGuard {
     ReadRequestTask* q;
     TaskGuard(ReadRequestTask* x) { *(ReadRequestTask* volatile*)&q = x; }
@@ -57,17 +39,17 @@ void ECResMan::TaskPool::Release(unsigned int* taskRef)
 {
     Multithreading::ScopedLock lock(&mutex24, false);
     lock.Lock(-1);
-    unsigned int idx = (unsigned int)((Core*)&unk10)->VectorIndexOf<unsigned int>(taskRef);
+    unsigned int idx = (unsigned int)unk10.IndexOf(*taskRef);
     if (idx == 0xffffffff) {
         return;
     }
     if (idx >= unk20) {
         return;
     }
-    ((TaskObj*)*taskRef)->Free(0);
+    ((ReadRequestTask*)*taskRef)->~ReadRequestTask();
     unk20 = unk20 - 1;
-    *(unsigned int*)unk10.At(idx) = *(unsigned int*)unk10.At(unk20);
-    *(unsigned int*)unk10.At(unk20) = *taskRef;
+    *InlineAt(unk10, idx) = *InlineAt(unk10, unk20);
+    *InlineAt(unk10, unk20) = *taskRef;
     *taskRef = 0;
 }
 
@@ -80,10 +62,10 @@ void TaskPool::ReleaseAll()
     if (unk20 > 0) {
         do {
             unsigned int* ref;
-            if (i < unk10.size()) {
-                ref = unk10.first + i;
+            if (i < unk10.InlineSize()) {
+                ref = unk10.RawFirst() + i;
             } else {
-                ref = &std::vector<unsigned int>::s_default;
+                ref = &ECBase::ECDynArray<unsigned int>::s_default;
             }
             Release(ref);
             ++i;
@@ -102,7 +84,7 @@ ECResMan::TaskPool::~TaskPool()
     unsigned i = 0;
     if (unk00.size() > 0) {
         do {
-            ::operator delete(*((ECBase::ECDynArray<void*>*)&unk00.first)->At(i));
+            ::operator delete(unk00[i]);
             ++i;
         } while (i < unk00.size());
     }
@@ -122,17 +104,17 @@ bool ECResMan::TaskPool::Grow(unsigned int count)
     }
     reinterpret_cast<void*&>(count) = (void*)block;
     unk00.push_back(reinterpret_cast<void*&>(count));
-    std::vector<unsigned int>& list = unk10;
-    unsigned int idx = list.size();
+    ECBase::ECDynArray<unsigned int>& list = unk10;
+    unsigned int idx = list.InlineSize();
     list.resize(idx + n);
     if (n > 0) {
         count = idx * 4;
         do {
             unsigned int* slot;
-            if (list.first == 0 || idx >= list.size()) {
-                slot = &std::vector<unsigned int>::s_default;
+            if (list.RawFirst() == 0 || idx >= list.InlineSize()) {
+                slot = &ECBase::ECDynArray<unsigned int>::s_default;
             } else {
-                slot = list.first;
+                slot = list.RawFirst();
                 _ReadWriteBarrier();
                 (char*&)slot += count;
             }
@@ -154,11 +136,11 @@ void* ECResMan::TaskPool::Acquire()
     void* result = 0;
     Multithreading::ScopedLock lock(&mutex24, false);
     if (lock.Lock(-1)) {
-        unsigned int count = unk10.size();
+        unsigned int count = unk10.InlineSize();
         unsigned int idx = unk20;
         if (idx < count) {
             unk20 = idx + 1;
-            result = (void*)*unk10.At(idx);
+            result = (void*)*InlineAt(unk10, idx);
         } else {
             if (count <= 1) {
                 count = 1;

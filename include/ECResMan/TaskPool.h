@@ -1,43 +1,31 @@
 #pragma once
-#include "dao_vc8_intrin.h"
-#include <xutility>
-namespace Multithreading {
-class Mutex { public: Mutex(bool recursive = false, int unused = 0); ~Mutex(); int pad[8]; };
-}
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    __forceinline unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T& operator[](unsigned int n) { if (!(n < size())) _invalid_parameter_noinfo(); return first[n]; }
-    T* At(unsigned int n) { if (n < size()) return &(*this)[n]; return &s_default; }
-    void push_back(const T& value);
-    void resize(unsigned int newSize);
-    int pad0;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-};
-template<> unsigned int vector<void*>::size() const;
-}
+
+#include <stddef.h>
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/Mutex.h"
+#include "ECResMan/ReadRequestTask.h"
+
 namespace ECResMan {
-class ReadRequestTask { public: ReadRequestTask(); };
 class TaskPool {
 public:
-    void Release(unsigned int* taskRef);
-    void ReleaseAll();
-    ~TaskPool();
-    TaskPool(unsigned int initialCount);
-    bool Grow(unsigned int count);
-    void* Acquire();
-    ReadRequestTask* NewReadRequestTask();
-    std::vector<void*> unk00;
-    std::vector<unsigned int> unk10;
-    unsigned int unk20;
-    Multithreading::Mutex mutex24;
+    void Release(unsigned int* taskRef);      // 0x004E9CB0
+    void ReleaseAll();                        // 0x004E9DD0
+    ~TaskPool();                              // 0x004E9FD0
+    TaskPool(unsigned int initialCount);      // 0x004EA220
+    bool Grow(unsigned int count);            // 0x004EA080
+    void* Acquire();                          // 0x004EA130
+    ReadRequestTask* NewReadRequestTask();    // 0x004EA2B0
+
+    ECBase::ECDynArray<void*> unk00;          // +0x00
+    ECBase::ECDynArray<unsigned int> unk10;   // +0x10
+    unsigned int unk20;                       // +0x20
+    Multithreading::Mutex mutex24;            // +0x24
 };
+
+typedef char TaskPool_unk00_at_0x00[offsetof(TaskPool, unk00) == 0x00 ? 1 : -1];
+typedef char TaskPool_unk10_at_0x10[offsetof(TaskPool, unk10) == 0x10 ? 1 : -1];
+typedef char TaskPool_unk20_at_0x20[offsetof(TaskPool, unk20) == 0x20 ? 1 : -1];
+typedef char TaskPool_mutex24_at_0x24[offsetof(TaskPool, mutex24) == 0x24 ? 1 : -1];
+typedef char TaskPool_size_must_be_0x44[sizeof(TaskPool) == 0x44 ? 1 : -1];
 }
 

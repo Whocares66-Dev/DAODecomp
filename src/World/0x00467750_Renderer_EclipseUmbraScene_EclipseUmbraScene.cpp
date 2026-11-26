@@ -1,9 +1,6 @@
 #include <windows.h>
 #include <new>
-// The commander header carries a camera-only view of the scene.
-#define EclipseUmbraScene EclipseUmbraSceneCameraView
 #include "Renderer/EclipseUmbraCommander.h"
-#undef EclipseUmbraScene
 
 namespace Umbra {
 class ReferenceCount {
@@ -28,10 +25,6 @@ public:
     static SphereModel* create(void* center, float radius);
 };
 }
-
-template<class T>
-inline std::vector<T>::~vector() { _Tidy(); }
-
 
 namespace Math {
 namespace Matrix4x4f {
@@ -84,8 +77,8 @@ public:
     unsigned char unk4C;
     unsigned char unk4D;
     char pad4E[2];
-    std::vector<void*> unk50;
-    std::vector<void*> unk60;
+    ECBase::ECDynArray<unsigned int> unk50;
+    ECBase::ECDynArray<unsigned int> unk60;
     int unk70;
     static unsigned __int64 s_nonOpaquePassMask;
 };

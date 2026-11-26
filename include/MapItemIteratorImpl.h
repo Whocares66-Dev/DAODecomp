@@ -1,60 +1,28 @@
 #pragma once
-#include <xutility>
-class CCItem;
-struct MapItemNode { char pad0[0x10]; int value; };
-struct MapItemTreeOwner { char pad0[4]; MapItemNode* head; };
-struct MapItemHeader { int* first; };
-struct MapItemMap { char pad0[4]; MapItemHeader* head; };
-struct KV { int first; int second; };
-struct TNode { void* left; void* parent; void* right; KV val; };
-struct TTree { int unk0; TNode* head; };
-struct Elem;
-namespace std {
-template<class K, class V> struct map {
-    struct _Node { _Node* _Left; };
-    struct iterator {
-        const map* _Mycont; _Node* _Ptr;
-        iterator() : _Mycont(0), _Ptr(0) {}
-        iterator(_Node* p, const map* c) : _Mycont(c), _Ptr(p) {}
-    };
-    int unk0; _Node* _Myhead; unsigned int _Mysize;
-    iterator begin() { return iterator(_Myhead->_Left, this); }
-    bool empty() const { return _Mysize == 0; }
-};
-template<class T> struct _Tree { struct const_iterator {
-    MapItemTreeOwner* owner; MapItemNode* node; unsigned char valid;
-    void _Inc();
-}; };
-template<class K> struct _Tree_const_iterator { void _Dec(); };
-}
-struct TreeIter {
-    MapItemTreeOwner* owner; MapItemNode* node;
-    TreeIter() : owner(0), node(0) {}
-    TreeIter& operator=(std::map<unsigned int, CCItem*>::iterator x) { owner = (MapItemTreeOwner*)x._Mycont; node = (MapItemNode*)x._Ptr; return *this; }
-    int* Ptr() {
-        if (owner == 0) _invalid_parameter_noinfo();
-        if (node == owner->head) _invalid_parameter_noinfo();
-        return &node->value;
-    }
-    __forceinline KV* arrow() const {
-        if (owner == 0) _invalid_parameter_noinfo();
-        if (node == owner->head) _invalid_parameter_noinfo();
-        return &((TNode*)node)->val;
-    }
-};
+#include <stddef.h>
+#include <map>
+#include <utility>
 #include "ItemIteratorImpl.h"
+
+class CCItem;
+
 class MapItemIteratorImpl : public ItemIteratorImpl {
 public:
-    MapItemIteratorImpl(void* map);
-    virtual ~MapItemIteratorImpl();
-    virtual void Next();
-    virtual void Previous();
-    virtual int IsValid();
-    virtual CCItem* Current();
-    virtual int CurrentId();
-    int Key();
-    std::map<unsigned int, CCItem*>* map;
-    TreeIter it;
-    union { unsigned char valid; volatile bool validVolatile; };
-};
+    typedef std::map<unsigned int, CCItem*> ItemMap;
+    typedef std::pair<ItemMap::iterator, bool> Cursor;
 
+    MapItemIteratorImpl(void* map);     // 0x007642F0
+    virtual ~MapItemIteratorImpl();     // 0x007F4E50
+    virtual void Next();                // 0x00764330
+    virtual void Previous();            // 0x00764370
+    virtual int IsValid();              // 0x004FE920
+    virtual CCItem* Current();          // 0x007643B0
+    virtual int CurrentId();            // 0x007643F0
+    int Key();                          // 0x00764440
+
+    ItemMap* map;                       // +0x04
+    Cursor cursor;                      // +0x08 (iterator +0x08, valid +0x10)
+};
+typedef char MapItemIteratorImpl_off_map[offsetof(MapItemIteratorImpl, map) == 0x04 ? 1 : -1];
+typedef char MapItemIteratorImpl_off_cursor[offsetof(MapItemIteratorImpl, cursor) == 0x08 ? 1 : -1];
+typedef char MapItemIteratorImpl_size[sizeof(MapItemIteratorImpl) == 0x14 ? 1 : -1];

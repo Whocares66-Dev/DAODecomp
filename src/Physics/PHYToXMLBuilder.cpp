@@ -1,4 +1,17 @@
 #include "../../include/GraphicsStructures/PHYToXMLBuilder.h"
+#ifndef WIN32
+#define WIN32
+#endif
+#include <NxConvexMesh.h>
+#include <NxTriangleMesh.h>
+#include <cloth/NxClothMesh.h>
+#include <NxConvexMeshDesc.h>
+#include <NxTriangleMeshDesc.h>
+#include <cloth/NxClothMeshDesc.h>
+
+namespace GraphicsStructures {
+struct NodeVec { unsigned f0, f4, f8; };
+}
 
 
 
@@ -96,11 +109,14 @@ void GraphicsStructures::PHYToXMLBuilder::GetXml(ECBase::ECString* outWString)
     BSTR local;
     int hr = document->get_xml(&local);
     if (hr >= 0) {
-        outWString->Set(local, SysStringLen(local));
+        if (SysStringLen(local))
+            outWString->Assign(local);
+        else
+            outWString->resize(0);
         SysFreeString(local);
         return;
     }
-    outWString->text.resize(0);
+    outWString->resize(0);
 }
 
 // From src/Physics/0x005ACF80_GraphicsStructures_PHYToXMLBuilder_PHYToXMLBuilder.cpp
@@ -136,7 +152,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetCollisionObjectType(int type)
 void GraphicsStructures::PHYToXMLBuilder::SetShapeName(void* target)
 {
     static void* s_Name;
-    SetAttribute(nodes8.back(), s_Name, target);
+    SetAttribute(*nodes8.rbegin(), s_Name, target);
 }
 
 // From src/Physics/0x005AD170_GraphicsStructures_PHYToXMLBuilder_SetShapeType.cpp
@@ -201,7 +217,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeFadeable(bool fadeable)
 {
     static void* s_Fadeable;
     const wchar_t* str = fadeable ? L"true" : L"false";
-    SetAttribute(nodes8.back(), s_Fadeable, (void*)str);
+    SetAttribute(*nodes8.rbegin(), s_Fadeable, (void*)str);
 }
 
 // From src/Physics/0x005AD300_GraphicsStructures_PHYToXMLBuilder_SetShapeRadius.cpp
@@ -211,13 +227,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeRadius(float radius)
     static const wchar_t* s_Radius = L"Radius";
     ECBase::ECString* s = &str20;
     ECBase::ECString::Format(s, (unsigned short*)L"%f", (double)radius);
-    void* value;
-    if (s->text.capacity >= 8) {
-        value = s->text.storage.ptr;
-    } else {
-        value = &s->text.storage.ptr;
-    }
-    SetAttribute(nodes8.back(), (void*)s_Radius, value);
+    SetAttribute(*nodes8.rbegin(), (void*)s_Radius, (void*)s->c_str());
 }
 
 // From src/Physics/0x005AD390_GraphicsStructures_PHYToXMLBuilder_SetShapeHeight.cpp
@@ -227,7 +237,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeHeight(float height)
     wchar_t buf[256];
     static const wchar_t* s_Height = L"Height";
     swprintf(buf, L"%f", (double)height);
-    SetAttribute(nodes8.back(), (void*)s_Height, buf);
+    SetAttribute(*nodes8.rbegin(), (void*)s_Height, buf);
 }
 
 // From src/Physics/0x005AD430_GraphicsStructures_PHYToXMLBuilder_SetShapeBoxDimensions.cpp
@@ -251,8 +261,8 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapePose(void* param_1, void* para
 {
     static void* s_Position;
     static void* s_Rotation;
-    SetAttribute(nodes8.back(), s_Position, FormatVec4(param_1));
-    SetAttribute(nodes8.back(), s_Rotation, FormatVec4(param_2));
+    SetAttribute(*nodes8.rbegin(), s_Position, FormatVec4(param_1));
+    SetAttribute(*nodes8.rbegin(), s_Rotation, FormatVec4(param_2));
 }
 
 // From src/Physics/0x005AD630_GraphicsStructures_PHYToXMLBuilder_SetShapeCollisionMask.cpp
@@ -428,15 +438,15 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(void* cookedStream)
     }
     delete (CookedStream*)cookedStream;
     ECBase::ECString tmp;
-    std::wstring text;
+    ECBase::ECString text;
     for(unsigned i=0;i<nverts;++i) {
         __declspec(align(64)) NxVec3 v(((const float*)verts)[0],((const float*)verts)[1],((const float*)verts)[2]);
         verts+=vstride;
         ECBase::ECString::Format(&tmp,L"%f %f %f\n",(double)v.x,(double)v.y,(double)v.z);
-        text.append(tmp.text);
+        text.append(tmp);
     }
     IXMLDOMElement* element;
-    CreateElement(obj4,nodes8.back(),s_VertexData,(void**)&element);
+    CreateElement(obj4,*nodes8.rbegin(),s_VertexData,(void**)&element);
     wchar_t buf[512];
     swprintf(buf,L"%u",nverts);
     SetAttribute(element,s_length,buf);
@@ -451,7 +461,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(void* cookedStream)
             unsigned short c=((const unsigned short*)tris)[2];
             tris+=tstride;
             ECBase::ECString::Format(&tmp,L"%hu %hu %hu\n",a,b,c);
-            text.append(tmp.text);
+            text.append(tmp);
         }
     } else {
         for(unsigned i=0;i<ntris;++i) {
@@ -460,10 +470,10 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(void* cookedStream)
             unsigned c=((const unsigned*)tris)[2];
             tris+=tstride;
             ECBase::ECString::Format(&tmp,L"%u %u %u\n",a,b,c);
-            text.append(tmp.text);
+            text.append(tmp);
         }
     }
-    CreateElement(obj4,nodes8.back(),s_IndexData,(void**)&element);
+    CreateElement(obj4,*nodes8.rbegin(),s_IndexData,(void**)&element);
     value=SysAllocString(text.c_str());
     element->put_text(value);
     SysFreeString(value);
@@ -497,7 +507,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointType(int type)
 void GraphicsStructures::PHYToXMLBuilder::SetJointTarget(void* target)
 {
     static void* s_Target;
-    SetAttribute(nodes8.back(), s_Target, target);
+    SetAttribute(*nodes8.rbegin(), s_Target, target);
 }
 
 // From src/Physics/0x005ADF90_GraphicsStructures_PHYToXMLBuilder_SetJointLocalAnchors.cpp
@@ -506,9 +516,9 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointLocalAnchors(void* param_1, vo
 {
     static void* s_LocalAnchor1;
     static void* s_LocalAnchor2;
-    void*& e1 = nodes8.back();
+    void*& e1 = *nodes8.rbegin();
     SetAttribute(e1, s_LocalAnchor1, FormatVec3(param_1));
-    void*& e2 = nodes8.back();
+    void*& e2 = *nodes8.rbegin();
     SetAttribute(e2, s_LocalAnchor2, FormatVec3(param_2));
 }
 
@@ -535,8 +545,8 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointLocalNormals(void* param_1, vo
 {
     static void* s_LocalNormal1;
     static void* s_LocalNormal2;
-    SetAttribute(nodes8.back(), s_LocalNormal1, FormatVec3(param_1));
-    SetAttribute(nodes8.back(), s_LocalNormal2, FormatVec3(param_2));
+    SetAttribute(*nodes8.rbegin(), s_LocalNormal1, FormatVec3(param_1));
+    SetAttribute(*nodes8.rbegin(), s_LocalNormal2, FormatVec3(param_2));
 }
 
 // From src/Physics/0x005AE1A0_GraphicsStructures_PHYToXMLBuilder_SetJointCollisionEnabled.cpp
@@ -636,7 +646,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteLimits(float* a, float* b)
     ECBase::ECString::Format(str, (unsigned short*)L"%f %f %f %f %f %f",
         (double)a[0], (double)a[1], (double)a[2], (double)b[0], (double)b[1], (double)b[2]);
     void* volatile s;
-    if (str->text.capacity >= 8) s = str->text.storage.ptr; else s = &str->text.storage.ptr;
+    if (str->capacity() >= 8) s = *(void**)((char*)str + 4); else s = (char*)str + 4;
     unsigned last = ((NodeVec*)&nodes8)->f8;
     NodeVec* vec = (NodeVec*)&nodes8;
     if (vec->f4 > last) _invalid_parameter_noinfo();
@@ -679,7 +689,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteMotor(float velocityTarget,
 {
     static const wchar_t* s_Motor = L"Motor";
     ECBase::ECString::Format(&str20, (unsigned short*)L"%f %f %d", (double)velocityTarget, (double)maxForce, (int)freeSpin);
-    SetAttribute(nodes8.back(), (void*)s_Motor, str20.c_str());
+    SetAttribute(*nodes8.rbegin(), (void*)s_Motor, (void*)str20.c_str());
 }
 
 // From src/Physics/0x005AE5E0_GraphicsStructures_PHYToXMLBuilder_SetRevoluteFlags.cpp
@@ -738,8 +748,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistLimits(float* a, floa
  static const wchar_t* s_TwistLimit = L"TwistLimit";
  ECBase::ECString* s = &str20;
  ECBase::ECString::Format(s, (unsigned short*)L"%f %f %f %f %f %f", (double)a[0], (double)a[1], (double)a[2], (double)b[0], (double)b[1], (double)b[2]);
- void* value;
- if (s->text.capacity >= 8) value = s->text.storage.ptr; else value = &s->text.storage.ptr;
+ void* value = (void*)s->c_str();
  NodeVec* p = (NodeVec*)&nodes8;
  __declspec(align(64)) unsigned last = p->f8;
  if (p->f4 > last) _invalid_parameter_noinfo();
@@ -917,13 +926,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginNode(ECBase::ECString* node)
     {
         IUnknown* element;
         CreateElement(obj4, parent, s_Node, (void**)&element);
-        void* value;
-        if (node->text.capacity >= 8) {
-            value = node->text.storage.ptr;
-        } else {
-            value = &node->text.storage.ptr;
-        }
-        SetAttribute(element, s_Name, value);
+        SetAttribute(element, s_Name, (void*)node->c_str());
         PushNode(element);
         element->Release();
     }
@@ -1095,10 +1098,7 @@ void* GraphicsStructures::PHYToXMLBuilder::FormatVec3(void* v)
     ECBase::ECString* s = &str20;
     float* p = (float*)v;
     ECBase::ECString::Format(s, (unsigned short*)L"%f %f %f", (double)p[0], (double)p[1], (double)p[2]);
-    if (s->text.capacity >= 8) {
-        return s->text.storage.ptr;
-    }
-    return &s->text.storage.ptr;
+    return (void*)s->c_str();
 }
 
 // From src/Physics/0x005ACF30_GraphicsStructures_PHYToXMLBuilder_FormatVec4.cpp
@@ -1108,9 +1108,6 @@ void* GraphicsStructures::PHYToXMLBuilder::FormatVec4(void* v)
     ECBase::ECString* s = &str20;
     float* p = (float*)v;
     ECBase::ECString::Format(s, (unsigned short*)L"%f %f %f %f", (double)p[0], (double)p[1], (double)p[2], (double)p[3]);
-    if (s->text.capacity >= 8) {
-        return s->text.storage.ptr;
-    }
-    return &s->text.storage.ptr;
+    return (void*)s->c_str();
 }
 
