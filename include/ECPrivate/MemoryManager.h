@@ -44,12 +44,29 @@ public:
     Multithreading::Mutex mutex;
 
     bool Initialize(int id, const wchar_t* name, void* a, unsigned int size, unsigned int c, unsigned int d);
+    static void* __stdcall FindFit(void* block, unsigned int size, unsigned int align);
+    static bool __stdcall ExtractPrintableText(void* block, void* out, int maxChars);
+    unsigned int GetBlockSize(void* ptr);
+    void* FindFreeBlock(int size, unsigned int align);
+    void* GetNextBlock(void* block);
+    void* GetPreviousBlock(void* block);
+    unsigned int GetRequestedSize(void* ptr);
+    void GrowBlock(void* block, int delta);
+    void InitBlock(void* block, unsigned int size, unsigned char alignShift, unsigned int requested, unsigned char used, int unused1, int unused2);
+    void PrintBlock(void* block, void* label);
+    void* AlignBlock(void* block, unsigned int shift);
+    void* SplitBlock(void* block, unsigned int newSize);
 };
 
 class StringPool : public Pool {
 public:
     StringPool();
-    ~StringPool();
+    virtual ~StringPool();
+    virtual bool FormatArena();
+    virtual void* Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
+    virtual void* Reallocate(void* ptr, unsigned int newSize);
+    virtual void Free(void* ptr);
+    virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);
     int unk120[4];
 };
 
@@ -57,6 +74,13 @@ class BlockPool : public Pool {
 public:
     BlockPool();
     ~BlockPool();
+    virtual bool FormatArena();
+    virtual void* Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
+    virtual void* Reallocate(void* ptr, unsigned int newSize);
+    virtual void Free(void* ptr);
+    virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);
+    virtual bool SetSubPoolGranule(unsigned int size);
+    virtual void DestroySubPool(unsigned int id);
     int subPoolCount;
     Pool* subPools;
 };

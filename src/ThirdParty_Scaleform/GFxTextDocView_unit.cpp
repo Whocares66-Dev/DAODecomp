@@ -175,6 +175,7 @@ void GFxTextDocView::DocumentText::OnTextRemoving(UPInt startPosArg, UPInt lengt
     pDocument->OnDocumentChanged(ViewNotify_TextChange);
 }
 
+// FUNCTION: 0x00992550
 UPInt GFxTextDocView::EditCommand(GFxTextDocView::CommandType cmdIdArg, const void* commandArg)
 {
     UPInt resVar = 0;
@@ -887,6 +888,7 @@ GFxParagraphFormatter::~GFxParagraphFormatter()
     pDocView->LineBuffer.LineAllocator.FreeLine(pDynLine);
 }
 
+// FUNCTION: 0x00993770
 void GFxParagraphFormatter::InitParagraph(const GFxTextParagraph& aragraphArg)
 {
     pParagraph = &aragraphArg;
@@ -1628,6 +1630,7 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph& aragraphArg)
     pDocView->GetAllocator()->FreeText(pTextBufForCustomFormat);
 }
 
+// FUNCTION: 0x00995980
 void GFxTextDocView::Format()
 {
     GFxStyledText* styledTextVar = GetStyledText();
@@ -2967,3 +2970,5 @@ UPInt GFxTextDocView::GlyphPos2TextPos(UPInt glyphPosArg)
 // FUNCTION: 0x00990940 GFxTextLineBuffer::Line::GetNonNegLeading
 // FUNCTION: 0x009909D0 GFxTextParagraphFormat::IsRightAlignment
 // FUNCTION: 0x00984E80 GFxTextParagraphFormat::IsBullet
+
+// FUNCTION: 0x00985180 std::garray_base<ParagraphPtrWrapper>::iterator::IsFinished

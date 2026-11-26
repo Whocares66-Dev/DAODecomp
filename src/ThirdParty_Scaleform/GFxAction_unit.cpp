@@ -1425,6 +1425,7 @@ static void GAS_GetIMECandidateListStyle(const GASFnCall& fnArg)
 }
 #endif
 
+// FUNCTION: 0x009346C0
 GASObject* GASGlobalContext::AddPackage(GASStringContext *scArg, GASObject* parentArg, GASObject* objProtoArg, const char* const ackageNameArg)
 {
     char bufVar[256];
@@ -2970,6 +2971,7 @@ GASValue* ownerArg, bool onlyTargetsArg, GASString* varNameArg) const
     return true;
 }
 
+// FUNCTION: 0x00934930
 GFxASCharacter* GASEnvironment::FindTarget(const GASString& athArg, UInt excludeFlagsArg) const
 {
     if (athArg.IsEmpty())
@@ -3769,3 +3771,7 @@ static GASValue& (GASEnvironment::*const EmitTop1)() = &GASEnvironment::Top1;
 static bool (GASValue::*const EmitIsPrimitive)() const = &GASValue::IsPrimitive;
 // FUNCTION: 0x00931870 GASEnvironment::Top1
 // FUNCTION: 0x00982910 GASValue::IsPrimitive
+
+// FUNCTION: 0x0091F910 GASString::~GASString
+// FUNCTION: 0x00937190 std::ghash_set<RecursionDescr>::add<node_ref>
+// FUNCTION: 0x00972830 std::ghash_set<GASFunctionObject>::find_index_core
