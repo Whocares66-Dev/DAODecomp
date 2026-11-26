@@ -93,7 +93,7 @@ public:
     GUIStartMenu();
     GUIStartMenu(const GUIStartMenu& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIStartMenu();
     virtual void Close();

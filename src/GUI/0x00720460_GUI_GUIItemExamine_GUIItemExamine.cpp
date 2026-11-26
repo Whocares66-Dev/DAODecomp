@@ -119,7 +119,7 @@ public:
     GUIItemExamine();
     GUIItemExamine(const GUIItemExamine& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIItemExamine();

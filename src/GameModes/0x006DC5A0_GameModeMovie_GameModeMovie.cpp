@@ -24,7 +24,7 @@ class GameMode : public Messages::MessageObserver, public AttributeBase, public 
 public:
     GameMode(int a, int b);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
@@ -40,7 +40,7 @@ class GameModeMovie : public GameMode {
 public:
     GameModeMovie(int a, int b);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeMovie();

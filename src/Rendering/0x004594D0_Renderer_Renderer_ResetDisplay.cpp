@@ -3,6 +3,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
 #include "Eclipse/IGraphicsInternal.h"
+#include "TexManager/TextureManager.h"
 
 namespace Renderer {
 void __cdecl CreateMainRenderTarget(unsigned int size);  // 0x004569F0

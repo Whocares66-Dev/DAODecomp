@@ -117,7 +117,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParam
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
  SmartObject();
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner();
 };
 }
 typedef SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> AttrInt;

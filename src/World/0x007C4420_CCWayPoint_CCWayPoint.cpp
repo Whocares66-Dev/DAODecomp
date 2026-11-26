@@ -29,7 +29,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 struct VBase0 { virtual ~VBase0(); int pad[5]; };
-namespace SmartData { class SmartObject : public Messages::MessageObserver { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); }; }
+namespace SmartData { class SmartObject : public Messages::MessageObserver { public: virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); }; }
 
 typedef SmartData::SmartObject VBase18;
 

@@ -106,7 +106,7 @@ class GUIGeneralScoreboard : public GUIScene {
 public:
  GUIGeneralScoreboard();
  virtual Messages::ClassInfo* GetClassInfo();
- virtual void* Clone();
+ virtual Messages::MessageObserver* Clone();
  virtual int RegisterClass();
  virtual ~GUIGeneralScoreboard();
  virtual void OnShow();

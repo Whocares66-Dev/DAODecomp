@@ -94,7 +94,7 @@ class SmartObject : public Messages::MessageObserver,
 public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };

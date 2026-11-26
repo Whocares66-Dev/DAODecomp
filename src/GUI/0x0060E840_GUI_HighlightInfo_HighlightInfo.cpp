@@ -36,7 +36,7 @@ template<class T, class L, class S, class N> class Attribute : public IAttribute
     virtual bool SetFromAttribute(void*);
     T value; };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> SmartAttribute;
-class SmartObject : public Messages::MessageObserver, public SmartAttribute { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); int unk2C[11]; };
+class SmartObject : public Messages::MessageObserver, public SmartAttribute { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); int unk2C[11]; };
 }
 struct MemberNameStorage {
     unsigned int words[sizeof(std::wstring) / sizeof(unsigned int)];

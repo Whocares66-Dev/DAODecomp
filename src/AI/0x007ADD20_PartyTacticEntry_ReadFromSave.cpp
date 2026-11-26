@@ -81,7 +81,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, int*, ECBase::ECHashParams<uns
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[11];

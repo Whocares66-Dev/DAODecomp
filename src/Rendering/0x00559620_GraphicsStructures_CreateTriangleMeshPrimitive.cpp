@@ -1,9 +1,5 @@
 #include <new>
-// Reuse the float conversion from the matched driver color packer.
-namespace
-{
-#include <../src/Rendering/0x008699F0_D3DDriver_D3DGraphicsDriver_PackColor.cpp>
-}
+#include "dao_x87.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"

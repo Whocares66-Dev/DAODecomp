@@ -64,7 +64,7 @@ public:
 template<> class Attribute<bool,NoMemberLookup,InternalStorage,ObserverNotification,0x10> { public: Attribute(const void*) throw(); ~Attribute(); int pad[4]; };
 template<> class Attribute<int,NoMemberLookup,InternalStorage,ObserverNotification,0x10> { public: Attribute(const void*) throw(); ~Attribute(); int pad[4]; };
 
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification,0x3c> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification,0x3c> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
 }
 class CodexEntry;
 typedef SmartData::Attribute<SmartData::TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification,0x34> NameAttr;

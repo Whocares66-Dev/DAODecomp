@@ -127,7 +127,7 @@ public:
     class CharData; class Command; class CommandCreateMorph;
     GUIPaperdoll(int arg1, int arg2);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIPaperdoll();

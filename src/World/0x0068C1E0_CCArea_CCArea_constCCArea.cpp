@@ -135,7 +135,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  virtual void* GetObjectTimer();
  virtual ~CCArea();
  virtual Messages::ClassInfo* GetClassInfo();
- virtual void* Clone();
+ virtual Messages::MessageObserver* Clone();
  struct StageEntry { int unk0[4]; }; struct PooledVfx { int unk0[4]; };
  Core::ListQueue<unsigned int> reverbStack;
  std::wstring unk13C;

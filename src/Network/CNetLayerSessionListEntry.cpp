@@ -3,10 +3,6 @@
 
 extern int DAT_00B58DF4;
 
-class ECMemory {
-public:
-};
-
 // From src/Network/0x00A32BE0_CNetLayerSessionListEntry_CNetLayerSessionListEntry.cpp
 // FUNCTION: 0x00A32BE0
 CNetLayerSessionListEntry::CNetLayerSessionListEntry()

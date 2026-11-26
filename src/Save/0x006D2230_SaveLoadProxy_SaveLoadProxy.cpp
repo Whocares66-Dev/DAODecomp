@@ -163,7 +163,7 @@ class SmartObject : public Messages::MessageObserver,
 public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
@@ -174,7 +174,7 @@ class SaveLoadProxy : public SmartData::SmartObject {
 public:
     SaveLoadProxy();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     void RegisterMessageHandlers();
     virtual int RegisterClass();
     virtual ~SaveLoadProxy();

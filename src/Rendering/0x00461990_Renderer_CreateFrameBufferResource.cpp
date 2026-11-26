@@ -15,7 +15,7 @@ void* __cdecl Renderer::CreateFrameBufferResource(const wchar_t* name, int kind)
 {
     void* pvVar2 = 0;
     if (name != 0) {
-        std::wstring s(name);
+        ECBase::ECString s(name);
         switch (kind) {
         case 0: {
             FBRenderTargetResource* r = new FBRenderTargetResource(s);
@@ -23,7 +23,7 @@ void* __cdecl Renderer::CreateFrameBufferResource(const wchar_t* name, int kind)
             break;
         }
         case 2: {
-            FBTextureResource* r = new FBTextureResource(reinterpret_cast<const ECBase::ECString&>(s));
+            FBTextureResource* r = new FBTextureResource(s);
             pvVar2 = r;
             break;
         }

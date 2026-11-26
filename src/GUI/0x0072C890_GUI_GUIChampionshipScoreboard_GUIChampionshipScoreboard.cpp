@@ -59,7 +59,7 @@ unsigned int Crc32Wide(void*,int);
 __forceinline const std::wstring* strptr(const std::wstring& s) { return &s; }
 namespace GUI {
 class GUIScene : public SmartData::SmartObject { public: GUIScene(const std::wstring*,const std::wstring*,int,unsigned,unsigned); virtual ~GUIScene(); virtual void OnNotify(void*); char pad[0x68]; };
-class GUIChampionshipScoreboard : public GUIScene { public: GUIChampionshipScoreboard(); virtual ~GUIChampionshipScoreboard(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); SmartData::Attribute<ECBase::ECDynArray<ChampionshipScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> GUIChampionshipScoreboard_data; };
+class GUIChampionshipScoreboard : public GUIScene { public: GUIChampionshipScoreboard(); virtual ~GUIChampionshipScoreboard(); virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); SmartData::Attribute<ECBase::ECDynArray<ChampionshipScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> GUIChampionshipScoreboard_data; };
 }
 // FUNCTION: 0x0072C890
 GUI::GUIChampionshipScoreboard::GUIChampionshipScoreboard() : GUIScene(strptr(L"ChampionshipScoreboard"),strptr(L"ChampionshipScoreboard"),5,0,0), GUIChampionshipScoreboard_data(std::vector<ChampionshipScoreboardEntry*>(0)) {

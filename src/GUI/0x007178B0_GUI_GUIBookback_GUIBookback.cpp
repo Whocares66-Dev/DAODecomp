@@ -87,7 +87,7 @@ public:
     GUIBookback();
     virtual ~GUIBookback();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     SmartData::Attribute<bool> attr0C0;

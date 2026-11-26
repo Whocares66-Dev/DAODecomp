@@ -88,7 +88,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned, IAttribute*, ECBase::ECHashParams<
 class SmartObject : public Messages::MessageObserver, public MemberAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };
@@ -117,7 +117,7 @@ class GUICredits : public GUIScene {
 public:
     GUICredits();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUICredits();
     virtual void OnShow();

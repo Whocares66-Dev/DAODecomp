@@ -1,6 +1,7 @@
 #include "Renderer/Renderer.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Eclipse/IGraphicsInternal.h"
+#include "TexManager/TextureManager.h"
 
 // FUNCTION: 0x00459570
 bool Renderer::Renderer::AttachWindow(void* hwnd, int* width, int* height, int flag)
