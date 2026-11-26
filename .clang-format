@@ -1,0 +1,16 @@
+---
+Language: Cpp
+Standard: Cpp03
+BasedOnStyle: WebKit
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 120
+# NEVER reorder #include lines: VC8 declaration-count sensitivity and macro guards depend on exact include order.
+SortIncludes: Never
+BreakBeforeBraces: Linux
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+PointerAlignment: Left
+SpaceBeforeParens: ControlStatements
+...

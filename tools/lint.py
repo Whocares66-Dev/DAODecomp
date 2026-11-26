@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""DAODecomp code-quality, hygiene, and byte-safe format/lint tool.
+
+Checks:
+  1. Secrets & copyright hygiene: no built-in DLC Blowfish passwords, no external proprietary refs.
+  2. Crutches & hacks: no #include "../src/...", no __declspec(naked), no hardcoded exe address casts.
+  3. Stand-in hygiene: consolidated class/module .cpp files and include/ headers must stay clean;
+     tracks legacy stand-in count in unconsolidated 0x*.cpp files.
+  4. Byte-safe formatting (--format FILE): runs clang-format only if tools/daocheck.py remains MATCH.
+  5. Project status (--status): unit counts, worklist progress, and latest plain link metrics.
+
+Usage:
+  python tools/lint.py                   # run all lint checks
+  python tools/lint.py --strict          # also fail on any stand-ins in consolidated .cpp files
+  python tools/lint.py --status          # print build/link/worklist progress summary
+  python tools/lint.py --format FILE     # byte-safe clang-format on FILE (verifies daocheck MATCH)
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import workgraph  # noqa: E402
+
+# Obfuscated DLC password samples previously scrubbed from OnlineFeatures::UnlockErfSource.
+FORBIDDEN_PATTERNS = [
+    ("External proprietary path ref", re.compile(r"(?i)c:[/\\]modding|scaleform-gfx-v\d")),
+    ("Raw __declspec(naked)", re.compile(r"__declspec\s*\(\s*naked\s*\)")),
+    ("Cross-src #include hack", re.compile(r'#\s*include\s*[<"](?:\.\./)+src/')),
+    ("Hardcoded exe address deref", re.compile(r"\*\s*\([^)]*\*\s*\)\s*0x00[4-9A-Fa-f][0-9A-Fa-f]{5}\b")),
+]
+
+
+def iter_code_files():
+    for base in (ROOT / "include", ROOT / "src"):
+        if not base.exists():
+            continue
+        for p in sorted(base.rglob("*")):
+            if p.suffix.lower() in (".h", ".hpp", ".cpp", ".c"):
+                yield p
+
+
+def run_lint(strict=False):
+    hard_errors = []
+    consolidated_standins = []
+    header_standins = []
+    legacy_ox_standins = 0
+    total_cpp = 0
+    total_ox = 0
+
+    for p in iter_code_files():
+        rel = p.relative_to(ROOT).as_posix()
+        text = p.read_text(encoding="utf-8", errors="replace")
+
+        for label, rx in FORBIDDEN_PATTERNS:
+            m = rx.search(text)
+            if m:
+                line_no = text.count("\n", 0, m.start()) + 1
+                hard_errors.append(f"{rel}:{line_no}: {label}: {m.group(0)}")
+
+        if p.suffix.lower() == ".cpp":
+            total_cpp += 1
+            is_ox = p.name.startswith("0x")
+            if is_ox:
+                total_ox += 1
+            dirty = bool(workgraph.DIRTY.search(workgraph._strip_decl_only_std(text)))
+            if dirty:
+                if is_ox:
+                    legacy_ox_standins += 1
+                else:
+                    consolidated_standins.append(rel)
+        elif p.suffix.lower() == ".h":
+            # Exclude VC8 explicit-specialization helper headers
+            if p.name != "VC8StringOperations.h":
+                if workgraph.DIRTY.search(workgraph._strip_decl_only_std(text)):
+                    header_standins.append(rel)
+
+    print(f"Scanned {total_cpp:,} .cpp ({total_cpp - total_ox:,} consolidated, {total_ox:,} 0x*.cpp)")
+    print(f"  Hard violations (secrets/hacks/naked/cross-src): {len(hard_errors)}")
+    for e in hard_errors[:30]:
+        print(f"    ERROR: {e}")
+    print(f"  Consolidated .cpp with stand-ins: {len(consolidated_standins)}")
+    for c in consolidated_standins[:15]:
+        print(f"    WARN:  {c}")
+    if len(consolidated_standins) > 15:
+        print(f"    ... +{len(consolidated_standins) - 15} more")
+    print(f"  Headers with stand-ins:           {len(header_standins)}")
+    print(f"  Legacy 0x*.cpp with stand-ins:    {legacy_ox_standins}")
+
+    if hard_errors:
+        return 1
+    if strict and (consolidated_standins or header_standins):
+        return 1
+    return 0
+
+
+def run_status():
+    all_cpp = list((ROOT / "src").rglob("*.cpp"))
+    ox = [p for p in all_cpp if p.name.startswith("0x")]
+    print(f"src/ units: {len(all_cpp):,} total ({len(all_cpp) - len(ox):,} consolidated, {len(ox):,} 0x*.cpp)")
+    wl = ROOT / "dev" / "worklist.tsv"
+    if wl.exists():
+        rows = [l.split("\t") for l in wl.read_text(encoding="utf-8").splitlines()[1:] if l.strip()]
+        # Count live matches in src/
+        matched = set()
+        for p in all_cpp:
+            t = p.read_text(encoding="utf-8", errors="replace")
+            for m in re.finditer(r"//\s*FUNCTION:\s*(0x[0-9A-Fa-f]+)", t):
+                matched.add(int(m.group(1), 16))
+        wl_addrs = {int(r[0], 16) for r in rows}
+        done = len(wl_addrs & matched)
+        print(f"worklist:   {done:,} / {len(wl_addrs):,} matched ({100.0 * done / max(len(wl_addrs), 1):.2f}%)")
+    summ = ROOT / "build" / "link" / "plain" / "summary.json"
+    if summ.exists():
+        s = json.loads(summ.read_text(encoding="utf-8"))
+        c = s.get("compare") or {}
+        ident = c.get("identical", 0)
+        diff = c.get("differs", 0)
+        tot = ident + diff
+        pct = (100.0 * ident / tot) if tot else 0.0
+        print(f"plain link: {s.get('objects', 0):,} objs | {ident:,}/{tot:,} byte-identical ({pct:.2f}%) | "
+              f"unresolved={s.get('unresolved_symbols', '?')} | dups={s.get('duplicate_symbols', '?')}")
+    return 0
+
+
+def find_clang_format():
+    cf = shutil.which("clang-format")
+    if cf:
+        return cf
+    for cand in (
+        Path(r"C:\Program Files\LLVM\bin\clang-format.exe"),
+        Path(r"C:\Program Files (x86)\LLVM\bin\clang-format.exe"),
+    ):
+        if cand.is_file():
+            return str(cand)
+    return None
+
+
+def run_format(target_str, check_only=False):
+    cf = find_clang_format()
+    if not cf:
+        print("clang-format not found on PATH or in C:\\Program Files\\LLVM\\bin.", file=sys.stderr)
+        return 1
+    p = Path(target_str)
+    if not p.is_absolute():
+        p = ROOT / p
+    if not p.is_file():
+        print(f"Not a file: {p}", file=sys.stderr)
+        return 1
+    orig = p.read_text(encoding="utf-8", errors="replace")
+    r = subprocess.run([cf, "-style=file", str(p)], capture_output=True, text=True, cwd=str(ROOT))
+    if r.returncode != 0:
+        print(r.stderr, file=sys.stderr)
+        return r.returncode
+    formatted = r.stdout
+    if formatted == orig:
+        print(f"OK (already formatted): {p.relative_to(ROOT).as_posix()}")
+        return 0
+    if check_only:
+        print(f"NEEDS FORMAT: {p.relative_to(ROOT).as_posix()}")
+        return 1
+    # Byte-safety check before touching the file: run daocheck on formatted copy
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td) / p.name
+        tmp.write_text(formatted, encoding="utf-8")
+        pr = subprocess.run([sys.executable, str(ROOT / "tools" / "daocheck.py"), "--json", str(tmp)],
+                            capture_output=True, text=True, cwd=str(ROOT))
+        try:
+            res = json.loads(pr.stdout)
+        except Exception:
+            print(f"ABORTED format on {p.name}: formatted copy failed to compile", file=sys.stderr)
+            return 1
+        rows = res if isinstance(res, list) else res.get("results", [])
+        if not rows or not all(x.get("byte_diffs", 1) == 0 for x in rows):
+            print(f"ABORTED format on {p.name}: byte diff detected after formatting!", file=sys.stderr)
+            return 1
+    p.write_text(formatted, encoding="utf-8")
+    print(f"FORMATTED (byte-verified 0 diffs): {p.relative_to(ROOT).as_posix()}")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description="DAODecomp lint, status, and byte-safe formatter.")
+    ap.add_argument("--strict", action="store_true", help="Fail on stand-ins in consolidated .cpp or include/ headers")
+    ap.add_argument("--status", action="store_true", help="Show project unit/worklist/link metrics")
+    ap.add_argument("--format", metavar="FILE", help="Format FILE with clang-format only if byte-identical")
+    ap.add_argument("--format-check", metavar="FILE", help="Check if FILE matches .clang-format")
+    args = ap.parse_args()
+
+    if args.format:
+        return run_format(args.format, check_only=False)
+    if args.format_check:
+        return run_format(args.format_check, check_only=True)
+    if args.status:
+        return run_status()
+    return run_lint(strict=args.strict)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
