@@ -5,6 +5,9 @@
 // NXU_notifyTriangleMesh 0x0082A810 are its own, the other slots NXU's inline defaults. Fields from the constructor
 // 0x0082A2B0 (ECDynArray count constructors <ActorUserRecord> 0x00827B70, <ShapeUserRecord> 0x00827BE0, <unsigned int>
 // 0x0040D610) and NXU_notifyActor.
+#ifndef WIN32
+#define WIN32
+#endif
 #pragma include_alias("NXU_helper.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/Tools/NxuStream2/NXU_helper.h")
 #include "NXU_helper.h"
 #include "ECBase/ECDynArray.h"

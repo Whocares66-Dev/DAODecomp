@@ -2,6 +2,7 @@
 #define INC_GFXOBJECTPROTO_H
 
 #include "GFxObject.h"
+#include "GFxAction.h"
 
 template <typename BaseClass, typename GASEnvironment>
 class GASPrototype : public BaseClass

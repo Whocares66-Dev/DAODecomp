@@ -10,7 +10,7 @@ bool SoundEventInstance::GetEventPath(ECBase::ECString* outName)
         int idx = -1;
         content->GetSoundDefIndex(&idx, soundDef);
         if (idx >= 0) {
-            idx = outName->FUN_004C10F0(L"/", 0xffffffff);
+            idx = (int)outName->find_last_of(L"/", 0xffffffff);
             if (idx > 0) {
                 *outName = outName->Left(idx + 1) + soundDef;
             }

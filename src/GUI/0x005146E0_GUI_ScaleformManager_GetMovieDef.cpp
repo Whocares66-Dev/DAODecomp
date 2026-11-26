@@ -37,8 +37,8 @@ GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString& nam
     } local(name);
     MoviePath& key = local.get();
     // The engine comparison result is tested in AL at both call sites.
-    if ((unsigned char)key.Right(4).FUN_004C0E80(L".swf") &&
-        (unsigned char)key.Right(4).FUN_004C0E80(L".gfx"))
+    if ((key.Right(4) != L".swf") &&
+        (key.Right(4) != L".gfx"))
         key.FUN_004C36C0(L".swf");
     if (movieDefs.map.find(name) != movieDefs.map.end()) return movieDefs.FUN_006003E0(name);
     GPtr<GFxMovieDef> created(*(GFxMovieDef*)loader.CreateMovie((char*)key.FUN_004C3AE0().c_str(), 0));

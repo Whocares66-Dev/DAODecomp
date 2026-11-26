@@ -21,7 +21,6 @@ public:
     // virtual ~PRCInstalledContent();  // override slot 0 of the table at +32, 0x004AC220 (not declared: secondary table)
     PRCInstalledContent(ECBase::AddInRecord& record);  // 0x004ACB90
 
-    char p0[24];  // +0xB8
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> aD0;  // +0xD0
     char unkF8[4];  // +0xF8, type AttrString has no real header yet: bytes
     char pad_00FC[0xC];  // +0xFC nothing proves a field here
@@ -46,7 +45,6 @@ public:
     SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a2B0;  // +0x2B0
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a2CC;  // +0x2CC
 };
-typedef char PRCInstalledContent_off_p0[offsetof(PRCInstalledContent, p0) == 0xB8 ? 1 : -1];
 typedef char PRCInstalledContent_off_aD0[offsetof(PRCInstalledContent, aD0) == 0xD0 ? 1 : -1];
 typedef char PRCInstalledContent_off_unkF8[offsetof(PRCInstalledContent, unkF8) == 0xF8 ? 1 : -1];
 typedef char PRCInstalledContent_off_p2[offsetof(PRCInstalledContent, p2) == 0x108 ? 1 : -1];

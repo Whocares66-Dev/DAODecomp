@@ -31,9 +31,9 @@ const ECBase::ECString& Console::Console::RunCommandWithoutArguments(const ECBas
         s_result.Assign(L"");
     } else {
         ECBase::ECString work(ExpandNestedCommands(line));
-        unsigned cursor = work.FUN_004C10C0(L" \t\n", 0);
+        unsigned cursor = (unsigned)work.find_first_not_of(L" \t\n", 0);
         unsigned pos = cursor;
-        cursor += work.FUN_004C1090((void*)L" \t\n", cursor) - pos;
+        cursor += (unsigned)work.find_first_of(L" \t\n", cursor) - pos;
         unsigned len = cursor - pos;
         ECBase::ECString name(work.CheckedSubstring(pos, len));
         ConsoleFunc* command = Console_data[((const String&)name).ToLowerAscii()];

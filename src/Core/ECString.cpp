@@ -108,22 +108,23 @@ bool ECBase::ECString::operator!=(ECString* other)
     return compare(0, _Mysize, s, n) != 0;
 }
 
+#pragma inline_depth(0)
 // From src/Core/0x004C0EC0_ECBase_ECString_EndsWith.cpp
 // FUNCTION: 0x004C0EC0
 bool ECBase::ECString::EndsWith(void* suffix, unsigned n)
 {
     ECString* s = (ECString*)suffix;
-    unsigned len = (unsigned)size();
+    unsigned len = (unsigned)_Mysize;
     if (len < n) {
-        if (len == (unsigned)s->size())
+        if (len == (unsigned)s->_Mysize)
             n = len;
         else
             return false;
     } else {
-        if ((unsigned)s->size() < n)
+        if ((unsigned)s->_Mysize < n)
             return false;
     }
-    return FUN_004C0BF0(len - n, n, suffix, (unsigned)s->size() - n, n) == 0;
+    return BaseString::compare(len - n, n, *s, (unsigned)s->_Mysize - n, n) == 0;
 }
 
 // From src/Core/0x004C0FB0_ECBase_ECString_Find.cpp
@@ -131,9 +132,10 @@ bool ECBase::ECString::EndsWith(void* suffix, unsigned n)
 int ECBase::ECString::Find(const wchar_t* chars, unsigned start)
 {
     if (!chars) chars = s_emptyChars;
-    if (start > (unsigned)size()) return -1;
-    return FUN_004C03F0(chars, start, wcslen(chars));
+    if (start > (unsigned)_Mysize) return -1;
+    return (int)BaseString::find(chars, start, wcslen(chars));
 }
+#pragma inline_depth(8)
 
 // From src/Core/0x004C1150_ECBase_ECString_Crc32.cpp
 // FUNCTION: 0x004C1150
@@ -310,8 +312,8 @@ ECBase::ECString ECBase::ECString::Right(unsigned n)
 ECBase::ECString ECBase::ECString::Trim(const wchar_t* chars)
 {
 
-    unsigned first = FUN_004C10C0(chars, 0);
-    unsigned last = FUN_004C1120(chars, -1);
+    unsigned first = (unsigned)find_first_not_of(chars, 0);
+    unsigned last = (unsigned)find_last_not_of(chars, npos);
     int count = 1 - (int)first;
     count += (int)last;
     return CheckedSubstring(first, count);
@@ -381,13 +383,13 @@ void ECBase::ECString::Split(void* delims, void* out)
 {
     std::vector<ECString>* o = static_cast<std::vector<ECString>*>(out);
     unsigned start = 0;
-    int found = FUN_004C1090(delims, 0);
+    int found = (int)find_first_of((const wchar_t*)delims, 0);
     while (found != -1) {
         if (start < (unsigned)found) {
             o->push_back(CheckedSubstring(static_cast<int>(start), found - static_cast<int>(start)));
         }
         start = found + 1;
-        found = FUN_004C1090(delims, start);
+        found = (int)find_first_of((const wchar_t*)delims, start);
     }
     if (start < _Mysize) {
         o->push_back(CheckedSubstring(static_cast<int>(start), -1));

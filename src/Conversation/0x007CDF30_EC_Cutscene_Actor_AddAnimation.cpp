@@ -4,6 +4,11 @@
 #include "CCCreature.h"
 #include "SEffectsHolder.h"
 
+// out of line in the exe (0x004C3F90, the pool string's resize)
+namespace std {
+template<> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
+}
+
 
 namespace EC {
 namespace Cutscene {
@@ -85,7 +90,7 @@ void EC::Cutscene::Actor::AddAnimation(ECBase::ECString* treeName, ECBase::ECStr
                     cVar1 = local_2c.EndsWithNoCase(L".anb", 4);
                 }
                 if (cVar1 != 0)
-                    local_2c.FUN_004C3F90(local_2c.size() - 4);
+                    local_2c.resize(local_2c.size() - 4);
                 AnimNode* node = ((ModelBase*)model)->GetNode();
                 node->Play(&local_2c, clipName, 0.0f, time);
             } else {

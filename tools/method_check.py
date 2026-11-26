@@ -55,16 +55,44 @@ def param_type(p):
     return t
 
 
-def declared_bytes(header, cls, ptypes):
+def scope_kind_at(text, pos):
+    """Return (qualified_scope, is_class_scope) at pos using header_spans' opening pattern."""
+    code = header_spans.classdb.strip(text)
+    opens = {m.end() - 1: (m.group(1), m.group(2)) for m in header_spans.HEADER_OPEN.finditer(code)}
+    stack = []
+    for i, ch in enumerate(code):
+        if i >= pos:
+            break
+        if ch == '{':
+            info = opens.get(i)
+            stack.append(info if info and info[0] != 'union' else None)
+        elif ch == '}' and stack:
+            stack.pop()
+    named = [s for s in stack if s]
+    q = '::'.join(n for _, n in named)
+    is_cls = bool(named) and named[-1][0] in ('class', 'struct')
+    return q, is_cls
+
+
+def declared_bytes(header, cls, is_cls, ptypes):
     """the stack bytes of the declared parameters, measured by VC8 in the header's own context"""
     if not ptypes:
         return 0
     terms = ' + '.join('((sizeof(%s) + 3) & ~3)' % (('void*' if t.rstrip().endswith(('&', '*')) else t)) for t in ptypes)
     inc = header[len('include/'):] if header.startswith('include/') else header
     w = Path('build/method_check').resolve(); w.mkdir(parents=True, exist_ok=True)
-    ns = cls.rsplit('::', 1)[0] if '::' in cls else ''
-    body = '#include "%s"\n%schar (*dao_probe)[%s] = 1;\n%s' % (inc, ('namespace %s {\n' % ' { namespace '.join(ns.split('::'))) if ns else '',
-                                                           terms, ('}' * len(ns.split('::')) + '\n') if ns else '')
+    if is_cls and cls:
+        # Derive from the class so nested typedefs (e.g. size_type, BaseString) resolve in scope
+        ns = cls.rsplit('::', 1)[0] if '::' in cls else ''
+        open_ns = ('namespace %s {\n' % ' { namespace '.join(ns.split('::'))) if ns else ''
+        close_ns = ('}' * len(ns.split('::')) + '\n') if ns else ''
+        body = '#include "%s"\n%sstruct _DaoProbe : public ::%s { static void _p() { char (*dao_probe)[%s] = 1; } };\n%s' % (
+            inc, open_ns, cls, terms, close_ns)
+    else:
+        ns = cls
+        open_ns = ('namespace %s {\n' % ' { namespace '.join(ns.split('::'))) if ns else ''
+        close_ns = ('}' * len(ns.split('::')) + '\n') if ns else ''
+        body = '#include "%s"\n%schar (*dao_probe)[%s] = 1;\n%s' % (inc, open_ns, terms, close_ns)
     import os, threading
     probe = 'probe_%d_%d.cpp' % (os.getpid(), threading.get_ident())  # one per process/thread: no shared, locked file
     (w / probe).write_text(body, encoding='utf-8')
@@ -96,7 +124,7 @@ def check(header, lines):
         # a comment can cite several functions (the non-virtual wrapper beside a virtual slot): the one the declaration's
         # own name agrees with, else the first
         va = next((a for a in starts if library_name(F.name_at(a)) == re.sub(r'<.*', '', name)), starts[0])
-        cls = '::'.join(header_spans.scope_at(text, offsets[ln - 1]))
+        cls, is_cls = scope_kind_at(text, offsets[ln - 1])
         is_static = 'static' in m.group('pre')
         conv = m.group('conv') or ''
         params = header_spans.split_params(m.group('params'))
@@ -127,17 +155,18 @@ def check(header, lines):
             if libname != re.sub(r'<.*', '', name) and not lib.startswith(('Stub::', 'FUN_')):
                 problems.append('library name %s' % lib)
         rb = F.ret_n(va)
-        member = bool(cls) and not is_static and conv not in ('__cdecl', '__stdcall', '__fastcall')
+        member = is_cls and not is_static and conv not in ('__cdecl', '__stdcall', '__fastcall')
         callee_pops = (member or conv == '__stdcall') and not variadic
         rtype = re.sub(r'\b(virtual|static|inline|explicit|__forceinline|const)\b', '', m.group('ret') or '').strip()
         builtin = re.fullmatch(r'(?:unsigned\s+|signed\s+)?(?:void|bool|char|short|int|long|float|double|__int64|wchar_t'
-                               r'|unsigned|signed)(?:\s+(?:int|long|char|short))?', rtype or 'void')
-        # a class returned by value: the caller passes a hidden pointer to the result
-        hidden = bool(rtype and not builtin and not rtype.endswith(('*', '&')) and not name.startswith(('~', 'operator'))
-                      and name != cls.split('::')[-1])
+                               r'|unsigned|signed|size_t|size_type|ptrdiff_t|difference_type|DWORD|UINT|ULONG|BOOL|HRESULT)'
+                               r'(?:\s+(?:int|long|char|short))?', rtype or 'void')
+        # a class returned by value (including value-returning operators like operator+): VC8 passes a hidden result pointer
+        hidden = bool(rtype and not builtin and not rtype.endswith(('*', '&')) and not name.startswith('~')
+                      and (not is_cls or name != cls.split('::')[-1]))
         declared_stack = None
         if rb is not None and params is not None and not variadic:
-            want = declared_bytes(header, cls, [param_type(p) for p in params if p.strip() != '...'])
+            want = declared_bytes(header, cls, is_cls, [param_type(p) for p in params if p.strip() != '...'])
             declared_stack = want
             if want is not None and hidden:
                 want += 4
@@ -150,13 +179,18 @@ def check(header, lines):
         sig = F.signature(va)
         if sig:
             try:
-                n = len(F.parse_signature(sig).params)
+                parsed = F.parse_signature(sig)
+                sig_params = [p for p in parsed.params if p.strip() != '...']
+                # Raw __thiscall signature rows always pass `this` as param 0 even when named `lhs` or `self`
+                if member and parsed.conv == '__thiscall' and not parsed.has_this and sig_params:
+                    sig_params = sig_params[1:]
+                n = len(sig_params)
             except ValueError:
                 n = None  # a row not of the `ret conv f(params)` shape has no countable parameters
             if n is not None:
-                if hidden and n == len([p for p in params if p.strip() != '...']) + 1:
-                    n -= 1  # the row is in raw ABI form: its first parameter is the hidden result pointer
                 declared = len([p for p in params if p.strip() != '...'])
+                if hidden and n == declared + 1:
+                    n -= 1  # the row is in raw ABI form: its first parameter is the hidden result pointer
                 byvalue = any(not t.rstrip().endswith(('*', '&')) and not re.fullmatch(BUILTIN, t.replace('const', '').strip())
                               for t in (param_type(p) for p in params if p.strip() != '...'))
                 if byvalue and declared_stack is not None:
@@ -164,7 +198,7 @@ def check(header, lines):
                     if n * 4 != declared_stack:
                         problems.append('row passes %d bytes, declaration %d: %s' % (n * 4, declared_stack, sig[:80]))
                 elif n != declared:
-                    problems.append('%d parameters, signature row has %d: %s' % (len(params), n, sig[:80]))
+                    problems.append('%d parameters, signature row has %d: %s' % (declared, n, sig[:80]))
         tag = 'FAIL' if problems else 'PASS'
         fails += bool(problems)
         print('%s %s:%d %s::%s %#x %s' % (tag, header, ln, cls, name, va, '; '.join(problems)))

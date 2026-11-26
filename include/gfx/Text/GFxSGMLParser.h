@@ -2,6 +2,7 @@
 #define INC_GFXSGMLPARSER_H
 
 #include "../GStd.h"
+#include "GUTF8Util.h"
 
 enum GFxSGMLParserState
 {

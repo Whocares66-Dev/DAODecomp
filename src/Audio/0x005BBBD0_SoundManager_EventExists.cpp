@@ -56,7 +56,7 @@ bool SoundManager::EventExists(void* name)
     }
     ECBase::ECString folder;
     ECBase::ECString sub;
-    int slash = ((ECBase::ECString*)name)->FUN_004C10F0(L"/", 0xffffffff);
+    int slash = (int)((ECBase::ECString*)name)->find_last_of(L"/", 0xffffffff);
     if (slash >= zero) {
         int next = slash + 1;
         folder = ((ECBase::ECString*)name)->Left(next).ToLowerAscii();

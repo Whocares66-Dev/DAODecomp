@@ -1,0 +1,9 @@
+# Known VC8 declaration-count-sensitive functions (exempt from header-migration reach vetoes).
+# Format: 0xADDRESS  QualifiedName  # evidence
+#
+# VC8 internal symbol-numbering tie-breaks can swap two independent loads when the total number of
+# declarations preceding a function in a translation unit changes (unrelated to what is declared).
+# These functions settle only when their original translation unit's real #include set is restored.
+# See dev/2026-11-23-central-blockers.md, dev/2026-11-24-cluster-ES2.md, and docs/compiler_tips.md.
+
+0x00557590  GraphicsStructures::BuildPrimitiveBlueprint  # 4-byte load swap in first loop (mov edx,[esp+0x68] / mov edi,[esp+0x18]) triggered by any member count change in ECString.h

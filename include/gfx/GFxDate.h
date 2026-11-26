@@ -2,6 +2,7 @@
 #define INC_GFXDATE_H
 
 #include "GFxAction.h"
+#include "GFxObjectProto.h"
 
 #ifndef GFC_NO_FXPLAYER_AS_DATE
 

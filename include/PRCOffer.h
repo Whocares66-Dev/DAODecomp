@@ -16,7 +16,6 @@ public:
     // virtual ~PRCOffer();  // override slot 1 of the table at +28, 0x004AC420 (not declared: secondary table)
     // virtual ~PRCOffer();  // override slot 0 of the table at +32, 0x004AC400 (not declared: secondary table)
 
-    char pad_00B8[0x18];  // +0xB8 nothing proves a field here
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a0D0;  // +0xD0
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a0F8;  // +0xF8
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a120;  // +0x120

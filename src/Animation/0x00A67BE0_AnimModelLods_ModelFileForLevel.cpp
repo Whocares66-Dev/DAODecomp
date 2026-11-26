@@ -1,6 +1,11 @@
 #include "AnimModelLods.h"
 #include "Resources.h"
 
+// out of line in the exe (0x004C3F90, the pool string's resize)
+namespace std {
+template<> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
+}
+
 class LodManager {
 public:
     static char* __cdecl LevelOrderRow(int row);
@@ -32,7 +37,7 @@ int AnimModelLods::ModelFileForLevel(ECBase::ECString* name, unsigned int level,
             }
             result = 0;
         }
-        out->FUN_004C3F90(out->size() - 4);
+        out->resize(out->size() - 4);
     } else {
         *out = g_emptyString;
     }

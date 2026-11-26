@@ -43,7 +43,7 @@ void EclipseGame::ProcessCommandIni()
                     if (nl > n) break;
                     nl = text.find(10, pos);
                     if (nl <= n) {
-                        unsigned eq = text.FUN_004C1090((void*)L" =", pos);
+                        unsigned eq = (unsigned)text.find_first_of(L" =", pos);
                         if (eq < nl) {
                             key = TRIM(text.CheckedSubstring(pos, eq - pos));
                             value = TRIM(text.CheckedSubstring(eq + 1, nl - eq));

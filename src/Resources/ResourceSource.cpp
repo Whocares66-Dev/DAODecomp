@@ -33,7 +33,7 @@ typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1]
 // From src/Resources/0x004CC1E0_ECResMan_ResourceSource_GetFileName.cpp
 // FUNCTION: 0x004CC1E0
 ECBase::ECString ECResMan::ResourceSource::GetFileName() {
-    int pos = name.FUN_004C10F0(L"\\:", 0xffffffff);
+    int pos = (int)name.find_last_of(L"\\:", 0xffffffff);
     if (pos > 0) {
         return name.CheckedSubstring(pos + 1, 0xffffffff);
     }

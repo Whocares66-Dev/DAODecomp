@@ -54,7 +54,7 @@ void* GuiExternal::BuildSendMessage(void* out, void* args, unsigned int count) {
     if (args != 0 && count > 0) {
         const char* name = ((SendArgs*)args)->name;
         ECBase::ECString whole(name);
-        unsigned int dot = whole.FUN_004C10F0(L".", 0xffffffff);
+        unsigned int dot = (unsigned int)whole.find_last_of(L".", 0xffffffff);
         ECBase::ECString head = whole.CheckedSubstring(0, dot);
         ECBase::ECString tail = whole.CheckedSubstring(dot + 1, 0xffffffff);
         SmartData::Token* t = SmartData::TokenManager::Get()->Find(&head, 0);

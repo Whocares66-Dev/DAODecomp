@@ -30,7 +30,7 @@ int CCSoundObject::CreateEventInstance() {
  if (!sound.empty()) {
    eventInstance = new SoundEventInstance();
    bool flag = true;
-   int n = ((ECBase::ECString*)&sound)->FUN_004C1090(L"/", 0);
+   int n = (int)((ECBase::ECString*)&sound)->find_first_of(L"/", 0);
    if (n > 0) {
      ECBase::ECString lower = ((ECBase::ECString*)&((ECBase::ECString*)&sound)->Left(n))->ToLowerAscii();
      if (lower.find(DAT_00C38BE8, 0) == 0) flag = false;

@@ -56,9 +56,9 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int* outCount, unsigned int* outUn
                 if (wcsncmp(magic, L"ERF V2.0", 8) == 0) {
                     if (file->Read(h20.data, 0x10, 1) == 0x10) {
                         *outCount = h20.data[0];
-                        int dot = name.FUN_004C10F0(L".", 0xffffffff);
+                        int dot = (int)name.find_last_of(L".", 0xffffffff);
                         if (dot > 0) {
-                            int prev = name.FUN_004C10F0(L".", dot - 1);
+                            int prev = (int)name.find_last_of(L".", dot - 1);
                             if (prev > 0) {
                                 if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii().operator==(L".gpu"))
                                     *(unsigned short*)ec |= 0x10;
@@ -69,9 +69,9 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int* outCount, unsigned int* outUn
                 } else if (wcsncmp(magic, L"ERF V2.2", 8) == 0) {
                     if (file->Read(h22.data, 0x28, 1) == 0x28) {
                         *outCount = h22.data[0];
-                        int dot = name.FUN_004C10F0(L".", 0xffffffff);
+                        int dot = (int)name.find_last_of(L".", 0xffffffff);
                         if (dot > 0) {
-                            int prev = name.FUN_004C10F0(L".", dot - 1);
+                            int prev = (int)name.find_last_of(L".", dot - 1);
                             if (prev > 0) {
                                 if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii().operator==(L".gpu"))
                                     *(unsigned short*)ec |= 0x10;

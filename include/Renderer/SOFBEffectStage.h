@@ -10,7 +10,7 @@
 #include "Renderer/FrameBufferStage.h"
 
 namespace Renderer {
-class SOFBEffectStage : public Renderer::ISubmissionOperation {
+class SOFBEffectStage : public ISubmissionOperation {
 public:
     virtual ~SOFBEffectStage();  // slot 0, 0x004718C0
     virtual void Execute(void* objects);  // override slot 1, matched, 0x00471830

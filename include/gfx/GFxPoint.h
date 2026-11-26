@@ -4,6 +4,7 @@
 #ifndef GFC_NO_FXPLAYER_AS_POINT
 
 #include "GFxObject.h"
+#include "GFxObjectProto.h"
 
 class GASPointObject;
 class GASPointProto;

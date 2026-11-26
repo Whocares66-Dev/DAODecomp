@@ -1,0 +1,114 @@
+# Bottom-Up Topological Header Recovery Plan (2026-11-25)
+
+## 1. The Catch-22 We Are Breaking
+
+Decompiling individual functions in isolation produced fast early match throughput (~21k+ functions), but left a layer of local stand-ins (`namespace std`, `#define std/wstring`, private `ECString` / `ECDynArray` / `std::vector` copies, pointer-instead-of-reference signatures). Fixing shared headers has felt like an endless slog because **two separate invariants were coupled into one blocking gate**:
+
+1. **Legacy stand-ins had veto power over exe-proven headers.** Requiring 0 regressions across every transitive includer meant a proven header fix (`ECString.h`, `CTlkTable.h`, `StdWString.h`, `RIMTreeManager.h`) was held back whenever it broke a previously matched `.cpp` that only compiled against a fake local type or a VC8 declaration-count tie-break (`0x00557590 BuildPrimitiveBlueprint`).
+2. **Rewriting `.cpp` consumers against moving headers multiplied work.** Migrating a `.cpp` file while headers beneath it still carry `namespace std` or duplicate foundation classes forces repeated rewrites.
+
+## 2. Core Principle: Separate Exe-Proven Layout Truth from Usage Details
+
+In VC8 x86 binaries, **~85–90% of a class header is statically extractable from `DAOrigins.exe` upfront**, before inspecting callers or rewriting `.cpp` consumers:
+
+| Knowable upfront from `DAOrigins.exe` (monotonic facts) | Genuinely usage-dependent (~10–15%) |
+|---|---|
+| `sizeof(T)` and array strides (`tools/alloc_index.py`) | `const T&` vs `T*` vs `T&` (default to `const T&` unless `NULL` is passed) |
+| Direct/indirect inheritance & base offsets (MSVC RTTI) | `const` method qualification (e.g. `operator<` non-const in `ECString`) |
+| Exact vftable slot count, slot offsets, overrides, `_purecall` (`tools/header_gate.py`) | Inline vs out-of-line tiny helpers |
+| Scalar/pointer field offsets & widths (`tools/member_witness.py`) | Pointer target refinement (`void*` -> `CCCreature*`) & signedness |
+| **Composite subobject member types & offsets** from ctors/dtors (`tools/subobject_witness.py`) | Minor register/scheduling quirks |
+| Out-of-line method list, `static` vs `__thiscall`, `ret N`, hidden `sret` (`tools/exe_functions.py`, `tools/method_check.py`) | |
+
+### Proof of upfront composite extraction (`tools/subobject_witness.py`)
+
+Running `python tools/subobject_witness.py Online::EntitlementInfo AddInItem CTlkTable LocString RIMTreeManager` extracts the exact embedded subobjects directly from constructor/destructor disassembly in ~2 seconds with zero consumer files read:
+
+- **`Online::EntitlementInfo`**: `+0x0 ECBase::ECString`, `+0x24 ECBase::ECString` (ctor, copy_ctor, dtor)
+- **`AddInItem`**: all 14 `ECBase::ECString` fields (`+0x0, +0x1c, ..., +0x184`), `+0x1b0 ECBase::ECDynArray<PrereqItem>`, `+0x1c0 ECBase::ECDynArray<PRCItem>`
+- **`CTlkTable`**: `+0x0 [BASE] Messages::MessageObserver`, `+0x24 ECBase::ECDynArray<CTlkTable::TlkEntry>`
+- **`LocString`**: `+0x8 ECBase::ECString`
+- **`RIMTreeManager`**: `+0x0 [BASE] Messages::Observable`, five `ECBase::ECDynArray<?>` fields at `+0xc, +0x1c, +0x2c, +0x3c, +0x50`
+
+## 3. Two-Tier Gate (Revoking the Stand-In Veto)
+
+Header changes are gated on **exe truth + clean units**, not legacy stand-in debt:
+
+1. **Header Truth Gate (hard fail):**
+   - `python tools/header_gate.py . <base> HEAD` (compiles alone, `sizeof`, RTTI vftable slots & names, no duplicate owners)
+   - `python tools/method_check.py --all <changed-headers>` (every `// 0xADDR`-annotated declaration matches library name, `ret N` including hidden `sret` on value-returning operators, `static` vs `ecx`, and signature row parameter count)
+   - `python tools/strict_lines.py <compare-dir> <base> HEAD` (added/edited data members confirmed by exe witnesses)
+2. **Clean Reach Gate (hard fail on clean units only):**
+   - `python tools/reach_compare.py <after> <before> --split-standins --out-standins <requeue.tsv>`
+   - **`LOST_CLEAN`** (regression in a stand-in-free unit): **fails the gate** — fix the header or clean caller before landing.
+   - **`LOST_STANDIN`** (regression in a legacy `.cpp` that still has `namespace std`, `#define std/wstring`, `Legacy/`, or local class stand-ins): **does NOT veto the header** — logged to `<requeue.tsv>` for parallel adoption agents (`tools/drive.py`).
+   - **`LOST_FLAKY`** (registered VC8 declaration-count tie-breaks in `dev/decl-count-flaky.txt`, e.g. `0x00557590 GraphicsStructures::BuildPrimitiveBlueprint`): **advisory only**, never blocks a proven header change.
+
+## 4. Measured `include/` Topology & Bottom-Up Migration Order
+
+Measured by `python tools/header_topo.py` (2026-11-25):
+
+- **2,052 headers** across **32 topological tiers** (`Tier 0..31`), with only **8 tiny cyclic SCCs** (all 2- or 4-file parent/nested-entry pairs).
+- **Only 36 std/legacy poison-pill headers** remain across the entire tree (`namespace_std=35`, `define_std=1`, `legacy_standin=2`), ALL concentrated in **Tiers 0–8** (Tiers 9–31 have **0** std/legacy poison pills).
+- **140 headers** still hold non-canonical duplicate class definitions across 234 class names (led by `std::vector` 13, `ECBase::ECDynArray` 12, `std::wstring` 11, `ECBase::ECString` 6, `SynchSafePointer` 6, `SafePointer` 5, `SmartData::Attribute` 4).
+
+### Execution Waves (Strict Bottom-Up Order)
+
+1. **Wave 0 — Freeze Foundation Headers (Tiers 0–1, highest reach):**
+   - `ECMemory/StringAllocator.h`, **`ECBase/ECString.h`** (Tier 1, 546 transitive headers, 6,706 `src/` reach), `ECBase/ECDynArray.h`, `Math/*`, `SmartData/Attribute.h`, `LocString.h`, `General/SafePointer.h`, `Multithreading/Mutex.h`, `Multithreading/SynchSafePointer.h`.
+   - Every out-of-line method annotated with `// 0xADDR` and passing `tools/method_check.py --all`.
+   - Eliminate all `FUN_*` stand-in methods on foundation headers (use explicit STL specializations where VC8 calls out-of-line COMDATs).
+2. **Wave 1 — Clear Tier 0 Poison Pills (7 headers, all `READY`):**
+   - `GuiMovieSet.h` (7), `ListWithDefault.h` (5), `LodBand.h` (5), `GUI/ScaleformAtlas.h` (4), `AnimBase/TreeClipCache.h` (2), `ECResMan/ReadRequestTask.h` (2), `ScaleformAtlasReader.h` (2).
+   - Remove every `namespace std` block and duplicate foundation class; verify with `header_gate.py` + `reach_compare.py --split-standins`.
+3. **Wave 2 — Clear Tier 1 Poison Pills (11 headers, all `READY`):**
+   - `D3DDriver/D3DStateCache.h` (127), `Renderer/SubmissionGroup.h` (8), `Renderer/LightStatePool.h` (6), `D3DDriver/D3DVertexShader.h` (3), `MapItemIteratorImpl.h` (3), `Graphics/MaterialObjectBuilderXML2.h` (2), `Renderer/EclipseUmbraCommander.h` (2), `Renderer/SubmissionQueueNULL.h` (2), `EC/ModelPlacementOverrides.h` (1), `ECResMan/TaskPool.h` (1), `GraphicsStructures/PHYToXMLBuilder.h` (1).
+4. **Wave 3 — Clear Tier 2 Poison Pills (10 headers):**
+   - `Gff4/File.h` (206), `Multithreading/SynchSafePointerListBase.h` (114), `Pathfinding/Path.h` (62), `DADM.h` (32), `Renderer/LightState.h` (24), `SmartData/NullAttribute.h` (9), `Renderer/SubmissionQueueProgram.h` (7), `PlotDestinationMap.h` (4), plus retiring `Legacy/AddInItemStandIns.h` (12) and `Legacy/AddInRecordStandIns.h` (11).
+5. **Wave 4 — Clear Tiers 3–8 Poison Pills (8 headers) & Remaining Non-Canonical Duplicates:**
+   - `D3DDriver/D3DPixelShader.h`, `Graphics/MaterialStateBuilderXML2.h` (the last `#define std` header!), `Renderer/SQProgramBuilderXML2.h`, `D3DDriver/D3DUmbraRenderer.h`, `FacialAnimation/FacialAnimationBlueprint.h`, `CSAreaList.h`, `TexManager/TextureLoadTaskPool.h`, `Renderer/FrameBufferEffects.h`.
+   - Then sweep the remaining non-canonical `dup_class` headers reported by `tools/header_topo.py`.
+6. **Wave 5 — Parallel Adoption & Original-TU Consolidation:**
+   - Only *after* a tier's headers are frozen, run parallel adoption agents (`work: adopt`) on queued `LOST_STANDIN` files — rewriting each `.cpp` **once** against stable headers.
+   - For remaining open functions and messy multi-method classes, group by **original translation unit / contiguous address range** (solving both `const T&`/`const`/inline soft details and `SAMEUNIT:` register conventions from `dev/2026-11-24-gl-subset.md` in one pass).
+
+## 5. Proof on `include/ECBase/ECString.h` (Wave 0 Pilot)
+
+`ECBase/ECString.h` is the highest-reach engine header in the project (**Tier 1**, 1 local dep `ECMemory/StringAllocator.h`, **546 transitive headers**, **1,713 direct `src/` includers**, **6,706 transitive `src/` includers**).
+
+### Changes derived strictly from `DAOrigins.exe`
+
+1. **Updated 7 rows in `DAOAddressLibrary/data/addresses.csv`** (`addrlib.py check` + `kept`: 0 faults, 0 IDs/addresses changed):
+   - ID `4502` (`0x004C0E80`): `ECBase::ECString::operator!=(const wchar_t*) const`
+   - IDs `4510`–`4513` (`0x004C1090`, `0x004C10C0`, `0x004C10F0`, `0x004C1120`): `PoolString`'s out-of-line 2-arg `find_first_of`, `find_first_not_of`, `find_last_of`, `find_last_not_of`
+   - ID `4545` (`0x004C29E0`): `FromDouble` -> `ECBase::ECString::ECString(double,const wchar_t*)`
+   - ID `10310` (`0x005CC6F0`): `String::LowerCaseCrc32` -> `ECBase::ECString::LowerCaseCrc32`
+2. **Annotated all 72 out-of-line method declarations with `// 0xADDR`** so `tools/method_check.py --all include/ECBase/ECString.h` audits the entire API (previously only 5 lines were checked, with 2 FAIL).
+3. **Added all 3 missing exe-proven converting constructors** previously blocked by `BuildPrimitiveBlueprint`'s declaration-count flip / upstream naming:
+   - `ECString(unsigned long value, const wchar_t* format); // 0x004C2840`
+   - `ECString(float value, const wchar_t* format); // 0x004C2910`
+   - `ECString(double value, const wchar_t* format); // 0x004C29E0`
+4. **Eliminated ALL 8 `FUN_004C*` stand-in declarations from `ECString.h` (0 `FUN_*` methods remain):**
+   - `FUN_004C0E80` -> `operator!=(const wchar_t*) const` (`0x004C0E80`); updated its 2 callers (`GUI_ScaleformManager_GetMovieDef.cpp`, 0 bytes differ; `EC_CExteriorChunk_LoadDetailRim.cpp`, MATCH).
+   - `FUN_004C3F90` -> real `PoolString::resize(size_type)` (`0x004C3F90`); updated its 2 callers (`AnimModelLods_ModelFileForLevel.cpp`, `EC_Cutscene_Actor_AddAnimation.cpp`) -> both MATCH.
+   - `FUN_004C0BF0` (`PoolString::compare`) and `FUN_004C03F0` (`PoolString::find`) -> replaced in `src/Core/ECString.cpp` (`EndsWith`, `Find`) with real `BaseString::compare` / `BaseString::find` -> all **28/28** functions in `ECString.cpp` MATCH.
+   - `FUN_004C1090`, `FUN_004C10C0`, `FUN_004C10F0`, `FUN_004C1120` -> declared as explicit `std::basic_string<...>` out-of-line specializations (`find_first_of`, `find_first_not_of`, `find_last_of`, `find_last_not_of`); migrated all 11 callers (`ECString.cpp` + 10 engine units) -> all match / 0 bytes differ.
+5. **Fixed 5 bugs in `tools/method_check.py`** surfaced by auditing `ECString.h`:
+   - Value-returning operators (`operator+` returning `ECString`) now count VC8's hidden return pointer (`sret`).
+   - Free functions in namespaces (`ECBase::operator+`) are no longer misclassified as `__thiscall` members.
+   - Member typedefs (`size_type`) resolve in class scope via `struct _DaoProbe : public ::<cls>`.
+   - Variadic `...` is stripped from both sides before comparing parameter counts (`Format`).
+   - Raw `__thiscall` signature rows whose first parameter isn't literally named `this` (e.g. `void *lhs`) strip `this` properly, and `size_type` is recognized as a builtin scalar return type.
+
+### Verification Results
+
+- `sizeof(ECBase::ECString) == 0x1C` (28 bytes): **PASS**
+- `tools/method_check.py --all include/ECBase/ECString.h`: **72/72 PASS, 0 fail** (was 3 PASS, 2 FAIL; **0 `FUN_*` declarations remain**)
+- `tools/daocheck.py src/Core/ECString.cpp`: **28/28 MATCH**
+- `tools/daocheck.py src/Core/0x005CC6F0_String_LowerCaseCrc32.cpp`: **MATCH**
+- All migrated `FUN_004C*` callers (14 units checked): **all MATCH / 0 bytes differ** (`ResourceSource.cpp` 12/12 MATCH, `ProcessCommandIni`, `GetEventPath`, `PinProject`, `EventExists`, `CreateEventInstance`, `BuildSendMessage`, `InstantiateAsCrust`, `ErfSource::ReadHeader`, `ModelFileForLevel`, `AddAnimation`, `LoadDetailRim` all MATCH)
+- `GraphicsStructures::BuildPrimitiveBlueprint` (`0x00557590`): **MATCH**
+- **Full transitive header compile sweep (`547` headers reaching `ECBase/ECString.h`, `cl /Zs`):** **543/547 compile cleanly; 0 new failures** (the 4 failures all already failed identically on `HEAD`).
+- **All `1,713` direct `src/` includers of `ECBase/ECString.h`:** **0 regressions** (`lost_clean = 0`, `lost_standin = 0`, `lost_flaky = 0`).
+
+

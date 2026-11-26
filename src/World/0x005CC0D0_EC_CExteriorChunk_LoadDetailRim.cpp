@@ -46,7 +46,7 @@ bool EC::CExteriorChunk::LoadDetailRim(int detail, bool block)
  if (!mgr->IsRimRegistered(&rim)) {
   if (gpu.size() && gpuRegistered) {
    unsigned length = names[detail].size();
-   if (length < 4 || (unsigned char)name.Right(4).FUN_004C0E80(L".gpu")) name.append(L".gpu");
+   if (length < 4 || (name.Right(4) != L".gpu")) name.append(L".gpu");
    { RimName<TemporaryRimStorage> updated(name, L".rim", result); rim = *result; }
   } else return true;
  }

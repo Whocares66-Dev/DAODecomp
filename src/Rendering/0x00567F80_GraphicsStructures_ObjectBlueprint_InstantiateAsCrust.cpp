@@ -90,7 +90,7 @@ GraphicsStructures::Object* GraphicsStructures::ObjectBlueprint::InstantiateAsCr
     if (copy.size() == 0) {
         ++instanceCount;
         copy = baseName;
-        unsigned idx = copy.FUN_004C1090((void*)L".", 0);
+        unsigned idx = (unsigned)copy.find_first_of(L".", 0);
         if (idx != 0xffffffff) {
             copy = copy.CheckedSubstring(0, idx);
         }

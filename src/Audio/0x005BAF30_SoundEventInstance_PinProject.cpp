@@ -12,7 +12,7 @@ void SoundEventInstance::PinProject(bool pin)
     if (ownedByManager == 0 && holdsProject == 0 && pin) {
         ECBase::ECString path;
         if (GetEventPath(&path)) {
-            int n = path.FUN_004C1090(DAT_00aebf7c, 0);
+            int n = (int)path.find_first_of(DAT_00aebf7c, 0);
             if (n >= 0)
                 {
                 typedef ECBase::ECString& (ECBase::ECString::*CopyAssignment)(const ECBase::ECString&);
