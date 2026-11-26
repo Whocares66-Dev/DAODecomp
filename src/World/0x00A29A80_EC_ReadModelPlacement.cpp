@@ -18,9 +18,7 @@
 
 #include "Gff4/ListReader.h"
 
-#define stdext PlacementStdExt
 #include "EC/ModelPlacement.h"
-#undef stdext
 typedef __m128 Vec4A;
 struct ViewStorage : Gff4::TemplateView { ViewStorage() {} };
 
@@ -36,8 +34,8 @@ struct Vector4f { float x, y, z, w;
 
 }
 
-typedef stdext::hash_map<std::wstring, Math::Vector4f> PlacementColors;
-template<> Math::Vector4f& PlacementColors::operator[](const std::wstring&);
+typedef stdext::hash_map<ECBase::ECString, Math::Vector4f> PlacementColors;
+template<> Math::Vector4f& PlacementColors::operator[](const ECBase::ECString&);
 
 namespace EC {
 // FUNCTION: 0x00A29A80
@@ -60,7 +58,7 @@ void __stdcall ReadModelPlacement(Gff4::StructReader* reader, ModelPlacement* re
     Math::Vector4f* q = (Math::Vector4f*)rd->ReadFloatVector4ById(&Math::Vector4f(), 5, &defaults.x);
     *(Math::Vector4f*)&rec->unk0.unk10 = *q;
 
-    rec->unk13d = (reinterpret_cast<const ECBase::ECString&>(rec->unkB0).size() > 4 && ((ECBase::ECString*)&(*(const std::wstring*)&rec->unkB0).substr(0u, 4u))->EqualsNoCase(L"prp_")) ? 1 : 0;
+    rec->unk13d = (rec->unkB0.name.size() > 4 && rec->unkB0.name.CheckedSubstring(0u, 4u).EqualsNoCase(L"prp_")) ? 1 : 0;
 
     rec->unk0.unk20 = 1.0f;
     fld = TEMPLATE_VIEW(*rd)->FindFieldById(0xbf3);
@@ -109,7 +107,7 @@ void __stdcall ReadModelPlacement(Gff4::StructReader* reader, ModelPlacement* re
             fld = TEMPLATE_VIEW(elem)->FindFieldById(0xdb3);
             const wchar_t* ps = (const wchar_t*)elem.ReadStringPtr(fld, &stringDefault);
             {
-            std::wstring key(ps);
+            ECBase::ECString key(ps);
             Aligned4 value;
             elem.ReadFloatVector4(&value, TEMPLATE_VIEW(elem)->FindFieldById(0xdb4), &defaults.x);
             Math::VectorUA4f src((const void*)&value);

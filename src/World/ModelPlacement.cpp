@@ -7,11 +7,9 @@ template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Strin
 template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >& std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::operator=(const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >&);
 #include "ECBase/ECString.h"
 #include <vector>
-// Select the engine allocator in this unit without changing shared declarations.
-#define wstring basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >
-#include "../../include/EC/ModelPlacement.h"
-#undef wstring
+#include "EC/ModelPlacement.h"
 #include "Gff4/StructReader.h"
+__forceinline Math::VectorUA4f::VectorUA4f() {}
 template<> void std::vector<EC::ModelPlacement::LightmapAtlas>::push_back(const EC::ModelPlacement::LightmapAtlas&);
 #define unkC4 unkB0.name.size()
 #define unk10 unk0.unk10
@@ -32,7 +30,7 @@ void* EC::ModelPlacement::CreateObject(void* placement) {
     void* result = 0;
     if (self->unkC4 != 0) {
         GraphicsStructures::GraphicsStructuresManager* m = GraphicsStructures::GraphicsStructuresManager::Get();
-        result = m->slot3(&self->unkB0);
+        result = m->CreateObject(&self->unkB0);
     }
     return result;
 }
@@ -44,7 +42,7 @@ EC::ModelPlacement::~ModelPlacement() {
 
 // From src/World/0x005CE8A0_EC_ModelPlacement_ModelPlacement.cpp
 // FUNCTION: 0x005CE8A0
-EC::ModelPlacement::ModelPlacement() : overrides(EC::Vec4Arg()) {
+EC::ModelPlacement::ModelPlacement() : overrides(Math::VectorUA4f()) {
     unk13c = 0;
     unk13d = 0;
 }
@@ -61,9 +59,7 @@ void* EC::ModelPlacement::operator=(void* other) {
     unk20 = o->unk20;
     unk24 = o->unk24;
     unk40 = o->unk40;
-    if (&overrides != &o->overrides) {
-        ((stdext::hash_map<unsigned int, ECBase::PoolString>*)&overrides)->_Copy(&o->overrides);
-    }
+    overrides.parameters = o->overrides.parameters;
     unkB0.operator=(o->unkB0);
     unk13c = o->unk13c;
     unk13d = o->unk13d;

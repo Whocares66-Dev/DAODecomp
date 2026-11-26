@@ -220,7 +220,7 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
             ((IDirect3DDevice9*)device)->SetMaterial(&material);
             driver->stateCache.DrawPrimitiveUP(2, 1, &v, 0xc);
         }
-        debugLines.clear(false);
+        debugLines.Clear(false);
     }
 }
 
@@ -229,7 +229,7 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
 void D3DDriver::D3DUmbraRenderer::DrawLine(void* from, void* to, void* color)
 {
     Vec4 tmp;
-    DebugLine line;
+    __declspec(align(16)) DebugLine line;
     *(float*)&line.c0 = 0.0f;
     *(float*)&line.c1 = 0.0f;
     *(float*)&line.c2 = 0.0f;

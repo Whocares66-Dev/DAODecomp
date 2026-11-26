@@ -140,7 +140,6 @@ extern Multithreading::SynchSafePointer<void> g_areaColorCurveTexture,g_defaultC
 void __cdecl LoadFBEffectFileByName(void* fileName);
 void __cdecl CreateFullScreenQuad();
 }
-namespace std { void _Sort(Renderer::FrameBufferEffect** first,Renderer::FrameBufferEffect** last,int ideal,int pred); }
 extern Multithreading::Mutex g_renderTargetMutex;
 extern ECBase::ECDynArray<void*> g_autoClearResources;  // the FBRenderTargetResource* the auto-clear pass walks
 extern Graphics::RenderTarget* g_mainRenderTarget;

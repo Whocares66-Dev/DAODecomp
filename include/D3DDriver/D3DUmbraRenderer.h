@@ -9,6 +9,7 @@
 #include "Renderer/IUmbraRenderer.h"
 #include "Math/VectorUA4f.h"
 #include "Umbra/Commander.h"
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 
 extern int DAT_00c140fc;
@@ -31,7 +32,7 @@ namespace D3DDriver {
 struct Vec3 { int x, y, z; };
 struct Vec4 { float x, y, z, w; };
 struct Quad4i { int x, y, z, w; };
-__declspec(align(16)) struct DebugLine {
+struct DebugLine {
     union { Vec4 from; struct { Vec3 from3; int pad0; }; };
     union { Vec4 to; struct { Vec3 to3; int pad1; }; };
     union { struct { unsigned int c0, c1, c2, c3; }; Vec3 color; Quad4i c; };
@@ -51,30 +52,11 @@ struct D3DMatrix {
 };
 }
 
-namespace std {
-template<> class vector<D3DDriver::DebugLine> {
-public:
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void push_back(const D3DDriver::DebugLine& line);
-    bool empty();
-    void clear(bool freeStorage);
-
-    void* proxy;
-    D3DDriver::DebugLine* volatile first;
-    D3DDriver::DebugLine* volatile last;
-    D3DDriver::DebugLine* end;
-
-    __forceinline unsigned int size() {
-        D3DDriver::DebugLine* p = first;
-        return p ? last - p : 0;
-    }
-    __forceinline D3DDriver::DebugLine& operator[](unsigned int i) {
-        return i < size() ? first[i] : *(D3DDriver::DebugLine*)&DAT_00c140fc;
-    }
-};
-}
+// Out-of-line vector/ECDynArray operations for D3DDriver::DebugLine.
+template<> std::vector<D3DDriver::DebugLine>::vector(std::vector<D3DDriver::DebugLine>::size_type);
+template<> void std::vector<D3DDriver::DebugLine>::_Tidy() throw();
+template<> void std::vector<D3DDriver::DebugLine>::push_back(const D3DDriver::DebugLine&);
+template<> bool std::vector<D3DDriver::DebugLine>::empty() const;
 
 namespace D3DDriver {
 class D3DUmbraRenderer : public Renderer::IUmbraRenderer {
@@ -106,7 +88,7 @@ public:
     IDirect3DDevice9* device;                       // +0x04
     IDirect3DVertexDeclaration9* vertexDeclaration; // +0x08
     ECBase::ECHashMap<unsigned int, void*> queries; // +0x0c
-    std::vector<D3DDriver::DebugLine> debugLines;              // +0x3c
+    ECBase::ECDynArray<D3DDriver::DebugLine> debugLines;       // +0x3c
     D3DGraphicsDriver* driver;                     // +0x4c
     DWORD savedRenderStates[8];                    // +0x50
 };

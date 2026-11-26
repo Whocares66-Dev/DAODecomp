@@ -1,6 +1,10 @@
 #include "ECBase/ECString.h"
 #include "Renderer/FrameBufferResource.h"
+#include <algorithm>
 #include "../../include/Renderer/FrameBufferEffects.h"
+
+template<> void std::_Sort<Renderer::FrameBufferEffect**, int, int>(
+    Renderer::FrameBufferEffect**, Renderer::FrameBufferEffect**, int, int);
 #include "Graphics/MaterialObjectInstance.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
