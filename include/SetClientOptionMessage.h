@@ -2,16 +2,6 @@
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
 
-class Archive {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Serialize(void* p);
-};
-
 class SetClientOptionMessage : public Messages::GameMessage {
 public:
     SetClientOptionMessage();

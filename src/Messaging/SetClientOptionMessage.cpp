@@ -1,5 +1,17 @@
 #include "../../include/SetClientOptionMessage.h"
 
+namespace {
+class Archive {
+public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Serialize(void* p);
+};
+}
+
 // From src/Messaging/0x005DD6D0_SetClientOptionMessage_GetType.cpp
 // FUNCTION: 0x005DD6D0
 void* SetClientOptionMessage::GetType()
