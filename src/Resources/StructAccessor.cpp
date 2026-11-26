@@ -1,3 +1,5 @@
+#include "Data/StructAccessor.h"
+
 namespace Data {
 class StructAccessor;
 }
@@ -6,13 +8,8 @@ namespace TlkString {
 void * __cdecl ReadFromStruct(void *out, void *reader, int offset);
 }
 
-namespace Data {
-class StructAccessor {
-public:
-    static void * __cdecl ReadFieldNameSet(void *dst, void *accessor, int offset);
-};
-}
 
+// From src/Resources/0x0062F0E0_Data_StructAccessor_ReadFieldNameSet.cpp
 // FUNCTION: 0x0062F0E0
 void * __cdecl Data::StructAccessor::ReadFieldNameSet(void *dst, void *accessor, int offset)
 {

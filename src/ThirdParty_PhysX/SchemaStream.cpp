@@ -1,20 +1,40 @@
-#include "../../include/NXU/SchemaStream.h"
+#include "NXU/SchemaStream.h"
 #include <string.h>
 #include <stdlib.h>
+#include "NXU/SchemaStream.h"  // verified class header (tools/adopt.py)
+
 void* operator new(unsigned int);
+
 namespace NXU {
 unsigned int nxu_fwrite(void*, unsigned int, unsigned int, NXU_FILE*);
+}
+
+namespace NXU {
 unsigned int nxu_fread(void*, unsigned int, unsigned int, NXU_FILE*);
+}
+
+namespace NXU {
 const char* getElement(const char*);
+}
+
+namespace NXU {
 const char* getGlobalString(const char*);
+}
+
+namespace NXU {
 const char* EnumToString(unsigned int);
+}
+
+namespace NXU {
 int nxu_fseek(NXU_FILE*, int, int);
 }
+
 __declspec(noinline) void NXU::SchemaStream::FUN_008B7060(int value) {
     if (count < 32) { offsets[count] = value; ++count; }
 }
 
-// From src/ThirdParty_PhysX/0x008B7150_NXU_SchemaStream_setCurrentCollection.cpp
+
+// From src/ThirdParty_PhysX/SchemaStream.cpp
 // FUNCTION: 0x008B7150
 void NXU::SchemaStream::setCurrentCollection(unsigned int collection)
 {
@@ -340,5 +360,21 @@ void NXU::SchemaStream::store(NxArray<NxTri>* values, const char* element, unsig
             FUN_008B7790(count);
             if (count) write(values->begin(), count);
         }
+    }
+}
+
+// From src/ThirdParty_PhysX/0x008B78F0_FUN_008B78F0.cpp
+// FUNCTION: 0x008B78F0
+void NXU::SchemaStream::write(const NxVec3* data, unsigned int count)
+{
+    if (swapBytes) {
+        if (count > 0) {
+            do {
+                write(const_cast<NxVec3*>(data));
+                data = data + 1;
+            } while (--count != 0);
+        }
+    } else {
+        writeMem(data, count * 12);
     }
 }

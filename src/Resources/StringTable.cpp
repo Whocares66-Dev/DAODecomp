@@ -1,12 +1,7 @@
+#include "StringTable.h"
 #include "ECBase/ECString.h"
 
-class StringTable {
-public:
-    char pad0[8];
-    unsigned char* data;
-    static void* GetStringAtOffset(void* out, void* blob, int offset);
-};
-
+// From src/Resources/0x00474240_StringTable_GetStringAtOffset.cpp
 // FUNCTION: 0x00474240
 void* __cdecl StringTable::GetStringAtOffset(void* out, void* blob, int offset)
 {

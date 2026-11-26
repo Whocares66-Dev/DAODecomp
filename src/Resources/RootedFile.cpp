@@ -1,23 +1,34 @@
-#include "../../include/Gff4/RootedFile.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/TemplateView.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 
 using namespace Gff4;
-
-
-namespace ECMemory {
-}
-
-namespace Gff4 {
-
-}
 
 __forceinline bool IsGff4(const ImageView& view)
 {
     return view.unk0 != 0 && view.unk4 > 0x1c && *(const int*)view.unk0 == 0x20464647 && ((const int*)view.unk0)[1] == 0x302e3456;
 }
 
-// From src/Resources/0x004DEAC0_Gff4_RootedFile_DefineRootTemplate.cpp
+
+// From src/Resources/0x004DAAA0_Gff4_File_GetRootRef.cpp
+// FUNCTION: 0x004DAAA0
+Gff4::BlockRef Gff4::RootedFile::GetRootRef()
+{
+    TemplateView view;
+    GetTemplateViewRef(&view, 0);
+    return BlockRef(rootBlock, 0, TypeWord(view.GetLabel()));
+}
+
+// From src/Resources/0x004DB5B0_Gff4_File_IsRootBlockValid.cpp
+// FUNCTION: 0x004DB5B0
+bool Gff4::RootedFile::IsRootBlockValid()
+{
+    return IsBlockSizeValid(rootBlock);
+}
+
+// From src/Resources/RootedFile.cpp
 // FUNCTION: 0x004DEAC0
 int Gff4::RootedFile::DefineRootTemplate(void* templateByValue)
 {

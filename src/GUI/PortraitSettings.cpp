@@ -1,19 +1,7 @@
+#include "PortraitSettings.h"
 #include "Stub.h"
 
-struct PortraitSettings {
-    int pad0[0x58 / 4];
-    float unk58;
-    float unk5C;
-    float unk60;
-    float unk64;
-    float unk68;
-    int unk6C;
-    float unk70;
-    int pad1[(0x7C - 0x74) / 4];
-    float unk7C;
-    void CopyFrom(void* source);
-};
-
+// From src/GUI/0x007B2730_PortraitSettings_CopyFrom.cpp
 // FUNCTION: 0x007B2730
 void PortraitSettings::CopyFrom(void* source)
 {
