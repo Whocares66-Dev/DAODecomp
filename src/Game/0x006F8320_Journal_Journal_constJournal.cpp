@@ -6,16 +6,10 @@ template<> std::basic_string<wchar_t>::~basic_string();
 
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
-#define std PlotContainers
 #include "PlotDestinationMap.h"
-#undef std
 #undef RegisterClass
 #undef GetClassInfo
-// PlotDestinationMap supplies the ABI vector declaration used here, rather
-// than the library implementation pulled in by MessageObserver.
-#define _VECTOR_
 #include "Messages/MessageObserver.h"
-#undef _VECTOR_
 
 class JournalEntry;
 class PlotGroup;
@@ -106,7 +100,7 @@ public:
     virtual ~Journal();
     SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotList;
     SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> completedPlots;
-    PlotContainers::vector<unsigned int> orphans;
+    ECBase::ECDynArray<JournalEntry*> orphans;
     SmartData::Attribute<ECBase::ECDynArray<PlotGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotGroups;
     SmartData::Attribute<ECBase::ECDynArray<CodexGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> codexGroups;
     SmartData::Attribute<JournalEntry*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> activePlot;

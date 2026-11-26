@@ -1,4 +1,3 @@
-#include "VC8WideStringStorage.h"
 #include <vector>
 template<> void std::vector<void*>::_Tidy() throw();
 // Candidate for 0x006F7070 Journal::~Journal.
@@ -10,18 +9,12 @@ template<> void std::vector<void*>::_Tidy() throw();
 #include "CNetLayerSessionListEntry.h"
 #include <windows.h>
 #include <new>
-#define std PlotMapStorage
-#define ECBase PlotMapBase
 #include "PlotDestinationMap.h"
-#undef ECBase
-#undef std
 #undef GetClassInfo
 #undef RegisterClass
 
 #include "Messages/Observable.h"
-#define _VECTOR_
 #include "Messages/MessageObserver.h"
-#undef _VECTOR_
 
 #include "Messages/Private/ObserverArray.h"
 
@@ -78,7 +71,7 @@ public:
     virtual void Slot3();
     virtual void Slot4();
     virtual void Slot5();
-    virtual unsigned int Hash(std::wstring* s);
+    virtual unsigned int Hash(const ECBase::ECString* s);
 };
 class TokenManager {
 public:
@@ -105,7 +98,7 @@ public:
 struct LocString {
     unsigned char resolved;
     unsigned stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag;
     unsigned char hasText;
     unsigned char isLiteral;
@@ -114,7 +107,7 @@ struct LocString {
 class Journal : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~Journal();
@@ -132,8 +125,21 @@ public:
     SmartData::Attribute<ECBase::ECDynArray<PlotTip*>, SmartData::IndexedPointerMemberLookup> plotDestinations;
     SmartData::Attribute<ECBase::ECDynArray<ConversationRecord*>, SmartData::IndexedPointerMemberLookup> conversations;
     LocString storyText;
-    std::wstring storyPlot;
+    ECBase::ECString storyPlot;
     int maxConversationRecords;
+};
+
+struct JournalTokenStorage {
+    unsigned words[sizeof(ECBase::ECString) / sizeof(unsigned)];
+    __forceinline explicit JournalTokenStorage(const wchar_t* s) {
+        reinterpret_cast<ECBase::ECString*>(words)->ECBase::ECString::ECString(s);
+    }
+    __forceinline ~JournalTokenStorage() {
+        reinterpret_cast<ECBase::ECString*>(words)->~ECString();
+    }
+    __forceinline const ECBase::ECString* ptr() const {
+        return reinterpret_cast<const ECBase::ECString*>(words);
+    }
 };
 
 // FUNCTION: 0x006F7070
@@ -146,9 +152,9 @@ Journal::~Journal()
     ((ECBase::ECDynArray<void*>*)plotGroups.GetAddress_0xC())->DestroyAll(0);
     ((ECBase::ECDynArray<unsigned int>*)plotGivers.GetAddress_0xC())->Clear(0);
     {
-        VC8WideStringStorage token(L"Journal");
+        JournalTokenStorage token(L"Journal");
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int hash = tm->index.Hash(&token.get());
+        unsigned int hash = tm->index.Hash(token.ptr());
         tm->ClearObject(hash);
     }
     ((ECBase::ECDynArray<void*>*)conversations.GetAddress_0xC())->DestroyAll(0);

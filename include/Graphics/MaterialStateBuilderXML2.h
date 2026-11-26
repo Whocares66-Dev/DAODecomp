@@ -1,124 +1,65 @@
 #pragma once
-// Keep the verified string implementation separate from the legacy caller string helpers.
-#define std MaterialStateBuilderECStringStd
-#include "ECBase/ECString.h"
-#undef std
+#include <stddef.h>
 #include <stdlib.h>
 #include <wchar.h>
-#include "XMLParser2/IBuilder.h"
-namespace MaterialStateStorage {
-template<class C> class basic_string {
-public:
-    int pad0;
-    int buf[4];
-    unsigned size, cap;
-    basic_string(const wchar_t* s) { cap=7; size=0; *(wchar_t*)buf=0; assign(s,wcslen(s)); }
-    __forceinline basic_string(wchar_t* s) { cap=7; size=0; *(wchar_t*)buf=0; assign(s,wcslen(s)); }
-    __forceinline basic_string(const wchar_t* s,unsigned n) { cap=7; size=0; *(wchar_t*)buf=0; assign(s,n); }
-    __forceinline ~basic_string() { if(cap>=8) ::operator delete(*(void**)buf); cap=7; size=0; *(wchar_t*)buf=0; }
-    basic_string& assign(const wchar_t*,unsigned);
-};
-class wstring : public basic_string<wchar_t> {
-public:
-    wstring();
-    wstring(wchar_t*);
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring& operator=(const wstring&);
-    void Assign(const wchar_t*);
-};
-template<class T> class vector {
-public:
-    T* first; T* last; T* end;
-    vector(int);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    T& back();
-    void pop_back();
-    bool empty() const;
-    void push_back(const basic_string<wchar_t>&);
-};
-}
-// MaterialBuilderTemp uses the caller's existing string declaration.
-#pragma push_macro("DAO_DECL_WSTRING")
-#define DAO_DECL_WSTRING
+#include <vector>
+#include "ECBase/ECString.h"
 #include "Graphics/MaterialBuilderTemp.h"
-#pragma pop_macro("DAO_DECL_WSTRING")
-
+#include "Multithreading/SynchSafePointer.h"
+#include "XMLParser2/ExpatApi.h"
+#include "XMLParser2/IBuilder.h"
+#include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
-namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    union { T* ptr; int pad[2]; };
-    SynchSafePointer(void*);
-    template<class U> SynchSafePointer(SynchSafePointer<U>*);
-    SynchSafePointer(int);
-    T* operator->();
-    void* GetDword_0x0();
-    void* Assign(void*);
-    void Release();
-    void MakeWeak();
-    template<class U> SynchSafePointer& operator=(const SynchSafePointer<U>&);
-    ~SynchSafePointer() { Release(); }
-};
-}
+
+// Out-of-line PoolString / vector<PoolString> COMDATs called by MaterialStateBuilderXML2.
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >&
+    std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::assign(const wchar_t*, ECBase::PoolString::size_type);
+template<> ECBase::PoolString& std::vector<ECBase::PoolString>::back();
+template<> void std::vector<ECBase::PoolString>::_Tidy() throw();
+template<> void std::vector<ECBase::PoolString>::pop_back();
+template<> void std::vector<ECBase::PoolString>::push_back(const ECBase::PoolString&);
+template<> bool std::vector<ECBase::PoolString>::empty() const;
+
 namespace String {
-int EqualsNoCase(const MaterialStateStorage::wstring*, const MaterialStateStorage::basic_string<wchar_t>&);
-int __cdecl EqualsNoCase(const MaterialStateStorage::wstring*, const MaterialStateStorage::basic_string<wchar_t>*);
+int __cdecl EqualsNoCase(const ECBase::PoolString*, const ECBase::PoolString&);  // 0x00851E00
+int __cdecl EqualsNoCase(const ECBase::PoolString*, const ECBase::PoolString*);  // 0x00851E00
 }
-class Stub {
-public:
-    void* GetDword_0x0();
-    static int ReturnMinusOne();
-    void NoOp();
-};
-namespace XMLParser2 {
 
-class IParserSource {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void* CreateParser();
-};
-}
-extern "C" {
-bool __cdecl XML_ParserReset(void*, void*);
-void __cdecl XML_SetUserData(void*, void*);
-void __cdecl XML_SetElementHandler(void*, void*, void*);
-void __cdecl XML_SetCharacterDataHandler(void*, void*);
-}
 namespace Graphics {
+class MaterialState;
 
-class MaterialState {
-public:
-    char pad0[0x5c];
-    Multithreading::SynchSafePointer<int> weak;
-    char pad1[0x38];
-    MaterialState(void*, int);
-    void AddDeviceState(void*, void*);
-    void AddSamplerState(int, void*, void*, void*);
-    void IsValid();
-};
 class MaterialStateBuilderXML2 : public XMLParser2::IBuilder {
 public:
-    virtual ~MaterialStateBuilderXML2();
-    virtual void StartElement(unsigned short*, unsigned short**);
-    virtual void EndElement(unsigned short*);
-    virtual void CharacterData(const wchar_t*, int) {}
-    virtual void ReadAttributes(unsigned short**);
-    virtual Multithreading::SynchSafePointer<int> TakeResult();
-    MaterialStateBuilderXML2(void*, void*);
-    Multithreading::SynchSafePointer<MaterialBuilderTemp> synch;
-    MaterialStateStorage::vector<MaterialStateStorage::wstring> lists;
-    int pad18;
-    unsigned char flag1C;
-    unsigned char pad1D[3];
-    void* deviceHandle;
-    MaterialStateStorage::wstring s24, s40, s5c, s78;
-    MaterialStateStorage::wstring s94;
-    int unkB0;
-    void* xmlParser;
-    unsigned char unkB8;
+    virtual ~MaterialStateBuilderXML2();                                        // 0x0050E440
+    virtual void StartElement(unsigned short* name, unsigned short** attrs);    // 0x0050EE50
+    virtual void EndElement(unsigned short* name);                              // 0x0050E4F0
+    virtual void CharacterData(const wchar_t* text, int count) {}
+    virtual void ReadAttributes(unsigned short** attrs);                        // 0x0050DDE0
+    virtual Multithreading::SynchSafePointer<MaterialBuilderTemp> TakeResult(); // 0x0050EFB0
+    MaterialStateBuilderXML2(void* parser, void* device);                       // 0x0050ED30
+
+    Multithreading::SynchSafePointer<MaterialBuilderTemp> synch;                // +0x04
+    std::vector<ECBase::PoolString> lists;                                      // +0x0C
+    unsigned char flag1C;                                                       // +0x1C
+    void* deviceHandle;                                                         // +0x20
+    ECBase::ECString s24;                                                       // +0x24
+    ECBase::ECString s40;                                                       // +0x40
+    ECBase::ECString s5c;                                                       // +0x5C
+    ECBase::ECString s78;                                                       // +0x78
+    ECBase::ECString s94;                                                       // +0x94
+    int unkB0;                                                                  // +0xB0
+    void* xmlParser;                                                            // +0xB4
+    unsigned char unkB8;                                                        // +0xB8
 };
 }
 
+typedef char MaterialStateBuilderXML2_off_synch[offsetof(Graphics::MaterialStateBuilderXML2, synch) == 0x04 ? 1 : -1];
+typedef char MaterialStateBuilderXML2_off_lists[offsetof(Graphics::MaterialStateBuilderXML2, lists) == 0x0C ? 1 : -1];
+typedef char MaterialStateBuilderXML2_off_flag1C[offsetof(Graphics::MaterialStateBuilderXML2, flag1C) == 0x1C ? 1 : -1];
+typedef char MaterialStateBuilderXML2_off_device[offsetof(Graphics::MaterialStateBuilderXML2, deviceHandle) == 0x20 ? 1 : -1];
+typedef char MaterialStateBuilderXML2_off_s24[offsetof(Graphics::MaterialStateBuilderXML2, s24) == 0x24 ? 1 : -1];
+typedef char MaterialStateBuilderXML2_off_s94[offsetof(Graphics::MaterialStateBuilderXML2, s94) == 0x94 ? 1 : -1];
+typedef char MaterialStateBuilderXML2_off_unkB0[offsetof(Graphics::MaterialStateBuilderXML2, unkB0) == 0xB0 ? 1 : -1];
+typedef char MaterialStateBuilderXML2_off_xmlParser[offsetof(Graphics::MaterialStateBuilderXML2, xmlParser) == 0xB4 ? 1 : -1];
+typedef char MaterialStateBuilderXML2_off_unkB8[offsetof(Graphics::MaterialStateBuilderXML2, unkB8) == 0xB8 ? 1 : -1];
+typedef char MaterialStateBuilderXML2_size[sizeof(Graphics::MaterialStateBuilderXML2) == 0xBC ? 1 : -1];

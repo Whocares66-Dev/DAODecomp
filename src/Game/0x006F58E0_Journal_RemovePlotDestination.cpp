@@ -1,13 +1,5 @@
-#include "ECBase/ECString.h"
-#include <vector>
-#include <new>
-// PlotDestinationMap.h supplies its own layout-only STL and string types.
-// Keep them separate from the library types used by ECString.h.
-#define std PlotMapStorage
-#define ECString PlotMapString
 #include "PlotDestinationMap.h"
-#undef ECString
-#undef std
+#include <new>
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
