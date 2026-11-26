@@ -9,6 +9,11 @@
 #include "Graphics/MaterialArtFloat.h"
 #include "Graphics/MaterialArtMatrix4x4f.h"
 #include "Math/VectorUA4f.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "ECBase/ECString.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
 
 int Graphics::MaterialObject::s_instanceCount;
 
@@ -218,4 +223,110 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
         }
     }
     return ok;
+}
+
+// From src/Rendering/0x004FF470_Graphics_MaterialObject_GetMemoryFootprint.cpp
+// FUNCTION: 0x004FF470
+void Graphics::MaterialObject::GetMemoryFootprint(int* size, int* video_size)
+{
+    *size = 0;
+    *video_size = 0;
+    *size += sizeof(MaterialObject);
+    *size += name1C.size() * sizeof(wchar_t);
+    *size += name54.size() * sizeof(wchar_t);
+
+    {
+        Map<unsigned int, Multithreading::SynchSafePointer<int> >::Iterator it;
+        const Map<unsigned int, Multithreading::SynchSafePointer<int> >* texMap =
+            reinterpret_cast<const Map<unsigned int, Multithreading::SynchSafePointer<int> >*>(&textureDefaults);
+        texMap->Begin(it);
+        while (it.valid) {
+            *size += sizeof(unsigned int);
+            texMap->Next(it);
+        }
+    }
+
+    {
+        Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator it;
+        vector4ArrayDefaults.Begin(it);
+        while (it.valid) {
+            *size += sizeof(unsigned int);
+            *size += vector4ArrayDefaults.Value(it).size() * sizeof(Math::Float4);
+            vector4ArrayDefaults.Next(it);
+        }
+    }
+
+    {
+        Map<unsigned int, float>::Iterator it;
+        floatDefaults.Begin(it);
+        while (it.valid) {
+            *size += sizeof(unsigned int) + sizeof(float);
+            floatDefaults.Next(it);
+        }
+    }
+
+    {
+        Map<unsigned int, void*>::Iterator it;
+        matrixDefaults.Begin(it);
+        while (it.valid) {
+            *size += sizeof(unsigned int) + sizeof(void*);
+            matrixDefaults.Next(it);
+        }
+    }
+
+    *size += declaredTextures.capacity() * sizeof(MaterialTextureDeclaration);
+}
+
+// From src/Rendering/0x00500DF0_Graphics_MaterialObject_AddTextureRequest.cpp
+extern Eclipse::IGraphicsInternal* g_graphics;
+extern ECBase::ECString g_defaultMissingTextureName;
+
+// FUNCTION: 0x00500DF0
+void Graphics::MaterialObject::AddTextureRequest(const ECBase::ECString& name, const ECBase::ECString& resource_name)
+{
+    MaterialTextureDeclaration decl;
+    MaterialParameterNames* names = MaterialParameterNames::Get();
+    decl.parameterNameId = names->GetOrAddId(name);
+    if (resource_name.ToLowerAscii() == L"lm.dds") {
+        const wchar_t* defaultName;
+        if (g_graphics != 0 && g_graphics->IsGameRenderingEnabled()) {
+            defaultName = g_defaultMissingTextureName.c_str();
+        } else {
+            defaultName = L"Default_Black";
+        }
+        decl.defaultNameId = names->GetOrAddId(defaultName);
+    }
+    ECBase::ECString::size_type dot = resource_name.find(L'.', 0);
+    if (dot == ECBase::ECString::npos) {
+        decl.prefix = resource_name;
+    } else {
+        decl.prefix = resource_name.CheckedSubstring(0, dot);
+        decl.suffix = resource_name.CheckedSubstring(dot, ECBase::ECString::npos);
+    }
+    declaredTextures.push_back(decl);
+}
+
+// From src/Rendering/0x00502BB0_Graphics_MaterialObject_ApplyMaterialDefaults.cpp
+// FUNCTION: 0x00502BB0
+bool Graphics::MaterialObject::ApplyMaterialDefaults()
+{
+    if (!handle.IsValid() || !((Material*)handle.Get())->IsValid()) {
+        field10 = false;
+    }
+    if (field10) {
+        ECBase::ECDynArray<MaterialSemantic*>* semantics = ((Material*)handle.Get())->GetSemantics();
+        for (unsigned int i = semantics->Count(); i != 0; ) {
+            MaterialTechnique* technique = (MaterialTechnique*)(*semantics)[--i]->GetTechnique();
+            if (technique) {
+                ECBase::ECDynArray<MaterialPass*>* passes = technique->vf0C();
+                for (unsigned int j = passes->Count(); j != 0; ) {
+                    if (!ApplyParamDefaults(*(*passes)[--j]->GetArtParameters())) {
+                        field10 = false;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return field10;
 }

@@ -36,7 +36,7 @@
 #include <stdarg.h>
 #include <setjmp.h>
 
-#include "NXU_hull.h"
+#include "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/Tools/NxuStream2/NXU_hull.h"
 
 #define STANDALONE 1  // This #define is used when tranferring this source code to other projects
 

@@ -1,3 +1,4 @@
+#include "DirtySDK/Xml.h"
 
 // From src/ThirdParty_DirtySDK/0x0044FD00_DirtySDK_XmlFind.cpp
 namespace DirtySDK {
@@ -131,4 +132,52 @@ unsigned int XmlContentGetAddress(unsigned char* text, unsigned int fallback) {
     } while (count < 4);
     return result;
 }
+}
+
+// From src/ThirdParty_DirtySDK/0x0044FAE0_DirtySDK_XmlIsCDataStart.cpp
+namespace DirtySDK {
+
+// FUNCTION: 0x0044FAE0
+static int XmlIsCDataStart(const char* pXml, const char** ppOut) {
+    static const char strCDataStart[] = "<![CDATA[";
+    int i;
+    for (i = 0; i < 9; ++i) {
+        if (pXml[i] != strCDataStart[i]) {
+            return 0;
+        }
+    }
+    if (ppOut != 0) {
+        *ppOut = pXml + 9;
+    }
+    return 1;
+}
+
+int XmlIsCDataStart_Caller(const char* pXml, const char** ppOut) {
+    return XmlIsCDataStart(pXml, ppOut);
+}
+
+}
+
+// From src/ThirdParty_DirtySDK/0x0044FB20_DirtySDK_XmlIsCDataEnd.cpp
+namespace DirtySDK {
+
+// FUNCTION: 0x0044FB20
+static int XmlIsCDataEnd(const char* pXml, const char** ppOut) {
+    static const char strCDataEnd[] = "]]>";
+    int i;
+    for (i = 0; i < 3; ++i) {
+        if (pXml[i] != strCDataEnd[i]) {
+            return 0;
+        }
+    }
+    if (ppOut != 0) {
+        *ppOut = pXml + 3;
+    }
+    return 1;
+}
+
+int XmlIsCDataEnd_Caller(const char* pXml, const char** ppOut) {
+    return XmlIsCDataEnd(pXml, ppOut);
+}
+
 }

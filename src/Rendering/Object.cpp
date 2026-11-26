@@ -28,16 +28,12 @@
 #include "GraphicsStructures/CrustHookMap.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/ObjectNodeCrust.h"
-#define Object ObjectNodeOwnerHeaderView
 #include "Quaternion.h"
-#undef Object
 #include "GraphicsStructures/Dependency.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "Graphics/MaterialArtVector4f.h"
-#pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
 #include "Animation/AnimationTask.h"
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
-#pragma comment(linker, "/alternatename:?FUN_004D4650@BoundsVector@@QAEPAVVector4f@Math@@XZ=?NormalizeW@Vector4f@Math@@QAEPAV12@XZ")
 #include "Animation/AnimationTree.h"
 #include <vector>
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
@@ -46,7 +42,6 @@
 #include "Core/ListQueue.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IBaseObject.h"
@@ -55,6 +50,13 @@
 #include "Animation/ClipContribution.h"
 #include "Animation/AnimationManager.h"
 #include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/IRenderableNode.h"
+
+#define Object ObjectNodeOwnerHeaderView
+#undef Object
+#pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
+#pragma comment(linker, "/alternatename:?FUN_004D4650@BoundsVector@@QAEPAVVector4f@Math@@XZ=?NormalizeW@Vector4f@Math@@QAEPAV12@XZ")
+#pragma intrinsic(_ReadWriteBarrier)
 
 namespace GraphicsStructures {
 class TriggerSubObject;
@@ -2280,4 +2282,37 @@ double GraphicsStructures::Object::GetFrameDelta()
 {
     Animation::AnimationManager* mgr = Animation::AnimationManager::Get();
     return mgr->GetFrameDelta(!((flags >> 13) & 1)) * animationSpeed;
+}
+
+// From src/Rendering/0x005489A0_GraphicsStructures_Object_OnFlagsChanged.cpp
+bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
+
+// FUNCTION: 0x005489A0
+void GraphicsStructures::Object::OnFlagsChanged(unsigned int oldFlags)
+{
+    unsigned int curFlags = flags;
+    if (MaskedFlagsDiffer(1, oldFlags, curFlags) || MaskedFlagsDiffer(2, oldFlags, curFlags)) {
+        bool visible = (curFlags & 1) && !(curFlags & 2);
+        Graphics::IRenderableNode** first;
+        Graphics::IRenderableNode** last;
+        ECBase::ECDynArray<Graphics::IRenderableNode*>* nodes = GetRenderableNodes();
+        nodes->GetRange(&first, &last);
+        for (; first < last; ++first) {
+            Graphics::IRenderableNode* node = *first;
+            unsigned int prev = node->flags;
+            unsigned int next = prev;
+            if (visible) {
+                next &= ~0x200u;
+            } else {
+                next |= 0x200u;
+            }
+            node->flags = next;
+            if (next != prev) {
+                node->SyncUmbraProperties(prev);
+            }
+        }
+        SyncUmbraProxyVisibility();
+    } else if (MaskedFlagsDiffer(0x4000, oldFlags, curFlags)) {
+        SyncUmbraProxyVisibility();
+    }
 }
