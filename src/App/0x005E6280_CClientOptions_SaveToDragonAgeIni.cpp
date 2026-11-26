@@ -4,7 +4,7 @@ public:
     IniFile();
     ~IniFile() { Clear(); }
     void Clear();
-    std::wstring path;
+    ECBase::ECString path;
     ListWithDefault list;
 };
 
@@ -62,8 +62,6 @@ public:
     Stub field_57C;
 };
 
-// Preserve the stack protection used by the original opaque list buffer.
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005E6280
 void CClientOptions::SaveToDragonAgeIni()
 {

@@ -59,7 +59,7 @@ bool LodManager::AcquireObject(unsigned int level, unsigned int id)
         LodBand* band = (LodBand*)((char*)this + 0x5c + (level * 16 - level) * 4);
         GameObj* obj = g_clientExoApp->GetObjectById(id_00);
         if (obj != 0 && obj->state < 2) {
-            LodEntry* e = reinterpret_cast<LodMap*>(&band->tree)->at(id);
+            LodEntry* e = &band->entries.FindValue(id);
             if (!e->IsIdSet()) {
                 LodBuf buf;
                 buf.Reset_Id_0x00_Floats_0x08_0x0C();
@@ -80,8 +80,4 @@ bool LodManager::AcquireObject(unsigned int level, unsigned int id)
     return result;
 }
 
-template<class K> __declspec(noinline) LodEntry* std::map<unsigned, LodEntry>::at(const K& key)
-{
-    return (LodEntry*)((char*)this + (int)key);
-}
 

@@ -6,7 +6,7 @@ public:
     __forceinline ~IniFile() { Clear(); }
     void Clear();
 
-    std::wstring path;
+    ECBase::ECString path;
     ListWithDefault list;
 };
 
@@ -75,8 +75,6 @@ public:
     bool unk93C;
 };
 
-// The verified list and string declarations represent their buffers as words.
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005E6600
 void CClientOptions::LoadFromDragonAgeIni()
 {
