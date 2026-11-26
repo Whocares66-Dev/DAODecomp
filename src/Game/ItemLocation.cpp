@@ -2,7 +2,6 @@
 #include "ItemIteratorHandle.h"
 #include "ItemMove.h"
 #include "CCItem.h"
-#define LOCSTRING_DTOR
 #include <string.h>
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
@@ -11,6 +10,17 @@
 #include "ItemIteratorHandle.h" // first: its iterator interface still names the key type ItemLocation
 #include "CResGFF.h"
 #include "ItemLocationKey.h"
+
+namespace Gff4 {
+class BlockRef {
+public:
+    int unk0;
+    void GetStructListField(void* out, unsigned int id);
+    void ResizeList(unsigned int count);
+};
+}
+
+#define LOCSTRING_DTOR
 
 extern unsigned int g_inventoryFlags;
 
@@ -107,6 +117,7 @@ __forceinline void IteratorNext(ItemIteratorHandle& it)
 }
 
 // From src/Game/0x00761170_ItemLocation_ItemLocation.cpp
+
 // FUNCTION: 0x00761170
 ItemLocation::ItemLocation(unsigned int ownerId)
     : ownerId(ownerId)
@@ -309,4 +320,18 @@ ItemMove ItemLocation::MoveAllItems(ItemLocation* src, ItemLocation* dest)
         }
     }
     return MoveItemList(items, dest);
+}
+
+// From src/Game/0x00761470_ItemLocation_SaveEmptyItemList.cpp
+// FUNCTION: 0x00761470
+void ItemLocation::SaveEmptyItemList(void* save_struct, unsigned int field_id)
+{
+    int local[3];
+    Gff4::BlockRef* ref = (Gff4::BlockRef*)save_struct;
+    if (ref->unk0 != 0) {
+        ref->GetStructListField(&local[0], field_id);
+        if (local[0] != 0) {
+            ((Gff4::BlockRef*)local)->ResizeList(0);
+        }
+    }
 }

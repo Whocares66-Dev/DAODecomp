@@ -1,5 +1,6 @@
 // Candidate for 0x0070C0E0 GameModeExplore::HandleMessage_CenterOnMainPartyMemberMessage. Check: python tools/daocheck.py <this file>
 
+#include "GameModeController.h"
 class CameraControllerExplore {
 public:
     virtual void vf0();
@@ -13,11 +14,7 @@ public:
     virtual void SnapToTarget();
 };
 
-class GameModeController {
-public:
-    int pad0[0x18];
-    CameraControllerExplore* cameraController;
-};
+
 
 #include "CClientExoApp.h"
 

@@ -2,18 +2,11 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CCCreature.h"
 
 
 
-class CCCreature {
-public:
-    int pad0[0x1f1];
-    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;
-    float GetWeaponCombatRating(int hand);
-    int GetWeaponBaseDamage(int hand);
-    float GetHandWeaponStrengthModifier(int hand);
-    float GetHandWeaponArmourPenetration(void* target, int hand);
-};
+
 
 class CClientExoApp {
 public:

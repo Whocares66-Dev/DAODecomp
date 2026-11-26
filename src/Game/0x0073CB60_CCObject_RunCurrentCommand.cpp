@@ -3,6 +3,7 @@
 
 #include "SubAction.h"  // verified class header (tools/adopt.py)
 #include "SubActionPool.h"  // verified class header (tools/adopt.py)
+#include "AIMaster.h"
 class CCObject;
 
 
@@ -25,11 +26,7 @@ template<> ActionIterator::pair();
 #include "CSSubActionHandler.h"
 
 
-class AIMaster {
-public:
-    char pad0[0x70];
-    CSSubActionHandler* subActionHandler;
-};
+
 
 #include "CClientExoApp.h"
 

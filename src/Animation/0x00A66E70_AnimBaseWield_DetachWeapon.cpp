@@ -1,12 +1,6 @@
 // Candidate for 0x00A66E70 AnimBaseWield::DetachWeapon.
 
-namespace GraphicsStructures {
-class Object {
-public:
-    void ReleaseDependencies();
-};
-}
-
+#include "GraphicsStructures/Object.h"
 class ModelObj {
 public:
     virtual void v00();

@@ -28,6 +28,7 @@ public:
     void ClearSlots();                                              // 0x00748240
     void CopyFrom(CAppearance* src);                                // 0x0074A610
     static void __stdcall EquipmentPartName(ECBase::ECString* out, unsigned char part);  // 0x00748120
+    C2DASource* EquipmentVariationTable(unsigned int slot);         // 0x00748550
     float ForScript_GetCreatureGoreLevel();                         // 0x00748520
     static wchar_t __stdcall GenderLetter(unsigned char param_1);   // 0x00749020
     ECBase::ECString GetBodyTintMaskFile();                            // 0x00748790

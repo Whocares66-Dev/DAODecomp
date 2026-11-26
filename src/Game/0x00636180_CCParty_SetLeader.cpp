@@ -2,6 +2,7 @@
 // Candidate for 0x00636180 CCParty::SetLeader.
 
 #include "CTlkTable.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 class Core {
 public:
     int pad0[1];
@@ -24,10 +25,7 @@ struct CCCreature {
     CAppearance* appearance;
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 extern CTlkTable* g_tlkTable;

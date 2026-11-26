@@ -1,15 +1,9 @@
 #include <new>
 #include "Math/Vector4f.h"
+#include "CResGFF.h"
 // Candidate for 0x0079A000 CCTriggerAudioVolume::ReadSoundList.
 
-class CResGFF {
-public:
-    int GetList(void* outList, unsigned int* structHandle, char* label);
-    unsigned int GetListCount(void* list);
-    int GetListElement(unsigned int* outStruct, void* list, unsigned int index);
-    unsigned int GetStructType(unsigned int* structHandle);
-    unsigned int ReadFieldDWORD(void* structRef, char* label, int* success, unsigned int defaultValue);
-};
+
 
 class GffList {
 public:

@@ -1,6 +1,7 @@
 #include "CScriptEvent.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
+#include "AIMaster.h"
 
 
 namespace SmartData {
@@ -47,10 +48,7 @@ public:
     void LoadFromSave(void* savedParty);
 };
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
+
 
 class CClientExoApp {
 public:

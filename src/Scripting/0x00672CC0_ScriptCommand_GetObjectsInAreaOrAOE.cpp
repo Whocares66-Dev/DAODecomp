@@ -3,8 +3,9 @@
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "CCModule.h"
 
-class CCModule { public: void GetObjectsInAreaByTag(ECBase::ECString*, unsigned int, ECBase::ECDynArray<unsigned int>*); };
+
 class CCAreaOfEffectObject { public: int GetCreaturesInside(ECBase::ECDynArray<unsigned int>*); };
 class CClientExoApp { public: CCModule* GetModule(); unsigned int GetAreaById(unsigned int); CCAreaOfEffectObject* GetAreaOfEffectObjectById(unsigned int); };
 extern CClientExoApp* g_clientExoApp;

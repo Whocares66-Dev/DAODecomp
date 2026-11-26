@@ -1,10 +1,7 @@
 // Candidate for 0x00474C20 OnlineFeatures::CanShowOnlineScreen.
 
-class GameModeController {
-public:
-    char pad0[0x78];
-    int currentMode;
-};
+#include "GameModeController.h"
+
 
 class GuiObject {
 public:

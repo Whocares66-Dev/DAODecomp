@@ -1,5 +1,6 @@
 #include <math.h>
 #include <xmmintrin.h>
+#include "Math/Vector3.h"
 
 namespace Math {
 struct Vector4f {
@@ -41,10 +42,7 @@ public:
 
 }
 
-struct Vector3 {
-    float x,y,z;
-    static Vector3* Normalized(Vector3* out, const Vector3* v);
-};
+
 
 __forceinline float Length(Math::Vector4f v) { __declspec(align(16)) Math::Vector4f t; *(__m128*)&t=*(__m128*)&v; return sqrtf(t.x*t.x+t.y*t.y+t.z*t.z); }
 

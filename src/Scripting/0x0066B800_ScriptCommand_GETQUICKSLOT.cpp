@@ -2,15 +2,13 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CCCreatureStats.h"
 
 class CCCreatureStats;
 
 
 
-class CCCreatureStats {
-public:
-    int ForScript_GetQuickslot(int key);
-};
+
 
 class CCreature {
 public:

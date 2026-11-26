@@ -1,5 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
+#include "CCParty.h"
 class CCParty;
 
 
@@ -18,19 +20,13 @@ public:
     virtual void vf24();
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 
 
 
-class CCParty {
-public:
-    void ForgetStoredItem(unsigned int itemId);
-};
+
 
 // keeps its own CCPlaceable: C2259 'ItemPossessor' : cannot instantiate abstract class
 class CCPlaceable {

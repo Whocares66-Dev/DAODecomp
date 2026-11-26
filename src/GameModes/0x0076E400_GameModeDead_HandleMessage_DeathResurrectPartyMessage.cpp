@@ -1,4 +1,6 @@
 #include "SmartData/Attribute.h"
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 // Candidate for 0x0076E400 GameModeDead::HandleMessage_DeathResurrectPartyMessage.
 
 
@@ -17,10 +19,7 @@ public:
     char pad[0x50 - 0x28];
 };
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
+
 
 class CCModule {
 public:
@@ -28,12 +27,7 @@ public:
     SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field4;
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 void* GetControlledCreature();

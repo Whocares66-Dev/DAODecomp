@@ -1,6 +1,7 @@
 // The verified entry header supplies its own std::wstring layout.
 #include <xtree>
 #include "QuickslotEntry.h"  // verified class header (tools/adopt.py)
+#include "CCCreatureStats.h"
 
 namespace std {
 template<class K, class V, class Compare, class Alloc, bool Multi>
@@ -56,13 +57,7 @@ public:
     int activeQuickbar;
     void SetInstanceError(int abilityId, int errorStrRef, void* itemTag);
 };
-class CCCreatureStats {
-public:
-    char pad0[0x1b4];
-    CreatureAbilities* creatureAbilities;
-    void RefreshQuickslotUsable(unsigned char all);
-    void PublishQuickslotReasons();
-};
+
 
 // FUNCTION: 0x0071D2B0
 void CCCreatureStats::PublishQuickslotReasons() {

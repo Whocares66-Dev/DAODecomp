@@ -1,6 +1,7 @@
 // Candidate for 0x0070C140 GameModeExplore::HandleMessage_CenterOnObjectMessage.
 
 #include "CenterOnObjectMessage.h"  // verified class header (tools/adopt.py)
+#include "GameModeController.h"
 class CCParty;
 
 class CameraControllerExplore {
@@ -16,10 +17,7 @@ public:
     virtual unsigned char SnapToTarget();
 };
 
-struct GameModeController {
-    char pad0[0x60];
-    CameraControllerExplore* cameraController;
-};
+
 
 #include "CClientExoApp.h"
 

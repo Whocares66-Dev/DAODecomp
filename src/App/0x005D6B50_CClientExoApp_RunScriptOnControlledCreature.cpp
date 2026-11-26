@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include <string>
+#include "CCObject.h"
 template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
@@ -9,10 +10,7 @@ template<> std::basic_string<wchar_t>::~basic_string();
 
 class CCArea;
 
-class CCObject {
-public:
-    CCArea* Area();
-};
+
 
 class CVirtualMachine {
 public:

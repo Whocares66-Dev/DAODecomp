@@ -1,12 +1,11 @@
+#include "AIMaster.h"
 namespace SmartData {
 struct Attribute {
     int Get();
 };
 }
 
-struct AIMaster {
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
+
 
 struct CClientExoApp {
     char pad0[0x1ac];

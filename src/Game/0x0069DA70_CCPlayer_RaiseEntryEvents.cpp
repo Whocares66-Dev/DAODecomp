@@ -1,5 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 // Candidate for 0x0069DA70 CCPlayer::RaiseEntryEvents.
 
 
@@ -11,17 +13,9 @@ public:
     int IsEventEnabled(unsigned int eventType);
 };
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-    CCModule* GetModule();
-};
+
+
 
 extern CClientExoApp* g_clientExoApp;
 

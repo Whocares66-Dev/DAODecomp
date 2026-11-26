@@ -2,11 +2,9 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CCCreatureStats.h"
 
-class CCCreatureStats {
-public:
-    unsigned int GetAutoLevelUp();
-};
+
 
 
 

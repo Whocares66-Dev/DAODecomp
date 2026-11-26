@@ -5,6 +5,8 @@
 #include "Physics/RigidBodyPrototype.h"
 #include "ECBase/ECString.h"
 #include "Math/VectorUA4f.h"
+#include "AnimBase.h"
+#include "GraphicsStructures/Object.h"
 
 #define std EffectsContainers
 #include "SEffectsHolder.h"
@@ -16,14 +18,6 @@ __forceinline Result GetVirtualValue(Object* object, unsigned slot)
     typedef Result (__thiscall *Method)(Object*);
     return reinterpret_cast<Method**>(object)[0][slot](object);
 }
-namespace Math {
-class Vector4f {
-public:
-    float x, y, z, w;
-    __forceinline Vector4f(float a, float b, float c) : x(a), y(b), z(c) {}
-};
-}
-
 namespace Physics {
 RigidBodyPrototype* MakeCapsuleBody(float radius, float height, float* pos, const Math::VectorUA4f& ori);
 class PhysicsActor;
@@ -36,38 +30,13 @@ void SetActorObjectId(NxActor* actor, int objectId);
 
 
 namespace GraphicsStructures { class Object; }
-namespace Graphics {
-class IBaseObject {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
-    virtual void vf50();
-    virtual Physics::ISimulatable* AsSimulatable();
-};
-}
-
-namespace GraphicsStructures {
-class Object {
-public:
-    char pad0[0x1bc];
-    Physics::PhysicsObject* physicsObject;
-};
-}
-
 class AnimModelLods {
 public:
     int pad0;
     Graphics::IBaseObject* currentModel;
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-};
+
 
 class CCCreature {
 public:

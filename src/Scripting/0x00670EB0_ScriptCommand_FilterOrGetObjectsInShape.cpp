@@ -5,6 +5,7 @@
 #include "CGameObject.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
+#include "CClientExoApp.h"
 // This header carries a separate minimal vector declaration.
 #define std EffectsStd
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
@@ -18,7 +19,7 @@ class CCObject : public CGameObject { public:
 template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int n);
 struct Location { float x,y,z,w; float dx,dy,dz,dw; unsigned int area; ~Location(); };
 class CCArea { public: char pad[0x690]; ECBase::ECDynArray<unsigned int> objects; };
-class CClientExoApp { public: CCArea* GetAreaById(unsigned int); CCObject* GetObjectById(unsigned int); };
+
 
 extern CVirtualMachine* g_pVirtualMachine; extern CClientExoApp* g_clientExoApp;
 namespace Geometry { char WithinRadius2D(const Vec4f*,float,const Vec4f*,float); char InCone2D(const Vec4f*,float,const Vec4f*,const Vec4f*,float,float); }

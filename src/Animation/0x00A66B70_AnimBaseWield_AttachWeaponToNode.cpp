@@ -1,6 +1,7 @@
 // Candidate for 0x00A66B70 AnimBaseWield::AttachWeaponToNode.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "Math/Vector3.h"
 namespace std {
 class wstring {
 public:
@@ -21,10 +22,7 @@ public:
     static void* RotateVector(void* out, Quaternion* q, float* v);
 };
 
-class Vector3 {
-public:
-    static void* Scale3(void* out, const float* v, float s);
-};
+
 
 class ModelNode {
 public:

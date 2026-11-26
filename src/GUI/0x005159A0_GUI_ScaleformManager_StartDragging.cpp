@@ -1,12 +1,10 @@
 #include "Input.h"
 #include "ECBase/ECDynArray.h"
+#include "GuiMovie.h"
 
 namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
-class GuiMovie {
-public:
-    void SyncButtons(bool left, bool middle, bool right, int* pos);
-};
+
 
 
 

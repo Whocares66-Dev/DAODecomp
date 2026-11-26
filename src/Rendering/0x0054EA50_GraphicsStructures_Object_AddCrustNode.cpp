@@ -1,4 +1,5 @@
 
+#include "GraphicsStructures/Object.h"
 namespace std {
 struct _Tree {
     void* _Buynode();
@@ -28,15 +29,7 @@ public:
     void* followedObject;
 };
 
-class Object {
-public:
-    virtual ~Object();
-    virtual void vfunction1();
-    void AddCrustNode(void* crustNode);
-private:
-    int pad0[0x274 / 4 - 1];
-    CrustHookMap* crustMap;
-};
+
 
 }
 

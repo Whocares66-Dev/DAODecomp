@@ -1,23 +1,13 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
-
-
-namespace Math {
-
-}
+#include "CClientExoApp.h"
+#include "CCModule.h"
 
 
 
-class CCModule {
-public:
-    bool ForScript_DoAreaTransition(ArrivalPoint* point);
-};
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

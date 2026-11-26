@@ -311,6 +311,7 @@ void GFxTextEditorKit::ClearWideCursor()
     }
 }
 
+// FUNCTION: 0x009999A0
 void GFxTextEditorKit::Display(GFxDisplayContext &contextArg, const Matrix& matArg, const Cxform& cxArg)
 {
     GRenderer* rendererVar = contextArg.GetRenderer();

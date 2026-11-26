@@ -1,6 +1,7 @@
 #include <new>
 #include "CProjectileManager.h"
 #include "CClientExoApp.h"
+#include "AnimBase.h"
 // The two verified headers carry independent legacy vector declarations.
 #define vector EffectsVector
 #include "SEffectsHolder.h"
@@ -8,13 +9,7 @@
 class CCCreature;
 class CCCreatureStats;
 class CAppearance;
-class AnimBase {
-public:
-    int pad[0x160/4];
-    void (*modelActivatedCallback)(unsigned int, int);
-    unsigned int modelActivatedCallbackArg;
-    unsigned int UnavailableLevels();
-};
+
 
 #include "CAppearance.h"
 

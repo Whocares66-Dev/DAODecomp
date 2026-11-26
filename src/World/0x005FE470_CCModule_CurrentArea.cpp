@@ -1,3 +1,4 @@
+#include "CCModule.h"
 class CCArea;
 class CCreature;
 class CCPlayer;
@@ -59,12 +60,7 @@ public:
     virtual CCArea* vfA0();
 };
 
-class CCModule {
-public:
-    char pad0[0x388];
-    CCArea* overrideArea;
-    CCArea* CurrentArea();
-};
+
 
 // FUNCTION: 0x005FE470
 CCArea* CCModule::CurrentArea()

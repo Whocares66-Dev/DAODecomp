@@ -1,11 +1,7 @@
 // Candidate for 0x006B2220 CCCreature::SyncPositionFromController.
 
-struct Vector3 {
-    float x;
-    float y;
-    float z;
-    static bool NotEquals(const Vector3* a, const Vector3* b);
-};
+#include "Math/Vector3.h"
+
 
 class PhysicsController {
 public:

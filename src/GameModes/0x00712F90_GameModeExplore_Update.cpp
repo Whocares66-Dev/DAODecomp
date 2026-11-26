@@ -2,6 +2,8 @@
 // Supply the literal-construction overload omitted by the minimal header,
 // without changing the verified string's data layout.
 #include "InputModes.h"
+#include "CCCreature.h"
+#include "CCParty.h"
 
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
 // taking them by const reference (AGENTS.md's string rules).
@@ -18,15 +20,8 @@ public:
     float colorFadeValue;
     void SetColorFade(float value);
 };
-class CCParty {
-public:
-    void UpdateMemberGuiStats();
-    void UpdateHostileIndicators(float dt);
-};
-class CCCreature {
-public:
-    void UpdateAbilityEffectStatus();
-};
+
+
 #include "CClientExoApp.h"
 
 

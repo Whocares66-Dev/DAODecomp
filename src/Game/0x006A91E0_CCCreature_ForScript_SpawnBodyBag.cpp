@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
+#include "CClientExoApp.h"
 // Candidate for 0x006A91E0 CCCreature::ForScript_SpawnBodyBag.
 
 
@@ -20,10 +21,7 @@ public:
     void* CreateObject(int type, CResRef* templateRef, float* position);
 };
 
-class CClientExoApp {
-public:
-    class CCPlaceable* GetPlaceableById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

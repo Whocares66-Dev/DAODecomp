@@ -1,4 +1,5 @@
 #include <hash_map>
+#include "AIMaster.h"
 // Candidate for 0x00636F50 CCParty::HandleMessage_ApplyPartyPickerChangesMessage.
 
 namespace SmartData {
@@ -10,23 +11,6 @@ public:
     T* GetAddress_0xC();
 };
 }
-
-namespace ECBase {
-template<class T>
-class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline unsigned int size() const { return _Myfirst == 0 ? 0 : _Mylast - _Myfirst; }
-    T& operator[](unsigned int i) {
-        if (i < size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
-
-struct AIMaster {
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
 
 #include "CDataArrays.h"
 

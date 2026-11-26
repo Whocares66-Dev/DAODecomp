@@ -1,3 +1,4 @@
+#include "../../include/GFxFontData.h"
 #include "../../include/GFxFontDataCompactedSwf.h"
 
 extern double DAT_00AEBBF8;
@@ -63,6 +64,31 @@ float GFxFontDataCompactedSwf::vfunction12(unsigned index) {
         return (float)(value / denominator);
     }
     return DAT_00B4CC88;
+}
+
+// FUNCTION: 0x00961570
+static Rect* FUN_00961570(GFxFontDataCompactedSwf* self, unsigned glyphIndex, Rect* prect)
+{
+    if (glyphIndex != (unsigned)-1 && glyphIndex < self->unk38.glyphCount) {
+        self->unk38.FUN_00960960(glyphIndex, prect);
+    } else {
+        prect->x1 = 0.0f;
+        prect->y1 = 0.0f;
+        prect->x2 = DAT_00B4CC84;
+        prect->y2 = DAT_00B4CC88;
+    }
+    float denom = (float)self->unk38.field_0x6c;
+    prect->x1 = (float)(prect->x1 * 1024.0 / denom);
+    prect->y1 = (float)(prect->y1 * 1024.0 / denom);
+    prect->x2 = (float)(prect->x2 * 1024.0 / denom);
+    prect->y2 = (float)(prect->y2 * 1024.0 / denom);
+    return prect;
+}
+
+// FUNCTION: 0x009619F0
+Rect* GFxFontDataCompactedSwf::vf30(unsigned glyphIndex, Rect* prect)
+{
+    return FUN_00961570(this, glyphIndex, prect);
 }
 
 

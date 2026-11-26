@@ -2,6 +2,7 @@
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include <string.h>
+#include "CCModule.h"
 #define __forceinline __declspec(noinline)
 #define throw(...)
 #include "ECBase/ECString.h"
@@ -25,10 +26,7 @@ struct __declspec(align(4)) TelemetryLocals {
 #include "CCArea.h"
 
 
-class CCModule {
-public:
-    CCArea* CurrentArea();
-};
+
 
 class CameraRig {
 public:

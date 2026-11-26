@@ -1,16 +1,11 @@
 #include "ECBase/ECString.h"
+#include "LocString.h"
 
 
 
 unsigned int Crc32Wide(const wchar_t* data, int length);
 
-class LocString {
-public:
-    LocString();
-    int pad0[2];
-    ECBase::ECString text;
-    int unk24;
-};
+
 
 namespace Messages { class Observable { public: virtual void Slot0(); virtual void AddObserver(); int pad[13]; }; }
 namespace SmartData {

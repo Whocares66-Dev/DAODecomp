@@ -1,8 +1,6 @@
 #include "SmartData/Attribute.h"
-class CCItem {
-public:
-    int GetBaseItemType();
-};
+#include "CCItem.h"
+
 
 #include "SlotItemLocation.h"
 

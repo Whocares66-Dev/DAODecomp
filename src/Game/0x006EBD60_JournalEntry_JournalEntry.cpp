@@ -1,15 +1,9 @@
 // Candidate for 0x006EBD60 JournalEntry::JournalEntry.
 #include "ECBase/ECString.h"
+#include "LocString.h"
 
 
-class LocString {
-public:
-    LocString();
-    int unk0;
-    int unk4;
-    ECBase::ECString text;  // +0x8
-    int tail[1];        // size 0x28
-};
+
 
 namespace ECBase {
 template <class K, class V, class P> class ECHashMap { public: int pad; };

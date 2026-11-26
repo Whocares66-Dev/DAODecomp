@@ -1,3 +1,4 @@
+#include "ECResMan/ResMan.h"
 namespace std {
 struct wstring;
 template <class K, class V>
@@ -9,9 +10,7 @@ struct map {
 extern std::map<std::wstring, int> g_rimRefCounts;
 
 namespace ECResMan {
-struct ResMan {
-        bool ReleaseRim(void* name);
-    };
+
 ResMan* Manager();
 }
 

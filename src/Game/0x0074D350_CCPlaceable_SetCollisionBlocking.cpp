@@ -1,15 +1,9 @@
 #include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/Object.h"
 // Isolate the legacy one-parameter vector declaration from the SDK STL.
 #define vector EffectsHolderVector
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 #undef vector
-
-namespace GraphicsStructures {
-struct Object {
-    char pad0[0x1bc];
-    Physics::PhysicsObject* physicsObject;
-};
-}
 
 struct AnimModelLods {
     char pad0[4];

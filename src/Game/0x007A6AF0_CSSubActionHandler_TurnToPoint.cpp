@@ -1,15 +1,12 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#include "Math/Vector3.h"
 class Vector3;
 // Supplement the incomplete CDataArrays interface for this TU only.
 // Both functions are nonvirtual; this adds no storage or vtable entry.
 #include "SubAction.h"
 
-class Vector3 {
-public:
-    float x, y, z;
-    static void Normalized(Vector3 *__restrict out, const Vector3 *v);
-};
+
 
 class CCCreature {
 public:

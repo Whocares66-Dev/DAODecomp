@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 struct Vec4f { float x, y, z, w; };
 
 
@@ -22,13 +23,7 @@ public:
     int IsLocationSafe(Vec4f* p, MovementPath* path, bool flag);
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    int GetControlledCreatureId();
-    CCCreature* GetCreatureById(unsigned int id);
-    CCArea* GetControlledCreatureArea();
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

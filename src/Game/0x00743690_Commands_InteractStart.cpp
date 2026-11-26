@@ -1,4 +1,5 @@
 
+#include "CClientExoApp.h"
 namespace Math {
 __declspec(align(16)) class Vector4f {
 public:
@@ -36,10 +37,7 @@ public:
     Math::Vector4f orientation;
 };
 
-class CClientExoApp {
-public:
-    CCPlaceable* GetPlaceableById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

@@ -1,4 +1,5 @@
 #include "CCObject.h"
+#include "GameModeController.h"
 // Candidate for 0x00695E00 CCObject::SetModelLodLevel.
 
 class AnimBase {
@@ -25,10 +26,7 @@ public:
 #include "EclipseGame.h"
 
 
-class GameModeController {
-public:
-    bool IsLoading();
-};
+
 
 #include "CClientExoApp.h"
 

@@ -1,4 +1,5 @@
 #include "Stub.h"
+#include "Console/Console.h"
 // Candidate for 0x00527B30 Eclipse::IGraphicsInternal::ChangeDisplayMode.
 
 namespace Renderer {
@@ -36,13 +37,6 @@ public:
     virtual void slot8();
     virtual void slot9(int h);
 };
-
-namespace Console {
-class Console {
-public:
-    static void* Get();
-};
-}
 
 class SizeProvider {
 public:

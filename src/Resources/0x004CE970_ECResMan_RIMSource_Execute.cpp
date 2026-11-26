@@ -1,5 +1,6 @@
 #include "ECResMan/ResourceSource.h"
 #include "ECMemory/PoolScope.h"  // verified class header (tools/adopt.py)
+#include "ECResMan/ResMan.h"
 
 inline void __cdecl operator delete[](void* p) { ::operator delete(p); }
 namespace ECMemory {
@@ -30,7 +31,7 @@ public:
 };
 }
 namespace ECResMan {
-class ResMan { public: void NotifySourceListeners(int, void*); };
+
 ResMan* Manager();
 class ErfSource : public ResourceSource {
 public:

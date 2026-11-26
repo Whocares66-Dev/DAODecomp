@@ -1,4 +1,5 @@
 #include "Input.h"
+#include "GameModeController.h"
 // the exe passes the key by address (const int& key at the call site)
 static __forceinline bool InputIsDown(Input* input, int key) { return input->IsDown(&key); }
 // Candidate for 0x0070B7D0 GameModeExplore::UpdateLookAtOffset. Check: python tools/daocheck.py <this file>
@@ -53,11 +54,7 @@ public:
     virtual bool IsCameraAboveRoofCutoff();
 };
 
-class GameModeController {
-public:
-    char pad0[0x60];
-    CameraControllerExplore* cameraController;
-};
+
 
 #include "CClientExoApp.h"
 

@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 #define LOCSTRING_GETTEXT_VOID
 #include "LocString.h"
 
@@ -88,11 +89,7 @@ public:
     void SetLookAtTarget(int id, int slot);
 };
 
-class CClientExoApp {
-public:
-    CGameObject* GetGameObjectById(int id);
-    CCCreature* GetCreatureById(unsigned int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 #include "AnimBase.h"

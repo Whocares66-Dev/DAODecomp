@@ -1,3 +1,4 @@
+#include "ECResMan/ResMan.h"
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -7,11 +8,7 @@ class ECString;
 }
 
 namespace ECResMan {
-class ResMan {
-public:
-    bool ReleaseSource(void* param_1);
-    void UnregisterRimsOfSource(void* source);
-};
+
 ResMan* __cdecl Manager();
 
 struct DirEntry {

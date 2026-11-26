@@ -1,8 +1,6 @@
+#include "LocString.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-class LocString {
-public:
-    bool operator==(LocString& other);
-};
+
 namespace SmartData {
 template<class T> class Attribute {
 public:

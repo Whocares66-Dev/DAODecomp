@@ -1,5 +1,6 @@
 #include <math.h>
 #include <xmmintrin.h>
+#include "Math/Vector3.h"
 
 namespace Math {
 struct __declspec(align(16)) Vector4f {
@@ -7,10 +8,7 @@ struct __declspec(align(16)) Vector4f {
 };
 }
 
-class Vector3 {
-public:
-    static void* DivideScalar(void* out, void* v, float s);
-};
+
 
 class IRoomLayout {
 public:

@@ -1,9 +1,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
-class LocString {
-public:
-    int resolved; int stringId; ECBase::ECString text; char flags[4];
-};
+#include "LocString.h"
+
 
 class Tutorial;
 namespace std {

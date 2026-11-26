@@ -1,6 +1,8 @@
 #pragma once
 // Drafted by tools/gen_headers.py for GraphicsStructures::XMLToGff4Converter: verify and fix; every line is from what matched files prove.
 // sizeof 0x2DC (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 #include "Gff4/File.h"
 #include <string>
 #include <vector>
@@ -9,13 +11,17 @@ class RawBuf;
 namespace Stub { class ListAndString; }
 
 namespace GraphicsStructures {
+class StreamData;
 class XMLToGff4Converter {
 public:
     bool BuildMMH(unsigned char** outData, int* outSize, unsigned int platform);  // 0x005AB820
     bool BuildPHY(unsigned char** outData, int* outSize, unsigned char* hasPhysics, unsigned int platform);  // 0x005AB880
     int GetCurrentNodeType();  // 0x00599E80
     void PopNodeType();  // 0x00599F00
-    void PushNodeType(void* name);  // 0x0059D380
+    void PushNodeType(const ECBase::ECString& name);  // 0x0059D380
+    void ReadXMLData(void* node, void* out);  // 0x0059DD60
+    StreamData* ReadXMLStreamData(void* xmlNode);  // 0x005B48A0
+    void StoreSpawnVolumeData(StreamData* stream, void* dstRef);  // 0x0059D560
     XMLToGff4Converter(const char* xml, int size);  // 0x005A60D0
     ~XMLToGff4Converter();  // 0x0057A550
     void DefineMMHTemplates(void* xmlNode, void* flatFile);  // 0x005A7900
@@ -36,7 +42,7 @@ public:
     char pad_009E[0x6];  // +0x9E nothing proves a field here
     bool fA4;  // +0xA4 structs.csv
     char pad_00A5[0x3];  // +0xA5 nothing proves a field here
-    std::vector<void*> v0a8;  // +0xA8
+    ECBase::ECDynArray<StreamData*> v0a8;  // +0xA8
     char pad_00B8[0x8];  // +0xB8 nothing proves a field here
     std::vector<int> nodeStack;  // +0xC0
     char pad_00D0[0x4];  // +0xD0 nothing proves a field here

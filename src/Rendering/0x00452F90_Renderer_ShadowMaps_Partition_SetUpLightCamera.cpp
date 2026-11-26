@@ -2,13 +2,10 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include <string.h>
+#include "Math/Vector3.h"
 
 
-class Vector3 {
-public:
-    float x, y, z;
-    static void Normalized(Vector3* __restrict out, const Vector3* v);
-};
+
 
 
 __declspec(align(16)) struct Vec4 { float x, y, z, w; };

@@ -1,9 +1,7 @@
+#include "ItemLocation.h"
 class ItemLocation;
 
-class ItemLocation {
-public:
-    void MakeAllItemsDroppable(int unused);
-};
+
 
 class Stub {
 public:

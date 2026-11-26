@@ -3,6 +3,7 @@
 // Supplement the verified string's missing literal-constructor declaration,
 // without changing its fields or layout.
 #include "InputModes.h"  // verified class header (tools/adopt.py)
+#include "GameModeController.h"
 
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
 // taking them by const reference (AGENTS.md's string rules).
@@ -15,12 +16,6 @@ __forceinline void PushInputMode(const ECBase::ECString& name)
 {
     static_cast<InputModes*>(InputModes::Get())->Push(&name);
 }
-
-
-namespace Messages {
-
-}
-
 
 
 class TutorialControl {
@@ -49,11 +44,7 @@ namespace GUI {
     };
 }
 
-class GameModeController {
-public:
-    char pad0[0x88];
-    int previousMode;
-};
+
 
 class CClientExoApp {
 public:

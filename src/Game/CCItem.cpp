@@ -15,6 +15,7 @@
 #include "RepairItemMessage.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 inline Messages::Private::MessageHandler::MessageHandler() { }
 
@@ -56,6 +57,7 @@ static __forceinline void GetWearer(unsigned int id, CCCreature*& out)
 }
 
 // From src/Game/0x006A4440_CCItem_IsDroppableByte.cpp
+
 // FUNCTION: 0x006A4440
 unsigned char CCItem::IsDroppableByte(CCItem* item)
 {
@@ -257,4 +259,16 @@ void Registration::CCItem::RegisterHandler_RepairItemMessage()
     }
     ((MessageRegistry*)this)
         ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RepairItemMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/Game/0x00759F50_CCItem_RegisterMessageHandlers.cpp
+// FUNCTION: 0x00759F50
+void CCItem::RegisterMessageHandlers()
+{
+    CCItem* self = (CCItem*)MessageRegistry::Get();
+    self->RegisterHandler_RepairItemMessage();
+    self = (CCItem*)MessageRegistry::Get();
+    self->RegisterHandler_AttachRuneToItemMessage();
+    self = (CCItem*)MessageRegistry::Get();
+    self->RegisterHandler_DetachRuneFromItemMessage();
 }

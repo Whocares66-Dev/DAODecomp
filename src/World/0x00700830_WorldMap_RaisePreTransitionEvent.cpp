@@ -1,11 +1,10 @@
 #include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 
 
-class AIMaster {
-public:
-    void DeliverNow(unsigned int a, unsigned int b, int c, class CScriptEvent* ev);
-};
+
 
 
 
@@ -15,12 +14,7 @@ public:
     SmartData::Attribute<unsigned int> field_0x4;
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

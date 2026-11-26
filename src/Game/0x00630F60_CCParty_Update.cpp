@@ -2,15 +2,14 @@
 #include "CScriptEvent.h"
 #include <windows.h>
 #include "CKeyboardLCD.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 
 
 
 
 
-class AIMaster {
-public:
-    void DeliverNow(unsigned int a, unsigned int b, int c, void* ev);
-};
+
 
 class CCModule {
 public:
@@ -23,14 +22,7 @@ public:
     void Update(void* party);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    char pad0[0x11c];
-    CKeyboardLCD keyboard;
-    char pad1[0x1ac - 0x11c - sizeof(CKeyboardLCD)];
-    AIMaster* aiMaster;
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

@@ -1,8 +1,11 @@
 #include "ECBase/ECString.h"
-class CClientExoApp { public: void SendShutdownTelemetry(); }; extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+#include "ECResMan/ResMan.h"
+#include "CClientOptions.h"
+ extern CClientExoApp* g_clientExoApp;
 class AddInsManager { public: void ReleaseAllResources(); };
 class OnlineFeatures { public: void Shutdown(); };
-namespace ECResMan { class ResMan { public: bool ReleaseRim(void*); }; ResMan* Manager(); }
+namespace ECResMan {  ResMan* Manager(); }
 // ReleaseRim takes the name's address: a literal passed straight to a const ECString& helper (AGENTS.md).
 static __forceinline bool ReleaseRimNamed(const ECBase::ECString& name) { return ECResMan::Manager()->ReleaseRim((void*)&name); }
 namespace Graphics { void SetMultiProcessorMode(bool); }
@@ -11,7 +14,7 @@ namespace ECLog {
 void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...);
 }
 #include "Stub.h"
-class CClientOptions { public: static void DestroyGlobals(); };
+
 void FUN_0042EBD0();
 class EclipseGame { public:
  char pad0[0x1ec]; unsigned char unk1EC; char pad1[0x25b-0x1ed]; unsigned char field25b;

@@ -1,6 +1,8 @@
 #include "CProjectileManager.h"
 #include "CProjectile.h"
 #include "CClientExoApp.h"
+#include "CCItem.h"
+#include "CCPlaceable.h"
 // The independently verified headers carry different container/attribute facades.
 #define vector ScriptKeyVector
 #define _Vector_iterator ScriptKeyVectorIterator
@@ -29,22 +31,10 @@ __forceinline void IteratorNext(ItemIteratorHandle& it) {
     if (it.handle) ((ItemIteratorImpl*)it.handle)->Next();
 }
 #include "ScriptVariableTable.h"
-class CCItem {
-public:
-    int pad0[0x2e0/4];
-    ScriptVariableTable scriptVariables;
-    char pad1[0x464 - 0x3B4];
-    unsigned short baseItem;
-    __forceinline unsigned short GetBaseItem() const { return baseItem; }
-};
+
 extern CRules* g_rules;
 // include/CCPlaceable.h is a flat view (no bases), so the class is still declared here on the real CCObject.
-class CCPlaceable : public CCObject {
-public:
-    void OnAnimEventProjectileLoad();
-    char pad440[0x678 - 0x440];
-    InventoryAttribute inventory;  // +0x678
-};
+
 
 // FUNCTION: 0x00751410
 void CCPlaceable::OnAnimEventProjectileLoad()

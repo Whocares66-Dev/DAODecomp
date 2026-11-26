@@ -1,5 +1,6 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
+#include "LocString.h"
 // These two concrete defaults are inherited by the named member map.
 #define HasMember(arg) HasMember(arg); static const int hasMemberPureSpecifier
 #define GetMemberId(arg) GetMemberId(arg); static const int memberIdPureSpecifier
@@ -33,19 +34,7 @@ public:
     unsigned size() const { return get().size(); }
 };
 
-class LocString {
-public:
-    LocString();
-    unsigned char resolved;
-    unsigned char unk1;
-    unsigned char unk2;
-    unsigned char unk3;
-    unsigned int stringId;
-    LocalECString text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
+
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 class TlkString;

@@ -1,38 +1,22 @@
 #include "SmartData/Attribute.h"
 #include <windows.h>
+#include "CClientExoApp.h"
+#include "CCCreature.h"
+#include "CCParty.h"
+#include "CCCreatureStats.h"
 
 class CCCreatureStats;
 
 
-class CCCreatureStats {
-public:
-    void AddAbility(unsigned int ability, int type, int value);
-    bool HasAbility(unsigned int ability, int abilityType);
-};
 
-class CCCreature {
-public:
-    char pad0[0x7c4];
-    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;
-};
 
-class Notifications {
-public:
-    void AddUberAbilityAlert(unsigned int obj, int out, int count);
-};
 
-class CCParty {
-public:
-    int IsInPartyPool(unsigned int value);
-    char pad0[0x330];
-    Notifications notifications;
-};
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    CCCreature* GetCreatureById(unsigned int id);
-};
+
+
+
+
+
 
 #include "CRules.h"
 

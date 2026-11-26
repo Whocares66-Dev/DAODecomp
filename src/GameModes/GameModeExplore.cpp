@@ -62,6 +62,175 @@
 #include "PerformSecondaryActionOnTargetUnderCursorMessage.h"
 #include "PerformDefaultActionOnTargetMessage.h"
 #include "PerformSecondaryActionOnTargetMessage.h"
+#include "Stub.h"
+
+class Base18 { public: int x; };
+
+
+namespace Messages {
+bool Send(void* param_1, void* param_2);
+}
+
+class Creature {
+public:
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15();
+    virtual void vf16();
+    virtual void vf17();
+    virtual void vf18();
+    virtual void vf19();
+    virtual void vf20();
+    virtual void vf21();
+    virtual void vf22();
+    virtual void vf23();
+    virtual void vf24();
+    virtual void vf25();
+    virtual void vf26();
+    virtual void vf27();
+    virtual void vf28();
+    virtual void vf29();
+    virtual void vf30();
+    virtual void vf31();
+    virtual void vf32();
+    virtual void vf33();
+    virtual void vf34();
+    virtual void vf35();
+    virtual void vf36();
+    virtual void vf37();
+    virtual void vf38();
+    virtual void vf39();
+    virtual void vf40();
+    virtual void vf41();
+    virtual void vf42();
+    virtual void vf43();
+    virtual void vf44();
+    virtual void vf45();
+    virtual void vf46();
+    virtual void vf47();
+    virtual void vf48();
+    virtual void vf49();
+    virtual void vf50();
+    virtual void vf51();
+    virtual void vf52();
+    virtual void vf53();
+    virtual void vf54();
+    virtual void vf55();
+    virtual void vf56();
+    virtual void vf57();
+    virtual void vf58();
+    virtual void vf59();
+    virtual void vf60();
+    virtual void vf61();
+    virtual void vf62();
+    virtual void vf63();
+    virtual void vf64();
+    virtual void vf65();
+    virtual void vf66();
+    virtual void vf67();
+    virtual void vf68();
+    virtual void vf69();
+    virtual void vf70();
+    virtual void vf71();
+    virtual void vf72();
+    virtual void vf73();
+    virtual void vf74();
+    virtual void vf75();
+    virtual void vf76();
+    virtual void vf77();
+    virtual void vf78();
+    virtual void vf79();
+    virtual void vf80();
+    virtual void vf81();
+    virtual void vf82();
+    virtual void vf83();
+    virtual void vf84();
+    virtual void vf85();
+    virtual void vf86();
+    virtual void vf87();
+    virtual void vf88();
+    virtual void vf89();
+    virtual void vf90();
+    virtual void vf91();
+    virtual void vf92();
+    virtual void vf93();
+    virtual void vf94();
+    virtual void vf95();
+    virtual void vf96();
+    virtual void vf97();
+    virtual void vf98();
+    virtual void vf99();
+    virtual void vf100();
+    virtual void vf101();
+    virtual void vf102();
+    virtual void vf103();
+    virtual void vf104();
+    virtual void vf105();
+    virtual void vf106();
+    virtual void vf107();
+    virtual void vf108();
+    virtual void vf109();
+    virtual void vf110();
+    virtual void vf111();
+    virtual void vf112();
+    virtual void vf113();
+    virtual void vf114();
+    virtual void vf115();
+    virtual int vf116();
+    char pad0[0x4e4];
+    Stub stub;
+};
+
+class ExploreTarget {
+public:
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual Creature* GetOwner();
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
+    unsigned char kind;
+};
+
+
+
+extern CClientExoApp* g_clientExoApp;
+
+class GameObject {
+public:
+    virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
+    virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15();
+    virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19(); virtual void vf20(); virtual void vf21(); virtual void vf22(); virtual void vf23();
+    virtual void vf24(); virtual void vf25(); virtual void vf26(); virtual void vf27(); virtual void vf28(); virtual void vf29(); virtual void vf30(); virtual void vf31();
+    virtual void vf32(); virtual void vf33(); virtual void vf34(); virtual void vf35(); virtual void vf36(); virtual void vf37(); virtual void vf38(); virtual void vf39();
+    virtual void vf40(); virtual void vf41(); virtual void vf42(); virtual void vf43(); virtual void vf44(); virtual void vf45(); virtual void vf46(); virtual void vf47();
+    virtual void vf48(); virtual void vf49(); virtual void vf50(); virtual void vf51(); virtual void vf52(); virtual void vf53(); virtual void vf54(); virtual void vf55();
+    virtual void vf56(); virtual void vf57(); virtual void vf58(); virtual void vf59(); virtual void vf60(); virtual void vf61(); virtual void vf62(); virtual void vf63();
+    virtual void vf64(); virtual void vf65(); virtual void vf66(); virtual void vf67(); virtual void vf68(); virtual void vf69(); virtual void vf70(); virtual void vf71();
+    virtual void vf72(); virtual void vf73(); virtual void vf74(); virtual void vf75(); virtual void vf76(); virtual void vf77(); virtual void vf78(); virtual void vf79();
+    virtual void vf80(); virtual void vf81(); virtual void vf82(); virtual void vf83(); virtual void vf84(); virtual void vf85(); virtual void vf86(); virtual void vf87();
+    virtual void vf88(); virtual void vf89(); virtual void vf90(); virtual void vf91(); virtual void vf92(); virtual void vf93(); virtual void vf94(); virtual void vf95();
+    virtual void vf96(); virtual void vf97(); virtual void vf98(); virtual void vf99(); virtual void vf100(); virtual void vf101(); virtual void vf102(); virtual void vf103();
+    virtual void vf104(); virtual void vf105(); virtual void vf106();
+    virtual void SetHighlighted(int highlighted);
+};
+
+
+
+extern CClientExoApp* g_clientExoApp;
 
 extern unsigned char g_objectGlowEnabled;
 extern unsigned int g_selectedTarget;
@@ -175,6 +344,7 @@ template <> inline Handler::MemberFunctionMessageHandler()
 }
 
 // From src/GameModes/0x0070AB20_GameModeExplore_AimRingEffect.cpp
+
 // FUNCTION: 0x0070AB20
 int __stdcall GameModeExplore::AimRingEffect(int param_1, char param_2)
 {
@@ -1593,4 +1763,80 @@ void GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetMessage()
     ((MessageRegistry*)this)
         ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&PerformSecondaryActionOnTargetMessage::s_classInfo,
             (unsigned int)h);
+}
+
+// From src/GameModes/0x0070B9E0_GameModeExplore_ForwardMessageToParty.cpp
+// FUNCTION: 0x0070B9E0
+bool GameModeExplore::ForwardMessageToParty(void* message)
+{
+    if (g_clientExoApp->GetParty()) {
+        CCParty* p = g_clientExoApp->GetParty();
+        Messages::Send(message, p ? (void*)((char*)p + 0x18) : (void*)0);
+    }
+    return true;
+}
+
+// From src/GameModes/0x0070D550_GameModeExplore_ValidTarget.cpp
+// FUNCTION: 0x0070D550
+bool GameModeExplore::ValidTarget(void* t, int flags)
+{
+    ExploreTarget* target = (ExploreTarget*)t;
+    if (target == 0)
+        return false;
+    int kind = target->kind;
+    if (kind == 6) {
+        if ((void*)target == g_clientExoApp->GetControlledCreature()) {
+            if ((flags & 1) == 0)
+                return false;
+        } else {
+            Creature* owner = target->GetOwner();
+            if (owner->vf116() != 0) {
+                if ((flags & 0x40) == 0)
+                    return false;
+            } else {
+                Creature* c = target->GetOwner();
+                if (c->stub.GetByte_0xC() == 0) {
+                    if ((flags & 2) == 0)
+                        return false;
+                } else {
+                    unsigned int id = target->attr.Get();
+                    if (g_clientExoApp->GetParty()->IsInParty(id) == 1) {
+                        if ((flags & 0x80) == 0)
+                            return false;
+                    } else {
+                        c = target->GetOwner();
+                        if (c->stub.GetByte_0xC() != 0 && (flags & 4) == 0)
+                            return false;
+                    }
+                }
+            }
+        }
+    } else if (kind == 10) {
+        if ((flags & 8) == 0)
+            return false;
+    } else if (kind == 12) {
+        if ((flags & 0x10) == 0)
+            return false;
+    }
+    return true;
+}
+
+// From src/GameModes/0x0070D6E0_GameModeExplore_UpdateHighlightedObject.cpp
+// FUNCTION: 0x0070D6E0
+void GameModeExplore::UpdateHighlightedObject()
+{
+    GameObject* piVar1 = (GameObject*)g_clientExoApp->GetObjectById(highlightedObject);
+    unsigned int cursor = cursorObject;
+    GameObject* piVar2 = (GameObject*)g_clientExoApp->GetObjectById(cursor);
+    if (piVar1 != piVar2) {
+        if (piVar1 != 0) {
+            piVar1->SetHighlighted(0);
+            highlightedObject = 0xffffffff;
+        }
+        if (piVar2 != 0) {
+            piVar2->SetHighlighted(1);
+            unsigned int v = reinterpret_cast<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>((int*)piVar2 + 1)->Get();
+            highlightedObject = v;
+        }
+    }
 }

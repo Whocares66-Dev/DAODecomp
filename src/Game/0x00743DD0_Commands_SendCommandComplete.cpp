@@ -1,4 +1,6 @@
 #include "SmartData/Attribute.h"
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 class CCCreature;
 class CScriptEvent;
 
@@ -19,16 +21,9 @@ public:
     char pad2[0x50 - 0x28];
 };
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+
+
 extern CClientExoApp* g_clientExoApp;
 
 class CCCreature {

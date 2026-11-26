@@ -5,6 +5,7 @@
 #include <xmmintrin.h>
 #include "ResRef.h"
 #include "ECBase/ECString.h"
+#include "CClientExoApp.h"
 
 
 struct Vec3 { float x,y,z; int pad[4]; };
@@ -27,7 +28,7 @@ class WorldMap { public: void ReadFromSave(void* saveStruct); };
 class ArmyControl { public: void ReadFromSave(Gff4::BlockRef* saveStruct); };
 class CAmbientDialogManager { public: static CAmbientDialogManager* Get(); void ReadFromSave(Gff4::BlockRef* saveStruct); };
 
-class CClientExoApp { public: char pad0[0x14c]; SaveGame* saveGame; char pad1[0x1b0 - 0x150]; GroupHostility* groupHostility; };
+
 extern CClientExoApp* g_clientExoApp;
 extern unsigned int g_timeBeforeDecay;
 extern ECBase::ECString g_emptyString;

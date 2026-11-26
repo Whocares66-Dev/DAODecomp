@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "GameModeController.h"
 // Candidate for 0x0070BB70 GameModeExplore::BeginScriptTargeting. Check: python tools/daocheck.py <this file>
 
 
@@ -38,10 +39,7 @@ public:
     ECBase::ECString scriptString;
 };
 
-class GameModeController {
-public:
-    int GetGameMode();
-};
+
 
 #include "CClientExoApp.h"
 

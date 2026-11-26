@@ -2,6 +2,7 @@
 #include "Math/Sphere.h"
 #include "Math/AABB.h"
 #include "Graphics/IRenderable.h"
+#include "GraphicsStructures/Object.h"
 // ObjectNode carries private declarations for these dependencies.
 #define Object NodeOwner
 #include "GraphicsStructures/ObjectNode.h"
@@ -44,13 +45,7 @@ public:
     virtual void GetMeshBounds(Math::Sphere*, Math::AABB*);
 };
 
-class Object : public Graphics::IAnimatable, public Graphics::IRenderable {
-public:
-    void ComputeBoundsFromMeshNodes(float* minOut, float* maxOut);
-private:
-    int pad[(0x100 - 8) / 4];
-    Math::Vector4f place;
-};
+
 }
 
 template<class T>

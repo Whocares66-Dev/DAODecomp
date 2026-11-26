@@ -1,13 +1,4 @@
-namespace ECBase {
-template<class T>
-class ECDynArray {
-public:
-    void Clear(bool release);
-    void DeleteAll(bool freeStorage);
-    int unk[4];
-};
-}
-
+#include "EclipseGame.h"
 namespace Stub {
 bool ReturnFalse();
 class Obj {
@@ -44,11 +35,7 @@ public:
     ContentManager* contentManager;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+
 
 class DADM {
 public:

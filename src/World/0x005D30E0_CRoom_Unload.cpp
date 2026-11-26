@@ -1,3 +1,4 @@
+#include "ECResMan/ResMan.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace GraphicsStructures {
@@ -39,10 +40,7 @@ struct wstring {
 }
 
 namespace ECResMan {
-class ResMan {
-public:
-    bool ReleaseRim(std::wstring* name);
-};
+
 ResMan* Manager();
 }
 

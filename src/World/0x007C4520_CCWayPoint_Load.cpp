@@ -1,3 +1,5 @@
+#include "CClientExoApp.h"
+#include "CCModule.h"
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define DAO_EXTERNAL_WSTRING_OPERATIONS
 #include "SmartData/Attribute.h"
@@ -9,12 +11,7 @@
 #include <CRules.h>
 
 extern char g_emptyString;
-class CResGFF {
-public:
-    unsigned char ReadFieldBYTE(unsigned int*, char*, int*, unsigned char);
-    int ReadFieldINT(unsigned int*, char*, int*, int);
-    LocString ReadFieldCExoLocString(unsigned int*, char*, int*, const LocString&);
-};
+
 namespace Gff4 {
 class BlockRef {
 public:
@@ -27,8 +24,8 @@ public:
     ECBase::ECString GetStringById(unsigned int, void*);
 };
 }
-class CCModule { public: int SetNamedSlot(ECBase::ECString*, int); };
-class CClientExoApp { public: CCModule* GetModule(); };
+
+
 extern CRules* g_rules;
 extern CClientExoApp* g_clientExoApp;
 class IconAttr {

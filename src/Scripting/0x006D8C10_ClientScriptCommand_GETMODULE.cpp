@@ -2,6 +2,7 @@
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CClientExoApp.h"
 
 
 
@@ -11,10 +12,7 @@ public:
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;   // +0x4
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

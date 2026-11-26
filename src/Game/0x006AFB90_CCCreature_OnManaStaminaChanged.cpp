@@ -2,6 +2,8 @@
 #include "CScriptEvent.h"
 #include "Stub.h"
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x006AFB90 CCCreature::OnManaStaminaChanged. Check: python tools/daocheck.py <this file>
 
@@ -12,16 +14,9 @@ public:
 
 
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
 
-class CClientExoApp {
-public:
-    char pad0[0x1AC];
-    AIMaster* aiMaster;
-};
+
+
 
 class CreatureProperties {
 public:

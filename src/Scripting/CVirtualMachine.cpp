@@ -9,10 +9,26 @@
 #include "Resources.h"
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
 #include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
-#pragma comment(linker, "/alternatename:?FUN_00A2DB10@StackValueEntry@@QAEXHPAXPAVCVirtualMachineStack@@@Z=?Init@ScriptStackValue@@QAEXHPAXPAVCVirtualMachineStack@@@Z")
 #include <windows.h>
 #include "Stub.h"
 #include "ScriptCache.h"
+
+class CVirtualMachine;
+
+class ScriptDebugger
+{
+public:
+    int vm;
+    void* programCounter;
+    char pad[0xc4 - 8];
+    ScriptDebugger();
+    ~ScriptDebugger();
+    int Poll();
+    void EndSession();
+    void* ReturnZero();
+};
+
+#pragma comment(linker, "/alternatename:?FUN_00A2DB10@StackValueEntry@@QAEXHPAXPAVCVirtualMachineStack@@@Z=?Init@ScriptStackValue@@QAEXHPAXPAVCVirtualMachineStack@@@Z")
 
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 
@@ -47,6 +63,7 @@ unsigned __int64 Microseconds();
 
 
 // From src/Scripting/0x00A2D140_CVirtualMachine_PopReturnAddress.cpp
+
 // FUNCTION: 0x00A2D140
 int CVirtualMachine::PopReturnAddress(int* outValue)
 {
@@ -672,4 +689,21 @@ int CVirtualMachine::RunScriptSituation(void** savedScript, int a, int b)
     ((CVirtualMachineScript*)savedScript)->~CVirtualMachineScript();
     ::operator delete(savedScript);
     return 0;
+}
+
+// From src/Scripting/0x00A2D9C0_CVirtualMachine_RunDebugSession.cpp
+// FUNCTION: 0x00A2D9C0
+void CVirtualMachine::RunDebugSession(void* programCounter)
+{
+    ScriptDebugger* dbg = new ScriptDebugger();
+    dbg->vm = (int)this;
+    dbg->programCounter = programCounter;
+    if (dbg->ReturnZero() == (void*)1) {
+        while (dbg->Poll() == 1) {
+        }
+        dbg->EndSession();
+    }
+    dbg->programCounter = 0;
+    dbg->vm = 0;
+    delete dbg;
 }

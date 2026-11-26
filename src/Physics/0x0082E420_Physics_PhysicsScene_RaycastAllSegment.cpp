@@ -1,3 +1,4 @@
+#include "Math/Vector3.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -19,10 +20,7 @@ __forceinline void Subtract(__m128& d, const __m128& o, const __m128& e) { d = _
 
 struct Locals { Multithreading::ScopedLock lock; NxGroupsMask filter; __forceinline Locals(void* p) : lock(p, false) {} };
 
-class Vector3 {
-public:
-    static void* __cdecl DivideScalar(void* out, void* v, float s);
-};
+
 
 namespace Physics {
 struct Ray6 {

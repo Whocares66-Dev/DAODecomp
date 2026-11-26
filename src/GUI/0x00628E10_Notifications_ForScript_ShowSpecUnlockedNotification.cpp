@@ -2,6 +2,7 @@
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
+#include "LocString.h"
 namespace std {
 
 template<class T> class vector {
@@ -10,15 +11,7 @@ public:
 };
 }
 
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    ECBase::ECString* GetText();
-    int pad[2];
-    ECBase::ECString text;
-    int padEnd;
-    ~LocString() {}
-};
+
 
 
 

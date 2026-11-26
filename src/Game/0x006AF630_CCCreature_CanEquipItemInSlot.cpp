@@ -5,6 +5,8 @@
 
 
 #include "Stub.h"
+#include "CCParty.h"
+#include "CCCreatureStats.h"
 
 class CCItem;
 
@@ -19,15 +21,9 @@ public:
     SlotItemLocation slots;  // 0x24
 };
 
-class CCCreatureStats {
-public:
-    bool HasAbility(unsigned int ability, int abilityType);
-};
 
-class CCParty {
-public:
-    int IsInPartyPool(unsigned int value);
-};
+
+
 
 class CCItem {
 public:

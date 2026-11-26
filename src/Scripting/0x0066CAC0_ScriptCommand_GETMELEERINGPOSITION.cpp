@@ -3,12 +3,9 @@
 #include "MeleeRing.h"  // verified class header (tools/adopt.py)
 
 #include "MeleeRings.h"
+#include "CCCreature.h"
 
-class CCCreature {
-public:
-    int pad[0x2d1];
-    MeleeRings meleeRings;
-};
+
 
 #include "CClientExoApp.h"
 

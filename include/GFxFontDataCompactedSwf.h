@@ -4,7 +4,7 @@
 template<class T, int N> class GPodBVector { public: int data[5]; ~GPodBVector() throw(); };
 template<class T> class GFxCompactedFont { public:
  GRefCountBaseImpl base; int pad10; unsigned int glyphCount; int pad18[5]; void* unk2C; int pad30; unsigned int field_0x6c; int pad38[3]; int flag7C;
- float FUN_0095ECE0(int); double FUN_0095ED40(unsigned, unsigned);
+ float FUN_0095ECE0(int); double FUN_0095ED40(unsigned, unsigned); void FUN_00960960(unsigned, Rect*);
  ~GFxCompactedFont() throw() { if (unk2C) GMemory::Free(unk2C); }
 };
 class GFxFontDataCompactedSwf : public GFxFont {

@@ -1,4 +1,5 @@
 #include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/Object.h"
 
 // These supporting declarations belong to independent, partial header layouts.
 // Keep their names separate from the fuller blueprint and owner declarations below.
@@ -27,10 +28,7 @@ public:
     ObjectNodeEmitterGroupBlueprint* blueprint;
 };
 
-class Object {
-public:
-    void AddRenderableNode(Graphics::IRenderableNode* nodeInterface);
-};
+
 
 class ObjectNodeBlueprint : public Graphics::IMemoryFootprint {
 public:

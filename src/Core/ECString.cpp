@@ -4,6 +4,8 @@ namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(cons
 
 #include <windows.h>
 #include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <sstream>
 #include <vector>
 
@@ -433,4 +435,145 @@ ECBase::ECString ECBase::ECString::CheckedSubstring(unsigned offset, unsigned co
 ECBase::PoolString& ECBase::ECString::replace(size_type offset, size_type count, const ECString& value)
 {
     return BaseString::replace(offset, count, value.c_str());
+}
+
+// From src/Core/0x004BF350_ECBase_ECString_operator_wchar_t_const.cpp
+// FUNCTION: 0x004BF350
+ECBase::ECString ECBase::ECString::operator+(wchar_t ch) const
+{
+    ECString result(*this);
+    result.append(1, ch);
+    return result;
+}
+
+// From src/Core/0x004C0950_ECBase_ECString_WideToLongSigned.cpp
+// FUNCTION: 0x004C0950
+long ECBase::ECString::WideToLongSigned() const
+{
+    wchar_t* end = (wchar_t*)(c_str() + size());
+    return wcstol(c_str(), &end, 0);
+}
+
+// From src/Core/0x004C0990_ECBase_ECString_WideToLong.cpp
+// FUNCTION: 0x004C0990
+int ECBase::ECString::WideToLong() const
+{
+    wchar_t* end = (wchar_t*)(c_str() + size());
+    return (int)wcstoul(c_str(), &end, 0);
+}
+
+// From src/Core/0x004C09D0_ECBase_ECString_WideToFloat.cpp
+// FUNCTION: 0x004C09D0
+float ECBase::ECString::WideToFloat() const
+{
+    wchar_t* end = (wchar_t*)(c_str() + size());
+    return (float)wcstod(c_str(), &end);
+}
+
+// From src/Core/0x004C2770_ECBase_ECString_ECString_long_constwchar_t.cpp
+// FUNCTION: 0x004C2770
+ECBase::ECString::ECString(long value, const wchar_t* format)
+{
+    wchar_t buf[32];
+    if (format != 0)
+        swprintf(buf, 31, format, value);
+    else
+        swprintf(buf, 31, L"%ld", value);
+    assign(buf, wcslen(buf));
+}
+
+// From src/Core/0x004C2840_ECBase_ECString_ECString_unsignedlong_constwchar_t.cpp
+// FUNCTION: 0x004C2840
+ECBase::ECString::ECString(unsigned long value, const wchar_t* format)
+{
+    wchar_t buf[32];
+    if (format != 0)
+        swprintf(buf, 31, format, value);
+    else
+        swprintf(buf, 31, L"%lu", value);
+    assign(buf, wcslen(buf));
+}
+
+// From src/Core/0x004C2910_ECBase_ECString_ECString_float_constwchar_t.cpp
+// FUNCTION: 0x004C2910
+ECBase::ECString::ECString(float value, const wchar_t* format)
+{
+    wchar_t buf[32];
+    if (format != 0)
+        swprintf(buf, 31, format, (double)value);
+    else
+        swprintf(buf, 31, L"%f", (double)value);
+    assign(buf, wcslen(buf));
+}
+
+// From src/Core/0x004C29E0_ECBase_ECString_ECString_double_constwchar_t.cpp
+// FUNCTION: 0x004C29E0
+ECBase::ECString::ECString(double value, const wchar_t* format)
+{
+    wchar_t buf[32];
+    if (format != 0)
+        swprintf(buf, 31, format, value);
+    else
+        swprintf(buf, 31, L"%f", value);
+    assign(buf, wcslen(buf));
+}
+
+// From src/Core/0x004C2B10_ECBase_ECString_IntToWide.cpp
+// FUNCTION: 0x004C2B10
+ECBase::ECString& ECBase::ECString::IntToWide(int value)
+{
+    wchar_t buf[32];
+    swprintf(buf, 31, L"%ld", value);
+    assign(buf, wcslen(buf));
+    return *this;
+}
+
+// From src/Core/0x004C2B80_ECBase_ECString_FloatToWide.cpp
+// FUNCTION: 0x004C2B80
+ECBase::ECString& ECBase::ECString::FloatToWide(float value)
+{
+    wchar_t buf[32];
+    swprintf(buf, 31, L"%f", (double)value);
+    assign(buf, wcslen(buf));
+    return *this;
+}
+
+// From src/Core/0x004C3360_ECBase_ECString_operator_constECBase_ECString_const.cpp
+// FUNCTION: 0x004C3360
+ECBase::ECString ECBase::ECString::operator+(const ECBase::ECString& right) const
+{
+    ECString result;
+    result.reserve(size() + right.size());
+    result.BaseString::assign(*this);
+    result.BaseString::append(right);
+    return result;
+}
+
+// From src/Core/0x004C3420_ECBase_ECString_operator_constwchar_t_const.cpp
+// FUNCTION: 0x004C3420
+ECBase::ECString ECBase::ECString::operator+(const wchar_t* text) const
+{
+    if (!text) {
+        text = s_emptyChars;
+    }
+    size_t len = wcslen(text);
+    ECString result;
+    result.reserve(size() + len);
+    result.BaseString::assign(*this);
+    result.BaseString::append(text, wcslen(text));
+    return result;
+}
+
+// From src/Core/0x004C3510_ECBase_ECString_operator_long_const.cpp
+// FUNCTION: 0x004C3510
+ECBase::ECString ECBase::ECString::operator+(long n) const
+{
+    return *this + ECString(n, 0);
+}
+
+// From src/Core/0x004C3580_ECBase_ECString_operator_unsignedlong_const.cpp
+// FUNCTION: 0x004C3580
+ECBase::ECString ECBase::ECString::operator+(unsigned long n) const
+{
+    return *this + ECString(n, 0);
 }

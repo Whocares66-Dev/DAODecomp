@@ -2,14 +2,11 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CCCreatureStats.h"
 
 
 
-class CCCreatureStats {
-public:
-    void AddModifier(unsigned int id, float value, int a3);
-    void AddToCurrent(int property, float value, int flag);
-};
+
 
 class CCreature {
 public:

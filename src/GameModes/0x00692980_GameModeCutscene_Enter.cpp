@@ -6,6 +6,8 @@
 #include "Quaternion.h"
 #include "Graphics/ISceneInstance.h"
 #include "Physics/PhysicsScene.h"
+#include "CCParty.h"
+#include "GameModeController.h"
 
 struct Vec3f { float x, y, z; float pad; Vec3f() : x(0.0f),y(0.0f),z(0.0f) {} };
 struct Vec3 { float x,y,z; __forceinline Vec3& operator=(const Vec3& v) { x=v.x; y=v.y; z=v.z; return *this; } };
@@ -26,8 +28,8 @@ public:
     void SetCutscenePlayer(CutscenePlayer* player);
     void SetCollisionMode(int mode, bool clearPullIn);
 };
-class CCParty { public: void RemoveMembersAreaEntries(); };
-class GameModeController { public: void ShowRoofsForScene(bool restore); };
+
+
 namespace Graphics { class IGraphicsInternal; }
 #include "CClientExoApp.h"
 

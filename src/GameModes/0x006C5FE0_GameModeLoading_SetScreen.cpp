@@ -1,3 +1,4 @@
+#include "GameModeController.h"
 namespace GUI {
 class DragonAgeGUISystem {
 public:
@@ -19,10 +20,7 @@ public:
 };
 }
 
-class GameModeController {
-public:
-    int GetGameMode();
-};
+
 
 class CClientExoApp {
 public:

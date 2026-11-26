@@ -5,6 +5,7 @@
 // Isolate the legacy pool and vector declarations in this header from the
 // complete CommandPool declaration above. Both describe the same pool layout.
 #include "CSCommandHandler.h"
+#include "AIMaster.h"
 namespace std {
 template<class T>
 struct list {
@@ -16,11 +17,7 @@ struct list {
 
 
 
-class AIMaster {
-public:
-    int pad0[0x6c / 4];
-    CSCommandHandler* commandHandler;
-};
+
 
 class CClientExoApp_data {
 public:

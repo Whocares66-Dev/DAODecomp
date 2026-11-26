@@ -6,6 +6,8 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
 #include "ResRef.h"
+#include "CClientExoApp.h"
+#include "CCModule.h"
 
 // Keep the default argument as a distinct temporary with its own lifetime.
 class TriggerDefaultString : public ECBase::ECString {
@@ -13,15 +15,9 @@ public:
     TriggerDefaultString(const wchar_t* s) : ECBase::ECString(s) {}
 };
 
-class CCModule {
-public:
-    int SetNamedSlot(ECBase::ECString* a, int b);
-};
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+
+
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -30,14 +26,6 @@ class TriggerDefaultResRef : public CResRef {
 public:
     TriggerDefaultResRef(char* s) : CResRef(s) {}
 };
-
-class CResGFF {
-public:
-    ResRef ReadFieldCResRef(void* structRef, char* label, int* success, const CResRef& defaultValue);
-};
-
-namespace Gff4 {
-}
 
 
 

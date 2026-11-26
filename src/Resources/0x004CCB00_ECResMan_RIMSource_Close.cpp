@@ -1,4 +1,5 @@
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
+#include "ECResMan/ResMan.h"
 
 namespace Multithreading {
 class Task {
@@ -54,11 +55,7 @@ public:
     int unk118;
 };
 
-class ResMan {
-public:
-    void NotifySourceListeners(int event, void* source);
-    bool ReleaseRim(void* name);
-};
+
 }
 
 namespace ECResMan {

@@ -2,16 +2,8 @@
 // Candidate for 0x0073DE50 CCArea::GetGridCellSize.
 
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 
-
-namespace Pathfinding {
-
-}
-
-struct CClientExoApp {
-    char pad0[0x118];
-    Pathfinding::World* pathfindingWorld;
-};
 
 extern CClientExoApp* g_clientExoApp;
 

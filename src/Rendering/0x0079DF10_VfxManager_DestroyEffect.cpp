@@ -4,6 +4,7 @@
 #include "CCVisualEffectPool.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECDynArray.h"
 #include <utility>
+#include "CClientExoApp.h"
 extern "C" unsigned long __stdcall GetTickCount();
 struct unk_8byte { unsigned int a; void* b; unk_8byte(unsigned int x, void* y) { b = y; a = x; } };
 typedef unk_8byte Pair;
@@ -18,10 +19,7 @@ public:
 }
 
 
-class CClientExoApp {
-public:
-    void* GetObjectById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

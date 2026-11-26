@@ -1,6 +1,7 @@
 // Candidate for 0x0070B6C0 GameModeExplore::UpdateCamera.
 
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
+#include "GameModeController.h"
 class CameraRig {
 public:
     char pad0[0x70];
@@ -28,11 +29,7 @@ public:
     virtual Math::Vector4f* GetFocus(Math::Vector4f* out);
 };
 
-class GameModeController {
-public:
-    char pad0[0x60];
-    CameraControllerExplore* cameraController;
-};
+
 
 #include "CClientExoApp.h"
 

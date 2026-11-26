@@ -247,8 +247,6 @@ void FUN_00A1DD60(char* p, int id)
 }
 
 // From src/ThirdParty_DirtySDK/0x00A1DF70_FUN_00A1DF70.cpp
-// Candidate for 0x00A1DF70 FUN_00A1DF70. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
 
 struct DirtySDKObject {
     char pad0[0x62ee0];
@@ -303,4 +301,39 @@ void FUN_00A1E1D0(char* object, int mode, char* text)
         else
             DirtySDK::ds_strnzcpy(text, object + 12, 32);
     }
+}
+
+// From src/ThirdParty_DirtySDK/0x00A1C8F0_FUN_00A1C8F0.cpp
+namespace DirtySDK {
+
+struct LockerFile {
+    char pad00[0x190];
+    int id;
+};
+
+struct LockerApi {
+    char pad00[0x22c];
+    int count;
+    char pad230[0xc];
+    LockerFile files[1];
+};
+
+// Finds a file entry in LockerApi's directory by id, optionally writing its index.
+// FUNCTION: 0x00A1C8F0
+static LockerFile* FUN_00A1C8F0(LockerApi* api, int id, int* pIndex) {
+    for (int i = 0; i < api->count; ++i) {
+        if (api->files[i].id == id) {
+            if (pIndex != 0) {
+                *pIndex = i;
+            }
+            return &api->files[i];
+        }
+    }
+    return 0;
+}
+
+LockerFile* LockerApiFindFile_Caller(LockerApi* api, int id, int* pIndex) {
+    return FUN_00A1C8F0(api, id, pIndex);
+}
+
 }

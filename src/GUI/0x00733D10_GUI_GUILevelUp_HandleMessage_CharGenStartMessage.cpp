@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include <windows.h>
+#include "CClientExoApp.h"
 
 
 
@@ -14,12 +15,7 @@ public:
     void DeliverNow(void* a, void* b, int c, void* d);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

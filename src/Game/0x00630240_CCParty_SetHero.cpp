@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "LocString.h"
 
 
 class CCCreatureStats { public: int ForScript_GetBackgroundDefaultsIndex(); };
@@ -34,15 +35,7 @@ public:
 };
 }
 
-class LocString {
-public:
-    unsigned int id;
-    int pad0;
-    ECBase::ECString text;
-    int pad1;
-    LocString(unsigned int stringId);
-    ECBase::ECString* GetText();
-};
+
 
 class Stub {
 public:

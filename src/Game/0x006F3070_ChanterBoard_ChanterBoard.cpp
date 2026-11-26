@@ -1,5 +1,6 @@
 #include <vector>
 #include "ECBase/ECString.h"
+#include "LocString.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/Observer.h"
@@ -10,16 +11,7 @@
 #include "Messages/MessageReceiver.h"
 
 // The localized temporary destroys its pool string at offset 8.
-class LocString {
-public:
-    LocString();
-    unsigned char resolved;
-    unsigned int stringId;
-    ECBase::ECString text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
+
 
 class ChanterEntry;
 // VC8 emits these operations out of line for the entry-list temporary.

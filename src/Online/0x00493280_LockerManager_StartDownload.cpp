@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
+#include "LocString.h"
 #define std RequestStd
 #include "LockerDownloadRequest.h"
 #undef std
@@ -14,7 +15,7 @@ template<class T> class ECDynArray { public: int unk0; T* first; T* last; int un
 class OnlineRec48;
 namespace ECFileAccess { class Aliases { public: static Aliases* Get(); ECBase::ECString Path(const ECBase::ECString&); }; }
 class ECResMan { public: ECBase::ECString GetExtensionForType(int*); };
-class LocString { public: int resolved; unsigned stringId; ECBase::ECString text; int flags; LocString(unsigned); ECBase::ECString* GetText(); };
+
 #include "Stub.h"
 namespace DirtySDK { void* __cdecl LockerApiGetDirectory(void*); void __cdecl LockerApiStartDownload(void*, int); }
 extern int DAT_00AF0450, DAT_00AF0454, DAT_00AF0440;

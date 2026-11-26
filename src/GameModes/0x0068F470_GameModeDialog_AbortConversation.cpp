@@ -1,11 +1,13 @@
 #include "ECBase/ECString.h"
 #include <windows.h>
+#include "CCObject.h"
+#include "EclipseGame.h"
 class CutscenePlayer { public: ~CutscenePlayer(); };
-class CCObject { public: void ResumeEffects(); };
+
 class CClientExoApp { public: CCObject* GetCreatureById(unsigned); };
 extern CClientExoApp* g_clientExoApp;
 class OnlineFeatures { public: void SendOnlineTelemetry(unsigned, unsigned, ECBase::ECString*, int); };
-class EclipseGame { public: static EclipseGame* Get(); OnlineFeatures* GetOnlineFeatures(); };
+
 class Conversation { public: ECBase::ECString GetString_0x0(); };
 class GameModeDialog {
 public:

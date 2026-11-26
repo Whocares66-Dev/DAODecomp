@@ -1,5 +1,6 @@
 // Candidate for 0x007A67C0 CSSubActionHandler::DropItem.
 #include <xmmintrin.h>
+#include "CClientExoApp.h"
 
 struct Vector3;
 // Supply declarations missing from the shared headers without changing layout.
@@ -12,9 +13,7 @@ typedef void *(__thiscall *VFn)(void *);
 typedef int (__thiscall *IFn)(void *);
 typedef int (__thiscall *ItemFn)(void *self, void *area, void *pos, unsigned int zero);
 
-struct Vector3 {
-    float x, y, z;
-};
+
 
 struct __declspec(align(16)) Vec4 {
     float x, y, z, w;
@@ -25,10 +24,7 @@ struct __declspec(align(16)) Vec4 {
     }
 };
 
-class CClientExoApp {
-public:
-    void *GetItemById(unsigned int id);
-};
+
 
 extern CClientExoApp *g_clientExoApp;
 

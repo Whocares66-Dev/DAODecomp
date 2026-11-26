@@ -1,5 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
+#include "CClientExoApp.h"
+#include "CCParty.h"
 
 // Retain the verified string layout and this caller's out-of-line lifetime routines.
 class StringTemporary {
@@ -25,15 +27,9 @@ namespace FloatyLayer {
 GUI::GUIFloatyLayer* Get();
 }
 
-class CCParty {
-public:
-    int IsInParty(unsigned int id);
-};
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-};
+
+
 
 class CClientOptions {
 public:

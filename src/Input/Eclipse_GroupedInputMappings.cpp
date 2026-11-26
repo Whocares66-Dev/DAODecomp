@@ -8,6 +8,8 @@
 #include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "Messages/Private/MemberFunctionMessageHandler.h" // verified class header (tools/adopt.py)
 
+extern Eclipse::GroupedInputMappings* g_groupedInputMappings;
+
 inline Messages::Private::MessageHandler::MessageHandler() { }
 
 // From src/Input/0x008948F0_Eclipse_GroupedInputMappings_RegisterHandler_EnableKeyRemappingMessage.cpp
@@ -137,4 +139,14 @@ void Eclipse::Registration::GroupedInputMappings::RegisterHandler_RawInputMessag
     }
     ((::MessageRegistry*)this)
         ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RawInputMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/Input/0x00895DC0_Eclipse_GroupedInputMappings_Get.cpp
+// FUNCTION: 0x00895DC0
+Eclipse::GroupedInputMappings* Eclipse::GroupedInputMappings::Get()
+{
+    if (g_groupedInputMappings == 0) {
+        g_groupedInputMappings = new GroupedInputMappings();
+    }
+    return g_groupedInputMappings;
 }

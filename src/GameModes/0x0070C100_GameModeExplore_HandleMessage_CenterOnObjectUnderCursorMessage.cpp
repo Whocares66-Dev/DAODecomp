@@ -1,4 +1,5 @@
 #include "CCParty.h"
+#include "GameModeController.h"
 
 
 class CameraControllerExplore {
@@ -14,11 +15,7 @@ public:
     virtual bool SnapToTarget();
 };
 
-class GameModeController {
-public:
-    char pad0[0x60];
-    CameraControllerExplore* cameraController;
-};
+
 
 #include "CClientExoApp.h"
 

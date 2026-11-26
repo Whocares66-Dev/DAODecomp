@@ -3,12 +3,17 @@
 #include <vector>
 #include <windows.h>
 #include "gfx/GFxPlayer.h"
+
+template<> StringMap<void*, ECBase::ECString>::Map::iterator
+StringMap<void*, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString&);
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void _ReadWriteBarrier();
 
 
 // From src/GUI/GuiMovie.cpp
+
 // FUNCTION: 0x005184D0
 bool GuiMovie::IsShown() const {
     return state == 2;
@@ -150,4 +155,11 @@ void GuiMovie::DeliverTokens(bool force)
         pendingTokenIds.Clear(false);
         pendingTokenValues.Clear(false);
     }
+}
+
+// From src/GUI/0x00519340_GuiMovie_HasTokenObserver.cpp
+// FUNCTION: 0x00519340
+bool GuiMovie::HasTokenObserver(ECBase::ECString* label)
+{
+    return observersByLabel.HasKey(*label);
 }

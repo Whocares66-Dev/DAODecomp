@@ -2,6 +2,7 @@
 
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ThreadManager.h"
+#include "ECResMan/ResMan.h"
 class OnlineFeatures {
 public:
     char pad0[0xed];
@@ -67,10 +68,7 @@ public:
 };
 
 namespace ECResMan {
-class ResMan {
-public:
-    void SweepClosedSources(int flag);
-};
+
 ResMan* Manager();
 }
 

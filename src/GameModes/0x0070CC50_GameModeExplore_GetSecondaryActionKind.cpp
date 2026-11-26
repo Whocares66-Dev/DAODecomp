@@ -1,25 +1,16 @@
 #include "SmartData/Attribute.h"
+#include "CClientExoApp.h"
+#include "CCParty.h"
+#include "GameModeController.h"
 // Candidate for 0x0070CC50 GameModeExplore::GetSecondaryActionKind.
 
 
 
-class CCParty {
-public:
-    int IsInParty(unsigned int id);
-};
 
-class GameModeController {
-public:
-    int GetGameMode();
-};
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-    CCParty* GetParty();
-    void* GetControlledCreature();
-};
+
+
+
 
 #include "Stub.h"
 

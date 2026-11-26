@@ -1,23 +1,12 @@
 #include "CutscenePlayer.h"
 #include "CCObject.h"
+#include "EC/Cutscene/Actor.h"
 
 
 
 extern void* g_clientExoApp;
 
 namespace EC {
-namespace Cutscene {
-class Actor {
-public:
-    void* GetMappedCreature();
-    void DispatchMappedCreatureAnimationSounds();
-
-    int pad0[0x150 / 4];
-    CutscenePlayer* player;
-    char pad1[0x1c0 - 0x154];
-    unsigned int mappedCreatureId;
-};
-}
 }
 
 // FUNCTION: 0x007CE560

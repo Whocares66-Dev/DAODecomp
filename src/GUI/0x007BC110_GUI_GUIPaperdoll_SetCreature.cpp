@@ -1,6 +1,7 @@
 #include <new>
 #include <ResourceHandle.h>
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#include "AnimBase.h"
 class CCCreature;
 class CAppearance;
 class CCCreatureStats;
@@ -63,12 +64,7 @@ class CAppearance
     ResourceHandle handle;
     unsigned int GetModelKind(unsigned char);
 };
-class AnimBase
-{
-  public:
-    void* GetClipRootTreeName(int);
-    void SetBlendTreePriority(void*, int);
-};
+
 class AnimHolder
 {
   public:

@@ -1,7 +1,5 @@
-class GuiMovie {
-public:
-    void Invoke(const char* method, void* a, void* b, int c);
-};
+#include "GuiMovie.h"
+
 
 namespace GUI {
 class ScaleformManager {

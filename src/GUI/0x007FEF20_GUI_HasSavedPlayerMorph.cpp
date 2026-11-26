@@ -1,17 +1,10 @@
 #include "Gff4/BlockRef.h"
+#include "CClientExoApp.h"
 // Candidate for 0x007FEF20 GUI::HasSavedPlayerMorph. Check: python tools/daocheck.py <this file>
 
 class SaveGame {
 public:
     void GetPlayerCharCharStruct(void* outHandle);
-};
-
-namespace Gff4 {
-}
-
-struct CClientExoApp {
-    char pad0[0x14C];
-    SaveGame* saveGame;
 };
 
 extern CClientExoApp* g_clientExoApp;

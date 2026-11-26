@@ -4,6 +4,8 @@
 #include "GameModeRequest.h"
 
 #include "Messages/MessageObserver.h"
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 
 
 
@@ -15,25 +17,6 @@ struct RequestFields {
     GameModeData* data;
     RequestFields() : mode(-1), filedInMode(-1), force(0), data(0) {}
 };
-
-namespace Math {
-struct SineFade {
-    float start;
-    float target;
-    float a;
-    float b;
-    float c;
-    float d;
-    float e;
-    float f;
-};
-}
-
-
-
-
-
-
 
 class CCModule {
 public:
@@ -65,19 +48,9 @@ public:
     virtual void vf4C(); virtual void vf4D();
 };
 
-class AIMaster {
-public:
-    int DeliverNow(unsigned a, unsigned b, int msg, void* ev);
-};
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    char pad0[0x158];
-    IGUISystem* guiSystem;
-    char pad15c[0x50];
-    AIMaster* aiMaster;
-};
+
+
 
 class CameraControllerExplore;
 

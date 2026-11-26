@@ -1,6 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "Math/Vector4f.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 
 struct Vec4 { float x, y, z, w; };
 
@@ -73,9 +74,7 @@ struct Anim {
     AnimInner* inner;
 };
 
-struct CClientExoApp {
-    int GetObjectById(unsigned int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 struct CCObject {

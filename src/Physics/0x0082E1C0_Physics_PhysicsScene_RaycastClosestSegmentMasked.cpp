@@ -1,3 +1,4 @@
+#include "Math/Vector3.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -15,10 +16,7 @@
 __declspec(align(16)) struct Vec4A { float x, y, z, w; };
 struct Vec3F { float x, y, z; };
 
-class Vector3 {
-public:
-    static void* DivideScalar(void* out, void* v, float s);
-};
+
 
 namespace Physics {
 float* __cdecl ToNxVec3(float* dst, const float* src);

@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "CCCreature.h"
 // Candidate for 0x006AD1A0 CCCreature::ForScript_SetPlot.
 
 class PropObj {
@@ -49,14 +50,7 @@ public:
 
 
 
-class CCCreature {
-public:
-    char pad0[0x2C4];
-    unsigned char plot;              // 0x2C4
-    char pad1[0x7C4 - 0x2C5];
-    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;      // 0x7C4
-    void ForScript_SetPlot(unsigned char p);
-};
+
 
 // FUNCTION: 0x006AD1A0
 void CCCreature::ForScript_SetPlot(unsigned char p)

@@ -1,3 +1,4 @@
+#include "ItemLocation.h"
 namespace std {
 struct MapIter {
     void* node;
@@ -14,11 +15,7 @@ template <class K, class V> struct map {
 
 void __cdecl _invalid_parameter_noinfo();
 
-class ItemLocation {
-public:
-    virtual ~ItemLocation();
-    unsigned int ownerId;
-};
+
 
 struct SlotPosition {
     int pad0[2];

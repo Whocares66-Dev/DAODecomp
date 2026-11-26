@@ -1,10 +1,7 @@
 // Candidate for 0x006A95D0 MovementController::GetPathPointCount.
 
-struct Vector3 {
-    float x;
-    float y;
-    float z;
-};
+#include "Math/Vector3.h"
+
 
 struct WaypointList {
     void* unk0;

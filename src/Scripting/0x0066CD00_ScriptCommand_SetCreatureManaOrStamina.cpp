@@ -2,6 +2,7 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CClientExoApp.h"
 
 class PropObj {
 public:
@@ -49,10 +50,7 @@ public:
     SmartData::Attribute<CCCreatureStats*> attr;
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

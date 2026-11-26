@@ -1,11 +1,8 @@
 // Candidate for 0x006ADCF0 CCCreature::SteerDrive.
 #include <math.h>
+#include "Math/Vector3.h"
 
-class Vector3 {
-public:
-    float x, y, z;
-    static float ToAngle(const Vector3& v);
-};
+
 
 namespace Angle {
 float Wrap(float angle, float lo, float hi);

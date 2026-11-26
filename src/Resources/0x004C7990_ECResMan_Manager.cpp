@@ -1,9 +1,6 @@
+#include "ECResMan/ResMan.h"
 namespace ECResMan {
-class ResMan {
-public:
-    ResMan();
-    int pad0[0x4f];
-};
+
 
 class Manager {
 public:

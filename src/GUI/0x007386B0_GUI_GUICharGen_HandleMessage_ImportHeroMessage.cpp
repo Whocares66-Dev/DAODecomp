@@ -1,12 +1,7 @@
 #include "ImportHeroMessage.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include <LocString.h>
-
-namespace Messages {
-
-}
-
-
+#include "GUI/GUIPaperdoll.h"
 
 namespace SmartData {
 class SmartObject {
@@ -93,10 +88,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    void Refresh(CCCreature* hero, bool loadPreset, bool noPoseSync);
-};
+
 
 class GUICharGen {
 public:

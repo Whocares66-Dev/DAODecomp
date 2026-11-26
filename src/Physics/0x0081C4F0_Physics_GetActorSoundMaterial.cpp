@@ -1,14 +1,8 @@
+#include "GraphicsStructures/Object.h"
 #ifndef WIN32
 #define WIN32
 #endif
 #include <NxPhysics.h>
-namespace GraphicsStructures {
-class Object {
-public:
-    bool GetSoundMaterial(int* outMaterial);
-};
-}
-
 class ShapeHolder {
 public:
     virtual void vf00();

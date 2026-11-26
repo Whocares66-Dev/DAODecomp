@@ -1,12 +1,10 @@
 #include "SmartData/Attribute.h"
+#include "CClientExoApp.h"
 // Candidate for 0x00711940 GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage. Check: python tools/daocheck.py <this file>
 
 
 
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

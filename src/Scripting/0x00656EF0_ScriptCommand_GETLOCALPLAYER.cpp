@@ -3,6 +3,7 @@
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CClientExoApp.h"
 #define wstring VerifiedWString
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 #undef wstring
@@ -19,10 +20,7 @@ struct LocalKey {
 };
 
 class CGameObject;
-class CClientExoApp {
-public:
-    CGameObject* GetGameObjectById(int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

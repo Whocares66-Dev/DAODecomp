@@ -7,6 +7,7 @@
 #include "MovementPath.h"
 
 #include "Pathfinding/Path.h"
+#include "CClientExoApp.h"
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
@@ -23,10 +24,7 @@ public:
     bool Covers(Vec4* p);
 };
 
-class CClientExoApp {
-public:
-    CCPlaceable* GetPlaceableById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

@@ -31,6 +31,19 @@
 #include "SetGameModeMessage.h"
 #include "TakeScreenshotMessage.h"
 
+class CameraControllerExplore {
+public:
+    int pad0[9];           // +0x00 .. +0x23
+    unsigned char pad24;   // +0x24
+    bool resetPending;     // +0x25
+};
+
+
+
+
+
+extern CClientExoApp* g_clientExoApp;  // 0x00C327EC
+
 extern CClientExoApp* g_clientExoApp;
 
 namespace Messages
@@ -84,6 +97,7 @@ struct GameModeMessage {
 };
 
 // From src/GameModes/0x00640060_GameModeController_GetGameMode.cpp
+
 // FUNCTION: 0x00640060
 int GameModeController::GetGameMode()
 {
@@ -647,4 +661,10 @@ void GameModeController::RegisterHandler_TakeScreenshotMessage()
     ((MessageRegistry*)this)
         ->Register(
             (unsigned int*)StaticClassInfo(), (unsigned int*)&TakeScreenshotMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GameModes/0x006949C0_GameModeController_RequestCameraReset.cpp
+// FUNCTION: 0x006949C0
+void GameModeController::RequestCameraReset() {
+    g_clientExoApp->gameModeController->cameraController->resetPending = true;
 }

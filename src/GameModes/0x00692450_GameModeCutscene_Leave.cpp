@@ -1,13 +1,10 @@
 #include "ECBase/ECString.h"
+#include "CClientExoApp.h"
 // Candidate for 0x00692450 GameModeCutscene::Leave.
 
 
 
-class Vector3 {
-public:
-    float v[3];
-    void* CopyXYZ(void* src);
-};
+
 
 namespace Math { struct __declspec(align(16)) Vector4f {
     float x,y,z,w;
@@ -89,14 +86,7 @@ public:
     void ShowRoofsForScene(bool restore);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-    char pad1[0x158 - 0x118];
-    IGUISystem* guiSystem;
-    void SetWorldClocksStopped(bool paused);
-};
+
 
 class EclipseGame {
 public:

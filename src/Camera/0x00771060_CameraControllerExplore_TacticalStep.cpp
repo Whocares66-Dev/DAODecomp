@@ -1,17 +1,13 @@
 #include <xmmintrin.h>
 #include <math.h>
+#include "Math/Vector3.h"
 
 class CCObject;
 namespace std { template<class T> class vector; }
 
 struct PanInput { int x, y; unsigned char flag; };
 
-struct Vector3 {
-    float x, y, z;
-    static Vector3* __cdecl Normalized(Vector3* out, const Vector3* v);
-    static Vector3* __cdecl Cross(Vector3* out, const Vector3* a, const Vector3* b);
-    static Vector3* __cdecl UnitZ();
-};
+
 
 __declspec(align(16)) struct Vector4f { float x, y, z, w; };
 

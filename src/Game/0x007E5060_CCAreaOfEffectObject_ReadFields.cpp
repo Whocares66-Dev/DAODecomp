@@ -3,13 +3,8 @@
 #include "ECBase/ECString.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
-class CResGFF {
-public:
-    int ReadFieldINT(unsigned int* structHandle, char* label, int* success, int defaultValue);
-    unsigned char ReadFieldBYTE(unsigned int* structHandle, char* label, int* success, unsigned char defaultValue);
-    float ReadFieldFLOAT(unsigned int* structHandle, char* label, int* success, float defaultValue);
-    unsigned int ReadFieldDWORD(void* structRef, char* label, int* success, unsigned int defaultValue);
-};
+#include "CResGFF.h"
+
 
 namespace Gff4 {
 class BlockRef {

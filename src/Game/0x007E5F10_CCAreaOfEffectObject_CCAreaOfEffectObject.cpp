@@ -1,15 +1,7 @@
 // Candidate for 0x007E5F10 CCAreaOfEffectObject::CCAreaOfEffectObject.
 
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
-namespace EC {
-
-}
-
-class AIMaster {
-public:
-    int SetAILevel(void* object, unsigned int level);
-};
-
+#include "AIMaster.h"
 #include "CClientExoApp.h"
 
 

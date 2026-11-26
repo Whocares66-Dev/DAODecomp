@@ -1,4 +1,5 @@
 #include <vector>
+#include "LocString.h"
 template<> void std::vector<void*>::_Tidy() throw();
 // Candidate for 0x006F7070 Journal::~Journal.
 
@@ -95,14 +96,7 @@ public:
 };
 }
 
-struct LocString {
-    unsigned char resolved;
-    unsigned stringId;
-    ECBase::ECString text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
+
 
 class Journal : public SmartData::SmartObject {
 public:

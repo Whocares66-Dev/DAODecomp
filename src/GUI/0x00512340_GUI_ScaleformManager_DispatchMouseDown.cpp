@@ -1,15 +1,13 @@
 // Candidate for 0x00512340 GUI::ScaleformManager::DispatchMouseDown.
 
+#include "GuiMovie.h"
 class GuiMovie;
 #include "ECBase/ECDynArray.h"
 // out of line in the exe
 template<> bool ECBase::ECDynArray<GuiMovie*>::empty() const;
 template<> GuiMovie*& ECBase::ECDynArray<GuiMovie*>::Back();
 
-class GuiMovie {
-public:
-    void MouseDown(int button, int* pos, bool doubleClick);
-};
+
 
 namespace GUI {
 class ScaleformManager {

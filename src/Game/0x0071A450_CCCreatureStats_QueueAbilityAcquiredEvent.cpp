@@ -1,5 +1,6 @@
 #include <new>
 #include "Abilities.h"  // verified class header (tools/adopt.py)
+#include "AIMaster.h"
 
 int GetAbilityType(unsigned int ability, int hint);
 
@@ -32,10 +33,7 @@ public:
 };
 
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
+
 
 class CClientExoApp {
 public:

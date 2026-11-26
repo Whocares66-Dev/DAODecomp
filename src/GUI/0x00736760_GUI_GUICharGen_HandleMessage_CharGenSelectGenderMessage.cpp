@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "AIMaster.h"
 class CDataArrays {
 public:
     void SetObject(int index, int value);
@@ -14,10 +15,7 @@ public:
     CScriptEvent();
 };
 
-class AIMaster {
-public:
-    void DeliverNow(int a, int b, int c, CDataArrays* ev);
-};
+
 
 class CCModule {
 public:

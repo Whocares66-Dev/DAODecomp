@@ -1,12 +1,13 @@
 #include "Math/Vector4f.h"
 #include <math.h>
 #include <xmmintrin.h>
+#include "CCCreature.h"
 
 extern float DAT_00B0F268;
 
 #include "CCObject.h"
 
-class CCCreature : public CCObject {};
+
 
 class CCPlaceable : public CCObject {
 public:

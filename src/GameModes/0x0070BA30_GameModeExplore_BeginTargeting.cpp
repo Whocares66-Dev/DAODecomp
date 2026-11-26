@@ -4,6 +4,7 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
 #include "Stub.h"
+#include "GameModeController.h"
 
 class ClientOptions {
 public:
@@ -40,10 +41,7 @@ public:
     virtual void vf23(const ECBase::ECString& msg, unsigned int id);
 };
 
-class GameModeController {
-public:
-    int GetGameMode();
-};
+
 
 class CClientExoApp {
 public:

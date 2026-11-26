@@ -1,6 +1,7 @@
 // Localised values occupy 0x28 bytes; TemplateView occupies 0x10 bytes.
 // Isolate the legacy dependency declarations in the verified headers.
 #include "ECBase/ECString.h"
+#include "LocString.h"
 #define _interlockedbittestandset reader_interlockedbittestandset
 #define _interlockedbittestandreset reader_interlockedbittestandreset
 #include <intrin.h>
@@ -13,11 +14,7 @@
 struct TlkString {
     int pad[2]; ECBase::ECString text; int tail;
 };
-class LocString {
-public:
-    int pad[2]; ECBase::ECString text; int tail;
-    LocString();
-};
+
 struct StringResult {
     int data[7];
     __forceinline StringResult(Gff4::StructReader* reader, unsigned id, const ECBase::ECString& def, void*& out) {

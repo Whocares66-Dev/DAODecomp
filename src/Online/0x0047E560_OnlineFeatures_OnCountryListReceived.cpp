@@ -2,6 +2,7 @@
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "LocString.h"
 // Preserve the game's out-of-line string lifetime and conversion operations.
 class StringTemporary_FUN_004C2510 {
     int pad; wchar_t buffer[8]; unsigned size, capacity;
@@ -25,14 +26,7 @@ struct StringOperations {
     std::string FUN_004C3AE0();
 };
 
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    void* GetText();
-    char pad[8];
-    StringTemporary_FUN_004C2510 text;
-    int tail;
-};
+
 
 class CountryList {
 public:

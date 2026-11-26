@@ -1,3 +1,4 @@
+#include "CResGFF.h"
 extern "C" void _WriteBarrier();
 #pragma intrinsic(_WriteBarrier)
 
@@ -76,13 +77,7 @@ public:
 
 class ItemRepository : public ListItemLocation {};
 
-class CResGFF {
-public:
-    int GetList(void* outList, unsigned int* structHandle, const char* label);
-    unsigned int GetListCount(void* list);
-    int GetListElement(unsigned int* outStruct, void* list, unsigned int index);
-    int ReadFieldINT(unsigned int* structHandle, const char* label, int* success, int defaultValue);
-};
+
 
 class CCObject {
 public:

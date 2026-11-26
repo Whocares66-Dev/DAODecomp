@@ -1,6 +1,7 @@
 #include <xmmintrin.h>
 #include <math.h>
 #include <intrin.h>
+#include "Math/Vector3.h"
 
 namespace Math {
 __declspec(align(16)) struct Vector4f {
@@ -8,10 +9,7 @@ __declspec(align(16)) struct Vector4f {
 };
 }
 
-class Vector3 {
-public:
-    static float* __cdecl Lerp(float* out, float* a, float* b, float t);
-};
+
 
 #include "Stub.h"
 

@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"
 #include "SmartData/IAttribute.h"
+#include "LocString.h"
 #undef GetClassInfo
 #undef RegisterClass
 // The message implementation headers have distinct private views of their
@@ -18,7 +19,7 @@ public:
     __forceinline LocalString(const wchar_t* s) { value().ECString::ECString(s); }
     __forceinline ~LocalString() { value().~ECString(); }
 };
-class LocString { public: int a,b; LocalString text; int c; LocString(); };
+
 struct TlkString {};
 namespace ECBase { template<class K> struct ECHashParams {}; template<class K,class V,class P> struct ECHashMap {}; }
 namespace SmartData {

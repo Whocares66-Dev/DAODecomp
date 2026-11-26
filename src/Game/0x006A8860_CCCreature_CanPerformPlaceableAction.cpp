@@ -1,14 +1,12 @@
 #include "SmartData/Attribute.h"
+#include "CCCreatureStats.h"
 // Candidate for 0x006A8860 CCCreature::CanPerformPlaceableAction.
 
 class CCCreatureStats;
 
 
 
-class CCCreatureStats {
-public:
-    bool HasAbility(unsigned int ability, int abilityType);
-};
+
 
 class ItemLocation {
 public:

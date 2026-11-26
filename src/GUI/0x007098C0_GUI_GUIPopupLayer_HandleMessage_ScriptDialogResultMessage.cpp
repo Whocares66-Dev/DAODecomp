@@ -5,6 +5,7 @@
 
 #include <windows.h>
 #include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 
 
 
@@ -23,15 +24,7 @@ public:
 
 
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    int GetControlledCreatureId();
-    char pad0[0x158];
-    void* guiSystem;
-    char pad1[0x1ac - 0x15c];
-    AIMaster* aiMaster;
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

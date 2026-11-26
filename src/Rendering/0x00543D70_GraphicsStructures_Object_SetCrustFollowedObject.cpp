@@ -1,3 +1,4 @@
+#include "GraphicsStructures/Object.h"
 namespace GraphicsStructures {
 class CrustHookMap {
 public:
@@ -5,13 +6,7 @@ public:
     void* followedObject;
 };
 
-class Object {
-public:
-    void SetCrustFollowedObject(void* target);
-private:
-    int pad0[0x274 / 4];
-    CrustHookMap* crustMap;
-};
+
 }
 
 // FUNCTION: 0x00543D70

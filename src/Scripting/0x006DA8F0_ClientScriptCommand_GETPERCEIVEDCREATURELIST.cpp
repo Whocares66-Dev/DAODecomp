@@ -2,11 +2,9 @@
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
+#include "CCCreature.h"
 
-class CCCreature {
-public:
-    ECBase::ECDynArray<unsigned int> ForScript_GetPerceivedCreatureList(int mode);
-};
+
 
 class CClientObject {
 public:

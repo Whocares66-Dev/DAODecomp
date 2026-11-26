@@ -2,6 +2,7 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CCCreatureStats.h"
 
 class CClientExoApp {
 public:
@@ -10,10 +11,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCCreatureStats {
-public:
-    void ForScript_CharGen_ClearAbilityList(unsigned int param);
-};
+
 
 
 

@@ -72,6 +72,7 @@ class GFxFont : public GRefCountBase<GFxFont>
     };
 
     virtual GFxTextureGlyphData* GetTextureGlyphData() const = 0;
+    virtual void SetTextureGlyphData(GFxTextureGlyphData*) {}
     virtual int GetGlyphIndex(UInt16 code) = 0;
     virtual bool IsHintedVectorGlyph(UInt glyphIndex, UInt glyphSize) const = 0;
     virtual bool IsHintedRasterGlyph(UInt glyphIndex, UInt glyphSize) const = 0;
@@ -83,8 +84,6 @@ class GFxFont : public GRefCountBase<GFxFont>
     virtual Float GetGlyphHeight(UInt glyphIndex) const = 0;
     virtual GRectF& GetGlyphBounds(UInt glyphIndex, GRectF* prect) const = 0;
 
-    // slot 12 of the exe's vftable (0x00B4CCA4, 17 slots) is a pure virtual this SDK version does not have; unnamed, signature unread
-    virtual void vf30() { }
     virtual UInt GetGlyphShapeCount() const { return 0; }
 
     inline Float GetLeading() const { return Leading; }

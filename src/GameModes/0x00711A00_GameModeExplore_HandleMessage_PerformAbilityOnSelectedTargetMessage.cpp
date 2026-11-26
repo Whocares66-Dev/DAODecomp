@@ -1,8 +1,6 @@
 #include "SmartData/Attribute.h"
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
+
 
 extern CClientExoApp* g_clientExoApp;
 extern int g_selectedTarget;

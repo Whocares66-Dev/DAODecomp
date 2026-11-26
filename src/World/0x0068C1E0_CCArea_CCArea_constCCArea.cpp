@@ -1,3 +1,4 @@
+#include "CResGFF.h"
 #define _interlockedbittestandset windows_interlockedbittestandset
 #define _interlockedbittestandreset windows_interlockedbittestandreset
 #include <windows.h>
@@ -65,8 +66,7 @@ namespace SmartData {
 class NamedMemberLookup;
 template<class A,class B,class C> struct Attribute<ECBase::ECString,A,B,C> { int unk0[10]; Attribute(const Attribute&); ~Attribute(); };
 }
-class CResGFF { public: CResGFF(const CResGFF&);
- virtual ~CResGFF(); int unk4[0x2c]; };
+
 class CResARE : public CResGFF { public: virtual ~CResARE(); };
 #include "Messages/Private/ObserverArray.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -99,8 +99,6 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
  virtual Messages::ClassInfo* GetClassInfo();
 };
 }
-namespace Multithreading {
-}
 namespace Core {
 template<class T> class ListQueue {
 public:
@@ -113,7 +111,7 @@ public:
 class NamedHashMap { public: NamedHashMap(const NamedHashMap&); ~NamedHashMap(); int unk0[18]; };
 class RoomDoorMap { public: RoomDoorMap(const RoomDoorMap&); ~RoomDoorMap(); int unk0[9]; };
 struct unk_20byte { int unk0[5]; }; struct unk_8byte { int unk0[2]; };
-class LocString { public: unsigned char unk0; int unk4; std::wstring text; unsigned char unk24, unk25, unk26; };
+
 template<class K,class V> class Map : public std::map<K,V> { public: int unkC, unk10; };
 class ScriptVariableTable { public: std::vector<unk_20byte> values[13]; int unkD0; };
 class ExploredAreaMap; class ObjectTimer; class CScriptEvent; class KDCreatureNode; class CPhysicsTriggerReport; class EffectList; class EventListenerEntry;

@@ -4,12 +4,10 @@
 #include <vector>
 // Supply the inline value constructors and cleanup used by this caller.
 #include "Gff4/Template.h"
+#include "CCCreatureStats.h"
 
 
-class CCCreatureStats {
-public:
-    static unsigned int __cdecl BuildCPS1Template(Gff4::RootedFile* file);
-};
+
 #include "PartyTactics.h"
 
 class SaveSchema {

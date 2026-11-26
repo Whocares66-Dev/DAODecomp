@@ -2,12 +2,9 @@
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 // This header carries a minimal cache base; keep the full cache API distinct.
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 
-class Vector3 {
-public:
-    float x, y, z;
-    void* FromHomogeneous(void* v);
-};
+
 
 struct Vec4 {
     float x, y, z, w;
@@ -76,10 +73,7 @@ public:
     unsigned int ownerId;
 };
 
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 extern VisualEffectCache g_visualEffectCache;

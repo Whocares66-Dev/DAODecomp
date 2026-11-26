@@ -1,5 +1,7 @@
 #include <xmmintrin.h>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
+#include "CCModule.h"
+#include "GameModeController.h"
 #define NOMINMAX
 #include "ECBase/ECString.h"
 
@@ -65,21 +67,13 @@ public:
     void SetCollisionMode(int mode, bool clearPullIn);
 };
 
-class GameModeController {
-public:
-    char pad0[0x5c];
-    CameraRig* cameraRig;
-};
+
 
 class CCModule;
 #include "CClientExoApp.h"
 
 
-class CCModule {
-public:
-    char pad0[0x388];
-    CCArea* overrideArea;
-};
+
 
 
 namespace GUI {

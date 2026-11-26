@@ -3,6 +3,9 @@
 // Candidate for 0x006C19F0 CCCreature::OnItemUnequipped.
 
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
+#include "CCParty.h"
+#include "AIMaster.h"
 class CCCreature;
 class CCItem;
 class CCCreatureStats;
@@ -44,26 +47,11 @@ public:
     void ClearInventorySlot(int invSlot, CCItem* item);
 };
 
-class CCParty {
-public:
-    unsigned int GetHero();
-    int pad0[0x4a8 / 4];
-    unsigned short unk4A8;
-    unsigned char heroEquipmentChanged;  // 0x4aa
-};
 
-class AIMaster {
-public:
-    void DeliverNow(unsigned int a, unsigned int b, int c, CScriptEvent* ev);
-};
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    CCCreature* GetCreatureById(unsigned int id);
-    int pad0[0x1ac / 4];
-    AIMaster* aiMaster;                  // 0x1ac
-};
+
+
+
 
 extern CClientExoApp* g_clientExoApp;
 

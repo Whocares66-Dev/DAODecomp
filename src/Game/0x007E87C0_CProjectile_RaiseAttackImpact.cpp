@@ -4,20 +4,9 @@
 #include <vector>
 #include "CGameObject.h"
 #include "Quaternion.h"
+#include "CClientExoApp.h"
 
 struct ObjectId { unsigned int id; };
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    void Clear(bool freeMemory);
-    T& operator[](size_type i) {
-        if (i < this->size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
 
 #include "CDataArrays.h"
 
@@ -36,11 +25,7 @@ public:
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1AC];
-    AIMaster* aiMaster;
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

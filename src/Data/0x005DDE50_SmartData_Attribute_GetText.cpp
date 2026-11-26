@@ -1,6 +1,7 @@
 #include "ECBase/ECString.h"
+#include "LocString.h"
 
-class LocString { public: ECBase::ECString* GetText(); };
+
 class TlkString {};
 namespace SmartData {
 class NoMemberLookup {};

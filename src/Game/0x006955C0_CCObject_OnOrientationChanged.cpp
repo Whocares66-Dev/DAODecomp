@@ -1,12 +1,7 @@
-struct Vector3 {
-    float x, y, z;
-    static float ToAngle(const Vector3& v);
-};
+#include "AnimBase.h"
 
-class AnimBase {
-public:
-    bool SetFacingFromDirection(void* direction, bool useElevation);
-};
+
+
 
 extern unsigned char DAT_00b59407;
 

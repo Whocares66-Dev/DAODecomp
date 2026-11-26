@@ -1,6 +1,7 @@
 #include "ECBase/ECString.h"
 #include <vector>
 #include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
+#include "ItemLocation.h"
 
 
 class FilteredGroupedItemView {
@@ -68,11 +69,7 @@ public:
     void PlayOpenContainerSound();
 };
 
-struct ItemLocation {
-    char pad[8];
-    SmartData::Attribute a8;
-    char pad2[0x18 - 0x18 + 0];
-};
+
 
 struct Inv {
     char pad[8];

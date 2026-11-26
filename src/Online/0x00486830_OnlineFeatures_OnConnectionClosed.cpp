@@ -1,6 +1,7 @@
 // Candidate for 0x00486830 OnlineFeatures::OnConnectionClosed.
 
 #include "HttpManager.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 class OnlineSub {
 public:
     virtual void vf00();
@@ -51,10 +52,7 @@ void* GetLog();
 
 #include "Stub.h"
 
-struct CClientExoApp {
-    char pad0[0x158];
-    int guiSystem;
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 void FUN_00A1DEE0(int value);

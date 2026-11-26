@@ -1,5 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
+#include "CCCreature.h"
 // Member-call entry points used by this routine but absent from the string header.
 struct VoiceNameOps {
     ECBase::ECString& FUN_004C2AB0(const ECBase::ECString& rhs);
@@ -22,16 +24,9 @@ public:
     __forceinline SmartData::Attribute<unsigned>* Leader() { return &leader; }
 };
 
-class CCCreature {
-public:
-    unsigned char GetGender();
-};
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    CCCreature* GetCreatureById(unsigned int id);
-};
+
+
 
 class SoundManager {
 public:

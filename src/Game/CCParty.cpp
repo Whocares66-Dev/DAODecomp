@@ -17,6 +17,11 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
+struct AlertMessage {
+    int pad0;
+    int unk4;
+};
+
 inline Messages::Private::MessageHandler::MessageHandler() { }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -97,6 +102,7 @@ struct CharacterSelectMessage {
 };
 
 // From src/Game/0x0062EB50_CCParty_FlipFormationSide.cpp
+
 // FUNCTION: 0x0062EB50
 void CCParty::FlipFormationSide()
 {
@@ -394,4 +400,20 @@ void Registration::CCParty::RegisterHandler_HideUberAlertMessage()
     ((MessageRegistry*)this)
         ->Register(
             (unsigned int*)StaticClassInfo(), (unsigned int*)&HideUberAlertMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/Game/0x0062F240_CCParty_HandleMessage_HideUberAlertMessage.cpp
+// FUNCTION: 0x0062F240
+bool CCParty::HandleMessage_HideUberAlertMessage(void* msg)
+{
+    notifications.HideUberAlert();
+    return true;
+}
+
+// From src/Game/0x0062F220_CCParty_HandleMessage_HideAlertMessage.cpp
+// FUNCTION: 0x0062F220
+bool CCParty::HandleMessage_HideAlertMessage(AlertMessage* message)
+{
+    this->notifications.RemoveByType(message->unk4);
+    return true;
 }

@@ -1,4 +1,5 @@
 #include "VC8StringOperations.h"
+#include "AnimBase.h"
 // Updates projectile fade and marks it for removal when cessation finishes.
 
 // These independently verified headers contain incompatible auxiliary declarations.
@@ -19,17 +20,7 @@
 #include "TwoDimArrayCache.h"
 
 
-struct AnimBase {
-    virtual ~AnimBase();
-    virtual void AddToScene(void* scene);
-    virtual void RemoveFromScene();
-    virtual bool SetHeraldryMap(unsigned char index, void* texture);
-    virtual bool SetTintMask(void* meshName, void* texture);
-    virtual bool ApplyMaterialOverrides(void* overrides);
-    virtual bool AddModelByName(void* name, int flag);
-    virtual void Unload();
-    virtual void SetOpacity(float opacity, bool immediate);
-};
+
 extern ProjectileCache g_projectileCache;
 __forceinline ProjectileCache::ProjectileEntry* GetProjectile(ProjectileCache* cache, unsigned int key)
 {

@@ -1000,6 +1000,7 @@ Float GFxParagraphFormatter::GetActualFontSize()
     return fontSizeVar;
 }
 
+// FUNCTION: 0x00992A50
 void GFxParagraphFormatter::FinalizeLine()
 {
     SInt lastAdvanceVar = AlignTwipsToPixel(LineCursor.LastAdvance);
@@ -1119,6 +1120,7 @@ void GFxParagraphFormatter::FinalizeLine()
     LineCursor.pLastFont = NULL;
 }
 
+// FUNCTION: 0x00992F70
 bool GFxParagraphFormatter::HandleCustomWordWrap()
 {
 
@@ -2129,6 +2131,13 @@ UInt GFxTextDocView::GetMaxHScroll()
     return GetMaxHScrollValue();
 }
 
+// FUNCTION: 0x009913E0
+bool GFxTextDocView::IsReadOnly() const
+{
+    return !HasEditorKit() || GetEditorKit()->IsReadOnly();
+}
+
+// FUNCTION: 0x009918A0
 UInt GFxTextDocView::GetMaxVScroll()
 {
 
@@ -2149,7 +2158,7 @@ UInt GFxTextDocView::GetMaxVScroll()
             const GRectF& textRectVar = GetTextRect();
 
             const GFxTextLineBuffer::Line* bottomLineVar = linesItVar.GetPtr();
-            if (bottomLineVar->GetTextLength() == 0)
+            if (IsReadOnly() && bottomLineVar->GetTextLength() == 0)
             {
                 --linesItVar;
                 ++lVar;

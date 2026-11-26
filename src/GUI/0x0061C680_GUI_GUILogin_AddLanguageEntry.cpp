@@ -1,23 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-class LocString {
-public:
-    int unk0;
-    int unk1;
-    std::wstring text;
-    int unk24;
-    LocString(unsigned int stringId);
-    void* GetText();
-};
-
+#include "LocString.h"
 class GUIISOEntry {
 public:
     int pad[0xa8 / 4];

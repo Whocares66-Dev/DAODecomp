@@ -1,20 +1,9 @@
+#include "CClientExoApp.h"
 class CCObject;
 class CScriptEvent;
 
-class CClientExoApp {
-public:
-    int GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    void operator=(const wstring& other);
-    int pad[7];
-};
-}
+extern CClientExoApp* g_clientExoApp;
 
 class CDataArrays {
 public:

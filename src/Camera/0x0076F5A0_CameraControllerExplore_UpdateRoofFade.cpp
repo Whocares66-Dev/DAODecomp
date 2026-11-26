@@ -1,8 +1,6 @@
 #include "Math/Vector4f.h"
-class GameModeController {
-public:
-    void SetRoofFade(bool on, float length, bool flag);
-};
+#include "GameModeController.h"
+
 
 #include "CClientExoApp.h"
 

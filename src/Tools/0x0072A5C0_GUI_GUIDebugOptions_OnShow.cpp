@@ -5,6 +5,8 @@
 #include <list>
 #include "SmartData/IAttribute.h"
 #include "SmartData/MemberIterator.h"
+#include "GuiMovie.h"
+#include "CClientOptions.h"
 struct GFxValue {
     GFxValue() : type(0) {}
     int type, unk4;
@@ -15,21 +17,10 @@ struct GFxValue {
 };
 
 template<> SmartData::Attribute<float>::Attribute(const float& value) throw();
-class GuiMovie {
-public:
-    void Invoke(const char* method, GFxValue* result, GFxValue* args, int count);
-};
 
-class DebugOptions {
-public:
-    int pad[7];
-    float* GetSliderRange(void* name);
-};
-class CClientOptions {
-public:
-    int pad[0x57c/4];
-    DebugOptions debugOptions;
-};
+
+
+
 extern CClientOptions* g_ClientOptions;
 namespace GUI {
 class ScaleformManager {

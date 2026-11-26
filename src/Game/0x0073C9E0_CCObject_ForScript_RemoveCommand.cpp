@@ -3,6 +3,8 @@
 
 // These legacy headers carry independent dependency declarations. Keep their
 // private views separate while adopting the complete public classes.
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 #define C2DASource RulesC2DASource
 #include "CRules.h"
 #undef C2DASource
@@ -21,23 +23,11 @@ public:
 };
 }
 
-class Stub {
-public:
-    int pad[4];
-    void* ListFrontOrDefault(void* out);
-};
 
-class AIMaster {
-public:
-    char pad0[0x6c];
-    CSCommandHandler* commandHandler;
-};
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+
+
+
 
 extern CClientExoApp* g_clientExoApp;
 

@@ -1,6 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 
 
 class CCModule {
@@ -8,10 +9,7 @@ public:
     void SetNamedSlot(int a, int b);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

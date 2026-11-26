@@ -2,17 +2,13 @@
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CCCreatureStats.h"
 
 class CCCreatureStats;
 
 
 
-class CCCreatureStats {
-public:
-    void SetBase(unsigned int id, float value, int flag);
-    void SetModifier(unsigned int id, float value, int flag);
-    void SetCurrent(unsigned int id, float value, int flag);
-};
+
 
 class CCreature {
 public:

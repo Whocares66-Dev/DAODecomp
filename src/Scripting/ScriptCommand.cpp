@@ -22,6 +22,67 @@
 #include "CRules.h" // verified class header (tools/adopt.py)
 #include <LocString.h>
 
+class AIMaster;
+
+class CCObject {
+public:
+    virtual void vf00() {} virtual void vf01() {} virtual void vf02() {} virtual void vf03() {} virtual void vf04() {}
+    virtual void vf05() {} virtual void vf06() {} virtual void vf07() {} virtual void vf08() {} virtual void vf09() {}
+    virtual void vf10() {} virtual void vf11() {} virtual void vf12() {} virtual void vf13() {} virtual void vf14() {}
+    virtual void vf15() {} virtual void vf16() {} virtual void vf17() {} virtual void vf18() {} virtual void vf19() {}
+    virtual void vf20() {} virtual void vf21() {} virtual void vf22() {} virtual void vf23() {} virtual void vf24() {}
+    virtual void vf25() {} virtual void vf26() {} virtual void vf27() {} virtual void vf28() {} virtual void vf29() {}
+    virtual void vf30() {} virtual void vf31() {} virtual void vf32() {} virtual void vf33() {} virtual void vf34() {}
+    virtual void vf35() {} virtual void vf36() {} virtual void vf37() {} virtual void vf38() {} virtual void vf39() {}
+    virtual void vf40() {} virtual void vf41() {} virtual void vf42() {} virtual void vf43() {} virtual void vf44() {}
+    virtual void vf45() {} virtual void vf46() {} virtual void vf47() {} virtual void vf48() {} virtual void vf49() {}
+    virtual void vf50() {} virtual void vf51() {} virtual void vf52() {} virtual void vf53() {} virtual void vf54() {}
+    virtual void vf55() {} virtual void vf56() {} virtual void vf57() {} virtual void vf58() {} virtual void vf59() {}
+    virtual void vf60() {} virtual void vf61() {} virtual void vf62() {} virtual void vf63() {} virtual void vf64() {}
+    virtual void vf65() {} virtual void vf66() {} virtual void vf67() {} virtual void vf68() {} virtual void vf69() {}
+    virtual void vf70() {} virtual void vf71() {} virtual void vf72() {} virtual void vf73() {} virtual void vf74() {}
+    virtual void vf75() {} virtual void vf76() {} virtual void vf77() {} virtual void vf78() {} virtual void vf79() {}
+    virtual void vf80() {} virtual void vf81() {} virtual void vf82() {} virtual void vf83() {} virtual void vf84() {}
+    virtual void vf85() {}
+    char pad0[0x2b4 - 4];
+    int unk2B4;
+};
+
+class CCModule {
+public:
+    int unk0;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
+};
+
+
+
+
+
+extern CClientExoApp* g_clientExoApp;
+
+class CCCreatureStats;
+
+
+
+
+
+class CCCreature;
+
+
+
+class CCCreatureStats {
+public:
+    int ForScript_CanUseConditionedAbility(int a, int b, int c);
+};
+extern CClientExoApp* g_clientExoApp;
+
+extern CClientExoApp* g_clientExoApp;
+
+class CreatureProperties {
+public:
+    int ForScript_GetCreaturePropertyType(int prop);
+};
+
 namespace Console
 {
 class Console
@@ -280,6 +341,7 @@ public:
 };
 
 // From src/Scripting/0x0066E710_ScriptCommand_COMMANDATTACK.cpp
+
 // FUNCTION: 0x0066E710
 int ScriptCommand::COMMANDATTACK(int, int argc)
 {
@@ -747,4 +809,85 @@ int ScriptCommand::SETCHEATUSEDFLAG(int, int)
         s->ForScript_SetCheatUsedFlag();
     }
     return 0;
+}
+
+// From src/Scripting/0x00659E40_ScriptCommand_SETAILEVEL.cpp
+// FUNCTION: 0x00659E40
+int ScriptCommand::SETAILEVEL(int, int)
+{
+    int objId;
+    int level;
+    CCObject* obj;
+    if (g_pVirtualMachine->StackPopObject(&objId) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&level) == 0)
+        return -639;
+    obj = g_clientExoApp->GetObjectById(objId);
+    if (obj != 0) {
+        if (level == -1) {
+            obj->unk2B4 = 0;
+            obj->vf85();
+            return 0;
+        }
+        g_clientExoApp->aiMaster->ForScript_SetAILevel(obj, level);
+        obj->unk2B4 = 1;
+    }
+    return 0;
+}
+
+// From src/Scripting/0x00669850_ScriptCommand_GETMODULE.cpp
+// FUNCTION: 0x00669850
+int ScriptCommand::GETMODULE(int, int)
+{
+    int value = -1;
+    CCModule* m = g_clientExoApp->GetModule();
+    if (m != 0)
+        value = m->attr.Get();
+    int r = g_pVirtualMachine->StackPushObject(value);
+    return (r != 0) ? 0 : -638;
+}
+
+// From src/Scripting/0x0066C1F0_ScriptCommand_CANUSECONDITIONEDABILITY.cpp
+// FUNCTION: 0x0066C1F0
+int ScriptCommand::CANUSECONDITIONEDABILITY(int, int)
+{
+    int obj;
+    int b;
+    int a;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&a) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&b) == 0)
+        return -639;
+    CCCreature* creature = g_clientExoApp->GetCreatureById(obj);
+    int value = 0;
+    if (creature != 0) {
+        CCCreatureStats* stats = ((SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0x7c4))->Get();
+        value = (stats->ForScript_CanUseConditionedAbility(a, b, 0) == 1);
+    }
+    return g_pVirtualMachine->StackPushInteger(value) ? 0 : -638;
+}
+
+// From src/Scripting/0x0066D120_ScriptCommand_GETCREATUREPROPERTYTYPE.cpp
+// FUNCTION: 0x0066D120
+int ScriptCommand::GETCREATUREPROPERTYTYPE(int, int)
+{
+    int id;
+    int prop;
+    if (g_pVirtualMachine->StackPopObject(&id) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&prop) == 0)
+        return -639;
+    int value;
+    char* creature = (char*)g_clientExoApp->GetCreatureById(id);
+    value = 0;
+    if (creature != 0) {
+        SmartData::Attribute<char*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* a = (SmartData::Attribute<char*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(creature + 0x7c4);
+        if (a->Get() != 0) {
+            char* p = ((SmartData::Attribute<char*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(creature + 0x7c4))->Get();
+            value = ((CreatureProperties*)(p + 0x190))->ForScript_GetCreaturePropertyType(prop);
+        }
+    }
+    return g_pVirtualMachine->StackPushInteger(value) ? 0 : -638;
 }

@@ -1,12 +1,10 @@
 #include "ECBase/ECString.h"
+#include "GameModeController.h"
 // Candidate for 0x006DC680 GameModeMovie::PlayMovie.
 
 
 
-class GameModeController {
-public:
-    void SetGameMode(int mode, int a, int* b);
-};
+
 
 #include "CClientExoApp.h"
 

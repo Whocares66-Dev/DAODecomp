@@ -1,5 +1,6 @@
 #include "PlotDestinationMap.h"
 #include <new>
+#include "CClientExoApp.h"
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -29,11 +30,7 @@ public:
     unsigned int ForScript_GetObjectByTag(void* tag, int index);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    CCObject* GetObjectById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

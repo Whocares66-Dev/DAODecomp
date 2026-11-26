@@ -1,5 +1,6 @@
 // Candidate for 0x007C4A10 GameModes::DistanceToFocus2D.
 
+#include "GameModeController.h"
 namespace Math {
 class __declspec(align(16)) Vector4f {
 public:
@@ -25,11 +26,7 @@ public:
     virtual Math::Vector4f* GetFocus(Math::Vector4f* out);
 };
 
-class GameModeController {
-public:
-    char pad0[0x60];
-    CameraControllerExplore* cameraController;
-};
+
 
 #include "CClientExoApp.h"
 

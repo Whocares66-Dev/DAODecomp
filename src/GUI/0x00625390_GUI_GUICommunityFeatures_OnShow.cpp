@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "LocString.h"
 
 namespace std {
 
@@ -7,14 +8,7 @@ public:
     void push_back(void* v);
 };
 }
-class LocString {
-public:
-    int h0, h1;
-    ECBase::ECString s;
-    int tail;
-    LocString(unsigned int id);
-    ECBase::ECString* GetText();
-};
+
 class Core {
 public:
     template<class T> int VectorIndexOf(T* v);

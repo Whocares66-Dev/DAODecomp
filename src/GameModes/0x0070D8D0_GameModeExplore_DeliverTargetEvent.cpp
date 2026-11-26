@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
+#include "AIMaster.h"
 // Candidate for 0x0070D8D0 GameModeExplore::DeliverTargetEvent.
 
 
@@ -23,10 +24,7 @@ public:
     int pad48[2];
 };
 
-class AIMaster {
-public:
-    void DeliverNow(int a, int b, int c, CScriptEvent* d);
-};
+
 
 class ClientExoApp {
 public:

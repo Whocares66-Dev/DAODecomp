@@ -1,9 +1,10 @@
 #include <xmmintrin.h>
 #include <math.h>
+#include "Math/Vector3.h"
 
 __declspec(align(16)) struct Vec4f { float x, y, z, w; };
 
-struct Vector3 { float x, y, z; };
+
 
 class CDataArrays {
 public:

@@ -1,12 +1,11 @@
 #include <xmmintrin.h>
+#include "CClientExoApp.h"
 
 struct Vec4 {
     float x, y, z, w;
 };
 
-struct CClientExoApp {
-    int GetObjectById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

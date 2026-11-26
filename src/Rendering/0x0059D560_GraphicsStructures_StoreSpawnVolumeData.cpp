@@ -79,8 +79,13 @@ __forceinline unsigned AppendVectors(Gff4::SpawnVolumeFile* file, Array<Math::Ve
     return file->FUN_0059D500(arr.first, arr.At(0));
 }
 
+class XMLToGff4Converter {
+public:
+    void StoreSpawnVolumeData(void* streamData, Gff4::FlatRef* dstRef);
+};
+
 // FUNCTION: 0x0059D560
-void __stdcall StoreSpawnVolumeData(void* streamData, Gff4::FlatRef* dstRef)
+void XMLToGff4Converter::StoreSpawnVolumeData(void* streamData, Gff4::FlatRef* dstRef)
 {
     StreamData* stream = (StreamData*)streamData;
     unsigned char b;

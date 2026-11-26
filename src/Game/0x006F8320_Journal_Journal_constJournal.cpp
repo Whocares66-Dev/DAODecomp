@@ -1,4 +1,5 @@
 #include <vector>
+#include "LocString.h"
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
@@ -77,18 +78,7 @@ public:
 };
 }
 
-struct LocString {
-    unsigned char resolved;
-    unsigned stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-    LocString(const LocString& o)
-        : resolved(o.resolved), stringId(o.stringId), text(o.text),
-          tlkFlag(o.tlkFlag), hasText(o.hasText), isLiteral(o.isLiteral) {}
-    ~LocString();
-};
+
 
 class Journal : public SmartData::SmartObject {
 public:

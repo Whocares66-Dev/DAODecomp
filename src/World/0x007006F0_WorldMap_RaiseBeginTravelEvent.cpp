@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "Stub.h"
+#include "CClientExoApp.h"
 
 class CCModule {
 public:
@@ -49,13 +50,7 @@ public:
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field70;
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    void* GetMapObjectById(unsigned int id);
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

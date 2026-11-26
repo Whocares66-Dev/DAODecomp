@@ -3,6 +3,7 @@
 #include <vector>
 // Constructs journal attributes, registers their names, and loads enabled codex groups.
 #include "ECBase/ECString.h"
+#include "LocString.h"
 
 
 
@@ -124,19 +125,7 @@ public:
 };
 }
 
-struct LocString {
-    unsigned char resolved;
-    unsigned stringId;
-    ECBase::ECString text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-    LocString(); LocString(unsigned);
-    LocString(const LocString& o)
-        : resolved(o.resolved), stringId(o.stringId), text(o.text),
-          tlkFlag(o.tlkFlag), hasText(o.hasText), isLiteral(o.isLiteral) {}
-    ~LocString() {}
-};
+
 
 class Journal : public SmartData::SmartObject {
 public:

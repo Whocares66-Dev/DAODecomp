@@ -2,15 +2,13 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CCCreatureStats.h"
 
 class CCCreatureStats;
 
 
 
-class CCCreatureStats {
-public:
-    void ForScript_Engine_SetModalAbilityGUI(int, int, int);
-};
+
 
 
 

@@ -1,5 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 // Candidate for 0x007FCF60 GUI::GUICharGenBase::HandleMessage_AutoLevelUpMessage.
 
 
@@ -10,17 +12,9 @@ public:
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    char pad0[0x1ac];
-    void* aiMaster;
-};
 
-class AIMaster {
-public:
-    void DeliverNow(int a, int b, int c, void* ev);
-};
+
+
 
 
 

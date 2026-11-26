@@ -1,4 +1,5 @@
 #include "GameModeData.h"  // verified class header (tools/adopt.py)
+#include "GameModeController.h"
 class IGUISystem {
 public:
     virtual void* GetClassInfo();
@@ -21,12 +22,7 @@ public:
 
 #include "GameMode.h"
 
-class GameModeController {
-public:
-    char pad0[0x58];
-    GameMode** modes;
-    int GetGameMode();
-};
+
 
 struct CModuleSub {
     char pad0[0x88];

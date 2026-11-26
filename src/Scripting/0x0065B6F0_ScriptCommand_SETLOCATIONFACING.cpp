@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <xmmintrin.h>
 #include <new>
+#include "Math/Vector3.h"
 
 __declspec(align(16)) struct Vec4f {
     float x, y, z, w;
@@ -14,10 +15,7 @@ struct EngineStructure {
     ~EngineStructure();
 };
 
-class Vector3 {
-public:
-    static void FromAngle(float* out, float angle);
-};
+
 
 
 

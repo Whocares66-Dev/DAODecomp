@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "GameModeController.h"
 
 namespace SmartData {
 class TokenData {
@@ -31,12 +32,7 @@ public:
 };
 
 
-class GameModeController {
-public:
-    char pad0[0x58];
-    GameMode** modes;
-    void DestroyModes();
-};
+
 
 // The token object of that name is cleared: the name is the caller's temporary.
 static __forceinline void ClearToken(const ECBase::ECString& name)

@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "EclipseGame.h"
 
 #define LOCSTRING_DTOR
 #include <PopupData.h>
@@ -13,7 +14,7 @@ public:
  ECBase::ECString GetErrorMessage(int code,int a,const wchar_t* b);
  void CancelLogin();
 };
-class EclipseGame { public: static EclipseGame* Get(); OnlineFeatures* GetOnlineFeatures(); };
+
 #include "GUI/GUIScene.h"
 namespace GUI {
 

@@ -3,6 +3,8 @@
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CClientExoApp.h"
+#include "GameMode.h"
 
 
 
@@ -16,10 +18,7 @@ public:
 
 typedef SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> SmartAttribute;
 
-class GameMode {
-public:
-    char pad[0x74];
-};
+
 
 class GameModeController {
 public:
@@ -29,11 +28,7 @@ public:
     Orders* orders;
 };
 
-class CClientExoApp {
-public:
-    char pad[0x114];
-    GameModeController* gameModeController;
-};
+
 extern CClientExoApp* g_clientExoApp;
 void* GetControlledCreature();
 

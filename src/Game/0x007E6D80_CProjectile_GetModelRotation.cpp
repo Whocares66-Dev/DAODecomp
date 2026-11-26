@@ -1,8 +1,7 @@
 #include "SEffectsHolder.h"
+#include "AnimBase.h"
 
-struct AnimBase {
-    void GetOrientation(void* out);
-};
+
 
 class CProjectile {
 public:

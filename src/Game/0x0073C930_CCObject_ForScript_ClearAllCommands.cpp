@@ -1,5 +1,6 @@
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 #include <utility>
+#include "AIMaster.h"
 // The queue's cursor (node, owner and a flag): its constructor is a function of its own in the exe (0x005389F0).
 template<> std::pair<int[2], bool>::pair();
 // Isolate the older embedded pool/vector declarations in this header.
@@ -8,11 +9,7 @@ template<> std::pair<int[2], bool>::pair();
 class CCommand { public: int pad0[3]; int unkC; };
 
 
-class AIMaster {
-public:
-    char pad0[0x6c];
-    CSCommandHandler* commandHandler;
-};
+
 #include "CClientExoApp.h"
 
 class Core {

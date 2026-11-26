@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "ECResMan/ResMan.h"
 
 // Keep the pool-string signatures local until the shared ResourceSource header is migrated.
 namespace ECResMan {
@@ -7,9 +8,7 @@ public:
     ECBase::ECString GetFileName();
 };
 
-struct ResMan {
-    void SetRimState(ECBase::ECString* name, int state);
-};
+
 
 ResMan* Manager();
 

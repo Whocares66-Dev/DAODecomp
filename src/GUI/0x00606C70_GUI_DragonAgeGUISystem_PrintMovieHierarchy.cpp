@@ -1,3 +1,4 @@
+#include "GuiMovie.h"
 namespace GUI {
     class ScaleformManager {
     public:
@@ -12,10 +13,7 @@ namespace GUI {
     };
 }
 
-class GuiMovie {
-public:
-    void Invoke(const char* method, int a, int b, int c);
-};
+
 
 // FUNCTION: 0x00606C70
 void GUI::DragonAgeGUISystem::PrintMovieHierarchy(void* movieName)

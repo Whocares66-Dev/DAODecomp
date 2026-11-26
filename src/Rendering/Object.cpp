@@ -2666,3 +2666,23 @@ void GraphicsStructures::Object::BakeStatic()
         SetFlagBits(0x20000);
     }
 }
+
+// From src/Rendering/0x00547FA0_GraphicsStructures_Object_GetUsePointNode.cpp
+// FUNCTION: 0x00547FA0
+GraphicsStructures::ObjectNode* GraphicsStructures::Object::GetUsePointNode(unsigned int index)
+{
+    if (index < usePointNodes.size()) {
+        return *usePointNodes.GetOrDefault(index);
+    }
+    return 0;
+}
+
+// From src/Rendering/0x005465F0_GraphicsStructures_Object_SetVfxMeshColorOnNodes.cpp
+// FUNCTION: 0x005465F0
+void GraphicsStructures::Object::SetVfxMeshColorOnNodes(void* color)
+{
+    unsigned int count = renderableNodes.InlineSize();
+    for (unsigned int i = 0; i < count; ++i) {
+        renderableNodes[i]->slot0A(color);
+    }
+}

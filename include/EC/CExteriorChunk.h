@@ -8,6 +8,7 @@
 
 namespace EC {
 class ChunkManager;
+class ChunkTile;
 
 class CExteriorChunk : public IRoomLayout {
 public:
@@ -29,7 +30,9 @@ public:
     bool LoadDetailRim(int index, bool blocking);               // 0x005CC0D0
     void ReleaseDetailRef(int index);                           // 0x005CC640
 
-    char pad_02E0[0x90];  // +0x2E0 to the end: nothing a matched file proves
+    char pad_02E0[0x60];  // +0x2E0 to +0x340
+    ECBase::ECDynArray<ChunkTile*> chunks;  // +0x340
+    char pad_0350[0x20];  // +0x350 to the end
 };
 }
 typedef char EC__CExteriorChunk_size[sizeof(EC::CExteriorChunk) == 0x370 ? 1 : -1];

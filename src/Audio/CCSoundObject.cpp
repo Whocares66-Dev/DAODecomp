@@ -14,6 +14,8 @@
 #include <string.h>
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "ECBase/ECString.h"
+#include "CResGFF.h"
 
 namespace std
 {
@@ -34,6 +36,7 @@ __forceinline void AddFieldInline(Gff4::Template& local, unsigned int id, unsign
 }
 
 // From src/Audio/0x007C2010_CCSoundObject_OnPositionChanged.cpp
+
 // FUNCTION: 0x007C2010
 void CCSoundObject::OnPositionChanged(void* position, int flag)
 {
@@ -192,4 +195,29 @@ unsigned int CCSoundObject::SaveTemplate(void* schema)
     AddFieldInline(local, 0x4216, 5);
     AddFieldInline(local, 0x4217, 5);
     return ((Gff4::RootedFile*)schema)->AddTemplate(&local);
+}
+
+// From src/Audio/0x007C21C0_CCSoundObject_ReadFields.cpp
+// FUNCTION: 0x007C21C0
+int CCSoundObject::ReadFields(CResGFF* reader, unsigned int* structRef, unsigned int mode)
+{
+    CCObject::ReadFields(reader, structRef, mode);
+    __declspec(align(16)) int unused = mode;
+    int success;
+    CResGFF* gff = (CResGFF*)reader;
+    SetActive(gff->ReadFieldINT(structRef, "Active", &success, active) != 0);
+    {
+        sound = gff->ReadFieldCExoString(structRef, "Sound", &success, L"");
+    }
+    volume = gff->ReadFieldFLOAT(structRef, "Volume", &success, 0.0f);
+    pitch = gff->ReadFieldFLOAT(structRef, "Pitch", &success, 0.0f);
+    fadeInMs = gff->ReadFieldINT(structRef, "FadeIn", &success, 0);
+    fadeOutMs = gff->ReadFieldINT(structRef, "FadeOut", &success, 0);
+    maxDistanceMult = gff->ReadFieldFLOAT(structRef, "MaxDistanceMult", &success, 0.0f);
+    coneInside = gff->ReadFieldFLOAT(structRef, "ConeInside", &success, 0.0f);
+    coneOutside = gff->ReadFieldFLOAT(structRef, "ConeOutside", &success, 0.0f);
+    coneVolume = gff->ReadFieldFLOAT(structRef, "ConeVolume", &success, 0.0f);
+    priority = gff->ReadFieldINT(structRef, "Priority", &success, 0);
+    occludable = gff->ReadFieldINT(structRef, "Occludable", &success, 0) != 0;
+    return 1;
 }

@@ -3,13 +3,11 @@
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CCCreatureStats.h"
 
 
 
-class CCCreatureStats {
-public:
-    float ForScript_GetRemainingCooldown(unsigned int a, unsigned int b);
-};
+
 
 
 

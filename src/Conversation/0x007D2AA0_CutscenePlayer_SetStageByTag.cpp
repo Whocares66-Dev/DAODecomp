@@ -3,24 +3,19 @@
 #include "Quaternion.h"
 #include "Resources.h"
 #include "CClientExoApp.h"
+#include "CCCreature.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
 #include "CCArea.h"
 
 
-class CCObject {
-public:
-    char pad0[0x120];
-    __declspec(align(16)) Vector3 position;
-    float positionW;
-    CCArea* Area();
-};
+
 
 #include "CCParty.h"
 
 
-class CCCreature : public CCObject {};
+
 
 extern int DAT_00AF046C;
 

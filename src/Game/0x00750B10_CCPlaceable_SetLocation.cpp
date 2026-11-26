@@ -1,6 +1,7 @@
 #include "CScriptEvent.h"
 #include "PlaceableStateTable.h"  // verified class header (tools/adopt.py)
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "AIMaster.h"
 class CCArea;
 class CScriptEvent;
 class AIMaster;
@@ -16,10 +17,7 @@ public:
 
 
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
+
 
 class CClientExoApp {
 public:

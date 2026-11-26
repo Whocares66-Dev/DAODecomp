@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "GUI/GUIPaperdoll.h"
 
 namespace SmartData {
 class TokenHashMapStub {
@@ -38,10 +39,7 @@ public:
 
 namespace GUI {
 
-class GUIPaperdoll {
-public:
-    void Refresh(void* hero, bool a, bool b);
-};
+
 
 class GUICharGen {
 public:

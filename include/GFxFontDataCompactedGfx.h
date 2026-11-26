@@ -11,6 +11,7 @@ struct GFxFont_data : GRefCountBaseImpl {
     FontBytes* unk40; int unk44; volatile unsigned unk48; int pad4c[4]; Buffer unk2C;
     float FUN_0095EEF0(unsigned, unsigned);
     float FUN_009607E0(int);
+    void FUN_00960B20(unsigned, Rect*);
 };
 class GFxFontDataCompactedGfx : public GFxFont {
 public:

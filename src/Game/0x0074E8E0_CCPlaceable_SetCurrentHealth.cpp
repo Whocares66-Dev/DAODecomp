@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "CCObject.h"
 // Candidate for 0x0074E8E0 CCPlaceable::SetCurrentHealth.
 
 
@@ -8,10 +9,7 @@ public:
     int GetItemCount();
 };
 
-class CCObject {
-public:
-    void SetObjectInteractive(unsigned char value);
-};
+
 
 // keeps its own CCPlaceable: C2118 negative subscript
 class CCPlaceable {

@@ -1,10 +1,9 @@
 #include <xmmintrin.h>
+#include "Math/Vector3.h"
 
 class CCCreature;
 
-struct Vector3 {
-    float x, y, z;
-};
+
 
 namespace Math {
 struct __declspec(align(16)) Vector4f {

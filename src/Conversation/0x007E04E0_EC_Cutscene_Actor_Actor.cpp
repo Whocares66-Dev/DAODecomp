@@ -6,6 +6,7 @@
 
 #include "AnimBase.h"
 #include "AnimWeightRequests.h"
+#include "CClientExoApp.h"
 namespace ClipDeclarations {
 #include "EC/Cutscene/Actor/ClipRecord.h"
 }
@@ -156,10 +157,7 @@ public:
     __forceinline SEffectsHolder& Effects() { return *reinterpret_cast<SEffectsHolder*>(pad4 + sizeof(pad4)/sizeof(int)); }
 };
 
-class CClientExoApp {
-public:
-    void* GetCreatureById(unsigned int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 namespace ECMemory { void __cdecl Free(void* p); }

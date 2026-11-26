@@ -1,4 +1,5 @@
 #include "ECBase/ECDynArray.h"
+#include "GraphicsStructures/Object.h"
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 struct Elem12A {
@@ -17,18 +18,6 @@ public:
 }
 
 
-
-namespace GraphicsStructures {
-class Object {
-public:
-    void UnbindEmittersFromPhysics(void* effectInterface);
-private:
-    char pad0[0x88];
-    ECBase::ECDynArray<GraphicsStructures::Object*> attachedObjects;
-    char pad1[0x8];
-    ECBase::ECDynArray<ObjectNodeEmitter*> emitters;
-};
-}
 
 // FUNCTION: 0x0054E0C0
 void GraphicsStructures::Object::UnbindEmittersFromPhysics(void* effectInterface)

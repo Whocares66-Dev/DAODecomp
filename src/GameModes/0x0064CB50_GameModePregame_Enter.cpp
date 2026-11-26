@@ -3,6 +3,7 @@
 // header supplies the string layout and all InputModes declarations.
 #include "InputModes.h"  // verified class header (tools/adopt.py)
 #include "SoundManager.h"
+#include "GameMode.h"
 
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
 // taking them by const reference (AGENTS.md's string rules).
@@ -76,11 +77,7 @@ public:
     void UnloadModule();
 };
 
-class Stub {
-public:
-    int pad;
-    bool GetByte_0xC();
-};
+
 
 class CClientOptions {
 public:
@@ -89,11 +86,7 @@ public:
     void SaveToDragonAgeIni();
 };
 
-class GameMode {
-public:
-    int pad0[0x84 / 4];
-    void Enter();
-};
+
 
 class PregameMember {
 public:

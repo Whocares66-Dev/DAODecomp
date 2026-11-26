@@ -51,6 +51,18 @@
 #include "OnMinimapScaleChangedMessage.h" // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h" // verified class header (tools/adopt.py)
 #include "Messages/Private/MemberFunctionMessageHandler.h" // verified class header (tools/adopt.py)
+#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
+#include "KDCreatureBranch.h"
+#include "KDCreatureNode.h"
+
+// Slot 1 returns the node kind in the binary; the headers still declare void.
+typedef int(__thiscall* NodeKindQuery)(void*);
+
+struct KDCreature {
+    int pad0[0x48];
+    float f120;
+    float f124;
+};
 
 inline Messages::Private::MessageHandler::MessageHandler() { }
 
@@ -360,6 +372,7 @@ struct Hdr {
 void __cdecl _invalid_parameter_noinfo();
 
 // From src/World/0x0066E3D0_CCArea_GetTeam.cpp
+
 // FUNCTION: 0x0066E3D0
 void* CCArea::GetTeam(int teamId, int teamType)
 {
@@ -1219,4 +1232,52 @@ void Registration::CCArea::RegisterHandler_OnMinimapScaleChangedMessage()
     }
     reinterpret_cast<Messages::MessageRegistry*>(this)->Register(
         GetClassInfo(), &OnMinimapScaleChangedMessage::s_classInfo, h);
+}
+
+// From src/World/0x0067C950_CCArea_GetGridClearance.cpp
+// FUNCTION: 0x0067C950
+float CCArea::GetGridClearance(int unused)
+{
+    int areaId;
+    areaId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4))->Get();
+    Pathfinding::World* world = g_clientExoApp->pathfindingWorld;
+    return world->GetClearance(&areaId);
+}
+
+// From src/World/0x0067D0F0_CCArea_RemoveFromCreatureTree.cpp
+// FUNCTION: 0x0067D0F0
+void CCArea::RemoveFromCreatureTree(void* creature)
+{
+    if (creatureTree != 0) {
+        RemoveCreature(static_cast<KDCreatureNode*>(creatureTree), creature);
+    }
+}
+
+// From src/World/0x0073D520_CCArea_GetGroundHeight.cpp
+// FUNCTION: 0x0073D520
+float CCArea::GetGroundHeight(const float* position)
+{
+    return GroundHeight((void*)position, (void*)0, (void*)0);
+}
+
+// From src/World/0x0067B4F0_KDCreatureTree_RemoveCreature.cpp
+// FUNCTION: 0x0067B4F0
+void CCArea::RemoveCreature(KDCreatureNode* node, void* creature)
+{
+    unsigned int entry[2];
+    int branch = (*(NodeKindQuery**)node)[1](node);
+    KDCreature* c = (KDCreature*)creature;
+    if (branch) {
+        do {
+            float split;
+            ((KDCreatureBranch*)node)->GetSplit((int*)&creature, &split);
+            if (split >= (creature == 0 ? (double)c->f120 : (double)c->f124))
+                node = (KDCreatureNode*)((KDCreatureBranch*)node)->left;
+            else
+                node = (KDCreatureNode*)((KDCreatureBranch*)node)->right;
+        } while ((*(NodeKindQuery**)node)[1](node));
+    }
+    node->GetEntry(entry);
+    if (entry[0] == (unsigned int)c)
+        node->creature = 0;
 }

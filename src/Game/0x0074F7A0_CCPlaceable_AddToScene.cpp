@@ -3,6 +3,7 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 struct __declspec(align(16)) Vec4f { float x, y, z, w; };
 
 struct __declspec(align(16)) CellLocation { Vec4f pos; float x, y, z, w; int area; };
@@ -16,15 +17,6 @@ struct __declspec(align(16)) CellLocation { Vec4f pos; float x, y, z, w; int are
 
 extern CRules* g_rules;
 
-namespace Pathfinding {
-
-}
-
-class CClientExoApp {
-public:
-    char pad0[0x118];
-    Pathfinding::World* pathfindingWorld;
-};
 extern CClientExoApp* g_clientExoApp;
 
 class AnimObj {

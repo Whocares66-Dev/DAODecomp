@@ -1,3 +1,4 @@
+#include "CCModule.h"
 namespace EC {
 class ChunkManager {
 public:
@@ -8,10 +9,7 @@ public:
 #include "CCArea.h"
 
 
-class CCModule {
-public:
-    CCArea* CurrentArea();
-};
+
 
 #include "CClientExoApp.h"
 

@@ -1,11 +1,7 @@
 // Candidate for 0x004D4D40 Vector3::operator<<. Check: python tools/daocheck.py <this file>
 
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-};
+#include "Math/Vector3.h"
+
 
 namespace std {
 template<class C, class T> class basic_ostream {

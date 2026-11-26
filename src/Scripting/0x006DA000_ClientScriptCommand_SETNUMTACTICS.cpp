@@ -3,17 +3,11 @@
 #include <windows.h>
 
 #include "Stub.h"
+#include "CCParty.h"
 
-class Notifications {
-public:
-    void AddTacticsSlotAlert(int follower, int numTactics);
-};
 
-class CCParty {
-public:
-    char pad0[0x330];
-    Notifications notifications;
-};
+
+
 
 #include "CClientExoApp.h"
 

@@ -2,6 +2,7 @@
 // Candidate for 0x0062A8A0 CreatureAbilities::AddInstancesToStats.
 
 #include "Stub.h"
+#include "CCCreatureStats.h"
 
 
 
@@ -11,18 +12,6 @@ public:
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a58;
     char pad1[0xb8 - 0x58 - sizeof(SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>)];
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ab8;
-};
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
-
-class CCCreatureStats {
-public:
-    void AddAbility(int a, int b, int c);
 };
 
 extern "C" void __cdecl _invalid_parameter_noinfo();

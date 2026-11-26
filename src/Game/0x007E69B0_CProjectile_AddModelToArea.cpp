@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 struct AnimObj {
     virtual void vf00();
     virtual void vf04(void* value);
@@ -36,9 +37,7 @@ struct CArea {
     void* field62c;
 };
 
-struct CClientExoApp {
-    void* GetControlledCreatureArea();
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 struct CProjectile {

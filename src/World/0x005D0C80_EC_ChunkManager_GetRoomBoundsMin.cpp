@@ -1,4 +1,5 @@
 #include <string>
+#include "Math/Vector3.h"
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
 // Candidate for 0x005D0C80 EC::ChunkManager::GetRoomBoundsMin.
@@ -11,10 +12,7 @@ struct MapHolder {
 };
 }
 
-class Vector3 {
-public:
-    void* CopyXYZ(void* src);
-};
+
 
 namespace EC {
 class IAreaLayout {

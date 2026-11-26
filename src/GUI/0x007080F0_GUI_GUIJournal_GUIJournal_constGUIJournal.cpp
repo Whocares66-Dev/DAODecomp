@@ -6,6 +6,7 @@
 #include "Messages/MessageReceiver.h"
 
 #include "ECBase/ECString.h"
+#include "GUI/GUIScene.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
@@ -18,29 +19,7 @@
 
 
 namespace GUI {
-class GUIScene : public SmartData::SmartObject {
-public:
-    GUIScene(const GUIScene& other);
-    virtual void OnShow();
-    virtual void Close();
-    virtual void Hide();
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual SmartData::SmartObject* Clone();
-    virtual int RegisterClass();
-    virtual ~GUIScene();
-    virtual void OnNotify(void* attribute);
-    std::wstring name;
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> filename;
-    int layer;
-    unsigned int behaviourMask;
-    unsigned int movieFlags;
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> cached;
-    void* system;
-    bool shown;
-    bool hiddenKept;
-    char field_0xBE;
-    char field_0xBF;
-};
+
 
 class GUIJournal : public GUIScene {
 public:

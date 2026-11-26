@@ -1,7 +1,6 @@
+#include "ECResMan/ResMan.h"
 namespace ECResMan {
-struct ResMan {
-    bool IsRimRegistered(void* name);
-};
+
 ResMan* __cdecl Manager();
 }
 

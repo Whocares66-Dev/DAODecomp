@@ -9,7 +9,7 @@ class GFxMovieView;
 class GuiMovieEntry {
 public:
     GuiMovieEntry();
-    GuiMovieEntry(GPtr<GFxMovieView> view, int layer, int rect);
+    GuiMovieEntry(GPtr<GFxMovieView> movie, int id, const Multithreading::SynchSafePointer<int>& reference);
     GuiMovieEntry(const GuiMovieEntry& other);
     ~GuiMovieEntry();
     GPtr<GFxMovieView> first;                   // +0x00

@@ -3,6 +3,7 @@
 // Isolate those dependencies from the full STL used by ECString's header.
 #include <string.h>
 #include <stdlib.h>
+#include "EclipseGame.h"
 #define std AddInStd
 #define ECBase AddInECBase
 #include "Legacy/AddInItemStandIns.h"
@@ -11,18 +12,6 @@
 #include "ECBase/ECString.h"
 #include <vector>
 // Candidate for 0x004AAD80 ContentManager::CopyAddInItemToDownloadingContent.
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline unsigned Count() const { return this->size(); }
-    __forceinline T& operator[](unsigned i) {
-        if (i < Count()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
 
 class AttrObj {
 public:
@@ -60,11 +49,7 @@ public:
     Stub* offerMgr;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+
 
 class PRCDownloadingContent {
 public:

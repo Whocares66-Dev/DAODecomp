@@ -1,8 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
 #include "CGameObject.h"
-namespace Gff4 {
-}
+#include "CCArea.h"
 __forceinline unsigned int GetDword(Gff4::BlockRef* b, unsigned int id, unsigned int def) { return b->GetRawDword(id, &def); }
 class CCArea;
 class CCSoundObject : public CGameObject {
@@ -15,20 +14,9 @@ public:
  void AddToArea(void* area);
 };
 __forceinline CCSoundObject* NewSound(int id) { return new CCSoundObject(id); }
-class CResGFF {
-public:
- virtual ~CResGFF();
- int GetList(void* outList, unsigned int* structHandle, char* label);
- unsigned int GetListCount(void* list);
- int GetListElement(unsigned int* outStruct, unsigned int* list, unsigned int index);
- unsigned int GetStructType(unsigned int* structHandle);
- unsigned int ReadFieldDWORD(void* structRef, char* label, int* success, unsigned int defaultValue);
-};
-class CResARE : public CResGFF {};
-class CCArea : public CGameObject, public CResARE {
-public:
- int ReadSoundList(unsigned int* areStruct, Gff4::BlockRef* saveStructPtr);
-};
+
+
+
 // FUNCTION: 0x0067DA40
 int CCArea::ReadSoundList(unsigned int* areStruct, Gff4::BlockRef* saveStructPtr)
 {

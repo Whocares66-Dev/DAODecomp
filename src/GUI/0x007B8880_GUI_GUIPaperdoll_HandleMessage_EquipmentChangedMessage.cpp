@@ -1,3 +1,4 @@
+#include "GUI/GUIPaperdoll.h"
 namespace SmartData {
 class SmartObject {
 public:
@@ -24,11 +25,7 @@ extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
 // keeps its own GUIPaperdoll: C2620 member 'GUI::GUIPaperdoll::attr' of union 'GUI::GUIPaperdoll::<unnamed-tag>' has user-defined constructor or non-trivial default constructor
-class GUIPaperdoll : public SmartData::SmartObject {
-public:
-    void Refresh(void* creature, bool a, bool b);
-    bool HandleMessage_EquipmentChangedMessage(void* msg);
-};
+
 }
 
 // FUNCTION: 0x007B8880

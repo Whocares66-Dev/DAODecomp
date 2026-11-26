@@ -2,6 +2,7 @@
 #include "SmartData/Attribute.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CSAreaList.h"  // verified class header (tools/adopt.py)
+#include "GameModeController.h"
 // Isolate the loading header's minimal string declaration from the constructor
 // declarations used here, as in GameModeLoading::AcceptData.
 #define std LoadingStateStd
@@ -93,12 +94,7 @@ public:
     char pad0[0x130];
     GameModeLoadingState* state;
 };
-class GameModeController {
-public:
-    char pad0[0x58];
-    GameMode** modes;
-    bool IsLoading();
-};
+
 
 
 

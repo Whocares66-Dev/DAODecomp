@@ -1,12 +1,10 @@
 #include "SmartData/Attribute.h"
+#include "CClientExoApp.h"
 // Candidate for 0x006A7D30 CCCreature::IsControlled.
 
 
 
-class CClientExoApp {
-public:
-    int GetControlledCreatureId();
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

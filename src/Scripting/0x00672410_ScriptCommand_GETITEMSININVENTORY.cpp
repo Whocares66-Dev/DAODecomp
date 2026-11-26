@@ -4,6 +4,7 @@
 #include "ItemIteratorHandle.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
+#include "CClientExoApp.h"
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
@@ -19,7 +20,7 @@ typedef SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartDat
 class CCCreature { public: char pad[0xbe0]; ContainerAttribute inventory; ContainerAttribute equipment; };
 class CPlaceable { public: char pad[0x678]; ContainerAttribute inventory; };
 class Store { public: char pad[0x444]; ContainerAttribute inventory; };
-class CClientExoApp { public: CGameObject* GetGameObjectById(int); }; extern CClientExoApp* g_clientExoApp;
+ extern CClientExoApp* g_clientExoApp;
 extern unsigned char DAT_00B593FC; extern unsigned char DAT_00B59400; extern unsigned char DAT_00B59403;
 
 // FUNCTION: 0x00672410

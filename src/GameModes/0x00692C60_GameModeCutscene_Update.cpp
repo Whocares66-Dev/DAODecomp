@@ -1,6 +1,8 @@
 #include "CCArea.h"
 #include "dao_vc8_intrin.h"
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
+#include "CCModule.h"
 namespace ECBase {
 template<class T> T ECDynArray<T>::s_default;
 }
@@ -15,10 +17,7 @@ template<class T> __forceinline T& ArrayAt(ECBase::ECDynArray<T>& a, unsigned in
 
 
 
-class CCModule {
-public:
-    CCArea* CurrentArea();
-};
+
 
 class CCObject {
 public:
@@ -113,11 +112,7 @@ public:
     virtual void NoOp_4_160(float);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    CCObject* GetObjectById(unsigned int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 class CutscenePlayer {

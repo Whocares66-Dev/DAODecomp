@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "LocString.h"
 
 
 struct unk_ptr;
@@ -12,10 +13,7 @@ public:
 
 #include "Stub.h"
 
-class LocString {
-public:
-    LocString& AssignText(const ECBase::ECString& text);
-};
+
 
 class ChanterBoard {
 public:

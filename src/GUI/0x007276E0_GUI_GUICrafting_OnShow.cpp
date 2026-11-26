@@ -2,6 +2,7 @@
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
+#include "LocString.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
@@ -47,14 +48,7 @@ public:
 
 typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> IntAttr;
 
-class LocString {
-public:
-    int pad0[2];
-    ECBase::ECString text;
-    int pad2;
-    LocString(unsigned int stringId);
-    ECBase::ECString* GetText();
-};
+
 
 ECBase::ECString FUN_004C35F0(const wchar_t* text, void* name);
 

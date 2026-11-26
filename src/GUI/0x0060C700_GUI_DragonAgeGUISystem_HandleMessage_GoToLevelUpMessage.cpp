@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "CClientExoApp.h"
 class CCModule;
 class CCParty;
 class CCCreature;
@@ -43,15 +44,7 @@ public:
     void DeliverNow(void* a, void* b, int c, CDataArrays* d);
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    int GetControlledCreatureId();
-    int GetCreatureById(unsigned int id);
-    CCModule* GetModule();
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

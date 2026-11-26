@@ -3,6 +3,7 @@
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CCCreatureStats.h"
 
 
 
@@ -10,10 +11,7 @@ class CCCreatureStats;
 
 
 
-class CCCreatureStats {
-public:
-    void SetCooldown(int ability, float duration, void* tag);
-};
+
 
 
 

@@ -1,5 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "HideFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
+#include "CCParty.h"
+#include "GameMode.h"
 
 
 namespace Messages {
@@ -15,40 +17,9 @@ public:
     SmartData::Attribute<unsigned int> attr;
 };
 
-class CCParty {
-public:
-    void Select(unsigned int id, bool add);
-};
 
-class GameMode {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void* IsInTargetingMode();
-};
+
+
 
 class GameModeController {
 public:

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "HttpManager.h"
+#include "EclipseGame.h"
 #define LOCSTRING_GETTEXT_REF
 #include <LocString.h>
 void FUN_0042EBD0();
@@ -95,7 +96,7 @@ virtual bool ShowAchievementUnlocked(const ECBase::ECString&, const ECBase::ECSt
 class GameModeController { public: char pad[0x78]; int currentMode; }; class ModuleResourceManager { public: void UnloadModuleResources(); };
 class CClientExoApp { public: char pad[0xc0]; ModuleResourceManager* moduleResourceManager; char pad2[0x114-0xc4]; GameModeController* gameModeController; char pad3[0x158-0x118]; GUI::DragonAgeGUISystem* guiSystem; void SendResumeGame(); }; extern CClientExoApp* g_clientExoApp;
 class AddInsManager : public ECBase::ECDynArray<ECBase::AddInRecord> { public: void ApplyChanges(); };
-class EclipseGame { public: static EclipseGame* Get(); AddInsManager* GetAddInManager(); };
+
 class OnlineFeatures { public:
 char pad0[0x61]; bool unk61; char pad62[0xdc-0x62]; bool unkDC; char padDD; bool unkDE; char padDF[5]; unsigned char unkE4; char padE5[8]; bool unkED; char padEE[0x11c-0xee];
 ECBase::ECDynArray<int> unk11C; char pad12c[0x6b80-0x12c]; ECBase::ECDynArray<int> unk6B80; char pad6b90[0x6c90-0x6b90]; Core::VectorOps<unsigned int> unk6C90; char pad6c91[0x6d18-0x6c91]; LockerManager* lockerManager; OfferManager* offerMgr; ContentManager* contentManager; ContentManager* contentManager2; HttpManager* httpManager; DADM dadm; char pad6d4c[0x6ef0-0x6d4c]; ECBase::ECDynArray<ECBase::Achievement> achievements;

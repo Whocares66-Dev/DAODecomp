@@ -537,6 +537,7 @@ class GFxTextDocView : public GRefCountBase<GFxTextDocView>
     GFxTextEditorKit* GetEditorKit() { return pEditorKit; };
     const GFxTextEditorKit* GetEditorKit() const { return pEditorKit; };
     bool HasEditorKit() const { return (pEditorKit.GetPtr() != NULL); }
+    bool IsReadOnly() const;
 
     unsigned char NewLineChar() const { return pDocument->NewLineChar(); }
     const char* NewLineStr() const { return pDocument->NewLineStr(); }

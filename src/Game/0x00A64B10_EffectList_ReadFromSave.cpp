@@ -1,3 +1,4 @@
+#include "CResGFF.h"
 namespace std {
 template <class T>
 struct vector {
@@ -17,12 +18,7 @@ public:
 };
 }
 
-class CResGFF {
-public:
-    int GetList(void* outList, unsigned int* structHandle, const char* label);
-    unsigned int GetListCount(void* list);
-    int GetListElement(unsigned int* outStruct, unsigned int* list, unsigned int index);
-};
+
 
 #include "CGameEffect.h"
 

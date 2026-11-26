@@ -1,3 +1,4 @@
+#include "AIMaster.h"
 namespace SmartData {
 class Attribute {
 public:
@@ -11,10 +12,7 @@ public:
     unsigned int GetControlledCreatureAreaId();
 };
 
-class AIMaster {
-public:
-    void ForScript_SetAILevel(void* obj, int level);
-};
+
 
 class CClientExoApp {
 public:

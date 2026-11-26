@@ -2,6 +2,7 @@
 // Candidate for 0x0062AA80 CreatureAbilities::CanUseItem.
 
 #include "Stub.h"
+#include "CClientExoApp.h"
 
 
 
@@ -12,10 +13,7 @@ public:
     void* FindInList(int abilityId, void* instanceList, void* itemTag);
 };
 
-class CClientExoApp {
-public:
-    void* GetItemById(unsigned int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 class CCCreature {

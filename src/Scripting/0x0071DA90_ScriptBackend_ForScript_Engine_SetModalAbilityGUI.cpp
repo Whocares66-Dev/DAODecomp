@@ -2,6 +2,7 @@
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
+#include "CCCreatureStats.h"
 
 
 
@@ -34,10 +35,7 @@ public:
     unsigned char QueuePlayAnimation(void* block, int a2, int a3, int a4);
 };
 
-class CCCreatureStats {
-public:
-    void SetAbilityGuiAttribute(int ability, int value);
-};
+
 
 class ScriptBackend {
 public:

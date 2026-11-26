@@ -1,7 +1,8 @@
+#include "GuiMovie.h"
 #define WIN32_LEAN_AND_MEAN
 #define NOUSER
 #include "ECBase/ECString.h"
-class GuiMovie { public: ECBase::ECString name; };
+
 void __cdecl _invalid_parameter_noinfo();
 template<class T> class DefaultSet;
 template<class T> struct SetCursor {

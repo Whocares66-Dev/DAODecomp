@@ -1,5 +1,6 @@
 #include "SmartData/IAttribute.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ItemLocation.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -74,10 +75,7 @@ public:
 };
 }
 
-class ItemLocation {
-public:
-    int CountByTag(const ECBase::ECString& tag);
-};
+
 class Inventory {
 public:
     int pad0[2];

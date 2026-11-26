@@ -1,13 +1,9 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
+#include "LocString.h"
 
 
-class LocString {
-public:
-    int unk0;
-    unsigned stringId;
-    LocString& AssignText(const ECBase::ECString& text);
-};
+
 
 #include "Stub.h"
 

@@ -1,5 +1,6 @@
 // Candidate for 0x006AFCF0 CCCreature::SendPerceptionAppear.
 
+#include "AIMaster.h"
 namespace Stub { bool ReturnFalse(); }
 
 void* operator new(unsigned int size);
@@ -28,10 +29,7 @@ public:
     char pad2[0x50 - 0x2c];
 };
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
+
 
 class CClientExoApp {
 public:

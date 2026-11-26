@@ -1,21 +1,13 @@
+#include "CClientExoApp.h"
+#include "AnimBase.h"
 void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x00619060 LodManager::Update.
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
 
 namespace Clock {
 unsigned __int64 Microseconds();
 }
 
-class AnimBase {
-public:
-    bool HasAnyLodSlot();
-};
+
 
 class CCAnimBase {
 public:
@@ -135,10 +127,7 @@ public:
     CCAnimBase animation;
 };
 
-class CClientExoApp {
-public:
-    CCObject* GetObjectById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

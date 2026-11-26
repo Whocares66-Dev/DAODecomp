@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "AIMaster.h"
 #define NOMINMAX
 #include "GraphicsStructures/SceneCamera.h"
 #include <new>
@@ -231,10 +232,7 @@ public:
     __forceinline const CAppearance& GetAppearance() const { return *appearance; }
     unsigned char GetGender();
 };
-class AIMaster {
-public:
-    int ClearAILevel(CCObject* object);
-};
+
 class CClientExoApp {
 public:
     char pad0[0x1AC];

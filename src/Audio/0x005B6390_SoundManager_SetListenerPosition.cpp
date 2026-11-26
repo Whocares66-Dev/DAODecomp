@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Math/Vector3.h"
 
 namespace Math {
 __declspec(align(16)) struct Vector4f {
@@ -6,10 +7,7 @@ __declspec(align(16)) struct Vector4f {
 };
 }
 
-class Vector3 {
-public:
-    static bool NotEquals(const Vector3* a, const Vector3* b);
-};
+
 
 class SoundManager {
 public:

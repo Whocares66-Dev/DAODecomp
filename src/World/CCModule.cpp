@@ -1,6 +1,23 @@
 #include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECDynArray.h"
 #include "CCModule.h"
+#include "CSAreaList.h"  // verified class header (tools/adopt.py)
+#include "ObjectTimer.h"  // verified class header (tools/adopt.py)
+#include "SmartData/Attribute.h"
+
+class CScriptEvent {
+public:
+    virtual void Fire(int flag);
+    char pad4[0x20 - 4];
+    int id20;
+};
+
+class CVirtualMachine {
+public:
+    int RunScript(void* script, int a, int b, int c);
+};
+
+extern CVirtualMachine* g_pVirtualMachine;
 
 class CCArea
 {
@@ -21,6 +38,7 @@ public:
 };
 
 // From src/World/0x00602650_CCModule_SetNamedSlot.cpp
+
 // FUNCTION: 0x00602650
 int CCModule::SetNamedSlot(ECBase::ECString* a, int b)
 {
@@ -69,4 +87,52 @@ void CCModule::UnregisterEventListener(void* listener, int eventId)
         eventId = (int)listener;
         ((Core*)((char*)pvVar1 + 4))->VectorRemoveValue<void*>((void*)&eventId);
     }
+}
+
+// From src/World/0x005FE140_CCModule_DropAreaList.cpp
+// FUNCTION: 0x005FE140
+void CCModule::DropAreaList()
+{
+    if (areaList != 0) {
+        delete areaList;
+        areaList = 0;
+    }
+}
+
+// From src/World/0x005FE200_CCModule_UpdateAreaList.cpp
+// FUNCTION: 0x005FE200
+void CCModule::UpdateAreaList()
+{
+    if (areaList != 0) {
+        if (areaList->UpdateStep() == 0) {
+            timer->Update();
+            return;
+        }
+    }
+}
+
+// From src/World/0x005FE230_CCModule_LoadAreas.cpp
+// FUNCTION: 0x005FE230
+int CCModule::LoadAreas() {
+    return areaList->LoadAreas();
+}
+
+// From src/World/0x005FE460_CCModule_RestoreStateOnAreas.cpp
+// FUNCTION: 0x005FE460
+void CCModule::RestoreStateOnAreas()
+{
+    areaList->RestoreStateOnAreas();
+}
+
+// From src/World/0x005FE840_CCModule_RunEventScript.cpp
+// FUNCTION: 0x005FE840
+void CCModule::RunEventScript(CScriptEvent* ev, void* script, bool fire)
+{
+    CScriptEvent* prev = currentEvent;
+    currentEvent = ev;
+    g_pVirtualMachine->RunScript(script, ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4))->Get(), 1, ev->id20);
+    if (fire) {
+        ev->Fire(1);
+    }
+    currentEvent = prev;
 }

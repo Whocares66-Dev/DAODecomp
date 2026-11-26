@@ -2,6 +2,7 @@
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CCCreature.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -43,12 +44,7 @@ public:
 
 
 
-class CCCreature {
-public:
-    char pad0[0x7c4];
-    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;
-    CCCreatureStats* GetStats();
-};
+
 
 class CObject {
 public:

@@ -4,9 +4,10 @@
 #include "CGameObject.h"
 // RootMotion and MovementPath each declare a legacy Vector3 helper.
 #include "MovementPath.h"
+#include "AnimBase.h"
 struct CameraMovementState { bool flag; float value; bool IsFloatAt0x4_NotNegative(); };
 
-class AnimBase { public: int pad0[0x80/4]; RootMotion rootMotion;  };
+
 
 struct __declspec(align(16)) MovementUpdate {
 

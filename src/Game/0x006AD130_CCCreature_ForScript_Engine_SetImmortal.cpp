@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
+#include "CCCreature.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x006AD130 CCCreature::ForScript_Engine_SetImmortal.
 
@@ -30,14 +31,7 @@ public:
 
 
 
-class CCCreature {
-public:
-    char pad0[0x2C0];
-    int immortal;                  // 0x2C0
-    char pad1[0x7C4 - 0x2C4];
-    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;    // 0x7C4
-    void ForScript_Engine_SetImmortal(int value);
-};
+
 
 // FUNCTION: 0x006AD130
 void CCCreature::ForScript_Engine_SetImmortal(int value)

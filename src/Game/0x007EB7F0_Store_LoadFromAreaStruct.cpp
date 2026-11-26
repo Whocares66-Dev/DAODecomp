@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 
 __forceinline const wchar_t* StoreTagChars(const ECBase::ECString& text) {
     return text.c_str();
@@ -35,10 +36,7 @@ public:
     int SetNamedSlot(ECBase::ECString* a, int b);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 extern unsigned int g_inventoryFlags;

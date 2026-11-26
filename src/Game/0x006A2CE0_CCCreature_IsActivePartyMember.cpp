@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "CCParty.h"
 class CCParty;
 
 
@@ -11,10 +12,7 @@ public:
     bool IsActivePartyMember();
 };
 
-class CCParty {
-public:
-    int IsInParty(unsigned int id);
-};
+
 
 // FUNCTION: 0x006A2CE0
 bool CCCreature::IsActivePartyMember()

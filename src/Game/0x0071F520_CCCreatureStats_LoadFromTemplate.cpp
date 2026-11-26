@@ -1,5 +1,6 @@
 // Candidate for 0x0071F520 CCCreatureStats::LoadFromTemplate.
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CResGFF.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class PropertyValue {
@@ -15,10 +16,7 @@ public:
 
 extern CRules* g_rules;
 
-class CResGFF {
-public:
-    unsigned char ReadFieldBYTE(unsigned int* structHandle, char* label, int* success, unsigned int defaultValue);
-};
+
 
 class CreatureProperties {
 public:

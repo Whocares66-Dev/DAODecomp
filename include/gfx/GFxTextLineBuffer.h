@@ -304,11 +304,12 @@ class GFxTextLineBuffer
         GPtr<GFxTextImageDesc> pImage;
 
         GFxTextHighlightInfo::UnderlineStyle UnderlineStyle;
+        UInt Delta;
 
         void UpdateDesc();
         public:
         GlyphIterator(void* glyphsArg, UInt glyphsCountArg, GFxFormatDataEntry* fmtDataArg) :
-        Color(0), OrigColor(0), UnderlineColor(0), UnderlineStyle(GFxTextHighlightInfo::Underline_None)
+        Color(0), OrigColor(0), UnderlineColor(0), UnderlineStyle(GFxTextHighlightInfo::Underline_None), Delta(0)
         {
             pGlyphs = reinterpret_cast<GlyphEntry*>(glyphsArg);
             pEndGlyphs = pGlyphs + glyphsCountArg;
@@ -317,7 +318,7 @@ class GFxTextLineBuffer
         }
         GlyphIterator(void* glyphsArg, UInt glyphsCountArg, GFxFormatDataEntry* fmtDataArg,
         const GFxTextHighlighter& highlighterArg, UPInt lineStartPosArg) :
-        Color(0), OrigColor(0), UnderlineColor(0), UnderlineStyle(GFxTextHighlightInfo::Underline_None)
+        Color(0), OrigColor(0), UnderlineColor(0), UnderlineStyle(GFxTextHighlightInfo::Underline_None), Delta(0)
         {
             HighlighterIter = highlighterArg.GetPosIterator(lineStartPosArg);
             pGlyphs = reinterpret_cast<GlyphEntry*>(glyphsArg);
@@ -331,11 +332,17 @@ class GFxTextLineBuffer
         {
             if (!IsFinished())
             {
-                if (!HighlighterIter.IsFinished())
-                {
-                    HighlighterIter += pGlyphs->GetLength();
-                }
+                if (Delta == 0)
+                Delta = pGlyphs->GetLength();
                 ++pGlyphs;
+                if (pGlyphs->GetLength() > 0 && Delta > 0)
+                {
+                    if (!HighlighterIter.IsFinished())
+                    {
+                        HighlighterIter += Delta;
+                        Delta = 0;
+                    }
+                }
                 UpdateDesc();
             }
         }

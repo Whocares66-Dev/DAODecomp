@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Console/Console.h"
 
 namespace Umbra {
 namespace LibraryDefs {
@@ -16,13 +17,6 @@ public:
 
 namespace Graphics {
 void* __cdecl GetDirectDriver();
-}
-
-namespace Console {
-class Console {
-public:
-    static void* __cdecl Get();
-};
 }
 
 class RenderContext;

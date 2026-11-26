@@ -2,24 +2,11 @@
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "EclipseGame.h"
 struct Offer {
     ECBase::ECString name;
     char pad1C[0x158];
 };
-
-namespace ECBase {
-template <class T>
-class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    T& operator[](unsigned int i) {
-        if (i < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst))) {
-            return ((T* volatile&)this->_Myfirst)[i];
-        }
-        return s_default;
-    }
-};
-}
 
 class OfferManager;
 
@@ -29,11 +16,7 @@ public:
     OfferManager* offerMgr;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+
 
 class OfferManager {
 public:

@@ -35,7 +35,6 @@ class GFxDisplayContext
     GFxResourceBinding* pResourceBinding;
 
     Float PixelScale;
-    Float InvPixelScale;
 
     Matrix ViewportMatrix;
 

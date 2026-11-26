@@ -182,6 +182,9 @@ class GFxEditTextCharacter : public GASTextField
 
     GASValue VariableVal;
     UInt16 Flags;
+    GFxString HtmlText;
+    void* pCSS;
+    bool HasCSS;
 
     inline void SetDirtyFlag()
     {
@@ -4266,6 +4269,7 @@ GFxTextHighlightInfo GASTextFieldProto::ParseStyle
     return hinfoVar;
 }
 
+// FUNCTION: 0x00923FA0
 void GASTextFieldProto::MakeStyle(const GASFnCall& fnArg, const GFxTextHighlightInfo& hinfoArg)
 {
     GPtr<GASObject> objVar = *new GASObject(fnArg.Env);
@@ -4319,6 +4323,7 @@ static GFxTextIMEStyle::Category GFx_StringToIMEStyleCategory(const GASString& c
     return catVar;
 }
 
+// FUNCTION: 0x00924E20
 void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall& fnArg)
 {
     if (fnArg.ThisPtr)
@@ -4353,6 +4358,7 @@ void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall& fnArg)
     }
 }
 
+// FUNCTION: 0x009241D0
 void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall& fnArg)
 {
     fnArg.Result->SetUndefined();

@@ -1,23 +1,6 @@
 // Candidate for 0x007F7090 MapLocation::LoadFromSave. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
-}
-
-class LocString {
-public:
-    unsigned char resolved;
-    char pad0[3];
-    int talkTableId;
-    std::wstring text;
-    unsigned char flags[3];
-    void* GetText();
-};
-
+#include "LocString.h"
 namespace Gff4 {
 class BlockRef {
 public:

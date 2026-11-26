@@ -1,4 +1,5 @@
 // Isolate the incidental Object view; this file calls its static ReleaseContents helper.
+#include "GraphicsStructures/Object.h"
 #define Object SceneObjectHeaderView
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #undef Object
@@ -31,10 +32,7 @@ public:
 extern Graphics::GraphicsDevice* g_graphics;
 
 namespace GraphicsStructures {
-class Object {
-public:
-    static void ReleaseContents(void* obj);
-};
+
 
 class GraphicsStructuresManager {
 public:

@@ -1,6 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 #include <windows.h>
+#include "AIMaster.h"
 
 extern bool DAT_00B59409;
 
@@ -39,10 +40,7 @@ public:
     bool GetGameObject(unsigned int id, int* out);
 };
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
+
 
 class CClientExoApp {
 public:

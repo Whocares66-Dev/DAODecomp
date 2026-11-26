@@ -3,15 +3,13 @@
 #include <xmmintrin.h>
 #include <stdlib.h>
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
+#include "Math/Vector3.h"
 
 struct Vec3 {
     float x, y, z;
 };
 
-__declspec(align(16)) struct Vector3 {
-    float x, y, z, w;
-    static float Magnitude(const Vector3& v);
-};
+__declspec(align(16)) 
 
 class SoundEventInstance {
 public:

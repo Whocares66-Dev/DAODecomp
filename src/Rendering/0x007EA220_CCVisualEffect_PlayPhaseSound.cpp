@@ -2,6 +2,7 @@
 #include <xmmintrin.h>
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
 #include "SoundPlayParams.h"  // verified class header (tools/adopt.py)
+#include "AnimBase.h"
 
 class SoundEventInstance {
 public:
@@ -29,10 +30,7 @@ public:
 
 extern VisualEffectCache g_visualEffectCache;
 
-class AnimBase {
-public:
-    void* GetPosition(void* outPosition);
-};
+
 
 class IAnimSource {
 public:

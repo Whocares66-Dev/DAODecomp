@@ -76,6 +76,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // bases at offsets: CGameObject +0x0, CResARE +0x18, SEffectsHolder +0xCC, SmartData::SmartObject +0xD4
 public:
 
+    void RemoveCreature(KDCreatureNode* node, void* creature);            // 0x0067B4F0
     void RemoveFromCreatureTree(void* creature);                          // 0x0067D0F0
     void RestoreStateOnObjects();                                         // 0x0067C0D0
     void GetReverbPresetAtPoint(float* point, ECBase::ECString* outName);  // reverb preset name at a point (0x006AA4D0 calls it)

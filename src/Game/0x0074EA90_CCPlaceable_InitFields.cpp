@@ -4,6 +4,7 @@
 #include <Messages/MessageReceiver.h>
 #include <StdWString.h>
 #include <LocString.h>
+#include "AIMaster.h"
 
 class AIMaster;
 class CCObject;
@@ -49,10 +50,7 @@ public:
     int unk0[0x50/4];  // 0x0080D310
 };
 
-class AIMaster {
-public:
-    int SetAILevel(CCObject* object, unsigned int level);  // 0x0064B400
-};
+
 
 class CClientExoApp {
 public:

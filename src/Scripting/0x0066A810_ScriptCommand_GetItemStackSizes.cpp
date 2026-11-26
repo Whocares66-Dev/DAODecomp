@@ -2,6 +2,7 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CClientExoApp.h"
 
 
 
@@ -13,10 +14,7 @@ public:
     int GetMaxStackSize();
 };
 
-class CClientExoApp {
-public:
-    CCItem* GetItemById(unsigned int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 

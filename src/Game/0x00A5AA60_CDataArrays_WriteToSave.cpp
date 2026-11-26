@@ -2,6 +2,7 @@
 #include "Math/Vector4f.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "CResGFF.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
     template<class T> struct vector<T, allocator<T> > {
@@ -36,16 +37,7 @@ namespace ECBase {
 namespace Gff4 {
     struct Block;
 }
-class CResGFF {
-    public: int AddStructField(int*,void*,const char*,unsigned);
-    int AddList(void*,void*,const char*);
-    int AddListElement(int*,void*,unsigned);
-    int WriteFieldBYTE(void*,unsigned char,const char*);
-    int WriteFieldINT(void*,int,const char*);
-    int WriteFieldDWORD(void*,unsigned,const char*);
-    int WriteFieldFLOAT(void*,float,const char*);
-    int WriteFieldCExoString(void*,const ECBase::ECString&,const char*);
-};
+
 class CDataArrays {
     public: virtual ~CDataArrays();
     ECBase::ECDynArray<int>* integers;

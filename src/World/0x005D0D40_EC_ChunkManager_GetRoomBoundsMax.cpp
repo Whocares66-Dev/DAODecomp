@@ -1,11 +1,9 @@
 // Candidate for 0x005D0D40 EC::ChunkManager::GetRoomBoundsMax.
 
 #include "EC/RoomBounds.h"
+#include "Math/Vector3.h"
 
-class Vector3 {
-public:
-    void* CopyXYZ(void* src);
-};
+
 
 namespace Core {
 struct MapHolder {

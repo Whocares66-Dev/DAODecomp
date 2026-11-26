@@ -1,10 +1,9 @@
 // Candidate for 0x0052E8F0 SpeedTree::SetCameraAndLodFactor.
 #include <xmmintrin.h>
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 
-struct Vector3 {
-    float x, y, z;
-};
+
 
 __declspec(align(16)) struct Vector4 {
     float x, y, z, w;
@@ -23,10 +22,7 @@ public:
     static void __cdecl SetCamera(float* pos, float* dir);
 };
 
-class CClientExoApp {
-public:
-    int GetGameMode();
-};
+
 
 class GraphicsDevice {
 public:

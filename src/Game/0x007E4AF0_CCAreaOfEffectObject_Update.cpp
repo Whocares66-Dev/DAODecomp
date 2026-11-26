@@ -1,6 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 #include "ObjectTimer.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 // Complete the missing nonvirtual SetObject declaration in CDataArrays.
 #define SetInteger(int_type, value_type) SetObject(int, void*); void SetInteger(int_type, value_type)
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
@@ -25,10 +26,7 @@ public:
     int StepCommands(unsigned __int64 t);
 };
 
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 namespace Clock {

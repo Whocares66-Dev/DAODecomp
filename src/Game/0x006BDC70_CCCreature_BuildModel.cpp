@@ -5,6 +5,7 @@
 #include "SEffectsHolder.h"
 #include "CRules.h"
 #include "CGameObject.h"
+#include "CCCreatureStats.h"
 namespace Math { struct Vector4f { union { __m128 value; struct { float x,y,z,w; }; }; Vector4f() : x(0),y(0),z(0) {} }; }
 struct Vector3 { union { __m128 value; struct { float x,y,z,w; }; }; Vector3() : x(0),y(0),z(0) {} };
 template<> std::basic_string<wchar_t>::basic_string();
@@ -12,7 +13,7 @@ template<> std::basic_string<wchar_t>::~basic_string();
 class CAppearance { public: char pad[0x50]; unsigned char gender; char pad51[7]; unsigned short appearanceType, originalAppearanceType; bool unk5c; unsigned short GetOriginalAppearanceType() const { return originalAppearanceType; } unsigned short GetAppearanceType() const { return appearanceType; } unsigned char GetGender() const { return gender; } unsigned char GetModelKind(unsigned char); static bool __cdecl IsCombatHumanoid(int); void CopyFrom(const void*); };
 class AnimBase { public: char pad[0x160]; void (*callback)(); int callbackArg; bool SetPosition(Math::Vector4f*); bool SetFacingFromDirection(Vector3*,bool); static bool __cdecl LoadAppearanceTree(AnimBase*,int,int,unsigned int,unsigned char,unsigned char,unsigned char); void LoadTransitionMap(void*); };
 
-class CCCreatureStats { public: void ReapplyAnimationTrees(); };
+
 class ItemLocation { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual class CCObject* GetItemByIndex(unsigned int); int GetItemCount(); };
 class MovementController { public: void SetAppearanceType(unsigned short,unsigned char); void CreateAnimController(void*,AnimBase*,unsigned char); char pad[0x1b0]; };
 class LookAt { public: void Enable(); void ResetToNeutralNoRestart(); void StartPartClips(); };

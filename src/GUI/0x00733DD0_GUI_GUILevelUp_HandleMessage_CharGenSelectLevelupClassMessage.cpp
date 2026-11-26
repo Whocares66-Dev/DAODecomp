@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "CClientExoApp.h"
 // Candidate for 0x00733DD0 GUI::GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage.
 
 
@@ -14,12 +15,7 @@ public:
     SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x4;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-    CCModule* GetModule();
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

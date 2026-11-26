@@ -2,6 +2,7 @@
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CClientExoApp.h"
 
 
 
@@ -27,10 +28,7 @@ public:
     unsigned char type;   // +0x14
 };
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 

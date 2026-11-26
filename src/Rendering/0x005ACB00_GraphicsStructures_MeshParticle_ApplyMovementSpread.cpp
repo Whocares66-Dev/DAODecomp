@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Math/Vector3.h"
 
 namespace Math {
 struct __declspec(align(16)) Vector4f {
@@ -17,11 +18,7 @@ struct __declspec(align(16)) Vector4f {
 };
 }
 
-struct Vector3 {
-    float x, y, z;
-    static Vector3* __cdecl RotateAboutAxis(Vector3* __restrict out, const Vector3* v,
-                                            const Vector3* axis, float angle);
-};
+
 
 static __forceinline Math::Vector4f cross(const Math::Vector4f& a, const Math::Vector4f& b)
 {

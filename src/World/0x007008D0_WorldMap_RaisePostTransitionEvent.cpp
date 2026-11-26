@@ -1,12 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
-
-
-namespace EC {
-
-}
-
+#include "CClientExoApp.h"
 
 
 class CCModule {
@@ -16,12 +11,7 @@ public:
     void EventHandler(int type, unsigned int a2, CScriptEvent* p, int a4, unsigned int a5);
 };
 
-class CClientExoApp {
-public:
-    CCModule* GetModule();
-    char pad0[0xd4];
-    EC::WorldTimer* worldTimer;
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

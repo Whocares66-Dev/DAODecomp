@@ -1,10 +1,11 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "Math/Vector3.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #include "Math/VectorUA4f.h"
 namespace Math { struct Vector4f; }
-class Vector3 { public: static bool __cdecl NotEquals(const Vector3*, const Vector3*); };
+
 namespace ECBase {
 template<class T> class ECDynArray {
 public:

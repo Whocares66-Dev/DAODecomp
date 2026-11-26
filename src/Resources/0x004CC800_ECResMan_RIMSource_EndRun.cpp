@@ -1,10 +1,9 @@
 // Candidate for 0x004CC800 ECResMan::RIMSource::EndRun.
 
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
+#include "ECResMan/ResMan.h"
 namespace ECResMan {
-struct ResMan {
-    bool ReleaseSource(void* p);
-};
+
 struct RIMSource : ResourceSource {
     int GetLoadPhase();
     void EndRun();

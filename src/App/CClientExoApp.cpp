@@ -17,6 +17,25 @@
 #include "CCCreature.h"
 #include "GUI/DialogBoxClosedMessage.h" // verified class header (tools/adopt.py)
 #include "LoadModuleSkipUnauthorizedMessage.h" // verified class header (tools/adopt.py)
+#include "CCArea.h"
+
+namespace GUI {
+
+class GUIFloatyLayer {
+public:
+    void Update();
+};
+}
+
+namespace FloatyLayer {
+void* Get();
+}
+
+__declspec(align(16)) struct Vec3f {
+    float x;
+    float y;
+    float z;
+};
 
 extern CClientOptions* g_ClientOptions;
 class CCParty;
@@ -158,6 +177,7 @@ public:
 }
 
 // From src/App/0x005D42C0_CClientExoApp_DestroyInstance.cpp
+
 // FUNCTION: 0x005D42C0
 void CClientExoApp::DestroyInstance()
 {
@@ -514,4 +534,43 @@ void CClientExoApp::RegisterHandler_LoadModuleSkipUnauthorizedMessage()
     }
     Messages::MessageRegistry* reg = (Messages::MessageRegistry*)this;
     reg->Register(StaticClassInfo(), &LoadModuleSkipUnauthorizedMessage::s_classInfo, h);
+}
+
+// From src/App/0x005D5460_CClientExoApp_UpdateGUI.cpp
+// FUNCTION: 0x005D5460
+void CClientExoApp::UpdateGUI(float delta, float time)
+{
+    guiSystem->Update(delta, time, 0);
+    GameModeController* gmc = gameModeController;
+    if (gmc != 0 && gmc->currentMode != 9) {
+        GUI::GUIFloatyLayer* layer = (GUI::GUIFloatyLayer*)FloatyLayer::Get();
+        layer->Update();
+    }
+}
+
+// From src/App/0x005D54B0_CClientExoApp_UpdateSound.cpp
+// FUNCTION: 0x005D54B0
+void CClientExoApp::UpdateSound(float dt)
+{
+    CCModule* module = GetModule();
+    if (module != 0) {
+        CCArea* area = module->CurrentArea();
+        if (area != 0) {
+            SoundManager* sm = (SoundManager*)SoundManager::Get();
+            char* listener = *(char**)((char*)sm + 0x90);
+            Vec3f pos;
+            if (listener != 0) {
+                pos.x = *(float*)(listener + 0x10);
+                pos.y = *(float*)(listener + 0x14);
+                pos.z = *(float*)(listener + 0x18);
+            } else {
+                pos.x = 0.0f;
+                pos.y = 0.0f;
+                pos.z = 0.0f;
+            }
+            area->UpdateTriggersAtListener(&pos);
+        }
+    }
+    GameModeController* gmc = gameModeController;
+    ((SoundManager*)SoundManager::Get())->Update(gmc->GetGameMode(), dt);
 }

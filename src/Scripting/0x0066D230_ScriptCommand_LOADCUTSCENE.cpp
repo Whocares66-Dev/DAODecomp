@@ -1,4 +1,5 @@
 #include "ScriptCommand.h"
+#include "GameModeController.h"
 // Keep the SDK declarations distinct from the compiler intrinsics.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
@@ -17,10 +18,7 @@
 template<> void* ECBase::ECDynArray<ECBase::PoolString*>::At(unsigned int n);
 template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int n);
 
-class GameModeController {
-public:
-    void SetGameMode(int mode, int flag, void* data);
-};
+
 
 #include "CVirtualMachine.h"
 

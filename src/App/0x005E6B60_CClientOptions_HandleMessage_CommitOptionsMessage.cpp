@@ -1,12 +1,14 @@
 #include "CScriptEvent.h"
 #include "ECBase/ECString.h"
+#include "AIMaster.h"
+#include "EclipseGame.h"
 
 namespace SmartData { class Attribute { public: int pad[4]; int Get(); }; }
 class CCModule { public: int unk0; SmartData::Attribute attr; };
-class AIMaster { public: int AddEventDeltaTime(int,int,int,int,int,int); };
+
 class CClientExoApp { public: int pad[0x1ac/4]; AIMaster* aiMaster; CCModule* GetModule(); };
 extern CClientExoApp* g_clientExoApp;
-class EclipseGame { public: static int Get(); };
+
 
 class CommitOptionsMessage;
 class CClientOptions { public: void SaveToDragonAgeIni(); void ApplyChangedOptions(); void SendOptionTelemetry(unsigned, const ECBase::ECString&, unsigned); void CopyToSaved(bool); bool HandleMessage_CommitOptionsMessage(CommitOptionsMessage*); };

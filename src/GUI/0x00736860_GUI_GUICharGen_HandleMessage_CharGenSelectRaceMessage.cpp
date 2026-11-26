@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "AIMaster.h"
 // Candidate for 0x00736860 GUI::GUICharGen::HandleMessage_CharGenSelectRaceMessage.
 
 
@@ -18,10 +19,7 @@ public:
     char pad1[0x50 - 0x28];
 };
 
-class AIMaster {
-public:
-    void DeliverNow(int a, int b, int c, CDataArrays* ev);
-};
+
 
 class CCModule {
 public:

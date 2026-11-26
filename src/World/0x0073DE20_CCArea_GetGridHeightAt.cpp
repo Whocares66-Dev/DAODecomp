@@ -1,17 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
-namespace Pathfinding {
-
-}
-
-
-
-class CClientExoApp {
-public:
-    char pad0[0x118];
-    Pathfinding::World* pathfindingWorld;
-};
-
+#include "CClientExoApp.h"
 extern CClientExoApp* g_clientExoApp;
 
 class CCArea {

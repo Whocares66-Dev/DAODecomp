@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "CClientExoApp.h"
 // Candidate for 0x0070C7D0 GameModeExplore::GetTargetingStartObjectId.
 
 
@@ -36,10 +37,7 @@ public:
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
 };
 
-class CClientExoApp {
-public:
-    int GetObjectById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 extern int g_selectedTarget;

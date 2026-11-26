@@ -1,3 +1,4 @@
+#include "ItemLocation.h"
 namespace Gff4 {
 class BlockRef {
 public:
@@ -34,17 +35,7 @@ public:
 };
 }
 
-class ItemLocation {
-public:
-    virtual ~ItemLocation();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void LoadItemList(void* structReader, unsigned int listId);
-    int ownerId;
-};
+
 
 class ListItemLocation : public ItemLocation {
 public:

@@ -1,5 +1,6 @@
 #include "CutscenePlayer.h"
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#include "EC/Cutscene/Actor.h"
 namespace GraphicsStructures {
 class ILight {
 public:
@@ -93,25 +94,6 @@ struct LightList {
 };
 
 namespace EC {
-namespace Cutscene {
-class Actor {
-public:
-    void SetModel(Graphics::IBaseObject* model, bool borrowed);
-    void* GetMappedCreature();
-    void* GetModelComponents();
-    void AddAnimationTree(void* animName);
-
-    char pad0[0x150];
-    CutscenePlayer* player;
-    Graphics::IBaseObject* model;
-    char pad1[0x1B9 - 0x158];
-    bool modelNotOwned;
-    char pad2[0x1C0 - 0x1BA];
-    unsigned int mappedCreatureId;
-    char pad3[0x1E0 - 0x1C4];
-    AnimBase* assembledEntity;
-};
-}
 }
 
 // FUNCTION: 0x007DE970

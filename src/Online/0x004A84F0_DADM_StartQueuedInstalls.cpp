@@ -1,10 +1,8 @@
+#include "ECResMan/ResMan.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECResMan {
-class ResMan {
-public:
-    int unk0;
-};
+
 ResMan* __cdecl Manager();
 }
 

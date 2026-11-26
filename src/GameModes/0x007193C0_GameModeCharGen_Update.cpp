@@ -1,9 +1,7 @@
 // Candidate for 0x007193C0 GameModeCharGen::Update.
 
-class AIMaster {
-public:
-    void Update(unsigned char param_1);
-};
+#include "AIMaster.h"
+
 
 namespace GUI {
 class GUICharGen {

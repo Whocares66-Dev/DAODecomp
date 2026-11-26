@@ -2,6 +2,7 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CClientExoApp.h"
 class PropObj { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(float); };
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class CreatureProperties { public:
@@ -14,7 +15,7 @@ class CreatureProperties { public:
 class CCCreatureStats { public: int pad0[0x190/4]; CreatureProperties props; };
 
 class CCCreature { public: int pad0[0x7c4/4]; SmartData::Attribute<CCCreatureStats*> attr; };
-class CClientExoApp { public: CCCreature* GetCreatureById(unsigned int); };
+
 extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x0066CE90

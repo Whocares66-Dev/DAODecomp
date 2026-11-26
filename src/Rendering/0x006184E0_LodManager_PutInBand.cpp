@@ -3,6 +3,8 @@
 
 
 #include "AnimBase.h"
+#include "CClientExoApp.h"
+#include "CCParty.h"
 
 
 class LodComponent {
@@ -133,16 +135,9 @@ public:
     float unk244;
 };
 
-class CCParty {
-public:
-    int IsInParty(unsigned int id);
-};
 
-class CClientExoApp {
-public:
-    bool IsObjectInDialogOrCutscene(unsigned int objectId);
-    CCParty* GetParty();
-};
+
+
 
 extern CClientExoApp* g_clientExoApp;
 extern float g_objectShowDistance;

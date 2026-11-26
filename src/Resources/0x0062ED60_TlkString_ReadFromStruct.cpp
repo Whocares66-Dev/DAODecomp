@@ -1,14 +1,6 @@
 #include <StdWString.h>
-class LocString {
-public:
-    LocString();
-    void SetText(const ECBase::ECString& text);
-    unsigned char resolved;
-    char pad0[3];
-    unsigned int stringId;
-    ECBase::ECString text;
-    unsigned char tlkFlag, hasText, isLiteral;
-};
+#include "LocString.h"
+
 namespace Gff4 {
 class Block {
 public:

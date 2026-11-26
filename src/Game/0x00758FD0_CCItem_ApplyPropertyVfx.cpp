@@ -3,6 +3,7 @@
 // Local declaration supplement until the shared CGameEffect declaration includes
 // the static object-ID helper (0x0079F410). SetCreator itself is unchanged.
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
 
 
 
@@ -15,10 +16,7 @@ public:
     bool InPartyByte();
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 class CCItem {

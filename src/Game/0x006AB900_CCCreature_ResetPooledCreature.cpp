@@ -1,6 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CCArea.h"
 class CCCreatureStats;
 class CCArea;
 
@@ -46,11 +47,7 @@ public:
 
 class CCObject : public CGameObject {};
 
-class CCArea {
-public:
-    void RemoveObjectFromTeam(CGameObject* object, int team);
-    void AddObjectToTeam(CGameObject* object, int team);
-};
+
 
 class CCCreature : public CCObject {
 public:

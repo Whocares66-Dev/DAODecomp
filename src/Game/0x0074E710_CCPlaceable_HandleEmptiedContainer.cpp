@@ -2,6 +2,7 @@
 // Candidate for 0x0074E710 CCPlaceable::HandleEmptiedContainer.
 
 #include "ECBase/ECString.h"
+#include "CClientExoApp.h"
 class ItemLocation {
 public:
     int GetItemCount();
@@ -14,10 +15,7 @@ public:
     void HandleEmptiedBodyBag(int param);
 };
 
-class CClientExoApp {
-public:
-    int GetCreatureById(unsigned int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 class CCObject {

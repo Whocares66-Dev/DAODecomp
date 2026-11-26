@@ -1,3 +1,4 @@
+#include "ItemLocation.h"
 extern "C" void _ReadBarrier();
 #include "CResRef.h"
 #pragma intrinsic(_ReadBarrier)
@@ -125,10 +126,7 @@ public:
     int pad60[(0xd8-0x60)/4];
 };
 
-class ItemLocation {
-public:
-    void AppendItemsTo(void* outVector);
-};
+
 class Equipment : public ItemLocation {};
 class Inventory : public ItemLocation {};
 

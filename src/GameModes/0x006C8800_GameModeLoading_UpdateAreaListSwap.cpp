@@ -1,4 +1,5 @@
 #include <Eclipse/IGraphicsInternal.h>
+#include "AIMaster.h"
 #define DAO_LIST_SWAP_TYPES
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define DAO_EXTERNAL_WSTRING_OPERATIONS
@@ -125,10 +126,7 @@ class CCModule {
 };
 #include "SaveGame.h"
 
-class AIMaster {
-    public:
-        void Update(unsigned char);
-};
+
 class CameraControllerExplore {
     public:
     virtual void vf0();

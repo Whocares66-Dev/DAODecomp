@@ -43,6 +43,7 @@ public:
     void VisitResources(void* visitor);                 // 0x00569680
     void AddTargets(const void* preset);                // 0x005701A0
     void ApplyMaterialParameters(const void* preset);   // 0x00570B30
+    bool HasNode(const std::wstring* name);             // 0x00571B30
 
     ECBase::ECString name;                              // +0x08 (AddMorphTargets assigns it with ECString::operator= 0x004C2AB0)
     StringMap<NodeInfo> nodes;                          // +0x24 (ApplyMorph's FindOrDefault on +0x24)

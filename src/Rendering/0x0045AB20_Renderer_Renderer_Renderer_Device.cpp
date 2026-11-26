@@ -1,5 +1,6 @@
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/Font.h"  // verified class header (tools/adopt.py)
+#include "Console/Console.h"
 namespace Renderer { class ShaderParameter; }
 // the element vector's count constructor and _Tidy are out of line, as the exe calls them
 template<> std::vector<Renderer::ShaderParameter>::vector(size_type);
@@ -10,13 +11,6 @@ template<> __declspec(nothrow) void std::vector<Renderer::ShaderParameter>::_Tid
 __forceinline const Renderer::ClearColor& DefaultClearColor(Renderer::ClearColor* c) {
     c->r = 0; c->g = 0; c->b = 0; c->a = 1;
     return *c;
-}
-
-namespace Console {
-class Console {
-public:
-    static void* Get();
-};
 }
 
 namespace Renderer {

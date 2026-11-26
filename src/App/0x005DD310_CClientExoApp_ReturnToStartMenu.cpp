@@ -3,19 +3,13 @@
 #include <windows.h>
 #include "GameModePregameData.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
+#include "CClientOptions.h"
 
 
 
 extern ECBase::ECString g_emptyString;
 
 #include "Stub.h"
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void DeleteAll(bool freeStorage);
-};
-}
 
 namespace ECResMan {
 class ResMan {
@@ -51,10 +45,7 @@ public:
     void RequestOfferReset();
 };
 
-class CClientOptions {
-public:
-    char pad0[0x250];
-};
+
 extern CClientOptions* g_ClientOptions;
 
 class EclipseGame {

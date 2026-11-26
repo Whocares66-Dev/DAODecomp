@@ -3,6 +3,7 @@
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
+#include "CClientExoApp.h"
 
 class CCCreatureStats {
 public:
@@ -13,10 +14,7 @@ public:
 
 
 
-class CClientExoApp {
-public:
-    int GetCreatureById(unsigned int id);
-};
+
 
 class CCCreature {
 public:

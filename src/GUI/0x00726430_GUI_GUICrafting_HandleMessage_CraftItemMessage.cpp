@@ -4,23 +4,16 @@
 #include "CountIngredientsMessage.h"  // verified class header (tools/adopt.py)
 // Both verified headers carry their own message base declarations.
 #include "CraftItemMessage.h"  // verified class header (tools/adopt.py)
-
-namespace Messages {
-
-}
-
-
+#include "CClientExoApp.h"
+#include "CCParty.h"
+#include "AIMaster.h"
 
 class Inventory {
 public:
     void CraftRecipe(int recipe);
 };
 
-class CCParty {
-public:
-    char pad0[0x20c];
-    Inventory* inventory;
-};
+
 
 
 
@@ -31,22 +24,13 @@ public:
     int GetId() { return field_0x4.Get(); }
 };
 
-class AIMaster {
-public:
-    void DeliverNow(int a, int b, int c, void* d);
-};
 
 
 
 
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    CCModule* GetModule();
-    char pad0[0x1ac];
-    AIMaster* aiMaster;
-};
+
+
 
 extern CClientExoApp* g_clientExoApp;
 

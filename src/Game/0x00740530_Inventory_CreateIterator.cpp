@@ -1,22 +1,11 @@
 #include "SmartData/Attribute.h"
 #include "ListItemIteratorImpl.h"  // verified class header (tools/adopt.py)
+#include "ItemLocation.h"
 
 template<> std::vector<void*>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 
-class ItemLocation {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual bool SameKey(const int& a, const int& b);
-    void AppendItemsTo(void* outVector);
-};
+
 
 
 

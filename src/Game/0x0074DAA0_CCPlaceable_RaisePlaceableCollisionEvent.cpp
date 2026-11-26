@@ -2,13 +2,11 @@
 // Candidate for 0x0074DAA0 CCPlaceable::RaisePlaceableCollisionEvent.
 
 #include <CCPlaceable.h>
+#include "AIMaster.h"
 
 
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
+
 
 class CreatureObj {
 public:

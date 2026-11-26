@@ -1,5 +1,6 @@
 // Candidate for 0x007183C0 GameModeGUI::SetScreen.
 
+#include "GameModeController.h"
 namespace GUI {
 class DragonAgeGUISystem {
 public:
@@ -7,10 +8,7 @@ public:
 };
 }
 
-class GameModeController {
-public:
-    int GetGameMode();
-};
+
 
 class CClientExoApp {
 public:

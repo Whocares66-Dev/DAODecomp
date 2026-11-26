@@ -2,6 +2,8 @@
 #include <xmmintrin.h>
 // RenderContext's scalar vector declaration is distinct from ArrivalPoint's SIMD vector.
 #include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "CCModule.h"
+#include "Math/Vector3.h"
 #define _interlockedbittestandset dao_windows_bittestandset
 #define _interlockedbittestandreset dao_windows_bittestandreset
 #include "CSAreaList.h"  // verified class header (tools/adopt.py)
@@ -20,10 +22,7 @@
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
 #undef wstring
 
-struct Vector3 {
-    float x, y, z;
-    static int __cdecl Equals(const Vector3* a, const Vector3* b);
-};
+
 
 __declspec(align(16)) struct Vector4 {
     float x, y, z, w;
@@ -63,12 +62,7 @@ public:
     ChunkManager* chunkManager;
 };
 
-class CCModule {
-public:
-    char pad0[0x2cc];
-    CSAreaList* areaList;
-    int GetWaypointIdByTag(void* tag);
-};
+
 
 #include "CCParty.h"
 

@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "CCCreature.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 
@@ -45,12 +46,7 @@ public:
     CreatureProperties properties;   // 0x190
 };
 
-class CCCreature {
-public:
-    char pad0[0x7C4];
-    SmartData::Attribute<CCCreatureStats*> stats;   // 0x7C4
-    int GetHealth();
-};
+
 
 // FUNCTION: 0x006AB4B0
 int CCCreature::GetHealth()

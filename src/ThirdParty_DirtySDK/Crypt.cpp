@@ -1,6 +1,7 @@
 #include <intrin.h>
 #include <string.h>
 #include <stddef.h>
+#include "DirtySDK/Crypt.h"
 
 // From src/ThirdParty_DirtySDK/0x0044F010_DirtySDK_CryptArc4Init.cpp
 namespace DirtySDK
@@ -176,4 +177,29 @@ void CryptRSAInitSignature(void* state, const void* data, size_t length)
 {
     memcpy((char*)state + 8, data, length);
 }
+}
+
+// From src/ThirdParty_DirtySDK/0x00450390_DirtySDK_CryptSha1ToBytes.cpp
+namespace DirtySDK {
+
+struct CryptSha1 {
+    unsigned int count;
+    unsigned int partial;
+    unsigned int state[5];
+};
+
+// FUNCTION: 0x00450390
+static void CryptSha1ToBytes(CryptSha1* ctx, unsigned char* out, unsigned int length) {
+    if (length > 20) {
+        length = 20;
+    }
+    for (unsigned int i = 0; i != length; ++i) {
+        out[i] = (unsigned char)(ctx->state[i >> 2] >> ((3 - (i & 3)) * 8));
+    }
+}
+
+void CryptSha1Final(CryptSha1* ctx, unsigned char* out, int length) {
+    CryptSha1ToBytes(ctx, out, (unsigned int)length);
+}
+
 }

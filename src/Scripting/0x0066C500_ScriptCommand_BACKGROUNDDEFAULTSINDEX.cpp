@@ -2,13 +2,11 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
+#include "CClientExoApp.h"
 
 
 
-class CClientExoApp {
-public:
-    void* GetCreatureById(unsigned int id);
-};
+
 
 
 

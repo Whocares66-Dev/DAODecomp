@@ -1,6 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "Stub.h"
 #include "ECBase/ECString.h"
+#include "CCCreatureStats.h"
 
 
 namespace Gff4 {
@@ -16,18 +17,7 @@ public:
 };
 }
 
-class LocString {
-public:
-    LocString();
-    void* GetText();
-    unsigned char resolved;
-    char pad0[3];
-    unsigned int stringId;
-    ECBase::ECString text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
+
 
 
 class CreatureAbilities {
@@ -36,13 +26,7 @@ public:
     ECBase::ECString GetModuleOverrideListWithCurrent();
 };
 
-class CCCreatureStats {
-public:
-    int GetClass();
-    int GetBackground();
-    char pad0[0x1b4];
-    CreatureAbilities* creatureAbilities;
-};
+
 
 
 

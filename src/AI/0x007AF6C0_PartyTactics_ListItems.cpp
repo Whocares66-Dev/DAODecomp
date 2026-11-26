@@ -1,3 +1,4 @@
+#include "ItemLocation.h"
 extern "C" void _invalid_parameter_noinfo();
 // Candidate for 0x007AF6C0 PartyTactics::ListItems.
 
@@ -59,10 +60,7 @@ public:
 
 
 
-class ItemLocation {
-public:
-    void AppendItemsTo(void* outVector);
-};
+
 
 class CCParty {
 public:

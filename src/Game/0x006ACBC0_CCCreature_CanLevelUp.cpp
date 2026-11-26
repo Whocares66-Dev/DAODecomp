@@ -1,5 +1,6 @@
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
+#include "EclipseGame.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x006ACBC0 CCCreature::CanLevelUp.
 
@@ -54,11 +55,7 @@ public:
     unsigned char HasAchievementByName(void* name);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+
 
 class CCCreature {
 public:

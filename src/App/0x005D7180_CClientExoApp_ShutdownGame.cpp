@@ -1,3 +1,5 @@
+#include "AIMaster.h"
+#include "GameModeController.h"
 #define wstring ObserverSDKWString
 #include <vector>
 #undef wstring
@@ -42,10 +44,6 @@ public:
 };
 
 
-namespace Messages {
-
-}
-
 namespace SmartData {
 class Holder {
 public:
@@ -67,19 +65,10 @@ public:
 };
 }
 
-class GameModeController {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual ~GameModeController();
-    void Shutdown();
-    void DestroyModes();
-};
+
 
 class ClientAIMaster { public: ~ClientAIMaster(); };
-class AIMaster { public: ~AIMaster(); };
+
 class GroupHostility { public: ~GroupHostility(); };
 class CVirtualMachine { public: ~CVirtualMachine(); static __forceinline void operator delete(void* p) { ::operator delete(p); } };
 #include "Stub.h"

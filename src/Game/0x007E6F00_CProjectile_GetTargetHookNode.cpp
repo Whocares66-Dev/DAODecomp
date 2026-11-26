@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 struct NodeBase {
     virtual void s00(); virtual void s01(); virtual void s02(); virtual void s03();
     virtual void s04(); virtual void s05(); virtual void s06(); virtual void s07();
@@ -35,9 +36,7 @@ struct GameObject {
     Base70 sub70;
 };
 
-struct CClientExoApp {
-    int GetObjectById(unsigned int id);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

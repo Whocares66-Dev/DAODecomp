@@ -1,4 +1,5 @@
 #include "ScriptVariableTable.h"
+#include "CResGFF.h"
 #define _interlockedbittestandset intrinsic_bittestandset
 #define _interlockedbittestandreset intrinsic_bittestandreset
 #include <intrin.h>
@@ -76,10 +77,8 @@ template<class T,class A=NoMemberLookup,class B=InternalStorage,class C=Observer
 template<class T> struct Attribute<T,NoMemberLookup,InternalStorage,ObserverNotification> { virtual ~Attribute(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C(); virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C(); virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C(); virtual void vf50(); virtual void vf54(T); int unk4[3]; Attribute(const T&) throw(); };
 template<> struct Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,ObserverNotification> { int unk0[10]; Attribute(const ECBase::ECString&); ~Attribute(); };
 }
-class CResGFF { public: CResGFF(); CResGFF(const CResGFF&); virtual ~CResGFF(); int unk4[0x2c]; };
+
 class CResARE : public CResGFF { public: CResARE(const void*); virtual ~CResARE(); };
-namespace Messages {
-}
 namespace ECBase { template<class K> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace AreaSupport {
 class IAttribute : public SmartData::IAttribute {
@@ -110,7 +109,7 @@ template<class T> class StringMap { public: StringMap(T); ~StringMap(); int unk0
 
 struct unk_20byte { int unk0[5]; }; struct unk_8byte { int unk0[2]; };
 
-class LocString { public: LocString(); unsigned char unk0; int unk4; ECBase::ECString text; unsigned char unk24, unk25, unk26; };
+
 #pragma pack(push,4)
 template<class K,class V> class Map : public AreaContainers::_Tree<K> { public: int unkC, unk10; Map() : unk10(0) {} };
 template<> class Map<unsigned __int64,std::vector<unsigned int> > { public: int unk0[9]; Map(std::vector<unsigned int>); ~Map(); };

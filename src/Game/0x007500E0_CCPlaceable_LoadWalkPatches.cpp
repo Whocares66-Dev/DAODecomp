@@ -1,5 +1,6 @@
 // The headers still contain private, incompatible dependency sketches. Keep
 // those sketches distinct from the verified declarations used below.
+#include "CResGFF.h"
 #define _interlockedbittestandset intrin_bittestandset
 #define _interlockedbittestandreset intrin_bittestandreset
 #include <intrin.h>
@@ -21,7 +22,7 @@ __forceinline bool GetString(C2DASource* table, unsigned short row, ECBase::ECSt
 
 extern unsigned int DAT_00AF046C;
 extern CRules* g_rules;
-class CResGFF { public: unsigned int ReadFieldDWORD(void*, const char*, int*, unsigned int); };
+
 template<class T> class FixedArray {
 public:
     T* data; unsigned int count;

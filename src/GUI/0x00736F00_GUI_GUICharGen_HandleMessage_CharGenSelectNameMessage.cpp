@@ -1,6 +1,7 @@
 #include "CScriptEvent.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
+#include "AIMaster.h"
 
 
 namespace ECBase { class ECString; }
@@ -41,10 +42,7 @@ public:
 
 
 
-class AIMaster {
-public:
-    void DeliverNow(int a, int b, int c, CDataArrays* ev);
-};
+
 
 class CClientExoApp {
 public:

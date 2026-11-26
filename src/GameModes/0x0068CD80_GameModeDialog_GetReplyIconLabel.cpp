@@ -2,6 +2,7 @@
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
+#include "LocString.h"
 
 
 
@@ -13,18 +14,7 @@
 extern CRules* g_rules;
 extern wchar_t DAT_00AEC7B4[];
 
-class LocString {
-public:
-    unsigned char resolved;
-    char pad0[3];
-    unsigned int stringId;
-    ECBase::ECString text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-    LocString(unsigned int stringId);
-    void* GetText();
-};
+
 
 ECBase::ECString FUN_004C35F0(const wchar_t* a, const ECBase::ECString& b);
 

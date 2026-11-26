@@ -1,10 +1,7 @@
 // Candidate for 0x00753710 CCItem::ReadEntryFields. Check: python tools/daocheck.py <this file>
 
-class CResGFF {
-public:
-    unsigned char ReadFieldBYTE(unsigned int* structHandle, char* label, int* success, unsigned char defaultValue);
-    int ReadFieldINT(unsigned int* structHandle, char* label, int* success, int defaultValue);
-};
+#include "CResGFF.h"
+
 
 class SmartIntAttribute {
 public:

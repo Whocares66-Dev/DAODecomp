@@ -1,4 +1,6 @@
 #include "SmartData/Attribute.h"
+#include "CClientExoApp.h"
+#include "CCCreatureStats.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include "GUI/ForceInventoryRefreshMessage.h"  // verified class header (tools/adopt.py)
@@ -18,10 +20,7 @@ public:
 
 
 
-class CCCreatureStats {
-public:
-    unsigned char HasAbilitySource(int ability, void* a2, int a3);
-};
+
 
 class CCCreature {
 public:
@@ -32,22 +31,12 @@ public:
     void AddAbility(int abilityId, CCItem* sourceObject);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    void* guiSystem;
-    __forceinline void* GetGUISystem() { return guiSystem; }
-    CCCreature* GetCreatureById(unsigned int id);
-};
+
 extern CClientExoApp* g_clientExoApp;
 
 namespace Messages {
 
 void Send(void* msg, void* gui);
-}
-
-namespace GUI {
-
 }
 
 class CCItem {

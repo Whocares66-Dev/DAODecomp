@@ -1,5 +1,6 @@
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"
+#include "AnimBase.h"
 // Integer storage preserves the original stack frame while constructing a real ECString.
 class ClipString {
  int storage[7];
@@ -10,10 +11,7 @@ public:
 };
 namespace Animation { class ModelAnimationTree { public: int FindEntryIndex(const void*); }; }
 class LookAt { public: void ResetToNeutral(); void ClearEyeOffsetRotation(); };
-class AnimBase { public:
- virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void SetWeight(void*,float,float,void*);
- void SetRootWeightById(int,float,float);
-};
+
 class CutscenePlayer { public: char pad[0x140]; ECBase::ECString blendtree; std::wstring blendtreeName; };
 namespace EC { namespace Cutscene { class Actor { public:
  void UpdatePose(float); void RemoveAnimationsNotCovering(float); void RemoveAnimation(std::wstring*,ECBase::ECString*); void PlayOrUpdateAnimation(bool*,void*,void*,float,float); void ResetModel(); AnimBase* GetEntity(); LookAt* GetLookAt(); void* FindConversationParticipant();

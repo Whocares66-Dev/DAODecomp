@@ -99,7 +99,7 @@ public:
     virtual void GetSnapToPointPosition(float* out, unsigned int index);   // slot 72, 0x00547E10
     virtual void GetSnapToPointRotation(float* out, unsigned int index);    // slot 73, 0x00547EF0
     virtual unsigned int GetUsePointCount();                                // slot 74, 0x0054BBC0
-    virtual void GetUsePointNode();                                        // slot 75, 0x00547FA0 (signature not settled)
+    virtual GraphicsStructures::ObjectNode* GetUsePointNode(unsigned int index); // slot 75, 0x00547FA0
     virtual void SetTransformsDirty(bool dirty);                            // slot 76, 0x0054F8A0
     virtual void SetClothSimulationEnabled(bool enabled);                   // slot 77, 0x00543E10
     virtual void SetUserParametersOnNodes(void* parameters);                // slot 78, 0x005462F0
@@ -112,7 +112,7 @@ public:
     virtual void PresimulateEmitters();                                     // slot 85, 0x00548320
     virtual void ReloadEmitterParameters();                                 // slot 86, 0x005483B0
     virtual void ResetRemoteMaterial();                                    // slot 87, 0x00543EB0
-    virtual void SetVfxMeshColorOnNodes();                                 // slot 88, 0x005465F0 (signature not settled)
+    virtual void SetVfxMeshColorOnNodes(void* color);                       // slot 88, 0x005465F0
     virtual void CollectResourceFootprint(void* visitor);                   // slot 89, 0x00543E30
     virtual unsigned int GetRenderableNodeCount();                          // slot 90, 0x0054F940
     virtual int SumNodeBatchPrimitiveCounts();                              // slot 91, 0x00546210
