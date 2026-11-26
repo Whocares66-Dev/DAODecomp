@@ -16,7 +16,7 @@ namespace std {
 }
 namespace Renderer {
 
-class ExclusionDirective { public: virtual void f00(int); virtual void f04(); virtual bool unk8(); virtual void f0C(ExclusionDirective*); virtual int GetId(); };
+class ExclusionDirective { public: virtual void f00(int); virtual bool f04(void*); virtual bool unk8(); virtual void f0C(ExclusionDirective*); virtual int GetId(); };
 class SubmissionGroup : public ECBase::ECDynArray<void*> {
 public:
     SubmissionGroup(); ~SubmissionGroup();
