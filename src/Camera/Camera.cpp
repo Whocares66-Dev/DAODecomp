@@ -1,19 +1,14 @@
-// Candidate for 0x0076F720 Camera::GetCurrentAreaChunkManager.
-
+#include <Camera.h>
 #include "CCModule.h"
-#include "Camera.h"
+#include "CClientExoApp.h"
+
 class CArea {
 public:
     char pad0[0x658];
     void* chunkManager;
 };
 
-
-#include "CClientExoApp.h"
-
-
-
-
+// From src/Camera/0x0076F720_Camera_GetCurrentAreaChunkManager.cpp
 // FUNCTION: 0x0076F720
 void* Camera::GetCurrentAreaChunkManager()
 {

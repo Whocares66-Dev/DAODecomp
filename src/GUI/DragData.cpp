@@ -1,5 +1,6 @@
-#include "GUI/DragData.h"
+#include <GUI/DragData.h>
 
+// From src/GUI/0x0060DD80_GUI_DragData_DragData.cpp
 // FUNCTION: 0x0060DD80
 GUI::DragData::DragData()
  : a058(ECBase::ECString()),
@@ -37,4 +38,11 @@ GUI::DragData::DragData()
     AddNamedMember(L"OwnedByInventory", &a1F8);
     AddNamedMember(L"OwnedByQuickbar", &a208);
     AddNamedMember(L"Indestructible", &a218);
+}
+
+// From src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp
+// FUNCTION: 0x0060E6C0 GUI::DragData::~DragData
+void EmitDragDataDestructor(GUI::DragData* object)
+{
+    object->GUI::DragData::~DragData();
 }

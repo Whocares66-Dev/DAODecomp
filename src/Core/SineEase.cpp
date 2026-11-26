@@ -1,7 +1,8 @@
+#include <Math/SineEase.h>
 #include <xmmintrin.h>
 #include <math.h>
-#include "Math/SineEase.h"
 
+// From src/Core/0x0076EE60_Math_SineEaseVector.cpp
 // FUNCTION: 0x0076EE60
 void* Math::SineEase::EaseVector(void* out, void* from, void* to, float t)
 {

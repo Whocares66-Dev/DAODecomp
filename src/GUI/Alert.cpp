@@ -1,5 +1,15 @@
-#include "Alert.h"
+#include <Alert.h>
 
+// From src/GUI/0x00627D50_Alert_SetQuest.cpp
+// FUNCTION: 0x00627D50
+void Alert::SetQuest(const ECBase::ECString& questResRef, const ECBase::ECString& questName, bool questCompleted)
+{
+    this->questResRef.Set(questResRef);
+    this->questName.Set(questName);
+    this->questCompleted.Set(questCompleted);
+}
+
+// From src/GUI/0x00627DD0_Alert_Alert.cpp
 // FUNCTION: 0x00627DD0
 Alert::Alert()
     : type(0u), objectId((unsigned)-1), portrait(ECBase::ECString()), questResRef(ECBase::ECString()),
@@ -17,4 +27,11 @@ Alert::Alert()
     AddNamedMember(L"New", &isNew);
     AddNamedMember(L"IntegerArg", &integerArg);
     AddNamedMember(L"WasUber", &wasUber);
+}
+
+// From src/GUI/0x00628400_Alert_Alert.cpp
+// FUNCTION: 0x00628400 Alert::~Alert
+void EmitAlertDestructor(Alert* object)
+{
+    object->Alert::~Alert();
 }

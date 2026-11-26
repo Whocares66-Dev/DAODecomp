@@ -1,7 +1,8 @@
-#include "GraphicsStructures/EmitterParameters.h"
+#include <GraphicsStructures/EmitterParameters.h>
 
 void* __cdecl memset(void* dst, int value, unsigned int count);
 
+// From src/Rendering/0x0053E280_GraphicsStructures_EmitterParameters_EmitterParameters.cpp
 // FUNCTION: 0x0053E280
 GraphicsStructures::EmitterParameters::EmitterParameters()
 {

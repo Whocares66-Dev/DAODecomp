@@ -132,14 +132,10 @@ ECString operator+(const wchar_t* text, const ECString& s);                     
 namespace std {
 // Out-of-line PoolString 2-arg find_*_of COMDATs in DAOrigins.exe (IDs 4510..4513):
 // 0x004C1090 find_first_of, 0x004C10C0 find_first_not_of, 0x004C10F0 find_last_of, 0x004C1120 find_last_not_of.
-template<> basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type
-    basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_first_of(const wchar_t*, size_type) const;
-template<> basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type
-    basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_first_not_of(const wchar_t*, size_type) const;
-template<> basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type
-    basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_last_of(const wchar_t*, size_type) const;
-template<> basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type
-    basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_last_not_of(const wchar_t*, size_type) const;
+template<> basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_first_of(const wchar_t*, size_type) const;
+template<> basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_first_not_of(const wchar_t*, size_type) const;
+template<> basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_last_of(const wchar_t*, size_type) const;
+template<> basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::find_last_not_of(const wchar_t*, size_type) const;
 }
 
 

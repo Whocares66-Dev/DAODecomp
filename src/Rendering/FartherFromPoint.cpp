@@ -1,11 +1,10 @@
-#include "SpeedTree/FartherFromPoint.h"
+#include <SpeedTree/FartherFromPoint.h>
 #include <xmmintrin.h>
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 
-
-
 using namespace SpeedTree;
 
+// From src/Rendering/0x0052D530_SpeedTree_FartherFromPoint_operator.cpp
 // FUNCTION: 0x0052D530
 int FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance* a, const GraphicsStructures::SpeedTreeInstance* b)
 {
@@ -28,4 +27,3 @@ int FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance* a,
 	}
 	return 0;
 }
-
