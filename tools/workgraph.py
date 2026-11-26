@@ -35,9 +35,12 @@ _STD_BLOCK = re.compile(r'namespace\s+std\s*\{([^{}]*)\}')
 
 def _strip_decl_only_std(text):
     def keep(m):
-        body = [l.split('//')[0].strip() for l in m.group(1).splitlines()]
-        body = [l for l in body if l]
-        if body and all(l.startswith('template<>') and l.endswith(';') for l in body):
+        lines = [l.split('//')[0].strip() for l in m.group(1).splitlines()]
+        joined = ' '.join(l for l in lines if l)
+        if not joined or not joined.endswith(';'):
+            return m.group(0)
+        stmts = [s.strip() for s in joined[:-1].split(';')]
+        if stmts and all(re.match(r'^template\s*<\s*>', s) for s in stmts):
             return ''
         return m.group(0)
     return _STD_BLOCK.sub(keep, text)
