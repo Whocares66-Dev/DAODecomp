@@ -1,4 +1,4 @@
-#include "../../include/GColor.h"
+#include "GColor.h"
 #include <math.h>
 
 int __cdecl FUN_0090B0D0(char* dst, unsigned int size, const char* format, ...);

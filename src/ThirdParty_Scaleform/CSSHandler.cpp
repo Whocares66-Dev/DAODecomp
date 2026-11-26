@@ -1,4 +1,4 @@
-#include "../../include/CSSHandler.h"
+#include "CSSHandler.h"
 
 void __cdecl operator delete(void*);
 

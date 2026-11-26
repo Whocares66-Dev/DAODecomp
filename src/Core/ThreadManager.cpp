@@ -1,4 +1,4 @@
-#include "../../include/Multithreading/ThreadManager.h"
+#include "Multithreading/ThreadManager.h"
 #include "Multithreading/Task.h"
 #include "Eclipse/DAThreadManager.h"
 #include "Multithreading/Thread.h"

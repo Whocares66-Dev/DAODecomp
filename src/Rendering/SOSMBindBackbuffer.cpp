@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SOSMBindBackbuffer.h"
+#include "Renderer/SOSMBindBackbuffer.h"
 
 __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* arg)
 {

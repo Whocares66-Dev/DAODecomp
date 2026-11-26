@@ -1,4 +1,4 @@
-#include "../../include/GFxTask.h"
+#include "GFxTask.h"
 
 // From src/ThirdParty_Scaleform/0x0094DFB0_FUN_0094DFB0.cpp
 // FUNCTION: 0x0094DFB0

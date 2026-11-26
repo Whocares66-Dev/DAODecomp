@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ICameraInternal.h"
+#include "Renderer/ICameraInternal.h"
 
 // These published headers carry private support declarations that overlap
 // with the camera header. Keep those unused declarations local to each header.

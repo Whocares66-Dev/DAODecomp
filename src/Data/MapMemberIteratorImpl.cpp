@@ -1,4 +1,4 @@
-#include "../../include/SmartData/MapMemberIteratorImpl.h"
+#include "SmartData/MapMemberIteratorImpl.h"
 
 // FUNCTION: 0x004067F0
 template<class T>

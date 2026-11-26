@@ -1,4 +1,4 @@
-#include "../../include/MovementParameters.h"
+#include "MovementParameters.h"
 
 namespace ECMemory {
 }

@@ -1,4 +1,4 @@
-#include "../../include/ErrorQueue.h"
+#include "ErrorQueue.h"
 
 struct Logger {
     virtual void vf00();

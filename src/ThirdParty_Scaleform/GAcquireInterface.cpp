@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include "../../include/GAcquireInterface.h"
+#include "GAcquireInterface.h"
 struct Element;
 struct Object;
 struct Storage { Element** items; Element* local[32]; void* FUN_00416E40(Element**, unsigned); ~Storage() { if (items != local) GMemory::Free(items); } };

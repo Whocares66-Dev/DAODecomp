@@ -1,4 +1,4 @@
-#include "../../include/VisualEffectCache.h"
+#include "VisualEffectCache.h"
 
 
 // From src/Rendering/0x007EAE20_VisualEffectCache_CreateEntry.cpp

@@ -1,7 +1,7 @@
 #include "CClientExoApp.h"
 #include "CCParty.h"
 #include "SmartData/Attribute.h"
-#include "../../include/EC/Cutscene/Actor/ActionAutoAdjustHeight.h"
+#include "EC/Cutscene/Actor/ActionAutoAdjustHeight.h"
 
 class CCParty;
 

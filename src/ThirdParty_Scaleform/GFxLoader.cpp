@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <new>
-#include "../../include/GFxLoader.h"
+#include "GFxLoader.h"
 #include "gfx/GFxLoaderImpl.h"
 
 // From src/ThirdParty_Scaleform/0x0090C400_GFxLoader_GFxLoader.cpp

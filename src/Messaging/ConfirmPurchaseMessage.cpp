@@ -1,4 +1,4 @@
-#include "../../include/ConfirmPurchaseMessage.h"
+#include "ConfirmPurchaseMessage.h"
 #include "ECBase/ECString.h"
 
 

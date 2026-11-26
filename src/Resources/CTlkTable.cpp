@@ -1,4 +1,4 @@
-#include "../../include/CTlkTable.h"
+#include "CTlkTable.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"

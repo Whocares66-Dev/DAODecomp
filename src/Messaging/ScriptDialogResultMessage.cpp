@@ -1,4 +1,4 @@
-#include "../../include/ScriptDialogResultMessage.h"
+#include "ScriptDialogResultMessage.h"
 #include "ECBase/ECString.h"
 
 class Archive {

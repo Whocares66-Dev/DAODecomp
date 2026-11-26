@@ -1,4 +1,4 @@
-#include "../../include/ECMemory/PoolScope.h"
+#include "ECMemory/PoolScope.h"
 
 namespace ECMemory {
 void PopPoolId(unsigned int id);

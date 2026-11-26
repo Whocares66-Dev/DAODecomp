@@ -1,4 +1,4 @@
-#include "../../include/AddInDetailsMessage.h"
+#include "AddInDetailsMessage.h"
 #include "ECBase/ECString.h"
 
 // From src/Messaging/0x007228A0_AddInDetailsMessage_AddInDetailsMessage.cpp

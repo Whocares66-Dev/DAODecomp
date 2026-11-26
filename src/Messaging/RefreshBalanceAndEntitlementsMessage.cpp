@@ -1,4 +1,4 @@
-#include "../../include/RefreshBalanceAndEntitlementsMessage.h"
+#include "RefreshBalanceAndEntitlementsMessage.h"
 #include "ECBase/ECString.h"
 
 

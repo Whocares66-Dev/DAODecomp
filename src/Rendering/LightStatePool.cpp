@@ -1,4 +1,4 @@
-#include "../../include/Renderer/LightStatePool.h"
+#include "Renderer/LightStatePool.h"
 
 #include <stddef.h>
 namespace {

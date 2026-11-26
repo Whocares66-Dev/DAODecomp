@@ -1,6 +1,6 @@
 // The filter declares the VC8 string specialization used by the resource's name member.
 #include "Renderer/FrameBufferFilter.h"
-#include "../../include/Renderer/FBIAssignFloat32FromResource.h"
+#include "Renderer/FBIAssignFloat32FromResource.h"
 
 
 // From src/Rendering/0x0045F3A0_Renderer_FBIAssignFloat32FromResource_FBIAssignFloat32FromResource.cpp

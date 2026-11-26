@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialLogicBlock.h"
 
 

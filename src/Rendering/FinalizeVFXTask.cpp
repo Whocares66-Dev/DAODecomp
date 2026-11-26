@@ -1,4 +1,4 @@
-#include "../../include/FinalizeVFXTask.h"
+#include "FinalizeVFXTask.h"
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
 

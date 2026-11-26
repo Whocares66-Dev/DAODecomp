@@ -1,5 +1,5 @@
-#include "../../include/ScriptVariableKey.h"
-#include "../../include/ScriptVariableNames.h"
+#include "ScriptVariableKey.h"
+#include "ScriptVariableNames.h"
 
 extern ECBase::ECString g_emptyString;
 #include "Stub.h"

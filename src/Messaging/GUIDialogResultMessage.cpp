@@ -1,4 +1,4 @@
-#include "../../include/GUIDialogResultMessage.h"
+#include "GUIDialogResultMessage.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 

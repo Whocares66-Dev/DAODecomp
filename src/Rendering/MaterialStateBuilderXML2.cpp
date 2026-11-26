@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MaterialStateBuilderXML2.h"
+#include "Graphics/MaterialStateBuilderXML2.h"
 #include "Stub.h"
 
 // ReadAttributes and EndElement call out-of-line PoolString::basic_string(const wchar_t*) (0x004C2630).

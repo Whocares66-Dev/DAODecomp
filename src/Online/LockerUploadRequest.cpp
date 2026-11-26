@@ -1,5 +1,5 @@
 void __cdecl operator delete(void*) throw();
-#include "../../include/LockerUploadRequest.h"
+#include "LockerUploadRequest.h"
 
 #include <stddef.h>
 namespace {

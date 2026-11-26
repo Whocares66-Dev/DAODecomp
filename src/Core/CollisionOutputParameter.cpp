@@ -1,4 +1,4 @@
-#include "../../include/Math/CollisionOutputParameter.h"
+#include "Math/CollisionOutputParameter.h"
 
 // From src/Core/0x00538140_Math_CollisionOutputParameter_operator.cpp
 // FUNCTION: 0x00538140

@@ -1,4 +1,4 @@
-#include "../../include/RoomLoadingTask.h"
+#include "RoomLoadingTask.h"
 
 class CRoom {
 public:

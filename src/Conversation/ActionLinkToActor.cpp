@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionLinkToActor.h"
+#include "EC/Cutscene/Actor/ActionLinkToActor.h"
 
 namespace std {
 template<> void list<void*>::push_back(void* const&);

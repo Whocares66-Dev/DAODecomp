@@ -1,4 +1,4 @@
-#include "../../include/Math/Matrix4x4fArray.h"
+#include "Math/Matrix4x4fArray.h"
 
 namespace Stub {
 void NoOp(void* self);

@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ConstructCrustObjectTask.h"
+#include "GraphicsStructures/ConstructCrustObjectTask.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
 

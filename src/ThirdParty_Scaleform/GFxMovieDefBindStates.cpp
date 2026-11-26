@@ -1,4 +1,4 @@
-#include "../../include/GFxMovieDefBindStates.h"
+#include "GFxMovieDefBindStates.h"
 
 extern int DAT_00B49208[];
 

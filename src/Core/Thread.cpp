@@ -1,6 +1,6 @@
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/Task.h"
-#include "../../include/Multithreading/Thread.h"
+#include "Multithreading/Thread.h"
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);

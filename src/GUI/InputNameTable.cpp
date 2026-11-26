@@ -1,4 +1,4 @@
-#include "../../include/Input/InputNameTable.h"
+#include "Input/InputNameTable.h"
 // FUNCTION: 0x005206A0
 int Input::InputNameTable::GetId(const ECBase::ECString& name)
 {

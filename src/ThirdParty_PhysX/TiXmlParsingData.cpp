@@ -1,4 +1,4 @@
-#include "../../include/NXU/TiXmlParsingData.h"
+#include "NXU/TiXmlParsingData.h"
 
 extern const int DAT_00B39A68[];
 

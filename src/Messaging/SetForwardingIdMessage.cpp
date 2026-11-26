@@ -1,4 +1,4 @@
-#include "../../include/SetForwardingIdMessage.h"
+#include "SetForwardingIdMessage.h"
 #include "ECBase/ECString.h"
 
 // From src/Messaging/0x00619270_SetForwardingIdMessage_SetForwardingIdMessage.cpp

@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/VertexElement.h"
+#include "GraphicsStructures/VertexElement.h"
 
 // From src/Rendering/0x0053AF00_GraphicsStructures_VertexElement_VertexElement.cpp
 // FUNCTION: 0x0053AF00

@@ -1,4 +1,4 @@
-#include "../../include/Pathfinding/World.h"
+#include "Pathfinding/World.h"
 
 template<class T> struct AllocationGuard {
     T* ptr;

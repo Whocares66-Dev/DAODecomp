@@ -1,4 +1,4 @@
-#include "../../include/PopupData.h"
+#include "PopupData.h"
 
 // FUNCTION: 0x004745A0
 PopupData::PopupData()

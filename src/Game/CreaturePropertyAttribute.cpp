@@ -1,5 +1,5 @@
 #include "Gff4/BlockRef.h"
-#include "../../include/CreaturePropertyAttribute.h"
+#include "CreaturePropertyAttribute.h"
 
 bool CreaturePropertySimple::IsModified()
 {

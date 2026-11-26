@@ -1,4 +1,4 @@
-#include "../../include/ItemFilterPlot.h"
+#include "ItemFilterPlot.h"
 
 // From src/GUI/0x0080E100_ItemFilterPlot_Accept.cpp
 // FUNCTION: 0x0080E100

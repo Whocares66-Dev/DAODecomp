@@ -1,4 +1,4 @@
-#include "../../include/ScriptVariableNames/Entry.h"
+#include "ScriptVariableNames/Entry.h"
 
 // From src/Core/0x004E7740_ScriptVariableNames_Entry_NameEquals_wcharptr.cpp
 // FUNCTION: 0x004E7740

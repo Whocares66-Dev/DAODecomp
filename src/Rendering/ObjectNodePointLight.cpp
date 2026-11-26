@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ObjectNodePointLight.h"
+#include "GraphicsStructures/ObjectNodePointLight.h"
 
 namespace GraphicsStructures { struct Quad { unsigned int c[4]; }; }
 

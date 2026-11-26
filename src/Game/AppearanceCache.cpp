@@ -1,4 +1,4 @@
-#include "../../include/AppearanceCache.h"
+#include "AppearanceCache.h"
 
 
 // From src/Game/0x0074A320_AppearanceCache_CreateEntry.cpp

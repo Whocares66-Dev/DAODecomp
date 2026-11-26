@@ -1,5 +1,5 @@
 #include "gfx/GRefCount.h"
-#include "../../include/GASDoInitAction.h"
+#include "GASDoInitAction.h"
 
 
 struct GStream { char pad[0x15]; char unk15; char pad16[0x12]; int pos, end, unk30; unsigned char* data; void FUN_00915C40(int); };

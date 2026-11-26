@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/Action.h"
+#include "EC/Cutscene/Actor/Action.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
 

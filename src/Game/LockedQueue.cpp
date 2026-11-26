@@ -1,4 +1,4 @@
-#include "../../include/CCCreature/LockedQueue.h"
+#include "CCCreature/LockedQueue.h"
 
 // From src/Game/0x006B9CB0_CCCreature_LockedQueue_LockedQueue.cpp
 // FUNCTION: 0x006B9CB0

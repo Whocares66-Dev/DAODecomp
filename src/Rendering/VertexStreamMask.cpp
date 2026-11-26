@@ -1,4 +1,4 @@
-#include "../../include/Graphics/VertexStreamMask.h"
+#include "Graphics/VertexStreamMask.h"
 
 // From src/Rendering/0x00867ED0_Graphics_VertexStreamMask_Merge.cpp
 // FUNCTION: 0x00867ED0

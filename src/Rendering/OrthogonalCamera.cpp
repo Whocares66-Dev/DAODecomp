@@ -1,4 +1,4 @@
-#include "../../include/Renderer/OrthogonalCamera.h"
+#include "Renderer/OrthogonalCamera.h"
 
 // From src/Rendering/0x00A25240_Renderer_OrthogonalCamera_OrthogonalCamera.cpp
 // FUNCTION: 0x00A25240

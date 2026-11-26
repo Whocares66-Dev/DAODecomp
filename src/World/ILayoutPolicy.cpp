@@ -1,7 +1,7 @@
-#include "../../include/ILayoutPolicy.h"
-#include "../../include/CFixedPolicy.h"
-#include "../../include/CCameraFixedPolicy.h"
-#include "../../include/EC/IndoorStreamPolicy.h"
+#include "ILayoutPolicy.h"
+#include "CFixedPolicy.h"
+#include "CCameraFixedPolicy.h"
+#include "EC/IndoorStreamPolicy.h"
 
 static __forceinline CFixedPolicy* CreateFixedPolicy(int value)
 {

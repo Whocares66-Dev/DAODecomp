@@ -1,4 +1,4 @@
-#include "../../include/CInstancePhysicsNode.h"
+#include "CInstancePhysicsNode.h"
 // From src/Physics/0x0052D5E0_CInstancePhysicsNode_CInstancePhysicsNode.cpp
 // FUNCTION: 0x0052D5E0
 CInstancePhysicsNode::CInstancePhysicsNode(CInstance* owner, const Math::Vector3f& p, const void* q)

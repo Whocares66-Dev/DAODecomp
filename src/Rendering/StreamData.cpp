@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/StreamData.h"
+#include "GraphicsStructures/StreamData.h"
 
 // From src/Rendering/0x00599E90_GraphicsStructures_StreamData_StreamData.cpp
 // FUNCTION: 0x00599E90

@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ExportValue.h"
+#include "GraphicsStructures/ExportValue.h"
 
 class Stub {
 public:

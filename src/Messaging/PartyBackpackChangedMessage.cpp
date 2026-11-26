@@ -1,4 +1,4 @@
-#include "../../include/PartyBackpackChangedMessage.h"
+#include "PartyBackpackChangedMessage.h"
 #include "ECBase/ECString.h"
 
 

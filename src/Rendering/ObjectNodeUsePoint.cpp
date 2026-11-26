@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ObjectNodeUsePoint.h"
+#include "GraphicsStructures/ObjectNodeUsePoint.h"
 
 // From src/Rendering/0x005B05D0_GraphicsStructures_ObjectNodeUsePoint_ObjectNodeUsePoint.cpp
 // FUNCTION: 0x005B05D0

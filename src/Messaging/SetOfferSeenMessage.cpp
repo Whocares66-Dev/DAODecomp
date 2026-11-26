@@ -1,4 +1,4 @@
-#include "../../include/SetOfferSeenMessage.h"
+#include "SetOfferSeenMessage.h"
 #include "ECBase/ECString.h"
 
 

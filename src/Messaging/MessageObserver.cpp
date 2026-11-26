@@ -1,4 +1,4 @@
-#include "../../include/Messages/MessageObserver.h"
+#include "Messages/MessageObserver.h"
 
 extern unsigned int DAT_00C1D1B4;
 

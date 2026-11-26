@@ -1,4 +1,4 @@
-#include "../../include/OpenTechnicalHelpMessage.h"
+#include "OpenTechnicalHelpMessage.h"
 #include "ECBase/ECString.h"
 
 

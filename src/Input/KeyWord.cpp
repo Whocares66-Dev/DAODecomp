@@ -1,4 +1,4 @@
-#include "../../include/InputMapper/KeyWord.h"
+#include "InputMapper/KeyWord.h"
 #include "InputWord.h"  // verified class header (tools/adopt.py)
 
 

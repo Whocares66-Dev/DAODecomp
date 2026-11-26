@@ -1,4 +1,4 @@
-#include "../../include/Renderer/IUmbraRenderer.h"
+#include "Renderer/IUmbraRenderer.h"
 
 // From src/World/0x00877270_Renderer_IUmbraRenderer_IUmbraRenderer.cpp
 // FUNCTION: 0x00877270

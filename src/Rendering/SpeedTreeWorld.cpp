@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/SpeedTreeWorld.h"
+#include "GraphicsStructures/SpeedTreeWorld.h"
 // out of line, as the exe calls it (the 4-byte element fold, 0x004E6930 for <unsigned int>)
 namespace std { template<> void vector<GraphicsStructures::SpeedTreeWorld::WindProxy*>::push_back(GraphicsStructures::SpeedTreeWorld::WindProxy* const& value); }
 

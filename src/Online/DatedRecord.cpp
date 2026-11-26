@@ -1,4 +1,4 @@
-#include "../../include/Online/DatedRecord.h"
+#include "Online/DatedRecord.h"
 
 // From src/Online/0x00485DE0_Online_DatedRecord_operator.cpp
 // FUNCTION: 0x00485DE0

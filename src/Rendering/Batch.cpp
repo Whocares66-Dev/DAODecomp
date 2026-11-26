@@ -1,4 +1,4 @@
-#include "../../include/Graphics/Batch.h"
+#include "Graphics/Batch.h"
 
 
 // From src/Rendering/0x00870890_Graphics_Batch_Batch.cpp

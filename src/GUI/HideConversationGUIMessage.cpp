@@ -1,4 +1,4 @@
-#include "../../include/GUI/HideConversationGUIMessage.h"
+#include "GUI/HideConversationGUIMessage.h"
 #include "ECBase/ECString.h"
 
 

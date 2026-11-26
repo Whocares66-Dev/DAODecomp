@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionHeadtracking.h"
+#include "EC/Cutscene/Actor/ActionHeadtracking.h"
 #include "Gff4/StructReader.h"
 
 

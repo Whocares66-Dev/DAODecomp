@@ -1,4 +1,4 @@
-#include "../../include/Physics/PointInPlaneJoint.h"
+#include "Physics/PointInPlaneJoint.h"
 
 void __cdecl operator delete(void*);
 

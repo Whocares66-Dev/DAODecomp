@@ -1,5 +1,6 @@
 #pragma once
 
+class WideStringStream;
 namespace ECBase { class ECString; }
 
 namespace Console {
@@ -10,7 +11,7 @@ public:
     virtual bool UnbindKey(unsigned short key) = 0;
     virtual void* OnCharacter(unsigned short ch) = 0;
     virtual const ECBase::ECString& ExecuteCommand(const ECBase::ECString& line, bool quiet) = 0;
-    virtual void ExecuteStream() = 0;
+    virtual const ECBase::ECString& ExecuteStream(WideStringStream* stream, bool quiet) = 0;
     virtual void NavigateHistory() = 0;
     virtual void* GetMatchingNames(void* prefix) = 0;
     virtual int GetLineHeight() = 0;

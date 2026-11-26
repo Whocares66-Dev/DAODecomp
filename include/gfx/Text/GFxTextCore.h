@@ -1,7 +1,7 @@
 #ifndef INC_TEXT_GFXTEXTCORE_H
 #define INC_TEXT_GFXTEXTCORE_H
 
-#define GFC_NO_CSS_SUPPORT
+// #define GFC_NO_CSS_SUPPORT
 
 #include "../GUTF8Util.h"
 #include "../GTLTypes.h"
@@ -330,7 +330,7 @@ class GFxTextParagraphFormat : public GRefCountBase<GFxTextParagraphFormat>
     UInt16 PresentMask;
     public:
     GFxTextParagraphFormat():pTabStops(NULL), BlockIndent(0), Indent(0), Leading(0),
-    LeftMargin(0), RightMargin(0), Align(Align_Left), Bullet(0), PresentMask(0)
+    LeftMargin(0), RightMargin(0), Align(Align_Left), Display(Display_Inline), Bullet(0), PresentMask(0)
     {}
 
     GFxTextParagraphFormat(const GFxTextParagraphFormat& srcArg) : pTabStops(NULL),

@@ -1,4 +1,4 @@
-#include "../../include/ClearPartyPickerMessage.h"
+#include "ClearPartyPickerMessage.h"
 #include "ECBase/ECString.h"
 
 

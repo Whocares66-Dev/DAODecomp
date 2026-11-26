@@ -1,4 +1,4 @@
-#include "../../include/SetGameModeMessage.h"
+#include "SetGameModeMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

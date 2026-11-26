@@ -1,4 +1,4 @@
-#include "../../include/UpdateCountrySelectionMessage.h"
+#include "UpdateCountrySelectionMessage.h"
 #include "ECBase/ECString.h"
 
 

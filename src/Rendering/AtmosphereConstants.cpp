@@ -1,4 +1,4 @@
-#include "../../include/AtmosphereConstants.h"
+#include "AtmosphereConstants.h"
 
 class AtmosphereSky {
 public:

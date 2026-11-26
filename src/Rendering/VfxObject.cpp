@@ -1,4 +1,4 @@
-#include "../../include/VfxObject.h"
+#include "VfxObject.h"
 
 // From src/Rendering/0x007E9C40_VfxObject_SetScale.cpp
 // FUNCTION: 0x007E9C40

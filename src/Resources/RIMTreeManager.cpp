@@ -1,4 +1,4 @@
-#include "../../include/RIMTreeManager.h"
+#include "RIMTreeManager.h"
 #include "Gff4/StructReader.h"
 
 

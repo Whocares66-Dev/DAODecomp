@@ -1,4 +1,4 @@
-#include "../../include/BuyDownloadMessage.h"
+#include "BuyDownloadMessage.h"
 
 // From src/Messaging/0x004B2590_BuyDownloadMessage_BuyDownloadMessage.cpp
 // FUNCTION: 0x004B2590

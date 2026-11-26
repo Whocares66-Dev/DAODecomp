@@ -1,4 +1,4 @@
-#include "../../include/GASFnCall.h"
+#include "GASFnCall.h"
 // FUNCTION: 0x00931680
 GASFnCall::GASFnCall(int a,int b,int c,int d,int e) : unk04(a), unk08(b) { unk0C.FUN_00980BA0(0, 0); unk18=c; unk1C=d; unk20=e; }
 // FUNCTION: 0x009316C0

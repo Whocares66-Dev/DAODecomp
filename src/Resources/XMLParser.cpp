@@ -1,4 +1,4 @@
-#include "../../include/XMLParser2/XMLParser.h"
+#include "XMLParser2/XMLParser.h"
 
 void* __cdecl operator_new(unsigned int size);
 

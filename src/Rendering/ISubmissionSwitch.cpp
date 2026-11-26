@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ISubmissionSwitch.h"
+#include "Renderer/ISubmissionSwitch.h"
 
 
 namespace Renderer {

@@ -1,4 +1,4 @@
-#include "../../include/ArrivalPoint.h"
+#include "ArrivalPoint.h"
 #include "CResRef.h"
 // Resource-reference helper called by the executable assignment operator.
 #pragma pack(push,1)

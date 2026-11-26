@@ -1,4 +1,4 @@
-#include "../../include/Gff4/StructReader.h"
+#include "Gff4/StructReader.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include <string>

@@ -1,4 +1,4 @@
-#include "../../include/MeleeRings.h"
+#include "MeleeRings.h"
 
 extern "C" void _invalid_parameter_noinfo();
 

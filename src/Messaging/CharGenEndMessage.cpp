@@ -1,4 +1,4 @@
-#include "../../include/CharGenEndMessage.h"
+#include "CharGenEndMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

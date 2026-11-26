@@ -1,4 +1,4 @@
-#include "../../include/GUI/ScaleformDebugMemoryAllocator.h"
+#include "GUI/ScaleformDebugMemoryAllocator.h"
 
 namespace ECMemory {
 }

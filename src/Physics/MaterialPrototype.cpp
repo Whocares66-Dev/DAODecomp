@@ -1,4 +1,4 @@
-#include "../../include/Physics/MaterialPrototype.h"
+#include "Physics/MaterialPrototype.h"
 
 #include <stddef.h>
 namespace {

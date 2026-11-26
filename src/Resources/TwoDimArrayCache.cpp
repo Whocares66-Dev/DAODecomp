@@ -1,4 +1,4 @@
-#include "../../include/TwoDimArrayCache.h"
+#include "TwoDimArrayCache.h"
 #include "dao_vc8_intrin.h"
 
 typedef TwoDimArrayCache::Entry* EntryPtr;

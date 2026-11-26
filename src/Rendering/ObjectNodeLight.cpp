@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ObjectNodeLight.h"
+#include "GraphicsStructures/ObjectNodeLight.h"
 
 // The exe calls the 4-byte element's At out of line here (0x005B74E0).
 namespace ECBase { template<> void* ECDynArray<unsigned int>::At(unsigned int n); }

@@ -1,4 +1,4 @@
-#include "../../include/Rec4C.h"
+#include "Rec4C.h"
 
 // From src/GUI/0x007B1A60_Rec4C_Rec4C_constRec4C.cpp
 // FUNCTION: 0x007B1A60

@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ADNodeInvisibleShadowCasterAffinity.h"
+#include "Renderer/ADNodeInvisibleShadowCasterAffinity.h"
 
 struct ADNodeInvisibleShadowCasterNode {
     int unk0;

@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/PhysicsNodeFunctor.h"
+#include "GraphicsStructures/PhysicsNodeFunctor.h"
 
 namespace GraphicsStructures {
 struct NodeBase {

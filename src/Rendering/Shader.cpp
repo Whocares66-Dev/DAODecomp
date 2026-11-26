@@ -1,4 +1,4 @@
-#include "../../include/Graphics/Shader.h"
+#include "Graphics/Shader.h"
 
 namespace Graphics {
 typedef void (__thiscall *ShaderQueryFn)(void* self, void* obj, int flags, unsigned int* out);

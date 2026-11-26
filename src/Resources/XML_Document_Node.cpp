@@ -1,5 +1,5 @@
 #include <new>
-#include "../../include/XML_Document_Node.h"
+#include "XML_Document_Node.h"
 
 extern wchar_t DAT_00AF029C[];
 

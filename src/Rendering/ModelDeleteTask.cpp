@@ -1,4 +1,4 @@
-#include "../../include/ModelDeleteTask.h"
+#include "ModelDeleteTask.h"
 
 #include "Multithreading/ThreadManager.h"
 

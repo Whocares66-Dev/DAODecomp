@@ -1,4 +1,4 @@
-#include "../../include/GUI/InvokeCallbackMessage.h"
+#include "GUI/InvokeCallbackMessage.h"
 
 extern unsigned int DAT_00c1d264;
 

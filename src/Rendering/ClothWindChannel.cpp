@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ClothWindChannel.h"
+#include "GraphicsStructures/ClothWindChannel.h"
 
 // From src/Rendering/0x00586270_GraphicsStructures_ClothWindChannel_Advance.cpp
 // FUNCTION: 0x00586270

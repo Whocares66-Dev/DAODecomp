@@ -1,4 +1,4 @@
-#include "../../include/CenterOnObjectUnderCursorMessage.h"
+#include "CenterOnObjectUnderCursorMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

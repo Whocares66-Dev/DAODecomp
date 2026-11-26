@@ -1,5 +1,5 @@
 #include "gfx/GRefCount.h"
-#include "../../include/GFxCSSFileLoaderAndParserImpl.h"
+#include "GFxCSSFileLoaderAndParserImpl.h"
 
 
 // From src/ThirdParty_Scaleform/0x009AC5E0_FUN_009AC5E0.cpp

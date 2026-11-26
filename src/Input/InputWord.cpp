@@ -1,5 +1,5 @@
-#include "../../include/InputWordLegacyTypes.h"
-#include "../../include/InputWord.h"
+#include "InputWordLegacyTypes.h"
+#include "InputWord.h"
 
 
 

@@ -1,4 +1,4 @@
-#include "../../include/ErrorResultMessage.h"
+#include "ErrorResultMessage.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 

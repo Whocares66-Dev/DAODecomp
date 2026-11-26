@@ -1,4 +1,4 @@
-#include "../../include/MapTrailPoint.h"
+#include "MapTrailPoint.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 

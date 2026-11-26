@@ -1,4 +1,4 @@
-#include "../../include/AMDMultiGPU.h"
+#include "AMDMultiGPU.h"
 
 int FUN_00A1E260();
 

@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionLightColor.h"
+#include "EC/Cutscene/Actor/ActionLightColor.h"
 
 // From src/Conversation/0x007D3580_EC_Cutscene_Actor_ActionLightColor_Update.cpp
 // FUNCTION: 0x007D3580

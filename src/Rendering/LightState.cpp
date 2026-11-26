@@ -1,5 +1,5 @@
 #include "Math/Float4.h"
-#include "../../include/Renderer/LightState.h"
+#include "Renderer/LightState.h"
 #include "GraphicsStructures/ExportValue.h"
 #include <stdlib.h>
 #include <math.h>

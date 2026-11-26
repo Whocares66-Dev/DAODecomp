@@ -1,5 +1,5 @@
 #pragma inline_depth(0)
-#include "../../include/Messages/IObservable.h"
+#include "Messages/IObservable.h"
 
 // Emit the same inline destructor as an out-of-line function in its owning unit.
 // FUNCTION: 0x00401CA0 Messages::IObservable::~IObservable

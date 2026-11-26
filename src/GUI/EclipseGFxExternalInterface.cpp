@@ -1,4 +1,4 @@
-#include "../../include/EclipseGFxExternalInterface.h"
+#include "EclipseGFxExternalInterface.h"
 
 namespace GUI {
 class ScaleformManager {

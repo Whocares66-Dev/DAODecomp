@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <new>
-#include "../../include/GFxResource.h"
+#include "GFxResource.h"
 
 // FUNCTION: 0x0090BB60
 void GFxResource::Release()

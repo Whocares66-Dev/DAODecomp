@@ -1,5 +1,5 @@
 #include "CClientExoApp.h"
-#include "../../include/OffscreenIndicatorFloaty.h"
+#include "OffscreenIndicatorFloaty.h"
 
 __declspec(noinline) Floaty::Floaty() { }
 

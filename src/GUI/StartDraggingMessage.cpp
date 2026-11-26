@@ -1,4 +1,4 @@
-#include "../../include/GUI/StartDraggingMessage.h"
+#include "GUI/StartDraggingMessage.h"
 #include "ECBase/ECString.h"
 
 

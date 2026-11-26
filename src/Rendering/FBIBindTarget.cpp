@@ -1,4 +1,4 @@
-#include "../../include/Renderer/FBIBindTarget.h"
+#include "Renderer/FBIBindTarget.h"
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 
 class GraphicsDevice {

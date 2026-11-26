@@ -1,4 +1,4 @@
-#include "../../include/EclipsePrivate/CContent.h"
+#include "EclipsePrivate/CContent.h"
 
 // From src/Audio/0x005BDDB0_EclipsePrivate_CContent_CContent.cpp
 // FUNCTION: 0x005BDDB0

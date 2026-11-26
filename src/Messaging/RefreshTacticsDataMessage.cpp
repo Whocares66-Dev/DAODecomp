@@ -1,4 +1,4 @@
-#include "../../include/RefreshTacticsDataMessage.h"
+#include "RefreshTacticsDataMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

@@ -1,4 +1,4 @@
-#include "../../include/GFxLog.h"
+#include "GFxLog.h"
 
 int __cdecl __vsnprintf_s(char*, size_t, size_t, const char*, va_list);
 

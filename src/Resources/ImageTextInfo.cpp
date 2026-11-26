@@ -1,4 +1,4 @@
-#include "../../include/ECFileAccess/ImageTextInfo.h"
+#include "ECFileAccess/ImageTextInfo.h"
 
 // From src/Resources/0x00484A70_ECFileAccess_ImageTextInfo_ImageTextInfo_constECFileAccess_ImageTextInfo.cpp
 // FUNCTION: 0x00484A70

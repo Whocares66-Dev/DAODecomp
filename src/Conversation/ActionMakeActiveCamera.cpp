@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionMakeActiveCamera.h"
+#include "EC/Cutscene/Actor/ActionMakeActiveCamera.h"
 #include "Gff4/StructReader.h"
 
 // The caller keeps this in EDX across the matched lookup at 0x007D0470.

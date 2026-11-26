@@ -1,4 +1,4 @@
-#include "../../include/GFxTextEditorKit.h"
+#include "GFxTextEditorKit.h"
 
 // From src/ThirdParty_Scaleform/0x009987B0_FUN_009987B0.cpp
 // FUNCTION: 0x009987B0

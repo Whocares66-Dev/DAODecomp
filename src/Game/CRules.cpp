@@ -1,4 +1,4 @@
-#include "../../include/CRules.h"
+#include "CRules.h"
 
 extern CRules* g_rules;
 

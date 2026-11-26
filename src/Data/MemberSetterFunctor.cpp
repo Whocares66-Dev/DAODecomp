@@ -1,4 +1,4 @@
-#include "../../include/SmartData/CustomPolicyHelpers/MemberSetterFunctor.h"
+#include "SmartData/CustomPolicyHelpers/MemberSetterFunctor.h"
 
 
 __forceinline void* operator new(unsigned int, void* where) { return where; }

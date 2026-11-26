@@ -1,4 +1,4 @@
-#include "../../include/Physics/PhysicsWorld.h"
+#include "Physics/PhysicsWorld.h"
 namespace Physics {
 class PhysicsWorldHandle { public: virtual void vfunction0(); virtual float SetStep(float); };
 class PhysicsManager { public:

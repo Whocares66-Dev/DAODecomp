@@ -1,4 +1,4 @@
-#include "../../include/C2DASource.h"
+#include "C2DASource.h"
 
 // From src/Resources/0x004EBB70_C2DASource_GetStringByRowIndex.cpp
 // FUNCTION: 0x004EBB70

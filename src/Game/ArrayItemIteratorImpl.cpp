@@ -1,5 +1,5 @@
 #include "CCItem.h"
-#include "../../include/ArrayItemIteratorImpl.h"
+#include "ArrayItemIteratorImpl.h"
 
 // FUNCTION: 0x00764200
 void ArrayItemIteratorImpl::Next() { unk14 += 1; }

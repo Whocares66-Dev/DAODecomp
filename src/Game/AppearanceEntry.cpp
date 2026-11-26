@@ -1,4 +1,4 @@
-#include "../../include/AppearanceCache.h"
+#include "AppearanceCache.h"
 #include "VC8StringOperations.h"
 // CRules embeds an older, shorter C2DASource declaration.
 #include "CRules.h"

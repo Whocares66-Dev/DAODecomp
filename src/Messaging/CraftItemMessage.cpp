@@ -1,4 +1,4 @@
-#include "../../include/CraftItemMessage.h"
+#include "CraftItemMessage.h"
 #include "ECBase/ECString.h"
 
 

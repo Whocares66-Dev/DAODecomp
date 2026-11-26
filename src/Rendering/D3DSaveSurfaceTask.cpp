@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DSaveSurfaceTask.h"
+#include "D3DDriver/D3DSaveSurfaceTask.h"
 #include "ECFileAccess/FileAccess.h"
 
 extern const DWORD DAT_00AF0448;

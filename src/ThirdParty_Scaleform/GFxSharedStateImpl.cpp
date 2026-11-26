@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 // GFxSharedStateImpl is the SDK's class (gfx/GFxLoaderImpl.h): its constructor, destructor and the three state
 // functions are inline members, emitted here by constructing one, as the engine's loader does.
-#include "../../include/GFxLoader.h"
+#include "GFxLoader.h"
 #include "gfx/GFxLoaderImpl.h"
 #include <new>
 

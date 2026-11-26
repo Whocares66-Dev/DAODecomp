@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ClipRecord.h"
+#include "EC/Cutscene/Actor/ClipRecord.h"
 
 // From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CCD70

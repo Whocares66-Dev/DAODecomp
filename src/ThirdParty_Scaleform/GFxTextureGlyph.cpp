@@ -1,5 +1,5 @@
 #include "gfx/GRefCount.h"
-#include "../../include/GFxTextureGlyph.h"
+#include "GFxTextureGlyph.h"
 #include <new>
 extern "C" void _WriteBarrier(void);
 #pragma intrinsic(_WriteBarrier)

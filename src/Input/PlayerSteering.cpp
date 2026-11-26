@@ -1,4 +1,4 @@
-#include "../../include/PlayerSteering.h"
+#include "PlayerSteering.h"
 typedef unsigned long DWORD;
 class CCParty; class CCMovement; class CCModule; class CCArea;
 class Vector3 { public: float x,y,z; static float ToAngle(const Vector3&); static float* FromAngle(float*,float); static Vector3* Normalized(Vector3* __restrict,const Vector3*); static bool NotEquals(const Vector3*,const Vector3*); };

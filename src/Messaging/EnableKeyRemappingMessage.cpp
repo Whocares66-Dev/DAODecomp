@@ -1,4 +1,4 @@
-#include "../../include/EnableKeyRemappingMessage.h"
+#include "EnableKeyRemappingMessage.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 

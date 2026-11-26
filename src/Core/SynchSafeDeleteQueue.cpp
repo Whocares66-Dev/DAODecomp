@@ -1,5 +1,5 @@
 void __cdecl operator delete(void*) throw();
-#include "../../include/Multithreading/SynchSafeDeleteQueue.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
 
 void __cdecl _invalid_parameter_noinfo();
 

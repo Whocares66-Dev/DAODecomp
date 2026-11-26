@@ -1,5 +1,5 @@
 #include "gfx/GRefCount.h"
-#include "../../include/GFxMoviePreloadTask.h"
+#include "GFxMoviePreloadTask.h"
 
 
 struct Args { int type; RefData* first; RefData* second; };

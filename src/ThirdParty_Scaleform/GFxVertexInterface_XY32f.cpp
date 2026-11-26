@@ -1,4 +1,4 @@
-#include "../../include/GFxVertexInterface_XY32f.h"
+#include "GFxVertexInterface_XY32f.h"
 
 // FUNCTION: 0x009E32C0
 void GFxVertexInterface_XY32f::InitVertex(GFxVertexType* vertexArg, Float xArg, Float yArg, UInt32 colorArg)

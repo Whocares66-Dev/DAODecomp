@@ -1,5 +1,5 @@
 #include "VC8StringOperations.h"
-#include "../../include/Renderer/FBVector4fResource.h"
+#include "Renderer/FBVector4fResource.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace Math {

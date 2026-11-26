@@ -1,4 +1,4 @@
-#include "../../include/Physics/PrismaticJoint.h"
+#include "Physics/PrismaticJoint.h"
 
 void __cdecl operator delete(void*);
 

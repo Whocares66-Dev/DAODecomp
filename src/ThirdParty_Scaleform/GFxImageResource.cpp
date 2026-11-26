@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <new>
-#include "../../include/GFxImageResource.h"
+#include "GFxImageResource.h"
 
 // The members below are GFxImageResource's inline members (the class header); the game has these out-of-line
 // copies of them. The helper calls them with inlining off, so this file emits them for the check.

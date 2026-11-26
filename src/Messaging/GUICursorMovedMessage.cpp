@@ -1,4 +1,4 @@
-#include "../../include/GUICursorMovedMessage.h"
+#include "GUICursorMovedMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

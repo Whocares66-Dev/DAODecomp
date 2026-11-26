@@ -1,4 +1,4 @@
-#include "../../include/Physics/TriggerEventObjImp.h"
+#include "Physics/TriggerEventObjImp.h"
 
 namespace Physics {
 float* ToNxVec3(float* dst, const float* src);

@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include "../../include/GSysFile.h"
+#include "GSysFile.h"
 
 #include <sys/types.h>
 #include <sys/stat.h>

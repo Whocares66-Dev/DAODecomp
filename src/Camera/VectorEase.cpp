@@ -1,4 +1,4 @@
-#include "../../include/Camera/VectorEase.h"
+#include "Camera/VectorEase.h"
 
 struct __declspec(align(16)) AlignedBuf {
     int v[4];

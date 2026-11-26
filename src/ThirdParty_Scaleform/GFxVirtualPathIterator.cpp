@@ -1,4 +1,4 @@
-#include "../../include/GFxVirtualPathIterator.h"
+#include "GFxVirtualPathIterator.h"
 
 __forceinline void GFxVirtualPathIterator<GFxConstShapeNoStyles,GFxSwfPathData>::Advance() {
  switch(((Record*)&unk8C)->type) {

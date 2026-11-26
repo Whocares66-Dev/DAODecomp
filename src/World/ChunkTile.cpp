@@ -6,7 +6,7 @@
 #include "ECBase/ECString.h"
 #include <vector>
 #include "Graphics/MaterialStateOverride.h"
-#include "../../include/EC/ChunkTile.h"
+#include "EC/ChunkTile.h"
 #include "EC/CExteriorChunk.h"
 #include "Graphics/ISceneInstance.h"
 #include "Multithreading/ThreadManager.h"

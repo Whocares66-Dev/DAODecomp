@@ -1,4 +1,4 @@
-#include "../../include/ToggleFullScreenGUIMessage.h"
+#include "ToggleFullScreenGUIMessage.h"
 #include "ECBase/ECString.h"
 
 // From src/Messaging/0x00605F20_ToggleFullScreenGUIMessage_GetType.cpp

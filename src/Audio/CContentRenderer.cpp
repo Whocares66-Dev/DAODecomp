@@ -1,4 +1,4 @@
-#include "../../include/EclipsePrivate/CContentRenderer.h"
+#include "EclipsePrivate/CContentRenderer.h"
 
 // From src/Audio/0x005BDCE0_EclipsePrivate_CContentRenderer_CContentRenderer.cpp
 // FUNCTION: 0x005BDCE0

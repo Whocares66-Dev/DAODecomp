@@ -1,4 +1,4 @@
-#include "../../include/MinimapRenderOperation.h"
+#include "MinimapRenderOperation.h"
 
 // From src/GUI/0x007C9840_MinimapRenderOperation_Execute.cpp
 // FUNCTION: 0x007C9840

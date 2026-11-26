@@ -1,4 +1,4 @@
-#include "../../include/CCameraFixedPolicy.h"
+#include "CCameraFixedPolicy.h"
 
 #include <math.h>
 

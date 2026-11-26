@@ -1,4 +1,4 @@
-#include "../../include/HandleOptionChangesMessage.h"
+#include "HandleOptionChangesMessage.h"
 #include "ECBase/ECString.h"
 
 

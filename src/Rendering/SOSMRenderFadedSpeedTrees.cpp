@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SOSMRenderFadedSpeedTrees.h"
+#include "Renderer/SOSMRenderFadedSpeedTrees.h"
 
 Renderer::ISubmissionOperation::ISubmissionOperation(void* arg)
 {

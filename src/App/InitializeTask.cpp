@@ -1,4 +1,4 @@
-#include "../../include/Eclipse/InitializeTask.h"
+#include "Eclipse/InitializeTask.h"
 
 #include "Multithreading/ThreadManager.h"
 

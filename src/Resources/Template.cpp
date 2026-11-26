@@ -1,4 +1,4 @@
-#include "../../include/Gff4/Template.h"
+#include "Gff4/Template.h"
 template<class T> struct VectorLayout { void* unk0; T* first; T* last; T* end; };
 
 // LTCG: 0x004860C0 is the out-of-line COMDAT copy of Gff4::Template::Template(unsigned int), which Gff4/Template.h

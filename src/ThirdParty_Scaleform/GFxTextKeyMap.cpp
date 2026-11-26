@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "../../include/GFxTextKeyMap.h"
+#include "GFxTextKeyMap.h"
 
 // From src/ThirdParty_Scaleform/0x009276F0_FUN_009276F0.cpp
 // FUNCTION: 0x009276F0

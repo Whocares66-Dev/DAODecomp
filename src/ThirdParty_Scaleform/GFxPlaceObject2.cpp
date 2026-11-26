@@ -1,4 +1,4 @@
-#include "../../include/GFxPlaceObject2.h"
+#include "GFxPlaceObject2.h"
 #include <new>
 #include "Graphics/IMemoryFootprint.h"
 

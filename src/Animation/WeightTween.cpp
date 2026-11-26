@@ -1,4 +1,4 @@
-#include "../../include/Animation/WeightTween.h"
+#include "Animation/WeightTween.h"
 
 __forceinline float Abs(float x) { return (float)fabs(x); }
 

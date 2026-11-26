@@ -1,4 +1,4 @@
-#include "../../include/GoToRedeemCodeMessage.h"
+#include "GoToRedeemCodeMessage.h"
 #include "ECBase/ECString.h"
 
 

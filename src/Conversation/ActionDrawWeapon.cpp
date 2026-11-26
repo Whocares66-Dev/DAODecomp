@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionDrawWeapon.h"
+#include "EC/Cutscene/Actor/ActionDrawWeapon.h"
 #include "Gff4/StructReader.h"
 
 extern void* g_rules;

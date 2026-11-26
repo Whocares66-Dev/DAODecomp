@@ -1,4 +1,4 @@
-#include "../../include/CharGenSelectAppearanceAndSoundSetMessage.h"
+#include "CharGenSelectAppearanceAndSoundSetMessage.h"
 #include "ECBase/ECString.h"
 
 

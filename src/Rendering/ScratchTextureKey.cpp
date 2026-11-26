@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/ScratchTextureKey.h"
+#include "D3DDriver/ScratchTextureKey.h"
 
 using namespace D3DDriver;
 

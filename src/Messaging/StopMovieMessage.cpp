@@ -1,4 +1,4 @@
-#include "../../include/StopMovieMessage.h"
+#include "StopMovieMessage.h"
 
 
 // From src/Messaging/0x0051B130_StopMovieMessage_StopMovieMessage.cpp

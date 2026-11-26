@@ -1,5 +1,5 @@
 #include "ScriptVariableTable.h"
-#include "../../include/GUI/GUIPaperdoll/CommandCreateCreature.h"
+#include "GUI/GUIPaperdoll/CommandCreateCreature.h"
 #include "ECBase/ECString.h"
 
 class LodManager {

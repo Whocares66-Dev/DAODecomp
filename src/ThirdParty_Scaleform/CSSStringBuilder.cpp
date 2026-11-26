@@ -1,4 +1,4 @@
-#include "../../include/CSSStringBuilder.h"
+#include "CSSStringBuilder.h"
 
 // From src/ThirdParty_Scaleform/0x009AD3E0_FUN_009AD3E0.cpp
 // FUNCTION: 0x009AD3E0

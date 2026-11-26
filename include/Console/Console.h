@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 #include "Console/IConsole.h"
+#include "Console/ConsoleFunc.h"
 #include "Multithreading/Mutex.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -17,7 +18,7 @@ public:
     virtual bool UnbindKey(unsigned short key);  // 0x00843EC0
     virtual void* OnCharacter(unsigned short ch);  // 0x00844420
     virtual const ECBase::ECString& ExecuteCommand(const ECBase::ECString& line, bool quiet);
-    virtual void ExecuteStream();
+    virtual const ECBase::ECString& ExecuteStream(WideStringStream* stream, bool quiet);
     virtual void NavigateHistory();  // 0x00841B20
     virtual void* GetMatchingNames(void* prefix);  // 0x00843AF0
     virtual int GetLineHeight();  // 0x00840D40
@@ -32,6 +33,7 @@ public:
     void AutoComplete();  // 0x00843B80
     void ClearInput();  // 0x00840B30
     void EchoInput();  // 0x00840B50
+    void ExtendToCommonPrefix();  // 0x00841480
     void FindMatchingFunctions(ECBase::ECString* prefix);  // 0x00843A00
     static void* Get();  // 0x008445D0
     void GetLineScreenPosition(int* outX, int* outY, int mode, int index, float x);  // 0x00840C20
@@ -44,6 +46,9 @@ public:
     void SetOpen(unsigned char open);  // 0x00843DF0
     void Update();  // 0x00843930
 
+    static float s_lineDuration;
+    static ECBase::ECString s_result;
+
     WStringMap<void*> nameMap;  // +0x4
     Map<unsigned int, int> treeA;  // +0x30
     Map<unsigned int, int> treeB;  // +0x44
@@ -55,7 +60,7 @@ public:
     ECBase::ECDynArray<ECBase::ECString> unkAC;
     ECBase::ECDynArray<ECBase::ECString> unkBC;
     ECBase::ECDynArray<ECBase::ECString> unkCC;
-    ECBase::ECDynArray<unsigned int> unkDC;
+    ECBase::ECDynArray<ConsoleFunc*> unkDC;
     unsigned char unkEC;
     unsigned char unkED;
     unsigned char unkEE;

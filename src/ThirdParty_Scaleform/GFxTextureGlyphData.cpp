@@ -1,4 +1,4 @@
-#include "../../include/GFxTextureGlyphData.h"
+#include "GFxTextureGlyphData.h"
 
 // Initializes texture glyph data and its embedded collection.
 // FUNCTION: 0x00911BC0

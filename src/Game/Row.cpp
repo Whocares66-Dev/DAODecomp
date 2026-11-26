@@ -1,4 +1,4 @@
-#include "../../include/PlaceableStateTable/Row.h"
+#include "PlaceableStateTable/Row.h"
 
 // From src/Game/0x00A3B9F0_PlaceableStateTable_Row_Row.cpp
 // FUNCTION: 0x00A3B9F0

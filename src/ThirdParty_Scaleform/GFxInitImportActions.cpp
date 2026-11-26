@@ -1,4 +1,4 @@
-#include "../../include/GFxInitImportActions.h"
+#include "GFxInitImportActions.h"
 
 typedef int (__thiscall *VirtualFunction)(int*);
 

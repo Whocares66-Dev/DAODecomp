@@ -1,4 +1,4 @@
-#include "../../include/Graphics/GraphicsDriverManager.h"
+#include "Graphics/GraphicsDriverManager.h"
 
 // From src/Rendering/0x00866BC0_Graphics_GraphicsDriverManager_GraphicsDriverManager.cpp
 namespace Graphics {

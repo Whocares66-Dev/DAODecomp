@@ -1,4 +1,4 @@
-#include "../../include/RoomMask.h"
+#include "RoomMask.h"
 
 // From src/World/0x0067A3C0_RoomMask_Intersects.cpp
 // FUNCTION: 0x0067A3C0

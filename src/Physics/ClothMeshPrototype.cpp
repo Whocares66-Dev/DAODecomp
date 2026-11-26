@@ -1,4 +1,4 @@
-#include "../../include/Physics/ClothMeshPrototype.h"
+#include "Physics/ClothMeshPrototype.h"
 
 // From src/Physics/0x00597B00_Physics_ClothMeshPrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x00597B00

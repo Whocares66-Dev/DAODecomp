@@ -1,4 +1,4 @@
-#include "../../include/StringHandlePair.h"
+#include "StringHandlePair.h"
 
 
 // From src/Core/0x0069F780_StringHandlePair_StringHandlePair.cpp

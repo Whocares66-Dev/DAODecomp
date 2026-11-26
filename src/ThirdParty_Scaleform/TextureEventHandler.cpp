@@ -1,4 +1,4 @@
-#include "../../include/GFxGlyphRasterCache/TextureEventHandler.h"
+#include "GFxGlyphRasterCache/TextureEventHandler.h"
 
 // From src/ThirdParty_Scaleform/0x009E0190_FUN_009E0190.cpp
 // FUNCTION: 0x009E0190

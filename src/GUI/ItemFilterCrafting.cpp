@@ -1,4 +1,4 @@
-#include "../../include/ItemFilterCrafting.h"
+#include "ItemFilterCrafting.h"
 
 ItemFilterCrafting::ItemFilterCrafting() {}
 

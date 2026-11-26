@@ -1,4 +1,4 @@
-#include "../../include/ProjectileCache.h"
+#include "ProjectileCache.h"
 
 // From src/Game/0x007E8B30_ProjectileCache_CreateEntry.cpp
 // FUNCTION: 0x007E8B30

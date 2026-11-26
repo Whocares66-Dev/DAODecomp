@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DViewport.h"
+#include "D3DDriver/D3DViewport.h"
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager {

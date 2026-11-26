@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SQProgramBuilderXML2.h"
+#include "Renderer/SQProgramBuilderXML2.h"
 #include "ECStack.h"
 #include "Stub.h"
 #include "XMLParser2/ExpatApi.h"

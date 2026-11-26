@@ -1,5 +1,5 @@
 #include "ECBase/ECString.h"
-#include "../../include/GraphicsStructures/SceneCamera.h"
+#include "GraphicsStructures/SceneCamera.h"
 #include "Renderer/OrthogonalCamera.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 class PerspectiveCamera { int pad[0x150 / 4]; public: PerspectiveCamera(const ECBase::ECString&, bool, int); };

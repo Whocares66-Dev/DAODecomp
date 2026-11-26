@@ -1,4 +1,4 @@
-#include "../../include/Graphics/Texture.h"
+#include "Graphics/Texture.h"
 
 
 namespace Graphics {

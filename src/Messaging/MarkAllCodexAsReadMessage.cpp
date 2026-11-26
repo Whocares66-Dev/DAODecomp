@@ -1,4 +1,4 @@
-#include "../../include/MarkAllCodexAsReadMessage.h"
+#include "MarkAllCodexAsReadMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

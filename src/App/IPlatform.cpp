@@ -1,4 +1,4 @@
-#include "../../include/Eclipse/IPlatform.h"
+#include "Eclipse/IPlatform.h"
 
 extern Eclipse::IPlatform* g_platform;
 

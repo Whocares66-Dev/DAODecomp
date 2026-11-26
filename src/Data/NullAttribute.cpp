@@ -1,4 +1,4 @@
-#include "../../include/SmartData/NullAttribute.h"
+#include "SmartData/NullAttribute.h"
 
 namespace ECBase {
 namespace ECString {

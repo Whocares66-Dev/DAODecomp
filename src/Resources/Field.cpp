@@ -1,4 +1,4 @@
-#include "../../include/Gff4/Field.h"
+#include "Gff4/Field.h"
 
 namespace Endian {
 void SwapUInt32(void* p);

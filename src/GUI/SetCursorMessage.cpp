@@ -1,4 +1,4 @@
-#include "../../include/GUI/SetCursorMessage.h"
+#include "GUI/SetCursorMessage.h"
 
 // From src/GUI/0x00525440_GUI_SetCursorMessage_SetCursorMessage.cpp
 // FUNCTION: 0x00525440

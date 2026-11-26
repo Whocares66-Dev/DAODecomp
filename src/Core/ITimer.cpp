@@ -1,4 +1,4 @@
-#include "../../include/EC/ITimer.h"
+#include "EC/ITimer.h"
 
 namespace Clock {
 unsigned __int64 Microseconds();

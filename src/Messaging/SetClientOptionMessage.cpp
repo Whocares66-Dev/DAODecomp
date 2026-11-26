@@ -1,4 +1,4 @@
-#include "../../include/SetClientOptionMessage.h"
+#include "SetClientOptionMessage.h"
 
 namespace {
 class Archive {

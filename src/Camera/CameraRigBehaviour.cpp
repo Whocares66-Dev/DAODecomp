@@ -1,4 +1,4 @@
-#include "../../include/CameraRigBehaviour.h"
+#include "CameraRigBehaviour.h"
 
 // From src/Camera/0x006C23F0_CameraRigBehaviour_CameraRigBehaviour.cpp
 // FUNCTION: 0x006C23F0

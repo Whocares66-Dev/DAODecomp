@@ -1,6 +1,6 @@
 #include <intrin.h>
 #include <string.h>
-#include "../../include/GraphicsStructures/TriggerSubObject.h"
+#include "GraphicsStructures/TriggerSubObject.h"
 
 
 inline Math::CollisionObject::~CollisionObject() {}

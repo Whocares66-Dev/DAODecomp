@@ -1,5 +1,5 @@
 #define protected public
-#include "../../include/Renderer/SubmissionClass.h"
+#include "Renderer/SubmissionClass.h"
 #undef protected
 
 namespace std {

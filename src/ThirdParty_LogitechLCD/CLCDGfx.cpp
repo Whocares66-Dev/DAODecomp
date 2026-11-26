@@ -1,4 +1,4 @@
-#include "../../include/CLCDGfx.h"
+#include "CLCDGfx.h"
 
 
 // From src/ThirdParty_LogitechLCD/0x0089B7F0_FUN_0089B7F0.cpp

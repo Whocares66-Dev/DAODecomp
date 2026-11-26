@@ -1,4 +1,4 @@
-#include "../../include/AnimBase/ClipEventsEntry.h"
+#include "AnimBase/ClipEventsEntry.h"
 #include "Gff4/StructReader.h"
 
 // From src/Animation/0x00A38550_AnimBase_ClipEventsEntry_ClipEventsEntry.cpp

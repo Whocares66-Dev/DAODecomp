@@ -1,4 +1,4 @@
-#include "../../include/GUICanDeleteSSMessage.h"
+#include "GUICanDeleteSSMessage.h"
 #include "ECBase/ECString.h"
 
 

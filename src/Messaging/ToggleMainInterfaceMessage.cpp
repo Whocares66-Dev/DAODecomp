@@ -1,4 +1,4 @@
-#include "../../include/ToggleMainInterfaceMessage.h"
+#include "ToggleMainInterfaceMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

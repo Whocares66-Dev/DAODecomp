@@ -1,4 +1,4 @@
-#include "../../include/Graphics/LockedRect.h"
+#include "Graphics/LockedRect.h"
 
 // From src/Rendering/0x00554430_Graphics_LockedRect_LockedRect.cpp
 // FUNCTION: 0x00554430

@@ -2,7 +2,7 @@
 #include "CClientExoApp.h"
 #include "Graphics/ICamera.h"
 #include "Stub.h"
-#include "../../include/Floaty.h"
+#include "Floaty.h"
 
 #include <vector>
 

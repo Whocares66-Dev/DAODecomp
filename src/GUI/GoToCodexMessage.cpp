@@ -1,4 +1,4 @@
-#include "../../include/GUI/GoToCodexMessage.h"
+#include "GUI/GoToCodexMessage.h"
 #include "ECBase/ECString.h"
 
 class Archive {

@@ -1,4 +1,4 @@
-#include "../../include/GFxLoaderTask.h"
+#include "GFxLoaderTask.h"
 
 void __fastcall FUN_00913540(char*, void*, int);
 

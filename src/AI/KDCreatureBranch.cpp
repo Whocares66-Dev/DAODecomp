@@ -1,4 +1,4 @@
-#include "../../include/KDCreatureBranch.h"
+#include "KDCreatureBranch.h"
 #include "KDCreatureNode.h"  // verified class header (tools/adopt.py)
 
 typedef int (__thiscall *NodeKindQuery)(void*);

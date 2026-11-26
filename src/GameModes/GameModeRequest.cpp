@@ -1,4 +1,4 @@
-#include "../../include/GameModeRequest.h"
+#include "GameModeRequest.h"
 
 // From src/GameModes/0x0063FF10_GameModeRequest_FreeData.cpp
 // FUNCTION: 0x0063FF10

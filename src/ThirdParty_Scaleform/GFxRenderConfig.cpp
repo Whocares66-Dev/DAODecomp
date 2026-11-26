@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "../../include/GFxRenderConfig.h"
+#include "GFxRenderConfig.h"
 extern float DAT_00AE7540;
 // FUNCTION: 0x0090E5F0
 GFxRenderConfig::GFxRenderConfig() : GFxState(GFxState::State_RenderConfig), MaxCurvePixelError(1.0f) { RenderFlags=0; StrokerAAWidth=1.2f; RendererCapBits=0; RendererVtxFmts=0; }

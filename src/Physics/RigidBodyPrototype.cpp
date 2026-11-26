@@ -1,4 +1,4 @@
-#include "../../include/Physics/RigidBodyPrototype.h"
+#include "Physics/RigidBodyPrototype.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
 template<> __declspec(noalias) void std::vector<Physics::ShapePrototype*>::push_back(Physics::ShapePrototype* const&);

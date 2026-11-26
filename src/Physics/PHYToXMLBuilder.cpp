@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/PHYToXMLBuilder.h"
+#include "GraphicsStructures/PHYToXMLBuilder.h"
 #ifndef WIN32
 #define WIN32
 #endif

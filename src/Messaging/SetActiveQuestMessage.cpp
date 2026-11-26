@@ -1,4 +1,4 @@
-#include "../../include/SetActiveQuestMessage.h"
+#include "SetActiveQuestMessage.h"
 #include "ECBase/ECString.h"
 
 // From src/Messaging/0x006EAD00_SetActiveQuestMessage_SetActiveQuestMessage.cpp

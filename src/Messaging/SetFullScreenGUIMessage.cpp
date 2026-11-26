@@ -1,4 +1,4 @@
-#include "../../include/SetFullScreenGUIMessage.h"
+#include "SetFullScreenGUIMessage.h"
 
 // From src/Messaging/0x00605DB0_SetFullScreenGUIMessage_SetFullScreenGUIMessage_FromName.cpp
 // FUNCTION: 0x00605DB0

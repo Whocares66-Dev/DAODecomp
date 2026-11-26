@@ -13,11 +13,11 @@ int __cdecl XmlContentGetInteger(unsigned char* p, int fallback); // 0x004500A0
 unsigned int __cdecl XmlContentGetAddress(unsigned char* text, unsigned int fallback); // 0x00450130
 int __cdecl XmlAttribGetString(const char* xml, const char* name, unsigned char* dest, int size, const unsigned char* fallback); // 0x004501C0
 int __cdecl XmlAttribGetInteger(const char* xml, const char* name, int fallback); // 0x004502A0
-unsigned char* __fastcall XmlAttribValue(unsigned char* attribute); // 0x0044F990; attribute in ecx
 
 // Register-convention functions (arguments in registers, set by their callers; not declarable):
-//   0x0044F860 XmlDecodeEntity (eax)
+//   0x0044F860 XmlDecodeEntity (eax,esi)
 //   0x0044F950 XmlContent (eax)
+//   0x0044F990 XmlAttribValue (ecx,eax)
 //   0x0044FAE0 XmlIsCDataStart (eax,edi)
 //   0x0044FB20 XmlIsCDataEnd (eax,edi)
 

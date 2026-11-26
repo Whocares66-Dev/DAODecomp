@@ -1,5 +1,5 @@
 #include "VC8StringOperations.h"
-#include "../../include/Renderer/FBTextureResource.h"
+#include "Renderer/FBTextureResource.h"
 
 namespace TexManager {
 class TextureManager {

@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Curve.h"
+#include "EC/Cutscene/Curve.h"
 #include "Gff4/StructReader.h"
 #include "Bezier.h"
 

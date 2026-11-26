@@ -1,4 +1,4 @@
-#include "../../include/CreaturePropertyDepletable.h"
+#include "CreaturePropertyDepletable.h"
 #include "CreatureProperties.h"
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 

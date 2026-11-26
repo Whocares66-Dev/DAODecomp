@@ -1,4 +1,4 @@
-#include "../../include/SmartData/TokenPath.h"
+#include "SmartData/TokenPath.h"
 
 struct SplitPair {
     int start;

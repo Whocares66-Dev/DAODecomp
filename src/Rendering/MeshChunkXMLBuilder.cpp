@@ -1,6 +1,6 @@
-#include "../../include/GraphicsStructures/MeshChunkXMLBuilder.h"
+#include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #include "Gff4/FlatFile.h"
-#include "../../include/GraphicsStructures/StreamDataXMLBuilder.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "ECBase/ECString.h"
 
 extern "C" int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);

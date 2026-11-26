@@ -1,8 +1,8 @@
-#include "../../include/Physics/PhysicsObject.h"
+#include "Physics/PhysicsObject.h"
 #include "ECBase/ECString.h"
 #include "Quaternion.h"
 #include "Physics/ShapePrototype.h"
-#include "../../include/Physics/PhysicsCloth.h"
+#include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"
 extern "C" int __cdecl isdigit(int);
 #include "CClientExoApp.h"

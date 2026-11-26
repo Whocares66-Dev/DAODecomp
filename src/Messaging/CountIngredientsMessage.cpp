@@ -1,4 +1,4 @@
-#include "../../include/CountIngredientsMessage.h"
+#include "CountIngredientsMessage.h"
 #include "ECBase/ECString.h"
 
 

@@ -1,4 +1,4 @@
-#include "../../include/Physics/MeshShapePrototype.h"
+#include "Physics/MeshShapePrototype.h"
 
 namespace ECMemory {
 }

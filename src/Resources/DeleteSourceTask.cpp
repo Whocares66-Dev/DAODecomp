@@ -1,4 +1,4 @@
-#include "../../include/ECResMan/DeleteSourceTask.h"
+#include "ECResMan/DeleteSourceTask.h"
 
 // From src/Resources/0x004C5430_ECResMan_DeleteSourceTask_DeleteSourceTask.cpp
 // FUNCTION: 0x004C5430

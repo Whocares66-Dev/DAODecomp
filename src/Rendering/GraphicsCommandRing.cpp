@@ -1,4 +1,4 @@
-#include "../../include/Renderer/GraphicsCommandRing.h"
+#include "Renderer/GraphicsCommandRing.h"
 
 // From src/Rendering/0x00A1ECB0_Renderer_GraphicsCommandRing_SkipBytes.cpp
 // FUNCTION: 0x00A1ECB0

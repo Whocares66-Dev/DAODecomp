@@ -1,4 +1,4 @@
-#include "../../include/SetAddInSeenMessage.h"
+#include "SetAddInSeenMessage.h"
 #include "ECBase/ECString.h"
 
 

@@ -1,4 +1,4 @@
-#include "../../include/Pathfinding/MapSearchEnvironment.h"
+#include "Pathfinding/MapSearchEnvironment.h"
 
 #include <vector>
 

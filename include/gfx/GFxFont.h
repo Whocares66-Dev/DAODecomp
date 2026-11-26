@@ -127,8 +127,7 @@ class GFxFont : public GRefCountBase<GFxFont>
     }
 
     virtual bool HasVectorOrRasterGlyphs() const { return true; }
-    // slot 16: 0x0095E350 takes one pointer (a returned string: it constructs it from the literal at 0x00ADFF52 and returns it), unnamed
-    virtual void* vf40(void* result) { return result; }
+    virtual GFxString GetCharRanges() const { return GFxString(""); }
 
     protected:
 

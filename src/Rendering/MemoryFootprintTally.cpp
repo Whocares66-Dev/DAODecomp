@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MemoryFootprintTally.h"
+#include "Graphics/MemoryFootprintTally.h"
 
 // From src/Rendering/0x008707A0_Graphics_MemoryFootprintTally_Add.cpp
 // FUNCTION: 0x008707A0

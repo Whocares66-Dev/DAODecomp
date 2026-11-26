@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DStateCache.h"
+#include "D3DDriver/D3DStateCache.h"
 
 void __cdecl _invalid_parameter_noinfo();
 

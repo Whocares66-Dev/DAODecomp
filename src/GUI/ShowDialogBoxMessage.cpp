@@ -1,4 +1,4 @@
-#include "../../include/GUI/ShowDialogBoxMessage.h"
+#include "GUI/ShowDialogBoxMessage.h"
 #include "ECBase/ECString.h"
 
 

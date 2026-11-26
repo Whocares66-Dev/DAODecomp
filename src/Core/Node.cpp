@@ -1,5 +1,5 @@
 #include "Resources.h"
-#include "../../include/NameRegistry/Node.h"
+#include "NameRegistry/Node.h"
 
 namespace ECMemory {
 }

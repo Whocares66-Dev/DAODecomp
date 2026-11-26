@@ -1,5 +1,5 @@
 #include "VC8StringOperations.h"
-#include "../../include/CNetLayerSessionListEntry.h"
+#include "CNetLayerSessionListEntry.h"
 
 extern int DAT_00B58DF4;
 

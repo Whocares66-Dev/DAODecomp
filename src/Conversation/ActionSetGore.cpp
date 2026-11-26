@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionSetGore.h"
+#include "EC/Cutscene/Actor/ActionSetGore.h"
 #include "Gff4/StructReader.h"
 
 class ScriptBackend;

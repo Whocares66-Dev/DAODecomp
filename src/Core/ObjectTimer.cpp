@@ -1,4 +1,4 @@
-#include "../../include/ObjectTimer.h"
+#include "ObjectTimer.h"
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 
 namespace EC {

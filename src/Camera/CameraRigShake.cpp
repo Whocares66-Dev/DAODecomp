@@ -1,4 +1,4 @@
-#include "../../include/CameraRigShake.h"
+#include "CameraRigShake.h"
 
 // From src/Camera/0x006C2440_CameraRigShake_Update.cpp
 // FUNCTION: 0x006C2440

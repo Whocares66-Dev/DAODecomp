@@ -1,4 +1,4 @@
-#include "../../include/EclipsePrivate/CMusicThemeContent_FMOD.h"
+#include "EclipsePrivate/CMusicThemeContent_FMOD.h"
 #include <map>
 
 // These VC8 instantiations are called out of line in the executable (the array at +0x14C is an ECDynArray<void*>).

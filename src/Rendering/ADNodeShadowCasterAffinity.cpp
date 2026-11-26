@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ADNodeShadowCasterAffinity.h"
+#include "Renderer/ADNodeShadowCasterAffinity.h"
 
 namespace Renderer {
 namespace ShadowMaps {

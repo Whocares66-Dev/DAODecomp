@@ -1,4 +1,4 @@
-#include "../../include/CBWCBlowFish/Block.h"
+#include "CBWCBlowFish/Block.h"
 
 // From src/Resources/0x004EF090_CBWCBlowFish_Block_Block.cpp
 // FUNCTION: 0x004EF090

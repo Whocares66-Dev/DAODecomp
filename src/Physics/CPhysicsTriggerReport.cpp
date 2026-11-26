@@ -1,5 +1,5 @@
-#include "../../include/CPhysicsTriggerReport.h"
-#include "../../include/CCPlaceable.h"
+#include "CPhysicsTriggerReport.h"
+#include "CCPlaceable.h"
 
 struct PhysicsCtrlUser {
     virtual void vf00();

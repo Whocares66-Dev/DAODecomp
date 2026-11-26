@@ -1,4 +1,4 @@
-#include "../../include/EC/RoomBounds.h"
+#include "EC/RoomBounds.h"
 
 extern const wchar_t DAT_00ADEF14[];
 

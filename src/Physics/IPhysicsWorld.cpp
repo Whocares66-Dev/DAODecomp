@@ -1,4 +1,4 @@
-#include "../../include/Physics/IPhysicsWorld.h"
+#include "Physics/IPhysicsWorld.h"
 
 void operator delete(void*);
 

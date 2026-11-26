@@ -1,4 +1,4 @@
-#include "../../include/Gff4/ValueRef.h"
+#include "Gff4/ValueRef.h"
 
 namespace Gff4 {
 struct ValueBlock {

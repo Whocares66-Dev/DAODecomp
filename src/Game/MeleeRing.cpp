@@ -1,4 +1,4 @@
-#include "../../include/MeleeRing.h"
+#include "MeleeRing.h"
 // World.h also carries legacy math helper declarations; keep those distinct from MeleeRing.h math types.
 #include "Pathfinding/World.h"
 // The 16-byte aligned 3-vector the ring code keeps its locals in (the fourth float is never written)

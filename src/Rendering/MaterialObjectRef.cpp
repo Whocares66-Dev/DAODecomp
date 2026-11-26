@@ -1,4 +1,4 @@
-#include "../../include/MaterialObjectRef.h"
+#include "MaterialObjectRef.h"
 #include "Graphics/Material.h"  // verified class header (tools/adopt.py)
 
 class VShader {

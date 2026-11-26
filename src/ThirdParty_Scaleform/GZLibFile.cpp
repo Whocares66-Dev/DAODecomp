@@ -1,5 +1,5 @@
 #include "gfx/GRefCount.h"
-#include "../../include/GZLibFile.h"
+#include "GZLibFile.h"
 
 
 

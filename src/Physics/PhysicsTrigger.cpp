@@ -1,4 +1,4 @@
-#include "../../include/Physics/PhysicsTrigger.h"
+#include "Physics/PhysicsTrigger.h"
 
 void __cdecl operator delete(void*);
 

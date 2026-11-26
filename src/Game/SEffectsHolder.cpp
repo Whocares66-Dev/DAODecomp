@@ -1,4 +1,4 @@
-#include "../../include/SEffectsHolder.h"
+#include "SEffectsHolder.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EffectList.h"

@@ -1,5 +1,5 @@
 void __cdecl operator delete(void*) throw();
-#include "../../include/RandomGenerator.h"
+#include "RandomGenerator.h"
 
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);

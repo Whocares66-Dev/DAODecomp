@@ -1,4 +1,4 @@
-#include "../../include/Renderer/RenderContext.h"
+#include "Renderer/RenderContext.h"
 // The two headers provide independent vector declarations.
 #include "Math/Matrix4x4f.h"
 

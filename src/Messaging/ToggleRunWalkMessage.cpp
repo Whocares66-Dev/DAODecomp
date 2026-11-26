@@ -1,4 +1,4 @@
-#include "../../include/ToggleRunWalkMessage.h"
+#include "ToggleRunWalkMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

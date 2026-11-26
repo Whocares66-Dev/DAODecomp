@@ -1,4 +1,4 @@
-#include "../../include/EC/IndoorStreamPolicy.h"
+#include "EC/IndoorStreamPolicy.h"
 
 class GameModeController {
 public:

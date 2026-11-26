@@ -1,4 +1,4 @@
-#include "../../include/Graphics/RenderTarget.h"
+#include "Graphics/RenderTarget.h"
 
 
 // From src/Rendering/0x00876630_Graphics_RenderTarget_RenderTarget.cpp

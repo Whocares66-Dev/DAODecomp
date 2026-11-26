@@ -1,4 +1,4 @@
-#include "../../include/DirtyFlaggable.h"
+#include "DirtyFlaggable.h"
 
 // From src/Game/0x00798040_DirtyFlaggable_DirtyFlaggable.cpp
 // FUNCTION: 0x00798040

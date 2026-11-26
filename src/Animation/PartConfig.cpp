@@ -1,4 +1,4 @@
-#include "../../include/LookAt/PartConfig.h"
+#include "LookAt/PartConfig.h"
 
 // From src/Animation/0x007F5C40_LookAt_PartConfig_Load.cpp
 // FUNCTION: 0x007F5C40

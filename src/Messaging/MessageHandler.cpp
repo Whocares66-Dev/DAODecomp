@@ -1,4 +1,4 @@
-#include "../../include/Messages/Private/MessageHandler.h"
+#include "Messages/Private/MessageHandler.h"
 
 Messages::Private::MessageHandler::MessageHandler()
 {

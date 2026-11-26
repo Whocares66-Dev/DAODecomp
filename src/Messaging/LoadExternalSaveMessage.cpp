@@ -1,4 +1,4 @@
-#include "../../include/LoadExternalSaveMessage.h"
+#include "LoadExternalSaveMessage.h"
 
 __forceinline void LinkGameMessageParent()
 {

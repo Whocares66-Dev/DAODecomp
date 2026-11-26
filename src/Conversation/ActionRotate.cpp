@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionRotate.h"
+#include "EC/Cutscene/Actor/ActionRotate.h"
 
 // From src/Conversation/0x007D3460_EC_Cutscene_Actor_ActionRotate_Update.cpp
 // FUNCTION: 0x007D3460

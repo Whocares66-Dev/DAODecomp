@@ -1,4 +1,4 @@
-#include "../../include/TexManager/DDSResourceHelper.h"
+#include "TexManager/DDSResourceHelper.h"
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 namespace ECMemory {

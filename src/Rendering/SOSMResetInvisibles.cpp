@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SOSMResetInvisibles.h"
+#include "Renderer/SOSMResetInvisibles.h"
 
 __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* arg)
 {

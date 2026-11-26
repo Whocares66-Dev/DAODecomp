@@ -2,14 +2,15 @@
 // Drafted by tools/gen_headers.py for Animation::ModelAnimation: verify and fix; every line is from what matched files prove.
 #include "Gff4/ListReader.h"
 #include "Graphics/IMemoryFootprint.h"
+#include "Multithreading/SynchSafePointerList.h"
 #include "Resources.h"
-#include <string>
+#include "ECBase/ECString.h"
 #include <vector>
 #include <stddef.h>
 class Elem; class OutTrack;
 
 namespace Animation {
-class ModelAnimation : public Graphics::IMemoryFootprint {
+class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimation>, public Graphics::IMemoryFootprint {
 public:
     void BindTracks(const std::vector<Elem>& bones, OutTrack* outTracks);  // 0x008164C0
     int FindEventIndex(double t);  // 0x00815EE0
@@ -18,9 +19,8 @@ public:
     virtual ~ModelAnimation();  // slot 0, 0x00816960 (scalar deleting destructor)
     virtual void GetMemoryFootprint(int* bytes, int* other);  // slot 1, 0x008158E0
 
-    int* unk4;  // +0x4
     float clipLength;  // +0x8
-    std::wstring name;  // +0xC
+    ECBase::ECString name;  // +0xC
     int unk28;  // +0x28
     unsigned char unk2C;  // +0x2C
     unsigned char unk2d;  // +0x2D
@@ -30,11 +30,9 @@ public:
     Resources r34;  // +0x34
     Gff4::ListReader list38;  // +0x38
     char unk48[8];  // +0x48 (a ModelAnimationArray: no header yet)
-    char pad_0050[0x38];  // +0x50 to the end, nothing proves a field
 };
 }
 typedef char Animation__ModelAnimation_size[sizeof(Animation::ModelAnimation) == 0x88 ? 1 : -1];
-typedef char Animation__ModelAnimation_off_unk4[offsetof(Animation::ModelAnimation, unk4) == 0x4 ? 1 : -1];
 typedef char Animation__ModelAnimation_off_clipLength[offsetof(Animation::ModelAnimation, clipLength) == 0x8 ? 1 : -1];
 typedef char Animation__ModelAnimation_off_name[offsetof(Animation::ModelAnimation, name) == 0xC ? 1 : -1];
 typedef char Animation__ModelAnimation_off_unk28[offsetof(Animation::ModelAnimation, unk28) == 0x28 ? 1 : -1];

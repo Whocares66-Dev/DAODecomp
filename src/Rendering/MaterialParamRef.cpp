@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MaterialParamRef.h"
+#include "Graphics/MaterialParamRef.h"
 
 namespace Graphics {
 class MaterialDriver {

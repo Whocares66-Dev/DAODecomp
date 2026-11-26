@@ -1,5 +1,5 @@
 #include "D3DDriver/D3DGraphicsDriver.h"
-#include "../../include/D3DDriver/D3DResetable.h"
+#include "D3DDriver/D3DResetable.h"
 
 // From src/Rendering/0x00868050_D3DDriver_D3DResetable_IsLost.cpp
 // FUNCTION: 0x00868050

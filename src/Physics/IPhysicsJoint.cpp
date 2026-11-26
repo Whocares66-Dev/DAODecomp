@@ -1,4 +1,4 @@
-#include "../../include/Physics/IPhysicsJoint.h"
+#include "Physics/IPhysicsJoint.h"
 
 // Emit the inline destructor for the owner-unit byte and vftable checks.
 #pragma inline_depth(0)

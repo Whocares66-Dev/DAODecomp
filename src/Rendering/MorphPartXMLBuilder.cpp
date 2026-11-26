@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/MorphPartXMLBuilder.h"
+#include "GraphicsStructures/MorphPartXMLBuilder.h"
 
 extern ECBase::ECString g_morphNameAttribute;
 

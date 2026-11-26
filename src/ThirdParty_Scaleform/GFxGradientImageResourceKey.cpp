@@ -1,4 +1,4 @@
-#include "../../include/GFxGradientImageResourceKey.h"
+#include "GFxGradientImageResourceKey.h"
 
 // From src/ThirdParty_Scaleform/0x009CED40_FUN_009CED40.cpp
 // FUNCTION: 0x009CED40

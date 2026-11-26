@@ -1,4 +1,4 @@
-#include "../../include/ECFileAccess/DirectoryEntry.h"
+#include "ECFileAccess/DirectoryEntry.h"
 
 extern "C" int __cdecl _wcsnicmp(const wchar_t* a, const wchar_t* b, unsigned n);
 

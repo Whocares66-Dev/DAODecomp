@@ -1,7 +1,7 @@
 #include "ECBase/ECString.h"
 #include "Renderer/FrameBufferResource.h"
 #include <algorithm>
-#include "../../include/Renderer/FrameBufferEffects.h"
+#include "Renderer/FrameBufferEffects.h"
 #include "TexManager/TextureManager.h"
 #include "SmartData/TokenManager.h"
 #include "Renderer/ICameraInternal.h"

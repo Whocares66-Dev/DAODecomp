@@ -5,7 +5,7 @@
 #include "GFxSGMLParser.h"
 
 #ifndef GFC_NO_CSS_SUPPORT
-#include "Text/GFxStyleSheet.h"
+#include "GFxStyleSheet.h"
 #else
 class GFxTextStyleManager;
 #endif

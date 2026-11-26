@@ -1,5 +1,5 @@
 #include "gfx/GRefCount.h"
-#include "../../include/GFxMovieDefImplKey.h"
+#include "GFxMovieDefImplKey.h"
 
 
 // Concrete key interface storage, accessed through the canonical abstract base.

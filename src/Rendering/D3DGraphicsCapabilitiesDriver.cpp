@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DGraphicsCapabilitiesDriver.h"
+#include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
 #include "ECBase/ECString.h"
 
 namespace EngineServices {

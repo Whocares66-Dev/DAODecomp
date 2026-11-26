@@ -1,4 +1,4 @@
-#include "../../include/AnimationRequest.h"
+#include "AnimationRequest.h"
 
 // From src/Game/0x00694CB0_AnimationRequest_AnimationRequest.cpp
 // FUNCTION: 0x00694CB0

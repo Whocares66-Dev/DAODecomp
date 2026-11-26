@@ -1,5 +1,5 @@
 #include "CCCreature.h"
-#include "../../include/KDCreatureNode.h"
+#include "KDCreatureNode.h"
 
 
 // From src/AI/0x0067A270_KDCreatureNode_LinkSorted.cpp

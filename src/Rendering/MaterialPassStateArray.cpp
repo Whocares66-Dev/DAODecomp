@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MaterialPassStateArray.h"
+#include "Graphics/MaterialPassStateArray.h"
 
 // From src/Rendering/0x004F3500_Graphics_MaterialPassStateArray_Clear.cpp
 // FUNCTION: 0x004F3500

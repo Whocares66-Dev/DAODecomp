@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionTogglePhysics.h"
+#include "EC/Cutscene/Actor/ActionTogglePhysics.h"
 
 // From src/Conversation/0x007CFC90_EC_Cutscene_Actor_ActionTogglePhysics_Update.cpp
 // FUNCTION: 0x007CFC90

@@ -1,4 +1,4 @@
-#include "../../include/Animation/KeyTrack.h"
+#include "Animation/KeyTrack.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t count);
 

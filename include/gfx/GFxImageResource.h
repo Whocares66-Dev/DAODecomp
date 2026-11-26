@@ -149,6 +149,16 @@ class GFxImageCreateInfo
         pRenderConfig = rconfigArg;
     }
 
+    void SetStates(GFxFileOpener* openerArg, GFxRenderConfig* rconfigArg,
+                   GFxLog* plogArg, GFxJpegSupport* pjpegArg, GFxPngSupport* ppngArg)
+    {
+        pFileOpener = openerArg;
+        pRenderConfig = rconfigArg;
+        pLog = plogArg;
+        pJpegSupport = pjpegArg;
+        pPngSupport = ppngArg;
+    }
+
     void SetType(InputType itypeArg) { Type = itypeArg; }
     void SetImage(GImage* imageArg) { SetType(Input_Image); pImage = imageArg; }
 };

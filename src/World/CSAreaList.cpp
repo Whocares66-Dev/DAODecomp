@@ -1,5 +1,5 @@
 #include "ECBase/ECString.h"
-#include "../../include/CSAreaList.h"
+#include "CSAreaList.h"
 #include <string.h>
 
 // Keep the engine string vector destructor as an out-of-line call.

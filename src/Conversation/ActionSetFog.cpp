@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionSetFog.h"
+#include "EC/Cutscene/Actor/ActionSetFog.h"
 
 namespace Graphics {
 void SetFogOverride(const void* fog_or_null);

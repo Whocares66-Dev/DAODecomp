@@ -1,4 +1,4 @@
-#include "../../include/GFxMovieDefImplKeyInterface.h"
+#include "GFxMovieDefImplKeyInterface.h"
 
 unsigned __fastcall FUN_00917DE0(unsigned char* p);
 

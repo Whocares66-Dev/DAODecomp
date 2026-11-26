@@ -1,4 +1,4 @@
-#include "../../include/GFxStyledText.h"
+#include "GFxStyledText.h"
 
 // Clears the text and releases its owned storage and references.
 // FUNCTION: 0x0098D3A0

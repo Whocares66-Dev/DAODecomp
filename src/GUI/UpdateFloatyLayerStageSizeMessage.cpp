@@ -1,4 +1,4 @@
-#include "../../include/GUI/UpdateFloatyLayerStageSizeMessage.h"
+#include "GUI/UpdateFloatyLayerStageSizeMessage.h"
 #include "ECBase/ECString.h"
 
 class Archive {

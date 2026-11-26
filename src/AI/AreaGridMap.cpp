@@ -1,4 +1,4 @@
-#include "../../include/Pathfinding/AreaGridMap.h"
+#include "Pathfinding/AreaGridMap.h"
 
 typedef std::map<int, Pathfinding::AreaGridEntry*>::_Mybase ClipTree;
 template<> void ClipTree::_Erase(_Nodeptr);

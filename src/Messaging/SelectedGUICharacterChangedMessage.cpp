@@ -1,4 +1,4 @@
-#include "../../include/SelectedGUICharacterChangedMessage.h"
+#include "SelectedGUICharacterChangedMessage.h"
 #include "ECBase/ECString.h"
 
 

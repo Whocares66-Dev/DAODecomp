@@ -1,5 +1,5 @@
 #include "VC8StringOperations.h"
-#include "../../include/Renderer/FBBackbufferResource.h"
+#include "Renderer/FBBackbufferResource.h"
 
 int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 

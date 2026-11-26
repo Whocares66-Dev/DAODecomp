@@ -1,8 +1,8 @@
 #include <string>
 #include <vector>
-#include "../../include/CreatureProperty.h"
-#include "../../include/CreatureProperties.h"
-#include "../../include/DerivedFunctionality.h"
+#include "CreatureProperty.h"
+#include "CreatureProperties.h"
+#include "DerivedFunctionality.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

@@ -1,4 +1,4 @@
-#include "../../include/AreaEntry.h"
+#include "AreaEntry.h"
 
 // FUNCTION: 0x0067A0B0
 AreaEntry::AreaEntry()

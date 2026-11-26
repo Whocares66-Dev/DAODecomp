@@ -1,4 +1,4 @@
-#include "../../include/EclipseGFxFileOpener.h"
+#include "EclipseGFxFileOpener.h"
 
 // From src/GUI/0x005113A0_EclipseGFxFileOpener_OpenFile.cpp
 // FUNCTION: 0x005113A0

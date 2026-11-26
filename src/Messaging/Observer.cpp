@@ -1,5 +1,5 @@
-#include "../../include/Messages/Observer.h"
-#include "../../include/Messages/Observable.h"
+#include "Messages/Observer.h"
+#include "Messages/Observable.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 // VC8 intrin.h and the Platform SDK disagree on volatile for these intrinsics.

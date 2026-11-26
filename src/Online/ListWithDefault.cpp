@@ -1,4 +1,4 @@
-#include "../../include/ListWithDefault.h"
+#include "ListWithDefault.h"
 
 // FUNCTION: 0x0048A880
 ListWithDefault::ListWithDefault(ListDefault d) : def(d)

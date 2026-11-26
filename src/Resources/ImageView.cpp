@@ -1,4 +1,4 @@
-#include "../../include/Gff4/ImageView.h"
+#include "Gff4/ImageView.h"
 
 namespace Gff4 {
 struct TemplateOut {

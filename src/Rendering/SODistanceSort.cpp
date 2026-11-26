@@ -1,5 +1,5 @@
 #include "Stub.h"
-#include "../../include/Renderer/SODistanceSort.h"
+#include "Renderer/SODistanceSort.h"
 
 Renderer::ISubmissionOperation::ISubmissionOperation(void* arg)
 {

@@ -1,4 +1,4 @@
-#include "../../include/NxConvexForceFieldShapeDesc.h"
+#include "NxConvexForceFieldShapeDesc.h"
 
 // From src/ThirdParty_PhysX/0x008A4B30_NxConvexForceFieldShapeDesc_isValid.cpp
 // FUNCTION: 0x008A4B30

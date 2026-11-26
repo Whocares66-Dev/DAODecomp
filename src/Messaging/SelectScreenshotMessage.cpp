@@ -1,4 +1,4 @@
-#include "../../include/SelectScreenshotMessage.h"
+#include "SelectScreenshotMessage.h"
 #include "ECBase/ECString.h"
 
 

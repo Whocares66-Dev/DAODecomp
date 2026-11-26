@@ -1,4 +1,4 @@
-#include "../../include/Pathfinding/MapSuperAbstractionSearchEnvironment.h"
+#include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
 
 // From src/AI/0x00A45650_Pathfinding_MapSuperAbstractionSearchEnvironment_MapSuperAbstractionSearchEnviro.cpp
 // FUNCTION: 0x00A45650

@@ -1,4 +1,4 @@
-#include "../../include/GFxFontResourceCreator.h"
+#include "GFxFontResourceCreator.h"
 
 extern "C" void _ReadWriteBarrier();
 

@@ -1,4 +1,4 @@
-#include "../../include/ECResMan/ReadRequest.h"
+#include "ECResMan/ReadRequest.h"
 
 // From src/Resources/0x004C4DE0_ECResMan_ReadRequest_ReadRequest.cpp
 // FUNCTION: 0x004C4DE0

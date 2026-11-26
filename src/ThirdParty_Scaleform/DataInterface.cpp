@@ -1,4 +1,4 @@
-#include "../../include/GFxResourceData/DataInterface.h"
+#include "GFxResourceData/DataInterface.h"
 
 // Storage for concrete resource creators, viewed here through their DataInterface base.
 extern unsigned char DAT_00C17D28[];

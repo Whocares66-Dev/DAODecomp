@@ -1,4 +1,4 @@
-#include "../../include/Physics/DistanceJoint.h"
+#include "Physics/DistanceJoint.h"
 
 void __cdecl operator delete(void*);
 

@@ -1,4 +1,4 @@
-#include "../../include/CSSTextFormatLoader.h"
+#include "CSSTextFormatLoader.h"
 
 // From src/ThirdParty_Scaleform/0x009AD710_FUN_009AD710.cpp
 // FUNCTION: 0x009AD710

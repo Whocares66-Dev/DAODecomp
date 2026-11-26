@@ -1,4 +1,4 @@
-#include "../../include/CastRecord.h"
+#include "CastRecord.h"
 extern ECBase::ECString g_emptyString;
 #define unk0 ability
 #define unk4 targetId

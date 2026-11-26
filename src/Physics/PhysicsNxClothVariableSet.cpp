@@ -1,4 +1,4 @@
-#include "../../include/Physics/PhysicsNxClothVariableSet.h"
+#include "Physics/PhysicsNxClothVariableSet.h"
 
 // From src/Physics/0x00838700_Physics_PhysicsNxClothVariableSet_Apply.cpp
 // FUNCTION: 0x00838700

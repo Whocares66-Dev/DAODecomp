@@ -205,6 +205,7 @@ class GASValue
     GFxASCharacter* ToASCharacter(const GASEnvironment* penv) const;
     GASObjectInterface* ToObjectInterface(const GASEnvironment* penv) const;
     GASFunctionRef ToFunction() const;
+    GASFunctionRef ToFunction(const GASEnvironment* penv) const;
 
     enum Hint {
         NoHint, HintToNumber, HintToString
@@ -289,7 +290,7 @@ class GASFnCall : public GFxLogBase<GASFnCall>
         ThisFunctionRef = thisInArg.ToFunction();
     }
 
-    __forceinline virtual ~GASFnCall () { }
+    virtual ~GASFnCall (); // 0x00931740
 
     GASValue& Arg(int n) const;
 

@@ -1,4 +1,4 @@
-#include "../../include/GUI/GoToQuestMessage.h"
+#include "GUI/GoToQuestMessage.h"
 #include "ECBase/ECString.h"
 
 class Archive {

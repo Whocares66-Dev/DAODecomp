@@ -1,5 +1,5 @@
 #include "VC8StringOperations.h"
-#include "../../include/Renderer/FrameBufferResource.h"
+#include "Renderer/FrameBufferResource.h"
 #include "Renderer/FBRenderTargetResource.h"
 
 // The first derived field is at +0x2C in the resource constructors.

@@ -1,4 +1,4 @@
-#include "../../include/NXU/TiXmlAttributeSet.h"
+#include "NXU/TiXmlAttributeSet.h"
 
 namespace NXU {
 inline bool operator==(const TiXmlString& a, const TiXmlString& b)

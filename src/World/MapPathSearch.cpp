@@ -1,4 +1,4 @@
-#include "../../include/MapPathSearch.h"
+#include "MapPathSearch.h"
 
 namespace ECBase {
 template<class T> T ECDynArray<T>::s_default;

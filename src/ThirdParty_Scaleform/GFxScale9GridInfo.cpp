@@ -1,4 +1,4 @@
-#include "../../include/GFxScale9GridInfo.h"
+#include "GFxScale9GridInfo.h"
 
 // From src/ThirdParty_Scaleform/0x009D56B0_GFxScale9GridInfo_GFxScale9GridInfo.cpp
 // FUNCTION: 0x009D56B0

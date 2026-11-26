@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ObjectNodeBone.h"
+#include "GraphicsStructures/ObjectNodeBone.h"
 
 #include <new>
 

@@ -2,7 +2,7 @@
 #include "CResRef.h"
 // Local declarations use the engine string family called by this translation unit.
 
-#include "../../include/ECBase/ECString.h"
+#include "ECBase/ECString.h"
 
 struct ResRefBuffer { char data[65]; };
 

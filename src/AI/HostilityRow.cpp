@@ -1,5 +1,5 @@
 #include "Gff4/BlockRef.h"
-#include "../../include/HostilityRow.h"
+#include "HostilityRow.h"
 
 void operator delete(void* p);
 

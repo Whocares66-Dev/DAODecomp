@@ -1,5 +1,5 @@
 #include "GUI/FloatyPool.h"
-#include "../../include/PooledListNodePool.h"
+#include "PooledListNodePool.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

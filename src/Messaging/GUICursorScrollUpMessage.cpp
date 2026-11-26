@@ -1,4 +1,4 @@
-#include "../../include/GUICursorScrollUpMessage.h"
+#include "GUICursorScrollUpMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

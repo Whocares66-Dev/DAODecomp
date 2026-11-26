@@ -1,5 +1,5 @@
 #include "gfx/GRefCount.h"
-#include "../../include/GFxSystemFontResourceKey.h"
+#include "GFxSystemFontResourceKey.h"
 
 
 

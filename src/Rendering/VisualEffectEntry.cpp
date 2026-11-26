@@ -1,5 +1,5 @@
 #include "ECBase/ECDynArray.h"
-#include "../../include/VisualEffectCache.h"
+#include "VisualEffectCache.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
 

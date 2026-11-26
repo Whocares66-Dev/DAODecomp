@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DTextureCubeMap.h"
+#include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "Graphics/MemoryFootprintTally.h"
 

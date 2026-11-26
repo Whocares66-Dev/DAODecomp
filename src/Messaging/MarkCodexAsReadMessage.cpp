@@ -1,4 +1,4 @@
-#include "../../include/MarkCodexAsReadMessage.h"
+#include "MarkCodexAsReadMessage.h"
 #include "ECBase/ECString.h"
 
 // From src/Messaging/0x00774550_MarkCodexAsReadMessage_MarkCodexAsReadMessage.cpp

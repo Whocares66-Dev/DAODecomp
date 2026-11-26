@@ -1,4 +1,4 @@
-#include "../../include/ToggleHoldPartyMessage.h"
+#include "ToggleHoldPartyMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

@@ -1,5 +1,5 @@
 #include "Gff4/BlockRef.h"
-#include "../../include/EffectsHolder.h"
+#include "EffectsHolder.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EffectList.h"

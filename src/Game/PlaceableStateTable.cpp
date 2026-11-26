@@ -1,4 +1,4 @@
-#include "../../include/PlaceableStateTable.h"
+#include "PlaceableStateTable.h"
 
 #include <stddef.h>
 namespace {

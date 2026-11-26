@@ -1,4 +1,4 @@
-#include "../../include/NXU/TiXmlString.h"
+#include "NXU/TiXmlString.h"
 
 using NXU::TiXmlString;
 

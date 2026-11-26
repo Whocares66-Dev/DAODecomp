@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/EmitterFlipbook.h"
+#include "GraphicsStructures/EmitterFlipbook.h"
 
 // From src/Rendering/0x0053DAB0_GraphicsStructures_EmitterFlipbook_EmitterFlipbook.cpp
 // FUNCTION: 0x0053DAB0

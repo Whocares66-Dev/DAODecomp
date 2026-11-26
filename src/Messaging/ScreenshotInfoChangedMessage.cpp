@@ -1,4 +1,4 @@
-#include "../../include/ScreenshotInfoChangedMessage.h"
+#include "ScreenshotInfoChangedMessage.h"
 #include "ECBase/ECString.h"
 
 

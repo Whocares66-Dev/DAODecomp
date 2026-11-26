@@ -1,4 +1,4 @@
-#include "../../include/Renderer/FBEffectRequest.h"
+#include "Renderer/FBEffectRequest.h"
 
 // From src/Rendering/0x00455C70_Renderer_FBEffectRequest_FBEffectRequest.cpp
 // FUNCTION: 0x00455C70

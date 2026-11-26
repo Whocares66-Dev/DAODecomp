@@ -1,4 +1,4 @@
-#include "../../include/CNetLayerIdQueue.h"
+#include "CNetLayerIdQueue.h"
 
 // FUNCTION: 0x00A41FE0
 CNetLayerIdQueue::CNetLayerIdQueue(unsigned short tag)

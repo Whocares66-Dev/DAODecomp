@@ -1,4 +1,4 @@
-#include "../../include/AddInStatusMessage.h"
+#include "AddInStatusMessage.h"
 #include "ECBase/ECString.h"
 
 // From src/Messaging/0x007229D0_AddInStatusMessage_AddInStatusMessage.cpp

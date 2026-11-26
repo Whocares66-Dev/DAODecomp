@@ -1,4 +1,4 @@
-#include "../../include/Pathfinding/AbstractSearch.h"
+#include "Pathfinding/AbstractSearch.h"
 namespace Pathfinding {
 struct SearchEnv;
 }

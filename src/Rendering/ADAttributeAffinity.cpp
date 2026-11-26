@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ADAttributeAffinity.h"
+#include "Renderer/ADAttributeAffinity.h"
 
 // From src/Rendering/0x0046E2F0_Renderer_ADAttributeAffinity_Merge.cpp
 // FUNCTION: 0x0046E2F0

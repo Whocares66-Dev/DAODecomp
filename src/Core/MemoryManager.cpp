@@ -1,4 +1,4 @@
-#include "../../include/ECPrivate/MemoryManager.h"
+#include "ECPrivate/MemoryManager.h"
 
 extern int DAT_00BF4624;
 

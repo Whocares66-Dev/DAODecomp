@@ -1,6 +1,6 @@
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
-#include "../../include/Physics/ShapePrototype.h"
+#include "Physics/ShapePrototype.h"
 
 
 __forceinline void CopyMatrix(Math::Matrix4x4f* d, const Math::Matrix4x4f* s)

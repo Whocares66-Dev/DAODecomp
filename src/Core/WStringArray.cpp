@@ -1,4 +1,4 @@
-#include "../../include/WStringArray.h"
+#include "WStringArray.h"
 
 
 void __stdcall __ehvec_ctor(void* ptr, unsigned int size, int count, void (__thiscall *ctor)(void *), void (__thiscall *dtor)(void *));

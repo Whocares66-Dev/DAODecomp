@@ -1,4 +1,4 @@
-#include "../../include/ScriptStackValue.h"
+#include "ScriptStackValue.h"
 
 static volatile int g_sink;
 

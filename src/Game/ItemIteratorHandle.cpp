@@ -1,4 +1,4 @@
-#include "../../include/ItemIteratorHandle.h"
+#include "ItemIteratorHandle.h"
 
 // From src/Game/0x007641D0_ItemIteratorHandle_ItemIteratorHandle.cpp
 // FUNCTION: 0x007641D0

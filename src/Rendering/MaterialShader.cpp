@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MaterialShader.h"
+#include "Graphics/MaterialShader.h"
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager {

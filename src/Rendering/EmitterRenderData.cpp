@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/EmitterRenderData.h"
+#include "GraphicsStructures/EmitterRenderData.h"
 
 namespace Graphics {
 void* __cdecl GetSubmitDriver();

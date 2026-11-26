@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MaterialTextureParamRef.h"
+#include "Graphics/MaterialTextureParamRef.h"
 
 namespace Graphics {
 __declspec(noinline) void MaterialParam::GetMemoryFootprint(int* own, int* children)

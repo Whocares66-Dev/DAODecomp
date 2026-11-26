@@ -1,4 +1,4 @@
-#include "../../include/MinimapRefreshOperation.h"
+#include "MinimapRefreshOperation.h"
 
 __declspec(align(16)) struct Vec4f {
     float x;

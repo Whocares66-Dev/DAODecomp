@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/SpawnVolumeSphere.h"
+#include "GraphicsStructures/SpawnVolumeSphere.h"
 #include <xmmintrin.h>
 
 extern unsigned g_randomState;

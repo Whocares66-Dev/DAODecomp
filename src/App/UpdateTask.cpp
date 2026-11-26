@@ -1,4 +1,4 @@
-#include "../../include/Eclipse/UpdateTask.h"
+#include "Eclipse/UpdateTask.h"
 #include "Multithreading/ThreadManager.h"
 
 namespace Eclipse {

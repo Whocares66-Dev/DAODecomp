@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionSnapToWalkmesh.h"
+#include "EC/Cutscene/Actor/ActionSnapToWalkmesh.h"
 
 static __forceinline Math::Vector4f operator+(const Math::Vector4f& a, const Math::Vector4f& b)
 {

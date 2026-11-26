@@ -1,4 +1,4 @@
-#include "../../include/Graphics/TextureVolume.h"
+#include "Graphics/TextureVolume.h"
 
 __declspec(noinline) Graphics::TextureInternal::TextureInternal()
     : nativeTexture(0), registeredMemory(0), flag1C(false), mutex(0)

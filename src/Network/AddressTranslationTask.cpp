@@ -1,4 +1,4 @@
-#include "../../include/AddressTranslationTask.h"
+#include "AddressTranslationTask.h"
 
 struct hostent;
 

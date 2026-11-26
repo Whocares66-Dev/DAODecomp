@@ -2,7 +2,7 @@
 
 // Scene headers supply their own VC8 container layouts.
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
-#include "../../include/Renderer/LightManagerDefault.h"
+#include "Renderer/LightManagerDefault.h"
 #undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #include "GraphicsStructures/ObjectNodePointLight.h"
 

@@ -483,7 +483,7 @@ void GFxFontData::ReadCodeTable(GFxStream* inArg)
 
 int GFxFontData::GetGlyphIndex(UInt16 codeArg)
 {
-    UInt glyphIndexVar;
+    UInt16 glyphIndexVar;
     if (CodeTable.get(codeArg, &glyphIndexVar))
     {
         return glyphIndexVar;

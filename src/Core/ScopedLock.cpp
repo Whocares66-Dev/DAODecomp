@@ -1,4 +1,4 @@
-#include "../../include/Multithreading/ScopedLock.h"
+#include "Multithreading/ScopedLock.h"
 
 // From src/Core/0x004C4D00_Multithreading_ScopedLock_ScopedLock.cpp
 // FUNCTION: 0x004C4D00

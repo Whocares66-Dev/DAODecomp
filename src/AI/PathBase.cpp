@@ -1,4 +1,4 @@
-#include "../../include/Pathfinding/PathBase.h"
+#include "Pathfinding/PathBase.h"
 
 namespace ECMemory {
 }

@@ -1,4 +1,4 @@
-#include "../../include/RawInputMessage.h"
+#include "RawInputMessage.h"
 #include "ECBase/ECString.h"
 
 void* operator new(unsigned int size);

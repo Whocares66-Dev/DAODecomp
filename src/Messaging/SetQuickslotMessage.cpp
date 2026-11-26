@@ -1,5 +1,5 @@
 #include "ECBase/ECString.h"
-#include "../../include/SetQuickslotMessage.h"
+#include "SetQuickslotMessage.h"
 
 extern unsigned int DAT_00C1D264;
 

@@ -1,4 +1,4 @@
-#include "../../include/HttpManager.h"
+#include "HttpManager.h"
 #include "ECBase/ECString.h"
 #include "Online/HttpRequest.h"
 namespace DirtySDK { void ProtoHttpAbort(ProtoHttpRef*); ProtoHttpRef* ProtoHttpCreate(int); void ProtoHttpControl(ProtoHttpRef*,int,int,int,int); int ProtoHttpStatus(ProtoHttpRef*,int,char*,int); int ProtoHttpStatus(int,int,int,int); int ProtoHttpPost(ProtoHttpRef*,const char*,const char*,int,int) throw(); int ProtoHttpGet(ProtoHttpRef*,const char*,int) throw(); int ProtoHttpControl(ProtoHttpRef*,int,int,int,const char*) throw(); int ProtoHttpSend(ProtoHttpRef*,const char*,int); void ProtoHttpUpdate(ProtoHttpRef*); int ProtoHttpRecv(ProtoHttpRef*,void*,int,int); void ProtoHttpDestroy(ProtoHttpRef*) throw(); }

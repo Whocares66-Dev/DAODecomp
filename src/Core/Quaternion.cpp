@@ -1,4 +1,4 @@
-#include "../../include/Quaternion.h"
+#include "Quaternion.h"
 
 static __forceinline float TwiceDiffTimes(float a, float b, float c)
 {

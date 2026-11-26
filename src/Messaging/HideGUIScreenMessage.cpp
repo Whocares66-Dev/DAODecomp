@@ -1,4 +1,4 @@
-#include "../../include/HideGUIScreenMessage.h"
+#include "HideGUIScreenMessage.h"
 
 
 

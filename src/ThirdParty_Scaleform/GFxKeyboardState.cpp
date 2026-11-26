@@ -1,4 +1,4 @@
-#include "../../include/GFxKeyboardState.h"
+#include "GFxKeyboardState.h"
 #include <string.h>
 
 GFxKeyboardState::KeyQueue::KeyQueue()

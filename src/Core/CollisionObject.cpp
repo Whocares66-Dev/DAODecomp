@@ -1,4 +1,4 @@
-#include "../../include/Math/AABB.h"
+#include "Math/AABB.h"
 
 namespace Math {
 struct __declspec(align(16)) Matrix4x4f {

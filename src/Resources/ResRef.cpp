@@ -1,4 +1,4 @@
-#include "../../include/ResRef.h"
+#include "ResRef.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {

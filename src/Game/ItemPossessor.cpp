@@ -1,7 +1,7 @@
 #include "CScriptEvent.h"
-#include "../../include/ItemPossessor.h"
-#include "../../include/ItemMove.h"
-#include "../../include/CCItem.h"
+#include "ItemPossessor.h"
+#include "ItemMove.h"
+#include "CCItem.h"
 
 extern unsigned int g_inventoryFlags;
 

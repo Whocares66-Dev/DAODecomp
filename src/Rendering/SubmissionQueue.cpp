@@ -1,5 +1,5 @@
 extern "C" void _ReadWriteBarrier();
-#include "../../include/Renderer/SubmissionQueue.h"
+#include "Renderer/SubmissionQueue.h"
 
 #include "Renderer/SubmissionQueueProgram.h"
 #include "Renderer/SubmissionQueueNULL.h"

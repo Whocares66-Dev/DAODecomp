@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SSShadowsEnabled.h"
+#include "Renderer/SSShadowsEnabled.h"
 
 namespace Renderer {
 namespace ShadowMaps {

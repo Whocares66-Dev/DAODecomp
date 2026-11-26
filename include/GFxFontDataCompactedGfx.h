@@ -21,7 +21,7 @@ public:
     virtual GRefCountedObject* Get(unsigned, unsigned); virtual void vf1C(); virtual float vfunction9(unsigned); virtual float vfunction10(unsigned, unsigned);
     virtual float vfunction11(unsigned);
     virtual float vfunction12(unsigned);
-    virtual Rect* vf30(unsigned, Rect*); virtual int GetColumnCount(); virtual const char* vf38() const; virtual bool vf3C(); virtual void* vfunction17(void*);
+    virtual Rect* vf30(unsigned, Rect*); virtual int GetColumnCount(); virtual const char* vf38() const; virtual bool vf3C(); virtual void* GetCharRanges(void*);
 
     ObjectRef unk20; int pad24[2]; Buffer unk2C;
     GFxFont_data data; int pad60;

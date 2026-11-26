@@ -1,4 +1,4 @@
-#include "../../include/DoubleArray.h"
+#include "DoubleArray.h"
 
 namespace ECMemory {
 void __cdecl Free(void* p);

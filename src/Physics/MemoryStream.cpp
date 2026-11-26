@@ -1,4 +1,4 @@
-#include "../../include/Physics/MemoryStream.h"
+#include "Physics/MemoryStream.h"
 
 
 namespace Physics {

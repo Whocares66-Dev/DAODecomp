@@ -1,4 +1,4 @@
-#include "../../include/GASEnvironment.h"
+#include "GASEnvironment.h"
 #define unk28 values.values[0].type
 #define unk38 values.values[1].type
 #define unk48 values.values[2].type

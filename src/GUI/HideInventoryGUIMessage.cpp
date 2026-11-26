@@ -1,4 +1,4 @@
-#include "../../include/GUI/HideInventoryGUIMessage.h"
+#include "GUI/HideInventoryGUIMessage.h"
 #include "ECBase/ECString.h"
 
 

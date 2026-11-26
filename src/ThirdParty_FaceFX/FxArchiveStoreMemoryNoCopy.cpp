@@ -1,4 +1,4 @@
-#include "../../include/OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
+#include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 
 namespace OC3Ent {
 namespace Face {

@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MaterialTextureDeclaration.h"
+#include "Graphics/MaterialTextureDeclaration.h"
 
 // From src/Rendering/0x004FEA00_Graphics_MaterialTextureDeclaration_MaterialTextureDeclaration.cpp
 // FUNCTION: 0x004FEA00

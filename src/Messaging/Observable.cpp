@@ -1,5 +1,5 @@
-#include "../../include/Messages/Observable.h"
-#include "../../include/Messages/Observer.h"
+#include "Messages/Observable.h"
+#include "Messages/Observer.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // The game's std::vector<Messages::Observer*>::s_default.

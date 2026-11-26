@@ -1,4 +1,4 @@
-#include "../../include/Math/Sphere.h"
+#include "Math/Sphere.h"
 
 // From src/Core/0x00451C70_Math_Sphere_Sphere.cpp
 // FUNCTION: 0x00451C70

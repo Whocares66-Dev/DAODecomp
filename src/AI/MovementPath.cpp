@@ -1,4 +1,4 @@
-#include "../../include/MovementPath.h"
+#include "MovementPath.h"
 
 namespace GameModes {
 float __cdecl DistanceToFocus2D(void* position);

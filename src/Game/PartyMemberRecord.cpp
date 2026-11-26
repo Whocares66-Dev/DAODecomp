@@ -1,4 +1,4 @@
-#include "../../include/PartyMemberRecord.h"
+#include "PartyMemberRecord.h"
 
 // From src/Game/0x0062EA80_PartyMemberRecord_PartyMemberRecord.cpp
 // FUNCTION: 0x0062EA80

@@ -1,15 +1,15 @@
-#include "../../include/Command.h"
-#include "../../include/CResGFF.h"
+#include "Command.h"
+#include "CResGFF.h"
 #undef GetObject  // windows.h (through CResGFF.h's Resources.h) maps it to GetObjectA; the member is CDataArrays::GetObject
-#include "../../include/ECBase/ECString.h"
-#include "../../include/LocString.h"
-#include "../../include/Gff4/Template.h"
-#include "../../include/Gff4/RootedFile.h"
-#include "../../include/dao_vc8_intrin.h"
+#include "ECBase/ECString.h"
+#include "LocString.h"
+#include "Gff4/Template.h"
+#include "Gff4/RootedFile.h"
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#include "../../include/CResGFF.h"
+#include "CResGFF.h"
 #undef GetObject
-#include "../../include/Command.h"
+#include "Command.h"
 extern CRules* g_rules;
 class CCItem { public: ECBase::ECString GetIconName(); };
 class CClientExoApp { public: CCItem* GetItemById(unsigned int); };

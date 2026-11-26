@@ -1,4 +1,4 @@
-#include "../../include/Physics/BoxShapePrototype.h"
+#include "Physics/BoxShapePrototype.h"
 
 struct Vec3T {
     float x, y, z;

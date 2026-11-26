@@ -1,5 +1,5 @@
 #include "ECBase/ECString.h"
-#include "../../include/Renderer/ADIncludesSemanticAffinity.h"
+#include "Renderer/ADIncludesSemanticAffinity.h"
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 #include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 

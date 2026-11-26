@@ -1,4 +1,4 @@
-#include "../../include/HideFullScreenGUIMessage.h"
+#include "HideFullScreenGUIMessage.h"
 #include "ECBase/ECString.h"
 
 

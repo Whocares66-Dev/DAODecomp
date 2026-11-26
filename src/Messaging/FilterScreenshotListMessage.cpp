@@ -1,4 +1,4 @@
-#include "../../include/FilterScreenshotListMessage.h"
+#include "FilterScreenshotListMessage.h"
 #include "ECBase/ECString.h"
 
 

@@ -1,4 +1,4 @@
-#include "../../include/Animation/ModelAnimationNode.h"
+#include "Animation/ModelAnimationNode.h"
 #include <stdlib.h>
 #include <xmmintrin.h>
 

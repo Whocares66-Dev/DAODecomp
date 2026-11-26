@@ -1,4 +1,4 @@
-#include "../../include/CancelTOSMessage.h"
+#include "CancelTOSMessage.h"
 #include "ECBase/ECString.h"
 
 

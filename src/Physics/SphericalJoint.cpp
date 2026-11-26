@@ -1,4 +1,4 @@
-#include "../../include/Physics/SphericalJoint.h"
+#include "Physics/SphericalJoint.h"
 
 void __cdecl operator delete(void*);
 

@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionOrientationFollowsCurve.h"
+#include "EC/Cutscene/Actor/ActionOrientationFollowsCurve.h"
 
 
 // FUNCTION: 0x007CFD60

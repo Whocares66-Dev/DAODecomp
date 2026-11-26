@@ -1,4 +1,4 @@
-#include "../../include/GFxRemoveObject2.h"
+#include "GFxRemoveObject2.h"
 
 class FUN_00917220 { public: char* unk0; unsigned unk4; };
 

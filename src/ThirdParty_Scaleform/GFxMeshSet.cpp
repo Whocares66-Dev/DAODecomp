@@ -1,4 +1,4 @@
-#include "../../include/GFxMeshSet.h"
+#include "GFxMeshSet.h"
 #define unk1C array1.data
 #define unk20 array1.a
 #define unk24 array1.b

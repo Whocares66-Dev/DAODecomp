@@ -1,4 +1,4 @@
-#include "../../include/AttackRecord.h"
+#include "AttackRecord.h"
 
 #include "CClientExoApp.h"
 

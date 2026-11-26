@@ -1,5 +1,5 @@
-#include "../../include/AnimWeightRequests.h"
-#include "../../include/AnimBase.h"
+#include "AnimWeightRequests.h"
+#include "AnimBase.h"
 
 // the exe calls resize(n) out of line (0x007F4CC0)
 template<> void std::vector<AnimWeightRequests::Request>::resize(size_type);

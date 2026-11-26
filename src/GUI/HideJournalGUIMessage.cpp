@@ -1,4 +1,4 @@
-#include "../../include/GUI/HideJournalGUIMessage.h"
+#include "GUI/HideJournalGUIMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00c332a4;

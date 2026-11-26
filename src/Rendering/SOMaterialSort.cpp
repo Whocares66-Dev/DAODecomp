@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SOMaterialSort.h"
+#include "Renderer/SOMaterialSort.h"
 
 Renderer::ISubmissionOperation::ISubmissionOperation(void* arg)
 {

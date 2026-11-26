@@ -1,4 +1,4 @@
-#include "../../include/EclipseGFxImageCreator.h"
+#include "EclipseGFxImageCreator.h"
 
 namespace GUI {
 class ScaleformManager {

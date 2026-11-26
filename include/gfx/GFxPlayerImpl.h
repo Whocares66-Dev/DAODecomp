@@ -204,8 +204,7 @@ class GFxMoviePreloadTask : public GFxTask
     GFxString Url;
     GFxString UrlStrGfx;
     GPtr<GFxMovieDefImpl> pDefImpl;
-    GLock DefImplLock;
-    volatile bool Done;
+    volatile UInt32 Done;
 };
 
 class GFxLoadQueueEntryMT_LoadMovie : public GFxLoadQueueEntryMT

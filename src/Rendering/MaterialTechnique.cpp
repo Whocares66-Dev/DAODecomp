@@ -4,7 +4,7 @@ namespace std {
 template<> basic_string<wchar_t>::basic_string();
 template<> basic_string<wchar_t>::~basic_string();
 }
-#include "../../include/Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialTechnique.h"
 template<> __declspec(noinline) void std::vector<Graphics::MaterialPass*>::push_back(Graphics::MaterialPass* const& value) {
     if (_Mylast != _Myend) *_Mylast++ = value;
     else _Insert_n(end(), 1, value);

@@ -1,5 +1,5 @@
 #include "ECBase/ECString.h"
-#include "../../include/Renderer/SOFBEffectStage.h"
+#include "Renderer/SOFBEffectStage.h"
 
 inline Renderer::ISubmissionOperation::~ISubmissionOperation() {}
 

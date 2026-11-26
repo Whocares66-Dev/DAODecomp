@@ -1,4 +1,4 @@
-#include "../../include/LoadModuleResourcesTask.h"
+#include "LoadModuleResourcesTask.h"
 
 class ModuleResourceManager {
 public:

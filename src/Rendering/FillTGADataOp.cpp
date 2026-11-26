@@ -1,4 +1,4 @@
-#include "../../include/TexManager/FillTGADataOp.h"
+#include "TexManager/FillTGADataOp.h"
 
 // From src/Rendering/0x0084C4C0_TexManager_FillTGADataOp_Execute.cpp
 // FUNCTION: 0x0084C4C0

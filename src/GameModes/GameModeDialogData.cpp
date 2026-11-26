@@ -1,4 +1,4 @@
-#include "../../include/GameModeDialogData.h"
+#include "GameModeDialogData.h"
 
 
 

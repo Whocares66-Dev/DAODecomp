@@ -1,4 +1,4 @@
-#include "../../include/DoLoginMessage.h"
+#include "DoLoginMessage.h"
 #include "ECBase/ECString.h"
 
 

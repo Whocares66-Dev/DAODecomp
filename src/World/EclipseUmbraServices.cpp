@@ -1,4 +1,4 @@
-#include "../../include/Renderer/EclipseUmbraServices.h"
+#include "Renderer/EclipseUmbraServices.h"
 
 size_t mbstowcs(wchar_t* dest, const char* src, size_t count);
 

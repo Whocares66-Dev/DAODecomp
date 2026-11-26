@@ -1,4 +1,4 @@
-#include "../../include/TiXmlParsingData.h"
+#include "TiXmlParsingData.h"
 
 extern int DAT_00aeed98[];
 

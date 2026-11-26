@@ -3,7 +3,7 @@
 #include "AddressTranslationTask.h"
 #include "ECBase/ECString.h"
 #include "Multithreading/ThreadManager.h"
-#include "../../include/CNetLayerInternal.h"
+#include "CNetLayerInternal.h"
 
 struct EndpointRecord {
     int a, b, c, d;

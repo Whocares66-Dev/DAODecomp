@@ -1,4 +1,4 @@
-#include "../../include/GameModeLoadingState.h"
+#include "GameModeLoadingState.h"
 #include "ECBase/ECString.h"
 
 

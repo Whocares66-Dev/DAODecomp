@@ -1,4 +1,4 @@
-#include "../../include/PlaySoundSetEntryMessage.h"
+#include "PlaySoundSetEntryMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

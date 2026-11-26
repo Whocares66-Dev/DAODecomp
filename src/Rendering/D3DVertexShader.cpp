@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DVertexShader.h"
+#include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/ShaderConstantTable.h"
 class ID3DXConstantTable { public: virtual long __stdcall QueryInterface(void*,void**); virtual unsigned long __stdcall AddRef(); virtual unsigned long __stdcall Release(); };
 long __stdcall D3DXGetShaderConstantTable(const unsigned long*,ID3DXConstantTable**);

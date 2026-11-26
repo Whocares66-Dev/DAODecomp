@@ -1,5 +1,5 @@
 #include "gfx/GRefCount.h"
-#include "../../include/GASDoAction.h"
+#include "GASDoAction.h"
 
 struct GAS {
     virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c();

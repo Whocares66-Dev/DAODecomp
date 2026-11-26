@@ -1,4 +1,4 @@
-#include "../../include/HideAbilityHeaderMessage.h"
+#include "HideAbilityHeaderMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

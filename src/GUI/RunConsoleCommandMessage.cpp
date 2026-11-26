@@ -1,4 +1,4 @@
-#include "../../include/GUI/RunConsoleCommandMessage.h"
+#include "GUI/RunConsoleCommandMessage.h"
 
 namespace {
 class Archive {

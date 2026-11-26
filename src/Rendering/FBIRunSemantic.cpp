@@ -1,4 +1,4 @@
-#include "../../include/Renderer/FBIRunSemantic.h"
+#include "Renderer/FBIRunSemantic.h"
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 
 namespace Renderer {

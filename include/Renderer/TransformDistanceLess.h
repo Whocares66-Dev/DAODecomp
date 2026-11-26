@@ -1,6 +1,7 @@
 #pragma once
 
 #include <xmmintrin.h>
+#include "Math/Vector4f.h"
 
 struct Transform {
 	float m[4][4];
@@ -16,9 +17,12 @@ public:
 namespace Renderer {
 class TransformDistanceLess {
 public:
+    TransformDistanceLess() {}
+    __forceinline TransformDistanceLess(const Math::Vector4f& p) : x(p.x), y(p.y), z(p.z) {}
     bool operator()(Transformable* a, Transformable* b);
     float x;
     float y;
     float z;
+    float w;
 };
 }

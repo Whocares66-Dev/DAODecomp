@@ -1,4 +1,4 @@
-#include "../../include/Physics/ConvexShapePrototype.h"
+#include "Physics/ConvexShapePrototype.h"
 
 namespace ECMemory {
 }

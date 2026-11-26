@@ -1,4 +1,4 @@
-#include "../../include/GUI/TestSoundSetMessage.h"
+#include "GUI/TestSoundSetMessage.h"
 #include "ECBase/ECString.h"
 
 

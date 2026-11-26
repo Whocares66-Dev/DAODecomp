@@ -1,4 +1,4 @@
-#include "../../include/GUIPRCDialogResultMessage.h"
+#include "GUIPRCDialogResultMessage.h"
 #include "ECBase/ECString.h"
 
 

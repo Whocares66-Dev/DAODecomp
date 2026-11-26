@@ -1,4 +1,4 @@
-#include "../../include/UpdateGameMessage.h"
+#include "UpdateGameMessage.h"
 #include "ECBase/ECString.h"
 
 extern int DAT_00C2B418;

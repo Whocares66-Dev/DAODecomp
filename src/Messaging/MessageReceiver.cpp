@@ -1,4 +1,4 @@
-#include "../../include/Messages/MessageReceiver.h"
+#include "Messages/MessageReceiver.h"
 #include "MessageRegistry.h"
 
 // The posted-message removal routine is defined in 0x004D8970_FUN_004D8970.cpp.

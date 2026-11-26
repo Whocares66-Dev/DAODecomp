@@ -1,4 +1,4 @@
-#include "../../include/GFxGradientImageResourceCreator.h"
+#include "GFxGradientImageResourceCreator.h"
 
 // From src/ThirdParty_Scaleform/0x009D02F0_FUN_009D02F0.cpp
 // FUNCTION: 0x009D02F0

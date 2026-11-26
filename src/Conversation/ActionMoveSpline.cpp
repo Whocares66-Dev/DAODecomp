@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionMoveSpline.h"
+#include "EC/Cutscene/Actor/ActionMoveSpline.h"
 
 __forceinline double TimeValue(const volatile float& x) { double t = x; return t; }
 

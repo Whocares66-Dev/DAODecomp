@@ -1,4 +1,4 @@
-#include "../../include/SetSoundSetMessage.h"
+#include "SetSoundSetMessage.h"
 #include "ECBase/ECString.h"
 
 // From src/Messaging/0x006063A0_SetSoundSetMessage_SetSoundSetMessage.cpp

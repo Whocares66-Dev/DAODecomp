@@ -1,4 +1,4 @@
-#include "../../include/CSCommandHandler.h"
+#include "CSCommandHandler.h"
 // CRules.h embeds an older table interface; keep the complete interface above.
 #include "CRules.h"
 

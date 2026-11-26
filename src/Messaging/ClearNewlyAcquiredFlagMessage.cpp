@@ -1,4 +1,4 @@
-#include "../../include/ClearNewlyAcquiredFlagMessage.h"
+#include "ClearNewlyAcquiredFlagMessage.h"
 #include "ECBase/ECString.h"
 
 

@@ -1,4 +1,4 @@
-#include "../../include/CameraZoomOutMessage.h"
+#include "CameraZoomOutMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

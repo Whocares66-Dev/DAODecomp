@@ -44,6 +44,7 @@ class GASBooleanCtorFunction : public GASCFunctionObject
     virtual GASObject* CreateNewObject(GASStringContext*) const { return new GASBooleanObject(); }
 
     static void GlobalCtor(const GASFnCall& fn);
+    static GASFunctionRef Register(GASGlobalContext* gc);
 };
 
 #endif

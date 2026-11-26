@@ -1,4 +1,4 @@
-#include "../../include/SoundDuck.h"
+#include "SoundDuck.h"
 
 // From src/Audio/0x005B6230_SoundDuck_OnStop.cpp
 // FUNCTION: 0x005B6230

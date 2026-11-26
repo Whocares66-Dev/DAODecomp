@@ -1,4 +1,4 @@
-#include "../../include/RimLoadedMessage.h"
+#include "RimLoadedMessage.h"
 #include "ECBase/ECString.h"
 #include <new>
 

@@ -1,7 +1,7 @@
 // GFxLogBase<T>: the SDK's log mixin (GFxLogBase.h). Each class that derives from it gets its own vftable and
 // compiler-made scalar deleting destructor; they are emitted here by explicit instantiation. The deleting destructors
 // of the shared-state, stream and environment instantiations are the same function body.
-#include "../../include/GFxLogBase.h"
+#include "GFxLogBase.h"
 
 class GASFnCall;
 class GFxLoadProcess;

@@ -1,4 +1,4 @@
-#include "../../include/UpdatePortraitMessage.h"
+#include "UpdatePortraitMessage.h"
 #include "ECBase/ECString.h"
 
 namespace Messages {

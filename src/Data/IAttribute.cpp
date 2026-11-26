@@ -1,4 +1,4 @@
-#include "../../include/SmartData/IAttribute.h"
+#include "SmartData/IAttribute.h"
 
 extern int g_emptyString;
 

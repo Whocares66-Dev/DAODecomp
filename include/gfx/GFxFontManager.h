@@ -166,8 +166,16 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
 
     void RemoveFontHandle(GFxFontHandle *phandle);
 
+    public:
+    struct FontSearchPathInfo
+    {
+        int Indent;
+        GFxString Info;
+    };
+
+    protected:
     GFxFontHandle* FindOrCreateHandle
-    (const char* pfontName, UInt matchFontFlags, GFxFontResource** ppfoundFont);
+    (const char* pfontName, UInt matchFontFlags, GFxFontResource** ppfoundFont, FontSearchPathInfo* psearchInfo = NULL);
     public:
     GFxFontManager(GFxMovieDefImpl *pdefImpl,
     GFxSharedState* psharedState);
@@ -175,9 +183,9 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
     GFxFontManagerStates* pstates);
     ~GFxFontManager();
 
-    struct FontSearchPathInfo;
-
     GFxFontHandle* CreateFontHandle(const char* pfontName, UInt matchFontFlags);
+    GFxFontHandle* CreateFontHandle(const char* pfontName, UInt matchFontFlags,
+                                    FontSearchPathInfo* psearchInfo); // 0x0099FE80
     GFxFontHandle* CreateFontHandle(const char* pfontName, UInt matchFontFlags,
                                     bool allowListOfFonts, FontSearchPathInfo* psearchInfo); // 0x009A00F0
     GFxFontHandle* CreateFontHandle(const char* fontNameArg, bool boldArg, bool italicArg,

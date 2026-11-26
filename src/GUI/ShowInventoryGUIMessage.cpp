@@ -1,4 +1,4 @@
-#include "../../include/GUI/ShowInventoryGUIMessage.h"
+#include "GUI/ShowInventoryGUIMessage.h"
 #include "ECBase/ECString.h"
 
 namespace Messages {

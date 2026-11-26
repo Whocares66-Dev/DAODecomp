@@ -5,7 +5,7 @@ namespace std {
 template<> vector<unsigned>::size_type vector<unsigned>::size() const;
 }
 #define NxStream PhysXSDKStream
-#include "../../include/Physics/PhysicsCloth.h"
+#include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"
 
 #undef NxStream

@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ADClassAffinity.h"
+#include "Renderer/ADClassAffinity.h"
 
 namespace Graphics {
 class MaterialObjectInstance {

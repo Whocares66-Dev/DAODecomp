@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/SplatObject.h"
+#include "GraphicsStructures/SplatObject.h"
 #include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
 
 #include <vector>

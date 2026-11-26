@@ -1,6 +1,6 @@
-#include "../../include/GFxLoadStates.h"
+#include "GFxLoadStates.h"
 #include "GRefCountAlloc.h"
-#include "../../include/GFxLoadQueueEntryMT_LoadXML.h"
+#include "GFxLoadQueueEntryMT_LoadXML.h"
 
 struct Sink;
 

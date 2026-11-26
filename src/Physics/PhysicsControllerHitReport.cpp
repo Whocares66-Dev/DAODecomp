@@ -1,4 +1,4 @@
-#include "../../include/Physics/PhysicsControllerHitReport.h"
+#include "Physics/PhysicsControllerHitReport.h"
 
 class NxControllerShapeHitAction {
 public:

@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/NodeAttachDependency.h"
+#include "GraphicsStructures/NodeAttachDependency.h"
 
 // From src/Rendering/0x00542F20_GraphicsStructures_NodeAttachDependency_RemoveFromFollower.cpp
 // FUNCTION: 0x00542F20

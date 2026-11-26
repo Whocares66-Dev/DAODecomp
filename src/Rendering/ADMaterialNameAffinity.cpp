@@ -1,5 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#include "../../include/Renderer/ADMaterialNameAffinity.h"
+#include "Renderer/ADMaterialNameAffinity.h"
 #include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 
 class ADNodeBase {

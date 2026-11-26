@@ -1,4 +1,4 @@
-#include "../../include/OC3Ent/Face/FxMasterBoneList.h"
+#include "OC3Ent/Face/FxMasterBoneList.h"
 
 namespace OC3Ent {
 namespace Face {

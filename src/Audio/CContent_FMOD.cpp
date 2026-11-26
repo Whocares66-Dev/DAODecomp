@@ -1,5 +1,5 @@
 void __cdecl operator delete(void*) throw();
-#include "../../include/EclipsePrivate/CContent_FMOD.h"
+#include "EclipsePrivate/CContent_FMOD.h"
 #include "EclipsePrivate/CategoryData.h"
 
 FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT* event, FMOD_EVENT_CALLBACKTYPE type, void* param1, void* param2, void* userdata);

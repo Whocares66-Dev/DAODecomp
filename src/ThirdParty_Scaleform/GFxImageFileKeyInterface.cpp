@@ -1,4 +1,4 @@
-#include "../../include/GFxImageFileKeyInterface.h"
+#include "GFxImageFileKeyInterface.h"
 
 struct HashInput { unsigned* data; unsigned size; };
 

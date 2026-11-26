@@ -1,4 +1,4 @@
-#include "../../include/InstallContentMessage.h"
+#include "InstallContentMessage.h"
 #include "ECBase/ECString.h"
 
 // From src/Messaging/0x004B26B0_InstallContentMessage_GetType.cpp

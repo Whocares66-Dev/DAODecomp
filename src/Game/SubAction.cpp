@@ -1,4 +1,4 @@
-#include "../../include/SubAction.h"
+#include "SubAction.h"
 // Isolate legacy declarations that conflict with the Template header's STL.
 #define TypeWord RootedFileTypeWord
 #include "Gff4/RootedFile.h"

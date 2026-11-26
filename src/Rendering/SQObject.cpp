@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SQObject.h"
+#include "Renderer/SQObject.h"
 
 void __cdecl _invalid_parameter_noinfo();
 

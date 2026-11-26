@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/FontBuilderXML2.h"
+#include "GraphicsStructures/FontBuilderXML2.h"
 
 #include <sstream>
 

@@ -1,4 +1,4 @@
-#include "../../include/CSpeedTreeAllocator.h"
+#include "CSpeedTreeAllocator.h"
 
 void __cdecl operator delete(void*);
 

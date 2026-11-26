@@ -26,6 +26,7 @@ public:
     // 0x004D29D0 (unnamed upstream; name INFERRED): __thiscall, true when the stream's eof bit is set or the next
     // character is WEOF (`test [vbase+8],1`, then a peek compared with 0xFFFF); Joint::SetProperty 0x0083A760.
     bool AtEnd();
+    void GetLine(ECBase::ECString& line);  // 0x004D2A30
     // 0x004D29C0 (unnamed upstream): __thiscall on the wrapper, one `jmp 0x004D2870`; AtEnd calls it (0x004D29DD) and
     // compares ax with WEOF; its int result is pushed unextended (ParseVertexByte4 0x00580A89 into isdigit).
     int FUN_004D29C0();

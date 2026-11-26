@@ -1,4 +1,4 @@
-#include "../../include/CVirtualMachineScript.h"
+#include "CVirtualMachineScript.h"
 
 #include "Stub.h"
 

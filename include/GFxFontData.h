@@ -37,7 +37,7 @@ public:
  virtual float vfunction12(unsigned);
  virtual Rect* vf30(unsigned,Rect*);
  virtual int GetColumnCount(); virtual const char* vf38() const;
- virtual bool vf3C(); virtual void* vfunction17(void*);
+ virtual bool vf3C(); virtual void* GetCharRanges(void*);
  char* unk20; Node* unk24;
  Buf28 unk28;
  union { Table* table; HashIndex data; };

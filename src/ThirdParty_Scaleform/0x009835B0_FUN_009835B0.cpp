@@ -59,7 +59,7 @@ GASString GASValue::ToStringImpl(GASEnvironment* envArg, int precisionArg, bool 
                 if (envArg->RecursionGuardStart(GASEnvironment::RG_ToString, iobjVar, 1))
                 {
                     GASValue resultVar;
-                    GAS_Invoke(toStringFuncVar, &resultVar, iobjVar, envArg, 0, 0);
+                    GAS_Invoke(toStringFuncVar, &resultVar, iobjVar, envArg, 0, 0, 0);
                     stringValVar = resultVar.ToString(envArg);
                     envArg->RecursionGuardEnd(GASEnvironment::RG_ToString, iobjVar);
                 }

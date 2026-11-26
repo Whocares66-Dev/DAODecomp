@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SOSMBlurPartition.h"
+#include "Renderer/SOSMBlurPartition.h"
 
 __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* unused)
 {

@@ -1,4 +1,4 @@
-#include "../../include/Graphics/IMemoryFootprint.h"
+#include "Graphics/IMemoryFootprint.h"
 
 // COMDAT: 0x00815870 is the out-of-line copy of the inline Graphics::IMemoryFootprint destructor
 // (Graphics/IMemoryFootprint.h): derived destructors store its vftable themselves, and this copy is emitted for the

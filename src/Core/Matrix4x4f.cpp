@@ -1,5 +1,5 @@
-#include "../../include/Math/Matrix4x4f.h"
-#include "../../include/Math/Vector3f.h"
+#include "Math/Matrix4x4f.h"
+#include "Math/Vector3f.h"
 
 extern const float DAT_00af0df8[16];
 

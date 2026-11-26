@@ -1,7 +1,7 @@
-#include "../../include/IAreaLayout.h"
-#include "../../include/Graphics/ISceneInstance.h"
-#include "../../include/Physics/IPhysicsScene.h"
-#include "../../include/Math/CollisionOutputParameter.h"
+#include "IAreaLayout.h"
+#include "Graphics/ISceneInstance.h"
+#include "Physics/IPhysicsScene.h"
+#include "Math/CollisionOutputParameter.h"
 
 // The rooms' element, or the static default past the end, as the layout's members read it inline (the address
 // library's ECBase::ECStaticArray<IRoomLayout*>::s_default 0x00C326EC)

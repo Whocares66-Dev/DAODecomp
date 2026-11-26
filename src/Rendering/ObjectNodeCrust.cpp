@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ObjectNodeCrust.h"
+#include "GraphicsStructures/ObjectNodeCrust.h"
 #include "GraphicsStructures/ObjectNodeCrustBlueprint.h"
 
 

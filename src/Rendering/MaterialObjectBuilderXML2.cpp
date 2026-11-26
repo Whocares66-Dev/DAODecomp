@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MaterialObjectBuilderXML2.h"
+#include "Graphics/MaterialObjectBuilderXML2.h"
 #include <wchar.h>
 #include <stdlib.h>
 #include "Math/VectorUA4f.h"

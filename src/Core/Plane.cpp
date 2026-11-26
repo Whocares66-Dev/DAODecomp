@@ -1,4 +1,4 @@
-#include "../../include/Math/Plane.h"
+#include "Math/Plane.h"
 
 namespace Math {
 struct __declspec(align(16)) Vector4 { float x, y, z, w; };

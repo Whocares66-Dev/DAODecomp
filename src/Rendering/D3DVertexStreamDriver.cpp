@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DStateCache.h"
 
 

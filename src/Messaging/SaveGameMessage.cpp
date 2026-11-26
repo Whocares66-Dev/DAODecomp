@@ -1,4 +1,4 @@
-#include "../../include/SaveGameMessage.h"
+#include "SaveGameMessage.h"
 
 class Archive {
 public:

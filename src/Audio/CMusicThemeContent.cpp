@@ -1,4 +1,4 @@
-#include "../../include/EclipsePrivate/CMusicThemeContent.h"
+#include "EclipsePrivate/CMusicThemeContent.h"
 #include <memory>
 
 // From src/Audio/0x005BE190_EclipsePrivate_CMusicThemeContent_CMusicThemeContent.cpp

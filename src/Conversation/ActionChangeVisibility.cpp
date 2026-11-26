@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionChangeVisibility.h"
+#include "EC/Cutscene/Actor/ActionChangeVisibility.h"
 
 // From src/Conversation/0x007D44C0_EC_Cutscene_Actor_ActionChangeVisibility_Update.cpp
 // FUNCTION: 0x007D44C0

@@ -1,5 +1,5 @@
 #define GFXTEXTIMAGEDESC_OUT_OF_LINE
-#include "../../include/GFxTextImageDesc.h"
+#include "GFxTextImageDesc.h"
 
 // From src/ThirdParty_Scaleform/0x00920540_FUN_00920540.cpp
 // FUNCTION: 0x00920540

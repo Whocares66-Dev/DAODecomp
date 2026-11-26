@@ -1,6 +1,6 @@
 #include "Graphics/GraphicsDriver.h"
 #include "IGUISystem.h"
-#include "../../include/Eclipse/UpdateAndRenderLoadingGUITask.h"
+#include "Eclipse/UpdateAndRenderLoadingGUITask.h"
 #include "GRenderer.h"  // verified class header (tools/adopt.py)
 #ifdef Yield
 #undef Yield

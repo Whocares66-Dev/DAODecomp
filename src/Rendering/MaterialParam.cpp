@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MaterialParam.h"
+#include "Graphics/MaterialParam.h"
 
 #include "Graphics/MaterialParameterNames.h"
 

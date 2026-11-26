@@ -1,4 +1,4 @@
-#include "../../include/NameRegistry.h"
+#include "NameRegistry.h"
 
 // Only the destructor needs the complete block and its Bucket array.
 struct NameRegistry::Block {

@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DRenderFX.h"
+#include "D3DDriver/D3DRenderFX.h"
 
 extern "C" long __stdcall D3DXCreateEffect(IDirect3DDevice9* device, const void* data, unsigned int size,
     const void* defines, void* include, unsigned long flags, void* pool, void** effect, void** errors);

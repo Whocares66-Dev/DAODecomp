@@ -1,4 +1,4 @@
-#include "../../include/GFxLineStyle.h"
+#include "GFxLineStyle.h"
 
 // FUNCTION: 0x009CEBD0
 GFxLineStyle::GFxLineStyle()

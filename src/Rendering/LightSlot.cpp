@@ -1,4 +1,4 @@
-#include "../../include/Renderer/LightSlot.h"
+#include "Renderer/LightSlot.h"
 
 #include "Renderer/LightState.h"
 

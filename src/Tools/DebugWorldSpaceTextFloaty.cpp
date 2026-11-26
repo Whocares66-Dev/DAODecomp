@@ -1,4 +1,4 @@
-#include "../../include/DebugWorldSpaceTextFloaty.h"
+#include "DebugWorldSpaceTextFloaty.h"
 #include "Eclipse/IGraphicsInternal.h"  // verified class header (tools/adopt.py)
 // Only the scene camera query is needed here.
 namespace Graphics { class ISceneInstance { public: void* GetCamera(); }; }

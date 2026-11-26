@@ -1,6 +1,6 @@
-#include "../../include/GFxLoadStates.h"
+#include "GFxLoadStates.h"
 #include "GRefCountAlloc.h"
-#include "../../include/GFxLoadQueueEntryMT_LoadVars.h"
+#include "GFxLoadQueueEntryMT_LoadVars.h"
 
 struct RCPtr { int* p; };
 

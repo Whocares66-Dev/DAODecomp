@@ -1,4 +1,4 @@
-#include "../../include/Abilities.h"
+#include "Abilities.h"
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 

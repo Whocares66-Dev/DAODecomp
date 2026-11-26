@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SOSMStartPartition.h"
+#include "Renderer/SOSMStartPartition.h"
 
 __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* arg)
 {

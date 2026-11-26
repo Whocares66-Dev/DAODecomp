@@ -1,4 +1,4 @@
-#include "../../include/GFxSystemFontResourceKeyInterface.h"
+#include "GFxSystemFontResourceKeyInterface.h"
 
 unsigned __stdcall FUN_0090F100(unsigned a, unsigned b, unsigned c);
 

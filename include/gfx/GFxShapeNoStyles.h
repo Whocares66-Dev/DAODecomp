@@ -23,6 +23,8 @@ public:
     virtual void vf18(UInt* a, UInt* b) const;                       // 0x00945AD0: *a = +0x44, *b = +0x40
     virtual void* vf19() const;                                      // 0x00948CA0
 
+    UInt32 ComputeGeometryHash() const;                              // 0x00947E20
+
 protected:
     GFxPathAllocator PathAllocator;   // +0x30 (0xC): ctor 0x0094C380 calls 0x00944860 with the page size argument
     GFxPathData::PathsInfo Paths;     // +0x3C pPaths, +0x40 PathsCount, +0x44 ShapesCount, +0x48 UInt16 page offset (ctor zeroes them)

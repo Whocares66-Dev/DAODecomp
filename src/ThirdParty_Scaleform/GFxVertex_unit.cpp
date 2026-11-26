@@ -1,10 +1,10 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxVertex.h"
 #include "gfx/GRenderer.h"
-#include "../../include/GFxVertexInterface_XY16i.h"
-#include "../../include/GFxVertexInterface_XY32f.h"
-#include "../../include/GFxVertexInterface_XY16iC32.h"
-#include "../../include/GFxVertexInterface_XY16iCF32.h"
+#include "GFxVertexInterface_XY16i.h"
+#include "GFxVertexInterface_XY32f.h"
+#include "GFxVertexInterface_XY16iC32.h"
+#include "GFxVertexInterface_XY16iCF32.h"
 
 void GFxVertexInterface::InitVertex(GFxVertexType* vertexArg, Float xArg, Float yArg, UInt32 colorArg)
 { GUNUSED4(vertexArg, xArg, yArg, colorArg); }

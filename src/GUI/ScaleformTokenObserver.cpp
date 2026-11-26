@@ -1,5 +1,5 @@
 #include <vector>
-#include "../../include/GUI/ScaleformTokenObserver.h"
+#include "GUI/ScaleformTokenObserver.h"
 
 #include <stddef.h>
 namespace {

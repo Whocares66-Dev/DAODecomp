@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MaterialParamVector4ArrayRef.h"
+#include "Graphics/MaterialParamVector4ArrayRef.h"
 
 namespace Graphics {
 class MaterialParameterBlock {

@@ -1,4 +1,4 @@
-#include "../../include/FloatRamp.h"
+#include "FloatRamp.h"
 
 // From src/Rendering/0x0045E0C0_FloatRamp_Begin.cpp
 // FUNCTION: 0x0045E0C0

@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "../../include/GFxFontCacheManager.h"
+#include "GFxFontCacheManager.h"
 #include "gfx/GFxFontCacheManager.h"
 
 // The game's GFxFontCacheManagerImpl is 0xA10 bytes, the SDK header's 0xA08: the allocation is the game's size.

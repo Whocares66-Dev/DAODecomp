@@ -255,7 +255,7 @@ bool AnimModelLods::LoadModels(void* modelNames, const ECBase::ECString& name, i
                 RequestLodModel(level, 0, (int)&name, b, c, d);
                 result = true;
             } else {
-                pendingModel = (Graphics::IBaseObject*)g_graphics->CreateModelNodeFromNames(r, (void*)&name, (void*)b, (void*)c, (void*)d);
+                pendingModel = (Graphics::IBaseObject*)g_graphics->CreateModelNodeFromNames(r, (void*)&name, b, c, d);
                 AnimBase* o = owner;
                 result = ActivatePendingModel(0, o->ownerLodLevel);
             }

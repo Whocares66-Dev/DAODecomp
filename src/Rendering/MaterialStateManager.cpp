@@ -1,5 +1,5 @@
 #include <vector>
-#include "../../include/Graphics/MaterialStateManager.h"
+#include "Graphics/MaterialStateManager.h"
 
 #include <utility>
 #include "Stub.h"

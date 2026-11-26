@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ObjectNodeSnaptoPoint.h"
+#include "GraphicsStructures/ObjectNodeSnaptoPoint.h"
 
 // From src/Rendering/0x005B0650_GraphicsStructures_ObjectNodeSnaptoPoint_ObjectNodeSnaptoPoint.cpp
 // FUNCTION: 0x005B0650

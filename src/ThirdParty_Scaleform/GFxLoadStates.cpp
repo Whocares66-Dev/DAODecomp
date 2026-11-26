@@ -1,4 +1,4 @@
-#include "../../include/GFxLoadStates.h"
+#include "GFxLoadStates.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 int** __fastcall FUN_0090F280(int**);

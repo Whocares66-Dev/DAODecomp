@@ -877,7 +877,7 @@ namespace GTL {
             return pTable == NULL ? 0 : (UPInt)pTable->EntryCount;
         }
 
-        void check_expand()
+        GINLINE void check_expand()
         {
             if (pTable == NULL)
             {

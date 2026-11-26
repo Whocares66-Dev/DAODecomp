@@ -1,4 +1,4 @@
-#include "../../include/GUI/HideCharGenGUIMessage.h"
+#include "GUI/HideCharGenGUIMessage.h"
 #include "ECBase/ECString.h"
 
 void* operator new(unsigned int size);

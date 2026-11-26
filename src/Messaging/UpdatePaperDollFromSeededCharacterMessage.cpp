@@ -1,4 +1,4 @@
-#include "../../include/UpdatePaperDollFromSeededCharacterMessage.h"
+#include "UpdatePaperDollFromSeededCharacterMessage.h"
 #include "ECBase/ECString.h"
 
 

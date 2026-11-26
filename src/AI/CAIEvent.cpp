@@ -1,5 +1,5 @@
 #include "CScriptEvent.h"
-#include "../../include/CAIEvent.h"
+#include "CAIEvent.h"
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
 

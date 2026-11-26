@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ObjectNodeLightReference.h"
+#include "Renderer/ObjectNodeLightReference.h"
 
 // From src/Rendering/0x00463280_Renderer_ObjectNodeLightReference_ObjectNodeLightReference.cpp
 namespace Renderer {

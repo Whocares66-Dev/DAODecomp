@@ -1,4 +1,4 @@
-#include "../../include/Physics/D6Joint.h"
+#include "Physics/D6Joint.h"
 
 void __cdecl operator delete(void*);
 

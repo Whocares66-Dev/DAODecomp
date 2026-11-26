@@ -4,7 +4,7 @@ template<> std::basic_string<wchar_t>::~basic_string();
 #include "CreatureProperty.h"
 #include <xutility>
 // The VC8 SDK supplies the string layout used by LocString in this unit.
-#include "../../include/CKeyboardLCD.h"
+#include "CKeyboardLCD.h"
 
 int _vswprintf_s(wchar_t* buffer, size_t sizeOfBuffer, const wchar_t* format, va_list argptr);
 

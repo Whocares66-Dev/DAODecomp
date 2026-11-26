@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ObjectNodeEmitterTarget.h"
+#include "GraphicsStructures/ObjectNodeEmitterTarget.h"
 #include "GraphicsStructures/Dependency.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();

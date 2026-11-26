@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/SpawnVolumeBox.h"
+#include "GraphicsStructures/SpawnVolumeBox.h"
 
 #include <xmmintrin.h>
 #define NEG(out, vv) ((out)->x = -(vv)->x, (out)->y = -(vv)->y, (out)->z = -(vv)->z)

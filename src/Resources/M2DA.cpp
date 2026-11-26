@@ -1,4 +1,4 @@
-#include "../../include/M2DA.h"
+#include "M2DA.h"
 
 template<> std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 #include "Gff4/StructReader.h"

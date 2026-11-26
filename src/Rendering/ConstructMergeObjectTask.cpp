@@ -6,7 +6,7 @@ template<> basic_string<wchar_t>::~basic_string();
 template<> wstring& basic_string<wchar_t>::operator=(const wstring&);
 }
 #include "Multithreading/SynchSafeDeleteQueue.h"
-#include "../../include/GraphicsStructures/ConstructMergeObjectTask.h"
+#include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {

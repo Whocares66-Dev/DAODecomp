@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/SpeedTreeModel/KindGeometry.h"
+#include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"
 
 #include "Stub.h"
 

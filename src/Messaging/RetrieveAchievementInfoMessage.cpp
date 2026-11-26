@@ -1,4 +1,4 @@
-#include "../../include/RetrieveAchievementInfoMessage.h"
+#include "RetrieveAchievementInfoMessage.h"
 #include "ECBase/ECString.h"
 
 

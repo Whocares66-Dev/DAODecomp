@@ -1,4 +1,4 @@
-#include "../../include/GUI/GoToGuiWithFollowerMessage.h"
+#include "GUI/GoToGuiWithFollowerMessage.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 

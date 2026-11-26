@@ -2568,6 +2568,8 @@ const GFxTextStyleManager* pstyleMgr)
                                     ptextFmt = &defaultTextFmt;
                                     pparaFmt = &defaultParaFmt;
                                 }
+                                if (ptextFmt->IsUrlSet())
+                                    imgCharFmt.SetUrl(ptextFmt->GetUrl());
                                 AppendString(" ", 1, &imgCharFmt, pparaFmt);
                                 ptextFmt->SetImageDesc(NULL);
                                 SetDefaultTextFormat(*ptextFmt);
@@ -3228,3 +3230,5 @@ bool multilineArg, bool condenseWhiteArg, const GFxTextStyleManager* styleMgrArg
 // FUNCTION: 0x009866A0 GFxSGMLCharIter<wchar_t>::DecodeEscapedChar
 // FUNCTION: 0x0098A5B0 GRangeDataArray<GPtr<GFxTextFormat>>::SetRange
 // FUNCTION: 0x0098A980 GRangeDataArray<GPtr<GFxTextFormat>>::RemoveRange
+// FUNCTION: 0x0098D850 GFxStyledText::ParseHtmlImpl<char>
+// FUNCTION: 0x0098F010 GFxStyledText::ParseHtmlImpl<wchar_t>

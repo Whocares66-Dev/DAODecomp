@@ -64,7 +64,7 @@ public:
 
 #endif
 
-#include "../../include/GraphicsStructures/StreamDataXMLBuilder.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 namespace GraphicsStructures {
 int __cdecl ParseVertexElement(unsigned char* out, int declType, const wchar_t* text);

@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/CSpeedTreeWind/WindInstance.h"
+#include "GraphicsStructures/CSpeedTreeWind/WindInstance.h"
 
 
 using namespace GraphicsStructures;

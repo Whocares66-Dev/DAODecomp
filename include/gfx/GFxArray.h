@@ -155,6 +155,7 @@ class GASArrayProto : public GASPrototype<GASArrayObject>
 
     static void GlobalCtor(const GASFnCall& fn);
     static void DeclareArray(const GASFnCall& fn);
+    static void join(const GASFnCall& fn);
 };
 
 class GASArrayCtorFunction : public GASCFunctionObject

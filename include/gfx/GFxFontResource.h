@@ -158,6 +158,7 @@ class GFxFontData : public GFxFont
     virtual const char* GetName() const { return Name; }
 
     inline bool HasVectorOrRasterGlyphs() const { return CodeTable.size() != 0; }
+    virtual GFxString GetCharRanges() const;
 
     void SetTextureGlyphData(GFxTextureGlyphData* dataArg)
     {
@@ -176,7 +177,7 @@ class GFxFontData : public GFxFont
 
     GTL::garray< GPtr<GFxShapeCharacterDef> > Glyphs;
 
-    GTL::ghash_identity<UInt16, UInt> CodeTable;
+    GTL::ghash_identity<UInt16, UInt16> CodeTable;
 
     struct AdvanceEntry
     {

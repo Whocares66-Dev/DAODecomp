@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ADMultiPassAffinity.h"
+#include "Renderer/ADMultiPassAffinity.h"
 
 class ADMultiPassNode {
 public:

@@ -1,4 +1,4 @@
-#include "../../include/Physics/FixedJoint.h"
+#include "Physics/FixedJoint.h"
 
 void __cdecl operator delete(void*);
 

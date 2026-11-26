@@ -1,4 +1,4 @@
-#include "../../include/CombatTreeSetRecord.h"
+#include "CombatTreeSetRecord.h"
 
 class CCCombatData {
 public:

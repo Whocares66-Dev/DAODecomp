@@ -1,4 +1,4 @@
-#include "../../include/CharGenSelectClassMessage.h"
+#include "CharGenSelectClassMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

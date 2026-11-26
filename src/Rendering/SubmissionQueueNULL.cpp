@@ -1,5 +1,5 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
-#include "../../include/Renderer/SubmissionQueueNULL.h"
+#include "Renderer/SubmissionQueueNULL.h"
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 #include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 

@@ -1,4 +1,4 @@
-#include "../../include/InputMapper/Entry.h"
+#include "InputMapper/Entry.h"
 
 // From src/Input/0x0087B630_InputMapper_Entry_Entry.cpp
 // FUNCTION: 0x0087B630

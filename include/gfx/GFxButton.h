@@ -56,18 +56,18 @@ void GFx_GenerateMouseEvents(UInt mouseIndex, GFxMouseState* ms);
 class GFxButtonRecord
 {
     public:
-    bool HitTest;
-    bool Down;
-    bool Over;
-    bool Up;
+    GRenderer::Matrix ButtonMatrix;
+    GRenderer::Cxform ButtonCxform;
 
     GFxResourceId CharacterId;
     int ButtonLayer;
 
     GRenderer::BlendType BlendMode;
 
-    GRenderer::Matrix ButtonMatrix;
-    GRenderer::Cxform ButtonCxform;
+    bool HitTest;
+    bool Down;
+    bool Over;
+    bool Up;
 
     enum MouseState
     {
@@ -197,12 +197,7 @@ class GASButtonObject : public GASObject
 
     GASButtonObject(GASStringContext *scArg = 0) : GASObject() { GUNUSED(scArg); commonInit(); }
     public:
-    GASButtonObject(GASGlobalContext* gCtxtArg, GFxASCharacter* buttonArg) : pButton(buttonArg)
-    {
-        commonInit ();
-        GASStringContext* scVar = buttonArg->GetASEnvironment()->GetSC();
-        Set__proto__ (scVar, gCtxtArg->GetPrototype(GASBuiltin_Button));
-    }
+    GASButtonObject(GASGlobalContext* gCtxtArg, GFxASCharacter* buttonArg); // 0x0096FF90
 
     virtual ObjectType GetObjectType() const { return Object_ButtonASObject; }
 

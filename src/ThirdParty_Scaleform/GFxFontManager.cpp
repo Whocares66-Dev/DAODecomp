@@ -1,4 +1,4 @@
-#include "../../include/GFxFontManager.h"
+#include "GFxFontManager.h"
 #include <string.h>
 int** __fastcall FUN_0090F280(int**);
 

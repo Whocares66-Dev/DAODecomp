@@ -1,4 +1,4 @@
-#include "../../include/Gff4/TypeWord.h"
+#include "Gff4/TypeWord.h"
 
 // From src/Resources/0x004D9480_Gff4_TypeWord_IsGenericReference.cpp
 // FUNCTION: 0x004D9480

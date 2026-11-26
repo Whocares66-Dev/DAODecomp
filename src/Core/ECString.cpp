@@ -442,6 +442,7 @@ void __cdecl ECBase::ECString::AssignInt(int value, ECString* out)
 }
 
 // The checked substring at 0x004C3250 returns an empty string for an invalid offset.
+// FUNCTION: 0x004C3250
 ECBase::ECString ECBase::ECString::CheckedSubstring(unsigned offset, unsigned count) const
 {
     ECString result;
@@ -598,4 +599,77 @@ ECBase::ECString ECBase::ECString::operator+(long n) const
 ECBase::ECString ECBase::ECString::operator+(unsigned long n) const
 {
     return *this + ECString(n, 0);
+}
+
+// From src/Core/0x004C0F10_ECBase_ECString_EndsWithNoCase.cpp
+// FUNCTION: 0x004C0F10
+bool ECBase::ECString::EndsWithNoCase(const ECString& suffix, unsigned count) const
+{
+    const unsigned thisLength = size();
+    if (thisLength < count) {
+        if (thisLength == suffix.size())
+            count = thisLength;
+        else
+            return false;
+    } else if (suffix.size() < count) {
+        return false;
+    }
+
+    return WideEqualNoCase(c_str() + (size() - count),
+                           suffix.c_str() + (suffix.size() - count), count);
+}
+
+// From src/Core/0x004C2540_ECBase_ECString_ECString_constwchar_t_unsignedint.cpp
+// FUNCTION: 0x004C2540
+ECBase::ECString::ECString(const wchar_t* text, unsigned count)
+{
+    if (!text)
+        text = s_emptyChars;
+    for (unsigned i = 0; i < count; ++i) {
+        if (!text[i]) {
+            count = i;
+            break;
+        }
+    }
+    assign(text, count);
+}
+
+// From src/Core/0x004C35F0_ECBase_operator_constwchar_t_constECBase_ECString.cpp
+// FUNCTION: 0x004C35F0
+ECBase::ECString ECBase::operator+(const wchar_t* text, const ECBase::ECString& s)
+{
+    if (!text)
+        text = ECString::s_emptyChars;
+    ECString result;
+    result.assign(text + static_cast<const ECString::BaseString&>(s), 0, ECString::npos);
+    return result;
+}
+
+// From src/Core/0x004C3AE0_ECBase_ECString_ToNarrow.cpp
+// FUNCTION: 0x004C3AE0
+ECBase::PoolCharString ECBase::ECString::ToNarrow() const
+{
+    PoolCharString result;
+    int n = (int)size();
+    result.resize(n);
+    const wchar_t* p = c_str();
+    for (int i = 0; i < n; ++i)
+        result[i] = (char)p[i];
+    return result;
+}
+
+// From src/Core/0x004C3970_ECBase_ECString_ToLowerAscii_const.cpp
+// FUNCTION: 0x004C3970
+ECBase::ECString ECBase::ECString::ToLowerAscii() const
+{
+    ECString result;
+    result.resize(size());
+    for (unsigned i = 0; i < size(); ++i) {
+        wchar_t c = (*this)[i];
+        if (c >= L'A' && c <= L'Z') {
+            c += 32;
+        }
+        result[i] = c;
+    }
+    return result;
 }

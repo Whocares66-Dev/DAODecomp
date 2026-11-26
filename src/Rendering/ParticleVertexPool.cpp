@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ParticleVertexPool.h"
+#include "GraphicsStructures/ParticleVertexPool.h"
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 namespace D3DDriver {

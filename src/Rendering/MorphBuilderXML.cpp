@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/MorphBuilderXML.h"
+#include "GraphicsStructures/MorphBuilderXML.h"
 
 extern "C" int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 

@@ -1,5 +1,5 @@
 #include "VC8StringOperations.h"
-#include "../../include/Renderer/FBRenderTargetResource.h"
+#include "Renderer/FBRenderTargetResource.h"
 #include "Renderer/FBEclipseResource.h"
 #include "Graphics/RenderTarget.h"
 #include <windows.h>

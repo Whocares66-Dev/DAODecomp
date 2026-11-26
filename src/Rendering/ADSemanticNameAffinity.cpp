@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ADSemanticNameAffinity.h"
+#include "Renderer/ADSemanticNameAffinity.h"
 #include "Graphics/MaterialSemantic.h"
 #include "ECBase/ECString.h"
 

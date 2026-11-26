@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SSFBEffectsEnabled.h"
+#include "Renderer/SSFBEffectsEnabled.h"
 
 extern bool g_frameEffectsEnabled;
 

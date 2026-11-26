@@ -1,4 +1,4 @@
-#include "../../include/CNetLayerBufferPage.h"
+#include "CNetLayerBufferPage.h"
 
 
 extern unsigned int DAT_00b58df4;

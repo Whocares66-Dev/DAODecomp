@@ -1,4 +1,4 @@
-#include "../../include/GFxFontManagerStates.h"
+#include "GFxFontManagerStates.h"
 
 GFxFontManagerStates::GFxFontManagerStates() {}
 

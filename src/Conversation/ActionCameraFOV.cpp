@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionCameraFOV.h"
+#include "EC/Cutscene/Actor/ActionCameraFOV.h"
 
 // From src/Conversation/0x007D3500_EC_Cutscene_Actor_ActionCameraFOV_Update.cpp
 // FUNCTION: 0x007D3500

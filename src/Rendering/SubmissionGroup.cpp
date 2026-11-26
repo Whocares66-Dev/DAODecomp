@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SubmissionGroup.h"
+#include "Renderer/SubmissionGroup.h"
 // These dependencies are private to the group's implementation. Publishing
 // them conflicts with the queue program's matched string and array declarations.
 namespace std {

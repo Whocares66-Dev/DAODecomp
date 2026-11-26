@@ -1,4 +1,4 @@
-#include "../../include/Graphics/MaterialVertexShader.h"
+#include "Graphics/MaterialVertexShader.h"
 
 namespace Graphics {
 class VertexParams;

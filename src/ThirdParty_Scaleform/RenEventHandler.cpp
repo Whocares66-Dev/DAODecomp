@@ -1,4 +1,4 @@
-#include "../../include/GFxFontCacheManagerImpl/RenEventHandler.h"
+#include "GFxFontCacheManagerImpl/RenEventHandler.h"
 
 // From src/ThirdParty_Scaleform/0x00972970_FUN_00972970.cpp
 // FUNCTION: 0x00972970

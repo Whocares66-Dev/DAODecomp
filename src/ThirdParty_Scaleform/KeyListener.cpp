@@ -1,4 +1,4 @@
-#include "../../include/GASKeyAsObject/KeyListener.h"
+#include "GASKeyAsObject/KeyListener.h"
 
 // From src/ThirdParty_Scaleform/0x009341E0_FUN_009341E0.cpp
 // FUNCTION: 0x009341E0

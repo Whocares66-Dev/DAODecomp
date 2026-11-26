@@ -1,7 +1,7 @@
 #define NOMINMAX
 #include "ECBase/ECString.h"
 #include "Animation/AnimationManager.h"
-#include "../../include/Graphics/ISceneInstance.h"
+#include "Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"
 #include "Renderer/ICameraInternal.h"
 #include "Physics/PhysicsScene.h"

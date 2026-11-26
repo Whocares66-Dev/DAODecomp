@@ -37,7 +37,7 @@ public:
     bool HandleMessage_ShowCreditsMessage(ShowCreditsData* msg);   // body uses the raw parameter  // 0x0064D050
     void RegisterHandler_RefreshCreditEntriesMessage();  // 0x0064DAA0
     void RegisterHandler_ShowCreditsMessage();  // 0x0064D0F0
-    static void * __cdecl MakeCreditsFileName(void*out, void*name);  // 0x0064CD70
+    static ECBase::ECString __cdecl MakeCreditsFileName(const ECBase::ECString& name);  // 0x0064CD70
 
     int field84;  // +0x84
     int field88;  // +0x88

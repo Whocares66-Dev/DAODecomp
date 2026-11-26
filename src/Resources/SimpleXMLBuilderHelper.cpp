@@ -1,5 +1,5 @@
 void __cdecl operator delete(void*) throw();
-#include "../../include/XMLParser2/SimpleXMLBuilderHelper.h"
+#include "XMLParser2/SimpleXMLBuilderHelper.h"
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 
 namespace ECMemory {

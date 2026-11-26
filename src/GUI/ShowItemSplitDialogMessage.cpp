@@ -1,4 +1,4 @@
-#include "../../include/GUI/ShowItemSplitDialogMessage.h"
+#include "GUI/ShowItemSplitDialogMessage.h"
 #include "ECBase/ECString.h"
 
 

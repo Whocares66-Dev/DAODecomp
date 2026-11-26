@@ -1,5 +1,5 @@
 #include <new>
-#include "../../include/GDebugAllocator.h"
+#include "GDebugAllocator.h"
 struct GLock { void Lock(); void Unlock(); };
 struct GDebugTracker { void FUN_0041B280(void*, int); };
 struct GSysAlloc {

@@ -1,4 +1,4 @@
-#include "../../include/GFxVertexInterface_XY16iCF32.h"
+#include "GFxVertexInterface_XY16iCF32.h"
 
 GFxVertexInterface_XY16iCF32 instance;
 

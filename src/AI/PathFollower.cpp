@@ -1,4 +1,4 @@
-#include "../../include/Pathfinding/PathFollower.h"
+#include "Pathfinding/PathFollower.h"
 
 template<> std::vector<float>::vector(size_type);
 template<> std::vector<void*>::vector(size_type);

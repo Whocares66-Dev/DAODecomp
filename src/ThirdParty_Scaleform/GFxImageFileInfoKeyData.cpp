@@ -1,4 +1,4 @@
-#include "../../include/GFxImageFileInfoKeyData.h"
+#include "GFxImageFileInfoKeyData.h"
 
 // From src/ThirdParty_Scaleform/0x0097AD70_FUN_0097AD70.cpp
 // FUNCTION: 0x0097AD70

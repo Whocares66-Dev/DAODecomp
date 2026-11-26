@@ -1,4 +1,4 @@
-#include "../../include/GFxMovieDataDefFileKeyData.h"
+#include "GFxMovieDataDefFileKeyData.h"
 
 // From src/ThirdParty_Scaleform/0x009178E0_FUN_009178E0.cpp
 // FUNCTION: 0x009178E0

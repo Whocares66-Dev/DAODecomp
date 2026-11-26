@@ -1,4 +1,4 @@
-#include "../../include/MessageFloaty.h"
+#include "MessageFloaty.h"
 
 __declspec(noinline) Floaty::Floaty() { }
 

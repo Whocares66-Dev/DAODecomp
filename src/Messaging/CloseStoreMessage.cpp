@@ -1,4 +1,4 @@
-#include "../../include/CloseStoreMessage.h"
+#include "CloseStoreMessage.h"
 #include "ECBase/ECString.h"
 
 

@@ -1,4 +1,4 @@
-#include "../../include/GFxFontCompactor.h"
+#include "GFxFontCompactor.h"
 
 // From src/ThirdParty_Scaleform/0x009D8730_FUN_009D8730.cpp
 // FUNCTION: 0x009D8730

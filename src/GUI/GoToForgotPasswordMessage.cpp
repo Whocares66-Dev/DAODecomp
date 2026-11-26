@@ -1,4 +1,4 @@
-#include "../../include/GUI/GoToForgotPasswordMessage.h"
+#include "GUI/GoToForgotPasswordMessage.h"
 #include "ECBase/ECString.h"
 
 

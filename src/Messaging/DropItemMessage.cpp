@@ -1,4 +1,4 @@
-#include "../../include/DropItemMessage.h"
+#include "DropItemMessage.h"
 #include "ECBase/ECString.h"
 
 

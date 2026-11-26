@@ -1,4 +1,4 @@
-#include "../../include/CreaturePropertyDerived.h"
+#include "CreaturePropertyDerived.h"
 
 namespace Math {
 float __cdecl Clamp(float value, float maximum, float minimum);

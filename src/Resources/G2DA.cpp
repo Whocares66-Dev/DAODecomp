@@ -1,4 +1,4 @@
-#include "../../include/G2DA.h"
+#include "G2DA.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
 

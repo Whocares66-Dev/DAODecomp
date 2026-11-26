@@ -1,4 +1,4 @@
-#include "../../include/QuickslotEntry.h"
+#include "QuickslotEntry.h"
 
 // From src/Game/0x00629FD0_QuickslotEntry_QuickslotEntry.cpp
 // FUNCTION: 0x00629FD0

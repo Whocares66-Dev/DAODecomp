@@ -1,4 +1,4 @@
-#include "../../include/GRenderer.h"
+#include "GRenderer.h"
 
 // FUNCTION: 0x00A20640
 

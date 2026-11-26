@@ -3,4 +3,4 @@
 // inline body). No unit was compiled /GL: this copy is emitted by whichever file needs it out of line and comes with
 // the link, so no file defines it here (dev/2026-11-24-cluster-CO.md).
 // FUNCTION: 0x0055DD40
-#include "../../include/FacialAnimation/IFaceAnimatableNode.h"
+#include "FacialAnimation/IFaceAnimatableNode.h"

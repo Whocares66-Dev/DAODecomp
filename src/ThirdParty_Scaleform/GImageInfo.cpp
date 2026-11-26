@@ -1,4 +1,4 @@
-#include "../../include/GImageInfo.h"
+#include "GImageInfo.h"
 #include "gfx/GImage.h"
 
 // From src/ThirdParty_Scaleform/0x0090D020_FUN_0090D020.cpp

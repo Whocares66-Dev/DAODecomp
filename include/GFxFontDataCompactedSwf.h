@@ -17,7 +17,7 @@ public:
  virtual float vfunction11(unsigned index);
  virtual float vfunction12(unsigned index);
  virtual Rect* vf30(unsigned, Rect*); virtual int GetColumnCount(); virtual const char* vf38() const;
- virtual bool vf3C(); virtual void* vfunction17(void*);
+ virtual bool vf3C(); virtual void* GetCharRanges(void*);
  float FUN_009606C0(unsigned index); float FUN_00960770(unsigned index);
  GPtr<GRefCountBaseImpl> unk20; GPodBVector<unsigned char,12> unk24; GFxCompactedFont<GPodBVector<unsigned char,12> > unk38;
 };

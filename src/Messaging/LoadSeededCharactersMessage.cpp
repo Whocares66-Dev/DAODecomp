@@ -1,4 +1,4 @@
-#include "../../include/LoadSeededCharactersMessage.h"
+#include "LoadSeededCharactersMessage.h"
 #include "ECBase/ECString.h"
 
 

@@ -1,4 +1,4 @@
-#include "../../include/LockerDownloadRequest.h"
+#include "LockerDownloadRequest.h"
 
 // From src/Online/0x00491280_LockerDownloadRequest_LockerDownloadRequest_constLockerDownloadRequest.cpp
 // FUNCTION: 0x00491280

@@ -12,10 +12,22 @@ class GFxButtonCharacter : public GFxASCharacter
 {
 public:
     GFxButtonCharacterDef* pDef;    // +0x98 constructor argument
-    UInt32 pad_009C;                // +0x9C zeroed by the constructor
-    UInt8 pad_00A0[12];             // +0xA0 array of 4-byte elements {data, size, capacity}: ctor passes &+0xA0 and
-                                    //        pDef->+0x18 (record count) to 0x00951840, then indexes data[i] (4 bytes)
-    UInt32 pad_00AC[4];             // +0xAC..+0xBC zeroed by the constructor
+    GFxScale9Grid* pScale9Grid;     // +0x9C
+    GTL::garray<GPtr<GFxCharacter> > RecordCharacter; // +0xA0
+    int LastMouseFlags;             // +0xAC
+    int MouseFlags;                 // +0xB0
+    GFxButtonRecord::MouseState MouseState; // +0xB4
+    GPtr<GASButtonObject> pASButtonObj; // +0xB8
+
+    GFxButtonCharacter(GFxButtonCharacterDef* def, GFxMovieDefImpl* pbindingDefImpl,
+                       GFxASCharacter* parent, GFxResourceId id);
+    void SetScale9Grid(const GFxScale9Grid* gr);
+    void SwitchState(GFxButtonRecord::MouseState prevState); // 0x00970900
+
+    virtual GFxCharacterDef* GetCharacterDef() const;
+    virtual bool IsTabable() const;
+    virtual bool OnButtonEvent(const GFxEventId& id);
+    virtual bool GetMember(GASEnvironment* penv, const GASString& name, GASValue* val);
 
     // Slots 72..74 of vftable 0x00B4DDF4 (GFxASCharacter.h declares 72 slots; the exe's GFxASCharacter vftable has 73, so slot 72
     // overrides an undeclared base slot); the library leaves their targets unnamed.
@@ -26,6 +38,6 @@ public:
 
 typedef char GFxButtonCharacter_size[sizeof(GFxButtonCharacter) == 0xBC ? 1 : -1];
 typedef char GFxButtonCharacter_pDef[offsetof(GFxButtonCharacter, pDef) == 0x98 ? 1 : -1];
-typedef char GFxButtonCharacter_pad_00A0[offsetof(GFxButtonCharacter, pad_00A0) == 0xA0 ? 1 : -1];
+typedef char GFxButtonCharacter_RecordCharacter[offsetof(GFxButtonCharacter, RecordCharacter) == 0xA0 ? 1 : -1];
 
 #endif

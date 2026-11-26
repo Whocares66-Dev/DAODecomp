@@ -1,4 +1,4 @@
-#include "../../include/MapLocationConnection.h"
+#include "MapLocationConnection.h"
 
 // From src/World/0x007F6860_MapLocationConnection_MapLocationConnection.cpp
 // FUNCTION: 0x007F6860

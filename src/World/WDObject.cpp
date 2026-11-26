@@ -1,4 +1,4 @@
-#include "../../include/EC/WDObject.h"
+#include "EC/WDObject.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {

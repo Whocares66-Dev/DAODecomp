@@ -1,4 +1,4 @@
-#include "../../include/GFxFont.h"
+#include "GFxFont.h"
 
 extern const char DAT_00ADFF52[];
 

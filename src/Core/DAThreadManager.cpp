@@ -1,4 +1,4 @@
-#include "../../include/Eclipse/DAThreadManager.h"
+#include "Eclipse/DAThreadManager.h"
 #include "Multithreading/Thread.h"
 
 namespace ECBase {

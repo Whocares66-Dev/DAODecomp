@@ -1,4 +1,4 @@
-#include "../../include/EquipmentItemIteratorImpl.h"
+#include "EquipmentItemIteratorImpl.h"
 
 #include "ECBase/ECDynArray.h"
 

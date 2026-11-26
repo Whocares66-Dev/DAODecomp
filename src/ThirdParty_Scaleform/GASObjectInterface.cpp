@@ -1,4 +1,4 @@
-#include "../../include/GASObjectInterface.h"
+#include "GASObjectInterface.h"
 
 void __fastcall FUN_00980BA0(char*, void*, void*, unsigned char);
 

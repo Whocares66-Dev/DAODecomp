@@ -1,4 +1,4 @@
-#include "../../include/GUICursorLeftButtonUpMessage.h"
+#include "GUICursorLeftButtonUpMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

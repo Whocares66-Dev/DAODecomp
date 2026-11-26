@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/RemoteMaterial.h"
+#include "GraphicsStructures/RemoteMaterial.h"
 
 // From src/Rendering/0x00542630_GraphicsStructures_RemoteMaterial_GetChannelField.cpp
 // FUNCTION: 0x00542630

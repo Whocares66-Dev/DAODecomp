@@ -1,4 +1,4 @@
-#include "../../include/Eclipse/ShutdownTask.h"
+#include "Eclipse/ShutdownTask.h"
 #include "Multithreading/ThreadManager.h"
 
 namespace D3DDriver {

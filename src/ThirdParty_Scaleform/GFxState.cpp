@@ -1,7 +1,7 @@
 // GFxState's constructor and destructor are the SDK's inline members (GFxState.h). The game has one out-of-line
 // copy of each, emitted by the engine units that construct states (they are built with /EHsc, so the copies keep an
 // unwind frame).
-#include "../../include/GFxState.h"
+#include "GFxState.h"
 
 #pragma auto_inline(off)
 

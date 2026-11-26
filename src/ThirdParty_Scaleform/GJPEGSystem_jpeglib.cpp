@@ -1,5 +1,5 @@
 #include "gfx/GRefCount.h"
-#include "../../include/GJPEGSystem_jpeglib.h"
+#include "GJPEGSystem_jpeglib.h"
 
 
 

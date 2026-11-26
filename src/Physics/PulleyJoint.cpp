@@ -1,4 +1,4 @@
-#include "../../include/Physics/PulleyJoint.h"
+#include "Physics/PulleyJoint.h"
 
 void __cdecl operator delete(void*);
 

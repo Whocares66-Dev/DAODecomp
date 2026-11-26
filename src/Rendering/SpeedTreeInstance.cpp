@@ -1,5 +1,5 @@
 #include "Physics/PhysicsObject.h"
-#include "../../include/GraphicsStructures/SpeedTreeInstance.h"
+#include "GraphicsStructures/SpeedTreeInstance.h"
 #include "SpeedTree.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"

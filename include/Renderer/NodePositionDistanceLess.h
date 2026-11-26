@@ -1,6 +1,7 @@
 #pragma once
 
 #include <xmmintrin.h>
+#include "Math/Vector4f.h"
 
 namespace Renderer {
 struct Vec4;
@@ -43,6 +44,7 @@ namespace Renderer {
 class NodePositionDistanceLess {
 public:
     NodePositionDistanceLess() {}
+    __forceinline NodePositionDistanceLess(const Math::Vector4f& p) : x(p.x), y(p.y), z(p.z) {}
     NodePositionDistanceLess(const NodePositionDistanceLess& other) {
         x = other.x; y = other.y; z = other.z;
     }

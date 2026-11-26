@@ -1,4 +1,4 @@
-#include "../../include/EC/GameObjectProxy.h"
+#include "EC/GameObjectProxy.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace EC {

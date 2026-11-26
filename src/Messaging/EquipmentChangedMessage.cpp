@@ -1,4 +1,4 @@
-#include "../../include/EquipmentChangedMessage.h"
+#include "EquipmentChangedMessage.h"
 #include "ECBase/ECString.h"
 
 

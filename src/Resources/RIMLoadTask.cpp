@@ -1,4 +1,4 @@
-#include "../../include/ECResMan/RIMLoadTask.h"
+#include "ECResMan/RIMLoadTask.h"
 
 namespace ECResMan {
 class ResMan {

@@ -1,5 +1,5 @@
 #include <xstring>
-#include "../../include/CCCreatureAppearance.h"
+#include "CCCreatureAppearance.h"
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 
 #include "AppearanceCache.h"  // verified class header (tools/adopt.py)

@@ -1,5 +1,5 @@
-#include "../../include/KDCreatureList.h"
-#include "../../include/KDCreatureNode.h"
+#include "KDCreatureList.h"
+#include "KDCreatureNode.h"
 
 // From src/World/0x0067B580_KDCreatureList_PartitionAt.cpp
 // FUNCTION: 0x0067B580

@@ -1,4 +1,4 @@
-#include "../../include/NameRegistry/Bucket.h"
+#include "NameRegistry/Bucket.h"
 
 namespace ECMemory {
 }

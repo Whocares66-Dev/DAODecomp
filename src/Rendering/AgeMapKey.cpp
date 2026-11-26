@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/AgeMapKey.h"
+#include "GraphicsStructures/AgeMapKey.h"
 
 // FUNCTION: 0x0053FF80
 GraphicsStructures::AgeMapKey::AgeMapKey() : color(0.0f, 0.0f, 0.0f, 0.0f)

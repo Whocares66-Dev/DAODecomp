@@ -1,5 +1,5 @@
-#include "../../include/GameModePregameData.h"
-#include "../../include/PopupData.h"
+#include "GameModePregameData.h"
+#include "PopupData.h"
 
 // From src/GameModes/0x0064D180_GameModePregameData_FreeContents.cpp
 // FUNCTION: 0x0064D180

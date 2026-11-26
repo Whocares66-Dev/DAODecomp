@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "../../include/GRefCountBaseImpl.h"
+#include "GRefCountBaseImpl.h"
 
 extern int PTR_NoOp_00bf0dc4;
 

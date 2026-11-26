@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GRefCount.h"
-#include "../../include/GFxFontMap.h"
+#include "GFxFontMap.h"
 
 
 

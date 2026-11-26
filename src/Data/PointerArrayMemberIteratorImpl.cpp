@@ -1,4 +1,4 @@
-#include "../../include/SmartData/PointerArrayMemberIteratorImpl.h"
+#include "SmartData/PointerArrayMemberIteratorImpl.h"
 #include <new>
 #include "ECBase/ECDynArray.h"
 

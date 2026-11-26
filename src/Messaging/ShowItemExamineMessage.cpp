@@ -1,4 +1,4 @@
-#include "../../include/ShowItemExamineMessage.h"
+#include "ShowItemExamineMessage.h"
 #include "ECBase/ECString.h"
 
 class Archive {

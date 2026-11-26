@@ -1,4 +1,4 @@
-#include "../../include/GUI/GoToStoreMessage.h"
+#include "GUI/GoToStoreMessage.h"
 #include "ECBase/ECString.h"
 
 

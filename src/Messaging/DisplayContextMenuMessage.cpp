@@ -1,4 +1,4 @@
-#include "../../include/DisplayContextMenuMessage.h"
+#include "DisplayContextMenuMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

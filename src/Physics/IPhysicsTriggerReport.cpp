@@ -1,4 +1,4 @@
-#include "../../include/Physics/IPhysicsTriggerReport.h"
+#include "Physics/IPhysicsTriggerReport.h"
 
 void __cdecl operator delete(void*);
 

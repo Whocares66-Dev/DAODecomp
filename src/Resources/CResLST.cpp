@@ -1,4 +1,4 @@
-#include "../../include/CResLST.h"
+#include "CResLST.h"
 
 extern "C" char* __cdecl strncpy(char* dst, const char* src, unsigned int count);
 

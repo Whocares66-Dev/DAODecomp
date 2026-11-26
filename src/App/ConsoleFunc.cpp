@@ -1,4 +1,4 @@
-#include "../../include/Console/ConsoleFunc.h"
+#include "Console/ConsoleFunc.h"
 
 // From src/App/0x00844C10_Console_ConsoleFunc_ConsoleFunc.cpp
 // FUNCTION: 0x00844C10

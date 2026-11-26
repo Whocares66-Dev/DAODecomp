@@ -1,6 +1,6 @@
 #include "ECBase/ECString.h"
 #include "Gff4/StructReader.h"
-#include "../../include/EC/Cutscene/Actor/ActionAnimateFace.h"
+#include "EC/Cutscene/Actor/ActionAnimateFace.h"
 
 namespace FacialAnimation { class FacialAnimationManager { public: virtual ~FacialAnimationManager(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3(); virtual void Slot4(); virtual void Slot5(); virtual void Slot6(); virtual void Slot7(); virtual bool LoadAnimSet(void*); virtual void Slot9(void*); static FacialAnimationManager* Get(); }; }
 

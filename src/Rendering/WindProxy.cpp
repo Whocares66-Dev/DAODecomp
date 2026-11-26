@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/SpeedTreeWorld/WindProxy.h"
+#include "GraphicsStructures/SpeedTreeWorld/WindProxy.h"
 
 class Vector3 {
 public:

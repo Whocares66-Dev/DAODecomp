@@ -1,4 +1,4 @@
-#include "../../include/AddInEnableMessage.h"
+#include "AddInEnableMessage.h"
 #include "ECBase/ECString.h"
 
 

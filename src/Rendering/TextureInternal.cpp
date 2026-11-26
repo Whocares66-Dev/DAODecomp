@@ -1,4 +1,4 @@
-#include "../../include/Graphics/TextureInternal.h"
+#include "Graphics/TextureInternal.h"
 
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 

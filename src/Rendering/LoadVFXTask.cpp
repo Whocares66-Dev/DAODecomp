@@ -1,4 +1,4 @@
-#include "../../include/LoadVFXTask.h"
+#include "LoadVFXTask.h"
 
 // FUNCTION: 0x0079D360
 LoadVFXTask::LoadVFXTask(unsigned int handle, const VFXParams* params, float scale)

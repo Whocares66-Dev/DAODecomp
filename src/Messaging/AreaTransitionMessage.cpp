@@ -1,4 +1,4 @@
-#include "../../include/AreaTransitionMessage.h"
+#include "AreaTransitionMessage.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 

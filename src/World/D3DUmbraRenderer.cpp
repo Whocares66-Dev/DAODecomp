@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DUmbraRenderer.h"
+#include "D3DDriver/D3DUmbraRenderer.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl _invalid_parameter_noinfo();

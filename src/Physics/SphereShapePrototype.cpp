@@ -1,4 +1,4 @@
-#include "../../include/Physics/SphereShapePrototype.h"
+#include "Physics/SphereShapePrototype.h"
 
 
 // From src/Physics/0x0052D430_Physics_SphereShapePrototype_SphereShapePrototype.cpp

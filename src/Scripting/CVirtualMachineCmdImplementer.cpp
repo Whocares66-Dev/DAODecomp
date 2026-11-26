@@ -1,4 +1,4 @@
-#include "../../include/CVirtualMachineCmdImplementer.h"
+#include "CVirtualMachineCmdImplementer.h"
 
 // Keep a construction witness so the abstract base emits its vftable and RTTI.
 CVirtualMachineCmdImplementer* ConstructVirtualMachineCmdImplementer(CVirtualMachineCmdImplementer* storage)

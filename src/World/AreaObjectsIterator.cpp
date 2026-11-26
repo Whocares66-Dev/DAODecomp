@@ -1,4 +1,4 @@
-#include "../../include/AreaObjectsIterator.h"
+#include "AreaObjectsIterator.h"
 #include <CCArea.h>
 #include <CCObject.h>
 #include <CCCreature.h>

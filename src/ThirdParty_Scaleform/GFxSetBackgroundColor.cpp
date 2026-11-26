@@ -1,4 +1,4 @@
-#include "../../include/GFxSetBackgroundColor.h"
+#include "GFxSetBackgroundColor.h"
 
 class GFxMovieRoot { public:
 virtual void vf00();

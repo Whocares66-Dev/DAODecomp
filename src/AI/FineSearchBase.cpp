@@ -1,4 +1,4 @@
-#include "../../include/Pathfinding/FineSearchBase.h"
+#include "Pathfinding/FineSearchBase.h"
 // FUNCTION: 0x00A54A60
 Pathfinding::FineSearchBase::FineSearchBase()
 {

@@ -1,4 +1,4 @@
-#include "../../include/TestMessage.h"
+#include "TestMessage.h"
 #include "ECBase/ECString.h"
 
 

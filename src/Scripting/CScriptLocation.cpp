@@ -1,4 +1,4 @@
-#include "../../include/CScriptLocation.h"
+#include "CScriptLocation.h"
 
 class CResGFF {
 public:

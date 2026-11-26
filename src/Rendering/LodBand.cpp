@@ -1,4 +1,4 @@
-#include "../../include/LodBand.h"
+#include "LodBand.h"
 
 class Target {
 public:

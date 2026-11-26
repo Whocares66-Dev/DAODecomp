@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/EmitterUpdateTask.h"
+#include "GraphicsStructures/EmitterUpdateTask.h"
 
 typedef void (__thiscall *EmitterSlotFn)(void* self, int flag, float value);
 

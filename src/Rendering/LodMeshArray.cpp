@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/SpeedTreeModel/LodMeshArray.h"
+#include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"
 
 // From src/Rendering/0x0052D100_GraphicsStructures_SpeedTreeModel_LodMeshArray_GetAt.cpp
 // FUNCTION: 0x0052D100

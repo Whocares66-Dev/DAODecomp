@@ -1,4 +1,4 @@
-#include "../../include/LoadGameMessage.h"
+#include "LoadGameMessage.h"
 #include "ECBase/ECString.h"
 
 

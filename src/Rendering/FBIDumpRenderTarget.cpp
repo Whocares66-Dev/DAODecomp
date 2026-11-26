@@ -1,4 +1,4 @@
-#include "../../include/Renderer/FBIDumpRenderTarget.h"
+#include "Renderer/FBIDumpRenderTarget.h"
 
 namespace Renderer {
 struct DumpQuad {

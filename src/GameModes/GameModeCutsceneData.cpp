@@ -1,4 +1,4 @@
-#include "../../include/GameModeCutsceneData.h"
+#include "GameModeCutsceneData.h"
 
 namespace ECMemory {
 }

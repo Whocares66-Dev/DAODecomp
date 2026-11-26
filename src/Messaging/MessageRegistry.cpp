@@ -1,4 +1,4 @@
-#include "../../include/MessageRegistryRows.h"
+#include "MessageRegistryRows.h"
 
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MessageHandler.h"

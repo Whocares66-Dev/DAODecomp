@@ -1,4 +1,4 @@
-#include "../../include/HideBookBackMessage.h"
+#include "HideBookBackMessage.h"
 #include "ECBase/ECString.h"
 
 

@@ -1,4 +1,4 @@
-#include "../../include/SmartData/TokenStringNotifier.h"
+#include "SmartData/TokenStringNotifier.h"
 
 namespace Messages {
 void Send(void* a, void* b);

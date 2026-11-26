@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ShaderControlBooleans.h"
+#include "Renderer/ShaderControlBooleans.h"
 
 // From src/Rendering/0x004F2530_Renderer_ShaderControlBooleans_GetData.cpp
 // FUNCTION: 0x004F2530

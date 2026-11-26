@@ -1,4 +1,4 @@
-#include "../../include/Graphics/TextureParameterMap.h"
+#include "Graphics/TextureParameterMap.h"
 
 // FUNCTION: 0x004F4D90
 Graphics::TextureParameterMap::TextureParameterMap(Multithreading::SynchSafePointer<int> handle_object)

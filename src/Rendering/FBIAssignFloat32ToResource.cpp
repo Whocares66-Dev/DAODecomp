@@ -1,4 +1,4 @@
-#include "../../include/Renderer/FBIAssignFloat32ToResource.h"
+#include "Renderer/FBIAssignFloat32ToResource.h"
 
 // From src/Rendering/0x0045D3C0_Renderer_FBIAssignFloat32ToResource_FBIAssignFloat32ToResource.cpp
 // FUNCTION: 0x0045D3C0

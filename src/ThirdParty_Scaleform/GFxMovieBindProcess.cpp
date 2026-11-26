@@ -1,4 +1,4 @@
-#include "../../include/GFxMovieBindProcess.h"
+#include "GFxMovieBindProcess.h"
 
 // From src/ThirdParty_Scaleform/0x00917B60_FUN_00917B60.cpp
 // FUNCTION: 0x00917B60

@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/CSpeedTreeWind/ClothParameters.h"
+#include "GraphicsStructures/CSpeedTreeWind/ClothParameters.h"
 
 // Preserve the shared zero vector and its function-local initialization guard.
 struct GraphicsStructures::CSpeedTreeWind::Vector3 {

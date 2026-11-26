@@ -1,7 +1,7 @@
 #include "ECBase/ECString.h"
-#include "../../include/AddInRecord.h"
-#include "../../include/EclipseGame.h"
-#include "../../include/Stub.h"
+#include "AddInRecord.h"
+#include "EclipseGame.h"
+#include "Stub.h"
 
 // 0x004C3970, the address library's String::ToLowerAscii: __thiscall on an ECString (it reads the size at +0x14),
 // the lower-cased copy returned by value. ECBase::ECString's member once ECString.h declares it.

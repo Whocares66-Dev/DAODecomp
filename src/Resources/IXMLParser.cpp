@@ -1,5 +1,5 @@
 #pragma inline_depth(0)
-#include "../../include/XMLParser2/IXMLParser.h"
+#include "XMLParser2/IXMLParser.h"
 
 // From src/Resources/0x00851660_XMLParser2_IXMLParser_IXMLParser.cpp
 // Emit the canonical inline destructor in its owning translation unit.

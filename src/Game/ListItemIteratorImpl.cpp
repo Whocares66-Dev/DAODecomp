@@ -1,6 +1,6 @@
-#include "../../include/ListItemIteratorImpl.h"
+#include "ListItemIteratorImpl.h"
 
-#include "../../include/ItemLocationKey.h"
+#include "ItemLocationKey.h"
 
 // From src/Game/0x007CA4D0_ListItemIteratorImpl_ListItemIteratorImpl.cpp
 // FUNCTION: 0x007CA4D0

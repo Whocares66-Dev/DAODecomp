@@ -1,5 +1,5 @@
 #include "VC8StringOperations.h"
-#include "../../include/Renderer/IFBGenericSurfaceResource.h"
+#include "Renderer/IFBGenericSurfaceResource.h"
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager;

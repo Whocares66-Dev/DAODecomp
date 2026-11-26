@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionSound.h"
+#include "EC/Cutscene/Actor/ActionSound.h"
 #include "Gff4/StructReader.h"
 
 // VC8 passes the result string in the first, hidden stack argument.

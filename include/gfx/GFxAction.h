@@ -552,6 +552,7 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
     }
 
     GPtr<GASObject> GetPrototype(GASBuiltinType typeArg) const; // 0x00939640
+    void SetPrototype(GASBuiltinType typeArg, GPtr<GASObject> objPtrArg) { Prototypes.set(typeArg, objPtrArg); }
 
     bool RegisterClass(GASStringContext* psc, const GASString& className, const GASFunctionRef& ctorFunction);
     bool UnregisterClass(GASStringContext* psc, const GASString& className);
@@ -653,7 +654,14 @@ const GASValue& method,
 GASValue* presult,
 GASObjectInterface* pthisPtr,
 GASEnvironment* penv,
-int nargs, int firstArgBottomIndex, const char* pmethodName = 0);
+int nargs, int firstArgBottomIndex);
+
+bool GAS_Invoke(
+const GASValue& method,
+GASValue* presult,
+GASObjectInterface* pthisPtr,
+GASEnvironment* penv,
+int nargs, int firstArgBottomIndex, const char* pmethodName);
 
 bool GAS_Invoke(
 const GASValue& method,

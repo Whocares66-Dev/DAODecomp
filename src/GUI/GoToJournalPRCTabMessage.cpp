@@ -1,4 +1,4 @@
-#include "../../include/GUI/GoToJournalPRCTabMessage.h"
+#include "GUI/GoToJournalPRCTabMessage.h"
 #include "ECBase/ECString.h"
 
 // From src/GUI/0x00605A60_GUI_GoToJournalPRCTabMessage_GoToJournalPRCTabMessage.cpp

@@ -1,4 +1,4 @@
-#include "../../include/HideUberAlertMessage.h"
+#include "HideUberAlertMessage.h"
 #include "ECBase/ECString.h"
 
 

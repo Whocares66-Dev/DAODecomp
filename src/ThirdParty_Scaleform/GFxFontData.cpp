@@ -1,4 +1,4 @@
-#include "../../include/GFxFontData.h"
+#include "GFxFontData.h"
 
 // From src/ThirdParty_Scaleform/0x0095E3A0_FUN_0095E3A0.cpp
 // FUNCTION: 0x0095E3A0

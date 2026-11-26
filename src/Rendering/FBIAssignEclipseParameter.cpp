@@ -1,4 +1,4 @@
-#include "../../include/Renderer/FBIAssignEclipseParameter.h"
+#include "Renderer/FBIAssignEclipseParameter.h"
 
 #include "Renderer/FrameBufferFilter.h"
 

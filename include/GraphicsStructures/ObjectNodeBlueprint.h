@@ -2,6 +2,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/Vector4f.h"
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include <string>
 #include <xmmintrin.h>
 #include <stddef.h>
@@ -65,8 +66,8 @@ public:
     // Math::Matrix4x4f: including Math/Matrix4x4f.h here redefines it for ObjectNode.h's 117 includers.
     float bindMatrix[16];  // +0x40 (ComputeBindMatrices 0x005718E2)
     float bindInverseMatrix[16];  // +0x80 (ComputeBindMatrices 0x00571905..0x00571926 movaps [esi+0x80..0xB0])
-    std::wstring name; // +0xC0, constructor 0x00571F2B
-    std::wstring name2; // +0xDC, constructor 0x00571F3B
+    ECBase::ECString name; // +0xC0, constructor 0x00571F2B
+    ECBase::ECString name2; // +0xDC, constructor 0x00571F3B
     ECBase::ECDynArray<ObjectNodeBlueprint*> children;
     char pad108[0x11c - 0x108];
     PhysicsDescription* physicsDescription;  // +0x11C (ObjectNode::CreatePhysicsActors)

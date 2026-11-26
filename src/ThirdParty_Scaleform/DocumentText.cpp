@@ -1,5 +1,5 @@
 #include <new>
-#include "../../include/GFxTextDocView/DocumentText.h"
+#include "GFxTextDocView/DocumentText.h"
 
 // FUNCTION: 0x00990A90
 int GFxTextDocView::DocumentText::Start(void* a, void* b)

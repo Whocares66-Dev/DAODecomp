@@ -1,4 +1,4 @@
-#include "../../include/SetItemListFilterMessage.h"
+#include "SetItemListFilterMessage.h"
 #include "ECBase/ECString.h"
 
 

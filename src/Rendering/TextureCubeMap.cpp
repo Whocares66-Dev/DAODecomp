@@ -1,4 +1,4 @@
-#include "../../include/Graphics/TextureCubeMap.h"
+#include "Graphics/TextureCubeMap.h"
 
 __declspec(noinline) Graphics::TextureInternal::TextureInternal()
 {

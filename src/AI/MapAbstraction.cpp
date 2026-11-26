@@ -1,4 +1,4 @@
-#include "../../include/Pathfinding/MapAbstraction.h"
+#include "Pathfinding/MapAbstraction.h"
 
 namespace ECMemory {
 }

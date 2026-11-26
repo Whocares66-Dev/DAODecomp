@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionSkipMarker.h"
+#include "EC/Cutscene/Actor/ActionSkipMarker.h"
 
 #include <algorithm>
 #include <functional>

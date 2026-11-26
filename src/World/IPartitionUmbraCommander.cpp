@@ -1,5 +1,5 @@
 #include "Math/Vector4f.h"
-#include "../../include/Renderer/IPartitionUmbraCommander.h"
+#include "Renderer/IPartitionUmbraCommander.h"
 // These legacy headers each declare their own vector facade.
 #include "Math/Sphere.h"
 #include "Math/Matrix4x4f.h"

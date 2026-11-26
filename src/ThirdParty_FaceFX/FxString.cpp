@@ -1,4 +1,4 @@
-#include "../../include/OC3Ent/Face/FxString.h"
+#include "OC3Ent/Face/FxString.h"
 
 // From src/ThirdParty_FaceFX/0x0084C8D0_OC3Ent_Face_FxString_FxString.cpp
 // FUNCTION: 0x0084C8D0

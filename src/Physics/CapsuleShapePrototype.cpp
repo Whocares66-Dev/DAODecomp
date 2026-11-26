@@ -1,4 +1,4 @@
-#include "../../include/Physics/CapsuleShapePrototype.h"
+#include "Physics/CapsuleShapePrototype.h"
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 class Axis3 {

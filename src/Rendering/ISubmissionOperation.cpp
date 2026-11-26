@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ISubmissionOperation.h"
+#include "Renderer/ISubmissionOperation.h"
 #include <string>
 
 namespace Renderer {

@@ -1,4 +1,4 @@
-#include "../../include/GUI/GUIPaperdoll/CommandApplyMorph.h"
+#include "GUI/GUIPaperdoll/CommandApplyMorph.h"
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include <string>
 #include "Multithreading/SynchSafePointer.h"

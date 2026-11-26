@@ -1,4 +1,4 @@
-#include "../../include/GImageInfoBaseImpl.h"
+#include "GImageInfoBaseImpl.h"
 
 // From src/ThirdParty_Scaleform/0x0090D0B0_FUN_0090D0B0.cpp
 // FUNCTION: 0x0090D0B0

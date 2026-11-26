@@ -3,7 +3,7 @@
 // The VC8 SDK and compiler intrinsic headers disagree on these signatures.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
-#include "../../include/GraphicsStructures/SelectionBox.h"
+#include "GraphicsStructures/SelectionBox.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 

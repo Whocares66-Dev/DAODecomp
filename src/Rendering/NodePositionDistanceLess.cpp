@@ -1,4 +1,4 @@
-#include "../../include/Renderer/NodePositionDistanceLess.h"
+#include "Renderer/NodePositionDistanceLess.h"
 
 namespace Renderer {
 __declspec(align(16)) struct Vec4 {

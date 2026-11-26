@@ -1,4 +1,4 @@
-#include "../../include/ItemFilterWeapons.h"
+#include "ItemFilterWeapons.h"
 #include "CItem.h"  // verified class header (tools/adopt.py)
 
 

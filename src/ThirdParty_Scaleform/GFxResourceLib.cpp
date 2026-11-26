@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "../../include/GFxResourceLib.h"
+#include "GFxResourceLib.h"
 
 // FUNCTION: 0x0090C1D0
 GFxResourceLib::GFxResourceLib()

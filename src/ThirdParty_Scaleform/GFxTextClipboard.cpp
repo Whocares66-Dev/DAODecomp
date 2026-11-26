@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "../../include/GFxTextClipboard.h"
+#include "GFxTextClipboard.h"
 
 // From src/ThirdParty_Scaleform/0x00922880_FUN_00922880.cpp
 // FUNCTION: 0x00922880

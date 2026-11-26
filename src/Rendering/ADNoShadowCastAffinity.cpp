@@ -1,4 +1,4 @@
-#include "../../include/Renderer/ADNoShadowCastAffinity.h"
+#include "Renderer/ADNoShadowCastAffinity.h"
 
 class ADNoShadowCastNode {
 public:

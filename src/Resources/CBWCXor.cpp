@@ -1,4 +1,4 @@
-#include "../../include/CBWCXor.h"
+#include "CBWCXor.h"
 
 // From src/Resources/0x004EEED0_CBWCXor_SetKey.cpp
 // FUNCTION: 0x004EEED0

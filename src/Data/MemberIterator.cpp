@@ -1,4 +1,4 @@
-#include "../../include/SmartData/MemberIterator.h"
+#include "SmartData/MemberIterator.h"
 
 namespace SmartData {
 class SmartObject {

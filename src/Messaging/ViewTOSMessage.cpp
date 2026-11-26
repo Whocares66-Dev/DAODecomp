@@ -1,4 +1,4 @@
-#include "../../include/ViewTOSMessage.h"
+#include "ViewTOSMessage.h"
 #include "ECBase/ECString.h"
 
 

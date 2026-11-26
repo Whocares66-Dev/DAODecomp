@@ -1,4 +1,4 @@
-#include "../../include/PlayMovieMessage.h"
+#include "PlayMovieMessage.h"
 #include "ECBase/ECString.h"
 
 // From src/Messaging/0x0051B000_PlayMovieMessage_PlayMovieMessage.cpp

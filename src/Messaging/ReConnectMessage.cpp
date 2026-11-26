@@ -1,4 +1,4 @@
-#include "../../include/ReConnectMessage.h"
+#include "ReConnectMessage.h"
 #include "ECBase/ECString.h"
 
 

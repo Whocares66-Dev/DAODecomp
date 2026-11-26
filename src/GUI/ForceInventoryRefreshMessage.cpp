@@ -1,4 +1,4 @@
-#include "../../include/GUI/ForceInventoryRefreshMessage.h"
+#include "GUI/ForceInventoryRefreshMessage.h"
 #include "ECBase/ECString.h"
 
 namespace Messages {

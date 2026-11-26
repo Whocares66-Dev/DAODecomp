@@ -1,4 +1,4 @@
-#include "../../include/AcceptChantersQuestMessage.h"
+#include "AcceptChantersQuestMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

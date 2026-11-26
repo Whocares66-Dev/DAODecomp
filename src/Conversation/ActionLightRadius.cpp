@@ -1,4 +1,4 @@
-#include "../../include/EC/Cutscene/Actor/ActionLightRadius.h"
+#include "EC/Cutscene/Actor/ActionLightRadius.h"
 
 // From src/Conversation/0x007D3520_EC_Cutscene_Actor_ActionLightRadius_Update.cpp
 // FUNCTION: 0x007D3520

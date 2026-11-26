@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/Font.h"
+#include "GraphicsStructures/Font.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "GraphicsStructures/FontBuilderXML2.h"
 #include <new>

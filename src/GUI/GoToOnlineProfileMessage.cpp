@@ -1,4 +1,4 @@
-#include "../../include/GUI/GoToOnlineProfileMessage.h"
+#include "GUI/GoToOnlineProfileMessage.h"
 #include "ECBase/ECString.h"
 
 

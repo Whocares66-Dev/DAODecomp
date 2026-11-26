@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/ObjectNodeAmbientLight.h"
+#include "GraphicsStructures/ObjectNodeAmbientLight.h"
 
 static __forceinline double AbsSum2(float a, float b)
 {

@@ -1,4 +1,4 @@
-#include "../../include/MoveUpdateFrame.h"
+#include "MoveUpdateFrame.h"
 
 // From src/Game/0x0069F750_MoveUpdateFrame_MoveUpdateFrame.cpp
 // FUNCTION: 0x0069F750

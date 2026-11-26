@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DIndexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
 
 
 

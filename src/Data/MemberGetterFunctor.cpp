@@ -1,4 +1,4 @@
-#include "../../include/SmartData/CustomPolicyHelpers/MemberGetterFunctor.h"
+#include "SmartData/CustomPolicyHelpers/MemberGetterFunctor.h"
 
 
 // From src/Data/0x007380A0_SmartData_CustomPolicyHelpers_MemberGetterFunctor_Create.cpp

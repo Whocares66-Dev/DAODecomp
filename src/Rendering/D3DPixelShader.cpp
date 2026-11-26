@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DPixelShader.h"
+#include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 
 class ID3DXBuffer : public IUnknown { public: virtual void* __stdcall GetBufferPointer() = 0; virtual DWORD __stdcall GetBufferSize() = 0; };

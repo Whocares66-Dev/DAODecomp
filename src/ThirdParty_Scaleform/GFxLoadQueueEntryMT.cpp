@@ -1,4 +1,4 @@
-#include "../../include/GFxLoadQueueEntryMT.h"
+#include "GFxLoadQueueEntryMT.h"
 
 // From src/ThirdParty_Scaleform/0x0094D3D0_FUN_0094D3D0.cpp
 // FUNCTION: 0x0094D3D0

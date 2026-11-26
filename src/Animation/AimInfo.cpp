@@ -1,4 +1,4 @@
-#include "../../include/LookAt/AimInfo.h"
+#include "LookAt/AimInfo.h"
 
 namespace ECMemory {
 }

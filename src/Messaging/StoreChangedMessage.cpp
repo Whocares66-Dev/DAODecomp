@@ -1,4 +1,4 @@
-#include "../../include/StoreChangedMessage.h"
+#include "StoreChangedMessage.h"
 #include "ECBase/ECString.h"
 
 

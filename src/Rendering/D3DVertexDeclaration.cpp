@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DVertexDeclaration.h"
+#include "D3DDriver/D3DVertexDeclaration.h"
 #include "D3DDriver/D3DStateCache.h"
 
 

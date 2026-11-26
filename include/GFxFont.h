@@ -26,7 +26,7 @@ public:
     virtual int GetColumnCount();
     virtual const char* vf38() const = 0;
     virtual bool vf3C() { return true; }
-    virtual void* vfunction17(void* value);
+    virtual void* GetCharRanges(void* value);
     void FUN_0090F2A0(const char* text);
     float unk10, unk14, unk18;
     unsigned unk1C;

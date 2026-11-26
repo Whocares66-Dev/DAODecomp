@@ -1,4 +1,4 @@
-#include "../../include/GUI/GoToLevelUpMessage.h"
+#include "GUI/GoToLevelUpMessage.h"
 #include "ECBase/ECString.h"
 
 

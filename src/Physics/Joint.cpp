@@ -1,5 +1,5 @@
-#include "../../include/Physics/Joint.h"
-#include "../../include/WideStringStream.h"
+#include "Physics/Joint.h"
+#include "WideStringStream.h"
 
 namespace Physics { class PhysicsObject; void* __cdecl GetActorOwner(PhysicsObject* obj); }
 

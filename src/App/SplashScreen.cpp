@@ -1,4 +1,4 @@
-#include "../../include/Eclipse/SplashScreen.h"
+#include "Eclipse/SplashScreen.h"
 
 namespace ECMemory {
 void __cdecl Free(void* p);

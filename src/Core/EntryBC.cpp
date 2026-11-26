@@ -1,4 +1,4 @@
-#include "../../include/NameRegistry/EntryBC.h"
+#include "NameRegistry/EntryBC.h"
 
 // From src/Core/0x00A323E0_NameRegistry_EntryBC_EntryBC.cpp
 // FUNCTION: 0x00A323E0

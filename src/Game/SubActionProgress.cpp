@@ -1,5 +1,5 @@
 #include "ClampedUnitFloat.h"
-#include "../../include/SubActionProgress.h"
+#include "SubActionProgress.h"
 
 
 // From src/Game/0x006A9640_SubActionProgress_SubActionProgress.cpp

@@ -1,4 +1,4 @@
-#include "../../include/Renderer/SOFBEffectEventTrigger.h"
+#include "Renderer/SOFBEffectEventTrigger.h"
 
 __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* arg)
 {

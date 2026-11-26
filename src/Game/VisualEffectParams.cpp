@@ -1,4 +1,4 @@
-#include "../../include/VisualEffectParams.h"
+#include "VisualEffectParams.h"
 
 // From src/Game/0x007E9B50_VisualEffectParams_SetTint.cpp
 // FUNCTION: 0x007E9B50

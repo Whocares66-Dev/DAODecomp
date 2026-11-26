@@ -1,8 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GRefCount.h"
-#include "../../include/GFxResource.h"
-#include "../../include/GFxLoadStates.h"
-#include "../../include/GFxMovieImageLoadTask.h"
+#include "GFxResource.h"
+#include "GFxLoadStates.h"
+#include "GFxMovieImageLoadTask.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 

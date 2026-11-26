@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/Splat.h"
+#include "GraphicsStructures/Splat.h"
 
 // From src/Rendering/0x0053E310_GraphicsStructures_Splat_Splat.cpp
 namespace GraphicsStructures {

@@ -1,4 +1,4 @@
-#include "../../include/OnMinimapScaleChangedMessage.h"
+#include "OnMinimapScaleChangedMessage.h"
 #include "ECBase/ECString.h"
 
 

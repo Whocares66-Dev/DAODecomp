@@ -1,4 +1,4 @@
-#include "../../include/Pathfinding/NodeWordTable.h"
+#include "Pathfinding/NodeWordTable.h"
 #include <string.h>
 
 #include <stddef.h>

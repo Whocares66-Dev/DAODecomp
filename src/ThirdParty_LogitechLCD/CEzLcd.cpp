@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
-#include "../../include/CEzLcd.h"
+#include "CEzLcd.h"
 
 void __cdecl _invalid_parameter_noinfo();
 

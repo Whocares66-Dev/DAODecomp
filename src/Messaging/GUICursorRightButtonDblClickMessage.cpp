@@ -1,4 +1,4 @@
-#include "../../include/GUICursorRightButtonDblClickMessage.h"
+#include "GUICursorRightButtonDblClickMessage.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;

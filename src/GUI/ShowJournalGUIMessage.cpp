@@ -1,4 +1,4 @@
-#include "../../include/GUI/ShowJournalGUIMessage.h"
+#include "GUI/ShowJournalGUIMessage.h"
 #include "ECBase/ECString.h"
 
 namespace Messages {

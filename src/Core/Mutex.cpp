@@ -1,4 +1,4 @@
-#include "../../include/Multithreading/Mutex.h"
+#include "Multithreading/Mutex.h"
 
 // From src/Core/0x004CB280_Multithreading_Mutex_Mutex.cpp
 // FUNCTION: 0x004CB280

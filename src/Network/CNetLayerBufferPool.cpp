@@ -1,4 +1,4 @@
-#include "../../include/CNetLayerBufferPool.h"
+#include "CNetLayerBufferPool.h"
 
 void* operator new(unsigned int size);
 

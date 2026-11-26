@@ -1,5 +1,5 @@
 #include "VC8StringOperations.h"
-#include "../../include/Renderer/FBEclipseResource.h"
+#include "Renderer/FBEclipseResource.h"
 #include <math.h>
 #include <map>
 

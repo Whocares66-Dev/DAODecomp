@@ -1,4 +1,4 @@
-#include "../../include/HideBookFrontMessage.h"
+#include "HideBookFrontMessage.h"
 #include "ECBase/ECString.h"
 
 

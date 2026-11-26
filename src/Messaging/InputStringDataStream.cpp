@@ -2,7 +2,7 @@
 namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
 #include "ECBase/ECString.h"
 namespace std { template<> istreambuf_iterator<wchar_t> num_get<wchar_t>::do_get(istreambuf_iterator<wchar_t>, istreambuf_iterator<wchar_t>, ios_base&, ios_base::iostate&, bool&) const; }
-#include "../../include/Messages/InputStringDataStream.h"
+#include "Messages/InputStringDataStream.h"
 extern template class std::basic_istream<wchar_t>;
 
 namespace std {

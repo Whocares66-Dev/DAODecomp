@@ -1,4 +1,4 @@
-#include "../../include/GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
+#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
 
 namespace Graphics {
 class MaterialObject {

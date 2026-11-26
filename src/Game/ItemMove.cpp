@@ -1,5 +1,5 @@
-#include "../../include/ItemMove.h"
-#include "../../include/CCItem.h"
+#include "ItemMove.h"
+#include "CCItem.h"
 
 // From src/Game/0x006B2320_ItemMove_operator.cpp
 // FUNCTION: 0x006B2320

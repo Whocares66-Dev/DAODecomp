@@ -1,4 +1,4 @@
-#include "../../include/UpdateSplashScreenTask.h"
+#include "UpdateSplashScreenTask.h"
 #include "Multithreading/ThreadManager.h"
 
 

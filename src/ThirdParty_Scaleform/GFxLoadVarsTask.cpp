@@ -1,5 +1,5 @@
 #include "gfx/GRefCount.h"
-#include "../../include/GFxLoadVarsTask.h"
+#include "GFxLoadVarsTask.h"
 
 #include "GFxLoader.h"
 

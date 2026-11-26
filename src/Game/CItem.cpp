@@ -1,4 +1,4 @@
-#include "../../include/CItem.h"
+#include "CItem.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
 

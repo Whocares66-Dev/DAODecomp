@@ -1,4 +1,4 @@
-#include "../../include/DisplayFloatyMessage.h"
+#include "DisplayFloatyMessage.h"
 
 class Stream {
 public:

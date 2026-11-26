@@ -1,4 +1,4 @@
-#include "../../include/ShowBookContentsMessage.h"
+#include "ShowBookContentsMessage.h"
 #include "ECBase/ECString.h"
 
 

@@ -1,4 +1,4 @@
-#include "../../include/D3DDriver/D3DDisplaySettings.h"
+#include "D3DDriver/D3DDisplaySettings.h"
 
 // From src/Rendering/0x0086BCC0_D3DDriver_D3DDisplaySettings_SetFlags.cpp
 // FUNCTION: 0x0086BCC0

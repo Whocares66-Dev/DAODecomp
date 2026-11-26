@@ -1,4 +1,4 @@
-#include "../../include/GUI/ShowContainerGUIMessage.h"
+#include "GUI/ShowContainerGUIMessage.h"
 #include "ECBase/ECString.h"
 
 

@@ -1,4 +1,4 @@
-#include "../../include/RotatePaperdollRightMessage.h"
+#include "RotatePaperdollRightMessage.h"
 #include "ECBase/ECString.h"
 
 namespace Messages {
