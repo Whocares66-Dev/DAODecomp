@@ -13,12 +13,9 @@ struct Ptr {
     __forceinline ~Ptr() { if (p) p->Release(); }
 };
 #include "ECBase/ECDynArray.h"
-namespace std {
-template<class T> class set {
-public:
+struct GuiMovieSetErase {
     PairIB FUN_00824B30(PairIB* p);
 };
-}
 namespace GUI {
 class ScaleformManager {
 public:
@@ -43,7 +40,7 @@ void GUI::ScaleformManager::RemoveUnshownMovies() {
     for(i=0; i<unshown.size(); ++i) {
         (*unshown.GetOrDefault(i))->Reset();
         PairIB found = movies.Find(reinterpret_cast<const ViewRef&>(Ptr(*unshown.GetOrDefault(i))));
-        ((std::set<GuiMovie*>*)&movies)->FUN_00824B30(&found);
+        ((GuiMovieSetErase*)&movies)->FUN_00824B30(&found);
         hoveredMovies.RemoveValue(*unshown.GetOrDefault(i));
         draggedMovies.RemoveValue(*unshown.GetOrDefault(i));
         if(pressedMovie == *unshown.GetOrDefault(i)) pressedMovie=0;

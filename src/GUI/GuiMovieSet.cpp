@@ -1,105 +1,35 @@
 #include "GuiMovie.h"
-#include "../../include/GuiMovieSet.h"
+#include "GuiMovieSet.h"
+#include "DefaultSet.h"
 #include <map>
 #include <string>
 
-struct GuiMovieIter {
-    void* cont;
-    void* node;
-    GuiMovieIter& operator=(const GuiMovieIter& o) {
-        cont = o.cont;
-        node = o.node;
-        return *this;
-    }
-};
-
-struct SameViewPred {
-    void* view;
-    SameViewPred(const SameViewPred& o) {
-        void* v = o.view;
-        if (v != 0) {
-            (**(void (__thiscall***)(void*))((char*)v + 8))(v);
-        }
-        view = v;
-    }
-    ~SameViewPred() {
-        if (view != 0) {
-            void** vt = *(void***)((char*)view + 8);
-            ((void (__fastcall*)(void*, int))vt[1])(view, 0);
-        }
-    }
-};
-
 namespace std {
 GuiMovieIter* __cdecl find_if(GuiMovieIter* out, GuiMovieIter first, GuiMovieIter last, SameViewPred pred);
+void* __cdecl find(void* out, Iter first, Iter last, ViewRef val);
 }
-
 
 void __cdecl _invalid_parameter_noinfo();
 
-#include <set>
 typedef std::multimap<std::wstring, void*>::_Mybase DAO_WStringMultimapTree;
-
-struct GuiMovieTreeAccess : std::set<GuiMovie*>::_Mybase {
-    using std::set<GuiMovie*>::_Mybase::_Erase;
-    typedef _Nodeptr NodePointer;
-};
-
-template<>
-void std::set<GuiMovie*>::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
 
 struct GuiMovieAdvanceIterator {
     DAO_WStringMultimapTree::const_iterator position;
     unsigned char valid;
 };
 
-namespace std {
-template<class T> class _Tree_const_iterator {
-public:
-    GuiMovieSet* tree;
-    Node* node;
-    _Tree_const_iterator(Node* n, GuiMovieSet* t) : tree(t), node(n) {}
-    bool operator==(const _Tree_const_iterator& r) const;
-    bool operator!=(const _Tree_const_iterator& r) const { return !(*this == r); }
-    GuiMovie* const& operator*() const;
-    _Tree_const_iterator& operator++() { _Inc(); return *this; }
-    void _Inc();
+struct GuiMovieTreeAccess : GuiMovieSet::Set::_Mybase {
+    typedef _Nodeptr NodePointer;
 };
-}
 
-__forceinline GuiMovieSet::iterator GuiMovieSet::begin() { return iterator(head->left, this); }
-__forceinline GuiMovieSet::iterator GuiMovieSet::end() { return iterator(head, this); }
+template<>
+void GuiMovieSet::Set::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
 
-namespace std {
-template<class T> inline bool _Tree_const_iterator<T>::operator==(const _Tree_const_iterator& r) const {
-    if (!(tree != 0 && tree == r.tree)) _invalid_parameter_noinfo();
-    return node == r.node;
-}
-}
+template<>
+std::pair<GuiMovieSet::Set::iterator, bool> GuiMovieSet::Set::_Mybase::insert(GuiMovie* const&);
 
-namespace std {
-template<class T> inline GuiMovie* const& _Tree_const_iterator<T>::operator*() const {
-    if (!(tree != 0)) _invalid_parameter_noinfo();
-    if (!(node != tree->head)) _invalid_parameter_noinfo();
-    return node->value;
-}
-}
-
-namespace std {
-template<class T> __declspec(noinline) void _Tree_const_iterator<T>::_Inc() {
-    if (!tree) _invalid_parameter_noinfo();
-    if (node->isnil) _invalid_parameter_noinfo();
-    else if (!node->right->isnil) {
-        Node* n = node->right;
-        while (!n->left->isnil) n = n->left;
-        node = n;
-    } else {
-        Node* n;
-        while (!(n = node->parent)->isnil && node == n->right) node = n;
-        node = n;
-    }
-}
-}
+template<>
+GuiMovieSet::Set::iterator GuiMovieSet::Set::_Mybase::erase(GuiMovieSet::Set::iterator, GuiMovieSet::Set::iterator);
 
 static __forceinline void CheckSame(void* c, void* self)
 {
@@ -107,13 +37,9 @@ static __forceinline void CheckSame(void* c, void* self)
         _invalid_parameter_noinfo();
 }
 
-namespace std {
-void* __cdecl find(void* out, Iter first, Iter last, ViewRef val);
-}
-
 // From src/GUI/0x00510900_GuiMovieSet_LayerLess.cpp
 // FUNCTION: 0x00510900
-bool __stdcall GuiMovieSet::LayerLess(GuiMovie* a, GuiMovie* b)
+bool LayerLess::operator()(GuiMovie* a, GuiMovie* b) const
 {
     return a->layer < b->layer;
 }
@@ -132,15 +58,11 @@ GuiMovieIter* __cdecl GuiMovieSet::FindByView(GuiMovieIter* __restrict out, GuiM
 // From src/GUI/0x00512000_GuiMovieSet_DeleteAll.cpp
 // FUNCTION: 0x00512000
 void GuiMovieSet::DeleteAll() {
-    for (iterator it = begin(); it != end(); ++it) {
+    for (iterator it = movies.begin(); it != movies.end(); ++it) {
         GuiMovie* m = *it;
-        if (m) { m->~GuiMovie(); ::operator delete(m); }
+        delete m;
     }
-    ((GuiMovieTreeAccess*)this)->_Erase((GuiMovieTreeAccess::NodePointer)head->parent);
-    head->parent = head;
-    unk8 = 0;
-    head->left = head;
-    head->right = head;
+    movies.clear();
 }
 
 // From src/GUI/0x00512100_GuiMovieSet_Find.cpp
@@ -149,10 +71,10 @@ PairIB GuiMovieSet::Find(ViewRef view)
 {
     void* buf[2];
     PairIB r;
-    Iter* pr = (Iter*)FindByView(buf, Iter(this, *(void**)unk4), Iter(this, unk4), view);
+    Iter* pr = (Iter*)FindByView(buf, Iter(this, *(void**)reinterpret_cast<void**>(this)[1]), Iter(this, reinterpret_cast<void**>(this)[1]), view);
     r.first = pr->cont;
     r.second = pr->node;
-    Iter e(this, unk4);
+    Iter e(this, reinterpret_cast<void**>(this)[1]);
     CheckSame(r.first, this);
     if (r.second != e.node)
         r.flag = true;
@@ -161,30 +83,31 @@ PairIB GuiMovieSet::Find(ViewRef view)
 
 // From src/GUI/0x005145C0_GuiMovieSet_Insert.cpp
 // FUNCTION: 0x005145C0
-void GuiMovieSet::Insert(void* record)
+template<>
+void DefaultSet<GuiMovie*>::Insert(GuiMovie* const* record)
 {
-    FUN_00513CF0(record);
+    reinterpret_cast<GuiMovieSet::Set*>(&set)->insert(*record);
 }
 
 // From src/GUI/0x00528380_GuiMovieSet_Advance.cpp
 // FUNCTION: 0x00528380
 void* GuiMovieSet::Advance(void* iterator)
 {
- GuiMovieAdvanceIterator* state = (GuiMovieAdvanceIterator*)iterator;
- DAO_WStringMultimapTree::const_iterator* it = &state->position;
- if (state->valid != 0) {
-  it->_Inc();
-  int* h = (int*)head;
-  if (it->_Mycont == 0 || it->_Mycont != (std::_Container_base*)this) _invalid_parameter_noinfo();
-  if ((void*)it->_Mynode() == h) {
-   state->valid = 0;
-  } else {
-   if (it->_Mycont == 0) _invalid_parameter_noinfo();
-   if (it->_Mynode() == (void*)((GuiMovieSet*)it->_Mycont)->head) _invalid_parameter_noinfo();
-   return (char*)it->_Mynode() + 0xc;
-  }
- }
- return unkC;
+    GuiMovieAdvanceIterator* state = (GuiMovieAdvanceIterator*)iterator;
+    DAO_WStringMultimapTree::const_iterator* it = &state->position;
+    if (state->valid != 0) {
+        it->_Inc();
+        void* head = reinterpret_cast<void**>(this)[1];
+        if (it->_Mycont == 0 || it->_Mycont != (std::_Container_base*)this) _invalid_parameter_noinfo();
+        if ((void*)it->_Mynode() == head) {
+            state->valid = 0;
+        } else {
+            if (it->_Mycont == 0) _invalid_parameter_noinfo();
+            if (it->_Mynode() == reinterpret_cast<void* const*>(it->_Mycont)[1]) _invalid_parameter_noinfo();
+            return (char*)it->_Mynode() + 0xc;
+        }
+    }
+    return unkC;
 }
 
 // From src/GUI/0x00528A30_GuiMovieSet_Find.cpp
@@ -193,10 +116,10 @@ PairIB GuiMovieSet::Find(MovieRef movie)
 {
     void* buf[2];
     PairIB r;
-    Iter* pr = (Iter*)std::find(buf, Iter(this, *(void**)unk4), Iter(this, unk4), movie);
+    Iter* pr = (Iter*)std::find(buf, Iter(this, *(void**)reinterpret_cast<void**>(this)[1]), Iter(this, reinterpret_cast<void**>(this)[1]), movie);
     r.first = pr->cont;
     r.second = pr->node;
-    Iter e(this, unk4);
+    Iter e(this, reinterpret_cast<void**>(this)[1]);
     CheckSame(r.first, this);
     if (r.second != e.node)
         r.flag = true;
@@ -207,10 +130,4 @@ PairIB GuiMovieSet::Find(MovieRef movie)
 // FUNCTION: 0x0052A7B0
 GuiMovieSet::~GuiMovieSet()
 {
-    int local[2];
-    FUN_00529440(local, Iter(this, head->left), Iter(this, head));
-    ::operator delete(head);
-    head = 0;
-    unk8 = 0;
 }
-

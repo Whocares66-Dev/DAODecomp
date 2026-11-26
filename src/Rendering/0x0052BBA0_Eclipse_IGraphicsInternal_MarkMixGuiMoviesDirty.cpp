@@ -1,26 +1,15 @@
-#include <intrin.h>
+#include <set>
 #include "Eclipse/IGraphics.h"
 #include "GuiMovieSet.h"
+#include "DefaultSet.h"
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "gfx/GFxPlayer.h"
+
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 void __cdecl _invalid_parameter_noinfo();
-class GFxMovieView;
-
-template<class T>
-struct GPtr {
-    T* pObject;
-
-    ~GPtr() {
-        if (pObject) {
-            void** methods = *reinterpret_cast<void***>(reinterpret_cast<char*>(pObject) + 8);
-            typedef void (__fastcall *Release)(T*, int);
-            reinterpret_cast<Release>(methods[1])(pObject, 0);
-        }
-    }
-};
-
-namespace Multithreading {
-}
 
 struct GuiMovieEntry {
     GPtr<GFxMovieView> first;
@@ -28,71 +17,23 @@ struct GuiMovieEntry {
     Multithreading::SynchSafePointer<int> safePtr;
     bool dirty;
 
+    GuiMovieEntry();
     GuiMovieEntry(const GuiMovieEntry&);
 };
 
-namespace std {
-template<class T>
-struct _Tree_iterator {
-    struct Node {
-        Node* left;
-        Node* parent;
-        Node* right;
-        T value;
-    };
+template<>
+std::pair<std::set<GuiMovieEntry>::const_iterator, bool>::pair();
 
-    struct Container {
-        void* unk0;
-        Node* head;
-    };
+template<>
+void std::vector<GuiMovieEntry>::_Tidy();
 
-    Container* owner;
-    Node* node;
+template<>
+__forceinline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray() {}
 
-};
-
-template<class A, class B>
-struct pair {
-    A first;
-    B second;
-    pair();
-};
-
-template<class T>
-struct _Tree {
-    void insert(const T&);
-};
-
-template<class T>
-struct set : _Tree<T> {
-    typedef pair<_Tree_iterator<T>, bool> Cursor;
+struct GuiMovieSetOps {
+    typedef DefaultSet<GuiMovieEntry>::Iterator Cursor;
     Cursor FUN_005293D0(Cursor*);
-};
-
-template<class T>
-struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-
-    vector(unsigned);
-    void push_back(const T&);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-
-    unsigned size() const { return first == 0 ? 0 : last - first; }
-    T& operator[](unsigned i) {
-        if (i >= size())
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
-}
-
-template<class T>
-struct DefaultSet {
-    const T& Begin(std::pair<std::_Tree_iterator<T>, bool>*);
+    void FUN_0052B440(const GuiMovieEntry&);
 };
 
 namespace Eclipse {
@@ -104,9 +45,9 @@ public:
 
     virtual void MarkMixGuiMoviesDirty();
 
-    typedef std::set<GuiMovieEntry>::Cursor MovieCursor;
-    __forceinline GuiMovieEntry& At(std::vector<GuiMovieEntry>& movies, unsigned i) {
-        return movies.first && i < movies.size() ? movies[i] : s_nullMixGuiMovie;
+    typedef DefaultSet<GuiMovieEntry>::Iterator MovieCursor;
+    __forceinline GuiMovieEntry& At(ECBase::ECDynArray<GuiMovieEntry>& movies, unsigned i) {
+        return movies.RawFirst() && i < movies.size() ? movies.ElementAt(i) : s_nullMixGuiMovie;
     }
 };
 }
@@ -114,28 +55,27 @@ public:
 // FUNCTION: 0x0052BBA0
 void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty() {
     MovieCursor it;
-    std::vector<GuiMovieEntry> movies(0);
+    ECBase::ECDynArray<GuiMovieEntry> movies(0);
     GuiMovieSet* set = &guiMovies;
-    reinterpret_cast<DefaultSet<GuiMovieEntry>*>(set)->Begin(&it);
+    reinterpret_cast<DefaultSet<GuiMovieEntry>*>(set)->Begin(it);
     while (it.second) {
         const GuiMovieEntry* entry;
         // The set returns its default movie when the cursor has no current value.
         if (it.second) {
-            typedef std::_Tree_iterator<GuiMovieEntry> Iterator;
-            Iterator::Container* owner = it.first.owner;
+            const std::_Container_base* owner = it.first._Mycont;
             _ReadWriteBarrier();
             if (!owner)
                 _invalid_parameter_noinfo();
-            Iterator::Node* node = it.first.node;
+            void* node = it.first._Mynode();
             _ReadWriteBarrier();
-            if (node == owner->head)
+            if (node == reinterpret_cast<void* const*>(owner)[1])
                 _invalid_parameter_noinfo();
-            entry = &node->value;
+            entry = reinterpret_cast<const GuiMovieEntry*>(reinterpret_cast<const char*>(node) + 0xC);
         } else {
             entry = static_cast<const GuiMovieEntry*>(guiMovies.unkC);
         }
         if (entry->safePtr.target) {
-            reinterpret_cast<std::set<GuiMovieEntry>*>(set)->FUN_005293D0(&it);
+            reinterpret_cast<GuiMovieSetOps*>(set)->FUN_005293D0(&it);
             movies.push_back(GuiMovieEntry(*entry));
             At(movies, movies.size() - 1).dirty = true;
         }
@@ -144,6 +84,5 @@ void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty() {
 
     unsigned count = movies.size();
     for (unsigned i = 0; i < count; ++i)
-        reinterpret_cast<std::_Tree<GuiMovieEntry>*>(set)->insert(At(movies, i));
+        reinterpret_cast<GuiMovieSetOps*>(set)->FUN_0052B440(At(movies, i));
 }
-

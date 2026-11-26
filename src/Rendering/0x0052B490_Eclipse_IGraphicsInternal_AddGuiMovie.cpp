@@ -39,12 +39,9 @@ public:
     int unk10;
 };
 
-namespace std {
-template<class T> class _Tree {
-public:
-    void insert(const T& value);
+struct GuiMovieTreeInsert {
+    void FUN_0052B440(const GuiMovieEntry& value);
 };
-}
 
 struct GuiMovieFindResult {
     void* set;
@@ -77,6 +74,6 @@ void Eclipse::IGraphicsInternal::AddGuiMovie(MovieRefPtr view, int layer, int re
         return;
     if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId) {
         if (!FindMovie(guiMovies, view).found)
-            reinterpret_cast<std::_Tree<GuiMovieEntry>&>(guiMovies).insert(GuiMovieEntry(view, layer, rect));
+            reinterpret_cast<GuiMovieTreeInsert&>(guiMovies).FUN_0052B440(GuiMovieEntry(view, layer, rect));
     }
 }

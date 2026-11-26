@@ -5,10 +5,11 @@
 #include "gfx/GFxMovieDef.h"
 
 #include <GuiMovieSet.h>
+#include "DefaultSet.h"
 #include "GuiMovie.h"
 
 static __forceinline void InsertMovie(GuiMovieSet& movies, GuiMovie* movie) {
-    movies.Insert(&movie);
+    reinterpret_cast<DefaultSet<GuiMovie*>&>(movies).Insert(&movie);
 }
 
 namespace GUI {

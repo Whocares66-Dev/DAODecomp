@@ -37,11 +37,9 @@ public:
 };
 
 struct GuiMovieEntry;
-namespace std {
-template<class T> struct set {
+struct GuiMovieSetErase {
     PairIB FUN_005293D0(PairIB*);
 };
-}
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -60,6 +58,6 @@ void Eclipse::IGraphicsInternal::RemoveGuiMovie(MovieRefPtr movie)
         typedef void (GuiMovieSet::*FindPointer)(void*, MovieRefPtr);
         void* it[3];
         (movieSet.*reinterpret_cast<FindPointer>(static_cast<FindMovie>(&GuiMovieSet::Find)))(it, *GuiMovieRef(movie));
-        reinterpret_cast<std::set<GuiMovieEntry>*>(&movieSet)->FUN_005293D0(reinterpret_cast<PairIB*>(it));
+        reinterpret_cast<GuiMovieSetErase*>(&movieSet)->FUN_005293D0(reinterpret_cast<PairIB*>(it));
     }
 }
