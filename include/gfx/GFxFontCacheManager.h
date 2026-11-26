@@ -288,6 +288,8 @@ class GFxFontCacheManagerImpl : public GNewOverrideBase
     bool LockAllInFrame;
     bool RasterCacheWarning;
     bool VectorCacheWarning;
+    UInt unk18;
+    UInt unk1C;
     BatchPackageStorageType BatchPackageStorage;
     BatchPackageListType BatchPackageQueue;
 #ifndef GFC_NO_GLYPH_CACHE

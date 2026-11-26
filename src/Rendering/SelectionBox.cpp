@@ -237,20 +237,7 @@ extern GraphicsDevice* g_graphics;
 
 
 
-namespace std {
-template<class T> class vector {
-public:
-	int pad[4];
-	vector(unsigned count);
-	void push_back(const void* value);
-	void _Tidy() throw();
-	~vector() { _Tidy(); }
-};
-}
-
-
-
-
+#include <vector>
 
 namespace GraphicsStructures {
 unsigned int GetVertexStride(void* elements);
@@ -264,6 +251,10 @@ struct VertexElemEntry {
 	unsigned int stride;
 };
 }
+
+template<> std::vector<GraphicsStructures::VertexElemEntry>::vector(size_type);
+template<> void std::vector<GraphicsStructures::VertexElemEntry>::push_back(const GraphicsStructures::VertexElemEntry&);
+template<> __declspec(nothrow) void std::vector<GraphicsStructures::VertexElemEntry>::_Tidy();
 
 
 
@@ -384,8 +375,8 @@ bool SelectionBox::CreateGraphics()
 						e.z2 = 0;
 						e.stride = GraphicsStructures::GetVertexStride(ptr);
 						e.vb = this->vertexBuffer;
-						std::vector<void*> vec(0);
-						vec.push_back(&e);
+						std::vector<VertexElemEntry> vec(0);
+						vec.push_back(e);
 						this->drawBatch = dev->CreateBatch(&vec, 5, 4, 0, ptr, 0);
 						if (this->drawBatch == 0) {
 							return false;
