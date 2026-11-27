@@ -6,7 +6,7 @@
 #include <string.h>
 #include "Fesl/Allocator.h"
 
-void operator delete(void *);
+void operator delete(void *) throw();
 
 struct ServiceHubImpl;
 struct TitleParameters {
@@ -154,7 +154,7 @@ struct Manager {
 };
 // Starts a request and records its transaction and deadline.
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 namespace Physics {}
 

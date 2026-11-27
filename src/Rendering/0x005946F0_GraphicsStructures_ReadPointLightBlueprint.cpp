@@ -45,7 +45,6 @@ typedef ECBase::ECString (Gff4::StructReader::*WStringValueReader)(
     unsigned, const ECBase::ECString &);
 typedef ObjectNodeVector (Gff4::StructReader::*VectorValueReader)(
     unsigned, const ObjectNodeVector &);
-typedef Gff4::TemplateView (Gff4::StructReader::*TemplateValueReader)();
 
 class GraphicsStructures {
 public:
@@ -117,72 +116,52 @@ GraphicsStructures::ReadPointLightBlueprint(Gff4::StructReader *reader) {
   }
   {
     float def = 0.0f;
-    void *field = (reader->*reinterpret_cast<TemplateValueReader>(
-                                &Gff4::StructReader::GetTemplateView))()
-                      .FindFieldById(0x1778);
+    void *field = reader->GetTemplateView().FindFieldById(0x1778);
     node->unk140 = reader->ReadFloat(field, &def);
   }
   {
     float def = 0.0f;
-    void *field = (reader->*reinterpret_cast<TemplateValueReader>(
-                                &Gff4::StructReader::GetTemplateView))()
-                      .FindFieldById(0x1869);
+    void *field = reader->GetTemplateView().FindFieldById(0x1869);
     node->unk148 = reader->ReadFloat(field, &def);
   }
   {
     float def = 0.0f;
-    void *field = (reader->*reinterpret_cast<TemplateValueReader>(
-                                &Gff4::StructReader::GetTemplateView))()
-                      .FindFieldById(0x186a);
+    void *field = reader->GetTemplateView().FindFieldById(0x186a);
     node->unk14c = reader->ReadFloat(field, &def);
   }
   {
     float def = 0.0f;
-    void *field = (reader->*reinterpret_cast<TemplateValueReader>(
-                                &Gff4::StructReader::GetTemplateView))()
-                      .FindFieldById(0x186b);
+    void *field = reader->GetTemplateView().FindFieldById(0x186b);
     node->unk150 = reader->ReadFloat(field, &def);
   }
   {
     unsigned char b = 0;
-    void *field = (reader->*reinterpret_cast<TemplateValueReader>(
-                                &Gff4::StructReader::GetTemplateView))()
-                      .FindFieldById(0x1779);
+    void *field = reader->GetTemplateView().FindFieldById(0x1779);
     node->unk15c = reader->ReadByte(field, &b) != 0;
   }
   {
     unsigned char b = 0;
-    void *field = (reader->*reinterpret_cast<TemplateValueReader>(
-                                &Gff4::StructReader::GetTemplateView))()
-                      .FindFieldById(0x18c4);
+    void *field = reader->GetTemplateView().FindFieldById(0x18c4);
     node->unk15f = reader->ReadByte(field, &b) != 0;
   }
   {
     unsigned d = -2;
-    void *field = (reader->*reinterpret_cast<TemplateValueReader>(
-                                &Gff4::StructReader::GetTemplateView))()
-                      .FindFieldById(0x1774);
+    void *field = reader->GetTemplateView().FindFieldById(0x1774);
     node->unk154 = reader->ReadDword((unsigned *)field, &d);
   }
   {
     unsigned char b = 0;
-    void *field = (reader->*reinterpret_cast<TemplateValueReader>(
-                                &Gff4::StructReader::GetTemplateView))()
-                      .FindFieldById(0x18c3);
+    void *field = reader->GetTemplateView().FindFieldById(0x18c3);
     node->unk15e = reader->ReadByte(field, &b) != 0;
   }
   {
     unsigned char b = 0;
-    void *field = (reader->*reinterpret_cast<TemplateValueReader>(
-                                &Gff4::StructReader::GetTemplateView))()
-                      .FindFieldById(0x18c9);
+    void *field = reader->GetTemplateView().FindFieldById(0x18c9);
     node->unk15d = reader->ReadByte(field, &b);
   }
   {
     unsigned char b = 0;
-    void *field = (reader->*reinterpret_cast<TemplateValueReader>(
-                                &Gff4::StructReader::GetTemplateView))()
-                      .FindFieldById(0x1898);
+    void *field = reader->GetTemplateView().FindFieldById(0x1898);
     switch (reader->ReadByte(field, &b)) {
     case 0:
       node->unk158 = 0;
@@ -205,9 +184,7 @@ GraphicsStructures::ReadPointLightBlueprint(Gff4::StructReader *reader) {
     Entry *entry = (Entry *)(list.data + 1) + i;
     Gff4::StructReader sub;
     Gff4::GenericRef(list.a, list.b, entry).GetStructReader(&sub);
-    unsigned label = (sub.*reinterpret_cast<TemplateValueReader>(
-                               &Gff4::StructReader::GetTemplateView))()
-                         .GetLabel();
+    unsigned label = sub.GetTemplateView().GetLabel();
     if (label <= 0x70727375) {
       if (label != 0x70727375) {
         if (label <= 0x6868736d) {

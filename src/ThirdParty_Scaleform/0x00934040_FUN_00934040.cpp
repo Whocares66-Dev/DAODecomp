@@ -23,7 +23,7 @@ __forceinline GASFnCall::GASFnCall(int r, GASValue *o, unsigned int h, int a,
   unk1C = a;
   unk20 = b;
 }
-__forceinline GASFnCall::~GASFnCall() throw() { unk0C.FUN_00980BF0(); }
+__forceinline GASFnCall::~GASFnCall() { unk0C.FUN_00980BF0(); }
 
 // Invokes a function value and reports a non-function invocation.
 // FUNCTION: 0x00934040

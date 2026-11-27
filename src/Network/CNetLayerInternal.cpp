@@ -288,10 +288,11 @@ int CNetLayerInternal::EndReadDatagrams() {
 int CNetLayerInternal::ParseAddressString(char *text, int *outKind,
                                           unsigned int *outAddress,
                                           void *unused, unsigned int *outPort) {
-  unsigned int a, b, c, d;
+  unsigned long a, b, c, d;
   char buf[32];
   char *cp;
-  int n = sscanf(text, "%lu.%lu.%lu.%lu:%lu", &a, &b, &c, &d, outPort);
+  int n = sscanf(text, "%lu.%lu.%lu.%lu:%lu", &a, &b, &c, &d,
+                 (unsigned long *)outPort);
   char *s = text;
   char *dst = buf - (int)text;
   char ch;

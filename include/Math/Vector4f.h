@@ -57,7 +57,7 @@ public:
   inline Vector4f &
   operator=(const Vector4f &other) { // out of line: 0x00461FA0 (COMDAT)
     if (this != &other)
-      memcpy(this, &other, sizeof(*this));
+      memcpy((void *)this, (const void *)&other, sizeof(*this));
     return *this;
   }
 

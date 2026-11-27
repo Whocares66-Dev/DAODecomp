@@ -19,7 +19,9 @@ public:
     List *owner;
     Node *node;
     iterator(List *o, Node *n) : owner(o), node(n) {}
-    iterator(const iterator &other) { memcpy(this, &other, sizeof(*this)); }
+    iterator(const iterator &other) {
+      memcpy((void *)this, &other, sizeof(*this));
+    }
     Node *operator->() const {
       if (!owner)
         _invalid_parameter_noinfo();

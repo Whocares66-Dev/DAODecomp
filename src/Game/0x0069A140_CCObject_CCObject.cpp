@@ -19,7 +19,7 @@ extern "C" void _ReadWriteBarrier();
 #include "ObjectTimer.h"
 #include "Stub.h"
 
-template <> std::list<unsigned int>::~list() throw();
+template <> std::list<unsigned int>::~list();
 template <>
 __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray() {}
 template <>

@@ -46,7 +46,7 @@ __forceinline void initList(Node *n, int **table) {
   n->init();
 }
 
-void operator delete(void *);
+void operator delete(void *) throw();
 namespace FESL {
 void Free(void *, int);
 }

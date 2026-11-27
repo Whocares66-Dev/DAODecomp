@@ -5,6 +5,7 @@ __forceinline void *operator new(unsigned int, void *where) { return where; }
 // From
 // src/Data/0x00736050_SmartData_CustomPolicyHelpers_MemberSetterFunctor_Call.cpp
 // FUNCTION: 0x00736050
+template <>
 void SmartData::CustomPolicyHelpers::MemberSetterFunctor<
     float, GUI::GUIPaperdoll>::Call(float value) {
   fn((char *)obj + adj, value);
@@ -13,6 +14,7 @@ void SmartData::CustomPolicyHelpers::MemberSetterFunctor<
 // From
 // src/Data/0x007380D0_SmartData_CustomPolicyHelpers_MemberSetterFunctor_Create.cpp
 // FUNCTION: 0x007380D0
+template <>
 void *SmartData::CustomPolicyHelpers::MemberSetterFunctor<
     float, GUI::GUIPaperdoll>::Create(void *object, void *function,
                                       int adjust) {

@@ -136,6 +136,7 @@ void Self::FUN_009C07A0(int a, int b, int d, Arg *c) {
 
 // From src/ThirdParty_Scaleform/0x009C32F0_FUN_009C32F0.cpp
 // FUNCTION: 0x009C32F0
+template <>
 bool GASPrototype<GASDate, GASEnvironment>::FUN_009C32F0(void *a,
                                                          GASPrototype *b) {
   if (this == b)

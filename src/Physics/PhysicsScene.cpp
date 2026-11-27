@@ -1133,7 +1133,7 @@ bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag) {
       ActorUserRecord *records = new ActorUserRecord[actorCount];
       actorUserRecords = records;
       if (records)
-        memcpy(records, cur, actorCount * sizeof(ActorUserRecord));
+        memcpy((void *)records, cur, actorCount * sizeof(ActorUserRecord));
     }
     cur += actorCount * sizeof(ActorUserRecord);
     unsigned int shapeCount = *(unsigned int *)cur;
@@ -1142,7 +1142,7 @@ bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag) {
       ShapeUserRecord *records = new ShapeUserRecord[shapeCount];
       shapeUserRecords = records;
       if (records)
-        memcpy(records, cur, shapeCount * sizeof(ShapeUserRecord));
+        memcpy((void *)records, cur, shapeCount * sizeof(ShapeUserRecord));
     }
     ReleaseStaticSecondaryObjects();
     ReleaseStaticActors();

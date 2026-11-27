@@ -77,7 +77,7 @@ void FxArray<FxUnknown_00A09060::Entry>::Remove(unsigned int index) {
   if (last)
     last->~Entry();
   last = data + count;
-  memset(last, 0, sizeof(*last));
+  memset((void *)last, 0, sizeof(*last));
 }
 
 // FUNCTION: 0x00A09390

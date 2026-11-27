@@ -6,7 +6,7 @@
 void *__cdecl operator new(size_t size) { return ECMemory::Allocate(size, -1); }
 
 // FUNCTION: 0x004136C0
-void __cdecl operator delete(void *memory) { ECMemory::Free(memory); }
+void __cdecl operator delete(void *memory) throw() { ECMemory::Free(memory); }
 
 // From src/Core/0x004C0350_WideEqualNoCase.cpp
 // Candidate for 0x004C0350 WideEqualNoCase.

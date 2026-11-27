@@ -3,7 +3,7 @@
 #include <string.h>
 #include <windows.h>
 
-void operator delete(void *p);
+void operator delete(void *p) throw();
 void __cdecl _invalid_parameter_noinfo();
 
 namespace std {

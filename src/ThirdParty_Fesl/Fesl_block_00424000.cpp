@@ -219,7 +219,8 @@ struct FeslVerify : FeslSink {
 };
 int FeslVerify::FUN_00427710(int p1, int p2, int p3) {
   int buf[96];
-  sprintf((char *)buf, "verify '%.128s' at %.128s:%ld failed\n", p1, p2, p3);
+  sprintf((char *)buf, "verify '%.128s' at %.128s:%ld failed\n", (char *)p1,
+          (char *)p2, (long)p3);
   GetStatic();
   if (g_feslLogger->vf1(6, 0, 0)) {
     GetStatic();

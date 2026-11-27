@@ -171,7 +171,7 @@ GraphicsStructures::ObjectNodeMeshBlueprint::Instantiate(
     node = static_cast<ObjectNodeMesh *>(
         ObjectNodeVFXMesh::Construct(*cursor, owner, this));
     *cursor += sizeof(ObjectNodeVFXMesh);
-    memcpy(&static_cast<ObjectNodeVFXMesh *>(node)->field1D0, &unk1B0,
+    memcpy((void *)(&static_cast<ObjectNodeVFXMesh *>(node)->field1D0), &unk1B0,
            sizeof(unk1B0));
   }
   node->byte1C8 = unk1A4;

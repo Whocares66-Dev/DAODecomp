@@ -29,7 +29,7 @@ public:
 
 // From src/ThirdParty_PhysX/0x0089D460_NXU_EnumToString.cpp
 // FUNCTION: 0x0089D460 NXU::EnumToString
-char *NXU::EnumToString(int value) {
+char *EnumToString(int value) {
   char *result = 0;
   switch (value) {
   case 0:
@@ -43,7 +43,7 @@ char *NXU::EnumToString(int value) {
 
 // From src/ThirdParty_PhysX/0x0089D480_NXU_StringToEnum.cpp
 // FUNCTION: 0x0089D480 NXU::StringToEnum
-bool NXU::StringToEnum(char *name, int *value) {
+bool StringToEnum(char *name, int *value) {
   bool result = false;
   if (name != 0) {
     if (_stricmp(name, "NX_BP_TYPE_SAP_SINGLE") == 0) {

@@ -2,9 +2,9 @@
 
 void *operator new(unsigned int size);
 
-void operator delete(void *p);
+void operator delete(void *p) throw();
 
-void operator delete(void *);
+void operator delete(void *) throw();
 
 unsigned char CNetLayerBufferPage::GetFirstFreeSlot() {
   unsigned char s = firstFreeSlot;

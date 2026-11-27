@@ -128,10 +128,7 @@ GraphicsStructures::ReadUsePointBlueprint(Gff4::StructReader *reader) {
     Gff4::GenericRef(list.unk4, list.unk8, dataOffset, entry->type)
         .GetStructReader(&sub);
 
-    typedef Gff4::TemplateView (Gff4::StructReader::*ReadView)();
-    ReadView readView =
-        reinterpret_cast<ReadView>(&Gff4::StructReader::GetTemplateView);
-    unsigned label = (sub.*readView)().GetLabel();
+    unsigned label = sub.GetTemplateView().GetLabel();
     switch (label) {
     case 0x72747461: // attr
       goto checkChild;

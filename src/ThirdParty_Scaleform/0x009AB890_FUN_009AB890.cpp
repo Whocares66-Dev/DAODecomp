@@ -10,7 +10,7 @@ public:
   virtual void vfunction3(int *value);
 };
 // FUNCTION: 0x009AB890 TextStyleParserHandler<char>::vfunction3
-void TextStyleParserHandler<char>::vfunction3(int *value) {
+template <> void TextStyleParserHandler<char>::vfunction3(int *value) {
   unsigned bits = (unsigned)value[2];
   unsigned tag = bits >> 30;
   value[1] = 0;

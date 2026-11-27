@@ -122,6 +122,7 @@ typedef struct {
 
 // From src/ThirdParty_Scaleform/0x0096D2F0_FUN_0096D2F0.cpp
 // FUNCTION: 0x0096D2F0
+template <>
 bool GASPrototype<GASTextFieldObject, GASEnvironment>::FUN_0096D2F0(
     void *a, GASPrototype *b) {
   if (this == b)

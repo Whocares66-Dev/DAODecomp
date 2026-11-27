@@ -13,8 +13,13 @@ template <> LightPointer *&std::vector<LightPointer *>::back();
 template <> bool std::vector<LightPointer *>::empty() const;
 template <> __declspec(nothrow) void std::vector<LightPointer *>::_Tidy();
 
+template <>
+General::SafePointerList<
+    Renderer::ObjectNodeLightReference>::~SafePointerList();
+
 // From src/Core/0x004628A0_General_SafePointerList_RemoveReference.cpp
 // FUNCTION: 0x004628A0
+template <>
 void General::SafePointerList<
     Renderer::ObjectNodeLightReference>::RemoveReference(LightPointer *ref,
                                                          unsigned char weak) {
@@ -44,6 +49,7 @@ void General::SafePointerList<
 
 // From src/Core/0x004629C0_General_SafePointerList_AddReference.cpp
 // FUNCTION: 0x004629C0
+template <>
 void General::SafePointerList<Renderer::ObjectNodeLightReference>::AddReference(
     LightPointer *ref, unsigned char weak) {
   list.push_back(ref);
@@ -54,6 +60,7 @@ void General::SafePointerList<Renderer::ObjectNodeLightReference>::AddReference(
 
 // From src/Core/0x00463010_General_SafePointerList_SafePointerList.cpp
 // FUNCTION: 0x00463010
+template <>
 General::SafePointerList<
     Renderer::ObjectNodeLightReference>::~SafePointerList() {
   while (!list.empty()) {
@@ -65,6 +72,7 @@ General::SafePointerList<
 
 // From src/Core/0x0046A5C0_General_SafePointerList_ReleaseStrongReference.cpp
 // FUNCTION: 0x0046A5C0
+template <>
 int General::SafePointerList<
     Renderer::ObjectNodeLightReference>::ReleaseStrongReference() {
   int count = --strongCount;

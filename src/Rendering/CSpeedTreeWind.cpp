@@ -48,7 +48,7 @@ typedef ECBase::ECDynArray<GraphicsStructures::CSpeedTreeWind::WindInstance *>
 extern char DAT_00C4C0E4;
 extern unsigned DAT_00AF046C;
 void *operator new(unsigned);
-void operator delete(void *);
+void operator delete(void *) throw();
 void GraphicsStructures::CSpeedTreeWind::SetFloatPair_0x10(float a, float b) {
   unk10 = a;
   unk14 = b;

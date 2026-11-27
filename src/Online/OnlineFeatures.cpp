@@ -3,9 +3,8 @@ namespace ECResMan {
 class ErfSource;
 }
 template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray() {}
-template <> inline ECBase::ECDynArray<int>::~ECDynArray() throw() {}
-template <>
-inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray() throw() {}
+template <> inline ECBase::ECDynArray<int>::~ECDynArray() {}
+template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray() {}
 #include "OnlineFeatures.h"
 #include "OfferManager.h"
 #include "ContentManager.h"
@@ -101,7 +100,7 @@ template <> vector<Online::DatedRecord>::~vector();
 template <> vector<OnlineFeatures::Achievement>::~vector();
 template <> deque<unsigned int>::~deque();
 } // namespace std
-template <> inline ECBase::ECDynArray<OnlineRec84>::~ECDynArray() throw() {}
+template <> inline ECBase::ECDynArray<OnlineRec84>::~ECDynArray() {}
 template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray() {}
 template <>
 inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray() {}

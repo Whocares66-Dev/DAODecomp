@@ -125,7 +125,7 @@ extern void __fastcall FUN_009D6050(Object *, void *, int, int, int, float,
                                     float) throw();
 extern void __fastcall FUN_009D63C0(Object *, void *, float, float, float,
                                     float) throw();
-void Input::FUN_00946C10(unsigned *a, unsigned *b, unsigned *c) {
+void Input::FUN_00946C10(unsigned *a, unsigned *b, unsigned *c) throw() {
   unsigned char *p = data;
   unsigned char t = *p;
   if ((t & 1) == 0 && (t & 6) != 2) {
@@ -152,7 +152,7 @@ void Input::FUN_00946C10(unsigned *a, unsigned *b, unsigned *c) {
 // Tests a point against packed shape paths and their strokes.
 // FUNCTION: 0x0094B2E0
 bool ScaleformObject::FUN_0094B2E0(Input *input, Matrix *matrix, float x,
-                                   float y) {
+                                   float y) throw() {
   int count = 0;
   Style *styles = f11(&count);
   bool stroke = count && (flags & 0x40);

@@ -121,6 +121,6 @@ bool __stdcall GraphicsStructures::ReadAgeMapElement(
   vec.z = 0.0f;
   vec.w = 0.0f;
   Math::Float4 *p = (Math::Float4 *)self->ReadVector4ById(&buf, 0x179b, &vec);
-  memcpy(&element->color, p, sizeof(*p));
+  memcpy((void *)&element->color, p, sizeof(*p));
   return true;
 }

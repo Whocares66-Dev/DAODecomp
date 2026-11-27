@@ -88,7 +88,7 @@ namespace ECBase {
 template <class T> T ECDynArray<T>::s_default;
 }
 // FUNCTION: 0x004780F0
-void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int index) {
+template <> void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int index) {
   if (index < size())
     return &(*this)[index];
   return &s_default;
@@ -178,7 +178,7 @@ template void *ECBase::ECDynArray<Offer>::At(unsigned int);
 
 // From src/Core/0x0049BC70_ECBase_ECDynArray_RemoveAt.cpp
 // FUNCTION: 0x0049BC70
-void ECBase::ECDynArray<OfferTag>::RemoveAt(unsigned int index) {
+template <> void ECBase::ECDynArray<OfferTag>::RemoveAt(unsigned int index) {
   if (index < size()) {
     erase(begin() + index, begin() + index + 1);
   }
@@ -202,7 +202,7 @@ ECBase::ECDynArray<PRCItem>::operator=(const ECBase::ECDynArray<PRCItem> &);
 
 // From src/Core/0x0049DA50_ECBase_ECDynArray_Clear.cpp
 // FUNCTION: 0x0049DA50
-void ECBase::ECDynArray<Offer>::Clear(bool release) {
+template <> void ECBase::ECDynArray<Offer>::Clear(bool release) {
   std::vector<Offer> &v = *(std::vector<Offer> *)this;
   if (release) {
     v.erase(v.begin(), v.end());
@@ -342,6 +342,7 @@ vector<ECBase::ECString>::operator=(const vector<ECBase::ECString> &);
 }
 
 // FUNCTION: 0x004AC490
+template <>
 ECBase::ECDynArray<ECBase::ECString> &
 ECBase::ECDynArray<ECBase::ECString>::operator=(const ECDynArray &other) {
   std::vector<ECString>::operator=(other);
@@ -371,6 +372,7 @@ void ECBase::ECDynArray<PRCDownloadingContent *>::DeleteAll(bool freeStorage) {
 
 // From src/Core/0x004ACAC0_ECBase_ECDynArray_Reset.cpp
 // FUNCTION: 0x004ACAC0
+template <>
 void __cdecl ECBase::ECDynArray<ECBase::ECString>::Reset(int first, void *vec) {
   *(ECBase::ECDynArray<ECBase::ECString> *)vec =
       ECBase::ECDynArray<ECBase::ECString>(0);

@@ -463,6 +463,7 @@ Rec *Rec::operator=(const Rec &rhs) {
 // From src/ThirdParty_Fesl/0x0043A9E0_FUN_0043A9E0.cpp
 // Inserts a copy of a buffer at pos, growing the vector if its storage is full.
 // FUNCTION: 0x0043A9E0
+template <>
 void eastl::vector<FeslBuffer>::FUN_0043A9E0(FeslIter position,
                                              const FeslBuffer &value) {
   if (mpEnd != mpCapacity) {

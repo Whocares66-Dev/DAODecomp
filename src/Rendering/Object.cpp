@@ -120,6 +120,15 @@ Graphics::IBaseObject *CreateBoxPrimitive(const Math::Vector4f *corner,
                                           int flagB, float lifetime);
 }
 
+// Storage stays with the caller if construction throws. VC8 otherwise emits
+// an unwind handler for the standard placement delete.
+namespace {
+enum InPlace { inPlace };
+}
+__forceinline void *operator new(size_t, void *storage, InPlace) throw() {
+  return storage;
+}
+
 namespace GraphicsStructures {
 void SetPrimitiveColor(const void *colour);
 }
@@ -1195,9 +1204,8 @@ void GraphicsStructures::Object::ShowBoundsBox(
       struct {
         Math::Vector4f size, corner;
       } bounds;
-      SetPrimitiveColor(
-          &((Math::VectorUA4f *)&bounds.corner)
-               ->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 0.0f, 1.0f));
+      SetPrimitiveColor(::new (&bounds.corner, inPlace)
+                            Math::VectorUA4f(1.0f, 1.0f, 0.0f, 1.0f));
       SetPrimitiveMaterialFlags(1, 1);
       bounds.size.x = boundsMax.x;
       bounds.size.y = boundsMax.y;

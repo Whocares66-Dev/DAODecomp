@@ -190,6 +190,7 @@ bool __fastcall FUN_009C82E0(char *self, void *, int **context, Arg arg) {
 
 // From src/ThirdParty_Scaleform/0x009C8D30_FUN_009C8D30.cpp
 // FUNCTION: 0x009C8D30
+template <>
 bool GASPrototype<GASColorTransformObject, GASEnvironment>::FUN_009C8D30(
     void *a, GASPrototype *b) {
   if (this == b)

@@ -72,7 +72,7 @@ struct GASValue {
 };
 void __fastcall FUN_00980BF0(State *);
 struct GASObject {
-  void vfunction13(void *, void *, GASValue *, void *);
+  void SetMemberRaw(void *, void *, GASValue *, void *);
 };
 // Copies a value and invokes the embedded object's operation.
 
@@ -329,6 +329,7 @@ int FUN_009AF3F0(UnknownAt0 *, int, int);
 
 // From src/ThirdParty_Scaleform/0x009AC070_FUN_009AC070.cpp
 // FUNCTION: 0x009AC070
+template <>
 void TextStyleParserHandler<char>::FUN_009AC070(
     Input *input, GArrayDataBase<GFxTextFormat *> *out) {
   Str str;
@@ -387,7 +388,7 @@ bool __fastcall FUN_009AC540(char *self, void *, int *context,
   *(unsigned char *)&value = 3;
   local.type = 10;
   ((GASObject *)(self + 0x10))
-      ->vfunction13(context, (char *)*context + 0x124, &local, &value);
+      ->SetMemberRaw(context, (char *)*context + 0x124, &local, &value);
   if (local.type >= 5)
     local.FUN_00983360();
   return true;

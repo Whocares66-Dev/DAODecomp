@@ -135,7 +135,7 @@ template <class T> struct ECDynArray {
 };
 } // namespace ECBase
 extern "C" void _invalid_parameter_noinfo();
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 namespace BinkVideo {
 void CreateDrawResources(Graphics::GraphicsDriver *, unsigned, unsigned);
 extern int s_noAlphaPsYplane, s_noAlphaPsCrplane, s_noAlphaPsCbplane,

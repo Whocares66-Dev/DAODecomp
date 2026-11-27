@@ -110,6 +110,7 @@ GASAsBroadcaster *GASAsBroadcasterCtorFunction::vfunction13(int arg) {
 
 // From src/ThirdParty_Scaleform/0x009A54E0_FUN_009A54E0.cpp
 // FUNCTION: 0x009A54E0
+template <>
 bool GASPrototype<GASBitmapData, GASEnvironment>::FUN_009A54E0(
     void *a, GASPrototype *b) {
   if (this == b)

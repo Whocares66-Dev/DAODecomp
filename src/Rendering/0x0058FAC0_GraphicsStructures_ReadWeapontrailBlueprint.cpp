@@ -37,13 +37,9 @@ struct GenericRef {
 // StructReader.h. Keep the returned temporaries' original C++ lifetimes.
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringReturn)(
     unsigned, const ECBase::ECString &);
-typedef Gff4::TemplateView (Gff4::StructReader::*ReadViewReturn)();
 #define ReadString(reader, id, def)                                            \
   ((reader)->*reinterpret_cast<ReadStringReturn>(                              \
                   &Gff4::StructReader::ReadWStringById))(id, def)
-#define ReadView(reader)                                                       \
-  ((reader)->*reinterpret_cast<ReadViewReturn>(                                \
-                  &Gff4::StructReader::GetTemplateView))()
 __declspec(noalias) __forceinline void ReadList(Gff4::StructReader *reader,
                                                 void *out, unsigned id) {
   reader->GetListPtrById(out, id);
@@ -108,17 +104,17 @@ GraphicsStructures::ReadWeapontrailBlueprint(Gff4::StructReader *reader) {
   node->name2 = ReadString(reader, 6001, ECBase::ECString());
   {
     float def = 0;
-    void *f = ReadView(reader).FindFieldById(0x1894);
+    void *f = reader->GetTemplateView().FindFieldById(0x1894);
     node->unk130 = reader->ReadFloat(f, &def);
   }
   {
     float def = 0;
-    void *f = ReadView(reader).FindFieldById(0x1895);
+    void *f = reader->GetTemplateView().FindFieldById(0x1895);
     node->unk134 = reader->ReadFloat(f, &def);
   }
   {
     unsigned char b = 0;
-    void *f = ReadView(reader).FindFieldById(0x18c4);
+    void *f = reader->GetTemplateView().FindFieldById(0x18c4);
     node->unk170 = reader->ReadByte(f, &b) != 0;
   }
   void *child = 0;
@@ -136,7 +132,7 @@ GraphicsStructures::ReadWeapontrailBlueprint(Gff4::StructReader *reader) {
     Gff4::StructReader sub;
     Gff4::GenericRef(list.a, list.b, dataOffset, entry->type)
         .GetStructReader(&sub);
-    unsigned label = ReadView(&sub).GetLabel();
+    unsigned label = sub.GetTemplateView().GetLabel();
     switch (label) {
     case 0x72747461:
       goto checkChild;

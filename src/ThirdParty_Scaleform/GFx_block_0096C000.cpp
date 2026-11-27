@@ -147,7 +147,7 @@ public:
     else {
       unsigned bytes = n * 72;
       data = (Element *)GMemory::Alloc(bytes);
-      memset(data, 0, bytes);
+      memset((void *)data, 0, bytes);
     }
   }
 };

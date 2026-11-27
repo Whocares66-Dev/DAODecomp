@@ -3,7 +3,7 @@
 void *operator_new(unsigned int size);
 
 void operator_delete(void *);
-__forceinline void operator delete(void *p) {
+__forceinline void operator delete(void *p) throw() {
   if (p)
     operator_delete(p);
 }

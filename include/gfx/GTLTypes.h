@@ -185,7 +185,7 @@ public:
     } else {
       Buffer[index].~C();
 
-      memmove(Buffer + index, Buffer + index + 1,
+      memmove((void *)(Buffer + index), Buffer + index + 1,
               sizeof(C) * (Size_ - 1 - index));
       Size_--;
     }
@@ -198,7 +198,7 @@ public:
 
     if (index < Size_ - 1) {
 
-      memmove(Buffer + index + 1, Buffer + index,
+      memmove((void *)(Buffer + index + 1), Buffer + index,
               sizeof(C) * (Size_ - 1 - index));
     }
 
@@ -259,7 +259,7 @@ public:
         Buffer = (C *)GREALLOC(Buffer, sizeof(C) * rsize);
       } else {
         Buffer = (C *)GALLOC(sizeof(C) * rsize);
-        memset(Buffer, 0, (sizeof(C) * rsize));
+        memset((void *)Buffer, 0, (sizeof(C) * rsize));
       }
     }
   }

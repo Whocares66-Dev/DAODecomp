@@ -7,7 +7,7 @@ public:
 };
 } // namespace ATL
 // FUNCTION: 0x00477F40
-ATL::CW2AEX<128>::~CW2AEX() {
+template <> ATL::CW2AEX<128>::~CW2AEX() {
   if (m_psz != (char *)this + 4)
     free(m_psz);
 }

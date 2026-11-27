@@ -74,7 +74,7 @@ bool GraphicsStructures::ReadClothAttachment(Gff4::StructReader *reader,
   void *bp = clothBlueprint;
   indices.push_back(15);
   ClothAttachment att;
-  memset(&att, 0, 56);
+  memset((void *)&att, 0, 56);
   att.type = ReadUnsigned(reader, 0x1851, 0);
   att.flags |= ReadByte(reader, 0x1853, 0) != 0;
   att.flags |= ReadByte(reader, 0x1854, 0) ? 2 : 0;

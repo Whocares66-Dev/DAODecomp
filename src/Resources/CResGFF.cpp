@@ -9,7 +9,7 @@
 
 inline Resources::~Resources() { Release(); }
 
-void operator delete(void *p);
+void operator delete(void *p) throw();
 
 struct Elem12 {
   int a, b, c;

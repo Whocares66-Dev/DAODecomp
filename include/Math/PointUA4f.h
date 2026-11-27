@@ -47,7 +47,7 @@ public:
   // last dword move is ordered before the scale stores; member-wise assignment
   // orders them the other way).
   __forceinline PointUA4f &operator=(const PointUA4f &o) {
-    memcpy(this, &o, sizeof(*this));
+    memcpy((void *)this, (const void *)&o, sizeof(*this));
     return *this;
   }
   float x, y, z, w;

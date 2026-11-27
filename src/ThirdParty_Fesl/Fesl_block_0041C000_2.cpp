@@ -4,7 +4,7 @@
 #include <string.h>
 #include "Fesl/Allocator.h"
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 namespace Physics {}
 

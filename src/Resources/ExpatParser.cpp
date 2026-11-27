@@ -86,7 +86,7 @@ void __cdecl XMLParser2::ExpatParser::EndElementHandler(void *userData,
 }
 
 // FUNCTION: 0x00851A10
-XMLParser2::ExpatParser::ExpatParser() : builderStack(0) {
+XMLParser2::ExpatParser::ExpatParser() throw() : builderStack(0) {
   parser = XML_ParserCreate_MM(0, &s_memorySuite2, 0);
   s_active = 1;
 }

@@ -4,11 +4,11 @@
 #include <string.h>
 #include "Fesl/Allocator.h"
 
-void operator delete(void *);
+void operator delete(void *) throw();
 typedef void(__thiscall *Callback)(void *, int, int *);
 typedef void(__thiscall *Release)(void *);
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 namespace Physics {}
 

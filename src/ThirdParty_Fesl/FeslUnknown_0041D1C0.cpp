@@ -102,8 +102,7 @@ bool FeslUnknown_0041D1C0::FUN_00422500(const char *key, unsigned char *out,
   unsigned char *value =
       owner->FUN_0041FC40(raw ? key : reinterpret_cast<const char *>(buffer));
   if (value) {
-    DirtySDK::TagFieldGetString(value, out, size,
-                                reinterpret_cast<unsigned char *>(""));
+    DirtySDK::TagFieldGetString(value, out, size, (unsigned char *)"");
     return true;
   }
   *out = 0;

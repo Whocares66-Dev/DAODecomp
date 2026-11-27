@@ -33,7 +33,6 @@ struct GenericRef {
 } // namespace Gff4
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(
     unsigned, const ECBase::ECString &);
-typedef Gff4::TemplateView (Gff4::StructReader::*ReadTemplateValue)();
 struct Params {
   char pad0[0x210];
   float f210, f214;
@@ -58,9 +57,7 @@ public:
 };
 
 static __forceinline void *Fld(Gff4::StructReader *r, unsigned id) {
-  return (r->*reinterpret_cast<ReadTemplateValue>(
-                  &Gff4::StructReader::GetTemplateView))()
-      .FindFieldById(id);
+  return r->GetTemplateView().FindFieldById(id);
 }
 
 // FUNCTION: 0x005902D0
@@ -145,9 +142,7 @@ bool GraphicsStructures::ReadEmitterSplatParams(Gff4::StructReader *r,
           _ReadBarrier();
           Gff4::StructReader sub;
           Gff4::GenericRef(list.a, list.b, offset, *e).GetStructReader(&sub);
-          int label = (sub.*reinterpret_cast<ReadTemplateValue>(
-                                &Gff4::StructReader::GetTemplateView))()
-                          .GetLabel();
+          int label = sub.GetTemplateView().GetLabel();
           switch (label) {
           case 0x70616d61:
             ReadNodeAgeMaps(&sub, p, &p->pad250);

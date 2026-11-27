@@ -1,6 +1,6 @@
 #include "Physics/IPhysicsWorld.h"
 
-void operator delete(void *);
+void operator delete(void *) throw();
 
 // From src/Physics/0x00837090_Physics_IPhysicsWorld_IPhysicsWorld.cpp
 // FUNCTION: 0x00837090 Physics::IPhysicsWorld::~IPhysicsWorld

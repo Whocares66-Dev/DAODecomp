@@ -1,4 +1,18 @@
+#include <new>
 #include "GraphicsStructures/SpeedTreeWorld.h"
+
+// Storage stays with the caller if construction throws. VC8 otherwise emits
+// an unwind handler for the standard placement delete.
+namespace {
+enum InPlace { inPlace };
+}
+__forceinline void *operator new(size_t, void *storage, InPlace) throw() {
+  return storage;
+}
+
+extern template GraphicsStructures::SpeedTreeWorld::WindProxy *ECBase::
+    ECDynArray<GraphicsStructures::SpeedTreeWorld::WindProxy *>::s_default;
+
 // out of line, as the exe calls it (the 4-byte element fold, 0x004E6930 for
 // <unsigned int>)
 namespace std {
@@ -123,8 +137,7 @@ namespace GraphicsStructures {
 // FUNCTION: 0x00536570
 void *SpeedTreeWorld::CreateWindProxy(void *position) {
   void *mem = ::operator new(0x30);
-  WindProxy *proxy =
-      mem ? &((WindProxy *)mem)->WindProxy::WindProxy(this, position) : 0;
+  WindProxy *proxy = mem ? ::new (mem, inPlace) WindProxy(this, position) : 0;
   position = proxy;
   proxy->UpdateWind();
   windProxies.push_back((WindProxy *&)position);

@@ -116,7 +116,7 @@ public:
 
 // From src/ThirdParty_PhysX/0x0089D350_NXU_EnumToString.cpp
 // FUNCTION: 0x0089D350 NXU::EnumToString
-char *NXU::EnumToString(int value) {
+char *EnumToString(int value) {
   char *result = 0;
   switch (value) {
   case 0:
@@ -136,7 +136,7 @@ char *NXU::EnumToString(int value) {
 
 // From src/ThirdParty_PhysX/0x0089D3A0_NXU_StringToEnum.cpp
 // FUNCTION: 0x0089D3A0
-bool NXU::StringToEnum(char *name, int *value) {
+bool StringToEnum(char *name, int *value) {
   bool result = false;
   if (name) {
     if (!_stricmp(name, "NX_PRUNING_NONE")) {
@@ -182,7 +182,7 @@ void NXU::SchemaBlock::store(float value, const char *name, bool attribute) {
 
 // From src/ThirdParty_PhysX/0x008BEAA0_NXU_releaseGlobalStrings.cpp
 // FUNCTION: 0x008BEAA0
-void NXU::releaseGlobalStrings(void) {
+void releaseGlobalStrings(void) {
   void *p = DAT_00C3DFF4;
   while (p != 0) {
     void *next = *(void **)p;

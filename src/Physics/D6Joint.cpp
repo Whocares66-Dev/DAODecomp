@@ -1,6 +1,6 @@
 #include "Physics/D6Joint.h"
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 // From src/Physics/0x00831FC0_Physics_D6Joint_scalardeletingdestructor.cpp
 namespace Physics {

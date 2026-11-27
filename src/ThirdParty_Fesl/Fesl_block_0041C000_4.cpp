@@ -7,12 +7,12 @@
 #include <time.h>
 #include "Fesl/Allocator.h"
 
-void operator delete(void *);
+void operator delete(void *) throw();
 extern Fesl::Allocator *DAT_00C1D9E0;
 extern const char DAT_00AE1B1C[];
 extern unsigned char DAT_00BF1DE8;
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 namespace Physics {}
 

@@ -58,7 +58,7 @@ public:
 };
 // Releases prototype tables and inherited object resources.
 // FUNCTION: 0x009CB070
-GASPrototype<GASIme, GASEnvironment>::~GASPrototype() throw() {
+template <> GASPrototype<GASIme, GASEnvironment>::~GASPrototype() throw() {
   Table *p = unk48;
   if (p) {
     p->FUN_00924580(0);

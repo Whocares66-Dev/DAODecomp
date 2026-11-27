@@ -975,6 +975,7 @@ template void ECBase::ECDynArray<Attribute<unsigned int> >::Clear(bool);
 template <> ECDynArray<void *>::~ECDynArray() { DeleteAll(false); }
 
 // FUNCTION: 0x00796940
+template <>
 void ECBase::ECDynArray<CreatureProperty *>::DeleteAllVirtual(
     unsigned char freeStorage) {
   unsigned int count = this->size();

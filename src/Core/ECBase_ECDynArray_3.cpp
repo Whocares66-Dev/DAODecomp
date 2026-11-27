@@ -171,7 +171,7 @@ unsigned CSAreaList::GetEntryCount() { return entries.InlineSize(); }
 
 // From src/Core/0x0062D2A0_ECBase_ECDynArray_ECDynArray.cpp
 // FUNCTION: 0x0062D2A0
-ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count) {
+template <> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count) {
   if (count > 0) {
     Elem8 value = {0, 0xffffffff};
     resize(count, value);

@@ -43,6 +43,7 @@ unsigned int *Stub::Reset_Id_0x00_Float_0x04() {
 }
 
 // FUNCTION: 0x00618790
+template <>
 ECBase::ECDynArray<std::pair<unsigned int, float> >::ECDynArray(
     unsigned int count)
     : unk4(0), unk8(0), unkC(0) {

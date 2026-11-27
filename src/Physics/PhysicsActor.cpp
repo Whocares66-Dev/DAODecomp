@@ -966,7 +966,7 @@ bool Physics::PhysicsActor::CreateShapeDesc(
     NxShapeDesc *sd = out->Back();
     const NxGroupsMask &oldMask = sd->groupsMask;
     NxGroupsMask mask;
-    memcpy(&mask, &oldMask, sizeof(mask));
+    memcpy((void *)&mask, &oldMask, sizeof(mask));
     mask.bits0 |= proto->collisionMask;
     mask.bits1 = 0;
     mask.bits2 = 0;

@@ -65,7 +65,7 @@ void *__cdecl ReadMatrix4x4(float *__restrict dst, const void *base,
   if (offset != -1) {
     Math::Matrix4x4f tmp;
     _ReadWriteBarrier();
-    memcpy(&tmp, (const char *)base + offset, 64);
+    memcpy((void *)&tmp, (const char *)base + offset, 64);
     *(__m128 *)(dst + 0) = *(__m128 *)(tmp.m + 0);
     *(__m128 *)(dst + 4) = *(__m128 *)(tmp.m + 4);
     *(__m128 *)(dst + 8) = *(__m128 *)(tmp.m + 8);

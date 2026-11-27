@@ -130,7 +130,7 @@ static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields,
   unsigned char *txn = fields->FUN_0041FC40("TXN");
   if (txn) {
     DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char *>(buffer),
-                                32, reinterpret_cast<unsigned char *>(""));
+                                32, (unsigned char *)"");
     return true;
   }
   return false;

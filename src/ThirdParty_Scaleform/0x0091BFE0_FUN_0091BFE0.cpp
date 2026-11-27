@@ -10,6 +10,16 @@
 #include "GFxResource.h"
 #include "GFxFontData.h"
 #include "GFxFontResource.h"
+
+// Storage stays with the caller if construction throws. VC8 otherwise emits
+// an unwind handler for the standard placement delete.
+namespace {
+enum InPlace { inPlace };
+}
+__forceinline void *operator new(size_t, void *storage, InPlace) throw() {
+  return storage;
+}
+
 __forceinline void *AllocateFontData() throw() {
   void *p = GMemory::Alloc(0x48);
   if (p) {
@@ -66,15 +76,15 @@ bool State::FUN_0091BFE0(Entries *entries) {
       void *fmem = AllocateFontData();
       if (fmem) {
         const char *name = entry->name + 12;
-        font = &((GFxFontData *)fmem)->GFxFontData::GFxFontData(name, 0);
+        font = ::new (fmem, inPlace) GFxFontData(name, 0);
       } else
         font = 0;
       font->unk1C |= 0x40;
       void *mem = GMemory::Alloc(0x2c);
-      GFxFontResource *p = mem ? &((GFxFontResource *)mem)
-                                      ->GFxFontResource::GFxFontResource(
-                                          font, (GFxResourceBinding *)&unk1C)
-                               : 0;
+      GFxFontResource *p =
+          mem ? ::new (mem, inPlace)
+                    GFxFontResource(font, (GFxResourceBinding *)&unk1C)
+              : 0;
       if (pair.resource)
         pair.resource->Release();
       pair.resource = (GFxResource *)p;

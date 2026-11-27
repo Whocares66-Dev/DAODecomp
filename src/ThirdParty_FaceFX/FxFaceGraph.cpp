@@ -20,16 +20,16 @@ template <> FxArray<FxFaceGraphNodeHashEntry>::FxArray();
 
 void DestroyNodeGroups(FxFaceGraphNodeGroup *first, FxFaceGraphNodeGroup *last);
 
-__forceinline FxFaceGraphNodeGroup::FxFaceGraphNodeGroup(
-    const FxFaceGraphNodeGroup &other)
-    : nodeType(other.nodeType), nodes(other.nodes) {}
-
 template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray() {
   FxFree(data, capacity * sizeof(FxFaceGraphNode *));
   data = 0;
   count = 0;
   capacity = 0;
 }
+
+__forceinline FxFaceGraphNodeGroup::FxFaceGraphNodeGroup(
+    const FxFaceGraphNodeGroup &other)
+    : nodeType(other.nodeType), nodes(other.nodes) {}
 
 template <> __forceinline FxArray<FxFaceGraphNodeGroup>::~FxArray() {
   DestroyNodeGroups(data, data + count);

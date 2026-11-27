@@ -1,6 +1,6 @@
 #include "VC8StringOperations.h"
 #include "ECBase/ECDynArray.h"
-template <> __forceinline std::vector<unsigned int>::~vector() throw() {
+template <> __forceinline std::vector<unsigned int>::~vector() {
   this->_Tidy();
 }
 #include "Conversation.h"

@@ -42,6 +42,7 @@ public:
 };
 // Searches the prototype entries for a matching object.
 // FUNCTION: 0x009B35B0
+template <>
 bool GASPrototype<GASNumberObject, GASEnvironment>::FUN_009B35B0(
     void *a, GASPrototype *b) {
   if (this == b)

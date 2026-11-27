@@ -2,7 +2,7 @@
 #include "Physics/ISimulatable.h" // verified class header (tools/adopt.py)
 #include "Fesl/Allocator.h"
 
-void operator delete(void *);
+void operator delete(void *) throw();
 typedef int(__thiscall *CountFn)(void *);
 typedef void *(__thiscall *AtFn)(void *, int);
 typedef void(__thiscall *InvokeFn)(void *);

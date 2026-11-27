@@ -51,10 +51,10 @@ OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide() {
 }
 
 // FUNCTION: 0x00A08C90
-template <>
-OC3Ent::Face::FxArrayBase<char>::FxArrayBase(const FxArrayBase &src) {
+template <class T>
+OC3Ent::Face::FxArrayBase<T>::FxArrayBase(const FxArrayBase &src) {
   unsigned int n = src.length;
-  char *p;
+  T *p;
   if (n == 0)
     p = 0;
   else {
@@ -62,16 +62,18 @@ OC3Ent::Face::FxArrayBase<char>::FxArrayBase(const FxArrayBase &src) {
     if (n == 0)
       p = 0;
     else
-      p = (char *)OC3Ent::Face::FxAlloc(n);
+      p = static_cast<T *>(OC3Ent::Face::FxAlloc(n * sizeof(T)));
   }
   data = p;
   size = n;
   length = 0;
-  memcpy(data, src.data, src.length);
+  memcpy(data, src.data, src.length * sizeof(T));
   length = src.length;
   if (length)
     data[length] = 0;
 }
+
+template OC3Ent::Face::FxArrayBase<char>::FxArrayBase(const FxArrayBase &);
 
 // FUNCTION: 0x00A08CF0
 OC3Ent::Face::FxString *

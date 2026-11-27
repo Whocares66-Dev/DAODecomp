@@ -7,13 +7,13 @@
 #include <stdio.h>
 #include "Fesl/Allocator.h"
 
-void operator delete(void *);
+void operator delete(void *) throw();
 extern const char *DAT_00BF1084;
 extern char DAT_00ADFF52;
 typedef void(__cdecl *Callback)(int, int);
 extern "C" void *__cdecl malloc(size_t size);
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 namespace Physics {}
 

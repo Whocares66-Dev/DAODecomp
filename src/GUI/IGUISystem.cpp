@@ -10,12 +10,13 @@
 
 // From src/GUI/0x00401DB0_IGUISystem_StaticClassIdPtr.cpp
 // FUNCTION: 0x00401DB0
-Messages::ClassInfo *IGUISystem::StaticClassIdPtr(){
+Messages::ClassInfo *IGUISystem::StaticClassIdPtr() throw(){
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
-// From src/GUI/0x00401E10_IGUISystem_GetClassInfo.cpp
-// FUNCTION: 0x00401E10
-Messages::ClassInfo *IGUISystem::GetClassInfo() {
+    // From src/GUI/0x00401E10_IGUISystem_GetClassInfo.cpp
+    // FUNCTION: 0x00401E10
+    Messages::ClassInfo
+    * IGUISystem::GetClassInfo() {
   return (Messages::ClassInfo *)StaticClassIdPtr();
 }
 

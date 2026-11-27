@@ -37,7 +37,7 @@ public:
 __forceinline void *operator new(unsigned int size) {
   return GMemory::Alloc(size);
 }
-void operator delete(void *p);
+void operator delete(void *p) throw();
 
 // FUNCTION: 0x00A202B0
 void *Renderer::ScaleformRenderer::CreateTexture() {

@@ -40,7 +40,7 @@ namespace NXU {
 
 // From src/ThirdParty_PhysX/0x0089D5D0_NXU_EnumToString.cpp
 // FUNCTION: 0x0089D5D0 NXU::EnumToString
-char *NXU::EnumToString(int value) {
+char *EnumToString(int value) {
   char *result = 0;
   switch (value) {
   case 0:
@@ -56,7 +56,7 @@ char *NXU::EnumToString(int value) {
 
 // From src/ThirdParty_PhysX/0x0089D600_NXU_StringToEnum.cpp
 // FUNCTION: 0x0089D600
-bool NXU::StringToEnum(char *name, int *value) {
+bool StringToEnum(char *name, int *value) {
   bool result = false;
   if (name) {
     if (!_stricmp(name, "NX_X")) {

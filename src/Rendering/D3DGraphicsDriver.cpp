@@ -90,7 +90,7 @@ static __forceinline int ConvertUsage(unsigned f, unsigned pool, unsigned &p) {
 inline D3DDriver::D3DStateCache::~D3DStateCache() {}
 
 // FUNCTION: 0x008681B0
-void D3DDriver::D3DGraphicsDriver::ClearStateValueTables() {
+void D3DDriver::D3DGraphicsDriver::ClearStateValueTables() throw() {
   for (int i = 0; i < 0x33; ++i)
     renderStateValueTable[i] = 0;
   for (int i = 0; i < 11; ++i)
@@ -98,7 +98,7 @@ void D3DDriver::D3DGraphicsDriver::ClearStateValueTables() {
 }
 
 // FUNCTION: 0x00868210
-void D3DDriver::D3DGraphicsDriver::InitStateValueTables() {
+void D3DDriver::D3DGraphicsDriver::InitStateValueTables() throw() {
   int one = 1;
   int two = 2;
   int three = 3;

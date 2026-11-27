@@ -33,7 +33,7 @@ struct Item {
   int unk0, unk4, unk8, unkC, index;
 
   Item() { unkC = unk8 = unk4 = unk0 = 0; }
-  Item(const Item &other) { memcpy(this, &other, sizeof(Item)); }
+  Item(const Item &other) { memcpy((void *)this, &other, sizeof(Item)); }
 };
 
 struct ItemArray {

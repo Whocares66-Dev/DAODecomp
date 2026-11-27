@@ -4,10 +4,10 @@
 #include <string.h>
 #include <time.h>
 
-void operator delete(void *);
+void operator delete(void *) throw();
 extern bool __fastcall FUN_0041D4A0(int year);
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 namespace Physics {}
 

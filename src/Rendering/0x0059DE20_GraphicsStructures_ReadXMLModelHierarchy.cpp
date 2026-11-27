@@ -19,9 +19,7 @@ class AttributeString : public String {
 public:
   __forceinline AttributeString(const wchar_t *s) : String(s) {}
   __forceinline AttributeString(const char *s) : String(s) {}
-  __forceinline operator ECBase::ECString &() {
-    return *(ECBase::ECString *)this;
-  }
+  __forceinline ECBase::ECString &AsDefault() { return *this; }
 };
 unsigned char __fastcall FUN_004D29D0(void *);
 __forceinline void *GetField(Gff4::FlatRef *out, unsigned id) {
@@ -151,11 +149,11 @@ void GraphicsStructures::ReadXMLModelHierarchy(XML_Document_Node *node,
         &node->GetAttribute(AttributeString(L"FXActorName"), g_emptyString));
     SetDword(out, 0x1870, unkD0);
     if (ToLong(node->GetAttribute(AttributeString("UseRemoteMaterial"),
-                                  AttributeString(L"0"))) != 0) {
+                                  AttributeString(L"0").AsDefault())) != 0) {
       Math::Vector3f xyz;
       ParseVector3Text(
           node->GetAttribute(AttributeString(L"RemoteMaterialTintColor"),
-                             AttributeString(L"1 1 1 1")),
+                             AttributeString(L"1 1 1 1").AsDefault()),
           &xyz.x);
       SetVector(out, 0x18bc, Math::Vector4f(xyz.x, xyz.y, xyz.z, 1.0f));
       out->SetStringField(
@@ -165,15 +163,15 @@ void GraphicsStructures::ReadXMLModelHierarchy(XML_Document_Node *node,
       SetFloat(out, 0x18b8,
                ToFloat(node->GetAttribute(
                    AttributeString(L"RemoteMaterialFresnelFalloff"),
-                   AttributeString(L"0"))));
+                   AttributeString(L"0").AsDefault())));
       SetByte(out, 0x18b9,
               ToLong(node->GetAttribute(
                   AttributeString(L"RemoteMaterialInvertFresnel"),
-                  AttributeString(L"0"))) != 0);
+                  AttributeString(L"0").AsDefault())) != 0);
       SetFloat(
           out, 0x18bb,
           ToFloat(node->GetAttribute(AttributeString(L"RemoteMaterialAlpha"),
-                                     AttributeString(L"1"))));
+                                     AttributeString(L"1").AsDefault())));
     }
     ECBase::ECString presim(
         node->GetAttribute(AttributeString(L"PreSimulateTime"), g_emptyString));

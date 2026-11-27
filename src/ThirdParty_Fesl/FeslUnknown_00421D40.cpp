@@ -15,7 +15,7 @@ FeslUnknown_00421D40::FUN_00421D40(FeslUnknown_0041F960 *fields) {
   unsigned char *value = fields->FUN_0041FC40("enabled");
   if (value)
     DirtySDK::TagFieldGetString(value, output, sizeof(enabled),
-                                reinterpret_cast<unsigned char *>(""));
+                                (unsigned char *)"");
   else
     *output = 0;
   output = disabled;
@@ -23,7 +23,7 @@ FeslUnknown_00421D40::FUN_00421D40(FeslUnknown_0041F960 *fields) {
   value = fields->FUN_0041FC40("disabled");
   if (value)
     DirtySDK::TagFieldGetString(value, output, sizeof(disabled),
-                                reinterpret_cast<unsigned char *>(""));
+                                (unsigned char *)"");
   else
     *output = 0;
   return this;

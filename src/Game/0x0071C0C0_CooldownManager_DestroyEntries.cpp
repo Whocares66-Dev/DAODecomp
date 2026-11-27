@@ -4,7 +4,7 @@
 #undef wstring
 #include "CooldownEntry.h"
 
-void operator delete(void *p);
+void operator delete(void *p) throw();
 void _invalid_parameter_noinfo();
 
 __forceinline CooldownEntry::~CooldownEntry() {}

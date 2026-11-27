@@ -22,6 +22,7 @@ public:
 };
 } // namespace ECBase
 // FUNCTION: 0x0079DEA0
+template <>
 ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect *> >::ECDynArray(
     unsigned int n) {
   if (n > 0)

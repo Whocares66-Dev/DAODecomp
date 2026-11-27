@@ -365,8 +365,8 @@ void GWaitConditionImpl::NotifyAll() {
   }
 }
 
-GWaitCondition::GWaitCondition() { pImpl = new GWaitConditionImpl; }
-GWaitCondition::~GWaitCondition() { delete pImpl; }
+GWaitCondition::GWaitCondition() throw() { pImpl = new GWaitConditionImpl; }
+GWaitCondition::~GWaitCondition() throw() { delete pImpl; }
 
 // FUNCTION: 0x004185E0
 bool GWaitCondition::Wait(GMutex *mutexArg, UInt delayArg) {
@@ -378,7 +378,7 @@ void GWaitCondition::Notify() { pImpl->Notify(); }
 // FUNCTION: 0x00418600
 void GWaitCondition::NotifyAll() { pImpl->NotifyAll(); }
 
-GThread::GThread(UPInt stackSizeArg, int rocessorArg) : GWaitable(1) {
+GThread::GThread(UPInt stackSizeArg, int rocessorArg) throw() : GWaitable(1) {
 
   ThreadFlags = 0;
   ThreadHandle = 0;
@@ -393,7 +393,7 @@ GThread::GThread(UPInt stackSizeArg, int rocessorArg) : GWaitable(1) {
 
 GThread::GThread(GThread::ThreadFn threadFunctionArg, void *userHandleArg,
                  UPInt stackSizeArg, int rocessorArg,
-                 GThread::ThreadState initialStateArg)
+                 GThread::ThreadState initialStateArg) throw()
     : GWaitable(1) {
 
   ThreadFlags = 0;
@@ -410,7 +410,7 @@ GThread::GThread(GThread::ThreadFn threadFunctionArg, void *userHandleArg,
     Start(initialStateArg);
 }
 
-GThread::~GThread() {
+GThread::~GThread() throw() {
 
   CleanupSystemThread();
   ThreadHandle = 0;

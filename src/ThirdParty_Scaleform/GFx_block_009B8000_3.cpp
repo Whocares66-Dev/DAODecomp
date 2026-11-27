@@ -198,6 +198,7 @@ void FUN_009B8740(State *state) {
 
 // From src/ThirdParty_Scaleform/0x009B8C20_FUN_009B8C20.cpp
 // FUNCTION: 0x009B8C20
+template <>
 bool GASPrototype<GASArrayObject, GASEnvironment>::FUN_009B8C20(
     void *arg, GASPrototype *other) {
   if (this == other)

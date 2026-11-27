@@ -1,3 +1,4 @@
+#include <new>
 #include "CreaturePropertyDepletable.h"
 #include "CreaturePropertyAttribute.h"
 #include "CreaturePropertySimple.h"
@@ -6,6 +7,15 @@
 #include "DerivedFunctionality.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Template.h" // verified class header (tools/adopt.py)
+
+// Storage stays with the caller if construction throws. VC8 otherwise emits
+// an unwind handler for the standard placement delete.
+namespace {
+enum InPlace { inPlace };
+}
+__forceinline void *operator new(size_t, void *storage, InPlace) throw() {
+  return storage;
+}
 
 __declspec(noinline) bool CreatureProperty::IsModified() {
   if (minimum == minimumAsCleared && maximum == maximumAsCleared)
@@ -229,9 +239,7 @@ CreaturePropertyDepletable::CreaturePropertyDepletable(void *source,
 void *CreaturePropertyDepletable::Clone(void *stats) {
   void *mem = ::operator new(0x7c);
   if (mem != 0) {
-    return &((CreaturePropertyDepletable *)mem)
-                ->CreaturePropertyDepletable::CreaturePropertyDepletable(
-                    (void *)this, stats);
+    return ::new (mem, inPlace) CreaturePropertyDepletable(this, stats);
   }
   return 0;
 }
@@ -270,9 +278,7 @@ void CreaturePropertyDepletable::SetCurrent(float value) {
 void *CreaturePropertySimple::Clone(void *stats) {
   void *storage = ::operator new(sizeof(CreaturePropertySimple));
   if (storage != 0) {
-    CreaturePropertySimple *copy =
-        static_cast<CreaturePropertySimple *>(storage);
-    return &copy->CreaturePropertySimple::CreaturePropertySimple(this, stats);
+    return ::new (storage, inPlace) CreaturePropertySimple(this, stats);
   }
   return 0;
 }

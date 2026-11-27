@@ -11,7 +11,6 @@ struct Entry;
 }
 
 // Value-return forms of the reader calls used by this VC2005 caller.
-typedef Gff4::TemplateView (Gff4::StructReader::*TemplateValueReader)();
 typedef ECBase::ECString (Gff4::StructReader::*StringValueReader)(
     unsigned int, const ECBase::ECString &);
 typedef unsigned int (Gff4::StructReader::*DwordValueReader)(unsigned int,
@@ -29,9 +28,7 @@ struct ExportOwner {
 __forceinline unsigned int ReadExportDword(Gff4::StructReader *reader,
                                            unsigned int id,
                                            const unsigned int &zero) {
-  void *field = (reader->*reinterpret_cast<TemplateValueReader>(
-                              &Gff4::StructReader::GetTemplateView))()
-                    .FindFieldById(id);
+  void *field = reader->GetTemplateView().FindFieldById(id);
   return reader->ReadDword(static_cast<unsigned int *>(field),
                            const_cast<unsigned int *>(&zero));
 }

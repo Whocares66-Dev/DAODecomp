@@ -18,7 +18,7 @@ public:
 };
 
 // FUNCTION: 0x005117E0
-GPtr<GRefCountBase>::~GPtr() {
+template <> GPtr<GRefCountBase>::~GPtr() {
   if (pObject) {
     pObject->Release();
   }

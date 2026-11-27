@@ -48,6 +48,7 @@ public:
 };
 } // namespace ECBase
 // FUNCTION: 0x00617B30
+template <>
 void ECBase::ECDynArray<std::pair<unsigned int, float> >::RemoveRange(
     unsigned int index, unsigned int count) {
   if (first) {

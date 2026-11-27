@@ -13,6 +13,7 @@ template <> struct pair<unsigned int, CCVisualEffect *> {
 } // namespace std
 
 // FUNCTION: 0x0079E110
+template <>
 void ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect *> >::Clear(
     bool release) {
   if (release) {

@@ -30,7 +30,7 @@ bool FeslUnknown_00421D00::FUN_00425C60(unsigned index,
   if (value)
     DirtySDK::TagFieldGetString(value,
                                 reinterpret_cast<unsigned char *>(out->name),
-                                64, reinterpret_cast<unsigned char *>(""));
+                                64, (unsigned char *)"");
   else
     out->name[0] = 0;
   sprintf(key, "userInfo.%i.userId", index);
@@ -47,7 +47,7 @@ bool FeslUnknown_00421D00::FUN_00425C60(unsigned index,
   if (value)
     DirtySDK::TagFieldGetString(value,
                                 reinterpret_cast<unsigned char *>(nameSpace),
-                                16, reinterpret_cast<unsigned char *>(""));
+                                16, (unsigned char *)"");
   else
     nameSpace[0] = 0;
   return true;

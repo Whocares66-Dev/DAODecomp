@@ -1,6 +1,6 @@
 #include "Physics/FixedJoint.h"
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 // From src/Physics/0x00832020_Physics_FixedJoint_scalardeletingdestructor.cpp
 namespace Physics {

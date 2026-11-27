@@ -70,7 +70,7 @@ __declspec(noinline) EffectsManager *EffectsManager::Get() {
 }
 
 void *operator new(unsigned int);
-void operator delete(void *);
+void operator delete(void *) throw();
 
 // From src/Game/0x00689AA0_SEffectsHolder_CreateVisual.cpp
 // FUNCTION: 0x00689AA0

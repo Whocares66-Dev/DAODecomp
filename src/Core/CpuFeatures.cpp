@@ -53,7 +53,7 @@ void CpuFeatures::Detect() {
 }
 
 // FUNCTION: 0x004D2600
-CpuFeatures::CpuFeatures() { Detect(); }
+CpuFeatures::CpuFeatures() throw() { Detect(); }
 
 // FUNCTION: 0x004D2610
 void *CpuFeatures::Get() {

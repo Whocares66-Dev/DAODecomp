@@ -2,7 +2,7 @@
 #include <new>
 struct Value {
   int a, b, c;
-  Value(const Value &x) { memcpy(this, &x, sizeof(Value)); }
+  Value(const Value &x) { memcpy((void *)this, &x, sizeof(Value)); }
 };
 struct Entry {
   int next;

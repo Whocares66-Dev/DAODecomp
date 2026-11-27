@@ -253,7 +253,7 @@ void FeslObject::FUN_0042C7B0(FeslObject *obj, const char *session,
     unsigned *t = &events->time;
     do {
       sprintf(buf, "events.%d.userId", i);
-      sprintf(value, "%I64d", t[-18], t[-17]);
+      sprintf(value, "%I64d", *(__int64 *)&t[-18]);
       obj->FUN_00424690(buf, value);
       sprintf(buf, "events.%d.eventType", i);
       obj->FUN_00424690(buf, (char *)(t - 16));

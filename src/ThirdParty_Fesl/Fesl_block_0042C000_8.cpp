@@ -88,9 +88,9 @@ void FeslObject::FUN_0042DDC0(FeslMessage *msg, int lo, int hi, int a, int b,
                               int h) {
   int buf[8];
   v9c(msg, a, b, c, d, e, f, g, h);
-  sprintf((char *)buf, "%I64d", lo, hi);
+  sprintf((char *)buf, "%I64d", *(__int64 *)&lo);
   msg->FUN_00424690("UID", (char *)buf);
-  sprintf((char *)buf, "%I64d", lo, hi);
+  sprintf((char *)buf, "%I64d", *(__int64 *)&lo);
   msg->FUN_00424690("R-UID", (char *)buf);
   switch (type) {
   case 0:

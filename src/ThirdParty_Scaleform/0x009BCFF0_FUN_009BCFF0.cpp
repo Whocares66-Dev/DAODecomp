@@ -62,6 +62,7 @@ template <class T, class E> struct GASPrototype : GASObject {
 };
 // Releases prototype state and destroys its base object.
 // FUNCTION: 0x009BCFF0
+template <>
 GASPrototype<GASLoadVarsObject, GASEnvironment>::~GASPrototype() throw() {
   Entries *p = unk58;
   if (p) {

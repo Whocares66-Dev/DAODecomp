@@ -245,7 +245,7 @@ __declspec(noinline) int CBWCBlowFish::InitTables() {
 // FUNCTION: 0x004F1DF0
 int CBWCBlowFish::SetState(void *data, unsigned int length) {
   if (length == 0x1058) {
-    memcpy(&state, data, 0x1058);
+    memcpy((void *)&state, data, 0x1058);
     return true;
   }
   return false;

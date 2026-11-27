@@ -59,7 +59,7 @@ bool Gff4::File::ReadTemplates(const void *data, unsigned int size) {
   ImageView &view = reinterpret_cast<ImageView &>(viewData);
   view.unk0 = (unsigned int)data;
   view.unk4 = size;
-  memcpy(this, (const void *)view.unk0, sizeof(Header));
+  memcpy((void *)this, (const void *)view.unk0, sizeof(Header));
   unsigned int count = ((const unsigned int *)view.unk0)[5];
   templates._Reserve(count);
   unsigned int index = 0;

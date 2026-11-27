@@ -9,10 +9,8 @@ template <> wstring &wstring::operator=(const wstring &);
 #include "Multithreading/SynchSafePointer.h"
 #pragma intrinsic(_ReadBarrier)
 typedef ECBase::ECString NameString;
-typedef Gff4::TemplateView TemplateStorage;
 typedef NameString (Gff4::StructReader::*ReadName)(unsigned,
                                                    const NameString &);
-typedef TemplateStorage (Gff4::StructReader::*ReadView)();
 namespace std {
 template <class T> struct vector {
   void *alloc;
@@ -100,17 +98,15 @@ GraphicsStructures::ReadBoneBlueprint(Gff4::StructReader *reader) {
     return 0;
   ReadName readName =
       reinterpret_cast<ReadName>(&Gff4::StructReader::ReadWStringById);
-  ReadView readView =
-      reinterpret_cast<ReadView>(&Gff4::StructReader::GetTemplateView);
   node->name = (reader->*readName)(6000, NameString());
-  if ((reader->*readView)().FindFieldById(0x18ba)) {
+  if (reader->GetTemplateView().FindFieldById(0x18ba)) {
     unsigned char zero = 0;
-    void *field = (reader->*readView)().FindFieldById(0x18ba);
+    void *field = reader->GetTemplateView().FindFieldById(0x18ba);
     node->soundMaterial = reader->ReadByte(field, &zero);
   }
   {
     unsigned def = 0;
-    void *field = (reader->*readView)().FindFieldById(0x186e);
+    void *field = reader->GetTemplateView().FindFieldById(0x186e);
     node->bone = reader->ReadDword(static_cast<unsigned *>(field), &def);
   }
   ObjectNodeBlueprint *child = 0;
@@ -125,7 +121,7 @@ GraphicsStructures::ReadBoneBlueprint(Gff4::StructReader *reader) {
     Gff4::StructReader sub;
     Gff4::GenericRef(list.a, list.b, dataOffset, entry->type)
         .GetStructReader(&sub);
-    unsigned label = (sub.*readView)().GetLabel();
+    unsigned label = sub.GetTemplateView().GetLabel();
     switch (label) {
     case 0x65646f6e:
       child = ReadBoneBlueprint(&sub);

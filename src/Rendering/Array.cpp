@@ -246,7 +246,7 @@ Array<Math::Point4f> &Array<Math::Point4f>::operator=(const Array &other) {
   if (data != 0) {
     delete[] data;
   }
-  memcpy(data = new Math::Point4f[other.capacity], other.data,
+  memcpy((void *)(data = new Math::Point4f[other.capacity]), other.data,
          size * sizeof(*data));
   return *this;
 }
@@ -362,7 +362,8 @@ template <> Array<Vector3f> &Array<Vector3f>::operator=(const Array &other) {
   if (data != 0) {
     delete[] data;
   }
-  memcpy(data = new Vector3f[other.capacity], other.data, size * sizeof(*data));
+  memcpy((void *)(data = new Vector3f[other.capacity]), other.data,
+         size * sizeof(*data));
   return *this;
 }
 

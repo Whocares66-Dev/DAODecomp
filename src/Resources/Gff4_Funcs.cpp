@@ -598,7 +598,7 @@ namespace Gff4 {
 void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 // FUNCTION: 0x0069E170
-unsigned int __cdecl Gff4::DefinePlayerStruct(void *builder) {
+unsigned int __cdecl DefinePlayerStruct(void *builder) {
   Template t(0x52594c50);
   AddFieldInline(t, 0x3f50, SaveSchema::MakeCRP1Template(builder) | 0x60000000);
   AddFieldInline(t, 0x3fa7, 8);
@@ -608,7 +608,7 @@ unsigned int __cdecl Gff4::DefinePlayerStruct(void *builder) {
 }
 
 // FUNCTION: 0x00701C10
-unsigned int __cdecl Gff4::DefineWorldMapStruct(RootedFile *schemaBuilder) {
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder) {
   unsigned int w = MapObject::SaveTemplate(schemaBuilder);
   Template t(0x444c5257);
   AddFieldInline(t, 0x418d, 0xe);
@@ -620,7 +620,7 @@ unsigned int __cdecl Gff4::DefineWorldMapStruct(RootedFile *schemaBuilder) {
 }
 
 // FUNCTION: 0x007C7420
-unsigned int __cdecl Gff4::DefineMapTravelPointStruct(void *builder) {
+unsigned int __cdecl DefineMapTravelPointStruct(void *builder) {
   Gff4::Template local(0x5250414d);
   AddFieldInline(local, 0x419a, 8);
   AddFieldInline(local, 0x419b, 8);
@@ -628,7 +628,7 @@ unsigned int __cdecl Gff4::DefineMapTravelPointStruct(void *builder) {
 }
 
 // FUNCTION: 0x007F81A0
-unsigned int __cdecl Gff4::DefineMapLocationStruct(RootedFile *schemaBuilder) {
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder) {
   Template t(0x4c50414d);
   reinterpret_cast<void(__cdecl *)(void *, void *)>(
       &CGameObject::DefineObjectIdField)(&t, schemaBuilder);

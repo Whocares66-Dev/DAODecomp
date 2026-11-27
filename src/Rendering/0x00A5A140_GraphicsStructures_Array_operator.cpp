@@ -12,6 +12,6 @@ GraphicsStructures::Array<Math::PointUA4f>::operator=(const Array &other) {
     delete[] data;
   }
   data = new Math::PointUA4f[other.capacity];
-  memcpy(data, other.data, size << 4);
+  memcpy((void *)data, other.data, size << 4);
   return *this;
 }

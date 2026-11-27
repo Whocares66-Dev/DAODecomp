@@ -1,6 +1,6 @@
 #include <stddef.h>
 #include <string.h>
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 namespace NXU {
 class MemoryWriteBuffer {
 public:

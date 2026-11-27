@@ -1,6 +1,6 @@
 #include "Physics/SphericalJoint.h"
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 // From
 // src/Physics/0x00832140_Physics_SphericalJoint_scalardeletingdestructor.cpp

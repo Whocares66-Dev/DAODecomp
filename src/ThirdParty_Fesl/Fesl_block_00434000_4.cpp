@@ -11,7 +11,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Fesl/Allocator.h"
 
-void operator delete(void *);
+void operator delete(void *) throw();
 
 struct RecordData {
   int text[16];

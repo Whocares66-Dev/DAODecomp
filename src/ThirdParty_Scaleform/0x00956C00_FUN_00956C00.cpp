@@ -1,7 +1,19 @@
+#include <new>
 #define GASValue GASFnCallValue
 #include "GASFnCall.h" // verified class header (tools/adopt.py)
 #undef GASValue
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
+
+// Storage stays with the caller if construction throws. VC8 otherwise emits
+// an unwind handler for the standard placement delete.
+namespace {
+enum InPlace { inPlace };
+}
+__forceinline void *operator new(size_t, void *storage, InPlace) throw() {
+  __assume(storage != 0); // MakeCall constructs in the caller's stack buffer.
+  return storage;
+}
+
 struct Log;
 struct GASObject;
 struct ValueObjectAccess {
@@ -59,7 +71,7 @@ void __fastcall FUN_00980BF0(State *);
 
 __forceinline GASFnCall *MakeCall(GASFnCall *p, int a, GASValue *v, unsigned f,
                                   int d, int e) {
-  return &p->GASFnCall::GASFnCall(a, (GASFnCallValue *)v, f, d, e);
+  return ::new (p, inPlace) GASFnCall(a, (GASFnCallValue *)v, f, d, e);
 }
 bool FUN_009BF6E0(Movie *, unsigned, unsigned);
 // Updates the mouse cursor through the movie's script or platform fallback.

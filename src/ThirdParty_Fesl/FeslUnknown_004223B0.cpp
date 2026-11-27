@@ -11,7 +11,7 @@ static __forceinline bool ReadExceptionName(FeslUnknown_0041F960 *owner,
   unsigned char *value = owner->FUN_0041FC40(key);
   if (value) {
     DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(name),
-                                size, reinterpret_cast<unsigned char *>(""));
+                                size, (unsigned char *)"");
     return true;
   }
   name[0] = 0;

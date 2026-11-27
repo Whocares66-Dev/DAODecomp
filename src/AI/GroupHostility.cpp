@@ -1,3 +1,4 @@
+#include <new>
 #include "GroupHostility.h"
 
 #include "AIMaster.h"
@@ -8,6 +9,15 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "HostilityRow.h"
+
+// Storage stays with the caller if construction throws. VC8 otherwise emits
+// an unwind handler for the standard placement delete.
+namespace {
+enum InPlace { inPlace };
+}
+__forceinline void *operator new(size_t, void *storage, InPlace) throw() {
+  return storage;
+}
 
 // These template members are called out of line in the executable.
 template <>
@@ -136,7 +146,7 @@ int GroupHostility::ForScript_IsObjectHostile(unsigned int a, unsigned int b) {
 static __forceinline HostilityRow *CreateDefaultHostilityRow() {
   HostilityRow *storage =
       static_cast<HostilityRow *>(::operator new(sizeof(HostilityRow)));
-  HostilityRow *row = storage ? &storage->HostilityRow::HostilityRow() : 0;
+  HostilityRow *row = storage ? ::new (storage, inPlace) HostilityRow : 0;
   row->unk0 = 0;
   return row;
 }
@@ -171,7 +181,7 @@ HostilityRow *GroupHostility::FindOrCreateHostilityRow(unsigned int group) {
   }
   HostilityRow *storage =
       static_cast<HostilityRow *>(::operator new(sizeof(HostilityRow)));
-  row = storage ? &storage->HostilityRow::HostilityRow() : 0;
+  row = storage ? ::new (storage, inPlace) HostilityRow : 0;
   HostilityRow *elem = row;
   if (row == 0) {
     return 0;
@@ -273,7 +283,7 @@ int GroupHostility::LoadMasterlist(CResGFF *source) {
         HostilityRow *storage =
             static_cast<HostilityRow *>(::operator new(sizeof(HostilityRow)));
         HostilityRow *made =
-            storage ? &storage->HostilityRow::HostilityRow() : 0;
+            storage ? ::new (storage, inPlace) HostilityRow : 0;
         row = made;
         source->GetListElement(&elem, masterList, i);
         made->unk0 = source->ReadFieldDWORD(&elem, "GroupID", &ok, 0);
@@ -326,7 +336,7 @@ void GroupHostility::Load(const Gff4::BlockRef &saveReader) {
               HostilityRow *storage = static_cast<HostilityRow *>(
                   ::operator new(sizeof(HostilityRow)));
               HostilityRow *made =
-                  storage ? &storage->HostilityRow::HostilityRow() : 0;
+                  storage ? ::new (storage, inPlace) HostilityRow : 0;
               HostilityRow *row = made;
               if (row != 0) {
                 row->Load(&elem);

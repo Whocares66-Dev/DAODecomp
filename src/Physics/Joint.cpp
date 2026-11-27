@@ -56,7 +56,7 @@ public:
 
 void *__cdecl operator new(unsigned int);
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 // From src/Physics/0x0083A620_Physics_Joint_GetActors.cpp
 namespace Physics {

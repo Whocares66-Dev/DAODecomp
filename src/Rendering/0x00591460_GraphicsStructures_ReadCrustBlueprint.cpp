@@ -55,8 +55,7 @@ struct ListPtr {
     return r;
   }
 };
-// Both value-returning methods use a hidden output pointer on x86.
-typedef TemplateView (StructReader::*ReadView)();
+// The string return uses a hidden output pointer on x86.
 typedef ECBase::ECString (StructReader::*ReadName)(unsigned int,
                                                    const ECBase::ECString &);
 } // namespace Gff4
@@ -182,11 +181,9 @@ GraphicsStructures::ReadCrustBlueprint(Gff4::StructReader *reader) {
   }
   Gff4::ReadName readName =
       reinterpret_cast<Gff4::ReadName>(&Gff4::StructReader::ReadWStringById);
-  Gff4::ReadView readView =
-      reinterpret_cast<Gff4::ReadView>(&Gff4::StructReader::GetTemplateView);
   node->name = (reader->*readName)(6000, ECBase::ECString());
   unsigned char defaultValue = 0;
-  void *field = (reader->*readView)().FindFieldById(0x185b);
+  void *field = reader->GetTemplateView().FindFieldById(0x185b);
   unsigned char crustType = reader->ReadByte(field, &defaultValue);
   node->unk130 = crustType;
   ObjectNodeBlueprint *child = 0;
@@ -200,7 +197,7 @@ GraphicsStructures::ReadCrustBlueprint(Gff4::StructReader *reader) {
     remaining = n;
     do {
       Gff4::StructReader sr = list.GetElement(p).GetStructReader();
-      unsigned int label = (sr.*readView)().GetLabel();
+      unsigned int label = sr.GetTemplateView().GetLabel();
       switch (label) {
       case 0x72747461: // attr
         goto checkChild;

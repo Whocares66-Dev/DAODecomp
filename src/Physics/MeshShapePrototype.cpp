@@ -4,7 +4,7 @@ namespace ECMemory {}
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 // From src/Physics/0x0081B280_Physics_MeshShapePrototype_SetMesh.cpp
 // FUNCTION: 0x0081B280

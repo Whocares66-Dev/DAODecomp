@@ -268,7 +268,7 @@ void __stdcall FUN_0042CE70(Message *msg, Owner *owners, unsigned count) {
   if (owners) {
     for (unsigned i = 0; i < count; ++i, ++owners) {
       sprintf((char *)&key, "owners.%d.ownerId", i);
-      sprintf((char *)&value, "%I64d", owners->lo, owners->hi);
+      sprintf((char *)&value, "%I64d", *(__int64 *)&owners->lo);
       msg->FUN_00424690((char *)&key, (char *)&value);
       sprintf((char *)&key, "owners.%d.ownerType", i);
       msg->FUN_00424580((char *)&key, owners->type);

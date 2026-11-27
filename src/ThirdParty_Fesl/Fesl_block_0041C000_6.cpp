@@ -3,9 +3,9 @@
 #include <string.h>
 #include <stdio.h>
 
-void operator delete(void *);
+void operator delete(void *) throw();
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 namespace Physics {}
 

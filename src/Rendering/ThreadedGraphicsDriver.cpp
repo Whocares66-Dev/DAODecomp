@@ -365,7 +365,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyUmbraRenderer(void *renderer) {
 // From
 // src/Rendering/0x00A222D0_Renderer_ThreadedGraphicsDriver_ThreadedGraphicsDriver.cpp
 // FUNCTION: 0x00A222D0
-::Renderer::ThreadedGraphicsDriver::~ThreadedGraphicsDriver() {
+::Renderer::ThreadedGraphicsDriver::~ThreadedGraphicsDriver() throw() {
   if (commandRing != 0) {
     ::operator delete(commandRing);
   }

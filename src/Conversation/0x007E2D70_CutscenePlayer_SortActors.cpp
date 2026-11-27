@@ -1,6 +1,6 @@
 #include <map>
 #include <string>
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class Core {
 public:

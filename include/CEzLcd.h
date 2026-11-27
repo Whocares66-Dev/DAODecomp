@@ -3,7 +3,7 @@
 #include <new>
 #include <wchar.h>
 #pragma intrinsic(_ReadWriteBarrier)
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 class CEzLcd;
 #include "CLCDOutput.h"
 class CEzLcdPage : public CLCDManager {

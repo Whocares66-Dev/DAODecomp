@@ -66,7 +66,6 @@ public:
 // while letting the compiler manage the original temporary lifetimes.
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(
     unsigned, const ECBase::ECString &);
-typedef Gff4::TemplateView (Gff4::StructReader::*ReadTemplateValue)();
 struct Entry {
   unsigned short type;
   unsigned short pad;
@@ -109,9 +108,7 @@ GraphicsStructures::ReadEmitterGroupBlueprint(Gff4::StructReader *reader) {
     Gff4::StructReader sub;
     Gff4::GenericRef(list.a, list.b, dataOffset, entry->type)
         .GetStructReader(&sub);
-    unsigned label = (sub.*reinterpret_cast<ReadTemplateValue>(
-                               &Gff4::StructReader::GetTemplateView))()
-                         .GetLabel();
+    unsigned label = sub.GetTemplateView().GetLabel();
     switch (label) {
     case 0x65646f6e:
       child = ReadBoneBlueprint(&sub);

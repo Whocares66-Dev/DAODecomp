@@ -6,7 +6,7 @@ class ECMemory {
 public:
 };
 
-void operator delete(void *p);
+void operator delete(void *p) throw();
 
 // From src/Game/0x00A2CB60_CRules_PurgeUnused.cpp
 // FUNCTION: 0x00A2CB60

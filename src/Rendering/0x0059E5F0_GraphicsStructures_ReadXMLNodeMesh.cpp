@@ -24,6 +24,7 @@ public:
   __forceinline String(const wchar_t *s) : ECBase::ECString(s) {}
   __forceinline String(const char *s) : ECBase::ECString(s) {}
   long WideToLongSigned();
+  __forceinline ECBase::ECString &AsDefault() { return *this; }
 };
 extern ECBase::ECString g_emptyString;
 class GraphicsStructures {
@@ -66,20 +67,20 @@ void GraphicsStructures::ReadXMLNodeMesh(XML_Document_Node *node,
       0x1771, &node->GetAttribute(String(L"MaterialObject"), g_emptyString));
   out->SetStringField(
       0x1772, &node->GetAttribute(String(L"MaterialLibrary"), g_emptyString));
-  out->SetByteFieldById(0x1820, ((ECBase::ECString *)&node->GetAttribute(
-                                     String(L"CastRuntimeShadow"), String("1")))
-                                        ->WideToLongSigned() != 0);
-  out->SetByteFieldById(0x1821, ((ECBase::ECString *)&node->GetAttribute(
-                                     String(L"CastBakedShadow"), String("1")))
-                                        ->WideToLongSigned() != 0);
+  out->SetByteFieldById(0x1820, node->GetAttribute(String(L"CastRuntimeShadow"),
+                                                   String("1").AsDefault())
+                                        .WideToLongSigned() != 0);
+  out->SetByteFieldById(0x1821, node->GetAttribute(String(L"CastBakedShadow"),
+                                                   String("1").AsDefault())
+                                        .WideToLongSigned() != 0);
   out->SetByteFieldById(0x18a0,
-                        ((ECBase::ECString *)&node->GetAttribute(
-                             String(L"ReceiveRuntimeShadow"), String("1")))
-                                ->WideToLongSigned() != 0);
-  out->SetByteFieldById(0x189d,
-                        ((ECBase::ECString *)&node->GetAttribute(
-                             String(L"ReceiveBakedShadow"), String("1")))
-                                ->WideToLongSigned() != 0);
+                        node->GetAttribute(String(L"ReceiveRuntimeShadow"),
+                                           String("1").AsDefault())
+                                .WideToLongSigned() != 0);
+  out->SetByteFieldById(
+      0x189d,
+      node->GetAttribute(String(L"ReceiveBakedShadow"), String("1").AsDefault())
+              .WideToLongSigned() != 0);
   out->SetByteFieldById(0x1831, ((ECBase::ECString *)&node->GetAttribute(
                                      String(L"CutAway"), g_emptyString))
                                         ->WideToLongSigned() != 0);
@@ -93,13 +94,14 @@ void GraphicsStructures::ReadXMLNodeMesh(XML_Document_Node *node,
   out->SetByteFieldById(0x18ca, ((ECBase::ECString *)&node->GetAttribute(
                                      String(L"DefaultHidden"), g_emptyString))
                                         ->WideToLongSigned() != 0);
-  bool value = ((ECBase::ECString *)&node->GetAttribute(String(L"IsVFXMesh"),
-                                                        String(L"0")))
-                   ->WideToLongSigned() != 0;
+  bool value =
+      node->GetAttribute(String(L"IsVFXMesh"), String(L"0").AsDefault())
+          .WideToLongSigned() != 0;
   if (value > 0) {
     float color[4] = {0.0, 0.0, 0.0, 0.0};
-    ParseVector4Text(
-        node->GetAttribute(String(L"MaterialColor"), String("1 1 1 1")), color);
+    ParseVector4Text(node->GetAttribute(String(L"MaterialColor"),
+                                        String("1 1 1 1").AsDefault()),
+                     color);
     out->SetDword4Field(out->GetTemplateView().FindFieldById(0x18bf),
                         (unsigned *)color);
   }

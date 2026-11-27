@@ -87,6 +87,7 @@ NxActor *Physics::PhysicsActor::GetNxActor(unsigned int index) {
 // From
 // src/Physics/0x00820FE0_Physics_PhysicsScene_PhysicsEntityReport_GetObjectId.cpp
 // FUNCTION: 0x00820FE0
+template <>
 unsigned int Physics::PhysicsScene::PhysicsEntityReport<int>::GetObjectId(
     unsigned int h0, unsigned int h1, unsigned int h2, unsigned int h3,
     unsigned int h4, unsigned int h5, unsigned int h6, unsigned int h7,

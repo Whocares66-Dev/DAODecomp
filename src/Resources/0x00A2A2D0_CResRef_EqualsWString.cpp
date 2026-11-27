@@ -2,7 +2,7 @@
 // Candidate for 0x00A2A2D0 CResRef::EqualsWString. Check: python
 // tools/daocheck.py <this file>
 
-void operator delete(void *p);
+void operator delete(void *p) throw();
 struct StrBuf {
   int pad0;
   char data[16];

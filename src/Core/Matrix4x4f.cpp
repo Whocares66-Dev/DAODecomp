@@ -269,7 +269,7 @@ void Math::Matrix4x4f::Inverse(float *out, float *in) {
 
 // FUNCTION: 0x004D3360
 Math::Matrix4x4f &Math::Matrix4x4f::operator=(const float *src) {
-  memcpy(this, src, sizeof(Matrix4x4f));
+  memcpy((void *)this, src, sizeof(Matrix4x4f));
   return *this;
 }
 
@@ -455,7 +455,7 @@ void *Math::Matrix4x4f::GetIdentity(void) {
   static Matrix4x4f s_identity;
   static bool s_built;
   if (!s_built) {
-    memset(&s_identity, 0, 0x40);
+    memset((void *)&s_identity, 0, 0x40);
     s_identity.m00 = 1.0f;
     s_identity.m11 = 1.0f;
     s_identity.m22 = 1.0f;

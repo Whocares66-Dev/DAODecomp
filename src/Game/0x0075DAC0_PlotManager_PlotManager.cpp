@@ -5,7 +5,7 @@
 
 struct PlotEntry {
   int a0, a1, a2, a3, a4, a5;
-  PlotEntry() { memset(this, 0, sizeof(*this)); }
+  PlotEntry() { memset((void *)this, 0, sizeof(*this)); }
   PlotEntry(const PlotEntry &o)
       : a0(o.a0), a1(o.a1), a2(o.a2), a3(o.a3), a4(o.a4), a5(o.a5) {}
 };

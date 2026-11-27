@@ -320,7 +320,8 @@ void __cdecl FUN_00427480(void *value, FUN_00427090 *context) {
 // FUNCTION: 0x00427630
 int FeslAssert::FUN_00427630(const char *a, const char *b, int c) {
   int buffer[96];
-  sprintf((char *)buffer, "assert '%.128s' at %.128s:%ld failed\n", a, b, c);
+  sprintf((char *)buffer, "assert '%.128s' at %.128s:%ld failed\n", a, b,
+          (long)c);
   output((char *)buffer);
   if (logger()->enabled(6, 0, 0)) {
     logger()->log(c, "", b, a, a);

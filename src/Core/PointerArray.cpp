@@ -15,7 +15,7 @@ void Core::PointerArray::DeleteAll() {
 
 // From src/Core/0x005C8650_Core_PointerArray_Free.cpp
 // FUNCTION: 0x005C8650
-void Core::PointerArray::Free() {
+void Core::PointerArray::Free() throw() {
   ::operator delete(data);
   data = 0;
   count = 0;

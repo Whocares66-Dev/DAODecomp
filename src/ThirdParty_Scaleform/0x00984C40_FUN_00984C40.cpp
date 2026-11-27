@@ -1,5 +1,16 @@
+#include <new>
 template <class T> class __declspec(novtable) GFxLogBase;
 #include "GASFnCall.h" // verified class header (tools/adopt.py)
+
+// Storage stays with the caller if construction throws. VC8 otherwise emits
+// an unwind handler for the standard placement delete.
+namespace {
+enum InPlace { inPlace };
+}
+__forceinline void *operator new(size_t, void *storage, InPlace) throw() {
+  return storage;
+}
+
 struct Value {
   unsigned char type;
   int a, b, c;
@@ -59,8 +70,8 @@ void Object::FUN_00984C40(GFxHolder *holder, int arg, Value *value) {
         GASFnCall *call = (GASFnCall *)&storage;
         int index = (state->current - state->begin) + state->page * 32 - 32;
         property->setter.FUN_00980CD0(
-            &call->GASFnCall::GASFnCall((int)&result, arg, (int)holder, 1,
-                                        index),
+            ::new (call, inPlace)
+                GASFnCall((int)&result, arg, (int)holder, 1, index),
             0);
         call->GASFnCall::~GASFnCall();
         if (state->current->type >= 5)

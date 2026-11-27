@@ -159,7 +159,7 @@ int Asc2Bin(const char *text, int size, const int &table, int flags);
 
 // From src/ThirdParty_PhysX/0x0089D2A0_NXU_EnumToString.cpp
 // FUNCTION: 0x0089D2A0 NXU::EnumToString
-char *NXU::EnumToString(int value) {
+char *EnumToString(int value) {
   char *result = 0;
   switch (value) {
   case 0:
@@ -175,7 +175,7 @@ char *NXU::EnumToString(int value) {
 
 // From src/ThirdParty_PhysX/0x0089D2D0_NXU_StringToEnum.cpp
 // FUNCTION: 0x0089D2D0
-bool NXU::StringToEnum(char *name, int *value) {
+bool StringToEnum(char *name, int *value) {
   bool result = false;
   if (name) {
     if (_stricmp(name, "NX_SCT_RIGIDBODY") == 0) {
@@ -194,7 +194,7 @@ bool NXU::StringToEnum(char *name, int *value) {
 
 // From src/ThirdParty_PhysX/0x0089D6D0_NXU_StringToEnum.cpp
 // FUNCTION: 0x0089D6D0
-char *NXU::StringToEnum(int value) {
+char *StringToEnum(int value) {
   char *result = 0;
   switch (value) {
   case 1:
@@ -269,7 +269,7 @@ NXU::NxSoftBodyAttachDesc::NxSoftBodyAttachDesc() {
 
 // From src/ThirdParty_PhysX/0x008B59C0_NXU_releaseCollection.cpp
 // FUNCTION: 0x008B59C0 NXU::releaseCollection
-void __cdecl NXU::releaseCollection(NXU::NxuPhysicsCollection *collection) {
+void __cdecl releaseCollection(NXU::NxuPhysicsCollection *collection) {
   if (collection != 0) {
     collection->~NxuPhysicsCollection();
     ::operator delete(collection);
@@ -278,7 +278,7 @@ void __cdecl NXU::releaseCollection(NXU::NxuPhysicsCollection *collection) {
 
 // From src/ThirdParty_PhysX/0x008B6E70_NXU_isUpper.cpp
 // FUNCTION: 0x008B6E70
-bool __fastcall NXU::isUpper(char value) {
+bool __fastcall isUpper(char value) {
   bool result = false;
   unsigned char offset = (unsigned char)(value - 'A');
   if (offset <= 25)
@@ -303,7 +303,7 @@ void NXU::SchemaBlock::store(unsigned short value, const char *name,
 
 // From src/ThirdParty_PhysX/0x008BEB50_NXU_setInstance.cpp
 // FUNCTION: 0x008BEB50 NXU::setInstance
-void NXU::setInstance(void *key, void *value) {
+void setInstance(void *key, void *value) {
   if (findInstance(key) == 0) {
     void *globalString = getGlobalString(key);
     ++DAT_00C3E004;
@@ -334,8 +334,8 @@ const char *__stdcall NXU::SaveCollada::getName(const char *name, int suffix,
 
 // From src/ThirdParty_PhysX/0x008C1A40_NXU_nxu_fwrite.cpp
 // FUNCTION: 0x008C1A40 NXU::nxu_fwrite
-unsigned int NXU::nxu_fwrite(void *buffer, unsigned int size,
-                             unsigned int count, NXU_FILE *file) {
+unsigned int nxu_fwrite(void *buffer, unsigned int size, unsigned int count,
+                        NXU_FILE *file) {
   unsigned int result = 0;
   if (file != 0) {
     result = file->write(buffer, size, count);

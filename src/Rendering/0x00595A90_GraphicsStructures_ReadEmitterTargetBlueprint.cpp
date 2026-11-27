@@ -37,7 +37,6 @@ struct GenericRef {
 // The reader's explicit output parameter is the ABI's hidden return buffer.
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringResult)(
     unsigned, const ECBase::ECString &);
-typedef Gff4::TemplateView (Gff4::StructReader::*ReadTemplateResult)();
 class ObjectNode;
 namespace Multithreading {
 template <class T> struct SynchSafePointer {
@@ -123,9 +122,7 @@ GraphicsStructures::ReadEmitterTargetBlueprint(Gff4::StructReader *reader) {
     Gff4::StructReader sub;
     Gff4::GenericRef(list.a, list.b, dataOffset, entry->type)
         .GetStructReader(&sub);
-    unsigned label = (sub.*reinterpret_cast<ReadTemplateResult>(
-                               &Gff4::StructReader::GetTemplateView))()
-                         .GetLabel();
+    unsigned label = sub.GetTemplateView().GetLabel();
     switch (label) {
     case 0x72747461:
       goto checkChild;

@@ -200,7 +200,7 @@ struct Elem12A {
 
 // From src/Core/0x00500C20_ECBase_ECDynArray_Clear.cpp
 // FUNCTION: 0x00500C20
-void ECBase::ECDynArray<Online::WStringPair>::Clear(bool release) {
+template <> void ECBase::ECDynArray<Online::WStringPair>::Clear(bool release) {
   if (release) {
     erase(begin(), end());
     std::vector<Online::WStringPair>().swap(*this);
@@ -230,7 +230,7 @@ template ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count);
 
 // From src/Core/0x0054CB50_ECBase_ECDynArray_Clear.cpp
 // FUNCTION: 0x0054CB50
-void ECBase::ECDynArray<Elem12A>::Clear(bool freeMemory) {
+template <> void ECBase::ECDynArray<Elem12A>::Clear(bool freeMemory) {
   if (freeMemory) {
     erase(begin(), end());
     std::vector<Elem12A>().swap(*this);

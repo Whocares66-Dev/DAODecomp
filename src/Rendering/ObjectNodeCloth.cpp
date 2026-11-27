@@ -240,7 +240,8 @@ bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(
   if (vertexDeclaration == 0) {
     return false;
   }
-  memcpy(vertexDeclaration, vertexElements, count * sizeof(VertexElement));
+  memcpy((void *)vertexDeclaration, vertexElements,
+         count * sizeof(VertexElement));
   if (count - 1 > 0) {
     unsigned int nextElement = 1;
     for (unsigned int offset = 0; offset < count - 1; ++offset) {

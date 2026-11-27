@@ -13,9 +13,9 @@ public:
 
 __forceinline void LoadVector3(Math::Vector4f &v, const void *p) {
   if (!p)
-    memset(&v, 0, 12);
+    memset((void *)&v, 0, 12);
   else
-    memcpy(&v, p, 12);
+    memcpy((void *)&v, p, 12);
 }
 
 // From

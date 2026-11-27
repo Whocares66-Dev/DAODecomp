@@ -15,13 +15,8 @@ public:
 
 // FUNCTION: 0x00597220
 void GraphicsStructures::ReadXMLIndexData(void *xmlNode, void *flatRef) {
-  typedef ECBase::ECString (XML_Document_Node::*GetTextValue)();
-  GetTextValue getText =
-      reinterpret_cast<GetTextValue>(&XML_Document_Node::GetText);
   ECBase::ECString trimmed =
-      ((ECBase::ECString &)(static_cast<XML_Document_Node *>(xmlNode)
-                                ->*getText)())
-          .Trim(DAT_00af029c);
+      static_cast<XML_Document_Node *>(xmlNode)->GetText().Trim(DAT_00af029c);
   ParseIntListText(&trimmed, unk6C);
   flag9D = 1;
 }

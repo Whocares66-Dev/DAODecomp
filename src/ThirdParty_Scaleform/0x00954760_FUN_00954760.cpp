@@ -1,4 +1,15 @@
+#include <new>
 #include <windows.h>
+
+// Storage stays with the caller if construction throws. VC8 otherwise emits
+// an unwind handler for the standard placement delete.
+namespace {
+enum InPlace { inPlace };
+}
+__forceinline void *operator new(size_t, void *storage, InPlace) throw() {
+  return storage;
+}
+
 namespace GMemory {
 void *__stdcall Alloc(unsigned);
 void __stdcall Free(void *);
@@ -60,7 +71,7 @@ void LinkHolder::FUN_00954760(Object *object, const char *text, int arg) {
   if (link) {
     ((Object *)&p)->FUN_0090F2A0(text);
     flag = 1;
-    link = &link->FUN_0094F3D0_t::FUN_0094F3D0_t(&p, arg, true, 0);
+    link = ::new (link, inPlace) FUN_0094F3D0_t(&p, arg, true, 0);
   } else {
     link = 0;
   }

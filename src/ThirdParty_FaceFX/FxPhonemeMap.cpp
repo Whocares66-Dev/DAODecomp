@@ -8,6 +8,8 @@
 namespace OC3Ent {
 namespace Face {
 
+template <> inline FxArray<FxPhonemeMap::Record>::~FxArray();
+
 static __forceinline void SerializeRecord(FxArchive &arc,
                                           FxPhonemeMap::Record &entry) {
   unsigned int phoneme = entry.unk0;

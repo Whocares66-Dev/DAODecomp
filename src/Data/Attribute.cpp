@@ -1,5 +1,13 @@
 #include "SmartData/Attribute.h"
 
+namespace SmartData {
+template <> Attribute<bool>::~Attribute();
+template <> Attribute<unsigned int>::~Attribute();
+template <> Attribute<unsigned int>::Attribute(const Attribute &) throw();
+template <> Attribute<int> *Attribute<int>::Set(int);
+template <> Attribute<bool> *Attribute<bool>::Set(bool);
+} // namespace SmartData
+
 #include "AbilityGUIInfo.h"
 #include "AbilityInstance.h"
 #include "CCObject.h"
@@ -62,6 +70,7 @@ typedef SmartData::Attribute<int> IntAttribute;
 typedef ECBase::ECDynArray<IntAttribute> IntArray;
 typedef SmartData::Attribute<bool> BoolAttribute;
 typedef SmartData::Attribute<TlkString> TlkAttribute;
+template <> TlkAttribute *TlkAttribute::Set(const LocString &);
 typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>
     CreatureAttribute;
 typedef SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>

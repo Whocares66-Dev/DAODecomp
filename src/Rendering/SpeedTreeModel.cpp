@@ -652,23 +652,14 @@ GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, void *lib)
   field_0xD1C = 0;
   field_0xD20 = 0;
   field_0xD24 = 0;
-  int local[4];
-  ((Math::VectorUA4f *)branchDiffuseScale)
-      ->Math::VectorUA4f::VectorUA4f((const void *)&(
-          ((Math::VectorUA4f *)local)
-              ->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
-  ((Math::VectorUA4f *)frondDiffuseScale)
-      ->Math::VectorUA4f::VectorUA4f((const void *)&(
-          ((Math::VectorUA4f *)local)
-              ->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
-  ((Math::VectorUA4f *)leafMeshDiffuseScale)
-      ->Math::VectorUA4f::VectorUA4f((const void *)&(
-          ((Math::VectorUA4f *)local)
-              ->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
-  ((Math::VectorUA4f *)leafCardDiffuseScale)
-      ->Math::VectorUA4f::VectorUA4f((const void *)&(
-          ((Math::VectorUA4f *)local)
-              ->Math::VectorUA4f::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f)));
+  CopyVector(reinterpret_cast<Math::VectorUA4f *>(branchDiffuseScale),
+             Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+  CopyVector(reinterpret_cast<Math::VectorUA4f *>(frondDiffuseScale),
+             Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+  CopyVector(reinterpret_cast<Math::VectorUA4f *>(leafMeshDiffuseScale),
+             Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+  CopyVector(reinterpret_cast<Math::VectorUA4f *>(leafCardDiffuseScale),
+             Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
   leafLightingAdjust = 0.0f;
   s_instanceCount = s_instanceCount + 1;
   irradianceParams.resize(0xc);

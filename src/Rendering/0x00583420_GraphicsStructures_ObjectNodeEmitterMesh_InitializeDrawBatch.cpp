@@ -52,6 +52,7 @@ private:
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00583420
+template <>
 bool GraphicsStructures::ObjectNodeEmitterMesh<
     GraphicsStructures::MeshParticle>::InitializeDrawBatch() {
   queue.Reset();

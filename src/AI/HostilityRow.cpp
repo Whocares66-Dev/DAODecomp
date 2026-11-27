@@ -1,7 +1,7 @@
 #include "Gff4/BlockRef.h"
 #include "HostilityRow.h"
 
-void operator delete(void *p);
+void operator delete(void *p) throw();
 
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Template.h"

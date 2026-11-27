@@ -9,7 +9,7 @@ GTL::garray_base<GFxStyledText::ParagraphPtrWrapper,
   GASSERT(index <= Size_);
   resize(Size_ + 1);
   if (index < Size_ - 1)
-    memmove(Buffer + index + 1, Buffer + index,
+    memmove((void *)(Buffer + index + 1), Buffer + index,
             sizeof(*Buffer) * (Size_ - 1 - index));
   new (Buffer + index) GFxStyledText::ParagraphPtrWrapper(paragraph);
 }

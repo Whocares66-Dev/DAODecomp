@@ -1,6 +1,6 @@
 #include "Physics/PulleyJoint.h"
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 // From src/Physics/0x008320E0_Physics_PulleyJoint_scalardeletingdestructor.cpp
 // FUNCTION: 0x008320E0

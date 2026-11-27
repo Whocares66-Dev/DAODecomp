@@ -278,8 +278,8 @@ void ResetMatrices() {
   float zero = 0.0f;
   temp.m22 = zero;
   temp.row[3] = identity->row[3];
-  memcpy(&s_shaderBuffer, &temp, sizeof(temp));
-  memcpy(&DAT_00c1e790, &temp, sizeof(temp));
+  memcpy((void *)&s_shaderBuffer, &temp, sizeof(temp));
+  memcpy((void *)&DAT_00c1e790, &temp, sizeof(temp));
   if (g_shadowRangeOverrideSq > zero) {
     s_farReachSquared = g_shadowRangeOverrideSq;
     s_reachWhenOverridden = s_overrideReach;
@@ -293,7 +293,7 @@ void StopPartition() {
     s_flags = s_flags & 0xfffffff7;
     Partition *nearPartition = s_partitions + s_nearPartitionIndex;
     s_currentPartitionIndex = -1;
-    memcpy(&s_shaderBuffer, &nearPartition->textureMatrix,
+    memcpy((void *)&s_shaderBuffer, &nearPartition->textureMatrix,
            sizeof(s_shaderBuffer));
     memcpy(&DAT_00c1e7d0, &nearPartition->endPlane.normal.x,
            sizeof(DAT_00c1e7d0));
@@ -306,7 +306,7 @@ void StopPartition() {
     Math::Matrix4x4f *farMatrix =
         &s_partitions[s_farPartitionIndex].textureMatrix;
     DAT_00c1e7dc = distance;
-    memcpy(&DAT_00c1e790, farMatrix, sizeof(*farMatrix));
+    memcpy((void *)&DAT_00c1e790, farMatrix, sizeof(*farMatrix));
     DAT_00c1e7cc = s_partitions[0].sliceEnd - s_partitions[1].sliceEnd;
     g_shadowPartitionActive = false;
   }

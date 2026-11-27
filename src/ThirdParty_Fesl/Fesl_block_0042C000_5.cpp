@@ -198,7 +198,7 @@ void __stdcall FUN_0042C9B0(FeslObject *obj, const char *session, Owner *owner,
   obj->FUN_00424690("TXN", txn);
   obj->FUN_00424690("sessionId", session);
   obj->FUN_00424580("ownerType", owner->type);
-  sprintf(buf, "%I64d", owner->lo, owner->hi);
+  sprintf(buf, "%I64d", *(__int64 *)&owner->lo);
   obj->FUN_00424690("ownerId", buf);
   obj->FUN_00424580("achievements.[]", count);
   for (unsigned i = 0; i < count; ++i) {

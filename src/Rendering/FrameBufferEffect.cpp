@@ -25,10 +25,10 @@ template <>
 ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ECDynArray(unsigned int);
 
 template <>
-inline __declspec(noinline) __declspec(nothrow)
+inline __declspec(noinline)
 ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray() {}
 template <>
-inline __declspec(noinline) __declspec(nothrow)
+inline __declspec(noinline)
 ECBase::ECDynArray<Renderer::FrameBufferEffect *>::~ECDynArray() {}
 template <>
 void std::vector<Renderer::FrameBufferStage *>::push_back(

@@ -56,6 +56,7 @@ public:
 } // namespace ECBase
 
 // FUNCTION: 0x00A479A0
+template <>
 void ECBase::ECDynArray<ECBase::Elem12>::RemoveRange(unsigned int index,
                                                      unsigned int count) {
   if (first != 0) {

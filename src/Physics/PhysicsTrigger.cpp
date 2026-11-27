@@ -1,6 +1,6 @@
 #include "Physics/PhysicsTrigger.h"
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 // From src/Physics/0x00838DE0_Physics_PhysicsTrigger_PhysicsTrigger.cpp
 // FUNCTION: 0x00838DE0

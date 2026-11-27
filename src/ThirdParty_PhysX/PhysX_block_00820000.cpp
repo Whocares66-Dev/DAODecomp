@@ -29,7 +29,7 @@ struct NxBoxControllerDesc {
   void vfunction2();
 };
 
-void operator delete(void *);
+void operator delete(void *) throw();
 
 class NxUserRaycastReport {
 public:

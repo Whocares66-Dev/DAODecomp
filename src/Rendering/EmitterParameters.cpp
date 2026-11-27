@@ -29,6 +29,6 @@ GraphicsStructures::EmitterParameters::EmitterParameters() {
   vD0.x = 0.0f;
   vD0.y = 0.0f;
   vD0.z = 0.0f;
-  memset(this, 0, 0xe0);
+  memset((void *)this, 0, 0xe0);
   unk64 = -1.0f;
 }

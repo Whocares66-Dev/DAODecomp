@@ -80,7 +80,7 @@ struct FeslDateTime {
   FeslDateTime();
 };
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 namespace Physics {}
 

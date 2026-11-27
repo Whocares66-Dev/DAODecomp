@@ -402,7 +402,7 @@ void __stdcall FUN_0042C910(Message *msg, char *session, Data *owner, int a,
   msg->FUN_00424690("TXN", txn);
   msg->FUN_00424690("sessionId", session);
   msg->FUN_00424580("ownerType", owner->type);
-  sprintf((char *)&buffer, "%I64d", owner->lo, owner->hi);
+  sprintf((char *)&buffer, "%I64d", *(__int64 *)&owner->lo);
   msg->FUN_00424690("ownerId", (char *)&buffer);
   FUN_0042C2E0(msg, DAT_00ADFF52, a, b);
 }

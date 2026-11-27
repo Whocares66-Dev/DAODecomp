@@ -1,6 +1,6 @@
 #include "CSpeedTreeAllocator.h"
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 // From src/ThirdParty_SpeedTree/0x0052BE40_FUN_0052BE40.cpp
 // FUNCTION: 0x0052BE40

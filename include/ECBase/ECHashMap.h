@@ -42,8 +42,8 @@ public:
 
   __forceinline void Last(Cursor *cursor) {
     cursor->second = false;
-    if (!empty()) {
-      cursor->first = end();
+    if (!Base::empty()) {
+      cursor->first = Base::end();
       cursor->second = true;
     }
     Previous(cursor);
@@ -51,8 +51,8 @@ public:
 
   __forceinline Cursor First() {
     Cursor cursor;
-    if (!empty()) {
-      cursor.first = begin();
+    if (!Base::empty()) {
+      cursor.first = Base::begin();
       cursor.second = true;
     }
     return cursor;

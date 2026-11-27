@@ -61,9 +61,9 @@ inline void *operator new(unsigned int size, SmartData::UIntArray *c) throw() {
 // From src/Data/0x00403510_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x00403510
 template <>
-SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::Attribute(int const
-                                                                     &value)
+SmartData::Attribute<
+    int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::Attribute(int const &value) throw()
     : InternalStorage<int>(value) {}
 
 // From src/Data/0x00407350_SmartData_NamedMemberLookup_GetMemberName.cpp
@@ -86,9 +86,9 @@ void *SmartData::NamedMemberLookup<
 // From src/Data/0x004AF570_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x004AF570
 template <>
-SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::Attribute(const Attribute
-                                                                     &other)
+SmartData::Attribute<
+    int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::Attribute(const Attribute &other) throw()
     : InternalStorage<int>(other.value) {}
 
 // From src/Data/0x004AF5A0_SmartData_Attribute_Attribute.cpp
@@ -388,7 +388,7 @@ template <> void ExternalStringAttribute::SetFromText(void *text) {
 template <>
 SmartData::Attribute<
     MapObject *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::Attribute(MapObject *const &value)
+    SmartData::ObserverNotification>::Attribute(MapObject *const &value) throw()
     : InternalStorage<MapObject *>(value) {}
 
 // From src/Data/0x007017D0_SmartData_Attribute_Attribute.cpp
@@ -396,7 +396,7 @@ SmartData::Attribute<
 template <>
 SmartData::Attribute<
     MapObject *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::Attribute(const Attribute &other)
+    SmartData::ObserverNotification>::Attribute(const Attribute &other) throw()
     : InternalStorage<MapObject *>(other.value) {}
 
 // From src/Data/0x007267A0_SmartData_Attribute_CreateMemberIterator.cpp
@@ -454,7 +454,7 @@ SmartData::Attribute<
     FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
     SmartData::InternalStorage,
     SmartData::ObserverNotification>::Attribute(FilteredGroupedItemView *const
-                                                    &value)
+                                                    &value) throw()
     : InternalStorage<FilteredGroupedItemView *>(value) {}
 
 // From src/Data/0x00729B10_SmartData_Attribute_CreateMemberIterator.cpp
@@ -485,7 +485,8 @@ SmartData::Attribute<FilteredGroupedItemView *,
 template <>
 SmartData::Attribute<
     CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::Attribute(CCCreature *const &value)
+    SmartData::ObserverNotification>::Attribute(CCCreature *const
+                                                    &value) throw()
     : InternalStorage<CCCreature *>(value) {}
 
 // From src/Data/0x0073FC10_SmartData_Attribute_CreateMemberIterator.cpp
@@ -535,10 +536,10 @@ SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup,
 // From src/Data/0x0074D3B0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x0074D3B0
 template <>
-SmartData::Attribute<
-    ItemRepository *, SmartData::IndexedPointerMemberLookup,
-    SmartData::InternalStorage,
-    SmartData::ObserverNotification>::Attribute(ItemRepository *const &value)
+SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup,
+                     SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::
+    Attribute(ItemRepository *const &value) throw()
     : InternalStorage<ItemRepository *>(value) {}
 
 // From src/Data/0x0075A010_SmartData_Attribute_Attribute.cpp
@@ -546,7 +547,7 @@ SmartData::Attribute<
 template <>
 SmartData::Attribute<
     Ability *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::Attribute(Ability *const &value)
+    SmartData::ObserverNotification>::Attribute(Ability *const &value) throw()
     : InternalStorage<Ability *>(value) {}
 
 // From src/Data/0x007AEAD0_SmartData_Attribute_CreateMemberIterator.cpp
@@ -577,7 +578,7 @@ SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>,
 template <>
 SmartData::Attribute<
     unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::Attribute(const Attribute &other)
+    SmartData::ObserverNotification>::Attribute(const Attribute &other) throw()
     : InternalStorage<unsigned char>(other.value) {}
 
 // From src/Data/0x007B52A0_SmartData_Attribute_CreateMemberIterator.cpp
@@ -645,7 +646,8 @@ SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,
 template <>
 SmartData::Attribute<
     MapLocation *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::Attribute(MapLocation *const &value)
+    SmartData::ObserverNotification>::Attribute(MapLocation *const
+                                                    &value) throw()
     : InternalStorage<MapLocation *>(value) {}
 
 // From src/Data/0x007C6A60_SmartData_Attribute_CreateMemberIterator.cpp

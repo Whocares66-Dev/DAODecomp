@@ -15,9 +15,10 @@ static __forceinline float FloatById(StructReader &reader, unsigned id,
   void *field = reader.GetTemplateView(&view)->FindFieldById(id);
   return reader.ReadFloat(field, &value);
 }
-static __forceinline StructReader StructById(StructReader &reader,
+static __forceinline StructReader StructById(const StructReader &source,
                                              unsigned id) {
   TemplateView view;
+  StructReader &reader = const_cast<StructReader &>(source);
   return reader.GetStructField(
       (Field *)reader.GetTemplateView(&view)->FindFieldById(id));
 }

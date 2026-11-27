@@ -62,6 +62,7 @@ public:
 };
 // Parses a text style property and applies its value.
 // FUNCTION: 0x009AAC10
+template <>
 void TextStyleParserHandler<wchar_t>::FUN_009AAC10(Input *input, Args *args,
                                                    Items *items) {
   StringHolder name;

@@ -51,8 +51,6 @@ static __forceinline ListScratch ReadList(Gff4::StructReader &reader,
   return ListScratch();
 }
 
-typedef Gff4::TemplateView (Gff4::StructReader::*TemplateViewByValue)();
-
 static __forceinline void SetDependencyEntry(DependencyEntry *__restrict dst,
                                              const char *data,
                                              unsigned int offset) {
@@ -78,9 +76,7 @@ bool GraphicsStructures::DependencyList::Load(const void *name) {
     Gff4::StructReader root;
     img.GetRootStructReader(&root);
     Gff4::Field *f =
-        (Gff4::Field *)(root.*reinterpret_cast<TemplateViewByValue>(
-                                  &Gff4::StructReader::GetTemplateView))()
-            .FindFieldById(0x61a8);
+        (Gff4::Field *)root.GetTemplateView().FindFieldById(0x61a8);
     ListScratch list = ReadList(root, f);
     unsigned int count = list.first ? *(unsigned int *)list.first : 0;
     _ReadWriteBarrier();
@@ -90,15 +86,11 @@ bool GraphicsStructures::DependencyList::Load(const void *name) {
         Gff4::StructReader elemStorage = list.GetStructElement(i);
         Gff4::StructReader &elem = (Gff4::StructReader &)elemStorage;
         Gff4::Field *f2 =
-            (Gff4::Field *)(elem.*reinterpret_cast<TemplateViewByValue>(
-                                      &Gff4::StructReader::GetTemplateView))()
-                .FindFieldById(0x61a9);
+            (Gff4::Field *)elem.GetTemplateView().FindFieldById(0x61a9);
         const wchar_t *key =
             (const wchar_t *)elem.ReadStringPtr(f2, &defaultKey);
         Gff4::Field *f3 =
-            (Gff4::Field *)(elem.*reinterpret_cast<TemplateViewByValue>(
-                                      &Gff4::StructReader::GetTemplateView))()
-                .FindFieldById(0x61aa);
+            (Gff4::Field *)elem.GetTemplateView().FindFieldById(0x61aa);
         struct Pair {
           const char *data;
           unsigned int offset;

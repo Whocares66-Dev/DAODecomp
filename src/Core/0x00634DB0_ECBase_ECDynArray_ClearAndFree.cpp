@@ -20,6 +20,7 @@ public:
 } // namespace ECBase
 
 // FUNCTION: 0x00634DB0
+template <>
 void ECBase::ECDynArray<unsigned int>::ClearAndFree(
     int unused, ECDynArray<unsigned int> *self) {
   self->operator=(&std::vector<void *>(0));

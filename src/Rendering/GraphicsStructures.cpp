@@ -575,12 +575,13 @@ BuildTriangleMeshBlueprint(const Vector3f *lineVerts,
   }
 
   for (int i = 0; i < triVertCount; ++i) {
-    memcpy(&verts[i].pos, &triVerts[i].x, sizeof(Vector3));
+    memcpy((void *)(&verts[i].pos), &triVerts[i].x, sizeof(Vector3));
     verts[i].color = PackColorARGB(triColor);
   }
 
   for (unsigned int i = 0; i < lineVertCount; ++i) {
-    memcpy(&verts[triVertCount + i].pos, &lineVerts[i].x, sizeof(Vector3));
+    memcpy((void *)(&verts[triVertCount + i].pos), &lineVerts[i].x,
+           sizeof(Vector3));
     verts[triVertCount + i].color = PackColorARGB(lineColor);
   }
 

@@ -2,7 +2,7 @@
 
 #include "Stub.h"
 
-void operator delete(void *p);
+void operator delete(void *p) throw();
 
 // From src/Scripting/0x00A2CE80_CVirtualMachineScript_CVirtualMachineScript.cpp
 // FUNCTION: 0x00A2CE80

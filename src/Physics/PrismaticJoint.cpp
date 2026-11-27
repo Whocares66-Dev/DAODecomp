@@ -1,6 +1,6 @@
 #include "Physics/PrismaticJoint.h"
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 // From
 // src/Physics/0x008320B0_Physics_PrismaticJoint_scalardeletingdestructor.cpp

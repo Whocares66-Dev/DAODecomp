@@ -3,7 +3,7 @@
 // The event array inlines its destructor down to the stock vector's out-of-line
 // _Tidy.
 template <> void std::vector<void *>::_Tidy() throw();
-template <> __forceinline std::vector<void *>::~vector() throw() { _Tidy(); }
+template <> __forceinline std::vector<void *>::~vector() { _Tidy(); }
 template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray() {}
 
 #include "VfxManager.h"

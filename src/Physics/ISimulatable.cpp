@@ -1,6 +1,6 @@
 #include "Physics/ISimulatable.h"
 
-void operator delete(void *);
+void operator delete(void *) throw();
 
 // From src/Physics/0x0052D120_Physics_ISimulatable_ISimulatable.cpp
 // FUNCTION: 0x0052D120 Physics::ISimulatable::~ISimulatable

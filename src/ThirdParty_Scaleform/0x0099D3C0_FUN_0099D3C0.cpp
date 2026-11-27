@@ -1,4 +1,15 @@
+#include <new>
 #include "GASFnCall.h" // verified class header (tools/adopt.py)
+
+// Storage stays with the caller if construction throws. VC8 otherwise emits
+// an unwind handler for the standard placement delete.
+namespace {
+enum InPlace { inPlace };
+}
+__forceinline void *operator new(size_t, void *storage, InPlace) throw() {
+  return storage;
+}
+
 struct Value {
   unsigned char type, pad1, pad2, pad3;
   int data[3];
@@ -152,8 +163,8 @@ bool __fastcall FUN_0099D3C0(Receiver *self, void *, Frame *frame, Key *key,
     GASFnCall *call = (GASFnCall *)callbuf;
     int index2 = (int)(s->top - s->first) + s->pages * 32 - 32;
     ((Wrapper *)item)
-        ->FUN_00980CD0(&call->GASFnCall::GASFnCall((int)&returned, (int)log2,
-                                                   (int)frame, 4, index2),
+        ->FUN_00980CD0(::new (call, inPlace) GASFnCall(
+                           (int)&returned, (int)log2, (int)frame, 4, index2),
                        0);
     // Preserve the inlined destructor's vftable reset and state cleanup.
     *(void *const **)call = DAT_00b4a824;

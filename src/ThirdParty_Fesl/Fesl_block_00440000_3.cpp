@@ -244,7 +244,7 @@ struct Node {
 
 // Searches the linked items for a matching nonzero key.
 
-void __cdecl operator delete(void *);
+void __cdecl operator delete(void *) throw();
 
 namespace Physics {}
 
