@@ -354,18 +354,7 @@ namespace GUI { class GUIPaperdoll; }
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 class Journal;
 class OnlineFeatures;
-class PRCGUIShared {
-public:
-    bool HandleMessage(const ::BuyDownloadMessage& message);
-    bool HandleMessage(const ::DisplayInformationDialogMessage& message);
-    bool HandleMessage(const ::InstallContentMessage& message);
-    bool HandleMessage(const ::OpenTechnicalHelpMessage& message);
-    bool HandleMessage(const ::RefreshBalanceAndEntitlementsMessage& message);
-    bool HandleMessage(const ::RetryDownloadOrInstallMessage& message);
-    bool HandleMessage(const ::SetAddInSeenMessage& message);
-    bool HandleMessage(const ::SetOfferSeenMessage& message);
-    bool HandleMessage(const ::UpdateGameMessage& message);
-};
+class PRCGUIShared;
 class PartyTactics;
 class Store;
 class TutorialControl;

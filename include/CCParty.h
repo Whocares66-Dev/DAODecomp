@@ -95,6 +95,7 @@ public:
     void ForScript_StoreFollowerInventory(CCCreature* follower, CCPlaceable* target);  // 0x00638EB0
     void ForScript_StorePartyInventory(CCPlaceable* target);  // 0x00638D10
     void ForceReplan();  // 0x0062EB90
+    void MoveGroupTo(float* point, bool run);  // 0x006389F0
     void ForgetStoredItem(unsigned int itemId);  // 0x00636250
     void GatherMemberRooms(std::vector<unsigned int>* out, bool flag);  // 0x00635FD0
     int GetActiveCount();  // 0x0062F9D0

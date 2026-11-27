@@ -65,6 +65,18 @@ bool AddInItem::CheckGameVersion()
     return unk1a8;
 }
 
+// FUNCTION: 0x00498D90
+bool AddInItem::IsComplete()
+{
+    _ReadWriteBarrier();
+    if (w38.size() != 0) {
+        if (unk134 != -1 && unk138 != -1 && unk13C != -1 && unk144 != -1) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // FUNCTION: 0x0049CDA0
 void* AddInItem::operator=(void* other)
 {
@@ -186,7 +198,7 @@ bool AddInItem::ParseOfferFields(void* element) {
 }
 
 // FUNCTION: 0x004A1080
-void AddInItem::ParseXml(TiXmlElement* element)
+bool AddInItem::ParseXml(TiXmlElement* element)
 {
     if (element) {
         w38 = ECBase::ECString(element->Attribute("UID")).Trim(s_trimChars);
@@ -195,7 +207,7 @@ void AddInItem::ParseXml(TiXmlElement* element)
         if (w54.size() == 0) {
             w54 = ECBase::ECString(element->Attribute("ExtendedModuleName")).Trim(s_trimChars);
             if (w54.size() == 0) {
-                w54 = ECBase::ECString("single player");
+                w54 = "single player";
             }
         }
 
@@ -203,27 +215,16 @@ void AddInItem::ParseXml(TiXmlElement* element)
         if (pr.size() != 0) {
             unk13C = pr.WideToLongSigned();
         }
-        pr = ECBase::ECString(element->Attribute("Presentation"));
+        pr = element->Attribute("Presentation");
         if (pr.size() != 0) {
             unk134 = pr.WideToLongSigned();
         }
-        pr = ECBase::ECString(element->Attribute("BioWare"));
+        pr = element->Attribute("BioWare");
         if (pr.size() != 0) {
             unk141 = pr.WideToLongSigned() != 0;
         }
     }
     ParseOfferFields(element);
-    IsComplete();
-}
-
-// FUNCTION: 0x00498D90
-bool AddInItem::IsComplete()
-{
-    _ReadWriteBarrier();
-    if (w38.size() != 0) {
-        if (unk134 != -1 && unk138 != -1 && unk13C != -1 && unk144 != -1) {
-            return true;
-        }
-    }
-    return false;
+    bool complete = IsComplete();
+    return complete;
 }

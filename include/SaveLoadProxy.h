@@ -69,6 +69,7 @@ public:
     void ChooseHeroAndRefreshSaves();          // 0x006D15D0
     void ClearHeroList();                      // 0x006CE9D0
     void AddHero(const ECBase::ECString& name, __int64 time, Gff4::StructReader reader, int slot, int kind);  // 0x006CEA00
+    void GatherCharacterFolders(ECBase::ECDynArray<SaveEntry>& folders);  // 0x006CEFF0
     void RefreshHeroes(bool fromImport);       // 0x006CFB60
     void ClearSaves();                         // 0x006CF4E0
     void RefreshSaves();                       // 0x006D1160

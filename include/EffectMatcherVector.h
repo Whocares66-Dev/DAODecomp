@@ -11,6 +11,8 @@ class EffectMatcher { public:
  static bool __stdcall InvalidWordIs(CGameEffect*, int);  // 0x006953E0
  static bool __stdcall IsSync(CGameEffect*, int);  // 0x0079F2C0
  static bool __stdcall EngineFlagIs(CGameEffect*, int);  // 0x0079F2E0
+ static bool __stdcall IgnoreDeathIs(CGameEffect*, int);  // 0x00651830
+ static int __stdcall AbilityIsInjury(void*, int);  // 0x00651850
  static int TypeIs(void*, int);
  static void AbilityIs();
  static bool __stdcall VfxIs(CGameEffect*, int);  // 0x00742D10
@@ -28,4 +30,5 @@ class EffectMatcherVector : public std::vector<void*> { public:
  EffectMatcherVector(EffectMatcher::Predicate, int, bool);
  void PushBack(EffectMatcherDesc*);
  void PushBack(EffectMatcher*); void PushBack(const EffectMatcher&); void PushBack(EffectMatchRule*);
+ void PushBackMatcher(void* testFunction, int value, bool flag);  // 0x00672E70
 };

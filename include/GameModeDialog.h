@@ -64,6 +64,7 @@ public:
     void RegisterHandler_SkipDialogMessage();  // 0x0068F1F0
     void ResetConversationState();  // 0x0068F420
     void SetNPCLine(const ECBase::ECString& text, int hasVO);  // 0x0068CED0
+    void ShowLine(unsigned int speakerId, int lineId);  // 0x0068E250
     void ShowResponses(std::vector<unsigned int>* replies, unsigned int continueWaits);  // 0x00690B70
     void PlaceDialogueCamera();  // 0x0068D4B0
     bool TakeReply(int index);  // 0x0068D8F0

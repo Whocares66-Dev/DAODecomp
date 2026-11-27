@@ -47,6 +47,16 @@ public:
     void RegisterHandler_SetAddInSeenMessage();  // 0x004B4420
     void RegisterHandler_BuyDownloadMessage();  // 0x004B46A0
 
+    bool HandleMessage(const ::BuyDownloadMessage& message);
+    bool HandleMessage(const ::DisplayInformationDialogMessage& message);
+    bool HandleMessage(const ::InstallContentMessage& message);
+    bool HandleMessage(const ::OpenTechnicalHelpMessage& message);
+    bool HandleMessage(const ::RefreshBalanceAndEntitlementsMessage& message);
+    bool HandleMessage(const ::RetryDownloadOrInstallMessage& message);
+    bool HandleMessage(const ::SetAddInSeenMessage& message);
+    bool HandleMessage(const ::SetOfferSeenMessage& message);
+    bool HandleMessage(const ::UpdateGameMessage& message);
+
     unsigned char flag58;
 };
 

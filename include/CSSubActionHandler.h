@@ -109,6 +109,7 @@ public:
 
     static float s_flyMaxDistance;
     static float s_blockerProbeStepMax;
+    static int s_standingLimitMs;
 
     SubActionPool pool;                          // +0x04: constructed with count 8; the next member is at +0x48
     ActionHandler* handlers;                     // +0x48: operator new(0xD8) = 54 handler pointers, by sub-action type

@@ -22,6 +22,7 @@ namespace GUI { class __single_inheritance ScaleformManager; }
 #include "GameModePartyPicker.h"
 #include "GameModePregame.h"
 #include "CCParty.h"
+#include "PRCGUIShared.h"
 #include "Eclipse/GroupedInputMappings.h"
 #include "GUI/GUIBookback.h"
 #include "GUI/GUICharGen.h"
