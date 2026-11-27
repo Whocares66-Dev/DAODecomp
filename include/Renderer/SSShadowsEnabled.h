@@ -5,7 +5,7 @@
 namespace Renderer {
 class SSShadowsEnabled : public ISubmissionSwitch {
 public:
-    virtual ~SSShadowsEnabled();
+    virtual ~SSShadowsEnabled() {}
     virtual bool IsEnabled();
     virtual void vf08();
     int unk04;

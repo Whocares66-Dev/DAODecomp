@@ -10,7 +10,7 @@ public:
     virtual void* Clone();
     virtual void InitType();
     virtual void vf0C();
-    virtual ~ToggleFullScreenGUIMessage();
+    virtual ~ToggleFullScreenGUIMessage() {}
     virtual void Read(void* stream);
     virtual void* GetName();
     virtual void vf1C();

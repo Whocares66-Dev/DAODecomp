@@ -6,7 +6,7 @@ class CapsuleShapePrototype : public ShapePrototype {
 public:
     CapsuleShapePrototype();
     CapsuleShapePrototype(float radius, float height);
-    virtual ~CapsuleShapePrototype();
+    virtual ~CapsuleShapePrototype() {}
     virtual void GetMemoryFootprint(int*, int*);
     virtual CapsuleShapePrototype* Clone();
     static float s_capsuleAxisRotation;

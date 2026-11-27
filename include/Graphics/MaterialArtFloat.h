@@ -8,7 +8,7 @@ namespace Graphics {
 class MaterialArtFloat : public MaterialArtParameter {
 public:
     MaterialArtFloat();
-    virtual ~MaterialArtFloat();
+    virtual ~MaterialArtFloat() {}
     virtual void GetMemoryFootprint(int* own, int* children);
     virtual int GetType();
     virtual void SetDefault(void* text);

@@ -34,7 +34,7 @@ struct UserPointer {
 namespace Renderer {
 class IPartitionUmbraCommander : public Umbra::Commander {
 public:
-    virtual ~IPartitionUmbraCommander();  // slot 0, 0x00451CD0
+    virtual ~IPartitionUmbraCommander() {}  // slot 0, 0x00451CD0
     virtual void command(unsigned int command);  // new slot 1, matched, 0x004552A0
     __forceinline IPartitionUmbraCommander() : Umbra::Commander() {
         partition8 = 0;

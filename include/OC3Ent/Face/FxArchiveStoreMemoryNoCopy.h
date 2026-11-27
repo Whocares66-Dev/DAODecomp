@@ -14,7 +14,7 @@ public:
  virtual void vf18();
  virtual void vf1C();
  virtual void vf20();
- virtual ~FxArchiveStore();
+ virtual ~FxArchiveStore() {}
  virtual void FUN_00A1C480();
  virtual unsigned GetKind();
 };
@@ -24,7 +24,7 @@ public:
  virtual unsigned char vfunction2();
  virtual bool vfunction5(void*, unsigned int);
  virtual bool vf14(const void*, unsigned int);  // 0x00A1C470
- virtual ~FxArchiveStoreMemoryNoCopy();
+ virtual ~FxArchiveStoreMemoryNoCopy() {}
  virtual void FUN_00A1C480();
  static FxArchiveStoreMemoryNoCopy* FUN_00A1C490(unsigned size, unsigned* data);
  FxArchiveStoreMemoryNoCopy(unsigned n, unsigned* p) : data(p), endPtr(p), capacity(0), flags(0) {

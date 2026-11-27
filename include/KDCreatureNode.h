@@ -9,7 +9,7 @@ public:
     static void LinkSorted(void* nodes, unsigned int count, int axis);
     void SetCreature(void* creature, int unused);
     void GetEntry(unsigned int* out);
-    KDCreatureNode();
+    KDCreatureNode() throw();
     union { void* creature; unsigned int unk4; };
     union { unsigned int flags; unsigned int unk8; };
     union { KDCreatureNode* nextByX; KDCreatureNode* next; };   // +0xC

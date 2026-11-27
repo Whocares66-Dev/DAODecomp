@@ -34,7 +34,7 @@ struct GASKeyAsObject : public GASObject
         KeyListener();
         __forceinline KeyListener(GASKeyAsObject* p) throw() : data((ListenerData*)p) {}
         __forceinline void* operator new(size_t n) throw() { void* p=GMemory::Alloc(n); if (p) { ((int*)p)[1]=0x56471e89; ((unsigned*)p)[2]=0x9fe1234a; } return p; }
-        virtual ~KeyListener();
+        virtual ~KeyListener() {}
         virtual void OnKeyDown(GASStringContext* sc, int code, UByte ascii, UInt32 wcharCode);  // slot 1, 0x00938FB0
         virtual void OnKeyUp(GASStringContext* sc, int code, UByte ascii, UInt32 wcharCode);  // slot 2, 0x00938FE0
         virtual void Update(int code, UByte ascii, UInt32 wcharCode);  // slot 3, 0x009341E0 (vftable 0x00B4AA38, 4 slots)

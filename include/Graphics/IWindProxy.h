@@ -5,7 +5,7 @@ namespace Graphics {
 // GraphicsStructures::SpeedTreeWorld::WindProxy (vftable 0x00AF7084).
 class IWindProxy {
 public:
-    virtual ~IWindProxy();
+    virtual ~IWindProxy() {}
     virtual void SetPosition(void* position) = 0;
     virtual void vf08() = 0;
 };

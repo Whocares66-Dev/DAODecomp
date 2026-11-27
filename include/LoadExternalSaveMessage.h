@@ -10,7 +10,7 @@ public:
     struct GetType { static unsigned int s_guard; };
     virtual void * Clone();
     virtual void InitType();
-    virtual ~LoadExternalSaveMessage();
+    virtual ~LoadExternalSaveMessage() {}
     virtual void Read(void* stream);
     virtual void * GetName();
     virtual void vf1C();

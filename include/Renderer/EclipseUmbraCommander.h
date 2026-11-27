@@ -14,7 +14,7 @@ extern bool g_umbraSkippedForMultiGpu;
 class EclipseUmbraCommander : public Umbra::Commander {
 public:
     EclipseUmbraCommander(void* owner);    // 0x0045C6C0
-    virtual ~EclipseUmbraCommander();      // 0x0045C780
+    virtual ~EclipseUmbraCommander() {}      // 0x0045C780
     virtual void command(unsigned int);    // 0x0045C8E0
     void FlushQueries();                   // 0x0045C7C0
 

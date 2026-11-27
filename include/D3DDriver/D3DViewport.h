@@ -12,7 +12,7 @@ union ViewportDepth { float f; int i; __forceinline void operator=(float v) { f 
 namespace D3DDriver {
 class D3DViewport : public Graphics::IViewport {
 public:
-    virtual ~D3DViewport();  // slot 0, 0x0086FEB0
+    virtual ~D3DViewport() {}  // slot 0, 0x0086FEB0
     virtual void Set(int x, int y, int width, int height, float minZ, float maxZ);  // new slot 1, matched, 0x0086FE50
     virtual void Apply();  // new slot 2, matched, 0x0086FE10
     virtual void vf0C();  /* new slot 3, not yet matched */

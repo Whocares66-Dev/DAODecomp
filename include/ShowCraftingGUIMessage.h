@@ -8,7 +8,7 @@ public:
     virtual void* Clone();
     virtual void InitType();
     virtual void vf0C();
-    virtual ~ShowCraftingGUIMessage();
+    virtual ~ShowCraftingGUIMessage() {}
     virtual void Read(void* stream);
     virtual void* GetName();
     virtual void vf1C();

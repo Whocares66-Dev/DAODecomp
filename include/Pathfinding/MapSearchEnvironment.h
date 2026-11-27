@@ -7,7 +7,7 @@ namespace Pathfinding {
 class MapSearchEnvironment : public SearchEnvironment {
 public:
     MapSearchEnvironment(Grid* grid, Pathfinder* pathfinder);
-    virtual ~MapSearchEnvironment();
+    virtual ~MapSearchEnvironment() {}
     virtual void GetSuccessors(unsigned int node, void* outNodes);
     virtual float Cost(unsigned int from, unsigned int to, unsigned int goal);
     virtual bool IsDoorCell(unsigned int node);

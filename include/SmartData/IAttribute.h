@@ -41,11 +41,11 @@ public:
 #else
     virtual bool SetFromAttribute(void* other) = 0;
 #endif
-    virtual int GetMemberCount();
-    virtual void* CreateMemberIterator();
-    virtual void vf48();
-    virtual void* GetOwner();
-    virtual void RefreshData();
+    virtual int GetMemberCount() { return 0; }
+    virtual void* CreateMemberIterator() { return 0; }
+    virtual void vf48() {}
+    virtual void* GetOwner() { return 0; }
+    virtual void RefreshData() {}
 
 
 };

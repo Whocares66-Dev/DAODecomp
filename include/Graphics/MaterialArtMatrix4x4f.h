@@ -7,7 +7,7 @@ namespace Graphics {
 class MaterialArtMatrix4x4f : public MaterialArtParameter {
 public:
     MaterialArtMatrix4x4f();
-    virtual ~MaterialArtMatrix4x4f();
+    virtual ~MaterialArtMatrix4x4f() {}
     virtual void GetMemoryFootprint(int* own, int* children);
     virtual int GetType();
     virtual void SetDefault(void* text);

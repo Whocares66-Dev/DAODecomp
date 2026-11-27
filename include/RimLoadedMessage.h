@@ -12,7 +12,7 @@ public:
     virtual void* GetType();
     virtual void* Clone();
     virtual void InitType();
-    virtual ~RimLoadedMessage();
+    virtual ~RimLoadedMessage() {}
     virtual void Read(void* stream);
     virtual void* GetName();
     virtual void vf1C();

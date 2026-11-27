@@ -61,7 +61,7 @@ public:
 };
 class GJPEGSystem_jpeglib : public GJPEGSystem {
 public:
-    virtual ~GJPEGSystem_jpeglib();
+    virtual ~GJPEGSystem_jpeglib() {}
     virtual GJPEGInputImpl_jpeglib* FUN_0090AD00(GFile*);
     virtual GJPEGInputImpl_jpeglib* FUN_0090AD40(GFile*);
     virtual GJPEGInputImpl_jpeglib* vfunction3(int a, int b);

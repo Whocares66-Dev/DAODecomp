@@ -11,7 +11,7 @@ public:
     virtual void* GetType();
     virtual void* Clone();
     virtual void InitType();
-    virtual ~GoToCodexMessage();
+    virtual ~GoToCodexMessage() {}
     virtual void Read(void* ar);
     virtual void* GetName();
     static void* Create();

@@ -14,7 +14,7 @@ public:
     virtual void* GetType();
     virtual void* Clone();
     virtual void InitType();
-    virtual ~RimUnloadedMessage();
+    virtual ~RimUnloadedMessage() {}
     virtual void Read(void*);
     struct GetType { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;

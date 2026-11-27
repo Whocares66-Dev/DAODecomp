@@ -9,7 +9,7 @@ public:
     virtual void* Clone();
     virtual void InitType();
     virtual void vf0C();
-    virtual ~SetActiveQuestMessage();
+    virtual ~SetActiveQuestMessage() {}
     virtual void Read(void*);
     virtual void* GetName();
     virtual void vf1C();

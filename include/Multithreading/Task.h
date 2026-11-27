@@ -9,7 +9,7 @@ public:
     virtual int RunInline();
     virtual int Execute(float dt) = 0;
     virtual Task* RemoveFromQueue(void* owner);
-    virtual int GetStageCount();
+    virtual int GetStageCount() { return 1; }
 
     int unk4;
     Task* unk8;

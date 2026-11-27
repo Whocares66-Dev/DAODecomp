@@ -10,7 +10,7 @@ namespace EC {
 class WorldTimer : public EC::ITimer {
 public:
     WorldTimer();
-    virtual ~WorldTimer();
+    virtual ~WorldTimer() {}
     virtual double Update();
     virtual float SinceUpdate();
     virtual void SetFrozen(bool value);

@@ -18,7 +18,7 @@ class GFILEFile : public GFile
 
     public:
     GFILEFile(const char* path, int flags, int mode);
-    virtual ~GFILEFile();
+    virtual ~GFILEFile() {}
 
     virtual const char* GetFilePath();                 // 1: returns Name (0x41F050)
     virtual bool IsValid();                            // 2: 0x41C5D0

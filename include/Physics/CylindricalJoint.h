@@ -10,7 +10,7 @@ namespace Physics {
 class CylindricalJoint : public Physics::Joint {
 public:
     CylindricalJoint(void* owner) : Joint(owner) {}
-    virtual ~CylindricalJoint();  // slot 0, 0x00831F90 (scalar deleting)
+    virtual ~CylindricalJoint() {}  // slot 0, 0x00831F90 (scalar deleting)
 };
 }
 typedef char Physics__CylindricalJoint_size[sizeof(Physics::CylindricalJoint) == 8 ? 1 : -1];

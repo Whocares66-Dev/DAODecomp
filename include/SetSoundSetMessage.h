@@ -14,7 +14,7 @@ public:
     virtual void* GetType();
     virtual void* Clone();
     virtual void InitType();
-    virtual ~SetSoundSetMessage();
+    virtual ~SetSoundSetMessage() {}
     virtual void Read(void* stream);
     static Messages::ClassInfo s_classInfo;
     static void* Create();

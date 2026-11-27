@@ -11,7 +11,7 @@
 namespace GUI {
 class TournamentScoreboardEntry : public SmartData::SmartObject {
 public:
-    virtual ~TournamentScoreboardEntry();  // override slot 4, 0x0072C560
+    virtual ~TournamentScoreboardEntry() {}  // override slot 4, 0x0072C560
     // virtual ~TournamentScoreboardEntry();  // override slot 2 of the table at +8, 0x0072C4D0 (not declared: secondary table)
     // virtual ~TournamentScoreboardEntry();  // override slot 1 of the table at +28, 0x0072C4B0 (not declared: secondary table)
     // virtual ~TournamentScoreboardEntry();  // override slot 0 of the table at +32, 0x0072C4C0 (not declared: secondary table)

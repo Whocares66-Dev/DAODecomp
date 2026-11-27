@@ -17,7 +17,7 @@ public:
     virtual void Serialize(FxArchive& arc);  // 0x00A180B0
     virtual FxClass* vf00();  // 0x00A18490
     virtual void vf04();  // 0x00A184B0
-    virtual ~FxEmotionsWeightNode();  // deleting 0x00A180D0
+    virtual ~FxEmotionsWeightNode() {}  // deleting 0x00A180D0
 };
 }
 }

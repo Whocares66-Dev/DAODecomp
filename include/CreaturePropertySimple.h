@@ -10,7 +10,7 @@ public:
     CreaturePropertySimple(void*, void*);
     CreaturePropertySimple(void*, int);
     virtual void vf00();
-    virtual ~CreaturePropertySimple();
+    virtual ~CreaturePropertySimple() {}
     virtual void* Clone(void*);
     virtual float GetTotal();
     virtual void SetBase(float);

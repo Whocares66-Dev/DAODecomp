@@ -12,7 +12,7 @@ namespace GraphicsStructures {
 class SpawnVolumeMesh : public SpawnVolume {
 public:
     SpawnVolumeMesh();
-    virtual ~SpawnVolumeMesh();
+    virtual ~SpawnVolumeMesh() {}
     virtual void vf04();
     virtual void Sample(Vector3* outPosition, Vector3* outNormal, bool within, bool invertNormals, bool normalsAsDirection);
     TriangleIndices16* GetTriangle(unsigned int index);

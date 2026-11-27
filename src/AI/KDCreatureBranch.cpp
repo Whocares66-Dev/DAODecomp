@@ -24,7 +24,7 @@ void KDCreatureBranch::GetSplit(int* outAxis, float* outSplit) const {
 
 // From src/AI/0x0067E3B0_KDCreatureBranch_KDCreatureBranch.cpp
 // FUNCTION: 0x0067E3B0
-KDCreatureBranch::KDCreatureBranch() {
+KDCreatureBranch::KDCreatureBranch() throw() {
     split = 0.0f;
     left = 0;
     right = 0;

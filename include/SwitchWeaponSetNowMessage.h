@@ -9,7 +9,7 @@ public:
     virtual void* Clone();
     virtual void InitType();
     virtual void vf0C();
-    virtual ~SwitchWeaponSetNowMessage();
+    virtual ~SwitchWeaponSetNowMessage() {}
     virtual void Read(void* stream);
     virtual void* GetName();
     virtual void vf1C();

@@ -153,7 +153,7 @@ class IPhysicsControllerShape { public:
 namespace Physics {
 class PhysicsControllerCapsule : public Physics::IPhysicsControllerCapsule {
 public:
-    virtual ~PhysicsControllerCapsule();  // slot 0, 0x008386E0
+    virtual ~PhysicsControllerCapsule() {}  // slot 0, 0x008386E0
     virtual void GetMemoryFootprint(int* size, int* extra);  // override slot 1, matched, 0x00837CC0
     virtual void vf08();  /* new slot 2, not yet matched */
     virtual void QueueRelease();  // new slot 3, matched, 0x00837CE0

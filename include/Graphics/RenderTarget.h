@@ -5,7 +5,7 @@
 namespace Graphics {
 class IViewport;
 
-class __declspec(dllexport) RenderTarget : public General::Token, public IMemoryFootprint {
+class RenderTarget : public General::Token, public IMemoryFootprint {
 public:
     virtual ~RenderTarget();
     virtual int vf04();

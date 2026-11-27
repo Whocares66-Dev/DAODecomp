@@ -7,7 +7,7 @@ class BoxShapePrototype : public ShapePrototype {
 public:
     BoxShapePrototype(float* src);
     BoxShapePrototype();
-    virtual ~BoxShapePrototype();
+    virtual ~BoxShapePrototype() {}
     virtual void GetMemoryFootprint(int* size, int* extra);
     virtual BoxShapePrototype* Clone();
     union {

@@ -19,7 +19,7 @@ public:
     virtual void Serialize(FxArchive& arc);  // 0x00A18550
     virtual FxClass* vf00();  // 0x00A18690
     virtual void vf04();  // 0x00A186B0
-    virtual ~FxCurrentTimeNode();  // deleting 0x00A18660
+    virtual ~FxCurrentTimeNode() {}  // deleting 0x00A18660
 };
 }
 }

@@ -16,7 +16,7 @@ public:
     virtual void Serialize(FxArchive& arc);  // 0x00A152A0
     virtual FxClass* vf00();  // 0x00A153E0
     virtual void vf04();  // 0x00A15400
-    virtual ~FxCombinerNode();  // deleting 0x00A153B0
+    virtual ~FxCombinerNode() {}  // deleting 0x00A153B0
     virtual void vfunction6(FxFaceGraphNode* dst);  // 0x00A15420 (slot 5)
 };
 }

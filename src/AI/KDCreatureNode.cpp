@@ -55,7 +55,7 @@ void KDCreatureNode::GetEntry(unsigned int* out)
 
 // From src/AI/0x0067B810_KDCreatureNode_KDCreatureNode.cpp
 // FUNCTION: 0x0067B810
-KDCreatureNode::KDCreatureNode()
+KDCreatureNode::KDCreatureNode() throw()
 {
     flags = 0;
     creature = 0;

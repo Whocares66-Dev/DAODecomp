@@ -5,7 +5,7 @@ class SetForwardingIdMessage : public Messages::Message {
 public:
     SetForwardingIdMessage();
     SetForwardingIdMessage(const SetForwardingIdMessage& other);
-    virtual ~SetForwardingIdMessage();
+    virtual ~SetForwardingIdMessage() {}
     virtual void* GetName();
     virtual void* GetType();
     virtual void* Clone();

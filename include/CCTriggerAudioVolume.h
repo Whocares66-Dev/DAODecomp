@@ -7,7 +7,7 @@
 class CCTriggerAudioVolume : public CCTriggerAudioReverb {
 public:
     CCTriggerAudioVolume();                                  // 0x0079B550
-    virtual ~CCTriggerAudioVolume();
+    virtual ~CCTriggerAudioVolume() {}
     virtual void SaveToStruct(void* saveBlock);              // slot 21, 0x0079A600
     virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // slot 23, 0x0079A5D0
     virtual int LoadFromStruct(void* saveStruct);            // slot 34, 0x0079AB40
