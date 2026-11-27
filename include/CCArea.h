@@ -195,7 +195,7 @@ public:
     bool RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* outB, HitInfo* info);  // 0x006851D0
     int ReadAreaEffectList(void* areStruct, Gff4::BlockRef* saveStructPtr);  // 0x0067E0D0
     int ReadAreaFields(unsigned* are_gff);  // 0x00682A70
-    void ReadCreatureList(void* areStruct, void* saveStructPtr);  // 0x00683820
+    int ReadCreatureList(unsigned int* areStruct, Gff4::BlockRef* saveStructPtr);  // 0x00683820
     void ReadFromSave(unsigned int* areStruct, Gff4::BlockRef* save);  // 0x006882C0
     int ReadPlaceableList(unsigned int* areStruct, Gff4::BlockRef* saveStructPtr);  // 0x00683380
     // the explored map's bytes as an ECDynArray (0x00681F87: ECDynArray<unsigned char>::ECDynArray(unsigned int) 0x00485630 on the hidden result)

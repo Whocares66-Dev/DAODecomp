@@ -24,7 +24,6 @@ struct ParamRange {
     unsigned int startRegister;
     unsigned int count;
     unsigned char floatFlag;
-    unsigned char padD[3];
 };
 
 class MaterialPass : public IMemoryFootprint {

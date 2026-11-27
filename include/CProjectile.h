@@ -83,7 +83,7 @@ public:
     int attachedVfxHandle;               // +0x480 0x007E70A7
     SoundEventInstance* flyingSound;     // +0x484 0x007E8376
     AttackRecordList records;            // +0x488 0x007E848E
-    ECBase::ECDynArray<int> reportedObjects;           // +0x494 0x007E849F
+    ECBase::ECDynArray<unsigned int> reportedObjects;  // +0x494 0x007E849F
     int projectileRow;                   // +0x4A4 0x006B70F7
     int targetHook;                      // +0x4A8 0x00679B73
     int attachedVfxRow;                  // +0x4AC 0x006B7101

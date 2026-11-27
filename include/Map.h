@@ -118,3 +118,9 @@ V& Map<K, V>::FindValue(const K& key)
     typename Tree::iterator f = entries.find(key);
     return f != entries.end() ? f->second : defaultValue;
 }
+
+template<class K, class V>
+bool Map<K, V>::Insert(const K& key, const V& value)
+{
+    return entries.insert(std::pair<const K, V>(key, value)).second;
+}

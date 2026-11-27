@@ -5,12 +5,6 @@ template<> void std::vector<void*>::push_back(void* const& value);
 template<> void std::vector<CCVisualEffect*>::resize(size_type n);
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
-struct Core {
-    template<class T> int VectorIndexOf(T* value);
-};
-
-
-
 // From src/Rendering/0x0079D880_CCVisualEffectPool_Release.cpp
 // FUNCTION: 0x0079D880
 void CCVisualEffectPool::Release(void* effectSlot)
@@ -18,7 +12,7 @@ void CCVisualEffectPool::Release(void* effectSlot)
     unsigned int idx;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    idx = ((Core*)&slots)->VectorIndexOf((unsigned int*)effectSlot);
+    idx = slots.IndexOf(*static_cast<CCVisualEffect**>(effectSlot));
     if (idx == 0xffffffff)
         return;
     if (idx >= inUse)

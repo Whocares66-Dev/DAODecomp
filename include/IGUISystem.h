@@ -86,7 +86,7 @@ public:
     virtual void SetCursor(ECBase::ECString* name);  // slot 68
     virtual void SetDefaultCursorName(const ECBase::ECString& name);  // slot 69
     virtual bool ShowAchievementUnlocked(void* a, void* b, void* icon, float d);  // slot 70
-    virtual void MouseOverInterface();  // slot 71
+    virtual bool MouseOverInterface();  // slot 71
     virtual int GetSelectionBox();  // slot 72
     // slot 73: the column is passed on as the ECString it is (GUISystem 0x00523A60); callers convert a literal at the
     // call (GameModeExplore::HandleMessage_MoveCharacterToLocationMessage 0x0070C9A0: no /GS buffer check)

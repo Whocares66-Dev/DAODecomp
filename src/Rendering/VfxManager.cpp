@@ -174,7 +174,7 @@ void VfxManager::LoadAndPlace(void** effectHolder, VisualEffectParams* descripto
     bool loaded = false;
     VfxManager* self = this;
     if (*effectHolder != 0) {
-        loaded = static_cast<CCVisualEffect*>(*effectHolder)->LoadFromRow(descriptor, crust, size);
+        loaded = static_cast<CCVisualEffect*>(*effectHolder)->LoadFromRow(*descriptor, static_cast<Graphics::IBaseObject*>(crust), size);
         if (loaded) {
             CCVisualEffect* fx = static_cast<CCVisualEffect*>(*effectHolder);
             VisualEffectCache::VisualEffectEntry* entry = static_cast<VisualEffectCache::VisualEffectEntry*>(

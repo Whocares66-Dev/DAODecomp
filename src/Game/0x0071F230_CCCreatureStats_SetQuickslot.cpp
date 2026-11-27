@@ -12,12 +12,6 @@
 extern CRules* g_rules;
 int GetAbilityType(unsigned int ability, int hint);
 
-template<class K, class V>
-bool Map<K, V>::Insert(const K& key, const V& value)
-{
-    return entries.insert(std::pair<const K, V>(key, value)).second;
-}
-
 // FUNCTION: 0x0071F230
 void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECString tag, CResRef templ)
 {

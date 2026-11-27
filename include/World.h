@@ -54,7 +54,7 @@ public:
     void RaycastObjectIds(void* ids, const float* from, const float* to, unsigned int mask);  // 0x00648FC0
     bool SweepCapsuleNearest(HitResult* out, const void* from, const void* to, float radius, unsigned int mask, int mode);  // 0x00649280
     bool OverlapSphereNearest(HitResult* out, const void* center, float radius, unsigned int mask);  // 0x006493E0
-    int Raycast(RaycastHit* out, int maxHits, Math::Vector4f* from, Math::Vector4f* dir, int mask, bool flag, int extra);  // 0x006497A0
+    int Raycast(RaycastHit* out, int maxHits, Math::Vector4f* from, Math::Vector4f* dir, int mask, bool flag, Physics::IPhysicsScene* scene);  // 0x006497A0
     static int __cdecl CompareHitsByCameraDistance(const void* a, const void* b);  // 0x0070B1A0
     static float __cdecl DistanceToCamera(CCObject* object, ...);  // 0x007C4E20
     static int __cdecl ObjectScreenX(CCObject* object);  // 0x007C4EB0

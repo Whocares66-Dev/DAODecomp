@@ -29,6 +29,7 @@
 #include <xmmintrin.h>
 
 template <> void std::vector<unsigned int>::resize(size_type newSize);
+template <> void std::vector<Graphics::IRenderableNode*>::resize(size_type newSize);
 template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 class ScopedVisualEffectParams : public VisualEffectParams {
@@ -691,13 +692,13 @@ void CProjectile::SetWeaponTrailsActive(bool active)
     if (attachedVfxHandle == -1) {
         Graphics::IBaseObject* model = GetAnimation()->modelLods->currentModel;
         if (model != 0) {
-            static ECBase::ECDynArray<unsigned int> s_trailObjects(0);
+            static ECBase::ECDynArray<Graphics::IRenderableNode*> s_trailObjects(0);
             s_trailObjects.resize(0);
-            model->GetNodesOfKind(0x15, &s_trailObjects);
+            model->GetNodesOfKind(0x15, reinterpret_cast<ECBase::ECDynArray<unsigned int>*>(&s_trailObjects));
             for (unsigned int i = 0; i < s_trailObjects.InlineSize(); ++i) {
-                unsigned int* element = &s_trailObjects.CheckedAt(i);
+                Graphics::IRenderableNode** element = &s_trailObjects.CheckedAt(i);
                 _ReadWriteBarrier(); // the exe takes the element's address before it reads it
-                Graphics::IRenderableNode* node = reinterpret_cast<Graphics::IRenderableNode*>(*element);
+                Graphics::IRenderableNode* node = *element;
                 SetTrailActive(static_cast<GraphicsStructures::ObjectNodeWeapontrail*>(node), active);
             }
         }

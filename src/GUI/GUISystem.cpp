@@ -109,9 +109,9 @@ void GUI::GUISystem::SetDefaultCursorName(const ECBase::ECString& name)
 
 // From src/GUI/0x005239C0_GUI_GUISystem_MouseOverInterface.cpp
 // FUNCTION: 0x005239C0
-void GUI::GUISystem::MouseOverInterface()
+bool GUI::GUISystem::MouseOverInterface()
 {
-    scaleformManager->MouseOverInterface();
+    return scaleformManager->MouseOverInterface();
 }
 
 // From src/GUI/0x005239D0_GUI_GUISystem_DisplayStatusMessage.cpp

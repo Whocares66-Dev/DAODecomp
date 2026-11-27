@@ -39,7 +39,7 @@ public:
     virtual GUI::GUIScene* Scene(int key);  // slot 24
     virtual void SetCursor(ECBase::ECString* name);  // slot 68
     virtual void SetDefaultCursorName(const ECBase::ECString& name);  // slot 69
-    virtual void MouseOverInterface();  // slot 71
+    virtual bool MouseOverInterface();  // slot 71
     virtual int GetSelectionBox();  // slot 72
     virtual void PlayGUISound(int row, const ECBase::ECString& column);  // slot 73
     virtual void PlaySound(void* eventName);  // slot 74
