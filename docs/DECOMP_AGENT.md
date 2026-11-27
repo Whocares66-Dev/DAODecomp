@@ -83,8 +83,9 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
         - Hoist or sink a single expression across a call/branch (e.g. compute `abs(offset)` once before the branch, `0x00684DD0`; read a flag/count before a call or `_ReadWriteBarrier()`, `0x0071E300`).
         - Check `ECDynArray::InlineSize()` vs `size()`, and whether `Data()` / `operator[]` vs pointer arithmetic (`begin + i`) matches the loop's induction variable.
         - Use `_ReadWriteBarrier()` ONLY as a last-resort surgical lever when one load/store or spill order resists all natural C++ shapes (and test removing it if a cleaner shape works).
-     5. **Same-TU / declaration-count check**:
-        - If a `sc=1..8` diff is ONLY a lone register swap after a call to a method in the same class, check whether defining that callee above your function (from the class's `.cpp` TU) makes VC8 preserve that register (`SAMEUNIT`).
+     5. **Same-TU / declaration-count / local-symbol-count check**:
+        - If a `sc=1..8` diff is ONLY a lone register swap or `_this$GSCopy$` shift after a call to a method in the same class, check whether that callee should be a real non-static `__thiscall` member (not `static __stdcall`) AND test defining its body above your function (`SAMEUNIT`, e.g. `0x007AAC10`, `0x006CEFF0`). Also check if dropping an unnecessary `template<> const_iterator::_Inc();` specialization exposes the STL body (`0x0045F8A0`).
+        - If a `sc=1..10` diff is ONLY x87/SSE load order (`fld`/`movaps` operand order), remember two proven levers: (a) split any vector-grouping struct into separate named `Math::Vector4f` locals (`0x007E5950`), and (b) VC8's tie-breaker depends on the count of local scalar/pointer symbols in the function body (`0x0073D780` — use named intermediate locals, never unused dummy vars!). For stubborn SIB `[a+b]` or map-iterator reload swaps, test negated boolean predicates (`if (!VecEmpty(v))` / `Done(it)`, `0x0063E5B0`).
         - If a `sc=1..4` diff is ONLY a local 2-instruction reorder of two independent loads, remember VC8's declaration-count sensitivity (`docs/compiler_tips.md`): try testing your candidate inside the class's real consolidated `.cpp` TU before giving up!
 
 4. **Header Edits (when needed for your own class)**:

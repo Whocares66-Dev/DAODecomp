@@ -82,7 +82,7 @@ public:
     void ReadMetaStoryText(Gff4::StructReader reader, void* dest);  // 0x006CC270
     void ReadMetaTimePlayed(Gff4::StructReader reader, void* dest);  // 0x006CC040
     bool FindResumePath(ECBase::ECString* outPath);  // 0x006CC8C0
-    static void __stdcall FindNewestSaveOfKind(const ECBase::ECString& dir, int kind, long* outSlot, int* outKind, unsigned __int64* bestTime, ECBase::ECString* outPath);  // 0x006CDE50
+    void FindNewestSaveOfKind(const ECBase::ECString& dir, int kind, long* outSlot, int* outKind, unsigned __int64* bestTime, ECBase::ECString* outPath);  // 0x006CDE50
     static ECBase::ECString __stdcall ScreenshotPath(const ECBase::ECString& character, int slot, int kind, bool checkExists);  // 0x006CB7A0
     ECBase::ECString ScreenshotPath(const ECBase::ECString* character, int slot, int kind, bool checkExists);  // 0x006CB7A0
 

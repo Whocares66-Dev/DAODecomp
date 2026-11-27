@@ -120,11 +120,11 @@ bool SaveLoadProxy::HandleMessage_SaveKeyFrameMessage(const SaveKeyFrameMessage&
 
 // From src/Save/0x006CB380_SaveLoadProxy_SaveEntry_SaveEntry.cpp
 // FUNCTION: 0x006CB380
-SaveLoadProxy::SaveEntry::SaveEntry() {}
+__forceinline SaveLoadProxy::SaveEntry::SaveEntry() {}
 
 // From src/Save/0x006CB3D0_SaveLoadProxy_SaveEntry_SaveEntry.cpp
 // FUNCTION: 0x006CB3D0
-SaveLoadProxy::SaveEntry::~SaveEntry() {}
+__forceinline SaveLoadProxy::SaveEntry::~SaveEntry() {}
 
 // From src/Save/0x006CB4F0_SaveLoadProxy_SaveEntry_SaveEntry_constSaveLoadProxy_SaveEntry.cpp
 // FUNCTION: 0x006CB4F0
@@ -483,7 +483,7 @@ bool SaveLoadProxy::FindResumePath(ECBase::ECString* outPath)
 #pragma inline_depth(255)
 
 // FUNCTION: 0x006CDE50
-void __stdcall SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString& dir, int kind, long* outSlot, int* outKind, unsigned __int64* bestTime, ECBase::ECString* outPath)
+void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString& dir, int kind, long* outSlot, int* outKind, unsigned __int64* bestTime, ECBase::ECString* outPath)
 {
     ECBase::ECString prefix = SaveGame::SlotPrefix(kind);
     unsigned int prefixLen = prefix.length();
@@ -518,6 +518,40 @@ void SaveLoadProxy::ClearHeroList()
 {
     heroList.GetValueAddress()->DestroyAll(0);
     heroList.NotifyObservers();
+}
+
+// FUNCTION: 0x006CEFF0
+void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry>& out)
+{
+    ECBase::ECString players = SaveGame::PlayersFolder();
+    ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+    ECFileAccess::FindFiles(players, L"*", files, true);
+    ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor cursor;
+    files.front(&cursor);
+    while (cursor.second) {
+        const ECBase::ECString& directory = (cursor.second ? *cursor.first : files.unkC).name;
+        long slot = -1;
+        int kind = 0;
+        unsigned __int64 time = 0;
+        ECBase::ECString path;
+        ECBase::ECString saves = players + directory + L"\\" + L"Saves";
+        FindNewestSaveOfKind(saves, 0, &slot, &kind, &time, &path);
+        FindNewestSaveOfKind(saves, 1, &slot, &kind, &time, &path);
+        FindNewestSaveOfKind(saves, 2, &slot, &kind, &time, &path);
+        FindNewestSaveOfKind(saves, 3, &slot, &kind, &time, &path);
+        const long newestSlot = slot;
+        if (newestSlot != -1) {
+            SaveEntry entry;
+            entry.first = directory;
+            entry.unk20 = kind;
+            entry.unk1C = newestSlot;
+            entry.unk28 = (unsigned int)time;
+            entry.unk2C = (unsigned int)(time >> 32);
+            entry.second = path;
+            out.push_back(entry);
+        }
+        files.GetNext(&cursor);
+    }
 }
 
 // From src/Save/0x006CF4E0_SaveLoadProxy_ClearSaves.cpp

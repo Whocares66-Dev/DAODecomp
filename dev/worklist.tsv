@@ -2452,7 +2452,7 @@ address	name	where	decompiled
 0x0047EE30	OnlineFeatures::ImportLocalAchievementData	cpp	stand-ins
 0x0047F160	OnlineFeatures::LoadProfileAddinList	cpp	no
 0x0047F3B0	OnlineFeatures::LoadProfileOfferList	cpp	stand-ins
-0x0047F5F0	OnlineFeatures::ForScript_UpdateOnlineStatistic	cpp	no
+0x0047F5F0	OnlineFeatures::ForScript_UpdateOnlineStatistic	cpp	yes
 0x0047FA60	OnlineFeatures::OnStatisticReceived	cpp	yes
 0x0047FC70	OnlineFeatures::RegisterMessageHandlers	cpp	stand-ins
 0x0047FF00	OnlineFeatures::SendHardwareTelemetry	cpp	stand-ins
@@ -10151,7 +10151,7 @@ address	name	where	decompiled
 0x006CDE50	SaveLoadProxy::FindNewestSaveOfKind	cpp	stand-ins
 0x006CE9D0	SaveLoadProxy::ClearHeroList	cpp	stand-ins
 0x006CEA00	SaveLoadProxy::AddHero	cpp	stand-ins
-0x006CEFF0	SaveLoadProxy::GatherCharacterFolders	cpp	no
+0x006CEFF0	SaveLoadProxy::GatherCharacterFolders	cpp	stand-ins
 0x006CF4E0	SaveLoadProxy::ClearSaves	cpp	stand-ins
 0x006CF550	SaveLoadProxy::AddSaveFileInfo	cpp	stand-ins
 0x006CFB60	SaveLoadProxy::RefreshHeroes	cpp	no
