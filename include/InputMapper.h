@@ -1,9 +1,10 @@
 #pragma once
-// sizeof 0x60 (structs.csv). KeyRecordMap is a different (nested/namespaced) class and is not declared here.
+// sizeof 0x60 (structs.csv).
 #include <stddef.h>
 #include <vector>
 #include <map>
 #include "ECBase/ECString.h"
+#include "Map.h"
 
 class LocString;
 template<class T> class WStringMap;
@@ -22,14 +23,14 @@ public:
         unsigned char unk26;    // +0x26
         // +0x27: nothing proves a field (padding)
     };
-    // A std::map<int, KeyRecord> (the library names its find std::map<int,InputMapper::KeyRecord>::find 0x00880F10: head at
-    // +4, checked iterators compare against this). Instances are statics filled by one long initialiser (0x00882780..0x0088E471
-    // calls Add ~200 times with ecx = 0x00C3B654); the globals 0x00C3B654, 0x00C3B6C4, 0x00C3B6FC, 0x00C3B7AC are its callers' tables.
-    class KeyRecordMap : public std::map<int, KeyRecord> {
+    // The engine's Map<int, KeyRecord> (Map.h; the library names its tree's find std::map<int,InputMapper::KeyRecord>::find
+    // 0x00880F10): Get returns the default at +0x10 when the code is absent, and the four tables are 0x38 bytes apart.
+    // Instances are statics filled by one long initialiser (0x00882780..0x0088E471 calls Add ~200 times with ecx =
+    // 0x00C3B654); the globals 0x00C3B654, 0x00C3B6C4, 0x00C3B6FC, 0x00C3B7AC are its callers' tables.
+    class KeyRecordMap : public Map<int, KeyRecord> {
     public:
-        KeyRecord* Get(const int* code);              // 0x00880FF0, ret 4: &find(*code)->second
-        bool Add(const int* code, const KeyRecord* record);  // 0x00881C70, ret 8: insert(pair(*code, *record)).second
-        bool Add(const int& code, const LocString& record);  // 0x00881C70
+        KeyRecord* Get(const int* code);                     // 0x00880FF0, ret 4: find(*code)'s value or the default
+        bool Add(const int& code, const KeyRecord& record);  // 0x00881C70, ret 8: insert(pair(code, record)).second
     };
     InputMapper();  // 0x0087D280
     static void BuildKeyNames();  // 0x00882680
@@ -49,5 +50,6 @@ public:
     unsigned char unk5D;  // +0x5D
     char pad5E[2];
 };
+typedef char InputMapper_KeyRecordMap_size[sizeof(InputMapper::KeyRecordMap) == 0x38 ? 1 : -1];
 typedef char InputMapper_size[sizeof(InputMapper) == 0x60 ? 1 : -1];
 typedef char InputMapper_remap[offsetof(InputMapper, remapping) == 0x5C ? 1 : -1];

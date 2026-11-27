@@ -36,11 +36,12 @@ public:
     virtual ECBase::ECString GetExecutableVersion();  // 0x004142C0
 
     bool HideMainWindow();                          // 0x004138F0
-    void LoadCursorFile(ECBase::ECString* name);    // 0x00415740
+    void LoadCursorFile(const ECBase::ECString& name);  // 0x00415740
     void LoadCursors();                             // 0x004158C0
-    HWND MakeWindow(int width, int height);         // 0x00413B10
+    HWND__* MakeWindow(int width, int height);         // 0x00413B10
     void QueueKeyEvent(unsigned int vk, int lParam, bool isPress);  // 0x00414860
-    static LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);  // 0x00415260
+    static int __stdcall OnWindowMessage(PlatformWin32* self, HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);  // 0x00414970
+    static long __stdcall WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);  // 0x00415260
 
     WNDCLASSEXW wc;             // +0x04
     RECT clipRect;              // +0x34

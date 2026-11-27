@@ -9,6 +9,8 @@
 #include "Math/Float4.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include <string.h>
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 namespace Graphics {
 class MaterialSemantic;
@@ -44,8 +46,6 @@ namespace std {
 template<> void vector<Math::Float4>::resize(size_type);
 }
 
-
-// From src/Rendering/0x0052C070_GraphicsStructures_SpeedTreeModel_SetEnabled.cpp
 namespace GraphicsStructures {
 
 void GraphicsStructures::SpeedTreeModel::ScaleExtent(float* colors, float scale)
@@ -70,7 +70,46 @@ void SpeedTreeModel::SetEnabled(bool enabled)
 
 }
 
-// From src/Rendering/0x0052CC50_GraphicsStructures_SpeedTreeModel_IsEnabled.cpp
+namespace GraphicsStructures {
+// FUNCTION: 0x0052C400
+unsigned int SpeedTreeModel::GetVertexStride(int kind)
+{
+    switch (kind) {
+    case 4:
+        return leafCardGeometry.vertexSize;
+    case 1:
+        return branchGeometry.vertexSize;
+    case 2:
+        return frondGeometry.vertexSize;
+    case 8:
+        return leafMeshGeometry.vertexSize;
+    case 0x100:
+        return billboardGeometry.vertexSize;
+    }
+    return 0;
+}
+}
+
+namespace GraphicsStructures {
+// FUNCTION: 0x0052C460
+unsigned int SpeedTreeModel::GetVertexCount(int kind)
+{
+    switch (kind) {
+    case 1:
+        return branchGeometry.vertexCount;
+    case 2:
+        return frondGeometry.vertexCount;
+    case 4:
+        return leafCardGeometry.vertexCount;
+    case 8:
+        return leafMeshGeometry.vertexCount;
+    case 0x100:
+        return billboardGeometry.vertexCount;
+    }
+    return 0;
+}
+}
+
 namespace GraphicsStructures {
 // FUNCTION: 0x0052CC50
 bool SpeedTreeModel::IsEnabled() const
@@ -83,7 +122,6 @@ bool SpeedTreeModel::IsEnabled() const
 
 }
 
-// From src/Rendering/0x0052CC60_GraphicsStructures_SpeedTreeModel_UpdateAlphaMultiplier.cpp
 namespace GraphicsStructures {
 // FUNCTION: 0x0052CC60
 void SpeedTreeModel::UpdateAlphaMultiplier()
@@ -109,7 +147,6 @@ void SpeedTreeModel::UpdateAlphaMultiplier()
 
 }
 
-// From src/Rendering/0x0052DD20_GraphicsStructures_SpeedTreeModel_ReleaseAllGeometry.cpp
 namespace GraphicsStructures {
 // FUNCTION: 0x0052DD20
 void SpeedTreeModel::ReleaseAllGeometry()
@@ -123,7 +160,120 @@ void SpeedTreeModel::ReleaseAllGeometry()
 
 }
 
-// From src/Rendering/0x0052F6D0_GraphicsStructures_SpeedTreeModel_SetFrondMaterialMaps.cpp
+namespace GraphicsStructures {
+// FUNCTION: 0x0052DD60
+bool SpeedTreeModel::SelectKind(int kind)
+{
+    void* mat;
+    KindGeometry* geo;
+    selectedKind = kind;
+    if (!(kindMask & kind)) { currentGeometry = 0; return false; }
+    switch (kind) {
+    case 1:
+        mat = branchMaterial;
+        geo = &branchGeometry;
+        break;
+    case 2:
+        mat = frondMaterial;
+        geo = &frondGeometry;
+        break;
+    default:
+        goto check;
+    case 4:
+        mat = leafCardMaterial;
+        geo = &leafCardGeometry;
+        break;
+    case 8:
+        mat = leafMeshMaterial;
+        geo = &leafMeshGeometry;
+        break;
+    }
+    currentGeometry = geo;
+    selectedMaterial = (Graphics::MaterialObjectInstance*)(mat);
+check:
+    if (!currentGeometry->indices.count) { currentGeometry = 0; return false; }
+    return true;
+}
+}
+
+namespace GraphicsStructures {
+// FUNCTION: 0x0052DFA0
+void SpeedTreeModel::SetInstanceConstants(void* instance)
+{
+    char* src = (char*)instance;
+    windMatrixOffset = *(float*)(src + 0x68);
+    treeScale = *(float*)(src + 0x64);
+    struct { float x, y, z, w; } local;
+    local.x = *(float*)(src + 0x20);
+    local.y = *(float*)(src + 0x24);
+    local.z = *(float*)(src + 0x28);
+    local.w = 1.0f;
+    ((Math::VectorUA4f*)treePos)->Math::VectorUA4f::VectorUA4f(*(const Math::VectorUA4f*)&local);
+    treePos[3] = *(float*)(src + 0x60);
+    *(__m128*)m0cc0 = *(__m128*)(src + 0x90);
+    *(__m128*)m0cd0 = *(__m128*)(src + 0xa0);
+    *(__m128*)m0ce0 = *(__m128*)(src + 0xb0);
+    *(__m128*)m0cf0 = *(__m128*)(src + 0xc0);
+    ((Math::VectorUA4f*)rotationTrigValues)->Math::VectorUA4f::VectorUA4f(src + 0xd0);
+
+    switch (selectedKind) {
+    case 1:
+        colorMultiplier.Set(*(float*)(src + 0x30), *(float*)(src + 0x34),
+                            *(float*)(src + 0x38), *(float*)(src + 0x3c));
+        return;
+    case 2:
+        colorMultiplier.Set(*(float*)(src + 0x40), *(float*)(src + 0x44),
+                            *(float*)(src + 0x48), *(float*)(src + 0x4c));
+        return;
+    case 4:
+    case 8:
+    case 0x100:
+        colorMultiplier.Set(*(float*)(src + 0x50), *(float*)(src + 0x54),
+                            *(float*)(src + 0x58), *(float*)(src + 0x5c));
+        return;
+    }
+}
+}
+
+namespace GraphicsStructures {
+// FUNCTION: 0x0052F400
+void SpeedTreeModel::SetBranchMaterialMaps(void* mapBank)
+{
+    const MapBank* bank = (const MapBank*)mapBank;
+    ECBase::ECString path;
+    { ECBase::ECString tmp(bank->branch[0]); path = tmp; }
+    String::StripPathAndExtension(&path);
+    if (path.size() != 0) {
+        ECBase::ECString name(L"smpDiffuseMap");
+        branchMaterial->SetTextureParameter(name, path);
+    } else {
+        ECBase::ECString defaultName(L"SPT_Default_Diffuse");
+        ECBase::ECString name(L"smpDiffuseMap");
+        branchMaterial->SetTextureParameter(name, defaultName);
+    }
+    { ECBase::ECString tmp(bank->branch[2]); path = tmp; }
+    String::StripPathAndExtension(&path);
+    if (path.size() != 0) {
+        ECBase::ECString name(L"smpNormalMap");
+        branchMaterial->SetTextureParameter(name, path);
+    } else {
+        ECBase::ECString defaultName(L"Default_FlatNM");
+        ECBase::ECString name(L"smpNormalMap");
+        branchMaterial->SetTextureParameter(name, defaultName);
+    }
+    { ECBase::ECString tmp(bank->branch[1]); path = tmp; }
+    String::StripPathAndExtension(&path);
+    if (path.size() != 0) {
+        ECBase::ECString name(L"smpDetailMap");
+        branchMaterial->SetTextureParameter(name, path);
+    } else {
+        ECBase::ECString defaultName(L"SPT_Default_Detail");
+        ECBase::ECString name(L"smpDetailMap");
+        branchMaterial->SetTextureParameter(name, defaultName);
+    }
+}
+}
+
 namespace GraphicsStructures {
 // FUNCTION: 0x0052F6D0
 void SpeedTreeModel::SetFrondMaterialMaps(void* mapBank)
@@ -155,7 +305,36 @@ void SpeedTreeModel::SetFrondMaterialMaps(void* mapBank)
 }
 }
 
-// From src/Rendering/0x00530A20_GraphicsStructures_SpeedTreeModel_FillBillboardInstance.cpp
+namespace GraphicsStructures {
+// FUNCTION: 0x00530960
+void SpeedTreeModel::CreateLeafCardLodMeshes(void* buffer, unsigned int baseOffset)
+{
+    unsigned int count = GetNumLeafLodLevels();
+    Graphics::GraphicsDriver* driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    int running = 0;
+    leafCardGeometry.indices.Resize(count);
+    unsigned int i = 0;
+    if (count > 0) {
+        do {
+            int n = lodCounts[i];
+            void* r = 0;
+            if (n != 0) {
+                r = driver->CreateBatch(buffer, n * 3, 0, baseOffset + running, leafCardGeometry.vertexElements, 0);
+            }
+            running += lodCounts[i] * 3;
+            void** p;
+            if (i >= leafCardGeometry.indices.count) {
+                p = &LodMeshArray::s_default;
+            } else {
+                p = (void**)leafCardGeometry.indices.data + i;
+            }
+            i = i + 1;
+            *p = r;
+        } while (i < count);
+    }
+}
+}
+
 // FUNCTION: 0x00530A20
 void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void* instancePtr, void* outPtr)
 {
@@ -223,7 +402,6 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void* instancePtr
     } while (i < 4);
 }
 
-// From src/Rendering/0x00532830_GraphicsStructures_SpeedTreeModel_CreateInstance.cpp
 namespace GraphicsStructures {
 // FUNCTION: 0x00532830
 void* SpeedTreeModel::CreateInstance()
@@ -235,7 +413,46 @@ void* SpeedTreeModel::CreateInstance()
 
 }
 
-// From src/Rendering/0x005355B0_GraphicsStructures_SpeedTreeModel_SpeedTreeModel.cpp
+// FUNCTION: 0x00533DA0
+bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod* lightingMethods, CSpeedTreeRT::EWindMethod* windMethods)
+{
+    if (flags & 0x2000000) {
+        return false;
+    }
+    SetBranchLightingMethod(lightingMethods[0]);
+    SetLeafLightingMethod(lightingMethods[1]);
+    SetFrondLightingMethod(lightingMethods[2]);
+    SetBranchWindMethod(windMethods[0]);
+    SetLeafWindMethod(windMethods[1]);
+    SetFrondWindMethod(windMethods[2]);
+    SetTreeSize(unk1C0, unk1C4);
+    if (CSpeedTreeRT::Compute(0, 1, true)) {
+        memcpy(branchMaterialColors, GetBranchMaterial(), sizeof(branchMaterialColors));
+        memcpy(leafMaterialColors, GetLeafMaterial(), sizeof(leafMaterialColors));
+        memcpy(frondMaterialColors, GetFrondMaterial(), sizeof(frondMaterialColors));
+        GetLightShaderParams(lightShaderParams);
+        ScaleExtent(branchMaterialColors, lightShaderParams.materialAmbientScalar);
+        ScaleExtent(leafMaterialColors, lightShaderParams.materialAmbientScalar);
+        ScaleExtent(frondMaterialColors, lightShaderParams.materialAmbientScalar);
+        SetLeafRockingState(true);
+        CSpeedTreeRT::SetDropToBillboard(true);
+        BuildGeometry(1);
+        BuildGeometry(2);
+        BuildGeometry(4);
+        BuildGeometry(8);
+        BuildGeometry(0x100);
+        if (GetNumCollisionObjects() != 0) {
+            flags |= 0x40000000;
+        }
+        if (name.Find(L"_bsh_", 0) >= 0 || name.Find(L"_gra_", 0) >= 0) {
+            d58 = 1;
+        }
+        flags |= 0x2000000;
+        return true;
+    }
+    return false;
+}
+
 // FUNCTION: 0x005355B0
 GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, void* lib)
     : library(lib), index(-1), irradianceParams(0), colorMultiplier(1.0f, 1.0f, 1.0f, 1.0f), branchMaterial(0), frondMaterial(0), leafCardMaterial(0), leafMeshMaterial(0), selectedMaterial(0), indexBufferHandles(0)
@@ -275,43 +492,151 @@ GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, void* lib)
     irradianceParams.resize(0xc);
 }
 
-// From src/Rendering/0x00533DA0_GraphicsStructures_SpeedTreeModel_Compute.cpp
-// FUNCTION: 0x00533DA0
-bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod* lightingMethods, CSpeedTreeRT::EWindMethod* windMethods)
+namespace GraphicsStructures {
+// FUNCTION: 0x00535850
+SpeedTreeModel::~SpeedTreeModel()
 {
-    if (flags & 0x2000000) {
-        return false;
+    if (branchMaterial != 0) delete branchMaterial;
+    Graphics::MaterialObjectInstance* m = frondMaterial;
+    branchMaterial = 0;
+    if (m != 0) delete m;
+    m = leafCardMaterial;
+    frondMaterial = 0;
+    if (m != 0) delete m;
+    m = leafMeshMaterial;
+    leafCardMaterial = 0;
+    if (m != 0) delete m;
+    leafMeshMaterial = 0;
+    s_instanceCount--;
+    ReleaseAllGeometry();
+    Graphics::GraphicsDriver* volatile driver = Graphics::GetSubmitDriver();
+    unsigned int count = indexBufferHandles.size();
+    for (unsigned int i = 0; i < count; ++i) {
+        void** h = indexBufferHandles.GetOrDefault(i);
+        driver->DestroyStream((Graphics::RenderStream*)(*h));
     }
-    SetBranchLightingMethod(lightingMethods[0]);
-    SetLeafLightingMethod(lightingMethods[1]);
-    SetFrondLightingMethod(lightingMethods[2]);
-    SetBranchWindMethod(windMethods[0]);
-    SetLeafWindMethod(windMethods[1]);
-    SetFrondWindMethod(windMethods[2]);
-    SetTreeSize(unk1C0, unk1C4);
-    if (CSpeedTreeRT::Compute(0, 1, true)) {
-        memcpy(branchMaterialColors, GetBranchMaterial(), sizeof(branchMaterialColors));
-        memcpy(leafMaterialColors, GetLeafMaterial(), sizeof(leafMaterialColors));
-        memcpy(frondMaterialColors, GetFrondMaterial(), sizeof(frondMaterialColors));
-        GetLightShaderParams(lightShaderParams);
-        ScaleExtent(branchMaterialColors, lightShaderParams.materialAmbientScalar);
-        ScaleExtent(leafMaterialColors, lightShaderParams.materialAmbientScalar);
-        ScaleExtent(frondMaterialColors, lightShaderParams.materialAmbientScalar);
-        SetLeafRockingState(true);
-        CSpeedTreeRT::SetDropToBillboard(true);
-        BuildGeometry(1);
-        BuildGeometry(2);
-        BuildGeometry(4);
-        BuildGeometry(8);
-        BuildGeometry(0x100);
-        if (GetNumCollisionObjects() != 0) {
-            flags |= 0x40000000;
-        }
-        if (name.Find(L"_bsh_", 0) >= 0 || name.Find(L"_gra_", 0) >= 0) {
-            d58 = 1;
-        }
-        flags |= 0x2000000;
-        return true;
+}
+}
+
+namespace GraphicsStructures {
+// FUNCTION: 0x005359F0
+void SpeedTreeModel::FillVertexBuffer(void* dest, int kind)
+{
+    switch (kind) {
+    case 1:
+        WriteVertices(dest, branchGeometry.sdkGeometry._Bytes, &branchGeometry);
+        break;
+    case 2:
+        WriteVertices(dest, frondGeometry.sdkGeometry._Bytes + 0x60, &frondGeometry);
+        return;
+    case 4:
+        FillLeafCardVertices(dest, *(const LeafLod**)(leafCardGeometry.sdkGeometry._Bytes + 0xC4));
+        return;
+    case 8:
+        FillLeafMeshVertices(dest, *(void**)(leafMeshGeometry.sdkGeometry._Bytes + 0xC4));
+        return;
     }
-    return false;
+    return;
+}
+}
+
+namespace GraphicsStructures {
+// FUNCTION: 0x00535A80
+void SpeedTreeModel::CreateLeafMeshLodMeshes(void* buffer, unsigned int baseOffset)
+{
+    unsigned int count = GetNumLeafLodLevels();
+    Graphics::GraphicsDriver* driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    leafMeshGeometry.indices.Resize(count);
+    unsigned int i = 0;
+    if (count > 0) {
+        do {
+            unsigned int mesh = 0;
+            if (field_0xAC0 != 0) {
+                int n;
+                if (i < count - 1) {
+                    n = field_0xAC0[i + 1] - field_0xAC0[i];
+                } else {
+                    n = field_0xAB8 - field_0xAC0[i];
+                }
+                if (n != 0) {
+                    mesh = (unsigned int)driver->CreateIndexStream(field_0xABC + field_0xAC0[i], n * 4, 2, 1);
+                    indexBufferHandles.push_back((void*)mesh);
+                    mesh = (unsigned int)driver->CreateIndexedBatch((void*)mesh, buffer, n, 0, baseOffset, 0, 0, leafMeshGeometry.vertexElements, leafMeshGeometry.vertexCount, 0, 0);
+                }
+            }
+            unsigned int* dest;
+            if (i >= leafMeshGeometry.indices.count) {
+                dest = reinterpret_cast<unsigned int*>(&LodMeshArray::s_default);
+            } else {
+                dest = (unsigned int*)leafMeshGeometry.indices.data + i;
+            }
+            *dest = mesh;
+            i = i + 1;
+        } while (i < count);
+    }
+}
+}
+
+namespace GraphicsStructures {
+// The SDK's SGeometry scratch for the call, held in dword storage: the SDK's own type has no byte arrays, so
+// VC8 puts no /GS cookie in this frame (the header models its bytes as a char array).
+class ScopedGeometry {
+    unsigned int storage[sizeof(CSpeedTreeRT::SGeometry) / sizeof(unsigned int)];
+public:
+    __forceinline ScopedGeometry() { reinterpret_cast<CSpeedTreeRT::SGeometry*>(storage)->CSpeedTreeRT::SGeometry::SGeometry(); }
+    __forceinline ~ScopedGeometry() { reinterpret_cast<CSpeedTreeRT::SGeometry*>(storage)->~SGeometry(); }
+};
+
+// FUNCTION: 0x00536E80
+void SpeedTreeModel::BuildIndexBuffers(void* vertexBuffers, unsigned int baseVertex, unsigned int kind)
+{
+    if ((kindMask & kind) == 0) {
+        return;
+    }
+    int** lists = 0;
+    KindGeometry* volatile geom = 0;
+    unsigned int count = 0;
+    ScopedGeometry scratch;
+    switch ((int)kind) {
+    case 1:
+        geom = &branchGeometry;
+        lists = reinterpret_cast<int**>(branchGeometry.sdkGeometry._Bytes);
+        count = GetNumBranchLodLevels();
+        break;
+    case 2:
+        geom = &frondGeometry;
+        lists = reinterpret_cast<int**>(frondGeometry.sdkGeometry._Bytes + 0x60);
+        count = GetNumFrondLodLevels();
+        break;
+    case 4:
+        CreateLeafCardLodMeshes(vertexBuffers, baseVertex);
+        return;
+    case 8:
+        CreateLeafMeshLodMeshes(vertexBuffers, baseVertex);
+        return;
+    case 0x100:
+        return;
+    }
+    {
+        FixedArray<unsigned int>* indices = &geom->indices;
+        indices->Resize(count);
+        D3DDriver::D3DGraphicsDriverManager* mgr = D3DDriver::D3DGraphicsDriverManager::Get();
+        Graphics::GraphicsDriver* dev = mgr->GetCurrentDriver();
+        for (unsigned int i = 0; i < count; ++i) {
+            void* value = 0;
+            if (lists[1][i] != 0) {
+                int n = *((int**)lists[2])[i];
+                void* buf = dev->CreateIndexStream((const void*)*((int**)lists[3])[i], n * 4, 2, 1);
+                unsigned int tmpBuf = (unsigned int)buf;
+                indexBufferHandles.push_back((void*)tmpBuf);
+                KindGeometry* current = geom;
+                value = dev->CreateIndexedBatch(buf, vertexBuffers, n, 1, baseVertex, 0, 0,
+                                  current->vertexElements, current->vertexCount, 0, 0);
+            }
+            LodMeshArray* array = reinterpret_cast<LodMeshArray*>(&geom->indices);
+            void** dest = i >= array->count ? &LodMeshArray::s_default : &array->data[i];
+            *dest = value;
+        }
+    }
+}
 }

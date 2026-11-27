@@ -4,12 +4,12 @@
 #include "SmartData/Attribute.h"
 #include "GameMode.h"
 #include <stddef.h>
-class ShowAllGuiLabelsMessage;
 namespace Messages { class ClassInfo; }
 class AreaTransitionMessage;
 class ExitToStartMenuMessage;
 class FindAbilityChainsMessage;
 class GiftItemMessage;
+class GameModeController;
 class PerformAbilityMessage;
 class ShowAllGuiLabelsMessage;
 class ShowPartyPickerMessage;
@@ -21,19 +21,19 @@ public:
     virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00718DC0
     virtual int RegisterClass();  // override slot 2, 0x00718EB0
     virtual void RegisterMessageHandlers();  // override slot 3, 0x00718E50
-    virtual ~GameModeGUI();  // override slot 4, 0x00718E30
+    virtual ~GameModeGUI();  // override slot 4, 0x007185F0
     virtual void Enter();  // override slot 6, 0x007187D0
     virtual void Leave(int arg);  // override slot 7, 0x007188C0
     virtual void Update(float dt);  // override slot 8, 0x00717FA0
     virtual bool IsFinished();  // override slot 11, 0x00718730
     virtual int IsInterruptible();  // override slot 12, 0x00718740
     GameModeGUI(const GameModeGUI& other);  // 0x00718760
-    GameModeGUI(int a, int b);  // 0x00719080
+    GameModeGUI(GameModeController* controller, CameraRig* camera);  // 0x00719080
     bool HandleMessage_AreaTransitionMessage(const ::AreaTransitionMessage& message);  // 0x007180E0
-    bool HandleMessage_FindAbilityChainsMessage(void* message);   // body uses the raw parameter  // 0x00718090
+    bool HandleMessage_FindAbilityChainsMessage(const ::FindAbilityChainsMessage& message);  // 0x00718090
     bool HandleMessage_GiftItemMessage(const ::GiftItemMessage& message);  // 0x00718210
-    bool HandleMessage_PerformAbilityMessage(void* message);   // body uses the raw parameter  // 0x00718110
-    bool HandleMessage_ShowAllGuiLabelsMessage(const ShowAllGuiLabelsMessage& msg);   // body uses the raw parameter  // 0x007182E0
+    bool HandleMessage_PerformAbilityMessage(const ::PerformAbilityMessage& message);  // 0x00718110
+    bool HandleMessage_ShowAllGuiLabelsMessage(const ::ShowAllGuiLabelsMessage& msg);  // 0x007182E0
     void RegisterHandler_AreaTransitionMessage();  // 0x00718A60
     void RegisterHandler_ExitToStartMenuMessage();  // 0x00718AF0
     void RegisterHandler_FindAbilityChainsMessage();  // 0x007189D0

@@ -328,6 +328,9 @@ class GFxInputEventsQueue
     UInt unk7F8;
 
     GFxInputEventsQueue();
+
+    // Advance (0x00959B00) drains the queue while either of these is set.
+    bool IsEmpty() const { return unk7D4 == 0 && unk7F8 == 0; }
 };
 
 class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
@@ -738,6 +741,9 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     void DoActions();
 
+    // 0x00958050: called by Advance for each mouse after its entity is known; calls the keyboard-focus helper 0x00956C00.
+    void FUN_00958050(UInt mouseIndex, GFxASCharacter* ptopMouseCharacter);
+
     void DoActionsForSession(UInt sessionId);
 
     ActionEntry* InsertEmptyAction(Priority rioArg = AP_Frame) { return ActionQueue.InsertEntry(rioArg); }
@@ -846,15 +852,19 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     GFxKeyboardState* GetKeyboardState() const { return pKeyboardState; }
 
     protected:
+    // 0x1C bytes on Advance's stack (0x00959A63): the constructor zeroes the pointer at +0, the word at +0x18 and the byte at
+    // +0x1B and nothing else; FinalizeProcessFocusKey 0x009533A0 reads the index at +4, four floats at +8..+0x14 (the
+    // focus rectangle, copied to +0xAD4), the word at +0x18 (copied to +0xAD0) and the flag at +0x1B.
     struct ProcessFocusKeyInfo
     {
         GPtr<GFxASCharacter> CurFocused;
         int CurFocusIdx;
-        GTL::garray<GPtr<GFxASCharacter> > TabableArray;
-        bool TabIndexed;
+        Float FocusRectLeft, FocusRectTop, FocusRectRight, FocusRectBottom;
+        UInt16 FocusRectAngle;
+        UInt8 unk1A;
         bool Initialized;
 
-        ProcessFocusKeyInfo():Initialized(false) {}
+        ProcessFocusKeyInfo():FocusRectAngle(0), Initialized(false) {}
     };
 
     void ProcessFocusKey(short keycode, GFxEvent::EventType event,

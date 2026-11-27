@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
-class BuyItemMessage; class CResGFF; class ItemRepository; class SellItemMessage; class StoreItem;
+class BuyItemMessage; class CResGFF; class ItemRepository; class SellItemMessage;
 namespace Gff4 { class BlockRef; }
 class CloseStoreMessage;
 class OpenStoreMessage;
@@ -32,7 +32,7 @@ public:
     virtual void RestoreState();  // override slot 86, 0x005BDCF0
     virtual void Update();  // override slot 87, 0x005BDCF0
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0 of the table at +24, 0x007EBCE0
-    virtual Store* Clone();  // covariant: Clone 0x007ED7D0 is the return adjuster (slot 1 of the table at +24), the body is 0x007ED2D0 (CloneObject, slot 5)
+    virtual Store* Clone();  // covariant: the body 0x007ED2D0 (slot 5 of the table at +24); 0x007ED7D0 is the return adjuster (slot 1)
     virtual int RegisterClass();  // override slot 2 of the table at +24, 0x007ED810
     virtual void RegisterMessageHandlers();  // override slot 3 of the table at +24, 0x007ED7E0
     // virtual ~Store();  // override slot 4 of the table at +24, 0x007EBCA0 (not declared: secondary table)
@@ -45,21 +45,22 @@ public:
     virtual void* FindItemByTag(void* tag);  // override slot 1 of the table at +1088, 0x007EB4E0
     virtual int unk14();                     // override slot 5 of the table at +1088
     virtual ItemLocation* GetItemLocation();  // override slot 6 of the table at +1088, 0x007EB500
-    unsigned char BuyItem(void* creature, void* item, int count);  // 0x007ECF00
-    int GetBuyPrice(StoreItem* item, int count);  // 0x007EB770
-    int GetSellPrice(StoreItem* item, int count);  // 0x007EB6F0
-    bool HandleMessage_BuyItemMessage(const BuyItemMessage* message);  // 0x007ED340
-    bool HandleMessage_OpenStoreMessage(void* msg);  // 0x007EB9D0
-    bool HandleMessage_SellItemMessage(const SellItemMessage* message);  // 0x007EC740
+    bool BuyItem(CCCreature* creature, CCItem* item, int count);  // 0x007ECF00
+    int GetBuyPrice(CCItem* item, int count);  // 0x007EB770
+    int GetSellPrice(CCItem* item, int count);  // 0x007EB6F0
+    bool HandleMessage_BuyItemMessage(const ::BuyItemMessage& message);  // 0x007ED340
+    bool HandleMessage_OpenStoreMessage(const ::OpenStoreMessage& message);  // 0x007EB9D0
+    bool HandleMessage_SellItemMessage(const ::SellItemMessage& message);  // 0x007EC740
+    bool HandleMessage_CloseStoreMessage(const ::CloseStoreMessage& message);  // 0x007EC8B0
     unsigned int LoadFromAreaStruct(CResGFF* gff, unsigned int* structHandle, Gff4::BlockRef* blockRef);  // 0x007EB7F0
     void RegisterHandler_BuyItemMessage();  // 0x007ED770
     void RegisterHandler_CloseStoreMessage();  // 0x007ED270
     void RegisterHandler_OpenStoreMessage();  // 0x007EBAE0
     void RegisterHandler_SellItemMessage();  // 0x007ED210
-    bool SellItem(void* creature, void* item, int count);  // 0x007EC2C0
+    bool SellItem(CCCreature* creature, CCItem* item, int count);  // 0x007EC2C0
     Store(const Store& source);  // 0x007EC4F0
     Store();  // 0x007ED830
-    int WillBuy(void* item, int unused, int arg3);  // 0x007EBD00
+    int WillBuy(CCItem* item, int unused, int count);  // 0x007EBD00
 
     SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLookup> inventory;  // +0x444
     SmartData::Attribute<int> markUp;  // +0x454

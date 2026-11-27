@@ -1,9 +1,11 @@
 #pragma once
-// Drafted by tools/gen_headers.py for Renderer::GDynamicVertexStream: verify and fix; every line is from what matched files prove.
-// sizeof 0xB4 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
 
-namespace Graphics { class IndexRenderStream; }
+namespace Graphics {
+class Batch;
+class IndexRenderStream;
+class VertexRenderStream;
+}
 
 namespace Renderer {
 class GDynamicVertexStream {
@@ -27,13 +29,39 @@ public:
 
     int unk0;  // +0x0
     int unk4;  // +0x4
-    int unk8;  // +0x8: ScaleformRenderer::DrawLineStrip 0x00A20E80 draws only when the dword at renderer+0x244 (stream +0x8) is non-zero
-    char pad_000C[0x14];  // +0xC nothing proves a field here
+    void* unk8;  // +0x8: source vertex data
+    const unsigned short* unk0C;  // +0xC: source indices
+    int unk10;
+    int unk14;
+    int unk18;
+    int unk1C;
     int unk20;  // +0x20
-    char pad_0024[0x8];  // +0x24 nothing proves a field here
+    Graphics::VertexRenderStream* unk24;
+    Graphics::IndexRenderStream* unk28;
     int unk2C;  // +0x2C: DrawLineStrip 0x00A20E80 clears the dword at renderer+0x268 (stream +0x2C) after drawing
     Graphics::IndexRenderStream* unk30;  // +0x30: ScaleformRenderer::SetIndexData 0x00A208E0 (stream at renderer+0x23C) clears it and stores the GraphicsDriver::CreateIndexStream result at renderer+0x26C
-    char pad_0034[0x80];  // +0x34 to the end, nothing proves a field
+    Graphics::Batch* unk34[4];
+    Graphics::Batch* unk44[4];
+    Graphics::Batch* unk54;
+    int unk58[4];
+    Graphics::Batch* unk68[4];
+    int unk78;
+    int unk7C;
+    int unk80;
+    int unk84;
+    unsigned char unk88;
+    unsigned char unk89;
+    char pad_008A[2];
+    int unk8C;
+    int unk90;
+    int unk94;
+    int unk98;
+    int unk9C;
+    int unkA0;
+    int unkA4;
+    int unkA8;
+    int unkAC;
+    int unkB0;
 };
 }
 typedef char Renderer__GDynamicVertexStream_off_unk0[offsetof(Renderer::GDynamicVertexStream, unk0) == 0x0 ? 1 : -1];

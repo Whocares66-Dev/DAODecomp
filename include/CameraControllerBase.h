@@ -5,7 +5,9 @@
 #include "Math/Vector3f.h"
 typedef unsigned int ObjectId;
 #include <stddef.h>
-class CameraRig; class Vector3;
+class CameraRig;
+class CCCreature;
+namespace Math { class Vector4f; }
 
 class CameraControllerBase {
 public:
@@ -19,7 +21,7 @@ public:
     virtual void Update(float dt);  // new slot 7, 0x007EEB70
     virtual void SnapToTarget();  // new slot 8, 0x005BDCF0
     virtual void ResetBehind();  // new slot 9, 0x007EE9A0
-    virtual void vf28();  // new slot 10, 0x00738C90
+    virtual void vf28(int a, int b);  // new slot 10, 0x00738C90
     virtual ECBase::ECString GetModeName() = 0;  // new slot 11, 0x008E17D6
     virtual Vector3f GetFocus() const = 0;  // new slot 12, 0x008E17D6
     virtual float* GetPivotOffset(float* out);  // new slot 13, 0x007EDC40
@@ -34,18 +36,26 @@ public:
     void ApplyZoomDelta(float delta);  // 0x007EDBD0
     CameraControllerBase(CameraRig* param_1);  // 0x007EE9B0
     void ClearWheelAccumulator();  // 0x007EDBC0
-    static void* __stdcall FindCreature(unsigned int id);  // 0x007EE810
-    Vector3* GetCameraPlace(Vector3* out);  // 0x007EE8F0
+    CCCreature* FindCreature(unsigned int id);  // 0x007EE810
+    Math::Vector4f* GetCameraPlace(Math::Vector4f* out);  // 0x007EE8F0
     float GetNormalizedZoom();  // 0x007EE7D0
-    void* GetOrbitOffset(void* out);  // 0x007EDC10
+    Math::Vector4f* GetOrbitOffset(Math::Vector4f* out);  // 0x007EDC10
     float GetZoomRange();  // 0x007EE750
     float NormalizeZoom(float zoom);  // 0x007EE770
+    __declspec(noalias)
+    void ReadInput(float* yaw, float* pitch, float* zoom, float dt, unsigned int* horizontal, int* vertical, char* directional);  // 0x007EDC60
     void SetObjectFollowed(unsigned int objectId, bool follow);  // 0x007EED00
     void SetTarget(unsigned int id);  // 0x007EE840
     void TurnBehind(unsigned int id);  // 0x007EE880
     void UpdateTargetHeight(float dt);  // 0x007EEA70
     float Zoom();  // 0x007EE7E0
 
+    static const float s_noTargetHeight;
+
+private:
+    bool ReadCreatureHeight(unsigned int target, float& height);
+
+public:
     CameraRig* rig;  // +0x4
     ObjectId targetId;  // +0x8 structs.csv
     float farRadius;  // +0xC

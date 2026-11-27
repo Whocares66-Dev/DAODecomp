@@ -14,11 +14,10 @@
 #include "GroupHostility.h"
 #include "CCCombatData.h"
 #include "CCCreature.h"
-
-class OnlineFeatures {
-public:
-    void SendOnlineTelemetry(unsigned tag1, unsigned tag2, void* text, int zero);
-};
+#include "OnlineFeatures.h"
+#include "CCObject.h"
+#include "Math/Vector3.h"
+#include <math.h>
 
 namespace Camera {
 void* __cdecl GetCurrentAreaChunkManager();
@@ -35,6 +34,7 @@ class WorldObject;
 
 class Vec4;
 
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template<> std::vector<CCCreature**>::size_type std::vector<CCCreature**>::size() const;
 
 extern CClientExoApp* g_clientExoApp;
@@ -48,6 +48,36 @@ void CameraControllerExplore::SetPitchLockForView()
 {
     static const int s_pitchLockByView[2] = { 0, 1 };
     pitchLock = s_pitchLockByView[tacticalViewFlag];
+}
+
+// FUNCTION: 0x0076EAB0
+float CameraControllerExplore::GetViewBlend(int towardTactical)
+{
+    float result = 0.0f;
+    float zoom = ((CameraControllerBase*)this)->Zoom();
+    if (towardTactical == 0) {
+        if (zoom >= s_closeViewZoom) {
+            float a = fabsf(zoomMost - s_closeViewZoom);
+            if (a > 0.0f) {
+                result = 1.0f - fabsf(zoom - zoomMost) / a;
+            }
+        }
+    } else {
+        if (zoom < s_closeViewZoom) {
+            float a = fabsf(zoomLeast - s_closeViewZoom);
+            if (a > 0.0f) {
+                result = 1.0f - fabsf(zoom - zoomLeast) / a;
+            }
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x0076EBB0
+void* CameraControllerExplore::GetFocusOffset(void* out)
+{
+    *(__m128*)out = _mm_add_ps(*(__m128*)&panOffset, *(__m128*)&dragPanOffset);
+    return out;
 }
 
 // From src/Camera/0x0076EC00_CameraControllerExplore_ClearPan.cpp
@@ -69,13 +99,13 @@ void CameraControllerExplore::SendCameraTelemetry()
     if (EclipseGame::Get() != 0) {
         if (usageCloseSeconds > 0) {
             float zoom = usageZoomSum / (float)usageCloseSeconds;
-            std::wstring text;
+            ECBase::ECString text;
             ECBase::ECString::Format(&text, (unsigned short*)L"%0.4f", (double)zoom);
             EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x47434D44, &text, 0);
         }
         if (usageSeconds > 0) {
             float pct = ((float)usageTacticalSeconds / (float)usageSeconds) * 100.0;
-            std::wstring text;
+            ECBase::ECString text;
             ECBase::ECString::Format(&text, (unsigned short*)L"%1.1f", (double)pct);
             EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x47435450, &text, 0);
         }
@@ -110,6 +140,59 @@ ECBase::ECString CameraControllerExplore::GetModeName()
 bool CameraControllerExplore::IsTacticalCamera()
 {
     return tacticalViewFlag == 1;
+}
+
+// FUNCTION: 0x0076EF60
+bool CameraControllerExplore::IsPanDragging()
+{
+    int atNoPoint;
+    if (panDragAnchor[0] == s_noPanDragPoint.x && panDragAnchor[1] == s_noPanDragPoint.y) {
+        atNoPoint = 1;
+    } else {
+        atNoPoint = 0;
+    }
+    unsigned char v = (unsigned char)atNoPoint;
+    return !v;
+}
+
+// FUNCTION: 0x0076F0B0
+void CameraControllerExplore::UpdateCollisionMode()
+{
+    float zoom = Zoom();
+    CameraRig* r = rig;
+    if (zoom == zoomLeast) {
+        if (roomLevel != 0) {
+            r->SetCollisionMode(0, false);
+            return;
+        }
+        r->SetCollisionMode(3, false);
+        return;
+    }
+    if (zoom < s_closeViewZoom) {
+        r->SetCollisionMode(2, false);
+        return;
+    }
+    r->SetCollisionMode(1, false);
+}
+
+// FUNCTION: 0x0076F120
+void CameraControllerExplore::UpdateFieldOfView()
+{
+    float zoom = Zoom();
+    if (zoom >= s_closeViewZoom) {
+        rig->SetFOV(s_closeFieldOfView, 0.0f, 0);
+        return;
+    }
+    float blend = GetViewBlend(true);
+    rig->SetFOV((1.0f - blend) * s_closeFieldOfView + s_tacticalFieldOfView * blend, 0.0f, 0);
+}
+
+// FUNCTION: 0x0076F550
+void CameraControllerExplore::SetPitchFromZoom()
+{
+    float z = GetNormalizedZoom();
+    float pitch = (1.0f - z) * s_tacticalPitchDegrees + closePitchDegrees * z;
+    rig->SetPitch(pitch * 0.017453279346227646);
 }
 
 // From src/Camera/0x0076F6E0_CameraControllerExplore_IsCameraAboveRoofCutoff.cpp
@@ -148,6 +231,25 @@ void CameraControllerExplore::UpdateUsageStats(float dt)
             }
         }
     }
+}
+
+// FUNCTION: 0x0076FAA0
+void CameraControllerExplore::OnZoomChanged(float zoom)
+{
+    if (tacticalViewFlag == 1) {
+        if (blocked != 0) {
+            float value = s_closeViewZoom > zoomSetting ? s_closeViewZoom : zoomSetting;
+            tacticalBlocked = 1;
+            zoomSetting = value;
+        }
+    } else {
+        if (zoom < 0.0f && !IsTacticalViewClear(false)) {
+            float value = zoomSetting > s_closeViewZoom ? zoomSetting : s_closeViewZoom;
+            zoomSetting = value;
+        }
+        if (zoom > 0.0f) tacticalBlocked = 0;
+    }
+    CameraControllerBase::OnZoomChanged(zoom);
 }
 
 // From src/Camera/0x0076FB60_CameraControllerExplore_StepFocusEase.cpp
@@ -241,3 +343,66 @@ bool CameraControllerExplore::IsHostileTargetInCentre(void* leader, void* partyL
     }
     return result;
 }
+
+static __forceinline void AddVec4(Math::Vector4f& dst, const Math::Vector4f& rhs)
+{
+    *(__m128*)&dst = _mm_add_ps(*(__m128*)&dst, *(__m128*)&rhs);
+}
+
+// FUNCTION: 0x00770BB0
+void CameraControllerExplore::KeepInView(CCObject* leader, std::vector<unsigned int>* partyList)
+{
+    static float s_keepInViewMarginFraction = 0.25f;
+    if (panDragAnchor[0] != s_noPanDragPoint.x || panDragAnchor[1] != s_noPanDragPoint.y) {
+        *(__m128*)&panOffset = _mm_add_ps(*(__m128*)&dragPanOffset, *(__m128*)&panOffset);
+        ((volatile Math::Vector4f*)&dragPanOffset)->x = 0.0f;
+        ((volatile Math::Vector4f*)&dragPanOffset)->y = 0.0f;
+        ((volatile Math::Vector4f*)&dragPanOffset)->z = 0.0f;
+        panDragAnchor[0] = s_noPanDragPoint.x;
+        panDragAnchor[1] = s_noPanDragPoint.y;
+    }
+    struct Local { Math::Vector4f delta; Vector3 p; } local;
+    *(__m128*)&local.delta = _mm_sub_ps(*(__m128*)&targetLastPosition, *(__m128*)&leader->position);
+    local.delta.z = 0.0f;
+    if (IsHostileTargetInCentre(leader, partyList)) {
+        RectI rect;
+        EclipseGame::Get()->GetClientRect(&rect);
+        int marginX = 0;
+        Vector3::ProjectOnto(&local.p, (const Vector3*)&local.delta, (const Vector3*)&flatRight);
+        float len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
+        if (len > 0.0f) {
+            marginX = (int)((float)rect.right * s_keepInViewMarginFraction);
+        }
+        int marginY = 0;
+        Vector3::ProjectOnto(&local.p, (const Vector3*)&local.delta, (const Vector3*)&flatForward);
+        len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
+        if (len > 0.0f) {
+            marginY = (int)((float)rect.bottom * s_keepInViewMarginFraction);
+        }
+        ECBase::ECDynArray<unsigned int>& party = *reinterpret_cast<ECBase::ECDynArray<unsigned int>*>(partyList);
+        unsigned int i = 0;
+        if (partyList->size() > i) {
+            do {
+                if (*(char*)(party[i] + 4) != 0) {
+                    if (!IsObjectOnScreen(*(WorldObject**)party[i], 0, marginX, marginY)) {
+                        goto offscreen;
+                    }
+                }
+                i = i + 1;
+            } while (i < partyList->size());
+        }
+        goto add;
+    }
+offscreen:
+    if (!ObjectScreenPosition(leader, 0)) {
+add:
+        AddVec4(panOffset, local.delta);
+    }
+    *(__m128*)&local.delta = _mm_sub_ps(*(__m128*)&focus, *(__m128*)&leader->position);
+    local.delta.z = 0.0f;
+    if ((float)(local.delta.x * local.delta.x + local.delta.y * local.delta.y + local.delta.z * local.delta.z) <
+        (float)(panOffset.x * panOffset.x + panOffset.y * panOffset.y + panOffset.z * panOffset.z)) {
+        *(__m128*)&panOffset = *(__m128*)&local.delta;
+    }
+}
+

@@ -18,6 +18,11 @@ public:
     virtual ~GUIFadeToBlackLoading();  // override slot 4, 0x00728440
     virtual void OnShow();  // override slot 5, 0x007281C0
     GUIFadeToBlackLoading();  // 0x00728ED0
+    GUIFadeToBlackLoading(const GUIFadeToBlackLoading& other)
+        : GUIScene(other)
+    {
+        unkC0 = other.unkC0;
+    }
     bool HandleMessage_FadeCompleteMessage(const ::FadeCompleteMessage& message);  // 0x007281B0
     void RegisterHandler_FadeCompleteMessage();  // 0x007287C0
 

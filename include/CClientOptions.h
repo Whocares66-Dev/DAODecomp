@@ -15,6 +15,7 @@
 
 #include "DebugOptions.h"
 class CommitOptionsMessage;
+class IniFile;
 class RestoreDefaultsMessage;
 class SetClientOptionMessage;
 
@@ -22,10 +23,11 @@ class CClientOptions : public SmartData::SmartObject {
 public:
     CClientOptions();                          // 0x005E7DD0
     CClientOptions(const CClientOptions& other);  // 0x005E7440
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual SmartData::SmartObject* Clone();
-    virtual int RegisterClass();
-    virtual void RegisterMessageHandlers();
+    virtual Messages::ClassInfo* GetClassInfo();       // 0x005E52A0
+    virtual SmartData::SmartObject* Clone();    // 0x005E7C70
+    virtual int RegisterClass();                       // 0x005E7DB0
+    virtual void RegisterMessageHandlers();          // 0x005E7CE0
+    virtual void OnNotify(void* observable);    // 0x005E3B80
     virtual ~CClientOptions();                 // 0x005E4CA0 (the slot 4 entry is 0x005E6040)
 
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()       // StaticClassInfo 0x005DD750
@@ -48,6 +50,7 @@ public:
     bool HandleMessage_CommitOptionsMessage(const ::CommitOptionsMessage& message);  // 0x005E6B60
     bool HandleMessage_RestoreDefaultsMessage(const ::RestoreDefaultsMessage& message);  // 0x005E61A0
     bool HandleMessage_SetClientOptionMessage(const ::SetClientOptionMessage& message);  // 0x005DE180
+    bool LoadGroupFromIni(unsigned int group, IniFile* ini);  // 0x005DE2B0
     void LoadFromDragonAgeIni();               // 0x005E6600
     void RegisterHandler_CommitOptionsMessage();       // 0x005E7BF0
     void RegisterHandler_RestoreDefaultsMessage();     // 0x005E6200
@@ -56,7 +59,6 @@ public:
     void RevertAll();                          // 0x005E5F60
     void SaveToDragonAgeIni();                 // 0x005E6280
     void SendOptionTelemetry(unsigned int tab, ECBase::ECString* name, unsigned int id);  // 0x005DEC10
-    int VectorIndexOf(const std::pair<int,int>& value);  // 0x005DF7E0
 
     SmartData::Attribute<int> attr58;  // +0x58
     SmartData::Attribute<int> attr68;  // +0x68
@@ -134,7 +136,7 @@ public:
     ECBase::ECString str550;                   // +0x550: 0x005E8487
     ECBase::ECDynArray<SmartData::SmartObject*> tabs;  // +0x56C: 0x005E849D
     DebugOptions debugOptions;                 // +0x57C: DebugOptions::DebugOptions 0x006F8A80 (0x2F8 bytes)
-    ECBase::ECDynArray<std::vector<ECBase::ECString> > v874;  // +0x874: 0x005E84C6
+    ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> > v874;  // +0x874: 0x005E84C6
     ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> > startupMovies;  // +0x884
     ECBase::ECDynArray<std::pair<int,int> > resolutions;  // +0x894
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >, SmartData::IndexedMemberLookup> screenResList;  // +0x8A4: "ScreenResList"

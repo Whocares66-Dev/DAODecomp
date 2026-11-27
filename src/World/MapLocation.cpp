@@ -1,12 +1,180 @@
 #include "MapLocation.h"
-#include "MapLocationConnection.h"
-#include <vector>
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "CGameObjectArray.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/StructReader.h"
 
 template<> ECBase::ECDynArray<MapLocationConnection>::ECDynArray(unsigned int);
-
 template<> ECBase::ECDynArray<MapLocationConnection>::~ECDynArray();
+template<> MapLocationConnection& ECBase::ECDynArray<MapLocationConnection>::operator[](unsigned int);
+template<> void std::vector<MapLocationConnection>::push_back(const MapLocationConnection&);
 
 inline MapLocationConnection::~MapLocationConnection() {}
+
+// FUNCTION: 0x00652600
+void MapLocation::SetLocName(void* update)
+{
+    static_cast<const LocString*>(update)->CopyTo(name.GetValueAddress());
+    name.NotifyObservers();
+}
+
+// FUNCTION: 0x0066DA00
+void MapLocation::SetStatus(int status, bool flag)
+{
+    if (!activatedOnce && state.Get() != 2 && status == 2) {
+        activatedOnce = 1;
+        if (!flag)
+            recentlyActivated.Set(true);
+    }
+
+    SmartData::Attribute<int>* current = &state;
+    if (status != current->Get()) {
+        lastState = *current;
+        current->Set(status);
+    }
+}
+
+// FUNCTION: 0x007C5A70
+unsigned int MapLocation::GetConnectionCount()
+{
+    MapLocationConnection* first = connections.RawFirst();
+    if (!first)
+        return 0;
+    return static_cast<unsigned int>(connections.RawLast() - first);
+}
+
+// FUNCTION: 0x007F6A80
+void MapLocation::RegisterObject(int ownerMapId)
+{
+    CGameObjectArray* objects = g_clientExoApp->objectArray;
+    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), reinterpret_cast<GameObject*>(this)));
+    g_clientExoApp->GetModule()->SetNamedSlot(tag.GetValueAddress(), CGameObject_data.Get());
+    this->ownerMapId = ownerMapId;
+}
+
+// FUNCTION: 0x007F6B60
+void MapLocation::SaveToStruct(void* saveStruct)
+{
+    Gff4::BlockRef* block = static_cast<Gff4::BlockRef*>(saveStruct);
+    if (block->block) {
+        CGameObject::SaveToStruct(block);
+        if (block->HasField(0x419e))
+            block->SetTlkString(0x419e, name.GetValueAddress());
+        block->SetStringById(0x4193, tag.GetValueAddress());
+        char value = static_cast<char>(state.Get());
+        block->SetInt8(0x4194, &value);
+        if (block->HasField(0x4199)) {
+            value = static_cast<char>(lastState.Get());
+            block->SetInt8(0x4199, &value);
+        }
+        value = static_cast<char>(recentlyActivated.Get());
+        block->SetInt8(0x4195, &value);
+        if (block->HasField(0x4198)) {
+            value = static_cast<char>(activatedOnce);
+            block->SetInt8(0x4198, &value);
+        }
+    }
+}
+
+// FUNCTION: 0x007F6C60
+bool MapLocation::GetConnection(unsigned int index, void* outConnection)
+{
+    bool result = false;
+    MapLocationConnection* out = static_cast<MapLocationConnection*>(outConnection);
+    if (out && index < connections.Count()) {
+        *out = connections[index];
+        result = true;
+    }
+    return result;
+}
+
+// StructReader declares the result buffer explicitly. In VC8 it is the first hidden
+// argument of an ECString value return, so the temporary gets normal C++ lifetime.
+typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString&);
+
+// FUNCTION: 0x007F6CE0
+void MapLocation::LoadFromResource(void* resourceStruct)
+{
+    Gff4::StructReader* reader = static_cast<Gff4::StructReader*>(resourceStruct);
+
+    unsigned char byte = 0;
+    Gff4::Field* field = reader->GetTemplateView().FindFieldById(0x5dc3);
+    unsigned char initialState = reader->ReadByte(field, &byte);
+    state.Set(initialState);
+
+    SmartData::Attribute<int>* current = &state;
+    const SmartData::InternalStorage<int>* storage = current;
+    lastState.value = storage->value;
+    const SmartData::ObserverNotification* notification = current;
+    lastState.observers = notification->observers;
+
+    unsigned int value = 0;
+    field = reader->GetTemplateView().FindFieldById(0x5dc4);
+    value = reader->ReadDword(field, &value);
+    x.Set(static_cast<float>(static_cast<int>(value)));
+    value = 0;
+    field = reader->GetTemplateView().FindFieldById(0x5dc5);
+    value = reader->ReadDword(field, &value);
+    y.Set(static_cast<float>(static_cast<int>(value)));
+
+    name.Set(reader->GetLocalisedString(0x5dc6, LocString()));
+    tooltip.Set(reader->GetLocalisedString(0x5dd4, LocString()));
+
+    const ReadStringValue readString = reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById);
+    tag.Set((reader->*readString)(0x5dc7, ECBase::ECString()));
+    areaTag.Set((reader->*readString)(0x5dc8, ECBase::ECString()));
+    waypointOverride.Set((reader->*readString)(0x5dcd, ECBase::ECString()));
+
+    unsigned char* defaultByte = reinterpret_cast<unsigned char*>(&value);
+    *defaultByte = 0;
+    field = reader->GetTemplateView().FindFieldById(0x5dc9);
+    terrain = reader->ReadByte(field, defaultByte);
+    *defaultByte = 0;
+    field = reader->GetTemplateView().FindFieldById(0x5dca);
+    unsigned char locationType = reader->ReadByte(field, defaultByte);
+    type.Set(locationType);
+}
+
+// FUNCTION: 0x007F7090
+void MapLocation::LoadFromSave(void* saveStruct)
+{
+    Gff4::BlockRef* block = static_cast<Gff4::BlockRef*>(saveStruct);
+    unsigned int value;
+    if (block->block) {
+        if (block->HasField(0x17)) {
+            value = 0;
+            CGameObject_data.Set(block->GetRawDword(0x17, &value));
+        }
+        if (block->HasField(0x419e)) {
+            value = 0;
+            LocString loc = block->GetTlkString(0x419e, reinterpret_cast<void**>(&value));
+            if (!loc.GetText()->empty())
+                name.Set(loc);
+        }
+        if (block->HasField(0x4199)) {
+            value = 0;
+            lastState.Set(static_cast<signed char>(block->GetUInt8(0x4199, reinterpret_cast<unsigned char*>(&value))));
+        }
+        value = 0;
+        state.Set(static_cast<signed char>(block->GetUInt8(0x4194, reinterpret_cast<unsigned char*>(&value))));
+        value = 0;
+        recentlyActivated.Set(block->GetUInt8(0x4195, reinterpret_cast<unsigned char*>(&value)) == 1);
+        if (block->HasField(0x4198)) {
+            value = 0;
+            activatedOnce = block->GetUInt8(0x4198, reinterpret_cast<unsigned char*>(&value)) != 0;
+        }
+    }
+}
+
+// FUNCTION: 0x007F73E0
+MapLocation::~MapLocation()
+{
+    int id = CGameObject_data.Get();
+    g_clientExoApp->GetModule()->RemoveNamedSlot(tag.GetValueAddress(), id);
+    CGameObjectArray* objects = g_clientExoApp->objectArray;
+    objects->RemoveObject(CGameObject_data.Get());
+}
 
 // FUNCTION: 0x007F7AE0
 MapLocation::MapLocation(unsigned int owner)

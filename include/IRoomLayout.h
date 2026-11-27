@@ -60,7 +60,7 @@ public:
     virtual float GetFogMaxDistance();      // slot 13, 0x005CE2F0
     virtual float GetFogMinDistance();      // slot 14, 0x005CE300
     virtual float GetFogMaxIntensity();     // slot 15, 0x005CE310
-    virtual void vf40();                    // slot 16, Stub::SetVector4_0x50 0x005CE3A0
+    virtual void vf40(const Math::Vector4f& value);  // slot 16, Stub::SetVector4_0x50 0x005CE3A0
     virtual void SetFogMaxDistance(float);  // slot 17, 0x005CE320
     virtual void SetFogMinDistance(float);  // slot 18, 0x005CE330
     virtual void SetFogMaxIntensity(float); // slot 19, 0x005CE340
@@ -77,10 +77,10 @@ public:
     virtual void CountModelUses(void* counts);  // slot 30, Stub::NoOp_4 (CRoom 0x005D3430)
     virtual void Show(bool shown);          // slot 31, Stub::NoOp_4 0x00455850 (CRoom 0x005D2360); vftable 0x00B5875C has 32 slots
 
-    // 0x00A28FC0: the room's own bit and the bits of the rooms it sees, through the layout (none: all bits set)
-    void BuildVisibilityMasks(IAreaLayout* layout);
-    // 0x00A285C0: the scene objects' array at +0x2A8 (Graphics::ISceneInstance::RemoveLayoutObjects 0x0053A400)
-    ECBase::ECDynArray<GraphicsStructures::Object*>* GetSceneObjectVector();
+    void QueueFreeLevelMemory(int level);  // 0x005D2230
+    ECBase::ECDynArray<GraphicsStructures::Object*>* GetSceneObjectVector();  // 0x00A285C0
+    // The room's own bit and the bits of the rooms it sees through the layout (none: all bits set).
+    void BuildVisibilityMasks(IAreaLayout* layout);  // 0x00A28FC0
     void* GetSceneObjectsBegin();  // 0x00A29230: the scene objects' first element
     // 0x005BDCF0, a folded empty member (Stub::NoOp) called on the room after its objects are removed
     // (RemoveLayoutObjects 0x0053A491); its own name is not in the address library

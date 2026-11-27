@@ -1,81 +1,154 @@
 #include "GUI/GUILevelUp.h"
-#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/Observer.h"
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "GUI/GUIScene.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "GUI/GUICharGenBase.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
 
-namespace SmartData {
-class AttrA {
-public:
-    virtual void* FindMember();
-    virtual ~AttrA();
-};
+#include "AIMaster.h"
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "CScriptEvent.h"
+#include "CharGenSelectLevelupClassMessage.h"
+#include "CharGenStartMessage.h"
+#include "MessageRegistry.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "SmartData/TokenManager.h"
+
+// CharGenSelectLevelupClassMessage's type-init guard (its GetType/InitType, src/Messaging/CharGenSelectLevelupClassMessage.cpp).
+extern unsigned int DAT_00C36984;
+
+template<> void MessageFactoryRegistry::RegisterText<CharGenSelectLevelupClassMessage>(const ECBase::ECString&);
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILevelUp,
+    CharGenStartMessage, &GUI::GUILevelUp::HandleMessage> StartHandler;
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILevelUp,
+    CharGenSelectLevelupClassMessage, &GUI::GUILevelUp::HandleMessage> SelectClassHandler;
+
+template<> inline StartHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUILevelUp::*Callback)(const CharGenStartMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUILevelUp::HandleMessage_CharGenStartMessage;
 }
 
-namespace SmartData {
-class AttrB {
-public:
-    virtual ~AttrB();
-};
+template<> inline SelectClassHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUILevelUp::*Callback)(const CharGenSelectLevelupClassMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage;
 }
 
-namespace SmartData {
-class IAttribute;
+static __forceinline void LinkGameMessage(unsigned int& guard, Messages::ClassInfo& info)
+{
+    if ((guard & 1) == 0) {
+        guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        info.parent = &Messages::GameMessage::s_classInfo;
+    }
 }
 
-namespace SmartData {
-class Interface20 {
-public:
-    virtual void Slot0();
-};
-}
+namespace GUI {
 
-namespace SmartData {
-class Interface1C {
-public:
-    virtual void Slot0();
-};
-}
-
-
-// From src/GUI/0x00733940_GUI_GUILevelUp_GUILevelUp.cpp
 // FUNCTION: 0x00733940
-GUI::GUILevelUp::~GUILevelUp()
+GUILevelUp::~GUILevelUp()
 {
 }
 
-// From src/GUI/0x00733CB0_GUI_GUILevelUp_GUILevelUp_constGUILevelUp.cpp
+// FUNCTION: 0x00733AA0
+Messages::ClassInfo* GUILevelUp::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
 // FUNCTION: 0x00733CB0
-GUI::GUILevelUp::GUILevelUp(const GUILevelUp& src) : GUICharGenBase(src)
+GUILevelUp::GUILevelUp(const GUILevelUp& src) : GUICharGenBase(src)
 {
 }
 
-// From src/GUI/0x00734080_GUI_GUILevelUp_Clone.cpp
+// FUNCTION: 0x00733D10
+bool GUILevelUp::HandleMessage_CharGenStartMessage(const CharGenStartMessage& message)
+{
+    CCModule* module = g_clientExoApp->GetModule();
+    ObjectId creator = module->CGameObject_data.Get();
+    CScriptEvent* event = new CScriptEvent();
+    event->creator = creator;
+    event->SetObject(0, message.field4);
+    event->type = 0x2C;
+    event->SetInteger(0, message.field8);
+    g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
+    return true;
+}
+
+// FUNCTION: 0x00733DD0
+bool GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage(const CharGenSelectLevelupClassMessage& message)
+{
+    CCModule* module = g_clientExoApp->GetModule();
+    ObjectId creator = module->CGameObject_data.Get();
+    CScriptEvent* event = new CScriptEvent();
+    event->creator = creator;
+    event->SetObject(0, message.unk4);
+    event->type = 0x34;
+    event->SetInteger(0, message.unk8);
+    g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
+    return true;
+}
+
+// FUNCTION: 0x00733E90
+void GUILevelUp::RegisterHandler_CharGenStartMessage()
+{
+    StartHandler* handler = new StartHandler;
+    LinkGameMessage(CharGenStartMessage::GetType::s_guard, CharGenStartMessage::s_classInfo);
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&CharGenStartMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+}
+
+// FUNCTION: 0x00733F40
+void GUILevelUp::RegisterHandler_CharGenSelectLevelupClassMessage()
+{
+    SelectClassHandler* handler = new SelectClassHandler;
+    LinkGameMessage(DAT_00C36984, CharGenSelectLevelupClassMessage::s_classInfo);
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&CharGenSelectLevelupClassMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+}
+
 // FUNCTION: 0x00734080
-SmartData::SmartObject* GUI::GUILevelUp::Clone()
+SmartData::SmartObject* GUILevelUp::Clone()
 {
     return new GUILevelUp(*this);
 }
 
-// From src/GUI/0x007340F0_GUI_GUILevelUp_RegisterMessageHandlers.cpp
 // FUNCTION: 0x007340F0
-void GUI::GUILevelUp::RegisterMessageHandlers()
+void GUILevelUp::RegisterMessageHandlers()
 {
     GUICharGenBase::RegisterMessageHandlers();
-    GUILevelUp* self = (GUILevelUp*)MessageRegistry::Get();
+    GUILevelUp* self = reinterpret_cast<GUILevelUp*>(MessageRegistry::Get());
     self->RegisterHandler_CharGenStartMessage();
-    self = (GUILevelUp*)MessageRegistry::Get();
+    self = reinterpret_cast<GUILevelUp*>(MessageRegistry::Get());
     self->RegisterHandler_CharGenSelectLevelupClassMessage();
+}
+
+// The executable leaves eax as is when already registered.
+#pragma warning(push)
+#pragma warning(disable: 4716)
+// FUNCTION: 0x00734110
+int GUILevelUp::RegisterClass()
+{
+    StaticClassInfo();
+    if (s_classInfo.id == -1) {
+        GUICharGenBase::RegisterClass();
+        GUILevelUp::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
+
+// FUNCTION: 0x00734230
+GUILevelUp::GUILevelUp()
+    : GUICharGenBase(L"LevelUp", 8)
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GUILevelUp", this);
+    MessageFactoryRegistry::Get()->RegisterText<CharGenSelectLevelupClassMessage>(L"CharGenSelectLevelupClassMessage");
+}
+
 }

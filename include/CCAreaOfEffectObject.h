@@ -5,12 +5,12 @@
 class StateAnimator;
 class CCAreaOfEffectObject : public CCObject {
 public:
-    virtual ~CCAreaOfEffectObject();  // slot 0, 0x007E5930
+    virtual ~CCAreaOfEffectObject();  // 0x007E5770 (deleting destructor in slot 0 at 0x007E5930)
     virtual int vf0C();  // slot 3 (CGameObject), not yet matched
     virtual void SaveToStruct(void* saveStruct);  // override slot 21, matched, 0x007E4C70
     virtual void OnPositionChanged(void* position, int flag);  // override slot 31, matched, 0x007E64A0
     virtual void EventHandler(int event, int a, void* data, int b, int c);  // override slot 50, matched, 0x007E4A50
-    virtual void SetLocation(CCArea *area, void*position, int flag);
+    virtual void SetLocation(CCArea* area, void* position, int flag);  // slot 62, 0x007E60D0
     virtual void RemoveFromArea();  // override slot 63, matched, 0x007E5670
     virtual void RestoreState();  // override slot 86, matched, 0x007E6410
     virtual void Update();  // override slot 87, matched, 0x007E4AF0
@@ -35,12 +35,15 @@ public:
     void* stateBuffer0;  // +0x440
     void* stateBuffer1;  // +0x444
     unsigned int* stateFlags;  // +0x448
-    unsigned char unk44C[0x18];
+    int unk44C[6];  // +0x44C: two groups of three dwords initialized together
     int stateCount;  // +0x464
     float radius;  // +0x468
     float width;  // +0x46C
     float length;  // +0x470
-    unsigned char unk474[0xF];
+    int unk474;
+    int unk478;
+    int unk47C;
+    unsigned char unk480[3];
     unsigned char shape;  // +0x483
     void* stateBuffer2;  // +0x484
     void* scene;  // +0x488

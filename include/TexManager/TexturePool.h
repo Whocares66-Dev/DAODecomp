@@ -26,7 +26,7 @@ public:
     void AddTextureSize(TexManager::Texture* texture);  // 0x008477B0
     void DestroyAll();  // 0x008490A0
     void DestroyFreeTextures(int maxCount);  // 0x008481F0
-    void* find_pair(void* out, const std::wstring& key);  // 0x00847BE0
+    void* FindShapeList(void* out, const std::wstring& key);  // 0x00847BE0
     bool Initialize(int arg);  // 0x00849960
     void ReleaseTexture(void* ptr);  // 0x00848410
     void SubtractTextureSize(TexManager::Texture* texture);  // 0x008477F0
@@ -39,7 +39,7 @@ public:
 
     ECBase::ECDynArray<Spec> specs;  // +0x00
     int unk10;  // +0x10
-    std::map<TextureShape, std::vector<PoolEntry> > shapes;  // +0x14
+    std::map<TextureShape, ECBase::ECDynArray<PoolEntry> > shapes;  // +0x14
     TextureShape defaultShape;  // +0x20
     ECBase::ECDynArray<PoolEntry> defaultEntries;  // +0x34
     Multithreading::Mutex mutex;  // +0x44 structs.csv

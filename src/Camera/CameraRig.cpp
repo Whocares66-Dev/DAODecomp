@@ -1,151 +1,30 @@
 #include "CameraRig.h"
-#include "Quaternion.h"
+
+#include "Angle.h"
+#include "CameraControllerExplore.h"
+#include "CameraRigBehaviour.h"
 #include "CameraRigShake.h"
 #include "CCObject.h"
 #include "CClientExoApp.h"
-#include <xmmintrin.h>
-#include "CameraControllerExplore.h"
+#include "CGameObject.h"
 #include "GameModeController.h"
-#include "CameraRigBehaviour.h"
-#include "Math/Vector4f.h"
-#include "Math/Vector3.h"
-#include "ChunkPool.h"
-#include <map>
-#include "Map.h"
-#include <xtree>
-#include "ECBase/ECDynArray.h"
+#include "Math/Float4.h"
+#include "Math/VectorUA4f.h"
+
+#include <math.h>
 
 #pragma comment(linker, "/alternatename:?RemoveAt@?$ECDynArray@QAVCameraRigBehaviour@@@ECBase@@QAEXI@Z=?RemoveAt@?$ECDynArray@I@ECBase@@QAEXI@Z")
-
-namespace Angle {
-float Wrap(float angle, float lo, float hi);
-}
-
-
-extern float DAT_00AF14D0;
-
-extern float DAT_00B10810;
-
-extern double DAT_00AF0E50;
-
-extern double g_cameraYawOffsetDegrees;
 
 namespace Math {
 float __cdecl SineEaseLookup(float t);
 }
 
-
-class ScalarBlend {
-public:
-    char pad0[0x80];
-    float t;
-    float duration;
-    float start;
-    float end;
-    int mode;
-};
-
-class OrbitRecord {
-public:
-    char pad0[0x30];
-    float radiusA;
-    float pad1[3];
-    float radiusB;
-};
-
-class PositionBlend {
-public:
-    char pad0[0x10];
-    int from[4];
-    int to[4];
-    int pad1[(0x80 - 0x30) / 4];
-    float t;
-    float duration;
-    int pad2[(0x90 - 0x88) / 4];
-    int mode;
-};
-
-__declspec(align(16)) struct Vec4 {
-    float x, y, z, w;
-};
-
-__declspec(align(16)) struct Quat4 {
-    float x, y, z, w;
-};
-
-class GameObject {
-public:
-    virtual void* Slot0();
-    virtual void* Slot1();
-    virtual void* Slot2();
-    virtual void* Slot3();
-    virtual void* Slot4();
-    virtual void* Slot5();
-    virtual void* Slot6();
-};
-
-struct Record {
-    char pad0[0x10];
-    __m128 offset;
-    char pad20[0x30];
-    __m128 fallback;
-    char pad60[0x30];
-    unsigned int objectId;
-};
-
-struct Object {
-    char pad0[0x120];
-    __m128 centre;
-};
-
-struct Vec3 {
-    float x;
-    float y;
-    float z;
-};
-
-struct OrbitSource {
-    char pad0[0x40];
-    float blend;
-    char pad1[4];
-    float pitchRate;
-};
-
-class CameraBehaviour {
-public:
-    char pad0[0x10];
-    __m128 rawPosition;
-};
-
-class Behaviour {
-public:
-    int pad0[13];
-    float pullIn;
-};
-
-void operator delete(void* p);
-
-class CameraRigShake;
-
-class NearFadeTree {
-public:
-    char pad0[4];
-    void* head;
-    int size;
-    char pad1[8];
-    void* erase(void* retIter, void* firstCont, void* firstNode, void* lastCont, void* lastNode);
-    ~NearFadeTree() {
-        void* self[2];
-        void* last = head;
-        void* first = *(void* volatile*)last;
-        erase(self, this, first, this, last);
-        operator delete(head);
-        head = 0;
-        size = 0;
-    }
-};
-
-class CutscenePlayer;
+// These template members are called out of line in the executable.
+typedef Map<unsigned int, float>::Tree NearFadeEntries;
+template<> NearFadeEntries::iterator NearFadeEntries::_Mybase::find(const unsigned int& id);
+template<> void ECBase::ECDynArray<unsigned int>::Clear(bool release);
+template<> __declspec(noalias) void ECBase::ECDynArray<CameraRigBehaviour*>::RemoveAt(unsigned int index);
+template<> __declspec(noalias) void ECBase::ECDynArray<CameraRigBehaviour*>::InsertAt(CameraRigBehaviour* const& value, unsigned int index);
 
 extern float g_defaultFieldOfView;
 
@@ -158,20 +37,18 @@ const float CameraRig::s_defaultLimits[4] = {
     5.0f
 };
 
-struct __declspec(align(16)) RawVec4 {
-    float x, y, z, w;
-    __forceinline RawVec4& operator=(const RawVec4& o) {
-        *(__m128*)this = *(const __m128*)&o;
-        return *this;
-    }
-};
-
 static __forceinline float ZeroRawPos(float* raw)
 {
     raw[0] = 0.0f;
     raw[1] = 0.0f;
     raw[2] = 0.0f;
     return 0.0f;
+}
+
+static __forceinline Math::Vector4f& CopyPosition(Math::Vector4f& dest, const Math::Vector4f& source)
+{
+    dest.v = source.v;
+    return dest;
 }
 
 // From src/Camera/0x006C21C0_CameraRig_GetYawDegrees.cpp
@@ -184,14 +61,14 @@ float CameraRig::GetYawDegrees()
 
 // From src/Camera/0x006C2220_CameraRig_UpdateScalarBlend.cpp
 // FUNCTION: 0x006C2220
-bool CameraRig::UpdateScalarBlend(float dt, ScalarBlend* b)
+bool CameraRig::UpdateScalarBlend(float dt, CameraRigBehaviour* b)
 {
-    if ((unsigned)b->mode <= 3) {
-        b->t = dt / b->duration + b->t;
+    if ((unsigned)b->easeOrObject <= 3) {
+        b->progress = dt / b->duration + b->progress;
     }
-    if (b->duration != 0.0f && !(b->t >= 1.0f)) {
-        float f = b->t;
-        switch (b->mode) {
+    if (b->duration != 0.0f && !(b->progress >= 1.0f)) {
+        float f = b->progress;
+        switch (b->easeOrObject) {
         case 1:
             f = Math::SineEaseLookup(f);
             break;
@@ -207,10 +84,10 @@ bool CameraRig::UpdateScalarBlend(float dt, ScalarBlend* b)
             break;
         }
         }
-        fieldOfViewDegrees = (b->end - b->start) * f + b->start;
+        fieldOfViewDegrees = (b->toValue - b->fromValue) * f + b->fromValue;
         return false;
     }
-    fieldOfViewDegrees = b->end;
+    fieldOfViewDegrees = b->toValue;
     return true;
 }
 
@@ -224,9 +101,9 @@ void CameraRig::ClearPullIn()
 
 // From src/Camera/0x006C2360_CameraRig_GetOrbitRadius.cpp
 // FUNCTION: 0x006C2360
-float CameraRig::GetOrbitRadius(OrbitRecord* orbitRecord)
+float CameraRig::GetOrbitRadius(CameraRigBehaviour* orbitRecord)
 {
-    return orbitRecord->radiusB * zoom + (1.0f - zoom) * orbitRecord->radiusA;
+    return orbitRecord->closeRadius * zoom + (1.0f - zoom) * orbitRecord->farRadius;
 }
 
 // From src/Camera/0x006C2390_CameraRig_StartShake.cpp
@@ -277,17 +154,17 @@ float CameraRig::GetObjectFade(unsigned int objectId)
 
 // From src/Camera/0x006C2580_CameraRig_UpdatePositionBlend.cpp
 // FUNCTION: 0x006C2580
-bool CameraRig::UpdatePositionBlend(float dt, PositionBlend* b)
+bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour* b)
 {
-    unsigned mode = b->mode;
+    unsigned mode = b->easeOrObject;
     if (mode <= 3) {
-        b->t = dt / b->duration + b->t;
+        b->progress = dt / b->duration + b->progress;
     }
-    if (b->t >= 1.0f) {
-        rawPosition = *(__m128*)b->from;
+    if (b->progress >= 1.0f) {
+        rawPosition.v = b->targetOrOffset.v;
         return true;
     }
-    float local = b->t;
+    float local = b->progress;
     switch (mode) {
     case 1:
         local = Math::SineEaseLookup(local);
@@ -304,7 +181,53 @@ bool CameraRig::UpdatePositionBlend(float dt, PositionBlend* b)
     }
     }
     int out[4];
-    rawPosition = *(__m128*)Vector3::Lerp((float*)out, (float*)b->to, (float*)b->from, local);
+    rawPosition.v = *(__m128*)Vector3::Lerp((float*)out, &b->startOrFocus.x, &b->targetOrOffset.x, local);
+    return false;
+}
+
+// FUNCTION: 0x006C2680
+bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour* src)
+{
+    bool reverse = src->easeOrObject != 0;
+    Quaternion from;
+    from.x = src->targetOrientation.x;
+    from.y = src->targetOrientation.y;
+    from.z = src->targetOrientation.z;
+    from.w = src->targetOrientation.w;
+    Quaternion to;
+    to.x = src->startOrientation.x;
+    to.y = src->startOrientation.y;
+    to.z = src->startOrientation.z;
+    to.w = src->startOrientation.w;
+    float t = src->progress;
+    float prev = src->fromValue;
+    if (t == 0.0f) {
+    orientation.x = from.x;
+    orientation.y = from.y;
+    orientation.z = from.z;
+    orientation.w = from.w;
+    return true;
+    }
+    if (reverse == true) {
+        prev += dt / t;
+    } else {
+        prev += t * dt / src->duration;
+    }
+    src->fromValue = prev;
+    if (prev >= 1.0f) {
+    orientation.x = from.x;
+    orientation.y = from.y;
+    orientation.z = from.z;
+    orientation.w = from.w;
+    return true;
+    }
+    prev = Math::SineEaseLookup(prev);
+    Quaternion out;
+    Quaternion* r = Quaternion::Slerp(&out, &to, &from, prev);
+    orientation.x = r->x;
+    orientation.y = r->y;
+    orientation.z = r->z;
+    orientation.w = r->w;
     return false;
 }
 
@@ -313,8 +236,8 @@ bool CameraRig::UpdatePositionBlend(float dt, PositionBlend* b)
 bool CameraRig::UpdateCutsceneCamera(float dt, void* record)
 {
     float fov;
-    Quat4 orient;
-    Vec4 position;
+    __declspec(align(16)) Quaternion orient;
+    Math::Vector4f position;
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
@@ -323,12 +246,12 @@ bool CameraRig::UpdateCutsceneCamera(float dt, void* record)
     orient.z = 0.0f;
     orient.w = 1.0f;
     if (GetCutsceneCameraView(&position, &orient, &fov)) {
-        __m128& p = *(__m128*)&position;
-        _mm_store_ps((float*)&rawPosition, p);
+        __m128& p = position.v;
+        rawPosition.v = p;
         _mm_store_ps((float*)&finalPosition, p);
         orientation.x = orient.x;
         orientation.y = orient.y;
-orientation.z = orient.z;
+        orientation.z = orient.z;
         orientation.w = orient.w;
         fieldOfViewDegrees = fov;
     }
@@ -337,12 +260,12 @@ orientation.z = orient.z;
 
 // From src/Camera/0x006C2850_CameraRig_FindObject.cpp
 // FUNCTION: 0x006C2850
-void* CameraRig::FindObject(unsigned int objectId)
+CCObject* CameraRig::FindObject(unsigned int objectId)
 {
-    GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(objectId);
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0) {
-        if (obj->Slot6() != 0) {
-            return obj->Slot6();
+        if (obj->vf18() != 0) {
+            return reinterpret_cast<CCObject*>(obj->vf18());
         }
     }
     return 0;
@@ -372,28 +295,28 @@ void CameraRig::FlagControllerBlocked()
 // FUNCTION: 0x006C2950
 void* CameraRig::GetBehaviourCentre(float* out, void* record)
 {
-    Record* r = (Record*)record;
+    CameraRigBehaviour* r = static_cast<CameraRigBehaviour*>(record);
     out[0] = 0.0f;
     out[1] = 0.0f;
     out[2] = 0.0f;
-    Object* object = (Object*)FindObject(r->objectId);
+    CCObject* object = FindObject(r->easeOrObject);
     if (object != 0) {
-        *(__m128*)out = object->centre;
+        *(__m128*)out = object->position.v;
     } else {
-        *(__m128*)out = r->fallback;
+        *(__m128*)out = r->focus.v;
     }
-    *(__m128*)out = _mm_add_ps(*(__m128*)out, r->offset);
+    *(__m128*)out = _mm_add_ps(*(__m128*)out, r->targetOrOffset.v);
     return out;
 }
 
 // From src/Camera/0x006C29B0_CameraRig_OrbitCloseOffset.cpp
 // FUNCTION: 0x006C29B0
-Vec3 CameraRig::OrbitCloseOffset(const OrbitSource* src)
+Vector3 CameraRig::OrbitCloseOffset(const CameraRigBehaviour* src)
 {
-    Vec3 r;
-    r.x = src->blend;
+    Vector3 r;
+    r.x = src->closeRadius;
     r.y = measuredYaw;
-    r.z = src->pitchRate;
+    r.z = src->closePitch;
     return r;
 }
 
@@ -434,9 +357,9 @@ CameraRigBehaviour* CameraRig::FindBehaviour(int kind, int key)
 // FUNCTION: 0x006C2B60
 bool CameraRig::SetPositionTarget(const __m128* position)
 {
-    CameraBehaviour* b = (CameraBehaviour *)(FindBehaviour(0, 0));
+    CameraRigBehaviour* b = FindBehaviour(0, 0);
     if (b != 0) {
-        b->rawPosition = *position;
+        b->targetOrOffset.v = *position;
         return true;
     }
     return false;
@@ -446,9 +369,9 @@ bool CameraRig::SetPositionTarget(const __m128* position)
 // FUNCTION: 0x006C2B90
 void CameraRig::SetYaw(float value)
 {
-    Behaviour* b = (Behaviour *)(FindBehaviour(2, 0));
+    CameraRigBehaviour* b = FindBehaviour(2, 0);
     if (b != 0) {
-        b->pullIn = value;
+        b->yaw = value;
     }
     measuredYaw = value;
     yaw = value;
@@ -458,19 +381,19 @@ void CameraRig::SetYaw(float value)
 // FUNCTION: 0x006C3010
 bool CameraRig::UpdateLookAt(float dt, void* record)
 {
-    char* rec = (char*)record;
+    CameraRigBehaviour* rec = static_cast<CameraRigBehaviour*>(record);
     __m128 base;
     {
-        unsigned int id = *(unsigned int*)(rec + 0x90);
-        void* obj = FindObject(id);
+        unsigned int id = rec->easeOrObject;
+        CCObject* obj = FindObject(id);
         if (obj != 0)
-            base = *(__m128*)((char*)obj + 0x120);
+            base = obj->position.v;
         else
-            base = *(__m128*)(rec + 0x20);
+            base = rec->startOrFocus.v;
     }
     __declspec(align(16)) Vector3 diff;
     __declspec(align(16)) Vector3 dir;
-    _mm_store_ps((float*)&diff, _mm_sub_ps(_mm_add_ps(*(__m128*)(rec + 0x10), base), rawPosition));
+    _mm_store_ps((float*)&diff, _mm_sub_ps(_mm_add_ps(rec->targetOrOffset.v, base), rawPosition.v));
     Vector3::Normalized(&dir, &diff);
     Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(dir), Vector3::Elevation(&dir), 0.0f);
     q.Normalize();
@@ -479,6 +402,21 @@ bool CameraRig::UpdateLookAt(float dt, void* record)
     orientation.z = q.z;
     orientation.w = q.w;
     return false;
+}
+
+// FUNCTION: 0x006C3130
+bool CameraRig::SetLookAt(const __m128* position, const __m128* target)
+{
+    bool ok = false;
+    CameraRigBehaviour* b = FindBehaviour(3, 1);
+    if (b != 0) {
+        b->targetOrOffset.v = *position;
+        if (target != 0) {
+            b->startOrFocus.v = *target;
+        }
+        ok = true;
+    }
+    return ok;
 }
 
 // From src/Camera/0x006C3180_CameraRig_UpdateTacticalCollision.cpp
@@ -504,6 +442,18 @@ void* CameraRig::GetOrbitCentre(void* out)
         void* p = GetBehaviourCentre((float *)(&local), record);
         *(__m128*)out = *(__m128*)p;
     }
+    return out;
+}
+
+// FUNCTION: 0x006C31F0
+void* CameraRig::GetOrbitDirection(void* out)
+{
+    Math::Float4 v;
+    void* p = GetOrbitCentre(&v);
+    __m128 r = rawPosition.v;
+    __m128 c = *(__m128*)p;
+    *(__m128*)&v = _mm_sub_ps(c, r);
+    Vector3::Normalized(static_cast<Vector3*>(out), reinterpret_cast<const Vector3*>(&v));
     return out;
 }
 
@@ -538,6 +488,14 @@ float* CameraRig::GetOrbitPlace(float* out)
     float* q = (float*)GetOrbitCentre(&local20);
     *(__m128*)out = _mm_add_ps(*(__m128*)p, *(__m128*)q);
     return out;
+}
+
+// FUNCTION: 0x006C37A0
+bool CameraRig::IsFadedObject(const unsigned int& id)
+{
+    NearFadeEntries& entries = nearFadeTargets.entries;
+    NearFadeEntries::iterator end = entries.end();
+    return entries.find(id) != end;
 }
 
 // From src/Camera/0x006C3960_CameraRig_RemoveBehaviour.cpp
@@ -586,7 +544,7 @@ void CameraRig::ReleaseAllBehaviours()
 // FUNCTION: 0x006C3E80
 CameraRig::CameraRig()
     : unk60(0.0f, 0.0f, 0.0f), finalPosition(0.0f, 0.0f, 0.0f),
-      orientation(ZeroRawPos((float*)&rawPosition), 0.0f, 0.0f, 1.0f), nearFadeTargets(0.0f),
+      orientation(ZeroRawPos(&rawPosition.x), 0.0f, 0.0f, 1.0f), nearFadeTargets(0.0f),
       behaviourPool(0x20), behaviours(0)
 {
     CameraRigShake* s = new CameraRigShake;
@@ -610,25 +568,25 @@ CameraRig::CameraRig()
     unk10 = s_defaultLimits[2];
     unk14 = s_defaultLimits[3];
     {
-        RawVec4 t;
+        Math::Vector4f t;
         t.x = 0.0f;
         t.y = 0.0f;
         t.z = 0.0f;
-        *(RawVec4*)&finalPosition = t;
+        CopyPosition(finalPosition, t);
     }
     {
-        RawVec4 t;
+        Math::Vector4f t;
         t.x = 0.0f;
         t.y = 0.0f;
         t.z = 0.0f;
-        *(RawVec4*)&rawPosition = t;
+        CopyPosition(rawPosition, t);
     }
     {
-        RawVec4 t;
+        Math::Vector4f t;
         t.x = 0.0f;
         t.y = 0.0f;
         t.z = 0.0f;
-        *(RawVec4*)&unk60 = t;
+        CopyPosition(unk60, t);
     }
     orientation.x = 0.0f;
     orientation.y = 0.0f;
@@ -660,7 +618,7 @@ CameraRig::CameraRig()
 CameraRig::~CameraRig()
 {
     if (shake != 0) {
-        operator delete(shake);
+        delete shake;
     }
     shake = 0;
     ReleaseAllBehaviours();
@@ -677,6 +635,118 @@ void CameraRig::ClearBehaviours()
     measuredRadius = 0.0f;
 }
 
+static __forceinline CameraRigBehaviour*& BehaviourAt(ECBase::ECDynArray<CameraRigBehaviour*>& list, unsigned int index)
+{
+    if (index < list.size()) {
+        return list.ElementAt(index);
+    }
+    return list.s_default;
+}
+
+// FUNCTION: 0x006C4430
+unsigned int CameraRig::AddBehaviour(int kind, int key)
+{
+    static unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
+    ChunkPool<160>* pool = &behaviourPool;
+    CameraRigBehaviour* acquired = (CameraRigBehaviour*)pool->AcquireAndInit();
+    acquired->kind = kind;
+
+    unsigned int index = 0;
+    CameraRigBehaviour* const rec = acquired;
+    rec->key = key;
+    for (; index < behaviours.size(); ++index) {
+        if (BehaviourAt(behaviours, index)->key == key) {
+            if (s_behaviourChannelMasks[BehaviourAt(behaviours, index)->kind] & s_behaviourChannelMasks[kind]) {
+                CameraRigBehaviour* removed = BehaviourAt(behaviours, index);
+                behaviours.RemoveAt(index);
+                pool->Release((unsigned int*)&removed);
+            }
+            behaviours.InsertAt(rec, index);
+            return index;
+        }
+
+        if (BehaviourAt(behaviours, index)->key > key) {
+            behaviours.InsertAt(rec, index);
+            return index;
+        }
+    }
+
+    behaviours.push_back(rec);
+    return behaviours.size() - 1;
+}
+
+// FUNCTION: 0x006C45F0
+void CameraRig::SetPosition(const Math::Vector4f* p, float seconds, int easeKind)
+{
+    Math::Vector4f diff;
+    *(__m128*)&diff = _mm_sub_ps(*(const __m128*)p, *(__m128*)&finalPosition);
+    Math::Vector4f pos;
+    *(__m128*)&pos = *(const __m128*)p;
+    if (seconds == 0.0f || sqrtf((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z) < 1e-6f) {
+        *(__m128*)&finalPosition = *(__m128*)&pos;
+        return;
+    }
+    unsigned i = AddBehaviour(0, 0);
+    behaviours[i]->progress = 0.0f;
+    behaviours[i]->duration = seconds;
+    *(__m128*)&behaviours[i]->targetOrOffset = *(const __m128*)p;
+    *(__m128*)&behaviours[i]->startOrFocus = *(__m128*)&finalPosition;
+    behaviours[i]->easeOrObject = easeKind;
+}
+
+// FUNCTION: 0x006C4790
+void CameraRig::StartOrbit(unsigned id, Math::Vector4f* p, float closeRadius, float farRadius, float closePitch, Math::Vector4f* focus)
+{
+    orbitObjectId = id;
+    if (id == 0xffffffff && focus == 0) {
+        RemoveBehaviour(2, 0);
+        return;
+    }
+    unsigned idx = AddBehaviour(2, 0);
+    behaviours[idx]->easeOrObject = id;
+    Math::Vector4f a;
+    a.x = farRadius;
+    a.y = measuredYaw;
+    a.z = measuredPitch;
+    *(__m128*)&behaviours[idx]->targetOrOffset = *(__m128*)p;
+    Math::Vector4f z;
+    z.x = 0.0f;
+    z.y = 0.0f;
+    z.z = 0.0f;
+    *(__m128*)&behaviours[idx]->startOrFocus = *(__m128*)&z;
+    *(__m128*)&behaviours[idx]->farRadius = *(__m128*)&a;
+    behaviours[idx]->progress = 0.0f;
+    behaviours[idx]->duration = 0.0f;
+    behaviours[idx]->fromValue = zoom;
+    behaviours[idx]->toValue = 0.0f;
+    Math::Vector4f c;
+    c.x = closeRadius;
+    c.y = 0.0f;
+    c.z = closePitch;
+    *(__m128*)&behaviours[idx]->closeRadius = *(__m128*)&c;
+    if (focus != 0) {
+        *(__m128*)&behaviours[idx]->focus = *(__m128*)focus;
+    }
+    orbitFarRadius = farRadius;
+    pitchKept = measuredPitch;
+    yaw = measuredYaw;
+}
+
+// FUNCTION: 0x006C4A00
+void CameraRig::StartLookAt(unsigned int objectId, __m128* offset, __m128* focus)
+{
+    if (objectId == 0xffffffff && focus == 0) {
+        RemoveBehaviour(3, 1);
+        return;
+    }
+    unsigned int idx = AddBehaviour(3, 1);
+    behaviours[idx]->easeOrObject = objectId;
+    *reinterpret_cast<__m128*>(&behaviours[idx]->targetOrOffset) = *offset;
+    if (focus != 0) {
+        *reinterpret_cast<__m128*>(&behaviours[idx]->startOrFocus) = *focus;
+    }
+}
+
 // From src/Camera/0x006C4AF0_CameraRig_SetCutscenePlayer.cpp
 // FUNCTION: 0x006C4AF0
 void CameraRig::SetCutscenePlayer(CutscenePlayer* player)
@@ -684,4 +754,52 @@ void CameraRig::SetCutscenePlayer(CutscenePlayer* player)
     cutscenePlayer = player;
     AddBehaviour(4, 0);
     SetCollisionMode(0, true);
+}
+
+// FUNCTION: 0x006C4B20
+void CameraRig::SetFOV(float fov, float seconds, int easeKind)
+{
+    if (seconds == 0.0f) {
+        fieldOfViewDegrees = fov;
+        RemoveBehaviour(5, 3);
+        return;
+    }
+    unsigned i = AddBehaviour(5, 3);
+    behaviours[i]->easeOrObject = easeKind;
+    behaviours[i]->progress = 0.0f;
+    behaviours[i]->duration = seconds;
+    behaviours[i]->fromValue = fieldOfViewDegrees;
+    behaviours[i]->toValue = fov;
+}
+
+static __forceinline Quaternion& AssignQuaternion(Quaternion& dst, const Quaternion& src)
+{
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+    dst.w = src.w;
+    return dst;
+}
+
+// FUNCTION: 0x006C4EC0
+void CameraRig::SetOrientation(Quaternion* q, float seconds, bool easeKind)
+{
+    unsigned int i = AddBehaviour(1, 0);
+    AssignQuaternion(behaviours[i]->targetOrientation, *q);
+    behaviours[i]->progress = seconds;
+    behaviours[i]->easeOrObject = easeKind;
+    AssignQuaternion(behaviours[i]->startOrientation, orientation);
+    if (seconds == 0.0f) {
+        Update(0.0f);
+        return;
+    }
+    behaviours[i]->fromValue = 0.0f;
+    float duration = 0.0f;
+    if (!easeKind) {
+        float c = Math::VectorUA4f::Dot4(&orientation.x, &q->x) < 1.0f
+            ? Math::VectorUA4f::Dot4(&orientation.x, &q->x)
+            : 1.0f;
+        duration = (float)((float)acos((double)c) * 57.29582595825195);
+    }
+    behaviours[i]->duration = duration;
 }

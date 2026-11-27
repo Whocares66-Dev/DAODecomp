@@ -1,4 +1,8 @@
 #include "Equipment.h"
+#include "CCCreature.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/Template.h"
+#include "CCItem.h"
 #include <vector>
 #include "ItemLocationKey.h"
 #include "ItemMove.h"
@@ -28,11 +32,46 @@ inline DirtyFlaggable::~DirtyFlaggable() {
     RemoveRegistryValue<void*>(this);
 }
 
+// FUNCTION: 0x007970D0
+bool Equipment::CanAdd(CCItem* item, const ItemLocationKey& location)
+{
+    if (owner != 0) {
+        int slot = location.slot;
+        return owner->CanEquipItemInSlot(item, slot, 0);
+    }
+    return false;
+}
+
 // From src/Game/0x00797100_Equipment_GetItemCount.cpp
 // FUNCTION: 0x00797100
 int Equipment::GetItemCount()
 {
     return slots.ItemLocation::GetItemCount();
+}
+
+// FUNCTION: 0x007973A0
+bool Equipment::SameKey(const ItemLocationKey& current, const ItemLocationKey& requested) const
+{
+    unsigned int a = current.set, b, c;
+    bool equal;
+    if (a == 0xffffffff) {
+        b = const_cast<Equipment*>(this)->activeWeaponSet.Get();
+        if ((unsigned int)requested.set != b) goto other;
+        goto same;
+    } else {
+other:
+        b = requested.set;
+        if (b == 0xffffffff) {
+            c = const_cast<Equipment*>(this)->activeWeaponSet.Get();
+            if (a == c) goto same;
+        }
+        equal = (a == b);
+        goto done;
+    }
+same:
+    equal = true;
+done:
+    return current.slot == requested.slot && equal;
 }
 
 // From src/Game/0x00797660_Equipment_RemoveItem.cpp
@@ -52,10 +91,26 @@ void Equipment::RemoveItem(CCItem* item)
     }
 }
 
-// FUNCTION: 0x00797740
-EquipmentItemIteratorImpl* __fastcall Equipment_CreateIterator(Equipment* equipment, void*)
+// FUNCTION: 0x00797700
+void Equipment::Save(Gff4::BlockRef* saveStruct)
 {
-    return new EquipmentItemIteratorImpl(equipment);
+    if (saveStruct->block != 0) {
+        unsigned int value = activeWeaponSet.Get();
+        saveStruct->SetUInt32(0x3f5a, &value);
+        ItemLocation::SaveItemList(saveStruct, 0x3f5b);
+    }
+}
+
+// FUNCTION: 0x00797740
+void* Equipment::CreateIterator()
+{
+    return new EquipmentItemIteratorImpl(this);
+}
+
+// FUNCTION: 0x007977B0
+int Equipment::GetSetCount()
+{
+    return weaponSets.InlineSize();
 }
 
 // From src/Game/0x00797AA0_Equipment_AddAt.cpp
@@ -76,6 +131,37 @@ void Equipment::AddAt(CCItem* item, const ItemLocationKey& location)
     }
 }
 
+// FUNCTION: 0x00797B80
+unsigned char Equipment::ContainsItem(void* item)
+{
+    if ((unsigned char)slots.ContainsItemOrFalse(item)) return true;
+    unsigned int i = 0;
+    while (i < weaponSets.InlineSize()) {
+        if ((unsigned char)weaponSets[i].ContainsItemOrFalse(item)) return true;
+        ++i;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00797C00
+CCItem* Equipment::GetItemAtLocation(const ItemLocationKey& location)
+{
+    unsigned int idx = location.set;
+    if (idx >= (unsigned int)GetSetCount()) idx = activeWeaponSet.Get();
+    if (idx == activeWeaponSet.Get()) return slots.ItemLocation::GetItemAt(location);
+    return weaponSets[idx].ItemIn(location.slot);
+}
+
+// FUNCTION: 0x00797F70
+void Equipment::Load(Gff4::BlockRef* saveStruct)
+{
+    if (saveStruct->block != 0) {
+        unsigned int value = activeWeaponSet.Get();
+        activeWeaponSet.Set(saveStruct->GetRawDword(0x3f5a, &value));
+        ItemLocation::LoadItemList(saveStruct, 0x3f5b);
+    }
+}
+
 // From src/Game/0x007980B0_Equipment_Equipment.cpp
 // FUNCTION: 0x007980B0
 Equipment::~Equipment() {}
@@ -85,4 +171,12 @@ Equipment::~Equipment() {}
 CCItem* Equipment::GetItemByIndex(unsigned int index)
 {
     return (CCItem*)(slots.GetItemByIndex(index));
+}
+
+// FUNCTION: 0x007982C0
+void Equipment::SaveSchema(void* builder, int itemListField)
+{
+    Gff4::Template* t = static_cast<Gff4::Template*>(builder);
+    t->AddField(0x3f5a, static_cast<Gff4::FieldType>(4));
+    ItemLocation::AddItemListToSchema(t, reinterpret_cast<Gff4::RootedFile*>(itemListField), 0x3f5b);
 }

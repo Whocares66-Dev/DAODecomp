@@ -36,7 +36,7 @@ public:
     virtual void OnShow();  // override slot 5, 0x0061B2B0
     virtual void Close();  // override slot 6, 0x0061AC20
     void AddCountryEntry(const char* code, const char* name, bool select);  // 0x0061C520
-    void AddLanguageEntry(unsigned int isoCode, unsigned int stringRef);  // 0x0061C680
+    void AddLanguageEntry(const ECBase::ECString& isoCode, unsigned int stringRef);  // 0x0061C680 (FillLanguageList 0x0061D750 passes a temporary ECString per code)
     void ClearCountryList();  // 0x0061C4C0
     void ClearLanguageList();  // 0x0061C4F0
     void FillLanguageList();  // 0x0061D750

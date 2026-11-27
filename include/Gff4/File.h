@@ -29,6 +29,13 @@ struct FileHeader {
 
 class File {
 public:
+    // the field order BuildTemplate 0x004DDE40 sorts by (std::_Sort<Gff4::Field *,int,Gff4::File::FieldLess> 0x004DDA50)
+    struct FieldLess {
+        File* file;
+        FieldLess(File* f) : file(f) {}
+        bool operator()(const Field& a, const Field& b);
+    };
+    typedef struct FieldLess FieldOrder;  // the member function FieldLess below hides the type's name
     File();                                                                                    // 0x004DEE40
     // ~File is implicit: RootedFile::~RootedFile 0x004DF490 inlines it (destroys templates through 0x004DDC20);
     // 0x004DDC70 is its out-of-line copy, emitted where a caller did not inline it.
@@ -43,8 +50,8 @@ public:
     // the signatures each member's own matched file compiles to
     unsigned int GetStructAlignment(void* view);                                               // 0x004D96A0
     TemplateView* GetTemplateView(TemplateView* out, unsigned int index);                      // 0x004D9D50
-    int SetFileTypeAndVersion(int type, int version);                                          // 0x004D9820
-    int SetPlatform(int platform);                                                             // 0x004D9830
+    void SetFileTypeAndVersion(int type, int version);                                         // 0x004D9820
+    void SetPlatform(int platform);                                                            // 0x004D9830
     unsigned int GetTypeAlignment(TypeWord typeWord);                                          // 0x004DA5C0
     unsigned int GetTypeSize(TypeWord typeWord);                                               // 0x004DA630
     int FindTemplateByLabel(unsigned int label);                                               // 0x004DA6B0

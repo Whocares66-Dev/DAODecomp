@@ -1,15 +1,6 @@
 #include "CBWCBlowFish.h"
 #include <string.h>
 
-namespace BlowFishTypes {
-#include "CBWCBlowFish/Block.h"
-}
-
-
-class CBWCBase {
-public:
-};
-
 // FUNCTION: 0x004F1DF0
 int CBWCBlowFish::SetState(void* data, unsigned int length)
 {
@@ -24,6 +15,13 @@ int CBWCBlowFish::SetState(void* data, unsigned int length)
 int CBWCBlowFish::GetStateSize(unsigned int* out)
 {
     *out = 0x1058;
+    return 1;
+}
+
+// FUNCTION: 0x004F1E40
+int CBWCBlowFish::GetState(void* dest)
+{
+    memcpy(dest, &state, sizeof(state));
     return 1;
 }
 

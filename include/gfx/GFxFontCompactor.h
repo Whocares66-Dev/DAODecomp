@@ -131,10 +131,16 @@ public:
     typedef ContainerType Container;
 
     char pad00[0x10];
-    const ContainerType* pContainer; // +0x10 (at +0x48 of GFxFontDataCompactedSwf, +0x40 of GFxFontDataCompactedGfx)
+    union
+    {
+        const ContainerType* pContainer;           // +0x10 (at +0x48 of GFxFontDataCompactedSwf, +0x40 of GFxFontDataCompactedGfx)
+        GFxPathDataDecoder<ContainerType> Decoder; // +0x10: the same word; the kerning search reads through the decoder (0x0095EEF0)
+    };
     UInt NumGlyphs;                  // +0x14 (at +0x4C / +0x44)
     UInt GlyphTableOffset;           // +0x18 (at +0x50 / +0x48)
-    char pad1C[0x18];
+    UInt NumKerningPairs;            // +0x1C
+    UInt KerningTablePos;            // +0x20
+    char pad24[0x10];
     UInt NominalSize;                // +0x34 (at +0x6C / +0x64)
     char pad38[0x0C];
 
@@ -150,6 +156,8 @@ public:
     {
         return ReadUInt16(GlyphTableOffset + glyphIndex * 8);
     }
+
+    Float GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
 
     struct GlyphReader
     {

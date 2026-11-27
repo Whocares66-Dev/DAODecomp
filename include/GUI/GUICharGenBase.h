@@ -20,7 +20,7 @@ public:
     virtual void RegisterMessageHandlers();  // override slot 3, 0x007FD2E0
     virtual void OnShow();  // override slot 5, 0x0072B2A0
     virtual void Close();  // override slot 6, 0x0072DB00
-    GUICharGenBase(void* name, int b);  // 0x007FD930
+    GUICharGenBase(const ECBase::ECString& name, int behaviourMask);  // 0x007FD930
     bool HandleMessage_AutoLevelUpMessage(const ::AutoLevelUpMessage& message);  // 0x007FCF60
     bool HandleMessage_CharGenAssignAbilityMessage(const ::CharGenAssignAbilityMessage& message);  // 0x007FCE60
     bool HandleMessage_CharGenAssignAttributeMessage(const ::CharGenAssignAttributeMessage& message);  // 0x007FCD90

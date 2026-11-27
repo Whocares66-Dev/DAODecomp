@@ -1,0 +1,123 @@
+#include "CCCombatData.h"
+
+#include "CClientExoApp.h"
+#include "CCItem.h"
+#include "CCObject.h"
+#include "CGameEffect.h"
+#include "Equipment.h"
+#include "StringPairEntry.h"
+
+template<> void std::vector<CGameEffect*>::push_back(CGameEffect* const& effect);
+template<> void* ECBase::ECDynArray<CGameEffect*>::At(unsigned int index);
+
+// FUNCTION: 0x007C33D0
+void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)
+{
+    switch (which) {
+    case 0:
+        mainHandDrawn = drawn;
+        offHandDrawn = drawn;
+        break;
+    case 1:
+        mainHandDrawn = drawn;
+        break;
+    case 2:
+        offHandDrawn = drawn;
+        break;
+    }
+}
+
+// FUNCTION: 0x007C3490
+void CCCombatData::ClearTargetIfGone()
+{
+    CCObject* target = g_clientExoApp->GetObjectById(attackTargetId);
+    if (target != 0 && target->ForScript_IsDead() != 1) {
+        return;
+    }
+    attackTargetId = -1;
+}
+
+// FUNCTION: 0x007C34C0
+unsigned char CCCombatData::WeaponsDrawn()
+{
+    unsigned char result = 0;
+    switch (weaponSetRecord.styleId) {
+    case -1:
+    case 0:
+    case 2:
+        result = mainHandDrawn;
+        break;
+    case 1:
+    case 3:
+        if (mainHandDrawn != 0 && offHandDrawn != 0) {
+            return 1;
+        }
+        return 0;
+    }
+    return result;
+}
+
+// FUNCTION: 0x007C3600
+void CCCombatData::SetWeaponSetRecord(const WeaponSetRecord& record)
+{
+    weaponSetRecord.styleId = record.styleId;
+    weaponSetRecord.nameA = record.nameA;
+    weaponSetRecord.nameB = record.nameB;
+    int id = weaponSetRecord.styleId;
+    if (id == s_weaponSetWS.kind || id == s_weaponSetOW.kind) {
+        weaponStyle = 1;
+        return;
+    }
+    if (id == s_weaponSetDW.kind) {
+        weaponStyle = 2;
+        return;
+    }
+    weaponStyle = ((id != s_weaponSetTW) - 1) & 3;
+}
+
+// FUNCTION: 0x007C3680
+float CCCombatData::RangedSightOffset(SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup>* equipment)
+{
+    float offset = 0.0f;
+    if (WeaponsDrawn()) {
+        Equipment* equipped = equipment->Get();
+        CCItem* item = equipped->slots.ItemIn(0);
+        if (item != 0) {
+            int type = item->GetBaseItemType();
+            if (type == 6) {
+                offset = 0.35f;
+            } else if (type == 5) {
+                offset = 0.5f;
+            }
+        }
+    }
+    return offset;
+}
+
+// FUNCTION: 0x007C36E0
+CGameEffect* CCCombatData::FindImpactEffect(unsigned int id)
+{
+    CGameEffect* result = 0;
+    for (unsigned int i = 0; i < impactEffects.size(); ++i) {
+        if (impactEffects[i]->id == id) {
+            result = impactEffects[i];
+            break;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x007C3840
+void CCCombatData::StoreImpactEffect(CGameEffect* effect)
+{
+    if (effect) {
+        impactEffects.push_back(effect);
+        if (impactEffects.size() > 5) {
+            if (impactEffects[0]) {
+                delete *static_cast<CGameEffect**>(impactEffects.At(0));
+                *static_cast<CGameEffect**>(impactEffects.At(0)) = 0;
+            }
+            impactEffects.RemoveAt(0);
+        }
+    }
+}

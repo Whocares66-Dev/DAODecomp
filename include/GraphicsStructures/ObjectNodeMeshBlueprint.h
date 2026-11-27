@@ -20,8 +20,7 @@ public:
     ObjectNodeMeshBlueprint();                                                                                        // 0x0057D7D0
     virtual ~ObjectNodeMeshBlueprint();                                                                               // 0x0057CDB0
     virtual void GetMemoryFootprint(int* a, int* b);                                                                  // 0x0057CD50
-    virtual ObjectNode* Instantiate(char** cursor, void* aux, Object* owner, Object* crustTarget,
-                                    ObjectBlueprint* blueprint, int* driver);                                         // 0x0057D010
+    virtual ObjectNode* Instantiate(char** cursor, void* aux, Object* owner, Object* crustTarget, ObjectBlueprint* blueprint, int* driver);  // 0x0057D010
     virtual unsigned GetNodeSize();                                                                                   // 0x0057CEB0
     virtual void AttachToObject(void* a1, void* a2);                                                                  // 0x0057CC30
     virtual void ApplyMorph(void* morphHandle, const void* weights, char apply);                                      // 0x0057D940
@@ -29,9 +28,9 @@ public:
     virtual unsigned char GetUseVariationTint();                                                                      // 0x0057CF00
     virtual void CollectResourceFootprint(void* collector);                                                           // 0x0057CC70
 
-    unsigned char GetByte_0x1A4();                                                                                    // 0x0057CED0
-    unsigned char GetByte_0x1A8();                                                                                    // 0x0057CEE0
-    unsigned char GetByte_0x1A9();                                                                                    // 0x0057CEF0
+    virtual unsigned char GetByte_0x1A4();  // 0x0057CED0, vftable +0xA4
+    virtual unsigned char GetByte_0x1A8();  // 0x0057CEE0, vftable +0xA8
+    virtual unsigned char GetByte_0x1A9();  // 0x0057CEF0, vftable +0xAC
 
     ECBase::ECString name130;                                    // +0x130
     MeshChunk* boundingShape;                                    // +0x14C

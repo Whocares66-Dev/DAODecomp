@@ -23,18 +23,23 @@ public:
         unsigned int unkC;  // +0xC zeroed by the constructor, not read anywhere else (role unproven)
         ECBase::ECString text;  // +0x10 (0x1C)
     };
+    // The mapped word: 4 bytes, zeroed by its default constructor. The constructor 0x00882200 stores 0 to the default
+    // value at +0x28 before assigning the argument, and InputNames' constructor 0x00882280 passes a zeroed temporary.
+    struct Word {
+        __forceinline Word() : value(0) {}
+        unsigned int value;
+    };
     // name -> word: the engine's WStringMap with a 4-byte value (0x2C bytes: tree +0x0, key string +0xC, the default value
-    // +0x28). Constructor 0x00882200 (ret 4, the default word as its argument) has the instruction sequence of the library's
-    // WStringMap<unsigned int>::WStringMap 0x004F6EB0 (no instruction tells an unsigned from a pointer); Register 0x00882010
-    // stores *slot = *word, WordOf 0x008820F0 reads it.
-    typedef WStringMap<unsigned int> WordByName;
+    // +0x28). Constructor 0x00882200 (ret 4, the default word as its argument); destructor WStringMap<?>::~WStringMap
+    // 0x00461370. Register 0x00882010 stores *slot = *word, WordOf 0x008820F0 reads it.
+    typedef WStringMap<Word> WordByName;
 
     InputNames();  // 0x00882280
     ~InputNames();  // 0x008822F0
     static InputNames* Get();  // 0x00882350
     bool HasName(const ECBase::ECString& name);  // 0x00881AA0: find(name) != end()
     void Register(const unsigned int* word, const ECBase::ECString& name);  // 0x00882010
-    ECBase::ECString* NameOf(ECBase::ECString* out, const unsigned int* word);  // 0x00882070 ("---<ERROR - Unregistered value >---" when absent)
+    ECBase::ECString NameOf(const unsigned int* word);  // 0x00882070 ("---<ERROR - Unregistered value >---" when absent)
     unsigned int* WordOf(unsigned int* out, const ECBase::ECString& name);  // 0x008820F0 (0 when absent)
 
     NameByWord byWord;  // +0x0

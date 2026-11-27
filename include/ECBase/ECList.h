@@ -33,6 +33,9 @@ public:
     T* GetNext_0xC(Cursor* cursor);  // 0x0071C190
     void Advance(int* pos);          // 0x0084CBF0
     bool Contains(void* value);  // 0x00538ED0
+    // 0x00649DB0 (<CAIEvent*>, ret 0xC): inserts value before a valid position, else appends; returns the new
+    // element's position (valid) through the hidden result.
+    Cursor Insert(const T& value, const Cursor& position);  // 0x00649DB0
 
     T unkC;  // the fallback element
 };

@@ -95,7 +95,7 @@ void __cdecl ApplyFacialHairColor(void* creature, void* model, void* name, void*
             return;
         }
         ((Graphics::MaterialObjectInstance*)c->s6())
-            ->SetParameter((void*)&s_facialHairColourParamName, (char*)block + 0x4c, 0);
+            ->SetParameter(s_facialHairColourParamName, *(const Math::VectorUA4f*)((char*)block + 0x4c), false);
     }
 }
 

@@ -1,38 +1,105 @@
 #include "GUI/GUIItemExamine.h"
-#include "Messages/Observer.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/MessageObserver.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "GUI/GUIScene.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
 
-namespace ECBase {
-class ECString;
-}
+#include "MessageRegistry.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "ShowItemExamineMessage.h"
+#include "SmartData/TokenManager.h"
+#include <stddef.h>
+#include <string.h>
 
-namespace Messages {
-class AttributeTail { public: virtual void Slot0(); };
-}
+template<> void MessageFactoryRegistry::RegisterText<ShowItemExamineMessage>(const ECBase::ECString&);
 
-namespace SmartData {
-struct IAttribute;
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIItemExamine,
+    ShowItemExamineMessage, &GUI::GUIItemExamine::HandleMessage> ExamineHandler;
 
-// From src/GUI/0x00720080_GUI_GUIItemExamine_GUIItemExamine.cpp
-// FUNCTION: 0x00720080
-GUI::GUIItemExamine::~GUIItemExamine() {}
-
-// From src/GUI/0x00720340_GUI_GUIItemExamine_RegisterMessageHandlers.cpp
-// FUNCTION: 0x00720340
-void GUI::GUIItemExamine::RegisterMessageHandlers()
+template<> inline ExamineHandler::MemberFunctionMessageHandler()
 {
-    GUIItemExamine* self = (GUIItemExamine*)MessageRegistry::Get();
-    self->RegisterHandler_ShowItemExamineMessage();
+    typedef Messages::Private::MessageHandler HandlerBase;
+    typedef bool (GUI::GUIItemExamine::*Callback)(const ShowItemExamineMessage&);
+    // VC8 stores a multiple-inheritance member pointer as a function pointer and a this adjustment.
+    typedef char CallbackStorageCheck[
+        sizeof(Callback) == sizeof(handlerFn) + sizeof(adjust) &&
+        offsetof(HandlerBase, adjust) == offsetof(HandlerBase, handlerFn) + sizeof(handlerFn) ? 1 : -1];
+    Callback callback = &GUI::GUIItemExamine::HandleMessage_ShowItemExamineMessage;
+    memcpy(reinterpret_cast<char*>(static_cast<HandlerBase*>(this)) + offsetof(HandlerBase, handlerFn),
+        &callback, sizeof(callback));
+}
+
+namespace GUI {
+
+// FUNCTION: 0x00720080
+GUIItemExamine::~GUIItemExamine() {}
+
+// FUNCTION: 0x00720150
+Messages::ClassInfo* GUIItemExamine::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x00720180
+GUIItemExamine::GUIItemExamine(const GUIItemExamine& other)
+    : GUIScene(other),
+      attr0xC0(other.attr0xC0),
+      attr0xE8(other.attr0xE8),
+      attr0xF8(other.attr0xF8)
+{
+}
+
+// FUNCTION: 0x00720230
+void GUIItemExamine::RegisterHandler_ShowItemExamineMessage()
+{
+    ExamineHandler* handler = new ExamineHandler;
+    if ((ShowItemExamineMessage::GetType::s_guard & 1) == 0) {
+        ShowItemExamineMessage::GetType::s_guard |= 1;
+        ShowItemExamineMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&ShowItemExamineMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+}
+
+// FUNCTION: 0x007202B0
+SmartData::SmartObject* GUIItemExamine::Clone()
+{
+    return new GUIItemExamine(*this);
+}
+
+// FUNCTION: 0x00720340
+void GUIItemExamine::RegisterMessageHandlers()
+{
+    // The registration helper receives the registry in the member-call receiver register.
+    GUIItemExamine* registry = reinterpret_cast<GUIItemExamine*>(MessageRegistry::Get());
+    registry->RegisterHandler_ShowItemExamineMessage();
+}
+
+// RegisterClass leaves the return register unspecified.
+#pragma warning(push)
+#pragma warning(disable: 4716)
+// FUNCTION: 0x00720350
+int GUIItemExamine::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+        }
+        GUIItemExamine::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
+
+// FUNCTION: 0x00720460
+GUIItemExamine::GUIItemExamine()
+    : GUIScene(L"ItemExamine", L"ItemExamine", 4, 0, 0x20),
+      attr0xC0(L""), attr0xE8(false), attr0xF8(false)
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GUIItemExamine", this);
+    AddNamedMember(L"ItemToken", &attr0xC0);
+    AddNamedMember(L"RightSide", &attr0xE8);
+    AddNamedMember(L"CheckRequirements", &attr0xF8);
+    MessageFactoryRegistry::Get()->RegisterText<ShowItemExamineMessage>(L"ShowItemExamineMessage");
+}
+
 }

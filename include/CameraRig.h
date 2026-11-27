@@ -8,8 +8,11 @@
 #include "Quaternion.h"
 #include <stddef.h>
 typedef unsigned int ObjectId;
-class CameraRigBehaviour; class CameraRigShake; class CutscenePlayer; class OrbitRecord; class OrbitSource; class PositionBlend; class Quaternion; class RotationBlendSource; class ScalarBlend; class Vec3; class Vec4;
-namespace Math { class Vector4f; }
+class CameraRigBehaviour;
+class CameraRigShake;
+class CCObject;
+class CutscenePlayer;
+struct Vec4;
 
 class CameraRig {
 public:
@@ -18,7 +21,7 @@ public:
     void ClearBehaviours();  // 0x006C4410
     void ClearPullIn();  // 0x006C2350
     CameraRigBehaviour* FindBehaviour(int kind, int key);  // 0x006C2A90
-    void* FindObject(unsigned int objectId);  // 0x006C2850
+    CCObject* FindObject(unsigned int objectId);  // 0x006C2850
     void FlagControllerBlocked();  // 0x006C2930
     void* GetBehaviourCentre(float* out, void* record);  // 0x006C2950
     bool GetCutsceneCameraView(void* outPosition, void* outOrientation, float* outFov);  // 0x006C2320
@@ -26,7 +29,7 @@ public:
     void* GetOrbitCentre(void* out);  // 0x006C31A0
     void* GetOrbitDirection(void* out);  // 0x006C31F0
     float* GetOrbitPlace(float* out);  // 0x006C3270
-    float GetOrbitRadius(OrbitRecord* orbitRecord);  // 0x006C2360
+    float GetOrbitRadius(CameraRigBehaviour* orbitRecord);  // 0x006C2360
     void* GetShakeOffset();  // 0x006C23E0
     float GetYawDegrees();  // 0x006C21C0
     bool HasBehaviour(int kind, int key);  // 0x006C29F0
@@ -35,7 +38,7 @@ public:
     bool IsFadedObject(const unsigned int& id);  // 0x006C37A0
     bool IsPositionBlending();  // 0x006C3240
     bool IsSphereClear(void* position, bool wide);  // 0x006C28B0
-    Vec3 OrbitCloseOffset(const OrbitSource* src);  // 0x006C29B0
+    Vector3 OrbitCloseOffset(const CameraRigBehaviour* src);  // 0x006C29B0
     void* OrbitFarOffset(void* __restrict out);  // 0x006C29D0
     void ReleaseAllBehaviours();  // 0x006C3D60
     void ReleasePullIn(float dt);  // 0x006C35A0
@@ -59,10 +62,10 @@ public:
     void Update(float dtSeconds);  // 0x006C4C60
     bool UpdateCutsceneCamera(float dt, void* record);  // 0x006C27B0
     bool UpdateLookAt(float dt, void* record);  // 0x006C3010
-    bool UpdatePositionBlend(float dt, PositionBlend* b);  // 0x006C2580
+    bool UpdatePositionBlend(float dt, CameraRigBehaviour* b);  // 0x006C2580
     void UpdatePullIn(float dt);  // 0x006C3710
-    bool UpdateRotationBlend(float dt, RotationBlendSource* src);  // 0x006C2680
-    bool UpdateScalarBlend(float dt, ScalarBlend* b);  // 0x006C2220
+    bool UpdateRotationBlend(float dt, CameraRigBehaviour* src);  // 0x006C2680
+    bool UpdateScalarBlend(float dt, CameraRigBehaviour* b);  // 0x006C2220
     void UpdateTacticalCollision();  // 0x006C3180
     ~CameraRig();  // 0x006C4070
     CameraRig();  // 0x006C3E80
@@ -98,7 +101,7 @@ public:
     char pad_0054[0xC];  // +0x54 nothing proves a field here
     Math::Vector4f unk60;  // +0x60
     Math::Vector4f finalPosition;  // +0x70
-    __m128 rawPosition;  // +0x80
+    Math::Vector4f rawPosition;  // +0x80
     Quaternion orientation;  // +0x90
     float fieldOfViewDegrees;  // +0xA0
     inline const Math::Vector4f& GetFinalPosition() const { return finalPosition; }

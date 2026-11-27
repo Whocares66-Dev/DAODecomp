@@ -5,6 +5,18 @@
 #include <string.h>
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "Journal.h"
+#include "CCParty.h"
+#include "CCModule.h"
+#include "TutorialControl.h"
+#include "CClientExoApp.h"
+#include "CClientOptions.h"
+#include "CRules.h"
+#include "GdaStore.h"
+#include "C2DASource.h"
+
+extern CClientOptions* g_ClientOptions;
+extern CRules* g_rules;
 
 typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotMap;
 
@@ -40,6 +52,19 @@ static __forceinline const wchar_t* ReadPlotString(Gff4::StructReader& reader, u
 static __forceinline bool PlotsHasFlag(Plots& plots, unsigned int plotIndex, int flagId)
 {
     return plots.FindFlagStruct(plotIndex, flagId).dataPtr != 0;
+}
+
+static __forceinline bool PlotsHasFlagViaReader(Plots& plots, unsigned int plotIndex, int flagId)
+{
+    bool result = false;
+    Gff4::StructReader reader;
+    result = plots.FindFlagStruct(&reader, plotIndex, flagId)->dataPtr != 0;
+    return result;
+}
+
+static __forceinline TutorialControl* ModuleTutorialControl(CCModule* module)
+{
+    return module->field_0x498;
 }
 
 namespace std {
@@ -93,6 +118,13 @@ unsigned int PlotManager::BuildSaveTemplate(void* registry)
  return ((Gff4::RootedFile*)registry)->AddTemplate(&t2);
 }
 
+// FUNCTION: 0x0075DB30
+void PlotManager::Clear()
+{
+    plots.clear();
+    resources.Clear(false);
+}
+
 // FUNCTION: 0x0075EA60
 bool PlotManager::GetPlotFlag(void* guid, int flag, char runScript, int owner)
 {
@@ -119,6 +151,50 @@ bool PlotManager::GetPlotFlag(void* guid, int flag, char runScript, int owner)
         }
     }
     return false;
+}
+
+// FUNCTION: 0x0075ED50
+LocString PlotManager::GetPlotName(void* plotGuid)
+{
+    LocString name;
+    PlotEntry* plot = static_cast<PlotEntry*>(FindPlot(plotGuid));
+    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
+        Resources r(resources[plot->a0]);
+        Plots plots(r.Data(), r.Size());
+        name = plots.GetPlotName(plot->a1);
+    }
+    return name;
+}
+
+// FUNCTION: 0x0075EE60
+LocString PlotManager::GetRootPlotName(void* guid)
+{
+    LocString name;
+    PlotEntry* plot = static_cast<PlotEntry*>(FindPlot(guid));
+    while (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
+        Resources resource(resources[plot->a0]);
+        Plots plots(resource.Data(), resource.Size());
+        unsigned int plotIndex = static_cast<unsigned int>(plot->a1);
+        if (ReadPlotDword(plots.GetPlotStruct(plotIndex), 0x32de, 0) != 0xe) {
+            plots.GetPlotName(plot->a1).CopyTo(&name);
+        }
+        ECBase::ECString parent = plots.GetParentPlot(plot->a1);
+        plot = static_cast<PlotEntry*>(FindPlot(&parent));
+    }
+    return name;
+}
+
+// FUNCTION: 0x0075F070
+ECBase::ECString PlotManager::GetPlotResRef(void* plotGuid)
+{
+    ECBase::ECString resRef;
+    PlotEntry* plot = static_cast<PlotEntry*>(FindPlot(plotGuid));
+    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
+        Resources r(resources[plot->a0]);
+        Plots plots(r.Data(), r.Size());
+        resRef.Assign(plots.GetPlotTemplateResRef(plot->a1));
+    }
+    return resRef;
 }
 
 // FUNCTION: 0x0075F160
@@ -166,6 +242,19 @@ ECBase::ECString PlotManager::GetFlagName(void* plotGuid, int flagId)
     return ret;
 }
 
+// FUNCTION: 0x0075F520
+LocString PlotManager::GetFlagJournalText(void* plotGuid, int flagId)
+{
+    LocString text;
+    PlotEntry* plot = static_cast<PlotEntry*>(FindPlot(plotGuid));
+    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
+        Resources r(resources[plot->a0]);
+        Plots plots(r.Data(), r.Size());
+        text = plots.GetFlagJournalText(plot->a1, flagId);
+    }
+    return text;
+}
+
 // FUNCTION: 0x0075F640
 bool PlotManager::HasFlag(void* plotGuid, int flag)
 {
@@ -190,4 +279,112 @@ int PlotManager::GetFlagRewardId(void* plotGuid, int flag)
         result = plots.GetFlagReward(plot->a1, flag);
     }
     return result;
+}
+
+// FUNCTION: 0x0075F7E0
+void PlotManager::SetPlotFlag(void* guid, int flag, bool value, bool callScript, unsigned owner)
+{
+    bool old;
+    Journal* journal = g_clientExoApp->GetJournal();
+    PlotEntry* entry = static_cast<PlotEntry*>(FindPlot(guid));
+    if (!entry || static_cast<unsigned int>(entry->a0) == 0xffffffff) return;
+    unsigned int index = static_cast<unsigned int>(entry->a0);
+    Resources resource(resources[index]);
+    Plots plots(resource.Data(), resource.Size());
+    if (!PlotsHasFlagViaReader(plots, entry->a1, flag)) return;
+    const wchar_t* script = plots.GetPlotScript(entry->a1);
+    const wchar_t* plotGuid = plots.GetPlotGuid(entry->a1);
+    ECBase::ECString resref(plots.GetPlotTemplateResRef(entry->a1));
+    int type = plots.GetPlotEntryType(entry->a1);
+    int priority = plots.GetPlotPriority(entry->a1);
+    unsigned int* words = reinterpret_cast<unsigned int*>(&entry->a2);
+    old = reinterpret_cast<Plots*>(this)->GetStoredFlag(words, flag);
+    if (flag > 127) {
+        if (script && *script)
+            reinterpret_cast<Plots*>(this)->RunPlotScript(27, script, resref, plotGuid, type, flag, owner, value, 0);
+    } else {
+        if (script && *script && callScript)
+            reinterpret_cast<Plots*>(this)->RunPlotScript(27, script, resref, plotGuid, type, flag, owner, value, old);
+        if (value) {
+            int count = plots.GetFlagAssistCount(entry->a1, flag);
+            for (int i = 0; i < count; ++i) {
+                ECBase::ECString tag = plots.GetFlagAssistTag(entry->a1, flag, i);
+                if (static_cast<unsigned char>(plots.GetFlagAssistAdvancesPlot(entry->a1, flag, i))) {
+                    ECBase::ECString g(plots.GetPlotGuid(entry->a1));
+                    journal->AddPlotDestination(&tag, &g, true);
+                } else {
+                    ECBase::ECString g(plots.GetPlotGuid(entry->a1));
+                    journal->RemovePlotDestination(&tag, &g);
+                }
+            }
+        }
+        reinterpret_cast<Plots*>(this)->SetStoredFlag(words, flag, value);
+    }
+    if (value) {
+        if (type == 2) {
+            ECBase::ECString story(plots.GetPlotTemplateResRef(entry->a1));
+            if (story == journal->GetStoryPlotResRef()) {
+                LocString text = plots.GetFlagJournalText(entry->a1, flag);
+                journal->SetStoryText(&text);
+            }
+        }
+        if (value != old) {
+            ECBase::ECString area(static_cast<const wchar_t*>(plots.GetFlagAreaLocationTag(entry->a1, flag)));
+            LocString text = plots.GetFlagJournalText(entry->a1, flag);
+            bool normal = true;
+            if (type == 12) {
+                C2DASource* table = g_rules->gdaStore->FindTable(0x74);
+                if (table) {
+                    int count = table->vf14();
+                    for (int i = 0; i < count; ++i) {
+                        ECBase::ECString s;
+                        int n;
+                        if (table->GetStringByRowIndex(i, 0x67cf4c46, &s) && resref == s && (n = 0, table->GetIntByRowIndex(i, 0x9623699d, &n)) && n == flag)
+                            normal = false;
+                    }
+                }
+            }
+            if (type == 1 || (type == 12 && normal)) {
+                ECBase::ECString parent = plots.GetParentPlot(entry->a1);
+                LocString name = plots.GetPlotName(entry->a1);
+                ECBase::ECString offer(static_cast<const wchar_t*>(plots.GetFlagOfferID(entry->a1, flag)));
+                if (static_cast<ECBase::ECString*>(name.GetText())->empty()) name.SetText(resref);
+                bool group = parent.empty() || journal->IsInPlotGroups(&parent);
+                bool alerted = false;
+                bool ends = plots.GetFlagEndsPlot(entry->a1, flag);
+                if (!journal->IsInPlotList(resref) && group && type != 12 && (priority == 1 || priority == 0) && static_cast<unsigned char>(text.HasText()) && !ends) {
+                    CCParty* party = g_clientExoApp->GetParty();
+                    party->notifications.AddUberQuestAlert(&resref, name.GetText(), priority);
+                    alerted = true;
+                }
+                if (group || journal->IsInPlotList(parent)) {
+                    if (static_cast<unsigned char>(text.HasText())) {
+                        journal->UpdateEntry(resref, name, text, parent, area, offer, L"", false, true);
+                        if (!alerted && !ends && !journal->IsInCompletedPlots(resref)) {
+                            CCParty* party = g_clientExoApp->GetParty();
+                            party->notifications.AddJournalAlert((unsigned int)&resref, (unsigned int)name.GetText(), false, 0);
+                        }
+                    }
+                    if (ends) {
+                        if (journal->IsInPlotList(resref)) {
+                            CCParty* party = g_clientExoApp->GetParty();
+                            party->notifications.AddJournalAlert((unsigned int)&resref, (unsigned int)name.GetText(), group, 0);
+                        }
+                        journal->CompletePlot(resref, true);
+                    }
+                } else if (static_cast<unsigned char>(text.HasText())) {
+                    journal->AddEntry(resref, reinterpret_cast<const TlkString&>(name), reinterpret_cast<const TlkString&>(text), parent, area, offer);
+                }
+            } else if (reinterpret_cast<Plots*>(this)->IsCodexType(type) && static_cast<unsigned char>(text.HasText())) {
+                bool notify = !reinterpret_cast<Plots*>(this)->IsTutorialType(type);
+                bool uber = priority == 1 || priority == 0;
+                journal->UpdateCodexEntry(&resref, flag, reinterpret_cast<const TlkString*>(&text), true, notify, uber);
+            }
+            if (reinterpret_cast<Plots*>(this)->IsTutorialType(type)) {
+                if (g_ClientOptions->attr98.Get())
+                    ModuleTutorialControl(g_clientExoApp->GetModule())->AddTutorial(*static_cast<ECBase::ECString*>(guid), flag);
+                if (HasFlag(guid, flag + 1)) SetPlotFlag(guid, flag + 1, true, false, 0xffffffff);
+            }
+        }
+    }
 }

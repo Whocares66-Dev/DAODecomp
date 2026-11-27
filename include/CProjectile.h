@@ -50,7 +50,7 @@ public:
     void QueueAbilityCastImpact(CGameObject* receiver, ECBase::ECDynArray<unsigned int>* hitObjects);  // 0x007E71C0
     bool LoadModel();                                            // 0x007E7390
     void ReleaseModelAndEffects();                               // 0x007E7680
-    int ScatterMissAim();                                        // 0x007E76D0
+    void ScatterMissAim();                                        // 0x007E76D0
     void StickInTarget(CCObject* hitObject);                     // 0x007E79D0
     float ComputeLaunchAngle();                                  // 0x007E7CF0
     Quaternion GetLaunchRotation();                              // 0x007E7F20

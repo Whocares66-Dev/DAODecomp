@@ -20,15 +20,20 @@ public:
     ErfSource();  // 0x004CE190
     ErfSource(void* name, unsigned int arg2, unsigned int arg3);  // 0x004D19D0
     static void* __stdcall Create(void* a, void* b, void* c, void* d, void* e);  // 0x004D1B00
+    bool ReadDirectory(unsigned int count, ECBase::ECString* entries);  // 0x004D1040
     bool LoadDirectory();  // 0x004D16B0
-    int OpenFile();  // 0x004D0800
+    bool OpenFile();  // 0x004D0800
     bool ReadHeader(unsigned int* outCount, unsigned int* outUnused, unsigned short* outFlags);  // 0x004D03D0
     bool SetKeyFromPassword(void* password);  // 0x004D09D0
 
-    char pad8C[8];
+    int unk8C;
+    int unk90;
     int id;  // +0x94
     unsigned char keyCheck[16];  // +0x98
-    char padA8[0x10];
+    int unkA8;
+    int unkAC;
+    int key0;
+    int key1;
     ECFileAccess::FileAccess* file;  // +0xB8
     ECBase::ECDynArray<Resource> resources;  // +0xBC
     bool flag;  // +0xCC
@@ -37,3 +42,9 @@ public:
 }
 typedef char ErfSource_size[sizeof(ECResMan::ErfSource) == 0xD0 ? 1 : -1];
 typedef char ErfSource_file[offsetof(ECResMan::ErfSource, file) == 0xB8 ? 1 : -1];
+
+
+
+
+
+

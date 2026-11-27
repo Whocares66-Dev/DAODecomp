@@ -7,6 +7,7 @@
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
+#include "SmartData/NamedMemberLookup.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
@@ -63,9 +64,11 @@ public:
         unsigned int keysToSave;  // +0x138
     };
 
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()  // StaticClassInfo 0x00892790
     virtual Messages::ClassInfo* GetClassInfo();  // 0x00894B70
     virtual SmartData::SmartObject* Clone();  // 0x008952A0
     virtual int RegisterClass();  // 0x00895310
+    virtual void RegisterMessageHandlers();  // 0x00895270
     virtual ~GroupedInputMappings();  // slot 4, 0x00895110
 
     GroupedInputMappings();  // 0x00895330
@@ -91,7 +94,8 @@ public:
     void SaveToConfig(const ECBase::ECString& fileName);  // 0x00895980
     ECBase::ECString TakeKey(int* key);  // 0x00893BA0
 
-    char pad58[0x3C];  // +0x58
+    // +0x58: the actions by name (GetAction 0x00894630: GetMemberId, HasMember, FindMember on this+0x58)
+    SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attrMap;
     StringAttr attrString;  // +0x94
     ECBase::ECString name;  // +0xBC
     ECBase::ECDynArray<GroupedInputs*> actions;  // +0xD8
@@ -107,3 +111,4 @@ typedef char GroupedInputMappings_size[sizeof(Eclipse::GroupedInputMappings) == 
 typedef char GroupedInputs_size[sizeof(Eclipse::GroupedInputMappings::GroupedInputs) == 0x13C ? 1 : -1];
 typedef char GroupedInputMappings_name[offsetof(Eclipse::GroupedInputMappings, name) == 0xBC ? 1 : -1];
 typedef char GroupedInputMappings_attr[offsetof(Eclipse::GroupedInputMappings, attrString) == 0x94 ? 1 : -1];
+typedef char GroupedInputMappings_attrMap[offsetof(Eclipse::GroupedInputMappings, attrMap) == 0x58 ? 1 : -1];

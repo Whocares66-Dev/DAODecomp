@@ -40,14 +40,14 @@ public:
     virtual bool RunsWorld();  // override slot 18, 0x005C5E80
     virtual void SetLodBandEdges();  // override slot 26, 0x00691E70
     virtual void UpdateCursorShape(float dt);  // override slot 28, 0x0068CD50
-    void ClearSubtitle(ECBase::ECString* text);  // 0x006920B0
+    void ClearSubtitle(const ECBase::ECString& text);  // 0x006920B0
     GameModeCutscene(const GameModeCutscene& other);  // 0x00692340
     GameModeCutscene(int arg1, void* camera);  // 0x00692840
     bool HandleMessage_SkipCutsceneMessage(void* m);   // body uses the raw parameter  // 0x00691D60
     int HasActor(unsigned int objectId);  // 0x00691EE0
     void MarkFinished();  // 0x00691F40
     void RegisterHandler_SkipCutsceneMessage();  // 0x00692720
-    void SetSubtitle(void* text, bool hasVO);  // 0x00691FF0
+    void SetSubtitle(const ECBase::ECString& text, bool hasVO);  // 0x00691FF0
 
     float savedCameraPosition[3];  // +0x84 structs.csv
     Quaternion savedCameraOrientation;  // +0x90

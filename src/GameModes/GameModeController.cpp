@@ -1,3 +1,7 @@
+#include <windows.h>
+#undef CreateDirectory
+#include <time.h>
+
 #include "GameModeController.h"
 #include "GameMode.h"
 #include "CClientExoApp.h"
@@ -30,21 +34,35 @@
 #include "RawInputMessage.h"
 #include "SetGameModeMessage.h"
 #include "TakeScreenshotMessage.h"
+#include "CameraControllerExplore.h"
+#include "CameraRig.h"
+#include "CCArea.h"
+#include "CCPlaceable.h"
+#include "CCModule.h"
+#include "CScriptEvent.h"
+#include "ECBase/ECDynArray.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECFileAccess/ImageTextInfo.h"
+#include "LocString.h"
+#include "SaveGame.h"
+#include "CCCreature.h"
+#include "CCParty.h"
+#include "CCCreatureStats.h"
+#include "DateTimeLocalization.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Renderer/ShaderParameter.h"
 
-class CameraControllerExplore {
-public:
-    int pad0[9];           // +0x00 .. +0x23
-    unsigned char pad24;   // +0x24
-    bool resetPending;     // +0x25
-};
+// The request queue as the engine array it is used as (the header declares the std::vector it derives from).
+typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
 
-
-
-
+// Out of line in the exe: the queue's sized constructor (the constructor) and its release (the destructor).
+template<> std::vector<GameModeRequest>::vector(size_type count);
+template<> void std::vector<GameModeRequest>::_Tidy() throw();
 
 extern CClientExoApp* g_clientExoApp;  // 0x00C327EC
-
-extern CClientExoApp* g_clientExoApp;
 
 namespace Messages
 {
@@ -96,6 +114,13 @@ struct GameModeMessage {
     int mode; // +0x4
 };
 
+// From src/GameModes/0x0063FE70_GameModeController_HandleMessage_RawInputMessage.cpp
+// FUNCTION: 0x0063FE70
+void GameModeController::HandleMessage_RawInputMessage(void* msg)
+{
+    Messages::Send(msg, Eclipse::GroupedInputMappings::Get());
+}
+
 // From src/GameModes/0x00640060_GameModeController_GetGameMode.cpp
 
 // FUNCTION: 0x00640060
@@ -112,6 +137,22 @@ int GameModeController::GetGameMode()
 bool GameModeController::IsLoading()
 {
     return currentMode == 9;
+}
+
+// From src/GameModes/0x00640080_GameModeController_HandleMessage_GameMessage.cpp
+// FUNCTION: 0x00640080
+bool GameModeController::HandleMessage_GameMessage(const ::Messages::GameMessage& messageRef)
+{
+    void* msg = (void*)&messageRef;
+    void* gui = g_clientExoApp->guiSystem;
+    bool handled = Messages::Send(msg, gui);
+    if (!handled) {
+        GameMode* mode = currentModeObject;
+        if (mode != 0) {
+            handled = Messages::Send(msg, mode);
+        }
+    }
+    return handled;
 }
 
 // From src/GameModes/0x006400E0_GameModeController_HandleMessage_GUIMessage.cpp
@@ -157,118 +198,6 @@ bool GameModeController::HandleMessage_SelectNextCharacterMessage(const ::Select
     return Messages::Send((Messages::Message*)&message, (Messages::MessageReceiver*)g_clientExoApp->GetGUISystem());
 }
 
-// From src/GameModes/0x006402F0_GameModeController_OnPausedChanged.cpp
-// FUNCTION: 0x006402F0
-void GameModeController::OnPausedChanged(bool paused)
-{
-    GameMode* mode = currentModeObject;
-    if (mode != 0) {
-        mode->OnPausedChanged(paused);
-    }
-}
-
-// From src/GameModes/0x00640C20_GameModeController_GetClassInfo.cpp
-// FUNCTION: 0x00640C20
-Messages::ClassInfo* GameModeController::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// From src/GameModes/0x00641780_GameModeController_Clone.cpp
-// FUNCTION: 0x00641780
-SmartData::SmartObject* GameModeController::Clone()
-{
-    return new GameModeController(*this);
-}
-
-// From src/GameModes/0x00641F90_GameModeController_Update.cpp
-// FUNCTION: 0x00641F90
-void GameModeController::Update(float dt)
-{
-    ((Stub*)this)->NoOp();
-    SwitchMode();
-    GameMode* mode = currentModeObject;
-    if (mode != 0) {
-        if (mode->RunsWorld()) {
-            ClientAIMaster* ai = g_clientExoApp->clientAIMaster;
-            if (ai != 0) {
-                ai->Update();
-                g_clientExoApp->aiMaster->UpdateObjects();
-            }
-        }
-    }
-    mode = currentModeObject;
-    if (mode != 0) {
-        mode->Update(dt);
-    }
-    roofFade.Advance(dt);
-    roofFadeValueCopy = roofFade.current;
-}
-
-// From src/GameModes/0x00642010_GameModeController_Shutdown.cpp
-// FUNCTION: 0x00642010
-void GameModeController::Shutdown()
-{
-    GameMode* m = currentModeObject;
-    if (m != 0) {
-        previousMode = m->modeNumber;
-        m->Leave(-1);
-    }
-    ClearRequests();
-    SetGameMode(-1, 0, 0);
-    SwitchMode();
-}
-
-// From src/GameModes/0x00642AD0_GameModeController_RegisterMessageHandlers.cpp
-// FUNCTION: 0x00642AD0
-void GameModeController::RegisterMessageHandlers()
-{
-    GameModeController* self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_GameMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_ShutDownToStartMenuMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_GUIMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_SetGameModeMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_TakeScreenshotMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_OpenConsoleMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_PauseMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_UnpauseMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_UserTogglePauseMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_SaveGameMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_LoadGameMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_SelectNextCharacterMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_SelectPreviousCharacterMessage();
-    self = (GameModeController*)MessageRegistry::Get();
-    self->RegisterHandler_RawInputMessage();
-}
-
-// From src/GameModes/0x00640080_GameModeController_HandleMessage_GameMessage.cpp
-// FUNCTION: 0x00640080
-bool GameModeController::HandleMessage_GameMessage(const ::Messages::GameMessage& messageRef)
-{
-    void* msg = (void*)&messageRef;
-    void* gui = g_clientExoApp->guiSystem;
-    bool handled = Messages::Send(msg, gui);
-    if (!handled) {
-        GameMode* mode = currentModeObject;
-        if (mode != 0) {
-            handled = Messages::Send(msg, mode);
-        }
-    }
-    return handled;
-}
-
 // From src/GameModes/0x006401A0_GameModeController_HandleMessage_OpenConsoleMessage.cpp
 // FUNCTION: 0x006401A0
 bool GameModeController::HandleMessage_OpenConsoleMessage(void* message_)
@@ -288,6 +217,113 @@ bool GameModeController::HandleMessage_OpenConsoleMessage(void* message_)
     return true;
 }
 
+// From src/GameModes/0x00640250_GameModeController_SetRoofFade.cpp
+// Starts the roof fade from a value towards target (inlined start of the eased value).
+static __forceinline void StartRoofFade(Math::SineFade& fade, const float& from, float target, float length)
+{
+    fade.from = from;
+    fade.to = target;
+    fade.duration = length;
+    fade.elapsed = 0.0f;
+    if (length > 0.0f) {
+        fade.current = from;
+        fade.active = true;
+    } else {
+        fade.active = false;
+        fade.current = fade.to;
+    }
+}
+
+// FUNCTION: 0x00640250
+void GameModeController::SetRoofFade(bool on, float length, bool flag)
+{
+    if (on)
+        StartRoofFade(roofFade, roofFade.current, 0.0f, length);
+    else
+        StartRoofFade(roofFade, roofFade.current, 1.0f, length);
+    roofFadeFlag = flag;
+}
+
+// From src/GameModes/0x006402F0_GameModeController_OnPausedChanged.cpp
+// FUNCTION: 0x006402F0
+void GameModeController::OnPausedChanged(bool paused)
+{
+    GameMode* mode = currentModeObject;
+    if (mode != 0) {
+        mode->OnPausedChanged(paused);
+    }
+}
+
+// From src/GameModes/0x00640360_GameModeController_HasLoadingRequest.cpp
+// FUNCTION: 0x00640360
+bool GameModeController::HasLoadingRequest()
+{
+    bool result = false;
+    for (unsigned i = 0; i < static_cast<RequestArray&>(requestQueue).size(); ++i) {
+        if (*reinterpret_cast<int*>(static_cast<RequestArray&>(requestQueue)[i].unk0) == 9)
+            result = true;
+    }
+    return result;
+}
+
+// From src/GameModes/0x006403C0_GameModeController_HandleMessage_UserTogglePauseMessage.cpp
+// FUNCTION: 0x006403C0
+bool GameModeController::HandleMessage_UserTogglePauseMessage(void* msg)
+{
+    CClientExoApp* app = g_clientExoApp;
+    app->SetPaused(!reinterpret_cast<Stub*>(&app->pausedFlag)->GetByte_0xC(), true);
+    return true;
+}
+
+// From src/GameModes/0x006403F0_GameModeController_ShowRoofsForScene.cpp
+// Sets the roof fade to a value at once (a zero-length start).
+static __forceinline void SetRoofFadeNow(Math::SineFade& fade, float value)
+{
+    float initial = fade.current;
+    fade.from = initial;
+    fade.to = value;
+    fade.duration = 0.0f;
+    fade.elapsed = 0.0f;
+    if (fade.duration > 0.0f) {
+        fade.current = initial;
+        fade.active = true;
+    } else {
+        fade.current = value;
+        fade.active = false;
+    }
+}
+
+// FUNCTION: 0x006403F0
+void GameModeController::ShowRoofsForScene(bool restore)
+{
+    bool keep = restore;
+    if (keep) {
+        SetRoofFadeNow(roofFade, roofFade.saved);
+    } else {
+        roofFade.saved = roofFade.current;
+        SetRoofFadeNow(roofFade, 1.0f);
+    }
+
+    bool collision;
+    int mode = g_clientExoApp->GetGameMode();
+    if (mode == 4 || mode == 5) {
+        collision = true;
+        if (!keep)
+            collision = false;
+    } else {
+        collision = false;
+    }
+    CCArea* area = g_clientExoApp->GetControlledCreatureArea();
+    if (area != 0) {
+        ECBase::ECDynArray<unsigned int>& ids = area->objectIds;
+        for (unsigned int i = 0; i < ids.size(); ++i) {
+            CCPlaceable* placeable = g_clientExoApp->GetPlaceableById(ids[i]);
+            if (placeable != 0)
+                placeable->UpdateDoorCollision(collision);
+        }
+    }
+}
+
 // From src/GameModes/0x006404F0_GameModeController_RegisterHandler_GameMessage.cpp
 // FUNCTION: 0x006404F0
 void GameModeController::RegisterHandler_GameMessage()
@@ -300,15 +336,6 @@ void GameModeController::RegisterHandler_GameMessage()
     ((MessageRegistry*)this)
         ->Register(
             (unsigned int*)StaticClassInfo(), (unsigned int*)&Messages::GameMessage::s_classInfo, (unsigned int)h);
-}
-
-// From src/GameModes/0x006416E0_GameModeController_HandleMessage_SetGameModeMessage.cpp
-// FUNCTION: 0x006416E0
-bool GameModeController::HandleMessage_SetGameModeMessage(const ::SetGameModeMessage& messageRef)
-{
-    int* msg = (int*)&messageRef;
-    SetGameMode(msg[1], 0, 0);
-    return true;
 }
 
 // From src/GameModes/0x00640550_GameModeController_RegisterHandler_ShutDownToStartMenuMessage.cpp
@@ -608,6 +635,194 @@ void GameModeController::RegisterHandler_RawInputMessage()
         ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RawInputMessage::s_classInfo, (unsigned int)h);
 }
 
+// From src/GameModes/0x00640B50_GameModeController_GameModeController.cpp
+// FUNCTION: 0x00640B50
+GameModeController::~GameModeController()
+{
+    if (field_0xAC != 0) {
+        ::operator delete(field_0xAC);
+        field_0xAC = 0;
+    }
+    CameraRig* rig = cameraRig;
+    if (rig != 0) {
+        rig->~CameraRig();
+        ::operator delete(rig);
+        cameraRig = 0;
+    }
+    if (cameraController != 0) {
+        delete cameraController;
+        cameraController = 0;
+    }
+}
+
+// From src/GameModes/0x00640C20_GameModeController_GetClassInfo.cpp
+// FUNCTION: 0x00640C20
+Messages::ClassInfo* GameModeController::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// From src/GameModes/0x00640C60_GameModeController_TakeRequest.cpp
+// FUNCTION: 0x00640C60
+bool GameModeController::TakeRequest(GameModeRequest* out, bool* taken, bool* fromQueue)
+{
+    do {
+        *taken = false;
+        *fromQueue = false;
+        while (currentModeObject == 0 || (*(GameMode* volatile*)&currentModeObject)->IsBaseMode()
+               || (*(GameMode* volatile*)&currentModeObject)->IsFinished()
+               || ((unsigned char)(*(GameMode* volatile*)&currentModeObject)->IsInterruptible()
+                   && !reinterpret_cast<Stub*>(&requestQueue)->VectorEmpty_Shift4())) {
+            RequestArray* queue = static_cast<RequestArray*>(&requestQueue);
+            bool empty = reinterpret_cast<Stub*>(queue)->VectorEmpty_Shift4();
+            *fromQueue = !empty;
+            if (*fromQueue) {
+                GameModeRequest* b = &queue->Back();
+                ((int*)out->unk0)[0] = ((int*)b->unk0)[0];
+                ((int*)out->unk0)[1] = ((int*)b->unk0)[1];
+                ((int*)out->unk0)[2] = ((int*)b->unk0)[2];
+                out->data = b->data;
+                if (queue->RawFirst() != 0 && (unsigned)(((int)queue->RawLast() - (int)queue->RawFirst()) >> 4) > 0) {
+                    queue->RawLastRef() = queue->RawLastRef() - 1;
+                }
+            } else {
+                ((int*)out->unk0)[0] = ((int*)baseRequest.unk0)[0];
+                ((int*)out->unk0)[1] = ((int*)baseRequest.unk0)[1];
+                ((int*)out->unk0)[2] = ((int*)baseRequest.unk0)[2];
+                out->data = baseRequest.data;
+            }
+            if (((int*)out->unk0)[2] != 0 || currentMode != ((int*)out->unk0)[0]) {
+                *taken = true;
+                break;
+            }
+            if (!*fromQueue)
+                break;
+            if (out->data != 0) {
+                out->data->Slot0();
+                if (out->data != 0) {
+                    out->data->Slot1(1);
+                    out->data = 0;
+                }
+            }
+        }
+        if (!*taken)
+            goto fail;
+
+        {
+            bool ret = true;
+            if (((int*)out->unk0)[0] == -1) {
+                if (out->data == 0)
+                    return true;
+                out->data->Slot0();
+                if (out->data != 0) {
+                    out->data->Slot1(1);
+                    out->data = 0;
+                }
+                return true;
+            }
+            GameMode* m = modes[((int*)out->unk0)[0]];
+            bool takes = m->TakesData();
+            if (takes) {
+                if (out->data == 0)
+                    goto fail;
+                m = modes[((int*)out->unk0)[0]];
+                ret = m->AcceptData(out->data);
+                if (!*fromQueue)
+                    ret = true;
+            }
+            if (out->data != 0) {
+                out->data->Slot1(1);
+                out->data = 0;
+            }
+            if (ret)
+                return true;
+        }
+    } while (true);
+fail:
+    return false;
+}
+
+// From src/GameModes/0x00641050_GameModeController_GameModeController_constGameModeController.cpp
+// FUNCTION: 0x00641050
+GameModeController::GameModeController(const GameModeController& other)
+    : SmartData::SmartObject(other), modes(other.modes), cameraRig(other.cameraRig),
+      cameraController(other.cameraController), currentModeAttribute(other.currentModeAttribute),
+      currentModeObject(other.currentModeObject), currentMode(other.currentMode),
+      requestedFromMode(other.requestedFromMode), requestForce(other.requestForce),
+      clearedAtSwitch(other.clearedAtSwitch), previousMode(other.previousMode), baseRequest(other.baseRequest),
+      requestQueue(other.requestQueue), field_0xAC(other.field_0xAC), roofFade(other.roofFade)
+{
+    // the last two words copied whole (the flag with its padding)
+    reinterpret_cast<int*>(&roofFadeValueCopy)[0] = reinterpret_cast<const int*>(&other.roofFadeValueCopy)[0];
+    reinterpret_cast<int*>(&roofFadeValueCopy)[1] = reinterpret_cast<const int*>(&other.roofFadeValueCopy)[1];
+}
+
+// From src/GameModes/0x00641370_GameModeController_GameModeController.cpp
+// The base request's words (mode, the mode it was filed in, force, data) as the constructor stores them, before the
+// queue is built; the queue starts empty.
+static __forceinline unsigned int EmptyQueueAfterBaseRequest(GameModeRequest& request)
+{
+    ((int*)request.unk0)[0] = -1;
+    ((int*)request.unk0)[1] = -1;
+    ((int*)request.unk0)[2] = 0;
+    request.data = 0;
+    return 0;
+}
+
+// FUNCTION: 0x00641370
+GameModeController::GameModeController()
+    : SmartData::SmartObject(), modes(0), cameraRig(0), cameraController(0), currentModeAttribute(-1),
+      currentModeObject(0), currentMode(-1), requestedFromMode(-1), requestForce(0), clearedAtSwitch(0),
+      previousMode(-1), requestQueue(EmptyQueueAfterBaseRequest(baseRequest)), field_0xAC(::operator new(1))
+{
+    roofFadeValueCopy = 0.0f;
+    roofFadeFlag = false;
+    roofFade.active = false;
+    roofFade.from = 1.0f;
+    roofFade.to = 1.0f;
+    roofFade.current = 1.0f;
+    roofFade.duration = 0.0f;
+    roofFade.elapsed = 0.0f;
+}
+
+// From src/GameModes/0x006416E0_GameModeController_HandleMessage_SetGameModeMessage.cpp
+// FUNCTION: 0x006416E0
+bool GameModeController::HandleMessage_SetGameModeMessage(const ::SetGameModeMessage& messageRef)
+{
+    int* msg = (int*)&messageRef;
+    SetGameMode(msg[1], 0, 0);
+    return true;
+}
+
+// From src/GameModes/0x00641700_GameModeController_ClearRequests.cpp
+// The request's data released and cleared (GameModeRequest::FreeData, inlined here).
+static __forceinline void FreeRequestData(GameModeRequest& request)
+{
+    if (request.data) {
+        request.data->Slot0();
+        if (request.data) {
+            request.data->Slot1(1);
+            request.data = 0;
+        }
+    }
+}
+
+// FUNCTION: 0x00641700
+void GameModeController::ClearRequests()
+{
+    for (unsigned i = 0; i < static_cast<RequestArray&>(requestQueue).size(); ++i) {
+        FreeRequestData(static_cast<RequestArray&>(requestQueue)[i]);
+    }
+    static_cast<RequestArray&>(requestQueue).Clear(false);
+}
+
+// From src/GameModes/0x00641780_GameModeController_Clone.cpp
+// FUNCTION: 0x00641780
+SmartData::SmartObject* GameModeController::Clone()
+{
+    return new GameModeController(*this);
+}
+
 // From src/GameModes/0x006417F0_GameModeController_RegisterHandler_SetGameModeMessage.cpp
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SetGameModeMessage,
     &GameModeController::HandleMessage>
@@ -633,6 +848,240 @@ void GameModeController::RegisterHandler_SetGameModeMessage()
     }
     ((MessageRegistry*)this)
         ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&SetGameModeMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GameModes/0x00641D30_GameModeController_SwitchMode.cpp
+// A request's words as SwitchMode fills them (mode, the mode it was filed in, force, data).
+struct RequestFields {
+    unsigned mode;
+    int filedInMode, force;
+    GameModeData* data;
+    RequestFields() : mode(-1), filedInMode(-1), force(0), data(0) {}
+};
+
+// A game mode's number, read through an inline accessor.
+static __forceinline int ModeNumberOf(const GameMode* mode)
+{
+    return mode->modeNumber;
+}
+
+// The switched-to mode, the mode it was requested from and the force flag, stored in that order.
+static __forceinline void SetSwitchFields(GameModeController* self, int mode, int filed, int force)
+{
+    *(volatile int*)&self->currentMode = mode;
+    *(volatile int*)&self->requestedFromMode = filed;
+    *(volatile int*)&self->requestForce = force;
+    self->clearedAtSwitch = 0;
+    self->currentModeAttribute.Set(mode);
+}
+
+// FUNCTION: 0x00641D30
+void GameModeController::SwitchMode()
+{
+    RequestFields local_2c;
+    GameModeData* piVar12;
+    char a = 0, b = 0;
+    const int none = -1;
+    if (!TakeRequest((GameModeRequest*)&local_2c, (bool*)&a, (bool*)&b)) {
+        return;
+    }
+    unsigned iVar13 = local_2c.mode;
+    if (currentModeObject != 0) {
+        previousMode = ModeNumberOf(currentModeObject);
+        currentModeObject->Leave(iVar13);
+        if (!b && !reinterpret_cast<Stub*>(&requestQueue)->VectorEmpty_Shift4()) {
+            RequestFields req2;
+            if (TakeRequest((GameModeRequest*)&req2, (bool*)&a, (bool*)&b)) {
+                ((GameModeRequest*)&local_2c)->FreeData();
+                local_2c.filedInMode = req2.filedInMode;
+                local_2c.force = req2.force;
+                iVar13 = req2.mode;
+                piVar12 = req2.data;
+            } else
+                piVar12 = local_2c.data;
+        } else
+            piVar12 = local_2c.data;
+    } else {
+        previousMode = none;
+        piVar12 = local_2c.data;
+    }
+    Stub::ReturnFalse();
+    SetSwitchFields(this, iVar13, local_2c.filedInMode, local_2c.force);
+    if (iVar13 == -1) {
+        if (piVar12 != 0) {
+            piVar12->Slot0();
+            piVar12->Slot1(1);
+        }
+        currentModeObject = 0;
+    } else {
+        currentModeObject = modes[iVar13];
+        cameraRig->ClearBehaviours();
+        currentModeObject->Enter();
+        if (iVar13 == 9) {
+            if (currentModeObject->GetLoadKind() != 3) {
+                ClearRequests();
+            }
+        } else if (iVar13 == 8) {
+            ClearRequests();
+        }
+    }
+    if (!b) {
+        ((RequestFields*)&baseRequest)->force = 0;
+    }
+    g_clientExoApp->guiSystem->OnGameModeChanged();
+    CCModule* module = g_clientExoApp->GetModule();
+    CDataArrays* ev = 0;
+    if (module != 0) {
+        CScriptEvent* p = new CScriptEvent();
+        ev = p;
+        p->type = 0x3c;
+        p->creator = module->CGameObject_data.Get();
+        ev->SetObject(0, module->CGameObject_data.Get());
+        ev->SetInteger(0, iVar13);
+        ev->SetInteger(1, previousMode);
+        g_clientExoApp->aiMaster->DeliverNow(module->CGameObject_data.Get(), module->CGameObject_data.Get(), 10, ev);
+    }
+    Stub::ReturnFalse();
+}
+
+// From src/GameModes/0x00641F90_GameModeController_Update.cpp
+// FUNCTION: 0x00641F90
+void GameModeController::Update(float dt)
+{
+    ((Stub*)this)->NoOp();
+    SwitchMode();
+    GameMode* mode = currentModeObject;
+    if (mode != 0) {
+        if (mode->RunsWorld()) {
+            ClientAIMaster* ai = g_clientExoApp->clientAIMaster;
+            if (ai != 0) {
+                ai->Update();
+                g_clientExoApp->aiMaster->UpdateObjects();
+            }
+        }
+    }
+    mode = currentModeObject;
+    if (mode != 0) {
+        mode->Update(dt);
+    }
+    roofFade.Advance(dt);
+    roofFadeValueCopy = roofFade.current;
+}
+
+// From src/GameModes/0x00642010_GameModeController_Shutdown.cpp
+// FUNCTION: 0x00642010
+void GameModeController::Shutdown()
+{
+    GameMode* m = currentModeObject;
+    if (m != 0) {
+        previousMode = m->modeNumber;
+        m->Leave(-1);
+    }
+    ClearRequests();
+    SetGameMode(-1, 0, 0);
+    SwitchMode();
+}
+
+// From src/GameModes/0x00642050_GameModeController_HandleMessage_TakeScreenshotMessage.cpp
+namespace ECFileAccess {
+bool __cdecl CreateDirectory(const ECBase::ECString&, bool);
+}
+
+extern Eclipse::IGraphicsInternal* g_graphics;
+extern const ECBase::ECString DAT_00C3478C;
+
+static __forceinline ECBase::ECString& AsECString(const std::wstring& s) {
+    return *reinterpret_cast<ECBase::ECString*>(const_cast<std::wstring*>(&s));
+}
+
+static __forceinline void SetLocalized(ECFileAccess::ImageTextInfo* info, const LocString& value,
+                                       const ECBase::ECString& key) {
+    ECBase::ECString& dest = info->entries[key];
+    dest = *const_cast<LocString&>(value).GetText();
+}
+
+static __forceinline void SetText(ECFileAccess::ImageTextInfo* info, const ECBase::ECString& value,
+                                  const ECBase::ECString& key) {
+    info->entries[key] = value;
+}
+
+static __forceinline const ECBase::ECString& FindAlias(const ECBase::ECString& key) {
+    return ECFileAccess::Aliases::Get()->Find(key);
+}
+
+// FUNCTION: 0x00642050
+bool GameModeController::HandleMessage_TakeScreenshotMessage(const TakeScreenshotMessage& msg)
+{
+    unsigned event = 0;
+    ECBase::ECString path(FindAlias(L"SCREENSHOTS_USER"));
+    if (AsECString(msg.name40) == *LocString(0x615f3).GetText() ||
+        AsECString(msg.name40) == *LocString(0x61bbc).GetText())
+        path = FindAlias(L"SCREENSHOTS_STORY");
+    else if (AsECString(msg.name40) == *LocString(0x615f2).GetText() ||
+             AsECString(msg.name40) == *LocString(0x61bbb).GetText())
+        path = FindAlias(L"SCREENSHOTS_ACHIEVEMENT");
+    ECFileAccess::CreateDirectory(path, true);
+    ECBase::ECString prefix(s_screenshotPrefix), hero("---"), heroClass(L""), folder;
+    if (g_clientExoApp && g_clientExoApp->GetParty() && g_clientExoApp->saveGame) {
+        CCCreature* creature =
+            g_clientExoApp->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
+        if (creature) {
+            hero = *creature->nameAttribute.GetValueAddress()->GetText();
+            if (creature->stats.Get())
+                ECBase::ECString::Format(&heroClass, L"%d", creature->stats.Get()->GetClass());
+        }
+        SaveGame* saveGame = g_clientExoApp->saveGame;
+        folder = saveGame->characterFolderName;
+        if (AsECString(msg.name5c).size()) {
+            const int id = AsECString(msg.name5c).WideToLong();
+            if (id != 0) {
+                event = AsECString(msg.name5c).WideToLong();
+                if (event > 0 && folder.size())
+                    prefix = folder;
+            }
+        }
+    }
+    SYSTEMTIME t;
+    GetLocalTime(&t);
+    ECBase::ECString full, filename;
+    if (event > 0)
+        ECBase::ECString::Format(&filename, L"%ls_%d%ls", prefix.c_str(), event,
+                                 DAT_00C3478C.c_str());
+    else
+        ECBase::ECString::Format(&filename, L"%ls%04d%02d%02d%02d%02d%02d%03d%ls", prefix.c_str(),
+                                 t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond,
+                                 t.wMilliseconds, DAT_00C3478C.c_str());
+    ECBase::ECString::Format(&full, L"%ls%ls", path.c_str(), filename.c_str());
+    ECBase::ECString date;
+    __time64_t time;
+    _time64(&time);
+    DateTimeLocalization::FormatDate(time, &date);
+    ECBase::ECString type(AsECString(msg.name40).empty() ? *LocString(0x615f4).GetText() : AsECString(msg.name40));
+    float aspect = 0;
+    if (g_graphics) {
+        Graphics::ISceneInstance* scene = g_graphics->GetCurrentScene();
+        if (scene) {
+            Graphics::ICamera* camera = static_cast<Graphics::ICamera*>(scene->GetCamera());
+            if (camera)
+                aspect = camera->GetAspectRatio();
+        }
+    }
+    ECFileAccess::ImageTextInfo* info = new ECFileAccess::ImageTextInfo(ECBase::ECString());
+    info->entries[L"Hero"] = hero;
+    info->entries[L"Date"] = date;
+    info->entries[L"Type"] = type;
+    SetLocalized(info, LocString(0x5d925), L"Status");
+    info->entries[L"Description"] = AsECString(msg.name24);
+    info->entries[L"Title"] = AsECString(msg.name8);
+    info->entries[L"HeroClassID"] = heroClass;
+    SetText(info, ECBase::ECString(aspect, (const wchar_t*)0), L"Aspect");
+    Renderer::ShaderParameter param(full, 4, 0, Renderer::ShaderParameter::Vec4I(),
+                                    (int)info, AsECString(msg.name40).size() != 0, -1);
+    g_graphics->RequestScreenshot(&param, msg.flag4, msg.flag4);
+    SaveGame* save;
+    if (event > 0 && g_clientExoApp && (save = g_clientExoApp->saveGame))
+        save->ForScript_LogStoryEvent(AsECString(msg.name5c).WideToLong(), &filename);
+    return true;
 }
 
 // From src/GameModes/0x00642A50_GameModeController_RegisterHandler_TakeScreenshotMessage.cpp
@@ -662,6 +1111,53 @@ void GameModeController::RegisterHandler_TakeScreenshotMessage()
         ->Register(
             (unsigned int*)StaticClassInfo(), (unsigned int*)&TakeScreenshotMessage::s_classInfo, (unsigned int)h);
 }
+
+// From src/GameModes/0x00642AD0_GameModeController_RegisterMessageHandlers.cpp
+// FUNCTION: 0x00642AD0
+void GameModeController::RegisterMessageHandlers()
+{
+    GameModeController* self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_GameMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_ShutDownToStartMenuMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_GUIMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_SetGameModeMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_TakeScreenshotMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_OpenConsoleMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_PauseMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_UnpauseMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_UserTogglePauseMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_SaveGameMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_LoadGameMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_SelectNextCharacterMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_SelectPreviousCharacterMessage();
+    self = (GameModeController*)MessageRegistry::Get();
+    self->RegisterHandler_RawInputMessage();
+}
+
+// From src/GameModes/0x00642B80_GameModeController_RegisterClass.cpp
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// FUNCTION: 0x00642B80
+int GameModeController::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        SmartData::SmartObject::RegisterClass();
+        GameModeController::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
 
 // From src/GameModes/0x006949C0_GameModeController_RequestCameraReset.cpp
 // FUNCTION: 0x006949C0

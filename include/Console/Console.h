@@ -19,8 +19,8 @@ public:
     virtual bool BindKey(unsigned short key, void* command);  // 0x00843E70
     virtual bool UnbindKey(unsigned short key);  // 0x00843EC0
     virtual void* OnCharacter(unsigned short ch);  // 0x00844420
-    virtual const ECBase::ECString& ExecuteCommand(const ECBase::ECString& line, bool quiet);
-    virtual const ECBase::ECString& ExecuteStream(WideStringStream* stream, bool quiet);
+    virtual const ECBase::ECString& ExecuteCommand(const ECBase::ECString& line, bool quiet);  // 0x008425C0
+    virtual const ECBase::ECString& ExecuteStream(WideStringStream* stream, bool quiet);  // 0x00840DB0
     virtual void NavigateHistory();  // 0x00841B20
     virtual void* GetMatchingNames(void* prefix);  // 0x00843AF0
     virtual int GetLineHeight();  // 0x00840D40
@@ -29,6 +29,9 @@ public:
     virtual void AddMessage();  // 0x008434C0
     virtual int PrintAt(ECBase::ECString* text, int row, int fromBottom, float seconds);  // 0x008431A0
     virtual void vfunction14(int value);  // 0x00844120
+    virtual void SetFont(void* font);  // 0x00840D30
+    virtual void SetField_0x7C(int value);  // 0x00840D20
+    virtual void RemoveMessage(int id);  // 0x00841BF0
 
     Console();  // 0x00843F90
     bool AddFunction(unsigned int func, void* name);  // 0x00842E60
@@ -45,16 +48,14 @@ public:
     void HandleCharacter(unsigned short ch);  // 0x008442B0
     void PrintCompletions();  // 0x008413A0
     void PrintQueuedLines();  // 0x00841160
-    void RemoveMessage(int id);  // 0x00841BF0
-    void SetField_0x7C(int value);  // 0x00840D20
-    void SetFont(void* font);  // 0x00840D30
+    const ECBase::ECString& RunCommandWithoutArguments(const ECBase::ECString& line, bool quiet);  // 0x00842460
     void SetOpen(unsigned char open);  // 0x00843DF0
     void Update();  // 0x00843930
 
     static float s_lineDuration;
     static ECBase::ECString s_result;
 
-    WStringMap<void*> nameMap;  // +0x4
+    WStringMap<ConsoleFunc*> nameMap;  // +0x4
     Map<int, void*> treeA;  // +0x30
     Map<int, void*> treeB;  // +0x44
     ECBase::ECDynArray<ConsoleString*> unk58;

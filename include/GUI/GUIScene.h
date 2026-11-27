@@ -14,8 +14,8 @@ public:
     DAO_DECLARE_CLASS_INFO_FORCED(SmartData::SmartObject::StaticClassInfo())
     GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int behaviourMask, unsigned int movieFlags);  // 0x00A55AC0
     GUIScene(const GUIScene& other);  // 0x0061C9D0
-    virtual Messages::ClassInfo* GetClassInfo();  // slot 0, 0x00619AF0
-    static Messages::ClassInfo* GetClassInfo(...);  // the same function, called by the scenes' class infos with no this set up
+    virtual Messages::ClassInfo* GetClassInfo();  // slot 0, 0x0061CAE0 (a jmp to the static one)
+    static Messages::ClassInfo* GetClassInfo(...);  // 0x00619AF0, called by the scenes' class infos with no this set up
     virtual SmartData::SmartObject* Clone();  // slot 1, 0x0061CAF0
     virtual int RegisterClass();  // slot 2, 0x0061C9B0
     virtual ~GUIScene();  // slot 4, 0x00A559E0 (deleting 0x00733C90)

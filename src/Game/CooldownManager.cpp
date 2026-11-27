@@ -1,70 +1,96 @@
-#include "Core/ListQueue.h"
 #include "CooldownManager.h"
-#include "CooldownEntry.h"
-#include "ECBase/ECList.h"
+#include <algorithm>
 
-class CCCreatureStats;
+typedef std::list<CooldownEntry*>::iterator EntryIterator;
+typedef ECBase::ECList<CooldownEntry*>::Cursor ListCursor;
 
-struct CooldownEntry;
+template<> void Core::ListQueue<CooldownEntry*>::ListRemoveValue(CooldownEntry* const* value);
+template<> void std::list<CooldownEntry*>::push_back(CooldownEntry* const& value);
 
+extern const double DAT_00ADE210;
+
+// The executable calls these out of line, but VC8 needs their bodies visible to track cursor and value aliases.
 template<> inline __declspec(noinline) std::pair<std::list<CooldownEntry*>::iterator, bool>::pair()
     : first(), second()
 {}
 
+template<> inline __declspec(noinline) EntryIterator std::find(EntryIterator first, EntryIterator last,
+                                                               CooldownEntry* const& value)
+{
+    _ASSIGN_FROM_BASE(first, std::_Find(_CHECKED_BASE(first), _CHECKED_BASE(last), value));
+    return first;
+}
+
 template<> inline __declspec(noinline) bool ECBase::ECList<CooldownEntry*>::Contains(void* value)
 {
-    CooldownEntry* target = *(CooldownEntry**)value;
-    for (std::list<CooldownEntry*>::iterator it = this->begin(); it != this->end(); ++it) {
-        if (*it == target) return true;
+    if (this->empty()) {
+        return false;
     }
-    return false;
+    return std::find(this->begin(), this->end(), *static_cast<CooldownEntry* const*>(value)) != this->end();
 }
 
 template<> inline __declspec(noinline) CooldownEntry** ECBase::ECList<CooldownEntry*>::GetFirst(Cursor* cursor)
 {
-    if (!this->empty()) {
-        cursor->first = this->begin();
-        cursor->second = true;
-        return &(*cursor->first);
+    if (this->empty()) {
+        cursor->second = false;
+        return &this->unkC;
     }
-    cursor->second = false;
-    return &this->unkC;
+    cursor->first = this->begin();
+    cursor->second = true;
+    return &*cursor->first;
 }
 
-template<> inline __declspec(noinline) CooldownEntry** ECBase::ECList<CooldownEntry*>::GetNext_0xC(Cursor* cursor)
-{
-    if (cursor->second) {
-        ++cursor->first;
-        if (cursor->first == this->end()) {
-            cursor->second = false;
-        } else {
-            return &(*cursor->first);
-        }
-    }
-    return &this->unkC;
-}
+template<> __declspec(noalias) CooldownEntry** ECBase::ECList<CooldownEntry*>::GetNext_0xC(Cursor* cursor);
+template<> EntryIterator std::list<CooldownEntry*>::erase(iterator position);
 
-template<> inline __declspec(noinline) ECBase::ECList<CooldownEntry*>::Cursor ECBase::ECList<CooldownEntry*>::erase(Cursor* p)
+template<> inline __declspec(noinline) ListCursor ECBase::ECList<CooldownEntry*>::erase(Cursor* position)
 {
     Cursor result;
-    if (p->second) {
-        p->second = false;
-        result.first = std::list<CooldownEntry*>::erase(p->first);
-        if (result.first != this->end()) result.second = true;
+    if (position->second) {
+        position->second = false;
+        result.first = std::list<CooldownEntry*>::erase(position->first);
+        if (result.first != this->end()) {
+            result.second = true;
+        }
     }
     return result;
 }
 
-typedef ECBase::ECList<CooldownEntry*>::Cursor ListCursor;
-
-static __forceinline CooldownEntry*& Current(Core::ListQueue<CooldownEntry*>& list, ListCursor& pos) {
-    if (pos.second) return *pos.first;
+static __forceinline CooldownEntry*& Current(Core::ListQueue<CooldownEntry*>& list, ListCursor& pos)
+{
+    if (pos.second) {
+        return *pos.first;
+    }
     return list.unkC;
 }
 
-static __forceinline void AssignCursor(ListCursor& dst, const ListCursor& src) {
+static __forceinline void AssignCursor(ListCursor& dst, const ListCursor& src)
+{
     dst.first = src.first;
     dst.second = src.second;
+}
+
+// FUNCTION: 0x0071C250
+CooldownEntry* CooldownManager::Find(int ability, ECBase::ECString* tag)
+{
+    ListCursor pos;
+    CooldownEntry* entry = *known.GetFirst(&pos);
+    while (pos.second == true) {
+        if (entry != 0 && entry->abilityId == ability && tag->EqualsNoCase(entry->tag)) {
+            return entry;
+        }
+        entry = *known.GetNext_0xC(&pos);
+    }
+    entry = *running.GetFirst(&pos);
+    while (true) {
+        if (pos.second != true) {
+            return 0;
+        }
+        if (entry != 0 && entry->abilityId == ability && tag->EqualsNoCase(entry->tag)) {
+            return entry;
+        }
+        entry = *running.GetNext_0xC(&pos);
+    }
 }
 
 // FUNCTION: 0x0071C660
@@ -88,4 +114,71 @@ CooldownManager::~CooldownManager()
         }
     }
     DestroyEntries();
+}
+
+// FUNCTION: 0x0071C7E0
+void CooldownManager::Remove(int ability, ECBase::ECString* tag)
+{
+    CooldownEntry* entry = Find(ability, tag);
+    CooldownEntry* removed = entry;
+    known.ListRemoveValue(&removed);
+    bool inRunning = running.Contains(&removed);
+    if (!inRunning) {
+        delete entry;
+    }
+}
+
+// FUNCTION: 0x0071C840
+void CooldownManager::Tick(float dt)
+{
+    ListCursor pos;
+    CooldownEntry* __restrict current = *running.GetFirst(&pos);
+    bool more = pos.second;
+    CooldownEntry* entry = current;
+    while (more == true) {
+        float remaining = current->timeLeft.Get();
+        remaining = remaining - dt > 0.0f ? remaining - dt : 0.0f;
+        current->timeLeft.Set(remaining);
+        if (current->duration > 0.0f) {
+            current->fractionLeft.Set(remaining / current->duration);
+        } else {
+            current->fractionLeft.Set(0.0f);
+        }
+        CooldownEntry** next;
+        if (remaining > 0.0f) {
+            next = running.GetNext_0xC(&pos);
+            more = pos.second;
+            entry = current = *next;
+            continue;
+        } else {
+            AssignCursor(pos, running.erase(&pos));
+            more = pos.second;
+            if (!known.Contains(&entry)) {
+                delete current;
+            }
+            next = &Current(running, pos);
+        }
+        current = *next;
+        entry = current;
+    }
+}
+
+// FUNCTION: 0x0071D630
+void CooldownManager::SetCooldown(int ability, ECBase::ECString* tag, float duration)
+{
+    CooldownEntry* entry = Find(ability, tag);
+    CooldownEntry* value = entry;
+    if (entry != 0) {
+        if (known.Contains(&value)) {
+            if (duration < DAT_00ADE210) {
+                duration = 0.0f;
+            }
+            entry->duration = duration;
+            entry->timeLeft.Set(duration);
+            entry->fractionLeft.Set(1.0f);
+            if (!running.Contains(&value)) {
+                running.push_back(value);
+            }
+        }
+    }
 }

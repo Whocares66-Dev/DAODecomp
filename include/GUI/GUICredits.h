@@ -16,6 +16,7 @@ namespace Messages { class ClassInfo; }
 namespace GUI {
 class GUICredits : public GUI::GUIScene {
 public:
+    DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0071F790
     virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0071F8F0
     virtual int RegisterClass();  // override slot 2, 0x0071F7C0
@@ -25,7 +26,7 @@ public:
     // virtual ~GUICredits();  // override slot 2 of the table at +8, 0x0071F760 (not declared: secondary table)
     // virtual ~GUICredits();  // override slot 1 of the table at +28, 0x0071F770 (not declared: secondary table)
     // virtual ~GUICredits();  // override slot 0 of the table at +32, 0x0071F780 (not declared: secondary table)
-    static unsigned __stdcall CountNewlines(std::wstring* text);  // 0x0071F8B0
+    unsigned CountNewlines(std::wstring* text);  // 0x0071F8B0
     GUICredits(const GUICredits& other);  // 0x0071F800
     GUICredits();  // 0x0071F980
 

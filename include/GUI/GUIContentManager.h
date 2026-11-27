@@ -23,12 +23,14 @@ public:
     virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00723E20
     virtual int RegisterClass();  // override slot 2, 0x00723EF0
     virtual void RegisterMessageHandlers();  // override slot 3, 0x00723EA0
-    virtual ~GUIContentManager();  // override slot 4, 0x00723570
+    virtual ~GUIContentManager();  // override slot 4, 0x00722AA0 (deleting 0x00723570)
     virtual void OnShow();  // override slot 5, 0x00722AC0
     virtual void Close();  // override slot 6, 0x0072DB00
-    // virtual void RefreshData();  // override slot 20 of the table at +28, 0x00723590 (not declared: secondary table)
+    virtual void RefreshData();  // override slot 20 of the table at +28, 0x00723590
     unsigned ContentIdAt(unsigned index);  // 0x004AAA40
     GUIContentManager();  // 0x007243C0
+    GUIContentManager(const GUIContentManager& other) : GUIScene(other) {}  // inline only: expanded in Clone
+    bool HandleMessage_AddInDetailsMessage(const ::AddInDetailsMessage& message);
     bool HandleMessage_AddInDisableMessage(const ::AddInDisableMessage& message);  // 0x007237C0
     bool HandleMessage_AddInEnableMessage(const ::AddInEnableMessage& message);  // 0x007235C0
     bool HandleMessage_AddInStatusMessage(const ::AddInStatusMessage& message);  // 0x00722AF0

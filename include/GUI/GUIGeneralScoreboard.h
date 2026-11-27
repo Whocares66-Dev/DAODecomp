@@ -7,6 +7,7 @@
 #include "SmartData/InternalStorage.h"
 #include "SmartData/ObserverNotification.h"
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include "GUI/GUIScene.h"
 #include <stddef.h>
 class GUIGeneralScoreboard;
@@ -16,6 +17,7 @@ namespace Messages { class ClassInfo; }
 namespace GUI {
 class GUIGeneralScoreboard : public GUI::GUIScene {
 public:
+    DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0072D640
     virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0072D970
     virtual int RegisterClass();  // override slot 2, 0x0072D670
@@ -25,7 +27,7 @@ public:
     // virtual ~GUIGeneralScoreboard();  // override slot 2 of the table at +8, 0x0072D630 (not declared: secondary table)
     // virtual ~GUIGeneralScoreboard();  // override slot 1 of the table at +28, 0x0072D610 (not declared: secondary table)
     // virtual ~GUIGeneralScoreboard();  // override slot 0 of the table at +32, 0x0072D620 (not declared: secondary table)
-    void ForScript_AddGeneralScoreboardEntry(int a1, int a2, int a3, int a4, int a5, int a6);  // 0x0072D860
+    void ForScript_AddGeneralScoreboardEntry(const ECBase::ECString& name, int a, int b, int c, bool d, bool e);  // 0x0072D860
     GUIGeneralScoreboard();  // 0x0072D440
     GUIGeneralScoreboard(const GUIGeneralScoreboard& other);  // 0x0072D730
 

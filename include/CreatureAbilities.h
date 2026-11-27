@@ -8,18 +8,18 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
-class AbilityGUIInfo; class AbilityInstance; class Elem8; class QuickslotEntry;
+class AbilityGUIInfo; class AbilityInstance; class CCCreature; class Elem8; class QuickslotEntry;
 namespace ECBase { class ECString; }
 namespace Gff4 { class BlockRef; }
 
 class CreatureAbilities {
 public:
     void AddInstancesToStats(unsigned int abilityType, void* creature);  // 0x0062A8A0
-    bool CanUseItem(int abilityId, void* creature, void* tag);  // 0x0062AA80
+    bool CanUseItem(int abilityId, CCCreature* creature, ECBase::ECString* tag);  // 0x0062AA80
     void ClearQuickslot(unsigned int slot);  // 0x0062C0F0
     CreatureAbilities();  // 0x0062E460
-    void DetachInstanceCooldown(int abilityId, int type, void* tag);  // 0x0062AF50
-    void* FindInstance(int abilityId, void* itemTag);  // 0x0062AF90
+    void DetachInstanceCooldown(int abilityId, int type, ECBase::ECString* tag);  // 0x0062AF50
+    AbilityInstance* FindInstance(int abilityId, void* itemTag);  // 0x0062AF90
     SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*> >* GetInstanceList(unsigned int abilityType);  // 0x00629F90
     ECBase::ECString GetModuleListWithCurrent();  // 0x0062A3B0
     bool HasItemAbilitySource(int abilityId, void* itemTag, int itemId);  // 0x0062AA20
@@ -31,14 +31,16 @@ public:
     void RemoveInstancesFromStats(unsigned int abilityType, void* creature);  // 0x0062A980
     void RemoveQuickslotsFor(int abilityId, ECBase::ECString* itemTag);  // 0x0062BFA0
     void SaveQuickbars(Gff4::BlockRef* saveStruct);  // 0x0062B1E0
-    void SetInstanceError(int abilityId, int errorStrRef, void* itemTag);  // 0x0062AFD0
+    void SetInstanceError(int abilityId, int errorStrRef, ECBase::ECString* itemTag);  // 0x0062AFD0
     ~CreatureAbilities();  // 0x0062D380
     ECBase::ECString GetModuleOverrideListWithCurrent();  // 0x0062A560
     void LoadQuickbars(Gff4::BlockRef* saveStruct);  // 0x0062C3D0
     void AddOrUpdateInstance(int abilityId, int type, unsigned int itemId, void*cooldown);  // 0x0062D760
 
     SmartData::Attribute<bool> quickbarLocked;  // +0x0 structs.csv
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*>>> quickSlots;  // +0x10 structs.csv
+    typedef SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup> QuickslotAttribute;
+    typedef ECBase::ECDynArray<QuickslotAttribute> QuickslotArray;
+    SmartData::Attribute<QuickslotArray, SmartData::IndexedMemberLookup> quickSlots;  // +0x10 structs.csv
     bool quickslotsDirty;  // +0x2C
     char pad_002D[0x3];  // +0x2D nothing proves a field here
     SmartData::Attribute<int> autoLevelUp;  // +0x30

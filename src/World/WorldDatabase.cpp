@@ -1,12 +1,21 @@
 #include "WorldDatabase.h"
-#include "Gff4/BlockRef.h"
-#include <hash_map>
-#include "EC/GameObjectProxy.h"  // verified class header (tools/adopt.py)
+#include "EC/GameObjectProxy.h"
 #include "Stub.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
 
 extern WorldDatabase* g_worldDatabase;
+void FUN_005BDCF0();  // Folded no-op.
+
+typedef stdext::_Hmap_traits<unsigned int, EC::WDObject*, ECBase::ECHashParams<unsigned int>,
+                           std::allocator<std::pair<const unsigned int, EC::WDObject*> >, false> WorldObjectHashTraits;
+typedef stdext::_Hash<WorldObjectHashTraits> WorldObjectHash;
+
+// Keep the executable's out-of-line STL calls and inline the vector append.
+template<> void WorldObjectHash::clear();
+template<> std::pair<WorldObjectHash::iterator, bool>
+WorldObjectHash::insert(const value_type& value);
+template<> std::vector<unsigned int>::iterator
+std::vector<unsigned int>::insert(iterator where, const unsigned int& value);
+template __forceinline void std::vector<unsigned int>::push_back(const unsigned int& value);
 
 class IdProxy {
 public:
@@ -14,6 +23,12 @@ public:
     virtual void unk4(unsigned int id);
 };
 
+// FUNCTION: 0x004C52E0
+WorldDatabase* WorldDatabase::CreateInstance()
+{
+    FUN_005BDCF0();
+    return g_worldDatabase = new WorldDatabase();
+}
 
 // From src/World/0x004C5360_WorldDatabase_DestroyInstance.cpp
 // FUNCTION: 0x004C5360
@@ -29,7 +44,14 @@ void WorldDatabase::DestroyInstance()
 // FUNCTION: 0x004C5380
 WorldDatabase* WorldDatabase::Get()
 {
-    return (WorldDatabase*)(g_worldDatabase);
+    return g_worldDatabase;
+}
+
+// FUNCTION: 0x004D5950
+bool WorldDatabase::AddObjectRef(EC::WDObject* object, int unused)
+{
+    object->vf08();
+    return true;
 }
 
 // From src/World/0x004D59A0_WorldDatabase_CreateIdPools.cpp
@@ -152,6 +174,22 @@ bool WorldDatabase::TakeId(unsigned int id, int group)
     return result;
 }
 
+// FUNCTION: 0x004D5F00
+bool WorldDatabase::GetObjectIds(std::vector<unsigned int>& outIds)
+{
+    if (!empty()) {
+        Cursor cursor = First();
+        do {
+            EC::WDObject* object = GetValue(cursor);
+            if (object != 0) {
+                outIds.push_back(object->vf18());
+            }
+            Next(cursor);
+        } while (cursor.second);
+    }
+    return true;
+}
+
 // From src/World/0x004D6570_WorldDatabase_DefineSaveStruct.cpp
 // FUNCTION: 0x004D6570
 void WorldDatabase::DefineSaveStruct(Gff4::Template* templ, Gff4::RootedFile* registry)
@@ -198,6 +236,22 @@ int WorldDatabase::AddObjectWithId(void* proxy, int askedId)
     return result;
 }
 
+// FUNCTION: 0x004D66A0
+void WorldDatabase::DeleteAllObjects()
+{
+    const_iterator it;
+    it = begin();
+    for (;;) {
+        const_iterator last = end();
+        if (it == last) {
+            break;
+        }
+        delete (*it).second;
+        ++it;
+    }
+    clear();
+}
+
 // From src/World/0x004D6700_WorldDatabase_Reset.cpp
 // FUNCTION: 0x004D6700
 void WorldDatabase::Reset(bool recreatePools)
@@ -229,12 +283,18 @@ unsigned int WorldDatabase::AddObject(unsigned int id, void* obj)
     return AddObjectWithId(proxy, id);
 }
 
+// FUNCTION: 0x004D68A0
+void WorldDatabase::ReleaseObject(GameObject* object, int unused)
+{
+    ReleaseObjectRef(&object);
+}
+
 // From src/World/0x004D68B0_WorldDatabase_ReleaseObjectPtr.cpp
 // FUNCTION: 0x004D68B0
 void WorldDatabase::ReleaseObjectPtr(unsigned int* slot)
 {
     if (*slot != 0) {
-        ReleaseObject(*slot, 0);
+        ReleaseObject(reinterpret_cast<GameObject*>(*slot), 0);
     }
     *slot = 0;
 }

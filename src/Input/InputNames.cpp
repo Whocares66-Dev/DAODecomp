@@ -1,0 +1,56 @@
+// InputNames: the table of input word names (0x00881AA0, 0x00882010 - 0x00882350). NameOf 0x00882070 and
+// ~InputNames 0x008822F0 are still in their own files.
+#include "InputNames.h"
+
+// FUNCTION: 0x00881AA0
+bool InputNames::HasName(const ECBase::ECString& name)
+{
+    return byName.map.find(name) != byName.map.end();
+}
+
+// FUNCTION: 0x00882010
+void InputNames::Register(const unsigned int* word, const ECBase::ECString& name)
+{
+    if (byWord.map.find(*word) == byWord.map.end()) {
+    }
+    byWord.map[*word] = name;
+    byName.map[name].value = *word;
+}
+
+// FUNCTION: 0x008820F0
+unsigned int* InputNames::WordOf(unsigned int* out, const ECBase::ECString& name)
+{
+    if (byName.map.find(name) == byName.map.end()) {
+        *out = 0;
+        return out;
+    }
+    *out = byName.map[name].value;
+    return out;
+}
+
+// FUNCTION: 0x00882160
+InputNames::NameByWord::NameByWord(ECBase::ECString text)
+    : unkC(0)
+{
+    this->text = text;
+}
+
+// FUNCTION: 0x00882200
+template<>
+WStringMap<InputNames::Word>::WStringMap(InputNames::Word defaultValue)
+{
+    this->defaultValue = defaultValue;
+}
+
+// FUNCTION: 0x00882280
+InputNames::InputNames()
+    : byWord(ECBase::ECString()), byName(Word())
+{
+}
+
+// FUNCTION: 0x00882350
+InputNames* InputNames::Get()
+{
+    static InputNames s_instance;
+    return &s_instance;
+}

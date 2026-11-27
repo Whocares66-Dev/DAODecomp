@@ -1,39 +1,23 @@
 #include "Graphics/IRenderableNode.h"
+
+#include "ECBase/ECString.h"
+#include "Graphics/Batch.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNode.h"
+#include "Renderer/EclipseUmbraScene.h"
 
-extern int DAT_00adef14;
-
-namespace Graphics
-{
-
-}
-
+extern const wchar_t DAT_00adef14[];
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
-namespace Umbra
+namespace Graphics {
+
+static __forceinline GraphicsStructures::ObjectNode* GetObjectNode(IRenderableNode* node)
 {
-class Object
-{
-public:
-    void set(int a, bool b);
-};
+    // These implementations are shared by ObjectNode subclasses with this interface at +0x180.
+    return reinterpret_cast<GraphicsStructures::ObjectNode*>(reinterpret_cast<char*>(node) - 0x180);
 }
 
-namespace Graphics
-{
-
-}
-
-namespace Graphics
-{
-
-}
-
-namespace Graphics
-{
-
-// Primary-base view used for the thunk: slot 16 is at +0x40.
+// ObjectNode::vf40 is still declared void in the shared header. Slot 16 returns the room ID.
 class RenderableOwner
 {
 public:
@@ -55,95 +39,162 @@ public:
     virtual void s15();
     virtual int s16();
 };
+
+// FUNCTION: 0x00533060
+void IRenderableNode::GetUserParamName(void* out)
+{
+    static_cast<ECBase::ECString*>(out)->Assign(DAT_00adef14);
 }
 
-// From src/Rendering/0x00559EF0_Graphics_IRenderableNode_SetVectorParameter.cpp
-// FUNCTION: 0x00559EF0
-unsigned char Graphics::IRenderableNode::SetVectorParameter(void* name, void* value)
+// FUNCTION: 0x0053AD40
+void IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
 {
-    Graphics::MaterialObjectInstance* inst = *(Graphics::MaterialObjectInstance**)((char*)this - 0x30);
-    if (inst != 0) {
-        inst->SetParameter(name, value, 0);
+    Renderer::UmbraBinding* binding = static_cast<Renderer::UmbraBinding*>(umbraBlock);
+    if (binding != 0) {
+        Umbra::Object* object = binding->object;
+        Umbra::Object* secondary = reinterpret_cast<Umbra::Object*>(binding->ref4);
+        unsigned int newFlags = flags;
+        if (MaskedFlagsDiffer(0x400, oldFlags, newFlags) || MaskedFlagsDiffer(0x100, oldFlags, newFlags)
+            || MaskedFlagsDiffer(0x200, oldFlags, newFlags)) {
+            bool visible = true;
+            if (newFlags & 0x700) {
+                visible = false;
+            }
+            object->set(0, visible);
+            if (secondary != 0) {
+                secondary->set(0, visible);
+            }
+        }
+        if (binding->enabled) {
+            newFlags = flags;
+            if (MaskedFlagsDiffer(0x10, oldFlags, newFlags)) {
+                object->set(8, (bool)(~(newFlags >> 4) & 1));
+            }
+        }
+    }
+    stamp = -1;
+}
+
+// FUNCTION: 0x0053D9A0
+IRenderable* IRenderableNode::GetOwnerRenderable()
+{
+    return GetObjectNode(this)->owner;
+}
+
+// FUNCTION: 0x00559EF0
+unsigned char IRenderableNode::SetVectorParameter(void* name, void* value)
+{
+    MaterialObjectInstance* instance = GetObjectNode(this)->materialInstance;
+    if (instance != 0) {
+        instance->SetParameter(name, value, 0);
         return 1;
     }
     return 0;
 }
 
-// From src/Rendering/0x00559F20_Graphics_IRenderableNode_SetVector4ArrayParameter.cpp
 // FUNCTION: 0x00559F20
-bool Graphics::IRenderableNode::SetVector4ArrayParameter(int name, void* array)
+bool IRenderableNode::SetVector4ArrayParameter(int name, void* array)
 {
-    Graphics::MaterialObjectInstance* inst = *(Graphics::MaterialObjectInstance**)((char*)this - 0x30);
-    if (inst != 0) {
-        inst->SetVector4ArrayParameter((void*)name, array, false);
+    MaterialObjectInstance* instance = GetObjectNode(this)->materialInstance;
+    if (instance != 0) {
+        instance->SetVector4ArrayParameter(reinterpret_cast<void*>(name), array, false);
         return true;
     }
     return false;
 }
 
-// From src/Rendering/0x00559F50_Graphics_IRenderableNode_SetFloatParameter.cpp
 // FUNCTION: 0x00559F50
-unsigned char Graphics::IRenderableNode::SetFloatParameter(void* name, float value)
+unsigned char IRenderableNode::SetFloatParameter(void* name, float value)
 {
-    Graphics::MaterialObjectInstance* obj = *(Graphics::MaterialObjectInstance**)((char*)this - 0x30);
-    if (obj != 0) {
-        obj->SetFloatParameter(name, &value, false);
+    MaterialObjectInstance* instance = GetObjectNode(this)->materialInstance;
+    if (instance != 0) {
+        instance->SetFloatParameter(name, &value, false);
         return 1;
     }
     return 0;
 }
 
-// From src/Rendering/0x00533060_Graphics_IRenderableNode_GetUserParamName.cpp
-// FUNCTION: 0x00533060
-void Graphics::IRenderableNode::GetUserParamName(void* out)
+// FUNCTION: 0x00559F80
+bool IRenderableNode::SetTextureParameter(const ECBase::ECString& name, const ECBase::ECString& resourceName)
 {
-    ((ECBase::ECString*)out)->Assign((const wchar_t*)&DAT_00adef14);
-}
-
-// From src/Rendering/0x0053AD40_Graphics_IRenderableNode_SyncUmbraProperties.cpp
-// FUNCTION: 0x0053AD40
-void Graphics::IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
-{
-    void** blk = (void**)this->umbraBlock;
-    if (blk != 0) {
-        Umbra::Object* a = (Umbra::Object*)blk[0];
-        Umbra::Object* b = (Umbra::Object*)blk[1];
-        unsigned int flags = this->flags;
-        if (MaskedFlagsDiffer(0x400, oldFlags, flags) || MaskedFlagsDiffer(0x100, oldFlags, flags)
-            || MaskedFlagsDiffer(0x200, oldFlags, flags)) {
-            bool v = true;
-            if (flags & 0x700) {
-                v = false;
-            }
-            a->set(0, v);
-            if (b != 0) {
-                b->set(0, v);
-            }
-        }
-        if (*(char*)(blk + 3) != 0) {
-            flags = this->flags;
-            if (MaskedFlagsDiffer(0x10, oldFlags, flags)) {
-                a->set(8, (bool)(~(flags >> 4) & 1));
-            }
-        }
+    MaterialObjectInstance* instance = GetObjectNode(this)->materialInstance;
+    if (instance != 0) {
+        instance->SetTextureParameter(name, resourceName);
+        return true;
     }
-    this->stamp = -1;
+    return false;
 }
 
-// From src/Rendering/0x0053D9A0_Graphics_IRenderableNode_GetOwnerRenderable.cpp
-// FUNCTION: 0x0053D9A0
-Graphics::IRenderable* Graphics::IRenderableNode::GetOwnerRenderable()
+// FUNCTION: 0x00559FA0
+int IRenderableNode::GetPrimitiveCount()
 {
-    int v = *(int*)((char*)this - 0x2c);
-    if (v != 0) {
-        return (Graphics::IRenderable*)(v + 4);
+    Batch* batch = static_cast<Batch*>(GetObjectNode(this)->GetDrawBatch());
+    int count = 0;
+    if (batch != 0) {
+        count = batch->vf0C();
     }
-    return 0;
+    return count;
 }
 
-// From src/Rendering/0x00564950_Graphics_IRenderableNode_GetRoomId.cpp
+// FUNCTION: 0x0055B430
+float* IRenderableNode::GetWorldMatrix()
+{
+    return reinterpret_cast<float*>(&GetObjectNode(this)->worldMatrix);
+}
+
+// FUNCTION: 0x0055B440
+void* IRenderableNode::GetMaterialInstance()
+{
+    return GetObjectNode(this)->materialInstance;
+}
+
+// FUNCTION: 0x00563790
+int IRenderableNode::GetVertexCount()
+{
+    Batch* batch = static_cast<Batch*>(GetObjectNode(this)->GetDrawBatch());
+    int count = 0;
+    if (batch != 0) {
+        count = batch->GetVertexCount();
+    }
+    return count;
+}
+
 // FUNCTION: 0x00564950
-int Graphics::IRenderableNode::GetRoomId()
+int IRenderableNode::GetRoomId()
 {
-    return ((RenderableOwner*)((char*)this - 0x180))->s16();
+    return reinterpret_cast<RenderableOwner*>(GetObjectNode(this))->s16();
+}
+
+// FUNCTION: 0x005B0CB0
+bool IRenderableNode::RemoveTextureParameter(unsigned int name)
+{
+    MaterialObjectInstance* instance = GetObjectNode(this)->materialInstance;
+    if (instance != 0) {
+        instance->RemoveTextureParameter(reinterpret_cast<void*>(name));
+    }
+    return true;
+}
+
+// FUNCTION: 0x005B0EE0
+float* IRenderableNode::GetModelWorldMatrix()
+{
+    return reinterpret_cast<float*>(&GetObjectNode(this)->unk20);
+}
+
+// FUNCTION: 0x005B2260
+bool IRenderableNode::SetTextureParameter(void* name, void* texture)
+{
+    MaterialObjectInstance* instance = GetObjectNode(this)->materialInstance;
+    if (instance == 0) {
+        return false;
+    }
+    const ECBase::ECString& resourceName = *static_cast<const ECBase::ECString*>(texture);
+    if (resourceName.empty()) {
+        instance->RemoveTextureParameter(name);
+        return true;
+    }
+    instance->SetTextureParameter(*static_cast<const ECBase::ECString*>(name), resourceName);
+    return true;
+}
+
 }

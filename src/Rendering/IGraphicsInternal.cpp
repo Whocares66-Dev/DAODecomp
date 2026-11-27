@@ -1,312 +1,106 @@
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Renderer/LightManagerDefault.h"
-#include "Stub.h"
-#include <windows.h>
-#include "ECBase/ECString.h"
-#include "GraphicsStructures/SceneCamera.h"
+
+#include "Console/Console.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Renderer/RenderCommandProcessorTask.h"
+#include "ECMemory/Pools.h"
 #include "Eclipse/UpdateAndRenderLoadingGUITask.h"
 #include "EclipseGame.h"
-#include "Eclipse/IGraphics.h"
-#include "Console/Console.h"
+#include "FacialAnimation/FacialAnimationManager.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/MaterialManager.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialPass.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "GraphicsStructures/SceneCamera.h"
 #include "GUI/ScaleformManager.h"
-#include "PtrVector.h"
+#include "IGameRenderOperation.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "Multithreading/ThreadManager.h"
+#include "Renderer/LightManagerDefault.h"
+#include "Renderer/MoviePlayerInternal.h"
+#include "Renderer/RenderCommandProcessorTask.h"
 #include "Renderer/Renderer.h"
 #include "Renderer/ScaleformRenderer.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Renderer/ShaderParameter.h"
+#include "Renderer/SubmissionQueueNULL.h"
+#include "Stub.h"
+#include "TexManager/TextureManager.h"
 
+extern unsigned char g_gameRenderingEnabled;
 extern unsigned int g_streamingThreadId;
-
-namespace ECMemory {
-unsigned int __cdecl GetCurrentPoolId();
-}
-
+extern int g_lastAppliedMaterialPass;
+extern double g_aspectRatioSixteenByNine;
+extern GUI::ScaleformManager* g_scaleformManager;
 
 namespace Multithreading {
 DWORD GetCurrentThreadId();
 }
 
-
-template<> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
-
-namespace Graphics {
-class MaterialObjectInstance
-{
-public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void DrawWith(void* mesh, void* view, int flag);
-};
-}
-
-
 namespace Renderer {
 void* __cdecl GetViewState();
+void __cdecl SelectDepthPath();
+void __cdecl BindMainRenderTarget(unsigned char flag);
+void ShutdownUmbra();
+void ReleaseDriverManagerObject();
+
+namespace ShadowMaps {
+void SetEnabled(bool enabled);
+void Shutdown();
 }
-
-
-namespace Graphics {
-class MaterialPass
-{
-public:
-    static void ResetFrameStat();
-    static void ResetParameterPool();
-};
 }
-
-
-namespace GraphicsStructures {
-void AdvanceFrameStamp();
-}
-
-
-namespace FacialAnimation {
-class FacialAnimationManager
-{
-public:
-    static FacialAnimationManager* Get();
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13(double value);
-    virtual void slot14();
-};
-}
-
-
-inline Eclipse::IGraphics::~IGraphics() { }
-
-extern int g_lastAppliedMaterialPass;
-
-namespace Renderer {
-void* GetViewState();
-}
-
-
-class Renderable
-{
-public:
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4(void* v);
-};
-
-class Overlay
-{
-public:
-    virtual void s0(void* a, void* b);
-};
-
-class Ctx
-{
-public:
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual void s7();
-    virtual void s8();
-    virtual void s9();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual void s19();
-    virtual void s20();
-    virtual void s21();
-    virtual Graphics::ISceneInstance* s22();
-    virtual void s23();
-    virtual void s24();
-    virtual Renderable* s25(int x);
-};
-
-extern GUI::ScaleformManager* g_scaleformManager;
-
-extern double g_aspectRatioSixteenByNine;
-
-class RectTarget
-{
-public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void SetRect(int a, int b, int c, int d);
-};
-
-class Flagged
-{
-public:
-    char pad0[0x24];
-    unsigned char flag;
-    int unk28;
-    int unk2C;
-    int unk30;
-    int unk34;
-};
 
 namespace Graphics {
 void SetForceSimplePixelShader(bool value);
+void __cdecl SelectRenderThreadDriver(bool threaded);
 }
-
-
-namespace Eclipse {
-class GraphicsSubobject
-{
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void* GetMoviePlayerObject();
-};
-}
-
-
-extern unsigned char g_gameRenderingEnabled;
-
-namespace TexManager {
-void EnableAsyncLoading();
-}
-
-
-namespace TexManager {
-void EnableTexturePool();
-}
-
-
-namespace Renderer {
-class PresentTarget
-{
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6(void* a, void* b, void* c, void* d, void* e);
-};
-}
-
 
 namespace GraphicsStructures {
+void AdvanceFrameStamp();
+void ShutdownPrimitives();
+void DestroyParticleVertexPools();
 void* __cdecl CreateBoxPrimitive(
     void* corner, void* size, int physics, int ownerId, int flagA, int flagB, float lifetime);
-}
-
-
-namespace GraphicsStructures {
 void* __cdecl CreateTriangleMeshPrimitive(int primitiveType, void* points, void* colours, int physics);
 }
 
-
-namespace Renderer {
-namespace ShadowMaps {
-void SetEnabled(bool enabled);
-}
+namespace TexManager {
+void EnableAsyncLoading();
+void EnableTexturePool();
 }
 
+template<> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
+template<> void ECBase::ECDynArray<IGameRenderOperation*>::GetRange(
+    IGameRenderOperation*** first, IGameRenderOperation*** last);
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
+inline Eclipse::IGraphics::~IGraphics() { }
 
-namespace Graphics {
-class ISceneInstance;
-}
-
-
-__forceinline int ObjectCount(const std::vector<Graphics::IBaseObject*>& v)
+static __forceinline Graphics::ICamera* SceneCameraOf(Graphics::ISceneInstance* scene)
 {
-    return (int)v.size();
+    return static_cast<Graphics::ICamera*>(scene->GetCamera());
 }
 
-__forceinline Graphics::IBaseObject*& ObjectFront(std::vector<Graphics::IBaseObject*>& v)
+static __forceinline Graphics::ISceneInstance* OverlaySceneOf(Graphics::ICamera* camera)
 {
-    return *v.begin();
+    // Slot 22 returns the overlay scene, but ICamera::vf58 currently declares a void return.
+    typedef Graphics::ISceneInstance* (__thiscall *GetOverlayScene)(Graphics::ICamera*);
+    return reinterpret_cast<GetOverlayScene>((*reinterpret_cast<void***>(camera))[22])(camera);
 }
 
-__forceinline Graphics::IBaseObject** ObjectBegin(std::vector<Graphics::IBaseObject*>& v)
+static __forceinline int ObjectCount(const ECBase::ECDynArray<Graphics::IBaseObject*>& objects)
 {
-    return ObjectCount(v) ? &ObjectFront(v) : 0;
+    return static_cast<int>(objects.size());
 }
 
-__forceinline Graphics::IBaseObject** ObjectEnd(std::vector<Graphics::IBaseObject*>& v)
+static __forceinline Graphics::IBaseObject** ObjectBegin(ECBase::ECDynArray<Graphics::IBaseObject*>& objects)
 {
-    return ObjectCount(v) ? &*(v.end() - 1) + 1 : 0;
+    return ObjectCount(objects) ? &*objects.begin() : 0;
 }
 
-namespace Renderer {
-void SelectDepthPath();
+static __forceinline Graphics::IBaseObject** ObjectEnd(ECBase::ECDynArray<Graphics::IBaseObject*>& objects)
+{
+    return ObjectCount(objects) ? &*(objects.end() - 1) + 1 : 0;
 }
-
-
-class SceneDataSink
-{
-public:
-    virtual void s0();
-    virtual void s1();
-    virtual void Slot2(void* a, void* b, bool c);
-};
-
-class RenderableItem
-{
-public:
-    virtual void s0();
-    virtual void s1();
-    virtual void Draw();
-};
-
-template <>
-void ECBase::ECDynArray<IGameRenderOperation*>::GetRange(IGameRenderOperation*** first, IGameRenderOperation*** last);
-
-namespace Renderer {
-class EndFrameTask
-{
-public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-};
-}
-
-
-namespace Core {
-class Core
-{
-public:
-    template <class T> void VectorRemoveValue(const T& value);
-};
-}
-
 
 // FUNCTION: 0x005272F0
 void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance* scene)
@@ -316,33 +110,35 @@ void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance
         ((Renderer::LightManagerDefault*)manager)->ApplyQuality();
 }
 
-// From src/Rendering/0x00527320_Eclipse_IGraphicsInternal_DrawOverlaySceneAndConsole.cpp
 // FUNCTION: 0x00527320
 void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
 {
     g_lastAppliedMaterialPass = 0;
-    Ctx* ctx = ((Ctx*)(((Stub*)scene58)->GetDword_0xC0()));
-    Graphics::ISceneInstance* scene = ctx->s22();
+    Graphics::ISceneInstance* scene = OverlaySceneOf(SceneCameraOf(scene58));
     if (scene != 0) {
-        Graphics::ICamera* view = (Graphics::ICamera*)((Stub*)scene)->GetDword_0xC0();
+        Graphics::ICamera* view = SceneCameraOf(scene);
         if (scene->SubmitOverlayRenderables(view)) {
-            ((Overlay*)overlay60)->s0(view, Renderer::GetViewState());
-            Ctx* ctx2 = ((Ctx*)(((Stub*)scene)->GetDword_0xC0()));
-            Renderable* r = ctx2->s25(0);
-            void** slot = (*(void***)r) + 4;
-            void* v = Renderer::GetViewState();
-            (*(void(__thiscall**)(void*, void*))slot)(r, v);
+            // The executable passes the renderer in ECX while applying this camera.
+            typedef void (__thiscall *ApplyCamera)(Renderer::Renderer*, Graphics::ICamera*, void*);
+            void** rendererTable = *reinterpret_cast<void***>(overlay60);
+            void* viewState = Renderer::GetViewState();
+            reinterpret_cast<ApplyCamera>(rendererTable[0])(overlay60, view, viewState);
+
+            Renderer::SubmissionQueue* queue = SceneCameraOf(scene)->GetSubmissionQueue(0);
+            void** renderSlot = *reinterpret_cast<void***>(queue) + 4;
+            viewState = Renderer::GetViewState();
+            typedef void (__thiscall *RenderQueue)(Renderer::SubmissionQueue*, void*);
+            reinterpret_cast<RenderQueue>(*renderSlot)(queue, viewState);
         }
     }
     Console::Console* console = (Console::Console*)Console::Console::Get();
     console->Update();
 }
 
-// From src/Rendering/0x005273B0_Eclipse_IGraphicsInternal_BeginPillarbox.cpp
 // FUNCTION: 0x005273B0
 void Eclipse::IGraphicsInternal::BeginPillarbox()
 {
-    if (scene58 != 0 && ((Stub*)scene58)->GetDword_0xC0() != 0) {
+    if (scene58 != 0 && SceneCameraOf(scene58) != 0) {
         unsigned height = field54;
         if (height > 0) {
             unsigned w = field50;
@@ -352,14 +148,14 @@ void Eclipse::IGraphicsInternal::BeginPillarbox()
                 pillarboxOn = 1;
                 int width = (int)(h * 16.0 / 9.0);
                 int x = (int)(w >> 1) - width / 2;
-                RectTarget* t = (RectTarget*)((Stub*)scene58)->GetDword_0xC0();
-                t->SetRect(x, 0, width, height);
+                Graphics::ICamera* t = SceneCameraOf(scene58);
+                t->SetViewport(x, 0, width, height);
                 if (fieldF0 != 0) {
-                    ((Flagged*)fieldF0)->flag = 1;
-                    ((Flagged*)fieldF0)->unk28 = x;
-                    ((Flagged*)fieldF0)->unk2C = 0;
-                    ((Flagged*)fieldF0)->unk30 = width;
-                    ((Flagged*)fieldF0)->unk34 = height;
+                    fieldF0->unk24 = 1;
+                    fieldF0->unk28 = x;
+                    fieldF0->unk2C = 0;
+                    fieldF0->width = width;
+                    fieldF0->height = height;
                 }
                 if (g_scaleformManager != 0) {
                     g_scaleformManager->UpdateAllLayouts();
@@ -369,19 +165,18 @@ void Eclipse::IGraphicsInternal::BeginPillarbox()
     }
 }
 
-// From src/Rendering/0x005274C0_Eclipse_IGraphicsInternal_EndPillarbox.cpp
 // FUNCTION: 0x005274C0
 void Eclipse::IGraphicsInternal::EndPillarbox()
 {
     if (pillarboxOn != 0) {
         if (scene58 != 0) {
-            if (((Stub*)scene58)->GetDword_0xC0() != 0) {
-                RectTarget* t = (RectTarget*)((Stub*)scene58)->GetDword_0xC0();
-                t->SetRect(0, 0, field50, field54);
+            if (SceneCameraOf(scene58) != 0) {
+                Graphics::ICamera* t = SceneCameraOf(scene58);
+                t->SetViewport(0, 0, field50, field54);
             }
         }
         if (fieldF0 != 0) {
-            ((Flagged*)fieldF0)->flag = 0;
+            fieldF0->unk24 = 0;
         }
         if (g_scaleformManager != 0) {
             g_scaleformManager->UpdateAllLayouts();
@@ -390,28 +185,24 @@ void Eclipse::IGraphicsInternal::EndPillarbox()
     }
 }
 
-// From src/Rendering/0x00527520_Eclipse_IGraphicsInternal_CreateScene.cpp
 // FUNCTION: 0x00527520
 Graphics::ISceneInstance* Eclipse::IGraphicsInternal::CreateScene()
 {
     return Graphics::ISceneInstance::Create(false);
 }
 
-// From src/Rendering/0x00527530_Eclipse_IGraphicsInternal_CreateSceneCamera.cpp
 // FUNCTION: 0x00527530
 void* Eclipse::IGraphicsInternal::CreateSceneCamera(void* name)
 {
     return new GraphicsStructures::SceneCamera(static_cast<const ECBase::ECString*>(name), false, 0);
 }
 
-// From src/Rendering/0x005275B0_Eclipse_IGraphicsInternal_DestroyScene.cpp
 // FUNCTION: 0x005275B0
 void Eclipse::IGraphicsInternal::DestroyScene(Graphics::ISceneInstance* scene)
 {
     Graphics::ISceneInstance::Destroy(scene);
 }
 
-// From src/Rendering/0x005275C0_Eclipse_IGraphicsInternal_CreateModelNodeFromFile.cpp
 // FUNCTION: 0x005275C0
 void* Eclipse::IGraphicsInternal::CreateModelNodeFromFile(void* name, void* a2, void* a3, int a4, int a5, int a6)
 {
@@ -435,42 +226,36 @@ void* Eclipse::IGraphicsInternal::CreateModelNodeFromFile(void* name, void* a2, 
     return result;
 }
 
-// From src/Rendering/0x00527760_Eclipse_IGraphicsInternal_SetSimplePixelShaders.cpp
 // FUNCTION: 0x00527760
 void Eclipse::IGraphicsInternal::SetSimplePixelShaders(bool value)
 {
     Graphics::SetForceSimplePixelShader(value);
 }
 
-// From src/Rendering/0x00527770_Eclipse_IGraphicsInternal_SetFlag_0xC6.cpp
 // FUNCTION: 0x00527770
 void Eclipse::IGraphicsInternal::SetFlag_0xC6(bool value)
 {
     f_c6 = value;
 }
 
-// From src/Rendering/0x00527780_Eclipse_IGraphicsInternal_SetFlag_0xC7.cpp
 // FUNCTION: 0x00527780
 void Eclipse::IGraphicsInternal::SetFlag_0xC7(bool value)
 {
     f_c7 = value;
 }
 
-// From src/Rendering/0x00527790_Eclipse_IGraphicsInternal_SetString_0xD0.cpp
 // FUNCTION: 0x00527790
 ECBase::ECString& Eclipse::IGraphicsInternal::SetString_0xD0(const ECBase::ECString& value)
 {
     return strD0 = value;
 }
 
-// From src/Rendering/0x005277A0_Eclipse_IGraphicsInternal_GetMoviePlayer.cpp
 // FUNCTION: 0x005277A0
 void* Eclipse::IGraphicsInternal::GetMoviePlayer()
 {
-    return ((Eclipse::GraphicsSubobject*)renderer)->GetMoviePlayerObject();
+    return renderer->vf34();
 }
 
-// From src/Rendering/0x005277B0_Eclipse_IGraphicsInternal_SetCurrentScene.cpp
 // FUNCTION: 0x005277B0
 void Eclipse::IGraphicsInternal::SetCurrentScene(Graphics::ISceneInstance* scene)
 {
@@ -478,42 +263,36 @@ void Eclipse::IGraphicsInternal::SetCurrentScene(Graphics::ISceneInstance* scene
     ApplyLightQuality();
 }
 
-// From src/Rendering/0x005277D0_Eclipse_IGraphicsInternal_GetDisplayEnumerator.cpp
 // FUNCTION: 0x005277D0
 void* Eclipse::IGraphicsInternal::GetDisplayEnumerator()
 {
     return D3DDriver::D3DGraphicsDriverManager::Get()->BuildExternalDeviceCaps();
 }
 
-// From src/Rendering/0x005277E0_Eclipse_IGraphicsInternal_DrawVignette.cpp
 // FUNCTION: 0x005277E0
 void Eclipse::IGraphicsInternal::DrawVignette()
 {
-    vignetteMaterial->DrawWith(vignetteMesh, Renderer::GetViewState(), 1);
+    vignetteMaterial->Render(vignetteMesh, Renderer::GetViewState(), reinterpret_cast<void*>(1));
 }
 
-// From src/Rendering/0x00527810_Eclipse_IGraphicsInternal_SetCutsceneRunning.cpp
 // FUNCTION: 0x00527810
 void Eclipse::IGraphicsInternal::SetCutsceneRunning()
 {
     f_c9 = 1;
 }
 
-// From src/Rendering/0x00527820_Eclipse_IGraphicsInternal_ClearCutsceneRunning.cpp
 // FUNCTION: 0x00527820
 void Eclipse::IGraphicsInternal::ClearCutsceneRunning()
 {
     f_c9 = 0;
 }
 
-// From src/Rendering/0x00527830_Eclipse_IGraphicsInternal_IsCutsceneRunning.cpp
 // FUNCTION: 0x00527830
 bool Eclipse::IGraphicsInternal::IsCutsceneRunning()
 {
     return f_c9;
 }
 
-// From src/Rendering/0x00527840_Eclipse_IGraphicsInternal_WaitForRenderThread.cpp
 // FUNCTION: 0x00527840
 void Eclipse::IGraphicsInternal::WaitForRenderThread()
 {
@@ -521,7 +300,6 @@ void Eclipse::IGraphicsInternal::WaitForRenderThread()
         unk118->DrainAndReset();
 }
 
-// From src/Rendering/0x00527850_Eclipse_IGraphicsInternal_SetLoadingScreenRendering.cpp
 // FUNCTION: 0x00527850
 void Eclipse::IGraphicsInternal::SetLoadingScreenRendering(bool on)
 {
@@ -540,9 +318,7 @@ void Eclipse::IGraphicsInternal::SetLoadingScreenRendering(bool on)
 // FUNCTION: 0x00527AC0
 void Eclipse::IGraphicsInternal::AddFrameBufferEffect(void* effect)
 {
-    // Slot 0x60 returns the renderer here; the shared interface leaves its return unspecified.
-    typedef Renderer::Renderer* (__thiscall *GetRenderer)(IGraphics*);
-    reinterpret_cast<GetRenderer>((*reinterpret_cast<void***>(this))[0x60 / sizeof(void*)])(this)->AddFrameBufferEffect(effect);
+    GetRenderer()->AddFrameBufferEffect(effect);
 }
 
 // FUNCTION: 0x00527AE0
@@ -551,14 +327,12 @@ void Eclipse::IGraphicsInternal::RemoveFrameBufferEffect(void* effect)
     GetRenderer()->RemoveFrameBufferEffect(effect);
 }
 
-// From src/Rendering/0x00527B00_Eclipse_IGraphicsInternal_RequestRendererReload.cpp
 // FUNCTION: 0x00527B00
 void Eclipse::IGraphicsInternal::RequestRendererReload()
 {
     rendererReloadRequested = true;
 }
 
-// From src/Rendering/0x00527B10_Eclipse_IGraphicsInternal_EnableGameRendering.cpp
 // FUNCTION: 0x00527B10
 void Eclipse::IGraphicsInternal::EnableGameRendering()
 {
@@ -568,14 +342,71 @@ void Eclipse::IGraphicsInternal::EnableGameRendering()
     TexManager::EnableTexturePool();
 }
 
-// From src/Rendering/0x00527E00_Eclipse_IGraphicsInternal_SetPlayerPosition.cpp
+// FUNCTION: 0x00527C70
+bool Eclipse::IGraphicsInternal::StopRenderer()
+{
+    Renderer::ShadowMaps::Shutdown();
+    Renderer::ShutdownUmbra();
+    if (field158 != 0) {
+        delete static_cast<Renderer::SubmissionQueueNULL*>(field158);
+        field158 = 0;
+    }
+    if (fieldF0 != 0) {
+        fieldF0->ReleaseShaders();
+        fieldF0->Release();
+        fieldF0 = 0;
+    }
+    if (objE != 0) {
+        submitDriver->DestroyBatch(static_cast<Graphics::Batch*>(objE));
+        objE = 0;
+    }
+    if (objD != 0) {
+        delete static_cast<Graphics::MaterialObjectInstance*>(objD);
+        objD = 0;
+    }
+    if (vignetteMesh != 0) {
+        submitDriver->DestroyBatch(static_cast<Graphics::Batch*>(vignetteMesh));
+        vignetteMesh = 0;
+    }
+    if (vignetteMaterial != 0) {
+        delete vignetteMaterial;
+        vignetteMaterial = 0;
+    }
+    GraphicsStructures::ShutdownPrimitives();
+    GraphicsStructures::DestroyParticleVertexPools();
+    if (overlay60 != 0)
+        Renderer::Renderer::Destroy(overlay60);
+    if (scene58 != 0) {
+        Graphics::ISceneInstance::Destroy(scene58);
+        scene58 = 0;
+    }
+    if (renderer != 0)
+        Renderer::Renderer::Destroy(renderer);
+    if (GraphicsStructures::GraphicsStructuresManager::Get() != 0)
+        GraphicsStructures::GraphicsStructuresManager::Get()->ReleaseDeviceResources();
+    Graphics::MaterialManager::Get()->ReleaseAll();
+    Renderer::FrameBufferEffects::Shutdown();
+    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
+    Multithreading::SynchSafeDeleteQueue::Get()->flag = true;
+    TexManager::TextureManager::DestroyInstance();
+    renderThreadDriver = 0;
+    submitDriver = 0;
+    D3DDriver::D3DGraphicsDriverManager::Get()->ReleaseDriver();
+    if (threadedDriver != 0)
+        delete threadedDriver;
+    Renderer::ReleaseDriverManagerObject();
+    GraphicsStructures::GraphicsStructuresManager::Destroy();
+    D3DDriver::D3DGraphicsDriverManager::Get()->Shutdown();
+    Graphics::MaterialObjectManager::Get()->Clear();
+    return true;
+}
+
 // FUNCTION: 0x00527E00
 void Eclipse::IGraphicsInternal::SetPlayerPosition(const Math::Vector4f* position)
 {
     scene58->SetPlayerPosition(position);
 }
 
-// From src/Rendering/0x00527E10_Eclipse_IGraphicsInternal_RenderScene.cpp
 // FUNCTION: 0x00527E10
 void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance* scene)
 {
@@ -600,28 +431,43 @@ void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance* scene)
     scene58 = old;
 }
 
-// From src/Rendering/0x00527E90_Eclipse_IGraphicsInternal_PresentRect.cpp
 // FUNCTION: 0x00527E90
 void Eclipse::IGraphicsInternal::PresentRect(void* a, void* b, void* c, void* d, void* e)
 {
-    ((Renderer::PresentTarget*)renderer)->Slot6(a, b, c, d, e);
+    renderer->PresentSurfaceRect(reinterpret_cast<int>(a), reinterpret_cast<int>(b),
+        reinterpret_cast<int>(c), reinterpret_cast<int>(d), reinterpret_cast<int>(e));
 }
 
-// From src/Rendering/0x00527EA0_Eclipse_IGraphicsInternal_CreateDebugBox.cpp
 // FUNCTION: 0x00527EA0
 void* Eclipse::IGraphicsInternal::CreateDebugBox(void* min, void* max)
 {
     return GraphicsStructures::CreateBoxPrimitive(min, max, 0, -1, 0, 0, 10.0f);
 }
 
-// From src/Rendering/0x00527ED0_Eclipse_IGraphicsInternal_CreateDebugMesh.cpp
 // FUNCTION: 0x00527ED0
 void* Eclipse::IGraphicsInternal::CreateDebugMesh(void* points)
 {
     return GraphicsStructures::CreateTriangleMeshPrimitive(4, points, 0, 0);
 }
 
-// From src/Rendering/0x00528000_Eclipse_IGraphicsInternal_SetScreenshotSequence.cpp
+// FUNCTION: 0x00527F90
+void Eclipse::IGraphicsInternal::RequestScreenshot(void* request, bool deferred, bool hideInterfaceArg)
+{
+    if (deferred || hideInterfaceArg) {
+        const Renderer::ShaderParameter& screenshot = *static_cast<const Renderer::ShaderParameter*>(request);
+        screenshotName = screenshot.name;
+        f148 = screenshot.unk2C;
+        f14C = screenshot.unk30;
+        f150 = screenshot.unk34;
+        hideInterface = hideInterfaceArg;
+    }
+    else {
+        Renderer::Renderer* r = renderer;
+        if (r != 0)
+            r->QueueScreenshot(*static_cast<const Renderer::ShaderParameter*>(request));
+    }
+}
+
 // FUNCTION: 0x00528000
 void Eclipse::IGraphicsInternal::SetScreenshotSequence(const ECBase::ECString& name)
 {
@@ -629,28 +475,33 @@ void Eclipse::IGraphicsInternal::SetScreenshotSequence(const ECBase::ECString& n
     screenshotSequenceFrame = 0;
 }
 
-// From src/Rendering/0x00528030_Eclipse_IGraphicsInternal_SetWorldVisible.cpp
 // FUNCTION: 0x00528030
 void Eclipse::IGraphicsInternal::SetWorldVisible(bool visible)
 {
     s_worldVisible = visible;
 }
 
-// From src/Rendering/0x00528040_Eclipse_IGraphicsInternal_SetShadowsEnabled.cpp
 // FUNCTION: 0x00528040
 void Eclipse::IGraphicsInternal::SetShadowsEnabled(bool enabled)
 {
     Renderer::ShadowMaps::SetEnabled(enabled);
 }
 
-// From src/Rendering/0x00528050_Eclipse_IGraphicsInternal_SetFrameEffectsEnabled.cpp
 // FUNCTION: 0x00528050
 void Eclipse::IGraphicsInternal::SetFrameEffectsEnabled(bool enabled)
 {
     g_frameEffectsEnabled = enabled;
 }
 
-// From src/Rendering/0x00528170_Eclipse_IGraphicsInternal_CreateModelNodeFromNames.cpp
+// FUNCTION: 0x00528060
+void Eclipse::IGraphicsInternal::ForwardToRenderers(void* x)
+{
+    if (renderer != 0)
+        renderer->CollectResourceFootprint(reinterpret_cast<int>(x));
+    if (overlay60 != 0)
+        overlay60->CollectResourceFootprint(reinterpret_cast<int>(x));
+}
+
 // FUNCTION: 0x00528170
 void* Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void* names, void* a2, int a3, int a4, int a5)
 {
@@ -674,7 +525,6 @@ void* Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void* names, void* a2
     return result;
 }
 
-// From src/Rendering/0x00528450_Eclipse_IGraphicsInternal_ApplyLightQuality.cpp
 // FUNCTION: 0x00528450
 void Eclipse::IGraphicsInternal::ApplyLightQuality()
 {
@@ -689,7 +539,6 @@ void Eclipse::IGraphicsInternal::ApplyLightQuality()
     }
 }
 
-// From src/Rendering/0x00528B00_Eclipse_IGraphicsInternal_DestroyRegisteredObjects.cpp
 // FUNCTION: 0x00528B00
 bool Eclipse::IGraphicsInternal::DestroyRegisteredObjects()
 {
@@ -702,49 +551,42 @@ bool Eclipse::IGraphicsInternal::DestroyRegisteredObjects()
     return true;
 }
 
-// From src/Rendering/0x00528FA0_Eclipse_IGraphicsInternal_UnregisterObject.cpp
 // FUNCTION: 0x00528FA0
 void Eclipse::IGraphicsInternal::UnregisterObject(Graphics::IBaseObject* obj)
 {
     objects.RemoveValue(obj);
 }
 
-// From src/Rendering/0x00528FB0_Eclipse_IGraphicsInternal_RemoveOffscreenScene.cpp
 // FUNCTION: 0x00528FB0
 void Eclipse::IGraphicsInternal::RemoveOffscreenScene(Graphics::ISceneInstance* scene)
 {
     offscreenScenes.RemoveValue(scene);
 }
 
-// From src/Rendering/0x00529510_Eclipse_IGraphicsInternal_RegisterObject.cpp
 // FUNCTION: 0x00529510
 void Eclipse::IGraphicsInternal::RegisterObject(Graphics::IBaseObject* obj)
 {
     objects.push_back(obj);
 }
 
-// From src/Rendering/0x00529520_Eclipse_IGraphicsInternal_AddOffscreenScene.cpp
 // FUNCTION: 0x00529520
 void Eclipse::IGraphicsInternal::AddOffscreenScene(Graphics::ISceneInstance* value)
 {
     offscreenScenes.push_back(value);
 }
 
-// From src/Rendering/0x00529C00_Eclipse_IGraphicsInternal_DeferDelete.cpp
 // FUNCTION: 0x00529C00
 void Eclipse::IGraphicsInternal::DeferDelete(unsigned int obj)
 {
     deferredDeletes.push_back(obj);
 }
 
-// From src/Rendering/0x00529C20_Eclipse_IGraphicsInternal_FlushDeferredDeletes.cpp
 // FUNCTION: 0x00529C20
 void Eclipse::IGraphicsInternal::FlushDeferredDeletes()
 {
     deferredDeletes.DeleteAll(0);
 }
 
-// From src/Rendering/0x0052A090_Eclipse_IGraphicsInternal_TickScene.cpp
 // FUNCTION: 0x0052A090
 void Eclipse::IGraphicsInternal::TickScene(
     Graphics::ISceneInstance* scene, bool tickFaces, bool stepWorld, bool frameFirst)
@@ -752,15 +594,15 @@ void Eclipse::IGraphicsInternal::TickScene(
     Graphics::ISceneInstance* saved = scene58;
     scene58 = scene;
     Graphics::ISceneInstance* s = scene;
-    void* cfg = s->GetCamera();
+    GraphicsStructures::SceneCamera* camera = static_cast<GraphicsStructures::SceneCamera*>(s->GetCamera());
     Graphics::MaterialPass::ResetFrameStat();
     GraphicsStructures::AdvanceFrameStamp();
     s->PrepareFrame();
-    s->BeginAnimationUpdate((void*)((void**)cfg)[1]);
+    s->BeginAnimationUpdate(camera->innerCamera);
     s->WaitAnimationUpdate();
     if (tickFaces) {
-        FacialAnimation::FacialAnimationManager::Get()->slot13(field48);
-        FacialAnimation::FacialAnimationManager::Get()->slot14();
+        FacialAnimation::FacialAnimationManager::Get()->Update(field48);
+        FacialAnimation::FacialAnimationManager::Get()->vf38();
     }
     s->UpdateObjects();
     if (stepWorld) {
@@ -771,19 +613,18 @@ void Eclipse::IGraphicsInternal::TickScene(
         FlushDeferredDeletes();
         Graphics::MaterialPass::ResetParameterPool();
     }
-    s->BeginEmitterUpdate((void*)((void**)cfg)[1]);
+    s->BeginEmitterUpdate(camera->innerCamera);
     s->WaitEmitterUpdate();
     scene58 = saved;
 }
 
-// From src/Rendering/0x0052A150_Eclipse_IGraphicsInternal_ResetDevice.cpp
 // FUNCTION: 0x0052A150
 void Eclipse::IGraphicsInternal::ResetDevice()
 {
     WaitForRenderThread();
     int a = vf40();
     int b = GetFrequency();
-    ((SceneDataSink*)renderThreadDriver)->Slot2(&a, &b, f_c4 == 0);
+    renderThreadDriver->SetDisplayMode(&a, &b, f_c4 == 0);
     if (fieldF0 != 0)
         fieldF0->LoadShaders();
     if (gameRenderingFlag) {
@@ -796,14 +637,13 @@ void Eclipse::IGraphicsInternal::ResetDevice()
     IGameRenderOperation** it = begin;
     IGameRenderOperation** last = end;
     for (; it < last; ++it) {
-        ((RenderableItem*)*it)->Draw();
+        (*it)->Restore();
     }
     f_cb = true;
     f_115 = true;
     Renderer::SelectDepthPath();
 }
 
-// From src/Rendering/0x0052A210_Eclipse_IGraphicsInternal_HandleDeviceEvents.cpp
 // FUNCTION: 0x0052A210
 void Eclipse::IGraphicsInternal::HandleDeviceEvents()
 {
@@ -842,14 +682,56 @@ after:
         IGameRenderOperation** p = range[0];
         IGameRenderOperation** last = range[1];
         for (; p < last; ++p) {
-            ((Renderer::EndFrameTask*)*p)->slot2();
+            (*p)->Restore();
         }
         f_cb = true;
         f_115 = true;
     }
 }
 
-// From src/Rendering/0x0052AC20_Eclipse_IGraphicsInternal_IGraphicsInternal.cpp
+// FUNCTION: 0x0052A600
+void Eclipse::IGraphicsInternal::RenderFrame(bool present)
+{
+    if (loadingScreenOn)
+    {
+        if (loadingTask == 0)
+        {
+            WaitForRenderThread();
+            loadingTask = new UpdateAndRenderLoadingGUITask();
+            Multithreading::ThreadManager::Get()->QueueTask(loadingTask, 0);
+        }
+        return;
+    }
+    if (loadingTask != 0)
+    {
+        Multithreading::ThreadManager::Get()->RemoveTask(loadingTask);
+        delete loadingTask;
+        loadingTask = 0;
+    }
+    Graphics::SelectRenderThreadDriver(false);
+    HandleDeviceEvents();
+    if (renderer->vf34() != 0 && renderer->vf34()->IsPlaying())
+    {
+        WaitForRenderThread();
+        renderThreadDriver->BeginScene();
+        DisplayMovies();
+        renderer->RenderMovieFrame();
+        Graphics::SelectRenderThreadDriver(true);
+        Renderer::BindMainRenderTarget(0);
+        DrawGuiMovies();
+        DrawOverlaySceneAndConsole();
+        renderThreadDriver->EndScene();
+        SaveScreenshots();
+        if (present)
+            renderer->PresentSurface();
+    }
+    else
+    {
+        EndFrame(present);
+    }
+    Graphics::SelectRenderThreadDriver(false);
+}
+
 // FUNCTION: 0x0052AC20
 Eclipse::IGraphicsInternal::IGraphicsInternal()
     : objects(0)
@@ -904,56 +786,48 @@ Eclipse::IGraphicsInternal::IGraphicsInternal()
     screenshotSequenceFrame = 0;
 }
 
-// From src/Rendering/0x0052AE10_Eclipse_IGraphicsInternal_SetApplicationTimePaused.cpp
 // FUNCTION: 0x0052AE10
 void Eclipse::IGraphicsInternal::SetApplicationTimePaused(bool paused)
 {
     applicationTimePaused = paused;
 }
 
-// From src/Rendering/0x0052AE20_Eclipse_IGraphicsInternal_GetScaleformRenderer.cpp
 // FUNCTION: 0x0052AE20
 Renderer::ScaleformRenderer* Eclipse::IGraphicsInternal::GetScaleformRenderer()
 {
     return fieldF0;
 }
 
-// From src/Rendering/0x0052AE30_Eclipse_IGraphicsInternal_GetFlag_0xCB.cpp
 // FUNCTION: 0x0052AE30
 bool Eclipse::IGraphicsInternal::GetFlag_0xCB()
 {
     return f_cb;
 }
 
-// From src/Rendering/0x0052AE40_Eclipse_IGraphicsInternal_SetFlag_0xCB.cpp
 // FUNCTION: 0x0052AE40
 void Eclipse::IGraphicsInternal::SetFlag_0xCB(bool value)
 {
     f_cb = value;
 }
 
-// From src/Rendering/0x0052AE50_Eclipse_IGraphicsInternal_IsGameRenderingEnabled.cpp
 // FUNCTION: 0x0052AE50
 bool Eclipse::IGraphicsInternal::IsGameRenderingEnabled()
 {
     return gameRenderingFlag;
 }
 
-// From src/Rendering/0x0052AE60_Eclipse_IGraphicsInternal_GetCurrentScene.cpp
 // FUNCTION: 0x0052AE60
 Graphics::ISceneInstance* Eclipse::IGraphicsInternal::GetCurrentScene()
 {
     return scene58;
 }
 
-// From src/Rendering/0x0052AE70_Eclipse_IGraphicsInternal_IsFullScreen.cpp
 // FUNCTION: 0x0052AE70
 bool Eclipse::IGraphicsInternal::IsFullScreen()
 {
     return f_c4;
 }
 
-// From src/Rendering/0x0052AE80_Eclipse_IGraphicsInternal_AdvanceApplicationTime.cpp
 // FUNCTION: 0x0052AE80
 void Eclipse::IGraphicsInternal::AdvanceApplicationTime(float dt)
 {
@@ -962,28 +836,24 @@ void Eclipse::IGraphicsInternal::AdvanceApplicationTime(float dt)
         applicationTime = applicationTime + dt;
 }
 
-// From src/Rendering/0x0052AEA0_Eclipse_IGraphicsInternal_SetSceneTime.cpp
 // FUNCTION: 0x0052AEA0
 void Eclipse::IGraphicsInternal::SetSceneTime(double time)
 {
     field48 = time;
 }
 
-// From src/Rendering/0x0052AEB0_Eclipse_IGraphicsInternal_RemoveEndFrameTask.cpp
 // FUNCTION: 0x0052AEB0
 void Eclipse::IGraphicsInternal::RemoveEndFrameTask(IGameRenderOperation* task)
 {
     vecRange.RemoveValue(task);
 }
 
-// From src/Rendering/0x0052AED0_Eclipse_IGraphicsInternal_AddEndFrameTask.cpp
 // FUNCTION: 0x0052AED0
 void Eclipse::IGraphicsInternal::AddEndFrameTask(IGameRenderOperation* task)
 {
     vecRange.push_back(task);
 }
 
-// From src/Rendering/0x0052AEF0_Eclipse_IGraphicsInternal_IGraphicsInternal.cpp
 // FUNCTION: 0x0052AEF0
 Eclipse::IGraphicsInternal::~IGraphicsInternal()
 {

@@ -1,6 +1,10 @@
 #include "Multithreading/Mutex.h"
 #include "Graphics/RenderTarget.h"
+#include "Graphics/Texture.h"
+#include "General/SafePointer.h"
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "FixedArray.h"
 #include "VC8StringOperations.h"
 #include "Renderer/FBVector4fResource.h"
 #include "Renderer/FBFloat32Resource.h"
@@ -8,89 +12,47 @@
 #include "Renderer/FBEclipseResource.h"
 #include "Renderer/FBTextureResource.h"
 #include "Renderer/FBRenderTargetResource.h"
+#include "Console/Console.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/Font.h"
+#include "Renderer/MoviePlayerInternal.h"
+#include "Renderer/Renderer.h"
+#include "Renderer/ShaderParameter.h"
 
-template<class T> class FixedArray;
-
-template<> class FixedArray<Graphics::RenderTarget*> {
-public:
-    static Graphics::RenderTarget* s_default;
-};
-
-extern Multithreading::Mutex g_renderTargetMutex;
-
-extern int DAT_00c1e8d4;
-
-namespace Renderer {
-extern Graphics::RenderTarget** s_boundTargets;
-}
-
+template<> std::vector<Renderer::ShaderParameter>::vector(size_type);
+template<> std::vector<Renderer::ShaderParameter>::~vector();
 
 namespace Renderer {
 void ReleaseRenderTargets(unsigned char release);
+extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
+bool IsFBEffectFileLoaded(ECBase::ECString* name);
+void* __cdecl CreateFrameBufferResource(const wchar_t* name, int kind);
+class ObjectNodeLightReference;
+void* __cdecl GetViewState();
 }
 
+namespace Graphics { class MaterialPass; }
+extern Graphics::MaterialPass* g_lastAppliedMaterialPass;
+extern unsigned int g_multisampleRequest;
+extern unsigned int g_multisampleLimit;
 
-__forceinline Graphics::RenderTarget** BoundSlot(unsigned i)
+static __forceinline Graphics::RenderTarget** BoundSlot(unsigned i)
 {
-    if (!(i < (unsigned)DAT_00c1e8d4)) {
+    if (!(i < Renderer::s_boundTargets.Size())) {
         return &FixedArray<Graphics::RenderTarget*>::s_default;
     }
-    return &Renderer::s_boundTargets[i];
+    return reinterpret_cast<Graphics::RenderTarget**>(Renderer::s_boundTargets.Data()) + i;
 }
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    T* begin;
-    T* end;
-    static T s_default;
-};
+static __forceinline void InitializeClearColor(Renderer::ClearColor& color)
+{
+    color.r = 0.0f;
+    color.g = 0.0f;
+    color.b = 0.0f;
+    color.a = 1.0f;
 }
-
-
-extern ECBase::ECDynArray<ECBase::ECString> DAT_00C1EB0C;
-
-namespace Renderer {
-bool IsFBEffectFileLoaded(ECBase::ECString* name);
-}
-
-
-namespace Renderer {
-void* __cdecl CreateFrameBufferResource(const wchar_t* name, int kind);
-}
-
-
-namespace General {
-class ObjectNodeLightReferenceSafePointer {
-public:
-    void* target;
-    int unk4;
-};
-}
-
-
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-namespace Renderer {
-class VectorAtOrEmpty {
-public:
-    int unk0;
-    int first;
-    int last;
-    static General::ObjectNodeLightReferenceSafePointer s_default;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)((last - first) >> 3); }
-    General::ObjectNodeLightReferenceSafePointer& operator[](unsigned int pos) {
-        if (!(pos < size())) _invalid_parameter_noinfo();
-        return *(General::ObjectNodeLightReferenceSafePointer*)(first + pos * 8);
-    }
-    void* AtOrEmpty(unsigned int index);
-};
-}
-
-
-extern unsigned int g_multisampleRequest;
-
-extern unsigned int g_multisampleLimit;
 
 // FUNCTION: 0x00455EC0
 void __cdecl Renderer::ReleaseRenderTargets(unsigned char release)
@@ -113,11 +75,11 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString* name)
 {
     unsigned i = 0;
     bool found = false;
-    int count = DAT_00C1EB0C.begin == 0 ? 0 : (DAT_00C1EB0C.end - DAT_00C1EB0C.begin);
+    unsigned count = s_loadedFBEffectFileNames.InlineSize();
     while (!found) {
-        ECBase::ECString* begin = DAT_00C1EB0C.begin;
-        ECBase::ECString* end = DAT_00C1EB0C.end;
-        if (i >= (unsigned)count) break;
+        ECBase::ECString* begin = s_loadedFBEffectFileNames.RawFirst();
+        ECBase::ECString* end = s_loadedFBEffectFileNames.RawLast();
+        if (i >= count) break;
         ECBase::ECString* other;
         if (begin == 0 || i >= (unsigned)(end - begin))
             other = &ECBase::ECDynArray<ECBase::ECString>::s_default;
@@ -128,6 +90,130 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString* name)
         ++i;
     }
     return found;
+}
+
+// FUNCTION: 0x00459860
+void Renderer::Renderer::CollectResourceFootprint(int arg)
+{
+    if (synch14.IsValid()) {
+        static_cast<Graphics::Texture*>(synch14.Get())->CollectResourceFootprint(arg);
+    }
+    if (synch20.IsValid()) {
+        static_cast<Graphics::Texture*>(synch20.Get())->CollectResourceFootprint(arg);
+    }
+}
+
+// FUNCTION: 0x004598F0
+void Renderer::Renderer::EndRender(void* camera)
+{
+    if (camera != 0) {
+        g_currentFrameBufferEffects = savedFrameEffects;
+        if (flag45 != 0) {
+            void* resolved = ResolveCamera(camera);
+            ApplyCamera(resolved, GetViewState());
+            DrawPhysicsDebug();
+        }
+    }
+    if (r10 != 0) {
+        r10->MarkUnbound();
+        if (r10 != 0) {
+            r10->vf18();
+        }
+    }
+    g_lastAppliedMaterialPass = 0;
+}
+
+// FUNCTION: 0x0045A7E0
+Renderer::Renderer::Renderer(Graphics::GraphicsDriver* dev, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7, unsigned char a8, bool a9)
+    : device(dev), synch14(0), synch20(0), field28(0), vec2C(0), unk3C(0),
+      flag41(1), flag44(1), flag45(a5), flag46(a6), frameEffects((InitializeClearColor(clearColor), 3)),
+      savedFrameEffects(0), moviePlayer78(0), flag7C(1)
+{
+    unk4 = D3DDriver::D3DGraphicsDriverManager::Get();
+    if (unk4 != 0 && device != 0) {
+        if (flag46 == 1) {
+            surface0C = device->CreateSwapChain(reinterpret_cast<HWND>(a2), a3, a4, true, 1, a9);
+        } else {
+            surface0C = device->CreateDefaultSwapChain(a9);
+        }
+        unk48 = 1;
+        if (a7 != 0) {
+            unk48 = 3;
+            device->SetClearDepth(1.0f);
+        }
+        if (a8 != 0) {
+            unk48 |= 4;
+            device->SetClearStencil(0x7f);
+        }
+        synch14 = static_cast<void*>(0);
+        r10 = 0;
+        synch20 = static_cast<void*>(0);
+        unk1C = 0;
+        flag40 = true;
+        if (device != 0 && a5 == 1) {
+            Graphics::MaterialObjectManager* manager = Graphics::MaterialObjectManager::Get();
+            delete field28;
+            field28 = static_cast<Graphics::MaterialObjectInstance*>(manager->CreateInstance(&s_physicsMaterialName));
+            if (field28 != 0) {
+                field28->SelectSemantic(&s_physicsSemanticName);
+            }
+            moviePlayer78 = new MoviePlayerInternal(device);
+        }
+    }
+}
+
+// FUNCTION: 0x0045A9C0
+bool Renderer::Renderer::IsValid()
+{
+    return flag40;
+}
+
+// FUNCTION: 0x0045A9F0
+Renderer::Renderer::Renderer(Graphics::GraphicsDriver* dev, Multithreading::SynchSafePointer<void> target)
+    : unk4(0), device(dev), surface0C(0), r10(0), synch14(target), unk1C(0), synch20(0), field28(0),
+      vec2C(0), unk3C(0), flag40(false), flag41(1), flag42(0), flag43(0), flag44(1), flag45(0), flag46(0),
+      unk48(3), unk4C(0), frameEffects((InitializeClearColor(clearColor), 3)), moviePlayer78(0), flag7C(1)
+{
+    r10 = device->CreateTextureRenderTarget(static_cast<Graphics::Texture*>(synch14.Get())->GetNativeTexture(), 2, 0x1c);
+    device->SetClearDepth(1.0f);
+    flag40 = true;
+}
+
+// FUNCTION: 0x0045AB20
+Renderer::Renderer::Renderer(void* dev)
+    : unk4(0), device(static_cast<Graphics::GraphicsDriver*>(dev)), synch14(0), unk1C(0), synch20(0),
+      field28(0), vec2C(0), unk3C(0), flag40(true), flag41(0), flag42(1), flag43(1), flag44(0), flag45(0),
+      frameEffects((InitializeClearColor(clearColor), 3))
+{
+    moviePlayer78 = 0;
+    flag7C = 1;
+    unk48 = 6;
+    r10 = device->CreateBackBufferRenderTarget(0, 0);
+    surface0C = device->CreateDefaultSwapChain(false);
+    unk3C = new GraphicsStructures::Font(device, r10->vf08(), r10->vf04());
+    static_cast<Console::Console*>(Console::Console::Get())->SetFont(unk3C);
+}
+
+// FUNCTION: 0x0045AC70
+Renderer::Renderer::~Renderer()
+{
+    if (moviePlayer78 != 0) {
+        delete moviePlayer78;
+        moviePlayer78 = 0;
+    }
+    delete field28;
+    field28 = 0;
+    if (surface0C != 0) {
+        Graphics::GetSubmitDriver()->DestroySwapChain(surface0C);
+    }
+    Graphics::GetSubmitDriver()->DestroyRenderTarget(r10);
+    Graphics::GetSubmitDriver()->DestroyRenderTarget(unk1C);
+    r10 = 0;
+    synch14 = static_cast<void*>(0);
+    unk1C = 0;
+    synch20 = static_cast<void*>(0);
+    delete unk3C;
+    device = 0;
 }
 
 namespace Renderer {
@@ -184,11 +270,15 @@ void* __cdecl Renderer::CreateFrameBufferResource(const wchar_t* name, int kind)
     return pvVar2;
 }
 
-// FUNCTION: 0x004622F0
-void* Renderer::VectorAtOrEmpty::AtOrEmpty(unsigned int index)
+namespace Renderer {
+typedef General::SafePointer<ObjectNodeLightReference> LightReference;
+
+// FUNCTION: 0x004622F0 Renderer::VectorAtOrEmpty::AtOrEmpty
+template<> LightReference* VectorAtOrEmpty<LightReference>::AtOrEmpty(unsigned int index)
 {
     if (index < size()) {
         return &(*this)[index];
     }
     return &s_default;
+}
 }

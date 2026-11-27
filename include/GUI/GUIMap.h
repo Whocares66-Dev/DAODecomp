@@ -5,6 +5,8 @@
 #include "GUI/GUIScene.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <stddef.h>
+namespace Graphics { class Texture; class RenderStream; class Batch; class MaterialObjectInstance; class IViewport; }
+namespace Renderer { class RenderContext; }
 
 namespace GUI {
 class GUIMap : public GUIScene {
@@ -24,17 +26,19 @@ public:
     void BeginMaskRender(bool clear);  // 0x0072F110
     void EndMaskRender();  // 0x0072F1B0
     void ReleaseMaskResources();  // 0x0072F220
+    void CreateMaskResources();  // 0x0072F5D0
 
     bool maskActive;  // +0xC0
     char padC1[3];
     float brushScale;  // +0xC4
-    Multithreading::SynchSafePointer<void> holder;  // +0xC8
-    int unkD0;  // +0xD0
-    int unkD4;  // +0xD4
-    int unkD8;  // +0xD8
-    int unkDC;  // +0xDC
-    int unkE0;  // +0xE0
-    int unkE4;  // +0xE4
+    // +0xC8 the 256x256 "mapmask" render target (TextureManager::CreateRenderTarget in CreateMaskResources 0x0072F5D0)
+    Multithreading::SynchSafePointer<Graphics::Texture> holder;  // +0xC8
+    Graphics::RenderStream* unkD0;  // +0xD0 vertex stream (GraphicsDriver slot 0x5C DestroyStream in ReleaseMaskResources)
+    Graphics::Batch* unkD4;  // +0xD4 batch (slot 0x6C DestroyBatch)
+    Graphics::MaterialObjectInstance* unkD8;  // +0xD8 "mapvisbrush" instance
+    Graphics::MaterialObjectInstance* unkDC;  // +0xDC "mapfogbrush" instance
+    Graphics::IViewport* unkE0;  // +0xE0 viewport (slot 0x40 DestroyViewport)
+    Renderer::RenderContext* unkE4;  // +0xE4 (operator new 0x150)
 };
 }
 typedef char GUI__GUIMap_off_maskActive[offsetof(GUI::GUIMap, maskActive) == 0xC0 ? 1 : -1];

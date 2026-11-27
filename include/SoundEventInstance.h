@@ -7,6 +7,15 @@ namespace EclipsePrivate { class CContent; }
 class SoundDuck;
 struct Vector3;
 
+// The cached block copied by GetEventProperties and SetEventProperties is 0x50 bytes.
+struct EventProperties {
+    char pad00[0x14];
+    int is3D;
+    char pad18[0x08];
+    float maxDistance;
+    char pad24[0x2C];
+};
+
 // One playing (or pending) sound event. Size 0xC8 (operator new in SoundManager::PlayOneShot 0x005BC7F0). Offsets from
 // the address library's structs.csv; the member types from the constructor 0x005BA240: three strings built by the pool
 // string's default constructor (0x004C0D90), the ducks by ECDynArray<?>::ECDynArray(unsigned) 0x005D27A0 and the pause
@@ -60,10 +69,8 @@ public:
     bool Resolve(const ECBase::ECString& path, bool a, bool b, int c);  // 0x005BA530
     bool Start(int startArg, bool cutsceneScale);                  // 0x005BAC80
     void PinProject(bool pin);                                     // 0x005BAF30
-    // 0x005B67A0: the position by value (ghidra_fixes: __thiscall, the result pointer pushed; SoundManager::UpdatePlaybackLimits)
-    Vector3 GetPosition();
-    // 0x005B6180: cdecl (a, b) (ghidra_fixes prototype), the predicate UpdatePlaybackLimits 0x005BBFF0 sorts a group with
-    static bool __cdecl LessByDistance(SoundEventInstance* a, SoundEventInstance* b);
+    Vector3 GetPosition();                                         // 0x005B67A0
+    static bool __cdecl LessByDistance(SoundEventInstance* a, SoundEventInstance* b);  // 0x005B6180
 
     int unk00;                                // +0x00
     int unk04;                                // +0x04
@@ -82,13 +89,16 @@ public:
     ECBase::ECString projectName;             // +0x38
     ECBase::ECString reverbPreset;            // +0x54
     EclipsePrivate::CContent* content;        // +0x70
-    void* cachedProperties;                   // +0x74
+    EventProperties* cachedProperties;        // +0x74
     ECBase::ECDynArray<SoundDuck*> ducks;     // +0x78
     ECBase::ECDynArray<ECBase::ECString> pauseCategories;  // +0x88
-    ECBase::ECString musicTrack;              // +0x98
-    unsigned char musicReturnToMain;          // +0xB4
-    char padB5[3];
-    float musicDelay;                         // +0xB8
+    struct MusicTrack {
+        ECBase::ECString name;
+        unsigned char returnToMain;
+        float delay;
+
+        MusicTrack() : returnToMain(0), delay(0.0f) {}
+    } musicTrack;                             // +0x98
     unsigned char holdsProject;               // +0xBC
     unsigned char occludable;                 // +0xBD
     unsigned char ownedByManager;             // +0xBE

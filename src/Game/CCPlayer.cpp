@@ -1,66 +1,104 @@
-#include "CCPlayer.h"
-#include "CCParty.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include "Messages/MessageObserver.h"
-#include "CCArea.h"
-#include "CCCreature.h"
-#include "ResRef.h"
-#include "ECBase/ECString.h"
-#include "CExoGFF.h"
-#include "CClientExoApp.h"
+#include "ECBase/ECDynArray.h"
 
-namespace Messages {
-class Observer4 {
-public:
-    virtual void OnNotify(void* message);
-    char pad0[0x34];
-};
+// The exe calls the array destructor out of line, folded with vector cleanup.
+template<> ECBase::ECDynArray<unsigned int>::~ECDynArray();
+
+#include "CCPlayer.h"
+
+#include "AIMaster.h"
+#include "CCArea.h"
+#include "CCAreaOfEffectObject.h"
+#include "CCCreature.h"
+#include "CCModule.h"
+#include "CCParty.h"
+#include "CClientExoApp.h"
+#include "CExoGFF.h"
+#include "CScriptEvent.h"
+#include "ECBase/ECString.h"
+#include "EclipseGame.h"
+#include "GameModeLoadingState.h"
+#include "Gff4/BlockRef.h"
+#include "ResRef.h"
+#include "SaveGame.h"
+
+// FUNCTION: 0x0069D200
+CCParty* CCPlayer::CreateParty(unsigned int arg)
+{
+    CCParty* p = new CCParty(GetPlayerId(), arg);
+    party = p;
+    party->RegisterWithTokenManager();
+    party->EnsurePlotManager();
+    attrFloat64.Set(1.0f);
+    attrBool74.Set(false);
+    return party;
 }
 
-
-class GameObject {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void* Slot6();
-};
-
-class CCreature;
-
-class CCreature {
-public:
-    virtual void Slot0(int flag);
-};
-
-extern CClientExoApp* g_clientExoApp;
+// FUNCTION: 0x0069D2B0
+void CCPlayer::ResetPlayTime()
+{
+    unk88 = 0;
+    EclipseGame* game = EclipseGame::Get();
+    playTime = static_cast<int>(game->timerB4->GetTotalSeconds());
+}
 
 // FUNCTION: 0x0069D2E0
 CCCreature* CCPlayer::GetControlledCreature()
 {
-    GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(controlledId);
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(controlledId);
     if (obj != 0) {
-        if (obj->Slot6() != 0) {
-            return (CCCreature*)((CCreature*)obj->Slot6());
+        if (obj->vf18() != 0) {
+            return reinterpret_cast<CCCreature*>(obj->vf18());
         }
     }
-    return (CCCreature*)(0);
+    return 0;
 }
 
-// From src/Game/0x0069D380_CCPlayer_CCPlayer.cpp
+// FUNCTION: 0x0069D320
+unsigned int CCPlayer::GetControlledCreatureAreaId()
+{
+    if (GetControlledCreature() != 0) {
+        return GetControlledCreature()->areaId;
+    }
+    return 0xffffffff;
+}
+
 // FUNCTION: 0x0069D380
-CCPlayer::~CCPlayer() {
+CCPlayer::~CCPlayer()
+{
     if (party != 0) {
         delete party;
         party = 0;
     }
 }
 
-// From src/Game/0x0069D540_CCPlayer_SetControlled.cpp
+// FUNCTION: 0x0069D450
+void CCPlayer::WriteToSave()
+{
+    union { float f; int i; } fieldValue;
+    Gff4::BlockRef playerRecord;
+    g_clientExoApp->saveGame->GetPlayerCharStruct(&playerRecord);
+    if (playerRecord.block != 0) {
+        Gff4::BlockRef creatureRecord = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
+        if (creatureRecord.block != 0) {
+            CClientExoApp* app = g_clientExoApp;
+            CCParty* party = g_clientExoApp->GetParty();
+            unsigned int heroId = party->GetHero();
+            CCCreature* hero = app->GetCreatureById(heroId);
+            if (hero != 0) {
+                hero->SaveToStruct(&creatureRecord);
+            }
+            if (playerRecord.HasField(0x3fa7)) {
+                fieldValue.f = attrFloat64.Get();
+                playerRecord.SetFloat(0x3fa7, &fieldValue.f);
+                unsigned char legendVisible = attrBool74.Get();
+                playerRecord.SetUInt8(0x3fa8, &legendVisible);
+            }
+            fieldValue.i = this->ForScript_GetPlayTime();
+            playerRecord.SetInt32(0x3faa, &fieldValue.i);
+        }
+    }
+}
+
 // FUNCTION: 0x0069D540
 void CCPlayer::SetControlled(void* creature)
 {
@@ -92,11 +130,19 @@ void CCPlayer::SetControlled(void* creature)
     }
 }
 
-// From src/Game/0x0069D790_CCPlayer_LoadCreatureFromTemplate.cpp
-// FUNCTION: 0x0069D790
-unsigned int CCPlayer::LoadCreatureFromTemplate(void* templateName, CCCreature* cr, void* gffStruct, int flag)
+// FUNCTION: 0x0069D600
+CCPlayer::CCPlayer(void* arg)
+    : party(0), controlledId(-1), playerId(0), attrFloat64(1.0f), attrBool74(false)
 {
+    playTime = 0;
+    unk88 = 0;
+    AddNamedMember(L"MapZoom", &attrFloat64);
+    AddNamedMember(L"LegendVisible", &attrBool74);
+}
 
+// FUNCTION: 0x0069D790
+unsigned int CCPlayer::LoadCreatureFromTemplate(void* templateName, CCCreature* cr, Gff4::BlockRef* gffStruct, int flag)
+{
     CExoGFF* reader = 0;
     unsigned int root;
     if (cr == 0) {
@@ -106,9 +152,8 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(void* templateName, CCCreature* 
         reader = new CExoGFF(templateName, 0x7eb);
         if (reader != 0) {
             if (reader->unk5C != 0) {
-
                 reader->GetRootStruct(&root);
-                int loaded = cr->Load(reader, &root, (Gff4::BlockRef *)(gffStruct), flag);
+                int loaded = cr->Load(reader, &root, gffStruct, flag);
                 if (!loaded) { delete reader; return 0xf917; }
                 {
                     delete reader;
@@ -129,15 +174,153 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(void* templateName, CCCreature* 
     return 0xf917;
 }
 
+// FUNCTION: 0x0069DBB0
+int CCPlayer::LoadFromSavegame(int arg)
+{
+    register unsigned int heroId = 0xffffffff;
+    Gff4::BlockRef rec(0, 0, 0);
+    const unsigned int zero = 0;
+
+    if (static_cast<GameModeLoadingState*>(g_clientExoApp->GetLoadingData())->loadedFromSave != 0) {
+        Gff4::BlockRef root;
+        g_clientExoApp->saveGame->GetPlayerCharStruct(&root);
+        if (root.block != zero) {
+            SaveGame* save = g_clientExoApp->saveGame;
+            rec = save->GetPlayerCharCharStruct();
+            if (rec.block != zero) {
+                unsigned int tmp = heroId;
+                heroId = rec.GetRawDword(0x17, &tmp);
+            }
+            if (root.HasField(0x3fa7)) {
+                SmartData::Attribute<float>* fa = &attrFloat64;
+                float def = fa->Get();
+                fa->Set(root.GetFloat(0x3fa7, def));
+                SmartData::Attribute<bool>* ba = &attrBool74;
+                unsigned char def8 = ba->Get();
+                ba->Set(root.GetUInt8(0x3fa8, &def8) != 0);
+            }
+            if (!root.IsFieldUnset(0x3faa)) {
+                unsigned int z = zero;
+                unk88 = root.GetRawDword(0x3faa, &z);
+            } else {
+                unk88 = zero;
+            }
+            EclipseGame* game = EclipseGame::Get();
+            playTime = static_cast<int>(game->timerB4->GetTotalSeconds());
+        }
+    }
+    CCCreature* hero = CreateHero(heroId, &rec, arg);
+    CClientExoApp* app = g_clientExoApp;
+    CCObject* creature = app->GetObjectById(g_clientExoApp->GetParty()->GetHero());
+    if (hero != 0 && creature == hero) {
+        SmartData::Attribute<TlkString>* obj = &hero->nameAttribute;
+        LocString* name = obj->GetValueAddress();
+        obj->GetValueAddress()->SetText(*name->GetText());
+        obj->NotifyObservers();
+        RaiseEntryEvents(creature);
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0069DDA0
+void CCPlayer::DestroyParty()
+{
+    CCParty* p = g_clientExoApp->GetParty();
+    if (p != 0) {
+        ECBase::ECDynArray<unsigned int> ids(*p->poolMembers.GetValueAddress());
+        unsigned int count = ids.InlineSize();
+        unsigned int i = 0;
+        if (count > 0) {
+            do {
+                unsigned int* idp = ids.RawFirst() != 0 && i < ids.InlineSize()
+                    ? ids.RawFirst() + i : &ECBase::ECDynArray<unsigned int>::s_default;
+                CCCreature* c = g_clientExoApp->GetCreatureById(*idp);
+                if (c != 0) {
+                    unsigned int n = c->ownedAreasOfEffect.InlineSize();
+                    unsigned int j = 0;
+                    while (j < n) {
+                        unsigned int* aidp = c->ownedAreasOfEffect.GetOrDefault(j);
+                        CCAreaOfEffectObject* a = static_cast<CCAreaOfEffectObject*>(g_clientExoApp->GetAreaOfEffectObjectById(*aidp));
+                        if (a != 0) {
+                            delete a;
+                        }
+                        ++j;
+                    }
+                    delete c;
+                }
+                ++i;
+            } while (i < count);
+        }
+    }
+    CCParty* pp = party;
+    if (pp != 0) {
+        delete pp;
+    }
+    party = 0;
+}
+
+// FUNCTION: 0x0069DF10
+int CCPlayer::CreateHeroFromChargen(void* saveGame, bool appearanceOnly)
+{
+    int result = 1;
+    SaveGame* save = static_cast<SaveGame*>(saveGame);
+    Gff4::BlockRef creatureRecord = save->GetPlayerCharCharStruct();
+    Gff4::BlockRef partyRecord;
+    if (creatureRecord.block == 0) {
+        return 0;
+    }
+    save->GetPartyListStruct(&partyRecord);
+    if (partyRecord.block == 0) {
+        return 0;
+    }
+    CClientExoApp* app = g_clientExoApp;
+    CCCreature* creature = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
+    if (creature != 0) {
+        delete creature;
+    }
+    this->DestroyParty();
+    CCParty* party = this->CreateParty(0xffffffff);
+    CCCreature* hero = this->CreateHero(0xffffffff, &creatureRecord, 0);
+    if (party->GetActiveCount() == 0) {
+        if (hero != 0) {
+            // one full expression: the name's temporary is destroyed after the flag is set
+            hero->eventScriptName = L"player_core", hero->eventScriptSet = 1;
+            party->SetFollowerState(hero->CGameObject_data.Get(), 1);
+        }
+        if (party->GetActiveCount() == 0) {
+            return 0;
+        }
+    }
+    if (!appearanceOnly && party != 0) {
+        party->LoadFromSave(&partyRecord);
+    }
+    app = g_clientExoApp;
+    CCObject* obj = app->GetObjectById(g_clientExoApp->GetParty()->GetHero());
+    if (hero == 0 || obj != hero) {
+        result = 0;
+    } else if (!appearanceOnly) {
+        this->RaiseEntryEvents(obj);
+        CCModule* mod = g_clientExoApp->GetModule();
+        if (mod != 0) {
+            CScriptEvent* ev = new CScriptEvent();
+            ev->type = 0x35;
+            ev->creator = obj->CGameObject_data.Get();
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, this->playerId, mod->CGameObject_data.Get(), 10, (int)ev);
+        }
+    }
+    return result;
+}
+
 // FUNCTION: 0x0069E120
 void CCPlayer::ResetForCharGen()
 {
     ResetPlayTime();
     CClientExoApp* app = g_clientExoApp;
     unsigned int hero = party->GetHero();
-    CCreature* c = (CCreature *)(app->GetCreatureById(hero));
+    CCCreature* c = app->GetCreatureById(hero);
     if (c != 0) {
-        c->Slot0(1);
+        delete c;
     }
     DestroyParty();
     CreateParty(0xffffffff);

@@ -1613,7 +1613,7 @@ address	name	where	decompiled
 0x00448660	DirtySDK::SocketIdle	cpp	yes
 0x00448710	DirtySDK::SocketRecvDone	cpp	yes
 0x00448770	DirtySDK::SocketRecvPost	cpp	yes
-0x00448850	DirtySDK::SocketRecvThread	cpp	no
+0x00448850	DirtySDK::SocketRecvThread	cpp	yes
 0x00448A10	DirtySDK::SocketCreate	cpp	yes
 0x00448B40	DirtySDK::SocketOpen	cpp	yes
 0x00448C20	DirtySDK::SocketClose	cpp	yes
@@ -2617,7 +2617,7 @@ address	name	where	decompiled
 0x004A0770	SmartData::ValueToString<short>	cpp	yes
 0x004A1080	AddInItem::ParseXml	cpp	yes
 0x004A1380	OfferManager::RequestWalletBalance	cpp	yes
-0x004A14B0	OfferManager::RequestPurchase	cpp	no
+0x004A14B0	OfferManager::RequestPurchase	cpp	yes
 0x004A1780	OfferManager::RequestEntitlements	cpp	yes
 0x004A18D0	OfferManager::HandlePurchaseResponse	cpp	yes
 0x004A1EB0	OfferManager::ProcessResponses	cpp	yes
@@ -3519,7 +3519,7 @@ address	name	where	decompiled
 0x004E2D30	ECFileAccess::JPGFileAccess::WriteExif	cpp	yes
 0x004E2F30	ECFileAccess::JPGFileAccess::WriteExifIfAny	cpp	yes
 0x004E3030	PostScreenshotToOnlineFeatures	cpp	yes
-0x004E3280	ECFileAccess::JPGFileAccess::ParseScreenshotInfo	cpp	no
+0x004E3280	ECFileAccess::JPGFileAccess::ParseScreenshotInfo	cpp	yes
 0x004E34C0	ECFileAccess::JPGFileAccess::ReadExifMakerNote	cpp	yes
 0x004E3590	ECFileAccess::JPGFileAccess::ReadExifIfd	cpp	yes
 0x004E3620	ECFileAccess::JPGFileAccess::ReadExifBlock	cpp	yes
@@ -4371,7 +4371,7 @@ address	name	where	decompiled
 0x0051B720	GuiFSCommand::LoadMovie	cpp	yes
 0x0051B790	GuiFSCommand::PlayMovie	cpp	yes
 0x0051B840	GuiFSCommand::HideGuiScene	cpp	yes
-0x0051B8D0	GuiFSCommand::LoadModule	cpp	no
+0x0051B8D0	GuiFSCommand::LoadModule	cpp	yes
 0x0051BB50	GuiFSCommand::QuitGame	cpp	yes
 0x0051BB60	GuiFSCommand::PlayGUISound	cpp	yes
 0x0051BC50	GuiFSCommand::StopGUISound	cpp	yes
@@ -5022,7 +5022,7 @@ address	name	where	decompiled
 0x0053E790	GraphicsStructures::SpawnVolumeBox::Sample	cpp	yes
 0x0053EB80	GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint	cpp	yes
 0x0053EBC0	GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext	cpp	yes
-0x0053EC80	GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount	cpp	no
+0x0053EC80	GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount	cpp	yes
 0x0053EE60	GraphicsStructures::ObjectNodeEmitter::SubmitSplats	cpp	yes
 0x0053EE90	GraphicsStructures::ObjectNodeEmitter::GetUserParamName	cpp	yes
 0x0053EEB0	GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint	cpp	yes
@@ -5346,7 +5346,7 @@ address	name	where	decompiled
 0x005568C0	GraphicsStructures::CreateSphereDeviceMesh	cpp	yes
 0x00556A40	GraphicsStructures::CreateBoxDeviceMesh	cpp	yes
 0x00556C50	GraphicsStructures::ShutdownPrimitives	cpp	yes
-0x00556D50	GraphicsStructures::BuildTriangleMeshBlueprint	cpp	no
+0x00556D50	GraphicsStructures::BuildTriangleMeshBlueprint	cpp	yes
 0x00557590	GraphicsStructures::BuildPrimitiveBlueprint	cpp	yes
 0x00557B50	GraphicsStructures::CreateCapsuleMesh	cpp	no
 0x00558A20	GraphicsStructures::CreatePrimitiveMesh	cpp	yes
@@ -5617,7 +5617,7 @@ address	name	where	decompiled
 0x0056B400	GraphicsStructures::Morph::FindBlueprintNode	cpp	yes
 0x0056B500	GraphicsStructures::Morph::NodeInfo::WriteXML	cpp	yes
 0x0056C5F0	Gff4::FlatRef::SetStringElement	cpp	yes
-0x0056C6F0	GraphicsStructures::Morph::WriteXML	cpp	no
+0x0056C6F0	GraphicsStructures::Morph::WriteXML	cpp	yes
 0x0056CC70	Gff4::FlatRef::SetStringField	cpp	yes
 0x0056CE50	Gff4::FlatFile::~FlatFile	cpp	yes
 0x0056CEF0	GraphicsStructures::Morph::NodeInfo::Write	cpp	no
@@ -9229,7 +9229,7 @@ address	name	where	decompiled
 0x00691FF0	GameModeCutscene::SetSubtitle	cpp	yes
 0x006920B0	GameModeCutscene::ClearSubtitle	cpp	yes
 0x00692150	GameModeCutsceneData::Create	cpp	yes
-0x00692200	GameModeDialog::ShouldUpdateLod	cpp	yes
+0x00692200	GameModeDialog::ShouldUpdateLod	cpp	no
 0x00692250	GameModeCutscene::~GameModeCutscene	cpp	yes
 0x006922D0	GameModeCutscene::IsFinished	header	yes
 0x00692310	GameModeCutscene::GetClassInfo	cpp	yes
@@ -9797,7 +9797,7 @@ address	name	where	decompiled
 0x006AB040	CCCreature::OnAttackImpactReactionEvent	cpp	yes
 0x006AB100	CCCreature::HasLootableBodyBag	cpp	yes
 0x006AB170	ApplyTattooTintParameters	cpp	yes
-0x006AB2A0	CopyTintBlockToTintMaskColors	cpp	no
+0x006AB2A0	CopyTintBlockToTintMaskColors	cpp	yes
 0x006AB380	CCCreature::HandleMessage_SwitchWeaponSetMessage	cpp	yes
 0x006AB3C0	CCCreature::HandleMessage_SwitchWeaponSetNowMessage	cpp	yes
 0x006AB440	CCCreature::GetOrCreateSubActionProgress	cpp	yes
@@ -10500,7 +10500,7 @@ address	name	where	decompiled
 0x006FBEE0	CSAreaList::~CSAreaList	cpp	yes
 0x006FBFF0	CSAreaList::ReadAreas	cpp	yes
 0x006FC3C0	ArmyControl::StaticClassInfo	cpp	yes
-0x006FC450	ArmyControl::ForScript_SetPlotActionsEnabled	cpp	no
+0x006FC450	ArmyControl::ForScript_SetPlotActionsEnabled	cpp	yes
 0x006FC480	ArmyControl::HandleMessage_UsePlotActionMessage	cpp	yes
 0x006FC580	ArmyInfo::~ArmyInfo	cpp	yes
 0x006FC680	ArmyInfo::WriteToSave	cpp	yes
@@ -10814,7 +10814,7 @@ address	name	where	decompiled
 0x0070D6A0	GameModeExplore::HandleMessage_EnableObjectGlowMessage	cpp	yes
 0x0070D6C0	GameModeExplore::HandleMessage_DisableObjectGlowMessage	cpp	yes
 0x0070D6E0	GameModeExplore::UpdateHighlightedObject	cpp	yes
-0x0070D760	GameModeExplore::AutoLevelUpParty	cpp	no
+0x0070D760	GameModeExplore::AutoLevelUpParty	cpp	yes
 0x0070D8D0	GameModeExplore::DeliverTargetEvent	cpp	yes
 0x0070D9A0	GameModeExplore::RegisterHandler_FocusCameraOnObject	cpp	yes
 0x0070DA30	GameModeExplore::RegisterHandler_SelectNextCharacterMessage	cpp	yes
@@ -11104,7 +11104,7 @@ address	name	where	decompiled
 0x0071DD10	CCCreatureStats::ForScript_GetConditionedAbilities	cpp	yes
 0x0071DDE0	CCCreatureStats::SaveSchema_Fields	cpp	yes
 0x0071DE50	CCCreatureStats::SaveSchema	cpp	yes
-0x0071DEE0	CCCreatureStats::CheckModalAbilities	cpp	no
+0x0071DEE0	CCCreatureStats::CheckModalAbilities	cpp	yes
 0x0071E0D0	CCCreatureStats::RemoveQueuedAbilityCommands	cpp	yes
 0x0071E1D0	CCCreatureStats::RefreshQueuedAbilities	cpp	yes
 0x0071E300	CCCreatureStats::RefreshCreatureAttributes	cpp	no
@@ -12021,7 +12021,7 @@ address	name	where	decompiled
 0x0074D580	CCPlaceable::GetStrikePoint	cpp	yes
 0x0074D600	CCPlaceable::SaveToStruct	cpp	yes
 0x0074D840	CCPlaceable::UpdateAILevel	cpp	yes
-0x0074D8C0	CCPlaceable::AIUpdate	cpp	no
+0x0074D8C0	CCPlaceable::AIUpdate	cpp	yes
 0x0074DA40	CCPlaceable::Update	cpp	yes
 0x0074DAA0	CCPlaceable::RaisePlaceableCollisionEvent	cpp	yes
 0x0074DBA0	CCPlaceable::ApplyWalkPatch	cpp	yes
@@ -13906,7 +13906,7 @@ address	name	where	decompiled
 0x007BAF70	GUI::GUIPaperdoll::RegisterHandler_EquipmentChangedMessage	cpp	yes
 0x007BAFF0	GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAbilityMessage	cpp	yes
 0x007BB080	GUI::GUIPaperdoll::Shutdown	cpp	yes
-0x007BB090	GUI::GUIPaperdoll::HandleMessage_LoadSeededCharactersMessage	cpp	no
+0x007BB090	GUI::GUIPaperdoll::HandleMessage_LoadSeededCharactersMessage	cpp	yes
 0x007BB3A0	GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage	cpp	yes
 0x007BB890	GUI::GUIPaperdoll::Setup	cpp	yes
 0x007BBD40	MessageFactoryRegistry::RegisterMessageFactory<SetCameraPresetMessage>	cpp	yes
@@ -14335,7 +14335,7 @@ address	name	where	decompiled
 0x007DACE0	EC::Cutscene::Actor::ActionLightIntensity::ActionLightIntensity	cpp	yes
 0x007DAD00	EC::Cutscene::Actor::ActionLightColor::ActionLightColor	cpp	yes
 0x007DAD20	EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation	cpp	no
-0x007DB400	EC::Cutscene::Actor::ActionPlayAnimation::Update	cpp	no
+0x007DB400	EC::Cutscene::Actor::ActionPlayAnimation::Update	cpp	yes
 0x007DB900	EC::Cutscene::Actor::ActionLinkToActor::ActionLinkToActor	cpp	yes
 0x007DBA50	EC::Cutscene::Actor::ActionChangeVisibility::ActionChangeVisibility	cpp	yes
 0x007DBAE0	EC::Cutscene::Actor::ActionChangeVisibility::~ActionChangeVisibility	cpp	yes
@@ -14436,7 +14436,7 @@ address	name	where	decompiled
 0x007E71C0	CProjectile::QueueAbilityCastImpact	cpp	yes
 0x007E7390	CProjectile::LoadModel	cpp	yes
 0x007E7680	CProjectile::ReleaseModelAndEffects	cpp	yes
-0x007E76D0	CProjectile::ScatterMissAim	cpp	no
+0x007E76D0	CProjectile::ScatterMissAim	cpp	yes
 0x007E79D0	CProjectile::StickInTarget	cpp	yes
 0x007E7CF0	CProjectile::ComputeLaunchAngle	cpp	yes
 0x007E7F20	CProjectile::GetLaunchRotation	cpp	yes
@@ -14976,7 +14976,7 @@ address	name	where	decompiled
 0x0080E8C0	Animation::AnimationManager::PopEvent	cpp	yes
 0x0080ECF0	Animation::AnimationManager::ListTreeClips	cpp	no
 0x0080EFF0	Animation::AnimationManager::AddEvent	cpp	yes
-0x0080F160	Animation::AnimationManager::PurgeReleased	cpp	no
+0x0080F160	Animation::AnimationManager::PurgeReleased	cpp	yes
 0x0080F380	Animation::AnimationManager::TakeEventsFor	cpp	yes
 0x0080F4A0	Animation::AnimationManager::LoadAnimation	cpp	yes
 0x0080F650	Animation::AnimationManager::FindTree	cpp	yes
@@ -15145,7 +15145,7 @@ address	name	where	decompiled
 0x00819250	Physics::PhysicsManager::GetSceneIndex	cpp	yes
 0x008192B0	Physics::PhysicsAllocator::mallocDEBUG	cpp	yes
 0x008192C0	Physics::PhysicsAllocator::realloc	cpp	yes
-0x008192E0	Physics::PhysicsAllocator::Get	cpp	no
+0x008192E0	Physics::PhysicsAllocator::Get	cpp	yes
 0x00819310	Physics::PhysicsManager::PhysicsManager	cpp	yes
 0x00819420	Physics::PhysicsManager::Initialize	cpp	yes
 0x00819550	Physics::PhysicsManager::Get	cpp	yes
@@ -15600,7 +15600,7 @@ address	name	where	decompiled
 0x00843090	PtrVector::DeleteAll	cpp	yes
 0x008431A0	Console::Console::PrintAt	cpp	yes
 0x008434C0	Console::Console::AddMessage	cpp	yes
-0x008435F0	Console::Console::ExpireStrings	cpp	no
+0x008435F0	Console::Console::ExpireStrings	cpp	yes
 0x00843930	Console::Console::Update	cpp	yes
 0x00843A00	Console::Console::FindMatchingFunctions	cpp	yes
 0x00843AF0	Console::Console::GetMatchingNames	cpp	yes
@@ -15671,7 +15671,7 @@ address	name	where	decompiled
 0x00847BE0	TexManager::TexturePool::FindShapeList	cpp	yes
 0x00847C80	TexManager::TexturePool::RecreateTextures	cpp	no
 0x00847E80	Core::VectorEraseAt<?>	cpp	yes
-0x008481F0	TexManager::TexturePool::DestroyFreeTextures	cpp	no
+0x008481F0	TexManager::TexturePool::DestroyFreeTextures	cpp	yes
 0x00848410	TexManager::TexturePool::ReleaseTexture	cpp	yes
 0x008490A0	TexManager::TexturePool::DestroyAll	cpp	yes
 0x00849780	TexManager::TexturePool::~TexturePool	cpp	yes
@@ -15742,7 +15742,7 @@ address	name	where	decompiled
 0x0084CAF0	FacialAnimation::FacialAnimationManager::UpdatePlayers	cpp	yes
 0x0084CB60	FacialAnimation::FacialAnimationManager::Update	cpp	yes
 0x0084CC50	FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf	cpp	yes
-0x0084CD70	FacialAnimation::FacialAnimationManager::GetMemoryFootprint	cpp	no
+0x0084CD70	FacialAnimation::FacialAnimationManager::GetMemoryFootprint	cpp	yes
 0x0084D060	FacialAnimation::FacialAnimationManager::DestroyPlayer	cpp	yes
 0x0084D120	FacialAnimation::FacialAnimationManager::EraseBlueprint	cpp	yes
 0x0084D1A0	FacialAnimation::FacialAnimationManager::UnloadBlueprint	cpp	yes
@@ -16183,7 +16183,7 @@ address	name	where	decompiled
 0x0087A0A0	D3DDriver::ShaderConstantTable::FindParameterByName	cpp	yes
 0x0087AE70	D3DDriver::ShaderConstantTable::ReadMembers	cpp	yes
 0x0087B280	D3DDriver::ShaderConstantTable::ReadConstants	cpp	yes
-0x0087B450	D3DDriver::ShaderConstantTable::ReadParameters	cpp	no
+0x0087B450	D3DDriver::ShaderConstantTable::ReadParameters	cpp	yes
 0x0087B630	InputMapper::Entry::Entry	cpp	yes
 0x0087B970	InputMapper::IsKeyValidForEntry	cpp	yes
 0x0087C950	InputMapper::CollectMessages	cpp	yes
@@ -17451,7 +17451,7 @@ address	name	where	decompiled
 0x00928B10	FUN_00928B10	cpp	yes
 0x00928BB0	FUN_00928BB0	cpp	yes
 0x00928FD0	FUN_00928FD0	cpp	yes
-0x00929080	FUN_00929080	cpp	no
+0x00929080	FUN_00929080	cpp	yes
 0x009296A0	GASTextFieldProto::setImageSubstitutions	cpp	yes
 0x009297C0	GASTextFieldObject::GASTextFieldObject	cpp	yes
 0x00929820	FUN_00929820	cpp	yes
@@ -17776,7 +17776,7 @@ address	name	where	decompiled
 0x00938F40	GASLocalFrame::~GASLocalFrame	cpp	yes
 0x00938FB0	FUN_00938FB0	cpp	yes
 0x00938FE0	FUN_00938FE0	cpp	yes
-0x00939010	FUN_00939010	cpp	no
+0x00939010	FUN_00939010	cpp	yes
 0x00939080	FUN_00939080	cpp	yes
 0x00939120	FUN_00939120	cpp	yes
 0x00939190	FUN_00939190	cpp	yes
@@ -17845,7 +17845,7 @@ address	name	where	decompiled
 0x0093BF20	FUN_0093BF20	cpp	no
 0x0093CC30	GASEnvironment::SetLocal	cpp	yes
 0x0093CC80	GASEnvironment::PrimitiveToTempObject	cpp	yes
-0x0093CD50	FUN_0093CD50	cpp	no
+0x0093CD50	FUN_0093CD50	cpp	yes
 0x0093D340	FUN_0093D340	cpp	yes
 0x0093D7E0	FUN_0093D7E0	cpp	yes
 0x0093DA90	GASEnvironment::SetVariable	cpp	yes
@@ -17974,7 +17974,7 @@ address	name	where	decompiled
 0x0094A7D0	FUN_0094A7D0	cpp	yes
 0x0094A830	FUN_0094A830	cpp	yes
 0x0094AA90	FUN_0094AA90	cpp	yes
-0x0094ACA0	FUN_0094ACA0	cpp	no
+0x0094ACA0	FUN_0094ACA0	cpp	yes
 0x0094B2E0	FUN_0094B2E0	cpp	yes
 0x0094B950	GFxShapeBase::GFxShapeBase	cpp	yes
 0x0094B9A0	GFxShapeBase::Display	cpp	yes
@@ -18237,7 +18237,7 @@ address	name	where	decompiled
 0x009585D0	FUN_009585D0	cpp	yes
 0x00958600	FUN_00958600	cpp	yes
 0x00958780	GFxLoadQueueEntryMT_LoadMovie::LoadFinished	cpp	yes
-0x00958CE0	FUN_00958CE0	cpp	no
+0x00958CE0	FUN_00958CE0	cpp	yes
 0x00959390	FUN_00959390	cpp	yes
 0x00959520	FUN_00959520	cpp	yes
 0x00959590	GFxMovieRoot::Advance	cpp	no
@@ -18325,7 +18325,7 @@ address	name	where	decompiled
 0x0095ECE0	FUN_0095ECE0	cpp	yes
 0x0095ED40	FUN_0095ED40	cpp	yes
 0x0095EE90	FUN_0095EE90	cpp	yes
-0x0095EEF0	FUN_0095EEF0	cpp	no
+0x0095EEF0	FUN_0095EEF0	cpp	yes
 0x0095EFC0	FUN_0095EFC0	cpp	yes
 0x0095F1A0	FUN_0095F1A0	cpp	yes
 0x0095F220	FUN_0095F220	cpp	yes
@@ -21957,7 +21957,7 @@ address	name	where	decompiled
 0x00A39650	ECFileAccess::PNGFileAccess::WriteDescriptionAndEndChunks	cpp	yes
 0x00A39720	ECFileAccess::PNGFileAccess::ReadDescriptionChunk	cpp	yes
 0x00A39A00	ECFileAccess::PNGFileAccess::PNGFileAccess	cpp	yes
-0x00A39A80	ECFileAccess::PNGFileAccess::FindTextChunk	cpp	no
+0x00A39A80	ECFileAccess::PNGFileAccess::FindTextChunk	cpp	yes
 0x00A39E20	ECFileAccess::PNGFileAccess::ReadTextChunk	cpp	yes
 0x00A39F80	ECFileAccess::PNGFileAccess::WriteTextChunk	cpp	no
 0x00A3A260	CombatAnimTable::GetColumnBitWidth	cpp	yes
@@ -22624,7 +22624,7 @@ address	name	where	decompiled
 0x00A64CE0	EffectsHolder::AddEffectListField	cpp	yes
 0x00A64D10	EffectsHolder::CollectMatchingEffects	cpp	yes
 0x00A64D80	EffectsHolder::CollectEffects	cpp	yes
-0x00A64E20	EffectList::WriteToSave	cpp	no
+0x00A64E20	EffectList::WriteToSave	cpp	yes
 0x00A64FA0	EffectsHolder::GetAbilityEffects	cpp	yes
 0x00A650C0	CGameEffect::ReadEffectRow	cpp	yes
 0x00A65130	CGameEffect::CGameEffect(const CGameEffect&)	cpp	yes

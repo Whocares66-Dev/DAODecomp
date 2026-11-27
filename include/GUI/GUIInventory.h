@@ -49,6 +49,7 @@ public:
     void RegisterHandler_SelectedGUICharacterChangedMessage();  // 0x00731F30
     void RegisterHandler_SetBackpackSortMessage();  // 0x00732130
     void RegisterHandler_SetItemListFilterMessage();  // 0x00731FB0
+    static bool s_portraitRefreshEnabled;  // 0x00C23A75 (HandleMessage_SelectedGUICharacterChangedMessage 0x00731A5E)
 
     GUIPaperdoll* paperdoll;  // +0xC0
     SmartData::TokenStringNotifier n0C4;  // +0xC4
@@ -58,8 +59,7 @@ public:
     int field1F4;  // +0x1F4
     unsigned char unk1F8;  // +0x1F8
     char pad_01F9[0x3];  // +0x1F9 nothing proves a field here
-    char attr1FC[4];  // +0x1FC, type SmartData::Attribute not declarable here
-    char pad_0200[0xC];  // +0x200 nothing proves a field here
+    SmartData::Attribute<FilteredGroupedItemView*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr1FC;  // +0x1FC (copy constructor 0x007327C0; OnShow 0x00731280 Get/Set)
     SmartData::Attribute<FilteredGroupedItemView*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr20C;  // +0x20C
     SmartData::Attribute<FilteredGroupedItemView*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr21C;  // +0x21C
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr22C;  // +0x22C

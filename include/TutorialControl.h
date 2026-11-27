@@ -1,5 +1,4 @@
 #pragma once
-#define DAO_TUTORIALCONTROL_REAL
 #include "NoWinClassMacros.h"
 #include "SmartData/SmartObject.h"
 #include "SmartData/Attribute.h"
@@ -14,7 +13,8 @@ class CScriptEvent;
 
 class TutorialControl : public SmartData::SmartObject {
 public:
-    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()                          // StaticClassInfo 0x00692E00
+    static Messages::ClassInfo s_classInfo;
+    static Messages::ClassInfo* StaticClassInfo();                // 0x00692E00
     virtual Messages::ClassInfo* GetClassInfo();                  // override slot 0, 0x00693C60
     virtual SmartData::SmartObject* Clone();                      // override slot 1, 0x00694180
     virtual int RegisterClass();                                  // override slot 2, 0x00693C70
@@ -31,7 +31,7 @@ public:
     void RefreshPopup();                                          // 0x006931E0
     void RegisterHandler_ConsumeTutorialMessage();                // 0x006938D0
     void SendEvent(int type, CScriptEvent* ev);                   // 0x00693290
-    void SetEnabled(unsigned char enabled);                       // 0x00692E60
+    void SetEnabled(bool enabled);                                // 0x00692E60
 
     SmartData::Attribute<ECBase::ECDynArray<Tutorial*>, SmartData::IndexedPointerMemberLookup> attr58;  // +0x58
     SmartData::Attribute<bool> attr74;                            // +0x74
@@ -41,6 +41,9 @@ public:
     SmartData::Attribute<int> attr8c;                             // +0x8C
     int i9c;                                                      // +0x9C
     int ia0;                                                      // +0xA0
+
+private:
+    void InsertTutorial(Tutorial* tutorial, ECBase::ECString& resRef, unsigned int index);
 };
 typedef char TutorialControl_off_attr58[offsetof(TutorialControl, attr58) == 0x58 ? 1 : -1];
 typedef char TutorialControl_off_attr74[offsetof(TutorialControl, attr74) == 0x74 ? 1 : -1];

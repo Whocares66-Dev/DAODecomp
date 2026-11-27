@@ -63,7 +63,7 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "Stub.h"
+#include "ItemLocationKey.h"
 #include "ECBase/ECHashMap.h"
 #include "FollowerInfo.h"
 #include "Map.h"
@@ -105,10 +105,6 @@ template __declspec(noinline) void std::vector<CCCreature*>::push_back(CCCreatur
 template<> void std::vector<int>::push_back(const int&);
 
 template<> __declspec(noalias) void std::vector<PartyPickerEntry*>::push_back(PartyPickerEntry* const&);
-
-template<> PartyStoredItem& std::map<unsigned int, PartyStoredItem>::operator[](const unsigned int&);
-
-template<> std::map<unsigned int, PartyStoredItem>::iterator std::map<unsigned int, PartyStoredItem>::find(const unsigned int&);
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -269,10 +265,10 @@ static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle& it
     return it.handle ? (unsigned int)reinterpret_cast<ItemIteratorImpl*>(it.handle)->CurrentId() : (unsigned int)-1;
 }
 
-struct StoreInventoryFlagsGuard {
+struct InventoryFlagsGuard {
     unsigned int saved;
-    __forceinline StoreInventoryFlagsGuard() : saved(g_inventoryFlags) { g_inventoryFlags |= 0x100; }
-    __forceinline ~StoreInventoryFlagsGuard() { g_inventoryFlags = saved; }
+    __forceinline InventoryFlagsGuard() : saved(g_inventoryFlags) { g_inventoryFlags |= 0x100; }
+    __forceinline ~InventoryFlagsGuard() { g_inventoryFlags = saved; }
 };
 
 template<class T>
@@ -341,39 +337,6 @@ template<> __forceinline Map<unsigned int, PartyStoredItem>::Map() {
 
 extern unsigned char DAT_00B59405;
 
-class CScriptTarget {
-public:
-    virtual void vfunc0();
-    virtual void vfunc1();
-    virtual void vfunc2();
-    virtual void vfunc3();
-    virtual void vfunc4();
-    virtual void vfunc5();
-    virtual void vfunc6();
-    virtual void vfunc7();
-    virtual void vfunc8();
-    virtual void vfunc9();
-    virtual void vfunc10();
-    virtual void vfunc11();
-    virtual void vfunc12();
-    virtual void vfunc13();
-    virtual void vfunc14();
-    virtual void vfunc15();
-    virtual void vfunc16();
-    virtual void vfunc17();
-    virtual void vfunc18();
-    virtual void vfunc19();
-    virtual void vfunc20();
-    virtual int vfunc21();
-};
-
-class ScriptBackend {
-public:
-    int pad0[0x1d0 / 4];
-    CScriptTarget target;
-    int ForScript_ShowDeathScreen();
-};
-
 // FUNCTION: 0x0062EB50
 void CCParty::FlipFormationSide()
 {
@@ -392,10 +355,15 @@ void CCParty::ForceReplan()
 }
 
 // FUNCTION: 0x0062EBA0
-int ScriptBackend::ForScript_ShowDeathScreen()
+int CCParty::ForScript_ShowDeathScreen(bool show)
 {
-    int* vt = *(int**)&target;
-    return ((int (__thiscall*)(CScriptTarget*))vt[21])(&target);
+    typedef SmartData::Attribute<bool> DeathState;
+    typedef DeathState* (__thiscall* SetDeathState)(DeathState*, bool);
+    // Read the Set slot before adjusting this to the attribute subobject.
+    SetDeathState* methods = *reinterpret_cast<SetDeathState**>(&capturedOnDeath);
+    SetDeathState set = methods[21];
+    _ReadWriteBarrier();
+    return reinterpret_cast<int>(set(&capturedOnDeath, show));
 }
 
 // FUNCTION: 0x0062EBC0
@@ -1963,22 +1931,52 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature* follower, CCPlaceable
             while (IteratorValidBool(it)) {
                 CCItem* r = IteratorCurrent(it);
                 if (r != 0) {
-                    int buf[6];
-                    reinterpret_cast<Stub*>(&it)->CopyPointeeVfunc6Struct24(buf);
+                    ItemLocationKey position = it.GetLocation();
                     unsigned int key = IteratorCurrentId(it);
                     PartyStoredItem* __restrict item = &storedItems.entries[key];
                     item->unk0 = follower->CGameObject_data.Get();
-                    item->slot = (unsigned int)buf[2];
-                    item->unk8 = (unsigned int)buf[3];
+                    item->slot = position.slot;
+                    item->unk8 = position.set;
                 }
                 IteratorNext(it);
             }
         }
-        StoreInventoryFlagsGuard guard;
+        InventoryFlagsGuard guard;
         ItemLocation::MoveAllItems(container, local88);
         follower->equipment.NotifyObservers();
         target->inventory.NotifyObservers();
         target->SetObjectInteractive(1);
+    }
+}
+
+// FUNCTION: 0x00639070
+void CCParty::ForScript_RestorePartyInventory(CCPlaceable* storage)
+{
+    if (storage != 0) {
+        SmartData::Attribute<ItemLocation*, SmartData::IndexedPointerMemberLookup>* srcAttr = &storage->inventory;
+        ItemLocation* src = *srcAttr->GetValueAddress();
+        Backpack* dst = *inventory->backpack.GetValueAddress();
+        ECBase::ECDynArray<CCItem*> items(0);
+        {
+            ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(src));
+            while (IteratorValidBool(it)) {
+                unsigned int key = IteratorCurrentId(it);
+                if (storedItems.entries.find(key) != storedItems.entries.end()) {
+                    unsigned int key2 = IteratorCurrentId(it);
+                    if (storedItems.entries[key2].unk0 == CGameObject_data.Get()) {
+                        CCItem* item = IteratorCurrent(it);
+                        items.push_back(item);
+                    }
+                }
+                IteratorNext(it);
+            }
+        }
+        InventoryFlagsGuard guard;
+        for (unsigned int i = 0; i < items.size(); ++i) {
+            ItemLocation::MoveItemFindingPlace(items[i], dst);
+        }
+        srcAttr->NotifyObservers();
+        inventory->backpack.NotifyObservers();
     }
 }
 
@@ -2287,6 +2285,9 @@ void CCParty::RegisterHandler_SelectPartyMemberIndexMessage()
         reinterpret_cast<unsigned int*>(&SelectPartyMemberIndexMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
 }
+
+// The compiler emits this covariant return adjuster for MessageReceiver::Clone.
+// FUNCTION: 0x0063A3B0 CCParty::Clone
 
 // FUNCTION: 0x0063B830
 void CCParty::RegisterMessageHandlers()

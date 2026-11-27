@@ -1,22 +1,74 @@
-#include "CutscenePlayer.h"
+#define LOCSTRING_ASSIGN
+#include <windows.h>
+#undef FindResource
 #include "GameModeDialog.h"
-#include "Conversation.h"
-#include "SmartData/Attribute.h"
+#include "C2DASource.h"
+#include "CCCreature.h"
 #include "CCObject.h"
-#include "MessageRegistry.h" // verified class header (tools/adopt.py)
-#include <vector>
-#include "MessageRegistry.h"
-#include "SelectResponseMessage.h"
-#include "Messages/Message.h"
-#include "Messages/GameMessage.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "SkipDialogMessage.h"
+#include "CCParty.h"
+#include "CClientExoApp.h"
+#include "CRules.h"
+#include "CameraRig.h"
+#include "ClientAIMaster.h"
+#include "Conversation.h"
+#include "ConversationData.h"
+#include "CutscenePlayer.h"
+#include "ECBase/ECDynArray.h"
+#include "ECLog.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "EclipseGame.h"
+#include "EngineServices.h"
+#include "GUI/InvokeCallbackMessage.h"
+#include "GameModeController.h"
+#include "GameModes.h"
+#include "GdaStore.h"
+#include "Graphics/IMoviePlayer.h"
+#include "IGUISystem.h"
+#include "InputModes.h"
 #include "LocString.h"
+#include "MessageRegistry.h"
+#include "Messages/GameMessage.h"
+#include "Messages/Message.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "MovementPath.h"
+#include "OnlineFeatures.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "SelectResponseMessage.h"
+#include "SkipDialogMessage.h"
+#include "SmartData/Attribute.h"
+#include "SoundManager.h"
+#include "Stub.h"
+#include "WideStringStream.h"
+#include <vector>
 
 typedef LocString (Conversation::*GetLineLocStringVal)(unsigned int);
 
 void* __cdecl GetControlledCreature();
 void* __fastcall GetHeroCreature(void* self);
+
+namespace ECMemory
+{
+void __cdecl Free(void* p);
+}
+
+extern CRules* g_rules;
+extern ECBase::ECString g_emptyString;
+
+// Out of line in the exe: the vectors' _Tidy, the wide string's constructors and destructor, the cursor's
+// default constructor (0x005389F0).
+template<> void std::vector<int>::_Tidy() throw();
+template<> void std::vector<unsigned int>::_Tidy() throw();
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
+typedef ECBase::ECList<unsigned int>::Cursor HostileCursor;
+namespace std {
+template<> HostileCursor::pair();
+}
+
+static ECBase::ECString s_depthOfFieldEffectName(L"da_dof");
 
 inline Messages::Private::MessageHandler::MessageHandler() { }
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SelectResponseMessage,
@@ -25,13 +77,16 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SelectRe
 template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeDialog::*Callback)(const SelectResponseMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&GameModeDialog::HandleMessage_SelectResponseMessage);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeDialog::HandleMessage_SelectResponseMessage;
 }
 
-namespace ECMemory
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDialogMessage,
+    &GameModeDialog::HandleMessage>
+    Handler_0x0068F1F0;
+template <> inline Handler_0x0068F1F0::MemberFunctionMessageHandler()
 {
-void __cdecl Free(void* p);
+    typedef bool (GameModeDialog::*Callback)(const SkipDialogMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeDialog::HandleMessage_SkipDialogMessage;
 }
 
 struct AcceptRecord {
@@ -50,77 +105,53 @@ public:
     virtual AcceptRecord* Query();
 };
 
-class MoviePlayer
+__forceinline LocString& LocString::operator=(const LocString& src)
 {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual unsigned char IsPlaying();
-};
+    resolved = src.resolved;
+    stringId = src.stringId;
+    text = src.text;
+    tlkFlag = src.tlkFlag;
+    hasText = src.hasText;
+    isLiteral = src.isLiteral;
+    return *this;
+}
 
-class GraphicsDriver
+static __forceinline void CopyReplyText(Conversation*& conversation, int replyIndex, LocString& text)
 {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual MoviePlayer* GetMoviePlayer();
-};
+    if (replyIndex != -1)
+        text = conversation->GetLineLocString(replyIndex);
+}
 
-extern GraphicsDriver* g_graphics;
+static __forceinline void SendToGUISystem(GUI::InvokeCallbackMessage& message, IGUISystem* system)
+{
+    Messages::Send(&message, (Messages::MessageReceiver*)system);
+}
 
-// From src/GameModes/0x0068CC30_GameModeDialog_IsParticipant.cpp
+static __forceinline float InitialPosition(Math::Vector4f& v)
+{
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    return 0.0f;
+}
+
+// copies x, y and z only, each float stored as it is loaded
+template <class T>
+static __forceinline const T& CopyPosition(Math::Vector4f& dst, const Math::Vector4f& src, const T& next)
+{
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+    return next;
+}
+
+// The mode name is the caller's temporary, converted from the literal at the call: an inline helper taking
+// const ECString&, the slot shared with the caller's earlier temporary.
+static __forceinline void DeactivateDialogInputMode(int* slot, const ECBase::ECString& name)
+{
+    *slot = 0;
+    InputModes::Get()->Deactivate(slot, name);
+}
 
 // FUNCTION: 0x0068CC30
 bool GameModeDialog::IsParticipant(unsigned int creatureId)
@@ -136,7 +167,67 @@ bool GameModeDialog::IsParticipant(unsigned int creatureId)
     return false;
 }
 
-// From src/GameModes/0x0068D270_GameModeDialog_GetCameraPartner.cpp
+// FUNCTION: 0x0068CCF0
+bool GameModeDialog::IsPointInBounds(float* xy)
+{
+    return boundsMin.x < xy[0] && xy[0] < boundsMax.x && boundsMin.y < xy[1] && xy[1] < boundsMax.y;
+}
+
+// FUNCTION: 0x0068CD80
+ECBase::ECString GameModeDialog::GetReplyIconLabel(int icon)
+{
+    int buf[1];
+
+    C2DASource* table = g_rules->gdaStore->FindTable(0xca);
+    if (table == 0) {
+        return ECBase::ECString(L"???");
+    }
+    ECBase::ECString label;
+    buf[0] = 0;
+    table->GetIntByRowId(icon, 0x406341be, &buf[0]);
+    if (buf[0] != 0) {
+        label = *(ECBase::ECString*)LocString(buf[0]).GetText();
+    } else {
+        table->GetStringByRowId(icon, 0xb22d0123, &label);
+        label = L"?" + label;
+    }
+    return label;
+}
+
+// FUNCTION: 0x0068CED0
+void GameModeDialog::SetNPCLine(const ECBase::ECString& text, int hasVO)
+{
+    conversationData.SetTextAndHasVO(text, hasVO);
+}
+
+// FUNCTION: 0x0068D020
+bool GameModeDialog::QueueReply(unsigned int index)
+{
+    if (offeredReplies.size() > index) {
+        queuedReply = index;
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0068D050
+bool GameModeDialog::HandleMessage_SelectResponseMessage(const ::SelectResponseMessage& message)
+{
+    if (finished || !(inputLockout <= 0.0f)) return false;
+    bool take = offeredReplies.size() > (unsigned)message.unk4 && !continueWaitsForClick &&
+        (*(int*)offeredReplies.At(message.unk4) == -1 ||
+         ((int*)conversation->GetLineLocString(*(unsigned int*)offeredReplies.At(message.unk4)).GetText())[5] == 0);
+    if (!take) {
+        bool ok = QueueReply(message.unk4);
+        if (ok) {
+            GUI::InvokeCallbackMessage cb(L"conversation", L"Conversation.HandleResponseSelection", ECBase::ECString((long)message.unk4, (const wchar_t*)0));
+            SendToGUISystem(cb, g_clientExoApp->guiSystem);
+        }
+        return ok;
+    }
+    return false;
+}
+
 // FUNCTION: 0x0068D270
 void* GameModeDialog::GetCameraPartner()
 {
@@ -157,7 +248,6 @@ void* GameModeDialog::GetCameraPartner()
     return creature;
 }
 
-// From src/GameModes/0x0068D810_GameModeDialog_MarkFinished.cpp
 // FUNCTION: 0x0068D810
 void GameModeDialog::MarkFinished()
 {
@@ -168,31 +258,55 @@ void GameModeDialog::MarkFinished()
     finished = true;
 }
 
-// From src/GameModes/0x0068F0C0_GameModeDialog_GetClassInfo.cpp
+// FUNCTION: 0x0068DC10
+bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage& message)
+{
+    if (finished || !(inputLockout <= 0.0f)) return false;
+    skipped = true;
+    if (!lineSkippedOnce) {
+        Conversation* conv = conversation;
+        lineSkippedOnce = true;
+        if (conv && (unsigned int)shownLine < (unsigned int)conv->GetLineCount()) ++skippedCount;
+    }
+    if (lineCutscene && lineCutscene->state == 3) {
+        if (lineCutscene->SeekToNextSkipMarker()) return true;
+        lineCutscene->skipped = true;
+    }
+    if (lineTimer >= 0.0f) {
+        int line = npcLine;
+        Conversation* conv = conversation;
+        lineTimer = -1.0f;
+        conv->OfferReplies(line);
+    }
+    ECBase::ECDynArray<int>* replies = &offeredReplies;
+    bool take = replies->size() &&
+        (*(int*)replies->At(0) == -1 ||
+         ((int*)(conversation->*reinterpret_cast<GetLineLocStringVal>(&Conversation::GetLineLocString))(*(int*)replies->At(0)).GetText())[5] == 0);
+    if (take) return TakeReply(0);
+    skipped = false;
+    return false;
+}
+
+// FUNCTION: 0x0068EF10
+GameModeDialog::~GameModeDialog()
+{
+    CutscenePlayer* p = lineCutscene;
+    if (p != 0) {
+        delete p;
+        lineCutscene = 0;
+    }
+    if (depthOfFieldEffect != 0) {
+        delete depthOfFieldEffect;
+        depthOfFieldEffect = 0;
+    }
+}
+
 // FUNCTION: 0x0068F0C0
 Messages::ClassInfo* GameModeDialog::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
-// From src/GameModes/0x0068F280_GameModeDialog_RegisterMessageHandlers.cpp
-// FUNCTION: 0x0068F280
-void GameModeDialog::RegisterMessageHandlers()
-{
-    GameModeDialog* self = (GameModeDialog*)MessageRegistry::Get();
-    self->RegisterHandler_SelectResponseMessage();
-    self = (GameModeDialog*)MessageRegistry::Get();
-    self->RegisterHandler_SkipDialogMessage();
-}
-
-// From src/GameModes/0x0068F820_GameModeDialog_AddKeptCreature.cpp
-// FUNCTION: 0x0068F820
-void GameModeDialog::AddKeptCreature(unsigned int creatureId)
-{
-    keptCreatures.push_back(creatureId);
-}
-
-// From src/GameModes/0x0068F0F0_GameModeDialog_RegisterHandler_SelectResponseMessage.cpp
 // FUNCTION: 0x0068F0F0
 void GameModeDialog::RegisterHandler_SelectResponseMessage()
 {
@@ -210,7 +324,180 @@ void GameModeDialog::RegisterHandler_SelectResponseMessage()
             (unsigned int*)StaticClassInfo(), (unsigned int*)&SelectResponseMessage::s_classInfo, (unsigned int)h);
 }
 
-// From src/GameModes/0x0068FDA0_GameModeDialog_AcceptData.cpp
+// FUNCTION: 0x0068F1F0
+void GameModeDialog::RegisterHandler_SkipDialogMessage()
+{
+    Handler_0x0068F1F0* h = new Handler_0x0068F1F0();
+    if ((SkipDialogMessage::GetType::s_guard & 1) == 0) {
+        SkipDialogMessage::GetType::s_guard = SkipDialogMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&SkipDialogMessage::s_classInfo, (unsigned int)h);
+}
+
+// FUNCTION: 0x0068F280
+void GameModeDialog::RegisterMessageHandlers()
+{
+    GameModeDialog* self = (GameModeDialog*)MessageRegistry::Get();
+    self->RegisterHandler_SelectResponseMessage();
+    self = (GameModeDialog*)MessageRegistry::Get();
+    self->RegisterHandler_SkipDialogMessage();
+}
+
+#pragma warning(push)
+#pragma warning(disable: 4716)
+// FUNCTION: 0x0068F2A0
+int GameModeDialog::RegisterClass()
+{
+    StaticClassInfo();
+    if (s_classInfo.id == -1) {
+        if (GameMode::StaticClassInfo()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+            GameMode::RegisterMessageHandlers();
+        }
+        ((GameModeDialog*)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
+        ((GameModeDialog*)MessageRegistry::Get())->RegisterHandler_SkipDialogMessage();
+    }
+}
+#pragma warning(pop)
+
+// FUNCTION: 0x0068F420
+void GameModeDialog::ResetConversationState()
+{
+    lineTimer = 0.0f;
+    revertAnim = false;
+    ownerId = -1;
+    shownLine = -1;
+    speakerId = -1;
+    offeredReplies.FUN_005198D0(false);
+    continueWaitsForClick = false;
+    lineHasCut = false;
+    skippedCount = 0;
+    watchedCount = 0;
+}
+
+// FUNCTION: 0x0068F470
+void GameModeDialog::AbortConversation()
+{
+    if (lineCutscene) { CutscenePlayer* cs = lineCutscene; cs->~CutscenePlayer(); ::operator delete(cs); lineCutscene = 0; }
+    CCObject* obj = g_clientExoApp->GetCreatureById(ownerId);
+    if (obj) obj->ResumeEffects();
+    if (conversation) {
+        ECBase::ECString result;
+        ECBase::ECString::Format(&result, L"%ls_S%u_W%u", conversation->GetResRef().Left(conversation->GetResRef().find(L'.', 0)).c_str(), skippedCount, watchedCount);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x44534b50, &result, 0);
+    }
+    ResetConversationState();
+    if (lineCutscene) { CutscenePlayer* cs = lineCutscene; cs->~CutscenePlayer(); ::operator delete(cs); lineCutscene = 0; }
+    MarkFinished();
+}
+
+// FUNCTION: 0x0068F640
+void GameModeDialog::EndConversation(Conversation* conversation)
+{
+    finished = true;
+    if (pendingConversation == conversation) {
+        pendingConversation = 0;
+        return;
+    }
+    if (this->conversation == conversation) {
+        this->conversation = 0;
+    }
+    ResetConversationState();
+    if (guiShown != false) {
+        g_clientExoApp->guiSystem->CloseConversation();
+        guiShown = false;
+    }
+    MarkFinished();
+}
+
+// FUNCTION: 0x0068F6B0
+void GameModeDialog::DeactivateHostiles()
+{
+    ClientAIMaster* master = g_clientExoApp->clientAIMaster;
+    ECBase::ECList<unsigned int>::Cursor cursor;
+    unsigned int id = *master->objectIds.GetFirst(&cursor);
+    while (cursor.second) {
+        CCObject* obj = g_clientExoApp->GetObjectById(id);
+        id = *master->objectIds.GetNext_0xC(&cursor);
+        if (obj != 0 && obj->GetCreature() != 0 && obj->GetCreature()->IsDead() == 0) {
+            CCCreature* creature = obj->GetCreature();
+            if (((Stub*)&creature->isHostile)->GetByte_0xC() && (unsigned char)obj->IsActive()) {
+                obj->SetActive(false);
+                deactivatedHostiles.push_back(obj->CGameObject_data.Get());
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x0068F7A0
+void GameModeDialog::ReactivateHostiles()
+{
+    ECBase::ECDynArray<unsigned int>& hostiles = deactivatedHostiles;
+    const unsigned count = hostiles.size();
+    for (unsigned i = 0; i < count; ++i) {
+        CCObject* obj = g_clientExoApp->GetObjectById(hostiles[i]);
+        if (obj) {
+            obj->SetActive(true);
+        }
+    }
+    hostiles.Clear(false);
+}
+
+// FUNCTION: 0x0068F820
+void GameModeDialog::AddKeptCreature(unsigned int creatureId)
+{
+    keptCreatures.push_back(creatureId);
+}
+
+// FUNCTION: 0x0068FA70
+void GameModeDialog::InitDepthOfField()
+{
+    struct DepthOfFieldSetup {
+        ECBase::ECDynArray<Renderer::FrameBufferEffect*> effects;
+        float value;
+        GameModeDialog* owner;
+        __forceinline DepthOfFieldSetup(GameModeDialog* p) : effects((owner = p, 0)) {}
+    } setup(this);
+    if (Renderer::LoadFrameBufferEffects(s_depthOfFieldEffectName, &setup.effects) != 0) {
+        depthOfFieldEffect = setup.effects[0];
+        setup.effects.RemoveAt(0);
+        setup.effects.DeleteAll(false);
+        if (depthOfFieldEffect != 0) {
+            depthOfFieldEffect->SetEnabled(true);
+            int focusRow = -1;
+            C2DASource* focus = g_rules->gdaStore->FindTable(0xcb);
+            int focusColumn = focus->FindColumn(ECBase::ECString(L"FocusDistance").ToLowerAscii().Crc32());
+            for (int row = 0; row < focus->vf14(); ++row) {
+                float distance;
+                if (focus->GetFloatByIndices(row, focusColumn, &distance) && distance < 0.0f) {
+                    focusRow = row;
+                    break;
+                }
+            }
+            C2DASource* params = g_rules->gdaStore->FindTable(0xcc);
+            int paramColumn = params->FindColumn(ECBase::ECString(L"Parameter").ToLowerAscii().Crc32());
+            ECBase::ECString name;
+            for (int row = 0; row < params->vf14(); ++row) {
+                if (params->GetStringByIndices(row, paramColumn, &name)) {
+                    bool found = focus->GetFloatByIndices(focusRow, focus->FindColumn(name.ToLowerAscii().Crc32()), &setup.value);
+                    if (found) {
+                        Renderer::FrameBufferResource* res = setup.owner->depthOfFieldEffect->FindResource(&name);
+                        if (res != 0) {
+                            dynamic_cast<Renderer::FBFloat32Resource*>(res)->SetValue(setup.value);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x0068FDA0
 bool GameModeDialog::AcceptData(void* data)
 {
@@ -242,67 +529,164 @@ bool GameModeDialog::AcceptData(void* data)
     return false;
 }
 
-// From src/GameModes/0x00692200_GameModeDialog_ShouldUpdateLod.cpp
-// FUNCTION: 0x00692200
-bool GameModeDialog::ShouldUpdateLod()
+// FUNCTION: 0x0068FE40
+void GameModeDialog::Enter()
 {
-    MoviePlayer* player = g_graphics->GetMoviePlayer();
-    return !player->IsPlaying();
-}
-
-// From src/GameModes/0x0068F1F0_GameModeDialog_RegisterHandler_SkipDialogMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDialogMessage,
-    &GameModeDialog::HandleMessage>
-    Handler_0x0068F1F0;
-template <> inline Handler_0x0068F1F0::MemberFunctionMessageHandler()
-{
-    typedef bool (GameModeDialog::*Callback)(const SkipDialogMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&GameModeDialog::HandleMessage_SkipDialogMessage);
-}
-
-// FUNCTION: 0x0068F1F0
-void GameModeDialog::RegisterHandler_SkipDialogMessage()
-{
-    Handler_0x0068F1F0* h = new Handler_0x0068F1F0();
-    if ((SkipDialogMessage::GetType::s_guard & 1) == 0) {
-        SkipDialogMessage::GetType::s_guard = SkipDialogMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry*)this)
-        ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&SkipDialogMessage::s_classInfo, (unsigned int)h);
-}
-
-// From src/GameModes/0x0068DC10_GameModeDialog_HandleMessage_SkipDialogMessage.cpp
-// FUNCTION: 0x0068DC10
-bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage& message)
-{
-    if (finished || !(inputLockout <= 0.0f)) return false;
-    skipped = true;
-    if (!lineSkippedOnce) {
-        Conversation* conv = conversation;
-        lineSkippedOnce = true;
-        if (conv && (unsigned int)shownLine < (unsigned int)conv->GetLineCount()) ++skippedCount;
-    }
-    if (lineCutscene && lineCutscene->state == 3) {
-        if (lineCutscene->SeekToNextSkipMarker()) return true;
-        lineCutscene->skipped = true;
-    }
-    if (lineTimer >= 0.0f) {
-        int line = npcLine;
-        Conversation* conv = conversation;
-        lineTimer = -1.0f;
-        conv->OfferReplies(line);
-    }
-    ECBase::ECDynArray<int>* replies = reinterpret_cast<ECBase::ECDynArray<int>*>(&offeredReplies);
-    bool take = replies->size() &&
-        (*(int*)replies->At(0) == -1 ||
-         ((int*)(conversation->*reinterpret_cast<GetLineLocStringVal>(&Conversation::GetLineLocString))(*(int*)replies->At(0)).GetText())[5] == 0);
-    if (take) return TakeReply(0);
+    g_graphics->BeginPillarbox();
+    npcLine = 0;
+    conversation = pendingConversation;
+    pendingConversation = 0;
     skipped = false;
-    return false;
+    GameMode::Enter();
+    if (!conversation->PlayStartLine()) {
+        ResetConversationState();
+        CutscenePlayer* p = lineCutscene;
+        if (p != 0) {
+            p->~CutscenePlayer();
+            ::operator delete(p);
+            lineCutscene = 0;
+        }
+        finished = true;
+    }
+    CCParty* party = g_clientExoApp->GetParty();
+    if (party != 0) {
+        party->RemoveMembersAreaEntries();
+    }
+    GameModes::ClearType2EffectVisualsInArea();
+    cameraRig->SetCollisionMode(0, true);
+    wasPaused = g_clientExoApp->pausedFlag.Get();
+    g_clientExoApp->SetPaused(false, false);
+}
+
+// FUNCTION: 0x00690810
+void GameModeDialog::AddResponse(int reply_index)
+{
+    LocString text;
+    CopyReplyText(conversation, reply_index, text);
+    if (text.GetText()->size() != 0) {
+        WideStringStream ss;
+        int icon = conversation->GetLineIcon(reply_index);
+        if (icon > 0) {
+            *(ss << "(").ResetWideStringStream(GetReplyIconLabel(icon)) << ") ";
+        }
+        ss.ResetWideStringStream(*text.GetText());
+        conversationData.AddResponse(ss.str(), icon);
+        if (Stub::ReturnFalse())
+            ECLog::Log((ECLog*)EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b,
+                L"RESREF: %ls REPLY: %ls", conversation->GetResRef().c_str(), ss.str().c_str());
+    } else if (continueWaitsForClick) {
+        static LocString s_continueText(0x2c3aa);
+        conversationData.AddResponse(*s_continueText.GetText(), 0);
+    } else {
+        conversationData.AddResponse(g_emptyString, 0);
+    }
+}
+
+// FUNCTION: 0x00690E70
+GameModeDialog::GameModeDialog(int arg1, void* camera)
+    : GameMode(arg1, camera), conversationData(this), speakerId(-1),
+      savedCameraOrientation(InitialPosition(savedCameraPosition), 0, 0, 1),
+      savedCameraFov(90.0f), offeredReplies(0), continueWaitsForClick(false),
+      deactivatedHostiles(0), conversation(0), pendingConversation(0),
+      lineCutscene(0), lineHasCut(false), forced(false), unk220(InitialPosition(unk210), 0, 0, 1), wasPaused(false),
+      queuedReply(-1), finished(false), began(false), npcLine(0), lineTimer(0.0f),
+      revertAnim(false), skipped(false), depthOfFieldEffect(0),
+      keptCreatures((InitialPosition(boundsMin), InitialPosition(boundsMax), 0)),
+      syncPtr(0), leaving(false), lineSkippedOnce(false), skippedCount(0), watchedCount(0)
+{
+    modeNumber = 4;
+    guiShown = false;
+    disablesSaving = 1;
+    enablesSaving = 0;
+    InitDepthOfField();
+}
+
+// FUNCTION: 0x006910D0
+void GameModeDialog::Leave(int arg)
+{
+    void* slot;
+    leaving = true;
+    g_graphics->EndPillarbox();
+    CutscenePlayer* p = lineCutscene;
+    if (p != 0) {
+        delete p;
+        lineCutscene = 0;
+    }
+    queuedReply = -1;
+    if (depthOfFieldEffect != 0) {
+        slot = depthOfFieldEffect;
+        g_screenFrameBufferEffects.effects.RemoveValue((Renderer::FrameBufferEffect* const&)slot);
+    }
+    conversationData.picture.Set("");
+    if (g_clientExoApp != 0 && g_clientExoApp->GetParty() != 0) {
+        g_clientExoApp->GetParty()->CatchUpMembers();
+    }
+    g_clientExoApp->guiSystem->CloseSlideshow();
+    g_clientExoApp->guiSystem->CloseConversation();
+    guiShown = false;
+    if (began) {
+        began = false;
+        ReactivateHostiles();
+        DeactivateDialogInputMode((int*)&slot, L"GameModeDialog");
+        cameraRig->ClearBehaviours();
+        cameraRig->SetPosition(&savedCameraPosition, 0.0f, 0);
+        cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);
+        cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
+        g_clientExoApp->gameModeController->ShowRoofsForScene(true);
+    }
+    if (conversation != 0) {
+        SoundManager::Get()->UnloadProject(&soundProjectName, 0);
+        Conversation* c = conversation;
+        if (c != 0) {
+            delete c;
+            conversation = 0;
+        }
+    }
+    boundsMin.v = Math::Vector4f(0.0f, 0.0f, 0.0f).v;
+    boundsMax.v = Math::Vector4f(0.0f, 0.0f, 0.0f).v;
+    ECBase::ECDynArray<unsigned int>& kept = keptCreatures;
+    for (unsigned int i = 0; i < keptCreatures.size(); ++i) {
+        CCObject* obj = g_clientExoApp->GetObjectById(*kept.GetOrDefault(i));
+        if (obj) {
+            CCCreature* creature = obj->GetCreature();
+            if (creature) {
+                MovementPath* movement = creature->Movement();
+                if (movement) movement->inTheWayTimerMs = 0;
+            }
+        }
+    }
+    if (arg == -1) {
+        syncPtr = (int*)0;
+    }
+    if (wasPaused) {
+        g_clientExoApp->SetPaused(true, false);
+    }
+    GameMode::Leave(arg);
+    leaving = false;
+}
+
+// FUNCTION: 0x006918F0
+GameModeDialog::GameModeDialog(const GameModeDialog& other)
+    : GameMode(other), conversationData(other.conversationData), speakerId(other.speakerId),
+      ownerId(other.ownerId), shownLine(other.shownLine),
+      savedCameraOrientation(CopyPosition(savedCameraPosition, other.savedCameraPosition, other.savedCameraOrientation)), savedCameraFov(other.savedCameraFov),
+      offeredReplies(other.offeredReplies), continueWaitsForClick(other.continueWaitsForClick),
+      deactivatedHostiles(other.deactivatedHostiles), conversation(other.conversation),
+      pendingConversation(other.pendingConversation), conversationName(other.conversationName),
+      soundProjectName(other.soundProjectName), lineCutscene(other.lineCutscene), lineHasCut(other.lineHasCut),
+      forced(other.forced), unk220(CopyPosition(unk210, other.unk210, other.unk220)), f230(other.f230), f234(other.f234),
+      wasPaused(other.wasPaused), field238(other.field238), queuedReply(other.queuedReply),
+      inputLockout(other.inputLockout), field25C(other.field25C), field28C(other.field28C),
+      finished(other.finished), guiShown(other.guiShown), began(other.began), npcLine(other.npcLine),
+      lineTimer(other.lineTimer), revertAnim(other.revertAnim), skipped(other.skipped),
+      depthOfFieldEffect(other.depthOfFieldEffect),
+      keptCreatures((CopyPosition(boundsMin, other.boundsMin, 0), CopyPosition(boundsMax, other.boundsMax, 0), other.keptCreatures)), syncPtr(other.syncPtr), leaving(other.leaving),
+      lineSkippedOnce(other.lineSkippedOnce), skippedCount(other.skippedCount), watchedCount(other.watchedCount)
+{
+}
+
+// FUNCTION: 0x00691C80
+SmartData::SmartObject* GameModeDialog::Clone()
+{
+    return new GameModeDialog(*this);
 }

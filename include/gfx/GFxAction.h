@@ -482,6 +482,8 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
 
     GASLocalFrame* GetTopLocalFrame (int off = 0) const;
     GASLocalFrame* CreateNewLocalFrame ();
+    GASUnknown_00934B50 PopTryBlock(); // 0x00936190
+    int CheckExceptions(GASActionBuffer* pactionBuffer, int pc, int* ptryBlocksCount, GASValue* retval, const GTL::garray<GASWithStackEntry>& initialWithStack, GASActionBuffer::ExecuteType execType); // 0x00942E40
 
     void AddLocalRegisters(UInt registerCountArg)
     {

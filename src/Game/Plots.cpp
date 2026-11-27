@@ -5,19 +5,11 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
-#include <string>
-#include <LocString.h>
+#include <new>
 
 extern CRules* g_rules;
-
 extern int DAT_00ADEF14;
 
-namespace std {
-template<> wstring::~basic_string();
-}
-
-
-// From src/Game/0x0075BC40_Plots_SetStoredFlag.cpp
 // FUNCTION: 0x0075BC40
 void Plots::SetStoredFlag(unsigned int *words, unsigned int flag, bool value)
 {
@@ -29,7 +21,6 @@ void Plots::SetStoredFlag(unsigned int *words, unsigned int flag, bool value)
         words[idx] &= ~bit;
 }
 
-// From src/Game/0x0075BC70_Plots_GetStoredFlag.cpp
 // FUNCTION: 0x0075BC70
 bool Plots::GetStoredFlag(const unsigned int *words, unsigned int flag)
 {
@@ -40,14 +31,12 @@ bool Plots::GetStoredFlag(const unsigned int *words, unsigned int flag)
     return (1u << (flag & 0x1f) & words[flag >> 5]) != 0;
 }
 
-// From src/Game/0x0075BCA0_Plots_IsPlotGroupType.cpp
 // FUNCTION: 0x0075BCA0
 bool __stdcall Plots::IsPlotGroupType(int entryType)
 {
     return entryType == 0xe;
 }
 
-// From src/Game/0x0075BCB0_Plots_IsCodexType.cpp
 // FUNCTION: 0x0075BCB0
 bool Plots::IsCodexType(int entryType)
 {
@@ -60,7 +49,6 @@ bool Plots::IsCodexType(int entryType)
     return result != 0;
 }
 
-// From src/Game/0x0075BCF0_Plots_IsTutorialType.cpp
 // FUNCTION: 0x0075BCF0
 bool Plots::IsTutorialType(int entryType)
 {
@@ -74,14 +62,13 @@ bool Plots::IsTutorialType(int entryType)
     return result != 0;
 }
 
-// From src/Game/0x0075C1B0_Plots_GetPlotStruct.cpp
 // FUNCTION: 0x0075C1B0
 Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
 {
     Gff4::StructReader root;
-    ((Gff4::ImageView*)this)->GetRootStructReader(&root);
-    int buf[4];
-    Gff4::Field* fd = (Gff4::Field*)((Gff4::TemplateView*)root.GetTemplateView(buf))->FindFieldById(0x32d8);
+    reinterpret_cast<Gff4::ImageView*>(this)->GetRootStructReader(&root);
+    Gff4::TemplateView view;
+    Gff4::Field* fd = root.GetTemplateView(&view)->FindFieldById(0x32d8);
     Gff4::ListReader list;
     unsigned int off;
     if (fd == 0 || (off = *(unsigned int*)(root.dataPtr + fd->unk08)) == 0xffffffff)
@@ -94,7 +81,7 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     else
     {
         unsigned int word = static_cast<unsigned short>(fd->typeWord);
-        list.unk0 = (unsigned int)((char*)root.image + *(int*)((char*)root.image + 0x18) + off);
+        list.unk0 = (unsigned int)((char*)root.image + root.image->dataBase + off);
         list.unk4 = (unsigned int)root.image;
         list.unk8 = root.imageSize;
         list.unkC = word;
@@ -102,96 +89,213 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     return list.GetStructElement(index);
 }
 
-// From src/Game/0x0075C600_Plots_GetFlagName.cpp
+static __forceinline Gff4::StructReader ReadFlagElement(Gff4::ListReader& list, unsigned int index) throw()
+{
+    return list.GetStructElement(index);
+}
+
+static __forceinline bool HasFlagElement(const Gff4::ListReader& list, unsigned int index)
+{
+    return list.first != 0 && index < *list.first;
+}
+
+// FUNCTION: 0x0075C250
+Gff4::StructReader* Plots::FindFlagStruct(Gff4::StructReader* out, unsigned int plotIndex, int flagId)
+{
+    Gff4::StructReader plot;
+    Gff4::StructReader* reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::TemplateView view;
+    Gff4::Field* field = reader->GetTemplateView(&view)->FindFieldById(0x32c8);
+    Gff4::ListReader list;
+    reader->ReadList(&list, field);
+    int target = flagId;
+    unsigned int i;
+    for (i = 0; HasFlagElement(list, i); i++)
+    {
+        new (&plot) Gff4::StructReader(ReadFlagElement(list, i));
+        plotIndex = 0;
+        Gff4::Field* f = plot.GetTemplateView(&view)->FindFieldById(0x32c9);
+        if (plot.ReadDword(f, &plotIndex) == target)
+        {
+            *out = plot;
+            return out;
+        }
+    }
+    out->typeIndex = 0;
+    out->image = 0;
+    out->imageSize = 0;
+    out->dataPtr = 0;
+    return out;
+}
+
+// FUNCTION: 0x0075C330
+Gff4::StructReader Plots::GetFlagAssistStruct(unsigned int plotIndex, int flagId, unsigned int index)
+{
+    struct Locals
+    {
+        Gff4::ListReader list;
+        Gff4::StructReader found;
+        Gff4::TemplateView view;
+    } l;
+    Gff4::StructReader* reader = FindFlagStruct(&l.found, plotIndex, flagId);
+    Gff4::Field* field = reader->GetTemplateView(&l.view)->FindFieldById(0x32db);
+    reader->ReadList(&l.list, field);
+    return l.list.GetStructElement(index);
+}
+
+// FUNCTION: 0x0075C390
+const wchar_t* Plots::GetPlotGuid(unsigned int plotIndex)
+{
+    const wchar_t* defaultValue = 0;
+    Gff4::StructReader plot;
+    Gff4::StructReader* reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::TemplateView view;
+    Gff4::Field* field = reader->GetTemplateView(&view)->FindFieldById(13007);
+    return static_cast<const wchar_t*>(reader->ReadStringPtr(field, &defaultValue));
+}
+
+// FUNCTION: 0x0075C3E0
+const wchar_t* Plots::GetPlotTemplateResRef(unsigned int plotIndex)
+{
+    const wchar_t* defaultValue = 0;
+    Gff4::StructReader plot;
+    Gff4::StructReader* reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::TemplateView view;
+    Gff4::Field* field = reader->GetTemplateView(&view)->FindFieldById(3);
+    return static_cast<const wchar_t*>(reader->ReadStringPtr(field, &defaultValue));
+}
+
+// FUNCTION: 0x0075C430
+LocString Plots::GetPlotName(unsigned int plotIndex)
+{
+    Gff4::StructReader plot;
+    return GetPlotStruct(&plot, plotIndex)->GetLocalisedString(0x32d0, LocString());
+}
+
+// FUNCTION: 0x0075C4C0
+const wchar_t* Plots::GetPlotScript(unsigned int plotIndex)
+{
+    const wchar_t* defaultValue = 0;
+    Gff4::StructReader plot;
+    Gff4::StructReader* reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::TemplateView view;
+    Gff4::Field* field = reader->GetTemplateView(&view)->FindFieldById(13009);
+    return static_cast<const wchar_t*>(reader->ReadStringPtr(field, &defaultValue));
+}
+
+// FUNCTION: 0x0075C510
+unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
+{
+    unsigned int defaultValue = 0;
+    Gff4::StructReader plot;
+    Gff4::StructReader* reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::TemplateView view;
+    Gff4::Field* field = reader->GetTemplateView(&view)->FindFieldById(13022);
+    return reader->ReadDword(field, &defaultValue);
+}
+
+// FUNCTION: 0x0075C560
+int Plots::GetPlotPriority(unsigned int plotIndex)
+{
+    unsigned int defaultValue = 0;
+    Gff4::StructReader plot;
+    Gff4::StructReader* reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::TemplateView view;
+    Gff4::Field* field = reader->GetTemplateView(&view)->FindFieldById(13010);
+    return reader->ReadDword(field, &defaultValue);
+}
+
+// FUNCTION: 0x0075C5B0
+bool Plots::GetPlotAllowPausing(unsigned int line)
+{
+    unsigned char flag = 0;
+    Gff4::TemplateView view;
+    Gff4::StructReader plot;
+    Gff4::StructReader* reader = GetPlotStruct(&plot, line);
+    Gff4::Field* field = reader->GetTemplateView(&view)->FindFieldById(0x32df);
+    unsigned char v = reader->ReadByte(field, &flag);
+    return v != 0;
+}
+
 // FUNCTION: 0x0075C600
 const wchar_t* Plots::GetFlagName(unsigned int plotIndex, int flagId)
 {
     Gff4::StructReader local;
-    int buf[4];
+    Gff4::TemplateView view;
     FindFlagStruct(&local, plotIndex, flagId);
     if (local.dataPtr != 0)
     {
         flagId = (int)&DAT_00ADEF14;
-        void* field = local.GetTemplateView(buf)->FindFieldById(0x32ca);
+        Gff4::Field* field = local.GetTemplateView(&view)->FindFieldById(0x32ca);
         return (const wchar_t*)local.ReadStringPtr(field, &flagId);
     }
     return (const wchar_t*)&DAT_00ADEF14;
 }
 
-// From src/Game/0x0075C660_Plots_GetFlagReward.cpp
 // FUNCTION: 0x0075C660
 int Plots::GetFlagReward(unsigned int plotIndex, int flagId)
 {
     Gff4::StructReader local;
-    int buf[4];
+    Gff4::TemplateView view;
     FindFlagStruct(&local, plotIndex, flagId);
     if (local.dataPtr != 0)
     {
         flagId = 0;
-        Gff4::Field* field = local.GetTemplateView(buf)->FindFieldById(0x32cb);
-        return local.ReadDword(reinterpret_cast<unsigned int*>(field), reinterpret_cast<unsigned int*>(&flagId));
+        Gff4::Field* field = local.GetTemplateView(&view)->FindFieldById(0x32cb);
+        return local.ReadDword(field, reinterpret_cast<unsigned int*>(&flagId));
     }
     return 0;
 }
 
-// From src/Game/0x0075C6C0_Plots_GetFlagAreaLocationTag.cpp
 // FUNCTION: 0x0075C6C0
 void* Plots::GetFlagAreaLocationTag(unsigned int plotIndex, int flagId)
 {
     Gff4::StructReader local;
-    int buf[4];
+    Gff4::TemplateView view;
     FindFlagStruct(&local, plotIndex, flagId);
     if (local.dataPtr != 0)
     {
         flagId = (int)&DAT_00ADEF14;
-        void* field = local.GetTemplateView(buf)->FindFieldById(0x32da);
+        Gff4::Field* field = local.GetTemplateView(&view)->FindFieldById(0x32da);
         return local.ReadStringPtr(field, &flagId);
     }
     return &DAT_00ADEF14;
 }
 
-// From src/Game/0x0075C720_Plots_GetFlagJournalText.cpp
 // FUNCTION: 0x0075C720
-LocString* Plots::GetFlagJournalText(LocString* out, unsigned int plotIndex, int flagId)
+LocString Plots::GetFlagJournalText(unsigned int plotIndex, int flagId)
 {
     Gff4::StructReader reader;
-    volatile int zero = 0;
     FindFlagStruct(&reader, plotIndex, flagId);
     if (reader.dataPtr != 0)
-    {
-        reader.GetLocalisedString(out, 0x32cc, &static_cast<const LocString&>(LocString()));
-        return out;
-    }
-    out->LocString::LocString();
-    return out;
+        return reader.GetLocalisedString(0x32cc, LocString());
+    return LocString();
 }
 
-// From src/Game/0x0075C7D0_Plots_GetFlagEndsPlot.cpp
 // FUNCTION: 0x0075C7D0
 bool Plots::GetFlagEndsPlot(unsigned int plotIndex, unsigned int flagId)
 {
-    struct Locals { Gff4::StructReader reader; int viewBuf[4]; } l;
+    struct Locals { Gff4::StructReader reader; Gff4::TemplateView view; } l;
     FindFlagStruct(&l.reader, plotIndex, flagId);
     if (l.reader.dataPtr != 0)
     {
         ((unsigned char*)&flagId)[0] = 0;
-        void* field = l.reader.GetTemplateView(l.viewBuf)->FindFieldById(0x32cd);
+        Gff4::Field* field = l.reader.GetTemplateView(&l.view)->FindFieldById(0x32cd);
         return l.reader.ReadByte(field, (unsigned char*)&flagId) != 0;
     }
     return false;
 }
 
-// From src/Game/0x0075C830_Plots_GetFlagOfferID.cpp
 // FUNCTION: 0x0075C830
 void* Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
 {
     Gff4::StructReader local;
-    int buf[4];
+    Gff4::TemplateView view;
     FindFlagStruct(&local, plot, flag);
     if (local.dataPtr != 0)
     {
         flag = (int)&DAT_00ADEF14;
-        void* field = local.GetTemplateView(buf)->FindFieldById(0x32e0);
+        Gff4::Field* field = local.GetTemplateView(&view)->FindFieldById(0x32e0);
         return local.ReadStringPtr(field, &flag);
     }
     return &DAT_00ADEF14;
@@ -200,24 +304,52 @@ void* Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
 // FUNCTION: 0x0075C920
 int Plots::GetFlagAssistCount(unsigned int plot, int flag)
 {
-    void* list[4];
-    int local20[4];
-    int local10[4];
-    Gff4::StructReader* reader = (Gff4::StructReader *)(FindFlagStruct(local20, plot, flag));
-    void* field = reader->GetTemplateView(local10)->FindFieldById(0x32db);
-    reader->ReadList(list, field);
-    if (list[0] != 0)
-        return *(int*)list[0];
+    Gff4::ListReader list;
+    Gff4::StructReader plotReader;
+    Gff4::TemplateView view;
+    Gff4::StructReader* reader = FindFlagStruct(&plotReader, plot, flag);
+    Gff4::Field* field = reader->GetTemplateView(&view)->FindFieldById(0x32db);
+    reader->ReadList(&list, field);
+    if (list.first != 0)
+        return *list.first;
     return 0;
 }
 
 // FUNCTION: 0x0075CA20
 int Plots::GetFlagAssistAdvancesPlot(unsigned int plot, int flag, unsigned int index)
 {
- int structBuf[4];
- unsigned char defaultValue = 0;
- int viewBuf[4];
- Gff4::StructReader* reader = (Gff4::StructReader *)(GetFlagAssistStruct(structBuf, plot, flag, index));
- void* field = reader->GetTemplateView(viewBuf)->FindFieldById(0x32dd);
- return reader->ReadByte(field, &defaultValue) != 0;
+    Gff4::StructReader assist;
+    unsigned char defaultValue = 0;
+    Gff4::TemplateView view;
+    Gff4::StructReader* reader = GetFlagAssistStruct(&assist, plot, flag, index);
+    Gff4::Field* field = reader->GetTemplateView(&view)->FindFieldById(0x32dd);
+    return reader->ReadByte(field, &defaultValue) != 0;
+}
+
+// FUNCTION: 0x0075CA80
+int Plots::GetFlagIdByIndex(unsigned int plot, unsigned int index)
+{
+    Gff4::ListReader list;
+    Gff4::TemplateView view;
+    int result = -1;
+    Gff4::StructReader plotReader;
+    Gff4::StructReader* reader = GetPlotStruct(&plotReader, plot);
+    Gff4::Field* field = reader->GetTemplateView(&view)->FindFieldById(0x32c8);
+    reader->ReadList(&list, field);
+    unsigned int* cp = list.first;
+    if (cp != 0)
+    {
+        unsigned int count = *(volatile unsigned int*)cp;
+        if (count > index)
+        {
+            new (&plotReader) Gff4::StructReader(ReadFlagElement(list, index));
+            if (plotReader.dataPtr != 0)
+            {
+                plot = 0;
+                Gff4::Field* f2 = plotReader.GetTemplateView(&view)->FindFieldById(0x32c9);
+                result = plotReader.ReadDword(f2, &plot);
+            }
+        }
+    }
+    return result;
 }

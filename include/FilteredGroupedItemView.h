@@ -6,13 +6,8 @@
 // Replaces the stand-in that include/SmartData/PointerArrayMemberIteratorImpl.h carried.
 #include "NoWinClassMacros.h"
 #include "SmartData/SmartObject.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObjectIDMemberLookup.h"
-#include "SmartData/PointerMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include <vector>
+#include "ECBase/ECDynArray.h"
+#include "Map.h"
 #include <stddef.h>
 #ifdef GetClassInfo
 #undef GetClassInfo
@@ -22,15 +17,19 @@
 #endif
 
 class AbilityInstance;
+class ItemFilter;
+class ItemLocation;
 
 class FilteredGroupedItemView : public SmartData::SmartObject {
 public:
+    typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*,
+        ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup> MemberTable;
+
     // One row of the list: a SmartObject of its own, sizeof 0x88 (the entries vector strides 0x88: GetEntry 0x007F85C0
     // `imul esi, 0x88`, GetEntryCount divides by it, vector::erase 0x007F9910 `add esi, 0x88`); vftable 0x00B249D8 with
     // slot 4 = its own scalar deleting destructor 0x007F8620, slots 0-2 SmartObject's. The destructor 0x007F8540 stores
     // none of Entry's vftables (only the constructors do), so it is the implicit one: no user-declared destructor.
-    class Entry : public SmartData::SmartObject {
-    public:
+    struct Entry : public SmartData::SmartObject {
         Entry();                                      // 0x007F84A0: item 0xFFFFFFFF, groupSize 0, ability 0
         Entry(unsigned int item, int groupSize);      // 0x007F8800, ret 8
         Entry(const Entry& other);                    // 0x007F8640, ret 4
@@ -46,14 +45,14 @@ public:
     // The two sort predicates over Entry (empty function objects, `this` in ecx, two Entry pointers pushed, ret 8).
     class EntryOrder {
     public:
-        bool operator()(const Entry& a, const Entry& b);  // 0x007F8410: by the items' +0x5BC, then +0x5A8
+        bool operator()(Entry& a, Entry& b) const;  // 0x007F8410: by inventory subgroup, then cost
     };
     class EntryNameLess {
     public:
         bool operator()(const Entry& a, const Entry& b);  // 0x007F8DD0: the items' display names; true when either item is missing
     };
 
-    FilteredGroupedItemView(void* itemSource);                    // 0x007FAEB0, ret 4: eight tab filters (ItemFilterAll ... ItemFilterCrafting)
+    FilteredGroupedItemView(void* itemSource);                     // 0x007FAEB0
     FilteredGroupedItemView(const FilteredGroupedItemView& other);  // 0x007FB400, ret 4
 
     virtual Messages::ClassInfo* GetClassInfo();   // slot 0, 0x007FB1A0
@@ -64,17 +63,17 @@ public:
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()           // StaticClassInfo 0x007FB140
 
     int GetEntryCount();                           // 0x007F89C0
-    void* GetEntry(unsigned int index);            // 0x007F85C0, ret 4: &entries[index] + 0x1C, null when out of range
-    void Refresh(void* location);                  // 0x007FB570, ret 4: null means this+0x58
-    void SetFilter(int filter);                    // 0x007FBBB0
+    MemberTable* GetEntry(unsigned int index);     // 0x007F85C0: uses the default entry for an out-of-range index
+    void Refresh(ItemLocation* location);          // 0x007FB570: null uses itemSource
+    void SetFilter(ItemFilter* filter);            // 0x007FBBB0
     void SetFilterByKey(int key);                  // 0x007FBBD0
-    void SetCreatureId(unsigned int creatureId);   // 0x007FBBF0 (tail-jumps to Refresh with this+0x58)
+    void SetCreatureId(unsigned int creatureId);   // 0x007FBBF0
 
-    unsigned int unk58;                            // +0x58: the source (constructor argument), also what Refresh's null location means
-    unsigned int unk5C;                            // +0x5C: zeroed by the constructor
-    std::vector<Entry> entries;                    // +0x60: first +0x64, last +0x68 (GetEntryCount/GetEntry)
-    unsigned int unk70;                            // +0x70: 0xFFFFFFFF in the constructor
-    char pad74[0x14];                              // +0x74..+0x88: the filter map the constructor fills (8 filters, key -> filter object); layout not settled here
+    ItemLocation* itemSource;                      // +0x58
+    ItemFilter* activeFilter;                      // +0x5C
+    ECBase::ECDynArray<Entry> entries;              // +0x60
+    unsigned int creatureId;                      // +0x70
+    Map<int, ItemFilter*> filters;                 // +0x74
 };
 typedef char FilteredGroupedItemView_off_entries[offsetof(FilteredGroupedItemView, entries) == 0x60 ? 1 : -1];
 typedef char FilteredGroupedItemView_size[sizeof(FilteredGroupedItemView) == 0x88 ? 1 : -1];

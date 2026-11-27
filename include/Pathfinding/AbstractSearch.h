@@ -30,6 +30,8 @@ public:
         unsigned int id;           // +0x08
         unsigned int parent;       // +0x0C
         unsigned short heapIndex;  // +0x10
+        // inline: the constructor 0x00A53020 stores 0xFFFE in the default Node's word before the map's constructor
+        Node() : heapIndex(0xfffe) {}
     };
     struct IsWorse {
         IsWorse() {}

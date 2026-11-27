@@ -1,4 +1,27 @@
 #include "GameModePartyPicker.h"
+#include "CClientExoApp.h"
+#include "IGUISystem.h"
+#include "CCParty.h"
+#include "CCCreature.h"
+#include "CCWayPoint.h"
+#include "CCModule.h"
+#include "CCArea.h"
+#include "CameraRig.h"
+#include "EclipseGame.h"
+#include "EC/ITimer.h"
+#include "InputModes.h"
+#include "SoundManager.h"
+#include "SmartData/TokenManager.h"
+#include "Quaternion.h"
+#include "CAppearance.h"
+#include "LookAt.h"
+#include "MovementController.h"
+#include "TlkString.h"
+#include "LocString.h"
+#include "AnimBase.h"
+#include "CScriptEvent.h"
+#include "AIMaster.h"
+#include "OnlineFeatures.h"
 #include "MessageRegistry.h"
 #include "ExitPartyPickerMessage.h"
 #include "Messages/Message.h"
@@ -11,37 +34,41 @@
 #include "ClearPartyPickerMessage.h"
 #include "SelectPartyMemberUnderCursorMessage.h"
 
-class GuiSystem
+extern Vector3 g_partyPickerMouseOverTint;
+
+// FUNCTION: 0x00765830
+void GameModePartyPicker::StageEntry::RefreshTint()
 {
-public:
-    virtual void unkSlot0();
-    virtual void unkSlot1();
-    virtual void unkSlot2();
-    virtual void unkSlot3();
-    virtual void unkSlot4();
-    virtual void unkSlot5();
-    virtual void unkSlot6();
-    virtual void unkSlot7();
-    virtual void unkSlot8();
-    virtual void unkSlot9();
-    virtual void unkSlotA();
-    virtual void unkSlotB();
-    virtual void unkSlotC();
-    virtual void unkSlotD(int code);
-};
+    static float s_unavailableTintAmount = 0.85f;
+    switch (state) {
+    case 1:
+        SetTint(g_partyPickerMouseOverTint, 0.0f);
+        break;
+    case 3:
+        SetTint(g_partyPickerMouseOverTint, s_unavailableTintAmount);
+        break;
+    default:
+        SetTint(g_partyPickerMouseOverTint, 0.0f);
+        break;
+    }
+}
 
-struct CClientExoApp_data {
-    char pad0[0x158];
-    GuiSystem* guiSystem;
-};
-
-class CClientExoApp
+// FUNCTION: 0x007658E0
+void __fastcall GameModePartyPicker::RedrawMouseOverTint(StageEntry* entry)
 {
-public:
-    CClientExoApp_data CClientExoApp_data;
-};
-
-extern CClientExoApp* g_clientExoApp;
+    switch (entry->state) {
+    case 1:
+        entry->SetTint(s_mouseOverTint, 0.0f);
+        return;
+    case 3:
+    case 5:
+        entry->SetTint(g_partyPickerMouseOverTint, 0.0f);
+        return;
+    default:
+        entry->SetTint(s_mouseOverTint, 0.0f);
+        return;
+    }
+}
 
 inline Messages::Private::MessageHandler::MessageHandler() { }
 
@@ -60,10 +87,93 @@ template <> inline Handler::MemberFunctionMessageHandler()
 // FUNCTION: 0x00765960
 bool GameModePartyPicker::HandleMessage_ExitPartyPickerMessage(const ::ExitPartyPickerMessage& messageRef)
 {
-    void* msg = (void*)&messageRef;
-    g_clientExoApp->CClientExoApp_data.guiSystem->unkSlotD(0x22);
+    g_clientExoApp->guiSystem->ShowScene(0x22);
     phaseTimer = 0.0f;
     return leaving = true;
+}
+
+// FUNCTION: 0x00765990
+bool GameModePartyPicker::HandleMessage_PanCameraLeftMessage(void* msg)
+{
+    CameraRig* rig = cameraRig;
+    Math::Vector4f axis;
+    Math::Vector4f pos;
+    Quaternion* __restrict q = &rig->orientation;
+    typedef Math::Vector4f* (Quaternion::*XAxisWithResult)(Math::Vector4f*);
+    Math::Vector4f* ax = (q->*reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float*)>(&Quaternion::GetXAxis)))(&axis);
+    pos.v = _mm_sub_ps(rig->finalPosition.v, ax->v);
+    cameraRig->SetPosition(&pos, 1.0f, 3);
+    return true;
+}
+
+// FUNCTION: 0x007659E0
+bool GameModePartyPicker::HandleMessage_PanCameraRightMessage(void* msg)
+{
+    Math::Vector4f axis;
+    Math::Vector4f pos;
+    Math::Vector4f* out = &axis;
+    CameraRig* rig = cameraRig;
+    Quaternion* __restrict q = &rig->orientation;
+    typedef Math::Vector4f* (Quaternion::*XAxisWithResult)(Math::Vector4f*);
+    Math::Vector4f* ax = (q->*reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float*)>(&Quaternion::GetXAxis)))(out);
+    pos.v = _mm_add_ps(rig->finalPosition.v, ax->v);
+    cameraRig->SetPosition(&pos, 1.0f, 3);
+    return true;
+}
+
+// FUNCTION: 0x00766040
+void GameModePartyPicker::SelectEntry(StageEntry* entry)
+{
+    if (chosenCount < 4) {
+        entry->state = 1;
+        CCParty* party = g_clientExoApp->GetParty();
+        if (!party->IsInCamp()) {
+            unsigned int creatureId = entry->creature;
+            g_clientExoApp->GetCreatureById(creatureId)->UpdatePortrait();
+        }
+        entry->clone->Play(entry->addAnimation, 1.0f, -2.0f, true);
+        EclipseGame* game = EclipseGame::Get();
+        double now = game->timerB4->GetTotalSeconds();
+        if (now - lastSoundTime > s_selectSoundCooldownSeconds) {
+            lastSoundTime = now;
+            entry->clone->PlaySoundSet(entry->addSound, 1.0f, false);
+        }
+        entry->PlaceEffect();
+        int i = 0;
+        const ECBase::ECDynArray<unsigned int>& selected = *selectedPartyMember.GetValueAddress();
+        for (; i < 4; ++i) {
+            if (selected[i] == 0xffffffffu)
+                break;
+        }
+        unsigned int creature = entry->creature;
+        (*selectedPartyMember.GetValueAddress())[i] = creature;
+        selectedPartyMember.NotifyObservers();
+        entry->slot = i;
+        chosenCount++;
+        entry->RefreshTint();
+    }
+}
+
+// FUNCTION: 0x007661B0
+void GameModePartyPicker::DeselectEntry(StageEntry* entry)
+{
+    if (chosenCount > 0 && entry != 0 && entry->state == 1) {
+        entry->state = 2;
+        entry->clone->Play(entry->removeAnimation, 1.0f, -2.0f, true);
+        EclipseGame* game = EclipseGame::Get();
+        double t = game->timerB4->GetTotalSeconds();
+        if (t - lastSoundTime > s_selectSoundCooldownSeconds) {
+            lastSoundTime = t;
+            entry->clone->PlaySoundSet(entry->removeSound, 1.0f, false);
+        }
+        if (entry->slot >= 0 && entry->slot < 4) {
+            *(unsigned int*)selectedPartyMember.GetValueAddress()->At(entry->slot) = 0xffffffff;
+            selectedPartyMember.NotifyObservers();
+        }
+        entry->slot = -1;
+        chosenCount = chosenCount - 1;
+        entry->RefreshTint();
+    }
 }
 
 // From src/GameModes/0x00766570_GameModePartyPicker_RegisterHandler_ExitPartyPickerMessage.cpp
@@ -130,6 +240,32 @@ void GameModePartyPicker::RegisterHandler_PanCameraRightMessage()
     ((MessageRegistry*)this)
         ->Register(
             (unsigned int*)StaticClassInfo(), (unsigned int*)&PanCameraRightMessage::s_classInfo, (unsigned int)h);
+}
+
+// FUNCTION: 0x00767060
+bool GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage(void* msg)
+{
+    if (!showing && !leaving) {
+        ApplyPartyChanges();
+        ExitPartyPickerMessage exitMessage;
+        return HandleMessage_ExitPartyPickerMessage(exitMessage);
+    }
+    return true;
+}
+
+// FUNCTION: 0x00767230
+bool GameModePartyPicker::HandleMessage_ClearPartyPickerMessage(void* msg)
+{
+    unsigned char i = 0;
+    do {
+        {
+            UnselectPartyMemberMessage m;
+            m.field4 = i;
+            HandleMessage_UnselectPartyMemberMessage(m);
+        }
+        i = i + 1;
+    } while (i < 4);
+    return true;
 }
 
 // From src/GameModes/0x00767AD0_GameModePartyPicker_RegisterHandler_SubmitPartyChangesMessage.cpp
@@ -264,6 +400,20 @@ void GameModePartyPicker::RegisterMessageHandlers()
     self->RegisterHandler_ClearPartyPickerMessage();
 }
 
+// The token name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie, as the
+// original): an inline helper taking const ECString&.
+static __forceinline void ClearPartyPickerToken(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->tokens.GetMemberId((void*)&name));
+}
+
+// FUNCTION: 0x0076A980
+GameModePartyPicker::~GameModePartyPicker()
+{
+    ClearPartyPickerToken(L"PartyPicker");
+}
+
 // FUNCTION: 0x0076AAB0
 bool GameModePartyPicker::IsFinished()
 {
@@ -275,6 +425,58 @@ bool GameModePartyPicker::IsFinished()
 Messages::ClassInfo* GameModePartyPicker::GetClassInfo()
 {
     return StaticClassInfo();
+}
+
+// The input mode and sound category names are the caller's temporaries (no /GS buffer cookie, as the original):
+// inline helpers taking them by const reference.
+static __forceinline void DeactivatePartyPickerInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    InputModes::Get()->Deactivate(&slot, name);
+}
+
+static __forceinline void ResumeSoundCategory(const ECBase::ECString& name)
+{
+    SoundManager::Get()->SetCategoryPaused(name, false);
+}
+
+// FUNCTION: 0x0076BEC0
+void GameModePartyPicker::Leave(int arg)
+{
+    if (scratchWaypoint) {
+        delete scratchWaypoint;
+        scratchWaypoint = 0;
+    }
+    g_clientExoApp->guiSystem->CloseScene(0x22);
+    unsigned int i = 0;
+    while (i < entries.InlineSize()) {
+        entries[i].clone->ResetVisualState();
+        StageEntry* e = &entries[i];
+        if (e->clone) {
+            delete e->clone;
+            e->clone = 0;
+        }
+        ++i;
+    }
+    entries.Clear(0);
+    lockedPartyMembers.GetValueAddress()->Clear(0);
+    lockedPartyMembers.NotifyObservers();
+    cameraRig->ClearBehaviours();
+    cameraRig->SetPosition((const Math::Vector4f*)&savedCameraPosX, 0.0f, 0);
+    cameraRig->SetOrientation((Quaternion*)&savedCameraOrientationX, 0.0f, 0);
+    cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
+    CCModule* mod = g_clientExoApp->GetModule();
+    mod->overrideArea->RestorePreviousActive();
+    v0e4.Clear(0);
+    v0f4.Clear(0);
+    v104.Clear(0);
+    v114.Clear(0);
+    ResumeSoundCategory(L"ambient");
+    ResumeSoundCategory(L"vfxamb_combat");
+    {
+        DeactivatePartyPickerInputMode(0, L"GameModePartyPicker");
+    }
+    GameMode::Leave(arg);
 }
 
 // FUNCTION: 0x0076C6B0

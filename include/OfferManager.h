@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
-class Offer; class String; class TiXmlElement;
+class Offer; class TiXmlElement; struct OnlineRec24;
 namespace ECBase { class ECString; }
 
 class OfferManager {
@@ -17,23 +17,25 @@ public:
     void ClearContentLists();  // 0x0049B870
     void ClearOffers();  // 0x0049FAC0
     void ClearSecondOffers();  // 0x0049FAB0
-    void DecodeObfuscatedString(ECBase::ECString* key, ECBase::ECString* s);  // 0x004988B0
+    static void __stdcall DecodeObfuscatedString(ECBase::ECString* key, ECBase::ECString* s);  // 0x004988B0
     void GetAddInUidsForModule(ECBase::ECString* moduleName, bool stripSpaces, std::vector<ECBase::ECString>* outNames);  // 0x0049F830
-    bool GetDecodedOfferTextById(int offerId, void* out);  // 0x0049B7B0
-    int* GetOfferList();  // 0x00497B60
+    bool GetDecodedOfferTextById(int offerId, ECBase::ECString* out);  // 0x0049B7B0
+    ECBase::ECDynArray<Offer>* GetOfferList();  // 0x00497B60
     ECBase::ECDynArray<AddInItem>* GetAddInItems();  // 0x004621C0 (Stub::GetDword_0x0 / &addIns0)
     static ECBase::ECString GetOfferXmlText(TiXmlElement* xmlElement);  // 0x0049B420
     void HandlePurchaseResponse(ECBase::ECString* response);  // 0x004A18D0
-    void HandleWalletResponse(void* responseText);  // 0x0049B5B0
+    void HandleWalletResponse(ECBase::ECString* responseText);  // 0x0049B5B0
     static bool __stdcall HasOffer(int unused, const ECBase::ECString& name);  // 0x004A5F10
     OfferManager();  // 0x004A48C0
-    void ProcessResponses(void* responses);  // 0x004A1EB0
+    void ProcessResponses(ECBase::ECDynArray<OnlineRec24>* responses);  // 0x004A1EB0
     void ReloadOffers();  // 0x004A48A0
     bool RequestEntitlements();  // 0x004A1780: a member (DADM::Update 0x004A9060 passes the manager in ecx)
+    bool RequestPurchase(ECBase::ECDynArray<int> ids);  // 0x004A14B0
     bool RequestWalletBalance();  // 0x004A1380
     void ResolveAddInImage(unsigned int index);  // 0x0049A7C0
     void SendAddInTelemetry();  // 0x00499880
     void SetOfferSeen(int offerId, bool seen);  // 0x0049A730
+    void SetAddInModuleSources(ECBase::ECString* moduleName, bool unload);  // 0x00499A30
     void SnapshotAddInItems();  // 0x004A3CC0
     void Update();  // 0x0049B310
     ~OfferManager();  // 0x004A2AE0
@@ -45,14 +47,14 @@ public:
     void RegisterAddInSources();  // 0x0049AA90
 
     ECBase::ECDynArray<AddInItem> addIns0;  // +0x0
-    std::vector<AddInItem> addIns;  // +0x10
+    ECBase::ECDynArray<AddInItem> addIns;  // +0x10: the destructor clears it with ECDynArray::Clear
     std::vector<AddInItem> addIns2;  // +0x20
-    std::vector<unsigned int> u30;  // +0x30
-    std::vector<unsigned int> u40;  // +0x40
-    std::vector<unsigned int> u50;  // +0x50
-    std::vector<unsigned int> u60;  // +0x60
+    ECBase::ECDynArray<unsigned int> u30;  // +0x30
+    ECBase::ECDynArray<unsigned int> u40;  // +0x40
+    ECBase::ECDynArray<unsigned int> u50;  // +0x50
+    ECBase::ECDynArray<unsigned int> u60;  // +0x60
     ECBase::ECDynArray<Offer> offers70;  // +0x70
-    std::vector<Offer> offers80;  // +0x80
+    ECBase::ECDynArray<Offer> offers80;  // +0x80
     unsigned char unk90;  // +0x90
     unsigned char unk91;  // +0x91
     char pad_0092[0x6];  // +0x92 nothing proves a field here

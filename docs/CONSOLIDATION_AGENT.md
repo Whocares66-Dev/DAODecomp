@@ -10,7 +10,8 @@ Run every command from the repository root `C:\project\DAODecomp`.
    - Edit **ONLY** your assigned class's own header (`include/.../<Class>.h`), its single consolidated `.cpp` (`src/.../<Class>.cpp`), and delete matched `0x*_<Class>_*.cpp` standalone files for your assigned class.
    - **NEVER** edit any other class's header, `include/ECBase/ECString.h`, `tools/`, `C:\project\DAOAddressLibrary`, or unrelated `.cpp` files. Parallel workers may be running concurrently on other classes.
    - **NEVER** create artificial block files (`*_block_*.cpp`, `*_2.cpp`). Put all merged methods into the single real class `.cpp`.
-   - **NEVER** commit or push (`git commit` / `git push`); the coordinator handles commits.
+   - **NEVER** run `git stash`, `git checkout`, `git reset`, `git commit`, or `git push`; the coordinator handles all git operations.
+   - **NEVER** leave temporary scratch directories or files in the repository root (put any temporary files under `scratch/` or `%TEMP%` and clean them up).
 
 2. **ZERO Stand-ins or Hacks in Consolidated `.cpp` or `include/`**:
    - **NO** `namespace std { ... }` blocks (except legitimate explicit specializations of VC8 templates when the exe calls them out-of-line, e.g., `template<> void std::vector<T>::push_back(const T&);`, and only when needed).

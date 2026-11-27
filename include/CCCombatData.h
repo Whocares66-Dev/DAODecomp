@@ -2,11 +2,13 @@
 // CCCombatData: promoted from the generated draft; offsets and size asserted below (sizeof 0x78).
 // sizeof 0x78 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
 #include "WeaponSetRecord.h"
 #include "ThreatTable.h"
-#include <vector>
 #include <stddef.h>
 class CGameEffect;
+class Equipment;
+class StringPairEntry;
 
 class CCCombatData {
 public:
@@ -15,8 +17,8 @@ public:
     void ClearTargetIfGone();  // 0x007C3490
     CGameEffect* FindImpactEffect(unsigned int id);  // 0x007C36E0
     void* ForScript_GetAttackImpactDamageEffect(void* id);  // 0x007C3770
-    // float RangedSightOffset(SmartData::Attribute* param);  // 0x007C3680 (signature not declarable here)
-    void SetWeaponSetRecord(void* record);  // 0x007C3600
+    float RangedSightOffset(SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup>* equipment);  // 0x007C3680
+    void SetWeaponSetRecord(const WeaponSetRecord& record);  // 0x007C3600
     void SetWeaponsDrawn(unsigned char drawn, int which);  // 0x007C33D0
     void StoreImpactEffect(CGameEffect* effect);  // 0x007C3840
     unsigned char WeaponsDrawn();  // 0x007C34C0
@@ -24,11 +26,15 @@ public:
     ~CCCombatData();  // 0x007C38D0
 
     static int s_weaponSetNone;
+    static const StringPairEntry s_weaponSetOW;
+    static const StringPairEntry s_weaponSetWS;
+    static int s_weaponSetTW;
+    static const StringPairEntry s_weaponSetDW;
 
     int combatState;  // +0x0 structs.csv
     unsigned int attackTargetId;  // +0x4
-    bool mainHandDrawn;  // +0x8 structs.csv
-    bool offHandDrawn;  // +0x9 structs.csv
+    unsigned char mainHandDrawn;  // +0x8, SetWeaponsDrawn stores the argument byte directly
+    unsigned char offHandDrawn;  // +0x9
     unsigned char templateWeaponsDrawn;  // +0xA
     char pad_000B[0x1];  // +0xB
     ThreatTable threatTable;  // +0xC (0x10 bytes): ScriptCommand::CLEARENEMYTHREAT 0x00659F80 and GETTHREATVALUEBYOBJECTID 0x0065A140 call ThreatTable::ForScript_* on combatData+0xC
@@ -37,7 +43,7 @@ public:
     int weaponStyle;  // +0x5C
     int aimLoopDuration;  // +0x60
     int attackDuration;  // +0x64
-    std::vector<void*> impactEffects;  // +0x68
+    ECBase::ECDynArray<CGameEffect*> impactEffects;  // +0x68
 };
 typedef char CCCombatData_off_combatState[offsetof(CCCombatData, combatState) == 0x0 ? 1 : -1];
 typedef char CCCombatData_off_attackTargetId[offsetof(CCCombatData, attackTargetId) == 0x4 ? 1 : -1];

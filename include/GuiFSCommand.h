@@ -5,6 +5,7 @@
 #include <string>
 #include <stddef.h>
 class GuiCursorHost; class GuiMovie;
+namespace ECBase { class ECString; }
 
 class GuiFSCommand {
 public:
@@ -54,7 +55,7 @@ public:
     static void LoadModule(GuiMovie* movie, const char* text);  // 0x0051B8D0
     static void LoadMovie(int unused, const char* name);  // 0x0051B720
     static void PlayGUISound(int unused, const char* text);  // 0x0051BB60
-    static void PlayMovie(int unused, const wchar_t* name);  // 0x0051B790
+    static void PlayMovie(int unused, const char* name);  // 0x0051B790
     static void PlaySound(int unused, const char* name);  // 0x0051D300
     static void PopContext(int unused, const char* text);  // 0x0051FA40
     static void PostMessage(int unused, const char* text);  // 0x0051B680
@@ -69,7 +70,7 @@ public:
     static void SetValue(int unused, const char* text);  // 0x0051BD40
     static void SetValueUnicode(int unused, const char* text);  // 0x0051F6E0
     static void StopGUISound(int unused, const char* text);  // 0x0051BC50
-    static void StopMovie(const std::wstring& fallback, const char* name);  // 0x0051CBF0
+    static void StopMovie(const ECBase::ECString& fallback, const char* name);  // 0x0051CBF0
     static void Warning(int unused, const char* text);  // 0x0051B3A0
 
     char pad_0000[0x1];  // +0x0 to the end, nothing proves a field

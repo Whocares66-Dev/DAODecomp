@@ -1,58 +1,114 @@
-#include <vector>
 #include "Graphics/MaterialShaderManager.h"
-#include "Graphics/IMemoryFootprint.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "General/SafePointer.h"
-#include "ECBase/ECDynArray.h"
+#include "Graphics.h"
 #include "Graphics/MaterialPixelShader.h"
+#include "Graphics/MaterialVertexShader.h"
 #include "Resources.h"
-#include "Multithreading/SynchSafePointerListBase.h"
+#include "WorldDatabase.h"
 
-namespace Graphics {
-class MaterialShader;
-}
+typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
+typedef ECBase::ECDynArray<ShaderPointer> ShaderArray;
 
-
-namespace Multithreading {
 template<>
-SynchSafePointer<Graphics::MaterialShader>& SynchSafePointer<Graphics::MaterialShader>::operator=(const SynchSafePointer<Graphics::MaterialShader>& other)
+ShaderPointer& ShaderPointer::operator=(const ShaderPointer& other)
 {
     if (target != other.target) {
         if (target != 0) {
-            int* vbt = *(int**)((char*)target + 0x30);
-            SynchSafePointerListBase* list = (SynchSafePointerListBase*)((char*)target + 0x30 + vbt[1]);
-            list->RemoveHolder((unsigned int)this, weak);
+            dynamic_cast<Multithreading::SynchSafePointerListBase&>(*target).RemoveHolder(
+                reinterpret_cast<unsigned int>(this), weak);
         }
         target = other.target;
-        *(int*)&weak = *(const int*)&other.weak;
+        // A byte-sized volatile store also keeps VC8's loader argument in its incoming stack slot.
+        volatile bool& weakFlag = weak;
+        weakFlag = other.weak;
         if (target != 0) {
-            int* vbt = *(int**)((char*)target + 0x30);
-            SynchSafePointerListBase* list = (SynchSafePointerListBase*)((char*)target + 0x30 + vbt[1]);
-            list->AddHolder(this, (bool)(unsigned char)weak);
+            dynamic_cast<Multithreading::SynchSafePointerListBase&>(*target).AddHolder(this, weak);
         }
     }
     return *this;
 }
-}
-
-
-namespace Graphics {
-bool __cdecl IsValidResourceName(const ECBase::ECString& name);
-}
-
 
 extern unsigned int DAT_00AF046C;
 
-void Graphics::MaterialShaderManager::AddPixelShader(Multithreading::SynchSafePointer<MaterialShader> shader)
+static __forceinline ShaderPointer& ShaderAtOrDefault(ShaderArray& shaders, unsigned index, ShaderPointer& fallback)
 {
-    pixelShaders.push_back(shader);
-    unsigned idx = pixelShaders.InlineSize() - 1;
-    pixelShaders[idx].MakeWeak();
+    if (index < shaders.InlineSize()) {
+        return shaders.CheckedAt(index);
+    }
+    return fallback;
+}
+
+// FUNCTION: 0x004FD470
+void Graphics::MaterialShaderManager::GetMemoryFootprint(int* total, int* video)
+{
+    *total = 0;
+    *video = 0;
+    *total += sizeof(*this);
+    *total += s_vertexShaderExtension.size() * sizeof(wchar_t);
+    *total += s_pixelShaderExtension.size() * sizeof(wchar_t);
+
+    unsigned count = vertexShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i) {
+        ShaderPointer* shader;
+        if (i < vertexShaders.InlineSize()) {
+            shader = &vertexShaders.RawFirst()[i];
+            _ReadWriteBarrier();
+        } else {
+            shader = &s_defaultVertexShader;
+        }
+        if (shader->IsValid()) {
+            int shaderTotal, shaderVideo;
+            shader->Get()->GetMemoryFootprint(&shaderTotal, &shaderVideo);
+            *total += shaderTotal;
+            *video += shaderVideo;
+        }
+    }
+
+    count = pixelShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i) {
+        ShaderPointer* shader;
+        if (i < pixelShaders.InlineSize()) {
+            shader = &pixelShaders.RawFirst()[i];
+        } else {
+            shader = &s_defaultPixelShader;
+        }
+        if (shader->IsValid()) {
+            int shaderTotal, shaderVideo;
+            shader->Get()->GetMemoryFootprint(&shaderTotal, &shaderVideo);
+            *total += shaderTotal;
+            *video += shaderVideo;
+        }
+    }
 }
 
 // FUNCTION: 0x004FD650
 Graphics::MaterialShaderManager::~MaterialShaderManager()
 {
+}
+
+// FUNCTION: 0x004FDA20
+void Graphics::MaterialShaderManager::PurgeReleased()
+{
+    ShaderArray* shaders = &pixelShaders;
+    unsigned count = shaders->InlineSize();
+    _ReadWriteBarrier();
+    while (count != 0) {
+        --count;
+        ShaderPointer& shader = ShaderAtOrDefault(*shaders, count, s_defaultPixelShader);
+        if (!shader.IsValid()) {
+            shaders->RemoveAt(count);
+        }
+    }
+
+    shaders = &vertexShaders;
+    count = shaders->InlineSize();
+    _ReadWriteBarrier();
+    while (count != 0) {
+        --count;
+        ShaderPointer& shader = ShaderAtOrDefault(*shaders, count, s_defaultVertexShader);
+        if (!shader.IsValid()) {
+            shaders->RemoveAt(count);
+        }
+    }
 }
 
 // FUNCTION: 0x004FE020
@@ -68,27 +124,98 @@ Graphics::MaterialShaderManager* Graphics::MaterialShaderManager::Get()
     return &s_instance;
 }
 
-// FUNCTION: 0x004FE240
-Multithreading::SynchSafePointer<Graphics::MaterialShader> Graphics::MaterialShaderManager::LoadPixelShader(
-    const ECBase::ECString* name,
-    const Multithreading::SynchSafePointer<MaterialShader>* existing)
+// FUNCTION: 0x004FE100
+void Graphics::MaterialShaderManager::AddVertexShader(ShaderPointer shader)
 {
-    ECBase::ECString fileName(*name);
+    ShaderArray* shaders = &vertexShaders;
+    shaders->push_back(shader);
+    unsigned index = shaders->InlineSize() - 1;
+    ShaderAtOrDefault(*shaders, index, s_defaultVertexShader).MakeWeak();
+}
+
+// FUNCTION: 0x004FE1A0
+void Graphics::MaterialShaderManager::AddPixelShader(ShaderPointer shader)
+{
+    ShaderArray* shaders = &pixelShaders;
+    shaders->push_back(shader);
+    unsigned index = shaders->InlineSize() - 1;
+    ShaderAtOrDefault(*shaders, index, s_defaultPixelShader).MakeWeak();
+}
+
+// FUNCTION: 0x004FE240
+ShaderPointer Graphics::MaterialShaderManager::LoadPixelShader(
+    const ECBase::ECString& name, const ShaderPointer* existing)
+{
+    ECBase::ECString fileName(name);
     fileName.append(s_pixelShaderExtension);
     Multithreading::SynchSafePointer<MaterialShader> result(0);
     if (fileName.size() > 0x20 || !Graphics::IsValidResourceName(fileName)) {
         fileName.Assign(L"DefaultPixelShader.psh.fxo");
     }
-    Resources res = Resources::Find(&fileName, DAT_00AF046C);
+    Resources res = Resources::Find(fileName, DAT_00AF046C);
     if (res.resource != 0) {
         if (existing != 0) {
             result = *existing;
         } else {
-            result = new MaterialPixelShader(name);
+            result = new MaterialPixelShader(&name);
             AddPixelShader(result);
         }
         static_cast<MaterialPixelShader*>(result.Get())->Create(res);
     }
     result.MakeStrong();
     return result;
+}
+
+// The vertex loader copies the lookup result before the temporary is released.
+static __forceinline const Resources& ResourceReference(const Resources& resource)
+{
+    return resource;
+}
+
+// FUNCTION: 0x004FE3D0
+ShaderPointer Graphics::MaterialShaderManager::LoadVertexShader(
+    const ECBase::ECString& name, const ShaderPointer* existing)
+{
+    ECBase::ECString fileName(name);
+    fileName.append(s_vertexShaderExtension);
+    ShaderPointer result(0);
+    if (fileName.size() > 0x20 || !Graphics::IsValidResourceName(fileName)) {
+        fileName.Assign(L"DefaultVertexShader.vsh.fxo");
+    }
+    WorldDatabase::Get();
+    Resources resource(ResourceReference(Resources::Find(fileName, DAT_00AF046C)));
+    if (resource.resource != 0) {
+        if (existing != 0) {
+            result = *existing;
+        } else {
+            result = new MaterialVertexShader(&name);
+            AddVertexShader(result);
+        }
+        static_cast<MaterialVertexShader*>(result.Get())->Create(resource);
+    }
+    return result;
+}
+
+// FUNCTION: 0x004FE580
+void Graphics::MaterialShaderManager::ReloadPixelShaders()
+{
+    unsigned count = pixelShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i) {
+        ShaderPointer& shader = ShaderAtOrDefault(pixelShaders, i, s_defaultPixelShader);
+        if (shader.IsValid()) {
+            __declspec(align(8)) ShaderPointer reloaded = LoadPixelShader(*shader.Get()->GetName(), &shader);
+        }
+    }
+}
+
+// FUNCTION: 0x004FE600
+void Graphics::MaterialShaderManager::ReloadVertexShaders()
+{
+    unsigned count = vertexShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i) {
+        ShaderPointer& shader = ShaderAtOrDefault(vertexShaders, i, s_defaultVertexShader);
+        if (shader.IsValid()) {
+            __declspec(align(8)) ShaderPointer reloaded = LoadVertexShader(*shader.Get()->GetName(), &shader);
+        }
+    }
 }

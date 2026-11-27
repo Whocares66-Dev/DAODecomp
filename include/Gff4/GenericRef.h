@@ -2,6 +2,7 @@
 // Drafted by tools/gen_headers.py for Gff4::GenericRef: verify and fix; every line is from what matched files prove.
 // sizeof 0x10 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
+#include <string>
 class Block;
 
 namespace Gff4 {
@@ -14,7 +15,7 @@ public:
     void SetFloat(float value);  // 0x00702800
     void SetInt32(int value);  // 0x007027C0
     void SetUInt32(unsigned int value);  // 0x00702B80
-    void SetWideString(int a, int b, int c, int d, int e, int f, int g);  // 0x00702AC0
+    void SetWideString(std::wstring value);  // 0x00702AC0
 
     Block* block;  // +0x0
     unsigned int imageSize;  // +0x4

@@ -2,7 +2,6 @@
 #include <vector>
 #include <stdlib.h>
 #include "Pathfinding/Grid.h"
-#include "VC8VectorAccess.h"
 #include "Pathfinding/MapAbstraction.h"
 
 using namespace Pathfinding;
@@ -26,36 +25,10 @@ __forceinline unsigned char CellKindAt(Grid* grid, CellCoordinates c)
     return grid->CellKind(c.row, c.column);
 }
 
-struct Entry {
-    unsigned short a;
-    unsigned short b;
-};
-
-struct EntryVec {
-    int proxy;
-    Entry* first;
-    Entry* last;
-    Entry* end;
-    const Entry& operator[](unsigned int i) const
-    {
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-};
-
 namespace ECMemory {
 void __cdecl Free(void*) throw();
 }
 
-
-__declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
-{
-    int col = block % blocksX;
-    int row = block / blocksX;
-    return col / 2 + ((blocksX + 1) / 2) * (row / 2);
-}
 
 // FUNCTION: 0x00A4E420
 unsigned char MapAbstractionBuilder::EncodeEdgeByte(int* record)
@@ -104,11 +77,27 @@ unsigned char MapAbstractionBuilder::EncodeEdgeByte(int blockA, int blockB, unsi
     return 0;
 }
 
+// FUNCTION: 0x00A4E550
+int MapAbstractionBuilder::FirstChildBlock(int superBlock)
+{
+    int col = superBlock % Half();
+    int row = superBlock / Half();
+    return (row * blocksX + col) * 2;
+}
+
 // From src/AI/MapAbstractionBuilder.cpp
 // FUNCTION: 0x00A4E580
 int Pathfinding::MapAbstractionBuilder::SuperBlockCount()
 {
     return ((blocksY - 1) / 2) * ((blocksX + 1) / 2) + 1 + (blocksX - 1) / 2;
+}
+
+// FUNCTION: 0x00A4E5B0
+int MapAbstractionBuilder::ParentBlock(int block)
+{
+    int col = block % blocksX;
+    int row = block / blocksX;
+    return col / 2 + ((blocksX + 1) / 2) * (row / 2);
 }
 
 // From src/AI/0x00A4E620_Pathfinding_MapAbstractionBuilder_FloodFillRegion.cpp
@@ -244,13 +233,28 @@ int MapAbstractionBuilder::LabelBlockRegions(int blockColumn, int blockRow)
     return label - 1;
 }
 
+// FUNCTION: 0x00A4EBD0
+int MapAbstractionBuilder::ParentEntrance(void* offsets, void* bytes, unsigned int block, int k)
+{
+    std::vector<Block>* o = (std::vector<Block>*)offsets;
+    unsigned int idx = (unsigned int)(*o)[block].offset - k - 1;
+    std::vector<unsigned char>* b = (std::vector<unsigned char>*)bytes;
+    return (*b)[idx];
+}
+
+// FUNCTION: 0x00A4EC30
+void MapAbstractionBuilder::WriteByte(unsigned int index, unsigned char value, void* bytes)
+{
+    (*(std::vector<unsigned char>*)bytes)[index] = value;
+}
+
 // From src/AI/0x00A4ECA0_Pathfinding_MapAbstractionBuilder_SetParentEntrance.cpp
 // FUNCTION: 0x00A4ECA0
 void MapAbstractionBuilder::SetParentEntrance(
-    const EntryVec& offsets, void* bytes, unsigned int block, int k, int unused, unsigned char value)
+    const std::vector<Block>& offsets, void* bytes, unsigned int block, int k, int unused, unsigned char value)
 {
     MapAbstractionBuilder* self = this;
-    unsigned int idx = offsets[block].a - k - 1;
+    unsigned int idx = offsets[block].offset - k - 1;
     self->WriteByte(idx, value, bytes);
 }
 
@@ -263,13 +267,7 @@ int MapAbstractionBuilder::AddEdgeByte(void* bytes, int start, int count, int a4
     int index = start + count;
     if (start < index) {
         do {
-            unsigned int size = VC8VectorFirst(*(vec)) == 0
-                ? 0
-                : (unsigned int)((char*)VC8VectorLast(*(vec)) - (char*)VC8VectorFirst(*(vec)));
-            if (!((unsigned int)start < size)) {
-                _invalid_parameter_noinfo();
-            }
-            if ((int)VC8VectorFirst(*(vec))[start] == (int)(signed char)enc) {
+            if ((int)(*vec)[start] == (int)(signed char)enc) {
                 return 0;
             }
             start = start + 1;
@@ -391,6 +389,39 @@ void MapAbstractionBuilder::ConnectBlockCorner(unsigned blockA, unsigned blockB,
         }
         break;
     }
+}
+
+// FUNCTION: 0x00A50E20
+void MapAbstractionBuilder::ConnectBlockToNeighbours(int col, int row)
+{
+    bool up = false;
+    bool down = false;
+    bool left = false;
+    bool right = false;
+    if (col + 1 < blocksX) {
+        if ((unsigned)ConnectBlockSide(blocksX * row + col, blockSide - 1, blockSide, blocksX * row + col + 1, 0, blockSide) > 0)
+            right = true;
+    }
+    if (col > 0) {
+        if ((unsigned)ConnectBlockSide(blocksX * row + col, 0, blockSide, blocksX * row + col - 1, blockSide - 1, blockSide) > 0)
+            left = true;
+    }
+    if (row + 1 < blocksY) {
+        if ((unsigned)ConnectBlockSide(blocksX * row + col, blockArea - blockSide, 1, blocksX * (row + 1) + col, 0, 1) > 0)
+            down = true;
+    }
+    if (row > 0) {
+        if ((unsigned)ConnectBlockSide(blocksX * row + col, 0, 1, blocksX * (row - 1) + col, blockArea - blockSide, 1) > 0)
+            up = true;
+    }
+    if (left && up)
+        ConnectBlockCorner(blocksX * row + col, blocksX * (row - 1) + col - 1, 7);
+    if (right && up)
+        ConnectBlockCorner(blocksX * row + col, blocksX * (row - 1) + col + 1, 4);
+    if (left && down)
+        ConnectBlockCorner(blocksX * row + col, blocksX * (row + 1) + col - 1, 6);
+    if (right && down)
+        ConnectBlockCorner(blocksX * row + col, blocksX * (row + 1) + col + 1, 5);
 }
 
 // From src/AI/0x00A51C20_Pathfinding_MapAbstractionBuilder_ConnectAllBlocks.cpp

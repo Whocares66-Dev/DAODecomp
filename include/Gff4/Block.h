@@ -12,6 +12,7 @@
 // dev/2026-11-24-tu-pilot.md); they stay declared out of line here, as each copy is matched in its own file.
 #include "Gff4/TypeWord.h"
 #include <xmmintrin.h>
+#include <string>
 namespace Gff4 {
 class File;
 class Block {
@@ -36,6 +37,7 @@ public:
     bool IsUnset(unsigned int offset, TypeWord typeWord);                                     // 0x004DACD0
     // readers and writers. The second argument of the *Checked readers is the field's type word (callers pass it
     // from Field::typeWord); the string readers take their result's address (the library's rows)
+    void SetString(unsigned int field, std::wstring* text); // 0x00478A40
     void SetStringPtr(unsigned int offset, wchar_t** str);                                    // 0x00475930
     void* ReadStringChecked(void* out, unsigned int offset, TypeWord typeWord);               // 0x004784F0
     unsigned int ReadUint32Checked(unsigned int offset, TypeWord typeWord);                   // 0x00479A90
@@ -49,6 +51,11 @@ public:
     static void* __cdecl ReadQuaternion(void* out, void* file, int offset);                   // 0x006969D0
     void* ReadQuaternionChecked(void* out, unsigned int offset, TypeWord typeWord);           // 0x00697AA0
     unsigned short ReadUInt16Checked(unsigned int offset, TypeWord typeWord);                 // 0x006EB700
+
+    static unsigned char __cdecl ReadByte(void* file, unsigned int offset); // 0x0062A1A0
+    static unsigned long long __cdecl ReadUInt64(void* file, int offset); // 0x00643400
+    static float* __cdecl ReadFloatVector4At(float* out, void* structPtr, unsigned int offset); // 0x006954A0
+    static unsigned short __cdecl ReadUInt16(void* file, int offset); // 0x006A4D50
 
     File* file;            // +0x00
     unsigned int typeWord; // +0x04

@@ -1,69 +1,38 @@
-#include "GraphicsStructures/ObjectNodeUsePointBlueprint.h"
-#include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "GUI/HeadPreset.h"
+#include "Graphics/Batch.h"
+#include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/ObjectNode.h"
-#include <xmmintrin.h>
-#include <intrin.h>
-#include "Math/Matrix4x4f.h" // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
+#include "GraphicsStructures/ObjectNodeUsePointBlueprint.h"
+#include "Math/Matrix4x4f.h"
+#include "Physics/RigidBodyPrototype.h"
 #include "Quaternion.h"
 
-namespace GraphicsStructures {
+template<> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNodeBlueprint*>::_Tidy();
+template<> void std::vector<GraphicsStructures::ModelExport>::_Tidy();
+template<> __forceinline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint*>::~ECDynArray() {}
 
-class DrawBatchStandIn {
-public:
-    virtual ~DrawBatchStandIn();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38(void* collector);
-};
-
-
-
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-// From src/Rendering/0x005B0590_GraphicsStructures_ObjectNodeUsePointBlueprint_GetMemoryFootprint.cpp
-
-// FUNCTION: 0x005B0590
-void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int* a, int* b)
+// FUNCTION: 0x00571520
+void GraphicsStructures::ObjectNodeBlueprint::CollectResourceFootprint(void* collector)
 {
-    int* pa = a;
-    int* pb = b;
-    *pa = 0;
-    *pb = 0;
-    *pa += 0x130;
-    ObjectNodeBlueprint::GetMemoryFootprint((int*)&a, (int*)&b);
-    *pa += (int)a;
-    *pb += (int)b;
+    if (drawBatch) {
+        drawBatch->CollectResourceFootprint(static_cast<Graphics::MemoryFootprintTally*>(collector));
+    }
 }
 
-// From src/Rendering/0x005B0AA0_GraphicsStructures_ObjectNodeEmitterTargetBlueprint_GetMemoryFootprint.cpp
-// FUNCTION: 0x005B0AA0
-void GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint(int* a, int* b)
+// FUNCTION: 0x00571570
+int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(int arg)
 {
-    int* pa = a;
-    int* pb = b;
-    *pa = 0;
-    *pb = 0;
-    *pa += 0x190;
-    ObjectNodeBlueprint::GetMemoryFootprint((int*)&a, (int*)&b);
-    *pa += (int)a;
-    *pb += (int)b;
+    int total = GetNodeSize();
+    unsigned i = 0;
+    while (i < children.size()) {
+        total += (*children.GetOrDefault(i))->GetTreeSize(arg);
+        ++i;
+    }
+    return total;
 }
 
-// From src/Rendering/0x005715F0_GraphicsStructures_ObjectNodeBlueprint_GetFilteredTreeSize.cpp
 // FUNCTION: 0x005715F0
 int GraphicsStructures::ObjectNodeBlueprint::GetFilteredTreeSize()
 {
@@ -75,7 +44,6 @@ int GraphicsStructures::ObjectNodeBlueprint::GetFilteredTreeSize()
     return size;
 }
 
-// From src/Rendering/0x00571670_GraphicsStructures_ObjectNodeBlueprint_UpdateNodeTree.cpp
 // FUNCTION: 0x00571670
 bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(
     ObjectNode* node, char** a, Object* b, ObjectBlueprint* c, int* d)
@@ -119,7 +87,6 @@ bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(
     return result;
 }
 
-// From src/Rendering/0x005718A0_GraphicsStructures_ObjectNodeBlueprint_ComputeBindMatrices.cpp
 // FUNCTION: 0x005718A0
 void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(
     const float* parentRotation4, const float* parentPosition4)
@@ -152,11 +119,142 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(
     }
 }
 
-// From src/Rendering/0x00571520_GraphicsStructures_ObjectNodeBlueprint_CollectResourceFootprint.cpp
-// FUNCTION: 0x00571520
-void GraphicsStructures::ObjectNodeBlueprint::CollectResourceFootprint(void* collector)
+// FUNCTION: 0x00571990
+void GraphicsStructures::ObjectNodeBlueprint::GetMemoryFootprint(int* a, int* b)
 {
-    if (drawBatch) {
-        ((DrawBatchStandIn*)drawBatch)->vf38(collector);
+    int* total = a;
+    *a = 0;
+    *b = 0;
+    *a += name.GetLength() * sizeof(wchar_t);
+    *a += name2.GetLength() * sizeof(wchar_t);
+    int childCount = children.InlineSize();
+    for (int i = 0; i < childCount; ++i) {
+        int childMain, childOther;
+        (*children.GetOrDefault(i))->GetMemoryFootprint(&childMain, &childOther);
+        *total += childMain;
+        *b += childOther;
     }
+    int exportCount = exportValues.InlineSize();
+    for (int i = 0; i < exportCount; ++i) {
+        const ModelExport& value = *exportValues.GetOrDefault(i);
+        *total += value.name.GetLength() * sizeof(wchar_t) + sizeof(ModelExport);
+    }
+}
+
+// FUNCTION: 0x00571AC0
+void GraphicsStructures::ObjectNodeBlueprint::CollectMaterialNames(std::vector<std::wstring>* names)
+{
+    unsigned count = children.InlineSize();
+    for (unsigned i = 0; i < count; ++i) {
+        children[i]->CollectMaterialNames(names);
+    }
+}
+
+// FUNCTION: 0x00571CA0
+GraphicsStructures::ObjectNodeBlueprint::~ObjectNodeBlueprint()
+{
+    unsigned count = children.InlineSize();
+    for (unsigned i = 0; i < count; ++i) {
+        ObjectNodeBlueprint* child = children[i];
+        if (child) {
+            delete child;
+        }
+    }
+    if (physicsDescription) {
+        delete reinterpret_cast<Physics::RigidBodyPrototype*>(physicsDescription);
+        physicsDescription = 0;
+    }
+}
+
+// FUNCTION: 0x00572230
+void GraphicsStructures::ObjectNodeBlueprint::InitNode(void* ownerPointer, void*, void* nodePointer, void*)
+{
+    Object* owner = static_cast<Object*>(ownerPointer);
+    ObjectNode* node = static_cast<ObjectNode*>(nodePointer);
+    node->localRotation.x = localRot[0];
+    node->localRotation.y = localRot[1];
+    node->localRotation.z = localRot[2];
+    node->localRotation.w = localRot[3];
+    node->restTranslation.v = translation.v;
+    node->localScale.v = scale.v;
+    node->owner = owner;
+    node->instantiated = 0;
+    BindExportValues(owner, node);
+}
+
+template<> StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map::mapped_type&
+    StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map::operator[](const ECBase::ECString&);
+
+// FUNCTION: 0x00572290
+void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void* morphHandle, const void* weights, char apply)
+{
+    Multithreading::SynchSafePointer<Morph>& morph = *static_cast<Multithreading::SynchSafePointer<Morph>*>(morphHandle);
+    if (!apply || !morph.IsValid()) {
+        return;
+    }
+
+    Vector3 sum(0.0f, 0.0f, 0.0f);
+    ECBase::ECString* key = GetAddress_0xC0();
+    // Morph's existing HasNode declaration still uses the legacy key type.
+    bool hasNode = morph.Get()->HasNode(reinterpret_cast<const std::wstring*>(key));
+    typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
+    const ModelWeights& modelWeights = *static_cast<const ModelWeights*>(weights);
+    for (unsigned i = 0; i < modelWeights.size(); ++i) {
+        if (hasNode || modelWeights[i].weight != 0.0f) {
+            const GUI::HeadPreset::ModelWeight& modelWeight = modelWeights[i];
+            const Multithreading::SynchSafePointer<ObjectBlueprint>& blueprint =
+                reinterpret_cast<const Multithreading::SynchSafePointer<ObjectBlueprint>&>(modelWeight.handle);
+            ObjectNodeBlueprint* node = morph.Get()->FindBlueprintNode(blueprint, *key);
+            if (node) {
+                Math::Vector4f base;
+                reinterpret_cast<Vector3*>(&base)->CopyXYZ(&sum);
+                Math::Vector4f diff;
+                diff.v = _mm_sub_ps(node->translation.v, translation.v);
+                float factor = modelWeights[i].weight;
+                Math::Vector4f scaled(factor * diff.x, factor * diff.y, factor * diff.z);
+                Math::Vector4f result;
+                result.v = _mm_add_ps(base.v, scaled.v);
+                sum.x = result.x;
+                sum.y = result.y;
+                sum.z = result.z;
+            }
+        }
+    }
+    const Vector3& (*const getZero)() = &Vector3::Zero;
+    if (hasNode || Vector3::NotEquals(&sum, &getZero())) {
+        Morph* target = morph.Get();
+        typedef StringMap<Morph::NodeInfo, ECBase::ECString> NodeMap;
+        Vector3& result = reinterpret_cast<NodeMap::Map&>(target->nodes.map)[*key].unk4;
+        result.x = sum.x;
+        result.y = sum.y;
+        result.z = sum.z;
+    }
+}
+
+// FUNCTION: 0x005B0590
+void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int* a, int* b)
+{
+    int& main = *a;
+    int& other = *b;
+    int baseMain, baseOther;
+    main = 0;
+    other = 0;
+    main += sizeof(ObjectNodeUsePointBlueprint);
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
+    main += baseMain;
+    other += baseOther;
+}
+
+// FUNCTION: 0x005B0AA0
+void GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint(int* a, int* b)
+{
+    int& main = *a;
+    int& other = *b;
+    int baseMain, baseOther;
+    main = 0;
+    other = 0;
+    main += 0x190;
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
+    main += baseMain;
+    other += baseOther;
 }

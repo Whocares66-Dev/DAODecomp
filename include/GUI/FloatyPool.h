@@ -19,7 +19,7 @@ public:
     void Release(void* floatyRef);  // 0x0063C540 ...
     void ReleaseAll();            // 0x0063CC00 ...
 
-    ECBase::ECDynArray<T*> chunks;   // +0x00 the allocations Grow made
+    ECBase::ECDynArray<void*> chunks; // +0x00 raw allocations made by Grow
     ECBase::ECDynArray<T*> items;    // +0x10 one slot per floaty; the first `count` are in use
     unsigned int count;              // +0x20
     Multithreading::Mutex mutex;     // +0x24

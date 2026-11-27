@@ -2,17 +2,30 @@
 #include "CCParty.h"
 #include "CClientExoApp.h"
 
-#include "ECBase/ECString.h"
 #include "Console/Console.h"
-#include "Console/IConsole.h"
-#include "Multithreading/Mutex.h"
-#include "ECBase/ECDynArray.h"
-#include "WStringMap.h"
-#include "Map.h"
+#include "Multithreading/ScopedLock.h"
 #include "WideStringStream.h"
-#include "Console/ConsoleFunc.h"
 #include <vector>
 #include <string>
+
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+
+static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString& text, unsigned int i)
+{
+    unsigned int n = text.size();
+    _ReadWriteBarrier();
+    if (i > n)
+        return 0;
+    return text.c_str()[i];
+}
+
+static __forceinline const wchar_t* ConsoleText(const ECBase::ECString& text)
+{
+    const wchar_t* value = text.c_str();
+    _ReadWriteBarrier();
+    return value;
+}
 
 static __forceinline const wchar_t& CharAtSafe(const ECBase::ECString& s, unsigned int pos)
 {
@@ -23,19 +36,10 @@ static __forceinline const wchar_t& CharAtSafe(const ECBase::ECString& s, unsign
 
 extern int DAT_00B190A4;
 
-namespace Console {
-extern float s_lineFadeSeconds;
-}
-
-
 static __forceinline void CallPrintAt(Console::Console* self, const ECBase::ECString& text, int row, int fromBottom, float seconds)
 {
     self->PrintAt(const_cast<ECBase::ECString*>(&text), row, fromBottom, seconds);
 }
-
-#define throw(...)
-
-#undef throw
 
 namespace ECResMan {
 void __cdecl ReloadChangedResources(bool flag);
@@ -137,6 +141,28 @@ void Console::Console::PrintQueuedLines()
     unk140 = 0;
 }
 
+// FUNCTION: 0x008413A0
+void Console::Console::PrintCompletions()
+{
+    unsigned int i = 0;
+    unsigned int n = 5;
+    if (unkDC.InlineSize() < n) {
+        n = unkDC.InlineSize();
+        unkF0 = 0;
+        if (n <= i)
+            return;
+    }
+    do {
+        unsigned int count = unkDC.InlineSize();
+        unsigned int index = static_cast<unsigned int>(unkF0) % count;
+        unkF0 = index;
+        PrintAt(const_cast<ECBase::ECString*>(&(*unkDC.GetOrDefault(index))->vf0C()),
+                i + 2, 0, s_lineDuration);
+        ++unkF0;
+        ++i;
+    } while (i < n);
+}
+
 // From src/App/0x00841480_Console_Console_ExtendToCommonPrefix.cpp
 // FUNCTION: 0x00841480
 void Console::Console::ExtendToCommonPrefix()
@@ -173,6 +199,140 @@ void Console::Console::ExtendToCommonPrefix()
     } while (more);
 }
 
+// FUNCTION: 0x00842460
+const ECBase::ECString& Console::Console::RunCommandWithoutArguments(const ECBase::ECString& line, bool quiet)
+{
+    if (line.empty()) {
+        s_result.Assign(L"");
+    } else {
+        ECBase::ECString work(ExpandNestedCommands(line));
+        unsigned int cursor = work.find_first_not_of(L" \t\n", 0);
+        unsigned int pos = cursor;
+        cursor += work.find_first_of(L" \t\n", cursor) - pos;
+        unsigned int len = cursor - pos;
+        ECBase::ECString name(work.CheckedSubstring(pos, len));
+        ConsoleFunc* command = nameMap.GetOrDefault(name.ToLowerAscii());
+        if (command == 0) {
+            s_result.Assign(L"");
+        } else {
+            s_result = *static_cast<const ECBase::ECString*>(command->ExecuteNoArguments());
+            if (!quiet) {
+                PrintAt(&s_result, 1, 0, s_lineDuration);
+            }
+        }
+    }
+    return s_result;
+}
+
+// PrintAt inlines the engine array destructor and calls the vector destructor.
+template<> std::vector<ECBase::ECString>::~vector();
+template<> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray() {}
+
+template<> void*& std::map<int, void*>::operator[](const int&);
+
+static __forceinline unsigned int ConsoleLineCount(const ECBase::ECDynArray<ECBase::ECString>& lines)
+{
+    const ECBase::ECString* first = lines.RawFirst();
+    if (first == 0)
+        return 0;
+    return static_cast<unsigned int>(lines.RawLast() - first);
+}
+
+// FUNCTION: 0x008431A0
+int Console::Console::PrintAt(ECBase::ECString* text, int row, int fromBottom, float seconds)
+{
+    if (text->empty())
+        return 0;
+
+    ECBase::ECDynArray<ECBase::ECString> lines(0);
+    unsigned int start = 0;
+    unsigned int i = 0;
+    for (;;) {
+        if (ConsoleCharAt(*text, i) == L'\n' || ConsoleCharAt(*text, i) == 0) {
+            static ECBase::ECString s_line;
+            s_line = text->CheckedSubstring(start, i - start + 1);
+            lines.push_back(s_line);
+            start = i + 1;
+        }
+        if (ConsoleCharAt(*text, i) == 0)
+            break;
+        ++i;
+    }
+
+    Map<int, void*>* rows;
+    if (fromBottom == 0) {
+        rows = &treeA;
+    } else {
+        rows = &treeB;
+        row = row - 1 + ConsoleLineCount(lines);
+    }
+
+    unsigned int k = 0;
+    for (;;) {
+        if (k >= ConsoleLineCount(lines)) {
+            break;
+        }
+        ConsoleString* line = static_cast<ConsoleString*>(rows->entries[row]);
+        if (line != 0) {
+            line->SetText(ConsoleText(lines[k]));
+            line->vf14(seconds);
+        } else {
+            line = new ConsoleString(ConsoleText(lines[k]), seconds);
+            rows->entries[row] = line;
+        }
+        if (fromBottom == 0) {
+            ++row;
+        } else {
+            --row;
+        }
+        ++k;
+    }
+    return ConsoleLineCount(lines);
+}
+
+// Update calls both empty() instantiations out of line.
+template<> bool std::vector<ECBase::ECString>::empty() const;
+template<> bool std::vector<Console::ConsoleString*>::empty() const;
+
+// FUNCTION: 0x00843930
+void Console::Console::Update()
+{
+    Multithreading::ScopedLock lock(&unk118, false);
+    lock.Lock(-1);
+    if (unk138 == 0) {
+        if (unkAC.empty() && treeA.entries.size() == 0 && treeB.entries.size() == 0) {
+            if (unk58.empty() && unkEC == 0)
+                return;
+        }
+        PrintQueuedLines();
+        EchoInput();
+        DrawStrings();
+        ExpireStrings();
+    }
+}
+
+// FUNCTION: 0x00843A00
+void Console::Console::FindMatchingFunctions(ECBase::ECString* prefix)
+{
+    unsigned int n = prefix->size();
+    unkDC.Clear(false);
+    ConsoleFunc* func = 0;
+    WStringMap<ConsoleFunc*>::Iterator iter;
+    nameMap.Begin(iter);
+    if (iter.valid) {
+        do {
+            func = nameMap.Value(iter);
+            if (func != 0) {
+                ECBase::ECString& name = const_cast<ECBase::ECString&>(func->vf0C());
+                if (name.PrefixEqualsNoCase(prefix, n) == true) {
+                    unkDC.push_back(func);
+                }
+            }
+            nameMap.Next(iter);
+        } while (iter.valid);
+    }
+}
+
 // FUNCTION: 0x00843AF0
 void* Console::Console::GetMatchingNames(void* prefix)
 {
@@ -187,6 +347,33 @@ void* Console::Console::GetMatchingNames(void* prefix)
         unkCC.push_back(value);
     }
     return &unkCC;
+}
+
+// FUNCTION: 0x00843B80
+void Console::Console::AutoComplete()
+{
+    if (!unkED) {
+        unkF0 = 0;
+        ECBase::ECString word(unkF8);
+        unsigned int length = word.length();
+        unsigned int pos = word.find_last_of(L" \t\n[]", length) + 1;
+        if (pos == length)
+            return;
+
+        word = word.CheckedSubstring(pos, length - pos);
+        FindMatchingFunctions(&word);
+        if (unkDC.InlineSize() == 1) {
+            unkF8 = unkF8.CheckedSubstring(0, pos);
+            unkF8 = (unkF8 + (*static_cast<ConsoleFunc**>(unkDC.At(0)))->vf0C()) + ECBase::ECString(L" ");
+        } else if (unkDC.InlineSize() > 1) {
+            ExtendToCommonPrefix();
+        }
+    }
+    unkED = 1;
+    if (unkDC.InlineSize() == 1)
+        RunCommandWithoutArguments(unkF8, false);
+    if (unkDC.InlineSize() > 1)
+        PrintCompletions();
 }
 
 // FUNCTION: 0x00843DF0
@@ -233,6 +420,32 @@ Console::Console::Console()
 void Console::Console::vfunction14(int value)
 {
     this->unk13C = value;
+}
+
+// FUNCTION: 0x008442B0
+void Console::Console::HandleCharacter(unsigned short ch)
+{
+    unsigned int n = unkF8.size();
+    switch (ch) {
+    case 8:
+        if (n > 0)
+            unkF8 = unkF8.CheckedSubstring(0, n - 1);
+        break;
+    case 10:
+    case 13:
+        ExecuteCommand(unkF8, false);
+        SetOpen(0);
+        break;
+    case 9:
+        AutoComplete();
+        return;
+    default: {
+        wchar_t text[2] = { ch, 0 };
+        unkF8 = unkF8 + ECBase::ECString(text);
+        break;
+    }
+    }
+    unkED = 0;
 }
 
 // From src/App/0x008445D0_Console_Console_Get.cpp

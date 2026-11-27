@@ -1,5 +1,6 @@
 #include "SoundEventInstance.h"
 #include "EclipsePrivate/CContent.h"
+#include "EclipsePrivate/CContentRenderer.h"
 #include "Quaternion.h"
 #include "ECBase/ECString.h"
 #include "SoundManager.h"
@@ -8,13 +9,7 @@
 
 extern wchar_t DAT_00aebf7c[];
 
-struct EventProperties {
-    char pad0[0x14];
-    int field14;
-    char pad1[0x08];
-    float field20;
-};
-
+// VC8 uses this same-unit definition to keep the duck pointer in ECX across Update.
 __declspec(noinline) bool SoundDuck::Update(float dt)
 {
     switch (state) {
@@ -55,9 +50,9 @@ __declspec(noinline) bool SoundDuck::Update(float dt)
 }
 
 // FUNCTION: 0x005B6180
-bool __cdecl LessByDistance(void* a, void* b)
+bool __cdecl SoundEventInstance::LessByDistance(SoundEventInstance* a, SoundEventInstance* b)
 {
-    if (((SoundEventInstance*)a)->listenerDistance < ((SoundEventInstance*)b)->listenerDistance)
+    if (a->listenerDistance < b->listenerDistance)
         return true;
     return false;
 }
@@ -67,14 +62,11 @@ bool SoundEventInstance::ApplyEventProperties()
 {
     EclipsePrivate::CContent* c = content;
     if (c != 0) {
-        EventProperties* p = (EventProperties *)(cachedProperties);
+        EventProperties* p = cachedProperties;
         if (p != 0) {
-            is3D = p->field14;
-            maxDistance = p->field20;
-            // The header leaves this slot's signature unspecified.
-            typedef bool (__thiscall *SetPropertiesFn)(EclipsePrivate::CContent*, void*);
-            return reinterpret_cast<SetPropertiesFn>(
-                (*reinterpret_cast<void***>(c))[37])(c, p);
+            is3D = p->is3D;
+            maxDistance = p->maxDistance;
+            return c->SetEventProperties(reinterpret_cast<const PropArgs*>(p));
         }
     }
     return false;
@@ -136,7 +128,7 @@ bool SoundEventInstance::ApplyVolumeAndPitch()
 {
     if (content == 0)
         return false;
-    content->ApplyVolumeAndPitch();
+    return content->ApplyVolumeAndPitch();
 }
 
 // FUNCTION: 0x005B6650
@@ -194,6 +186,14 @@ bool SoundEventInstance::GetProperty(ECBase::ECString* name, void* out)
     return false;
 }
 
+// FUNCTION: 0x005B6720
+bool SoundEventInstance::GetParameterInfoByIndex(int index, void* info)
+{
+    if (content)
+        return content->GetParameterInfoByIndex(index, static_cast<EclipsePrivate::ParamInfo*>(info));
+    return false;
+}
+
 // From src/Audio/0x005B6740_SoundEventInstance_SetParameterByIndex.cpp
 // FUNCTION: 0x005B6740
 unsigned char SoundEventInstance::SetParameterByIndex(int index, const void* info)
@@ -217,7 +217,7 @@ bool SoundEventInstance::GetGroupName(void* out)
 void SoundEventInstance::Set3DVelocity(const Math::Vector4f* velocity)
 {
     if (content)
-        content->Set3DVelocity((const float *)(velocity));
+        content->Set3DVelocity(&velocity->x);
 }
 
 // From src/Audio/0x005B67A0_SoundEventInstance_GetPosition.cpp
@@ -235,7 +235,14 @@ Vector3 SoundEventInstance::GetPosition()
 void SoundEventInstance::Set3DPosition(const Math::Vector4f* position)
 {
     if (content)
-        content->Set3DPosition((const float *)(position));
+        content->Set3DPosition(&position->x);
+}
+
+// FUNCTION: 0x005B67F0
+void SoundEventInstance::Set3DOrientation(const Math::Vector4f* forward)
+{
+    if (content)
+        content->Set3DOrientation(&forward->x);
 }
 
 // From src/Audio/0x005B6810_SoundEventInstance_SetOrientationFromQuat.cpp
@@ -323,6 +330,31 @@ void* SoundEventInstance::GetEvent()
     return 0;
 }
 
+// FUNCTION: 0x005B6A60
+bool SoundEventInstance::GetEventProperties(void* out, bool fromEvent)
+{
+    if (content != 0) {
+        if (!fromEvent && cachedProperties != 0) {
+            *static_cast<EventProperties*>(out) = *cachedProperties;
+            return true;
+        }
+        return content->GetEventProperties(static_cast<int*>(out), !fromEvent);
+    }
+    return false;
+}
+
+// FUNCTION: 0x005B6AB0
+bool SoundEventInstance::SetEventProperties(void* block)
+{
+    if (block) {
+        if (cachedProperties == 0)
+            cachedProperties = new EventProperties;
+        *cachedProperties = *static_cast<const EventProperties*>(block);
+        return ApplyEventProperties();
+    }
+    return false;
+}
+
 // FUNCTION: 0x005B6AF0
 bool SoundEventInstance::ApplyMaxDistanceScale()
 {
@@ -372,6 +404,16 @@ LAB_005b6f33:
     SetOcclusion(occlusionDirectApplied, reverb);
 }
 
+// FUNCTION: 0x005B90A0
+void SoundEventInstance::CreateContent()
+{
+    if (SoundManager::Get()->renderer != 0) {
+        content = static_cast<EclipsePrivate::CContent*>(SoundManager::Get()->renderer->CreateContent());
+        return;
+    }
+    content = 0;
+}
+
 // FUNCTION: 0x005B90E0
 unsigned char SoundEventInstance::UpdateDucks(float dt)
 {
@@ -410,6 +452,33 @@ void SoundEventInstance::OnStop()
     for (unsigned j = 0; j < m; ++j)
         SoundManager::Get()->SetCategoryPaused(*pauseCategories.GetOrDefault(j), false);
     pauseCategories.Clear(false);
+}
+
+// FUNCTION: 0x005BA240
+SoundEventInstance::SoundEventInstance()
+    : timeSinceStart(-1.0f), timeAudible(-1.0f), projectName(), reverbPreset(), content(0),
+      ducks(0), pauseCategories(0), musicTrack()
+{
+    maxDistance = listenerDistance = -1.0f;
+    ownedByManager = 0;
+    holdsProject = 0;
+    occlusionDirectWanted = 0.0f;
+    occludable = 1;
+    occlusionReverbWanted = 0.0f;
+    useMaxPlaybacksFix = 0;
+    occlusionDirectApplied = 0.0f;
+    notWanted = 1;
+    occlusionReverbApplied = 0.0f;
+    maxPlaybacks = 0;
+    is3D = 0;
+    distanceScale = 1.0f;
+    unk1C = 0;
+    timeParamIndex = -1;
+    unk00 = 0;
+    unk04 = 0;
+    cachedProperties = 0;
+    occlusionSnap = 1;
+    CreateContent();
 }
 
 // From src/Audio/0x005BAF30_SoundEventInstance_PinProject.cpp

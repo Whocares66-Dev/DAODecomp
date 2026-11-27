@@ -1,81 +1,78 @@
 #include "GUI/GUIJournal.h"
-#include "ECBase/ECString.h"
-#include "SmartData/IAttribute.h"
-#include "Messages/MessageObserver.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/Observer.h"
-#include "Messages/Observable.h"
-#include "GUI/GUIScene.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
+#include "CClientExoApp.h"
+#include "Journal.h"
+#include "SmartData/TokenManager.h"
 
-#undef GetClassInfo
+extern ECBase::ECString g_emptyString;
 
-#undef RegisterClass
-
-#define HasMember(args) HasMember(args); static const int hasMemberPureSpecifier
-
-#define GetMemberId(args) GetMemberId(args); static const unsigned int memberIdPureSpecifier
-
-#undef GetMemberId
-
-#undef HasMember
-
-namespace GUI {
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
+static __forceinline void RegisterJournalToken(GUI::GUIJournal* journal, const ECBase::ECString& name)
+{
+    SmartData::TokenManager* manager = SmartData::TokenManager::Get();
+    unsigned int hash = Crc32Wide(name.c_str(), name.size());
+    manager->SetObject(hash, journal);
+    manager->tokens.SetMemberName(const_cast<ECBase::ECString*>(&name), hash);
 }
 
-
-namespace GUI {
-class PRCSubBase {
-public:
-    virtual void V0();
-    virtual void V1();
-    virtual void V2();
-    virtual void V3();
-    virtual void V4();
-    virtual void V5();
-    virtual void V6();
-    virtual void V7();
-    virtual void V8();
-    virtual void V9();
-    virtual void V10();
-    virtual void V11();
-    virtual void V12();
-    virtual void V13();
-    virtual void V14();
-    virtual void V15();
-    virtual void V16();
-    virtual void V17();
-    virtual void V18();
-    virtual void V19();
-    virtual void V20();
-};
+static __forceinline void RegisterJournalAttribute(
+    SmartData::IAttribute* attributes, SmartData::IAttribute* member, const ECBase::ECString& name)
+{
+    unsigned int hash = Crc32Wide(name.c_str(), name.size());
+    attributes->AddMember(hash, member);
+    attributes->SetMemberName(const_cast<ECBase::ECString*>(&name), hash);
 }
 
-
-namespace GUI {
-class PRCSub : public PRCSubBase {
-public:
-    virtual void SetContent(const void* p);
-};
+// FUNCTION: 0x00707CB0
+void GUI::GUIJournal::Close()
+{
+    GUIScene::Close();
+    a120.Set(L"");
+    a0c0.Set(L"");
+    a258.Set(L"");
 }
 
+// FUNCTION: 0x00707E30
+void GUI::GUIJournal::GoToCodex(const ECBase::ECString& codex)
+{
+    a0c0.Set(g_emptyString);
+    b110.Set(false);
+    a120.Set(codex);
+    b248.Set(false);
+    a258.Set(g_emptyString);
+}
 
-// From src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp
+// FUNCTION: 0x00707EA0
+void GUI::GUIJournal::GoToJournalPRCTab(const ECBase::ECString& contentId)
+{
+    a0c0.Set(g_emptyString);
+    a120.Set(g_emptyString);
+    b110.Set(false);
+    b248.Set(true);
+    a258.Set(contentId);
+}
+
 // FUNCTION: 0x00707F10
 GUI::GUIJournal::~GUIJournal()
 {
 }
+
+// FUNCTION: 0x00708080
+Messages::ClassInfo* GUI::GUIJournal::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// The inherited return type is int. This override leaves EAX unspecified when already registered.
+#pragma warning(push)
+#pragma warning(disable: 4715 4716)
+// FUNCTION: 0x007080B0
+int GUI::GUIJournal::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+            return SmartData::SmartObject::RegisterClass();
+    }
+}
+#pragma warning(pop)
 
 // FUNCTION: 0x007080F0
 GUI::GUIJournal::GUIJournal(const GUIJournal& other)
@@ -85,9 +82,51 @@ GUI::GUIJournal::GUIJournal(const GUIJournal& other)
 {
 }
 
-// From src/GUI/0x00708360_GUI_GUIJournal_Clone.cpp
+// FUNCTION: 0x00708280
+void GUI::GUIJournal::OnShow()
+{
+    Journal* journal = g_clientExoApp->GetJournal();
+    if (journal != 0) {
+        const ECBase::ECString* group = journal->GetPlotGroup(a0c0.GetValueAddress());
+        *a0e8.GetValueAddress() = *group;
+        int codexGroup = journal->GetCodexGroup(a120.GetValueAddress());
+        a148.GetValueAddress()->IntToWide(codexGroup);
+        group = journal->GetPlotGroup(a170.GetValueAddress());
+        *a198.GetValueAddress() = *group;
+        group = journal->GetPlotGroup(a1c0.GetValueAddress());
+        *a1e8.GetValueAddress() = *group;
+        codexGroup = journal->GetCodexGroup(a210.GetValueAddress());
+        *a238.GetValueAddress() = codexGroup;
+    }
+    GUIScene::OnShow();
+}
+
 // FUNCTION: 0x00708360
 SmartData::SmartObject* GUI::GUIJournal::Clone()
 {
-    return new GUI::GUIJournal(*this);
+    return new GUIJournal(*this);
+}
+
+// FUNCTION: 0x007083F0
+GUI::GUIJournal::GUIJournal()
+    : GUIScene(L"Journal", L"journal", 3, 10, 0),
+      a0c0(ECBase::ECString()), a0e8(ECBase::ECString()), b110(false),
+      a120(ECBase::ECString()), a148(ECBase::ECString()), a170(ECBase::ECString()),
+      a198(ECBase::ECString()), a1c0(ECBase::ECString()), a1e8(ECBase::ECString()),
+      a210(ECBase::ECString()), a238(0), b248(false), a258(ECBase::ECString())
+{
+    RegisterJournalToken(this, L"GUIJournal");
+    RegisterJournalAttribute(this, &a0c0, L"NotificationQuest");
+    RegisterJournalAttribute(this, &a0e8, L"NotificationQuestGroup");
+    RegisterJournalAttribute(this, &b110, L"NotificationQuestIsCompleted");
+    RegisterJournalAttribute(this, &a120, L"NotificationCodex");
+    RegisterJournalAttribute(this, &a148, L"NotificationCodexGroup");
+    RegisterJournalAttribute(this, &a170, L"LastSelectedQuest");
+    RegisterJournalAttribute(this, &a198, L"LastSelectedQuestGroup");
+    RegisterJournalAttribute(this, &a1c0, L"LastSelectedCompletedQuest");
+    RegisterJournalAttribute(this, &a1e8, L"LastSelectedCompletedQuestGroup");
+    RegisterJournalAttribute(this, &a210, L"LastSelectedCodex");
+    RegisterJournalAttribute(this, &a238, L"LastSelectedCodexGroup");
+    RegisterJournalAttribute(this, &b248, L"NotificationOpenPRCTab");
+    RegisterJournalAttribute(this, &a258, L"NotificationContentID");
 }

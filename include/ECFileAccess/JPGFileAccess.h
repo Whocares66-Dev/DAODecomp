@@ -11,6 +11,7 @@ public:
     JPGFileAccess(void* path, void* b, void* c, void* d);  // 0x004E3700
     static void __stdcall PatchExifTemplate(int arg);  // 0x004E29C0
     static void __stdcall SerializeScreenshotInfo(const ImageTextInfo* info, ECBase::ECString* out);  // 0x004E2B70
+    void ParseScreenshotInfo(ECBase::ECString* text);  // 0x004E3280
     bool ReadExif();  // 0x004E3670
     bool ReadExifBlock(unsigned int size);  // 0x004E3620
     bool ReadExifIfd(void* p, int offset);  // 0x004E3590

@@ -1,40 +1,35 @@
 #pragma once
-// Drafted by tools/gen_headers.py for GraphicsStructures::ObjectNodeWeapontrail: verify and fix; every line is from what matched files prove.
-// sizeof 0x1E0 (structs.csv / matched files), 0 virtual slots own, 4 overrides.
+// ObjectNodeWeapontrail is 0x1E0 bytes, with IRenderableNode at +0x180.
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "Quaternion.h"
 #include <stddef.h>
-class VisObj;
+namespace D3DDriver { class D3DVertexStream; }
 
 namespace GraphicsStructures {
 class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Graphics::IRenderableNode {
 public:
-    virtual ~ObjectNodeWeapontrail();  // override slot 0, 0x005B1880
-    virtual void* GetName();  // override slot 10, 0x005B0F00
-    virtual int GetKind();  // override slot 13, 0x005B0EF0
-    virtual void CollectResourceFootprint(void*);  // override slot 28, 0x005B0D50
-    // virtual ~ObjectNodeWeapontrail();  // override slot 0 of the table at +4, 0x005B0F10 (not declared: secondary table)
-    // virtual ~ObjectNodeWeapontrail();  // override slot 0 of the table at +8, 0x005B0F30 (not declared: secondary table)
-    // virtual ~ObjectNodeWeapontrail();  // override slot 0 of the table at +12, 0x005B0F50 (not declared: secondary table)
-    // virtual void GetMemoryFootprint(int*,int*);  // override slot 1 of the table at +12, 0x005B0CD0 (not declared: secondary table)
-    // virtual float* GetWorldMatrix();  // override slot 2 of the table at +384, 0x0055B430 (not declared: secondary table)
-    // virtual float* GetModelWorldMatrix();  // override slot 3 of the table at +384, 0x005B0EE0 (not declared: secondary table)
-    // virtual void Render(void* context);  // override slot 5 of the table at +384, 0x005B1840 (not declared: secondary table)
-    // virtual void* GetMaterialInstance();  // override slot 6 of the table at +384, 0x0055B440 (not declared: secondary table)
-    // virtual IBaseObject* GetOwnerObject();  // override slot 14 of the table at +384, 0x00541610 (not declared: secondary table)
-    // virtual void UpdateBonePalette();  // override slot 16 of the table at +384, 0x005B1820 (not declared: secondary table)
-    // virtual void RenderPasses(void*, void*, void*);  // override slot 17 of the table at +384, 0x005B0C70 (not declared: secondary table)
-    // virtual bool RemoveTextureParameter(unsigned int name);  // override slot 23 of the table at +384, 0x005B0CB0 (not declared: secondary table)
-    // virtual IRenderable* GetOwnerRenderable();  // override slot 33 of the table at +384, 0x0053D9A0 (not declared: secondary table)
-    // virtual ~ObjectNodeWeapontrail();  // override slot 34 of the table at +384, 0x005B0F40 (not declared: secondary table)
-    ObjectNodeWeapontrail(void* a, void* b);  // 0x005B1900
+    ObjectNodeWeapontrail(Object* owner, ObjectNodeBlueprint* blueprint);  // 0x005B1900
+    virtual ~ObjectNodeWeapontrail();  // 0x005B0E20
+    virtual void* GetName();  // 0x005B0F00
+    virtual int GetKind();  // 0x005B0EF0
+    virtual void CollectResourceFootprint(void* visitor);  // 0x005B0D50
+    virtual void GetMemoryFootprint(int* size, int* shared);  // 0x005B0CD0
+    virtual float* GetWorldMatrix();  // 0x0055B430
+    virtual float* GetModelWorldMatrix();  // 0x005B0EE0
+    virtual void Render(void* context);  // 0x005B1840
+    virtual void* GetMaterialInstance();  // 0x0055B440
+    virtual Graphics::IBaseObject* GetOwnerObject();  // 0x00541610
+    virtual void UpdateBonePalette();  // 0x005B1820
+    virtual void RenderPasses(void* context, void* pass, void* index);  // 0x005B0C70
+    virtual bool RemoveTextureParameter(unsigned int name);  // 0x005B0CB0
+    virtual Graphics::IRenderable* GetOwnerRenderable();  // 0x0053D9A0
     void UpdateTrail();  // 0x005B0F60
 
     float length;  // +0x1AC
     void* segments;  // +0x1B0
-    VisObj* field1b4;  // +0x1B4 structs.csv
-    VisObj* field1b8;  // +0x1B8 structs.csv
+    D3DDriver::D3DVertexStream* field1b4;  // +0x1B4
+    D3DDriver::D3DVertexStream* field1b8;  // +0x1B8
     int segmentCount;  // +0x1BC
     bool enabled;  // +0x1C0
     bool resetPending;  // +0x1C1

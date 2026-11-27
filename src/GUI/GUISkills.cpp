@@ -1,0 +1,61 @@
+#include "GUI/GUISkills.h"
+
+#include "CClientExoApp.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "SmartData/TokenManager.h"
+
+namespace GUI {
+
+Messages::ClassInfo GUISkills::s_classInfo;
+
+// FUNCTION: 0x0072FB10
+GUISkills::~GUISkills()
+{
+}
+
+// FUNCTION: 0x0072FB60
+Messages::ClassInfo* GUISkills::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x0072FBB0
+void GUISkills::OnShow()
+{
+    filename.Set("abilities");
+    DragonAgeGUISystem* system = static_cast<DragonAgeGUISystem*>(g_clientExoApp->GetGUISystem());
+    if (system != 0) {
+        system->attr248.Set(3);
+    }
+    GUIScene::OnShow();
+}
+
+// The executable leaves eax as is when registration is skipped.
+#pragma warning(push)
+#pragma warning(disable: 4715)
+// FUNCTION: 0x0072FC50
+int GUISkills::RegisterClass()
+{
+    StaticClassInfo();
+    if (s_classInfo.id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1) {
+            return SmartObject::RegisterClass();
+        }
+    }
+}
+#pragma warning(pop)
+
+// FUNCTION: 0x0072FC90
+SmartData::SmartObject* GUISkills::Clone()
+{
+    return new GUISkills(*this);
+}
+
+// FUNCTION: 0x0072FD10
+GUISkills::GUISkills()
+    : GUIScene(L"Skills", L"skills", 3, 10, 4)
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GUISkills", this);
+}
+
+}

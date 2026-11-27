@@ -1,3 +1,6 @@
+#include <xstring>
+// the narrow name copies of MakeBoxShapeDesc and MakeCapsuleShapeDesc are destroyed out of line
+template <> std::basic_string<char>::~basic_string();
 #include "Physics/PhysicsActor.h"
 #include "Physics/ISimulatableNode.h"
 #include "Physics/PhysicsObject.h"
@@ -11,6 +14,10 @@
 #include "Physics/ShapePrototype.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/JointPrototype.h"
+#include "Physics/BoxShapePrototype.h"
+#include "Physics/CapsuleShapePrototype.h"
+#include "Physics/Joint.h"
+#include "Physics/PhysicsCloth.h"
 #include <string.h>
 #include "Physics/PhysicsManager.h"
 #include <intrin.h>
@@ -118,7 +125,18 @@ namespace Physics
 void __cdecl DestroyShapeUserRecord(NxShape* shape);
 }
 
-// From src/Physics/PhysicsActor.cpp
+namespace Physics
+{
+void* __cdecl ToNxQuat(void* out, void* in);  // 0x00837A00
+extern unsigned int s_randomSeed;  // 0x00C398A0
+// 0x0081CE60: the callers pass this in ecx, which the body does not read
+float* __stdcall GetRandomPointInShape(float* out, NxShape* shape);
+typedef float*(__thiscall* ShapeSampler)(PhysicsActor*, float*, NxShape*);
+// 0x0081CC30: the shape slot in ecx, the result string on the stack
+ECBase::ECString& GetShapeName(ECBase::ECString* out);
+typedef ECBase::ECString&(__thiscall* ShapeNameGetter)(NxShape**, ECBase::ECString*);
+}
+
 // FUNCTION: 0x0081CD70
 void Physics::PhysicsActor::ReleaseOwner()
 {
@@ -128,7 +146,6 @@ void Physics::PhysicsActor::ReleaseOwner()
     }
 }
 
-// From src/Physics/0x0081CD90_Physics_PhysicsActor_RemoveFromScene.cpp
 // FUNCTION: 0x0081CD90
 void Physics::PhysicsActor::RemoveFromScene()
 {
@@ -138,7 +155,6 @@ void Physics::PhysicsActor::RemoveFromScene()
     }
 }
 
-// From src/Physics/0x0081CDB0_Physics_PhysicsActor_GetOwnerSimulatable.cpp
 // FUNCTION: 0x0081CDB0
 int Physics::PhysicsActor::GetOwnerSimulatable()
 {
@@ -148,14 +164,12 @@ int Physics::PhysicsActor::GetOwnerSimulatable()
     return 0;
 }
 
-// From src/Physics/0x0081CE50_Physics_PhysicsActor_IsDynamic.cpp
 // FUNCTION: 0x0081CE50
 bool Physics::PhysicsActor::IsDynamic()
 {
     return unk40 == 0;
 }
 
-// From src/Physics/0x0081DD10_Physics_PhysicsActor_GetGlobalPose.cpp
 // FUNCTION: 0x0081DD10
 void* Physics::PhysicsActor::GetGlobalPose(void* out)
 {
@@ -164,7 +178,6 @@ void* Physics::PhysicsActor::GetGlobalPose(void* out)
     return out;
 }
 
-// From src/Physics/0x0081DD70_Physics_PhysicsActor_AddForceAtPos.cpp
 // FUNCTION: 0x0081DD70
 void Physics::PhysicsActor::AddForceAtPos(const float* force, const float* pos, int mode)
 {
@@ -182,7 +195,6 @@ void Physics::PhysicsActor::AddForceAtPos(const float* force, const float* pos, 
     owner->mutex.Unlock();
 }
 
-// From src/Physics/0x0081DE30_Physics_PhysicsActor_AddForceAtLocalPos.cpp
 // FUNCTION: 0x0081DE30
 void Physics::PhysicsActor::AddForceAtLocalPos(const float* force, const float* pos, int mode)
 {
@@ -200,7 +212,6 @@ void Physics::PhysicsActor::AddForceAtLocalPos(const float* force, const float* 
     owner->mutex.Unlock();
 }
 
-// From src/Physics/0x0081DEF0_Physics_PhysicsActor_AddLocalForceAtPos.cpp
 // FUNCTION: 0x0081DEF0
 void Physics::PhysicsActor::AddLocalForceAtPos(const float* force, const float* pos, int mode)
 {
@@ -218,7 +229,6 @@ void Physics::PhysicsActor::AddLocalForceAtPos(const float* force, const float* 
     owner->mutex.Unlock();
 }
 
-// From src/Physics/0x0081DFB0_Physics_PhysicsActor_AddLocalForceAtLocalPos.cpp
 // FUNCTION: 0x0081DFB0
 void Physics::PhysicsActor::AddLocalForceAtLocalPos(const float* force, const float* pos, int mode)
 {
@@ -236,7 +246,71 @@ void Physics::PhysicsActor::AddLocalForceAtLocalPos(const float* force, const fl
     owner->mutex.Unlock();
 }
 
-// From src/Physics/0x0081E3F0_Physics_PhysicsActor_GetMemoryFootprint.cpp
+// FUNCTION: 0x0081E120
+void Physics::PhysicsActor::AddLocalForce(const float* force, int mode)
+{
+    // the scene that owns this actor's NxScene (its user data)
+    PhysicsScene* owner = (PhysicsScene*)scene->nxScene->userData;
+    owner->mutex.Lock(-1);
+    PhysicsManager* mgr = PhysicsManager::Get();
+    mgr->Lock(1);
+    NxVec3 f = ToNxVec3(force);
+    NxForceMode m = ToNxEnum(&mode);
+    nxActors[0]->addLocalForce(f, m, true);
+    mgr = PhysicsManager::Get();
+    mgr->Unlock();
+    owner->mutex.Unlock();
+}
+
+// FUNCTION: 0x0081E1D0
+void Physics::PhysicsActor::AddTorque(const float* torque, int mode)
+{
+    PhysicsScene* owner = (PhysicsScene*)scene->nxScene->userData;
+    owner->mutex.Lock(-1);
+    PhysicsManager* mgr = PhysicsManager::Get();
+    mgr->Lock(1);
+    NxVec3 t = ToNxVec3(torque);
+    NxForceMode m = ToNxEnum(&mode);
+    nxActors[0]->addTorque(t, m, true);
+    mgr = PhysicsManager::Get();
+    mgr->Unlock();
+    owner->mutex.Unlock();
+}
+
+// FUNCTION: 0x0081E280
+void Physics::PhysicsActor::AddLocalTorque(const float* torque, int mode)
+{
+    PhysicsScene* owner = (PhysicsScene*)scene->nxScene->userData;
+    owner->mutex.Lock(-1);
+    PhysicsManager* mgr = PhysicsManager::Get();
+    mgr->Lock(1);
+    NxVec3 t = ToNxVec3(torque);
+    NxForceMode m = ToNxEnum(&mode);
+    nxActors[0]->addLocalTorque(t, m, true);
+    mgr = PhysicsManager::Get();
+    mgr->Unlock();
+    owner->mutex.Unlock();
+}
+
+// FUNCTION: 0x0081E330
+void Physics::PhysicsActor::SetKinematic(bool on)
+{
+    if (unk40 != 2) {
+        bool dynamic = IsDynamic();
+        if (on) {
+            if (dynamic)
+                scene->RemoveDynamicActor(this);
+            nxActors[0]->raiseBodyFlag(NX_BF_KINEMATIC);
+            unk40 = 1;
+            return;
+        }
+        if (!dynamic)
+            scene->AddDynamicActor(this);
+        nxActors[0]->clearBodyFlag(NX_BF_KINEMATIC);
+        unk40 = 0;
+    }
+}
+
 // FUNCTION: 0x0081E3F0
 void Physics::PhysicsActor::GetMemoryFootprint(int* size, int* extra)
 {
@@ -246,7 +320,194 @@ void Physics::PhysicsActor::GetMemoryFootprint(int* size, int* extra)
     *size = *size + name.size() * 2;
 }
 
-// From src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp
+// FUNCTION: 0x0081E420
+void Physics::PhysicsActor::SetGroupsMaskBits(unsigned int mask, bool on)
+{
+    for (unsigned int i = 0; i < nxActors.size(); ++i) {
+        NxU32 n = nxActors[i]->getNbShapes();
+        NxShape* const* list = nxActors[i]->getShapes();
+        for (NxU32 j = 0; j < n; ++j) {
+            NxGroupsMask m;
+            if (on)
+                m.bits0 = list[j]->getGroupsMask().bits0 | mask;
+            else
+                m.bits0 = list[j]->getGroupsMask().bits0 & ~mask;
+            m.bits1 = 0;
+            m.bits2 = 0;
+            m.bits3 = 0;
+            list[j]->setGroupsMask(m);
+        }
+    }
+}
+
+// FUNCTION: 0x0081E520
+bool Physics::PhysicsActor::HasGroupsMaskBits(unsigned int mask)
+{
+    for (unsigned int i = 0; i < nxActors.size(); ++i) {
+        NxU32 n = nxActors[i]->getNbShapes();
+        NxShape* const* list = nxActors[i]->getShapes();
+        for (NxU32 j = 0; j < n; ++j) {
+            if (list[j]->getGroupsMask().bits0 & mask)
+                return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x0081E5F0
+void Physics::PhysicsActor::SetGroupsMask(unsigned int mask)
+{
+    for (unsigned int i = 0; i < nxActors.size(); ++i) {
+        NxU32 n = nxActors[i]->getNbShapes();
+        NxShape* const* list = nxActors[i]->getShapes();
+        for (NxU32 j = 0; j < n; ++j) {
+            NxGroupsMask m;
+            m.bits0 = mask;
+            m.bits1 = 0;
+            m.bits2 = 0;
+            m.bits3 = 0;
+            list[j]->setGroupsMask(m);
+        }
+    }
+}
+
+// FUNCTION: 0x0081E6C0
+unsigned int Physics::PhysicsActor::GetGroupsMask()
+{
+    unsigned int mask = 0;
+    for (unsigned int i = 0; i < nxActors.size(); ++i) {
+        NxU32 n = nxActors[i]->getNbShapes();
+        NxShape* const* list = nxActors[i]->getShapes();
+        for (NxU32 j = 0; j < n; ++j)
+            mask |= list[j]->getGroupsMask().bits0;
+    }
+    return mask;
+}
+
+// FUNCTION: 0x0081E780
+void Physics::PhysicsActor::SetGlobalPosition(float* pos)
+{
+    NxVec3 v = ToNxVec3(pos);
+    for (unsigned i = 0; i < nxActors.size(); ++i)
+        scene->SetActorGlobalPosition(nxActors[i], v);
+}
+
+// FUNCTION: 0x0081E7F0
+void Physics::PhysicsActor::SetGlobalOrientation(Quaternion* q)
+{
+    for (unsigned i = 0; i < nxActors.size(); ++i) {
+        NxActor*& actor = nxActors[i];
+        NxQuat out;
+        const NxQuat* nq = (const NxQuat*)ToNxQuat(&out, q);
+        scene->SetActorGlobalOrientation(actor, *nq);
+    }
+}
+
+// FUNCTION: 0x0081E860
+void Physics::PhysicsActor::SetGlobalPose(const float* pose)
+{
+    NxMat34 buffer(false);
+    unsigned i = 0;
+    while (i < nxActors.size()) {
+        if (scene->simulationEnabled) {
+            NxActor** p = &nxActors[i];
+            NxMat34* m = ToNxMat34(&buffer, pose);
+            PhysicsScene* s = ((PhysicsScene* volatile&)scene);
+            _ReadWriteBarrier();
+            s->MoveActorGlobalPose(*p, *m);
+            ++i;
+        } else {
+            NxActor** p = &nxActors[i];
+            NxMat34* m = ToNxMat34(&buffer, pose);
+            PhysicsScene* s = ((PhysicsScene* volatile&)scene);
+            _ReadWriteBarrier();
+            s->SetActorGlobalPose(*p, *m);
+            ++i;
+        }
+    }
+}
+
+// FUNCTION: 0x0081E970
+float* Physics::PhysicsActor::GetRandomPointInside(float* out)
+{
+    unsigned int count = nxActors.size();
+    s_randomSeed = s_randomSeed * 0x343fd + 0x269ec3;
+    unsigned int r = ((s_randomSeed >> 16) & 0x7fff) % count;
+    NxActor* __restrict actor = nxActors[r];
+    unsigned int n = actor->getNbShapes();
+    unsigned int seed = s_randomSeed * 0x343fd + 0x269ec3;
+    s_randomSeed = seed;
+    unsigned int shapeIndex = ((seed >> 16) & 0x7fff) % n;
+    // 0x0081CE60 is called with ecx = this, which it does not read
+    reinterpret_cast<ShapeSampler>(&GetRandomPointInShape)(this, out, actor->getShapes()[shapeIndex]);
+    return out;
+}
+
+// FUNCTION: 0x0081EA30
+void Physics::PhysicsActor::SetRoomId(int roomId)
+{
+    for (unsigned int i = 0; i < nxActors.size(); ++i) {
+        SetActorRoomId(nxActors[i], roomId);
+    }
+}
+
+// FUNCTION: 0x0081EAA0
+void Physics::PhysicsActor::ReleaseNxActorAt(unsigned int index)
+{
+    NxActor* actor = nxActors[index];
+    if (actor != 0) {
+        if (actor->userData != 0) {
+            DestroyActorUserRecord(actor);
+            actor->userData = 0;
+        }
+        unsigned int count = actor->getNbShapes();
+        NxShape* const* shapes = actor->getShapes();
+        for (unsigned int i = 0; i < count; i++) {
+            DestroyShapeUserRecord(shapes[i]);
+        }
+        for (unsigned int j = 0; j < count; j++) {
+            const char* shapeName = shapes[j]->getName();
+            shapes[j]->setName(0);
+            ::operator delete((void*)shapeName);
+        }
+        const char* actorName = actor->getName();
+        actor->setName(0);
+        ::operator delete((void*)actorName);
+        PhysicsScene* s = scene;
+        if (s != 0) {
+            s->nxScene->releaseActor(*actor);
+        }
+        nxActors.RemoveAt(index);
+    }
+}
+
+// FUNCTION: 0x0081EBB0
+Physics::ShapeRef Physics::PhysicsActor::FindShapeByName(void* name)
+{
+    const ECBase::ECString& wanted = *(const ECBase::ECString*)name;
+    ECBase::ECString s;
+    if (wanted.size() > 0) {
+        for (NxShape** it = shapes.Begin(); it != shapes.End(); ++it) {
+            // 0x0081CC30 takes the shape slot in ecx
+            if (reinterpret_cast<ShapeNameGetter>(&GetShapeName)(it, &s) == wanted) {
+                ShapeRef found;
+                found.ptr = *it;
+                return found;
+            }
+        }
+    }
+    return ShapeRef();
+}
+
+// FUNCTION: 0x0081ED60
+void Physics::PhysicsActor::ReleaseNxActor(NxActor* actor)
+{
+    int index = nxActors.IndexOf(actor);
+    if (index >= 0) {
+        ReleaseNxActorAt(index);
+    }
+}
+
 // FUNCTION: 0x0081EFC0
 Physics::PhysicsActor::PhysicsActor(int a, int b)
     : object((PhysicsObject*)a)
@@ -268,21 +529,127 @@ Physics::PhysicsActor::PhysicsActor(int a, int b)
 {
 }
 
-// From src/Physics/0x0081F0D0_Physics_PhysicsActor_IsKinematic.cpp
 // FUNCTION: 0x0081F0D0
 bool Physics::PhysicsActor::IsKinematic()
 {
     return unk40 == 1;
 }
 
-// From src/Physics/0x0081F0E0_Physics_PhysicsActor_IsStatic.cpp
 // FUNCTION: 0x0081F0E0
 bool Physics::PhysicsActor::IsStatic()
 {
     return unk40 == 2;
 }
 
-// From src/Physics/0x0081F730_Physics_PhysicsActor_MakeSphereShapeDesc.cpp
+// FUNCTION: 0x0081F100
+Physics::PhysicsActor::~PhysicsActor()
+{
+    ReleaseOwner();
+    RemoveFromScene();
+    NxScene* nxScene = scene->nxScene;
+    if (nxScene && !nxActors.empty()) {
+        while (!nxActors.empty())
+            ReleaseNxActorAt(nxActors.size() - 1);
+        unsigned int count = convexMeshes.size();
+        for (unsigned int i = 0; i < count; ++i) {
+            NxPhysicsSDK& sdk = scene->nxScene->getPhysicsSDK();
+            sdk.releaseConvexMesh(*convexMeshes[i]);
+        }
+        convexMeshes.Clear(false);
+        count = triangleMeshes.size();
+        for (unsigned int j = 0; j < count; ++j) {
+            NxPhysicsSDK& sdk = scene->nxScene->getPhysicsSDK();
+            sdk.releaseTriangleMesh(*triangleMeshes[j]);
+        }
+        triangleMeshes.Clear(false);
+    }
+    if (unk40 == 0)
+        scene->RemoveDynamicActor(this);
+}
+
+// FUNCTION: 0x0081F320
+bool Physics::PhysicsActor::MakeBoxShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto)
+{
+    BoxShapePrototype* box = static_cast<BoxShapePrototype*>(proto);
+    if (!(box->unkE0 <= 0.0f) && !(box->unkE4 <= 0.0f) && !(box->unkE8 <= 0.0f)) {
+        NxBoxShapeDesc* p = new NxBoxShapeDesc;
+        if (((ShapeNameBuffer*)&proto->name8)->size > 0) {
+            p->name = (char*)operator new(((ShapeNameBuffer*)&proto->name8)->size + 1);
+            if (p->name) {
+                int storage[7];
+                ShapeNameBuffer* tmp = (ShapeNameBuffer*)storage;
+                ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0(tmp);
+                const char* src;
+                if (s->cap >= 16)
+                    src = s->u.ptr;
+                else
+                    src = (char*)s->u.buf;
+                char* dst = (char*)p->name;
+                char c;
+                do {
+                    c = *src++;
+                    *dst++ = c;
+                } while (c);
+                reinterpret_cast<std::string*>(tmp)->~basic_string();
+            }
+        }
+        p->shapeFlags |= unk20 ? 7u : 0u;
+        p->dimensions = ToNxVec3(&box->unkE0);
+        Math::Matrix4x4f pose;
+        p->localPose
+            = ToNxMat34((float*)((proto
+                                      ->*reinterpret_cast<Math::Matrix4x4f* (ShapePrototype::*)(Math::Matrix4x4f*)>(
+                                          &ShapePrototype::GetLocalPose))(&pose)));
+        out->push_back(p);
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0081F540
+bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto)
+{
+    CapsuleShapePrototype* capsule = static_cast<CapsuleShapePrototype*>(proto);
+    if (!(capsule->radius <= 0.0f)) {
+        if (!(capsule->height <= 0.0f)) {
+            NxCapsuleShapeDesc* desc = new NxCapsuleShapeDesc;
+            Math::Matrix4x4f pose;
+            int raw[12];
+            int len = ((ShapeNameBuffer*)&proto->name8)->size;
+            if (len > 0) {
+                desc->name = (char*)::operator new(len + 1);
+                if (desc->name) {
+                    ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0((ShapeNameBuffer*)raw);
+                    const char* src;
+                    if (s->cap >= 16)
+                        src = s->u.ptr;
+                    else
+                        src = (char*)s->u.buf;
+                    char* dst = (char*)desc->name;
+                    while (true) {
+                        char c = *src;
+                        *dst = c;
+                        ++src;
+                        ++dst;
+                        if (!c)
+                            break;
+                    }
+                    reinterpret_cast<std::string*>(raw)->~basic_string();
+                }
+            }
+            desc->radius = capsule->radius;
+            desc->height = capsule->height;
+            desc->localPose = *ToNxMat34(raw,
+                (float*)(proto->*reinterpret_cast<Math::Matrix4x4f* (ShapePrototype::*)(Math::Matrix4x4f*)>(
+                             &ShapePrototype::GetLocalPose))(&pose));
+            desc->shapeFlags |= unk20 ? 7 : 0;
+            out->push_back((NxShapeDesc* const&)desc);
+            return true;
+        }
+    }
+    return false;
+}
+
 // FUNCTION: 0x0081F730
 bool Physics::PhysicsActor::MakeSphereShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto)
 {
@@ -320,7 +687,6 @@ bool Physics::PhysicsActor::MakeSphereShapeDesc(std::vector<NxShapeDesc*>* out, 
     return true;
 }
 
-// From src/Physics/0x0081F910_Physics_PhysicsActor_MakeTriangleMeshShapeDesc.cpp
 // FUNCTION: 0x0081F910
 void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto)
 {
@@ -363,7 +729,6 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(std::vector<NxShapeDesc*>*
     mutex->Unlock();
 }
 
-// From src/Physics/0x0081FB50_Physics_PhysicsActor_MakeConvexShapeDesc.cpp
 // FUNCTION: 0x0081FB50
 void Physics::PhysicsActor::MakeConvexShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto)
 {
@@ -406,7 +771,6 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(std::vector<NxShapeDesc*>* out, 
     mutex->Unlock();
 }
 
-// From src/Physics/0x0081FD90_Physics_PhysicsActor_AddShapesOf.cpp
 // FUNCTION: 0x0081FD90
 void Physics::PhysicsActor::AddShapesOf(NxActor* actor)
 {
@@ -418,7 +782,6 @@ void Physics::PhysicsActor::AddShapesOf(NxActor* actor)
     }
 }
 
-// From src/Physics/0x0081FDF0_Physics_PhysicsActor_CreateJoints.cpp
 // FUNCTION: 0x0081FDF0
 void Physics::PhysicsActor::CreateJoints()
 {
@@ -438,7 +801,22 @@ void Physics::PhysicsActor::CreateJoints()
     owner->mutex.Unlock();
 }
 
-// From src/Physics/0x00820120_Physics_PhysicsActor_CreateTriggerShapes.cpp
+// FUNCTION: 0x00820010
+void Physics::PhysicsActor::GetJointsWithActor(PhysicsActor* actor, void* out)
+{
+    // the caller's list of joints (std::vector<Joint*>::push_back is out of line in this file, this one inline)
+    std::vector<IPhysicsJoint*>& found = *(std::vector<IPhysicsJoint*>*)out;
+    for (unsigned i = 0; i < joints.size(); ++i) {
+        void* a;
+        void* b;
+        joints[i]->GetActors(&a, &b);
+        if (a == actor || b == actor) {
+            Joint* joint = joints[i];
+            found.push_back(joint);
+        }
+    }
+}
+
 // FUNCTION: 0x00820120
 void Physics::PhysicsActor::CreateTriggerShapes(float margin)
 {
@@ -476,7 +854,6 @@ void Physics::PhysicsActor::CreateTriggerShapes(float margin)
         } while (i < count2);
 }
 
-// From src/Physics/0x008202E0_Physics_PhysicsActor_scalardeletingdestructor.cpp
 // FUNCTION: 0x008202E0
 Physics::PhysicsActor* Physics::PhysicsActor::DeletingDestructor(unsigned char flags)
 {
@@ -485,79 +862,4 @@ Physics::PhysicsActor* Physics::PhysicsActor::DeletingDestructor(unsigned char f
         operator delete(this);
     }
     return this;
-}
-
-// From src/Physics/0x0081E860_Physics_PhysicsActor_SetGlobalPose.cpp
-// FUNCTION: 0x0081E860
-void Physics::PhysicsActor::SetGlobalPose(const float* pose)
-{
-    NxMat34 buffer(false);
-    unsigned i = 0;
-    while (i < nxActors.size()) {
-        if (scene->simulationEnabled) {
-            NxActor** p = &nxActors[i];
-            NxMat34* m = ToNxMat34(&buffer, pose);
-            PhysicsScene* s = ((PhysicsScene* volatile&)scene);
-            _ReadWriteBarrier();
-            s->MoveActorGlobalPose(*p, *m);
-            ++i;
-        } else {
-            NxActor** p = &nxActors[i];
-            NxMat34* m = ToNxMat34(&buffer, pose);
-            PhysicsScene* s = ((PhysicsScene* volatile&)scene);
-            _ReadWriteBarrier();
-            s->SetActorGlobalPose(*p, *m);
-            ++i;
-        }
-    }
-}
-
-// From src/Physics/0x0081EA30_Physics_PhysicsActor_SetRoomId.cpp
-// FUNCTION: 0x0081EA30
-void Physics::PhysicsActor::SetRoomId(int roomId)
-{
-    for (unsigned int i = 0; i < nxActors.size(); ++i) {
-        SetActorRoomId(nxActors[i], roomId);
-    }
-}
-
-// From src/Physics/0x0081EAA0_Physics_PhysicsActor_ReleaseNxActorAt.cpp
-// FUNCTION: 0x0081EAA0
-void Physics::PhysicsActor::ReleaseNxActorAt(unsigned int index)
-{
-    NxActor* actor = nxActors[index];
-    if (actor != 0) {
-        if (actor->userData != 0) {
-            DestroyActorUserRecord(actor);
-            actor->userData = 0;
-        }
-        unsigned int count = actor->getNbShapes();
-        NxShape* const* shapes = actor->getShapes();
-        for (unsigned int i = 0; i < count; i++) {
-            DestroyShapeUserRecord(shapes[i]);
-        }
-        for (unsigned int j = 0; j < count; j++) {
-            const char* shapeName = shapes[j]->getName();
-            shapes[j]->setName(0);
-            ::operator delete((void*)shapeName);
-        }
-        const char* actorName = actor->getName();
-        actor->setName(0);
-        ::operator delete((void*)actorName);
-        PhysicsScene* s = scene;
-        if (s != 0) {
-            s->nxScene->releaseActor(*actor);
-        }
-        nxActors.RemoveAt(index);
-    }
-}
-
-// From src/Physics/0x0081ED60_Physics_PhysicsActor_ReleaseNxActor.cpp
-// FUNCTION: 0x0081ED60
-void Physics::PhysicsActor::ReleaseNxActor(NxActor* actor)
-{
-    int index = nxActors.IndexOf(actor);
-    if (index >= 0) {
-        ReleaseNxActorAt(index);
-    }
 }

@@ -37,6 +37,7 @@
 #include "ECBase/ECHashParams.h"
 #include "DirtyPresetMessage.h"
 #include "RefreshTacticsDataMessage.h"
+#include "ValidateActionMessage.h"
 
 #pragma intrinsic(_ReadBarrier)
 #define HasMember(id)                                                                                                  \
@@ -51,11 +52,6 @@
 template <> std::vector<PartyTacticEntry*>::size_type std::vector<PartyTacticEntry*>::size() const;
 
 class PartyTacticEntry;
-
-namespace std
-{
-template <> vector<PartyTacticEntry*>::size_type vector<PartyTacticEntry*>::size() const;
-}
 
 namespace ECBase
 {
@@ -94,11 +90,6 @@ template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
-struct RulesData {
-    int unk0;
-    GdaStore* gdaStore;
-};
-
 __forceinline void Add(Gff4::Template& t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
@@ -110,6 +101,29 @@ __forceinline PartyTacticEntry** ElementAt(void* list, unsigned int idx)
 }
 
 template <> void std::vector<ECBase::ECDynArray<PartyTacticEntry*> >::_Tidy() throw();
+
+extern int DAT_00c389dc;
+
+typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, DirtyPresetMessage, &PartyTactics::HandleMessage> DirtyPresetMessageHandler;
+template <> inline DirtyPresetMessageHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PartyTactics::*Callback)(void* message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PartyTactics::HandleMessage_DirtyPresetMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, RefreshTacticsDataMessage, &PartyTactics::HandleMessage> RefreshTacticsDataMessageHandler;
+template <> inline RefreshTacticsDataMessageHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PartyTactics::*Callback)(void* message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PartyTactics::HandleMessage_RefreshTacticsDataMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, ValidateActionMessage, &PartyTactics::HandleMessage> ValidateActionMessageHandler;
+template <> inline ValidateActionMessageHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PartyTactics::*Callback)(void* message);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PartyTactics::HandleMessage_ValidateActionMessage;
+}
 
 // From src/AI/0x007AC000_PartyTactics_TargetTypeToAbilityTargetBit.cpp
 // FUNCTION: 0x007AC000
@@ -144,12 +158,33 @@ void PartyTactics::RefreshAllItems(bool flag)
     }
 }
 
+// FUNCTION: 0x007AD0D0
+PartyTactics* PartyTactics::Of(unsigned int id)
+{
+    PartyTactics* result = 0;
+    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+    if (creature) result = creature->tactics.Get();
+    return result;
+}
+
 // From src/AI/0x007AD100_PartyTactics_HandleMessage_DirtyPresetMessage.cpp
 // FUNCTION: 0x007AD100
 bool PartyTactics::HandleMessage_DirtyPresetMessage(void* message)
 {
     *dirty.GetValueAddress() = true;
     dirty.NotifyObservers();
+    return true;
+}
+
+// FUNCTION: 0x007AD120
+bool PartyTactics::HandleMessage_SetBehaviourMessage(void* message)
+{
+    int* msg = (int*)message;
+    CCCreature* creature = g_clientExoApp->GetCreatureById(ownerId);
+    if (creature != 0) {
+        creature->stats.Get()->SetBase(0x12, (float)msg[1], 1);
+        creature->stats.Get()->RefreshCreatureAttributes();
+    }
     return true;
 }
 
@@ -160,6 +195,38 @@ bool PartyTactics::HandleMessage_RefreshTacticsDataMessage(void* message)
     int* msg = (int*)message;
     RefreshAllItems(msg[1] != 0);
     return true;
+}
+
+// FUNCTION: 0x007AD190
+void PartyTactics::RegisterHandler_DirtyPresetMessage()
+{
+    DirtyPresetMessageHandler* h = new DirtyPresetMessageHandler;
+    if ((DAT_00c389dc & 1) == 0) {
+        DAT_00c389dc |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        DirtyPresetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&DirtyPresetMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// FUNCTION: 0x007AD290
+void PartyTactics::RegisterHandler_RefreshTacticsDataMessage()
+{
+    RefreshTacticsDataMessageHandler* h = new RefreshTacticsDataMessageHandler;
+    if ((RefreshTacticsDataMessage::GetType::s_guard & 1) == 0) {
+        RefreshTacticsDataMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        RefreshTacticsDataMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&RefreshTacticsDataMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
 
 // From src/AI/0x007ADB40_PartyTactics_SetPresetId.cpp
@@ -199,6 +266,18 @@ void PartyTactics::SetPresetId(int presetId)
     presetType.NotifyObservers();
     presetIndex.NotifyObservers();
     tacticsList.NotifyObservers();
+}
+
+// From src/AI/0x007ADCF0_PartyTactics_EntryOf.cpp
+// FUNCTION: 0x007ADCF0
+void* PartyTactics::EntryOf(int id, int index)
+{
+    void* result = 0;
+    PartyTactics* self = Of(id);
+    if (self != 0) {
+        result = self->GetEntryAt(index);
+    }
+    return result;
 }
 
 // From src/AI/0x007AE780_PartyTactics_HandleMessage_SavePresetMessage.cpp
@@ -453,6 +532,22 @@ bool PartyTactics::HandleMessage_ValidateActionMessage(void* message)
     return true;
 }
 
+// FUNCTION: 0x007B0810
+void PartyTactics::RegisterHandler_ValidateActionMessage()
+{
+    ValidateActionMessageHandler* h = new ValidateActionMessageHandler;
+    if ((ValidateActionMessage::GetType::s_guard & 1) == 0) {
+        ValidateActionMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        ValidateActionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&ValidateActionMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
 // From src/AI/0x007B08D0_PartyTactics_PartyTactics.cpp
 // FUNCTION: 0x007B08D0
 PartyTactics::~PartyTactics()
@@ -492,130 +587,4 @@ SmartData::SmartObject* PartyTactics::Clone()
     return new PartyTactics(*this);
 }
 
-// From src/AI/0x007ADCF0_PartyTactics_EntryOf.cpp
-// FUNCTION: 0x007ADCF0
-void* PartyTactics::EntryOf(int id, int index)
-{
-    void* result = 0;
-    PartyTactics* self = Of(id);
-    if (self != 0) {
-        result = self->GetEntryAt(index);
-    }
-    return result;
-}
 
-// From src/AI/0x007AD190_PartyTactics_RegisterHandler_DirtyPresetMessage.cpp
-// Registration entry point for the receiver declared by the shared header.
-namespace Registration
-{
-class PartyTactics : public ::PartyTactics
-{
-public:
-    void RegisterHandler_DirtyPresetMessage();
-    static void* StaticClassInfo();
-    bool HandleMessage_DirtyPresetMessage(const DirtyPresetMessage& message);
-};
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<Registration::PartyTactics, DirtyPresetMessage,
-    &Registration::PartyTactics::HandleMessage_DirtyPresetMessage>
-    DirtyPresetHandler;
-
-template <> inline DirtyPresetHandler::MemberFunctionMessageHandler()
-{
-    union {
-        bool (Registration::PartyTactics::*method)(const DirtyPresetMessage&);
-        void* address;
-    } fn;
-    fn.method = &Registration::PartyTactics::HandleMessage_DirtyPresetMessage;
-    struct MemberPointer {
-        void* address;
-        int adjustment;
-    } value;
-    value.address = fn.address;
-    value.adjustment = 0;
-    *reinterpret_cast<MemberPointer*>(&handlerFn) = value;
-}
-
-extern int DAT_00c389dc;
-extern int DAT_00c1d264;
-
-// FUNCTION: 0x007AD190
-void Registration::PartyTactics::RegisterHandler_DirtyPresetMessage()
-{
-    DirtyPresetHandler* h = new DirtyPresetHandler();
-    if ((DAT_00c389dc & 1) == 0) {
-        DAT_00c389dc |= 1;
-        if ((DAT_00c1d264 & 1) == 0) {
-            DAT_00c1d264 |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DirtyPresetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry*)this)
-        ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&DirtyPresetMessage::s_classInfo, (unsigned int)h);
-}
-
-// From src/AI/0x007AD290_PartyTactics_RegisterHandler_RefreshTacticsDataMessage.cpp
-namespace Messages
-{
-class ExtraBase
-{
-public:
-    virtual void Extra();
-};
-class ExtraBase2
-{
-public:
-    int pad;
-};
-}
-
-// Registration belongs to the SmartObject portion of the receiver.
-class PartyTacticsRegistration : public SmartData::SmartObject
-{
-public:
-    void RegisterHandler_RefreshTacticsDataMessage();
-};
-
-typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, RefreshTacticsDataMessage,
-    &PartyTactics::HandleMessage>
-    RefreshTacticsHandler;
-
-// Address aliases retain the executable's message-specific overload name and
-// static class-info entry point, which the receiver-only header does not expose.
-extern bool FUN_007AD170(const RefreshTacticsDataMessage&);
-extern unsigned int* FUN_007AC3E0();
-
-// The receiver uses the two-word VC8 member pointer representation.
-
-template <> inline RefreshTacticsHandler::MemberFunctionMessageHandler()
-{
-    typedef bool (PartyTactics::*ReceiverMethod)(const RefreshTacticsDataMessage&);
-    union {
-        ReceiverMethod method;
-        struct {
-            bool (*function)(const RefreshTacticsDataMessage&);
-            int adjustment;
-        } words;
-    } pointer;
-    pointer.words.function = &FUN_007AD170;
-    pointer.words.adjustment = 0;
-    *reinterpret_cast<ReceiverMethod*>(&handlerFn) = pointer.method;
-}
-
-// FUNCTION: 0x007AD290
-void PartyTacticsRegistration::RegisterHandler_RefreshTacticsDataMessage()
-{
-    RefreshTacticsHandler* h = new RefreshTacticsHandler();
-    if ((RefreshTacticsDataMessage::GetType::s_guard & 1) == 0) {
-        RefreshTacticsDataMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        RefreshTacticsDataMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry*)this)
-        ->Register(FUN_007AC3E0(), (unsigned int*)&RefreshTacticsDataMessage::s_classInfo, (unsigned int)h);
-}

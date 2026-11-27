@@ -22,6 +22,7 @@
 #include <math.h>
 #include <algorithm>
 #include "MusicController.h"
+#include "SoundPlayParams.h"
 
 struct Vec3 {
     float x, y, z;
@@ -237,6 +238,36 @@ bool SoundManager::SetCategory(void* name, float* gain, float* volume, float* pi
     return false;
 }
 
+static __forceinline __m128 AddV(const __m128& a, const __m128& b) { return _mm_add_ps(a, b); }
+
+// FUNCTION: 0x005B6390
+bool SoundManager::SetListenerPosition(float* camera, float* player)
+{
+    float cx = camera[0];
+    Math::Vector4f pos;
+    pos.x = cx;
+    pos.y = camera[1];
+    pos.z = camera[2];
+    bool result = false;
+    if (player != 0) {
+        float b = listenerBalance;
+        __m128 pv = *(__m128*)player;
+        __m128 d = _mm_sub_ps(*(__m128*)camera, pv);
+        Math::Vector4f s;
+        Math::Vector4f dd;
+        _mm_store_ps(&dd.x, d);
+        s.x = dd.x * b;
+        s.y = dd.y * b;
+        s.z = dd.z * b;
+        _mm_store_ps(&pos.x, AddV(*(__m128*)player, *(__m128*)&s));
+    }
+    if (Vector3::NotEquals((const Vector3*)&pos, (const Vector3*)this)) {
+        _mm_store_ps((float*)listenerPosition, _mm_load_ps(&pos.x));
+        result = true;
+    }
+    return result;
+}
+
 // From src/Audio/0x005B6440_SoundManager_FlushListenerPosition.cpp
 // FUNCTION: 0x005B6440
 bool SoundManager::FlushListenerPosition()
@@ -314,16 +345,6 @@ bool SoundManager::GetStringByRowId(int tableId, int rowId, int columnId, ECBase
         return table->GetStringByRowId(rowId, columnId, out);
     }
     return false;
-}
-
-// FUNCTION: 0x005B8BB0
-void SoundManager::AppendTableCellPath(unsigned int table, unsigned int row, unsigned int column,
-                                       std::vector<ECBase::ECString>* paths)
-{
-    ECBase::ECString s;
-    if (GetStringByRowId(table, row, column, &s) == 1) {
-        paths->push_back(s);
-    }
 }
 
 // From src/Audio/0x005B6E80_SoundManager_SetMusicIntensity.cpp
@@ -533,6 +554,25 @@ unsigned char SoundManager::AddSoundSetEntries(const ECBase::ECString& project, 
     return 1;
 }
 
+// FUNCTION: 0x005B8BB0
+void SoundManager::AppendTableCellPath(unsigned int table, unsigned int row, unsigned int column,
+                                       std::vector<ECBase::ECString>* paths)
+{
+    ECBase::ECString s;
+    if (GetStringByRowId(table, row, column, &s) == 1) {
+        paths->push_back(s);
+    }
+}
+
+// FUNCTION: 0x005B9020
+SoundManager* SoundManager::Get()
+{
+    if (s_instance == 0) {
+        s_instance = new SoundManager();
+    }
+    return s_instance;
+}
+
 // From src/Audio/0x005BA100_SoundManager_StopByPath.cpp
 // FUNCTION: 0x005BA100
 void SoundManager::StopByPath(ECBase::ECString* path)
@@ -544,6 +584,29 @@ void SoundManager::StopByPath(ECBase::ECString* path)
         if (name == *path) {
             (*liveInstances.GetOrDefault(i))->Stop(false);
         }
+    }
+}
+
+// FUNCTION: 0x005BBF60
+void SoundManager::Shutdown()
+{
+    StopAllEmitters();
+    if (music) {
+        delete music;
+        music = 0;
+    }
+    if (projects) {
+        delete projects;
+        projects = 0;
+    }
+    if (renderer) {
+        delete renderer;
+        renderer = 0;
+    }
+    initialised = 0;
+    if (s_instance) {
+        delete s_instance;
+        s_instance = 0;
     }
 }
 
@@ -569,3 +632,65 @@ void SoundManager::UpdatePlaybackLimits()
         } while (it.valid);
     }
 }
+
+// FUNCTION: 0x005BC7F0
+bool SoundManager::PlayOneShot(ECBase::ECString* path, void* pos, bool loadProject, SoundPlayParams* params)
+{
+    bool result = false;
+    SoundEventInstance* inst = 0;
+    if (path->empty()) {
+        return false;
+    } else {
+        inst = new SoundEventInstance();
+        if (inst->Resolve(*path, loadProject, false, 0)) {
+            inst->PinProject(false);
+            if (pos != 0) {
+                inst->Set3DPosition((const Math::Vector4f*)pos);
+            }
+            bool cutscene = false;
+            if (params != 0) {
+                if (params->unk0 & 1) {
+                    inst->SetVolume(params->volume);
+                }
+                if (params->unk0 & 2) {
+                    inst->SetPitchOffset(params->pitch);
+                }
+                cutscene = (params->unk0 & 4) > 0;
+                if (params->unk0 & 8) {
+                    inst->occludable = params->occludable;
+                }
+                if (params->unk0 & 0x10) {
+                    inst->SetParameter(&params->text, params->paramValue, 0);
+                }
+            }
+            if (inst->Start(0, cutscene)) {
+                result = true;
+            }
+        }
+        if (!result && inst != 0) {
+            delete inst;
+        }
+    }
+    return result;
+}
+
+
+
+// FUNCTION: 0x005BCAB0
+bool SoundManager::PlayWeaponHitSound(int soundMatType, int surfaceMaterial, Math::Vector4f* position)
+{
+    ECBase::ECString material;
+    if (g_rules->GetString(0x9c, surfaceMaterial, 0xb49ca166, &material)) {
+        if (material.empty() || material == "INVALID") {
+            material = ECBase::ECString("Unknown");
+        }
+
+        unsigned column = material.Trim(L" \t").ToLowerAscii().Crc32();
+        ECBase::ECString path;
+        if (GetStringByRowId(0x9a, soundMatType, column, &path)) {
+            return PlayOneShot(&path, position, false, 0);
+        }
+    }
+    return false;
+}
+

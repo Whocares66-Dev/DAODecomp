@@ -97,7 +97,7 @@ public:
     int previousMode;  // +0x88 structs.csv
     GameModeRequest baseRequest;  // +0x8C
     std::vector<GameModeRequest> requestQueue;  // +0x9C
-    int field_0xAC;  // +0xAC
+    void* field_0xAC;  // +0xAC: one byte the constructor allocates and the destructor frees
     Math::SineFade roofFade;  // +0xB0
     float roofFadeValueCopy;  // +0xD0
     unsigned char roofFadeFlag;  // +0xD4 structs.csv

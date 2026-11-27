@@ -1,57 +1,67 @@
 #include "GUI/GUICredits.h"
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#include <string>
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
+#include "ECBase/ECString.h"
 #include "GUI/GUIScene.h"
 #include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
+#include "SmartData/TokenManager.h"
+#include "SoundManager.h"
+#include "MusicController.h"
+#include "CClientOptions.h"
+#include "Resources.h"
+#include <string>
+
+#pragma warning(disable: 4716)
+
+#undef GetClassInfo
+#undef RegisterClass
 
 extern template __declspec(noinline) std::wstring::~basic_string();
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::basic_string();
 
-namespace ECBase {
-class ECString;
+extern CClientOptions* g_ClientOptions;
+extern int g_resourceType;
+
+// FUNCTION: 0x0071F620
+void GUI::GUICredits::Close()
+{
+    MusicController* mc = SoundManager::Get()->music;
+    if (mc != 0) {
+        SoundManager::Get()->music->EndCreditsMusic();
+    }
+    GUIScene::Close();
+    attrString.Set(L"");
 }
 
-namespace SmartData {
-struct IAttribute;
-}
-
-namespace SmartData {
-template<class T> struct AttrSize { enum { words = 10 }; };
-}
-
-namespace SmartData {
-template<> struct AttrSize<unsigned int> { enum { words = 4 }; };
-}
-
-namespace SmartData {
-typedef Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> AttrBaseA;
-}
-
-namespace SmartData {
-class AttrBaseB {
-public:
-    virtual ~AttrBaseB();
-};
-}
-
-
-// From src/GUI/0x0071F6C0_GUI_GUICredits_GUICredits.cpp
 // FUNCTION: 0x0071F6C0
 GUI::GUICredits::~GUICredits()
 {
 }
 
-// From src/GUI/0x0071F8B0_GUI_GUICredits_CountNewlines.cpp
+// FUNCTION: 0x0071F790
+Messages::ClassInfo* GUI::GUICredits::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x0071F7C0
+int GUI::GUICredits::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+        }
+    }
+}
+
+// FUNCTION: 0x0071F800
+GUI::GUICredits::GUICredits(const GUICredits& other)
+    : GUIScene(other), attrString(other.attrString), data0e8(other.data0e8), credits(other.credits)
+{
+}
+
 // FUNCTION: 0x0071F8B0
-unsigned __stdcall GUI::GUICredits::CountNewlines(std::wstring* text)
+unsigned GUI::GUICredits::CountNewlines(std::wstring* text)
 {
     int* w = (int*)text;
     const wchar_t* s;
@@ -75,9 +85,49 @@ unsigned __stdcall GUI::GUICredits::CountNewlines(std::wstring* text)
     return r;
 }
 
-// From src/GUI/0x0071F8F0_GUI_GUICredits_Clone.cpp
 // FUNCTION: 0x0071F8F0
 SmartData::SmartObject* GUI::GUICredits::Clone()
 {
     return new GUICredits(*this);
+}
+
+// FUNCTION: 0x0071F980
+GUI::GUICredits::GUICredits()
+    : GUIScene(L"Credits", L"Credits", 6, 0, 0x20),
+      attrString(),
+      data0e8(0),
+      credits()
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GUICredits", this);
+    AddNamedMember(L"CreditsText", &attrString);
+    AddNamedMember(L"CreditsNewlines", &data0e8);
+}
+
+// FUNCTION: 0x0071FBC0
+void GUI::GUICredits::OnShow()
+{
+    ECBase::ECString text(L"");
+    if (g_ClientOptions != 0) {
+        text = *g_ClientOptions->attr118.GetValueAddress();
+    }
+    Resources res = Resources::Find(&credits, g_resourceType);
+    if (res.resource != 0) {
+        unsigned short* data;
+        ECBase::ECString line;
+        data = (unsigned short*)res.Data();
+        unsigned size = (unsigned)res.Size();
+        if (size > 2 && data != 0 && *data == 0xfeff) {
+            size -= 2;
+            size >>= 1;
+            data += 1;
+            line = ECBase::ECString((const wchar_t*)data, size);
+        }
+        unsigned n = CountNewlines((std::wstring*)&line);
+        *data0e8.GetValueAddress() = n;
+        *attrString.GetValueAddress() = line;
+    }
+    if (SoundManager::Get()->music != 0) {
+        SoundManager::Get()->music->StartCreditsMusic();
+    }
+    GUIScene::OnShow();
 }

@@ -27,7 +27,7 @@ public:
     virtual bool UnloadBlueprintsOf(void* blueprint);  // slot 5, 0x0084CC50
     virtual bool UnloadBlueprint(ECBase::ECString* name);  // slot 6, 0x0084D1A0
     virtual bool LoadAnimSetFromHandle(ECBase::ECString* name, Resources* resource);  // slot 7, 0x0084E070
-    virtual bool LoadAnimSet(int arg);  // slot 8, 0x0084E1E0
+    virtual bool LoadAnimSet(ECBase::ECString* name);  // slot 8, 0x0084E1E0
     virtual bool UnloadAnimSet(void* name);  // slot 9, 0x0084E6C0
     virtual float GetAnimDuration(ECBase::ECString* name);  // slot 10, 0x0084E3F0
     virtual void* CreatePlayer(void* blueprint);  // slot 11, 0x0084D3A0

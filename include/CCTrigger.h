@@ -7,6 +7,7 @@
 #include "CCObject.h"
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
 
 class CCArea;
 class CCTriggerTrap;
@@ -31,7 +32,7 @@ public:
     virtual int ContainsPoint(const float* point);                         // slot 96, 0x00799130
     // CCTrigger's own slots
     virtual int Load(void* gff, void* gffStruct, int mode);             // slot 112, 0x0079A1D0
-    virtual bool LoadTemplate(void* templateStruct, bool flag, int unused);  // slot 113, 0x00799C80
+    virtual int LoadTemplate(void* templateStruct, bool flag, int unused);   // slot 113, 0x00799C80
     virtual int GetDataClass();                                         // slot 114, 0x0079AF20
     virtual int GetTriggerKind();                                       // slot 115 (folded Stub::Return0..5): INFERRED name
     virtual CCTriggerTrap* AsTriggerTrap();                             // slot 116 (Stub::ReturnThis in the trap): INFERRED
@@ -59,7 +60,7 @@ public:
     unsigned char pad485[3];
     float highlightHeight;                // +0x488
     int pointCount;                       // +0x48C
-    Math::Vector4f* points;               // +0x490
+    Vector3f* points;                     // +0x490 (LoadFromStruct 0x0079A7E0: new[] with Vector3f's constructor 0x00451950)
     int outlineCount;                     // +0x494
     unsigned int* outlineIndices;         // +0x498
     int pad49C;                           // +0x49C

@@ -10,6 +10,7 @@ public:
     virtual ~RIMSource();  // slot 0, 0x004CCEE0 (scalar deleting)
     virtual bool RequestRead(Resource* resource, unsigned int a, unsigned int b, bool wait);  // slot 1, 0x004CC1B0
     virtual bool Add(void* name, unsigned int size);  // slot 4
+    virtual bool Decrypt(void* bytes, unsigned int size);  // slot 6, 0x00821560 (folded Stub::ReturnTrue_8)
     virtual void Close();  // slot 7, 0x004CCB00
     virtual int GetSortRank();  // slot 8
     virtual void vf24();  // new slot 9
@@ -31,13 +32,16 @@ public:
     bool StartLoad(bool noPendingUser, void* continuationTask, void* continuationStatus);  // 0x004CC5A0
     bool TryBeginRun(unsigned int* status);  // 0x004CC830
 
+    static float s_infinity;  // 0x00C2BF00, Pump 0x004CC7A0
+
     void* ptrE8;  // +0xE8
     void* ptrEC;  // +0xEC
-    void* wstrArr;  // +0xF0
+    ECBase::ECString* wstrArr;  // +0xF0: delete[] in ~RIMSource 0x004CC9A0 and Execute 0x004CE970; AttachBlock 0x004CE8E0 walks it as keys
     Multithreading::Task* objF4;  // +0xF4
-    char padF8[4];
+    void* continuationStatus;  // +0xF8: StartLoad 0x004CC5A0 stores its third argument; FinishLoad 0x004CCBE0 queues it
     int loadPhase;  // +0xFC
-    char pad100[8];
+    int blockOffset;  // +0x100: ReadBlock 0x004CE5B0 sets it (count*0x48+0x20 or the first resource's offset)
+    unsigned int packedSize;  // +0x104: ReadBlock 0x004CE5B0 (file size - blockOffset); Inflate 0x004CC370 source length
     unsigned int unpackedSize;  // +0x108
     unsigned short word10C;  // +0x10C zeroed by the constructor 0x004CE325 (16-bit store)
     bool flag10E;  // +0x10E set to 1 by the constructor 0x004CE32C

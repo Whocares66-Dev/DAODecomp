@@ -1,55 +1,74 @@
-#include "GuiExternal.h"
 #include <string.h>
+#include <windows.h>
+#include "GuiExternal.h"
+#include "AddInsManager.h"
+#include "CCCreature.h"
+#include "CCItem.h"
+#include "CClientExoApp.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
+#include "Endian.h"
+#include "GuiAbilityRecords.h"
+#include "GuiMovie.h"
 #include "GUI/ScaleformManager.h"
+#include "GUTF8Util.h"
+#include "LocString.h"
+#include "MessageRegistry.h"
+#include "Messages/Message.h"
+#include "OnlineFeatures.h"
+#include "SmartData/NullAttribute.h"
+#include "SmartData/TokenManager.h"
 #include "gfx/GFxPlayer.h"
 
-class OnlineFeatures {
-public:
-    void SendOnlineTelemetry(unsigned int a, unsigned int b, ECBase::ECString* s, int zero);
-};
+extern AddInsManager g_addInsManager;
+extern GUI::ScaleformManager* g_scaleformManager;
+void ReplaceDesignerTags(ECBase::ECString* text);
 
-namespace Endian {
-void SwapUInt32(unsigned int* v);
+template <>
+void ECBase::PoolString::resize(ECBase::PoolString::size_type count);
+
+static __forceinline SmartData::IAttribute* FindAttribute(const char* name)
+{
+    return SmartData::TokenManager::Get()->Find(name, 0);
 }
 
-struct TelemetryInfo {
-    int pad0[2];
-    const char* a;      // +0x08
-    int pad1[3];
-    const char* b;      // +0x18
-    int pad2[3];
-    const char* c;      // +0x28
-};
+static __forceinline void SetReturnValue(GuiMovie* movie, const GFxValue& value)
+{
+    movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+}
 
-extern GUI::ScaleformManager* g_scaleformManager;
+static __forceinline unsigned int GetObjectId(const GFxValue& arg)
+{
+    return (unsigned int)arg.GetNumber();
+}
 
+GuiExternal::SendMessageResult::~SendMessageResult()
+{
+    delete message;
+}
 
-// From src/GUI/0x0051C660_GuiExternal_SendTelemetryInfo.cpp
 // FUNCTION: 0x0051C660
-void GuiExternal::SendTelemetryInfo(int p1, TelemetryInfo* info, int mode)
+void GuiExternal::SendTelemetryInfo(int unused, const GFxValue* args, int mode)
 {
     if (mode == 3 && EclipseGame::Get() != 0) {
         unsigned int x;
         unsigned int y;
         unsigned int bufA;
         unsigned int bufB;
-        const char* pa = info->a;
+        const char* pa = args[0].GetString();
         strncpy((char*)&bufA, pa, 4);
-        const char* pb = info->b;
+        const char* pb = args[1].GetString();
         strncpy((char*)&bufB, pb, 4);
         x = bufA;
         y = bufB;
         Endian::SwapUInt32(&x);
         Endian::SwapUInt32(&y);
-        const char* pc = info->c;
+        const char* pc = args[2].GetString();
         ECBase::ECString s(pc);
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(x, y, &s, 0);
     }
 }
 
-// From src/GUI/0x0051C760_GuiExternal_FilterKeyboardInput.cpp
 // FUNCTION: 0x0051C760
 void GuiExternal::FilterKeyboardInput(int unused, const GFxValue* args, int argc)
 {
@@ -58,5 +77,142 @@ void GuiExternal::FilterKeyboardInput(int unused, const GFxValue* args, int argc
             ECBase::ECString filter(args->GetString());
             g_scaleformManager->SetKeyboardFilter(filter);
         }
+    }
+}
+
+// FUNCTION: 0x0051C800
+void GuiExternal::SendMessage(GuiMovie* movie, const GFxValue* args, unsigned count)
+{
+    if (count > 0 && args->GetType() == GFxValue::VT_String) {
+        SendMessageResult result = BuildSendMessage(args, count);
+        if (result.receiver && result.message) {
+            Messages::Send(result.message, result.receiver);
+        }
+    }
+}
+
+// FUNCTION: 0x0051CEA0
+void GuiExternal::AddTokenObserverWithID(GuiMovie* movie, const GFxValue* args, unsigned argc)
+{
+    unsigned int id = (unsigned int)args[0].GetNumber();
+    ECBase::ECString tokenPath(args[1].GetString());
+    float delay = 0.0f;
+    if (argc > 2) {
+        delay = (float)args[2].GetNumber();
+    }
+    movie->AddTokenObserverWithID(id, &tokenPath, delay);
+    movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue((double)id));
+}
+
+// FUNCTION: 0x0051CFD0
+void GuiExternal::GetNumber(GuiMovie* movie, const GFxValue* args, int argc)
+{
+    if (argc == 1 && args->GetType() == GFxValue::VT_String) {
+        SmartData::IAttribute* attr = FindAttribute(args->GetString());
+        if (attr != 0 && attr != &SmartData::g_nullAttribute) {
+            movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(attr->GetNumber()));
+        } else {
+            GFxValue value(GFxValue::VT_Null);
+            movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+        }
+    } else {
+        GFxValue value(GFxValue::VT_Null);
+        movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+    }
+}
+
+// FUNCTION: 0x0051D130
+void GuiExternal::AbilityExists(GuiMovie* movie, const GFxValue* args, unsigned count)
+{
+    bool found = false;
+    if (count > 0) {
+        found = GuiAbilityRecords::Find((unsigned int)args->GetNumber()) != 0;
+    }
+    SetReturnValue(movie, GFxValue((double)found));
+}
+
+// FUNCTION: 0x0051EE00
+void GuiExternal::GetString(GuiMovie* movie, const GFxValue* args, int mode)
+{
+    GetValue(movie, args, mode);
+}
+
+// FUNCTION: 0x0051EF50
+void GuiExternal::GetMainModuleName(GuiMovie* movie, const GFxValue* args, unsigned int flag)
+{
+    ECBase::ECString name;
+    if (flag > 0) {
+        double d = args->GetNumber();
+        if (d == 0.0) {
+            name = *LocString(0x63788).GetText();
+        } else {
+            double e = args->GetNumber();
+            if (e == 1.0) {
+                AddInRecord* record = g_addInsManager.Find(L"DAO_PRC_EP_1");
+                if (record != 0 && record->field15d) {
+                    name = *static_cast<ECBase::ECString*>(record->GetLocalizedText());
+                }
+            }
+        }
+    }
+    SetReturnValue(movie, GFxValue(name.c_str()));
+}
+
+// FUNCTION: 0x0051F2F0
+void GuiExternal::ReplaceDesignerTags(GuiMovie* movie, const GFxValue* args, unsigned argc)
+{
+    int length = GUTF8Util::GetLength(args->GetString());
+    ECBase::ECString text;
+    text.resize(length);
+    const char* utf8 = args->GetString();
+    wchar_t* buffer = const_cast<wchar_t*>(text.c_str());
+    GUTF8Util::DecodeString(buffer, utf8);
+    ::ReplaceDesignerTags(&text);
+    movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(text.c_str()));
+}
+
+// FUNCTION: 0x00713F00
+void GuiExternal::IgnoreItemRequirements(GuiMovie* movie, const GFxValue* args, int flag)
+{
+    if (flag == 1) {
+        double number = args->GetNumber();
+        CClientExoApp* app = g_clientExoApp;
+        unsigned int id = (unsigned int)number;
+        CCItem* item = app->GetItemById(id);
+        if (item) {
+            GFxValue value;
+            value.SetBoolean(item->IgnoresRequirements());
+            movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+        }
+    }
+}
+
+// FUNCTION: 0x00713FE0
+void GuiExternal::CanLevelUpFromCharacterSheet(GuiMovie* movie, const GFxValue* args, int mode)
+{
+    if (mode == 1) {
+        CClientExoApp* app = g_clientExoApp;
+        unsigned int id = (unsigned int)(int)args->GetNumber();
+        CCCreature* creature = app->GetCreatureById(id);
+        if (creature != 0) {
+            GFxValue value;
+            value.SetBoolean(creature->CanLevelUp());
+            movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+        }
+    }
+}
+
+// FUNCTION: 0x007140C0
+void GuiExternal::GetGender(GuiMovie* movie, const GFxValue* args, unsigned int count)
+{
+    if (count >= 1) {
+        CClientExoApp* app = g_clientExoApp;
+        unsigned int id = GetObjectId(*args);
+        CCCreature* creature = app->GetCreatureById(id);
+        int gender = 0;
+        if (creature) {
+            gender = creature->GetGender();
+        }
+        SetReturnValue(movie, GFxValue((double)gender));
     }
 }

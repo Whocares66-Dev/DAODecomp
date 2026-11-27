@@ -8,8 +8,9 @@
 #include <string>
 #include <xmmintrin.h>
 
+namespace Graphics { class IBaseObject; }
+
 namespace GraphicsStructures {
-class ParticleModel;
 struct EmitterPhysicsBindRule {
     int type;                   // +0x00 (Object::BindCrustEmittersToPhysics 0x0054B9F8)
     bool spawnOnSurface;        // +0x04 (0x0054BA01)
@@ -20,19 +21,19 @@ struct EmitterPhysicsBindRule {
 class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint {
 public:
     ObjectNodeEmitterBlueprint();  // 0x00561B10
-    virtual ~ObjectNodeEmitterBlueprint();  // 0x00561A70
+    virtual ~ObjectNodeEmitterBlueprint();  // 0x00561980 (deleting destructor 0x00561A70)
     virtual void GetMemoryFootprint(int* a, int* b);  // 0x005604D0
     virtual ObjectNode* Instantiate(char** cursor, void* a2, Object* owner, Object* a4, ObjectBlueprint* a5, int* a6);  // 0x005613D0
     virtual unsigned GetNodeSize();  // 0x0055FFE0
     virtual void AttachToObject(void* model, void* emitter);  // slot 6, 0x00560370
-    virtual unsigned char GetUseVariationTint();
+    virtual unsigned char GetUseVariationTint();  // 0x00561A60
     virtual void CollectResourceFootprint(void* collector);  // 0x005603B0
     static void* ConstructLinkedPhysicsSpriteNode(void* memory, void* owner, void* blueprint);  // 0x005601A0
     static void* ConstructLinkedSpriteNode(void* memory, void* owner, void* blueprint);  // 0x005600E0
     static void* ConstructMeshNode(void* memory, void* owner, void* blueprint);  // 0x00560080
     static void* __cdecl ConstructPhysicsSpriteNode(void* memory, void* owner, void* blueprint);  // 0x00560200
     static void* ConstructSpriteNode(void* memory, void* owner, void* blueprint);  // 0x00560140
-    void SampleSpawnVolume(void* outPosition, void* outNormal);  // 0x00560010
+    void SampleSpawnVolume(Vector3* outPosition, Vector3* outNormal);  // 0x00560010
     ECBase::ECString* GetMaterialName();                         // 0x00560060
     ObjectNode* CreatePhysicsEmitter(char** cursor, void* a2, Object* owner, void* a4, void* a5, void* a6);  // 0x00560E10
     ObjectNode* CreateStandardEmitter(char** cursor, void* a2, Object* owner, void* a4, void* a5, void* a6);  // 0x005609E0
@@ -116,7 +117,7 @@ public:
     int i2B8;  // +0x2B8
     unsigned char b2BC;  // +0x2BC
     char pad2BD[0x3];
-    ParticleModel* meshParticleModel;  // +0x2C0
+    Graphics::IBaseObject* meshParticleModel;  // +0x2C0
     char pad2C4[0xC];
     __m128 unk2D0;  // +0x2D0
     __m128 unk2E0;  // +0x2E0

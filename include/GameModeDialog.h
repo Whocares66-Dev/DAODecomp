@@ -5,6 +5,7 @@
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "ECBase/ECString.h"
@@ -12,6 +13,7 @@
 #include "Math/Vector4f.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "AIMaster.h"
+#include "ConversationData.h"
 #include "GameMode.h"
 #include "Quaternion.h"
 #include <list>
@@ -27,7 +29,7 @@ namespace Renderer { class FrameBufferEffect; }
 class GameModeDialog : public GameMode {
 public:
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
-    virtual void vf78();  // new slot 30, 0x00917480
+    virtual int vf78(int arg);  // new slot 30, 0x00917480 (the shared Stub::ReturnOne_4: mov eax,1; ret 4)
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0068F0C0
     virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00691C80
     virtual int RegisterClass();  // override slot 2, 0x0068F2A0
@@ -49,8 +51,8 @@ public:
     GameModeDialog(int arg1, void* camera);  // 0x00690E70
     GameModeDialog(const GameModeDialog& other);  // 0x006918F0
     void* GetCameraPartner();  // 0x0068D270
-    std::wstring GetReplyIconLabel(int icon);  // 0x0068CD80
-    bool HandleMessage_SelectResponseMessage(int* msg);   // body uses the raw parameter  // 0x0068D050
+    ECBase::ECString GetReplyIconLabel(int icon);  // 0x0068CD80
+    bool HandleMessage_SelectResponseMessage(const ::SelectResponseMessage& message);  // 0x0068D050
     void InitDepthOfField();  // 0x0068FA70
     bool IsParticipant(unsigned int creatureId);  // 0x0068CC30
     bool IsPointInBounds(float* xy);  // 0x0068CCF0
@@ -60,16 +62,13 @@ public:
     void RegisterHandler_SelectResponseMessage();  // 0x0068F0F0
     void RegisterHandler_SkipDialogMessage();  // 0x0068F1F0
     void ResetConversationState();  // 0x0068F420
-    void SetNPCLine(void* text, int hasVO);  // 0x0068CED0
+    void SetNPCLine(const ECBase::ECString& text, int hasVO);  // 0x0068CED0
     void ShowResponses(std::vector<unsigned int>* replies, unsigned int continueWaits);  // 0x00690B70
     void PlaceDialogueCamera();  // 0x0068D4B0
     bool TakeReply(int index);  // 0x0068D8F0
     bool HandleMessage_SkipDialogMessage(const ::SkipDialogMessage& message);  // 0x0068DC10
 
     ConversationData conversationData;  // +0x84
-    char pad_0085[0x7F];  // +0x85 nothing proves a field here
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> picture;  // +0x104
-    char pad_012C[0x40];  // +0x12C nothing proves a field here
     ObjectId speakerId;  // +0x16C structs.csv
     ObjectId ownerId;  // +0x170 structs.csv
     int shownLine;  // +0x174
@@ -78,12 +77,12 @@ public:
     Math::Vector4f savedCameraPosition;  // +0x180
     Quaternion savedCameraOrientation;  // +0x190
     float savedCameraFov;  // +0x1A0
-    std::vector<int> offeredReplies;  // +0x1A4 structs.csv
+    ECBase::ECDynArray<int> offeredReplies;  // +0x1A4 structs.csv
     bool continueWaitsForClick;  // +0x1B4
     char unk1B5;  // +0x1B5
     char unk1B6;  // +0x1B6
     char unk1B7;  // +0x1B7
-    std::vector<unsigned int> deactivatedHostiles;  // +0x1B8 structs.csv
+    ECBase::ECDynArray<unsigned int> deactivatedHostiles;  // +0x1B8 structs.csv
     Conversation* conversation;  // +0x1C8
     Conversation* pendingConversation;  // +0x1CC
     std::wstring conversationName;  // +0x1D0
@@ -118,7 +117,7 @@ public:
     Renderer::FrameBufferEffect* depthOfFieldEffect;  // +0x2CC
     Math::Vector4f boundsMin;  // +0x2D0 structs.csv
     Math::Vector4f boundsMax;  // +0x2E0 structs.csv
-    std::vector<unsigned int> keptCreatures;  // +0x2F0
+    ECBase::ECDynArray<unsigned int> keptCreatures;  // +0x2F0
     Multithreading::SynchSafePointer<int> syncPtr;  // +0x300
     bool leaving;  // +0x308
     bool lineSkippedOnce;  // +0x309
@@ -134,7 +133,6 @@ public:
     bool HandleMessage(const ::SkipDialogMessage& message);
 };
 typedef char GameModeDialog_off_conversationData[offsetof(GameModeDialog, conversationData) == 0x84 ? 1 : -1];
-typedef char GameModeDialog_off_picture[offsetof(GameModeDialog, picture) == 0x104 ? 1 : -1];
 typedef char GameModeDialog_off_speakerId[offsetof(GameModeDialog, speakerId) == 0x16C ? 1 : -1];
 typedef char GameModeDialog_off_ownerId[offsetof(GameModeDialog, ownerId) == 0x170 ? 1 : -1];
 typedef char GameModeDialog_off_shownLine[offsetof(GameModeDialog, shownLine) == 0x174 ? 1 : -1];

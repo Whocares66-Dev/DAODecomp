@@ -116,20 +116,20 @@ class GMatrix2D : public XMMATRIX2X4
 
     GINLINE void SetMatrix(Float v0, Float v1, Float v2, Float v3, Float v4, Float v5);
 
-    GEXPORT void SetIdentity();
+    GEXPORT void SetIdentity(); // 0x009779B0
 
-    GEXPORT void SetInverse(const GMatrix2D& m);
+    GEXPORT void SetInverse(const GMatrix2D& m); // 0x00977B30
 
     GINLINE GMatrix2D GetInverse() const;
 
-    GEXPORT void SetLerp(const GMatrix2D& m1, const GMatrix2D& m2, Float t);
+    GEXPORT void SetLerp(const GMatrix2D& m1, const GMatrix2D& m2, Float t); // 0x009779D0
 
     GINLINE void Reset();
 
     GEXPORT void Swap(GMatrix2D *pm);
 
-    GEXPORT void Append (const GMatrix2D& m);
-    GEXPORT void Prepend (const GMatrix2D& m);
+    GEXPORT GMatrix2D& Append(const GMatrix2D& m); // 0x00977D50
+    GEXPORT GMatrix2D& Prepend(const GMatrix2D& m); // 0x00977C90
 
     GINLINE void AppendScaling (Float scale);
     void AppendScaling (Float sx, Float sy);
@@ -155,38 +155,38 @@ class GMatrix2D : public XMMATRIX2X4
 
     GEXPORT bool IsValid() const;
 
-    GEXPORT bool DoesFlip() const;
+    GEXPORT bool DoesFlip() const; // 0x00977BD0
 
-    GEXPORT Float GetDeterminant() const;
+    GEXPORT float GetDeterminant() const; // 0x00977C00
 
-    GEXPORT Float GetMaxScale() const;
+    GEXPORT float GetMaxScale() const; // 0x00977EA0
 
-    GEXPORT Float GetX() const;
+    GEXPORT float GetX() const; // 0x00977C20
 
-    GEXPORT Float GetY() const;
+    GEXPORT float GetY() const; // 0x00977C30
 
-    GEXPORT Double GetXScale() const;
+    GEXPORT Double GetXScale() const; // 0x00977C40
 
-    GEXPORT Double GetYScale() const;
+    GEXPORT Double GetYScale() const; // 0x00977C60
 
-    GEXPORT Double GetRotation() const;
+    GEXPORT Double GetRotation() const; // 0x00977C80
 
     GINLINE bool IsFreeRotation(Float epsilon=1e-6f) const;
 
-    GEXPORT void Transform(GPointF* result, const GPointF& p) const;
+    GEXPORT void Transform(GPointF* result, const GPointF& p) const; // 0x00977AD0
     GINLINE GPointF Transform(const GPointF& p) const;
     GINLINE void Transform(Float* x, Float* y) const;
 
-    GEXPORT void TransformVector(GPointF* result, const GPointF& p) const;
+    GEXPORT void TransformVector(GPointF* result, const GPointF& p) const; // 0x00977B00
 
-    GEXPORT void TransformByInverse(GPointF* result, const GPointF& p) const;
+    GEXPORT void TransformByInverse(GPointF* result, const GPointF& p) const; // 0x00977E10
     GINLINE GPointF TransformByInverse(const GPointF& p) const;
     GINLINE void TransformByInverse(Float* x, Float* y) const;
 
     GEXPORT void EncloseTransform(GRectF *pr, const GRectF& r) const;
     GINLINE GRectF EncloseTransform(const GRectF& r) const;
 
-    GEXPORT void Format(char *pbuffer) const;
+    GEXPORT void Format(char *pbuffer) const; // 0x00977A80
 
     GINLINE static GMatrix2D Translation(Float dx, Float dy);
 
@@ -340,7 +340,7 @@ GINLINE GMatrix2D GMatrix2D::Rotation(Float r)
 
 void GMatrix2D::PrependScaling(Float sxArg, Float syArg)
 {
-    return Prepend(Scaling(sxArg, syArg));
+    Prepend(Scaling(sxArg, syArg));
 }
 
 GINLINE void GMatrix2D::PrependScaling(Float scale)
@@ -370,22 +370,22 @@ GINLINE void GMatrix2D::AppendScaling (Float scale)
 
 GINLINE void GMatrix2D::PrependShearing(Float sh, Float sv)
 {
-    return Prepend(Shearing(sh, sv));
+    Prepend(Shearing(sh, sv));
 }
 
 GINLINE void GMatrix2D::AppendShearing (Float sh, Float sv)
 {
-    return Append (Shearing(sh, sv));
+    Append(Shearing(sh, sv));
 }
 
 GINLINE void GMatrix2D::PrependRotation(Float radians)
 {
-    return Prepend(Rotation(radians));
+    Prepend(Rotation(radians));
 }
 
 GINLINE void GMatrix2D::AppendRotation (Float radians)
 {
-    return Append (Rotation(radians));
+    Append(Rotation(radians));
 }
 
 GINLINE void GMatrix2D::PrependTranslation(Float dx, Float dy)

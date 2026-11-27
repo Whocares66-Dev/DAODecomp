@@ -33,6 +33,16 @@ public:
     const ContainerType* Data;
 
     UInt ReadUInt30(UInt pos, UInt* v) const;
+
+    UInt ReadUInt16fixlen(UInt pos) const
+    {
+        return (*Data)[pos] | ((*Data)[pos + 1] << 8);
+    }
+
+    SInt ReadSInt16fixlen(UInt pos) const
+    {
+        return SInt16(ReadUInt16fixlen(pos));
+    }
 };
 
 #endif

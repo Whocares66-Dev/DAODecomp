@@ -33,12 +33,15 @@ public:
     };
     // How a provider holds its value: a pointer to the caller's (vftable 0x00AF276C: Get Stub::GetDword_0x4, Set
     // Stub::SetDword_0x4) or a copy (vftable 0x00AF2780: Get Stub::GetAddress_0x4, Set 0x004F2950).
-    template<class T> struct ParameterAccessByReference {
+    template<class T> class ParameterAccessByReference {
+    public:
         __forceinline ParameterAccessByReference(const void* v) : value((T*)v) {}
         T* value;
     };
-    template<class T> struct ParameterAccessByValue {
-        __forceinline ParameterAccessByValue(const void* v) { value = *(const T*)v; }  // assigned (Math::Matrix4x4f: four movaps, 0x004F2A50)
+    template<class T> class ParameterAccessByValue {
+    public:
+        // Matrix values are assigned with four aligned SIMD copies in CreateMatrixProvider.
+        __forceinline ParameterAccessByValue(const void* v) { value = *(const T*)v; }
         T value;
     };
     // vftables 0x00AF2730..0x00AF27EC; the virtuals are out of line (the exe's folded stubs).
@@ -63,11 +66,12 @@ public:
     void SetInstanceOverride(void* instance, int clearAfterRender);   // 0x004F2830
     bool IsValid() const;
     MaterialSemantic* GetSemantic() const;
+    Multithreading::SynchSafePointer<MaterialObject>* GetMaterialObjectHandle();  // 0x006EF100
     MaterialSemantic* FindSemantic(const ECBase::ECString& name);
     unsigned long long GetCategories();                                // 0x004F2510
     bool HasTextureParameters();                                       // 0x004F2990
     bool HasSemanticAffinity(int affinity);                            // 0x004F2B40
-    static void* __stdcall CreateVector4Provider(void* value, bool byReference);       // 0x004F29B0
+    void* CreateVector4Provider(const void* value, bool byReference);    // 0x004F29B0
     void* CreateMatrixProvider(void* value, bool byReference);  // 0x004F2A50 (SetMatrixParameter 0x004F4131 passes this in ecx)
     static void* __stdcall CreateVector4ArrayProvider(void* value, bool byReference);  // 0x004F4670
     void* CreateVector4ArrayProvider(ECBase::ECDynArray<Math::VectorUA4f>* value, bool byReference);  // 0x004F4670 (SetVector4ArrayParameter 0x004F4801 passes this in ecx)
@@ -75,23 +79,27 @@ public:
     void ApplyPassParameters(MaterialPass* pass, unsigned int index);  // 0x004F3340
     void PreparePassBlock(MaterialPass* pass, unsigned int index);     // 0x004F4250
     float* GetFloatParameter(void* name);                              // 0x004F2FD0
-    float* GetVector4Parameter(void*);
-    void* GetTextureParameter(void*);
+    float* GetVector4Parameter(void* name);                             // 0x004F4150
+    void* GetTextureParameter(void* name);                             // 0x004F5DC0
+    void RemoveFloatParameter(void* name);                             // 0x004F3D40
+    void RemoveVector4Parameter(void* name);                           // 0x004F3DC0
+    void RemoveMatrixParameter(void* name);                            // 0x004F3EC0
     void RemoveVector4ArrayParameter(void* name);                      // 0x004F3E40
     void RemoveTextureParameter(void* name);                           // 0x004F4CC0
     void SetFloatParameter(void* name, float* value, bool byReference);  // 0x004F3FE0
     void SetMatrixParameter(void* name, const void* value, bool byReference);  // 0x004F40B0
-    void SetParameter(void* name, void* value, int byRef);
     void SetParameter(const ECBase::ECString& name, const Math::VectorUA4f& value, bool byRef);  // 0x004F3F40
+    __forceinline void SetParameter(void* name, void* value, int byRef) {
+        SetParameter(*static_cast<const ECBase::ECString*>(name),
+            *static_cast<const Math::VectorUA4f*>(value), byRef != 0);
+    }
     void SetLightmapOffsetAndScale(void* value);                       // 0x004F4760
     void SetMaterialObject(void* objectHandle);                        // 0x004F49B0
     void ClearParameters();                                            // 0x004F4A60
     void* GetVector4ArrayParameter(void* name);                        // 0x004F41D0
-    void SetVector4ArrayParameter(void* name, void* values, bool);
+    void SetVector4ArrayParameter(void* name, void* values, bool byReference);  // 0x004F4780
     bool RenderPasses(void* p1, void* p2, void* p3, MaterialPass* pass, unsigned int index);  // 0x004F4AC0 (pass: PreparePassBlock's and Apply's)
-    // 0x004F5CE0 (ret 8 at 0x004F5D77): both strings by address; AnimBase::ResetGore 0x00A60E50, AnimBaseWield::LoadWeapon
-    // 0x00A672F0 and AnimBase::SetHeraldryMap 0x00A60D50 pass ECStrings (a literal's ECString temporary for the name)
-    void SetTextureParameter(const ECBase::ECString& name, const ECBase::ECString& resourceName);
+    void SetTextureParameter(const ECBase::ECString& name, const ECBase::ECString& resourceName);  // 0x004F5CE0
     void* ResolveShader();  // 0x0046F6D0 (ecx only: follows inst44 to the last instance, then its technique)
     void SetTextureParameterFromHandle(void*, void*);                  // 0x004F5D80 (a SynchSafePointer*)
     void CopyParametersFrom(MaterialObjectInstance* source);  // 0x004F5E30 (Object::TakeOverFrom 0x0054E180)

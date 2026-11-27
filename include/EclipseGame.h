@@ -13,6 +13,7 @@
 class AddInsManager;
 class OnlineFeatures;
 namespace Graphics { class ISceneInstance; }
+namespace GraphicsStructures { class Object; }
 namespace Eclipse { class PlatformWin32; }
 
 class EclipseGame {
@@ -62,7 +63,7 @@ public:
     bool InitializeSound();                // 0x00404260
     bool InitializeInput();                // 0x00402E10
     bool InitializeConsole();              // 0x00402E20
-    bool InitializePhysics();              // 0x00401FD0
+    void InitializePhysics();             // 0x00401FD0
     bool InitializeFacialAnimation();      // 0x00401FF0
     bool InitializeGUISounds();            // 0x00402060
     bool InitializeWorldDatabase();        // 0x00401FB0
@@ -78,6 +79,8 @@ public:
     bool ShutdownUtilities();              // 0x00402CB0
     bool ShutdownResourceManager();        // 0x00403E70
     bool ShutdownSystems();                // 0x004044F0
+
+    static int s_exitCode;                 // 0x00C1D094
 
     int level;                             // +0x0: -1 0x0040DCDC
     ECBase::ECString str4;                 // +0x4: 0x0040DCE2 (SetTextureQuality 0x00402F6E reaches it)
@@ -136,11 +139,11 @@ public:
     unsigned char unk1F2;                  // +0x1F2
     unsigned char unk1F3;                  // +0x1F3
     unsigned char field1F4;                // +0x1F4: 0x00410E18 in Run
-    ECBase::ECDynArray<unsigned int> vec1F8;  // +0x1F8: 0x0040DE87
+    ECBase::ECDynArray<GraphicsStructures::Object*> vec1F8;  // +0x1F8: 0x0040DE87 (RemoveQueuedSceneObjects 0x00410F00 deletes its elements)
     unsigned char f208;                    // +0x208: 0x00404462 in InitializeGame
     unsigned char f209;                    // +0x209: 0x0040447B in InitializeGame
     unsigned char f20a;                    // +0x20A: 0x0040445B in InitializeGame
-    unsigned char unk20b;                  // +0x20B
+    bool unk20b;                           // +0x20B: set while paused for pending chunks
     unsigned char unk20C;                  // +0x20C
     unsigned char unk20D;                  // +0x20D
     unsigned char unk20E;                  // +0x20E
@@ -162,4 +165,9 @@ public:
     int unk274;                            // +0x274
     int unk278;                            // +0x278
     int unk27C;                            // +0x27C
+
+private:
+    bool OnInitializeConsole();             // 0x004137C0 (folded with Stub::ReturnTrue)
+    bool ShutdownConsole();                 // 0x004137C0 (folded with Stub::ReturnTrue)
+    bool ShutdownInput();                  // 0x004137C0 (folded with Stub::ReturnTrue)
 };

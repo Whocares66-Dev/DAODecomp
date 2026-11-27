@@ -4,15 +4,16 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Gff4/FlatFile.h"
+#include "Gff4/FlatRef.h"
+#include "WStringMap.h"
 #include <string>
 #include <vector>
 #include <stddef.h>
-class RawBuf;
 class XML_Document_Node;
-namespace Gff4 { class FlatRef; }
 
 namespace GraphicsStructures {
 class StreamData;
+int __stdcall ParseNodeType(const ECBase::ECString& name);  // 0x00597530
 class XMLToGff4Converter {
 public:
     bool BuildMMH(unsigned char** outData, int* outSize, unsigned int platform);  // 0x005AB820
@@ -27,6 +28,11 @@ public:
     ~XMLToGff4Converter();  // 0x0057A550
     void DefineMMHTemplates(void* xmlNode, Gff4::FlatFile* flatFile);  // 0x005A7900
     void DefinePHYTemplates(Gff4::FlatFile* flatFile);  // 0x005AA420
+    void ReadXMLModelNodes(void* xmlNode, Gff4::FlatRef* ref);  // 0x005A78E0
+    unsigned char ReadXMLPhysicsNodes(void* xmlNode, Gff4::FlatRef* ref);  // 0x005A78F0
+    int ParseCollisionObjectType(const ECBase::ECString& staticValue, const ECBase::ECString& kinematicValue);  // 0x00596C20
+    int ParseCollisionGroup(const ECBase::ECString& groupName);  // 0x00596E40
+    void ReadXMLCollisionObject(XML_Document_Node* xmlNode, Gff4::FlatRef* flatRef);  // 0x00598CB0
     void ReadXMLJointD6(XML_Document_Node* xmlNode, Gff4::FlatRef* ref);  // 0x0059A400
     void ReadXMLNodeEmitter(XML_Document_Node* node, Gff4::FlatRef* out);  // 0x0059FD70
     void ReadXMLNodeCloth(XML_Document_Node* node, Gff4::FlatRef* out);  // 0x005A28B0
@@ -38,25 +44,25 @@ public:
 
     void* root;  // +0x0
     char pad_0004[0x4];  // +0x4 nothing proves a field here
-    std::wstring s08;  // +0x8
-    std::wstring s24;  // +0x24
-    std::wstring s40;  // +0x40
-    char pad_005C[0x4];  // +0x5C nothing proves a field here
-    char b60[16];  // +0x60, type RawBuf has no real header yet: bytes
-    char b70[12];  // +0x70..+0x7B
+    ECBase::ECString s08;  // +0x8
+    ECBase::ECString s24;  // +0x24
+    ECBase::ECString s40;  // +0x40
+    std::vector<unsigned int> v05c;  // +0x5C (storage freed at +0x60 in ~XMLToGff4Converter 0x0057A550)
+    std::vector<unsigned int> v06c;  // +0x6C (storage freed at +0x70 in ~XMLToGff4Converter 0x0057A550)
     std::vector<unsigned int> clothPoints;  // +0x7C (cleared in ReadXMLNodeCloth 0x005A28B0)
     std::vector<unsigned int> clothIndices;  // +0x8C (cleared in ReadXMLNodeCloth 0x005A28B0)
     bool f9c;  // +0x9C structs.csv
     bool f9d;  // +0x9D structs.csv
-    char pad_009E[0x6];  // +0x9E nothing proves a field here
+    char pad_009E[0x2];  // +0x9E nothing proves a field here
+    int unkA0;  // +0xA0 (zeroed in the constructor 0x005A60D0)
     bool fA4;  // +0xA4 structs.csv
     char pad_00A5[0x3];  // +0xA5 nothing proves a field here
     ECBase::ECDynArray<StreamData*> v0a8;  // +0xA8
     void* unkB8;  // +0xB8
     float unkBC;  // +0xBC
-    std::vector<int> nodeStack;  // +0xC0
-    char pad_00D0[0x4];  // +0xD0 nothing proves a field here
-    char l0d4[52];  // +0xD4, type Stub::ListAndString has no real header yet: bytes
+    ECBase::ECDynArray<unsigned int> nodeStack;  // +0xC0 (constructed by ECDynArray<unsigned int>(0) 0x0086CEA0)
+    int unkD0;  // +0xD0 (zeroed in the constructor 0x005A60D0)
+    WStringMap<Gff4::FlatRef> l0d4;  // +0xD4 (constructed with a null FlatRef default in 0x005A60D0)
     Gff4::FlatFile f108;  // +0x108
     Gff4::FlatFile f1b4;  // +0x1B4
     int tmplNode;  // +0x260
@@ -102,8 +108,8 @@ typedef char GraphicsStructures__XMLToGff4Converter_off_root[offsetof(GraphicsSt
 typedef char GraphicsStructures__XMLToGff4Converter_off_s08[offsetof(GraphicsStructures::XMLToGff4Converter, s08) == 0x8 ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_s24[offsetof(GraphicsStructures::XMLToGff4Converter, s24) == 0x24 ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_s40[offsetof(GraphicsStructures::XMLToGff4Converter, s40) == 0x40 ? 1 : -1];
-typedef char GraphicsStructures__XMLToGff4Converter_off_b60[offsetof(GraphicsStructures::XMLToGff4Converter, b60) == 0x60 ? 1 : -1];
-typedef char GraphicsStructures__XMLToGff4Converter_off_b70[offsetof(GraphicsStructures::XMLToGff4Converter, b70) == 0x70 ? 1 : -1];
+typedef char GraphicsStructures__XMLToGff4Converter_off_v05c[offsetof(GraphicsStructures::XMLToGff4Converter, v05c) == 0x5C ? 1 : -1];
+typedef char GraphicsStructures__XMLToGff4Converter_off_v06c[offsetof(GraphicsStructures::XMLToGff4Converter, v06c) == 0x6C ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_clothPoints[offsetof(GraphicsStructures::XMLToGff4Converter, clothPoints) == 0x7C ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_clothIndices[offsetof(GraphicsStructures::XMLToGff4Converter, clothIndices) == 0x8C ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_f9c[offsetof(GraphicsStructures::XMLToGff4Converter, f9c) == 0x9C ? 1 : -1];

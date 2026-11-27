@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <string>
+#include "ECBase/ECString.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/VectorUA4f.h"
 
@@ -119,9 +120,11 @@ public:
     bool fadingOut;
     char pad7E[2];
     int field80;
-    std::string animationGroupName;
-    std::string animationName;
-    std::string unkBC;
-    std::string poseStoreKey;
+    // +0x84..+0xD8: engine strings, each built by the pool string's default constructor 0x004C0D90 in the
+    // constructor 0x008509A0.
+    ECBase::ECString animationGroupName;
+    ECBase::ECString animationName;
+    ECBase::ECString unkBC;
+    ECBase::ECString poseStoreKey;
 };
 }

@@ -1,13 +1,13 @@
 #pragma once
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "LockerDownloadRequest.h"
 #include "LockerUploadRequest.h"
 #include "Multithreading/Mutex.h"
-#include <string>
-#include <vector>
 #include <stddef.h>
-class DirectoryEntry; class LockerRef; class OnlineDownload; class OnlineRec48;
-namespace ECBase { class ECString; }
+class DirectoryEntry;
+class LockerRef;
+class OnlineDownload;
 namespace ECFileAccess { class FileAccess; }
 
 class LockerManager {
@@ -53,7 +53,7 @@ public:
     int unk28fc;  // +0x28FC
     int unk2900;  // +0x2900
     ECBase::ECDynArray<LockerUploadRequest> list2904;  // +0x2904
-    ECBase::ECDynArray<OnlineRec48> list2914;  // +0x2914
+    ECBase::ECDynArray<LockerDownloadRequest> list2914;  // +0x2914
     OnlineDownload* download2924;  // +0x2924
     OnlineDownload* download2928;  // +0x2928
     int unk292c;  // +0x292C

@@ -281,9 +281,7 @@ public:
     void ReleaseDependencies();                                                      // 0x0054DAC0
     bool PlayNodeOnTree(Animation::ModelAnimationTree* tree, const ECBase::ECString* nodeName, float speed, float startTime); // 0x00546DE0 (ret 0x10; PlayAnimationNode 0x005486C0 sets ecx = the Object; calls tree slot 12 PlayNode)
     void OnFlagsChanged(unsigned int oldFlags);                                      // 0x005489A0 (ret 4; SetFlagBits 0x00549640 jumps to it with ecx = the Object)
-    // 0x0054DCC0: non-virtual, this = the Object (~Object calls it). The address library names it ReleaseDependents,
-    // like slot 57 (0x00549690); one class cannot declare both. NAME: a distinct name is needed upstream.
-    void ClearDependents();
+    void ClearDependents();                                                         // 0x0054DCC0 (non-virtual cleanup called by ~Object)
     void ReleaseNodePhysicsActor(void* actor);                                       // 0x00547880
     void ReleaseTrackRow(unsigned slot);                                             // 0x00546E20
     void AcquireTrackRow(Animation::ModelAnimationTree* tree, void* entry);          // 0x0054D380 (ret 8; tree slot 26 BindClip(entry, &exportValues, the entry's rows in unk18C); stores the row index in the ModelAnimationTree::Entry's clipId +0x2C)

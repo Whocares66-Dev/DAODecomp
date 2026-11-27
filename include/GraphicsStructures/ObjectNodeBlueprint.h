@@ -25,6 +25,7 @@ public:
     virtual void AttachToObject(void* a1, void* a2);  // new: slot 6 (+0x18); the library names its overrides GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject 0x00560370 and ObjectNodeEmitterGroupBlueprint::AttachToObject 0x005B3400 (this header called it ResolveTargetNode, so the overrides appended a slot);
     virtual void ApplyMorph(void*morphHandle, const void*weights, char apply);  // new: slot 7 (+0x1C) of the table for Graphics::IMemoryFootprint at 0x00572290;
     virtual void vf20();  // new: slot 8 (+0x20) of the table for Graphics::IMemoryFootprint at 0x005C5E80; no name known (Stub::ReturnFalse);
+    // The mesh override retains this signature. Callers supply a vector of ECStrings.
     virtual void CollectMaterialNames(std::vector<std::wstring> *names);  // new: slot 9 (+0x24) of the table for Graphics::IMemoryFootprint at 0x00571AC0;
     virtual unsigned char GetUseVariationTint();  // new: slot 10 (+0x28) of the table for Graphics::IMemoryFootprint at 0x005C5E80; named after its override GraphicsStructures::ObjectNodeMeshBlueprint::GetUseVariationTint at 0x0057CF00;
     virtual void CollectResourceFootprint(void*collector);  // new: slot 11 (+0x2C) of the table for Graphics::IMemoryFootprint at 0x00571520;
@@ -57,8 +58,8 @@ public:
     virtual void vf98();  // new: slot 38 (+0x98) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
     virtual void vf9C();  // new: slot 39 (+0x9C) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
     virtual void vfA0();  // new: slot 40 (+0xA0) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
-    virtual ~ObjectNodeBlueprint();  // override: slot 0 (+0x0) of the table for Graphics::IMemoryFootprint;
-    virtual void GetMemoryFootprint(int *a, int *b);  // override: slot 1 (+0x4) of the table for Graphics::IMemoryFootprint;
+    virtual ~ObjectNodeBlueprint();  // 0x00571CA0
+    virtual void GetMemoryFootprint(int *a, int *b);  // 0x00571990
     float localRot[4];  // +0x4, the rest rotation (structs.csv: Math::VectorUA4f rotation; ObjectNode copies it)
     char pad14[0x20 - 0x14];
     Math::Vector4f translation;  // +0x20, the rest translation (ComputeBindMatrices 0x005718C3)
@@ -76,8 +77,8 @@ public:
     PhysicsDescription* physicsDescription;  // +0x11C (ObjectNode::CreatePhysicsActors)
     Graphics::Batch* drawBatch;  // +0x120 (ObjectNode::GetDrawBatch)
     char pad124[0x130 - 0x124];
-    ObjectNodeBlueprint();
-    void InitNode(void*, void*, void*, void*);
+    ObjectNodeBlueprint();  // 0x00571ED0
+    void InitNode(void* owner, void* context, void* node, void* readerData);  // 0x00572230
     // the address getters the exe shares between classes (Stub::GetAddress_0x40, _0x80, _0xC0)
     void* GetAddress_0x40();
     void* GetAddress_0x80();

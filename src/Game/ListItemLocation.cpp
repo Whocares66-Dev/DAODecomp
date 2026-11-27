@@ -7,6 +7,7 @@
 #include "Gff4/BlockRef.h"
 #include "ECBase/ECDynArray.h"
 #include "ItemLocation.h"
+#include "Gff4/Template.h"
 
 extern unsigned int g_inventoryFlags;
 
@@ -20,6 +21,12 @@ public:
 struct unk_ptr {};
 
 
+// FUNCTION: 0x007CA4F0
+void ListItemLocation::SetMaxInventorySize(int maxSize)
+{
+    maxItems.Set(maxSize);
+}
+
 // From src/Game/0x007CA500_ListItemLocation_CreateIterator.cpp
 // FUNCTION: 0x007CA500
 void* ListItemLocation::CreateIterator()
@@ -27,7 +34,12 @@ void* ListItemLocation::CreateIterator()
     return new ListItemIteratorImpl(&items);
 }
 
-// From src/Game/0x007CA730_ListItemLocation_LocationToPosition.cpp
+// FUNCTION: 0x007CA5C0
+bool ListItemLocation::SameKey(const ItemLocationKey& a, const ItemLocationKey& b) const
+{
+    return a.index == b.index;
+}
+
 // FUNCTION: 0x007CA730
 void* ListItemLocation::LocationToPosition(void* outPosition, void* location)
 {
@@ -60,6 +72,88 @@ void ListItemLocation::SaveItemList(void* blockRef, unsigned int arg)
     }
 }
 
+// FUNCTION: 0x007CA850
+CCItem* ListItemLocation::GetItemByIndex(unsigned int index)
+{
+    return items[index];
+}
+
+// FUNCTION: 0x007CA890
+bool ListItemLocation::CanAdd(CCItem* item, const ItemLocationKey& location)
+{
+    if (g_inventoryFlags & 0x10) return true;
+    int count = items.InlineSize();
+    SmartData::Attribute<int>* attr = &maxItems;
+    bool full;
+    if (count >= attr->Get() && attr->Get() != -1) full = true;
+    else full = false;
+    if (item->IsStackable()) {
+        CCItem* other = GetItemAt(location);
+        if (other != 0 && (unsigned char)item->CanStack(other)) return true;
+    }
+    return !full;
+}
+
+// FUNCTION: 0x007CA920
+int ListItemLocation::GetItemCount()
+{
+    return items.InlineSize();
+}
+
+// FUNCTION: 0x007CA940
+CCItem* ListItemLocation::GetItemAtLocation(const ItemLocationKey& location)
+{
+    unsigned int idx = location.index;
+    if (idx < items.InlineSize())
+        return items[idx];
+    return 0;
+}
+
+// FUNCTION: 0x007CA990
+void ListItemLocation::LoadItemList(void* blockRef, unsigned int arg)
+{
+    if (*(int*)blockRef != 0) {
+        SmartData::Attribute<int>* a = &maxItems;
+        unsigned int value = a->Get();
+        a->Set(((Gff4::BlockRef*)blockRef)->GetRawDword(0x3f62, &value));
+        ItemLocation::LoadItemList(blockRef, arg);
+    }
+}
+
+// FUNCTION: 0x007CA9E0
+unsigned char ListItemLocation::ContainsItem(void* item)
+{
+    CCItem* id = (CCItem*)item;
+    return items.VectorContains(id);
+}
+
+// FUNCTION: 0x007CAA00
+ItemLocationKey* ListItemLocation::FindItemLocation(ItemLocationKey* out, CCItem* item)
+{
+    CCItem* saved = item;
+    if ((unsigned char)ContainsItemOrFalse(item)) {
+        item = saved;
+        int idx = items.IndexOf(item);
+        int group = saved->stackingGroupId.Get();
+        volatile ItemLocationKey* key = out;
+        key->group = group;
+        key->index = idx;
+        key->slot = 0xff;
+        key->set = -1;
+        key->field10 = -1;
+        key->field14 = -1;
+        return out;
+    }
+    *out = ItemLocation::s_invalidLocation;
+    return out;
+}
+
+// FUNCTION: 0x007CAAE0
+ListItemLocation::ListItemLocation(unsigned int owner)
+    : ItemLocation(owner), items(0), itemCount(0), maxItems(0x60), sortMode(0)
+{
+}
+
 // From src/Data/0x007CAB80_ListItemLocation_GetSortMode.cpp
 // FUNCTION: 0x007CAB80
 int ListItemLocation::GetSortMode()
@@ -73,3 +167,22 @@ ListItemLocation::~ListItemLocation()
 {
     items.DeleteAllVirtual(0);
 }
+
+// FUNCTION: 0x007CAC30
+void ListItemLocation::AddAt(CCItem* item, const ItemLocationKey& location)
+{
+    unsigned int index = location.index;
+    ECBase::ECDynArray<CCItem*>* arr = &items;
+    arr->InsertAt(item, index);
+    int count = arr->InlineSize();
+    itemCount.Set(count);
+    item->stackingGroupId.Set(location.group);
+}
+
+// FUNCTION: 0x007CAC90
+void __cdecl ListItemLocation::AddSaveFieldsToSchema(void* tmpl, unsigned int listLabel, unsigned int unused)
+{
+    ItemLocation::AddItemListToSchema((Gff4::Template*)tmpl, (Gff4::RootedFile*)listLabel, unused);
+    ((Gff4::Template*)tmpl)->AddField(0x3f62, Gff4::FieldType(5));
+}
+

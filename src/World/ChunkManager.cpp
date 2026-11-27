@@ -5,12 +5,26 @@
 #include "ILayoutPolicy.h"
 #include "CResRef.h"
 #include "EC/ChunkViewer.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "GraphicsStructures/SpeedTreeLibrary.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "CClientExoApp.h"
+#include "EclipseGame.h"
+#include "Stub.h"
 
-#define Vector3 WindVector3
+extern ECBase::ECString g_emptyString;
+extern int DAT_00C33C80;
 
-#undef Vector3
+namespace SpeedTree {
+void __cdecl SetAllocator();
+}
 
-__forceinline IRoomLayout*& RoomRef(FixedArray<IRoomLayout*>& rooms, unsigned int i)
+EC::ChunkManager* EC::ChunkManager::s_instance;
+unsigned int EC::ChunkManager::s_globalFlags;
+const double EC::ChunkManager::s_viewerJumpDistanceSquared = 900.0;
+
+static __forceinline IRoomLayout*& RoomRef(FixedArray<IRoomLayout*>& rooms, unsigned int i)
 {
     if (i >= rooms.count) return ECBase::ECStaticArray<IRoomLayout*>::s_default;
     return static_cast<IRoomLayout**>(rooms.data)[i];
@@ -19,6 +33,18 @@ __forceinline IRoomLayout*& RoomRef(FixedArray<IRoomLayout*>& rooms, unsigned in
 template<> inline __declspec(noinline) void std::vector<EC::ChunkViewer*>::push_back(EC::ChunkViewer* const& val)
 {
     this->insert(this->end(), val);
+}
+
+template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
+template<> bool std::vector<unsigned int>::empty() const;
+
+static __forceinline Graphics::IBaseObject* CreateSkydome(const ECBase::ECString& modelName,
+                                                          const ECBase::ECString& objectName)
+{
+    GraphicsStructures::GraphicsStructuresManager* manager = GraphicsStructures::GraphicsStructuresManager::Get();
+    return static_cast<Graphics::IBaseObject*>(manager->CreateObjectFromArgs(
+        const_cast<ECBase::ECString*>(&modelName), const_cast<ECBase::ECString*>(&objectName),
+        -1, -1, 0, &g_emptyString, &g_emptyString));
 }
 
 // From src/World/0x005C82C0_EC_ChunkManager_LoadLayoutChunk.cpp
@@ -56,6 +82,80 @@ void EC::ChunkManager::LoadLayoutChunk()
     }
 }
 
+// FUNCTION: 0x005C8410
+void __cdecl EC::ChunkManager::SetGlobalFlags(unsigned int bits)
+{
+    s_globalFlags |= bits;
+}
+
+// FUNCTION: 0x005C8420
+void __cdecl EC::ChunkManager::ClearGlobalFlags(unsigned int bits)
+{
+    s_globalFlags &= ~bits;
+}
+
+// FUNCTION: 0x005C8430
+void EC::ChunkManager::UpdateRoomState(IRoomLayout* room, ChunkViewer**, int)
+{
+    int state = 1;
+    if (listener4E4 != 0) {
+        listener4E4->Decide(reinterpret_cast<Layout*>(this), 0, reinterpret_cast<Chunk*>(room), &state);
+    }
+    room->SetState(state, this, 0);
+}
+
+// FUNCTION: 0x005C8670
+void EC::ChunkManager::Unload()
+{
+    if (flag510) {
+        if (speedTreeWind != 0) {
+            scene->speedTreeWorld->SetWind(0);
+            GraphicsStructures::CSpeedTreeWind* wind = speedTreeWind;
+            if (wind != 0) {
+                delete wind;
+            }
+            speedTreeWind = 0;
+        }
+        Graphics::IBaseObject* skydome = scene538;
+        if (skydome != 0) {
+            scene->RemoveObject(skydome, false);
+            skydome = scene538;
+            if (skydome != 0) {
+                delete skydome;
+            }
+            scene538 = 0;
+        }
+        IRoomLayout* chunk = layoutChunk;
+        if (chunk != 0) {
+            chunk->Unload(this, false);
+            scene->RemoveLayoutObjects(layoutChunk);
+            chunk = layoutChunk;
+            if (chunk != 0) {
+                delete chunk;
+            }
+            layoutChunk = 0;
+        }
+        for (unsigned int i = 0; i < rooms.count; ++i) {
+            if (RoomRef(rooms, i) != 0) {
+                // Reload the array bounds before invoking the room callback.
+                _ReadWriteBarrier();
+                RoomRef(rooms, i)->Unload(this, false);
+                scene->RemoveLayoutObjects(RoomRef(rooms, i));
+            }
+        }
+        rooms.DeleteAll();
+        if (f534 != 0) {
+            delete f534;
+            f534 = 0;
+        }
+        if (listener4E4 != 0) {
+            delete listener4E4;
+            listener4E4 = 0;
+        }
+        flag510 = false;
+    }
+}
+
 // From src/World/0x005C8830_EC_ChunkManager_LoadWind.cpp
 // FUNCTION: 0x005C8830
 void EC::ChunkManager::LoadWind()
@@ -82,6 +182,20 @@ void EC::ChunkManager::LoadWind()
         return;
     }
     scene->EnableSpeedTreeWorld(false);
+}
+
+// FUNCTION: 0x005C88E0
+void EC::ChunkManager::LoadSkydome()
+{
+    if (scene538 == 0) {
+        const ECBase::ECString& modelName = s10;
+        if (modelName.empty()) return;
+        scene538 = CreateSkydome(modelName, L"Skydome");
+        if (scene538 != 0) {
+            scene538->SetFlagBits(0x1000);
+            scene->AddObject(scene538, true);
+        }
+    }
 }
 
 // From src/World/0x005C8E50_EC_ChunkManager_LoadExteriorChunks.cpp
@@ -167,11 +281,91 @@ void EC::ChunkManager::LoadInteriorRooms()
     }
 }
 
+// FUNCTION: 0x005C9170
+bool EC::ChunkManager::HasPendingRooms()
+{
+    mutex4B0.Lock(-1);
+    bool result = !field4D0.empty();
+    mutex4B0.Unlock();
+    return result;
+}
+
+// FUNCTION: 0x005C92B0
+void EC::ChunkManager::RemovePendingRoom(void* room)
+{
+    mutex4B0.Lock(-1);
+    field4D0.RemoveValue(static_cast<IRoomLayout*>(room)->roomId);
+    mutex4B0.Unlock();
+}
+
+// FUNCTION: 0x005C9690
+void EC::ChunkManager::Initialize(Graphics::ISceneInstance* scene)
+{
+    EclipseGame* game = EclipseGame::Get();
+    unsigned char enabled = game->f258;
+    f561 = enabled;
+    this->scene = scene;
+    s_instance = this;
+    viewers.ReserveIfAboveSize(3);
+    field4F8.ReserveIfAboveSize(2);
+    Math::Vector4f zero(0.0f, 0.0f, 0.0f);
+    _mm_store_ps(&field520.x, _mm_load_ps(&zero.x));
+    listener4E4 = 0;
+    reinterpret_cast<Stub*>(this->scene)->SetDword_0x64(this);
+    int type = layoutType;
+    if (type == 1) {
+        SpeedTree::SetAllocator();
+        f534 = new GraphicsStructures::SpeedTreeLibrary();
+        LoadExteriorChunks();
+    } else {
+        LoadInteriorRooms();
+    }
+    reinterpret_cast<unsigned char*>(&this->scene->umbraScene->pad[18])[0] = b74;
+    flag510 = true;
+}
+
+template<> bool std::vector<EC::ChunkViewer*>::empty() const;
+
+// FUNCTION: 0x005C97F0
+void EC::ChunkManager::SetViewer(ChunkViewer* viewer)
+{
+    if (!f581 && g_clientExoApp->GetGameMode() == 0 && !viewers.empty()) {
+        Math::Vector4f next;
+        Math::Vector4f previous;
+        next.x = viewer->position.x;
+        next.y = viewer->position.y;
+        next.z = viewer->position.z;
+        const Math::Vector4f* oldPosition = &(*static_cast<ChunkViewer**>(viewers.At(0)))->position;
+        previous.x = oldPosition->x;
+        previous.y = oldPosition->y;
+        previous.z = oldPosition->z;
+        float distanceSquared = Math::Vector4f::DistanceSquared(&next, &previous);
+        if (s_viewerJumpDistanceSquared < distanceSquared) {
+            f583 = false;
+            f581 = true;
+            DAT_00C33C80 = 1;
+            f584 = false;
+            f582 = g_clientExoApp->pausedFlag.Get();
+            g_clientExoApp->SetPaused(true, false);
+        }
+    }
+    viewers.Clear(false);
+    viewers.push_back(viewer);
+}
+
+static __forceinline EC::ChunkViewer** FirstViewer(ECBase::ECDynArray<EC::ChunkViewer*>& viewers)
+{
+    if (viewers.size() != 0) {
+        return &viewers.front();
+    }
+    return 0;
+}
+
 // FUNCTION: 0x005C9900
 void EC::ChunkManager::UpdateRoomStates()
 {
     unsigned int count = viewers.size();
-    EC::ChunkViewer** viewerData = viewers.Begin();
+    EC::ChunkViewer** viewerData = FirstViewer(viewers);
     field4F8.Clear(false);
     for (unsigned int i = 0; i < count; ++i) {
         EC::ChunkViewer* viewer = viewerData[i];
@@ -185,13 +379,28 @@ void EC::ChunkManager::UpdateRoomStates()
     unsigned int roomCount = rooms.Size();
     unsigned int j = 0;
     IRoomLayout** roomData = rooms.GetData();
-    EC::ChunkViewer** activeData = field4F8.Begin();
+    EC::ChunkViewer** activeData = FirstViewer(field4F8);
     for (; j < roomCount; ++j) {
         IRoomLayout* room = roomData[j];
         if (room != 0 && room->loadState != 3) {
             UpdateRoomState(room, activeData, count);
         }
     }
+}
+
+static __forceinline void AppendPendingRoom(ECBase::ECDynArray<unsigned int>& pendingRooms, unsigned int roomId)
+{
+    if (pendingRooms.IndexOf(roomId) == -1) {
+        pendingRooms.push_back(roomId);
+    }
+}
+
+// FUNCTION: 0x005C9A50
+void EC::ChunkManager::AddPendingRoom(void* room)
+{
+    mutex4B0.Lock(-1);
+    AppendPendingRoom(field4D0, static_cast<IRoomLayout*>(room)->roomId);
+    mutex4B0.Unlock();
 }
 
 // From src/World/0x005C9FD0_EC_ChunkManager_ChunkManager.cpp
@@ -204,6 +413,12 @@ EC::ChunkManager::ChunkManager()
 {
 }
 
+// FUNCTION: 0x005CA100
+void* EC::ChunkManager::GetLayoutChunk()
+{
+    return layoutChunk;
+}
+
 // From src/World/0x005CA110_EC_ChunkManager_ChunkManager.cpp
 // FUNCTION: 0x005CA110
 EC::ChunkManager::~ChunkManager()
@@ -212,6 +427,39 @@ EC::ChunkManager::~ChunkManager()
     if (loaded) {
         Unload();
     }
+}
+
+// FUNCTION: 0x005CA590
+void EC::ChunkManager::LoadStatic(const Math::Vector4f& viewPoint)
+{
+    if (flag510 == 1) {
+        LoadSkydome();
+        LoadWind();
+        if (layoutType == 1) {
+            LoadTrees();
+            LoadLayoutChunk();
+            unsigned int i;
+            memset(&i, 0, sizeof(i));
+            while (i < rooms.count) {
+                IRoomLayout** slot = &rooms.Data()[i];
+                if (*slot != 0) {
+                    static_cast<CExteriorChunk*>(*slot)->BuildTreeForests(this);
+                }
+                ++i;
+            }
+        }
+        streamPoint.v = viewPoint.v;
+        Update();
+    }
+}
+
+// FUNCTION: 0x005CF920
+void* EC::ChunkManager::GetTreeController(int index)
+{
+    if (index <= i84 && arr80 != 0) {
+        return arr80 + index;
+    }
+    return &g_emptyString;
 }
 
 // FUNCTION: 0x005CF950
@@ -233,6 +481,63 @@ void __thiscall EC::ChunkManager::SetChunkSize(float width, float height)
 void EC::ChunkManager::ResetAtmosphere()
 {
     SetAtmosphere(&this->areaAtmosphere);
+}
+
+// FUNCTION: 0x005CFD60
+void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader* gff)
+{
+    typedef ECBase::ECString (Gff4::StructReader::*ReadString)(unsigned int, const ECBase::ECString&);
+    ReadString read = reinterpret_cast<ReadString>(&Gff4::StructReader::ReadWStringById);
+    s2c = (gff->*read)(0xbd3, ECBase::ECString());
+}
+
+// FUNCTION: 0x005CFED0
+void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader* reader)
+{
+    struct __declspec(align(16)) Workspace {
+        Math::Vector4f out;
+        union Storage {
+            unsigned int readerStorage[sizeof(Gff4::StructReader) / sizeof(unsigned int)];
+            struct { float x, y, z, w; } defaults;
+        } storage;
+        Gff4::ListReader list;
+        Gff4::TemplateView view;
+    } work;
+
+    reader->ReadList(&work.list, reader->GetTemplateView(work.storage.readerStorage)->FindFieldById(0xd1b));
+    unsigned int* listData = work.list.first;
+    if (listData != 0) {
+        unsigned int count = *listData;
+        if (count != 0) {
+            i84 = count;
+            ECBase::ECString* controllers = new ECBase::ECString[count];
+            arr80 = controllers;
+            int i = 0;
+            if (i < i84) {
+                const wchar_t* empty = 0;
+                int offset = 0;
+                do {
+                    typedef Gff4::StructReader* (Gff4::ListReader::*ReadElement)(void*, unsigned int);
+                    ReadElement read = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetStructElement);
+                    (work.list.*read)(work.storage.readerStorage, i);
+                    Gff4::StructReader* element = reinterpret_cast<Gff4::StructReader*>(work.storage.readerStorage);
+                    Gff4::Field* field = element->GetTemplateView(&work.out)->FindFieldById(0xd19);
+                    const wchar_t* name = static_cast<const wchar_t*>(element->ReadStringPtr(field, &empty));
+                    arr80[offset].Assign(name);
+                    ++offset;
+                    ++i;
+                } while (i < i84);
+            }
+        }
+    }
+    if (reader->GetTemplateView(work.storage.readerStorage)->FindFieldById(0xd31) != 0) {
+        work.storage.defaults.x = 0.0f;
+        work.storage.defaults.y = 0.0f;
+        work.storage.defaults.z = 0.0f;
+        work.storage.defaults.w = 1.0f;
+        reader->ReadFloatVector4(&work.out, reader->GetTemplateView(&work.view)->FindFieldById(0xd31), &work.storage.defaults);
+        v90 = work.out;
+    }
 }
 
 // From src/World/0x005D0E20_EC_ChunkManager_GetRoomIdOfCell.cpp

@@ -4,6 +4,7 @@
 // are the slots the address library names under this class, with their `ret` sizes; the folded ones (slots 3, 6, 7,
 // 21, 23, 27, 28, 31) are not declared.
 #include "IRoomLayout.h"
+#include "EC/ModelPlacementArray.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
 
@@ -14,6 +15,7 @@ class ChunkTile;
 
 class CExteriorChunk : public IRoomLayout {
 public:
+    CExteriorChunk(int id, int cellIndex, const ECBase::ECString& name);  // 0x005CF790
     virtual ~CExteriorChunk();                                  // slot 0 (deleting 0x005CEA60)
     virtual bool IsLoaded();                                    // slot 1, 0x005CE380 (loadState == 1)
     virtual void* GetSceneObject(unsigned int index);           // slot 4, 0x005CE3D0 (ret 4)
@@ -26,19 +28,26 @@ public:
     virtual bool IsLoadPending();                               // slot 29, 0x005CD2D0
     virtual void CountModelUses(void* counts);                  // slot 30, 0x005CF5A0 (ret 4)
     bool LoadTiles(ChunkManager* layout);                       // 0x005CF4D0 (ret 4)
+    bool LoadTileLevel(int level, const CResRef& resource, ChunkManager* layout);  // 0x005CF030
     void LoadRml(ChunkManager* parent);                         // 0x005CEA80
     void ReadRmlHeader(Gff4::StructReader* reader, ChunkManager* parent);  // 0x005CD970
     void BuildTreeForests(ChunkManager* chunkManager);          // 0x005CBDE0
     void AddDetailRef(int index);                               // 0x005CBC70
     bool LoadDetailRim(int index, bool blocking);               // 0x005CC0D0
+    bool EnsurePoolId(int index);                               // 0x00722AE0
     void ReleaseDetailRef(int index);                           // 0x005CC640
 
     int cellIndex;                                              // +0x2E0
     ECBase::ECString name;                                      // +0x2E4
-    char pad_0300[0x40];                                        // +0x300 to +0x340
+    int detailRefs[2];                                         // +0x300 (ReleaseDetailRef)
+    ECBase::ECString detailNames[2];                            // +0x308 (LoadTiles)
     ECBase::ECDynArray<ChunkTile*> chunks;                      // +0x340
-    char pad_0350[0x20];                                        // +0x350 to the end
+    ModelPlacementArray placements;                            // +0x350 (GetModelPlacements)
+    char pad_035C[0x14];                                        // +0x35C to the end
 };
 }
 typedef char EC__CExteriorChunk_off_name[offsetof(EC::CExteriorChunk, name) == 0x2E4 ? 1 : -1];
+typedef char EC__CExteriorChunk_off_detailRefs[offsetof(EC::CExteriorChunk, detailRefs) == 0x300 ? 1 : -1];
+typedef char EC__CExteriorChunk_off_detailNames[offsetof(EC::CExteriorChunk, detailNames) == 0x308 ? 1 : -1];
+typedef char EC__CExteriorChunk_off_placements[offsetof(EC::CExteriorChunk, placements) == 0x350 ? 1 : -1];
 typedef char EC__CExteriorChunk_size[sizeof(EC::CExteriorChunk) == 0x370 ? 1 : -1];

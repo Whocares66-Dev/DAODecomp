@@ -8,8 +8,10 @@
 #include <vector>
 #include <stddef.h>
 
+namespace ECBase { template<class T> class ECDynArray; }
+
 class CResGFF;
-class CItem;
+class CCItem;
 class AnimBase;
 class C2DASource;
 
@@ -23,8 +25,8 @@ public:
 
     void ApplySkinTintToParts(TintBlock tint, std::vector<TintBlock>* parts);  // 0x007494D0
     bool BodyModels(std::vector<std::wstring>* names, std::vector<TintBlock>* tints);  // 0x0074B7E0
-    CAppearance* copyAppearance(const CAppearance& src);            // 0x007F41D0
-    void ClearInventorySlot(int invSlot, CItem* item);              // 0x007489C0
+    CAppearance(const CAppearance& src);            // 0x007F41D0
+    void ClearInventorySlot(int invSlot, CCItem* item);             // 0x007489C0
     void ClearSlots();                                              // 0x00748240
     void CopyFrom(CAppearance* src);                                // 0x0074A610
     static void __stdcall EquipmentPartName(ECBase::ECString* out, unsigned char part);  // 0x00748120
@@ -46,7 +48,7 @@ public:
     int GetSlotTintOverride(unsigned char slot);                    // 0x00747DF0
     unsigned char GetSlotVariation(unsigned char slot);             // 0x00747D30
     ECBase::ECString GetTattooMaskFile();                              // 0x007486C0
-    bool HeadModels(std::vector<std::wstring>* names, bool flag, bool fixed);  // 0x0074B010
+    bool HeadModels(ECBase::ECDynArray<ECBase::ECString>* names, bool flag, bool fixed);  // 0x0074B010
     // 0x00748160: a member that does not read this (ret 8, the arguments at [esp+4] and [esp+8]); its callers load ecx
     // with the appearance (UpdateHeadPartVisibility 0x006A6C1F mov ecx,esi; SetupHeadParts 0x006BFCD0)
     bool HeadPartName(ECBase::ECString* out, unsigned char part);
@@ -62,14 +64,16 @@ public:
     bool LoadSlotTints(void* record, unsigned int slot);            // 0x00749BE0
     bool LoadTattooTint(void* dest);                                // 0x00749B60
     static void* __cdecl ReadFromGff3(CAppearance* self, CResGFF* a, unsigned int* b, void* c);  // 0x00748AE0
+    ECBase::ECString PartModelName(unsigned int part, int head, bool useDefault);  // 0x0074AB40
     void ResetHead();                                               // 0x0074BA60
-    void SetBodyTintMask(int value);                                // setters called by ReadFromGff3 (folded bodies)
-    void SetBodyTint(int value);
-    void SetSkinTint(int value);
-    void SetTattooTint(int value);
-    void SetEyesColor(unsigned int value);
-    void SetHairColor(unsigned int value);
-    void SetTattoo(unsigned char value);
+    void SetBodyTintMask(int value);                                 // 0x00423EE0
+    void SetBodyTint(int value);                                     // 0x00747B70
+    void SetSkinTint(int value);                                     // 0x0081CDD0
+    void SetTattooTint(int value);                                   // 0x0054F750
+    void SetEyesColor(unsigned int value);                           // 0x00747B90
+    void SetHairColor(unsigned int value);                           // 0x005552B0
+    void SetTattoo(unsigned char value);                             // 0x00747B80
+    void SetUnk54(unsigned int value);                              // 0x00424090
     __forceinline unsigned short GetAppearanceType() const { return appearanceType; }
     static bool IsCombatHumanoid(unsigned int aprRow);              // 0x0069F030
     bool LoadFromGdaRow(void* out, unsigned row, int tableId);      // 0x007498F0 (the library files it under TintFile)

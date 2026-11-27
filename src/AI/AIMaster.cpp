@@ -14,8 +14,11 @@
 #include "CSCommandHandler.h"
 #include "CSSubActionHandler.h"
 #include "EffectsManager.h"
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
+#include "CCObject.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
 
 class CVirtualMachineScript;
 
@@ -106,9 +109,13 @@ namespace Clock {
 unsigned __int64 Microseconds();
 }
 
-__forceinline AIEventList::~AIEventList()
+inline Container12::~Container12()
 {
     reinterpret_cast<PooledList*>(this)->~PooledList();
+}
+
+__forceinline AIEventList::~AIEventList()
+{
 }
 
 extern int DAT_00b06afc[5];
@@ -138,6 +145,70 @@ void AIMaster::DeleteEventData(int type, void* data)
             ((DeletableObject*)data)->Release(1);
         }
     }
+}
+
+// FUNCTION: 0x0064A630
+int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, int param_6)
+{
+    CAIEvent* node = new CAIEvent();
+    node->dueDay = param_1;
+    node->dueMilliseconds = param_2;
+    node->callerId = param_3;
+    node->targetId = param_4;
+    node->kind = param_5;
+    node->data = (void*)param_6;
+    int found = 0;
+    void* it = eventQueue.GetFrontNode();
+    while (it != 0 && !found) {
+        int* pv = (int*)eventQueue.GetNodeValue(it);
+        int b = pv[2];
+        int a = pv[1];
+        EC::WorldTimer* wt = g_clientExoApp->worldTimer;
+        if (wt->CompareTimes(a, b, param_1, param_2) == 1) {
+            eventQueue.InsertBefore(node, it);
+            found = 1;
+        } else {
+            eventQueue.StepForward(&it);
+        }
+    }
+    if (!found)
+        eventQueue.PushBack(node);
+    return 1;
+}
+
+// FUNCTION: 0x0064A740
+int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int param_5, int param_6)
+{
+    int inserted;
+    CAIEvent* node = new CAIEvent();
+    inserted = 0;
+    node->dueDay = day;
+    node->dueMilliseconds = time;
+    node->callerId = param_3;
+    node->targetId = param_4;
+    node->kind = param_5;
+    node->data = (void*)param_6;
+    void* back = eventQueue.GetBackNode();
+    if (back != 0) {
+        do {
+            if (inserted)
+                break;
+            CAIEvent* ev = (CAIEvent*)eventQueue.GetNodeValue(back);
+            int ms1 = ev->dueMilliseconds;
+            int day1 = ev->dueDay;
+            EC::WorldTimer* wt = g_clientExoApp->worldTimer;
+            if (wt->CompareTimes(day1, ms1, day, time) == -1) {
+                eventQueue.InsertAfter(node, back);
+                inserted = 1;
+            } else {
+                eventQueue.StepBack(&back);
+            }
+        } while (back != 0);
+    }
+    if (!inserted) {
+        eventQueue.PushFront(node);
+    }
+    return 1;
 }
 
 // From src/AI/0x0064A850_AIMaster_EventPending.cpp
@@ -201,6 +272,46 @@ void AIMaster::ProcessEvent(AIEvent** ev)
     }
     if (p != 0) {
         DeleteEventData(type, p);
+    }
+}
+
+// FUNCTION: 0x0064A9D0
+void AIMaster::WriteEventQueue(void* saveRef)
+{
+    void* node;
+    int elem[2];
+    int out[2];
+    Gff4::Handle rec;
+    Gff4::BlockRef list;
+    Gff4::Handle handle;
+    unsigned int index;
+    ((Gff4::BlockRef*)saveRef)->GetGenericListField(&list, 0x40f6);
+    index = 0;
+    elem[0] = 0;
+    if (list.block != 0) {
+        AIEventList* q = &eventQueue;
+        rec.block = 0;
+        rec.unk4 = 0;
+        rec.typeWord = 0;
+        unsigned int n = q->GetCount();
+        list.ResizeList(n);
+        node = q->GetFrontNode();
+        while (node != 0) {
+            CAIEvent* ev = (CAIEvent*)q->GetNodeValue(node);
+            int* ep = (int*)list.GetGenericListElement(out, index);
+            elem[0] = ep[0];
+            elem[1] = ep[1];
+            if (elem[0] != 0) {
+                unsigned int t = ev->GetSaveStructType();
+                ((Gff4::BlockRef*)&elem)->NewStructBlock(t);
+                rec = *((Gff4::BlockRef*)&elem)->ResolveStruct(&handle);
+                if (rec.block != 0) {
+                    ev->WriteToSave(&rec);
+                }
+            }
+            q->StepForward(&node);
+            index = index + 1;
+        }
     }
 }
 
@@ -278,6 +389,30 @@ int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6
         return AddEventNow(outDay, outMs, a3, a4, a5, a6);
     }
     return 0;
+}
+
+static __forceinline CAIEvent* InitNewEvent(CAIEvent* ev, ObjectId callerId, ObjectId targetId, int kind)
+{
+    volatile CAIEvent* fields = ev;
+    fields->dueDay = 0;
+    fields->dueMilliseconds = 0;
+    fields->callerId = callerId;
+    fields->targetId = targetId;
+    fields->kind = kind;
+    return ev;
+}
+
+static __forceinline void SendNewEvent(AIMaster* self, CAIEvent* ev, void* data)
+{
+    ev->data = data;
+    self->ProcessEvent((AIEvent**)&ev);
+}
+
+// FUNCTION: 0x0064AD80
+int AIMaster::DeliverNow(ObjectId callerId, ObjectId targetId, int kind, void* data)
+{
+    SendNewEvent(this, InitNewEvent(new CAIEvent(), callerId, targetId, kind), data);
+    return 1;
 }
 
 // From src/AI/0x0064AE30_AIMaster_UpdateState.cpp
@@ -411,6 +546,22 @@ void AIMaster::UpdateObjects()
     }
 }
 
+// FUNCTION: 0x0064B240
+int AIMaster::ClearAILevel(void* object)
+{
+    CCObject* obj = (CCObject*)object;
+    unsigned int level = obj->aiLevel;
+    if (level <= 4) {
+        unsigned int objectId = obj->CGameObject_data.Get();
+        int r = levelLists[level].Remove(objectId);
+        if (r == 1) {
+            obj->SetAILevel(-1);
+        }
+        return r;
+    }
+    return 0;
+}
+
 // From src/AI/0x0064B2E0_AIMaster_AIMaster.cpp
 // FUNCTION: 0x0064B2E0
 AIMaster::AIMaster() : recordScriptNames(0)
@@ -423,6 +574,31 @@ AIMaster::AIMaster() : recordScriptNames(0)
     subActionHandler->Initialize();
 }
 
+// FUNCTION: 0x0064B400
+int AIMaster::SetAILevel(CCObject* object, unsigned int level)
+{
+    if (level > 4 || object == 0) return 0;
+    CCObject* obj = object;
+    if (obj->aiLevel != -1) ClearAILevel(obj);
+    int r = ((int)level == -1) ? 1 : levelLists[level].AddUnique(obj->CGameObject_data.Get());
+    if (r) obj->SetAILevel(level);
+    return r;
+}
+
+static __forceinline void AddTemplateField(Gff4::Template& t, unsigned int id, unsigned int type)
+{
+    t.AddField(id, Gff4::FieldType(type));
+}
+
+// FUNCTION: 0x0064B4D0
+int AIMaster::DefineSaveStruct(void* gffSchema)
+{
+    CAIEvent::RegisterSaveStructs((Gff4::RootedFile*)gffSchema);
+    Gff4::Template local(0x534d4941);
+    AddTemplateField(local, 0x40f6, 0xa000ffff);
+    return ((Gff4::RootedFile*)gffSchema)->AddTemplate(&local);
+}
+
 // From src/AI/0x006705F0_AIMaster_AppendCommaText.cpp
 // FUNCTION: 0x006705F0
 void AIMaster::AppendCommaText(const wchar_t* text)
@@ -431,3 +607,4 @@ void AIMaster::AppendCommaText(const wchar_t* text)
         scriptNames = (scriptNames + text) + L',';
     }
 }
+

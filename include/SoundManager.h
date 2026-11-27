@@ -28,6 +28,7 @@ class SoundManager {
 public:
     SoundManager();                                                   // 0x005B8DF0
     ~SoundManager();                                                  // 0x005B8F70
+    static SoundManager* s_instance;
     static SoundManager* Get();                                       // 0x005B9020
     bool SetReverbPreset(const ECBase::ECString& name, float unused, float time);  // 0x005B7790
     bool GetStringByRowId(int tableId, int rowId, int columnId, ECBase::ECString* out);  // 0x005B6BA0 (this unused)

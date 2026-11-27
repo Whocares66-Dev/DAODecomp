@@ -1,20 +1,89 @@
 #include "GUI/ScaleformResourceFile.h"
 
+inline Resources::~Resources() { Release(); }
+
+namespace GUI {
+
+// FUNCTION: 0x00522F50
+ScaleformResourceFile::~ScaleformResourceFile() {
+}
+
+// FUNCTION: 0x00522FC0
+bool ScaleformResourceFile::IsValid() {
+    return begin != 0;
+}
+
+// FUNCTION: 0x00522FD0
+SInt ScaleformResourceFile::Tell() {
+    return cursor - begin;
+}
+
 // FUNCTION: 0x00522FE0
-__int64 GUI::ScaleformResourceFile::LGetLength() {
+SInt64 ScaleformResourceFile::LGetLength() {
     return GetLength();
 }
 
 // FUNCTION: 0x00523060
-int GUI::ScaleformResourceFile::BytesAvailable() {
-    int len = GetLength();
-    int pos = Tell();
-    return len - pos;
+SInt ScaleformResourceFile::BytesAvailable() {
+    SInt length = GetLength();
+    SInt position = Tell();
+    return length - position;
+}
+
+// FUNCTION: 0x00523080
+SInt ScaleformResourceFile::Seek(SInt offset, SInt origin) {
+    SInt base = 0;
+    switch (origin) {
+    case Seek_Set:
+        base = 0;
+        break;
+    case Seek_Cur:
+        base = Tell();
+        break;
+    case Seek_End:
+        base = GetLength();
+        break;
+    }
+    SInt position = base + offset;
+    SInt length = GetLength();
+    SInt result = (position < length) ? position : GetLength();
+    cursor = begin + result;
+    return Tell();
+}
+
+// FUNCTION: 0x005230F0
+SInt ScaleformResourceFile::CopyFromStream(GFile*, SInt) {
+    return -1;
+}
+
+// FUNCTION: 0x00523100
+bool ScaleformResourceFile::Close() {
+    res.Release();
+    begin = 0;
+    cursor = 0;
+    return true;
+}
+
+// FUNCTION: 0x00523140
+SInt ScaleformResourceFile::GetLength() {
+    if (res.resource != 0) {
+        return res.Size();
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00523150
+SInt ScaleformResourceFile::GetErrorCode() {
+    if (res.resource != 0 && begin != 0) {
+        return 0;
+    }
+    return Error_FileNotFound;
 }
 
 // FUNCTION: 0x00523460
-const char* GUI::ScaleformResourceFile::GetFilePath()
-{
+const char* ScaleformResourceFile::GetFilePath() {
     s_path = name.ToNarrow();
     return s_path.c_str();
+}
+
 }

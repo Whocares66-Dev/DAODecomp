@@ -1,14 +1,9 @@
 #include "IRoomLayout.h"
-#include "Renderer/FrameBufferEffects.h"
-#include <vector>
-#include "ECBase/ECDynArray.h"
-#include <string.h>
+#include "FreeLODMemoryTask.h"
 #include "IAreaLayout.h"
-
-namespace GraphicsStructures {
-class Object;
-}
-
+#include "Multithreading/ThreadManager.h"
+#include "Renderer/FrameBufferEffects.h"
+#include <string.h>
 
 // FUNCTION: 0x00423E70
 void* IRoomLayout::GetName()
@@ -64,6 +59,23 @@ GraphicsStructures::SpeedTreeForest* IRoomLayout::GetPlainTreeForest()
     return (GraphicsStructures::SpeedTreeForest*)(forest108);
 }
 
+inline FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b)
+    : Multithreading::Task(7)
+{
+    poolA = reinterpret_cast<void*>(b);
+    poolB = reinterpret_cast<void*>(a);
+}
+
+// FUNCTION: 0x005D2230
+void IRoomLayout::QueueFreeLevelMemory(int level)
+{
+    unsigned int b = poolIds[level];
+    unsigned int a = poolIds[level + 2];
+    Multithreading::ThreadManager::Get()->QueueTask(new FreeLODMemoryTask(a, b), 0);
+    poolIds[level] = -1;
+    poolIds[level + 2] = -1;
+}
+
 // FUNCTION: 0x005D33B0
 int IRoomLayout::GetState()
 {
@@ -96,6 +108,12 @@ void* IRoomLayout::GetSceneObject(unsigned int index)
     GraphicsStructures::Object* result = 0;
     if (index < GetSceneObjectCount()) result = sceneObjects[index];
     return (void*)(result);
+}
+
+// FUNCTION: 0x00A28B30
+unsigned int IRoomLayout::GetSceneObjectCount()
+{
+    return sceneObjects.InlineSize();
 }
 
 // FUNCTION: 0x00A28FC0

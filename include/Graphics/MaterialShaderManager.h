@@ -21,14 +21,16 @@ public:
     static Graphics::MaterialShaderManager* Get();  // 0x004FE090
     Multithreading::SynchSafePointer<Graphics::MaterialShader> GetPixelShader(const std::wstring& name);  // 0x004FE680
     Multithreading::SynchSafePointer<Graphics::MaterialShader> GetVertexShader(const std::wstring& name);  // 0x004FE7F0
-    Multithreading::SynchSafePointer<Graphics::MaterialShader> LoadVertexShader(std::wstring* name, const Multithreading::SynchSafePointer<MaterialShader>* existing);  // 0x004FE3D0
+    Multithreading::SynchSafePointer<Graphics::MaterialShader> LoadVertexShader(const ECBase::ECString& name, const Multithreading::SynchSafePointer<MaterialShader>* existing);  // 0x004FE3D0
     MaterialShaderManager();  // 0x004FE020
     void ReloadPixelShaders();  // 0x004FE580
     void ReloadVertexShaders();  // 0x004FE600
-    Multithreading::SynchSafePointer<Graphics::MaterialShader> LoadPixelShader(const ECBase::ECString* name, const Multithreading::SynchSafePointer<MaterialShader>* existing);  // 0x004FE240
+    Multithreading::SynchSafePointer<Graphics::MaterialShader> LoadPixelShader(const ECBase::ECString& name, const Multithreading::SynchSafePointer<MaterialShader>* existing);  // 0x004FE240
 
     static Multithreading::SynchSafePointer<MaterialShader> s_defaultPixelShader;
+    static Multithreading::SynchSafePointer<MaterialShader> s_defaultVertexShader;
     static ECBase::ECString s_pixelShaderExtension;
+    static ECBase::ECString s_vertexShaderExtension;
 
     ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialShader> > vertexShaders;  // +0x4
     ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialShader> > pixelShaders;  // +0x14

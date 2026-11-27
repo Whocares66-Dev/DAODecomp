@@ -10,10 +10,9 @@
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
 class ILayoutPolicy;
-namespace Core { class MapHolder; }
 namespace EC { class CExteriorChunk; class ChunkViewer; }
 namespace Gff4 { class StructReader; }
-namespace Graphics { class ISceneInstance; }
+namespace Graphics { class IBaseObject; class ISceneInstance; }
 namespace GraphicsStructures { class CSpeedTreeWind; class SpeedTreeLibrary; }
 namespace Math { class Vector4f; }
 
@@ -29,8 +28,7 @@ public:
     void* GetRoomBoundsMax(void* outVec3, int roomId);  // 0x005D0D40
     void* GetRoomBoundsMin(void* outVec3, int roomId);  // 0x005D0C80
     int GetRoomIdOfCell(int key);  // 0x005D0E20
-    // 0x005D0E00: the name of the room's bounds (roomBounds.FindValue 0x005D0B10, then +0x18)
-    ECBase::ECString& GetRoomName(int roomId);
+    ECBase::ECString& GetRoomName(int roomId);  // 0x005D0E00
     void* GetTreeController(int index);  // 0x005CF920
     bool HasPendingRooms();  // 0x005C9170
     void Initialize(Graphics::ISceneInstance* scene);  // 0x005C9690
@@ -46,20 +44,22 @@ public:
     void ReadAtmosphere(Gff4::StructReader* gff);  // 0x005D00B0
     void ReadGlobalWindName(Gff4::StructReader* gff);  // 0x005CFD60
     void ReadLightSubsets(Gff4::StructReader* gff);  // 0x005D0950
-    void ReadTreeControllers(void* gff);  // 0x005CFED0
+    void ReadTreeControllers(Gff4::StructReader* gff);  // 0x005CFED0
     void RemakeTreeBounds();  // 0x005C8520
     void RemovePendingRoom(void* room);  // 0x005C92B0
     void ResetAtmosphere();  // 0x005CFBD0
     void SetAtmosphere(void* src);  // 0x005CFB70
     void SetChunkSize(float width, float height);  // 0x005CF950
     static void __cdecl SetGlobalFlags(unsigned int bits);  // 0x005C8410
-    void SetViewer(void* viewer);  // 0x005C97F0
+    void SetViewer(ChunkViewer* viewer);  // 0x005C97F0
+    __forceinline void SetViewer(void* viewer) { SetViewer(static_cast<ChunkViewer*>(viewer)); }
     void Unload();  // 0x005C8670
-    void UpdateRoomState(void* room, void* unused1, int unused2);  // 0x005C8430
+    void UpdateRoomState(IRoomLayout* room, ChunkViewer** viewers, int viewerCount);  // 0x005C8430
     void UpdateRoomStates();  // 0x005C9900
     void Update();  // 0x005CA1B0 (the layout update: the streaming point from the viewers or the camera)
 
     static ChunkManager* s_instance;
+    static unsigned int s_globalFlags;
     static const double s_viewerJumpDistanceSquared;
 
     Multithreading::Mutex mutex4B0;  // +0x4B0
@@ -84,13 +84,13 @@ public:
     Math::Vector4f field520;  // +0x520 structs.csv (movaps [esi+0x520] in Initialize, 0x005C970A)
     IRoomLayout* layoutChunk;  // +0x530 structs.csv
     GraphicsStructures::SpeedTreeLibrary* f534;  // +0x534 structs.csv
-    Graphics::ISceneInstance* scene538;  // +0x538 structs.csv
+    Graphics::IBaseObject* scene538;  // +0x538: the skydome (LoadSkydome calls IBaseObject::SetFlagBits)
     GraphicsStructures::CSpeedTreeWind* speedTreeWind;  // +0x53C structs.csv
     int f540;  // +0x540 structs.csv
     char pad_0544[0xC];  // +0x544 nothing proves a field here
     Math::Vector4f streamPoint;  // +0x550 structs.csv
     bool useViewers;  // +0x560 structs.csv
-    bool f561;  // +0x561 structs.csv
+    unsigned char f561;  // +0x561: copied from EclipseGame::f258 without a bool conversion
     char pad_0562[0xE];  // +0x562 nothing proves a field here
     Math::Vector4f field570;  // +0x570
     bool f580;  // +0x580 structs.csv

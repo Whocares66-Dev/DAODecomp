@@ -123,7 +123,7 @@ public:
     void* CreateObject(int type, ResRef* templateRef, const Math::Vector4f* position);  // 0x00687830
     CCObject* CreateObjectFromTemplate(int type, ResRef* templateRef, const Math::Vector4f* position);  // 0x006861F0
     bool CreatePool(ResRef* name, unsigned int size);  // 0x00687410
-    void CreaturesInTheWay(CCCreature* creature, const Math::Vector4f* pos, int zero, ECBase::ECDynArray<CCCreature*>* out);  // 0x0073F230
+    void CreaturesInTheWay(CCCreature* creature, const Math::Vector4f* pos, bool filter, ECBase::ECDynArray<CCCreature*>* out);  // 0x0073F230 (filter passed on to ObjectsNearCreature as pushed)
     static int __stdcall CreatureContactTest(MovementPath* mover, const float* position, unsigned int id, float x, float y, float radius, int distanceMode, int discMode, unsigned int* outId);  // 0x0073D570
     void DeleteListedObjects();  // 0x0067CBA0
     void DeleteObjectById(unsigned int id);  // 0x0067AE60 (DeleteListedObjects 0x0067CBE2: one id pushed, ecx = this)

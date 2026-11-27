@@ -11,9 +11,9 @@ public:
     ~CombatAnimTable();                                                    // 0x00A3B1A0
     // members: callers keep this in ecx for it (0x00A3AE63), though its body never reads it
     void Load(unsigned int tableId, void* firstColumns, void* secondColumns, void* thirdColumns);  // 0x00A3B240
-    int GetColumnBitWidth(unsigned int columnId, void* gdaTable);          // 0x00A3A260
+    int GetColumnBitWidth(unsigned int columnId, C2DASource* gdaTable);    // 0x00A3A260
     void ComputeColumnWidths(ECBase::ECDynArray<int>* columnIds, ECBase::ECDynArray<unsigned int>* outWidths,
-                             int* totalBits, void* gdaTable);              // 0x00A3AE10
+                             int* totalBits, C2DASource* gdaTable);        // 0x00A3AE10
     bool ReadRowColumns(unsigned int row, ECBase::ECDynArray<int>* columnIds,
                         ECBase::ECDynArray<unsigned int>* outValues, C2DASource* gdaTable);  // 0x00A3AEF0
     unsigned int PackBitList(ECBase::ECDynArray<unsigned int>* values,
@@ -22,6 +22,11 @@ public:
                   int totalBits, ECBase::ECDynArray<unsigned int>* outValues);               // 0x00A3AD20
     unsigned int PackKey(unsigned int first, unsigned int second, unsigned int third);       // 0x00A3A340
     void UnpackKey(unsigned int key, unsigned int* first, unsigned int* second, unsigned int* third);  // 0x00A3A2E0
+    unsigned int PackKeyFromLists(void* firstValues, void* secondValues, void* thirdValues);  // 0x00A3A440
+    unsigned int PickRandomRow(unsigned int key);                          // 0x00A3A4A0
+    unsigned int PickRandomAnimation(void* firstValues, void* secondValues, void* thirdValues);  // 0x00A3A510
+    // avoids the attacker's last row: reads CombatAnimPicker::lastPickByAttacker (+0x50)
+    unsigned int PickNonRepeating(unsigned int key, unsigned int attackerId);  // 0x00A3AFE0
     unsigned int PickAnimation(void* firstValues, void* secondValues, void* thirdValues, unsigned int attackerId);  // 0x00A3B0D0
 
     Map<unsigned int, ECBase::ECDynArray<unsigned int>*> rowsByKey;  // +0x00

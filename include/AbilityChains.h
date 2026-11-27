@@ -1,22 +1,40 @@
 #pragma once
-// Drafted by tools/gen_headers.py for AbilityChains: verify and fix; every line is from what matched files prove.
+
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECList.h"
+#include "SmartData/Attribute.h"
 #include <stddef.h>
-class AbilityInstance; class AbilityNode; class CCCreatureStats; class GuiAbilityRecord; class PairArray; class ResRef; class Stub;
-namespace ECBase { class ECString; }
+
+class Ability;
+class AbilityGUIInfo;
+class AbilityInstance;
+class AbilityTreeNode;
+class CCCreatureStats;
+class ResRef;
+
+typedef SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo*> > AbilityChainList;
 
 class AbilityChains {
 public:
-    void AddNodeRecursive(ECBase::ECList<AbilityNode*>* list, int depth);  // 0x0062DB40
-    static void Build();  // 0x0062E050
-    static PairArray CollectEntriesNotIn(PairArray* l, PairArray* oth);  // 0x0062E2C0
     AbilityInstance* CreateAbilityInstance(unsigned int abilityId, int hint, const ECBase::ECString& itemTag, ResRef* resRef);  // 0x0062D960
-    AbilityNode* CreateNode(AbilityNode* parent);  // 0x0062DAB0
-    static void Find(CCCreatureStats* stats, int kind, int b);  // 0x0062E9C0
-    void Walk(CCCreatureStats* stats, Stub* chain, int* out, int depth, unsigned mask);  // 0x0062DCD0
+    AbilityChains* CreateNode(Ability* ability);  // 0x0062DAB0
+    void AddNodeRecursive(ECBase::ECList<Ability*>* list, int depth);  // 0x0062DB40
+    void Walk(CCCreatureStats* stats, AbilityChainList* chain, int* out, int depth, unsigned int mask);  // 0x0062DCD0
+    static void Build();  // 0x0062E050
+    static void Find(CCCreatureStats* stats, int kind, int mask);  // 0x0062E9C0
 
-    char children[16];  // +0x0
-    GuiAbilityRecord* data;  // +0x10
+    ECBase::ECDynArray<AbilityChains*> children;  // +0x0
+    Ability* data;  // +0x10
+
+private:
+    __forceinline explicit AbilityChains(Ability* const& ability);
+
+    static AbilityTreeNode s_skillRoot;
+    static AbilityTreeNode s_spellRoot;
+    static AbilityTreeNode s_talentRoot;
+    static unsigned char s_built;
 };
+
 typedef char AbilityChains_off_children[offsetof(AbilityChains, children) == 0x0 ? 1 : -1];
 typedef char AbilityChains_off_data[offsetof(AbilityChains, data) == 0x10 ? 1 : -1];
+typedef char AbilityChains_size[sizeof(AbilityChains) == 0x14 ? 1 : -1];

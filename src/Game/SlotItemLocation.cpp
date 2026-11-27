@@ -1,62 +1,209 @@
 #include "SlotItemLocation.h"
-#include <map>
-#include <xtree>
+
+#include "CCItem.h"
+#include "Math/Vector3.h"
 #include "SlotItemIteratorImpl.h"
-#include "ItemLocation.h"
-#include "SmartData/Attribute.h"
 
-struct SlotLocationRecord {
-    int pad0[2];
-    unsigned int unk8;
-    unsigned int unkC;
+typedef Map<unsigned int, CCItem*> SlotMap;
+typedef SlotMap::Tree SlotEntries;
+typedef SlotEntries::_Mybase SlotTree;
+
+// The original calls these VC8 tree operations out of line.
+template<> SlotTree::iterator SlotTree::find(const unsigned int&);
+template<> SlotTree::_Pairib SlotTree::insert(const SlotTree::value_type&);
+template<> CCItem*& SlotEntries::operator[](const unsigned int&);
+template<> void SlotTree::clear();
+template<> SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
+
+struct SlotSearch {
+    SlotEntries::const_iterator it;
+    bool valid;
 };
 
-struct ItemRecord {
-    int pad0;
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
-};
+static __forceinline CCItem* const& CurrentItem(const SlotSearch& current, const SlotItemLocation* owner)
+{
+    return current.valid ? current.it->second : owner->slots.defaultValue;
+}
 
-// From src/Game/0x00797490_SlotItemLocation_LocationToPosition.cpp
+static __forceinline const unsigned int& CurrentSlot(const SlotSearch& current, const SlotItemLocation* owner)
+{
+    return current.valid ? current.it->first : owner->slots.key;
+}
+
+// FUNCTION: 0x00797420
+ItemLocationKey SlotItemLocation::PositionToLocation(void* position)
+{
+    const Vector3& point = *static_cast<const Vector3*>(position);
+    unsigned int slot = static_cast<unsigned int>(point.x);
+    unsigned int set = static_cast<unsigned int>(point.y);
+    return ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, set));
+}
+
 // FUNCTION: 0x00797490
 void* SlotItemLocation::LocationToPosition(void* outPosition, void* record)
 {
-    float* __restrict out = (float*)outPosition;
-    SlotLocationRecord* rec = (SlotLocationRecord*)record;
-    out[0] = (float)rec->unk8;
-    unsigned int b = rec->unkC;
-    out[1] = (float)b;
-    out[2] = 0.0f;
+    Vector3* __restrict out = static_cast<Vector3*>(outPosition);
+    const ItemLocationKey& location = *static_cast<const ItemLocationKey*>(record);
+    out->x = static_cast<float>(location.slot);
+    unsigned int set = location.set;
+    out->y = static_cast<float>(set);
+    out->z = 0.0f;
     return outPosition;
 }
 
-// From src/Game/0x00798410_SlotItemLocation_SlotItemLocation_constSlotItemLocation.cpp
 // FUNCTION: 0x00798410
 SlotItemLocation::SlotItemLocation(const SlotItemLocation& source)
     : ItemLocation(source), slots(source.slots), noSlot(source.noSlot)
 {
 }
 
-// From src/Game/0x007F4DE0_SlotItemLocation_CreateIterator.cpp
+// FUNCTION: 0x007F4DC0
+bool SlotItemLocation::SameKey(const ItemLocationKey& current, const ItemLocationKey& requested) const
+{
+    return current.slot == requested.slot;
+}
+
 // FUNCTION: 0x007F4DE0
 void* SlotItemLocation::CreateIterator()
 {
     return new SlotItemIteratorImpl(&slots);
 }
 
+// FUNCTION: 0x007F4EA0
+CCItem* SlotItemLocation::ItemIn(int slot)
+{
+    return GetItemAt(ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, -1)));
+}
+
+// FUNCTION: 0x007F4EE0
+int SlotItemLocation::GetSlotOfItem(CCItem* item)
+{
+    return FindItemLocationOrInvalid(item).slot;
+}
+
+// FUNCTION: 0x007F4F30
+CCItem* SlotItemLocation::GetItemByIndex(unsigned int index)
+{
+    return ItemIn(index);
+}
+
 // FUNCTION: 0x007F4F40
 unsigned int SlotItemLocation::GetItemIdAt(int slot)
 {
-    ItemRecord* item = (ItemRecord *)(ItemIn(slot));
+    CCItem* item = ItemIn(slot);
     if (item != 0) {
-        return item->attr.Get();
+        return item->CGameObject_data.Get();
     }
     return 0xffffffff;
 }
 
-// From src/Game/0x007F5290_SlotItemLocation_SlotItemLocation.cpp
+// FUNCTION: 0x007F4FD0
+unsigned char SlotItemLocation::ContainsItem(void* item)
+{
+    SlotMap::Iterator current((SlotMap::Iterator::UninitTag()));
+    SlotEntries::const_iterator& it = current.it;
+    const SlotEntries* entries = &slots.entries;
+    if (!entries->empty()) {
+        it = entries->begin();
+        current.valid = true;
+        while (current.valid) {
+            CCItem* const& value = current.valid ? it->second : slots.defaultValue;
+            if (value == item) {
+                return true;
+            }
+            if (!current.valid) {
+                break;
+            }
+            ++it;
+            if (it == entries->end()) {
+                return false;
+            }
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x007F5080
+ItemLocationKey* SlotItemLocation::FindItemLocation(ItemLocationKey* out, CCItem* item)
+{
+    SlotItemLocation* owner = this;
+    SlotSearch current;
+    unsigned int slot;
+    SlotEntries* entries = &slots.entries;
+    if (!entries->empty()) {
+        current.it = entries->begin();
+        current.valid = true;
+        while (current.valid) {
+            CCItem* const& value = CurrentItem(current, owner);
+            if (value == item) {
+                const unsigned int& key = CurrentSlot(current, owner);
+                slot = key;
+                out->set = -1;
+                out->slot = slot;
+                out->group = 0;
+                out->index = 0;
+                goto found;
+            }
+            if (!current.valid) {
+                break;
+            }
+            ++current.it;
+            if (current.it == entries->end()) {
+                break;
+            }
+        }
+    }
+    slot = owner->noSlot;
+    out->set = -1;
+    out->slot = slot;
+    out->group = 0;
+    out->index = 0;
+found:
+    // Keep the final two stores in the same order as the executable.
+    static_cast<volatile ItemLocationKey*>(out)->field14 = -1;
+    static_cast<volatile ItemLocationKey*>(out)->field10 = -1;
+    return out;
+}
+
+// FUNCTION: 0x007F51A0
+void SlotItemLocation::AddSlot(unsigned int slot)
+{
+    SlotEntries& entries = slots.entries;
+    SlotEntries::iterator end = entries.end();
+    if (entries.find(slot) == end) {
+        entries.insert(SlotEntries::value_type(slot, 0));
+    }
+}
+
+// FUNCTION: 0x007F5200
+void SlotItemLocation::AddAt(CCItem* item, const ItemLocationKey& location)
+{
+    SlotEntries& entries = slots.entries;
+    SlotEntries::iterator end = entries.end();
+    const unsigned int& slot = location.slot;
+    if (entries.find(slot) != end) {
+        entries[slot] = item;
+    }
+}
+
+// FUNCTION: 0x007F5250
+void SlotItemLocation::RemoveItem(CCItem* item)
+{
+    unsigned int slot = FindItemLocationOrInvalid(item).slot;
+    if (slot != noSlot) {
+        slots.entries[slot] = 0;
+    }
+}
+
 // FUNCTION: 0x007F5290
 SlotItemLocation::SlotItemLocation(void* owner, unsigned int invalidSlot)
     : ItemLocation((unsigned int)owner)
 {
     noSlot = invalidSlot;
+}
+
+// FUNCTION: 0x007F5320
+SlotItemLocation::~SlotItemLocation()
+{
+    slots.entries.clear();
 }

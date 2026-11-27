@@ -23,8 +23,8 @@ public:
     // virtual ~MapObject();  // override slot 1 of the table at +52, 0x007C7690 (not declared: secondary table)
     // virtual ~MapObject();  // override slot 0 of the table at +56, 0x007C76B0 (not declared: secondary table)
     void CopyPinsFrom(MapObject* other);  // 0x007C9440
-    void* FindPinByString(void* areaTag);  // 0x007C5E30
-    void* FindPinByTag(void* tag);  // 0x007C6110
+    MapLocation* FindPinByString(void* areaTag);  // 0x007C5E30
+    MapLocation* FindPinByTag(const ECBase::ECString& tag);  // 0x007C6110
     bool FindPinIndexByTag(const ECBase::ECString& tag, unsigned* outIndex);  // 0x007C5F40
     bool GetTrail(unsigned int index, void* outTrail);  // 0x007C76C0
     MapObject(void* arg);  // 0x007C89F0

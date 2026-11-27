@@ -22,7 +22,8 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
 3. **Strict Scope / Parallel Safety**:
    - Only edit `scratch/<ADDR>/` and, if strictly necessary, the header belonging to your assigned function's own class (`include/.../<Class>.h`).
    - **NEVER** edit `include/ECBase/ECString.h`, `tools/`, `src/` directly (let `tools/accept.py` file into `src/`), `C:\project\DAOAddressLibrary`, or headers owned by other active workers.
-   - **NEVER** commit or push (`git commit` / `git push`).
+   - **NEVER** run `git stash`, `git checkout`, `git reset`, `git commit`, or `git push`; the coordinator handles all git operations.
+   - **NEVER** leave temporary scratch directories or files in the repository root.
 
 4. **Compiler Flags**:
    - Standard engine, STL, Scaleform, PhysX, DirtySDK, Fesl, FaceFX: default `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR`.

@@ -26,6 +26,13 @@
 #include "ECBase/ECHashParams.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "Input.h"
+#include "SaveLoadProxy.h"
+#include "CAmbientDialogManager.h"
+#include "SmartData/TokenManager.h"
+#include "Eclipse/IPlatform.h"
 #include "GUI/DragonAgeGUISystem.h"
 
 extern LodManager g_lodManager;
@@ -105,6 +112,38 @@ static __forceinline void SetCursorText(GuiSystem* gui, const ECBase::ECString& 
     ((VFn)(*(void***)gui)[68])(gui, &text);
 }
 
+static __forceinline int GetLastAxisX(const GameMode* mode)
+{
+    return mode->lastAxis.x;
+}
+
+static __forceinline int GetLastAxisY(const GameMode* mode)
+{
+    return mode->lastAxis.y;
+}
+
+// the exe calls the import thunk 0x0041E870 directly (no dllimport)
+DWORD FUN_0041E870();
+
+unsigned int GameMode::s_timeInModes[13];
+
+static __forceinline Eclipse::IPlatform* GetPlatform(EclipseGame* game)
+{
+    return game->platform;
+}
+
+static __forceinline void SetPlatformCursor(const ECBase::ECString& name)
+{
+    GetPlatform(EclipseGame::Get())->SetCursorByName(const_cast<ECBase::ECString*>(&name));
+}
+
+// The token manager's object is cleared by name: the name is the caller's temporary.
+static __forceinline void ClearTokenObject(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString*>(&name)));
+}
+
 // FUNCTION: 0x0064CAF0
 Messages::ClassInfo* GameMode::StaticClassInfo() throw()
 {
@@ -119,7 +158,7 @@ unsigned short GameMode::GetLoadKind()
 }
 
 // FUNCTION: 0x0064D260
-GameMode::GameMode(const GameMode& other) : SmartObject(other), cameraRig(other.cameraRig), modeNumber(other.modeNumber), field_0x60(other.field_0x60), positionBlendFlag(other.positionBlendFlag), disablesSaving(other.disablesSaving), enablesSaving(other.enablesSaving), field_0x6C(other.field_0x6C), enterTime(other.enterTime), idleTime(other.idleTime), lastAxisX(other.lastAxisX), lastAxisY(other.lastAxisY), field_0x80(other.field_0x80) {}
+GameMode::GameMode(const GameMode& other) : SmartObject(other), cameraRig(other.cameraRig), modeNumber(other.modeNumber), field_0x60(other.field_0x60), positionBlendFlag(other.positionBlendFlag), disablesSaving(other.disablesSaving), enablesSaving(other.enablesSaving), field_0x6C(other.field_0x6C), enterTime(other.enterTime), idleTime(other.idleTime), lastAxis(other.lastAxis), field_0x80(other.field_0x80) {}
 
 // From src/GameModes/0x0064D2E0_GameMode_GetClassInfo.cpp
 // FUNCTION: 0x0064D2E0
@@ -140,6 +179,21 @@ SmartData::SmartObject* GameMode::Clone()
 void GameModeDialog::UpdateCursorShape(float dt)
 {
     GameMode::UpdateIdleCursor(dt);
+}
+
+// FUNCTION: 0x00694210
+GameMode::GameMode(int arg1, void* camera)
+{
+    cameraRig = (CameraRig*)camera;
+    field_0x6C = 0.75f;
+    field_0x60 = 0;
+    positionBlendFlag = 0;
+    idleTime = 0.0f;
+    disablesSaving = 0;
+    enablesSaving = 0;
+    field_0x80 = 0;
+    enterTime = 0;
+    modeNumber = -1;
 }
 
 // From src/GameModes/0x00694280_GameMode_GameMode.cpp
@@ -175,6 +229,65 @@ void GameMode::SetLodBandEdges()
     g_lodManager.skipDistanceScale = false;
 }
 
+// FUNCTION: 0x00694340
+void GameMode::ResetTimeInModes()
+{
+    for (int i = 0; i < 13; ++i) {
+        s_timeInModes[i] = 0;
+    }
+}
+
+// FUNCTION: 0x00694390
+void GameMode::SendTimeInModesTelemetry()
+{
+    ECBase::ECString s;
+    ECBase::ECString::Format(&s, L"Explore_%u", s_timeInModes[0] / 1000);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+
+    ECBase::ECString::Format(&s, L"Combat_%u", s_timeInModes[1] / 1000);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+
+    ECBase::ECString::Format(&s, L"Dialog_%u", s_timeInModes[4] / 1000);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+
+    ECBase::ECString::Format(&s, L"Cutscene_%u", s_timeInModes[5] / 1000);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+
+    ECBase::ECString::Format(&s, L"Chargen_%u", s_timeInModes[11] / 1000);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+
+    ECBase::ECString::Format(&s, L"PartyPick_%u", s_timeInModes[12] / 1000);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+
+    GameMode::ResetTimeInModes();
+}
+
+// FUNCTION: 0x006945A0
+void GameMode::Leave(int arg)
+{
+    int idx = modeNumber;
+    DWORD now = FUN_0041E870();
+    s_timeInModes[idx] = s_timeInModes[idx] + (now - enterTime);
+    ClearTokenObject(L"GameMode");
+}
+
+// FUNCTION: 0x00694640
+void GameMode::Update(float dt)
+{
+    UpdateCamera(dt);
+    if (ShouldUpdateLod()) {
+        g_lodManager.Update(dt);
+    }
+    UpdateInputContext();
+    UpdateCursorShape(dt);
+    CAmbientDialogManager::Get()->Update(dt);
+    if (g_clientExoApp->GetModule() != 0) {
+        if (UpdatesModule()) {
+            g_clientExoApp->GetModule()->Update(dt);
+        }
+    }
+}
+
 // From src/GameModes/0x006946E0_GameMode_OnPausedChanged.cpp
 // FUNCTION: 0x006946E0
 void GameMode::OnPausedChanged(bool paused)
@@ -193,6 +306,26 @@ void GameMode::OnPausedChanged(bool paused)
 void GameMode::UpdateCursorShape(float dt)
 {
     SetCursorText((GuiSystem *)(g_clientExoApp->guiSystem), L"");
+}
+
+// FUNCTION: 0x00694880
+void GameMode::UpdateIdleCursor(float dt)
+{
+    int axis = 0x2b;
+    AxisPair p;
+    Input::Get()->AxisPair((int*)&p, &axis);
+    bool changed = (p.x != GetLastAxisX(this) || p.y != GetLastAxisY(this));
+    if (changed) {
+        idleTime = 0.0f;
+        SetPlatformCursor(L"standard");
+    } else {
+        dt = idleTime + dt;
+        idleTime = dt;
+        if (dt > 3.0f) {
+            SetPlatformCursor(L"hidden_cursor");
+        }
+    }
+    static_cast<AxisPair&>(lastAxis) = p;
 }
 
 // FUNCTION: 0x006949A0
@@ -266,6 +399,35 @@ void GameMode::RegisterHandler_PrevPageMessage()
     ((MessageRegistry*)this)
         ->Register(
             (unsigned int*)GameMode::StaticClassInfo(), (unsigned int*)&PrevPageMessage::s_classInfo, (unsigned int)h);
+}
+
+// FUNCTION: 0x00694AE0
+void GameMode::Enter()
+{
+    GetPlatform(EclipseGame::Get())->ReleaseCursor();
+    RegisterClass();
+    SmartData::TokenManager::Get()->RegisterToken(L"GameMode", this);
+    SetLodBandEdges();
+    g_lodManager.bandPassTimer = -1.0f;
+    SaveLoadProxy* proxy;
+    if (disablesSaving != 0) {
+        proxy = g_clientExoApp->saveLoadProxy;
+        proxy->savingAllowed = 0;
+    } else {
+        if (enablesSaving == 0) goto done;
+        proxy = g_clientExoApp->saveLoadProxy;
+        proxy->savingAllowed = 1;
+    }
+    proxy->PublishSavingEnabled();
+done:
+    DWORD t = FUN_0041E870();
+    idleTime = s_idleCursorSeconds;
+    enterTime = t;
+    int key = 0x2b;
+    int out[2];
+    int* pair = Input::Get()->AxisPair(out, &key);
+    lastAxis.x = pair[0];
+    lastAxis.y = pair[1];
 }
 
 // From src/GameModes/0x00694C20_GameMode_RegisterMessageHandlers.cpp

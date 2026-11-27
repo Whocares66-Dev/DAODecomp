@@ -6,15 +6,26 @@
 #include "Notifications.h"
 #include <intrin.h>
 #include "ECResMan/ResMan.h"
+#include "OnlineFeatures.h"
+#include "ContentManager.h"
+#include "Offer.h"
+#include "AddInsManager.h"
+#include "MD5.h"
+#include "Stub.h"
+#include "CClientOptions.h"
+#include "TiXml.h"
+#include "EngineServices.h"
+#include "ECLog.h"
+#include "HttpManager.h"
+#include "Online/HttpRequest.h"
+
+extern AddInsManager g_addInsManager;
+extern CClientOptions* g_ClientOptions;
 
 template<> void* ECBase::ECDynArray<AddInItem>::At(unsigned int);
 
 template<> void std::vector<AddInItem>::push_back(const AddInItem& value);
 
-class OnlineFeatures {
-public:
-    void SendOnlineTelemetry(unsigned int a, unsigned int b, const ECBase::ECString& s, int c);
-};
 
 
 // From src/Online/0x0049B310_OfferManager_Update.cpp
@@ -46,6 +57,30 @@ static __forceinline void ReplaceAllStr(ECBase::ECString& s, const ECBase::ECStr
     s.ReplaceAll(const_cast<ECBase::ECString*>(&from), const_cast<ECBase::ECString*>(&to));
 }
 
+// FUNCTION: 0x00497670
+bool OfferManager::AddOfferSource(const ECBase::ECString* a, const ECBase::ECString* b, int priority, bool withSubfolders)
+{
+    bool result = false;
+    if (withSubfolders) {
+        bool ok = ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), true, priority, 0, 0, 0, 0) != 0;
+        if (ok) { result = true; } else {
+            ok = ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), true, priority, 0, 0, 0, 0) != 0;
+            if (ok) {
+                result = true;
+            }
+        }
+    } else {
+        bool ok = ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), false, priority, 0, 0, 0, 0) != 0;
+        if (ok) { result = true; } else {
+            ok = ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), false, priority, 0, 0, 0, 0) != 0;
+            if (ok) {
+                result = true;
+            }
+        }
+    }
+    return result;
+}
+
 // FUNCTION: 0x00497A30
 bool OfferManager::ReleaseOfferSource(const ECBase::ECString& name)
 {
@@ -57,6 +92,49 @@ bool OfferManager::ReleaseOfferSource(const ECBase::ECString& name)
     }
     _ReadWriteBarrier();
     return true;
+}
+
+// FUNCTION: 0x00497B60
+ECBase::ECDynArray<Offer>* OfferManager::GetOfferList()
+{
+    return &offers70;
+}
+
+// out of line in the exe (0x004C3F90)
+template<> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
+// the character's address, clamped to the terminator past the end (std::wstring's checked element access)
+static __forceinline wchar_t* ClampedCharAt(ECBase::ECString* s, unsigned int i)
+{
+    if (i <= s->size()) {
+        return const_cast<wchar_t*>(s->c_str()) + i;
+    }
+    _ReadWriteBarrier();
+    unsigned int n = s->size();
+    return const_cast<wchar_t*>(s->c_str()) + n;
+}
+
+// FUNCTION: 0x004988B0
+void __stdcall OfferManager::DecodeObfuscatedString(ECBase::ECString* key, ECBase::ECString* s)
+{
+    if (!s->empty()) {
+        if (!key->empty()) {
+            unsigned char digest[16]; memset(digest, 0, sizeof(digest));
+            MD5 md5;
+            md5.HashString((WString*)key, digest);
+            int k = 0;
+            for (unsigned i = 0; i < (unsigned)s->size(); i += 2) {
+                if (k == 0x10) {
+                    k = 0;
+                }
+                unsigned char b = (unsigned char)(L"0x" + s->CheckedSubstring(i, 2)).WideToLong();
+                b ^= digest[k];
+                *ClampedCharAt(s, i >> 1) = (wchar_t)(b + 0x30);
+                k++;
+            }
+            s->resize((unsigned)s->size() >> 1);
+        }
+    }
 }
 
 // From src/Online/0x00498DC0_OfferManager_ApplyTextureQuality.cpp
@@ -107,6 +185,58 @@ void OfferManager::ApplyTextureQuality(int quality)
     }
 }
 
+static __forceinline AddInItem& UncheckedGet(ECBase::ECDynArray<AddInItem>& arr, unsigned int i)
+{
+    AddInItem* first = (AddInItem* volatile&)arr.RawFirstRef();
+    unsigned int sz = first ? (unsigned int)(arr.RawLast() - first) : 0;
+    if (i < sz)
+        return ((AddInItem* volatile&)arr.RawFirstRef())[i];
+    return ECBase::ECDynArray<AddInItem>::s_default;
+}
+
+// FUNCTION: 0x00499880
+void OfferManager::SendAddInTelemetry()
+{
+    bool changed = false;
+    unsigned int i = 0;
+    if (addIns0.GetCount() > 0) {
+        ECBase::ECDynArray<AddInItem>& prev = addIns;
+        do {
+            bool missing = true;
+            for (unsigned int j = 0; j < prev.Count(); ++j) {
+                if (UncheckedGet(addIns0, i).w38 == UncheckedGet(prev, j).w38) {
+                    missing = false;
+                    break;
+                }
+            }
+            changed |= missing;
+            if (missing && EclipseGame::Get()) {
+                ECBase::ECString* name = &UncheckedGet(addIns0, i).w38;
+                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f4152, name, 0);
+            }
+            ++i;
+        } while (i < addIns0.GetCount());
+        if (changed && EclipseGame::Get()) {
+            unk91 = 1;
+            OnlineFeatures* online = EclipseGame::Get()->GetOnlineFeatures();
+            if (online->contentManager)
+                online->contentManager->Refresh(1, 1);
+        }
+    }
+}
+
+// FUNCTION: 0x0049A730
+void OfferManager::SetOfferSeen(int offerId, bool seen)
+{
+    for (unsigned i = 0; i < offers70.Count(); ++i) {
+        Offer& offer = offers70[i];
+        if (offer.unk54 == offerId) {
+            g_addInsManager.MarkAddInSeen(&offer.unk00, seen);
+            return;
+        }
+    }
+}
+
 // From src/Online/0x0049A7C0_OfferManager_ResolveAddInImage.cpp
 // FUNCTION: 0x0049A7C0
 void OfferManager::ResolveAddInImage(unsigned int index)
@@ -126,6 +256,12 @@ void OfferManager::ResolveAddInImage(unsigned int index)
     static_cast<AddInItem*>(addIns0.At(index))->w118.Assign(L"DefaultAddIn");
 }
 
+// the text argument as the telemetry call takes it (a pointer to the caller's temporary)
+static __forceinline ECBase::ECString* TelemetryText(const ECBase::ECString& text)
+{
+    return const_cast<ECBase::ECString*>(&text);
+}
+
 // FUNCTION: 0x0049B310
 void OfferManager::Update()
 {
@@ -143,10 +279,59 @@ void OfferManager::Update()
                 (&p->notifications)->AddOfferAlert();
                 unk91 = 0;
                 if (EclipseGame::Get() != 0) {
-                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504e4f54, "offer", 0);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504e4f54, TelemetryText("offer"), 0);
                 }
             }
         }
+    }
+}
+
+// FUNCTION: 0x0049B420
+ECBase::ECString OfferManager::GetOfferXmlText(TiXmlElement* xmlElement)
+{
+    ECBase::ECString result(L"");
+    ECBase::ECString text;
+    if (g_ClientOptions) {
+        text = *g_ClientOptions->attr118.GetValueAddress();
+        text = text.ToLowerAscii();
+        if (xmlElement) {
+            TiXmlElement* child = xmlElement->FirstChildElement(text.ToNarrow().c_str());
+            const char* s = xmlElement->Attribute("DefaultText");
+            if (child && child->ToElement()) s = child->ToElement()->GetText();
+            else if (!s) s = xmlElement->GetText();
+            if (s) result.AssignUtf8(s);
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x0049B7B0
+bool OfferManager::GetDecodedOfferTextById(int offerId, ECBase::ECString* out)
+{
+    for (unsigned i = 0; i < offers70.Count(); ++i) {
+        Offer& offer = offers70[i];
+        if (offer.unk54 == offerId) {
+            GetDecodedOfferText(&offer, *out);
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x0049B870
+void OfferManager::ClearContentLists()
+{
+    while (u30.InlineSize() != 0) {
+        u30.RemoveAt(0);
+    }
+    while (u40.InlineSize() != 0) {
+        u40.RemoveAt(0);
+    }
+    while (u50.InlineSize() != 0) {
+        u50.RemoveAt(0);
+    }
+    while (u60.InlineSize() != 0) {
+        u60.RemoveAt(0);
     }
 }
 
@@ -206,6 +391,95 @@ void OfferManager::GetAddInUidsForModule(ECBase::ECString* moduleName, bool stri
     }
 }
 
+// FUNCTION: 0x0049FAB0
+void OfferManager::ClearSecondOffers()
+{
+    offers80.Clear(false);
+}
+
+// FUNCTION: 0x0049FAC0
+void OfferManager::ClearOffers()
+{
+    offers70.Clear(false);
+}
+
+// FUNCTION: 0x004A1380
+bool OfferManager::RequestWalletBalance()
+{
+    if (EclipseGame::Get() != 0) {
+        unsigned char flag = EclipseGame::Get()->GetOnlineFeatures()->unkDE;
+        if (flag != 0) {
+            HttpManager* http = EclipseGame::Get()->GetOnlineFeatures()->httpManager;
+            if (http != 0) {
+                Online::HttpRequest req(0x15, true);
+                http->QueueRequest(&req);
+                if (!Stub::ReturnFalse()) {
+                    if (EngineServices::Get() != 0) {
+                        ECLog::Log((ECLog*)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x5d4, 0x2e, L"Wallet balance requested.");
+                    }
+                }
+                OnlineFeatures* f = EclipseGame::Get()->GetOnlineFeatures();
+                if (f->contentManager != 0) {
+                    f->contentManager->SetWalletBalance(-3);
+                }
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x004A1780
+bool OfferManager::RequestEntitlements()
+{
+    if (EclipseGame::Get() != 0) {
+        unsigned char on = EclipseGame::Get()->GetOnlineFeatures()->unkDE;
+        if (on != 0) {
+            HttpManager* mgr = EclipseGame::Get()->GetOnlineFeatures()->httpManager;
+            Online::HttpRequest req(0x18, true);
+            if (!Stub::ReturnFalse()) {
+                if (EngineServices::Get() != 0) {
+                    ECLog::Log((ECLog*)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x674, 0x2e, L"Entitlements requested.");
+                }
+            }
+            if (mgr != 0) {
+                mgr->QueueRequest(&req);
+                ContentManager* cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
+                if (cm != 0) {
+                    cm->field_0x1AC.Set(1);
+                }
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x004A1EB0
+void OfferManager::ProcessResponses(ECBase::ECDynArray<OnlineRec24>* r)
+{
+    if (r != 0) {
+        for (unsigned int index = r->InlineSize() - 1; (int)index >= 0; index--) {
+            switch ((*r)[index].id) {
+            case 0x15:
+                HandleWalletResponse(&static_cast<OnlineRec24*>(r->At(index))->payload);
+                break;
+            case 0x16:
+                HandlePurchaseResponse(&static_cast<OnlineRec24*>(r->At(index))->payload);
+                break;
+            default:
+                continue;
+            case 0x18:
+                ParseEntitlementListResponse(&static_cast<OnlineRec24*>(r->At(index))->payload);
+                break;
+            case 0x19:
+                break;
+            }
+            r->RemoveAt(index);
+        }
+    }
+}
+
 // From src/Online/0x004A2850_OfferManager_ClearAddInItems.cpp
 // FUNCTION: 0x004A2850
 void OfferManager::ClearAddInItems()
@@ -220,6 +494,13 @@ void OfferManager::ClearAddInItems()
         }
         addIns0.RemoveAt(0);
     }
+}
+
+// FUNCTION: 0x004A2AE0
+OfferManager::~OfferManager()
+{
+    ClearAddInItems();
+    addIns.Clear(false);
 }
 
 // From src/Online/0x004A3CC0_OfferManager_SnapshotAddInItems.cpp
@@ -247,3 +528,25 @@ void OfferManager::ReloadOffers()
     ClearAddInItems();
     LoadOffers();
 }
+
+// FUNCTION: 0x004A5F10
+bool __stdcall OfferManager::HasOffer(int unused, const ECBase::ECString& name)
+{
+    bool result = false;
+    if (EclipseGame::Get() != 0) {
+        OnlineFeatures* features = EclipseGame::Get()->GetOnlineFeatures();
+        if (features->offerMgr != 0) {
+            ECBase::ECDynArray<Offer>* list = features->offerMgr->GetOfferList();
+            if (list != 0) {
+                for (unsigned int i = 0; i < list->size(); ++i) {
+                    if ((*list)[i].unk00 == name) {
+                        result = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return result;
+}
+

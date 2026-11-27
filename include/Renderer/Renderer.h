@@ -9,8 +9,14 @@
 #include "Renderer/ClearColor.h"
 #include "Renderer/FrameBufferEffects.h"
 
-class RenderObject;
-namespace Graphics { class GraphicsDriver; }
+namespace D3DDriver { class D3DGraphicsDriverManager; }
+namespace Graphics {
+class GraphicsDriver;
+class MaterialObjectInstance;
+class RenderTarget;
+class SwapChain;
+}
+namespace GraphicsStructures { class Font; }
 
 namespace Renderer {
 class ShaderParameter;
@@ -22,7 +28,7 @@ public:
     Renderer(Graphics::GraphicsDriver* dev, Multithreading::SynchSafePointer<void> target);  // 0x0045A9F0 (Renderer_Texture)
     Renderer(void* dev);  // 0x0045AB20 (Renderer_Device)
 
-    virtual void __stdcall ApplyCamera(void* camera, void* viewState);  // slot 0, 0x004597D0
+    virtual void ApplyCamera(void* camera, void* viewState);  // slot 0, 0x004597D0
     virtual bool IsValid();  // slot 1, 0x0045A9C0
     virtual void vf08();  // slot 2 (NoOp)
     virtual void RenderMovieFrame();  // slot 3, 0x00459B90
@@ -56,17 +62,20 @@ public:
     void SetClearFlags(unsigned int* flags);  // 0x004593F0
     static Renderer* __cdecl CreateForTexture(Graphics::GraphicsDriver* device, const Multithreading::SynchSafePointer<void>& target);  // 0x0045AE70
 
-    int unk4;  // +0x4
+    static ECBase::ECString s_physicsMaterialName;
+    static ECBase::ECString s_physicsSemanticName;
+
+    D3DDriver::D3DGraphicsDriverManager* unk4;  // +0x4
     Graphics::GraphicsDriver* device;  // +0x8
-    void* surface0C;  // +0xC
-    RenderObject* r10;  // +0x10
+    Graphics::SwapChain* surface0C;  // +0xC
+    Graphics::RenderTarget* r10;  // +0x10
     Multithreading::SynchSafePointer<void> synch14;  // +0x14
-    int unk1C;  // +0x1C
+    Graphics::RenderTarget* unk1C;  // +0x1C
     Multithreading::SynchSafePointer<void> synch20;  // +0x20
-    void* field28;  // +0x28
+    Graphics::MaterialObjectInstance* field28;  // +0x28
     std::vector<ShaderParameter> vec2C;  // +0x2C
-    int unk3C;  // +0x3C
-    unsigned char flag40;  // +0x40
+    GraphicsStructures::Font* unk3C;  // +0x3C
+    bool flag40;  // +0x40
     unsigned char flag41;  // +0x41
     unsigned char flag42;  // +0x42
     unsigned char flag43;  // +0x43
@@ -94,4 +103,11 @@ typedef char Renderer_off_frameEffects[offsetof(Renderer, frameEffects) == 0x60 
 typedef char Renderer_off_savedFrameEffects[offsetof(Renderer, savedFrameEffects) == 0x74 ? 1 : -1];
 typedef char Renderer_off_flag7C[offsetof(Renderer, flag7C) == 0x7C ? 1 : -1];
 typedef char Renderer_size[sizeof(Renderer) == 0x80 ? 1 : -1];
+
+// The renderer's checked vector accessor with a default element for out-of-range indices.
+template<class T> class VectorAtOrEmpty : public std::vector<T> {
+public:
+    T* AtOrEmpty(unsigned int index);
+    static T s_default;
+};
 }

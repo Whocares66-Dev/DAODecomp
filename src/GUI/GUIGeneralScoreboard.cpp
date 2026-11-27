@@ -1,47 +1,77 @@
 #include "GUI/GUIGeneralScoreboard.h"
-#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+#include "GUI/GeneralScoreboardEntry.h"
 #include "GUI/GUIScene.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include "SmartData/Attribute.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
+#include "SmartData/TokenManager.h"
 
-class TlkString;
+#pragma warning(disable: 4716)
 
-namespace SmartData {
-class IAttribute;
+#undef GetClassInfo
+#undef RegisterClass
+
+// FUNCTION: 0x0072D440
+GUI::GUIGeneralScoreboard::GUIGeneralScoreboard()
+    : GUIScene(L"GeneralScoreboard", L"GeneralScoreboard", 5, 0, 0),
+      GUIGeneralScoreboard_data(ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>(0))
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GeneralScoreboard", this);
+    AddNamedMember(L"Entries", &GUIGeneralScoreboard_data);
 }
 
-namespace GUI {
-class SubA {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    int a;
-};
+// FUNCTION: 0x0072D640
+Messages::ClassInfo* GUI::GUIGeneralScoreboard::GetClassInfo()
+{
+    return StaticClassInfo();
 }
 
-namespace GUI {
-class SubB {
-public:
-    virtual void OnNotify(void* attribute);
-    int b[4];
-};
+// FUNCTION: 0x0072D670
+int GUI::GUIGeneralScoreboard::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+        }
+    }
 }
 
-
-// From src/GUI/0x0072D730_GUI_GUIGeneralScoreboard_GUIGeneralScoreboard.cpp
 // FUNCTION: 0x0072D730
 GUI::GUIGeneralScoreboard::GUIGeneralScoreboard(const GUIGeneralScoreboard& other)
     : GUIScene(other), GUIGeneralScoreboard_data(other.GUIGeneralScoreboard_data)
 {
 }
 
-// From src/GUI/0x0072D970_GUI_GUIGeneralScoreboard_Clone.cpp
+// FUNCTION: 0x0072D7B0
+GUI::GUIGeneralScoreboard::~GUIGeneralScoreboard()
+{
+    GUIGeneralScoreboard_data.GetValueAddress()->DestroyAll(0);
+}
+
+// FUNCTION: 0x0072D840
+void GUI::GUIGeneralScoreboard::Close()
+{
+    GUI::GUIScene::Close();
+    GUIGeneralScoreboard_data.GetValueAddress()->DestroyAll(0);
+}
+
+// FUNCTION: 0x0072D860
+void GUI::GUIGeneralScoreboard::ForScript_AddGeneralScoreboardEntry(const ECBase::ECString& name, int a, int b, int c, bool d, bool e)
+{
+    GeneralScoreboardEntry* entry = new GeneralScoreboardEntry();
+    entry->attr58.Set(name);
+    entry->attr80.Set(a);
+    entry->attr90.Set(b);
+    entry->attrA0.Set(c);
+    entry->attrB0.Set(d);
+    entry->attrC0.Set(e);
+    GUIGeneralScoreboard_data.GetValueAddress()->push_back(entry);
+    GUIGeneralScoreboard_data.NotifyObservers();
+}
+
 // FUNCTION: 0x0072D970
 SmartData::SmartObject* GUI::GUIGeneralScoreboard::Clone()
 {

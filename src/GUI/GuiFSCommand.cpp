@@ -6,7 +6,6 @@
 #include "EclipseGame.h"
 #include "GUI/GUIManager.h"
 #include <windows.h>
-#include "InputModes.h" // verified class header (tools/adopt.py)
 #include "InputModes.h"
 #include "InputModeGroup.h"
 #include "GuiMovie.h"
@@ -24,9 +23,17 @@
 #include "CCItem.h"
 #include "CCCreatureStats.h"
 #include "GuiAbilityRecords.h"
-
-extern CRules* g_rules;
-void Gui_Get2DACellAsString(C2DASource* table, ECBase::ECString* out, int row, int column);
+#include "SmartData/TokenManager.h"
+#include "SmartData/NullAttribute.h"
+#include "SmartData/MemberIterator.h"
+#include "StopMovieMessage.h"
+#include "DateTimeLocalization.h"
+#include "LocString.h"
+#include "Input.h"
+#include "OnlineFeatures.h"
+#include "CCObject.h"
+#include "IGUISystem.h"
+#include <string>
 
 extern CRules* g_rules;
 
@@ -38,8 +45,6 @@ __forceinline unsigned int Hash(const ECBase::ECString& s)
 {
     return Crc32Wide(s.c_str(), s.size());
 }
-
-extern CRules* g_rules;
 
 // the column name's hash, inline: Crc32Wide over the lowered copy's characters
 __forceinline unsigned int HashLower(const ECBase::ECString& s)
@@ -76,11 +81,29 @@ template <>
 void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
     size_type count);
 
+// out of line in the exe (0x0051D2C0; ListMemberNames)
+template <>
+bool std::vector<ECBase::ECString>::empty() const;
+
 void ReplaceDesignerTags(ECBase::ECString* text);
 
-extern std::vector<ECBase::ECString> g_guiContextStack;
+extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
 
-// From src/GUI/0x0051B3A0_GuiFSCommand_Warning.cpp
+// an attribute's text (IAttribute::GetText fills the hidden result) for the length of one expression
+class AttributeText
+{
+    int storage[sizeof(ECBase::ECString) / 4];
+
+public:
+    ~AttributeText() { reinterpret_cast<ECBase::ECString*>(this)->~ECString(); }
+    AttributeText(SmartData::IAttribute* attr, ECBase::ECString*& text) { text = static_cast<ECBase::ECString*>(attr->GetText(this)); }
+};
+
+// GUIManager::PlaySound (declared void*) takes the event name by reference
+__forceinline void PlayEvent(const ECBase::ECString& eventName)
+{
+    GUI::GUIManager::Get()->PlaySound((void*)&eventName);
+}
 
 // FUNCTION: 0x0051B3A0
 void GuiFSCommand::Warning(int unused, const char* text)
@@ -88,28 +111,48 @@ void GuiFSCommand::Warning(int unused, const char* text)
     ECBase::ECString local(text);
 }
 
-// From src/GUI/0x0051B720_GuiFSCommand_LoadMovie.cpp
+// FUNCTION: 0x0051B570
+void GuiFSCommand::RemoveTokenObserver(GuiMovie* movie, const char* name)
+{
+    movie->RemoveTokenObserver(&ECBase::ECString(name));
+}
+
 // FUNCTION: 0x0051B720
 void GuiFSCommand::LoadMovie(int unused, const char* name)
 {
     g_scaleformManager->PreloadMovieDef(name);
 }
 
-// From src/GUI/0x0051B790_GuiFSCommand_PlayMovie.cpp
 // FUNCTION: 0x0051B790
-void GuiFSCommand::PlayMovie(int unused, const wchar_t* name)
+void GuiFSCommand::PlayMovie(int unused, const char* name)
 {
     Messages::Post(new PlayMovieMessage(name), g_scaleformManager);
 }
 
-// From src/GUI/0x0051BB50_GuiFSCommand_QuitGame.cpp
+// FUNCTION: 0x0051B840
+void GuiFSCommand::HideGuiScene(int unused, const char* name)
+{
+    ECBase::ECString label(name);
+    g_clientExoApp->GetGUISystem()->CloseScreen(label);
+}
+
 // FUNCTION: 0x0051BB50
 void GuiFSCommand::QuitGame()
 {
     EclipseGame::Get()->Shutdown();
 }
 
-// From src/GUI/0x0051BC50_GuiFSCommand_StopGUISound.cpp
+// FUNCTION: 0x0051BB60
+void GuiFSCommand::PlayGUISound(int unused, const char* text)
+{
+    ECBase::ECString full(text);
+    unsigned pos = full.find(L' ', 0);
+    ECBase::ECString name = full.CheckedSubstring(0, pos);
+    int row = name.WideToLongSigned();
+    ECBase::ECString column = full.CheckedSubstring(pos + 1, 0xffffffff);
+    GUI::GUIManager::Get()->PlayGUISound(row, column);
+}
+
 // FUNCTION: 0x0051BC50
 void GuiFSCommand::StopGUISound(int unused, const char* text)
 {
@@ -121,7 +164,27 @@ void GuiFSCommand::StopGUISound(int unused, const char* text)
     GUI::GUIManager::Get()->StopGUISound(row, column);
 }
 
-// From src/GUI/0x0051BEE0_GuiFSCommand_SetTimeScale.cpp
+// FUNCTION: 0x0051BD40
+void GuiFSCommand::SetValue(int unused, const char* text)
+{
+    ECBase::ECString s(text);
+    unsigned pos = s.find(L' ', 0);
+    ECBase::ECString name = s.CheckedSubstring(0, pos);
+    ECBase::ECString value = s.CheckedSubstring(pos + 1, 0xffffffff);
+    SmartData::IAttribute* attr = SmartData::TokenManager::Get()->Find(name, 0);
+    if (attr != 0 && attr != &SmartData::g_nullAttribute)
+        attr->SetFromText(&value);
+}
+
+// FUNCTION: 0x0051BE40
+void GuiFSCommand::GetNumMembers(GuiMovie* movie, const char* name)
+{
+    SmartData::IAttribute* token = SmartData::TokenManager::Get()->Find(name, 0);
+    if (token) {
+        movie->SetFSCommandReturnValue(GFxValue((Double)token->GetMemberCount()));
+    }
+}
+
 // FUNCTION: 0x0051BEE0
 void GuiFSCommand::SetTimeScale(GuiMovie* movie, const char* text)
 {
@@ -130,7 +193,6 @@ void GuiFSCommand::SetTimeScale(GuiMovie* movie, const char* text)
     movie->SetTimeScale(s->WideToFloat());
 }
 
-// From src/GUI/0x0051BF70_GuiFSCommand_CreateContext.cpp
 // FUNCTION: 0x0051BF70
 void GuiFSCommand::CreateContext(int unused, const char* text)
 {
@@ -138,7 +200,6 @@ void GuiFSCommand::CreateContext(int unused, const char* text)
     static_cast<InputModes*>(InputModes::Get())->DefineGroup(name);
 }
 
-// From src/GUI/0x0051C000_GuiFSCommand_ActivateContext.cpp
 // FUNCTION: 0x0051C000
 void GuiFSCommand::ActivateContext(int unused, const char* text)
 {
@@ -146,7 +207,6 @@ void GuiFSCommand::ActivateContext(int unused, const char* text)
     static_cast<InputModes*>(InputModes::Get())->Push(name.value());
 }
 
-// From src/GUI/0x0051C090_GuiFSCommand_DeactivateContext.cpp
 // FUNCTION: 0x0051C090
 void GuiFSCommand::DeactivateContext(int unused, const char* name)
 {
@@ -154,7 +214,6 @@ void GuiFSCommand::DeactivateContext(int unused, const char* name)
     static_cast<InputModes*>(InputModes::Get())->Pop(local);
 }
 
-// From src/GUI/0x0051C120_GuiFSCommand_BlockGameStatesByDefault.cpp
 // FUNCTION: 0x0051C120
 void GuiFSCommand::BlockGameStatesByDefault(int unused, const char* text)
 {
@@ -163,7 +222,6 @@ void GuiFSCommand::BlockGameStatesByDefault(int unused, const char* text)
     static_cast<InputModes*>(InputModes::Get())->Group(local).unk1 = 1;
 }
 
-// From src/GUI/0x0051C1B0_GuiFSCommand_EnableGameMessage.cpp
 // FUNCTION: 0x0051C1B0
 void GuiFSCommand::EnableGameMessage(int unused, const char* text)
 {
@@ -174,7 +232,6 @@ void GuiFSCommand::EnableGameMessage(int unused, const char* text)
     static_cast<InputModes*>(InputModes::Get())->Group(a).Allow(b);
 }
 
-// From src/GUI/0x0051C2A0_GuiFSCommand_BlockGameMessage.cpp
 // FUNCTION: 0x0051C2A0
 void GuiFSCommand::BlockGameMessage(int unused, const char* text)
 {
@@ -185,7 +242,6 @@ void GuiFSCommand::BlockGameMessage(int unused, const char* text)
     static_cast<InputModes*>(InputModes::Get())->Group(first).Bar(second);
 }
 
-// From src/GUI/0x0051C390_GuiFSCommand_BlockGameMessagesByDefault.cpp
 // FUNCTION: 0x0051C390
 void GuiFSCommand::BlockGameMessagesByDefault(int unused, const char* text)
 {
@@ -193,7 +249,6 @@ void GuiFSCommand::BlockGameMessagesByDefault(int unused, const char* text)
     static_cast<InputModes*>(InputModes::Get())->Group(local).unk0 = true;
 }
 
-// From src/GUI/0x0051C420_GuiFSCommand_SetCursor.cpp
 // FUNCTION: 0x0051C420
 void GuiFSCommand::SetCursor(GuiCursorHost* host, const char* text)
 {
@@ -201,7 +256,96 @@ void GuiFSCommand::SetCursor(GuiCursorHost* host, const char* text)
     host->cursor = local;
 }
 
-// From src/GUI/0x0051F410_GuiFSCommand_ReplaceDesignerTags.cpp
+// FUNCTION: 0x0051C4B0
+void GuiFSCommand::GetNum2DARows(GuiMovie* movie, const char* name)
+{
+    ECBase::ECString key(name);
+    GdaStore* store = g_rules->gdaStore;
+    int count = 0;
+    C2DASource* table = store->FindTable(key.WideToLongSigned());
+    if (table) {
+        count = table->vf14();
+    }
+    movie->SetFSCommandReturnValue(GFxValue((Double)count));
+}
+
+// FUNCTION: 0x0051CBF0
+void GuiFSCommand::StopMovie(const ECBase::ECString& fallback, const char* name)
+{
+    ECBase::ECString local(name);
+    if (local.size() == 0) {
+        local = fallback;
+    }
+    Messages::Post(new StopMovieMessage(local), g_scaleformManager);
+}
+
+// FUNCTION: 0x0051CCC0
+void GuiFSCommand::AdvanceFrame(GuiMovie* movie)
+{
+    if (movie->unk104 < 2) {
+        movie->GetMovieView()->Advance(0.0f, 0);
+        movie->unk104 = movie->unk104 + 1;
+    }
+}
+
+// FUNCTION: 0x0051D300
+void GuiFSCommand::PlaySound(int unused, const char* name)
+{
+    ECBase::ECString local(name);
+    PlayEvent(local.c_str());
+}
+
+// FUNCTION: 0x0051D3B0
+void GuiFSCommand::GetValue(GuiMovie* movie, const char* name)
+{
+    SmartData::IAttribute* attr = SmartData::TokenManager::Get()->Find(name, 0);
+    if (attr != 0) {
+        if (attr == &SmartData::g_nullAttribute) {
+            movie->SetFSCommandReturnValue(GFxValue(GFxValue::VT_Null));
+            return;
+        }
+        ECBase::ECString* text;
+        AttributeText holder(attr, text);
+        movie->SetFSCommandReturnValue(GFxValue(text->c_str()));
+    }
+}
+
+// FUNCTION: 0x0051D4B0
+void GuiFSCommand::FormatFloat(GuiMovie* movie, const char* text)
+{
+    ECBase::ECString str(text);
+    unsigned pos = str.find(L' ', 0);
+    ECBase::ECString first = str.CheckedSubstring(0, pos);
+    ECBase::ECString rest = str.CheckedSubstring(pos + 1, 0xffffffff);
+    ECBase::ECString result;
+    DateTimeLocalization::FormatNumber(&rest, &result, first.WideToLong());
+    movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
+}
+
+// FUNCTION: 0x0051EA00
+void GuiFSCommand::Get2DAHash(GuiMovie* movie, const char* name)
+{
+    ECBase::ECString key(name);
+    unsigned crc = Hash(key.ToLowerAscii());
+    movie->SetFSCommandReturnValue(GFxValue((Double)crc));
+}
+
+// FUNCTION: 0x0051EAE0
+void GuiFSCommand::GetTlkString(GuiMovie* movie, const char* text)
+{
+    ECBase::ECString str(text);
+    unsigned pos = str.find(L' ', 0);
+    int id = str.CheckedSubstring(0, pos).WideToLong();
+    ECBase::ECString rest = str.CheckedSubstring(pos + 1, 0xffffffff);
+    LocString loc(id);
+    ECBase::ECString* t = loc.GetText();
+    if (loc.EnsureResolved()) {
+        movie->SetFSCommandReturnValue(GFxValue(t->c_str()));
+    } else {
+        movie->SetFSCommandReturnValue(GFxValue(L""));
+    }
+}
+
 // FUNCTION: 0x0051F410
 void GuiFSCommand::ReplaceDesignerTags(GuiMovie* movie, const char* text)
 {
@@ -213,7 +357,53 @@ void GuiFSCommand::ReplaceDesignerTags(GuiMovie* movie, const char* text)
     movie->SetFSCommandReturnValue(GFxValue(s.c_str()));
 }
 
-// From src/GUI/0x005205A0_GuiFSCommand_PushContext.cpp
+// FUNCTION: 0x0051F6E0
+void GuiFSCommand::SetValueUnicode(int unused, const char* text)
+{
+    std::string s(text);
+    unsigned sp = s.find(' ', 0);
+    std::string name = s.substr(0, sp);
+    std::string value = s.substr(sp + 1, 0xffffffff);
+    int len = GUTF8Util::GetLength(value.c_str(), -1);
+    ECBase::ECString wv;
+    wv.resize(len);
+    GUTF8Util::DecodeString((wchar_t*)wv.c_str(), value.c_str(), -1);
+    SmartData::IAttribute* a = SmartData::TokenManager::Get()->Find(ECBase::ECString(name.c_str()), 0);
+    if (a != 0 && a != &SmartData::g_nullAttribute) {
+        a->SetFromText(&wv);
+    }
+}
+
+// FUNCTION: 0x00520340
+void GuiFSCommand::ListMemberNames(GuiMovie* movie, const char* name)
+{
+    ECBase::ECDynArray<ECBase::ECString> names(0);
+    ECBase::ECDynArray<const wchar_t*> ptrs(0);
+    ECBase::ECString key(name);
+    if (key.size() == 0) {
+        SmartData::TokenManager::Get()->ListRootMemberNames(names);
+    } else {
+        SmartData::IAttribute* p = SmartData::TokenManager::Get()->Find(key, 0);
+        if (p != 0) {
+            SmartData::MemberIterator it(p);
+            if (it.IsValid()) {
+                do {
+                    names.push_back(*(ECBase::ECString*)it.GetName());
+                    it.MoveNext();
+                } while (it.IsValid());
+            }
+        }
+    }
+    if (!names.empty()) {
+        ptrs.Resize(names.size());
+        for (unsigned i = 0; i < names.size(); ++i) {
+            ptrs[i] = names[i].c_str();
+        }
+        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_StringW, GuiMovie::s_fscRetvalPath, 0, ptrs.GetData(),
+                                                ptrs.size(), GFxMovie::SV_Sticky);
+    }
+}
+
 // FUNCTION: 0x005205A0
 void GuiFSCommand::PushContext(int unused, const char* text)
 {
@@ -227,42 +417,6 @@ void GuiFSCommand::PushContext(int unused, const char* text)
     ((InputModes*)InputModes::Get())->Activate((int*)flag, name);
 }
 
-// From src/GUI/0x00521840_GuiFSCommand_EnableGameState.cpp
-// FUNCTION: 0x00521840
-void GuiFSCommand::EnableGameState(int unused, const char* text)
-{
-    ECBase::ECString name(text);
-    unsigned idx = name.find(L' ', 0);
-    ECBase::ECString group = name.CheckedSubstring(0, idx);
-    ECBase::ECString action = name.CheckedSubstring(idx + 1, 0xffffffff);
-    unsigned int id = Input::InputNameTable::Get()->GetId(action);
-    ((InputModes*)InputModes::Get())->Group(group).AllowInput(&id);
-}
-
-// From src/GUI/0x00521940_GuiFSCommand_BlockGameState.cpp
-// FUNCTION: 0x00521940
-void GuiFSCommand::BlockGameState(int unused, const char* text)
-{
-    ECBase::ECString local64(text);
-    unsigned pos = local64.find(L' ', 0);
-    ECBase::ECString local2c = local64.CheckedSubstring(0, pos);
-    ECBase::ECString local48 = local64.CheckedSubstring(pos + 1, 0xffffffff);
-    unsigned input = Input::InputNameTable::Get()->GetId(local48);
-    ((InputModes*)InputModes::Get())->Group(local2c).BarInput(&input);
-}
-
-// From src/GUI/0x00714770_GuiFSCommand_ListTacticItems.cpp
-// FUNCTION: 0x00714770
-void GuiFSCommand::ListTacticItems(GuiMovie* param_1, char* param_2)
-{
-    ECBase::ECDynArray<unsigned int> items(0);
-    int target = atoi(param_2);
-    PartyTactics::ListItems(target, &items);
-    param_1->GetMovieView()->SetVariableArray(
-        GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(), items.size(), GFxMovie::SV_Sticky);
-}
-
-// From src/GUI/0x005207A0_GuiFSCommand_RemoveTokenObserverByID.cpp
 // FUNCTION: 0x005207A0
 void GuiFSCommand::RemoveTokenObserverByID(GuiMovie* movie, const char* name)
 {
@@ -274,7 +428,6 @@ void GuiFSCommand::RemoveTokenObserverByID(GuiMovie* movie, const char* name)
     movie->RemoveTokenObserverByID(id);
 }
 
-// From src/GUI/0x00520870_GuiFSCommand_GetM2DAValueByIndex.cpp
 // FUNCTION: 0x00520870
 void GuiFSCommand::GetM2DAValueByIndex(GuiMovie* movie, const char* text)
 {
@@ -322,7 +475,6 @@ void GuiFSCommand::GetM2DAValueByIndex(GuiMovie* movie, const char* text)
     movie->SetFSCommandReturnValue(ret);
 }
 
-// From src/GUI/0x00520AD0_GuiFSCommand_GetM2DAValue.cpp
 // FUNCTION: 0x00520AD0
 void GuiFSCommand::GetM2DAValue(GuiMovie* movie, const char* text)
 {
@@ -370,7 +522,6 @@ void GuiFSCommand::GetM2DAValue(GuiMovie* movie, const char* text)
     movie->SetFSCommandReturnValue(ret);
 }
 
-// From src/GUI/0x00520D30_GuiFSCommand_Get2DAValue.cpp
 // FUNCTION: 0x00520D30
 void GuiFSCommand::Get2DAValue(GuiMovie* movie, const char* text)
 {
@@ -419,7 +570,6 @@ void GuiFSCommand::Get2DAValue(GuiMovie* movie, const char* text)
     movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
 }
 
-// From src/GUI/0x00520F80_GuiFSCommand_Get2DAValueByRowIndexColumnHash.cpp
 // FUNCTION: 0x00520F80
 void GuiFSCommand::Get2DAValueByRowIndexColumnHash(GuiMovie* movie, const char* name)
 {
@@ -443,147 +593,6 @@ void GuiFSCommand::Get2DAValueByRowIndexColumnHash(GuiMovie* movie, const char* 
     movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
 }
 
-// From src/GUI/0x005215D0_GuiFSCommand_Get2DAValueByIndex.cpp
-// FUNCTION: 0x005215D0
-void GuiFSCommand::Get2DAValueByIndex(GuiMovie* movie, const char* name)
-{
-    WideStringStream ss;
-    ss << name;
-    int tableId = 0;
-    ss.stream >> tableId;
-    int row = 0;
-    ss.stream >> row;
-    unsigned int columnHash = 0;
-    ss.stream >> columnHash;
-    ECBase::ECString result;
-    GdaStore* store = g_rules->gdaStore;
-    C2DASource* src = store->FindTable(tableId);
-    if (src != 0) {
-        Gui_Get2DACellAsString(src, &result, row, columnHash);
-    }
-    movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
-}
-
-// From src/GUI/0x00715180_GuiFSCommand_CreatureCanUseItem.cpp
-// FUNCTION: 0x00715180
-void GuiFSCommand::CreatureCanUseItem(GuiMovie* movie, const char* name)
-{
-    ECBase::ECString fallback(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned int id = 0xffffffff;
-    ss.stream >> id;
-    unsigned int cid = 0xffffffff;
-    ss.stream >> cid;
-    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
-    CCItem* item = g_clientExoApp->GetItemById(cid);
-    if (creature != 0 && item != 0) {
-        int canUse = creature->ForScript_CanUseItem(item);
-        movie->SetFSCommandReturnValue(GFxValue((Double)canUse));
-    }
-}
-
-// From src/GUI/0x007152F0_GuiFSCommand_GetItemStat.cpp
-// FUNCTION: 0x007152F0
-void GuiFSCommand::GetItemStat(GuiMovie* movie, const char* name)
-{
-    ECBase::ECString fallback(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned int id = 0xffffffff;
-    ss.stream >> id;
-    unsigned int stat = 0;
-    ss.stream >> stat;
-    CCItem* item = g_clientExoApp->GetItemById(id);
-    if (item != 0) {
-        movie->SetFSCommandReturnValue(GFxValue((Double)item->GetStat(stat)));
-    }
-}
-
-// From src/GUI/0x00715CA0_GuiFSCommand_HasAbility.cpp
-// FUNCTION: 0x00715CA0
-void GuiFSCommand::HasAbility(GuiMovie* movie, const char* name)
-{
-    ECBase::ECString text(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned int id = 0xffffffff;
-    ss.stream >> id;
-    unsigned int ability = 0;
-    ss.stream >> ability;
-    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
-    if (creature != 0) {
-        CCCreatureStats* stats = creature->stats.Get();
-        if (stats != 0) {
-            bool b = stats->HasAbility(ability, 0);
-            int value = (int)b;
-            movie->SetFSCommandReturnValue(GFxValue((Double)value));
-        }
-    }
-}
-
-// From src/GUI/0x00715E10_GuiFSCommand_HasAbilityPreRequisites.cpp
-// FUNCTION: 0x00715E10
-void GuiFSCommand::HasAbilityPreRequisites(GuiMovie* movie, const char* name)
-{
-    ECBase::ECString label(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned int id = 0xffffffff;
-    ss.stream >> id;
-    unsigned int level = 0;
-    ss.stream >> level;
-    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
-    if (creature) {
-        CCCreatureStats* stats = creature->stats.Get();
-        if (stats) {
-            GFxValue ret;
-            ret.SetBoolean(stats->IsAbilityAvailable(level));
-            movie->SetFSCommandReturnValue(ret);
-        }
-    }
-}
-
-// From src/GUI/0x00715F70_GuiFSCommand_FirstPrereqOf.cpp
-// FUNCTION: 0x00715F70
-void GuiFSCommand::FirstPrereqOf(GuiMovie* movie, const char* name)
-{
-    ECBase::ECString label(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned int id = 0;
-    ss.stream >> id;
-    unsigned int root = GuiAbilityRecords::FindPrereqRoot(id, 0x14);
-    Double d = (Double)root;
-    GFxValue v(d);
-    movie->SetFSCommandReturnValue(v);
-}
-
-// From src/GUI/0x00716250_GuiFSCommand_IsModalAbilityActive.cpp
-// FUNCTION: 0x00716250
-void GuiFSCommand::IsModalAbilityActive(GuiMovie* movie, const char* name)
-{
-    ECBase::ECString key(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned id = 0xffffffff;
-    ss.stream >> id;
-    unsigned cc = 0;
-    ss.stream >> cc;
-    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
-    if (creature) {
-        CCCreatureStats* stats = creature->stats.Get();
-        unsigned value = cc;
-        value = stats->activeModalAbilities.VectorContains(value);
-        movie->SetFSCommandReturnValue(GFxValue((Double)(int)value));
-    } else {
-        GFxValue v;
-        v.SetBoolean(false);
-        movie->SetFSCommandReturnValue(v);
-    }
-}
-
-// From src/GUI/0x00521120_GuiFSCommand_Get2DAValueByRowIndexColumnName.cpp
 // FUNCTION: 0x00521120
 void GuiFSCommand::Get2DAValueByRowIndexColumnName(GuiMovie* movie, const char* name)
 {
@@ -607,7 +616,6 @@ void GuiFSCommand::Get2DAValueByRowIndexColumnName(GuiMovie* movie, const char* 
     movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
 }
 
-// From src/GUI/0x00521320_GuiFSCommand_Get2DAValueByColumnName.cpp
 // FUNCTION: 0x00521320
 void GuiFSCommand::Get2DAValueByColumnName(GuiMovie* movie, const char* text)
 {
@@ -655,4 +663,207 @@ void GuiFSCommand::Get2DAValueByColumnName(GuiMovie* movie, const char* text)
         }
     }
     movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
+}
+
+// FUNCTION: 0x005215D0
+void GuiFSCommand::Get2DAValueByIndex(GuiMovie* movie, const char* name)
+{
+    WideStringStream ss;
+    ss << name;
+    int tableId = 0;
+    ss.stream >> tableId;
+    int row = 0;
+    ss.stream >> row;
+    unsigned int columnHash = 0;
+    ss.stream >> columnHash;
+    ECBase::ECString result;
+    GdaStore* store = g_rules->gdaStore;
+    C2DASource* src = store->FindTable(tableId);
+    if (src != 0) {
+        Gui_Get2DACellAsString(src, &result, row, columnHash);
+    }
+    movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
+}
+
+// FUNCTION: 0x00521840
+void GuiFSCommand::EnableGameState(int unused, const char* text)
+{
+    ECBase::ECString name(text);
+    unsigned idx = name.find(L' ', 0);
+    ECBase::ECString group = name.CheckedSubstring(0, idx);
+    ECBase::ECString action = name.CheckedSubstring(idx + 1, 0xffffffff);
+    unsigned int id = Input::InputNameTable::Get()->GetId(action);
+    ((InputModes*)InputModes::Get())->Group(group).AllowInput(&id);
+}
+
+// FUNCTION: 0x00521940
+void GuiFSCommand::BlockGameState(int unused, const char* text)
+{
+    ECBase::ECString local64(text);
+    unsigned pos = local64.find(L' ', 0);
+    ECBase::ECString local2c = local64.CheckedSubstring(0, pos);
+    ECBase::ECString local48 = local64.CheckedSubstring(pos + 1, 0xffffffff);
+    unsigned input = Input::InputNameTable::Get()->GetId(local48);
+    ((InputModes*)InputModes::Get())->Group(local2c).BarInput(&input);
+}
+
+// FUNCTION: 0x00521A40
+void GuiFSCommand::GetGameStateValue_Float(GuiMovie* movie, const char* name)
+{
+    int id = Input::InputNameTable::Get()->GetId(name);
+    float f = Input::Get()->FloatValue(&id);
+    movie->SetFSCommandReturnValue(GFxValue((Double)f));
+}
+
+// FUNCTION: 0x00714770
+void GuiFSCommand::ListTacticItems(GuiMovie* param_1, char* param_2)
+{
+    ECBase::ECDynArray<unsigned int> items(0);
+    int target = atoi(param_2);
+    PartyTactics::ListItems(target, &items);
+    param_1->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(), items.size(), GFxMovie::SV_Sticky);
+}
+
+// FUNCTION: 0x00715180
+void GuiFSCommand::CreatureCanUseItem(GuiMovie* movie, const char* name)
+{
+    ECBase::ECString fallback(name);
+    WideStringStream ss;
+    ss << name;
+    unsigned int id = 0xffffffff;
+    ss.stream >> id;
+    unsigned int cid = 0xffffffff;
+    ss.stream >> cid;
+    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+    CCItem* item = g_clientExoApp->GetItemById(cid);
+    if (creature != 0 && item != 0) {
+        int canUse = creature->ForScript_CanUseItem(item);
+        movie->SetFSCommandReturnValue(GFxValue((Double)canUse));
+    }
+}
+
+// FUNCTION: 0x007152F0
+void GuiFSCommand::GetItemStat(GuiMovie* movie, const char* name)
+{
+    ECBase::ECString fallback(name);
+    WideStringStream ss;
+    ss << name;
+    unsigned int id = 0xffffffff;
+    ss.stream >> id;
+    unsigned int stat = 0;
+    ss.stream >> stat;
+    CCItem* item = g_clientExoApp->GetItemById(id);
+    if (item != 0) {
+        movie->SetFSCommandReturnValue(GFxValue((Double)item->GetStat(stat)));
+    }
+}
+
+// FUNCTION: 0x00715CA0
+void GuiFSCommand::HasAbility(GuiMovie* movie, const char* name)
+{
+    ECBase::ECString text(name);
+    WideStringStream ss;
+    ss << name;
+    unsigned int id = 0xffffffff;
+    ss.stream >> id;
+    unsigned int ability = 0;
+    ss.stream >> ability;
+    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+    if (creature != 0) {
+        CCCreatureStats* stats = creature->stats.Get();
+        if (stats != 0) {
+            bool b = stats->HasAbility(ability, 0);
+            int value = (int)b;
+            movie->SetFSCommandReturnValue(GFxValue((Double)value));
+        }
+    }
+}
+
+// FUNCTION: 0x00715E10
+void GuiFSCommand::HasAbilityPreRequisites(GuiMovie* movie, const char* name)
+{
+    ECBase::ECString label(name);
+    WideStringStream ss;
+    ss << name;
+    unsigned int id = 0xffffffff;
+    ss.stream >> id;
+    unsigned int level = 0;
+    ss.stream >> level;
+    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+    if (creature) {
+        CCCreatureStats* stats = creature->stats.Get();
+        if (stats) {
+            GFxValue ret;
+            ret.SetBoolean(stats->IsAbilityAvailable(level));
+            movie->SetFSCommandReturnValue(ret);
+        }
+    }
+}
+
+// FUNCTION: 0x00715F70
+void GuiFSCommand::FirstPrereqOf(GuiMovie* movie, const char* name)
+{
+    ECBase::ECString label(name);
+    WideStringStream ss;
+    ss << name;
+    unsigned int id = 0;
+    ss.stream >> id;
+    unsigned int root = GuiAbilityRecords::FindPrereqRoot(id, 0x14);
+    Double d = (Double)root;
+    GFxValue v(d);
+    movie->SetFSCommandReturnValue(v);
+}
+
+// FUNCTION: 0x007160B0
+void GuiFSCommand::GetObjectNameByID(GuiMovie* movie, const char* name)
+{
+    ECBase::ECString tmp(name);
+    WideStringStream ss;
+    ss << name;
+    unsigned id = 0xffffffff;
+    ss.stream >> id;
+    CCObject* obj = g_clientExoApp->GetObjectById(id);
+    ECBase::ECString result(L"");
+    if (obj != 0) {
+        result = *((LocString*)obj->nameAttribute.GetValueAddress())->GetText();
+    }
+    movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
+}
+
+// FUNCTION: 0x00716250
+void GuiFSCommand::IsModalAbilityActive(GuiMovie* movie, const char* name)
+{
+    ECBase::ECString key(name);
+    WideStringStream ss;
+    ss << name;
+    unsigned id = 0xffffffff;
+    ss.stream >> id;
+    unsigned cc = 0;
+    ss.stream >> cc;
+    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+    if (creature) {
+        CCCreatureStats* stats = creature->stats.Get();
+        unsigned value = cc;
+        value = stats->activeModalAbilities.VectorContains(value);
+        movie->SetFSCommandReturnValue(GFxValue((Double)(int)value));
+    } else {
+        GFxValue v;
+        v.SetBoolean(false);
+        movie->SetFSCommandReturnValue(v);
+    }
+}
+
+// FUNCTION: 0x007163D0
+void GuiFSCommand::HasAchievement(GuiMovie* movie, const char* name)
+{
+    ECBase::ECString key(name);
+    WideStringStream ss;
+    ss << name;
+    ECBase::ECString s;
+    s.ReadFrom(ss.stream);
+    GFxValue ret;
+    unsigned char has = EclipseGame::Get()->GetOnlineFeatures()->HasAchievementByName(s);
+    ret.SetBoolean(reinterpret_cast<bool&>(has));
+    movie->SetFSCommandReturnValue(ret);
 }

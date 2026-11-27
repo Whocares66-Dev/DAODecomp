@@ -24,7 +24,10 @@ public:
     virtual SmartData::SmartObject* Clone();                      // override slot 1, 0x006907A0
     virtual int RegisterClass();                                  // override slot 2, 0x006903A0
     virtual void RegisterMessageHandlers();                       // override slot 3, 0x00690390
-    virtual ~ConversationData();                                  // override slot 4, 0x0068EE70
+    // No user-declared destructor: the original's is implicit. Its body at 0x0068EE70 stores none of ConversationData's
+    // vftables (0x00B0E5A8/0x00B0E598/0x00B0E53C/0x00B0E524, stored only by the constructors 0x0068FF10, 0x006903F0);
+    // a user-declared one, even empty, re-stores them.
+    // (implicit) virtual ~ConversationData();                   // override slot 4, 0x0068EE70
 
     void SetTextAndHasVO(const ECBase::ECString& text, int hasVO);  // 0x0068CBD0
     void AddResponse(const ECBase::ECString& text, int icon);     // 0x00690670

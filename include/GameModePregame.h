@@ -12,9 +12,10 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
-class RefreshCreditEntriesMessage; class ShowCreditsData;
-namespace Messages { class ClassInfo; }
+class GameModeController;
+class PopupData;
 class RefreshCreditEntriesMessage;
+class ShowCreditsData;
 class ShowCreditsMessage;
 
 class GameModePregame : public GameMode {
@@ -32,15 +33,15 @@ public:
     virtual bool TakesData();  // override slot 9, 0x004137C0
     virtual int IsInterruptible();  // override slot 12, 0x004137C0
     GameModePregame(const GameModePregame& other);  // 0x0064D450
-    GameModePregame(void* a, void* b);  // 0x0064D520
-    bool HandleMessage_RefreshCreditEntriesMessage(const struct RefreshCreditEntriesMessage& msg);   // body uses the raw parameter  // 0x0064D7A0
-    bool HandleMessage_ShowCreditsMessage(ShowCreditsData* msg);   // body uses the raw parameter  // 0x0064D050
+    GameModePregame(GameModeController* controller, CameraRig* camera);  // 0x0064D520
+    bool HandleMessage_RefreshCreditEntriesMessage(const RefreshCreditEntriesMessage& message);  // 0x0064D7A0
+    bool HandleMessage_ShowCreditsMessage(ShowCreditsData* message);  // 0x0064D050
     void RegisterHandler_RefreshCreditEntriesMessage();  // 0x0064DAA0
     void RegisterHandler_ShowCreditsMessage();  // 0x0064D0F0
     static ECBase::ECString __cdecl MakeCreditsFileName(const ECBase::ECString& name);  // 0x0064CD70
 
     int field84;  // +0x84
-    int field88;  // +0x88
+    PopupData* popup;  // +0x88
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> member8C;  // +0x8C
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> member9C;  // +0x9C
     ECBase::ECDynArray<ECBase::ECString> memberB8;  // +0xB8
@@ -52,7 +53,7 @@ public:
     bool HandleMessage(const ::ShowCreditsMessage& message);
 };
 typedef char GameModePregame_off_field84[offsetof(GameModePregame, field84) == 0x84 ? 1 : -1];
-typedef char GameModePregame_off_field88[offsetof(GameModePregame, field88) == 0x88 ? 1 : -1];
+typedef char GameModePregame_off_popup[offsetof(GameModePregame, popup) == 0x88 ? 1 : -1];
 typedef char GameModePregame_off_member8C[offsetof(GameModePregame, member8C) == 0x8C ? 1 : -1];
 typedef char GameModePregame_off_member9C[offsetof(GameModePregame, member9C) == 0x9C ? 1 : -1];
 typedef char GameModePregame_off_memberB8[offsetof(GameModePregame, memberB8) == 0xB8 ? 1 : -1];

@@ -3,8 +3,8 @@
 // sizeof 0x48 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include <vector>
 #include <stddef.h>
-class EdgeRef; class Entry; class EntryVec; class VisitedSet;
-namespace Pathfinding { class Grid; class MapAbstraction; }
+class EdgeRef; class Entry; class VisitedSet;
+namespace Pathfinding { class Grid; class MapAbstraction; struct Block; }
 
 namespace Pathfinding {
 class MapAbstractionBuilder {
@@ -12,7 +12,7 @@ public:
     int AddEdgeByte(void* bytes, int start, int count, int a4, int a5, int a6, int a7);  // 0x00A4F500
     void AddEdgeRecord(unsigned int fromBlock, unsigned int toBlock, int fromRegion, int toRegion);  // 0x00A4FE30
     void* Build();  // 0x00A52110
-    void BuildSuperLevel(MapAbstraction* abstraction, EntryVec* table, std::vector<unsigned char>* bytes, std::vector<EdgeRef>* entrances);  // 0x00A50FC0
+    void BuildSuperLevel(MapAbstraction* abstraction, std::vector<Block>* table, std::vector<unsigned char>* bytes, std::vector<EdgeRef>* entrances);  // 0x00A50FC0
     void BuildSuperLevelFromComponents(void* a, void* b);  // 0x00A51C60
     void ConnectAllBlocks();  // 0x00A51C20
     void ConnectBlockCorner(unsigned blockA, unsigned blockB, int direction);  // 0x00A506C0
@@ -26,6 +26,7 @@ public:
     int EncodeSuperEntrance(MapAbstraction* map, std::vector<Entry>* offsets, std::vector<unsigned char>* bytes, int offset, int start, int superBlock, int index);  // 0x00A4FF50
     void EncodeSuperLevel(void* a1, std::vector<int>* counts, std::vector<Entry>* table, std::vector<unsigned char>* bytes);  // 0x00A50AC0
     int FindRegionCentreCell(int block, int label);  // 0x00A4E890
+    int Half() const { return (blocksX + 1) / 2; }
     int FirstChildBlock(int superBlock);  // 0x00A4E550
     void FloodFillRegion(int block, int cell, int label);  // 0x00A4E620
     int LabelBlockRegions(int blockColumn, int blockRow);  // 0x00A4EAC0
@@ -33,7 +34,7 @@ public:
     int ParentBlock(int block);  // 0x00A4E5B0
     int ParentEntrance(void* offsets, void* bytes, unsigned int block, int k);  // 0x00A4EBD0: __thiscall (EncodeSuperEntrance 0x00A4FF50+0xEF loads ecx = this before the call; ret 0x10)
     int RemoveInteriorRegions(unsigned int col, int row);  // 0x00A4F9A0
-    void SetParentEntrance(const EntryVec& offsets, void* bytes, unsigned int block, int k, int unused, unsigned char value);  // 0x00A4ECA0
+    void SetParentEntrance(const std::vector<Block>& offsets, void* bytes, unsigned int block, int k, int unused, unsigned char value);  // 0x00A4ECA0
     int SuperBlockCount();  // 0x00A4E580
     void WriteByte(unsigned int index, unsigned char value, void* bytes);  // 0x00A4EC30: __thiscall (SetParentEntrance 0x00A4ECA0 loads ecx = this before the call; ret 0xC)
     ~MapAbstractionBuilder();  // 0x00A48870

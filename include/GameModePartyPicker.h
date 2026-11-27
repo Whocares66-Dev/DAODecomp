@@ -2,9 +2,11 @@
 #include "NoWinClassMacros.h"
 // GameModePartyPicker: a GameMode (sizeof 0x1B0). Drafted by tools/gen_headers.py from the matched files.
 #include "SmartData/Attribute.h"
+#include "SmartData/ObjectIDArrayMemberLookup.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GameMode.h"
+#include "Math/Vector3.h"
 #include <vector>
 #include <stddef.h>
 class CCCreature; class CCWayPoint; class CameraRig;
@@ -27,7 +29,7 @@ public:
         StageEntry(unsigned int creatureId, CCCreature* c, int s, bool isHero, int key, int st, int v);  // 0x00765390
         ~StageEntry();  // 0x007653E0
         void EndEffect(char immediate);  // 0x00765400
-        void SetTint(float r, float g, float b, float amount);  // 0x00765470
+        void SetTint(Vector3 color, float amount);  // 0x00765470 (RefreshTint 0x00765830 copies the 12-byte colour onto the stack)
         void RefreshTint();  // 0x00765830
         void Update(float dt);  // 0x00765880
         void PlaceEffect();  // 0x00765F90
@@ -72,6 +74,8 @@ public:
     StageEntry* PickEntryUnderCursor();  // 0x007675B0
     void ReadEntryRows();  // 0x00767830
     static void __fastcall RedrawMouseOverTint(StageEntry* entry);  // 0x007658E0
+    static Vector3 s_mouseOverTint;  // 0x00C3759C
+    static float s_selectSoundCooldownSeconds;  // 0x00C0D718
     void RegisterHandler_ClearPartyPickerMessage();  // 0x00767BF0
     void RegisterHandler_ExitPartyPickerMessage();  // 0x00766570
     void RegisterHandler_PanCameraLeftMessage();  // 0x00766600
@@ -104,14 +108,14 @@ public:
     float phaseTimer;  // +0xD4
     double lastSoundTime;  // +0xD8
     CCWayPoint* scratchWaypoint;  // +0xE0
-    std::vector<unsigned int> v0e4;  // +0xE4
-    std::vector<unsigned int> v0f4;  // +0xF4
-    std::vector<unsigned int> v104;  // +0x104
-    std::vector<unsigned int> v114;  // +0x114
-    SmartData::Attribute<ECBase::ECDynArray<unsigned int>> selectedPartyMember;  // +0x124 structs.csv
+    ECBase::ECDynArray<unsigned int> v0e4;  // +0xE4 (copy constructor 0x0076B9EA: ECDynArray copy 0x00610000)
+    ECBase::ECDynArray<unsigned int> v0f4;  // +0xF4
+    ECBase::ECDynArray<unsigned int> v104;  // +0x104
+    ECBase::ECDynArray<unsigned int> v114;  // +0x114
+    SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> selectedPartyMember;  // +0x124 (destructor 0x00631910)
     SmartData::Attribute<ECBase::ECString> mouseOverName;  // +0x140 structs.csv
     SmartData::Attribute<ECBase::ECString> mouseOverDescription;  // +0x168 structs.csv
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int>>> lockedPartyMembers;  // +0x190 structs.csv
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int> >, SmartData::IndexedMemberLookup> lockedPartyMembers;  // +0x190 (destructor 0x0076A100)
     char pad_01AC[0x4];  // +0x1AC to the end, nothing proves a field
 
     bool HandleMessage_UnselectPartyMemberMessage(const ::UnselectPartyMemberMessage& message);  // 0x00767100

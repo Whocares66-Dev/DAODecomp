@@ -13,7 +13,7 @@
 #include "Map.h"
 
 template<> void std::vector<Graphics::MaterialTextureDeclaration>::_Tidy();  // 0x004FFE60, out of line
-template<> inline ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::~ECDynArray() {}  // the exe calls vector::_Tidy 0x004FFE60 itself
+template<> inline ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::~ECDynArray() {}  // the vector base calls its out-of-line _Tidy
 template<> ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::ECDynArray(unsigned int);  // 0x00500BB0, out of line
 template<> void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear(bool);  // out of line
 
@@ -26,6 +26,7 @@ template<> Map<unsigned int, Math::Float4>& Map<unsigned int, Math::Float4>::ope
 
 namespace Graphics {
 class MaterialArtParameter;
+class Texture;
 class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObject>, public IMemoryFootprint {
 public:
     MaterialObject(void* resourceContext);                      // 0x00502220
@@ -39,6 +40,7 @@ public:
     ECBase::ECDynArray<MaterialTextureDeclaration>* GetDeclaredTextures();  // 0x004FE910
     void AddTextureRequest(const ECBase::ECString& name, const ECBase::ECString& resource_name);  // 0x00500DF0
     void SetOverride(const ECBase::ECString& name);             // 0x004FE930
+    void SetMaterial(const ECBase::ECString& name);             // 0x00501540
     void SetSemantic(void* semantic);                           // 0x004FE940
     unsigned int GetSemantic();                                 // 0x0042F940 (the folded getter of +0x74; MaterialObjectInstance::SetMaterialObject 0x004F4A41)
     bool IsValid();                                             // 0x004FE920 (the folded Stub::GetByte_0x10: field10; the library's comment names it)
@@ -54,6 +56,8 @@ public:
     void SetMatrixParameter(void* name, void* matrix);          // 0x00501050
     void SetVector4Parameter(void* name, const Math::Float4& vector);  // 0x005015D0
     bool HasTextureParameter(void* name);                       // 0x004FF330
+    const Multithreading::SynchSafePointer<Texture>& GetTextureParameter(const ECBase::ECString* name);  // 0x004FF220
+    void SetTextureParameter(const ECBase::ECString* name, const Multithreading::SynchSafePointer<Texture>& texture);  // 0x00502800
     void SetTextureParameterByName(void* name, void* resourceName);  // 0x00502840
     bool ApplyParamDefaults(ECBase::ECDynArray<MaterialArtParameter*>& params);  // 0x005028C0
     bool ApplyMaterialDefaults();                               // 0x00502BB0

@@ -15,7 +15,9 @@
 #include "Math/Vector3.h"
 
 class WideStringStream;
-namespace Graphics { class MaterialObject; }
+namespace Graphics { class MaterialObject; class VertexRenderStream; }
+namespace Gff4 { class FlatFile; }
+namespace Math { struct Float4; }
 
 namespace GraphicsStructures {
 class ObjectBlueprint;
@@ -34,8 +36,9 @@ public:
         void ApplyMaterialParams(void* material, bool flag);       // 0x005696E0
         void Release(void* manager);                               // 0x00569500 (~Morph passes its manager)
         void WriteXML(WideStringStream* stream, const std::wstring& name);  // 0x0056B500
+        ECBase::ECDynArray<Math::Float4>* FindVector4ArrayParameter(void* name);  // 0x00569090
         Vector3 unk4;                                              // +0x04
-        int unk10;                                                 // +0x10 (ApplyMorph 0x0055B5B7 tests it)
+        Graphics::VertexRenderStream* unk10;                        // +0x10 (MorphNodeXMLBuilder stores CreateVertexStream's result)
         int unk14, unk18;                                          // +0x14
         bool unk1C;                                                // +0x1C
         Graphics::MaterialObject* material;                        // +0x20 (FindVector4ArrayParameter 0x00569090)
@@ -51,6 +54,8 @@ public:
     ObjectNodeBlueprint* FindBlueprintNode(const Multithreading::SynchSafePointer<ObjectBlueprint>& blueprintHandle, const ECBase::ECString& name);  // 0x0056B400
     bool WriteXML(WideStringStream& stream);            // 0x0056C6F0
     void Write(unsigned int platformTag, void** outData, unsigned int* outSize);  // 0x0056FA20
+    struct NodeTemplates { unsigned int node, position, vector, factor; };
+    static NodeTemplates AddNodeTemplates(Gff4::FlatFile* flatFile);  // 0x0056F1B0
 
     ECBase::ECString name;                              // +0x08 (AddMorphTargets assigns it with ECString::operator= 0x004C2AB0)
     StringMap<NodeInfo> nodes;                          // +0x24 (ApplyMorph's FindOrDefault on +0x24)

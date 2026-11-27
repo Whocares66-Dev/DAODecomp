@@ -110,7 +110,9 @@ public:
     ECBase::ECDynArray<unsigned int> pendingTokenIds;    // +0xA4: IndexOf<unsigned int> 0x0063C4B0 at 0x00519AB1 in QueueTokenValue
     ECBase::ECDynArray<ECBase::ECString> pendingTokenValues;  // +0xB4: ECDynArray<ECString> constructor 0x0040D670 (0x0051A135), push_back 0x0040AB40
     ECBase::ECDynArray<GFxValue> unkC4;                  // +0xC4: ECDynArray<GFxValue> constructor 0x005199B0 (0x0051A146)
-    ECBase::ECDynArray<unsigned int> unkD4;              // +0xD4: ECDynArray<unsigned int> constructor 0x0040D610 (0x0051A157)
+    // +0xD4: the constructor 0x0040D610 (0x0051A157; a folded ECDynArray<4-byte> body); ProcessRemoveTokenObserverBatch
+    // 0x0051AC10 falls back to ECDynArray<int>::s_default (0x00C2A8D4) past its end, so the elements are int
+    ECBase::ECDynArray<int> unkD4;
     ECBase::ECString cursorName;            // +0xE4: constructed from the literal L"standard" (0x00AE01F0) by 0x004C2480 at 0x0051A16C;
                                             //        GuiFSCommand::SetCursor 0x0051C466 assigns it (0x004C2AB0)
     unsigned char unk100;                   // +0x100: mov byte [esi+0x100],bl (0) at 0x0051A17A; GUISystem::OpenScreen 0x00523C5B stores its scene's +0xBF byte

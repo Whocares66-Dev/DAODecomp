@@ -29,8 +29,8 @@ public:
     virtual void AddAt(CCItem* item, const ItemLocationKey& location) = 0;                 // slot 14 (Equipment: AddAt 0x00797AA0)
     virtual void RemoveItem(CCItem* item) = 0;                                // slot 15
     virtual int GetItemCount() = 0;                                          // slot 16 (a body at 0x00761220 too)
-    virtual unsigned char ContainsItem(void* item) = 0;                      // slot 17 (0x00761230 is ContainsItemOrFalse)
-    virtual CCItem* GetItemAtLocation(const ItemLocationKey& location) = 0;  // slot 18 (the subclasses call theirs GetItemAt; 0x00761260 is the base wrapper)
+    virtual unsigned char ContainsItem(void* item) = 0;                      // slot 17 (ContainsItemOrFalse is the non-virtual wrapper)
+    virtual CCItem* GetItemAtLocation(const ItemLocationKey& location) = 0;  // slot 18 (the subclasses call theirs GetItemAt; GetItemAt below is the base wrapper)
     virtual ItemLocationKey* FindItemLocation(ItemLocationKey* out, CCItem* item) = 0;               // slot 19
     virtual ItemLocationKey FindLocationFor(CCItem* item) = 0;                 // slot 20
     virtual void OnItemAdded(void* item);                                    // slot 21 (NoOp_4 here; Equipment 0x00797D10)

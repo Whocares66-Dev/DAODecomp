@@ -1,16 +1,19 @@
 #pragma once
 // Drafted by tools/gen_headers.py for CRoom: verify and fix; every line is from what matched files prove.
 // sizeof 0x380 (structs.csv / matched files), 0 virtual slots own, 19 overrides.
-#include "Math/SineFade.h"
 #include "IRoomLayout.h"
+#include "EC/ModelPlacementArray.h"
 #include "ECBase/ECDynArray.h"
-#include <string>
+#include "ECBase/ECString.h"
+#include "Math/SineFade.h"
+#include "Multithreading/Event.h"
 #include <stddef.h>
-namespace EC { class ChunkManager; }
+namespace Graphics { class IBaseObject; }
+namespace GraphicsStructures { class ConstructObjectTask; }
 
 class CRoom : public IRoomLayout {
 public:
-    virtual ~CRoom();  // override slot 0, 0x005D3410
+    virtual ~CRoom();  // override slot 0, 0x005D32F0 (body); deleting destructor at 0x005D3410
     virtual bool IsLoaded();  // override slot 1, 0x004137C0
     virtual bool LoadRml(void* arg1, void* arg2);  // override slot 3, 0x005D3750
     virtual void Load(int index, void* layout, bool background);  // override slot 6, 0x005D2F00
@@ -35,33 +38,40 @@ public:
     void DiscardPendingObjects(void* layout);  // 0x005D2D60
     void QueueObjectTasks();  // 0x005D2B80
     bool SeesRoom(CRoom* otherRoom);  // 0x00A285D0
-    void SetModelHandle(unsigned int index, void* value);  // 0x005D1FA0
-    void StartDarknessFade(int seen, bool immediate);  // 0x005D2150
+    void SetModelHandle(unsigned int index, Graphics::IBaseObject* value);  // 0x005D1FA0
+    void StartDarknessFade(int seen, int immediate);  // 0x005D2150
     void TakeInObjects(EC::ChunkManager* layout);  // 0x005D2970
     unsigned int ResetPendingObjects();  // 0x005D2880
     bool EnsurePoolId(int index);  // 0x00722AE0
 
     // +0x00..+0x2E0 is IRoomLayout (seenState +0x100, loadState +0x264, requestedState +0x268 are its members)
-    char pad_02E0[0x14];  // +0x2E0 nothing proves a field here
+    Multithreading::Event pendingEvent;  // +0x2E0, constructed at 0x005D3605
+    ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask*> objectTasks;  // +0x2E4, built at 0x005D3616
     unsigned char fadeEnabled;  // +0x2F4 structs.csv
     char pad_02F5[0x3];  // +0x2F5 nothing proves a field here
-    std::wstring rimName;  // +0x2F8 structs.csv
-    char pad_0314[0xC];  // +0x314 nothing proves a field here
+    ECBase::ECString rimName;  // +0x2F8, assigned by ECString::operator= at 0x005D3723
+    int unk314;  // +0x314, zeroed at 0x005D363B
+    float unk318;  // +0x318, initialized to 1.0 at 0x005D3633
+    char pad_031C[4];
     int index;  // +0x320 structs.csv
-    int* modelHandles;  // +0x324 structs.csv
+    Graphics::IBaseObject** modelHandles;  // +0x324 structs.csv
     Math::SineFade darknessFade;  // +0x328 structs.csv
-    ECBase::ECDynArray<unsigned int> pendingObjects;  // +0x348 structs.csv
-    char modelPlacements[12];  // +0x358 structs.csv
+    ECBase::ECDynArray<Graphics::IBaseObject*> pendingObjects;  // +0x348 structs.csv
+    EC::ModelPlacementArray modelPlacements;  // +0x358, constructed at 0x005D3682
     float darknessLevel;  // +0x364 structs.csv
     unsigned char objectsPending;  // +0x368 structs.csv
     char pad_0369[0x3];  // +0x369 nothing proves a field here
     float appliedDarkness;  // +0x36C structs.csv
-    unsigned char shown;  // +0x370 structs.csv
+    bool shown;  // +0x370 structs.csv
     unsigned char loadingInBackground;  // +0x371 structs.csv
     char pad_0372[0xE];  // +0x372 to the end, nothing proves a field
 };
+typedef char CRoom_off_pendingEvent[offsetof(CRoom, pendingEvent) == 0x2E0 ? 1 : -1];
+typedef char CRoom_off_objectTasks[offsetof(CRoom, objectTasks) == 0x2E4 ? 1 : -1];
 typedef char CRoom_off_fadeEnabled[offsetof(CRoom, fadeEnabled) == 0x2F4 ? 1 : -1];
 typedef char CRoom_off_rimName[offsetof(CRoom, rimName) == 0x2F8 ? 1 : -1];
+typedef char CRoom_off_unk314[offsetof(CRoom, unk314) == 0x314 ? 1 : -1];
+typedef char CRoom_off_unk318[offsetof(CRoom, unk318) == 0x318 ? 1 : -1];
 typedef char CRoom_off_index[offsetof(CRoom, index) == 0x320 ? 1 : -1];
 typedef char CRoom_off_modelHandles[offsetof(CRoom, modelHandles) == 0x324 ? 1 : -1];
 typedef char CRoom_off_darknessFade[offsetof(CRoom, darknessFade) == 0x328 ? 1 : -1];

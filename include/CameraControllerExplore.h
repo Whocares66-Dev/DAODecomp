@@ -62,6 +62,11 @@ public:
     void PullToParty(float dt, bool inView, ECBase::ECDynArray<unsigned int>* party);  // 0x0076FDD0
     void KeepInView(CCObject* leader, std::vector<unsigned int>* partyList);  // 0x00770BB0
 
+    static float s_closeViewZoom;
+    static float s_closeFieldOfView;
+    static float s_tacticalFieldOfView;
+    static float s_tacticalPitchDegrees;
+
     struct Point2i { int x; int y; };
     static Point2i s_noPanDragPoint;
 

@@ -1,41 +1,33 @@
 #include "MapObject.h"
-#include "CClientExoApp.h"
+
 #include "CCModule.h"
-#include "SmartData/Attribute.h"
-#include <string.h>
-#include "Gff4/RootedFile.h"
-#include <vector>
-#include "Gff4/Template.h"
-#include "CGameObject.h"
+#include "CClientExoApp.h"
 #include "CGameObjectArray.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "MapLocation.h"
+#include "MapTravelPoint.h"
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
+// The address library names the trail array's shared empty element separately.
 template <class T> class VectorAtOrEmpty
 {
 public:
     static T s_empty;
 };
 
-class MapLocation
+template <class T> static __forceinline T* TrailAt(ECBase::ECDynArray<T>& array, unsigned int index)
 {
-public:
-    void AddConnection(int a, int b, int c);
-};
-
-template <class T> static __forceinline T* TrailAt(ECBase::ECDynArray<T>& v, unsigned int index)
-{
-    if (index < (unsigned)v.size()) {
-        if (!(index < (unsigned)v.size()))
-            _invalid_parameter_noinfo();
-        return v.RawFirst() + index;
-    }
-    return &::VectorAtOrEmpty<T>::s_empty;
+    if (index < array.InlineSize())
+        return &array.CheckedAt(index);
+    return &VectorAtOrEmpty<T>::s_empty;
 }
 
-#pragma inline_depth(2)
+template<> bool ECBase::ECDynArray<MapLocation*>::VectorContains(MapLocation* const&);
+template<> void ECBase::ECDynArray<MapLocation*>::Clear(bool);
+template<> void ECBase::ECDynArray<MapTrail>::Clear(bool);
 
-__forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int v)
+static __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
 }
@@ -43,44 +35,61 @@ __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned i
 namespace Gff4
 {
 unsigned int __cdecl DefineMapLocationStruct(void*);
-}
-
-namespace Gff4
-{
 unsigned int __cdecl DefineMapTravelPointStruct(void*);
 }
 
-// From src/World/0x007C74D0_MapObject_MapObject.cpp
-
-// FUNCTION: 0x007C74D0
-MapObject::~MapObject()
+// FUNCTION: 0x007C5D60
+bool MapObject::SetPlayerLocationByArea(const ECBase::ECString& areaTag)
 {
-    int iVar1 = this->CGameObject_data.Get();
-    g_clientExoApp->GetModule()->RemoveNamedSlot(tag.GetValueAddress(), iVar1);
-    CGameObjectArray* arr = g_clientExoApp->objectArray;
-    arr->RemoveObject(this->CGameObject_data.Get());
-    locations.GetValueAddress()->DeleteAllVirtual(0);
-    travelPathBeforeRandomEncounter.GetValueAddress()->DestroyAll(0);
-    travelPathAfterRandomEncounter.GetValueAddress()->DestroyAll(0);
+    bool found = false;
+    ECBase::ECDynArray<MapLocation*>* arr = locations.GetValueAddress();
+    unsigned int count = arr->size();
+    for (unsigned int i = 0; i < count; ++i) {
+        found = const_cast<ECBase::ECString&>(areaTag).operator==(*(*arr->GetOrDefault(i))->areaTag.GetValueAddress());
+        if (found) {
+            playerLocation.Set(*arr->GetOrDefault(i));
+            found = true;
+            break;
+        }
+    }
+    return found;
 }
 
-// From src/World/0x007C7CB0_MapObject_SaveTemplate.cpp
-// FUNCTION: 0x007C7CB0
-int MapObject::SaveTemplate(Gff4::RootedFile* rf)
+// FUNCTION: 0x007C5E30
+MapLocation* MapObject::FindPinByString(void* areaTag)
 {
-    unsigned int locId = Gff4::DefineMapLocationStruct(rf);
-    unsigned int travelId = Gff4::DefineMapTravelPointStruct(rf);
-    Gff4::Template local(0x4f50414d);
-    reinterpret_cast<void(__cdecl*)(void*, void*)>(&CGameObject::DefineObjectIdField)(&local, rf);
-    AddFieldInline(local, 0x4192, locId | 0xc0000000);
-    AddFieldInline(local, 0x419c, travelId | 0xc0000000);
-    AddFieldInline(local, 0x419d, travelId | 0xc0000000);
-    AddFieldInline(local, 0x4190, 0xe);
-    AddFieldInline(local, 0x4191, 0xe);
-    return rf->AddTemplate(&local);
+    ECBase::ECDynArray<MapLocation*>* arr = locations.GetValueAddress();
+    unsigned int count = arr->size();
+    for (unsigned int i = 0; i < count; ++i) {
+        MapLocation** slot = arr->GetOrDefault(i);
+        const ECBase::ECString* other = (*slot)->areaTag.GetValueAddress();
+        if (static_cast<ECBase::ECString*>(areaTag)->operator==(*other))
+            return *arr->GetOrDefault(i);
+    }
+    return 0;
 }
 
-// From src/World/0x007C5FF0_MapObject_ResolveRouteConnections.cpp
+// FUNCTION: 0x007C5F40
+bool MapObject::FindPinIndexByTag(const ECBase::ECString& tag, unsigned int* outIndex)
+{
+    bool found = false;
+    if (outIndex != 0) {
+        ECBase::ECDynArray<MapLocation*>* arr = locations.GetValueAddress();
+        unsigned int count = arr->size();
+        for (unsigned int i = 0; i < count; ++i) {
+            found = const_cast<ECBase::ECString&>(tag).operator==(*(*arr->GetOrDefault(i))->tag.GetValueAddress());
+            if (found) {
+                *outIndex = i;
+                found = true;
+                break;
+            }
+        }
+    }
+    return found;
+}
+
+#pragma inline_depth(2)
+
 // FUNCTION: 0x007C5FF0
 void MapObject::ResolveRouteConnections()
 {
@@ -100,5 +109,140 @@ void MapObject::ResolveRouteConnections()
             locs[0]->AddConnection(to, i, n);
             locs[1]->AddConnection(f, i, n);
         }
+    }
+}
+
+#pragma inline_depth()
+
+// FUNCTION: 0x007C6110
+MapLocation* MapObject::FindPinByTag(const ECBase::ECString& tag)
+{
+    MapLocation* result = 0;
+    ECBase::ECDynArray<MapLocation*>* arr = locations.GetValueAddress();
+    unsigned int count = arr->size();
+    for (unsigned int i = 0; i < count; ++i) {
+        const ECBase::ECString* other = (*arr->GetOrDefault(i))->tag.GetValueAddress();
+        if (const_cast<ECBase::ECString&>(tag).operator==(*other))
+            result = *arr->GetOrDefault(i);
+    }
+    return result;
+}
+
+// FUNCTION: 0x007C61B0
+void MapObject::SaveToStruct(void* writer)
+{
+    Gff4::BlockRef* block = static_cast<Gff4::BlockRef*>(writer);
+    if (!block->block) return;
+    CGameObject::SaveToStruct(writer);
+    Gff4::BlockRef list1;
+    block->GetStructListField(&list1, 0x4192);
+    if (list1.block) {
+        ECBase::ECDynArray<MapLocation*>& array = *locations.GetValueAddress();
+        unsigned int count = array.size();
+        list1.ResizeList(count);
+        for (unsigned int i = 0; i < count; ++i) {
+            Gff4::BlockRef element;
+            list1.GetStructListElement(&element, i);
+            array[i]->SaveToStruct(&element);
+        }
+    }
+    Gff4::BlockRef list2;
+    block->GetStructListField(&list2, 0x419c);
+    if (list2.block) {
+        ECBase::ECDynArray<MapTravelPoint*>& array = *travelPathBeforeRandomEncounter.GetValueAddress();
+        unsigned int count = array.size();
+        list2.ResizeList(count);
+        for (unsigned int i = 0; i < count; ++i) {
+            Gff4::BlockRef element;
+            list2.GetStructListElement(&element, i);
+            array[i]->WriteToSave(&element);
+        }
+    }
+    Gff4::BlockRef list3;
+    block->GetStructListField(&list3, 0x419d);
+    if (list3.block) {
+        ECBase::ECDynArray<MapTravelPoint*>& array = *travelPathAfterRandomEncounter.GetValueAddress();
+        unsigned int count = array.size();
+        list3.ResizeList(count);
+        for (unsigned int i = 0; i < count; ++i) {
+            Gff4::BlockRef element;
+            list3.GetStructListElement(&element, i);
+            array[i]->WriteToSave(&element);
+        }
+    }
+    block->SetStringById(0x4190, tag.GetValueAddress());
+    MapLocation* location = playerLocation.Get();
+    if (location) block->SetStringById(0x4191, location->areaTag.GetValueAddress());
+}
+
+// FUNCTION: 0x007C68E0
+unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
+{
+    unsigned char result = 0;
+    MapLocation* pin = static_cast<MapLocation*>(g_clientExoApp->GetMapLocationById(pinId));
+    MapLocation* key = pin;
+    if (pin != 0) {
+        if (locations.GetValueAddress()->VectorContains(key)) {
+            playerLocation.Set(pin);
+            result = 1;
+        }
+    }
+    return result;
+}
+
+#pragma inline_depth(2)
+
+// FUNCTION: 0x007C74D0
+MapObject::~MapObject()
+{
+    int iVar1 = this->CGameObject_data.Get();
+    g_clientExoApp->GetModule()->RemoveNamedSlot(tag.GetValueAddress(), iVar1);
+    CGameObjectArray* arr = g_clientExoApp->objectArray;
+    arr->RemoveObject(this->CGameObject_data.Get());
+    locations.GetValueAddress()->DeleteAllVirtual(0);
+    travelPathBeforeRandomEncounter.GetValueAddress()->DestroyAll(0);
+    travelPathAfterRandomEncounter.GetValueAddress()->DestroyAll(0);
+}
+
+// FUNCTION: 0x007C7CB0
+int MapObject::SaveTemplate(Gff4::RootedFile* rf)
+{
+    unsigned int locId = Gff4::DefineMapLocationStruct(rf);
+    unsigned int travelId = Gff4::DefineMapTravelPointStruct(rf);
+    Gff4::Template local(0x4f50414d);
+    reinterpret_cast<void(__cdecl*)(void*, void*)>(&CGameObject::DefineObjectIdField)(&local, rf);
+    AddFieldInline(local, 0x4192, locId | 0xc0000000);
+    AddFieldInline(local, 0x419c, travelId | 0xc0000000);
+    AddFieldInline(local, 0x419d, travelId | 0xc0000000);
+    AddFieldInline(local, 0x4190, 0xe);
+    AddFieldInline(local, 0x4191, 0xe);
+    return rf->AddTemplate(&local);
+}
+
+#pragma inline_depth()
+
+// FUNCTION: 0x007C9440
+void MapObject::CopyPinsFrom(MapObject* other)
+{
+    if (other != 0) {
+        ECBase::ECDynArray<MapLocation*>* source = other->locations.GetValueAddress();
+        ECBase::ECDynArray<MapLocation*>* target = locations.GetValueAddress();
+        for (unsigned int i = 0; i < source->size(); ++i) {
+            MapLocation* pin = *source->GetOrDefault(i);
+            MapLocation* key = pin;
+            pin->ownerMapId = CGameObject_data.Get();
+            target->push_back(key);
+        }
+        source->Clear(false);
+        other->locations.NotifyObservers();
+        locations.NotifyObservers();
+
+        ECBase::ECDynArray<MapTrail>* sourceTrails = &other->trails;
+        ECBase::ECDynArray<MapTrail>* targetTrails = &trails;
+        for (unsigned int i = 0; i < sourceTrails->size(); ++i) {
+            MapTrail* trail = TrailAt(*sourceTrails, i);
+            targetTrails->push_back(*trail);
+        }
+        sourceTrails->Clear(false);
     }
 }

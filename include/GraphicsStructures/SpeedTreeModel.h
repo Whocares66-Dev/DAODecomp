@@ -74,6 +74,7 @@ public:
     void* CreateInstance();                       // 0x00532830
     void BuildGeometry(int kind);                 // 0x005339E0
     void FillVertexBuffer(void* dest, int kind);  // 0x005359F0
+    void WriteVertices(void* dest, void* geometry, void* layout);  // 0x00533F70
     void CreateLeafMeshLodMeshes(void* buffer, unsigned int baseOffset);  // 0x00535A80
     void BuildIndexBuffers(void* vertexBuffers, unsigned int baseVertex, unsigned int kind);  // 0x00536E80
     void EnsureSptExtension(ECBase::ECString* wstr);  // 0x0052BFA0

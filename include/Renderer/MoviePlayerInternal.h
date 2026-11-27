@@ -5,8 +5,11 @@
 #include <stddef.h>
 #include "Graphics/IMoviePlayer.h"
 #include "Multithreading/Mutex.h"
+#include "ECBase/ECString.h"
+#include "StringMap.h"
 
 namespace Graphics { class GraphicsDriver; }
+struct BINK;
 
 namespace Renderer {
 class MoviePlayerInternal : public Graphics::IMoviePlayer {
@@ -39,7 +42,7 @@ public:
 
     Graphics::GraphicsDriver* field4;  // +0x4: OnDeviceReset 0x004688A0 calls its GetDisplaySettings (vftable +0x18)
     Multithreading::Mutex mutex;  // +0x8 (ScopedLock'ed by CreateFrameBuffers, OnDeviceReset, GetDuration, Play)
-    void* binkHandle;  // +0x28
+    BINK* binkHandle;  // +0x28 (binkw32 handle)
     void* frameBuffers;  // +0x2C: the 0x98-byte plane set CreateFrameBuffers allocates (0 until then)
     float field30;  // +0x30
     float field34;  // +0x34
@@ -51,10 +54,11 @@ public:
     bool flag46;  // +0x46
     bool hidden;  // +0x47
     float field48;  // +0x48
-    char pad_004C[0x4];  // +0x4C
+    int field4C;  // +0x4C (Update 0x004685A0 compares it with -1 and adds it to the current frame)
     int volume;  // +0x50
     bool hasVolume;  // +0x54
-    char pad_0055[0x4B];  // +0x55
+    char pad_0055[0x3];  // +0x55
+    StringMap<unsigned int, ECBase::ECString> preloaded;  // +0x58: name -> BINK* (constructor 0x00468D00 passes 0; Preload 0x00468E20 inserts, ClearPreloaded 0x00468F20 closes and clears)
 };
 typedef char MoviePlayerInternal_off_field4[offsetof(MoviePlayerInternal, field4) == 0x4 ? 1 : -1];
 typedef char MoviePlayerInternal_off_mutex[offsetof(MoviePlayerInternal, mutex) == 0x8 ? 1 : -1];
@@ -62,5 +66,6 @@ typedef char MoviePlayerInternal_off_binkHandle[offsetof(MoviePlayerInternal, bi
 typedef char MoviePlayerInternal_off_cropToFill[offsetof(MoviePlayerInternal, cropToFill) == 0x44 ? 1 : -1];
 typedef char MoviePlayerInternal_off_volume[offsetof(MoviePlayerInternal, volume) == 0x50 ? 1 : -1];
 typedef char MoviePlayerInternal_off_hasVolume[offsetof(MoviePlayerInternal, hasVolume) == 0x54 ? 1 : -1];
+typedef char MoviePlayerInternal_off_preloaded[offsetof(MoviePlayerInternal, preloaded) == 0x58 ? 1 : -1];
 typedef char MoviePlayerInternal_size[sizeof(MoviePlayerInternal) == 0xA0 ? 1 : -1];
 }

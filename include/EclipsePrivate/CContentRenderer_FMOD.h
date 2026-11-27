@@ -1,20 +1,17 @@
 #pragma once
-// Drafted by tools/gen_headers.py for EclipsePrivate::CContentRenderer_FMOD: verify and fix; every line is from what matched files prove.
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
+#include "ECBase/ECString.h"
 #include "EclipsePrivate/CContentRenderer.h"
 #include <string>
 #include <vector>
 #include <stddef.h>
 class Settings;
-namespace ECBase { class ECString; }
-namespace EclipsePrivate { class CContentBank; class CMusicThemeContent_FMOD; class CategoryData; }
-namespace FMOD { class EventCategory; }
+namespace EclipsePrivate { class CContentBank; class CMusicThemeContent_FMOD; struct CategoryData; }
+namespace FMOD { class EventCategory; class EventProject; }
 
 namespace EclipsePrivate {
 class CContentRenderer_FMOD : public EclipsePrivate::CContentRenderer {
 public:
-    virtual ~CContentRenderer_FMOD();  // override slot 0, 0x005C5A40
+    virtual ~CContentRenderer_FMOD();  // override slot 0, 0x005C5430 (scalar deleting destructor at 0x005C5A40)
     virtual bool Init(Settings* settings, bool flag, void* extra);  // override slot 1, 0x005C54B0
     virtual bool GetInitFlag();  // override slot 2, 0x005BE530
     virtual void Update(float dt);  // override slot 3, 0x005C19A0
@@ -44,13 +41,15 @@ public:
     bool LoadAudioCategories();  // 0x005C5280
     void Shutdown();  // 0x005C53E0
 
+    static unsigned long s_initThreadId;  // 0x00C32514
+
     int unk40;  // +0x40
-    int unk44;  // +0x44
-    std::wstring names[3];  // +0x48
-    char unk9C;  // +0x9C
+    FMOD::EventProject* categoryProject;  // +0x44
+    ECBase::ECString names[3];  // +0x48
+    bool unk9C;  // +0x9C
 };
 }
 typedef char EclipsePrivate__CContentRenderer_FMOD_off_unk40[offsetof(EclipsePrivate::CContentRenderer_FMOD, unk40) == 0x40 ? 1 : -1];
-typedef char EclipsePrivate__CContentRenderer_FMOD_off_unk44[offsetof(EclipsePrivate::CContentRenderer_FMOD, unk44) == 0x44 ? 1 : -1];
+typedef char EclipsePrivate__CContentRenderer_FMOD_off_categoryProject[offsetof(EclipsePrivate::CContentRenderer_FMOD, categoryProject) == 0x44 ? 1 : -1];
 typedef char EclipsePrivate__CContentRenderer_FMOD_off_names[offsetof(EclipsePrivate::CContentRenderer_FMOD, names) == 0x48 ? 1 : -1];
 typedef char EclipsePrivate__CContentRenderer_FMOD_off_unk9C[offsetof(EclipsePrivate::CContentRenderer_FMOD, unk9C) == 0x9C ? 1 : -1];

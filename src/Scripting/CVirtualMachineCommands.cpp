@@ -14,6 +14,8 @@
 #include "CTlkTable.h"
 #include "AIMaster.h"
 #include "ECBase/ECString.h"
+#include "CGameObject.h"
+#include "CCObject.h"
 
 void operator delete(void* p) throw();
 
@@ -22,11 +24,6 @@ class CNetLayer;
 extern CClientExoApp* g_clientExoApp;
 
 typedef int (__thiscall *ReceiveTcpSocketFn)(CNetLayer*, int*, void*, void*);
-
-class GameObject {
-public:
-    virtual void Destroy(int flags);
-};
 
 extern CTlkTable* g_tlkTable;
 
@@ -70,6 +67,30 @@ int CVirtualMachineCommands::ExecuteCommand(int index, int arg)
     return -0x282;
 }
 
+// FUNCTION: 0x0064DDD0
+ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureName(int type)
+{
+    if (type == 0) {
+        return "event";
+    }
+    if (type == 1) {
+        return "location";
+    }
+    if (type == 2) {
+        return "command";
+    }
+    if (type == 3) {
+        return "effect";
+    }
+    if (type == 4) {
+        return "itemproperty";
+    }
+    if (type == 5) {
+        return "player";
+    }
+    return "";
+}
+
 // From src/Scripting/0x00652860_CVirtualMachineCommands_CVirtualMachineCommands.cpp
 // FUNCTION: 0x00652860
 CVirtualMachineCommands::~CVirtualMachineCommands() throw()
@@ -77,6 +98,17 @@ CVirtualMachineCommands::~CVirtualMachineCommands() throw()
     if (commandTable != 0) {
         operator delete(commandTable);
         commandTable = 0;
+    }
+}
+
+// FUNCTION: 0x00652890
+void CVirtualMachineCommands::ReportError(void* scriptName, int error)
+{
+    ECBase::ECString unused;
+    ECBase::ECString name;
+    CCObject* obj = g_clientExoApp->GetObjectById(selfId);
+    if (obj != 0) {
+        name = obj->tagText;
     }
 }
 
@@ -114,6 +146,63 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void* structure,
     return 0;
 }
 
+// FUNCTION: 0x00652A60
+int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void** out, void* reader, int fieldId)
+{
+    Gff4::BlockRef b;
+    int parent = (volatile int&)fieldId;
+    CResGFF* gff = (CResGFF*)(void* volatile&)reader;
+    gff->GetStruct(&fieldId, (unsigned int*)parent, "GameDefinedStrct");
+    if (type == 0) {
+        CScriptEvent* p = new CScriptEvent();
+        *out = p;
+        return p->ReadFromResGFF(gff, (unsigned int)&fieldId);
+    }
+    if (type == 1) {
+        CScriptLocation* p = new CScriptLocation();
+        *out = p;
+        return p->ReadFromGff(gff, (unsigned int)&fieldId);
+    }
+    if (type == 2) {
+        CSCommandHandler* handler = g_clientExoApp->aiMaster->commandHandler;
+        reader = 0;
+        if (handler != 0) {
+            Command* c = handler->NewCommand();
+            *out = c;
+            b.block = 0;
+            b.unk4 = 0;
+            b.offset = 0;
+            reader = (void*)c->Read(gff, (int)&fieldId, b);
+        }
+        return (int)reader;
+    }
+    else if (type == 3) {
+        CGameEffect* p = new CGameEffect(0);
+        *out = p;
+        b.block = 0;
+        b.unk4 = 0;
+        b.offset = 0;
+        p->ReadFromSave(gff, (unsigned int)&fieldId, &b);
+        return 1;
+    }
+    else if (type == 4) {
+        CGameEffect* p = new CGameEffect(0);
+        *out = p;
+        Gff4::BlockRef b;
+        b.block = 0;
+        b.unk4 = 0;
+        b.offset = 0;
+        p->ReadFromSave(gff, (unsigned int)&fieldId, &b);
+        return 1;
+    }
+    else if (type == 5) {
+        *out = (void*)gff->ReadFieldDWORD(
+            (void*)parent, "PlayerID", (int*)&reader, 0);
+        return 1;
+    }
+    return 0;
+}
+
 // From src/Scripting/0x00652CF0_CVirtualMachineCommands_CompareGameDefinedStructure.cpp
 // FUNCTION: 0x00652CF0
 int CVirtualMachineCommands::CompareGameDefinedStructure(int type, void* a, void* b)
@@ -139,6 +228,120 @@ int CVirtualMachineCommands::CompareGameDefinedStructure(int type, void* a, void
         }
     }
     return 0;
+}
+
+// FUNCTION: 0x00652D60
+void* CVirtualMachineCommands::CreateGameDefinedStructure(int type)
+{
+    if (type == 0) {
+        return new CScriptEvent();
+    }
+    if (type == 1) {
+        return new CScriptLocation();
+    }
+    if (type == 2) {
+        void* result = 0;
+        CSCommandHandler* handler = g_clientExoApp->aiMaster->commandHandler;
+        if (handler != 0) {
+            result = handler->NewCommand();
+        }
+        return result;
+    }
+    if (type == 3) {
+        return new CGameEffect(0);
+    }
+    if (type == 4) {
+        return new CGameEffect(0);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00652EA0
+void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int* status, void** outLabel, void** outValue)
+{
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objectId);
+    ECBase::ECString* fourth;
+    ECBase::ECString* third;
+    ECBase::ECString* second = 0;
+    ECBase::ECString* first;
+    if (obj == 0) {
+        *status = 0;
+        return;
+    }
+    first = new ECBase::ECString;
+    second = new ECBase::ECString;
+    third = new ECBase::ECString;
+    fourth = new ECBase::ECString;
+    ECBase::ECString s1;
+    GetText(g_tlkTable, 0x3c6, &s1);
+    *first = s1;
+    ECBase::ECString s2;
+    GetText(g_tlkTable, 0x1bd3, &s2);
+    *third = s2;
+    if (obj->vf1C()) {
+        ECBase::ECString t;
+        GetText(g_tlkTable, 0xbe9, &t);
+        *second = t;
+        *status = 1;
+        *outLabel = first;
+        *outValue = second;
+        delete third;
+        delete fourth;
+    } else if (obj->vf08()) {
+        ECBase::ECString t;
+        GetText(g_tlkTable, 0x1ccd, &t);
+        *second = t;
+        *status = 1;
+        *outLabel = first;
+        *outValue = second;
+        delete third;
+        delete fourth;
+    } else if (obj->vf18() != 0) {
+        *fourth = reinterpret_cast<CCObject*>(obj->vf18())->tagText;
+        *status = 2;
+        if (obj->GetCreature()) {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0x1c49, &t);
+            *second = t;
+        } else if (obj->vf14()) {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0x19ba, &t);
+            *second = t;
+        } else if (obj->vf30()) {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0x19bc, &t);
+            *second = t;
+        } else if (obj->vf28()) {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0x1bff, &t);
+            *second = t;
+        } else if (obj->AsPlaceable()) {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0xbea, &t);
+            *second = t;
+        } else if (obj->vf0C()) {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0xbeb, &t);
+            *second = t;
+        } else {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0xbec, &t);
+            *second = t;
+        }
+        outLabel[0] = first;
+        outValue[0] = second;
+        outLabel[1] = third;
+        outValue[1] = fourth;
+    } else {
+        ECBase::ECString t;
+        GetText(g_tlkTable, 0xbec, &t);
+        *second = t;
+        *status = 1;
+        *outLabel = first;
+        *outValue = second;
+        delete third;
+        delete fourth;
+    }
 }
 
 // From src/Scripting/0x00653590_CVirtualMachineCommands_DisconnectDebugger.cpp
@@ -180,7 +383,7 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void* obj)
 {
     if (type == 0) {
         if (obj != 0) {
-            static_cast<GameObject*>(obj)->Destroy(1);
+            delete static_cast<CScriptEvent*>(obj);
             return;
         }
         return;
@@ -203,7 +406,7 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void* obj)
     }
     else if (type == 3 || type == 4) {
         if (obj != 0) {
-            static_cast<GameObject*>(obj)->Destroy(1);
+            delete static_cast<CGameEffect*>(obj);
             return;
         }
         return;
@@ -222,6 +425,40 @@ void CVirtualMachineCommands::ReportMessage(void* text)
     if (differs) {
         master->AppendCommaText((const wchar_t *)(text));
     }
+}
+
+// FUNCTION: 0x00674AF0
+void* CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void* source)
+{
+    if (structureType == 0) {
+        if (source != 0) {
+            return new CScriptEvent(*(CScriptEvent*)source);
+        }
+    }
+    else if (structureType == 1) {
+        if (source != 0) {
+            return new CScriptLocation(*static_cast<const CScriptLocation*>(source));
+        }
+    }
+    else if (structureType == 2) {
+        if (source != 0) {
+            CSCommandHandler* h = g_clientExoApp->aiMaster->commandHandler;
+            if (h != 0) {
+                Command* c = (Command*)reinterpret_cast<CommandPool*>(&h->pool)->AllocateCommand();
+                c->CopyFrom((const Command*)source);
+                return c;
+            }
+        }
+    }
+    else {
+        if (structureType != 3 && structureType != 4) {
+            return (void*)((structureType != 5) - 1 & (unsigned)source);
+        }
+        if (source != 0) {
+            return new CGameEffect(*(CGameEffect*)source);
+        }
+    }
+    return 0;
 }
 
 // From src/Scripting/0x006D3A50_CVirtualMachineCommands_GetGameDefinedStructureDisplayName.cpp

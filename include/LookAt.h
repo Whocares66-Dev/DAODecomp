@@ -21,7 +21,7 @@ public:
     // one of the three look_at.gda rows (0x34 bytes each: GetPartConfig 0x007F6350 imul eax,eax,0x34; EnsureConfigsLoaded 0x007F632C add edi,0x34)
     class PartConfig {
     public:
-        void Load(C2DASource* gdaTable, unsigned int rowId);
+        void Load(C2DASource* gdaTable, unsigned int rowId);  // 0x007F5C40
         int centreRow;  // +0x0 used, 1 files [thin]; also: unsigned int centreRow (structs.csv, 1 files)
         int upRow;  // +0x4 used, 1 files [thin]; also: unsigned int upRow (structs.csv, 1 files)
         int downRow;  // +0x8 used, 1 files [thin]; also: unsigned int downRow (structs.csv, 1 files)
@@ -37,7 +37,7 @@ public:
         float fastCos;  // +0x30 structs.csv, 1 files [thin]
     };
 
-    LookAt(void* creature);  // 0x006CA690 (the creature; LookAt_FromModel 0x006CA800 is the overload for a model)
+    LookAt(CCCreature* creature);  // 0x006CA690 (the creature; LookAt_FromModel 0x006CA800 is the overload for a model)
     LookAt* LookAt_FromModel(void* model);             // 0x006CA800
     void Disable();                                    // 0x006C9E60
     void StartPartClips();                             // 0x006C9EF0
@@ -47,7 +47,7 @@ public:
     void SetEyePlacement(void* eyePosition, void* rotation, void* offset);  // 0x006CA040
     void SetTargetPosition(unsigned char hasTarget, void* position);       // 0x006CA100
     void ClearEyeOffsetRotation();                     // 0x006CA130
-    void __stdcall ApplyPart(PartLookAtController* p, unsigned char flag, float dt, float* q, bool force);  // 0x006CA150
+    void ApplyPart(PartLookAtController* p, unsigned char flag, float dt, float* q, bool force);  // 0x006CA150
     void RecomputeTargetRotation();                    // 0x006CA250
     static bool __cdecl GetModelEyePlacement(LookAt* cfg, void* model, Quaternion* outPos, Quaternion* outRot, Quaternion* outUp, AimInfo* aimInfo);  // 0x006CA450 (cfg: GetModelEyePlacementThiscall passes this)
     void SetTargetSlot(int objectId, int slot);        // 0x006CA950

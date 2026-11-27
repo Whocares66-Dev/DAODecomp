@@ -50,6 +50,8 @@ public:
     void RegisterHandler_PrevPageMessage();         // 0x00694A60
     static void ResetTimeInModes();                 // 0x00694340
     static void SendTimeInModesTelemetry();         // 0x00694390
+    static unsigned int s_timeInModes[13];          // 0x00C35140 (bss)
+    static float s_idleCursorSeconds;               // 0x00B0EB34 (rdata)
     void UpdateIdleCursor(float dt);                // 0x00694880
 
     CameraRig* cameraRig;            // +0x58
@@ -63,8 +65,15 @@ public:
     float field_0x6C;                // +0x6C
     unsigned int enterTime;          // +0x70
     float idleTime;                  // +0x74
-    int lastAxisX;                   // +0x78
-    int lastAxisY;                   // +0x7C
+    // the cursor axis last read (Input::AxisPair 0x2B); the constructor 0x00694210 zeroes it before the body
+    struct AxisPair {
+        int x;
+        int y;
+    };
+    struct AxisPosition : AxisPair {
+        AxisPosition() { x = 0; y = 0; }
+    };
+    AxisPosition lastAxis;           // +0x78
     char field_0x80;                 // +0x80
     char pad_0081[3];
 

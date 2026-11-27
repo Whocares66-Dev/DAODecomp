@@ -24,13 +24,15 @@ public:
     int ForScript_GetPlayTime();  // 0x0069D340
     CCCreature* GetControlledCreature();  // 0x0069D2E0
     unsigned int GetControlledCreatureAreaId();  // 0x0069D320
-    static unsigned int __stdcall LoadCreatureFromTemplate(void* templateName, CCCreature* cr, void* gffStruct, int flag);  // 0x0069D790
+    unsigned int LoadCreatureFromTemplate(void* templateName, CCCreature* cr, Gff4::BlockRef* gffStruct, int flag);  // 0x0069D790
     int LoadFromSavegame(int arg);  // 0x0069DBB0
     void RaiseEntryEvents(void* creature);  // 0x0069DA70
     void ResetForCharGen();  // 0x0069E120
     void ResetPlayTime();  // 0x0069D2B0
     void SetControlled(void* creature);  // 0x0069D540
     void WriteToSave();  // 0x0069D450
+
+    __forceinline int GetPlayerId() const { return playerId; }
 
     CCParty* party;  // +0x58
     unsigned int controlledId;  // +0x5C structs.csv

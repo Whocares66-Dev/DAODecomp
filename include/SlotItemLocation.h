@@ -27,9 +27,9 @@ public:
     virtual ItemLocationKey PositionToLocation(void* position);              // slot 24, 0x00797420
     virtual void* LocationToPosition(void* outVector, void* location);       // slot 25, 0x00797490
 
-    int AddSlot(unsigned int slot);                                          // 0x007F51A0
+    void AddSlot(unsigned int slot);                                         // 0x007F51A0
     unsigned int GetItemIdAt(int slot);                                      // 0x007F4F40
-    int GetSlotOfItem(unsigned int itemId);                                  // 0x007F4EE0
+    int GetSlotOfItem(CCItem* item);                                         // 0x007F4EE0
     CCItem* ItemIn(int slot);                                                // 0x007F4EA0
 
     Map<unsigned int, CCItem*> slots;  // +0x8: slot number -> item (tree head at +0xC, size at +0x10)
