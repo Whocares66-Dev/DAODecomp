@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <windows.h>
 #include <new>
+#include "ECMemory/ECMemory.h"
 #include "ECMemory/Pools.h"
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
@@ -10,6 +11,11 @@ extern ECPrivate::MemoryManager* g_memoryManager;
 
 extern int DAT_00BF4624;
 
+namespace ECMemory {
+bool s_poolFallbackEnabled = true;
+}
+
+namespace {
 struct PoolInitEntry {
     SIZE_T size;
     int id;
@@ -18,12 +24,69 @@ struct PoolInitEntry {
     unsigned int granule;
 };
 
+struct PoolTls {
+    unsigned int reserved[2];
+    unsigned int ids[32];
+    unsigned int count;
+};
+
+__declspec(thread) PoolTls g_poolTls;
+}
+
+// FUNCTION: 0x004136A0
+void* __cdecl ECMemory::ReallocateOrAllocate(void* ptr, unsigned int size)
+{
+    if (ptr == 0) {
+        return ::operator new(size);
+    }
+    return Reallocate(ptr, size);
+}
+
 // From src/Core/0x004136D0_ECMemory_AllocateSwapped.cpp
 // FUNCTION: 0x004136D0
 void* __cdecl ECMemory::AllocateSwapped(int poolId, unsigned int size)
 {
     void* p = ECMemory::Allocate(size, poolId);
     return p;
+}
+
+// FUNCTION: 0x004B8AF0
+unsigned int __cdecl ECMemory::GetCurrentPoolId()
+{
+    if (g_poolTls.count > 0) {
+        return g_poolTls.ids[g_poolTls.count - 1];
+    }
+    return 0;
+}
+
+// FUNCTION: 0x004B8B20
+void __cdecl ECMemory::PushPoolId(unsigned int id) throw()
+{
+    if (id != 0xffffffff) {
+        unsigned int n = g_poolTls.count;
+        if (n < 32) {
+            g_poolTls.ids[n] = id;
+            g_poolTls.count = n + 1;
+        }
+    }
+}
+
+// FUNCTION: 0x004B8B60
+void __cdecl ECMemory::PopPoolId(unsigned int id) throw()
+{
+    if (id != 0xffffffff) {
+        if (g_poolTls.count > 0) {
+            g_poolTls.count = g_poolTls.count - 1;
+        }
+    }
+}
+
+// FUNCTION: 0x004B8BE0
+void ECMemory::SetPoolFallback(bool enabled)
+{
+    Multithreading::ScopedLock lock(&g_memoryManager->mutex, false);
+    lock.Lock(-1);
+    s_poolFallbackEnabled = enabled;
 }
 
 // FUNCTION: 0x004B8DA0
@@ -124,7 +187,100 @@ bool __cdecl ECMemory::EnsureInitialized()
     return result;
 }
 
-// From src/Core/0x00A28600_ECMemory_AllocateSubPools.cpp
+// FUNCTION: 0x004B9080
+void __cdecl ECMemory::Free(void* p)
+{
+    if (p != 0) {
+        if (g_memoryManager == 0) {
+            if (!EnsureInitialized()) {
+                return;
+            }
+        }
+        ECPrivate::Pool* pool = g_memoryManager->FindPoolContaining(p);
+        if (pool != 0) {
+            pool->Free(p);
+        }
+    }
+}
+
+// FUNCTION: 0x004B90C0
+unsigned int __cdecl ECMemory::GetBlockSize(void* ptr)
+{
+    unsigned int size = 0;
+    if (ptr == 0) {
+        return 0;
+    }
+    if (g_memoryManager == 0) {
+        return 0;
+    }
+    ECPrivate::Pool* pool = g_memoryManager->FindPoolContaining(ptr);
+    if (pool != 0) {
+        size = pool->GetRequestedSize(ptr);
+    }
+    return size;
+}
+
+// FUNCTION: 0x004B9140
+bool __cdecl ECMemory::Statistics(int* a, int* b, int* c, int poolId)
+{
+    bool result = false;
+    *a = 0;
+    *b = 0;
+    if (poolId == -1) {
+        for (unsigned i = 0; i < 4; ++i) {
+            if (g_memoryManager->poolSlots[i] != 0 && g_memoryManager->poolSlots[i]->arena != 0) {
+                *b += g_memoryManager->poolSlots[i]->arenaSize;
+                *a += g_memoryManager->poolSlots[i]->GetUsedBytes();
+                result = true;
+            }
+        }
+        return result;
+    }
+    if ((unsigned)poolId < 4) {
+        if (g_memoryManager->poolSlots[poolId] != 0 && g_memoryManager->poolSlots[poolId]->arena != 0) {
+            *b = g_memoryManager->poolSlots[poolId]->arenaSize;
+            *a += g_memoryManager->poolSlots[poolId]->GetUsedBytes();
+            if (c != 0) {
+                *c = reinterpret_cast<int>(g_memoryManager->poolSlots[poolId]->name);
+            }
+            result = true;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x004B9220
+void __cdecl ECMemory::FreeSubPool(unsigned int id)
+{
+    if (id != 0xffffffff) {
+        Multithreading::ScopedLock lock(&g_memoryManager->mutex, false);
+        lock.Lock(-1);
+        ECPrivate::Pool* pool = g_memoryManager->FindPoolById(static_cast<unsigned short>(id));
+        if (pool != 0 && pool->arena != 0) {
+            pool->DestroySubPool(id);
+        }
+    }
+}
+
+// FUNCTION: 0x004B9370
+void* __cdecl ECMemory::Reallocate(void* ptr, unsigned int size)
+{
+    void* result = 0;
+    if (g_memoryManager == 0) {
+        if (!ECMemory::EnsureInitialized()) {
+            return 0;
+        }
+    }
+    if (ECMemory::GetBlockSize(ptr) == size) {
+        return ptr;
+    }
+    ECPrivate::Pool* pool = g_memoryManager->FindPoolContaining(ptr);
+    if (pool != 0) {
+        result = pool->Reallocate(ptr, size);
+    }
+    return result;
+}
+
 // FUNCTION: 0x00A28600
 bool __cdecl ECMemory::AllocateSubPools(int a, int b, void* idA, void* idB, void* extra)
 {

@@ -1,6 +1,8 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include <fstream>
+#include <intrin.h>
 #include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
@@ -17,6 +19,7 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Math/Point4f.h"
 #include "Renderer/LightStatePool.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/ThreadManager.h"
@@ -27,74 +30,41 @@
 #include <string>
 #include <vector>
 
-namespace Graphics {
-class IObjectIface {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
-    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
-    virtual void vf60(); virtual void vf64(); virtual void vf68(); virtual void vf6C();
-    virtual void vf70(); virtual void vf74(); virtual void vf78(); virtual void vf7C();
-    virtual void vf80(); virtual void vf84(); virtual void vf88(); virtual void vf8C();
-    virtual void vf90(); virtual void vf94(); virtual void vf98(); virtual void vf9C();
-    virtual unsigned int vfA0();
-    virtual unsigned int vfA4();
-};
-}
-
-
-namespace Graphics {
-class GraphicsDevice {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20();
-    virtual ISceneInstance* vf24();
-};
-}
-
-
-extern Graphics::GraphicsDevice* g_graphics;
-
-namespace GraphicsStructures {
-__declspec(align(16)) struct Vec3 {
-    float x, y, z, w;
-};
-}
-
-
-namespace GraphicsStructures {
-void* CreateSphereDeviceMesh(Vec3* centre, float radius, int segments);
-}
-
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace ECMemory {
+unsigned int __cdecl GetCurrentPoolId();
 void __cdecl PushPoolId(unsigned int id);
-}
-
-
-namespace ECMemory {
 void __cdecl PopPoolId(unsigned int id) throw();
 }
 
-
-class PoolScope {
+namespace {
+class ScopedPoolId {
 public:
-    unsigned int id;
-    PoolScope(unsigned int i) : id(i) { ECMemory::PushPoolId(i); }
-    ~PoolScope() throw() { ECMemory::PopPoolId(id); }
-};
+    explicit ScopedPoolId(unsigned int id) : id(id) { ECMemory::PushPoolId(id); }
+    ~ScopedPoolId() throw() { ECMemory::PopPoolId(id); }
 
+private:
+    unsigned int id;
+};
+}
+
+template<> void std::vector<unsigned int>::resize(size_type);
+template<> GraphicsStructures::Array<Math::Point4f>::~Array() throw();
+template<> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
+
+namespace GraphicsStructures {
+void* CreatePolygonPrimitive(void* points, unsigned int count, void* corners, unsigned int cornerCount, int a, int b);
+void TriangulatePolygon(ECBase::ECDynArray<unsigned int>* indices, Array<Math::Vector4f>* points, Array<Math::Vector4f>* out);
+void* CreateSphereDeviceMesh(const Math::Vector4f* centre, float radius, int segments);
+}
 namespace GraphicsStructures {
 void __cdecl ApplyLightmapsOrTextureVariant(void* object, void* lightmaps, void* variant);
 }
 
 
 namespace GraphicsStructures {
-void* __cdecl CreateBoxDeviceMesh(Vec3* corner0, Vec3* corner1);
+void* __cdecl CreateBoxDeviceMesh(void* corner0, void* corner1);
 }
 
 inline Resources::~Resources() { Release(); }
@@ -112,10 +82,6 @@ void DestroyXMLParser(IXMLParser* parser);
 
 namespace GraphicsStructures {
 Multithreading::SynchSafePointer<Morph> LoadMorph(void* name, void* device);
-}
-
-namespace ECMemory {
-unsigned int __cdecl GetCurrentPoolId();
 }
 
 GraphicsStructures::GraphicsStructuresManager* GraphicsStructures::GraphicsStructuresManager::s_instance;
@@ -141,10 +107,10 @@ bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(void* objectIf
 {
     if (objectIface != 0) {
         char* obj = (char*)objectIface - 8;
-        unsigned int flags = ((Graphics::IObjectIface*)(obj + 8))->vfA4();
+        unsigned int flags = reinterpret_cast<Graphics::IBaseObject*>(obj + 8)->GetFlags();
         if ((flags & 2) == 0) {
             if (batched == 0) {
-                batched = (int)g_graphics->vf24();
+                batched = (int)g_graphics->GetCurrentScene();
             }
             ((Graphics::ISceneInstance*)batched)->SetObjectDetached((Graphics::IBaseObject*)objectIface, 1);
             Object::ReleaseContents(obj);
@@ -184,7 +150,7 @@ void * GraphicsStructures::GraphicsStructuresManager::GetRenderable(int handle)
 void* GraphicsStructures::GraphicsStructuresManager::GetUnitSphereDeviceMesh()
 {
     if (unitSphereDeviceMesh == 0) {
-        GraphicsStructures::Vec3 centre;
+        Math::Vector4f centre;
         centre.x = 0.0f;
         centre.y = 0.0f;
         centre.z = 0.0f;
@@ -197,8 +163,8 @@ void* GraphicsStructures::GraphicsStructuresManager::GetUnitSphereDeviceMesh()
 void* GraphicsStructures::GraphicsStructuresManager::GetUnitBoxDeviceMesh()
 {
     if (unitBoxDeviceMesh == 0) {
-        GraphicsStructures::Vec3 lo;
-        GraphicsStructures::Vec3 hi;
+        Math::Vector4f lo;
+        Math::Vector4f hi;
         lo.x = -0.5f;
         lo.y = -0.5f;
         lo.z = -0.5f;
@@ -214,7 +180,7 @@ void* GraphicsStructures::GraphicsStructuresManager::GetUnitBoxDeviceMesh()
 // FUNCTION: 0x00573880
 void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel(void* object, void* block, int a3, int pool)
 {
-    PoolScope scope(pool);
+    ScopedPoolId scope(pool);
     GraphicsStructures::ApplyLightmapsOrTextureVariant(object, (char*)block + 0x7c, (char*)block + 0x60);
 }
 
@@ -225,7 +191,7 @@ void* GraphicsStructures::GraphicsStructuresManager::FindByName(void* name)
     lock.Lock(-1);
     unsigned int count = objects.InlineSize();
     for (unsigned int i = 0; i < count; ++i) {
-        if (((ECBase::ECString*)((Graphics::IBaseObject*)*objects.GetOrDefault(i))->slot02())->EqualsNoCase((ECBase::ECString*)name)) {
+        if (((ECBase::ECString*)reinterpret_cast<Graphics::IBaseObject*>(*objects.GetOrDefault(i))->slot02())->EqualsNoCase((ECBase::ECString*)name)) {
             return (void*)*objects.GetOrDefault(i);
         }
     }
@@ -276,7 +242,7 @@ void GraphicsStructures::GraphicsStructuresManager::GetMemoryFootprint(int* tota
         int count = objects.InlineSize();
         for (int i = 0; i < count; ++i) {
             if (objects[i]) {
-                ((Graphics::IBaseObject*)objects[i])->GetMemoryFootprint(&systemBytes, &videoBytes);
+                reinterpret_cast<Graphics::IBaseObject*>(objects[i])->GetMemoryFootprint(&systemBytes, &videoBytes);
                 *total += systemBytes;
                 *other += videoBytes;
             }
@@ -296,7 +262,7 @@ void GraphicsStructures::GraphicsStructuresManager::ReleaseDeviceResources()
         drv->DestroyBatch((Graphics::Batch*)unitBoxDeviceMesh);
         unitBoxDeviceMesh = 0;
     }
-    ((Renderer::LightStatePool*)lightStatePool)->ReleaseAll();
+    reinterpret_cast<Renderer::LightStatePool*>(lightStatePool)->ReleaseAll();
 }
 
 // FUNCTION: 0x00575170
@@ -322,13 +288,13 @@ void GraphicsStructures::GraphicsStructuresManager::UnregisterObject(void* objec
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    objects.RemoveValue(*(unsigned int*)&object);
+    objects.RemoveValue(*reinterpret_cast<Object**>(&object));
 }
 
 // FUNCTION: 0x005752D0
 void GraphicsStructures::GraphicsStructuresManager::ReleaseLightState(void* lightState)
 {
-    ((Renderer::LightStatePool*)lightStatePool)->Release(&lightState);
+    reinterpret_cast<Renderer::LightStatePool*>(lightStatePool)->Release(&lightState);
 }
 
 // FUNCTION: 0x005771B0
@@ -344,6 +310,25 @@ void* GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void* a, 
         return (void*)s_task.unk18;
     }
     return this->CreateMergeObjectDirect(a, (void*)&name, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
+}
+
+// FUNCTION: 0x00577B70
+void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(void* modelName, void* dir, void* name)
+{
+    Array<Math::Point4f> a0(0);
+    Array<Math::Point4f> a1(0);
+    Array<Math::Point4f> a2(0);
+    Array<Math::Point4f> a3(0);
+    Array<Array<Math::Point4f> > a4(0);
+    ECBase::ECDynArray<unsigned int> indices(0);
+    Graphics::GraphicsDriver* dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    dev->LoadMeshFromXFile(reinterpret_cast<int>(modelName), reinterpret_cast<int>(&a0),
+                           reinterpret_cast<int>(&a1), reinterpret_cast<int>(&a2),
+                           reinterpret_cast<int>(&a3), reinterpret_cast<int>(&a4),
+                           reinterpret_cast<int>(&indices));
+    void* stream = OpenMeshXml(*static_cast<const ECBase::ECString*>(dir), *static_cast<const ECBase::ECString*>(name));
+    WriteMeshGroupXml(stream, name, &a0, &a1, &a2, &a3, &a4, &indices);
+    CloseMeshXml(stream);
 }
 
 // FUNCTION: 0x00578340
@@ -380,12 +365,43 @@ void* GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(void* 
     return result;
 }
 
+// FUNCTION: 0x005785B0
+void* GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void* points, unsigned int count, int a, int b)
+{
+    unsigned int index = 0;
+    Array<Math::Vector4f> triangles(0);
+    Array<Math::Vector4f> pointsArr(0);
+    ECBase::ECDynArray<unsigned int> indices(0);
+    pointsArr.SetSize(count);
+    indices.resize(count);
+    if (count > 0) {
+        __m128* src = (__m128*)points;
+        do {
+            indices[index] = index;
+            __m128* dst = (__m128*)&pointsArr[index];
+            index = index + 1;
+            *dst = *src;
+            src = src + 1;
+        } while (index < count);
+    }
+    TriangulatePolygon(&indices, &pointsArr, &triangles);
+    void* prim = CreatePolygonPrimitive(points, count, &triangles[0], triangles.size, a, b);
+    Object* this_00;
+    if (prim != 0) {
+        this_00 = (Object*)((char*)prim - 8);
+    } else {
+        this_00 = 0;
+    }
+    this_00->CreateTriggerSubObject(points, &triangles[0], count, (unsigned int)triangles.size);
+    return prim;
+}
+
 // FUNCTION: 0x00578700
 void GraphicsStructures::GraphicsStructuresManager::RegisterObject(void* object)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    objects.push_back(*(unsigned int*)&object);
+    objects.push_back(*reinterpret_cast<Object**>(&object));
 }
 
 // FUNCTION: 0x00578780
@@ -393,11 +409,11 @@ bool GraphicsStructures::GraphicsStructuresManager::FindObjectsByModelName(void*
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* out = (ECBase::ECDynArray<unsigned int>*)outVector;
+    ECBase::ECDynArray<Object*>* out = static_cast<ECBase::ECDynArray<Object*>*>(outVector);
     out->Clear(false);
     unsigned int count = objects.size();
     for (unsigned int i = 0; i < count; ++i) {
-        if (((ECBase::ECString*)((Graphics::IBaseObject*)objects[i])->GetModelName())->EqualsNoCase((ECBase::ECString*)name)) {
+        if (((ECBase::ECString*)reinterpret_cast<Graphics::IBaseObject*>(objects[i])->GetModelName())->EqualsNoCase((ECBase::ECString*)name)) {
             out->push_back(objects[i]);
         }
     }
@@ -418,6 +434,98 @@ void* GraphicsStructures::GraphicsStructuresManager::OpenMeshXml(const ECBase::E
     *stream << L"<?xml version=\"1.0\" ?>\n";
     *stream << L"<ModelMeshData Name=\"" << name.c_str() << L"\" Version=\"1\">\n";
     return stream;
+}
+
+// FUNCTION: 0x00578B90
+void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void* stream, void* name, void* positions, void* normals, void* tangents, void* binormals, void* texCoords, void* triangleIndices)
+{
+    std::wostream* os = static_cast<std::wostream*>(stream);
+    const wchar_t* nameText = static_cast<const ECBase::ECString*>(name)->c_str();
+    *os << L"<MeshGroup Name=\"" << nameText << L"\">\n";
+    unsigned int count = static_cast<Array<Math::Point4f>*>(positions)->size;
+    if (count > 0) {
+        *os << L"<Data Semantic=\"POSITION\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
+        *os << L"<![CDATA[";
+        for (unsigned int i = 0; i < count; ++i) {
+            Array<Math::Point4f>* arr = (Array<Math::Point4f>*)positions;
+            float w = *(float*)((char*)&(*arr)[i] + 12);
+            float z = *(float*)((char*)&(*arr)[i] + 8);
+            float y = *(float*)((char*)&(*arr)[i] + 4);
+            float x = *(float*)&(*arr)[i];
+            *os << x << L" " << y << L" " << z << L" " << w << L"\n";
+        }
+        *os << L"]]>\n" << L"</Data>\n";
+    }
+    Array<Array<Math::Point4f> >* arrays = static_cast<Array<Array<Math::Point4f> >*>(texCoords);
+    count = arrays->size;
+    if (count > 0) {
+        for (unsigned int j = 0; j < count; ++j) {
+            Array<Math::Point4f> local((*arrays)[j]);
+            unsigned int n = local.size;
+            *os << L"<Data Semantic=\"TEXCOORD\" Type=\"Float2\" ElementCount=\"" << n << L"\">\n";
+            *os << L"<![CDATA[";
+            for (unsigned int i = 0; i < n; ++i) {
+                float* v = (float*)&local[i];
+                float y = v[1];
+                float x = v[0];
+                *os << x << L" " << y << L"\n";
+            }
+            *os << L"]]>\n" << L"</Data>\n";
+        }
+    }
+    count = static_cast<Array<Math::Point4f>*>(tangents)->size;
+    if (count > 0) {
+        *os << L"<Data Semantic=\"TANGENT\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
+        *os << L"<![CDATA[";
+        for (unsigned int i = 0; i < count; ++i) {
+            Array<Math::Point4f>* arr = (Array<Math::Point4f>*)tangents;
+            float w = *(float*)((char*)&(*arr)[i] + 12);
+            float z = *(float*)((char*)&(*arr)[i] + 8);
+            float y = *(float*)((char*)&(*arr)[i] + 4);
+            float x = *(float*)&(*arr)[i];
+            *os << x << L" " << y << L" " << z << L" " << w << L"\n";
+        }
+        *os << L"]]>\n" << L"</Data>\n";
+    }
+    count = static_cast<Array<Math::Point4f>*>(binormals)->size;
+    if (count > 0) {
+        *os << L"<Data Semantic=\"BINORMAL\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
+        *os << L"<![CDATA[";
+        for (unsigned int i = 0; i < count; ++i) {
+            Array<Math::Point4f>* arr = (Array<Math::Point4f>*)binormals;
+            float w = *(float*)((char*)&(*arr)[i] + 12);
+            float z = *(float*)((char*)&(*arr)[i] + 8);
+            float y = *(float*)((char*)&(*arr)[i] + 4);
+            float x = *(float*)&(*arr)[i];
+            *os << x << L" " << y << L" " << z << L" " << w << L"\n";
+        }
+        *os << L"]]>\n" << L"</Data>\n";
+    }
+    count = static_cast<Array<Math::Point4f>*>(normals)->size;
+    if (count > 0) {
+        *os << L"<Data Semantic=\"NORMAL\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
+        *os << L"<![CDATA[";
+        for (unsigned int i = 0; i < count; ++i) {
+            Array<Math::Point4f>* arr = (Array<Math::Point4f>*)normals;
+            float w = *(float*)((char*)&(*arr)[i] + 12);
+            float z = *(float*)((char*)&(*arr)[i] + 8);
+            float y = *(float*)((char*)&(*arr)[i] + 4);
+            float x = *(float*)&(*arr)[i];
+            *os << x << L" " << y << L" " << z << L" " << w << L"\n";
+        }
+        *os << L"]]>\n" << L"</Data>\n";
+    }
+    ECBase::ECDynArray<unsigned int>* indices = (ECBase::ECDynArray<unsigned int>*)triangleIndices;
+    unsigned int n = indices->size();
+    if (n > 0) {
+        *os << L"<Data Semantic=\"Indices\" IndexType=\"Index32\" IndexCount=\"" << n << L"\">\n";
+        *os << L"<![CDATA[";
+        for (unsigned int i = 0; i < n / 3; ++i) {
+            *os << (*indices)[i*3] << L" " << (*indices)[i*3+1] << L" " << (*indices)[i*3+2] << L"\n";
+        }
+        *os << L"]]>\n" << L"</Data>\n";
+    }
+    *os << L"</MeshGroup>";
 }
 
 // From src/Rendering/0x00579300_GraphicsStructures_GraphicsStructuresManager_CloseMeshXml.cpp
@@ -573,6 +681,42 @@ GraphicsStructures::GraphicsStructuresManager::LoadObjectBlueprint(void* name)
     return result;
 }
 
+// FUNCTION: 0x0057ABC0
+void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+
+    unsigned int i = 0;
+    while (i < (unsigned int)meshes.size()) {
+        if (meshes.GetOrDefault(i)->target != 0) {
+            i = i + 1;
+        } else {
+            meshes.VectorEraseAt(i);
+        }
+    }
+
+    i = 0;
+    while (i < (unsigned int)objectBlueprints.size()) {
+        if (objectBlueprints.GetOrDefault(i)->target != 0) {
+            i = i + 1;
+        } else {
+            objectBlueprints.VectorEraseAt(i);
+        }
+    }
+
+    i = 0;
+    while (i < (unsigned int)morphs.size()) {
+        if (morphs.GetOrDefault(i)->target != 0) {
+            i = i + 1;
+        } else {
+            morphs.VectorEraseAt(i);
+        }
+    }
+
+    lock.Unlock();
+}
+
 // FUNCTION: 0x0057AD10
 void GraphicsStructures::GraphicsStructuresManager::AddMesh(void* handle)
 {
@@ -626,7 +770,7 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::AddObjectMorphTarge
             return 0;
         }
         if (!(*obj->GetMorphSafePointer() == p)) {
-            if (!((Eclipse::IGraphicsInternal*)g_graphics)->IsGameRenderingEnabled() && p.target != 0) {
+            if (!g_graphics->IsGameRenderingEnabled() && p.target != 0) {
                 char* dwFirst = (char*)obj->GetMorphSafePointer()->Get();
                 char* dwSecond = (char*)p.Get();
                 dwSecond += 8;
@@ -671,7 +815,7 @@ void* GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(
     void* name, void* objectName, int a3, int pool, int w1, int w2, int w3,
     void* replaceNode, void* variant, void* lightmaps)
 {
-    PoolScope scope(pool);
+    ScopedPoolId scope(pool);
     ECBase::ECString lowered = static_cast<const ECBase::ECString*>(name)->ToLowerAscii();
     unsigned int idx = lowered.find(g_mmhExtension, 0);
     if (idx != (unsigned int)-1)
@@ -694,6 +838,34 @@ void* GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(
             ReplaceFirstMeshNode(static_cast<Graphics::IBaseObject*>(inst), replaceNode);
         result = static_cast<Graphics::IBaseObject*>(inst);
         ApplyLightmapsOrTextureVariant(result, lightmaps, variant);
+    } else {
+        result = 0;
+    }
+    return result;
+}
+// FUNCTION: 0x0057B5A0
+void* GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(void* partNames, void* objectName, int a3, int pool, int w1, int w2, int w3)
+{
+    ScopedPoolId guard(pool);
+    const ECBase::ECDynArray<ECBase::ECString>* names = static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(partNames);
+    if (names->size() == 0) {
+        return 0;
+    }
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> > parts(0);
+    Multithreading::SynchSafePointer<ObjectBlueprint> cur(0);
+    const unsigned n = names->size();
+    _ReadWriteBarrier();
+    for (unsigned j = 0; j < n; ++j) {
+        cur = FindObjectBlueprint(const_cast<ECBase::ECString*>(&(*names)[j]));
+        if (cur.target == 0) cur = LoadObjectBlueprint(const_cast<ECBase::ECString*>(&(*names)[j]));
+        if (cur.target != 0) parts.push_back(cur);
+    }
+    void* result;
+    if (parts.RawFirst() != 0 && parts.InlineSize() != 0) {
+        cur = parts[0];
+        parts.VectorEraseAt(0);
+        Object* r = cur.Get()->Instantiate(*static_cast<const ECBase::ECString*>(objectName), w1, w2, w3, parts);
+        result = static_cast<Graphics::IBaseObject*>(r);
     } else {
         result = 0;
     }

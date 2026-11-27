@@ -2,8 +2,23 @@
 #include "GUI/GUIScene.h"
 #include "GUI/GUIPaperdoll.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/ScaleformManager.h"
+#include "Backpack.h"
+#include "CCCreature.h"
+#include "CCItem.h"
+#include "CCParty.h"
+#include "CCPlaceable.h"
+#include "CClientExoApp.h"
+#include "EclipseGame.h"
+#include "FilteredGroupedItemView.h"
+#include "Inventory.h"
+#include "ItemIteratorHandle.h"
+#include "PlotItems.h"
+#include "PortraitRenderer.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
+#undef GetObject
 #include "SmartData/TokenManager.h"
 #include "ECBase/ECString.h"
 #include "PartyBackpackChangedMessage.h"
@@ -17,6 +32,62 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+
+#undef GetObject
+
+Messages::ClassInfo GUI::GUIInventory::s_classInfo = { -1, 0 };
+extern GUI::ScaleformManager* g_scaleformManager;
+
+typedef SmartData::Attribute<FilteredGroupedItemView*, SmartData::IndexedPointerMemberLookup> ItemViewAttribute;
+
+template<> inline __declspec(noinline) FilteredGroupedItemView** ItemViewAttribute::GetValueAddress()
+{
+    return &value;
+}
+
+template<> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+{
+    return value;
+}
+
+static __forceinline CCPlaceable* FindTokenPlaceable(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* manager = SmartData::TokenManager::Get();
+    return static_cast<CCPlaceable*>(manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString*>(&name))));
+}
+
+static __forceinline bool IteratorValid(const ItemIteratorHandle& it)
+{
+    if (it.handle)
+        return reinterpret_cast<ItemIteratorImpl*>(it.handle)->IsValidBool();
+    return false;
+}
+
+static __forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it)
+{
+    return it.handle ? reinterpret_cast<ItemIteratorImpl*>(it.handle)->Current() : 0;
+}
+
+static __forceinline void IteratorNext(const ItemIteratorHandle& it)
+{
+    if (it.handle)
+        reinterpret_cast<ItemIteratorImpl*>(it.handle)->Next();
+}
+
+static __forceinline Backpack* GetBackpack(Inventory* inventory)
+{
+    return inventory->backpack.Get();
+}
+
+static __forceinline PlotItems* GetPlotItems(Inventory* inventory)
+{
+    return inventory->plotItems.Get();
+}
+
+static __forceinline CCCreature* GetHeroCreature(CClientExoApp* app)
+{
+    return app->GetCreatureById(app->GetParty()->GetHero());
+}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -100,6 +171,180 @@ GUI::GUIInventory::~GUIInventory()
         paperdoll->UnregisterToken();
         delete paperdoll;
     }
+}
+
+// FUNCTION: 0x00731250
+Messages::ClassInfo* GUI::GUIInventory::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x00731280
+void GUI::GUIInventory::OnShow()
+{
+    if (paperdoll != 0) {
+        delete paperdoll;
+        paperdoll = 0;
+    }
+    if (!attr22C.Get()) {
+        paperdoll = new GUIPaperdoll(0x10e, 0x1cb);
+        paperdoll->RegisterTokens();
+        paperdoll->RefreshTokens();
+        paperdoll->RegisterClass();
+    }
+    if (attr1FC.Get() == 0) {
+        FilteredGroupedItemView* view = new FilteredGroupedItemView(GetBackpack(g_clientExoApp->GetParty()->inventory));
+        attr1FC.Set(view);
+        n0C4.Refresh();
+    }
+    ItemViewAttribute* plotItemsView = &attr20C;
+    if (plotItemsView->Get() == 0) {
+        FilteredGroupedItemView* view = new FilteredGroupedItemView(GetPlotItems(g_clientExoApp->GetParty()->inventory));
+        plotItemsView->Set(view);
+        n110.Refresh();
+    }
+    attr23C.Set(false);
+    if (attr22C.Get()) {
+        ItemViewAttribute* view = &attr21C;
+        if (view->Get() == 0) {
+            CCPlaceable* container = FindTokenPlaceable(L"Container");
+            if (container != 0) {
+                view->Set(new FilteredGroupedItemView(container->inventory.Get()));
+                container->PlayOpenContainerSound();
+                view->Get()->SetFilterByKey(6);
+                int plotCount = view->Get()->GetEntryCount();
+                view->Get()->SetFilterByKey(0);
+                int totalCount = view->Get()->GetEntryCount();
+                if (plotCount == totalCount)
+                    attr23C.Set(true);
+                n15C.Refresh();
+            }
+        }
+    }
+    n1A8.Refresh();
+    GUIScene::OnShow();
+    GuiMovie* movie = g_scaleformManager->FindMovie(*filename.GetValueAddress());
+    CClientExoApp* app = g_clientExoApp;
+    if (app->guiSystem != 0) {
+        CCCreature* creature = app->GetCreatureById(static_cast<DragonAgeGUISystem*>(app->guiSystem)->selectedChar.Get());
+        if (paperdoll != 0) {
+            paperdoll->Refresh(creature, false, true);
+            paperdoll->BindToMovie(movie);
+            paperdoll->SetMode(0);
+        }
+    }
+}
+
+// FUNCTION: 0x00731920
+bool GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage(const ForceInventoryRefreshMessage&)
+{
+    if (attr1FC.Get() != 0) {
+        (*attr1FC.GetValueAddress())->Refresh(0);
+        attr1FC.NotifyObservers();
+    }
+    return true;
+}
+
+// FUNCTION: 0x00731960
+bool GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage(const PartyPlotItemsChangedMessage&)
+{
+    if (attr20C.Get() != 0) {
+        (*attr20C.GetValueAddress())->Refresh(0);
+        attr20C.NotifyObservers();
+    }
+    return true;
+}
+
+// FUNCTION: 0x007319A0
+bool GUI::GUIInventory::HandleMessage_ContainerChangedMessage(const ContainerChangedMessage&)
+{
+    if (attr21C.Get() != 0) {
+        (*attr21C.GetValueAddress())->Refresh(0);
+        attr21C.NotifyObservers();
+    }
+    return true;
+}
+
+// FUNCTION: 0x007319E0
+bool GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage(const SelectedGUICharacterChangedMessage&)
+{
+    ItemViewAttribute* view = &attr1FC;
+    if (view->Get() != 0) {
+        DragonAgeGUISystem* system = static_cast<DragonAgeGUISystem*>(g_clientExoApp->guiSystem);
+        if (g_clientExoApp->GetParty() != 0) {
+            CCCreature* creature = GetHeroCreature(g_clientExoApp);
+            if (paperdoll != 0 && unk1F8 != 0 && g_clientExoApp->GetParty()->heroEquipmentChanged != 0 && s_portraitRefreshEnabled) {
+                paperdoll->UpdateCharacterPortrait();
+                if (creature != 0 && creature->portraitRenderer != 0)
+                    creature->portraitRenderer->SavePortraitImage(0);
+                g_clientExoApp->GetParty()->heroEquipmentChanged = 0;
+            }
+            unk1F8 = 0;
+            if (system != 0 && creature != 0 && creature->CGameObject_data.Get() == system->selectedChar.Get())
+                unk1F8 = 1;
+        }
+        if (system != 0) {
+            (*view->GetValueAddress())->SetCreatureId(system->selectedChar.Get());
+            view->NotifyObservers();
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x00731B10
+bool GUI::GUIInventory::HandleMessage_SetItemListFilterMessage(const SetItemListFilterMessage& message)
+{
+    if (attr1FC.Get() != 0) {
+        (*attr1FC.GetValueAddress())->SetFilterByKey(message.unk4);
+        attr1FC.NotifyObservers();
+    }
+    if (EclipseGame::Get() != 0 && field1F4 != message.unk4)
+        field1F4 = message.unk4;
+    return true;
+}
+
+// FUNCTION: 0x00731B70
+bool GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage(const ClearNewlyAcquiredFlagMessage& message)
+{
+    CCItem* item = g_clientExoApp->GetItemById(message.field4);
+    if (item != 0) {
+        item->newlyAcquired.Set(false);
+        unsigned int group = item->stackingGroupId.Get();
+        Inventory* inventory = g_clientExoApp->GetParty()->inventory;
+        ItemLocation* location = item->location;
+        if (location == inventory->backpack.Get()) {
+            ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(inventory->backpack.Get()));
+            while (IteratorValid(it)) {
+                if (IteratorCurrent(it)->stackingGroupId.Get() == group)
+                    IteratorCurrent(it)->newlyAcquired.Set(false);
+                IteratorNext(it);
+            }
+        } else {
+            if (location != inventory->plotItems.Get())
+                return true;
+            ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(inventory->plotItems.Get()));
+            while (IteratorValid(it)) {
+                if (IteratorCurrent(it)->stackingGroupId.Get() == group)
+                    IteratorCurrent(it)->newlyAcquired.Set(false);
+                IteratorNext(it);
+            }
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x00731D60
+bool GUI::GUIInventory::HandleMessage_SetBackpackSortMessage(const SetBackpackSortMessage& message)
+{
+    if (attr1FC.Get() != 0) {
+        CCParty* party = g_clientExoApp->GetParty();
+        if (party != 0) {
+            party->SetBackpackSort(message.unk4);
+            (*attr1FC.GetValueAddress())->Refresh(0);
+            attr1FC.NotifyObservers();
+        }
+    }
+    return true;
 }
 
 // FUNCTION: 0x00731DB0
@@ -235,6 +480,21 @@ void GUI::GUIInventory::RegisterMessageHandlers()
     self = (GUIInventory*)MessageRegistry::Get();
     self->RegisterHandler_SetBackpackSortMessage();
 }
+
+// The base declaration returns int. The executable returns without setting a result.
+#pragma warning(push)
+#pragma warning(disable: 4716)
+// FUNCTION: 0x00732230
+int GUI::GUIInventory::RegisterClass()
+{
+    StaticClassInfo();
+    if (s_classInfo.id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+            SmartData::SmartObject::RegisterClass();
+        GUIInventory::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
 
 // FUNCTION: 0x007327C0
 GUI::GUIInventory::GUIInventory(const GUIInventory& other)

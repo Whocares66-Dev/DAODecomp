@@ -12,6 +12,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include <utility>
+#include <vector>
 
 #include "DebugOptions.h"
 class CommitOptionsMessage;
@@ -57,6 +58,7 @@ public:
     void RegisterHandler_SetClientOptionMessage();     // 0x005DE8A0
     void RestoreTabDefaults(unsigned int tab);  // 0x005E5F40
     void RevertAll();                          // 0x005E5F60
+    void SaveGroupToIni(unsigned int group, IniFile* ini);  // 0x005DE5B0
     void SaveToDragonAgeIni();                 // 0x005E6280
     void SendOptionTelemetry(unsigned int tab, ECBase::ECString* name, unsigned int id);  // 0x005DEC10
 
@@ -138,7 +140,7 @@ public:
     DebugOptions debugOptions;                 // +0x57C: DebugOptions::DebugOptions 0x006F8A80 (0x2F8 bytes)
     ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> > v874;  // +0x874: 0x005E84C6
     ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> > startupMovies;  // +0x884
-    ECBase::ECDynArray<std::pair<int,int> > resolutions;  // +0x894
+    std::vector<std::pair<int, int> > resolutions;  // +0x894
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >, SmartData::IndexedMemberLookup> screenResList;  // +0x8A4: "ScreenResList"
     SmartData::Attribute<int> screenResIndex;  // +0x8C0: "ScreenResIndex"
     ECBase::ECDynArray<int> refreshRates;      // +0x8D0

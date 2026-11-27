@@ -4,12 +4,6 @@
 #include <math.h>
 #include <xmmintrin.h>
 
-class CameraBehaviour {
-public:
-    char pad0[0x88];
-    float unk88;
-};
-
 class World {
 public:
     bool IsRayClear(void* from, void* to, unsigned mask, float radius);
@@ -27,18 +21,6 @@ const float DAT_00B107FC = 9.999999974752427e-07f;
 __forceinline void ScaleYZ(float* dst, const float* src, float s) {
     dst[0] = src[0] * s;
     dst[1] = s * src[1];
-}
-
-// From src/Camera/0x006C2BF0_CameraRig_SetZoom.cpp
-// FUNCTION: 0x006C2BF0
-void CameraRig::SetZoom(float value)
-{
-    CameraBehaviour* behaviour = (CameraBehaviour *)(FindBehaviour(2, 0));
-    if (behaviour != 0) {
-        behaviour->unk88 = value;
-        return;
-    }
-    zoom = value;
 }
 
 // From src/Camera/0x006C32C0_CameraRig_ApplyPullInHit.cpp

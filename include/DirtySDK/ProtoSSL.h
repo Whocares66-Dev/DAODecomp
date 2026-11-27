@@ -19,6 +19,7 @@ int __cdecl ProtoSSLSendClientHello(ProtoSSLRef* ref); // 0x0044DE20
 int __cdecl ProtoSSLSendClientKeyExchange(ProtoSSLRef* ref); // 0x0044DFC0
 int __cdecl ProtoSSLSendFinished(ProtoSSLRef* ref); // 0x0044E2D0
 void __cdecl ProtoSSLUpdate(ProtoSSLRef* ref); // 0x0044E780
+int __cdecl ProtoSSLSend(ProtoSSLRef* ref, const char* buffer, int length); // 0x0044EB60
 int __cdecl ProtoSSLRecv(ProtoSSLRef* ref, char* buffer, int length); // 0x0044EC00
 int __cdecl ProtoSSLStat(ProtoSSLRef* ref, int select, void* buffer, int length); // 0x0044ECE0
 
@@ -34,6 +35,5 @@ int __cdecl ProtoSSLStat(ProtoSSLRef* ref, int select, void* buffer, int length)
 //   0x0044E280 ProtoSSLActivateWriteCipher (edi)
 //   0x0044E4A0 ProtoSSLActivateReadCipher (eax)
 //   0x0044E4D0 ProtoSSLVerifyServerFinished (eax)
-//   0x0044EB60 ProtoSSLSend (ebx)
 
 }

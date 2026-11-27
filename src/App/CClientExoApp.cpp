@@ -55,6 +55,7 @@
 #include "CCModule.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/SineFade.h"
+#include "Math/Float4.h"
 #include "CGameObject.h" // verified class header (tools/adopt.py)
 #include "CGameObjectArray.h"
 #ifdef CreateFile
@@ -71,12 +72,9 @@ union ModulePathEntry {
 };
 typedef ECBase::ECString (SaveGame::*GetCampaignResourceFn)();
 typedef Quaternion (Quaternion::*ConjugateValueFn)();
-__declspec(align(16)) struct Vec3f {
-    float x;
-    float y;
-    float z;
-};
 typedef void* (__thiscall *GameObjSlotFn)(CGameObject*);
+#include "GameModeCutscene.h"
+typedef bool (GameModeCutscene::*HasActorPredicate)(unsigned int);
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #ifdef CreateFile
@@ -92,21 +90,14 @@ typedef void* (__thiscall *GameObjSlotFn)(CGameObject*);
 #include "GUIDialogResultMessage.h"
 #include "LoadModuleSkipUnauthorizedMessage.h" // verified class header (tools/adopt.py)
 #include "CCArea.h"
-
-namespace GUI
-{
-
-class GUIFloatyLayer
-{
-public:
-    void Update();
-};
-}
-
-namespace FloatyLayer
-{
-void* Get();
-}
+#include "CScriptEvent.h"
+#include "EC/ChunkManager.h"
+#include "EngineServices.h"
+#include "FloatyLayer.h"
+#include "GameModeDialog.h"
+#include "GameModeLoading.h"
+#include "GameModeMovie.h"
+#include "TutorialControl.h"
 
 extern CClientOptions* g_ClientOptions;
 class CCParty;
@@ -116,75 +107,19 @@ template <> bool std::vector<unsigned int>::empty() const;
 
 class CCModule;
 
-class GameModeDialog
-{
-public:
-    char pad0[0x5c];
-    int modeNumber;
-    bool IsParticipant(unsigned int creatureId);
-};
-
-class GameModeCutscene
-{
-public:
-    bool HasActor(unsigned int objectId);
-};
-
-class GameModeLoadInfo
-{
-public:
-    char pad0[0x130];
-    void* unk130;
-};
-
-class TutorialControl
-{
-public:
-    char pad0[0x88];
-    int i88;
-    char pad1[0x9c - 0x8c];
-    int i9c;
-    void RefreshPopup();
-    void SendEvent(int type, class CScriptEvent* ev);
-};
-
 extern CClientExoApp* g_clientExoApp;
 // the exe calls the import thunk 0x0041E870 directly (no dllimport)
 extern "C" unsigned long __stdcall GetTickCount();
 
-namespace
+static __forceinline void PlayPauseDucking(const ECBase::ECString& path)
 {
-// A temporary whose address is taken after the arguments are pushed (as with the original's reference binding): the
-// derived constructor inlined, so the call uses the temporary's address, not the base constructor's return value.
-struct PathTemp : ECBase::ECString {
-    __forceinline PathTemp(const wchar_t* s)
-        : ECBase::ECString(s)
-    {
-    }
-};
+    SoundManager::Get()->PlayOneShot(&const_cast<ECBase::ECString&>(path), 0, false, 0);
 }
 
-namespace EC
+static __forceinline void StopPauseDucking(const ECBase::ECString& path)
 {
-class ChunkManager
-{
-public:
-    void RemakeTreeBounds();
-};
+    SoundManager::Get()->StopByPath(&const_cast<ECBase::ECString&>(path));
 }
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-struct CArea {
-    char pad0[0x680];
-    ECBase::ECDynArray<unsigned> creatures;
-};
-
-class TimeScaleHolds
-{
-public:
-    void FUN_005198D0(int v);
-};
 
 namespace Messages
 {
@@ -207,6 +142,7 @@ inline SkipUnauthorizedHandler* ConstructSkipUnauthorizedHandler(
 extern unsigned char DAT_00B593FA;
 extern unsigned char DAT_00B593FB;
 extern unsigned char DAT_00B593FC;
+extern unsigned char DAT_00B593FD;
 extern unsigned char DAT_00B593FE;
 extern unsigned char DAT_00B593FF;
 extern unsigned char DAT_00B59400;
@@ -228,18 +164,6 @@ void __stdcall ShowDialogBoxOk(unsigned int stringId); // 0x004B2C00
 }
 namespace AbilityChains {
 void Clear();
-}
-class __declspec(novtable) PregameDataInit : public GameModePregameData {
-public:
-    PregameDataInit(int showCredits)
-    {
-        unk4 = showCredits ? 62 : -1;
-        popup = 0;
-    }
-};
-__forceinline float FrameDeltaSeconds(EclipseGame* g)
-{
-    return g->timerB4->GetDeltaSeconds();
 }
 __forceinline ECBase::ECString& StrF0(EclipseGame* g)
 {
@@ -266,6 +190,23 @@ __forceinline void ReplaceAllStr(ECBase::ECString& target, const ECBase::ECStrin
 __forceinline void ReleaseRimStr(const ECBase::ECString& name)
 {
     ECResMan::Manager()->ReleaseRim(name);
+}
+
+// From src/App/0x005DC3A0_CClientExoApp_RegisterClass.cpp
+
+struct ListenerFrame {
+    Math::Float4 orient;
+    Math::Vector4f vel;
+    Math::Vector4f pos;
+};
+
+typedef Messages::Private::MemberFunctionMessageHandler<::CClientExoApp, GUIDialogResultMessage, &::CClientExoApp::HandleMessage> DialogHandler;
+inline DialogHandler* ConstructHandler(void* storage, bool (CClientExoApp::*fn)(const GUIDialogResultMessage&))
+{
+    typedef bool (CClientExoApp::*HandlerPointer)(const GUIDialogResultMessage&);
+    DialogHandler* h = new (storage) DialogHandler();
+    *reinterpret_cast<HandlerPointer*>(&h->handlerFn) = fn;
+    return h;
 }
 
 // From src/App/0x005D42C0_CClientExoApp_DestroyInstance.cpp
@@ -320,10 +261,10 @@ void CClientExoApp::DeleteSaveGame()
 
 // From src/App/0x005D4F20_CClientExoApp_SetGUISystem.cpp
 // FUNCTION: 0x005D4F20
-void CClientExoApp::SetGUISystem(GUI::DragonAgeGUISystem* sys)
+bool CClientExoApp::SetGUISystem(IGUISystem* sys)
 {
     guiSystem = sys;
-    sys->Initialize(g_ClientOptions->attr118.GetValueAddress());
+    return sys->Initialize(g_ClientOptions->attr118.GetValueAddress());
 }
 
 // From src/App/0x005D4FC0_CClientExoApp_GetModule.cpp
@@ -402,7 +343,7 @@ void CClientExoApp::UpdateGUI(float delta, float time)
     guiSystem->Update(delta, time, 0);
     GameModeController* gmc = gameModeController;
     if (gmc != 0 && gmc->currentMode != 9) {
-        GUI::GUIFloatyLayer* layer = (GUI::GUIFloatyLayer*)FloatyLayer::Get();
+        FloatyLayer* layer = FloatyLayer::Get();
         layer->Update();
     }
 }
@@ -417,7 +358,7 @@ void CClientExoApp::UpdateSound(float dt)
         if (area != 0) {
             SoundManager* sm = (SoundManager*)SoundManager::Get();
             char* listener = *(char**)((char*)sm + 0x90);
-            Vec3f pos;
+            Math::Vector4f pos;
             if (listener != 0) {
                 pos.x = *(float*)(listener + 0x10);
                 pos.y = *(float*)(listener + 0x14);
@@ -478,7 +419,8 @@ bool CClientExoApp::IsObjectInDialogOrCutscene(unsigned int objectId)
         case 4:
             return mode->IsParticipant(objectId);
         case 5:
-            return ((GameModeCutscene*)mode)->HasActor(objectId);
+            return (static_cast<GameModeCutscene*>(static_cast<GameMode*>(mode))->*
+                reinterpret_cast<HasActorPredicate>(&GameModeCutscene::HasActor))(objectId);
         }
     }
     return false;
@@ -537,6 +479,28 @@ Journal* CClientExoApp::GetJournal()
         result = GetModule()->journal;
     }
     return result;
+}
+
+// From src/App/0x005D5840_CClientExoApp_GetGameObjectById.cpp
+// FUNCTION: 0x005D5840
+CGameObject* CClientExoApp::GetGameObjectById(unsigned int id)
+{
+    int obj = 0;
+    unsigned char r = objectArray->GetGameObject(id, &obj);
+    unsigned char d = r - DAT_00B59409;
+    return (CGameObject*)(d ? 0 : obj);
+}
+
+// From src/App/0x005D5870_CClientExoApp_GetItemById.cpp
+// FUNCTION: 0x005D5870
+CCItem* CClientExoApp::GetItemById(unsigned int id)
+{
+    CGameObject* obj = 0;
+    unsigned char found = objectArray->GetGameObject(id, reinterpret_cast<int*>(&obj));
+    if (found == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FD) {
+        return (CCItem*)(obj->vf14());
+    }
+    return (CCItem*)(0);
 }
 
 // From src/App/0x005D58C0_CClientExoApp_GetCreatureById.cpp
@@ -745,10 +709,9 @@ void CClientExoApp::SetGameMode(int mode, int force, void* data)
 // FUNCTION: 0x005D5EA0
 void* CClientExoApp::GetLoadingData()
 {
-    GameMode* mode = (GameMode*)(gameModeController->modes);
-    GameModeLoadInfo* info = (GameModeLoadInfo*)(mode->observers);
+    GameModeLoading* info = static_cast<GameModeLoading*>(gameModeController->modes[9]);
     if (info != 0) {
-        return info->unk130;
+        return info->state;
     }
     return 0;
 }
@@ -785,6 +748,56 @@ void __stdcall CClientExoApp::SendLoadExternalSave(void* path)
     Messages::Send(&msg, proxy);
 }
 
+// From src/App/0x005D6610_CClientExoApp_UpdateSoundListener.cpp
+// FUNCTION: 0x005D6610
+void CClientExoApp::UpdateSoundListener()
+{
+    ListenerFrame f;
+    f.pos.x = 0.0f;
+    f.pos.y = 0.0f;
+    f.pos.z = 0.0f;
+
+    int mode = gameModeController->GetGameMode();
+    if (mode == 9 || mode == 8 || mode == -1) {
+        SoundManager::Get()->SetListenerPosition(&f.pos.x, 0);
+        goto flush;
+    } else {
+        if (mode == 5 || mode == 4) {
+            goto flush;
+        }
+
+        f.vel.x = 0.0f;
+        f.vel.y = 0.0f;
+        f.vel.z = 0.0f;
+        f.orient.x = 0.0f;
+        f.orient.y = 0.0f;
+        f.orient.z = 0.0f;
+        f.orient.w = 1.0f;
+        bool moved = false;
+
+        CameraRig* cam = static_cast<CameraRig*>(GetCamera());
+        if (cam != 0) {
+            *(__m128*)&f.pos = cam->finalPosition.v;
+            if (mode != 6 && mode != 12) {
+                CCCreature* creature = GetControlledCreature();
+                if (creature != 0) {
+                    *(__m128*)&f.vel = creature->position.v;
+                    f.vel.z = f.vel.z + 1.7999999523162842;
+                    moved = true;
+                }
+            }
+            f.orient.x = cam->orientation.x;
+            f.orient.y = cam->orientation.y;
+            f.orient.z = cam->orientation.z;
+            f.orient.w = cam->orientation.w;
+            SoundManager::Get()->SetListenerOrientationFromQuat(&f.orient.x);
+        }
+        SoundManager::Get()->SetListenerPosition(&f.pos.x, moved ? &f.vel.x : 0);
+    }
+flush:
+    SoundManager::Get()->FlushListenerPosition();
+}
+
 // From src/App/0x005D6740_CClientExoApp_SetPaused.cpp
 // FUNCTION: 0x005D6740
 void CClientExoApp::SetPaused(bool paused, bool param2)
@@ -814,7 +827,7 @@ void CClientExoApp::SetPaused(bool paused, bool param2)
         int mode = controller->currentMode;
         if (mode == 1 || mode == 0 || mode == 2 || mode == 4 || mode == 5) {
             {
-                SoundManager::Get()->PlayOneShot(&PathTemp(L"audio_categories/ducking/OnGamePause"), 0, false, 0);
+                PlayPauseDucking(L"audio_categories/ducking/OnGamePause");
             }
         }
         if (mode == 3) {
@@ -830,7 +843,7 @@ void CClientExoApp::SetPaused(bool paused, bool param2)
         }
     } else {
         {
-            SoundManager::Get()->StopByPath(&PathTemp(L"audio_categories/ducking/OnGamePause"));
+            StopPauseDucking(L"audio_categories/ducking/OnGamePause");
         }
         {
             SoundManager::Get()->SetCategoryPaused(L"VOambient", false);
@@ -940,9 +953,27 @@ void CClientExoApp::RemakeTreeBounds()
     }
 }
 
+// From src/App/0x005D6C40_CClientExoApp_RaiseModulePresave.cpp
+// FUNCTION: 0x005D6C40
+void CClientExoApp::RaiseModulePresave()
+{
+    CCCreature* creature = player->GetControlledCreature();
+    if (creature != 0) {
+        CScriptEvent* ev = new CScriptEvent();
+        ev->type = 0x3e;
+        ev->creator = creature->CGameObject_data.Get();
+        if (aiMaster != 0) {
+            if (GetModule() != 0) {
+                CCModule* m = GetModule();
+                aiMaster->DeliverNow(player->playerId, m->CGameObject_data.Get(), 10, ev);
+            }
+        }
+    }
+}
+
 // From src/App/0x005D6D10_CClientExoApp_RefreshAreaCreatureLightSubsets.cpp
 // FUNCTION: 0x005D6D10
-void CClientExoApp::RefreshAreaCreatureLightSubsets(CArea* area)
+void CClientExoApp::RefreshAreaCreatureLightSubsets(CCArea* area)
 {
     if (area != 0) {
         int count = area->creatures.size();
@@ -1373,6 +1404,48 @@ bool CClientExoApp::LoadGameFromSlot(ECBase::ECString* path, unsigned int a2, un
     return false;
 }
 
+// FUNCTION: 0x005DA7B0
+bool CClientExoApp::LoadGameFromFile(ECBase::ECString* path)
+{
+    ECBase::ECString& (ECBase::ECString::*copyString)(const ECBase::ECString&) = &ECBase::ECString::operator=;
+    ECBase::ECString* savedPath = path;
+    ECBase::ECString localName;
+    SaveGame* newSave = new SaveGame;
+    if (newSave->Read(savedPath) == 1) {
+        (localName.*copyString)((newSave->*reinterpret_cast<GetCampaignResourceFn>(&SaveGame::GetCampaignResource))());
+    }
+    if (localName.size() != 0) {
+        SaveGame* oldSave = saveGame;
+        saveGame = newSave;
+        if (LoadModule(localName, 1) == 0) {
+            SaveGame* cur = saveGame;
+            delete cur;
+            saveGame = oldSave;
+            (((ECBase::ECString*)&str218)->*copyString)(*savedPath);
+            str234.Assign(L"");
+            unk250 = 0;
+            unk254 = 0;
+            return false;
+        }
+        if (oldSave) delete oldSave;
+    } else {
+        if (newSave) delete newSave;
+        PopupData popup;
+        popup.first.SetStringId(0x5b697);
+        *(unsigned char*)&popup.pad138 = 0;
+        popup.locs28[0].SetStringId(0x4f76b);
+        ((ECBase::ECString*)&popup.slots[0])->Assign(L"GUI.DialogBoxClosed");
+        GUI::DragonAgeGUISystem* gs = static_cast<GUI::DragonAgeGUISystem*>(g_clientExoApp->guiSystem);
+        if (gs) gs->ShowPopup(&popup);
+    }
+    if (saveGame == 0) saveGame = new SaveGame;
+    str218.Assign(L"");
+    str234.Assign(L"");
+    unk250 = 0;
+    unk254 = 0;
+    return false;
+}
+
 // From src/App/0x005DAD90_CClientExoApp_HandleMessage_LoadModuleSkipUnauthorizedMessage.cpp
 // FUNCTION: 0x005DAD90
 bool CClientExoApp::HandleMessage_LoadModuleSkipUnauthorizedMessage(const ::LoadModuleSkipUnauthorizedMessage& message)
@@ -1387,6 +1460,49 @@ bool CClientExoApp::HandleMessage_LoadModuleSkipUnauthorizedMessage(const ::Load
         LoadModule(moduleName, 0);
     }
     return true;
+}
+
+// FUNCTION: 0x005DAF60
+CClientExoApp::CClientExoApp(const CClientExoApp& o)
+    : SmartObject(o), moduleInfos(o.moduleInfos), attr74(o.attr74),
+      unk9C(o.unk9C), unkA0(o.unkA0), str_a4(o.str_a4),
+      moduleResourceManager(o.moduleResourceManager), clientAIMaster(o.clientAIMaster), netLayer(o.netLayer), objectArray(o.objectArray), player(o.player), worldTimer(o.worldTimer),
+      pausedFlag(o.pausedFlag), secondPausedFlag(o.secondPausedFlag),
+      pausedSince(o.pausedSince), pausedTotal(o.pausedTotal), worldClocksStopped(o.worldClocksStopped),
+      projectileManager(o.projectileManager), unk108(o.unk108), field10C(o.field10C), unk110(o.unk110), gameModeController(o.gameModeController), pathfindingWorld(o.pathfindingWorld),
+      keyboard(o.keyboard),
+      saveGame(o.saveGame), saveLoadProxy(o.saveLoadProxy), screenFade(o.screenFade), guiSystem(o.guiSystem), unk15C(o.unk15C), unk160(o.unk160),
+      unk170(o.unk170), unk180(o.unk180),
+      unk190(o.unk190), unk194(o.unk194), unk198(o.unk198), unk19C(o.unk19C), unk1A0(o.unk1A0), unk1A4(o.unk1A4),
+      unk1A8(o.unk1A8), aiMaster(o.aiMaster), groupHostility(o.groupHostility), unk1B4(o.unk1B4), unk1B8(o.unk1B8), unk1BC(o.unk1BC),
+      unk1C0(o.unk1C0), unk1C4(o.unk1C4), unk1C8(o.unk1C8), unk1CC(o.unk1CC), unk1D0(o.unk1D0), unk1D4(o.unk1D4),
+      unk1D8(o.unk1D8), clientVirtualMachineCommands(o.clientVirtualMachineCommands), field1E0(o.field1E0), scriptCommands(o.scriptCommands), field1E8(o.field1E8),
+      v1ec(o.v1ec),
+      unk1FC(o.unk1FC), unk200(o.unk200), unk204(o.unk204), unk208(o.unk208), unk20C(o.unk20C), conversationParameter(o.conversationParameter),
+      conversationAmbient(o.conversationAmbient), str218(o.str218), str234(o.str234), unk250(o.unk250), unk254(o.unk254),
+      v258(o.v258), v268(o.v268), v278(o.v278), v288(o.v288),
+      unk298(o.unk298), field_0x299(o.field_0x299), moduleName(o.moduleName), moduleId(o.moduleId),
+      timeScale(o.timeScale), timeScaleHolds(o.timeScaleHolds)
+{
+}
+
+// From src/App/0x005DB540_CClientExoApp_RegisterHandler_GUIDialogResultMessage.cpp
+// FUNCTION: 0x005DB540
+void CClientExoApp::RegisterHandler_GUIDialogResultMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<::CClientExoApp, GUIDialogResultMessage, &::CClientExoApp::HandleMessage> H;
+    H* h = (H*)::operator new(0x10);
+    if (h != 0) {
+        h = ConstructHandler(h, &CClientExoApp::HandleMessage_GUIDialogResultMessage);
+    } else {
+        h = 0;
+    }
+    if (!(GUIDialogResultMessage::GetType::s_guard & 1)) {
+        GUIDialogResultMessage::GetType::s_guard |= 1;
+        GUIDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    MessageRegistry* r = (MessageRegistry*)this;
+    r->Register((unsigned int*)CClientExoApp::StaticClassInfo(), (unsigned int*)&GUIDialogResultMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/App/0x005DB5A0_CClientExoApp_RegisterHandler_LoadModuleSkipUnauthorizedMessage.cpp
@@ -1424,7 +1540,6 @@ void CClientExoApp::RegisterMessageHandlers()
     self->RegisterHandler_LoadModuleSkipUnauthorizedMessage();
 }
 
-// From src/App/0x005DC3A0_CClientExoApp_RegisterClass.cpp
 #pragma warning(push)
 #pragma warning(disable : 4716)
 // FUNCTION: 0x005DC3A0
@@ -1432,7 +1547,7 @@ int CClientExoApp::RegisterClass()
 {
     Messages::ClassInfo* p = StaticClassInfo();
     if (p->id == -1) {
-        SmartData::SmartObject::RegisterClass();
+        static_cast<SmartData::SmartObject*>(this)->SmartData::SmartObject::RegisterClass();
         CClientExoApp::RegisterMessageHandlers();
     }
 }
@@ -1518,7 +1633,15 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
                 *(ECBase::ECString*)((char*)r + 0xf8) = a;
             }
         }
-        GameModePregameData* p = new PregameDataInit(showCredits);
+        GameModePregameData* p = static_cast<GameModePregameData*>(::operator new(sizeof(GameModePregameData)));
+        if (p != 0) {
+            int credits = showCredits ? 62 : -1;
+            new (p) GameModePregameData;
+            p->unk4 = credits;
+            p->popup = 0;
+        } else {
+            p = 0;
+        }
         gameModeController->SetGameMode(8, 0, (GameModeRequestDataAccess*)p);
     }
     if (EclipseGame::Get() != 0 && g_ClientOptions != 0) {
@@ -1531,6 +1654,22 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
             }
         }
     }
+}
+
+// From src/App/0x005DD5A0_CClientExoApp_PlayStartupMoviesOrReturnToStartMenu.cpp
+// FUNCTION: 0x005DD5A0
+void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
+{
+    GameModeMovie* movie = static_cast<GameModeMovie*>(gameModeController->modes[10]);
+    char b = static_cast<EngineServices*>(EngineServices::Get())->GetByte_0xE4();
+    if (b != 1 && movie != 0) {
+        EclipseGame* g = EclipseGame::Get();
+        if (!(g->str144.size() > 0) && unk204 != 0) {
+            if (movie->PlayStartupMovies() != 0)
+                return;
+        }
+    }
+    ReturnToStartMenu(0);
 }
 
 // From src/App/0x00745DF0_CClientExoApp_AcquireTimeScale.cpp

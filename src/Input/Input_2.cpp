@@ -1,57 +1,10 @@
 #include "Input.h"
-#include "ECBase/ECString.h"
-#include "CClientOptions.h"
-#include <windows.h>
 #include "InputModes.h"
 #include "Input/StateAnswer.h"
 #include "Input/DeviceStates.h"
 
-namespace Eclipse {
-class GroupedInputMappings {
-public:
-    static GroupedInputMappings* Get();
-    void LoadFromConfig(const ECBase::ECString& path);
-};
-}
-
-
-
-extern CClientOptions* g_ClientOptions;
-
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-namespace InputWord {
-unsigned int* __cdecl Validated(unsigned int* out, const unsigned int* unused, const unsigned int* word);
-}
-
-// the exe calls the binding list's front out of line (0x00697BF0)
-namespace std { template<> unsigned int& list<unsigned int>::front(); }
-
-// From src/Input/0x006EA8F0_Input_LoadKeyBindings.cpp
-// FUNCTION: 0x006EA8F0
-void Input::LoadKeyBindings()
-{
-    if (s_actionsRegistered) {
-        Eclipse::GroupedInputMappings::Get()->LoadFromConfig(g_ClientOptions->str550 + L"KeyBindings.ini");
-    }
-}
-
-// From src/Input/0x00891100_Input_IsKeyValidForBinding.cpp
-// FUNCTION: 0x00891100
-int Input::IsKeyValidForBinding(int* index, unsigned int* word)
-{
-    unsigned int idx = *index;
-    InputBinding* b;
-    if (idx < bindings.InlineSize())
-        b = &bindings.CheckedAt(idx);
-    else
-        b = (InputBinding*)&ECBase::ECDynArray<Input::Binding>::s_default;
-    if (*word != 0) {
-        if (*InputWord::Validated((unsigned int*)&word, (const unsigned int*)b->FirstKey((int*)&index), (const unsigned int*)word) == 0)
-            return 0;
-    }
-    return 1;
-}
+// The executable calls the binding list's front out of line (0x00697BF0).
+template<> unsigned int& std::list<unsigned int>::front();
 
 // From src/Input/0x008924F0_Input_IntValue.cpp
 // FUNCTION: 0x008924F0

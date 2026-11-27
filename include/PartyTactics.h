@@ -56,7 +56,7 @@ public:
     // 0x007AD0D0: the creature's tactics (CCCreature::tactics, SmartData::Attribute<PartyTactics*> at +0xC00, Get()), or 0
     static PartyTactics* Of(unsigned int id);
     static void* EntryOf(int id, int index);                     // 0x007ADCF0
-    static void CopyEntryValues(void* dst, void* src);           // 0x007AE160
+    static void CopyEntryValues(ECBase::ECDynArray<PartyTacticEntry*>* dst, ECBase::ECDynArray<PartyTacticEntry*>* src);           // 0x007AE160
     static void DefineSaveStructs(Gff4::Template* builder, Gff4::RootedFile* file);  // 0x007AF850
     static bool __cdecl IsCommandValid(unsigned int creature, int target, int conditionBase, unsigned int command, unsigned int param, unsigned int item);  // 0x007B0040
     static bool __cdecl ListAbilities(unsigned int creature, int target, int conditionBase, void* out);  // 0x007AED50

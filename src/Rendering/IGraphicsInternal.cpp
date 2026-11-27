@@ -1,7 +1,9 @@
 #include "Eclipse/IGraphicsInternal.h"
 
+#include "CClientExoApp.h"
 #include "Console/Console.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "EC/WorldTimer.h"
 #include "ECMemory/Pools.h"
 #include "Eclipse/UpdateAndRenderLoadingGUITask.h"
 #include "EclipseGame.h"
@@ -59,6 +61,7 @@ namespace GraphicsStructures {
 void AdvanceFrameStamp();
 void ShutdownPrimitives();
 void DestroyParticleVertexPools();
+void __cdecl ResetParticleVertexPools();
 void* __cdecl CreateBoxPrimitive(
     void* corner, void* size, int physics, int ownerId, int flagA, int flagB, float lifetime);
 void* __cdecl CreateTriangleMeshPrimitive(int primitiveType, void* points, void* colours, int physics);
@@ -687,6 +690,60 @@ after:
         f_cb = true;
         f_115 = true;
     }
+}
+
+// FUNCTION: 0x0052A470
+void Eclipse::IGraphicsInternal::UpdateFrame(bool stepWorld)
+{
+    if (g_clientExoApp != 0 && !loadingScreenOn)
+    {
+        if (loadingTask != 0)
+            loadingTask->WaitUntilFinished();
+
+        float delta;
+        EclipseGame* game = EclipseGame::Get();
+        float elapsed = game->timerB8->GetDeltaSeconds();
+        if (elapsed > 0.1f)
+            delta = 0.1f;
+        else
+        {
+            game = EclipseGame::Get();
+            delta = game->timerB8->GetDeltaSeconds();
+        }
+
+        CClientExoApp* app = g_clientExoApp;
+        EC::WorldTimer* timer = g_clientExoApp->worldTimer;
+        app->UpdateGUI(delta, timer->GetDeltaSeconds());
+    }
+    if (renderer->vf34() != 0 && renderer->vf34()->IsPlaying())
+    {
+        if (stepWorld)
+        {
+            bool simulationEnabled = scene58->IsPhysicsSimulationEnabled();
+            scene58->SetPhysicsSimulationEnabled(false);
+            scene58->UpdatePhysics();
+            scene58->SetPhysicsSimulationEnabled(simulationEnabled);
+        }
+        WaitForRenderThread();
+        Graphics::MaterialPass::ResetParameterPool();
+        return;
+    }
+
+    GraphicsStructures::ResetParticleVertexPools();
+    bool drawOnce = f_115;
+    bool firstScene = true;
+    for (unsigned int i = 0; i < offscreenScenes.size(); ++i)
+    {
+        Graphics::ISceneInstance* scene = offscreenScenes[i];
+        if (drawOnce)
+            scene->drawOnce = true;
+        if (scene->IsActive())
+        {
+            TickScene(scene, false, false, firstScene);
+            firstScene = false;
+        }
+    }
+    TickScene(scene58, true, stepWorld, firstScene);
 }
 
 // FUNCTION: 0x0052A600

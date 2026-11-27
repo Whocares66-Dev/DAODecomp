@@ -1,5 +1,11 @@
 #include "Graphics/ISceneInstance.h"
 #include "AnimBase.h"
+#include "AnimBaseVFX.h"
+#include "Animation/KeyedEntryList.h"
+#include "CAppearance.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "GraphicsStructures/Object.h"
 #include "SoundEventInstance.h"
 #include "AnimModelLods.h"
 #include "Graphics/IBaseObject.h"
@@ -38,29 +44,7 @@
 #include "AnimBase/TreeClipCache.h"
 #include <new>
 
-class SoundEventInstance;
-
 extern ECBase::ECString g_emptyString;
-
-class AnimModelInstance;
-
-class AppearanceData
-{
-public:
-    char pad0[0x58];
-    short a58;
-    short a5a;
-};
-
-namespace KeyedEntryList {
-void* __cdecl TakeByKey(unsigned int key, unsigned int* extra);
-}
-
-
-namespace KeyedEntryList {
-void __cdecl Replace(unsigned int key, void* object, unsigned int extra);
-}
-
 
 struct __declspec(align(16)) AppearanceBlock {
     int pad0[2];
@@ -73,217 +57,6 @@ struct __declspec(align(16)) AppearanceBlock {
 };
 
 extern char DAT_00adef14[];
-
-class SceneObj
-{
-public:
-    virtual void* unk00();
-    virtual void* unk04();
-    virtual void* unk08();
-    virtual void* unk0C();
-    virtual void* unk10();
-    virtual void* unk14();
-    virtual void* unk18();
-    virtual void* unk1C();
-    virtual void* unk20();
-    virtual void* unk24();
-    virtual void* unk28();
-    virtual void* unk2C();
-    virtual void* unk30();
-    virtual void* unk34();
-    virtual void* unk38();
-    virtual void* unk3C();
-    virtual void* unk40();
-    virtual void* unk44();
-    virtual void* unk48();
-    virtual void* unk4C();
-    virtual void* unk50();
-    virtual void* unk54();
-    virtual void* unk58();
-    virtual void* unk5C();
-    virtual void* unk60();
-    virtual void* unk64();
-    virtual void* unk68();
-    virtual void* unk6C();
-    virtual void* unk70();
-    virtual void* unk74();
-    virtual void* unk78();
-    virtual void* unk7C();
-    virtual void* unk80();
-    virtual void* unk84();
-    virtual void* unk88();
-    virtual void* unk8C();
-    virtual void* unk90();
-    virtual void* unk94();
-    virtual void* unk98();
-    virtual void* unk9C();
-    virtual void* unkA0();
-    virtual void* GetSceneNode(); // slot 0xA4
-};
-
-extern "C" float __cdecl FUN_004EE570(const Vector3& direction);
-
-extern "C" float __cdecl FUN_004EE5A0(const Vector3* direction);
-
-#pragma comment(linker, "/alternatename:_FUN_004EE570=?ToAngle@Vector3@@SAMABV1@@Z")
-
-#pragma comment(linker, "/alternatename:_FUN_004EE5A0=?Elevation@Vector3@@SAMPBV1@@Z")
-
-struct RollArgument : Quaternion {
-    RollArgument(const Quaternion& source) { Quaternion::operator=(source); }
-    ~RollArgument() { }
-};
-
-class LodPart
-{
-public:
-    virtual void S0();
-    virtual void S1();
-    virtual void S2();
-    virtual void S3();
-    virtual void GetOrientation(Quaternion* out);
-};
-
-class ModelObj
-{
-public:
-    virtual void S0();
-    virtual void S1();
-    virtual void S2();
-    virtual void S3();
-    virtual void S4();
-    virtual void S5();
-    virtual void S6();
-    virtual void SetRotation(Quaternion* q);
-};
-
-class AnimModelState
-{
-public:
-    virtual void unk00();
-    virtual void unk04();
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void unk78();
-    virtual void unk7C();
-    virtual void unk80();
-    virtual void unk84();
-    virtual void unk88();
-    virtual void unk8C();
-    virtual void unk90();
-    virtual void unk94();
-    virtual void unk98();
-    virtual void ForwardAnimatable9C();
-};
-
-class AnimModel
-{
-public:
-    virtual void unk00();
-    virtual void unk04();
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual AnimModelState* GetState();
-};
-
-namespace GdaTables {
-void* __cdecl GetAnimName(int id, bool* out);
-}
-
-
-class VoiceB
-{
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual char IsDone();
-};
-
-class VoiceA
-{
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual VoiceB* GetB();
-};
-
-class SceneChild
-{
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual VoiceA* GetA();
-};
 
 static __forceinline int NodeLength(const ECBase::ECString& tree, AnimBase* self, void* name)
 {
@@ -303,29 +76,11 @@ template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
 template <> std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
 
-class ObjectWithMaterial
-{
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual Graphics::MaterialObjectInstance* GetMaterialInstance();
-};
-
 static __forceinline void SetVector4Array(
-    ObjectWithMaterial* node, const ECBase::ECString& name, ECBase::ECDynArray<Math::Float4>* values)
+    Graphics::IRenderableNode* node, const ECBase::ECString& name, ECBase::ECDynArray<Math::Float4>* values)
 {
-    node->GetMaterialInstance()->SetVector4ArrayParameter((ECBase::ECString*)&name, values, false);
+    static_cast<Graphics::MaterialObjectInstance*>(node->GetMaterialInstance())->SetVector4ArrayParameter((ECBase::ECString*)&name, values, false);
 }
-
-class AnimBaseVFX : public AnimBase
-{
-public:
-    AnimBaseVFX();
-};
 
 extern CRules* g_rules;
 
@@ -335,6 +90,60 @@ static __forceinline const Vector3& GetZeroVector()
 {
     __pragma(inline_depth(0)) const Vector3& z = Vector3::Zero();
     __pragma(inline_depth(255)) return z;
+}
+
+static __forceinline const ECBase::ECString& TreeNameAt(
+    ECBase::ECDynArray<ECBase::ECString>& names, unsigned int i)
+{
+    ECBase::ECString* begin = (ECBase::ECString* volatile&)names.RawFirstRef();
+    unsigned int count = begin == 0 ? 0 : (unsigned int)(names.RawLastRef() - begin);
+    if (i < count) {
+        return *((ECBase::ECString* volatile&)names.RawFirstRef() + i);
+    }
+    return ECBase::ECDynArray<ECBase::ECString>::s_default;
+}
+
+static __forceinline int ReadEventListOffset(unsigned int offset, char* data)
+{
+    void* base = reinterpret_cast<void*>(offset);
+    int __based(base)* value = (int __based(base)*)(unsigned int)data;
+    return *value;
+}
+
+static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader& reader, Gff4::Field* field)
+{
+    Gff4::ListReader result;
+    int offset;
+    if (field && (offset = ReadEventListOffset(field->unk08, reader.dataPtr)) != -1) {
+        result.unkC = static_cast<unsigned short>(field->typeWord);
+        result.unk4 = reinterpret_cast<int>(reader.image);
+        result.base = reinterpret_cast<char*>(reader.image) + reader.image->dataBase + offset;
+        result.unk8 = reader.imageSize;
+    } else {
+        result.base = 0;
+        result.unk4 = 0;
+        result.unk8 = 0;
+        result.unkC = static_cast<unsigned int>(-1);
+    }
+    return result;
+}
+
+struct RootMotionStartPose {
+    Math::Vector4f orientation;
+    Math::Vector4f position;
+};
+
+static __forceinline bool HasTreeSuffix(const ECBase::ECString& name, const wchar_t* extension)
+{
+    ECBase::ECString suffix(extension);
+    return name.EndsWithNoCase(suffix, 4);
+}
+
+// From src/Animation/0x0069F620_AnimBase_SetWeightRequest.cpp
+// FUNCTION: 0x0069F620
+void AnimBase::SetWeightRequest(int slot, int mode, float value, float blend)
+{
+    weightRequests.SetRequest(slot, mode, value, blend);
 }
 
 // From src/Animation/0x006A1180_AnimBase_LoadAppearanceModels.cpp
@@ -347,8 +156,8 @@ bool AnimBase::LoadAppearanceModels(void* animBase, void* nameList, int mask, in
 
     blk.key = 0xffffffff;
     if (appearance != 0) {
-        AppearanceData* ap = (AppearanceData*)appearance;
-        if (ap->a5a == ap->a58) {
+        CAppearance* ap = static_cast<CAppearance*>(appearance);
+        if (ap->originalAppearanceType == ap->appearanceType) {
             g = KeyedEntryList::TakeByKey(mask, &blk.key);
         } else {
             KeyedEntryList::Replace(mask, self->modelLods->currentModel, self->ownerLodLevel);
@@ -416,6 +225,31 @@ bool __cdecl AnimBase::LoadAppearanceTree(AnimBase* animBase, int row, int arg3,
     return changed;
 }
 
+// From src/Animation/0x00A385B0_AnimBase_ClipEventsEntry_ClipEventsEntry.cpp
+// FUNCTION: 0x00A385B0
+AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString& clipName, unsigned id)
+    : listData(0), listImage(0), listImageSize(0), listType(0), animId(id), valid(0)
+{
+    resource = Resources::Find((void*)&(clipName + L".evt"), DAT_00AF046C);
+    if (resource.resource) {
+        unsigned size = resource.Size();
+        Gff4::ImageView view;
+        view.data = resource.Data();
+        view.size = size;
+        if (view.IsValid()) {
+            Gff4::StructReader sr = view.GetRootStructReader();
+            Gff4::Field* fld = sr.GetTemplateView().FindFieldById(0xfb4);
+            *reinterpret_cast<Gff4::ListReader*>(&listData) = ReadEventList(sr, fld);
+            if (listData) {
+                valid = 1;
+                unsigned idx = const_cast<ECBase::ECString&>(clipName).rfind(L".");
+                unsigned count = clipName.size() - idx - 1;
+                name = const_cast<ECBase::ECString&>(clipName).Right(count);
+            }
+        }
+    }
+}
+
 // From src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp
 // FUNCTION: 0x00A5C7F0
 void AnimBase::AddModelToScene(void* model)
@@ -435,6 +269,36 @@ bool AnimBase::HasSceneInstance()
     return sceneInstance != 0;
 }
 
+// From src/Animation/0x00A5C840_AnimBase_SetWeightById.cpp
+// FUNCTION: 0x00A5C840
+bool AnimBase::SetWeightById(unsigned int animId, float weight, float blendTime, void* extra)
+{
+    bool found = false;
+    if (animId == 0) {
+        return false;
+    }
+    void* name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char*>(&found));
+    if (found) {
+        found = SetWeight(name, weight, blendTime, extra);
+    }
+    return found;
+}
+
+// From src/Animation/0x00A5C8A0_AnimBase_SetBlendCurveById.cpp
+// FUNCTION: 0x00A5C8A0
+bool AnimBase::SetBlendCurveById(unsigned int animId, void* curve, bool fadeIn, void* extra)
+{
+    bool found = false;
+    if (animId == 0) {
+        return false;
+    }
+    void* name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char*>(&found));
+    if (found) {
+        found = SetBlendCurve(name, curve, fadeIn, extra);
+    }
+    return found;
+}
+
 // From src/Animation/0x00A5C900_AnimBase_StopAll.cpp
 // FUNCTION: 0x00A5C900
 void AnimBase::StopAll()
@@ -449,6 +313,20 @@ void AnimBase::StopAll()
     currentAnimName.Assign(DAT_00adef14);
     previousRootTree.Assign(DAT_00adef14);
     currentRootTree.Assign(DAT_00adef14);
+}
+
+// From src/Animation/0x00A5C980_AnimBase_SetAnimationTimeById.cpp
+// FUNCTION: 0x00A5C980
+bool AnimBase::SetAnimationTimeById(int animId, float time)
+{
+    bool found = false;
+    if (animId == 0)
+        return false;
+    void* clip = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char*>(&found));
+    bool result = found;
+    if (result)
+        result = SetAnimationTime(clip, time, 0, 0);
+    return result;
 }
 
 // From src/Animation/0x00A5C9D0_AnimBase_HasVoice.cpp
@@ -588,12 +466,12 @@ void AnimBase::AddToScene(void* scene)
 // FUNCTION: 0x00A5CBA0
 void* AnimBase::GetSceneInstance()
 {
-    void* cur = modelLods->currentModel;
+    Graphics::IBaseObject* cur = modelLods->currentModel;
     void* result = 0;
     if (cur != 0) {
-        SceneObj* o = (SceneObj*)((char*)cur - 8);
-        if (o->GetSceneNode() != 0) {
-            result = o->GetSceneNode();
+        GraphicsStructures::Object* o = static_cast<GraphicsStructures::Object*>(cur);
+        if (o->GetScene() != 0) {
+            result = o->GetScene();
         }
     }
     return result;
@@ -603,23 +481,39 @@ void* AnimBase::GetSceneInstance()
 // FUNCTION: 0x00A5CBE0
 bool AnimBase::SetFacingFromDirection(Vector3* direction, bool useElevation)
 {
-    char* cur = (char*)modelLods->currentModel;
+    char* cur = reinterpret_cast<char*>(modelLods->currentModel);
     if (cur != 0) {
         char* base = cur - 8;
         if (base != 0) {
-            LodPart* part = (LodPart*)(base + 4);
-            Quaternion q;
-            part->GetOrientation(&q);
-            float yaw = FUN_004EE570(*direction);
-            float pitch = useElevation ? FUN_004EE5A0(direction) : Quaternion::Pitch(&q);
-            float roll = reinterpret_cast<float(__cdecl*)(RollArgument)>(&Quaternion::Roll)(q);
+            Graphics::IRenderable* part = reinterpret_cast<Graphics::IRenderable*>(base + 4);
+            Quaternion q = part->GetOrientation();
+            float yaw = Vector3::ToAngle(*direction);
+            float pitch = useElevation ? Vector3::Elevation(direction) : Quaternion::Pitch(&q);
+            float roll = Quaternion::Roll(q);
             Quaternion out;
-            ModelObj* m = (ModelObj*)(base + 8);
-            m->SetRotation(Quaternion::FromYawPitchRoll(&out, yaw, pitch, roll));
+            Graphics::IBaseObject* model = reinterpret_cast<Graphics::IBaseObject*>(base + 8);
+            model->SetOrientation(Quaternion::FromYawPitchRoll(&out, yaw, pitch, roll));
             return true;
         }
     }
     return false;
+}
+
+// From src/Animation/0x00A5CCC0_AnimBase_SetOrientation.cpp
+// FUNCTION: 0x00A5CCC0
+bool AnimBase::SetOrientation(void* orientation)
+{
+    Graphics::IBaseObject* model = modelLods->currentModel;
+    bool result = false;
+    if (model) {
+        model->SetOrientation(static_cast<const Quaternion*>(orientation));
+        result = true;
+    }
+    SoundEmitter* emitter = voiceEmitter;
+    if (emitter) {
+        emitter->SetFromRotation(static_cast<const Quaternion*>(orientation));
+    }
+    return result;
 }
 
 // From src/Animation/0x00A5CD00_AnimBase_GetOrientation.cpp
@@ -655,6 +549,39 @@ bool AnimBase::SetPosition(Math::Vector4f* position)
         Math::Vector4f v(0.0f, 0.0f, 1.8f);
         v.v = _mm_add_ps(p, v.v);
         e->SetPosition(v);
+    }
+    return result;
+}
+
+// From src/Animation/0x00A5CDF0_AnimBase_SetPosition_Vector3.cpp
+// FUNCTION: 0x00A5CDF0
+bool AnimBase::SetPosition(Vector3* position)
+{
+    Math::Vector4f p;
+    bool result = false;
+    AnimModelLods* lods = modelLods;
+    if (lods->currentModel != 0) {
+        Graphics::IBaseObject* model = (Graphics::IBaseObject* volatile&)lods->currentModel;
+        p.x = position->x;
+        p.y = position->y;
+        p.z = position->z;
+        p.w = 1.0f;
+        model->SetPlaceTeleport(&p);
+        result = true;
+    }
+    SoundEmitter* emitter = voiceEmitter;
+    if (emitter != 0 && !voiceAtListener) {
+        __m128 cur = *(__m128*)position;
+        p.x = 0.0;
+        p.y = 0.0;
+        p.z = 1.8f;
+        cur = _mm_add_ps(cur, *(__m128*)&p);
+        *(__m128*)&p = cur;
+        if (Vector3::NotEquals((Vector3*)&emitter->position, (Vector3*)&p)) {
+            Math::Vector4f* dst = &emitter->position;
+            *(__m128*)dst = *(__m128*)&p;
+            emitter->dirty = 1;
+        }
     }
     return result;
 }
@@ -737,11 +664,11 @@ bool AnimBase::SetTintMask(void* meshName, void* texture)
 // FUNCTION: 0x00A5D2B0
 void AnimBase::ForwardAnimatable9C()
 {
-    AnimModel* m = (AnimModel*)(modelLods->currentModel);
+    Graphics::IBaseObject* m = modelLods->currentModel;
     if (m != 0) {
-        AnimModelState* s = m->GetState();
+        Graphics::IAnimatable* s = m->AsAnimatable();
         if (s != 0) {
-            s->ForwardAnimatable9C();
+            s->ResetHeadBaseNodeToRest();
         }
     }
 }
@@ -755,12 +682,25 @@ bool AnimBase::StopAnimationById(int id)
     if (id == 0) {
         return false;
     }
-    clip = GdaTables::GetAnimName(id, &flag);
+    clip = GdaTables::GetAnimName(id, reinterpret_cast<unsigned char*>(&flag));
     bool result = flag;
     if (modelLods->currentModel != 0 && result == true) {
         result = StopAnimation(*(ECBase::ECString*)clip, 0);
     }
     return result;
+}
+
+// From src/Animation/0x00A5D330_AnimBase_ForwardAnimatable30.cpp
+// FUNCTION: 0x00A5D330
+void AnimBase::ForwardAnimatable30(int arg)
+{
+    Graphics::IBaseObject* m = modelLods->currentModel;
+    if (m) {
+        Graphics::IAnimatable* p = m->AsAnimatable();
+        if (p) {
+            p->SetAnimationScaleVector(reinterpret_cast<const Math::Vector4f*>(arg));
+        }
+    }
 }
 
 // FUNCTION: 0x00A5D360
@@ -810,13 +750,13 @@ bool AnimBase::IsVoiceFinished()
             return false;
     }
     AnimModelLods* lods = modelLods;
-    SceneChild* child = (SceneChild*)(lods->currentModel);
+    Graphics::IBaseObject* child = lods->currentModel;
     if (child != 0) {
-        VoiceA* a = child->GetA();
+        FacialAnimation::IFaceAnimatable* a = child->AsFaceAnimatable();
         if (a != 0) {
-            VoiceB* b = a->GetB();
+            FacialAnimation::FacialAnimationPlayer* b = a->GetFacialAnimationPlayer();
             if (b != 0)
-                return b->IsDone() == 0;
+                return b->IsPlaying() == 0;
         }
     }
     return true;
@@ -831,6 +771,47 @@ void AnimBase::SetModelVisibleFlag()
         m->SetFlagBits(0x20);
         modelLods->currentModel->SetTransformsDirty(true);
     }
+}
+
+// From src/Animation/0x00A5D4D0_AnimBase_GetVoiceLength.cpp
+// FUNCTION: 0x00A5D4D0
+float AnimBase::GetVoiceLength()
+{
+    Graphics::IBaseObject* lod = modelLods->currentModel;
+    if (lod != 0) {
+        FacialAnimation::IFaceAnimatable* m = lod->AsFaceAnimatable();
+        if (m != 0) {
+            FacialAnimation::FacialAnimationPlayer* a = m->GetFacialAnimationPlayer();
+            if (a != 0 && a->IsPlaying()) {
+                return a->GetAnimDuration();
+            }
+        }
+    }
+    if (voiceEvent != 0) {
+        if (voiceEvent->IsPlaying(1)) {
+            union {
+                unsigned __int64 q;
+                struct { unsigned lo; unsigned hi; } p;
+            } len;
+            len.p.lo = 0;
+            len.p.hi = 0;
+            if (voiceEvent->GetLengthMs(&len.q, false)) {
+                return (float)((double)(unsigned __int64)len.q / 1000.0);
+            }
+        }
+    }
+    return 0.0f;
+}
+
+// From src/Animation/0x00A5D5A0_AnimBase_LoadTransitionMap.cpp
+// FUNCTION: 0x00A5D5A0
+void AnimBase::LoadTransitionMap(void* name)
+{
+    AnimTbi* tbi = AnimTbi::Acquire(*static_cast<const ECBase::ECString*>(name));
+    if (transitionMap != 0) {
+        ReleaseTransitionMap();
+    }
+    transitionMap = tbi;
 }
 
 // From src/Animation/0x00A5D640_AnimBase_SetOwnerLodLevel.cpp
@@ -871,6 +852,13 @@ void AnimBase::SetModelFlags(unsigned int bits)
     modelLods->currentModel->SetFlagBits(bits);
 }
 
+// From src/Animation/0x00A5D720_AnimBase_ClearModelFlags.cpp
+// FUNCTION: 0x00A5D720
+void AnimBase::ClearModelFlags(unsigned bits)
+{
+    modelLods->currentModel->ClearFlagBits(bits);
+}
+
 // From src/Animation/0x00A5D730_AnimBase_SetTintColor.cpp
 // FUNCTION: 0x00A5D730
 void AnimBase::SetTintColor(const Vector3* color, bool skipCompare)
@@ -885,6 +873,31 @@ void AnimBase::SetTintColor(const Vector3* color, bool skipCompare)
     Graphics::IBaseObject* model = modelLods->currentModel;
     if (model != 0) {
         model->SetTintColor((void*)color);
+    }
+}
+
+// From src/Animation/0x00A5D780_AnimBase_SetColorAlpha.cpp
+// FUNCTION: 0x00A5D780
+void AnimBase::SetColorAlpha(float a)
+{
+    Graphics::IBaseObject* m = modelLods->currentModel;
+    if (m != 0) {
+        m->SetTintAlpha(&a);
+    }
+}
+
+// From src/Animation/0x00A5D7A0_AnimBase_SetColor.cpp
+// FUNCTION: 0x00A5D7A0
+void AnimBase::SetColor(void* vec4)
+{
+    if (Math::VectorUA4f::NotEquals4(static_cast<float*>(vec4), &color.x)) {
+        color.Math::VectorUA4f::VectorUA4f(vec4);
+        Graphics::IBaseObject* model = modelLods->currentModel;
+        if (model != 0) {
+            // Slot 70 takes a tint pointer. The shared IBaseObject header still declares it without arguments.
+            typedef void (__thiscall* SetTint)(Graphics::IBaseObject*, const void*);
+            reinterpret_cast<SetTint>((*reinterpret_cast<void***>(model))[70])(model, vec4);
+        }
     }
 }
 
@@ -945,7 +958,7 @@ bool AnimBase::HasAnimationById(unsigned int id, void* arg)
     if (model != 0) {
         if (model->AsAnimatable()) {
             unsigned char found = 0;
-            ECBase::ECString* name = GdaTables::GetAnimName(id, &found);
+            ECBase::ECString* name = GdaTables::GetAnimName(id, reinterpret_cast<unsigned char*>(&found));
             if (found != 0) {
                 result = IsAnimationLoaded(name, arg);
             }
@@ -1121,15 +1134,24 @@ int AnimBase::FindTreeIndex(const ECBase::ECString& name)
     return treeNames.IndexOf(s);
 }
 
-static __forceinline const ECBase::ECString& TreeNameAt(
-    ECBase::ECDynArray<ECBase::ECString>& names, unsigned int i)
+// From src/Animation/0x00A5E670_AnimBase_PlayAnimationById.cpp
+// FUNCTION: 0x00A5E670
+bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blend, void* treeName, bool startRootMotion)
 {
-    ECBase::ECString* begin = (ECBase::ECString* volatile&)names.RawFirstRef();
-    unsigned int count = begin == 0 ? 0 : (unsigned int)(names.RawLastRef() - begin);
-    if (i < count) {
-        return *((ECBase::ECString* volatile&)names.RawFirstRef() + i);
+    RootMotionStartPose pose;
+    bool found = false;
+    if (animId == 0) {
+        return false;
     }
-    return ECBase::ECDynArray<ECBase::ECString>::s_default;
+    void* name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char*>(&found));
+    if (found) {
+        found = PlayAnimationByName(name, treeName, speed, startOffset, weight, blend);
+        if (startRootMotion && found) {
+            AnimClip* node = GetNodeById(animId);
+            rootMotion.Start(node, GetPosition(&pose.position), GetOrientation(&pose.orientation), speed);
+        }
+    }
+    return found;
 }
 
 // FUNCTION: 0x00A5E730
@@ -1160,7 +1182,7 @@ int AnimBase::GetAnimationState(unsigned int animId)
     Graphics::IBaseObject* model = modelLods->currentModel;
     if (model != 0) {
         unsigned char flag = 0;
-        ECBase::ECString* clipName = GdaTables::GetAnimName(animId, &flag);
+        ECBase::ECString* clipName = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char*>(&flag));
         if (flag != 0) {
             Graphics::IAnimatable* sub = model->AsAnimatable();
             if (sub != 0) {
@@ -1187,7 +1209,7 @@ bool AnimBase::IsAnimationLooping(unsigned int animId)
     if (modelLods->currentModel) {
         unsigned int id = animId;
         found = 0;
-        ECBase::ECString* clip = GdaTables::GetAnimName(id, &found);
+        ECBase::ECString* clip = GdaTables::GetAnimName(id, reinterpret_cast<unsigned char*>(&found));
         if (found) {
             Graphics::IAnimatable* obj = modelLods->currentModel->AsAnimatable();
             if (obj) {
@@ -1355,6 +1377,37 @@ void AnimBase::FadeInTreeIfSilent(void* tree, float blend)
     }
 }
 
+// From src/Animation/0x00A5F2A0_AnimBase_SetRootWeightById.cpp
+// FUNCTION: 0x00A5F2A0
+void AnimBase::SetRootWeightById(int animId, float weight, float blend)
+{
+    if (animId != 0) {
+        bool found = false;
+        void* name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char*>(&found));
+        if (found) {
+            void* tree = FindTreeNameForClip((const ECBase::ECString *)(name));
+            if (tree != 0) {
+                SetWeight(tree, weight, blend, 0);
+            }
+        }
+    }
+}
+
+// From src/Animation/0x00A5F300_AnimBase_SetRootBlendCurveById.cpp
+// FUNCTION: 0x00A5F300
+void AnimBase::SetRootBlendCurveById(int animId, void* curve, bool fadeIn)
+{
+    if (animId != 0) {
+        bool found = false;
+        void* name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char*>(&found));
+        if (found) {
+            void* tree = FindTreeNameForClip((const ECBase::ECString *)(name));
+            if (tree != 0)
+                SetBlendCurve(tree, curve, fadeIn, 0);
+        }
+    }
+}
+
 // FUNCTION: 0x00A5F350
 void* AnimBase::FindBlendCurve(int idA, int idB, void* treeA, void* treeB)
 {
@@ -1364,9 +1417,9 @@ void* AnimBase::FindBlendCurve(int idA, int idB, void* treeA, void* treeB)
     if (model != 0 && self->transitionMap != 0) {
         Graphics::IAnimatable* lod = model->AsAnimatable();
         if (lod != 0) {
-            void* clipA = GdaTables::GetAnimName(idA, (bool*)&idA);
+            void* clipA = GdaTables::GetAnimName(idA, reinterpret_cast<unsigned char*>(&idA));
             bool okB;
-            void* clipB = GdaTables::GetAnimName(idB, &okB);
+            void* clipB = GdaTables::GetAnimName(idB, reinterpret_cast<unsigned char*>(&okB));
             if ((char)idA != 0 && okB) {
                 void* tA = treeA;
                 if (treeA == 0) {
@@ -1389,6 +1442,31 @@ void* AnimBase::FindBlendCurve(int idA, int idB, void* treeA, void* treeB)
     return result;
 }
 
+// From src/Animation/0x00A5F440_AnimBase_GetClipRootTreeName.cpp
+// FUNCTION: 0x00A5F440
+void* AnimBase::GetClipRootTreeName(int clipId)
+{
+    void* result = 0;
+    bool found = false;
+    void* name = GdaTables::GetAnimName(clipId, reinterpret_cast<unsigned char*>(&found));
+    if (found) {
+        result = FindTreeNameForClip((const ECBase::ECString *)(name));
+    }
+    return result;
+}
+
+// From src/Animation/0x00A5F480_AnimBase_SetNextAnimationIfNotLooping.cpp
+// FUNCTION: 0x00A5F480
+void AnimBase::SetNextAnimationIfNotLooping(unsigned int animId)
+{
+    if (!IsAnimationLooping(animId)) {
+        unsigned int t = GdaTables::GetAnimTransitionTo(animId);
+        if (t != 0) {
+            nextAnimId = (unsigned short)t;
+        }
+    }
+}
+
 // From src/Animation/0x00A5F7A0_AnimBase_GetNodeLengthById.cpp
 // FUNCTION: 0x00A5F7A0
 int AnimBase::GetNodeLengthById(unsigned int id)
@@ -1403,7 +1481,7 @@ int AnimBase::GetNodeLengthById(unsigned int id)
         Graphics::IBaseObject* model = modelLods->currentModel;
         if (model && model->AsAnimatable()) {
             unsigned char found = 0;
-            ECBase::ECString* name = GdaTables::GetAnimName(id, &found);
+            ECBase::ECString* name = GdaTables::GetAnimName(id, reinterpret_cast<unsigned char*>(&found));
             if (found)
                 result = GetNodeLengthByName(name);
         }
@@ -1457,6 +1535,86 @@ bool AnimBase::PlayAnimationByName(
     return result;
 }
 
+// From src/Animation/0x00A5F980_AnimBase_GetAnimationTimeById.cpp
+// FUNCTION: 0x00A5F980
+int AnimBase::GetAnimationTimeById(int animId)
+{
+    int result = 0;
+    if (animId != 0) {
+        bool found = false;
+        void* name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char*>(&found));
+        if (found) {
+            result = GetAnimationTime(name);
+        }
+    }
+    return result;
+}
+
+// From src/Animation/0x00A5F9C0_AnimBase_PlayCurrentAnimation.cpp
+// FUNCTION: 0x00A5F9C0
+void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
+{
+    RootMotionStartPose pose;
+    unsigned char ok = 0;
+    bool looping = IsAnimationLooping(currentAnimId);
+    ECBase::ECString* prevTree = &previousRootTree;
+    ECBase::ECString* curTree = &currentRootTree;
+    bool idChanged = currentAnimId != previousAnimId;
+    bool notEqual = !curTree->EqualsNoCase(prevTree);
+    if (looping == true && !idChanged && !notEqual) {
+        return;
+    }
+    if (currentAnimName.size() != 0) {
+        ok = PlayAnimationByName(&currentAnimName, &currentRootTree, speed, startOffset, 1.0f, blend);
+        if (startRootMotion && ok) {
+            AnimClip* node = GetNodeById(currentAnimId);
+            rootMotion.Start(node, GetPosition(&pose.position), GetOrientation(&pose.orientation), speed);
+        }
+    } else {
+        PlayAnimationById(currentAnimId, speed, startOffset, 1.0f, blend, &currentRootTree, startRootMotion);
+    }
+    if (idChanged || notEqual) {
+        void* curve = FindBlendCurve(previousAnimId, currentAnimId, prevTree, curTree);
+        if (curve != 0) {
+            SetBlendCurveById(previousAnimId, curve, false, prevTree);
+            SetBlendCurveById(currentAnimId, curve, true, curTree);
+            if (notEqual == true) {
+                SetBlendCurve(prevTree, curve, false, 0);
+                SetBlendCurve(curTree, curve, true, 0);
+            }
+        } else {
+            if (treeNames.Contains(*prevTree)) {
+                SetWeightById(previousAnimId, 0.0f, blend, prevTree);
+            }
+            if (notEqual == true) {
+                SetWeight(curTree, 1.0f, blend, 0);
+                SetWeight(prevTree, 0.0f, blend, 0);
+            }
+        }
+    }
+    if (!looping) {
+        const float* curve = static_cast<const float*>(FindBlendCurve(currentAnimId, nextAnimId, 0, 0));
+        if (curve != 0) {
+            ECBase::ECString* name = GdaTables::GetAnimName(currentAnimId, &ok);
+            if (ok) {
+                Graphics::IBaseObject* m = modelLods->currentModel;
+                if (m != 0) {
+                    Graphics::IAnimatable* part = m->AsAnimatable();
+                    if (part != 0) {
+                        void* tree = FindTreeNameForClip(name);
+                        if (tree != 0) {
+                            float start = curve[6];  // Start time is at offset 0x18 in the blend curve.
+                            int len = GetNodeLengthById(currentAnimId);
+                            float t = (float)len * 0.0010000000474974513 - start;
+                            part->SetAnimationNodeNotifyTime(tree, name, t);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 // From src/Animation/0x00A5FCC0_AnimBase_SetCurrentAnimation.cpp
 // FUNCTION: 0x00A5FCC0
 void AnimBase::SetCurrentAnimation(
@@ -1499,7 +1657,7 @@ void AnimBase::ReapplyCurrentAnimation()
 }
 
 // FUNCTION: 0x00A60010
-bool __stdcall AnimBase::CacheClipGad(Map<int, AnimClip*>* cache, const ECBase::ECString& clip, unsigned int hash)
+bool AnimBase::CacheClipGad(Map<int, AnimClip*>* cache, const ECBase::ECString& clip, unsigned int hash)
 {
     bool ok = false;
     const unsigned int id = hash;
@@ -1514,6 +1672,28 @@ bool __stdcall AnimBase::CacheClipGad(Map<int, AnimClip*>* cache, const ECBase::
         if (entry != 0) {
             if (static_cast<unsigned char>(reinterpret_cast<Gff4::StructReader*>(entry)->HasGff4Header()) != 0) {
                 std::pair<const int, AnimClip*> item(id, entry);
+                ok = cache->entries.insert(item).second;
+            } else {
+                delete entry;
+            }
+        }
+    }
+    return ok;
+}
+
+// From src/Animation/0x00A60150_AnimBase_CacheClipEvents.cpp
+// FUNCTION: 0x00A60150
+bool AnimBase::CacheClipEvents(Map<int, ClipEventsEntry*>* cache, const ECBase::ECString& clip, unsigned int hash)
+{
+    bool ok = false;
+    const unsigned int id = hash;
+    if (id != 0) {
+        ClipEventsEntry* entry = cache->FindValue(static_cast<int>(id));
+        if (entry == 0)
+            entry = new ClipEventsEntry(clip, id);
+        if (entry != 0) {
+            if (entry->resource.resource != 0) {
+                std::pair<const int, ClipEventsEntry*> item(id, entry);
                 ok = cache->entries.insert(item).second;
             } else {
                 delete entry;
@@ -1584,7 +1764,7 @@ bool AnimBase::SetTintMaskColors(void* node, void* tintBlock)
         values.push_back(*(Math::Float4*)((char*)tintBlock + 0xac));
         values.push_back(*(Math::Float4*)((char*)tintBlock + 0x3c));
         values.push_back(*(Math::Float4*)((char*)tintBlock + 0x7c));
-        SetVector4Array((ObjectWithMaterial*)node, L"mml_vTintMaskColours", &values);
+        SetVector4Array((Graphics::IRenderableNode*)node, L"mml_vTintMaskColours", &values);
     }
     return true;
 }
@@ -1898,6 +2078,46 @@ bool AnimBase::ApplyModelOpacity(void* modelPtr, float opacity, bool flag)
     return false;
 }
 
+// From src/Animation/0x00A61500_AnimBase_SetMeshes28.cpp
+// FUNCTION: 0x00A61500
+bool AnimBase::SetMeshes28(void* model, int value)
+{
+    bool found = false;
+    if (model != 0) {
+        ECBase::ECDynArray<unsigned int> list(0);
+        Graphics::IBaseObject* m = static_cast<Graphics::IBaseObject*>(model);
+        m->GetNodesOfKind(1, &list);
+        unsigned int flags = m->GetFlags();
+        bool all = ((flags >> 16) & 1) != 0;
+        unsigned int* base;
+        if (list.RawFirst() != 0 && (list.RawFirst() == 0 ? 0 : (int)(list.RawLast() - list.RawFirst())) != 0) {
+            base = list.RawFirst();
+            if (list.RawFirst() > list.RawLast()) {
+                _invalid_parameter_noinfo();
+            }
+            if (base >= list.RawLast()) {
+                _invalid_parameter_noinfo();
+            }
+        } else {
+            base = 0;
+        }
+        unsigned int count;
+        if (list.RawFirst() == 0) {
+            count = 0;
+        } else {
+            count = list.RawLast() - list.RawFirst();
+        }
+        for (unsigned int i = 0; i < count; ++i) {
+            Graphics::IRenderableNode* node = reinterpret_cast<Graphics::IRenderableNode*>(base[i]);
+            if (all || (node->flags & 0x4000)) {
+                node->unk28 = value;
+                found = true;
+            }
+        }
+    }
+    return found;
+}
+
 // From src/Animation/0x00A61770_AnimBase_Create.cpp
 // FUNCTION: 0x00A61770
 AnimBase* AnimBase::Create(int type)
@@ -1927,7 +2147,7 @@ AnimBase* AnimBase::Create(int type)
 // FUNCTION: 0x00A61900
 bool AnimBase::SetOpacity(float a, bool b)
 {
-    AnimModelInstance* m = (AnimModelInstance*)(((AnimModelLods* volatile&)modelLods)->currentModel);
+    Graphics::IBaseObject* m = ((AnimModelLods* volatile&)modelLods)->currentModel;
     return ApplyModelOpacity(m, a, b);
 }
 
@@ -1963,6 +2183,82 @@ bool AnimBase::AddTreeResource(Multithreading::SynchSafePointer<int> treeRef)
         }
     }
     return false;
+}
+
+// FUNCTION: 0x00A61B10
+bool AnimBase::AddTree(const ECBase::ECString& tree, unsigned int flags) {
+    bool result = true;
+    if (!tree.empty()) {
+        ECBase::ECString name(tree);
+        if (HasTreeSuffix(name, L".anb"))
+            name.resize(name.size() - 4);
+        else if (HasTreeSuffix(name, L".cub"))
+            name.resize(name.size() - 4);
+        else if (HasTreeSuffix(name, L".dlb"))
+            name.resize(name.size() - 4);
+
+        Multithreading::ScopedLock lock(&mutex, true);
+        if (!treeNames.Contains(name)) {
+            TreeRecord* added = new TreeRecord;
+            treeRecords.Insert(name, added);
+            treeNames.push_back(name);
+        }
+
+        TreeRecord* record = static_cast<TreeRecord*>(treeRecords.GetOrDefault(name));
+        record->unkC = (flags >> 4) & 1;
+        bool loadTree = (flags & 1) && !(record->flags & 1);
+        bool loadGad = (flags & 12) && !(record->flags & 12);
+        bool loadEvents = (flags & 2) && !(record->flags & 2);
+        record->flags |= flags & 14;
+
+        if (loadTree) {
+            Graphics::IBaseObject* model = modelLods->currentModel;
+            if (model) {
+                Graphics::IAnimatable* anim = model->AsAnimatable();
+                if (anim) {
+                    Multithreading::SynchSafePointer<Animation::AnimationTree> ptr = Animation::AnimationManager::Get()->GetTree(tree);
+                    if (ptr.target) {
+                        result = anim->AddAnimationTree(ptr) & 1;
+                        record->flags |= 1;
+                    }
+                }
+            }
+        }
+
+        if (loadGad || loadEvents) {
+            TreeClipCache* cache = s_treesByName.GetOrDefault(name);
+            if (!cache) {
+                cache = new TreeClipCache;
+                {
+                    TreeClipCache* newCache = cache;
+                    ECBase::ECDynArray<ECBase::ECString> names(0);
+                    {
+                        ECBase::ECDynArray<ECBase::ECString> clips(0);
+                        if (Animation::AnimationManager::Get()->ListTreeClips(tree, &names, &clips)) {
+                            ECBase::ECString clip;
+                            for (unsigned i = 0; i < clips.InlineSize(); ++i) {
+                                clip = *static_cast<ECBase::ECString*>(clips.At(i));
+                                clip.resize(clip.size() - 4);
+                                unsigned hash = GdaTables::GetAnimId(
+                                    static_cast<ECBase::ECString*>(names.At(i)));
+                                if (loadGad)
+                                    result &= this->CacheClipGad(&cache->gadByRow, clip, hash);
+                                if (loadEvents)
+                                    result &= this->CacheClipEvents(&cache->eventsByRow, clip, hash);
+                            }
+                        }
+                        s_treesByName.Insert(name, newCache);
+                    }
+                }
+            }
+            if (!record->gadCache && !record->eventsCache) {
+                ++cache->refCount;
+                record->gadCache = &cache->gadByRow;
+                record->eventsCache = &cache->eventsByRow;
+            }
+        }
+    }
+    return result;
 }
 
 // FUNCTION: 0x00A61FC0

@@ -553,7 +553,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
         GINLINE void SetAction(GFxASCharacter *pcharacter, const GASCFunctionPtr function, const GASValueArray* params = 0);
         GINLINE void ClearAction();
 
-        void Execute(GFxMovieRoot *proot) const;
+        void Execute(GFxMovieRoot *proot) const; // 0x0094E5F0
 
         bool operator==(const ActionEntry&) const;
     };
@@ -587,7 +587,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
         ActionQueueEntry& operator[](UInt iArg) { GASSERT(iArg < AP_Count); return Entries[iArg]; }
         const ActionQueueEntry& operator[](UInt iArg) const { GASSERT(iArg < AP_Count); return Entries[iArg]; }
 
-        ActionEntry* InsertEntry(Priority prio);
+        ActionEntry* InsertEntry(Priority prio); // 0x00955F90
         void AddToFreeList(ActionEntry*);
         void Clear();
         ActionEntry* GetInsertEntry(Priority rioArg)
@@ -613,10 +613,10 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
         ActionEntry* pLastEntry;
         int CurrentPrio;
 
-        ActionQueueIterator(ActionQueueType*);
-        ~ActionQueueIterator();
+        ActionQueueIterator(ActionQueueType*); // 0x0094D600
+        ~ActionQueueIterator(); // 0x00956810
 
-        const ActionEntry* getNext();
+        const ActionEntry* getNext(); // 0x00956830
     };
     struct ActionQueueSessionIterator : public ActionQueueIterator
     {
@@ -724,12 +724,12 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     void LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates* pls, const GFxString& data, SInt fileLen);
 
-    GFxSprite* CreateEmptySprite(GFxLoadStates* pls, SInt level);
+    GFxSprite* CreateEmptySprite(GFxLoadStates* pls, SInt level); // 0x009558B0
 
     void ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates* pls, const GFxString& level0Path);
 
     GFxLoadQueueEntryMT* pLoadQueueMTHead;
-    void AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry);
+    void AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry); // 0x00954080
     void AddMovieLoadQueueEntry(GFxLoadQueueEntry* pentry);
 
     typedef GFxLoader::FileFormatType FileFormatType;
@@ -737,9 +737,9 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     GFxMovieDefImpl* CreateImageMovieDef(GFxImageResource *pimageResource, bool bilinear,
     const char *purl, GFxLoadStates *pls = 0);
 
-    bool GetLevel0Path(GFxString *ppath) const;
+    bool GetLevel0Path(GFxString *ppath) const; // 0x0094E4C0
 
-    void DoActions();
+    void DoActions(); // 0x009569D0
 
     // 0x00958050: called by Advance for each mouse after its entity is known; calls the keyboard-focus helper 0x00956C00.
     void FUN_00958050(UInt mouseIndex, GFxASCharacter* ptopMouseCharacter);
@@ -751,7 +751,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     { return ActionQueue.FindEntry(rioArg, entryArg) != NULL; }
 
     virtual void SetViewport(const GViewport& viewDesc);
-    virtual void GetViewport(GViewport *pviewDesc) const;
+    virtual void GetViewport(GViewport *pviewDesc) const; // 0x0094D620
     virtual void SetViewScaleMode(ScaleModeType);
     virtual ScaleModeType GetViewScaleMode() const { return ViewScaleMode; }
     virtual void SetViewAlignment(AlignType);
@@ -768,11 +768,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     virtual void SetActionErrorsSuppress(bool suppressActionErrorsArg) { SuppressActionErrors = suppressActionErrorsArg; }
 
     virtual void SetBackgroundColor(const GColor colorArg) { BackgroundColor = colorArg; }
-#ifdef GFC_OS_PS2
-    virtual void SetBackgroundAlpha(Float alpha) { BackgroundColor.SetAlpha( GTL::gclamp<UInt>((UInt)(alpha*255.0f), 0, 255) ); }
-#else
-    virtual void SetBackgroundAlpha(Float alphaArg) { BackgroundColor.SetAlpha( GTL::gclamp<UByte>((UByte)(alphaArg*255.0f), 0, 255) ); }
-#endif
+    virtual void SetBackgroundAlpha(Float alpha); // 0x0095B1C0
     virtual Float GetBackgroundAlpha() const { return BackgroundColor.GetAlpha() / 255.0f; }
 
     bool IsBackgroundSetByTag() const { return BackgroundSetByTag; }
@@ -782,14 +778,14 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     virtual UInt HandleEvent(const GFxEvent &event);
     virtual void NotifyMouseState(Float x, Float y, UInt buttons, UInt mouseIndex = 0);
-    virtual bool HitTest(Float x, Float y, HitTestType testCond = HitTest_Shapes);
+    virtual bool HitTest(Float x, Float y, HitTestType testCond = HitTest_Shapes); // 0x00950870
 
-    virtual void* GetUserData() const { return UserData; }
+    virtual void* GetUserData() const; // 0x0095B050
     virtual void SetUserData(void* udArg) { UserData = udArg; }
 
     virtual bool AttachDisplayCallback(const char* pathToObject, void (*callback)(void* userPtr), void* userPtr);
 
-    virtual void SetExternalInterfaceRetVal(const GFxValue&);
+    virtual void SetExternalInterfaceRetVal(const GFxValue&); // 0x0094EA90
 
     int AddIntervalTimer(GASIntervalTimer *timer);
     void ClearIntervalTimer(int timerId);
@@ -810,29 +806,31 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     virtual void SetVisible(bool visible);
     virtual bool GetVisible() const;
 
-    virtual bool SetVariable(const char* ppathToVar, const GFxValue& value, SetVarType setType = SV_Sticky);
-    virtual bool GetVariable(GFxValue *pval, const char* ppathToVar) const;
-    virtual bool SetVariableArray(SetArrayType type, const char* ppathToVar,
-    UInt index, const void* pdata, UInt count, SetVarType setType = SV_Sticky);
-    virtual bool SetVariableArraySize(const char* ppathToVar, UInt count, SetVarType setType = SV_Sticky);
-    virtual UInt GetVariableArraySize(const char* ppathToVar);
-    virtual bool GetVariableArray(SetArrayType type, const char* ppathToVar,
-    UInt index, void* pdata, UInt count);
+    virtual bool SetVariable(const char* ppathToVar, const GFxValue& value, SetVarType setType = SV_Sticky); // 0x0095A3B0
+    virtual bool GetVariable(GFxValue *pval, const char* ppathToVar) const; // 0x00954AD0
+    virtual bool SetVariableArray(SetArrayType type, const char* ppathToVar, UInt index, const void* pdata, UInt count, SetVarType setType = SV_Sticky); // 0x0095A510
+    virtual bool SetVariableArraySize(const char* ppathToVar, UInt count, SetVarType setType = SV_Sticky); // 0x0095A990
+    virtual unsigned GetVariableArraySize(const char* ppathToVar); // 0x0094E8B0
+    virtual bool GetVariableArray(SetArrayType type, const char* ppathToVar, UInt index, void* pdata, UInt count); // 0x00954C20
 
-    virtual bool IsAvailable(const char* ppathToVar) const;
+    virtual bool IsAvailable(const char* ppathToVar) const; // 0x0094D830
 
-    virtual bool Invoke(const char* pmethodName, GFxValue *presult, const GFxValue* pargs, UInt numArgs);
+    virtual bool Invoke(const char* pmethodName, GFxValue *presult, const GFxValue* pargs, UInt numArgs); // 0x00956E80
     virtual bool Invoke(const char* pmethodName, GFxValue *presult, const char* pargFmt, ...);
-    virtual bool InvokeArgs(const char* pmethodName, GFxValue *presult, const char* pargFmt, va_list args);
+    virtual bool InvokeArgs(const char* pmethodName, GFxValue *presult, const char* pargFmt, va_list args); // 0x009571D0
 
-    void GFxValue2ASValue(const GFxValue& gfxVal, GASValue* pdestVal) const;
-    void ASValue2GFxValue(GASEnvironment* penv, const GASValue& value, GFxValue* pdestVal) const;
+    void* FUN_009560D0(const char* name); // 0x009560D0
+    bool FUN_00950A90(const char* name, void* alias, GASValue* result, UInt count); // 0x00950A90
+    bool FUN_0094E9A0(const char* name, void* alias, GASValue* result, const char* format, va_list args); // 0x0094E9A0
 
-    void AddStickyVariable(const GASString& fullPath, const GASValue &val, SetVarType setType);
+    void GFxValue2ASValue(const GFxValue& gfxVal, GASValue* pdestVal) const; // 0x0094E7A0
+    void ASValue2GFxValue(GASEnvironment* penv, const GASValue& value, GFxValue* pdestVal) const; // 0x00954910
+
+    void AddStickyVariable(const GASString& fullPath, const GASValue &val, SetVarType setType); // 0x00958090
     void ResolveStickyVariables(GFxASCharacter *pcharacter);
     void ClearStickyVariables();
 
-    GFxASCharacter* GetTopMostEntity(const GPointF& mousePos, bool testAll, const GFxASCharacter* ignoreMC = NULL);
+    GFxASCharacter* GetTopMostEntity(const GPointF& mousePos, bool testAll, const GFxASCharacter* ignoreMC = NULL); // 0x0094E6D0
 
     virtual GFxSharedState* GetSharedImpl() const { return pSharedState.GetPtr(); }
 

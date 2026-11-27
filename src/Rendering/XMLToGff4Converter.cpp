@@ -2,30 +2,24 @@
 #include "GraphicsStructures/StreamData.h"
 #include "XML_Document_Node.h"
 #include "Gff4/Template.h"
+#include "Gff4/TemplateView.h"
+#include "Math/Vector4f.h"
+#include <intrin.h>
+
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern ECBase::ECString g_emptyString;
 
-namespace std {
-// out of line in the exe (std::vector<?>::back 0x00599DB0, std::vector<unsigned int>::push_back 0x0086CC10)
-template<> unsigned int& vector<unsigned int>::back();
-template<> void vector<unsigned int>::push_back(const unsigned int& _Val);
-}
+// These vector members are called out of line in the executable.
+template<> unsigned int& std::vector<unsigned int>::back();
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
 
-// the vector's own push_back, emitted out of line (folded in the exe with std::vector<unsigned int>::push_back 0x0049D170)
-template<> inline __declspec(noinline) void std::vector<GraphicsStructures::StreamData*>::push_back(GraphicsStructures::StreamData* const& _Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-
-__forceinline void Add(Gff4::Template& t, unsigned int id, unsigned int type)
+static __forceinline void AddTemplateField(Gff4::Template& t, unsigned int id, unsigned int type)
 {
     t.AddField(id, Gff4::FieldType(type));
 }
 
-__forceinline ECBase::ECString& GetAttr(XML_Document_Node* n, const ECBase::ECString& name, const ECBase::ECString& def)
+static __forceinline ECBase::ECString& GetAttr(XML_Document_Node* n, const ECBase::ECString& name, const ECBase::ECString& def)
 {
     return n->GetAttribute(name, const_cast<ECBase::ECString&>(def));
 }
@@ -54,6 +48,8 @@ void GraphicsStructures::XMLToGff4Converter::PushNodeType(const ECBase::ECString
     nodeStack.push_back(type);
 }
 
+// Keep the StreamData vector's push_back out of line as in the executable.
+#pragma inline_depth(1)
 // FUNCTION: 0x0059DD60
 void GraphicsStructures::XMLToGff4Converter::ReadXMLData(void* node, void* out)
 {
@@ -70,6 +66,140 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLData(void* node, void* out)
     }
 }
 
+#pragma inline_depth()
+
+static __forceinline void SetFloatVal(Gff4::FlatRef* out, unsigned int id, const float* v)
+{
+    out->SetFloatField(out->GetTemplateView().FindFieldById(id), v);
+}
+
+static __forceinline void SetDwordVal(Gff4::FlatRef* out, unsigned int id, const unsigned int* v)
+{
+    out->SetDwordField(out->GetTemplateView().FindFieldById(id), v);
+}
+
+static __forceinline void SetByteVal(Gff4::FlatRef* out, unsigned int id, const unsigned char* v)
+{
+    out->SetByteField(out->GetTemplateView().FindFieldById(id), v);
+}
+
+// FUNCTION: 0x0059FD70
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Node* node, Gff4::FlatRef* out)
+{
+    unsigned char b;
+    union {
+        float f;
+        unsigned int u;
+        unsigned int cols;
+    };
+    float spawnSpread[2];
+    float movementSpread[2];
+    ParseFloatsText(node->GetAttribute(L"SpawnSpread", g_emptyString), 2, &spawnSpread[0]);
+    ParseFloatsText(node->GetAttribute(L"MovementSpread", g_emptyString), 2, &movementSpread[0]);
+
+    out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetStringField(0x1771, &node->GetAttribute(L"MaterialObject", g_emptyString));
+    out->SetStringField(0x1772, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
+
+    SetFloatVal(out, 0x177b, &(f = node->GetAttribute(L"Birthrate", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x177c, &(f = node->GetAttribute(L"BirthrateRange", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x177d, &(f = node->GetAttribute(L"Life", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x177e, &(f = node->GetAttribute(L"LifeRange", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x177f, &(f = node->GetAttribute(L"ScaleRange", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x1780, &(f = node->GetAttribute(L"InitialSpeed", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x1781, &(f = node->GetAttribute(L"InitialSpeedRange", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x1782, &(f = node->GetAttribute(L"Acceleration", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x178f, &(f = node->GetAttribute(L"GravityMultiplier", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x189b, &(f = node->GetAttribute(L"InitialRotation", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x189c, &(f = node->GetAttribute(L"InitialRotationRange", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x1783, &(f = node->GetAttribute(L"InitialRotationSpeed", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x1784, &(f = node->GetAttribute(L"InitialRotationSpeedRange", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x1785, &(f = node->GetAttribute(L"RotationalAcceleration", g_emptyString).WideToFloat()));
+
+    out->SetFloatField(out->GetTemplateView().FindFieldById(0x1787), &spawnSpread[0]);
+    out->SetFloatField(out->GetTemplateView().FindFieldById(0x1788), &spawnSpread[1]);
+    out->SetFloatField(out->GetTemplateView().FindFieldById(0x1789), &movementSpread[0]);
+    out->SetFloatField(out->GetTemplateView().FindFieldById(0x178a), &movementSpread[1]);
+
+    out->SetStringField(0x1828, &node->GetAttribute(L"TargetName", g_emptyString));
+    SetFloatVal(out, 0x1829, &(f = node->GetAttribute(L"TargetAttraction", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x182a, &(f = node->GetAttribute(L"TargetRadius", g_emptyString).WideToFloat()));
+
+    SetDwordVal(out, 0x1795, &(u = ParseOrientationBehavior(&node->GetAttribute(L"OrientationBehaviour", g_emptyString))));
+    SetDwordVal(out, 0x1796, &(u = ParseParticleInheritance(&node->GetAttribute(L"ParticleInheritance", g_emptyString))));
+    SetByteVal(out, 0x185a, &(b = (unsigned char)ParseEmitterType(&node->GetAttribute(L"EmitterType", g_emptyString))));
+
+    SetByteVal(out, 0x178c, &(b = node->GetAttribute(L"BirthrateInParticlesPerMeter", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x178e, &(b = node->GetAttribute(L"ParticlesAffectedByWind", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x1790, &(b = node->GetAttribute(L"ParticlesFollowPath", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x1791, &(b = node->GetAttribute(L"LinkParticlesTogether", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x1792, &(b = node->GetAttribute(L"UpdateOnlyWhenVisible", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x1793, &(b = node->GetAttribute(L"EnableParticleCollisions", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x1794, &(b = node->GetAttribute(L"InheritVelocityInsteadOfPosition", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x182b, &(b = node->GetAttribute(L"SpawnDirectionTracksTarget", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x182c, &(b = node->GetAttribute(L"KillParticleWhenTargetHit", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x185f, &(b = node->GetAttribute(L"PhysicsEmitter", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x1863, &(b = node->GetAttribute(L"PhysicsObjectSpawn", g_emptyString).WideToLongSigned() != 0));
+
+    SetFloatVal(out, 0x188a, &(f = node->GetAttribute(L"Bounciness", g_emptyString).WideToFloat()));
+    SetFloatVal(out, 0x188b, &(f = node->GetAttribute(L"Friction", g_emptyString).WideToFloat()));
+    out->SetStringField(0x188c, &node->GetAttribute(L"MeshParticleModel", g_emptyString));
+
+    SetFloatVal(out, 0x1786, &(f = GetAttr(node, L"InvMovementSpreadUpdateDelay", L"1000").WideToFloat()));
+    SetDwordVal(out, 0x18a4, &(u = GetAttr(node, L"UVDistributionSize", L"1").WideToLongSigned()));
+
+    SetByteVal(out, 0x18a5, &(b = node->GetAttribute(L"IgnoreDistortion", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x18b1, &(b = node->GetAttribute(L"SplatEmitter", g_emptyString).WideToLongSigned() != 0));
+    SetByteVal(out, 0x18b3, &(b = (unsigned char)node->GetAttribute(L"LOD", g_emptyString).WideToLongSigned()));
+
+    Math::Vector4f axis(0.0f, 0.0f, 0.0f);
+    ParseVector3Text(GetAttr(node, L"MeshParticleUpAxis", L"0 0 1"), &axis.x);
+    out->SetVector4Field(out->GetTemplateView().FindFieldById(0x189e), &axis.x);
+
+    ParseVector3Text(GetAttr(node, L"MeshParticleRollAxis", L"1 0 0"), &axis.x);
+    out->SetVector4Field(out->GetTemplateView().FindFieldById(0x189f), &axis.x);
+
+    Math::Vector4f worldAccel(0.0f, 0.0f, 0.0f);
+    ParseVector3Text(GetAttr(node, L"WorldAxisAcceleration", L"0 0 0"), &worldAccel.x);
+    out->SetVector4Field(out->GetTemplateView().FindFieldById(0x1896), &worldAccel.x);
+
+    SetByteVal(out, 0x189a, &(b = node->GetAttribute(L"ObjectSpaceAcceleration", g_emptyString).WideToLongSigned() != 0));
+
+    Math::Vector4f colorMult(0.0f, 0.0f, 0.0f, 0.0f);
+    ParseVector4Text(GetAttr(node, L"AgeMapColorMultiplier", "1 1 1 1"), &colorMult.x);
+    out->SetDword4Field(out->GetTemplateView().FindFieldById(0x1887), (const unsigned int*)&colorMult.x);
+
+    SetFloatVal(out, 0x1888, &(f = GetAttr(node, L"AgeMapScaleXMultiplier", "1").WideToFloat()));
+    SetFloatVal(out, 0x1889, &(f = GetAttr(node, L"AgeMapScaleYMultiplier", "1").WideToFloat()));
+
+    unsigned int rows = node->GetAttribute(L"FlipbookRows", g_emptyString).WideToLong();
+    cols = node->GetAttribute(L"FlipbookColumns", g_emptyString).WideToLong();
+    unsigned int flipType = ParseFlipbookType(&node->GetAttribute(L"FlipbookType", g_emptyString));
+
+    if (rows > 255) {
+        rows = 1;
+    }
+    if (cols > 255) {
+        cols = 1;
+    }
+    _ReadWriteBarrier();
+    if (flipType > 255) {
+        flipType = 0;
+    }
+    if (rows == 1 && cols == 1 && flipType == 1) {
+        flipType = 0;
+    }
+
+    float fps;
+    SetFloatVal(out, 0x1824, &(fps = node->GetAttribute(L"FramesPerSecond", g_emptyString).WideToFloat()));
+    SetByteVal(out, 0x182d, &(b = (unsigned char)flipType));
+    SetByteVal(out, 0x1825, &(b = (unsigned char)rows));
+    SetByteVal(out, 0x1826, &(b = (unsigned char)cols));
+    SetByteVal(out, 0x1827, &(b = node->GetAttribute(L"RandomStartFrame", g_emptyString).WideToLong() != 0));
+    out->SetStringField(0x18b5, &node->GetAttribute(L"UserParamName", g_emptyString));
+    SetByteVal(out, 0x18c4, &(b = node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0));
+}
+
 // FUNCTION: 0x005A7900
 void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, Gff4::FlatFile* flatFile)
 {
@@ -83,8 +213,8 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(0x181d, 4);
         t.AddField(0x181e, 4);
         t.AddField(0x181f, 4);
-        Add(t, 0x10, 0x8000000a);
-        Add(t, 8, 0x80000002);
+        AddTemplateField(t, 0x10, 0x8000000a);
+        AddTemplateField(t, 8, 0x80000002);
         tmplData = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -94,7 +224,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(0x1894, 8);
         t.AddField(0x1895, 8);
         t.AddField(0x18c4, 0);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplWeaponTrail = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -105,9 +235,9 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
     }
     {
         Gff4::Template t(0x73646e62); // 'bnds'
-        Add(t, 0x1f51, 0xc);
-        Add(t, 0x1f52, 0xc);
-        Add(t, 0x1f53, 0xc);
+        AddTemplateField(t, 0x1f51, 0xc);
+        AddTemplateField(t, 0x1f52, 0xc);
+        AddTemplateField(t, 0x1f53, 0xc);
         tmplBounds = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -151,7 +281,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
     }
     {
         Gff4::Template t(0x6c746163); // 'catl'
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplClothAttachmentList = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -172,10 +302,10 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(0x1f42, 4);
         t.AddField(0x1f43, 4);
         t.AddField(0x1f44, 4);
-        Add(t, 0x1f56, 0x80000000);
-        Add(t, 0x1f57, 0x80000000);
-        Add(t, 0x1f54, (unsigned int)tmplBounds | 0x40000000);
-        Add(t, 0x1f59, (unsigned int)tmplVertexDecl | 0xc0000000);
+        AddTemplateField(t, 0x1f56, 0x80000000);
+        AddTemplateField(t, 0x1f57, 0x80000000);
+        AddTemplateField(t, 0x1f54, (unsigned int)tmplBounds | 0x40000000);
+        AddTemplateField(t, 0x1f59, (unsigned int)tmplVertexDecl | 0xc0000000);
         tmplMeshGroup = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -227,16 +357,16 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(0x18a1, 0);
         t.AddField(0x1885, 0);
         t.AddField(0x1897, 0);
-        Add(t, 0x1858, 0x80000000);
-        Add(t, 0x1859, (unsigned int)tmplMeshGroup | 0x40000000);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 0x1858, 0x80000000);
+        AddTemplateField(t, 0x1859, (unsigned int)tmplMeshGroup | 0x40000000);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplCloth = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x74737263); // 'crst'
         t.AddField(6000, 0xe);
         t.AddField(0x185b, 0);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplCrust = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -245,7 +375,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(0x1774, 0xe);
         t.AddField(0x1771, 0xe);
         t.AddField(0x1772, 0xe);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplTerrain = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -258,7 +388,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
     }
     {
         Gff4::Template t(0x73616d65); // 'emas'
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplEmitterAttachmentList = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -272,7 +402,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(0x1890, 10);
         t.AddField(0x1891, 10);
         t.AddField(0x1892, 10);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplSpawnVolume = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -286,7 +416,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
     {
         Gff4::Template t(0x70616d61); // 'amap'
         t.AddField(0x1797, 4);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplAgeMap = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -352,7 +482,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(0x18b5, 0xe);
         t.AddField(0x18b3, 0);
         t.AddField(0x18c4, 0);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplEmitter = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -371,20 +501,20 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(0x18b4, 0xe);
         t.AddField(0x18c5, 0);
         t.AddField(0x18c8, 0xf);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplSplat = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x676d656e); // 'nemg'
         t.AddField(6000, 0xe);
         t.AddField(0x1771, 0xe);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplEmitterGroup = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x72706c6e); // 'nlpr'
         t.AddField(6000, 0xe);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplLightProbe = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -405,7 +535,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(6000, 0xe);
         t.AddField(0x177a, 0xf);
         t.AddField(0x18c4, 0);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplAmbientLight = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -422,25 +552,25 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(0x18c3, 0);
         t.AddField(0x18c9, 0);
         t.AddField(0x18c4, 0);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplPointLight = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x70727375); // 'usrp'
         t.AddField(6000, 0xe);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplUserProp = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x70616e73); // 'snap'
         t.AddField(6000, 0xe);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplSnap = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x67746d65); // 'emtg'
         t.AddField(6000, 0xe);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplEmitterTarget = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -448,7 +578,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(6000, 0xe);
         t.AddField(0x18ba, 0);
         t.AddField(0x186e, 5);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         tmplNode = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -467,9 +597,9 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
         t.AddField(0x1832, 0);
         t.AddField(0x18be, 0);
         t.AddField(0x18bf, 0xf);
-        Add(t, 0x186f, 0x80000004);
+        AddTemplateField(t, 0x186f, 0x80000004);
         t.AddField(0x18c4, 0);
-        Add(t, 6999, 0xa000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
         t.AddField(0x18ca, 0);
         tmplMesh = flatFile->AddAlignedTemplate(&t);
     }
@@ -480,7 +610,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
     root.AddField(0x1868, 0xe);
     root.AddField(0x1870, 4);
     root.AddField(0x1883, 4);
-    Add(root, 0x18a2, 0x8000000e);
+    AddTemplateField(root, 0x18a2, 0x8000000e);
 
     if (GetAttr(*(XML_Document_Node**)xmlNode, L"UseRemoteMaterial", L"0").WideToLong() != 0) {
         root.AddField(0x18bc, 0xc);
@@ -492,8 +622,226 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void* xmlNode, G
     if (GetAttr(*(XML_Document_Node**)xmlNode, L"PreSimulateTime", g_emptyString).size() != 0) {
         root.AddField(0x18bd, 8);
     }
-    Add(root, 6999, 0xa000ffff);
+    AddTemplateField(root, 6999, 0xa000ffff);
     flatFile->SetRootTemplate(&root);
+}
+
+// FUNCTION: 0x005AA420
+void GraphicsStructures::XMLToGff4Converter::DefinePHYTemplates(Gff4::FlatFile* flatFile)
+{
+    {
+        Gff4::Template t(0x6a687073);
+        t.AddField(0x17ca, 10);
+        t.AddField(0x17cb, 8);
+        t.AddField(0x17cc, 10);
+        t.AddField(0x17cd, 10);
+        t.AddField(0x17ce, 10);
+        t.AddField(0x17cf, 10);
+        t.AddField(0x17d0, 10);
+        t.AddField(0x17d1, 10);
+        t.AddField(0x17d2, 4);
+        t.AddField(0x17d3, 4);
+        tmplPhySpherical = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x6a766572);
+        t.AddField(0x17d4, 10);
+        t.AddField(0x17d5, 10);
+        t.AddField(0x17d6, 8);
+        t.AddField(0x17d7, 8);
+        t.AddField(0x17d8, 4);
+        t.AddField(0x17d9, 10);
+        t.AddField(0x17da, 8);
+        t.AddField(0x17db, 8);
+        t.AddField(0x17dc, 0);
+        t.AddField(0x17dd, 4);
+        tmplPhyRevolute = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x6a796c70);
+        t.AddField(0x17e2, 10);
+        t.AddField(0x17e3, 10);
+        t.AddField(0x17e4, 8);
+        t.AddField(0x17e5, 8);
+        t.AddField(0x17e6, 8);
+        t.AddField(0x17e7, 8);
+        t.AddField(0x17e8, 8);
+        t.AddField(0x17e9, 0);
+        t.AddField(0x17ea, 4);
+        tmplPhyPulley = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x6a737270);
+        tmplPhyPrismaticSpring = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x6a706970);
+        tmplPhyPrismatic = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x6a647866);
+        tmplPhyFixed = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x6a747364);
+        t.AddField(0x17de, 8);
+        t.AddField(0x17df, 8);
+        t.AddField(0x17e0, 10);
+        t.AddField(0x17e1, 4);
+        tmplPhyDistance = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x206a3664);
+        t.AddField(0x17eb, 4);
+        t.AddField(0x17ec, 4);
+        t.AddField(0x17ed, 4);
+        t.AddField(0x17ee, 4);
+        t.AddField(0x17ef, 4);
+        t.AddField(0x17f0, 4);
+        t.AddField(0x17f1, 0xc);
+        t.AddField(0x17f2, 0xc);
+        t.AddField(0x17f3, 0xc);
+        t.AddField(0x17f4, 0xc);
+        t.AddField(0x17f5, 0xc);
+        t.AddField(0x17f6, 0xd);
+        t.AddField(0x17f7, 4);
+        t.AddField(0x17f8, 8);
+        t.AddField(0x17f9, 8);
+        t.AddField(0x17fa, 8);
+        t.AddField(0x17fc, 4);
+        t.AddField(0x17f8, 8);
+        t.AddField(0x17fd, 8);
+        t.AddField(0x17fe, 8);
+        t.AddField(0x17ff, 4);
+        t.AddField(0x1800, 8);
+        t.AddField(0x1801, 8);
+        t.AddField(0x1802, 8);
+        t.AddField(0x1803, 4);
+        t.AddField(0x1804, 8);
+        t.AddField(0x1805, 8);
+        t.AddField(0x1806, 8);
+        t.AddField(0x1807, 4);
+        t.AddField(0x1808, 8);
+        t.AddField(0x1809, 8);
+        t.AddField(0x180a, 8);
+        t.AddField(0x180b, 4);
+        t.AddField(0x180c, 8);
+        t.AddField(0x180d, 8);
+        t.AddField(0x180e, 8);
+        t.AddField(0x180f, 10);
+        t.AddField(0x1810, 10);
+        t.AddField(0x1811, 10);
+        t.AddField(0x1812, 8);
+        t.AddField(0x1813, 8);
+        t.AddField(0x1814, 8);
+        t.AddField(0x1815, 4);
+        t.AddField(0x1816, 4);
+        tmplPhyJointD6 = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x6a6c7963);
+        tmplPhyCylinder = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x20746e6a);
+        t.AddField(0x17be, 0xe);
+        t.AddField(0x17bf, 4);
+        t.AddField(0x17c1, 10);
+        t.AddField(0x17c2, 10);
+        t.AddField(0x17c3, 10);
+        t.AddField(0x17c4, 10);
+        t.AddField(0x17c5, 10);
+        t.AddField(0x17c6, 10);
+        t.AddField(0x17c7, 8);
+        t.AddField(0x17c8, 8);
+        t.AddField(0x17c9, 0);
+        AddTemplateField(t, 0x17c0, 0x2000ffff);
+        tmplPhyJoint = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x73787663);
+        AddTemplateField(t, 0x17bd, 0x80000000);
+        tmplPhyConvex = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x7368736d);
+        t.AddField(0x17ba, 4);
+        t.AddField(0x17bb, 4);
+        t.AddField(0x17bc, 8);
+        AddTemplateField(t, 0x17bd, 0x80000000);
+        tmplPhyMesh = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x73687073);
+        t.AddField(0x17b8, 8);
+        tmplPhySphere = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x73706163);
+        t.AddField(0x17b8, 8);
+        t.AddField(0x17b9, 8);
+        tmplPhyCapsule = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x73786f62);
+        t.AddField(0x17b7, 10);
+        tmplPhyBox = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x70616873);
+        t.AddField(0x17aa, 4);
+        t.AddField(0x1861, 0xe);
+        t.AddField(0x17ab, 0xe);
+        t.AddField(0x17ac, 0xd);
+        t.AddField(0x17ad, 0xc);
+        t.AddField(0x1865, 4);
+        t.AddField(0x1860, 8);
+        t.AddField(0x17af, 0);
+        t.AddField(0x17b0, 0);
+        t.AddField(0x17b1, 0);
+        t.AddField(0x17b2, 0);
+        t.AddField(0x17b3, 0);
+        t.AddField(0x17b4, 0);
+        t.AddField(0x17b5, 0);
+        t.AddField(0x1822, 0);
+        t.AddField(0x1823, 0);
+        t.AddField(0x17b6, 0);
+        t.AddField(0x18a1, 0);
+        t.AddField(0x1885, 0);
+        t.AddField(0x1897, 0);
+        t.AddField(0x1864, 0);
+        t.AddField(0x186c, 0);
+        AddTemplateField(t, 0x1b56, 0x2000ffff);
+        AddTemplateField(t, 6999, 0xa000ffff);
+        tmplPhyShape = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x6a626f63);
+        t.AddField(0x17a8, 8);
+        t.AddField(0x17a9, 4);
+        t.AddField(0x1865, 4);
+        AddTemplateField(t, 6999, 0xa000ffff);
+        tmplPhyCollisionObject = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x65646f6e);
+        t.AddField(6000, 0xe);
+        t.AddField(0x18ba, 0);
+        AddTemplateField(t, 6999, 0xa000ffff);
+        tmplNode = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x6868736d);
+        t.AddField(6000, 0xe);
+        AddTemplateField(t, 6999, 0xa000ffff);
+        tmplMesh = flatFile->AddAlignedTemplate(&t);
+    }
+    {
+        Gff4::Template t(0x686c646d);
+        t.AddField(6000, 0xe);
+        AddTemplateField(t, 6999, 0xa000ffff);
+        flatFile->SetRootTemplate(&t);
+    }
 }
 
 // FUNCTION: 0x005AB820

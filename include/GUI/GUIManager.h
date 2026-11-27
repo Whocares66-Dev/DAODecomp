@@ -14,7 +14,12 @@ namespace GUI {
 struct ScreenRect { int left, top, right, bottom; ScreenRect() : left(0), top(0), right(0), bottom(0) {} };
 class GUIManager : public SmartData::SmartObject {
 public:
-    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()  // StaticClassInfo 0x00522A70
+    static Messages::ClassInfo s_classInfo;
+
+private:
+    static inline Messages::ClassInfo* StaticClassInfo();  // 0x00522A70
+
+public:
     GUIManager();  // 0x005229C0
     GUIManager(const GUIManager& other);  // 0x005229F0
     virtual Messages::ClassInfo* GetClassInfo();  // slot 0, 0x00522AD0

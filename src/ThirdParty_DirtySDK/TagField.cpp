@@ -1,12 +1,82 @@
+#include "DirtySDK/TagField.h"
 #include <string.h>
 
-// From src/ThirdParty_DirtySDK/0x00443FC0_DirtySDK_TagFieldReserve.cpp
-namespace DirtySDK
-{
+namespace DirtySDK {
 extern unsigned char DAT_00AE5C50[];
+
 extern unsigned char DAT_00ADFF52[];
-extern char g_tagFieldSeparator;
+
 extern int g_tagFieldSeparatorEnabled;
+
+extern unsigned char DAT_00AE5B50[];
+
+extern unsigned char DAT_00AE5A40[], DAT_00AE5B40[];
+
+extern unsigned char DAT_00AE5B40[];
+
+extern char g_tagFieldSeparator;
+
+__forceinline int DecodedLength(unsigned char* value, unsigned char delim, int count)
+{
+    while (*value != delim) {
+        unsigned char ch = *value;
+        if (ch < 0x20)
+            return count;
+        if (ch == '%' && value[1] >= 0x20 && value[2] >= 0x20)
+            value += 2;
+        ++value;
+        ++count;
+    }
+    return count;
+}
+
+__forceinline int DecodeBuffer(unsigned char* value, unsigned char* dest, int maxLen, unsigned char delim)
+{
+    int i = 1;
+    if (1 < maxLen)
+        do {
+            unsigned char ch = *value;
+            if (ch == delim || ch < 0x20)
+                break;
+            if (ch == '%' && value[1] == '%') {
+                *dest = '%';
+                value += 2;
+                ++dest;
+            } else if (ch == '%' && value[1] >= 0x20 && value[2] >= 0x20) {
+                *dest = (DAT_00AE5B50[value[1]] << 4) | DAT_00AE5B50[value[2]];
+                value += 3;
+                ++dest;
+            } else {
+                *dest = ch;
+                ++value;
+                ++dest;
+            }
+            ++i;
+        } while (i < maxLen);
+    *dest = 0;
+    return i - 1;
+}
+
+static __forceinline int FinishField(char* record, const char* name, char* out, int left)
+{
+    if (left < g_tagFieldSeparatorEnabled) {
+        while (out != record) {
+            --out;
+            if (static_cast<unsigned char>(*out) < 32) {
+                if (*out == '\n')
+                    ++out;
+                *out = 0;
+                return -1;
+            }
+        }
+        *out = 0;
+        return -1;
+    }
+    if (g_tagFieldSeparatorEnabled && name)
+        *out++ = g_tagFieldSeparator;
+    *out = 0;
+    return out - record;
+}
 
 // FUNCTION: 0x00443FC0
 unsigned char* TagFieldReserve(unsigned char* record, int size, const unsigned char* volatile nameArg, int length)
@@ -92,12 +162,7 @@ unsigned char* TagFieldReserve(unsigned char* record, int size, const unsigned c
     *p = 0;
     return p;
 }
-}
 
-// From src/ThirdParty_DirtySDK/0x004441A0_DirtySDK_TagFieldFind.cpp
-namespace DirtySDK
-{
-extern unsigned char DAT_00AE5C50[];
 // FUNCTION: 0x004441A0
 unsigned char* TagFieldFind(unsigned char* record, unsigned char* nameArg)
 {
@@ -137,11 +202,7 @@ unsigned char* TagFieldFind(unsigned char* record, unsigned char* nameArg)
     }
     return 0;
 }
-}
 
-// From src/ThirdParty_DirtySDK/0x004442A0_DirtySDK_TagFieldGetDelim.cpp
-namespace DirtySDK
-{
 // FUNCTION: 0x004442A0
 int TagFieldGetDelim(unsigned char* value, unsigned char* destination, int maxLen, unsigned char* defaultValue)
 {
@@ -175,14 +236,6 @@ int TagFieldGetDelim(unsigned char* value, unsigned char* destination, int maxLe
     *destination = 0;
     return i - 1;
 }
-}
-
-// From src/ThirdParty_DirtySDK/0x00444330_DirtySDK_TagFieldSetNumber.cpp
-namespace DirtySDK
-{
-extern int g_tagFieldSeparatorEnabled;
-extern char g_tagFieldSeparator;
-char* TagFieldReserve(char* record, int size, const char* name, int length);
 
 // FUNCTION: 0x00444330
 int TagFieldSetNumber(char* record, int size, const char* name, int number)
@@ -192,7 +245,7 @@ int TagFieldSetNumber(char* record, int size, const char* name, int number)
         if (number < 0) {
             value = 0u - value;
         } else {
-            char* out = TagFieldReserve(record, size, name, 1);
+            char* out = (char*)TagFieldReserve((unsigned char*)record, size, (const unsigned char*)name, 1);
             if (!out)
                 return -1;
             *out++ = (char)number + '0';
@@ -215,7 +268,7 @@ int TagFieldSetNumber(char* record, int size, const char* name, int number)
     if (number < 0)
         *--p = '-';
 
-    char* out = TagFieldReserve(record, size, name, end - p);
+    char* out = (char*)TagFieldReserve((unsigned char*)record, size, (const unsigned char*)name, end - p);
     if (!out)
         return -1;
     while (*p)
@@ -225,11 +278,7 @@ int TagFieldSetNumber(char* record, int size, const char* name, int number)
     *out = 0;
     return out - record;
 }
-}
 
-// From src/ThirdParty_DirtySDK/0x004444A0_DirtySDK_TagFieldGetAddress.cpp
-namespace DirtySDK
-{
 // FUNCTION: 0x004444A0
 unsigned int TagFieldGetAddress(unsigned char* text, unsigned int fallback)
 {
@@ -248,53 +297,6 @@ unsigned int TagFieldGetAddress(unsigned char* text, unsigned int fallback)
         text++;
     }
     return value;
-}
-}
-
-// From src/ThirdParty_DirtySDK/0x004444F0_DirtySDK_TagFieldGetString.cpp
-namespace DirtySDK
-{
-extern unsigned char DAT_00AE5B50[];
-
-__forceinline int DecodedLength(unsigned char* value, unsigned char delim, int count)
-{
-    while (*value != delim) {
-        unsigned char ch = *value;
-        if (ch < 0x20)
-            return count;
-        if (ch == '%' && value[1] >= 0x20 && value[2] >= 0x20)
-            value += 2;
-        ++value;
-        ++count;
-    }
-    return count;
-}
-
-__forceinline int DecodeBuffer(unsigned char* value, unsigned char* dest, int maxLen, unsigned char delim)
-{
-    int i = 1;
-    if (1 < maxLen)
-        do {
-            unsigned char ch = *value;
-            if (ch == delim || ch < 0x20)
-                break;
-            if (ch == '%' && value[1] == '%') {
-                *dest = '%';
-                value += 2;
-                ++dest;
-            } else if (ch == '%' && value[1] >= 0x20 && value[2] >= 0x20) {
-                *dest = (DAT_00AE5B50[value[1]] << 4) | DAT_00AE5B50[value[2]];
-                value += 3;
-                ++dest;
-            } else {
-                *dest = ch;
-                ++value;
-                ++dest;
-            }
-            ++i;
-        } while (i < maxLen);
-    *dest = 0;
-    return i - 1;
 }
 
 // FUNCTION: 0x004444F0
@@ -329,11 +331,26 @@ int TagFieldGetString(unsigned char* value, unsigned char* dest, int maxLen, uns
         return -1;
     return DecodeBuffer(value, dest, maxLen, delim);
 }
+
+// FUNCTION: 0x00444640
+int TagFieldSetBinary(char* tag, int ignored, const char* separator,
+                      const unsigned char* bytes, int count) {
+    unsigned int savedBytes = (unsigned int)bytes;
+    if (count < 0) return -1;
+    unsigned char* out = TagFieldReserve((unsigned char*)tag, ignored, (const unsigned char*)separator, count * 2 + 1);
+    if (out == 0) return -1;
+    *out++ = '$';
+    while (count > 0) {
+        *out++ = DAT_00AE5B40[*(unsigned char*)savedBytes >> 4];
+        *out++ = DAT_00AE5B40[*(unsigned char*)savedBytes & 0xf];
+        ++savedBytes;
+        --count;
+    }
+    if (g_tagFieldSeparatorEnabled && separator) *out++ = g_tagFieldSeparator;
+    *out = 0;
+    return (int)out - (int)tag;
 }
 
-// From src/ThirdParty_DirtySDK/0x004446E0_DirtySDK_TagFieldSplit.cpp
-namespace DirtySDK
-{
 // FUNCTION: 0x004446E0
 unsigned char* TagFieldSplit(unsigned char* input, unsigned char* output, int size)
 {
@@ -363,36 +380,37 @@ unsigned char* TagFieldSplit(unsigned char* input, unsigned char* output, int si
     }
     return end + 1;
 }
-}
 
-// From src/ThirdParty_DirtySDK/0x00444830_DirtySDK_TagFieldSetString.cpp
-namespace DirtySDK
+// Removes a tag and its value from the record, trimming the whitespace left.
+// FUNCTION: 0x00444780
+int TagFieldDelete(unsigned char* record, const unsigned char* name)
 {
-extern unsigned char DAT_00AE5A40[], DAT_00AE5B40[];
-extern int g_tagFieldSeparatorEnabled;
-extern char g_tagFieldSeparator;
-int TagFieldDelete(char* record, const char* name);
-char* TagFieldReserve(char* record, int size, const char* name, int length);
-
-static __forceinline int FinishField(char* record, const char* name, char* out, int left)
-{
-    if (left < g_tagFieldSeparatorEnabled) {
-        while (out != record) {
-            --out;
-            if (static_cast<unsigned char>(*out) < 32) {
-                if (*out == '\n')
-                    ++out;
-                *out = 0;
-                return -1;
-            }
-        }
-        *out = 0;
+    unsigned char* data = TagFieldFind(record, (unsigned char*)name);
+    if (!data)
         return -1;
+    unsigned char* out = data;
+    while (out != record && out[-1] > ' ')
+        --out;
+
+    unsigned char* scan = data;
+    unsigned char* end = data;
+    while (*scan >= ' ') {
+        if (*scan == '=')
+            break;
+        if (*scan == ' ')
+            end = scan;
+        ++scan;
     }
-    if (g_tagFieldSeparatorEnabled && name)
-        *out++ = g_tagFieldSeparator;
+    if (*scan != '=')
+        end = scan;
+    while (*end > 0 && *end <= ' ')
+        ++end;
+    while (*end)
+        *out++ = *end++;
+    while (out != record && out[-1] <= ' ')
+        --out;
     *out = 0;
-    return out - record;
+    return 0;
 }
 
 // FUNCTION: 0x00444830
@@ -400,10 +418,10 @@ int TagFieldSetString(char* record, int size, const char* name, const char* text
 {
     const unsigned char* value = reinterpret_cast<const unsigned char*>(text);
     if (!value) {
-        TagFieldDelete(record, name);
+        TagFieldDelete((unsigned char*)record, (const unsigned char*)name);
         return 0;
     }
-    char* out = TagFieldReserve(record, size, name, 2);
+    char* out = (char*)TagFieldReserve((unsigned char*)record, size, (const unsigned char*)name, 2);
     if (!out)
         return -1;
     int left = record + size - out - 1;

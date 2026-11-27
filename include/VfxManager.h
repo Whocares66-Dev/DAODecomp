@@ -12,7 +12,7 @@ class VfxManager {
 public:
     static bool __stdcall AddEffectToScene(void* effect, void* ownerInterface);  // 0x0079D410
     static void __stdcall StartCameraShake(int durationMs, float a, float b, float c, float d);  // 0x0079D4D0
-    static bool __stdcall SyncEffectToOwner(CCVisualEffect* effect);  // 0x0079D580
+    bool SyncEffectToOwner(CCVisualEffect* effect);  // 0x0079D580
     static bool __stdcall AttachToOwnerModel(void* effect, unsigned int ownerId, void* ownerModel);  // 0x0079D690
     CCVisualEffect* Find(unsigned int id);  // 0x0079D780
     void StartHeldEffect(unsigned int handle);  // 0x0079D810

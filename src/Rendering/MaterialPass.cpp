@@ -6,6 +6,8 @@
 #include "Graphics/MaterialParameterBlock.h"
 #include "Graphics/MaterialPixelShader.h"
 #include "Graphics/MaterialState.h"
+#include "Graphics/MaterialShaderManager.h"
+#include "Renderer/FrameBufferResource.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/MaterialVertexShader.h"
 #include "Stub.h"
@@ -326,6 +328,52 @@ bool Graphics::MaterialPass::ApplyState()
     bool r = sp->Get()->SetMaterialObject(&pixelShader);
     *sp = 0;
     return r;
+}
+
+// FUNCTION: 0x00506110
+bool Graphics::MaterialPass::LoadVertexShader()
+{
+    unk4C = 0;
+    if (vertexShader.target == 0 && !vertexShaderName.empty()) {
+        MaterialShaderManager* manager = MaterialShaderManager::Get();
+        Multithreading::SynchSafePointer<MaterialShader> shader =
+            manager->GetVertexShader(reinterpret_cast<const std::wstring&>(vertexShaderName));
+        if (shader.target != 0) {
+            shader.Get()->IsValid();
+            bool isValid = reinterpret_cast<Renderer::FrameBufferResource*>(shader.Get())->IsValid();
+            if (!isValid) {
+                valid = isValid;
+                return false;
+            }
+            reinterpret_cast<Multithreading::SynchSafePointer<MaterialShader>&>(vertexShader) = shader;
+            unk4C = reinterpret_cast<Stub*>(vertexShader.Get())->GetDword_0x34();
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x00506200
+bool Graphics::MaterialPass::LoadPixelShader()
+{
+    unk50 = 0;
+    if (pixelShader.target == 0 && !pixelShaderName.empty()) {
+        MaterialShaderManager* manager = MaterialShaderManager::Get();
+        Multithreading::SynchSafePointer<MaterialShader> shader =
+            manager->GetPixelShader(reinterpret_cast<const std::wstring&>(pixelShaderName));
+        if (shader.target != 0) {
+            shader.Get()->IsValid();
+            bool isValid = reinterpret_cast<Renderer::FrameBufferResource*>(shader.Get())->IsValid();
+            if (!isValid) {
+                valid = isValid;
+                return false;
+            }
+            reinterpret_cast<Multithreading::SynchSafePointer<MaterialShader>&>(pixelShader) = shader;
+            unk50 = reinterpret_cast<Stub*>(pixelShader.Get())->GetDword_0x34();
+            return true;
+        }
+    }
+    return false;
 }
 
 // FUNCTION: 0x005062F0

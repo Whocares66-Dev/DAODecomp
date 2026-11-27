@@ -7,14 +7,13 @@ namespace ECMemory {
 void* __cdecl ReallocateOrAllocate(void* ptr, unsigned int size);  // 0x004136A0
 void* __cdecl AllocateSwapped(int poolId, unsigned int size);  // 0x004136D0
 void* __cdecl AllocateInPool(unsigned int size, int poolId, const wchar_t* file, int line);  // 0x00413700
-// 0x004B8AF0, 0x004B8B20, 0x004B8B60: the code generator's custom conventions (library: callers pass arguments the same way)
+// The pool ID stack uses thread-local storage. The push and pop operations cannot throw.
 unsigned int __cdecl GetCurrentPoolId();  // 0x004B8AF0
-void __cdecl PushPoolId(unsigned int id);  // 0x004B8B20
-void __cdecl PopPoolId(unsigned int id);  // 0x004B8B60
+void __cdecl PushPoolId(unsigned int id) throw();  // 0x004B8B20
+void __cdecl PopPoolId(unsigned int id) throw();  // 0x004B8B60
 void SetPoolFallback(bool enabled);  // 0x004B8BE0
 bool __cdecl EnsureInitialized();  // 0x004B8DA0
 unsigned int __cdecl GetBlockSize(void* ptr);  // 0x004B90C0
-void* FindPoolById(int id);  // 0x004B9100
 bool __cdecl Statistics(int* a, int* b, int* c, int poolId);  // 0x004B9140
 void __cdecl FreeSubPool(unsigned int id);  // 0x004B9220
 void* __cdecl Allocate(unsigned int size, int param2);  // 0x004B92C0

@@ -7,6 +7,9 @@
 #include "Gff4/TemplateView.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
+#include "Gff4/Field.h"
+#include "Gff4/ListReader.h"
+#include <new>
 #include <string.h>
 #include <vector>
 #include "Gff4/Template.h"
@@ -20,6 +23,15 @@
 #include "CCParty.h"
 #include "CCArea.h"
 #include "WorldDatabase.h"
+#include "AIMaster.h"
+#include "CAppearance.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+#include "CClientOptions.h"
+#include "CreatureAbilities.h"
+#include "EC/WorldTimer.h"
+#include "EngineServices.h"
+#include "Journal.h"
 #include "CreaturePropertySimple.h"
 #include "CreaturePropertyAttribute.h"
 #include "CreaturePropertyDepletable.h"
@@ -30,6 +42,9 @@
 #include "CCTriggerAudioReverb.h"
 #include "CCTriggerAudioVolume.h"
 #include "CCTriggerAudioMusicVolume.h"
+#ifdef CreateFile
+#undef CreateFile
+#endif
 #ifdef CreateMetaFile
 #undef CreateMetaFile
 #endif
@@ -39,8 +54,10 @@ extern "C" void _ReadWriteBarrier();
 
 namespace ECFileAccess {
 bool __cdecl CreateDirectory(const ECBase::ECString& path, bool recursive);
+bool __cdecl FindFiles(const ECBase::ECString& path, const ECBase::ECString& pattern, ECBase::ECList<DirectoryEntry>& files, bool sort);
 }
 
+extern CClientOptions* g_ClientOptions;
 extern ECBase::ECString g_emptyString;
 extern unsigned int g_scriptVarTemplateSVI1;
 extern unsigned int g_scriptVarTemplateSVF1;
@@ -51,38 +68,22 @@ extern unsigned int g_scriptVarTemplateSVR1;
 // the cursor of ECList::front is built by a call (0x005389F0)
 template<> std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
-
-namespace EngineServices {
-int __cdecl GetBuildVersion();
-}
-
-
 extern "C" __int64 __cdecl _time64(__int64* timer);
 
-__forceinline void AddMetaField(Gff4::Template& t, unsigned id, unsigned k)
+static __forceinline void AddMetaField(Gff4::Template& t, unsigned id, unsigned k)
 {
     t.AddField(id, k);
 }
 
-__forceinline void AddFieldInline(Gff4::Template& tmpl, unsigned int id, unsigned int value)
+static __forceinline void AddFieldInline(Gff4::Template& tmpl, unsigned int id, unsigned int value)
 {
     tmpl.AddField(id, Gff4::FieldType(value));
 }
 
-namespace std {
-template <> void vector<int*>::_Tidy() throw();
-}
+template<> void std::vector<int*>::_Tidy() throw();
+template<> void std::vector<SaveGame::AddInNames>::resize(size_type count);
 
-
-inline void AddStoryField(Gff4::Template& tmpl, unsigned int id, unsigned int value)
-{
-    typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*WordMethod)(unsigned int, Gff4::TypeWord);
-    FieldMethod addField = &Gff4::Template::AddField;
-    (tmpl.*reinterpret_cast<WordMethod>(addField))(id, Gff4::TypeWord(value));
-}
-
-__forceinline void Field(Gff4::Template& t, unsigned int id)
+static __forceinline void Field(Gff4::Template& t, unsigned int id)
 {
     t.AddField(id, Gff4::FieldType(0xe));
 }
@@ -93,20 +94,34 @@ template<> ECFileAccess::DirectoryEntry& std::list<ECFileAccess::DirectoryEntry>
 
 template<> void std::list<ECFileAccess::DirectoryEntry>::clear();
 
-namespace ECFileAccess {
-bool __cdecl FindFiles(const ECBase::ECString& path, const ECBase::ECString& pattern, ECBase::ECList<DirectoryEntry>& files, bool sort);
+namespace Gff4 {
+unsigned int __cdecl DefineModuleStruct(RootedFile* file);
+unsigned int __cdecl DefinePlayerStruct(void* builder);
 }
 
-
-namespace EngineServices {
-int GetBuildVersion();
+static __forceinline Gff4::BlockRef& AsBlockRef(Gff4::Handle& handle)
+{
+    return reinterpret_cast<Gff4::BlockRef&>(handle);
 }
 
+static __forceinline const Gff4::BlockRef& AsBlockRef(const Gff4::Handle& handle)
+{
+    return reinterpret_cast<const Gff4::BlockRef&>(handle);
+}
 
+static __forceinline void SetInt32(Gff4::BlockRef& ref, unsigned int id, const int& value)
+{
+    ref.SetInt32(id, const_cast<int*>(&value));
+}
+
+static __forceinline void SetStringById(Gff4::BlockRef& ref, unsigned int id, const ECBase::ECString& value)
+{
+    ref.SetStringById(id, const_cast<ECBase::ECString*>(&value));
+}
 
 // FUNCTION: 0x00642BA0
 SaveGame::SaveGame()
-    : unk0(0), unk4(0), fileBuffer(0), unkC(0), saveFile(0), metaFile(0)
+    : unk0(0), unk4(0), fileBuffer(0), fileSize(0), saveFile(0), metaFile(0)
 {
 }
 
@@ -128,25 +143,19 @@ ECBase::ECString __cdecl SaveGame::PlayersFolder()
 
 // From src/Save/0x00642C70_SaveGame_SlotPrefix.cpp
 // FUNCTION: 0x00642C70
-void* __cdecl SaveGame::SlotPrefix(void* outString, int kind)
+ECBase::ECString __cdecl SaveGame::SlotPrefix(int kind)
 {
-    volatile int tmp = 0;
     switch (kind) {
     case 0:
-        ((ECBase::ECString*)outString)->ECBase::ECString::ECString(L"Slot_");
-        return outString;
+        return ECBase::ECString(L"Slot_");
     case 1:
-        ((ECBase::ECString*)outString)->ECBase::ECString::ECString(L"AutoSave_");
-        return outString;
+        return ECBase::ECString(L"AutoSave_");
     case 2:
-        ((ECBase::ECString*)outString)->ECBase::ECString::ECString(L"QuickSave_");
-        return outString;
+        return ECBase::ECString(L"QuickSave_");
     case 3:
-        ((ECBase::ECString*)outString)->ECBase::ECString::ECString(L"PostCampaign_");
-        return outString;
+        return ECBase::ECString(L"PostCampaign_");
     default:
-        ((ECBase::ECString*)outString)->ECBase::ECString::ECString(L"");
-        return outString;
+        return ECBase::ECString(L"");
     }
 }
 
@@ -286,6 +295,16 @@ void SaveGame::GetMetaRootStruct(void* outHandle)
     *((int*)outHandle + 2) = 0;
 }
 
+// From src/Save/0x00643180_SaveGame_GetRootStruct.cpp
+// FUNCTION: 0x00643180
+Gff4::BlockRef SaveGame::GetRootStruct()
+{
+    if (saveFile != 0) {
+        return saveFile->GetRootRef();
+    }
+    return Gff4::BlockRef(0, 0, 0);
+}
+
 // From src/Save/0x006431B0_SaveGame_GetStorySoFarStruct.cpp
 // FUNCTION: 0x006431B0
 void SaveGame::GetStorySoFarStruct(void* outHandle)
@@ -307,11 +326,6 @@ void SaveGame::GetStorySoFarStruct(void* outHandle)
     o[0] = 0;
     o[1] = 0;
     o[2] = 0;
-}
-
-static __forceinline const Gff4::BlockRef& AsBlockRef(const Gff4::Handle& handle)
-{
-    return reinterpret_cast<const Gff4::BlockRef&>(handle);
 }
 
 // FUNCTION: 0x00643420
@@ -416,6 +430,17 @@ void SaveGame::ForScript_LogStoryEvent(unsigned int a, void* b)
     }
 }
 
+// From src/Save/0x00643D00_SaveGame_CharacterSavesFolder.cpp
+// FUNCTION: 0x00643D00
+ECBase::ECString __cdecl SaveGame::CharacterSavesFolder(const ECBase::ECString* characterFolder)
+{
+    const ECBase::ECString* folder = characterFolder;
+    ECBase::ECString result;
+    ECBase::ECString::Format(&result, L"%ls%ls\\Saves",
+        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString&>(L"PLAYERS")).c_str(), folder->c_str());
+    return result;
+}
+
 // FUNCTION: 0x00643DD0
 ECBase::ECString __cdecl SaveGame::SlotFolder(const ECBase::ECString& character, int slot, int kind)
 {
@@ -431,7 +456,7 @@ void* SaveGame::GetCampaignResource(void* outString)
     Gff4::ImageView image;
     image.unk0 = 0;
     _ReadWriteBarrier();
-    image.unk4 = unkC;
+    image.unk4 = fileSize;
     image.unk0 = reinterpret_cast<unsigned int>(fileBuffer);
     Gff4::StructReader root;
     image.GetRootStructReader(&root);
@@ -554,6 +579,21 @@ ECBase::ECString __cdecl SaveGame::FindSave(const ECBase::ECString& character, i
     return result;
 }
 
+// From src/Save/0x00645FC0_SaveGame_CreateCharacterFolder.cpp
+// FUNCTION: 0x00645FC0
+bool SaveGame::CreateCharacterFolder()
+{
+    if (characterFolderName.empty()) {
+        characterFolderName = MakeNewHeroFolderName();
+    }
+    ECBase::ECString folder(ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString&>(L"PLAYERS")).c_str());
+    folder.append(characterFolderName.c_str());
+    if (!ECFileAccess::CreateDirectory(folder, true)) {
+        return false;
+    }
+    return true;
+}
+
 // FUNCTION: 0x006460E0
 bool SaveGame::CreateSlotFolder(int slot, int kind)
 {
@@ -582,6 +622,95 @@ bool SaveGame::LoadFromSlot(ECBase::ECString* character, int slot, int kind)
     return false;
 }
 
+static __forceinline unsigned char GetFieldFlags(const Gff4::Field* field)
+{
+    return static_cast<unsigned char>(field->typeWord >> 30);
+}
+
+static __forceinline void InitImage(Gff4::ImageView& image, unsigned char* buffer, unsigned int length)
+{
+    image.unk0 = reinterpret_cast<unsigned int>(buffer);
+    image.unk4 = length;
+}
+
+// FUNCTION: 0x00647280
+bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames>* addIns)
+{
+    typedef Gff4::StructReader (Gff4::ListReader::*ReadStruct)(unsigned int);
+    const ReadStruct getStruct = &Gff4::ListReader::GetStructElement;
+    // VC8 passes the ECString result in the first stack slot, exposed as
+    // an output pointer by the GFF4 reader declarations.
+    typedef ECBase::ECString (Gff4::StructReader::*ReadText)(unsigned int, const ECBase::ECString&);
+    typedef ECBase::ECString (Gff4::ListReader::*ReadElement)(unsigned int);
+    const ReadText readText = reinterpret_cast<ReadText>(&Gff4::StructReader::ReadWStringById);
+    const ReadElement readElement = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetElement);
+    // The image header, template view and list readers reuse stack storage.
+    union {
+        struct { unsigned int count, offset; Gff4::ImageView image; };
+        struct {
+            unsigned int oldListStorage[sizeof(Gff4::ListReader)/sizeof(unsigned int)];
+            union { Gff4::TemplateView tmpView; unsigned int listStorage[sizeof(Gff4::ListReader)/sizeof(unsigned int)]; };
+            unsigned int rootStorage[sizeof(Gff4::StructReader)/sizeof(unsigned int)];
+        } readers;
+    };
+    InitImage(image, fileBuffer, fileSize);
+    Stub* language = reinterpret_cast<Stub*>(&g_ClientOptions->attr118);
+    ECBase::ECString lang(*static_cast<ECBase::ECString*>(language->GetAddress_0xC()));
+    lang = lang.ToLowerAscii();
+    unsigned int id;
+    if (lang == L"fr-fr") id = 0x4026;
+    else if (lang == L"it-it") id = 0x4027;
+    else if (lang == L"de-de") id = 0x4028;
+    else if (lang == L"es-es") id = 0x4029;
+    else if (lang == L"pl-pl") id = 0x402a;
+    else if (lang == L"ru-ru") id = 0x402b;
+    else if (lang == L"pseudo") id = 0x402c;
+    else if (lang == L"cs-cz") id = 0x402d;
+    else id = (lang == L"hu-hu" ? 9 : 0) + 0x4025;
+
+    if (image.unk0 != 0 && image.unk4 > 0x1c
+        && ((unsigned int*)image.unk0)[0] == 0x20464647
+        && ((unsigned int*)image.unk0)[1] == 0x302e3456) {
+        Gff4::StructReader& root = *new (readers.rootStorage) Gff4::StructReader;
+        image.GetRootStructReader(&root);
+        if (root.dataPtr != 0) {
+            Gff4::Field* field = root.GetTemplateView(&readers.tmpView)->FindFieldById(0x3e86);
+            if ((GetFieldFlags(field) & 1) != 0) {
+                Gff4::ListReader& list = *new (readers.listStorage) Gff4::ListReader;
+                root.ReadListById(&list, 0x3e86);
+                if (list.unk0 != 0) {
+                    count = *(unsigned int*)list.unk0;
+                    addIns->resize(count);
+                    for (unsigned int i = 0; i < count; i++) {
+                        static_cast<AddInNames*>(addIns->At(i))->first =
+                            ((list.*getStruct)(i).*readText)(0x4024, ECBase::ECString());
+                        static_cast<AddInNames*>(addIns->At(i))->second =
+                            ((list.*getStruct)(i).*readText)(id, ECBase::ECString());
+                        if (static_cast<AddInNames*>(addIns->At(i))->second.size() == 0) {
+                            static_cast<AddInNames*>(addIns->At(i))->second =
+                                static_cast<AddInNames*>(addIns->At(i))->first;
+                        }
+                    }
+                    return true;
+                }
+            } else {
+                Gff4::ListReader& oldList = *new (readers.oldListStorage) Gff4::ListReader;
+                root.GetListReaderById(&oldList, 0x3e86);
+                if (oldList.unk0 != 0 && oldList.unk4 != 0xffffffff) {
+                    unsigned int count = *(unsigned int*)(oldList.unk4 + oldList.unk0);
+                    addIns->resize(count);
+                    for (unsigned int i = 0; i < count; i++) {
+                        static_cast<AddInNames*>(addIns->At(i))->second = (oldList.*readElement)(i);
+                        static_cast<AddInNames*>(addIns->At(i))->first = (oldList.*readElement)(i);
+                    }
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
 // From src/Save/0x00647710_SaveGame_BuildMetaTemplate.cpp
 // FUNCTION: 0x00647710
 unsigned char SaveGame::BuildMetaTemplate(Gff4::RootedFile* file)
@@ -603,6 +732,19 @@ unsigned char SaveGame::BuildMetaTemplate(Gff4::RootedFile* file)
     return file->CommitRootBlock();
 }
 
+// From src/Save/0x006478B0_SaveGame_BuildGameStateTemplate.cpp
+// FUNCTION: 0x006478B0
+unsigned int SaveGame::BuildGameStateTemplate(Gff4::RootedFile* file)
+{
+    unsigned int uVar1 = AIMaster::DefineSaveStruct(file);
+    unsigned int uVar2 = EC::WorldTimer::DefineSaveStruct(file);
+    Gff4::Template tmpl(0x54534d47);
+    AddFieldInline(tmpl, 0x413c, uVar2 | 0x40000000);
+    AddFieldInline(tmpl, 0x40fc, uVar1 | 0x40000000);
+    AddFieldInline(tmpl, 0x40f2, 5U);
+    return file->AddTemplate(&tmpl);
+}
+
 // From src/Save/0x00647990_SaveGame_BuildVersionTemplate.cpp
 // FUNCTION: 0x00647990
 unsigned int SaveGame::BuildVersionTemplate(void* file)
@@ -619,10 +761,10 @@ unsigned int SaveGame::BuildVersionTemplate(void* file)
 unsigned int SaveGame::BuildStoryEventTemplate(void* file)
 {
     Gff4::Template tmpl(0x45465353);
-    AddStoryField(tmpl, 0x424b, 4);
-    AddStoryField(tmpl, 0x424c, 4);
-    AddStoryField(tmpl, 0x424d, 6);
-    AddStoryField(tmpl, 0x424e, 0xe);
+    AddFieldInline(tmpl, 0x424b, 4);
+    AddFieldInline(tmpl, 0x424c, 4);
+    AddFieldInline(tmpl, 0x424d, 6);
+    AddFieldInline(tmpl, 0x424e, 0xe);
     return ((Gff4::RootedFile*)file)->AddTemplate(&tmpl);
 }
 
@@ -700,6 +842,75 @@ void SaveGame::CreateMetaFile()
     }
 }
 
+// From src/Save/0x00648110_SaveGame_WriteMetadata.cpp
+// FUNCTION: 0x00648110
+void SaveGame::WriteMetadata(ECBase::ECString* saveName)
+{
+    void* name = saveName;
+    Gff4::BlockRef root;
+    CreateMetaFile();
+    GetMetaRootStruct(&root);
+    if (root.block != 0) {
+        CClientExoApp* app = g_clientExoApp;
+        CCCreature* creature = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
+        if (root.HasField(0x41a7) && creature != 0) {
+            Stub* s = reinterpret_cast<Stub*>(&creature->nameAttribute);
+            LocString* name = static_cast<LocString*>(s->GetAddress_0xC());
+            root.SetStringById(0x41a7, name->GetText());
+        }
+        if (root.HasField(0x41a8)) {
+            root.SetStringById(0x41a8, name);
+        }
+        CCCreatureStats* stats = creature->GetStats();
+        CreatureAbilities* abil = stats->creatureAbilities;
+        if (abil != 0 && g_clientExoApp != 0) {
+            if (g_clientExoApp->GetModule() != 0) {
+                if (root.HasField(0x41a9)) {
+                    SetStringById(root, 0x41a9, abil->GetModuleListWithCurrent());
+                }
+                if (root.HasField(0x41aa)) {
+                    SetStringById(root, 0x41aa, abil->GetModuleOverrideListWithCurrent());
+                }
+            }
+        }
+        LocString local;
+        unsigned int areaId = g_clientExoApp->player->GetControlledCreatureAreaId();
+        CCArea* area = g_clientExoApp->GetAreaById(areaId);
+        if (area != 0) {
+            local.resolved = area->areaName.resolved;
+            local.stringId = area->areaName.stringId;
+            local.text = area->areaName.text;
+            local.tlkFlag = area->areaName.tlkFlag;
+            local.hasText = area->areaName.hasText;
+            local.isLiteral = area->areaName.isLiteral;
+        }
+        root.SetStringById(0x41a0, local.GetText());
+        Journal* journal = g_clientExoApp->GetJournal();
+        root.SetStringById(0x407f, journal->storyText.GetText());
+        {
+            CCPlayer* player = g_clientExoApp->player;
+            int playTime = 0;
+            if (player != 0) {
+                playTime = player->ForScript_GetPlayTime();
+            }
+            SetInt32(root, 0x41a1, playTime);
+        }
+        if (creature != 0) {
+            SetInt32(root, 0x41a2, creature->GetLevel());
+            CCCreatureStats* s2 = creature->stats.Get();
+            if (s2 != 0) {
+                SetInt32(root, 0x41a3, s2->GetClass());
+                SetInt32(root, 0x41a6, s2->GetBackground());
+            }
+            SetInt32(root, 0x41a5, creature->GetRacialType());
+            CAppearance* ap = creature->appearance;
+            if (ap != 0) {
+                SetInt32(root, 0x41a4, ap->gender);
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x00648460
 unsigned int SaveGame::BuildStorySoFarTemplate(Gff4::RootedFile* file)
 {
@@ -709,6 +920,29 @@ unsigned int SaveGame::BuildStorySoFarTemplate(Gff4::RootedFile* file)
     AddFieldInline(tmpl, 0x424a, uVar1 | 0xc0000000);
     AddFieldInline(tmpl, 0x424f, uVar2 | 0xc0000000);
     return file->AddTemplate(&tmpl);
+}
+
+// FUNCTION: 0x00648530
+unsigned char SaveGame::BuildRootTemplate(Gff4::RootedFile* file)
+{
+    unsigned int moduleType = Gff4::DefineModuleStruct(file);
+    CCArea::BuildSaveTemplate(file);
+    unsigned int uVar3 = Gff4::DefinePlayerStruct(file);
+    unsigned int uVar4 = CCParty::DefineSaveStruct(file);
+    unsigned int uVar5 = BuildGameStateTemplate(file);
+    unsigned int uVar6 = BuildVersionTemplate(file);
+    Gff4::Template local(0);
+    AddFieldInline(local, 0x3e80, moduleType | 0x40000000);
+    AddFieldInline(local, 0x3e81, 0xa000ffff);
+    AddFieldInline(local, 0x3e82, uVar3 | 0x40000000);
+    AddFieldInline(local, 0x3e83, uVar4 | 0x40000000);
+    AddFieldInline(local, 0x3e85, uVar5 | 0x40000000);
+    WorldDatabase::DefineSaveStruct(&local, file);
+    AddFieldInline(local, 0x3e84, uVar6 | 0x40000000);
+    AddFieldInline(local, 0x3e86, BuildAddInTemplate(file) | 0xc0000000);
+    AddFieldInline(local, 0x3e88, BuildStorySoFarTemplate(file) | 0x40000000);
+    file->DefineRootTemplate(&local);
+    return file->CommitRootBlock();
 }
 
 // FUNCTION: 0x006486E0
@@ -764,7 +998,7 @@ bool SaveGame::ParseData()
     }
     Gff4::RootedFile* file = new Gff4::RootedFile();
     saveFile = file;
-    bool ok = file->Load(fileBuffer, unkC);
+    bool ok = file->Load(fileBuffer, fileSize);
     if (ok) {
         ok = IsFileValid();
         if (!ok) {
@@ -779,7 +1013,7 @@ bool SaveGame::ParseData()
                     delete fileBuffer;
                     fileBuffer = 0;
                 }
-                unkC = 0;
+                fileSize = 0;
                 return ok;
             }
         }
@@ -789,6 +1023,53 @@ bool SaveGame::ParseData()
         saveFile = 0;
     }
     return ok;
+}
+
+// From src/Save/0x006489A0_SaveGame_CreateFile.cpp
+// FUNCTION: 0x006489A0
+void SaveGame::CreateFile()
+{
+    if (saveFile != 0) {
+        delete saveFile;
+        saveFile = 0;
+    }
+    characterFolderName.Assign(L"");
+    saveFile = new Gff4::RootedFile();
+    if (saveFile != 0) {
+        saveFile->SetFileTypeAndVersion(0x45564153, 0x312e3156);
+        saveFile->SetPlatform(0x20204350);
+        if (BuildRootTemplate(saveFile) != 0) {
+            Gff4::BlockRef structField;
+            Gff4::BlockRef rootRef = saveFile->GetRootRef();
+            if (rootRef.block != 0) {
+                rootRef.GetStructField(&structField, 0x3e82);
+                if (structField.block != 0) {
+                    Gff4::Handle refField = structField.GetReferenceField(0x3f50);
+                    if (refField.block != 0) {
+                        Gff4::BlockRef& reference = AsBlockRef(refField);
+                        if (reference.IsReferenceNull()) {
+                            reference.AllocateReferenced();
+                            reference.ResolveReference();
+                        }
+                    }
+                }
+            }
+            StampVersion();
+            return;
+        }
+        if (saveFile != 0) {
+            delete saveFile;
+            saveFile = 0;
+        }
+    }
+}
+
+// FUNCTION: 0x00749FA0
+void __cdecl SaveGame::AddAppearanceCommonFields(Gff4::Template* tmpl, void*)
+{
+    AddFieldInline(*tmpl, 0x3fc4, 8);
+    AddFieldInline(*tmpl, 0x3fc5, 0);
+    AddFieldInline(*tmpl, 0x3fc6, 0x80000000);
 }
 
 // FUNCTION: 0x00749FF0

@@ -1,17 +1,5 @@
-#include "InputMapper/KeyWord.h"  // verified class header (tools/adopt.py)
-#include "InputMapper/Entry.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECDynArray.h"
+#include "InputMapper.h"
 #include "InputWord.h"
-
-namespace InputMapper {
-class InputMapper {
-public:
-    static KeyWord __cdecl MergeEvent(const unsigned& word, const unsigned& state);
-    int IsKeyValidForEntry(unsigned index, unsigned* key);
-    void* receiver;
-    ECBase::ECDynArray<Entry> texts;
-};
-}
 
 int InputWord::GetCode()
 {
@@ -31,10 +19,6 @@ int __cdecl IsMouseButton(unsigned code)
         return 0;
     return 1;
 }
-}
-
-namespace InputMapper {
-    KeyWord __cdecl MergeEvent(const unsigned* keyWord, const unsigned* volatile event);
 }
 
 namespace {
@@ -58,12 +42,12 @@ const int WheelDown = 23;
 
 // From src/Input/0x0087B970_InputMapper_IsKeyValidForEntry.cpp
 // FUNCTION: 0x0087B970
-int InputMapper::InputMapper::IsKeyValidForEntry(unsigned index, unsigned* key) {
+int InputMapper::IsKeyValidForEntry(unsigned index, unsigned* key) {
     Entry& entry = *texts.GetOrDefault(index);
     if (*key != 0) {
         unsigned state = entry.state;
         unsigned zero[2] = {0, 0};
-        if (!(*reinterpret_cast<KeyWord*>(zero) != reinterpret_cast<const unsigned*>(&MergeEvent(*key, state)))) return 0;
+        if (!(*reinterpret_cast<KeyWord*>(zero) != reinterpret_cast<const unsigned*>(&MergeEvent(key, &state)))) return 0;
     }
     return 1;
 }

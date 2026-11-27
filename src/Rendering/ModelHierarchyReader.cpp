@@ -7,6 +7,7 @@
 
 // ReadWStringById exposes the hidden ECString result pointer in the shared header.
 typedef ECBase::ECString (Gff4::StructReader::*StringValueReader)(unsigned int, const ECBase::ECString&);
+template<> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 template<> void std::vector<unsigned int>::push_back(const unsigned int& val);
 extern int DAT_00AF046C;
 
@@ -19,6 +20,15 @@ GraphicsStructures::ModelHierarchyReader::~ModelHierarchyReader()
 bool GraphicsStructures::ModelHierarchyReader::VisitChildNode(ObjectNodeBlueprint* node)
 {
     VisitNodeChildren(node);
+    return true;
+}
+
+// FUNCTION: 0x0058C940
+bool GraphicsStructures::ModelHierarchyReader::VisitLightProbeNode(ObjectNodeLightProbeBlueprint* probeNode)
+{
+    VisitNodeChildren(probeNode);
+    if (probeNode->envMapName.length() != 0)
+        probeNode->LoadEnvMap(probeNode->envMapName);
     return true;
 }
 

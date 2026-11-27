@@ -1,9 +1,28 @@
 #include <windows.h>
 #undef CreateDirectory
 #include <time.h>
+#include <new>
 
 #include "GameModeController.h"
 #include "GameMode.h"
+#include "ECMemory/ECMemory.h"
+#include "Console/Console.h"
+#include "Input.h"
+#include "InputMapper.h"
+#include "SmartData/TokenManager.h"
+#include "SpellRimSlots.h"
+#include "GameModeExplore.h"
+#include "GameModeCombat.h"
+#include "GameModeDead.h"
+#include "GameModeDialog.h"
+#include "GameModeCutscene.h"
+#include "GameModeFlyCam.h"
+#include "GameModeFixed.h"
+#include "GameModeGUI.h"
+#include "GameModePregame.h"
+#include "GameModeLoading.h"
+#include "GameModeMovie.h"
+#include "GameModePartyPicker.h"
 #include "CClientExoApp.h"
 #include "IGUISystem.h"
 #include "MessageRegistry.h"
@@ -14,7 +33,6 @@
 #include "Stub.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
-#include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "InputModes.h"
 #include "EclipseGame.h"
 #include "Messages/GameMessage.h"
@@ -69,32 +87,15 @@ namespace Messages
 __declspec(noinline) bool Send(void* param_1, void* param_2);
 }
 
-// ABI declaration for the literal constructor overload not exposed by InputModes.h.
-class WStringLiteral
+static __forceinline void PushInputMode(const ECBase::ECString& name)
 {
-public:
-    void FUN_004C2480(const wchar_t*);
-    __forceinline WStringLiteral(const wchar_t* s) { FUN_004C2480(s); }
-    __forceinline ~WStringLiteral() { reinterpret_cast<ECBase::ECString*>(this)->~ECString(); }
-    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
-};
+    InputModes::Get()->Push(&name);
+}
 
 // 0x00401F30: a 6-byte thunk to EclipseGame::Get at 0x00402CA0 (the library gives the same name to both
 // addresses, so the call site that goes through the thunk is declared as the unnamed function it is).
 EclipseGame* FUN_00401F30();
 
-namespace Console
-{
-class Console
-{
-public:
-    static void* Get();
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC(unsigned short key);
-};
-}
 
 extern unsigned short DAT_00AF02C0;
 
@@ -109,16 +110,36 @@ template <> inline Handler::MemberFunctionMessageHandler()
         = reinterpret_cast<Callback>(&GameModeController::HandleMessage_GameMessage);
 }
 
-struct GameModeMessage {
-    int unk0;
-    int mode; // +0x4
-};
-
 // From src/GameModes/0x0063FE70_GameModeController_HandleMessage_RawInputMessage.cpp
 // FUNCTION: 0x0063FE70
 void GameModeController::HandleMessage_RawInputMessage(void* msg)
 {
     Messages::Send(msg, Eclipse::GroupedInputMappings::Get());
+}
+
+static __forceinline void ClearToken(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* manager = SmartData::TokenManager::Get();
+    SmartData::IAttribute* tokens = &manager->tokens;
+    manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString*>(&name)));
+}
+
+// Keep the COMDAT out of line so callers use the executable's register convention.
+// FUNCTION: 0x0063FF40
+inline __declspec(noinline) DAO_IMPLEMENT_CLASS_INFO(GameModeController, SmartData::SmartObject::StaticClassInfo())
+
+// From src/GameModes/0x0063FFA0_GameModeController_DestroyModes.cpp
+// FUNCTION: 0x0063FFA0
+void GameModeController::DestroyModes() {
+    ClearToken(L"GameModeController");
+    int i = 0;
+    do {
+        if (modes[i] != 0)
+            delete modes[i];
+        ++i;
+    } while (i < 13);
+    ECMemory::Free(modes);
+    modes = 0;
 }
 
 // From src/GameModes/0x00640060_GameModeController_GetGameMode.cpp
@@ -209,11 +230,10 @@ bool GameModeController::HandleMessage_OpenConsoleMessage(void* message_)
         }
     }
     {
-        WStringLiteral name(L"Console");
-        static_cast<InputModes*>(InputModes::Get())->Push(reinterpret_cast<ECBase::ECString*>(&name));
+        PushInputMode(L"Console");
     }
     FUN_00401F30()->unk1EE = true;
-    static_cast<Console::Console*>(Console::Console::Get())->vfC(DAT_00AF02C0);
+    static_cast<Console::Console*>(Console::Console::Get())->OnCharacter(DAT_00AF02C0);
     return true;
 }
 
@@ -785,6 +805,90 @@ GameModeController::GameModeController()
     roofFade.elapsed = 0.0f;
 }
 
+// The request header still exposes its three scalar fields as an opaque byte array.
+static __forceinline int& RequestMode(GameModeRequest& request)
+{
+    return reinterpret_cast<int*>(request.unk0)[0];
+}
+
+static __forceinline int& RequestFiledInMode(GameModeRequest& request)
+{
+    return reinterpret_cast<int*>(request.unk0)[1];
+}
+
+static __forceinline int& RequestForce(GameModeRequest& request)
+{
+    return reinterpret_cast<int*>(request.unk0)[2];
+}
+
+static __forceinline void InitializeRequest(GameModeRequest& request)
+{
+    RequestMode(request) = -1;
+    RequestFiledInMode(request) = -1;
+    RequestForce(request) = 0;
+    request.data = 0;
+}
+
+// FUNCTION: 0x006414A0
+void GameModeController::SetGameMode(int mode, int force, GameModeData* data) {
+    // Aligned word storage preserves the stack layout of the request's scalar fields.
+    unsigned int requestStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
+    GameModeRequest& request = *new (requestStorage) GameModeRequest;
+    const int activeMode = static_cast<const volatile int&>(mode);
+    const int savedMode = mode;
+    RequestMode(request) = savedMode;
+    RequestFiledInMode(request) = GetGameMode();
+    RequestForce(request) = force;
+    request.data = data;
+    if (activeMode != -1 && !modes[activeMode]->IsBaseMode()) {
+        if (activeMode == 9) {
+            int type = reinterpret_cast<const int*>(data->vf14())[1];
+            if (type == 4 || type == 5 || type == 7) {
+                unsigned count = requestQueue.size();
+                for (unsigned i = 0; i < count; ++i) {
+                    if (RequestMode(static_cast<RequestArray&>(requestQueue)[i]) == 9) {
+                        int queuedType = reinterpret_cast<const int*>(static_cast<RequestArray&>(requestQueue)[i].data->vf14())[1];
+                        if (queuedType == 4 || queuedType == 5 || queuedType == 7) {
+                            GameModeRequest& old = static_cast<RequestArray&>(requestQueue)[i];
+                            if (old.data) {
+                                old.data->Slot0();
+                                if (old.data) {
+                                    old.data->Slot1(1);
+                                    old.data = 0;
+                                }
+                            }
+                            GameModeRequest* __restrict destination = &static_cast<RequestArray&>(requestQueue)[i];
+                            *destination = request;
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+        static_cast<RequestArray&>(requestQueue).InsertAt(request, 0);
+        return;
+    }
+    unsigned int updatedStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
+    GameModeRequest& updated = *new (updatedStorage) GameModeRequest;
+    RequestMode(updated) = savedMode;
+    RequestFiledInMode(updated) = RequestFiledInMode(request);
+    RequestForce(updated) = RequestForce(request);
+    updated.data = request.data;
+    baseRequest = updated;
+    if (baseRequest.data) {
+        baseRequest.data->Slot0();
+        if (baseRequest.data) {
+            baseRequest.data->Slot1(1);
+            baseRequest.data = 0;
+        }
+    }
+    if (activeMode != -1 && modes[activeMode]->disablesSaving) {
+        SaveLoadProxy* proxy = g_clientExoApp->saveLoadProxy;
+        proxy->savingAllowed = 0;
+        proxy->PublishSavingEnabled();
+    }
+}
+
 // From src/GameModes/0x006416E0_GameModeController_HandleMessage_SetGameModeMessage.cpp
 // FUNCTION: 0x006416E0
 bool GameModeController::HandleMessage_SetGameModeMessage(const ::SetGameModeMessage& messageRef)
@@ -850,15 +954,6 @@ void GameModeController::RegisterHandler_SetGameModeMessage()
         ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&SetGameModeMessage::s_classInfo, (unsigned int)h);
 }
 
-// From src/GameModes/0x00641D30_GameModeController_SwitchMode.cpp
-// A request's words as SwitchMode fills them (mode, the mode it was filed in, force, data).
-struct RequestFields {
-    unsigned mode;
-    int filedInMode, force;
-    GameModeData* data;
-    RequestFields() : mode(-1), filedInMode(-1), force(0), data(0) {}
-};
-
 // A game mode's number, read through an inline accessor.
 static __forceinline int ModeNumberOf(const GameMode* mode)
 {
@@ -875,38 +970,104 @@ static __forceinline void SetSwitchFields(GameModeController* self, int mode, in
     self->currentModeAttribute.Set(mode);
 }
 
+namespace Messages {
+void __cdecl RegisterFactories();
+}
+
+static __forceinline void RegisterControllerToken(const ECBase::ECString& name, GameModeController* controller)
+{
+    SmartData::TokenManager* manager = SmartData::TokenManager::Get();
+    unsigned hash = Crc32Wide(name.c_str(), name.size());
+    manager->SetObject(hash, controller);
+    static_cast<SmartData::IAttribute&>(manager->tokens).SetMemberName(
+        const_cast<ECBase::ECString*>(&name), hash);
+}
+
+static __forceinline void RegisterControllerMember(SmartData::IAttribute& owner,
+                                                   const ECBase::ECString& name, void* member)
+{
+    unsigned hash = Crc32Wide(name.c_str(), name.size());
+    owner.AddMember(hash, member);
+    owner.SetMemberName(const_cast<ECBase::ECString*>(&name), hash);
+}
+
+// FUNCTION: 0x00641870
+int GameModeController::Initialize(int startMode)
+{
+    SpellRimSlots::Refresh();
+    Messages::RegisterFactories();
+    Input::RegisterInputNames();
+    Input::RegisterInputMessages();
+    Input::RegisterActions();
+    Input::ResetKeys();
+    Input::LoadKeyBindings();
+    cameraRig = new CameraRig();
+    cameraRig->ClearBehaviours();
+    cameraController = new CameraControllerExplore(cameraRig);
+    if (modes == 0) {
+        modes = new GameMode*[13];
+        for (int i = 0; i < 13; ++i)
+            modes[i] = 0;
+        modes[0] = new GameModeExplore(reinterpret_cast<int>(this), cameraRig);
+        modes[1] = new GameModeCombat(reinterpret_cast<int>(this), reinterpret_cast<int>(cameraRig));
+        modes[2] = new GameModeDead(reinterpret_cast<int>(this), reinterpret_cast<int>(cameraRig));
+        modes[4] = new GameModeDialog(reinterpret_cast<int>(this), cameraRig);
+        modes[5] = new GameModeCutscene(reinterpret_cast<int>(this), cameraRig);
+        modes[6] = new GameModeFlyCam(reinterpret_cast<int>(this), cameraRig);
+        modes[7] = new GameModeFixed(reinterpret_cast<int>(this), reinterpret_cast<int>(cameraRig));
+        modes[3] = new GameModeGUI(this, cameraRig);
+        modes[8] = new GameModePregame(this, cameraRig);
+        modes[9] = new GameModeLoading(reinterpret_cast<int>(this), cameraRig);
+        modes[10] = new GameModeMovie(this, cameraRig);
+        modes[11] = new GameModeCharGen(reinterpret_cast<int>(this), reinterpret_cast<int>(cameraRig));
+        modes[12] = new GameModePartyPicker(reinterpret_cast<int>(this), cameraRig);
+    }
+    SetGameMode(0, 0, 0);
+    SetGameMode(startMode, 0, 0);
+    RegisterClass();
+    RegisterControllerToken(L"GameModeController", this);
+    RegisterControllerMember(*this, L"CurrentGameMode", &currentModeAttribute);
+    reinterpret_cast<Stub*>(InputMapper::Get())->SetDword_0x0(reinterpret_cast<unsigned int>(this));
+    return 1;
+}
+
 // FUNCTION: 0x00641D30
 void GameModeController::SwitchMode()
 {
-    RequestFields local_2c;
+    // Aligned word storage preserves the stack layout of the request's scalar fields.
+    unsigned int requestStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
+    GameModeRequest& request = *new (requestStorage) GameModeRequest;
+    InitializeRequest(request);
     GameModeData* piVar12;
-    char a = 0, b = 0;
+    bool a = false, b = false;
     const int none = -1;
-    if (!TakeRequest((GameModeRequest*)&local_2c, (bool*)&a, (bool*)&b)) {
+    if (!TakeRequest(&request, &a, &b)) {
         return;
     }
-    unsigned iVar13 = local_2c.mode;
+    unsigned iVar13 = RequestMode(request);
     if (currentModeObject != 0) {
         previousMode = ModeNumberOf(currentModeObject);
         currentModeObject->Leave(iVar13);
         if (!b && !reinterpret_cast<Stub*>(&requestQueue)->VectorEmpty_Shift4()) {
-            RequestFields req2;
-            if (TakeRequest((GameModeRequest*)&req2, (bool*)&a, (bool*)&b)) {
-                ((GameModeRequest*)&local_2c)->FreeData();
-                local_2c.filedInMode = req2.filedInMode;
-                local_2c.force = req2.force;
-                iVar13 = req2.mode;
+            unsigned int nextStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
+            GameModeRequest& req2 = *new (nextStorage) GameModeRequest;
+            InitializeRequest(req2);
+            if (TakeRequest(&req2, &a, &b)) {
+                request.FreeData();
+                RequestFiledInMode(request) = RequestFiledInMode(req2);
+                RequestForce(request) = RequestForce(req2);
+                iVar13 = RequestMode(req2);
                 piVar12 = req2.data;
             } else
-                piVar12 = local_2c.data;
+                piVar12 = request.data;
         } else
-            piVar12 = local_2c.data;
+            piVar12 = request.data;
     } else {
         previousMode = none;
-        piVar12 = local_2c.data;
+        piVar12 = request.data;
     }
     Stub::ReturnFalse();
-    SetSwitchFields(this, iVar13, local_2c.filedInMode, local_2c.force);
+    SetSwitchFields(this, iVar13, RequestFiledInMode(request), RequestForce(request));
     if (iVar13 == -1) {
         if (piVar12 != 0) {
             piVar12->Slot0();
@@ -926,7 +1087,7 @@ void GameModeController::SwitchMode()
         }
     }
     if (!b) {
-        ((RequestFields*)&baseRequest)->force = 0;
+        RequestForce(baseRequest) = 0;
     }
     g_clientExoApp->guiSystem->OnGameModeChanged();
     CCModule* module = g_clientExoApp->GetModule();

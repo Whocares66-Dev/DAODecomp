@@ -6034,7 +6034,7 @@ address	name	where	decompiled
 0x0059F8D0	GraphicsStructures::XMLToGff4Converter::ReadXMLNodeAmbientLight	cpp	yes
 0x0059FA80	GraphicsStructures::ReadXMLReflectionMap	cpp	yes
 0x0059FB00	GraphicsStructures::XMLToGff4Converter::ReadXMLIrradianceMap	cpp	yes
-0x0059FD70	GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter	cpp	no
+0x0059FD70	GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter	cpp	yes
 0x005A1960	GraphicsStructures::XMLToGff4Converter::ReadXMLSplatParticle	cpp	yes
 0x005A20C0	GraphicsStructures::ReadXMLNodeEmitterGroup	cpp	yes
 0x005A2190	GraphicsStructures::XMLToGff4Converter::ReadXMLEmitterAttachment	cpp	yes
@@ -14972,7 +14972,7 @@ address	name	where	decompiled
 0x0080E360	Clip::EventKey::GetId	cpp	yes
 0x0080E3A0	Animation::AnimationManager::ClearEvents	cpp	yes
 0x0080E3F0	Animation::AnimationManager::GetEventTime	cpp	no
-0x0080E6E0	Animation::AnimationManager::GetMemoryFootprint	cpp	no
+0x0080E6E0	Animation::AnimationManager::GetMemoryFootprint	cpp	yes
 0x0080E8C0	Animation::AnimationManager::PopEvent	cpp	yes
 0x0080ECF0	Animation::AnimationManager::ListTreeClips	cpp	no
 0x0080EFF0	Animation::AnimationManager::AddEvent	cpp	yes
@@ -17852,7 +17852,7 @@ address	name	where	decompiled
 0x0093DC70	FUN_0093DC70	cpp	yes
 0x0093DDF0	FUN_0093DDF0	cpp	yes
 0x0093DF70	GASActionBuffer::Execute	cpp	no
-0x00942E40	GASEnvironment::CheckExceptions	cpp	no
+0x00942E40	GASEnvironment::CheckExceptions	cpp	yes
 0x00943160	FUN_00943160	cpp	yes
 0x009431C0	FUN_009431C0	cpp	yes
 0x009431F0	FUN_009431F0	cpp	yes

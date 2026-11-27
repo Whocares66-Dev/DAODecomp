@@ -5,6 +5,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/Block.h"
 #include "ECBase/ECDynArray.h"
+#include "ECMemory/Pools.h"
 #include "Map.h"
 #include "Stub.h"
 #include "CLCDBase.h"
@@ -165,6 +166,93 @@ unsigned int Gff4::File::GetTypeSize(TypeWord typeWord)
         return GetTemplateView(&buf, idx)->GetStructSize();
     }
     return GetPrimitiveSize(idx);
+}
+
+// FUNCTION: 0x004DA6B0
+int Gff4::File::FindTemplateByLabel(unsigned int label)
+{
+    unsigned int n = templates.size();
+    for (unsigned int i = 0; i < n; ++i) {
+        if (label == (unsigned int)MakeTemplateView(templates[i]).GetLabel()) {
+            return (int)i;
+        }
+    }
+    return -1;
+}
+
+// NewBlock sees these bodies in the same translation unit (0x004D9450 and 0x004DA8E0).
+Gff4::Block::Block(File* file, TypeWord typeWord, void* data, unsigned int size, unsigned int count)
+{
+    this->file = file;
+    this->typeWord = typeWord.value;
+    this->data = data;
+    this->size = size;
+    this->buffer = (void*)count;
+    this->children = 0;
+}
+
+bool Gff4::File::GetTypeLayout(File* file, TypeWord typeWord, unsigned int count, unsigned int offset,
+                               unsigned int* outSize, unsigned int* outPadded, unsigned int* outAlign)
+{
+    unsigned int pad = 0;
+    unsigned int align = 0;
+    unsigned int base = pad;
+    unsigned int size;
+    unsigned char flag = (unsigned char)(typeWord.value >> 31);
+    if (typeWord.value != 0xe && !(flag & 1)) {
+        size = file->GetTypeSize(typeWord);
+        align = file->GetTypeAlignment(typeWord);
+    } else {
+        unsigned int elementSize = 0;
+        base = 4;
+        if (typeWord.value == 0xe) {
+            elementSize = 2;
+            align = 2;
+        } else if (((unsigned char)(typeWord.value >> 31)) & 1) {
+            elementSize = file->GetTypeSize(TypeWord(typeWord.value & 0x7fffffff));
+            align = file->GetTypeAlignment(TypeWord(typeWord.value & 0x7fffffff));
+        }
+        size = elementSize * count + base;
+        pad = -(int)offset & 3;
+    }
+    *outSize = size;
+    *outPadded = (align - (pad + base + offset) % align) % align + pad;
+    *outAlign = align;
+    return true;
+}
+
+// FUNCTION: 0x004DA9B0
+Gff4::Block* Gff4::File::NewBlock(File* ctx, TypeWord typeWord, unsigned int count, void* data)
+{
+    unsigned int size = 0;
+    unsigned int padded = 0;
+    unsigned int align = 0;
+    GetTypeLayout(ctx, typeWord, count, 0, &size, &padded, &align);
+
+    unsigned int total = size + padded;
+    int poolId = 0;
+    if (align != 0) {
+        align = (unsigned int)((int)align >> 1);
+        while ((int)align > 0) {
+            align = (unsigned int)((int)align >> 1);
+            ++poolId;
+        }
+    }
+
+    void* buffer = ECMemory::AllocateSwapped(poolId, total);
+    char* blockData = (char*)buffer + padded;
+    memset(buffer, 0xff, total);
+
+    Block* block = new Block(this, typeWord, blockData, size, (unsigned int)buffer);
+    if (((unsigned char)(typeWord.value >> 31) & 1) || typeWord.value == 0xe) {
+        *(unsigned int*)blockData = count;
+        blockData += 4;
+        size -= 4;
+    }
+    if (data != 0) {
+        memcpy(blockData, data, size);
+    }
+    return block;
 }
 
 // FUNCTION: 0x004DAAF0
@@ -331,9 +419,7 @@ bool Gff4::File::IsBlockSizeValid(Block* block)
 // FUNCTION: 0x004DDE40
 Gff4::Template Gff4::File::BuildTemplate(Template value)
 {
-    Field* last = value.fields.end()._Myptr;
-    Field* first = value.fields.begin()._Myptr;
-    std::_Sort(first, last, last - first, FieldOrder(this));
+    std::sort(value.fields.begin(), value.fields.end(), FieldOrder(this));
 
     unsigned int total = 0;
     unsigned int i = 0;
@@ -373,6 +459,38 @@ Gff4::Template Gff4::File::BuildTemplate(Template value)
         result.fieldCount = result.fields.size();
     }
     return result;
+}
+
+// FUNCTION: 0x004DE0D0
+bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex)
+{
+    unsigned int count = templates.size();
+    unsigned int i = 0;
+    if (i < count) do {
+        TemplateView view = MakeTemplateView(templates[i]);
+        unsigned int fieldCount = view.GetFieldCount();
+        for (unsigned int j = 0; j < fieldCount; ++j) {
+            Field* binding = static_cast<Field*>(view.GetFieldByIndex(j));
+            if (*reinterpret_cast<const unsigned short*>(&binding->typeWord) == templateIndex &&
+                (static_cast<unsigned char>(binding->typeWord >> 30) & 1) &&
+                !(static_cast<unsigned char>(binding->typeWord >> 29) & 1) &&
+                !(static_cast<unsigned char>(binding->typeWord >> 31) & 1)) {
+                unsigned int label = view.GetLabel();
+                Template local(label);
+                unsigned int k = 0;
+                do {
+                    Field* field = static_cast<Field*>(view.GetFieldByIndex(k));
+                    local.AddField(field->unk0, reinterpret_cast<const FieldType&>(field->typeWord));
+                    ++k;
+                } while (k < fieldCount);
+                templates[i] = MakeSortedStruct(BuildTemplate(local));
+                ExpandStructTemplates(i);
+                break;
+            }
+        }
+        ++i;
+    } while (i < count);
+    return true;
 }
 
 // FUNCTION: 0x004DE780

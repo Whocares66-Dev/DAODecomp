@@ -326,54 +326,6 @@ public:
     float f70;
 };
 
-// From src/Conversation/0x007CD3C0_EC_Cutscene_Actor_ActionJumpToPlace_OnBind.cpp
-// FUNCTION: 0x007CD3C0
-void EC::Cutscene::Actor::ActionJumpToPlace::OnBind()
-{
-    if (this->start <= 0.0f) {
-        this->Update(0.0f, 0.0f);
-    }
-}
-
-// From src/Conversation/0x007D09C0_EC_Cutscene_Actor_HasHeadtrackingAction.cpp
-// FUNCTION: 0x007D09C0
-bool EC::Cutscene::Actor::HasHeadtrackingAction()
-{
-    if (!headtrackingCacheValid) {
-        hasHeadtrackingAction = false;
-        for (unsigned i = 0; i < actions.size(); ++i) {
-            if (actions[i]->type == 0x1c) hasHeadtrackingAction = true;
-        }
-        if (player->state == 3) headtrackingCacheValid = true;
-    }
-    return hasHeadtrackingAction;
-}
-
-// From src/Conversation/0x007D0A50_EC_Cutscene_Actor_HasRealignContAt.cpp
-// FUNCTION: 0x007D0A50
-bool EC::Cutscene::Actor::HasRealignContAt(float time) {
-    unsigned int i = 0;
-    for (;;) {
-        if (i >= actions.size())
-            return false;
-        if (actions[i]->type == 0x1c) {
-            Action* action = actions[i];
-            if (reinterpret_cast<unsigned char*>(action)[0x31] &&
-                action->start <= time + 0.0001 && action->stop >= time - 0.0001)
-                return true;
-        }
-        ++i;
-    }
-    return false;
-}
-
-// From src/Conversation/0x007D0B20_EC_Cutscene_Actor_StopActions.cpp
-// FUNCTION: 0x007D0B20
-void EC::Cutscene::Actor::StopActions()
-{
-    unsigned int i = 0; while (i < actions.size()) { actions[i]->Stop(); ++i; }
-}
-
 // From src/Conversation/0x007D4500_EC_Cutscene_Actor_ActionFrameBufferEffect_Update.cpp
 // FUNCTION: 0x007D4500
 void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal)
@@ -423,93 +375,6 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal
         g_screenFrameBufferEffects.VectorRemoveValue<void*>(&e);
         addedToScreenList = 0;
     }
-}
-
-// From src/Conversation/0x007D7180_EC_Cutscene_Actor_CollectDependencies.cpp
-// FUNCTION: 0x007D7180
-void EC::Cutscene::Actor::CollectDependencies(void* list)
-{
-    if (cameraTarget != -1) {
-        Actor* a = player->FindActorById(cameraTarget);
-        if (a != 0) {
-            ((std::list<Actor*>*)list)->push_back(a);
-        }
-    }
-    for (unsigned int i = 0; i < actions.size(); ++i) {
-        actions[i]->CollectDependencies(list);
-    }
-}
-
-// From src/Conversation/0x007D8920_EC_Cutscene_Actor_Reset.cpp
-// FUNCTION: 0x007D8920
-void EC::Cutscene::Actor::Reset()
-{
-    unk164 = 0.0f;
-    for (unsigned i = 0; i < clipRecords.size(); ++i) {
-        RemoveAnimation(&clipRecords[i].name, &clipRecords[i].desc);
-    }
-    clipRecords.Clear(false);
-    if (usesPose) {
-        RemoveAnimation(&treeName, &poseClip);
-        RemoveAnimation(&treeName, &transitionClip);
-        RemoveAnimation(&treeName, &previousPoseClip);
-        previousPosePlaying = false;
-        transitionPlaying = false;
-        posePlaying = false;
-    }
-    blendList.Clear(false);
-    extendedList.Clear(false);
-    for (unsigned k = 0; k < actions.size(); ++k) {
-        actions[k]->Reset();
-        actions[k]->firstFrame = true;
-    }
-    LookAt* lk = GetLookAt();
-    void* p = FindConversationParticipant();
-    if (p == 0 && lk != 0) {
-        lk->ResetToNeutralNoRestart();
-        lk->StartPartClips();
-    }
-    ResetModelAnimation();
-}
-
-// From src/Conversation/0x007D8B00_EC_Cutscene_Actor_CollectStepTimes.cpp
-// FUNCTION: 0x007D8B00
-void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, std::vector<float>& outTimes)
-{
-    const ContainsFloat contains = reinterpret_cast<ContainsFloat>(&VectorContains<float>);
-    for (unsigned i = 0; i < actions.size(); ++i) {
-        if (actions[i]->start >= prev && actions[i]->start <= time &&
-            (_ReadWriteBarrier(), !contains(&outTimes, &actions[i]->start)))
-            outTimes.push_back(actions[i]->start);
-
-        if (actions[i]->stop >= prev && (_ReadWriteBarrier(), actions[i]->stop <= time) &&
-            !contains(&outTimes, &actions[i]->stop))
-            outTimes.push_back(actions[i]->stop);
-
-        if (usesPose && transitionLength > 0.0f) {
-            float t = transitionDelay + transitionLength;
-            if (t >= prev && t <= time && !contains(&outTimes, &t))
-                outTimes.push_back(t);
-        }
-
-        if (player->state == 5 && (unsigned char)actions[i]->WantsSubsteps()) {
-            float t = (int)(prev * 30.0 + 0.5) / 30.0f;
-            while (t < prev)
-                t += g_secondsPerAnimationFrame;
-            while (t < time) {
-                if (!contains(&outTimes, &t))
-                    outTimes.push_back(t);
-                t += g_secondsPerAnimationFrame;
-            }
-        }
-    }
-}
-
-// From src/Conversation/0x007D9270_EC_Cutscene_Actor_ActionShake_ActionShake.cpp
-// FUNCTION: 0x007D9270
-EC::Cutscene::Actor::ActionShake::~ActionShake()
-{
-    ((ECBase::ECDynArray<void*>*)&shakeList)->DeleteAll(false);
 }
 
 // From src/Conversation/0x007D9760_EC_Cutscene_Actor_ActionSpeakLine_ActionSpeakLine.cpp
@@ -616,35 +481,4 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
     next:
         ++idx;
     }
-}
-
-// From src/Conversation/0x007DC450_EC_Cutscene_Actor_ActionJumpToCamera_ActionJumpToCamera.cpp
-// FUNCTION: 0x007DC450
-EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(void* reader, void* actor)
-    : EC::Cutscene::Actor::Action((Gff4::StructReader*)reader, (EC::Cutscene::Actor*)actor)
-{
-    f50 = 0.0f;
-    f54 = 0.0f;
-    f58 = 0.0f;
-    f60 = 0.0f;
-    f64 = 0.0f;
-    f68 = 0.0f;
-    f6c = 1.0f;
-    actor = &DAT_00adef14;
-    Gff4::StructReader* r = (Gff4::StructReader*)reader;
-    Tmp buf;
-    void* fld = ((Gff4::TemplateView*)r->GetTemplateView(buf.d))->FindFieldById(1);
-    wchar_t* s = (wchar_t*)r->ReadStringPtr(fld, &actor);
-    ((ECBase::ECString*)&name)->Assign(s);
-    *(unsigned char*)&actor = 0;
-    fld = ((Gff4::TemplateView*)r->GetTemplateView(buf.d))->FindFieldById(0x15c2);
-    unsigned char b = r->ReadByte(fld, (unsigned char*)&actor);
-    f44 = b != 0;
-    *(unsigned char*)&actor = 0;
-    fld = ((Gff4::TemplateView*)r->GetTemplateView(buf.d))->FindFieldById(0x15c3);
-    b = r->ReadByte(fld, (unsigned char*)&actor);
-    f45 = b != 0;
-    f70 = 60.0f;
-    f46 = 0;
-
 }

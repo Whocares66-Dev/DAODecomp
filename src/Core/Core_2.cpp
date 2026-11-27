@@ -74,7 +74,3 @@ template<class T> void Core::VectorClear(bool release)
 }
 
 template void Core::VectorClear<Physics::Contact>(bool);
-
-// From src/Core/0x00574D10_Core_VectorBackOrDefault.cpp
-// FUNCTION: 0x00574D10 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back
-template Multithreading::SynchSafePointer<GraphicsStructures::Morph>& ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back();

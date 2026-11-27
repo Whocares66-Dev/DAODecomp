@@ -219,15 +219,24 @@ void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString* nam
     }
 }
 
+static __forceinline const std::pair<int, int>& ResolutionAt(
+    std::vector<std::pair<int, int> >& values, unsigned int index)
+{
+    if (index < values.size()) {
+        return values[index];
+    }
+    return ECBase::ECDynArray<std::pair<int, int> >::s_default;
+}
+
 // FUNCTION: 0x005DEE10
 void CClientOptions::ApplyVideoSelections()
 {
     register unsigned i;
     if (screenResIndex.Get() >= 0) {
-        int n = resolutions.InlineSize();
+        int n = resolutions.size();
         if (screenResIndex.Get() < n) {
-            resolutionWidth.Set(resolutions.GetOrDefault(screenResIndex.Get())->first);
-            resolutionHeight.Set(resolutions.GetOrDefault(screenResIndex.Get())->second);
+            resolutionWidth.Set(ResolutionAt(resolutions, screenResIndex.Get()).first);
+            resolutionHeight.Set(ResolutionAt(resolutions, screenResIndex.Get()).second);
         }
     }
     if (refreshRateIndex.Get() >= 0) {
@@ -321,6 +330,7 @@ void CClientOptions::CopyTabFrom(CClientOptions* source, unsigned group)
 
 // The nested array's vector releases its elements through an out-of-line _Tidy.
 template<> void std::vector<ECBase::ECDynArray<ECBase::ECString> >::_Tidy();
+template<> __declspec(nothrow) void std::vector<std::pair<int, int> >::_Tidy();
 
 static __forceinline void ClearOptionToken(const ECBase::ECString& name)
 {
@@ -395,6 +405,24 @@ template <> inline CommitHandler::MemberFunctionMessageHandler()
     *reinterpret_cast<CommitMethod*>(&handlerFn) = fn;
 }
 
+inline IniFile::~IniFile()
+{
+    Clear();
+}
+
+// FUNCTION: 0x005E6280
+void CClientOptions::SaveToDragonAgeIni()
+{
+    ApplyVideoSelections();
+    attr58.Set(0x410);
+    IniFile ini;
+    for (int group = 0; group < 6; ++group) {
+        SaveGroupToIni(group, &ini);
+    }
+    // The debug-options save hook is folded into the release-build no-op.
+    reinterpret_cast<Stub&>(debugOptions).NoOp();
+}
+
 // FUNCTION: 0x005E6360
 bool CClientOptions::ApplyIniVersionDefaults()
 {
@@ -430,11 +458,6 @@ bool CClientOptions::ApplyIniVersionDefaults()
         }
     }
     return needApply;
-}
-
-inline IniFile::~IniFile()
-{
-    Clear();
 }
 
 // FUNCTION: 0x005E6600
@@ -523,6 +546,102 @@ bool CClientOptions::HandleMessage_CommitOptionsMessage(const CommitOptionsMessa
     }
     CopyToSaved(false);
     return true;
+}
+
+// The resolutions vector's copy constructor is out of line in the executable.
+template<> std::vector<std::pair<int, int> >::vector(const std::vector<std::pair<int, int> >&);
+
+// FUNCTION: 0x005E7440
+CClientOptions::CClientOptions(const CClientOptions& other)
+    : SmartData::SmartObject(other)
+    , attr58(other.attr58)
+    , attr68(other.attr68)
+    , attr78(other.attr78)
+    , attr88(other.attr88)
+    , attr98(other.attr98)
+    , attrA8(other.attrA8)
+    , attrB8(other.attrB8)
+    , attrC8(other.attrC8)
+    , attrD8(other.attrD8)
+    , attrE8(other.attrE8)
+    , attrF8(other.attrF8)
+    , attr108(other.attr108)
+    , attr118(other.attr118)
+    , attr140(other.attr140)
+    , attr168(other.attr168)
+    , attr190(other.attr190)
+    , attr1A0(other.attr1A0)
+    , attr1C8(other.attr1C8)
+    , attr1D8(other.attr1D8)
+    , attr1E8(other.attr1E8)
+    , attr1F8(other.attr1F8)
+    , attr208(other.attr208)
+    , attr230(other.attr230)
+    , attr240(other.attr240)
+    , attr250(other.attr250)
+    , attr260(other.attr260)
+    , attr270(other.attr270)
+    , autoDownloadOffers(other.autoDownloadOffers)
+    , installPromptInGame(other.installPromptInGame)
+    , autoDownloadOldEntitlements(other.autoDownloadOldEntitlements)
+    , autoScreenshots(other.autoScreenshots)
+    , autoUploadScreenshot(other.autoUploadScreenshot)
+    , autoUploadAchievements(other.autoUploadAchievements)
+    , autoUploadProfile(other.autoUploadProfile)
+    , autoUploadStats(other.autoUploadStats)
+    , autoScreenshotsNotification(other.autoScreenshotsNotification)
+    , screenshotFilterOption(other.screenshotFilterOption)
+    , shownServerClosed(other.shownServerClosed)
+    , invertXAxis(other.invertXAxis)
+    , invertYAxis(other.invertYAxis)
+    , swapMouseButtons(other.swapMouseButtons)
+    , mouseSensitivity(other.mouseSensitivity)
+    , mouseZoomSensitivity(other.mouseZoomSensitivity)
+    , soundDisabled(other.soundDisabled)
+    , soundFXVolume(other.soundFXVolume)
+    , sFXDisabled(other.sFXDisabled)
+    , musicVolume(other.musicVolume)
+    , musicDisabled(other.musicDisabled)
+    , musicSystemDisabled(other.musicSystemDisabled)
+    , dialogVolume(other.dialogVolume)
+    , dialogDisabled(other.dialogDisabled)
+    , useStereoSound(other.useStereoSound)
+    , fullScreen(other.fullScreen)
+    , resolutionWidth(other.resolutionWidth)
+    , resolutionHeight(other.resolutionHeight)
+    , refreshRate(other.refreshRate)
+    , useVSync(other.useVSync)
+    , useTrilinearFiltering(other.useTrilinearFiltering)
+    , useTripleBuffering(other.useTripleBuffering)
+    , useDesktopGamma(other.useDesktopGamma)
+    , gamma(other.gamma)
+    , texturePack(other.texturePack)
+    , enableShadows(other.enableShadows)
+    , enableFrameBufferEffects(other.enableFrameBufferEffects)
+    , antialiasingLevel(other.antialiasingLevel)
+    , anisotropicFilteringLevel(other.anisotropicFilteringLevel)
+    , graphicsDetailLevel(other.graphicsDetailLevel)
+    , forceLowSettings(other.forceLowSettings)
+    , disableMRT(other.disableMRT)
+    , disableAspectRatioCorrection(other.disableAspectRatioCorrection)
+    , disableIntroMovies(other.disableIntroMovies)
+    , firstRun(other.firstRun)
+    , str550(other.str550)
+    , tabs(other.tabs)
+    , debugOptions(other.debugOptions)
+    , v874(other.v874)
+    , startupMovies(other.startupMovies)
+    , resolutions(other.resolutions)
+    , screenResList(other.screenResList)
+    , screenResIndex(other.screenResIndex)
+    , refreshRates(other.refreshRates)
+    , refreshRateIndex(other.refreshRateIndex)
+    , antialiasList(other.antialiasList)
+    , antialiasIndex(other.antialiasIndex)
+    , anisotropicLevels(other.anisotropicLevels)
+    , anisotropicIndex(other.anisotropicIndex)
+{
+    unk93C = other.unk93C;
 }
 
 // FUNCTION: 0x005E7BF0

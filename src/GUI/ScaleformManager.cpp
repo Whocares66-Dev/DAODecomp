@@ -40,6 +40,7 @@ namespace GUI { class __single_inheritance ScaleformManager; }
 #include "GUICursorLeftButtonUpMessage.h"
 #include "GUICursorRightButtonDblClickMessage.h"
 #include "GUICursorRightButtonUpMessage.h"
+#include "GUICursorRightButtonDownMessage.h"
 #include "GUICursorMiddleButtonDownMessage.h"
 #include "GUICursorMiddleButtonDblClickMessage.h"
 #include "GUICursorMiddleButtonUpMessage.h"
@@ -182,6 +183,19 @@ template <> inline MiddleButtonDblClickHandler::MemberFunctionMessageHandler()
         bool(__thiscall* address)(void*, void*);
     } fn;
     fn.method = &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDblClickMessage;
+    scaleformHandlerFn = fn.address;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
+    GUICursorRightButtonDownMessage,
+    &GUI::ScaleformManager::HandleMessage> RightButtonDownHandler;
+
+template<> inline RightButtonDownHandler::MemberFunctionMessageHandler() {
+    union {
+        bool (GUI::ScaleformManager::*method)(const GUICursorRightButtonDownMessage&);
+        bool (__thiscall *address)(void*, void*);
+    } fn;
+    fn.method = &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDownMessage;
     scaleformHandlerFn = fn.address;
 }
 
@@ -378,6 +392,32 @@ void GUI::ScaleformManager::StopMovie(const ECBase::ECString& name)
         MouseToViewport(pos);
         movie->SyncButtons(false, false, false, pos);
         movie->FinishSceneFromGame();
+    }
+}
+
+// From src/GUI/0x00511990_GUI_ScaleformManager_HideMovie.cpp
+// FUNCTION: 0x00511990
+void GUI::ScaleformManager::HideMovie(const ECBase::ECString& name) {
+    GuiMovie* movie = FindMovie(name);
+    if (movie != 0) {
+        int pos[2];
+        pos[0] = 0;
+        pos[1] = 0;
+        movie->SendMouseMove(pos, 0);
+        movie->Step(0.0f, 0.0f, false);
+        movie->SetActive(false);
+    }
+}
+
+// From src/GUI/0x005119F0_GUI_ScaleformManager_PlayOutro.cpp
+// FUNCTION: 0x005119F0
+void GUI::ScaleformManager::PlayOutro(const ECBase::ECString& name) {
+    GuiMovie* movie = FindMovie(name);
+    if (movie != 0) {
+        GFxValue result;
+        GFxValue arg(L"Outro");
+        movie->Invoke("_root.PlayScene", &result, &arg, 1);
+        movie->outroStarted = true;
     }
 }
 
@@ -815,6 +855,26 @@ void GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonUpMessage()
     MessageRegistry* reg = (MessageRegistry*)this;
     reg->Register((unsigned int*)StaticClassInfo(),
         reinterpret_cast<unsigned int*>(&GUICursorLeftButtonUpMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00512FD0_GUI_ScaleformManager_RegisterHandler_GUICursorRightButtonDownMessage.cpp
+// FUNCTION: 0x00512FD0
+void GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDownMessage() {
+    RightButtonDownHandler* h = (RightButtonDownHandler*)::operator new(8);
+    if (h) {
+        h = new (h) RightButtonDownHandler();
+    } else {
+        h = 0;
+    }
+    if ((GUICursorRightButtonDownMessage::GetType::s_guard & 1) == 0) {
+        GUICursorRightButtonDownMessage::GetType::s_guard |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorRightButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&GUICursorRightButtonDownMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/GUI/0x00513060_GUI_ScaleformManager_RegisterHandler_GUICursorRightButtonDblClickMessage.cpp
@@ -1342,6 +1402,25 @@ Messages::ClassInfo* GUI::ScaleformManager::GetClassInfo()
     }
     return &DAT_00BF64EC;
 }
+
+#pragma warning(push)
+#pragma warning(disable: 4716)
+// From src/GUI/0x00517C20_GUI_ScaleformManager_RegisterClass.cpp
+// FUNCTION: 0x00517C20
+int GUI::ScaleformManager::RegisterClass() {
+    int r = 1;
+    if ((DAT_00C3139C & r) == 0) {
+        DAT_00C3139C = DAT_00C3139C | r;
+        DAT_00BF64F0 = (int)&DAT_00BF0440;
+    }
+    if (DAT_00BF64EC.id == -1) {
+        GUI::ScaleformManager::RegisterMessageHandlers();
+    } else {
+        return r;
+    }
+}
+
+#pragma warning(pop)
 
 // From src/GUI/0x00518060_GUI_ScaleformManager_PreloadSharedAtlases.cpp
 // FUNCTION: 0x00518060

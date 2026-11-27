@@ -18,6 +18,7 @@
 #include "Math/Matrix4x4f.h"
 #include "TexManager/TextureManager.h"
 #include <wchar.h>
+#include "MaterialObjectRef.h"
 
 namespace {
 typedef Graphics::MaterialObjectInstance MaterialInstance;
@@ -78,6 +79,11 @@ template<> void std::vector<Math::VectorUA4f>::resize(unsigned int n);
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 
+template<class T>
+Graphics::MaterialObjectInstance::IParameterValueProvider<T>::~IParameterValueProvider()
+{
+}
+
 // FUNCTION: 0x0046F6D0
 void* Graphics::MaterialObjectInstance::ResolveShader()
 {
@@ -97,7 +103,9 @@ unsigned long long Graphics::MaterialObjectInstance::GetCategories()
     return 0;
 }
 
-// From src/Rendering/0x004F2810_Graphics_MaterialObjectInstance_SetSemanticOverride.cpp
+// FUNCTION: 0x004F25C0 Graphics::MaterialObjectInstance::IParameterValueProvider<Math::VectorUA4f>::~IParameterValueProvider
+template Graphics::MaterialObjectInstance::IParameterValueProvider<Math::VectorUA4f>::~IParameterValueProvider();
+
 // FUNCTION: 0x004F2810
 void Graphics::MaterialObjectInstance::SetSemanticOverride(void* mat, int clear)
 {
@@ -187,7 +195,19 @@ void* Graphics::MaterialObjectInstance::CreateMatrixProvider(void* value, bool b
     return new ParameterValueProvider<Math::Matrix4x4f, ParameterAccessByValue<Math::Matrix4x4f> >(value);
 }
 
-// From src/Rendering/0x004F2C50_Graphics_MaterialObjectInstance_VisitResources.cpp
+// FUNCTION: 0x004F2B40
+bool Graphics::MaterialObjectInstance::HasSemanticAffinity(int affinity) {
+    typedef ECBase::ECDynArray<MaterialSemantic*>* (MaterialObjectRef::*GetSemantics)();
+    // The verified header says void, but the caller consumes the returned vector.
+    GetSemantics get = reinterpret_cast<GetSemantics>(&MaterialObjectRef::CallShaderSlot4);
+    ECBase::ECDynArray<MaterialSemantic*>* semantics = (reinterpret_cast<MaterialObjectRef*>(this)->*get)();
+    for (unsigned i = 0; i < semantics->size(); ++i) {
+        if (reinterpret_cast<Stub*>((*semantics)[i])->GetDword_0x3C() == affinity)
+            return true;
+    }
+    return false;
+}
+
 // FUNCTION: 0x004F2C50
 void Graphics::MaterialObjectInstance::VisitResources(void* sink)
 {

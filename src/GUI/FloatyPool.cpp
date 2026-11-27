@@ -83,11 +83,10 @@ template void FloatyPool<MessageFloaty>::Release(void*);
 template void FloatyPool<IconFloaty>::Release(void*);
 // FUNCTION: 0x0063C8A0 GUI::FloatyPool<ActionBarFloaty>::Release
 template void FloatyPool<ActionBarFloaty>::Release(void*);
+// FUNCTION: 0x0063C9C0 GUI::FloatyPool<OffscreenIndicatorFloaty>::Release
+template void FloatyPool<OffscreenIndicatorFloaty>::Release(void*);
 // FUNCTION: 0x0063CAE0 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::Release
 template void FloatyPool<DebugWorldSpaceTextFloaty>::Release(void*);
-
-// Defined in the existing OffscreenIndicatorFloaty pool unit.
-template<> void FloatyPool<OffscreenIndicatorFloaty>::Release(void*);
 
 template<class T>
 void FloatyPool<T>::ReleaseAll()
@@ -289,6 +288,8 @@ template FloatyPool<ActionBarFloaty>::FloatyPool(unsigned int);
 template ActionBarFloaty* FloatyPool<ActionBarFloaty>::AcquireAndConstruct();
 // FUNCTION: 0x0063E220 GUI::FloatyPool<OffscreenIndicatorFloaty>::FloatyPool
 template FloatyPool<OffscreenIndicatorFloaty>::FloatyPool(unsigned int);
+// FUNCTION: 0x0063E2B0 GUI::FloatyPool<OffscreenIndicatorFloaty>::AcquireAndConstruct
+template OffscreenIndicatorFloaty* FloatyPool<OffscreenIndicatorFloaty>::AcquireAndConstruct();
 // FUNCTION: 0x0063E310 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::FloatyPool
 template FloatyPool<DebugWorldSpaceTextFloaty>::FloatyPool(unsigned int);
 // FUNCTION: 0x0063E3A0 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::AcquireAndConstruct

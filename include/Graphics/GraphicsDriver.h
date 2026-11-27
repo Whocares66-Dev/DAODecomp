@@ -30,7 +30,7 @@ class TextureVolume;
 // is not known to the exe. Slot offsets are beside each.
 class GraphicsDriver {
 public:
-    virtual ~GraphicsDriver() {}                                          // 0x00
+    virtual ~GraphicsDriver();                                             // 0x00, 0x00868140
     virtual bool ToggleFullscreen();                                      // 0x04 (base: ReturnFalse)
     virtual bool SetDisplayMode(int* width, int* height, bool windowed);  // 0x08 (base: ReturnFalse_12)
     virtual SwapChain* CreateSwapChain(HWND__* hwnd, int p2, int p3, bool p4, int p5, bool p6) = 0;  // 0x0C
@@ -102,7 +102,7 @@ public:
     virtual void vfunction69(void* object, int a);                        // 0x114 (0x0053A830)
     virtual void vfunction70(void* object, int a);                        // 0x118 (0x0053A870)
     virtual void SetTexture(void* texture, int stage);                    // 0x11C (0x0053A850)
-    virtual void vfunction72(void* texture, int sampler);                 // 0x120 (0x0053A870, folded with slot 70)
+    virtual void vfunction72(void* texture, int sampler);                 // 0x120 (folded with slot 70)
     virtual void SetShaderConstants(int startRegister, void* data, int count, bool vertex, bool isFloat) = 0;  // 0x124
     virtual void SetShaderParameterBool(void* param, int index, bool value);       // 0x128 (0x0053A910)
     virtual void SetShaderParameterMatrix(void* param, int index, void* data);     // 0x12C (0x0053A8F0)
@@ -131,5 +131,11 @@ public:
 
     void ApplyBrightnessContrastGamma(float brightness, float contrast, float gamma);  // 0x0053AB10 (ret 0xC)
 };
+
+// Derived drivers inline the empty base destructor. GraphicsDriver.cpp emits its standalone body.
+#ifndef GRAPHICS_DRIVER_OUT_OF_LINE_DESTRUCTOR
+inline GraphicsDriver::~GraphicsDriver() {}
+#endif
+
 GraphicsDriver* GetSubmitDriver();  // the driver the submit side draws through
 }

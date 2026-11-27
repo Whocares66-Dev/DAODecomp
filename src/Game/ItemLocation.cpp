@@ -11,31 +11,19 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "Math/Vector3.h"
 
 extern unsigned int g_inventoryFlags;
 extern CClientExoApp* g_clientExoApp;
 
-namespace std
-{
-template <> unsigned int vector<unsigned int>::size() const;
-template <> bool vector<void*>::empty() const;  // the exe calls it out of line (0x0086BEE0)
-template <> void vector<CCItem*>::push_back(CCItem* const& value);
-template <> void vector<void*>::push_back(void* const& value);
-}
-
-// The item iterator a location creates (slot 23): slot 1 advances, slot 3 tests, slot 4 is the current item.
-// The callers here test slot 3's result as a bool (test al, al), not as ItemIteratorImpl's int.
-class ItemCursor : public ItemIterator {
-public:
-    virtual void Next();
-    virtual void Previous();
-    virtual bool IsValid();
-    virtual CCItem* Current();
-};
+template<> unsigned int std::vector<CCItem*>::size() const;
+template<> bool std::vector<CCItem*>::empty() const;
+template<> void std::vector<CCItem*>::push_back(CCItem* const& value);
+template<> void std::vector<void*>::push_back(void* const& value);
 
 static __forceinline bool IterValid(const ItemIteratorHandle& it)
 {
-    return it.handle != 0 && static_cast<ItemCursor*>(it.handle)->IsValid();
+    return it.handle && static_cast<unsigned char>(static_cast<ItemIteratorImpl*>(it)->IsValid());
 }
 
 static __forceinline CCItem* IterCurrent(const ItemIteratorHandle& it)
@@ -52,9 +40,8 @@ static __forceinline void IterNext(const ItemIteratorHandle& it)
 // Sets bits of g_inventoryFlags for the scope.
 struct InventoryFlagGuard {
     unsigned int saved;
-    InventoryFlagGuard(unsigned int bits)
+    InventoryFlagGuard(unsigned int bits) : saved(g_inventoryFlags)
     {
-        saved = g_inventoryFlags;
         g_inventoryFlags = g_inventoryFlags | bits;
     }
     ~InventoryFlagGuard() { g_inventoryFlags = saved; }
@@ -62,10 +49,7 @@ struct InventoryFlagGuard {
 
 static __forceinline void AddListField(Gff4::Template* schema, Gff4::RootedFile* file, Gff4::Template* t, unsigned int id)
 {
-    typedef void (Gff4::Template::*AddFieldFn)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*AddWordFn)(unsigned int, Gff4::TypeWord);
-    AddFieldFn add = &Gff4::Template::AddField;
-    (schema->*reinterpret_cast<AddWordFn>(add))(id, file->AddTemplate(t) | 0xc0000000);
+    schema->AddField(id, Gff4::FieldType(file->AddTemplate(t) | 0xc0000000));
 }
 
 // FUNCTION: 0x00761170
@@ -201,6 +185,35 @@ ItemLocationKey ItemLocation::PositionToLocation(void* positionIn)
     return s_invalidLocation;
 }
 
+// FUNCTION: 0x007615A0
+void* ItemLocation::LocationToPosition(void* outVector, void* locationIn)
+{
+    const Vector3& zero = Vector3::Zero();
+    Vector3* __restrict out = static_cast<Vector3*>(outVector);
+    out->x = zero.x;
+    out->y = zero.y;
+    out->z = zero.z;
+    return outVector;
+}
+
+// FUNCTION: 0x007615F0
+int ItemLocation::CountByTag(const ECBase::ECString& tag)
+{
+    int count = 0;
+    ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(this));
+    while (IterValid(it)) {
+        CCItem* item = IterCurrent(it);
+        if (item && item->tagText == tag) {
+            if (item->IsStackable())
+                count += item->stackSize.Get();
+            else
+                count++;
+        }
+        IterNext(it);
+    }
+    return count;
+}
+
 // FUNCTION: 0x00761720
 void ItemLocation::DestroyAllItems()
 {
@@ -334,11 +347,13 @@ void ItemLocation::SaveItemList(void* structBuilder, unsigned int listId)
                     static_cast<ItemIteratorImpl*>(it)->Next();
                 }
             }
-            list.ResizeList(items.size());
-            for (unsigned int i = 0; i < items.size(); ++i) {
+            list.ResizeList(items.InlineSize());
+            for (unsigned int i = 0; i < items.InlineSize(); ++i) {
                 Gff4::BlockRef elem;
                 list.GetStructListElement(&elem, i);
-                CCItem* item = *items.GetOrDefault(i);
+                CCItem* const* savedItem = items.RawFirst() != 0 && i < items.InlineSize()
+                    ? items.RawFirst() + i : &items.s_default;
+                CCItem* item = *savedItem;
                 item->SaveToStruct(&elem);
                 ItemLocationKey key = FindItemLocationOrInvalid(item);
                 LocationToPosition(&pos, &key);
@@ -470,12 +485,12 @@ ItemMove ItemLocation::MoveItemList(ECBase::ECDynArray<CCItem*>& list, ItemLocat
 {
     ItemMove result;
     result.success = 1;
-    for (unsigned int i = 0; i < reinterpret_cast<std::vector<unsigned int>&>(list).size(); ++i) {
+    for (unsigned int i = 0; i < list.size(); ++i) {
         ItemMove local = ItemLocation::MoveItemFindingPlace(list[i], dest);
         if (!local.success) {
             result.success = 0;
         }
-        if (!reinterpret_cast<std::vector<void*>&>(local.displaced).empty()) {
+        if (!local.displaced.empty()) {
             result.displaced.append(&local.displaced);
         }
     }

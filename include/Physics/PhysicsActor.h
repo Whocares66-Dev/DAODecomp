@@ -73,15 +73,15 @@ public:
     void SetGlobalOrientation(Quaternion* q);                                  // 0x0081E7F0
     void ReleaseNxActorAt(unsigned int index);                                 // 0x0081EAA0
     void ReleaseNxActor(NxActor* actor);                                       // 0x0081ED60
-    bool MakeBoxShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* prototype);        // 0x0081F320
-    bool MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* prototype);    // 0x0081F540
-    bool MakeSphereShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* prototype);     // 0x0081F730
-    void MakeTriangleMeshShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* prototype);  // 0x0081F910
-    void MakeConvexShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* prototype);     // 0x0081FB50
+    bool MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* prototype);        // 0x0081F320
+    bool MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* prototype);    // 0x0081F540
+    bool MakeSphereShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* prototype);     // 0x0081F730
+    void MakeTriangleMeshShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* prototype);  // 0x0081F910
+    void MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* prototype);     // 0x0081FB50
     void AddShapesOf(NxActor* actor);                                          // 0x0081FD90
     // 0x00820300: the Make*ShapeDesc for the prototype's kind, then its material index, collision mask and group set
     // on the last description
-    bool CreateShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* prototype);         // 0x00820300
+    bool CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* prototype);         // 0x00820300
     PhysicsActor* DeletingDestructor(unsigned char flags);                     // 0x008202E0, the scalar deleting destructor
 
     // the constructor's first argument; RemoveFromScene 0x0081CD90 hands it this (its slot 6, RemoveActor), then clears it

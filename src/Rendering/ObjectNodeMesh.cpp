@@ -19,6 +19,7 @@
 #include "Graphics.h"
 #include "ECBase/ECString.h"
 #include "Math/Sphere.h"
+#include "Renderer/RenderContext.h"
 #include "Math/AABB.h"
 #include "Math/Matrix4x4f.h"
 #include <new>
@@ -30,23 +31,8 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 
 extern ECBase::ECString g_emptyString;
 
-struct TextureOwner {
-    int pad0[0x130 / 4];
-    ECBase::ECString text130;
-};
-
-struct TextureSource {
-    int pad0[0x160 / 4];
-    ECBase::ECString text160;
-};
-
-namespace GraphicsStructures {
-}
-
-class Transformable {
-public:
-    void TransformPositionInPlace(float* matrix);
-};
+// This executable symbol takes its sphere receiver in ECX.
+void TransformPositionInPlace();
 
 inline Math::CollisionObject::~CollisionObject() {}
 __forceinline Math::Sphere::~Sphere() {}
@@ -58,39 +44,8 @@ __forceinline Math::Sphere::Sphere(const void* point, const void* r) : center() 
     radius = *(const float*)r;
 }
 
-struct LocalBounds {
-    int words[sizeof(Math::AABB) / sizeof(int)];
-    __forceinline LocalBounds() { ((Math::AABB*)words)->Math::AABB::AABB(); }
-    __forceinline ~LocalBounds() { ((Math::AABB*)words)->Math::AABB::~AABB(); }
-};
-
-struct __declspec(align(16)) LocalSphere {
-    int words[sizeof(Math::Sphere) / sizeof(int)];
-    __forceinline LocalSphere() { ((Math::Sphere*)words)->Math::Sphere::Sphere(); }
-    __forceinline ~LocalSphere() { ((Math::Sphere*)words)->Math::Sphere::~Sphere(); }
-};
-
-struct __declspec(align(16)) BoundsStorage {
-    int storage[sizeof(Math::AABB) / sizeof(int)];
-    __forceinline BoundsStorage() { ((Math::AABB*)storage)->Math::AABB::AABB(); }
-    __forceinline ~BoundsStorage() { ((Math::AABB*)storage)->Math::AABB::~AABB(); }
-};
-
 static __forceinline float GetRadius(const Math::Sphere& sphere) { return sphere.radius; }
 static __forceinline const float* RadiusAddress(const float& radius) { return &radius; }
-
-struct MaterialSemanticName {
-    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
-    __forceinline MaterialSemanticName(const wchar_t* text) {
-        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text);
-    }
-    __forceinline ~MaterialSemanticName() {
-        ((ECBase::ECString*)storage)->ECBase::ECString::~ECString();
-    }
-    __forceinline operator const ECBase::ECString&() const {
-        return *(const ECBase::ECString*)storage;
-    }
-};
 
 // FUNCTION: 0x00559D60
 void GraphicsStructures::ObjectNodeMesh::OverrideTextures(void* name)
@@ -103,6 +58,26 @@ void GraphicsStructures::ObjectNodeMesh::OverrideTextures(void* name)
 void GraphicsStructures::ObjectNodeMesh::SetLightmapOffsetAndScale(const Math::VectorUA4f* offsetScale)
 {
     materialInstance->SetLightmapOffsetAndScale(const_cast<Math::VectorUA4f*>(offsetScale));
+}
+
+// FUNCTION: 0x00559D80
+void GraphicsStructures::ObjectNodeMesh::Render(void* context)
+{
+    if (static_cast<unsigned int>(unk158) > 0 && owner != 0) {
+        static_cast<Renderer::RenderContext*>(context)->drawnObject = this;
+        UpdateBonePalette();
+        materialInstance->Render(GetDrawBatch(), context, reinterpret_cast<void*>(unk158));
+    }
+}
+
+// FUNCTION: 0x00559DD0
+void GraphicsStructures::ObjectNodeMesh::RenderPasses(void* context, void* pass, void* index)
+{
+    if (static_cast<unsigned int>(unk158) > 0) {
+        static_cast<Renderer::RenderContext*>(context)->drawnObject = this;
+        materialInstance->RenderPasses(GetDrawBatch(), context, reinterpret_cast<void*>(unk158),
+                                       static_cast<Graphics::MaterialPass*>(pass), reinterpret_cast<unsigned int>(index));
+    }
 }
 
 // From src/Rendering/0x00559E10_GraphicsStructures_ObjectNodeMesh_SetColor.cpp
@@ -174,11 +149,7 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::EC
         if ((materialInstance->GetCategories() & s_propCategory) != 0) {
             owner->SetFlagBits(0x10000);
         }
-        void* found;
-        {
-            MaterialSemanticName name(L"PSSM");
-            found = static_cast<Graphics::MaterialObjectInstance*>(GetMaterialInstance())->FindSemantic(name);
-        }
+        void* found = static_cast<Graphics::MaterialObjectInstance*>(GetMaterialInstance())->FindSemantic(L"PSSM");
         if (found != 0) {
             Graphics::IRenderableNode* r = static_cast<Graphics::IRenderableNode*>(this);
             unsigned int old = r->flags;
@@ -244,9 +215,8 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(void* a, void* b, 
 {
     ObjectNode::UpdateWorldTransform(a, b, c);
     if (baked) return;
-    LocalSphere sphereStorage;
-    Math::Sphere& sphere = *(Math::Sphere*)sphereStorage.words;
-    LocalBounds box;
+    Math::Sphere sphere;
+    Math::AABB box;
     __declspec(align(16)) Math::Matrix4x4f::Row result = {0, 0, 0, 1};
     GetBounds(&sphere, &box);
     float* matrix = static_cast<Graphics::IRenderableNode*>(this)->GetWorldMatrix();
@@ -286,11 +256,12 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere(Math::S
     if (boundSphere) {
         *sphere = *boundSphere;
     } else {
-        BoundsStorage aabb;
+        Math::AABB aabb;
         GetBounds(sphere, &aabb);
         Graphics::IRenderableNode* render = reinterpret_cast<Graphics::IRenderableNode*>((char*)this + 0x180);
         float* matrix = render->GetWorldMatrix();
-        reinterpret_cast<Transformable*>(sphere)->TransformPositionInPlace(matrix);
+        typedef void (__thiscall* PositionTransform)(Math::Sphere*, float*);
+        reinterpret_cast<PositionTransform>(&TransformPositionInPlace)(sphere, matrix);
     }
     return 1;
 }
@@ -398,17 +369,17 @@ void GraphicsStructures::ObjectNodeMesh::SetFlagBit4(unsigned char on)
 void GraphicsStructures::ObjectNodeMesh::ApplyTextureVariant()
 {
     if (materialInstance != 0) {
-        TextureSource* src = (TextureSource *)(owner);
-        unsigned int n = src->text160.size();
-        TextureOwner* owner = (TextureOwner *)(blueprint);
+        Object* object = owner;
+        unsigned int n = object->textureVariant.size();
+        ObjectNodeMeshBlueprint* meshBlueprint = static_cast<ObjectNodeMeshBlueprint*>(blueprint);
         if (n == 0) {
             materialInstance->ApplyDeclaredTextures(g_emptyString);
             return;
         }
         if (n > 0) {
-            if (owner->text130.size() > 0) {
-                const ECBase::ECString& right = owner->text130;
-                const ECBase::ECString& left = src->text160;
+            if (meshBlueprint->name130.size() > 0) {
+                const ECBase::ECString& right = meshBlueprint->name130;
+                const ECBase::ECString& left = object->textureVariant;
                 materialInstance->ApplyDeclaredTextures(left + right);
             }
         }

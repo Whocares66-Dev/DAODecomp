@@ -10,6 +10,9 @@ public:
     TintBlock();                                   // 0x00748280
     TintBlock(const TintBlock& src);               // 0x0069EC70
     void* operator=(const void* source);           // 0x0069F6A0
+    static void __stdcall CopyColors(TintBlock* dest, TintBlock* source);       // 0x007481A0
+    static void __stdcall CopySkinColor(TintBlock* dest, TintBlock* source);    // 0x007488F0
+    static void __stdcall CopyOtherColors(TintBlock* dest, TintBlock* source);  // 0x00748930
 
     ECBase::ECString name;                            // +0x0
     // Ten Math::VectorUA4f, kept as raw storage: the constructor builds them with explicit constructor calls, and a

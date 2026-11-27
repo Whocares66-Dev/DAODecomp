@@ -27,6 +27,7 @@ void __cdecl SocketLookupFree(SocketLookupRec* lookup); // 0x00449BE0
 int __cdecl SocketLookupThread(SocketLookupRec* lookup); // 0x00449C20
 SocketLookupRec* __cdecl SocketLookup(const char* name, int timeout); // 0x00449CA0; also reached through the thunk 0x00447F50 (jmp 0x00449CA0)
 int __cdecl SocketGetLocalAddress(sockaddr* out, int outLength, sockaddr* dest, int destLength); // 0x00449DD0
+int __cdecl SocketDestroy(int flags); // 0x00449FB0
 int __cdecl SocketParseDottedQuad(unsigned char* record, const char* text); // 0x0044A110
 char* __cdecl SocketFormatDottedQuad(const unsigned char* addr, char* buffer, int length); // 0x0044A180
 unsigned short __cdecl SocketHtons(unsigned short value); // 0x0044A3E0
@@ -44,6 +45,5 @@ char* __cdecl SocketInAddrGetText(unsigned int address); // 0x0044A460
 //   0x00448570 SocketCloseInternal (esi)
 //   0x00448710 SocketRecvDone (esi)
 //   0x00448770 SocketRecvPost (eax)
-//   0x00449FB0 SocketDestroy (eax)
 
 }

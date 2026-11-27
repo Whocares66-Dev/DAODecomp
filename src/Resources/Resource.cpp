@@ -1,9 +1,10 @@
-// Resource's own source file: 0x004BE890..0x004BF060, its functions in address order.
-#include <windows.h>
-#include <string.h>
 #include "Resource.h"
+#include "ECMemory/ECMemory.h"
 #include "ECResMan/ReadRequest.h"
+#include "ECResMan/ResMan.h"
 #include "ECResMan/ResourceSource.h"
+#include "ECResMan/RIMSource.h"
+#include <string.h>
 #undef Yield
 
 namespace Multithreading {
@@ -11,23 +12,8 @@ void Yield();
 unsigned int GetCurrentThreadId();
 }
 
-namespace ECMemory {
-void __cdecl Free(void* p);
-}
-
 namespace ECResMan {
-class ResMan {
-public:
-    Resource* FindResource(void* name, void* type, int a, int wait);  // 0x004C5C80
-    bool Lock(char tryOnly);
-    bool Unlock();
-};
-ResMan* __cdecl Manager();
-ECBase::ECString GetFileExtension(ECBase::ECString* path);  // 0x004E6EE0
-class RIMSource : public ResourceSource {
-public:
-    void Pump();  // 0x004CC7A0
-};
+ECBase::ECString GetFileExtension(ECBase::ECString* path);
 }
 
 extern int g_streamingThreadId;
@@ -197,7 +183,7 @@ void Resource::StartLoad(int a, int b, bool wait) {
                 state = 3;
             }
         } else {
-            Resource* other = ECResMan::Manager()->FindResource(this, &src->name, a, 0);
+            Resource* other = ECResMan::Manager()->ReturnZero_16(this, &src->name, a, 0);
             if (other != this && other != 0) {
                 int r = other->UpdateLoadState();
                 while (r == 1) {

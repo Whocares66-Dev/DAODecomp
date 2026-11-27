@@ -36,6 +36,7 @@ public:
     TexturePtr CreateTexture(const ECBase::ECString& name, int width, int height,
                              int mipLevels, int usage, int format);                 // 0x00846460
     void AssignDefaultTexture(TexturePtr& texture);                                 // 0x008465E0
+    static TexturePtr GetResourceTexture(Resources* resource);  // 0x00845BE0
     Multithreading::SynchSafePointer<Graphics::Texture> LoadTextureResource(
         const ECBase::ECString& name, Resources* resource,
         Multithreading::SynchSafePointer<Graphics::Texture>* existing, int flag);   // 0x00846B90
@@ -54,6 +55,10 @@ public:
     Multithreading::SynchSafePointer<int> MakeTextureHandle(const void* ddsData, int size, void* existingHandle, int flag);      // 0x008456D0
     Multithreading::SynchSafePointer<Graphics::Texture> MakeTextureHandle(const void* ddsData, unsigned int size, void* existingHandle, int flag); // 0x008456D0
     void* MakeTextureHandle(void* outHandle, const void* ddsData, int size, void* existingHandle, int flag);                     // 0x008456D0
+    void SetFlag_0xA9(unsigned char flag, const wchar_t* name);  // 0x00844F40
+    void FlushPendingLoads();  // 0x00844F60
+    void SetMipSkip(int mipSkip);  // 0x00844F70
+    void SetNextTextureSize(int width, int height);  // 0x00844FB0
     int GetImageFormat(const ECBase::ECString* path);                                                                            // 0x008450A0
     TexturePtr LoadTGA(const void* data, TexturePtr* existing, int flags);                          // 0x00845820
     TexturePtr LoadWithD3DX(const void* data, unsigned int size, TexturePtr* existing, int flags);  // 0x00845910

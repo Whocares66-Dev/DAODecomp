@@ -7,6 +7,8 @@ public:
     template<class T> bool VectorContains(T*);
     template<class T> void VectorReserveIfLarger(unsigned);
     template<class T> void VectorRemoveValue(T);
+    template<class T>
+    void VectorRemoveValueUnordered(const T& value);  // 0x0046DCB0
     template<class T> void VectorRemoveValue(T*);
     template<class T> void ListRemoveValue(T*);
     template<class T> int VectorIndexOf(T*);

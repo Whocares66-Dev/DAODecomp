@@ -7,6 +7,7 @@
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "CGameObject.h"
+#include "CutscenePlayer.h"
 #include "GameModeController.h"
 #include "Math/Float4.h"
 #include "Math/VectorUA4f.h"
@@ -51,6 +52,23 @@ static __forceinline Math::Vector4f& CopyPosition(Math::Vector4f& dest, const Ma
     return dest;
 }
 
+static __forceinline CameraRigBehaviour*& BehaviourAt(ECBase::ECDynArray<CameraRigBehaviour*>& list, unsigned int index)
+{
+    if (index < list.size()) {
+        return list.ElementAt(index);
+    }
+    return list.s_default;
+}
+
+static __forceinline Quaternion& AssignQuaternion(Quaternion& dst, const Quaternion& src)
+{
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+    dst.w = src.w;
+    return dst;
+}
+
 // From src/Camera/0x006C21C0_CameraRig_GetYawDegrees.cpp
 // FUNCTION: 0x006C21C0
 float CameraRig::GetYawDegrees()
@@ -89,6 +107,17 @@ bool CameraRig::UpdateScalarBlend(float dt, CameraRigBehaviour* b)
     }
     fieldOfViewDegrees = b->toValue;
     return true;
+}
+
+// From src/Camera/0x006C2320_CameraRig_GetCutsceneCameraView.cpp
+// FUNCTION: 0x006C2320
+bool CameraRig::GetCutsceneCameraView(void* outPosition, void* outOrientation, float* outFov)
+{
+    if (cutscenePlayer->state == 3) {
+        cutscenePlayer->GetCameraView(outPosition, outOrientation, outFov);
+        return true;
+    }
+    return false;
 }
 
 // From src/Camera/0x006C2350_CameraRig_ClearPullIn.cpp
@@ -377,6 +406,30 @@ void CameraRig::SetYaw(float value)
     yaw = value;
 }
 
+// From src/Camera/0x006C2BC0_CameraRig_SetPitch.cpp
+// FUNCTION: 0x006C2BC0
+void CameraRig::SetPitch(float pitch)
+{
+    CameraRigBehaviour* b = FindBehaviour(2, 0);
+    if (b != 0) {
+        b->pitch = pitch;
+    }
+    measuredPitch = pitch;
+    pitchKept = pitch;
+}
+
+// From src/Camera/0x006C2BF0_CameraRig_SetZoom.cpp
+// FUNCTION: 0x006C2BF0
+void CameraRig::SetZoom(float value)
+{
+    CameraRigBehaviour* behaviour = FindBehaviour(2, 0);
+    if (behaviour != 0) {
+        behaviour->fromValue = value;
+        return;
+    }
+    zoom = value;
+}
+
 // From src/Camera/0x006C3010_CameraRig_UpdateLookAt.cpp
 // FUNCTION: 0x006C3010
 bool CameraRig::UpdateLookAt(float dt, void* record)
@@ -402,6 +455,26 @@ bool CameraRig::UpdateLookAt(float dt, void* record)
     orientation.z = q.z;
     orientation.w = q.w;
     return false;
+}
+
+// From src/Camera/0x006C30D0_CameraRig_SetOrbit.cpp
+// FUNCTION: 0x006C30D0
+bool CameraRig::SetOrbit(const Math::Vector4f* a, float b, float c, float d, const Math::Vector4f* e)
+{
+    bool ok = false;
+    CameraRigBehaviour* beh = FindBehaviour(2, 0);
+    if (beh != 0) {
+        CopyPosition(beh->targetOrOffset, *a);
+        beh->farRadius = c;
+        beh->closeRadius = b;
+        beh->closePitch = d;
+        if (e) {
+            CopyPosition(beh->focus, *e);
+        }
+        ok = true;
+    }
+    orbitFarRadius = c;
+    return ok;
 }
 
 // FUNCTION: 0x006C3130
@@ -635,14 +708,6 @@ void CameraRig::ClearBehaviours()
     measuredRadius = 0.0f;
 }
 
-static __forceinline CameraRigBehaviour*& BehaviourAt(ECBase::ECDynArray<CameraRigBehaviour*>& list, unsigned int index)
-{
-    if (index < list.size()) {
-        return list.ElementAt(index);
-    }
-    return list.s_default;
-}
-
 // FUNCTION: 0x006C4430
 unsigned int CameraRig::AddBehaviour(int kind, int key)
 {
@@ -770,15 +835,6 @@ void CameraRig::SetFOV(float fov, float seconds, int easeKind)
     behaviours[i]->duration = seconds;
     behaviours[i]->fromValue = fieldOfViewDegrees;
     behaviours[i]->toValue = fov;
-}
-
-static __forceinline Quaternion& AssignQuaternion(Quaternion& dst, const Quaternion& src)
-{
-    dst.x = src.x;
-    dst.y = src.y;
-    dst.z = src.z;
-    dst.w = src.w;
-    return dst;
 }
 
 // FUNCTION: 0x006C4EC0

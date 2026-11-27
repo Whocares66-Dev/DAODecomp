@@ -3,17 +3,19 @@
 // From the exe: 0x38 bytes (CClientExoApp::NewSaveGame 0x005D47B9 pushes 0x38 before operator new, then the
 // constructor 0x00642BA0, which zeroes +0x0..+0x14 and builds the folder name string at +0x18). No virtual functions.
 #include "ECBase/ECString.h"
+#include <utility>
 
-class AddInInfo;
+namespace ECBase { template<class T> class ECDynArray; }
 namespace Gff4 { class RootedFile; class Template; class BlockRef; }
 
 class SaveGame {
 public:
+    typedef std::pair<ECBase::ECString, ECBase::ECString> AddInNames;
+
     SaveGame();                                // 0x00642BA0
     ~SaveGame();                               // 0x00642E50
     bool IsFileValid();                        // 0x00642BD0
     static ECBase::ECString __cdecl PlayersFolder();  // 0x00642BE0
-    static void* __cdecl SlotPrefix(void* outString, int kind);  // 0x00642C70
     static ECBase::ECString __cdecl SlotPrefix(int kind);  // 0x00642C70
     static ECBase::ECString __cdecl SlotFolder(const ECBase::ECString& character, int slot, int kind);  // 0x00643DD0
     static ECBase::ECString __cdecl FindSave(const ECBase::ECString& character, int slot, int kind);    // 0x00645E00
@@ -24,19 +26,19 @@ public:
     bool CreateSlotFolder(int slot, int kind); // 0x006460E0
     bool LoadFromSlot(ECBase::ECString* character, int slot, int kind);  // 0x006461B0
     bool Read(ECBase::ECString* path);         // 0x00645650
-    void LoadAddInNames(void* addIns);         // 0x00647280
+    bool LoadAddInNames(ECBase::ECDynArray<AddInNames>* addIns);  // 0x00647280
     void CreateFile();                         // 0x006489A0
     void CreateMetaFile();                     // 0x00648050
-    void WriteMetadata(void* saveName);        // 0x00648110
+    void WriteMetadata(ECBase::ECString* saveName);        // 0x00648110
     void Write(int slot, int kind, ECBase::ECString* saveName, ECBase::ECString* copyToPath);  // 0x00646280
     void ExportStorySoFar(int slot, int kind); // 0x00643F30
     void StampVersion();                       // 0x006434F0
     bool ParseData();                          // 0x006488A0
     bool PrepareTemplates();                   // 0x006486E0
-    unsigned char BuildRootTemplate(void* file);  // 0x00648530
+    unsigned char BuildRootTemplate(Gff4::RootedFile* file);  // 0x00648530
     unsigned int BuildStorySoFarTemplate(Gff4::RootedFile* file);  // 0x00648460
     unsigned int BuildAddInTemplate(Gff4::RootedFile* file);  // 0x00647ED0
-    static unsigned int __stdcall BuildGameStateTemplate(void* file);  // 0x006478B0
+    unsigned int BuildGameStateTemplate(Gff4::RootedFile* file);  // 0x006478B0
     unsigned char BuildMetaTemplate(Gff4::RootedFile* file);  // 0x00647710
     unsigned int BuildStoryEventTemplate(void* file);  // 0x00647A60
     unsigned int BuildStoryLevelUpTemplate(Gff4::RootedFile* file);  // 0x00647B40
@@ -51,7 +53,7 @@ public:
     void GetPartyListStruct(void* outHandle);  // 0x00642F60
     void GetPlayerCharStruct(void* outHandle); // 0x00642FD0
     Gff4::BlockRef GetPlayerCharCharStruct();  // 0x00643420
-    void* GetRootStruct(void* outHandle);      // 0x00643180
+    Gff4::BlockRef GetRootStruct();      // 0x00643180
     void GetStorySoFarStruct(void* outHandle); // 0x006431B0
     Gff4::BlockRef* GetVersionStruct(void* outHandle);  // 0x006430B0
     static void __cdecl AddAppearanceCommonFields(Gff4::Template* tmpl, void* writer);  // 0x00749FA0
@@ -64,7 +66,7 @@ public:
     int unk0;                                  // +0x0: zeroed 0x00642BA8
     int unk4;                                  // +0x4
     unsigned char* fileBuffer;                 // +0x8 (structs.csv)
-    int unkC;                                  // +0xC
+    unsigned int fileSize;                     // +0xC
     Gff4::RootedFile* saveFile;                // +0x10 (structs.csv)
     Gff4::RootedFile* metaFile;                // +0x14 (structs.csv)
     ECBase::ECString characterFolderName;      // +0x18: wstring constructor 0x00642BB9

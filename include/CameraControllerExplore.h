@@ -1,25 +1,25 @@
 #pragma once
-// Drafted by tools/gen_headers.py for CameraControllerExplore: verify and fix; every line is from what matched files prove.
-// sizeof 0x1D0 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0x1D0 (structs.csv / matched files).
 #include "Math/SineFade.h"
 #include "Math/Vector4f.h"
 #include "Camera/VectorEase.h"
-#include <vector>
-#include <string>
+#include "EC/ChunkViewer.h"
 #include "CameraControllerBase.h"
 #include <stddef.h>
-class AlignedVec4Z; class CCObject; class CameraRig; class ObjList; class Vec3Z;
-namespace EC { class ChunkViewer; }
+class CCObject;
+class CameraRig;
+struct ActivePartyMember;
 namespace ECBase { template<class T> class ECDynArray; }
-namespace Math { class Vec4Z; class Vector4f; }
 
 class CameraControllerExplore : public CameraControllerBase {
 public:
+    typedef ECBase::ECDynArray<ActivePartyMember*> PartyMembers;
+
     virtual void OnTargetChanged(void* target, void* p2);  // override slot 0, 0x007709B0
     virtual void OnZoomChanged(float zoom);  // override slot 1, 0x0076FAA0
     virtual bool IsTacticalCamera();  // override slot 2, 0x0076EF50
     virtual bool IsTacticalView();  // override slot 3, 0x0076EF10
-    virtual ~CameraControllerExplore();  // override slot 4, 0x0076FA80
+    virtual ~CameraControllerExplore();  // 0x0076EF00 (slot 4 uses the scalar deleting destructor at 0076FA80)
     virtual void SyncZoomToScene();  // override slot 5, 0x0076FD70
     virtual void vf18();  // override slot 6, 0x0076EA10
     virtual void Update(float dt);  // override slot 7, 0x007714B0
@@ -29,43 +29,51 @@ public:
     virtual Vector3f GetFocus() const;  // override slot 12, 0x0076EC30
     virtual float* GetPivotOffset(float* out);  // override slot 13, 0x0076F640
     virtual int IsCameraAboveRoofCutoff();  // override slot 14, 0x0076F6E0
-    virtual bool vf3C();  // override slot 15, 0x0076EF50 (one body, library IsTacticalCamera, serves slots 2, 15, 17; slot name unproven)
-    virtual bool vf44();  // override slot 17, 0x0076EF50
+    virtual bool vf3C();  // slot 15, folded with IsTacticalCamera (0076EF50)
+    virtual bool vf44();  // slot 17, folded with IsTacticalCamera (0076EF50)
     virtual bool IsPanDragging();  // override slot 18, 0x0076EF60
     virtual void SendCameraTelemetry();  // override slot 19, 0x0076EC50
     void ApplyOrbit();  // 0x0076EFA0
     void BeginFocusEase(CCObject* param1, CCObject* from);  // 0x007707D0
     CameraControllerExplore(CameraRig* sceneCamera);  // 0x0076F890
     void ClearPan();  // 0x0076EC00
-    void EaseFocusBackToTarget(unsigned int target);  // 0x0076F470
-    void EaseTacticalHeight(float dt, ObjList* list);  // 0x00770030
-    void* GetFocusOffset(void* out);  // 0x0076EBB0
+    void EaseFocusBackToTarget(CCObject* target);  // 0x0076F470
+    void EaseTacticalHeight(float dt, PartyMembers* party);  // 0x00770030
+    Math::Vector4f* GetFocusOffset(Math::Vector4f* out);  // 0x0076EBB0
     float GetRoofCutoffHeight();  // 0x0076FD30
     float GetViewBlend(int towardTactical);  // 0x0076EAB0
-    bool IsHostileTargetInCentre(void* leader, void* partyList);  // 0x00770A10
+    bool IsHostileTargetInCentre(CCObject* leader, PartyMembers* party);  // 0x00770A10
     bool IsTacticalViewClear(bool wide);  // 0x0076F380
     bool PanClearsLevel(const Math::Vector4f* pos);  // 0x0076F420
     void ReleaseBlockedTactical();  // 0x0076FBC0
     void SetPitchFromZoom();  // 0x0076F550
     void SetPitchLockForView();  // 0x0076EA90
-    void StepFocusEase(float dt, void* target);  // 0x0076FB60
-    void TacticalStep(float dt, CCObject* p2, std::vector<unsigned>* p3);  // 0x00771060
+    void StepFocusEase(float dt, CCObject* target);  // 0x0076FB60
+    void TacticalStep(float dt, CCObject* target, PartyMembers* party);  // 0x00771060
     void UpdateCollisionMode();  // 0x0076F0B0
     void UpdateFieldOfView();  // 0x0076F120
     void UpdatePitch(float dt);  // 0x0076F1B0
     void UpdateRoofFade(bool immediate);  // 0x0076F5A0
+    void UpdateFocus(float dt);  // 0x00771250
     void UpdateUsageStats(float dt);  // 0x0076F750
     void UpdateViewSwitch(float dt);  // 0x0076FBF0
-    void* CollectActivePartyMembers();  // 0x00770E80
     bool ObjectScreenPosition(CCObject* object, const Math::Vector4f* offset);  // 0x0076EBE0
-    bool PartyInView(CCObject* obj, std::vector<unsigned int>* party, Math::Vector4f* offset);  // 0x00770230
-    void PullToParty(float dt, bool inView, ECBase::ECDynArray<unsigned int>* party);  // 0x0076FDD0
-    void KeepInView(CCObject* leader, std::vector<unsigned int>* partyList);  // 0x00770BB0
+    bool PartyInView(CCObject* obj, PartyMembers* party, Math::Vector4f* offset);  // 0x00770230
+    void PullToParty(float dt, bool inView, PartyMembers* party);  // 0x0076FDD0
+    void KeepInView(CCObject* leader, PartyMembers* party);  // 0x00770BB0
+
+    struct PanInput { int x; int y; char directional; };
+    void PlayerPan(float dt, PanInput* input, CCObject* target, PartyMembers* party);  // 0x007703F0
 
     static float s_closeViewZoom;
     static float s_closeFieldOfView;
     static float s_tacticalFieldOfView;
     static float s_tacticalPitchDegrees;
+    static float s_closeViewPitchDegrees;
+    static float s_roofFadeSeconds;
+    static float s_wheelStepScale;
+    static float g_closeDistance;
+    static float g_farDistance;
 
     struct Point2i { int x; int y; };
     static Point2i s_noPanDragPoint;
@@ -82,9 +90,9 @@ public:
     char pad_009F[0x1];  // +0x9F nothing proves a field here
     float roofCutoffHeight;  // +0xA0
     char pad_00A4[0xC];  // +0xA4 nothing proves a field here
-    char viewer[48];  // +0xB0 EC::ChunkViewer (no real header yet): bytes
+    EC::ChunkViewer viewer;  // +0xB0
     int panDragAnchor[2];  // +0xE0
-    float partyHeight;  // +0xE8
+    volatile float partyHeight;  // +0xE8
     float pullSpeed;  // +0xEC
     Math::Vector4f dragPanOffset;  // +0xF0
     Math::Vector4f panOffset;  // +0x100

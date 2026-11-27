@@ -7,6 +7,7 @@
 #include "Math/Vector3.h"
 #include "LocString.h"
 #include "Resources.h"
+#include "Gff4/ImageView.h"
 
 class CCObject;
 class CCCreature;
@@ -64,7 +65,7 @@ public:
     LocString GetLineText(unsigned int line);  // 0x007EF520
     unsigned int GetStartingListCount();  // 0x007EF4C0
     void* GetVOBank();  // 0x0068CFD0
-    bool HasConvHeader();  // 0x007EF150
+    int HasConvHeader();  // 0x007EF150
     bool HasParticipant(unsigned int objectId);  // 0x007F0930
     bool IsLineAmbient(unsigned int line);  // 0x007EF660
     bool IsLineAvailable(unsigned int line);  // 0x007F0D30
@@ -78,7 +79,7 @@ public:
     void MarkLineSeenInGame(int line);  // 0x007F1700
     void MarkLineUsedThisConversation(int line);  // 0x007F1640
     void MarkParticipantForRemoval(unsigned int objectId);  // 0x007F0770
-    bool Open(unsigned int ownerId, unsigned int otherId, void* dlgName);  // 0x007EF310
+    unsigned char Open(unsigned int ownerId, unsigned int otherId, void* dlgName);  // 0x007EF310
     void OfferReplies(int line);  // 0x007F1A40
     bool PlayLine(int line);  // 0x007F1EF0
     bool PlayStartLine();  // 0x007F2370
@@ -102,8 +103,7 @@ public:
 
     ECBase::ECString name;                     // +0x0: 0x007F1879
     Resources resourceHandle;                  // +0x1C: Stub::ClearDword_0x0 0x007F1887 (a Resources handle)
-    void* dlgData;                             // +0x20
-    unsigned int dlgSize;                      // +0x24
+    Gff4::ImageView dlgImage;                   // +0x20: image pointer and byte size
     unsigned int ownerId;                      // +0x28 (structs.csv)
     unsigned int otherId;                      // +0x2C
     unsigned int playerId;                     // +0x30

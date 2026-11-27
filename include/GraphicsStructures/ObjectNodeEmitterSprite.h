@@ -22,6 +22,8 @@ public:
     virtual void BakeWorldPlacement();                                       // 0x00552260
     virtual void GetMemoryFootprint(int* a, int* b);                         // 0x00550050
     virtual void Render(void* context);                                      // 0x005500E0
+    virtual void UpdateBonePalette() {}                                       // 0x005BDCF0, folded
+    virtual int GetRoomId() { return -1; }                                   // 0x004E13D0, folded
     virtual void RenderPasses(void* a, void* pass, void* c);                 // 0x005847F0
     virtual bool InitializeDrawBatch();                                      // 0x00553C90
     virtual int Update(bool flag, float dt);                                 // 0x00552CF0 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])

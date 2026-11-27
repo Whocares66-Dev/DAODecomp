@@ -1,0 +1,54 @@
+#pragma once
+
+#include "SmartData/SmartObject.h"
+#include <stddef.h>
+
+class BuyDownloadMessage;
+class DisplayInformationDialogMessage;
+class InstallContentMessage;
+class OpenTechnicalHelpMessage;
+class RefreshBalanceAndEntitlementsMessage;
+class RetryDownloadOrInstallMessage;
+class SetAddInSeenMessage;
+class SetOfferSeenMessage;
+class UpdateGameMessage;
+
+class PRCGUIShared : public SmartData::SmartObject {
+public:
+    static Messages::ClassInfo s_classInfo;
+    static Messages::ClassInfo* StaticClassInfo();  // 0x004B2890
+
+    PRCGUIShared();  // 0x004B4E50
+    PRCGUIShared(const PRCGUIShared& other) : SmartData::SmartObject(other), flag58(other.flag58) {}
+
+    virtual Messages::ClassInfo* GetClassInfo();  // 0x004B2910
+    virtual SmartData::SmartObject* Clone();  // 0x004B3BF0
+    virtual int RegisterClass();  // 0x004B4E30
+    virtual void RegisterMessageHandlers();  // 0x004B4DC0
+    virtual ~PRCGUIShared();  // 0x004B28F0
+
+    static bool __stdcall HandleMessage_RefreshBalanceAndEntitlementsMessage(const RefreshBalanceAndEntitlementsMessage& message);  // 0x004B2920
+    bool HandleMessage_UpdateGameMessage(const UpdateGameMessage& message);  // 0x004B2980
+    bool HandleMessage_InstallContentMessage(const InstallContentMessage& message);  // 0x004B2A10
+    bool HandleMessage_OpenTechnicalHelpMessage(const OpenTechnicalHelpMessage& message);  // 0x004B2AD0
+    bool HandleMessage_DisplayInformationDialogMessage(const DisplayInformationDialogMessage& message);  // 0x004B3C90
+    bool HandleMessage_RetryDownloadOrInstallMessage(const RetryDownloadOrInstallMessage& message);  // 0x004B3E90
+    bool HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage& message);  // 0x004B3FF0
+    bool HandleMessage_SetAddInSeenMessage(const SetAddInSeenMessage& message);  // 0x004B4190
+    bool HandleMessage_BuyDownloadMessage(const BuyDownloadMessage& message);  // 0x004B4480
+
+    void RegisterHandler_RefreshBalanceAndEntitlementsMessage();  // 0x004B3CB0
+    void RegisterHandler_InstallContentMessage();  // 0x004B3D10
+    void RegisterHandler_DisplayInformationDialogMessage();  // 0x004B3D70
+    void RegisterHandler_OpenTechnicalHelpMessage();  // 0x004B3DD0
+    void RegisterHandler_UpdateGameMessage();  // 0x004B3E30
+    void RegisterHandler_RetryDownloadOrInstallMessage();  // 0x004B3F90
+    void RegisterHandler_SetOfferSeenMessage();  // 0x004B43C0
+    void RegisterHandler_SetAddInSeenMessage();  // 0x004B4420
+    void RegisterHandler_BuyDownloadMessage();  // 0x004B46A0
+
+    unsigned char flag58;
+};
+
+typedef char PRCGUIShared_flag58_offset[offsetof(PRCGUIShared, flag58) == 0x58 ? 1 : -1];
+typedef char PRCGUIShared_size[sizeof(PRCGUIShared) == 0x5C ? 1 : -1];

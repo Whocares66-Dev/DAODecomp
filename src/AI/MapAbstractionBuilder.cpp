@@ -1,5 +1,7 @@
 #include "Pathfinding/MapAbstractionBuilder.h"
 #include <vector>
+#include <math.h>
+#include "ECBase/ECDynArray.h"
 #include <stdlib.h>
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/MapAbstraction.h"
@@ -12,7 +14,7 @@ struct CellCoordinates {
     int row, column;
 };
 
-__forceinline CellCoordinates CellPosition(int side, int blockRow, int blockColumn, int cell)
+static __forceinline CellCoordinates CellPosition(int side, int blockRow, int blockColumn, int cell)
 {
     CellCoordinates c;
     c.column = side * blockColumn + cell % side;
@@ -20,15 +22,25 @@ __forceinline CellCoordinates CellPosition(int side, int blockRow, int blockColu
     return c;
 }
 
-__forceinline unsigned char CellKindAt(Grid* grid, CellCoordinates c)
+static __forceinline unsigned char CellKindAt(Grid* grid, CellCoordinates c)
 {
     return grid->CellKind(c.row, c.column);
 }
 
-namespace ECMemory {
-void __cdecl Free(void*) throw();
-}
 
+typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
+
+template<> void std::vector<int>::resize(unsigned, int);
+template<> void std::vector<int>::resize(unsigned);
+template<> void std::vector<EdgeRecord>::push_back(const EdgeRecord&);
+template<> std::vector<int>::vector(unsigned int);
+template<> void std::vector<std::vector<int> >::resize(unsigned, std::vector<int>);
+template<> void std::vector<std::vector<EdgeRecord> >::resize(unsigned, std::vector<EdgeRecord>);
+
+// FUNCTION: 0x00A48870
+MapAbstractionBuilder::~MapAbstractionBuilder()
+{
+}
 
 // FUNCTION: 0x00A4E420
 unsigned char MapAbstractionBuilder::EncodeEdgeByte(int* record)
@@ -85,7 +97,6 @@ int MapAbstractionBuilder::FirstChildBlock(int superBlock)
     return (row * blocksX + col) * 2;
 }
 
-// From src/AI/MapAbstractionBuilder.cpp
 // FUNCTION: 0x00A4E580
 int Pathfinding::MapAbstractionBuilder::SuperBlockCount()
 {
@@ -100,7 +111,6 @@ int MapAbstractionBuilder::ParentBlock(int block)
     return col / 2 + ((blocksX + 1) / 2) * (row / 2);
 }
 
-// From src/AI/0x00A4E620_Pathfinding_MapAbstractionBuilder_FloodFillRegion.cpp
 // FUNCTION: 0x00A4E620
 void MapAbstractionBuilder::FloodFillRegion(int block, int cell, int label)
 {
@@ -144,7 +154,6 @@ void MapAbstractionBuilder::FloodFillRegion(int block, int cell, int label)
     listB[block][cell] = -1;
 }
 
-// From src/AI/0x00A4E890_Pathfinding_MapAbstractionBuilder_FindRegionCentreCell.cpp
 // FUNCTION: 0x00A4E890
 int MapAbstractionBuilder::FindRegionCentreCell(int block, int label)
 {
@@ -208,7 +217,6 @@ int MapAbstractionBuilder::FindRegionCentreCell(int block, int label)
     return bestCell;
 }
 
-// From src/AI/0x00A4EAC0_Pathfinding_MapAbstractionBuilder_LabelBlockRegions.cpp
 // FUNCTION: 0x00A4EAC0
 int MapAbstractionBuilder::LabelBlockRegions(int blockColumn, int blockRow)
 {
@@ -248,7 +256,6 @@ void MapAbstractionBuilder::WriteByte(unsigned int index, unsigned char value, v
     (*(std::vector<unsigned char>*)bytes)[index] = value;
 }
 
-// From src/AI/0x00A4ECA0_Pathfinding_MapAbstractionBuilder_SetParentEntrance.cpp
 // FUNCTION: 0x00A4ECA0
 void MapAbstractionBuilder::SetParentEntrance(
     const std::vector<Block>& offsets, void* bytes, unsigned int block, int k, int unused, unsigned char value)
@@ -258,7 +265,6 @@ void MapAbstractionBuilder::SetParentEntrance(
     self->WriteByte(idx, value, bytes);
 }
 
-// From src/AI/0x00A4F500_Pathfinding_MapAbstractionBuilder_AddEdgeByte.cpp
 // FUNCTION: 0x00A4F500
 int MapAbstractionBuilder::AddEdgeByte(void* bytes, int start, int count, int a4, int a5, int a6, int a7)
 {
@@ -278,7 +284,51 @@ int MapAbstractionBuilder::AddEdgeByte(void* bytes, int start, int count, int a4
     return 1;
 }
 
-// From src/AI/0x00A4FF50_Pathfinding_MapAbstractionBuilder_EncodeSuperEntrance.cpp
+// FUNCTION: 0x00A4F9A0
+int MapAbstractionBuilder::RemoveInteriorRegions(unsigned int col, int row)
+{
+    unsigned int block = blocksX * row + col;
+    ECBase::ECDynArray<int> used;
+    int i;
+    for (i = 0; i < blockArea; ++i)
+        if ((int)used.InlineSize() <= listB[block][i])
+            used.resize(listB[block][i] + 1);
+    for (i = 0; i < blockArea; ++i)
+        if (listB[block][i] > 0 && (i < blockSide || i >= blockArea-blockSide || i % blockSide == 0 || i % blockSide == blockSide-1))
+            used[listB[block][i]] = 1;
+    int removed = 0;
+    for (i = 0; i < blockArea; ++i) {
+        if (listB[block][i] > 0 && used[listB[block][i]] == 0) {
+            ++removed;
+            unsigned int label = listB[block][i];
+            used.RemoveAt(label);
+            for (int j = 0; j < blockArea; ++j) {
+                if (listB[block][j] == label)
+                    listB[block][j] = -1;
+                else if (listB[block][j] > (int)label)
+                    --listB[block][j];
+            }
+        }
+    }
+    return removed;
+}
+
+// FUNCTION: 0x00A4FE30
+void MapAbstractionBuilder::AddEdgeRecord(unsigned int fromBlock, unsigned int toBlock, int fromRegion, int toRegion)
+{
+    EdgeRecord rec;
+    rec.fromBlock = fromBlock;
+    rec.fromRegion = fromRegion - 1;
+    rec.toBlock = toBlock;
+    rec.toRegion = toRegion - 1;
+    for (unsigned int i = 0; i < edges[fromBlock].size(); ++i) {
+        EdgeRecord& e = edges[fromBlock][i];
+        if (e.fromBlock == fromBlock && e.fromRegion == rec.fromRegion && e.toRegion == rec.toRegion && e.toBlock == toBlock)
+            return;
+    }
+    edges[fromBlock].push_back(rec);
+}
+
 // FUNCTION: 0x00A4FF50
 int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction* map, std::vector<Entry>* offsets,
     std::vector<unsigned char>* bytes, int offset, int start, int superBlock, int index)
@@ -332,6 +382,48 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction* map, std::vector<
     row = (int)((float)row * 16.0 / (float)unk40);
     WriteByte(offset, (row & 15) | (column << 4), bytes);
     return edgeCount;
+}
+
+// FUNCTION: 0x00A50400
+void MapAbstractionBuilder::CountEntrancesPerBlock()
+{
+    counts.resize(blocksX * blocksY, 0);
+    for (int col = 0; col < blocksX; ++col) {
+        for (int row = 0; row < blocksY; ++row) {
+            int idx = blocksX * row + col;
+            int* slot = &counts[idx];
+            *slot = LabelBlockRegions(col, row);
+            idx = blocksX * row + col;
+            int* count = &counts[idx];
+            *count -= RemoveInteriorRegions(col, row);
+        }
+    }
+}
+
+// FUNCTION: 0x00A504A0
+int MapAbstractionBuilder::ConnectBlockSide(unsigned blockA, unsigned cellA, int stepA, unsigned blockB, unsigned cellB, int stepB)
+{
+    unsigned a = cellA;
+    cellA = cellB;
+    cellB = 0;
+    int i = 0;
+    while (i < blockSide) {
+        if (listB[blockA][a] != -1 && listB[blockB][cellA] != -1) {
+            if ((unsigned char)gridPtr->CanStep(
+                blockSide * ((int)blockA / blocksX) + (int)a / blockSide,
+                blockSide * ((int)blockA % blocksX) + (int)a % blockSide,
+                blockSide * ((int)blockB / blocksX) + (int)cellA / blockSide,
+                blockSide * ((int)blockB % blocksX) + (int)cellA % blockSide)) {
+                int* cb = &listB[blockB][cellA];
+                AddEdgeRecord(blockA, blockB, listB[blockA][a], *cb);
+                ++cellB;
+            }
+        }
+        a += stepA;
+        cellA += stepB;
+        ++i;
+    }
+    return cellB;
 }
 
 // FUNCTION: 0x00A506C0
@@ -424,7 +516,29 @@ void MapAbstractionBuilder::ConnectBlockToNeighbours(int col, int row)
         ConnectBlockCorner(blocksX * row + col, blocksX * (row + 1) + col + 1, 5);
 }
 
-// From src/AI/0x00A51C20_Pathfinding_MapAbstractionBuilder_ConnectAllBlocks.cpp
+// FUNCTION: 0x00A51B40
+MapAbstractionBuilder::MapAbstractionBuilder(Grid* grid, int blockSize)
+{
+    blockSide = blockSize;
+    blockArea = blockSize * blockSize;
+    gridPtr = grid;
+    if (blockSize == -1) {
+        int area = grid->rows * grid->columns;
+        int side = (int)(pow((double)area, 0.25) * 0.5 + 1.0);
+        blockSide = side;
+        blockArea = side * side;
+    }
+    if (blockSide > 0x10) {
+        blockSide = 0x10;
+        blockArea = 0x100;
+    }
+    if (blockSide < 8) {
+        blockSide = 8;
+        blockArea = 0x40;
+    }
+    unk40 = blockSide * 2;
+}
+
 // FUNCTION: 0x00A51C20
 void MapAbstractionBuilder::ConnectAllBlocks()
 {
@@ -433,4 +547,37 @@ void MapAbstractionBuilder::ConnectAllBlocks()
             ConnectBlockToNeighbours(col, row);
         }
     }
+}
+
+// FUNCTION: 0x00A52110
+MapAbstraction* MapAbstractionBuilder::Build()
+{
+    Grid* g = gridPtr;
+    int h24 = g->rows;
+    int h20 = g->columns;
+    int bs = blockSide;
+    int y = (bs + h24 - 1) / bs;
+    int x = (bs + h20 - 1) / bs;
+    blocksY = y;
+    blocksX = x;
+    int n = blocksX * blocksY;
+    listB.resize(n, std::vector<int>());
+    n = blocksX * blocksY;
+    edges.resize(n, std::vector<EdgeRecord>());
+    unsigned int i = 0;
+    for (; i < listB.size(); ) {
+        std::vector<int>& region = listB[i];
+        std::vector<int>::iterator last = region.end();
+        std::vector<int>::iterator first = region.begin();
+        region.erase(first, last);
+        listB[i].resize(blockArea, 0);
+        ++i;
+    }
+    CountEntrancesPerBlock();
+    ConnectAllBlocks();
+    std::vector<void*> blockTable;
+    std::vector<unsigned char> bytes;
+    EncodeFirstLevel(&blockTable, &bytes);
+    BuildSuperLevelFromComponents(&blockTable, &bytes);
+    return new MapAbstraction(gridPtr, blockSide, blockTable, bytes);
 }

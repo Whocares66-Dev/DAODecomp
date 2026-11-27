@@ -5,11 +5,16 @@
 #include <Graphics/Texture2D.h>
 
 namespace TexManager {
+    struct TGAHdr;
+    struct TGAFmt;
     class TGA {
     public:
-        static bool IsRLETrueColor(void* header);
-        static void* DecodeRLE(void* pixels, void* header, void* format);
-        static void* DecodeUncompressed(void* pixels, void* header, void* format);
+        static bool IsRLETrueColor(void* header);  // 0x0084C010
+        static bool Is24BitTrueColor(void* header);  // 0x0084C430
+        static bool Is32BitTrueColor(void* header);  // 0x0084C460
+        static const void* GetFormatInfo(void* header);  // 0x0084C490
+        static void* DecodeRLE(void* pixels, void* header, void* format);  // 0x0084C220
+        static void* DecodeUncompressed(const void* pixels, const TGAHdr* header, const TGAFmt* format);  // 0x0084C0F0
     };
 class FillTGADataOp {
 public:

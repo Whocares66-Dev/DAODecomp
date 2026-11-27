@@ -34,7 +34,7 @@ public:
     virtual void RemoveMessage(int id);  // 0x00841BF0
 
     Console();  // 0x00843F90
-    bool AddFunction(unsigned int func, void* name);  // 0x00842E60
+    bool AddFunction(ConsoleFunc* func, const ECBase::ECString& name);  // 0x00842E60
     void AutoComplete();  // 0x00843B80
     void ClearInput();  // 0x00840B30
     void DrawStrings();  // 0x00841CC0
@@ -45,6 +45,7 @@ public:
     void FindMatchingFunctions(ECBase::ECString* prefix);  // 0x00843A00
     static void* Get();  // 0x008445D0
     void GetLineScreenPosition(int* outX, int* outY, int mode, int index, float x);  // 0x00840C20
+    static bool __stdcall IsNotTraceCommand(const ECBase::ECString& text);  // 0x00840FB0
     void HandleCharacter(unsigned short ch);  // 0x008442B0
     void PrintCompletions();  // 0x008413A0
     void PrintQueuedLines();  // 0x00841160

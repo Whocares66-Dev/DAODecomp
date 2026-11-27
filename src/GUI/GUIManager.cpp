@@ -4,6 +4,7 @@
 #include "GdaStore.h"
 #include "C2DASource.h"
 #include "SoundManager.h"
+#include "NoWinClassMacros.h"
 
 GUI::GUIManager* GUI::GUIManager::s_instance;
 
@@ -20,7 +21,25 @@ static __forceinline GUI::ScreenRect ViewportRect(Eclipse::IGraphicsInternal* gr
 }
 
 extern CRules* g_rules;
+// The two initialization call sites use this folded nonthrowing stub.
+void __cdecl FUN_005BDCF0(int) throw();
 
+
+namespace GUI {
+void RegisterMessageFactories();  // 0x00526430
+}
+
+// FUNCTION: 0x00510CA0
+GUI::GUIManager* GUI::GUIManager::Get()
+{
+    if (s_instance == 0) {
+        FUN_005BDCF0(2);
+        GUIManager* p = new GUIManager();
+        s_instance = p;
+        FUN_005BDCF0(2);
+    }
+    return s_instance;
+}
 
 // From src/GUI/0x005229C0_GUI_GUIManager_GUIManager.cpp
 // FUNCTION: 0x005229C0
@@ -34,15 +53,34 @@ GUI::GUIManager::GUIManager(const GUIManager& other) {}
 // FUNCTION: 0x00522A20
 GUI::GUIManager::~GUIManager() {}
 
-// From src/GUI/0x00522A70_GUI_GUIManager_StaticClassInfo.cpp
+// Keep this out of line and let VC8 defer its code generation. RegisterClass saves this across the call.
 // FUNCTION: 0x00522A70
-DAO_IMPLEMENT_CLASS_INFO(GUI::GUIManager, SmartData::SmartObject::StaticClassInfo())
+inline __declspec(noinline) Messages::ClassInfo* GUI::GUIManager::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
+
+// From src/GUI/0x00522AD0_GUI_GUIManager_GetClassInfo.cpp
+// FUNCTION: 0x00522AD0
+Messages::ClassInfo* GUI::GUIManager::GetClassInfo()
+{
+    return StaticClassInfo();
+}
 
 // From src/GUI/0x00522AE0_GUI_GUIManager_Clone.cpp
 // FUNCTION: 0x00522AE0
 SmartData::SmartObject* GUI::GUIManager::Clone()
 {
     return new GUI::GUIManager(*this);
+}
+
+// From src/GUI/0x00522B70_GUI_GUIManager_Initialize.cpp
+// FUNCTION: 0x00522B70
+bool GUI::GUIManager::Initialize()
+{
+    GUI::RegisterMessageFactories();
+    this->RegisterClass();
+    return true;
 }
 
 // From src/GUI/0x00522B90_GUI_GUIManager_DestroyInstance.cpp
@@ -61,6 +99,24 @@ bool GUI::GUIManager::DestroyInstance()
 GUI::ScreenRect GUI::GUIManager::GetScreenRect()
 {
     return ViewportRect(g_graphics);
+}
+
+// From src/GUI/0x00522BF0_GUI_GUIManager_PlaySound.cpp
+// FUNCTION: 0x00522BF0
+void GUI::GUIManager::PlaySound(void* eventName)
+{
+    SoundManager::Get()->PlayOneShot((ECBase::ECString *)(eventName), 0, 0, 0);
+}
+
+// From src/GUI/0x00522C10_GUI_GUIManager_RegisterClass.cpp
+// FUNCTION: 0x00522C10
+int GUI::GUIManager::RegisterClass()
+{
+    Messages::ClassInfo* info = StaticClassInfo();
+    if (info->id == -1) {
+        return SmartData::SmartObject::RegisterClass();
+    }
+    return (int)info;
 }
 
 // From src/GUI/0x00522C30_GUI_GUIManager_PlayGUISound.cpp

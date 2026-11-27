@@ -23,6 +23,7 @@ namespace GraphicsStructures {
 class Mesh;
 class Morph;
 class ObjectBlueprint;
+class Object;
 
 class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager {
 public:
@@ -84,12 +85,12 @@ public:
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Morph> > morphs;                      // +0x48 (ctor 0x004FC640(0); slot 36 walks +0x4C/+0x50, 8-byte elements)
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > meshes;                       // +0x58 (AddMesh `add esi,0x58`; FindMesh walks +0x5C/+0x60)
     ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> > objectBlueprints;  // +0x68 (AddObjectBlueprint; FindObjectBlueprint walks +0x6C/+0x70)
-    ECBase::ECDynArray<unsigned int> objects;          // +0x78 (ctor 0x0040D610(0); RegisterObject push_back, FindByName walks +0x7C/+0x80 with a 4-byte stride)
+    ECBase::ECDynArray<Object*> objects;          // +0x78 (ctor 0x0040D610(0); RegisterObject push_back, FindByName walks +0x7C/+0x80 with a 4-byte stride)
     Multithreading::Mutex mutex;                       // +0x88 (ctor 0x004CB280(1, 0); 0x20 bytes): taken by a ScopedLock in every slot that touches the arrays
     void* unitSphereDeviceMesh;                        // +0xA8 (zeroed by the ctor; slot 24 fills it)
     void* unitBoxDeviceMesh;                           // +0xAC (zeroed by the ctor; slot 25 fills it)
     // +0xB0, 0x44 bytes: Renderer::LightStatePool, built `push 500 (0x1F4); call 0x005793F0` (two vectors, a count at
-    // +0x20, a Mutex at +0x24). Left as bytes: its header holds stand-in vectors that cannot coexist with the real ones.
+    // +0x20, a Mutex at +0x24). The pool header has TU-specific VC8 explicit specializations.
     char lightStatePool[0x44];
 };
 }

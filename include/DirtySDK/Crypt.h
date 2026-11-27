@@ -16,10 +16,8 @@ void __cdecl CryptSha1Init(CryptSha1* ctx); // 0x004505A0
 void __cdecl CryptSha1Update(CryptSha1* ctx, const void* data, unsigned int length); // 0x004505E0
 void __cdecl CryptSha1Final(CryptSha1* ctx, unsigned char* out, int length); // 0x00450690
 void __cdecl CryptMD5Init(CryptMD5* ctx); // 0x00450E40
-void __cdecl CryptMD5Update(CryptMD5* ctx, const char* data, unsigned int length); // 0x00450E70
-void __cdecl CryptMD5Final(CryptMD5* ctx, unsigned char* out, int length); // 0x00450F20
-void __fastcall CryptMD5ProcessBlock(CryptMD5* ctx); // 0x00450760; ctx in ecx
-void __cdecl CryptBigModExp(void* result, void* base, int exponentSize, int modulusSize); // 0x00451290
+void __cdecl CryptMD5Update(CryptMD5* ctx, const void* data, int length); // 0x00450E70
+void __cdecl CryptMD5Final(CryptMD5* ctx, void* out, int length); // 0x00450F20
 void __cdecl CryptRSAInit(CryptRSA* state, const void* modulus, int modulusLength, const void* exponent, int exponentLength); // 0x00451640
 void __cdecl CryptRSAInitMaster(CryptRSA* state, const void* secret, int length); // 0x004516A0
 void __cdecl CryptRSAInitSignature(CryptRSA* state, const void* data, unsigned int length); // 0x00451730

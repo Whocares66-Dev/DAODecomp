@@ -1,0 +1,171 @@
+#include "World.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "CCObject.h"
+#include "CClientExoApp.h"
+#include "EC/ModelPlacement.h"
+#include "Eclipse/IGraphics.h"
+#include "Gff4/StructReader.h"
+#include "Graphics/ISceneInstance.h"
+#include "Math/CollisionOutputParameter.h"
+#include "Math/Vector4f.h"
+#include "Physics/IPhysicsScene.h"
+#include "Stub.h"
+#include "World/HitResult.h"
+#include <math.h>
+#include <new>
+
+extern Eclipse::IGraphics* g_graphics;
+
+// Use the template-view storage for the unaligned orientation between field reads.
+__forceinline void* operator new(size_t, Gff4::TemplateView* storage)
+{
+    return storage;
+}
+
+static __forceinline bool HasBit(unsigned int flags, unsigned int bit)
+{
+    return ((flags >> bit) & 1) ? true : false;
+}
+
+static __forceinline float DistanceSquared(const Math::Vector4f& point, const Math::Vector4f& camera)
+{
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(point.v, camera.v);
+    return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
+}
+
+static __forceinline float* ProjectablePosition(const Math::Vector4f& position)
+{
+    return const_cast<float*>(&position.x);
+}
+
+// FUNCTION: 0x00648B10
+World::HitResult::HitResult()
+{
+    float zero = 0.0f;
+    unk0 = zero;
+    unk4 = zero;
+    type = 0;
+    unk8 = zero;
+    id = -1;
+    unk18 = 0;
+    unk1C = 0;
+}
+
+// FUNCTION: 0x00648B30
+Physics::IPhysicsScene* World::CurrentScene()
+{
+    Physics::IPhysicsScene* result = 0;
+    CCModule* module = g_clientExoApp->GetModule();
+    if (module != 0) {
+        CCArea* area = module->CurrentArea();
+        if (area != 0) {
+            Graphics::ISceneInstance* scene = area->scene;
+            if (scene != 0) {
+                result = static_cast<Physics::IPhysicsScene*>(scene->GetPhysicsScene(0));
+            }
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x00648B70
+void __stdcall World::ClassifyHit(HitResult* out, Math::CollisionOutputParameter* hit)
+{
+    unsigned int flags = hit->i20;
+    if (!(flags & 3) && !(flags & 0x20000) && !HasBit(flags, 2)) {
+        if (HasBit(flags, 5) || HasBit(flags, 3)) {
+            out->type = 1;
+        }
+    } else if (hit->i28 != -1) {
+        out->type = 2;
+        out->id = hit->i28;
+    }
+}
+
+// FUNCTION: 0x00648BD0
+void __stdcall World::CollectRayHits(void* hits, const float* from, const float* to, unsigned int mask, bool flag)
+{
+    Physics::IPhysicsScene* scene = CurrentScene();
+    if (scene != 0) {
+        scene->RaycastAllSegment(hits, from, to, mask, 0, flag);
+    }
+}
+
+// FUNCTION: 0x00648C00
+void __stdcall World::OverlapSphere(void* hits, const float* center, float radius, unsigned int mask)
+{
+    Physics::IPhysicsScene* scene = CurrentScene();
+    if (scene != 0) {
+        scene->OverlapSphere(hits, center, radius, mask, 0);
+    }
+}
+
+// FUNCTION: 0x0070B1A0
+int __cdecl World::CompareHitsByCameraDistance(const Math::Vector4f* a, const Math::Vector4f* b)
+{
+    Graphics::ISceneInstance* scene = g_graphics->GetCurrentScene();
+    Graphics::ICamera* camera = static_cast<Graphics::ICamera*>(reinterpret_cast<Stub*>(scene)->GetDword_0xC0());
+    if (camera != 0) {
+        Math::Vector4f position(0.0f, 0.0f, 0.0f);
+        camera->GetPosition(&position.x);
+        float d1 = DistanceSquared(*a, position);
+        float d2 = DistanceSquared(*b, position);
+        if (d1 < d2) {
+            return -1;
+        }
+        if (d2 < d1) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x007C4E20
+float __cdecl World::DistanceToCamera(CCObject* object, ...)
+{
+    Graphics::ISceneInstance* scene = g_graphics->GetCurrentScene();
+    Graphics::ICamera* camera = static_cast<Graphics::ICamera*>(reinterpret_cast<Stub*>(scene)->GetDword_0xC0());
+    Math::Vector4f position;
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    camera->GetPosition(&position.x);
+    return sqrtf(DistanceSquared(object->position, position));
+}
+
+// FUNCTION: 0x007C4EB0
+int __cdecl World::ObjectScreenX(CCObject* object)
+{
+    int x = 0;
+    int y = 0;
+    char inFront = 0;
+    Graphics::ISceneInstance* scene = g_graphics->GetCurrentScene();
+    Graphics::ICamera* camera = static_cast<Graphics::ICamera*>(reinterpret_cast<Stub*>(scene)->GetDword_0xC0());
+    camera->ProjectToScreenInt(ProjectablePosition(Math::Vector4f(
+        object->position.x, object->position.y, object->position.z, 1.0f)), &x, &y, &inFront);
+    return x;
+}
+
+// FUNCTION: 0x00A288E0
+void __stdcall World::ReadScatterObject(Gff4::StructReader* reader, EC::ModelPlacement* placement)
+{
+    Gff4::TemplateView view;
+    placement->unkB0.unk38 = -1;
+    const wchar_t* fallback = 0;
+    Gff4::Field* field = reader->GetTemplateView(&view)->FindFieldById(0xD2D);
+    placement->unkB0.name.Assign(static_cast<const wchar_t*>(reader->ReadStringPtr(field, &fallback)));
+    placement->unk0.unk0 = 0.0f;
+    placement->unk0.unk4 = 0.0f;
+    placement->unk0.unk8 = 0.0f;
+    Math::VectorUA4f* orientation = new (&view) Math::VectorUA4f(true);
+    placement->unk0.unk10 = orientation->x;
+    placement->unk0.unk14 = orientation->y;
+    placement->unk0.unk18 = orientation->z;
+    fallback = 0;
+    placement->unk0.unk1C = orientation->w;
+    field = reader->GetTemplateView(&view)->FindFieldById(0xD2E);
+    placement->unkB0.word.Assign(static_cast<const wchar_t*>(reader->ReadStringPtr(field, &fallback)));
+    placement->unkB0.pool.Assign(L"-1");
+}

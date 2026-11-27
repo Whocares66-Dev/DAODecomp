@@ -18,6 +18,7 @@ template<> ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34>*>::ECD
 template<> ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxQuat>*>::ECDynArray(unsigned int count);
 template<> ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxVec3>*>::ECDynArray(unsigned int count);
 template<> ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float>*>::ECDynArray(unsigned int count);
+template<> void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16*>::resize(size_type);
 template<> void std::vector<void*>::push_back(void* const& value);
 template<> void std::vector<Physics::PhysicsNxActorVariableSet<NxMat34>*>::resize(size_type);
 template<> void std::vector<Physics::PhysicsNxActorVariableSet<NxQuat>*>::resize(size_type);
@@ -153,6 +154,25 @@ template void VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::Release(Physi
 // FUNCTION: 0x008236A0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::Release
 template void VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::Release(PhysicsNxActorVariableSet<NxVec3>** item);
 
+// FUNCTION: 0x008237C0
+template<> void VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Release(PhysicsNxActorVariableSet_Unknown16** item)
+{
+    unsigned int idx;
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    idx = items.IndexOf(*item);
+    if (idx == 0xffffffff)
+        return;
+    if (idx >= count)
+        return;
+    // The pooled actor set shares the IPhysicsVariableSet virtual destructor slot.
+    reinterpret_cast<IPhysicsVariableSet*>(*item)->~IPhysicsVariableSet();
+    count = count - 1;
+    items[idx] = items[count];
+    items[count] = *item;
+    *item = 0;
+}
+
 // FUNCTION: 0x008238E0 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::Release
 template void VariableSetPool<PhysicsNxClothVariableSet<float> >::Release(PhysicsNxClothVariableSet<float>** item);
 
@@ -162,8 +182,34 @@ template void VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::ReleaseAll()
 // FUNCTION: 0x00823BE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::ReleaseAll
 template void VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::ReleaseAll();
 
+// FUNCTION: 0x00823C30
+template<> void VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (count > 0) {
+        do {
+            Release(i < items.InlineSize() ? items.RawFirst() + i : &ECBase::ECDynArray<PhysicsNxActorVariableSet<NxVec3>*>::s_default);
+            ++i;
+        } while (i < count);
+    }
+    count = 0;
+}
+
 // FUNCTION: 0x00823C80 Physics::VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::ReleaseAll
 template void VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::ReleaseAll();
+
+// FUNCTION: 0x00823CD0
+template<> void VariableSetPool<PhysicsNxClothVariableSet<float> >::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (count > 0) {
+        do {
+            Release(i < items.InlineSize() ? items.RawFirst() + i : &ECBase::ECDynArray<PhysicsNxClothVariableSet<float>*>::s_default);
+            ++i;
+        } while (i < count);
+    }
+    count = 0;
+}
 
 // FUNCTION: 0x008240A0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::~VariableSetPool
 template VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::~VariableSetPool();
@@ -198,6 +244,25 @@ template bool VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::Grow(unsigned
 // FUNCTION: 0x00828060 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::Allocate
 template PhysicsNxActorVariableSet<NxVec3>* VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::Allocate();
 
+// FUNCTION: 0x00828150
+template<> bool VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::Grow(unsigned int count)
+{
+    if (count <= 1) {
+        count = 1;
+    }
+    PhysicsNxActorVariableSet_Unknown16* p = (PhysicsNxActorVariableSet_Unknown16*)::operator new(count << 4);
+    if (p == 0) {
+        return false;
+    }
+    blocks.push_back(p);
+    unsigned int used = items.InlineSize();
+    items.resize(used + count);
+    for (unsigned int i = 0; i < count; i++, p = (PhysicsNxActorVariableSet_Unknown16*)((char*)p + 0x10)) {
+        items[used + i] = p;
+    }
+    return true;
+}
+
 // FUNCTION: 0x00828200 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::Grow
 template bool VariableSetPool<PhysicsNxClothVariableSet<float> >::Grow(unsigned int count);
 
@@ -212,6 +277,15 @@ template VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::VariableSetPool(un
 
 // FUNCTION: 0x0082BFE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::VariableSetPool
 template VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::VariableSetPool(unsigned int capacity);
+
+// FUNCTION: 0x0082C090
+template<> VariableSetPool<PhysicsNxActorVariableSet_Unknown16 >::VariableSetPool(unsigned int capacity)
+    : blocks(0), items(0), count(0), mutex(false, 0)
+{
+    if (capacity > 0) {
+        Grow(capacity);
+    }
+}
 
 // FUNCTION: 0x0082C120 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::VariableSetPool
 template VariableSetPool<PhysicsNxClothVariableSet<float> >::VariableSetPool(unsigned int capacity);

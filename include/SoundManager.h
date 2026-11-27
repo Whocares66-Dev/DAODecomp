@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "SoundProjectMap.h"
+#include "SoundOcclusionCache.h"
 
 #include <utility>
 
@@ -10,7 +11,7 @@ class SoundEventInstance;
 class SoundEmitter;
 class MusicController;
 class SoundPlayParams;
-class SoundOptions;
+struct SoundOptions;
 namespace Math { class Vector4f; }
 
 // A category's ducking event, by category name in SoundManager::categoryDuckingEvents: the event's instance and how many
@@ -34,7 +35,7 @@ public:
     bool GetStringByRowId(int tableId, int rowId, int columnId, ECBase::ECString* out);  // 0x005B6BA0 (this unused)
     unsigned int GetMaterialLabelHash(int tableId, int row);           // 0x005B6F60
     void AppendTableCellPath(unsigned int table, unsigned int row, unsigned int column,
-                             std::vector<ECBase::ECString>* paths);  // 0x005B8BB0
+                             ECBase::ECDynArray<ECBase::ECString>* paths);  // 0x005B8BB0
     bool LookupSoundEventPaths(unsigned int id, std::vector<ECBase::ECString>* paths, const unsigned int* key);  // 0x005B8C60
     // The project's content bank property (CContentBank slot 5), or false when the project is not loaded.
     bool GetProjectGroupProperty(const ECBase::ECString& project, ECBase::ECString* group, ECBase::ECString* property,
@@ -62,7 +63,7 @@ public:
     bool FlushListenerPosition();                                     // 0x005B6440
     void SetListenerOrientation(const float* forward, const float* up);  // 0x005B64A0
     void SetListenerOrientationFromQuat(float* quat);                 // 0x005B64C0
-    bool GetProjectEventNames(void* a, void* b);                      // 0x005B6B60
+    bool GetProjectEventNames(const ECBase::ECString& project, ECBase::ECDynArray<ECBase::ECString>* names);                      // 0x005B6B60
     void SetReverbPresets(void* names);                               // 0x005B6B80
     bool SetMusicIntensity(float state, float delay);                 // 0x005B6E80
     void TestOcclusion(SoundEventInstance* instance, bool atStart);   // 0x005B7220
@@ -88,13 +89,15 @@ public:
     char unk10[0x18];                                                 // +0x10
     float stealthVolumeDb;                                            // +0x28
     float conversationDistanceScale;                                  // +0x2C
-    int maxAmbientVoices;                                             // +0x30
-    int unk34;                                                        // +0x34
+    unsigned char unk30;                                              // +0x30
+    unsigned char unk31;                                              // +0x31
+    char pad32[2];
+    int maxAmbientVoices;                                             // +0x34
     float listenerBalance;                                            // +0x38
     unsigned char unk3C;                                              // +0x3C
     unsigned char unk3D;                                              // +0x3D
     char pad3E[2];
-    int unk40[5];                                                     // +0x40
+    int unk40, unk44, unk48, unk4C, unk50;                             // +0x40 through +0x50
     bool initialised;                                                 // +0x54
     unsigned char occlusionEnabled;                                   // +0x55
     unsigned char unk56;                                              // +0x56
@@ -121,6 +124,6 @@ public:
     WStringMap<CategoryDuckingEvent*> categoryDuckingEvents;          // +0xF4
     MusicController* music;                                           // +0x120
     char unk124[0x130 - 0x124];                                       // +0x124
-    char occlusionCache[0x1A0];                                       // +0x130 (SoundOcclusionCache, constructor 0x00A2C5A0)
+    SoundOcclusionCache occlusionCache;                               // +0x130 (SoundOcclusionCache, constructor 0x00A2C5A0)
 };
 typedef char SoundManager_size_check[sizeof(SoundManager) == 0x2D0 ? 1 : -1];

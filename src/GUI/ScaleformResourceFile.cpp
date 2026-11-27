@@ -1,4 +1,5 @@
 #include "GUI/ScaleformResourceFile.h"
+#include <string.h>
 
 inline Resources::~Resources() { Release(); }
 
@@ -21,6 +22,27 @@ SInt ScaleformResourceFile::Tell() {
 // FUNCTION: 0x00522FE0
 SInt64 ScaleformResourceFile::LGetLength() {
     return GetLength();
+}
+
+// FUNCTION: 0x00522FF0
+int ScaleformResourceFile::Read(unsigned char* buf, int count)
+{
+    int avail = BytesAvailable();
+    if (count >= avail) {
+        count = BytesAvailable();
+    }
+    memcpy(buf, cursor, count);
+    cursor += count;
+    return count;
+}
+
+// FUNCTION: 0x00523030
+int ScaleformResourceFile::SkipBytes(int count)
+{
+    int avail = BytesAvailable();
+    int n = (count < avail) ? count : BytesAvailable();
+    cursor += n;
+    return n;
 }
 
 // FUNCTION: 0x00523060

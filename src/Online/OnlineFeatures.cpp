@@ -27,6 +27,7 @@ template<> inline ECBase::ECDynArray<ECResMan::ErfSource*>::~ECDynArray() throw(
 #include "SoundManager.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDate.h"
+#include "Fesl/FeslUnknown_0042F830.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECResMan/ErfSource.h"
@@ -57,7 +58,7 @@ extern const char* g_localeCodes[];
 extern int DAT_00AF0440;
 extern int DAT_00AF0454;
 
-void* FUN_0041E250();
+Fesl::FeslUnknown_0042F830* FUN_0041E250();
 void* FUN_0041E260();
 void FUN_00427E20();
 void FUN_0042EBD0();
@@ -333,26 +334,26 @@ unsigned char OnlineFeatures::SendOnlineRecords(void* data, int count)
     if (count > 0) {
         if (FUN_0041E250() != 0) {
             if (unkDE == 0) {
-                FeslRecordTarget* t = (FeslRecordTarget*)FUN_0041E250();
-                FeslRecordTarget* r = t->vf3C();
+                Fesl::FeslUnknown_0042F830* t = FUN_0041E250();
+                FeslRecordTarget* r = static_cast<FeslRecordTarget*>(t->GetManager0());
                 if (r != 0) {
                     r->vf54(0, data, count);
                     return 1;
                 }
             } else {
-                FeslRecordTarget* t = (FeslRecordTarget*)FUN_0041E250();
-                FeslRecordTarget* r = t->vf48();
+                Fesl::FeslUnknown_0042F830* t = FUN_0041E250();
+                FeslRecordTarget* r = static_cast<FeslRecordTarget*>(t->GetManager5());
                 if (r != 0) {
                     FeslRecordTarget* s = r->vf28();
                     if (s != 0) {
                         FeslRecordLocal local[1];
-                        FeslRecordTarget* t2 = (FeslRecordTarget*)FUN_0041E250();
-                        FeslRecordTarget* r2 = t2->vf48();
+                        Fesl::FeslUnknown_0042F830* t2 = FUN_0041E250();
+                        FeslRecordTarget* r2 = static_cast<FeslRecordTarget*>(t2->GetManager5());
                         FeslRecordTarget* s2 = r2->vf28();
                         local[0].value = s2->vf08();
                         local[0].flag = 1;
-                        FeslRecordTarget* t3 = (FeslRecordTarget*)FUN_0041E250();
-                        FeslRecordTarget* r3 = t3->vf3C();
+                        Fesl::FeslUnknown_0042F830* t3 = FUN_0041E250();
+                        FeslRecordTarget* r3 = static_cast<FeslRecordTarget*>(t3->GetManager0());
                         r3->vf54(&local, data, count);
                         return 1;
                     }
@@ -1138,8 +1139,8 @@ void OnlineFeatures::ApplyOnlineOptions()
         dadm.unk15e = opts->installPromptInGame.Get();
         dadm.unk160 = 1;
     }
-    FeslRecordTarget* o = (FeslRecordTarget*)FUN_0041E250();
-    FeslOptionTarget* in = (FeslOptionTarget*)o->vf40();
+    Fesl::FeslUnknown_0042F830* o = FUN_0041E250();
+    FeslOptionTarget* in = static_cast<FeslOptionTarget*>(o->GetManager7());
     in->vf08(opts->attr260.Get());
     SaveLogin();
     BeginReconnect();
@@ -1177,9 +1178,9 @@ void OnlineFeatures::ClearAchievementStatus(int index)
 void OnlineFeatures::ResetAchievements()
 {
     if (FUN_0041E250() != 0) {
-        FeslRecordTarget* s = (FeslRecordTarget*)FUN_0041E250();
-        if (s->vf3C() != 0) {
-            FeslRecordTarget* t = ((FeslRecordTarget*)FUN_0041E250())->vf3C();
+        Fesl::FeslUnknown_0042F830* s = FUN_0041E250();
+        if (s->GetManager0() != 0) {
+            FeslRecordTarget* t = static_cast<FeslRecordTarget*>(FUN_0041E250()->GetManager0());
             t->vf10();
         }
     }
@@ -1665,10 +1666,10 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef* profile, ECBase::ECString* name
                     if (str == *name) {
                         item.SetStringById(0x6594, name);
                         Gff4::BlockRef data;
-                        if (FUN_0041E250() && ((FeslRecordTarget*)FUN_0041E250())->vf3C()) {
-                            unsigned n = ((FeslRecordTarget*)FUN_0041E250())->vf3C()->vf1C();
+                        if (FUN_0041E250() && static_cast<FeslRecordTarget*>(FUN_0041E250()->GetManager0())) {
+                            unsigned n = static_cast<FeslRecordTarget*>(FUN_0041E250()->GetManager0())->vf1C();
                             unsigned char* bytes = (unsigned char*)::operator new(n);
-                            ((FeslRecordTarget*)FUN_0041E250())->vf3C()->vf18(bytes, n);
+                            static_cast<FeslRecordTarget*>(FUN_0041E250()->GetManager0())->vf18(bytes, n);
                             if (n > 0) {
                                 item.GetStructFieldRef(&data, 0x6595);
                                 if (data.block) {
@@ -1962,10 +1963,10 @@ struct AchievementLess {
 void OnlineFeatures::RequestTermsOfService()
 {
     if (FUN_0041E250() != 0) {
-        if (((FeslTosService*)FUN_0041E250())->vf04() != 0) {
-            if (((FeslTosService*)FUN_0041E250())->vf04()->vf00() != 0) {
-                ((FeslTosService*)FUN_0041E250())->vf04()->vf1c(p6D14, str6C20.ToNarrow().c_str());
-                ((FeslTosService*)FUN_0041E250())->vf04()->vf00()->FUN_00433700(p6D14, this, &OnlineFeatures::OnTermsOfServiceDownloaded, 0, 10000);
+        if (static_cast<FeslTosService*>(FUN_0041E250()->GetService0()) != 0) {
+            if (static_cast<FeslTosService*>(FUN_0041E250()->GetService0())->vf00() != 0) {
+                static_cast<FeslTosService*>(FUN_0041E250()->GetService0())->vf1c(p6D14, str6C20.ToNarrow().c_str());
+                static_cast<FeslTosService*>(FUN_0041E250()->GetService0())->vf00()->FUN_00433700(p6D14, this, &OnlineFeatures::OnTermsOfServiceDownloaded, 0, 10000);
             }
         }
     }
@@ -1978,7 +1979,7 @@ void OnlineFeatures::MergeOnlineAchievements()
         FeslAchList* list;
         (FeslAchList* volatile&)list = 0;
         if (FUN_0041E250()) {
-            FeslAchManager* manager = (FeslAchManager*)((FeslServiceRoot*)FUN_0041E250())->vf3C();
+            FeslAchManager* manager = (FeslAchManager*)FUN_0041E250()->GetManager0();
             if (manager) {
                 FeslAchCategory* category = manager->v28("default");
                 if (category)
@@ -2008,7 +2009,7 @@ void OnlineFeatures::MergeOnlineAchievements()
         FeslAchList* list;
         (FeslAchList* volatile&)list = 0;
         if (FUN_0041E250()) {
-            FeslAchManager* manager = (FeslAchManager*)((FeslServiceRoot*)FUN_0041E250())->vf3C();
+            FeslAchManager* manager = (FeslAchManager*)FUN_0041E250()->GetManager0();
             if (manager) {
                 FeslAchCategory* category = manager->v28("specialization");
                 if (category)
@@ -2039,7 +2040,7 @@ void OnlineFeatures::MergeOnlineAchievements()
 void OnlineFeatures::SyncAchievementsFromAwards()
 {
     if (FUN_0041E250()) {
-        FeslAchManager* store = (FeslAchManager*)((FeslServiceRoot*)FUN_0041E250())->vf3C();
+        FeslAchManager* store = (FeslAchManager*)FUN_0041E250()->GetManager0();
         if (store) {
             for (unsigned i = 0; i < vec6EF0.InlineSize(); ++i) {
                 FeslAchCategory* x = store->v28(AchievementAtInline(vec6EF0, i)->str1C.ToNarrow().c_str());
@@ -2198,6 +2199,67 @@ void OnlineFeatures::LoadAchievementDefinitions(void* sink)
     }
 }
 
+// FUNCTION: 0x0047EE30
+void* OnlineFeatures::ImportLocalAchievementData(char* buffer, int length)
+{
+    int version;
+    if (buffer == 0 || length == 0 || (sscanf(buffer, "%d", &version), version < 2)) {
+        return 0;
+    }
+
+    char* entry = buffer + 0x80;
+    buffer[length - 1] = 0;
+    unsigned int imported = 0;
+    char* end = strstr(entry, "@");
+    if (unkE0 != 0 && FUN_0041E250() != 0) {
+        if (FUN_0041E250()->GetManager0() != 0) {
+            static_cast<FeslAchManager*>(FUN_0041E250()->GetManager0())->v8(
+                static_cast<Fesl::AchievementManagerListener*>(this));
+        }
+    }
+
+    while (end != 0) {
+        *end = 0;
+        int value = 0;
+        char name[32], status[32];
+        char* separator = strstr(entry, ";");
+        *separator = 0;
+        sscanf(entry, "%32s", name);
+        entry = strstr(separator + 1, ";");
+        *entry = 0;
+        sscanf(separator + 1, "%32s", status);
+        sscanf(entry + 1, "%d", &value);
+
+        if (value > 0) {
+            unsigned int index = 0;
+            for (;;) {
+                if (index >= vec6EF0.size()) goto nextEntry;
+                Achievement* achievement = vec6EF0.GetOrDefault(index);
+                bool matches = _stricmp(achievement->str00.ToNarrow().c_str(), name) == 0;
+                if (matches == true) break;
+                ++index;
+            }
+            Achievement* achievement = vec6EF0.GetOrDefault(index);
+            bool matches = _stricmp(achievement->str1C.ToNarrow().c_str(), status) == 0;
+            if (!matches) {
+                char* record = name;
+                if (SendOnlineRecords(&record, 1) == 1) ++imported;
+            }
+        }
+    nextEntry:
+        entry = end + 1;
+        end = strstr(entry, "@");
+    }
+
+    if (unkE0 != 0 && FUN_0041E250() != 0) {
+        if (FUN_0041E250()->GetManager0() != 0) {
+            static_cast<FeslAchManager*>(FUN_0041E250()->GetManager0())->v4(
+                static_cast<Fesl::AchievementManagerListener*>(this));
+        }
+    }
+    return reinterpret_cast<void*>(imported);
+}
+
 // FUNCTION: 0x0047F3B0
 void OnlineFeatures::LoadProfileOfferList()
 {
@@ -2304,7 +2366,7 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
         unk13C = 0;
     } else {
         if (FUN_0041E250() != 0) {
-            FeslAchManager* b = (FeslAchManager*)((FeslServiceRoot*)FUN_0041E250())->vf3C();
+            FeslAchManager* b = (FeslAchManager*)FUN_0041E250()->GetManager0();
             if (b != (FeslAchManager*)zero) {
                 FeslAwardCategoryList* c = (FeslAwardCategoryList*)b->v24();
                 if (c != (FeslAwardCategoryList*)zero) {
@@ -2343,7 +2405,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef* root, ECBase::ECString
                 ECBase::ECString profile = entry.GetStringById(0x6594, ECBase::ECString());
                 if (!i) first = profile;
                 if (profile == *name) {
-                    if (entry.HasField(0x6595) && FUN_0041E250() && ((FeslServiceRoot*)FUN_0041E250())->vf3C()) {
+                    if (entry.HasField(0x6595) && FUN_0041E250() && FUN_0041E250()->GetManager0()) {
                         Gff4::BlockRef data;
                         entry.GetStructFieldRef(&data, 0x6595);
                         if (data.block) {
@@ -2351,7 +2413,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef* root, ECBase::ECString
                             if (n > 0) {
                                 char* buf = (char*)::operator new(n);
                                 for (unsigned j = 0; j < n; ++j) buf[j] = data.GetListElementByte(j);
-                                ((FeslAchManager*)((FeslServiceRoot*)FUN_0041E250())->vf3C())->v14(buf, n);
+                                ((FeslAchManager*)FUN_0041E250()->GetManager0())->v14(buf, n);
                                 for (unsigned j = 0; j < n; ++j) buf[j] = data.GetListElementByte(j);
                                 ImportLocalAchievementData(buf, n);
                                 if (buf) ::operator delete(buf);
@@ -2401,12 +2463,12 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         args.lo = 0;
         args.hi = 0;
         args.one = 0;
-        *(unsigned __int64*)&args.lo = ((FeslServiceRoot*)FUN_0041E250())->vf48()->vf28()->vf08();
+        *(unsigned __int64*)&args.lo = static_cast<FeslServiceRoot*>(FUN_0041E250()->GetManager5())->vf28()->vf08();
         args.one = 1;
         CopyNarrowText(buf, name.ToNarrow().c_str());
-        ((FeslServiceRoot*)FUN_0041E250())->vf1C()->vf10(p6D0C, &args.lo, &args.p, 1, flags, 0);
+        static_cast<FeslServiceRoot*>(FUN_0041E250()->GetService16())->vf10(p6D0C, &args.lo, &args.p, 1, flags, 0);
         if (((Stub*)p6D0C)->IsDwordSet_0x20() != 1 && ((Stub*)p6D0C)->GetDword_0x20() == 0) {
-            ((FeslServiceRoot*)FUN_0041E250())->vf1C()->vf00()->FUN_00433700(p6D0C, this, &OnlineFeatures::OnStatisticReceived, 0, 10000);
+            static_cast<FeslServiceRoot*>(FUN_0041E250()->GetService16())->vf00()->FUN_00433700(p6D0C, this, &OnlineFeatures::OnStatisticReceived, 0, 10000);
             return true;
         }
         GetFeslErrorText((int)((Stub*)p6D0C)->GetDword_0x20(), 0, 0);
@@ -2555,8 +2617,8 @@ void OnlineFeatures::Shutdown()
                 unkE1 = 0;
             }
             if (unkE0 != 0 && FUN_0041E250() != 0) {
-                if (((FeslServiceRoot*)FUN_0041E250())->vf3C() != 0) {
-                    ((FeslAchManager*)((FeslServiceRoot*)FUN_0041E250())->vf3C())->v8((char*)this + 4);
+                if (FUN_0041E250()->GetManager0() != 0) {
+                    ((FeslAchManager*)FUN_0041E250()->GetManager0())->v8((char*)this + 4);
                     unkE0 = 0;
                 }
             }

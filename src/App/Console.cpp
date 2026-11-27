@@ -1,10 +1,12 @@
+#include "Console/Console.h"
+
 #include "Inventory.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
-
-#include "Console/Console.h"
 #include "Multithreading/ScopedLock.h"
 #include "WideStringStream.h"
+#include "Resources.h"
+#include "Console/TemplateConsoleFunc.h"
 #include <vector>
 #include <string>
 
@@ -117,6 +119,40 @@ const ECBase::ECString& Console::Console::ExecuteStream(WideStringStream* stream
     }
     s_result.Assign(L"Executed stream");
     return s_result;
+}
+
+static __forceinline const wchar_t& TraceChar(const ECBase::ECString& text, unsigned int index)
+{
+    if (!(index <= text.size())) {
+        _invalid_parameter_noinfo();
+    }
+    return text.c_str()[index];
+}
+
+// FUNCTION: 0x00840FB0
+bool __stdcall Console::Console::IsNotTraceCommand(const ECBase::ECString& text)
+{
+    unsigned n = text.size();
+    unsigned i = 0;
+    wchar_t c = TraceChar(text, 0);
+    while (i < n) {
+        if (c != L' ' && c != L'\t' && c != L'\n') {
+            break;
+        }
+        ++i;
+        if (i <= text.size()) {
+            c = TraceChar(text, i);
+        } else {
+            c = 0;
+        }
+    }
+    if (n >= 5) {
+        ECBase::ECString prefix = text.CheckedSubstring(0, 5);
+        if (prefix == L"trace") {
+            return false;
+        }
+    }
+    return true;
 }
 
 // From src/App/0x00841160_Console_Console_PrintQueuedLines.cpp
@@ -236,6 +272,14 @@ static __forceinline unsigned int ConsoleLineCount(const ECBase::ECDynArray<ECBa
     if (first == 0)
         return 0;
     return static_cast<unsigned int>(lines.RawLast() - first);
+}
+
+// FUNCTION: 0x00842E60
+bool Console::Console::AddFunction(ConsoleFunc* func, const ECBase::ECString& name)
+{
+    ECBase::ECString key;
+    name.ToLowerAscii(key);
+    return nameMap.Insert(key, func);
 }
 
 // FUNCTION: 0x008431A0
@@ -454,4 +498,62 @@ void* Console::Console::Get()
 {
     static ::Console::Console s_instance;
     return &s_instance;
+}
+
+extern const wchar_t DAT_00AF0CA4[];
+extern const wchar_t DAT_00B2B224[];
+extern const wchar_t DAT_00B2B22C[];
+extern const wchar_t DAT_00B2B1F0[];
+extern const wchar_t DAT_00B2B1B8[];
+extern int DAT_00AF046C;
+
+namespace Console {
+// FUNCTION: 0x00844640
+const wchar_t* ExecuteFile(const wchar_t* args)
+{
+    bool quiet;
+    ECBase::ECString src(args);
+    ECBase::ECDynArray<ECBase::ECString> parts(0);
+    src.Split((void*)DAT_00AF0CA4, &parts);
+    {
+        unsigned int n = parts.size();
+        if (n != 0) {
+            ECBase::ECString name(parts[0]);
+            name.append(DAT_00B2B22C);
+            quiet = false;
+            if (parts.size() > 1) {
+                ECBase::ECString arg(*static_cast<ECBase::ECString*>(parts.At(1)));
+                if (arg == DAT_00B2B224) {
+                    quiet = true;
+                }
+            }
+            Resources res = Resources::Find(&name, DAT_00AF046C);
+            if (res.resource != 0) {
+                ECBase::ECString text((const char*)res.Data(), res.Size());
+                WideStringStream ss;
+                ss.ResetWideStringStream(text);
+                static_cast<Console*>(Console::Get())->ExecuteStream(&ss, quiet);
+                return DAT_00B2B1F0;
+            }
+        }
+    }
+    return DAT_00B2B1B8;
+}
+
+typedef const wchar_t* (*WideCommand)(const wchar_t*);
+
+// FUNCTION: 0x00844D80
+template<> void* TemplateConsoleFunc<WideCommand>::Execute(void* args)
+{
+    ECBase::ECString& arguments = *static_cast<ECBase::ECString*>(args);
+    ECBase::ECString qualifiedName;
+    qualifiedName = vf0C() + L"." + arguments;
+    const wchar_t* result = function(arguments.c_str());
+    if (result == 0) {
+        s_result = ECBase::ECString(L"");
+    } else {
+        s_result.Assign(result);
+    }
+    return &s_result;
+}
 }

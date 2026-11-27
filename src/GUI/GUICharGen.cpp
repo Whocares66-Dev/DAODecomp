@@ -21,6 +21,8 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/GameMessage.h"
 #include "CharGenStartMessage.h"
+#include "CharGenStartAppearanceSceneMessage.h"
+#include "CharGenSelectAppearanceAndSoundSetMessage.h"
 #include "CharGenSelectGenderMessage.h"
 #include "CharGenSelectRaceMessage.h"
 #include "CharGenSelectClassMessage.h"
@@ -175,6 +177,96 @@ __forceinline void CharGenBeardCall(GUI::AppearanceSliderGroup** g, int arg)
     sub->NotifyObservers();
 }
 
+namespace Online {
+    void __cdecl UploadCharacterInfo(bool silent);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectAppearanceAndSoundSetMessage,
+    &GUI::GUICharGen::HandleMessage> CharGenAppearanceAndSoundHandler;
+
+template<> inline CharGenAppearanceAndSoundHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUICharGen::*Callback)(int* msg);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSelectAppearanceAndSoundSetMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, UpdateHeroAppearanceMessage,
+    &GUI::GUICharGen::HandleMessage> UpdateHeroAppearanceHandler;
+
+template<> inline UpdateHeroAppearanceHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUICharGen::*Callback)(int* msg);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICharGen::HandleMessage_UpdateHeroAppearanceMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, ImportHeroMessage,
+    &GUI::GUICharGen::HandleMessage> ImportHeroHandler;
+
+template<> inline ImportHeroHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUICharGen::*Callback)(const ImportHeroMessage& msg);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICharGen::HandleMessage_ImportHeroMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenStartAppearanceSceneMessage,
+    &GUI::GUICharGen::HandleMessage> CharGenStartAppearanceHandler;
+
+template<> inline CharGenStartAppearanceHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUICharGen::*Callback)(int* msg);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage;
+}
+
+// From src/GUI/0x00734390_GUI_GUICharGen_HandleMessage_CharGenUploadInfoMessage.cpp
+// FUNCTION: 0x00734390
+bool GUI::GUICharGen::HandleMessage_CharGenUploadInfoMessage(void* msg)
+{
+    if (paperdoll110 != 0) {
+        paperdoll110->UpdateCharacterPortrait();
+        Online::UploadCharacterInfo(false);
+        return true;
+    }
+    return false;
+}
+
+// From src/GUI/0x007343C0_GUI_GUICharGen_UpdatePaperdoll.cpp
+// FUNCTION: 0x007343C0
+void GUI::GUICharGen::UpdatePaperdoll(float dt)
+{
+    if (paperdoll110 != 0) {
+        paperdoll110->Update(dt);
+    }
+}
+
+// FUNCTION: 0x00734560
+GUI::GUICharGen::SliderEntry::SliderEntry(const SliderEntry& src)
+    : unk0(src.unk0), unk4(src.unk4), unk8(src.unk8), name(src.name),
+      unk28(src.unk28), unk29(src.unk29), unk2A(src.unk2A),
+      unk30(src.unk30), unk34(src.unk34), unk38(src.unk38), unk3C(src.unk3C),
+      unk40(src.unk40), unk44(src.unk44), unk48(src.unk48)
+{
+}
+
+// FUNCTION: 0x007345D0
+GUI::GUICharGen::SliderEntry& GUI::GUICharGen::SliderEntry::operator=(const SliderEntry& src)
+{
+    unk0 = src.unk0;
+    unk4 = src.unk4;
+    unk8 = src.unk8;
+    name = src.name;
+    unk28 = src.unk28;
+    unk29 = src.unk29;
+    unk2A = src.unk2A;
+    unk30 = src.unk30;
+    unk34 = src.unk34;
+    unk38 = src.unk38;
+    unk3C = src.unk3C;
+    unk40 = src.unk40;
+    unk44 = src.unk44;
+    unk48 = src.unk48;
+    return *this;
+}
+
 // From src/GUI/0x007354D0_GUI_GUICharGen_OnShow.cpp
 // FUNCTION: 0x007354D0
 void GUI::GUICharGen::OnShow()
@@ -256,6 +348,167 @@ bool GUI::GUICharGen::HandleMessage_CharGenStartMessage(int* msg)
     ev->type = 0x2c;
     ev->SetInteger(0, msg[2]);
     g_clientExoApp->aiMaster->DeliverNow(attr, attr, 10, ev);
+    return true;
+}
+
+// From src/GUI/0x00736760_GUI_GUICharGen_HandleMessage_CharGenSelectGenderMessage.cpp
+// FUNCTION: 0x00736760
+bool GUI::GUICharGen::HandleMessage_CharGenSelectGenderMessage(int* msg)
+{
+    unsigned int value = (unsigned int)-1;
+    if (g_clientExoApp->GetModule() != 0) {
+        CCModule* m = g_clientExoApp->GetModule();
+        value = m->CGameObject_data.Get();
+    }
+    CScriptEvent* ev = new CScriptEvent();
+    ev->creator = value;
+    ev->SetObject(0, msg[1]);
+    ev->type = 0x36;
+    ev->SetInteger(0, msg[3]);
+    g_clientExoApp->aiMaster->DeliverNow(value, value, 10, ev);
+    if (msg[4] != 0) {
+        RebuildPaperCreature(0);
+        if (paperdoll110 != 0) {
+            paperdoll110->LoadHeadPreset(0.0f, true, false);
+        }
+    }
+    return true;
+}
+
+// From src/GUI/0x00736860_GUI_GUICharGen_HandleMessage_CharGenSelectRaceMessage.cpp
+// FUNCTION: 0x00736860
+bool GUI::GUICharGen::HandleMessage_CharGenSelectRaceMessage(int* msg)
+{
+    unsigned int creator = (unsigned int)-1;
+    if (g_clientExoApp->GetModule() != 0) {
+        CCModule* module = g_clientExoApp->GetModule();
+        creator = module->CGameObject_data.Get();
+    }
+    if (msg[2] != 0) {
+        CScriptEvent* ev = new CScriptEvent();
+        ev->creator = creator;
+        ev->SetObject(0, msg[1]);
+        ev->type = 0x2e;
+        ev->SetInteger(0, msg[2]);
+        ev->SetInteger(1, 0);
+        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+    }
+    if (msg[3] != 0) {
+        CScriptEvent* ev = new CScriptEvent();
+        ev->creator = creator;
+        ev->SetObject(0, msg[1]);
+        ev->type = 0x2e;
+        ev->SetInteger(0, msg[3]);
+        ev->SetInteger(1, 1);
+        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+    }
+    if (msg[4] != 0) {
+        RebuildPaperCreature(1);
+        if (paperdoll110 != 0) {
+            paperdoll110->LoadHeadPreset(0.0f, true, false);
+        }
+    }
+    return true;
+}
+
+// From src/GUI/0x007369F0_GUI_GUICharGen_HandleMessage_CharGenSelectClassMessage.cpp
+// FUNCTION: 0x007369F0
+bool GUI::GUICharGen::HandleMessage_CharGenSelectClassMessage(int* msg)
+{
+    unsigned int creator = (unsigned int)-1;
+    if (g_clientExoApp->GetModule() != 0) {
+        CCModule* m = g_clientExoApp->GetModule();
+        creator = m->CGameObject_data.Get();
+    }
+    CScriptEvent* ev = 0;
+    if (msg[2] != 0) {
+        ev = new CScriptEvent();
+        ev->creator = creator;
+        ev->SetObject(0, msg[1]);
+        ev->type = 0x2f;
+        ev->SetInteger(0, msg[2]);
+        ev->SetInteger(1, 0);
+        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+    }
+    if (msg[3] != 0) {
+        CScriptEvent* ev2 = new CScriptEvent();
+        ev2->creator = creator;
+        ev2->SetObject(0, msg[1]);
+        ev2->type = 0x2f;
+        ev2->SetInteger(0, msg[3]);
+        ev2->SetInteger(1, 1);
+        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev2);
+    }
+    if (msg[4] != 0) {
+        RebuildPaperCreature(2);
+        if (paperdoll110 != 0) {
+            paperdoll110->LoadHeadPreset(0.0f, true, false);
+        }
+    }
+    return true;
+}
+
+// From src/GUI/0x00736B80_GUI_GUICharGen_HandleMessage_CharGenSelectSpecializationMessage.cpp
+// FUNCTION: 0x00736B80
+bool GUI::GUICharGen::HandleMessage_CharGenSelectSpecializationMessage(int* msg)
+{
+    unsigned int creator = (unsigned int)-1;
+    if (g_clientExoApp->GetModule() != 0) {
+        CCModule* m = g_clientExoApp->GetModule();
+        creator = m->CGameObject_data.Get();
+    }
+    CScriptEvent* ev = 0;
+    if (msg[2] != 0) {
+        ev = new CScriptEvent();
+        ev->creator = creator;
+        ev->SetObject(0, msg[1]);
+        ev->type = 0x34;
+        ev->SetInteger(0, msg[2]);
+        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+    }
+    if (msg[3] != 0) {
+        RebuildPaperCreature(4);
+        if (paperdoll110 != 0) {
+            paperdoll110->LoadHeadPreset(0.0f, true, false);
+        }
+    }
+    return true;
+}
+
+// From src/GUI/0x00736C80_GUI_GUICharGen_HandleMessage_CharGenSelectBackgroundMessage.cpp
+// FUNCTION: 0x00736C80
+bool GUI::GUICharGen::HandleMessage_CharGenSelectBackgroundMessage(int* msg)
+{
+    unsigned int creator = (unsigned int)-1;
+    if (g_clientExoApp->GetModule() != 0) {
+        CCModule* m = g_clientExoApp->GetModule();
+        creator = m->CGameObject_data.Get();
+    }
+    CScriptEvent* ev = 0;
+    if (msg[2] != 0) {
+        ev = new CScriptEvent();
+        ev->creator = creator;
+        ev->SetObject(0, msg[1]);
+        ev->type = 0x37;
+        ev->SetInteger(0, msg[2]);
+        ev->SetInteger(1, 0);
+        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+    }
+    if (msg[3] != 0) {
+        ev = new CScriptEvent();
+        ev->creator = creator;
+        ev->SetObject(0, msg[1]);
+        ev->type = 0x37;
+        ev->SetInteger(0, msg[3]);
+        ev->SetInteger(1, 1);
+        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+    }
+    if (msg[4] != 0) {
+        RebuildPaperCreature(3);
+        if (paperdoll110 != 0) {
+            paperdoll110->LoadHeadPreset(0.0f, true, false);
+        }
+    }
     return true;
 }
 
@@ -464,6 +717,26 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectBackgroundMessage()
         reinterpret_cast<unsigned int>(h));
 }
 
+// From src/GUI/0x00737D30_GUI_GUICharGen_RegisterHandler_CharGenSelectAppearanceAndSoundSetMessage.cpp
+// FUNCTION: 0x00737D30
+void GUI::GUICharGen::RegisterHandler_CharGenSelectAppearanceAndSoundSetMessage()
+{
+    CharGenAppearanceAndSoundHandler* h = new CharGenAppearanceAndSoundHandler;
+    if ((CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard & 1) == 0) {
+        CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        CharGenSelectAppearanceAndSoundSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&CharGenSelectAppearanceAndSoundSetMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
 // From src/GUI/0x00737DE0_GUI_GUICharGen_RegisterHandler_CharGenSelectNameMessage.cpp
 // FUNCTION: 0x00737DE0
 void GUI::GUICharGen::RegisterHandler_CharGenSelectNameMessage()
@@ -664,6 +937,46 @@ void GUI::GUICharGen::RegisterHandler_CharGenResetCreatureMessage()
     ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUICharGen::s_classInfo), reinterpret_cast<unsigned int*>(&CharGenResetCreatureMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
 
+// From src/GUI/0x00738970_GUI_GUICharGen_RegisterHandler_UpdateHeroAppearanceMessage.cpp
+// FUNCTION: 0x00738970
+void GUI::GUICharGen::RegisterHandler_UpdateHeroAppearanceMessage()
+{
+    UpdateHeroAppearanceHandler* h = new UpdateHeroAppearanceHandler;
+    if ((UpdateHeroAppearanceMessage::GetType::s_guard & 1) == 0) {
+        UpdateHeroAppearanceMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        UpdateHeroAppearanceMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&UpdateHeroAppearanceMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00738A20_GUI_GUICharGen_RegisterHandler_ImportHeroMessage.cpp
+// FUNCTION: 0x00738A20
+void GUI::GUICharGen::RegisterHandler_ImportHeroMessage()
+{
+    ImportHeroHandler* h = new ImportHeroHandler;
+    if ((ImportHeroMessage::GetType::s_guard & 1) == 0) {
+        ImportHeroMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        ImportHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&ImportHeroMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
 // From src/GUI/0x00739730_GUI_GUICharGen_GUICharGen.cpp
 // FUNCTION: 0x00739730
 GUI::GUICharGen::~GUICharGen()
@@ -695,11 +1008,68 @@ GUI::GUICharGen::GUICharGen(const GUICharGen& other)
 {
 }
 
+// From src/GUI/0x0073A560_GUI_GUICharGen_RegisterHandler_CharGenStartAppearanceSceneMessage.cpp
+// FUNCTION: 0x0073A560
+void GUI::GUICharGen::RegisterHandler_CharGenStartAppearanceSceneMessage()
+{
+    CharGenStartAppearanceHandler* h = new CharGenStartAppearanceHandler;
+    if ((CharGenStartAppearanceSceneMessage::GetType::s_guard & 1) == 0) {
+        CharGenStartAppearanceSceneMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        CharGenStartAppearanceSceneMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    StaticClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&CharGenStartAppearanceSceneMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
 // From src/GUI/0x0073A610_GUI_GUICharGen_Clone.cpp
 // FUNCTION: 0x0073A610
 SmartData::SmartObject* GUI::GUICharGen::Clone()
 {
     return new GUICharGen(*this);
+}
+
+// From src/GUI/0x0073B140_GUI_GUICharGen_RegisterMessageHandlers.cpp
+// FUNCTION: 0x0073B140
+void GUI::GUICharGen::RegisterMessageHandlers()
+{
+    GUICharGenBase::RegisterMessageHandlers();
+    GUICharGen* self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenResetCreatureMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenStartMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenSelectGenderMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenSelectRaceMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenSelectClassMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenSelectSpecializationMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenSelectBackgroundMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenStartAppearanceSceneMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenSelectAppearanceAndSoundSetMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenSelectNameMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_UpdateHeroAppearanceMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_ImportHeroMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenUpdateBeardMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenUploadInfoMessage();
+    self = (GUICharGen*)MessageRegistry::Get();
+    self->RegisterHandler_CharGenSaveInfoMessage();
 }
 
 // From src/GUI/0x0073B400_GUI_GUICharGen_RegisterClass.cpp

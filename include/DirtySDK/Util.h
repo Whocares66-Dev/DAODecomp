@@ -15,7 +15,7 @@ int __cdecl ds_stricmp(const char* a, const char* b); // 0x0044B900
 int __cdecl ds_strnicmp(const char* a, const char* b, unsigned int count); // 0x0044B950
 char* __cdecl ds_strnzcpy(char* dest, const char* source, unsigned int count); // 0x0044B9B0
 int __cdecl ds_strsubzcpy(char* dest, int size, const char* source, int count); // 0x0044B9E0
-void __cdecl ds_strnzcat(char* dest, const char* source, int size); // 0x0044BA30
+int __cdecl ds_strnzcat(char* dest, const char* source, int size); // 0x0044BA30
 tm* __cdecl ds_secstotime(tm* out, unsigned int seconds); // 0x0044BA80
 unsigned int __cdecl ds_timetosecs(const tm* time); // 0x0044BC30
 unsigned int __cdecl ds_strtotime(const char* text); // 0x0044BCC0

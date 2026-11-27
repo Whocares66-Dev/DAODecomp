@@ -2,57 +2,26 @@
 #include "Stub.h"
 #include "CClientExoApp.h"
 #include "CCAreaOfEffectObject.h"
-#include "CRules.h" // verified class header (tools/adopt.py)
-#include <string.h>
-#include <new>
-#include <vector>
+#include "CRules.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "CResGFF.h"
 #include "Gff4/BlockRef.h"
+#include "SEffectsHolder.h"
+#include "VisualEffectParams.h"
+#include "Math/VectorUA4f.h"
+#include "CGameObject.h"
 #include <windows.h>
-
-// The exe calls the getter 0x00A53690 (folded with other classes' +0x34 getters); defined here so the compiler
-// knows it keeps ecx, as the exe's caller assumes.
-int CGameEffect::GetAnimation()
-{
-    return animation;
-}
-
-namespace Gff4
-{
-}
+#undef GetObject
 
 extern CRules* g_rules;
 
-struct FieldArgument {
-    unsigned int value;
-    FieldArgument(unsigned int v)
-        : value(v)
-    {
-    }
-    FieldArgument(const FieldArgument& o)
-        : value(o.value)
-    {
-    }
-};
-
-class SaveTemplate : public Gff4::Template
+static __forceinline void AddSaveField(Gff4::Template& schema, unsigned int id, unsigned int value)
 {
-public:
-    __forceinline SaveTemplate(unsigned int id)
-        : Gff4::Template(id)
-    {
-    }
-    __forceinline void AddFieldInline(unsigned int id, unsigned int v)
-    {
-        typedef void (Gff4::Template::*Method)(unsigned int, Gff4::FieldType);
-        typedef void (Gff4::Template::*AbiMethod)(unsigned int, FieldArgument);
-        (this->*reinterpret_cast<AbiMethod>(static_cast<Method>(&Gff4::Template::AddField)))(id, FieldArgument(v));
-    }
-};
-
-// From src/Game/0x00424030_CGameEffect_SetInvalidWord.cpp
+    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddTypeWord)(unsigned int, Gff4::TypeWord);
+    (schema.*reinterpret_cast<AddTypeWord>(static_cast<AddField>(&Gff4::Template::AddField)))(id, value);
+}
 
 // FUNCTION: 0x00424030
 void CGameEffect::SetInvalidWord(int param_1)
@@ -60,7 +29,6 @@ void CGameEffect::SetInvalidWord(int param_1)
     invalid = param_1;
 }
 
-// From src/Game/0x0065C760_CGameEffect_Prepare.cpp
 // FUNCTION: 0x0065C760
 void __stdcall CGameEffect::Prepare(CGameEffect* self, int type, float f, int creatorId, int ability)
 {
@@ -78,7 +46,6 @@ void __stdcall CGameEffect::Prepare(CGameEffect* self, int type, float f, int cr
     self->abilityId = ability;
 }
 
-// From src/Game/0x007023D0_CGameEffect_operator.cpp
 // FUNCTION: 0x007023D0
 void* CGameEffect::operator=(const void* source)
 {
@@ -115,14 +82,12 @@ void* CGameEffect::operator=(const void* source)
     return this;
 }
 
-// From src/Game/0x0079F2A0_CGameEffect_AddElapsed.cpp
 // FUNCTION: 0x0079F2A0
 void CGameEffect::AddElapsed(int delta)
 {
     elapsed = (duration < elapsed + delta) ? duration : elapsed + delta;
 }
 
-// From src/Game/0x0079F410_CGameEffect_SetCreatorFromObjectId.cpp
 // FUNCTION: 0x0079F410
 void __cdecl CGameEffect::SetCreatorFromObjectId(CGameEffect* effect, int creatorId)
 {
@@ -135,7 +100,46 @@ void __cdecl CGameEffect::SetCreatorFromObjectId(CGameEffect* effect, int creato
     effect->SetCreator(creatorId);
 }
 
-// From src/Game/0x00A650C0_CGameEffect_ReadEffectRow.cpp
+// FUNCTION: 0x0079F4F0
+bool SEffectsHolder::IsHolderCreator(CGameEffect* effect)
+{
+    int c = effect->creatorId;
+    return c == (int)Get();
+}
+
+// FUNCTION: 0x0079F510
+int SEffectsHolder::SyncPartner(CGameEffect* effect)
+{
+    if (!IsHolderCreator(effect))
+        return effect->creatorId;
+    return effect->GetObject(1);
+}
+
+// FUNCTION: 0x0079F540
+void CGameObject::GetVisualParams(CGameEffect* self, VisualEffectParams* param_2, int* param_3)
+{
+    CDataArrays* a = &self->engineParams;
+    if (a->GetInteger(4) != 0) {
+        float local[4];
+        float w = 1.0f;
+        void* t = ((Math::VectorUA4f*)local)->SetFromVector3W((const float*)a->GetVector(3), w);
+        param_2->SetTint(t);
+    }
+    float s = a->GetFloat(3);
+    param_2->scale = s;
+    if (s < 0.000001f) {
+        param_2->scale = 1.0f;
+    }
+    param_2->f0 = a->GetInteger(2);
+    *param_3 = a->GetInteger(5);
+}
+
+// FUNCTION: 0x00A53690
+int CGameEffect::GetAnimation()
+{
+    return animation;
+}
+
 // FUNCTION: 0x00A650C0
 void CGameEffect::ReadEffectRow()
 {
@@ -147,7 +151,6 @@ void CGameEffect::ReadEffectRow()
     }
 }
 
-// From src/Game/0x00A65130_CGameEffect_CGameEffect_constCGameEffect.cpp
 // FUNCTION: 0x00A65130
 CGameEffect::CGameEffect(const CGameEffect& other)
     : CDataArrays(other)
@@ -170,7 +173,6 @@ CGameEffect::CGameEffect(const CGameEffect& other)
 {
 }
 
-// From src/Game/0x00A651F0_CGameEffect_CGameEffect.cpp
 // FUNCTION: 0x00A651F0
 CGameEffect::~CGameEffect() { }
 
@@ -181,7 +183,6 @@ void CGameEffect::SetCreator(int id)
     creatorId = id;
 }
 
-// From src/Game/0x00A65260_CGameEffect_GetEffectsTableInt.cpp
 // FUNCTION: 0x00A65260
 int CGameEffect::GetEffectsTableInt(unsigned int columnHash, int defaultValue)
 {
@@ -194,7 +195,6 @@ int CGameEffect::GetEffectsTableInt(unsigned int columnHash, int defaultValue)
     return defaultValue;
 }
 
-// From src/Game/0x00A652A0_CGameEffect_CGameEffect.cpp
 // FUNCTION: 0x00A652A0
 CGameEffect::CGameEffect(int type)
     : id(0)
@@ -219,7 +219,16 @@ CGameEffect::CGameEffect(int type)
     }
 }
 
-// From src/Game/0x00A653A0_CGameEffect_GetIgnoreDeath.cpp
+// FUNCTION: 0x00A65380
+int CGameEffect::GetAnimationPriority()
+{
+    if (durationType == 6)
+        return 999;
+    if (GetAnimation() == 0 && effectType >= 12)
+        return 0;
+    return animationPriority;
+}
+
 // FUNCTION: 0x00A653A0
 int CGameEffect::GetIgnoreDeath()
 {
@@ -227,37 +236,97 @@ int CGameEffect::GetIgnoreDeath()
     return r;
 }
 
-// From src/Game/0x00A653B0_CGameEffect_ConsidersHostile.cpp
 // FUNCTION: 0x00A653B0
 bool CGameEffect::ConsidersHostile()
 {
     return GetEffectsTableInt(0x1f420294, 0) != 0;
 }
 
-// From src/Game/0x00A659C0_CGameEffect_DefineSaveStruct.cpp
-// FUNCTION: 0x00A659C0
-unsigned int __cdecl CGameEffect::DefineSaveStruct(void* templateSet)
+// FUNCTION: 0x00A653D0
+bool CGameEffect::IsSync()
 {
-    SaveTemplate t(0x31454d47);
-    t.AddFieldInline(0x40e5, 5);
-    t.AddFieldInline(0x40e6, 5);
-    t.AddFieldInline(0x40e7, 5);
-    t.AddFieldInline(0x40e8, 5);
-    t.AddFieldInline(0x40ea, 5);
-    t.AddFieldInline(0x40eb, 5);
-    t.AddFieldInline(0x40ec, 5);
-    t.AddFieldInline(0x40ed, 4);
-    t.AddFieldInline(0x40ee, 5);
-    t.AddFieldInline(0x40f1, 5);
-    t.AddFieldInline(0x40f3, 5);
-    unsigned int r = CDataArrays::DefineSaveStruct(templateSet);
-    t.AddFieldInline(0x4100, r | 0x40000000);
-    t.AddFieldInline(0x40f0, r | 0x40000000);
-    r = ((Gff4::RootedFile*)templateSet)->AddTemplate(&t);
-    return r;
+    float f;
+    if (syncState != -1)
+        return syncState == 1;
+    syncState = 0;
+    if (effectType == 7) {
+        syncState = GetInteger(0) > 0;
+    } else {
+        int ability = abilityId;
+        if (ability != 0) {
+            if (GetAnimationPriority() > 0) {
+                if (GetAnimation() != 0) {
+                    C2DASource* table = g_rules->gdaStore->FindTable(0x65);
+                    if (table != 0) {
+                        if (table->GetFloatByRowId(ability, 0x414a699c, &f)) {
+                            int nv;
+                            if (f > 0.0f)
+                                nv = 1;
+                            else
+                                nv = 0;
+                            syncState = nv;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return syncState == 1;
 }
 
-// From src/Game/0x00A656F0_CGameEffect_ReadFromSave.cpp
+// FUNCTION: 0x00A65490
+void CGameEffect::WriteToSave(void* resGff, unsigned int parentStruct, void* blockRef)
+{
+    Gff4::BlockRef* this_00 = (Gff4::BlockRef*)blockRef;
+    Gff4::BlockRef a;
+    Gff4::BlockRef b;
+
+    void* ps = (void*)parentStruct;
+
+    if ((*(int*)blockRef != 0)
+            ? (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, true)
+            : (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, false)) {
+        blockRef = (void*)(unsigned int)id;
+        this_00->SetInt32(0x40e5, &blockRef);
+        blockRef = (void*)(unsigned int)effectType;
+        this_00->SetInt32(0x40e6, &blockRef);
+        blockRef = (void*)(unsigned int)durationType;
+        this_00->SetInt32(0x40e7, &blockRef);
+        blockRef = (void*)(unsigned int)duration;
+        this_00->SetInt32(0x40e8, &blockRef);
+        blockRef = (void*)(unsigned int)elapsed;
+        this_00->SetInt32(0x40ea, &blockRef);
+        blockRef = (void*)(unsigned int)GetAnimation();
+        this_00->SetInt32(0x40eb, &blockRef);
+        blockRef = (void*)(unsigned int)GetAnimationPriority();
+        this_00->SetInt32(0x40ec, &blockRef);
+        blockRef = (void*)(unsigned int)creatorId;
+        this_00->SetUInt32(0x40ed, &blockRef);
+        blockRef = (void*)(unsigned int)abilityId;
+        this_00->SetInt32(0x40ee, &blockRef);
+        if (this_00->HasField(0x40f1)) {
+            blockRef = (void*)(unsigned int)aoeObjectId;
+            this_00->SetInt32(0x40f1, &blockRef);
+        }
+        if (this_00->HasField(0x40f3)) {
+            blockRef = (void*)(unsigned int)((Stub*)this)->GetDword_0x3C();
+            this_00->SetInt32(0x40f3, &blockRef);
+        }
+        a = this_00->GetStructField(0x4100);
+        b = this_00->GetStructField(0x40f0);
+    } else {
+        ((CResGFF*)resGff)->WriteFieldDWORD(ps, id, "Id");
+        ((CResGFF*)resGff)->WriteFieldWORD(ps, (unsigned short)effectType, "Type");
+        ((CResGFF*)resGff)->WriteFieldBYTE(ps, (unsigned char)durationType, "DurationType");
+        ((CResGFF*)resGff)->WriteFieldDWORD(ps, duration, "Duration");
+        ((CResGFF*)resGff)->WriteFieldDWORD(ps, elapsed, "Time");
+        ((CResGFF*)resGff)->WriteFieldDWORD(ps, creatorId, "CreatorId");
+        ((CResGFF*)resGff)->WriteFieldDWORD(ps, abilityId, "AbilityId");
+    }
+    ((CDataArrays*)this)->WriteToSave(resGff, parentStruct, &a);
+    engineParams.WriteToSave(resGff, parentStruct, &b);
+}
+
 // FUNCTION: 0x00A656F0
 void CGameEffect::ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4::BlockRef* blockRef)
 {
@@ -281,7 +350,7 @@ void CGameEffect::ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4:
         this->duration = block->GetRawDword(0x40e8, (unsigned int*)&blockRef);
         blockRef = (Gff4::BlockRef*)this->elapsed;
         this->elapsed = block->GetRawDword(0x40ea, (unsigned int*)&blockRef);
-        blockRef = (Gff4::BlockRef*)((Stub*)this)->GetDword_0x34();
+        blockRef = (Gff4::BlockRef*)GetAnimation();
         this->animation = block->GetRawDword(0x40eb, (unsigned int*)&blockRef);
         blockRef = (Gff4::BlockRef*)this->GetAnimationPriority();
         this->animationPriority = block->GetRawDword(0x40ec, (unsigned int*)&blockRef);
@@ -320,67 +389,24 @@ void CGameEffect::ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4:
     CDataArrays::ReadFromSave(resGff, parentStruct, &v1);
 }
 
-// From src/Game/0x00A65380_CGameEffect_GetAnimationPriority.cpp
-// FUNCTION: 0x00A65380
-int CGameEffect::GetAnimationPriority()
+// FUNCTION: 0x00A659C0
+unsigned int __cdecl CGameEffect::DefineSaveStruct(void* templateSet)
 {
-    if (durationType == 6)
-        return 999;
-    if (GetAnimation() == 0 && effectType >= 12)
-        return 0;
-    return animationPriority;
-}
-
-// From src/Game/0x00A65490_CGameEffect_WriteToSave.cpp
-// FUNCTION: 0x00A65490
-void CGameEffect::WriteToSave(void* resGff, unsigned int parentStruct, void* blockRef)
-{
-    Gff4::BlockRef* this_00 = (Gff4::BlockRef*)blockRef;
-    Gff4::BlockRef a;
-    Gff4::BlockRef b;
-
-    void* ps = (void*)parentStruct;
-
-    if ((*(int*)blockRef != 0)
-            ? (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, true)
-            : (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, false)) {
-        blockRef = (void*)(unsigned int)id;
-        this_00->SetInt32(0x40e5, &blockRef);
-        blockRef = (void*)(unsigned int)effectType;
-        this_00->SetInt32(0x40e6, &blockRef);
-        blockRef = (void*)(unsigned int)durationType;
-        this_00->SetInt32(0x40e7, &blockRef);
-        blockRef = (void*)(unsigned int)duration;
-        this_00->SetInt32(0x40e8, &blockRef);
-        blockRef = (void*)(unsigned int)elapsed;
-        this_00->SetInt32(0x40ea, &blockRef);
-        blockRef = (void*)(unsigned int)((Stub*)this)->GetDword_0x34();
-        this_00->SetInt32(0x40eb, &blockRef);
-        blockRef = (void*)(unsigned int)GetAnimationPriority();
-        this_00->SetInt32(0x40ec, &blockRef);
-        blockRef = (void*)(unsigned int)creatorId;
-        this_00->SetUInt32(0x40ed, &blockRef);
-        blockRef = (void*)(unsigned int)abilityId;
-        this_00->SetInt32(0x40ee, &blockRef);
-        if (this_00->HasField(0x40f1)) {
-            blockRef = (void*)(unsigned int)aoeObjectId;
-            this_00->SetInt32(0x40f1, &blockRef);
-        }
-        if (this_00->HasField(0x40f3)) {
-            blockRef = (void*)(unsigned int)((Stub*)this)->GetDword_0x3C();
-            this_00->SetInt32(0x40f3, &blockRef);
-        }
-        a = this_00->GetStructField(0x4100);
-        b = this_00->GetStructField(0x40f0);
-    } else {
-        ((CResGFF*)resGff)->WriteFieldDWORD(ps, id, "Id");
-        ((CResGFF*)resGff)->WriteFieldWORD(ps, (unsigned short)effectType, "Type");
-        ((CResGFF*)resGff)->WriteFieldBYTE(ps, (unsigned char)durationType, "DurationType");
-        ((CResGFF*)resGff)->WriteFieldDWORD(ps, duration, "Duration");
-        ((CResGFF*)resGff)->WriteFieldDWORD(ps, elapsed, "Time");
-        ((CResGFF*)resGff)->WriteFieldDWORD(ps, creatorId, "CreatorId");
-        ((CResGFF*)resGff)->WriteFieldDWORD(ps, abilityId, "AbilityId");
-    }
-    ((CDataArrays*)this)->WriteToSave(resGff, parentStruct, &a);
-    engineParams.WriteToSave(resGff, parentStruct, &b);
+    Gff4::Template t(0x31454d47);
+    AddSaveField(t, 0x40e5, 5);
+    AddSaveField(t, 0x40e6, 5);
+    AddSaveField(t, 0x40e7, 5);
+    AddSaveField(t, 0x40e8, 5);
+    AddSaveField(t, 0x40ea, 5);
+    AddSaveField(t, 0x40eb, 5);
+    AddSaveField(t, 0x40ec, 5);
+    AddSaveField(t, 0x40ed, 4);
+    AddSaveField(t, 0x40ee, 5);
+    AddSaveField(t, 0x40f1, 5);
+    AddSaveField(t, 0x40f3, 5);
+    unsigned int r = CDataArrays::DefineSaveStruct(templateSet);
+    AddSaveField(t, 0x4100, r | 0x40000000);
+    AddSaveField(t, 0x40f0, r | 0x40000000);
+    r = ((Gff4::RootedFile*)templateSet)->AddTemplate(&t);
+    return r;
 }

@@ -28,7 +28,6 @@ class CItem;
 class CCItem;
 class ItemPossessor;
 class CCArea;
-class CArea;
 class CCModule;
 class CProjectile;
 class CProjectileManager;
@@ -83,7 +82,7 @@ public:
     void UpdateGUI(float delta, float time);   // 0x005D5460
     void UpdateSound(float dt);                // 0x005D54B0
     void UpdateSoundListener();                // 0x005D6610
-    void SetGUISystem(GUI::DragonAgeGUISystem* sys);  // 0x005D4F20
+    bool SetGUISystem(IGUISystem* sys);  // 0x005D4F20
     void DestroyGUISystem();                   // 0x005D4500
     __forceinline IGUISystem* GetGUISystem() { return guiSystem; }  // inline in the exe's callers
     __forceinline GameModeController* GetGameModeController() { return gameModeController; }  // inline in the exe's callers
@@ -132,7 +131,7 @@ public:
     void AcquireTimeScale(unsigned int creatureId);  // 0x00745DF0
     void RemakeTreeBounds();                   // 0x005D6C20
     void RaiseModulePresave();                 // 0x005D6C40
-    void RefreshAreaCreatureLightSubsets(CArea* area);  // 0x005D6D10
+    void RefreshAreaCreatureLightSubsets(CCArea* area);  // 0x005D6D10
     bool RunScriptOnControlledCreature(ECBase::ECString* scriptName);  // 0x005D6B50
     void NewSaveGame();                        // 0x005D4770
     void DeleteSaveGame();                     // 0x005D4810

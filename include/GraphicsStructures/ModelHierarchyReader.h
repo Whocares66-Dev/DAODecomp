@@ -51,7 +51,7 @@ public:
     bool FinishOwnBlueprint();  // 0x00596820
     bool VisitChildNode(ObjectNodeBlueprint* node);  // 0x0058C1C0
     bool VisitChildNodeAndFinish(void* node);  // 0x0058C1A0
-    bool VisitLightProbeNode(void* probeNode);  // 0x0058C940
+    bool VisitLightProbeNode(ObjectNodeLightProbeBlueprint* probeNode);  // 0x0058C940
     bool VisitMeshNode(void* meshNode);  // 0x0058C850
     bool VisitNodeChildren(ObjectNodeBlueprint* volatile node);  // 0x0058CBD0
 

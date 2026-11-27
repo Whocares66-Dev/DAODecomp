@@ -12,7 +12,6 @@ class CameraRigBehaviour;
 class CameraRigShake;
 class CCObject;
 class CutscenePlayer;
-struct Vec4;
 
 class CameraRig {
 public:
@@ -49,7 +48,7 @@ public:
     bool SetLookAt(const __m128* position, const __m128* target);  // 0x006C3130
     void SetNearFadeTarget(float target, unsigned int objectId);  // 0x006C3C80
     void SetObjectFade(float alpha, unsigned int objectId);  // 0x006C2520
-    bool SetOrbit(const Vec4* a, float b, float c, float d, const Vec4* e);  // 0x006C30D0
+    bool SetOrbit(const Math::Vector4f* a, float b, float c, float d, const Math::Vector4f* e);  // 0x006C30D0
     void SetOrientation(Quaternion* q, float seconds, bool easeKind);  // 0x006C4EC0
     void SetPitch(float pitch);  // 0x006C2BC0
     void SetPosition(const Math::Vector4f* p,float seconds,int easeKind);  // 0x006C45F0

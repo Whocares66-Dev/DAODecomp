@@ -1,108 +1,133 @@
+#include <winsock2.h>
+#include "Fesl/FeslAlloc.h"
+#include "DirtySDK/ProtoUdp.h"
+#include "DirtySDK/Net.h"
+#include "DirtySDK/NetCrit.h"
+#include "DirtySDK/Socket.h"
 #include <string.h>
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+#include <windows.h>
 
-// From src/ThirdParty_DirtySDK/0x0044F530_DirtySDK_ProtoUdpCreate.cpp
-namespace FESL
-{
-void* Alloc(unsigned, unsigned, int);
-}
-namespace DirtySDK
-{
-struct NetCrit {
-    int pad[9];
-};
-struct ProtoUdp {
-    int unk0;
+namespace DirtySDK {
+struct ProtoUdpRef {
+    SocketRec* socket;
     NetCrit crit;
     int group;
     char* buffer;
     unsigned size;
     unsigned capacity;
-    int unk38;
-    unsigned unk3C;
-    int unk40, unk44, unk48, unk4C;
+    unsigned read;
+    unsigned write;
+    sockaddr_in sendAddr;
 };
-int DirtyMemGroupQuery();
-void NetCritInit(NetCrit*, char*);
+}
+
+namespace DirtySDK {
 // FUNCTION: 0x0044F530
-ProtoUdp* ProtoUdpCreate(unsigned size, int count)
+ProtoUdpRef* ProtoUdpCreate(unsigned size, int count)
 {
     unsigned capacity = ((size + 3) & ~3) + 0x14;
     capacity *= count;
     int group = DirtyMemGroupQuery();
-    ProtoUdp* p = (ProtoUdp*)FESL::Alloc(capacity + 0x50, 'pudp', group);
+    ProtoUdpRef* p = (ProtoUdpRef*)FESL::Alloc(capacity + 0x50, 'pudp', group);
     if (!p)
         return 0;
     memset(p, 0, 0x50);
 
     p->group = group;
-    p->unk0 = 0;
+    p->socket = 0;
     NetCritInit(&p->crit, "protoudp");
     p->buffer = (char*)p + 0x50;
     p->size = size;
     p->capacity = capacity;
-    p->unk38 = 0;
-    p->unk3C = (size + 0x14) % capacity;
-    memset((void*)&p->unk40, 0, 16);
+    p->read = 0;
+    p->write = (size + 0x14) % capacity;
+    memset((void*)&p->sendAddr, 0, 16);
     return p;
 }
+
+// FUNCTION: 0x0044F5C0
+int ProtoUdpRecv(ProtoUdpRef* udp, void* dest, unsigned length, ProtoUdpSender* sender) {
+    unsigned count = 0;
+    if (!udp->socket) return -1;
+    NetCritEnter(&udp->crit);
+    unsigned pos = (udp->size + udp->read + 20) % udp->capacity;
+    if (pos != udp->write) {
+        char* entry = udp->buffer + pos;
+        count = *(unsigned*)entry;
+        if (length < count) {
+            count = -1; goto done;
+        }
+        if (sender) *sender = *(ProtoUdpSender*)(entry + 4);
+        memcpy(dest, entry + 20, count);
+        udp->read = pos;
+    }
+done: NetCritLeave(&udp->crit);
+    return count;
 }
 
-// From src/ThirdParty_DirtySDK/0x0044F660_DirtySDK_ProtoUdpSend.cpp
-namespace DirtySDK
-{
-int SocketSendto(int socket, int data, int length, int flags, int address, int addressLength);
 // FUNCTION: 0x0044F660
-int ProtoUdpSend(int* socket, int data, int length, int address, int flags)
+int ProtoUdpSend(ProtoUdpRef* udp, const char* data, int length, const sockaddr* address)
 {
-    if (*socket == 0)
+    if (udp->socket == 0)
         return -1;
-    return SocketSendto(*socket, data, length, 0, address, 0x10);
-}
+    return SocketSendto(udp->socket, data, length, 0, address, 0x10);
 }
 
-// From src/ThirdParty_DirtySDK/0x0044F780_DirtySDK_ProtoUdpOpen.cpp
-namespace DirtySDK
-{
-struct SocketT;
-struct ProtoUdpT {
-    SocketT* socket;
-    int pad[15];
-    int unk40, unk44, unk48, unk4C;
-};
-struct SockAddr {
-    short family;
-    union {
-        short port;
-        struct {
-            unsigned char hi, lo;
-        };
-    };
-    int addr;
-    int zero1;
-    int zero2;
-};
-void SocketClose(SocketT*);
-SocketT* SocketOpen(int, int, int);
-int SocketBind(SocketT*, SockAddr*, int);
+// FUNCTION: 0x0044F690
+void ProtoUdpUpdate(ProtoUdpRef* udp) {
+ if (udp->socket && NetCritTry(&udp->crit)) {
+  while (udp->read != udp->write) {
+    int* entry = (int*)(udp->write + udp->buffer);
+    int fromStorage[4]; sockaddr_in& from = *(sockaddr_in*)fromStorage;
+    int len = 16;
+    int result = SocketRecvfrom(udp->socket, (char*)(entry + 5), udp->size, 0, (sockaddr*)&from, &len);
+    if (result <= 0) break;
+    if (!((from.sin_addr.s_addr != udp->sendAddr.sin_addr.s_addr) & (udp->sendAddr.sin_addr.s_addr != 0)) && !((from.sin_port != udp->sendAddr.sin_port) & (udp->sendAddr.sin_port != 0))) {
+     entry[0] = result;
+     *(sockaddr_in*)(entry + 1) = from;
+     udp->write = (udp->write + udp->size + 20) % udp->capacity;
+    }
+  }
+  NetCritLeave(&udp->crit);
+  _ReadWriteBarrier();
+ }
+}
+
 // FUNCTION: 0x0044F780
-int ProtoUdpOpen(ProtoUdpT* state, int port)
+int ProtoUdpOpen(ProtoUdpRef* state, int port)
 {
     if (state->socket) {
         SocketClose(state->socket);
         state->socket = 0;
     }
-    memset(&state->unk40, 0, 16);
+    memset(&state->sendAddr, 0, 16);
     state->socket = SocketOpen(2, 2, 0);
     if (!state->socket)
         return -1;
-    SockAddr addr;
-    addr.family = 2;
-    addr.addr = 0;
-    addr.zero1 = 0;
-    addr.zero2 = 0;
-    addr.port = 0;
-    addr.hi = (unsigned char)(port >> 8);
-    addr.lo = (unsigned char)port;
-    return SocketBind(state->socket, &addr, 16);
+    int addressStorage[4]; sockaddr_in& addr = *(sockaddr_in*)addressStorage;
+    addr.sin_family = 2;
+    addr.sin_addr.s_addr = 0;
+    ((int*)addr.sin_zero)[0] = 0;
+    ((int*)addr.sin_zero)[1] = 0;
+    addr.sin_port = 0;
+    ((unsigned char*)&addr.sin_port)[0] = (unsigned char)(port >> 8);
+    ((unsigned char*)&addr.sin_port)[1] = (unsigned char)port;
+    return SocketBind(state->socket, (sockaddr*)&addr, 16);
+}
+
+// FUNCTION: 0x0044F810
+void ProtoUdpDestroy(ProtoUdpRef* udp) {
+    SocketRec* socket = udp->socket;
+    if (socket != 0) {
+        SocketClose(socket);
+        udp->socket = 0;
+    }
+    _ReadWriteBarrier();
+    memset(&udp->sendAddr, 0, 16);
+    _ReadWriteBarrier();
+    NetCritKill(&udp->crit);
+    FESL::Free(udp, 0x70756470, udp->group);
 }
 }

@@ -479,11 +479,7 @@ protected:
         pDisplayCallback = callbackArg;
         DisplayCallbackUserPtr = userPtrArg;
     }
-    virtual void DoDisplayCallback()
-    {
-        if (pDisplayCallback)
-        (*pDisplayCallback)(DisplayCallbackUserPtr);
-    }
+    virtual void DoDisplayCallback();  // 0x0091FD40
 
     void DoMouseDrag();
 
@@ -647,7 +643,7 @@ protected:
     }
 
     virtual bool FindMember(GASStringContext *psc, const GASString& name, GASMember* pmember);
-    virtual bool InstanceOf(GASEnvironment* penv, const GASObject* prototype, bool inclInterfaces = true) const;
+    virtual bool InstanceOf(GASEnvironment* penv, const GASObject* prototype, bool inclInterfaces = true) const;  // 0x0097BD60
     virtual bool Watch(GASStringContext *psc, const GASString& prop, const GASFunctionRef& callback, const GASValue& userData);
     virtual bool Unwatch(GASStringContext *psc, const GASString& prop);
 
@@ -685,7 +681,7 @@ protected:
 
     virtual bool ExecuteEvent(const GFxEventId& id);
 
-    virtual bool ExecuteFunction(const GASFunctionRef& function, const GASValueArray& params);
+    virtual bool ExecuteFunction(const GASFunctionRef& function, const GASValueArray& params);  // 0x0097E6C0
 
     virtual bool ExecuteCFunction(const GASCFunctionPtr function, const GASValueArray& params);
 

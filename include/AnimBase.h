@@ -45,8 +45,8 @@ public:
     ClipEventsEntry* FindNodeByAnimationId(unsigned int animId);                 // 0x00A5E500
     int GetNodeLengthById(unsigned int animId);                                  // 0x00A5F7A0
     int GetNodeLengthByName(void* name);                                         // 0x00A5EE50
-    static bool __stdcall CacheClipEvents(Map<int, ClipEventsEntry*>* cache, const ECBase::ECString& clip, unsigned int hash);  // 0x00A60150
-    static bool __stdcall CacheClipGad(Map<int, AnimClip*>* cache, const ECBase::ECString& clip, unsigned int hash);  // 0x00A60010
+    bool CacheClipEvents(Map<int, ClipEventsEntry*>* cache, const ECBase::ECString& clip, unsigned int hash);  // 0x00A60150
+    bool CacheClipGad(Map<int, AnimClip*>* cache, const ECBase::ECString& clip, unsigned int hash);  // 0x00A60010
     AnimClip* GetNodeById(unsigned int animId);                                  // 0x00A5E390: GetNodeLengthById 0x00A5F7C3 calls AnimClip::GetLengthMs 0x00A38ED0 on the result
     void* GetOrientation(void* outQuat);                                         // 0x00A5CD00
     void* GetPosition(void* outPosition);                                        // 0x00A5D9B0
@@ -208,3 +208,8 @@ typedef char AnimBase_currentAnimName_at_0x120[offsetof(AnimBase, currentAnimNam
 typedef char AnimBase_lodModelNames_at_0x168[offsetof(AnimBase, lodModelNames) == 0x168 ? 1 : -1];
 typedef char AnimBase_faceAnimName_at_0x1B4[offsetof(AnimBase, faceAnimName) == 0x1B4 ? 1 : -1];
 typedef char AnimBase_weightRequests_at_0x208[offsetof(AnimBase, weightRequests) == 0x208 ? 1 : -1];
+
+// Include the real nested type after its enclosing class is declared.
+#define DAO_ANIMBASE_CLASS_DECLARED
+#include "AnimBase/ClipEventsEntry.h"
+#undef DAO_ANIMBASE_CLASS_DECLARED

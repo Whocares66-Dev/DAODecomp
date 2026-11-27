@@ -7,6 +7,8 @@ namespace DirtySDK {
 
 struct NetCrit;
 
+typedef void (__cdecl* NetIdleCallback)(void*);
+
 void __cdecl NetLibIdleThread(); // 0x00444980
 unsigned int __cdecl NetTickQpc(); // 0x004449C0
 unsigned int __cdecl NetTick(); // 0x004449F0
@@ -18,8 +20,8 @@ void __cdecl NetCritLeave(NetCrit* crit); // 0x00444B30
 void __cdecl NetLibCreate(int priority); // 0x00444B70
 void __cdecl NetLibDestroy(); // 0x00444C60
 void __cdecl NetIdleReset(); // 0x0044C0C0
-void __cdecl NetIdleAdd(void* proc, void* ref); // 0x0044C0D0
-void __cdecl NetIdleDel(void* proc, void* ref); // 0x0044C100
+void __cdecl NetIdleAdd(NetIdleCallback proc, void* ref); // 0x0044C0D0
+void __cdecl NetIdleDel(NetIdleCallback proc, void* ref); // 0x0044C100
 void __cdecl NetIdleSync(); // 0x0044C160
 void __cdecl NetIdleCall(); // 0x0044C180
 void __cdecl DirtyMemGroupEnter(int group); // 0x0044C230

@@ -24,55 +24,12 @@ template<> std::vector<Animation::ModelAnimationTree::Entry>::~vector();
 template<> __declspec(noinline) void std::vector<void*>::_Tidy() throw();
 template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString&);
 
-namespace Animation {
-struct BlendTreeNode {
-    int pad[8];
-};
-}
+template<> void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode&);
 
 static __forceinline ECBase::ECDynArray<ModelAnimationTree::Entry>& TreeEntries(ModelAnimationTree* t)
 {
     return reinterpret_cast<ECBase::ECDynArray<ModelAnimationTree::Entry>&>(t->entries);
 }
-
-struct CheckedEntryIterator {
-    const ECBase::ECDynArray<ModelAnimationTree::Entry>* _Mycont;
-    ModelAnimationTree::Entry* _Myptr;
-
-    __forceinline CheckedEntryIterator(ModelAnimationTree::Entry* p,
-                                       const ECBase::ECDynArray<ModelAnimationTree::Entry>* c)
-    {
-        if (!(c != 0 && c->RawFirst() <= p && p <= c->RawLast())) {
-            _invalid_parameter_noinfo();
-        }
-        _Mycont = c;
-        _Myptr = p;
-    }
-
-    __forceinline CheckedEntryIterator operator-(int off) const
-    {
-        CheckedEntryIterator tmp = *this;
-        if (!(tmp._Mycont != 0)) {
-            _invalid_parameter_noinfo();
-        }
-        if (!(tmp._Myptr - off <= tmp._Mycont->RawLast() && tmp._Myptr - off >= tmp._Mycont->RawFirst())) {
-            _invalid_parameter_noinfo();
-        }
-        tmp._Myptr -= off;
-        return tmp;
-    }
-
-    __forceinline ModelAnimationTree::Entry& operator*() const
-    {
-        if (!(_Mycont != 0)) {
-            _invalid_parameter_noinfo();
-        }
-        if (!(_Myptr < _Mycont->RawLast())) {
-            _invalid_parameter_noinfo();
-        }
-        return *_Myptr;
-    }
-};
 
 static __forceinline unsigned int DumpEntriesSize(ModelAnimationTree* t)
 {
@@ -80,6 +37,67 @@ static __forceinline unsigned int DumpEntriesSize(ModelAnimationTree* t)
     if (!b)
         return 0;
     return (*(int volatile*)&TreeEntries(t).RawLastRef() - b) / 0x34;
+}
+
+// FUNCTION: 0x00811BE0
+void ModelAnimationTree::Entry::Advance(double dt, unsigned int flags)
+{
+ if (rate != 0.0f) {
+  int step = (int)((double)rate * dt);
+  int v = (int)(unsigned short)step + (int)playhead;
+  unsigned char nf = (unsigned char)~flags;
+  if (nf & 1) {
+   v = (v + 0x10000) % 0x10000;
+  } else {
+   v &= (v <= 0) - 1;
+   if (v >= 0xffff) v = 0xffff;
+  }
+  playhead = (unsigned short)v;
+ }
+}
+
+// FUNCTION: 0x00811C70
+void ModelAnimationTree::Entry::RetireIfFinished(void* model, unsigned int flags)
+{
+	if (alive) {
+		float zero = 0.0f;
+		int keep = ((flags & 1) == 0) || playhead != 0xffff || tween.unk4 > zero;
+		unsigned char keepByte = (unsigned char)keep;
+		*(unsigned char*)&alive = keepByte;
+		if (!keepByte) {
+			tween.SetImmediate(0.0f);
+			unk24 = -1.0f;
+			((GraphicsStructures::Object*)model)->ReleaseTrackRow(clipId);
+			clipId = 0xffff;
+		}
+	}
+}
+
+// FUNCTION: 0x00811CE0
+float ModelAnimationTree::Entry::GetClipLength()
+{
+    float result = -1.0f;
+    if (target != 0) {
+        ModelAnimation* animation = reinterpret_cast<ModelAnimation*>(Get());
+        animation->Load();
+        result = animation->clipLength;
+    }
+    return result;
+}
+
+// FUNCTION: 0x00811E90
+ModelAnimationTree::Entry& ModelAnimationTree::Entry::operator=(const Entry& other)
+{
+    Multithreading::SynchSafePointer<int>::operator=(other);
+    memcpy(&tween, &other.tween, sizeof(tween));
+    rate = other.rate;
+    unk24 = other.unk24;
+    unk28 = other.unk28;
+    clipId = other.clipId;
+    playhead = other.playhead;
+    previousTime = other.previousTime;
+    alive = other.alive;
+    return *this;
 }
 
 // FUNCTION: 0x008134B0
@@ -99,6 +117,22 @@ float ModelAnimationTree::GetWeightByName(const void* name)
 bool ModelAnimationTree::HasNode(const void* nameKey)
 {
     return FindNode(nameKey) != -1;
+}
+
+// FUNCTION: 0x00813670
+void ModelAnimationTree::Entry::SetTime(float* seconds)
+{
+	double t = (double)*seconds * 65535.0;
+	double r = t / (double)GetClipLength();
+	playhead = (unsigned short)(int)r;
+}
+
+// FUNCTION: 0x008136C0
+void ModelAnimationTree::Entry::SetPreviousTime(float* seconds)
+{
+	double t = (double)*seconds * 65535.0;
+	double r = t / (double)GetClipLength();
+	previousTime = (unsigned short)(int)r;
 }
 
 // FUNCTION: 0x00813710
@@ -391,6 +425,56 @@ float ModelAnimationTree::GetClipLength(void* node)
     return result;
 }
 
+static __forceinline unsigned char ReadClipAdditive(ModelAnimationTree::Entry* entry)
+{
+    if (entry->target) {
+        ModelAnimation* animation = static_cast<ModelAnimation*>(reinterpret_cast<Stub*>(entry)->GetDword_0x0());
+        animation->Load();
+        return animation->unk2d;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00813EE0
+bool ModelAnimationTree::IsAdditive(void* node, unsigned char* out)
+{
+    bool result = false;
+    int index = FindNode(node);
+    Entry* entry = 0;
+    if (index != -1)
+        entry = &TreeEntries(this)[index];
+    if (entry) {
+        result = true;
+        *out = ReadClipAdditive(entry);
+    }
+    return result;
+}
+
+static __forceinline unsigned char ReadClipOverride(ModelAnimationTree::Entry* entry)
+{
+    if (entry->target) {
+        ModelAnimation* animation = static_cast<ModelAnimation*>(reinterpret_cast<Stub*>(entry)->GetDword_0x0());
+        animation->Load();
+        return animation->unk2C;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00813F70
+bool ModelAnimationTree::IsOverride(void* node, unsigned char* out)
+{
+    bool result = false;
+    int index = FindNode(node);
+    Entry* entry = 0;
+    if (index != -1)
+        entry = &TreeEntries(this)[index];
+    if (entry) {
+        result = true;
+        *out = ReadClipOverride(entry);
+    }
+    return result;
+}
+
 // FUNCTION: 0x00814000
 int ModelAnimationTree::CountClips()
 {
@@ -438,16 +522,11 @@ void ModelAnimationTree::GetMemoryFootprint(int* bytes, int* other)
 // FUNCTION: 0x008141B0
 void ModelAnimationTree::EntryRange(void** begin, void** end)
 {
-    ECBase::ECDynArray<Entry>* vec = reinterpret_cast<ECBase::ECDynArray<Entry>*>(this);
-    if (vec->RawFirst() != 0) {
-        int diff = (int)vec->RawLast() - (int)vec->RawFirst();
-        if (diff / 0x34 != 0) {
-            CheckedEntryIterator b(vec->RawFirst(), vec);
-            *begin = &*b;
-            CheckedEntryIterator e(vec->RawLast(), vec);
-            *end = &*(e - 1) + 1;
-            return;
-        }
+    std::vector<Entry>* vec = reinterpret_cast<std::vector<Entry>*>(this);
+    if (!vec->empty()) {
+        *begin = &*vec->begin();
+        *end = &*(vec->end() - 1) + 1;
+        return;
     }
     *begin = 0;
     *end = 0;

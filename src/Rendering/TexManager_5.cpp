@@ -4,17 +4,6 @@
 #include "ECBase/ECDynArray.h"
 #include "Graphics/GraphicsDriver.h"
 
-namespace TexManager {
-
-class TextureManager {
-public:
-    int pad0[0xac / 4];
-    int mipSkip;
-    void SetMipSkip(int mipSkip);
-};
-
-}
-
 namespace TexManager { class Texture { public: char pad0[0x1c]; char freeFlag; }; struct PoolEntry { Texture* texture; int unk4; }; struct TextureShape { int pad[5]; }; }
 typedef std::map<TexManager::TextureShape, ECBase::ECDynArray<TexManager::PoolEntry> >::_Mybase TexturePoolTree;
 template<> void TexturePoolTree::_Erase(_Nodeptr);
@@ -59,14 +48,6 @@ class TexturePool { public:
 void DestroyAll(); void SubtractTextureSize(Texture*);
 char pad0[0x14]; typedef Core::Map<TextureShape,ECBase::ECDynArray<PoolEntry> > Table; Table shapes; Multithreading::Mutex mutex; int unk64; int pooledBytes; int freeCount;
 }; }
-
-// From src/Rendering/0x00844F70_TexManager_TextureManager_SetMipSkip.cpp
-// FUNCTION: 0x00844F70
-void TexManager::TextureManager::SetMipSkip(int mipSkip) {
-    if (this->mipSkip != mipSkip) {
-        this->mipSkip = mipSkip;
-    }
-}
 
 // From src/Rendering/0x008490A0_TexManager_TexturePool_DestroyAll.cpp
 // FUNCTION: 0x008490A0

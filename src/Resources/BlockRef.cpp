@@ -1,75 +1,42 @@
 #include "Gff4/BlockRef.h"
-#include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
 #include "Gff4/Block.h"
-#include "Gff4/File.h"
-#include "Gff4/TemplateView.h" // verified class header (tools/adopt.py)
-#include "Gff4/Field.h" // verified class header (tools/adopt.py)
-#include "Gff4/Block.h" // verified class header (tools/adopt.py)
-#include <xmmintrin.h>
-#include <string.h>
 #include "Gff4/Field.h"
+#include "Gff4/File.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
+#include <string.h>
+#include <xmmintrin.h>
 
-namespace Gff4
-{
-__forceinline unsigned int GetFieldOffset(const Field* field)
+static __forceinline unsigned int GetFieldOffset(const Gff4::Field* field)
 {
     return field->unk08;
 }
-}
 
-static __forceinline Gff4::TemplateView* View(Gff4::BlockRef* r, Gff4::TemplateView* out)
+static __forceinline Gff4::Field* Find(Gff4::BlockRef* ref, Gff4::TemplateView* out, unsigned int id)
 {
-    Gff4::File* f = r->block->file;
-    return f->GetTemplateViewRef(out, r->offset);
+    Gff4::File* file = ref->block->file;
+    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
 }
 
-static __forceinline void* Find(Gff4::BlockRef* r, Gff4::TemplateView* out, unsigned int id)
-{
-    Gff4::File* f = r->block->file;
-    return f->GetTemplateViewRef(out, r->offset)->FindFieldById(id);
-}
-
-namespace Gff4
-{
-struct GenericListRef {
-    Block* block; // +0
-    unsigned int unk4; // +4
-    unsigned int flags; // +8
-};
-}
-
-static __forceinline unsigned int Add2(unsigned int a, unsigned int b)
+static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
 {
     return a + b;
 }
 
-namespace Gff4
+static __forceinline Gff4::File* PrepareListLayout(Gff4::Block* block, unsigned int& size,
+                                                 unsigned int& padding, unsigned int& alignment)
 {
-struct FieldDesc {
-    unsigned int unk0;
-    TypeWord typeWord; // +4
-    unsigned int offset; // +8
-};
+    Gff4::File* file = block->file;
+    alignment = padding = size = 0;
+    return file;
 }
 
-__forceinline unsigned int AddOffset(int a, unsigned int b)
+static __forceinline void SetStructListRef(Gff4::BlockRef* result, Gff4::Block* block,
+                                           unsigned int offset, unsigned int type)
 {
-    return a + b;
-}
-
-namespace Gff4
-{
-class Block;
-}
-
-namespace Gff4
-{
-__forceinline unsigned int GetOffset(const Field* field)
-{
-    return field->unk08;
-}
+    result->unk4 = offset;
+    result->block = block;
+    result->offset = type;
 }
 
 // From src/Resources/BlockRef.cpp
@@ -149,6 +116,29 @@ void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void* value)
     }
 }
 
+// FUNCTION: 0x004799E0
+void Gff4::BlockRef::SetStringById(unsigned int id, void* value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field* field = static_cast<Gff4::Field*>(view.FindFieldById(id));
+    if (field != 0) {
+        unsigned int tw = field->typeWord;
+        bool neg = ((tw >> 31) & 1) != 0;
+        if (!neg) {
+            bool f29 = ((tw >> 29) & 1) != 0;
+            if (!f29) {
+                bool f30 = ((tw >> 30) & 1) != 0;
+                if (!f30) {
+                    if ((tw & 0xffff) == 0xe) {
+                        block->SetString(field->unk08 + unk4, static_cast<std::wstring*>(value));
+                    }
+                }
+            }
+        }
+    }
+}
+
 // From src/Resources/0x0047C8E0_Gff4_BlockRef_GetRawDword.cpp
 // FUNCTION: 0x0047C8E0
 unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int* defaultValue)
@@ -200,6 +190,23 @@ bool Gff4::BlockRef::HasField(unsigned int id)
     Gff4::TemplateView buf;
     Gff4::File* f = block->file;
     return f->GetTemplateViewRef(&buf, offset)->FindFieldById(id) != 0;
+}
+
+// FUNCTION: 0x004D9FC0
+Gff4::BlockRef Gff4::BlockRef::GetStructField(unsigned int fieldId)
+{
+    TemplateView view;
+    Field* field = Find(this, &view, fieldId);
+    if (field) {
+        fieldId = field->typeWord;
+        unsigned char isStruct = (unsigned char)(fieldId >> 30);
+        if (isStruct & 1) {
+            unsigned int fieldOffset = field->unk08;
+            fieldId &= 0xbfffffff;
+            return BlockRef(block, fieldOffset + unk4, TypeWord(fieldId));
+        }
+    }
+    return BlockRef(0, 0, TypeWord(0));
 }
 
 // From src/Resources/0x004DA040_Gff4_BlockRef_GetStructListField.cpp
@@ -286,11 +293,62 @@ bool Gff4::BlockRef::IsFieldUnset(unsigned int id)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::FieldDesc* fd = (Gff4::FieldDesc*)view.FindFieldById(id);
-    if (fd != 0) {
-        return block->IsUnset(Add2(*(volatile unsigned int*)&unk4, *(volatile unsigned int*)&fd->offset), fd->typeWord);
+    Gff4::Field* field = view.FindFieldById(id);
+    if (field != 0) {
+        return block->IsUnset(AddOffset(static_cast<volatile unsigned int&>(unk4), static_cast<volatile Gff4::Field*>(field)->unk08),
+                              TypeWord(field->typeWord));
     }
     return true;
+}
+
+// FUNCTION: 0x004DB2E0
+void* Gff4::BlockRef::GetStructListElement(void* out, unsigned int index)
+{
+    Block* volatile child = 0;
+    if (block->FindChild(unk4, (Block**)&child)) {
+        int size = block->file->GetTypeSizeFwd(TypeWord(offset));
+        SetStructListRef(static_cast<BlockRef*>(out), child, size * index + 4, offset & 0xbfffffff);
+        return out;
+    }
+    Gff4::BlockRef* o = (Gff4::BlockRef*)out;
+    o->block = 0;
+    o->unk4 = 0;
+    o->offset = 0;
+    return out;
+}
+
+// FUNCTION: 0x004DB360
+unsigned int* Gff4::BlockRef::ReadDword(unsigned int* out)
+{
+    unsigned int v = block->ReadUint32Checked(unk4, TypeWord(4));
+    *out = v;
+    return out;
+}
+
+// FUNCTION: 0x004DD730
+void Gff4::BlockRef::ResizeList(unsigned int count)
+{
+    unsigned int listCount = GetListCount();
+    unsigned int n = count;
+    if (n == 0) {
+        block->RemoveChild(unk4);
+        return;
+    }
+    if (n != listCount) {
+        Gff4::Block* child = 0;
+        if (block->FindChild(unk4, &child)) {
+            TypeWord type(offset | 0x80000000);
+            unsigned int outSize, outPadded, outAlign;
+            PrepareListLayout(block, outSize, outPadded, outAlign)->GetTypeLayoutFwd(type,n,0,&outSize,&outPadded,&outAlign);
+            Gff4::Block* target = *(Block* volatile*)&child;
+            target->WriteUint32(0, &count);
+            target->ResizeData(outSize, outPadded, outAlign);
+        } else {
+            TypeWord type(offset | 0x80000000);
+            Block* created = block->file->NewBlockFwd(type, n, 0);
+            block->SetChild(unk4, created);
+        }
+    }
 }
 
 // From src/Resources/0x004DD910_Gff4_BlockRef_AppendStructListElement.cpp
@@ -397,6 +455,19 @@ void* Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, void* defaultVa
     return *(void**)defaultValue;
 }
 
+// From src/Resources/0x0062AB60_Gff4_BlockRef_GetUInt8.cpp
+// FUNCTION: 0x0062AB60
+unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char* defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field* field = static_cast<Gff4::Field*>(view.FindFieldById(fieldId));
+    if (field != 0) {
+        return block->ReadByteChecked(unk4 + GetFieldOffset(field), reinterpret_cast<const TypeWord&>(field->typeWord));
+    }
+    return *defaultValue;
+}
+
 // From src/Resources/0x0062F610_Gff4_BlockRef_SetFloat.cpp
 // FUNCTION: 0x0062F610
 void Gff4::BlockRef::SetFloat(unsigned int fieldId, float* value)
@@ -442,6 +513,19 @@ void Gff4::BlockRef::SetTlkString(unsigned int fieldId, void* value)
             }
         }
     }
+}
+
+// From src/Resources/0x006315C0_Gff4_BlockRef_GetFloat.cpp
+// FUNCTION: 0x006315C0
+float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float& defaultValue)
+{
+    TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Field* field = static_cast<Field*>(view.FindFieldById(fieldId));
+    if (field) {
+        return block->ReadFloatAt(unk4 + GetFieldOffset(field), reinterpret_cast<const TypeWord&>(field->typeWord));
+    }
+    return defaultValue;
 }
 
 // From src/Resources/0x00642D10_Gff4_BlockRef_ResolveStruct.cpp
@@ -492,6 +576,54 @@ int* Gff4::BlockRef::GetTypeWord(int* out)
 {
     *out = offset;
     return out;
+}
+
+// FUNCTION: 0x00643220
+Gff4::Handle Gff4::BlockRef::ResolveReference()
+{
+    Gff4::Block* child = 0;
+    Gff4::Handle r;
+    if (block->FindChild(unk4, &child)) {
+        unsigned char bit;
+        {
+            int type;
+            bit = static_cast<unsigned char>(static_cast<unsigned int>(*GetTypeWord(&type)) >> 30);
+        }
+        if (bit & 1) {
+            int type;
+            unsigned int* tw = reinterpret_cast<unsigned int*>(GetTypeWord(&type));
+            *tw = *tw & 0xbfffffff;
+            unsigned int v = *tw;
+            r.unk4 = 0;
+            r.block = child;
+            r.typeWord = v;
+            return r;
+        }
+    }
+    r.block = 0;
+    r.typeWord = 0;
+    r.unk4 = 0;
+    return r;
+}
+
+// FUNCTION: 0x006432A0
+void Gff4::BlockRef::SetWideString(int fieldId, void* text)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field* field = static_cast<Gff4::Field*>(view.FindFieldById(fieldId));
+    if (field != 0) {
+        unsigned int t = field->typeWord;
+        bool neg = ((t >> 31) & 1) != 0;
+        if (neg) return;
+        bool f29 = ((t >> 29) & 1) != 0;
+        if (f29) return;
+        bool f30 = ((t >> 30) & 1) != 0;
+        if (f30) return;
+        if ((t & 0xffff) == 0xe) {
+            block->SetStringPtr(field->unk08 + unk4, static_cast<wchar_t**>(text));
+        }
+    }
 }
 
 // From src/Resources/0x00643390_Gff4_BlockRef_SetUInt64.cpp
@@ -580,6 +712,22 @@ void Gff4::BlockRef::SetQuaternion(unsigned int label, void* value)
     }
 }
 
+// FUNCTION: 0x0069BE50
+void Gff4::BlockRef::SetListElementString(int index, void* str)
+{
+    Gff4::Block* child = 0;
+    if (block->FindChild(unk4, &child)) {
+        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
+        child->SetString(size * index + 4, static_cast<std::wstring*>(str));
+    }
+}
+
+// FUNCTION: 0x0069F9F0
+void Gff4::BlockRef::SetReferenceNull()
+{
+    block->RemoveChild(unk4);
+}
+
 // From src/Resources/0x006A4860_Gff4_BlockRef_SetSint16.cpp
 // FUNCTION: 0x006A4860
 void Gff4::BlockRef::SetSint16(unsigned int fieldId, void* value)
@@ -604,6 +752,19 @@ void Gff4::BlockRef::SetSint16(unsigned int fieldId, void* value)
     }
 }
 
+// From src/Resources/0x006AD530_Gff4_BlockRef_GetUInt16.cpp
+// FUNCTION: 0x006AD530
+unsigned short Gff4::BlockRef::GetUInt16(int fieldId, short* defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field* field = static_cast<Gff4::Field*>(view.FindFieldById(fieldId));
+    if (field != 0) {
+        return block->ReadUInt16Checked(unk4 + GetFieldOffset(field), reinterpret_cast<const TypeWord&>(field->typeWord));
+    }
+    return *defaultValue;
+}
+
 // From src/Resources/0x006EB250_Gff4_BlockRef_SetUInt16.cpp
 // FUNCTION: 0x006EB250
 void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short* value)
@@ -625,6 +786,16 @@ void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short* value)
         if ((t & 0xffff) != 2)
             return;
         block->WriteUInt16(field->unk08 + unk4, value);
+    }
+}
+
+// FUNCTION: 0x00799C30
+void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float* vec3)
+{
+    Block* child = 0;
+    if (block->FindChild(unk4, &child)) {
+        unsigned int sz = block->file->GetTypeSizeFwd(TypeWord(offset));
+        child->WriteVector4AlignedAt(sz * index + 4, reinterpret_cast<__m128*>(const_cast<float*>(vec3)));
     }
 }
 
@@ -704,43 +875,4 @@ float Gff4::BlockRef::GetListElementFloat(unsigned int index)
         return child->ReadFloatAt(size * index + 4, TypeWord(offset));
     }
     return 0.0f;
-}
-
-// From src/Resources/0x0062AB60_Gff4_BlockRef_GetUInt8.cpp
-// FUNCTION: 0x0062AB60
-unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char* defaultValue)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field* field = static_cast<Gff4::Field*>(view.FindFieldById(fieldId));
-    if (field != 0) {
-        return block->ReadByteChecked(unk4 + GetOffset(field), reinterpret_cast<const TypeWord&>(field->typeWord));
-    }
-    return *defaultValue;
-}
-
-// From src/Resources/0x006315C0_Gff4_BlockRef_GetFloat.cpp
-// FUNCTION: 0x006315C0
-float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float& defaultValue)
-{
-    TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Field* field = static_cast<Field*>(view.FindFieldById(fieldId));
-    if (field) {
-        return block->ReadFloatAt(unk4 + GetOffset(field), reinterpret_cast<const TypeWord&>(field->typeWord));
-    }
-    return defaultValue;
-}
-
-// From src/Resources/0x006AD530_Gff4_BlockRef_GetUInt16.cpp
-// FUNCTION: 0x006AD530
-unsigned short Gff4::BlockRef::GetUInt16(int fieldId, short* defaultValue)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field* field = static_cast<Gff4::Field*>(view.FindFieldById(fieldId));
-    if (field != 0) {
-        return block->ReadUInt16Checked(unk4 + GetOffset(field), reinterpret_cast<const TypeWord&>(field->typeWord));
-    }
-    return *defaultValue;
 }

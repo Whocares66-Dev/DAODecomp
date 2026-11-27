@@ -1,12 +1,12 @@
 #pragma once
 #include <stddef.h>
+#include <utility>
 #include "ECBase/ECString.h"
 
 namespace ECFileAccess {
 // One alias: name, path, next node (a singly linked list; Clear/Add/Remove walk it).
 struct AliasNode {
-    ECBase::ECString key;    // +0x0
-    ECBase::ECString value;  // +0x1C
+    std::pair<ECBase::ECString, ECBase::ECString> entry;  // +0x0
     AliasNode* next;         // +0x38
 };
 

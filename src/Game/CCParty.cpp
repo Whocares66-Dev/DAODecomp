@@ -68,6 +68,7 @@
 #include "FollowerInfo.h"
 #include "Map.h"
 #include "PartyStoredItem.h"
+#include "Stub.h"
 #include "SmartData/ObjectIDMemberLookup.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
 
@@ -235,6 +236,14 @@ template<> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler()
 {
     typedef bool (CCParty::*Callback)(SelectPartyMemberIndexMessage*);
     *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_SelectPartyMemberIndexMessage;
+}
+
+// These callers use the folded, out-of-line array accessor. Keeping the body
+// opaque preserves the separate reads of attributes across calls.
+template<class T>
+static __forceinline ECBase::ECDynArray<T>* GetArrayValue(SmartData::Attribute<ECBase::ECDynArray<T> >& attribute)
+{
+    return static_cast<ECBase::ECDynArray<T>*>(reinterpret_cast<Stub*>(&attribute)->GetAddress_0xC());
 }
 
 static __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int value)
@@ -1316,6 +1325,31 @@ int CCParty::ForScript_GetFollowerApproval(unsigned int key)
     return 0;
 }
 
+template<> inline __declspec(noinline) ECBase::ECDynArray<CCCreature*>*
+SmartData::Attribute<ECBase::ECDynArray<CCCreature*> >::GetValueAddress()
+{
+    return &this->value;
+}
+
+// FUNCTION: 0x00634260
+void __stdcall CCParty::RebuildSelectionIds(ECBase::ECDynArray<unsigned int>& ids,
+                                           SmartData::Attribute<ECBase::ECDynArray<CCCreature*> >& objects)
+{
+    ids.FUN_005198D0(false);
+    unsigned int i = 0;
+    ECBase::ECDynArray<CCCreature*>* src = objects.GetValueAddress();
+    if (objects.GetValueAddress()->size() > 0) {
+        do {
+            CCCreature* creature = (*src)[i];
+            if (creature) {
+                unsigned int id = creature->CGameObject_data.Get();
+                ids.push_back(id);
+            }
+            ++i;
+        } while (i < src->size());
+    }
+}
+
 // FUNCTION: 0x006342E0
 int CCParty::ForScript_AddNonPartyFollower(unsigned int id)
 {
@@ -1620,6 +1654,50 @@ void CCParty::SelectFirstControllable()
     }
 }
 
+template<> inline __declspec(noinline) ECBase::ECDynArray<unsigned int>*
+SmartData::Attribute<ECBase::ECDynArray<unsigned int> >::GetValueAddress()
+{
+    return &this->value;
+}
+
+// FUNCTION: 0x00636CD0
+bool CCParty::CycleSelection(int step)
+{
+    CClientExoApp* app = g_clientExoApp;
+    CCParty* self = this;
+    if (app == 0) {
+        return false;
+    }
+    ECBase::ECDynArray<unsigned int>* vec = self->members.GetValueAddress();
+    if (!self->members.GetValueAddress()->empty()) {
+        volatile unsigned int local = (unsigned int)app->GetControlledCreatureId();
+        unsigned int count = vec->InlineSize();
+        unsigned int index = vec->IndexOf(const_cast<const unsigned int&>(local));
+        if (index != 0xffffffff) {
+            unsigned int* p;
+            CCCreature* creature;
+            do {
+                do {
+                    do {
+                        index = (index + count + step) % count;
+                        p = &(*vec)[index];
+                    } while (*(int*)p == -1);
+                    p = &(*vec)[index];
+                    if (*p == local)
+                        goto done;
+                    p = &(*vec)[index];
+                    creature = g_clientExoApp->GetCreatureById(*p);
+                } while (!creature->controllable);
+            } while (creature->IsDead() != 0);
+        done:
+            unsigned int* q = static_cast<unsigned int*>(vec->At(index));
+            self->SetSelection(*q, 1, 1);
+            return true;
+        }
+    }
+    return false;
+}
+
 // FUNCTION: 0x00636E20
 bool CCParty::HandleMessage_SelectNextCharacterMessage(int message)
 {
@@ -1787,7 +1865,7 @@ int CCParty::Remove(unsigned int id, int force)
     RebuildSelectedCreatures();
 
     if (selectedCreatures.GetValueAddress()->VectorContains(reinterpret_cast<CCCreature* const&>(id))) {
-        selectedCreatures.GetValueAddress()->RemoveValue(reinterpret_cast<CCCreature* const&>(id));
+        GetArrayValue(selectedCreatures)->RemoveValue(reinterpret_cast<CCCreature* const&>(id));
         selectedCreatures.NotifyObservers();
     }
     UpdateSurvival();
@@ -2199,7 +2277,7 @@ int CCParty::AddToPool(unsigned int id, int state)
                 g_clientExoApp->GetObjectById(creatureId);
             return 0;
         }
-        this->poolMembers.GetValueAddress()->push_back(id);
+        GetArrayValue(poolMembers)->push_back(id);
         SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup>* st = &creature->stats;
         if (st->Get()->GetAutoLevelUp() != 2) {
             unsigned char b = this->autoLevelDefault.Get();
@@ -2317,7 +2395,7 @@ void CCParty::RegisterMessageHandlers()
 // FUNCTION: 0x0063B8B0
 int CCParty::RemoveFromPartyPool(unsigned int id, bool force)
 {
-    ECBase::ECDynArray<unsigned int>* pool = this->poolMembers.GetValueAddress();
+    ECBase::ECDynArray<unsigned int>* pool = GetArrayValue(poolMembers);
     if (!pool->VectorContains(id)) {
         return 0;
     }
@@ -2330,7 +2408,7 @@ int CCParty::RemoveFromPartyPool(unsigned int id, bool force)
             return 0;
         }
     }
-    this->poolMembers.GetValueAddress()->RemoveValue(id);
+    GetArrayValue(poolMembers)->RemoveValue(id);
     this->followerStates.erase(id);
     if (creature != 0) {
         creature->DestroyTactics();

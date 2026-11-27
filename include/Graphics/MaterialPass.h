@@ -51,8 +51,8 @@ public:
     void BuildConstantRanges(ECBase::ECDynArray<MaterialParam*>* parameters, bool vertex);  // 0x00504F10
     void ApplyParameters(void* context, void* block);  // 0x005049B0
     bool ApplyState();  // 0x005060C0
-    bool LoadVertexShader();
-    bool LoadPixelShader();
+    bool LoadVertexShader();  // 0x00506110
+    bool LoadPixelShader();  // 0x00506200
 
     // what the material builder calls (MaterialPassTemp::BuildPass 0x0050AF10, MaterialTechniqueTemp::Build 0x0050BC10)
     MaterialPass();                                                     // the builder allocates 0x114 bytes for it

@@ -1,7 +1,7 @@
-#include <xstring>
-// the narrow name copies of MakeBoxShapeDesc and MakeCapsuleShapeDesc are destroyed out of line
-template <> std::basic_string<char>::~basic_string();
 #include "Physics/PhysicsActor.h"
+
+// This specialization is called out of line for the box and capsule names.
+template<> ECBase::PoolCharString::~basic_string();
 #include "Physics/ISimulatableNode.h"
 #include "Physics/PhysicsObject.h"
 #include "Physics/PhysicsScene.h"
@@ -16,6 +16,7 @@ template <> std::basic_string<char>::~basic_string();
 #include "Physics/JointPrototype.h"
 #include "Physics/BoxShapePrototype.h"
 #include "Physics/CapsuleShapePrototype.h"
+#include "Physics/SphereShapePrototype.h"
 #include "Physics/Joint.h"
 #include "Physics/PhysicsCloth.h"
 #include <string.h>
@@ -37,16 +38,8 @@ namespace Physics
 NxForceMode ToNxEnum(int* mode);
 }
 
-struct ShapeNameBuffer {
-    int unk0;
-    union {
-        char* ptr;
-        int buf[4];
-    } u;
-    int size;
-    unsigned cap;
-    ShapeNameBuffer* FUN_004C3AE0(ShapeNameBuffer*);
-};
+// VC8 returns ToNarrow's string through a caller-provided result slot.
+typedef ECBase::PoolCharString* (ECBase::ECString::*NarrowInto)(ECBase::PoolCharString*) const;
 
 template <> void std::vector<NxShapeDesc*>::push_back(NxShapeDesc* const& value);
 
@@ -241,6 +234,22 @@ void Physics::PhysicsActor::AddLocalForceAtLocalPos(const float* force, const fl
     NxVec3 p = ToNxVec3(pos);
     NxForceMode m = ToNxEnum(&mode);
     nxActors[0]->addLocalForceAtLocalPos(f, p, m, true);
+    mgr = PhysicsManager::Get();
+    mgr->Unlock();
+    owner->mutex.Unlock();
+}
+
+// FUNCTION: 0x0081E070
+void Physics::PhysicsActor::AddForce(const float* force, int mode)
+{
+    // the scene that owns this actor's NxScene (its user data)
+    PhysicsScene* owner = (PhysicsScene*)scene->nxScene->userData;
+    owner->mutex.Lock(-1);
+    PhysicsManager* mgr = PhysicsManager::Get();
+    mgr->Lock(1);
+    NxVec3 f = ToNxVec3(force);
+    NxForceMode m = ToNxEnum(&mode);
+    nxActors[0]->addForce(f, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
     owner->mutex.Unlock();
@@ -499,6 +508,9 @@ Physics::ShapeRef Physics::PhysicsActor::FindShapeByName(void* name)
     return ShapeRef();
 }
 
+// FUNCTION: 0x0081ED00 ECBase::ECDynArray<NxShapeDesc*>::Back
+template NxShapeDesc*& ECBase::ECDynArray<NxShapeDesc*>::Back();
+
 // FUNCTION: 0x0081ED60
 void Physics::PhysicsActor::ReleaseNxActor(NxActor* actor)
 {
@@ -568,29 +580,25 @@ Physics::PhysicsActor::~PhysicsActor()
 }
 
 // FUNCTION: 0x0081F320
-bool Physics::PhysicsActor::MakeBoxShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto)
+bool Physics::PhysicsActor::MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* proto)
 {
     BoxShapePrototype* box = static_cast<BoxShapePrototype*>(proto);
     if (!(box->unkE0 <= 0.0f) && !(box->unkE4 <= 0.0f) && !(box->unkE8 <= 0.0f)) {
         NxBoxShapeDesc* p = new NxBoxShapeDesc;
-        if (((ShapeNameBuffer*)&proto->name8)->size > 0) {
-            p->name = (char*)operator new(((ShapeNameBuffer*)&proto->name8)->size + 1);
+        if (static_cast<int>(proto->name8.size()) > 0) {
+            p->name = (char*)operator new(static_cast<int>(proto->name8.size()) + 1);
             if (p->name) {
-                int storage[7];
-                ShapeNameBuffer* tmp = (ShapeNameBuffer*)storage;
-                ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0(tmp);
-                const char* src;
-                if (s->cap >= 16)
-                    src = s->u.ptr;
-                else
-                    src = (char*)s->u.buf;
+                int storage[sizeof(ECBase::PoolCharString) / sizeof(int)];
+                ECBase::PoolCharString* buffer = reinterpret_cast<ECBase::PoolCharString*>(storage);
+                NarrowInto convert = reinterpret_cast<NarrowInto>(&ECBase::ECString::ToNarrow);
+                const char* src = (proto->name8.*convert)(buffer)->c_str();
                 char* dst = (char*)p->name;
                 char c;
                 do {
                     c = *src++;
                     *dst++ = c;
                 } while (c);
-                reinterpret_cast<std::string*>(tmp)->~basic_string();
+                buffer->~basic_string();
             }
         }
         p->shapeFlags |= unk20 ? 7u : 0u;
@@ -607,7 +615,7 @@ bool Physics::PhysicsActor::MakeBoxShapeDesc(std::vector<NxShapeDesc*>* out, Sha
 }
 
 // FUNCTION: 0x0081F540
-bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto)
+bool Physics::PhysicsActor::MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* proto)
 {
     CapsuleShapePrototype* capsule = static_cast<CapsuleShapePrototype*>(proto);
     if (!(capsule->radius <= 0.0f)) {
@@ -615,16 +623,13 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out,
             NxCapsuleShapeDesc* desc = new NxCapsuleShapeDesc;
             Math::Matrix4x4f pose;
             int raw[12];
-            int len = ((ShapeNameBuffer*)&proto->name8)->size;
+            int len = static_cast<int>(proto->name8.size());
             if (len > 0) {
                 desc->name = (char*)::operator new(len + 1);
                 if (desc->name) {
-                    ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0((ShapeNameBuffer*)raw);
-                    const char* src;
-                    if (s->cap >= 16)
-                        src = s->u.ptr;
-                    else
-                        src = (char*)s->u.buf;
+                    ECBase::PoolCharString* buffer = reinterpret_cast<ECBase::PoolCharString*>(raw);
+                    NarrowInto convert = reinterpret_cast<NarrowInto>(&ECBase::ECString::ToNarrow);
+                    const char* src = (proto->name8.*convert)(buffer)->c_str();
                     char* dst = (char*)desc->name;
                     while (true) {
                         char c = *src;
@@ -634,7 +639,7 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out,
                         if (!c)
                             break;
                     }
-                    reinterpret_cast<std::string*>(raw)->~basic_string();
+                    buffer->~basic_string();
                 }
             }
             desc->radius = capsule->radius;
@@ -651,32 +656,29 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out,
 }
 
 // FUNCTION: 0x0081F730
-bool Physics::PhysicsActor::MakeSphereShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto)
+bool Physics::PhysicsActor::MakeSphereShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* proto)
 {
-    if ((*(float*)((char*)proto + 0xe0)) <= 0.0f)
+    if (static_cast<SphereShapePrototype*>(proto)->radius <= 0.0f)
         return false;
     NxSphereShapeDesc* p = new NxSphereShapeDesc;
-    if (((ShapeNameBuffer*)&proto->name8)->size > 0) {
-        p->name = (char*)operator new(((ShapeNameBuffer*)&proto->name8)->size + 1);
+    if (static_cast<int>(proto->name8.size()) > 0) {
+        p->name = (char*)operator new(static_cast<int>(proto->name8.size()) + 1);
         if (p->name) {
-            ShapeNameBuffer tmp;
-            ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0(&tmp);
-            const char* src;
-            if (s->cap >= 16)
-                src = s->u.ptr;
-            else
-                src = (char*)s->u.buf;
+            int raw[sizeof(ECBase::PoolCharString) / sizeof(int)];
+            ECBase::PoolCharString* buffer = reinterpret_cast<ECBase::PoolCharString*>(raw);
+            NarrowInto convert = reinterpret_cast<NarrowInto>(&ECBase::ECString::ToNarrow);
+            const char* src = (proto->name8.*convert)(buffer)->c_str();
             char* dst = (char*)p->name;
             char c;
             do {
                 c = *src++;
                 *dst++ = c;
             } while (c);
-            if (tmp.cap >= 16)
-                operator delete(tmp.u.ptr);
+            if (buffer->capacity() >= 16)
+                ::operator delete(const_cast<char*>(buffer->data()));
         }
     }
-    p->radius = (*(float*)((char*)proto + 0xe0));
+    p->radius = static_cast<SphereShapePrototype*>(proto)->radius;
     Math::Matrix4x4f pose;
     p->localPose
         = ToNxMat34((float*)((proto
@@ -688,7 +690,7 @@ bool Physics::PhysicsActor::MakeSphereShapeDesc(std::vector<NxShapeDesc*>* out, 
 }
 
 // FUNCTION: 0x0081F910
-void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto)
+void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* proto)
 {
     PhysicsScene* owner = (PhysicsScene*)scene->nxScene->userData;
     __assume(owner != 0);
@@ -700,17 +702,17 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(std::vector<NxShapeDesc*>*
     if (static_cast<int>(proto->name8.size()) > 0) {
         desc->name = (char*)operator new(static_cast<int>(proto->name8.size()) + 1);
         if (desc->name) {
-            ShapeNameBuffer& tmp = *(ShapeNameBuffer*)raw;
-            ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0(&tmp);
-            const char* src = s->cap >= 16 ? s->u.ptr : (char*)s->u.buf;
+            ECBase::PoolCharString* buffer = reinterpret_cast<ECBase::PoolCharString*>(raw);
+            NarrowInto convert = reinterpret_cast<NarrowInto>(&ECBase::ECString::ToNarrow);
+            const char* src = (proto->name8.*convert)(buffer)->c_str();
             char* dst = (char*)desc->name;
             char c;
             do {
                 c = *src++;
                 *dst++ = c;
             } while (c);
-            if (tmp.cap >= 16)
-                operator delete(tmp.u.ptr);
+            if (buffer->capacity() >= 16)
+                ::operator delete(const_cast<char*>(buffer->data()));
         }
     }
     desc->shapeFlags |= unk20 ? 7 : 0;
@@ -730,7 +732,7 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(std::vector<NxShapeDesc*>*
 }
 
 // FUNCTION: 0x0081FB50
-void Physics::PhysicsActor::MakeConvexShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto)
+void Physics::PhysicsActor::MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* proto)
 {
     PhysicsScene* owner = (PhysicsScene*)scene->nxScene->userData;
     __assume(owner != 0);
@@ -739,20 +741,20 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(std::vector<NxShapeDesc*>* out, 
     PhysicsManager::Get()->Lock(1);
     NxConvexShapeDesc* desc = new NxConvexShapeDesc;
     int raw[12];
-    if (((ShapeNameBuffer*)&proto->name8)->size > 0) {
-        desc->name = (char*)operator new(((ShapeNameBuffer*)&proto->name8)->size + 1);
+    if (static_cast<int>(proto->name8.size()) > 0) {
+        desc->name = (char*)operator new(static_cast<int>(proto->name8.size()) + 1);
         if (desc->name) {
-            ShapeNameBuffer& tmp = *(ShapeNameBuffer*)raw;
-            ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0(&tmp);
-            const char* src = s->cap >= 16 ? s->u.ptr : (char*)s->u.buf;
+            ECBase::PoolCharString* buffer = reinterpret_cast<ECBase::PoolCharString*>(raw);
+            NarrowInto convert = reinterpret_cast<NarrowInto>(&ECBase::ECString::ToNarrow);
+            const char* src = (proto->name8.*convert)(buffer)->c_str();
             char* dst = (char*)desc->name;
             char c;
             do {
                 c = *src++;
                 *dst++ = c;
             } while (c);
-            if (tmp.cap >= 16)
-                operator delete(tmp.u.ptr);
+            if (buffer->capacity() >= 16)
+                ::operator delete(const_cast<char*>(buffer->data()));
         }
     }
     desc->shapeFlags |= unk20 ? 7 : 0;
@@ -862,4 +864,60 @@ Physics::PhysicsActor* Physics::PhysicsActor::DeletingDestructor(unsigned char f
         operator delete(this);
     }
     return this;
+}
+
+// FUNCTION: 0x00820300
+bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc*>* out, ShapePrototype* proto)
+{
+    // the scene that owns this actor's NxScene (its user data)
+    PhysicsScene* scene = (PhysicsScene*)this->scene->nxScene->userData;
+    scene->mutex.Lock(-1);
+    PhysicsManager::Get()->Lock(1);
+    bool ok = true;
+    switch (proto->kind) {
+    case 2:
+        ok = MakeBoxShapeDesc(out, proto);
+        break;
+    case 3:
+        ok = MakeCapsuleShapeDesc(out, proto);
+        break;
+    case 1:
+        ok = MakeSphereShapeDesc(out, proto);
+        break;
+    case 5:
+        MakeTriangleMeshShapeDesc(out, proto);
+        break;
+    case 4:
+        MakeConvexShapeDesc(out, proto);
+        break;
+    }
+    if (!ok) {
+        PhysicsManager::Get()->Unlock();
+        scene->mutex.Unlock();
+        return false;
+    }
+    if (reinterpret_cast<const unsigned char&>(proto->b71) == 1) {
+        PhysicsScene* owner = this->scene;
+        unsigned int materialIndex = owner->materialNames.map[proto->name74];
+        NxShapeDesc* sd = out->Back();
+        sd->materialIndex = (unsigned short)materialIndex;
+    }
+    if (proto->collisionMask != 0) {
+        NxShapeDesc* sd = out->Back();
+        const NxGroupsMask& oldMask = sd->groupsMask;
+        NxGroupsMask mask;
+        memcpy(&mask, &oldMask, sizeof(mask));
+        mask.bits0 |= proto->collisionMask;
+        mask.bits1 = 0;
+        mask.bits2 = 0;
+        mask.bits3 = 0;
+        sd = out->Back();
+        sd->groupsMask = mask;
+    }
+    unsigned int group = proto->collisionGroup;
+    NxShapeDesc* sd = out->Back();
+    sd->group = (unsigned short)group;
+    PhysicsManager::Get()->Unlock();
+    scene->mutex.Unlock();
+    return true;
 }

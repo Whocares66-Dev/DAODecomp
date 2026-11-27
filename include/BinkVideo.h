@@ -2,11 +2,11 @@
 // BinkVideo: free functions (no this, no vftable, no RTTI; cdecl) that make and draw the planar textures of a decoded
 // Bink frame (Y, Cr, Cb and A planes) through the graphics driver. Signatures from the matched definitions
 // (src/*/0x004D68D0..0x004D7540); the statics are BinkVideo::s_alphaPs*/s_noAlphaPs* (0x00C2C04C..0x00C2C06C).
-namespace Graphics { class GraphicsDriver; }
+namespace Graphics { class GraphicsDriver; class Texture2D; }
 
 namespace BinkVideo {
-void DestroyPlaneTextures(void* bink, int* frameBuffers);                  // 0x004D68D0
-int CreatePlaneTextures(void* device, void* frameBuffers);                 // 0x004D6960
+void DestroyPlaneTextures(Graphics::GraphicsDriver* driver, Graphics::Texture2D** frameBuffers);                  // 0x004D68D0
+int CreatePlaneTextures(Graphics::GraphicsDriver* device, void* frameBuffers);                 // 0x004D6960
 void LockPlaneTextures(void* bink);                                        // 0x004D6A50
 void UnlockPlaneTextures(void* frameBuffers, void* bink);                  // 0x004D6BD0
 void DrawFrame(Graphics::GraphicsDriver* dev, void* frame, int b, int c, float f1, float f2, float f3, float f4, float f5);  // 0x004D6C50

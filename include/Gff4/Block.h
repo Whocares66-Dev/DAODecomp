@@ -20,7 +20,8 @@ public:
     Block(File* file, unsigned int typeWord, void* data, unsigned int size, unsigned int count);  // 0x004D9450
     Block(File* file, TypeWord typeWord, void* data, unsigned int size, unsigned int count);      // 0x004D9450
     void Clear();                                                                             // 0x004DC430
-    bool FindChild(unsigned int offset, Block** child);                                       // 0x004D9DB0 (a second copy 0x004D9E10)
+    bool FindChild(unsigned int offset, Block** child);                                      // 0x004D9DB0
+    bool FindChild(unsigned int offset, const Block** child) const;                          // 0x004D9E10
     // the child blocks by offset; unnamed upstream, names inferred from the bodies
     bool SetChild(unsigned int offset, void* child);    // 0x004DC530: replaces (Clear + delete) any child there, then
                                                        //   inserts it and writes the offset word (WriteUint32)

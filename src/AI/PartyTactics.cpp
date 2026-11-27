@@ -9,76 +9,66 @@
 #include "SmartData/IAttribute.h"
 #include "CDataArrays.h"
 #include <vector>
-#include "SavePresetMessage.h" // verified class header (tools/adopt.py)
-#include "Stub.h"
 #include "SavePresetMessage.h"
+#include "Stub.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "CCCreatureStats.h"
 #include "CCCreature.h"
 #include "CRules.h"
-#include "C2DASource.h" // verified class header (tools/adopt.py)
+#include "C2DASource.h"
 #include "SaveEntry.h"
 #include "Gff4/BlockRef.h"
 #include "GdaStore.h"
 #include <string.h>
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
-#include "CRules.h" // verified class header (tools/adopt.py)
 #include "SmartData/SmartObject.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/Observer.h"
 #include "Messages/Observable.h"
 #include "Messages/Private/ObserverArray.h"
-#include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "DirtyPresetMessage.h"
 #include "RefreshTacticsDataMessage.h"
 #include "ValidateActionMessage.h"
 
+#include "CCModule.h"
+#include "TutorialControl.h"
+#include "SetBehaviourMessage.h"
+#include "LoadPresetMessage.h"
+#include "Messages/MessageFactoryRegistry.h"
+
+typedef SmartData::Attribute<int> IntAttr;
+typedef ECBase::ECDynArray<PartyTacticEntry*> TacticArray;
+
+template<> void std::vector<PartyTacticEntry*>::resize(unsigned);
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+
 #pragma intrinsic(_ReadBarrier)
-#define HasMember(id)                                                                                                  \
-    HasMember(id);                                                                                                     \
-    static const int hasMemberPureSpecifier
-#define GetMemberId(name)                                                                                              \
-    GetMemberId(name);                                                                                                 \
-    static const int getMemberIdPureSpecifier
-#undef GetMemberId
-#undef HasMember
 
 template <> std::vector<PartyTacticEntry*>::size_type std::vector<PartyTacticEntry*>::size() const;
 
-class PartyTacticEntry;
-
-namespace ECBase
+static __forceinline IntAttr& PresetIdAt(ECBase::ECDynArray<IntAttr>& ids, unsigned int i)
 {
-template <> __forceinline SmartData::Attribute<int>& ECDynArray<SmartData::Attribute<int> >::operator[](unsigned int i)
-{
-    SmartData::Attribute<int>* first = this->_Myfirst;
+    IntAttr* first = ids.RawFirst();
     _ReadBarrier();
-    if (i < (first ? (unsigned)(this->_Mylast - first) : 0))
+    if (i < (first ? static_cast<unsigned>(ids.RawLast() - first) : 0))
         return first[i];
-    return s_default;
+    return ids.s_default;
 }
-}
-
-class CScriptEvent;
 
 extern CClientExoApp* g_clientExoApp;
-
-struct PartyTacticEntry;
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
 inline Messages::Private::MessageHandler::MessageHandler() { }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, SavePresetMessage, &PartyTactics::HandleMessage>
-    Handler;
+    SavePresetMessageHandler;
 
-template <> inline Handler::MemberFunctionMessageHandler()
+template <> inline SavePresetMessageHandler::MemberFunctionMessageHandler()
 {
     typedef bool (PartyTactics::*Callback)(void* message);
     *reinterpret_cast<Callback*>(&handlerFn) = &PartyTactics::HandleMessage_SavePresetMessage;
@@ -88,19 +78,30 @@ extern CRules* g_rules;
 
 template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-__forceinline void Add(Gff4::Template& t, unsigned int id, unsigned int v)
+static __forceinline void Add(Gff4::Template& t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
 }
 
-__forceinline PartyTacticEntry** ElementAt(void* list, unsigned int idx)
+static __forceinline PartyTacticEntry** ElementAt(void* list, unsigned int idx)
 {
     return &(*(ECBase::ECDynArray<PartyTacticEntry*>*)list)[idx];
 }
 
 template <> void std::vector<ECBase::ECDynArray<PartyTacticEntry*> >::_Tidy() throw();
+template <> std::vector<TacticArray>::vector(unsigned int);
+template <> void std::vector<TacticArray>::resize(unsigned int);
+template <> std::vector<TacticArray>::vector(const std::vector<TacticArray>&);
+
+template<> __forceinline ECBase::ECDynArray<TacticArray>::ECDynArray(unsigned count)
+    : std::vector<TacticArray>(count)
+{
+}
+
+template<> __forceinline ECBase::ECDynArray<TacticArray>::ECDynArray(const ECBase::ECDynArray<TacticArray>& other)
+    : std::vector<TacticArray>(other)
+{
+}
 
 extern int DAT_00c389dc;
 
@@ -125,7 +126,35 @@ template <> inline ValidateActionMessageHandler::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback*>(&handlerFn) = &PartyTactics::HandleMessage_ValidateActionMessage;
 }
 
-// From src/AI/0x007AC000_PartyTactics_TargetTypeToAbilityTargetBit.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, SetBehaviourMessage, &PartyTactics::HandleMessage> SetBehaviourMessageHandler;
+template <> inline SetBehaviourMessageHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PartyTactics::*Callback)(void*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PartyTactics::HandleMessage_SetBehaviourMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, LoadPresetMessage, &PartyTactics::HandleMessage> LoadPresetMessageHandler;
+template <> inline LoadPresetMessageHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PartyTactics::*Callback)(void*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PartyTactics::HandleMessage_LoadPresetMessage;
+}
+
+static __forceinline void RegisterNamedAttribute(PartyTactics& tactics,
+    const ECBase::ECString& name, SmartData::IAttribute* attribute, unsigned int& memberId)
+{
+    memberId = Crc32Wide(name.c_str(), name.size());
+    tactics.AddMember(memberId, attribute);
+    tactics.SetMemberName(const_cast<ECBase::ECString*>(&name), memberId);
+}
+
+template<> void MessageFactoryRegistry::RegisterText<DirtyPresetMessage>(const ECBase::ECString&);
+template<> void MessageFactoryRegistry::RegisterText<LoadPresetMessage>(const ECBase::ECString&);
+template<> void MessageFactoryRegistry::RegisterText<SavePresetMessage>(const ECBase::ECString&);
+template<> void MessageFactoryRegistry::RegisterText<SetBehaviourMessage>(const ECBase::ECString&);
+template<> void MessageFactoryRegistry::RegisterText<RefreshTacticsDataMessage>(const ECBase::ECString&);
+template<> void MessageFactoryRegistry::RegisterText<ValidateActionMessage>(const ECBase::ECString&);
+
 // FUNCTION: 0x007AC000
 unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
 {
@@ -139,11 +168,9 @@ unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
     return result;
 }
 
-// From src/AI/PartyTactics.cpp
 // FUNCTION: 0x007AC3E0
 DAO_IMPLEMENT_CLASS_INFO(PartyTactics, SmartData::SmartObject::StaticClassInfo())
 
-// From src/AI/0x007AD070_PartyTactics_RefreshAllItems.cpp
 // FUNCTION: 0x007AD070
 void PartyTactics::RefreshAllItems(bool flag)
 {
@@ -167,7 +194,6 @@ PartyTactics* PartyTactics::Of(unsigned int id)
     return result;
 }
 
-// From src/AI/0x007AD100_PartyTactics_HandleMessage_DirtyPresetMessage.cpp
 // FUNCTION: 0x007AD100
 bool PartyTactics::HandleMessage_DirtyPresetMessage(void* message)
 {
@@ -188,7 +214,6 @@ bool PartyTactics::HandleMessage_SetBehaviourMessage(void* message)
     return true;
 }
 
-// From src/AI/0x007AD170_PartyTactics_HandleMessage_RefreshTacticsDataMessage.cpp
 // FUNCTION: 0x007AD170
 bool PartyTactics::HandleMessage_RefreshTacticsDataMessage(void* message)
 {
@@ -213,6 +238,21 @@ void PartyTactics::RegisterHandler_DirtyPresetMessage()
         reinterpret_cast<unsigned int*>(&DirtyPresetMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
 
+// FUNCTION: 0x007AD210
+void PartyTactics::RegisterHandler_SetBehaviourMessage()
+{
+    SetBehaviourMessageHandler* h = new SetBehaviourMessageHandler;
+    if ((SetBehaviourMessage::GetType::s_guard & 1) == 0) {
+        SetBehaviourMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SetBehaviourMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)PartyTactics::StaticClassInfo(), (unsigned int*)&SetBehaviourMessage::s_classInfo, (unsigned int)h);
+}
+
 // FUNCTION: 0x007AD290
 void PartyTactics::RegisterHandler_RefreshTacticsDataMessage()
 {
@@ -229,7 +269,32 @@ void PartyTactics::RegisterHandler_RefreshTacticsDataMessage()
         reinterpret_cast<unsigned int*>(&RefreshTacticsDataMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
 
-// From src/AI/0x007ADB40_PartyTactics_SetPresetId.cpp
+// FUNCTION: 0x007AD9B0
+void PartyTactics::WriteEntriesToSave(Gff4::BlockRef* saveBlock, ECBase::ECDynArray<PartyTacticEntry*>* entryVector)
+{
+    Gff4::BlockRef list;
+    Gff4::BlockRef elem;
+    saveBlock->GetStructListField(&list, 0x41b8);
+    if (list.block != 0) {
+        ECBase::ECDynArray<PartyTacticEntry*>& ev = *entryVector;
+        unsigned int count = ev.InlineSize();
+        list.ResizeList(count);
+        for (unsigned int index = 0; index < count; ++index) {
+            list.GetStructListElement(&elem, index);
+            (ev[index])->WriteToSave(&elem);
+        }
+    }
+}
+
+// FUNCTION: 0x007ADA40
+void* PartyTactics::GetEntryAt(unsigned int index)
+{
+    PartyTacticEntry* result = 0;
+    if (index < tacticsList.GetValueAddress()->InlineSize())
+        result = (*tacticsList.GetValueAddress())[index];
+    return result;
+}
+
 // FUNCTION: 0x007ADB40
 void PartyTactics::SetPresetId(int presetId)
 {
@@ -240,7 +305,7 @@ void PartyTactics::SetPresetId(int presetId)
             presetIndexFound = -1;
             break;
         }
-        if ((*ids)[presetIndexFound].Get() == presetId) {
+        if (PresetIdAt(*ids, presetIndexFound).Get() == presetId) {
             break;
         }
         ++presetIndexFound;
@@ -268,7 +333,6 @@ void PartyTactics::SetPresetId(int presetId)
     tacticsList.NotifyObservers();
 }
 
-// From src/AI/0x007ADCF0_PartyTactics_EntryOf.cpp
 // FUNCTION: 0x007ADCF0
 void* PartyTactics::EntryOf(int id, int index)
 {
@@ -280,7 +344,97 @@ void* PartyTactics::EntryOf(int id, int index)
     return result;
 }
 
-// From src/AI/0x007AE780_PartyTactics_HandleMessage_SavePresetMessage.cpp
+// FUNCTION: 0x007AE160
+void PartyTactics::CopyEntryValues(TacticArray* destination, TacticArray* source)
+{
+    TacticArray* const& d = destination;
+    TacticArray* const& s = source;
+    PartyTacticEntry** first = d->RawFirst();
+    unsigned n;
+    if (!first)
+        n = 0;
+    else {
+        _ReadWriteBarrier();
+        n = d->RawLast() - first;
+    }
+    if (n == s->InlineSize()) {
+        for (unsigned i = 0; i < n; ++i) {
+            (*d)[i]->command = (*s)[i]->command;
+            (*d)[i]->commandParam = (*s)[i]->commandParam;
+            (*d)[i]->condition = (*s)[i]->condition;
+            (*d)[i]->conditionId = (*s)[i]->conditionId;
+            (*d)[i]->enabled = (*s)[i]->enabled;
+            (*d)[i]->target = (*s)[i]->target;
+            (*d)[i]->targetId = (*s)[i]->targetId;
+        }
+    }
+}
+
+// FUNCTION: 0x007AE4B0
+bool PartyTactics::HandleMessage_LoadPresetMessage(void* message)
+{
+    int* msg = (int*)message;
+    SmartData::Attribute<bool>* volatile dirtyPtr = &dirty;
+    *(bool*)dirty.GetValueAddress() = false;
+    if (msg[2] == 2) {
+        *(bool*)enabled.GetValueAddress() = true;
+        enabled.NotifyObservers();
+        int index = msg[1];
+        if (index >= 0) {
+            ECBase::ECDynArray<SmartData::Attribute<int> >* ids =
+                (ECBase::ECDynArray<SmartData::Attribute<int> >*)presetIdList.GetValueAddress();
+            int count = ids->InlineSize();
+            if (index < count) {
+                SmartData::Attribute<int>* a = (SmartData::Attribute<int>*)ids->GetAt(index);
+                int presetId = a->Get();
+                if (presetId != 0) {
+                    SetPresetId(presetId);
+                    if (g_clientExoApp->GetModule() != 0 && g_clientExoApp->GetModule()->field_0x498 != 0) {
+                        CCModule* m = g_clientExoApp->GetModule();
+                        m->field_0x498->SendEvent(0x430, 0);
+                    }
+                }
+            }
+        }
+    } else if (msg[2] == 1) {
+        *(bool*)enabled.GetValueAddress() = true;
+        enabled.NotifyObservers();
+        int index = msg[1];
+        if (index >= 0) {
+            int count = customPresets.InlineSize();
+            if (index < count) {
+                ECBase::ECDynArray<PartyTacticEntry*>* src = (ECBase::ECDynArray<PartyTacticEntry*>*)customPresets.At(index);
+                CopyEntryValues(tacticsList.GetValueAddress(), src);
+                *(int*)presetIndex.GetValueAddress() = msg[1];
+                *(int*)presetType.GetValueAddress() = 1;
+                presetType.NotifyObservers();
+                presetIndex.NotifyObservers();
+                tacticsList.NotifyObservers();
+                if (g_clientExoApp->GetModule() != 0 && g_clientExoApp->GetModule()->field_0x498 != 0) {
+                    CCModule* m = g_clientExoApp->GetModule();
+                    m->field_0x498->SendEvent(0x430, 0);
+                }
+            }
+        }
+    } else {
+        *(bool*)enabled.GetValueAddress() = false;
+        enabled.NotifyObservers();
+        *(int*)presetIndex.GetValueAddress() = 0;
+        *(int*)presetType.GetValueAddress() = 0;
+        presetType.NotifyObservers();
+        presetIndex.NotifyObservers();
+        ECBase::ECDynArray<PartyTacticEntry*>* list = tacticsList.GetValueAddress();
+        for (unsigned int i = 0; i < ((std::vector<unsigned int>*)list)->size(); ++i) {
+            (*list)[i]->Reset();
+            SmartData::Attribute<bool>& flag = (*list)[i]->enabled;
+            flag.Set(false);
+        }
+        tacticsList.NotifyObservers();
+    }
+    dirtyPtr->NotifyObservers();
+    return true;
+}
+
 // FUNCTION: 0x007AE780
 bool PartyTactics::HandleMessage_SavePresetMessage(void* message)
 {
@@ -305,11 +459,25 @@ bool PartyTactics::HandleMessage_SavePresetMessage(void* message)
     return true;
 }
 
-// From src/AI/0x007AE8D0_PartyTactics_RegisterHandler_SavePresetMessage.cpp
+// FUNCTION: 0x007AE850
+void PartyTactics::RegisterHandler_LoadPresetMessage()
+{
+    LoadPresetMessageHandler* h = new LoadPresetMessageHandler;
+    if ((LoadPresetMessage::GetType::s_guard & 1) == 0) {
+        LoadPresetMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        LoadPresetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&LoadPresetMessage::s_classInfo, (unsigned int)h);
+}
+
 // FUNCTION: 0x007AE8D0
 void PartyTactics::RegisterHandler_SavePresetMessage()
 {
-    Handler* h = new Handler;
+    SavePresetMessageHandler* h = new SavePresetMessageHandler;
     if ((SavePresetMessage::GetType::s_guard & 1) == 0) {
         SavePresetMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
@@ -322,7 +490,59 @@ void PartyTactics::RegisterHandler_SavePresetMessage()
         reinterpret_cast<unsigned int*>(&SavePresetMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
 
-// From src/AI/0x007AEF50_PartyTactics_ListModalAbilities.cpp
+// FUNCTION: 0x007AED50
+bool __cdecl PartyTactics::ListAbilities(unsigned int creature, int target, int conditionBase, void* out)
+{
+    bool result = false;
+    CCCreature* creatureObj = g_clientExoApp->GetCreatureById(creature);
+    if (creatureObj != 0) {
+        CCCreatureStats* stats = creatureObj->stats.Get();
+        C2DASource* t1 = g_rules->gdaStore->FindTable(1);
+        C2DASource* t2 = g_rules->gdaStore->FindTable(0x8b);
+        if (stats != 0 && t1 != 0 && t2 != 0) {
+            unsigned int targetBit = PartyTactics::TargetTypeToAbilityTargetBit(target);
+            int cond = 0;
+            if (conditionBase != 0) {
+                t2->GetIntByRowId(conditionBase, 0x8a2e61df, &cond);
+            }
+            for (unsigned int idx = 1; idx <= 3; ++idx) {
+                ECBase::ECDynArray<unsigned int>* vec = static_cast<ECBase::ECDynArray<unsigned int>*>(stats->GetAbilityVector(idx));
+                unsigned int k = 0;
+                if (k < vec->size()) {
+                    do {
+                        unsigned int rowId = (*vec)[k];
+                        int i18, ic, i8, i14;
+                        bool b1 = t1->GetIntByRowId(rowId, 0xacefc4c2, &i18);
+                        b1 &= t1->GetIntByRowId(rowId, 0xf642429, &ic);
+                        b1 &= t1->GetIntByRowId(rowId, 0x2eb7565c, &i8);
+                        b1 &= t1->GetIntByRowId(rowId, 0x50a30845, &i14);
+                        bool hit = false;
+                        bool all = b1;
+                        if (all && i18 == 4 && i14 != 0) {
+                            bool f = (targetBit & 7) != 0;
+                            if (cond == 0) {
+                                hit = f || ic == 1;
+                            } else {
+                                hit = f && i8 != 0;
+                            }
+                        }
+                        if (hit) {
+                            result = true;
+                            if (out == 0) {
+                                return true;
+                            }
+                            unsigned int tmp = rowId;
+                            ((std::vector<unsigned int>*)out)->push_back(tmp);
+                        }
+                        k = k + 1;
+                    } while (k < (unsigned int)vec->size());
+                }
+            }
+        }
+    }
+    return result;
+}
+
 // FUNCTION: 0x007AEF50
 bool PartyTactics::ListModalAbilities(unsigned int creature, void* out)
 {
@@ -356,7 +576,22 @@ bool PartyTactics::ListModalAbilities(unsigned int creature, void* out)
     return result;
 }
 
-// From src/AI/0x007AF420_PartyTactics_ReadEntriesFromSave.cpp
+// FUNCTION: 0x007AF2E0
+void PartyTactics::ResizeEntries(ECBase::ECDynArray<PartyTacticEntry*>* entries, unsigned n)
+{
+    unsigned old = entries->InlineSize();
+    for (unsigned i = n; i < old; ++i) {
+        if ((*entries)[i]) {
+            delete (*entries)[i];
+            (*entries)[i] = 0;
+        }
+    }
+    entries->resize(n);
+    for (unsigned j = old; j < n; ++j) {
+        (*entries)[j] = new PartyTacticEntry;
+    }
+}
+
 // FUNCTION: 0x007AF420
 void PartyTactics::ReadEntriesFromSave(void* saveBlock, ECBase::ECDynArray<PartyTacticEntry*>* entryVector)
 {
@@ -383,7 +618,6 @@ void PartyTactics::ReadEntriesFromSave(void* saveBlock, ECBase::ECDynArray<Party
     }
 }
 
-// From src/AI/0x007AF570_PartyTactics_ListBaseConditions.cpp
 // FUNCTION: 0x007AF570
 bool PartyTactics::ListBaseConditions(int target, void* out)
 {
@@ -395,7 +629,7 @@ bool PartyTactics::ListBaseConditions(int target, void* out)
         baseMask = 0;
         if (b->GetIntByRowId(target, 0x12a02374, (int*)&baseMask) && baseMask != 0) {
             // Slot 0x14 returns the row count; the verified header leaves its return type void.
-            int count = reinterpret_cast<int(__thiscall*)(C2DASource*)>((*reinterpret_cast<void***>(a))[5])(a);
+            int count = a->vf14();
             for (int i = 0; i < count; ++i) {
                 unsigned int rowId;
                 rowId = 0;
@@ -417,7 +651,6 @@ bool PartyTactics::ListBaseConditions(int target, void* out)
     return result;
 }
 
-// From src/AI/0x007AF850_PartyTactics_DefineSaveStructs.cpp
 // FUNCTION: 0x007AF850
 void PartyTactics::DefineSaveStructs(Gff4::Template* builder, Gff4::RootedFile* file)
 {
@@ -436,7 +669,6 @@ void PartyTactics::DefineSaveStructs(Gff4::Template* builder, Gff4::RootedFile* 
     Add(*builder, 0x41b6, file->AddTemplate(&y) | 0x40000000);
 }
 
-// From src/AI/0x007AFB70_PartyTactics_SetNumTactics.cpp
 // FUNCTION: 0x007AFB70
 void PartyTactics::SetNumTactics(unsigned count)
 {
@@ -449,7 +681,75 @@ void PartyTactics::SetNumTactics(unsigned count)
     }
 }
 
-// From src/AI/0x007AFE80_PartyTactics_ListCommands.cpp
+// FUNCTION: 0x007AFBF0
+void PartyTactics::Load(Gff4::BlockRef* root)
+{
+    if (root->block != 0) {
+        Gff4::BlockRef a = root->GetStructField(0x41b6);
+        if (a.block != 0) {
+            {
+                int zero = 0;
+                enabled.Set(a.GetUInt8(0x41b7, (unsigned char*)&zero) != 0);
+            }
+            if (a.HasField(0x41c0)) {
+                {
+                    unsigned char def = (unsigned char)dirty.Get();
+                    dirty.Set(a.GetUInt8(0x41c0, &def) != 0);
+                }
+
+                {
+                    unsigned char def = (unsigned char)presetType.Get();
+                    presetType.Set(a.GetUInt8(0x41c1, &def));
+                }
+
+                {
+                    unsigned char def = (unsigned char)presetIndex.Get();
+                    presetIndex.Set(a.GetUInt8(0x41c2, &def));
+                }
+
+                Gff4::BlockRef L;
+                a.GetStructFieldRef(&L, 0x41c3);
+                if (L.block != 0) {
+                    unsigned int count = L.GetListCount();
+                    ECBase::ECDynArray<IntAttr>* ids =
+                        presetIdList.GetValueAddress();
+                    ids->Resize(count);
+                    unsigned int i = 0;
+                    if (count > 0) {
+                        do {
+                            (*ids)[i].Set(L.GetListElementByte(i));
+                        } while (++i < count);
+                    }
+                }
+
+                Gff4::BlockRef list;
+                a.GetStructListField(&list, 0x41c4);
+                if (list.block != 0) {
+                    unsigned int cnt = customPresets.InlineSize();
+                    unsigned int lc = list.GetListCount();
+                    if (cnt < lc) {
+                        cnt = customPresets.InlineSize();
+                    } else {
+                        cnt = list.GetListCount();
+                    }
+                    unsigned int k = 0;
+                    if (cnt > 0) {
+                        do {
+
+                            Gff4::BlockRef tmp;
+                            list.GetStructListElement(&tmp, k);
+                            if (tmp.block != 0) {
+                                ReadEntriesFromSave(&tmp, &customPresets[k]);
+                            }
+                        } while (++k < cnt);
+                    }
+                }
+            }
+            ReadEntriesFromSave(&a, tacticsList.GetValueAddress());
+        }
+    }
+}
+
 // FUNCTION: 0x007AFE80
 bool PartyTactics::ListCommands(unsigned int creature, int target, int conditionBase, void* out)
 {
@@ -460,7 +760,7 @@ bool PartyTactics::ListCommands(unsigned int creature, int target, int condition
         unsigned int baseMask;
         baseMask = 0;
         if (b->GetIntByRowId(target, 0x12a02374, (int*)&baseMask) && baseMask != 0) {
-            int count = reinterpret_cast<int(__thiscall*)(C2DASource*)>((*reinterpret_cast<void***>(a))[5])(a);
+            int count = a->vf14();
             for (int i = 0; i < count; ++i) {
                 unsigned int rowId;
                 rowId = 0;
@@ -505,7 +805,6 @@ bool PartyTactics::ListCommands(unsigned int creature, int target, int condition
     return local_1d;
 }
 
-// From src/AI/0x007B0170_PartyTactics_HandleMessage_ValidateActionMessage.cpp
 // FUNCTION: 0x007B0170
 bool PartyTactics::HandleMessage_ValidateActionMessage(void* message)
 {
@@ -548,21 +847,18 @@ void PartyTactics::RegisterHandler_ValidateActionMessage()
         reinterpret_cast<unsigned int*>(&ValidateActionMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
 
-// From src/AI/0x007B08D0_PartyTactics_PartyTactics.cpp
 // FUNCTION: 0x007B08D0
 PartyTactics::~PartyTactics()
 {
     SetNumTactics(0);
 }
 
-// From src/AI/0x007B09C0_PartyTactics_GetClassInfo.cpp
 // FUNCTION: 0x007B09C0
 Messages::ClassInfo* PartyTactics::GetClassInfo()
 {
     return (Messages::ClassInfo*)(StaticClassInfo());
 }
 
-// From src/AI/0x007B0D20_PartyTactics_RegisterMessageHandlers.cpp
 // FUNCTION: 0x007B0D20
 void PartyTactics::RegisterMessageHandlers()
 {
@@ -580,11 +876,52 @@ void PartyTactics::RegisterMessageHandlers()
     self->RegisterHandler_ValidateActionMessage();
 }
 
-// From src/AI/0x007B1080_PartyTactics_Clone.cpp
+// FUNCTION: 0x007B0F70
+PartyTactics::PartyTactics(const PartyTactics& other)
+    : SmartData::SmartObject(other),
+      ownerId(other.ownerId),
+      enabled(other.enabled),
+      tacticsList(other.tacticsList),
+      presetIdList(other.presetIdList),
+      customPresets(other.customPresets),
+      numCustomSlots(other.numCustomSlots),
+      presetIndex(other.presetIndex),
+      presetType(other.presetType),
+      dirty(other.dirty)
+{
+}
+
 // FUNCTION: 0x007B1080
 SmartData::SmartObject* PartyTactics::Clone()
 {
     return new PartyTactics(*this);
 }
 
-
+// FUNCTION: 0x007B1120
+PartyTactics::PartyTactics(unsigned int ownerId)
+    : ownerId(ownerId),
+      enabled((*(bool*)&ownerId = true, *(bool*)&ownerId)),
+      tacticsList(ECBase::ECDynArray<PartyTacticEntry*>(0)),
+      presetIdList(ECBase::ECDynArray<IntAttr>(0)),
+      customPresets(0),
+      numCustomSlots((*(int*)&ownerId = 3, *(int*)&ownerId)),
+      presetIndex((*(int*)&ownerId = 0, *(int*)&ownerId)),
+      presetType((*(int*)&ownerId = 1, *(int*)&ownerId)),
+      dirty((*(bool*)&ownerId = false, *(bool*)&ownerId))
+{
+    MessageFactoryRegistry::Get()->RegisterText<DirtyPresetMessage>(L"DirtyPresetMessage");
+    MessageFactoryRegistry::Get()->RegisterText<LoadPresetMessage>(L"LoadPresetMessage");
+    MessageFactoryRegistry::Get()->RegisterText<SavePresetMessage>(L"SavePresetMessage");
+    MessageFactoryRegistry::Get()->RegisterText<SetBehaviourMessage>(L"SetBehaviourMessage");
+    MessageFactoryRegistry::Get()->RegisterText<RefreshTacticsDataMessage>(L"RefreshTacticsDataMessage");
+    MessageFactoryRegistry::Get()->RegisterText<ValidateActionMessage>(L"ValidateActionMessage");
+    RegisterNamedAttribute(*this, L"Enabled", &enabled, ownerId);
+    AddNamedMember(L"TacticsList", &tacticsList);
+    AddNamedMember(L"PresetIdList", &presetIdList);
+    AddNamedMember(L"NumCustomSlots", &numCustomSlots);
+    AddNamedMember(L"PresetIndex", &presetIndex);
+    AddNamedMember(L"PresetType", &presetType);
+    AddNamedMember(L"Dirty", &dirty);
+    customPresets.resize(numCustomSlots.Get());
+    SetNumTactics(4);
+}

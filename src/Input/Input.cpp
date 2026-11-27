@@ -465,6 +465,14 @@ void __cdecl Input::SetDefaultKeyBindings()
     SetPerformActionKeys();
 }
 
+// FUNCTION: 0x006EA8F0
+void Input::LoadKeyBindings()
+{
+    if (s_actionsRegistered) {
+        Eclipse::GroupedInputMappings::Get()->LoadFromConfig(g_ClientOptions->str550 + L"KeyBindings.ini");
+    }
+}
+
 // FUNCTION: 0x006EA970
 void Input::SaveKeyBindings()
 {
@@ -501,6 +509,25 @@ void Input::ResetKeys()
             SetPerformActionKeys();
         }
     }
+}
+
+// FUNCTION: 0x00891100
+int Input::IsKeyValidForBinding(int* index, unsigned int* word)
+{
+    unsigned int idx = *index;
+    InputBinding* b;
+    if (idx < bindings.InlineSize())
+        b = &bindings.CheckedAt(idx);
+    else
+        b = (InputBinding*)&ECBase::ECDynArray<Input::Binding>::s_default;
+    if (*word != 0) {
+        // Validated's unused integer argument carries FirstKey's pointer in the executable.
+        if (InputWord::Validated(reinterpret_cast<InputWord*>(&word),
+                                 reinterpret_cast<int>(b->FirstKey(reinterpret_cast<int*>(&index))),
+                                 reinterpret_cast<InputWord*>(word))->value == 0)
+            return 0;
+    }
+    return 1;
 }
 
 // FUNCTION: 0x00891170

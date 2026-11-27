@@ -1,100 +1,28 @@
 #include "DirtySDK/Xml.h"
 #include <intrin.h>
 
-// From src/ThirdParty_DirtySDK/0x0044FD00_DirtySDK_XmlFind.cpp
-namespace DirtySDK
-{
-const char* XmlSkip(const char*);
-// FUNCTION: 0x0044FD00
-const char* XmlFind(const char* xml, const char* path)
-{
-    const char* result = 0;
-    if (!xml || !*xml)
-        return 0;
-    if (!path || !*path)
-        return 0;
-    if (*path == '.' && *xml == '<') {
-        ++path;
-        ++xml;
-    }
-    if (xml)
-        do {
-            while (*xml != '<' && *xml)
-                ++xml;
-            if (*xml == '<' && xml[1] == '?') {
-                xml = XmlSkip(xml);
-                continue;
-            }
-            if (*xml == '<' && xml[1] == '!') {
-                xml = XmlSkip(xml);
-                continue;
-            }
-            if (*xml == '<' && xml[1] == '/')
-                break;
-            if (*xml)
-                ++xml;
-            int j = 0, i = 0;
-            while (xml[i] && path[j]) {
-                if (path[j] == '%' && path[j + 1] == '*') {
-                    j += 2;
-                    while (xml[i] && xml[i] != path[j])
-                        ++i;
-                } else if (xml[i] != path[j])
-                    break;
-                ++i;
-                ++j;
-            }
-            unsigned char ch = xml[i];
-            if (!ch)
-                break;
-            if (ch <= ' ' || ch == '>' || ch == '/') {
-                if (!path[j]) {
-                    result = xml - 1;
-                    if (!path[j])
-                        break;
-                } else if (path[j] == '.' && ch != '/') {
-                    while (*xml && *xml != '>')
-                        ++xml;
-                    if (!path[j + 1]) {
-                        result = *xml ? xml + 1 : 0;
-                    } else if (*xml)
-                        result = XmlFind(xml + 1, path + j + 1);
-                    break;
-                }
-            }
-            xml = XmlSkip(xml - 1);
-        } while (xml);
-    return result;
-}
-}
+namespace DirtySDK {
+static const unsigned char _Xml_Hex[256] = {
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,1,2,3,4,5,6,7,8,9,0,0,0,0,0,0,
+    0,10,11,12,13,14,15,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,10,11,12,13,14,15,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+};
 
-// From src/ThirdParty_DirtySDK/0x0044FEC0_DirtySDK_XmlNext.cpp
-namespace DirtySDK
-{
-unsigned char* XmlSkip(unsigned char*);
-// FUNCTION: 0x0044FEC0
-unsigned char* XmlNext(unsigned char* p)
-{
-    while (*p && *p != '<')
-        ++p;
-    unsigned char* q = XmlSkip(p);
-    while (q) {
-        while (*q && *q != '<')
-            ++q;
-        int i = 0;
-        while (q[i] > ' ' && q[i] != '>' && p[i] > ' ' && p[i] != '>' && q[i] == p[i])
-            ++i;
-        if ((q[i] <= ' ' || q[i] == '>') && (p[i] <= ' ' || p[i] == '>'))
-            break;
-        q = XmlSkip(q);
-    }
-    return q;
-}
-}
+extern const unsigned char DAT_00ae6f70[256];
 
-// From src/ThirdParty_DirtySDK/0x004500A0_DirtySDK_XmlContentGetInteger.cpp
-namespace DirtySDK
-{
 __forceinline unsigned char* Content(unsigned char* p)
 {
     if (p && *p == '<') {
@@ -115,33 +43,7 @@ __forceinline unsigned char* Content(unsigned char* p)
         p = 0;
     return p;
 }
-// FUNCTION: 0x004500A0
-int XmlContentGetInteger(unsigned char* p, int fallback)
-{
-    int sign = 1;
-    p = Content(p);
-    if (!p)
-        return fallback;
-    while (*p && *p <= ' ')
-        ++p;
-    if (*p == '+')
-        ++p;
-    if (*p == '-') {
-        sign = -1;
-        ++p;
-    }
-    int value = 0;
-    while (*p >= '0' && *p <= '9') {
-        value = value * 10 + (*p & 15);
-        ++p;
-    }
-    return value * sign;
-}
-}
 
-// From src/ThirdParty_DirtySDK/0x00450130_DirtySDK_XmlContentGetAddress.cpp
-namespace DirtySDK
-{
 __forceinline unsigned char* content(unsigned char* text)
 {
     if (text && *text == '<') {
@@ -162,105 +64,6 @@ __forceinline unsigned char* content(unsigned char* text)
         text = 0;
     return text;
 }
-// FUNCTION: 0x00450130
-unsigned int XmlContentGetAddress(unsigned char* text, unsigned int fallback)
-{
-    text = content(text);
-    if (!text)
-        return fallback;
-    unsigned int count = 0, result = 0;
-    do {
-        unsigned int octet = 0;
-        unsigned char ch = *text;
-        while (ch >= '0' && ch <= '9') {
-            octet = (ch & 15) + octet * 10;
-            ch = *++text;
-        }
-        if (count < 3 && *text != '.')
-            return fallback;
-        result = (result << 8) | octet;
-        ++count;
-        ++text;
-    } while (count < 4);
-    return result;
-}
-}
-
-// From src/ThirdParty_DirtySDK/0x0044FAE0_DirtySDK_XmlIsCDataStart.cpp
-namespace DirtySDK
-{
-
-// FUNCTION: 0x0044FAE0
-static int XmlIsCDataStart(const char* pXml, const char** ppOut)
-{
-    static const char strCDataStart[] = "<![CDATA[";
-    int i;
-    for (i = 0; i < 9; ++i) {
-        if (pXml[i] != strCDataStart[i]) {
-            return 0;
-        }
-    }
-    if (ppOut != 0) {
-        *ppOut = pXml + 9;
-    }
-    return 1;
-}
-
-int XmlIsCDataStart_Caller(const char* pXml, const char** ppOut)
-{
-    return XmlIsCDataStart(pXml, ppOut);
-}
-
-}
-
-// From src/ThirdParty_DirtySDK/0x0044FB20_DirtySDK_XmlIsCDataEnd.cpp
-namespace DirtySDK
-{
-
-// FUNCTION: 0x0044FB20
-static int XmlIsCDataEnd(const char* pXml, const char** ppOut)
-{
-    static const char strCDataEnd[] = "]]>";
-    int i;
-    for (i = 0; i < 3; ++i) {
-        if (pXml[i] != strCDataEnd[i]) {
-            return 0;
-        }
-    }
-    if (ppOut != 0) {
-        *ppOut = pXml + 3;
-    }
-    return 1;
-}
-
-int XmlIsCDataEnd_Caller(const char* pXml, const char** ppOut)
-{
-    return XmlIsCDataEnd(pXml, ppOut);
-}
-
-}
-
-// From src/ThirdParty_DirtySDK/0x0044F860_DirtySDK_XmlDecodeEntity.cpp
-namespace DirtySDK {
-
-static const unsigned char _Xml_Hex[256] = {
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,1,2,3,4,5,6,7,8,9,0,0,0,0,0,0,
-    0,10,11,12,13,14,15,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,10,11,12,13,14,15,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-};
 
 // FUNCTION: 0x0044F860
 static const unsigned char* XmlDecodeEntity(const unsigned char* pXml, unsigned char* pOut) {
@@ -302,51 +105,106 @@ static const unsigned char* XmlDecodeEntity(const unsigned char* pXml, unsigned 
     return pXml;
 }
 
-int XmlDecodeEntity_Caller(const unsigned char* pXml, unsigned char* pOut, int iLen) {
-    int i;
-    for (i = 1; i < iLen; ++i) {
-        if (*pXml == '\0') break;
-        if (*pXml == '&') {
-            pXml = XmlDecodeEntity(pXml + 1, pOut++);
-        } else {
-            *pOut++ = *pXml++;
+// FUNCTION: 0x0044F950
+static const char* XmlContent(const char* p) {
+    if (p != 0 && *p == '<') {
+        while (*p != '\0' && *p != '>') {
+            ++p;
+        }
+        if (*p != '\0') {
+            if (p[-1] == '/') {
+                return 0;
+            }
+            ++p;
+        }
+        return p;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0044F990
+static const unsigned char* XmlAttribValue(const unsigned char* xml, const unsigned char* name) {
+    const unsigned char* result = 0;
+    if (xml != 0 && *xml == '<') {
+        while (*xml != 0 && *xml > ' ') {
+            ++xml;
+        }
+        for (;;) {
+            while (*xml != 0 && *xml <= ' ') {
+                ++xml;
+            }
+            int i;
+            for (i = 0; xml[i] != 0 && xml[i] == name[i]; ++i) {
+            }
+            if (name[i] == 0) {
+                xml += i;
+                while (*xml != 0 && *xml <= ' ') {
+                    ++xml;
+                }
+                if (*xml == '=') {
+                    result = xml + 1;
+                    while (*result != 0 && *result <= ' ') {
+                        ++result;
+                    }
+                    break;
+                }
+            }
+            while (*xml != 0 && *xml != '>' && *xml != '=') {
+                ++xml;
+            }
+            if (*xml != '=') {
+                break;
+            }
+            ++xml;
+            while (*xml != 0 && *xml <= ' ') {
+                ++xml;
+            }
+            if (*xml == '"' || *xml == '\'') {
+                unsigned char quote = *xml++;
+                while (*xml != 0 && *xml != quote) {
+                    ++xml;
+                }
+                if (*xml == quote) {
+                    ++xml;
+                }
+            } else {
+                while (*xml != 0 && *xml <= ' ') {
+                    ++xml;
+                }
+            }
         }
     }
-    *pOut = 0;
-    return i - 1;
+    return result;
 }
 
-}
-
-// From src/ThirdParty_DirtySDK/0x0044FB60_DirtySDK_XmlSkip.cpp
-#pragma intrinsic(_ReadWriteBarrier)
-
-namespace DirtySDK {
-
-static int XmlIsCDataStart(const unsigned char* pXml, unsigned char** ppOut) {
+// FUNCTION: 0x0044FAE0
+static int XmlIsCDataStart(const char* pXml, const char** ppOut)
+{
     static const char strCDataStart[] = "<![CDATA[";
     int i;
     for (i = 0; i < 9; ++i) {
-        if ((char)pXml[i] != strCDataStart[i]) {
+        if (pXml[i] != strCDataStart[i]) {
             return 0;
         }
     }
     if (ppOut != 0) {
-        *ppOut = (unsigned char*)(pXml + 9);
+        *ppOut = pXml + 9;
     }
     return 1;
 }
 
-static int XmlIsCDataEnd(const unsigned char* pXml, unsigned char** ppOut) {
+// FUNCTION: 0x0044FB20
+static int XmlIsCDataEnd(const char* pXml, const char** ppOut)
+{
     static const char strCDataEnd[] = "]]>";
     int i;
     for (i = 0; i < 3; ++i) {
-        if ((char)pXml[i] != strCDataEnd[i]) {
+        if (pXml[i] != strCDataEnd[i]) {
             return 0;
         }
     }
     if (ppOut != 0) {
-        *ppOut = (unsigned char*)(pXml + 3);
+        *ppOut = pXml + 3;
     }
     return 1;
 }
@@ -382,8 +240,8 @@ unsigned char* __cdecl XmlSkip(unsigned char* p) {
                 return 0;
             }
             if (*p == '<') {
-                if (XmlIsCDataStart(p, &p)) {
-                    while (*p != ']' || !XmlIsCDataEnd(p, &p)) {
+                if (XmlIsCDataStart((const char*)p, (const char**)&p)) {
+                    while (*p != ']' || !XmlIsCDataEnd((const char*)p, (const char**)&p)) {
                         ++p;
                     }
                 } else if (p[0] == '<' && p[1] == '!') {
@@ -421,66 +279,236 @@ unsigned char* __cdecl XmlSkip(unsigned char* p) {
     return p;
 }
 
-}
-
-// From src/ThirdParty_DirtySDK/0x004502A0_DirtySDK_XmlAttribGetInteger.cpp
-namespace DirtySDK {
-
-// Check 0x0044F990 alongside 0x004502A0 to see why XmlAttribValue got eax/stack instead of ecx/eax
-static const unsigned char* XmlAttribValue(const unsigned char* xml, const unsigned char* name) {
-    const unsigned char* res = 0;
-    if (xml != 0 && *xml == '<') {
-        while (*xml != 0 && *xml > ' ') {
-            ++xml;
-        }
-        for (;;) {
-            while (*xml != 0 && *xml <= ' ') {
+// FUNCTION: 0x0044FD00
+const char* XmlFind(const char* xml, const char* path)
+{
+    const char* result = 0;
+    if (!xml || !*xml)
+        return 0;
+    if (!path || !*path)
+        return 0;
+    if (*path == '.' && *xml == '<') {
+        ++path;
+        ++xml;
+    }
+    if (xml)
+        do {
+            while (*xml != '<' && *xml)
                 ++xml;
+            if (*xml == '<' && xml[1] == '?') {
+                xml = (const char*)XmlSkip((unsigned char*)xml);
+                continue;
             }
-            int i = 0;
-            while (xml[i] != 0 && xml[i] == name[i]) {
+            if (*xml == '<' && xml[1] == '!') {
+                xml = (const char*)XmlSkip((unsigned char*)xml);
+                continue;
+            }
+            if (*xml == '<' && xml[1] == '/')
+                break;
+            if (*xml)
+                ++xml;
+            int j = 0, i = 0;
+            while (xml[i] && path[j]) {
+                if (path[j] == '%' && path[j + 1] == '*') {
+                    j += 2;
+                    while (xml[i] && xml[i] != path[j])
+                        ++i;
+                } else if (xml[i] != path[j])
+                    break;
                 ++i;
+                ++j;
             }
-            if (name[i] == 0) {
-                xml += i;
-                while (*xml != 0 && *xml <= ' ') {
-                    ++xml;
-                }
-                if (*xml == '=') {
-                    ++xml;
-                    while (*xml != 0 && *xml <= ' ') {
+            unsigned char ch = xml[i];
+            if (!ch)
+                break;
+            if (ch <= ' ' || ch == '>' || ch == '/') {
+                if (!path[j]) {
+                    result = xml - 1;
+                    if (!path[j])
+                        break;
+                } else if (path[j] == '.' && ch != '/') {
+                    while (*xml && *xml != '>')
                         ++xml;
-                    }
-                    res = xml;
+                    if (!path[j + 1]) {
+                        result = *xml ? xml + 1 : 0;
+                    } else if (*xml)
+                        result = XmlFind(xml + 1, path + j + 1);
                     break;
                 }
             }
-            while (*xml != 0 && *xml != '>' && *xml != '=') {
-                ++xml;
-            }
-            if (*xml != '=') {
+            xml = (const char*)XmlSkip((unsigned char*)xml - 1);
+        } while (xml);
+    return result;
+}
+
+// FUNCTION: 0x0044FEC0
+unsigned char* XmlNext(unsigned char* p)
+{
+    while (*p && *p != '<')
+        ++p;
+    unsigned char* q = XmlSkip(p);
+    while (q) {
+        while (*q && *q != '<')
+            ++q;
+        int i = 0;
+        while (q[i] > ' ' && q[i] != '>' && p[i] > ' ' && p[i] != '>' && q[i] == p[i])
+            ++i;
+        if ((q[i] <= ' ' || q[i] == '>') && (p[i] <= ' ' || p[i] == '>'))
+            break;
+        q = XmlSkip(q);
+    }
+    return q;
+}
+
+static __forceinline int XmlIsCDataTerminator(const char* pXml, const char** ppOut) {
+    static const char strCDataEnd[] = "]]>";
+    int i;
+    for (i = 0; i < 3; ++i) {
+        if (pXml[i] != strCDataEnd[i]) {
+            return 0;
+        }
+    }
+    if (ppOut != 0) {
+        *ppOut = pXml + 3;
+    }
+    return 1;
+}
+
+// FUNCTION: 0x0044FF70
+int XmlContentGetString(const char* xml, unsigned char* dest, int size, const unsigned char* fallback) {
+    int count;
+    if (dest == 0 || size < 1) {
+        return -1;
+    }
+    const char* p = XmlContent(xml);
+    if (p != 0) {
+        while (*p != 0 && (unsigned char)*p <= ' ') {
+            ++p;
+        }
+        int isCData = XmlIsCDataStart((const char*)p, (const char**)&p);
+        for (count = 1; count < size; ++count) {
+            if (*p == 0) {
                 break;
             }
-            ++xml;
-            while (*xml != 0 && *xml <= ' ') {
-                ++xml;
-            }
-            if (*xml == '"' || *xml == '\'') {
-                unsigned char quote = *xml++;
-                while (*xml != 0 && *xml != quote) {
-                    ++xml;
+            if (isCData) {
+                if (XmlIsCDataTerminator(p, 0)) {
+                    break;
                 }
-                if (*xml == quote) {
-                    ++xml;
-                }
+                *dest++ = (unsigned char)*p++;
             } else {
-                while (*xml != 0 && *xml <= ' ') {
-                    ++xml;
+                if (*p == '<') {
+                    break;
+                }
+                if (*p == '&') {
+                    p = (const char*)XmlDecodeEntity((const unsigned char*)p + 1, dest);
+                    ++dest;
+                } else {
+                    *dest++ = (unsigned char)*p++;
                 }
             }
         }
+        while (count > 1 && dest[-1] <= ' ') {
+            --count;
+            --dest;
+        }
+        *dest = 0;
+    } else if (fallback != 0) {
+        for (count = 1; count < size && *fallback != 0; ++count) {
+            *dest++ = *fallback++;
+        }
+        *dest = 0;
+    } else {
+        count = 0;
     }
-    return res;
+    return count - 1;
+}
+
+// FUNCTION: 0x004500A0
+int XmlContentGetInteger(unsigned char* p, int fallback)
+{
+    int sign = 1;
+    p = Content(p);
+    if (!p)
+        return fallback;
+    while (*p && *p <= ' ')
+        ++p;
+    if (*p == '+')
+        ++p;
+    if (*p == '-') {
+        sign = -1;
+        ++p;
+    }
+    int value = 0;
+    while (*p >= '0' && *p <= '9') {
+        value = value * 10 + (*p & 15);
+        ++p;
+    }
+    return value * sign;
+}
+
+// FUNCTION: 0x00450130
+unsigned int XmlContentGetAddress(unsigned char* text, unsigned int fallback)
+{
+    text = content(text);
+    if (!text)
+        return fallback;
+    unsigned int count = 0, result = 0;
+    do {
+        unsigned int octet = 0;
+        unsigned char ch = *text;
+        while (ch >= '0' && ch <= '9') {
+            octet = (ch & 15) + octet * 10;
+            ch = *++text;
+        }
+        if (count < 3 && *text != '.')
+            return fallback;
+        result = (result << 8) | octet;
+        ++count;
+        ++text;
+    } while (count < 4);
+    return result;
+}
+
+// FUNCTION: 0x004501C0
+int XmlAttribGetString(const char* xml, const char* name, unsigned char* dest, int size, const unsigned char* fallback) {
+    if (!dest || size < 1) {
+        return -1;
+    }
+    const unsigned char* value = XmlAttribValue((const unsigned char*)xml, (const unsigned char*)name);
+    int i;
+    if (value != 0) {
+        while (*value && *value <= ' ') {
+            ++value;
+        }
+        unsigned char quote;
+        if (*value == '"' || *value == '\'') {
+            quote = *value++;
+        } else {
+            quote = 0;
+        }
+        for (i = 1; i < size; ++i) {
+            unsigned char ch = *value;
+            if (ch == quote || !ch || ch == '>') {
+                break;
+            }
+            if (ch == '&') {
+                value = XmlDecodeEntity(value + 1, dest);
+                ++dest;
+            } else {
+                *dest++ = ch;
+                ++value;
+            }
+        }
+        *dest = 0;
+    } else if (fallback != 0) {
+        for (i = 1; i < size && *fallback != 0; ++i) {
+            *dest++ = *fallback++;
+        }
+        *dest = 0;
+    } else {
+        i = 0;
+    }
+    return i - 1;
 }
 
 // FUNCTION: 0x004502A0
@@ -517,5 +545,4 @@ int __cdecl XmlAttribGetInteger(const char* xml, const char* name, int fallback)
     }
     return value * sign;
 }
-
 }

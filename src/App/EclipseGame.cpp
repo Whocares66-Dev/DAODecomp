@@ -1,4 +1,16 @@
 #include "EclipseGame.h"
+#include "Input/DeviceStates.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "TexManager/TextureManager.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/NullGUISystem.h"
+#include "Eclipse/PlatformWin32.h"
+#include "Eclipse/InitializeTask.h"
+#include "Eclipse/ShutdownTask.h"
+#include "ECFileAccess/FileAccess.h"
+#include "ECStack.h"
+#include "Graphics/IMoviePlayer.h"
+#include "MusicController.h"
 #include "AddInsManager.h"
 #include "Animation/AnimationManager.h"
 #include "CCArea.h"
@@ -122,6 +134,38 @@ static __forceinline void LogShutdown(int line, unsigned short level, const wcha
     if (!Stub::ReturnFalse() && EngineServices::Get())
         ECLog::Log(static_cast<ECLog*>(EngineServices::GetLog()), L".\\ECWinApp.cpp", line, level, message);
 }
+extern ECBase::ECString g_emptyString;
+extern unsigned int DAT_00AF0444;
+extern unsigned int DAT_00AF0458;
+
+inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1) {}
+
+static __forceinline void SetLogDirectory(const ECBase::ECString& logs)
+{
+    const ECBase::ECString& path = ECFileAccess::Aliases::Get()->Find(logs);
+    static_cast<ECLog*>(EngineServices::GetLog())->SetLogFolder(path);
+}
+
+static __forceinline void SetGameLogFile(const ECBase::ECString& name)
+{
+    static_cast<ECLog*>(EngineServices::GetLog())->SetLogFile(&name, 4, 65000);
+}
+extern unsigned char DAT_00C1D078;
+template<> std::pair<std::list<void*>::iterator, bool>::pair();
+namespace Console { const wchar_t* __cdecl ExecuteFile(const wchar_t* args); }
+static __forceinline void AssignCommandText(ECBase::ECString& target, const ECBase::ECString& source)
+{
+    target = source;
+}
+namespace GUI { void InstallScaleformAllocators(); }
+void SetGraphicsDetailLevel(int level);
+void __cdecl SetTextureQuality(int level);
+
+static __forceinline bool GetGraphicsOption(SmartData::Attribute<bool>& option)
+{
+    unsigned char value = reinterpret_cast<Stub*>(&option)->GetByte_0xC();
+    return reinterpret_cast<const bool&>(value);
+}
 
 // FUNCTION: 0x00401BD0
 void EclipseGame::RequestExit(int exitCode)
@@ -136,6 +180,13 @@ void EclipseGame::RequestExit(int exitCode)
 EclipseGame* EclipseGame::Get()
 {
     return g_eclipseGame;
+}
+
+// From src/App/0x00401FA0_EclipseGame_ShutdownStart.cpp
+// FUNCTION: 0x00401FA0
+bool EclipseGame::ShutdownStart()
+{
+    return g_graphics->DestroyRegisteredObjects();
 }
 
 // FUNCTION: 0x00401FB0
@@ -168,6 +219,26 @@ bool EclipseGame::ShutdownPhysics()
 bool EclipseGame::InitializeFacialAnimation()
 {
     return FacialAnimation::FacialAnimationManager::Get()->Initialize();
+}
+
+// From src/App/0x00402000_EclipseGame_ShutdownFacialAnimation.cpp
+// FUNCTION: 0x00402000
+bool EclipseGame::ShutdownFacialAnimation()
+{
+    return FacialAnimation::FacialAnimationManager::Get()->Shutdown();
+}
+
+// From src/App/0x00402010_EclipseGame_ShutdownGraphics.cpp
+// FUNCTION: 0x00402010
+bool EclipseGame::ShutdownGraphics()
+{
+    g_graphics->DestroyScene(mainScene);
+    mainScene = 0;
+    g_graphics->SetCurrentScene(0);
+    bool a = g_graphics->StopRenderer();
+    bool b = platform->DestroyMainWindow();
+    bool r = a & b;
+    return r;
 }
 
 // FUNCTION: 0x00402060
@@ -272,6 +343,16 @@ void EclipseGame::SetDisplayMode(int width, int height, bool fullscreen)
     platform->SetPendingDisplayMode(width, height, fullscreen);
 }
 
+// From src/App/0x004028A0_EclipseGame_IsInputSuspended.cpp
+// FUNCTION: 0x004028A0
+bool EclipseGame::IsInputSuspended()
+{
+    if (EngineServices::Get() != 0) {
+        return static_cast<EngineServices*>(EngineServices::Get())->GetByte_0xE4();
+    }
+    return false;
+}
+
 // FUNCTION: 0x004028C0
 void EclipseGame::SetCurrentScene(void* scene)
 {
@@ -301,6 +382,14 @@ bool EclipseGame::ShutdownUtilities()
         delete g_services;
         g_services = 0;
     }
+    return true;
+}
+
+// From src/App/0x00402E10_EclipseGame_InitializeInput.cpp
+// FUNCTION: 0x00402E10
+bool EclipseGame::InitializeInput()
+{
+    Input::DeviceStates::Get();
     return true;
 }
 
@@ -392,6 +481,66 @@ bool EclipseGame::ShutdownResourceManager()
     ReleaseSourceByName(L"LOCALE:" + locale + L"\\");
     ReleaseSourceByName(L"WRITE_LOCALE:" + locale + L"\\");
 
+    return true;
+}
+
+// FUNCTION: 0x00404260
+bool EclipseGame::InitializeSound()
+{
+    if (!reinterpret_cast<Stub*>(&g_ClientOptions->soundDisabled)->GetByte_0xC()) {
+        unsigned int h = reinterpret_cast<unsigned int>(platform->vf10());
+        unsigned int b;
+        *(unsigned char*)&b = reinterpret_cast<Stub*>(&g_ClientOptions->useStereoSound)->GetByte_0xC();
+        if (SoundManager::Get()->Initialize(0, b, h)) {
+            SoundManager::Get()->SyncProjects();
+            unsigned int musicDisabled;
+            reinterpret_cast<unsigned char&>(musicDisabled) =
+                reinterpret_cast<Stub*>(&g_ClientOptions->musicSystemDisabled)->GetByte_0xC();
+            SoundManager* sound = SoundManager::Get();
+            sound->music->Initialize(reinterpret_cast<const bool&>(musicDisabled));
+            bool noAudio = !reinterpret_cast<Stub*>(&g_ClientOptions->debugOptions.disableSoundOcclusion)->GetByte_0xC();
+            SoundManager::Get()->occlusionEnabled = noAudio;
+            g_ClientOptions->ApplyAudioOptions();
+            Graphics::IMoviePlayer* moviePlayer = static_cast<Graphics::IMoviePlayer*>(g_graphics->GetMoviePlayer());
+            if (moviePlayer != 0) {
+                void* output = SoundManager::Get()->GetOutputHandle();
+                moviePlayer->SetDirectSound(output);
+            }
+        }
+    }
+    return true;
+}
+
+// From src/App/0x00404350_EclipseGame_InitializeGame.cpp
+// FUNCTION: 0x00404350
+bool EclipseGame::InitializeGame()
+{
+    timerB4 = new EC::ITimer();
+    timerB4->Update(0.0f);
+    timerB8 = new EC::ITimer();
+    timerB8->Update(0.0f);
+    if (!Stub::ReturnFalse()) {
+        if (EngineServices::Get() != 0) {
+            ECLog::Log(static_cast<ECLog*>(EngineServices::GetLog()), L".\\ECWinApp.cpp", 0x58f, 0x16, L"Initialize - ClientApp Start Services");
+        }
+    }
+    if (!g_clientExoApp->Initialize()) {
+        return false;
+    }
+    CClientOptions* opts = g_ClientOptions;
+    f208 = reinterpret_cast<Stub*>(&opts->debugOptions.disableCutscenes)->GetByte_0xC();
+    if (f20a == 0) {
+        f20a = reinterpret_cast<Stub*>(&opts->debugOptions.stfu)->GetByte_0xC();
+    }
+    if (f209 == 0) {
+        f209 = reinterpret_cast<Stub*>(&opts->disableIntroMovies)->GetByte_0xC();
+    }
+    if (reinterpret_cast<Stub*>(&opts->debugOptions.suppressWarningPopups)->GetByte_0xC() != 0) {
+        static_cast<ECLog*>(EngineServices::GetLog())->unk87A = 1;
+    }
+    DAT_00C1D078 = 0;
+    Console::ExecuteFile(L"Startup");
+    g_clientExoApp->PlayStartupMoviesOrReturnToStartMenu();
     return true;
 }
 
@@ -566,11 +715,104 @@ void EclipseGame::PauseWhileChunksPending()
     }
 }
 
+// From src/App/0x00405A40_EclipseGame_ProcessCommandIni.cpp
+// FUNCTION: 0x00405A40
+void EclipseGame::ProcessCommandIni()
+{
+    ECFileAccess::FileAccess* f = new ECFileAccess::FileAccess((void*)&static_cast<const ECBase::ECString&>(L".\\command.ini"), DAT_00AF0444, DAT_00AF0458, 2);
+    ECBase::ECString text;
+    ECBase::ECString key;
+    ECBase::ECString value;
+    unsigned nl = 0;
+    unsigned pos = 0;
+    if (f) {
+        char* buf = (char*)::operator new(f->Size() + 1);
+        if (buf) {
+            unsigned n = f->Read(buf, 1, f->Size());
+            if (n > 0) {
+                AssignCommandText(text, buf);
+                while (pos < n) {
+                    if (nl > n) break;
+                    nl = text.find(10, pos);
+                    if (nl <= n) {
+                        unsigned eq = (unsigned)text.find_first_of(L" =", pos);
+                        if (eq < nl) {
+                            key = text.CheckedSubstring(pos, eq - pos).Trim(L"\n\r \t=");
+                            value = text.CheckedSubstring(eq + 1, nl - eq).Trim(L"\n\r \t=");
+                        } else {
+                            key = text.CheckedSubstring(pos, nl - pos).Trim(L"\n\r \t=");
+                            value = g_emptyString;
+                        }
+                        ProcessCommandLineOption(&key, &value, false);
+                        pos = nl + 1;
+                    }
+                }
+            }
+            ::operator delete(buf);
+        }
+        delete f;
+    }
+}
+
+// FUNCTION: 0x004063B0
+bool EclipseGame::CreateGUISystem()
+{
+    if (!IsInputSuspended()) {
+        GUI::DragonAgeGUISystem* sys = new GUI::DragonAgeGUISystem();
+        sys->attr238 = g_ClientOptions->debugOptions.showRawFormattingTags;
+        bool r = g_clientExoApp->SetGUISystem(sys);
+        if (f250 != 0) {
+            sys->SetGuiVisible(false);
+        }
+        return r;
+    }
+    GUI::NullGUISystem* n = new GUI::NullGUISystem();
+    return g_clientExoApp->SetGUISystem(n);
+}
+
+// FUNCTION: 0x004068C0
+void EclipseGame::DestroyScene(Graphics::ISceneInstance* scene)
+{
+    bool bl = false;
+    ECBase::ECList<void*>::Cursor it;
+    if (scene != 0) {
+        void* front = scenes.GetFirst(&it);
+        Graphics::ISceneInstance* cur = *(Graphics::ISceneInstance**)front;
+        while (it.second) {
+            if (cur == scene) {
+                Graphics::ISceneInstance* pv = g_graphics->GetCurrentScene();
+                if (pv == cur) {
+                    bl = true;
+                }
+                scenes.erase(&it);
+                if (bl) {
+                    void** top = reinterpret_cast<ECStack<void*>&>(scenes).Top(&it);
+                    Graphics::ISceneInstance* v = *(Graphics::ISceneInstance* volatile*)top;
+                    g_graphics->SetCurrentScene(v);
+                }
+                break;
+            }
+            cur = *(Graphics::ISceneInstance**)scenes.GetNext_0xC(&it);
+        }
+        g_graphics->DestroyScene(scene);
+    }
+}
+
 // FUNCTION: 0x00406E10
 EclipseGame::~EclipseGame()
 {
     CClientExoApp::DestroyInstance();
     Eclipse::DestroyGraphics();
+}
+
+// From src/App/0x00407E00_EclipseGame_Destroy.cpp
+// FUNCTION: 0x00407E00
+void __cdecl EclipseGame::Destroy(void)
+{
+    if (g_eclipseGame != 0) {
+        delete g_eclipseGame;
+        g_eclipseGame = 0;
+    }
 }
 
 // FUNCTION: 0x00407E30
@@ -627,6 +869,101 @@ Graphics::ISceneInstance* EclipseGame::CreateScene(bool createGuiScene, bool arg
     }
     scenes.push_back(sceneValue);
     return scene;
+}
+
+// From src/App/0x0040DF70_EclipseGame_Create.cpp
+// FUNCTION: 0x0040DF70
+void* EclipseGame::Create(void* platform)
+{
+    EclipseGame* p = new EclipseGame((Eclipse::PlatformWin32 *)(platform));
+    g_eclipseGame = p;
+    return p;
+}
+
+// FUNCTION: 0x0040E4F0
+bool EclipseGame::InitializeGraphics()
+{
+    bool d410;
+    bool uVar3;
+    int iStack44;
+    int iVar6;
+    int iVar7;
+    unsigned int uVar5;
+    char cVar2;
+    CClientOptions* opts;
+    bool b30;
+    float v[4];
+
+    GUI::InstallScaleformAllocators();
+    cVar2 = platform->CreateMainWindow();
+    if (cVar2 == 1) {
+        g_graphics->EnableGameRendering();
+        g_graphics->GetFrequency();
+        g_graphics->vf40();
+        g_graphics->IsFullScreen();
+        b30 = (static_cast<EngineServices*>(EngineServices::Get())->GetByte_0xE4() == 0);
+        opts = g_ClientOptions;
+        d410 = GetGraphicsOption(opts->fullScreen);
+        iStack44 = opts->resolutionWidth.Get();
+        iVar6 = opts->resolutionHeight.Get();
+        if (static_cast<unsigned int>(unk210) > 0) {
+            iStack44 = unk210;
+        }
+        if (static_cast<unsigned int>(unk214) > 0) {
+            iVar6 = unk214;
+        }
+        g_graphicsThreadId = Multithreading::GetCurrentThreadId();
+        iVar7 = opts->graphicsDetailLevel.Get();
+        if (iVar7 < 0) {
+            iVar7 = 0;
+        } else if (iVar7 > 3) {
+            iVar7 = 3;
+        }
+        SetGraphicsDetailLevel(iVar7);
+        iVar7 = opts->texturePack.Get();
+        ::SetTextureQuality(iVar7);
+        uVar3 = GetGraphicsOption(opts->debugOptions.enableDefaultPoolTextures);
+        g_graphics->SetIgnoreVoicePosition(uVar3);
+        uVar3 = GetGraphicsOption(opts->debugOptions.enableCharacterLightRig);
+        g_graphics->SetFlag_0xC7(uVar3);
+        ECBase::ECString name(*opts->debugOptions.defaultSubmissionQueue.GetValueAddress());
+        g_graphics->SetString_0xD0(name);
+        Eclipse::IGraphicsInternal* gfx = g_graphics;
+        uVar5 = reinterpret_cast<unsigned int>(platform->vf10());
+        cVar2 = gfx->StartRenderer(uVar5, iStack44, iVar6, d410, b30, 0);
+        if (unk198 != 0) {
+            v[0] = 0.0f;
+            v[1] = 0.0f;
+            v[2] = 1.0f;
+            v[3] = 1.0f;
+            g_graphics->SetClearColor(v);
+        } else if (f199 != 0) {
+            v[0] = 0.0f;
+            v[1] = 1.0f;
+            v[3] = 1.0f;
+            v[2] = 0.0f;
+            g_graphics->SetClearColor(v);
+        }
+        if (cVar2 != 0) {
+            EclipseGame::Get()->CreateScenes();
+            D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->vfunction8();
+            d410 = GetGraphicsOption(opts->debugOptions.enableAnimation);
+            g_graphics->SetFlag_BF7B74(d410);
+            d410 = GetGraphicsOption(opts->debugOptions.enableFullPixelShaders);
+            g_graphics->SetSimplePixelShaders(!d410);
+            if (GetGraphicsOption(opts->debugOptions.enableAdaptiveLod)) {
+                EC::ChunkManager::SetGlobalFlags(1);
+            } else {
+                EC::ChunkManager::ClearGlobalFlags(1);
+            }
+            d410 = GetGraphicsOption(opts->enableFrameBufferEffects);
+            g_graphics->SetFrameEffectsEnabled(d410);
+            d410 = GetGraphicsOption(opts->debugOptions.forceTextureMemoryLimit);
+            TexManager::TextureManager::Get()->SetFlag_0xA9(d410, 0);
+            return true;
+        }
+    }
+    return false;
 }
 
 // FUNCTION: 0x0040F000
@@ -775,6 +1112,38 @@ void EclipseGame::SetUpFileAliases()
     AddAlias(L"CHARACTERS", L"\\override\\");
     AddAlias(L"CAMP_ENV", L"\\env\\");
     AddAlias(L"ADDINS_ENV", L"\\core\\env\\");
+}
+
+// FUNCTION: 0x00410D30
+int EclipseGame::Run(void* commandLine)
+{
+    ProcessCommandLine(static_cast<ECBase::ECString*>(commandLine), true);
+    CClientOptions::CreateGlobals();
+    SetUpFileAliases();
+    if (EngineServices::Get() != 0) {
+        SetLogDirectory(L"LOGS");
+    }
+    if (EngineServices::Get() != 0) {
+        SetGameLogFile(L"DragonAge");
+    }
+    ProcessCommandLine(static_cast<ECBase::ECString*>(commandLine), false);
+    ProcessCommandIni();
+    Multithreading::ThreadManager* tm = (Multithreading::ThreadManager*)Multithreading::ThreadManager::Get();
+    unsigned char mode = field1F4;
+    tm->Initialize(reinterpret_cast<bool&>(mode));
+    Multithreading::Task* t1 = (Multithreading::Task*)new Eclipse::InitializeTask();
+    tm->QueueTask(t1, 0);
+    tm->StartAndWait();
+    tm->DrainWorkerQueues();
+    tm->ResetEvent();
+    Multithreading::Task* t2 = (Multithreading::Task*)new Eclipse::ShutdownTask();
+    tm->QueueTask(t2, 0);
+    tm->WaitEvent();
+    tm->StopWorkerThreads();
+    if (EngineServices::Get() != 0) {
+        static_cast<ECLog*>(EngineServices::GetLog())->CloseLogFile();
+    }
+    return exitCodeField;
 }
 
 // FUNCTION: 0x00410F00

@@ -13,7 +13,7 @@
 extern CClientExoApp* g_clientExoApp;
 extern CClientOptions* g_ClientOptions;
 
-static inline unsigned ObjectIdOf(CCObject* object)
+static __forceinline unsigned ObjectIdOf(CCObject* object)
 {
     return object->CGameObject_data.Get();
 }
@@ -33,8 +33,8 @@ void Journal::RebuildPlotDestinations()
         if (player && plots) {
             unsigned area = player->GetControlledCreatureAreaId();
             typedef Map<PlotDestinationMap::Key, PlotDestinationMap::Value>::Iterator Iterator;
-            const PlotDestinationMap::Map& tree = plotDestinationMap.map;
             Iterator cursor((Iterator::UninitTag()));
+            const PlotDestinationMap::Map& tree = plotDestinationMap.map;
             if (!tree.empty()) {
                 cursor.it = plotDestinationMap.map.begin();
                 cursor.valid = true;
@@ -42,8 +42,9 @@ void Journal::RebuildPlotDestinations()
                 cursor.valid = false;
             }
             while (cursor.valid) {
-                const ECBase::ECString& tag = cursor.valid ? cursor.it->first : plotDestinationMap.defaultKey;
-                PlotDestinationMap::Value& guids = cursor.valid ? cursor.it->second : plotDestinationMap.defaultValue;
+                PlotDestinationMap::Map::iterator it = cursor.it;
+                const ECBase::ECString& tag = cursor.valid ? it->first : plotDestinationMap.defaultKey;
+                PlotDestinationMap::Value& guids = cursor.valid ? it->second : plotDestinationMap.defaultValue;
                 ECBase::ECString text;
                 bool active = false;
                 for (unsigned i = 0; i < guids.size(); ++i) {

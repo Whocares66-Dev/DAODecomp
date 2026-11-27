@@ -1,7 +1,7 @@
 #pragma once
 // GraphicsStructures::SpeedTreeForest: one forest of SpeedTree models, drawn as a renderable node (vftable 0x00AF740C,
 // 0x600 bytes, built by BuildTreeForests 0x005CBE40 through the constructor 0x00535BB0).
-#include <string>
+#include "ECBase/ECString.h"
 #include <stddef.h>
 #include "ECBase/ECDynArray.h"
 #include "Graphics/IRenderableNode.h"
@@ -10,6 +10,8 @@
 #include "Math/Sphere.h"
 #include "Renderer/ICuller.h"
 #include "Renderer/LightState.h"
+
+namespace Graphics { class Batch; class MaterialObjectInstance; class RenderStream; }
 
 namespace GraphicsStructures {
 class SpeedTreeInstance;
@@ -20,8 +22,8 @@ public:
     // The trees of one model, kept in modelGroups (constructor 0x00534C80).
     class ModelGroup {
     public:
-        ModelGroup();
-        void* model;  // +0x0
+        ModelGroup();  // 0x00534C80
+        SpeedTreeModel* model;  // +0x0
         ECBase::ECDynArray<SpeedTreeInstance*> instances;  // +0x4 (the count constructor 0x0040D610 is folded for 4-byte elements)
         ECBase::ECDynArray<SpeedTreeInstance*> pendingInstances;  // +0x14
         ECBase::ECDynArray<SpeedTreeInstance*> thirdList;  // +0x24
@@ -29,7 +31,7 @@ public:
         char pad_0035[0x3];  // +0x35 to the end, unproven
     };
 
-    SpeedTreeForest(const std::wstring& n, bool c);  // 0x00535BB0
+    SpeedTreeForest(const ECBase::ECString& n, bool c);  // 0x00535BB0
     virtual float* GetWorldMatrix();  // override slot 2, not yet matched
     virtual float* GetModelWorldMatrix();  // override slot 3, not yet matched
     virtual void* GetName();  // override slot 4, 0x00533050
@@ -50,12 +52,14 @@ public:
     ModelGroup* GetModelGroup(SpeedTreeModel* model);  // 0x00535ED0
     ModelGroup* GetModelGroupAt(unsigned index);  // 0x005320D0
     unsigned int GetModelGroupCount();  // 0x005320B0
+    void RemakeBounds();  // 0x005328E0
     bool HasNoInstances();  // 0x005328A0
     void SetStaticBillboards(bool enable);  // 0x00533080
     void BuildBillboards(bool all);  // 0x00534230
     bool TryDrawStaticBillboards(void* context);  // 0x00533360
     void UpdateCameraMoved();  // 0x0052E520
     void UpdateLightProbe();  // 0x00531FA0
+    void UpdateGroupLods(ModelGroup* group);  // 0x00536010
     void UpdateLods();  // 0x00536390
     void UpdateVisibility();  // 0x00536430
 
@@ -68,7 +72,7 @@ public:
     char pad_0035[0x3];  // +0x35 unproven
     ECBase::ECDynArray<ModelGroup*> modelGroups;  // +0x38
     unsigned int drawFlags;  // +0x48
-    std::wstring name;  // +0x4C
+    ECBase::ECString name;  // +0x4C
     ModelGroup* lastGroup;  // +0x68
     char pad_006C[0x4];  // +0x6C unproven
     __m128 cameraPos;  // +0x70
@@ -82,13 +86,20 @@ public:
     char pad_0354[0xC];  // +0x354 unproven
     Math::AABB cameraBounds;  // +0x360
     Math::AABB cameraBounds_4A0;  // +0x4A0
-    void* unk5E0;  // +0x5E0
-    void* unk5E4;  // +0x5E4
-    void* sink;  // +0x5E8, a VirtualSink
-    char pad_05EC[0x4];  // +0x5EC unproven
-    void* unk5F0;  // +0x5F0
+    Graphics::RenderStream* unk5E0;  // +0x5E0
+    Graphics::RenderStream* unk5E4;  // +0x5E4
+    Graphics::Batch* sink;  // +0x5E8
+    char pad_05EC[0x4];  // +0x5EC
+    Graphics::MaterialObjectInstance* unk5F0;  // +0x5F0
     void* unk5F4;  // +0x5F4
     char pad_05F8[0x8];  // +0x5F8 to the end, unproven
+
+private:
+    __forceinline void RegisterGroup(ModelGroup* group, SpeedTreeModel* model, ModelGroup* const& entry) {
+        group->model = model;
+        lastGroup = group;
+        modelGroups.push_back(entry);
+    }
 };
 typedef char SpeedTreeForest_off_modelGroups[offsetof(SpeedTreeForest, modelGroups) == 0x38 ? 1 : -1];
 typedef char SpeedTreeForest_off_drawFlags[offsetof(SpeedTreeForest, drawFlags) == 0x48 ? 1 : -1];

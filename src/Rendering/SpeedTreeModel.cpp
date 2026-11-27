@@ -1,20 +1,17 @@
 #include "GraphicsStructures/SpeedTreeModel.h"
 #include "SmartData/Attribute.h"
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
-#include <xstring>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-#include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "Math/Float4.h"
 #include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialPass.h"
+#include "Graphics/MaterialTechnique.h"
 #include <string.h>
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-
-namespace Graphics {
-class MaterialSemantic;
-}
 
 namespace Graphics {
 unsigned __int64 ParseMaterialCategory(const wchar_t* name);
@@ -26,15 +23,34 @@ namespace String {
 void __cdecl StripPathAndExtension(ECBase::ECString* s);
 }
 
-namespace GraphicsStructures {
-struct MapBank {
-    const char** branch;
-    unsigned int leafCount;
-    const char*** leaves;
-    unsigned int frondCount;
-    const char*** fronds;
-    const char** composite;
-};
+namespace {
+    __forceinline Graphics::MaterialObjectInstance* CreateMaterialInstance(
+        Graphics::MaterialObjectManager* manager, const ECBase::ECString& name)
+    {
+        return static_cast<Graphics::MaterialObjectInstance*>(
+            manager->CreateInstance(const_cast<ECBase::ECString*>(&name)));
+    }
+
+    // These pointer tables are stored in the SpeedTree SDK map bank.
+    __forceinline const char** const& BranchMaps(const CSpeedTreeRT::SMapBank& bank)
+    {
+        return *reinterpret_cast<const char** const*>(bank.pad00);
+    }
+
+    __forceinline const char*** const& LeafMaps(const CSpeedTreeRT::SMapBank& bank)
+    {
+        return *reinterpret_cast<const char*** const*>(bank.pad00 + 0x8);
+    }
+
+    __forceinline const char*** const& FrondMaps(const CSpeedTreeRT::SMapBank& bank)
+    {
+        return *reinterpret_cast<const char*** const*>(bank.pad00 + 0x10);
+    }
+
+    __forceinline const char** const& CompositeMaps(const CSpeedTreeRT::SMapBank& bank)
+    {
+        return *reinterpret_cast<const char** const*>(bank.pad00 + 0x14);
+    }
 }
 
 __forceinline void CopyVector(Math::VectorUA4f* dst, const Math::VectorUA4f& src)
@@ -147,6 +163,92 @@ void SpeedTreeModel::UpdateAlphaMultiplier()
 
 }
 
+// FUNCTION: 0x0052D870
+bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
+{
+    Graphics::MaterialObjectManager* mgr = Graphics::MaterialObjectManager::Get();
+    if (branchMaterial) {
+        delete branchMaterial;
+    }
+    branchMaterial = CreateMaterialInstance(mgr, L"SPT_Branch");
+    if (!branchMaterial) {
+        return false;
+    }
+    field_0xD14 = branchMaterial->FindSemantic(L"PSSM");
+    field_0xD20 = branchMaterial->FindSemantic(L"DepthWrite");
+    if (frondMaterial) {
+        delete frondMaterial;
+    }
+    frondMaterial = CreateMaterialInstance(mgr, L"SPT_Fronds");
+    if (!frondMaterial) {
+        return false;
+    }
+    if (((Graphics::MaterialSemantic*)frondMaterial->GetSemantic())) {
+        if (((Graphics::MaterialSemantic*)frondMaterial->GetSemantic())->GetTechnique()) {
+            if (((Graphics::MaterialTechnique*)((Graphics::MaterialSemantic*)frondMaterial->GetSemantic())->GetTechnique())->GetPass(0)) {
+                field_0xD4C = ((Graphics::MaterialPass*)((Graphics::MaterialTechnique*)((Graphics::MaterialSemantic*)frondMaterial->GetSemantic())->GetTechnique())->GetPass(0))->FindStateBlockEntry(9);
+            }
+        }
+    }
+    if (leafCardMaterial) {
+        delete leafCardMaterial;
+    }
+    leafCardMaterial = CreateMaterialInstance(mgr, L"SPT_LeafCards");
+    if (!leafCardMaterial) {
+        return false;
+    }
+    if (((Graphics::MaterialSemantic*)leafCardMaterial->GetSemantic())) {
+        if (((Graphics::MaterialSemantic*)leafCardMaterial->GetSemantic())->GetTechnique()) {
+            if (((Graphics::MaterialTechnique*)((Graphics::MaterialSemantic*)leafCardMaterial->GetSemantic())->GetTechnique())->GetPass(0)) {
+                field_0xD50 = (unsigned int*)((Graphics::MaterialPass*)((Graphics::MaterialTechnique*)((Graphics::MaterialSemantic*)leafCardMaterial->GetSemantic())->GetTechnique())->GetPass(0))->FindStateBlockEntry(9);
+            }
+        }
+    }
+    field_0xD18 = leafCardMaterial->FindSemantic(L"PSSM");
+    field_0xD24 = leafCardMaterial->FindSemantic(L"DepthWrite");
+    if (leafMeshMaterial) {
+        delete leafMeshMaterial;
+    }
+    leafMeshMaterial = CreateMaterialInstance(mgr, L"SPT_LeafMeshes");
+    if (!leafMeshMaterial) {
+        return false;
+    }
+    field_0xD1C = leafMeshMaterial->FindSemantic(L"PSSM");
+    {
+        Graphics::MaterialStateOverride* so = &leafCardMaterial->stateOverride;
+        so->Reset(2);
+        so->AddState(0xb, 1);
+        so->AddState(5, 0xc);
+        so->AddState(6, 0xd);
+        so->AddState(3, 0);
+    }
+    {
+        Graphics::MaterialStateOverride* so = &leafMeshMaterial->stateOverride;
+        so->Reset(2);
+        so->AddState(0xb, 1);
+        so->AddState(5, 0xc);
+        so->AddState(6, 0xd);
+        so->AddState(3, 0);
+    }
+    {
+        Graphics::MaterialStateOverride* so = &frondMaterial->stateOverride;
+        so->Reset(2);
+        so->AddState(0xb, 1);
+        so->AddState(5, 0xc);
+        so->AddState(6, 0xd);
+        so->AddState(3, 0);
+    }
+    {
+        Graphics::MaterialStateOverride* so = &branchMaterial->stateOverride;
+        so->Reset(2);
+        so->AddState(0xb, 1);
+        so->AddState(5, 0xc);
+        so->AddState(6, 0xd);
+        so->AddState(3, 0);
+    }
+    return true;
+}
+
 namespace GraphicsStructures {
 // FUNCTION: 0x0052DD20
 void SpeedTreeModel::ReleaseAllGeometry()
@@ -239,9 +341,9 @@ namespace GraphicsStructures {
 // FUNCTION: 0x0052F400
 void SpeedTreeModel::SetBranchMaterialMaps(void* mapBank)
 {
-    const MapBank* bank = (const MapBank*)mapBank;
+    const CSpeedTreeRT::SMapBank& bank = *static_cast<const CSpeedTreeRT::SMapBank*>(mapBank);
     ECBase::ECString path;
-    { ECBase::ECString tmp(bank->branch[0]); path = tmp; }
+    { ECBase::ECString tmp(BranchMaps(bank)[0]); path = tmp; }
     String::StripPathAndExtension(&path);
     if (path.size() != 0) {
         ECBase::ECString name(L"smpDiffuseMap");
@@ -251,7 +353,7 @@ void SpeedTreeModel::SetBranchMaterialMaps(void* mapBank)
         ECBase::ECString name(L"smpDiffuseMap");
         branchMaterial->SetTextureParameter(name, defaultName);
     }
-    { ECBase::ECString tmp(bank->branch[2]); path = tmp; }
+    { ECBase::ECString tmp(BranchMaps(bank)[2]); path = tmp; }
     String::StripPathAndExtension(&path);
     if (path.size() != 0) {
         ECBase::ECString name(L"smpNormalMap");
@@ -261,7 +363,7 @@ void SpeedTreeModel::SetBranchMaterialMaps(void* mapBank)
         ECBase::ECString name(L"smpNormalMap");
         branchMaterial->SetTextureParameter(name, defaultName);
     }
-    { ECBase::ECString tmp(bank->branch[1]); path = tmp; }
+    { ECBase::ECString tmp(BranchMaps(bank)[1]); path = tmp; }
     String::StripPathAndExtension(&path);
     if (path.size() != 0) {
         ECBase::ECString name(L"smpDetailMap");
@@ -278,26 +380,26 @@ namespace GraphicsStructures {
 // FUNCTION: 0x0052F6D0
 void SpeedTreeModel::SetFrondMaterialMaps(void* mapBank)
 {
-    const MapBank* bank = (const MapBank*)mapBank;
+    const CSpeedTreeRT::SMapBank& bank = *static_cast<const CSpeedTreeRT::SMapBank*>(mapBank);
     ECBase::ECString path;
-    { ECBase::ECString tmp(bank->composite[0]); path = tmp; }
+    { ECBase::ECString tmp(CompositeMaps(bank)[0]); path = tmp; }
     String::StripPathAndExtension(&path);
     if (path.size() != 0) {
         { ECBase::ECString name(L"smpDiffuseMap"); frondMaterial->SetTextureParameter(name, path); }
         { ECBase::ECString name(L"smpDiffuseMap"); leafCardMaterial->SetTextureParameter(name, path); }
         { ECBase::ECString name(L"smpDiffuseMap"); leafMeshMaterial->SetTextureParameter(name, path); }
     } else {
-        { ECBase::ECString tmp(bank->leaves[0][0]); path = tmp; }
+        { ECBase::ECString tmp(LeafMaps(bank)[0][0]); path = tmp; }
         String::StripPathAndExtension(&path);
         if (path.size() == 0) path.Assign(L"SPT_Default_Diffuse");
         { ECBase::ECString name(L"smpDiffuseMap"); leafCardMaterial->SetTextureParameter(name, path); }
-        if (bank->leafCount >= 3) {
-            { ECBase::ECString tmp(bank->leaves[2][0]); path = tmp; }
+        if (*reinterpret_cast<const unsigned int*>(bank.pad00 + 0x4) >= 3) {
+            { ECBase::ECString tmp(LeafMaps(bank)[2][0]); path = tmp; }
             String::StripPathAndExtension(&path);
             if (path.size() == 0) path.Assign(L"SPT_Default_Diffuse");
         }
         { ECBase::ECString name(L"smpDiffuseMap"); leafMeshMaterial->SetTextureParameter(name, path); }
-        { ECBase::ECString tmp(bank->fronds[0][0]); path = tmp; }
+        { ECBase::ECString tmp(FrondMaps(bank)[0][0]); path = tmp; }
         String::StripPathAndExtension(&path);
         if (path.size() == 0) path.Assign(L"SPT_Default_Diffuse");
         { ECBase::ECString name(L"smpDiffuseMap"); frondMaterial->SetTextureParameter(name, path); }
@@ -338,23 +440,7 @@ void SpeedTreeModel::CreateLeafCardLodMeshes(void* buffer, unsigned int baseOffs
 // FUNCTION: 0x00530A20
 void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void* instancePtr, void* outPtr)
 {
-    struct BillboardModelData {
-    int pad0[0xfc / 4];
-    unsigned int index;
-    int pad1[(0x19c - 0x100) / 4];
-    float lightScalarGlobal;
-    int pad2[(0x1b0 - 0x1a0) / 4];
-    float billboardScalarY;
-    float billboardScalarX;
-    float billboardScalarZ;
-    int pad3[(0x9dc - 0x1bc) / 4];
-    float unk9DC;
-    float unk9E0;
-    int billboardCount;
-    int pad4[(0xa0c - 0x9e8) / 4];
-    float unkA0C;
-    };
-    BillboardModelData* modelData = reinterpret_cast<BillboardModelData*>(this);
+    SpeedTreeModel* model = this;
     SpeedTreeInstance* instance = static_cast<SpeedTreeInstance*>(instancePtr);
     Math::VectorUA4f*& out = reinterpret_cast<Math::VectorUA4f*&>(outPtr);
     float yaw;
@@ -373,25 +459,27 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void* instancePtr
         instance->GetBillboardParams(&pos.x, &yaw, &scale, &tint.x, &drawDistance);
     }
 
-    const float& xLighting = modelData->billboardScalarX;
-    const float& globalLighting = modelData->lightScalarGlobal;
-    const float& yLighting = modelData->billboardScalarY;
+    const float& xLighting = model->lightShaderParams.billboardScalarX;
+    const float& globalLighting = model->lightShaderParams.lightScalarGlobal;
+    const float& yLighting = model->lightShaderParams.billboardScalarY;
     unsigned int i = 0;
     do {
+        // The vertical billboard block starts at 0xC8 in the SDK geometry.
+        const char* billboard = model->billboardGeometry.sdkGeometry._Bytes;
         float corner = static_cast<float>(i);
         CopyVector(out, Math::VectorUA4f(pos.x, pos.y, pos.z, corner));
-        out[1].x = modelData->unk9DC;
-        out[1].y = modelData->unk9E0;
+        out[1].x = (*reinterpret_cast<const float*>(billboard + 0xC8));
+        out[1].y = (*reinterpret_cast<const float*>(billboard + 0xCC));
         out[1].z = 0.0f;
         out[1].w = 0.0f;
-        out[2].x = modelData->unkA0C;
-        out[2].y = (float)modelData->index;
-        out[2].z = (float)modelData->billboardCount;
+        out[2].x = (*reinterpret_cast<const float*>(billboard + 0xF8));
+        out[2].y = (float)(unsigned int)model->index;
+        out[2].z = (float)(*reinterpret_cast<const int*>(billboard + 0xD0));
         out[2].w = yaw;
         float scalar = globalLighting;
         out[3].x = scalar * xLighting;
         out[3].y = yLighting * globalLighting;
-        out[3].z = modelData->billboardScalarZ;
+        out[3].z = model->lightShaderParams.billboardScalarZ;
         out[3].w = scale;
         out[4].x = tint.x;
         out[4].y = tint.y;
