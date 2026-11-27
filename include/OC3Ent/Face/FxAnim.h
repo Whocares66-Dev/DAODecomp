@@ -25,6 +25,7 @@ public:
         float value;
     };
 
+    void FUN_00A0C7E0();  // 0x00A0C7E0
     FxAnim();  // 0x00A0D270
     FxAnim(const FxAnim&);  // 0x00A0D020
     virtual FxClass* vf00();  // 0x00A0DB10

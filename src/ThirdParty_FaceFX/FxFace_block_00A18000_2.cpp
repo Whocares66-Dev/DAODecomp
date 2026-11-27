@@ -121,66 +121,6 @@ struct Face { static void FxFree(void*, int); };
 void FUN_00A19440(void*, void*);
 struct Buffer { void* data; int count; int capacity; void Clear(); };
 
-// From src/ThirdParty_FaceFX/0x00A18080_FUN_00A18080.cpp
-// FUNCTION: 0x00A18080
-void FUN_00A18080()
-{
-  int v = DAT_00C4BDD8;
-  if (v == 0) {
-    v = FUN_00A17FD0();
-    DAT_00C4BDD8 = v;
-  }
-  FUN_00A0DB80(v);
-}
-
-// From src/ThirdParty_FaceFX/0x00A18100_FUN_00A18100.cpp
-// FUNCTION: 0x00A18100
-OC3Ent::Face::FxEmotionsWeightNode::FxEmotionsWeightNode() {
-    unk34 = 1;
-    FxFaceGraphNodeUserProperty mesh(3);
-    { FxName name("Mesh node name"); mesh.FUN_00A12D10(name); }
-    mesh.FUN_00A13350(FxString("FaceM1", -1));
-    FUN_00A14770(mesh);
-    FxFaceGraphNodeUserProperty material(3);
-    { FxName name("Material parameter name"); material.FUN_00A12D10(name); }
-    material.FUN_00A13350(FxString("mml_fEmotionsMapWeight", -1));
-    FUN_00A14770(material);
-    FxFaceGraphNodeUserProperty index(0);
-    { FxName name("Material parameter index"); index.FUN_00A12D10(name); }
-    index.FUN_00A132F0(-1);
-    FUN_00A14770(index);
-}
-
-// From src/ThirdParty_FaceFX/0x00A184B0_FUN_00A184B0.cpp
-// FUNCTION: 0x00A184B0
-void FUN_00A184B0()
-{
-  int v = DAT_00C4BDDC;
-  if (v == 0) {
-    v = FUN_00A18400();
-    DAT_00C4BDDC = v;
-  }
-  FUN_00A0DB80(v);
-}
-
-// From src/ThirdParty_FaceFX/0x00A185D0_FUN_00A185D0.cpp
-// FUNCTION: 0x00A185D0
-OC3Ent::Face::FxClass* fun_00A185D0() {
- return new OC3Ent::Face::FxClass("FxCurrentTimeNode", 0, (int)(DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = FxFace_CreateFxFaceGraphNodeClass())), 0x44, FUN_00A18570);
-}
-
-// From src/ThirdParty_FaceFX/0x00A186B0_FUN_00A186B0.cpp
-// FUNCTION: 0x00A186B0
-void FUN_00A186B0()
-{
-  int v = DAT_00C4BDE0;
-  if (v == 0) {
-    v = FUN_00A185D0();
-    DAT_00C4BDE0 = v;
-  }
-  FUN_00A0DB80(v);
-}
-
 // From src/ThirdParty_FaceFX/0x00A186E0_FUN_00A186E0.cpp
 // FUNCTION: 0x00A186E0
 void FUN_00A186E0(Record* p) { new (p) Record; }

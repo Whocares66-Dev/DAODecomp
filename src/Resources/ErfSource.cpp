@@ -1,3 +1,11 @@
+#include "CBWCXor.h"
+#include "CBWCBlowFish.h"
+#include "ECFileAccess/Aliases.h"
+#include "dao_vc8_intrin.h"
+
+extern int DAT_00AF0444;
+extern int DAT_00AF0458;
+
 #include "ECResMan/ErfSource.h"
 #include "ECResMan/ReadRequestTask.h"
 #include "Multithreading/ThreadManager.h"
@@ -30,7 +38,84 @@ ECResMan::ErfSource::ErfSource()
 {
 }
 
+// FUNCTION: 0x004D03D0
+bool ECResMan::ErfSource::ReadHeader(unsigned int* outCount, unsigned int* outUnused, unsigned short* outFlags)
+{
+    wchar_t magic[8];
+    struct Header20 { wchar_t magic[8]; unsigned int data[4]; } h20;
+    struct Header22 { wchar_t magic[8]; unsigned int data[10]; } h22;
+    bool result = false;
+    *outCount = 0;
+    *outUnused = 0;
+    *outFlags = 0;
+    if (Lock(false)) {
+        if (file != 0) {
+            if (file->Read(magic, 0x10, 1) == 0x10) {
+                if (wcsncmp(magic, L"ERF V2.0", 8) == 0) {
+                    if (file->Read(h20.data, 0x10, 1) == 0x10) {
+                        *outCount = h20.data[0];
+                        int dot = (int)name.find_last_of(L".", 0xffffffff);
+                        if (dot > 0) {
+                            int prev = (int)name.find_last_of(L".", dot - 1);
+                            if (prev > 0) {
+                                if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii().operator==(L".gpu"))
+                                    *outFlags |= 0x10;
+                            }
+                        }
+                        result = true;
+                    }
+                } else if (wcsncmp(magic, L"ERF V2.2", 8) == 0) {
+                    if (file->Read(h22.data, 0x28, 1) == 0x28) {
+                        *outCount = h22.data[0];
+                        int dot = (int)name.find_last_of(L".", 0xffffffff);
+                        if (dot > 0) {
+                            int prev = (int)name.find_last_of(L".", dot - 1);
+                            if (prev > 0) {
+                                if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii().operator==(L".gpu"))
+                                    *outFlags |= 0x10;
+                            }
+                        }
+                        *(volatile int*)&unk90 = h22.data[4];
+                        *(volatile int*)&id = h22.data[5];
+                        *(volatile int*)&unk8C = 1;
+                        ((volatile unsigned*)keyCheck)[0] = h22.data[6];
+                        ((volatile unsigned*)keyCheck)[1] = h22.data[7];
+                        ((volatile unsigned*)keyCheck)[2] = h22.data[8];
+                        ((volatile unsigned*)keyCheck)[3] = h22.data[9];
+                        _ReadWriteBarrier();
+                        if (unkA8 != 0) {
+                            ::operator delete(reinterpret_cast<void*>(unkA8));
+                            unkA8 = 0;
+                        }
+                        unsigned int kind = unk90 & 0xf0;
+                        switch (kind) {
+                        case 0: result = true; break;
+                        case 0x10: unkA8 = reinterpret_cast<int>(new CBWCXor()); result = true; break;
+                        case 0x20: unkA8 = reinterpret_cast<int>(new CBWCBlowFish()); result = true; break;
+                        }
+                    }
+                }
+            }
+        }
+        Unlock();
+    }
+    return result;
+}
 
+// FUNCTION: 0x004D0800
+bool ECResMan::ErfSource::OpenFile()
+{
+    flag = false;
+    if (!name.empty()) {
+        ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(name);
+        int disposition = 1;
+        if (name.EndsWithNoCase(L".rim", 4))
+            disposition = 0;
+        file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, disposition);
+    }
+    ECFileAccess::FileAccess* f = file;
+    return f != 0 && f->handle != INVALID_HANDLE_VALUE;
+}
 
 // FUNCTION: 0x004D0930
 bool ECResMan::ErfSource::RequestRead(Resource* resource, unsigned int a, unsigned int b, bool immediate)
@@ -82,6 +167,19 @@ fail:
         }
     }
     return result;
+}
+
+// FUNCTION: 0x004D0BB0
+ECResMan::ErfSource::~ErfSource()
+{
+    if (file != 0) {
+        delete file;
+        file = 0;
+    }
+    if (unkA8 != 0) {
+        ::operator delete(reinterpret_cast<void*>(unkA8));
+        unkA8 = 0;
+    }
 }
 
 // FUNCTION: 0x004D0D70

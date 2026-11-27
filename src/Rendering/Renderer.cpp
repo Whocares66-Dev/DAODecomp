@@ -1,4 +1,8 @@
 #include "Multithreading/Mutex.h"
+#include "Renderer/SubmissionQueueNULL.h"
+#include "Renderer/IUmbraRenderer.h"
+#include "Renderer/EclipseUmbraServices.h"
+#include "Umbra/Library.h"
 #include "Graphics/RenderTarget.h"
 #include "Graphics/Texture.h"
 #include "General/SafePointer.h"
@@ -438,6 +442,20 @@ void* Renderer::Renderer::GetTargetTexture(void* out)
     return out;
 }
 
+namespace Renderer {
+// FUNCTION: 0x0045ADB0
+Renderer* __cdecl CreateRenderer(Graphics::GraphicsDriver* driver, void* window, void* name,
+    int width, int height, int unused1, int unused2, int depth, int stencil, int offscreen, bool flags)
+{
+    Renderer* renderer = new Renderer(driver, reinterpret_cast<int>(window), width, height, 1, offscreen, depth, stencil, flags);
+    if (!renderer->IsValid()) {
+        delete renderer;
+        return 0;
+    }
+    return renderer;
+}
+}
+
 // FUNCTION: 0x0045AE70
 ::Renderer::Renderer* __cdecl Renderer::Renderer::CreateForTexture(Graphics::GraphicsDriver* device, const Multithreading::SynchSafePointer<void>& smartPtr)
 {
@@ -450,6 +468,17 @@ void* Renderer::Renderer::GetTargetTexture(void* out)
 }
 
 namespace Renderer {
+// FUNCTION: 0x0045AF20
+Renderer* __cdecl CreateOverlayRenderer(Renderer* mainRenderer)
+{
+    Renderer* renderer = new Renderer(mainRenderer->device);
+    if (!renderer->IsValid()) {
+        delete renderer;
+        return 0;
+    }
+    return renderer;
+}
+
 // FUNCTION: 0x0045AFE0
 unsigned int GetMinOfLimits(void)
 {
@@ -458,6 +487,53 @@ unsigned int GetMinOfLimits(void)
     if (a < b)
         return a;
     return b;
+}
+}
+
+extern bool g_umbraInitialized;
+extern bool g_umbraDrawDisabled;
+extern Renderer::IUmbraRenderer* g_pUmbraRenderer;
+extern Renderer::EclipseUmbraServices* g_umbraServices;
+namespace Renderer {
+extern SubmissionQueueNULL* g_umbraSubmissionQueue;
+void ShutdownUmbra();
+}
+
+// FUNCTION: 0x0045B010
+void Renderer::ShutdownUmbra()
+{
+    if (g_umbraInitialized != false) {
+        g_umbraInitialized = false;
+        Umbra::Library::exit();
+        Graphics::GraphicsDriver* dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+
+        dev->DestroyUmbraRenderer(g_pUmbraRenderer);
+        g_pUmbraRenderer = 0;
+        if (g_umbraServices != 0) {
+            delete g_umbraServices;
+        }
+        g_umbraServices = 0;
+        if (g_umbraSubmissionQueue != 0) {
+            delete g_umbraSubmissionQueue;
+        }
+        g_umbraSubmissionQueue = 0;
+    }
+}
+
+namespace Renderer {
+// FUNCTION: 0x0045B1E0
+void __cdecl ResolveUmbraDepthPassIds(bool flag)
+{
+    g_umbraDrawDisabled = flag;
+    ECBase::ECString depthWrite(L"DepthWrite");
+    ECBase::ECString opaque(L"OpaqueDepthWrite");
+    ECBase::ECString lowLod(L"DepthWriteLowLOD");
+    int a = Graphics::MaterialSemantic::NameToId(depthWrite);
+    int b = Graphics::MaterialSemantic::NameToId(opaque);
+    int c = Graphics::MaterialSemantic::NameToId(lowLod);
+    g_umbraSubmissionQueue->f8 = a;
+    g_umbraSubmissionQueue->fC = b;
+    g_umbraSubmissionQueue->f10 = c;
 }
 }
 

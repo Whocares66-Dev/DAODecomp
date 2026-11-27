@@ -25,6 +25,24 @@ FxCorrectiveLinkFn::~FxCorrectiveLinkFn()
 {
 }
 
+// FUNCTION: 0x00A11520
+FxClass* FxCorrectiveLinkFn::vf00()
+{
+    FxClass* type = DAT_00C4BD98;
+    if (!type)
+        DAT_00C4BD98 = type = CreateFxCorrectiveLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11540
+void FxCorrectiveLinkFn::vf04()
+{
+    FxClass* type = DAT_00C4BD98;
+    if (!type)
+        DAT_00C4BD98 = type = CreateFxCorrectiveLinkFnClass();
+    type->GetCurrentVersion();
+}
+
 // FUNCTION: 0x00A121C0
 FxCorrectiveLinkFn::FxCorrectiveLinkFn()
     : description(" x corrects for y ", -1)

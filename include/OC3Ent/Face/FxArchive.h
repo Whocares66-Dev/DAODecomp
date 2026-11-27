@@ -32,6 +32,8 @@ public:
     __forceinline bool IsLoading() const { return mode == 0 || mode == 1; }
 
     unsigned int GetArchiveVersion() const;  // 0x0041F050
+    void FUN_00A08C00(void* buffer, unsigned int count);  // 0x00A08C00
+    void FUN_00A0C900(void* buffer, unsigned int count);  // 0x00A0C900
     void FUN_00A0C790(void* buffer, unsigned int count);  // 0x00A0C790
     FxArchive& FUN_00A0E270(unsigned char& value);  // 0x00A0E270
     FxArchive& FUN_00A0E2E0(unsigned short& value);  // 0x00A0E2E0

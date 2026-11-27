@@ -105,59 +105,6 @@ public:
 }
 }
 
-// From src/ThirdParty_FaceFX/0x00A10030_FUN_00A10030.cpp
-// FUNCTION: 0x00A10030
-OC3Ent::Face::FxClass* fun_00A10030() {
- return new OC3Ent::Face::FxClass("FxRefString", 0, (int)(DAT_00C4BDD4 ? DAT_00C4BDD4 : (DAT_00C4BDD4 = FUN_00A17CB0())), 0x14, CreateObject);
-}
-
-// From src/ThirdParty_FaceFX/0x00A100E0_FUN_00A100E0.cpp
-// FUNCTION: 0x00A100E0
-void FUN_00A100E0()
-{
-    if (DAT_00C4BD68 == 0) {
-        DAT_00C4BD68 = FUN_00A10030();
-    }
-}
-
-// From src/ThirdParty_FaceFX/0x00A101C0_FUN_00A101C0.cpp
-// FUNCTION: 0x00A101C0
-Record* FUN_00A101C0(const OC3Ent::Face::FxName* name)
-{
-    if (DAT_00C4BD70) {
-        unsigned count = DAT_00C4BD70->count;
-        for (unsigned i = 0; i < count; ++i) {
-            OC3Ent::Face::FxName* current = &DAT_00C4BD70->entries[i]->name;
-            if (current->Equal(name))
-                return DAT_00C4BD70->entries[i];
-        }
-    }
-    return 0;
-}
-
-// From src/ThirdParty_FaceFX/0x00A10230_FUN_00A10230.cpp
-// FUNCTION: 0x00A10230
-int __cdecl FUN_00A10230(int value)
-{
-    void* object = FUN_00A101C0(value);
-    if (object)
-        return (*(Method**)object)[8](object);
-    return -1;
-}
-
-// From src/ThirdParty_FaceFX/0x00A10640_FUN_00A10640.cpp
-// FUNCTION: 0x00A10640
-FxLinkFn* FxOneClampLinkFn_Create()
-{
-    return new FxLinkFn("FxOneClampLinkFn", 0, GetDesc(), 0x3c, Stub_ReturnZero);
-}
-
-// From src/ThirdParty_FaceFX/0x00A10880_FUN_00A10880.cpp
-// FUNCTION: 0x00A10880
-void FUN_00A10880(FaceFXValue* dst, const FaceFXValue* src) {
-    new (dst) FaceFXValue(*src);
-}
-
 // From src/ThirdParty_FaceFX/0x00A10B20_FUN_00A10B20.cpp
 // FUNCTION: 0x00A10B20
 void FxArrayStorage::FUN_00A10B20(unsigned n) {
@@ -203,29 +150,4 @@ FxArchive* __fastcall FUN_00A10B90(FxArray<int>* self, void*, FxArchive* archive
   self->size = count;
  }
  return archive;
-}
-
-// From src/ThirdParty_FaceFX/0x00A10D80_FUN_00A10D80.cpp
-// FUNCTION: 0x00A10D80
-float OC3Ent::Face::FxLinkFn::vfunction8(int index)
-{
-    return *(float*)(data14 + 4 + index * 8);
-}
-
-// From src/ThirdParty_FaceFX/0x00A10E10_FUN_00A10E10.cpp
-// FUNCTION: 0x00A10E10
-void FUN_00A10E10()
-{
-    if (DAT_00C4BD74 == 0) {
-        DAT_00C4BD74 = FUN_00A10250();
-    }
-}
-
-// From src/ThirdParty_FaceFX/0x00A10ED0_FUN_00A10ED0.cpp
-// FUNCTION: 0x00A10ED0
-void FUN_00A10ED0()
-{
-    if (DAT_00C4BD78 == 0) {
-        DAT_00C4BD78 = FUN_00A102E0();
-    }
 }

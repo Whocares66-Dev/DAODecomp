@@ -157,6 +157,7 @@ extern int g_invalidTeamId;
 
 extern CClientOptions* g_ClientOptions;
 extern CRules* g_rules;
+extern const wchar_t DAT_00adee0c[];
 
 __forceinline ScriptVariableTable* TableAt(int base, int offset)
 {
@@ -195,6 +196,7 @@ extern int g_timeBeforeDecay;
 extern unsigned int g_inventoryFlags;
 
 #pragma intrinsic(_ReadWriteBarrier)
+#pragma intrinsic(_WriteBarrier)
 
 bool __cdecl IsObjectNearCameraFocus(CCObject* obj);
 unsigned char __cdecl IsObjectOnScreen(CCObject* object, const Math::Vector4f* offset, int marginX, int marginY);
@@ -341,6 +343,25 @@ int ScriptCommand::CONSOLECOMMAND(int, int)
     return 0;
 }
 
+// From src/Scripting/0x0064F310_ScriptCommand_VECTORTOANGLE.cpp
+// FUNCTION: 0x0064F310
+int ScriptCommand::VECTORTOANGLE(int, int)
+{
+    Math::Vector4f v;
+    Math::Vector4f n;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
+        return -639;
+    Vector3* p = Vector3::Normalized(reinterpret_cast<Vector3*>(&n), reinterpret_cast<const Vector3*>(&v));
+    v.v = _mm_load_ps(&p->x);
+    float angle = Vector3::ToAngle(reinterpret_cast<const Vector3&>(v));
+    if (g_pVirtualMachine->StackPushFloat(angle) != 0)
+        return 0;
+    return -638;
+}
+
 // FUNCTION: 0x006503F0
 int ScriptCommand::SUBSTRING(int, int)
 {
@@ -357,6 +378,49 @@ int ScriptCommand::SUBSTRING(int, int)
     dst = src.CheckedSubstring(pos, count);
     if (g_pVirtualMachine->StackPushString(&dst) == 0)
         return -638;
+    return 0;
+}
+
+// From src/Scripting/0x00651270_ScriptCommand_GetEffectValue.cpp
+// FUNCTION: 0x00651270
+int ScriptCommand::GetEffectValue(int id, int)
+{
+    CDataArrays* arr = 0;
+    unsigned int idx;
+    float f;
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)(int*)&arr) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger((int*)&idx) == 0)
+        return -639;
+    if (id == 0x2ab) {
+        int v = -1;
+        if (arr)
+            v = arr->GetInteger(idx);
+        if (g_pVirtualMachine->StackPushInteger(v) == 0)
+            return -638;
+    } else if (id == 0x2ad) {
+        f = -1.0f;
+        if (arr)
+            f = arr->GetFloat(idx);
+        if (g_pVirtualMachine->StackPushFloat(f) == 0)
+            return -638;
+    } else if (id == 0x2af) {
+        int v = -1;
+        if (arr)
+            v = arr->GetObject(idx);
+        if (g_pVirtualMachine->StackPushObject(v) == 0)
+            return -638;
+    } else if (id == 0x2b1) {
+        ECBase::ECString s;
+        if (arr) {
+            ECBase::ECString* p = arr->GetString(idx);
+            s = *p;
+        }
+        if (g_pVirtualMachine->StackPushString(&s) == 0)
+            return -638;
+    }
+    if (arr)
+        delete arr;
     return 0;
 }
 
@@ -384,6 +448,50 @@ int ScriptCommand::GetHasAchievement(int cmd, int argc)
     }
     if (g_pVirtualMachine->StackPushInteger(found) == 0)
         return -638;
+    return 0;
+}
+
+// From src/Scripting/0x00651E20_ScriptCommand_INCREMENTACHIEVEMENTCOUNT.cpp
+// FUNCTION: 0x00651E20
+int ScriptCommand::INCREMENTACHIEVEMENTCOUNT(int, int)
+{
+    int a = 0;
+    int r = -1;
+    int b = 1;
+    if (g_pVirtualMachine->StackPopInteger(&a) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&b) == 0)
+        return -639;
+    if (EclipseGame::Get() != 0) {
+        r = EclipseGame::Get()->GetOnlineFeatures()->ForScript_IncrementAchievementCountByID(a, b);
+    }
+    if (g_pVirtualMachine->StackPushInteger(r) != 0)
+        return 0;
+    return -638;
+}
+
+// From src/Scripting/0x00651EC0_ScriptCommand_UPDATESTAT.cpp
+// FUNCTION: 0x00651EC0
+int ScriptCommand::UPDATESTAT(int, int)
+{
+    ECBase::ECString s1;
+    ECBase::ECString s2;
+    float f = 0.0f;
+    int i1;
+    int i2;
+    if (g_pVirtualMachine->StackPopString(&s1) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&i1) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&i2) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopFloat(&f) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopString(&s2) == 0)
+        return -639;
+    if (EclipseGame::Get() != 0) {
+        EclipseGame::Get()->GetOnlineFeatures()->ForScript_UpdateOnlineStatistic(s1, i1, i2, f, s2);
+    }
     return 0;
 }
 
@@ -428,6 +536,42 @@ int ScriptCommand::SENDTELEMTRY(int, int)
     return 0;
 }
 
+// From src/Scripting/0x00654150_ScriptCommand_GETM2DARESOURCE.cpp
+// FUNCTION: 0x00654150
+int ScriptCommand::GETM2DARESOURCE(int, int argc)
+{
+    ECBase::ECString column;
+    ECBase::ECString result;
+    int tableId = -1;
+    ECBase::ECString name;
+    int row;
+    if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopString(&column) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&row) == 0)
+        return -639;
+    if (argc > 3) {
+        if (g_pVirtualMachine->StackPopString(&name) == 0)
+            return -639;
+    }
+    C2DASource* table;
+    if (tableId != -1) {
+        table = g_rules->gdaStore->FindTable(tableId);
+    } else {
+        CRules* rules = g_rules;
+        GdaStore* store = rules->gdaStore;
+        table = store->FindTableByName(&name);
+    }
+    if (table != 0) {
+        unsigned int hash = column.Trim(DAT_00adee0c).ToLowerAscii().Crc32();
+        table->GetStringByRowId(row, hash, &result);
+    }
+    if (g_pVirtualMachine->StackPushResource(&result) == 0)
+        return -638;
+    return 0;
+}
+
 // From src/Scripting/0x00654CE0_ScriptCommand_GETGRAPHICSDETAILLEVEL.cpp
 // FUNCTION: 0x00654CE0
 int ScriptCommand::GETGRAPHICSDETAILLEVEL(int, int)
@@ -454,6 +598,61 @@ int ScriptCommand::REMOVEITEMSUBITEM(int, int)
         item->HandleMessage_DetachRuneFromItemMessage(&msg);
     }
     return 0;
+}
+
+// From src/Scripting/0x00655340_ScriptCommand_SETORIENTATION.cpp
+// FUNCTION: 0x00655340
+int ScriptCommand::SETORIENTATION(int, int)
+{
+    int obj;
+    Math::Vector4f v;
+    Math::Vector4f tmp;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
+        return -639;
+    CGameObject* o = g_clientExoApp->GetGameObjectById(obj);
+    if (o != 0) {
+        if (o->vf18() != 0) {
+            CCObject* p = reinterpret_cast<CCObject*>(o->vf18());
+            if (p != 0) {
+                if (p->vf18() != 0) {
+                    Vector3* normalized = Vector3::Normalized(reinterpret_cast<Vector3*>(&tmp), reinterpret_cast<const Vector3*>(&v));
+                    v.v = _mm_load_ps(&normalized->x);
+                    p->SetOrientation(&v.v);
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// From src/Scripting/0x00655400_ScriptCommand_GETPOSITION.cpp
+// FUNCTION: 0x00655400
+int ScriptCommand::GETPOSITION(int, int)
+{
+    int id;
+    Math::Vector4f v;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    if (g_pVirtualMachine->StackPopObject(&id) == 0)
+        return -639;
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(id);
+    if (obj != 0) {
+        if (obj->vf18() != 0) {
+            CCObject* object = reinterpret_cast<CCObject*>(obj->vf18());
+            if (object != 0) {
+                if (object->vf18() != 0) {
+                    v.v = object->position.v;
+                }
+            }
+        }
+    }
+    return g_pVirtualMachine->StackPushVector(&v.x) != 0 ? 0 : -638;
 }
 
 // From src/Scripting/0x006556B0_ScriptCommand_SETFACINGPOSITION.cpp
@@ -570,6 +769,42 @@ int ScriptCommand::GETANGLEBETWEENOBJECTS(int, int)
         angle = Vector3::SignedAngleBetween(&pair.dir, &pair.pa) + 180.0;
     }
     return g_pVirtualMachine->StackPushFloat(angle) ? 0 : -638;
+}
+
+// From src/Scripting/0x00655B70_ScriptCommand_GETDISTANCEBETWEENLOCATIONS.cpp
+// FUNCTION: 0x00655B70
+int ScriptCommand::GETDISTANCEBETWEENLOCATIONS(int, int)
+{
+    struct {
+        Math::Vector4f vb;
+        Math::Vector4f va;
+    } p;
+    CScriptLocation* a;
+    CScriptLocation* b;
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&a) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&b) == 0)
+        return -639;
+    float d = -1.0f;
+    if (a->area == b->area)
+    {
+        p.va.x = a->position.x;
+        p.va.y = a->position.y;
+        p.va.z = a->position.z;
+        float bx = b->position.x;
+        _WriteBarrier();
+        __m128 m1 = _mm_load_ps(&p.va.x);
+        p.vb.x = bx;
+        p.vb.y = b->position.y;
+        p.vb.z = b->position.z;
+        _mm_store_ps(&p.va.x, _mm_sub_ps(_mm_load_ps(&p.vb.x), m1));
+        d = sqrtf(p.va.y * p.va.y + p.va.x * p.va.x + p.va.z * p.va.z);
+    }
+    if (g_pVirtualMachine->StackPushFloat(d) == 0)
+        return -638;
+    delete a;
+    delete b;
+    return 0;
 }
 
 // From src/Scripting/0x00655FA0_ScriptCommand_GETLOCALINT.cpp
@@ -860,6 +1095,23 @@ int ScriptCommand::EVENT(int, int)
     return 0;
 }
 
+// From src/Scripting/0x006581B0_ScriptCommand_ISEVENTVALID.cpp
+// FUNCTION: 0x006581B0
+int ScriptCommand::ISEVENTVALID(int, int)
+{
+    CScriptEvent* obj;
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&obj) == 0)
+        return -639;
+    int r = 0;
+    if (obj != 0 && obj->type != 0)
+        r = 1;
+    if (g_pVirtualMachine->StackPushInteger(r) == 0)
+        return -638;
+    if (obj != 0)
+        delete obj;
+    return 0;
+}
+
 // From src/Scripting/0x00658210_ScriptCommand_GETCURRENTEVENT.cpp
 // FUNCTION: 0x00658210
 int ScriptCommand::GETCURRENTEVENT(int, int)
@@ -886,6 +1138,25 @@ int ScriptCommand::GETCURRENTEVENT(int, int)
     return g_pVirtualMachine->StackPushEngineStructure(0, (void*)target) != 0 ? 0 : -638;
 }
 
+// From src/Scripting/0x00658310_ScriptCommand_SETEVENTCREATOR.cpp
+// FUNCTION: 0x00658310
+int ScriptCommand::SETEVENTCREATOR(int, int)
+{
+    CScriptEvent* obj;
+    int value;
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&obj) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopObject(&value) == 0)
+        return -639;
+    if (obj != 0)
+        obj->creator = value;
+    if (g_pVirtualMachine->StackPushEngineStructure(0, obj) == 0)
+        return -638;
+    if (obj != 0)
+        delete obj;
+    return 0;
+}
+
 // From src/Scripting/0x006583F0_ScriptCommand_SETEVENTTYPE.cpp
 // FUNCTION: 0x006583F0
 int ScriptCommand::SETEVENTTYPE(int, int)
@@ -902,6 +1173,35 @@ int ScriptCommand::SETEVENTTYPE(int, int)
         return -638;
     if (obj != 0)
         delete obj;
+    return 0;
+}
+
+// From src/Scripting/0x006585F0_ScriptCommand_SETEVENTLOCATION.cpp
+// FUNCTION: 0x006585F0
+int ScriptCommand::SETEVENTLOCATION(int, int)
+{
+    CScriptEvent* event;
+    CScriptLocation* pos = 0;
+    int idx;
+    Math::Vector4f vec;
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&event) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&pos) == 0)
+        return -639;
+    vec.x = pos->position.x;
+    vec.y = pos->position.y;
+    vec.z = pos->position.z;
+    event->SetVector(idx, &vec);
+    if (g_pVirtualMachine->StackPushEngineStructure(0, event) == 0)
+        return -638;
+    if (event != 0)
+        delete event;
+    if (pos != 0) {
+        CScriptLocation* location = pos;
+        delete location;
+    }
     return 0;
 }
 
@@ -949,6 +1249,30 @@ int ScriptCommand::GETEVENTTARGET(int, int)
         return -638;
     if (s != 0)
         delete s;
+    return 0;
+}
+
+// From src/Scripting/0x006591D0_ScriptCommand_SETEVENTRESOURCE.cpp
+// FUNCTION: 0x006591D0
+int ScriptCommand::SETEVENTRESOURCE(int, int)
+{
+    CScriptEvent* backend;
+    int idx;
+    ECBase::ECString s;
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&backend) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopResource(&s) == 0)
+        return -639;
+    backend->ForScript_SetEventResource(idx, &s);
+    if (g_pVirtualMachine->StackPushEngineStructure(0, backend) == 0)
+        return -638;
+    if (backend != 0)
+    {
+        delete backend;
+        backend = 0;
+    }
     return 0;
 }
 
@@ -1868,6 +2192,15 @@ int ScriptCommand::GETCOMBATSTATE(int, int)
     if (g_pVirtualMachine->StackPushInteger(state) != 0)
         return 0;
     return -638;
+}
+
+// From src/Scripting/0x0065E520_ScriptCommand_GETAUTOPAUSECOMBATSTATUS.cpp
+// FUNCTION: 0x0065E520
+int ScriptCommand::GETAUTOPAUSECOMBATSTATUS(int, int)
+{
+    unsigned char v = g_ClientOptions->attrB8.Get();
+    int r = g_pVirtualMachine->StackPushInteger((int)v);
+    return (r != 0) ? 0 : -638;
 }
 
 // From src/Scripting/0x0065E6E0_ScriptCommand_SETFOLLOWERSTATE.cpp
@@ -5401,6 +5734,28 @@ int ScriptCommand::ISPARTYAIENABLED(int, int)
         esi = s->GetByte_0xC();
     }
     return g_pVirtualMachine->StackPushInteger(esi) != 0 ? 0 : -638;
+}
+
+// From src/Scripting/0x0066ACC0_ScriptCommand_ISTACTICENABLED.cpp
+// FUNCTION: 0x0066ACC0
+int ScriptCommand::ISTACTICENABLED(int, int)
+{
+    int value = 0;
+    int obj;
+    int idx;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+        return -639;
+    idx = idx - 1;
+    PartyTacticEntry* entry = static_cast<PartyTacticEntry*>(PartyTactics::EntryOf(obj, idx));
+    if (entry != 0) {
+        value = entry->command.Get() != 0;
+        value &= entry->condition.Get() != 0;
+        value &= entry->target.Get() != 0;
+        value &= static_cast<int>(entry->enabled.Get());
+    }
+    return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : -638;
 }
 
 // From src/Scripting/0x0066AD80_ScriptCommand_GETTACTICTARGETTYPE.cpp

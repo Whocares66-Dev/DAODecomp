@@ -19,6 +19,23 @@ void FxEmotionsWeightNode::Serialize(FxArchive& arc)
     arc.FUN_00A0F520("FxEmotionsWeightNode", 0, 0);
 }
 
+// FUNCTION: 0x00A18100
+FxEmotionsWeightNode::FxEmotionsWeightNode() {
+    flag34 = 1;
+    FxFaceGraphNodeUserProperty mesh(3);
+    { FxName name("Mesh node name"); mesh.SetName(name); }
+    mesh.FUN_00A13350(FxString("FaceM1", -1));
+    FUN_00A14770(mesh);
+    FxFaceGraphNodeUserProperty material(3);
+    { FxName name("Material parameter name"); material.SetName(name); }
+    material.FUN_00A13350(FxString("mml_fEmotionsMapWeight", -1));
+    FUN_00A14770(material);
+    FxFaceGraphNodeUserProperty index(0);
+    { FxName name("Material parameter index"); index.SetName(name); }
+    index.FUN_00A132F0(-1);
+    FUN_00A14770(index);
+}
+
 // FUNCTION: 0x00A18320
 FxFaceGraphNode* FxEmotionsWeightNode::Clone()
 {
@@ -48,6 +65,15 @@ FxClass* FxEmotionsWeightNode::vf00()
     if (!type)
         DAT_00C4BDDC = type = CreateFxEmotionsWeightNodeClass();
     return type;
+}
+
+// FUNCTION: 0x00A184B0
+void FxEmotionsWeightNode::vf04()
+{
+    FxClass* type = DAT_00C4BDDC;
+    if (!type)
+        DAT_00C4BDDC = type = CreateFxEmotionsWeightNodeClass();
+    type->GetCurrentVersion();
 }
 
 }

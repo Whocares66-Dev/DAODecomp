@@ -24,6 +24,11 @@ inline FxGenericTargetNode::FxGenericTargetNode()
     flag34 = 0;
 }
 
+// FUNCTION: 0x00A15480
+FxGenericTargetNode::~FxGenericTargetNode()
+{
+}
+
 // FUNCTION: 0x00A15490
 FxObject* FxGenericTargetNode::Create()
 {
@@ -44,6 +49,24 @@ FxFaceGraphNode* FxGenericTargetNode::Clone()
     FxFaceGraphNode* node = new FxGenericTargetNode;
     vfunction6(node);
     return node;
+}
+
+// FUNCTION: 0x00A15650
+FxClass* FxGenericTargetNode::vf00()
+{
+    FxClass* type = DAT_00C4BDC0;
+    if (!type)
+        DAT_00C4BDC0 = type = CreateFxGenericTargetNodeClass();
+    return type;
+}
+
+// FUNCTION: 0x00A15670
+void FxGenericTargetNode::vf04()
+{
+    FxClass* type = DAT_00C4BDC0;
+    if (!type)
+        DAT_00C4BDC0 = type = CreateFxGenericTargetNodeClass();
+    type->GetCurrentVersion();
 }
 
 }

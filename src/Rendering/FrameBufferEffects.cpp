@@ -1,4 +1,7 @@
 #include "ECBase/ECString.h"
+#include "Renderer/FrameBufferFilter.h"
+#include "Renderer/VertexStreamList.h"
+#include "GraphicsStructures/VertexElement.h"
 #include "Renderer/FrameBufferResource.h"
 #include <algorithm>
 #include "Renderer/FrameBufferEffects.h"
@@ -7,25 +10,35 @@
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/FBRenderTargetResource.h"
 
+template<> ECBase::ECDynArray<Renderer::VertexStreamEntry>::ECDynArray(unsigned int);
+template<> void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry&);
+
+typedef std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > SharedTargetMap;
+template<> Multithreading::SynchSafePointer<int>& SharedTargetMap::operator[](const ECBase::ECString& name);
+
 template<> void std::_Sort<Renderer::FrameBufferEffect**, int, int>(
     Renderer::FrameBufferEffect**, Renderer::FrameBufferEffect**, int, int);
 #include "Graphics/MaterialObjectInstance.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
-#define DAO_ADOPT_AREA_LOAD_TYPES
 #include "Resources.h"
-#undef DAO_ADOPT_AREA_LOAD_TYPES
-class FilterEffect {
-public:
-    int pad0; unsigned char enabled4; char pad5[0x2f];
-    Graphics::MaterialObjectInstance* material34;
-};
 // The reader's four words as the original's inline setter wrote them.
 __forceinline void SetList(Gff4::ListReader& list, char* ptr, void* image, unsigned size, unsigned type) {
     list.base = ptr; list.fieldBase = (int)image; list.unk8 = size; list.unkC = type;
 }
 __forceinline ::Renderer::FrameBufferEffect* ReadEffect(::Renderer::FrameBufferEffect*& effect) {
     _ReadWriteBarrier(); return effect;
+}
+
+namespace Renderer { void* __cdecl GetPreallocatedResource(int index); }
+
+// FUNCTION: 0x00455AC0
+void* __cdecl Renderer::GetPreallocatedResource(int index)
+{
+    void* r = 0;
+    if (index > 0 && (unsigned)index <= 1)
+        r = ::Renderer::FrameBufferEffects::s_preallocatedResources[index - 1];
+    return r;
 }
 
 // From src/Rendering/0x00455F50_Renderer_FrameBufferEffects_ForgetBoundTarget.cpp
@@ -65,23 +78,23 @@ void ::Renderer::FrameBufferEffects::DrawFilterQuad(void* filterP, void* semanti
     static unsigned char s_keepOverrideQuad;
     static int s_renderContext;
 
-    FilterEffect* filter = (FilterEffect*)filterP;
+    FrameBufferFilter* filter = static_cast<FrameBufferFilter*>(filterP);
     Graphics::MaterialSemantic* semantic = (Graphics::MaterialSemantic*)semanticP;
     if (filter != 0) {
         if (semantic != 0) {
             if (semantic->GetTechnique() != 0) {
-                if (filter->enabled4 != 0) {
+                if (filter->enabled != 0) {
                     void* quad = s_overrideQuad;
                     if (quad == 0) {
                         quad = s_fullScreenQuad;
                     }
-                    filter->material34->SetSemanticOverride(semantic, 1);
+                    filter->material->SetSemanticOverride(semantic, 1);
                     bool set = false;
                     if (::Renderer::g_effectPassFlag == 0) {
                         ::Renderer::SetEffectPassFlag();
                         set = true;
                     }
-                    filter->material34->Render(quad, &s_renderContext, reinterpret_cast<void*>(1));
+                    filter->material->Render(quad, &s_renderContext, reinterpret_cast<void*>(1));
                     if (set) {
                         ::Renderer::ClearEffectPassFlag();
                     }
@@ -208,6 +221,14 @@ void ::Renderer::FrameBufferEffects::ClearTargets()
     }
     *slot = g_mainRenderTarget;
     drv->SetClearColor(c.r, c.g, c.b, c.a);
+}
+
+namespace Renderer {
+// FUNCTION: 0x00456E60
+FrameBufferEffect* __cdecl FindFrameBufferEffect(ECBase::ECString* name)
+{
+    return g_loadedFrameBufferEffects.Find(name);
+}
 }
 
 // From src/Rendering/0x00456E70_Renderer_FrameBufferEffects_TriggerEvent.cpp
@@ -353,6 +374,69 @@ void ::Renderer::FrameBufferEffects::DeleteAll()
 }
 
 // From src/Rendering/0x00458260_Renderer_FrameBufferEffects_FrameBufferEffects.cpp
+// FUNCTION: 0x00457B40
+void Renderer::CreateFullScreenQuad()
+{
+    if ((int)FrameBufferEffects::s_fullScreenQuad == 0) {
+        float v[20];
+        GraphicsStructures::VertexElement elems[3];
+        int zero = 0;
+        elems[0].unk8 = 2;
+        elems[0].usage = zero;
+        elems[0].unk14 = zero;
+        elems[0].unk4 = zero;
+        elems[0].stream = zero;
+        elems[0].usageIndex = zero;
+        elems[1].unk8 = 1;
+        elems[1].usage = 5;
+        elems[1].unk4 = 0xc;
+        elems[1].unk14 = zero;
+        elems[1].stream = zero;
+        elems[1].usageIndex = zero;
+        elems[2].stream = -1;
+
+        DisplaySettings dims = FrameBufferEffects::s_driver->GetDisplaySettings();
+        float fw = (float)(unsigned int)dims.width;
+        float halfW = (float)(0.5 / fw);
+        float fh = (float)(unsigned int)dims.height;
+        float halfH = (float)(0.5 / fh);
+        v[0] = -(1.0f / fw + 1.0f);
+        v[1] = 1.0f / fh + 1.0f;
+        v[2] = 0.0f;
+        v[3] = halfW;
+        v[4] = halfH;
+        v[5] = -(1.0f / fw + 1.0f);
+        v[6] = -(1.0f / fh + 1.0f);
+        v[7] = 0.0f;
+        v[8] = halfW;
+        v[9] = halfH + 1.0f;
+        v[10] = 1.0f / fw + 1.0f;
+        v[11] = 1.0f / fh + 1.0f;
+        v[12] = 0.0f;
+        v[13] = halfW + 1.0f;
+        v[14] = halfH;
+        v[15] = 1.0f / fw + 1.0f;
+        v[16] = -(1.0f / fh + 1.0f);
+        v[17] = 0.0f;
+        v[18] = halfW + 1.0f;
+        v[19] = halfH + 1.0f;
+
+        FrameBufferEffects::s_fullScreenQuadVertexBuffer =
+            FrameBufferEffects::s_driver->CreateVertexStream(v, sizeof(v), 2, 1, false, false);
+
+        ECBase::ECDynArray<VertexStreamEntry> streams(0);
+        VertexStreamEntry binding;
+        binding.stream = FrameBufferEffects::s_fullScreenQuadVertexBuffer;
+        binding.unk8 = 0;
+        binding.offset = 0;
+        binding.stride = 20;
+        streams.push_back(binding);
+
+        FrameBufferEffects::s_fullScreenQuad =
+            FrameBufferEffects::s_driver->CreateBatch(&streams, 4, 1, 0, elems, 0);
+    }
+}
+
 namespace Renderer {
 // FUNCTION: 0x00458260
 FrameBufferEffects::~FrameBufferEffects()
@@ -539,4 +623,23 @@ void ::Renderer::FrameBufferEffects::Startup(void* device, void* initialEffects)
         s_started = 1;
         g_frameEffectsEnabled = 1;
     }
+}
+
+namespace Renderer {
+
+// FUNCTION: 0x00458E50
+void RegisterSharedTarget(const ECBase::ECString& name, Multithreading::SynchSafePointer<int>* handle)
+{
+    if (handle->target != 0) {
+        Multithreading::SynchSafePointer<int>& entry = s_sharedTargets[name];
+        entry = *handle;
+    }
+}
+
+// FUNCTION: 0x00458E80
+Multithreading::SynchSafePointer<int>& GetSharedTarget(const ECBase::ECString& name)
+{
+    return s_sharedTargets[name];
+}
+
 }

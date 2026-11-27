@@ -1,5 +1,6 @@
 #include "EC/ChunkManager.h"
 #include "EC/CExteriorChunk.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
 #include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/CSpeedTreeWind.h"
 #include "ILayoutPolicy.h"
@@ -57,6 +58,18 @@ static __forceinline Graphics::IBaseObject* CreateSkydome(const ECBase::ECString
         -1, -1, 0, &g_emptyString, &g_emptyString));
 }
 
+// FUNCTION: 0x005C8210
+EC::CExteriorChunk* EC::ChunkManager::NewExteriorChunk(int id, int cellIndex, const ECBase::ECString& name)
+{
+    EC::CExteriorChunk* chunk = new EC::CExteriorChunk(id, cellIndex, name);
+    if (chunk != 0) {
+        chunk->unk10 = reinterpret_cast<int>(this);
+        chunk->EnsureFrameBufferEffects();
+        return chunk;
+    }
+    return 0;
+}
+
 // From src/World/0x005C82C0_EC_ChunkManager_LoadLayoutChunk.cpp
 // FUNCTION: 0x005C82C0
 void EC::ChunkManager::LoadLayoutChunk()
@@ -112,6 +125,28 @@ void EC::ChunkManager::UpdateRoomState(IRoomLayout* room, ChunkViewer**, int)
         listener4E4->Decide(reinterpret_cast<Layout*>(this), 0, reinterpret_cast<Chunk*>(room), &state);
     }
     room->SetState(state, this, 0);
+}
+
+// FUNCTION: 0x005C8520
+void EC::ChunkManager::RemakeTreeBounds()
+{
+    int i = 0;
+    int count = GetRoomCount();
+    if (0 < count) {
+        do {
+            IRoomLayout* room = GetRoomAtIndex(i);
+            if (room != 0) {
+                GraphicsStructures::SpeedTreeForest* forest = room->GetCollisionTreeForest();
+                if (forest != 0)
+                    forest->RemakeBounds();
+                forest = room->GetPlainTreeForest();
+                if (forest != 0)
+                    forest->RemakeBounds();
+            }
+            ++i;
+            count = GetRoomCount();
+        } while (i < count);
+    }
 }
 
 // FUNCTION: 0x005C8670

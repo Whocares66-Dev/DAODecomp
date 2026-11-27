@@ -12,9 +12,35 @@ FxClass* CreateFxLinkFnClass();
 extern FxClass* DAT_00C4BD80;
 FxClass* CreateFxCubicLinkFnClass();
 
+// FUNCTION: 0x00A10400
+FxClass* CreateFxCubicLinkFnClass()
+{
+    return new FxClass("FxCubicLinkFn", 0,
+        DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+        sizeof(FxCubicLinkFn), Stub::ReturnZero);
+}
+
 // FUNCTION: 0x00A10FD0
 FxCubicLinkFn::~FxCubicLinkFn()
 {
+}
+
+// FUNCTION: 0x00A11060
+FxClass* FxCubicLinkFn::vf00()
+{
+    FxClass* type = DAT_00C4BD80;
+    if (!type)
+        DAT_00C4BD80 = type = CreateFxCubicLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11080
+void FxCubicLinkFn::vf04()
+{
+    FxClass* type = DAT_00C4BD80;
+    if (!type)
+        DAT_00C4BD80 = type = CreateFxCubicLinkFnClass();
+    type->GetCurrentVersion();
 }
 
 // FUNCTION: 0x00A11CB0

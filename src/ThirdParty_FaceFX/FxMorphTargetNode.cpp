@@ -63,6 +63,15 @@ FxClass* FxMorphTargetNode::vf00()
     return type;
 }
 
+// FUNCTION: 0x00A18080
+void FxMorphTargetNode::vf04()
+{
+    FxClass* type = DAT_00C4BDD8;
+    if (!type)
+        DAT_00C4BDD8 = type = CreateFxMorphTargetNodeClass();
+    type->GetCurrentVersion();
+}
+
 // FUNCTION: 0x00A180A0
 void FxMorphTargetNode::vfunction6(FxFaceGraphNode* dst)
 {

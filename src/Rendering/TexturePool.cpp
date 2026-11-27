@@ -27,6 +27,8 @@ template<> PoolEntries::ECDynArray(unsigned int count);
 template<> void std::vector<TexManager::TexturePool::Spec>::reserve(size_type count);
 template<> std::vector<TexManager::PoolEntry>&
 std::vector<TexManager::PoolEntry>::operator=(const std::vector<TexManager::PoolEntry>&);
+template<> std::vector<TexManager::PoolEntry>::size_type std::vector<TexManager::PoolEntry>::size() const;
+template<> PoolEntries& ShapeTable::Tree::operator[](const TexManager::TextureShape&);
 template<> ShapeTree::_Nodeptr ShapeTree::_Buynode();
 
 namespace TexManager {
@@ -244,6 +246,52 @@ bool TexManager::TexturePool::Initialize(const ECBase::ECString&)
         PreallocateTextures();
     }
     return true;
+}
+
+// FUNCTION: 0x00849980
+void* TexManager::TexturePool::AcquireTexture(int width, int height, int mips, int format, int flags)
+{
+    TextureShape shape;
+    shape.a = width;
+    shape.b = height;
+    shape.c = mips;
+    shape.d = format;
+    shape.e = flags;
+
+    Graphics::GraphicsDriver* renderer = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+
+    if (!g_texturePoolEnabled) {
+        return CreatePooledDeviceTexture(&shape, renderer);
+    }
+
+    ShapeTable::Iterator r((ShapeTable::Iterator::UninitTag()));
+    r = shapes.TryFind(shape);
+    if (r.valid) {
+        ECBase::ECDynArray<PoolEntry>& entries = r.it->second;
+        for (unsigned int i = 0; i < entries.size(); ++i) {
+            if (entries[i].inUse) {
+                entries[i].inUse = false;
+                --freeCount;
+                return entries[i].texture;
+            }
+        }
+    }
+
+    if (unk10 == 0) {
+        Graphics::TextureInternal* tex = CreatePooledDeviceTexture(&shape, renderer);
+        PoolEntry entry;
+        entry.texture = tex;
+        if (tex != 0) {
+            entry.inUse = false;
+            AddTextureSize(tex);
+            std::vector<PoolEntry>& vec = shapes.entries[shape];
+            vec.push_back(entry);
+            return tex;
+        }
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00849B90

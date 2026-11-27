@@ -454,6 +454,13 @@ void SoundEventInstance::OnStop()
     pauseCategories.Clear(false);
 }
 
+// FUNCTION: 0x005B9450
+void SoundEventInstance::SetVolume(float db)
+{
+    if (content)
+        content->SetVolume(SoundManager::Get()->DecibelsToGain(db));
+}
+
 // FUNCTION: 0x005BA240
 SoundEventInstance::SoundEventInstance()
     : timeSinceStart(-1.0f), timeAudible(-1.0f), projectName(), reverbPreset(), content(0),

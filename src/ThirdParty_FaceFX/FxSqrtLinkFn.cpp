@@ -25,6 +25,24 @@ FxSqrtLinkFn::~FxSqrtLinkFn()
 {
 }
 
+// FUNCTION: 0x00A11130
+FxClass* FxSqrtLinkFn::vf00()
+{
+    FxClass* type = DAT_00C4BD84;
+    if (!type)
+        DAT_00C4BD84 = type = CreateFxSqrtLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11150
+void FxSqrtLinkFn::vf04()
+{
+    FxClass* type = DAT_00C4BD84;
+    if (!type)
+        DAT_00C4BD84 = type = CreateFxSqrtLinkFnClass();
+    type->GetCurrentVersion();
+}
+
 // FUNCTION: 0x00A11DA0
 FxSqrtLinkFn::FxSqrtLinkFn()
     : description(" y = a * sqrt( x ) ", -1)
@@ -38,6 +56,8 @@ FxSqrtLinkFn::FxSqrtLinkFn()
         extraParams.PushBack(param);
     }
 }
+
+// FUNCTION: 0x00A11E70 OC3Ent::Face::FxSqrtLinkFn::`scalar deleting destructor'
 
 }
 }

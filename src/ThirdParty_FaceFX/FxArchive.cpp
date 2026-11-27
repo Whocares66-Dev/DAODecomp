@@ -1,3 +1,4 @@
+#include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxArchive.h"
 
@@ -5,6 +6,8 @@ bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text);
 
 namespace OC3Ent {
 namespace Face {
+
+void FUN_00A0FDB0(bool);
 
 FxClass* FUN_00A0DBC0(const FxName& name);
 extern FxArray<FxArchive*>* DAT_00C4BD64;
@@ -37,6 +40,18 @@ __forceinline FxArchive::ClassVersions::ClassVersions()
 }
 
 
+// FUNCTION: 0x00A08C00
+void FxArchive::FUN_00A08C00(void* buffer, unsigned int count)
+{
+    if (!active)
+        return;
+    bool saving = mode == 4 || mode == 2 || mode == 3;
+    if (saving)
+        store->vf14(buffer, count);
+    else
+        store->vfunction5(buffer, count);
+}
+
 // FUNCTION: 0x00A0C790
 void FxArchive::FUN_00A0C790(void* buffer, unsigned int count)
 {
@@ -52,6 +67,25 @@ void FxArchive::FUN_00A0C790(void* buffer, unsigned int count)
             ++left;
             --right;
         } while (left < right);
+    }
+}
+
+// FUNCTION: 0x00A0C900
+void FxArchive::FUN_00A0C900(void* buf, unsigned int count)
+{
+    if (active) {
+        bool writing = (mode == 4 || mode == 2 || mode == 3);
+        if (writing) {
+            if (byteOrder == 1) {
+                FUN_00A0C790(buf, count);
+            }
+            store->vf14(buf, count * 4);
+        } else {
+            store->vfunction5(buf, count * 4);
+        }
+        if (byteOrder == 1) {
+            FUN_00A0C790(buf, count);
+        }
     }
 }
 
@@ -199,6 +233,12 @@ FxArchive::NameEntry::~NameEntry()
 {
 }
 
+// FUNCTION: 0x00A0E6C0
+void FUN_00A0E6C0(FxArchive::NameEntry* entry)
+{
+    new (entry) FxArchive::NameEntry;
+}
+
 // FUNCTION: 0x00A0E770
 void FxArchive::NameDirectory::InternNames()
 {
@@ -340,6 +380,16 @@ void FUN_00A0FDB0(bool destroy) {
         (volatile unsigned int&)a->count = 0;
         OC3Ent::Face::FxFree(p, n * 4);
     }
+}
+
+// FUNCTION: 0x00A1C620
+FxArchive& FUN_00A1C620(FxArchive& arc, float* values)
+{
+    unsigned int version = 0;
+    arc.FUN_00A0E2E0(reinterpret_cast<unsigned short&>(version));
+    arc.FUN_00A0E3C0(values[0]).FUN_00A0E3C0(values[1])
+        .FUN_00A0E3C0(values[2]).FUN_00A0E3C0(values[3]);
+    return arc;
 }
 
 }

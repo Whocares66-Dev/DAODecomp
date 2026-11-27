@@ -12,9 +12,35 @@ FxClass* CreateFxLinkFnClass();
 extern FxClass* DAT_00C4BD7C;
 FxClass* CreateFxQuadraticLinkFnClass();
 
+// FUNCTION: 0x00A10370
+FxClass* CreateFxQuadraticLinkFnClass()
+{
+    return new FxClass("FxQuadraticLinkFn", 0,
+        DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+        sizeof(FxQuadraticLinkFn), Stub::ReturnZero);
+}
+
 // FUNCTION: 0x00A10F10
 FxQuadraticLinkFn::~FxQuadraticLinkFn()
 {
+}
+
+// FUNCTION: 0x00A10F90
+FxClass* FxQuadraticLinkFn::vf00()
+{
+    FxClass* type = DAT_00C4BD7C;
+    if (!type)
+        DAT_00C4BD7C = type = CreateFxQuadraticLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A10FB0
+void FxQuadraticLinkFn::vf04()
+{
+    FxClass* type = DAT_00C4BD7C;
+    if (!type)
+        DAT_00C4BD7C = type = CreateFxQuadraticLinkFnClass();
+    type->GetCurrentVersion();
 }
 
 // FUNCTION: 0x00A11BC0
@@ -30,6 +56,8 @@ FxQuadraticLinkFn::FxQuadraticLinkFn()
         extraParams.PushBack(param);
     }
 }
+
+// FUNCTION: 0x00A11C90 OC3Ent::Face::FxQuadraticLinkFn::`scalar deleting destructor'
 
 }
 }

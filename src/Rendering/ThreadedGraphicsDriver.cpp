@@ -1,4 +1,5 @@
 #include "Renderer/ThreadedGraphicsDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "ECBase/ECString.h"
 #include "Graphics/Texture2D.h"
 #include <windows.h>
@@ -817,6 +818,44 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch* batchp, int 
 }
 
 // From src/Rendering/0x00A22F80_Renderer_ThreadedGraphicsDriver_SetPixelShader.cpp
+// FUNCTION: 0x00A22EA0
+void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(void* buffer)
+{
+    D3DDriver::D3DVertexStream* stream = static_cast<D3DDriver::D3DVertexStream*>(buffer);
+    if ((stream->t.c & 2) != 0) {
+        stream->t.c = 0;
+        stream->t.b = 0;
+        stream->t.a = 0;
+        return;
+    }
+    int v = stream->t.a;
+    if (v == 0) {
+        v = stream->vf10();
+    }
+    GraphicsCommandRing* r = commandRing;
+    r->freeBytes = r->freeBytes - 0x14;
+    if (r->freeBytes <= 0) {
+        g_graphics->WaitForRenderThread();
+        r->freeBytes = r->freeBytes - 0x14;
+    }
+    r = commandRing;
+    *static_cast<unsigned int*>(r->writeCursor) = 0x26;
+    r->writeCursor = static_cast<unsigned int*>(r->writeCursor) + 1;
+    r = commandRing;
+    *(void**)r->writeCursor = buffer;
+    r->writeCursor = static_cast<unsigned int*>(r->writeCursor) + 1;
+    r = commandRing;
+    *(int*)r->writeCursor = stream->t.b;
+    r->writeCursor = static_cast<unsigned int*>(r->writeCursor) + 1;
+    r = commandRing;
+    *(int*)r->writeCursor = v;
+    r->writeCursor = static_cast<unsigned int*>(r->writeCursor) + 1;
+    r = commandRing;
+    *(int*)r->writeCursor = stream->t.c;
+    r->writeCursor = static_cast<unsigned int*>(r->writeCursor) + 1;
+    InterlockedIncrement(reinterpret_cast<volatile LONG*>(&commandRing->pendingCommands));
+}
+
 // FUNCTION: 0x00A22F80
 void ::Renderer::ThreadedGraphicsDriver::SetPixelShader(void* shader)
 {

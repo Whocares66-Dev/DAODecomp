@@ -11,6 +11,41 @@ extern FxClass* DAT_00C4BDA0;
 FxClass* CreateFxObjectClass();
 FxObject* FUN_00A12D50();
 
+// FUNCTION: 0x00A12B60
+FxNamedObject::FxNamedObject() : name(FxName::NullName)
+{
+}
+
+// FUNCTION: 0x00A12BC0
+FxNamedObject::FxNamedObject(const FxNamedObject& other)
+{
+    name = other.name;
+}
+
+// FUNCTION: 0x00A12C30
+FxNamedObject::FxNamedObject(const FxName& value) : name(value)
+{
+}
+
+// FUNCTION: 0x00A12C90
+FxNamedObject::~FxNamedObject()
+{
+}
+
+// FUNCTION: 0x00A12CF0
+FxNamedObject& FxNamedObject::operator=(const FxNamedObject& other)
+{
+    if (this != &other)
+        name = other.name;
+    return *this;
+}
+
+// FUNCTION: 0x00A12D10
+void FxNamedObject::SetName(const FxName& value)
+{
+    name = value;
+}
+
 // FUNCTION: 0x00A12D20
 void FxNamedObject::Serialize(FxArchive& arc)
 {
@@ -19,12 +54,38 @@ void FxNamedObject::Serialize(FxArchive& arc)
     arc << name;
 }
 
+// FUNCTION: 0x00A12D50
+FxObject* FUN_00A12D50()
+{
+    return new FxNamedObject;
+}
+
 // FUNCTION: 0x00A12DC0
 FxClass* CreateFxNamedObjectClass()
 {
     return new FxClass("FxNamedObject", 0,
         DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = CreateFxObjectClass()),
         sizeof(FxNamedObject), FUN_00A12D50);
+}
+
+// FUNCTION: 0x00A12E50 OC3Ent::Face::FxNamedObject::`scalar deleting destructor'
+
+// FUNCTION: 0x00A12E70
+FxClass* FxNamedObject::vf00()
+{
+    FxClass* type = DAT_00C4BDA4;
+    if (!type)
+        DAT_00C4BDA4 = type = CreateFxNamedObjectClass();
+    return type;
+}
+
+// FUNCTION: 0x00A12E90
+void FxNamedObject::vf04()
+{
+    FxClass* type = DAT_00C4BDA4;
+    if (!type)
+        DAT_00C4BDA4 = type = CreateFxNamedObjectClass();
+    type->GetCurrentVersion();
 }
 
 }

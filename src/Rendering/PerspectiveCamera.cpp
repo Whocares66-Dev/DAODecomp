@@ -2,72 +2,15 @@
 #include "Graphics/ICamera.h"
 #include "Renderer/ICameraInternal.h"
 #include <Math/Plane.h>
-#include <Renderer/ICameraInternal.h>
 #include <xmmintrin.h>
 #include "EclipseGame.h"
 
-#define _WINDOWS_
+#include "Graphics.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Math/Vector3.h"
+#include <math.h>
 
 #undef far
-
-namespace Graphics {
-class IDriver {
-public:
-    virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3(); virtual void vf4();
-    virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9();
-    virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual void vf13(); virtual void vf14();
-    virtual void vf15(); virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
-    virtual void vf20(); virtual void vf21(); virtual void vf22(); virtual void vf23(); virtual void vf24();
-    virtual void vf25(); virtual void vf26(); virtual void vf27(); virtual void vf28(); virtual void vf29();
-    virtual void vf30(); virtual void vf31(); virtual void vf32(); virtual void vf33(); virtual void vf34();
-    virtual void vf35(); virtual void vf36(); virtual void vf37(); virtual void vf38(); virtual void vf39();
-    virtual void vf40(); virtual void vf41(); virtual void vf42(); virtual void vf43(); virtual void vf44();
-    virtual void vf45(); virtual void vf46(); virtual void vf47(); virtual void vf48(); virtual void vf49();
-    virtual void vf50(); virtual void vf51(); virtual void vf52(); virtual void vf53(); virtual void vf54();
-    virtual void vf55(); virtual void vf56(); virtual void vf57(); virtual void vf58(); virtual void vf59();
-    virtual void vf60(); virtual void vf61(); virtual void vf62(); virtual void vf63(); virtual void vf64();
-    virtual void vf65(); virtual void vf66(); virtual void vf67(); virtual void vf68(); virtual void vf69();
-    virtual void vf70(); virtual void vf71(); virtual void vf72(); virtual void vf73(); virtual void vf74();
-    virtual void vf75(); virtual void vf76(); virtual void vf77(); virtual void vf78(); virtual void vf79();
-    virtual void vf80(); virtual void vf81(); virtual void vf82(); virtual void vf83(); virtual void vf84();
-    virtual void vf85(); virtual void vf86(); virtual void vf87(); virtual void vf88(); virtual void vf89();
-    virtual void vf90(); virtual void vf91(); virtual void vf92(); virtual void vf93(); virtual void vf94();
-    virtual void vf95(); virtual void vf96();
-    virtual float GetAspectCorrection();
-};
-}
-
-
-namespace Graphics {
-void* GetCurrentDriver();
-}
-
-
-class __declspec(align(16)) Vector3 {
-public:
-    float x, y, z;
-    static void Normalized(Vector3* out, const Vector3* v);
-};
-
-__declspec(align(16)) struct Vec4 {
-    float x, y, z, w;
-};
-
-#define slot3() SetFieldOfView(float)
-
-#define slot17() UnprojectScreenPoint(int, int, Math::Vector4f*, Math::Vector4f*)
-
-#define slot20() GetFrustumCorners(Math::Vector4f*)
-
-#define slot21() GetFrustumPlanes(void*)
-
-#undef slot3
-
-#undef slot17
-
-#undef slot20
-
-#undef slot21
 
 extern float g_defaultFieldOfView;
 
@@ -123,12 +66,19 @@ float Renderer::PerspectiveCamera::GetAspectCorrection()
 {
     float r;
     if (this->useDriverAspect != 0) {
-        Graphics::IDriver* d = (Graphics::IDriver*)Graphics::GetCurrentDriver();
+        Graphics::GraphicsDriver* d = static_cast<Graphics::GraphicsDriver*>(Graphics::GetCurrentDriver());
         r = d->GetAspectCorrection();
     } else {
         r = 1.0f;
     }
     return r;
+}
+
+// FUNCTION: 0x00A25AD0
+void Renderer::PerspectiveCamera::BuildProjection() {
+    float ac = GetAspectCorrection();
+    Math::Matrix4x4f::PerspectiveFovRH(reinterpret_cast<float*>(&projection), fieldOfView, aspectRatio * ac, nearDistance, farDistance);
+    projectionDirty = false;
 }
 
 // FUNCTION: 0x00A25B30
@@ -148,11 +98,11 @@ Renderer::PerspectiveCamera::PerspectiveCamera(const ECBase::ECString& name, boo
 // From src/Rendering/0x00A25FF0_Renderer_PerspectiveCamera_GetFrustumPlanes.cpp
 // FUNCTION: 0x00A25FF0
 void Renderer::PerspectiveCamera::GetFrustumPlanes(void* planesOut) {
-    Vec4 pos;
-    Vec4 off;
+    Math::Vector4f pos;
+    Math::Vector4f off;
     float far;
     volatile float d;
-    Vector3 n;
+    __declspec(align(16)) Vector3 n;
     n.x = 0.0f;
     n.y = 0.0f;
     n.z = 0.0f;
@@ -195,7 +145,7 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(void* planesOut) {
 
     Vector3& fwd = n;
     GetForward(&fwd.x);
-    Vector3 unusedN;
+    __declspec(align(16)) Vector3 unusedN;
     Vector3::Normalized(&unusedN, &fwd);
     pos.x = 0.0f;
     pos.y = 0.0f;
@@ -217,6 +167,68 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(void* planesOut) {
     unusedN.x = normalX;
     unusedN.y = normalY;
     unusedN.z = normalZ;
-    d = ((const volatile Vec4&)off).x * pos.x + ((const volatile Vec4&)off).y * pos.y + ((const volatile Vec4&)off).z * pos.z;
+    d = ((const volatile Math::Vector4f&)off).x * pos.x + ((const volatile Math::Vector4f&)off).y * pos.y + ((const volatile Math::Vector4f&)off).z * pos.z;
     planes[5].SetFromNormalDistance(&unusedN, -d, true);
+}
+
+// FUNCTION: 0x00A262D0
+void Renderer::PerspectiveCamera::UnprojectScreenPoint(int x, int y, Math::Vector4f* nearPoint, Math::Vector4f* farPoint)
+{
+    float aspect = GetAspectCorrection();
+    float yf = (float)y;
+    int h = viewport->GetHeight();
+    float yt = yf / (float)h;
+    float t1 = 1.0f - yt;
+    float fy = (float)((t1 - 0.5) * 2.0);
+    float xf = (float)x;
+    int w = viewport->GetWidth();
+    float xt = xf / (float)w;
+    float fx = (float)((xt - 0.5) * 2.0);
+    float nearD = (nearDistance == 0.0f) ? 0.1f : nearDistance;
+    float farD = (farDistance != 0.0f) ? farDistance : 0.1f;
+    float hf = (float)(fieldOfView * 0.5);
+    float tn = (float)tan((double)hf);
+    float halfHeight;
+    (volatile float&)halfHeight = nearD * tn;
+    float nh = halfHeight;
+    float nw = nh * aspectRatio * aspect;
+
+    nearPoint->x = nw * fx;
+    nearPoint->y = nh * fy;
+    nearPoint->z = -nearD;
+    hf = (float)(fieldOfView * 0.5);
+    float tf = (float)tan((double)hf);
+    (volatile float&)halfHeight = farD * tf;
+    float fh = halfHeight;
+    float fw = fh * aspectRatio * aspect;
+    farPoint->x = fw * fx;
+    farPoint->y = fh * fy;
+    farPoint->z = -farD;
+
+    __declspec(align(16)) float in[4];
+    __declspec(align(16)) float out[4];
+    Math::Vector4f tmp;
+    in[0] = nearPoint->x;
+    in[1] = nearPoint->y;
+    in[2] = nearPoint->z;
+    in[3] = 1.0f;
+    float* result = Math::Matrix4x4f::MultiplyVector4(out, reinterpret_cast<float*>(&cameraToWorld), in);
+    tmp.x = result[0];
+    tmp.y = result[1];
+    tmp.z = result[2];
+    tmp.w = result[3];
+    tmp.NormalizeW();
+    *(__m128*)nearPoint = *(__m128*)&tmp;
+
+    in[0] = farPoint->x;
+    in[1] = farPoint->y;
+    in[2] = farPoint->z;
+    in[3] = 1.0f;
+    result = Math::Matrix4x4f::MultiplyVector4(out, reinterpret_cast<float*>(&cameraToWorld), in);
+    tmp.x = result[0];
+    tmp.y = result[1];
+    tmp.z = result[2];
+    tmp.w = result[3];
+    tmp.NormalizeW();
+    *(__m128*)farPoint = *(__m128*)&tmp;
 }

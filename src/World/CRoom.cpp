@@ -36,6 +36,7 @@ template<> void ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask*>::Ge
     GraphicsStructures::ConstructObjectTask***, GraphicsStructures::ConstructObjectTask***);
 
 template<> bool std::vector<GraphicsStructures::ConstructObjectTask*>::empty() const;
+template<> std::vector<GraphicsStructures::Object*>::size_type std::vector<GraphicsStructures::Object*>::size() const;
 
 struct RoomModelUse {
     ECBase::ECString name;
@@ -69,6 +70,15 @@ static __forceinline bool TakeObject(CRoom* room, unsigned int i, Graphics::IBas
         *room->pendingObjects.GetOrDefault(i) = 0;
     }
     return available;
+}
+
+// Keep indexed access inline when Unload calls vector::size out of line.
+static __forceinline GraphicsStructures::Object*& RoomObjectAt(
+    ECBase::ECDynArray<GraphicsStructures::Object*>& objects, unsigned int index)
+{
+    if (objects.RawFirst() != 0 && index < objects.InlineSize())
+        return objects.CheckedAt(index);
+    return objects.s_default;
 }
 
 // FUNCTION: 0x005D1FA0
@@ -142,12 +152,12 @@ void CRoom::Show(bool shown)
     ECBase::ECDynArray<GraphicsStructures::Object*>& objects = *GetSceneObjectVector();
     unsigned int count = objects.InlineSize();
     for (unsigned int i = 0; i < count; ++i) {
-        if (*objects.GetOrDefault(i) != 0) {
-            reinterpret_cast<Graphics::IBaseObject*>(*objects.GetOrDefault(i))->SetTintAlpha(&darknessLevel);
+        if (RoomObjectAt(objects, i) != 0) {
+            reinterpret_cast<Graphics::IBaseObject*>(RoomObjectAt(objects, i))->SetTintAlpha(&darknessLevel);
             if (shown)
-                reinterpret_cast<Graphics::IBaseObject*>(*objects.GetOrDefault(i))->SetFlagBits(1);
+                reinterpret_cast<Graphics::IBaseObject*>(RoomObjectAt(objects, i))->SetFlagBits(1);
             else
-                reinterpret_cast<Graphics::IBaseObject*>(*objects.GetOrDefault(i))->ClearFlagBits(1);
+                reinterpret_cast<Graphics::IBaseObject*>(RoomObjectAt(objects, i))->ClearFlagBits(1);
         }
     }
     NoOp();
@@ -371,6 +381,24 @@ void CRoom::Load(int index, void* layout, bool background)
     }
 }
 
+// FUNCTION: 0x005D30E0
+void CRoom::Unload(void* layout, int arg2)
+{
+    ECBase::ECDynArray<GraphicsStructures::Object*>* objects = GetSceneObjectVector();
+    for (unsigned int i = 0; i < objects->size(); ++i) {
+        if (RoomObjectAt(*objects, i)) {
+            delete RoomObjectAt(*objects, i);
+            RoomObjectAt(*objects, i) = 0;
+        }
+    }
+    loadState = 2;
+    NoOp();
+    ECResMan::Manager()->ReleaseRim(rimName);
+    DiscardPendingObjects(layout);
+    QueueFreeLevelMemory(1);
+    requestedState = 3;
+}
+
 // FUNCTION: 0x005D31D0
 void CRoom::SetState(int state, EC::ChunkManager* chunks, int unused)
 {
@@ -413,6 +441,14 @@ void CRoom::SetState(int state, EC::ChunkManager* chunks, int unused)
             }
         }
     }
+}
+
+// FUNCTION: 0x005D32F0
+CRoom::~CRoom()
+{
+    visibilityList.FUN_005198D0(false);
+    modelPlacements.unk4 = 0;
+    QueueFreeLevelMemory(0);
 }
 
 // FUNCTION: 0x005D33D0

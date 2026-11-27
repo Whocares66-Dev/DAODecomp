@@ -2,6 +2,7 @@
 #include "CClientExoApp.h"
 #include "Journal.h"
 #include "SmartData/TokenManager.h"
+#include <string.h>
 
 extern ECBase::ECString g_emptyString;
 
@@ -28,6 +29,19 @@ void GUI::GUIJournal::Close()
     a120.Set(L"");
     a0c0.Set(L"");
     a258.Set(L"");
+}
+
+// FUNCTION: 0x00707DB0
+void GUI::GUIJournal::GoToQuest(const ECBase::ECString& quest, unsigned char completed)
+{
+    a0c0.Set(quest);
+    // The message supplies the serialized boolean as a byte.
+    bool isCompleted;
+    memcpy(&isCompleted, &completed, sizeof(isCompleted));
+    b110.Set(isCompleted);
+    a120.Set(g_emptyString);
+    b248.Set(false);
+    a258.Set(g_emptyString);
 }
 
 // FUNCTION: 0x00707E30

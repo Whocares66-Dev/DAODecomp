@@ -1,4 +1,9 @@
 #include "Renderer/ShadowMaps.h"
+#include "Renderer/LightManagerDefault.h"
+#include "Renderer/FBIAssignFloat32.h"
+#include "Graphics/ISceneInstance.h"
+#include "Math/Float4.h"
+#include "Math/VectorUA4f.h"
 
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
@@ -29,6 +34,8 @@ extern unsigned int DAT_00c1e7d4;
 extern unsigned int DAT_00c1e7d8;
 extern unsigned int DAT_00c1e7dc;
 extern ECBase::ECString g_emptyString;
+
+namespace SpeedTree { void __cdecl SetLightDirection(float* direction); }
 
 namespace Renderer {
 
@@ -356,6 +363,77 @@ void UpdateSplits(void* camera)
         ? (farEnd > nearEnd ? farEnd : nearEnd) : s_cameraFar;
     s_partitions[0].BeginFrame(camera);
     s_partitions[1].BeginFrame(camera);
+}
+
+extern float DAT_00bf20f4;
+extern float DAT_00bf20f8;
+
+// FUNCTION: 0x00453900
+void __cdecl Update(Graphics::ISceneInstance* scene, ICameraInternal* camera)
+{
+    static float s_speedTreeLightSwitch;
+    static volatile float s_speedTreeLightDirection;
+    static volatile float s_blurWidth;
+    if (s_flags & 0x10) {
+        SetEnabled(1);
+        s_flags = s_flags & 0xffffffef;
+    }
+    if (camera == 0 || !(s_flags & 1)) {
+        if (s_flags & 2) {
+            return;
+        }
+    }
+    else if (s_flags & 2) {
+        s_flags = s_flags | 4;
+        if (s_frameStamp < 50000) {
+            s_frameStamp = s_frameStamp + 1;
+        } else {
+            s_frameStamp = 0;
+        }
+        SetCamera(camera);
+        Math::Float4 direction;
+        direction.x = 0.0f;
+        direction.y = 0.0f;
+        direction.z = 0.0f;
+        direction.w = 1.0f;
+        LightManagerDefault* mgr = static_cast<LightManagerDefault*>(scene->GetManager(1));
+        if (mgr == 0 || !mgr->GetShadowDirection(&direction.x)) {
+            direction.x = 0.0f;
+            direction.y = 0.0f;
+            direction.z = -1.0f;
+            direction.w = 0.0f;
+        }
+        float zero = 0.0f;
+        if (s_speedTreeLightSwitch > zero) {
+            direction.x = s_speedTreeLightDirection;
+            direction.y = DAT_00bf20f4;
+            direction.z = DAT_00bf20f8;
+            direction.w = 0.0f;
+            __declspec(align(16)) Math::VectorUA4f speedTreeDirection(-direction.x, -direction.y, -direction.z, 1.0f);
+            SpeedTree::SetLightDirection(&speedTreeDirection.x);
+        }
+        SetLightDirection(&direction.x);
+        UpdateSplits(camera);
+        ResetMatrices();
+        unsigned int i = 0;
+        if (static_cast<unsigned int>(s_activePartitionCount) <= 0u) {
+            return;
+        }
+        Partition* partition = s_partitions;
+        do {
+            FBIAssignFloat32* vertical = partition->verticalBlurWidth;
+            FBIAssignFloat32* horizontal = static_cast<FBIAssignFloat32* volatile&>(partition->horizontalBlurWidth);
+            horizontal->value = s_blurWidth;
+            ++i;
+            vertical->value = s_blurWidth;
+            ++partition;
+        } while (i < static_cast<unsigned int>(s_activePartitionCount));
+        return;
+    }
+    if (s_flags & 4) {
+        ResetMatrices();
+        s_flags = s_flags & 0xfffffffb;
+    }
 }
 
 // FUNCTION: 0x00453AB0

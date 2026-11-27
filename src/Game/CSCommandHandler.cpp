@@ -1,11 +1,5 @@
 #include "ECBase/ECDynArray.h"
-template<> inline __declspec(noinline) void std::vector<int>::_Tidy() {
-    if (_Myfirst != 0) {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0, _Mylast = 0, _Myend = 0;
-}
+template<> __declspec(nothrow) void std::vector<int>::_Tidy();
 template<> ECBase::ECDynArray<int>::ECDynArray(unsigned int count);  // 0x0040D610 (out of line)
 template<> inline ECBase::ECDynArray<int>::~ECDynArray() {}
 #include "CSCommandHandler.h"
@@ -49,6 +43,8 @@ template<> wostream& operator<< <wchar_t, char_traits<wchar_t> >(wostream&, cons
 #include "Math/Vector4f.h"
 
 extern CRules* g_rules;
+
+WideStringStream& __cdecl operator<<(WideStringStream& stream, const Vector3& position);
 
 float __fastcall ClampReach60(CCCreature* creature, float value);
 int __cdecl GetAbilityType(unsigned int ability, int hint);
@@ -960,6 +956,45 @@ int CSCommandHandler::PlayAnimationEnd(Command* command, CCObject* object)
         object->SetActive(0);
     }
     return result;
+}
+
+// FUNCTION: 0x00746F00
+int CSCommandHandler::MoveToObjectStart(Command* command, CCObject* object)
+{
+    CCCreature* self = object->GetCreature();
+    if (self) {
+        WideStringStream trace;
+        {
+            struct {
+                Vector3 position;
+                float padding;
+            } tracePosition;
+            tracePosition.position.x = self->position.x;
+            tracePosition.position.y = self->position.y;
+            tracePosition.position.z = self->position.z;
+            trace << "Position before command: ";
+            trace.stream.clear();
+            trace << tracePosition.position;
+        }
+        {
+            self->DebugTraceByTag(0x20, self->tagText, trace.str());
+        }
+
+        CDataArrays* actionData = new CDataArrays(*CommandData(command));
+        actionData->SetInteger(2, GetMovementMode(self, command->type));
+
+        unsigned int targetId = actionData->GetObject(0);
+        CCObject* target = g_clientExoApp->GetObjectById(targetId);
+        if (target) {
+            if (target->AsPlaceable())
+                self->AddSubAction(4, (int)actionData, 0, 0, 0);
+            else
+                self->AddSubAction(15, (int)actionData, 0, 0, 0);
+        } else {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 // FUNCTION: 0x00747250

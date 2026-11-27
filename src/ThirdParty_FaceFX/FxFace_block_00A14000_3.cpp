@@ -132,52 +132,6 @@ template<> void FxArray<Property>::append(const Property& value) {
 
 }}
 
-// From src/ThirdParty_FaceFX/0x00A151A0_FUN_00A151A0.cpp
-// FUNCTION: 0x00A151A0
-// Lazily creates the object cached in DAT_00C4BDB8 and forwards it in ecx to FUN_00A0DB80.
-void FUN_00A151A0()
-{
-  int v = DAT_00C4BDB8;
-  if (v == 0) {
-    v = FUN_00A150F0();
-    DAT_00C4BDB8 = v;
-  }
-  FUN_00A0DB80(v);
-}
-
-// From src/ThirdParty_FaceFX/0x00A15400_FUN_00A15400.cpp
-// FUNCTION: 0x00A15400
-void FUN_00A15400()
-{
-  int v = DAT_00C4BDBC;
-  if (v == 0) {
-    v = FUN_00A15320();
-    DAT_00C4BDBC = v;
-  }
-  FUN_00A0DB80(v);
-}
-
-// From src/ThirdParty_FaceFX/0x00A15670_FUN_00A15670.cpp
-// FUNCTION: 0x00A15670
-void FUN_00A15670()
-{
-  int v = DAT_00C4BDC0;
-  if (v == 0) {
-    v = FUN_00A15510();
-    DAT_00C4BDC0 = v;
-  }
-  FUN_00A0DB80(v);
-}
-
-// From src/ThirdParty_FaceFX/0x00A166D0_FUN_00A166D0.cpp
-// FUNCTION: 0x00A166D0
-void FUN_00A166D0()
-{
-    if (DAT_00C4BDC4 == 0) {
-        DAT_00C4BDC4 = FUN_00A16310();
-    }
-}
-
 // From src/ThirdParty_FaceFX/0x00A16800_FUN_00A16800.cpp
 // FUNCTION: 0x00A16800
 FUN_00A16800_Class::FUN_00A16800_Class(int count) : data(count == 0 ? 0 : OC3Ent::Face::FxAlloc(count * 20)), count(count), unk8(0) {}
@@ -185,35 +139,3 @@ FUN_00A16800_Class::FUN_00A16800_Class(int count) : data(count == 0 ? 0 : OC3Ent
 // From src/ThirdParty_FaceFX/0x00A16840_FUN_00A16840.cpp
 // FUNCTION: 0x00A16840
 void FUN_00A16840_Construct(void* p) { new (p) FUN_00A1C570; }
-
-// From src/ThirdParty_FaceFX/0x00A16BF0_FUN_00A16BF0.cpp
-// FUNCTION: 0x00A16BF0
-void FxFaceState::GetRange(float* minimum, float* maximum)
-{
-    *minimum = DAT_00AF0D18;
-    *maximum = DAT_00B35794;
-    if (count <= 0) {
-    } else {
-        *maximum = values[count * 5 - 5];
-        *minimum = values[0];
-    }
-    if (*minimum == DAT_00B0EC48 && *maximum == DAT_00B57368) {
-        *minimum = 0.0f;
-        *maximum = 0.0f;
-    }
-}
-
-// From src/ThirdParty_FaceFX/0x00A172C0_FUN_00A172C0.cpp
-// FUNCTION: 0x00A172C0
-void FUN_00A172C0()
-{
-    if (DAT_00C4BDC8 == 0) {
-        DAT_00C4BDC8 = FUN_00A17230();
-    }
-}
-
-// From src/ThirdParty_FaceFX/0x00A17300_FUN_00A17300.cpp
-// FUNCTION: 0x00A17300
-void FUN_00A17300(void* p) {
-    new (p) Object;
-}

@@ -79,6 +79,20 @@ static __forceinline bool HasAnimById(AnimBase* anim, unsigned int id, const ECB
     return anim->HasAnimationById(id, const_cast<ECBase::ECString*>(&name));
 }
 
+using Math::Vector4f;
+
+static __forceinline __m128 Difference(const Vector4f& a, const Vector4f& b)
+{
+    return _mm_sub_ps(a.v, b.v);
+}
+
+static __forceinline float Length(const Vector4f& vector, Vector4f& components)
+{
+    components.v = vector.v;
+    return (float)sqrt((float)(components.x * components.x + components.y * components.y +
+                               components.z * components.z));
+}
+
 namespace Math {
 float __cdecl HomogeneousLength(const Vector4f& v);
 }
@@ -483,6 +497,80 @@ void CProjectile::ReleaseModelAndEffects()
     if (anim != 0) {
         anim->Unload();
     }
+}
+
+// FUNCTION: 0x007E76D0
+void CProjectile::ScatterMissAim()
+{
+    struct {
+        __declspec(align(16)) Vector4f value;
+        Vector4f scatter;
+    } scratch;
+    struct {
+        __declspec(align(16)) Vector3 backward;
+        __declspec(align(16)) Vector3 missDirection;
+        __declspec(align(16)) Vector4f delta;
+        __declspec(align(16)) Vector3 radialDirection;
+        __declspec(align(16)) Quaternion axisRotation;
+        __declspec(align(16)) Vector3 perpendicular;
+    } vectors;
+    __declspec(align(16)) Vector4f targetPosition;
+    Vector3& backward = vectors.backward;
+    Vector3& missDirection = vectors.missDirection;
+    Vector4f& delta = vectors.delta;
+    Vector3& radialDirection = vectors.radialDirection;
+    Quaternion& axisRotation = vectors.axisRotation;
+    Vector3& perpendicular = vectors.perpendicular;
+    float& scale = scratch.scatter.w;
+
+    {
+        __declspec(align(16)) Vector4f result;
+        GetDestination(&result);
+        targetPosition.v = result.v;
+    }
+
+    delta.v = Difference(targetPosition, position);
+    {
+        Vector3& normal = (Vector3&)scratch.value;
+        Vector3::Normalized(&normal, (Vector3*)&delta);
+        backward.x = -normal.x;
+        backward.y = -normal.y;
+        backward.z = -normal.z;
+        const Vector3& up = *Vector3::UnitZ();
+        normal.x = up.z * backward.y - up.y * backward.z;
+        normal.y = up.x * backward.z - up.z * backward.x;
+        normal.z = up.y * backward.x - up.x * backward.y;
+        Vector3::Normalized(&perpendicular, &normal);
+    }
+
+    axisRotation.FromAxisAngle(&backward.x, (float)(-(rand() % 180)) * 0.017453279346227646);
+    Quaternion::RotateVector(&radialDirection, &axisRotation, &perpendicular);
+
+    delta.v = Difference(targetPosition, position);
+    scale = (float)(1.0 < Length(delta, scratch.value) / 10.0 ?
+                    1.0 : Length(delta, scratch.value) / 10.0);
+    scale = (float)((double)rand() / 32767.0) * scale;
+    static float s_minScatterScale = 0.2f;
+    float scatterScale = scale < 0.20000000298023224 ? s_minScatterScale : scale;
+
+    __m128 origin = position.v;
+    Vector4f& offset = scratch.value;
+    offset.x = scatterScale * radialDirection.x;
+    offset.y = scatterScale * radialDirection.y;
+    offset.z = scatterScale * radialDirection.z;
+    delta.v = _mm_sub_ps(_mm_add_ps(offset.v, targetPosition.v), origin);
+    Vector3::Normalized(&missDirection, (Vector3*)&delta);
+
+    __declspec(align(16)) Vector4f reach;
+    reach.x = (float)(missDirection.x * 1000.0);
+    reach.y = (float)(missDirection.y * 1000.0);
+    reach.z = (float)(missDirection.z * 1000.0);
+    destination.v = _mm_add_ps(reach.v, position.v);
+
+    Quaternion modelRotation = Quaternion::FromYawPitchRoll(
+        Vector3::ToAngle(missDirection), Vector3::Elevation(&missDirection), 0.0f);
+    SetModelRotation(&modelRotation);
+    targetId = 0xffffffff;
 }
 
 // From src/Game/0x007E79D0_CProjectile_StickInTarget.cpp

@@ -1,3 +1,4 @@
+#include <new>
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxBone.h"
 #include "OC3Ent/Face/FxClass.h"
@@ -25,6 +26,11 @@ FxBone::FxBone(const FxName& name, const float* translation, const float* rotati
     memcpy(field24, scale, sizeof(field24));
 }
 
+// FUNCTION: 0x00A14970
+FxBone::~FxBone()
+{
+}
+
 // FUNCTION: 0x00A14980
 void FxBone::Serialize(FxArchive& arc)
 {
@@ -48,6 +54,42 @@ FxClass* FxBone::vf00()
     if (!type)
         DAT_00C4BDB4 = type = CreateFxBoneClass();
     return type;
+}
+
+// FUNCTION: 0x00A14B30
+void FxBone::vf04()
+{
+    FxClass* type = DAT_00C4BDB4;
+    if (!type)
+        DAT_00C4BDB4 = type = CreateFxBoneClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A14B50
+FxBone::FxBone(const FxBone& other) : FxNamedObject(other)
+{
+    memcpy(field8, other.field8, sizeof(field8));
+    memcpy(field14, other.field14, sizeof(field14));
+    memcpy(field24, other.field24, sizeof(field24));
+}
+
+// FUNCTION: 0x00A14BB0
+void ConstructAtFxBone(FxBone* bone)
+{
+    new (bone) FxBone;
+}
+
+// FUNCTION: 0x00A1C510
+FxArchive& SerializeQuaternion(FxArchive& arc, float* values)
+{
+    return arc.FUN_00A0E3C0(values[0]).FUN_00A0E3C0(values[1])
+        .FUN_00A0E3C0(values[2]).FUN_00A0E3C0(values[3]);
+}
+
+// FUNCTION: 0x00A1C540
+FxArchive& SerializeVector(FxArchive& arc, float* values)
+{
+    return arc.FUN_00A0E3C0(values[0]).FUN_00A0E3C0(values[1]).FUN_00A0E3C0(values[2]);
 }
 
 }

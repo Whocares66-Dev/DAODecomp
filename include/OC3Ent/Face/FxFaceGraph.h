@@ -11,6 +11,7 @@ class FxArchive;
 struct FxFaceGraphNodeGroup {
     FxClass* nodeType;
     FxArray<FxFaceGraphNode*> nodes;
+    void Clear();  // 0x00A15730
     bool AddNode(FxFaceGraphNode* node);  // 0x00A15760
 };
 
@@ -18,13 +19,14 @@ struct FxFaceGraphNodeHash {
     char pad[0x6010];
     FxFaceGraphNodeHash();  // 0x00A16270
     bool FUN_00A16010(const char*, FxFaceGraphNode**);  // 0x00A16010
+    void Clear();  // 0x00A1B690
 };
 
 // FaceFX RTTI class inheriting OC3Ent::Face::FxObject (size 0x20, 4 vftable slots; scalar deleting dtor at slot 2, 0x00A167E0).
 class FxFaceGraph : public FxObject {
 public:
-    virtual FxClass* vf00();
-    virtual void vf04();
+    virtual FxClass* vf00();  // 0x00A166D0
+    virtual void vf04();  // 0x00A166F0
     FxFaceGraph();  // 0x00A16150
     virtual ~FxFaceGraph();  // 0x00A167E0
     virtual void Serialize(FxArchive& arc);  // 0x00A16450

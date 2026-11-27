@@ -25,6 +25,24 @@ FxInverseLinkFn::~FxInverseLinkFn()
 {
 }
 
+// FUNCTION: 0x00A112D0
+FxClass* FxInverseLinkFn::vf00()
+{
+    FxClass* type = DAT_00C4BD8C;
+    if (!type)
+        DAT_00C4BD8C = type = CreateFxInverseLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A112F0
+void FxInverseLinkFn::vf04()
+{
+    FxClass* type = DAT_00C4BD8C;
+    if (!type)
+        DAT_00C4BD8C = type = CreateFxInverseLinkFnClass();
+    type->GetCurrentVersion();
+}
+
 // FUNCTION: 0x00A11F50
 FxInverseLinkFn::FxInverseLinkFn()
     : description(" y = 1 / x ", -1)
@@ -32,6 +50,8 @@ FxInverseLinkFn::FxInverseLinkFn()
     FxName linkName("inverse");
     SetName(linkName);
 }
+
+// FUNCTION: 0x00A11FF0 OC3Ent::Face::FxInverseLinkFn::`scalar deleting destructor'
 
 }
 }

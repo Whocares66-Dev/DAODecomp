@@ -88,10 +88,6 @@ void __cdecl FxFree(void*, unsigned int);
 }}
 // Compares a counted string with a null-terminated string.
 
-// From src/ThirdParty_FaceFX/0x00A08C00_FUN_00A08C00.cpp
-// FUNCTION: 0x00A08C00
-void __fastcall FUN_00A08C00(Data* p, void*, int a, int b) { if (!p->enabled) return; bool special = p->type == 4 || p->type == 2 || p->type == 3; if (special) p->object->f5(a,b); else p->object->f4(a,b); }
-
 // From src/ThirdParty_FaceFX/0x00A08CF0_FUN_00A08CF0.cpp
 // FUNCTION: 0x00A08CF0
 FxBuffer* FxBuffer::FUN_00A08CF0(unsigned* input) {

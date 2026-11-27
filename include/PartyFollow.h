@@ -12,7 +12,7 @@ public:
     bool LeaderPerceives(CCCreature* leader, CCCreature* follower);  // 0x00760940
     PartyFollow();  // 0x007607F0
     void ResetCatchUp(CCParty* party);  // 0x00760C60
-    static void __stdcall SetCatchUp(CCCreature* leader, CCCreature* follower);  // 0x00760460
+    void SetCatchUp(CCCreature* leader, CCCreature* follower);  // 0x00760460
     bool ShouldMove(CCCreature* follower, CCCreature* leader, int slot);  // 0x00760980
     static void __cdecl SlotLocation(unsigned int objectId, float* leaderPos, float* leaderDir, int slot, CCCreature* follower, CCArea* movement, float* out, char arrival);  // 0x007605B0
     Math::Vector4f SlotOffsetLocation(const Math::Vector4f& leaderPos, const Math::Vector4f& leaderDir);  // 0x00A38A40

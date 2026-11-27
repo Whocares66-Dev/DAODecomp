@@ -20,7 +20,7 @@ public:
     struct Record {
         unsigned int unk0;
         FxName name;
-        unsigned int unk8;
+        float weight;  // +0x8 serialized by 0x00A17400
     };
 
     FxPhonemeMap();  // 0x00A177A0

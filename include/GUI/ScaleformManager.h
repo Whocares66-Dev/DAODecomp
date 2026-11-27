@@ -74,7 +74,7 @@ public:
     void SendKeysAndText();  // 0x00514C90
     void SendMouseMoves();  // 0x00515680
     void LoadAtlasDescriptors();  // 0x00515A70
-    bool Initialize(void* graphics);  // 0x00515FE0
+    void Initialize(const ECBase::ECString& language);  // 0x00515FE0
     void Update(float a, float b, bool paused);  // 0x00516760
     void LoadIconAtlases();  // 0x00518190
     void ClearTextureList1F4();  // 0x005182C0

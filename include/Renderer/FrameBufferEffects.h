@@ -90,7 +90,7 @@ int __cdecl LoadFrameBufferEffects(void* fileName,void* effectsOut);
 int __cdecl LoadFrameBufferEffects(const ECBase::ECString& fileName,void* effectsOut);
 FrameBufferEffect* LoadFBEffectFromGFF(void* gffStruct);
 extern ECBase::ECDynArray<unsigned int>* s_pendingFBEffectRequests;
-extern std::map<ECBase::ECString,void*> s_sharedTargets;  // name to shared render target (value type INFERRED)
+extern std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > s_sharedTargets;
 extern Multithreading::SynchSafePointer<void> g_areaColorCurveTexture,g_defaultColorCurveTexture;
 void __cdecl LoadFBEffectFileByName(void* fileName);
 void __cdecl CreateFullScreenQuad();

@@ -40,5 +40,39 @@ FxClass* CreateFxDeltaNodeClass()
         sizeof(FxDeltaNode), FxDeltaNode::Create);
 }
 
+// FUNCTION: 0x00A17B60
+bool FxDeltaNode::vf18(const FxFaceGraphNodeLink& link)
+{
+    if (links.count == 0) {
+        FxFaceGraphNode::vf18(link);
+        FxFaceGraphNode* input = links.data->unkC;
+        if (input) {
+            float range = input->unk14 - input->unk10;
+            FUN_00A13E50(range);
+            FUN_00A13E40(-range);
+        }
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00A17BC0
+FxClass* FxDeltaNode::vf00()
+{
+    FxClass* type = DAT_00C4BDD0;
+    if (!type)
+        DAT_00C4BDD0 = type = CreateFxDeltaNodeClass();
+    return type;
+}
+
+// FUNCTION: 0x00A17BE0
+void FxDeltaNode::vf04()
+{
+    FxClass* type = DAT_00C4BDD0;
+    if (!type)
+        DAT_00C4BDD0 = type = CreateFxDeltaNodeClass();
+    type->GetCurrentVersion();
+}
+
 }
 }

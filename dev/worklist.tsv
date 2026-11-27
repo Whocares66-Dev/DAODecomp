@@ -2439,7 +2439,7 @@ address	name	where	decompiled
 0x0047C940	Gff4::BlockRef::GetListElementByte	cpp	yes
 0x0047D3B0	OnlineFeatures::RequestTermsOfService	cpp	yes
 0x0047D4D0	OnlineFeatures::SendOnlineTelemetry	cpp	no
-0x0047D7C0	OnlineFeatures::UnlockAchievementByName	cpp	no
+0x0047D7C0	OnlineFeatures::UnlockAchievementByName	cpp	yes
 0x0047DAC0	OnlineFeatures::UnlockAchievementByIndex	cpp	yes
 0x0047DC60	OnlineFeatures::MergeOnlineAchievements	cpp	yes
 0x0047E150	OnlineFeatures::SyncAchievementsFromAwards	cpp	yes
@@ -4301,7 +4301,7 @@ address	name	where	decompiled
 0x00515680	GUI::ScaleformManager::SendMouseMoves	cpp	yes
 0x005159A0	GUI::ScaleformManager::StartDragging	cpp	yes
 0x00515A70	GUI::ScaleformManager::LoadAtlasDescriptors	cpp	yes
-0x00515FE0	GUI::ScaleformManager::Initialize	cpp	no
+0x00515FE0	GUI::ScaleformManager::Initialize	cpp	yes
 0x005166C0	GUI::ScaleformManager::RegisterMessageHandlers	cpp	yes
 0x00516760	GUI::ScaleformManager::Update	cpp	yes
 0x00516A20	GUI::ScaleformManager::LoadImage	cpp	no
@@ -4651,7 +4651,7 @@ address	name	where	decompiled
 0x00529B10	Eclipse::IGraphicsInternal::RemoveGuiMovie	cpp	yes
 0x00529C00	Eclipse::IGraphicsInternal::DeferDelete	cpp	yes
 0x00529C20	Eclipse::IGraphicsInternal::FlushDeferredDeletes	cpp	yes
-0x00529C70	Eclipse::IGraphicsInternal::StartRenderer	cpp	no
+0x00529C70	Eclipse::IGraphicsInternal::StartRenderer	cpp	yes
 0x0052A090	Eclipse::IGraphicsInternal::TickScene	cpp	yes
 0x0052A150	Eclipse::IGraphicsInternal::ResetDevice	cpp	yes
 0x0052A210	Eclipse::IGraphicsInternal::HandleDeviceEvents	cpp	yes
@@ -5043,7 +5043,7 @@ address	name	where	decompiled
 0x00541AE0	GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters	cpp	yes
 0x00541BD0	GraphicsStructures::SplatObject::SplatObject	cpp	yes
 0x00541E00	GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter	cpp	yes
-0x005420F0	GraphicsStructures::ObjectNodeEmitter::BindToPhysicsShapes	cpp	no
+0x005420F0	GraphicsStructures::ObjectNodeEmitter::BindToPhysicsShapes	cpp	yes
 0x005422D0	GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose	cpp	yes
 0x00542440	GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames	cpp	yes
 0x00542610	GraphicsStructures::PhysicsNodeFunctor::operator()	cpp	yes
@@ -9736,7 +9736,7 @@ address	name	where	decompiled
 0x006A7D90	CCCreature::GetRacialType	cpp	yes
 0x006A7DD0	CCCreature::SetCurrentHealth	cpp	yes
 0x006A7E10	CCCreature::PathBlocker	cpp	yes
-0x006A7F30	CCCreature::SetCombatTrees	cpp	no
+0x006A7F30	CCCreature::SetCombatTrees	cpp	yes
 0x006A8380	CCCreature::IsWithinCombatApproachRange	cpp	yes
 0x006A8580	CCCreature::RecheckWeaponsDrawn	cpp	yes
 0x006A8680	CCCreature::GetWeaponCombatRating	cpp	yes
@@ -12232,7 +12232,7 @@ address	name	where	decompiled
 0x00760940	PartyFollow::LeaderPerceives	cpp	yes
 0x00760980	PartyFollow::ShouldMove	cpp	yes
 0x00760C60	PartyFollow::ResetCatchUp	cpp	yes
-0x00760DC0	PartyFollow::Update	cpp	no
+0x00760DC0	PartyFollow::Update	cpp	yes
 0x00761170	ItemLocation::ItemLocation	cpp	yes
 0x007611A0	ItemLocation::CanAddChecked	cpp	yes
 0x007611E0	ItemLocation::CanRemoveChecked	cpp	yes
@@ -15799,7 +15799,7 @@ address	name	where	decompiled
 0x00851710	XMLParser2::XMLParser::~XMLParser	cpp	yes
 0x00851740	XMLParser2::CreateXMLParser	cpp	yes
 0x00851830	XMLParser2::ExpatParser::CharacterData	cpp	yes
-0x00851850	XMLParser2::ExpatParser::EndElement	cpp	no
+0x00851850	XMLParser2::ExpatParser::EndElement	cpp	yes
 0x008519D0	XMLParser2::ExpatParser::CharacterDataHandler	cpp	yes
 0x008519F0	XMLParser2::ExpatParser::EndElementHandler	cpp	yes
 0x00851A10	XMLParser2::ExpatParser::ExpatParser	cpp	yes

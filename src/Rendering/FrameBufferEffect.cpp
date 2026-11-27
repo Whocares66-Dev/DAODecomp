@@ -1,4 +1,6 @@
 #include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferFilter.h"
+#include "Renderer/FBIDumpRenderTarget.h"
 #include "Renderer/FBEffectBuilderXML2.h"
 #include "Renderer/FBFloat32Resource.h"
 #include "Renderer/FBIRunSemantic.h"
@@ -286,6 +288,37 @@ bool Renderer::FrameBufferEffect::ParseRunInstruction(FrameBufferFilter* filter,
     return false;
 }
 
+namespace Renderer { bool __cdecl FBParseDump(FrameBufferFilter* filter, FrameBufferEffect* effect); }
+
+// FUNCTION: 0x00461190
+bool __cdecl Renderer::FBParseDump(FrameBufferFilter* filter, FrameBufferEffect* effect)
+{
+    wchar_t* tok = wcstok(0, L" \t");
+    if (tok == 0) {
+        return false;
+    }
+    ECBase::ECString name(tok);
+    FrameBufferResource* target = effect->FindResource(&name);
+    tok = wcstok(0, L" \t");
+    ECBase::ECString path;
+    if (tok == 0) {
+        path = target->name + ".dds";
+    } else {
+        path.Assign(tok);
+    }
+    if (target->kind == 0) {
+        FBIDumpRenderTarget* inst = new FBIDumpRenderTarget(target, &path);
+        if (inst != 0) {
+            if (inst->enabled != 0) {
+                filter->AddInstruction(inst);
+                return true;
+            }
+            delete inst;
+        }
+    }
+    return false;
+}
+
 // FUNCTION: 0x00461400
 Renderer::FrameBufferEffect::FrameBufferEffect(const wchar_t* name)
     : enabled(0), stages(0), resources(0), dependents(0), requirements(0) {
@@ -303,6 +336,36 @@ Renderer::FrameBufferEffect::~FrameBufferEffect() {
 }
 
 // The executable labels this raw array accessor std::vector<?>::begin.
+namespace Renderer {
+bool __cdecl FBParseAssignment(wchar_t* name, FrameBufferFilter* filter, FrameBufferEffect* effect);
+bool __cdecl FBParseCopy(FrameBufferFilter* filter, FrameBufferEffect* effect);
+bool __cdecl FBParseBind(FrameBufferFilter* filter, FrameBufferEffect* effect);
+bool __cdecl FBParseFilterLine(FrameBufferEffect* effect, FrameBufferFilter* filter, wchar_t* line);
+}
+
+// FUNCTION: 0x00461570
+bool __cdecl Renderer::FBParseFilterLine(FrameBufferEffect* effect, FrameBufferFilter* filter, wchar_t* line)
+{
+    static const wchar_t* s_filterLineSeparators;
+    wchar_t* token = wcstok(line, s_filterLineSeparators);
+    if (token != 0) {
+        if (_wcsicmp(token, L"copy") == 0) {
+            return FBParseCopy(filter, effect);
+        }
+        if (_wcsicmp(token, L"bind") == 0) {
+            return FBParseBind(filter, effect);
+        }
+        if (_wcsicmp(token, L"run") == 0) {
+            return FrameBufferEffect::ParseRunInstruction(filter, effect);
+        }
+        if (_wcsicmp(token, L"dump") == 0) {
+            return FBParseDump(filter, effect);
+        }
+        return FBParseAssignment(token, filter, effect);
+    }
+    return false;
+}
+
 // FUNCTION: 0x005C91F0
 template<>
 Renderer::FrameBufferStage** ECBase::ECDynArray<Renderer::FrameBufferStage*>::DataOrNull() {

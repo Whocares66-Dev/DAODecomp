@@ -25,6 +25,24 @@ FxNegateLinkFn::~FxNegateLinkFn()
 {
 }
 
+// FUNCTION: 0x00A11210
+FxClass* FxNegateLinkFn::vf00()
+{
+    FxClass* type = DAT_00C4BD88;
+    if (!type)
+        DAT_00C4BD88 = type = CreateFxNegateLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11230
+void FxNegateLinkFn::vf04()
+{
+    FxClass* type = DAT_00C4BD88;
+    if (!type)
+        DAT_00C4BD88 = type = CreateFxNegateLinkFnClass();
+    type->GetCurrentVersion();
+}
+
 // FUNCTION: 0x00A11E90
 FxNegateLinkFn::FxNegateLinkFn()
     : description(" y = - x ", -1)

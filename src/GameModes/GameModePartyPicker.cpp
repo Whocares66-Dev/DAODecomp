@@ -19,8 +19,14 @@
 #include "TlkString.h"
 #include "LocString.h"
 #include "AnimBase.h"
+#include "AnimModelLods.h"
+#include "GraphicsStructures/Object.h"
 #include "CScriptEvent.h"
 #include "AIMaster.h"
+#include "CCCreatureStats.h"
+#include "GUI/GUIFadeToBlackLoading.h"
+#include "LodManager.h"
+#include "VfxManager.h"
 #include "OnlineFeatures.h"
 #include "MessageRegistry.h"
 #include "ExitPartyPickerMessage.h"
@@ -35,6 +41,23 @@
 #include "SelectPartyMemberUnderCursorMessage.h"
 
 extern Vector3 g_partyPickerMouseOverTint;
+extern LodManager g_lodManager;
+
+typedef ECBase::ECDynArray<GameModePartyPicker::StageEntry> StageEntryArray;
+
+template<> __forceinline std::vector<unsigned int>::~vector() throw()
+{
+    _Tidy();
+}
+
+template<> GameModePartyPicker::StageEntry& StageEntryArray::operator[](unsigned int);
+
+static __forceinline GameModePartyPicker::StageEntry& GetStageEntry(StageEntryArray& entries, unsigned int index)
+{
+    if (index < entries.InlineSize())
+        return entries.CheckedAt(index);
+    return StageEntryArray::s_default;
+}
 
 // FUNCTION: 0x007658E0
 void __fastcall GameModePartyPicker::RedrawMouseOverTint(StageEntry* entry)
@@ -160,6 +183,66 @@ void GameModePartyPicker::DeselectEntry(StageEntry* entry)
 }
 
 // From src/GameModes/0x00766570_GameModePartyPicker_RegisterHandler_ExitPartyPickerMessage.cpp
+namespace GUI {
+void CopyEquipmentToPaperCreature(GraphicsStructures::Object* source, GraphicsStructures::Object* previous,
+                                 CCCreature* creature);
+}
+
+static __forceinline GraphicsStructures::Object* EquipmentFromAnimation(AnimBase* animation)
+{
+    return static_cast<GraphicsStructures::Object*>(animation->modelLods->currentModel);
+}
+
+// FUNCTION: 0x007662A0
+CCCreature* GameModePartyPicker::CreateStageClone(CCCreature* sourceCreature)
+{
+
+    CCCreature* src = sourceCreature;
+    CCCreature* creature = new CCCreature(-1, 0, 1);
+    creature->ResetFade();
+    CAppearance* initialAppearance = src->appearance;
+    unsigned short appearanceType = initialAppearance->appearanceType;
+    creature->movementController.SetAppearanceType(appearanceType, src->GetGender());
+    creature->CreateAnimBase(src->appearance->GetModelKind(0));
+    creature->SetUnavailableLevels(0xe);
+    creature->SetModelLodLevel(0);
+    __declspec(align(16)) CAppearance copy;
+    CAppearance* appearance = src->appearance;
+    copy.CopyFrom(appearance);
+    if (copy.originalAppearanceType != 0) {
+        copy.SizeFromAprBase(copy.originalAppearanceType);
+    }
+    copy.SetSlotBaseItem(5, 0xffff);
+    copy.SetSlotVariation(5, 0xff);
+    unsigned char playerCharacter = src->charType;
+    creature->SetIsPlayerCharacter(playerCharacter);
+    creature->LoadAppearance(reinterpret_cast<int>(&copy), 0, 0, 0);
+    creature->SetIsPlayerCharacter(0);
+    LocString* loc = src->nameAttribute.GetValueAddress();
+    const ECBase::ECString& text = *loc->GetText();
+    creature->nameAttribute.GetValueAddress()->SetText(text);
+    creature->nameAttribute.NotifyObservers();
+    creature->SetMaxHealth(1);
+    creature->SetCurrentHealth(1, 1);
+    creature->CreateCoarseSelectionActor();
+    creature->GetLookAt()->Enable();
+    creature->SetLookAtTarget(scratchWaypoint->CGameObject_data.Get(), 2);
+    creature->ForScript_SetSoundSet(&src->soundSetName, 0);
+    creature->AddToScene(stageScene);
+    AnimBase* a = src->GetAnimation();
+    AnimBase* b = creature->GetAnimation();
+    if (a == 0 || b == 0) {
+        ECBase::ECString tmp;
+        tmp = *loc->GetText();
+    } else {
+        GraphicsStructures::Object* eq1 = EquipmentFromAnimation(a);
+        GraphicsStructures::Object* eq2 = EquipmentFromAnimation(b);
+        GUI::CopyEquipmentToPaperCreature(eq1, eq2, creature);
+    }
+
+    return creature;
+}
+
 // FUNCTION: 0x00766570
 void GameModePartyPicker::RegisterHandler_ExitPartyPickerMessage()
 {
@@ -223,6 +306,87 @@ void GameModePartyPicker::RegisterHandler_PanCameraRightMessage()
     ((MessageRegistry*)this)
         ->Register(
             (unsigned int*)StaticClassInfo(), (unsigned int*)&PanCameraRightMessage::s_classInfo, (unsigned int)h);
+}
+
+// FUNCTION: 0x00766C10
+void GameModePartyPicker::ApplyPartyChanges()
+{
+    CCModule* module = g_clientExoApp->GetModule();
+    unsigned moduleId = module->CGameObject_data.Get();
+    CScriptEvent* events[4] = {};
+    StageEntryArray* stageEntries = &entries;
+    unsigned count = stageEntries->InlineSize();
+    unsigned i = 0;
+    if (count > 0) {
+        do {
+            StageEntry* entry = stageEntries->GetOrDefault(i);
+            CCParty* party = g_clientExoApp->GetParty();
+            if (EclipseGame::Get()) {
+                unsigned id = stageEntries->GetOrDefault(i)->creature;
+                CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+                unsigned int creatureId;
+                if (creature && creature->tagText.length() && party->IsInPartyPool(creature->CGameObject_data.Get())
+                    && ((creatureId = creature->CGameObject_data.Get()), creatureId != party->GetHero())) {
+                    ECBase::ECString text;
+                    int approval = party->ForScript_GetFollowerApproval(creature->CGameObject_data.Get());
+                    const wchar_t* name = creature->tagText.c_str();
+                    ECBase::ECString::Format(&text, L"%s/%d", name, approval);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'FRAT', &text, 0);
+                }
+            }
+
+            switch (entry->state) {
+            case 1: {
+                if (entry->slot >= 0 && entry->slot < 4) {
+                    CScriptEvent* event = new CScriptEvent;
+                    event->creator = moduleId;
+                    unsigned id = entry->creature;
+                    event->SetObject(0, id);
+                    event->type = 0x42;
+                    int slot = entry->slot;
+                    events[slot] = event;
+
+                    if (EclipseGame::Get()) {
+                        unsigned selectedId = (*stageEntries)[i].creature;
+                        CCCreature* creature = g_clientExoApp->GetCreatureById(selectedId);
+                        if (creature && creature->CGameObject_data.Get() != party->GetHero()) {
+                            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(
+                                'GAME', 'GFLW', &creature->tagText, 0);
+                        }
+                    }
+                }
+                break;
+            }
+            case 2: {
+                unsigned id = entry->creature;
+                CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+                CCParty* current = g_clientExoApp->GetParty();
+                if (current && !current->IsInCamp() && creature)
+                    creature->ReleasePortrait();
+                id = entry->creature;
+                current->SetFollowerState(id, 2);
+
+                CScriptEvent* event = new CScriptEvent;
+                event->creator = moduleId;
+                id = entry->creature;
+                event->SetObject(0, id);
+                event->type = 0x43;
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, reinterpret_cast<int>(event));
+                break;
+            }
+            }
+        } while (++i < count);
+    }
+
+    for (unsigned slot = 0; slot < 4; ++slot) {
+        if (events[slot])
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, reinterpret_cast<int>(events[slot]));
+    }
+
+    CScriptEvent* event = new CScriptEvent;
+    event->creator = moduleId;
+    event->type = 0x47;
+    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, reinterpret_cast<int>(event));
 }
 
 // FUNCTION: 0x00767060
@@ -410,6 +574,42 @@ Messages::ClassInfo* GameModePartyPicker::GetClassInfo()
     return StaticClassInfo();
 }
 
+// FUNCTION: 0x0076BAB0
+GameModePartyPicker::GameModePartyPicker(int a, void* b)
+    : GameMode(a, b),
+      entries(),
+      savedCameraPosX(0.0f),
+      savedCameraPosY(0.0f),
+      savedCameraPosZ(0.0f),
+      savedCameraOrientationX(0.0f),
+      savedCameraOrientationY(0.0f),
+      savedCameraOrientationZ(0.0f),
+      savedCameraOrientationW(1.0f),
+      lastSoundTime(0.0),
+      v0e4(),
+      v0f4(),
+      v104(),
+      v114(),
+      selectedPartyMember(ECBase::ECDynArray<unsigned int>(0)),
+      mouseOverName(ECBase::ECString()),
+      mouseOverDescription(ECBase::ECString()),
+      lockedPartyMembers(ECBase::ECDynArray<SmartData::Attribute<unsigned int> >(0))
+{
+    modeNumber = 12;
+    stageScene = 0;
+    SmartData::TokenManager::Get()->RegisterToken(L"PartyPicker", this);
+    selectedPartyMember.GetValueAddress()->Resize(4);
+    selectedPartyMember.NotifyObservers();
+    mouseOverName.GetValueAddress()->Assign(L"");
+    mouseOverName.NotifyObservers();
+    mouseOverDescription.GetValueAddress()->Assign(L"");
+    mouseOverDescription.NotifyObservers();
+    AddNamedMember(L"SelectedPartyMember", &selectedPartyMember);
+    AddNamedMember(L"MouseOverName", &mouseOverName);
+    AddNamedMember(L"MouseOverDescription", &mouseOverDescription);
+    AddNamedMember(L"LockedPartyMembers", &lockedPartyMembers);
+}
+
 // The input mode and sound category names are the caller's temporaries (no /GS buffer cookie, as the original):
 // inline helpers taking them by const reference.
 static __forceinline void DeactivatePartyPickerInputMode(int slotIndex, const ECBase::ECString& name)
@@ -433,8 +633,8 @@ void GameModePartyPicker::Leave(int arg)
     g_clientExoApp->guiSystem->CloseScene(0x22);
     unsigned int i = 0;
     while (i < entries.InlineSize()) {
-        entries[i].clone->ResetVisualState();
-        StageEntry* e = &entries[i];
+        GetStageEntry(entries, i).clone->ResetVisualState();
+        StageEntry* e = &GetStageEntry(entries, i);
         if (e->clone) {
             delete e->clone;
             e->clone = 0;
@@ -466,4 +666,78 @@ void GameModePartyPicker::Leave(int arg)
 SmartData::SmartObject* GameModePartyPicker::Clone()
 {
     return (SmartData::SmartObject*)(new GameModePartyPicker(*this));
+}
+
+// FUNCTION: 0x0076C720
+void GameModePartyPicker::Update(float dt)
+{
+    static const float s_idleSeconds = 2.0f;
+    GUI::GUIFadeToBlackLoading* fade = static_cast<GUI::GUIFadeToBlackLoading*>(
+        g_clientExoApp->guiSystem->Scene(0x22));
+    if (showing) {
+        phaseTimer += dt;
+        if (!fade || (fade->behaviourMask & 1) || fade->unkC0 || !(phaseTimer < s_idleSeconds)) {
+            CCModule* module = g_clientExoApp->GetModule();
+            unsigned id = module->CGameObject_data.Get();
+            CScriptEvent* event = new CScriptEvent;
+            event->creator = id;
+            event->type = 0x68;
+            g_clientExoApp->aiMaster->DeliverNow(id, id, 10, event);
+            BuildEntries();
+            SortAndPlaceEntries();
+            ReadEntryRows();
+            g_clientExoApp->GetModule()->overrideArea->ActivateSavingPrevious();
+            SetOpeningPoses();
+            SetStageCamera();
+            g_clientExoApp->guiSystem->ShowScene(0x1b);
+            g_clientExoApp->guiSystem->CloseScene(0x22);
+            UpdateCursorShape(dt);
+            showing = false;
+        }
+    } else if (leaving) {
+        phaseTimer += dt;
+        if (!fade || (fade->behaviourMask & 1) || fade->unkC0 || !(phaseTimer < s_idleSeconds)) {
+            g_clientExoApp->guiSystem->CloseScene(0x1b);
+            leaving = false;
+            finished = true;
+        }
+    } else {
+        StageEntry* entry = PickEntryUnderCursor();
+        if (entry != hoveredEntry) {
+            if (hoveredEntry) {
+                hoveredEntry->RefreshTint();
+                mouseOverName.GetValueAddress()->Assign(L"");
+                mouseOverName.NotifyObservers();
+                mouseOverDescription.GetValueAddress()->Assign(L"");
+                mouseOverDescription.NotifyObservers();
+            }
+            hoveredEntry = entry;
+            if (entry) {
+                RedrawMouseOverTint(entry);
+                StageEntry* hovered = hoveredEntry;
+                unsigned creatureId = hovered->creature;
+                CCCreature* creature = g_clientExoApp->GetCreatureById(creatureId);
+                if (creature) {
+                    *mouseOverName.GetValueAddress() =
+                        *static_cast<ECBase::ECString*>(creature->GetNameText());
+                    mouseOverName.NotifyObservers();
+                    ECBase::ECString label = *LocString(0x4f7b7U).GetText();
+                    CCCreatureStats* stats = creature->stats.Get();
+                    *mouseOverDescription.GetValueAddress() = label + L" "
+                        + ECBase::ECString(static_cast<long>(creature->GetLevel()), 0)
+                        + L" " + stats->GetStringAttr_0x7C();
+                    mouseOverDescription.NotifyObservers();
+                }
+            }
+        }
+        for (unsigned i = 0; i < entries.InlineSize(); ++i)
+            GetStageEntry(entries, i).Update(dt);
+        UpdateCamera(dt);
+        scratchWaypoint->SetPosition(&cameraRig->finalPosition, false);
+        g_lodManager.Update(dt);
+        VfxManager::Get()->Update(dt, false);
+        UpdateInputContext();
+        CCModule* module = g_clientExoApp->GetModule();
+        module->overrideArea->Update(dt);
+    }
 }

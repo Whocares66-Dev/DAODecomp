@@ -25,6 +25,24 @@ FxConstantLinkFn::~FxConstantLinkFn()
 {
 }
 
+// FUNCTION: 0x00A11460
+FxClass* FxConstantLinkFn::vf00()
+{
+    FxClass* type = DAT_00C4BD94;
+    if (!type)
+        DAT_00C4BD94 = type = CreateFxConstantLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11480
+void FxConstantLinkFn::vf04()
+{
+    FxClass* type = DAT_00C4BD94;
+    if (!type)
+        DAT_00C4BD94 = type = CreateFxConstantLinkFnClass();
+    type->GetCurrentVersion();
+}
+
 // FUNCTION: 0x00A120D0
 FxConstantLinkFn::FxConstantLinkFn()
     : description(" y = c ", -1)

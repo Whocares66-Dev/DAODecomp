@@ -151,13 +151,6 @@ bool saving=ar->unk4 == 4 || ar->unk4 == 2 || ar->unk4 == 3; if(saving) {
     return ar;
 }
 
-// From src/ThirdParty_FaceFX/0x00A0DC30_FUN_00A0DC30.cpp
-// FUNCTION: 0x00A0DC30
-bool GASObject::vfunction4(const void* p2)
-{
-    return this == p2;
-}
-
 // From src/ThirdParty_FaceFX/0x00A0DEA0_FUN_00A0DEA0.cpp
 // FUNCTION: 0x00A0DEA0
 FaceString* FaceString::FUN_00A0DEA0(const char* text) {

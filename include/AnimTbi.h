@@ -10,6 +10,15 @@
 
 class AnimTbi {
 public:
+    typedef std::map<std::pair<const wchar_t*, const wchar_t*>, void*> BlendMap;
+    struct BlendCurves {
+        BlendMap entries;
+        char padC[8];
+        void* defaultCurve;
+
+        __forceinline BlendCurves() : defaultCurve(0) {}
+        ~BlendCurves();  // 0x00A69420
+    };
     AnimTbi(const ECBase::ECString& n);  // 0x00A69460
     void* FindBlendCurve(void* fromClip, void* toClip);  // 0x00A69300
     static AnimTbi* Acquire(const ECBase::ECString& name);  // 0x00A69770
@@ -19,14 +28,12 @@ public:
 
     int refCount;  // +0x0 structs.csv
     ECBase::ECString name;  // +0x4 structs.csv
-    std::map<std::pair<wchar_t*,wchar_t*>,void*> blendCurves;  // +0x20 structs.csv
-    char pad_002C[0x8];  // +0x2C nothing proves a field here
-    void* defaultBlendCurve;  // +0x34 structs.csv
+    BlendCurves blendCurves;  // +0x20; default curve at +0x34
     Resources file;  // +0x38 structs.csv
 };
 typedef char AnimTbi_off_refCount[offsetof(AnimTbi, refCount) == 0x0 ? 1 : -1];
 typedef char AnimTbi_off_name[offsetof(AnimTbi, name) == 0x4 ? 1 : -1];
 typedef char AnimTbi_off_blendCurves[offsetof(AnimTbi, blendCurves) == 0x20 ? 1 : -1];
-typedef char AnimTbi_off_defaultBlendCurve[offsetof(AnimTbi, defaultBlendCurve) == 0x34 ? 1 : -1];
+typedef char AnimTbi_off_defaultBlendCurve[offsetof(AnimTbi, blendCurves) + offsetof(AnimTbi::BlendCurves, defaultCurve) == 0x34 ? 1 : -1];
 typedef char AnimTbi_off_file[offsetof(AnimTbi, file) == 0x38 ? 1 : -1];
 typedef char AnimTbi_size[sizeof(AnimTbi) == 0x3C ? 1 : -1];

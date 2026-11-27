@@ -151,26 +151,6 @@ void FxActorInstance::PlayAnimAt(const FxName& group, const FxName& animation, f
  unk20=-2147483648.0; unk28=-2147483648.0f; anim=0; unk30=0; unk2c=-2147483648.0f; unk31=0; unk34=2;
 }
 
-// From src/ThirdParty_FaceFX/0x00A0C900_FUN_00A0C900.cpp
-// FUNCTION: 0x00A0C900
-void FxArchive::FUN_00A0C900(void* buf, int count)
-{
-    if (active) {
-        bool writing = (mode == 4 || mode == 2 || mode == 3);
-        if (writing) {
-            if (swapMode == 1) {
-                FUN_00A0C790(buf, count);
-            }
-            stream->Write(buf, count * 4);
-        } else {
-            stream->Read(buf, count * 4);
-        }
-        if (swapMode == 1) {
-            FUN_00A0C790(buf, count);
-        }
-    }
-}
-
 // From src/ThirdParty_FaceFX/0x00A0CD40_FUN_00A0CD40.cpp
 // FUNCTION: 0x00A0CD40
 FaceFXRefArray::FaceFXRefArray(const FaceFXRefArray& other)

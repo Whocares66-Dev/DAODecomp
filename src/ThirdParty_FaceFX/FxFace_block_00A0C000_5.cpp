@@ -156,12 +156,6 @@ FxArchive& FUN_00A0E020(FxArchive& input, unsigned* value) {
  return *result;
 }
 
-// From src/ThirdParty_FaceFX/0x00A0E6C0_FUN_00A0E6C0.cpp
-// FUNCTION: 0x00A0E6C0
-void FUN_00A0E6C0_Construct(void* p) {
-    new (p) FUN_00A0E4D0;
-}
-
 // From src/ThirdParty_FaceFX/0x00A0E710_FUN_00A0E710.cpp
 // FUNCTION: 0x00A0E710
 UnknownPair::UnknownPair(const UnknownPair& source)

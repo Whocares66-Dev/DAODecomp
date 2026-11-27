@@ -185,24 +185,6 @@ int __stdcall FUN_00A19AC0(Stub* object)
     return -1;
 }
 
-// From src/ThirdParty_FaceFX/0x00A19B20_FUN_00A19B20.cpp
-// FUNCTION: 0x00A19B20
-int FaceFXRecordTable::CountNonZero() const
-{
-    int count = 0;
-    const int* p = (const int*)((const char*)this + 0x24);
-    int n = 0x200;
-    do {
-        if (p[-3] != 0) count++;
-        if (p[0] != 0) count++;
-        if (p[3] != 0) count++;
-        if (p[6] != 0) count++;
-        p += 0xc;
-        n--;
-    } while (n != 0);
-    return count;
-}
-
 // From src/ThirdParty_FaceFX/0x00A1A880_FUN_00A1A880.cpp
 // FUNCTION: 0x00A1A880
 FxTicker* FUN_00A1A880(FxTicker* self, FxData* data) {
@@ -220,26 +202,6 @@ FxTicker* FUN_00A1A880(FxTicker* self, FxData* data) {
         OC3Ent::Face::FxFree(oldData, cap * 4);
     }
     return self;
-}
-
-// From src/ThirdParty_FaceFX/0x00A1A9C0_FUN_00A1A9C0.cpp
-// FUNCTION: 0x00A1A9C0
-bool __fastcall FUN_00A1A9C0(FxTable* table, void*, const char* text)
-{
-    unsigned int hash = 0x1505;
-    unsigned int length = strlen(text);
-    for (unsigned int i = 0; i < length; ++i)
-        hash = hash * 33 + text[i];
-    FxBucket* bucket = &table->buckets[hash & 0x7ff];
-    FxEntry* entry = bucket->entries;
-    FxEntry* end = entry + bucket->count;
-    for (; entry != end; ++entry) {
-        if (FUN_00A08DE0(entry->value, text)) {
-            ++table->count;
-            return true;
-        }
-    }
-    return false;
 }
 
 // From src/ThirdParty_FaceFX/0x00A1B250_FUN_00A1B250.cpp
@@ -263,28 +225,3 @@ FxObject::FxObject(const FxObject& other)
       unk10(other.unk10), unk14(other.unk14), unk18(other.unk18), unk1C(other.unk1C),
       unk20(other.unk20), unk24(other.unk24), unk28(other.unk28), unk2C(other.unk2C),
       unk30(other.unk30), unk3C(other.unk3C) {}
-
-// From src/ThirdParty_FaceFX/0x00A1B900_FUN_00A1B900.cpp
-// FUNCTION: 0x00A1B900
-FxArrOwner::~FxArrOwner() {
-    FUN_00A1B690();
-}
-
-// From src/ThirdParty_FaceFX/0x00A1BA10_FUN_00A1BA10.cpp
-// FUNCTION: 0x00A1BA10
-void __fastcall FUN_00A1BA10(FxArray* self) {
-    FxItem* p = self->data;
-    FxItem* end = p + self->capacity;
-    while (p != end) {
-        if (p) FUN_00A1B4A0(p);
-        p = (FxItem*)((char*)p + 0x48);
-    }
-    OC3Ent::Face::Face::FxFree(self->data, self->count * 0x48);
-    self->data = 0;
-    self->capacity = 0;
-    self->count = 0;
-}
-
-// From src/ThirdParty_FaceFX/0x00A1BE10_FUN_00A1BE10.cpp
-// FUNCTION: 0x00A1BE10
-FUN_00A1BE10_Type::FUN_00A1BE10_Type() : d(0),e(0),f(0),g(0) {}

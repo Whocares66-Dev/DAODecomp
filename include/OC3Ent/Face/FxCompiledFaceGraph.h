@@ -93,6 +93,7 @@ struct FxCompiledFaceGraphHash {
     __forceinline FxCompiledFaceGraphHash() : unk0(0), unk4(0), unk8(0), unkC(0) {}
     ~FxCompiledFaceGraphHash();  // 0x00A1B900
 
+    FxArchive& Serialize(FxArchive& arc);  // 0x00A1AF90
     void FUN_00A1B690();                                           // 0x00A1B690
     bool FUN_00A16010(const char* key, const unsigned int& value); // 0x00A16010
     bool FUN_00A1A9C0(const char* text);  // 0x00A1A9C0

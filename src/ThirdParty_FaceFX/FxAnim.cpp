@@ -6,9 +6,32 @@
 namespace OC3Ent {
 namespace Face {
 
+extern const double DAT_00B57368;
+
 extern FxClass* DAT_00C4BD54;
 extern FxClass* DAT_00C4BDA4;
 FxClass* FUN_00A12DC0();
+
+// FUNCTION: 0x00A0C7E0
+void FxAnim::FUN_00A0C7E0()
+{
+    unk18 = 3.4028234663852886e+38f;
+    unk1C = 1.1754943508222875e-38f;
+    float low = 0.0f, high = 0.0f;
+    unsigned count = curves.count;
+
+    for (unsigned i = 0; i < count; ++i) {
+        curves.data[i].GetRange(&low, &high);
+        float a = low < unk18 ? low : unk18;
+        unk18 = a;
+        float b = high > unk1C ? high : unk1C;
+        unk1C = b;
+    }
+    if (unk18 == 3.4028234663852886e+38 && unk1C == DAT_00B57368) {
+        unk18 = 0.0f;
+        unk1C = 1.0f;
+    }
+}
 
 // FUNCTION: 0x00A0D0F0
 FxAnim::~FxAnim()

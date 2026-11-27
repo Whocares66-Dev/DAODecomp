@@ -1,3 +1,4 @@
+#include "ECResMan.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 #include "Graphics/ISceneInstance.h"
@@ -9,127 +10,42 @@
 #include "EclipseGame.h"
 #include "CClientOptions.h"
 
-namespace ECResMan {
-bool __cdecl IsValidResourceName(const ECBase::ECString& name, bool strictSingleDot);
-}
-
-
-namespace ECResMan {
-ECBase::ECString GetFileExtension(ECBase::ECString* path);
-}
-
-
 extern ECBase::ECString g_emptyString;
 
-namespace GraphicsStructures {
-class GraphicsStructuresManager
+#include "Eclipse/IGraphics.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+
+#include "AddInsManager.h"
+#include "OnlineFeatures.h"
+#include "OfferManager.h"
+#include "GdaStore.h"
+#include "CRules.h"
+#include "CSAreaList.h"
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "TexManager/TextureManager.h"
+#include "Stub.h"
+
+extern CRules* g_rules;
+
+extern Eclipse::IGraphics* g_graphics;
+
+static __forceinline void CopyOrientation(Quaternion& out, const Quaternion& orientation)
 {
-public:
-    static GraphicsStructuresManager* Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual Graphics::IBaseObject* vf08(
-        void* a, void* b, int c, int d, int e, const ECBase::ECString* f, const ECBase::ECString* g);
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24(Graphics::IBaseObject* o);
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual bool FillIds(void* resource, ECBase::ECDynArray<GraphicsStructures::Object*>* ids);
-};
+    out.x = orientation.x;
+    out.y = orientation.y;
+    out.z = orientation.z;
+    out.w = orientation.w;
 }
-
-
-namespace Graphics {
-class IGraphics
-{
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual ISceneInstance* GetScene();
-};
-}
-
-
-extern Graphics::IGraphics* g_graphics;
-
-namespace ECResMan {
-unsigned char __stdcall ReloadModelInstances(void* resource);
-}
-
-
-struct NameStorage {
-    __declspec(align(4)) char bytes[sizeof(ECBase::ECString)];
-    void FUN_004C0D90();
-    ECBase::ECString& FUN_004C2AB0(const ECBase::ECString&);
-    __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(bytes); }
-    __forceinline NameStorage() { FUN_004C0D90(); }
-    __forceinline ~NameStorage() { get().~ECString(); }
-};
-
-typedef Graphics::IBaseObject Model;
-
-class ModelMethods
-{
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual const ECBase::ECString& GetName();
-    virtual void vf0C();
-    virtual void SetPosition(Math::Vector4f*);
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual Math::Vector4f* GetPosition(Math::Vector4f*);
-    virtual Quaternion* GetOrientation(Quaternion*);
-};
 
 extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
 
 extern CClientOptions* g_ClientOptions;
 
-namespace ECResMan {
-bool __fastcall SetUpSources(EclipseGame* game);
-}
-
-
 static __forceinline void AddNamedSource(const ECBase::ECString& name, unsigned flag, int priority, void* skip, int p6)
 {
     ECResMan::Manager()->AddSource(const_cast<ECBase::ECString*>(&name), flag, (void*)priority, skip, 0, (void*)p6, 0);
 }
-
-namespace ECResMan {
-class Manager {
-public:
-    static ResMan* s_manager;
-};
-}
-
-
-ECResMan::ResMan* ECResMan::Manager::s_manager = 0;
 
 // FUNCTION: 0x0040DFF0
 bool __fastcall ECResMan::SetUpSources(EclipseGame* game)
@@ -186,12 +102,34 @@ bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString& name, bool st
 }
 
 // FUNCTION: 0x004C7990
-ECResMan::ResMan* __cdecl Manager()
+ECResMan::ResMan* ECResMan::Manager()
 {
-    if (ECResMan::Manager::s_manager == 0) {
-        ECResMan::Manager::s_manager = new ECResMan::ResMan();
+    static ResMan* s_manager;
+    if (s_manager == 0) {
+        s_manager = new ResMan();
     }
-    return ECResMan::Manager::s_manager;
+    return s_manager;
+}
+
+// FUNCTION: 0x004CC230
+void ECResMan::GpuRimName(ECBase::ECString* name)
+{
+    int start = name->find_last_of(L"\\:", ECBase::ECString::npos);
+    if (start >= 0) {
+        *name = name->CheckedSubstring(start + 1, ECBase::ECString::npos);
+    }
+    int dot = name->rfind(L'.');
+    if (dot >= 0) {
+        name->Insert(L".gpu", dot);
+        return;
+    }
+    name->Assign(L"");
+}
+
+// FUNCTION: 0x004CC2F0
+bool ECResMan::IsGpuRimName(const ECBase::ECString* name)
+{
+    return name->ToLowerAscii().Find(L".gpu.rim", 0) != -1;
 }
 
 // From src/Resources/0x004E6EE0_ECResMan_GetFileExtension.cpp
@@ -214,17 +152,15 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource)
         Quaternion orientation;
         ECBase::ECDynArray<GraphicsStructures::Object*> ids;
         void* key;
-        Math::Vector4f transform;
-        Quaternion color;
         __forceinline Locals(void* p)
             : ids((key = p, 0))
         {
         }
     } ctx(resource);
-    if (!GraphicsStructures::GraphicsStructuresManager::Get()->FillIds(resource, &ctx.ids)) {
+    if (!GraphicsStructures::GraphicsStructuresManager::Get()->FindObjectsByModelName(resource, &ctx.ids)) {
         return 0;
     }
-    Graphics::ISceneInstance* scene = g_graphics->GetScene();
+    Graphics::ISceneInstance* scene = g_graphics->GetCurrentScene();
     int count = ctx.ids.RawFirst() == 0 ? 0 : (ctx.ids.RawLast() - ctx.ids.RawFirst());
     Quaternion& col = ctx.orientation;
     col.x = 0.0f;
@@ -236,9 +172,9 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource)
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    NameStorage name;
+    ECBase::ECString name;
     for (int i = 0; i < count; ++i) {
-        Model* obj;
+        Graphics::IBaseObject* obj;
         GraphicsStructures::Object** entry;
         GraphicsStructures::Object** first = ctx.ids.RawFirst();
         unsigned size = first ? ctx.ids.RawLast() - first : 0;
@@ -246,28 +182,82 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource)
             entry = first + i;
         else
             entry = &ECBase::ECDynArray<GraphicsStructures::Object*>::s_default;
-        obj = reinterpret_cast<Model*>(*entry);
-        Math::Vector4f* r = reinterpret_cast<ModelMethods*>(obj)->GetPosition(&ctx.transform);
-        if (&pos != r) {
-            pos = *r;
-        }
-        Quaternion* c = reinterpret_cast<ModelMethods*>(obj)->GetOrientation(&ctx.color);
-        col.x = c->x;
-        col.y = c->y;
-        col.z = c->z;
-        col.w = c->w;
-        name.FUN_004C2AB0(reinterpret_cast<ModelMethods*>(obj)->GetName());
+        obj = reinterpret_cast<Graphics::IBaseObject*>(*entry);
+        pos = obj->GetPlace();
+        CopyOrientation(col, obj->GetOrientation());
+        name = *static_cast<const ECBase::ECString*>(obj->slot02());
         if (scene)
             scene->RemoveObject(obj, false);
-        GraphicsStructures::GraphicsStructuresManager::Get()->vf24(obj);
+        GraphicsStructures::GraphicsStructuresManager::Get()->UnregisterObject(obj);
         delete obj;
-        Model* n = GraphicsStructures::GraphicsStructuresManager::Get()->vf08(
-            ctx.key, &name.get(), -1, -1, 0, &g_emptyString, &g_emptyString);
+        Graphics::IBaseObject* n = static_cast<Graphics::IBaseObject*>(GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(
+            ctx.key, &name, -1, -1, 0, &g_emptyString, &g_emptyString));
         if (n) {
-            reinterpret_cast<ModelMethods*>(n)->SetPosition(&pos);
+            n->SetPlace(&pos);
             n->SetOrientation(&col);
             scene->AddObject(n, true);
         }
     }
     return 1;
+}
+
+// This call site passes the module in ECX. The shared implementation uses only the stack argument.
+typedef unsigned char (__thiscall *ReloadModelFn)(CCModule*, void*);
+
+// FUNCTION: 0x006031C0
+void __cdecl ECResMan::ReloadChangedResources(bool flag)
+{
+    ECBase::ECDynArray<ECBase::ECString> names(0);
+    names.push_back(L"PATCH:");
+    names.push_back(L"ADDINS:");
+    names.push_back(L"BUILD_ADDINS:");
+    reinterpret_cast<AddInsManager*>(EclipseGame::Get())->LoadAddInsXml(flag);
+    if (flag && EclipseGame::Get()) {
+        OnlineFeatures* online = EclipseGame::Get()->GetOnlineFeatures();
+        reinterpret_cast<Stub*>(online)->NoOp();
+    }
+    ECBase::ECDynArray<ECBase::ECString>* changed =
+        static_cast<ECBase::ECDynArray<ECBase::ECString>*>(Manager()->RescanDirectorySources(&names));
+    if (changed) {
+        bool reloadTextures = false;
+        ECBase::ECString name;
+        ECBase::ECString ext;
+        const unsigned int count = changed->InlineSize();
+        for (unsigned int i = 0; i < count; ++i) {
+            name = (*changed)[i];
+            unsigned int pos = name.find(L'.', 0);
+            if (pos != ECBase::ECString::npos) {
+                ext = name.CheckedSubstring(pos + 1, 3);
+                if (ext == L"msh" || ext == L"mmh" || ext == L"phy" || ext == "skl") {
+                    name = name.Left(pos);
+                    if (g_clientExoApp && g_clientExoApp->GetModule()) {
+                        ReloadModelFn reload = reinterpret_cast<ReloadModelFn>(&ECResMan::ReloadModelInstances);
+                        reload(g_clientExoApp->GetModule(), &name);
+                    }
+                } else if (ext == L"dds" || ext == L"xds" || ext == L"tga") {
+                    reloadTextures = true;
+                } else {
+                    (void)(ext == L"gda");
+                }
+            }
+        }
+        delete changed;
+        if (reloadTextures == true) {
+            TexManager::TextureManager* tm = TexManager::TextureManager::Get();
+            tm->ReloadTextures(false);
+        }
+        if (g_rules) {
+            g_rules->gdaStore->LoadEnvironmentTables();
+            g_rules->gdaStore->Load();
+        }
+        if (EclipseGame::Get() && EclipseGame::Get()->GetOnlineFeatures()->offerMgr) {
+            EclipseGame::Get()->GetOnlineFeatures()->offerMgr->ReloadOffers();
+        }
+        if (g_clientExoApp && g_clientExoApp->GetModule()) {
+            if (CSAreaList* area = g_clientExoApp->GetModule()->areaList) {
+                area->CollectPRCScripts();
+                area->RunPRCScripts();
+            }
+        }
+    }
 }

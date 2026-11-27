@@ -1,3 +1,6 @@
+#include "OC3Ent/Face/FxArray.h"
+#include "OC3Ent/Face/FxFaceGraphNodeLink.h"
+#include "OC3Ent/Face/FxBone.h"
 #include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxActor.h"
@@ -10,6 +13,17 @@ bool FUN_00A08D30(OC3Ent::Face::FxString& lhs, OC3Ent::Face::FxString& rhs);
 
 namespace OC3Ent {
 namespace Face {
+
+template<> __forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve)
+{
+    if (reserve == 0)
+        data = 0;
+    else
+        data = static_cast<FxAnim::NamedValue*>(FxAlloc(reserve * sizeof(*data)));
+    capacity = reserve;
+    count = 0;
+}
+
 
 void FUN_00A1AB10(FxArchive::ClassVersion* first, FxArchive::ClassVersion* end);
 
@@ -123,7 +137,7 @@ void FxArray<FxAnim::NamedValue>::Clear()
 
 // FUNCTION: 0x00A0D010
 template<>
-FxArray<FxAnim::NamedValue>::~FxArray()
+inline FxArray<FxAnim::NamedValue>::~FxArray()
 {
     Clear();
 }
@@ -216,6 +230,130 @@ template<>
 FxArray<FxArchive::NameEntry>::~FxArray()
 {
     Clear();
+}
+
+// FUNCTION: 0x00A10880
+void CopyConstructNamedValue(FxAnim::NamedValue* destination, const FxAnim::NamedValue& source)
+{
+    new (destination) FxAnim::NamedValue(source);
+}
+
+// FUNCTION: 0x00A108E0
+template<> void FxArray<FxAnim::NamedValue>::Reserve(unsigned n) {
+    if (n > capacity) {
+        FxArray temp(n);
+        while (temp.count < count) {
+            const FxAnim::NamedValue* source = data + temp.count;
+            FxAnim::NamedValue* destination = temp.data + temp.count;
+            new (destination) FxAnim::NamedValue(*source);
+            ++temp.count;
+        }
+        FxSwap(data, temp.data);
+        FxSwap(capacity, temp.capacity);
+        FxSwap(count, temp.count);
+    }
+}
+
+// FUNCTION: 0x00A109D0
+template<> void FxArray<FxAnim::NamedValue>::PushBack(const FxAnim::NamedValue& value) {
+    if (count >= capacity) {
+        unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
+        FxArray temp(newCapacity);
+        while (temp.count < count) {
+            const FxAnim::NamedValue* source = data + temp.count;
+            FxAnim::NamedValue* destination = temp.data + temp.count;
+            new (destination) FxAnim::NamedValue(*source);
+            ++temp.count;
+        }
+        CopyConstructNamedValue(temp.data + temp.count, value);
+        ++temp.count;
+        FxSwap(data, temp.data);
+        FxSwap(capacity, temp.capacity);
+        FxSwap(count, temp.count);
+    } else {
+        CopyConstructNamedValue(data + count, value);
+        ++count;
+    }
+}
+
+// FUNCTION: 0x00A133A0
+void FUN_00A133A0(OC3Ent::Face::FxString* first, OC3Ent::Face::FxString* last) {
+    for (; first != last; first++) {
+        if (first != 0) {
+            first->~FxString();
+        }
+    }
+}
+
+// FUNCTION: 0x00A14C00
+template<>
+FxArray<FxBone>::~FxArray()
+{
+    FxBone* end = data + count;
+    for (FxBone* bone = data; bone != end; ++bone)
+        if (bone)
+            bone->~FxBone();
+    FxFree(data, capacity * sizeof(FxBone));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+// FUNCTION: 0x00A14F20
+template<>
+FxArray<FxBone>& FxArray<FxBone>::operator=(const FxArray& other)
+{
+    FxArray temporary(other);
+    FxSwap(data, temporary.data);
+    FxSwap(capacity, temporary.capacity);
+    FxSwap(count, temporary.count);
+    return *this;
+}
+
+// FUNCTION: 0x00A156C0
+template<>
+FxArray<unsigned int>::FxArray(const FxArray& source)
+{
+    unsigned int length = source.count;
+    unsigned int* storage;
+    if (length == 0)
+        storage = 0;
+    else
+        storage = static_cast<unsigned int*>(FxAlloc(length * sizeof(unsigned int)));
+    data = storage;
+    capacity = length;
+    count = 0;
+    while (count < source.count) {
+        unsigned int* destination = data + count;
+        if (destination)
+            *destination = source.data[count];
+        ++count;
+    }
+}
+
+// FUNCTION: 0x00A1AB10
+void FUN_00A1AB10(FxArchive::ClassVersion* first, FxArchive::ClassVersion* end)
+{
+    for (; first != end; ++first)
+        if (first)
+            first->~ClassVersion();
+}
+
+// FUNCTION: 0x00A1BA10
+template<>
+FxArray<FxCompiledFaceGraphNode>::~FxArray()
+{
+    FxCompiledFaceGraphNode* node = data;
+    FxCompiledFaceGraphNode* end = node + count;
+    while (node != end) {
+        if (node)
+            node->~FxCompiledFaceGraphNode();
+        ++node;
+    }
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
 }

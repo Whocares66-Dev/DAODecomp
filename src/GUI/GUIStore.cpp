@@ -276,6 +276,20 @@ void GUI::GUIStore::RegisterMessageHandlers()
     self->RegisterHandler_SetBackpackSortMessage();
 }
 
+// The inherited return type is int. The registration path ends in RegisterMessageHandlers.
+#pragma warning(push)
+#pragma warning(disable: 4715 4716)
+// FUNCTION: 0x0072A070
+int GUI::GUIStore::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+            SmartData::SmartObject::RegisterClass();
+        GUIStore::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
+
 // FUNCTION: 0x0072A250
 SmartData::SmartObject* GUI::GUIStore::Clone()
 {

@@ -13,7 +13,9 @@ public:
     FxNamedObject(const FxNamedObject& other);  // 0x00A12BC0
     FxNamedObject& operator=(const FxNamedObject& other);  // 0x00A12CF0
     FxNamedObject(const FxName& name);  // 0x00A12C30
-    virtual ~FxNamedObject();  // 0x00A12E50
+    virtual FxClass* vf00();  // 0x00A12E70
+    virtual void vf04();  // 0x00A12E90
+    virtual ~FxNamedObject();  // body 0x00A12C90, deleting 0x00A12E50
     virtual void Serialize(FxArchive& arc);  // 0x00A12D20
     void SetName(const FxName& name);  // 0x00A12D10 (add ecx, 4; jmp FxName::operator= 0x00A099C0)
 

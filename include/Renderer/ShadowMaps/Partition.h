@@ -16,6 +16,8 @@ namespace Umbra { class Camera; }
 namespace Renderer {
 class FBRenderTargetResource;
 class FrameBufferFilter;
+class FrameBufferStage;
+class FBIAssignFloat32;
 class ICameraInternal;
 
 namespace ShadowMaps {
@@ -62,11 +64,13 @@ public:
     Math::Vector4f sliceCenter;             // +0x690
     FBRenderTargetResource* shadowTarget;   // +0x6A0
     FrameBufferFilter* clearFilter;          // +0x6A4
-    void* blurStage;                        // +0x6A8
+    FrameBufferStage* blurStage;                        // +0x6A8
     float depthReachFactor;                 // +0x6AC
     float depthReach;                       // +0x6B0
     ECBase::ECDynArray<unsigned int> invisibleCasters;  // +0x6B4 (ECDynArray<unsigned int>(unsigned) 0x0040D610)
-    char pad6C4[12];                        // +0x6C4
+    FBIAssignFloat32* horizontalBlurWidth;  // +0x6C4 (Update and CreateBlurFilters)
+    FBIAssignFloat32* verticalBlurWidth;    // +0x6C8
+    char pad6CC[4];                         // +0x6CC
 };
 typedef char Renderer_ShadowMaps_Partition_size[sizeof(Partition) == 0x6D0 ? 1 : -1];
 }

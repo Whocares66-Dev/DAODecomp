@@ -24,6 +24,13 @@ FxObject* FUN_00A13C70();
 extern FxClass* DAT_00C4BDAC;
 FxClass* CreateFxFaceGraphNodeUserPropertyClass();
 
+// FUNCTION: 0x00A132F0
+void FxFaceGraphNodeUserProperty::FUN_00A132F0(unsigned int value)
+{
+    if (unk8 == 0)
+        unkC = value;
+}
+
 // FUNCTION: 0x00A13940
 template<>
 void FxArray<FxString>::Clear()
@@ -77,6 +84,15 @@ FxClass* CreateFxFaceGraphNodeUserPropertyClass()
     return new FxClass("FxFaceGraphNodeUserProperty", 0,
         DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = CreateFxNamedObjectClass()),
         sizeof(FxFaceGraphNodeUserProperty), FUN_00A13C70);
+}
+
+// FUNCTION: 0x00A13D70
+FxClass* FxFaceGraphNodeUserProperty::vf00()
+{
+    FxClass* type = DAT_00C4BDAC;
+    if (!type)
+        DAT_00C4BDAC = type = CreateFxFaceGraphNodeUserPropertyClass();
+    return type;
 }
 
 // FUNCTION: 0x00A13D90

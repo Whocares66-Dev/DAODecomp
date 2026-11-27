@@ -22,6 +22,9 @@ void Yield();
 extern unsigned int g_streamingThreadId;
 
 template<> std::pair<std::list<ECResMan::ResourceSource*>::iterator, bool>::pair();
+typedef Map<unsigned int, void*>::Tree MakerMap;
+typedef std::_Tree<std::_Tmap_traits<unsigned int, void*, MakerMap::key_compare, MakerMap::allocator_type, false> > MakerTree;
+template<> MakerTree::_Nodeptr MakerTree::_Buynode();
 
 // From src/Resources/0x004C5390_ECResMan_ResMan_Lock.cpp
 // FUNCTION: 0x004C5390
@@ -366,6 +369,13 @@ typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C5BF0(const K& key)
 template<> ECResMan::RimEntry& stdext::hash_map<ECBase::ECString, ECResMan::RimEntry>::operator[](const ECBase::ECString&);
 
 // From src/Resources/0x004C7A10_ECResMan_ResMan_ReleaseSourceRef.cpp
+// FUNCTION: 0x004C7880
+ECResMan::ResMan::ResMan()
+    : field0(0), sourceList(0), typeMap(0), lockMutex(true, 0), makerMap(), rimMap(RimEntry()),
+      rimMutex(true, 0), sourcesOut(0), mutex(true, 0), dynArray(0)
+{
+}
+
 // FUNCTION: 0x004C7A10
 bool ECResMan::ResMan::ReleaseSourceRef(ResourceSource* source) {
     bool result = false;

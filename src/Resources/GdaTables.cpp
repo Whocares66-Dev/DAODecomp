@@ -11,6 +11,9 @@ extern CRules* g_rules;
 extern unsigned char g_animNamesLoaded;
 extern const wchar_t DAT_00adee0c[];
 
+typedef stdext::hash_map<unsigned int, ECBase::ECString> AnimNameMap;
+template<> AnimNameMap::iterator AnimNameMap::lower_bound(const unsigned int&);
+
 namespace GdaTables {
 extern IdMap<ECBase::ECString> s_animNameById;
 extern StringMap<unsigned int, ECBase::ECString> s_animIdByName;
@@ -161,6 +164,25 @@ bool __cdecl GdaTables::ComputeSyncPlacement(
             &(Quaternion::FromYawPitchRoll((float)(180.0 - values.angleAttack), 0.0f, 0.0f)), (Vector3*)partnerOrient);
     }
     return ok;
+}
+
+static __forceinline int HasAnimNameKey(unsigned int key)
+{
+    AnimNameMap& names = GdaTables::s_animNameById.map;
+    if (!names.empty()) {
+        AnimNameMap::iterator end = names.end();
+        AnimNameMap::iterator found = names.lower_bound(key);
+        if (found != end) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x005CAAF0
+unsigned char GdaTables::HasAnimName(int animId)
+{
+    return static_cast<unsigned char>(HasAnimNameKey(animId));
 }
 
 // FUNCTION: 0x005CB4F0

@@ -154,6 +154,19 @@ bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
     return v != 0;
 }
 
+// From src/Conversation/0x007EED30_Conversation_BeginOnce.cpp
+// FUNCTION: 0x007EED30
+bool Conversation::BeginOnce()
+{
+    bool result = true;
+    if (!dialogueModeEntered && g_clientExoApp->player) {
+        dialogueModeEntered = result;
+        GameModeDialog* mode = static_cast<GameModeDialog*>(g_clientExoApp->gameModeController->modes[4]);
+        result = mode->BeginConversation();
+    }
+    return result;
+}
+
 // From src/Conversation/0x007EED70_Conversation_LeaveDialogueMode.cpp
 // FUNCTION: 0x007EED70
 bool Conversation::LeaveDialogueMode(bool endConversation)

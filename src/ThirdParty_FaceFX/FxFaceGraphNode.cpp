@@ -7,6 +7,18 @@ namespace Stub { OC3Ent::Face::FxObject* ReturnZero(); }
 namespace OC3Ent {
 namespace Face {
 
+
+template<> __forceinline FxArray<FxFaceGraphNodeLink>::FxArray(unsigned int reserve)
+{
+    if (reserve == 0)
+        data = 0;
+    else
+        data = static_cast<FxFaceGraphNodeLink*>(FxAlloc(reserve * sizeof(*data)));
+    capacity = reserve;
+    count = 0;
+}
+
+
 template<> void FxArray<FxFaceGraphNodeLink>::Clear();
 template<> void FxArray<FxFaceGraphNodeUserProperty>::Clear();
 
@@ -136,18 +148,45 @@ void FxArray<FxFaceGraphNodeUserProperty>::Clear()
     capacity = 0;
 }
 
+// FUNCTION: 0x00A14140
+template<> void FxArray<FxFaceGraphNodeLink>::PushBack(const FxFaceGraphNodeLink& value) {
+    if (count >= capacity) {
+        unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
+        FxArray temp(newCapacity);
+        while (temp.count < count) {
+            const FxFaceGraphNodeLink* src = data + temp.count;
+            FxFaceGraphNodeLink* dest = temp.data + temp.count;
+            new (dest) FxFaceGraphNodeLink(*src);
+            ++temp.count;
+        }
+        CopyGraphNodeLink(temp.data + temp.count, value);
+        ++temp.count;
+        FxSwap(data, temp.data);
+        FxSwap(capacity, temp.capacity);
+        FxSwap(count, temp.count);
+    } else {
+        CopyGraphNodeLink(data + count, value);
+        ++count;
+    }
+}
+
 // FUNCTION: 0x00A14660
 template<>
-FxArray<FxFaceGraphNodeLink>::~FxArray()
+inline FxArray<FxFaceGraphNodeLink>::~FxArray()
 {
     Clear();
 }
 
 // FUNCTION: 0x00A14670
 template<>
-FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
+inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
 {
     Clear();
+}
+
+// FUNCTION: 0x00A14680
+FxFaceGraphNode::~FxFaceGraphNode()
+{
 }
 
 // FUNCTION: 0x00A14710
@@ -157,6 +196,15 @@ FxClass* FxFaceGraphNode::vf00()
     if (!type)
         DAT_00C4BDB0 = type = CreateFxFaceGraphNodeClass();
     return type;
+}
+
+// FUNCTION: 0x00A14730
+void FxFaceGraphNode::vf04()
+{
+    FxClass* type = DAT_00C4BDB0;
+    if (!type)
+        DAT_00C4BDB0 = type = CreateFxFaceGraphNodeClass();
+    type->GetCurrentVersion();
 }
 
 // FUNCTION: 0x00A14750

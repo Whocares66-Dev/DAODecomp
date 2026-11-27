@@ -66,6 +66,12 @@ FxClass* FUN_00A0DBC0(const FxName& name)
     return 0;
 }
 
+// FUNCTION: 0x00A0DC30
+bool FxClass::IsSameType(const FxClass* other) const
+{
+    return this == other;
+}
+
 // FUNCTION: 0x00A0DC40
 FxClass::FxClass(const char* className, unsigned short classVersion, FxClass* parent,
                  unsigned int objectSize, FxObject* (*construct)())

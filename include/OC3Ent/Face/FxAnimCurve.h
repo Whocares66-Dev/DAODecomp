@@ -14,10 +14,14 @@ namespace OC3Ent {
 namespace Face {
 class FxAnimCurve : public FxNamedObject, public FxDataContainer {
 public:
+    void GetRange(float* minimum, float* maximum);  // 0x00A16BF0
+
     struct Key {
         float time, value, inSlope, outSlope;
         unsigned int unk10;
 
+        Key(float time, float value, float inSlope, float outSlope);  // 0x00A1C590
+        Key(const Key& other);  // 0x00A1C5C0
         ~Key();  // 0x005BDCF0
         Key& operator=(const Key& key);  // 0x00A1C5F0
     };

@@ -1,4 +1,7 @@
 #include "Renderer/GDynamicVertexStream.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "Renderer/VertexStreamList.h"
 
 #include <string.h>
 
@@ -7,6 +10,11 @@
 #include "Graphics.h"
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
+
+template<> ECBase::ECDynArray<Renderer::VertexStreamEntry>::ECDynArray(unsigned int);
+template<> void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
+template<> void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
+template<> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray() {}
 
 extern bool DAT_00C4BDE4;
 
@@ -418,4 +426,109 @@ void Renderer::GDynamicVertexStream::DrawBitmaps(void* bitmapDescs, int start, i
             }
         } while (i < count);
     }
+}
+
+// FUNCTION: 0x00A270E0
+bool Renderer::GDynamicVertexStream::Initialize()
+{
+    unk78 = 0xc0000;
+    unk7C = 0x30000;
+    Graphics::GraphicsDriver* driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+
+    unk24 = driver->CreateVertexStream(0, unk78, 3, 1, 0, 0);
+    unk28 = driver->CreateIndexStream(0, unk7C, 3, 0);
+    ECBase::ECDynArray<VertexStreamEntry> streams(0);
+    streams.resize(1);
+    streams.GetOrDefault(0)->unk8 = 0;
+    streams.GetOrDefault(0)->offset = 0;
+    streams.GetOrDefault(0)->stream = unk24;
+
+    GraphicsStructures::VertexElement elems[4];
+
+    elems[0].unk4 = 0;
+    elems[0].stream = 0;
+    elems[0].unk8 = 6;
+    elems[0].usage = 0;
+    elems[0].usageIndex = 0;
+    elems[1].stream = -1;
+    streams.GetOrDefault(0)->stride = 4;
+    unk58[0] = 4;
+    ECBase::ECDynArray<VertexStreamEntry> empty(0);
+    unk68[0] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    unk34[0] = driver->CreateIndexedBatch(unk28, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    unk44[0] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
+    unk54 = driver->CreateBatchWithPrimitive(&streams, 1, 4, 0, 0, reinterpret_cast<int>(elems), 1);
+
+    elems[0].unk4 = 0;
+    elems[0].stream = 0;
+    elems[0].unk8 = 1;
+    elems[0].usage = 0;
+    elems[0].usageIndex = 0;
+    elems[1].unk4 = 8;
+    elems[1].stream = 0;
+    elems[1].unk8 = 1;
+    elems[1].usage = 5;
+    elems[1].usageIndex = 0;
+    elems[2].unk4 = 16;
+    elems[2].stream = 0;
+    elems[2].unk8 = 8;
+    elems[2].usage = 10;
+    elems[2].usageIndex = 0;
+    elems[3].stream = -1;
+    streams.GetOrDefault(0)->stride = 20;
+    unk58[1] = 20;
+    unk44[1] = driver->CreateBatchWithPrimitive(&streams, 1, 0, 0, 0, reinterpret_cast<int>(elems), 1);
+    unk68[1] = 0;
+    unk34[1] = 0;
+
+    elems[0].unk4 = 0;
+    elems[0].stream = 0;
+    elems[0].unk8 = 6;
+    elems[0].usage = 0;
+    elems[0].usageIndex = 0;
+    elems[1].unk4 = 4;
+    elems[1].stream = 0;
+    elems[1].unk8 = 8;
+    elems[1].usage = 10;
+    elems[1].usageIndex = 0;
+    elems[2].stream = -1;
+    streams.GetOrDefault(0)->stride = 8;
+    unk58[2] = 8;
+    unk68[2] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    unk34[2] = driver->CreateIndexedBatch(unk28, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    unk44[2] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
+
+    elems[0].unk4 = 0;
+    elems[0].stream = 0;
+    elems[0].unk8 = 6;
+    elems[0].usage = 0;
+    elems[0].usageIndex = 0;
+    elems[1].unk4 = 4;
+    elems[1].stream = 0;
+    elems[1].unk8 = 8;
+    elems[1].usage = 10;
+    elems[1].usageIndex = 0;
+    elems[2].unk4 = 8;
+    elems[2].stream = 0;
+    elems[2].unk8 = 8;
+    elems[2].usage = 5;
+    elems[2].usageIndex = 0;
+    elems[3].stream = -1;
+    streams.GetOrDefault(0)->stride = 12;
+    unk58[3] = 12;
+    unk68[3] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    unk34[3] = driver->CreateIndexedBatch(unk28, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    unk44[3] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
+
+    unk80 = 0;
+    unk84 = 0;
+    unk88 = 0;
+    unk89 = 0;
+    unk8C = 0;
+    unk90 = 0;
+    unk94 = 0;
+    unkAC = 0;
+    unkB0 = 0;
+
+    return true;
 }

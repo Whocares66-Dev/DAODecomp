@@ -106,68 +106,6 @@ struct FxDeltaNode : FxFaceGraphNode {
     bool vfunction7(int value);
 };
 
-// From src/ThirdParty_FaceFX/0x00A14680_FUN_00A14680.cpp
-// FUNCTION: 0x00A14680
-OC3Ent::Face::FxFaceGraphNode::~FxFaceGraphNode() {}
-
-// From src/ThirdParty_FaceFX/0x00A14BB0_FUN_00A14BB0.cpp
-// FUNCTION: 0x00A14BB0
-void FUN_00A14BB0(OC3Ent::Face::FxBone* param_1)
-{
-    new (param_1) OC3Ent::Face::FxBone();
-}
-
-// From src/ThirdParty_FaceFX/0x00A14FC0_FUN_00A14FC0.cpp
-// FUNCTION: 0x00A14FC0
-OC3Ent::Face::FxBonePoseNode* OC3Ent::Face::FxBonePoseNode::vfunction3(unsigned char flags)
-{
-    this->~FxBonePoseNode();
-    if ((flags & 1) != 0)
-        OC3Ent::Face::FxFree(this, 0x50);
-    return this;
-}
-
-// From src/ThirdParty_FaceFX/0x00A150F0_FUN_00A150F0.cpp
-// FUNCTION: 0x00A150F0
-OC3Ent::Face::FxClass* fun_00A150F0() {
- return new OC3Ent::Face::FxClass("FxBonePoseNode", 0, (int)(DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = FUN_00A13DB0())), 0x50, FUN_00A15080);
-}
-
-// From src/ThirdParty_FaceFX/0x00A156C0_FUN_00A156C0.cpp
-// FUNCTION: 0x00A156C0
-void* FxArray::FUN_00A156C0(Src* src) {
- unsigned n = src->count;
- unsigned int* p;
- if (n == 0) p = 0; else p = (unsigned int*)OC3Ent::Face::FxAlloc(n * 4);
- data = p; count = n; index = 0;
- while (index < src->count) {
-  unsigned int* dest = data + index;
-  if (dest != 0) *dest = src->data[index];
-  index++;
- }
- return this;
-}
-
-// From src/ThirdParty_FaceFX/0x00A15730_FUN_00A15730.cpp
-// FUNCTION: 0x00A15730
-void __fastcall FUN_00A15730(int* self) {
-    OC3Ent::Face::FxFree((void*)self[1], self[2] * 4);
-    self[1] = 0;
-    self[3] = 0;
-    self[2] = 0;
-}
-
-// From src/ThirdParty_FaceFX/0x00A15EE0_FUN_00A15EE0.cpp
-// FUNCTION: 0x00A15EE0
-void __fastcall FUN_00A15EE0(int* p)
-{
-    FUN_00A15960((void*)p[0], (char*)p[0] + p[2] * 16);
-    OC3Ent::Face::FxFree((void*)p[0], (unsigned)(p[1] << 4));
-    p[0] = 0;
-    p[2] = 0;
-    p[1] = 0;
-}
-
 // From src/ThirdParty_FaceFX/0x00A16010_FUN_00A16010.cpp
 // FUNCTION: 0x00A16010
 bool FaceHash::FUN_00A16010(const char* text, unsigned* value) {
@@ -189,30 +127,4 @@ bool FaceHash::FUN_00A16010(const char* text, unsigned* value) {
     if (FUN_00A08DE0((unsigned*)&p->text, text)) { ++duplicates; return 0; }
     ++p;
     }
-}
-
-// From src/ThirdParty_FaceFX/0x00A17800_FUN_00A17800.cpp
-// FUNCTION: 0x00A17800
-OC3Ent::Face::FxPhonemeMap* OC3Ent::Face::FxPhonemeMap::vfunction3(unsigned char flags)
-{
-    this->~FxPhonemeMap();
-    if ((flags & 1) != 0)
-        OC3Ent::Face::FxFree(this, 0x1c);
-    return this;
-}
-
-// From src/ThirdParty_FaceFX/0x00A17B60_FUN_00A17B60.cpp
-// FUNCTION: 0x00A17B60
-bool FxDeltaNode::vfunction7(int param_1) {
-    if (unk24 == 0) {
-        FxFaceGraphNode::vfunction7(param_1);
-        FxRange* r = entry->range;
-        if (r != 0) {
-            float d = r->hi - r->lo;
-            FUN_00A13E50(d);
-            FUN_00A13E40(-d);
-        }
-        return true;
-    }
-    return false;
 }

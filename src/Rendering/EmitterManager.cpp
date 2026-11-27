@@ -1,4 +1,8 @@
 #include "Multithreading/TaskGroup.h"
+#include "GraphicsStructures/EmitterUpdateTask.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "Core/Vector.h"
 #include "Renderer/EmitterManager.h"
 #include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
@@ -62,6 +66,34 @@ Renderer::EmitterManager::EmitterManager(void* owner)
     : Graphics::ISceneSubManager(2, owner), contacts(0), splatEmitters(0)
 {
     lockSplatBuffers = true;
+}
+
+// FUNCTION: 0x0046DE10
+void Renderer::EmitterManager::AddObject(void* object)
+{
+    GraphicsStructures::Object* owner = object ? static_cast<GraphicsStructures::Object*>(static_cast<Graphics::IBaseObject*>(object)) : 0;
+    for (GraphicsStructures::ObjectNodeEmitter** it = owner->emitters.Begin();
+         it != owner->emitters.End(); ++it) {
+        (*it)->manager = this;
+        if ((*it)->emitterBlueprint->splat.unk00)
+            splatEmitters.push_back(*it);
+        Multithreading::Task* task = (*it)->updateTask;
+        taskGroup.tasks.push_back(task);
+    }
+}
+
+// FUNCTION: 0x0046DF50
+void Renderer::EmitterManager::RemoveObject(void* object)
+{
+    GraphicsStructures::Object* owner = object ? static_cast<GraphicsStructures::Object*>(static_cast<Graphics::IBaseObject*>(object)) : 0;
+    for (GraphicsStructures::ObjectNodeEmitter** it = owner->emitters.Begin();
+         it != owner->emitters.End(); ++it) {
+        (*it)->manager = 0;
+        if ((*it)->emitterBlueprint->splat.unk00)
+            reinterpret_cast<Core::Vector*>(&splatEmitters)->VectorRemoveValueUnordered(*it);
+        Multithreading::Task* task = (*it)->updateTask;
+        reinterpret_cast<Core::Vector*>(&taskGroup.tasks)->VectorRemoveValueUnordered(task);
+    }
 }
 
 // FUNCTION: 0x0046E040

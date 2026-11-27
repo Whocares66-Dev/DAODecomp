@@ -6,8 +6,13 @@
 #include <math.h>
 #include <string.h>
 
+bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text);
+
 namespace OC3Ent {
 namespace Face {
+
+
+extern void (*DAT_00C1C080)(FxCompiledFaceGraph*);
 
 bool FUN_00A08DE0(FxString& key, const char* text);
 
@@ -106,6 +111,16 @@ static __forceinline float smoothHermite(float from, float to, float t) {
     float u = t <= 1.0f ? t : 1.0f;
     t = u >= z ? u : z;
     return ((from * 2.0 - to * 2.0) * t + (to * 3.0 - from * 3.0)) * t * t + from;
+}
+
+// FUNCTION: 0x00A19B20
+unsigned int FxCompiledFaceGraphHash::CountNonEmpty() const
+{
+    unsigned int used = 0;
+    for (unsigned int i = 0; i < 2048; ++i)
+        if (buckets[i].count)
+            ++used;
+    return used;
 }
 
 // FUNCTION: 0x00A19B60
@@ -243,6 +258,25 @@ bool FxCompiledFaceGraphHash::FUN_00A1A920(const char* text, unsigned int& out)
     return false;
 }
 
+// FUNCTION: 0x00A1A9C0
+bool FxCompiledFaceGraphHash::FUN_00A1A9C0(const char* text)
+{
+    unsigned int hash = 0x1505;
+    unsigned int length = strlen(text);
+    for (unsigned int i = 0; i < length; ++i)
+        hash = hash * 33 + text[i];
+    FxCompiledHashBucket* bucket = &buckets[hash & 0x7ff];
+    FxCompiledHashEntry* entry = bucket->data;
+    FxCompiledHashEntry* end = entry + bucket->count;
+    for (; entry != end; ++entry) {
+        if (FUN_00A08DE0(entry->key, text)) {
+            ++unkC;
+            return true;
+        }
+    }
+    return false;
+}
+
 // FUNCTION: 0x00A1B690
 void FxCompiledFaceGraphHash::FUN_00A1B690()
 {
@@ -270,6 +304,26 @@ void FxCompiledFaceGraphHash::FUN_00A1B690()
     unk4 = 0;
     unk8 = 0;
     unkC = 0;
+}
+
+// FUNCTION: 0x00A1B900
+FxCompiledFaceGraphHash::~FxCompiledFaceGraphHash()
+{
+    FUN_00A1B690();
+}
+
+// FUNCTION: 0x00A1BE10
+FxCompiledFaceGraph::FxCompiledFaceGraph()
+{
+}
+
+// FUNCTION: 0x00A1C2E0
+FxArchive& operator<<(FxArchive& arc, FxCompiledFaceGraph& graph)
+{
+    arc.FUN_00A0F520("FxCompiledFaceGraph", 1, 0);
+    FxArchive& result = graph.nodes.Serialize(arc);
+    graph.hash.Serialize(result);
+    return arc;
 }
 
 }

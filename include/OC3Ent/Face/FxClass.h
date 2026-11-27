@@ -20,6 +20,7 @@ public:
             FxObject* (*constructObject)());  // 0x00A0DC40
     unsigned short GetCurrentVersion() const;  // 0x00A0DB80
     FxObject* FUN_00A0DB90() const;  // 0x00A0DB90
+    bool IsSameType(const FxClass* other) const;  // 0x00A0DC30
     bool FUN_00A0DBA0(const FxClass* ancestor) const;  // 0x00A0DBA0
     unsigned int GetSize() const;  // 0x0041F050
 

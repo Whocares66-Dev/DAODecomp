@@ -1,5 +1,7 @@
 #include "ECResMan/ResourceSource.h"
 
+template<> ECResMan::ResourceMap::Cursor ECResMan::ResourceMap::Base::insert(const ECResMan::ResourceMap::Base::value_type&);
+
 // From src/Resources/0x004CEF10_ECResMan_ResourceMap_Find.cpp
 // FUNCTION: 0x004CEF10
 Resource** ECResMan::ResourceMap::Find(ECBase::ECString* const& key)
@@ -28,4 +30,11 @@ void ECResMan::ResourceMap::Remove(ECBase::ECString* const& key)
             }
         }
     }
+}
+
+// FUNCTION: 0x004D0030
+bool ECResMan::ResourceMap::Add(ECBase::ECString* const& key, Resource* const& value)
+{
+    Base::value_type entry(key, value);
+    return insert(entry).second;
 }

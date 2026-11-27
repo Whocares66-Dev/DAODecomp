@@ -68,5 +68,11 @@ void FxUnknown_00A09060::Clear()
     hits = 0;
 }
 
+// FUNCTION: 0x00A09D00
+FxUnknown_00A09060::~FxUnknown_00A09060()
+{
+    Clear();
+}
+
 }
 }

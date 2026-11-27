@@ -125,7 +125,3 @@ void __fastcall FUN_00A09440(int *p)
 	p[1] = 0;
 	p[2] = 0;
 }
-
-// From src/ThirdParty_FaceFX/0x00A09D00_FUN_00A09D00.cpp
-// FUNCTION: 0x00A09D00
-FxArrOwner::~FxArrOwner() { FUN_00A09850(); }

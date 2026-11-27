@@ -7,6 +7,7 @@
 #include "Core/ListQueue.h"
 #include "Map.h"
 #include "StringMap.h"
+#include "ECResMan/RimMap.h"
 
 class Resource;
 class String;
@@ -14,15 +15,6 @@ class String;
 namespace ECResMan {
 class Source;
 class ResourceSource;
-
-struct RimEntry {
-    RimEntry() : loaded(false) {}
-    ResourceSource* source;  // +0x00
-    int priority;            // +0x04
-    int state;               // +0x08
-    int size;                // +0x0C
-    bool loaded;             // +0x10
-};
 
 void GpuRimName(ECBase::ECString* name);         // 0x004CC230
 bool IsGpuRimName(const ECBase::ECString* name); // 0x004CC2F0
@@ -77,7 +69,7 @@ public:
     StringMap<Core::ListQueue<ResourceSource*>*, ECBase::ECString> typeMap;  // +0x14: constructor 0x005CB3F0 with ecx = this+0x14 (0x004C78BA); HasResource 0x004C5ECC finds in it
     Multithreading::Mutex lockMutex;  // +0x5C: constructor 0x004CB280 (0x004C78C9); Lock 0x004C5390 locks it
     Map<unsigned int, void*> makerMap;  // +0x7C: std::map head (_Buynode 0x0051F0D0, head +4, size +8 = 0, +0x10 = 0), 0x004C78D6..0x004C7900
-    StringMap<RimEntry, ECBase::ECString> rimMap;  // +0x90: ECResMan::RimMap, constructor 0x004C77F0 with ecx = this+0x90 (0x004C792E); 0x58 is the distance to rimMutex at +0xE8
+    RimMap rimMap;  // +0x90: ECResMan::RimMap, constructor 0x004C77F0 with ecx = this+0x90 (0x004C792E); 0x58 is the distance to rimMutex at +0xE8
     Multithreading::Mutex rimMutex;  // +0xE8: constructor 0x004CB280 (0x004C794C); GetRimLoadState 0x004C5FF2 locks it
     ECBase::ECDynArray<ECBase::ECString>* sourcesOut;  // +0x108: zeroed at 0x004C795F; RescanDirectorySources 0x004C6965 tests it
     Multithreading::Mutex mutex;  // +0x10C: constructor 0x004CB280 (0x004C7965); RescanDirectorySources 0x004C6948

@@ -59,15 +59,6 @@ typedef struct {
 } Obj;
 // Initializes a four-value chain and returns the object.
 
-// From src/ThirdParty_FaceFX/0x00A1C2E0_FUN_00A1C2E0.cpp
-// FUNCTION: 0x00A1C2E0
-void* FUN_00A1C2E0(FxName* param_1, FxCompiledFaceGraph* param_2) {
-    param_1->FUN_00A0F520("FxCompiledFaceGraph", 1, 0);
-    void* value = param_2->Build(param_1);
-    ((FxCompiledFaceGraph*)((char*)param_2 + 0xc))->Store(value);
-    return param_1;
-}
-
 // From src/ThirdParty_FaceFX/0x00A1C310_FUN_00A1C310.cpp
 // FUNCTION: 0x00A1C310
 State::~State() {
@@ -83,63 +74,4 @@ State::~State() {
     temp.data = data;
     temp.capacity = capacity;
     array.capacity = 0;
-}
-
-// From src/ThirdParty_FaceFX/0x00A1C510_FUN_00A1C510.cpp
-// FUNCTION: 0x00A1C510
-void FUN_00A1C510(Chain* first, int value) {
-    first->FUN_00A0E3C0(value)->FUN_00A0E3C0(value + 4)->FUN_00A0E3C0(value + 8)->FUN_00A0E3C0(value + 12);
-}
-
-// From src/ThirdParty_FaceFX/0x00A1C540_FUN_00A1C540.cpp
-// FUNCTION: 0x00A1C540
-void FUN_00A1C540(FaceFXObject* object, int value)
-{
-    object->FUN_00A0E3C0(value)->FUN_00A0E3C0(value + 4)->FUN_00A0E3C0(value + 8);
-}
-
-// From src/ThirdParty_FaceFX/0x00A1C590_FUN_00A1C590.cpp
-// FUNCTION: 0x00A1C590
-VecLike* VecLike::FUN_00A1C590(float a,float b,float c,float d) {
-    x = a;
-    unk10 = 0;
-    y = b;
-    z = c;
-    w = d;
-    return this;
-}
-
-// From src/ThirdParty_FaceFX/0x00A1C5C0_FUN_00A1C5C0.cpp
-// FUNCTION: 0x00A1C5C0
-FUN_00A1C5C0& FUN_00A1C5C0::operator=(const FUN_00A1C5C0& other)
-{
-    x = other.x;
-    y = other.y;
-    z = other.z;
-    w = other.w;
-    unk10 = other.unk10;
-    return *this;
-}
-
-// From src/ThirdParty_FaceFX/0x00A1C5F0_FUN_00A1C5F0.cpp
-// FUNCTION: 0x00A1C5F0
-FaceFxCopy20& FaceFxCopy20::operator=(const FaceFxCopy20& other) {
-    if (this != &other) {
-        unk0 = other.unk0;
-        unk4 = other.unk4;
-        unk8 = other.unk8;
-        unkC = other.unkC;
-        unk10 = other.unk10;
-    }
-    return *this;
-}
-
-// From src/ThirdParty_FaceFX/0x00A1C620_FUN_00A1C620.cpp
-// FUNCTION: 0x00A1C620
-Obj* FUN_00A1C620(Obj* obj, int* values)
-{
-    int local = 0;
-    obj->FUN_00A0E2E0(&local);
-    ((Obj*)((Obj*)((Obj*)obj->FUN_00A0E3C0(values))->FUN_00A0E3C0(values + 1))->FUN_00A0E3C0(values + 2))->FUN_00A0E3C0(values + 3);
-    return obj;
 }

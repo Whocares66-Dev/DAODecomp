@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHs /Gy /GF /MT /GR
 #include "GUI/GUICharGen.h"
 #pragma warning(disable: 4716)
 #include "GUI/GUIPaperdoll.h"
@@ -9,6 +10,14 @@
 #include "CCParty.h"
 #include "CScriptEvent.h"
 #include "AIMaster.h"
+#include "C2DASource.h"
+#include "CAppearance.h"
+#include "CRules.h"
+#include "GdaStore.h"
+#include "Graphics/IBaseObject.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "PortraitProperties.h"
+#include "SmartData/TokenStringNotifier.h"
 #include "GameModeController.h"
 #include "GameModeCharGen.h"
 #include "IGUISystem.h"
@@ -50,6 +59,7 @@ extern "C" void _ReadWriteBarrier();
 inline GUI::IPaperdollLister::~IPaperdollLister() {}
 
 extern unsigned int DAT_00C36A4C;
+extern CRules* g_rules;
 
 Messages::ClassInfo GUI::GUICharGen::s_classInfo;
 
@@ -1008,6 +1018,142 @@ GUI::GUICharGen::GUICharGen(const GUICharGen& other)
 {
 }
 
+typedef GUI::GUIPaperdoll::SliderEntry AppearanceSliderEntry;
+template<> void std::vector<AppearanceSliderEntry>::resize(std::vector<AppearanceSliderEntry>::size_type);
+
+// FUNCTION: 0x00739D20
+bool GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage(int* msg)
+{
+    attr134.GetValueAddress()->DestroyAll(0);
+    ECBase::ECDynArray<AppearanceSliderGroup*>* groups = attr118.GetValueAddress();
+    AppearanceSliderGroup** slot = &(*groups)[5];
+    (*slot)->sub.Set(true);
+    slot = &(*groups)[6];
+    (*slot)->sub.Set(true);
+
+    GUIPaperdoll* pd = paperdoll110;
+    unk114 = -1;
+    if (pd != 0 && pd->paperCreature.Get() != 0) {
+        if (pd->unk58 != 0) {
+            pd->unk58->modelBuildAllowed = 0;
+            Graphics::IBaseObject* model = static_cast<Graphics::IBaseObject*>(paperdoll110->unk58->CCObject::GetModelObject());
+            model->ClearMorph();
+            CCCreature* creature = paperdoll110->unk58;
+            creature->appearance->ResetHead();
+            paperdoll110->ClearPlayerCharMorph();
+            if (msg[1] == 1) {
+                if (msg[2] == 0)
+                    paperdoll110->LoadHeadPreset(0.0f, false, false);
+                C2DASource* table = g_rules->gdaStore->FindTable(7);
+                if (table != 0 && msg[2] == 0) {
+                    int row = 1;
+                    int rowCount = table->vf14();
+                    ECBase::ECString name;
+                    for (int i = 0; i < rowCount; ++i) {
+                        table->GetStringByRowIndex(i, 0xb49ca166, &name);
+                        if (name.EqualsNoCase(ECBase::ECString("default"))) {
+                            row = i;
+                            break;
+                        }
+                    }
+                    float f58 = 0, f64 = 0, f5c = 0, f54 = 0, f68 = 0;
+                    int iv70 = 0;
+                    float f6c = 0;
+                    table->GetFloatByRowIndex(row, 0x5b84aec7, &f58);
+                    table->GetFloatByRowIndex(row, 0x97a92b07, &f64);
+                    table->GetFloatByRowIndex(row, 0xefbefd6c, &f5c);
+                    table->GetFloatByRowIndex(row, 0xdb253899, &f54);
+                    table->GetFloatByRowIndex(row, 0x3a4bfc34, &f68);
+                    table->GetIntByRowIndex(row, 0xc9210008, &iv70);
+                    table->GetFloatByRowIndex(row, 0x39950924, &f6c);
+                    CCCreature* obj = paperdoll110->paperCreature.Get();
+                    if (obj) {
+                        PortraitProperties** data = obj->portraitProperties.GetValueAddress();
+                        (*data)->f58 = f58;
+                        (*data)->f5c = f64;
+                        (*data)->f60 = f5c;
+                        (*data)->f64 = f68;
+                        (*data)->f68 = f54;
+                        (*data)->portraitTint.Set((float)iv70);
+                        (*data)->expressionTime = f6c;
+                    }
+                }
+            }
+        }
+        paperdoll110->UpdateCharGenScreenshot();
+        paperdoll110->paperCreature.Get()->SetIsPlayerCharacter(1);
+        paperdoll110->paperCreature.Get()->UpdatePortrait();
+        ECBase::ECDynArray<GUIPaperdoll::SliderEntry> entries(0);
+        paperdoll110->BuildSliderEntries(&entries);
+        AddAppearanceSlider(40, 0, &entries);
+        AddAppearanceSlider(44, 1, &entries);
+        AddAppearanceSlider(45, 1, &entries);
+        AddAppearanceSlider(46, 1, &entries);
+        AddAppearanceSlider(47, 1, &entries);
+        AddAppearanceSlider(48, 1, &entries);
+        AddAppearanceSlider(49, 1, &entries);
+        AddAppearanceSlider(8, 1, &entries);
+        AddAppearanceSlider(9, 1, &entries);
+        AddAppearanceSlider(34, 1, &entries);
+        AddAppearanceSlider(35, 1, &entries);
+        AddAppearanceSlider(36, 1, &entries);
+        AddAppearanceSlider(41, 2, &entries);
+        AddAppearanceSlider(42, 2, &entries);
+        AddAppearanceSlider(43, 2, &entries);
+        AddAppearanceSlider(37, 2, &entries);
+        AddAppearanceSlider(38, 2, &entries);
+        AddAppearanceSlider(39, 2, &entries);
+        AddAppearanceSlider(10, 3, &entries);
+        AddAppearanceSlider(6, 3, &entries);
+        AddAppearanceSlider(4, 3, &entries);
+        AddAppearanceSlider(5, 3, &entries);
+        AddAppearanceSlider(7, 3, &entries);
+        AddAppearanceSlider(16, 3, &entries);
+        AddAppearanceSlider(17, 3, &entries);
+        AddAppearanceSlider(30, 4, &entries);
+        AddAppearanceSlider(27, 4, &entries);
+        AddAppearanceSlider(25, 4, &entries);
+        AddAppearanceSlider(24, 4, &entries);
+        AddAppearanceSlider(29, 4, &entries);
+        AddAppearanceSlider(22, 4, &entries);
+        AddAppearanceSlider(23, 4, &entries);
+        AddAppearanceSlider(26, 4, &entries);
+        AddAppearanceSlider(28, 4, &entries);
+        AddAppearanceSlider(0, 5, &entries);
+        AddAppearanceSlider(1, 5, &entries);
+        AddAppearanceSlider(2, 5, &entries);
+        AddAppearanceSlider(3, 5, &entries);
+        AddAppearanceSlider(11, 6, &entries);
+        AddAppearanceSlider(15, 6, &entries);
+        AddAppearanceSlider(12, 6, &entries);
+        AddAppearanceSlider(13, 6, &entries);
+        AddAppearanceSlider(14, 6, &entries);
+        AddAppearanceSlider(18, 6, &entries);
+        AddAppearanceSlider(19, 6, &entries);
+        AddAppearanceSlider(20, 6, &entries);
+        AddAppearanceSlider(21, 6, &entries);
+        AddAppearanceSlider(31, 7, &entries);
+        AddAppearanceSlider(32, 7, &entries);
+        AddAppearanceSlider(33, 7, &entries);
+        AddAppearanceSlider(50, 8, &entries);
+        AddAppearanceSlider(51, 8, &entries);
+        AddAppearanceSlider(52, 8, &entries);
+        AddAppearanceSlider(53, 8, &entries);
+        AddAppearanceSlider(54, 8, &entries);
+        AddAppearanceSlider(55, 8, &entries);
+        AddAppearanceSlider(56, 8, &entries);
+        AddAppearanceSlider(57, 8, &entries);
+        if (!unk150 && unk114 >= 0) {
+            ECBase::ECString path(L"GUICharGen.AppearanceSliders.");
+            path.append(static_cast<long>(unk114));
+            path.append(L".Value");
+            unk150 = new SmartData::TokenStringNotifier(&path, new CharGenUpdateBeardMessage, this);
+            unk150->Refresh();
+        }
+    }
+    return true;
+}
+
 // From src/GUI/0x0073A560_GUI_GUICharGen_RegisterHandler_CharGenStartAppearanceSceneMessage.cpp
 // FUNCTION: 0x0073A560
 void GUI::GUICharGen::RegisterHandler_CharGenStartAppearanceSceneMessage()
@@ -1081,4 +1227,74 @@ int GUI::GUICharGen::RegisterClass()
         GUICharGenBase::RegisterClass();
         GUICharGen::RegisterMessageHandlers();
     }
+}
+
+template<> void std::vector<GUI::AppearanceSliderGroup*>::push_back(GUI::AppearanceSliderGroup* const&);
+template<> ECBase::ECDynArray<GUI::AppearanceSliderGroup*>::~ECDynArray() {}
+template<> ECBase::ECDynArray<GUI::AppearanceSlider<float>*>::~ECDynArray() {}
+
+template<> __declspec(noinline)
+ECBase::ECDynArray<GUI::AppearanceSliderGroup*>*
+SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup*>, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
+{
+    return &value;
+}
+
+static __forceinline void AppendSliderGroup(ECBase::ECDynArray<GUI::AppearanceSliderGroup*>& groups,
+                                          GUI::AppearanceSliderGroup* group)
+{
+    groups.push_back(group);
+}
+
+template<class T>
+static __forceinline void RegisterCharGenText(const ECBase::ECString& name)
+{
+    MessageFactoryRegistry::Get()->RegisterText<T>(name);
+}
+
+static __forceinline const ECBase::ECString& CharGenSceneName(const ECBase::ECString& name)
+{
+    return name;
+}
+
+static __forceinline const LocString* SliderGroupName(const LocString& name)
+{
+    return &name;
+}
+
+// FUNCTION: 0x0073B460
+GUI::GUICharGen::GUICharGen()
+    : GUICharGenBase(CharGenSceneName(L"CharGen"), 0), attrC8(false), attrD8(false),
+      attrE8(ECBase::ECString()), paperdoll110(0), unk114(-1), attr118(ECBase::ECDynArray<AppearanceSliderGroup*>(0)),
+      attr134(ECBase::ECDynArray<AppearanceSlider<float>*>(0)), unk150(0)
+{
+    RegisterTokenObject(L"GUICharGen", this);
+    AddNamedMember(L"ImportEnabled", &attrC8);
+    AddNamedMember(L"CharCreatorRunning", &attrD8);
+    AddNamedMember(L"AppearanceSliderGroups", &attr118);
+    AddNamedMember(L"AppearanceSliders", &attr134);
+    AddNamedMember(L"TempCharName", &attrE8);
+    AppendSliderGroup(*attr118.GetValueAddress(), new AppearanceSliderGroup(const_cast<LocString*>(SliderGroupName(LocString(0x5b7a3)))));
+    AppendSliderGroup(*attr118.GetValueAddress(), new AppearanceSliderGroup(const_cast<LocString*>(SliderGroupName(LocString(0x5b7a4)))));
+    AppendSliderGroup(*attr118.GetValueAddress(), new AppearanceSliderGroup(const_cast<LocString*>(SliderGroupName(LocString(0x5b7b0)))));
+    AppendSliderGroup(*attr118.GetValueAddress(), new AppearanceSliderGroup(const_cast<LocString*>(SliderGroupName(LocString(0x5b7b8)))));
+    AppendSliderGroup(*attr118.GetValueAddress(), new AppearanceSliderGroup(const_cast<LocString*>(SliderGroupName(LocString(0x5b7c1)))));
+    AppendSliderGroup(*attr118.GetValueAddress(), new AppearanceSliderGroup(const_cast<LocString*>(SliderGroupName(LocString(0x5b7cb)))));
+    AppendSliderGroup(*attr118.GetValueAddress(), new AppearanceSliderGroup(const_cast<LocString*>(SliderGroupName(LocString(0x5b7d0)))));
+    AppendSliderGroup(*attr118.GetValueAddress(), new AppearanceSliderGroup(const_cast<LocString*>(SliderGroupName(LocString(0x5b7da)))));
+    AppendSliderGroup(*attr118.GetValueAddress(), new AppearanceSliderGroup(const_cast<LocString*>(SliderGroupName(LocString(0x5b7de)))));
+    AppendSliderGroup(*attr118.GetValueAddress(), new AppearanceSliderGroup(const_cast<LocString*>(SliderGroupName(LocString(0x5b7e6)))));
+
+    RegisterCharGenText<CharGenResetCreatureMessage>(L"CharGenResetCreatureMessage");
+    RegisterCharGenText<CharGenSelectGenderMessage>(L"CharGenSelectGenderMessage");
+    RegisterCharGenText<CharGenSelectRaceMessage>(L"CharGenSelectRaceMessage");
+    RegisterCharGenText<CharGenSelectClassMessage>(L"CharGenSelectClassMessage");
+    RegisterCharGenText<CharGenSelectSpecializationMessage>(L"CharGenSelectSpecializationMessage");
+    RegisterCharGenText<CharGenSelectBackgroundMessage>(L"CharGenSelectBackgroundMessage");
+    RegisterCharGenText<CharGenStartAppearanceSceneMessage>(L"CharGenStartAppearanceSceneMessage");
+    RegisterCharGenText<CharGenSelectAppearanceAndSoundSetMessage>(L"CharGenSelectAppearanceAndSoundSetMessage");
+    RegisterCharGenText<CharGenSelectNameMessage>(L"CharGenSelectNameMessage");
+    RegisterCharGenText<CharGenUpdateBeardMessage>(L"CharGenUpdateBeardMessage");
+    RegisterCharGenText<CharGenUploadInfoMessage>(L"CharGenUploadInfoMessage");
+    RegisterCharGenText<CharGenSaveInfoMessage>(L"CharGenSaveInfoMessage");
 }

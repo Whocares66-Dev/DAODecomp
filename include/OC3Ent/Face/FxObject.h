@@ -22,9 +22,10 @@ public:
 };
 class FxObject : public FxUseAllocator {
 public:
-    virtual FxClass* vf00();
-    virtual void vf04();
-    virtual ~FxObject();  // 0x00A12AF0
+    FxObject();  // 0x00A12A00
+    virtual FxClass* vf00();  // 0x00A12B20
+    virtual void vf04();  // 0x00A12B40
+    virtual ~FxObject();  // body 0x00A12A10, deleting 0x00A12AF0
     virtual void Serialize(FxArchive& arc);  // 0x00A12A20
 };
 }

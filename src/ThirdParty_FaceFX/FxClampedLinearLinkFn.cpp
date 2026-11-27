@@ -31,6 +31,24 @@ FxClampedLinearLinkFn::~FxClampedLinearLinkFn()
 {
 }
 
+// FUNCTION: 0x00A115E0
+FxClass* FxClampedLinearLinkFn::vf00()
+{
+    FxClass* type = DAT_00C4BD9C;
+    if (!type)
+        DAT_00C4BD9C = type = CreateFxClampedLinearLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11600
+void FxClampedLinearLinkFn::vf04()
+{
+    FxClass* type = DAT_00C4BD9C;
+    if (!type)
+        DAT_00C4BD9C = type = CreateFxClampedLinearLinkFnClass();
+    type->GetCurrentVersion();
+}
+
 // FUNCTION: 0x00A122C0
 FxClampedLinearLinkFn::FxClampedLinearLinkFn()
     : description(" y = m * x ", -1)

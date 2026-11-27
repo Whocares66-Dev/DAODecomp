@@ -110,10 +110,10 @@ public:
     float phaseTimer;  // +0xD4
     double lastSoundTime;  // +0xD8
     CCWayPoint* scratchWaypoint;  // +0xE0
-    ECBase::ECDynArray<unsigned int> v0e4;  // +0xE4 (copy constructor 0x0076B9EA: ECDynArray copy 0x00610000)
-    ECBase::ECDynArray<unsigned int> v0f4;  // +0xF4
-    ECBase::ECDynArray<unsigned int> v104;  // +0x104
-    ECBase::ECDynArray<unsigned int> v114;  // +0x114
+    ECBase::ECDynArray<CCWayPoint*> v0e4;  // +0xE4 (GatherStageMarks sorts the waypoints by tag)
+    ECBase::ECDynArray<CCWayPoint*> v0f4;  // +0xF4
+    ECBase::ECDynArray<CCWayPoint*> v104;  // +0x104
+    ECBase::ECDynArray<CCWayPoint*> v114;  // +0x114
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> selectedPartyMember;  // +0x124 (destructor 0x00631910)
     SmartData::Attribute<ECBase::ECString> mouseOverName;  // +0x140 structs.csv
     SmartData::Attribute<ECBase::ECString> mouseOverDescription;  // +0x168 structs.csv
