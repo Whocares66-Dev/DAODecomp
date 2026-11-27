@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <intrin.h>
 #include <stdlib.h>
+#include "Fesl/Allocator.h"
 
 struct Pair { const char* key; const char* value; };
 class FeslBuf { public: void Reset(); char pad[0x18]; unsigned type; };
@@ -59,8 +60,7 @@ __forceinline char* copyRange(const char* first, const char* last, char* out) { 
 // Appends a range of characters to the buffer.
 
 extern "C" int __cdecl printf(const char*, ...);
-struct Allocator { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void Free(void*, int); };
-extern Allocator* DAT_00C1D9E0;
+extern Fesl::Allocator* DAT_00C1D9E0;
 struct Quad { int a,b,c,d; };
 struct Block { int a; int b; void* c; };
 struct Item { int x[21]; Block* block; int last; };
@@ -224,10 +224,10 @@ void __stdcall FUN_0042E7F0(Item* first, Item* end) {
   Block* b = *(Block**)(p + 11);
   if (b) {
    if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-   DAT_00C1D9E0->Free(b->c, 1);
+   DAT_00C1D9E0->vf08_Free(b->c, 1);
    b->b = 0; b->a = 0; b->c = 0;
    if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-   if (DAT_00C1D9E0) DAT_00C1D9E0->Free(b, 0); else free(b);
+   if (DAT_00C1D9E0) DAT_00C1D9E0->vf08_Free(b, 0); else free(b);
   }
   p[-9]=0; first->x[0]=0; p[4]=0; p[5]=0;
   p[10]=0; *(Block**)(p+11)=0; p[9]=0; p[-2]=0; p[-1]=0;

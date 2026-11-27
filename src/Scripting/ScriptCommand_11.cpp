@@ -3,65 +3,23 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
-#include "Stub.h"
+#include "CClientExoApp.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "CCObject.h"
+#include "CScriptLocation.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "OfferManager.h"
+#include "AddInsManager.h"
 
-class GameObject {
-public:
-    virtual int vf0();
-    virtual int vf1();
-    virtual int vf2();
-    virtual int vf3();
-    virtual int vf4();
-    virtual int vf5();
-    virtual int vf6();
-    virtual int vf7();
-    char pad[0x10];
-    unsigned char type;
-};
-
-
-
-class CClientExoApp {
-public:
-    GameObject* GetGameObjectById(int id);
-};
-extern CClientExoApp* g_clientExoApp;
-
-__declspec(align(16)) class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    static void Normalized(Vector3* __restrict out, const Vector3* v);
-    static float ToAngle(const Vector3& v);
-};
-
-
-
-struct EngineStructure {
-    char pad[0x10];
-    Vector3 pos;
-};
-
-struct AddInManager {
-    int unk0;
-    int first;
-    int last;
-};
-
-struct OnlineFeatures {
-    char pad0[0x6d1c];
-    int* list;
-};
-
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    static EclipseGame* Stub_Get_Thunk();
-    void* GetAddInManager();
-    OnlineFeatures* GetOnlineFeatures();
-};
+template<class T>
+static __forceinline ScriptVariableTable* GetVariables(int object, ScriptVariableTable T::*member)
+{
+    return &(reinterpret_cast<T*>(object)->*member);
+}
 
 // From src/Scripting/0x00656420_ScriptCommand_SETLOCALFLOAT.cpp
 // FUNCTION: 0x00656420
@@ -79,21 +37,21 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
     if (g_pVirtualMachine->StackPopFloat(&value) == 0) {
         return -639;
     }
-    GameObject* obj = g_clientExoApp->GetGameObjectById(objectId);
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0) {
         ScriptVariableTable* backend;
-        if (obj->type == 4) {
-            int r = obj->vf2(); backend = (ScriptVariableTable*)(r + 0x260);
-        } else if (obj->type == 3) {
-            int r = obj->vf7(); backend = (ScriptVariableTable*)(r + 0x394);
+        if (obj->objectType == 4) {
+            backend = GetVariables(obj->vf08(), &CCArea::variableTable);
+        } else if (obj->objectType == 3) {
+            backend = GetVariables(obj->vf1C(), &CCModule::variableTable);
         } else {
-            if (obj->vf6() == 0) {
+            if (obj->vf18() == 0) {
                 return 0;
             }
-            int r = obj->vf6(); backend = (ScriptVariableTable*)(r + 0x2e0);
+            backend = GetVariables(obj->vf18(), &CCObject::scriptVariables);
         }
         if (backend != 0) {
-            reinterpret_cast<ScriptVariableKey*>(locals.key)->ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &locals.name, 1);
+            reinterpret_cast<ScriptVariableKey*>(locals.key)->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &locals.name, 1);
             backend->ForScript_SetLocalFloat((const ScriptVariableKey *)&locals.key, value, 0, true);
         }
     }
@@ -104,22 +62,22 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
 // FUNCTION: 0x0065B630
 int ScriptCommand::GETFACINGFROMLOCATION(int, int)
 {
-    EngineStructure* obj;
+    CScriptLocation* obj;
     if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&obj) == 0)
         return 0xfffffd81;
-    Vector3 tmp;
-    tmp.x = obj->pos.x;
-    tmp.y = obj->pos.y;
-    tmp.z = obj->pos.z;
-    Vector3 n;
-    Vector3::Normalized(&n, &tmp);
+    Math::Vector4f tmp;
+    tmp.x = obj->orientation.x;
+    tmp.y = obj->orientation.y;
+    tmp.z = obj->orientation.z;
+    Math::Vector4f n;
+    Vector3::Normalized(reinterpret_cast<Vector3*>(&n), reinterpret_cast<const Vector3*>(&tmp));
     n.y = n.y * -1.0;
-    float angle = Vector3::ToAngle(n);
+    float angle = Vector3::ToAngle(reinterpret_cast<const Vector3&>(n));
     if (g_pVirtualMachine->StackPushFloat(angle) == 0)
         return 0xfffffd82;
     if (obj != 0) {
-        EngineStructure* p = obj;
-        ((Stub*)p)->NoOp();
+        CScriptLocation* p = obj;
+        p->~CScriptLocation();
         ::operator delete(p);
     }
     return 0;
@@ -129,34 +87,26 @@ int ScriptCommand::GETFACINGFROMLOCATION(int, int)
 // FUNCTION: 0x0066D930
 int ScriptCommand::ISPRCAVAILABLE(int, int)
 {
-    int esi = 0;
+    int available = 0;
     if (EclipseGame::Get() != 0) {
-        if (EclipseGame::Stub_Get_Thunk() != 0) {
+        if (EclipseGame::Get() != 0) {
             EclipseGame* g = EclipseGame::Get();
-            AddInManager* mgr = (AddInManager*)g->GetAddInManager();
-            int addCount;
-            if (mgr->first == 0)
-                addCount = 0;
-            else
-                addCount = (mgr->last - mgr->first) / 0x2a4;
-            bool addOk = addCount > 0;
-            bool featOk = false;
-            OnlineFeatures* f = EclipseGame::Stub_Get_Thunk()->GetOnlineFeatures();
-            int* list = f->list;
-            if (list != 0) {
-                int n;
-                if (((int*)list)[1] == 0)
-                    n = 0;
-                else
-                    n = (((int*)list)[2] - ((int*)list)[1]) / 0x1d0;
-                featOk = n > 0;
+            AddInsManager* mgr = g->GetAddInManager();
+            int addCount = mgr->InlineSize();
+            bool hasAddIns = addCount > 0;
+            bool hasOffers = false;
+            OnlineFeatures* f = EclipseGame::Get()->GetOnlineFeatures();
+            OfferManager* offers = f->offerMgr;
+            if (offers != 0) {
+                int n = offers->addIns0.InlineSize();
+                hasOffers = n > 0;
             }
-            if (addOk || featOk)
-                esi = 1;
+            if (hasAddIns || hasOffers)
+                available = 1;
             else
-                esi = 0;
+                available = 0;
         }
     }
-    int r = g_pVirtualMachine->StackPushInteger(esi);
+    int r = g_pVirtualMachine->StackPushInteger(available);
     return r != 0 ? 0 : -638;
 }

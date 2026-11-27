@@ -1,6 +1,7 @@
 #include "SoundEmitter.h"
 #include "SoundEventInstance.h"
 #include "SoundManager.h"
+#include "Quaternion.h"
 
 // FUNCTION: 0x005B76B0
 void SoundEmitter::SetReverbPresetName(const ECBase::ECString& name)
@@ -89,6 +90,21 @@ void SoundEmitter::SetPosition(const Math::Vector4f* pos)
 {
     if (Vector3::NotEquals(reinterpret_cast<const Vector3*>(&position), reinterpret_cast<const Vector3*>(pos))) {
         position.v = pos->v;
+        dirty = 1;
+    }
+}
+
+// FUNCTION: 0x007CD400
+void SoundEmitter::SetFromRotation(const Quaternion* quat)
+{
+    AxisVector3 up;
+    Math::Float4 r;
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    Quaternion::RotateVector(reinterpret_cast<Vector3*>(&r), quat, reinterpret_cast<const Vector3*>(&up));
+    if (Vector3::NotEquals(reinterpret_cast<const Vector3*>(&direction), reinterpret_cast<const Vector3*>(&r))) {
+        direction.v = *reinterpret_cast<const __m128*>(&r);
         dirty = 1;
     }
 }

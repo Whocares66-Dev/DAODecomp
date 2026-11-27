@@ -19,6 +19,13 @@
 #include "gfx/GCompoundShape.h"
 #include "gfx/GFxRenderConfig.h"
 
+// FUNCTION: 0x009D0C90 GPodBVector<GTessellator::TriangleType,10>::~GPodBVector
+
+// FUNCTION: 0x009D0DF0 std::garray_base<GFxTexture9Grid>::reserve
+template void GTL::garray_base<GFxTexture9Grid, GTL::garray<GFxTexture9Grid> >::reserve(UPInt);
+
+// FUNCTION: 0x009D1930 std::garray::resize_impl
+template void GTL::garray<GMatrix2D>::resize_impl(UPInt);
 
 // FUNCTION: 0x009D33E0 GFxMeshSet::Display
 void GFxMeshSet::Display(GFxDisplayParams& params, bool scale9Grid)
@@ -82,6 +89,18 @@ void GFxMeshSet::Display(GFxDisplayParams& params, bool scale9Grid)
     prenderer->SetVertexData(0, 0, GRenderer::Vertex_None);
     prenderer->SetIndexData(0, 0, GRenderer::Index_None);
 }
+
+// FUNCTION: 0x009D3710
+void GFxMeshSet::SetImgAdjustMatrices(const GTL::garray<GFxScale9GridInfo::ImgAdjust>& adjustments)
+{
+    if (!pImgAdjustMatrices)
+        pImgAdjustMatrices = new GTL::garray<GRenderer::Matrix>;
+    pImgAdjustMatrices->resize(adjustments.size());
+    for (UPInt i = 0; i < adjustments.size(); ++i)
+        (*pImgAdjustMatrices)[i] = adjustments[i].Matrix;
+}
+
+// FUNCTION: 0x009D3A40 std::garray<GFxCachedStroke>::resize_impl
 
 // FUNCTION: 0x009D3B10
 void GFxMeshSet::AddTessellatedShape(const GCompoundShape &shape,

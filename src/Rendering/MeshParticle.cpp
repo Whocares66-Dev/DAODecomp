@@ -69,3 +69,21 @@ void GraphicsStructures::MeshParticle::GetOrientation(float* outQuat, const floa
     outQuat[2] = m->z;
     outQuat[3] = m->w;
 }
+
+// Keep the spin multiplier as a 32-bit x87 operand.
+#pragma float_control(precise, off, push)
+// FUNCTION: 0x005ACCE0
+void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(void* emitter, void* params, float dt)
+{
+    EmitterParameters* parameters = static_cast<EmitterParameters*>(params);
+    if (!movementSpreadDisabled) {
+        if (parameters->unk44 != 0.0f || parameters->unk48 != 0.0f) {
+            ApplyMovementSpread(params, emitter, dt);
+        }
+    }
+    if (parameters->unk34 != 0.0f) {
+        rotationSpeed = rotationSpeed + parameters->unk34 * dt;
+    }
+    spinAngle = dt * rotationSpeed * 6.283185482025146484375f + spinAngle;
+}
+#pragma float_control(pop)

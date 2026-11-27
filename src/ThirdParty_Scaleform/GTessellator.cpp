@@ -396,6 +396,8 @@ inline void GTessellator::addTriangle(const TriangleType& tArg)
     }
 }
 
+// FUNCTION: 0x009DD370 GPodVector<unsigned int>::allocate
+
 // FUNCTION: 0x009E37D0
 inline bool GTessellator::monoChainLess(const MonoChainType* aArg,
 const MonoChainType* bArg)
@@ -737,6 +739,15 @@ void GTessellator::findMaxDiameter(unsigned* pArg, unsigned* qArg) const
 }
 
 // FUNCTION: 0x009E4A60 GPodBVector<GTessellator::TriangleType,10>::last
+
+// FUNCTION: 0x009E4B60 GPodBVector<GTessellator::MonotoneType,6>::allocateBlock
+template void GPodBVector<GTessellator::MonotoneType, 6>::allocateBlock(unsigned);
+
+// FUNCTION: 0x009E4BD0 GPodBVector<GTessellator::MonoVertexType,10>::allocateBlock
+template void GPodBVector<GTessellator::MonoVertexType, 10>::allocateBlock(unsigned);
+
+// FUNCTION: 0x009E4CB0 GPodBVector<GTessellator::TriangleType,10>::allocateBlock
+template void GPodBVector<GTessellator::TriangleType, 10>::allocateBlock(unsigned);
 
 // FUNCTION: 0x009E4E50 GTessBaseLineIterator<GPodBVector<GTessellator::PendingEndType>>::Next
 
@@ -2329,6 +2340,8 @@ void GTessellator::startMonotone(ScanChainType* scanArg, unsigned vertexArg)
         growMonotoneAndConnect(scanArg, vertexArg, true);
     }
 }
+
+// FUNCTION: 0x009EA0E0 GTessellator::sweepScanbeam
 
 // FUNCTION: 0x009EA910
 void GTessellator::processInterior(CoordType ybArg, CoordType yTopArg,

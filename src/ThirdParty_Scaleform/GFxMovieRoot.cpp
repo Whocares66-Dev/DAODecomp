@@ -8,6 +8,8 @@ template<> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>() { Ch
 #include "gfx/GFxSprite.h"
 #include <stdlib.h>
 
+void FUN_009BDBA0(const GASFnCall&);
+
 float FUN_00915B20(float);
 
 #pragma inline_depth(0)
@@ -248,6 +250,32 @@ void GFxMovieRoot::ClearIntervalTimer(int id)
             IntervalTimers[i]->Clear();
             return;
         }
+}
+
+// FUNCTION: 0x0094E7A0
+void GFxMovieRoot::GFxValue2ASValue(const GFxValue& input, GASValue* output) const
+{
+    switch (input.GetType())
+    {
+    case GFxValue::VT_Undefined:
+        output->SetUndefined();
+        break;
+    case GFxValue::VT_Boolean:
+        output->SetBool(input.GetBool());
+        break;
+    case GFxValue::VT_Null:
+        output->SetNull();
+        break;
+    case GFxValue::VT_Number:
+        output->SetNumber(input.GetNumber());
+        break;
+    case GFxValue::VT_String:
+        output->SetString(pGlobalContext->CreateString(input.GetString()));
+        break;
+    case GFxValue::VT_StringW:
+        output->SetString(pGlobalContext->CreateString(input.GetStringW()));
+        break;
+    }
 }
 
 // FUNCTION: 0x0094E8B0
@@ -849,6 +877,38 @@ void GFxMovieRoot::DoActions()
     {
         entry->Execute(this);
         entry = iterator.getNext();
+    }
+}
+
+// FUNCTION: 0x00956A20
+void GFxMovieRoot::SetViewport(const GViewport& view)
+{
+    const int top = Viewport.Top;
+    const int width = Viewport.Width;
+    const int height = Viewport.Height;
+    const int left = Viewport.Left;
+    const Float scale = Viewport.Scale;
+    const Float aspect = Viewport.AspectRatio;
+
+    ViewportSet = true;
+    Viewport = view;
+    const GRectF oldRect = VisibleFrameRect;
+    UpdateViewport();
+
+    if (oldRect.Left != VisibleFrameRect.Left || oldRect.Right != VisibleFrameRect.Right ||
+        oldRect.Top != VisibleFrameRect.Top || oldRect.Bottom != VisibleFrameRect.Bottom ||
+        (ViewScaleMode == SM_NoScale &&
+         (width != Viewport.Width || height != Viewport.Height || left != Viewport.Left ||
+          top != Viewport.Top || scale != Viewport.Scale || aspect != Viewport.AspectRatio)) ||
+        (ViewScaleMode != SM_ExactFit &&
+         (width != Viewport.Width || height != Viewport.Height || aspect != Viewport.AspectRatio)))
+    {
+        if (GetLevelMovie(0))
+        {
+            ActionEntry* action = InsertEmptyAction(AP_Frame);
+            if (action)
+                action->SetAction(GetLevelMovie(0), FUN_009BDBA0);
+        }
     }
 }
 

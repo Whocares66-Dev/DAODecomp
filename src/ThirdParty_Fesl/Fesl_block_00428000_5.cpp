@@ -1,9 +1,11 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <intrin.h>
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <new>
 #include <string.h>
+#include "Fesl/Allocator.h"
 
 typedef struct {
     int unk0[6];
@@ -44,16 +46,7 @@ struct FeslMessage {
 };
 // Initializes a message and sets its identifiers and reason.
 
-extern struct {
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void* allocate(size_t, int);
-} *DAT_00C1D9E0;
+extern Fesl::Allocator* DAT_00C1D9E0;
 
 struct FeslBaseA {
     virtual void a0() = 0;
@@ -168,6 +161,24 @@ extern const char DAT_00AE31D8[];
 extern const char DAT_00AE39B8[];
 extern char* DAT_00BF14C0;
 
+
+namespace Fesl {
+
+class FeslUnknown_0041CC30 {
+public:
+    virtual ~FeslUnknown_0041CC30() {}
+};
+
+class FeslUnknown_00429AF0 : public FeslUnknown_0041CC30 {
+public:
+    FeslUnknown_00429AF0();
+    void FUN_0041F450();
+    virtual ~FeslUnknown_00429AF0() {
+        FUN_0041F450();
+    }
+};
+}
+
 // From src/ThirdParty_Fesl/0x00428900_FUN_00428900.cpp
 // FUNCTION: 0x00428900
 void __fastcall FUN_00428900(State* state) {
@@ -209,12 +220,20 @@ FeslObj* FUN_004297C0(int param)
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     if (DAT_00C1D9E0)
-        mem = DAT_00C1D9E0->allocate(12, 0);
+        mem = DAT_00C1D9E0->vf07_Allocate(12, 0);
     else
         mem = malloc(12);
     if (mem)
         return new (mem) FeslObj(param);
     return 0;
+}
+
+// From src/ThirdParty_Fesl/0x00429AF0_FUN_00429AF0.cpp
+// Scalar deleting destructor of FeslUnknown_00429AF0 (vftable 0x00AE35FC, base 0x00AE1944).
+// FUNCTION: 0x00429AF0 Fesl::FeslUnknown_00429AF0::`scalar deleting destructor'
+namespace Fesl {
+FeslUnknown_00429AF0::FeslUnknown_00429AF0() {}
+
 }
 
 // From src/ThirdParty_Fesl/0x00429F00_FUN_00429F00.cpp

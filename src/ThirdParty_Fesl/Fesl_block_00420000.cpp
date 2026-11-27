@@ -6,10 +6,8 @@ typedef void (__thiscall *NotifyCall)(void*, int, int);
 extern void*** DAT_00C1D9E8;
 
 class TagFieldOwner { public: int FUN_0041FC40(const char*); bool FUN_004202F0(const char*, void*, int); };
-class FeslAllocator { public: virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual char* alloc(unsigned, int); virtual void free(char*, int); };
 struct FeslLogVtable { void* pad[5]; void (__cdecl *log)(void*, int, const char*); };
 struct FeslLog { FeslLogVtable* vtable; };
-extern FeslAllocator* DAT_00c1d9e0;
 extern FeslLog* DAT_00c1d9e8;
 namespace DirtySDK { int __cdecl TagFieldGetString(int, char*, int, const char*); int __cdecl Base64Decode(int, char*, void*); }
 // Decodes a named tag field into the supplied buffer.
@@ -24,8 +22,6 @@ struct UnnamedRecord {
 
 // best attempt, score 4 (0 = match), GPT-6.1 Terra (Codex): Score 4, zero bytes differ; checker wrongly rejects FUN_0041FB90::FUN_0041FBE0 at 0x0041FBE0 because names_agree matches the class placeholder address 0x0041FB90 before the method address. Existing matched callee declares this exact class and method; no truthful rename is indicated. Initializing the return byte before copying fields fixed all register differences.
 extern "C" int __cdecl printf(const char*, ...);
-struct Allocator { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual char* alloc(unsigned, int); };
-extern Allocator* DAT_00C1D9E0;
 struct FUN_0041FB90 {
  int unk0, unk4; short unk8; char padA[2]; char* data; unsigned length; unsigned count; int unk18, unk1C; char pad20[12]; char unk2C; char pad2D[3]; char* chunkBegin; char* chunkEnd;
  char* FUN_0041FBE0(char*, unsigned);
@@ -59,6 +55,36 @@ struct FUN_00420B00_Arg {
     unsigned flags;
 };
 
+#include <string.h>
+extern const char* PTR_DAT_00bf1084;
+namespace Fesl {
+class FeslDateData {
+public:
+ FeslDateData() : day(1), month(1), year(1970), hour(0), minute(0), second(0) {}
+ unsigned char day, month;
+ unsigned short year;
+ unsigned char hour, minute, second;
+};
+class FeslDateTime : public FeslDateData {
+public:
+ virtual ~FeslDateTime();
+ FeslDateTime() {}
+};
+}
+struct FeslText { char text[32]; int a,b; __forceinline void init(const char* s) { if (!s) text[0]=0; else strncpy(text,s,32); a=0; b=0; } };
+struct FeslRecord {
+ int a,b,c; char pad0[4]; char text1[32]; char text2[32];
+ Fesl::FeslDateTime date1, date2; int unk68, unk6c; FeslText text3;
+};
+
+#include <time.h>
+union TimeValue { __int64 value; struct { unsigned low; int high; } parts; };
+class FeslDateTime {
+public:
+    void FUN_0041DB20(unsigned low, int high);
+    void vfunction3();
+};
+
 // From src/ThirdParty_Fesl/0x00420820_FUN_00420820.cpp
 // FUNCTION: 0x00420820
 void __fastcall FUN_00420820(void* self)
@@ -79,3 +105,23 @@ void FeslContext::FUN_004209F0(FeslEntry* entry, unsigned delay) {
 // From src/ThirdParty_Fesl/0x00420A70_FUN_00420A70.cpp
 // FUNCTION: 0x00420A70
 int __stdcall FUN_00420A70(FeslThing* p, int unused) { return p->unkB4; }
+
+// From src/ThirdParty_Fesl/0x004221B0_FUN_004221B0.cpp
+// Initializes the record and its two date values.
+// FUNCTION: 0x004221B0
+FeslRecord* __fastcall FUN_004221B0(FeslRecord* p) {
+ p->a=0; p->b=0; p->c=0;
+ p->date1.Fesl::FeslDateTime::FeslDateTime();
+ p->date2.Fesl::FeslDateTime::FeslDateTime();
+ p->date2.hour=0; p->date2.minute=0; p->date2.second=0;
+ p->text3.init(PTR_DAT_00bf1084); p->text1[0]=0; p->text2[0]=0; p->unk68=0;
+ return p;
+}
+
+// From src/ThirdParty_Fesl/0x00422BC0_FUN_00422BC0.cpp
+// FUNCTION: 0x00422BC0
+void FeslDateTime::vfunction3() {
+    TimeValue now;
+    _time64(&now.value);
+    FUN_0041DB20(now.parts.low, now.parts.high);
+}

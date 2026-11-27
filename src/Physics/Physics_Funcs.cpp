@@ -24,6 +24,7 @@
 #include "ECBase/ECHashMap.h"
 #include "Physics/MaterialPrototype.h"
 #include "SmartData/Attribute.h"
+#include "GeodesicSphere.h"
 
 // The records are built in place without an unwind entry (no matching placement delete): the exe's setters call the
 // constructor on operator new's result with no exception frame.
@@ -37,15 +38,6 @@ inline void* __cdecl operator new(size_t, Physics::ShapeUserRecord* where) throw
     return where;
 }
 
-// GeodesicSphere.h does not declare the constructor (0x00A3CD60) and destructor GetGeodesicSphere's static needs
-class GeodesicSphere
-{
-public:
-    GeodesicSphere(int levels);
-    ~GeodesicSphere();
-    int unk0;
-    int unk4;
-};
 
 namespace Physics
 {

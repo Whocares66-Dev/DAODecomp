@@ -3,6 +3,7 @@
 template<> unsigned int std::vector<unsigned int>::size() const;
 template<> void std::vector<unsigned int>::_Tidy() throw();
 #include "GameModeLoading.h"
+#include "GameModeLoadingData.h"
 #include "GameModePregameData.h"
 #include "GameModeLoadingState.h" // verified class header (tools/adopt.py)
 #include "AIMaster.h"
@@ -26,6 +27,7 @@ template<> void std::vector<unsigned int>::_Tidy() throw();
 #include "GameModeGUI.h"
 #include "GUI/GUIBookback.h"
 #include "GameModeController.h"
+#undef GameModeData
 #include "GameModeCutsceneData.h"
 #include "IGUISystem.h"
 #include "IRoomLayout.h"
@@ -531,6 +533,54 @@ bool GameModeLoading::SetLoadKind(unsigned short kind)
 SmartData::SmartObject* GameModeLoading::Clone()
 {
     return new GameModeLoading(*this);
+}
+
+// FUNCTION: 0x006C6D90
+bool GameModeLoading::AcceptData(void* data)
+{
+    GameModeData* src = static_cast<GameModeData*>(data);
+    GameModeLoadingData* r = (GameModeLoadingData*)src->vf14();
+    if (r == 0) {
+        src->FreeContents();
+        return false;
+    }
+    unsigned short kind = (unsigned short)r->kind4;
+    if (kind == 3) {
+        GameModeController* gmc = g_clientExoApp->gameModeController;
+        int count = gmc->requestQueue.size();
+        if (count != 0 && r->saveKind != 3) {
+            return false;
+        }
+        if (gmc->modes[*(int*)gmc->baseRequest.unk0]->enablesSaving == 0) {
+            return false;
+        }
+    }
+    GameModeLoadingState* volatile& vst = *(GameModeLoadingState* volatile*)&this->state;  // the exe re-reads state at each use
+    switch (kind) {
+    case 2:
+    case 8:
+        this->SetLoadKind(kind);
+        vst->loadedFromSave = r->flag8;
+        {
+            ECBase::ECString* dst = &vst->moduleName;
+            dst->operator=(reinterpret_cast<const ECBase::ECString&>(r->moduleName));
+        }
+        return true;
+    case 4:
+    case 5:
+    case 7:
+        this->SetLoadKind(kind);
+        this->arrivalPoint.operator=(&r->arrivalPoint);
+        return true;
+    case 3:
+        this->SetLoadKind(kind);
+        vst->saveSlot = r->saveSlot;
+        this->state->saveKind = r->saveKind;
+        vst->copyToPath = reinterpret_cast<const ECBase::ECString&>(r->copyToPath);
+        { ECBase::ECString* dst = &vst->saveName; dst->operator=(reinterpret_cast<const ECBase::ECString&>(r->saveName)); }
+        return true;
+    }
+    return false;
 }
 
 // From src/GameModes/0x006C6EE0_GameModeLoading_IsAnyObjectLoading.cpp

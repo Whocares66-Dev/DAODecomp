@@ -1,25 +1,6 @@
+#include "Messages/DataStream.h"
 #include "GUI/GoToLevelUpMessage.h"
 #include "ECBase/ECString.h"
-
-
-class Archive {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8(void* p);
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void* p);
-};
-
 
 
 // From src/GUI/0x006076F0_GUI_GoToLevelUpMessage_CreateDefault.cpp
@@ -62,8 +43,8 @@ void GUI::GoToLevelUpMessage::InitType()
 // FUNCTION: 0x00609680
 void GUI::GoToLevelUpMessage::Read(void* ar)
 {
-    ((Archive*)ar)->Slot8(&this->unk4);
-    ((Archive*)ar)->Slot13(&this->unk8);
+    ((Messages::DataStream*)ar)->ReadUInt32(&this->unk4);
+    ((Messages::DataStream*)ar)->ReadBool(&this->unk8);
 }
 
 // From src/GUI/0x006096B0_GUI_GoToLevelUpMessage_GetName.cpp

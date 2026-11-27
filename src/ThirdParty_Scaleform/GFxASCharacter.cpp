@@ -133,6 +133,53 @@ GFxASCharacter::GeomDataType& GFxASCharacter::GetGeomData(GeomDataType& geomData
 
 // FUNCTION: 0x0097BB90 GFxASCharacter::GeomDataType::operator=
 
+// FUNCTION: 0x0097BBE0
+void GFxASCharacter::VisitMembers(GASStringContext* psc, MemberVisitor* visitor, UInt flags) const
+{
+    GASObject* object = GetASObject();
+    if (object)
+    {
+        GPtr<GASObject> keepAlive(object);
+        static_cast<GASObjectInterface*>(object)->VisitMembers(psc, visitor, flags);
+    }
+}
+
+// FUNCTION: 0x0097BC30
+bool GFxASCharacter::SetMemberFlags(GASStringContext* psc, const GASString& name, UByte flags)
+{
+    GASObject* object = GetASObject();
+    if (object)
+    {
+        GPtr<GASObject> keepAlive(object);
+        return static_cast<GASObjectInterface*>(object)->SetMemberFlags(psc, name, flags);
+    }
+    return false;
+}
+
+// FUNCTION: 0x0097BC90
+bool GFxASCharacter::FindMember(GASStringContext* psc, const GASString& name, GASMember* member)
+{
+    GASObject* object = GetASObject();
+    if (object)
+    {
+        GPtr<GASObject> keepAlive(object);
+        return static_cast<GASObjectInterface*>(object)->FindMember(psc, name, member);
+    }
+    return false;
+}
+
+// FUNCTION: 0x0097BCF0
+void GFxASCharacter::Set__proto__(GASStringContext* psc, GASObject* prototype)
+{
+    GASObject* object = GetASObject();
+    if (object)
+    {
+        GPtr<GASObject> keepAlive(object);
+        static_cast<GASObjectInterface*>(object)->Set__proto__(psc, prototype);
+        pProto = prototype;
+    }
+}
+
 // FUNCTION: 0x0097BD60
 bool GFxASCharacter::InstanceOf(GASEnvironment* penv, const GASObject* prototype, bool inclInterfaces) const
 {
@@ -158,6 +205,12 @@ bool GFxASCharacter::Unwatch(GASStringContext* context, const GASString& name)
     GPtr<GASObject> object = GetASObject();
     return object ? object->Unwatch(context, name) : false;
 }
+
+typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container::const_iterator
+    EventHandlerIterator;
+
+// FUNCTION: 0x0097BFC0 std::ghash_set::const_iterator::operator++
+template void EventHandlerIterator::operator++();
 
 // FUNCTION: 0x0097C010 find_index_core
 typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container EventHandlersContainer;
@@ -187,6 +240,19 @@ void GFxASCharacter::SetAcceptAnimMoves(bool accept)
     }
     SetAcceptAnimMovesFlag(accept);
     SetDirtyFlag();
+}
+
+// FUNCTION: 0x0097DBA0
+void GFxASCharacter::SetName(const GASString& name)
+{
+    if (name.GetSize())
+        ClearInstanceBasedNameFlag();
+    if (pNameHandle)
+    {
+        pNameHandle->ChangeName(name, pParent);
+        return;
+    }
+    pNameHandle = *new GFxCharacterHandle(name, pParent, this);
 }
 
 // FUNCTION: 0x0097DF50
@@ -245,6 +311,10 @@ bool GFxASCharacter::ExecuteCFunction(const GASCFunctionPtr function, const GASV
 }
 
 typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor> EventHandlersHash;
+
+// GASStringHash<SByte> (GASGlobalContext::StandardMemberMap's type): inserts a key and value with their hash.
+// FUNCTION: 0x0097EB00 std::ghash_set::add
+template void GASStringHash<SByte>::container::add<GTL::ghash_node<GASString, SByte, GASStringHashFunctor>::node_ref>(const GTL::ghash_node<GASString, SByte, GASStringHashFunctor>::node_ref&, size_t);
 
 // FUNCTION: 0x0097ECC0 std::ghashset_entry<GFxEventId>::ghashset_entry
 

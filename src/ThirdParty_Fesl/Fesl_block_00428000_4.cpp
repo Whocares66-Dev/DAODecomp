@@ -4,6 +4,7 @@
 #include <new>
 #include <intrin.h>
 #include <string.h>
+#include "Fesl/Allocator.h"
 
 typedef struct { void FUN_00424690(const char*, const char*); void FUN_00424580(const char*, unsigned); } FeslContext;
 
@@ -31,16 +32,7 @@ public:
 
 // Writes the TXN header to the request, then the ranking keys and the indexed values.
 
-extern struct {
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void* allocate(size_t, int);
-} *DAT_00C1D9E0;
+extern Fesl::Allocator* DAT_00C1D9E0;
 
 struct FeslBaseA {
     virtual void a0() = 0;
@@ -216,7 +208,7 @@ FeslObj* FUN_00428870(int param)
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     if (DAT_00C1D9E0)
-        mem = DAT_00C1D9E0->allocate(12, 0);
+        mem = DAT_00C1D9E0->vf07_Allocate(12, 0);
     else
         mem = malloc(12);
     if (mem)

@@ -1,24 +1,9 @@
+#include "Messages/DataStream.h"
 #include "GUI/PrintToConsoleMessage.h"
 
 extern ECBase::ECString g_emptyString;
 
 extern unsigned int DAT_00C313B8;
-
-class Archive {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void* p);
-    virtual void Slot6();
-    virtual void Slot7(void* p);
-    virtual void Slot8();
-    virtual void Slot9(void* p);
-    virtual void Slot10();
-    virtual void Slot11(void* p);
-};
 
 // From src/GUI/0x00524FB0_GUI_PrintToConsoleMessage_PrintToConsoleMessage.cpp
 // FUNCTION: 0x00524FB0
@@ -90,7 +75,7 @@ void GUI::PrintToConsoleMessage::InitType()
 // FUNCTION: 0x00525940
 void GUI::PrintToConsoleMessage::Read(void* ar)
 {
-    ((Archive*)ar)->Slot5(&this->text);
-    ((Archive*)ar)->Slot9(&this->kind);
-    ((Archive*)ar)->Slot7(&this->seconds);
+    ((Messages::DataStream*)ar)->ReadString(&this->text);
+    ((Messages::DataStream*)ar)->ReadInt32(&this->kind);
+    ((Messages::DataStream*)ar)->ReadFloat(&this->seconds);
 }

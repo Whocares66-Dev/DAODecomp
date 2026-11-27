@@ -50,3 +50,6 @@ bool useEdgeAA)
         prenderer->DrawIndexedTriList(vertexStartIndex, 0, vertexCount, 0, (int)(TriangleIndices.size() / 3));
     }
 }
+
+// FUNCTION: 0x009D0CD0 std::garray_base::reserve
+template void GTL::garray_base<UInt16, GTL::garray<UInt16> >::reserve(UPInt);

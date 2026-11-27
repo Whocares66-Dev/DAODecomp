@@ -1,4 +1,10 @@
 #include "GameMode.h"
+#include "GameModeData.h"
+#include "GameModeFlyCam.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "CCCreature.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "Stub.h"
@@ -35,15 +41,11 @@
 #include "Eclipse/IPlatform.h"
 #include "GUI/DragonAgeGUISystem.h"
 
+#undef GameModeData
+
 extern LodManager g_lodManager;
 
 void* GetControlledCreature();
-
-// Slot 71 of the GUI system (0x11C) answers in al: the header declares it void.
-static __forceinline bool IsCursorOverGUI(IGUISystem* gui)
-{
-    return ((bool (__thiscall*)(IGUISystem*))(*(void***)gui)[71])(gui);
-}
 
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name)
 {
@@ -57,50 +59,11 @@ __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& na
     static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
 }
 
-class Camera
-{
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void SetClip(float nearPlane, float farPlane);
-};
-
-class GraphicsDevice
-{
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void* vf24();
-};
-
-extern GraphicsDevice* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 extern float g_cameraFarClipDistance;
 
 extern float DAT_00aff3e8;
-
-class GameModeFlyCam : public GameMode
-{
-public:
-    virtual void Leave(int arg);
-};
-
-class AcceptDataTarget
-{
-public:
-    virtual void Accept();
-};
 
 extern float DAT_00ae72f8;
 
@@ -114,14 +77,11 @@ class GameModeController;
 
 class CameraRig;
 
-class GuiSystem;
-
 extern CClientExoApp* g_clientExoApp;
 
-static __forceinline void SetCursorText(GuiSystem* gui, const ECBase::ECString& text)
+static __forceinline void SetCursorText(IGUISystem* gui, const ECBase::ECString& text)
 {
-    typedef void (__thiscall *VFn)(void*, const ECBase::ECString*);
-    ((VFn)(*(void***)gui)[68])(gui, &text);
+    gui->SetCursor(const_cast<ECBase::ECString*>(&text));
 }
 
 static __forceinline int GetLastAxisX(const GameMode* mode)
@@ -231,7 +191,7 @@ GameMode::~GameMode() { }
 bool GameMode::AcceptData(void* data)
 {
     if (data != 0) {
-        static_cast<AcceptDataTarget*>(data)->Accept();
+        static_cast<GameModeData*>(data)->FreeContents();
     }
     return true;
 }
@@ -331,7 +291,7 @@ void GameMode::OnPausedChanged(bool paused)
 // FUNCTION: 0x00694730
 void GameMode::UpdateInputContext()
 {
-    if (IsCursorOverGUI(g_clientExoApp->guiSystem)) {
+    if (g_clientExoApp->guiSystem->MouseOverInterface()) {
         ActivateInputMode(2, L"CursorOverGUI");
     } else {
         DeactivateInputMode(2, L"CursorOverGUI");
@@ -341,7 +301,7 @@ void GameMode::UpdateInputContext()
 // FUNCTION: 0x00694800
 void GameMode::UpdateCursorShape(float dt)
 {
-    SetCursorText((GuiSystem *)(g_clientExoApp->guiSystem), L"");
+    SetCursorText(g_clientExoApp->guiSystem, L"");
 }
 
 // FUNCTION: 0x00694880
@@ -490,9 +450,9 @@ void GameModeExplore::OnPausedChanged(bool paused)
 {
     GameMode::OnPausedChanged(paused);
     if ((unsigned char)paused == 0) {
-        void* creature = GetControlledCreature();
+        CCCreature* creature = static_cast<CCCreature*>(GetControlledCreature());
         if (creature != 0) {
-            PlayerSteering* steering = *(PlayerSteering**)((char*)creature + 0x764);
+            PlayerSteering* steering = creature->playerSteering;
             steering->StopIfNoInput();
         }
     }
@@ -513,8 +473,7 @@ void GameModeFlyCam::Leave(int arg)
     {
         DeactivateInputMode(0, L"GameModeFlyCam");
     }
-    Stub* s = (Stub*)g_graphics->vf24();
-    Camera* cam = ((Camera*)(s->GetDword_0xC0()));
-    cam->SetClip(DAT_00aff3e8, g_cameraFarClipDistance);
+    Graphics::ICamera* camera = static_cast<Graphics::ICamera*>(g_graphics->GetCurrentScene()->GetCamera());
+    camera->SetNearFar(DAT_00aff3e8, g_cameraFarClipDistance);
     GameMode::Leave(arg);
 }

@@ -1,5 +1,5 @@
 #include <string.h>
-namespace Fesl { struct Allocator { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void* alloc(int,int); static Allocator* GetInstance(); }; }
+#include "Fesl/Allocator.h"
 struct FeslFields { int data[16]; void* FUN_00424460(unsigned char*, int); };
 struct FUN_004244C0_Class { void Init(); };
 struct Data { char text[64]; int unk40; int unk44; char unk48; void FUN_00431710(int,int); };
@@ -21,7 +21,7 @@ struct FUN_00436920_Class { int unk0; Context* context; int unk8,unkC; Data* dat
 void FUN_00436920_Class::FUN_00436920(Input* input) {
  Input* p = input ? (input->kind == 7 ? input : 0) : 0;
  Data* src = &p->data;
- data = (Data*)Fesl::Allocator::GetInstance()->alloc(0x4c,0);
+ data = (Data*)Fesl::Allocator::GetInstance()->vf07_Allocate(0x4c,0);
  Data* allocated = data; if (allocated) { allocated->unk40=0; allocated->unk44=0; allocated->unk48=0; allocated->text[0]=0; }
  Data* dst=data;
  if (!src) dst->text[0]=0; else strncpy(dst->text,src->text,0x40);

@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include "Fesl/FeslAlloc.h"
 #include <string.h>
+#include "Fesl/Allocator.h"
 
 typedef void (*Callback)();
 void FUN_00437B70(); void FUN_00432060(); void FUN_004320B0(); void FUN_00431FE0(); void FUN_00432020(); void FUN_00437BA0(); void FUN_00432070(); void FUN_00431FF0(); void FUN_00432030();
@@ -10,13 +11,9 @@ void __fastcall FUN_00438090(int*, int, Callback, int);
 void __fastcall FUN_004380E0(int*, void*, Callback, int, int, int);
 
 extern "C" int __cdecl printf(const char*, ...);
-struct FeslAllocator {
-    virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3();
-    virtual void f4(); virtual void f5(); virtual void f6();
-    virtual void* Allocate(unsigned, int);
-};
+
 struct FeslObject { void* FUN_0042FE80(); };
-extern FeslAllocator* DAT_00C1D9E0;
+extern Fesl::Allocator* DAT_00C1D9E0;
 extern void* DAT_00C1D9E4;
 // Initializes the global FESL object using the configured allocator.
 
@@ -206,6 +203,44 @@ struct CopyRecord {
 };
 // Copies a record's text and associated fields into a type 7 record.
 
+namespace FESL {
+void Free(void* p, int size);
+}
+namespace Fesl {
+class FeslDate {
+public:
+    ~FeslDate();
+    FeslDate* vfunction3(unsigned char flags);
+};
+}
+
+struct ListData;
+void FUN_004320B0();
+void __fastcall FUN_0041F5E0(ListData*);
+struct Object { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); };
+struct State { char pad0[0x24]; Object* unk24; char pad28[0x4c]; int unk74; int unk78; void FUN_00433B10(int,int,int,const char*); };
+struct Manager { char pad[0x48]; int unk48; };
+extern Manager* DAT_00C1DA20;
+struct Provider { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual ListData* f14(); };
+extern Provider* DAT_00C1DA08;
+void __fastcall FUN_00433210(int*, void*, Callback);
+
+struct Sub { unsigned int value; };
+struct Inner { char pad[0x10]; Sub state; };
+struct Msg { unsigned int a; unsigned int b; };
+struct Target {
+    virtual void vf0();
+    virtual void Send(int id, Msg* m);
+    char pad[0x78];
+    Inner* inner;
+    char pad2[0xAA];
+    char flag;
+    void FUN_00433B10(int a, int b, int c, const char* s);
+};
+struct Owner { int unk0; Target* target; };
+
+__forceinline unsigned int Load(Sub* s) { return *(volatile unsigned int*)&s->value; }
+
 // From src/ThirdParty_Fesl/0x00431F10_FUN_00431F10.cpp
 // FUNCTION: 0x00431F10
 int __fastcall FUN_00431F10(FeslOuter* self)
@@ -304,3 +339,50 @@ void __fastcall FUN_004335A0(FeslOwner* self)
 // From src/ThirdParty_Fesl/0x00433760_FUN_00433760.cpp
 // FUNCTION: 0x00433760
 CopyRecord* CopyRecord::FUN_00433760(const RecordData* src) { kind = 7; data.RecordData::RecordData(src); return this; }
+
+// From src/ThirdParty_Fesl/0x00433DE0_FUN_00433DE0.cpp
+// FUNCTION: 0x00433DE0
+Fesl::FeslDate* Fesl::FeslDate::vfunction3(unsigned char flags)
+{
+    this->~FeslDate();
+    if ((flags & 1) != 0)
+        FESL::Free(this, 0xa8);
+    return this;
+}
+
+// From src/ThirdParty_Fesl/0x00433EC0_FUN_00433EC0.cpp
+// Handles the active object and unregisters the callback.
+// FUNCTION: 0x00433EC0
+void __fastcall FUN_00433EC0(State* self) {
+    if (self->unk24 && (self->unk74 || self->unk78)) {
+        self->FUN_00433B10(0, 0, 5, "");
+        Object* obj = self->unk24;
+        if (obj) obj->f3();
+    }
+    ((void (__thiscall *)(int*, Callback))FUN_00433210)(&DAT_00C1DA20->unk48, FUN_004320B0);
+    FUN_0041F5E0(DAT_00C1DA08->f14());
+}
+
+// From src/ThirdParty_Fesl/0x00433F20_FUN_00433F20.cpp
+// Sends a state message through the target unless it is busy.
+// FUNCTION: 0x00433F20
+struct Fn : Owner {
+    bool Run(unsigned int param);
+};
+bool Fn::Run(unsigned int param)
+{
+    Target* t = target;
+    unsigned int st = Load(&t->inner->state);
+    if ((st == 0 || st == 1) && t->flag == 0) {
+        if (st == 1) {
+            Msg m;
+            m.a = st;
+            m.b = param;
+            t->Send(0x10, &m);
+            return true;
+        }
+        t->FUN_00433B10(-220, 2, 5, "");
+        return true;
+    }
+    return false;
+}

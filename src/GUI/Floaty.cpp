@@ -3,6 +3,7 @@
 #include "Graphics/ICamera.h"
 #include "Stub.h"
 #include "Floaty.h"
+#include "World.h"
 
 #include <vector>
 
@@ -21,17 +22,7 @@ extern std::vector<unsigned int> g_floatyBatchShowIDs;
 extern std::vector<unsigned int> g_floatyBatchHideIDs;
 
 
-namespace GUI {
-class GUIFloatyLayer {
-public:
-    void WorldToStage(const float* worldPos, float* x, float* y, bool* onScreen);
-};
-}
 
-class World {
-public:
-    bool IsRayClear(void* from, void* to, unsigned int mask, float arg4);
-};
 
 
 
@@ -133,7 +124,7 @@ void Floaty::Update(float dt)
     Stub* stub = (Stub*)obj2;
     Graphics::ICamera* piVar4 = ((Graphics::ICamera*)(stub->GetDword_0xC0()));
     if (piVar4 != 0) {
-        ((GUI::GUIFloatyLayer*)FloatyLayer::Get())->WorldToStage((const float*)&pos, &local40.x, &local40.y, &onScreen);
+        FloatyLayer::Get()->WorldToStage((const float*)&pos, &local40.x, &local40.y, &onScreen);
         if (onScreen) {
             if (IsKind(1) || IsKind(2)) {
                 bVar3 = true;

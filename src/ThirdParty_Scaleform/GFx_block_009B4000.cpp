@@ -11,13 +11,6 @@ struct State { char pad[0x67c]; ArrayData array; void FUN_009B4050(RefThing*); }
 void __fastcall FUN_009B3F90(State*);
 // Adds a reference to the array unless it is already present.
 
-class GASStringObject {
-public:
-    int pad0[8];
-    int* unk20;
-    int vfunction2(int unused);
-};
-
 class ScaleformStringRef {
 public:
  int** unk0;

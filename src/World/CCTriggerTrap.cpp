@@ -1,3 +1,4 @@
+#include "CResGFF.h"
 #include "CCTriggerTrap.h"
 #include <string>
 #include <vector>
@@ -12,12 +13,6 @@
 #include "Gff4/BlockRef.h"
 
 int CCTriggerTrap::s_saveTemplate;
-
-class CResGFF
-{
-public:
-    unsigned char ReadFieldBYTE(unsigned int* structHandle, char* label, int* success, unsigned char defaultValue);
-};
 
 namespace Gff4
 {

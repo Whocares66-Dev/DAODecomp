@@ -78,9 +78,7 @@ template<> std::basic_string<wchar_t>::basic_string();
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
 typedef ECBase::ECList<unsigned int>::Cursor HostileCursor;
-namespace std {
 template<> HostileCursor::pair();
-}
 
 static ECBase::ECString s_depthOfFieldEffectName(L"da_dof");
 

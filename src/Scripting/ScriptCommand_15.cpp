@@ -9,6 +9,11 @@
 #include <xmmintrin.h>
 #include "CCModule.h"
 #include "SmartData/Attribute.h"
+#include "CDataArrays.h"
+#include "CCObject.h"
+#include "CCCreature.h"
+#include "CCParty.h"
+#include "ArmyControl.h"
 
 // The verified declaration omits the existing default constructor entry point.
 #pragma warning(disable: 4483)
@@ -45,25 +50,6 @@ public:
 
 
 
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-    int GetObject(unsigned int index);
-    float* GetVector(unsigned int index);
-};
-
-class CCObject {
-public:
-    int GetCurrentCommand();
-};
-
-class CCCreature {
-public:
-    int* GetCastRecord();
-};
-
-
-
 struct CCommandRec {
     int unk0;
     CDataArrays* data;
@@ -76,20 +62,9 @@ __declspec(align(16)) struct Vec4Out {
     float w;
 };
 
-class CCParty {
-public:
-    char pad0[0xc4];
-    int unkC4;
-};
-
 class WorldMap {
 public:
     void StartTravelling(ECBase::ECString* area, ECBase::ECString* waypoint, void* startPin);
-};
-
-class ArmyControl {
-public:
-    unsigned int ForScript_GetPlotActionState(unsigned int id);
 };
 
 class CCItem {
@@ -174,12 +149,12 @@ int ScriptCommand::SETABILITYRESULT(int, int argc)
             int v0 = cmd->data->GetInteger(0);
             int o1 = cmd->data->GetObject(1);
             int o0 = cmd->data->GetObject(0);
-            float* vec = cmd->data->GetVector(0);
+            float* vec = (float*)cmd->data->GetVector(0);
             Vec4Out tmp;
             tmp.x = vec[0];
             tmp.y = vec[1];
             tmp.z = vec[2];
-            int* p = ((CCCreature*)obj)->GetCastRecord();
+            int* p = (int*)((CCCreature*)obj)->GetCastRecord();
             if (p != 0)
             {
                 p[1] = o0;

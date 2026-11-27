@@ -34,22 +34,6 @@ struct GFxShapeCharacterDef {
     void vfunction13(int value, float amount);
 };
 
-// Returns the 16-byte value at +0x4c by copy.
-struct Value {
-    float x;
-    float y;
-    float z;
-    float w;
-    Value() {}
-    Value(const Value& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
-};
-
-struct Object {
-    int pad[0x4c / 4];
-    Value unk4C;
-    Value FUN_0094CB70();
-};
-
 class GMemory { public: static void __stdcall Free(void*); };
 template<class T> class GArrayDataBase { public: T* data; unsigned size; unsigned capacity; void Clear(); };
 // Destroys the entries and frees their array and its storage.

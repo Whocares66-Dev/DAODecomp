@@ -19,31 +19,38 @@ GFxFontHandle* GFxFontManager::CreateFontHandle(const char* fontNameArg, bool bo
     return CreateFontHandle(fontNameArg, matchFontFlagsVar, allowListOfFonts, psearchInfo);
 }
 
+extern const char* DAT_00C1A0D0;
+extern const char* DAT_00C1A0D4;
+extern const char* DAT_00C1A0D8;
+extern const char* DAT_00C1A0DC;
+extern const char* DAT_00C1A0E0;
+extern const char* DAT_00C1A0E4;
+extern const char* DAT_00C1A0E8;
+extern const char* DAT_00C1A0EC;
+
+// FUNCTION: 0x0099DE20
 static __declspec(noinline) const char* GetFontFlagsStr(UInt flags)
 {
-    static const char* pstr[2][4] = {
-        { "", "[Bold]", "[Italic]", "[Bold,Italic]" },
-        { "[Device]", "[Bold,Device]", "[Italic,Device]", "[Bold,Italic,Device]" }
-    };
-    if (!flags)
-        return pstr[0][0];
-    if (flags & GFxFont::FF_DeviceFont)
+    if (flags != 0)
     {
+        if (flags & GFxFont::FF_DeviceFont)
+        {
+            if ((flags & GFxFont::FF_BoldItalic) == GFxFont::FF_BoldItalic)
+                return DAT_00C1A0EC;
+            if (flags & GFxFont::FF_Bold)
+                return DAT_00C1A0E4;
+            if (flags & GFxFont::FF_Italic)
+                return DAT_00C1A0E8;
+            return DAT_00C1A0E0;
+        }
         if ((flags & GFxFont::FF_BoldItalic) == GFxFont::FF_BoldItalic)
-            return pstr[1][3];
+            return DAT_00C1A0DC;
         if (flags & GFxFont::FF_Bold)
-            return pstr[1][1];
+            return DAT_00C1A0D4;
         if (flags & GFxFont::FF_Italic)
-            return pstr[1][2];
-        return pstr[1][0];
+            return DAT_00C1A0D8;
     }
-    if ((flags & GFxFont::FF_BoldItalic) == GFxFont::FF_BoldItalic)
-        return pstr[0][3];
-    if (flags & GFxFont::FF_Bold)
-        return pstr[0][1];
-    if (flags & GFxFont::FF_Italic)
-        return pstr[0][2];
-    return pstr[0][0];
+    return DAT_00C1A0D0;
 }
 
 // Compares two font handle wrapper nodes by pointer identity, flags, and case-insensitive name.
@@ -72,12 +79,6 @@ static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo* pinfo
     }
 }
 
-static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo* pinfo, const char* s1, const char* s2, const char* s3)
-{
-    if (pinfo)
-        Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3));
-}
-
 // FUNCTION: 0x0099E250
 static __declspec(noinline) void TraceCString(GFxFontManager::FontSearchPathInfo* pinfo, const char* line)
 {
@@ -87,6 +88,13 @@ static __declspec(noinline) void TraceCString(GFxFontManager::FontSearchPathInfo
 void EmitFontSearchCStringTrace(GFxFontManager::FontSearchPathInfo* pinfo, const char* line)
 {
     TraceCString(pinfo, line);
+}
+
+// FUNCTION: 0x0099E290
+static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo* pinfo, const char* s1, const char* s2, const char* s3)
+{
+    if (pinfo)
+        Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3));
 }
 
 // FUNCTION: 0x0099E380
@@ -119,6 +127,8 @@ void EmitCall(GFxFontManager::FontSearchPathInfo* pinfo, const char* s1, const c
     Trace(pinfo, s1, s2, s3, s4, s5, flags);
 }
 
+// FUNCTION: 0x0099E960 std::ghash_set<NodePtr>::clear
+
 // FUNCTION: 0x0099E9A0 std::ghash_set::const_iterator::operator++
 template void GTL::ghash_set<GFxFontManager::NodePtr, GFxFontManager::NodePtrHashOp>::const_iterator::operator++();
 
@@ -129,6 +139,8 @@ template<> GINLINE bool GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>:
 {
     return (pHash == NULL) || (pHash->pTable == NULL) || (Index > pHash->pTable->SizeMask);
 }
+
+// FUNCTION: 0x0099EB90 std::ghash_set<NodePtr>::set_raw_capacity
 
 // Formats and traces the result of a movie-definition font search.
 // FUNCTION: 0x0099EF40

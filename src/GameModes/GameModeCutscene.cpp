@@ -1,4 +1,5 @@
 #include "GameModeCutscene.h"
+#include "GameModeCutsceneData.h"
 #include "GameMode.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
@@ -27,6 +28,7 @@
 #include "CClientOptions.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "GameModeController.h"
+#undef GameModeData
 #include "GameModes.h"
 #include "Graphics/ISceneInstance.h"
 #include "IGUISystem.h"
@@ -35,13 +37,6 @@
 #include "SmartData/TokenManager.h"
 
 class CutscenePlayer;
-
-class AcceptDataSource {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual int Query();
-};
 
 extern LodManager g_lodManager;
 
@@ -71,18 +66,6 @@ template<> inline Handler::MemberFunctionMessageHandler() {
     *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeCutscene::HandleMessage_SkipCutsceneMessage);
 }
 
-struct Vec3 {
-    float x, y, z;
-};
-
-struct Quat {
-    float x, y, z, w;
-};
-
-__declspec(align(16)) struct AlignedVec3 {
-    float x, y, z;
-};
-
 // The names below are the caller's temporaries, built from the literals at the call.
 static __forceinline void CopyCameraXYZ(float* dst, const Math::Vector4f& src)
 {
@@ -109,13 +92,13 @@ static __forceinline void ActivateCutsceneInputMode(const ECBase::ECString& name
 // FUNCTION: 0x00691D20
 bool GameModeCutscene::AcceptData(void* data)
 {
-    AcceptDataSource* src = static_cast<AcceptDataSource*>(data);
-    int r = src->Query();
-    if (r == 0) {
-        src->Slot0();
+    GameModeData* src = static_cast<GameModeData*>(data);
+    GameModeCutsceneData* request = reinterpret_cast<GameModeCutsceneData*>(src->vf08());
+    if (request == 0) {
+        src->FreeContents();
         return false;
     }
-    CutscenePlayer* p = *(CutscenePlayer**)(r + 4);
+    CutscenePlayer* p = request->player4;
     pendingPlayer = p;
     if (p == 0) return false;
     return true;
@@ -168,18 +151,18 @@ int GameModeCutscene::HasActor(unsigned int objectId)
 void GameModeCutscene::MarkFinished()
 {
     CameraRig* rig = cameraRig;
-    AlignedVec3 pos;
+    Math::Vector4f pos;
     pos.x = rig->finalPosition.x;
     pos.y = rig->finalPosition.y;
     pos.z = rig->finalPosition.z;
-    Quat q;
+    Quaternion q;
     q.x = rig->orientation.x;
     q.y = rig->orientation.y;
     q.z = rig->orientation.z;
     q.w = rig->orientation.w;
     float fov = rig->fieldOfViewDegrees;
-    rig->SetPosition((const Math::Vector4f *)((const Vec3*)&pos), 0.0f, 0);
-    cameraRig->SetOrientation((Quaternion *)(&q), 0.0f, 0);
+    rig->SetPosition(&pos, 0.0f, 0);
+    cameraRig->SetOrientation(&q, 0.0f, 0);
     cameraRig->SetFOV(fov, 0.0f, 0);
     finished = true;
 }

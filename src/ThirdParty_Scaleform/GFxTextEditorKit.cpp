@@ -569,6 +569,8 @@ void GFxTextEditorKit::CutToClipboard(UPInt startPosArg, UPInt endPosArg, bool u
     }
 }
 
+// FUNCTION: 0x00998AF0 GFxTextEditorKit::PasteFromClipboard
+
 // FUNCTION: 0x00998C40
 UPInt GFxTextEditorKit::TextPos2GlyphOffset(UPInt textPosArg)
 {
@@ -583,6 +585,8 @@ UPInt GFxTextEditorKit::TextPos2GlyphOffset(UPInt textPosArg)
 #endif
     return textPosArg;
 }
+
+// FUNCTION: 0x00998D60 GFxTextCompositionString::GetSourceParagraph
 
 // FUNCTION: 0x00998DA0
 void GFxTextCompositionString::Reformat()
@@ -1583,6 +1587,8 @@ void GFxTextEditorKit::SetSelection(UPInt startPosArg, UPInt endPosArg)
     }
     pDocView->SetSelection(startPosArg, endPosArg);
 }
+
+// FUNCTION: 0x0099AA10 GFxTextCompositionString::GFxTextCompositionString
 
 // FUNCTION: 0x0099AC50
 GFxTextCompositionString::~GFxTextCompositionString()

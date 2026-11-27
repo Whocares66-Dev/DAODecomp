@@ -6,36 +6,21 @@
 #include <vector>
 #include "ECBase/ECString.h"
 #include "EclipsePrivate/ReverbChannelGroup.h"
+#include "FMODFileHandle.h"
 
 // From src/Audio/0x005BE2D0_FMODFileReadCallback.cpp
-namespace Multithreading
-{
-struct Semaphore {
-    bool Wait(unsigned int timeoutMs);
-    bool Release(long count);
-};
-}
-
-struct FMODFileState {
-    ECFileAccess::FileAccess* file; // +0
-    Resources res; // +4
-    unsigned int pos; // +8
-    unsigned int size; // +0xc
-    Multithreading::Semaphore sem; // +0x10
-};
-
 extern "C" void* memcpy(void* dst, const void* src, unsigned int count);
 
 // FUNCTION: 0x005BE2D0
-int __stdcall FMODFileReadCallback(FMODFileState* s, void* buf, unsigned int count, unsigned int* read, int unused5)
+int __stdcall FMODFileReadCallback(FMODFileHandle* s, void* buf, unsigned int count, unsigned int* read, int unused5)
 {
     if (s == 0)
         return 0x25;
     if (read != 0) {
-        s->sem.Wait(0xffffffff);
+        s->sem10.Wait(0xffffffff);
         unsigned int avail;
-        if (s->pos < s->size)
-            avail = s->size - s->pos;
+        if (s->pos < s->size0C)
+            avail = s->size0C - s->pos;
         else
             avail = 0;
         if (s->file != 0) {
@@ -49,17 +34,17 @@ int __stdcall FMODFileReadCallback(FMODFileState* s, void* buf, unsigned int cou
                 n = avail;
             *read = n;
             if (avail == 0) {
-                s->sem.Release(1);
+                s->sem10.Release(1);
                 return 0x16;
             }
-            memcpy(buf, (char*)s->res.Data() + s->pos, n);
+            memcpy(buf, (char*)s->unk4.Data() + s->pos, n);
         }
         s->pos += *read;
         if (*read < count) {
-            s->sem.Release(1);
+            s->sem10.Release(1);
             return 0x16;
         }
-        s->sem.Release(1);
+        s->sem10.Release(1);
     }
     return 0;
 }
@@ -170,28 +155,14 @@ bool SetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int positionM
 // From src/Audio/0x005C02D0_FMODFileCloseCallback.cpp
 // Candidate for 0x005C02D0 FMODFileCloseCallback.
 
-class FMODStream
-{
-public:
-    virtual void Dispose(int freeMemory);
-};
-
-class FMODFileHandle
-{
-public:
-    ~FMODFileHandle();
-    FMODStream* stream0;
-    Resources unk4;
-};
-
 // FUNCTION: 0x005C02D0
 int __stdcall FMODFileCloseCallback(FMODFileHandle* h, void* userData)
 {
     if (h == 0) {
         return (int)((char*)h + 0x25);
     }
-    if (h->stream0 != 0) {
-        h->stream0->Dispose(1);
+    if (h->file != 0) {
+        delete h->file;
     } else {
         h->unk4.Release();
     }

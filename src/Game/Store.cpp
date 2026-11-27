@@ -187,6 +187,13 @@ template <> inline CloseStoreHandler::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback*>(&handlerFn) = &Store::HandleMessage_CloseStoreMessage;
 }
 
+// Both Store and CCPlaceable return their ItemPossessor base through this folded override.
+// FUNCTION: 0x00750EC0
+void* Store::GetItemContainer()
+{
+    return static_cast<ItemPossessor*>(this);
+}
+
 // FUNCTION: 0x007EB340
 DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo())
 

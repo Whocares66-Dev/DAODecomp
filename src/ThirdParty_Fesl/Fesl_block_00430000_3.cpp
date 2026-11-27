@@ -3,6 +3,7 @@
 #include <new>
 #include <string.h>
 #include "GraphicsStructures/ObjectNode.h"
+#include "Fesl/Allocator.h"
 
 extern void* DAT_00C1DA08;
 void __fastcall FUN_0041F600(void*);
@@ -11,7 +12,6 @@ typedef void (__thiscall *Callback)(void*, int, int);
 class ServiceHubImpl;
 struct FeslObject;
 struct FeslObj;
-namespace Fesl { struct Allocator { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void* Alloc(size_t, unsigned); }; }
 extern Fesl::Allocator* DAT_00C1D9E0;
 struct FeslService { FeslService(ServiceHubImpl*) throw(); int pad[3]; };
 class ServiceHubImpl { public: char pad0[0x6c]; FeslObj* unk6C; char pad70[0xc]; FeslService* unk7C; char pad80[4]; FeslObject* unk84; char pad88[0x44]; int unkCC; void FUN_00430000(); };
@@ -94,6 +94,22 @@ struct FeslHolder {
     void FUN_00431E40();
 };
 
+struct Data { int a,b,c,d; char e; };
+struct FUN_00432D80 {
+    int pad[4]; Data value; unsigned char initialized;
+    void Set(const Data* p);
+};
+
+struct Inner {
+    void FUN_00433B10(int, int, int, int);
+};
+
+struct Wrapper {
+    int unk0;
+    Inner* inner;
+    void FUN_00433E10(int param1, int param2);
+};
+
 // From src/ThirdParty_Fesl/0x00430320_FUN_00430320.cpp
 // FUNCTION: 0x00430320
 void FUN_00430320() {
@@ -101,7 +117,7 @@ void FUN_00430320() {
  first->unk84 = FUN_00427400(DAT_00C1D9E4);
  ServiceHubImpl* hub = DAT_00C1D9E4;
  if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
- void* mem = DAT_00C1D9E0 ? DAT_00C1D9E0->Alloc(12, 0) : malloc(12);
+ void* mem = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(12, 0) : malloc(12);
  DAT_00C1D9E4->unk7C = mem ? new (mem) FeslService(hub) : 0;
  ServiceHubImpl* second = DAT_00C1D9E4;
  second->unk6C = FUN_0042B8B0((int)DAT_00C1D9E4);
@@ -255,4 +271,27 @@ void __fastcall FUN_00431EA0(void* object)
         void* target = *(void**)((char*)object + 4);
         (*(Callback**)target)[1](target, 15, 0);
     }
+}
+
+// From src/ThirdParty_Fesl/0x00432D80_FUN_00432D80.cpp
+// Copies a supplied value or initializes an empty value.
+// FUNCTION: 0x00432D80
+void FUN_00432D80::Set(const Data* p)
+{
+    if (p) {
+        const Data* src = (const Data*)(~((p->a != 0) ? ~0u : 0u) & (unsigned)p);
+        value = *src;
+    } else {
+        Data temp = {0,0,0,0,0};
+        value = temp;
+    }
+    initialized = 1;
+}
+
+// From src/ThirdParty_Fesl/0x00433E10_FUN_00433E10.cpp
+// Forwards two arguments to the inner Fesl object with two zero flags.
+// FUNCTION: 0x00433E10
+void Wrapper::FUN_00433E10(int param1, int param2) {
+    if (inner)
+        inner->FUN_00433B10(0, 0, param1, param2);
 }

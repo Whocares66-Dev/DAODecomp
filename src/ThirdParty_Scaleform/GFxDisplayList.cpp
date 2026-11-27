@@ -164,7 +164,7 @@ void GFxDisplayList::PropagateKeyEvent(const GFxEventId& idArg, int* keyMaskArg)
 template void GTL::garray_base<GFxDisplayList::DisplayEntry, GTL::garray<GFxDisplayList::DisplayEntry> >::remove(UPInt);
 
 // FUNCTION: 0x009DB200 std::garray_base<GFxDisplayList::DisplayEntry>::insert
-template void GTL::garray_base<GFxDisplayList::DisplayEntry, GTL::garray<GFxDisplayList::DisplayEntry> >::insert(UPInt, const GFxDisplayList::DisplayEntry&);
+template __declspec(noinline) void GTL::garray_base<GFxDisplayList::DisplayEntry, GTL::garray<GFxDisplayList::DisplayEntry> >::insert(UPInt, const GFxDisplayList::DisplayEntry&);
 
 // FUNCTION: 0x009DB440
 void GFxDisplayList::RemoveEntryAtIndex(UInt indexArg)
@@ -173,6 +173,41 @@ void GFxDisplayList::RemoveEntryAtIndex(UInt indexArg)
     if (victim.pCharacter)
         victim.pCharacter->OnEventUnload();
     DisplayObjectArray.remove(indexArg);
+}
+
+// FUNCTION: 0x009DB470
+void GFxDisplayList::AddDisplayObject(const GFxCharPosInfo &pos, GFxCharacter* ch, bool replaceIfDepthIsOccupied)
+{
+    int depth = pos.Depth;
+    int index = FindDisplayIndex(depth);
+
+    if (replaceIfDepthIsOccupied)
+    {
+        if (index >= 0 && index < (int)DisplayObjectArray.size())
+        {
+            if (DisplayObjectArray[index].GetDepth() == depth)
+            {
+                RemoveEntryAtIndex(index);
+            }
+        }
+    }
+
+    ch->SetDepth(depth);
+
+    DisplayEntry di;
+    di.SetCharacter(ch);
+
+    di.pCharacter->SetDepth(depth);
+    di.pCharacter->SetCxform(pos.ColorTransform);
+    di.pCharacter->SetMatrix(pos.Matrix_1);
+    di.pCharacter->SetRatio(pos.Ratio);
+    di.pCharacter->SetClipDepth(pos.ClipDepth);
+    di.pCharacter->SetBlendMode(pos.BlendMode);
+    if (pos.TextFilter)
+        di.pCharacter->SetFilters(*pos.TextFilter);
+
+    DisplayObjectArray.insert(index, di);
+    ch->OnEventLoad();
 }
 
 // FUNCTION: 0x009DB570

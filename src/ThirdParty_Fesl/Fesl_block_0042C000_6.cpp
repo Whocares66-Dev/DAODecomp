@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "Fesl/Allocator.h"
 
 struct FeslObject { int pad0[6]; unsigned tag; void FUN_00424690(const char*, const char*); void FUN_00424580(unsigned, unsigned); };
 struct FeslBuf : FeslObject { void Reset(); };
@@ -170,19 +171,9 @@ struct TransactorImpl : Interface<PTR_FUN_00AE1B54>, Interface<PTR_FUN_00AE1C00>
 
 // Initializes the transactor's 32 record slots and fills its transaction array to the configured count.
 
-struct FeslAllocator {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void Free(void* p, int n);
-};
 
-extern FeslAllocator* DAT_00C1D9E0;
+
+extern Fesl::Allocator* DAT_00C1D9E0;
 
 struct FeslThing {
     void FUN_0042EFF0();
@@ -260,7 +251,7 @@ FeslThing* FeslThing::FUN_0042FB40(unsigned char flags)
         if (DAT_00C1D9E0 == 0)
             printf("no FESL allocator defined\n");
         if (DAT_00C1D9E0 != 0)
-            DAT_00C1D9E0->Free(this, 0);
+            DAT_00C1D9E0->vf08_Free(this, 0);
         else
             free(this);
     }

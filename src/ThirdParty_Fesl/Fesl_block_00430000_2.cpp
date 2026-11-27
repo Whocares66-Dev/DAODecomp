@@ -5,6 +5,7 @@
 #include <string.h>
 #include "GraphicsStructures/ObjectNode.h"
 #include <time.h>
+#include "Fesl/Allocator.h"
 
 class ServiceHubImpl;
 struct FeslObject {
@@ -16,12 +17,8 @@ struct FeslObject {
     virtual void vf14();
     virtual void vf18(int);
 };
-struct FeslAllocator {
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18();
-    virtual void* vf1C(unsigned, int);
-};
-extern FeslAllocator* DAT_00C1D9E0;
+
+extern Fesl::Allocator* DAT_00C1D9E0;
 extern int PTR_PTR_00BF1DE0;
 struct TransactorImpl {
     char pad0[0x24];
@@ -155,7 +152,6 @@ __int64 FUN_00420D40();
 
 struct FeslDateTime { int data[3]; FeslDateTime(); __int64 ToTime64(); void FUN_0041D9F0(int,int,int,int,int,int); };
 
-__int64 FUN_00420D40();
 struct Owner { int pad[0x28]; __int64 unkA0; void FUN_004319A0(int,int,int,int,int,int); };
 
 struct FUN_004424B0 {
@@ -211,6 +207,88 @@ struct NamedList {
 
 // Linear search of the list for the item whose name (at +0x80) equals the given string.
 
+struct FeslTarget {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+};
+struct FeslInner {
+    char pad[0x24];
+    FeslTarget* target;
+};
+struct FeslOuter {
+    int unk0;
+    FeslInner* inner;
+    void FUN_00432490();
+};
+
+#include <string.h>
+struct Data { int pad[40]; char text[128]; };
+struct Holder { int pad[3]; Data* data; };
+struct Client {
+    virtual void vf0();
+    virtual void Send(int, void*);
+    int pad[30]; Holder* holder;
+};
+struct Request { int a, b, c, d; char e; };
+struct FeslContext {
+    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0c();
+    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1c();
+    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2c();
+    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3c();
+    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4c();
+    Client* client; int pad[4]; char flag18, flag19; char pad1a[2]; int value;
+    void FUN_00432B80();
+};
+
+#include <string.h>
+struct FeslAllocator { void* FUN_0041CE80(unsigned, int); };
+struct FeslBuffer {
+    char* begin; char* current; char* end;
+    void FUN_00433270(const char*, const char*);
+};
+extern char DAT_00C1DA14;
+extern char DAT_00C1DA15;
+
+#include <stddef.h>
+#include "Fesl/FeslAlloc.h"
+
+namespace FESL {
+void __cdecl Free(void* p, unsigned int size); // 0x0041CE30 (2-arg form used by operator delete)
+}
+
+struct FeslData_00431710 {
+    void FUN_00431710(const char** strings, int count);
+};
+
+class FeslUnknown_004311C0 {
+public:
+    virtual ~FeslUnknown_004311C0() throw() {}
+    virtual void vf04() = 0;
+    virtual void vf08() = 0;
+    static void operator delete(void* p, size_t size) { FESL::Free(p, (unsigned int)size); }
+    int unk04;
+    int unk08;
+    int unk0C;
+};
+
+// Scalar deleting destructor of a 0x60-byte Fesl class (vftable 0x00AE4EA0).
+class FeslUnknown_004337B0 : public FeslUnknown_004311C0 {
+public:
+    FeslUnknown_004337B0();
+    virtual ~FeslUnknown_004337B0() throw() {
+        if (unk10) {
+            unk10->FUN_00431710(0, 0);
+            Fesl::Allocator::GetInstance()->vf08_Free(unk10, 0);
+        }
+    }
+    virtual void vf04();
+    virtual void vf08();
+    FeslData_00431710* unk10;
+    char pad14[0x4C];
+};
+
+FeslUnknown_004337B0::FeslUnknown_004337B0() {}
+
 // From src/ThirdParty_Fesl/0x00430100_FUN_00430100.cpp
 // FUNCTION: 0x00430100
 void ServiceHubImpl::FUN_00430100() {
@@ -219,7 +297,7 @@ void ServiceHubImpl::FUN_00430100() {
     unkF0->vf18(0);
     if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
     void* p;
-    if (DAT_00C1D9E0) p = DAT_00C1D9E0->vf1C(0x36d0, 0);
+    if (DAT_00C1D9E0) p = DAT_00C1D9E0->vf07_Allocate(0x36d0, 0);
     else p = malloc(0x36d0);
     unkF4 = p ? new(p) TransactorImpl(this) : 0;
     unkF0->vf04(unkF4 ? (char*)unkF4 + 4 : 0);
@@ -364,3 +442,51 @@ NamedItem* NamedList::FindByName(const char* name)
     }
     return 0;
 }
+
+// From src/ThirdParty_Fesl/0x00432490_FUN_00432490.cpp
+// Forwards to virtual slot 7 of the target when the inner object exists.
+// FUNCTION: 0x00432490
+void FeslOuter::FUN_00432490()
+{
+    FeslInner* p = inner;
+    if (p != 0)
+        p->target->v7();
+}
+
+// From src/ThirdParty_Fesl/0x00432B80_FUN_00432B80.cpp
+// Clears a pending text field or sends a request based on the pending flags.
+// FUNCTION: 0x00432B80
+void FeslContext::FUN_00432B80() {
+    if (flag18) {
+        strncpy(client->holder->data->text, "", 128);
+        flag18 = 0;
+        vf4c();
+    } else if (flag19) {
+        Request r;
+        r.d = value;
+        r.a = 0; r.b = 0; r.c = 0; r.e = 1;
+        client->Send(0x12, &r);
+    } else {
+        client->Send(7, 0);
+    }
+}
+
+// From src/ThirdParty_Fesl/0x00433270_FUN_00433270.cpp
+// FUNCTION: 0x00433270
+void FeslBuffer::FUN_00433270(const char* first, const char* last) {
+    unsigned count = (unsigned)(last - first) + 1;
+    if (count > 1) {
+        begin = (char*)((FeslAllocator*)((char*)this + 12))->FUN_0041CE80(count, 0);
+        current = begin;
+        end = begin + count;
+    } else {
+        begin = &DAT_00C1DA14; current = &DAT_00C1DA14; end = &DAT_00C1DA15;
+    }
+    char* dst = begin;
+    memmove(dst, first, (unsigned)(last - first));
+    current = dst + (last - first);
+    *current = 0;
+}
+
+// From src/ThirdParty_Fesl/0x004337B0_FUN_004337B0.cpp
+// FUNCTION: 0x004337B0 FeslUnknown_004337B0::`scalar deleting destructor'

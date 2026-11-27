@@ -11,7 +11,7 @@
 
 namespace ECPrivate
 {
-void __cdecl LogPrintf(const char* fmt, ...);
+void __cdecl LogPrintf(const wchar_t* fmt, ...);
 unsigned int __cdecl AlignedBlockSize(unsigned int size, unsigned int alignShift);
 }
 
@@ -143,5 +143,130 @@ void ECPrivate::StringPool::Free(void* ptr)
         if (block[7] != 0) {
             this->AddFreeBlock(block);
         }
+    }
+}
+
+static __forceinline wchar_t* BlockContents(ECPrivate::Block* block)
+{
+    __int64 mask = (1 << block->shift) - 1;
+    return reinterpret_cast<wchar_t*>(static_cast<unsigned int>(
+        ((static_cast<__int64>(reinterpret_cast<unsigned int>(block)) + 16 + mask) & ~mask)));
+}
+
+static __forceinline unsigned int GetBlockFlags(const ECPrivate::Block* block)
+{
+    return block->flags;
+}
+
+static __forceinline void SetBlockFlags(ECPrivate::Block* block, unsigned int flags)
+{
+    block->flags = static_cast<unsigned char>(flags);
+}
+
+static __forceinline bool ShowBlock(ECPrivate::Block* block, unsigned int command, int& freeCount)
+{
+    if (block->flags) {
+        if ((command == 8 || command == 10) && (block->flags & 2)) {
+            return false;
+        }
+        return true;
+    }
+    ++freeCount;
+    return false;
+}
+
+// FUNCTION: 0x004BB100
+void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3)
+{
+    wchar_t buffer[2048];
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+
+    switch (command) {
+    case 0:
+    case 2:
+    case 4:
+    case 8:
+    case 10: {
+        LogPrintf(L"\nString Pool: %ls\n", name);
+        unsigned int limit = static_cast<unsigned int>(unk120[1]) + 0x18;
+        int count = 0, freeCount = 0;
+        Block* block = static_cast<Block*>(GetNextBlock(0));
+        while (block) {
+            if (block->size < limit) {
+                if (ShowBlock(block, command, freeCount)) {
+                    if (command != 4) {
+                        wchar_t* contents = BlockContents(block);
+                        _snwprintf(buffer, 0x7ff, L"%p (S) : %ls, %ls\n", contents, contents, 0);
+                        LogPrintf(buffer);
+                    }
+                    ++count;
+                }
+            }
+            block = static_cast<Block*>(GetNextBlock(block));
+        }
+        LogPrintf(L"\n Total %d small strings allocated, %d are free. \n\n", count, freeCount);
+
+        freeCount = count = 0;
+        block = static_cast<Block*>(GetNextBlock(0));
+        while (block) {
+            if (block->size >= limit) {
+                if (ShowBlock(block, command, freeCount)) {
+                    if (command != 4) {
+                        wchar_t* contents = BlockContents(block);
+                        _snwprintf(buffer, 0x7ff, L"%p (L) : %ls, %ls\n", contents, contents, 0);
+                        LogPrintf(buffer);
+                    }
+                    ++count;
+                }
+            }
+            block = static_cast<Block*>(GetNextBlock(block));
+        }
+        LogPrintf(L"\n Total %d large strings allocated, %d are free. \n\n", count, freeCount);
+        unsigned int used = GetUsedBytes();
+        LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n\n", used, arenaSize, (double)((float)used / (float)arenaSize * 100.0));
+        break;
+    }
+    case 9: {
+        LogPrintf(L"\nString Pool: %ls (sorted by contents)\r\n", name);
+        unsigned int total = 0, length = 0;
+        Block* block;
+        for (block = static_cast<Block*>(GetNextBlock(0)); block; block = static_cast<Block*>(GetNextBlock(block))) {
+            if (block->flags & 2) {
+                SetBlockFlags(block, GetBlockFlags(block) & ~2);
+            }
+        }
+        for (block = static_cast<Block*>(GetNextBlock(0)); block; block = static_cast<Block*>(GetNextBlock(block))) {
+            if (block->flags && !(block->flags & 2)) {
+                SetBlockFlags(block, GetBlockFlags(block) | 2);
+                int count = 1;
+                wchar_t* contents = BlockContents(block);
+                unsigned int stringLength = wcslen(contents);
+                ++total;
+                length += stringLength;
+                for (Block* other = static_cast<Block*>(GetNextBlock(block)); other; other = static_cast<Block*>(GetNextBlock(other))) {
+                    if (other->flags && !(other->flags & 2)) {
+                        wchar_t* otherContents = BlockContents(other);
+                        if (otherContents && wcscmp(contents, otherContents) == 0) {
+                            ++count;
+                            SetBlockFlags(other, GetBlockFlags(block) | 2);
+                            length += wcslen(contents);
+                            ++total;
+                        }
+                    }
+                }
+                _snwprintf(buffer, 0x7ff, L"%d, %d, %ls\r\n", count, block->size * count, contents);
+                LogPrintf(buffer);
+            }
+        }
+        LogPrintf(L"\n Total %d strings allocated.\r\n\r\n", total);
+        unsigned int used = GetUsedBytes();
+        LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n", used, arenaSize, (double)((float)used / (float)arenaSize * 100.0));
+        LogPrintf(L"Average string length: %d\n\n", length / total);
+        break;
+    }
+    default:
+        Pool::DebugReport(command, arg1, arg2, arg3);
+        break;
     }
 }

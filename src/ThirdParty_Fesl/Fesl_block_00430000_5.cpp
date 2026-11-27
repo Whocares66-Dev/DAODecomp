@@ -1,7 +1,7 @@
 #include <intrin.h>
 #include <string.h>
 #include "CameraRig.h"
-#include "ErrorQueue.h"  // verified class header (tools/adopt.py)
+#include "ErrorQueue.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -144,6 +144,57 @@ typedef struct { char pad0[0x8ac]; char unk8AC[0x80]; } Data;
 typedef struct { char pad0[0x24]; Callback* unk24; char pad28[0x54]; Data* unk7C; } Context;
 typedef struct { void FUN_00432440(const char*); int unk0; Context* unk4; } Object;
 // Sets a string on the connected context and notifies its callback.
+
+void __stdcall FUN_0041CEC0(void*, int);
+// The original passes the vector allocator in ECX; this shared free routine
+// ignores that receiver and consumes only the two stack arguments.
+typedef void (__thiscall *DeallocateCall)(int*, void*, int);
+struct FeslArray { void** first; void** last; void** end; int allocator; };
+
+#include <intrin.h>
+#include "Fesl/Allocator.h"
+#pragma intrinsic(_ReadWriteBarrier)
+struct FeslAlloc {
+    void FUN_0041CEC0(void *p, int n) throw();
+    int unk0; int* inlineBuf; char pad8[0x28];
+    __forceinline void Free(int* p, int* end) {
+        if (p != inlineBuf) FUN_0041CEC0(p, (end - p) * 4);
+    }
+};
+
+struct FeslVec {
+    int* volatile first; int* last; int* end;
+    FeslAlloc alloc;
+
+    __forceinline void Release() {
+        int* p = first;
+        last = p;
+        if (p) alloc.Free(p, end);
+    }
+    virtual ~FeslVec() { _ReadWriteBarrier(); Release(); }
+};
+
+struct Inner { char pad[0x70]; int flag; };
+
+namespace Fesl { struct FeslDate {
+    int a, b;
+    virtual ~FeslDate() {}
+};
+
+} struct FeslBase {
+    Inner* inner;
+    virtual void f() = 0;
+    virtual ~FeslBase() {}
+};
+
+struct FeslDate : FeslBase {
+    FeslVec v1;
+    FeslVec v2;
+    Fesl::FeslDate x1;
+    Fesl::FeslDate x2;
+    virtual void f();
+    virtual ~FeslDate();
+};
 
 // From src/ThirdParty_Fesl/0x00430840_TransactorImpl_Nonblock.cpp
 // FUNCTION: 0x00430840
@@ -331,4 +382,29 @@ void __fastcall FUN_004325C0(void** self, void*, int arg) {
         typedef void (__thiscall *Method)(void*, int, int, int, int);
         ((Method)(*(void***)object)[0x38 / 4])(object, 0, 0, arg, 0);
     }
+}
+
+// From src/ThirdParty_Fesl/0x00433800_FUN_00433800.cpp
+// Frees each element, its backing array, and the array object.
+// FUNCTION: 0x00433800
+void __fastcall FUN_00433800(FeslArray** array) {
+    if (*array) {
+        for (void** p = (*array)->first, **end = (*array)->last; p != end; ++p)
+            Fesl::Allocator::GetInstance()->vf08_Free(*p, 0);
+        void** first = (*array)->first;
+        if (first)
+            reinterpret_cast<DeallocateCall>(FUN_0041CEC0)(
+                &(*array)->allocator, first, ((*array)->end - (*array)->first) * 4);
+        Fesl::Allocator::GetInstance()->vf08_Free(*array, 0);
+        *array = 0;
+    }
+}
+
+// From src/ThirdParty_Fesl/0x004339F0_FUN_004339F0.cpp
+// Clears the owner link and destroys two buffers and two date members.
+// FUNCTION: 0x004339F0
+FeslDate::~FeslDate()
+{
+    if (inner)
+        inner->flag = 0;
 }

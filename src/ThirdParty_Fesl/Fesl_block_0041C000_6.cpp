@@ -11,14 +11,6 @@ namespace Physics {
 
 }
 
-namespace Allocator {
-typedef struct {
-    virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c();
-    virtual void f10(); virtual void f14(); virtual void f18();
-    virtual void* allocate(unsigned, int);
-} Interface;
-}
-extern Allocator::Interface *DAT_00C1D9E0;
 typedef struct {
     virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c();
     virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1c();

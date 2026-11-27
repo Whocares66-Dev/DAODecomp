@@ -2,8 +2,7 @@
 #include "Stub.h"
 #include <string.h>
 #include <new>
-
-void __fastcall FUN_00443630(void*, __int64, __int64);
+#include "Fesl/Allocator.h"
 
 struct Elem { int data[8]; };
 struct FeslAlloc { void FUN_0041CEC0(void*, int); };
@@ -31,7 +30,6 @@ struct Request { virtual void v0(); virtual void v1(); virtual void v2(); virtua
 struct FUN_00433700_Class { void FUN_00433700(FeslFields*, OnlineFeatures*, Method, int, int); };
 struct Service { virtual FUN_00433700_Class* v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(FeslFields*, void*, void*, unsigned); };
 struct Manager { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void* v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual Service* v24(); };
-namespace Fesl { struct Allocator { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(void*,int); static Allocator* GetInstance(); }; }
 extern Manager* DAT_00C1D9E4;
 extern int DAT_00BF1690;
 struct OnlineFeatures { void FUN_00441FE0(); __declspec(noalias) void FUN_0043C480(void**, unsigned*); void FUN_0043DA00(void*, int); void FUN_00442090(void*, int); };
@@ -39,34 +37,6 @@ struct OnlineFeatures { void FUN_00441FE0(); __declspec(noalias) void FUN_0043C4
   struct V1 { virtual void a(); virtual void b(); virtual void c(); virtual void d(); virtual void e(); virtual void f(); virtual void g(); virtual void h(); virtual void i(); virtual void j(); virtual V2* k(); };
 struct FUN_004420E0_Class { int pad0[13]; Manager* manager; void FUN_004420E0(); };
 // Registers a callback and submits the pending data or falls back to the next request.
-
-struct Node {
-    virtual void vf0();
-    virtual void* key();
-    virtual void vf8();
-    virtual void release();
-    Node* next;
-};
-struct FeslList {
-    char pad0[5];
-    bool compare;
-    char pad6[2];
-    int count;
-    int freeCount;
-    char pad10[4];
-    Node* head;
-    Node* tail;
-    Node* freeHead;
-    void FUN_004425C0(void* key, bool release);
-};
-// Removes a matching node from the active list and moves it to the free list.
-
-extern void* __fastcall FUN_00420DC0(int*, void*, unsigned);
-extern int DAT_00AE59C0;
-extern int DAT_00AE59D0;
-struct Node12 { int* vtable; Node12* next; int unk8; };
-struct Node36 { int* vtable; Node36* next; int unk8[7]; };
-// Allocates a block of nodes and links them into a free list.
 
 extern int DAT_00AE5858;
 
@@ -111,10 +81,6 @@ TreeNode* FUN_00421120(TreeNode*);
 void FUN_00421200(TreeNode*, TreeNode*, void*, int);
 // Inserts a key into an ordered tree if it is absent.
 
-struct FUN_00443200 {
-    __int64 GetValue() const;
-};
-
 namespace FESL {
 void FUN_00443210();
 struct Object {
@@ -125,17 +91,22 @@ void Free(void* p, int size);
 
 // Runs FUN_00443210, then frees this allocation when flags bit 0 is set.
 
-struct Packet {
-    int pad0[4];
-    __int64 size;
-};
-void __stdcall FUN_004432C0(Packet* packet, int unused);
-// Forwards packets whose size is at least 65536.
-
 typedef struct { int pad[3]; void* value; void FUN_00442330(void* value); } Unnamed;
 void __fastcall FUN_00425580(unsigned char* self);
 
 // Calls the virtual accessor, processes its field, and resets the returned object.
+
+struct Node {
+    Node* first;
+    Node* next;
+    int pad08[2];
+    struct Inner { void FUN_004424E0(); } inner;
+};
+struct Owner {
+    int pad[6];
+    struct Inner { void FUN_0041CEC0(Node*, int); } inner;
+    void FUN_00442330(Node* node);
+};
 
 // From src/ThirdParty_Fesl/0x004407C0_FUN_004407C0.cpp
 // FUNCTION: 0x004407C0
@@ -207,12 +178,26 @@ void FUN_004420E0_Class::FUN_004420E0() {
   Service* service=DAT_00C1D9E4->v24();
   service->v12(&fields,&key,data,length);
   DAT_00C1D9E4->v24()->v0()->FUN_00433700(&fields,self,&OnlineFeatures::FUN_00442090,0,10000);
-  Fesl::Allocator::GetInstance()->v8(data,2);
+  Fesl::Allocator::GetInstance()->vf08_Free(data,2);
   fields.Init();
   return;
  }
  }
  self->FUN_00441FE0();
+}
+
+// Recursively processes each linked node, invokes its embedded handlers, then releases it.
+// From src/ThirdParty_Fesl/0x00442330_FUN_00442330.cpp
+// FUNCTION: 0x00442330
+void Owner::FUN_00442330(Node* node)
+{
+    while (node) {
+        FUN_00442330(node->first);
+        Node* next = node->next;
+        node->inner.FUN_004424E0();
+        inner.FUN_0041CEC0(node, 0x28);
+        node = next;
+    }
 }
 
 // From src/ThirdParty_Fesl/0x00442E20_FUN_00442E20.cpp

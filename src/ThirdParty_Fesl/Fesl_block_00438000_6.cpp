@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 
 struct Node;
@@ -53,6 +54,34 @@ struct FeslObject {
 };
 // Checks the string and queries the embedded interface, initializing it if necessary.
 
+
+namespace Fesl {
+
+class FeslUnknown_00422490 {
+public:
+    virtual ~FeslUnknown_00422490() {}
+    virtual int vf04() = 0;
+    virtual void* vf08(int) = 0;
+    virtual void vf0C(void*) = 0;
+};
+
+class FeslUnknown_004384C0 {
+public:
+    ~FeslUnknown_004384C0();
+};
+
+class FeslUnknown_00438F80 : public FeslUnknown_00422490 {
+public:
+    FeslUnknown_00438F80();
+    virtual ~FeslUnknown_00438F80() {}
+    virtual int vf04();
+    virtual void* vf08(int);
+    virtual void vf0C(void*);
+
+    FeslUnknown_004384C0 unk4;
+};
+}
+
 // From src/ThirdParty_Fesl/0x00438740_FUN_00438740.cpp
 // FUNCTION: 0x00438740
 void Fesl::FeslDateTime::FUN_00438740(Node* pos, Node* first, Node* last, int unused) {
@@ -64,6 +93,14 @@ for (; first != last; first = first->next) {
         pos->prev->next = node;
         pos->prev = node;
     }
+}
+
+// From src/ThirdParty_Fesl/0x00438F80_FUN_00438F80.cpp
+// Scalar deleting destructor of FeslUnknown_00438F80 (vftable 0x00AE5664, base 0x00AE1A0C).
+// FUNCTION: 0x00438F80 Fesl::FeslUnknown_00438F80::`scalar deleting destructor'
+namespace Fesl {
+FeslUnknown_00438F80::FeslUnknown_00438F80() {}
+
 }
 
 // From src/ThirdParty_Fesl/0x00439030_FUN_00439030.cpp

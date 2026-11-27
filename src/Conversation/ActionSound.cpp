@@ -4,7 +4,7 @@
 // VC8 passes the result string in the first, hidden stack argument.
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString&);
 
-struct SoundParamInfo { int unk0; float unk4, lo, hi; int unk10, unk14; };
+#include "EclipsePrivate/CContent_FMOD.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -49,13 +49,13 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
     while (true) {
         if (idx >= curves.size()) break;
         if (CurveAt(idx)->HasVertices() && unk28) {
-            SoundParamInfo info;
+            EclipsePrivate::ParamInfo info;
             float v = EvalCurve(idx, (volatile float&)tLocal);
             if (unk28->GetParameterInfoByIndex(idx, &info)) {
                 float val = (float)((v + 100.0) / 100.0);
-                if (val > info.hi) val = info.hi;
-                if (val < info.lo) val = info.lo;
-                info.unk4 = val;
+                if (val > info.rangeMax) val = info.rangeMax;
+                if (val < info.rangeMin) val = info.rangeMin;
+                info.value = val;
                 unk28->SetParameterByIndex(idx, &info);
             }
         }

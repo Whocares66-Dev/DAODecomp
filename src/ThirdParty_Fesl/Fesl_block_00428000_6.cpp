@@ -1,5 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdlib.h>
 #include <stdio.h>
+#include "Fesl/Allocator.h"
 
 struct Entry { int pad[2]; int key; Entry* next; };
 struct Query { int pad[6]; int key; };
@@ -15,19 +17,14 @@ struct FeslObject {
 };
 
 extern "C" int __cdecl printf(const char*, ...);
-struct Allocator {
-    virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3();
-    virtual void f4(); virtual void f5(); virtual void f6();
-    virtual void* alloc(unsigned, int);
-};
 struct Context;
 struct Object { Object* FUN_00428A90(Context*); };
 struct Context { char pad[0xd4]; Object* unkD4; };
-extern Allocator* DAT_00C1D9E0;
+extern Fesl::Allocator* DAT_00C1D9E0;
 extern Context* DAT_00C1D9E4;
 static __forceinline Object* Make(Context* context) {
     void* p;
-    if (DAT_00C1D9E0) p = DAT_00C1D9E0->alloc(0x1c, 0);
+    if (DAT_00C1D9E0) p = DAT_00C1D9E0->vf07_Allocate(0x1c, 0);
     else p = malloc(0x1c);
     if (p) return ((Object*)p)->FUN_00428A90(context);
     return 0;
@@ -105,12 +102,52 @@ struct FeslRecord { int unk0; FeslField unk4; FeslField unk10; };
 struct FeslContext { void FUN_00424690(const char *, const char *); };
 // Reads two fields and forwards their text to the context.
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <Fesl/Allocator.h>
+
+
+namespace Fesl {
+
+class FeslBase1_0042B840 {
+public:
+    virtual ~FeslBase1_0042B840() {}
+};
+
+class FeslBase2_0042B840 {
+public:
+    virtual ~FeslBase2_0042B840() {}
+};
+
+class FeslUnknown_0042B840 : public FeslBase1_0042B840, public FeslBase2_0042B840 {
+public:
+    FeslUnknown_0042B840();
+
+    static void operator delete(void* p) {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(p, 0);
+        else
+            free(p);
+    }
+};
+}
+
 // From src/ThirdParty_Fesl/0x00429B90_FUN_00429B90.cpp
 // FUNCTION: 0x00429B90
 void FUN_00429B90() {
     Context* context = DAT_00C1D9E4;
     if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
     DAT_00C1D9E4->unkD4 = Make(context);
+}
+
+// From src/ThirdParty_Fesl/0x0042B840_FUN_0042B840.cpp
+// Scalar deleting destructor of FeslUnknown_0042B840 (two bases with vftable 0x00AE4B7C, FESL operator delete).
+// FUNCTION: 0x0042B840 Fesl::FeslUnknown_0042B840::`scalar deleting destructor'
+namespace Fesl {
+FeslUnknown_0042B840::FeslUnknown_0042B840() {}
+
 }
 
 // From src/ThirdParty_Fesl/0x0042BA50_FUN_0042BA50.cpp

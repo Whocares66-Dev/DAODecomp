@@ -18,9 +18,6 @@ struct FeslDerived : FeslBaseA, FeslBaseB {
 // Processes completed entries and clears their callbacks.
 
 extern "C" int __cdecl printf(const char*, ...);
-typedef struct { void* unk0[7]; void* (__thiscall *allocate)(void*, unsigned, int); } AllocatorVtable;
-typedef struct { AllocatorVtable* vtable; } Allocator;
-extern Allocator* DAT_00C1D9E0;
 typedef struct { void* FUN_00427EC0(int); } Object;
 // Allocates and initializes a 0x17c-byte object.
 

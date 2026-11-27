@@ -2,9 +2,10 @@
 #include <string.h>
 #include <stdio.h>
 #include "Physics/IPhysicsTriggerReport.h"  // verified class header (tools/adopt.py)
+#include "Fesl/Allocator.h"
 
-struct FeslAllocator { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void* alloc(unsigned, int); };
-extern FeslAllocator* DAT_00C1D9E0;
+
+extern Fesl::Allocator* DAT_00C1D9E0;
 // Allocates and clears an array with a trailing sentinel.
 
 struct TagSource { int FUN_0041FC40(char* buffer); };

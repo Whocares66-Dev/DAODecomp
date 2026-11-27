@@ -1,6 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
 #include <string.h>
 #include <new>
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Physics/JointPrototype.h"
 
 
 struct FeslKey { int a, b; };
@@ -114,20 +115,6 @@ typedef struct { int data[36]; void FUN_004392B0(); } Entry;
 extern int (*DAT_00BF1E08)(const void*, const void*);
 // Compares two entries and releases their contents.
 
-namespace Graphics {
-
-}
-
-namespace Physics {
-class JointPrototype : public Graphics::IMemoryFootprint {
-public:
-    JointPrototype();
-    virtual void CreateJoint() = 0;
-    virtual void Clone() = 0;
-    virtual ~JointPrototype();
-    JointPrototype* ScalarDeletingDtor(unsigned flags);
-};
-}
 
 struct Elem { int data[8]; };
 void* __stdcall FUN_0041CE80(unsigned, int);
@@ -171,6 +158,54 @@ struct Rec {
 };
 
 // Copies a record: two 32-byte arrays, five ints, a FeslDateTime and a sub-object.
+
+#include <new>
+struct FeslAllocTag {
+    int unk;
+    void FUN_0041CE70(const FeslAllocTag*);
+};
+struct FeslStorage {
+    char* begin; char* current;
+    FeslStorage* FUN_0042A250(char*, char*);
+};
+struct FeslBuffer : FeslStorage {
+    char* end;
+    FeslAllocTag allocTag;
+    void FUN_00433270(const char*, const char*);
+    __forceinline FeslBuffer(const FeslBuffer& o) {
+        begin = 0; current = 0; end = 0;
+        allocTag.FUN_0041CE70(&o.allocTag);
+        FUN_00433270(o.begin, o.current);
+    }
+};
+struct FeslVecAlloc {
+    void* FUN_0041CE80(unsigned bytes, int flags);
+    void FUN_0041CEC0(void* data, int bytes);
+};
+struct FeslIter {
+    FeslBuffer* p;
+    __forceinline FeslIter() {}
+    __forceinline FeslIter(FeslBuffer* x) : p(x) {}
+    __forceinline FeslBuffer* base() const { return p; }
+};
+struct FeslFalseType { __forceinline FeslFalseType() {} };
+FeslIter FUN_00438AC0(FeslIter first, FeslIter last, FeslIter dest, FeslFalseType) {
+    FeslIter cur = dest;
+    for (; first.p != last.p; ++first.p, ++cur.p)
+        ::new((void*)cur.p) FeslBuffer(*first.p);
+    return cur;
+}
+static __forceinline FeslIter ucopy(FeslIter f, FeslIter l, FeslIter d) {
+    return FUN_00438AC0(f, l, d, FeslFalseType());
+}
+FeslBuffer* __cdecl FUN_00438B20(FeslBuffer* first, FeslBuffer* last, FeslBuffer* dest);
+namespace eastl {
+template<class T> struct vector {
+    T* mpBegin; T* mpEnd; T* mpCapacity; FeslVecAlloc mAllocator;
+    void FUN_00438650(T*, T*);
+    void FUN_0043A9E0(FeslIter position, const T& value);
+};
+}
 
 // From src/ThirdParty_Fesl/0x00438300_FUN_00438300.cpp
 // FUNCTION: 0x00438300
@@ -331,4 +366,31 @@ Rec* Rec::operator=(const Rec& rhs) {
     dt = rhs.dt;
     s.FUN_00438DF0(&rhs.s);
     return this;
+}
+
+// From src/ThirdParty_Fesl/0x0043A9E0_FUN_0043A9E0.cpp
+// Inserts a copy of a buffer at pos, growing the vector if its storage is full.
+// FUNCTION: 0x0043A9E0
+void eastl::vector<FeslBuffer>::FUN_0043A9E0(FeslIter position, const FeslBuffer& value) {
+    if (mpEnd != mpCapacity) {
+        const FeslBuffer* pValue = &value;
+        FeslBuffer* pPosition = position.base();
+        if (pValue >= pPosition && pValue < mpEnd) ++pValue;
+        ::new((void*)mpEnd) FeslBuffer(*(mpEnd - 1));
+        FUN_00438B20(pPosition, mpEnd - 1, mpEnd);
+        if (pValue != pPosition) pPosition->FUN_0042A250(pValue->begin, pValue->current);
+        ++mpEnd;
+    } else {
+        unsigned nPrevSize = unsigned(mpEnd - mpBegin);
+        unsigned nNewSize = nPrevSize ? (2 * nPrevSize) : 1;
+        FeslBuffer* pNewData = nNewSize ? static_cast<FeslBuffer*>(mAllocator.FUN_0041CE80(nNewSize * sizeof(FeslBuffer), 0)) : 0;
+        FeslBuffer* pNewEnd = ucopy(FeslIter(mpBegin), position, FeslIter(pNewData)).base();
+        ::new((void*)pNewEnd) FeslBuffer(value);
+        pNewEnd = ucopy(position, FeslIter(mpEnd), FeslIter(++pNewEnd)).base();
+        FUN_00438650(mpBegin, mpEnd);
+        if (mpBegin) mAllocator.FUN_0041CEC0(mpBegin, (mpCapacity - mpBegin) * sizeof(FeslBuffer));
+        mpBegin = pNewData;
+        mpEnd = pNewEnd;
+        mpCapacity = pNewData + nNewSize;
+    }
 }

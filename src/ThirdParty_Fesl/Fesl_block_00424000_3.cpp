@@ -1,15 +1,12 @@
 #include <stdlib.h>
 #include <stddef.h>
+#include "Fesl/Allocator.h"
 
 struct FeslUnknown { int pad0[20]; float unk50; void Set(float value); };
 
 extern "C" int printf(const char*, ...);
-struct FeslAllocator {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void v4(); virtual void v5(); virtual void v6();
-    virtual void* Alloc(int size, int flags);
-};
-extern FeslAllocator* DAT_00C1D9E0;
+
+extern Fesl::Allocator* DAT_00C1D9E0;
 struct FeslObjBase {
     virtual void f0();
     int a, b;
@@ -25,7 +22,7 @@ struct Holder {
 static __forceinline void* FeslAlloc(int n)
 {
     if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0) return DAT_00C1D9E0->Alloc(n, 0);
+    if (DAT_00C1D9E0) return DAT_00C1D9E0->vf07_Allocate(n, 0);
     return malloc(n);
 }
 inline void* operator new(size_t, void* p) { return p; }
@@ -102,6 +99,30 @@ struct Unknown {
     int pad[0x22];
     unsigned long long FUN_00425560();
 };
+
+struct Args { int a, b; volatile int c; int d, e, f; };
+// The object's class name is unknown; its vtable is present in the instructions.
+struct {
+    virtual void slot0();
+    virtual void slot4();
+    virtual void slot8();
+    virtual void slotC();
+    virtual void slot10();
+    virtual void slot14();
+    virtual void slot18(int, Args*, int);
+
+// From src/ThirdParty_Fesl/0x00424F80_FUN_00424F80.cpp
+    // Initializes a six-word argument block and forwards it through virtual slot 0x18.
+    // FUNCTION: 0x00424F80
+    __declspec(noinline) void FUN_00424F80(int a, int b, int c) {
+        Args args;
+        args.c = 0;
+        args.a = 0; args.b = 0; args.d = 0; args.e = 0; args.f = 0;
+        args.c = b;
+        slot18(a, &args, c);
+    }
+} *object;
+void emit(int a, int b, int c) { object->FUN_00424F80(a,b,c); }
 
 // From src/ThirdParty_Fesl/0x004250D0_FUN_004250D0.cpp
 // FUNCTION: 0x004250D0

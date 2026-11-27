@@ -18,25 +18,6 @@ public:
     void vfunction11(float value, int arg);
 };
 
-class GFxConstShapeWithStyles {
-public:
-    int pad0[15];
-    int field_0x3C;
-    int pad1;
-    int field_0x44;
-    int vfunction12(int* param_1);
-};
-
-class GFxShapeWithStyles {
-public:
-    char pad0[0x68];
-    unsigned field_68;
-    unsigned field_6C;
-    int vfunction12(unsigned* out);
-};
-
-// Writes the style count and returns the value at +0x68 when the count is nonzero.
-
 struct GASStringNode {
     int pad0[3];
     unsigned refCount;

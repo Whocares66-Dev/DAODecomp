@@ -9,6 +9,7 @@
 #include "Physics/SphereShapePrototype.h"
 #include "Physics/ShapePrototype.h"
 #include "Graphics/IMemoryFootprint.h"
+#include "Fesl/Allocator.h"
 
 void operator delete(void*);
 
@@ -85,7 +86,6 @@ struct FeslCollection {
     int **items;
     void FUN_00435C60(const char* name, unsigned destination);
 };
-namespace Fesl { struct Allocator { static Allocator* GetInstance(); virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void* allocate(unsigned, int); virtual void release(void*, int); }; }
 void __fastcall FUN_00434ED0(int **, void*, int*, int*);
 __forceinline void CopyRecords(int* first, int* last, int* dest) {
     memmove(dest, first, (char*)last - (char*)first);
@@ -253,10 +253,10 @@ void FeslCollection::FUN_00435C60(const char* name, unsigned destination) {
             int* last = ((int* volatile*)v)[1];
             if (pos + 1 < last) CopyRecords(pos + 1, last, pos);
             --v[1];
-            Fesl::Allocator::GetInstance()->release((void*)value, 0);
+            Fesl::Allocator::GetInstance()->vf08_Free((void*)value, 0);
         }
         if (items) {
-            FeslRecord* p = (FeslRecord*)Fesl::Allocator::GetInstance()->allocate(0x90, 0);
+            FeslRecord* p = (FeslRecord*)Fesl::Allocator::GetInstance()->vf07_Allocate(0x90, 0);
             int value = (int)p;
             if (p) memset(p, 0, 0x90);
             *p = record;

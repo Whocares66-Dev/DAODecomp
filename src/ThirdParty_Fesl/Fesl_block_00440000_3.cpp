@@ -1,7 +1,8 @@
 #include <intrin.h>
 #include "Stub.h"
 #include <string.h>
-#include "Physics/IPhysicsTriggerReport.h"  // verified class header (tools/adopt.py)
+#include "Physics/IPhysicsTriggerReport.h"
+#include "Fesl/Allocator.h"
 
 typedef void (__thiscall *FeslVirtualMethod)(void*, int, int, int, int);
 
@@ -184,6 +185,27 @@ struct FeslVtable {
 };
 // Forwards three arguments to virtual slot 0x34 with a zero third argument.
 
+struct FeslValue { int unk0,unk4; __int64 unk8,unk10; };
+struct FeslOwnerLink;
+struct FeslInsertResult { FeslOwnerLink* node; bool inserted; };
+struct FeslTree { int unk0; FeslOwnerLink* head; FeslOwnerLink** FUN_00442250(FeslOwnerLink**, FeslValue*); };
+struct FeslBufferOwner { virtual void f0(); virtual FeslBufferOwner* f1(); int pad[0x37]; FeslTree tree; };
+struct FeslOwnerLink { virtual void f0(); virtual FeslBufferOwner* f1(); FeslOwnerLink* next; };
+struct OwnerSet { void FUN_00442F90(FeslInsertResult* out, FeslBufferOwner** key, int unused); };
+struct FeslOwnerList {
+ int pad[6];
+ FeslOwnerLink* head;
+ void FUN_004435B0(FeslValue* value, OwnerSet* set);
+};
+
+struct Src { int pad[16]; };
+struct FeslFields { int pad[16]; void* FUN_00424460(unsigned char*, int); void FUN_004244C0(); };
+struct Fesl_Holder { void FUN_00443B80(Src*, const int*); void FUN_00443E60(int*, unsigned, int*, const int*); };
+struct FeslService { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(FeslFields*, int, int, void*, unsigned); virtual void v10(FeslFields*, int, int, int*, unsigned, int, int); };
+struct FeslTop { virtual void v0(); virtual FeslService* v1(); };
+FeslTop* FUN_0041E250();
+struct Pair { int a, b; };
+
 // From src/ThirdParty_Fesl/0x00440450_FUN_00440450.cpp
 // FUNCTION: 0x00440450
 ReceiverForVtable<DAT_00AE57B0>::~ReceiverForVtable() throw() {
@@ -254,4 +276,55 @@ void* Data::FUN_00442970(const void* source) {
     dst->unkB9 = src->unkB9;
     dst->unkDD = src->unkDD;
     return dst;
+}
+
+// From src/ThirdParty_Fesl/0x004435B0_FUN_004435B0.cpp
+// Adds every listed owner whose tree holds the value to the given set.
+// FUNCTION: 0x004435B0
+void FeslOwnerList::FUN_004435B0(FeslValue* value, OwnerSet* set) {
+ if (!value) return;
+ FeslOwnerLink* first = head;
+ if (first) {
+ FeslOwnerLink* node = first;
+ do {
+   FeslBufferOwner* entry = 0;
+   if (node) { entry = node->f1(); node = node->next; }
+   FeslOwnerLink* it;
+   FeslTree* tree = &entry->tree;
+   tree->FUN_00442250(&it, value);
+   if (it != (FeslOwnerLink*)&tree->head) {
+     unsigned flag;
+     *(bool*)&flag = false;
+     FeslInsertResult result;
+     FeslBufferOwner* e = entry;
+     set->FUN_00442F90(&result, &e, flag);
+   }
+ } while (node);
+ }
+}
+
+// From src/ThirdParty_Fesl/0x00443E60_FUN_00443E60.cpp
+// Builds a request from one or two arrays and submits it.
+// FUNCTION: 0x00443E60
+void Fesl_Holder::FUN_00443E60(int* a, unsigned count, int* b, const int* values) {
+ FeslFields fields;
+ unsigned char* mem;
+ if (!b) {
+  unsigned size=count*0x50+0x100;
+  mem=(unsigned char*)Fesl::Allocator::GetInstance()->vf07_Allocate(size,2);
+  fields.FUN_00424460(mem,size);
+  FUN_0041E250()->v1()->v10(&fields,0,0,a,count,0,0);
+  FUN_00443B80((Src*)&fields,values);
+ } else {
+  unsigned size=count*0x70+0x100;
+  mem=(unsigned char*)Fesl::Allocator::GetInstance()->vf07_Allocate(size,2);
+  fields.FUN_00424460(mem,size);
+  Pair* pairs=(Pair*)Fesl::Allocator::GetInstance()->vf07_Allocate(count*8,2);
+  for (unsigned i=0;i<count;i++) { pairs[i].a=b[i]; pairs[i].b=a[i]; }
+  FUN_0041E250()->v1()->v9(&fields,0,0,pairs,count);
+  FUN_00443B80((Src*)&fields,values);
+  Fesl::Allocator::GetInstance()->vf08_Free(pairs,2);
+ }
+ Fesl::Allocator::GetInstance()->vf08_Free(mem,2);
+ fields.FUN_004244C0();
 }

@@ -11,3 +11,5 @@ GASBitmapDataProto::GASBitmapDataProto(GASStringContext* sc, GASObject* prototyp
 {
     InitFunctionMembers(sc, DAT_00B501A8, prototype);
 }
+
+// FUNCTION: 0x009B9590 GASPrototype<GASBitmapData>::GetMemberRaw

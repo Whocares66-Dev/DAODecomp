@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "Fesl/Allocator.h"
 
 void __cdecl operator delete(void*);
 
@@ -21,11 +22,7 @@ struct FeslObject {
 
 // Copies two fields into the supplied Fesl object and returns its result state.
 
-extern struct {
-    virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c();
-    virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1c();
-    virtual void Free(void*, int);
-} *DAT_00C1D9E0;
+extern Fesl::Allocator* DAT_00C1D9E0;
 struct FESL { static void Free(void*, unsigned, unsigned); };
 
 struct FeslEnum {

@@ -1,13 +1,8 @@
+#include "CResGFF.h"
 #include "CCTriggerAudioMusicVolume.h"
 #include "SoundManager.h"
 #include "CClientExoApp.h"
 #include "Gff4/RootedFile.h"
-
-class CResGFF
-{
-public:
-    int ReadFieldINT(void* structRef, const char* label, int* success, int defaultValue);
-};
 
 // From src/Audio/0x00799350_CCTriggerAudioMusicVolume_SetEnterState.cpp
 // FUNCTION: 0x00799350
@@ -48,11 +43,11 @@ void CCTriggerAudioMusicVolume::OnExit(bool controlled)
 int CCTriggerAudioMusicVolume::ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int mode)
 {
     void* structHandle = gffStruct;
-    unk510 = ((CResGFF*)gff)->ReadFieldINT(structHandle, "EnterState", (int*)&gffStruct, 0);
-    unk514 = ((CResGFF*)gff)->ReadFieldINT(structHandle, "ExitState", (int*)&gffStruct, 0);
-    unk518 = (float)((CResGFF*)gff)->ReadFieldINT(structHandle, "EnterStateDelay", (int*)&gffStruct, 0)
+    unk510 = ((CResGFF*)gff)->ReadFieldINT((unsigned int*)structHandle, "EnterState", (int*)&gffStruct, 0);
+    unk514 = ((CResGFF*)gff)->ReadFieldINT((unsigned int*)structHandle, "ExitState", (int*)&gffStruct, 0);
+    unk518 = (float)((CResGFF*)gff)->ReadFieldINT((unsigned int*)structHandle, "EnterStateDelay", (int*)&gffStruct, 0)
         * 0.0010000000474974513;
-    unk51C = (float)((CResGFF*)gff)->ReadFieldINT(structHandle, "ExitStateDelay", (int*)&gffStruct, 0)
+    unk51C = (float)((CResGFF*)gff)->ReadFieldINT((unsigned int*)structHandle, "ExitStateDelay", (int*)&gffStruct, 0)
         * 0.0010000000474974513;
     if (gffStruct != 0) {
         if (CCTrigger::ReadFields(gff, (unsigned int*)structHandle, mode) != 0) {

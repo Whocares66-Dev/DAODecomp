@@ -7,9 +7,7 @@ namespace Graphics { class Material; class MaterialObject; class MaterialPixelSh
 namespace GraphicsStructures { class Mesh; class Morph; class ObjectBlueprint; }
 
 // the exe calls empty out of line (0x0086BEE0, one folded body)
-namespace std {
-template<> bool vector<Multithreading::SynchSafePointer<void>*>::empty() const;
-}
+template<> bool std::vector<Multithreading::SynchSafePointer<void>*>::empty() const;
 
 // From src/Core/0x004FA600_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp
 // FUNCTION: 0x004FA600

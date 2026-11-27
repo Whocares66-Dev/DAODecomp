@@ -21,6 +21,7 @@
 #include "GoToRedeemCodeMessage.h"
 #include "GUIPRCDialogResultMessage.h"
 #include "LocString.h"
+#include "ECBase/ECDynArray.h"
 
 namespace Messages {
 bool Send(void* message, void* receiver);
@@ -43,6 +44,33 @@ bool GUI::GUIContentManager::OpenRedeemCodePage()
     }
     OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
     return true;
+}
+
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+class PRCInstalledContent;
+typedef ECBase::ECDynArray<PRCInstalledContent*> ContentArray;
+static __forceinline PRCInstalledContent*& ContentAt(ContentArray* a, unsigned n) {
+    if (!(n < a->InlineSize())) _invalid_parameter_noinfo();
+    PRCInstalledContent** slot = &a->RawFirstRef()[n];
+    _ReadWriteBarrier();
+    return *slot;
+}
+static __forceinline PRCInstalledContent*& ContentIndex(ContentArray* a, unsigned n) {
+    if (!(n < a->InlineSize())) _invalid_parameter_noinfo();
+    if (n < a->InlineSize()) return ContentAt(a, n);
+    return ContentArray::s_default;
+}
+
+// FUNCTION: 0x004AAA40
+unsigned GUI::GUIContentManager::ContentIdAt(unsigned index) {
+    unsigned result = 0;
+    ContentArray* a = (ContentArray*)((Stub*)((char*)this + 0x88))->GetAddress_0xC();
+    if (index < a->InlineSize()) {
+        if (index < a->InlineSize()) result = (unsigned)ContentIndex(a, index);
+        else result = (unsigned)ContentArray::s_default;
+    }
+    return result;
 }
 
 // FUNCTION: 0x00722AA0

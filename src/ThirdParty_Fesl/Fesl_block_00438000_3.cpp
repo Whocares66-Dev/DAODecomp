@@ -1,5 +1,5 @@
 #include <new>
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Physics/JointPrototype.h"
 
 typedef void (*Callback)();
 extern void* DAT_00BF1E10;
@@ -53,20 +53,6 @@ struct FeslList {
     void Clear();
 };
 
-namespace Graphics {
-
-}
-
-namespace Physics {
-class JointPrototype : public Graphics::IMemoryFootprint {
-public:
-    JointPrototype();
-    virtual void CreateJoint() = 0;
-    virtual void Clone() = 0;
-    virtual ~JointPrototype();
-    JointPrototype* ScalarDeletingDtor(unsigned flags);
-};
-}
 
 struct Obj { int pad[16]; };
 struct Entry { bool FUN_00439950(int, int, int); };
@@ -134,6 +120,16 @@ struct FUN_0043B260_Obj {
     void FUN_0043ac60(FUN_00438690_Obj* pos, int* param);
     FUN_00438690_Obj* FUN_0043B260(FUN_00438690_Obj* pos, int* param);
 };
+
+struct Value { virtual void f0(); virtual int count(); virtual void* find(const char*); };
+struct Stamp { __int64 time; int flag; };
+struct Result { void FUN_00436EC0(Stamp*); };
+struct Clock2 { virtual void f0(); virtual void f1(); virtual __int64 f2(); };
+struct Clock1 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual Clock2* f10(); };
+struct Root { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual Clock1* f18(); };
+extern Root* DAT_00C1D9E4;
+bool FUN_00436E80();
+struct FeslObject { char pad[0x50]; Value value; void FUN_0043B390(); Result* FUN_0043B620(const char*); };
 
 // From src/ThirdParty_Fesl/0x004383E0_FUN_004383E0.cpp
 // FUNCTION: 0x004383E0
@@ -290,4 +286,16 @@ FUN_00438690_Obj* FUN_0043B260_Obj::FUN_0043B260(FUN_00438690_Obj* pos, int* par
             oldEnd->FUN_00438690(param);
     }
     return (FUN_00438690_Obj*)((char*)begin + index * 0x20);
+}
+
+// From src/ThirdParty_Fesl/0x0043B620_FUN_0043B620.cpp
+// Finds an entry and records its timestamp when enabled.
+// FUNCTION: 0x0043B620
+Result* FeslObject::FUN_0043B620(const char* name) {
+ if (!name || !*name) return 0;
+ if (value.count() <= 0) { FUN_0043B390(); return (Result*)value.find(name); }
+ Result* result = (Result*)value.find(name);
+ if (!result) { FUN_0043B390(); result = (Result*)value.find(name); }
+ if (FUN_00436E80()) { Stamp stamp; stamp.time = DAT_00C1D9E4->f18()->f10()->f2(); stamp.flag = 1; result->FUN_00436EC0(&stamp); }
+ return result;
 }

@@ -2,6 +2,8 @@
 #include "ECBase/ECString.h"
 #include <sstream>
 
+std::wistream& __cdecl FUN_004D29F0(std::wistream& stream, unsigned char& value);
+
 // From src/Data/0x0062BA50_SmartData_Attribute_operator.cpp
 typedef SmartData::Attribute<struct AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage,
     SmartData::ObserverNotification>
@@ -15,9 +17,16 @@ bool operator==(AbilityAttr& a, AbilityAttr& b)
     return x == y;
 }
 
-// From src/Data/0x0073B050_SmartData_ConvertBoolToString.cpp
-namespace SmartData
+namespace SmartData {
+
+// FUNCTION: 0x0073AFA0
+void ConvertBoolFromString(void* text, unsigned char* out)
 {
+    std::wstringstream stream;
+    static_cast<const ECBase::ECString*>(text)->WriteTo(stream);
+    FUN_004D29F0(stream, *out);
+}
+
 // FUNCTION: 0x0073B050
 void __cdecl ConvertBoolToString(const unsigned char* value, ECBase::ECString* outString)
 {

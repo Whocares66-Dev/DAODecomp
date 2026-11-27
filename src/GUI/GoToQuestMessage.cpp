@@ -1,23 +1,6 @@
+#include "Messages/DataStream.h"
 #include "GUI/GoToQuestMessage.h"
 #include "ECBase/ECString.h"
-
-class Archive {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void* p);
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void* p);
-};
 
 // From src/GUI/0x006058C0_GUI_GoToQuestMessage_GoToQuestMessage.cpp
 // FUNCTION: 0x006058C0
@@ -73,8 +56,8 @@ void GUI::GoToQuestMessage::InitType()
 // FUNCTION: 0x00609170
 void GUI::GoToQuestMessage::Read(void* ar)
 {
-    ((Archive*)ar)->Slot5(&this->text);
-    ((Archive*)ar)->Slot13(&this->flag);
+    ((Messages::DataStream*)ar)->ReadString(&this->text);
+    ((Messages::DataStream*)ar)->ReadBool(&this->flag);
 }
 
 // From src/GUI/0x006091A0_GUI_GoToQuestMessage_GetName.cpp

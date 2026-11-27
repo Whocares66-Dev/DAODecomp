@@ -85,15 +85,6 @@ struct FUN_00933850_Object {
     int FUN_00933850(int index);
 };
 
-class Stub {
-public:
-    virtual void unused();
-    virtual void invoke(int, int, int*);
-    Stub* GetDword_0x4();
-};
-
-// Invokes the wrapped object's second virtual method when present.
-
 typedef void (__thiscall *Callback)(void*, int, int, void*);
 typedef struct { Callback* vtable; } Object;
 typedef struct { int unk0; Object* unk4; char unk8; } Args;

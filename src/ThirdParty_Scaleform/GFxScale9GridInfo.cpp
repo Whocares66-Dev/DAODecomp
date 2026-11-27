@@ -139,6 +139,34 @@ void GFxScale9GridInfo::Compute()
     ResultingGrid.Bottom = y2;
 }
 
+// FUNCTION: 0x009D4EB0
+GRectF GFxScale9GridInfo::AdjustBounds(const GRectF& bounds) const
+{
+    Float x0 = bounds.Left, y0 = bounds.Top;
+    Float x1 = bounds.Right, y1 = bounds.Top;
+    Float x2 = bounds.Right, y2 = bounds.Bottom;
+    Float x3 = bounds.Left, y3 = bounds.Bottom;
+    Transform(&x0, &y0);
+    Transform(&x1, &y1);
+    Transform(&x2, &y2);
+    Transform(&x3, &y3);
+
+    Float left = x0, top = y0, right = x0, bottom = y0;
+    if (x1 < left) left = x1;
+    if (y1 < top) top = y1;
+    if (right < x1) right = x1;
+    if (bottom < y1) bottom = y1;
+    if (x2 < left) left = x2;
+    if (y2 < top) top = y2;
+    if (right < x2) right = x2;
+    if (bottom < y2) bottom = y2;
+    if (x3 < left) left = x3;
+    if (y3 < top) top = y3;
+    if (right < x3) right = x3;
+    if (bottom < y3) bottom = y3;
+    return GRectF(left, top, right, bottom);
+}
+
 // FUNCTION: 0x009D5070 std::garray<GFxScale9GridInfo::ImgAdjust>::resize_impl
 template void GTL::garray<GFxScale9GridInfo::ImgAdjust>::resize_impl(UPInt);
 

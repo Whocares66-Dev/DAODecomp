@@ -8384,6 +8384,12 @@ loop:
 done:;
 }
 
+// FUNCTION: 0x006BD3B0
+CCCreature* CCCreature::Clone()
+{
+    return new CCCreature(*this);
+}
+
 // FUNCTION: 0x006BD420
 void CCCreature::RegisterHandler_UnequipItemMessage()
 {

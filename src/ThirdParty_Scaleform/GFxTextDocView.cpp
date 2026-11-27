@@ -1262,6 +1262,8 @@ void GFxTextDocView::UpdateHighlight(const GFxTextHighlightDesc& descArg)
     pHighlight->Invalidate();
 }
 
+// FUNCTION: 0x00990C90 GFxTextLineBuffer::Iterator::InsertNewLine
+
 // FUNCTION: 0x00990D60
 void GFxTextDocView::SetText(const char* utf8StringArg, UPInt stringSizeArg)
 {
@@ -1865,6 +1867,8 @@ UPInt GFxTextDocView::EditCommand(GFxTextDocView::CommandType cmdIdArg, const vo
     }
     return resVar;
 }
+
+// FUNCTION: 0x00992960 GFxParagraphFormatter::InitCustomWordWrapping
 
 // FUNCTION: 0x00992A50
 void GFxParagraphFormatter::FinalizeLine()

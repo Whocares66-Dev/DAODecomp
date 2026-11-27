@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "Fesl/Allocator.h"
 
 class FeslBuf { public: char pad[0x18]; unsigned unk18; void Reset(); };
 class FeslObject : public FeslBuf { public: void FUN_00424690(const char*, const char*); void FUN_00424580(const char*, unsigned); void FUN_00427C70(FeslObject*, const char*, unsigned, unsigned, int, int); void FUN_0042C7B0(FeslObject*, const char*, struct Event*, unsigned*, unsigned); };
@@ -34,11 +35,7 @@ void __fastcall FUN_004323C0(void*);
 namespace DirtySDK { void NetConnIdle(); }
 // Runs the service hub and network idle processing.
 
-extern struct {
-    virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c();
-    virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1c();
-    virtual void Free(void*, int);
-} *DAT_00C1D9E0;
+extern Fesl::Allocator* DAT_00C1D9E0;
 struct Holder {
     void* begin;
     void* end;
@@ -220,7 +217,7 @@ void Holder::FUN_0042ED10()
     void* p = begin;
     if (p && p != inlineBuf) {
         if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0) DAT_00C1D9E0->Free(p, 0);
+        if (DAT_00C1D9E0) DAT_00C1D9E0->vf08_Free(p, 0);
         else free(p);
     }
 }

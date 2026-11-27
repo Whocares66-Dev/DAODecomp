@@ -2,23 +2,6 @@
 #include <stddef.h>
 #include <string.h>
 
-class GFxEditTextCharacter {
-public:
-    class TextDocumentListener {
-    public:
-        void FUN_009208D0(int);
-    };
-    virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3();
-    virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7();
-    virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11();
-    virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15();
-    virtual GFxEditTextCharacter* f16();
-    char pad[0x9c6];
-    char unk9CA;
-};
-
-// Marks the character returned by the enclosing object's virtual method dirty.
-
 namespace GMemory { void __stdcall Free(void*); }
 struct RefObj { char pad[12]; volatile int refs; void FUN_009802B0(); };
 struct Value { unsigned char type; char pad[3]; RefObj* object; void FUN_00983360(); };

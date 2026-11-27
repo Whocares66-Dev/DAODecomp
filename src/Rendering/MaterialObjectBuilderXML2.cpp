@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include "Math/VectorUA4f.h"
 #include "WideStringStream.h"
+#include "Stub.h"
+#include "Graphics/Material.h"
 
 int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
 void __cdecl XML_SetUserData(void*, void*);
@@ -11,22 +13,12 @@ void __cdecl XML_SetCharacterDataHandler(void*, void*);
 bool __cdecl XML_ParserReset(void*, void*);
 namespace Core { class WideIostream { public: void* WideIostreamClearAndWrite(wchar_t*); }; }
 
-class Stub {
-public:
-    Stub* GetAddress_0x8();
-    Stub* GetDword_0x0();
-    virtual void v0(); virtual void v1(); virtual void v2();
-    virtual void v3(); virtual void v4(); virtual void v5();
-    virtual void* v6(ECBase::ECString*);
-};
-
 namespace Graphics {
 class MaterialObject {
 public:
     int pad[0x158 / 4];
     MaterialObject(void*, int);
     bool ApplyMaterialDefaults();
-    Stub* GetAddress_0x8();
     void AddTextureRequest(void*, void*);
     void SetTextureParameterByName(void*, void*);
     void SetVector4Parameter(void*, void*);
@@ -75,7 +67,7 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short* rawName) {
  else if (p->EqualsNoCase(&ECBase::ECString(L"SoundType"))) { if (f20 && f23) materialObject->SetSoundTypeParameter(&s2c,fE4); }
  else if (p->EqualsNoCase(&ECBase::ECString(L"Override"))) { if (f20) materialObject->SetOverride(s2c); }
  else if (p->EqualsNoCase(&ECBase::ECString(L"Float"))) { if (f20 && f22) materialObject->SetFloatParameter(&s2c,value); }
- else if (p->EqualsNoCase(&ECBase::ECString(L"MaterialObject"))) { if (s64.length() > 0) { materialObject->SetSemantic(materialObject->GetAddress_0x8()->GetDword_0x0()->v6(&s64)); s64.Assign(L""); } }
+ else if (p->EqualsNoCase(&ECBase::ECString(L"MaterialObject"))) { if (s64.length() > 0) { materialObject->SetSemantic(((Graphics::Material*)((Stub*)((Stub*)materialObject)->GetAddress_0x8())->GetDword_0x0())->FindSemanticByName(&s64)); s64.Assign(L""); } }
  v08.pop_back(); f20=0; f21=0; f22=0; f23=0; f24=0; f25=0; f26=0; hasObject=1; f28=0;
 }
 

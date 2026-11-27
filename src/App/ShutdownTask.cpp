@@ -1,43 +1,9 @@
 #include "Eclipse/ShutdownTask.h"
 #include "Multithreading/ThreadManager.h"
 
-namespace D3DDriver {
-class D3DDevice {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void* Slot7();
-    virtual void Slot8();
-};
-}
-
-namespace D3DDriver {
-class D3DGraphicsDriverManager {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual D3DDevice* Slot7();
-    static D3DGraphicsDriverManager* Get();
-};
-}
-
-namespace Eclipse {
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    bool ShutdownSystems();
-};
-}
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/GraphicsDriver.h"
+#include "EclipseGame.h"
 
 // From src/App/0x004027B0_Eclipse_ShutdownTask_GetName.cpp
 // FUNCTION: 0x004027B0
@@ -51,12 +17,12 @@ const char* Eclipse::ShutdownTask::GetName()
 int Eclipse::ShutdownTask::Execute(float dt)
 {
     if (D3DDriver::D3DGraphicsDriverManager::Get() != 0) {
-        if (D3DDriver::D3DGraphicsDriverManager::Get()->Slot7() != 0) {
-            D3DDriver::D3DGraphicsDriverManager::Get()->Slot7()->Slot8();
+        if (D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver() != 0) {
+            D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->vfunction8();
         }
     }
-    Eclipse::EclipseGame::Get()->ShutdownSystems();
-    reinterpret_cast<Multithreading::ThreadManager*>(Multithreading::ThreadManager::Get())->RequestShutdown();
+    EclipseGame::Get()->ShutdownSystems();
+    Multithreading::ThreadManager::Get()->RequestShutdown();
     delete (Multithreading::Task*)this;
     return 3;
 }

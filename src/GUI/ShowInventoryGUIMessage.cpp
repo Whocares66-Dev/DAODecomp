@@ -1,39 +1,8 @@
 #include "GUI/ShowInventoryGUIMessage.h"
 #include "ECBase/ECString.h"
-
-namespace Messages {
-extern int s_classInfo[1];
-}
-
-struct ClassInfoStub {
-    void *parent;
-};
+#include "Messages/DataStream.h"
 
 extern unsigned int DAT_00C33238;
-
-extern ClassInfoStub DAT_00BFB4E0;
-
-extern ClassInfoStub DAT_00BF0C2C;
-
-class Archive {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8(void* p);
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void* p);
-};
-
-
 
 // From src/GUI/0x00606FA0_GUI_ShowInventoryGUIMessage_Create.cpp
 // FUNCTION: 0x00606FA0
@@ -68,7 +37,7 @@ void GUI::ShowInventoryGUIMessage::InitType()
 {
     if ((DAT_00C33238 & 1) == 0) {
         DAT_00C33238 = DAT_00C33238 | 1;
-        DAT_00BFB4E0.parent = &DAT_00BF0C2C;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
 
@@ -76,9 +45,9 @@ void GUI::ShowInventoryGUIMessage::InitType()
 // FUNCTION: 0x006083F0
 void GUI::ShowInventoryGUIMessage::Read(void* ar)
 {
-    ((Archive*)ar)->Slot13(&this->unk4);
-    ((Archive*)ar)->Slot8(&this->unk8);
-    ((Archive*)ar)->Slot13(&this->unkC);
+    static_cast<Messages::DataStream*>(ar)->ReadBool(&this->unk4);
+    static_cast<Messages::DataStream*>(ar)->ReadUInt32(&this->unk8);
+    static_cast<Messages::DataStream*>(ar)->ReadBool(&this->unkC);
 }
 
 // From src/GUI/0x00608430_GUI_ShowInventoryGUIMessage_GetName.cpp

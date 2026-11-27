@@ -132,6 +132,23 @@ void GFxButtonCharacter::AdvanceFrame(bool nextFrame, Float framePos)
     }
 }
 
+// FUNCTION: 0x009709D0
+bool GFxButtonCharacter::GetMember(GASEnvironment* penv, const GASString& name, GASValue* val)
+{
+    if (name.IsStandardMember() && GetStandardMember(GetStandardMemberConstant(name), val, false))
+        return true;
+
+    if (pASButtonObj)
+        return static_cast<GASObjectInterface*>(pASButtonObj.GetPtr())->GetMember(penv, name, val);
+
+    if (penv && name == penv->GetBuiltin(GASBuiltin__global))
+    {
+        val->SetAsObject(penv->GetGC()->pGlobal);
+        return true;
+    }
+    return false;
+}
+
 // From src/ThirdParty_Scaleform/0x00971A90_GFxButtonCharacter_OnButtonEvent.cpp
 // FUNCTION: 0x00971A90
 bool GFxButtonCharacter::OnButtonEvent(const GFxEventId& event)

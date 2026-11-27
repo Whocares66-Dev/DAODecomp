@@ -1,9 +1,10 @@
-#include "Physics/ISimulatable.h"  // verified class header (tools/adopt.py)
+#include "Physics/ISimulatable.h"
 #include <new>
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include "Fesl/Allocator.h"
 
 void operator delete(void*);
 
@@ -20,21 +21,6 @@ struct FeslUnknown {
     void Set2(unsigned short value);
 };
 
-namespace Graphics {
-
-}
-
-namespace Physics {
-class JointPrototype : public Graphics::IMemoryFootprint {
-public:
-    JointPrototype();
-    virtual void CreateJoint() = 0;
-    virtual void Clone() = 0;
-    virtual ~JointPrototype();
-    JointPrototype* ScalarDeletingDtor(unsigned flags);
-};
-}
-
 struct Logger {
  virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3();
  virtual void print(const char*);
@@ -44,8 +30,8 @@ extern Logger* DAT_00c1d9e8;
 struct TitleInfo { int unk0, unk4, unk8, unkc; char unk10[0x20]; char unk30[0x28]; char unk58[0x10]; char unk68[0x10]; char unk78[10]; bool unk82; };
 // Prints the title information through the global logger.
 
-struct FeslAllocator { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void* allocate(unsigned, int); };
-extern FeslAllocator* DAT_00C1D9E0;
+
+extern Fesl::Allocator* DAT_00C1D9E0;
 extern void* PTR_FUN_00AE2668[];
 struct Receiver {
     void FUN_0041F530(void*);
@@ -106,6 +92,35 @@ __forceinline Arguments* init(Arguments* p, int b) {
 }
 // Builds an argument block and forwards it through virtual slot 2.
 
+#include <stdio.h>
+
+struct FeslLogger {
+    virtual ~FeslLogger() {}
+    virtual unsigned char vf1(int a, int b, int c);
+    virtual void vf2(int a);
+    virtual void vf3(int a);
+    virtual void vf4(int a);
+    virtual void vf5(int a);
+    virtual void vf6(int a, const char* b, int c, int d, int e);
+};
+extern FeslLogger* g_feslLogger;
+
+struct FeslStatic {
+    virtual ~FeslStatic() {}
+};
+static __forceinline FeslStatic* GetStatic() {
+    static FeslStatic s;
+    return &s;
+}
+
+struct FeslSink {
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual int vf4(char* buf);
+};
+
 // From src/ThirdParty_Fesl/0x004244C0_FUN_004244C0.cpp
 // FUNCTION: 0x004244C0
 void FUN_004244C0_Class::Init()
@@ -137,4 +152,22 @@ int Owner::FUN_00424530(int key, unsigned index) {
 void __fastcall FUN_00424EC0(Interface* self, void*, int a, int b, int c, int d) {
     Arguments args;
     self->slot2(a, init(&args, b), c, d);
+}
+
+// From src/ThirdParty_Fesl/0x00427710_FUN_00427710.cpp
+// Formats a "verify ... failed" message and logs it.
+// FUNCTION: 0x00427710
+struct FeslVerify : FeslSink {
+    int FUN_00427710(int file, int line, int expr);
+};
+int FeslVerify::FUN_00427710(int p1, int p2, int p3) {
+    int buf[96];
+    sprintf((char*)buf, "verify '%.128s' at %.128s:%ld failed\n", p1, p2, p3);
+    GetStatic();
+    if (g_feslLogger->vf1(6, 0, 0)) {
+        GetStatic();
+        g_feslLogger->vf6(p3, "", p2, p1, p1);
+    }
+    vf4((char*)buf);
+    return 0;
 }

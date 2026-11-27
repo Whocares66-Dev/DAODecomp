@@ -1,8 +1,10 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "Stub.h"
 #include <stddef.h>
 #include <new>
 #include <string.h>
 #include <intrin.h>
+#include "Fesl/Allocator.h"
 
 typedef void (__thiscall *Callback)(void*);
 void __fastcall FUN_00437B70(void*, void*);
@@ -53,7 +55,6 @@ struct FESLObject {
     void* Dispose(unsigned char flags);
 };
 
-void* FUN_0041E210(size_t);
 extern int DAT_00AE1A8C, DAT_00AE54AC, DAT_00AE54A4, DAT_00AE52EC;
 struct Fesl_Buffer { char data[0x34]; Fesl_Buffer* Reset(); };
 struct FeslObject {
@@ -74,7 +75,6 @@ public:
 
 int FUN_0041E7E0(int, int, int);
 unsigned int __fastcall FUN_004346A0(void*, void*, Stub*);
-void __fastcall FUN_004380E0(int*, void*, void (*)(), int, int, int);
 void FUN_00432020();
 struct Request { int type; int first[32]; int second[8]; int rest[256]; int flag; };
 // This anonymous interface records only the observed slot layout, not a class name.
@@ -87,15 +87,6 @@ typedef union {
 } DispatchTarget;
 // Handles an account response and dispatches its result.
 
-namespace Fesl {
-class Allocator {
-public:
- virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3();
- virtual void f4(); virtual void f5(); virtual void f6();
- virtual void* Allocate(unsigned, int);
- static Allocator* GetInstance();
-};
-}
 namespace Physics { class MemoryReadStream { public: void vfunction8(const char*); }; }
 typedef struct { int a, b, c; Physics::MemoryReadStream name; void FUN_00434E40(int); } FeslVectorData;
 void __fastcall FUN_00433800(void*);
@@ -131,6 +122,119 @@ public:
     int error;
     void Write(void* src, size_t count);
 };
+
+namespace Fesl {
+class FeslUnknown_00435840 {
+public:
+    void FUN_00435840(char* text);
+    virtual void FUN_00436150(char* text);
+};
+}
+
+namespace Fesl {
+class FeslUnknown_004362D0 {
+public:
+    void FUN_004362D0();
+    virtual void FUN_00436370();
+};
+}
+
+
+typedef void (*FeslCallback)();
+void FUN_00432090();
+
+struct FeslCallbackList {
+    void FUN_00438090(FeslCallback callback, int arg);
+};
+
+struct FeslSubInfo {
+    char pad0[0x0C];
+    int unkC;
+};
+
+struct FeslOwner {
+    char pad0[0x30];
+    FeslCallbackList unk30;
+    char pad31[0x70 - 0x31];
+    FeslCallbackList* unk70;
+    char pad74[8];
+    FeslSubInfo* unk7C;
+};
+
+struct FeslInitNode {
+    int kind;
+    int unk4;
+    char unk8;
+    unsigned char unk9;
+};
+
+class FeslUnknown_00436020 {
+public:
+    int unk0;
+    FeslOwner* unk4;
+    int unk8;
+    int unkC;
+    int unk10;
+    int unk14;
+    char unk18;
+    void FUN_00436020(int arg, unsigned char flag);
+    void FUN_00436380(FeslInitNode* node);
+};
+
+namespace Fesl {
+class FeslUnknown_00436020 {
+public:
+    void FUN_00436020(void* input, bool flag);
+    virtual void FUN_00436400(void* input, bool flag);
+};
+}
+
+struct FUN_004244C0_Class { void Init(); };
+struct FeslFields { int data[16]; void* FUN_00424460(unsigned char*, int); void Init(); };
+struct FeslState { virtual void f0(); virtual void f4(); virtual int f8(); };
+FeslState* FUN_0041E260();
+struct FeslOutput { virtual void f0(); virtual void f4(); virtual void f8(); virtual void fC(FeslFields*); };
+struct FeslService { virtual FeslOutput* f0(); virtual void f4(); virtual void f8(); virtual void fC(); virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1C(); virtual void f20(); virtual void f24(); virtual void f28(); virtual void f2C(); virtual void f30(); virtual void f34(FeslFields*, void*, void**, int); };
+struct FeslManager { virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0C(); virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1C(); virtual void f20(); virtual void f24(); virtual void f28(); virtual void f2C(); virtual void f30(); virtual void f34(); virtual void f38(); virtual void f3C(); virtual void f40(); virtual void f44(); virtual void f48(); virtual void f4C(); virtual void f50(); virtual void f54(); virtual void f58(); virtual void f5C(); virtual FeslService* f60(); };
+extern FeslManager* DAT_00C1D9E4;
+struct FUN_00436FA0_Class { char pad[0x24]; char unk24[0x24]; char unk48[1]; void FUN_00436FA0(); };
+
+namespace Fesl {
+class FeslUnknown_00437910 {
+public:
+    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
+    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
+    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
+    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
+    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
+    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
+    virtual void vf60(int a, int b, int c);
+    virtual void FUN_00437910(int a, int b, int c);
+};
+}
+
+struct FeslDateTime { int data[3]; FeslDateTime& operator=(const FeslDateTime&); };
+struct FeslRecord {
+    int a, b, c, d;
+    FeslDateTime date;
+    int e;
+    unsigned char bytes20[0x20];
+    unsigned char bytes40[0x20];
+    FeslRecord& operator=(const FeslRecord& rhs);
+};
+
+struct Entry { char pad[0x70]; int unk70; int unk74; char tail[0x10]; };
+struct Group { char pad[0x50]; Entry* unk50; Entry* unk54; char tail[0xc]; };
+struct FeslData { char pad[0x48]; int unk48; char pad4c[0x94]; Group* unkE0; Group* unkE4; };
+
+namespace Fesl {
+struct FeslDateTime {
+ int data[28];
+ FeslDateTime(const FeslDateTime&);
+};
+}
+struct FeslPacketCopy { int data[28]; FeslPacketCopy* copy(const FeslPacketCopy&); };
+struct Node { Node* next; Node* prev; Fesl::FeslDateTime value; };
 
 // From src/ThirdParty_Fesl/0x004340E0_FUN_004340E0.cpp
 // FUNCTION: 0x004340E0
@@ -271,7 +375,7 @@ void __fastcall FUN_00435620(int* self, void*, Stub* arg, int unused) {
 void __fastcall FUN_00435990(FeslVectorData** self, void*, int count) {
  FUN_00433800(self);
  if (!*self) {
-  FeslVectorData* p = (FeslVectorData*)Fesl::Allocator::GetInstance()->Allocate(16, 0);
+  FeslVectorData* p = (FeslVectorData*)Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0);
   *self = p;
   if (p) { p->a = 0; p->b = 0; p->c = 0; p->name.vfunction8("EASTL vector"); }
  }
@@ -296,6 +400,49 @@ void FUN_00436140_Obj::FUN_00436140(int a) {
     }
 }
 
+// From src/ThirdParty_Fesl/0x00436150_FUN_00436150.cpp
+// Virtual thunk forwarding to FeslUnknown_00435840::FUN_00435840.
+// FUNCTION: 0x00436150
+void Fesl::FeslUnknown_00435840::FUN_00436150(char* text) {
+    FUN_00435840(text);
+}
+
+// From src/ThirdParty_Fesl/0x00436370_FUN_00436370.cpp
+// Virtual thunk forwarding to FeslUnknown_004362D0::FUN_004362D0.
+// FUNCTION: 0x00436370
+void Fesl::FeslUnknown_004362D0::FUN_00436370() {
+    FUN_004362D0();
+}
+
+// From src/ThirdParty_Fesl/0x00436380_FUN_00436380.cpp
+// Initialises from an optional kind-5 node, either starting a request or deferring via callback list.
+// FUNCTION: 0x00436380
+void FeslUnknown_00436020::FUN_00436380(FeslInitNode* node)
+{
+    unk10 = 0;
+    unk18 = 0;
+    FeslInitNode* p = node ? (node->kind == 5 ? node : 0) : 0;
+    FeslOwner* owner = unk4;
+    int arg = owner->unk7C->unkC;
+    if (p) {
+        unk14 = p->unk4;
+        if (p->unk8) {
+            FUN_00436020(arg, p->unk9);
+            return;
+        }
+    } else {
+        unk14 = 0;
+    }
+    (owner->unk70 ? owner->unk70 : &owner->unk30)->FUN_00438090(FUN_00432090, arg);
+}
+
+// From src/ThirdParty_Fesl/0x00436400_FUN_00436400.cpp
+// Virtual thunk forwarding to FeslUnknown_00436020::FUN_00436020.
+// FUNCTION: 0x00436400
+void Fesl::FeslUnknown_00436020::FUN_00436400(void* input, bool flag) {
+    FUN_00436020(input, flag);
+}
+
 // From src/ThirdParty_Fesl/0x00436A50_FUN_00436A50.cpp
 // FUNCTION: 0x00436A50
 void FeslBuffer::Write(void* src, size_t count)
@@ -308,4 +455,78 @@ void FeslBuffer::Write(void* src, size_t count)
         memcpy(src, data + offset, count);
         offset += count;
     }
+}
+
+// From src/ThirdParty_Fesl/0x00436FA0_FUN_00436FA0.cpp
+// Serializes the two fields and submits them when the service is in state 4 or 5.
+// FUNCTION: 0x00436FA0
+void FUN_00436FA0_Class::FUN_00436FA0() {
+ if (FUN_0041E260() && (FUN_0041E260()->f8() == 5 || FUN_0041E260()->f8() == 4)) {
+  int buffer[64]; FeslFields fields;
+  fields.FUN_00424460((unsigned char*)buffer, 256);
+  void* p = unk24;
+  DAT_00C1D9E4->f60()->f34(&fields, unk48, &p, 1);
+  DAT_00C1D9E4->f60()->f0()->fC(&fields);
+  ((FUN_004244C0_Class*)&fields)->Init();
+ }
+}
+
+// From src/ThirdParty_Fesl/0x00437910_FUN_00437910.cpp
+// Virtual method forwarding to vftable slot 24 (+0x60) on this.
+// FUNCTION: 0x00437910
+void Fesl::FeslUnknown_00437910::FUN_00437910(int a, int b, int c) {
+    vf60(a, b, c);
+}
+
+// From src/ThirdParty_Fesl/0x00437AD0_FUN_00437AD0.cpp
+// FUNCTION: 0x00437AD0
+FeslRecord& FeslRecord::operator=(const FeslRecord& rhs) {
+    a = rhs.a; b = rhs.b; volatile int* dstc = &c; *dstc = rhs.c;
+    int dcopy = rhs.d;
+    d = dcopy;
+    date = rhs.date;
+    e = rhs.e;
+    for (int i = 0; i < 0x20; ++i) bytes20[i] = rhs.bytes20[i];
+    for (int j = 0; j < 0x20; ++j) bytes40[j] = rhs.bytes40[j];
+    return *this;
+}
+
+// From src/ThirdParty_Fesl/0x00437C20_FUN_00437C20.cpp
+// Clears entry fields in each group unless the state is 3.
+// FUNCTION: 0x00437C20
+void __fastcall FUN_00437C20(FeslData* self, void*, int unused) {
+    if (self->unk48 != 3) {
+        Group* group = self->unkE0;
+        Group* end = self->unkE4;
+        Group* cursor = group;
+        for (; group != end; ++group, ++cursor) {
+            Entry* entry = cursor->unk50;
+            Entry* endEntry = cursor->unk54;
+            Entry* cursorEntry = entry;
+            for (; entry != endEntry; ++entry, ++cursorEntry) {
+                cursorEntry->unk70 = -1;
+                cursorEntry->unk74 = 0;
+            }
+        }
+    }
+}
+
+// From src/ThirdParty_Fesl/0x00437E70_FUN_00437E70.cpp
+// Sorts records in a linked range using the supplied comparison.
+// FUNCTION: 0x00437E70
+void FUN_00437E70(Node* first, Node* last, bool (__cdecl *compare)(Fesl::FeslDateTime, Fesl::FeslDateTime)) {
+ if (first != last) {
+  for (Node* i = first->next; i != last; i = i->next) {
+   Fesl::FeslDateTime value(i->value);
+   Node* previous = i->prev;
+   Node* current = i;
+   while (current != first) {
+    if (!compare(value, previous->value)) break;
+    ((FeslPacketCopy*)&current->value)->copy(*(FeslPacketCopy*)&previous->value);
+    current = current->prev;
+    previous = previous->prev;
+   }
+   ((FeslPacketCopy*)&current->value)->copy(*(FeslPacketCopy*)&value);
+  }
+ }
 }

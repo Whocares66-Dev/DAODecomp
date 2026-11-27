@@ -4,9 +4,7 @@
 #include "Multithreading/SynchSafePointerListBase.h"
 
 // the exe calls push_back out of line (0x0049D170: one folded body for 4-byte elements)
-namespace std {
-template<> void vector<Multithreading::SynchSafePointer<void>*>::push_back(Multithreading::SynchSafePointer<void>* const& value);
-}
+template<> void std::vector<Multithreading::SynchSafePointer<void>*>::push_back(Multithreading::SynchSafePointer<void>* const& value);
 
 // From src/Core/0x004D7220_Multithreading_SynchSafePointerListBase_RemoveHolder.cpp
 // FUNCTION: 0x004D7220
@@ -54,24 +52,6 @@ done:
     lock.Unlock();
 }
 
-// From src/Core/0x004F45B0_Multithreading_SynchSafePointerListBase_AddHolder.cpp
-// FUNCTION: 0x004F45B0
-void Multithreading::SynchSafePointerListBase::AddHolder(const void* id, bool flag) const
-{
-    ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    holders.push_back((Multithreading::SynchSafePointer<void>*)id);
-    if (strongCount == 0) {
-        if (flag) goto done;
-        SynchSafeDeleteQueue::Get()->Remove(const_cast<SynchSafePointerListBase*>(this));
-    } else if (flag) {
-        goto done;
-    }
-    ++strongCount;
-done:
-    lock.Unlock();
-}
-
 // From src/Core/0x004D7AE0_Multithreading_SynchSafePointerListBase_ReleaseStrong.cpp
 // FUNCTION: 0x004D7AE0
 unsigned int Multithreading::SynchSafePointerListBase::ReleaseStrong()
@@ -99,6 +79,24 @@ unsigned int Multithreading::SynchSafePointerListBase::AcquireStrong()
     unsigned int result = strongCount;
     lock.Unlock();
     return result;
+}
+
+// From src/Core/0x004F45B0_Multithreading_SynchSafePointerListBase_AddHolder.cpp
+// FUNCTION: 0x004F45B0
+void Multithreading::SynchSafePointerListBase::AddHolder(const void* id, bool flag) const
+{
+    ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    holders.push_back((Multithreading::SynchSafePointer<void>*)id);
+    if (strongCount == 0) {
+        if (flag) goto done;
+        SynchSafeDeleteQueue::Get()->Remove(const_cast<SynchSafePointerListBase*>(this));
+    } else if (flag) {
+        goto done;
+    }
+    ++strongCount;
+done:
+    lock.Unlock();
 }
 
 // From src/Core/0x004FA1E0_Multithreading_SynchSafePointerListBase_SynchSafePointerListBase.cpp

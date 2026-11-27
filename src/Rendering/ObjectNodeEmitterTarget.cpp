@@ -1,12 +1,9 @@
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitterTarget.h"
 #include "GraphicsStructures/Dependency.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-
-struct Guard {
-    ~Guard() {}
-};
 
 // From src/Rendering/0x00568F20_GraphicsStructures_ObjectNodeEmitterTarget_SetFollowObject.cpp
 // FUNCTION: 0x00568F20
@@ -39,12 +36,9 @@ void GraphicsStructures::ObjectNodeEmitterTarget::UpdateWorldTransform(void* a, 
     Math::Matrix4x4f inv;
     Math::Matrix4x4f prod;
     if (followDependency != 0) {
-        // Both attach dependency implementations take only this at slot 4.
-        typedef bool (__thiscall *UpdateDependency)(Dependency*);
-        reinterpret_cast<UpdateDependency>((*reinterpret_cast<void***>(followDependency))[4])(followDependency);
-        typedef float (__thiscall *Vf)(void*);
+        followDependency->Update();
         Math::Vector4f sc;
-        float s = ((Vf)(*(void***)owner)[56])(owner);
+        float s = owner->GetScale();
         sc.x = s;
         sc.y = s;
         sc.z = s;
@@ -59,4 +53,23 @@ void GraphicsStructures::ObjectNodeEmitterTarget::UpdateWorldTransform(void* a, 
 void* __cdecl GraphicsStructures::ObjectNodeEmitterTarget::CreateObjectNodeEmitterTarget(void* mem, void* owner, void* blueprint)
 {
     return new (mem) GraphicsStructures::ObjectNodeEmitterTarget(owner, blueprint);
+}
+
+// FUNCTION: 0x005B0B80
+GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterTargetBlueprint::Instantiate(
+    char** cursor, void* auxiliary, Object* owner, Object* target, ObjectBlueprint* blueprint, int* readerWord)
+{
+    ObjectNodeEmitterTarget* node = static_cast<ObjectNodeEmitterTarget*>(
+        ObjectNodeEmitterTarget::CreateObjectNodeEmitterTarget(*cursor, owner, this));
+    *cursor += sizeof(*node);
+    InitNode(owner, auxiliary, node, readerWord);
+    node->instantiated = true;
+    owner->SetForceUpdate(true);
+    unsigned int count = children.size();
+    for (unsigned int i = 0; i < count; ++i) {
+        ObjectNode* child = (*children.GetOrDefault(i))->Instantiate(cursor, auxiliary, owner, target, blueprint, readerWord);
+        if (child != 0)
+            node->AddChild(child);
+    }
+    return node;
 }

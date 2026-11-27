@@ -19,11 +19,6 @@ struct GFxMovieRoot {
 
 float FUN_00915B20(float param_1);
 
-union Slot {
-    float f[12];
-    unsigned int u[12];
-};
-
 struct MouseEntry {
     char padh[0x910];
     unsigned int id;    // +0x910
@@ -166,17 +161,6 @@ extern const char DAT_00B4C714[];
 void FUN_009105e0(BackgroundState*, const char*, unsigned, unsigned, unsigned);
 
 // Forwards a color to the target and logs the background color.
-
-struct RefObject {
-    int unk00[3];
-    void FUN_009802B0();
-};
-struct RefHandle {
-    int unk00;
-    RefObject* object;
-    // Decrements the referenced object's count, releases it at zero, and marks this handle invalid.
-    void FUN_00951820();
-};
 
 struct HKey { char pad[0x10]; unsigned hash; };
 struct HEntry { int next; HKey* key; int pad[5]; };

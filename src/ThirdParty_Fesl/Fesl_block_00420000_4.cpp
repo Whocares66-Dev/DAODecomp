@@ -1,11 +1,12 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <intrin.h>
+#include "Fesl/Allocator.h"
 
 extern "C" int __cdecl printf(const char*, ...);
-extern void** DAT_00C1D9E0;
-typedef void (__thiscall *FeslRelease)(void**, void*, int);
+extern Fesl::Allocator* DAT_00C1D9E0;
 extern char DAT_00C1D9ED;
 extern void* DAT_00BF1080;
 extern void* DAT_00BF1600;
@@ -67,7 +68,6 @@ struct Node {
 
 // Detaches a node from its current parent and links it into another position.
 
-extern "C" int __cdecl printf(const char*, ...);
 struct FeslNode { int unk0, unk4; FeslNode* unk8; };
 struct FeslAllocator {
  virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3();
@@ -142,12 +142,50 @@ public:
     FeslChunkFlag(FeslTagOwner *owner);
 };
 
+#include <stdio.h>
+namespace DirtySDK { int __cdecl TagFieldGetString(int, char*, int, const char*); }
+class FeslEnum { public: void Init(int, const char*, const char*); };
+__forceinline bool readString(TagFieldOwner* owner, const char* key, char* out) { int v = owner->FUN_0041FC40(key); if (v) { DirtySDK::TagFieldGetString(v, out, 32, ""); return true; } out[0] = 0; return false; }
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <Fesl/Allocator.h>
+
+
+namespace Fesl {
+
+class FeslBase_00AE5558 {
+public:
+    virtual ~FeslBase_00AE5558() {}
+    virtual void vf04() = 0;
+    virtual void vf08() = 0;
+    virtual void vf0C();
+
+    static void operator delete(void* p) {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(p, 0);
+        else
+            free(p);
+    }
+};
+
+class FeslUnknown_004224B0 : public FeslBase_00AE5558 {
+public:
+    FeslUnknown_004224B0();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+};
+}
+
 // From src/ThirdParty_Fesl/0x004215A0_FUN_004215A0.cpp
 // FUNCTION: 0x004215A0
 void __fastcall FUN_004215A0(void* owner, void*, void* p, int unused) {
     if (p && p != *(void**)((char*)owner + 0x10)) {
         if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0) ((FeslRelease*)(*DAT_00C1D9E0))[8](DAT_00C1D9E0, p, 0);
+        if (DAT_00C1D9E0) DAT_00C1D9E0->vf08_Free(p, 0);
         else free(p);
     }
 }
@@ -172,4 +210,27 @@ unsigned char* __fastcall FUN_00422100(unsigned char* p) {
     *(int*)(p + 0x24) = 0;
     p[0] = 0;
     return p;
+}
+
+// From src/ThirdParty_Fesl/0x00422120_FUN_00422120.cpp
+// Reads the next achievement group name and attributes.
+// FUNCTION: 0x00422120
+bool __fastcall FUN_00422120(TagFieldOwner** self, void*, char* out)
+{
+    int storage[16];
+    char* key = (char*)storage;
+    sprintf(key, "achiGrpDefs.%d.name", (int)self[1]);
+    if (!readString(self[0], key, out)) return false;
+    sprintf(key, "achiGrpDefs.%d.attribs.{", (int)self[1]);
+    ((FeslEnum*)(out + 32))->Init((int)self[0], key, "}");
+    self[1] = (TagFieldOwner*)((int)self[1] + 1);
+    return true;
+}
+
+// From src/ThirdParty_Fesl/0x004224B0_FUN_004224B0.cpp
+// Scalar deleting destructor of FeslUnknown_004224B0 (vftable 0x00AE1A28, base 0x00AE5558, FESL operator delete).
+// FUNCTION: 0x004224B0 Fesl::FeslUnknown_004224B0::`scalar deleting destructor'
+namespace Fesl {
+FeslUnknown_004224B0::FeslUnknown_004224B0() {}
+
 }

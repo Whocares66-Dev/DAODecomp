@@ -76,64 +76,6 @@ void GFxSpriteDef::AddFrameName(const char* nameArg, GFxLog *logArg)
     NamedFrames.set(nVar, LoadingFrame);
 }
 
-void GFxSpriteDef::Read(GFxLoadProcess* pArg, GFxResourceId charIdArg)
-{
-    GFxStream* inVar = pArg->GetStream();
-    UInt32 tagEndVar = inVar->GetTagEndPosition();
-
-    pArg->EnterSpriteDef(this);
-
-    FrameCount = inVar->ReadU16();
-
-    if (FrameCount < 1)
-    FrameCount = 1;
-    Playlist.resize(FrameCount);
-
-    inVar->LogParse("  frames = %d\n", FrameCount);
-
-    LoadingFrame = 0;
-
-    while ((UInt32) inVar->Tell() < tagEndVar)
-    {
-        GFxTagInfo tagInfoVar;
-        GFxTagType tagTypeVar = inVar->OpenTag(&tagInfoVar);
-        GFxLoaderImpl::LoaderFunction lfVar = NULL;
-
-        if (tagTypeVar == GFxTag_EndFrame)
-        {
-
-            if (LoadingFrame == (int)Playlist.size())
-            Playlist.resize(Playlist.size()+1);
-
-            pArg->CommitFrameTags();
-
-            inVar->LogParse("  ShowFrame (sprite, char id = %d)\n", charIdArg.GetIdIndex());
-            LoadingFrame++;
-        }
-        else if (GFxLoaderImpl::GetTagLoader(tagTypeVar, &lfVar))
-        {
-
-            (*lfVar)(pArg, tagInfoVar);
-        }
-        else
-        {
-
-            inVar->LogParse("*** no tag loader for type %d\n", tagTypeVar);
-        }
-
-        inVar->CloseTag();
-    }
-
-    if (pArg->FrameTagsAvailable())
-    {
-        pArg->CommitFrameTags();
-
-    }
-
-    pArg->LeaveSpriteDef();
-
-    inVar->LogParse("  -- sprite END, char id = %d --\n", charIdArg.GetIdIndex());
-}
 
 bool GFxSpriteDef::DefPointTestLocal(const GPointF &ptArg, bool testShapeArg, const GFxCharacter* instArg) const
 {
@@ -235,50 +177,7 @@ void GFxSprite::OnIntervalTimer(void *timerArg)
     GUNUSED(timerArg);
 }
 
-GRectF GFxSprite::GetBounds(const Matrix &transformArg) const
-{
-    GFxCharacter* chVar;
-    UInt iVar, nVar = DisplayList.GetCharacterCount();
-    GRectF rVar(0);
-    GRectF tempRectVar;
-    Matrix mVar;
 
-    for (iVar = 0; iVar < nVar; iVar++)
-    {
-        chVar = DisplayList.GetCharacter(iVar);
-        if (chVar != NULL)
-        {
-
-            mVar = transformArg;
-            mVar *= chVar->GetMatrix();
-
-            tempRectVar = chVar->GetBounds(mVar);
-
-            if (!tempRectVar.IsEmpty ())
-            {
-                if (!rVar.IsEmpty ())
-                rVar.Union(tempRectVar);
-                else
-                rVar = tempRectVar;
-            }
-        }
-    }
-
-    if (pDrawingAPI)
-    {
-        pDrawingAPI->ComputeBound(&tempRectVar);
-        if (!tempRectVar.IsEmpty())
-        {
-            tempRectVar = transformArg.EncloseTransform(tempRectVar);
-            if (!rVar.IsEmpty())
-            rVar.Union(tempRectVar);
-            else
-            rVar = tempRectVar;
-        }
-    }
-
-    return rVar;
-}
 
 void GFxSprite::IncrementFrameAndCheckForLoop()
 {
@@ -662,17 +561,6 @@ bool GFxSprite::OnEvent(const GFxEventId& idArg)
     return true;
 }
 
-void GFxSprite::OnEventLoad()
-{
-
-    const GFxActionPriority::Priority rioVar = HasEventHandler(GFxEventId::Event_Load) ?
-    GFxActionPriority::AP_ClipEventLoad : GFxActionPriority::AP_Load;
-    pRoot->InsertEmptyAction(rioVar)->SetAction(this, GFxEventId::Event_Load);
-
-    ExecuteFrameTags(0, false, false, rioVar);
-
-    pRoot->ActionQueue.FlushOnLoadQueues();
-}
 
 void GFxSprite::OnEventIntervalTimer()
 {
@@ -1651,6 +1539,19 @@ bool GFxSprite::AcquirePath(bool newShapeFlagArg)
     return pDrawingAPI->AcquirePath(newShapeFlagArg);
 }
 
+// Resolves the sprite serving as this instance's hit area.
+// FUNCTION: 0x00966BF0
+GFxSprite* GFxSprite::FUN_00966BF0()
+{
+    if (pHitArea)
+    {
+        GFxASCharacter* character = pHitArea->ResolveCharacter(pRoot);
+        if (character)
+            return character->ToSprite();
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00966C60
 static void GFx_SpriteClear(const GASFnCall& fnArg)
 {
@@ -1889,7 +1790,8 @@ bool GFxSprite::GotoLabeledFrame(const char* labelArg, SInt offsetArg)
     UInt targetFrameVar = GFC_MAX_UINT;
     if (pDef->GetLabeledFrame(labelArg, &targetFrameVar, 0))
     {
-        GotoFrame((UInt)((SInt)targetFrameVar + offsetArg));
+        const UInt frame = targetFrameVar;
+        GotoFrame(frame + offsetArg);
         return true;
     }
     else
@@ -2794,6 +2696,52 @@ bool GASMovieClipObject::SetMember(GASEnvironment* envArg, const GASString& name
 
 
 
+// FUNCTION: 0x0096A660
+GRectF GFxSprite::GetBounds(const Matrix &transformArg) const
+{
+    GFxCharacter* chVar;
+    UInt iVar, nVar = DisplayList.GetCharacterCount();
+    GRectF rVar(0);
+    GRectF tempRectVar;
+    Matrix mVar;
+
+    for (iVar = 0; iVar < nVar; iVar++)
+    {
+        chVar = DisplayList.GetCharacter(iVar);
+        if (chVar != NULL && chVar->GetVisible())
+        {
+
+            mVar = transformArg;
+            mVar *= chVar->GetMatrix();
+
+            tempRectVar = chVar->GetBounds(mVar);
+
+            if (!tempRectVar.IsEmpty ())
+            {
+                if (!rVar.IsEmpty ())
+                rVar.Union(tempRectVar);
+                else
+                rVar = tempRectVar;
+            }
+        }
+    }
+
+    if (pDrawingAPI)
+    {
+        pDrawingAPI->ComputeBound(&tempRectVar);
+        if (!tempRectVar.IsEmpty())
+        {
+            tempRectVar = transformArg.EncloseTransform(tempRectVar);
+            if (!rVar.IsEmpty())
+            rVar.Union(tempRectVar);
+            else
+            rVar = tempRectVar;
+        }
+    }
+
+    return rVar;
+}
+
 // FUNCTION: 0x0096A960
 GRectF GFxSprite::GetRectBounds(const Matrix &transformArg) const
 {
@@ -3167,6 +3115,26 @@ static void GFx_FindClassAndInitializeClassInstance(const GASFnCall& fnArg)
             GFxMovieRoot::ActionEntry event(sprite, GFxEventId::Event_Construct);
             event.Execute(sprite->GetMovieRoot());
         }
+    }
+}
+
+// FUNCTION: 0x0096C520
+void GFxSprite::OnEventLoad()
+{
+
+    const GFxActionPriority::Priority rioVar = HasEventHandler(GFxEventId::Event_Load) ?
+    GFxActionPriority::AP_ClipEventLoad : GFxActionPriority::AP_Load;
+    pRoot->InsertEmptyAction(rioVar)->SetAction(this, GFxEventId::Event_Load);
+
+    ExecuteFrameTags(0, false, false, rioVar);
+
+    pRoot->ActionQueue.FlushOnLoadQueues();
+
+    const UPInt count = pRoot->unkA8C.size();
+    for (UPInt i = 0; i < count; ++i)
+    {
+        if (this == static_cast<GFxSprite*>(pRoot->unkA8C[i].GetPtr())->FUN_00966BF0())
+            static_cast<GFxSprite*>(pRoot->unkA8C[i].GetPtr())->SetHitArea(this);
     }
 }
 

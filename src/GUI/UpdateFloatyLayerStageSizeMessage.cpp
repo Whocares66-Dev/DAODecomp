@@ -1,21 +1,6 @@
+#include "Messages/DataStream.h"
 #include "GUI/UpdateFloatyLayerStageSizeMessage.h"
 #include "ECBase/ECString.h"
-
-class Archive {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Serialize(void* p);
-};
-
-
 
 // From src/GUI/0x006074A0_GUI_UpdateFloatyLayerStageSizeMessage_Create.cpp
 // FUNCTION: 0x006074A0
@@ -57,8 +42,8 @@ void GUI::UpdateFloatyLayerStageSizeMessage::InitType()
 // FUNCTION: 0x00609010
 void GUI::UpdateFloatyLayerStageSizeMessage::Read(void* ar)
 {
-    ((Archive*)ar)->Serialize(&this->unk4);
-    ((Archive*)ar)->Serialize(&this->unk8);
+    ((Messages::DataStream*)ar)->ReadInt32(&this->unk4);
+    ((Messages::DataStream*)ar)->ReadInt32(&this->unk8);
 }
 
 // From src/GUI/0x00609040_GUI_UpdateFloatyLayerStageSizeMessage_GetName.cpp

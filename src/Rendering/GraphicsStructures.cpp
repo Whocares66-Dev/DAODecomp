@@ -1,18 +1,33 @@
-#include "D3DDriver/D3DBatch.h"
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
+#include <xmmintrin.h>
+#include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include "Physics/ShapePrototype.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/PhysicsManager.h"
+#include "Physics/MeshShapePrototype.h"
+#include "Physics/MemoryStream.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/Object.h"
+
+#include "D3DDriver/D3DBatch.h"
 #include "Renderer/FrameBufferEffects.h"
 #include <malloc.h>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/PrimitiveMesh.h"
 #include <dao_x87.h>
 #include "Graphics/MaterialObjectManager.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "Math/VectorUA4f.h"
 #include <new>
 #include <math.h>
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
-#include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
@@ -45,7 +60,7 @@ extern Graphics::RenderStream* g_primitiveSphereIndexBuffer;
 extern Graphics::RenderStream* g_primitiveBoxIndexBuffer;
 extern int DAT_00c31aa8;
 
-extern unsigned char g_primitiveMaterialText;
+extern bool g_primitiveMaterialText;
 extern float g_primitiveAlpha;
 
 template<> void std::vector<D3DDriver::VertexStreamBinding>::push_back(const D3DDriver::VertexStreamBinding&);
@@ -78,6 +93,58 @@ class Morph;
 Multithreading::SynchSafePointer<Morph>* __cdecl LoadMorph(
     Multithreading::SynchSafePointer<Morph>* result, ECBase::ECString* name, Graphics::GraphicsDriver* device);
 }
+
+namespace Physics {
+RigidBodyPrototype* __cdecl MakeBoxBodyPrototype(const Vector3f* halfExtents, const Vector3f* position,
+                                                const Math::VectorUA4f* rotation);
+}
+
+// Round each scaled coordinate to float before passing it to the physics prototype.
+static __forceinline Vector3f HalfOf(__m128 v)
+{
+    float* p = (float*)&v;
+    float a = p[0] * 0.5;
+    float b = p[1] * 0.5;
+    float c = p[2] * 0.5;
+    Vector3f r;
+    r.x = a;
+    r.y = b;
+    r.z = c;
+    return r;
+}
+
+static __forceinline void __fastcall SetShapeOwner(Physics::ShapePrototype* shape, int owner)
+{
+    shape->collisionMask = owner;
+}
+
+struct ShapeRange {
+    Physics::ShapePrototype** first;
+    Physics::ShapePrototype** last;
+};
+
+static __forceinline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype*>* shapes)
+{
+    Physics::ShapePrototype** first;
+    Physics::ShapePrototype** last;
+    shapes->GetRange(&first, &last);
+    ShapeRange result = {first, last};
+    return result;
+}
+
+namespace GraphicsStructures {
+extern int s_primitiveTopologies[];
+extern float s_primitivePointSize;
+}
+// the vector's first element or 0, with the checked iterator's tests inline (the exe's code)
+template <class V> __forceinline typename V::value_type *PrimitiveData(V *v)
+{
+    if (v->size() > 0)
+        return &*v->begin();
+    return 0;
+}
+
+template <> void std::vector<unsigned>::resize(unsigned);
 
 namespace GraphicsStructures {
 void __cdecl BuildCircleVertices(const float*, float, int, float*);
@@ -924,6 +991,129 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver* device, int a, int s
     g_primitiveMaterialNoD = 1;
     g_primitiveMaterialW = 0;
     DAT_00c31aa8 = a;
+}
+
+// FUNCTION: 0x00559260
+void* __cdecl CreateBoxPrimitive(const Math::Vector4f* corner, const Math::Vector4f* size, bool physics,
+                                 int ownerId, bool flagA, bool flagB, float lifetime)
+{
+    Object* obj;
+    const Math::Vector4f* __restrict lc = corner;
+    const Math::Vector4f* __restrict ls = size;
+    if (physics) {
+        __m128 diff = _mm_sub_ps(_mm_load_ps(&ls->x), lc->v);
+        Physics::RigidBodyPrototype* rb = Physics::MakeBoxBodyPrototype(
+            &HalfOf(diff), &HalfOf(diff), &Math::VectorUA4f(true));
+        rb->unk58 = lifetime;
+        rb->unk50 = (flagB == false);
+        rb->unk54 = flagA;
+        rb->SetName(L"CubePrimitive");
+        ECBase::ECDynArray<Physics::ShapePrototype*> shapes(rb->shapes);
+        ShapeRange range = GetShapes(&shapes);
+        for (Physics::ShapePrototype** p = range.first; p != range.last; ++p)
+            SetShapeOwner(*p, ownerId);
+        Multithreading::SynchSafePointer<ObjectBlueprint> mesh = CreateBoxMesh();
+        mesh.Get()->rootNodeBlueprint->physicsDescription = reinterpret_cast<PhysicsDescription*>(rb);
+        ECBase::ECString matName(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
+        SetNodeTreeMaterialName(mesh.Get()->rootNodeBlueprint, matName);
+        obj = mesh.Get()->Instantiate(L"BoxPhysics", -1, -1, 0,
+            ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
+    } else {
+        obj = g_primitiveBoxMesh.Get()->Instantiate(L"Box", -1, -1, 0,
+            ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
+    }
+    obj->rootNode->localScale.v = _mm_sub_ps(_mm_load_ps(&ls->x), _mm_load_ps(&lc->x));
+    obj->rootNode->restTranslation.v = corner->v;
+    Graphics::IBaseObject* iface = static_cast<Graphics::IBaseObject*>(obj);
+    SetColor(iface, &g_primitiveColor);
+    SetScreenSpace(iface, g_primitiveMaterialText);
+    SetPrimitiveMaterial(iface, g_primitiveMaterialW, g_primitiveMaterialNoD);
+    return iface;
+}
+
+// FUNCTION: 0x00559620
+Graphics::IBaseObject* __cdecl CreateTriangleMeshPrimitive(int primitiveType,
+                                                              std::vector<float>* pointVector,
+                                                              ECBase::ECDynArray<unsigned>* colours,
+                                                              bool physics)
+{
+    std::vector<float>* points = pointVector;
+    unsigned count = points->size() / 3;
+    unsigned indexCount = 0;
+    unsigned short* indices = 0;
+    ECBase::ECDynArray<unsigned>* values;
+    if (!colours) {
+        values = new ECBase::ECDynArray<unsigned>(0);
+        values->resize(count);
+        for (unsigned i = 0; i < count; ++i) {
+            int a = DAO_FloatToInt(255.0f), r = DAO_FloatToInt(255.0f), g = DAO_FloatToInt(255.0f),
+                b = DAO_FloatToInt(255.0f);
+            (*values)[i] = (((((unsigned(a) << 8) | (r & 255)) << 8) | (g & 255)) << 8) | (b & 255);
+        }
+    } else
+        values = colours;
+    if (primitiveType == 5) {
+        indexCount = count + 1;
+        indices = new unsigned short[indexCount];
+        for (unsigned short i = 0; i < count; ++i)
+            indices[i] = i;
+        indices[count] = 0;
+    } else if (primitiveType != 6) {
+        indexCount = count;
+        indices = new unsigned short[indexCount];
+        for (unsigned short i = 0; i < count; ++i)
+            indices[i] = i;
+    }
+    int topology = s_primitiveTopologies[primitiveType];
+    Multithreading::SynchSafePointer<ObjectBlueprint> blueprint(0);
+    unsigned* colorData = PrimitiveData(values);
+    float* pointData = PrimitiveData(points);
+    blueprint = BuildPrimitiveBlueprint(topology, pointData, colorData, count, indices, indexCount);
+    if (physics) {
+        Physics::MeshShapePrototype* mesh = new Physics::MeshShapePrototype;
+        mesh->unkF0 |= 2;
+        mesh->unkEC = 2;
+        mesh->unkE0 = count;
+        mesh->unkE4 = indexCount / 3;
+        mesh->unkE8 = 12;
+        mesh->unkF4 = PrimitiveData(points);
+        mesh->unkF8 = indices;
+        mesh->SetMesh(new Physics::MemoryStream);
+        Physics::PhysicsManager* manager = Physics::PhysicsManager::Get();
+        manager->CookTriangleMesh(mesh, mesh->GetMesh());
+        blueprint.Get()->rootNodeBlueprint->physicsDescription =
+            reinterpret_cast<PhysicsDescription*>(new Physics::RigidBodyPrototype);
+        reinterpret_cast<Physics::RigidBodyPrototype*>(blueprint.Get()->rootNodeBlueprint->physicsDescription)
+            ->AddShape(mesh);
+        {
+            Physics::RigidBodyPrototype* body =
+                reinterpret_cast<Physics::RigidBodyPrototype*>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
+            body->unk50 = 2;
+        }
+        {
+            Physics::RigidBodyPrototype* body =
+                reinterpret_cast<Physics::RigidBodyPrototype*>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
+            body->unk54 = false;
+        }
+        {
+            Physics::RigidBodyPrototype* body =
+                reinterpret_cast<Physics::RigidBodyPrototype*>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
+            body->unk54 = false;
+        }
+        reinterpret_cast<Physics::RigidBodyPrototype*>(blueprint.Get()->rootNodeBlueprint->physicsDescription)
+            ->SetName(L"TriangleMeshPrimitive");
+    }
+    delete[] indices;
+    if (colours != values)
+        delete values;
+    Object* instance = blueprint.Get()->Instantiate(
+        "Primitive", -1, -1, 0,
+        ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
+    SetColor(static_cast<Graphics::IBaseObject*>(instance), &g_primitiveColor);
+    SetScreenSpace(static_cast<Graphics::IBaseObject*>(instance), g_primitiveMaterialText);
+    SetPointSize(static_cast<Graphics::IBaseObject*>(instance), s_primitivePointSize);
+    SetPrimitiveMaterial(static_cast<Graphics::IBaseObject*>(instance), g_primitiveMaterialW, g_primitiveMaterialNoD);
+    return static_cast<Graphics::IBaseObject*>(instance);
 }
 
 // FUNCTION: 0x00559BE0

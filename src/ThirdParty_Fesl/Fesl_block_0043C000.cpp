@@ -1,7 +1,8 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 #include "Stub.h"
 #include <new>
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Physics/JointPrototype.h"
 
 struct Rec { Rec* operator=(const Rec&); };
 struct Node { Node* next; Node* prev; Rec value; };
@@ -132,20 +133,6 @@ public:
 
 FeslUnknown_0043CE30::FeslUnknown_0043CE30() {}
 
-namespace Graphics {
-
-}
-
-namespace Physics {
-class JointPrototype : public Graphics::IMemoryFootprint {
-public:
-    JointPrototype();
-    virtual void CreateJoint() = 0;
-    virtual void Clone() = 0;
-    virtual ~JointPrototype();
-    JointPrototype* ScalarDeletingDtor(unsigned flags);
-};
-}
 
 // Stand-in for the 0x64-byte records this loop walks.
 struct FeslTail10 {
@@ -194,6 +181,64 @@ struct FUN_0043FD20_owner {
     int* FUN_0043FD20();
 };
 
+// Scalar deleting destructor of FeslUnknown_0043C0A0 (vftable 0x00AE570C, base 0x00AE1C00).
+
+struct FeslList0043A8C0 {
+    void FUN_0043A8C0();
+    __forceinline ~FeslList0043A8C0() { FUN_0043A8C0(); }
+    int unk0;
+    int unk4;
+    int unk8;
+};
+
+struct FeslListInterface_00AE1C00 {
+    virtual ~FeslListInterface_00AE1C00() {}
+    virtual int vf04() = 0;
+    virtual void* vf08(const char*) = 0;
+    virtual void* vf0C(int) = 0;
+    virtual void vf10(void*) = 0;
+};
+
+struct FeslUnknown_0043C0A0 : FeslListInterface_00AE1C00 {
+    FeslUnknown_0043C0A0() {}
+    virtual ~FeslUnknown_0043C0A0() {}
+    virtual int vf04();
+    virtual void* vf08(const char*);
+    virtual void* vf0C(int);
+    virtual void vf10(void*);
+    FeslList0043A8C0 list;
+};
+
+
+struct FeslElem88 {
+    char data[0x88];
+};
+
+struct FeslIter88 {
+    FeslElem88* ptr;
+    FeslIter88(FeslElem88* p) : ptr(p) {}
+};
+
+struct FeslTag {
+    char c;
+};
+
+void* __stdcall FUN_0041CE80(unsigned size, int unused);
+FeslIter88 __cdecl FUN_0043CB70(FeslElem88* first, FeslElem88* last, FeslElem88* dest, FeslTag tag);
+
+struct FeslAllocTag {
+    char c;
+};
+
+struct FeslVec88 {
+    FeslElem88* first;
+    FeslElem88* last;
+    FeslElem88* end;
+    FeslAllocTag alloc;
+
+    FeslElem88* FUN_0043F290(unsigned count, FeslElem88* srcFirst, FeslElem88* srcLast);
+};
+
 // From src/ThirdParty_Fesl/0x0043C030_FUN_0043C030.cpp
 // FUNCTION: 0x0043C030
 FeslList& FeslList::FUN_0043C030(const FeslList* rhs) {
@@ -213,6 +258,13 @@ FeslList& FeslList::FUN_0043C030(const FeslList* rhs) {
   }
  }
  return *this;
+}
+
+// From src/ThirdParty_Fesl/0x0043C0A0_FUN_0043C0A0.cpp
+// Destroys the owned list via FUN_0043A8C0, restores base vftable 0x00AE1C00, and frees if bit 0 is set.
+// FUNCTION: 0x0043C0A0 FeslUnknown_0043C0A0::`scalar deleting destructor'
+FeslUnknown_0043C0A0* Emit_0043C0A0() {
+    return new FeslUnknown_0043C0A0;
 }
 
 // From src/ThirdParty_Fesl/0x0043C100_FUN_0043C100.cpp
@@ -281,6 +333,16 @@ void __stdcall FUN_0043F250(FeslRecord* begin, FeslRecord* end)
             begin = begin + 1;
         } while (begin < end);
     }
+}
+
+// From src/ThirdParty_Fesl/0x0043F290_FUN_0043F290.cpp
+// Allocates storage for count elements of 0x88 bytes and uninitialized-copies [srcFirst, srcLast).
+// FUNCTION: 0x0043F290
+FeslElem88* FeslVec88::FUN_0043F290(unsigned count, FeslElem88* srcFirst, FeslElem88* srcLast) {
+    FeslElem88* p = count ? (FeslElem88*)((void* (__thiscall*)(FeslAllocTag*, unsigned, int))FUN_0041CE80)(&alloc, count * sizeof(FeslElem88), 0) : 0;
+    FeslTag tag;
+    FUN_0043CB70(srcFirst, srcLast, p, tag);
+    return p;
 }
 
 // From src/ThirdParty_Fesl/0x0043FAD0_FUN_0043FAD0.cpp

@@ -115,26 +115,6 @@ void __fastcall FUN_00990B30(unsigned char*);
 struct S { char pad[0x9c]; ScaleformObj* obj; char pad2[0x24]; unsigned short flags; };
 // Updates flags on the associated Scaleform object.
 
-struct Dims { char pad[0x24]; unsigned int a; unsigned int b; };
-struct Node {
-    char pad0[0x10]; Dims* dims; char pad1[0x50]; unsigned char flags;
-    __forceinline unsigned char Bit0() const { return flags & 1; }
-    __forceinline unsigned char Bit1() const { return (flags >> 1) & 1; }
-};
-struct Info {
-    char pad[0x50]; unsigned char flags;
-    __forceinline unsigned char Bit3() const { return (flags >> 3) & 1; }
-    __forceinline unsigned char Bit5() const { return (flags >> 5) & 1; }
-};
-struct Owner { char pad[0x11c]; Node* node; };
-struct Obj {
-    char pad[0x98];
-    Info* info;
-    Owner* owner;
-    // Returns the larger of two extents of the node, or 0 when it is not usable.
-    unsigned int Get();
-};
-
 struct ScaleformValue {
     int FUN_00983C00(int*);
 };

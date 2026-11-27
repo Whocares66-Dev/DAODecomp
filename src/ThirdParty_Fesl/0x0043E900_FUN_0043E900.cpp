@@ -1,14 +1,9 @@
 #include <string.h>
 #include <new>
+#include "Fesl/Allocator.h"
 
 namespace Fesl {
-struct Allocator {
-    static Allocator* GetInstance();
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18();
-    virtual void* Allocate(unsigned bytes, int category);
-    virtual void Free(void* address, int category);
-};
+
 struct FeslDate {
     virtual ~FeslDate() throw() {}
     unsigned char day, month;
@@ -208,7 +203,7 @@ static __forceinline void CopyName(char* out, const char* in) {
 // FUNCTION: 0x0043E900
 void FeslObject::FUN_0043E900(const Context* context, const char* const* names, unsigned count) {
     unsigned local[sizeof(Record)/4];
-    FeslList* list = (FeslList*)Fesl::Allocator::GetInstance()->Allocate(sizeof(FeslList),2);
+    FeslList* list = (FeslList*)Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(FeslList),2);
     if (list) list->FeslList::FeslList();
     for (unsigned i = 0; i < count; ++i) {
         Item& item = *(Item*)local;
@@ -274,7 +269,7 @@ void FeslObject::FUN_0043E900(const Context* context, const char* const* names, 
         if (listener) listener->FUN_00432070(list,0,&results);
         --nesting;
         list->Destroy(0);
-        Fesl::Allocator::GetInstance()->Free(list,2);
+        Fesl::Allocator::GetInstance()->vf08_Free(list,2);
         results.Results::~Results();
         return;
     } else {

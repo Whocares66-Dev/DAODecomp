@@ -6,12 +6,6 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-struct Entry {
-    const unsigned char* name;
-    unsigned start;
-    unsigned unk8;
-};
-
 template<class T> struct GArrayDataBase {
     T* data;
     unsigned size;

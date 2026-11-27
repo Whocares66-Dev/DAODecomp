@@ -777,22 +777,6 @@ GImage* __stdcall GImage::ReadTga(GFile* in, ImageFormat destFormat)
     return pimage;
 }
 
-namespace GTL {
-template<> inline __declspec(noinline) void garray_base<GColor, garray<GColor> >::Clear()
-{
-    Size_ = 0;
-    BufferPolicy p = get_size_policy();
-    if (p == 0 || ((p & Buffer_NoShrink) == 0 && (p & Buffer_NoClear) == 0))
-    {
-        BufferSize &= (UPInt(Buffer_PolicyMask) << Buffer_PolicyShift);
-        if (Buffer)
-        {
-            GFREE(Buffer);
-            Buffer = 0;
-        }
-    }
-}
-}
 
 // FUNCTION: 0x0041A660
 GImage* GImage::ReadDDS(GFile* inArg)
@@ -853,4 +837,25 @@ GImage* GImage::ReadDDS(GFile* inArg)
     }
 
     return imageVar;
+}
+
+// FUNCTION: 0x009738F0 std::garray_base<GColor>::Clear
+template<> inline __declspec(noinline) void GTL::garray_base<GColor, GTL::garray<GColor> >::Clear()
+{
+    const UPInt bufferSize = BufferSize;
+    const UPInt policy = bufferSize >> Buffer_PolicyShift;
+    Size_ = 0;
+    if (!(policy ? ((static_cast<UByte>(policy >> 1) & 1) &&
+                    (bufferSize & ~(UPInt(Buffer_PolicyMask) << Buffer_PolicyShift)) > 0) ||
+                   (policy & Buffer_NoClear) : false))
+    {
+        BufferSize = bufferSize & (UPInt(Buffer_PolicyMask) << Buffer_PolicyShift);
+        if (Buffer)
+            GMemory::Free(Buffer);
+        Buffer = 0;
+    }
+    else if (Buffer)
+    {
+        GMemory::Free(Buffer);
+    }
 }

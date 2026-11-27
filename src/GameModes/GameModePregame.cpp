@@ -21,6 +21,8 @@
 #include "ShowCreditsMessage.h"
 #include "SmartData/TokenManager.h"
 #include "SoundManager.h"
+#include "IGUISystem.h"
+#include "GUI/GUICredits.h"
 
 extern CClientOptions* g_ClientOptions;
 extern Eclipse::IGraphicsInternal* g_graphics;
@@ -204,6 +206,24 @@ void GameModePregame::Leave(int nextMode)
     }
     DeactivateInputMode(L"GameModePregame");
     GameMode::Leave(nextMode);
+}
+
+template<> void* ECBase::ECDynArray<ECBase::ECString>::At(unsigned int n);
+
+// FUNCTION: 0x0064D050
+bool GameModePregame::HandleMessage_ShowCreditsMessage(ShowCreditsData* message)
+{
+    const ShowCreditsMessage& msg = *reinterpret_cast<const ShowCreditsMessage*>(message);
+    GUI::GUICredits* scene = static_cast<GUI::GUICredits*>(g_clientExoApp->GetGUISystem()->Scene(0x3e));
+    if (scene != 0) {
+        if (msg.unk4 < memberB8.InlineSize()) {
+            reinterpret_cast<ECBase::ECString&>(scene->credits) = *(ECBase::ECString*)memberB8.At(msg.unk4);
+            SoundManager* sm = SoundManager::Get();
+            sm->music->creditsUseChargenTrack = msg.unk4 != 0;
+            static_cast<GUI::DragonAgeGUISystem*>(g_clientExoApp->GetGUISystem())->ShowAndPushScene(0x3e);
+        }
+    }
+    return true;
 }
 
 // FUNCTION: 0x0064D0F0

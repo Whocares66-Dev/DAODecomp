@@ -1,5 +1,6 @@
 #include <intrin.h>
 #include <string.h>
+#include "Fesl/Allocator.h"
 
 typedef void (__thiscall *Callback)(void*, int, int);
 
@@ -55,20 +56,6 @@ FeslInterface* FUN_0041E260();
 // Compares the current date against a named item's threshold and the supplied date.
 
 // Frees the buffer at +0x92c of the owner's owner through the Fesl allocator.
-namespace Fesl {
-struct Allocator {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void Free(void* p, int flags);
-    static Allocator* GetInstance();
-};
-}
 
 struct FeslInner {
     char pad[0x92c];
@@ -195,7 +182,7 @@ void FeslObj::FUN_00431DF0(int unused)
 {
     FeslInner* inner = mid->inner;
     if (inner->buffer != 0) {
-        Fesl::Allocator::GetInstance()->Free(inner->buffer, 0);
+        Fesl::Allocator::GetInstance()->vf08_Free(inner->buffer, 0);
         inner->buffer = 0;
     }
 }

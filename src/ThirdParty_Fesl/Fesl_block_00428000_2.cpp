@@ -1,6 +1,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "Fesl/Allocator.h"
 
 // Stores a 64-byte string at +0x90 and an int at +0x110.
 class FeslHolder {
@@ -50,19 +51,6 @@ struct FUN_0041E300 {
     void Remove(int value);
 };
 
-namespace Fesl {
-struct Allocator {
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void Free(void* p, unsigned flags);
-};
-}
 extern Fesl::Allocator* DAT_00C1D9E0;
 
 struct FeslBaseA {
@@ -77,7 +65,7 @@ struct FeslMid : FeslBaseA, FeslBaseB {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
         if (DAT_00C1D9E0)
-            DAT_00C1D9E0->Free(p, 0);
+            DAT_00C1D9E0->vf08_Free(p, 0);
         else
             free(p);
     }

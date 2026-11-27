@@ -40,3 +40,11 @@ void GCompoundShape::ScaleAndTranslate(GCoordType kx, GCoordType ky, GCoordType 
         } while (i < Vertices.size());
     }
 }
+
+// FUNCTION: 0x009D6050
+void GCompoundShape::BeginPath(int left, int right, int line, GCoordType x, GCoordType y)
+{
+    BeginPath(left, right, line);
+    Vertices.push_back(GPointType(x, y));
+    ++CurrPath->NumVertices;
+}

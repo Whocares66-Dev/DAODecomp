@@ -1,41 +1,25 @@
 #include "EC/Cutscene/Actor/ActionDrawWeapon.h"
 #include "Gff4/StructReader.h"
 
-extern void* g_rules;
-
-class AnimModelLods;
-
-class AnimBaseWield;
-
-class AnimBase {
-public:
-    static int typeinfo;
-};
-
-class AnimBaseWield {
-public:
-    static int typeinfo;
-    void AttachWeaponToNode(unsigned int slot, AnimModelLods* lods, unsigned short appType,
-                            unsigned char gender, unsigned short a, unsigned short b);
-};
-
-extern "C" void* __RTDynamicCast(void* inptr, long vfDelta, void* srcType, void* targetType, int isReference);
+#include "AnimBaseWield.h"
+#include "ProjectileCache.h"
+#include "CRules.h"
 
 // From src/Conversation/0x007CFDB0_EC_Cutscene_Actor_ActionDrawWeapon_AttachSlot.cpp
 // FUNCTION: 0x007CFDB0
 void EC::Cutscene::Actor::ActionDrawWeapon::AttachSlot(unsigned int slot, unsigned int columnHash)
 {
-    AnimModelLods* local8;
+    unsigned int local8;
     AnimBaseWield* w = 0;
-    void* inptr = actor->GetEntity();
-    if (inptr != 0 && (((unsigned char*)inptr)[0x10] & 2) != 0) {
-        w = (AnimBaseWield*)__RTDynamicCast(inptr, 0, &AnimBase::typeinfo, &AnimBaseWield::typeinfo, 0);
+    AnimBase* inptr = static_cast<AnimBase*>(actor->GetEntity());
+    if (inptr != 0 && (inptr->flags & 2) != 0) {
+        w = dynamic_cast<AnimBaseWield*>(inptr);
         if (w != 0) {
             CAppearance* app = actor->GetAppearanceRecord();
             if (app != 0) {
                 unsigned int base = app->GetSlotBaseItem((unsigned char)slot);
-                local8 = (AnimModelLods*)0xffffffff;
-                bool ok = ((CRules*)g_rules)->GetInt(6, base, columnHash, (int*)&local8);
+                local8 = 0xffffffff;
+                bool ok = g_rules->GetInt(6, base, columnHash, (int*)&local8);
                 if (ok) {
                     unsigned char gender = app->gender;
                     unsigned short appType = app->appearanceType;

@@ -7,6 +7,10 @@
 #include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxFont.h"
 
+// FUNCTION: 0x009DD170 GPodStructAllocator<GFxGlyphDynaSlot>::Allocate
+
+// FUNCTION: 0x009DD3C0 std::ghash_set<GFxGlyphParam,GFxGlyphNode>::set_raw_capacity
+
 // FUNCTION: 0x009DEEE0
 GFxGlyphSlotQueue::GFxGlyphSlotQueue() :
 MinSlotSpace(10),
@@ -50,6 +54,8 @@ UInt maxSlotHeightArg)
     NumBandsInTexture = textureHeightArg / maxSlotHeightArg;
     Bands.allocate(NumBandsInTexture * NumTextures);
 }
+
+// FUNCTION: 0x009DF170 GPodStructAllocator<GFxGlyphNode>::Clone
 
 // FUNCTION: 0x009DF380
 GFxGlyphNode* GFxGlyphSlotQueue::packGlyph(UInt wArg, UInt hArg, GFxGlyphNode* glyphArg)

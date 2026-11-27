@@ -1,9 +1,5 @@
 #include <new>
-
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
+#include "gfx/GMemory.h"
 
 struct RefCountedObject;
 void __fastcall FUN_00948990(RefCountedObject*);

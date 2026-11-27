@@ -1,5 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GRefCount.h"
 #include "GFxLoadXMLTask.h"
+#include "gfx/GFxObject.h"
 
 __declspec(nothrow) __forceinline void AddRef(RcObj* p) { p->vt->f0(p); }
 
@@ -9,7 +11,7 @@ __declspec(nothrow) __forceinline void Release(RcObj* p) { p->vt->f1(p, 0); }
 // FUNCTION: 0x0094F800
 GFxLoadXMLTask::GFxLoadXMLTask(RcObj* p1, Counted** p2, Counted** p3, int w0, int w1, int w2, int w3, RcPtr p8)
 {
-    ArgVal& p4 = *(ArgVal*)&w0;
+    GASValue& p4 = reinterpret_cast<GASValue&>(w0);
     if (p1) ::AddRef(p1);
     unk18 = p1;
     unk1C = *p2;
@@ -24,8 +26,10 @@ GFxLoadXMLTask::GFxLoadXMLTask(RcObj* p1, Counted** p2, Counted** p3, int w0, in
     unk24 = q;
     unk28 = 0;
     if (q) ::Release(q);
-    if (p4.type >= 5) p4.Free();
+    if (p4.GetType() >= GASValue::STRING) p4.DropRefs();
 }
+
+// FUNCTION: 0x0094FA20 GFxLoadXMLTask::`scalar deleting destructor'
 
 // From src/ThirdParty_Scaleform/0x00952420_FUN_00952420.cpp
 // FUNCTION: 0x00952420

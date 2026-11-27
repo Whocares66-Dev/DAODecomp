@@ -1,5 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
 #include <intrin.h>
 #include "Stub.h"
+#include "Fesl/Allocator.h"
 
 namespace Physics { struct MemoryReadStream { int pad[2]; void vfunction8(const char*); }; }
 struct FeslBase {
@@ -23,7 +25,7 @@ struct ExceptionIterator { Stub* owner; int index; bool FUN_004223B0(char*, int,
 bool __fastcall FUN_004223B0(ExceptionIterator*, void*, char*, int, int*);
 struct Achievement { int name[8]; int low, high, valid, unk2c, count; int date[3]; Achievement(); };
 struct FeslIterator { Stub* owner; int index; FeslIterator(Stub*); bool FUN_004263A0(Achievement*); };
-namespace Fesl { struct FeslDateTime { FeslDateTime(); }; struct Allocator { static Allocator* GetInstance(); virtual void a0(); virtual void a1(); virtual void a2(); virtual void a3(); virtual void a4(); virtual void a5(); virtual void a6(); virtual void a7(); virtual void Free(void*,int); }; }
+namespace Fesl { struct FeslDateTime { FeslDateTime(); };  }
 struct Node;
 struct Tree { char pad[12]; Node* head; char pad10[0x4cc]; Tree* FUN_00439420() throw(); unsigned* FUN_0043BF50(unsigned*); void FUN_00438600(Node*) throw(); };
 struct Result { char pad[0x44]; int count; };
@@ -99,6 +101,48 @@ template<> struct ReceiverForVtable<PTR_FUN_00AE5738> : ReceiverForVtable<PTR_FU
 extern int (__cdecl *DAT_00BF1E04)(void*, void*);
 // Compares two achievement groups through the configured comparator.
 
+#include <new>
+struct FeslVecAlloc {
+    void* FUN_0041CE80(unsigned size, int unused);
+    void FUN_0041CEC0(void* p, int size);
+    int pad;
+};
+struct FeslStorage {
+    char* first; char* last; char* end; int alloc;
+    FeslStorage* FUN_0042A250(char* first, char* last);
+};
+struct FeslCopyObject {
+    int data[0x78 / 4];
+    FeslCopyObject& FUN_0043C430(const FeslCopyObject& rhs);
+};
+struct FeslRecord {
+    FeslStorage storage;
+    FeslCopyObject rest;
+    FeslRecord(const FeslRecord& other); // 0x0043CB30
+};
+struct FeslIter {
+    FeslRecord* p;
+    __forceinline FeslIter() {}
+    __forceinline FeslIter(FeslRecord* x) : p(x) {}
+    __forceinline FeslRecord* base() const { return p; }
+};
+struct FeslFalseType { __forceinline FeslFalseType() {} };
+FeslIter FUN_0043CB70(FeslIter first, FeslIter last, FeslIter dest, FeslFalseType) {
+    FeslIter cur = dest;
+    for (; first.p != last.p; ++first.p, ++cur.p)
+        ::new((void*)cur.p) FeslRecord(*first.p);
+    return cur;
+}
+static __forceinline FeslIter ucopy(FeslIter f, FeslIter l, FeslIter d) {
+    return FUN_0043CB70(f, l, d, FeslFalseType());
+}
+void FUN_0043CC90(FeslRecord* first, FeslRecord* last, FeslRecord* dest);
+struct FeslVector {
+    FeslRecord* mpBegin; FeslRecord* mpEnd; FeslRecord* mpCapacity; FeslVecAlloc mAllocator;
+    void FUN_0043B2C0(FeslRecord* first, FeslRecord* last);
+    void FUN_0043FEE0(FeslIter position, const FeslRecord& value);
+};
+
 // From src/ThirdParty_Fesl/0x0043C330_FUN_0043C330.cpp
 // FUNCTION: 0x0043C330
 FeslDerived::FeslDerived() { _ReadWriteBarrier(); unk40=0; unk44=0; unk48=0; unk4C.vfunction8("EASTL vector"); ((Stub*)&unk4C)->NoOp_4("EASTL vector_map"); unk3C=0; }
@@ -133,7 +177,7 @@ void Context::FUN_0043C940(Stub* input, Handler* handler) {
  callbacks.FUN_004380E0((Callback)FUN_00437BA0,(int)handler,status,(int)tree);
  }
  handler->Destroy(0);
- Fesl::Allocator::GetInstance()->Free(handler,2);
+ Fesl::Allocator::GetInstance()->vf08_Free(handler,2);
  tree->LocalTree::~LocalTree();
 }
 
@@ -143,4 +187,32 @@ bool FUN_0043CD40(ReceiverForVtable<PTR_FUN_00AE5738> a,
                   ReceiverForVtable<PTR_FUN_00AE5738> b) throw()
 {
     return DAT_00BF1E04(&a, &b) < 0;
+}
+
+// From src/ThirdParty_Fesl/0x0043FEE0_FUN_0043FEE0.cpp
+// Inserts a record at the requested position, growing the buffer when full.
+// FUNCTION: 0x0043FEE0
+void FeslVector::FUN_0043FEE0(FeslIter position, const FeslRecord& value) {
+    if (mpEnd != mpCapacity) {
+        const FeslRecord* pValue = &value;
+        FeslRecord* pPosition = position.base();
+        if (pValue >= pPosition && pValue < mpEnd) ++pValue;
+        ::new((void*)mpEnd) FeslRecord(*(mpEnd - 1));
+        FUN_0043CC90(pPosition, mpEnd - 1, mpEnd);
+        if (pValue != pPosition) pPosition->storage.FUN_0042A250(pValue->storage.first, pValue->storage.last);
+        pPosition->rest.FUN_0043C430(pValue->rest);
+        ++mpEnd;
+    } else {
+        unsigned nPrevSize = unsigned(mpEnd - mpBegin);
+        unsigned nNewSize = nPrevSize ? (2 * nPrevSize) : 1;
+        FeslRecord* pNewData = nNewSize ? (FeslRecord*)mAllocator.FUN_0041CE80(nNewSize * sizeof(FeslRecord), 0) : 0;
+        FeslRecord* pNewEnd = ucopy(FeslIter(mpBegin), position, FeslIter(pNewData)).base();
+        ::new((void*)pNewEnd) FeslRecord(value);
+        pNewEnd = ucopy(position, FeslIter(mpEnd), FeslIter(++pNewEnd)).base();
+        FUN_0043B2C0(mpBegin, mpEnd);
+        if (mpBegin) mAllocator.FUN_0041CEC0(mpBegin, (mpCapacity - mpBegin) * sizeof(FeslRecord));
+        mpBegin = pNewData;
+        mpEnd = pNewEnd;
+        mpCapacity = pNewData + nNewSize;
+    }
 }

@@ -1,0 +1,183 @@
+struct Node { Node* next; int unk4; int unk8; };
+struct Container { int unk0; Node* head; int* Get(int index); };
+
+namespace Fesl {
+struct FeslDate {
+    ~FeslDate();
+    FeslDate* next;
+    FeslDate* prev;
+};
+}
+
+struct FeslContainer {
+    int pad[32];
+    Fesl::FeslDate date;
+    void Init();
+};
+
+#include <string.h>
+
+namespace Physics {
+struct MemoryReadStream {
+    const char* vfunction8(const char*);
+};
+}
+
+struct Span {
+    char* first;
+    char* last;
+};
+
+struct Record {
+    char* first;
+    char* last;
+    char pad[0x80];
+};
+
+void __stdcall FUN_0041CEC0(void*, int);
+bool FUN_00438210(const Span*, const Record*);
+Record* FUN_004388A0(Record*, Record*, Span*, unsigned char);
+
+struct FeslBuffer {
+    char* first;
+    char* last;
+    char* end;
+    Physics::MemoryReadStream alloc;
+    void FUN_00433270(const char*, const char*);
+};
+
+struct RecordRange {
+    Record* first;
+    Record* second;
+    __forceinline RecordRange(Record* a, Record* b) : first(a), second(b) {}
+};
+
+__forceinline Record* FindRange(Record* const& first, Record* end,
+                              Span* const& key, const unsigned char& flag) {
+    Record* it = FUN_004388A0(first, end, key, flag);
+    RecordRange range(it, it);
+    if (it != end && !FUN_00438210(key, it))
+        range.second = it + 1;
+    return range.first != range.second ? range.first : end;
+}
+
+struct FeslLookup {
+    char pad[0x40];
+    Record* first;
+    Record* end;
+    char pad48[8];
+    unsigned char flag;
+    void* FUN_00439AD0(const char*);
+};
+
+// Looks up an entry by name (+4), then a sub-entry by name (+0x24), and returns its flag at +0x74.
+struct FeslEntry {
+    char pad[0x74];
+    bool flag74;
+};
+struct FeslGroup {
+    FeslEntry* FUN_00439AD0(const char* name);
+};
+struct FeslRegistry {
+    FeslGroup* FUN_00439C00(const char* name);
+};
+struct FeslProvider {
+    virtual void v0() {}
+    virtual void v1() {}
+    virtual void v2() {}
+    virtual void v3() {}
+    virtual void v4() {}
+    virtual void v5() {}
+    virtual void v6() {}
+    virtual void v7() {}
+    virtual void v8() {}
+    virtual void v9() {}
+    virtual void v10() {}
+    virtual void v11() {}
+    virtual void v12() {}
+    virtual void v13() {}
+    virtual void v14() {}
+    virtual FeslRegistry* GetRegistry();
+};
+extern FeslProvider* DAT_00C1D9E4;
+
+struct FeslKey {
+    char pad0[4];
+    char name1[0x20];
+    char name2[0x20];
+    bool FUN_0043A090();
+};
+
+// From src/ThirdParty_Fesl/0x00438D40_FUN_00438D40.cpp
+// Returns the indexed list element payload, or null when out of range.
+// FUNCTION: 0x00438D40
+int* Container::Get(int index)
+{
+    int n = index;
+    if (n < 0) return 0;
+    Node* p = head;
+    Node* end = reinterpret_cast<Node*>(reinterpret_cast<char*>(this) + 4);
+    unsigned count = 0;
+    if (p != end) {
+        do { p = p->next; ++count; } while (p != end);
+        if ((unsigned)n < count) {
+            p = end->next;
+            if (n <= 0) return &p->unk8;
+            int i = n;
+            do { --i; p = p->next; } while (i != 0);
+            return &p->unk8;
+        }
+    }
+    return 0;
+}
+
+// From src/ThirdParty_Fesl/0x00439330_FUN_00439330.cpp
+// FUNCTION: 0x00439330
+void FeslContainer::Init() {
+    Fesl::FeslDate* p = &date;
+    p->~FeslDate();
+    p->next = p;
+    p->prev = p;
+}
+
+// From src/ThirdParty_Fesl/0x00439AD0_FUN_00439AD0.cpp
+// Looks up a string key in an ordered collection of records and returns its payload.
+// FUNCTION: 0x00439AD0
+void* FeslLookup::FUN_00439AD0(const char* key) {
+    Physics::MemoryReadStream alloc;
+    const char* name = alloc.vfunction8("EASTL basic_string");
+    FeslBuffer str;
+    str.first = 0;
+    str.last = 0;
+    str.end = 0;
+    str.alloc.vfunction8(name);
+    str.FUN_00433270(key, key + strlen(key));
+
+    Record* result = FindRange(first, end, (Span*)&str, flag);
+    if (result == end) {
+        if (str.end - str.first > 1 && str.first)
+            ((void (__thiscall *)(Physics::MemoryReadStream*, void*, int))FUN_0041CEC0)
+                (&str.alloc, str.first, str.end - str.first);
+        return 0;
+    }
+
+    void* ret = (char*)result + 0x10;
+    if (str.end - str.first > 1 && str.first)
+        ((void (__thiscall *)(Physics::MemoryReadStream*, void*, int))FUN_0041CEC0)
+            (&str.alloc, str.first, str.end - str.first);
+    return ret;
+}
+
+// From src/ThirdParty_Fesl/0x0043A090_FUN_0043A090.cpp
+// FUNCTION: 0x0043A090
+bool FeslKey::FUN_0043A090()
+{
+    FeslRegistry* r = DAT_00C1D9E4->GetRegistry();
+    FeslGroup* g = r->FUN_00439C00(name1);
+    if (g) {
+        FeslEntry* e = g->FUN_00439AD0(name2);
+        if (e)
+            return e->flag74;
+    }
+    return false;
+}

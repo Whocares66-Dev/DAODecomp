@@ -8,20 +8,6 @@ namespace Clock {
 unsigned __int64 __cdecl Microseconds();
 }
 
-namespace Multithreading {
-struct RemovePair {
-    void* a;
-    void* b;
-};
-}
-
-namespace Multithreading {
-class Disposable {
-public:
-    virtual void Dispose(int freeMemory);
-};
-}
-
 #include <stddef.h>
 namespace {
 typedef Multithreading::SynchSafeDeleteQueue StdLayoutClass0;
@@ -123,7 +109,7 @@ void Multithreading::SynchSafeDeleteQueue::Add(void* p)
 {
     if (flag == 1) {
         if (p != 0) {
-            ((Disposable*)p)->Dispose(1);
+            delete static_cast<ReferencedObject*>(p);
         }
     }
     else {

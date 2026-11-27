@@ -233,6 +233,8 @@ void GASArrayProto::splice(const GASFnCall& fn)
     }
 }
 
+// FUNCTION: 0x009B7790 GASArraySortOnFunctor::GASArraySortOnFunctor
+
 // FUNCTION: 0x009B7F60
 void GASArrayProto::sort(const GASFnCall& fn)
 {

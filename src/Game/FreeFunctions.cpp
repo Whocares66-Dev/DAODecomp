@@ -6,6 +6,8 @@
 #include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
+#include "AnimBaseWield.h"
+#include "EffectGUIInfo.h"
 
 // From src/Game/0x00606F10_ControlledCreatureId.cpp
 // FUNCTION: 0x00606F10
@@ -181,22 +183,11 @@ ModelNode* FindEquipmentPartNode(CAppearance* app, ModelRef* obj, unsigned char 
 }
 
 // From src/Game/0x006A1240_LoadWeaponAndApplyTint.cpp
-// Stand-in declarations for LoadWeaponAndApplyTint (0x006A1240)
-
-class AnimBaseWield
-{
-public:
-    char pad0[0x10];
-    unsigned char unk10;
-    bool LoadWeapon(void* a2, int slot, void* a5, void* a5b, void* a6);
-    bool ApplyWeaponTint(void* tint, int slot);
-};
-
 // FUNCTION: 0x006A1240
 bool __cdecl LoadWeaponAndApplyTint(void* animBase, void* a2, void* tint, int slot, void* a5, void* a6)
 {
     bool r = false;
-    if (animBase != 0 && (((AnimBaseWield*)animBase)->unk10 & 2) != 0) {
+    if (animBase != 0 && (((AnimBaseWield*)animBase)->flags & 2) != 0) {
         r = ((AnimBaseWield*)animBase)->LoadWeapon(a2, slot, a5, a5, a6);
         if (r == true) {
             ((AnimBaseWield*)animBase)->ApplyWeaponTint(tint, slot);
@@ -208,19 +199,11 @@ bool __cdecl LoadWeaponAndApplyTint(void* animBase, void* a2, void* tint, int sl
 // From src/Game/0x006AD2A0_FindInListByAttribute0x58.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class EffectGUIInfo
-{
-public:
-    int pad0[0x58 / 4];
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-        unk58;
-};
-
 // FUNCTION: 0x006AD2A0
 EffectGUIInfo* __cdecl FindInListByAttribute0x58(int id, ECBase::ECDynArray<EffectGUIInfo*>* list)
 {
     for (unsigned i = 0; i < list->size(); ++i) {
-        if ((*list)[i]->unk58.Get() == id)
+        if ((*list)[i]->a58.Get() == id)
             return (*list)[i];
     }
     return 0;

@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxLoadVars.h"
+#include "gfx/GFxAsBroadcaster.h"
 
 // FUNCTION: 0x008CFFF0 GASLoadVarsObject::GetObjectType
 #pragma inline_depth(0)
@@ -15,4 +16,13 @@ bool GASLoadVarsObject::SetMember(GASEnvironment* env, const GASString& name, co
 {
     GASObject::SetMemberFlags(env->GetSC(), name, 0);
     return GASObject::SetMember(env, name, value, GASPropFlags(0));
+}
+
+// FUNCTION: 0x009BCB80
+void GASLoadVarsObject::NotifyOnData(GASEnvironment* penv, GASString& source)
+{
+    penv->Push(source);
+    GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onData"),
+                                       1, penv->GetTopIndex());
+    penv->Drop1();
 }

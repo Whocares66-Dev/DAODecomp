@@ -7,6 +7,8 @@ typedef GRangeDataArray<GPtr<GFxTextFormat> > TextFormatRanges;
 // FUNCTION: 0x00986170 GRangeDataArray<GPtr<GFxTextFormat> >::FindNearestRangeIndex
 template UPInt TextFormatRanges::FindNearestRangeIndex(SPInt) const;
 
+// FUNCTION: 0x00986B80 std::garray<GRangeData<GPtr<GFxTextFormat>>>::resize_impl
+
 // FUNCTION: 0x00986DF0 GRangeDataArray<GPtr<GFxTextFormat> >::GetIteratorByNearestIndex
 template TextFormatRanges::ConstIterator TextFormatRanges::GetIteratorByNearestIndex(SPInt) const;
 

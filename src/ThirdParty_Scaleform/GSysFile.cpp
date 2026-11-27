@@ -1,33 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include "GSysFile.h"
+#include "gfx/GUnopenedFile.h"
+#include "../../include/GSysFile.h"
 
 #include <sys/types.h>
 #include <sys/stat.h>
 
 // The file a GSysFile delegates to until Open succeeds.
-class GUnopenedFile : public GFile {
-public:
-    __forceinline GUnopenedFile() throw() {}
-    virtual ~GUnopenedFile() throw() {}
-    virtual const char* GetFilePath() { return 0; }
-    virtual bool IsValid() { return 0; }
-    virtual bool IsWritable() { return 0; }
-    virtual SInt Tell() { return 0; }
-    virtual SInt64 LTell() { return 0; }
-    virtual SInt GetLength() { return 0; }
-    virtual SInt64 LGetLength() { return 0; }
-    virtual SInt GetErrorCode() { return Error_FileNotFound; }
-    virtual SInt Write(const UByte*, SInt) { return -1; }
-    virtual SInt Read(UByte*, SInt) { return -1; }
-    virtual SInt SkipBytes(SInt) { return 0; }
-    virtual SInt BytesAvailable() { return 0; }
-    virtual bool Flush() { return 0; }
-    virtual SInt Seek(SInt, SInt) { return -1; }
-    virtual SInt64 LSeek(SInt64, SInt) { return -1; }
-    virtual bool ChangeSize(SInt) { return 0; }
-    virtual SInt CopyFromStream(GFile*, SInt) { return -1; }
-    virtual bool Close() { return 0; }
-};
 
 GFile* FUN_0041CA90(const char*, int, int);
 

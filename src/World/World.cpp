@@ -64,6 +64,11 @@ static __forceinline float* ProjectablePosition(const Math::Vector4f& position)
     return const_cast<float*>(&position.x);
 }
 
+template<> bool std::vector<Math::CollisionOutputParameter>::empty() const;
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+template<> std::vector<Math::CollisionOutputParameter>::~vector();
+template<> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray() {}
+
 // FUNCTION: 0x00648B10
 World::HitResult::HitResult()
 {
@@ -162,6 +167,24 @@ bool World::IsRayClear(const void* from, const void* to, unsigned int mask, floa
     Math::CollisionOutputParameter out(0);
     bool hit = scene->RaycastClosestSegment(&out, static_cast<const float*>(from), static_cast<const float*>(to), mask, false);
     return !hit;
+}
+
+// FUNCTION: 0x00648FC0
+void World::RaycastObjectIds(void* ids, const float* from, const float* to, unsigned int mask)
+{
+    Physics::IPhysicsScene* scene = CurrentScene();
+    if (scene != 0) {
+        ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
+        scene->RaycastAllSegment(&hits, from, to, mask, 0, false);
+        if (!hits.empty()) {
+            ECBase::ECDynArray<unsigned int>* result = static_cast<ECBase::ECDynArray<unsigned int>*>(ids);
+            for (unsigned int i = 0; i < hits.InlineSize(); ++i) {
+                unsigned int id = hits[i].i28;
+                if (result->IndexOf(id) == -1)
+                    result->push_back(id);
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x0070B1A0

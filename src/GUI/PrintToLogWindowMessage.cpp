@@ -1,25 +1,8 @@
+#include "Messages/DataStream.h"
 #include "GUI/PrintToLogWindowMessage.h"
 #include "VC8StringOperations.h"
 
 extern unsigned int DAT_00C313B8;
-
-class Archive {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void* p);
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void* p);
-};
 
 extern std::wstring g_emptyString;
 
@@ -91,9 +74,9 @@ void GUI::PrintToLogWindowMessage::InitType()
 // FUNCTION: 0x00518700
 void GUI::PrintToLogWindowMessage::Read(void* archive)
 {
-    ((Archive*)archive)->Slot5(&this->text4);
-    ((Archive*)archive)->Slot5(&this->text20);
-    ((Archive*)archive)->Slot13(&this->unk3C);
+    ((Messages::DataStream*)archive)->ReadString(&this->text4);
+    ((Messages::DataStream*)archive)->ReadString(&this->text20);
+    ((Messages::DataStream*)archive)->ReadBool(&this->unk3C);
 }
 
 // From src/GUI/0x00525600_GUI_PrintToLogWindowMessage_CreateDefault.cpp

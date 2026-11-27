@@ -1,5 +1,5 @@
-#include "Physics/IPhysicsTriggerReport.h"  // verified class header (tools/adopt.py)
-#include "Physics/ISimulatable.h"  // verified class header (tools/adopt.py)
+#include "Physics/IPhysicsTriggerReport.h"
+#include "Physics/ISimulatable.h"
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -13,12 +13,6 @@ namespace Physics {
 
 }
 
-typedef struct {
-    virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3();
-    virtual void f4(); virtual void f5(); virtual void f6();
-    virtual void* allocate(unsigned, int);
-} FeslAllocator;
-extern FeslAllocator* DAT_00C1D9E0;
 extern int __cdecl FID_conflict__wprintf(const char*, ...);
 // Allocates through the configured FESL allocator, or falls back to malloc.
 
@@ -61,6 +55,36 @@ class FeslDateTime { public: FeslDate_data FeslDate_data; char* FUN_0041D730(int
 int _snprintf(char*, unsigned, const char*, char*, int, int, int, int, int);
 // Formats the date and time as a UTC string.
 
+struct FeslObject { virtual ~FeslObject(); };
+struct FUN_0041E300 {
+    char pad0[4];
+    FeslObject* unk04;
+    char pad08[0xd4];
+    FeslObject* unkDC;
+    FeslObject* unkE0;
+    void Remove(int value);
+    void FUN_0041E330();
+};
+
+struct FeslRes { virtual void v0(); virtual void v1(); virtual void Release(int flag); };
+struct FeslMgr {
+    char pad0[0x6c];
+    FeslRes* unk6C;
+    char pad70[0xc];
+    FeslRes* unk7C;
+    char pad80[4];
+    FeslRes* unk84;
+    char pad88[0x44];
+    FeslObject* unkCC;
+    void FUN_0041E330();
+};
+extern FeslMgr* DAT_00C1D9E4;
+
+static __forceinline void FreeRes(FeslRes*& p) {
+    if (p) p->Release(1);
+    p = 0;
+}
+
 // From src/ThirdParty_Fesl/0x0041D480_FUN_0041D480.cpp
 // FUNCTION: 0x0041D480
 int __fastcall FUN_0041D460(void* self)
@@ -101,4 +125,32 @@ int FeslClock::FUN_0041DB20(__time64_t in)
 void Fesl::FeslDateTime::vfunction4(char* param_1, unsigned param_2) {
  int local_4 = (char)FeslDate_data.field_0x4;
  _snprintf(param_1,param_2,"%3s-%02d-%4d %02d:%02d:%02d UTC",FUN_0041D730(&local_4),(char)FeslDate_data.field_0x5,(int)FeslDate_data.field_0x6,(char)FeslDate_data.field_0x8,(char)FeslDate_data.field_0x9,(char)FeslDate_data.field_0xA);
+}
+
+// From src/ThirdParty_Fesl/0x0041E330_FUN_0041E330.cpp
+// Removes the registered object and releases three owned objects.
+// FUNCTION: 0x0041E330
+void FUN_0041E300::FUN_0041E330() {
+    if (unkDC) {
+        Remove(unkE0 ? (int)unkE0 + 8 : 0);
+        delete unkE0;
+        unkE0 = 0;
+        delete unkDC;
+        unkDC = 0;
+        delete unk04;
+        unk04 = 0;
+    }
+}
+
+// From src/ThirdParty_Fesl/0x0041F700_FUN_0041F700.cpp
+// Tears down the global Fesl manager's owned objects.
+// FUNCTION: 0x0041F700
+void FUN_0041F700() {
+    DAT_00C1D9E4->FUN_0041E330();
+    FeslObject*& a = DAT_00C1D9E4->unkCC;
+    if (a) delete a;
+    a = 0;
+    FreeRes(DAT_00C1D9E4->unk6C);
+    FreeRes(DAT_00C1D9E4->unk7C);
+    FreeRes(DAT_00C1D9E4->unk84);
 }

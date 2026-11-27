@@ -65,16 +65,6 @@ struct RefPayload { int count; GFxResource* object; };
 struct RefInput { void*** base; RefPayload* payload; };
 class ResourceRef { public: void* vtable; int unk4; GFxResource* unk8; void Assign(const RefInput& other); };
 
-struct PageTable {
-    int pad0[3];
-    unsigned char** pages;
-};
-
-struct Reader {
-    PageTable* object;
-    unsigned GetByte(unsigned index) const;
-};
-
 // Reads a 1- or 2-byte packed value from a paged byte table: the page for idx>>12 is
 // looked up through this->dir->pages, the byte at idx&0xfff is sign-extended.
 // Returns the number of bytes used (1 or 2), storing the value in *out.

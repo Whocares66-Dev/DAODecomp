@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <math.h>
 #include <string.h>
 #include <stddef.h>
@@ -45,13 +46,6 @@ struct List { Holder09333B0* items; int count; };
 struct FUN_00933730_Class { char pad[0x74]; Source* source; Context context; bool FUN_00933730(int, GASValue*, List*); };
 // Searches the list and fallback objects for a matching interface.
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void* __stdcall Realloc(void* ptr, unsigned size);
-    static void __stdcall Free(void* ptr);
-};
-
 struct ArrayData {
     void* data;
     unsigned unk4;
@@ -59,26 +53,6 @@ struct ArrayData {
 };
 
 // Resizes an eight-byte element buffer subject to its capacity flags.
-
-class Stub {
-public:
-    virtual void unused();
-    virtual void invoke(int, int, int*);
-    Stub* GetDword_0x4();
-};
-
-// Invokes the wrapped object's second virtual method when present.
-
-struct Logger {
-    virtual void vf0();
-    virtual void Log(int level, int msg, void* args);
-};
-struct GThread {
-    bool GetExitFlag() const;
-    Logger* GetDword_0x4();
-};
-
-// Forwards a message and its arguments through the object at offset 4 when enabled.
 
 struct RefCounted { int pad0; int unk4; int unk8; int refs; };
 struct FUN_00980E00_T { void FUN_00980E00(const void* src, int zero); };

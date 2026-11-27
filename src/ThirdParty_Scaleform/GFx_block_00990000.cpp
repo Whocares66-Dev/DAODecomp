@@ -8,16 +8,6 @@ struct Unnamed {
 };
 // Stores a fixed-point value and its fractional flag.
 
-struct ScaleformObject {
-    unsigned flags;
-    char pad04[0x16];
-    unsigned short unk1A;
-    char pad1C[0xa];
-    unsigned short unk26;
-    void FUN_009908E0(float value);
-};
-// Converts a float into one of two fields selected by the high flag bit.
-
 struct Arg { unsigned value; };
 unsigned __fastcall FUN_009AF500(void*);
 void __fastcall FUN_009AF570(void*, Arg, float);

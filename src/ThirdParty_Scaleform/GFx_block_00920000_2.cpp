@@ -20,27 +20,6 @@ struct Object {
 };
 // Interns a string and forwards it to the virtual operation.
 
-struct GASValue {
-    unsigned char type;
-    int data1, data2, data3;
-    void FUN_00983360();
-};
-struct GASObject;
-struct GASRefVTable {
-    void (__thiscall *AddRef)(GASObject*);
-    void (__fastcall *Release)(GASObject*, int);
-};
-struct GASObject {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
-    virtual void v12(GASEnvironment*, void*, GASValue*, unsigned char*);
-    GASObject* unk4;
-    GASRefVTable* unk8;
-    void FUN_00920440(GASEnvironment*, GASObject*);
-};
-// Sets the object's referenced object, initializing a property on first assignment.
-
 // Callee: stores a shared object's address into *p and bumps its refcount.
 int** __fastcall FUN_0090F280(int** p);
 
@@ -62,28 +41,6 @@ struct Stream { void FUN_0098D690(unsigned, unsigned); };
 struct Owner { int pad[4]; Stream* stream; void FUN_00920660(unsigned, unsigned); };
 // Forwards a bounded range to the wrapped stream.
 
-struct RefBuf { int a; int b; volatile LONG refCount; };
-
-struct RefPtr {
-    RefBuf* p;
-};
-static __forceinline void ReleaseBuf(RefBuf* p) {
-    LONG n = InterlockedExchangeAdd(&p->refCount, -1) - 1;
-    if (n == 0)
-        GMemory::Free(p);
-}
-
-struct GFxEditTextCharacterDef : GFxResource {
-    int unk0C;
-    int lib;
-    GFxResource* pLib;
-    char pad[0x48 - 0x18];
-    RefPtr a;
-    RefPtr b;
-    virtual ~GFxEditTextCharacterDef() throw();
-    virtual UInt GetResourceTypeCode() const;
-};
-
 struct ScaleformData {
     int pad0[25];
     unsigned char flags : 1;
@@ -100,26 +57,6 @@ struct ScaleformObject {
     ScaleformMiddle* middle;
     unsigned char FUN_00920730();
 };
-
-class DocumentListener : public GRefCountBaseImpl {
-public:
-    DocumentListener() throw() : unk10(14) {}
-    unsigned char unk10;
-};
-class GFxEditTextCharacter {
-public:
-    class TextDocumentListener : public DocumentListener {
-    public:
-        TextDocumentListener() throw();
-        virtual ~TextDocumentListener() throw();
-    };
-    virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3();
-    virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7();
-    virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11();
-    virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15();
-    virtual void* f16();
-};
-// Initializes the listener and copies a flag from the enclosing character's resource.
 
 struct FUN_009223C0_Data {
     unsigned int value0;

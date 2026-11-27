@@ -237,3 +237,6 @@ GFxLoadProcess::~GFxLoadProcess()
 {
     delete pJpegIn;
 }
+
+// FUNCTION: 0x009CE190 GFxLoadProcess::ReadU16
+extern UInt16 (GFxLoadProcess::*const ReadSwfUInt16)() = &GFxLoadProcess::ReadU16;

@@ -477,7 +477,7 @@ template<>
 int SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid()
 {
     if (index >= 0) {
-        if (index < location->GetItemCount())
+        if (index < location->ItemLocation::GetItemCount())
             return 1;
     }
     return 0;

@@ -5,6 +5,7 @@
 
 #include <intrin.h>
 #include <wchar.h>
+#include "Quaternion.h"
 
 namespace {
 
@@ -209,6 +210,63 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion* out)
         i++;
     }
     return false;
+}
+
+// The original callers depend on the registers this out-of-line helper preserves.
+__declspec(noinline) int Gff4::StructReader::HasGff4Header()
+{
+    return image != 0 && imageSize > 0x1c &&
+           image->words[0] == 0x20464647 &&
+           image->words[1] == 0x302e3456;
+}
+
+// FUNCTION: 0x00A39260
+bool AnimClip::GetRootTranslation(int timeMs, const Math::Vector4f* base, const Quaternion* q, float scale, Math::Vector4f* out)
+{
+    bool result = false;
+    if ((unsigned char)((Gff4::StructReader*)this)->HasGff4Header()) {
+        Math::Float4 zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        result = GetGobTranslation(timeMs, reinterpret_cast<Vector3*>(&zero));
+        // a POD output buffer: a vector with a constructor here schedules the x87 product differently
+        AxisVector3 rot;
+        float* r = (float*)Quaternion::RotateVector((Vector3*)&rot, q, (const Vector3*)&zero);
+        Math::Float4 scaled;
+        scaled.x = r[0] * scale;
+        scaled.y = r[1] * scale;
+        scaled.z = r[2] * scale;
+        out->v = _mm_add_ps(base->v, *(const __m128*)&scaled);
+    }
+    return result;
+}
+
+// FUNCTION: 0x00A39300
+bool AnimClip::GetRootRotation(int timeMs, const Math::Vector4f* base, float scale, Math::Vector4f* out)
+{
+    typedef Vector3* (Quaternion::*AxisWriter)(Vector3*);
+    typedef AxisVector3 (Quaternion::*AxisGetter)();
+    const AxisGetter getYAxis = reinterpret_cast<AxisGetter>(
+        static_cast<AxisWriter>(&Quaternion::GetYAxis));
+    bool result = false;
+    if ((unsigned char)((Gff4::StructReader*)this)->HasGff4Header()) {
+        Quaternion q;
+        q.x = 0.0f;
+        q.y = 0.0f;
+        q.z = 0.0f;
+        q.w = 1.0f;
+        result = GetGobRotation(timeMs, &q);
+        if (scale != 1.0f) {
+            float yaw = Quaternion::Yaw(&q) * scale;
+            float pitch = Quaternion::Pitch(&q) * scale;
+            float roll = Quaternion::Roll(q) * scale;
+            q = Quaternion::FromYawPitchRoll(yaw, pitch, roll);
+        }
+        Quaternion product;
+        out->v = *(__m128*)&(Quaternion::Multiply(&product, q, reinterpret_cast<const Quaternion&>(*base))->*getYAxis)();
+    }
+    return result;
 }
 
 // FUNCTION: 0x00A39430

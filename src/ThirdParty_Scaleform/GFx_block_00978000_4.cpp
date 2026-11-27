@@ -6,35 +6,10 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include <math.h>
 
-struct Key { unsigned a,b,c;
- __forceinline Key& operator=(const Key& k) { a=k.a; b=k.b; c=k.c; return *this; }
-};
-__forceinline unsigned GetHash(const Key& k) { return (k.a >> 6) ^ k.c ^ k.a; }
-struct Pair { Key* key; unsigned* value; };
-struct Entry { unsigned next; Key key; unsigned value; };
-struct Table { unsigned count, mask; Entry entries[1]; };
-struct Holder {
- Table* table;
- void FUN_00979750(unsigned);
- void FUN_0097A6E0(Pair*, volatile unsigned);
-};
-// Inserts a key and value into the hash table, relocating a collision if needed.
 
 extern char DAT_00C19848;
 struct KeyVtable { void* unk0; void (__fastcall *unk4)(GFxImageFileInfoKeyData*, int); };
 // Creates resource data for image file information.
-
-class GFxCharacter {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual unsigned char* vf40();
-    unsigned char FUN_0097B1E0();
-};
-
-// Returns the byte at offset 0xe4 of the object obtained through virtual slot 0x40.
 
 struct ScaleformObject {
     char pad0[0x60]; float unk60; float unk64; char pad68[2]; unsigned char flags6A;
@@ -81,64 +56,6 @@ void __fastcall FUN_00983360(void* object);
 
 // Sets the record at param_1+4 to the enclosing object's +0x18 value minus 0x4000 and its tag byte to 4; calls 0x983360 first when the tag is 5 or more.
 
-class GFxASCharacter {
-public:    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual GFxASCharacter* vf21();    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
-    virtual void vf27();
-    virtual void vf28();
-    virtual void vf29();
-    virtual void vf30();
-    virtual void vf31();
-    virtual void vf32();
-    virtual void vf33();
-    virtual void vf34();
-    virtual void vf35();
-    virtual void vf36();
-    virtual void vf37();
-    virtual void vf38();
-    virtual void vf39();
-    virtual void vf40();
-    virtual void vf41();
-    virtual void vf42();
-    virtual void vf43();
-    virtual bool FUN_0097B640();
-    int pad04[34];
-    unsigned short unk8C;
-};
-
-// Resolves the character's state locally or through its associated character.
-
-class GFxGenericCharacter {
-public:
-    char pad0[0x6c];
-    void* unk6C;
-    void FUN_0097B680(int, unsigned char);
-};
-// Forwards the arguments and this character to the object at offset 0x6c.
 
 struct RefObj { int unk0[3]; int unkC; unsigned unk10; void FUN_009802B0(); };
 struct Handle { RefObj* value; Handle(const Handle&); };

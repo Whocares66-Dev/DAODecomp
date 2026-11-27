@@ -1,9 +1,11 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
 #include <stdlib.h>
 #include <new>
 #include <intrin.h>
+#include "Fesl/Allocator.h"
 
 extern char* DAT_00BF1988;
 class FeslBuf { public: void Reset(); };
@@ -17,7 +19,7 @@ int __cdecl NetConnStatus(int selector, int value, void* buffer, int length);
 }
 
 struct Logger { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void output(const char*); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual bool enabled(); }; extern Logger* DAT_00C1D9E8;
-extern struct { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void release(void*, int); } *DAT_00C1D9E0;
+extern Fesl::Allocator* DAT_00C1D9E0;
 namespace DirtySDK { int TagFieldGetDelim(unsigned char*, unsigned char*, int, unsigned char*); }
 
 struct Wrapper { char* begin; char* end; char* limit; char* unkC; char* initial; void FUN_0042ECE0(const char*);  };
@@ -75,6 +77,29 @@ typedef void (__thiscall *Release)(FeslArray*, void*, int);
 
 // Inserts one element, adjusting an aliased source before shifting the tail.
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <Fesl/Allocator.h>
+
+
+namespace Fesl {
+
+class FeslUnknown_00429940 {
+public:
+    FeslUnknown_00429940();
+    virtual ~FeslUnknown_00429940();
+
+    static void operator delete(void* p) {
+        if (DAT_00C1D9E0 == 0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0 != 0)
+            DAT_00C1D9E0->vf08_Free(p, 0);
+        else
+            free(p);
+    }
+};
+}
+
 // From src/ThirdParty_Fesl/0x0042C9B0_FUN_0042C9B0.cpp
 // FUNCTION: 0x0042C9B0
 void __stdcall FUN_0042C9B0(FeslObject* obj, const char* session, Owner* owner, const char** achievements, unsigned count)
@@ -96,6 +121,14 @@ void __stdcall FUN_0042C9B0(FeslObject* obj, const char* session, Owner* owner, 
     }
 }
 
+// From src/ThirdParty_Fesl/0x0042E1A0_FUN_0042E1A0.cpp
+// Scalar deleting destructor of FeslUnknown_00429940 (vftable 0x00AE4124; calls 0x00429940).
+// FUNCTION: 0x0042E1A0 Fesl::FeslUnknown_00429940::`scalar deleting destructor'
+namespace Fesl {
+FeslUnknown_00429940::FeslUnknown_00429940() {}
+
+}
+
 // From src/ThirdParty_Fesl/0x0042F070_FUN_0042F070.cpp
 // FUNCTION: 0x0042F070
 void FUN_0042F070(int* msg, const char* prefix) {
@@ -112,7 +145,7 @@ void FUN_0042F070(int* msg, const char* prefix) {
  unsigned char* p=(unsigned char*)msg[2]; unsigned char* value=(unsigned char*)(((char*)local.b.tempData)+256); bool first=true; int n=DirtySDK::TagFieldGetDelim(p,value,128,(unsigned char*)"");
  while(n) { sprintf(((char*)local.b.tempData),"%s%.127s",first ? "" : ", ",value); if((unsigned)(local.w.end-local.w.begin+strlen(((char*)local.b.tempData))) >= (unsigned)(local.w.limit-local.w.begin-1)) { DAT_00C1D9E8->output(local.w.begin); if(local.w.begin!=local.w.end) { *local.w.begin=0; local.w.end=local.w.begin; } } ((Append)FUN_0042E6E0)(&local.w, ((char*)local.b.tempData),((char*)local.b.tempData)+strlen(((char*)local.b.tempData))); p+=n; if(*p=='\n') { ++p; first=false; } else first=true; n=DirtySDK::TagFieldGetDelim(p,value,128,(unsigned char*)""); }
  ((Append)FUN_0042E6E0)(&local.w, "}\n","}\n"+2); DAT_00C1D9E8->output(local.w.begin);
- if(local.w.limit-local.w.begin>1) { char* allocated=local.w.begin; if(allocated && allocated!=local.w.initial) { if(!DAT_00C1D9E0) printf("no FESL allocator defined\n"); if(DAT_00C1D9E0) DAT_00C1D9E0->release(allocated,0); else free(allocated); } }
+ if(local.w.limit-local.w.begin>1) { char* allocated=local.w.begin; if(allocated && allocated!=local.w.initial) { if(!DAT_00C1D9E0) printf("no FESL allocator defined\n"); if(DAT_00C1D9E0) DAT_00C1D9E0->vf08_Free(allocated,0); else free(allocated); } }
 }
 
 // From src/ThirdParty_Fesl/0x0042F740_FUN_0042F740.cpp

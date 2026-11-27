@@ -5,6 +5,7 @@
 #include <intrin.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "Fesl/Allocator.h"
 
 void operator delete(void*);
 extern const char* DAT_00BF1084;
@@ -32,11 +33,7 @@ struct FeslStream { virtual int vfn0(); virtual int Read(void*, int, int); int p
 struct FeslHolder { int unk0; FeslStream* stream; int FUN_00436AC0(void*); };
 // Copies the holder's buffer and 16-bit value, then returns its stream state.
 
-extern struct {
-    virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c();
-    virtual void f10(); virtual void f14(); virtual void f18();
-    virtual void* Alloc(unsigned, int);
-} *DAT_00C1D9E0;
+extern Fesl::Allocator* DAT_00C1D9E0;
 struct FESL { static void* Alloc(unsigned); };
 
 namespace ECMemory {

@@ -1,8 +1,5 @@
 #include <xlocale>
-namespace std
-{
-template <> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&);
-}
+template <> const std::ctype<wchar_t>& std::use_facet<std::ctype<wchar_t> >(const std::locale&);
 #include "ECBase/ECString.h"
 
 #include <windows.h>
@@ -16,6 +13,39 @@ template <> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&);
 
 __declspec(noinline) ECBase::ECString::ECString() { }
 ECBase::ECString::~ECString() { }
+
+// From src/Core/0x004BF350_ECBase_ECString_operator_wchar_t_const.cpp
+// FUNCTION: 0x004BF350
+ECBase::ECString ECBase::ECString::operator+(wchar_t ch) const
+{
+    ECString result(*this);
+    result.append(1, ch);
+    return result;
+}
+
+// From src/Core/0x004C0950_ECBase_ECString_WideToLongSigned.cpp
+// FUNCTION: 0x004C0950
+long ECBase::ECString::WideToLongSigned() const
+{
+    wchar_t* end = (wchar_t*)(c_str() + size());
+    return wcstol(c_str(), &end, 0);
+}
+
+// From src/Core/0x004C0990_ECBase_ECString_WideToLong.cpp
+// FUNCTION: 0x004C0990
+int ECBase::ECString::WideToLong() const
+{
+    wchar_t* end = (wchar_t*)(c_str() + size());
+    return (int)wcstoul(c_str(), &end, 0);
+}
+
+// From src/Core/0x004C09D0_ECBase_ECString_WideToFloat.cpp
+// FUNCTION: 0x004C09D0
+float ECBase::ECString::WideToFloat() const
+{
+    wchar_t* end = (wchar_t*)(c_str() + size());
+    return (float)wcstod(c_str(), &end);
+}
 
 // From src/Core/0x004C0A10_ECBase_ECString_ToInt64.cpp
 // FUNCTION: 0x004C0A10
@@ -137,7 +167,27 @@ bool ECBase::ECString::EndsWith(void* suffix, unsigned n)
     }
     return BaseString::compare(len - n, n, *s, (unsigned)s->_Mysize - n, n) == 0;
 }
+#pragma inline_depth(8)
 
+// From src/Core/0x004C0F10_ECBase_ECString_EndsWithNoCase.cpp
+// FUNCTION: 0x004C0F10
+bool ECBase::ECString::EndsWithNoCase(const ECString& suffix, unsigned count) const
+{
+    const unsigned thisLength = size();
+    if (thisLength < count) {
+        if (thisLength == suffix.size())
+            count = thisLength;
+        else
+            return false;
+    } else if (suffix.size() < count) {
+        return false;
+    }
+
+    return WideEqualNoCase(c_str() + (size() - count),
+                           suffix.c_str() + (suffix.size() - count), count);
+}
+
+#pragma inline_depth(0)
 // From src/Core/0x004C0FB0_ECBase_ECString_Find.cpp
 // FUNCTION: 0x004C0FB0
 int ECBase::ECString::Find(const wchar_t* chars, unsigned start)
@@ -157,6 +207,21 @@ unsigned int ECBase::ECString::Crc32()
     return Crc32Wide((void*)c_str(), size());
 }
 
+// From src/Core/0x004C2540_ECBase_ECString_ECString_constwchar_t_unsignedint.cpp
+// FUNCTION: 0x004C2540
+ECBase::ECString::ECString(const wchar_t* text, unsigned count)
+{
+    if (!text)
+        text = s_emptyChars;
+    for (unsigned i = 0; i < count; ++i) {
+        if (!text[i]) {
+            count = i;
+            break;
+        }
+    }
+    assign(text, count);
+}
+
 // From src/Core/0x004C25F0_ECBase_ECString_Insert.cpp
 // FUNCTION: 0x004C25F0
 void ECBase::ECString::Insert(const wchar_t* value, unsigned position)
@@ -165,6 +230,54 @@ void ECBase::ECString::Insert(const wchar_t* value, unsigned position)
         value = s_emptyChars;
     if (position <= size())
         insert(position, value, wcslen(value));
+}
+
+// From src/Core/0x004C2770_ECBase_ECString_ECString_long_constwchar_t.cpp
+// FUNCTION: 0x004C2770
+ECBase::ECString::ECString(long value, const wchar_t* format)
+{
+    wchar_t buf[32];
+    if (format != 0)
+        swprintf(buf, 31, format, value);
+    else
+        swprintf(buf, 31, L"%ld", value);
+    assign(buf, wcslen(buf));
+}
+
+// From src/Core/0x004C2840_ECBase_ECString_ECString_unsignedlong_constwchar_t.cpp
+// FUNCTION: 0x004C2840
+ECBase::ECString::ECString(unsigned long value, const wchar_t* format)
+{
+    wchar_t buf[32];
+    if (format != 0)
+        swprintf(buf, 31, format, value);
+    else
+        swprintf(buf, 31, L"%lu", value);
+    assign(buf, wcslen(buf));
+}
+
+// From src/Core/0x004C2910_ECBase_ECString_ECString_float_constwchar_t.cpp
+// FUNCTION: 0x004C2910
+ECBase::ECString::ECString(float value, const wchar_t* format)
+{
+    wchar_t buf[32];
+    if (format != 0)
+        swprintf(buf, 31, format, (double)value);
+    else
+        swprintf(buf, 31, L"%f", (double)value);
+    assign(buf, wcslen(buf));
+}
+
+// From src/Core/0x004C29E0_ECBase_ECString_ECString_double_constwchar_t.cpp
+// FUNCTION: 0x004C29E0
+ECBase::ECString::ECString(double value, const wchar_t* format)
+{
+    wchar_t buf[32];
+    if (format != 0)
+        swprintf(buf, 31, format, value);
+    else
+        swprintf(buf, 31, L"%f", value);
+    assign(buf, wcslen(buf));
 }
 
 // From src/Core/0x004C2AD0_ECBase_ECString_Assign.cpp
@@ -176,6 +289,26 @@ ECBase::ECString* ECBase::ECString::Assign(const wchar_t* value)
     }
     assign(value, wcslen(value));
     return this;
+}
+
+// From src/Core/0x004C2B10_ECBase_ECString_IntToWide.cpp
+// FUNCTION: 0x004C2B10
+ECBase::ECString& ECBase::ECString::IntToWide(int value)
+{
+    wchar_t buf[32];
+    swprintf(buf, 31, L"%ld", value);
+    assign(buf, wcslen(buf));
+    return *this;
+}
+
+// From src/Core/0x004C2B80_ECBase_ECString_FloatToWide.cpp
+// FUNCTION: 0x004C2B80
+ECBase::ECString& ECBase::ECString::FloatToWide(float value)
+{
+    wchar_t buf[32];
+    swprintf(buf, 31, L"%f", (double)value);
+    assign(buf, wcslen(buf));
+    return *this;
 }
 
 // From src/Core/0x004C2BF0_ECBase_ECString_AssignUtf8.cpp
@@ -248,8 +381,8 @@ bool ECBase::ECString::StartsWith(wchar_t* s, unsigned n)
     return compare(0, n, BaseString(str), 0, n) == 0;
 }
 
-#pragma intrinsic(wcslen)
 #pragma inline_depth(0)
+#pragma intrinsic(wcslen)
 // From src/Core/0x004C2FC0_ECBase_ECString_ReplaceFirst.cpp
 // FUNCTION: 0x004C2FC0
 int ECBase::ECString::ReplaceFirst(ECString* from, ECString* to, int start)
@@ -261,8 +394,8 @@ int ECBase::ECString::ReplaceFirst(ECString* from, ECString* to, int start)
     }
     return -1;
 }
-
 #pragma inline_depth(8)
+
 // From src/Core/0x004C3000_ECBase_ECString_ReplaceAll.cpp
 // FUNCTION: 0x004C3000
 void ECBase::ECString::ReplaceAll(ECString* from, ECString* to)
@@ -324,6 +457,25 @@ ECBase::ECString ECBase::ECString::Right(unsigned n)
     return result;
 }
 
+// The checked substring at 0x004C3250 returns an empty string for an invalid offset.
+// FUNCTION: 0x004C3250
+ECBase::ECString ECBase::ECString::CheckedSubstring(unsigned offset, unsigned count) const
+{
+    ECString result;
+    if (offset <= size()) {
+        if (count > size() - offset)
+            count = size() - offset;
+        result.assign(BaseString::substr(offset, count), 0, BaseString::npos);
+    }
+    return result;
+}
+
+// The replacement at 0x004C2F70 reads the replacement text through its terminator.
+ECBase::PoolString& ECBase::ECString::replace(size_type offset, size_type count, const ECString& value)
+{
+    return BaseString::replace(offset, count, value.c_str());
+}
+
 // From src/Core/0x004C3310_ECBase_ECString_Trim.cpp
 // FUNCTION: 0x004C3310
 ECBase::ECString ECBase::ECString::Trim(const wchar_t* chars)
@@ -334,6 +486,57 @@ ECBase::ECString ECBase::ECString::Trim(const wchar_t* chars)
     int count = 1 - (int)first;
     count += (int)last;
     return CheckedSubstring(first, count);
+}
+
+// From src/Core/0x004C3360_ECBase_ECString_operator_constECBase_ECString_const.cpp
+// FUNCTION: 0x004C3360
+ECBase::ECString ECBase::ECString::operator+(const ECBase::ECString& right) const
+{
+    ECString result;
+    result.reserve(size() + right.size());
+    result.BaseString::assign(*this);
+    result.BaseString::append(right);
+    return result;
+}
+
+// From src/Core/0x004C3420_ECBase_ECString_operator_constwchar_t_const.cpp
+// FUNCTION: 0x004C3420
+ECBase::ECString ECBase::ECString::operator+(const wchar_t* text) const
+{
+    if (!text) {
+        text = s_emptyChars;
+    }
+    size_t len = wcslen(text);
+    ECString result;
+    result.reserve(size() + len);
+    result.BaseString::assign(*this);
+    result.BaseString::append(text, wcslen(text));
+    return result;
+}
+
+// From src/Core/0x004C3510_ECBase_ECString_operator_long_const.cpp
+// FUNCTION: 0x004C3510
+ECBase::ECString ECBase::ECString::operator+(long n) const
+{
+    return *this + ECString(n, 0);
+}
+
+// From src/Core/0x004C3580_ECBase_ECString_operator_unsignedlong_const.cpp
+// FUNCTION: 0x004C3580
+ECBase::ECString ECBase::ECString::operator+(unsigned long n) const
+{
+    return *this + ECString(n, 0);
+}
+
+// From src/Core/0x004C35F0_ECBase_operator_constwchar_t_constECBase_ECString.cpp
+// FUNCTION: 0x004C35F0
+ECBase::ECString ECBase::operator+(const wchar_t* text, const ECBase::ECString& s)
+{
+    if (!text)
+        text = ECString::s_emptyChars;
+    ECString result;
+    result.assign(text + static_cast<const ECString::BaseString&>(s), 0, ECString::npos);
+    return result;
 }
 
 // FUNCTION: 0x004C3800
@@ -348,6 +551,35 @@ ECBase::ECString ECBase::ECString::ToUpperAscii() const
         }
         result[i] = c;
     }
+    return result;
+}
+
+// From src/Core/0x004C3970_ECBase_ECString_ToLowerAscii_const.cpp
+// FUNCTION: 0x004C3970
+ECBase::ECString ECBase::ECString::ToLowerAscii() const
+{
+    ECString result;
+    result.resize(size());
+    for (unsigned i = 0; i < size(); ++i) {
+        wchar_t c = (*this)[i];
+        if (c >= L'A' && c <= L'Z') {
+            c += 32;
+        }
+        result[i] = c;
+    }
+    return result;
+}
+
+// From src/Core/0x004C3AE0_ECBase_ECString_ToNarrow.cpp
+// FUNCTION: 0x004C3AE0
+ECBase::PoolCharString ECBase::ECString::ToNarrow() const
+{
+    PoolCharString result;
+    int n = (int)size();
+    result.resize(n);
+    const wchar_t* p = c_str();
+    for (int i = 0; i < n; ++i)
+        result[i] = (char)p[i];
     return result;
 }
 
@@ -433,8 +665,8 @@ void ECBase::ECString::Split(void* delims, void* out)
         o->push_back(CheckedSubstring(static_cast<int>(start), -1));
     }
 }
-
 #pragma inline_depth(8)
+
 // From src/Core/0x004CA910_ECBase_ECString_HasExtensionOfThree.cpp
 // FUNCTION: 0x004CA910
 int __stdcall ECBase::ECString::HasExtensionOfThree(const ECString* self)
@@ -454,237 +686,4 @@ void __cdecl ECBase::ECString::AssignInt(int value, ECString* out)
     std::wstringstream stream;
     stream << (unsigned __int64)(__int64)value;
     out->Assign(stream.str().c_str());
-}
-
-// The checked substring at 0x004C3250 returns an empty string for an invalid offset.
-// FUNCTION: 0x004C3250
-ECBase::ECString ECBase::ECString::CheckedSubstring(unsigned offset, unsigned count) const
-{
-    ECString result;
-    if (offset <= size()) {
-        if (count > size() - offset)
-            count = size() - offset;
-        result.assign(BaseString::substr(offset, count), 0, BaseString::npos);
-    }
-    return result;
-}
-
-// The replacement at 0x004C2F70 reads the replacement text through its terminator.
-ECBase::PoolString& ECBase::ECString::replace(size_type offset, size_type count, const ECString& value)
-{
-    return BaseString::replace(offset, count, value.c_str());
-}
-
-// From src/Core/0x004BF350_ECBase_ECString_operator_wchar_t_const.cpp
-// FUNCTION: 0x004BF350
-ECBase::ECString ECBase::ECString::operator+(wchar_t ch) const
-{
-    ECString result(*this);
-    result.append(1, ch);
-    return result;
-}
-
-// From src/Core/0x004C0950_ECBase_ECString_WideToLongSigned.cpp
-// FUNCTION: 0x004C0950
-long ECBase::ECString::WideToLongSigned() const
-{
-    wchar_t* end = (wchar_t*)(c_str() + size());
-    return wcstol(c_str(), &end, 0);
-}
-
-// From src/Core/0x004C0990_ECBase_ECString_WideToLong.cpp
-// FUNCTION: 0x004C0990
-int ECBase::ECString::WideToLong() const
-{
-    wchar_t* end = (wchar_t*)(c_str() + size());
-    return (int)wcstoul(c_str(), &end, 0);
-}
-
-// From src/Core/0x004C09D0_ECBase_ECString_WideToFloat.cpp
-// FUNCTION: 0x004C09D0
-float ECBase::ECString::WideToFloat() const
-{
-    wchar_t* end = (wchar_t*)(c_str() + size());
-    return (float)wcstod(c_str(), &end);
-}
-
-// From src/Core/0x004C2770_ECBase_ECString_ECString_long_constwchar_t.cpp
-// FUNCTION: 0x004C2770
-ECBase::ECString::ECString(long value, const wchar_t* format)
-{
-    wchar_t buf[32];
-    if (format != 0)
-        swprintf(buf, 31, format, value);
-    else
-        swprintf(buf, 31, L"%ld", value);
-    assign(buf, wcslen(buf));
-}
-
-// From src/Core/0x004C2840_ECBase_ECString_ECString_unsignedlong_constwchar_t.cpp
-// FUNCTION: 0x004C2840
-ECBase::ECString::ECString(unsigned long value, const wchar_t* format)
-{
-    wchar_t buf[32];
-    if (format != 0)
-        swprintf(buf, 31, format, value);
-    else
-        swprintf(buf, 31, L"%lu", value);
-    assign(buf, wcslen(buf));
-}
-
-// From src/Core/0x004C2910_ECBase_ECString_ECString_float_constwchar_t.cpp
-// FUNCTION: 0x004C2910
-ECBase::ECString::ECString(float value, const wchar_t* format)
-{
-    wchar_t buf[32];
-    if (format != 0)
-        swprintf(buf, 31, format, (double)value);
-    else
-        swprintf(buf, 31, L"%f", (double)value);
-    assign(buf, wcslen(buf));
-}
-
-// From src/Core/0x004C29E0_ECBase_ECString_ECString_double_constwchar_t.cpp
-// FUNCTION: 0x004C29E0
-ECBase::ECString::ECString(double value, const wchar_t* format)
-{
-    wchar_t buf[32];
-    if (format != 0)
-        swprintf(buf, 31, format, value);
-    else
-        swprintf(buf, 31, L"%f", value);
-    assign(buf, wcslen(buf));
-}
-
-// From src/Core/0x004C2B10_ECBase_ECString_IntToWide.cpp
-// FUNCTION: 0x004C2B10
-ECBase::ECString& ECBase::ECString::IntToWide(int value)
-{
-    wchar_t buf[32];
-    swprintf(buf, 31, L"%ld", value);
-    assign(buf, wcslen(buf));
-    return *this;
-}
-
-// From src/Core/0x004C2B80_ECBase_ECString_FloatToWide.cpp
-// FUNCTION: 0x004C2B80
-ECBase::ECString& ECBase::ECString::FloatToWide(float value)
-{
-    wchar_t buf[32];
-    swprintf(buf, 31, L"%f", (double)value);
-    assign(buf, wcslen(buf));
-    return *this;
-}
-
-// From src/Core/0x004C3360_ECBase_ECString_operator_constECBase_ECString_const.cpp
-// FUNCTION: 0x004C3360
-ECBase::ECString ECBase::ECString::operator+(const ECBase::ECString& right) const
-{
-    ECString result;
-    result.reserve(size() + right.size());
-    result.BaseString::assign(*this);
-    result.BaseString::append(right);
-    return result;
-}
-
-// From src/Core/0x004C3420_ECBase_ECString_operator_constwchar_t_const.cpp
-// FUNCTION: 0x004C3420
-ECBase::ECString ECBase::ECString::operator+(const wchar_t* text) const
-{
-    if (!text) {
-        text = s_emptyChars;
-    }
-    size_t len = wcslen(text);
-    ECString result;
-    result.reserve(size() + len);
-    result.BaseString::assign(*this);
-    result.BaseString::append(text, wcslen(text));
-    return result;
-}
-
-// From src/Core/0x004C3510_ECBase_ECString_operator_long_const.cpp
-// FUNCTION: 0x004C3510
-ECBase::ECString ECBase::ECString::operator+(long n) const
-{
-    return *this + ECString(n, 0);
-}
-
-// From src/Core/0x004C3580_ECBase_ECString_operator_unsignedlong_const.cpp
-// FUNCTION: 0x004C3580
-ECBase::ECString ECBase::ECString::operator+(unsigned long n) const
-{
-    return *this + ECString(n, 0);
-}
-
-// From src/Core/0x004C0F10_ECBase_ECString_EndsWithNoCase.cpp
-// FUNCTION: 0x004C0F10
-bool ECBase::ECString::EndsWithNoCase(const ECString& suffix, unsigned count) const
-{
-    const unsigned thisLength = size();
-    if (thisLength < count) {
-        if (thisLength == suffix.size())
-            count = thisLength;
-        else
-            return false;
-    } else if (suffix.size() < count) {
-        return false;
-    }
-
-    return WideEqualNoCase(c_str() + (size() - count),
-                           suffix.c_str() + (suffix.size() - count), count);
-}
-
-// From src/Core/0x004C2540_ECBase_ECString_ECString_constwchar_t_unsignedint.cpp
-// FUNCTION: 0x004C2540
-ECBase::ECString::ECString(const wchar_t* text, unsigned count)
-{
-    if (!text)
-        text = s_emptyChars;
-    for (unsigned i = 0; i < count; ++i) {
-        if (!text[i]) {
-            count = i;
-            break;
-        }
-    }
-    assign(text, count);
-}
-
-// From src/Core/0x004C35F0_ECBase_operator_constwchar_t_constECBase_ECString.cpp
-// FUNCTION: 0x004C35F0
-ECBase::ECString ECBase::operator+(const wchar_t* text, const ECBase::ECString& s)
-{
-    if (!text)
-        text = ECString::s_emptyChars;
-    ECString result;
-    result.assign(text + static_cast<const ECString::BaseString&>(s), 0, ECString::npos);
-    return result;
-}
-
-// From src/Core/0x004C3AE0_ECBase_ECString_ToNarrow.cpp
-// FUNCTION: 0x004C3AE0
-ECBase::PoolCharString ECBase::ECString::ToNarrow() const
-{
-    PoolCharString result;
-    int n = (int)size();
-    result.resize(n);
-    const wchar_t* p = c_str();
-    for (int i = 0; i < n; ++i)
-        result[i] = (char)p[i];
-    return result;
-}
-
-// From src/Core/0x004C3970_ECBase_ECString_ToLowerAscii_const.cpp
-// FUNCTION: 0x004C3970
-ECBase::ECString ECBase::ECString::ToLowerAscii() const
-{
-    ECString result;
-    result.resize(size());
-    for (unsigned i = 0; i < size(); ++i) {
-        wchar_t c = (*this)[i];
-        if (c >= L'A' && c <= L'Z') {
-            c += 32;
-        }
-        result[i] = c;
-    }
-    return result;
 }

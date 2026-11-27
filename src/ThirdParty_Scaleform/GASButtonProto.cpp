@@ -13,3 +13,5 @@ GASButtonProto::GASButtonProto(GASStringContext* context, GASObject* prototype, 
     SetMemberRaw(context, context->GetBuiltin(GASBuiltin_useHandCursor), GASValue(true),
                  GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
 }
+
+// FUNCTION: 0x009BA9C0 GASPrototype<GASButtonObject>::AddInterface

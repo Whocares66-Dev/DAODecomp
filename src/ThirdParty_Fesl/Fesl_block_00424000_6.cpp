@@ -1,23 +1,14 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "Fesl/Allocator.h"
 
 void FUN_004226B0();
 typedef void (__thiscall *ReleaseResource)(void*, int);
 
 extern "C" int __cdecl printf(const char *format, ...);
 
-struct FeslAllocator {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void *Alloc(unsigned int size, int flags);
-    virtual void Free(void *p, int flags);
-};
+
 struct FeslLog {
     virtual void v0();
     virtual void v1();
@@ -27,7 +18,7 @@ struct FeslLog {
     virtual void __cdecl Print(void *p, const char *msg);
 };
 
-extern FeslAllocator *DAT_00C1D9E0;
+extern Fesl::Allocator* DAT_00C1D9E0;
 extern FeslLog *DAT_00C1D9E8;
 
 namespace DirtySDK {

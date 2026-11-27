@@ -3,10 +3,7 @@
 #include <string.h>
 #include "Elem16.h"  // verified class header (tools/adopt.py)
 
-class GMemory {
-public:
-    static void __stdcall Free(void*);
-};
+#include "gfx/GMemory.h"
 
 struct Value {
     unsigned char type;
@@ -140,32 +137,6 @@ struct Array16 {
     void FUN_009243E0(unsigned capacity);
     void FUN_009261F0(unsigned index, const Elem16* value);
 };
-
-template<class T> struct GArrayDataBase {
-    T* data;
-    unsigned size;
-    unsigned capacity;
-    void Resize(unsigned count);
-};
-
-struct GASValue {
-    unsigned char type;
-    int unk4[3];
-};
-
-struct Block {
-    GASValue values[32];
-    Block* next;
-};
-
-typedef struct {
-    GASValue* current;
-    GASValue* begin;
-    GASValue* end;
-    GASValue* previous;
-    GArrayDataBase<Block*> blocks;
-    Block* freeBlocks;
-} Context;
 
 // Recycles the empty stack page or clears the first value when the last page is empty.
 

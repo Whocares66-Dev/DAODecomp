@@ -4,13 +4,6 @@
 #include "GFxState.h"  // verified class header (tools/adopt.py)
 #include <windows.h>
 
-class GJPEGInputImpl_jpeglib {
-    int pad0[8];
-    unsigned* unk20;
-public:
-    void vfunction2();
-};
-
 struct Object;
 struct Operations { void (__fastcall *addref)(Object*); void (__fastcall *release)(Object*, int); };
 struct Object { int unk0, unk4; Operations* unk8; };

@@ -27,14 +27,6 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include "NoWinClassMacros.h"
 
-#define HasMember(args) HasMember(args); static const int HasMemberPureMarker
-
-#define GetMemberId(args) GetMemberId(args); static const int GetMemberIdPureMarker
-
-#undef GetMemberId
-
-#undef HasMember
-
 namespace SmartData {
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
 }

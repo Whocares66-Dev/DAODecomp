@@ -1208,3 +1208,5 @@ void GFxFontCacheManagerImpl::InitTextures(GRenderer* renArg)
 
 // Force out-of-line emission of inline GFxTextLineBuffer::GlyphEntry::GetAdvance (previously triggered by fillBatchPackage).
 static SInt (GFxTextLineBuffer::GlyphEntry::* volatile s_forceEmitGetAdvance)() const = &GFxTextLineBuffer::GlyphEntry::GetAdvance;
+
+// FUNCTION: 0x009759F0 GFxFontCacheManagerImpl::RemoveAll

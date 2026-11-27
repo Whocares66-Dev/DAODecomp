@@ -3,52 +3,6 @@
 
 int FUN_00985290(int, int, int);
 
-struct GASEnvironment;
-struct RefObj { char pad[12]; int refs; void FUN_009802B0() throw(); __forceinline void Release() { if(--refs==0) FUN_009802B0(); } };
-namespace Multithreading { template<class T> struct SynchSafePointer { int p; bool operator==(const SynchSafePointer&) const; }; }
-#pragma pack(push, 4)
-struct GASValue {
- unsigned char type; unsigned char pad1, pad2, pad3; union { double number; int integer; RefObj* object; Multithreading::SynchSafePointer<int> safe; }; int unkC;
- GASValue() throw() { type=0; }
- GASValue(double d) throw() { number=d; type=3; }
- ~GASValue() throw() { if(type>=5) FUN_00983360(); }
- void FUN_00983360() throw();
- bool FUN_00982910() throw();
- double FUN_00983A20(GASEnvironment*) throw();
- int FUN_00983C00(GASEnvironment*) throw();
- int* FUN_00982D00(GASEnvironment*) throw();
- int* FUN_00983980(int*, GASEnvironment*, int) const;
- GASValue FUN_00983FA0(GASEnvironment*, int) throw();
- void Set(double) throw();
- bool FUN_00984420(GASEnvironment*, GASValue*) throw();
-};
-#pragma pack(pop)
-struct GFxTagByte { bool IsTag8Or11() const; };
-bool __fastcall FUN_0092FA40(const unsigned char*);
-bool FUN_0092A970(double x)
-{
-    union { double d; __int64 q; } u;
-    u.d = x;
-    if ((u.q & 0x7ff0000000000000LL) == 0x7ff0000000000000LL && (u.q & 0xfffffffffffffLL) != 0)
-        return 1;
-    return 0;
-}
-
-template<class T> __forceinline bool EqualValues(const T& a,const T& b) { return a==b; }
-__forceinline bool EqualNumbers(const double& a,const double& b) { return a==b; }
-// Compares two tagged values, coercing them where necessary.
-
-struct Entry { int unk0; int unk4; unsigned char unk8[16]; };
-struct Record { int unk0; int flags; int unk8; Entry entries[1]; };
-struct Output { void FUN_00983480(const unsigned char*); };
-struct Object {
-    Record* record;
-    int FUN_00984160(void*, int);
-    bool FUN_00984D40(void* key, Output* out);
-};
-
-// Looks up key in the record table; on hit copies the entry's 16-byte key part to out and its flag byte to out+1.
-
 struct Buffer {
     int pad0[6];
     void* data;

@@ -1,10 +1,5 @@
 #include "SmartData/TokenPath.h"
-
-struct SplitPair {
-    int start;
-    int length;
-    SplitPair(unsigned a, unsigned b) : start(a), length(b) {}
-};
+#include <string.h>
 
 // From src/Data/0x005C6030_SmartData_TokenPath_operator.cpp
 // FUNCTION: 0x005C6030
@@ -54,7 +49,7 @@ ECBase::ECString SmartData::TokenPath::GetSegment(unsigned index)
 void SmartData::TokenPath::SplitText(ECBase::ECString* source, unsigned short sep, void* pairs, void* count)
 {
     ECBase::ECString* s = source;
-    SplitPair* p = (SplitPair*)pairs;
+    int (*segments)[2] = static_cast<int (*)[2]>(pairs);
     int* c = (int*)count;
     unsigned pos = 0;
     unsigned found = s->find(sep, 0);
@@ -62,7 +57,8 @@ void SmartData::TokenPath::SplitText(ECBase::ECString* source, unsigned short se
         if (pos < found) {
             int n = *c;
             if (n < 9) {
-                p[n] = SplitPair(pos, found - pos);
+                const int pair[2] = {pos, found - pos};
+                memcpy(segments[n], pair, sizeof(pair));
                 *c += 1;
             }
         }
@@ -73,8 +69,8 @@ void SmartData::TokenPath::SplitText(ECBase::ECString* source, unsigned short se
     if (pos < end) {
         int n = *c;
         if (n < 9) {
-            p[n].start = pos;
-            p[n].length = end - pos;
+            segments[n][0] = pos;
+            segments[n][1] = end - pos;
             *c += 1;
         }
     }
@@ -89,7 +85,7 @@ SmartData::TokenPath::TokenPath(const ECBase::ECString& path, int separatorMode)
     count = 0;
     SplitText(&text, (unsigned short)separatorMode, unk1C, &count);
     if ((int)count > 0) {
-        unsigned* puVar3 = (unsigned*)((char*)this + 0x64);
+        unsigned* puVar3 = reinterpret_cast<unsigned*>(&segs[9][0]);
         int* piVar5 = &unk1C[1];
         do {
             unsigned start = (unsigned)piVar5[-1];

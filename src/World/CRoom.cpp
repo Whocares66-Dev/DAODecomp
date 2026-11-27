@@ -81,10 +81,42 @@ static __forceinline GraphicsStructures::Object*& RoomObjectAt(
     return objects.s_default;
 }
 
+static __forceinline void ResetDarkness(Math::SineFade& fade)
+{
+    fade.from = 1.0f;
+    fade.to = 1.0f;
+    fade.active = false;
+    fade.duration = 0.0f;
+    fade.elapsed = 0.0f;
+    fade.current = 1.0f;
+}
+
 // FUNCTION: 0x005D1FA0
 void CRoom::SetModelHandle(unsigned int index, Graphics::IBaseObject* value)
 {
     modelHandles[index] = value;
+}
+
+namespace EC {
+// FUNCTION: 0x005D1FF0
+void __cdecl GetRoomResourceSizes(int mode, void* resourceName, bool, int* outSize, int* outGpuSize)
+{
+    ECBase::ECString* name = static_cast<ECBase::ECString*>(resourceName);
+    int& size = *outSize;
+    int& gpuSize = *outGpuSize;
+    size = 0;
+    gpuSize = 0;
+    ECResMan::ResMan* manager = ECResMan::Manager();
+    unsigned int dot = name->find_last_of(L".", ECBase::ECString::npos);
+    ECBase::ECString gpuName = name->Left(dot) + L".gpu.rim";
+    if (mode == 0) {
+        size = manager->GetRimSize(name, true);
+        gpuSize += manager->GetRimSize(&gpuName, true);
+    } else if (mode == 1) {
+        size = manager->GetRimSize(name, mode);
+        gpuSize += manager->GetRimSize(&gpuName, true);
+    }
+}
 }
 
 // FUNCTION: 0x005D2100
@@ -507,6 +539,26 @@ void CRoom::CountModelUses(void* counts)
             --remaining;
         } while (remaining != 0);
     }
+}
+
+// FUNCTION: 0x005D35C0
+CRoom::CRoom(int index, int roomNumber)
+    : pendingEvent(0, 0), objectTasks(0), rimName(), unk314(0), unk318(1.0f), index(index),
+      pendingObjects(0), modelPlacements(0)
+{
+    appliedDarkness = -1.0f;
+    roomId = roomNumber;
+    objectsPending = 0;
+    shown = 1;
+    loadingInBackground = 0;
+    ResetDarkness(darknessFade);
+    seenState = 0;
+    loadState = 2;
+    darknessLevel = 0.0f;
+    requestedState = 3;
+    modelHandles = 0;
+    fadeEnabled = 1;
+    rimName = "";
 }
 
 // FUNCTION: 0x00A285D0

@@ -69,8 +69,24 @@ bool GASObject::GetMember(GASEnvironment* env, const GASValue& name, GASValue* v
     return GetMember(env, name.ToString(env), value);
 }
 
+// FUNCTION: 0x0099B690 std::ghash_node<GASString,GASMember,GASStringHashFunctor>::operator=
+template void GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::operator=(
+    const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref&);
+
+// FUNCTION: 0x0099B710
+template<>
+void WatchpointHashNode::operator=(const WatchpointHashNode::node_ref& source)
+{
+    first = *source.pfirst;
+    second = *source.psecond;
+}
+
+// FUNCTION: 0x0099B790 std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::operator=
+
 // FUNCTION: 0x0099B7F0 std::ghash_set::begin
 template GASObject::MemberHash::container::iterator GASObject::MemberHash::container::begin();
+
+// FUNCTION: 0x0099B830 std::ghashset_entry<Watchpoint>::ghashset_entry
 
 // FUNCTION: 0x0099B870 std::ghash_set::find_index_core
 template ptrdiff_t GASObject::MemberHash::container::find_index_core<GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref>(const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref&, size_t) const;
@@ -86,6 +102,8 @@ template ptrdiff_t GASObject::MemberHash::container::find_index_core<GASString::
 
 // FUNCTION: 0x0099BC40 std::ghash_set::remove_alt
 template void GASObject::WatchpointHash::container::remove_alt<GASString>(const GASString&);
+
+// FUNCTION: 0x0099BD00 std::ghash_set<GASMember>::set_raw_capacity
 
 // FUNCTION: 0x0099BE70
 void GASObject::VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags) const
@@ -203,6 +221,17 @@ bool GASObject::GetMemberRaw(GASStringContext *psc, const GASString& name, GASVa
     return false;
 }
 
+// FUNCTION: 0x0099C840
+bool GASObject::HasMember(GASStringContext* psc, const GASString& name, bool inclPrototypes)
+{
+    GASMember member;
+    if (Members.get(name, &member))
+        return true;
+    if (inclPrototypes && pProto)
+        return pProto->HasMember(psc, name, true);
+    return false;
+}
+
 // FUNCTION: 0x0099C9C0 std::ghash_set::set
 template void GASObject::MemberHash::container::set<GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref>(const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref&);
 
@@ -216,6 +245,8 @@ GASObject::GASObject(GASStringContext *psc)
     Init();
     pProto = 0;
 }
+
+// FUNCTION: 0x0099CF70 GASStringHash<Watchpoint>::get_CaseCheck
 
 // Sets a raw member property on GASObject, handling special __proto__, __resolve, and _listeners properties.
 // FUNCTION: 0x0099D040
@@ -306,4 +337,10 @@ bool GASObject::Unwatch(GASStringContext* context, const GASString& name)
         return true;
     }
     return false;
+}
+
+// FUNCTION: 0x009C7860
+bool GASObject::GetMember(GASEnvironment* penv, const GASString& name, GASValue* val)
+{
+    return GetMemberRaw(penv->GetSC(), name, val);
 }

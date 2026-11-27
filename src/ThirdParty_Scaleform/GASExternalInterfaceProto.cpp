@@ -5,6 +5,8 @@ template<> GASPrototype<GASExternalInterface>::GASPrototype(GASStringContext*, G
 template<> void GASPrototype<GASExternalInterface>::InitFunctionMembers(GASStringContext*, const GASNameFunction*, GASObject*);
 extern const GASNameFunction DAT_00B54C48[];
 
+// FUNCTION: 0x009CB910 GASPrototype<GASExternalInterface>::GetMemberRaw
+
 // FUNCTION: 0x009CBBB0
 GASExternalInterfaceProto::GASExternalInterfaceProto(GASStringContext* sc, GASObject* prototype, const GASFunctionRef& constructor)
     : GASPrototype<GASExternalInterface>(sc, prototype, constructor)

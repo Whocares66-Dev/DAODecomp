@@ -1,15 +1,6 @@
+#include "Messages/DataStream.h"
 #include "GUI/GoToCodexMessage.h"
 #include "ECBase/ECString.h"
-
-class Archive {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void Serialize(void* data);
-};
 
 // From src/GUI/0x00605990_GUI_GoToCodexMessage_GoToCodexMessage.cpp
 // FUNCTION: 0x00605990
@@ -65,7 +56,7 @@ void GUI::GoToCodexMessage::InitType()
 // FUNCTION: 0x006092D0
 void GUI::GoToCodexMessage::Read(void* ar)
 {
-    static_cast<Archive*>(ar)->Serialize(&text);
+    static_cast<Messages::DataStream*>(ar)->ReadString(&text);
 }
 
 // From src/GUI/0x006092F0_GUI_GoToCodexMessage_GetName.cpp

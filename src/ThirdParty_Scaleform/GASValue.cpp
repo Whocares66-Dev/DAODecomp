@@ -588,6 +588,14 @@ void GASValue::ConvertToStringVersioned(GASEnvironment* pEnvArg, UInt versionArg
     V.pStringNode->AddRef();
 }
 
+// FUNCTION: 0x00983F10
+void GASValue::SetAsResolveHandler(const GASFunctionRefBase& function)
+{
+    DropRefs();
+    T.Type = RESOLVEHANDLER;
+    V.FunctionValue.Init(function, 0);
+}
+
 // FUNCTION: 0x00983F30
 void GASValue::StringConcat(GASEnvironment* envArg, const GASString& strArg)
 {

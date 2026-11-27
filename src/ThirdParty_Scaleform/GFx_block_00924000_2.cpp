@@ -146,15 +146,6 @@ struct Elem20Array {
 };
 
 namespace GMemory { void __stdcall Free(void*); }
-struct Data { unsigned length; unsigned capacity; volatile long refs; char text[1]; };
-struct Object {
-    Data* data;
-    char pad[0xec];
-    Object* unkF0;
-    Object* FUN_0090F2A0(const char*);
-    void FUN_009252F0(Object*);
-    void FUN_00926AA0(const char*);
-};
 // Constructs a string and passes it to the object at offset 0xF0.
 
 // Callee at 0x009265F0 (unnamed): a thiscall on the object at +0, two stack arguments.
