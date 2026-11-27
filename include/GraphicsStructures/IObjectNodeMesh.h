@@ -10,7 +10,7 @@ public:
     virtual void UnlockIndexBuffer() = 0;
     virtual void SetVertexPositions(void*) = 0;
     virtual bool SetColor(void* value) = 0;
-    virtual void ReplaceMesh() = 0;
+    virtual void ReplaceMesh(void* name) = 0;
     virtual void RebuildRenderMesh() = 0;
 };
 }

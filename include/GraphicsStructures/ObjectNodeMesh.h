@@ -27,7 +27,7 @@ public:
     virtual void UnlockIndexBuffer();                             // 0x0055A400
     virtual void SetVertexPositions(void*);                       // 0x0055ABD0
     virtual bool SetColor(void*);                                 // 0x00559E10
-    virtual void ReplaceMesh();
+    virtual void ReplaceMesh(void* name);  // 0x0055BC10
     virtual void RebuildRenderMesh();
     virtual void* GetName();                                      // both bases' slot (thunk 0x005B2480 in the +0x180 table)
     virtual void Render(void*);                                    // 0x00559D80

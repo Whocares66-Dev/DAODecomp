@@ -44,6 +44,7 @@ public:
     virtual bool ShouldUpdateLod();  // override slot 17, 0x00692200
     virtual void UpdateCursorShape(float dt);  // override slot 28, 0x0068CD50
     void AbortConversation();  // 0x0068F470
+    bool BeginConversation();  // 0x006913E0
     void AddKeptCreature(unsigned int creatureId);  // 0x0068F820
     void AddResponse(int reply_index);  // 0x00690810
     void DeactivateHostiles();  // 0x0068F6B0

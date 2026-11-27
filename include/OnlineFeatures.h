@@ -212,6 +212,7 @@ public:
     void OnStatisticReceived(void* result, void* userData); // 0x0047FA60
     void SendHardwareTelemetry();                          // 0x0047FF00
     unsigned char LoadProfile(Gff4::BlockRef* root, ECBase::ECString* name, unsigned char useDefault);  // 0x00480440
+    void ForScript_UpdateOnlineStatistic(ECBase::ECString a, int b, int c, float d, ECBase::ECString e);  // 0x0047F5F0
     bool ForScript_GetOnlineStatistic(ECBase::ECString name, int flags);  // 0x00480980
     unsigned char LoadProfileFile(ECFileAccess::FileAccess* file, int a2);  // 0x00481030
     bool LoadProfile();                                    // 0x00481D30

@@ -10,7 +10,7 @@ public:
  virtual void vf08();
  virtual void vf0C();
  virtual bool vfunction5(void*, unsigned int);
- virtual void vf14();
+ virtual void vf14(const void*, unsigned int);
  virtual void vf18();
  virtual void vf1C();
  virtual void vf20();

@@ -25,6 +25,7 @@ public:
     void* GetResource(unsigned int index);                   // 0x0069C0F0
     static unsigned int DefineSaveStruct(void* context);     // 0x0069CCA0
     int ReadFromSave(void* readerPtr);                       // 0x0069CDC0
+    void ForScript_SetEventResource(unsigned int index, ECBase::ECString* value);  // 0x0069CF90
     void GrowEffectList(unsigned int count);                 // 0x0069D050
     void SetEffect(unsigned int index, CGameEffect* effect); // 0x0069D120
 
