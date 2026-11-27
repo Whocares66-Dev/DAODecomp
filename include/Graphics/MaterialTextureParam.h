@@ -17,7 +17,7 @@ public:
     // The executable returns a PoolCharString. The current MaterialParam virtual interface uses std::string.
     virtual std::string GetSamplerName() const;  // 0x005106E0
     virtual bool Apply(void* vs, void* ps, void* unknown, void* driver);  // 0x0050F7E0
-    virtual void vf18();  // 0x004137B0
+    virtual int vf18();  // 0x004137B0
     virtual void SetValue(const void* data, unsigned int bytes, void* pass);  // 0x0050F8F0
 
     static MaterialTextureParam* Create(const ECBase::ECString* name, const ECBase::PoolCharString* samplerName, unsigned short stage);  // 0x00510660

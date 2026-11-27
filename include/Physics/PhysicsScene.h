@@ -69,7 +69,7 @@ public:
     virtual bool RaycastActor(RaycastResult* out, void* object, const float* origin, const float* dir, unsigned mask);  // slot 11, 0x00822210
     virtual bool OverlapSphere(void* hits, const float* center, float radius, unsigned mask, void* filter);  // slot 12, 0x0082E980
     virtual bool OverlapCapsule(const float* p0, const float* p1, float radius, unsigned mask, void* hits, void* filter);  // slot 13, 0x0082EC20
-    virtual void OverlapBox();  // slot 14, 0x0082F0D0, not yet matched
+    virtual bool OverlapBox(void* hits, const float* p0, const float* p1, float height, float width, unsigned mask, void* filter);  // slot 14, 0x0082F0D0, not yet matched
     virtual bool SweepCapsule(void* hits, const float* start, const float* end, float radius, unsigned mask, void* filter);  // slot 15, 0x0082F600
     virtual void SweepBox();  // slot 16, 0x0082FA20, not yet matched
     virtual unsigned CreateMaterial(MaterialPrototype* prototype);  // slot 17, 0x0082D0B0

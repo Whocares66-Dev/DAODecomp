@@ -12,7 +12,7 @@ public:
     virtual void SetSamplerIndex(unsigned short index);  /* new slot 3, not yet matched, named after Graphics::MaterialTextureParam::SetSamplerIndex */
     virtual std::string GetSamplerName() const;  // new slot 4, matched, 0x005107F0
     virtual bool Apply(void* vs, void* ps, void* unknown, void* driver) = 0;
-    virtual void vf18() = 0;
+    virtual int vf18() = 0;
     virtual void vf1C();  /* new slot 7, not yet matched */
     virtual void SetValue(const void* data, unsigned int size, void* block) = 0;
     virtual void vf24();  /* new slot 9, not yet matched */

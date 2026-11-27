@@ -5,6 +5,8 @@
 #include "GFxText.h"
 #include "Text/GFxTextDocView.h"
 #include "GFxResourceHandle.h"
+#include "GFxPlayerImpl.h"
+#include "GASStyleSheetProto.h"
 
 // GFxEditTextCharacter: RTTI bases GASTextField -> GFxASCharacter (exe COL 0x00B87840; GASTextField has no vftable
 // of its own). Size 0xF4: operator new (push 0xF4) at 0x0092F870 before the constructor 0x0092A0B0.
@@ -38,7 +40,8 @@ public:
         Flags_UseRichClipboard    = 0x100,
         Flags_AlwaysShowSelection = 0x200,
         Flags_NoAutoSelection     = 0x400,
-        Flags_IMEDisabled         = 0x800
+        Flags_IMEDisabled         = 0x800,
+        Flags_VerticalAutoSizeSet = 0x2000
     };
 
     GFxEditTextCharacterDef* pDef;      // +0x98 constructor argument; its +0x4C/+0x50/+0x54 are read in the constructor
@@ -52,9 +55,37 @@ public:
     UInt16 Flags;                       // +0xC4 bit tests and or/and masks 0x01..0x2000
     UInt8 pad_00C6[2];
     GFxString unkC8;                    // +0xC8 4-byte GFxString (ctor 0x0090F280)
-    UInt32 unkCC;                       // +0xCC zeroed by the ctor
-    bool unkD0;                         // +0xD0 set true by the ctor
-    UInt8 pad_00D1[3];
+    // The style-sheet holder: SetMember 0x0092E340 allocates 0x30 bytes, zeroes +0x04..+0x0C and stores the
+    // style sheet at +0x00 with AddRef/Release.
+    struct CSSHolder : public GNewOverrideBase
+    {
+        GPtr<GASStyleSheetObject> pASStyleSheet;  // +0x00
+        GTL::garray<int> unk04;                   // +0x04..+0x0F zeroed on construction
+        UInt8 pad_0010[0x20];
+    };
+    // Owning pointer: the holder at +0xCC (zeroed by the ctor), the owner flag at +0xD0 (set true by the ctor).
+    struct CSSHolderPtr
+    {
+        CSSHolder* pObject;                       // +0xCC
+        bool Owner;                               // +0xD0
+        CSSHolderPtr& operator=(CSSHolder* p)
+        {
+            if (pObject != p)
+            {
+                if (pObject && Owner)
+                {
+                    Owner = false;
+                    delete pObject;
+                }
+                pObject = p;
+            }
+            Owner = (p != NULL);
+            return *this;
+        }
+        CSSHolder* operator->() const { return pObject; }
+        operator bool() const { return pObject != NULL; }
+    } pCSS;
+    bool HasStyleSheet() const { return pCSS && pCSS->pASStyleSheet; }
     TextDocumentListener TextDocListener;   // +0xD4..+0xE7 (0x14 bytes)
     struct ShadowParams : public GNewOverrideBase  // read by Display 0x0092C080
     {
@@ -88,6 +119,51 @@ public:
     bool DoesAlwaysShowSelection() const { return (Flags & Flags_AlwaysShowSelection) != 0; }
     bool IsNoAutoSelection() const { return (Flags & Flags_NoAutoSelection) != 0; }
     bool IsIMEDisabledFlag() const { return (Flags & Flags_IMEDisabled) != 0; }
+    void SetCondenseWhite(bool v = true) { (v) ? Flags |= Flags_CondenseWhite : Flags &= (~Flags_CondenseWhite); }
+    void SetNoTranslate(bool v = true) { (v) ? Flags |= Flags_NoTranslate : Flags &= (~Flags_NoTranslate); }
+    void SetUseRichClipboard(bool v = true) { (v) ? Flags |= Flags_UseRichClipboard : Flags &= (~Flags_UseRichClipboard); }
+    void SetAlwaysShowSelection(bool v = true) { (v) ? Flags |= Flags_AlwaysShowSelection : Flags &= (~Flags_AlwaysShowSelection); }
+    void SetNoAutoSelection(bool v = true) { (v) ? Flags |= Flags_NoAutoSelection : Flags &= (~Flags_NoAutoSelection); }
+    void SetIMEDisabledFlag(bool v = true) { (v) ? Flags |= Flags_IMEDisabled : Flags &= (~Flags_IMEDisabled); }
+    void SetVerticalAutoSizeFlag(bool v = true) { (v) ? Flags |= Flags_VerticalAutoSizeSet : Flags &= (~Flags_VerticalAutoSizeSet); }
+    void SetSelectable(bool v = true)
+    {
+        GFxTextEditorKit* peditor = pDocument->GetEditorKit();
+        if (v)
+        {
+            peditor = CreateEditorKit();
+            peditor->SetSelectable();
+        }
+        else if (peditor)
+            peditor->ClearSelectable();
+    }
+    void UpdateAutosizeSettings()
+    {
+        const bool autoSizeByX = (IsAutoSize() && !(pDocument->IsWordWrap() && pDocument->IsMultiline()));
+        const bool autoSizeByY = IsAutoSize();
+        if (autoSizeByX)
+            pDocument->SetAutoSizeX();
+        else
+            pDocument->ClearAutoSizeX();
+        if (autoSizeByY)
+            pDocument->SetAutoSizeY();
+        else
+            pDocument->ClearAutoSizeY();
+    }
+    void SetDirtyFlag()                   // emitted out of line at 0x0091FE10 where the caller is too big to inline it
+    {
+        GFxMovieRoot* proot = GetMovieRoot();
+        if (proot)
+            proot->SetDirtyFlag();
+    }
+    void ResetBlink(bool state = 1, bool blocked = 0)  // out of line at 0x0092B0B0 in SetMember 0x0092E340
+    {
+        if (pDocument->HasEditorKit())
+        {
+            pDocument->GetEditorKit()->ResetBlink(state, blocked);
+            SetDirtyFlag();
+        }
+    }
 
     GFxTextEditorKit* CreateEditorKit();  // 0x00920760
     void SetInitialFormatsAsDefault();    // 0x009267E0
@@ -139,6 +215,10 @@ public:
     virtual GRectF GetBounds(const Matrix& t) const;  // 0x0092C050
     virtual GASObject* GetASObject();  // 0x0092AC70
     virtual GASObject* GetASObject() const;  // 0x0092AC70
+
+    using GFxASCharacter::SetMember;
+    virtual bool SetMember(GASEnvironment* penv, const GASString& name, const GASValue& val,
+                           const GASPropFlags& flags = GASPropFlags());  // 0x0092E340
 
     void ProcessImageTags(GFxStyledText::HTMLImageTagInfoArray& imageInfoArray);  // 0x00923710
     void AddIdImageDescAssoc(const char* idStr, GFxTextImageDesc* pdesc);  // 0x00928FD0

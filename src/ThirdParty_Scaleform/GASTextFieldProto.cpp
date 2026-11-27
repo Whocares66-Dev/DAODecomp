@@ -29,9 +29,7 @@ void __fastcall FUN_0091FE10(GFxEditTextCharacter*);
 static __forceinline bool HasStyleSheet(const GFxEditTextCharacter& field)
 {
     // The first member of the optional CSS holder is the stylesheet reference.
-    const GPtr<GASStyleSheetObject>* styleSheet =
-        reinterpret_cast<const GPtr<GASStyleSheetObject>*>(field.unkCC);
-    return styleSheet && styleSheet->GetPtr();
+    return field.pCSS && field.pCSS->pASStyleSheet;
 }
 
 static __forceinline void SetTextFieldDirty(GFxEditTextCharacter* field)

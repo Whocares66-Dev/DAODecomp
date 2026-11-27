@@ -1,8 +1,8 @@
 #pragma once
+#include "OC3Ent/Face/FxObject.h"
 #include <string.h>
 #include <new>
 namespace OC3Ent { namespace Face {
-class FxUseAllocator {};
 class FxArchiveStore : public FxUseAllocator {
 public:
  virtual bool vfunction1();
