@@ -58,7 +58,7 @@ template<> inline SetBackpackSortMessageHandler::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIStore::HandleMessage_SetBackpackSortMessage;
 }
 
-template<> __declspec(noinline) FilteredGroupedItemView** GUI::GUIStore::ItemViewAttribute::GetValueAddress()
+template<> inline __declspec(noinline) FilteredGroupedItemView** GUI::GUIStore::ItemViewAttribute::GetValueAddress()
 {
     return &value;
 }

@@ -47,7 +47,7 @@ void write_file_trailer(jpeg_compress_struct* cinfo)
     emit_marker(cinfo, 0xD9);
 }
 
-void write_tables_only(jpeg_compress_struct* cinfo)
+static void write_tables_only(jpeg_compress_struct* cinfo)
 {
     emit_marker(cinfo, 0xD8);
     emit_marker(cinfo, 0xD9);

@@ -1,28 +1,17 @@
-#include "Math/Vector4f.h"
-extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
-
-
-
-namespace GraphicsStructures {
-class Array {
-public:
-    Math::Vector4f* data;
-    unsigned int size;
-    unsigned int capacity;
-    void* operator=(void* other);
-};
-}
+#include "GraphicsStructures/Array.h"
+#include "Math/PointUA4f.h"
+#include <string.h>
 
 // FUNCTION: 0x00A5A140
-void* GraphicsStructures::Array::operator=(void* other)
+template<>
+GraphicsStructures::Array<Math::PointUA4f>& GraphicsStructures::Array<Math::PointUA4f>::operator=(const Array& other)
 {
-    Array* src = (Array*)other;
-    size = src->size;
-    capacity = src->capacity;
+    size = other.size;
+    capacity = other.capacity;
     if (data != 0) {
         delete[] data;
     }
-    data = new Math::Vector4f[src->capacity];
-    memcpy(data, src->data, size << 4);
-    return this;
+    data = new Math::PointUA4f[other.capacity];
+    memcpy(data, other.data, size << 4);
+    return *this;
 }

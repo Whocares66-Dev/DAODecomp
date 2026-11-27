@@ -299,7 +299,7 @@ static __forceinline SwingVec4 operator-(const SwingVec4& a, const SwingVec4& b)
 
 // Callee body (matched elsewhere at 0x00451A30): VC8's alias analysis sees Normalized does not escape v,
 // allowing Swing (0x007A87C0) to reuse the stack slot across Normalized calls.
-__declspec(noinline) Vector3* Vector3::Normalized(Vector3* __restrict out, const Vector3* v)
+inline __declspec(noinline) Vector3* Vector3::Normalized(Vector3* __restrict out, const Vector3* v)
 {
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f) {

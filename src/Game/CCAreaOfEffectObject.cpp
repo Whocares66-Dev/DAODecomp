@@ -22,7 +22,7 @@
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 template<> bool ECBase::ECDynArray<unsigned int>::VectorContains(const unsigned int& value);
-template<> __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw() { return this->value; }
+template<> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw() { return this->value; }
 
 extern const unsigned int DAT_00B5940C;
 extern const bool DAT_00B59409;

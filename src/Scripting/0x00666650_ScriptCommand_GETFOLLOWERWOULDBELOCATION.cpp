@@ -1,62 +1,35 @@
-#include "ScriptCommand.h"
+#include "CCCreature.h"
+#include "CCParty.h"
+#include "CClientExoApp.h"
+#include "CScriptLocation.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-#include <xmmintrin.h>
-#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
+#include "Math/Vector4f.h"
+#include "ScriptCommand.h"
 
-__declspec(align(16)) struct Vec4 {
-    float x, y, z, w;
-};
-
-class CCreature {
-public:
-    int pad0[0x130 / 4];
-    Vec4 pos130;
-    int pad1[(0x254 - 0x140) / 4];
-    int unk254;
-};
-
-class CCParty {
-public:
-    bool GetFollowerFormationPositionForControlled(float* a, unsigned int b);
-};
-
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    CCreature* GetControlledCreature();
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-#include "Stub.h"
-
-
+// The formation lookup returns its success flag in AL.
+typedef bool (CCParty::*FormationLookup)(float*, unsigned int);
 
 // FUNCTION: 0x00666650
 int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)
 {
-    float* a = (float*)-1;
-    if (g_pVirtualMachine->StackPopObject((int *)&a) == 0)
+    int followerId = -1;
+    if (g_pVirtualMachine->StackPopObject(&followerId) == 0)
         return -639;
-    Vec4 v;
-    v.x = 0.0;
-    v.y = 0.0;
-    v.z = 0.0;
-    bool ok = g_clientExoApp->GetParty()->GetFollowerFormationPositionForControlled(a, (unsigned int)&v);
-    CScriptLocation* loc = new CScriptLocation();
-    if (ok) {
-        CCreature* c = g_clientExoApp->GetControlledCreature();
-        loc->area = c->unk254;
-        *(__m128*)&loc->position = *(__m128*)&v;
-        *(__m128*)&loc->orientation = *(__m128*)&c->pos130;
+
+    Math::Vector4f position(0.0f, 0.0f, 0.0f);
+    bool found = (g_clientExoApp->GetParty()->*reinterpret_cast<FormationLookup>(
+        &CCParty::GetFollowerFormationPositionForControlled))
+        (reinterpret_cast<float*>(followerId), reinterpret_cast<unsigned int>(&position));
+    CScriptLocation* location = new CScriptLocation;
+    if (found) {
+        CCCreature* creature = g_clientExoApp->GetControlledCreature();
+        location->area = creature->areaId;
+        *reinterpret_cast<__m128*>(&location->position) = position.v;
+        *reinterpret_cast<__m128*>(&location->orientation) = creature->orientation.v;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(1, (void *)(int)loc) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(1, location) == 0)
         return -638;
-    if (loc) {
-        // Preserve the original folded destructor call.
-        ((Stub*)loc)->NoOp();
-        delete loc;
-    }
+
+    delete location;
     return 0;
 }

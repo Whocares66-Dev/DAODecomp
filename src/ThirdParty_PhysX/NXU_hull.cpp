@@ -313,7 +313,7 @@ template <class Type> int Array<Type>::IndexOf(Type t)
 int    argmin(float a[],int n);
 float  sqr(float a); 
 float  clampf(float a) ;
-float  Round(float a,float precision);
+static float  Round(float a,float precision);
 float  Interpolate(const float &f0,const float &f1,float alpha) ;
 
 template <class T>
@@ -410,7 +410,7 @@ class float3x3
 	float&        operator()(int r, int c)       {assert(r>=0&&r<3&&c>=0&&c<3);return ((&x)[r])[c];}
 	const float&  operator()(int r, int c) const {assert(r>=0&&r<3&&c>=0&&c<3);return ((&x)[r])[c];}
 }; 
-float3x3 Transpose( const float3x3& m );
+static float3x3 Transpose( const float3x3& m );
 float3   operator*( const float3& v  , const float3x3& m  );
 float3   operator*( const float3x3& m , const float3& v   );
 float3x3 operator*( const float3x3& m , const float& s   );
@@ -421,8 +421,8 @@ float3x3 operator-( const float3x3& a, const float3x3& b );
 float3x3 &operator+=( float3x3& a, const float3x3& b );
 float3x3 &operator-=( float3x3& a, const float3x3& b );
 float3x3 &operator*=( float3x3& a, const float& s );
-float    Determinant(const float3x3& m );
-float3x3 Inverse(const float3x3& a);  // its just 3x3 so we simply do that cofactor method
+static float    Determinant(const float3x3& m );
+static float3x3 Inverse(const float3x3& a);  // its just 3x3 so we simply do that cofactor method
 
 
 //-------- 4D Math --------
@@ -468,14 +468,14 @@ int     operator==( const float4 &a, const float4 &b );
 float4 Homogenize(const float3 &v3,const float &w=1.0f); // Turns a 3D float3 4D vector4 by appending w
 float4 cmul( const float4 &a, const float4 &b);
 float4 operator*( const float4 &v, float s);
-float4 operator*( float s, const float4 &v);
-float4 operator+( const float4 &a, const float4 &b);
+static float4 operator*( float s, const float4 &v);
+static float4 operator+( const float4 &a, const float4 &b);
 float4 operator-( const float4 &a, const float4 &b);
-float4x4 operator*( const float4x4& a, const float4x4& b );
-float4 operator*( const float4& v, const float4x4& m );
+static float4x4 operator*( const float4x4& a, const float4x4& b );
+static float4 operator*( const float4& v, const float4x4& m );
 float4x4 Inverse(const float4x4 &m);
-float4x4 MatrixRigidInverse(const float4x4 &m);
-float4x4 MatrixTranspose(const float4x4 &m);
+static float4x4 MatrixRigidInverse(const float4x4 &m);
+static float4x4 MatrixTranspose(const float4x4 &m);
 float4x4 MatrixPerspectiveFov(float fovy, float Aspect, float zn, float zf );
 float4x4 MatrixTranslation(const float3 &t);
 float4x4 MatrixRotationZ(const float angle_radians);
@@ -512,7 +512,7 @@ float3		operator*( const float3& v, const Quaternion& q );
 Quaternion	slerp( Quaternion a, const Quaternion& b, float interp );
 Quaternion  Interpolate(const Quaternion &q0,const Quaternion &q1,float alpha); 
 Quaternion  RotationArc(float3 v0, float3 v1 );  // returns quat q where q*v0=v1
-Quaternion  Inverse(const Quaternion &q);
+static Quaternion  Inverse(const Quaternion &q);
 float4x4     MatrixFromQuatVec(const Quaternion &q, const float3 &v);
 
 
@@ -567,22 +567,22 @@ Quaternion VirtualTrackBall(const float3 &cop, const float3 &cor, const float3 &
 
 
 float   sqr(float a) {return a*a;}
-float   clampf(float a) {return Min(1.0f,Max(0.0f,a));}
+inline float   clampf(float a) {return Min(1.0f,Max(0.0f,a));}
 
 
-float Round(float a,float precision)
+static inline float Round(float a,float precision)
 {
 	return floorf(0.5f+a/precision)*precision;
 }
 
 
-float Interpolate(const float &f0,const float &f1,float alpha) 
+inline float Interpolate(const float &f0,const float &f1,float alpha)
 {
 	return f0*(1-alpha) + f1*alpha;
 }
 
 
-int     argmin(float a[],int n)
+inline int     argmin(float a[],int n)
 {
 	int r=0;
 	for(int i=1;i<n;i++) 
@@ -767,13 +767,13 @@ float3 VectorMax(const float3 &a,const float3 &b)
 
 
 //------------ float3x3 ---------------
-float Determinant(const float3x3 &m)
+static inline __declspec(noinline) float Determinant(const float3x3 &m)
 {
 	return  m.x.x*m.y.y*m.z.z + m.y.x*m.z.y*m.x.z + m.z.x*m.x.y*m.y.z 
 			 -m.x.x*m.z.y*m.y.z - m.y.x*m.x.y*m.z.z - m.z.x*m.y.y*m.x.z ;
 }
 
-float3x3 Inverse(const float3x3 &a)
+static inline float3x3 Inverse(const float3x3 &a)
 {
 	float3x3 b;
 	float d=Determinant(a);
@@ -795,7 +795,7 @@ float3x3 Inverse(const float3x3 &a)
 }
 
 
-float3x3 Transpose( const float3x3& m )
+static inline float3x3 Transpose( const float3x3& m )
 {
 	return float3x3( float3(m.x.x,m.y.x,m.z.x),
 					float3(m.x.y,m.y.y,m.z.y),
@@ -813,43 +813,43 @@ float3 operator*(const float3x3 &m,const float3& v  ) {
 }
 
 
-float3x3 operator*( const float3x3& a, const float3x3& b )  
+inline float3x3 operator*( const float3x3& a, const float3x3& b )
 { 
 	return float3x3(a.x*b,a.y*b,a.z*b);
 }
 
-float3x3 operator*( const float3x3& a, const float& s )  
+inline float3x3 operator*( const float3x3& a, const float& s )
 { 
 	return float3x3(a.x*s, a.y*s ,a.z*s); 
 }
-float3x3 operator/( const float3x3& a, const float& s )  
+inline float3x3 operator/( const float3x3& a, const float& s )
 { 
 	float t=1/s;
 	return float3x3(a.x*t, a.y*t ,a.z*t); 
 }
-float3x3 operator+( const float3x3& a, const float3x3& b )
+inline float3x3 operator+( const float3x3& a, const float3x3& b )
 {
 	return float3x3(a.x+b.x, a.y+b.y, a.z+b.z);
 }
-float3x3 operator-( const float3x3& a, const float3x3& b )
+inline float3x3 operator-( const float3x3& a, const float3x3& b )
 {
 	return float3x3(a.x-b.x, a.y-b.y, a.z-b.z);
 }
-float3x3 &operator+=( float3x3& a, const float3x3& b )
+inline float3x3 &operator+=( float3x3& a, const float3x3& b )
 {
 	a.x+=b.x;
 	a.y+=b.y;
 	a.z+=b.z;
 	return a;
 }
-float3x3 &operator-=( float3x3& a, const float3x3& b )
+inline float3x3 &operator-=( float3x3& a, const float3x3& b )
 {
 	a.x-=b.x;
 	a.y-=b.y;
 	a.z-=b.z;
 	return a;
 }
-float3x3 &operator*=( float3x3& a, const float& s )
+inline float3x3 &operator*=( float3x3& a, const float& s )
 {
 	a.x*=s;
 	a.y*=s;
@@ -869,12 +869,12 @@ float3 ThreePlaneIntersection(const Plane &p0,const Plane &p1, const Plane &p2){
 
 //--------------- 4D ----------------
 
-float4   operator*( const float4&   v, const float4x4& m )
+static inline float4   operator*( const float4&   v, const float4x4& m )
 {
 	return v.x*m.x + v.y*m.y + v.z*m.z + v.w*m.w; // yes this actually works
 }
 
-int operator==( const float4 &a, const float4 &b ) 
+inline int operator==( const float4 &a, const float4 &b )
 {
 	return (a.x==b.x && a.y==b.y && a.z==b.z && a.w==b.w); 
 }
@@ -889,32 +889,32 @@ int operator==( const float4 &a, const float4 &b )
 
 
 
-float4 cmul( const float4 &a, const float4 &b) 
+inline float4 cmul( const float4 &a, const float4 &b)
 {
 	return float4(a.x*b.x,a.y*b.y,a.z*b.z,a.w*b.w);
 }
 
 
-float4 operator*( const float4 &v, float s) 
+inline float4 operator*( const float4 &v, float s)
 {
 	return float4(v.x*s,v.y*s,v.z*s,v.w*s);
 }
 
 
-float4 operator*( float s, const float4 &v) 
+static inline float4 operator*( float s, const float4 &v)
 {
 	return float4(v.x*s,v.y*s,v.z*s,v.w*s);
 }
 
 
-float4 operator+( const float4 &a, const float4 &b) 
+static inline float4 operator+( const float4 &a, const float4 &b)
 {
 	return float4(a.x+b.x,a.y+b.y,a.z+b.z,a.w+b.w);
 }
 
 
 
-float4 operator-( const float4 &a, const float4 &b) 
+inline float4 operator-( const float4 &a, const float4 &b)
 {
 	return float4(a.x-b.x,a.y-b.y,a.z-b.z,a.w-b.w);
 }
@@ -927,12 +927,12 @@ float4 Homogenize(const float3 &v3,const float &w)
 
 
 
-float4x4 operator*( const float4x4& a, const float4x4& b )
+static inline float4x4 operator*( const float4x4& a, const float4x4& b )
 {
 	return float4x4(a.x*b,a.y*b,a.z*b,a.w*b);
 }
 
-float4x4 MatrixTranspose(const float4x4 &m)
+static inline float4x4 MatrixTranspose(const float4x4 &m)
 {
 	return float4x4(
 		m.x.x, m.y.x, m.z.x, m.w.x,
@@ -941,7 +941,7 @@ float4x4 MatrixTranspose(const float4x4 &m)
 		m.x.w, m.y.w, m.z.w, m.w.w );
 }
 
-float4x4 MatrixRigidInverse(const float4x4 &m)
+static inline float4x4 MatrixRigidInverse(const float4x4 &m)
 {
 	float4x4 trans_inverse = MatrixTranslation(-m.w.xyz());
 	float4x4 rot   = m;
@@ -950,7 +950,7 @@ float4x4 MatrixRigidInverse(const float4x4 &m)
 }
 
 
-float4x4 MatrixPerspectiveFov(float fovy, float aspect, float zn, float zf )
+inline float4x4 MatrixPerspectiveFov(float fovy, float aspect, float zn, float zf )
 {
 	float h = 1.0f/tanf(fovy/2.0f); // view space height
 	float w = h / aspect ;  // view space width
@@ -985,7 +985,7 @@ float4x4 MatrixTranslation(const float3 &t)
 }
 
 
-float4x4 MatrixRotationZ(const float angle_radians)
+inline float4x4 MatrixRotationZ(const float angle_radians)
 {
 	float s =  sinf(angle_radians);
 	float c =  cosf(angle_radians);
@@ -998,13 +998,13 @@ float4x4 MatrixRotationZ(const float angle_radians)
 
 
 
-int operator==( const float4x4 &a, const float4x4 &b )
+inline int operator==( const float4x4 &a, const float4x4 &b )
 {
 	return (a.x==b.x && a.y==b.y && a.z==b.z && a.w==b.w);
 }
 
 
-float4x4 Inverse(const float4x4 &m)
+inline float4x4 Inverse(const float4x4 &m)
 {
 	float4x4 d;
 	float *dst = &d.x.x;
@@ -1090,7 +1090,7 @@ float4x4 Inverse(const float4x4 &m)
 
 //--------- Quaternion --------------
 	
-Quaternion operator*( const Quaternion& a, const Quaternion& b )
+inline Quaternion operator*( const Quaternion& a, const Quaternion& b )
 {
 	Quaternion c;
 	c.w = a.w*b.w - a.x*b.x - a.y*b.y - a.z*b.z; 
@@ -1101,17 +1101,17 @@ Quaternion operator*( const Quaternion& a, const Quaternion& b )
 }
 
 
-Quaternion operator*( const Quaternion& a, float b )
+inline Quaternion operator*( const Quaternion& a, float b )
 {
 	return Quaternion(a.x*b, a.y*b, a.z*b ,a.w*b);
 }
 
-Quaternion  Inverse(const Quaternion &q)
+static inline Quaternion  Inverse(const Quaternion &q)
 {
 	return Quaternion(-q.x,-q.y,-q.z,q.w);
 }
 
-Quaternion& operator*=( Quaternion& q, const float s )
+inline Quaternion& operator*=( Quaternion& q, const float s )
 {
 		q.x *= s;
 		q.y *= s;
@@ -1119,7 +1119,7 @@ Quaternion& operator*=( Quaternion& q, const float s )
 		q.w *= s;
 		return q;
 }
-void Quaternion::Normalize()
+inline void Quaternion::Normalize()
 {
 	float m = sqrtf(sqr(w)+sqr(x)+sqr(y)+sqr(z));
 	if(m<0.000000001f) {
@@ -1156,17 +1156,17 @@ float3 operator*( const float3& v, const Quaternion& q )
 	return float3(0.0f,0.0f,0.0f);
 }
 
-Quaternion operator+( const Quaternion& a, const Quaternion& b )
+inline Quaternion operator+( const Quaternion& a, const Quaternion& b )
 {
 	return Quaternion(a.x+b.x, a.y+b.y, a.z+b.z, a.w+b.w);
 }
 
-float dot( const Quaternion &a,const Quaternion &b )
+inline float dot( const Quaternion &a,const Quaternion &b )
 {
 	return  (a.w*b.w + a.x*b.x + a.y*b.y + a.z*b.z); 
 }
 
-Quaternion normalize( Quaternion a )
+inline Quaternion normalize( Quaternion a )
 {
 	float m = sqrtf(sqr(a.w)+sqr(a.x)+sqr(a.y)+sqr(a.z));
 	if(m<0.000000001) 
@@ -1178,7 +1178,7 @@ Quaternion normalize( Quaternion a )
 	return a * (1/m);
 }
 
-Quaternion slerp( Quaternion a, const Quaternion& b, float interp )
+inline Quaternion slerp( Quaternion a, const Quaternion& b, float interp )
 {
 	if(dot(a,b) <0.0) 
 		{
@@ -1197,12 +1197,12 @@ Quaternion slerp( Quaternion a, const Quaternion& b, float interp )
 }
 
 
-Quaternion Interpolate(const Quaternion &q0,const Quaternion &q1,float alpha) {
+inline Quaternion Interpolate(const Quaternion &q0,const Quaternion &q1,float alpha) {
 	return slerp(q0,q1,alpha);
 }
 
 
-Quaternion YawPitchRoll( float yaw, float pitch, float roll ) 
+inline Quaternion YawPitchRoll( float yaw, float pitch, float roll )
 {
 	roll  *= DEG2RAD;
 	yaw   *= DEG2RAD;
@@ -1210,21 +1210,21 @@ Quaternion YawPitchRoll( float yaw, float pitch, float roll )
 	return Quaternion(float3(0.0f,0.0f,1.0f),yaw)*Quaternion(float3(1.0f,0.0f,0.0f),pitch)*Quaternion(float3(0.0f,1.0f,0.0f),roll);
 }
 
-float Yaw( const Quaternion& q )
+inline float Yaw( const Quaternion& q )
 {
 	static float3 v;
 	v=q.ydir();
 	return (v.y==0.0&&v.x==0.0) ? 0.0f: atan2f(-v.x,v.y)*RAD2DEG;
 }
 
-float Pitch( const Quaternion& q )
+inline float Pitch( const Quaternion& q )
 {
 	static float3 v;
 	v=q.ydir();
 	return atan2f(v.z,sqrtf(sqr(v.x)+sqr(v.y)))*RAD2DEG;
 }
 
-float Roll( Quaternion q )
+inline float Roll( Quaternion q )
 {
 	q = Quaternion(float3(0.0f,0.0f,1.0f),-Yaw(q)*DEG2RAD)  *q;
 	q = Quaternion(float3(1.0f,0.0f,0.0f),-Pitch(q)*DEG2RAD)  *q;
@@ -1537,7 +1537,7 @@ Quaternion VirtualTrackBall(const float3 &cop, const float3 &cor, const float3 &
 }
 
 
-int countpolyhit=0;
+extern int countpolyhit;
 int PolyHit(const float3 *vert, const int n, const float3 &v0, const float3 &v1, float3 *impact, float3 *normal)
 {
 	countpolyhit++;
@@ -1630,7 +1630,7 @@ void ReleaseHull(PHullResult &result);
 #define PAPERWIDTH (0.001f)
 #define VOLUME_EPSILON (1e-20f)
 
-float planetestepsilon = PAPERWIDTH;
+extern float planetestepsilon;
 
 #if STANDALONE
 class ConvexH 
@@ -1666,7 +1666,7 @@ ConvexH::ConvexH(int vertices_size,int edges_size,int facets_size)
 	facets.count  = facets_size;
 }
 
-ConvexH *ConvexHDup(ConvexH *src)
+inline ConvexH *ConvexHDup(ConvexH *src)
 {
 #if STANDALONE
 	ConvexH *dst = new ConvexH(src->vertices.count,src->edges.count,src->facets.count);
@@ -1687,7 +1687,7 @@ int PlaneTest(const Plane &p, const REAL3 &v) {
 	return flag;
 }
 
-int SplitTest(ConvexH &convex,const Plane &plane) {
+inline int SplitTest(ConvexH &convex,const Plane &plane) {
 	int flag=0;
 	for(int i=0;i<convex.vertices.count;i++) {
 		flag |= PlaneTest(plane,convex.vertices[i]);
@@ -1724,7 +1724,7 @@ public:
 	unsigned char v1;
 };
 
-int AssertIntact(ConvexH &convex) {
+inline int AssertIntact(ConvexH &convex) {
 	int i;
 	int estart=0;
 	for(i=0;i<convex.edges.count;i++) {
@@ -1768,7 +1768,7 @@ int AssertIntact(ConvexH &convex) {
 }
 
 // back to back quads
-ConvexH *test_btbq()
+inline ConvexH *test_btbq()
 {
 
 #if STANDALONE
@@ -1796,7 +1796,7 @@ ConvexH *test_btbq()
 	return convex;
 }
 
-ConvexH *test_cube()
+static inline ConvexH *test_cube()
 {
 #if STANDALONE
 	ConvexH *convex = new ConvexH(8,24,6);
@@ -2188,7 +2188,7 @@ ConvexH *ConvexHCrop(ConvexH &convex,const Plane &slice)
 }
 
 
-float minadjangle = 3.0f;  // in degrees  - result wont have two adjacent facets within this angle of each other.
+extern float minadjangle;
 static int candidateplane(Plane *planes,int planes_count,ConvexH *convex,float epsilon)
 {
 	int p =-1;
@@ -2322,7 +2322,7 @@ int maxdirsterid(const T *p,int count,const T &dir,Array<int> &allow)
 
 
 
-int operator ==(const int3 &a,const int3 &b) 
+inline int operator ==(const int3 &a,const int3 &b)
 {
 	for(int i=0;i<3;i++) 
 	{
@@ -2331,7 +2331,7 @@ int operator ==(const int3 &a,const int3 &b)
 	return 1;
 }
 
-int3 roll3(int3 a) 
+inline int3 roll3(int3 a)
 {
 	int tmp=a[0];
 	a[0]=a[1];
@@ -2339,11 +2339,11 @@ int3 roll3(int3 a)
 	a[2]=tmp;
 	return a;
 }
-int isa(const int3 &a,const int3 &b) 
+inline int isa(const int3 &a,const int3 &b)
 {
 	return ( a==b || roll3(a)==b || a==roll3(b) );
 }
-int b2b(const int3 &a,const int3 &b) 
+inline int b2b(const int3 &a,const int3 &b)
 {
 	return isa(a,int3(b[2],b[1],b[0]));
 }
@@ -2352,7 +2352,7 @@ int above(float3* vertices,const int3& t, const float3 &p, float epsilon)
 	float3 n=TriNormal(vertices[t[0]],vertices[t[1]],vertices[t[2]]);
 	return (Vector3::Dot3(n,p-vertices[t[0]]) > epsilon); // EPSILON???
 }
-int hasedge(const int3 &t, int a,int b)
+inline int hasedge(const int3 &t, int a,int b)
 {
 	for(int i=0;i<3;i++)
 	{
@@ -2365,7 +2365,7 @@ int hasvert(const int3 &t, int v)
 {
 	return (t[0]==v || t[1]==v || t[2]==v) ;
 }
-int shareedge(const int3 &a,const int3 &b)
+inline int shareedge(const int3 &a,const int3 &b)
 {
 	int i;
 	for(i=0;i<3;i++)
@@ -2444,7 +2444,7 @@ void removeb2b(Tri* s,Tri*t)
 	delete t;
 }
 
-void checkit(Tri *t)
+static inline void checkit(Tri *t)
 {
 	int i;
 	assert(tris[t->id]==t);

@@ -4,6 +4,8 @@
 #include "gfx/GFxArray.h"
 #include "gfx/GFxCharacter.h"
 
+__forceinline GASFnCall::~GASFnCall() {}
+
 // FUNCTION: 0x00981530
 void GASFunctionProto::Apply(const GASFnCall& fn)
 {

@@ -5,6 +5,8 @@
 #include "gfx/GContainers.h"
 #include <stdlib.h>
 
+__forceinline GASFnCall::~GASFnCall() {}
+
 static bool GAS_ParseNumber(const char* strArg, GASNumber* retValArg)
 {
     if (strArg == 0 || *strArg == 0)

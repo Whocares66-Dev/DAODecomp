@@ -67,7 +67,7 @@ template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() t
 {
     return this->value;
 }
-template <> __declspec(noinline) Money** SmartData::Attribute<Money*, SmartData::PointerMemberLookup>::GetValueAddress()
+template <> inline __declspec(noinline) Money** SmartData::Attribute<Money*, SmartData::PointerMemberLookup>::GetValueAddress()
 {
     return &this->value;
 }

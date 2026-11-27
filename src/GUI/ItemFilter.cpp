@@ -1,7 +1,7 @@
 #include "ItemFilter.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-ItemFilter::ItemFilter() {}
+inline ItemFilter::ItemFilter() {}
 
 // From src/GUI/0x0080E090_ItemFilter_IsCraftingItem.cpp
 // FUNCTION: 0x0080E090

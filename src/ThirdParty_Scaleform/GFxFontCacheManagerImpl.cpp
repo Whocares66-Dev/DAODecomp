@@ -26,7 +26,7 @@ UInt GFxFontCacheManagerImpl::snapFontSizeToRamp(UInt fontSize) const
     return fontSize;
 }
 
-void GFxFontCacheManagerImpl::UnlockAllGlyphs()
+inline void GFxFontCacheManagerImpl::UnlockAllGlyphs()
 {
     static UInt (GFxFontCacheManagerImpl::* volatile p)(UInt) const =
         &GFxFontCacheManagerImpl::snapFontSizeToRamp;

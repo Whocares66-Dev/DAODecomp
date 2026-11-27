@@ -20,7 +20,7 @@ static __forceinline unsigned char ReadByteId(StructReader& reader, unsigned id,
 }
 namespace ECBase { template<class T> T ECDynArray<T>::s_default; }
 
-Vector3* Vector3::Normalized(Vector3* __restrict out, const Vector3* v)
+inline Vector3* Vector3::Normalized(Vector3* __restrict out, const Vector3* v)
 {
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f) {

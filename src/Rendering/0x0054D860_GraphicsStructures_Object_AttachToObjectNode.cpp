@@ -6,6 +6,12 @@
 
 
 
+// Out of line in the exe (0x004E9640, one folded body for pointer elements), its body visible to its callers.
+template<class T> void ECBase::ECDynArray<T>::RemoveValue(const T& value)
+{
+    this->erase(std::remove(this->begin(), this->end(), value), this->end());
+}
+
 // FUNCTION: 0x0054D860
 bool GraphicsStructures::Object::AttachToObjectNode(Object* targetObject, ObjectNode* targetNode, const ECBase::ECString* nodeName, const Math::VectorUA4f* offsetTranslation, const Math::VectorUA4f* offsetRotation)
 {

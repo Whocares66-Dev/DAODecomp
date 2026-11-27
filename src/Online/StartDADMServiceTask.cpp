@@ -11,7 +11,7 @@ int StartDADMServiceTask::Execute(float arg)
     return 3;
 }
 
-StartDADMServiceTask::StartDADMServiceTask(DADM* service) : Multithreading::Task(4)
+inline StartDADMServiceTask::StartDADMServiceTask(DADM* service) : Multithreading::Task(4)
 {
     dadm = service;
     started = 0;

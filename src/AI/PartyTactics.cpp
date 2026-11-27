@@ -69,7 +69,7 @@ template<> void std::vector<SmartData::Attribute<int> >::push_back(const SmartDa
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-template<> __declspec(noinline) ECBase::ECDynArray<unsigned>*
+template<> inline __declspec(noinline) ECBase::ECDynArray<unsigned>*
 SmartData::Attribute<ECBase::ECDynArray<unsigned> >::GetValueAddress()
 {
     return &value;

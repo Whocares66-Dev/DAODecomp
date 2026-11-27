@@ -2,6 +2,8 @@
 #include "Fesl/Allocator.h"
 #include <string.h>
 
+__forceinline Fesl::FeslDate::~FeslDate() {}
+
 namespace Physics { struct MemoryReadStream { const char* vfunction8(const char*); }; }
 #include "Stub.h"
 namespace Fesl {

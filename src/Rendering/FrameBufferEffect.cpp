@@ -21,8 +21,8 @@ template<> void ResourceTree::_Erase(_Nodeptr);
 template<> ECBase::ECDynArray<Renderer::FrameBufferStage*>::ECDynArray(unsigned int);
 template<> ECBase::ECDynArray<Renderer::FrameBufferEffect*>::ECDynArray(unsigned int);
 
-template<> __declspec(nothrow) ECBase::ECDynArray<Renderer::FrameBufferStage*>::~ECDynArray() {}
-template<> __declspec(nothrow) ECBase::ECDynArray<Renderer::FrameBufferEffect*>::~ECDynArray() {}
+template<> inline __declspec(noinline) __declspec(nothrow) ECBase::ECDynArray<Renderer::FrameBufferStage*>::~ECDynArray() {}
+template<> inline __declspec(noinline) __declspec(nothrow) ECBase::ECDynArray<Renderer::FrameBufferEffect*>::~ECDynArray() {}
 template<> void std::vector<Renderer::FrameBufferStage*>::push_back(Renderer::FrameBufferStage* const&);
 template<> Renderer::FrameBufferStage** ECBase::ECDynArray<Renderer::FrameBufferStage*>::DataOrNull();
 

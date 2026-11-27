@@ -4,20 +4,12 @@
 
 template<> void std::vector<GUI::HeadPreset::MaterialVector>::push_back(const GUI::HeadPreset::MaterialVector&);
 
-static __forceinline unsigned MatVecSize(const ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>* v)
+static __forceinline unsigned AppendMaterialVector(ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>& materials,
+                                                 const GUI::HeadPreset::MaterialVector& entry)
 {
-    return v->RawFirst() == 0 ? 0 : (unsigned)(v->RawLast() - v->RawFirst());
-}
-
-static __forceinline GUI::HeadPreset::MaterialVector& MatVecCheckedAt(ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>* v, unsigned i)
-{
-    if (!(i < MatVecSize(v))) _invalid_parameter_noinfo();
-    return v->RawFirst()[i];
-}
-
-static __forceinline GUI::HeadPreset::MaterialVector* MatVecGet(ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>* v, unsigned i)
-{
-    return i < MatVecSize(v) ? &MatVecCheckedAt(v, i) : &ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>::s_default;
+    const unsigned count = materials.InlineSize();
+    materials.push_back(entry);
+    return count;
 }
 
 // FUNCTION: 0x00802AB0
@@ -33,10 +25,9 @@ void GUI::GUIPaperdoll::SetMorphMaterialVector(const ECBase::ECString& part, con
         entry.parameter = *p2;
         entry.component = component;
         HeadPreset* data = field_0x1E4;
-        idx = (int)data->materials.Count();
-        data->materials.push_back(entry);
+        idx = static_cast<int>(AppendMaterialVector(data->materials, entry));
     }
-    ECBase::ECDynArray<HeadPreset::MaterialVector>* v = &field_0x1E4->materials;
-    char* target = (char*)MatVecGet(v, (unsigned)idx);
-    ((Math::VectorUA4f*)(target + 0x3c))->Math::VectorUA4f::VectorUA4f(&vector4);
+    HeadPreset* data = field_0x1E4;
+    HeadPreset::MaterialVector& target = data->materials[static_cast<unsigned>(idx)];
+    target.vector.Math::VectorUA4f::VectorUA4f(static_cast<const void*>(&vector4));
 }

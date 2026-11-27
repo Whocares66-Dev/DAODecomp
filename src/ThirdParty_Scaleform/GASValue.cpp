@@ -17,6 +17,7 @@ static void GAS_CheckForListenersMemLeak(GASObject* object);
 #include <stdlib.h>
 #include <string.h>
 
+// FUNCTION: 0x00982930
 static bool StringToNumber(GASNumber* result, const char* text)
 {
     char* tail = 0;
@@ -199,6 +200,60 @@ GASValue::GASValue(const GASFunctionRef& getter, const GASFunctionRef& setter)
 {
     T.Type = PROPERTY;
     V.pProperty = new GASValueProperty(getter, setter);
+}
+
+// FUNCTION: 0x00982F20
+bool GASValue::ToBool(const GASEnvironment* envArg) const
+{
+    if (T.Type == STRING)
+    {
+        if (V.pStringNode->Size == 0)
+            return false;
+
+        if (envArg->GetVersion() <= 6)
+        {
+            GASNumber numVar;
+            if (StringToNumber(&numVar, V.pStringNode->pData))
+            {
+                if (GASNumberUtil::IsNaN(numVar))
+                    return false;
+                return (!!numVar);
+            }
+            return false;
+        }
+        return true;
+    }
+    else if (T.Type == NUMBER)
+    {
+        if (GASNumberUtil::IsNaN(NV.NumberValue))
+            return false;
+        return NV.NumberValue != GFX_ASNUMBER_ZERO;
+    }
+    else if (T.Type == INTEGER)
+    {
+        return NV.Int32Value != 0;
+    }
+    else if (T.Type == BOOLEAN)
+    {
+        return V.BooleanValue;
+    }
+    else if (T.Type == OBJECT)
+    {
+        return V.pObjectValue != NULL;
+    }
+    else if (T.Type == CHARACTER)
+    {
+        return ToASCharacter(envArg) != NULL;
+    }
+    else if (T.Type == FUNCTION)
+    {
+        return !V.FunctionValue.IsNull();
+    }
+    else
+    {
+        GASSERT(T.Type == UNDEFINED || T.Type == NULLTYPE);
+        return false;
+    }
 }
 
 // FUNCTION: 0x00983240

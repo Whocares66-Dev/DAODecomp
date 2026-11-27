@@ -1,126 +1,89 @@
-#include <windows.h>
-// Keep string construction out of line, as in the original translation unit.
-#define __forceinline __declspec(noinline)
-#include "ECBase/ECString.h"
-#undef __forceinline
-#pragma auto_inline(off)
+#include "CCCreature.h"
+#include "CastRecord.h"
+#include "MovementAnimController.h"
 
-class String : public std::wstring {
-public:
-    long WideToLongSigned();
-};
-
-#include "CCObject.h"
-
-
-class CCCreature : public CCObject {
-public:
-    int pad0[0xCF4 / 4];
-    int field_0xCF4;
-
-    bool OnAttachPointEvent(void* event);
-    char* GetCastRecord();
-    bool OnHideShowNodeEvent(void* event);
-    bool OnAnimEventWeaponBlocked(void* event);
-    bool OnAnimEventDecapitateVFX(void* event);
-    void OnAnimEventAttackImpact(void* event);
-    void OnAnimEventDeathblowDamage(void* event);
-    bool OnDeathblowAttackEvent(void* event);
-    bool OnAnimEventDeathblowDieMerge(void* event);
-    bool OnEquipAnimationEvent(void* event);
-    bool OnDecapitateEvent(void* event);
-    void OnAttackImpactReactionEvent(void* event);
-    void RaiseAbilityImpact(void* event);
-    void DisableControllerCollision();
-    void EnableControllerCollision();
-    bool PlayAnimationEventSound(void* event);
-    void ForwardAnimationEventToMovementController(void* event);
-
-    bool OnAnimationEvent(int* param_1, bool param_2);
-};
-
-#pragma inline_depth(0)
 // FUNCTION: 0x006C0BF0
-bool CCCreature::OnAnimationEvent(int* param_1, bool param_2)
+bool CCCreature::OnAnimationEvent(void* animationEvent, bool skip)
 {
-    if (!param_2)
+    AnimEvent* event = static_cast<AnimEvent*>(animationEvent);
+    if (!skip)
     {
-        bool bVar1 = false;
-        switch (*param_1)
+        bool handled = false;
+        switch (event->type)
         {
         case 1:
-            OnAnimEventAttackImpact(param_1);
-            bVar1 = true;
+            OnAnimEventAttackImpact(event);
+            handled = true;
             break;
         case 2:
-            OnAttackImpactReactionEvent(param_1);
-            bVar1 = true;
+            OnAttackImpactReactionEvent(event);
+            handled = true;
             break;
         case 7:
         {
-            const wchar_t* s = (const wchar_t*)param_1[7];
-            ((ECBase::ECString*)(GetCastRecord() + 0x20))->Assign(s);
-            RaiseAbilityImpact(param_1);
-            bVar1 = true;
+            const wchar_t* value = event->value;
+            GetCastRecord()->eventName.Assign(value);
+            RaiseAbilityImpact(static_cast<CScriptEvent*>(animationEvent));
+            handled = true;
             break;
         }
         case 0x1c:
-            bVar1 = OnDecapitateEvent(param_1);
+            handled = OnDecapitateEvent(event);
             break;
         case 0x1d:
-            bVar1 = OnAnimEventDecapitateVFX(param_1);
+            handled = OnAnimEventDecapitateVFX(event);
             break;
         case 3:
         case 4:
         case 5:
         case 6:
-            bVar1 = OnEquipAnimationEvent(param_1);
+            handled = OnEquipAnimationEvent(event);
             break;
         case 0x15:
-            bVar1 = OnAnimEventWeaponBlocked(param_1);
+            handled = OnAnimEventWeaponBlocked(event);
             break;
         case 0x1e:
-            OnAnimEventDeathblowDamage(param_1);
-            bVar1 = true;
+            OnAnimEventDeathblowDamage(event);
+            handled = true;
             break;
         case 0x1f:
-            bVar1 = OnDeathblowAttackEvent(param_1);
+            handled = OnDeathblowAttackEvent(event);
             break;
         case 0x20:
-            bVar1 = OnAnimEventDeathblowDieMerge(param_1);
+            handled = OnAnimEventDeathblowDieMerge(event);
             break;
         case 0x22:
         case 0x25:
-            bVar1 = OnAttachPointEvent(param_1);
+            handled = OnAttachPointEvent(event);
             break;
         case 0x23:
             DisableControllerCollision();
-            bVar1 = true;
+            handled = true;
             break;
         case 0x24:
             EnableControllerCollision();
-            bVar1 = true;
+            handled = true;
             break;
         case 8:
         {
-            const wchar_t* s = (const wchar_t*)param_1[7];
-            field_0xCF4 = static_cast<String&>(std::wstring(s)).WideToLongSigned();
+            const wchar_t* value = event->value;
+            field_0xCF4 = ECBase::ECString(value).WideToLongSigned();
             break;
         }
         case 0x27:
         case 0x28:
-            bVar1 = OnHideShowNodeEvent(param_1);
+            handled = OnHideShowNodeEvent(event);
             break;
         }
-        PlayAnimationEventSound(param_1);
-        ForwardAnimationEventToMovementController(param_1);
-        if (!bVar1)
+        PlayAnimationEventSound(event);
+        ForwardAnimationEventToMovementController(event);
+        if (!handled)
         {
-            bVar1 = CCObject::OnAnimationEvent(param_1, false);
+            handled = CCObject::OnAnimationEvent(event, false);
         }
-        return bVar1;
+        return handled;
     }
-    PlayAnimationEventSound(param_1);
+    PlayAnimationEventSound(event);
     return true;
 }
 

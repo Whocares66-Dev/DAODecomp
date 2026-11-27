@@ -27,5 +27,5 @@ bool Renderer::ADMultiPassAffinity::Matches(void* node) {
     return c == unk4;
 }
 
-Renderer::ADMultiPassAffinity::ADMultiPassAffinity() {}
+inline Renderer::ADMultiPassAffinity::ADMultiPassAffinity() {}
 

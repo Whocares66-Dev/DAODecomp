@@ -1,6 +1,6 @@
 #include "Messages/Private/MessageHandler.h"
 
-Messages::Private::MessageHandler::MessageHandler()
+inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 

@@ -53,23 +53,6 @@ struct MaterialObject {
 };
 }
 
-__declspec(noinline) void Graphics::MaterialParam::GetMemoryFootprint(int* own, int* children)
-{
-    *own = 0;
-    *children = 0;
-    *own = *own + 0x24;
-}
-
-template<class T> unsigned int Graphics::TemplateShaderParam<T>::GetValueSize()
-{
-    return sizeof(T);
-}
-
-template<class T> bool Graphics::TemplateShaderParam<T>::Apply(void* vs, void* ps, void* unknown, void* driver)
-{
-    return true;
-}
-
 class GFxMovieView;
 
 template <class T>
@@ -258,42 +241,6 @@ ECBase::ECDynArray<Math::VectorUA4f>* Graphics::MaterialObject::FindVector4Array
     }
     return 0;
 }
-
-// From src/Rendering/0x0050FAF0_Graphics_TemplateShaderParam_GetMemoryFootprint.cpp
-// FUNCTION: 0x0050FAF0
-template <>
-void Graphics::TemplateShaderParam<float>::GetMemoryFootprint(int* own, int* children)
-{
-    int* pOwn = own;
-    int* pChildren = children;
-    *own = 0;
-    *children = 0;
-    ((Graphics::MaterialParam*)this)->Graphics::MaterialParam::GetMemoryFootprint((int*)&own, (int*)&children);
-    *pOwn += (unsigned int)own + 0x30;
-    *pChildren += (unsigned int)children;
-}
-
-// From src/Rendering/0x0050FCA0_Graphics_TemplateShaderParam_GetValueSize.cpp
-// FUNCTION: 0x0050FCA0 Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetValueSize
-template unsigned int Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetValueSize();
-
-// From src/Rendering/0x0050FD90_Graphics_TemplateShaderParam_GetMemoryFootprint.cpp
-// FUNCTION: 0x0050FD90
-template <>
-void Graphics::TemplateShaderParam<Math::Vector4f>::GetMemoryFootprint(int* own, int* children)
-{
-    int* pOwn = own;
-    int* pChildren = children;
-    *own = 0;
-    *children = 0;
-    ((Graphics::MaterialParam*)this)->Graphics::MaterialParam::GetMemoryFootprint((int*)&own, (int*)&children);
-    *pOwn += (unsigned int)own + 0x50;
-    *pChildren += (unsigned int)children;
-}
-
-// From src/Rendering/0x00510020_Graphics_TemplateShaderParam_Apply.cpp
-// FUNCTION: 0x00510020 Graphics::TemplateShaderParam<float>::Apply
-template bool Graphics::TemplateShaderParam<float>::Apply(void* vs, void* ps, void* unknown, void* driver);
 
 // From src/Rendering/0x00528F30_GuiMovieEntry_GuiMovieEntry.cpp
 // FUNCTION: 0x00528F30

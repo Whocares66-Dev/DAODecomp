@@ -942,15 +942,36 @@ void Graphics::MaterialPassTemp::AddRequiredStream(const ECBase::ECString& strea
     requiredStreams.push_back(streamName);
 }
 
+// IndexOf's body is visible here (one out-of-line COMDAT, 0x0063C4B0 for <unsigned int>): AddParam keeps the found
+// parameter in a register across the call and passes a copy by address.
+namespace ECBase {
+template<class T>
+__declspec(noinline) int ECDynArray<T>::IndexOf(const T& value)
+{
+    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
+    if (it == this->end()) {
+        return -1;
+    }
+    return (int)(it - this->begin());
+}
+}
+
+// The pass looks its parameters up by name id through a by-value helper: the id is stored in an argument slot and
+// its address passed to TryFind in both branches.
+static __forceinline Map<unsigned int, void*>::Iterator FindById(Map<unsigned int, void*>& map, unsigned int id)
+{
+    return map.TryFind(id);
+}
+
 // FUNCTION: 0x0050BD20
 void Graphics::MaterialPassTemp::AddParam(Graphics::MaterialArtParameter* parameter, bool fromSet)
 {
     if (parameter != 0) {
         if (fromSet) {
-            paramsById.TryFind(unsigned(parameter->nameId));
+            FindById(paramsById, parameter->nameId);
             paramsById.entries.insert(std::pair<const unsigned int, void*>(parameter->nameId, parameter));
         } else {
-            Map<unsigned int, void*>::Iterator found = paramsById.TryFind(unsigned(parameter->nameId));
+            Map<unsigned int, void*>::Iterator found = FindById(paramsById, parameter->nameId);
             if (found.valid) {
                 Graphics::MaterialArtParameter* obj = (Graphics::MaterialArtParameter*)paramsById.ValueOrDefault(found);
                 unsigned index = ((ECBase::ECDynArray<unsigned int>*)&params)->IndexOf((const unsigned int&)obj);
@@ -970,13 +991,13 @@ void Graphics::MaterialPassTemp::AddInternalParam(MaterialParam* parameter, bool
 {
     if (parameter != 0) {
         if (fromSet) {
-            paramsById.TryFind(unsigned(parameter->nameId));
+            FindById(paramsById, parameter->nameId);
             paramsById.entries.insert(std::pair<const unsigned int, void*>(parameter->nameId, parameter));
         } else {
-            Map<unsigned int, void*>::Iterator found = paramsById.TryFind(unsigned(parameter->nameId));
+            Map<unsigned int, void*>::Iterator found = FindById(paramsById, parameter->nameId);
             if (found.valid) {
                 MaterialParam* value = (MaterialParam*)paramsById.ValueOrDefault(found);
-                unsigned int idx = internalParams.IndexOf(value);
+                unsigned int idx = ((ECBase::ECDynArray<unsigned int>*)&internalParams)->IndexOf((const unsigned int&)value);
                 ((ECBase::ECDynArray<void*>*)&internalParams)->RemoveAt(idx);
                 paramsById.entries.erase(*(Map<unsigned int, void*>::Tree::iterator*)&found.it);
                 if (value != 0) {
@@ -984,7 +1005,7 @@ void Graphics::MaterialPassTemp::AddInternalParam(MaterialParam* parameter, bool
                 }
             }
         }
-        internalParams.push_back(parameter);
+        ((std::vector<unsigned int>&)internalParams).push_back((const unsigned int&)parameter);
     }
 }
 

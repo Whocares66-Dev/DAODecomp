@@ -137,7 +137,7 @@ float __fastcall ClampReach60(CCCreature* creature, float range);
 
 // The visible x87 body lets VC8 preserve the original XMM load scheduling in CastCursorRay / UpdateAim.
 // Kept out of line, as in the executable.
-__declspec(noinline) Vector3* Vector3::Normalized(Vector3* __restrict out, const Vector3* v)
+inline __declspec(noinline) Vector3* Vector3::Normalized(Vector3* __restrict out, const Vector3* v)
 {
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f) {

@@ -75,28 +75,28 @@ float3 __cdecl TriNormal(const float3&, const float3&, const float3&);
 }
 
 namespace NXU {
-float   sqr(float a) {return a*a;}
+static float   sqr(float a) {return a*a;}
 
 float3 FUN_008D8AB0(const float3& a, const float3& b)
 {
 	return float3( a.x-b.x, a.y-b.y, a.z-b.z ); 
 }
 
-__forceinline float3 operator*(const float3& v,float scale) {
+static __forceinline float3 operator*(const float3& v,float scale) {
  float3 result;
  ::Vector3::Scale3(&result,&v.x,scale);
  return result;
 }
 
-__forceinline float dot(const float3& a,const float3& b) { return ::Vector3::Dot3(&a.x,&b.x); }
+static __forceinline float dot(const float3& a,const float3& b) { return ::Vector3::Dot3(&a.x,&b.x); }
 
-__forceinline float3 cross(const float3& a,const float3& b) {
+static __forceinline float3 cross(const float3& a,const float3& b) {
  float3 result;
  ::Vector3::Cross((::Vector3*)&result,(const ::Vector3*)&a,(const ::Vector3*)&b);
  return result;
 }
 
-float magnitude( const float3& v )
+static float magnitude( const float3& v )
 {
 		return sqrtf(sqr(v.x) + sqr( v.y)+ sqr(v.z));
 }

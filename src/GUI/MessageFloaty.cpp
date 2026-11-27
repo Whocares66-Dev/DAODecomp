@@ -1,6 +1,8 @@
 #include "MessageFloaty.h"
+#include "CCObject.h"
 
-__declspec(noinline) Floaty::Floaty() { }
+// VC8 uses the base implementations here to track which registers the calls preserve.
+__declspec(noinline) Floaty::Floaty() : unk28(0) { }
 
 __declspec(noinline) void Floaty::Init(bool announce, void* obj, unsigned int id)
 {
@@ -17,23 +19,22 @@ __declspec(noinline) void Floaty::Init(bool announce, void* obj, unsigned int id
 
 #include <vector>
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 template<> void std::vector<int>::push_back(const int& value);
 template<> void std::vector<float>::push_back(const float& value);
 template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString& value);
 
-extern std::vector<unsigned int> g_floatyBatchUpdateMessageIDs;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageIDs;
 
-extern std::vector<ECBase::ECString> g_floatyBatchUpdateMessageStrings;
+extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateMessageStrings;
 
-extern std::vector<int> g_floatyBatchUpdateMessageStyles;
+extern ECBase::ECDynArray<int> g_floatyBatchUpdateMessageStyles;
 
-extern std::vector<unsigned int> g_floatyBatchUpdateMessageColours;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageColours;
 
-extern std::vector<float> g_floatyBatchUpdateMessageDurations;
-
-typedef float (__thiscall *SlotFn)(void*, int);
+extern ECBase::ECDynArray<float> g_floatyBatchUpdateMessageDurations;
 
 // From src/GUI/0x007645E0_MessageFloaty_MessageFloaty.cpp
 // FUNCTION: 0x007645E0
@@ -79,12 +80,12 @@ void MessageFloaty::SetMessage(std::wstring* text, int style, unsigned int colou
                 goto done;
             }
         } else {
-                this->duration = 1.25f;
+            this->duration = 1.25f;
             if (this->target != 0) {
-                *(__m128*)&this->unk30[0] = *(__m128*)((char*)this->target + 0x120);
-                void* volatile* vt = (void* volatile*)&this->target;
-                void* tgt = *vt;
-                double t = ((SlotFn)(*(void***)tgt)[0x1b0 / 4])(tgt, 0) + 0.10000000149011612;
+                CCObject* object = static_cast<CCObject*>(this->target);
+                *reinterpret_cast<__m128*>(&this->Floaty::unk30) = object->position.v;
+                void* volatile& targetAfterPosition = unk10;
+                double t = static_cast<CCObject*>(targetAfterPosition)->GetHeight(false) + 0.10000000149011612;
                 this->flag22 = 1;
                 this->unk38 = (float)(t + this->unk38);
             }
@@ -93,10 +94,9 @@ void MessageFloaty::SetMessage(std::wstring* text, int style, unsigned int colou
     }
     this->duration = (float)(duration + 2.0);
 done:
-    g_floatyBatchUpdateMessageIDs.push_back(this->messageId);
+    g_floatyBatchUpdateMessageIDs.push_back(unk14);
     g_floatyBatchUpdateMessageStrings.push_back(*reinterpret_cast<const ECBase::ECString*>(text));
     g_floatyBatchUpdateMessageStyles.push_back(style);
     g_floatyBatchUpdateMessageColours.push_back(colour);
     g_floatyBatchUpdateMessageDurations.push_back(duration);
 }
-

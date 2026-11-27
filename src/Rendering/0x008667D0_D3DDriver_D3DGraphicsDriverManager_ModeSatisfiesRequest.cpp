@@ -22,7 +22,7 @@ bool D3DGraphicsDriverManager::ModeSatisfiesRequest(D3DDeviceCombo* combo, int* 
  if (options[3] == 1 && combo->AdapterFormat != request[2]) return false;
  if (options[4] == 1 && (request[3] & 0x40) && !(combo->deviceInfo->Caps.DevCaps & 0x10000)) return false;
  if (options[5] == 1 && request[12] == 0) {
-  unsigned count = combo->adapterInfo->displayModeList.size(); unsigned i = 0;
+  unsigned count = combo->adapterInfo->displayModeList.InlineSize(); unsigned i = 0;
   if (count > 0) {
    do {
     D3DDISPLAYMODE m = combo->adapterInfo->displayModeList[i];
@@ -35,7 +35,7 @@ bool D3DGraphicsDriverManager::ModeSatisfiesRequest(D3DDeviceCombo* combo, int* 
 sizeFound:
  if (options[6] == 1 && combo->BackBufferFormat != request[6]) return false;
  if (options[8] == 1) {
-  unsigned count = combo->multiSampleTypeList.size(); unsigned i = 0;
+  unsigned count = combo->multiSampleTypeList.InlineSize(); unsigned i = 0;
   if (count > 0) {
    do {
     D3DMULTISAMPLE_TYPE sample = combo->multiSampleTypeList[i];
@@ -50,18 +50,18 @@ samplesFound:
  if (options[10] == 1 && options[11] == 1 && request[14] && Core::VectorContains((const std::vector<unsigned>&)combo->depthStencilFormatList, StackReference<unsigned>((unsigned&)request[14]))) return false;
  if (options[10] == 1 && request[14]) {
   bool found = false; int bits = GetFormatDepthBits(request[14]);
-  unsigned count = combo->depthStencilFormatList.size(); unsigned i = 0;
+  unsigned count = combo->depthStencilFormatList.InlineSize(); unsigned i = 0;
   if (count > 0) { do { if (GetFormatDepthBits(combo->depthStencilFormatList[i]) - bits == 0) found = true; ++i; } while (i < count); }
   if (!found) return false;
  }
  if (options[11] == 1 && request[14]) {
   bool found = false; unsigned bits = GetFormatStencilBits(request[14]);
-  unsigned count = combo->depthStencilFormatList.size(); unsigned i = 0;
+  unsigned count = combo->depthStencilFormatList.InlineSize(); unsigned i = 0;
   if (count > 0) { do { if (GetFormatStencilBits(combo->depthStencilFormatList[i]) - bits == 0) found = true; ++i; } while (i < count); }
   if (!found) return false;
  }
  if (options[13] == 1) {
-  unsigned count = combo->adapterInfo->displayModeList.size(); unsigned i = 0;
+  unsigned count = combo->adapterInfo->displayModeList.InlineSize(); unsigned i = 0;
   if (count > 0) { do {
    D3DDISPLAYMODE m = combo->adapterInfo->displayModeList[i];
    if (m.Format == combo->AdapterFormat && m.RefreshRate == (unsigned)request[16]) return true;

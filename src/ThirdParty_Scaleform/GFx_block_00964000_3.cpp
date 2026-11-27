@@ -80,7 +80,7 @@ void __fastcall FUN_00964E90(GFxSprite* self);
 // Invokes an object's virtual operation and processes pending movie actions on success.
 
 namespace GMemory { void* __stdcall Alloc(unsigned); }
-void* operator new(unsigned, void* p) { return p; }
+inline void* operator new(unsigned, void* p) { return p; }
 struct Ref { int unk0; int unk4; int unk8; int refs; void FUN_009802B0(); };
 struct Result { Ref* object; int unk4; int unk8; int unkC; unsigned char unk10; Result* Init(int**); };
 struct ScaleformObject { char pad0[0x13c]; int* unk13C; char pad140[0x84]; Result* unk1C4; void FUN_00965C90(Ref* p); };

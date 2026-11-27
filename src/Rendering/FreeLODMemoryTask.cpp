@@ -17,7 +17,7 @@ int FreeLODMemoryTask::Execute(float unused)
     return 3;
 }
 
-FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b) : Multithreading::Task(7)
+inline FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b) : Multithreading::Task(7)
 {
     poolA = (void*)b;
     poolB = (void*)a;

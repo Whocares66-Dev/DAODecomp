@@ -39,7 +39,7 @@ int Get();
 ECLog* GetLog();
 }
 
-Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1) {}
+inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1) {}
 
 // From src/App/0x004027A0_Eclipse_InitializeTask_GetName.cpp
 // FUNCTION: 0x004027A0

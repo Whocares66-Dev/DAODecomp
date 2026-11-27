@@ -1,6 +1,18 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/Text/GFxStyledText.h"
 
+template<>
+inline __declspec(noinline)
+void GTL::garray_base<GFxStyledText::ParagraphPtrWrapper, GFxStyledText::ParagraphArrayType>::insert(
+    UPInt index, const GFxStyledText::ParagraphPtrWrapper& paragraph)
+{
+    GASSERT(index <= Size_);
+    resize(Size_ + 1);
+    if (index < Size_ - 1)
+        memmove(Buffer + index + 1, Buffer + index, sizeof(*Buffer) * (Size_ - 1 - index));
+    new (Buffer + index) GFxStyledText::ParagraphPtrWrapper(paragraph);
+}
+
 // FUNCTION: 0x0098B530
 GFxTextParagraph* GFxTextAllocator::AllocateParagraph()
 {
@@ -878,7 +890,10 @@ const GFxTextParagraphFormat* defParaFmtArg)
             nextPosVar = paraVar->GetStartIndex() + paraVar->GetLength();
         }
 
-        Paragraphs.insert(indexVar, GetAllocator()->AllocateParagraph());
+        {
+            const ParagraphPtrWrapper paragraph(GetAllocator()->AllocateParagraph());
+            Paragraphs.insert(indexVar, paragraph);
+        }
 
         GFxTextParagraph* paraVar = Paragraphs[indexVar];
         GASSERT(paraVar);
