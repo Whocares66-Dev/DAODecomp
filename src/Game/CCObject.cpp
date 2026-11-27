@@ -87,10 +87,7 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int& value)
 template <> void std::vector<void*>::push_back(void* const& value);
 
 extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
-
-namespace World {
-float __cdecl DistanceToCamera(void* object);
-}
+#include "World.h"
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 

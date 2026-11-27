@@ -3,6 +3,7 @@
 #include <CCObject.h>
 #include <CCCreature.h>
 #include <CClientExoApp.h>
+#include "World.h"
 #include <vector>
 
 // Out of line in the exe (one folded body each).
@@ -11,10 +12,6 @@ template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size(
 template<> void std::vector<CCObject*>::push_back(CCObject* const&);
 
 __declspec(noinline) TargetIterator::TargetIterator(void* searcher) { unk4 = (int)searcher; }
-
-namespace World {
-int __cdecl ObjectScreenX(void* object);
-}
 
 // From src/World/0x007C4C60_AreaObjectsIterator_AreaObjectsIterator.cpp
 // FUNCTION: 0x007C4C60
@@ -38,8 +35,8 @@ bool AreaObjectsIterator::IsCandidate(CCObject* object)
 // FUNCTION: 0x007C4F50
 bool __cdecl AreaObjectsIterator::LessByScreenX(void* a, void* b)
 {
-    int left = World::ObjectScreenX(a);
-    int right = World::ObjectScreenX(b);
+    int left = World::ObjectScreenX(static_cast<CCObject*>(a));
+    int right = World::ObjectScreenX(static_cast<CCObject*>(b));
     return left < right;
 }
 

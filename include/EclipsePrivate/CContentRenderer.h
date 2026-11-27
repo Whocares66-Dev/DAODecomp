@@ -13,6 +13,17 @@ class CContentBank;
 class CMusicThemeContent_FMOD;
 class CContentRenderer {
 public:
+    CContentRenderer() {
+        listenerPosition.x = 0;
+        listenerPosition.y = 0;
+        listenerPosition.z = 0;
+        listenerForward.x = 0;
+        listenerForward.y = 0;
+        listenerForward.z = 0;
+        listenerUp.x = 0;
+        listenerUp.y = 0;
+        listenerUp.z = 0;
+    }
     virtual ~CContentRenderer();  // slot 0, 0x005BDEF0
     virtual bool Init(Settings* settings, bool flag, void* extra);  // slot 1, 0x005C54B0 (CContentRenderer_FMOD::Init, matched)
     virtual bool GetInitFlag();  /* new slot 2, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetInitFlag */

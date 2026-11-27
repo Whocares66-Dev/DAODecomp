@@ -50,6 +50,7 @@ class CCTrigger;
 class CCPlaceable;
 class CCSoundObject;
 class Journal;
+class World;
 class WorldMap;
 class NameRegistry;
 class CClientVirtualMachineCommands;
@@ -168,7 +169,7 @@ public:
     bool worldClocksStopped;                   // +0x100: 0x005D5548 in SetWorldClocksStopped
     CProjectileManager* projectileManager;     // +0x104: 0x005D5125 mov [esi+0x104],eax in LoadModuleResources
     void* unk108;                              // +0x108: zeroed 0x005DC638
-    void* field10C;                            // +0x10C: 0x005D73A3 mov edi,[esi+0x10c] in ShutdownGame
+    World* field10C;                           // +0x10C: 0x005D73A3 mov edi,[esi+0x10c] in ShutdownGame
     GraphicsDriver* unk110;                    // +0x110: zeroed 0x005DC644
     GameModeController* gameModeController;    // +0x114: 0x005D5E70 mov ecx,[ecx+0x114] in GetGameMode
     Pathfinding::World* pathfindingWorld;      // +0x118: 0x006B6079 mov ecx,[edx+0x118] in CCCreature::OnPositionChanged

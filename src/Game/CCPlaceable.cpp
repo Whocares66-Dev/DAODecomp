@@ -45,6 +45,7 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "Physics/PhysicsObject.h"
 #include "Pathfinding/World.h"
+#include "World.h"
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/AreaGridMap.h"
 #include "Math/Point4f.h"
@@ -101,10 +102,6 @@ extern int DAT_00C36E90;
 
 namespace ECBase {
 ECString operator+(const wchar_t* lhs, const ECString& rhs);
-}
-
-namespace World {
-float __cdecl DistanceToCamera(void* object);
 }
 
 namespace Geometry {

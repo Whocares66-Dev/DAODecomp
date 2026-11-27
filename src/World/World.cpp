@@ -93,7 +93,7 @@ Physics::IPhysicsScene* World::CurrentScene()
 }
 
 // FUNCTION: 0x00648B70
-void __stdcall World::ClassifyHit(HitResult* out, Math::CollisionOutputParameter* hit)
+void World::ClassifyHit(HitResult* out, Math::CollisionOutputParameter* hit)
 {
     unsigned int flags = hit->i20;
     if (!(flags & 3) && !(flags & 0x20000) && !HasBit(flags, 2)) {
@@ -107,7 +107,7 @@ void __stdcall World::ClassifyHit(HitResult* out, Math::CollisionOutputParameter
 }
 
 // FUNCTION: 0x00648BD0
-void __stdcall World::CollectRayHits(void* hits, const float* from, const float* to, unsigned int mask, bool flag)
+void World::CollectRayHits(void* hits, const float* from, const float* to, unsigned int mask, bool flag)
 {
     Physics::IPhysicsScene* scene = CurrentScene();
     if (scene != 0) {
@@ -116,7 +116,7 @@ void __stdcall World::CollectRayHits(void* hits, const float* from, const float*
 }
 
 // FUNCTION: 0x00648C00
-void __stdcall World::OverlapSphere(void* hits, const float* center, float radius, unsigned int mask)
+void World::OverlapSphere(void* hits, const float* center, float radius, unsigned int mask)
 {
     Physics::IPhysicsScene* scene = CurrentScene();
     if (scene != 0) {
@@ -124,31 +124,28 @@ void __stdcall World::OverlapSphere(void* hits, const float* center, float radiu
     }
 }
 
-// Not declared in World.h; defined in the namespace here.
-namespace World {
 // FUNCTION: 0x00648DA0
-bool __stdcall IsRayClear(const float* from, const float* to, float radius, unsigned int mask)
+bool World::IsRayClear(const void* from, const void* to, unsigned int mask, float radius)
 {
     Physics::IPhysicsScene* scene = CurrentScene();
     if (scene == 0) {
         return false;
     }
     Math::CollisionOutputParameter out(0);
-    bool hit = scene->RaycastClosestSegment(&out, from, to, *(unsigned int*)&radius, false);
+    bool hit = scene->RaycastClosestSegment(&out, static_cast<const float*>(from), static_cast<const float*>(to), mask, false);
     return !hit;
-}
 }
 
 // FUNCTION: 0x0070B1A0
-int __cdecl World::CompareHitsByCameraDistance(const Math::Vector4f* a, const Math::Vector4f* b)
+int __cdecl World::CompareHitsByCameraDistance(const void* a, const void* b)
 {
     Graphics::ISceneInstance* scene = g_graphics->GetCurrentScene();
     Graphics::ICamera* camera = static_cast<Graphics::ICamera*>(reinterpret_cast<Stub*>(scene)->GetDword_0xC0());
     if (camera != 0) {
         Math::Vector4f position(0.0f, 0.0f, 0.0f);
         camera->GetPosition(&position.x);
-        float d1 = DistanceSquared(*a, position);
-        float d2 = DistanceSquared(*b, position);
+        float d1 = DistanceSquared(*static_cast<const Math::Vector4f*>(a), position);
+        float d2 = DistanceSquared(*static_cast<const Math::Vector4f*>(b), position);
         if (d1 < d2) {
             return -1;
         }

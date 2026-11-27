@@ -41,9 +41,11 @@ namespace GraphicsStructures { class SpeedTreeForest; class Object; }
 class IAreaLayout;
 namespace Renderer { class FrameBufferEffects; }
 namespace EC { class ChunkManager; }
+namespace Gff4 { class StructReader; }
 
 class IRoomLayout {
 public:
+    IRoomLayout();                          // 0x00A29400
     virtual ~IRoomLayout();                 // slot 0, 0x00A29290 (body 0x00A290xx)
     virtual bool IsLoaded() = 0;            // slot 1 (CRoom: Stub::ReturnTrue 0x004137C0)
     virtual void EnsureFrameBufferEffects();  // slot 2, 0x00A28550
@@ -78,6 +80,8 @@ public:
     virtual void Show(bool shown);          // slot 31, Stub::NoOp_4 0x00455850 (CRoom 0x005D2360); vftable 0x00B5875C has 32 slots
 
     void QueueFreeLevelMemory(int level);  // 0x005D2230
+    void SetBounds(const void* first, const void* second);  // 0x00A28650
+    void ReadTreeInstances(Gff4::StructReader* reader);  // 0x00A28D50
     ECBase::ECDynArray<GraphicsStructures::Object*>* GetSceneObjectVector();  // 0x00A285C0
     // The room's own bit and the bits of the rooms it sees through the layout (none: all bits set).
     void BuildVisibilityMasks(IAreaLayout* layout);  // 0x00A28FC0

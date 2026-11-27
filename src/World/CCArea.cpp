@@ -96,6 +96,7 @@ template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Pathfinding/World.h"
+#include "World.h"
 #include "KDCreatureBranch.h"
 #include "KDCreatureNode.h"
 #include "KDCreatureList.h"
@@ -542,24 +543,6 @@ template<class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArray
 Messages::ClassInfo CCArea::s_classInfo;
 extern bool DAT_00B59409;
 extern const double DAT_00B1B7D0;
-
-class World {
-public:
-    class __declspec(align(16)) HitResult {
-    public:
-        float unk0;
-        float unk4;
-        float unk8;
-        int unkC;
-        int unk10;
-        int unk14;
-        char unk18;
-        int unk1C;
-        int unk20[4];
-        HitResult();
-    };
-    bool OverlapSphereNearest(World::HitResult* outPos, Math::Vector4f* centre, float radius, unsigned int mask);
-};
 
 // ============================================================================
 // Functions ordered strictly by ascending exe address

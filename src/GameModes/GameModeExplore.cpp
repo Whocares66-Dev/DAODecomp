@@ -122,12 +122,6 @@ namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
 
-namespace World {
-int __cdecl Raycast();  // 0x006497A0 (invoked via __thiscall on g_clientExoApp->field10C)
-int __cdecl CompareHitsByCameraDistance(const void* a, const void* b);  // 0x0070B1A0
-float __cdecl DistanceToCamera(void* object);  // 0x007C4E20
-}
-
 extern CClientOptions* g_ClientOptions;
 extern CRules* g_rules;
 extern Eclipse::IGraphicsInternal* g_graphics;
@@ -450,7 +444,7 @@ int GameModeExplore::ShouldShowSelectionRings()
 void GameModeExplore::CastCursorRay()
 {
     hitCount = 0;
-    void* world = g_clientExoApp->field10C;
+    World* world = g_clientExoApp->field10C;
     DragPoint pos;
     Input::Get()->AxisPair(&pos.x, 0x2b);
     if (pos.x <= -1 || pos.y <= -1) {
@@ -469,8 +463,7 @@ void GameModeExplore::CastCursorRay()
         *(__m128*)&dir = _mm_sub_ps(to.v, from.v);
         __declspec(align(16)) Vector3 norm;
         *(__m128*)&dir = *(__m128*)Vector3::Normalized(&norm, &dir);
-        typedef int (__thiscall* RaycastFn)(void*, World::RaycastHit*, int, Math::Vector4f*, Math::Vector4f*, int, bool, int);
-        int n = ((RaycastFn)&World::Raycast)(world, hits, 0x20, &from, (Math::Vector4f*)&dir, 0x2607, true, 0);
+        int n = world->Raycast(hits, 0x20, &from, (Math::Vector4f*)&dir, 0x2607, true, 0);
         hitCount = n;
         qsort(hits, n, 0x30, World::CompareHitsByCameraDistance);
     }
@@ -708,7 +701,7 @@ void GameModeExplore::ClearCursorLookTarget()
 int __cdecl GameModeExplore::IsCreatureTargetCandidate(void* creature)
 {
     CCObject* c = (CCObject*)creature;
-    float dist = World::DistanceToCamera(creature);
+    float dist = World::DistanceToCamera(c);
     if (c->objectType == 6 && c->shownInRoom != 0) {
         if (IsObjectActive(c)) {
             Stub* s = (Stub*)&s_targetRadius;
@@ -2209,7 +2202,7 @@ bool GameModeExplore::HandleMessage_TeleportPlayerMessage(const ::TeleportPlayer
 int __cdecl GameModeExplore::IsHostileTargetCandidate(void* object)
 {
     int kind = GetPrimaryActionKind(object);
-    const float dist = World::DistanceToCamera(object);
+    const float dist = World::DistanceToCamera(static_cast<CCObject*>(object));
     if (kind != 0 && ((CCObject*)object)->shownInRoom != 0) {
         if (IsObjectActive((CCObject*)object)) {
             double d = dist;
@@ -2228,7 +2221,7 @@ int __cdecl GameModeExplore::IsHostileTargetCandidate(void* object)
 int __cdecl GameModeExplore::IsUsableObjectCandidate(void* object)
 {
     int kind = GetPrimaryActionKind(object);
-    float dist = World::DistanceToCamera(object);
+    float dist = World::DistanceToCamera(static_cast<CCObject*>(object));
     if (kind != 0 && ((CCObject*)object)->objectType != 6 && ((CCObject*)object)->shownInRoom != 0) {
         if (IsObjectActive((CCObject*)object)) {
             if ((double)dist <= ((Stub*)&s_targetRadius)->GetFloat_0xC()) {
