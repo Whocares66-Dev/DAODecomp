@@ -2,7 +2,8 @@
 and every addressed method declaration must pass tools/method_check.py.
 A member line passes when the comparison (tools/compare_subset.py or header_gen --compare, run on the branch) has, for
 its class and member name, an `agrees` verdict for its offset and one for its width, and no `contradicts`. A member
-the comparison has no row for, or only `header-only` / `ambiguous` rows, fails as unproven. Members named pad_* (an
+the comparison has no row for, or only `header-only` / `ambiguous` rows, fails as unproven, except an `ambiguous`
+(single-operand) member in a run bounded on both sides by confirmed members of the same class. Members named pad_* (an
 explicit unproven extent) are exempt.
 usage: python tools/strict_lines.py <compare-dir> <base> [HEAD]   exit 1 if any changed line fails"""
 import collections, json, re, subprocess, sys
@@ -37,6 +38,52 @@ def lookup(cls, member):
     return None
 
 
+def status(v):
+    if v is None:
+        return 'none'
+    allv = v.get('field offset', set()) | v.get('field width', set())
+    if 'contradicts' in allv:
+        return 'contradicts'
+    if 'agrees' in v.get('field offset', set()) and 'agrees' in v.get('field width', set()):
+        return 'agrees'
+    if allv and allv <= {'ambiguous', 'agrees'}:
+        return 'ambiguous'
+    return 'weak'
+
+
+def bounded_ambiguous(text, all_lines, offsets):
+    """line numbers of ambiguous members inside a run bounded by confirmed members, per class body"""
+    members = []  # (line, class, status) in file order, data members only, pads break nothing but bound nothing
+    for i, l in enumerate(all_lines, 1):
+        code = l.split('//')[0]
+        if '(' in code or 'static' in code.split():
+            continue
+        m = MEMBER.match(code)
+        if not m:
+            continue
+        cls = '::'.join(header_spans.scope_at(text, offsets[i - 1]))
+        if PADRE.match(code.rstrip()):
+            members.append((i, cls, 'pad'))
+        else:
+            members.append((i, cls, status(lookup(cls, m.group('name')))))
+    ok = set()
+    j = 0
+    while j < len(members):
+        if members[j][2] != 'ambiguous':
+            j += 1
+            continue
+        k = j
+        while k < len(members) and members[k][2] == 'ambiguous' and members[k][1] == members[j][1]:
+            k += 1
+        before = members[j - 1] if j > 0 else None
+        after = members[k] if k < len(members) else None
+        if (before and after and before[1] == after[1] == members[j][1]
+                and before[2] == 'agrees' and after[2] == 'agrees'):
+            ok.update(x[0] for x in members[j:k])
+        j = k
+    return ok
+
+
 fails = 0
 changed = header_spans.changed_lines(base, head)
 for header, lines in sorted(changed.items()):
@@ -48,6 +95,7 @@ for header, lines in sorted(changed.items()):
     offsets = [0]
     for l in all_lines:
         offsets.append(offsets[-1] + len(l) + 1)
+    bounded = bounded_ambiguous(text, all_lines, offsets)
     for ln in sorted(lines):
         if not 0 < ln <= len(all_lines):
             continue
@@ -67,7 +115,10 @@ for header, lines in sorted(changed.items()):
         elif 'contradicts' in v.get('field offset', set()) | v.get('field width', set()):
             problem = 'the exe contradicts it: %s' % dict((k, sorted(x)) for k, x in v.items())
         elif 'agrees' not in v.get('field offset', set()) or 'agrees' not in v.get('field width', set()):
-            problem = 'not confirmed: %s' % dict((k, sorted(x)) for k, x in v.items())
+            if ln in bounded:
+                problem = ''  # single-operand facts between two confirmed members: the layout is exact
+            else:
+                problem = 'not confirmed: %s' % dict((k, sorted(x)) for k, x in v.items())
         else:
             problem = ''
         fails += bool(problem)

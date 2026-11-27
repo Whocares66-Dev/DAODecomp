@@ -97,28 +97,44 @@ def main(argv=None, *, provenance=None, changes=None, bases=None):
 
 
 def standins(text, repo=None):
-    """Classes the candidate defines that it must take from the real headers: a class/struct/union at namespace or class
-    scope (not local to a function body) whose qualified name include/ defines, or that the address library names as a
-    function's owner. A file is filed only on the real headers."""
+    """Classes the candidate defines that are the program's shared classes, which AGENTS.md forbids copying (headers,
+    never stand-ins): one include/ defines, one the address library names as the owner of functions, one with RTTI in
+    the exe (a class the program shares), or anything defined inside namespace std. A class local to the file that none
+    of these knows (a functor, a helper in the original's own .cpp) is allowed, and so are structs inside a function."""
     import header_spans
-    repo = repo or daodb.REPO
-    defined = set()
-    for p in (repo / 'include').rglob('*.h'):
-        defined.update(n for n, _, _ in header_spans.class_spans(p.read_text(encoding='utf-8', errors='replace')))
-    owners = set()
-    for t in daodb.table().values():
-        n = t.get('name') or ''
-        if t.get('kind') == 'function' and '::' in n:
-            owners.add(daodb.strip_templates(re.sub(r'\(.*', '', n)).rsplit('::', 1)[0])
+    global _SHARED
+    if _SHARED is None:
+        repo = repo or daodb.REPO
+        shared = set()
+        for p in (repo / 'include').rglob('*.h'):
+            shared.update(n for n, _, _ in header_spans.class_spans(p.read_text(encoding='utf-8', errors='replace')))
+        for t in daodb.table().values():
+            n = t.get('name') or ''
+            if t.get('kind') == 'function' and '::' in n:
+                shared.add(daodb.strip_templates(re.sub(r'\(.*', '', n)).rsplit('::', 1)[0])
+        image = Path(daodb.EXE).read_bytes()
+        for m in re.finditer(rb'\.\?A[UV]([A-Za-z_][\w@]*?)@@\x00', image):
+            shared.add('::'.join(reversed(m.group(1).decode(errors='replace').split('@'))))
+        _SHARED = shared
     code = header_spans.classdb.strip(text)
     out = []
+    if RAW_FIELD.search(code) or RAW_MACRO.search(code):
+        out.append('<raw field offsets>')  # AGENTS.md: fields through their declarations, never (char*)p + N
     for name, start, _ in header_spans.class_spans(text):
         if re.search(r'\)\s*(?:const\s*)?\{[^{}]*$', code[:start][-400:]):
             continue  # a helper struct inside a function body
-        if name in defined or name in owners:
-            out.append(name)
+        short = name.split('::')[-1]
+        if name.startswith('std::') or name in _SHARED or PLACEHOLDER.search(short):
+            out.append(name)  # a shared class, the standard library, or a made-up name standing for a real class
     return out
 
+
+_SHARED = None
+# a class named after an address or as a placeholder never existed in the source: it stands for a real (perhaps not yet
+# named) class
+RAW_FIELD = re.compile(r'\*\s*\(\s*[\w:<>\s]+\*+\s*\)\s*\(\s*\(\s*(?:const\s+)?(?:unsigned\s+)?char\s*\*\s*\)\s*\w+\s*\+')
+RAW_MACRO = re.compile(r'^\s*#\s*define\s+\w+\s*\([^)]*\)[^\n]*\(\s*(?:unsigned\s+)?char\s*\*\s*\)', re.M)
+PLACEHOLDER = re.compile(r'(?:^|_)(?:FUN|DAT|LAB|SUB)_[0-9A-Fa-f]{6,8}|[0-9A-Fa-f]{8}|0x[0-9A-Fa-f]{4,}|Unknown|StandIn|Stand_in|Placeholder', re.I)
 
 def compare(src, addr, env=None):
     p = subprocess.run([sys.executable, str(daodb.REPO/'tools/daocheck.py'), str(src), '--json'],

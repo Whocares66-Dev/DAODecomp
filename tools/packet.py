@@ -295,11 +295,10 @@ def build(address):
     regs = next((v for w, v, _ in daodb.fixes().get(address, []) if w == 'registers'), None)
     if regs:
         rs, _, st = regs.partition('|')
-        md.append('- LTCG register arguments (read in the code and loaded by every caller; addr-lib-agent tools/regargs.py): '
-                  '`%s`%s. A register other than `this` in `ecx` cannot be reproduced by compiling one file: '
-                  'give up at once with `LTCG: %s` (set aside for the whole-program build)'
+        md.append('- register arguments (read in the code and loaded by every caller; addr-lib-agent tools/regargs.py): '
+                  '`%s`%s (AGENTS.md: "A custom calling convention ... is NOT link-time code generation" says what to do)'
                   % (rs, (', then %s bytes of stack (%s)' % (int(st.rstrip('c')), 'the callers pop it' if st.endswith('c') else 'it pops them'))
-                          if st else '', rs) if rs != 'ecx' else
+                          if st else '') if rs != 'ecx' else
                   '- `ecx` is its first argument (addr-lib-agent tools/regargs.py): a member function (`this`) or `__fastcall`%s'
                   % (', with %s bytes of stack' % int(st.rstrip('c')) if st else ''))
     callee_regs = []
@@ -312,8 +311,8 @@ def build(address):
         if cr and cr.partition('|')[0] != 'ecx':
             callee_regs.append('0x%08X %s takes `%s`' % (ca, names.get(ca, ''), cr))
     if callee_regs:
-        md.append('- NOTE: callees with an LTCG register convention: %s. If this function loads those registers for them '
-                  'before the call, it cannot match in one file either: give up with `LTCG: calls <callee> with <register>`.'
+        md.append('- NOTE: callees with a register convention: %s. If this function loads those registers for them '
+                  'before the call, AGENTS.md\'s rule on custom calling conventions applies.'
                   % '; '.join(callee_regs[:6]))
     md.extend(body_section(pe, address, spans, names))
     if f.get('decompile'):
@@ -355,8 +354,9 @@ def build(address):
     needs_vtable = (re.search(r'call dword ptr \[e[a-z]{2}( \+ 0x[0-9a-f]+)?\]', body) or 'vftable' in body
                     or cls.split('::')[-1] == short_name or short_name.startswith('~'))
     if cls and needs_vtable:
-        md.append('\n## Class skeleton (generated from RTTI vtables and structs.csv; fix what the code contradicts)\n')
-        md.append('The virtual functions must be declared in exactly this slot order, or the vftable check fails.\n')
+        md.append('\n## The class as the exe shows it (RTTI vftable and structs.csv)\n')
+        md.append('Reference for the class\'s header in include/, not for your file (AGENTS.md: "Headers, never '
+                  'stand-ins"); its virtual functions are in the exe\'s slot order.\n')
         md.append('```cpp\n' + '\n'.join(class_skeleton(cls)) + '```')
     elif cls:
         used = {int(x, 16) for x in re.findall(r'\+ (0x[0-9a-f]+)\]', body)}
@@ -365,10 +365,8 @@ def build(address):
             md.append('\n## Known fields of %s (data/structs.csv)\n' % cls)
             for r in sorted(rows, key=lambda r: int(r['offset'], 16)):
                 md.append('- +%s %s %s (%s bytes)' % (r['offset'], r['type'], r['field'], r['size']))
-        md.append(chr(10) + 'Never declare %s in your file. Include its header from include/ (its one declaration); if it '
-                  'has none yet, create include/<its path>.h with the class as the evidence shows it and include that. '
-                  'Never a stand-in: the whole program has to compile from the same headers. '
-                  'The virtual layout: `python tools/packet.py --class %s`.' % (cls, cls))
+        md.append(chr(10) + '%s comes from its header (AGENTS.md: "Headers, never stand-ins"). Its virtual layout: '
+                  '`python tools/packet.py --class %s`.' % (cls, cls))
     # the class as everything matched proves it, merged (tools/classview.py)
     try:
         import classview

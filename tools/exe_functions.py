@@ -21,6 +21,12 @@ def name_at(va):
     return row['name'] if row and row['kind'] == 'function' else None
 
 
+def is_function(va):
+    """is there a library function row at va (named or not)?"""
+    row = daodb.table().get(va)
+    return bool(row and row['kind'] == 'function')
+
+
 @functools.lru_cache(None)
 def _signatures():
     out = {}
@@ -55,16 +61,28 @@ def parse_signature(value):
     return Signature(m.group(1), m.group(2), m.group(3), params, has_this)
 
 
-def ret_n(va):
-    """the function's `ret N` (0 for a plain ret), from its first ret; None if not found"""
+def ret_n(va, _depth=0):
+    """the function's `ret N` (0 for a plain ret), from its first ret; None if not found. A function whose body ends in
+    an unconditional jump (no branch of its own reaches past it) is a tail call: its ret is the target's, never the
+    bytes of the next function in the image."""
     o = va - A.T0
     if not 0 <= o < A.TSZ:
         return None
+    furthest = va
     for ins in A.md.disasm(A.text[o:o + 0x4000], va):
         if ins.mnemonic == 'ret':
             return ins.operands[0].imm if ins.operands else 0
         if ins.mnemonic == 'int3':
             return None
+        imm = ins.operands[0].imm if (ins.mnemonic.startswith('j') and ins.operands and ins.operands[0].type == 2) else None
+        if ins.mnemonic == 'jmp' and ins.address >= furthest:
+            # no branch of the body reaches past this jump
+            if imm is not None and name_at(imm):
+                return ret_n(imm, _depth + 1) if _depth < 4 else None  # a tail call: the target's ret
+            if imm is None or imm <= ins.address:
+                return None  # a backward or indirect jump ends the body (a loop back-edge or a jump table)
+        if imm is not None and imm > furthest:
+            furthest = imm  # a forward jump within the body: the body continues at least to its target
     return None
 
 
@@ -77,8 +95,15 @@ def reads_ecx_first(va):
         ww = {ins.reg_name(r) for r in regs_w}
         if ins.mnemonic == 'push' and ins.op_str == 'ecx':
             continue
+        ops = ins.operands
+        if (ins.mnemonic in ('mov', 'movzx', 'movsx') and len(ops) == 2 and ops[0].type == x86.X86_OP_REG
+                and ins.reg_name(ops[0].reg) in ('cx', 'cl', 'ch')):
+            # a partial write overwrites part of ecx: what it reads is its source operand only
+            src = ops[1]
+            used = {ins.reg_name(src.reg)} if src.type == x86.X86_OP_REG else (
+                {ins.reg_name(r) for r in (src.mem.base, src.mem.index) if r} if src.type == x86.X86_OP_MEM else set())
+            return bool(used & {'ecx', 'cx', 'cl', 'ch'})
         if 'ecx' in rr or 'cx' in rr or 'cl' in rr:
-            ops = ins.operands
             zeroing = (ins.mnemonic in ('xor', 'sub') and len(ops) == 2 and ops[0].type == x86.X86_OP_REG
                        and ops[1].type == x86.X86_OP_REG and ops[0].reg == ops[1].reg)
             if not zeroing:

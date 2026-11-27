@@ -15,8 +15,13 @@ import exe_functions as F  # noqa: E402
 import header_spans  # noqa: E402
 
 DECL = re.compile(r'^\s*(?P<pre>(?:(?:virtual|static|inline|explicit|__forceinline)\s+)*)(?P<ret>[\w:<>,\s\*&]*?)\s*'
-                  r'(?P<conv>__thiscall|__cdecl|__stdcall|__fastcall)?\s*(?P<name>~?\w+|operator\s*[^\s(]+)\s*'
+                  r'(?P<conv>__thiscall|__cdecl|__stdcall|__fastcall)?\s*(?P<qual>(?:\w+(?:<[^()]*?>)?::)*)(?P<name>~?\w+|operator\s*[^\s(]+)\s*'
                   r'\((?P<params>[^;{]*)\)\s*(?:const)?\s*(?:=\s*0)?\s*[;{].*?//(?P<comment>.*)$')
+KEYWORDS = {'if', 'while', 'for', 'switch', 'return', 'sizeof', 'catch', 'throw', 'delete', 'new', '__declspec', 'defined',
+            'void', 'int', 'char', 'short', 'long', 'float', 'double', 'bool', 'unsigned'}  # (a function-pointer member parses as a method named `void`)
+# an address cited as evidence, not as the declaration's own: a caller, a neighbour, "as in the matched X", a subclass
+EVIDENCE = re.compile(r'(?:called by|callers?\b|\bcalls\b|\bas in\b|\bthe matched\b|\bmatched \w+::|subclass|\bused by\b|\btaken by\b|\bsee\b|\btail jump\b)'
+                      r'[^;]*$', re.I)
 ADDR = re.compile(r'\b0x([0-9A-Fa-f]{6,8})\b')
 BUILTIN = (r'(?:unsigned\s+|signed\s+)?(?:void|bool|char|short|int|long|float|double|__int64|wchar_t|unsigned|signed)'
            r'(?:\s+(?:int|long|char|short))?')
@@ -43,7 +48,13 @@ def expand_macros(line):
 
 def library_name(lib):
     """the function's own name in a library name (no class, template arguments, parameters or adjustor)"""
-    return re.sub(r'<.*', '', re.sub(r"`adjustor\{\d+\}'", '', re.sub(r'\(.*', '', lib)).split('::')[-1])
+    lib = re.sub(r'\(.*', '', lib)
+    while True:  # template arguments may hold `::` (EraseVectorRange<std::wstring>): drop the innermost <...> first
+        lib2 = re.sub(r'<[^<>]*>', '', lib)
+        if lib2 == lib:
+            break
+        lib = lib2
+    return re.sub(r'<.*', '', re.sub(r"`adjustor\{\d+\}'", '', lib).split('::')[-1])
 
 
 def param_type(p):
@@ -55,52 +66,68 @@ def param_type(p):
     return t
 
 
-def scope_kind_at(text, pos):
-    """Return (qualified_scope, is_class_scope) at pos using header_spans' opening pattern."""
-    code = header_spans.classdb.strip(text)
-    opens = {m.end() - 1: (m.group(1), m.group(2)) for m in header_spans.HEADER_OPEN.finditer(code)}
-    stack = []
-    for i, ch in enumerate(code):
-        if i >= pos:
-            break
-        if ch == '{':
-            info = opens.get(i)
-            stack.append(info if info and info[0] != 'union' else None)
-        elif ch == '}' and stack:
-            stack.pop()
-    named = [s for s in stack if s]
-    q = '::'.join(n for _, n in named)
-    is_cls = bool(named) and named[-1][0] in ('class', 'struct')
-    return q, is_cls
-
-
-def declared_bytes(header, cls, is_cls, ptypes):
+def declared_bytes(header, cls, ptypes):
     """the stack bytes of the declared parameters, measured by VC8 in the header's own context"""
     if not ptypes:
         return 0
     terms = ' + '.join('((sizeof(%s) + 3) & ~3)' % (('void*' if t.rstrip().endswith(('&', '*')) else t)) for t in ptypes)
     inc = header[len('include/'):] if header.startswith('include/') else header
     w = Path('build/method_check').resolve(); w.mkdir(parents=True, exist_ok=True)
-    if is_cls and cls:
-        # Derive from the class so nested typedefs (e.g. size_type, BaseString) resolve in scope
-        ns = cls.rsplit('::', 1)[0] if '::' in cls else ''
-        open_ns = ('namespace %s {\n' % ' { namespace '.join(ns.split('::'))) if ns else ''
-        close_ns = ('}' * len(ns.split('::')) + '\n') if ns else ''
-        body = '#include "%s"\n%sstruct _DaoProbe : public ::%s { static void _p() { char (*dao_probe)[%s] = 1; } };\n%s' % (
-            inc, open_ns, cls, terms, close_ns)
-    else:
-        ns = cls
-        open_ns = ('namespace %s {\n' % ' { namespace '.join(ns.split('::'))) if ns else ''
-        close_ns = ('}' * len(ns.split('::')) + '\n') if ns else ''
-        body = '#include "%s"\n%schar (*dao_probe)[%s] = 1;\n%s' % (inc, open_ns, terms, close_ns)
+    ns = cls.rsplit('::', 1)[0] if '::' in cls else ''
+    opened = ('namespace %s {\n' % ' { namespace '.join(ns.split('::'))) if ns else ''
+    closed = ('}' * len(ns.split('::')) + '\n') if ns else ''
+    bodies = []
+    if cls and '<' not in cls:  # inside the class's scope first: a derived class sees its typedefs
+        bodies.append('#include "%s"\n%sstruct dao_scope : %s { enum { n = %s }; };\nchar (*dao_probe)[dao_scope::n] = 1;\n%s'
+                      % (inc, opened, cls.split('::')[-1], terms, closed))
+    bodies.append('#include "%s"\n%schar (*dao_probe)[%s] = 1;\n%s' % (inc, opened, terms, closed))
     import os, threading
     probe = 'probe_%d_%d.cpp' % (os.getpid(), threading.get_ident())  # one per process/thread: no shared, locked file
-    (w / probe).write_text(body, encoding='utf-8')
     env = daocheck.compiler_environment(w, Path('.').resolve())
-    p = subprocess.run([str(daocheck.MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/Zs', '/EHsc', '/GR', '/W0', probe],
-                       cwd=w, env=env, capture_output=True, text=True, errors='replace')
-    m = re.search(r"to 'char \(\*\)\[(\d+)\]'", p.stdout)
-    return int(m.group(1)) if m else None
+    for body in bodies:
+        (w / probe).write_text(body, encoding='utf-8')
+        p = subprocess.run([str(daocheck.MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/Zs', '/EHsc', '/GR', '/W0', probe],
+                           cwd=w, env=env, capture_output=True, text=True, errors='replace')
+        m = re.search(r"to 'char \(\*\)\[(\d+)\]'", p.stdout)
+        if m and (body is bodies[-1] or p.stdout.count('error C') == 1):  # the scoped probe: no other error (else the bound is a recovery guess)
+            return int(m.group(1))
+    return None
+
+
+_RIM = {}
+
+
+def returns_in_memory(header, cls, rtype):
+    """VC8 returns a class through a hidden pointer unless it is a POD of 1, 2, 4 or 8 bytes; typedefs and enums of
+    scalars come back in registers. Measured by the compiler in the header's own context."""
+    key = (header, cls, rtype)
+    if key in _RIM:
+        return _RIM[key]
+    inc = header[len('include/'):] if header.startswith('include/') else header
+    w = Path('build/method_check').resolve(); w.mkdir(parents=True, exist_ok=True)
+    ns = cls.split('::')
+    scope_open = ''.join('namespace %s { ' % n for n in ns[:-1]) if len(ns) > 1 else ''
+    expr = ('(__is_class(%s) || __is_union(%s)) && !(__is_pod(%s) && (sizeof(%s) == 1 || sizeof(%s) == 2 || sizeof(%s) == 4 '
+            '|| sizeof(%s) == 8))') % ((rtype,) * 7)
+    closed = '}' * (len(ns) - 1) if len(ns) > 1 else ''
+    bodies = []
+    if cls and '<' not in cls:  # inside the class's scope first: a derived class sees its typedefs (`typedef void* Handle`)
+        bodies.append('#include "%s"\n%sstruct dao_scope : %s { enum { n = (%s) ? 2 : 1 }; };\nchar (*dao_probe)[dao_scope::n] = 1;\n%s'
+                      % (inc, scope_open, ns[-1], expr, closed))
+    bodies.append('#include "%s"\n%schar (*dao_probe)[(%s) ? 2 : 1] = 1;\n%s' % (inc, scope_open, expr, closed))
+    import os, threading
+    probe = 'rim_%d_%d.cpp' % (os.getpid(), threading.get_ident())
+    env = daocheck.compiler_environment(w, Path('.').resolve())
+    _RIM[key] = True  # unmeasurable: assume a class, as before
+    for body in bodies:
+        (w / probe).write_text(body, encoding='utf-8')
+        p = subprocess.run([str(daocheck.MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/Zs', '/EHsc', '/GR', '/W0', probe],
+                           cwd=w, env=env, capture_output=True, text=True, errors='replace')
+        mm = re.search(r"to 'char \(\*\)\[(\d+)\]'", p.stdout)
+        if mm and (body is bodies[-1] or p.stdout.count('error C') == 1):
+            _RIM[key] = (mm.group(1) == '2')
+            break
+    return _RIM[key]
 
 
 def check(header, lines):
@@ -111,20 +138,32 @@ def check(header, lines):
     fails = 0
     for ln in lines:
         line = text.split('\n')[ln - 1] if 0 < ln <= len(text.split('\n')) else ''
-        m = DECL.match(expand_macros(line))
-        if not m:
-            continue
+        code0 = re.sub(r'__declspec\s*\(\s*\w+(?:\([^()]*\))?\s*\)\s*', '', expand_macros(line))
+        code0 = re.sub(r'\)\s*throw\s*\([^()]*\)', ')', code0)  # an exception specification is not a parameter
+        m = DECL.match(code0)
+        if not m or m.group('name') in KEYWORDS:
+            continue  # not a declaration (`if (`, `return (`...)
         # the declaration's own address: the first one in its comment that is a function start (comments also cite
         # instruction addresses, vftables and callers)
-        cands = [int(a, 16) for a in ADDR.findall(m.group('comment'))]
-        starts = [a for a in cands if F.name_at(a)]
+        comment = m.group('comment')
+        cited = [(int(am.group(1), 16), bool(EVIDENCE.search(comment[:am.start()]))) for am in ADDR.finditer(comment)]
+        starts = [(a, ev) for a, ev in cited if F.is_function(a)]  # an unnamed row (empty name) is still a function start
         if not starts:
             continue
         name = re.sub(r'\s+', '', m.group('name'))
         # a comment can cite several functions (the non-virtual wrapper beside a virtual slot): the one the declaration's
-        # own name agrees with, else the first
-        va = next((a for a in starts if library_name(F.name_at(a)) == re.sub(r'<.*', '', name)), starts[0])
-        cls, is_cls = scope_kind_at(text, offsets[ln - 1])
+        # own name agrees with; with none agreeing, the first not cited as evidence (a caller or neighbour)
+        va = next((a for a, ev in starts if F.name_at(a) and library_name(F.name_at(a)) == re.sub(r'<.*', '', name)), None)
+        if va is None:
+            va = next((a for a, ev in starts if not ev), None)
+            if va is None:
+                continue
+        cls = '::'.join(header_spans.scope_at(text, offsets[ln - 1]))
+        in_class = header_spans.in_class_at(text, offsets[ln - 1])
+        qual = re.sub(r'<.*?>', '', m.group('qual') or '').rstrip(':')
+        if qual:
+            cls = (cls + '::' if cls else '') + qual
+            in_class = True
         is_static = 'static' in m.group('pre')
         conv = m.group('conv') or ''
         params = header_spans.split_params(m.group('params'))
@@ -152,26 +191,36 @@ def check(header, lines):
             problems.append('no library function at %#x' % va)
         else:
             libname = library_name(lib)
-            if libname != re.sub(r'<.*', '', name) and not lib.startswith(('Stub::', 'FUN_')):
+            placeholder = re.fullmatch(r'(?:slot|vf|vfunc|vfunction|Slot|VFunc)_?\d+', name)  # unnamed virtual slot: name only
+            folded = re.search(r'\bfold(?:ed|s)?\b|\bCOMDAT\b|identical body', m.group('comment'), re.I)
+            ctor_overload = name == cls.split('::')[-1] and libname.startswith(name + '_')  # X::X_Suffix: an X::X overload
+            if lib and libname != re.sub(r'<.*', '', name) and not lib.startswith(('Stub::', 'FUN_')) and not placeholder and not folded                     and not ctor_overload:
                 problems.append('library name %s' % lib)
         rb = F.ret_n(va)
-        member = is_cls and not is_static and conv not in ('__cdecl', '__stdcall', '__fastcall')
+        member = in_class and not is_static and conv not in ('__cdecl', '__stdcall', '__fastcall')
+        stdcall_member = in_class and not is_static and conv == '__stdcall'  # 4: `this` passed on the stack
         callee_pops = (member or conv == '__stdcall') and not variadic
+        ctor = name == cls.split('::')[-1]
         rtype = re.sub(r'\b(virtual|static|inline|explicit|__forceinline|const)\b', '', m.group('ret') or '').strip()
         builtin = re.fullmatch(r'(?:unsigned\s+|signed\s+)?(?:void|bool|char|short|int|long|float|double|__int64|wchar_t'
-                               r'|unsigned|signed|size_t|size_type|ptrdiff_t|difference_type|DWORD|UINT|ULONG|BOOL|HRESULT)'
-                               r'(?:\s+(?:int|long|char|short))?', rtype or 'void')
-        # a class returned by value (including value-returning operators like operator+): VC8 passes a hidden result pointer
+                               r'|unsigned|signed)(?:\s+(?:int|long|char|short))?', rtype or 'void')
+        # a class returned by value: the caller passes a hidden pointer to the result
         hidden = bool(rtype and not builtin and not rtype.endswith(('*', '&')) and not name.startswith('~')
-                      and (not is_cls or name != cls.split('::')[-1]))
+                      and not re.match(r'operator\s*\w', name) and not ctor)
+        if hidden:
+            hidden = returns_in_memory(header, cls, rtype)
         declared_stack = None
         if rb is not None and params is not None and not variadic:
-            want = declared_bytes(header, cls, is_cls, [param_type(p) for p in params if p.strip() != '...'])
+            want = declared_bytes(header, cls, [param_type(p) for p in params if p.strip() != '...'])
             declared_stack = want
             if want is not None and hidden:
                 want += 4
             if want is not None:
-                expect = want if callee_pops else 0
+                expect = (want + (4 if stdcall_member else 0)) if callee_pops else 0
+                if ctor and member and rb == expect + 4:
+                    expect = rb  # a class with a virtual base: the compiler's most-derived flag is a hidden argument
+                if name.startswith('~') and rb == 4 and expect == 0:
+                    expect = rb  # a deleting destructor body (its flags argument) at the destructor's address
                 if rb != expect:
                     problems.append('ret %d, declaration pops %d (%s%s)' % (rb, expect, 'thiscall' if member else conv or 'cdecl', '' if callee_pops else ', caller pops'))
         if is_static and F.reads_ecx_first(va):
@@ -179,26 +228,34 @@ def check(header, lines):
         sig = F.signature(va)
         if sig:
             try:
-                parsed = F.parse_signature(sig)
-                sig_params = [p for p in parsed.params if p.strip() != '...']
-                # Raw __thiscall signature rows always pass `this` as param 0 even when named `lhs` or `self`
-                if member and parsed.conv == '__thiscall' and not parsed.has_this and sig_params:
-                    sig_params = sig_params[1:]
-                n = len(sig_params)
+                ps = F.parse_signature(sig)
+                rparams = list(ps.params)
+                if member and ps.conv == '__thiscall' and not ps.has_this and rparams and len(rparams) == len(
+                        [p for p in params if p.strip() != '...']) + 1:
+                    rparams = rparams[1:]  # the row's first parameter is `this` under another name (stats, builder...)
+                elif (member and hidden and ps.conv == '__thiscall' and not ps.has_this and rparams
+                      and len(rparams) == len([p for p in params if p.strip() != '...']) + 2):
+                    rparams = rparams[1:]  # raw ABI: `this` first, then the hidden result pointer (stripped below)
+                n = len(rparams)
+                row_bytes = sum(8 if re.search(r'\b(double|__int64|longlong|ulonglong|SInt64|UInt64)\b', q) else 4 for q in rparams)
             except ValueError:
                 n = None  # a row not of the `ret conv f(params)` shape has no countable parameters
             if n is not None:
-                declared = len([p for p in params if p.strip() != '...'])
-                if hidden and n == declared + 1:
+                if hidden and n == len([p for p in params if p.strip() != '...']) + 1:
                     n -= 1  # the row is in raw ABI form: its first parameter is the hidden result pointer
+                declared = len([p for p in params if p.strip() != '...'])
                 byvalue = any(not t.rstrip().endswith(('*', '&')) and not re.fullmatch(BUILTIN, t.replace('const', '').strip())
                               for t in (param_type(p) for p in params if p.strip() != '...'))
-                if byvalue and declared_stack is not None:
-                    # a class by value is several raw dwords in the row: compare stack bytes, not counts
-                    if n * 4 != declared_stack:
-                        problems.append('row passes %d bytes, declaration %d: %s' % (n * 4, declared_stack, sig[:80]))
-                elif n != declared:
-                    problems.append('%d parameters, signature row has %d: %s' % (declared, n, sig[:80]))
+                if hidden and row_bytes == (declared_stack or 0) + 4:
+                    row_bytes -= 4  # the row in raw ABI form: the hidden result pointer
+                if ctor and row_bytes == (declared_stack or 0) + 4:
+                    row_bytes -= 4  # the most-derived flag of a class with a virtual base
+                if declared_stack is not None and (byvalue or n != declared):
+                    # by-value classes and 64-bit values are several raw dwords in the row: compare stack bytes, not counts
+                    if row_bytes != declared_stack:
+                        problems.append('row passes %d bytes, declaration %d: %s' % (row_bytes, declared_stack, sig[:80]))
+                elif declared_stack is not None and n != declared:
+                    problems.append('%d parameters, signature row has %d: %s' % (len(params), n, sig[:80]))
         tag = 'FAIL' if problems else 'PASS'
         fails += bool(problems)
         print('%s %s:%d %s::%s %#x %s' % (tag, header, ln, cls, name, va, '; '.join(problems)))

@@ -111,8 +111,17 @@ def longer_now(r):
     return bool(errs) and all(m) and all(int(x.group(2)) > int(x.group(1)) for x in m)
 
 
+KEEP_MATCHED = True  # the user, 2026-11-25: a matched file stays in src/; only renames rename.py can do are applied
+
+
 def send_back(path, results, why='names'):
-    """A matched file whose names went stale: back to the queue with its code and the names now wanted."""
+    """A matched file whose names went stale: back to the queue with its code and the names now wanted. While
+    KEEP_MATCHED is set it stays in src/ instead (listed in build/out/stale-names.tsv for a later rename)."""
+    if KEEP_MATCHED:
+        first = next((e for r in results for e in (r.get('errors') or [])), '')
+        with open(REPO / 'build' / 'out' / 'stale-names.tsv', 'a', encoding='utf-8') as f:
+            f.write('%s\t%s\t%s\n' % (path.relative_to(REPO).as_posix(), why, first[:300].replace('\t', ' ')))
+        return path.name
     wanted = []
     for r in results:
         for e in r.get('errors') or []:

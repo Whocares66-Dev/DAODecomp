@@ -66,6 +66,36 @@ def scope_at(text, pos):
     return [n for n in stack if n]
 
 
+@functools.lru_cache(8)
+def _brace_kinds(text):
+    """[(index, kind or None)] for each `{` (namespace/class/struct/union or None for a plain block), (index, False) for `}`."""
+    code = classdb.strip(text)
+    opens = {m.end() - 1: m for m in HEADER_OPEN.finditer(code)}
+    out = []
+    for i, ch in enumerate(code):
+        if ch == '{':
+            m = opens.get(i)
+            out.append((i, m.group(1) if m else None))
+        elif ch == '}':
+            out.append((i, False))
+    return out
+
+
+def in_class_at(text, pos):
+    """True when the innermost named scope at a position is a class/struct (a member), False for a namespace or file scope."""
+    stack = []
+    for i, kind in _brace_kinds(text):
+        if i >= pos:
+            break
+        if kind is False:
+            if stack:
+                stack.pop()
+        else:
+            stack.append(kind)
+    named = [k for k in stack if k]
+    return bool(named) and named[-1] in ('class', 'struct', 'union')
+
+
 def qualified_name(text, short):
     """The qualified name of the first `class|struct <short>` in the text (nested types are Outer::Inner)."""
     m = re.search(r'^\s*(?:class|struct)\s+(?:__declspec\([^)]*\)\s*)?%s\b' % re.escape(short), text, re.M)

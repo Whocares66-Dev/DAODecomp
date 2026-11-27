@@ -112,8 +112,7 @@ CLI_PROMPT = (
     'repository {repo}. Read AGENTS.md (the loop and rules) and docs/compiler_tips.md there first.\n\n'
     'Your function is {addr} ({name}, {size} bytes). It is already claimed for you: skip step 1 and start with '
     '`python tools/packet.py {addr}`. Work only in scratch/{addr}/. Budget: about {budget} daocheck runs; use them: '
-    'give up only when they are spent or AGENTS.md says the function cannot be matched in one file (LTCG:, '
-    'COMPILER:). '
+    'give up only when they are spent or as AGENTS.md says. '
     'Finish with tools/accept.py as AGENTS.md says, with --model "{model_label}": on MATCH, or --giveup with notes. '
     'Your run ends the moment you reply without a command: never stop to report progress or a plan; keep running '
     'commands until accept.py has run, and only then write your final message.\n\n'
@@ -841,7 +840,11 @@ class Pipeline:
             a = subprocess.run([sys.executable, str(REPO / 'tools' / 'accept.py'), str(f), '--model', 'recheck',
                                 '--checks', '0', '--notes', 'matched when re-checked at give-up'], cwd=REPO,
                                capture_output=True, text=True)
-            return ('match', '') if a.returncode == 0 else ('tool', 'matches but accept.py refused it')
+            if a.returncode == 0:
+                return 'match', ''
+            if 'defines its own' in a.stdout:
+                return 'standin', a.stdout.strip().splitlines()[-1][:300]
+            return 'tool', 'matches but accept.py refused it'
         errs = res.get('errors') or []
         if res.get('byte_diffs') == 0 and errs and all('names differ' in e or 'is at the address of' in e for e in errs):
             pairs = []
@@ -1354,12 +1357,31 @@ class Pipeline:
                 triage = self.top_reason(tier)
         elif result == 'giveup' and self.marked(addr, 'COMPILER:'):
             triage = 'compiler-generated (no source of its own; check its name upstream)'
-        elif result == 'giveup' and self.marked(addr, 'LTCG:'):
-            triage = 'LTCG convention (set aside for a whole-program build)'
+        elif result == 'giveup' and (self.marked(addr, 'LTCG:') or self.marked(addr, 'SAMEUNIT:')):
+            # no unit was compiled /GL (dev/2026-11-24-gl-subset.md): a register convention is local to one object file,
+            # so the function needs its partner's body in its own file. Escalate with that, never set it aside.
+            if tier + 1 < len(self.tiers):
+                self.note(addr, 'SAME FILE (coordinator): not LTCG, nothing in the exe was built /GL. VC8 gives a call a '
+                          'custom register convention when the callee is defined earlier in the same file. Put the '
+                          'partner function\'s body in your candidate, before its caller (neighbouring addresses show '
+                          'which functions shared the original file). Only your function carries a // FUNCTION: line '
+                          '(accept.py files one function a file); see AGENTS.md.')
+                self.meta[work_id.key(addr)] = dict(kind='retry', layer=tier + 1, effort='high', budget=25,
+                                                    why='custom register convention: partner body in the same file')
+                requeue = (addr, name, size, tier + 1)
+            else:
+                triage = 'same file: needs its partner function in one source file (SAMEUNIT)'
         elif result == 'giveup':
             verdict, sig = row.get('inspection') or self.examine(addr)
             if verdict == 'match':
                 pass  # the closest code matches now (a fix landed meanwhile): examine() filed it
+            elif verdict == 'standin' and tier + 1 < len(self.tiers):
+                self.note(addr, 'HEADERS (coordinator): your code matches but defines its own classes, which AGENTS.md '
+                          'forbids: ' + sig + '. Take each class from its header in include/; a class with no header gets '
+                          'a new include/<Namespace>/<Class>.h built from the exe. Keep the function as it is.')
+                self.meta[work_id.key(addr)] = dict(kind='continue', layer=tier + 1, effort='high', budget=15,
+                                                    why='matches on its own classes: move them into headers')
+                requeue = (addr, name, size, tier + 1)
             elif verdict == 'name' and 'inspection' not in row and self.rename_in_place(addr):
                 pass  # a pure rename: tools/rename.py fixed the closest code and it is filed
             elif verdict == 'name' and not self.name_retried(addr):
