@@ -1,6 +1,18 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxCharacter.h"
 
+// FUNCTION: 0x0091FBA0 GFxCharacter::GetMovieRoot
+
+// FUNCTION: 0x0091FBC0 GFxCharacter::GetResourceMovieDef
+
+// FUNCTION: 0x0091FBD0 GFxCharacter::GetFontManager
+
+// FUNCTION: 0x0091FBE0 GFxCharacter::GetLevelMovie
+
+// FUNCTION: 0x0091FBF0 GFxCharacter::GetASRootMovie
+
+// FUNCTION: 0x00922F80 GFxCharacter::GetRectBounds
+
 // FUNCTION: 0x0097B1D0
 const GASEnvironment* GFxCharacter::GetASEnvironment() const
 {

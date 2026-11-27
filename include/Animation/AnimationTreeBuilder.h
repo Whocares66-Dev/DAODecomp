@@ -44,6 +44,10 @@ public:
     virtual void StartElement(unsigned short* name, unsigned short** attrs);  // override slot 1, 0x00817B40
     virtual void EndElement(unsigned short* name);  // override slot 2, 0x00817CA0
     virtual void CharacterData(const wchar_t* text, int count) {}  // override slot 3, 0x00738C90
+    // Slots 4 through 6 fold to no-ops in the builder's executable vftable.
+    virtual void StartElement(const ECBase::ECString&, XMLParser2::XMLAttributes&) {}
+    virtual void EndElement(const ECBase::ECString&) {}
+    virtual void CharacterData(WideStringStream&) {}
     AnimationTreeBuilder(XMLParser2::IXMLParser* parser);  // 0x00817AA0
     bool FillGff(Gff4::FlatFile* flatFile);  // 0x00817EB0
     void ParseAttributes(unsigned short** attrs);  // 0x00817120

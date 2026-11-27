@@ -615,6 +615,27 @@ bool CCObject::CanGlow()
     return false;
 }
 
+// From src/Game/0x00695670_CCObject_IsRootMotionClipHeld.cpp
+// FUNCTION: 0x00695670
+unsigned char CCObject::IsRootMotionClipHeld()
+{
+    AnimBase* anim = GetAnimation();
+    if (anim != 0) {
+        return anim->rootMotion.clip != 0 ? 1 : 0;
+    }
+    return 0;
+}
+
+// From src/Game/0x00695690_CCObject_GetAnimBaseField_0xBC.cpp
+// FUNCTION: 0x00695690
+int CCObject::GetAnimBaseField_0xBC()
+{
+    if (animBase != 0) {
+        return animBase->rootMotion.clipTimeMs;
+    }
+    return 0;
+}
+
 // From src/Game/0x006956B0_CCObject_GetPlayingAnimation.cpp
 // FUNCTION: 0x006956B0
 int CCObject::GetPlayingAnimation()
@@ -1177,6 +1198,31 @@ void CCObject::QueueEffectAnimation(CGameEffect* effect)
             QueueExecuteEffect(effect);
         }
     }
+}
+
+// From src/Game/0x00697830_CCObject_CreateVisual.cpp
+// FUNCTION: 0x00697830
+int CCObject::CreateVisual(int a0, int a1, int a2, int a3, int a4)
+{
+    int result = a1;
+    CCArea* area = GetArea();
+    bool ok = HasAnimationModel() || vf14() != 0;
+    if (area != 0 && area->loadedFromSave == 0 && ok) {
+        VisualEffectParams* params = (VisualEffectParams*)a0;
+        params->owner = CGameObject_data.Get();
+        result = VfxManager::Get()->Place(params, a1, a2, 0, 0, 0);
+    }
+    return result;
+}
+
+// From src/Game/0x006978C0_CCObject_RemoveVisualEffects.cpp
+// FUNCTION: 0x006978C0
+void CCObject::RemoveVisualEffects()
+{
+    StopAllEffectVisuals();
+    unsigned int objectId = CGameObject_data.Get();
+    bool stop = false;
+    VfxManager::Get()->RemoveEffectsOfObject(objectId, stop);
 }
 
 // From src/Game/0x006978F0_CCObject_ResumeEffects.cpp
@@ -2079,6 +2125,50 @@ void CCObject::RemoveInteractiveEffect()
     m.flag = 0;
     v.PushBack(&m);
     RemoveMatchingEffects(&v, true);
+}
+
+template<> bool std::vector<void*>::empty() const;
+
+class MatcherPattern : public EffectMatcherVector {
+public:
+    __forceinline MatcherPattern(EffectMatcher& matcher, void* predicate, int argument, bool flag)
+        : EffectMatcherVector(0)
+    {
+        matcher.fn = predicate;
+        matcher.arg = argument;
+        matcher.flag = flag;
+        PushBack(&matcher);
+    }
+};
+
+// From src/Game/0x0069B900_CCObject_AddInteractiveEffect.cpp
+// FUNCTION: 0x0069B900
+void CCObject::AddInteractiveEffect()
+{
+    if (ShouldShowInteractiveEffect()) {
+        EffectMatcher m;
+        MatcherPattern matchers(m, (void*)&EffectMatcher::TypeIs, 2, false);
+        m.fn = (void*)&EffectMatcher::DurationTypeIs;
+        m.arg = 5;
+        m.flag = false;
+        matchers.PushBack(&m);
+        m.fn = (void*)&EffectMatcher::InvalidWordIs;
+        m.arg = 0;
+        m.flag = false;
+        matchers.PushBack(&m);
+        EffectList* list = static_cast<SEffectsHolder*>(this)->GetEffectList();
+        ECBase::ECDynArray<void*> found(0);
+        list->CollectEffectsMatchingPattern(&found, &matchers);
+        if (found.empty()) {
+            CGameEffect* effect = new CGameEffect(2);
+            if (effect != 0) {
+                effect->durationType = 5;
+                int creatorId = CGameObject_data.Get();
+                CGameEffect::SetCreatorFromObjectId(effect, creatorId);
+                AddEffect(effect);
+            }
+        }
+    }
 }
 
 // From src/Game/0x0069BA70_CCObject_SetObjectInteractive.cpp

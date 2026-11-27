@@ -58,9 +58,7 @@ __forceinline void CopyVector(Math::VectorUA4f* dst, const Math::VectorUA4f& src
     dst->Math::VectorUA4f::VectorUA4f(&src);
 }
 
-namespace std {
-template<> void vector<Math::Float4>::resize(size_type);
-}
+template<> void std::vector<Math::Float4>::resize(size_type);
 
 namespace GraphicsStructures {
 

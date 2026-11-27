@@ -157,6 +157,103 @@ UInt32 GFxEditTextCharacter::GetSelectedBackgroundColor() const
     return 0xFF000000u;
 }
 
+static __forceinline void ScaleImageRow(Float (&row)[3], Float factor)
+{
+    for (unsigned i = 0; i < 3; ++i)
+        row[i] *= factor;
+}
+
+// FUNCTION: 0x00923710
+void GFxEditTextCharacter::ProcessImageTags(GFxStyledText::HTMLImageTagInfoArray& imageInfoArray)
+{
+    GASEnvironment* env = GetASEnvironment();
+
+    UPInt n = imageInfoArray.size();
+
+    if (n > 0)
+    {
+        GFxMovieRoot* root = GetMovieRoot();
+        if (root)
+            root->SetDirtyFlag();
+    }
+
+    for (UPInt i = 0; i < n; ++i)
+    {
+        GFxStyledText::HTMLImageTagInfo& imgTagInfo = imageInfoArray[i];
+        GASSERT(imgTagInfo.pTextImageDesc);
+
+        GFxResourceBindData resBindData;
+        GPtr<GFxMovieDefImpl> md = env->GetTarget()->GetResourceMovieDef();
+        if (md)
+        {
+            bool loadImg = false;
+            if (imgTagInfo.Url.GetLength() > 0 && (imgTagInfo.Url[0] == 'i' || imgTagInfo.Url[0] == 'I'))
+            {
+                GFxString lowerUrl = imgTagInfo.Url.ToLower();
+                if (lowerUrl.Substring(0, 6) == "img://")
+                    loadImg = true;
+                else if (lowerUrl.Substring(0, 8) == "imgps://")
+                    loadImg = true;
+            }
+            if (!loadImg)
+            {
+                if (!md->GetExportedResource(&resBindData, imgTagInfo.Url))
+                {
+                    env->LogScriptWarning("ProcessImageTags: can't find a resource for export name '%s'\n", imgTagInfo.Url.ToCStr());
+                    continue;
+                }
+                GASSERT(resBindData.pResource.GetPtr() != 0);
+
+                if (resBindData.pResource->GetResourceType() == GFxResource::RT_Image)
+                {
+                    loadImg = true;
+                }
+                else if (resBindData.pResource->GetResourceType() == GFxResource::RT_SpriteDef)
+                {
+                    // Sprite exports do not supply a bitmap for this tag.
+                }
+            }
+            if (loadImg)
+            {
+                GPtr<GASBitmapData> bmpData = *GASBitmapData::LoadBitmap(env, imgTagInfo.Url);
+                if (!bmpData)
+                {
+                    env->LogScriptWarning("ProcessImageTags: can't load the image '%s'\n", imgTagInfo.Url.ToCStr());
+                    continue;
+                }
+                GFxImageResource* imgRes = bmpData->GetImage();
+                GASSERT(imgRes);
+                GPtr<GFxShapeWithStyles> imgShape = *new GFxShapeWithStyles(0x1FE2);
+                GASSERT(imgShape);
+                imgShape->SetToImage(imgRes, true);
+                imgTagInfo.pTextImageDesc->pImageShape = imgShape;
+
+                Float origWidth = 0, origHeight = 0;
+                Float screenWidth = 0, screenHeight = 0;
+                screenWidth = origWidth = (Float)PixelsToTwips(imgRes->GetWidth());
+                screenHeight = origHeight = (Float)PixelsToTwips(imgRes->GetHeight());
+                if (imgTagInfo.Width)
+                    screenWidth = Float(imgTagInfo.Width);
+                if (imgTagInfo.Height)
+                    screenHeight = Float(imgTagInfo.Height);
+
+                Float baseLineY = origHeight - PixelsToTwips(1.0f);
+                baseLineY += imgTagInfo.VSpace;
+                imgTagInfo.pTextImageDesc->ScreenWidth = (UInt)screenWidth;
+                imgTagInfo.pTextImageDesc->ScreenHeight = (UInt)screenHeight;
+                imgTagInfo.pTextImageDesc->Matrix.AppendTranslation(0, -baseLineY);
+                GMatrix2D& matrix = imgTagInfo.pTextImageDesc->Matrix;
+                const Float scaleX = screenWidth / origWidth;
+                const Float scaleY = screenHeight / origHeight;
+                ScaleImageRow(matrix.M_[0], scaleX);
+                ScaleImageRow(matrix.M_[1], scaleY);
+
+                pDocument->SetCompleteReformatReq();
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x00923B60
 GRectF GFxEditTextCharacter::GetCursorBounds(UPInt cursorPos, Float* phscroll, Float* pvscroll)
 {

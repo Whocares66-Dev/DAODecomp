@@ -539,9 +539,9 @@ bool CameraRig::IsPositionBlending()
 
 // From src/Camera/0x006C3250_CameraRig_HasLookAt.cpp
 // FUNCTION: 0x006C3250
-void CameraRig::HasLookAt()
+bool CameraRig::HasLookAt()
 {
-    HasBehaviour(3, 1);
+    return HasBehaviour(3, 1);
 }
 
 // From src/Camera/0x006C3260_CameraRig_HasOrbit.cpp
@@ -835,6 +835,91 @@ void CameraRig::SetFOV(float fov, float seconds, int easeKind)
     behaviours[i]->duration = seconds;
     behaviours[i]->fromValue = fieldOfViewDegrees;
     behaviours[i]->toValue = fov;
+}
+
+static __forceinline void UpdateBehaviour(CameraRig* rig, float stepSeconds, unsigned& index, volatile bool& completed)
+{
+    CameraRigBehaviour* record = rig->behaviours[index];
+    unsigned kind = record->kind;
+    CameraRigBehaviour* behaviour = record;
+    switch (kind) {
+    case 0:
+        completed = rig->UpdatePositionBlend(stepSeconds, behaviour);
+        break;
+    case 1:
+        completed = rig->UpdateRotationBlend(stepSeconds, behaviour);
+        break;
+    case 2:
+        completed = rig->UpdateOrbit(stepSeconds, behaviour);
+        break;
+    case 3:
+        completed = rig->UpdateLookAt(stepSeconds, behaviour);
+        break;
+    case 4:
+        completed = rig->UpdateCutsceneCamera(stepSeconds, behaviour);
+        break;
+    case 5:
+        completed = rig->UpdateScalarBlend(stepSeconds, behaviour);
+    }
+    if (const_cast<const bool&>(completed)) {
+        rig->behaviourPool.Release(reinterpret_cast<unsigned int*>(&behaviour));
+        rig->behaviours.RemoveAt(index);
+        --index;
+    }
+}
+
+// FUNCTION: 0x006C4C60
+void CameraRig::Update(float dtSeconds)
+{
+    static float s_maxStep = 0.15f;
+    if (!(dtSeconds < s_maxStep)) {
+        dtSeconds = s_maxStep;
+    }
+    float dt = dtSeconds;
+    double negatedStepCount = -0.014999999664723873;
+    negatedStepCount = dt / negatedStepCount;
+    rawPosition.v = finalPosition.v;
+    volatile bool completed = false;
+    int stepQuotient = static_cast<int>(negatedStepCount);
+    float remainingSeconds = dtSeconds;
+    if (0 < 1 - stepQuotient) {
+        ECBase::ECDynArray<CameraRigBehaviour*>* list = &behaviours;
+        int stepsLeft = 1 - stepQuotient;
+        do {
+            float stepSeconds;
+            if (remainingSeconds < 0.014999999664723873) stepSeconds = remainingSeconds;
+            else stepSeconds = 0.014999999664723873f;
+            for (unsigned index = 0;
+                 index < list->InlineSize();
+                 ++index) {
+                UpdateBehaviour(this, stepSeconds, index, completed);
+            }
+            --stepsLeft;
+            remainingSeconds = remainingSeconds - 0.014999999664723873;
+        } while (stepsLeft != 0);
+    }
+    switch (collisionMode) {
+    case 1:
+        UpdatePullIn(dtSeconds);
+        break;
+    case 3:
+        UpdateTacticalCollision();
+        break;
+    }
+    float pull = pullIn;
+    Math::Vector4f orbitDirection;
+    const Math::Vector4f* direction = static_cast<const Math::Vector4f*>(GetOrbitDirection(&orbitDirection));
+    Math::Vector4f off;
+    off.x = direction->x * pull;
+    off.y = direction->y * pull;
+    off.z = direction->z * pull;
+    finalPosition.v = _mm_add_ps(_mm_load_ps(reinterpret_cast<const float*>(&rawPosition)),
+                                 *reinterpret_cast<const __m128*>(&off));
+    FadeNearbyObjects(dtSeconds);
+    ReleasePullIn(dtSeconds);
+    yawRate = 0.0f;
+    pitchRate = 0.0f;
+    shake->Update(dtSeconds);
 }
 
 // FUNCTION: 0x006C4EC0

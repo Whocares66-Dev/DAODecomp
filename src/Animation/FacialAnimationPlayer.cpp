@@ -1,37 +1,23 @@
 #include "FacialAnimation/IFaceAnimatable.h" // verified class header (tools/adopt.py)
 #include "FacialAnimation/FacialAnimationPlayer.h"
-#include "Clip.h"
+#include "FacialAnimation/FacialAnimationBlueprint.h"
+#include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxActorInstance.h"
 #include "SoundEventInstance.h"
+
+extern float DAT_00B2B56C;
 
 // The destructor calls the folded vector _Tidy 0x0046C760 out of line (docs/compiler_tips.md).
 template<> __declspec(noinline) void std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::_Tidy() throw();
 
-namespace FacialAnimation
-{
-class PlayerState
-{
-public:
-    char pad0[0x34];
-    int state;
-};
-
-}
-
-namespace FacialAnimation
-{
-
-class Holder
-{
-public:
-    char pad0[0x18];
-    Clip* clip;
-};
-
-}
-
 namespace
 {
+template<class T>
+__forceinline T ReadInput(const volatile T& input)
+{
+    return input;
+}
+
 // BoneArray::At 0x0084E960, inlined at these call sites: out of range returns the zeroed s_default.
 __forceinline FacialAnimation::FacialAnimationPlayer::PoseEntry* PoseAt(
     FacialAnimation::FacialAnimationPlayer::BoneArray& a, unsigned int i)
@@ -56,8 +42,6 @@ __forceinline void Copy4(float* d, const float* s)
 }
 }
 
-#define startOf(c) (*(float*)((char*)(c) + 0x18))
-#define endOf(c) (*(float*)((char*)(c) + 0x1c))
 
 // From src/Animation/0x0084E750_FacialAnimation_FacialAnimationPlayer_SetAnimatable.cpp
 // FUNCTION: 0x0084E750
@@ -68,10 +52,7 @@ bool FacialAnimation::FacialAnimationPlayer::SetAnimatable(void* animatable, boo
     }
     this->animatable = (IFaceAnimatable*)animatable;
     if (bind) {
-        // vfunction3's binding call takes the player and returns a bool here.
-        typedef bool(__thiscall * BindPlayerFunction)(IFaceAnimatable*, FacialAnimationPlayer*);
-        return reinterpret_cast<BindPlayerFunction>((*reinterpret_cast<void***>(this->animatable))[3])(
-            this->animatable, this);
+        return this->animatable->SetFacialAnimationPlayer(this);
     }
     return true;
 }
@@ -96,7 +77,7 @@ bool FacialAnimation::FacialAnimationPlayer::CancelFadeOut()
 // FUNCTION: 0x0084E890
 bool FacialAnimation::FacialAnimationPlayer::IsPlaying()
 {
-    PlayerState* s = (FacialAnimation::PlayerState*)(actorInstance);
+    OC3Ent::Face::FxActorInstance* s = actorInstance;
     if (s == 0) {
         return false;
     }
@@ -107,22 +88,40 @@ bool FacialAnimation::FacialAnimationPlayer::IsPlaying()
 // FUNCTION: 0x0084E8B0
 float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
 {
-    Holder* h = (FacialAnimation::Holder*)(this->actorInstance);
+    OC3Ent::Face::FxActorInstance* h = actorInstance;
     if (h == 0) {
         return 0.0f;
     }
-    Clip* c = h->clip;
+    OC3Ent::Face::FxAnim* c = h->anim;
     if (c == 0) {
         return 0.0f;
     }
     float r;
-    if (*(volatile float*)&endOf(c) > (float)(endOf(c) - startOf(c))) {
-        r = endOf(c);
+    if (*(volatile float*)&c->unk1C > (float)(c->unk1C - c->unk18)) {
+        r = c->unk1C;
     } else {
-        volatile float d = endOf(c) - startOf(c);
+        volatile float d = c->unk1C - c->unk18;
         r = d;
     }
     return r;
+}
+
+// FUNCTION: 0x0084E960
+FacialAnimation::FacialAnimationPlayer::PoseEntry* FacialAnimation::FacialAnimationPlayer::BoneArray::At(unsigned int i)
+{
+    if (i < size())
+        return &(*this)[i];
+    return &s_default;
+}
+
+// FUNCTION: 0x0084EA30
+bool FacialAnimation::FacialAnimationPlayer::BindBone(void* name, void* node, int level)
+{
+    unsigned int index = blueprint->GetBoneIndex(name);
+    if (index == -1) return false;
+    PoseAt(poses, index)->unk00 = reinterpret_cast<int>(node);
+    PoseAt(poses, index)->unk54 = level;
+    return true;
 }
 
 // FUNCTION: 0x0084EB70
@@ -144,8 +143,8 @@ bool FacialAnimation::FacialAnimationPlayer::StopAnimation(bool fade, bool stopS
         return false;
     actorInstance->StopAnim();
     fadeOutStartTime = currentTime;
-    v28.Math::VectorUA4f::VectorUA4f((const void*)&v48);
-    v38.Math::VectorUA4f::VectorUA4f((const void*)&v58);
+    reinterpret_cast<Math::VectorUA4f*>(&v28)->Math::VectorUA4f::VectorUA4f(&v48);
+    reinterpret_cast<Math::VectorUA4f*>(&v38)->Math::VectorUA4f::VectorUA4f(&v58);
     for (unsigned int i = 0; i < poses.size(); ++i) {
         Copy3(&PoseAt(poses, i)->unk14, &PoseAt(poses, i)->unk3C);
         Copy4(&PoseAt(poses, i)->unk04, &PoseAt(poses, i)->unk2C);
@@ -155,6 +154,53 @@ bool FacialAnimation::FacialAnimationPlayer::StopAnimation(bool fade, bool stopS
         soundInstance->Stop(0);
     soundInstance = 0;
     return true;
+}
+
+// FUNCTION: 0x0084EE40
+void FacialAnimation::FacialAnimationPlayer::GetMemoryFootprint(int* size, int* unused)
+{
+    *size += poses.size() * sizeof(PoseEntry) + sizeof(*this);
+}
+
+// FUNCTION: 0x0084EEF0
+bool FacialAnimation::FacialAnimationPlayer::PlayAnimation(
+    ECBase::ECString* inputName, ECBase::ECString* inputGroup, SoundEventInstance* sound,
+    int level, bool loop)
+{
+    StopAnimation(false, true);
+
+    ECBase::ECString* name = ReadInput(inputName);
+    if (!name->size())
+        return false;
+
+    ECBase::ECString* group = ReadInput(inputGroup);
+    if (group->size()) {
+        soundInstance = sound;
+        looping = ReadInput(loop);
+        fadingOut = false;
+        field80 = ReadInput(level);
+        animationGroupName = *group;
+        animationName = *name;
+
+        if (actorInstance) {
+            OC3Ent::Face::FxName faceAnimation(name->ToNarrow().c_str());
+            OC3Ent::Face::FxName faceGroup(group->ToNarrow().c_str());
+            return actorInstance->PlayAnim(faceGroup, faceAnimation, false);
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x008509A0
+FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer()
+    : blueprint(0), animatable(0), soundInstance(0), poses(0), poseStore(0),
+      fadeOutStartTime(-1.0), currentTime(0.0), looping(false), fadingOut(false), field80(2)
+{
+    actorInstance = 0;
+    reinterpret_cast<Math::VectorUA4f*>(&v28)->Set(0.0f, 0.0f, 0.0f, 0.0f);
+    reinterpret_cast<Math::VectorUA4f*>(&v38)->Set(0.0f, 0.0f, 0.0f, 0.0f);
+    reinterpret_cast<Math::VectorUA4f*>(&v48)->Set(0.0f, 0.0f, 0.0f, 0.0f);
+    reinterpret_cast<Math::VectorUA4f*>(&v58)->Set(0.0f, 0.0f, 0.0f, 0.0f);
 }
 
 // FUNCTION: 0x00850AE0
@@ -168,4 +214,63 @@ FacialAnimation::FacialAnimationPlayer::~FacialAnimationPlayer()
 {
     delete actorInstance;
     poses.Clear(false);
+}
+
+// FUNCTION: 0x00850FB0
+bool FacialAnimation::FacialAnimationPlayer::Update(double now, unsigned char flag)
+{
+    if (animatable == 0) {
+        return false;
+    }
+    currentTime = now;
+    float weight = 0;
+    if (fadeOutStartTime >= 0.0) {
+        float delta = (float)(now - fadeOutStartTime);
+        if (delta > 0 && delta < DAT_00B2B56C) {
+            weight = (float)(1.0 - delta * 0.5);
+        }
+    }
+    if (fadingOut) {
+        if (animatable->MarkDirtyIfShown()) {
+            ApplyPose(0.0, weight, true, false);
+        }
+        fadingOut = false;
+        return true;
+    }
+    bool bVar5 = false;
+    if (actorInstance == 0) {
+        return false;
+    }
+    bool bVar12 = actorInstance->state != 2;
+    if (bVar12 || actorInstance->unk0D) {
+        float delta = -1.0f;
+        if (!flag && soundInstance != 0 && bVar12) {
+            unsigned long long position;
+            if (soundInstance->GetPlaybackPositionMs(&position)) {
+                delta = (float)(position * 0.0010000000474974513);
+            }
+        }
+        int r = actorInstance->Tick(now, delta);
+        if (r == 2) {
+            if (looping) {
+                bVar5 = true;
+            }
+        } else if (r == 0 && soundInstance != 0 && bVar12) {
+            soundInstance->Start(0, false);
+        }
+        actorInstance->vf10();
+        ApplyPose(now, weight, false, r == 2);
+        actorInstance->vf14();
+        if (bVar5) {
+            if (soundInstance != 0) {
+                soundInstance->Stop(false);
+            }
+            OC3Ent::Face::FxName animFx(animationName.ToNarrow().c_str());
+            OC3Ent::Face::FxName groupFx(animationGroupName.ToNarrow().c_str());
+            return actorInstance->PlayAnim(groupFx, animFx, false);
+        }
+    } else if (weight > 0) {
+        ApplyPose(now, weight, true, false);
+    }
+    return true;
 }

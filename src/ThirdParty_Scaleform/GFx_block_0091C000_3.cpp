@@ -248,18 +248,6 @@ void Object::FUN_0091E8E0() {
  }
 }
 
-// From src/ThirdParty_Scaleform/0x0091FA50_FUN_0091FA50.cpp
-// FUNCTION: 0x0091FA50
-int** Owner::FUN_0091FA50(int** out, Data** input) {
-    CacheHolder* h = holder;
-    Data* data = *input;
-    unsigned flags = data->flags & 0x7fffffff;
-    int* result = h->cache.FUN_009803E0(&data->value, flags);
-    ++result[3];
-    *out = result;
-    return out;
-}
-
 // From src/ThirdParty_Scaleform/0x0091FB10_FUN_0091FB10.cpp
 // FUNCTION: 0x0091FB10
 int UnknownRange::FUN_0091FB10(int param) const {
@@ -294,32 +282,8 @@ void Scaleform_0091FB70::FUN_0091FB70(int index, const void* source)
     destination[12] = bytes[12];
 }
 
-// From src/ThirdParty_Scaleform/0x0091FBA0_FUN_0091FBA0.cpp
-// FUNCTION: 0x0091FBA0
-unsigned int GFxCharacter::FUN_0091FBA0()
-{
-    if (unk24 != 0)
-        return unk24->vf40();
-    return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0091FBE0_FUN_0091FBE0.cpp
-// FUNCTION: 0x0091FBE0
-void EclipseGame::SetDisplayMode(int width, int height, bool fullscreen)
-{
-    platform->SetPendingDisplayMode(width, height, fullscreen);
-}
-
 // From src/ThirdParty_Scaleform/0x0091FC80_FUN_0091FC80.cpp
 // FUNCTION: 0x0091FC80
 unsigned short GFxASCharacter::vfunction39() {
     return field_0x8c >> 15;
-}
-
-// From src/ThirdParty_Scaleform/0x0091FD20_FUN_0091FD20.cpp
-// FUNCTION: 0x0091FD20
-void D3DDriver::D3DGraphicsDriver::SetTextureLoadSize(int width, int height)
-{
-    textureLoadWidth = width;
-    textureLoadHeight = height;
 }

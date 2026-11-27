@@ -4,11 +4,38 @@
 #include "gfx/GFxLoaderImpl.h"
 #include "gfx/GFxFontResource.h"
 
+typedef GTL::garray_base<GPtr<GFxMovieDataDef>, GTL::garray<GPtr<GFxMovieDataDef> > > GFxMovieDataDefPtrArrayBase;
+template<> void GFxMovieDataDefPtrArrayBase::resize(UPInt);
+
 class GFxFontLibImpl : public GNewOverrideBase
 {
 public:
     GTL::garray<GPtr<GFxMovieDataDef> > FontMovies;
 };
+
+// FUNCTION: 0x0090D5F0
+void GFxFontLib::FontResult::SetResult(GFxMovieDef* movie, GFxFontResource* font)
+{
+    if (movie)
+        movie->AddRef();
+    if (font)
+        font->AddRef();
+    if (pMovieDef)
+        pMovieDef->Release();
+    if (pFontResource)
+        pFontResource->Release();
+    pFontResource = font;
+    pMovieDef = movie;
+}
+
+// FUNCTION: 0x0090D640
+GFxFontLib::FontResult::~FontResult()
+{
+    if (pMovieDef)
+        pMovieDef->Release();
+    if (pFontResource)
+        pFontResource->Release();
+}
 
 // FUNCTION: 0x0090D6B0
 bool GFxFontLib::FindFont(FontResult* presult, const char* name, UInt fontFlags,
@@ -63,8 +90,30 @@ bool GFxFontLib::FindFont(FontResult* presult, const char* name, UInt fontFlags,
     return 0;
 }
 
+// From src/ThirdParty_Scaleform/0x0090D8C0_FUN_0090D8C0.cpp
+// FUNCTION: 0x0090D8C0 std::garray_base::push_back
+template void GFxMovieDataDefPtrArrayBase::push_back(const GPtr<GFxMovieDataDef>&);
+
+// FUNCTION: 0x0090D910
+void GFxFontLib::AddFontsFrom(GFxMovieDef* movie, bool pinFonts)
+{
+    if (pImpl && movie)
+    {
+        GFxMovieDefImpl* impl = static_cast<GFxMovieDefImpl*>(movie);
+        pImpl->FontMovies.push_back(impl->GetDataDef());
+        if (pinFonts)
+            impl->PinResource();
+    }
+}
+
 // FUNCTION: 0x0090D970
 GFxFontLib::GFxFontLib() : GFxState(GFxState::State_FontLib)
 {
     pImpl = new GFxFontLibImpl;
+}
+
+// FUNCTION: 0x0090D9C0
+GFxFontLib::~GFxFontLib()
+{
+    delete pImpl;
 }

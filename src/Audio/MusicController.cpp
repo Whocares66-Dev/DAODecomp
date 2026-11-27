@@ -2,9 +2,35 @@
 #include "MusicThemeWrapper.h"
 #include "SoundManager.h"
 #include "ECBase/ECString.h"
-#include <string>
+#include "SoundEventInstance.h"
 
-class MusicThemeWrapper;
+static __forceinline ECBase::ECString* TrackArgument(const ECBase::ECString& name)
+{
+    return const_cast<ECBase::ECString*>(&name);
+}
+
+static __forceinline bool SetThemeNamed(MusicController* controller, const ECBase::ECString& name)
+{
+    return controller->SetTheme(*TrackArgument(name), false);
+}
+
+// FUNCTION: 0x005B6BE0
+MusicController::MusicController()
+{
+    lastMode = -1;
+    volume = 1.0f;
+    initialised = 0;
+    optionsVolume = 1.0f;
+    musicDisabled = 0;
+    theme = 0;
+    pendingStateDelay = -1.0f;
+    oneShotTheme = 0;
+    themePlayingSeen = 0;
+    pendingState = 0.0f;
+    endOfGameCredits = 0;
+    creditsUseChargenTrack = 1;
+    pendingTrack.delay = -1.0f;
+}
 
 // FUNCTION: 0x005B6CB0
 bool MusicController::Initialize(bool musicDisabled)
@@ -50,6 +76,22 @@ bool MusicController::IsThemePlaying()
     return false;
 }
 
+// FUNCTION: 0x005B70C0
+bool MusicController::PlayTrack(void* trackInfo)
+{
+    SoundEventInstance::MusicTrack* info = static_cast<SoundEventInstance::MusicTrack*>(trackInfo);
+    if (this->theme != 0) {
+        if (info->delay <= 0.0f) {
+            return this->theme->SetTrack(&info->name, *reinterpret_cast<const bool*>(&info->returnToMain), false);
+        }
+        this->pendingTrack.name = info->name;
+        this->pendingTrack.delay = info->delay;
+        this->pendingTrack.returnToMain = *reinterpret_cast<const bool*>(&info->returnToMain);
+        return true;
+    }
+    return false;
+}
+
 // FUNCTION: 0x005B7110
 bool MusicController::SetTrack(void* track, bool flag, bool force)
 {
@@ -67,6 +109,18 @@ void MusicController::SetVolume(float volume)
     this->volume = volume;
     if (this->theme != 0) {
         this->theme->SetVolume(volume * this->optionsVolume);
+    }
+}
+
+// FUNCTION: 0x005B73F0
+void MusicController::ReturnToMainIfFlagged()
+{
+    if (this->theme != 0)
+    {
+        if (this->theme->GetReturnToMainOnEnd())
+        {
+            this->SetTrack(TrackArgument(L"main"), false, true);
+        }
     }
 }
 
@@ -137,13 +191,13 @@ void MusicController::Update(float dt)
     if (lastMode != mode) {
         if (lastMode == 9)
             RestartTheme();
-        pendingTrackDelay = -1.0f;
+        pendingTrack.delay = -1.0f;
         if (mode == 1) {
             static ECBase::ECString s_combatTrack(L"combat");
             if (lastMode == 5 || lastMode == 4 || lastMode == 3) {
-                pendingTrackDelay = 6.0f;
-                pendingTrack = s_combatTrack;
-                pendingReturnToMain = false;
+                pendingTrack.delay = 6.0f;
+                pendingTrack.name = s_combatTrack;
+                pendingTrack.returnToMain = false;
             } else {
                 theme->SetTrack(&s_combatTrack, false, false);
             }
@@ -168,13 +222,13 @@ void MusicController::Update(float dt)
             theme->SetTrack(&s_chargenTrack, false, false);
         }
         lastMode = mode;
-    } else if (pendingTrackDelay >= 0.0f) {
-        pendingTrackDelay -= dt;
-        if (pendingTrackDelay <= 0.0f) {
-            pendingTrackDelay = -1.0f;
-            if (pendingTrack.size() != 0) {
-                theme->SetTrack(&pendingTrack, pendingReturnToMain, false);
-                pendingTrack.Assign(L"");
+    } else if (pendingTrack.delay >= 0.0f) {
+        pendingTrack.delay -= dt;
+        if (pendingTrack.delay <= 0.0f) {
+            pendingTrack.delay = -1.0f;
+            if (pendingTrack.name.size() != 0) {
+                theme->SetTrack(&pendingTrack.name, pendingTrack.returnToMain, false);
+                pendingTrack.name.Assign(L"");
             }
         }
     }
@@ -185,6 +239,36 @@ void MusicController::Update(float dt)
     }
 
     theme->Update(dt, mode == 5 || mode == 4);
+}
+
+// FUNCTION: 0x005BBA20
+void MusicController::StartCreditsMusic()
+{
+    if (endOfGameCredits != 0) {
+        SetThemeNamed(this, L"music/_EndOfGameCredits");
+    }
+    else {
+        if (theme == 0) return;
+        if (creditsUseChargenTrack != 0) {
+            theme->SetTrack(TrackArgument(L"chargen"), false, false);
+        }
+        else {
+            theme->SetTrack(TrackArgument(L"credits_df"), false, false);
+        }
+    }
+}
+
+// FUNCTION: 0x005BBB00
+void MusicController::EndCreditsMusic()
+{
+    if (endOfGameCredits != 0) {
+        {
+            SetThemeNamed(this, L"music/_menu");
+        }
+        endOfGameCredits = 0;
+    } else if (theme != 0) {
+        theme->SetTrack(TrackArgument(L"main"), false, false);
+    }
 }
 
 // From src/Audio/0x005BCCD0_MusicController_UpdateDucks.cpp

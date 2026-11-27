@@ -32,7 +32,7 @@ public:
     virtual void ReleaseModelLod(int lod);  // 0x00A66A00
     virtual void SetModelFlags(unsigned int bits);  // 0x00A66F10
     virtual void ClearModelFlags(unsigned int bits);  // 0x00A66F60
-    virtual bool SetWeaponTrailsEnabled(bool enabled);  // 0x00A676F0
+    virtual void SetWeaponTrailsEnabled(bool enabled);  // 0x00A676F0
     virtual void SetModelVisibleFlag();  // 0x00A66980
     virtual void RequestModelLod(int lod, bool keep, bool async);  // 0x00A66A40
     class AnimModelLods* weaponLods[2]; // +0x230

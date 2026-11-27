@@ -32,7 +32,7 @@ public:
     void* GetShakeOffset();  // 0x006C23E0
     float GetYawDegrees();  // 0x006C21C0
     bool HasBehaviour(int kind, int key);  // 0x006C29F0
-    void HasLookAt();  // 0x006C3250
+    bool HasLookAt();  // 0x006C3250
     bool HasOrbit();  // 0x006C3260
     bool IsFadedObject(const unsigned int& id);  // 0x006C37A0
     bool IsPositionBlending();  // 0x006C3240
@@ -60,6 +60,7 @@ public:
     bool StartShake(float frequencyX, float frequencyY, float amplitudeX, float amplitudeY, float seconds);  // 0x006C2390
     void Update(float dtSeconds);  // 0x006C4C60
     bool UpdateCutsceneCamera(float dt, void* record);  // 0x006C27B0
+    bool UpdateOrbit(float dt, CameraRigBehaviour* behaviour);  // 0x006C2C20
     bool UpdateLookAt(float dt, void* record);  // 0x006C3010
     bool UpdatePositionBlend(float dt, CameraRigBehaviour* b);  // 0x006C2580
     void UpdatePullIn(float dt);  // 0x006C3710

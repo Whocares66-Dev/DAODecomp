@@ -30,6 +30,12 @@ UInt32 GFxConstShapeNoStyles::vf07() const
     return GFx_ComputeBernsteinHash(paths, memszVar, 0);
 }
 
+// FUNCTION: 0x00946A10
+void GFxConstShapeNoStyles::vf18(UInt* shapes, UInt* paths) const
+{
+    GFxSwfPathData::GetShapeAndPathCounts(pPaths, shapes, paths);
+}
+
 // FUNCTION: 0x00948830
 UInt32 GFxConstShapeNoStyles::ComputeGeometryHash() const
 {
@@ -682,6 +688,12 @@ bool GFxConstShapeNoStyles::PointInShape(GFxSwfPathData::PathsIterator& it, cons
 }
 
 // Virtual slot 3 thunk of GFxConstShapeNoStyles forwarding to GFxConstShapeNoStyles::PointTestLocal (0x0094C540).
+// FUNCTION: 0x0094C350
+void GFxConstShapeNoStyles::Read(GFxLoadProcess* load, GFxTagType tag, UInt size, bool withStyle, GFxPathAllocator* allocator)
+{
+    Read(load, tag, size, withStyle, 0, 0, allocator);
+}
+
 // FUNCTION: 0x0094CA80
 bool __fastcall FUN_0094CA80(const GFxConstShapeNoStyles* pthis, void*, const GPointF& pt, bool testShape, const GFxCharacter* pinst)
 {

@@ -137,47 +137,10 @@ float __fastcall FUN_009431F0(SumHolder* h)
     return sum;
 }
 
-// From src/ThirdParty_Scaleform/0x00943280_FUN_00943280.cpp
-// FUNCTION: 0x00943280
-int GFxStaticTextCharacterDef::vfunction5(float* bounds, int, int) {
-    if (bounds[0] <= unk18 && bounds[0] >= unk10 && bounds[1] <= unk1C && bounds[1] >= unk14)
-        return 1;
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x00943420_FUN_00943420.cpp
 // FUNCTION: 0x00943420
 void FUN_00943420_Context::FUN_00943420(Source* source, int count, int a, int b) {
 FUN_00943320(count); int i=0; while (i<count) { Pair* p=&data[i]; p->x=source->FUN_00915F70(a); p=&data[i]; p->y=(float)source->FUN_00916080(b); ++i; }
-}
-
-// From src/ThirdParty_Scaleform/0x00943A50_FUN_00943A50.cpp
-// FUNCTION: 0x00943A50
-void Obj943A50::Copy(const Src943A50& src) {
-    b8 = src.b10;
-    b9 = src.b11;
-    b7 = 0x80;
-    bA = src.b12;
-    if ((src.b13 & 1) == 0) {
-        b13 = src.b13 & 0xfe;
-        b14 = src.b14;
-        b15 = src.b15;
-        b16 = src.b16;
-        d18 = src.d20;
-        w1c = src.w1c;
-        w1e = src.w1e;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00943AB0_FUN_00943AB0.cpp
-// FUNCTION: 0x00943AB0
-void GFxStaticTextCharacter::vfunction27(bool on, int unused)
-{
-    if (on) {
-        flags13c |= 2;
-        return;
-    }
-    flags13c &= 0xfd;
 }
 
 // From src/ThirdParty_Scaleform/0x00943D40_FUN_00943D40.cpp

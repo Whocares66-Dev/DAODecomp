@@ -28,33 +28,3 @@ GFile* LoadStateContext::FUN_0091DD20(const char* filename, unsigned flags) {
     }
     return opener->OpenFileEx(filename, (flags & 0x200000) ? GPtr<GFxLog>() : log);
 }
-
-// From src/ThirdParty_Scaleform/0x0091EAD0_GFxLoadProcess_AddDataResource.cpp
-// FUNCTION: 0x0091EAD0
-GFxResourceHandle GFxLoadProcess::AddDataResource(GFxResourceId rid, const GFxResourceData &resData)
-{
-    GFxResourceHandle rh = pLoadData->AddNewResourceHandle(rid);
-    LoadTaskData* ploadData = pLoadData;
-    GFxResourceDataNode* pnode = ploadData->AllocMovieDefClass<GFxResourceDataNode>();
-    if (pnode)
-    {
-        pnode->Data = resData;
-        pnode->BindIndex = rh.GetBindIndex();
-        if (!pResourceData)
-            pResourceData = pnode;
-        if (ploadData->BindData.pResourceNodes)
-            ploadData->BindData.pResourceNodesLast->pNext = pnode;
-        else
-            ploadData->BindData.pResourceNodes = pnode;
-        ploadData->BindData.pResourceNodesLast = pnode;
-        ResourceDataCount++;
-    }
-    return rh;
-}
-
-// From src/ThirdParty_Scaleform/0x0091F8A0_gfc_wcslen.cpp
-// FUNCTION: 0x0091F8A0
-UPInt gfc_wcslen(const wchar_t* text)
-{
-    return wcslen(text);
-}

@@ -102,14 +102,6 @@ Math::Vector4f GraphicsStructures::Object::GetPlace()
     return place;
 }
 
-// From src/ThirdParty_Scaleform/0x00948990_FUN_00948990.cpp
-// FUNCTION: 0x00948990
-void __fastcall FUN_00948990(RefCountedObject* p)
-{
-    if (InterlockedExchangeAdd(&p->unk18, -1) - 1 == 0 && p)
-        p->vfunction0(1);
-}
-
 // From src/ThirdParty_Scaleform/0x00948B90_FUN_00948B90.cpp
 // FUNCTION: 0x00948B90
 unsigned char GFxConstShapeNoStyles::FUN_00948B90(GFxConstShapeNoStyles* other) {

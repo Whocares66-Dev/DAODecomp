@@ -186,41 +186,6 @@ struct RefCountedStringManager { int pad0[30]; volatile int unk78; int* FUN_0091
 
 struct FUN_0091FAC0 { int unk0; unsigned unk4; unsigned f(unsigned value); };
 
-// From src/ThirdParty_Scaleform/0x0091C750_FUN_0091C750.cpp
-// FUNCTION: 0x0091C750
-void GFxMovieDataDef::LoadTaskData::FUN_0091C750(int source, GFxResource* image, int bitmapMode) {
-    unk24 = source;
-    FUN_0091BB70(0, image);
-    GFxShapeCharacterDef* shape = new GFxShapeCharacterDef;
-    shape->FUN_0094D0A0(image, bitmapMode);
-    Key* id = reinterpret_cast<Key*>(reinterpret_cast<ULONG_PTR>(shape) + offsetof(GFxShapeCharacterDef, unkC));
-    *id = 1;
-    FUN_0091BB70(1, shape);
-
-    lock.Lock();
-    const unsigned count = unk40;
-    ArrayData* first = &frames;
-    first->FUN_004172D0(count);
-    const unsigned initActionCount = unk40;
-    initActions.FUN_004172D0(initActionCount);
-    unk110 = 0;
-    PlacementBlock* block = reinterpret_cast<PlacementBlock*>(allocator.Add(sizeof(PlacementBlock)));
-    if (block) {
-        ImagePlacement* place = &block->placement;
-        if (place) new(place) ImagePlacement;
-        GMatrix2D matrix;
-        PlacementValues values(1, 1, false, GRenderer::Cxform(), true, matrix, 0.0f, 0, 0);
-        place->FUN_009536C0(values);
-        block->tag = place;
-        first->data[0].tags = block;
-        first->data[0].count = 1;
-        values.ClearReference();
-    }
-    lock.Unlock();
-    FUN_00917260(unk40, 2);
-    if (shape) shape->Release();
-}
-
 // From src/ThirdParty_Scaleform/0x0091DDF0_FUN_0091DDF0.cpp
 // FUNCTION: 0x0091DDF0
 bool Object::FUN_0091DDF0(int arg) {
@@ -264,74 +229,6 @@ void FUN_0091E970_context::FUN_0091E970() {
         if (c.data) GMemory::Free(c.data);
         c.data=0;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x0091F920_FUN_0091F920.cpp
-// FUNCTION: 0x0091F920
-bool TextRef::FUN_0091F920(const char* other) {
-    return strcmp(*value, other) == 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0091F970_FUN_0091F970.cpp
-// FUNCTION: 0x0091F970
-void Holder::FUN_0091F970(RefCounted* value)
-{
-    ++value->refs;
-    RefCounted* old = this->value;
-    if (--old->refs != 0)
-        goto done;
-    old->FUN_009802B0();
-done:
-    this->value = value;
-}
-
-// From src/ThirdParty_Scaleform/0x0091F990_FUN_0091F990.cpp
-// FUNCTION: 0x0091F990
-void __fastcall FUN_0091F990(unsigned char* p)
-{
-    if (*p >= 5)
-        FUN_00983360();
-}
-
-// From src/ThirdParty_Scaleform/0x0091F9A0_FUN_0091F9A0.cpp
-// FUNCTION: 0x0091F9A0
-void RefThing::f(int** p) {
-    if (state >= 5) FUN_00983360();
-    state = 5;
-    int* q = *p;
-    ptr = q;
-    ++q[3];
-}
-
-// From src/ThirdParty_Scaleform/0x0091F9D0_FUN_0091F9D0.cpp
-// FUNCTION: 0x0091F9D0
-void FUN_0091F9D0_type::Set(double input)
-{
-    if (tag >= 5) {
-        FUN_00983360();
-    }
-    tag = 3;
-    value = input;
-}
-
-// From src/ThirdParty_Scaleform/0x0091F9F0_FUN_0091F9F0.cpp
-// FUNCTION: 0x0091F9F0
-void ScaleformUnknown::FUN_0091F9F0(unsigned char value) {
-    FUN_00983360();
-    unk0 = 2;
-    unk4 = value;
-}
-
-// From src/ThirdParty_Scaleform/0x0091FA10_FUN_0091FA10.cpp
-// FUNCTION: 0x0091FA10
-int* RefCountedStringManager::FUN_0091FA10(int* out, const char* text) {
-    int owner = this->unk78;
-    int length = strlen(text);
-    Store* store = (Store*)((char*)owner + 0x23c);
-    StringRef* result = store->FUN_00980310(text, length, 0);
-    result->refs += 1;
-    *out = (int)result;
-    return out;
 }
 
 // From src/ThirdParty_Scaleform/0x0091FAC0_FUN_0091FAC0.cpp

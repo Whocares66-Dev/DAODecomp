@@ -1,5 +1,5 @@
 #include "SoundManager.h"
-#include "EclipsePrivate/CContentRenderer.h"
+#include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "Math/Vector3.h"
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 #include "CRules.h"
@@ -31,10 +31,6 @@
 template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString&);
 template<> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 
-namespace EclipsePrivate {
-CContentRenderer* CreateContentRenderer_FMOD();
-}
-
 extern const wchar_t* g_voiceCategoryNames[4];
 extern ECBase::ECString g_allLinesListName;
 
@@ -42,10 +38,6 @@ static __forceinline ECBase::ECString* StringArgument(const ECBase::ECString& va
 {
     return const_cast<ECBase::ECString*>(&value);
 }
-
-struct Vec3 {
-    float x, y, z;
-};
 
 struct __declspec(align(16)) Work {
     float v[3];
@@ -76,8 +68,6 @@ template<class T> static __forceinline T CheckedElementOrZero(ECBase::ECDynArray
     }
     return 0;
 }
-
-class SoundEventInstance;
 
 typedef ECBase::ECDynArray<SoundEventInstance*> InstanceVec;
 
@@ -290,6 +280,21 @@ void* SoundManager::GetOutputHandle()
     return 0;
 }
 
+// FUNCTION: 0x005B61B0
+float SoundManager::VolumeSliderToDecibels(float slider)
+{
+    static float s_fullVolumeSliderThreshold = 9.99f;
+    float result = -60.0f;
+    if (s_fullVolumeSliderThreshold < slider) {
+        result = 0.0f;
+    } else {
+        if (slider > 0.01f) {
+            result = (float)((10.0 - slider) * -3.0);
+        }
+    }
+    return result;
+}
+
 // From src/Audio/0x005B6210_SoundManager_SetCategory.cpp
 // FUNCTION: 0x005B6210
 bool SoundManager::SetCategory(void* name, float* gain, float* volume, float* pitch)
@@ -336,7 +341,7 @@ bool SoundManager::FlushListenerPosition()
 {
     EclipsePrivate::CContentRenderer* r = renderer;
     if (r != 0) {
-        __declspec(align(16)) Vec3 p;
+        __declspec(align(16)) Vector3 p;
         p.x = r->listenerPosition.x;
         p.y = r->listenerPosition.y;
         p.z = r->listenerPosition.z;
@@ -763,6 +768,60 @@ void SoundManager::UpdatePlaybackLimits()
     }
 }
 
+// FUNCTION: 0x005BC2F0
+void SoundManager::ApplyVolumeOptions(const SoundOptions* options)
+{
+    const wchar_t** p;
+    const SoundOptions* pvVar3 = options;
+    float gain;
+    MusicController* pMVar1;
+    if (voiceSlider != pvVar3->voiceSlider || voiceOff != pvVar3->voiceOff) {
+        gain = VolumeSliderToDecibels(pvVar3->voiceSlider);
+        if (pvVar3->voiceOff != 0) {
+            gain = -60.0f;
+        }
+        gain = DecibelsToGain(gain);
+        p = g_voiceCategoryNames;
+        do {
+            SetCategory(StringArgument(*p), 0, &gain, 0);
+        } while ((int)(++p) < (int)(g_voiceCategoryNames + 4));
+        SetCategory(StringArgument(ECBase::ECString(L"CRambient_ss")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"hespith_duck")), 0, &gain, 0);
+    }
+    if (soundSlider != pvVar3->soundSlider || soundOff != pvVar3->soundOff) {
+        gain = VolumeSliderToDecibels(pvVar3->soundSlider);
+        if (pvVar3->soundOff != 0) {
+            gain = -60.0f;
+        }
+        gain = DecibelsToGain(gain);
+        SetCategory(StringArgument(ECBase::ECString(L"footsteps")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"movement")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"gui")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"combat")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"vfx")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"placeables")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"ambient")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"vfxambient")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"unducked")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"cutscene")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"amb_oneshots")), 0, &gain, 0);
+        SetCategory(StringArgument(ECBase::ECString(L"dog_main")), 0, &gain, 0);
+    }
+    if ((musicSlider != pvVar3->musicSlider || musicOff != pvVar3->musicOff) && (pMVar1 = music) != 0) {
+        gain = VolumeSliderToDecibels(pvVar3->musicSlider);
+        if (pvVar3->musicOff != 0) {
+            gain = -60.0f;
+        }
+        pMVar1->optionsVolume = DecibelsToGain(gain);
+        music->SetVolume(music->volume);
+        if (gain <= -60.0) {
+            {StopByPath(StringArgument(L"audio_categories/ducking/OnCombatMusic")); }
+            {StopByPath(StringArgument(L"audio_categories/ducking/OnExploreMusic")); }
+        }
+    }
+    *(SoundOptions*)&soundOff = *pvVar3;
+}
+
 // FUNCTION: 0x005BC7F0
 bool SoundManager::PlayOneShot(ECBase::ECString* path, void* pos, bool loadProject, SoundPlayParams* params)
 {
@@ -804,6 +863,49 @@ bool SoundManager::PlayOneShot(ECBase::ECString* path, void* pos, bool loadProje
     return result;
 }
 
+// FUNCTION: 0x005BC940
+bool SoundManager::PlayOnEmitter(void* path, void* emitter, void* params)
+{
+    ECBase::ECString* name = static_cast<ECBase::ECString*>(path);
+    if (name->empty()) {
+        return false;
+    }
+    bool result = false;
+    SoundEventInstance* inst = new SoundEventInstance();
+    if (inst->Resolve(*name, false, false, 0)) {
+        inst->PinProject(false);
+        SoundEmitter* owner = (SoundEmitter*)emitter;
+        owner->AttachInstance(inst);
+        SoundPlayParams* p = (SoundPlayParams*)params;
+        bool cutsceneScale = false;
+        if (p != 0) {
+            if (p->unk0 & 1) {
+                inst->SetVolume(p->volume);
+            }
+            if (p->unk0 & 2) {
+                inst->SetPitchOffset(p->pitch);
+            }
+            cutsceneScale = (int)(p->unk0 & 4) > 0;
+            if (p->unk0 & 8) {
+                inst->occludable = p->occludable;
+            }
+            if (p->unk0 & 0x10) {
+                inst->SetParameter(&p->text, p->paramValue, 0);
+            }
+        }
+        if (inst->Start(0, cutsceneScale)) {
+            result = true;
+            goto done;
+        }
+        reinterpret_cast<ECBase::ECDynArray<void*>&>(owner->instances).RemoveValue(inst);
+    }
+    if (inst != 0) {
+        delete inst;
+    }
+done:
+    return result;
+}
+
 // FUNCTION: 0x005BCAB0
 bool SoundManager::PlayWeaponHitSound(int soundMatType, int surfaceMaterial, Math::Vector4f* position)
 {
@@ -820,6 +922,35 @@ bool SoundManager::PlayWeaponHitSound(int soundMatType, int surfaceMaterial, Mat
         }
     }
     return false;
+}
+
+// FUNCTION: 0x005BCF60
+void SoundManager::LoadCategoryDuckingEvents()
+{
+    ECBase::ECDynArray<ECBase::ECString> categories(0);
+    GetProjectEventNames(ECBase::ECString(L"audio_categories"), &categories);
+    unsigned count = categories.size();
+    for (unsigned i = 0; i < count; ++i) {
+        ECBase::ECString name(categories[i]);
+        ECBase::ECString prefix(L"/CategoryDucking/");
+        int pos = name.find(prefix, 0);
+        if (pos > 0) {
+            unsigned prefixLength = prefix.size();
+            ECBase::ECString& source = ElementOrDefault(categories, i);
+            ECBase::ECString sub = source.CheckedSubstring(prefixLength + pos, 0xffffffff);
+            CategoryDuckingEvent* entry = new CategoryDuckingEvent();
+            CategoryDuckingEvent* const value = entry;
+            SoundEventInstance* inst = new SoundEventInstance();
+            entry->instance = inst;
+            inst->CreateContent();
+            if (entry->instance->Resolve(name, false, false, 0)) {
+                categoryDuckingEvents.Insert(sub, value);
+            } else {
+                delete entry->instance;
+                delete entry;
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x005BD220

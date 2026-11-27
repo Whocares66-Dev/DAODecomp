@@ -4,12 +4,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
+#include <intrin.h>
 
 template<> void std::vector<Animation::AnimationTreeBuilder::Node>::resize(unsigned int, Animation::AnimationTreeBuilder::Node);
 template<> std::vector<Animation::AnimationTreeBuilder::Node>::~vector();
 template<> void std::vector<unsigned int>::resize(unsigned int);
 // NodeVector::PushBack inlines the VC8 implementation.
 template __forceinline void std::vector<Animation::AnimationTreeBuilder::Node>::push_back(const Animation::AnimationTreeBuilder::Node&);
+
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
 
 namespace Animation {
 
@@ -108,6 +111,33 @@ void AnimationTreeBuilder::NodeVector::Resize(unsigned int count) {
 AnimationTreeBuilder::AnimationTreeBuilder(XMLParser2::IXMLParser* parser)
     : XMLBuilderBase(parser), nodesA(0), nodesB(0), nodeIndices(0) {
     unk54 = 1;
+}
+
+// FUNCTION: 0x00817B40
+void AnimationTreeBuilder::StartElement(unsigned short* name, unsigned short** attrs)
+{
+    if (wcscmp((const wchar_t*)name, L"ModelAnimationTree") == 0) {
+        unk54 = 2;
+        goto parse;
+    }
+    if (wcscmp((const wchar_t*)name, L"AnimationTree") == 0) {
+        unk54 = 3;
+        goto parse;
+    }
+    if (wcscmp((const wchar_t*)name, L"AnimationNode") == 0) {
+        NodeVector& nodes = nodesB;
+        unk54 = 4;
+        int count = nodes.Count();
+        unsigned int idx = count;
+        _ReadWriteBarrier();
+        nodeIndices.push_back(idx);
+        int count2 = nodes.Count();
+        nodes.Resize(count2 + 1);
+        Node* back = nodes.Back();
+        back->unk48 = -1;
+    }
+parse:
+    ParseAttributes(attrs);
 }
 
 // FUNCTION: 0x00817CA0

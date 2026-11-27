@@ -223,26 +223,6 @@ void __fastcall FUN_00933B10(ArrayData* self, void*, volatile unsigned requested
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00933C40_FUN_00933C40.cpp
-// FUNCTION: 0x00933C40
-void FUN_0090CDB0(Stub* object, int value, int extra)
-{
-    Stub* target = object->GetDword_0x4();
-    if (target)
-        target->invoke(16, value, &extra);
-}
-
-// From src/ThirdParty_Scaleform/0x00933C70_FUN_00933C70.cpp
-// FUNCTION: 0x00933C70
-void FUN_009470E0(GThread* thread, int msg, ...)
-{
-    if (thread->GetExitFlag()) {
-        Logger* logger = thread->GetDword_0x4();
-        if (logger)
-            logger->Log(0x40, msg, (&msg) + 1);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00933CF0_FUN_00933CF0.cpp
 // FUNCTION: 0x00933CF0
 void __cdecl FUN_00933CF0(int* p, int arg, int value)
@@ -279,19 +259,6 @@ char* FUN_00933D90_Context::FUN_00933D90(unsigned int index) {
         unsigned int offset = limit - index;
         result = unk18[offset >> 5] + (offset & 31) * 16;
     }
-    return result;
-}
-
-// From src/ThirdParty_Scaleform/0x00933DD0_FUN_00933DD0.cpp
-// FUNCTION: 0x00933DD0
-char* FUN_00933DD0_this::FUN_00933DD0(unsigned value)
-{
-    unsigned index = this->index - value;
-    Array* a = &inner->array;
-    unsigned limit = ((a->begin - a->end) >> 4) + (a->count - 1) * 32;
-    char* result = 0;
-    if (index <= limit)
-        result = a->values[index >> 5] + (index & 31) * 16;
     return result;
 }
 

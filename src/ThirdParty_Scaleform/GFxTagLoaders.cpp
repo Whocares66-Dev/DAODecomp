@@ -172,6 +172,12 @@ static inline void UndoAlphaChannel(UByte* pixel, UByte alpha)
     pixel[2] = UByte((inv * ((pixel[2] <= alpha) ? pixel[2] : alpha)) >> 8);
 }
 
+// FUNCTION: 0x009113C0
+void GSTDCALL GFx_DefineGradientMapLoader(GFxLoadProcess* load, const GFxTagInfo&)
+{
+    load->LogWarning("Deprecated tag 1004 - DefineGradientMapLoader encountered, ignored\n");
+}
+
 // FUNCTION: 0x00911C10
 void GFx_UndoAlphaPremultiply(GImage* pimage)
 {

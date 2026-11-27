@@ -26,11 +26,7 @@ void* GetCurrentAreaChunkManager();
 
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 // The executable calls this VC8 vector member out of line.
-template<> inline __declspec(noinline)
-std::vector<ActivePartyMember*>::size_type std::vector<ActivePartyMember*>::size() const
-{
-    return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst);
-}
+template __declspec(noinline) std::vector<ActivePartyMember*>::size_type std::vector<ActivePartyMember*>::size() const;
 
 extern CClientExoApp* g_clientExoApp;
 extern CClientOptions* g_ClientOptions;
@@ -153,6 +149,33 @@ bool CameraControllerExplore::IsPanDragging()
     }
     unsigned char v = (unsigned char)atNoPoint;
     return !v;
+}
+
+// FUNCTION: 0x0076EFA0
+void CameraControllerExplore::ApplyOrbit()
+{
+    Math::Vector4f pivot;
+    if (!rig->HasOrbit() || !rig->HasLookAt()) {
+        float orbitPitch = closePitch;
+        float farOrbitRadius = farRadius;
+        CameraRig* sceneRig = rig;
+        float closeOrbitRadius = closeRadius;
+        Math::Vector4f* focusPosition = &focus;
+        sceneRig->StartOrbit(0xffffffff, reinterpret_cast<Math::Vector4f*>(GetPivotOffset(&pivot.x)),
+                             closeOrbitRadius, farOrbitRadius, orbitPitch, focusPosition);
+        sceneRig = rig;
+        sceneRig->StartLookAt(0xffffffff, reinterpret_cast<__m128*>(GetPivotOffset(&pivot.x)), &focusPosition->v);
+    }
+    float orbitPitch = closePitch;
+    float farOrbitRadius = farRadius;
+    CameraRig* sceneRig = rig;
+    float closeOrbitRadius = closeRadius;
+    Math::Vector4f* focusPosition = &focus;
+    sceneRig->SetOrbit(reinterpret_cast<Math::Vector4f*>(GetPivotOffset(&pivot.x)),
+                       closeOrbitRadius, farOrbitRadius, orbitPitch, focusPosition);
+    sceneRig = rig;
+    sceneRig->SetLookAt(reinterpret_cast<const __m128*>(GetPivotOffset(&pivot.x)), &focusPosition->v);
+    rig->pullInReleaseAllowed = focusEase.active == 0;
 }
 
 // FUNCTION: 0x0076F0B0
@@ -402,6 +425,21 @@ void CameraControllerExplore::UpdateViewSwitch(float dt)
     SetPitchLockForView();
     UpdatePitch(dt);
     UpdateFieldOfView();
+}
+
+// FUNCTION: 0x0076FCE0
+void CameraControllerExplore::SnapToTarget()
+{
+    CCCreature* creature = FindCreature(targetId);
+    if (creature != 0) {
+        focus.v = creature->position.v;
+    }
+    ClearPan();
+    EC::ChunkManager* chunkManager = static_cast<EC::ChunkManager*>(Camera::GetCurrentAreaChunkManager());
+    if (chunkManager != 0) {
+        viewer.position.v = focus.v;
+        chunkManager->SetViewer(&viewer);
+    }
 }
 
 // FUNCTION: 0x0076FD30

@@ -76,3 +76,10 @@ bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBi
     pbindData->pResource = pimageRes;
     return 1;
 }
+
+// FUNCTION: 0x0091E460
+GFxResourceData GFxImageFileResourceCreator::CreateImageFileResourceData(GFxImageFileInfo* info)
+{
+    static GFxImageFileResourceCreator creator;
+    return GFxResourceData(&creator, info);
+}

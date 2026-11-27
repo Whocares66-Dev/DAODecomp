@@ -65,6 +65,12 @@ static __forceinline bool FmodSucceeded(int result)
     return result == FMOD_OK;
 }
 
+// FUNCTION: 0x005BDD40
+EclipsePrivate::CContentRenderer* EclipsePrivate::CreateContentRenderer_FMOD()
+{
+    return new CContentRenderer_FMOD();
+}
+
 // FUNCTION: 0x005BE4B0
 EclipsePrivate::CContentBank* EclipsePrivate::CContentRenderer_FMOD::CreateContentBank()
 {

@@ -7,6 +7,8 @@
 #include "Messages/MessageObserver.h"
 #include "SmartData/MemberIterator.h"
 #include "Input.h"
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "RestoreDefaultsMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
@@ -26,17 +28,6 @@
 #include "CScriptEvent.h"
 
 extern Eclipse::IGraphicsInternal* g_graphics;
-
-// Volume settings passed as one record to SoundManager::ApplyVolumeOptions.
-struct SoundOptions {
-    unsigned char soundOff;
-    unsigned char voiceOff;
-    unsigned char musicOff;
-    unsigned char reserved;
-    float soundSlider;
-    float voiceSlider;
-    float musicSlider;
-};
 
 extern CClientOptions* g_ClientOptions;
 extern CClientOptions* g_ClientOptionsSaved;
@@ -85,6 +76,23 @@ static __forceinline SmartData::IAttribute* TabAttribute(SmartData::SmartObject*
     return reinterpret_cast<SmartData::IAttribute*>(reinterpret_cast<char*>(tab) + 0x1c);
 }
 
+// FUNCTION: 0x005DD600
+void __cdecl CClientOptions::DestroyGlobals()
+{
+    if (g_ClientOptions != 0) {
+        delete g_ClientOptions;
+        g_ClientOptions = 0;
+    }
+    if (g_ClientOptionsSaved != 0) {
+        delete g_ClientOptionsSaved;
+        g_ClientOptionsSaved = 0;
+    }
+    if (g_ClientOptionsDefaults != 0) {
+        delete g_ClientOptionsDefaults;
+        g_ClientOptionsDefaults = 0;
+    }
+}
+
 // FUNCTION: 0x005DD660
 bool __cdecl CClientOptions::CompareResolutions(void* a, void* b)
 {
@@ -109,12 +117,19 @@ bool __cdecl CClientOptions::CompareResolutions(void* a, void* b)
     return !result;
 }
 
+// Inline linkage keeps VC8 from propagating the callee's register usage into RegisterClass.
+// FUNCTION: 0x005DD750
+inline __declspec(noinline) Messages::ClassInfo* CClientOptions::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
+
 // FUNCTION: 0x005DDA30
 void CClientOptions::ApplyAudioOptions()
 {
     SoundOptions options;
     options.soundSlider = soundFXVolume.Get();
-    unsigned char a = sFXDisabled.Get();
+    bool a = sFXDisabled.Get();
     options.soundOff = a;
     options.musicSlider = musicVolume.Get();
     options.musicOff = musicDisabled.Get();
@@ -268,6 +283,21 @@ void CClientOptions::ApplyVideoSelections()
         }
     }
     g_useVSync = useVSync.Get();
+}
+
+// FUNCTION: 0x005E3B80
+void CClientOptions::OnNotify(void* observable)
+{
+    if (observable == &gamma) {
+        if (D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver() != 0) {
+            D3DDriver::D3DGraphicsDriverManager* manager = D3DDriver::D3DGraphicsDriverManager::Get();
+            manager->GetCurrentDriver()->ApplyBrightnessContrastGamma(0.0f, 0.0f, GetGamma());
+        }
+    } else if (observable == &screenResIndex) {
+        BuildRefreshRateChoices();
+    } else if (observable == &swapMouseButtons) {
+        Input::SetPerformActionKeys();
+    }
 }
 
 // FUNCTION: 0x005E4880

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxResourceHandle.h"
 #include "gfx/GFxLoadProcess.h"
 #include "gfx/GFxImageResource.h"
 #include "gfx/GJPEGUtil.h"
@@ -23,6 +24,9 @@ GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage* pimage)
     return GFxResourceData();
 }
 
+// FUNCTION: 0x009101C0 GFxLoadProcess::ReadU32
+extern UInt32 (GFxLoadProcess::*const ReadSwfUInt32)() = &GFxLoadProcess::ReadU32;
+
 // FUNCTION: 0x0091DA40
 void GFxLoadProcess::ReadRgbaTag(GColor* color, GFxTagType tagType)
 {
@@ -30,6 +34,29 @@ void GFxLoadProcess::ReadRgbaTag(GColor* color, GFxTagType tagType)
         GetStream()->ReadRgb(color);
     else
         GetStream()->ReadRgba(color);
+}
+
+// From src/ThirdParty_Scaleform/0x0091EAD0_GFxLoadProcess_AddDataResource.cpp
+// FUNCTION: 0x0091EAD0
+GFxResourceHandle GFxLoadProcess::AddDataResource(GFxResourceId rid, const GFxResourceData &resData)
+{
+    GFxResourceHandle rh = pLoadData->AddNewResourceHandle(rid);
+    LoadTaskData* ploadData = pLoadData;
+    GFxResourceDataNode* pnode = ploadData->AllocMovieDefClass<GFxResourceDataNode>();
+    if (pnode)
+    {
+        pnode->Data = resData;
+        pnode->BindIndex = rh.GetBindIndex();
+        if (!pResourceData)
+            pResourceData = pnode;
+        if (ploadData->BindData.pResourceNodes)
+            ploadData->BindData.pResourceNodesLast->pNext = pnode;
+        else
+            ploadData->BindData.pResourceNodes = pnode;
+        ploadData->BindData.pResourceNodesLast = pnode;
+        ResourceDataCount++;
+    }
+    return rh;
 }
 
 // FUNCTION: 0x0091ED20

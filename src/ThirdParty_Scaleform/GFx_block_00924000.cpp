@@ -410,33 +410,6 @@ void Array16::FUN_009261F0(unsigned index, const Elem16* value)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00926290_FUN_00926290.cpp
-// FUNCTION: 0x00926290
-void __fastcall FUN_00926290(Context* p) {
-    if (p->blocks.size > 1) {
-        unsigned count = static_cast<unsigned>(*reinterpret_cast<const unsigned __int64*>(&p->blocks.size));
-        Block* block = p->blocks.data[count - 1];
-        block->next = p->freeBlocks;
-        p->freeBlocks = block;
-
-        GArrayDataBase<Block*>* array = &p->blocks;
-        array->Resize(array->size - 1);
-        p->begin = array->data[array->size - 1]->values;
-        p->end = p->begin + 32;
-        p->current = p->end - 1;
-
-        unsigned n = static_cast<volatile unsigned&>(p->blocks.size);
-        if (n > 1)
-            p->previous = p->blocks.data[n - 2]->values + 31;
-        else
-            p->previous = p->begin;
-    } else {
-        ++p->current;
-        if (p->current)
-            p->current->type = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00926EA0_FUN_00926EA0.cpp
 // FUNCTION: 0x00926EA0
 void X::FUN_00926EA0() {

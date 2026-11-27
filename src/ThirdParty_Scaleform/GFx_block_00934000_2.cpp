@@ -118,23 +118,6 @@ bool FUN_00934200Class::FUN_00934200(unsigned index) {
  return false;
 }
 
-// From src/ThirdParty_Scaleform/0x00934380_FUN_00934380.cpp
-// FUNCTION: 0x00934380
-void FUN_00934380(State* self) {
-    if (self->argCount < 1) {
-        FUN_009333D0(self->args, "Error: KeyIsToggled needs one Argument (the key code)\n");
-        return;
-    }
-    int result = ((Operand*)((Lookup)FUN_00983430)(self, 0))->FUN_00983C00(self->args);
-    char* state = *(char**)((char*)self + 8);
-    Holder* owner = state ? (Holder*)(state - 0x10) : 0;
-    unsigned char toggled = owner->Run(result);
-    Value* output = (Value*)self->output;
-    output->FUN_00983360();
-    ((char*)output)[4] = toggled;
-    ((char*)output)[0] = 2;
-}
-
 // From src/ThirdParty_Scaleform/0x00934DA0_GArrayDataBase_Resize.cpp
 // FUNCTION: 0x00934DA0
 template<class T> void GArrayDataBase<T>::Resize(unsigned count)
@@ -171,20 +154,6 @@ int HashTable::FUN_00935150(const StringRef* const& key, unsigned index) {
         t = table;
         e = &t->entries[current];
     } while (true);
-}
-
-// From src/ThirdParty_Scaleform/0x00935650_FUN_00935650.cpp
-// FUNCTION: 0x00935650
-int ScaleformContext::FUN_00935650(RefThingCtor* value) {
-    if (value->tag == 7) return value->FUN_00982CA0((char*)this);
-    if (value->tag == 5) {
-        int result = FUN_00934930(value->FUN_00983980((RefObj**)&value, this, -1), 0);
-        RefObj* ref = (RefObj*)value;
-        if (--ref->unkC == 0) ref->FUN_009802B0();
-        return result;
-    }
-    FUN_009333D0(this, "Error: Invalid movie clip path; neither string nor object\n");
-    return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x00935740_FUN_00935740.cpp

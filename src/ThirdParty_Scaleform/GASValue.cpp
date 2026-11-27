@@ -67,6 +67,20 @@ static bool StringToNumber(GASNumber* result, const char* text)
     return true;
 }
 
+// FUNCTION: 0x0091F990 GASValue::~GASValue
+
+// FUNCTION: 0x0091F9A0 GASValue::SetString
+extern void (GASValue::*const SetActionString)(const GASString&) = &GASValue::SetString;
+
+// FUNCTION: 0x0091F9D0 GASValue::SetNumber
+extern void (GASValue::*const SetActionNumber)(GASNumber) = &GASValue::SetNumber;
+
+// FUNCTION: 0x0091F9F0 GASValue::SetBool
+extern void (GASValue::*const SetActionBoolean)(bool) = &GASValue::SetBool;
+
+// FUNCTION: 0x0092A5A0 GASValue::SetInt
+extern void (GASValue::*const SetActionInteger)(int) = &GASValue::SetInt;
+
 // FUNCTION: 0x00982A50
 GASValue::GASValue(const GASValue& source)
 {

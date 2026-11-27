@@ -33,23 +33,6 @@ struct RefPtr {
     void Release();
 };
 
-// From src/ThirdParty_Scaleform/0x0090A9E0_FUN_0090A9E0.cpp
-// FUNCTION: 0x0090A9E0
-int GJPEGInputImpl_jpeglib::FUN_0090A9E0() {
-    if (unk309) return 0;
-    if (unk308) {
-        if (setjmp(*unk304)) {
-            jpeg_destroy((jpeg_decompress_struct*)unk8);
-            unk308 = 0;
-            unk309 = 1;
-            return 0;
-        }
-        jpeg_finish_decompress((jpeg_decompress_struct*)unk8);
-        unk308 = 0;
-    }
-    return 1;
-}
-
 // From src/ThirdParty_Scaleform/0x0090AFA0_FUN_0090AFA0.cpp
 // FUNCTION: 0x0090AFA0
 void GJPEGOutputImpl_jpeglib::vfunction4(void* param_1) {

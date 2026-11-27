@@ -12,6 +12,20 @@ void GFxMovieRoot::GetViewport(GViewport* viewport) const
     *viewport = Viewport;
 }
 
+// FUNCTION: 0x0094D640
+void GFxMovieRoot::SetViewScaleMode(ScaleModeType scaleMode)
+{
+    ViewScaleMode = scaleMode;
+    SetViewport(Viewport);
+}
+
+// FUNCTION: 0x0094D660
+void GFxMovieRoot::SetViewAlignment(AlignType alignment)
+{
+    ViewAlignment = alignment;
+    SetViewport(Viewport);
+}
+
 // FUNCTION: 0x0094D790
 void GFxMovieRoot::GotoFrame(UInt frame)
 {
@@ -59,6 +73,15 @@ bool GFxMovieRoot::GetDirtyFlag(bool clear)
     if (clear)
         DirtyFlag = false;
     return dirty;
+}
+
+// FUNCTION: 0x0094E0C0
+GASString GFxMovieRoot::CreateNewInstanceName()
+{
+    unsigned number = ++InstanceNameCount;
+    char name[48] = {0};
+    gfc_sprintf(name, sizeof(name), "instance%u", number);
+    return pGlobalContext->CreateString(name);
 }
 
 // FUNCTION: 0x0094E4C0

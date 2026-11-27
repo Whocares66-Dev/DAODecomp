@@ -13,6 +13,15 @@ static UInt32 GFx_ComputeBernsteinHash(const void* bufArg, UInt sizeArg, UInt32 
     return hashVar;
 }
 
+// FUNCTION: 0x00945AD0
+void GFxShapeNoStyles::vf18(UInt* shapes, UInt* paths) const
+{
+    if (shapes)
+        *shapes = Paths.ShapesCount;
+    if (paths)
+        *paths = Paths.PathsCount;
+}
+
 // FUNCTION: 0x00947E20
 UInt32 GFxShapeNoStyles::ComputeGeometryHash() const
 {

@@ -1,5 +1,6 @@
 #include "TexManager/TexturePool.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "ECBase/ECString.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/Texture2D.h"
 #include "Multithreading/ScopedLock.h"
@@ -15,6 +16,42 @@ template<> __declspec(nothrow) void std::vector<TexManager::TexturePool::Spec>::
 template<> __declspec(nothrow) void std::vector<TexManager::PoolEntry>::_Tidy();
 template<> std::vector<TexManager::TexturePool::Spec>::size_type std::vector<TexManager::TexturePool::Spec>::size() const;
 template<> void std::vector<TexManager::PoolEntry>::push_back(const TexManager::PoolEntry& value);
+template<> inline __declspec(noinline) ShapeTree::iterator ShapeTree::find(const key_type& key)
+{
+    iterator found = lower_bound(key);
+    return found == end() || _DEBUG_LT_PRED(this->comp, key, _Key(found._Mynode())) ? end() : found;
+}
+template<> void ShapeTree::_Erase(_Nodeptr);
+template<> ECBase::ECDynArray<TexManager::TexturePool::Spec>::ECDynArray(unsigned int count);
+template<> PoolEntries::ECDynArray(unsigned int count);
+template<> void std::vector<TexManager::TexturePool::Spec>::reserve(size_type count);
+template<> std::vector<TexManager::PoolEntry>&
+std::vector<TexManager::PoolEntry>::operator=(const std::vector<TexManager::PoolEntry>&);
+template<> ShapeTree::_Nodeptr ShapeTree::_Buynode();
+
+namespace TexManager {
+extern bool g_texturePoolEnabled;
+}
+
+// FUNCTION: 0x008477B0
+void TexManager::TexturePool::AddTextureSize(Graphics::TextureInternal* texture)
+{
+    int memory = 0;
+    int videoMemory = 0;
+    texture->GetMemoryFootprint(&memory, &videoMemory);
+    unk64 += memory;
+    pooledBytes += videoMemory;
+}
+
+// FUNCTION: 0x008477F0
+void TexManager::TexturePool::SubtractTextureSize(Graphics::TextureInternal* texture)
+{
+    int memory = 0;
+    int videoMemory = 0;
+    texture->GetMemoryFootprint(&memory, &videoMemory);
+    unk64 -= memory;
+    pooledBytes -= videoMemory;
+}
 
 // FUNCTION: 0x00847830
 Graphics::TextureInternal* TexManager::TexturePool::CreatePooledDeviceTexture(
@@ -26,6 +63,19 @@ Graphics::TextureInternal* TexManager::TexturePool::CreatePooledDeviceTexture(
     }
     texture->flag1C = true;
     return texture;
+}
+
+// The pool calls the shape map's lookup with the map subobject as this.
+// FUNCTION: 0x00847BE0
+template<> ShapeTable::Iterator ShapeTable::TryFind(const TexManager::TextureShape& shape)
+{
+    Iterator result;
+    Tree::iterator found = entries.find(shape);
+    if (found != entries.end()) {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
 }
 
 // FUNCTION: 0x008481F0
@@ -60,6 +110,92 @@ void TexManager::TexturePool::DestroyFreeTextures(int limit)
         }
         shapes.Next(cursor);
     }
+}
+
+// FUNCTION: 0x00848410
+void TexManager::TexturePool::ReleaseTexture(void* ptr)
+{
+    Graphics::TextureInternal* texture = static_cast<Graphics::TextureInternal*>(ptr);
+    if (!g_texturePoolEnabled) {
+        if (texture) {
+            delete texture;
+        }
+        return;
+    }
+    if (pooledBytes >= 0x9600000) {
+        DestroyFreeTextures(10);
+    }
+
+    TextureShape shape;
+    shape.a = texture->GetWidth();
+    shape.b = texture->GetHeight();
+    shape.c = texture->GetLevels();
+    shape.d = texture->GetFormat();
+    shape.e = texture->GetPool();
+
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    ShapeTable::Iterator found((ShapeTable::Iterator::UninitTag()));
+    found = shapes.TryFind(shape);
+    if (found.valid) {
+        PoolEntries& entries = *shapes.ValuePtr(found);
+        for (unsigned i = 0; i < entries.size(); ++i) {
+            if (entries[i].texture == texture) {
+                if (entries[i].texture && entries[i].texture->HasDeviceTexture()) {
+                    entries[i].inUse = true;
+                    ++freeCount;
+                } else {
+                    entries[i].texture->flag1C = false;
+                    SubtractTextureSize(entries[i].texture);
+                    Graphics::GraphicsDriver* driver = Graphics::GetSubmitDriver();
+                    driver->DestroyTexture(entries[i].texture);
+                    entries.VectorEraseAt(i);
+                }
+                break;
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x008490A0
+void TexManager::TexturePool::DestroyAll()
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    ShapeTable* table = &shapes;
+    ShapeTable::Iterator cursor;
+    unsigned count = table->entries.size();
+    if (count == 0) {
+        cursor.valid = false;
+    } else {
+        cursor.it = table->entries.begin();
+        cursor.valid = true;
+    }
+    while (cursor.valid) {
+        PoolEntries& entries = const_cast<PoolEntries&>(shapes.Value(cursor));
+        for (unsigned i = 0; i < entries.size(); ++i) {
+            entries[i].texture->flag1C = false;
+            SubtractTextureSize(entries[i].texture);
+            Graphics::GraphicsDriver* driver = Graphics::GetSubmitDriver();
+            driver->DestroyTexture(entries[i].texture);
+            entries[i].texture = 0;
+        }
+        if (cursor.valid) {
+            cursor.it._Inc();
+            if (cursor.it == table->entries.end()) {
+                cursor.valid = false;
+            }
+        }
+    }
+    table->entries.clear();
+    freeCount = 0;
+}
+
+// The constructor initializes the engine map's default array at +0x20.
+// FUNCTION: 0x008495B0
+template<> __declspec(noinline) ShapeTable::Map(PoolEntries value)
+{
+    defaultValue = value;
 }
 
 // FUNCTION: 0x00849780
@@ -98,4 +234,25 @@ void TexManager::TexturePool::PreallocateTextures()
             ++i;
         } while (i < specs.size());
     }
+}
+
+// FUNCTION: 0x00849960
+bool TexManager::TexturePool::Initialize(const ECBase::ECString&)
+{
+    if (g_texturePoolEnabled) {
+        DestroyAll();
+        PreallocateTextures();
+    }
+    return true;
+}
+
+// FUNCTION: 0x00849B90
+TexManager::TexturePool::TexturePool()
+    : specs(0), unk10(0), shapes(PoolEntries(0)), mutex(true, 0)
+{
+    unk64 = 0;
+    pooledBytes = 0;
+    freeCount = 0;
+    specs.reserve(0x20);
+    Initialize(L"");
 }

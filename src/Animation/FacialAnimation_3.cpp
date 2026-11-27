@@ -62,19 +62,6 @@ public:
 };
 }
 
-namespace FacialAnimation {
-struct Elem { int d[22]; };
-class FacialAnimationPlayer {
-public:
-    char pad0[0x14];
-    Elem* unk14;
-    Elem* first;
-    Elem* last;
-    int Count() { return !first ? (int)first : (int)(last - first); }
-    void GetMemoryFootprint(int* size, int unused);
-};
-}
-
 // From src/Animation/0x0084CC50_FacialAnimation_FacialAnimationManager_UnloadBlueprintsOf.cpp
 // FUNCTION: 0x0084CC50
 bool FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf(void* blueprint)
@@ -96,11 +83,4 @@ bool FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf(void* blueprint
     }
     if (!found) return false;
     return true;
-}
-
-// From src/Animation/0x0084EE40_FacialAnimation_FacialAnimationPlayer_GetMemoryFootprint.cpp
-// FUNCTION: 0x0084EE40
-void FacialAnimation::FacialAnimationPlayer::GetMemoryFootprint(int* size, int unused)
-{
-    *size = *size + Count() * 0x58 + 0xf8;
 }

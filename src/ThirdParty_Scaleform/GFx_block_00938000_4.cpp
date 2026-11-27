@@ -119,13 +119,6 @@ void __fastcall FUN_00938D10(Context* self) {
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00939D00_FUN_00939D00.cpp
-// FUNCTION: 0x00939D00
-int GASSuperObject::vfunction7(int a)
-{
-    return held->v6(a);
-}
-
 // From src/ThirdParty_Scaleform/0x00939ED0_FUN_00939ED0.cpp
 // FUNCTION: 0x00939ED0
 GASMovieClipObject* GASMovieClipCtorFunction::vfunction13(int arg) {

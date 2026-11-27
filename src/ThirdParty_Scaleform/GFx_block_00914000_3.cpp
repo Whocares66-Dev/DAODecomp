@@ -116,45 +116,6 @@ struct Unnamed_00917E00 {
 };
 // Compares eight fields of two objects.
 
-// From src/ThirdParty_Scaleform/0x00915500_FUN_00915500.cpp
-// FUNCTION: 0x00915500
-void HashTable::FUN_00915500(unsigned* key) {
-    HashTable* volatile self = this;
-    _ReadWriteBarrier();
-    Table* table = this->table;
-
-    if (table) {
-        unsigned k = *key;
-
-        unsigned index = table->mask & k;
-        Value* entry = &table->entries[index];
-        if (entry->next != -2 && entry->hash == index) {
-            unsigned hash = index;
-            unsigned prev = -1;
-            while (entry->hash != hash || ((Item*)entry->data)->key != k) {
-                prev = index;
-                index = entry->next;
-                if (index == -1) return;
-                entry = &table->entries[index];
-            }
-            if (hash == index) {
-                index = entry->next;
-                if (index != -1) {
-                    Value* replacement = &table->entries[index];
-                    entry->FUN_00914EF0();
-                    entry->FUN_009869A0(replacement);
-                    entry = replacement;
-                }
-            } else {
-                index = entry->next;
-                table->entries[prev].next = index;
-            }
-            entry->FUN_00914EF0();
-            --self->table->count;
-        }
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00916E00_FUN_00916E00.cpp
 // FUNCTION: 0x00916E00
 int StreamState::FUN_00916E00(Byte* out, int count) {
@@ -219,35 +180,9 @@ int GFileConstants::FUN_00916F80(int pos) {
     return unk4C;
 }
 
-// From src/ThirdParty_Scaleform/0x009171F0_FUN_009171F0.cpp
-// FUNCTION: 0x009171F0
-void FUN_009171F0_Class::Clear() {
-    while (unk08) {
-        void* next = *(void**)unk08;
-        GMemory::Free(unk08);
-        unk08 = next;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00917260_FUN_00917260.cpp
 // FUNCTION: 0x00917260
 void Waiter::FUN_00917260(int first, int second) { mutex.Lock(); value74 = first; value70 = second; condition.NotifyAll(); mutex.Unlock(); }
-
-// From src/ThirdParty_Scaleform/0x009173B0_FUN_009173B0.cpp
-// FUNCTION: 0x009173B0
-long* __fastcall FUN_009173B0(GLockOwner* self)
-{
-    self->lock.Lock();
-    if (self->held != 0) {
-        if (FUN_0090B7F0(self->held)) {
-            long* r = self->held;
-            self->lock.Unlock();
-            return r;
-        }
-    }
-    self->lock.Unlock();
-    return 0;
-}
 
 // From src/ThirdParty_Scaleform/0x00917C70_FUN_00917C70.cpp
 // FUNCTION: 0x00917C70

@@ -7,6 +7,13 @@
 #include <math.h>
 
 // Returns the default maximum stroke extent (100.0f) for shapes without styles.
+// FUNCTION: 0x00944580
+const GFxFillStyle* GFxShapeBase::vf10_00944580(UInt* count) const
+{
+    *count = 0;
+    return 0;
+}
+
 // FUNCTION: 0x00948960
 Float GFxShapeBase::vf15_00948960() const
 {
@@ -31,6 +38,13 @@ static GINLINE int GFx_ComputeShapeScaleKey(Float scaleArg, bool useEdgeAAArg)
     }
 
     return GFx_GetFloatExponent(scaleArg) / 2;
+}
+
+// FUNCTION: 0x00948990
+void GFxShapeBase::Release()
+{
+    if (InterlockedExchangeAdd(&RefCount, -1) - 1 == 0)
+        delete this;
 }
 
 // FUNCTION: 0x0094B9A0

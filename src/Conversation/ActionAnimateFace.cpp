@@ -72,7 +72,7 @@ void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
             void* a = &blk28;
             if (mgr->LoadAnimSet(a)) {
                 EC::Cutscene::FacialAnimationPlayer* pl = actor->GetFacialAnimationPlayer();
-                if (pl != 0 && pl->PlayAnimation(static_cast<std::string*>(a), reinterpret_cast<std::string*>(&blk44), 0, field_0x64, false)) {
+                if (pl != 0 && pl->PlayAnimation(&blk28, &blk44, 0, field_0x64, false)) {
                     field_0x60 = 1;
                 }
             }

@@ -22,6 +22,17 @@ GJPEGInput* GFxJpegSupport::CreateSwfJpeg2HeaderOnly(GFile* pin)
     return GJPEGInput::CreateSwfJpeg2HeaderOnly(pin);
 }
 
+// FUNCTION: 0x0090CBE0
+GImage* GFxJpegSupport::ReadSwfJpeg2(GFile* input)
+{
+    GJPEGInput* jpeg = CreateSwfJpeg2HeaderOnly(input);
+    if (!jpeg)
+        return 0;
+    GImage* result = jpeg->IsErrorOccurred() ? 0 : ReadSwfJpeg2WithTables(jpeg);
+    delete jpeg;
+    return result;
+}
+
 // FUNCTION: 0x0090CC40
 GImage* GFxJpegSupport::ReadSwfJpeg3(GFile* input)
 {

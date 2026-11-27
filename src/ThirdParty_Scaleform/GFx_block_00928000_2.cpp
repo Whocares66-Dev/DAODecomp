@@ -118,23 +118,6 @@ void HashTable::FUN_00928310(Args* args, unsigned hash) {
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0092A6D0_FUN_0092A6D0.cpp
-// FUNCTION: 0x0092A6D0
-bool ContextOwner::FUN_0092A6D0(RefObj** value, const char* text) {
-    bool sensitive = unk4 > 6;
-    RefObj* p = lookup(context->inner, text);
-    ++p->unkC;
-    bool result;
-    if (sensitive) result = p == *value;
-    else {
-        if (!p->unk8) FUN_009808A0((int*)p);
-        if (!(*value)->unk8) FUN_009808A0((int*)*value);
-        result = p->unk8 == (*value)->unk8;
-    }
-    if (--p->unkC == 0) p->FUN_009802B0();
-    return result;
-}
-
 // From src/ThirdParty_Scaleform/0x0092A760_FUN_0092A760.cpp
 // FUNCTION: 0x0092A760
 float __fastcall FUN_0092A760(unsigned char* param_1)

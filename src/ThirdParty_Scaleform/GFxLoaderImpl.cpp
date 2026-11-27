@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxImageResource.h"
+GImageInfo* FUN_00913AE0();
+void FUN_00913CB0(const GFxLogBase<GFxLog>*, const char*, ...);
 #include "GFxLoader.h"
 #include "gfx/GFxLoaderImpl.h"
 #include "gfx/GFxMovieDef.h"
@@ -105,6 +108,34 @@ GFxLoaderImpl::~GFxLoaderImpl()
 // FUNCTION: 0x009143B0 [thunk]:GFxLoaderImpl::`vector deleting destructor'
 
 // FUNCTION: 0x009143C0 GFxLoaderImpl::GetSharedImpl
+
+// FUNCTION: 0x00914E70
+GFxImageResource* GFxLoaderImpl::LoadMovieImage(const char* filename, GFxImageLoader* loader, GFxLog* log)
+{
+    GImageInfoBase* image = loader ? loader->LoadImage(filename) : 0;
+    if (!image)
+    {
+        if (log)
+            FUN_00913CB0(log, "Could not load user image \"%s\" - GFxImageLoader failed or not specified\n", filename);
+        image = FUN_00913AE0();
+    }
+    GFxImageResource* result = image ? new GFxImageResource(image, GFxResource::Use_Bitmap) : 0;
+    if (image)
+        image->Release();
+    return result;
+}
+
+// FUNCTION: 0x00915070
+GFxMovieDef* GFxLoaderImpl::CreateMovie(const char* filename, UInt loadConstants)
+{
+    GPtr<GFxLoadStates> states = *new GFxLoadStates(this, 0, 0);
+    if (loadConstants & GFxLoader::LoadOnThread)
+        states->ThreadedLoading = true;
+    if (!states->GetLib())
+        return 0;
+    GFxURLBuilder::LocationInfo location(GFxURLBuilder::File_Regular, filename);
+    return CreateMovie_LoadState(states, location, loadConstants, 0);
+}
 
 // From src/ThirdParty_Scaleform/0x00915840_FUN_00915840.cpp
 // FUNCTION: 0x00915840

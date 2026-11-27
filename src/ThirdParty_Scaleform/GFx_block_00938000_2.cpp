@@ -138,10 +138,3 @@ bool FUN_00939120_owner::FUN_00939120(const unsigned char* type, NodeValue** key
     if (out) out->FUN_00980E50(*value);
     return true;
 }
-
-// From src/ThirdParty_Scaleform/0x00939CE0_FUN_00939CE0.cpp
-// FUNCTION: 0x00939CE0
-bool GASSuperObject::vfunction5(int a)
-{
-    return target->sub.v4(a);
-}

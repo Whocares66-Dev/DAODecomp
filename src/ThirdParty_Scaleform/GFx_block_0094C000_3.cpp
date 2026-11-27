@@ -139,21 +139,6 @@ void GFxShapeBase::FUN_0094C8F0(Context** context, AnonymousThis* display) {
  Display(&p, display->unk68 > 0, display);
 }
 
-// From src/ThirdParty_Scaleform/0x0094CAF0_FUN_0094CAF0.cpp
-// FUNCTION: 0x0094CAF0
-int GFxConstShapeWithStyles::vfunction11(int* out)
-{
-    *out = unk40;
-    return unk38;
-}
-
-// From src/ThirdParty_Scaleform/0x0094CD90_FUN_0094CD90.cpp
-// FUNCTION: 0x0094CD90
-void GFxShapeWithStyles::SetField74(float v)
-{
-    field_0x74 = v;
-}
-
 // From src/ThirdParty_Scaleform/0x0094CE80_FUN_0094CE80.cpp
 // FUNCTION: 0x0094CE80
 Value Object::FUN_0094CE80()
@@ -196,13 +181,6 @@ Obj::Obj(int value)
     unk0 = 0;
     unkC = 0;
     unk8 = 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0094D640_FUN_0094D640.cpp
-// FUNCTION: 0x0094D640
-void GFxMovieRoot::FUN_0094D640(int value) {
-    unk80 = value;
-    vfunction21(&unk38);
 }
 
 // From src/ThirdParty_Scaleform/0x0094DAD0_FUN_0094DAD0.cpp

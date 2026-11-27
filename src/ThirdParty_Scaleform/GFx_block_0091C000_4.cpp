@@ -124,44 +124,9 @@ void Waiter::FUN_0091D370(Object* obj, FUN_0091C8D0_owner* callback) {
  if(obj->unk2f0[obj->unk2e4*3]>0) goto success; if(obj->unk2e4==0 && obj->unk308>0) goto success; FUN_00917260(unk74,2); return; success: FUN_00918D40(obj,true); if(callback) callback->FUN_0091C8D0();
 }
 
-// From src/ThirdParty_Scaleform/0x0091FA80_FUN_0091FA80.cpp
-// FUNCTION: 0x0091FA80
-Entry** __fastcall FUN_0091FA80(char** self, void*, Entry** out, const char* text) {
-    Owner* owner = (Owner*)(*self + 0x10);
-    int length = strlen(text);
-    Entry* result = owner->store.FUN_00980310(text, length, 0);
-    ++result->refs;
-    *out = result;
-    return out;
-}
-
 // From src/ThirdParty_Scaleform/0x0091FAE0_FUN_0091FAE0.cpp
 // FUNCTION: 0x0091FAE0
 int Range::Check(Pair* param_1) { return !(param_1->unk4 + param_1->unk0 - 1 < unk0 || unk4 + unk0 - 1 < param_1->unk0); }
-
-// From src/ThirdParty_Scaleform/0x0091FBC0_FUN_0091FBC0.cpp
-// FUNCTION: 0x0091FBC0
-void GFxCharacter::FUN_0091FBC0() {
-    unk24->unk48();
-}
-
-// From src/ThirdParty_Scaleform/0x0091FC90_FUN_0091FC90.cpp
-// FUNCTION: 0x0091FC90
-void GFxASCharacter::vfunction8(int value)
-{
-    unk7C = value;
-    FUN_0097B020();
-}
-
-// From src/ThirdParty_Scaleform/0x0091FDE0_FUN_0091FDE0.cpp
-// FUNCTION: 0x0091FDE0
-int FUN_0091FDE0(double value)
-{
-    union DoubleBits { double value; unsigned __int64 u; } bits;
-    bits.value = value;
-    if ((bits.u & 0x7ff0000000000000ui64) == 0x7ff0000000000000ui64) return 1;
-    return 0;
-}
 
 // From src/ThirdParty_Scaleform/0x0091FE10_FUN_0091FE10.cpp
 // FUNCTION: 0x0091FE10

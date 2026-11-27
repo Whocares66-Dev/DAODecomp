@@ -188,24 +188,6 @@ void FUN_00928AD0(GRecord* p)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00929AF0_FUN_00929AF0.cpp
-// FUNCTION: 0x00929AF0
-bool FUN_00929AF0_Class::Equal(FUN_009808A0_Class** other, bool comparePointer) {
-    if (comparePointer) return unk0 == *other;
-    if ((*other)->unk8 == 0) (*other)->FUN_009808A0();
-    return unk0->unk8 == (*other)->unk8;
-}
-
-// From src/ThirdParty_Scaleform/0x0092A5A0_FUN_0092A5A0.cpp
-// FUNCTION: 0x0092A5A0
-void FUN_0092A5A0::Set(void* param) {
-    if (state >= 5) {
-        FUN_00983360();
-    }
-    value = param;
-    state = 4;
-}
-
 // From src/ThirdParty_Scaleform/0x0092A650_FUN_0092A650.cpp
 // FUNCTION: 0x0092A650
 InitData* __fastcall FUN_0092A650(InitData* self) {

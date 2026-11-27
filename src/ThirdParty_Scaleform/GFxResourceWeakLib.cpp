@@ -5,6 +5,14 @@
 
 template<> void GTL::ghash_set<GFxResource*, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, GTL::ghashset_entry<GFxResource*, GFxResourceLib::GFxResourcePtrHashFunc> >::clear();
 
+// From src/ThirdParty_Scaleform/0x0090B250_FUN_0090B250.cpp
+// FUNCTION: 0x0090B250 std::ghash_set::find_index_core
+template ptrdiff_t GTL::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp>::find_index_core<GFxResourceKey>(const GFxResourceKey&, size_t) const;
+
+// From src/ThirdParty_Scaleform/0x0090BA30_FUN_0090BA30.cpp
+// FUNCTION: 0x0090BA30 std::ghash_set::set_raw_capacity
+template void GTL::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp>::set_raw_capacity(size_t);
+
 // FUNCTION: 0x0090BD30
 GFxResourceWeakLib::GFxResourceWeakLib(GFxResourceLib *pstrongLib)
 {
@@ -19,40 +27,6 @@ GFxResourceWeakLib::~GFxResourceWeakLib()
     GTL::ghash_set<ResourceNode, ResourceNode::HashOp>::iterator ihash;
     for (ihash = Resources.begin(); ihash != Resources.end(); ++ihash)
         ihash->pResource->SetOwnerResourceLib(0);
-}
-
-// FUNCTION: 0x0090BFB0
-void GFxResourceWeakLib::PinResource(GFxResource* pres)
-{
-    GLock::Locker lock(&ResourceLock);
-    if (pStrongLib)
-    {
-        if (!pStrongLib->PinSet.get(pres))
-        {
-            pStrongLib->PinSet.add(pres);
-            pres->AddRef();
-        }
-    }
-}
-
-// FUNCTION: 0x0090C030
-void GFxResourceWeakLib::UnpinResource(GFxResource* pres)
-{
-    GLock::Locker lock(&ResourceLock);
-    if (pStrongLib)
-    {
-        pStrongLib->PinSet.remove(pres);
-        pres->Release();
-    }
-}
-
-// FUNCTION: 0x0090C100
-void GFxResourceWeakLib::RemoveResourceOnRelease(GFxResource *pres)
-{
-    GLock::Locker lock(&ResourceLock);
-    ResourceNode* pnode = Resources.get(pres->GetKey());
-    if (pnode && pnode->IsResource() && pnode->pResource == pres)
-        Resources.remove(pres->GetKey());
 }
 
 // From src/ThirdParty_Scaleform/0x0090BE50_FUN_0090BE50.cpp
@@ -98,6 +72,31 @@ GFxResourceLib::ResolveState GFxResourceWeakLib::BindResourceKey(GFxResourceLib:
     return GFxResourceLib::RS_NeedsResolve;
 }
 
+// FUNCTION: 0x0090BFB0
+void GFxResourceWeakLib::PinResource(GFxResource* pres)
+{
+    GLock::Locker lock(&ResourceLock);
+    if (pStrongLib)
+    {
+        if (!pStrongLib->PinSet.get(pres))
+        {
+            pStrongLib->PinSet.add(pres);
+            pres->AddRef();
+        }
+    }
+}
+
+// FUNCTION: 0x0090C030
+void GFxResourceWeakLib::UnpinResource(GFxResource* pres)
+{
+    GLock::Locker lock(&ResourceLock);
+    if (pStrongLib)
+    {
+        pStrongLib->PinSet.remove(pres);
+        pres->Release();
+    }
+}
+
 // From src/ThirdParty_Scaleform/0x0090C070_FUN_0090C070.cpp
 // FUNCTION: 0x0090C070
 void GFxResourceWeakLib::UnpinAll()
@@ -110,4 +109,13 @@ void GFxResourceWeakLib::UnpinAll()
             (*ihash)->Release();
         pStrongLib->PinSet.clear();
     }
+}
+
+// FUNCTION: 0x0090C100
+void GFxResourceWeakLib::RemoveResourceOnRelease(GFxResource *pres)
+{
+    GLock::Locker lock(&ResourceLock);
+    ResourceNode* pnode = Resources.get(pres->GetKey());
+    if (pnode && pnode->IsResource() && pnode->pResource == pres)
+        Resources.remove(pres->GetKey());
 }

@@ -10,6 +10,24 @@ GFxResourceBinding::GFxResourceBinding() : ResourceLock(0)
     pOwnerDefRes = 0;
 }
 
+// FUNCTION: 0x0091D7F0
+void GFxResourceBinding::GetResourceData_Locked(GFxResourceBindData* out, UInt index) const
+{
+    GLock::Locker lock(&ResourceLock);
+    *out = index < ResourceCount ? pResources[index] : GFxResourceBindData();
+}
+
+// FUNCTION: 0x0091D880
+void GFxResourceBinding::Destroy()
+{
+    if (pResources)
+    {
+        GTL::gdestruct_array(pResources, ResourceCount);
+        GMemory::Free(pResources);
+        pResources = 0;
+    }
+}
+
 // FUNCTION: 0x0091DA20
 GFxResourceBinding::~GFxResourceBinding()
 {

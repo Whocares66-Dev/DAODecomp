@@ -7,7 +7,7 @@ public:
     TemplateShaderParam(void* name, int kind);
     virtual ~TemplateShaderParam();
     virtual void GetMemoryFootprint(int* own, int* children);
-    virtual void vf18();
+    virtual int vf18();
     virtual void SetValue(const void* data, unsigned int size, void* block);
     int unk24;
     int unk28;

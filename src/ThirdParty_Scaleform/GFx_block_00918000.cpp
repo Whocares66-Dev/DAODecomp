@@ -87,17 +87,6 @@ bool Anonymous::FUN_00918000(const Anonymous* other) {
  return unk0 == other->unk0 && unk4 == other->unk4;
 }
 
-// From src/ThirdParty_Scaleform/0x00918060_FUN_00918060.cpp
-// FUNCTION: 0x00918060
-void FUN_00918060(Stub* source, int arg, ...)
-{
-    void* handler = source->GetDword_0x4();
-    if (handler) {
-        typedef void (__thiscall *Callback)(void*, int, int, void*);
-        ((Callback)(*(void***)handler)[1])(handler, 0x11, arg, &arg + 1);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00918110_FUN_00918110.cpp
 // FUNCTION: 0x00918110
 Result* __fastcall FUN_00918110(Result* self, void*, Input* input) {
@@ -154,20 +143,6 @@ GFxResource* ResourceRef::FUN_009181E0(void* owner, unsigned* out) {
     return p;
 }
 
-// From src/ThirdParty_Scaleform/0x00918260_FUN_00918260.cpp
-// FUNCTION: 0x00918260
-void GFxMovieDataDef::vfunction12(void* a, unsigned b) {
-    resource->FUN_00917850(a, b);
-}
-
-// From src/ThirdParty_Scaleform/0x00918320_FUN_00918320.cpp
-// FUNCTION: 0x00918320
-void* Holder::FUN_00918320(void* p)
-{
-    sub.v1(p);
-    return p;
-}
-
 // From src/ThirdParty_Scaleform/0x00918390_FUN_00918390.cpp
 // FUNCTION: 0x00918390
 FUN_00918390_Type& FUN_00918390_Type::operator=(const FUN_00918390_Type& other)
@@ -178,22 +153,4 @@ FUN_00918390_Type& FUN_00918390_Type::operator=(const FUN_00918390_Type& other)
     h = other.h; i = other.i;
     inner.FUN_00913210(*(unsigned short*)((char*)&other+0x30), *(int*)((char*)&other+0x24), *(int*)((char*)&other+0x2c), *(int*)((char*)&other+0x28), *(int*)((char*)&other+0x34));
     return *this;
-}
-
-// From src/ThirdParty_Scaleform/0x009184C0_FUN_009184C0.cpp
-// FUNCTION: 0x009184C0
-void GFxMovieDefImpl::FUN_009184C0()
-{
-    void* object = unk1C->unk10;
-    ((void (__thiscall **)(void*))*(void**)object)[9](object);
-}
-
-// From src/ThirdParty_Scaleform/0x009185E0_FUN_009185E0.cpp
-// FUNCTION: 0x009185E0
-void* GraphicsStructures::ObjectNode::GetOwnerSimulatable()
-{
-    if (reinterpret_cast<ObjectNode*>(reinterpret_cast<char*>(this) - 0x14C)->owner != 0) {
-        return reinterpret_cast<char*>(reinterpret_cast<ObjectNode*>(reinterpret_cast<char*>(this) - 0x14C)->owner) + 0x10;
-    }
-    return 0;
 }

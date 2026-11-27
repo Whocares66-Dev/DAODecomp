@@ -106,7 +106,3 @@ void __fastcall FUN_009252B0(Owner* self)
         ref->FUN_009802B0();
     self->unk0 = -2;
 }
-
-// From src/ThirdParty_Scaleform/0x00925640_FUN_00925640.cpp
-// FUNCTION: 0x00925640
-GFxTextFormat::~GFxTextFormat() throw() {}

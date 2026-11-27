@@ -160,15 +160,3 @@ void HashTable::FUN_0090B500(const unsigned* value, unsigned hash) {
         e->a = value[0]; e->b = value[1]; e->next = -1; e->hash = index;
     }
 }
-
-// From src/ThirdParty_Scaleform/0x0090BCE0_FUN_0090BCE0.cpp
-// FUNCTION: 0x0090BCE0
-void Owner::FUN_0090BCE0(char* param_1) {
-    GLock* lockAddress = (GLock*)((char*)this->lock + 0x14);
-    lockAddress->Lock();
-    this->state = 2;
-    this->inner24.FUN_0090F6E0(param_1);
-    ((Inner28*)((char*)this->lock + 0x28))->FUN_0090B410(&this->value);
-    this->event.SetEvent();
-    lockAddress->Unlock();
-}

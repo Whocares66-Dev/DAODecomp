@@ -114,16 +114,6 @@ bool FUN_00945FE0(float x0,float y0,float x1,float y1,float x2,float y2,float x,
     return d != c;
 }
 
-// From src/ThirdParty_Scaleform/0x00946A50_FUN_00946A50.cpp
-// FUNCTION: 0x00946A50
-ScaleformObject* ScaleformObject::FUN_00946A50(ScaleformObject* object) {
-    unk0 = (int)object;
-    unk4 = 0;
-    if (!(object->state & 0x80) && object->state != 1)
-        object->FUN_00946A30();
-    return this;
-}
-
 // From src/ThirdParty_Scaleform/0x00946A80_FUN_00946A80.cpp
 // FUNCTION: 0x00946A80
 int Context::FUN_00946A80()
@@ -195,17 +185,6 @@ void __fastcall FUN_00947070(ArrayData* self, void*, unsigned index) {
     }
     self->unkC[index] = GMemory::Alloc(0x800);
     ++self->unk4;
-}
-
-// From src/ThirdParty_Scaleform/0x009470E0_FUN_009470E0.cpp
-// FUNCTION: 0x009470E0
-void FUN_009470E0(GThread* thread, int msg, ...)
-{
-    if (thread->GetExitFlag()) {
-        Logger* logger = thread->GetDword_0x4();
-        if (logger)
-            logger->Log(0x31, msg, (&msg) + 1);
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x009471C0_FUN_009471C0.cpp

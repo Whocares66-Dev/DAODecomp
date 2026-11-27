@@ -233,23 +233,6 @@ void Array::FUN_00925040(unsigned n) {
  for(unsigned i=old; i<n; ++i) { Item* p=data+i; if(p) p->Init(); }
 }
 
-// From src/ThirdParty_Scaleform/0x00925520_FUN_00925520.cpp
-// FUNCTION: 0x00925520
-void __fastcall FUN_00925520(State* s) {
-    Block* block = s->freeBlocks;
-    if (block) s->freeBlocks = block->next;
-    else block = (Block*)GMemory::Alloc(0x204);
-    if (block) {
-        s->blocks.PushBack(block);
-        char* oldEnd = s->end;
-        char* newEnd = (char*)block + 0x200;
-        s->start = (char*)block;
-        s->previous = oldEnd - 0x10;
-        s->end = newEnd;
-        s->current = (char*)block;
-    } else s->current -= 0x10;
-}
-
 // From src/ThirdParty_Scaleform/0x00926260_FUN_00926260.cpp
 // FUNCTION: 0x00926260
 void ScaleformArray::Append(const void* value)

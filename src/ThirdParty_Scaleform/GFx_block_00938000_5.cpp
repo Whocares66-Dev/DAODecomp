@@ -95,22 +95,3 @@ void FUN_00939AB0Class::FUN_00939AB0(void* key, Value* value, List* list) {
  if (found) found->FUN_00983480(value);
  else { bool result = false; context->handler.set(this, key, value, &result); }
 }
-
-// From src/ThirdParty_Scaleform/0x00939D10_FUN_00939D10.cpp
-// FUNCTION: 0x00939D10
-int GASSuperObject::vfunction14(int a) {
-    return ((GASObject*)((char*)unk20 + 0x10))->vf34(a);
-}
-
-// From src/ThirdParty_Scaleform/0x0093A830_FUN_0093A830.cpp
-// FUNCTION: 0x0093A830
-void __fastcall FUN_0093A830(State* self, void*, unsigned* arg1, int arg2)
-{
-    Entry** slot = self->entries + self->count - 1;
-    if (*slot) (*slot)->functions->first(*slot);
-    Entry* entry = *slot;
-    if (entry) {
-        entry->payload.FUN_00939BB0(arg1, arg2, self->flag > 6);
-        entry->functions->second(entry, 0);
-    }
-}

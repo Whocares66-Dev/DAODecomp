@@ -211,15 +211,6 @@ GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(int stream, int width, int heig
     jpeg_start_compress(&cinfo, 1);
 }
 
-// From src/ThirdParty_Scaleform/0x0090B0D0_FUN_0090B0D0.cpp
-// FUNCTION: 0x0090B0D0
-int __cdecl FUN_0090B0D0(char* dst, size_t size, const char* format, ...)
-{
-    va_list args;
-    va_start(args, format);
-    return __vsnprintf_s(dst, size, (size_t)-1, format, args);
-}
-
 // From src/ThirdParty_Scaleform/0x0090B0F0_FUN_0090B0F0.cpp
 // FUNCTION: 0x0090B0F0
 void __fastcall FUN_0090B0F0(int* context) {

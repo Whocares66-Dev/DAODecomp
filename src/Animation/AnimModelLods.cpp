@@ -11,9 +11,7 @@ __forceinline bool IsFlag1(const AnimModelLod* lod) { return ((lod->flags >> 1) 
 
 __forceinline bool IsFlag2(const AnimModelLod* lod) { return ((lod->flags >> 2) & 1) != 0; }
 
-namespace std {
-template<> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
-}
+template<> void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 
 
 extern ECBase::ECString g_emptyString;
@@ -297,6 +295,33 @@ void AnimModelLods::PollLoads()
             }
         }
     }
+}
+
+// FUNCTION: 0x00A68B30
+bool AnimModelLods::LoadModel(void* modelNames, const ECBase::ECString& role, int a, int b, int c, int d)
+{
+    bool result = false;
+    ReleaseCurrentLod();
+    ECBase::ECDynArray<ECBase::ECString> names(0);
+    names.push_back(*(ECBase::ECString*)modelNames);
+    CollectModelFiles(&names);
+    int level = GetOwnerLodLevel();
+    ECBase::ECDynArray<ECBase::ECString>* range = &lodNames[level];
+    if (range->RawFirstRef() != 0 && (range->RawLastRef() - range->RawFirstRef()) != 0) {
+        ECBase::ECString* elem = static_cast<ECBase::ECString*>(range->At(0));
+        if (elem->size() > 0) {
+            if ((char)d != 0) {
+                RequestLodModel(level, 0, (int)&role, a, b, c);
+                result = true;
+            } else {
+                Graphics::IBaseObject* model = g_graphics->CreateModelNode(*elem, role, a, b, c);
+                pendingModel = model;
+                int ownerVal = owner->ownerLodLevel;
+                result = ActivatePendingModel(0, ownerVal);
+            }
+        }
+    }
+    return result;
 }
 
 // From src/Animation/0x00A68C60_AnimModelLods_LoadModels.cpp

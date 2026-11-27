@@ -169,19 +169,6 @@ unsigned char Holder::Run(unsigned offset) {
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x00934320_FUN_00934320.cpp
-// FUNCTION: 0x00934320
-void FUN_00934320(State* self) {
- if (self->argCount < 1) { FUN_009333D0(self->args, "Error: KeyIsDown needs one Argument (the key code)\n"); return; }
- int result = ((Reader*)((Lookup)FUN_00983430)(self, 0))->FUN_00983C00(self->args);
- FUN_00934200Class* state = self->pad[2] ? (FUN_00934200Class*)(self->pad[2] - 0x10) : 0;
- bool down = state->FUN_00934200(result);
- Output* output = (Output*)self->pad[1];
- output->FUN_00983360();
- ((char*)output)[4] = down;
- ((char*)output)[0] = 2;
-}
-
 // From src/ThirdParty_Scaleform/0x00934E40_FUN_00934E40.cpp
 // FUNCTION: 0x00934E40
 void __fastcall FUN_00934E40(Table** self, void*, Key** key) {

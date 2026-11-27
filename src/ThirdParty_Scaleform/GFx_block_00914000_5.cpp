@@ -50,20 +50,6 @@ struct Iterator {
 };
 // Advances a hash iterator to the next non-empty entry.
 
-// From src/ThirdParty_Scaleform/0x009172D0_FUN_009172D0.cpp
-// FUNCTION: 0x009172D0
-void Waiter::FUN_009172D0() {
-    int threshold = 1;
-    if (value70 > threshold) return;
-    mutex.Lock();
-    if (value70 <= threshold) {
-        do {
-            condition.Wait(&mutex, -1);
-        } while (value70 <= threshold);
-    }
-    mutex.Unlock();
-}
-
 // From src/ThirdParty_Scaleform/0x00917640_FUN_00917640.cpp
 // FUNCTION: 0x00917640
 void* FUN_00917220::FUN_00917640(unsigned size) {

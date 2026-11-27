@@ -11,8 +11,16 @@ class SoundEventInstance;
 class SoundEmitter;
 class MusicController;
 class SoundPlayParams;
-struct SoundOptions;
 namespace Math { class Vector4f; }
+struct SoundOptions {
+    bool soundOff;
+    bool voiceOff;
+    bool musicOff;
+    unsigned char unk03;
+    float soundSlider;
+    float voiceSlider;
+    float musicSlider;
+};
 
 // A category's ducking event, by category name in SoundManager::categoryDuckingEvents: the event's instance and how many
 // playing instances of that category hold it (LoadCategoryDuckingEvents 0x005BCF60 builds them; SoundEventInstance::Stop
@@ -58,6 +66,8 @@ public:
     bool LoadSoundSettings();                                         // 0x005B5F20
     bool GetSpeakerModeName(ECBase::ECString* name);                  // 0x005B60D0
     void* GetOutputHandle();                                          // 0x005B60F0
+    float VolumeSliderToDecibels(float slider);                       // 0x005B61B0
+    float DecibelsToGain(float decibels);                              // 0x005B6110
     bool SetCategory(void* name, float* gain, float* volume, float* pitch);  // 0x005B6210
     bool SetListenerPosition(float* camera, float* player);           // 0x005B6390
     bool FlushListenerPosition();                                     // 0x005B6440

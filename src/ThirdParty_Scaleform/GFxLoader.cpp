@@ -3,6 +3,8 @@
 #include "GFxLoader.h"
 #include "gfx/GFxLoaderImpl.h"
 
+// FUNCTION: 0x0090C320 GFxSharedState::`scalar deleting destructor'
+
 // From src/ThirdParty_Scaleform/0x0090C400_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C400
 GFxLoader::~GFxLoader() {
@@ -42,4 +44,8 @@ GFxLoader::GFxLoader(const GPtr<GFxFileOpener>& fileOpener, const GPtr<GFxZlibSu
     }
 }
 
-// FUNCTION: 0x0090C320 GFxSharedState::`scalar deleting destructor'
+// FUNCTION: 0x009185E0
+GFxSharedState* GFxLoader::GetSharedImpl() const
+{
+    return pImpl;
+}

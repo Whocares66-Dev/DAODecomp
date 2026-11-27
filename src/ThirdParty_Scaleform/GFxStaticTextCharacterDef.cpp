@@ -2,7 +2,12 @@
 #include "gfx/GFxText.h"
 #include "gfx/GFxStaticTextCharacter.h"
 
-// Constructs an empty static text definition with an identity matrix.
+// FUNCTION: 0x00943280
+bool GFxStaticTextCharacterDef::DefPointTestLocal(const GPointF& point, bool, const GFxCharacter*) const
+{
+    return point.x <= TextRect.Right && point.x >= TextRect.Left &&
+           point.y <= TextRect.Bottom && point.y >= TextRect.Top;
+}
 
 // FUNCTION: 0x00943CF0
 GFxCharacter* GFxStaticTextCharacterDef::CreateCharacterInstance(GFxASCharacter* parent, GFxResourceId id,
@@ -11,6 +16,7 @@ GFxCharacter* GFxStaticTextCharacterDef::CreateCharacterInstance(GFxASCharacter*
     return new GFxStaticTextCharacter(this, binding, parent, id);
 }
 
+// Constructs an empty static text definition with an identity matrix.
 // FUNCTION: 0x009442C0
 GFxStaticTextCharacterDef::GFxStaticTextCharacterDef()
     : Flags(0)

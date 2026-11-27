@@ -92,36 +92,6 @@ struct StreamState {
 };
 // Initializes the decompression stream for the supplied file.
 
-// From src/ThirdParty_Scaleform/0x00914E70_FUN_00914E70.cpp
-// FUNCTION: 0x00914E70
-Wrapper* FUN_00914E70(const char* name, Image* loader, Log* log) {
-    Resource* resource = loader ? (Resource*)loader->Load(name) : 0;
-    if (!resource) {
-        if (log) FUN_00913CB0((char*)log + 20, "Could not load user image \"%s\" - GFxImageLoader failed or not specified\n", name);
-        resource = FUN_00913AE0();
-    }
-    Wrapper* result;
-    if (resource) {
-        Wrapper* p = (Wrapper*)GMemory::Alloc(28);
-        if (p) result = p->FUN_00913D70(resource, 1);
-        else result = 0;
-    } else result = 0;
-    if (resource) ((void (__fastcall *)(Resource*, int))resource->unk8[1])(resource, 0);
-    return result;
-}
-
-// From src/ThirdParty_Scaleform/0x00914EF0_FUN_00914EF0.cpp
-// FUNCTION: 0x00914EF0
-void __fastcall FUN_00914EF0(int* object) {
-    int* handler = (int*)object[2];
-    if (handler) {
-        typedef void (__fastcall *Callback)(int*, int);
-        Callback* callbacks = (Callback*)handler[2];
-        callbacks[1](handler, 0);
-    }
-    object[0] = -2;
-}
-
 // From src/ThirdParty_Scaleform/0x00914F10_FUN_00914F10.cpp
 // FUNCTION: 0x00914F10
 void Buffer::FUN_00914F10(RefObject** value, unsigned hash) {
@@ -160,58 +130,6 @@ void Buffer::FUN_00914F10(RefObject** value, unsigned hash) {
         entry->unk4 = hash;
         entry->unk0 = 0xffffffff;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x009154A0_FUN_009154A0.cpp
-// FUNCTION: 0x009154A0
-int HashTable::Find(const int* value, int index) {
-    int result = index;
-    HashNode* node = (HashNode*)((char*)entries + 8) + index;
-    if (node->next != -2 && node->key == index) {
-        while (node->key != index || node->object->value != *value) {
-            result = node->next;
-            if (result == -1) return -1;
-            node = (HashNode*)((char*)entries + 8) + result;
-        }
-        return result;
-    }
-    return -1;
-}
-
-// From src/ThirdParty_Scaleform/0x00915B00_FUN_00915B00.cpp
-// FUNCTION: 0x00915B00
-bool GThread::GetExitFlag() const
-{
-    return ((this->unk18 >> 4) & 1) != 0;
-}
-
-// From src/ThirdParty_Scaleform/0x00915B10_FUN_00915B10.cpp
-// FUNCTION: 0x00915B10
-unsigned int __fastcall FUN_00915B10(const unsigned int* value)
-{
-    return (value[3] >> 1) & 1;
-}
-
-// From src/ThirdParty_Scaleform/0x00915B20_FUN_00915B20.cpp
-// FUNCTION: 0x00915B20
-float FUN_00915B20(float param_1)
-{
-    return param_1 / 20.0;
-}
-
-// From src/ThirdParty_Scaleform/0x009165C0_FUN_009165C0.cpp
-// FUNCTION: 0x009165C0
-void ScaleformState::FUN_009165C0(float* out) {
-    unk15 = 0;
-    int seed = FUN_00915F70(5);
-    int value = FUN_00916080(seed);
-    out[0] = (float)value;
-    value = FUN_00916080(seed);
-    out[2] = (float)value;
-    value = FUN_00916080(seed);
-    out[1] = (float)value;
-    value = FUN_00916080(seed);
-    out[3] = (float)value;
 }
 
 // From src/ThirdParty_Scaleform/0x00916B00_FUN_00916B00.cpp

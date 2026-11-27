@@ -1,5 +1,7 @@
 #include "Input.h"
 #include "InputModeGroup.h"
+#include "Input/DeviceStates.h"
+#include "Input/StateAnswer.h"
 #include <windows.h>
 #include "InputModes.h"
 #include "Eclipse/GroupedInputMappings.h"
@@ -16,6 +18,7 @@ extern CRules* g_rules;
 
 // The executable calls this instantiation out of line.
 template<> void std::list<unsigned int>::push_back(const unsigned int&);
+template<> unsigned int& std::list<unsigned int>::front();
 
 // FUNCTION: 0x006DC880
 void Input::AllowModes(const ECBase::ECString& text, const ECBase::ECString* names, unsigned int count)
@@ -569,6 +572,69 @@ int Input::AppendBindingPair(int* key1, int* key2, int* input)
     key2 = (int*)(bindings.InlineSize() - 1);
     map[*input].push_back(*(unsigned int*)&key2);
     return bindings.InlineSize() - 1;
+}
+
+// FUNCTION: 0x008924F0
+int Input::IntValue(int* param_1)
+{
+    int* key = param_1;
+    if (!((InputModes*)InputModes::Get())->AllowsInput((unsigned int*)key))
+        return 0;
+    BindingList* lst = &map[*key];
+    unsigned int idx = static_cast<volatile unsigned int&>(lst->front());
+    InputBinding* b;
+    b = (InputBinding*)&bindings[idx];
+    int* p = b->FirstKey((int*)&param_1);
+    if (*p == 0)
+        return 0;
+    StateAnswer ans;
+    ((DeviceStates*)DeviceStates::Get())->GetInputState((unsigned*)b->FirstKey((int*)&param_1), &ans);
+    return ans.AsInt();
+}
+
+// FUNCTION: 0x008925B0
+float Input::FloatValue(int* param_1)
+{
+    int* key = param_1;
+    if (!((InputModes*)InputModes::Get())->AllowsInput((unsigned int*)key))
+        return 0.0f;
+    BindingList* lst = &map[*key];
+    unsigned int idx = static_cast<volatile unsigned int&>(lst->front());
+    InputBinding* b;
+    b = (InputBinding*)&bindings[idx];
+    int* p = b->FirstKey((int*)&param_1);
+    if (*p == 0)
+        return 0.0f;
+    StateAnswer ans;
+    ((DeviceStates*)DeviceStates::Get())->GetInputState((unsigned int*)b->FirstKey((int*)&param_1), &ans);
+    return ans.AsFloat();
+}
+
+// FUNCTION: 0x00892670
+int* Input::AxisPair(int* out, int* key)
+{
+    int* k = key;
+    if (((InputModes*)InputModes::Get())->AllowsInput((unsigned int*)k)) {
+        BindingList* lst = &map[*k];
+        unsigned int idx = static_cast<volatile unsigned int&>(lst->front());
+        InputBinding* b;
+        b = (InputBinding*)&bindings[idx];
+        if (*b->FirstKey((int*)&key) != 0) {
+            if (*b->SecondKey((int*)&key) != 0) {
+                StateAnswer a;
+                StateAnswer c;
+                ((DeviceStates*)DeviceStates::Get())->GetInputState((unsigned*)b->FirstKey((int*)&key), &a);
+                ((DeviceStates*)DeviceStates::Get())->GetInputState((unsigned*)b->SecondKey((int*)&key), &c);
+                int hi = c.AsInt();
+                out[0] = a.AsInt();
+                out[1] = hi;
+                return out;
+            }
+        }
+    }
+    out[1] = 0;
+    out[0] = 0;
+    return out;
 }
 
 // FUNCTION: 0x00892820

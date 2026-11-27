@@ -32,6 +32,7 @@
 #include "NameRegistry.h"
 #include "ClientAIMaster.h"
 #include "SaveLoadProxy.h"
+#include "ResumeGameMessage.h"
 #include "ScreenFade.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/TokenStringObserver.h"
@@ -257,6 +258,13 @@ void CClientExoApp::DeleteSaveGame()
         ::operator delete(sg);
         saveGame = 0;
     }
+}
+
+// Inline linkage keeps VC8 from propagating the callee's register usage into RegisterClass.
+// FUNCTION: 0x005D4A50
+inline __declspec(noinline) Messages::ClassInfo* CClientExoApp::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
 
 // From src/App/0x005D4F20_CClientExoApp_SetGUISystem.cpp
@@ -734,6 +742,15 @@ void CClientExoApp::AutosaveAndWaitForLoading()
         GameModeController* c = g_clientExoApp->gameModeController;
         c->Update(s_updateSeconds);
     }
+}
+
+// FUNCTION: 0x005D5FD0
+void CClientExoApp::SendResumeGame()
+{
+    g_clientExoApp->unk204 = 1;
+    ResumeGameMessage msg;
+    SaveLoadProxy* proxy = g_clientExoApp->saveLoadProxy;
+    Messages::Send(&msg, proxy);
 }
 
 // From src/App/0x005D6060_CClientExoApp_SendLoadExternalSave.cpp

@@ -111,24 +111,6 @@ void GFxShapeNoStyles::vfunction7(int param_1, float param_2) {
     FUN_0094A7D0(param_1, param_2);
 }
 
-// From src/ThirdParty_Scaleform/0x0094CAA0_FUN_0094CAA0.cpp
-// FUNCTION: 0x0094CAA0
-GFxConstShapeWithStyles::GFxConstShapeWithStyles() {
-    flags |= 0xc0;
-    unk48 = 100.0f;
-    unk30 = 0; unk34 = 0; unk38 = 0; unk3c = 0; unk44 = 0; unk40 = 0;
-    unk4c = 0; unk50 = 0; unk54 = 0; unk58 = 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0094CDB0_FUN_0094CDB0.cpp
-// FUNCTION: 0x0094CDB0
-int GFxShapeWithStyles::vfunction11(unsigned* out) {
-    *out = field_0x60;
-    if (field_0x60 > 0)
-        return field_0x5C;
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0094D360_FUN_0094D360.cpp
 // FUNCTION: 0x0094D360
 void* GMemoryBuffer::Resize(unsigned int requested) {
@@ -144,13 +126,6 @@ reallocate:
     capacity = newSize;
 done:
     return data;
-}
-
-// From src/ThirdParty_Scaleform/0x0094D660_FUN_0094D660.cpp
-// FUNCTION: 0x0094D660
-void GFxMovieRoot::FUN_0094D660(int value) {
-    unk84 = value;
-    vf20(&unk38);
 }
 
 // From src/ThirdParty_Scaleform/0x0094D8A0_FUN_0094D8A0.cpp

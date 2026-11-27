@@ -81,23 +81,6 @@ unsigned char FUN_0091A770(void* context, int a, int b, int c);
 
 // Forwards the request to FUN_0091A770, locking around it when the state is below 2.
 
-// From src/ThirdParty_Scaleform/0x00918300_FUN_00918300.cpp
-// FUNCTION: 0x00918300
-GFxMovieDataDef* GFxMovieDataDef::vfunction1(unsigned char flags)
-{
-    this->GFxMovieDataDef::~GFxMovieDataDef();
-    if (flags & 1) {
-        GMemory::Free(this);
-    }
-    return this;
-}
-
-// From src/ThirdParty_Scaleform/0x009184D0_FUN_009184D0.cpp
-// FUNCTION: 0x009184D0
-float GFxMovieDefImpl::vfunction9() {
-    return unk1C->unk10->unk1C->unk3C;
-}
-
 // From src/ThirdParty_Scaleform/0x00918890_FUN_00918890.cpp
 // FUNCTION: 0x00918890
 void* Object::FUN_00918890(const int* other)

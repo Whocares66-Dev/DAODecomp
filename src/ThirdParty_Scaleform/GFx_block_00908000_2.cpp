@@ -79,16 +79,6 @@ struct HashSet { HashTable* table; unsigned FindIndex(const unsigned* key, unsig
 struct PairOut { void* first; unsigned second; };
 struct RangeOwner { unsigned* data; void Get(PairOut* out); };
 
-// From src/ThirdParty_Scaleform/0x0090A940_FUN_0090A940.cpp
-// FUNCTION: 0x0090A940
-void GJPEGInputImpl_jpeglib::vfunction2() {
-    unsigned* p = unk20;
-    if (p) {
-        p[1] = 0;
-        p[0] = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x0090AB80_FUN_0090AB80.cpp
 // FUNCTION: 0x0090AB80
 Source* __fastcall FUN_0090AB80(Source* self, int, Object* input) {

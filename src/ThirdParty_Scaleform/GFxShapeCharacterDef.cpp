@@ -26,3 +26,11 @@ void GFxShapeCharacterDef::vf20_00910960(UInt* a, UInt* b) const
 {
     shape.vf18(a, b);
 }
+
+// FUNCTION: 0x00918320
+GRectF GFxShapeCharacterDef::GetRectBoundsLocal() const
+{
+    GRectF bounds;
+    shape.vf01_00948970(&bounds);
+    return bounds;
+}

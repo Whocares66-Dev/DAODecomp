@@ -67,26 +67,6 @@ public:
 
 // Reads a two-word indexed entry while holding the object's lock.
 
-// From src/ThirdParty_Scaleform/0x009155A0_FUN_009155A0.cpp
-// FUNCTION: 0x009155A0
-void Table::FUN_009155A0(Obj** p) {
-    Obj* o = *p;
-    unsigned h = GetHash(p);
-    Hdr* d = data;
-    if (d) {
-        int i = Find(p, d->mask & h);
-        if (i >= 0) {
-            Obj** slot = (Obj**)((char*)d + 0x10 + i * 12);
-            Obj* q = o;
-            if (q) q->vt->addref(q);
-            if (*slot) (*slot)->vt->release(*slot, 0);
-            *slot = *p;
-            return;
-        }
-    }
-    FUN_00914F10(p, h);
-}
-
 // From src/ThirdParty_Scaleform/0x00917220_FUN_00917220.cpp
 // FUNCTION: 0x00917220
 unsigned* FUN_00917220::Add(unsigned size)

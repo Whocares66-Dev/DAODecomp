@@ -19,6 +19,7 @@ template<> inline ECBase::ECDynArray<unsigned int>::~ECDynArray() {}
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNode.h"
+#include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "Physics/PhysicsObject.h"
 
 extern CRules* g_rules;
@@ -91,6 +92,18 @@ void AnimBaseWield::UpdateModelLoads()
         (*p)->PollLoads();
         ++p;
     }
+}
+
+// FUNCTION: 0x00A669C0
+char AnimBaseWield::LodLevelFromBand(int a, int b)
+{
+    char r = AnimBase::LodLevelFromBand(a, b);
+    if (r) {
+        for (int i = 0; i < 2; ++i) {
+            weaponLods[i]->ReloadModel(b);
+        }
+    }
+    return r;
 }
 
 // FUNCTION: 0x00A66A00
@@ -347,6 +360,46 @@ void AnimBaseWield::SetTintColor(const Vector3* color, bool skipCompare)
     AnimBase::SetTintColor(color, false);
 }
 
+// FUNCTION: 0x00A67080
+void AnimBaseWield::SetColorAlpha(float a)
+{
+    AnimModelLods** p = weaponLods;
+    int i = 2;
+    do {
+        if (*p != 0) {
+            Graphics::IBaseObject* m = (*p)->currentModel;
+            if (m != 0) {
+                m->SetTintAlpha(&a);
+            }
+        }
+        ++p;
+        --i;
+    } while (i != 0);
+    AnimBase::SetColorAlpha(a);
+}
+
+// FUNCTION: 0x00A670D0
+void AnimBaseWield::SetColor(void* colour)
+{
+    if (Math::VectorUA4f::NotEquals4(static_cast<float*>(colour), &color.x)) {
+        AnimModelLods** p = weaponLods;
+        int n = 2;
+        do {
+            AnimModelLods* lods = *p;
+            if (lods != 0) {
+                Graphics::IBaseObject* m = lods->currentModel;
+                if (m != 0) {
+                    reinterpret_cast<void (__thiscall*)(Graphics::IBaseObject*, const void*)>(
+                        (*reinterpret_cast<void***>(m))[70])(m, colour);
+                }
+            }
+            ++p;
+            --n;
+        } while (n != 0);
+    }
+    AnimBase::SetColor(colour);
+}
+
 // FUNCTION: 0x00A67130
 unsigned int AnimBaseWield::GetModelStateBits()
 {
@@ -494,3 +547,40 @@ bool AnimBaseWield::SetWeaponHeraldryMap(unsigned char slot, const ECBase::ECStr
     }
     return true;
 }
+
+// FUNCTION: 0x00A676F0
+void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
+{
+    int slot = 3;
+    do {
+        Graphics::IBaseObject* w = GetWeapon(slot);
+        if (w != 0) {
+            GraphicsStructures::Object* weapon = reinterpret_cast<GraphicsStructures::Object*>(reinterpret_cast<char*>(w) - 8);
+            if (weapon != 0) {
+                static ECBase::ECDynArray<unsigned int> s_nodeList(0);
+                s_nodeList.resize(0);
+                Graphics::IBaseObject* host = reinterpret_cast<Graphics::IBaseObject*>(reinterpret_cast<char*>(weapon) + 8);
+                host->GetNodesOfKind(0x15, &s_nodeList);
+                for (unsigned j = 0; j < s_nodeList.size(); ++j) {
+                    Graphics::IRenderableNode* elem = reinterpret_cast<Graphics::IRenderableNode*>(s_nodeList[j]);
+                    GraphicsStructures::ObjectNodeWeapontrail* n = static_cast<GraphicsStructures::ObjectNodeWeapontrail*>(elem);
+                    if (n->enabled != enabled) {
+                        n->curved = true;
+                        n->enabled = enabled;
+                        n->resetPending = enabled;
+                        bool disabled = !enabled;
+                        n->fading = disabled;
+                        if (disabled) {
+                            n->fadeProgress = 0.0f;
+                        }
+                    }
+                }
+            }
+        }
+        ++slot;
+    } while (slot < 5);
+}
+
+// FUNCTION: 0x00AD94C0 `AnimBaseWield::LoadWeapon'::`9'::`dynamic atexit destructor for 's_meshList''
+
+// FUNCTION: 0x00AD94D0 `AnimBaseWield::SetWeaponTrailsEnabled'::`10'::`dynamic atexit destructor for 's_nodeList''

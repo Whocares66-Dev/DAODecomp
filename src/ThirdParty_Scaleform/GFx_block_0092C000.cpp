@@ -150,13 +150,6 @@ bool FUN_0092F970_Type::FUN_0092F970(const StringRef* other) const {
     return strcmp(ref->text, other->node->text) > 0;
 }
 
-// From src/ThirdParty_Scaleform/0x0092F9C0_FUN_0092F9C0.cpp
-// FUNCTION: 0x0092F9C0
-bool FUNHolder::FUN_0092F9C0(const FUNHolder& other) const {
-    if (!other.value->value) other.value->FUN_009808A0();
-    return value->value == other.value->value;
-}
-
 // From src/ThirdParty_Scaleform/0x0092F9F0_FUN_0092F9F0.cpp
 // FUNCTION: 0x0092F9F0
 char __fastcall FUN_0092F9F0(const char* self, void*, const char* other) { char a=*self; char b=*other; if (a != b) return helper(a,b); return true; }

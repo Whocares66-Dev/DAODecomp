@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "GraphicsStructures/SpeedTreeLibrary.h"
+#include "GraphicsStructures/SpeedTreeModel.h"
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
 #include "Math/VectorUA4f.h"
@@ -106,4 +107,15 @@ void __cdecl SpeedTree::GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInsta
     GraphicsStructures::SpeedTreeLibrary* library = static_cast<GraphicsStructures::SpeedTreeLibrary*>(instance->model->library);
     *outData = &library->leafAngles[instance->slotIndex][0];
     *outSize = 0x140;
+}
+
+// FUNCTION: 0x00532A10
+void GraphicsStructures::SpeedTreeLibrary::UpdateModels()
+{
+    SpeedTreeModel** end;
+    SpeedTreeModel** begin;
+    models.GetRange(&begin, &end);
+    for (SpeedTreeModel** model = begin; model < end; ++model) {
+        (*model)->UpdateShaderConstants();
+    }
 }

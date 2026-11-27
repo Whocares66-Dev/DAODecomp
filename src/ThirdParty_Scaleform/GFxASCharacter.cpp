@@ -13,6 +13,38 @@ bool EmitGetScriptMemberRaw(GFxASCharacter& character, GASStringContext* context
 }
 #pragma inline_depth()
 
+// FUNCTION: 0x0091FC90 GFxASCharacter::SetBlendMode
+#pragma inline_depth(0)
+void EmitGFxASCharacter_SetBlendMode(GFxASCharacter* character, GRenderer::BlendType blend)
+{
+    character->GFxASCharacter::SetBlendMode(blend);
+}
+#pragma inline_depth()
+
+// FUNCTION: 0x0091FCD0 GFxASCharacter::GetVisible
+#pragma inline_depth(0)
+bool EmitGFxASCharacter_GetVisible(const GFxASCharacter* character)
+{
+    return character->GFxASCharacter::GetVisible();
+}
+#pragma inline_depth()
+
+// FUNCTION: 0x0091FCE0 GFxASCharacter::GetAcceptAnimMoves
+#pragma inline_depth(0)
+bool EmitGFxASCharacter_GetAcceptAnimMoves(const GFxASCharacter* character)
+{
+    return character->GFxASCharacter::GetAcceptAnimMoves();
+}
+#pragma inline_depth()
+
+// FUNCTION: 0x0091FD20 GFxASCharacter::SetDisplayCallback
+#pragma inline_depth(0)
+void EmitGFxASCharacter_SetDisplayCallback(GFxASCharacter* character, void (*callback)(void*), void* data)
+{
+    character->GFxASCharacter::SetDisplayCallback(callback, data);
+}
+#pragma inline_depth()
+
 // FUNCTION: 0x0091FD40
 void GFxASCharacter::DoDisplayCallback()
 {

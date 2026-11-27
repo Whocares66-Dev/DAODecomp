@@ -10,6 +10,24 @@
 
 int __cdecl FUN_0090B0D0(char*, size_t, const char*, ...);
 
+// FUNCTION: 0x0091FA10 GASEnvironment::CreateConstString
+extern GASString (GASEnvironment::*const MakeConstActionString)(const char*) const = &GASEnvironment::CreateConstString;
+
+// FUNCTION: 0x0091FA50 GASEnvironment::CreateString
+extern GASString (GASEnvironment::*const MakeActionString)(const GFxString&) const = &GASEnvironment::CreateString;
+
+// FUNCTION: 0x00930CC0
+GFxLog* GASEnvironment::GetLog() const
+{
+    return Target->GetLog();
+}
+
+// FUNCTION: 0x00930CD0
+bool GASEnvironment::IsVerboseAction() const
+{
+    return Target->GetMovieRoot()->VerboseAction;
+}
+
 // FUNCTION: 0x00930CF0
 bool GASEnvironment::IsVerboseActionErrors() const
 {
@@ -31,6 +49,12 @@ __forceinline void GFxActionLogger::LogScriptMessageVarg(LogMessageType type, co
         pLog->LogMessageVarg(type, format, args);
 }
 
+// FUNCTION: 0x00930D10
+GFxMovieRoot* GASEnvironment::GetMovieRoot() const
+{
+    return Target->GetMovieRoot();
+}
+
 // FUNCTION: 0x009333D0
 void GASEnvironment::LogScriptError(const char* format, ...) const
 {
@@ -46,6 +70,17 @@ void GASEnvironment::LogScriptError(const char* format, ...) const
     va_end(args);
 }
 
+// FUNCTION: 0x00933850
+GASLocalFrame* GASEnvironment::GetTopLocalFrame(int offset) const
+{
+    int count = LocalFrames.size() - offset;
+    if (count)
+        return LocalFrames[count - 1];
+    return 0;
+}
+
+// FUNCTION: 0x00933870 GASEnvironment::ParsePath
+
 // FUNCTION: 0x00933A40
 GASFunctionRef GASEnvironment::GetConstructor(GASBuiltinType classNameArg)
 {
@@ -55,6 +90,17 @@ GASFunctionRef GASEnvironment::GetConstructor(GASBuiltinType classNameArg)
     {
         return ctorVar.ToFunction(this);
     }
+    return 0;
+}
+
+// FUNCTION: 0x00935650
+GFxASCharacter* GASEnvironment::FindTargetByValue(const GASValue& value)
+{
+    if (value.GetType() == GASValue::CHARACTER)
+        return value.ToASCharacter(this);
+    if (value.GetType() == GASValue::STRING)
+        return FindTarget(value.ToString(this));
+    LogScriptError("Error: Invalid movie clip path; neither string nor object\n");
     return 0;
 }
 
@@ -282,6 +328,14 @@ GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType typeArg) const
     GPtr<GASObject> resultVar;
     Prototypes.get(typeArg, &resultVar);
     return resultVar;
+}
+
+// FUNCTION: 0x0093A830
+void GASEnvironment::AddLocal(const GASString& name, const GASValue& value)
+{
+    GPtr<GASLocalFrame> frame = LocalFrames[LocalFrames.size() - 1];
+    if (frame)
+        frame->Variables.set_CaseCheck(name, value, IsCaseSensitive());
 }
 
 // FUNCTION: 0x0093A8F0

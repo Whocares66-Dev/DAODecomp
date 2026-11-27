@@ -359,7 +359,7 @@ public:
     void CreatePhysicsController(float a, float b);
     void SetCombatTrees(int on);  // 0x006A7F30
     bool MeetsItemPropertyCondition(CCItem* item, volatile unsigned int propertyIndex);  // 0x006ACF60
-    bool MeetsItemRequirement(CCItem* item, float param2);  // 0x006ACEB0
+    bool MeetsItemRequirement(CCItem* item, int index);  // 0x006ACEB0
     void MoveLootToBag(CCPlaceable* bag);  // 0x006B9620
     void MoveToLocation(Math::Vector4f* point, int run, float distance, int playerIssued, int delay);  // 0x006ADF70
     MovementPath* Movement();  // 0x006A2570

@@ -134,19 +134,6 @@ struct ScaleformSettings00947160 {
 
 // Initializes the 0x4d-byte Scaleform settings record with defaults.
 
-// From src/ThirdParty_Scaleform/0x00944880_GFxPathAllocator_dtor.cpp
-// FUNCTION: 0x00944880
-GFxPathAllocator::~GFxPathAllocator()
-{
-    Page* page = pFirstPage;
-    while (page)
-    {
-        Page* following = page->pNext;
-        GMemory::Free(page);
-        page = following;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009459B0_FUN_009459B0.cpp
 // FUNCTION: 0x009459B0
 void Context::FUN_009459B0(int* out) {
@@ -170,15 +157,6 @@ void Context::FUN_009459B0(int* out) {
     out[4] = p - out;
     ++unk4;
     unk0->FUN_00944C90();
-}
-
-// From src/ThirdParty_Scaleform/0x00945AD0_FUN_00945AD0.cpp
-// FUNCTION: 0x00945AD0
-void GFxShapeNoStyles::vfunction19(unsigned* param1, unsigned* param2) {
-    if (param1 != 0)
-        *param1 = unk44;
-    if (param2 != 0)
-        *param2 = unk40;
 }
 
 // From src/ThirdParty_Scaleform/0x00945E10_FUN_00945E10.cpp
@@ -221,54 +199,6 @@ int Obj::FUN_009461D0(Arg* arg) {
  int result = -1;
  if ((flags & 0x40) && arg->kind == 1) Select(arg, result);
  return result;
-}
-
-// From src/ThirdParty_Scaleform/0x00946320_FUN_00946320.cpp
-// FUNCTION: 0x00946320
-void __stdcall FUN_00946320(int value)
-{
-    FUN_009448A0(value, value);
-}
-
-// From src/ThirdParty_Scaleform/0x00946840_FUN_00946840.cpp
-// FUNCTION: 0x00946840
-void ScaleformState::FUN_00946840(int x,int y,unsigned n) {
- unsigned char old = bits;
- x1=x; x0=x; y1=y; y0=y;
- if(n>old) { bits=(unsigned char)n; return; }
- if(n==0) {
- unsigned a; if (x==0) a=0; else { if(x<0) x=-x; a=x*2; }
- unsigned b; if (y==0) b=0; else { if(y<0) y=-y; b=y*2; }
- unsigned v=a|b; unsigned r;
- if(v<0x8000) {
-  if(v<0x80) {
-   if(v<8) { if(v<2) r=(v<1) ? 0 : 1; else r=(v<4) ? 2 : 3; }
-   else if(v<0x20) r=(v<0x10) ? 4 : 5; else r=(v<0x40) ? 6 : 7;
-  } else if(v<0x800) { if(v<0x200) r=(v<0x100) ? 8 : 9; else r=(v<0x400) ? 10 : 11; }
-  else if(v<0x2000) r=(v<0x1000) ? 12 : 13; else r=(v<0x4000) ? 14 : 15;
- } else if(v<0x800000) {
-  if(v<0x80000) { if(v<0x20000) r=(v<0x10000) ? 16 : 17; else r=(v<0x40000) ? 18 : 19; }
-  else if(v<0x200000) r=(v<0x100000) ? 20 : 21; else r=(v<0x400000) ? 22 : 23;
- } else if(v<0x8000000) { if(v<0x2000000) r=(v<0x1000000) ? 24 : 25; else r=(v<0x4000000) ? 26 : 27; }
- else if(v<0x20000000) r=(v<0x10000000) ? 28 : 29; else if(v<0x40000000) r=30; else r=(v<0x80000000) ? 31 : 32;
- unsigned char result=(unsigned char)r; if (old >= result) result=old; bits=result;
- }
-}
-
-// From src/ThirdParty_Scaleform/0x00946A10_FUN_00946A10.cpp
-// FUNCTION: 0x00946A10
-void GFxConstShapeNoStyles::vfunction19(int a, int b) {
-    FUN_00945A70(unk30, a, b);
-}
-
-// From src/ThirdParty_Scaleform/0x00946A30_FUN_00946A30.cpp
-// FUNCTION: 0x00946A30
-void ScaleformObject::FUN_00946A30() {
-    if (state != 1) {
-        do {
-            FUN_00944C90();
-        } while (state == 3);
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x00947120_FUN_00947120.cpp

@@ -6,8 +6,11 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
+#include "Core/ListQueue.h"
 
 class LocString;
+namespace Messages { class Message; class MessageReceiver; }
+namespace ECInput { struct Event; }
 template<class T> class WStringMap;
 
 class InputMapper {
@@ -17,7 +20,11 @@ public:
         KeyWord() : word(0), state(0) {}
         KeyWord(const unsigned int *first, const unsigned int *second);
         void * StripModifiers(void *out);
-        int operator<(const unsigned int *other) const;
+        KeyWord StripModifiers();  // 0x008807B0
+        int operator<(const unsigned int *other) const;  // 0x00880BE0
+        __forceinline bool operator<(const KeyWord& other) const {
+            return static_cast<unsigned char>(operator<(&other.word)) != 0;
+        }
         int operator==(const unsigned int *other) const;
         bool operator==(const unsigned int *other);
         bool operator!=(const unsigned int *other);
@@ -55,24 +62,31 @@ public:
         KeyRecord* Get(const int* code);                     // 0x00880FF0, ret 4: find(*code)'s value or the default
         bool Add(const int& code, const KeyRecord& record);  // 0x00881C70, ret 8: insert(pair(code, record)).second
     };
+    typedef Core::ListQueue<unsigned int> MappingList;
+    typedef Map<KeyWord, MappingList> BindingMap;
+
     InputMapper();  // 0x0087D280
     static void BuildKeyNames();  // 0x00882680
     static WStringMap<unsigned int> s_keyCodesByName;  // 0x00C3B7D4
     static InputMapper* Get();  // 0x0087D320
     unsigned int AddEntry(unsigned int* word, unsigned int* state, ECBase::ECString* text, bool* flag);  // 0x0087D480
-    void CollectMessages(void* entries, std::vector<unsigned>* out);  // 0x0087C950 (entries: ECList<unsigned>*)
+    void CollectMessages(ECBase::ECList<unsigned int>* entries, std::vector<Messages::Message*>* out);  // 0x0087C950
     void Dispatch();  // 0x0087D690
     static KeyWord __cdecl MergeEvent(const unsigned* keyWord, const unsigned* volatile event);  // 0x008807E0
     int IsKeyValidForEntry(unsigned index, unsigned* key);  // 0x0087B970
     void SetMappingValue(unsigned int index, const void* key);  // 0x0087D5A0 (key: InputWord)
 
-    void* receiver;  // +0x0
+    Messages::MessageReceiver* receiver;  // +0x0
     ECBase::ECDynArray<Entry> texts;  // +0x4 std::vector<Entry>
-    char byKeyWithModifiers[0x24];  // +0x14 Map<KeyWord, ListQueue<Entry*> >
-    char byKeyWithoutModifiers[0x24];  // +0x38 Map<KeyWord, ListQueue<Entry*> >
+    BindingMap byKeyWithModifiers;  // +0x14
+    BindingMap byKeyWithoutModifiers;  // +0x38
     unsigned char remapping;  // +0x5C
     unsigned char unk5D;  // +0x5D
     char pad5E[2];
+
+private:
+    void DispatchMapped(ECBase::ECDynArray<ECInput::Event>& events,
+                        ECBase::ECDynArray<Messages::Message*>& messages);
 };
 typedef char InputMapper_KeyRecordMap_size[sizeof(InputMapper::KeyRecordMap) == 0x38 ? 1 : -1];
 typedef char InputMapper_size[sizeof(InputMapper) == 0x60 ? 1 : -1];

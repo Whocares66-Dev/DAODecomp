@@ -5529,17 +5529,17 @@ bool CCCreature::CanLevelUp()
 
 // From src/Game/0x006ACEB0_CCCreature_MeetsItemRequirement.cpp
 // FUNCTION: 0x006ACEB0
-bool CCCreature::MeetsItemRequirement(CCItem* item, float param2)
+bool CCCreature::MeetsItemRequirement(CCItem* item, int index)
 {
     bool result = false;
     if (item != 0) {
         float local = 0.0f;
         int prop = 0;
-        item->GetRequirement(*(int*)&param2, &prop, &local, this);
+        item->GetRequirement(index, &prop, &local, this);
         CCCreatureStats* s = stats.Get();
-        param2 = ((CreatureProperties*)((char*)s + 0x190))->GetTotal(prop);
-        result = !(GetParty() != 0 && GetParty()->IsInPartyPool(CGameObject_data.Get())) || (param2 < 1e-6f)
-            || (local <= param2);
+        float total = s->properties.GetTotal(prop);
+        result = !(GetParty() != 0 && GetParty()->IsInPartyPool(CGameObject_data.Get())) || (total < 1e-6f)
+            || (local <= total);
     }
     return result;
 }

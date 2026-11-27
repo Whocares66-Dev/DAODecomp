@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFunctions.h"
 // GFxString: reference-counted UTF-8 strings, and GFxWStringBuffer, a growable wide-character buffer.
 #include <ctype.h>
 #include <wctype.h>
@@ -10,6 +11,23 @@
 GFxString::DataDesc GFxString::NullData = {UPInt(1) << 31, 0, 1, {0}};
 
 // How much to allocate for a buffer that must hold count bytes.
+// From src/ThirdParty_Scaleform/0x0090C600_FUN_0090C600.cpp
+// FUNCTION: 0x0090C600
+bool FUN_0090C600(GFxString* pathArg)
+{
+    SPInt iVar;
+    for (iVar = SPInt(pathArg->GetLength()) - 1; iVar >= 0; --iVar)
+    {
+        UInt32 charVar = pathArg->GetCharAt(iVar);
+        if ((charVar == '/') || (charVar == '\\'))
+        {
+            *pathArg = pathArg->Substring(0, iVar + 1);
+            break;
+        }
+    }
+    return (iVar >= 0);
+}
+
 // FUNCTION: 0x0090EE90
 static UPInt RoundUp(UPInt count)
 {

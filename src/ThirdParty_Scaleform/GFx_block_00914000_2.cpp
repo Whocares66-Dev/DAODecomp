@@ -169,57 +169,6 @@ struct PositionInfo {
 struct Value { int pad[14]; unsigned char flag; };
 struct Owner { int pad[9]; Value* value; };
 
-// From src/ThirdParty_Scaleform/0x00915070_FUN_00915070.cpp
-// FUNCTION: 0x00915070
-int __fastcall FUN_00915070(void* self, void*, const char* name, unsigned flags) {
- GFxLoadStates* p = (GFxLoadStates*)GMemory::Alloc(0x54);
- if (p) { GRefCountBaseImpl::InitNewRefCountMem(p); p = ::new(p) GFxLoadStates((GFxLoaderImpl*)self, 0, 0); } else p = 0;
- if (flags & 0x40) p->unk44 = 1;
- if (!p->unk38.p) { ((Ref*)p)->vt->release(p, 0); return 0; }
- struct { int zero; Object s; int* q; } local;
- local.zero = 0;
- local.s.FUN_0090F2A0(name);
- FUN_0090F280(&local.q);
- int result = FUN_009145A0(p, &local.zero, flags, 0);
- releaseData((Data*)local.q);
- releaseData(local.s.data);
- ((Ref*)p)->vt->release(p, 0);
- return result;
-}
-
-// From src/ThirdParty_Scaleform/0x00915360_FUN_00915360.cpp
-// FUNCTION: 0x00915360
-void Buffer::FUN_00915360() {
-    unsigned* p = data;
-    if (p == 0) {
-        FUN_00915200(8);
-        return;
-    }
-    if (p[0] * 5U > p[1] * 4U + 4U) {
-        FUN_00915200(((volatile unsigned*)p)[1] * 2 + 2);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00915440_FUN_00915440.cpp
-// FUNCTION: 0x00915440
-int Table::Find(Obj** p, int key) {
-    int idx = key;
-    Ent* e = (Ent*)(this->data + 8 + key * 3 * 4);
-    if (e->next == -2 || e->key != key) {
-        return -1;
-    }
-    for (;;) {
-        if (e->key == key && e->obj->id == (*p)->id) {
-            return idx;
-        }
-        idx = e->next;
-        if (idx == -1) {
-            return -1;
-        }
-        e = (Ent*)(this->data + 8 + idx * 3 * 4);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00916C70_FUN_00916C70.cpp
 // FUNCTION: 0x00916C70
 void __fastcall FUN_00916C70(void* object) {
@@ -263,14 +212,6 @@ void FUN_00917380_owner::FUN_00917380(const void* src, unsigned int size) {
         this->size = size;
         memcpy(dst, src, size);
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00917490_FUN_00917490.cpp
-// FUNCTION: 0x00917490
-void FUN_00917490(char* p, int value, int arg)
-{
-    Interface* object = p ? (Interface*)(p - 0x14) : 0;
-    object->invoke(0x11, value, &arg);
 }
 
 // From src/ThirdParty_Scaleform/0x009174D0_FUN_009174D0.cpp

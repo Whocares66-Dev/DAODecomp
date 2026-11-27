@@ -78,3 +78,12 @@ GFxStaticTextCharacter::GFxStaticTextCharacter(GFxStaticTextCharacterDef* pdef,
     Filter.SetDefaultShadow();
     pdef->SetHasInstances();
 }
+
+// FUNCTION: 0x00943AB0
+void GFxStaticTextCharacter::AdvanceFrame(bool nextFrame, Float)
+{
+    if (nextFrame)
+        Flags |= 2;
+    else
+        Flags &= ~2;
+}

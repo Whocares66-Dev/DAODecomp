@@ -285,13 +285,3 @@ void Buffer::FUN_00936610() {
         FUN_00936340(((volatile unsigned*)p)[1] * 2 + 2);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x00936CD0_FUN_00936CD0.cpp
-// FUNCTION: 0x00936CD0
-void FUN_00936CD0_Class::FUN_00936CD0(unsigned count) {
-    for (; count > 0; --count) {
-        if (current->type >= 5) current->FUN_00983360();
-        current = (Item*)((char*)current - 0x10);
-        if (current < end) FUN_00926290();
-    }
-}

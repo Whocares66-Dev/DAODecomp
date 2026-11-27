@@ -71,21 +71,6 @@ void Holder::FUN_009100F0(float* p) {
     dst[3] = p[3] - p[1];
 }
 
-// From src/ThirdParty_Scaleform/0x009101C0_FUN_009101C0.cpp
-// FUNCTION: 0x009101C0
-unsigned int Reader::FUN_009101C0() {
-    Buffer* b = current;
-    if (!b) b = &embedded;
-    b->flag = 0;
-    if (b->end - b->cursor < 4) b->FUN_00915C40(4);
-    int pos = b->cursor;
-    unsigned char* data = b->data;
-    unsigned char* p = data + pos;
-    unsigned int value = (((p[3] << 8) | p[2]) << 16) | (b->data[pos + 1] << 8) | b->data[pos];
-    b->cursor = pos + 4;
-    return value;
-}
-
 // From src/ThirdParty_Scaleform/0x009102F0_FUN_009102F0.cpp
 // FUNCTION: 0x009102F0
 void __stdcall FUN_009102F0(char* p, int unused)
@@ -124,43 +109,6 @@ void __fastcall FUN_009104C0(void** self, void*, unsigned size) {
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00910540_FUN_00910540.cpp
-// FUNCTION: 0x00910540
-void FUN_00910540(Stub* s, int msg, ...)
-{
-    if (s->FUN_00915af0()) {
-        Logger* l = s->GetDword_0x4();
-        if (l)
-            l->Log(0x30, msg, (&msg) + 1);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00910580_FUN_00910580.cpp
-// FUNCTION: 0x00910580
-void FUN_00910580(char* p, int a, int b)
-{
-    Outer* o = p ? (Outer*)(p - 0x1c) : 0;
-    Listener* l = o->inner->listener;
-    if (l)
-        l->OnMessage(0x10, a, &b);
-}
-
-// From src/ThirdParty_Scaleform/0x009105E0_FUN_009105E0.cpp
-// FUNCTION: 0x009105E0
-void FUN_009105E0(char* p, int arg, int extra)
-{
-    char* base = p ? p - 0x1c : 0;
-    char* sub = base + 0x1c;
-    char* object = sub ? sub - 0x1c : 0;
-    if ((object[0x20] & 1) != 0) {
-        void* iface = *(void**)(*(char**)(base + 0x18) + 0x14);
-        if (iface) {
-            typedef void (__thiscall *Method)(void*, int, int, int*);
-            (*(Method**)iface)[1](iface, 0x30, arg, &extra);
-        }
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009106D0_FUN_009106D0.cpp
 // FUNCTION: 0x009106D0
 void __stdcall FUN_009106D0(float* out)
@@ -186,13 +134,6 @@ void __stdcall FUN_00910700(State* state, Input* input) {
         int value = stream->value;
         state->result = resource->load(value);
     }
-}
-
-// From src/ThirdParty_Scaleform/0x009113C0_FUN_009113C0.cpp
-// FUNCTION: 0x009113C0
-void __stdcall FUN_009113C0(int param_1, int param_2)
-{
-    FUN_009105B0(param_1 + 0x1c, "Deprecated tag 1004 - DefineGradientMapLoader encountered, ignored\n");
 }
 
 // From src/ThirdParty_Scaleform/0x00911590_FUN_00911590.cpp

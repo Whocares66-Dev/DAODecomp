@@ -177,21 +177,6 @@ bool Object::FUN_00920270(Arg* arg, const char* text, int value) {
  return result;
 }
 
-// From src/ThirdParty_Scaleform/0x00920440_FUN_00920440.cpp
-// FUNCTION: 0x00920440
-void GASObject::FUN_00920440(GASEnvironment* env, GASObject* obj) {
-    if (!unk4) {
-        unsigned char flags = 3;
-        GASValue value;
-        value.type = 10;
-        v12(env, *reinterpret_cast<char**>(env) + 0x120, &value, &flags);
-        if (value.type >= 5) value.FUN_00983360();
-    }
-    if (obj) obj->unk8->AddRef(obj);
-    if (unk4) unk4->unk8->Release(unk4, 0);
-    unk4 = obj;
-}
-
 // From src/ThirdParty_Scaleform/0x00920600_FUN_00920600.cpp
 // FUNCTION: 0x00920600
 Unk920600* __fastcall FUN_00920600(Unk920600* p)
@@ -311,14 +296,4 @@ ResourceRef* SlotOwner::FUN_00922F10(ResourceRef* out, ResourceSource* source) {
     }
     out->resource = resource;
     return out;
-}
-
-// From src/ThirdParty_Scaleform/0x00922F80_FUN_00922F80.cpp
-// FUNCTION: 0x00922F80
-void __stdcall FUN_00922F80(float* out, int unused)
-{
-    out[0] = 0.0;
-    out[1] = 0.0;
-    out[2] = 0.0;
-    out[3] = 0.0;
 }

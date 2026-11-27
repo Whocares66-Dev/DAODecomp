@@ -129,7 +129,3 @@ FindResult HashSet::FUN_00938E40(HNode** key, bool flag) {
 done:
     return *p;
 }
-
-// From src/ThirdParty_Scaleform/0x00939CF0_FUN_00939CF0.cpp
-// FUNCTION: 0x00939CF0
-int GASSuperObject::vfunction13(int x) { return held->v12(x); }

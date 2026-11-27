@@ -157,29 +157,6 @@ void Array::FUN_009361D0(Entry* entry) {
     dest->unk8 = entry->unk8;
 }
 
-// From src/ThirdParty_Scaleform/0x00936220_FUN_00936220.cpp
-// FUNCTION: 0x00936220
-void __fastcall FUN_00936220(State* s) {
-    if (s->array.size > 1) {
-        GArrayDataBase<Node*>* a = &s->array;
-        Node* node = a->data[a->size - 1];
-        node->next = s->freeNodes;
-        s->freeNodes = node;
-        a->Resize(a->size - 1);
-        node = a->data[a->size - 1];
-        s->last = node;
-        s->end = s->last->entries + 32;
-        s->current = s->end - 1;
-        if (s->array.size > 1)
-            s->previous = a->data[s->array.size - 2]->entries + 31;
-        else
-            s->previous = s->last->entries;
-    } else {
-        ++s->current;
-        if (s->current) *s->current = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00936FF0_FUN_00936FF0.cpp
 // FUNCTION: 0x00936FF0
 void Owner::FUN_00936FF0(float* value) {

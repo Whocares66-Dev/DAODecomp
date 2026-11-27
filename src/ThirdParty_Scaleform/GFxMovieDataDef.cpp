@@ -22,6 +22,10 @@ const GFxTimelineDef::Frame EmitMoviePlaylist(const GFxMovieDataDef& movie, int 
 
 // FUNCTION: 0x00918240 GFxMovieDataDef::GetPlaylist
 
+// FUNCTION: 0x00918260 GFxMovieDataDef::GetInitActions
+
+// FUNCTION: 0x00918300 GFxMovieDataDef::`scalar deleting destructor'
+
 // FUNCTION: 0x00919070 std::ghash_set::set_raw_capacity
 template void MovieResourceSet::set_raw_capacity(size_t);
 
@@ -39,6 +43,8 @@ template void MovieExportTable::container::add<MovieExportNode>(const MovieExpor
 
 // FUNCTION: 0x0091AF70 std::ghash_set::add
 template void MovieExportTable::container::add<MovieExportNode::node_ref>(const MovieExportNode::node_ref&, size_t);
+
+// FUNCTION: 0x0091B6A0 GFxMovieDataDef::GetLabeledFrame
 
 // FUNCTION: 0x0091BAD0 std::ghash_set::set
 template void MovieExportTable::container::set<MovieExportNode::node_ref>(const MovieExportNode::node_ref&);

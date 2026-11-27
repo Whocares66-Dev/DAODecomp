@@ -1,6 +1,5 @@
 #include "FacialAnimation/FacialAnimationManager.h"
 #include <intrin.h>
-#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include <vector>
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "Multithreading/ScopedLock.h"
@@ -9,8 +8,31 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "FacialAnimation/FacialAnimationBlueprint.h"
 #include "Resources.h"
+#include "OC3Ent/Face/FxActor.h"
+#include "OC3Ent/Face/FxAnimSet.h"
 
 extern int DAT_00AF046C;
+
+namespace OC3Ent { namespace Face {
+void FxSDKShutdown();
+} }
+
+typedef StringMap<OC3Ent::Face::FxAnimSet*, ECBase::ECString> FacialAnimSetMap;
+typedef StringMap<FacialAnimation::FacialAnimationBlueprint*, ECBase::ECString> FacialBlueprintMap;
+template<> unsigned int FacialAnimSetMap::Map::_Mybase::erase(const ECBase::ECString&);
+template<> __declspec(noinline) void std::vector<FacialAnimation::FacialAnimationPlayer*>::_Tidy() throw();
+template<> __forceinline ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer*>::~ECDynArray() {}
+
+template<class T, class K>
+static __forceinline void BeginIter(StringMap<T, K>& map, typename StringMap<T, K>::Iterator& out)
+{
+    if (!map.map.empty()) {
+        out.it = map.map.begin();
+        out.valid = true;
+    } else {
+        out.valid = false;
+    }
+}
 
 unsigned int FacialAnimation::FacialAnimationManager::s_allocatedBytes;
 
@@ -60,6 +82,20 @@ void __cdecl FacialAnimation::FacialAnimationManager::Free(void *p, unsigned int
     s_allocatedBytes = s_allocatedBytes - size;
 }
 
+// FUNCTION: 0x0084CAF0
+bool FacialAnimation::FacialAnimationManager::UpdatePlayers(double dt)
+{
+    bool result = true;
+    for (unsigned int i = 0; i < players.InlineSize(); ++i) {
+        FacialAnimationPlayer** player = (i < players.InlineSize())
+            ? &players.RawFirst()[i]
+            : &ECBase::ECDynArray<FacialAnimationPlayer*>::s_default;
+        bool updated = (*player)->Update(dt, ignoreVoicePosition);
+        result = result & updated;
+    }
+    return result;
+}
+
 // From src/Animation/0x0084CB60_FacialAnimation_FacialAnimationManager_Update.cpp
 // FUNCTION: 0x0084CB60
 bool FacialAnimation::FacialAnimationManager::Update(double dt)
@@ -81,7 +117,7 @@ void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int* bytes, int
     }
 
     {
-        StringMap<FacialAnimationBlueprint*, ECBase::ECString>::Cursor it = unk60.First();
+        FacialBlueprintMap::Cursor it = unk60.First();
         while (it.second) {
             *bytes += MapKey(unk60, it).size() * sizeof(wchar_t);
             unk60.GetValue(it)->GetMemoryFootprint(bytes, other);
@@ -101,6 +137,24 @@ void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int* bytes, int
             unk8.Next(it);
         }
     }
+}
+
+// FUNCTION: 0x0084D060
+bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void* player)
+{
+    Multithreading::ScopedLock lock(&mutexA8, false);
+    lock.Lock(-1);
+    FacialAnimationPlayer* p = static_cast<FacialAnimationPlayer*>(player);
+    *static_cast<void* volatile*>(&player) = p;
+    if (!p) return false;
+    players.RemoveValue(reinterpret_cast<FacialAnimationPlayer*&>(player));
+    delete p;
+    return true;
+}
+
+// FUNCTION: 0x0084D2F0
+FacialAnimation::FacialAnimationManager::~FacialAnimationManager()
+{
 }
 
 // From src/Animation/0x0084D370_FacialAnimation_FacialAnimationManager_SetIgnoreVoicePosition.cpp
@@ -147,6 +201,28 @@ void __fastcall FacialAnimation::FacialAnimationManager::DeleteAllBlueprints(Str
         delete (*it).second;
     }
     blueprints.clear();
+}
+
+// FUNCTION: 0x0084DDB0
+bool FacialAnimation::FacialAnimationManager::Shutdown()
+{
+    if (flag5 != 0) {
+        Multithreading::ScopedLock lock(&mutexA8, false);
+        lock.Lock(-1);
+        flag5 = 0;
+        FacialAnimSetMap::Iterator it((FacialAnimSetMap::Iterator::UninitTag()));
+        BeginIter(unk8, it);
+        while (it.valid) {
+            const ECBase::ECString& key = it.it->first;
+            UnloadAnimSet(const_cast<ECBase::ECString*>(&key));
+            BeginIter(unk8, it);
+        }
+        DeleteAllBlueprints(unk60.map);
+        players.DeleteAll(false);
+        OC3Ent::Face::FxSDKShutdown();
+        flag4 = 1;
+    }
+    return true;
 }
 
 // FUNCTION: 0x0084DEA0
@@ -196,6 +272,31 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSet(ECBase::ECString* name
     return LoadAnimSetInternal(name);
 }
 
+// FUNCTION: 0x0084E270
+bool FacialAnimation::FacialAnimationManager::UnloadAnimSetInternal(ECBase::ECString* name)
+{
+    ECBase::ECString lower;
+    if (name->EndsWithNoCase(s_fxeExtension, s_fxeExtension.length())) {
+        int length = name->length() - s_fxeExtension.length();
+        name->Left(length).ToLowerAscii(lower);
+    } else {
+        name->ToLowerAscii(lower);
+    }
+
+    OC3Ent::Face::FxAnimSet* found = *unk8.FindOrDefault(lower);
+    if (!found) return false;
+    unk8.map.erase(lower);
+
+    FacialBlueprintMap::Cursor it = unk60.First();
+    while (it.second) {
+        OC3Ent::Face::FxActor* actor = unk60.GetValue(it)->actor;
+        actor->UnmountAnimSet(found->name, true, 0);
+        unk60.Next(it);
+    }
+    delete found;
+    return true;
+}
+
 // FUNCTION: 0x0084E6C0
 bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(void* name)
 {
@@ -203,3 +304,5 @@ bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(void* name)
     lock.Lock(-1);
     return UnloadAnimSetInternal(static_cast<ECBase::ECString*>(name));
 }
+
+// FUNCTION: 0x00AD8BE0 `FacialAnimation::FacialAnimationManager::Get'::`2'::`dynamic atexit destructor for 's_instance''

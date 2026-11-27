@@ -1,32 +1,7 @@
 #pragma once
 
 #include "MinimapRenderOperation.h"
-
-class MinimapRefreshOperation;
-
-class ExploredAreaMap {
-public:
-    union {
-        char pad0[0x10];
-        struct { float left, bottom, right, top; };
-    };
-    unsigned char* bits;
-    int bitsSize;
-    int IsCellInGrid(const int* cell);
-    void MakeCurrent();  // 0x007C9DE0 (CCArea::SetCurrent 0x006881A4: no arguments, ecx = the map)
-    void MarkPosition(const float* position);  // 0x007C9D20 (CCArea::SetCurrent 0x006881C4: the creature's position pushed)
-    void CellToBit(const int* cell, int* outByte, int* outBit);
-    int width;
-    int height;
-    volatile int lastCellX;
-    int lastCellY;
-    MinimapRenderOperation* renderOperation;
-    MinimapRefreshOperation* refreshOperation;
-    ExploredAreaMap();
-    bool IsCellExplored(const int* cell);
-    void CellToClip(const int* cell, float* clip);
-    void RequestMaskRepaint();
-};
+#include "ExploredAreaMap.h"
 
 class MinimapRefreshOperation : public MinimapRenderOperation {
 public:

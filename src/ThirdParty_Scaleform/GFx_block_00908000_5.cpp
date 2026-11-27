@@ -41,22 +41,6 @@ struct Table {
 
 // Marks every entry of the table at *self empty (key -2), frees the table and clears *self.
 
-// From src/ThirdParty_Scaleform/0x0090AA70_FUN_0090AA70.cpp
-// FUNCTION: 0x0090AA70
-int GJPEGInputImpl_jpeglib::FUN_0090AA70(unsigned char* row) {
-    if (!unk309) {
-        if (setjmp(*unk304)) {
-            jpeg_destroy((jpeg_decompress_struct*)unk8);
-            unk308 = 0;
-            unk309 = 1;
-        } else {
-            jpeg_read_scanlines((jpeg_decompress_struct*)unk8, &row, 1);
-            return 1;
-        }
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0090B000_FUN_0090B000.cpp
 // FUNCTION: 0x0090B000
 GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(void* param) {

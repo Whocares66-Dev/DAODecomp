@@ -159,32 +159,6 @@ int __fastcall FUN_00944420(const char* value) {
     return 1;
 }
 
-// From src/ThirdParty_Scaleform/0x00944440_FUN_00944440.cpp
-// FUNCTION: 0x00944440
-void Src::FUN_00944440(float* out)
-{
-    float* p = out;
-    *p++ = f10;
-    *p++ = f14;
-    *p++ = f18;
-    *p++ = f1c;
-    *p++ = f20;
-    *p++ = f24;
-    *p++ = f2c;
-    *p++ = f30;
-    *p++ = f38;
-    *p++ = f3c;
-    *p++ = f40;
-    *p++ = f44;
-    *p++ = f48;
-    *p++ = f4c;
-    *p++ = f50;
-    *p++ = f54;
-    *p++ = f58;
-    *p++ = f5c;
-    *p++ = f60;
-}
-
 // From src/ThirdParty_Scaleform/0x009444F0_FUN_009444F0.cpp
 // FUNCTION: 0x009444F0
 void FUN_009444F0(float x0, float y0, float x1, float y1, float x2, float y2, float t, float* x, float* y)
@@ -195,13 +169,6 @@ void FUN_009444F0(float x0, float y0, float x1, float y1, float x2, float y2, fl
     *x = a + t * (c - a);
     float d = (y2 - y1) * t + y1;
     *y = b + (d - b) * t;
-}
-
-// From src/ThirdParty_Scaleform/0x00944580_FUN_00944580.cpp
-// FUNCTION: 0x00944580
-int GFxShapeBase::vfunction11(int* out) {
-    *out = 0;
-    return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x009445E0_FUN_009445E0.cpp

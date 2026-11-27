@@ -11,8 +11,9 @@ public:
     static ECBase::ECString __cdecl GetFileNameFromGdaRow(int row, int table);  // 0x00748860: hidden result pointer, cdecl, 2 stack args
     bool Load(TintBlock* block, ECBase::ECString* name);                          // 0x00749600, ret 8
     bool LoadFromGdaRow(TintBlock* block, int row, int table);                    // 0x007498F0, ret 0xC
-    // 0x007499B0, ret 0x10: calls merge with ecx = this and stack (out, block); the targets (0x007488F0, 0x007481A0) ignore ecx.
-    bool LoadFromGdaRowAndMerge(void* out, int row, int table, void (TintFile::*merge)(void*, TintBlock*));
-    bool LoadMaterialTypeTint(void* out, int row);                                // 0x00749AE0, ret 8: row 0 returns true; table 0x59
-    bool LoadTintOverride(void* out, int row);                                    // 0x00749B10, ret 8: row 0 returns true; table 0x57
+    // The merge receives the current TintFile in ECX and the two blocks on the stack.
+    typedef void (__thiscall *Merge)(TintFile*, TintBlock*, TintBlock*);
+    bool LoadFromGdaRowAndMerge(TintBlock* out, int row, int table, Merge merge);  // 0x007499B0
+    bool LoadMaterialTypeTint(TintBlock* out, int row);                           // 0x00749AE0
+    bool LoadTintOverride(TintBlock* out, int row);                               // 0x00749B10
 };

@@ -9,6 +9,8 @@ namespace EclipsePrivate { class CContentBank; class CMusicThemeContent_FMOD; st
 namespace FMOD { class EventCategory; class EventProject; }
 
 namespace EclipsePrivate {
+CContentRenderer* CreateContentRenderer_FMOD();  // 0x005BDD40
+
 class CContentRenderer_FMOD : public EclipsePrivate::CContentRenderer {
 public:
     virtual ~CContentRenderer_FMOD();  // override slot 0, 0x005C5430 (scalar deleting destructor at 0x005C5A40)

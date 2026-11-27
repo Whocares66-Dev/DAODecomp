@@ -96,12 +96,6 @@ void GFxConstShapeNoStyles::vfunction5(int a, float b, int c, int d) {
     FUN_0094A480(a, b, c, d, DAT_00AE752C);
 }
 
-// From src/ThirdParty_Scaleform/0x0094C350_FUN_0094C350.cpp
-// FUNCTION: 0x0094C350
-void Wrapper::FUN_0094C350(int a, int b, int c, int d, int e) {
-    FUN_00949740(a, b, c, d, 0, 0, e);
-}
-
 // From src/ThirdParty_Scaleform/0x0094C440_FUN_0094C440.cpp
 // FUNCTION: 0x0094C440
 void GFxConstShapeWithStyles::vfunction5(int param1, float param2, int param3, int param4) {

@@ -133,7 +133,7 @@ public:
     virtual void ReleaseModelLod(int lod);
     virtual void SetModelFlags(unsigned int bits);
     virtual void ClearModelFlags(unsigned int bits);
-    virtual bool SetWeaponTrailsEnabled(bool enabled);
+    virtual void SetWeaponTrailsEnabled(bool enabled);
     virtual bool PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blend, void* treeName, bool startRootMotion);
     virtual bool PlayAnimationByName(void* name, void* treeName, float speed, float startOffset, float weight, float blend);
     virtual bool StopAnimationById(int id);

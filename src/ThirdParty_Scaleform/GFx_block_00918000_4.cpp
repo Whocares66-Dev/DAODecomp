@@ -132,14 +132,6 @@ struct Object {
 };
 // Forwards a masked value from the object's text to another helper.
 
-// From src/ThirdParty_Scaleform/0x00918520_FUN_00918520.cpp
-// FUNCTION: 0x00918520
-float GFxMovieDefImpl::vfunction7() {
-    float value = height(unk1C->unk10->unk1C->rect);
-    value = FUN_00915B20(value);
-    return (float)ceil((double)value);
-}
-
 // From src/ThirdParty_Scaleform/0x00918730_FUN_00918730.cpp
 // FUNCTION: 0x00918730
 void Data::FUN_00918730(unsigned count) {
@@ -214,23 +206,6 @@ Result* HashTable::FUN_00919010(Result* result, HashKey* key) {
     result->owner = 0;
     result->index = 0;
     return result;
-}
-
-// From src/ThirdParty_Scaleform/0x00919AA0_FUN_00919AA0.cpp
-// FUNCTION: 0x00919AA0
-BindTaskData::BindTaskData(MovieDefImpl* def, int a, int b, bool c) throw()
-    : movieDef(def), unk14(a), unk40(0), unk44(0), unk48(0), lock4C(0),
-      unk60(0), unk64(0), unk68(0), mutex(true, false)
-{
-    SetRefCountMode(1);
-    owner.SetUnk20(a);
-    unk18 = b;
-    unk98 = 0; unk90 = 0; unk94 = 0; unk6C = 0;
-    if (c) {
-        unk90 = movieDef->GetV34();
-        unk94 = movieDef->unk1C[9];
-        // (owner member ctor is implicit)
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x0091B670_FUN_0091B670.cpp

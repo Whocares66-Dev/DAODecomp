@@ -6,6 +6,18 @@
 
 void __stdcall FUN_00915C40(int value);
 
+// FUNCTION: 0x00915B00
+bool GFxStream::IsVerboseParseShape() const
+{
+    return (ParseFlags & GFxParseControl::VerboseParseShape) != 0;
+}
+
+// FUNCTION: 0x00915B10 GFxStream::IsVerboseParseAction
+bool GFxStream::IsVerboseParseAction() const
+{
+    return (ParseFlags & GFxParseControl::VerboseParseAction) != 0;
+}
+
 // FUNCTION: 0x00915B60
 GFxStream::~GFxStream() throw()
 {
@@ -42,6 +54,17 @@ GFxStream::GFxStream(const UByte* bufferArg, UInt bufSizeArg, GFxLog *logArg, GF
     FilePos = BufferSize;
 }
 
+
+// FUNCTION: 0x009165C0
+void GFxStream::ReadRect(GRectF* rect)
+{
+    Align();
+    UInt bits = ReadUInt(5);
+    rect->Left = (Float)ReadSInt(bits);
+    rect->Right = (Float)ReadSInt(bits);
+    rect->Top = (Float)ReadSInt(bits);
+    rect->Bottom = (Float)ReadSInt(bits);
+}
 
 // FUNCTION: 0x00916750
 void GFxStream::LogParseClass(const GRectF &rcArg)

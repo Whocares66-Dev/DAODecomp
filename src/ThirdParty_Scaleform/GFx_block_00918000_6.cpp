@@ -51,13 +51,6 @@ struct Item2 { int pad; Other* value; int pad8; Item2* next; };
 struct State { Node* head; int pad; Entry* entries; int padc; Item2* items2; int pad14; Item* items; void FUN_0091B6B0(); };
 // Clears the linked lists and releases their associated objects.
 
-// From src/ThirdParty_Scaleform/0x00918580_FUN_00918580.cpp
-// FUNCTION: 0x00918580
-void GFxMovieDefImpl::FUN_00918580()
-{
-    unk1C->unk10->vf38();
-}
-
 // From src/ThirdParty_Scaleform/0x00918FC0_FUN_00918FC0.cpp
 // FUNCTION: 0x00918FC0
 unsigned Table::FUN_00918FC0(const unsigned* key)

@@ -195,22 +195,6 @@ Holder::Holder(Target* p, int v) : target(p), saved(p->field)
 // FUNCTION: 0x00930C30
 EnumerateOpVisitor::EnumerateOpVisitor(void* a, void* b) : first(a), second(b) {}
 
-// From src/ThirdParty_Scaleform/0x00930CC0_FUN_00930CC0.cpp
-// FUNCTION: 0x00930CC0
-void GFxHolder::Forward()
-{
-    target->Op();
-}
-
-// From src/ThirdParty_Scaleform/0x00930D10_FUN_00930D10.cpp
-// FUNCTION: 0x00930D10
-void __fastcall FUN_00930D10(char* object)
-{
-    void* target = *(void**)(object + 0x74);
-    void (__thiscall **vtable)(void*) = *(void (__thiscall ***)(void*))target;
-    vtable[16](target);
-}
-
 // From src/ThirdParty_Scaleform/0x00930D20_FUN_00930D20.cpp
 // FUNCTION: 0x00930D20
 bool FUN_00930D20(PathRef* ref)

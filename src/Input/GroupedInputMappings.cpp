@@ -7,6 +7,7 @@
 #include "InputMapper.h"
 #include "InputWord.h"
 #include "LocString.h"
+#include "MessageRegistry.h"
 #include "OnlineFeatures.h"
 
 inline IniFile::~IniFile()
@@ -14,8 +15,22 @@ inline IniFile::~IniFile()
     Clear();
 }
 
-// FUNCTION: 0x00892790
-DAO_IMPLEMENT_CLASS_INFO(Eclipse::GroupedInputMappings, SmartData::SmartObject::StaticClassInfo())
+// FUNCTION: 0x008927F0
+ECBase::ECString Eclipse::GroupedInputMappings::GroupedInputs::GetName()
+{
+    return name;
+}
+
+// FUNCTION: 0x00893810
+int* Eclipse::GroupedInputMappings::GroupedInputs::GetKeyWord(int* out, int slot)
+{
+    if (slot == 0) {
+        *out = keyWord0;
+        return out;
+    }
+    *out = keyWord1;
+    return out;
+}
 
 // FUNCTION: 0x00893840
 bool Eclipse::GroupedInputMappings::GroupedInputs::IsKeyValid(unsigned int* key)
@@ -294,11 +309,34 @@ Eclipse::GroupedInputMappings::GroupedInputMappings(const GroupedInputMappings& 
 {
 }
 
+// FUNCTION: 0x00895270
+void Eclipse::GroupedInputMappings::RegisterMessageHandlers()
+{
+    GroupedInputMappings* self = reinterpret_cast<GroupedInputMappings*>(MessageRegistry::Get());
+    self->RegisterHandler_RawInputMessage();
+    self = reinterpret_cast<GroupedInputMappings*>(MessageRegistry::Get());
+    self->RegisterHandler_EnableKeyRemappingMessage();
+    self = reinterpret_cast<GroupedInputMappings*>(MessageRegistry::Get());
+    self->RegisterHandler_DisableKeyRemappingMessage();
+}
+
 // FUNCTION: 0x008952A0
 SmartData::SmartObject* Eclipse::GroupedInputMappings::Clone()
 {
     return new GroupedInputMappings(*this);
 }
+
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// FUNCTION: 0x00895310
+int Eclipse::GroupedInputMappings::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        SmartData::SmartObject::RegisterClass();
+        Eclipse::GroupedInputMappings::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
 
 // FUNCTION: 0x00895580
 void Eclipse::GroupedInputMappings::LoadFromConfig(const ECBase::ECString& fileName)

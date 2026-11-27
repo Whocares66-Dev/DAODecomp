@@ -12,6 +12,20 @@ public:
     FontMapTable Fonts;
 };
 
+// FUNCTION: 0x0090DA90 std::ghash_node::~ghash_node
+
+// FUNCTION: 0x0090DAD0 std::ghash_node::ghash_node
+
+// FUNCTION: 0x0090DB20 std::ghashset_entry::ghashset_entry
+
+// FUNCTION: 0x0090DB70 std::ghashset_entry::ghashset_entry
+
+// FUNCTION: 0x0090DBC0 std::ghash_set::find_index_core
+template ptrdiff_t FontMapSet::find_index_core<GFxString::NoCaseKey>(const GFxString::NoCaseKey&, size_t) const;
+
+// FUNCTION: 0x0090DC80 std::ghash_set::find_index_core
+template ptrdiff_t FontMapSet::find_index_core<FontMapNode::node_ref>(const FontMapNode::node_ref&, size_t) const;
+
 // FUNCTION: 0x0090DD60 std::ghash_set::clear
 template void FontMapSet::clear();
 
@@ -20,6 +34,27 @@ template void FontMapSet::set_raw_capacity(size_t);
 
 // FUNCTION: 0x0090DF90 GFxStringHash::get_CaseInsensitive
 template GFxFontMap::MapEntry* GFxStringHash<GFxFontMap::MapEntry>::get_CaseInsensitive(const GFxString&);
+
+// FUNCTION: 0x0090DFF0 std::ghash_set::add
+template void FontMapSet::add<FontMapNode>(const FontMapNode&, size_t);
+
+// FUNCTION: 0x0090E180
+bool GFxFontMap::GetFontMapping(MapEntry* entryArg, const char *fontNameArg)
+{
+    if (!pImpl)
+        return 0;
+    MapEntry* foundVar;
+    {
+        GFxString nameVar(fontNameArg);
+        foundVar = pImpl->Fonts.get(nameVar);
+    }
+    if (foundVar)
+    {
+        *entryArg = *foundVar;
+        return 1;
+    }
+    return 0;
+}
 
 // FUNCTION: 0x0090E200 std::ghash_set::add
 template void FontMapSet::add<FontMapNode::node_ref>(const FontMapNode::node_ref&, size_t);

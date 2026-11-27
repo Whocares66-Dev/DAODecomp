@@ -23,6 +23,9 @@ void FUN_0090ABF0(GJPEGDecompressStruct* cinfo, GFile* input);
 extern "C" int __cdecl _setjmp3(void*, int, ...);
 extern "C" void jpeg_destroy(GJPEGDecompressStruct*);
 extern "C" void jpeg_CreateDecompress(GJPEGDecompressStruct*, int, size_t);
+extern "C" int jpeg_finish_decompress(GJPEGDecompressStruct*);
+extern "C" unsigned jpeg_read_scanlines(GJPEGDecompressStruct*, unsigned char**, unsigned);
+extern "C" void* jpeg_read_coefficients(GJPEGDecompressStruct*);
 
 // Initialize the decompressor under libjpeg's error handler.
 #pragma optimize("y", off)
@@ -88,6 +91,33 @@ bool GJPEGInputImpl_jpeglib::IsErrorOccurred() const
     return ErrorOccurred;
 }
 
+// FUNCTION: 0x0090A940
+void GJPEGInputImpl_jpeglib::DiscardPartialBuffer()
+{
+    jpeg_source_mgr* source = static_cast<jpeg_source_mgr*>(CInfo.src);
+    if (source)
+    {
+        source->bytes_in_buffer = 0;
+        source->next_input_byte = 0;
+    }
+}
+
+// FUNCTION: 0x0090A9E0
+int GJPEGInputImpl_jpeglib::FinishImage() {
+    if (ErrorOccurred) return 0;
+    if (CompressorOpened) {
+        if (setjmp(*JErr.pjmp_buf)) {
+            jpeg_destroy(&CInfo);
+            CompressorOpened = 0;
+            ErrorOccurred = 1;
+            return 0;
+        }
+        jpeg_finish_decompress(&CInfo);
+        CompressorOpened = 0;
+    }
+    return 1;
+}
+
 // FUNCTION: 0x0090AA50
 UInt GJPEGInputImpl_jpeglib::GetHeight() const
 {
@@ -100,6 +130,37 @@ UInt GJPEGInputImpl_jpeglib::GetWidth() const
     return CInfo.output_width;
 }
 
+
+// FUNCTION: 0x0090AA70
+int GJPEGInputImpl_jpeglib::ReadScanline(unsigned char* row) {
+    if (!ErrorOccurred) {
+        if (setjmp(*JErr.pjmp_buf)) {
+            jpeg_destroy(&CInfo);
+            CompressorOpened = 0;
+            ErrorOccurred = 1;
+        } else {
+            jpeg_read_scanlines(&CInfo, &row, 1);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0090AAE0
+int GJPEGInputImpl_jpeglib::ReadRawData(void** out)
+{
+    if (!ErrorOccurred) {
+        if (setjmp(*JErr.pjmp_buf)) {
+            jpeg_destroy(&CInfo);
+            CompressorOpened = 0;
+            ErrorOccurred = 1;
+        } else {
+            *out = jpeg_read_coefficients(&CInfo);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 // FUNCTION: 0x0090AC20
 GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(GFile* pin) throw()

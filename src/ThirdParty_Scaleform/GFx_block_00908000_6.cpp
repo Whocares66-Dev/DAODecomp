@@ -29,23 +29,6 @@ struct Object {
 };
 // Returns and retains the object stored at +0x18 after waiting on its event at +0x28.
 
-// From src/ThirdParty_Scaleform/0x0090AAE0_FUN_0090AAE0.cpp
-// FUNCTION: 0x0090AAE0
-int GJPEGInputImpl_jpeglib::FUN_0090AAE0(void** out)
-{
-    if (!unk309) {
-        if (setjmp(*unk304)) {
-            jpeg_destroy(&unk08);
-            unk308 = 0;
-            unk309 = 1;
-        } else {
-            *out = jpeg_read_coefficients(&unk08);
-            return 1;
-        }
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0090B410_FUN_0090B410.cpp
 // FUNCTION: 0x0090B410
 void __fastcall FUN_0090B410(Table** self, void*, Pair* key) {
@@ -78,12 +61,4 @@ void __fastcall FUN_0090B410(Table** self, void*, Pair* key) {
    --(*self)->count;
   }
  }
-}
-
-// From src/ThirdParty_Scaleform/0x0090B830_FUN_0090B830.cpp
-// FUNCTION: 0x0090B830
-GFxResource* Object::GetRef() {
-    event.Wait(-1);
-    if (ref) ref->AddRef();
-    return ref;
 }

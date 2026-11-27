@@ -118,25 +118,6 @@ struct Key { char* value; };
 struct FUN_0090DA20_Type { char* value; bool Compare(const Key& other) const; };
 // Compares the strings at offset 0xC in the referenced objects.
 
-// From src/ThirdParty_Scaleform/0x0090C2E0_FUN_0090C2E0.cpp
-// FUNCTION: 0x0090C2E0
-int GFxSharedState::FUN_0090C2E0(int value)
-{
-    GFxSharedState* state = GetState();
-    if (state)
-        return state->vf0C(value);
-    return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0090C300_FUN_0090C300.cpp
-// FUNCTION: 0x0090C300
-void Source::Forward(int a, int b, int c)
-{
-    Target* t = GetTarget();
-    if (t)
-        t->v4(a, b, c);
-}
-
 // From src/ThirdParty_Scaleform/0x0090C4E0_FUN_0090C4E0.cpp
 // FUNCTION: 0x0090C4E0
 void FUN_0090C4E0(char* p, int value, int arg)
@@ -228,18 +209,6 @@ void GFxObject::FUN_0090D3B0(GFxUnknown* p) {
  }
 }
 
-// From src/ThirdParty_Scaleform/0x0090D5F0_FUN_0090D5F0.cpp
-// FUNCTION: 0x0090D5F0
-void ResourcePair::Set(GFxResource* param1, GFxResource* param2)
-{
-    if (param1 != 0) param1->AddRef();
-    if (param2 != 0) param2->AddRef();
-    if (first != 0) first->Release();
-    if (second != 0) second->Release();
-    second = (GFxResource*)param2;
-    first = (GFxResource*)param1;
-}
-
 // From src/ThirdParty_Scaleform/0x0090D660_FUN_0090D660.cpp
 // FUNCTION: 0x0090D660
 void SlotOwner::FUN_0090D660(GFxResource** out, unsigned index) {
@@ -252,17 +221,6 @@ void SlotOwner::FUN_0090D660(GFxResource** out, unsigned index) {
         return;
     }
     FUN_0091D7F0(out, index);
-}
-
-// From src/ThirdParty_Scaleform/0x0090D910_GFxFontLib_AddFontsFrom.cpp
-// FUNCTION: 0x0090D910
-void GFxFontLib::AddFontsFrom(GFxMovieDefImpl* volatile movieDef, bool pinFonts) {
-    if (fontData) {
-        GFxMovieDefImpl* movie = movieDef; if (!movie) return;
-        AddResource(this, movieDef, movie->unk1C->resource);
-        if (pinFonts && movie->unk8)
-            ((void (__thiscall *)(void*, GFxMovieDefImpl*))(*movie->unk8)[2])(movie->unk8, movie);
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x0090DA20_FUN_0090DA20.cpp

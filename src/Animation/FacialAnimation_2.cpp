@@ -1,9 +1,4 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-#include <vector>
-
-namespace Multithreading {
-
-}
 
 namespace OC3Ent {
 namespace Face {
@@ -32,23 +27,6 @@ public:
 };
 }
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-
-namespace FacialAnimation {
-namespace FacialAnimationPlayer {
-struct Bone { int data[22]; };
-struct BoneArray {
-    std::vector<Bone> bones;
-    Bone* At(unsigned int i);
-    static Bone s_default;
-};
-}
-}
-
-using FacialAnimation::FacialAnimationPlayer::BoneArray;
-using FacialAnimation::FacialAnimationPlayer::Bone;
-
 // From src/Animation/0x0084C720_FacialAnimation_FacialAnimationManager_Initialize.cpp
 // FUNCTION: 0x0084C720
 bool FacialAnimation::FacialAnimationManager::Initialize()
@@ -62,13 +40,4 @@ bool FacialAnimation::FacialAnimationManager::Initialize()
         flag5 = 1;
     }
     return true;
-}
-
-// From src/Animation/0x0084E960_FacialAnimation_FacialAnimationPlayer_BoneArray_At.cpp
-// FUNCTION: 0x0084E960
-Bone* BoneArray::At(unsigned int i)
-{
-    if (i < bones.size())
-        return &bones[i];
-    return &s_default;
 }

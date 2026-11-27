@@ -5,6 +5,7 @@
 #include "Map.h"
 #include <stddef.h>
 
+namespace ECBase { class ECString; }
 namespace Graphics { class GraphicsDriver; class TextureInternal; }
 namespace TexManager {
 struct PoolEntry {
@@ -23,7 +24,7 @@ public:
     void AddTextureSize(Graphics::TextureInternal* texture);  // 0x008477B0
     void DestroyAll();  // 0x008490A0
     void DestroyFreeTextures(int maxCount);  // 0x008481F0
-    bool Initialize(int arg);  // 0x00849960
+    bool Initialize(const ECBase::ECString& name);  // 0x00849960
     void ReleaseTexture(void* ptr);  // 0x00848410
     void SubtractTextureSize(Graphics::TextureInternal* texture);  // 0x008477F0
     TexturePool();  // 0x00849B90

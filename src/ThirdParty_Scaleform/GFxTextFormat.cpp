@@ -15,4 +15,6 @@ GFxTextFormat& AssignGFxTextFormat(GFxTextFormat& format, const GFxTextFormat& o
 #pragma inline_depth()
 
 // FUNCTION: 0x009255F0 GFxTextFormat::GFxTextFormat
+// FUNCTION: 0x00925640 GFxTextFormat::~GFxTextFormat
+
 // FUNCTION: 0x00925AC0 GFxTextFormat::operator=

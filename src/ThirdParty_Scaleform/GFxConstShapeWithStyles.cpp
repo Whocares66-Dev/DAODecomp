@@ -3,6 +3,43 @@
 
 void __cdecl FUN_0094D0E0(void*);
 
+// FUNCTION: 0x0094CAA0
+GFxConstShapeWithStyles::GFxConstShapeWithStyles() throw()
+{
+    Flags2C |= Flags_StylesSupport | Flags_S9GSupport;
+    MaxStrokeExtent = 100.0f;
+    pPaths = 0;
+    pCachedMeshesS9g = 0;
+    pFillStyles = 0;
+    pLineStyles = 0;
+    LineStylesNum = 0;
+    FillStylesNum = 0;
+    RectBound.SetRect(0.0f, 0.0f, 0.0f, 0.0f);
+}
+
+// FUNCTION: 0x0094CAF0
+const GFxFillStyle* GFxConstShapeWithStyles::vf10_00944580(UInt* count) const
+{
+    *count = FillStylesNum;
+    return pFillStyles;
+}
+
+// FUNCTION: 0x0094CB00
+const GFxLineStyle* GFxConstShapeWithStyles::vf11_00944580(UInt* count) const
+{
+    *count = LineStylesNum;
+    return pLineStyles;
+}
+
+// FUNCTION: 0x0094CB10
+void GFxConstShapeWithStyles::vf13_00944590(const GFxFillStyle** fills, UInt* fillCount, const GFxLineStyle** lines, UInt* lineCount) const
+{
+    *fills = pFillStyles;
+    *fillCount = FillStylesNum;
+    *lines = pLineStyles;
+    *lineCount = LineStylesNum;
+}
+
 // FUNCTION: 0x0094CB40
 void GFxConstShapeWithStyles::vf12_009445C0(GFxDisplayParams* params) const
 {

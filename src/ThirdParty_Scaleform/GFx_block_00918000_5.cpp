@@ -66,13 +66,6 @@ class HashTable { public: bool FUN_00919FA0(Key*, int*); };
 __forceinline bool Lookup(HashTable* table, const char* s, int* out) { Object key; bool result = table->FUN_00919FA0((Key*)key.FUN_0090F2A0(s), out); const char* obj = key.data; if (InterlockedExchangeAdd((LONG*)(obj + 8), -1) - 1 == 0) GMemory::Free((void*)obj); return result; }
 // Parses a numeric index or looks up the supplied string.
 
-// From src/ThirdParty_Scaleform/0x00918570_FUN_00918570.cpp
-// FUNCTION: 0x00918570
-void GFxMovieDefImpl::FUN_00918570()
-{
-    unk1C->unk10->vf1C();
-}
-
 // From src/ThirdParty_Scaleform/0x00918840_FUN_00918840.cpp
 // FUNCTION: 0x00918840
 void* Context::FUN_00918840(Source* src, int value) {

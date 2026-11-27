@@ -209,48 +209,12 @@ struct GFxLoadQueueEntryMT_LoadMovie {
 
 bool __fastcall FUN_0094F6E0(int self);
 
-// From src/ThirdParty_Scaleform/0x0094CB10_FUN_0094CB10.cpp
-// FUNCTION: 0x0094CB10
-void GFxConstShapeWithStyles::vfunction14(int* param1, int* param2, int* param3, int* param4) {
-    *param1 = unk38;
-    *param2 = unk40;
-    *param3 = unk3C;
-    *param4 = unk44;
-}
-
-// From src/ThirdParty_Scaleform/0x0094CDF0_FUN_0094CDF0.cpp
-// FUNCTION: 0x0094CDF0
-void GFxShapeWithStyles::vfunction14(int* param1, int* param2, int* param3, int* param4)
-{
-    *param2 = unk60;
-    *param4 = unk6C;
-    int value;
-    if (unk60 > 0)
-        value = unk5C;
-    else
-        value = 0;
-    *param1 = value;
-    *param3 = unk6C > 0 ? unk68 : 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0094D750_FUN_0094D750.cpp
 // FUNCTION: 0x0094D750
 unsigned int GFxMovieRoot::FUN_0094D750()
 {
     if (unk24) return unk24->unk100();
     return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0094E0C0_FUN_0094E0C0.cpp
-// FUNCTION: 0x0094E0C0
-Result** FUN_0094E0C0Receiver::FUN_0094E0C0(Result** out) {
-    unsigned n = ++counter;
-    char name[48] = {0};
-    FUN_0090B0D0(name, 48, "instance%u", n);
-    Owner* p = owner;
-    *out = (Result*)p->names.FUN_009804B0(name);
-    ++(*out)->refs;
-    return out;
 }
 
 // From src/ThirdParty_Scaleform/0x0094E5F0_FUN_0094E5F0.cpp

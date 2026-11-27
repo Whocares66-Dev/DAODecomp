@@ -13,10 +13,39 @@ GFxShapeWithStyles::GFxShapeWithStyles(UInt pageSize)
     RectBound.SetRect(0, 0, 0, 0);
 }
 
+// FUNCTION: 0x0094CD90
+void GFxShapeWithStyles::vf14_00455850(Float amount)
+{
+    MaxStrokeExtent = amount;
+}
+
 // FUNCTION: 0x0094CDA0
 Float GFxShapeWithStyles::vf15_00948960() const
 {
     return MaxStrokeExtent;
+}
+
+// FUNCTION: 0x0094CDB0
+const GFxFillStyle* GFxShapeWithStyles::vf10_00944580(UInt* count) const
+{
+    *count = FillStyles.size();
+    return FillStyles.size() > 0 ? &FillStyles[0] : 0;
+}
+
+// FUNCTION: 0x0094CDD0
+const GFxLineStyle* GFxShapeWithStyles::vf11_00944580(UInt* count) const
+{
+    *count = LineStyles.size();
+    return LineStyles.size() > 0 ? &LineStyles[0] : 0;
+}
+
+// FUNCTION: 0x0094CDF0
+void GFxShapeWithStyles::vf13_00944590(const GFxFillStyle** fills, UInt* fillCount, const GFxLineStyle** lines, UInt* lineCount) const
+{
+    *fillCount = FillStyles.size();
+    *lineCount = LineStyles.size();
+    *fills = FillStyles.size() > 0 ? &FillStyles[0] : 0;
+    *lines = LineStyles.size() > 0 ? &LineStyles[0] : 0;
 }
 
 // FUNCTION: 0x0094CE40

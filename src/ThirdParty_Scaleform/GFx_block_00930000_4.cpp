@@ -105,40 +105,6 @@ void MemberVisitor::FUN_009332A0(int a, int b, unsigned char flags)
     unk4->unk10.v9(unk8, a, flags | 1);
 }
 
-// From src/ThirdParty_Scaleform/0x00933870_FUN_00933870.cpp
-// FUNCTION: 0x00933870
-bool FUN_00933870(Context** context, RefObj** input, RefObj** prefix, RefObj** suffix) {
- int pos;
- if (!FindSplit(input, pos)) return false;
- RefObj* v;
- if (pos >= 0) {
-  v = (*context)->unk10.Create((*input)->text, (unsigned)pos);
-  v->refs += 2;
-  (*suffix)->Release();
-  *suffix = v;
-  if (--v->refs == 0) v->FUN_009802B0();
- } else {
-  v = (*context)->unk10.empty;
-  ++v->refs;
-  (*suffix)->Release();
-  *suffix = v;
- }
- if (pos > 0 && (*input)->text[pos-1] == '/') --pos;
- if (pos >= 0) {
-  v = (*context)->unk10.Create((*input)->text, pos);
-  v->refs += 2;
-  (*prefix)->Release();
-  *prefix = v;
-  if (--v->refs == 0) v->FUN_009802B0();
- } else {
-  v = *input;
-  ++v->refs;
-  (*prefix)->Release();
-  *prefix = v;
- }
- return true;
-}
-
 // From src/ThirdParty_Scaleform/0x00933CB0_FUN_00933CB0.cpp
 // FUNCTION: 0x00933CB0
 void FUN_00933CB0(Stub* s, int msg, ...)
@@ -148,25 +114,4 @@ void FUN_00933CB0(Stub* s, int msg, ...)
         if (l)
             l->Log(0x33, msg, (&msg) + 1);
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00933F40_FUN_00933F40.cpp
-// FUNCTION: 0x00933F40
-GFxActionLogger::GFxActionLogger(void* a, void* b) {
- UnkObject* p = ((UnkObject* (__thiscall *)(void*))(*(void***)a)[16])(a);
- UnkString* s = (UnkString*)b;
- unk8 = p->unkE4;
- unk9 = p->unkE8 == 0;
- unkC = s->data + 12;
- void* q = ((void* (__thiscall *)(UnkObject*))p->vtable[1])(p);
- const char* name = ((const char* (__thiscall *)(void*))(*(void***)q)[11])(q);
- if (strcmp(s->data + 12, name) == 0) unkA = p->unkE5; else unkA = p->unkE6;
- unk4 = p->FUN_00933EA0();
- if (unkA && !p->unkE7) {
-  int i = s->FUN_0090EEA0();
-  while (i > 0) {
-   if (unkC[i] == '/' || unkC[i] == '\\') { unkC += i + 1; break; }
-   --i;
-  }
- }
 }

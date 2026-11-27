@@ -107,26 +107,6 @@ void GASActionBuffer_EnumerateOpVisitor::vfunction2(int* param_1, int, int) {
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00938630_FUN_00938630.cpp
-// FUNCTION: 0x00938630
-void __fastcall FUN_00938630(unsigned char** s) {
-    if (s[0] - 0x30 < s[1]) {
-        int n = 3;
-        do {
-            if (*s[0] >= 5) FUN_00983360(s[0]);
-            s[0] -= 0x10;
-            if (s[0] < s[1]) FUN_00926290(s);
-        } while (--n);
-    } else {
-        if (*s[0] >= 5) FUN_00983360(s[0]);
-        s[0] -= 0x10;
-        if (*s[0] >= 5) FUN_00983360(s[0]);
-        s[0] -= 0x10;
-        if (*s[0] >= 5) FUN_00983360(s[0]);
-        s[0] -= 0x10;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009386A0_FUN_009386A0.cpp
 // FUNCTION: 0x009386A0
 void* HashTable::FUN_009386A0(const StringRef* key) {
@@ -198,14 +178,6 @@ void UnknownOwner::FUN_00939190() {
     unsigned* p = value;
     if (p != 0 && *p > 0) return;
     reinterpret_cast<UnknownOwner*>(reinterpret_cast<char*>(this) + 0x274)->FUN_00936340(0);
-}
-
-// From src/ThirdParty_Scaleform/0x00939CB0_FUN_00939CB0.cpp
-// FUNCTION: 0x00939CB0
-GASParam* GASSuperObject::vfunction17(GASParam* param, void*)
-{
-    param->FUN_00980E00(&field_2C, 0);
-    return param;
 }
 
 // From src/ThirdParty_Scaleform/0x0093BD20_FUN_0093BD20.cpp

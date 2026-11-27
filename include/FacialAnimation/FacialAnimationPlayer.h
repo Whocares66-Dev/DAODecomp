@@ -4,13 +4,17 @@
 #include "ECBase/ECString.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/VectorUA4f.h"
+#include "Math/Float4.h"
 
 namespace OC3Ent { namespace Face { class FxActorInstance; } }
 class SoundEventInstance;
 namespace FacialAnimation {
 class FacialAnimationBlueprint;
 class IFaceAnimatable;
-class FacialAnimationPlayer : public Graphics::IMemoryFootprint {
+// The player's RTTI puts this interface between the concrete player and IMemoryFootprint.
+class IFacialAnimationPlayer : public Graphics::IMemoryFootprint {};
+
+class FacialAnimationPlayer : public IFacialAnimationPlayer {
 public:
     class PoseEntry {
     public:
@@ -100,7 +104,7 @@ public:
     virtual bool BindBone(void*, void*, int);
     virtual bool SetPoseStore(void*);
     virtual bool UnbindBones();
-    virtual bool PlayAnimation(std::string*, std::string*, SoundEventInstance*, int, bool);
+    virtual bool PlayAnimation(ECBase::ECString*, ECBase::ECString*, SoundEventInstance*, int, bool);  // 0x0084EEF0
     virtual bool StopAnimation(bool fade, bool stopSound);
     virtual bool CancelFadeOut();
     virtual bool IsPlaying();
@@ -113,7 +117,7 @@ public:
     SoundEventInstance* soundInstance;
     PoseVector poses;
     void* poseStore;
-    Math::VectorUA4f v28, v38, v48, v58;
+    Math::Float4 v28, v38, v48, v58;
     double fadeOutStartTime;
     double currentTime;
     int unk78;

@@ -243,24 +243,6 @@ void GFxShapeCharacterDef::vfunction11(float value, int arg)
     shape.FUN_0094A830(value, arg, 100.0f);
 }
 
-// From src/ThirdParty_Scaleform/0x0094CB00_FUN_0094CB00.cpp
-// FUNCTION: 0x0094CB00 GFxConstShapeWithStyles::vfunction12
-int GFxConstShapeWithStyles::vfunction12(int* param_1)
-{
-    *param_1 = field_0x44;
-    return field_0x3C;
-}
-
-// From src/ThirdParty_Scaleform/0x0094CDD0_FUN_0094CDD0.cpp
-// FUNCTION: 0x0094CDD0
-int GFxShapeWithStyles::vfunction12(unsigned* out)
-{
-    *out = field_6C;
-    if (field_6C > 0)
-        return field_68;
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0094D680_FUN_0094D680.cpp
 // FUNCTION: 0x0094D680
 bool GFxMovieRoot::FUN_0094D680(const char* name, int arg1, int arg2)

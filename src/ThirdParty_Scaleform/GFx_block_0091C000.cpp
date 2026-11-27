@@ -122,26 +122,6 @@ void HashTable::FUN_0091D190(HashEntry* key, int* value) {
     Insert(this, &pair, original, value, original->value->text, original->value->hash & 0x7fffffff);
 }
 
-// From src/ThirdParty_Scaleform/0x0091D7F0_FUN_0091D7F0.cpp
-// FUNCTION: 0x0091D7F0
-void FUN_0091D7F0_Object::FUN_0091D7F0(ResEntry* out, unsigned index) {
-    lock.Lock();
-    *out = index < count ? entries[index] : ResEntry().Empty();
-    lock.Unlock();
-}
-
-// From src/ThirdParty_Scaleform/0x0091D880_FUN_0091D880.cpp
-// FUNCTION: 0x0091D880
-void __fastcall FUN_0091D880(int* a, int) {
-    if (((volatile int*)a)[1]) {
-        unsigned count = a[0];
-        int* p = (int*)a[1];
-        if (count > 0) releaseEntries(p, count);
-        GMemory::Free((void*)a[1]);
-        a[1] = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x0091D8C0_FUN_0091D8C0.cpp
 // FUNCTION: 0x0091D8C0
 void __fastcall FUN_0091D8C0(State* self, void*, unsigned index, const Entry* value) {
@@ -210,15 +190,6 @@ void __fastcall FUN_0091DDC0(Data** object, void*, int a, int b) {
     Callback* p = object[4]->unk14;
     if (!p) FUN_0090C580(a, b);
     else p->invoke(a, b);
-}
-
-// From src/ThirdParty_Scaleform/0x0091E460_FUN_0091E460.cpp
-// FUNCTION: 0x0091E460
-void FUN_0091E460(GFxResourceDataValue* out, void* key) {
-    GFxImageFileResourceCreator* creator = GetCreator();
-    ((GFxResourceData::DataInterface*)(void*)creator)->AddRef(key);
-    out->key = key;
-    out->interfacePtr = creator;
 }
 
 // From src/ThirdParty_Scaleform/0x0091E860_FUN_0091E860.cpp

@@ -74,13 +74,6 @@ void Object::FUN_00918270(Ref** ref, int* values) {
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009184E0_FUN_009184E0.cpp
-// FUNCTION: 0x009184E0
-float GFxMovieDefImpl::FUN_009184E0() {
-    float v = FUN_00915B20(difference(&unk1C->unk10->unk1C->unk2C));
-    return (float)ceil((double)v);
-}
-
 // From src/ThirdParty_Scaleform/0x009188C0_FUN_009188C0.cpp
 // FUNCTION: 0x009188C0
 Object009188C0::Object009188C0(const Object009188C0& other) {
@@ -130,10 +123,4 @@ ResultThing* ThisThing::FUN_00918F60(ResultThing* out, InputThing* input) {
     out->owner = 0;
     out->index = 0;
     return out;
-}
-
-// From src/ThirdParty_Scaleform/0x0091B6A0_FUN_0091B6A0.cpp
-// FUNCTION: 0x0091B6A0
-void GFxMovieDataDef::vfunction13(int a, int b, int c) {
-    resourceData->FUN_0091A950(a, b, c);
 }

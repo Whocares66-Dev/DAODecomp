@@ -11,11 +11,6 @@ void __cdecl operator delete(void*) throw();
 #include <fmod_event.hpp>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-struct ParameterString {
-    ParameterString() {}
-    ~ParameterString() throw() { if (res >= 16) ::operator delete(*(void**)buf); }
-    char buf[16]; unsigned size; unsigned res;
-};
 struct PropArgs;
 struct PropArgs {
     int w0;
@@ -84,7 +79,7 @@ public:
     virtual bool SetParameter(void* name, float value, bool seek);  // override slot 31, matched, 0x005C3530
     virtual int GetParameterIndex(void* name);  // override slot 32, matched, 0x005C35B0
     virtual bool GetProperty(ECBase::ECString* name, void* value);  // override slot 33, matched, 0x005C1EB0
-    virtual bool ApplyReverbInstance();  /* override slot 34, not yet matched */
+    virtual bool ApplyReverbInstance();  // override slot 34, 0x005C1B40
     virtual void SetReverbPresetName(const ECBase::ECString& name);  // override slot 35, matched, 0x005BEFE0
     virtual bool GetEventProperties(int* out, bool flag);  // override slot 36, matched, 0x005BE8E0
     virtual bool GetGroupName(void* outName);  // override slot 38, matched, 0x005BF890

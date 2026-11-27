@@ -34,10 +34,13 @@ public:
     ECBase::ECString returnTheme;                             // +0x38
     int lastMode;                                             // +0x54
     MusicThemeWrapper* theme;                                 // +0x58
-    ECBase::ECString pendingTrack;                            // +0x5C
-    bool pendingReturnToMain;                                 // +0x78
-    char pad79[3];
-    float pendingTrackDelay;                                  // +0x7C
+    struct PendingTrack {
+        ECBase::ECString name;
+        bool returnToMain;
+        float delay;
+
+        PendingTrack() : delay(0.0f) { returnToMain = false; }
+    } pendingTrack;                                          // +0x5C
     float volume;                                             // +0x80
     float optionsVolume;                                      // +0x84
     float pendingStateDelay;                                  // +0x88

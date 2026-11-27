@@ -63,9 +63,3 @@ void __fastcall FUN_009131C0(Holder* h)
         h->obj->ops->func(h->obj, 0);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x00913D00_FUN_00913D00.cpp
-// FUNCTION: 0x00913D00
-GFxSWFProcessInfo::GFxSWFProcessInfo() throw() : Stream(0, 0, 0)
-{
-}

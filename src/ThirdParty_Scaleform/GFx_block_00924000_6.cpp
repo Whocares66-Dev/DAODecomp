@@ -27,22 +27,6 @@ struct GASLazyClassFactory
 typedef GASStringHash<GASLazyClassFactory> LazyClassHash;
 typedef GTL::ghash_node<GASString, GASLazyClassFactory, GASStringHashFunctor> LazyClassNode;
 
-// From src/ThirdParty_Scaleform/0x00924690_FUN_00924690.cpp
-// FUNCTION: 0x00924690 std::ghash_set::find_index_core
-template ptrdiff_t GFxStringHash<GPtr<GRefCountBaseImpl> >::container::find_index_core<GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref>(const GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref&, size_t) const;
-
-// From src/ThirdParty_Scaleform/0x009247B0_FUN_009247B0.cpp
-// FUNCTION: 0x009247B0 std::ghash_set::find_index_core
-template ptrdiff_t GFxStringHash<GPtr<GRefCountBaseImpl> >::container::find_index_core<GFxString>(const GFxString&, size_t) const;
-
-// From src/ThirdParty_Scaleform/0x00924F90_FUN_00924F90.cpp
-// FUNCTION: 0x00924F90 std::ghash_set::clear
-template void GASObject::MemberHash::container::clear();
-
-// From src/ThirdParty_Scaleform/0x00926390_FUN_00926390.cpp
-// FUNCTION: 0x00926390 std::ghash_set::clear
-template void GASObject::WatchpointHash::container::clear();
-
 // From src/ThirdParty_Scaleform/0x00926F50_FUN_00926F50.cpp
 // FUNCTION: 0x00926F50 std::ghash_set::set_raw_capacity
 template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::set_raw_capacity(size_t);

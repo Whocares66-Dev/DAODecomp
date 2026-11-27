@@ -9,3 +9,13 @@ GASSuperObject::GASSuperObject(GASObject* superProtoArg, GASObjectInterface* _th
 {
     pProto = superProtoArg;
 }
+
+// FUNCTION: 0x00939CB0 GASSuperObject::Get__constructor__
+
+// FUNCTION: 0x00939CE0 GASSuperObject::SetMember
+
+// FUNCTION: 0x00939CF0 GASSuperObject::SetMemberRaw
+
+// FUNCTION: 0x00939D00 GASSuperObject::GetMember
+
+// FUNCTION: 0x00939D10 GASSuperObject::GetMemberRaw

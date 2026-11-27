@@ -111,13 +111,6 @@ void FUN_00930060(State* self) {
     *(double*)(state + 4) = result;
 }
 
-// From src/ThirdParty_Scaleform/0x00930CD0_FUN_00930CD0.cpp
-// FUNCTION: 0x00930CD0
-bool GFxHolder::GetFlag()
-{
-    return provider->GetRes()->flag;
-}
-
 // From src/ThirdParty_Scaleform/0x00931880_FUN_00931880.cpp
 // FUNCTION: 0x00931880
 void __fastcall FUN_00931880(char* object)
@@ -172,28 +165,6 @@ FUN_00933370_State* __fastcall FUN_00933370(FUN_00933370_State* self, int, FUN_0
     self->unk4 = false;
     self->unk8 = value;
     return self;
-}
-
-// From src/ThirdParty_Scaleform/0x009333B0_FUN_009333B0.cpp
-// FUNCTION: 0x009333B0
-char* Holder09333B0::GetOffset() {
-    if (flag != 0) {
-        if (ptr != 0) {
-            return ptr + 0x10;
-        }
-    } else if (ptr != 0) {
-        return ptr + 0x6c;
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x00933850_FUN_00933850.cpp
-// FUNCTION: 0x00933850
-int FUN_00933850_Object::FUN_00933850(int index) {
-    int difference = count - index;
-    if (difference != 0)
-        return items[difference - 1];
-    return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x00933BE0_FUN_00933BE0.cpp

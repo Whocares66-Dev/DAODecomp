@@ -52,6 +52,12 @@ bool FilteredGroupedItemView::EntryOrder::operator()(Entry& a, Entry& b) const
     return result;
 }
 
+// FUNCTION: 0x007F84A0
+FilteredGroupedItemView::Entry::Entry()
+    : item(0xffffffff), groupSize(0), unk78(0)
+{
+}
+
 // FUNCTION: 0x007F8540 FilteredGroupedItemView::Entry::~Entry
 void EmitFilteredGroupedItemViewEntryDestructor(ItemViewEntry* entry)
 {
@@ -108,6 +114,22 @@ FilteredGroupedItemView::Entry& FilteredGroupedItemView::Entry::operator=(const 
     groupSize = other.groupSize;
     unk78 = other.unk78;
     return *this;
+}
+
+// FUNCTION: 0x007F8DD0
+bool FilteredGroupedItemView::EntryNameLess::operator()(const Entry& a, const Entry& b)
+{
+    bool result = true;
+    unsigned int idA = const_cast<Entry&>(a).item.Get();
+    CCItem* itemA = g_clientExoApp->GetItemById(idA);
+    unsigned int idB = const_cast<Entry&>(b).item.Get();
+    CCItem* itemB = g_clientExoApp->GetItemById(idB);
+    if (itemA != 0 && itemB != 0) {
+        ECBase::ECString* textA = itemA->nameAttribute.GetValueAddress()->GetText();
+        ECBase::ECString* textB = itemB->nameAttribute.GetValueAddress()->GetText();
+        result = textA->compare(*textB) < 0;
+    }
+    return result;
 }
 
 // FUNCTION: 0x007FB140

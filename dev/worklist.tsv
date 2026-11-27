@@ -9840,7 +9840,7 @@ address	name	where	decompiled
 0x006AE450	MinimizedAbilityHeaderList::IndexOf	cpp	yes
 0x006AE550	CCCreature::RefreshCommandDisplayStrings	cpp	yes
 0x006AE780	CCCreature::UpdatePartyAreaSlot	cpp	yes
-0x006AE8B0	CCCreature::ForScript_CanUseItem	cpp	no
+0x006AE8B0	CCCreature::ForScript_CanUseItem	cpp	yes
 0x006AEC10	CCItem::ReleaseReservation	cpp	yes
 0x006AEC30	SwapRemoveList::Remove	cpp	yes
 0x006AF390	SwapRemoveList::Clear	cpp	yes
@@ -11770,7 +11770,7 @@ address	name	where	decompiled
 0x0073DE70	CCArea::IsLocationSafe	cpp	yes
 0x0073DF70	CCArea::FanSearch	cpp	yes
 0x0073E370	CCArea::GetSafeLocation	cpp	yes
-0x0073E7F0	CCArea::NearestFree	cpp	no
+0x0073E7F0	CCArea::NearestFree	cpp	yes
 0x0073EA80	CCObject::RequestPath	cpp	yes
 0x0073EFE0	CCArea::GetAreasOfEffectAffecting	cpp	yes
 0x0073F0E0	CCArea::ObjectsNearCreature	cpp	yes
@@ -17361,7 +17361,7 @@ address	name	where	decompiled
 0x009235F0	GFxEditTextCharacterDef::InitEmptyTextDef	cpp	yes
 0x00923640	FUN_00923640	cpp	yes
 0x009236B0	GASTextFieldProto::removeTextField	cpp	yes
-0x00923710	GFxEditTextCharacter::ProcessImageTags	cpp	no
+0x00923710	GFxEditTextCharacter::ProcessImageTags	cpp	yes
 0x00923B60	FUN_00923B60	cpp	yes
 0x00923C40	FUN_00923C40	cpp	yes
 0x00923D10	FUN_00923D10	cpp	yes
