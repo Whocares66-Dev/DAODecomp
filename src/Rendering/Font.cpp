@@ -137,7 +137,7 @@ void GraphicsStructures::Font::LoadDefinition()
 // FUNCTION: 0x0053C710
 void GraphicsStructures::Font::DrawText(void* text, int x, int y, unsigned int colour)
 {
-    static int s_drawEnabled;
+    static int s_drawEnabled = 1;
     if (material != 0) {
         if (!material->IsValid()) {
             CreateMaterialInstance(s_defaultMaterialName);

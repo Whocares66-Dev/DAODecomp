@@ -34,14 +34,14 @@ static void emit_byte(jpeg_compress_struct* cinfo, int val)
 }
 
 // libjpeg emit_marker (0x009FC290).
-static void emit_marker(jpeg_compress_struct* cinfo, int mark)
+static void emit_marker_Helper(jpeg_compress_struct* cinfo, int mark)
 {
     emit_byte(cinfo, 0xFF);
     emit_byte(cinfo, mark);
 }
 
 // libjpeg emit_2bytes (0x009FC2B0).
-static void emit_2bytes(jpeg_compress_struct* cinfo, int value)
+static void emit_2bytes_Helper(jpeg_compress_struct* cinfo, int value)
 {
     emit_byte(cinfo, (value >> 8) & 0xFF);
     emit_byte(cinfo, value & 0xFF);
@@ -55,6 +55,6 @@ void write_marker_header(jpeg_compress_struct* cinfo, int marker, unsigned int d
         cinfo->err->msg_code = 11;
         (*cinfo->err->error_exit)(cinfo);
     }
-    emit_marker(cinfo, marker);
-    emit_2bytes(cinfo, (int)(datalen + 2));
+    emit_marker_Helper(cinfo, marker);
+    emit_2bytes_Helper(cinfo, (int)(datalen + 2));
 }

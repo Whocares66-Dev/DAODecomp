@@ -1020,7 +1020,7 @@ static __forceinline void UpdateBehaviour(CameraRig* rig, float stepSeconds, uns
 // FUNCTION: 0x006C4C60
 void CameraRig::Update(float dtSeconds)
 {
-    static float s_maxStep = 0.15f;
+    static float s_maxStep = 0.14999999f;
     if (!(dtSeconds < s_maxStep)) {
         dtSeconds = s_maxStep;
     }

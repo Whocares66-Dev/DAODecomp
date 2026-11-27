@@ -20,6 +20,8 @@ void FUN_00913CB0(const GFxLogBase<GFxLog>*, const char*, ...);
 // process list under the lock). The SDK header has no such member, so it is called as the unnamed function it is
 // and is not decompiled yet.
 
+extern "C" int GFx_Compile_with_GFC_BUILD_DEBUG = 0;
+
 void __fastcall FUN_009135F0(GFxLoaderImpl* loader);
 
 // FUNCTION: 0x00913280

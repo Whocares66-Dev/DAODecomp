@@ -58,13 +58,13 @@ static void emit_byte(jpeg_compress_struct* cinfo, int val)
     }
 }
 
-static void emit_marker(jpeg_compress_struct* cinfo, int mark)
+static void emit_marker_Helper(jpeg_compress_struct* cinfo, int mark)
 {
     emit_byte(cinfo, 0xFF);
     emit_byte(cinfo, mark);
 }
 
-static void emit_2bytes(jpeg_compress_struct* cinfo, int value)
+static void emit_2bytes_Helper(jpeg_compress_struct* cinfo, int value)
 {
     emit_byte(cinfo, (value >> 8) & 0xFF);
     emit_byte(cinfo, value & 0xFF);
@@ -76,8 +76,8 @@ static void emit_sos(jpeg_compress_struct* cinfo)
     int i, td, ta;
     jpeg_component_info* compptr;
 
-    emit_marker(cinfo, 0xDA);
-    emit_2bytes(cinfo, 2 * cinfo->comps_in_scan + 6);
+    emit_marker_Helper(cinfo, 0xDA);
+    emit_2bytes_Helper(cinfo, 2 * cinfo->comps_in_scan + 6);
     emit_byte(cinfo, cinfo->comps_in_scan);
     for (i = 0; i < cinfo->comps_in_scan; i++) {
         compptr = cinfo->cur_comp_info[i];

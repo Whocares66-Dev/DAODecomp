@@ -86,7 +86,13 @@ void Renderer::ScaleformRenderer::SetCxform(const Cxform& cx)
 // FUNCTION: 0x00A1FC20
 void Renderer::ScaleformRenderer::ApplyBlendMode(int mode)
 {
-    static int s_blendStates[45];
+    static int s_blendStates[45] = {
+        46, 12, 13,  46, 12, 13,  46, 12, 13,
+        46, 16,  8,  46, 12, 13,  50, 12,  9,
+        49, 12,  9,  46, 12, 13,  46, 12,  9,
+        48, 12,  9,  46, 12, 13,  46, 14, 15,
+        46,  8,  9,  46, 12, 13,  46, 12, 13
+    };
     if ((unsigned)mode >= 0xf) {
         mode = 0;
     }

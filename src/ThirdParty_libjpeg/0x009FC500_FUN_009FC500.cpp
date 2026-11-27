@@ -50,13 +50,13 @@ static void emit_byte(jpeg_compress_struct* cinfo, int val)
     }
 }
 
-static void emit_marker(jpeg_compress_struct* cinfo, int mark)
+static void emit_marker_Helper(jpeg_compress_struct* cinfo, int mark)
 {
     emit_byte(cinfo, 0xFF);
     emit_byte(cinfo, mark);
 }
 
-static void emit_2bytes(jpeg_compress_struct* cinfo, int value)
+static void emit_2bytes_Helper(jpeg_compress_struct* cinfo, int value)
 {
     emit_byte(cinfo, (value >> 8) & 0xFF);
     emit_byte(cinfo, value & 0xFF);
@@ -65,16 +65,16 @@ static void emit_2bytes(jpeg_compress_struct* cinfo, int value)
 // FUNCTION: 0x009FC500
 static void emit_sof(jpeg_compress_struct* cinfo, int code)
 {
-    emit_marker(cinfo, code);
-    emit_2bytes(cinfo, cinfo->num_components * 3 + 2 + 5 + 1);
+    emit_marker_Helper(cinfo, code);
+    emit_2bytes_Helper(cinfo, cinfo->num_components * 3 + 2 + 5 + 1);
     if (cinfo->image_height > 65535L || cinfo->image_width > 65535L) {
         cinfo->err->msg_code = 41;
         cinfo->err->msg_parm = 65535;
         (*cinfo->err->error_exit)(cinfo);
     }
     emit_byte(cinfo, cinfo->data_precision);
-    emit_2bytes(cinfo, (int)cinfo->image_height);
-    emit_2bytes(cinfo, (int)cinfo->image_width);
+    emit_2bytes_Helper(cinfo, (int)cinfo->image_height);
+    emit_2bytes_Helper(cinfo, (int)cinfo->image_width);
     emit_byte(cinfo, cinfo->num_components);
     jpeg_component_info* compptr = cinfo->comp_info;
     for (int ci = 0; ci < cinfo->num_components; ci++, compptr++) {

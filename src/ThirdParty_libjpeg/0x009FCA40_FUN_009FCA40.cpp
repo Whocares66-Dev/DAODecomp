@@ -53,19 +53,19 @@ static void emit_byte(jpeg_compress_struct* cinfo, int val)
     }
 }
 
-static void emit_2bytes(jpeg_compress_struct* cinfo, int value)
+static void emit_2bytes_Helper(jpeg_compress_struct* cinfo, int value)
 {
     emit_byte(cinfo, (value >> 8) & 0xFF);
     emit_byte(cinfo, value & 0xFF);
 }
 
-static void emit_marker(jpeg_compress_struct* cinfo, int mark)
+static void emit_marker_Helper(jpeg_compress_struct* cinfo, int mark)
 {
     emit_byte(cinfo, 0xFF);
     emit_byte(cinfo, mark);
 }
 
-static int emit_dqt(jpeg_compress_struct* cinfo, int index)
+static int emit_dqt_Helper(jpeg_compress_struct* cinfo, int index)
 {
     JQUANT_TBL* qtbl = cinfo->quant_tbl_ptrs[index];
     int prec;
@@ -82,8 +82,8 @@ static int emit_dqt(jpeg_compress_struct* cinfo, int index)
             prec = 1;
     }
     if (!qtbl->sent_table) {
-        emit_marker(cinfo, 0xDB);
-        emit_2bytes(cinfo, prec ? 64 * 2 + 1 + 2 : 64 + 1 + 2);
+        emit_marker_Helper(cinfo, 0xDB);
+        emit_2bytes_Helper(cinfo, prec ? 64 * 2 + 1 + 2 : 64 + 1 + 2);
         emit_byte(cinfo, index + (prec << 4));
         for (i = 0; i < 64; i++) {
             unsigned int qval = qtbl->quantval[jpeg_natural_order[i]];
@@ -114,11 +114,11 @@ static void emit_dht(jpeg_compress_struct* cinfo, int index, int is_ac)
         (*cinfo->err->error_exit)(cinfo);
     }
     if (!htbl->sent_table) {
-        emit_marker(cinfo, 0xC4);
+        emit_marker_Helper(cinfo, 0xC4);
         length = 0;
         for (i = 1; i <= 16; i++)
             length += htbl->bits[i];
-        emit_2bytes(cinfo, length + 2 + 1 + 16);
+        emit_2bytes_Helper(cinfo, length + 2 + 1 + 16);
         emit_byte(cinfo, index);
         for (i = 1; i <= 16; i++)
             emit_byte(cinfo, htbl->bits[i]);
@@ -134,10 +134,10 @@ void FUN_009FCA40(jpeg_compress_struct* cinfo)
 {
     int i;
 
-    emit_marker(cinfo, 0xD8);
+    emit_marker_Helper(cinfo, 0xD8);
     for (i = 0; i < 4; i++) {
         if (cinfo->quant_tbl_ptrs[i] != 0)
-            emit_dqt(cinfo, i);
+            emit_dqt_Helper(cinfo, i);
     }
     if (!cinfo->arith_code) {
         for (i = 0; i < 4; i++) {
@@ -147,5 +147,5 @@ void FUN_009FCA40(jpeg_compress_struct* cinfo)
                 emit_dht(cinfo, i, 1);
         }
     }
-    emit_marker(cinfo, 0xD9);
+    emit_marker_Helper(cinfo, 0xD9);
 }

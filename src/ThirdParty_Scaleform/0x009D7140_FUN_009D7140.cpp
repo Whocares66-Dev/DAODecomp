@@ -10,7 +10,7 @@ struct Contour { unsigned start, count; };
 void FUN_009444F0(float x0, float y0, float x1, float y1, float x2, float y2,
                   float t, float* x, float* y);
 
-static struct {
+struct GFxContourBounds {
     char pad[0x2c];
     Point** points;
     char pad30[4];
@@ -18,9 +18,12 @@ static struct {
     char pad38[8];
     Contour** contours;
 
-    // Calculates the bounds of the indexed quadratic contours.
-    // FUNCTION: 0x009D7140
-    __declspec(dllexport) void FUN_009D7140(int* minx, int* miny, int* maxx, int* maxy) {
+    void FUN_009D7140(int* minx, int* miny, int* maxx, int* maxy);
+};
+
+// Calculates the bounds of the indexed quadratic contours.
+// FUNCTION: 0x009D7140
+void GFxContourBounds::FUN_009D7140(int* minx, int* miny, int* maxx, int* maxy) {
         *minx = 0x3fff;
         *miny = 0x3fff;
         *maxx = -0x3fff;
@@ -77,5 +80,4 @@ static struct {
                 if (y > *maxy) *maxy = y;
             }
         }
-    }
-} object;
+}

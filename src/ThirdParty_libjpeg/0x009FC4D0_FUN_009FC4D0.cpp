@@ -33,14 +33,14 @@ static void emit_byte(jpeg_compress_struct* cinfo, int val)
 }
 
 // libjpeg emit_marker (0x009FC290).
-static void emit_marker(jpeg_compress_struct* cinfo, int mark)
+static void emit_marker_Helper(jpeg_compress_struct* cinfo, int mark)
 {
     emit_byte(cinfo, 0xFF);
     emit_byte(cinfo, mark);
 }
 
 // libjpeg emit_2bytes (0x009FC2B0).
-static void emit_2bytes(jpeg_compress_struct* cinfo, int value)
+static void emit_2bytes_Helper(jpeg_compress_struct* cinfo, int value)
 {
     emit_byte(cinfo, (value >> 8) & 0xFF);
     emit_byte(cinfo, value & 0xFF);
@@ -50,9 +50,9 @@ static void emit_2bytes(jpeg_compress_struct* cinfo, int value)
 // FUNCTION: 0x009FC4D0
 static void emit_dri(jpeg_compress_struct* cinfo)
 {
-    emit_marker(cinfo, 0xDD);
-    emit_2bytes(cinfo, 4);
-    emit_2bytes(cinfo, cinfo->restart_interval);
+    emit_marker_Helper(cinfo, 0xDD);
+    emit_2bytes_Helper(cinfo, 4);
+    emit_2bytes_Helper(cinfo, cinfo->restart_interval);
 }
 
 // Caller placeholder so the static gets its register convention.

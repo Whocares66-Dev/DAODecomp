@@ -26,7 +26,7 @@ const GFxTextLineBuffer::Line* GFxTextLineBuffer::GetLine(UInt lineIdxArg) const
 }
 
 template<class Matrix>
-static Float GFx_CalcHeightRatio(const Matrix& matrix)
+static Float GFx_CalcHeightRatio_Helper(const Matrix& matrix)
 {
     Matrix mat2(matrix);
     mat2.M_[0][2] = 0;
@@ -690,7 +690,7 @@ const GFxTextHighlighter* highlighterArg)
 
     Float yOffsetVar = -Float(GetVScrollOffsetInTwips());
 
-    Float heightRatioVar = GFx_CalcHeightRatio(matrixArg) *
+    Float heightRatioVar = GFx_CalcHeightRatio_Helper(matrixArg) *
     PixelsToTwips(contextArg.ViewportMatrix.M_[1][1]);
 
     if (heightRatioVar < 0.001f)

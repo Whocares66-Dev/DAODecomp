@@ -235,7 +235,11 @@ int* GUI::ScaleformManager::MouseToViewport(int* p)
 // FUNCTION: 0x00510930
 int GUI::ScaleformManager::MapKeyCode(int key)
 {
-    static int s_keyMap[30];
+    static int s_keyMap[30] = {
+        13, 13, 27, 27, 37, 37, 38, 38, 39, 39,
+        40, 40,  9,  9,  8,  8, 34, 33, 33, 34,
+        35, 35, 36, 36, 45, 45, 46, 46,  0,  0
+    };
     if (key - 0x41U > 0x19U && key - 0x70U > 0xeU && key - 0x60U > 9U) {
         int i = 0;
         int k = s_keyMap[0];

@@ -741,7 +741,7 @@ void CCCreature::StopAllSounds()
 // FUNCTION: 0x0069E5B0
 bool CCCreature::OnAttachPointEvent(void* event)
 {
-    static int s_syncAlignAttachPointEnabled;
+    static int s_syncAlignAttachPointEnabled = 1;
     if (syncAlign.partnerId != -1 && s_syncAlignAttachPointEnabled != 0) {
         bool flag = *(int*)event == 0x25;
         const wchar_t* str = *(const wchar_t**)((char*)event + 0x1c);
@@ -2598,7 +2598,7 @@ int CCCreature::IsImmortal()
 // FUNCTION: 0x006A3780
 int CCCreature::FindDeathblowSyncPlacement(CCCreature* target)
 {
-    static float s_deathblowSyncMaxDistance;
+    static float s_deathblowSyncMaxDistance = 1.5f;
     struct {
         int chosen;
         float best;
@@ -3077,7 +3077,7 @@ bool CCCreature::ThrottleUpdate(float* param_1)
         timeSinceFullUpdate = *param_1 + timeSinceFullUpdate;
         if (!modelOnScreen)
         {
-            static unsigned char s_throttleUpdates;
+            static unsigned char s_throttleUpdates = 1;
             if (!isInParty.Get() && s_throttleUpdates)
             {
                 float thr = 0.5f;
@@ -5317,7 +5317,7 @@ void CCCreature::ResetPooledCreature()
 void CCCreature::EnterCombat()
 {
     static int s_weaponDrawDelayMinMs = 0;
-    static int s_weaponDrawDelayMaxMs = 0;
+    static int s_weaponDrawDelayMaxMs = 100;
     if (ForScript_IsHumanoid()) {
         if (!combatData->WeaponsDrawn()) {
             if (GetCurrentCommandType() == 0) {
@@ -5353,8 +5353,8 @@ void CCCreature::EnterCombat()
 // FUNCTION: 0x006ABBF0
 void CCCreature::LeaveCombat()
 {
-    static int s_weaponSheatheDelayMinMs;
-    static int s_weaponSheatheDelayMaxMs;
+    static int s_weaponSheatheDelayMinMs = 1000;
+    static int s_weaponSheatheDelayMaxMs = 3000;
 
     combatData->attackTargetId = -1;
     bool humanoid = ForScript_IsHumanoid();
@@ -8180,7 +8180,7 @@ void CCCreature::ClearHandItemStealth(void* item)
 // FUNCTION: 0x006BC360
 void CCCreature::ApplyHandItemStealth(CCItem* item)
 {
-    static volatile int s_stealthCrustVfxId = 0;
+    static volatile int s_stealthCrustVfxId = 90284;
     RemoveItemStealthEffect(item);
     item->RemovePropertyVfx(item);
     CGameEffect* effect = new CGameEffect(4);

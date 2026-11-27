@@ -23,8 +23,13 @@
 template<> void std::vector<void*>::push_back(void* const&);
 template<> void std::vector<TexManager::TextureLoadTask*>::resize(unsigned int);
 
+extern DWORD g_streamingThreadId;
+
 namespace TexManager {
-unsigned int* g_threadLoadingSlots[2];
+unsigned int* g_threadLoadingSlots[2] = {
+    reinterpret_cast<unsigned int*>(&g_graphicsThreadId),
+    reinterpret_cast<unsigned int*>(&g_streamingThreadId)
+};
 ECBase::ECString g_threadLoadingNames[2];
 bool g_asyncLoadingEnabled;
 bool g_texturePoolEnabled;

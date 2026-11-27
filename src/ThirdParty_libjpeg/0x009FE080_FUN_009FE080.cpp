@@ -98,7 +98,7 @@ static void emit_bits(phuff_entropy_encoder* state, unsigned int code, int size)
     state->put_bits = put_bits;
 }
 
-static void emit_symbol(phuff_entropy_encoder* entropy, int tbl_no, int symbol)
+static void emit_symbol_Helper(phuff_entropy_encoder* entropy, int tbl_no, int symbol)
 {
     if (entropy->gather_statistics)
         entropy->count_ptrs[tbl_no][symbol]++;
@@ -131,7 +131,7 @@ static void emit_eobrun(phuff_entropy_encoder* entropy)
             entropy->cinfo->err->msg_code = 0x28;
             (*entropy->cinfo->err->error_exit)(entropy->cinfo);
         }
-        emit_symbol(entropy, entropy->ac_tbl_no, nbits << 4);
+        emit_symbol_Helper(entropy, entropy->ac_tbl_no, nbits << 4);
         if (nbits)
             emit_bits(entropy, entropy->EOBRUN, nbits);
         entropy->EOBRUN = 0;
@@ -205,7 +205,7 @@ bool encode_mcu_AC_refine(jpeg_common_struct* cinfo, JBLOCKROW* MCU_data)
         }
         while (r > 15 && k <= EOB) {
             emit_eobrun(entropy);
-            emit_symbol(entropy, entropy->ac_tbl_no, 0xF0);
+            emit_symbol_Helper(entropy, entropy->ac_tbl_no, 0xF0);
             r -= 16;
             emit_buffered_bits(entropy, BR_buffer, BR);
             BR_buffer = entropy->bit_buffer;
@@ -216,7 +216,7 @@ bool encode_mcu_AC_refine(jpeg_common_struct* cinfo, JBLOCKROW* MCU_data)
             continue;
         }
         emit_eobrun(entropy);
-        emit_symbol(entropy, entropy->ac_tbl_no, (r << 4) + 1);
+        emit_symbol_Helper(entropy, entropy->ac_tbl_no, (r << 4) + 1);
         temp = ((*block)[DAT_00B56F20[k]] < 0) ? 0 : 1;
         emit_bits(entropy, (unsigned int)temp, 1);
         emit_buffered_bits(entropy, BR_buffer, BR);

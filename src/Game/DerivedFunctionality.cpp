@@ -64,11 +64,26 @@ DerivedFunctionality::DerivedFunctionality(void *source, void *stats)
     }
 }
 
+namespace Stub { float ReturnZeroFloat(CreatureProperties*); }
+
 // From src/Game/0x0079C5B0_DerivedFunctionality_Evaluate.cpp
 // FUNCTION: 0x0079C5B0
 float DerivedFunctionality::Evaluate()
 {
-    static void *s_engineLinkFunctions[12];
+    static void *s_engineLinkFunctions[12] = {
+        (void *)&Stub::ReturnZeroFloat,
+        (void *)&DerivedFunctionality::Formula_Attack,
+        (void *)&DerivedFunctionality::Formula_Defense,
+        (void *)&Stub::ReturnZeroFloat,
+        (void *)&DerivedFunctionality::Formula_ApBonus,
+        (void *)&DerivedFunctionality::Formula_SpellPower,
+        (void *)&DerivedFunctionality::Formula_Health,
+        (void *)&DerivedFunctionality::Formula_ManaStamina,
+        (void *)&DerivedFunctionality::Formula_ResistanceMind,
+        (void *)&DerivedFunctionality::Formula_ResistancePhysical,
+        0,
+        0
+    };
     CreatureProperties *pCVar1 = owner;
     if (pCVar1 != 0 && engineLink < 12 && s_engineLinkFunctions[engineLink] != 0 && !evaluating) {
         evaluating = true;

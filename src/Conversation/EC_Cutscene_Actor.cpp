@@ -898,7 +898,7 @@ void EC::Cutscene::Actor::GetModelPlacement(float* position, float* rotation, fl
 // FUNCTION: 0x007D0850
 void EC::Cutscene::Actor::RealignOrientation(float time)
 {
-    static float s_toleranceDegrees;
+    static float s_toleranceDegrees = 10.0f;
     LookAt* lk = GetLookAt();
     if (lk == 0) {
         return;

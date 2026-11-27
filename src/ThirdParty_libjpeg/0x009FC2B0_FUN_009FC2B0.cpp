@@ -37,7 +37,7 @@ static void emit_byte(jpeg_compress_struct* cinfo, int val)
     }
 }
 
-static void emit_marker(jpeg_compress_struct* cinfo, int mark)
+static void emit_marker_Helper(jpeg_compress_struct* cinfo, int mark)
 {
     emit_byte(cinfo, 0xFF);
     emit_byte(cinfo, mark);
@@ -50,9 +50,9 @@ static void emit_2bytes(jpeg_compress_struct* cinfo, int value)
     emit_byte(cinfo, value & 0xFF);
 }
 
-void emit_dri(jpeg_compress_struct* cinfo)
+void emit_dri_Helper(jpeg_compress_struct* cinfo)
 {
-    emit_marker(cinfo, 0xDD);
+    emit_marker_Helper(cinfo, 0xDD);
     emit_2bytes(cinfo, 4);
     emit_2bytes(cinfo, cinfo->restart_interval);
 }

@@ -185,7 +185,49 @@ Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString
 // FUNCTION: 0x004F8500
 void Graphics::MaterialManager::LoadStandardMaterials()
 {
-    static const wchar_t* s_standardMaterialNames[] = { 0 };
+    static const wchar_t* s_standardMaterialNames[] = {
+        L"Default_BadStream.mat",
+        L"Default_Missing.mat",
+        L"Black.mat",
+        L"Canopy.mat",
+        L"Cloth.mat",
+        L"Clouds.mat",
+        L"DABloom.mat",
+        L"DADistortion.mat",
+        L"DADistortionMask.mat",
+        L"dof.mat",
+        L"DistortionMaskDiffuse.mat",
+        L"Eye.mat",
+        L"Face.mat",
+        L"Fade.mat",
+        L"GeneralGui.mat",
+        L"HSLMatrix.mat",
+        L"Lava.mat",
+        L"LightProbeProj.mat",
+        L"MixGUI.mat",
+        L"Prop.mat",
+        L"Sky.mat",
+        L"Static.mat",
+        L"Terrain.mat",
+        L"VFX.mat",
+        L"Vista.mat",
+        L"Water.mat",
+        L"Weapon.mat",
+        L"Weapontrail.mat",
+        L"SPT_Billboards0.mat",
+        L"SPT_Fronds.mat",
+        L"SPT_Branch.mat",
+        L"SPT_LeafCards.mat",
+        L"SPT_LeafMesh.mat",
+        L"ScreenSpace.mat",
+        L"GaussianBlur.mat",
+        L"GUIMaterial.mat",
+        L"GUIMaterial_MaxAlpha.mat",
+        L"GUIMaterial_MinAlpha.mat",
+        L"HairAlpha.mat",
+        L"Character.mat",
+        L""
+    };
     void* dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     bool done = false;
     const wchar_t** p = s_standardMaterialNames;

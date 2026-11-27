@@ -126,7 +126,7 @@ static void flush_bits(phuff_entropy_ptr entropy)
     entropy->put_bits = 0;
 }
 
-static void emit_symbol(phuff_entropy_ptr entropy, int tbl_no, int symbol)
+static void emit_symbol_Helper(phuff_entropy_ptr entropy, int tbl_no, int symbol)
 {
     if (entropy->gather_statistics)
         entropy->count_ptrs[tbl_no][symbol]++;
@@ -160,7 +160,7 @@ static void emit_eobrun(phuff_entropy_ptr entropy)
         if (nbits > 14)
             ERREXIT(entropy->cinfo, JERR_HUFF_MISSING_CODE);
 
-        emit_symbol(entropy, entropy->ac_tbl_no, nbits << 4);
+        emit_symbol_Helper(entropy, entropy->ac_tbl_no, nbits << 4);
         if (nbits)
             emit_bits(entropy, entropy->EOBRUN, nbits);
 

@@ -467,8 +467,8 @@ bool CCPlaceable::CanGlow()
 // FUNCTION: 0x0074BD00
 void CCPlaceable::SetGlow(int param_1)
 {
-    static float s_glowColorMode1[3];
-    static float s_glowColorMode2[3];
+    static float s_glowColorMode1[3] = { 70.0f / 255.0f, 70.0f / 255.0f, 170.0f / 255.0f };
+    static float s_glowColorMode2[3] = { 130.0f / 255.0f, 40.0f / 255.0f, 40.0f / 255.0f };
     AnimBase* anim = GetAnimation();
     if (anim != 0) {
         switch (param_1) {
@@ -1095,7 +1095,7 @@ void CCPlaceable::HandleEmptiedContainer()
 // FUNCTION: 0x0074E850
 void CCPlaceable::UpdateDoorCollision(bool param_1)
 {
-    static float s_doorOpenModelValue;
+    static float s_doorOpenModelValue = 0.6f;
     if (baseType == 1) {
         bool blocks = DoorBlocks();
         SetCollisionBlocking(blocks);

@@ -419,9 +419,9 @@ int AIMaster::DeliverNow(ObjectId callerId, ObjectId targetId, int kind, void* d
 // FUNCTION: 0x0064AE30
 void AIMaster::UpdateState(int param_1, int param_2, unsigned char param_3)
 {
-    static unsigned int s_unboundedQueueLength;
-    static unsigned int s_eventsPerBudgetStep;
-    static int s_budgetMicrosecondsPerStep;
+    static unsigned int s_unboundedQueueLength = 500;
+    static unsigned int s_eventsPerBudgetStep = 10;
+    static int s_budgetMicrosecondsPerStep = 100;
     bool bVar1 = true;
     if (param_3 != 0) {
         unsigned int c = eventQueue.GetCount();

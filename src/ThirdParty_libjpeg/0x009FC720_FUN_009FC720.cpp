@@ -33,14 +33,14 @@ static void emit_byte(jpeg_compress_struct* cinfo, int val)
 }
 
 // libjpeg emit_marker (0x009FC290).
-static void emit_marker(jpeg_compress_struct* cinfo, int mark)
+static void emit_marker_Helper(jpeg_compress_struct* cinfo, int mark)
 {
     emit_byte(cinfo, 0xFF);
     emit_byte(cinfo, mark);
 }
 
 // libjpeg emit_2bytes (0x009FC2B0).
-static void emit_2bytes(jpeg_compress_struct* cinfo, int value)
+static void emit_2bytes_Helper(jpeg_compress_struct* cinfo, int value)
 {
     emit_byte(cinfo, (value >> 8) & 0xFF);
     emit_byte(cinfo, value & 0xFF);
@@ -50,16 +50,16 @@ static void emit_2bytes(jpeg_compress_struct* cinfo, int value)
 // FUNCTION: 0x009FC720
 static void write_adobe_marker(jpeg_compress_struct* cinfo)
 {
-    emit_marker(cinfo, 0xEE);
-    emit_2bytes(cinfo, 0xE);
+    emit_marker_Helper(cinfo, 0xEE);
+    emit_2bytes_Helper(cinfo, 0xE);
     emit_byte(cinfo, 0x41);
     emit_byte(cinfo, 0x64);
     emit_byte(cinfo, 0x6F);
     emit_byte(cinfo, 0x62);
     emit_byte(cinfo, 0x65);
-    emit_2bytes(cinfo, 100);
-    emit_2bytes(cinfo, 0);
-    emit_2bytes(cinfo, 0);
+    emit_2bytes_Helper(cinfo, 100);
+    emit_2bytes_Helper(cinfo, 0);
+    emit_2bytes_Helper(cinfo, 0);
     // jpeg_color_space at +0x40 (not in the sibling's layout): 3 = YCbCr, 5 = YCCK.
     int colorSpace = *(int*)((char*)cinfo + 0x40);
     switch (colorSpace) {

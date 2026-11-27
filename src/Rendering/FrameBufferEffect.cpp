@@ -346,7 +346,7 @@ bool __cdecl FBParseFilterLine(FrameBufferEffect* effect, FrameBufferFilter* fil
 // FUNCTION: 0x00461570
 bool __cdecl Renderer::FBParseFilterLine(FrameBufferEffect* effect, FrameBufferFilter* filter, wchar_t* line)
 {
-    static const wchar_t* s_filterLineSeparators;
+    static const wchar_t* s_filterLineSeparators = L" \t";
     wchar_t* token = wcstok(line, s_filterLineSeparators);
     if (token != 0) {
         if (_wcsicmp(token, L"copy") == 0) {

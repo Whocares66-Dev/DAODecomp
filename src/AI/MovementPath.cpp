@@ -300,7 +300,7 @@ bool MovementPath::IsFree(void* position, int areaId, int flagA, int flagB)
 // FUNCTION: 0x00A62AE0
 int MovementPath::RandomWaitMs()
 {
-    static unsigned int s_seed = 1;
+    static unsigned int s_seed = 0;
     static int s_randomWaitMinMs = 200;
     static int s_randomWaitMaxMs = 400;
     s_seed = s_seed * 0x343fd + 0x269ec3;

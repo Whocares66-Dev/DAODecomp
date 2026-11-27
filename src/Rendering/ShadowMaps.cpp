@@ -183,8 +183,8 @@ void ResetPartitions()
 // FUNCTION: 0x00452960
 void SetCamera(ICameraInternal* camera)
 {
-    static float s_cameraMoveThresholdSq;
-    static float s_cameraTurnThresholdCos;
+    static float s_cameraMoveThresholdSq = 25.0f;
+    static float s_cameraTurnThresholdCos = 0.95f;
     static __m128 s_previousCameraPosition;
     static __m128 s_previousCameraForward;
     Math::Vector4f pos;
@@ -219,7 +219,7 @@ void SetCamera(ICameraInternal* camera)
 // FUNCTION: 0x00452A90
 void SetLightDirection(float* direction)
 {
-    static volatile float s_lightAngleLimit;
+    static volatile float s_lightAngleLimit = 0.6f;
     Math::Vector4f out, in;
     in.x = direction[0];
     in.y = direction[1];
@@ -373,7 +373,7 @@ void __cdecl Update(Graphics::ISceneInstance* scene, ICameraInternal* camera)
 {
     static float s_speedTreeLightSwitch;
     static volatile float s_speedTreeLightDirection;
-    static volatile float s_blurWidth;
+    static volatile float s_blurWidth = 0.35f;
     if (s_flags & 0x10) {
         SetEnabled(1);
         s_flags = s_flags & 0xffffffef;

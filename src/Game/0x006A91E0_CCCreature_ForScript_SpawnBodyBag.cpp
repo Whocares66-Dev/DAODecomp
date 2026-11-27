@@ -182,7 +182,7 @@ public:
 // FUNCTION: 0x006A91E0
 void CCCreature::ForScript_SpawnBodyBag(bool flag)
 {
-    static const char* s_bodyBagTemplateResRef;
+    static const char* s_bodyBagTemplateResRef = "gen_ip_bodybag";
     unsigned int none = 0xffffffff;
     if (GetDecayBehaviour() == 3)
     {

@@ -44,13 +44,13 @@ static void emit_byte(jpeg_compress_struct* cinfo, int val)
     }
 }
 
-static void emit_marker(jpeg_compress_struct* cinfo, int mark)
+static void emit_marker_Helper(jpeg_compress_struct* cinfo, int mark)
 {
     emit_byte(cinfo, 0xFF);
     emit_byte(cinfo, mark);
 }
 
-static void emit_2bytes(jpeg_compress_struct* cinfo, int value)
+static void emit_2bytes_Helper(jpeg_compress_struct* cinfo, int value)
 {
     emit_byte(cinfo, (value >> 8) & 0xFF);
     emit_byte(cinfo, value & 0xFF);
@@ -82,8 +82,8 @@ static int emit_dqt(jpeg_compress_struct* cinfo, int index)
     }
 
     if (!qtbl->sent_table) {
-        emit_marker(cinfo, 0xDB);
-        emit_2bytes(cinfo, prec ? 64 * 2 + 1 + 2 : 64 + 1 + 2);
+        emit_marker_Helper(cinfo, 0xDB);
+        emit_2bytes_Helper(cinfo, prec ? 64 * 2 + 1 + 2 : 64 + 1 + 2);
         emit_byte(cinfo, index + (prec << 4));
 
         for (i = 0; i < 64; i++) {

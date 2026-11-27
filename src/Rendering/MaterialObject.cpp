@@ -302,10 +302,14 @@ void Graphics::MaterialObject::SetMatrixParameter(void* name, void* matrix)
 }
 
 // FUNCTION: 0x005010F0 Map<unsigned int,Math::VectorUA4f>::Map
-template<> __declspec(dllexport) __declspec(noinline)
+template<> __declspec(noinline)
 Map<unsigned int, Math::VectorUA4f>::Map(Math::VectorUA4f value)
     : defaultValue(&value)
 {
+}
+void dao_emit_Map_VectorUA4f_ctor(Map<unsigned int, Math::VectorUA4f>* p, Math::VectorUA4f v)
+{
+    new (p) Map<unsigned int, Math::VectorUA4f>(v);
 }
 
 // FUNCTION: 0x00501540

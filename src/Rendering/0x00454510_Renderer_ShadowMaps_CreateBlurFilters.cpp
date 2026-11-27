@@ -57,7 +57,7 @@ void CreateBlurFilters();
 }
 // FUNCTION: 0x00454510
 void Renderer::ShadowMaps::CreateBlurFilters() {
- static float s_initialBlurWidth = 1.0f;
+ static float s_initialBlurWidth = 0.35f;
  if (s_partitions && s_effect && !s_temporaryTarget) {
   s_temporaryTarget = (FBRenderTargetResource*)CreateFrameBufferResource(L"ISMTemporaryTarget",0);
   s_temporaryTarget->unk2C = s_mapSize;

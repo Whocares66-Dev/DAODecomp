@@ -52,8 +52,8 @@ public:
 // FUNCTION: 0x006A1B80
 void CCCreature::SetGlow(int param_1)
 {
-    static int s_glowColorHostile;
-    static int s_glowColorFriendly;
+    static float s_glowColorHostile[3] = { 130.0f / 255.0f, 40.0f / 255.0f, 40.0f / 255.0f };
+    static float s_glowColorFriendly[3] = { 120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f };
     AnimBase* anim = (AnimBase*)((SEffectsHolder*)effects)->GetAnimation();
     if (anim != 0) {
         switch (param_1) {

@@ -344,7 +344,7 @@ void Eclipse::IGraphicsInternal::WaitForRenderThread()
 // FUNCTION: 0x00527850
 void Eclipse::IGraphicsInternal::SetLoadingScreenRendering(bool on)
 {
-    static bool s_loadingScreenRenderingEnabled;
+    static bool s_loadingScreenRenderingEnabled = true;
     if (s_loadingScreenRenderingEnabled && loadingScreenOn != on) {
         loadingScreenOn = on;
         if (!on && loadingTask != 0) {

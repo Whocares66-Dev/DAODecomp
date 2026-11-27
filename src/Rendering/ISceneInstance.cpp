@@ -370,27 +370,29 @@ void Graphics::ISceneInstance::UpdateObjects() {
 // FUNCTION: 0x00538FA0
 void Graphics::ISceneInstance::UpdateSky() {
  static unsigned char s_skyHold, s_skyHoldCapture;
- static float s_savedSunIntensity;
- static float s_savedTurbidity;
- static float s_savedEarthReflectance;
- static float s_savedMieMultiplier;
- static float s_savedRayleighMultiplier;
- static float s_savedDistanceMultiplier;
- static float s_savedAtmosphereAlpha;
- static float s_savedCloudDensity;
- static float s_savedCloudSharpness;
- static float s_savedCloudDepth;
- static float s_savedCloudRangeMultiplier1;
- static float s_savedCloudRangeMultiplier2;
+ static float s_savedSunIntensity = 7.0f;
+ static float s_savedTurbidity = 1.0f;
+ static float s_savedEarthReflectance = 1.0f;
+ static float s_savedMieMultiplier = 1.0f;
+ static float s_savedRayleighMultiplier = 1.0f;
+ static float s_savedDistanceMultiplier = 1.0f;
+ static float s_savedAtmosphereAlpha = 1.0f;
+ static float s_savedCloudDensity = 1.0f;
+ static float s_savedCloudSharpness = 0.2f;
+ static float s_savedCloudDepth = -120.0f;
+ static float s_savedCloudRangeMultiplier1 = 2.0f;
+ static float s_savedCloudRangeMultiplier2 = 2.0f;
  static float s_savedFogIntensity;
- static float s_savedFogCap;
+ static float s_savedFogCap = 1.0f;
  static float s_savedFogZenith;
- static float s_savedBlock0x18;
- static float s_savedMoonScale;
- static float s_savedMoonAlpha;
+ static float s_savedBlock0x18 = 1.0f;
+ static float s_savedMoonScale = 10.0f;
+ static float s_savedMoonAlpha = 1.0f;
  static float s_savedBlock0x80;
  static float s_savedDiscAngle;
- static Color4 s_savedSunColor, s_savedCloudColor, s_savedFogColor;
+ static Color4 s_savedSunColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+ static Color4 s_savedCloudColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+ static Color4 s_savedFogColor = { 1.0f, 1.0f, 1.0f, 1.0f };
  void* owner = layout;
  if (owner) {
   AtmosphereConstants* sky = (AtmosphereConstants*)((char*)owner+0x120);

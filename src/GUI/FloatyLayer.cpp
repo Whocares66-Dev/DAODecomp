@@ -150,9 +150,9 @@ float FloatyLayer::CalcDistanceScale(float distance)
 float FloatyLayer::CalcNearScale(float distance)
 {
     static float s_valueNear = 1.0f;
-    static float s_depthNear = 5.0f;
-    static float s_valueFar = 0.6666667f;
-    static float s_depthFar = 30.0f;
+    static float s_depthNear = 2.0f;
+    static float s_valueFar = 1.0f;
+    static float s_depthFar = 7.0f;
     float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
     if (d > 0.0f) {
         if (d < 1.0f) {

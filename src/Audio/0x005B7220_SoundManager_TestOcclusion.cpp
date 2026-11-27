@@ -56,7 +56,7 @@ public:
 // FUNCTION: 0x005B7220
 void SoundManager::TestOcclusion(SoundEventInstance* instance, bool atStart)
 {
-    static int s_testPercent;
+    static int s_testPercent = 100;
     Vector3 a;
     Vector3 b;
     Vector3 c;

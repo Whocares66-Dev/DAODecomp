@@ -224,9 +224,9 @@ void CameraControllerExplore::UpdateFieldOfView()
 // FUNCTION: 0x0076F1B0
 void CameraControllerExplore::UpdatePitch(float dt)
 {
-    static float s_closePitchEaseSeconds;
-    static volatile float s_closeViewMinPitchDegrees;
-    static volatile float s_closeViewMaxPitchDegrees;
+    static float s_closePitchEaseSeconds = 0.1f;
+    static volatile float s_closeViewMinPitchDegrees = 30.0f;
+    static volatile float s_closeViewMaxPitchDegrees = 150.0f;
     float zoom = Zoom();
     if (zoom >= s_closeViewZoom) {
         CameraRig* r = rig;
@@ -348,7 +348,7 @@ float* CameraControllerExplore::GetPivotOffset(float* out)
     }
     float zoom = Zoom();
     if (zoom < s_closeViewZoom) {
-        static float s_tacticalPivotHeight;
+        static float s_tacticalPivotHeight = 1.8f;
         float blend = GetViewBlend(true);
         position[2] = (1.0f - blend) * position[2] + s_tacticalPivotHeight * blend;
     }
@@ -579,8 +579,8 @@ static __forceinline float GreaterHeight(float a, float b)
 // FUNCTION: 0x00770030
 void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers* party)
 {
-    static float s_tacticalHeightKeepFraction;
-    static float s_tacticalHeightEaseSeconds;
+    static float s_tacticalHeightKeepFraction = 0.75f;
+    static float s_tacticalHeightEaseSeconds = 0.33f;
     unsigned count = party->InlineSize();
     if (count != 0) {
         float sum = (*party)[0]->creature->position.z;
@@ -699,7 +699,7 @@ void CameraControllerExplore::OnTargetChanged(void* target, void* p2)
 // FUNCTION: 0x00770A10
 bool CameraControllerExplore::IsHostileTargetInCentre(CCObject* leader, PartyMembers* party)
 {
-    static float s_hostileInCentreMarginFraction = 0.5f;
+    static float s_hostileInCentreMarginFraction = 0.33f;
     bool result = false;
     GroupHostility* gh = g_clientExoApp->groupHostility;
     if (gh != 0) {

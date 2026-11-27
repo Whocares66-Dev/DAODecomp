@@ -3514,7 +3514,7 @@ void GameModeExplore::UpdateDragSelect()
 // FUNCTION: 0x00712700
 void GameModeExplore::UpdateSelectedTargetMarker()
 {
-    static int s_markedTargetId;
+    static int s_markedTargetId = -1;
     int id = -1;
     CCParty* party = g_clientExoApp->GetParty();
     if (party != 0) {

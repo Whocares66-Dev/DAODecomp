@@ -13,6 +13,8 @@
 
 namespace Graphics {
 
+MaterialParam::~MaterialParam() {}
+
 template<class T> unsigned int TemplateShaderParam<T>::GetValueSize()
 {
     return sizeof(T);

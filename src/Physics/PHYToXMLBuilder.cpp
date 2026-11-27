@@ -151,7 +151,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetCollisionObjectType(int type)
 // FUNCTION: 0x005AD110
 void GraphicsStructures::PHYToXMLBuilder::SetShapeName(void* target)
 {
-    static void* s_Name;
+    static void* s_Name = (void*)L"Name";
     SetAttribute(*nodes8.rbegin(), s_Name, target);
 }
 
@@ -215,7 +215,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeAllowEmitterSpawn(bool allow)
 // FUNCTION: 0x005AD290
 void GraphicsStructures::PHYToXMLBuilder::SetShapeFadeable(bool fadeable)
 {
-    static void* s_Fadeable;
+    static void* s_Fadeable = (void*)L"Fadeable";
     const wchar_t* str = fadeable ? L"true" : L"false";
     SetAttribute(*nodes8.rbegin(), s_Fadeable, (void*)str);
 }
@@ -259,8 +259,8 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeBoxDimensions(float x,float y,
 // FUNCTION: 0x005AD580
 void GraphicsStructures::PHYToXMLBuilder::SetShapePose(void* param_1, void* param_2)
 {
-    static void* s_Position;
-    static void* s_Rotation;
+    static void* s_Position = (void*)L"Position";
+    static void* s_Rotation = (void*)L"Rotation";
     SetAttribute(*nodes8.rbegin(), s_Position, FormatVec4(param_1));
     SetAttribute(*nodes8.rbegin(), s_Rotation, FormatVec4(param_2));
 }
@@ -506,7 +506,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointType(int type)
 // FUNCTION: 0x005ADF30
 void GraphicsStructures::PHYToXMLBuilder::SetJointTarget(void* target)
 {
-    static void* s_Target;
+    static void* s_Target = (void*)L"Target";
     SetAttribute(*nodes8.rbegin(), s_Target, target);
 }
 
@@ -514,8 +514,8 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointTarget(void* target)
 // FUNCTION: 0x005ADF90
 void GraphicsStructures::PHYToXMLBuilder::SetJointLocalAnchors(void* param_1, void* param_2)
 {
-    static void* s_LocalAnchor1;
-    static void* s_LocalAnchor2;
+    static void* s_LocalAnchor1 = (void*)L"LocalAnchor1";
+    static void* s_LocalAnchor2 = (void*)L"LocalAnchor2";
     void*& e1 = *nodes8.rbegin();
     SetAttribute(e1, s_LocalAnchor1, FormatVec3(param_1));
     void*& e2 = *nodes8.rbegin();
@@ -543,8 +543,8 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointLocalAxes(void* a, void* b)
 // FUNCTION: 0x005AE0F0
 void GraphicsStructures::PHYToXMLBuilder::SetJointLocalNormals(void* param_1, void* param_2)
 {
-    static void* s_LocalNormal1;
-    static void* s_LocalNormal2;
+    static void* s_LocalNormal1 = (void*)L"LocalNormal1";
+    static void* s_LocalNormal2 = (void*)L"LocalNormal2";
     SetAttribute(*nodes8.rbegin(), s_LocalNormal1, FormatVec3(param_1));
     SetAttribute(*nodes8.rbegin(), s_LocalNormal2, FormatVec3(param_2));
 }

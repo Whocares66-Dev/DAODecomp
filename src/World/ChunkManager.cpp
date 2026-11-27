@@ -532,7 +532,7 @@ void* EC::ChunkManager::GetTreeController(int index)
 // FUNCTION: 0x005CF950
 void __thiscall EC::ChunkManager::SetChunkSize(float width, float height)
 {
-    static float s_minChunkExtent;
+    static float s_minChunkExtent = 32.0f;
     static double s_chunkDiagonalFactor;
     fa8 = width;
     fac = height;

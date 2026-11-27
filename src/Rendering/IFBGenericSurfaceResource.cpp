@@ -92,7 +92,7 @@ void Renderer::IFBGenericSurfaceResource::ReadBackBufferSize()
 int Renderer::IFBGenericSurfaceResource::ParseSize(const wchar_t* text, float* scale)
 {
     static wchar_t s_buffer[128];
-    static const wchar_t* s_sizeSeparators;
+    static const wchar_t* s_sizeSeparators = L" \t/+*-";
     *scale = -1.0f;
     unsigned len = wcslen(text);
     if (len < 0xb) {
