@@ -5189,7 +5189,7 @@ address	name	where	decompiled
 0x00548730	GraphicsStructures::Object::PlayAnimationNodes	cpp	stand-ins
 0x00548860	GraphicsStructures::Object::ApplyLightmapRecords	cpp	stand-ins
 0x005489A0	GraphicsStructures::Object::OnFlagsChanged	cpp	stand-ins
-0x00548A70	GraphicsStructures::Object::BindEmittersToFollowedActorShapes	cpp	no
+0x00548A70	GraphicsStructures::Object::BindEmittersToFollowedActorShapes	cpp	yes
 0x00548D50	GraphicsStructures::Object::SetRoom	cpp	stand-ins
 0x00548DD0	GraphicsStructures::Object::SetRoomId	cpp	stand-ins
 0x00548E50	GraphicsStructures::Object::InvalidateDependencies	cpp	stand-ins
@@ -13755,7 +13755,7 @@ address	name	where	decompiled
 0x007AAA50	CombatAnimPicker::CombatAnimPicker	cpp	yes
 0x007AAAD0	CombatAnimPicker::~CombatAnimPicker	cpp	yes
 0x007AAB60	CSSubActionHandler::~CSSubActionHandler	cpp	stand-ins
-0x007AAC10	CSSubActionHandler::ExecuteEffect	cpp	no
+0x007AAC10	CSSubActionHandler::ExecuteEffect	cpp	stand-ins
 0x007AB830	CSSubActionHandler::CSSubActionHandler	cpp	stand-ins
 0x007AB8D0	CSSubActionHandler::Initialize	cpp	stand-ins
 0x007ABCB0	CScriptLocation::Equals	cpp	stand-ins

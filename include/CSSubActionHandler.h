@@ -93,7 +93,7 @@ public:
     static void __cdecl KeepWalkerOutOfConversation(CCCreature* __restrict creature, float* param);  // 0x007A3B90
     static bool __stdcall MoveBlockedByHoldPosition(void* creature);      // 0x007A2AE0
     Vector3* PlainApproachGoal(Vector3* out, CCArea* area, CCCreature* creature, const Vector3* place, float distance, float minimum);  // 0x007A31C0
-    static int __stdcall PlayClipOnce(void* subAction, void* creature, int value, int p4, unsigned char p5, unsigned char p6, unsigned char p7);  // 0x007A5E80
+    int PlayClipOnce(void* subAction, void* creature, int value, int p4, unsigned char p5, unsigned char p6, unsigned char p7);  // 0x007A5E80
     static void __cdecl PlayClipTimed(CCCreature* creature, int p2, unsigned int value, void* out);  // 0x007A4D50
     static void __cdecl PlayClipWithPlacement(CCObject* self, int value, bool flag, void* clipRequest);  // 0x007A6C10
     static void __cdecl PlayEffectOneShotPlaced(CCObject* self, int p2, CGameEffect* effect);  // 0x007A7290

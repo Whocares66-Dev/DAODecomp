@@ -12,6 +12,12 @@
 #undef GetObject
 #endif
 
+#include "CCModule.h"
+#include "CAppearance.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "EffectMatcherVector.h"
+#include "EffectList.h"
 #include "CSSubActionHandler.h"
 #include "CSubActionController.h"
 #include "SubAction.h"
@@ -2705,6 +2711,190 @@ CSSubActionHandler::~CSSubActionHandler()
         commandSteps = 0;
     }
     pool.ReleaseAll();
+}
+
+// FUNCTION: 0x007AAC10
+int CSSubActionHandler::ExecuteEffect(SubAction* action, CCObject* owner)
+{
+    if (!owner || !action || !action->data) return -1;
+    CDataArrays* data=action->data;
+    int result=0;
+    if (owner->effectList) {
+        CGameEffect* effect=owner->effectList->GetDword_0x0();
+        bool active=false;
+        int priority=data->GetInteger(2);
+        if (effect) active=effect->GetAnimationPriority()>=priority;
+        int type=data->GetInteger(0);
+        if (active) {
+            CDataArrays* initialParams=&effect->engineParams;
+            int anim=effect->GetAnimation();
+            if (!initialParams->GetFlag(0)) anim=((CCCreature*)owner)->SkipToStateLoop(owner->GetNextAnimation(),anim);
+            bool first=data->GetFlag(0)==1;
+            bool sync=data->GetFlag(3)==1;
+            int next=owner->GetNextAnimation();
+            _ReadWriteBarrier();
+            int newType=effect->effectType;
+            _ReadWriteBarrier();
+            if (type!=newType || first) {
+                if (sync) {
+                    int creator=data->GetObject(3);
+                    int partner=data->GetObject(2);
+                    int ability=data->GetInteger(5);
+                    EffectMatcherVector matchers((EffectMatcher::Fn)EffectMatcher::AbilityIs,ability,false);
+                    matchers.PushBack(EffectMatcher(EffectMatcher::CreatorIs,creator,false));
+                    CCCreature* other=g_clientExoApp->GetCreatureById(partner);
+                    if (other) {
+                        other->RemoveMatchingEffects(&matchers,false);
+                        int restoreAnim=partner==creator?1:0x107;
+                        other->Play(restoreAnim,1.0f,2.5f,false);
+                        SyncAlign* align=&other->syncAlign;
+                        align->partnerId=-1;
+                        if (align->IsRatePositive()) align->ReverseIfPositive();
+                    }
+                    CCCreature* creature=owner->GetCreature();
+                    if (creature) {
+                        EffectMatcherVector ownMatchers((EffectMatcher::Fn)EffectMatcher::AbilityIs,ability,false);
+                        ownMatchers.PushBack(EffectMatcher(EffectMatcher::CreatorIs,creator,false));
+                        creature->RemoveMatchingEffects(&ownMatchers,false);
+                        SyncAlign* align=&creature->syncAlign;
+                        int restoreAnim=partner==creator?0x107:1;
+                        align->partnerId=-1;
+                        next=restoreAnim;
+                        if(align->IsRatePositive()) align->ReverseIfPositive();
+                    }
+                }
+                data->SetInteger(2,0); data->SetInteger(1,0);
+                data->SetObject(1,-1); data->SetObject(0,-1);
+                data->SetFlag(0,0); data->SetFlag(1,0); data->SetFlag(2,0);
+                int abilityId=effect->abilityId; data->SetInteger(5,abilityId);
+                data->SetObject(2,owner->SyncPartner(effect));
+                int creatorId=effect->creatorId; data->SetObject(3,creatorId);
+                sync=effect->IsSync();
+                data->SetFlag(3,sync);
+                CCCreature* creature=owner->GetCreature();
+                if(creature && !sync) { creature->syncAlign.ReverseIfPositive(); creature->syncAlign.StopPartnerRate(); }
+                bool wasManual=data->GetFlag(5)==1;
+                if(wasManual && effect->engineParams.GetInteger(0)!=1) {
+                    CCCreature* manual=owner->GetCreature();
+                    if(manual) { manual->AdjustControllerInteractionCount(true); manual->EndManualPlacement(); data->SetFlag(5,0); }
+                }
+                if(type==8) static_cast<SEffectsHolder*>(owner)->SetAnimationPaused(false);
+                type=effect->effectType;
+                data->SetInteger(0,type);
+                if(type==8) {
+                    static_cast<SEffectsHolder*>(owner)->SetAnimationPaused(true);
+                    creature->Play(next,1.0f,2.5f,false);
+                } else if(anim) {
+                    unsigned flags=owner->GetEffectsFlags();
+                    if(!sync && (flags&5) && GdaTables::GetAnimState(owner->GetNextAnimation())==1) anim=3;
+                    CCCreature* actor=owner->GetCreature();
+                    if(actor) {
+                        if(effect->engineParams.GetFlag(1)!=1) {
+                            int sourceId=effect->creatorId;
+                            CCCreature* creator=g_clientExoApp->GetCreatureById(sourceId);
+                            ECBase::ECString tree("");
+                            if(creator) {
+                                int id=creator->CGameObject_data.Get();
+                                if(id!=actor->CGameObject_data.Get() && creator->GetSyncTreeName(&tree)) actor->ApplyAnimationTree(1,&tree,1);
+                            }
+                        }
+                        else effect->engineParams.SetFlag(1,0);
+                        actor->FillCastRecordFromEffect(effect);
+                        if(sync) actor->syncAlign.partnerId=owner->SyncPartner(effect);
+                    }
+                    if(!owner->IsAnimationLooping(anim)) {
+                        if(!effect->engineParams.GetFlag(0)) {
+                            if(!effect->engineParams.GetInteger(3)) PlayEffectOneShotPlaced(owner,reinterpret_cast<int>(action),effect);
+                            else {
+                                int length=((CCCreature*)owner)->AnimationStepLength(anim);
+                                int duration=action->elapsedMs+length; action->durationMs=duration;
+                                if(actor) {
+                                    CAppearance* appearance=actor->appearance;
+                                    unsigned short appearanceType=appearance->appearanceType;
+                                    switch(appearanceType) {
+                                        case 0x4e29: owner->Play(anim,1.0f,-3.0f,false); goto playedEffect;
+                                    }
+                                }
+                                owner->Play(anim,1.0f,2.5f,false);
+                                playedEffect:;
+                            }
+                        } else {
+                            effect->engineParams.SetFlag(0,0);
+                            int length=((CCCreature*)owner)->AnimationStepLength(anim);
+                            int duration=action->elapsedMs+length; action->durationMs=duration;
+                        }
+                        if(effect->engineParams.GetFlag(2)!=1) {
+                            if(effect->engineParams.GetInteger(0)==1 && !wasManual) {
+                                CCCreature* manual=owner->GetCreature();
+                                if(manual) { data->SetFlag(5,1); manual->AdjustControllerInteractionCount(false); manual->manualPlacement=1; }
+                            }
+                        } else { effect->engineParams.SetFlag(2,0); data->SetFlag(5,1); }
+                    } else { owner->Play(anim,1.0f,-2.0f,true); action->durationMs=0; }
+                } else result=-1;
+            }
+            if(effect->durationType==6) {
+                if(owner->GetHealth()>0) owner->SetCurrentHealth(0,0);
+                int anim=static_cast<SEffectsHolder*>(owner)->GetAnimation()->currentAnimId;
+                if(owner->IsAnimationLooping(anim) && GdaTables::GetAnimState(anim)!=1) owner->Play(3,1.0f,-2.0f,true);
+                if(anim!=3 && !owner->visible) owner->Play(3,1.0f,-2.0f,true);
+                CDataArrays* params=&effect->engineParams;
+                bool marked=params->GetFlag(3)==1;
+                if(marked) data->SetFlag(1,1);
+                bool dead=data->GetFlag(1)==1;
+                if(dead) params->SetFlag(3,1);
+                typedef int (__thiscall *RemainingMsWithContext)(CSSubActionHandler*, SubAction*);
+                int remaining = reinterpret_cast<RemainingMsWithContext>(&SubAction::RemainingMs)(this, action);
+                if(!dead && remaining<=0) {
+                    data->SetFlag(1,1); params->SetFlag(3,1);
+                    CScriptEvent* event=new CScriptEvent;
+                    event->type=4; int creatorId=effect->creatorId; event->creator=creatorId;
+                    owner->RunEventScript(event);
+                    CCCreature* creature=owner->GetCreature();
+                    if(creature) {
+                        if(creature->isInParty.Get()) {
+                            creature->GetParty()->Deselect(creature->CGameObject_data.Get());
+                            if(EclipseGame::Get()) {
+                                ECBase::ECString telemetry;
+                                float z=creature->position.z, y=creature->position.y, x=creature->position.x;
+                                ECBase::ECString::Format(&telemetry,L"%ls/%hs/%.2f/%.2f/%.2f",creature->tagText.c_str(),g_clientExoApp->GetModule()->CurrentArea()->GetResRef().GetBuffer(),(double)x,(double)y,(double)z);
+                                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45,0x4348524b,&telemetry,0);
+                            }
+                        }
+                        if(creature->GetDecayBehaviour()!=2) creature->DestroyPhysicsController();
+                    }
+                }
+            }
+        } else if(priority>0) {
+            int anim=data->GetInteger(1);
+            int object=data->GetObject(1);
+            result=PlayClipOnce(action,owner,anim,object,0,0,0);
+        } else if(type) {
+            if(type==8) static_cast<SEffectsHolder*>(owner)->SetAnimationPaused(false);
+            CCCreature* creature=owner->GetCreature();
+            int anim=0;
+            if(!data->GetFlag(0)) {
+                if(type==8) anim=static_cast<SEffectsHolder*>(owner)->GetAnimation()->currentAnimId;
+                else {
+                    if(data->GetFlag(3)==1 && creature && static_cast<unsigned char>(creature->syncAlign.AreBothRatesStopped())) { anim=0x107; data->SetFlag(3,0); }
+                    else {
+                        data->SetInteger(4,3);
+                        anim=GdaTables::GetAnimTransitionTo(owner->GetPlayingAnimation());
+                        if(owner->IsAnimationLooping(anim)) anim=GdaTables::GetAnimTransitionTo(anim);
+                        if(!owner->HasAnimation(anim)) anim=1;
+                    }
+                }
+            } else if(data->GetInteger(4)>0 && data->GetFlag(3)==1 && creature && static_cast<unsigned char>(creature->syncAlign.AreBothRatesStopped())) {
+                anim=0x107; data->SetFlag(3,0); data->SetFlag(0,0);
+            }
+            data->SetInteger(4,data->GetInteger(4)-1>0?data->GetInteger(4)-1:0);
+            if(!owner->IsAnimationLooping(anim)) result=PlayClipOnce(action,owner,anim,-1,0,1,0);
+            else { owner->Play(anim,1.0f,-2.0f,true); result=1; }
+            if(result==1 && data->GetFlag(5)==1 && creature) {
+                data->SetFlag(5,0); creature->AdjustControllerInteractionCount(true); creature->EndManualPlacement();
+            }
+        } else result=1;
+    }
+    return result;
 }
 
 // FUNCTION: 0x007AB830

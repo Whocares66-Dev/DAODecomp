@@ -28,6 +28,7 @@ public:
     virtual void* CreateJoint(ActorRef*, ActorRef*) = 0;
     virtual JointPrototype* Clone() = 0;
     void CopyCommonFieldsTo(void* dest);
+    JointPrototype* ScalarDeletingDtor(unsigned flags);
 
     JointVec3 localAxisA, localAxisB;
     JointVec3 localNormalA, localNormalB;

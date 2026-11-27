@@ -12,13 +12,13 @@ void* GeodesicSphere::GetRandomVertex()
 {
     static unsigned int s_randomSeed;
     s_randomSeed = s_randomSeed * 0x343fd + 0x269ec3;
-    return (void*)(((s_randomSeed >> 0x10) & 0x7fff) % count * 0x10 + (unsigned int)unk0);
+    return (void*)(((s_randomSeed >> 0x10) & 0x7fff) % count * 0x10 + (unsigned int)vertices);
 }
 
 // The vertex array at +0x0: 16-byte, 16-aligned 3-vectors.
 static __forceinline __m128* GeodesicSphere_Vertices(const GeodesicSphere* sphere)
 {
-    return (__m128*)sphere->unk0;
+    return (__m128*)sphere->vertices;
 }
 
 // FUNCTION: 0x00A3CA10
@@ -70,7 +70,7 @@ void GeodesicSphere::SubdivideTriangle(int i0, int i1, int i2, void* outIndices)
     int o2;
     {
     __declspec(align(16)) Vector3 mid;
-    GeodesicSphere_HalfByteOffset(h1, (const char*)unk0, o1 * 16);
+    GeodesicSphere_HalfByteOffset(h1, (const char*)vertices, o1 * 16);
     GeodesicSphere_Half(*(Vector3*)temporary.half, GeodesicSphere_Vertices(this), o0);
     *(__m128*)&mid = GeodesicSphere_Add(*(Vector3*)temporary.half, h1);
     temporary.indices.a = AddUniqueVertex(&mid);
@@ -85,7 +85,7 @@ void GeodesicSphere::SubdivideTriangle(int i0, int i1, int i2, void* outIndices)
     __declspec(align(16)) Vector3 mid;
 
     GeodesicSphere_Half(h1, GeodesicSphere_Vertices(this), o2);
-    GeodesicSphere_HalfByteOffset(mid, (const char*)unk0, o1 * 16);
+    GeodesicSphere_HalfByteOffset(mid, (const char*)vertices, o1 * 16);
     *(__m128*)&mid = GeodesicSphere_Add(mid, h1);
     temporary.indices.c = AddUniqueVertex(&mid);
     }
