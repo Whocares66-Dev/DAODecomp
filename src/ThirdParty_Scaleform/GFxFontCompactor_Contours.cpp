@@ -1,0 +1,231 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxFontCompactor.h"
+
+// Normalizes the most recently added glyph contour in GFxFontCompactor.
+// FUNCTION: 0x009D9AC0
+void GFxFontCompactor::normalizeLastContour()
+{
+    ContourType& c = TmpContours.last();
+    VertexType v2 = TmpVertices.last();
+    VertexType v1;
+    if ((v2.x & 1) == 0)
+    {
+        v1 = TmpVertices[c.DataStart];
+        if (v1.x == v2.x && v1.y == v2.y)
+        {
+            --c.DataSize;
+            TmpVertices.removeLast();
+        }
+    }
+
+    if (c.DataSize < 3)
+    {
+        TmpVertices.cutAt(c.DataStart);
+        TmpContours.removeLast();
+        return;
+    }
+
+    unsigned start = 0;
+    int minX = TmpVertices[c.DataStart].x >> 1;
+    int minY = TmpVertices[c.DataStart].y;
+    unsigned i;
+    for (i = 1; i < c.DataSize; ++i)
+    {
+        v1 = TmpVertices[c.DataStart + i];
+        if (v1.x & 1)
+        {
+            ++i;
+        }
+        else
+        {
+            if (v1.y < minY)
+            {
+                minY = v1.y;
+                start = i;
+            }
+            else if (v1.y == minY && (v1.x >> 1) < minX)
+            {
+                minX = v1.x;
+                start = i;
+            }
+        }
+    }
+
+    if (start == 0)
+        return;
+
+    TmpVertices2.removeAll();
+    v1 = TmpVertices[c.DataStart + start];
+    v1.x &= ~1;
+    TmpVertices2.add(v1);
+
+    for (i = 1; i < c.DataSize; ++i)
+    {
+        ++start;
+        v1 = TmpVertices[c.DataStart + start % c.DataSize];
+        if (v1.x & 1)
+        {
+            ++start;
+            ++i;
+            v2 = TmpVertices[c.DataStart + start % c.DataSize];
+            TmpVertices2.add(v1);
+            TmpVertices2.add(v2);
+        }
+        else
+        {
+            if ((TmpVertices2.last().x & ~1) != (v1.x & ~1) || v1.y != TmpVertices2.last().y)
+            {
+                TmpVertices2.add(v1);
+            }
+        }
+    }
+
+    TmpVertices.cutAt(c.DataStart);
+    for (i = 0; i < TmpVertices2.size(); ++i)
+    {
+        TmpVertices.add(TmpVertices2[i]);
+    }
+    c.DataSize = TmpVertices2.size();
+}
+
+// Appends a quadratic Bezier segment to the current glyph contour, collapsing nearly collinear curves to LineTo.
+// FUNCTION: 0x009D9FD0
+void GFxFontCompactor::QuadTo(SInt16 cx, SInt16 cy, SInt16 ax, SInt16 ay)
+{
+    VertexType t;
+    if (TmpContours.last().DataSize)
+    {
+        t = TmpVertices.last();
+        t.x >>= 1;
+        int cp = (cx - ax) * (ay - t.y) - (cy - ay) * (ax - t.x);
+        if (cp < 0) cp = -cp;
+        if (cp <= 5)
+        {
+            LineTo(ax, ay);
+            return;
+        }
+    }
+    t.x = SInt16((cx << 1) | 1);
+    t.y = cy;
+    TmpVertices.add(t);
+    t.x = SInt16((ax << 1) | 1);
+    t.y = ay;
+    TmpVertices.add(t);
+    TmpContours.last().DataSize += 2;
+}
+
+// FUNCTION: 0x009DA7E0
+void GFxFontCompactor::EndGlyph(bool mergeContours)
+{
+    GlyphInfoType glyphInfo;
+    glyphInfo.GlyphCode = (UInt16)FontNumGlyphs;
+    glyphInfo.AdvanceX = 0;
+    glyphInfo.GlobalOffset = Encoder.GetSize();
+
+    if (TmpContours.size())
+    {
+        normalizeLastContour();
+    }
+
+    {
+        int x1, y1, x2, y2;
+        computeBounds(&x1, &y1, &x2, &y2);
+        Encoder.WriteSInt30(x1);
+        Encoder.WriteSInt30(y1);
+        Encoder.WriteSInt30(x2);
+        Encoder.WriteSInt30(y2);
+    }
+    Encoder.WriteUInt15(TmpContours.size());
+
+    bool newContour = false;
+    if (TmpContours.size())
+    {
+        for (UInt i = 0; i < TmpContours.size(); ++i)
+        {
+            const ContourType& c = TmpContours[i];
+            UInt numEdges = 0;
+            for (UInt j = 1; j < c.DataSize; ++j)
+            {
+                ++numEdges;
+                if (TmpVertices[c.DataStart + j].x & 1)
+                    ++j;
+            }
+
+            const VertexType& v0 = TmpVertices[c.DataStart];
+            int x = v0.x >> 1;
+            int y = v0.y;
+            Encoder.WriteSInt30(x);
+            Encoder.WriteSInt30(y);
+            UInt contourStart = Encoder.GetSize();
+            Encoder.WriteUInt30(numEdges << 1);
+
+            for (UInt j = 1; j < c.DataSize; ++j)
+            {
+                const VertexType& v1 = TmpVertices[c.DataStart + j];
+                if (v1.x & 1)
+                {
+                    const VertexType& v2 = TmpVertices[c.DataStart + ++j];
+                    int cx = v1.x >> 1;
+                    int cy = v1.y;
+                    int ax = v2.x >> 1;
+                    int ay = v2.y;
+                    Encoder.WriteQuad(cx - x, cy - y, ax - cx, ay - cy);
+                    x = ax;
+                    y = ay;
+                }
+                else
+                {
+                    int ax = v1.x >> 1;
+                    int ay = v1.y;
+                    if (ax == x)
+                        Encoder.WriteVLine(ay - y);
+                    else if (ay == y)
+                        Encoder.WriteHLine(ax - x);
+                    else
+                        Encoder.WriteLine(ax - x, ay - y);
+                    x = ax;
+                    y = ay;
+                }
+            }
+
+            if (mergeContours)
+            {
+                ContourKeyType key(this, computeContourHash(contourStart), contourStart);
+                const ContourKeyType* found = ContourHash.get(key);
+                if (found)
+                {
+                    Encoder.CutAt(contourStart);
+                    Encoder.WriteUInt30((found->DataStart << 1) | 1);
+                }
+                else
+                {
+                    ContourHash.add(key);
+                    newContour = true;
+                }
+            }
+        }
+    }
+
+    ++FontNumGlyphs;
+
+    UInt glyphStart = glyphInfo.GlobalOffset;
+    if (mergeContours && !newContour)
+    {
+        GlyphKeyType key(this, computeGlyphHash(glyphStart), glyphStart);
+        const GlyphKeyType* found = GlyphHash.get(key);
+        if (found)
+        {
+            Encoder.CutAt(glyphStart);
+            glyphInfo.GlobalOffset = found->DataStart;
+        }
+        else
+        {
+            GlyphHash.add(key);
+        }
+    }
+
+    FontTotalGlyphBytes += Encoder.GetSize() - glyphStart;
+    Encoder.UpdateUInt32Fixlen(FontMetricsPos, FontNumGlyphs);
+    Encoder.UpdateUInt32Fixlen(FontMetricsPos + 4, FontTotalGlyphBytes);
+    GlyphInfoTable.add(glyphInfo);
+}

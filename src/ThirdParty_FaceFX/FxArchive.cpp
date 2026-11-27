@@ -6,6 +6,19 @@
 
 bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text);
 
+namespace {
+// A constructed placement argument preserves the registry initialization unwind frame.
+struct ArchivePlacement {
+    ArchivePlacement() {}
+};
+}
+
+__forceinline void* operator new(size_t, void* storage, ArchivePlacement)
+{
+    return storage;
+}
+void operator delete(void*, void*, ArchivePlacement);
+
 namespace OC3Ent {
 namespace Face {
 
@@ -458,6 +471,15 @@ void FxArchive::NameDirectory::InternNames()
         unsigned int count = entries.count;
         for (; i < count; ++i)
             entries.data[i].name = FxName(ArchiveNameCString(entries.data[i].text));
+    }
+}
+
+// FUNCTION: 0x00A0E830
+void FUN_00A0E830()
+{
+    if (!DAT_00C4BD64) {
+        DAT_00C4BD64 = static_cast<FxArray<FxArchive*>*>(FxAlloc(sizeof(*DAT_00C4BD64)));
+        new (DAT_00C4BD64, ArchivePlacement()) FxArray<FxArchive*>(0);
     }
 }
 

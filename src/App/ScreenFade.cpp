@@ -98,6 +98,23 @@ void ScreenFade::SetBlurState(int mode)
 }
 
 // From src/GameModes/0x0064C5A0_ScreenFade_SetColorFade.cpp
+// FUNCTION: 0x0064C540
+void ScreenFade::Release()
+{
+    if (colorFadeValue == 0.0f && colorFadeEffect != 0) {
+        delete colorFadeEffect;
+    }
+    colorFadeEffect = 0;
+    colorFadeTime = 0;
+    Renderer::FrameBufferEffect* effect = blurEffect;
+    g_screenFrameBufferEffects.effects.RemoveValue(effect);
+    Renderer::FrameBufferEffect* p = blurEffect;
+    if (p != 0) {
+        delete p;
+    }
+    blurEffect = 0;
+}
+
 // FUNCTION: 0x0064C5A0
 void ScreenFade::SetColorFade(float value)
 {

@@ -18,6 +18,19 @@ __forceinline IniFile::~IniFile()
 
 extern CClientOptions* g_ClientOptions;
 
+// FUNCTION: 0x005E5C20
+DebugOptions::DebugOptions(const DebugOptions& other)
+    : SmartData::SmartObject(other),
+      enableDebugHelpers(other.enableDebugHelpers), showConversationResponsesImmediately(other.showConversationResponsesImmediately), skipCharGen(other.skipCharGen), suppressWarningPopups(other.suppressWarningPopups), enableController(other.enableController),
+      delayCameraLookTime(other.delayCameraLookTime), delayCameraLookOffset(other.delayCameraLookOffset), disableItemGrouping(other.disableItemGrouping), screenEdgePanningPixels(other.screenEdgePanningPixels), charCreatorCharGen(other.charCreatorCharGen),
+      showLocStringIDs(other.showLocStringIDs), disableGUICaching(other.disableGUICaching), disableCutscenes(other.disableCutscenes), stfu(other.stfu), disableSoundOcclusion(other.disableSoundOcclusion),
+      disableMovies(other.disableMovies), enableOcclusionCulling(other.enableOcclusionCulling), enableCharacterLightRig(other.enableCharacterLightRig), enableAnimation(other.enableAnimation), enableFullPixelShaders(other.enableFullPixelShaders),
+      enableTrees(other.enableTrees), enableAdaptiveLod(other.enableAdaptiveLod), defaultSubmissionQueue(other.defaultSubmissionQueue), forceTextureMemoryLimit(other.forceTextureMemoryLimit), enableDefaultPoolTextures(other.enableDefaultPoolTextures),
+      showRawFormattingTags(other.showRawFormattingTags), useTestServer(other.useTestServer), enableQuickSaveLoadWhileDebugging(other.enableQuickSaveLoadWhileDebugging), suppressPartyActionDisplay(other.suppressPartyActionDisplay), useOptimizedPhysics(other.useOptimizedPhysics),
+      enablePlasmaLogging(other.enablePlasmaLogging), forceTrainingTutorials(other.forceTrainingTutorials), sliderRanges(other.sliderRanges), obj2A0(other.obj2A0)
+{
+}
+
 // FUNCTION: 0x006F8A80
 DebugOptions::DebugOptions()
     : sliderRanges(Range(0.0f, 0.0f))
@@ -62,6 +75,11 @@ DebugOptions::DebugOptions()
     InitOption(obj2A0, useTestServer, false, "UseTestServer");
     InitOption(obj2A0, enablePlasmaLogging, false, "EnablePlasmaLogging");
     InitOption(obj2A0, forceTrainingTutorials, false, "ForceTrainingTutorials");
+}
+
+// FUNCTION: 0x006F9CE0
+DebugOptions::~DebugOptions()
+{
 }
 
 // FUNCTION: 0x006F9F60

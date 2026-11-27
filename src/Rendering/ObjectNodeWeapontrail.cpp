@@ -1,3 +1,4 @@
+#include <new>
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 
 #include "D3DDriver/D3DVertexStreamDriver.h"
@@ -78,4 +79,11 @@ void ObjectNodeWeapontrail::Render(void* context)
     }
 }
 
+}
+
+namespace GraphicsStructures {
+// FUNCTION: 0x005B1A00
+void* ObjectNodeWeapontrail_Construct(void* mem, Object* owner, ObjectNodeBlueprint* blueprint) {
+    return new (mem) ObjectNodeWeapontrail(owner, blueprint);
+}
 }

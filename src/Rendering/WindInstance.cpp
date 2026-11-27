@@ -19,6 +19,46 @@ float GraphicsStructures::CSpeedTreeWind::WindInstance::GetElapsedTime()
     return phase;
 }
 
+// FUNCTION: 0x00A56140
+void GraphicsStructures::CSpeedTreeWind::WindInstance::Smoother::Advance(float a, float b, float c)
+{
+    if (a > 1.0) a = 1.0;
+    float fVar2 = a * b * (target - value);
+    if (c != 0.0f) {
+        if (fabsf(fVar2) > fabsf(unk8)) {
+            if (a > 0.0f) {
+                if (unkc > 0.0f) {
+                    float d = fVar2 / a - unk8 / unkc;
+                    if (d < -c) d = -c;
+                    if (d > c) d = c;
+                    fVar2 = d * a + unk8;
+                }
+            }
+        }
+        unk8 = fVar2;
+        unkc = a;
+    }
+    value = fVar2 + value;
+}
+
+// FUNCTION: 0x00A562B0
+void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(void* params, float dt, float t)
+{
+    float* p = (float*)params;
+    float amp = p[0] + t * (p[1] - p[0]);
+    float x = p[2] + t * (p[3] - p[2]);
+    unk0 = x * dt + unk0;
+    unsigned n = values.count;
+    float fn = (float)n;
+    float freq = (float)(6.283180236816406 / fn);
+    for (unsigned i = 0; i < n; ++i) {
+        float arg = (float)i * freq + unk0;
+        float s = sin(arg);
+        float* out = (i >= values.count) ? &ECBase::ECStaticArray<float>::s_default : values.data + i;
+        *out = s * amp;
+    }
+}
+
 // From src/Rendering/0x00A56380_GraphicsStructures_CSpeedTreeWind_WindInstance_GetWindMatrix.cpp
 // FUNCTION: 0x00A56380
 void* GraphicsStructures::CSpeedTreeWind::WindInstance::GetWindMatrix(unsigned int index)

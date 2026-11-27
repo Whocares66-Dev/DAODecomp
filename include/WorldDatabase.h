@@ -31,6 +31,8 @@ public:
     static WorldDatabase* Get();  // 0x004C5380
     static void DefineSaveStruct(Gff4::Template* templ, Gff4::RootedFile* registry);  // 0x004D6570
     bool AddObjectRef(EC::WDObject* object, int unused);  // 0x004D5950
+    // the other arm of FindObject 0x004D5EB0: identical bytes, folded into 0x004D5950 (two call sites there)
+    bool AddObjectRefAlt(EC::WDObject* object, int unused);
     void CreateIdPools();  // 0x004D59A0
     void WriteToSave(Gff4::BlockRef* saveRef);  // 0x004D5AD0
     void ReadFromSave(Gff4::BlockRef* saveRef);  // 0x004D5D00

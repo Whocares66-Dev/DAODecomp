@@ -1,3 +1,5 @@
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/AppearanceSlider.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
@@ -12,7 +14,15 @@ class PlotItems;
 
 namespace GUI {
 class AppearanceSliderGroup;
+class Recipe;
 class GeneralScoreboardEntry;
+}
+
+// FUNCTION: 0x007268E0
+template<>
+int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe*> >::GetMemberId(void* name)
+{
+    return static_cast<ECBase::ECString*>(name)->WideToLongSigned();
 }
 
 // FUNCTION: 0x0072D290
@@ -29,6 +39,16 @@ void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GeneralScore
 template <>
 void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::AppearanceSliderGroup*> >::GetMemberName(
     ECBase::ECDynArray<GUI::AppearanceSliderGroup*>*, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x00738F20
+template<>
+void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::AppearanceSlider<float>*> >::GetMemberName(
+    ECBase::ECDynArray<GUI::AppearanceSlider<float>*>*, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -64,6 +84,16 @@ void* SmartData::IndexedPointerMemberLookup<ItemRepository>::GetMemberName(ItemR
 template <>
 void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyTacticEntry*> >::GetMemberName(
     ECBase::ECDynArray<PartyTacticEntry*>*, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x007B5200
+template<>
+void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*> >::GetMemberName(
+    ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*>*, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);

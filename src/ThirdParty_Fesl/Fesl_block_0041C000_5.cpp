@@ -160,39 +160,6 @@ void __fastcall FUN_0041E430(char* self)
     }
 }
 
-// From src/ThirdParty_Fesl/0x0041E520_FUN_0041E520.cpp
-// FUNCTION: 0x0041E520
-void FUN_0041E520::Run(int unused)
-{
-    DirtySDK::TelemApiUpdate(this->value);
-}
-
-// From src/ThirdParty_Fesl/0x0041E530_FUN_0041E530.cpp
-// FUNCTION: 0x0041E530
-void Wrapper::FUN_0041E530(char param) {
-    if (unk18 == 2)
-        DirtySDK::TelemApiControl(unk0C, 0x68616c74, param == 0, 0);
-}
-
-// From src/ThirdParty_Fesl/0x0041E560_FUN_0041E560.cpp
-// FUNCTION: 0x0041E560
-int FUN_0041E560::Invoke(int a, int b, int c)
-{
-    if (DirtySDK::TelemApiStatus(id, 0x68616c74, 0, 0) == 0) {
-        DirtySDK::TelemApiEvent(id, a, b, c);
-        return 0;
-    }
-    return -0x44d;
-}
-
-// From src/ThirdParty_Fesl/0x0041E670_FUN_0041E670.cpp
-// FUNCTION: 0x0041E670
-void __fastcall FUN_0041E670(int param_1)
-{
-    DirtySDK::TelemApiControl(*reinterpret_cast<int*>(param_1 + 4), 0x68616c74, 0, 0);
-    *reinterpret_cast<int*>(param_1 + 8) = 2;
-}
-
 // From src/ThirdParty_Fesl/0x0041E6A0_FUN_0041E6A0.cpp
 // FUNCTION: 0x0041E6A0
 void __fastcall FUN_0041E6A0(Interface* self) {
@@ -201,11 +168,4 @@ void __fastcall FUN_0041E6A0(Interface* self) {
         self->send(0x434f4e4e, 0x45564e53, 0);
     char* data = FUN_00431850(DAT_00C1DA20);
     self->send(0x48445752, 0x4c4f434c, data + 0x44a);
-}
-
-// From src/ThirdParty_Fesl/0x0041E7B0_FUN_0041E7B0.cpp
-// FUNCTION: 0x0041E7B0
-int FUN_0041E7B0(int a, int b, int c)
-{
-    return Forward(DAT_00C1D9E4->unkD4, a, b, c);
 }

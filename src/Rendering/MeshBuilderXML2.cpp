@@ -5,15 +5,19 @@ template<> void std::vector<Gff4::Field>::_Tidy() throw();
 template<> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray() {}
 
 #include "GraphicsStructures/MeshBuilderXML2.h"
+#include "GraphicsStructures/MeshChunkXMLBuilder.h"
+#include "GraphicsStructures/MeshXMLBuilder.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "Gff4/Template.h"
 #include <string.h>
 
 template<> std::vector<void*>::vector(size_type count);
+template<> std::vector<void*>::iterator std::vector<void*>::begin();
 template<> void std::vector<void*>::_Tidy() throw();
 template<> void std::vector<GraphicsStructures::XMLBuilder*>::_Tidy() throw();
 
 template<> __forceinline ECBase::ECDynArray<GraphicsStructures::XMLBuilder*>::~ECDynArray() {}
+template<> void* ECBase::ECDynArray<GraphicsStructures::XMLBuilder*>::At(unsigned int index);
 
 extern int g_meshVertexDeclaratorTemplate;
 extern int g_meshChunkBoundsTemplate;
@@ -50,6 +54,60 @@ void GraphicsStructures::MeshBuilderXML2::CharacterData(const wchar_t* text, int
             b->unk40[b->unk44] = 0;
         }
     }
+}
+
+// FUNCTION: 0x00580D60
+void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short* name)
+{
+    if (_wcsicmp(reinterpret_cast<const wchar_t*>(name), L"Meta") == 0) {
+        field2C = false;
+        return;
+    }
+    XMLBuilder* current = field1C.Back();
+    int type = current->unk4;
+    if (type == 1) {
+        MeshXMLBuilder* builder = static_cast<MeshXMLBuilder*>(field1C.Back());
+        builder->Finish();
+        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Model>&>(field8) = builder->TakeModel();
+        unsigned int count = field_F0.size();
+        // The executable's out-of-line begin returns a raw pointer.
+        typedef std::vector<void*> ChunkOffsets;
+        typedef void** (ChunkOffsets::*RawBegin)();
+        unsigned int offset = mesh.AddDwordArray(g_meshChunkTemplate, count,
+            (field_F0.*reinterpret_cast<RawBegin>(
+                static_cast<ChunkOffsets::iterator (ChunkOffsets::*)()>(&ChunkOffsets::begin)))());
+        Gff4::FlatRef rootBuffer;
+        Gff4::FlatRef* root = mesh.GetRootRef(&rootBuffer);
+        int viewBuffer[4];
+        root->SetOffsetField(root->GetTemplateView(viewBuffer)->FindFieldById(0x1f55), offset);
+        field14 = true;
+        delete builder;
+    } else if ((current = field1C.Back())->unk4 == 2) {
+        MeshChunkXMLBuilder* builder = static_cast<MeshChunkXMLBuilder*>(field1C.Back());
+        builder->Finish();
+        field34 = builder->s3.a;
+        field38 = builder->s3.b;
+        field3C = builder->s3.c;
+        if (!builder->unk74)
+            static_cast<MeshXMLBuilder*>(*static_cast<XMLBuilder**>(field1C.At(0)))->AddChunk(builder);
+        else
+            delete builder;
+    } else if ((current = field1C.Back())->unk4 == 4) {
+        StreamDataXMLBuilder* builder = static_cast<StreamDataXMLBuilder*>(field1C.Back());
+        builder->unk4C = reinterpret_cast<int>(device);
+        if (builder->HasSemantic() == true)
+            field40 = field40 > builder->vf30() ? field40 : builder->vf30();
+        if (builder->IsSignaled() == true)
+            builder->SetDword_0x5C(field40);
+        builder->Finish();
+        if (builder->unk59 == 0) {
+            XMLBuilder** parent = static_cast<XMLBuilder**>(field1C.At(field1C.size() - 2));
+            static_cast<MeshChunkXMLBuilder*>(*parent)->AddStream(reinterpret_cast<ChunkElement*>(builder));
+        } else {
+            delete builder;
+        }
+    }
+    field1C.pop_back();
 }
 
 // FUNCTION: 0x00581200

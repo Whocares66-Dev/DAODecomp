@@ -16,6 +16,9 @@
 #include "InputModes.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
 
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name)
 {
@@ -78,6 +81,19 @@ GameModeCharGen::~GameModeCharGen() { }
 void GameModeCharGen::SetFinished()
 {
     finished = true;
+}
+
+extern GUI::ScaleformManager* g_scaleformManager;
+
+// FUNCTION: 0x007192A0
+bool GameModeCharGen::HandleMessage_CharGenGoBackMessage(void* message)
+{
+    GuiMovie* movie = g_scaleformManager->FindMovie(HandleMessage_CharGenGoBackMessage::s_charGenScreenName);
+    if (movie != 0) {
+        GFxValue result;
+        movie->Invoke("CharGen.GoBack", &result, 0, 0);
+    }
+    return true;
 }
 
 // FUNCTION: 0x00719310

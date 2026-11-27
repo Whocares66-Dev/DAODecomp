@@ -18,9 +18,11 @@
 #include <intrin.h>
 #include <new>
 #include <string.h>
+#include "Renderer/LightStatePool.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
 
 template<> ECBase::ECDynArray<void*>::ECDynArray(unsigned int);
-template<> inline ECBase::ECDynArray<void*>::~ECDynArray() {}
+template<> __forceinline ECBase::ECDynArray<void*>::~ECDynArray() {}
 template<> void std::vector<void*>::_Tidy() throw();
 template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString&);
 
@@ -31,6 +33,20 @@ static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePoint
     if (texture.IsValid()) {
         static_cast<Graphics::Texture*>(texture.Get())->CollectResourceFootprint(reinterpret_cast<int>(collector));
     }
+}
+
+// FUNCTION: 0x0057CC30
+void ObjectNodeMeshBlueprint::AttachToObject(void* owner, void* node)
+{
+    Object* object = static_cast<Object*>(owner);
+    ObjectNodeMesh* mesh = static_cast<ObjectNodeMesh*>(node);
+    if (object->lightState == 0) {
+        GraphicsStructuresManager* manager = GraphicsStructuresManager::Get();
+        Renderer::LightStatePool* pool = reinterpret_cast<Renderer::LightStatePool*>(manager);
+        mesh->lightState1BC = pool->AcquireConstructed();
+        return;
+    }
+    mesh->lightState1BC = object->lightState;
 }
 
 // FUNCTION: 0x0057CC70
@@ -221,8 +237,8 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeMeshBlueprint::Ins
             if (unk194.target) material->SetTextureParameterFromHandle(&s_heraldryMapName, &unk194);
         }
 
-        if (!unk1C0.empty()) {
-            unsigned int n = 3 * unk1C0.size();
+        if (unk1C0.InlineSize() != 0) {
+            unsigned int n = 3 * unk1C0.InlineSize();
             node->ptr1B0 = reinterpret_cast<int>(new Math::Float4[n]);
             node->word1B4 = static_cast<unsigned short>(n);
         }

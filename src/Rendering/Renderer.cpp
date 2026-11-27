@@ -31,6 +31,8 @@
 #include "Physics/DebugLineBatch.h"
 #include "Physics/PhysicsManager.h"
 #include "TexManager/TextureManager.h"
+#include "CClientOptions.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
 
 namespace SpeedTree { void SetCameraAndLodFactor(Renderer::ICameraInternal* camera); }
 
@@ -124,6 +126,67 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
         ReleaseRenderTargets(0);
         FrameBufferEffects::OnResize(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
             g_mainRenderTarget->vf04(), g_mainRenderTarget->vf08(), 1);
+    }
+}
+
+extern CClientOptions* g_ClientOptions;
+extern bool g_lowEndHardwareMode;
+void SetGraphicsDetailLevel(int level);
+
+namespace Renderer {
+void SetLowEndHardwareMode(bool lowEnd);
+}
+
+// FUNCTION: 0x004591C0
+void Renderer::SetLowEndHardwareMode(bool lowEnd)
+{
+    CClientOptions* options = g_ClientOptions;
+    g_lowEndHardwareMode = lowEnd;
+    if (lowEnd) {
+        SetGraphicsDetailLevel(0);
+        if (options != 0) {
+            options->graphicsDetailLevel.Set(0);
+            options->forceLowSettings.Set(true);
+            return;
+        }
+    } else if (options != 0) {
+        options->forceLowSettings.Set(false);
+    }
+}
+
+namespace Renderer {
+FrameBufferEffect* FindFrameBufferEffect(const ECBase::ECString& name);
+void QueueFBEffectRequest(FrameBufferEffect* owner, const ECBase::ECString& file, const ECBase::ECString& effect);
+void ProcessFBEffectRequests();
+void SetDepthPassColorWrite(unsigned char enable);
+void SelectDepthPath();
+}
+
+// FUNCTION: 0x00459230
+void Renderer::SelectDepthPath()
+{
+    FrameBufferEffect* fx;
+    {fx = FindFrameBufferEffect(L"da_depth"); }
+    if (fx == 0) {
+        {
+            QueueFBEffectRequest(fx, L"da_depth", L"da_depth");
+        }
+        ProcessFBEffectRequests();
+        {fx = FindFrameBufferEffect(L"da_depth"); }
+        if (fx == 0) {
+            return;
+        }
+    }
+    D3DDriver::D3DGraphicsDriverManager* m = D3DDriver::D3DGraphicsDriverManager::Get();
+    Graphics::GraphicsDriver* dev = m->GetCurrentDriver();
+    Graphics::GraphicsCapabilitiesDriver* caps = dev->vfunction42();
+    bool cond = (g_ClientOptions != 0) && g_ClientOptions->disableMRT.Get();
+    if ((g_multisampleRequest > 0u || cond || caps->unk14 != 0) == true) {
+        SetDepthPassColorWrite(1);
+        fx->SetEnabled(false);
+    } else {
+        SetDepthPassColorWrite(0);
+        fx->SetEnabled(true);
     }
 }
 

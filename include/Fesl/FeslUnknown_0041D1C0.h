@@ -30,7 +30,7 @@ public:
     virtual int vf2C(const char* key, char value);
     virtual int FUN_00425DE0(const char* key, int fallback); // 0x00425DE0
     virtual int vf34(const char* key, int value);
-    virtual void vf38(const char* key, __int64 fallback);
+    virtual __int64 vf38(const char* key, __int64 fallback); // 0x0042B920
     virtual int FUN_0041D1E0(int first, int second, int third); // 0x0041D1E0
     virtual float FUN_00425E50(const char* key, float fallback); // 0x00425E50
     virtual int vf44(int first, int second, int third);

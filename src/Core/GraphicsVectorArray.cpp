@@ -1,0 +1,25 @@
+#include "GraphicsStructures/Array.h"
+#include "Math/Vector4f.h"
+
+// FUNCTION: 0x00A59F60
+template<> GraphicsStructures::Array<Math::Vector4f>::Array(const Array& other)
+{
+    data = 0;
+    *this = other;
+}
+
+// FUNCTION: 0x00A5A0B0
+template<> void GraphicsStructures::Array<Math::Vector4f>::PushBack(const Math::Vector4f& value)
+{
+    if (size == capacity) {
+        double grown = capacity != 0 ? (double)(float)capacity * 1.4140000343322754 : 16.0;
+        SetCapacity((unsigned int)grown);
+    }
+    Math::Vector4f* dest = data + size;
+    ++size;
+    dest->x = value.x;
+    dest->y = value.y;
+    dest->z = value.z;
+    dest->w = value.w;
+}
+

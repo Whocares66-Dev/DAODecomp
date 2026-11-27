@@ -54,7 +54,11 @@ bool WorldMap::IsTravelInProgress()
 
 // From src/World/0x006FFEE0_WorldMap_StaticClassInfo.cpp
 // FUNCTION: 0x006FFEE0
-DAO_IMPLEMENT_CLASS_INFO(WorldMap, SmartData::SmartObject::StaticClassInfo())
+// Inline linkage keeps VC8 from propagating the callee's register usage into RegisterClass 0x00701620.
+inline __declspec(noinline) Messages::ClassInfo* WorldMap::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
 
 // FUNCTION: 0x006FFF40
 void WorldMap::ForScript_OpenPrimaryWorldMap()
@@ -430,8 +434,50 @@ bool WorldMap::HandleMessage_WorldMapSwapMapsMessage(WorldMapSwapMapsMessage* me
     return true;
 }
 
-// 0x00701250 WorldMap::ReadFromSave left standalone in src/World/0x00701250_WorldMap_ReadFromSave.cpp:
-// MapObject.h lacks LoadFromSave (shared header outside scope).
+// FUNCTION: 0x00701250
+void WorldMap::ReadFromSave(Gff4::BlockRef* saveStruct)
+{
+    unsigned int vals[3];
+    unsigned int index = 0;
+    if (saveStruct->block != 0) {
+        Gff4::BlockRef list;
+        saveStruct->GetStructListField(&list, 0x418f);
+        if (list.block != 0) {
+            Gff4::BlockRef elem;
+            elem.block = 0;
+            elem.unk4 = 0;
+            elem.offset = 0;
+            vals[0] = list.GetListCount();
+            index = 0;
+            if (vals[0] > 0) do {
+                Gff4::BlockRef tmp;
+                elem = *(Gff4::BlockRef*)list.GetStructListElement(&tmp, index);
+                if (!elem.block) {
+                    ++index;
+                    continue;
+                } else {
+                    vals[2] = 0;
+                    ECBase::ECString name = elem.GetStringById(0x4190, (void**)&vals[2]);
+                    MapObject* m = FindMapByName(name);
+                    if (m == 0) goto next;
+                    m->LoadFromSave(&elem);
+                }
+            next:
+                index++;
+            } while (index < vals[0]);
+        }
+        vals[0] = 0;
+        ECBase::ECString primaryName = saveStruct->GetStringById(0x418d, (void**)&vals[0]);
+        primaryMap.Set(FindMapByName(primaryName));
+        vals[2] = 0;
+        ECBase::ECString secondaryName = saveStruct->GetStringById(0x418e, (void**)&vals[2]);
+        secondaryMap.Set(FindMapByName(secondaryName));
+        vals[1] = 0;
+        guiStatus.Set(saveStruct->GetRawDword(0x4196, &vals[1]));
+        vals[1] = 0;
+        lastClickedPinIndex.Set(saveStruct->GetRawDword(0x4197, &vals[1]));
+    }
+}
 
 // From src/World/0x007014A0_WorldMap_RegisterHandler_WorldMapSwapMapsMessage.cpp
 typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapSwapMapsMessage, &WorldMap::HandleMessage>
@@ -490,8 +536,17 @@ void WorldMap::MergeLoadedMaps()
     }
 }
 
-// RegisterClass (0x00701620) remains standalone. The inherited int signature
-// conflicts with the exe's tail call to the void RegisterMessageHandlers.
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// FUNCTION: 0x00701620
+int WorldMap::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        SmartData::SmartObject::RegisterClass();
+        WorldMap::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
 
 // From src/World/0x00701690_WorldMap_WorldMap.cpp
 // FUNCTION: 0x00701690

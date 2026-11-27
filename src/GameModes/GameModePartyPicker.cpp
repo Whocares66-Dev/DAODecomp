@@ -40,6 +40,16 @@
 #include "UnselectPartyMemberMessage.h"
 #include "ClearPartyPickerMessage.h"
 #include "SelectPartyMemberUnderCursorMessage.h"
+#include "Input.h"
+#include "World.h"
+#include "Math/Vector3.h"
+#include "Graphics/ICamera.h"
+#include "Graphics/ISceneInstance.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "SharedCharacterStage.h"
+#include "CCObject.h"
+#include <stdlib.h>
+#include <emmintrin.h>
 
 extern Vector3 g_partyPickerMouseOverTint;
 extern LodManager g_lodManager;
@@ -52,6 +62,9 @@ template<> __forceinline std::vector<unsigned int>::~vector() throw()
 }
 
 template<> GameModePartyPicker::StageEntry& StageEntryArray::operator[](unsigned int);
+
+// The way-point lists' push_back out of line (one folded body in the exe, 0x006F1340).
+template<> void std::vector<CCWayPoint*>::push_back(CCWayPoint* const&);
 
 static __forceinline GameModePartyPicker::StageEntry& GetStageEntry(StageEntryArray& entries, unsigned int index)
 {
@@ -419,6 +432,109 @@ bool GameModePartyPicker::HandleMessage_ClearPartyPickerMessage(void* msg)
 extern CRules* g_rules;
 extern ECBase::ECString g_partyPickerName;
 
+extern Eclipse::IGraphicsInternal* g_graphics;
+
+union PackedValue { __m128d doubles; __m128 floats; };
+static __forceinline __m128 DifferenceOfPackedPoints(__m128d end, __m128d origin)
+{
+    PackedValue a, b;
+    a.doubles = origin;
+    b.doubles = end;
+    return _mm_sub_ps(b.floats, a.floats);
+}
+
+// The count with the start read once through a volatile reference (the element access reads it again), and the
+// element by its start pointer when the index is in range, else the static default (no checked access).
+static __forceinline unsigned int PickedCount(StageEntryArray& entries)
+{
+    GameModePartyPicker::StageEntry* first = static_cast<GameModePartyPicker::StageEntry* volatile&>(entries.RawFirstRef());
+    return first ? (unsigned int)(entries.RawLast() - first) : 0;
+}
+
+static __forceinline GameModePartyPicker::StageEntry& PickedEntry(StageEntryArray& entries, unsigned int index)
+{
+    if (index < PickedCount(entries))
+        return entries.RawFirst()[index];
+    return StageEntryArray::s_default;
+}
+
+// FUNCTION: 0x007675B0
+GameModePartyPicker::StageEntry* GameModePartyPicker::PickEntryUnderCursor()
+{
+    struct Scratch {
+        __forceinline Scratch() : world(g_clientExoApp->field10C) {}
+        int pad0[2];
+        union { int axis; unsigned int hitId; };
+        World* world;
+        Math::Vector4f vA;
+        int pad20[2];
+        int out[2];
+        Math::Vector4f vB;
+        Math::Vector4f vD;
+        Math::Vector4f dir;
+        World::RaycastHit hits[32];
+    } query;
+    Math::Vector4f& vA = query.vA;
+    Math::Vector4f& vB = query.vB;
+    int* out = query.out;
+    World::RaycastHit* hits = query.hits;
+    query.axis = 0x2b;
+    Input::Get()->AxisPair(out, &query.axis);
+    Graphics::ICamera* q = static_cast<Graphics::ICamera*>(g_graphics->GetCurrentScene()->GetCamera());
+    if (out[0] <= -1)
+        return 0;
+    if (out[1] <= -1)
+        return 0;
+    if (q == 0)
+        return 0;
+    vA.x = 0.0f;
+    vA.y = 0.0f;
+    vA.z = 0.0f;
+
+    vB.x = 0.0f;
+    vB.y = 0.0f;
+    vB.z = 0.0f;
+
+    q->UnprojectScreenPoint(out[0], out[1], &vA, &vB);
+    PackedValue origin, end;
+    origin.floats = _mm_load_ps(&vA.x);
+    end.floats = _mm_load_ps(&vB.x);
+    query.vD.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
+    Vector3::Normalized(reinterpret_cast<Vector3*>(&query.dir), reinterpret_cast<const Vector3*>(&query.vD));
+    void* scene = static_cast<Graphics::ISceneInstance*>(stageScene)->GetPhysicsScene(0);
+    int n = query.world->Raycast(hits, 0x20, &vA, &query.dir, 2, true, reinterpret_cast<int>(scene));
+    if (n <= 0)
+        return 0;
+    qsort(hits, n, sizeof(World::RaycastHit), &World::CompareHitsByCameraDistance);
+    static unsigned int s_preferredHitId = -1;
+    int preferredIndex = -1;
+    int i = 0;
+    unsigned int& hitId = query.hitId;
+    hitId = 0xffffffff;
+    while (i < n) {
+        World::RaycastHit& hit = hits[i];
+        if (hit.unk10 != 2 || (hit.unk24 & 0x20000) == 0) {
+            hitId = hit.unk14;
+            break;
+        }
+        if (preferredIndex == -1 || hit.unk14 == s_preferredHitId)
+            preferredIndex = i;
+        i = i + 1;
+    }
+    if (preferredIndex != -1) {
+        if (hitId == 0xffffffff)
+            hitId = hits[preferredIndex].unk14;
+    }
+    if (hitId == 0xffffffff)
+        return 0;
+    for (unsigned int i = 0; i < PickedCount(entries); ++i) {
+        StageEntry& e = PickedEntry(entries, i);
+        if (e.clone->CGameObject_data.Get() == hitId)
+            return &PickedEntry(entries, i);
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00767830
 void GameModePartyPicker::ReadEntryRows()
 {
@@ -625,6 +741,22 @@ Messages::ClassInfo* GameModePartyPicker::GetClassInfo()
     return StaticClassInfo();
 }
 
+#pragma warning(push)
+#pragma warning(disable : 4716)
+
+// FUNCTION: 0x0076AB20
+int GameModePartyPicker::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (GameMode::StaticClassInfo()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+            GameMode::RegisterMessageHandlers();
+        }
+        GameModePartyPicker::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
+
 // FUNCTION: 0x0076BAB0
 GameModePartyPicker::GameModePartyPicker(int a, void* b)
     : GameMode(a, b),
@@ -791,4 +923,50 @@ void GameModePartyPicker::Update(float dt)
         CCModule* module = g_clientExoApp->GetModule();
         module->overrideArea->Update(dt);
     }
+}
+
+// Orders the stage marks (std::_Sort 0x0076AD50, the functor passed by value; its compare is not in this unit).
+struct Pred {
+    bool operator()(CCWayPoint* a, CCWayPoint* b) const;
+};
+
+static __forceinline void SortStageMarks(ECBase::ECDynArray<CCWayPoint*>& marks, Pred pred)
+{
+    CCWayPoint** first;
+    CCWayPoint** last = std::_Checked_base(marks.end());
+    first = std::_Checked_base(marks.begin());
+    std::_Sort(first, last, last - first, pred);
+}
+
+static __forceinline SharedCharacterStage* StageArea()
+{
+    return static_cast<SharedCharacterStage*>(g_clientExoApp->GetModule()->overrideArea);
+}
+
+// FUNCTION: 0x0076CC90
+void GameModePartyPicker::GatherStageMarks()
+{
+    for (unsigned int i = 0; i < StageArea()->GetObjectList().size(); ++i) {
+        CCWayPoint* mark;
+        CCWayPoint* found;
+        mark = found = *StageArea()->GetObjectList().GetOrDefault(i);
+        if (found != 0) {
+            const ECBase::ECString* source = &found->tagText;
+            ECBase::ECString tag = *source;
+            if (tag.EqualsNoCase(L"char_tall", 9)) {
+                if (v104.IndexOf(mark) == -1)
+                    v104.push_back(mark);
+            } else if (tag.EqualsNoCase(L"char_med", 8)) {
+                if (v0f4.IndexOf(mark) == -1)
+                    v0f4.push_back(mark);
+            } else if (tag.EqualsNoCase(L"char_short", 10)) {
+                v0e4.FindOrAppend(mark);
+            } else if (tag.EqualsNoCase(L"char_", 5)) {
+                v114.FindOrAppend(mark);
+            }
+        }
+    }
+    SortStageMarks(v0e4, Pred());
+    SortStageMarks(v0f4, Pred());
+    SortStageMarks(v104, Pred());
 }

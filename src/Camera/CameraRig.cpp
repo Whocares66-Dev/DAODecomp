@@ -10,9 +10,13 @@
 #include "CutscenePlayer.h"
 #include "GameModeController.h"
 #include "Math/Float4.h"
+#include "Math/Vector3.h"
 #include "Math/VectorUA4f.h"
+#include "Quaternion.h"
+#include "World.h"
 
 #include <math.h>
+#include <xmmintrin.h>
 
 #pragma comment(linker, "/alternatename:?RemoveAt@?$ECDynArray@QAVCameraRigBehaviour@@@ECBase@@QAEXI@Z=?RemoveAt@?$ECDynArray@I@ECBase@@QAEXI@Z")
 
@@ -310,6 +314,24 @@ void CameraRig::SetCollisionMode(int mode, bool clearPullIn)
     }
 }
 
+// From src/Camera/0x006C28B0_CameraRig_IsSphereClear.cpp
+// FUNCTION: 0x006C28B0
+bool CameraRig::IsSphereClear(void* position, bool wide)
+{
+    static float s_wideRadiusScale = 10.0f;
+    bool result = false;
+    World* world = g_clientExoApp->field10C;
+    if (world != 0) {
+        float radius = 0.25f;
+        if (wide) {
+            radius = s_wideRadiusScale * 0.25;
+        }
+        World::HitResult hit;
+        result = world->OverlapSphereNearest(&hit, position, radius, 0x1024);
+    }
+    return result == false;
+}
+
 // From src/Camera/0x006C2930_CameraRig_FlagControllerBlocked.cpp
 // FUNCTION: 0x006C2930
 void CameraRig::FlagControllerBlocked()
@@ -561,6 +583,133 @@ float* CameraRig::GetOrbitPlace(float* out)
     float* q = (float*)GetOrbitCentre(&local20);
     *(__m128*)out = _mm_add_ps(*(__m128*)p, *(__m128*)q);
     return out;
+}
+
+static __forceinline float PullInLength(__m128 v, Math::Vector4f& t)
+{
+    *(__m128*)&t = v;
+    return sqrtf(t.x * t.x + t.y * t.y + t.z * t.z);
+}
+
+const float DAT_00B107FC = 9.999999974752427e-07f;
+
+static __forceinline void ScaleYZ(float* dst, const float* src, float s)
+{
+    dst[0] = src[0] * s;
+    dst[1] = s * src[1];
+}
+
+// From src/Camera/0x006C32C0_CameraRig_ApplyPullInHit.cpp
+// FUNCTION: 0x006C32C0
+void CameraRig::ApplyPullInHit(const Math::Vector4f* hitPosition, float dt)
+{
+    static float s_pullInRate = 15.0f;
+    __declspec(align(16)) struct { Math::Vector4f delta, offset, direction, centre; } vectors;
+    __m128 diff = _mm_sub_ps(*(const __m128*)hitPosition, *(__m128*)&rawPosition);
+    float wantedDistance = PullInLength(diff, vectors.delta);
+
+    GetOrbitCentre(&vectors.centre);
+    *(__m128*)&vectors.offset = _mm_sub_ps(*(__m128*)&vectors.centre, *(__m128*)&rawPosition);
+    float maxDistance = (0.0 < PullInLength(*(__m128*)&vectors.offset, vectors.delta) - 0.25)
+        ? PullInLength(*(__m128*)&vectors.offset, vectors.delta) - 0.25 : 0.0;
+    wantedDistance = wantedDistance < maxDistance ? wantedDistance : maxDistance;
+
+    GetOrbitDirection(&vectors.direction);
+
+    vectors.delta.x = vectors.direction.x * wantedDistance;
+    ScaleYZ(&vectors.delta.y, &vectors.direction.y, wantedDistance);
+    *(__m128*)&vectors.delta = _mm_sub_ps(_mm_add_ps(*(__m128*)&vectors.delta, *(__m128*)&rawPosition), *(__m128*)&finalPosition);
+    float distanceSquared = vectors.delta.x * vectors.delta.x + vectors.delta.y * vectors.delta.y + vectors.delta.z * vectors.delta.z;
+    if (distanceSquared > DAT_00B107FC) {
+        Vector3::Normalized((Vector3*)&vectors.offset, (Vector3*)&vectors.delta);
+        orientation.GetYAxis((float*)&vectors.delta);
+        volatile float dot = (volatile float&)vectors.delta.y * vectors.offset.y + vectors.offset.x * vectors.delta.x + (volatile float&)vectors.delta.z * vectors.offset.z;
+        if (dot < 0.0f) {
+            return;
+        }
+    }
+    if (fabs(wantedDistance - pullIn) > DAT_00B107FC && pullIn < wantedDistance) {
+        volatile float step = s_pullInRate * dt;
+        double nextDistance = pullIn + step;
+        float limitedDistance = (nextDistance < wantedDistance) ? nextDistance : wantedDistance;
+        pullIn = limitedDistance;
+
+        const float factor = pullIn;
+        vectors.offset.x = factor * vectors.direction.x;
+        ScaleYZ(&vectors.offset.y, &vectors.direction.y, factor);
+        *(__m128*)&vectors.offset = _mm_add_ps(*(__m128*)&vectors.offset, *(__m128*)&rawPosition);
+        World* world = g_clientExoApp->field10C;
+        if (world == 0 ||
+            world->IsRayClear(&vectors.offset, &vectors.centre, 0x1024, 0.0f)) {
+            pullInReleaseSpeed = 0.0f;
+            return;
+        }
+    }
+    pullIn = wantedDistance;
+    pullInReleaseSpeed = 0.0f;
+}
+
+// From src/Camera/0x006C35A0_CameraRig_ReleasePullIn.cpp
+// FUNCTION: 0x006C35A0
+void CameraRig::ReleasePullIn(float dt)
+{
+    static float s_releaseSpeedRate = 10.0f;
+    static volatile float s_releaseRateMode2Scale = 30.0f;
+    static float s_releaseSpeedMax = 15.0f;
+    if (!pullInReleaseAllowed) {
+        return;
+    }
+
+    if (pullIn > 1e-6f) {
+        float local78 = pullInReleaseSpeed < s_releaseSpeedMax ? pullInReleaseSpeed : s_releaseSpeedMax;
+        local78 = pullIn - local78 * dt;
+        if (!(local78 > 0.0f)) {
+            local78 = 0.0f;
+        }
+        if (collisionMode == 1 && (fabsf(local78 - pullIn) > 1e-6f)) {
+            World* w = g_clientExoApp->field10C;
+            if (w != 0) {
+                Math::Vector4f local70;
+                GetOrbitDirection(&local70);
+                Math::Vector4f local60;
+                Math::Vector4f local50;
+                float* pfVar3 = (float*)Vector3::Scale3(&local50, &local70.x, local78);
+                _mm_store_ps(&local60.x, _mm_add_ps(rawPosition.v, *(__m128*)pfVar3));
+                World::HitResult hit;
+                if (w->SweepCapsuleNearest(&hit, &finalPosition, &local60, 0.25f, 0x1024, 0)) {
+                    pullInReleaseSpeed = 0.0f;
+                    return;
+                }
+            }
+        }
+        pullIn = local78;
+        local78 = s_releaseSpeedRate;
+        if (collisionMode == 2) {
+            local78 = s_releaseRateMode2Scale * local78;
+        }
+        pullInReleaseSpeed = local78 * dt + pullInReleaseSpeed;
+        return;
+    }
+    ClearPullIn();
+}
+
+// From src/Camera/0x006C3710_CameraRig_UpdatePullIn.cpp
+// FUNCTION: 0x006C3710
+void CameraRig::UpdatePullIn(float dt)
+{
+    CameraRigBehaviour* behaviour = FindBehaviour(2, 0);
+    if (behaviour != 0) {
+        struct Vec4u { float x, y, z, w; } centre;
+        GetBehaviourCentre((float *)(&centre), behaviour);
+        World* w = g_clientExoApp->field10C;
+        if (w != 0) {
+            World::HitResult hit;
+            bool hitSomething = w->SweepCapsuleNearest(&hit, &centre, &rawPosition, 0.25f, 0x1024, 0);
+            if (hitSomething) {
+                ApplyPullInHit((const Math::Vector4f *)(&hit), dt);
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x006C37A0

@@ -223,6 +223,29 @@ void LookAt::ClearEyeOffsetRotation()
     SetEyePlacement(0, 0, (void*)Math::VectorUA4f::UnitW());
 }
 
+// FUNCTION: 0x006CA150
+void LookAt::ApplyPart(PartLookAtController* p, unsigned char flag, float dt, float* q, bool force)
+{
+    // Pass the four rotation components together in the x86 argument slots.
+    typedef void (PartLookAtController::*UpdatePart)(float, Quaternion, bool);
+    const UpdatePart update = reinterpret_cast<UpdatePart>(&PartLookAtController::Update);
+    if (flag != 0) {
+        (p->*update)(dt, *(Quaternion*)q, force);
+        Quaternion c;
+        Quaternion product;
+        *(Quaternion*)q = *Quaternion::Multiply(&product, *(Quaternion*)q, *p->rotation.Conjugate(&c));
+    } else {
+        float a = p->rotation.w;
+        if (!((float)fabs(a) < 0.9999)) {
+            return;
+        }
+        (p->*update)(dt, *(const Quaternion*)Math::VectorUA4f::UnitW(), force);
+        Quaternion c;
+        Quaternion product;
+        *(Quaternion*)q = *Quaternion::Multiply(&product, *(Quaternion*)q, *p->rotation.Conjugate(&c));
+    }
+}
+
 // FUNCTION: 0x006CA250
 void LookAt::RecomputeTargetRotation()
 {

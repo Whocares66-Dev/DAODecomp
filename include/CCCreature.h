@@ -110,6 +110,7 @@ public:
     virtual Messages::ClassInfo* GetClassInfo();  // 0x006BA780
     void RegisterMessageHandlers();  // 0x006C1310
     CCCreature(int id, int a, int b);  // 0x006B9ED0
+    CCCreature(const CCCreature& other);  // 0x006BA890 (Clone 0x006BD3B0 news a copy)
     virtual ~CCCreature();  // slot 0, 0x006BD4B0
     virtual CCCreature* Clone();  // covariant: Clone 0x006BD4A0 is the return adjuster (slot 1 of the table at +0x18), the body is 0x006BD3B0 (CloneObject, slot 5)
     virtual CCCreature* GetCreature();
@@ -237,6 +238,7 @@ public:
     bool ControllerOverlaps(void* position);  // 0x006B1600
     static void __cdecl CopyNeckTintToBody(CAppearance* appearance, AnimBase* anim, TintBlock* tintBlock);  // 0x006B7400
     static ECBase::ECString s_tintMaskColoursParamName;  // 0x00C3549C
+    static float s_partyRangeSquared;  // 0x00B0FC58
     void CreateBackpack();  // 0x006A29A0
     void CreateCoarseSelectionActor();  // 0x006A1730
     void CreateMeleeRings();  // 0x006AC2A0
@@ -370,6 +372,7 @@ public:
     bool OnAnimEventDeathblowDieMerge(void* animEvent);  // 0x006BFC80
     bool OnAnimEventDecapitateVFX(void* event);  // 0x006A5C10
     bool OnAnimEventWeaponBlocked(void* event);  // 0x006A5B70
+    bool PlayAnimationEventSound(void* animEvent);  // 0x006B6290
     bool OnAttachPointEvent(void* event);  // 0x0069E5B0
     void OnAttackImpactReactionEvent(void* event);  // 0x006AB040
     bool OnDeathblowAttackEvent(void* event);  // 0x006AABB0
@@ -407,6 +410,7 @@ public:
     void RefreshCommandDisplayStrings();  // 0x006AE550
     void RefreshControllerInteraction();  // 0x0069EBD0
     void RefreshEffectList();  // 0x006B9470
+    void RefreshMeleeRing(unsigned int index);  // 0x006AC510
     void RefreshHandItemStealth();  // 0x006BC420
     void RefreshInputEffectGroups();  // 0x0069F200
     void RefreshPoolMemberState();  // 0x006BBCB0
@@ -514,6 +518,7 @@ public:
     void UpdateSoundEmitters(float elapsed);  // 0x006AA4D0
     void UpdateTerrainTilt();  // 0x006A7520 (UpdateBodyTilt 0x006A7AE0 calls it with ecx = this, no arguments)
     void UpdateThreatTable();  // 0x006AB620
+    void UpdatePerception();  // 0x006B89B0
     void UpdateVegetationSound(const float* position);  // 0x006A5510
     void UpdateWeaponTrees(unsigned char isEquip, int eventId);  // 0x006A56B0 (ret 8; HandleEquipAnimationEvent 0x006A64B0 pushes its byte flag unwidened)
     // data members at their proven offsets; secondary base(s) sit inside what follows: ItemPossessor at +0x440; bases occupy +0..+0x440 (CCObject sizeof, structs.csv)

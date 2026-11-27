@@ -5,6 +5,7 @@
 #include <intrin.h>
 #include "GraphicsStructures/ClothWindChannel.h"  // verified class header (tools/adopt.py)
 #include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 
@@ -114,4 +115,32 @@ float* GraphicsStructures::ClothWind::GetWindVector(float* out)
     out[1] = channels[2].value * channels[0].value;
     out[2] = channels[3].value * channels[0].value;
     return out;
+}
+
+__declspec(noinline) Math::VectorUA4f::VectorUA4f()
+{
+    x = 0.0f;
+    y = 0.0f;
+    z = 0.0f;
+    w = 0.0f;
+}
+
+// FUNCTION: 0x005867C0
+GraphicsStructures::ClothWind::ClothWind()
+    : direction(0.0f, 0.0f, 0.0f), channelResponse(0.0f), channelRateLimit(0.0f), strength(0.0f), gustStrengthMin(0.0f), gustStrengthMax(0.0f), gustDurationMin(0.0f), gustDurationMax(0.0f), gustIntervalMin(0.0f), gustIntervalMax(0.0f), gustDirectionChange(0.0f), gustAxisRatio(0.0f, 0.0f, 0.0f)
+{
+    useWorldWindParameters = true;
+    useWorldWindDirection = true;
+    scaleStrengthByWorldWind = true;
+    worldWindSamplePeriod = 1.0f;
+    worldWindTimer = 0.0f;
+    gustDirectionOffset.x = 0.0f;
+    gustDirectionOffset.y = 0.0f;
+    gustDirectionOffset.z = 0.0f;
+    reinterpret_cast<Math::VectorUA4f&>(channels[0]).Math::VectorUA4f::VectorUA4f();
+    reinterpret_cast<Math::VectorUA4f&>(channels[1]).Math::VectorUA4f::VectorUA4f();
+    reinterpret_cast<Math::VectorUA4f&>(channels[2]).Math::VectorUA4f::VectorUA4f();
+    reinterpret_cast<Math::VectorUA4f&>(channels[3]).Math::VectorUA4f::VectorUA4f();
+    worldWindSampler = 0;
+    Reset();
 }

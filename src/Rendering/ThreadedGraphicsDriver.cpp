@@ -817,6 +817,27 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch* batchp, int 
     InterlockedIncrement((volatile LONG*)&commandRing->pendingCommands);
 }
 
+// FUNCTION: 0x00A22E60
+void* Renderer::ThreadedGraphicsDriver::LockBuffer(void* buffer, unsigned int offset, unsigned int size, unsigned int flags)
+{
+    Graphics::RenderStream* stream = static_cast<Graphics::RenderStream*>(buffer);
+    stream->t.b = offset;
+    stream->t.c = flags;
+    typedef unsigned int (__thiscall *ReadBufferData)(Graphics::RenderStream*);
+    unsigned int r;
+    switch (flags & 2) {
+    case 0:
+        stream->t.a = size;
+        r = (*reinterpret_cast<ReadBufferData**>(stream))[6](stream);
+        break;
+    default:
+        stream->t.a = size;
+        r = (*reinterpret_cast<ReadBufferData**>(stream))[6](stream);
+        break;
+    }
+    return (void*)(r + offset);
+}
+
 // From src/Rendering/0x00A22F80_Renderer_ThreadedGraphicsDriver_SetPixelShader.cpp
 // FUNCTION: 0x00A22EA0
 void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(void* buffer)

@@ -240,6 +240,28 @@ unsigned int FloatyLayer::AddFloaty(CCObject* owner, int kind)
     return 0;
 }
 
+// FUNCTION: 0x0063FAF0
+int FloatyLayer::AddMessageFloaty(void* object, void* text, int style, unsigned int colour, float duration)
+{
+    if (style == 4 && HasDescriptionFloaty(static_cast<CCObject*>(object))) {
+        return -1;
+    }
+    if (CountFloatiesOfKind((unsigned int)object, 2) >= 6) {
+        return -1;
+    }
+    unsigned int id = AddFloaty(static_cast<CCObject*>(object), 2);
+    unsigned int key = id;
+    Floaty* f = floaties.FindValue(key);
+    if (f != 0) {
+        // Floaty::SetMessage occupies slot 0x14; the header omits its arguments.
+        typedef void (__thiscall *SetMessageFn)(Floaty*, ECBase::ECString*, int, unsigned int, float);
+        ((SetMessageFn)(*(void***)f)[0x14 / 4])(f, (ECBase::ECString*)text, style, colour, duration);
+    } else {
+        id = 0xffffffff;
+    }
+    return (int)id;
+}
+
 // FUNCTION: 0x0063FB80
 void FloatyLayer::SignalDamage(CCObject* owner)
 {

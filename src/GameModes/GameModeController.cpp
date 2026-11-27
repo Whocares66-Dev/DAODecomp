@@ -1320,6 +1320,12 @@ int GameModeController::RegisterClass()
 }
 #pragma warning(pop)
 
+// FUNCTION: 0x00694990
+void* GetControlledCreature()
+{
+    return g_clientExoApp->GetControlledCreature();
+}
+
 // From src/GameModes/0x006949C0_GameModeController_RequestCameraReset.cpp
 // FUNCTION: 0x006949C0
 void GameModeController::RequestCameraReset() {

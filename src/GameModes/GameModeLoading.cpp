@@ -68,19 +68,11 @@ template<> void std::vector<unsigned int>::_Tidy() throw();
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "Math/Vector3.h"
+#include "TexManager/TextureManager.h"
 
 extern Eclipse::IGraphics* g_graphics;
 template<> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArray<unsigned int>& other);
 
-namespace TexManager
-{
-class TextureManager
-{
-public:
-    static TextureManager* Get();
-    void FUN_00845A50();
-};
-}
 
 class CProjectileManager;
 
@@ -181,6 +173,19 @@ void GameModeLoading::Enter()
             cameraRig->Update(65505.0f);
         }
     }
+}
+
+// FUNCTION: 0x006C5A00
+void GameModeLoading::Leave(int arg)
+{
+    g_graphics->SetLoadingScreenRendering(false);
+    TexManager::TextureManager::Get()->FlushPendingLoads();
+    int s = screen;
+    if (s != -1) {
+        g_clientExoApp->guiSystem->CloseScene(s);
+        screen = -1;
+    }
+    GameMode::Leave(arg);
 }
 
 // From src/GameModes/0x006C5A60_GameModeLoading_FailLoad.cpp

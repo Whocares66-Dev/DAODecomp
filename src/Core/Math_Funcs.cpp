@@ -1,3 +1,4 @@
+#include "Angle.h"
 #include <xmmintrin.h>
 #include <math.h>
 
@@ -109,6 +110,19 @@ float __cdecl HomogeneousLength(float* v)
 namespace Math
 {
 int __cdecl IsWithinTolerance(float a, float b, float tol);
+}
+
+// FUNCTION: 0x004EDD70
+float Angle::Wrap(float angle, float lo, float hi)
+{
+    float a = angle;
+    while (a < lo) {
+        a = (float)(a + 360.0);
+    }
+    while (hi < a) {
+        a = (float)(a - 360.0);
+    }
+    return a;
 }
 
 // FUNCTION: 0x004EDDE0
@@ -1168,6 +1182,25 @@ float __cdecl Math::FastSqrt(float x)
     return result;
 }
 
+namespace Math {
+float __cdecl FastSqrtNoRefine(float x);
+}
+
+static __forceinline float RsqrtEstimate(float x)
+{
+    float r;
+    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
+    return r;
+}
+
+// FUNCTION: 0x0053CA20
+float __cdecl Math::FastSqrtNoRefine(float x)
+{
+    float zero = 0.0f;
+    float result = (x <= zero) ? 0.0f : x * RsqrtEstimate(x);
+    return result;
+}
+
 #include "Math/SineFade.h"
 
 // From src/Core/0x005CBC90_Math_SineEase.cpp
@@ -1184,6 +1217,25 @@ float Math::SineEase::operator()(const float& from, const float& to, float t)
 namespace Math
 {
 float __stdcall Lerp(float a, float b, float t);
+}
+
+// FUNCTION: 0x005CC4D0
+void Math::SineFade::Advance(float dt)
+{
+    float zero = 0.0f;
+    float one = 1.0f;
+    if (duration > zero && elapsed < duration) {
+        elapsed += dt;
+        if (duration < elapsed) {
+            elapsed = duration;
+        }
+        fraction = elapsed / duration;
+        if (fraction >= one) {
+            fraction = one;
+            active = false;
+        }
+        current = ease(from, to, fraction);
+    }
 }
 
 // FUNCTION: 0x0063BF60

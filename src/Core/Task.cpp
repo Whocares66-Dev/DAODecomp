@@ -1,10 +1,6 @@
 #include "Multithreading/Task.h"
-
-class ECMemory
-{
-public:
-    static int GetCurrentPoolId();
-};
+#include "Multithreading/TaskQueue.h"
+#include "ECMemory/Pools.h"
 
 namespace Stub
 {
@@ -28,3 +24,12 @@ Multithreading::Task::Task(int kind)
     unk10[0] = ECMemory::GetCurrentPoolId();
     unk10[1] = Stub::ReturnMaxInt();
 }
+
+// FUNCTION: 0x004C4E20
+Multithreading::Task* Multithreading::Task::RemoveFromQueue(void* owner)
+{
+    static_cast<TaskQueue*>(owner)->queues.PopFront();
+    return this;
+}
+
+// FUNCTION: 0x00572A50 Multithreading::Task::~Task

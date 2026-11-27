@@ -1,5 +1,7 @@
 #include <windows.h>
 
+#undef Yield
+
 // From src/Core/0x004BBD40_Multithreading_GetCurrentThreadId.cpp
 namespace Multithreading
 {
@@ -9,6 +11,14 @@ int GetCurrentThreadId();
 int Multithreading::GetCurrentThreadId()
 {
     return ::GetCurrentThreadId();
+}
+
+namespace Multithreading {
+// FUNCTION: 0x004E6160
+int Yield()
+{
+    return ::SwitchToThread();
+}
 }
 
 // From src/Core/0x004E6170_Multithreading_Sleep.cpp

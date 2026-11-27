@@ -63,4 +63,13 @@ bool __cdecl GetVariationNames(unsigned short baseItem, unsigned char variation,
     }
     return result;
 }
+
+// FUNCTION: 0x00A667D0
+ECBase::ECString __cdecl GetVariationModelName(int baseItem, int variation)
+{
+    ECBase::ECString modelName;
+    ECBase::ECString iconName;
+    GetVariationNames(static_cast<unsigned short>(baseItem), static_cast<unsigned char>(variation), &modelName, &iconName);
+    return modelName;
+}
 }

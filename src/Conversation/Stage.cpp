@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include "Stage.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
@@ -6,20 +7,8 @@
 #include "dao_vc8_intrin.h"
 #include <stddef.h>
 #include <xmmintrin.h>
-#pragma push_macro("TemplateView")
-#pragma push_macro("ImageView")
-#pragma push_macro("ListReader")
-#define TemplateView StructTemplateView
-#define ImageView StructImageView
-#define ListReader StructListReader
-#define class __pragma(pop_macro("TemplateView")) __pragma(pop_macro("ImageView")) __pragma(pop_macro("ListReader")) class
 #include "Gff4/StructReader.h"
-#undef class
 #include <wchar.h>
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
 
 static __forceinline Gff4::ListReader GetList(Gff4::StructReader& reader, Gff4::Field* field)
 {
@@ -291,4 +280,22 @@ char Stage::GetPlacePose(void* tag, float* position, float* orientation)
         return 1;
     }
     return 0;
+}
+
+// FUNCTION: 0x007D1E10
+void* Stage::GetPlaceDefaultCamera(void* out, void* placeTag)
+{
+    volatile int zero = 0;
+    Gff4::StructReader local;
+    int tmp[4];
+    FindPlaceByTag(&local, static_cast<const ECBase::ECString*>(placeTag)->c_str());
+    if (local.dataPtr != 0) {
+        placeTag = (void*)&DAT_00adef14;
+        void* field = ((Gff4::TemplateView*)local.GetTemplateView(tmp))->FindFieldById(0x2afc);
+        const wchar_t* s = (const wchar_t*)local.ReadStringPtr(field, &placeTag);
+        static_cast<ECBase::ECString*>(out)->ECBase::ECString::ECString(s);
+        return out;
+    }
+    static_cast<ECBase::ECString*>(out)->ECBase::ECString::ECString(L"");
+    return out;
 }

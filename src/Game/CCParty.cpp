@@ -346,6 +346,86 @@ template<> __forceinline Map<unsigned int, PartyStoredItem>::Map() {
 
 extern unsigned char DAT_00B59405;
 
+// The count as these callers read it: the start tested, a compiler barrier on the empty path.
+template<class T>
+static __forceinline unsigned int BarrierCount(ECBase::ECDynArray<T>& a)
+{
+    _ReadWriteBarrier();
+    if (!a.RawFirstRef()) return 0;
+    return (unsigned int)(a.RawLastRef() - a.RawFirstRef());
+}
+
+template<class T>
+static __forceinline unsigned int BarrierCountFrom(const ECBase::ECDynArray<T>& a, T* begin)
+{
+    if (!begin) {
+        _ReadWriteBarrier();
+        return 0;
+    }
+    return (unsigned int)(a.RawLast() - begin);
+}
+
+static __forceinline bool IteratorValidByte(const ItemIteratorHandle& it)
+{
+    if (it.handle) {
+        if ((unsigned char)reinterpret_cast<ItemIteratorImpl*>(it.handle)->IsValid()) return true;
+    }
+    return false;
+}
+
+union RestoreEntry { unsigned int id; CCItem* item; };
+
+// RestoreFollowerInventory's gathering walk: the found iterator and the saved flags share one slot.
+struct RestoreFlagsGuard {
+    typedef std::map<unsigned int, PartyStoredItem>::iterator Found;
+    union {
+        void* foundSlot[sizeof(Found) / sizeof(void*)];
+        unsigned int saved;
+    };
+    __forceinline RestoreFlagsGuard(CCParty* party, CCCreature* follower, ItemContainer* container,
+                                    ECBase::ECDynArray<CCItem*>& list, RestoreEntry& currentEntry);
+    __forceinline ~RestoreFlagsGuard() { g_inventoryFlags = saved; }
+};
+
+__forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty* party, CCCreature* follower, ItemContainer* container,
+                                                   ECBase::ECDynArray<CCItem*>& list, RestoreEntry& currentEntry)
+{
+    {
+        ItemIteratorHandle it(container);
+        while (IteratorValidByte(it)) {
+            currentEntry.id = IteratorCurrentId(it);
+            std::map<unsigned int, PartyStoredItem>* m = &party->storedItems.entries;
+            Found last = m->end();
+            if (*::new (static_cast<void*>(foundSlot)) Found(m->find(currentEntry.id)) != last) {
+                currentEntry.id = IteratorCurrentId(it);
+                PartyStoredItem* item = &(*m)[currentEntry.id];
+                unsigned int attr = follower->CGameObject_data.Get();
+                if (item->unk0 == attr) {
+                    currentEntry.item = IteratorCurrent(it);
+                    list.push_back(currentEntry.item);
+                }
+            }
+            IteratorNext(it);
+        }
+    }
+    saved = g_inventoryFlags;
+    g_inventoryFlags |= 0x100;
+}
+
+// StorePartyInventory's record: the owner with an empty slot and set, assigned member by member.
+struct StoredValue {
+    unsigned int ownerId, slot, set;
+    __forceinline StoredValue(unsigned int owner) : ownerId(owner), slot(0), set(0) {}
+};
+
+static __forceinline void AssignStored(PartyStoredItem& to, StoredValue from)
+{
+    to.unk0 = from.ownerId;
+    to.slot = from.slot;
+    to.unk8 = from.set;
+}
+
+
 // FUNCTION: 0x0062EB50
 void CCParty::FlipFormationSide()
 {
@@ -433,8 +513,12 @@ ECBase::ECString* CCParty::GetDogNameString()
     return &dogName;
 }
 
+// Inline linkage keeps VC8 from propagating the callee's register usage into RegisterClass.
 // FUNCTION: 0x0062EF80
-DAO_IMPLEMENT_CLASS_INFO(CCParty, SmartData::SmartObject::StaticClassInfo())
+inline __declspec(noinline) Messages::ClassInfo* CCParty::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
 
 // FUNCTION: 0x0062F220
 bool CCParty::HandleMessage_HideAlertMessage(HideAlertMessage* message)
@@ -566,6 +650,85 @@ bool CCParty::IsPerceivingHostiles()
         }
     }
     return found;
+}
+
+// FUNCTION: 0x0062FA70
+void CCParty::AddItemAbilityToMembers(CCItem* item)
+{
+    int ability = item->abilityId.Get();
+    if (ability != 200000) {
+        unsigned int hero = GetHero();
+        CCCreature* heroCreature = g_clientExoApp->GetCreatureById(hero);
+        if (heroCreature != 0) {
+            CCCreatureStats* stats = heroCreature->stats.Get();
+            bool has = stats->HasAbilitySource(ability, &item->tagText, -1);
+            if (has == 0) {
+                unsigned int i = 0;
+                ECBase::ECDynArray<unsigned int>& pool = *poolMembers.GetValueAddress();
+                for (;; ++i) {
+                    unsigned int* first = pool.RawFirst();
+                    if (i >= BarrierCountFrom(pool, pool.RawFirst())) {
+                        break;
+                    }
+                    unsigned int* entry;
+                    if (!first || i >= BarrierCountFrom(*poolMembers.GetValueAddress(), first)) {
+                        entry = &ECBase::ECDynArray<unsigned int>::s_default;
+                    } else {
+                        entry = poolMembers.GetValueAddress()->RawFirst() + i;
+                    }
+                    unsigned int id = *entry;
+                    CCCreature* member = g_clientExoApp->GetCreatureById(id);
+                    if (member != 0) {
+                        member->AddAbility(ability, item);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x0062FB40
+void CCParty::RemoveItemAbilityFromMembers(CCItem* item)
+{
+    CCItem* obj = item;
+    if (obj != 0) {
+        item = (CCItem*)obj->abilityId.Get();
+        if ((int)item != 200000) {
+            ECBase::ECDynArray<unsigned int>* ids = &this->activePartyIds;
+            if (ids->RawFirstRef() != 0) {
+                int count = ((int)ids->RawLastRef() - (int)ids->RawFirstRef()) >> 2;
+                if (count != 0) {
+                    CClientExoApp* app = g_clientExoApp;
+                    CCCreature* c0 = app->GetCreatureById(*(unsigned int*)ids->At(0));
+                    unsigned int a3 = obj->CGameObject_data.Get();
+                    CCCreatureStats* st = c0->stats.Get();
+                    void* tag = (char*)obj + 0xb8;
+                    if (st->HasAbilitySource((int)item, tag, a3)) {
+                        void* found = c0->FindAbilityItem((int)item, (ECBase::ECString*)tag, true);
+                        if (found != 0) {
+                            for (unsigned int i = 0; i < BarrierCount(*ids); ++i) {
+                                CClientExoApp* app = g_clientExoApp;
+                                CCCreature* c = app->GetCreatureById(*(unsigned int*)ids->At(i));
+                                if (c != 0) {
+                                    c->AddAbility((int)item, found);
+                                }
+                            }
+                        } else {
+                            bool other = c0->FindAbilityItem((int)item, (ECBase::ECString*)tag, false) != 0;
+                            for (unsigned int i = 0; i < BarrierCount(*ids); ++i) {
+                                CClientExoApp* app = g_clientExoApp;
+                                CCCreature* c = app->GetCreatureById(*(unsigned int*)ids->At(i));
+                                if (c != 0) {
+                                    c->RemoveAbility((int)item, (ECBase::ECString*)tag, other);
+                                }
+                            }
+                            Messages::Send(&GUI::ForceInventoryRefreshMessage(), g_clientExoApp->GetGUISystem());
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x0062FD60
@@ -1998,6 +2161,34 @@ void CCParty::BuildPartyPickerList()
     this->partyPickerList.NotifyObservers();
 }
 
+// FUNCTION: 0x00638D10
+void CCParty::ForScript_StorePartyInventory(CCPlaceable* target)
+{
+    CCParty* self = this;
+    if (target != 0) {
+        ItemLocation* container = *self->inventory->backpack.GetValueAddress();
+        ItemLocation* local88 = *target->inventory.GetValueAddress();
+        {
+            ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(container));
+            while (IteratorValidByte(it)) {
+                CCItem* r = IteratorCurrent(it);
+                if (r != 0) {
+                    ItemLocationKey position = it.GetLocation();
+                    unsigned int key = IteratorCurrentId(it);
+                    PartyStoredItem& item = storedItems.entries[key];
+                    AssignStored(item, StoredValue(CGameObject_data.Get()));
+                }
+                IteratorNext(it);
+            }
+        }
+        InventoryFlagsGuard guard;
+        ItemLocation::MoveAllItems(container, local88);
+        inventory->backpack.NotifyObservers();
+        target->inventory.NotifyObservers();
+        target->SetObjectInteractive(1);
+    }
+}
+
 // FUNCTION: 0x00638EB0
 void CCParty::ForScript_StoreFollowerInventory(CCCreature* follower, CCPlaceable* target)
 {
@@ -2055,6 +2246,36 @@ void CCParty::ForScript_RestorePartyInventory(CCPlaceable* storage)
         }
         srcAttr->NotifyObservers();
         inventory->backpack.NotifyObservers();
+    }
+}
+
+// FUNCTION: 0x00639290
+void CCParty::ForScript_RestoreFollowerInventory(CCCreature* follower, CCPlaceable* storage)
+{
+    if (follower && storage) {
+        struct {
+            SmartData::Attribute<ItemLocation*, SmartData::IndexedPointerMemberLookup>* source;
+            ItemLocation* destination;
+            SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup>* target;
+        } locations;
+        locations.source = &storage->inventory;
+        ItemLocation* container = *locations.source->GetValueAddress();
+        locations.target = &follower->equipment;
+        locations.destination = *locations.target->GetValueAddress();
+        RestoreEntry currentEntry;
+        ECBase::ECDynArray<CCItem*> list(0);
+        RestoreFlagsGuard guard(this, follower, reinterpret_cast<ItemContainer*>(container), list, currentEntry);
+        for (unsigned int u = 0; u < list.size(); ++u) {
+            CCItem* current = list[u];
+            currentEntry.id = current->CGameObject_data.Get();
+            PartyStoredItem* item = &storedItems.entries[currentEntry.id];
+            ItemLocationKey position;
+            position.slot = item->slot;
+            position.set = item->unk8;
+            ItemLocation::MoveItemTo(current, locations.destination, &position);
+        }
+        locations.source->NotifyObservers();
+        locations.target->NotifyObservers();
     }
 }
 
@@ -2446,3 +2667,16 @@ void CCParty::SetFollowerState(unsigned int id, int state)
         return;
     }
 }
+#pragma warning(push)
+#pragma warning(disable : 4716)
+
+// FUNCTION: 0x0063BA30
+int CCParty::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        SmartData::SmartObject::RegisterClass();
+        CCParty::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
+

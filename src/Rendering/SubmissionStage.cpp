@@ -485,6 +485,24 @@ void Renderer::SubmissionStage::AddOperation(unsigned int op)
     }
 }
 
+#pragma inline_depth(0)
+// FUNCTION: 0x004723D0
+void Renderer::SubmissionStage::AddAffinityDirective(AffinityDirective* directive)
+{
+    IAffinityDirective* entry = reinterpret_cast<IAffinityDirective*>(directive);
+    if (entry != 0) {
+        unk6c |= 0x10;
+        // This call uses the result of affinity directive slot 2.
+        typedef bool (__thiscall *CanMerge)(IAffinityDirective*);
+        if ((*reinterpret_cast<CanMerge**>(entry))[2](entry))
+            MergeAffinityDirective(entry);
+        else
+            items0.push_back(reinterpret_cast<IAffinityDirective*&>(directive));
+    }
+}
+
+#pragma inline_depth()
+
 // FUNCTION: 0x00472410
 Renderer::SubmissionStage::~SubmissionStage()
 {

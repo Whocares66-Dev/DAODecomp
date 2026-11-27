@@ -70,56 +70,6 @@ bool GASMouseCtorFunction::FUN_009BFB40(char* context, TextRef* name, GASValue* 
     return GASObject::vfunction7(context, name, result);
 }
 
-// From src/ThirdParty_Scaleform/0x009BFDF0_FUN_009BFDF0.cpp
-// FUNCTION: 0x009BFDF0
-void __fastcall FUN_009BFDF0(int* p)
-{
-    int i = p[15] - 1;
-    if (i >= 0) {
-        ArrayData* data = (ArrayData*)(p + 14);
-        do {
-            Entry* __restrict entry = &data->data[i];
-            if (entry->unk4) {
-                int* obj = entry->ptr;
-                if (!*(char*)(obj + 1)) {
-                    if (entry->ptr && --*entry->ptr == 0) GMemory::Free(entry->ptr);
-                    entry->ptr = 0;
-                    entry->unk4 = 0;
-                }
-            }
-            if (!entry->unk4) {
-                if (p[18] == 1) {
-                    unsigned n = p[19];
-                    p[18] = 0;
-                    unsigned flags = n >> 30;
-                    if (flags) {
-                        if ((unsigned char)(flags >> 1) & 1) {
-                            if (0 < (n & 0x3fffffff)) goto skipfree;
-                        }
-                        if (flags & 1) goto skipfree;
-                    }
-                    p[19] = n & 0xc0000000;
-                    if (p[17]) GMemory::Free((void*)p[17]);
-                    p[17] = 0;
-                } else {
-                    void* dest = (void*)(p[17] + i * 4);
-                    memmove(dest, (char*)dest + 4, (p[18] - i) * 4 - 4);
-                    --p[18];
-                }
-            skipfree:
-                if (data->unk4 == 1) data->FUN_00924580(0);
-                else {
-                    Entry* __restrict removed = &data->data[i];
-                    int* obj = removed->ptr;
-                    if (obj && --*obj == 0) GMemory::Free(obj);
-                    memmove(data->data + i, data->data + i + 1, (data->unk4 - i) * 8 - 8);
-                    --data->unk4;
-                }
-            }
-        } while (--i >= 0);
-    }
-}
-
 // Forwards a call to FUN_009C0300 with constant 0x5d, wrapping the argument's node in a ref pointer.
 // FUNCTION: 0x009C06C0
 void Sec::Call(int a, int b, int c, Arg4* d)

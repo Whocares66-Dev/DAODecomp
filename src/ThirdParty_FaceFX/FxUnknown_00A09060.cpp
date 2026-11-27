@@ -1,4 +1,5 @@
 #include <new>
+#include <stddef.h>
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
 
 bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text);
@@ -30,6 +31,58 @@ void ConstructInternedNameEntry(FxUnknown_00A09060::Entry* storage,
                                const FxUnknown_00A09060::Entry* source)
 {
     new (storage) FxUnknown_00A09060::Entry(*source);
+}
+
+static __forceinline void AssignInternedName(FxUnknown_00A09060::Entry* destination,
+                                             const unsigned int* sourceLength)
+{
+    typedef FxUnknown_00A09060::Entry Entry;
+    const Entry* source = reinterpret_cast<const Entry*>(
+        reinterpret_cast<const char*>(sourceLength) - offsetof(Entry, text.buf.length));
+    if (destination != source) {
+        unsigned int capacity;
+        char* data;
+        if (!*sourceLength) {
+            capacity = 0;
+            data = 0;
+        } else {
+            capacity = *sourceLength + 1;
+            data = capacity == 0 ? 0 : static_cast<char*>(FxAlloc(capacity));
+        }
+        memcpy(data, source->text.buf.data, *sourceLength);
+        unsigned int length = *sourceLength;
+        if (length)
+            data[length] = 0;
+        char* oldData = destination->text.buf.data;
+        static_cast<char* volatile&>(destination->text.buf.data) = data;
+        unsigned int oldCapacity = static_cast<volatile unsigned&>(destination->text.buf.size);
+        destination->text.buf.size = capacity;
+        // The source is the entry immediately after the destination.
+        const_cast<unsigned*>(sourceLength)[-static_cast<int>(sizeof(Entry) / sizeof(unsigned))] = length;
+        FxFree(oldData, oldCapacity);
+        destination->slot = source->slot;
+    }
+}
+
+// FUNCTION: 0x00A09160
+template<>
+void FxArray<FxUnknown_00A09060::Entry>::Remove(unsigned int index)
+{
+    FxUnknown_00A09060::Entry* current = data + index;
+    if (current != data + count - 1) {
+        const FxUnknown_00A09060::Entry* next = current;
+        do {
+            AssignInternedName(current, &(next + 1)->text.buf.length);
+            ++current;
+            ++next;
+        } while (current != data + count - 1);
+    }
+    --count;
+    FxUnknown_00A09060::Entry* last = data + count;
+    if (last)
+        last->~Entry();
+    last = data + count;
+    memset(last, 0, sizeof(*last));
 }
 
 // FUNCTION: 0x00A09390

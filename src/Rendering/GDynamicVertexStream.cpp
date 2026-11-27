@@ -1,3 +1,7 @@
+extern unsigned char DAT_00c4bde4;
+
+__forceinline int Limit(int count, int limit) { return count < limit ? count : limit; }
+
 #include "Renderer/GDynamicVertexStream.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -326,6 +330,87 @@ fail:
 static __forceinline int LimitBitmapVertices(int limit, int count)
 {
     return count < limit ? count : limit;
+}
+
+// FUNCTION: 0x00A26BE0
+void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
+{
+    // The generic batch header leaves the signatures of these slots unresolved.
+    typedef void (__thiscall *SetBatchValue)(Graphics::Batch*, int);
+    Graphics::Batch* batch = 0;
+    int done;
+    int n;
+    if (DAT_00c4bde4 == 0 || unk2C == 0 || unk30 == 0) {
+        int mode = unkAC;
+        if (mode == 1) {
+            batch = unk34[unk20];
+            batch->SetFirstVertex(unk98);
+            (*reinterpret_cast<SetBatchValue**>(batch))[10](batch, unk9C);
+            (*reinterpret_cast<SetBatchValue**>(batch))[8](batch, unkA0);
+            (*reinterpret_cast<SetBatchValue**>(batch))[6](batch, (int)((unsigned)unk90 >> 1) + unkA4);
+            batch->SetElementCount(unkA8 * 3);
+        } else if (mode == 3) {
+            batch = unk44[unk20];
+            done = 0;
+            int total = unkA8;
+            if (0 < total) {
+                do {
+                    int limit = unkB0;
+                    n = Limit(total - done, limit);
+                    void* p = LockVertices(n * 3, unk14);
+                    if (p == 0) {
+                        return;
+                    }
+                    CopyIndexedTriangles(p, unk98, unk14, done * 3 + unkA4, n);
+                    UnlockVertices();
+                    batch->SetFirstVertex(0);
+                    batch->SetElementCount(n * 3);
+                    total = unkA8;
+                    done += n;
+                } while (done < total);
+            }
+        } else if (mode == 2) {
+            batch = unk34[unk20];
+            int total = unkA8;
+            done = 0;
+            if (0 < total) {
+                do {
+                    n = Limit(total - done, unkB0);
+                    void* p = LockIndices(n * 3);
+                    if (p == 0) {
+                        return;
+                    }
+                    memcpy(p, (char*)unk0C + (unkA4 + done * 3) * 2, n * 6);
+                    UnlockIndices();
+                    batch->SetFirstVertex(unk98);
+                    (*reinterpret_cast<SetBatchValue**>(batch))[10](batch, unk9C);
+                    (*reinterpret_cast<SetBatchValue**>(batch))[8](batch, unkA0);
+                    (*reinterpret_cast<SetBatchValue**>(batch))[6](batch, (int)((unsigned)unk90 >> 1));
+                    batch->SetElementCount(n * 3);
+                    total = unkA8;
+                    done += n;
+                } while (done < total);
+            }
+        }
+    } else {
+        batch = unk68[unk20];
+        batch->SetFirstVertex(unk98);
+        (*reinterpret_cast<SetBatchValue**>(batch))[10](batch, unk9C);
+        (*reinterpret_cast<SetBatchValue**>(batch))[8](batch, unkA0);
+        (*reinterpret_cast<SetBatchValue**>(batch))[6](batch, unkA4);
+        batch->SetElementCount(unkA8 * 3);
+        ((int*)unk2C)[3] = unk58[unk20];
+    }
+
+    if (DAT_00c4bde4 == 0 || unk2C == 0 || unk30 == 0) {
+        Graphics::GraphicsDriver* drv = (Graphics::GraphicsDriver*)Graphics::GetCurrentDriver();
+        drv->DrawBatch(batch, 1, unk8C, 0, 0);
+    } else if (unk58[unk20] != 0 && 0 < unkA0) {
+        Graphics::GraphicsDriver* drv = (Graphics::GraphicsDriver*)Graphics::GetCurrentDriver();
+        drv->DrawBatch(batch, 1, 0, unk2C, reinterpret_cast<int>(unk30));
+        return;
+    }
+    return;
 }
 
 // FUNCTION: 0x00A26EC0

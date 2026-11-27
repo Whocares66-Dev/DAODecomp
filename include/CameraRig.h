@@ -37,6 +37,7 @@ public:
     bool IsFadedObject(const unsigned int& id);  // 0x006C37A0
     bool IsPositionBlending();  // 0x006C3240
     bool IsSphereClear(void* position, bool wide);  // 0x006C28B0
+    bool IsTrailCountdownRunning();  // 0x0069F650 (folded: trailCountdown >= 0)
     Vector3 OrbitCloseOffset(const CameraRigBehaviour* src);  // 0x006C29B0
     void* OrbitFarOffset(void* __restrict out);  // 0x006C29D0
     void ReleaseAllBehaviours();  // 0x006C3D60

@@ -3,6 +3,7 @@
 // Drafted by tools/gen_headers.py for GameModeFlyCam: verify and fix; every line is from what matched files prove.
 // sizeof 0x84 (structs.csv / matched files), 0 virtual slots own, 9 overrides.
 #include "GameMode.h"
+#include "Messages/ClassInfo.h"
 #include <stddef.h>
 #ifdef GetClassInfo
 #undef GetClassInfo  // windows.h macros: they would rename the GetClassInfo/RegisterClass overrides (to ...A) and add two slots
@@ -15,6 +16,7 @@ namespace Messages { class ClassInfo; }
 
 class GameModeFlyCam : public GameMode {
 public:
+    DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0076D450
     virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0076DD20
     virtual int RegisterClass();  // override slot 2, 0x0076DDA0
@@ -30,6 +32,8 @@ public:
     GameModeFlyCam(int a, void* b);  // 0x0076D3C0
     bool UpdateAnalogInput(float dt);  // 0x0076D950
     int UpdateMouseLook();  // 0x0076D620
+    static float s_slowSpeedFactor;  // 0x00B1D698
+    static float s_fastSpeedFactor;  // 0x00B1D69C
 
 };
 typedef char GameModeFlyCam_size[sizeof(GameModeFlyCam) == 0x84 ? 1 : -1];

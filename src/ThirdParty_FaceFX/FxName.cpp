@@ -200,5 +200,48 @@ void FUN_00A09B50()
     }
 }
 
+template<> __declspec(noalias) FxList<FxRefString*>::Iterator FxList<FxRefString*>::Find(FxRefString* const&);
+
+// Releases each distinct string once, clears duplicate references, and frees the name table.
+// FUNCTION: 0x00A09BB0
+void FUN_00A09BB0()
+{
+    DAT_00C3FD30.Clear();
+    FxListNode<FxRefString*>* node = DAT_00C3FD28->Begin().node;
+    FxListNode<FxRefString*>* end = DAT_00C3FD28->End().node;
+    for (; node != end; node = node->next) {
+        if (node->element) {
+            FxRefString* key = node->element;
+            key->~FxRefString();
+            FxFree(node->element, sizeof(FxRefString));
+            node->element = 0;
+            FxListNode<FxRefString*>* found;
+            while ((found = DAT_00C3FD28->Find(key).node) != end)
+                found->element = 0;
+        }
+    }
+
+    FxList<FxRefString*>* list = DAT_00C3FD28;
+    FxListNode<FxRefString*>* head;
+    if (DAT_00C3FD28 && (head = DAT_00C3FD28->head)) {
+        node = head->next;
+        if (node != head) {
+            do {
+                FxListNode<FxRefString*>* old = node;
+                node = node->next;
+                FxFree(old, sizeof(FxListNode<FxRefString*>));
+            } while (node != list->head);
+        }
+        FxFree(list->head, sizeof(FxListNode<FxRefString*>));
+        list->head = 0;
+        list->count = 0;
+    }
+    FxFree(DAT_00C3FD28, sizeof(FxList<FxRefString*>));
+    DAT_00C3FD28 = 0;
+    FxName::NullName.entry = 0;
+    FxAnimGroup::Default.entry = 0;
+    FxActor::defaultActorName.entry = 0;
+}
+
 }
 }

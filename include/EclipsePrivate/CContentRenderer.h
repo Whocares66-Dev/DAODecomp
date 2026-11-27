@@ -42,7 +42,7 @@ public:
     virtual bool SetReverb(void* nameWString, float unused, float time);  /* new slot 14, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetReverb */
     virtual void SetReverbPresets(void* names);  /* new slot 15, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets */
     virtual bool GetProjectEventNames(void* projectName, void* out);  // slot 16, 0x005C4260: two stack arguments (ret 8), result in al; the argument types are not read
-    virtual bool GetReverbPresetNames(std::vector<std::wstring>* out);  /* new slot 17, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetReverbPresetNames */
+    virtual bool GetReverbPresetNames(std::vector<ECBase::ECString>* out);  /* new slot 17, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetReverbPresetNames */
     virtual bool GetCPUUsage(float* dsp, float* stream, float* update, float* total);  /* new slot 18, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetCPUUsage */
     virtual int GetMemoryStats();  /* new slot 19, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats */
     virtual bool GetWaveBankDebugText(ECBase::ECString* outText, bool streamsOnly);  // slot 20, 0x005C0310 (matched)

@@ -2,6 +2,19 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxArray.h"
 
+namespace {
+// A constructed placement argument preserves the registry initialization unwind frame.
+struct ClassRegistryPlacement {
+    ClassRegistryPlacement() {}
+};
+}
+
+__forceinline void* operator new(size_t, void* storage, ClassRegistryPlacement)
+{
+    return storage;
+}
+void operator delete(void*, void*, ClassRegistryPlacement);
+
 namespace OC3Ent {
 namespace Face {
 
@@ -82,6 +95,16 @@ FxClass::FxClass(const char* className, unsigned short classVersion, FxClass* pa
     if (base)
         ++base->numChildren;
     DAT_00C4BD60->PushBack(this);
+}
+
+// FUNCTION: 0x00A0DD00
+void FUN_00A0DD00()
+{
+    if (!DAT_00C4BD60) {
+        DAT_00C4BD60 = static_cast<FxArray<FxClass*>*>(FxAlloc(sizeof(*DAT_00C4BD60)));
+        new (DAT_00C4BD60, ClassRegistryPlacement()) FxArray<FxClass*>(0);
+        DAT_00C4BD60->Reserve(64);
+    }
 }
 
 // FUNCTION: 0x00A0DD80

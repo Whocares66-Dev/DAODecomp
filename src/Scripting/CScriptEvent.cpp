@@ -94,6 +94,39 @@ unsigned int CScriptEvent::GetIntegerAt(unsigned int index)
     return 0;
 }
 
+// FUNCTION: 0x0069BF70
+void CScriptEvent::WriteToSave(void* handle)
+{
+    Gff4::BlockRef* block = static_cast<Gff4::BlockRef*>(handle);
+    Gff4::BlockRef names;
+    block->SetInt32(0x411e, &type);
+    block->SetUInt32(0x411f, &creator);
+    block->SetUInt32(0x4120, &target);
+    block->SetStringById(0x4122, &ownScript);
+    block->GetStructFieldRef(&names, 0x4123);
+    if (names.block != 0 && resourceNames != 0) {
+        ECBase::ECDynArray<ECBase::ECString>* values = resourceNames;
+        unsigned int count = values->InlineSize();
+        names.ResizeList(count);
+        unsigned int index = 0;
+        if (count > 0) {
+            do {
+                ECBase::ECDynArray<ECBase::ECString>* values = resourceNames;
+                ECBase::ECString* source;
+                if (values->RawFirst() == 0 || index >= values->Count()) {
+                    source = &ECBase::ECDynArray<ECBase::ECString>::s_default;
+                } else {
+                    source = static_cast<ECBase::ECString* volatile&>(values->RawFirstRef()) + index;
+                }
+                names.SetListElementString(index, &ECBase::ECString(*source));
+                ++index;
+            } while (index < count);
+        }
+    }
+    Gff4::BlockRef values = block->GetStructField(0x4121);
+    CDataArrays::WriteToSave(0, 0, &values);
+}
+
 // FUNCTION: 0x0069C0F0
 void* CScriptEvent::GetResource(unsigned int index)
 {

@@ -2,10 +2,12 @@
 
 #include "CameraRig.h"
 #include "CCCombatData.h"
+#include "CCArea.h"
 #include "CCCreature.h"
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
+#include "CCParty.h"
 #include "EC/ChunkManager.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -15,6 +17,8 @@
 #include "Input.h"
 #include "Math/Vector3.h"
 #include "OnlineFeatures.h"
+#include "SmartData/Attribute.h"
+#include "World.h"
 
 #include <math.h>
 #include <windows.h>
@@ -74,6 +78,13 @@ Math::Vector4f* CameraControllerExplore::GetFocusOffset(Math::Vector4f* out)
 {
     out->v = _mm_add_ps(panOffset.v, dragPanOffset.v);
     return out;
+}
+
+// From src/Camera/0x0076EBE0_ObjectScreenPosition.cpp
+// FUNCTION: 0x0076EBE0
+unsigned char CameraControllerExplore::ObjectScreenPosition(CCObject* object, const Math::Vector4f* offset)
+{
+    return IsObjectOnScreen(object, offset, 0, 0);
 }
 
 // FUNCTION: 0x0076EC00
@@ -246,6 +257,29 @@ void CameraControllerExplore::UpdatePitch(float dt)
     closePitch = closePitchDegrees * 0.017453279346227646;
     rig->SetPitch(s_tacticalPitchDegrees * 0.017453279346227646);
     keptPitchDegrees = 65505.0f;
+}
+
+// From src/Camera/0x0076F380_CameraControllerExplore_IsTacticalViewClear.cpp
+// FUNCTION: 0x0076F380
+bool CameraControllerExplore::IsTacticalViewClear(bool wide)
+{
+    if (roomLevel)
+        return true;
+    Math::Vector4f pos;
+    rig->GetOrbitPlace(&pos.x);
+    CameraRig* r = rig;
+    if (r->IsSphereClear(&pos, wide)) {
+        World* w = g_clientExoApp->field10C;
+        if (!wide)
+            return true;
+        Math::Vector4f tmp;
+        float* pivot = GetPivotOffset(&tmp.x);
+        Math::Vector4f to;
+        to.v = _mm_add_ps(focus.v, *(__m128*)pivot);
+        if (w->IsRayClear(&pos, &to, 0x20, 0.0f))
+            return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x0076F420
@@ -735,6 +769,49 @@ add:
     if ((float)(local.delta.x * local.delta.x + local.delta.y * local.delta.y + local.delta.z * local.delta.z) <
         (float)(panOffset.x * panOffset.x + panOffset.y * panOffset.y + panOffset.z * panOffset.z)) {
         *(__m128*)&panOffset = *(__m128*)&local.delta;
+    }
+}
+
+// The active party members, each with its selection state (destructor 0x00770FA0).
+class ActivePartyList : public ECBase::ECDynArray<ActivePartyMember*> {
+public:
+    ActivePartyList();
+};
+
+// From src/Camera/0x00770E80_CameraControllerExplore_CollectActivePartyMembers.cpp
+// FUNCTION: 0x00770E80
+ActivePartyList::ActivePartyList()
+    : ECBase::ECDynArray<ActivePartyMember*>(0)
+{
+    CCParty* party = g_clientExoApp->GetParty();
+    if (party != 0) {
+        ECBase::ECDynArray<unsigned int>* selectedIds = &party->selectedIds;
+        ECBase::ECDynArray<unsigned int>* activeIds = &party->activePartyIds;
+        for (unsigned int i = 0; i < activeIds->size(); ++i) {
+            CCCreature* creature = g_clientExoApp->GetCreatureById((*activeIds)[i]);
+            if (creature != 0) {
+                ActivePartyMember* entry = new ActivePartyMember();
+                entry->creature = creature;
+                unsigned int id = creature->CGameObject_data.Get();
+                entry->selected = selectedIds->VectorContains(id);
+                push_back(entry);
+            }
+        }
+    }
+}
+
+// From src/Camera/0x00770FF0_CameraControllerExplore_ResetBehind.cpp
+// FUNCTION: 0x00770FF0
+void CameraControllerExplore::ResetBehind()
+{
+    CameraControllerBase::ResetBehind();
+    SetPitchFromZoom();
+    ClearPan();
+    rig->SetCollisionMode(0, true);
+    UpdateRoofFade(true);
+    if (tacticalViewFlag == 1) {
+        ActivePartyList party;
+        EaseTacticalHeight(65505.0f, &party);
     }
 }
 

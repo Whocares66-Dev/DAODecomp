@@ -131,22 +131,6 @@ GASMovieClipObject* GASMovieClipCtorFunction::vfunction13(int arg) {
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x0093ACF0_FUN_0093ACF0.cpp
-// FUNCTION: 0x0093ACF0
-int __fastcall FUN_0093ACF0(void* self, void*, Object* object, int a, int b, int c) {
-    GASValue value;
-    State state;
-    value.type = 0;
-    if (object->iface.f6(self, a, &value) && (value.type == 8 || value.type == 11)) {
-        int result = ((InvokeFunction)FUN_0093A8F0)(self, value.FUN_00983020((GASValue*)&state, (unsigned)self), b, c);
-        FUN_00980BF0(&state);
-        if (value.type >= 5) value.FUN_00983360();
-        return result;
-    }
-    if (value.type >= 5) value.FUN_00983360();
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0093BD70_FUN_0093BD70.cpp
 // FUNCTION: 0x0093BD70
 GFxMovieDataDef* GFxMovieDataDef::vfunction1(unsigned char flags)

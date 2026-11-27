@@ -110,6 +110,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <xmmintrin.h>
+#include "AutoLevelUpMessage.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 #pragma warning(disable: 4716)
@@ -237,6 +238,18 @@ static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECStrin
 {
     int slot = slotIndex;
     InputModes::Get()->Activate(&slot, name);
+}
+
+// The slot and the name as the caller's temporaries (the name built first).
+static __forceinline void ActivateInputModeTemp(const int& slot, const ECBase::ECString& name)
+{
+    InputModes::Get()->Activate(const_cast<int*>(&slot), name);
+}
+
+// The name as the caller's temporary, the slot as this call's.
+static __forceinline void ActivateInputModeLocal(const ECBase::ECString& name)
+{
+    ActivateInputModeTemp(2, name);
 }
 
 static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
@@ -1338,6 +1351,34 @@ void GameModeExplore::UpdateHighlightedObject()
             piVar2->SetHighlighted(true);
             unsigned int v = piVar2->CGameObject_data.Get();
             highlightedObject = v;
+        }
+    }
+}
+
+namespace Messages { bool Send(Message* message, MessageReceiver* receiver); }
+
+inline AutoLevelUpMessage::AutoLevelUpMessage(int id) : value(id) {}
+
+static __forceinline SmartData::SmartObject* FindTokenObject(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* manager = SmartData::TokenManager::Get();
+    return manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString*>(&name)));
+}
+
+// FUNCTION: 0x0070D760
+void GameModeExplore::AutoLevelUpParty()
+{
+    CCParty* party = g_clientExoApp->GetParty();
+    if (!party)
+        return;
+    int count = party->GetActiveCount();
+    for (int i = 0; i < count; ++i) {
+        unsigned int id = party->activePartyIds[i];
+        CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+        if (creature && creature->canLevelUp.Get() &&
+            creature->stats.Get() && creature->stats.Get()->GetAutoLevelUp()) {
+            AutoLevelUpMessage message(id);
+            Messages::Send(&message, FindTokenObject("GUILevelUp"));
         }
     }
 }
@@ -2595,6 +2636,85 @@ template <> inline Handler_0x00710920::MemberFunctionMessageHandler()
     typedef bool (GameModeExplore::*Callback)(const SelectNextHostileTargetMessage&);
     *reinterpret_cast<Callback*>(&handlerFn)
         = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectNextHostileTargetMessage);
+}
+
+// FUNCTION: 0x00710120
+void GameModeExplore::UpdateInputContext()
+{
+    CClientExoApp* app = g_clientExoApp;
+    GameModeController* modes = app->gameModeController;
+    CameraControllerExplore* camera = modes->cameraController;
+    if (camera->lookLatched == 1) {
+        s_movePressed = false;
+        ActivateInputModeLocal(L"CursorLookMode");
+        return;
+    }
+    if (s_dragSelecting) {
+        s_movePressed = false;
+        ActivateInputModeLocal(L"DragSelectMode");
+        return;
+    }
+    if (g_abilityTargeting.attr.Get())
+        s_movePressed = false;
+    unsigned int id = cursorObject;
+    CCObject* object = app->GetObjectById(id);
+    IGUISystem* gui = g_clientExoApp->guiSystem;
+    World::RaycastHit* record = cursorHit;
+    if (IsCursorOverGUI(gui) && !object) {
+        if (g_abilityTargeting.attr.Get())
+            ActivateInputModeLocal(L"TargetingModeOverGUI");
+        else
+            ActivateInputModeLocal(L"CursorOverGUI");
+    } else if (g_abilityTargeting.attr.Get()) {
+        if (AimRecordValid(record, (unsigned char)reinterpret_cast<GameModeExplore*>(&g_abilityTargeting)->GetAimTargetType())
+            || ValidTarget(object, (unsigned char)reinterpret_cast<GameModeExplore*>(&g_abilityTargeting)->GetAimTargetType()))
+            ActivateInputModeLocal(L"TargetingModeOverValidTarget");
+        else
+            ActivateInputModeLocal(L"TargetingModeOverInvalidTarget");
+    } else if (object) {
+        switch (object->objectType) {
+        case 6:
+            if ((void*)object == g_clientExoApp->GetControlledCreature()) {
+                if (!IsCursorOverGUI(g_clientExoApp->guiSystem))
+                    ActivateInputModeLocal(L"CursorOverPartyMember");
+                else
+                    ActivateInputModeTemp(2, L"CursorOverPortrait");
+            } else if (object->GetCreature()->IsDead())
+                ActivateInputModeTemp(2, L"CursorOverUsableObject");
+            else if (g_clientExoApp->GetParty()->IsInParty(object->CGameObject_data.Get()) == 1) {
+                if (!IsCursorOverGUI(g_clientExoApp->guiSystem))
+                    ActivateInputModeTemp(2, L"CursorOverPartyMember");
+                else
+                    ActivateInputModeTemp(2, L"CursorOverPortrait");
+            } else {
+                CCCreature* creature = object->GetCreature();
+                if (!((Stub*)&creature->isHostile)->GetByte_0xC())
+                    ActivateInputModeTemp(2, L"CursorOverFriendlyNPC");
+                else {
+                    CCCreature* creature2 = object->GetCreature();
+                    if (((Stub*)&creature2->isHostile)->GetByte_0xC())
+                        ActivateInputModeTemp(2, L"CursorOverHostileNPC");
+                    else
+                        ActivateInputModeTemp(2, L"CursorOverNull");
+                }
+            }
+            break;
+        case 7: ActivateInputModeTemp(2, L"CursorOverNull"); break;
+        case 10:
+            if (object->interactive)
+                ActivateInputModeTemp(2, L"CursorOverUsableObject");
+            else
+                ActivateInputModeTemp(2, L"CursorOverNull");
+            break;
+        case 8: ActivateInputModeTemp(2, L"CursorOverNull"); break;
+        default: ActivateInputModeTemp(2, L"CursorOverNull"); break;
+        }
+    } else if (groundWalkable && cursorHit)
+        ActivateInputModeTemp(2, L"CursorOverStaticGeometry");
+    else
+        ActivateInputModeTemp(2, L"CursorOverNull");
+    if (!groundWalkable || !cursorHit)
+        s_movePressed = false;
 }
 
 // FUNCTION: 0x00710920

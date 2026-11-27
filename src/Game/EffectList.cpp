@@ -21,6 +21,8 @@ static __forceinline ECBase::ECDynArray<CGameEffect*>& EffectArray(EffectList* l
     return *reinterpret_cast<ECBase::ECDynArray<CGameEffect*>*>(list->effects);
 }
 
+template<> ECBase::ECDynArray<CGameEffect*>::ECDynArray(unsigned int);
+
 // FUNCTION: 0x00A64640
 CGameEffect* EffectList::FindTopAnimationEffect()
 {
@@ -60,6 +62,14 @@ void EffectList::RemoveEffect(void** effect)
             *effect = 0;
         }
     }
+}
+
+// FUNCTION: 0x00A64880
+EffectList::EffectList()
+    : topAnimationEffect(0)
+{
+    typedef ECBase::ECDynArray<CGameEffect*> Effects;
+    EffectArray(this).Effects::ECDynArray(0);
 }
 
 // FUNCTION: 0x00A64900

@@ -1,11 +1,20 @@
+#include "TreeInstanceArray.h"
+#include "TreeInstance.h"
 #include "IRoomLayout.h"
 #include "FreeLODMemoryTask.h"
 #include "IAreaLayout.h"
 #include "Multithreading/ThreadManager.h"
 #include "Renderer/FrameBufferEffects.h"
-#include "TreeInstance.h"
-#include "TreeInstanceArray.h"
+#include "ECMemory/Pools.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Math/Vector3f.h"
+#include "Quaternion.h"
+#include "ResRef.h"
+#include <math.h>
 #include <string.h>
+#include <xmmintrin.h>
 
 // FUNCTION: 0x00423E70
 void* IRoomLayout::GetName()
@@ -104,6 +113,36 @@ ECBase::ECDynArray<GraphicsStructures::Object*>* IRoomLayout::GetSceneObjectVect
     return (ECBase::ECDynArray<GraphicsStructures::Object*>*)(&sceneObjects);
 }
 
+// FUNCTION: 0x00A28650
+void IRoomLayout::SetBounds(const void* first, const void* second)
+{
+    const Math::Vector4f* pa = (const Math::Vector4f*)first;
+    const Math::Vector4f* pb = (const Math::Vector4f*)second;
+    struct Box {
+        __declspec(align(16)) float lo[4];
+        __declspec(align(16)) float hi[4];
+    } box;
+    box.hi[0] = (pa->x > pb->x) ? pa->x : pb->x;
+    box.hi[1] = (pa->y > pb->y) ? pa->y : pb->y;
+    box.hi[2] = (pa->z > pb->z) ? pa->z : pb->z;
+    box.lo[0] = (pa->x < pb->x) ? pa->x : pb->x;
+    box.lo[1] = (pa->y < pb->y) ? pa->y : pb->y;
+    box.lo[2] = (pa->z < pb->z) ? pa->z : pb->z;
+    __m128 vhi = *(__m128*)box.hi;
+    __m128 vlo = *(__m128*)box.lo;
+    _mm_store_ps((float*)&bounds.max, vhi);
+    _mm_store_ps((float*)&bounds.min, vlo);
+    Math::Vector4f sum;
+    _mm_store_ps((float*)&sum, _mm_add_ps(vlo, vhi));
+    Math::Vector4f c;
+    Math::Vector4f* cp = (Math::Vector4f*)Vector3::DivideScalar(&c, &sum, 2.0f);
+    boundsCenter.v = cp->v;
+    *(__m128*)box.lo = _mm_sub_ps(vhi, vlo);
+    float lenSq = (box.lo[1] * box.lo[1] + box.lo[0] * box.lo[0]) + box.lo[2] * box.lo[2];
+    float r = (float)sqrt((double)lenSq);
+    boundsRadius = (float)(r * 0.5);
+}
+
 // FUNCTION: 0x00A287A0
 TreeInstanceArray::TreeInstanceArray(unsigned int n)
 {
@@ -132,10 +171,114 @@ void* IRoomLayout::GetSceneObject(unsigned int index)
     return (void*)(result);
 }
 
+template <class T> __forceinline void CopyRotation(T& d, const TreeInstance& s) {
+    d.f20 = s.rot.f20;
+    d.f24 = s.rot.f24;
+    d.f28 = s.rot.f28;
+    d.f2C = s.rot.f2C;
+}
+
+// FUNCTION: 0x00A289C0
+void TreeInstanceArray::Resize(unsigned int n)
+{
+    unsigned int zero = 0;
+    TreeInstance* nd = (TreeInstance*)zero;
+    if (n > zero) {
+        nd = new TreeInstance[n];
+        unsigned int m = count;
+        if (n < (unsigned int)count) {
+            m = n;
+        }
+        for (unsigned int i = 0; i < m; ++i) {
+            TreeInstance* s = &data[i];
+            TreeInstance* d = &nd[i];
+            d->id = s->id;
+            d->vec = s->vec;
+            CopyRotation(d->rot, *s);
+            d->f30 = s->f30;
+            d->ints34 = s->ints34;
+            d->c44 = s->c44;
+        }
+        if (data) {
+            delete[] data;
+        }
+        count = n;
+        data = nd;
+    } else {
+        Clear();
+    }
+}
+
 // FUNCTION: 0x00A28B30
 unsigned int IRoomLayout::GetSceneObjectCount()
 {
     return sceneObjects.InlineSize();
+}
+
+// FUNCTION: 0x00A28D50
+void IRoomLayout::ReadTreeInstances(Gff4::StructReader* reader)
+{
+    Gff4::ListReader list;
+    union { unsigned int listTemplate[4]; __declspec(align(16)) float positionResult[4]; };
+    float rotationResult[4];
+    float tintResult[4];
+    unsigned int n;
+    unsigned int i = 0;
+
+    void* field = reader->GetTemplateView(listTemplate)->FindFieldById(0xd1a);
+    reader->ReadList(&list, field);
+    n = 0;
+    if (list.base != 0 && (n = *(unsigned int*)list.base) != 0 && treeInstances.count == 0) {
+        TreeInstanceArray* arr = &treeInstances;
+        arr->Resize(n);
+        for (i = 0; i < n;) {
+        unsigned int idDefault = 0;
+        unsigned char flagDefault = 0;
+        Quaternion rotationDefault(0, 0, 0, 1);
+        float scaleDefault = 0.0f;
+        float tintDefault[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+        do {
+            unsigned int idTemplate[4];
+            unsigned int positionTemplate[4];
+            unsigned int scaleTemplate[4];
+            unsigned int tintTemplate[4];
+            unsigned int flagsTemplate[4];
+            Gff4::StructReader elem = list.GetStructElement(i);
+            TreeInstance* p;
+            if (i >= (unsigned int)arr->count) {
+                p = &TreeInstanceArray::s_default;
+            } else {
+                p = &arr->data[i];
+            }
+            field = elem.GetTemplateView(idTemplate)->FindFieldById(0xd1d);
+            p->id = elem.ReadDword((unsigned int*)field, &idDefault);
+            elem.ReadFloatVector3(positionResult, elem.GetTemplateView(positionTemplate)->FindFieldById(4), &static_cast<const Vector3f&>(Vector3f()).x);
+            p->vec = *(__m128*)positionResult;
+
+            float* r = (float*)elem.ReadFloatVector4ById(rotationResult, 5, &rotationDefault.x);
+            p->rot.f20 = r[0];
+            p->rot.f24 = r[1];
+            p->rot.f28 = r[2];
+            p->rot.f2C = r[3];
+
+            field = elem.GetTemplateView(scaleTemplate)->FindFieldById(0xd1c);
+            p->f30 = elem.ReadFloat(field, &scaleDefault);
+
+            elem.ReadFloatVector4(tintResult, elem.GetTemplateView(tintTemplate)->FindFieldById(0xd2f), tintDefault);
+            float color[4] = { tintResult[0], tintResult[1], tintResult[2], 0 };
+            unsigned int first = *(const volatile unsigned int*)&color[0];
+            color[3] = tintResult[3];
+            unsigned int second = *(const volatile unsigned int*)&color[1];
+            unsigned int third = *(const volatile unsigned int*)&color[2];
+            unsigned int fourth = *(const unsigned int*)&color[3];
+            volatile unsigned int* dst = (unsigned int*)&p->ints34;
+            dst[0] = first; dst[1] = second; dst[2] = third; dst[3] = fourth;
+
+            field = elem.GetTemplateView(flagsTemplate)->FindFieldById(0xd33);
+            p->c44 = elem.ReadByte(field, &flagDefault);
+        } while (++i < n);
+        }
+    }
 }
 
 // FUNCTION: 0x00A28FC0
@@ -168,6 +311,39 @@ void IRoomLayout::BuildVisibilityMasks(IAreaLayout* layout)
     }
 }
 
+namespace Math {
+inline CollisionObject::~CollisionObject() {}
+}
+
+// FUNCTION: 0x00A290E0
+IRoomLayout::~IRoomLayout()
+{
+    if (forest104 != 0) {
+        forest104->DeleteAllInstances();
+        delete forest104;
+        forest104 = 0;
+    }
+    if (forest108 != 0) {
+        forest108->DeleteAllInstances();
+        delete forest108;
+        forest108 = 0;
+    }
+    Renderer::FrameBufferEffects* fbe = frameBufferEffects;
+    if (fbe != 0) {
+        fbe->~FrameBufferEffects();
+        ::operator delete(fbe);
+        frameBufferEffects = 0;
+    }
+    int* p = &poolIds[2];
+    int i = 2;
+    do {
+        ECMemory::FreeSubPool(p[-2]);
+        ECMemory::FreeSubPool(*p);
+        ++p;
+        i = i - 1;
+    } while (i != 0);
+}
+
 // FUNCTION: 0x00A29220
 void IRoomLayout::SetSeen(int state, int immediate)
 {
@@ -193,4 +369,39 @@ void* IRoomLayout::GetSceneObjectsBegin()
         return SceneObjectOrNull(sceneObjects, sceneObjects.RawFirst());
     }
     return 0;
+}
+
+inline const Math::Vector4f* __cdecl Math::Vector4f::UnitZW()
+{
+    static Math::Vector4f s_vector(0.0f, 0.0f, 1.0f, 0.0f);
+    return &s_vector;
+}
+
+// The direction with x, y and z negated.
+static __forceinline Math::Vector4f NegatedXYZ(const Math::Vector4f* v)
+{
+    return Math::Vector4f(-v->x, -v->y, -v->z, v->w);
+}
+
+// FUNCTION: 0x00A29400
+IRoomLayout::IRoomLayout()
+    : unk24((*(volatile int*)&unk10 = 0, *(volatile int*)&roomId = -1, *(volatile float*)&unk20 = 0.0f, 0.0f)), unk28(0.0f), unk30(0.0f), unk34(0.0f), unk38(0.0f), unk3C(0.0f),
+      dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())),
+      unk50(1.0f), unk54(1.0f), unk58(1.0f),
+      fogMaxDistance((*(volatile unsigned char*)&dynShadowEnabled = 1, 500.0f)), fogMinDistance(0.0f), fogMaxIntensity(0.1f),
+      visibilityList((reinterpret_cast<ResRef*>(&name)->ResRef::ResRef(), 0)), lightVisList(0), connectivityList(0),
+      unkE0(0),
+      unkF0(Vector3::Zero()),
+      forest104(0), forest108(0),
+      treeInstances(0),
+      bounds(),
+      frameBufferEffects(0), loadState(3), requestedState(0), unk26C(0), rmlLoaded(0),
+      // Clear both visibility masks before constructing the scene object list.
+      sceneObjects((memset(&masks.own, 0, sizeof masks.own), memset(&masks.vis, 0, sizeof masks.vis), 0)),
+      boundsCenter(0.0f, 0.0f, 0.0f), boundsRadius(0.0f), unk2D4(0)
+{
+    poolIds[0] = -1;
+    poolIds[2] = -1;
+    poolIds[1] = -1;
+    poolIds[3] = -1;
 }

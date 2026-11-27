@@ -1,48 +1,17 @@
 #include "Graphics/MaterialManager.h"
 #include "ECBase/ECString.h"
-
+#include "Graphics/MaterialShaderManager.h"
+#include "Graphics/MaterialStateManager.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/MaterialBuilderXML2.h"
+#include "Resources.h"
+#include "XMLParser2/IXMLParser.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace Graphics {
-class MaterialShaderManager {
-public:
-    static MaterialShaderManager* Get();
-    void ReloadVertexShaders();
-    void ReloadPixelShaders();
-};
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
 extern int DAT_00C30988;
 
-namespace Graphics {
-class MaterialStateManager {
-public:
-    static MaterialStateManager* Get();
-    void Shutdown();
-};
-}
-
 extern "C" void _ReadWriteBarrier();
-
-
-
-namespace D3DDriver {
-class D3DGraphicsDriverManager {
-public:
-    static D3DGraphicsDriverManager* Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void* vf1C();
-};
-}
 
 // From src/Rendering/0x004F7B20_Graphics_MaterialManager_ReloadShaders.cpp
 // FUNCTION: 0x004F7B20
@@ -143,10 +112,51 @@ void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
     materials.push_back(handle);
 }
 
-// From src/Rendering/0x004F8370_Graphics_MaterialManager_GetMaterial.cpp
 namespace Graphics {
+bool __cdecl IsValidResourceName(const ECBase::ECString& name);
+}
+
+namespace XMLParser2 {
+IXMLParser* __cdecl CreateXMLParser(void* buffer, unsigned int length);
+void __cdecl DestroyXMLParser(IXMLParser* parser);
+}
+
+extern unsigned int DAT_00AF046C;
+
+// FUNCTION: 0x004F8150
+Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECString* name, void* resourceContext)
+{
+    ECBase::ECString path = *name + L".xml";
+    if (path.length() > 0x20) {
+        path = s_defaultMaterialName + L".xml";
+    } else if (!IsValidResourceName(path)) {
+        path = s_defaultMaterialName + L".xml";
+    }
+
+    MaterialHandle result(0);
+    Resources res = Resources::Find(&path, DAT_00AF046C);
+    if (res.resource) {
+        XMLParser2::IXMLParser* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
+        MaterialBuilderXML2* builder = new MaterialBuilderXML2(parser);
+        parser->Parse();
+        result = builder->TakeResult();
+        delete builder;
+        XMLParser2::DestroyXMLParser(parser);
+    }
+
+    if (result.IsValid()) {
+        if (*result.Get()->vf08() != name) {
+            result.Get()->SetName(*name);
+        }
+        AddMaterial(result);
+    }
+
+    return result;
+}
+
+// From src/Rendering/0x004F8370_Graphics_MaterialManager_GetMaterial.cpp
 // FUNCTION: 0x004F8370
-MaterialHandle MaterialManager::GetMaterial(ECBase::ECString* name, void* resourceContext)
+Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString* name, void* resourceContext)
 {
     unsigned i = 0;
     Multithreading::ScopedLock guard(&lock, true);
@@ -170,14 +180,13 @@ MaterialHandle MaterialManager::GetMaterial(ECBase::ECString* name, void* resour
     loaded.MakeStrong();
     return loaded;
 }
-}
 
 // From src/Rendering/0x004F8500_Graphics_MaterialManager_LoadStandardMaterials.cpp
 // FUNCTION: 0x004F8500
 void Graphics::MaterialManager::LoadStandardMaterials()
 {
     static const wchar_t* s_standardMaterialNames[] = { 0 };
-    void* dev = D3DDriver::D3DGraphicsDriverManager::Get()->vf1C();
+    void* dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     bool done = false;
     const wchar_t** p = s_standardMaterialNames;
     do {
@@ -190,5 +199,3 @@ void Graphics::MaterialManager::LoadStandardMaterials()
         }
     } while (!done);
 }
-
-

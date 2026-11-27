@@ -18,7 +18,7 @@ extern FxClass* DAT_00C4BDB4;
 FxClass* CreateFxBoneClass();
 
 // FUNCTION: 0x00A148D0
-FxBone::FxBone()
+inline FxBone::FxBone()
 {
     static_cast<volatile float&>(field8[0]) = 0.0f;
     field8[1] = 0.0f;
@@ -54,6 +54,13 @@ void FxBone::Serialize(FxArchive& arc)
     SerializeVector(SerializeQuaternion(SerializeVector(arc, field8), field14), field24);
 }
 
+// Allocates and initializes a bone.
+// FUNCTION: 0x00A149D0
+FxObject* FUN_00A149D0()
+{
+    return new FxBone;
+}
+
 // FUNCTION: 0x00A14A50
 FxClass* CreateFxBoneClass()
 {
@@ -86,12 +93,6 @@ FxBone::FxBone(const FxBone& other) : FxNamedObject(other)
     memcpy(field8, other.field8, sizeof(field8));
     memcpy(field14, other.field14, sizeof(field14));
     memcpy(field24, other.field24, sizeof(field24));
-}
-
-// FUNCTION: 0x00A14BB0
-void ConstructAtFxBone(FxBone* bone)
-{
-    new (bone) FxBone;
 }
 
 // FUNCTION: 0x00A1C510

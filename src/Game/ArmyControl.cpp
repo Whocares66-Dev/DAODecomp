@@ -28,6 +28,12 @@ template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size(
 // 0x006FC420: the army list's element access, out of line in the exe
 template<> ArmyInfo* const& ECBase::ECDynArray<ArmyInfo*>::operator[](unsigned int n) const;
 
+// Out of line in the exe (0x00478290, one folded body), its body visible to this unit.
+template<> inline __declspec(noinline) float SmartData::Attribute<float>::Get() throw()
+{
+    return this->value;
+}
+
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 typedef Messages::Private::MemberFunctionMessageHandler<
@@ -84,8 +90,12 @@ static __forceinline ArmyInfo*& ArmyListAt(ECBase::ECDynArray<ArmyInfo*>* list, 
     return ECBase::ECDynArray<ArmyInfo*>::s_default;
 }
 
+// Inline linkage keeps VC8 from propagating the callee's register usage into RegisterClass.
 // FUNCTION: 0x006FC3C0
-DAO_IMPLEMENT_CLASS_INFO(ArmyControl, SmartData::SmartObject::StaticClassInfo())
+inline __declspec(noinline) Messages::ClassInfo* ArmyControl::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
 
 // FUNCTION: 0x006FC450
 void ArmyControl::ForScript_SetPlotActionsEnabled(bool value)
@@ -132,6 +142,37 @@ void ArmyControl::RegisterHandler_UsePlotActionMessage()
 // ArmyControl::UpdateCooldowns (0x006FC7B0) stays in src/Game/0x006FC7B0_ArmyControl_UpdateCooldowns.cpp: it
 // assigns ArmyInfo's event string (std::wstring in ArmyInfo.h) to CScriptEvent's ECString through ECString's
 // operator= (0x004C2AB0); it matches only once ArmyInfo.h declares that member as ECBase::ECString.
+
+// FUNCTION: 0x006FC7B0
+int ArmyControl::UpdateCooldowns(float dt)
+{
+    CClientExoApp* app = g_clientExoApp;
+    if (!app->pausedFlag.Get()) {
+        ECBase::ECDynArray<ArmyInfo*>* v = armies.GetValueAddress();
+        CCCreature* c = app->GetControlledCreature();
+        if (c) {
+            for (unsigned i = 0; i < ArmyListCount(v); ++i) {
+                float t = (*v)[i]->cooldownTime.Get();
+                if (t > 0.0f) {
+                    ArmyInfo* info = (*v)[i];
+                    double remaining = (double)t - dt;
+                    t = 0.0f < remaining ? remaining : 0.0f;
+                    (*v)[i]->cooldownTime.Set(t);
+                    (*v)[i]->cooldownPercent.Set(t / (*v)[i]->cooldownTotal);
+                    if (!t) {
+                        CScriptEvent* ev = new CScriptEvent;
+                        ev->creator = c->CGameObject_data.Get();
+                        ev->type = (*v)[i]->eventType;
+                        ev->SetInteger(0, (*v)[i]->armyId.Get());
+                        if (info->eventString.size() != 0) ev->ownScript = info->eventString;
+                        g_clientExoApp->aiMaster->DeliverNow(info->eventSource, info->eventTarget, 10, ev);
+                    }
+                }
+            }
+        }
+    }
+    return 1;
+}
 
 // FUNCTION: 0x006FCA50
 ArmyInfo* ArmyControl::FindArmyInfoById(unsigned int id)
@@ -298,6 +339,19 @@ Messages::ClassInfo* ArmyControl::GetClassInfo()
 
 // RegisterClass (0x006FD8C0) remains standalone. The inherited int signature
 // conflicts with the exe's tail call to the void RegisterMessageHandlers.
+
+#pragma warning(push)
+#pragma warning(disable : 4716)
+
+// FUNCTION: 0x006FD8C0
+int ArmyControl::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        SmartData::SmartObject::RegisterClass();
+        ArmyControl::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
 
 // FUNCTION: 0x006FD960
 ArmyControl::ArmyControl(const ArmyControl& other)

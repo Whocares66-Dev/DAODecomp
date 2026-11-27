@@ -139,6 +139,28 @@ float* Animation::GetNeutralFloat()
     return &s_value;
 }
 
+// FUNCTION: 0x00810F40
+void Animation::AccumulateWeightedVector4(void* accum, void* sample, float* totalWeight, float weight)
+{
+    Math::Float4 a;
+    Math::Float4 b;
+    Math::Float4 c;
+    float* tw = totalWeight;
+    // The x86 Scaled implementation returns its output pointer in EAX.
+    typedef Math::Vector4f* (Math::Vector4f::*ScaleVector)(Math::Vector4f*, float) const;
+    const ScaleVector scaled = reinterpret_cast<ScaleVector>(&Math::Vector4f::Scaled);
+    const Math::Vector4f* r = (static_cast<Math::Vector4f*>(accum)->*scaled)(
+        reinterpret_cast<Math::Vector4f*>(&a), *tw);
+    memcpy(accum, r, sizeof(Math::Float4));
+    float divisor = weight + *tw;
+    *tw = divisor;
+    void* d = ((Math::Vector4f*)Math::Vector4f::Scaled_cdecl(
+        reinterpret_cast<Math::Vector4f*>(&b), weight, static_cast<Math::Vector4f*>(sample)))
+        ->DividedByScalar(reinterpret_cast<Math::Vector4f*>(&a), divisor);
+    void* t = ((Math::VectorUA4f*)accum)->Add(&c, d);
+    memcpy(accum, t, sizeof(Math::Float4));
+}
+
 // FUNCTION: 0x00810FE0
 void Animation::AddScaledVector4(void* dest, void* vec, float scale)
 {

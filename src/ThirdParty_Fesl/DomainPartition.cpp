@@ -1,3 +1,5 @@
+#include "DirtySDK/TagField.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/DomainPartition.h"
 #include <stdio.h>
 #include <string.h>
@@ -23,6 +25,38 @@ void Fesl::DomainPartition::FUN_0041E010(char* out)
             }
         }
     }
+}
+
+extern unsigned char DAT_00ADFF52[];
+
+#pragma pack(push, 1)
+struct ComponentBuffer {
+    char first;
+    int words[8];
+};
+#pragma pack(pop)
+
+// FUNCTION: 0x00422CF0
+void FUN_00422CF0(Fesl::DomainPartition* out, Fesl::FeslUnknown_0041F960* fields) {
+    ComponentBuffer a = {0}, b = {0}, c = {0};
+    unsigned char* p = fields->FUN_0041FC40("domainPartition.domain");
+    if (p)
+        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char*>(&a), 33, DAT_00ADFF52);
+    else
+        a.first = 0;
+    p = fields->FUN_0041FC40("domainPartition.subDomain");
+    if (p)
+        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char*>(&b), 33, DAT_00ADFF52);
+    else
+        b.first = 0;
+    p = fields->FUN_0041FC40("domainPartition.Key");
+    if (p)
+        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char*>(&c), 33, DAT_00ADFF52);
+    else
+        c.first = 0;
+    strncpy(out->components[0], &a.first, 33);
+    strncpy(out->components[1], &b.first, 33);
+    strncpy(out->components[2], &c.first, 33);
 }
 
 // FUNCTION: 0x00422E30

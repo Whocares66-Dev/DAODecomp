@@ -7,6 +7,7 @@
 #include "DirtySDK/TagField.h"
 #include <string.h>
 #include <stdio.h>
+#include <new>
 
 extern Fesl::LegacyCommand* DAT_00BF1008[];
 extern unsigned char DAT_00ADFF52[];
@@ -713,6 +714,24 @@ void Fesl::FeslUnknown_00428460::FUN_0042B6D0(
         end->ToString(text, 25);
         fields->FUN_00424690("grantEndDate", text);
     }
+}
+
+__forceinline Fesl::FeslUnknown_00428460::FeslUnknown_00428460(FeslUnknown_0042F830* hub)
+    : FeslUnknown_00421660(hub)
+{
+    FUN_004216B0();
+}
+
+// Creates the account service for the shared hub.
+// FUNCTION: 0x0042B8B0
+Fesl::FeslUnknown_00428460* FUN_0042B8B0(Fesl::FeslUnknown_0042F830* hub)
+{
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    void* memory = DAT_00C1D9E0
+        ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::FeslUnknown_00428460), 0)
+        : malloc(sizeof(Fesl::FeslUnknown_00428460));
+    return memory ? new (memory) Fesl::FeslUnknown_00428460(hub) : 0;
 }
 
 // FUNCTION: 0x0042E8D0

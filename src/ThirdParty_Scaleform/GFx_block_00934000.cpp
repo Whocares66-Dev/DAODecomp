@@ -131,26 +131,6 @@ struct FUN_00936CD0_Class {
 };
 // Removes entries from the current stack.
 
-// From src/ThirdParty_Scaleform/0x00934B50_FUN_00934B50.cpp
-// FUNCTION: 0x00934B50
-template<class T> void GArrayDataBase<T>::FUN_00934B50(unsigned count) {
-    unsigned flags = packedCapacity;
-    unsigned old = size;
-    unsigned capacity = flags & 0x3fffffff;
-    size = count;
-    if (count == 0) {
-        ReserveZero(count);
-    } else if (count > capacity || count <= (capacity >>= 1)) {
-        FUN_00985F50( count + (count >> 2));
-    }
-    _ReadWriteBarrier();
-    for (unsigned i = old; i < count; ++i) {
-        T* element = data + i;
-        if (element) element->unk8 = 0;
-    }
-}
-template void GArrayDataBase<Entry>::FUN_00934B50(unsigned);
-
 // From src/ThirdParty_Scaleform/0x00934E10_FUN_00934E10.cpp
 // FUNCTION: 0x00934E10
 void RefHolder::Release() {

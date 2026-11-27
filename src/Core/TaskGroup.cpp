@@ -13,6 +13,19 @@ DWORD FUN_0041E870();
 extern Multithreading::ThreadManager* g_threadManager;
 
 
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// FUNCTION: 0x004D7CA0
+int Multithreading::TaskGroup::RunInline()
+{
+    do {
+        RunNextTask();
+    } while (unk1C.Get() >= 0);
+    unk19 = true;
+    unk18 = true;
+}
+#pragma warning(pop)
+
 // From src/Core/0x004D7CD0_Multithreading_TaskGroup_Wait.cpp
 // FUNCTION: 0x004D7CD0
 void Multithreading::TaskGroup::Wait()

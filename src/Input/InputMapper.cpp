@@ -12,6 +12,11 @@
 #include "WStringMap.h"
 #include "ECBase/ECString.h"
 
+#include "dao_vc8_intrin.h"
+
+#pragma intrinsic(_ReadWriteBarrier)
+template<> void Core::ListQueue<unsigned int>::ListRemoveValue(const unsigned int*);
+
 extern CRules* g_rules;
 extern InputMapper::KeyRecordMap g_keyboardKeyTexts;
 extern InputMapper::KeyRecordMap g_mouseKeyTexts;
@@ -124,6 +129,38 @@ unsigned int InputMapper::AddEntry(unsigned int* word, unsigned int* state, ECBa
     texts.push_back(Entry(key.word, key.state, *text, *flag));
     (*mappings)[key].push_back(index);
     return count;
+}
+
+static __forceinline InputMapper::Entry& FindMappingEntry(
+    ECBase::ECDynArray<InputMapper::Entry>& entries, const unsigned& index)
+{
+    if (entries.RawFirst()) {
+        unsigned i = index;
+        if (i < entries.InlineSize()) return entries.CheckedAt(i);
+    }
+    return entries.s_default;
+}
+
+// FUNCTION: 0x0087D5A0
+void InputMapper::SetMappingValue(unsigned index, const void* inputWord)
+{
+    const InputWord& key = *static_cast<const InputWord*>(inputWord);
+    _ReadWriteBarrier();
+    Entry& entry = FindMappingEntry(texts, index);
+    BindingMap::Tree* mappings = &byKeyWithModifiers.entries;
+    // MergeEvent receives a copy of the entry state by address.
+    KeyWord word = MergeEvent(&key.value, &static_cast<const unsigned&>(static_cast<int>(entry.state)));
+    if (entry.ignoreModifiers) {
+        unsigned stripped;
+        word = MergeEvent(key.StripModifiers(&stripped), &static_cast<const unsigned&>(static_cast<int>(entry.state)));
+        mappings = &byKeyWithoutModifiers.entries;
+    }
+    if (word != &entry.word) {
+        (*mappings)[*reinterpret_cast<KeyWord*>(&entry)].ListRemoveValue(&index);
+        entry.word = word.word;
+        entry.state = word.state;
+        (*mappings)[*reinterpret_cast<KeyWord*>(&entry)].push_back(index);
+    }
 }
 
 __forceinline void InputMapper::DispatchMapped(ECBase::ECDynArray<ECInput::Event>& events,

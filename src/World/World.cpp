@@ -9,11 +9,13 @@
 #include "Graphics/ISceneInstance.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Math/Vector4f.h"
+#include "Math/Vector3.h"
 #include "Physics/IPhysicsScene.h"
 #include "Stub.h"
 #include "World/HitResult.h"
 #include <math.h>
 #include <new>
+#include <xmmintrin.h>
 
 extern Eclipse::IGraphics* g_graphics;
 
@@ -122,6 +124,32 @@ void World::OverlapSphere(void* hits, const float* center, float radius, unsigne
     if (scene != 0) {
         scene->OverlapSphere(hits, center, radius, mask, 0);
     }
+}
+
+// FUNCTION: 0x00648C60
+bool World::RaycastClosest(HitResult* out, const float* from, const float* to, unsigned int mask)
+{
+    Physics::IPhysicsScene* scene = CurrentScene();
+    if (scene != 0) {
+        Math::CollisionOutputParameter hit(0);
+        Math::Vector4f point;
+        Vector3 tmp;
+        char hitOk = scene->RaycastClosestSegment(&hit, from, to, mask, false);
+        if (hitOk != 0) {
+            tmp.x = hit.f8;
+            tmp.y = hit.fC;
+            tmp.z = hit.f10;
+            reinterpret_cast<Vector3*>(&point)->CopyXYZ(&tmp);
+            *(__m128*)out = point.v;
+            ClassifyHit(out, &hit);
+            out->unk18 = (char)(~((unsigned int)hit.i20 >> 0x18) & 1);
+            out->unk20 = hit.i24;
+            out->flags = hit.i20;
+            out->unk28[0] = hit.i38;
+            return true;
+        }
+    }
+    return false;
 }
 
 // FUNCTION: 0x00648DA0

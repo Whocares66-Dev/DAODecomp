@@ -14,6 +14,7 @@ public:
     // virtual ~MapNoteList();  // override slot 1 of the table at +28, 0x007C40F0 (not declared: secondary table)
     // virtual ~MapNoteList();  // override slot 0 of the table at +32, 0x007C4100 (not declared: secondary table)
     static void* GetMapNotes();  // 0x007C4300
+    static MapNoteList* s_instance;  // 0x00C38D30
     MapNoteList();  // 0x007C3F90
 
     SmartData::Attribute<ECBase::ECDynArray<CCWayPoint*>> mapNotes;  // +0x58 structs.csv

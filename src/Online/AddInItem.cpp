@@ -1,3 +1,6 @@
+#include <stdio.h>
+#include <time.h>
+#include "ECBase/ECString.h"
 #include "AddInItem.h"
 #include "DateTimeLocalization.h"
 #include "EclipseGame.h"
@@ -25,6 +28,10 @@ typedef char StdOffset0_v1c0[offsetof(StdLayoutClass0, v1c0) == 0x1C0 ? 1 : -1];
 typedef char StdSize0[sizeof(StdLayoutClass0) == 0x1D0 ? 1 : -1];
 typedef char StdSizePrereq[sizeof(PrereqItem) == 0x40 ? 1 : -1];
 typedef char StdSizePRC[sizeof(PRCItem) == 0x20 ? 1 : -1];
+}
+
+namespace DateTimeLocalization {
+void __cdecl FormatDate(unsigned long long time, ECBase::ECString& outString);
 }
 
 // FUNCTION: 0x004844D0
@@ -226,4 +233,21 @@ bool AddInItem::ParseXml(TiXmlElement* element)
     ParseOfferFields(element);
     bool complete = IsComplete();
     return complete;
+}
+
+// FUNCTION: 0x004AA890
+void __cdecl Online::ParseReleaseDate(ECBase::ECString& dateText) {
+    int day;
+    int month;
+    int year;
+    if (swscanf_s(dateText.c_str(), L"%d/%d/%d", &day, &month, &year) == 3) {
+        tm t = {};
+        t.tm_mon = month - 1;
+        t.tm_mday = day;
+        t.tm_year = year - 1900;
+        __time64_t time = _mktime64(&t);
+        if (time >= 0) {
+            DateTimeLocalization::FormatDate(time, dateText);
+        }
+    }
 }

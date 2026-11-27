@@ -2,6 +2,7 @@
 
 // From src/Rendering/0x004F3500_Graphics_MaterialPassStateArray_Clear.cpp
 // FUNCTION: 0x004F3500
+#include "Multithreading/SynchSafePointer.h"
 void Graphics::MaterialPassStateArray::Clear()
 {
     if (this->data) {
@@ -9,6 +10,13 @@ void Graphics::MaterialPassStateArray::Clear()
     }
     this->data = 0;
     this->count = 0;
+}
+
+// FUNCTION: 0x004F4BC0
+Graphics::MaterialPassStateArray::PassBinding::PassBinding()
+    : pass(0)
+{
+    reinterpret_cast<Multithreading::SynchSafePointer<void>&>(states).SynchSafePointer::SynchSafePointer(0);
 }
 
 // From src/Rendering/0x004F4C20_Graphics_MaterialPassStateArray_MaterialPassStateArray.cpp

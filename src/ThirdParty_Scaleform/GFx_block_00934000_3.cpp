@@ -218,16 +218,6 @@ Elem* GASAsFunctionObject::FUN_00935CC0(int value, RefObj** source) {
     return e;
 }
 
-// From src/ThirdParty_Scaleform/0x00936190_FUN_00936190.cpp
-// FUNCTION: 0x00936190
-int* ScaleformEntryList::FUN_00936190(int* __restrict out) {
-    int index = count;
-    Entry* entry = (Entry*)(container.entries + index * 3 - 3);
-    *(Entry*)out = *entry;
-    container.FUN_00934B50(index - 1);
-    return out;
-}
-
 // From src/ThirdParty_Scaleform/0x009362A0_FUN_009362A0.cpp
 // FUNCTION: 0x009362A0
 GArrayDataBase* GArrayDataBase::CopyFrom(const GArrayDataBase* other) {

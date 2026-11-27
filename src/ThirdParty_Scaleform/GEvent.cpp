@@ -33,3 +33,9 @@ void GEvent::PulseEvent()
         held->Release();
     }
 }
+
+// FUNCTION: 0x00507270
+bool GEvent::IsSignaled() const
+{
+    return State;
+}

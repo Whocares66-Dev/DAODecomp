@@ -373,6 +373,15 @@ void Physics::PhysicsScene::AddImpulseToAllActors(float* param_1, float* param_2
     }
 }
 
+// FUNCTION: 0x00821520
+bool Physics::PhysicsScene::GroupsMaskEquals(const NxGroupsMask& a, const NxGroupsMask& b)
+{
+    if (a.bits0 == b.bits0 && a.bits1 == b.bits1 && a.bits2 == b.bits2 && a.bits3 == b.bits3) {
+        return true;
+    }
+    return false;
+}
+
 // FUNCTION: 0x00821AD0
 Physics::PhysicsTrigger* Physics::PhysicsScene::CreateTrigger(int a, int b)
 {

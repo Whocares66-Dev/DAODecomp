@@ -14,8 +14,19 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "ECBase/ECString.h"
 #include "NoWinClassMacros.h"
+#include "CCArea.h"
+#include "CameraRig.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "SaveLoadProxy.h"
 
 CCCreature* GetControlledCreature();  // 0x00694990
+
+static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    InputModes::Get()->Activate(&slot, name);
+}
 
 static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
 {
@@ -55,6 +66,26 @@ GameModeDead::GameModeDead(int a, int b) : GameMode(a, (void*)b)
     modeNumber = 2;
     disablesSaving = true;
     enablesSaving = false;
+}
+
+// FUNCTION: 0x0076E0F0
+void GameModeDead::Enter()
+{
+    if (EclipseGame::Get() != 0) {
+        ECBase::ECString text;
+        CCCreature* creature = g_clientExoApp->GetControlledCreature();
+        float z = creature->position.z;
+        float y = creature->position.y;
+        float x = creature->position.x;
+        ECBase::ECString::Format(&text, L"%hs/%.2f/%.2f/%.2f",
+            g_clientExoApp->GetModule()->CurrentArea()->GetResRef().GetBuffer(), (double)x, (double)y, (double)z);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43505444, &text, 0);
+    }
+    GameMode::Enter();
+    cameraRig->SetCollisionMode(0, true);
+    g_clientExoApp->saveLoadProxy->ChooseHeroAndRefreshSaves();
+    g_clientExoApp->guiSystem->ShowDeathScreen();
+    ActivateInputMode(0, L"GameModeDead");
 }
 
 // FUNCTION: 0x0076E2D0

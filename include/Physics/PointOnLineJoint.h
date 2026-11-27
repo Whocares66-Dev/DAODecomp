@@ -9,6 +9,7 @@ namespace Physics {
 namespace Physics {
 class PointOnLineJoint : public Physics::Joint {
 public:
+    PointOnLineJoint(void* owner) : Joint(owner) {}
     virtual ~PointOnLineJoint() {}
     PointOnLineJoint* ScalarDelete(unsigned char flags);
 };

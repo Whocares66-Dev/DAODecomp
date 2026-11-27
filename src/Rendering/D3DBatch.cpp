@@ -98,6 +98,14 @@ void D3DDriver::D3DBatch::BindVertexStreams(D3DStateCache* cache, unsigned int i
     }
 }
 
+// FUNCTION: 0x00870D40
+void D3DDriver::D3DBatch::Draw(D3DStateCache* cache, unsigned a2, unsigned a3, unsigned a4, unsigned a5)
+{
+    BindVertexStreams(cache, a2, a3, a4, a5);
+    vertexDeclaration->Bind(cache);
+    cache->DrawPrimitive(vf40(), firstVertex, primitiveCount);
+}
+
 // From src/Rendering/0x00870D90_D3DDriver_D3DBatch_DrawRange.cpp
 // FUNCTION: 0x00870D90
 void D3DDriver::D3DBatch::DrawRange(D3DStateCache* cache, unsigned startVertex, unsigned primitiveCount, unsigned instances,
@@ -113,4 +121,27 @@ void D3DDriver::D3DBatch::DrawRange(D3DStateCache* cache, unsigned startVertex, 
 D3DDriver::D3DBatch::~D3DBatch()
 {
     delete vertexDeclaration;
+}
+
+// FUNCTION: 0x00871050
+D3DDriver::D3DBatch::D3DBatch(int typeTag, unsigned elementCount, unsigned primitive, unsigned startVertex, D3DVertexDeclaration* declaration, bool indexedBatch)
+    : Graphics::Batch(typeTag, indexedBatch), vertexStreams(0), streamNumbers(0), streamOffsets(0), streamStrides(0)
+{
+    primitiveCount = elementCount;
+    primitiveType = primitive;
+    firstVertex = startVertex;
+    vertexDeclaration = declaration;
+}
+
+// FUNCTION: 0x00871110
+void D3DDriver::D3DBatch::AddVertexStream(void* stream, unsigned number, unsigned offset, unsigned stride, bool clear)
+{
+    if (clear) {
+        vertexStreams.Clear(false);
+    }
+    D3DVertexStreamDriver* s = static_cast<D3DVertexStreamDriver*>(stream);
+    vertexStreams.push_back(s);
+    streamNumbers.push_back(reinterpret_cast<const int&>(number));
+    streamOffsets.push_back(reinterpret_cast<const int&>(offset));
+    streamStrides.push_back(reinterpret_cast<const int&>(stride));
 }

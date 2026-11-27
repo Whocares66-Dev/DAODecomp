@@ -4,6 +4,7 @@
 #include "Gff4/TemplateView.h"
 #include <stdlib.h>
 #include <wchar.h>
+#include "GraphicsStructures/Mesh.h"
 
 static __forceinline void SetOffsetById(Gff4::FlatRef& r, Gff4::TemplateView& tv, unsigned int id, unsigned int val)
 {
@@ -85,4 +86,13 @@ Multithreading::SynchSafePointer<Graphics::Model> GraphicsStructures::MeshXMLBui
     Multithreading::SynchSafePointer<Graphics::Model> result(model);
     model = static_cast<Graphics::Model*>(0);
     return result;
+}
+
+// FUNCTION: 0x005815E0
+void GraphicsStructures::MeshXMLBuilder::WriteIndexFormat()
+{
+    unsigned int buffer[5];
+    flatRef40.SetStringField(2, &name);
+    buffer[0] = reinterpret_cast<Mesh*>(model.Get())->unk34;
+    flatRef40.SetDwordField(flatRef40.GetTemplateView(&buffer[1])->FindFieldById(0x1f60), &buffer[0]);
 }

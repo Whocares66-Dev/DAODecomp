@@ -15,6 +15,11 @@
 #include "EclipsePrivate/ReverbChannelGroup.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
+#include "FMODFileHandle.h"
+#include "ECMemory/Pools.h"
+#include "ECResMan/ResMan.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECFileAccess/FileAccess.h"
 
 // These VC8 container operations are called out of line in the executable.
 template<> std::vector<ECBase::ECString>::size_type
@@ -28,6 +33,9 @@ std::map<ECBase::ECString, EclipsePrivate::CategoryData*>::operator[](const ECBa
 extern FMOD::System* g_fmodSystem;
 extern FMOD::EventSystem* g_fmodEventSystem;
 extern bool g_fmodUp;
+extern unsigned char DAT_00AF0460;
+extern unsigned int DAT_00AF0444;
+extern unsigned int DAT_00AF0458;
 
 int FUN_0090916c();
 void* __cdecl GetReverbChannelGroup(unsigned int index);
@@ -65,10 +73,70 @@ static __forceinline bool FmodSucceeded(int result)
     return result == FMOD_OK;
 }
 
+// The linker folded this callback into an identical body (0x0052D6C0).
+// FUNCTION: 0x0052D6C0
+void* F_CALLBACK FMODMemoryAllocCallback(unsigned int size, FMOD_MEMORY_TYPE type)
+{
+    return ::operator new(size);
+}
+
 // FUNCTION: 0x005BDD40
 EclipsePrivate::CContentRenderer* EclipsePrivate::CreateContentRenderer_FMOD()
 {
     return new CContentRenderer_FMOD();
+}
+
+// FUNCTION: 0x005BE1E0
+void* F_CALLBACK FMODMemoryReallocCallback(void* ptr, unsigned int size, FMOD_MEMORY_TYPE type)
+{
+    return ECMemory::ReallocateOrAllocate(ptr, size);
+}
+
+// FUNCTION: 0x005BE200
+void F_CALLBACK FMODMemoryFreeCallback(void* ptr, FMOD_MEMORY_TYPE type)
+{
+    ::operator delete(ptr);
+}
+
+// FUNCTION: 0x005BE270
+FMODFileHandle::~FMODFileHandle()
+{
+}
+
+// FUNCTION: 0x005BE390
+FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void* handle, unsigned int pos, void* userdata)
+{
+    FMODFileHandle* h = (FMODFileHandle*)handle;
+    if (h == 0) {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+    h->sem10.Wait(0xffffffff);
+    if (h->file != 0) {
+        unsigned long r = h->file->Seek(DAT_00AF0460, pos, 0);
+        if (r >= (unsigned long)h->size0C) {
+            h->sem10.Release(1);
+            return FMOD_ERR_FILE_EOF;
+        }
+    } else {
+        if (pos >= h->size0C) {
+            h->sem10.Release(1);
+            return FMOD_ERR_FILE_EOF;
+        }
+    }
+    h->pos = pos;
+    h->sem10.Release(1);
+    return FMOD_OK;
+}
+
+// FUNCTION: 0x005BE410
+EclipsePrivate::CContentRenderer_FMOD::CContentRenderer_FMOD()
+{
+    int zero = 0;
+    g_fmodSystem = (FMOD::System*)zero;
+    g_fmodEventSystem = (FMOD::EventSystem*)zero;
+    categoryProject = (FMOD::EventProject*)zero;
+    unk9C = (char)zero != 0;
+    unk40 = -1;
 }
 
 // FUNCTION: 0x005BE4B0
@@ -210,6 +278,19 @@ void EclipsePrivate::CContentRenderer_FMOD::SetListenerOrientation(const float* 
     }
 }
 
+// FUNCTION: 0x005BF000
+FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT* event, FMOD_EVENT_CALLBACKTYPE type, void* param1, void* param2, void* userdata)
+{
+    EclipsePrivate::CContent_FMOD* content = (EclipsePrivate::CContent_FMOD*)userdata;
+    if (content != 0 && type == FMOD_EVENT_CALLBACKTYPE_SOUNDDEF_SELECTINDEX) {
+        int index = -1;
+        ECBase::ECString name;
+        content->GetSoundDefIndex(&index, name);
+        *(int*)param2 = index;
+    }
+    return FMOD_OK;
+}
+
 // FUNCTION: 0x005C0260
 void* EclipsePrivate::CContentRenderer_FMOD::CreateContent()
 {
@@ -260,6 +341,33 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECStrin
     return true;
     }
     return false;
+}
+
+// FUNCTION: 0x005C1070
+FMOD_RESULT F_CALLBACK FMODFileOpenCallback(const char* name, int unicode, unsigned int* filesize, void** handle, void** userdata)
+{
+    if (name != 0) {
+        FMODFileHandle* h = new FMODFileHandle();
+        h->file = 0;
+        h->pos = 0;
+        ECBase::ECString wname(name);
+        ECResMan::Manager()->ResolveFilePath(&wname);
+        ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(wname);
+        h->file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, 2);
+        if (h->file->handle == INVALID_HANDLE_VALUE) {
+            delete h->file;
+            h->file = 0;
+            delete h;
+        } else {
+            *handle = h;
+            unsigned int size = h->file->Size();
+            *filesize = size;
+            h->size0C = size;
+            *userdata = (void*)0xdeafbeef;
+            return FMOD_OK;
+        }
+    }
+    return FMOD_ERR_FILE_NOTFOUND;
 }
 
 // FUNCTION: 0x005C17A0
@@ -485,6 +593,30 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames(void* projectNa
         }
         return true;
     }
+}
+
+// FUNCTION: 0x005C45C0
+bool EclipsePrivate::CContentRenderer_FMOD::GetReverbPresetNames(std::vector<ECBase::ECString>* out)
+{
+    int i;
+    FMOD_REVERB_PROPERTIES buf;
+    char* name;
+    FMOD::EventSystem* sys = g_fmodEventSystem;
+    if (sys != 0) {
+        bool done = false;
+        i = 0;
+        while (!done) {
+            FMOD_RESULT r = sys->getReverbPresetByIndex(i, &buf, &name);
+            if (r != FMOD_OK) {
+                done = true;
+            } else {
+                out->push_back(name);
+                ++i;
+            }
+        }
+        return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x005C4910

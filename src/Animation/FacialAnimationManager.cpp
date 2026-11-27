@@ -10,10 +10,12 @@
 #include "Resources.h"
 #include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxAnimSet.h"
+#include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
 
 extern int DAT_00AF046C;
 
 namespace OC3Ent { namespace Face {
+void FxSDKStartup(const FxMemoryAllocationPolicy* policy);
 void FxSDKShutdown();
 } }
 
@@ -39,6 +41,8 @@ unsigned int FacialAnimation::FacialAnimationManager::s_allocatedBytes;
 typedef StringMap<FacialAnimation::FacialAnimationBlueprint*, ECBase::ECString>::Map FacialAnimationBlueprintMap;
 typedef StringMap<OC3Ent::Face::FxAnimSet*, ECBase::ECString>::Map FacialAnimationAnimSetMap;
 template<> FacialAnimationAnimSetMap::iterator FacialAnimationAnimSetMap::_Mybase::lower_bound(const ECBase::ECString&);
+template<> FacialAnimationBlueprintMap::iterator FacialAnimationBlueprintMap::_Mybase::lower_bound(const ECBase::ECString&);
+template<> FacialAnimationBlueprintMap::iterator FacialAnimationBlueprintMap::_Mybase::erase(FacialAnimationBlueprintMap::iterator);
 template<> void std::list<FacialAnimationBlueprintMap::value_type>::clear();
 template<> void std::vector<FacialAnimationBlueprintMap::_Myvec_value_type>::_Assign_n(
     size_type, const FacialAnimationBlueprintMap::_Myvec_value_type&);
@@ -80,6 +84,21 @@ void __cdecl FacialAnimation::FacialAnimationManager::Free(void *p, unsigned int
 {
     ::operator delete(p);
     s_allocatedBytes = s_allocatedBytes - size;
+}
+
+// From src/Animation/0x0084C720_FacialAnimation_FacialAnimationManager_Initialize.cpp
+// FUNCTION: 0x0084C720
+bool FacialAnimation::FacialAnimationManager::Initialize()
+{
+    if (flag5 != 1) {
+        Multithreading::ScopedLock lock(&mutexA8, false);
+        lock.Lock(-1);
+        s_allocatedBytes = 0;
+        OC3Ent::Face::FxMemoryAllocationPolicy policy(2, 1, Allocate, AllocateDebug, Free);
+        OC3Ent::Face::FxSDKStartup(&policy);
+        flag5 = 1;
+    }
+    return true;
 }
 
 // FUNCTION: 0x0084CAF0
@@ -150,6 +169,23 @@ bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void* player)
     players.RemoveValue(reinterpret_cast<FacialAnimationPlayer*&>(player));
     delete p;
     return true;
+}
+
+// From src/Animation/0x0084D120_FacialAnimation_FacialAnimationManager_EraseBlueprint.cpp
+// FUNCTION: 0x0084D120
+// The exe calls this with the blueprint map (+0x60) in ecx (UnloadBlueprint 0x0084D1A0), so the body works on the map.
+void FacialAnimation::FacialAnimationManager::EraseBlueprint(const ECBase::ECString& name)
+{
+    FacialAnimationBlueprintMap& blueprints = *reinterpret_cast<FacialAnimationBlueprintMap*>(this);
+    if (!blueprints.empty()) {
+        FacialAnimationBlueprintMap::iterator it;
+        it = blueprints.find(name);
+        if (it != blueprints.end()) {
+            FacialAnimationBlueprint* bp = it->second;
+            blueprints.erase(it);
+            delete bp;
+        }
+    }
 }
 
 // FUNCTION: 0x0084D2F0

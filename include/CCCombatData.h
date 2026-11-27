@@ -23,6 +23,7 @@ public:
     void StoreImpactEffect(CGameEffect* effect);  // 0x007C3840
     unsigned char WeaponsDrawn();  // 0x007C34C0
     int* GetVectorCopy_0x1C(void* out);  // folded Stub::GetVectorCopy_0x1C (0x00616C20)
+    WeaponSetRecord GetWeaponSetRecord();  // the same folded copy of weaponSetRecord (0x00616C20), returned by value
     ~CCCombatData();  // 0x007C38D0
 
     static int s_weaponSetNone;

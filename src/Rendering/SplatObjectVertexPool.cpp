@@ -7,6 +7,10 @@
 #include "dao_x87.h"
 #include <string.h>
 
+typedef std::map<unsigned int, void*> SplatSlotMap;
+typedef SplatSlotMap::_Mybase SplatSlotTree;
+template<> SplatSlotTree::size_type SplatSlotTree::erase(const unsigned int& key);
+
 struct SplatVertex {
     float position[3];
     float u, v, u2, v2;
@@ -89,4 +93,13 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
         verts[i].color = (((((a << 8) | (r & 0xFF)) << 8) | (g & 0xFF)) << 8) | (b & 0xFF);
         verts[i].u2 = frame;
     }
+}
+
+// FUNCTION: 0x00562DB0
+void GraphicsStructures::SplatObjectVertexPool::ReleaseSlot(unsigned int id)
+{
+    unk4C[id];
+    unk44 = unk44 + 1;
+    unk40 = unk40 - 1;
+    unk4C.erase(id);
 }

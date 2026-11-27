@@ -25,6 +25,8 @@ public:
     GameModeCharGen(int a, int b);  // 0x00719200
     GameModeCharGen(const GameModeCharGen& other);  // 0x00719340
     bool HandleMessage_CharGenGoBackMessage(void* message);   // body uses the raw parameter  // 0x007192A0
+    // 0x00C36490: the movie name L"CharGen", a static ECString built by a dynamic initializer (0x00AD1FB0)
+    struct HandleMessage_CharGenGoBackMessage { static ECBase::ECString s_charGenScreenName; };
     bool HandleMessage_ExitToStartMenuMessage(const ::ExitToStartMenuMessage& message);  // 0x006400C0
     bool HandleMessage_FindAbilityChainsMessage(void* message);   // body uses the raw parameter  // 0x00719450
     // this in ecx: FinishFullScreenGUIForMode sets it (mov ecx,esi at 0x0060B237); the body does not read it

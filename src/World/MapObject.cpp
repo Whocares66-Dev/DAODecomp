@@ -27,6 +27,14 @@ template<> bool ECBase::ECDynArray<MapLocation*>::VectorContains(MapLocation* co
 template<> void ECBase::ECDynArray<MapLocation*>::Clear(bool);
 template<> void ECBase::ECDynArray<MapTrail>::Clear(bool);
 
+// out of line in the exe (folded at 0x00403C70, which returns this+0xC); PinAt 0x007C5EE0 calls it once and tests the
+// index twice, as a body the compiler can see makes it
+template <> inline __declspec(noinline) ECBase::ECDynArray<MapLocation*>*
+SmartData::Attribute<ECBase::ECDynArray<MapLocation*>, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
+{
+    return &this->value;
+}
+
 static __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
@@ -66,6 +74,15 @@ MapLocation* MapObject::FindPinByString(void* areaTag)
         if (static_cast<ECBase::ECString*>(areaTag)->operator==(*other))
             return *arr->GetOrDefault(i);
     }
+    return 0;
+}
+
+// FUNCTION: 0x007C5EE0
+MapLocation* MapObject::PinAt(unsigned int index)
+{
+    ECBase::ECDynArray<MapLocation*>* arr = locations.GetValueAddress();
+    if (index < arr->InlineSize())
+        return *locations.GetValueAddress()->GetOrDefault(index);
     return 0;
 }
 

@@ -1,57 +1,79 @@
-#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxMovieClipLoader.h"
+#include "gfx/GFxAsBroadcaster.h"
+#include "gfx/GFxPlayerImpl.h"
 
-struct RefCount;
-struct RefThingCtor { int type; int a,b,c; RefThingCtor* FUN_00982C00(RefCount*); };
-struct RefObj { int a,b,c,refs; void FUN_009802B0(); __forceinline void Release() { --refs; if (!refs) FUN_009802B0(); } };
-struct GASMovieClipLoader { char pad[16]; void FUN_009BB4D0(void*, RefCount*); };
-void __fastcall FUN_00925520(State*);
-void __fastcall FUN_00926290(State*);
-Entry* __fastcall FUN_00980310(unsigned**, void*, const char*, int, unsigned);
-void __cdecl FUN_009A44B0(GASEnvironment*, void*, Entry**, int, int);
-// Pushes a value and dispatches the onLoadInit callback.
+template<> GASPrototype<GASMovieClipLoader>::GASPrototype(GASStringContext*, GASObject*, const GASFunctionRef&);
+template<> void GASPrototype<GASMovieClipLoader>::InitFunctionMembers(GASStringContext*, const GASNameFunction*, GASObject*);
 
-template<class T, class E> class GASPrototype { public: GASPrototype(int*, int, int); int pad[3]; };
-class GASMovieClipLoader;
-class GASEnvironment;
-extern int DAT_00B52328;
-class GASMovieClipLoaderProto : public GASPrototype<GASMovieClipLoader, GASEnvironment> {
-public:
-    static int vftable;
-    static int vftable_at_10;
-    GASMovieClipLoaderProto(int*, int, int);
-    void FUN_009AC430(int*, int*, int);
-};
+extern const GASNameFunction DAT_00B52328[];
 
-// From src/ThirdParty_Scaleform/0x009BB4D0_FUN_009BB4D0.cpp
-// FUNCTION: 0x009BB4D0
-void GASMovieClipLoader::FUN_009BB4D0(void* p, RefCount* value) {
- GASEnvironment* env = (GASEnvironment*)p;
- // The cursor block begins at +8 within the header's stack storage.
- State* s = (State*)env->stack.pad;
- RefThingCtor*& cur = *(RefThingCtor**)s;
- RefThingCtor*& base = *(RefThingCtor**)((char*)s + 4);
- RefThingCtor*& end = *(RefThingCtor**)((char*)s + 8);
- int& page = *(int*)((char*)s + 20);
- cur++;
- if (cur >= end) FUN_00925520(s);
- if (cur) cur->FUN_00982C00(value);
- void* target = this ? (char*)this + 16 : 0;
- char* table = (char*)env->unk78;
- int index = (cur - base) + (page - 1) * 32;
- Entry* entry = ((Entry* (__thiscall *)(unsigned**, const char*, int, unsigned))FUN_00980310)((unsigned**)(table + 0x23c), "onLoadInit", 10, 0);
- ++((RefObj*)entry)->refs;
- FUN_009A44B0(env, target, &entry, 1, index);
- ((RefObj*)entry)->Release();
- if (*(unsigned char*)cur >= 5) ((Value*)cur)->FUN_00983360();
- --cur;
- if (cur < base) FUN_00926290(s);
+// FUNCTION: 0x009BADD0
+void GASMovieClipLoaderProto::LoadClip(const GASFnCall& fn)
+{
+    fn.Result->SetBool(false);
+    if (fn.NArgs >= 2)
+    {
+        GASMovieClipLoader* loader = 0;
+        if (fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_MovieClipLoader)
+            loader = static_cast<GASMovieClipLoader*>(fn.ThisPtr);
+
+        GASString url = fn.Arg(0).ToString(fn.Env);
+        GPtr<GFxASCharacter> target;
+        if (fn.Arg(1).IsCharacter())
+            target = fn.Arg(1).ToASCharacter(fn.Env);
+        else
+            target = fn.Env->FindTarget(fn.Arg(1).ToString(fn.Env));
+        if (target)
+        {
+            const char* urlText = url.ToCStr();
+            fn.Env->GetMovieRoot()->AddLoadQueueEntry(target, urlText, GFxLoadQueueEntry::LM_None, loader);
+        }
+        else
+        {
+            const char* tail = "";
+            bool caseSensitive = fn.Env->GetTarget()->IsCaseSensitive();
+            int level = GFxMovieRoot::ParseLevelName(fn.Arg(1).ToString(fn.Env).ToCStr(), &tail, caseSensitive);
+            if (level == -1)
+                return;
+            const char* urlText = url.ToCStr();
+            fn.Env->GetMovieRoot()->AddLoadQueueEntry(fn.Arg(1).ToString(fn.Env).ToCStr(),
+                                                    urlText, fn.Env, GFxLoadQueueEntry::LM_None, loader);
+        }
+        fn.Result->SetBool(true);
+    }
 }
 
-// From src/ThirdParty_Scaleform/0x009BC000_GASMovieClipLoaderProto_GASMovieClipLoaderProto.cpp
+// FUNCTION: 0x009BB000
+void GASMovieClipLoaderProto::UnloadClip(const GASFnCall& fn)
+{
+    fn.Result->SetBool(false);
+    if (fn.NArgs >= 1)
+    {
+        GPtr<GFxASCharacter> target;
+        if (fn.Arg(0).IsCharacter())
+            target = fn.Arg(0).ToASCharacter(fn.Env);
+        else
+            target = fn.Env->FindTarget(fn.Arg(0).ToString(fn.Env));
+        if (target)
+        {
+            fn.Env->GetMovieRoot()->AddLoadQueueEntry(target, "", GFxLoadQueueEntry::LM_None, 0);
+            fn.Result->SetBool(true);
+        }
+    }
+}
+
+// FUNCTION: 0x009BB4D0
+void GASMovieClipLoader::NotifyOnLoadInit(GASEnvironment* env, GFxASCharacter* target)
+{
+    env->Push(target);
+    GASAsBroadcaster::BroadcastMessage(env, this, env->CreateConstString("onLoadInit"), 1, env->GetTopIndex());
+    env->Drop(1);
+}
+
 // FUNCTION: 0x009BC000
-GASMovieClipLoaderProto::GASMovieClipLoaderProto(int* a, int b, int c)
-    : GASPrototype<GASMovieClipLoader, GASEnvironment>(a, b, c) {
-    *(int*)this = (int)&GASMovieClipLoaderProto::vftable;
-    *(int*)((char*)this + 0x10) = (int)&GASMovieClipLoaderProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00B52328, b);
+GASMovieClipLoaderProto::GASMovieClipLoaderProto(GASStringContext* context, GASObject* prototype, const GASFunctionRef& constructor)
+    : GASPrototype<GASMovieClipLoader>(context, prototype, constructor)
+{
+    InitFunctionMembers(context, DAT_00B52328, prototype);
 }

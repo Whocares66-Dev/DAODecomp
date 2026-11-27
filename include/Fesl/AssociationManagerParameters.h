@@ -13,7 +13,19 @@ public:
     virtual bool FUN_00423FB0(int bit) const; // 0x00423FB0
     virtual ~AssociationManagerParameters(); // 0x0041CBF0
 
-    unsigned unk04;
+    union {
+        unsigned unk04;
+        struct {
+            unsigned : 3;
+            unsigned recentPlayersPresence : 1;
+        };
+    };
+
+    __forceinline bool HasRecentPlayersPresence() const
+    {
+        return recentPlayersPresence ? true : false;
+    }
+
     unsigned unk08;
 };
 

@@ -7,6 +7,7 @@ public:
     AutoLevelUpMessage(int value);
     AutoLevelUpMessage() : value(0) {}
     static void* Create();
+    virtual void Read(void* stream);   // slot 5, 0x007749C0 (folded: Messages::Message::Read_UInt)
     virtual void* GetName();
     virtual void vf1C();
     virtual void vf20();

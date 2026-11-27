@@ -629,6 +629,20 @@ const wchar_t* ExecuteFile(const wchar_t* args)
 
 }
 
+namespace Console {
+// FUNCTION: 0x00844920
+bool AddTemplateFunction(const wchar_t* (*func)(const wchar_t*), const ECBase::ECString& name)
+{
+    Console* console = static_cast<Console*>(Console::Get());
+    typedef const wchar_t* (*Command)(const wchar_t*);
+    ConsoleFunc* command = static_cast<ConsoleFunc*>(TemplateConsoleFunc<Command>::Create(
+        reinterpret_cast<const wchar_t*>(&name), func));
+    bool added = console->AddFunction(command, name);
+    if (!added) delete command;
+    return added;
+}
+}
+
 // FUNCTION: 0x00844BC0
 bool Console::ConsoleString::Update(float dt)
 {

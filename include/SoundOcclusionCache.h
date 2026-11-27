@@ -2,7 +2,8 @@
 // Drafted by tools/gen_headers.py for SoundOcclusionCache: verify and fix; every line is from what matched files prove.
 // sizeof 0x1A0 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include "Math/CollisionOutputParameter.h"
-#include <vector>
+#include "Math/Vector3.h"
+#include "ECBase/ECDynArray.h"
 #include <stddef.h>
 
 class SoundOcclusionCache {
@@ -11,36 +12,23 @@ public:
     SoundOcclusionCache();  // 0x00A2C5A0
     unsigned char Query(float *from, float *to, float *outValue, int *outFlag);  // 0x00A2C700
 
-    int unk0;  // +0x0
-    std::vector<Math::CollisionOutputParameter> hits;  // +0x4
+    float unk0;  // +0x0: the constructor stores 0.0f with fstp
+    ECBase::ECDynArray<Math::CollisionOutputParameter> hits;  // +0x4: its count constructor 0x005D1DA0 (the constructor)
     char pad_0014[0xC];  // +0x14 nothing proves a field here
-    char entries[32];  // +0x20, type SoundOcclusionCache::Entry[8] has no real header yet: bytes
-    float occlusion0;  // +0x40
-    char pad_0044[0x2C];  // +0x44 nothing proves a field here
-    float occlusion1;  // +0x70
-    char pad_0074[0x2C];  // +0x74 nothing proves a field here
-    float occlusion2;  // +0xA0
-    char pad_00A4[0x2C];  // +0xA4 nothing proves a field here
-    float occlusion3;  // +0xD0
-    char pad_00D4[0x2C];  // +0xD4 nothing proves a field here
-    float occlusion4;  // +0x100
-    char pad_0104[0x2C];  // +0x104 nothing proves a field here
-    float occlusion5;  // +0x130
-    char pad_0134[0x2C];  // +0x134 nothing proves a field here
-    float occlusion6;  // +0x160
-    char pad_0164[0x2C];  // +0x164 nothing proves a field here
-    float occlusion7;  // +0x190
-    char pad_0194[0xC];  // +0x194 to the end, nothing proves a field
+    // +0x20: eight cached queries of 0x30 bytes (the constructor zeroes from/to of each at +0x20 + 0x30 * i, Invalidate
+    // 0x00A2C560 stores -1 to the occlusion at +0x40 + 0x30 * i)
+    struct Entry {
+        Vector3 from;          // +0x00
+        char pad_0C[4];
+        Vector3 to;            // +0x10
+        char pad_1C[4];
+        float occlusion;       // +0x20
+        char pad_24[0xC];
+    };
+    Entry entries[8];  // +0x20
 };
 typedef char SoundOcclusionCache_off_unk0[offsetof(SoundOcclusionCache, unk0) == 0x0 ? 1 : -1];
 typedef char SoundOcclusionCache_off_hits[offsetof(SoundOcclusionCache, hits) == 0x4 ? 1 : -1];
 typedef char SoundOcclusionCache_off_entries[offsetof(SoundOcclusionCache, entries) == 0x20 ? 1 : -1];
-typedef char SoundOcclusionCache_off_occlusion0[offsetof(SoundOcclusionCache, occlusion0) == 0x40 ? 1 : -1];
-typedef char SoundOcclusionCache_off_occlusion1[offsetof(SoundOcclusionCache, occlusion1) == 0x70 ? 1 : -1];
-typedef char SoundOcclusionCache_off_occlusion2[offsetof(SoundOcclusionCache, occlusion2) == 0xA0 ? 1 : -1];
-typedef char SoundOcclusionCache_off_occlusion3[offsetof(SoundOcclusionCache, occlusion3) == 0xD0 ? 1 : -1];
-typedef char SoundOcclusionCache_off_occlusion4[offsetof(SoundOcclusionCache, occlusion4) == 0x100 ? 1 : -1];
-typedef char SoundOcclusionCache_off_occlusion5[offsetof(SoundOcclusionCache, occlusion5) == 0x130 ? 1 : -1];
-typedef char SoundOcclusionCache_off_occlusion6[offsetof(SoundOcclusionCache, occlusion6) == 0x160 ? 1 : -1];
-typedef char SoundOcclusionCache_off_occlusion7[offsetof(SoundOcclusionCache, occlusion7) == 0x190 ? 1 : -1];
+typedef char SoundOcclusionCache_Entry_size[sizeof(SoundOcclusionCache::Entry) == 0x30 ? 1 : -1];
 typedef char SoundOcclusionCache_size[sizeof(SoundOcclusionCache) == 0x1A0 ? 1 : -1];

@@ -16,8 +16,8 @@ public:
     virtual int Load(void* gff, void* gffStruct, int mode);  // slot 112, 0x0079A490
     virtual int GetDataClass();                              // slot 114, 0x0079B5F0
     void WriteSoundListToSave(void* blockRef);               // 0x00799B90
-    int ReadSoundList(void* gff, void* gffStruct);           // 0x0079A000
-    void LoadSoundListFromSave(void* blockRef);              // 0x0079A620
+    int ReadSoundList(CResGFF* gff, unsigned int* gffStruct);  // 0x0079A000
+    int LoadSoundListFromSave(void* blockRef);               // 0x0079A620
     static void __cdecl DefineSaveStruct(void* templ, void* registry);  // 0x0079BA00
     static void __cdecl RegisterSaveStruct(void* registry);  // 0x0079BD10
     static int s_dataClass;                                  // 0x00C389AC

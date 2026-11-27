@@ -1,0 +1,257 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxFontManager.h"
+#include "gfx/GFxMovieDef.h"
+
+// From src/ThirdParty_Scaleform/0x00990800_FUN_00990800.cpp
+// FUNCTION: 0x00990800 GFxFontManager::CreateFontHandle
+GFxFontHandle* GFxFontManager::CreateFontHandle(const char* fontNameArg, bool boldArg, bool italicArg,
+                                                bool deviceArg, bool allowListOfFonts,
+                                                FontSearchPathInfo* psearchInfo)
+{
+    UInt matchFontFlagsVar = ((boldArg) ? GFxFont::FF_Bold : 0) |
+                             ((italicArg) ? GFxFont::FF_Italic : 0) |
+                             ((deviceArg) ? GFxFont::FF_DeviceFont : 0);
+    return CreateFontHandle(fontNameArg, matchFontFlagsVar, allowListOfFonts, psearchInfo);
+}
+
+static __declspec(noinline) const char* GetFontFlagsStr(UInt flags)
+{
+    static const char* pstr[2][4] = {
+        { "", "[Bold]", "[Italic]", "[Bold,Italic]" },
+        { "[Device]", "[Bold,Device]", "[Italic,Device]", "[Bold,Italic,Device]" }
+    };
+    if (!flags)
+        return pstr[0][0];
+    if (flags & GFxFont::FF_DeviceFont)
+    {
+        if ((flags & GFxFont::FF_BoldItalic) == GFxFont::FF_BoldItalic)
+            return pstr[1][3];
+        if (flags & GFxFont::FF_Bold)
+            return pstr[1][1];
+        if (flags & GFxFont::FF_Italic)
+            return pstr[1][2];
+        return pstr[1][0];
+    }
+    if ((flags & GFxFont::FF_BoldItalic) == GFxFont::FF_BoldItalic)
+        return pstr[0][3];
+    if (flags & GFxFont::FF_Bold)
+        return pstr[0][1];
+    if (flags & GFxFont::FF_Italic)
+        return pstr[0][2];
+    return pstr[0][0];
+}
+
+// Appends an indented line to the font search log.
+// FUNCTION: 0x0099E1B0
+static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo* pinfo, const GFxString& line)
+{
+    if (pinfo)
+    {
+        GFxString indent("   ");
+        for (int i = 0; i < pinfo->Indent; ++i)
+            pinfo->Info += indent;
+        pinfo->Info += line + "\n";
+    }
+}
+
+static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo* pinfo, const char* s1, const char* s2, const char* s3)
+{
+    if (pinfo)
+        Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3));
+}
+
+// FUNCTION: 0x0099E250
+static __declspec(noinline) void TraceCString(GFxFontManager::FontSearchPathInfo* pinfo, const char* line)
+{
+    Trace(pinfo, GFxString(line));
+}
+
+void EmitFontSearchCStringTrace(GFxFontManager::FontSearchPathInfo* pinfo, const char* line)
+{
+    TraceCString(pinfo, line);
+}
+
+// FUNCTION: 0x0099E380
+static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo* pinfo, const char* s1, const char* s2, const char* s3, UInt flags, const char* s4)
+{
+    if (pinfo)
+        Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3) + GFxString(GetFontFlagsStr(flags)) + GFxString(s4));
+}
+
+// FUNCTION: 0x0099E510
+static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo* pinfo,
+    const char* s1, const char* s2, const char* s3, UInt flags1,
+    const char* s4, const char* s5, const char* s6, UInt flags2)
+{
+    if (pinfo)
+        Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3) + GFxString(GetFontFlagsStr(flags1))
+            + GFxString(s4) + GFxString(s5) + GFxString(s6) + GFxString(GetFontFlagsStr(flags2)));
+}
+
+// Formats and appends a 6-part font search trace message ending with font flags.
+// FUNCTION: 0x0099E780
+static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo* pinfo, const char* s1, const char* s2, const char* s3, const char* s4, const char* s5, UInt flags)
+{
+    if (pinfo)
+        Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3) + GFxString(s4) + GFxString(s5) + GFxString(GetFontFlagsStr(flags)));
+}
+
+void EmitCall(GFxFontManager::FontSearchPathInfo* pinfo, const char* s1, const char* s2, const char* s3, const char* s4, const char* s5, UInt flags)
+{
+    Trace(pinfo, s1, s2, s3, s4, s5, flags);
+}
+
+// FUNCTION: 0x0099E9A0 std::ghash_set::const_iterator::operator++
+template void GTL::ghash_set<GFxFontManager::NodePtr, GFxFontManager::NodePtrHashOp>::const_iterator::operator++();
+
+// FUNCTION: 0x0099E9F0 std::ghash_set::remove_alt
+template void GTL::ghash_set<GFxFontManager::NodePtr, GFxFontManager::NodePtrHashOp>::remove_alt<GFxFontHandle*>(GFxFontHandle* const&);
+
+template<> GINLINE bool GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::const_iterator::is_end() const
+{
+    return (pHash == NULL) || (pHash->pTable == NULL) || (Index > pHash->pTable->SizeMask);
+}
+
+// Formats and traces the result of a movie-definition font search.
+// FUNCTION: 0x0099EF40
+static __declspec(noinline) void TraceMovieDefSearch(
+    GFxFontManager::FontSearchPathInfo* pinfo,
+    const char* pfontName,
+    UInt matchFontFlags,
+    bool hasFontLib,
+    const GFxMovieDefImpl::SearchInfo& resSearchInfo)
+{
+    if (!pinfo)
+        return;
+
+    char buf[1024];
+    if (resSearchInfo.Status == 1)
+    {
+        gfc_sprintf(buf, sizeof(buf), "Movie resource: \"%s\" %s found.", pfontName, GetFontFlagsStr(matchFontFlags));
+        Trace(pinfo, buf);
+        return;
+    }
+    if (resSearchInfo.Status == 3)
+    {
+        gfc_sprintf(buf, sizeof(buf), "Movie resource: \"%s\" %s found, requires faux", pfontName, GetFontFlagsStr(matchFontFlags));
+        Trace(pinfo, buf);
+        return;
+    }
+    if (resSearchInfo.Status == 2)
+    {
+        gfc_sprintf(buf, sizeof(buf), "Movie resource: \"%s\" %s ref found, requires FontLib/Map/Provider.", pfontName, GetFontFlagsStr(matchFontFlags));
+        Trace(pinfo, buf);
+        return;
+    }
+    gfc_sprintf(buf, sizeof(buf), "Movie resource: \"%s\" %s not found.", pfontName, GetFontFlagsStr(matchFontFlags));
+    Trace(pinfo, buf);
+
+    if (resSearchInfo.Status != 4 && (resSearchInfo.Status != 5 || hasFontLib))
+    {
+        if (resSearchInfo.Status == 5)
+        {
+            gfc_sprintf(buf, sizeof(buf), "Imports       : \"%s\" %s import delegates to font library.", pfontName, GetFontFlagsStr(matchFontFlags));
+            Trace(pinfo, buf);
+            return;
+        }
+
+        gfc_sprintf(buf, sizeof(buf), "Imports       : \"%s\" %s not found.", pfontName, GetFontFlagsStr(matchFontFlags));
+        Trace(pinfo, buf);
+
+        if (resSearchInfo.ImportSearchUrls.size() > 0)
+        {
+            GFxString str;
+            for (GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::const_iterator it = resSearchInfo.ImportSearchUrls.begin();
+                 !it.is_end(); ++it)
+            {
+                if (it != resSearchInfo.ImportSearchUrls.begin())
+                    str += ", ";
+                str += GFxString("\"") + *it + "\"";
+            }
+            gfc_sprintf(buf, sizeof(buf), "              : %s.", str.ToCStr());
+            Trace(pinfo, buf);
+        }
+
+        if (resSearchInfo.Status == 6)
+        {
+            gfc_sprintf(buf, sizeof(buf), "Exported      : \"%s\" %s found.", pfontName, GetFontFlagsStr(matchFontFlags));
+            Trace(pinfo, buf);
+        }
+        else
+        {
+            gfc_sprintf(buf, sizeof(buf), "Exported      : \"%s\" %s not found.", pfontName, GetFontFlagsStr(matchFontFlags));
+            Trace(pinfo, buf);
+        }
+    }
+    else
+    {
+        gfc_sprintf(buf, sizeof(buf), "Imports       : \"%s\" %s found in \"%s\".", pfontName, GetFontFlagsStr(matchFontFlags), resSearchInfo.ImportSearchName.ToCStr());
+        Trace(pinfo, buf);
+    }
+}
+
+void EmitCall(
+    GFxFontManager::FontSearchPathInfo* pinfo,
+    const char* pfontName,
+    UInt matchFontFlags,
+    bool hasFontLib,
+    const GFxMovieDefImpl::SearchInfo& resSearchInfo)
+{
+    TraceMovieDefSearch(pinfo, pfontName, matchFontFlags, hasFontLib, resSearchInfo);
+}
+
+// FUNCTION: 0x0099FE80
+GFxFontHandle* GFxFontManager::CreateFontHandle(const char* pfontName, UInt matchFontFlags, FontSearchPathInfo* psearchInfo)
+{
+    int prevIndent = 0;
+    if (psearchInfo)
+    {
+        prevIndent = psearchInfo->Indent;
+        Trace(psearchInfo, "Searching for font: \"", pfontName, "\" ", matchFontFlags, "");
+    }
+    GFxFontResource* pfoundFont = 0;
+    GFxFontHandle* phandle = FindOrCreateHandle(pfontName, matchFontFlags, &pfoundFont, psearchInfo);
+    if (!phandle)
+    {
+        UInt fauxFlags = matchFontFlags & GFxFont::FF_BoldItalic;
+        if (fauxFlags)
+        {
+            UInt newFlags = matchFontFlags & ~GFxFont::FF_BoldItalic;
+            if (psearchInfo)
+            {
+                psearchInfo->Indent++;
+                Trace(psearchInfo, "Searching for font: \"", pfontName, "\" ", newFlags, "");
+            }
+            GFxFontHandle* phandle2 = FindOrCreateHandle(pfontName, newFlags, 0, psearchInfo);
+            if (phandle2)
+            {
+                phandle = new GFxFontHandle(*phandle2);
+                phandle->OverridenFontFlags |= fauxFlags;
+                if (!psearchInfo)
+                    CreatedFonts.add(phandle);
+                else
+                    Trace(psearchInfo, "Font \"", pfontName, "\" ", matchFontFlags, " will be generated from \"", pfontName, "\"", newFlags);
+                phandle2->Release();
+            }
+        }
+    }
+    if (psearchInfo)
+        psearchInfo->Indent = prevIndent;
+
+    if (!phandle)
+    {
+        GFxFontResource* pemptyFont = pfoundFont;
+        if (pemptyFont)
+        {
+            Trace(psearchInfo, "Empty font: \"", pfontName, "\" is created");
+            phandle = new GFxFontHandle(psearchInfo ? 0 : this, pemptyFont, pfontName);
+            if (!psearchInfo)
+                CreatedFonts.add(phandle);
+        }
+        if (!phandle)
+        {
+            Trace(psearchInfo, GFxString("Font not found."));
+        }
+    }
+    return phandle;
+}

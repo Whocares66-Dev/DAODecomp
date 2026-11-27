@@ -205,29 +205,6 @@ void __stdcall FUN_00428D60(FeslObject* out, char fav, char full, char priv, cha
  out->FUN_00424690("FAV-GAME-UID", gameUid);
 }
 
-// From src/ThirdParty_Fesl/0x004295B0_FUN_004295B0.cpp
-// FUNCTION: 0x004295B0
-void __stdcall FUN_004295B0(FeslPacket* packet, int value) {
-    packet->FUN_0041FE20();
-    packet->unk18 = 0x50434e54;
-    packet->unk28 = 3;
-    packet->FUN_00424580(DAT_00AE32BC, value);
-}
-
-// From src/ThirdParty_Fesl/0x004295E0_FUN_004295E0.cpp
-// FUNCTION: 0x004295E0
-void __stdcall FUN_004295E0(FeslMessage* p, int lid, int gid, int pid, int reason) {
-    int buffer[4];
-    p->FUN_0041FE20();
-    p->unk18 = 0x514b434b;
-    p->unk28 = 3;
-    p->FUN_00424580("LID", lid);
-    p->FUN_00424580("GID", gid);
-    p->FUN_00424580("PID", pid);
-    sprintf((char*)buffer, "%d", reason);
-    p->FUN_00424690("REASON", (char*)buffer);
-}
-
 // From src/ThirdParty_Fesl/0x004297C0_FUN_004297C0.cpp
 // FUNCTION: 0x004297C0
 FeslObj* FUN_004297C0(int param)

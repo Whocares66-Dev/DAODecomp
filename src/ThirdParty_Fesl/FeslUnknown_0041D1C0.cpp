@@ -170,4 +170,13 @@ float FeslUnknown_0041D1C0::FUN_00425E50(const char* key, float fallback)
     return result;
 }
 
+// FUNCTION: 0x0042B920
+__int64 FeslUnknown_0041D1C0::vf38(const char* key, __int64 fallback)
+{
+    int storage[32];
+    char* fullKey = reinterpret_cast<char*>(storage);
+    _snprintf(fullKey, 0x80, DAT_00AE1A84, prefix, key, suffix);
+    return owner->FUN_00424630(fullKey, fallback);
+}
+
 } // namespace Fesl

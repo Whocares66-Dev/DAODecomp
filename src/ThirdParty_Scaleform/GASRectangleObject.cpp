@@ -44,6 +44,15 @@ static void GFxRectangle_SetBottomRight(GASEnvironment* penv, const GASValue& va
     }
 }
 
+// FUNCTION: 0x009A6040
+void GASRectangleObject::SetProperties(GASStringContext* context, const GASValue values[GFxRectangle_NumProperties])
+{
+    GASObjectInterface::SetConstMemberRaw(context, "x", values[GFxRectangle_X]);
+    GASObjectInterface::SetConstMemberRaw(context, "y", values[GFxRectangle_Y]);
+    GASObjectInterface::SetConstMemberRaw(context, "width", values[GFxRectangle_Width]);
+    GASObjectInterface::SetConstMemberRaw(context, "height", values[GFxRectangle_Height]);
+}
+
 // FUNCTION: 0x009A67B0 GFxRectangle_GetSize
 static GASValue GFxRectangle_GetSize(GASEnvironment* penv, GASRect r)
 {

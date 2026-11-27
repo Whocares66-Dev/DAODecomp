@@ -3,12 +3,6 @@
 
 inline Math::Sphere::~Sphere() { }
 
-class Core
-{
-public:
-    template <class T> void VectorClear(bool release);
-};
-
 // From src/Rendering/0x0053D4E0_GraphicsStructures_ObjectNodeEmitterGroup_GetMemoryFootprint.cpp
 // FUNCTION: 0x0053D4E0
 void GraphicsStructures::ObjectNodeEmitterGroup::GetMemoryFootprint(int* bytes, int* extra)
@@ -48,6 +42,35 @@ void GraphicsStructures::ObjectNodeEmitterGroup::UpdateBonePalette()
     }
 }
 
+template<> std::vector<GraphicsStructures::ObjectNodeEmitter*>::iterator std::vector<GraphicsStructures::ObjectNodeEmitter*>::end();
+
+static __forceinline GraphicsStructures::ObjectNodeEmitter** FirstEmitter(
+    ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter*>& emitters)
+{
+    if (emitters.InlineSize() > 0) {
+        GraphicsStructures::ObjectNodeEmitter** first = emitters.RawFirst();
+        if (first > emitters.RawLast())
+            _invalid_parameter_noinfo();
+        if (first >= emitters.RawLast())
+            _invalid_parameter_noinfo();
+        return first;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0053D790
+void GraphicsStructures::ObjectNodeEmitterGroup::SetEmitterCutoffOpacity(float opacity)
+{
+    typedef std::vector<ObjectNodeEmitter*> EmitterVector;
+    typedef ObjectNodeEmitter** (EmitterVector::*RawEnd)();
+    ECBase::ECDynArray<ObjectNodeEmitter*>& list = emitters;
+    ObjectNodeEmitter** end = (list.*reinterpret_cast<RawEnd>(
+        static_cast<EmitterVector::iterator (EmitterVector::*)()>(&EmitterVector::end)))();
+    ObjectNodeEmitter** emitter = FirstEmitter(list);
+    for (; emitter != end; ++emitter)
+        (*emitter)->opacity = opacity;
+}
+
 // From src/Rendering/0x0053D7F0_GraphicsStructures_ObjectNodeEmitterGroup_ObjectNodeEmitterGroup.cpp
 // FUNCTION: 0x0053D7F0
 GraphicsStructures::ObjectNodeEmitterGroup::ObjectNodeEmitterGroup(Object* owner, ObjectNodeBlueprint* blueprint)
@@ -62,6 +85,13 @@ GraphicsStructures::ObjectNodeEmitterGroup::ObjectNodeEmitterGroup(Object* owner
 {
 }
 
+// From src/Rendering/0x0053D9B0_GraphicsStructures_ObjectNodeEmitterGroup_ObjectNodeEmitterGroup.cpp
+// FUNCTION: 0x0053D9B0
+GraphicsStructures::ObjectNodeEmitterGroup::~ObjectNodeEmitterGroup()
+{
+    emitters.Clear(false);
+}
+
 // From src/Rendering/0x0053DA60_GraphicsStructures_ObjectNodeEmitterGroup_AddEmitter.cpp
 // FUNCTION: 0x0053DA60
 void GraphicsStructures::ObjectNodeEmitterGroup::AddEmitter(ObjectNodeEmitter* emitterNode)
@@ -69,11 +99,4 @@ void GraphicsStructures::ObjectNodeEmitterGroup::AddEmitter(ObjectNodeEmitter* e
     if (emitters.IndexOf(emitterNode) == -1) {
         emitters.push_back(emitterNode);
     }
-}
-
-// From src/Rendering/0x0053D9B0_GraphicsStructures_ObjectNodeEmitterGroup_ObjectNodeEmitterGroup.cpp
-// FUNCTION: 0x0053D9B0
-GraphicsStructures::ObjectNodeEmitterGroup::~ObjectNodeEmitterGroup()
-{
-    ((Core*)&emitters)->VectorClear<GraphicsStructures::ObjectNodeEmitter*>(false);
 }

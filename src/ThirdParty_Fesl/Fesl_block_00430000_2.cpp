@@ -3,7 +3,6 @@
 #include <new>
 #include <intrin.h>
 #include <string.h>
-#include "Physics/IPhysicsTriggerReport.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/ObjectNode.h"
 #include <time.h>
 
@@ -135,12 +134,6 @@ extern Other* DAT_00C1DA20;
 
 // Starts a connection using the configured host and port or the fallback connection settings.
 
-void __cdecl operator delete(void*);
-
-namespace Physics {
-
-}
-
 namespace Fesl { struct FeslDate { int a,b; FeslDate(); FeslDate& FUN_0041D9A0(const FeslDate&); }; }
 struct FUN_004313C0_Fields {
  char a[128], b[32], c[128], d[4], e[4], f[32];
@@ -261,16 +254,6 @@ void FeslManager::FUN_00430210() {
         Service* connection = service;
         connection->vf10(source->vf04(), settings + 0x44A, port, &callback);
     }
-}
-
-// From src/ThirdParty_Fesl/0x00431180_FUN_00431180.cpp
-// FUNCTION: 0x00431180
-Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags) {
-    this->IPhysicsTriggerReport::~IPhysicsTriggerReport();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
 }
 
 // From src/ThirdParty_Fesl/0x004313C0_FUN_004313C0.cpp

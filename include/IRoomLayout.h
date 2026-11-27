@@ -30,6 +30,7 @@
 //                                                    30 0x00455850 Stub::NoOp_4
 // Slots whose target is a shared stub or a purecall keep their slot name (vfNN): the exe does not name them.
 #include "Math/Vector4f.h"
+#include "Math/Vector3.h"
 #include "Math/AABB.h"
 #include "CResRef.h"
 #include "RoomMask.h"
@@ -107,10 +108,10 @@ public:
     char pad_00AE[2];                       // +0xAE
     ECBase::ECDynArray<unsigned int> visibilityList; // +0xB0: the ids of the rooms this one sees (read from the room file's field 0xBE7, 0x005D3B59; its out-of-range element is ECDynArray<unsigned int>::s_default, CCArea::RoomsSeen 0x0068880A); constructor 0x00519A40 at 0x00A294FD (structs.csv visibilityList)
     ECBase::ECDynArray<int> lightVisList;   // +0xC0: constructor 0x0040D610 at 0x00A2950D
-    ECBase::ECDynArray<int> connectivityList; // +0xD0: constructor 0x00519A40 at 0x00A2951E
+    ECBase::ECDynArray<unsigned int> connectivityList; // +0xD0: constructor 0x00519A40 at 0x00A2951E, the same as visibilityList's (lightVisList's and sceneObjects' are 0x0040D610)
     int unkE0;                              // +0xE0: 0 in the constructor (0x00A29523)
     char pad_00E4[0xC];                     // +0xE4
-    float unkF0, unkF4, unkF8;              // +0xF0..0xF8: a static zero vector copied (0x00A29552..0x00A29577)
+    Vector3 unkF0;                          // +0xF0..0xF8: a copy of Vector3::Zero() (the constructor inlines it once, 0x00A29529..0x00A29577)
     char pad_00FC[4];                       // +0xFC
     int seenState;                          // +0x100: SetSeen 0x005D2214 mov [ecx+0x100],eax
     GraphicsStructures::SpeedTreeForest* forest104;  // +0x104: 0 in the constructor (0x00A2957D); released by ~IRoomLayout (0x00A29110)
@@ -128,7 +129,7 @@ public:
     int poolIds[4];                         // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
     ECBase::ECDynArray<GraphicsStructures::Object*> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630 (structs.csv sceneObjects)
     char pad_02B8[8];                       // +0x2B8
-    float boundsCenterVec[4];               // +0x2C0: 0.0f x3 in the constructor (0x00A29637..0x00A29645); SetBounds writes the middle (movaps 0x00A28738)
+    Math::Vector4f boundsCenter;            // +0x2C0: 0.0f x3 in the constructor (0x00A29637..0x00A29645); SetBounds writes the middle (movaps 0x00A28738)
     float boundsRadius;                     // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the diagonal (0x00A28788)
     unsigned char unk2D4;                   // +0x2D4: 0 in the constructor (0x00A29651)
     char pad_02D5[0xB];                     // +0x2D5..0x2E0: padding up to CRoom's first member

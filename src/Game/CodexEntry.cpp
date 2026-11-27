@@ -20,3 +20,17 @@ void EmitCodexEntryDestructor(CodexEntry* object)
 {
     object->CodexEntry::~CodexEntry();
 }
+
+// FUNCTION: 0x006F2C50
+void CodexEntry::SetDescription(unsigned int index, const TlkString& text, bool markUpdated)
+{
+    ECBase::ECDynArray<SmartData::Attribute<TlkString> >* array = descriptions.GetValueAddress();
+    if (array->InlineSize() <= index) {
+        array->Resize(index + 1);
+    }
+    text.CopyTo((*array)[index].GetValueAddress());
+    *locked.GetValueAddress() = false;
+    if (markUpdated) {
+        *updated.GetValueAddress() = true;
+    }
+}

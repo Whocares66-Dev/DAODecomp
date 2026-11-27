@@ -1,12 +1,5 @@
 #include "Endian.h"
 
-__declspec(noinline) void Endian::SwapUInt16(void* p)
-{
-    unsigned short* s = (unsigned short*)p;
-    *s = (unsigned short)((*s << 8) | (*s >> 8));
-}
-
-
 // From src/Core/0x004CB480_Endian_SwapVector4.cpp
 // FUNCTION: 0x004CB480
 void Endian::SwapVector4()
@@ -62,6 +55,15 @@ void Endian::SwapUInt64(void* p)
 void Endian::SwapUInt32(void* p) {
     unsigned int& v = *(unsigned int*)p;
     v = ((v << 16 | (v & 0xff00)) << 8) | ((v >> 8) & 0xff00) | ((unsigned char*)p)[3];
+}
+
+// FUNCTION: 0x004E9A10
+void Endian::SwapUInt16(void* p)
+{
+    char* b = (char*)p;
+    unsigned short v = b[1] & 0xff;
+    v |= (b[0] & 0xff) << 8;
+    *(unsigned short*)p = v;
 }
 
 // From src/Core/0x004E9A20_Endian_SwapUInt64Array.cpp

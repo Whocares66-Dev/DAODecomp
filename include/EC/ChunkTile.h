@@ -60,7 +60,9 @@ public:
     virtual unsigned int vslot41();
 };
 class Job { public: virtual void Release(int); int unk4[5]; Job* child; };
-class TileFade { public: TileFade(); ~TileFade() throw(); float Begin(); void End(); unsigned char active; char pad[3]; };
+class TileFade { public: TileFade(); ~TileFade() throw(); float Begin(); void End(); unsigned char active; char pad[3];
+    static int s_activeCount;  // the fades running (Begin 0x005CBC20, End 0x005CBC60)
+};
 union __declspec(align(16)) V4 { struct { float x, y, z, w; }; __m128 m; };
 struct BoundsSphere { union { struct { float x,y,z,w; }; __m128 m; }; BoundsSphere() : x(0.0f), y(0.0f), z(0.0f) {} };
 class ChunkTile {

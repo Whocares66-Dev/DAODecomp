@@ -1,16 +1,17 @@
-
-// From src/Core/0x00413660_operator_new.cpp
-// Candidate for 0x00413660 operator_new. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
-
-struct ECMemory {
-    static void* Allocate(unsigned int size, int flags);
-};
+#include "ECMemory/ECMemory.h"
+#include "ECMemory/Pools.h"
+#include <new>
 
 // FUNCTION: 0x00413660
-void* operator_new(unsigned int size)
+void* __cdecl operator new(size_t size)
 {
     return ECMemory::Allocate(size, -1);
+}
+
+// FUNCTION: 0x004136C0
+void __cdecl operator delete(void* memory)
+{
+    ECMemory::Free(memory);
 }
 
 // From src/Core/0x004C0350_WideEqualNoCase.cpp

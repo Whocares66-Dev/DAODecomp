@@ -1,4 +1,11 @@
+#include "Pathfinding/FineSearch.h"
 #include "Pathfinding/FineSearchBase.h"
+// FUNCTION: 0x00A53850
+int Pathfinding::FineSearch::HeapFront()
+{
+    return heap[0];
+}
+
 // FUNCTION: 0x00A54A60
 Pathfinding::FineSearchBase::FineSearchBase()
 {

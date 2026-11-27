@@ -39,6 +39,8 @@
 #include "AddInsManager.h"
 #include "OnlineFeatures.h"
 #include "OfferManager.h"
+#include "GroupHostility.h"
+#include "CAmbientDialogManager.h"
 
 class EventListenerEntry : public EventListener {};
 
@@ -82,6 +84,8 @@ extern unsigned char DAT_00B59402;
 extern bool DAT_00B59409;
 extern const wchar_t DAT_00ade368[];
 extern int DAT_00AF0468;
+extern unsigned int g_timeBeforeDecay;
+extern ECBase::ECString g_emptyString;
 
 template<class T>
 static __forceinline T& DynArrayGetNoCheck(ECBase::ECDynArray<T>& arr, unsigned int i)
@@ -434,7 +438,52 @@ int CCModule::GetWaypointIdByTag(void* tag)
     return GetObjectIdByTag((ECBase::ECString *)(tag), DAT_00B59402, 0);
 }
 
-// From src/World/0x005FFD50_CCModule_UnregisterEventListener.cpp
+// FUNCTION: 0x005FF8B0
+bool CCModule::ReadFromSave()
+{
+    bool result = false;
+    if (g_clientExoApp->saveGame != 0) {
+        Gff4::BlockRef saveStruct;
+        g_clientExoApp->saveGame->GetCampaignStruct(&saveStruct);
+        if (saveStruct.block != 0) {
+            ECBase::ECString defaultArea(arrival.areaResRef.ToCString());
+            reinterpret_cast<CResRef*>(&arrival.areaResRef)->SetFromWString(saveStruct.GetStringById(0x42cc, defaultArea));
+            ECBase::ECString defaultTag(arrival.areaTag);
+            arrival.areaTag = saveStruct.GetStringById(0x42cd, defaultTag);
+            unsigned int tmp;
+            Math::Vector4f v;
+            v.x = 0.0f; v.y = 0.0f; v.z = 0.0f;
+            arrival.position = *(Math::Vector4f*)saveStruct.ReadVector3ById(&Math::Vector4f(), 0x42ce, &v);
+            v.x = 1.0f; v.y = 0.0f; v.z = 0.0f;
+            arrival.facing = *(Math::Vector4f*)saveStruct.ReadVector3ById(&Math::Vector4f(), 0x42cf, &v);
+            if (!saveStruct.IsFieldUnset(0x4073)) {
+                tmp = g_timeBeforeDecay;
+                g_timeBeforeDecay = saveStruct.GetRawDword(0x4073, &tmp);
+            } else {
+                g_timeBeforeDecay = 60000;
+            }
+            variableTable.ReadFromSave(&saveStruct, 0, true);
+            GroupHostility* hostility = g_clientExoApp->groupHostility;
+            hostility->Load(saveStruct);
+            Gff4::BlockRef journalStruct = saveStruct.GetStructField(0x4078);
+            if (journalStruct.block != 0 && journal != 0)
+                journal->ReadFromSave(&journalStruct);
+            Gff4::BlockRef worldMapStruct = saveStruct.GetStructField(0x418c);
+            if (worldMapStruct.block != 0 && worldMap != 0)
+                worldMap->ReadFromSave(&worldMapStruct);
+            Gff4::BlockRef armyStruct = saveStruct.GetStructField(0x41c8);
+            if (armyStruct.block != 0 && armyControl != 0)
+                armyControl->ReadFromSave(&armyStruct);
+            tmp = 0;
+            ECBase::ECString savedName = saveStruct.GetStringById(0x3e8e, (void**)&tmp);
+            if (savedName != &g_emptyString)
+                result = true;
+            CAmbientDialogManager::Get()->ReadFromSave(&saveStruct);
+        }
+    }
+    return result;
+}
+
 // FUNCTION: 0x005FFD50
 void CCModule::UnregisterEventListener(void* listener, int eventId)
 {

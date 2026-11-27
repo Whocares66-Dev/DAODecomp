@@ -1,5 +1,17 @@
 #include "Math/PointUA4f.h"
+#include "SmartData/Attribute.h"
+#include "GroupHostility.h"
+#include "Journal.h"
+#include "ArmyControl.h"
+#include "CAmbientDialogManager.h"
+#include "ScriptVariableTable.h"
+#include "CGameObject.h"
+#include "MapObject.h"
+#include "SaveSchema.h"
 #include "Endian.h"
+#include "ECBase/ECDynArray.h"
+#include "Gff4/Field.h"
+template<> ECBase::ECDynArray<Gff4::Field>::ECDynArray(unsigned int);
 #include "Gff4/Template.h" // verified class header (tools/adopt.py)
 #include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
 #include "Gff4/Block.h"
@@ -12,9 +24,23 @@
 // From src/Resources/0x00456140_Gff4_ReadStringPtrAt.cpp
 extern wchar_t DAT_00adef14[];
 
-namespace Gff4
-{
+namespace Gff4 {
+int __fastcall DefineSaveprofileProfileStruct(void* context, void*, RootedFile* file);
 void* ReadStringPtrAt(void* base, int offset);
+int __fastcall DefineSaveprofileAchievementStruct(void* context, void*, RootedFile* file);
+unsigned int __cdecl DefineMapTravelPointStruct(void* builder);
+unsigned int __cdecl DefinePlayerStruct(void* builder);
+unsigned int __cdecl DefineWorldMapStruct(RootedFile* file);
+unsigned int __cdecl DefineMapLocationStruct(RootedFile* file);
+unsigned int __cdecl DefineModuleStruct(RootedFile* file);
+int __fastcall DefineSaveprofileAddinStruct(void* context, void*, RootedFile* file);
+int __fastcall DefineSaveprofileAddinTokenStruct(void* context, void*, RootedFile* file);
+int __fastcall DefineSaveprofileOfferStruct(void* context, void*, RootedFile* file);
+}
+
+static __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int value)
+{
+    t.AddField(id, Gff4::FieldType(value));
 }
 
 // FUNCTION: 0x00456140
@@ -150,6 +176,56 @@ void __stdcall DefineSaveprofileAchievementStructFields(void* builder, void* fil
 namespace Gff4
 {
 unsigned int GetPrimitiveSize(unsigned int type);
+}
+
+// FUNCTION: 0x00488F80
+int __fastcall Gff4::DefineSaveprofileAddinStruct(void* context, void*, RootedFile* file)
+{
+    Template t(0x4e494441);
+    typedef void (__thiscall *DefineFields)(void*, Template*, RootedFile*);
+    reinterpret_cast<DefineFields>(&DefineSaveprofileAddinStructFields)(context, &t, file);
+    return file->AddTemplate(&t);
+}
+
+// FUNCTION: 0x00489020
+int __fastcall Gff4::DefineSaveprofileAddinTokenStruct(void* context, void*, RootedFile* file)
+{
+    Template t(0x54444441);
+    typedef void (__thiscall *DefineFields)(void*, Template*, RootedFile*);
+    reinterpret_cast<DefineFields>(&DefineSaveprofileAddinTokenStructFields)(context, &t, file);
+    return file->AddTemplate(&t);
+}
+
+// FUNCTION: 0x004890C0
+int __fastcall Gff4::DefineSaveprofileOfferStruct(void* context, void*, RootedFile* file)
+{
+    Template t(0x5246464f);
+    typedef void (__thiscall *DefineFields)(void*, Template*, RootedFile*);
+    reinterpret_cast<DefineFields>(&DefineSaveprofileOfferStructFields)(context, &t, file);
+    return file->AddTemplate(&t);
+}
+
+// FUNCTION: 0x00489160
+int __fastcall Gff4::DefineSaveprofileAchievementStruct(void* context, void*, RootedFile* file)
+{
+    Template t(0x56484341);
+    typedef void (__thiscall *DefineFields)(void*, void*, void*);
+    ((DefineFields)DefineSaveprofileAchievementStructFields)(context, &t, file);
+    return file->AddTemplate(&t);
+}
+
+// FUNCTION: 0x00489AE0
+int __fastcall Gff4::DefineSaveprofileProfileStruct(void* context, void*, RootedFile* file)
+{
+    typedef int (__thiscall *DefineSchema)(void*, RootedFile*);
+    unsigned int token = reinterpret_cast<DefineSchema>(&DefineSaveprofileAddinTokenStruct)(context, file);
+    unsigned int achievement = reinterpret_cast<DefineSchema>(&DefineSaveprofileAchievementStruct)(context, file);
+    Template t(0x464f5250);
+    typedef int (__thiscall *DefineFields)(void*, Template*, RootedFile*);
+    reinterpret_cast<DefineFields>(&DefineSaveprofileProfileStructFields)(context, &t, file);
+    AddFieldInline(t, 0x6596, achievement | 0xc0000000);
+    AddFieldInline(t, 0x65ff, token | 0xc0000000);
+    return file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x004D92C0
@@ -477,6 +553,25 @@ namespace Gff4
 {
 bool __stdcall HasPcV40Header(const void* data, unsigned int size);
 }
+// FUNCTION: 0x00602EF0
+unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile* file) {
+ Template t(0x55444f4d);
+ reinterpret_cast<void (__cdecl *)(Gff4::Template*,Gff4::RootedFile*)>(&CGameObject::DefineObjectIdField)(&t,file);
+ AddFieldInline(t,0x3e8e,14);
+ AddFieldInline(t,0x42cc,14);
+ AddFieldInline(t,0x42cd,14);
+ AddFieldInline(t,0x42ce,10);
+ AddFieldInline(t,0x42cf,10);
+ AddFieldInline(t,0x4073,5);
+ ScriptVariableTable::DefineSaveStruct(&t,file);
+ GroupHostility::Save(&t,file);
+ AddFieldInline(t,0x4078,Journal::DefineSaveStruct(file)|0x40000000);
+ AddFieldInline(t,0x418c,DefineWorldMapStruct(file)|0x40000000);
+ AddFieldInline(t,0x41c8,ArmyControl::SaveSchema(file)|0x40000000);
+ CAmbientDialogManager::DefineSaveStruct(&t,file);
+ return file->AddTemplate(&t);
+}
+
 // FUNCTION: 0x006454D0
 bool __stdcall Gff4::HasPcV40Header(const void* data, unsigned int size)
 {
@@ -498,6 +593,53 @@ void __cdecl FUN_004E9A50(double* data, int count);
 namespace Gff4
 {
 void __cdecl SwapMatrix4x4fArray(void* data, int count);
+
+// FUNCTION: 0x0069E170
+unsigned int __cdecl Gff4::DefinePlayerStruct(void* builder)
+{
+    Template t(0x52594c50);
+    AddFieldInline(t, 0x3f50, SaveSchema::MakeCRP1Template(builder) | 0x60000000);
+    AddFieldInline(t, 0x3fa7, 8);
+    AddFieldInline(t, 0x3fa8, 0);
+    AddFieldInline(t, 0x3faa, 5);
+    return ((RootedFile*)builder)->AddTemplate(&t);
+}
+
+// FUNCTION: 0x00701C10
+unsigned int __cdecl Gff4::DefineWorldMapStruct(RootedFile* schemaBuilder)
+{
+    unsigned int w = MapObject::SaveTemplate(schemaBuilder);
+    Template t(0x444c5257);
+    AddFieldInline(t, 0x418d, 0xe);
+    AddFieldInline(t, 0x418e, 0xe);
+    AddFieldInline(t, 0x418f, w | 0xc0000000);
+    AddFieldInline(t, 0x4196, 4);
+    AddFieldInline(t, 0x4197, 4);
+    return schemaBuilder->AddTemplate(&t);
+}
+
+// FUNCTION: 0x007C7420
+unsigned int __cdecl Gff4::DefineMapTravelPointStruct(void* builder)
+{
+    Gff4::Template local(0x5250414d);
+    AddFieldInline(local, 0x419a, 8);
+    AddFieldInline(local, 0x419b, 8);
+    return ((Gff4::RootedFile*)builder)->AddTemplate(&local);
+}
+
+// FUNCTION: 0x007F81A0
+unsigned int __cdecl Gff4::DefineMapLocationStruct(RootedFile* schemaBuilder)
+{
+    Template t(0x4c50414d);
+    reinterpret_cast<void (__cdecl *)(void*, void*)>(&CGameObject::DefineObjectIdField)(&t, schemaBuilder);
+    AddFieldInline(t, 0x419e, 0x11);
+    AddFieldInline(t, 0x4193, 0xe);
+    AddFieldInline(t, 0x4194, 1);
+    AddFieldInline(t, 0x4199, 1);
+    AddFieldInline(t, 0x4195, 1);
+    AddFieldInline(t, 0x4198, 1);
+    return schemaBuilder->AddTemplate(&t);
+}
 
 // FUNCTION: 0x00A2A430
 void __cdecl SwapPrimitiveArray(unsigned int type, void* data, int count)

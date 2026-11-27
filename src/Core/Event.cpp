@@ -33,3 +33,10 @@ bool Multithreading::Event::Wait(unsigned int timeoutMs)
     if (result == 0) return true;
     return false;
 }
+
+// FUNCTION: 0x004E6140
+Multithreading::Event::~Event()
+{
+    Set();
+    CloseHandle(handle);
+}

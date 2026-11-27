@@ -1,3 +1,4 @@
+#include "Messages/GFxValueDataStream.h"
 #include "ECBase/ECString.h"
 #include "MessageRegistry.h"
 #include <istream>
@@ -99,6 +100,23 @@ void* StreamReadFloat4(std::wistream* stream, float* value)
 }
 }
 
+
+namespace Messages {
+// FUNCTION: 0x00524D40
+Message* FromGFxValues(const ECBase::ECString& name, void* values, unsigned int count)
+{
+    GFxValueDataStream stream;
+    stream.SetValues(values, count);
+    ECBase::ECString fullName = EnsureMessageSuffix(name);
+    MessageFactoryRegistry* factory = MessageFactoryRegistry::Get();
+    const wchar_t* text = fullName.c_str();
+    unsigned int hash = Crc32Wide(text, fullName.size());
+    Message* message = factory->CreateByHash(hash);
+    if (message != 0)
+        message->Read(&stream);
+    return message;
+}
+}
 
 // FUNCTION: 0x00613A30
 MessageFactoryRegistry* Messages::GetBindingTextRegistry()

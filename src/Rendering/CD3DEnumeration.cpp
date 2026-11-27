@@ -64,6 +64,12 @@ void CD3DEnumeration::BuildPresentIntervalList(D3DDeviceInfo* pDeviceInfo, D3DDe
     }
 }
 
+// FUNCTION: 0x0086D060
+D3DDeviceCombo::D3DDeviceCombo()
+    : depthStencilFormatList(0), multiSampleTypeList(0), multiSampleQualityList(0), presentIntervalList(0), dsmsConflictList(0)
+{
+}
+
 // FUNCTION: 0x0086D0F0
 void CD3DEnumeration::ResetPossibleDepthStencilFormats()
 {
@@ -248,6 +254,27 @@ int CD3DEnumeration::EnumerateDeviceCombos(D3DAdapterInfo* adapter_info, D3DDevi
         }
     }
     return 0;
+}
+
+// FUNCTION: 0x0086DA10
+D3DAdapterInfo::~D3DAdapterInfo()
+{
+    displayModeList.Clear(false);
+    ECBase::ECDynArray<D3DDeviceInfo*>* v = &deviceInfoList;
+    unsigned count;
+    if (v->RawFirst() == 0)
+        count = 0;
+    else
+        count = (unsigned)(v->RawLast() - v->RawFirst());
+    unsigned i = 0;
+    if (count > 0) {
+        do {
+            D3DDeviceInfo* d = (*v)[i];
+            delete d;
+            ++i;
+        } while (i < count);
+    }
+    deviceInfoList.Clear(false);
 }
 
 // FUNCTION: 0x0086DAF0

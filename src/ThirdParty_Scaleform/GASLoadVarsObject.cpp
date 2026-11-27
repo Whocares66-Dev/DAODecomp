@@ -8,3 +8,11 @@ GASObjectInterface::ObjectType EmitGASLoadVarsObjectGetObjectType(const GASLoadV
     return object->GASLoadVarsObject::GetObjectType();
 }
 #pragma inline_depth()
+
+
+// FUNCTION: 0x009BC210
+bool GASLoadVarsObject::SetMember(GASEnvironment* env, const GASString& name, const GASValue& value, const GASPropFlags&)
+{
+    GASObject::SetMemberFlags(env->GetSC(), name, 0);
+    return GASObject::SetMember(env, name, value, GASPropFlags(0));
+}

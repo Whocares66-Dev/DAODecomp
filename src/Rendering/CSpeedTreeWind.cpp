@@ -1,3 +1,8 @@
+extern float DAT_00AE72F8;
+extern float DAT_00ADEF1C;
+extern float DAT_00AF7498;
+extern float DAT_00AF7614;
+
 #include "GraphicsStructures/CSpeedTreeWind.h"
 #include "GraphicsStructures/CSpeedTreeWind/WindInstance.h"
 #include "Gff4/StructReader.h"
@@ -43,6 +48,15 @@ void* operator new(unsigned);
 void operator delete(void*);
 void GraphicsStructures::CSpeedTreeWind::SetFloatPair_0x10(float a,float b) { unk10=a; unk14=b; }
 void GraphicsStructures::CSpeedTreeWind::SetFloat_0x20(float f) { gustFrequency=f; }
+// FUNCTION: 0x00A55C80
+GraphicsStructures::CSpeedTreeWind::OscillationParameters::OscillationParameters()
+{
+    v[0] = DAT_00AE72F8;
+    v[1] = DAT_00ADEF1C;
+    v[2] = DAT_00AF7498;
+    v[3] = DAT_00AF7614;
+}
+
 // From src/Rendering/0x00A55CF0_GraphicsStructures_CSpeedTreeWind_SetResponseAndLimit.cpp
 // FUNCTION: 0x00A55CF0
 void GraphicsStructures::CSpeedTreeWind::SetResponseAndLimit(float response, float limit)

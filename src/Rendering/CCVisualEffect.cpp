@@ -1,3 +1,6 @@
+#include "CClientExoApp.h"
+#include "SoundManager.h"
+#include "SoundPlayParams.h"
 #include "CCVisualEffect.h"
 
 #include "AnimBaseVFX.h"
@@ -249,6 +252,81 @@ __forceinline bool HasAnimationNamed(const ECBase::ECString& name, CCVisualEffec
     return effect->GetAnimation()->HasAnimationById(animationId, const_cast<ECBase::ECString*>(&name));
 }
 
+}
+
+// FUNCTION: 0x007EA220
+void CCVisualEffect::PlayPhaseSound(int phase)
+{
+    bool is9 = g_clientExoApp->GetGameMode() == 9;
+    if (phase == this->phase) {
+        return;
+    }
+    if (is9) {
+        return;
+    }
+    if (durationSound != 0) {
+        durationSound->Stop(0);
+    }
+
+    Math::Vector4f animationPosition;
+    Math::Vector4f pos;
+    pos.x = position.x;
+    pos.y = position.y;
+    pos.z = position.z;
+    AnimBase* anim = static_cast<SEffectsHolder&>(*this).GetAnimation();
+    if (anim != 0 && pos.x == 0.0f && pos.y == 0.0f) {
+        void* p = anim->GetPosition(&animationPosition);
+        pos.v = static_cast<Math::Vector4f*>(p)->v;
+    }
+    switch (phase) {
+    case 2:
+        {
+            unsigned int key = row;
+            char* e = (char*)g_visualEffectCache.GetEntry(key) + 0x6c;
+            if (*(int*)(e + 0x14) == 0) {
+                return;
+            }
+            SoundPlayParams params;
+            params.volume = GetImpactSoundVolume();
+            params.pitch = GetImpactSoundPitch();
+            params.unk0 = 3;
+            SoundManager::Get()->PlayOneShot(&GetImpactSoundName(), &pos, false, &params);
+        }
+        break;
+    case 3:
+        if (durationSound == 0) {
+            durationSound = new SoundEventInstance();
+            if (durationSound->Resolve(GetDurationSoundName(), false, false, 0)) {
+                durationSound->SetVolume(GetDurationSoundVolume());
+                durationSound->SetPitchOffset(GetDurationSoundPitch());
+            } else {
+                SoundEventInstance* snd = durationSound;
+                if (snd != 0) {
+                    delete snd;
+                    durationSound = 0;
+                }
+            }
+        }
+        if (durationSound != 0) {
+            durationSound->Set3DPosition(&pos);
+            durationSound->Start(0, false);
+        }
+        break;
+    case 4:
+        {
+            unsigned int key = row;
+            char* e = (char*)g_visualEffectCache.GetEntry(key) + 0x90;
+            if (*(int*)(e + 0x14) == 0) {
+                return;
+            }
+            SoundPlayParams params;
+            params.volume = GetCessationSoundVolume();
+            params.pitch = GetCessationSoundPitch();
+            params.unk0 = 3;
+            SoundManager::Get()->PlayOneShot(&GetCessationSoundName(), &pos, false, &params);
+        }
+        break;
+    }
 }
 
 // FUNCTION: 0x007EAB50

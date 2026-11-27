@@ -1,6 +1,7 @@
 #include "D3DDriver/D3DRenderTarget.h"
 #include <d3d9.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
+#include "D3DDriver/D3DDisplaySettings.h"
 #include "D3DDriver/D3DTexture2D.h"
 #include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DViewport.h"
@@ -125,6 +126,59 @@ void D3DDriver::D3DRenderTarget::OnDeviceLost(int unused)
     }
 }
 
+// FUNCTION: 0x00876B50
+void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9* dev)
+{
+    unsigned w = static_cast<D3DTexture2D*>(texture)->GetWidth();
+    unsigned h = static_cast<D3DTexture2D*>(texture)->GetHeight();
+    if (unk8 > 0.0f) {
+        w = static_cast<unsigned>(static_cast<unsigned>(driver->parameterCopy->width) * unk8);
+    }
+    if (unkC > 0.0f) {
+        h = static_cast<unsigned>(static_cast<unsigned>(driver->parameterCopy->height) * unkC);
+    }
+    if (unk54 == 1) {
+        IDirect3DSurface9* ds = 0;
+        dev->GetDepthStencilSurface(&ds);
+        D3DSURFACE_DESC desc;
+        ds->GetDesc(&desc);
+        if (desc.MultiSampleType != D3DMULTISAMPLE_NONE) {
+            ds->Release();
+            ds = 0;
+        }
+        depthSurface = ds;
+        if (ds) {
+            flags |= 2;
+        } else {
+            flags &= ~2u;
+        }
+    } else {
+        unsigned t = flags >> 1;
+        bool hasDepth = (t & 1) != 0;
+        bool hasStencil = (flags & 1) != 0;
+        if (hasDepth || hasStencil) {
+            if (field_0x50 != 1) {
+                dev->CreateDepthStencilSurface(w, h, depthFormat, D3DMULTISAMPLE_NONE, 0, TRUE, &depthSurface, 0);
+            } else {
+                dev->GetDepthStencilSurface(&depthSurface);
+            }
+        }
+    }
+    static_cast<D3DTexture2D*>(texture)->CreateDeviceTexture(dev, w, h);
+    IDirect3DTexture9* tex = static_cast<IDirect3DTexture9*>(static_cast<D3DTexture2D*>(texture)->GetBaseTexture());
+    IDirect3DSurface9* out = 0;
+    tex->GetSurfaceLevel(level, &out);
+    width = w;
+    height = h;
+
+    D3DViewport* vp = static_cast<D3DViewport*>(viewport);
+    if (vp) {
+        vp->Set(((int (__thiscall*)(D3DViewport*))(*(void***)vp)[3])(vp),
+                ((int (__thiscall*)(D3DViewport*))(*(void***)vp)[4])(vp), w, h, vp->GetY(), vp->GetMax());
+    }
+    colorSurface = out;
+}
+
 // FUNCTION: 0x00876D40
 void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9* device)
 {
@@ -160,4 +214,38 @@ void D3DDriver::D3DRenderTarget::GetMemoryFootprint(int* a, int* b)
         return;
     }
     *b = vf04() * vf08() * 4;
+}
+
+// FUNCTION: 0x00876F30
+void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9* device)
+{
+    if (lost) {
+        lost = false;
+        if (isBackBuffer) {
+            unsigned char b2 = (unsigned char)((flags >> 2) & 1);
+            if (b2 != 0) {
+                IDirect3DDevice9* dev = device;
+                dev->GetBackBuffer(0, backBufferIndex, D3DBACKBUFFER_TYPE_MONO, &colorSurface);
+                D3DSURFACE_DESC desc;
+                colorSurface->GetDesc(&desc);
+                width = desc.Width;
+                height = desc.Height;
+                D3DDriver::D3DViewport* vp = static_cast<D3DViewport*>(viewport);
+                if (vp != 0) {
+                    vp->Set(((int (__thiscall*)(D3DViewport*))(*(void***)vp)[3])(vp),
+                            ((int (__thiscall*)(D3DViewport*))(*(void***)vp)[4])(vp), desc.Width, desc.Height, vp->GetY(), vp->GetMax());
+                }
+            }
+            unsigned char b1 = (unsigned char)((flags >> 1) & 1);
+            if (b1 != 0 || (static_cast<unsigned char>(flags) & 1) != 0) {
+                device->GetDepthStencilSurface(&depthSurface);
+            }
+        } else {
+            if (field_0x3C != 0) {
+                CreateTexture2DTarget(device);
+            } else {
+                CreateCubeFaceTarget(device);
+            }
+        }
+    }
 }

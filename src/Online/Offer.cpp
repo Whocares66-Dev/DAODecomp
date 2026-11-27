@@ -94,3 +94,20 @@ void Offer::MarkStaleIfOlderThanADay()
         unk173 = r;
     }
 }
+
+// FUNCTION: 0x00498C10
+Offer::Offer(const ECBase::ECString& p1, const ECBase::ECString& p2, const ECBase::ECString& p3, ECBase::ECString* p4,
+             const ECBase::ECString& p5, const ECBase::ECString& p6, const ECBase::ECString& p7, const ECBase::ECString& p8,
+             const ECBase::ECString& p9, const ECBase::ECString& p10, const ECBase::ECString& p11, const ECBase::ECString& p12,
+             const ECBase::ECString& p13, const ECBase::ECString& p14,
+             unsigned char p15, unsigned char p16, unsigned char p17)
+    : unk00(p1), unk1C(p2), unk38(p3), unk58(p5), unk74(p6), unk90(p7), unkAC(p8), unkC8(p9),
+      unkE4(p10), unk100(p11), unk11C(p12), unk138(p13), unk154(p14)
+{
+    unk170 = p15;
+    unk171 = p16;
+    unk172 = p17;
+    unk173 = 0;
+    unk54 = p4->WideToLong();
+    MarkStaleIfOlderThanADay();
+}

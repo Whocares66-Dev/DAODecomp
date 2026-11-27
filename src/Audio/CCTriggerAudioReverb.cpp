@@ -1,105 +1,90 @@
 #include "CCTriggerAudioReverb.h"
-#include "Gff4/RootedFile.h" // verified class header (tools/adopt.py)
-#include <string>
-#include <vector>
-#include "CCObject.h"
+#include "CCArea.h"
 #include "CClientExoApp.h"
-#include "AIMaster.h"
-#include "Gff4/TypeWord.h"
-#include "EffectsHolder.h"
+#include "SoundManager.h"
+#include "ECStack.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
 #include <list>
 
-namespace std
-{
-template <> basic_string<wchar_t>::~basic_string();
-}
-class Attr38
-{
-public:
-    virtual ~Attr38();
-    int pad[0xD];
-};
-namespace Core
-{
-template <class T> struct ListBase {
-    void ListRemoveValue(const T* value);
-};
-}
-class SEffectsHolderBase
-{
-public:
-    virtual ~SEffectsHolderBase();
-    int pad[0x3D0 / 4 - 1];
-};
+// The executable calls these out of line.
+template<> std::pair<std::list<unsigned int>::iterator, bool>::pair();
+template<> void std::list<unsigned int>::push_back(const unsigned int& value);
 
-// These headers carry independent, incompatible legacy support declarations.
-namespace EffectDeclarations
+static __forceinline void ReverbFromTrigger(CCTriggerAudioReverb* t)
 {
-namespace Gff4
-{
-    using ::Gff4::TypeWord;
-}
-}
-template <> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
-
-// the exe calls this out of line
-namespace std
-{
-template <> void list<unsigned int>::push_back(const unsigned int& value);
-}
-class SoundManager
-{
-public:
-    static void* Get();
-    void SetReverbPreset(void* nameWString, float unused, float time);
-};
-
-// From src/Audio/0x0079B010_CCTriggerAudioReverb_GetDataClass.cpp
-// FUNCTION: 0x0079B010
-int CCTriggerAudioReverb::GetDataClass()
-{
-    return s_dataClass;
+    ECBase::ECString s;
+    s = t->reverbString;
+    SoundManager::Get()->SetReverbPreset(s, 0.0f, -1.0f);
 }
 
-// From src/Audio/0x0079BBF0_CCTriggerAudioReverb_RegisterSaveStruct.cpp
-// FUNCTION: 0x0079BBF0
-void __cdecl CCTriggerAudioReverb::RegisterSaveStruct(void* registry)
+// FUNCTION: 0x0079AB70
+void CCTriggerAudioReverb::OnExit(bool controlled)
 {
-    Gff4::Template buf(0x52415254);
-    CCTriggerAudioReverb::DefineSaveStruct(&buf, registry);
-    CCTriggerAudioReverb::s_dataClass = ((Gff4::RootedFile*)registry)->AddTemplate(&buf);
+    if (controlled) {
+        CCArea* area = GetArea();
+        if (area != 0) {
+            unsigned int v = CGameObject_data.Get();
+            area->reverbStack.ListRemoveValue(&v);
+            ECBase::ECList<unsigned int>::Cursor it;
+            reinterpret_cast<ECStack<unsigned int>*>(&area->reverbStack)->Top(&it);
+            if (it.second) {
+                unsigned int* p = area->reverbStack.DerefValidListIterator(&it);
+                unsigned int id = *p;
+                CCTriggerAudioReverb* t = static_cast<CCTriggerAudioReverb*>(g_clientExoApp->GetTriggerById(id));
+                if (t != 0) {
+                    ReverbFromTrigger(t);
+                }
+            } else {
+                area->ApplyReverbPreset(-1.0f);
+            }
+        } else {
+            SoundManager::Get()->SetReverbPreset(L"", 0.0f, -1.0f);
+        }
+    }
 }
 
-// From src/Audio/0x0079AF50_CCTriggerAudioReverb_CCTriggerAudioReverb.cpp
 // FUNCTION: 0x0079AF50
 CCTriggerAudioReverb::~CCTriggerAudioReverb()
 {
     CCArea* area = this->GetArea();
     if (area != 0) {
         unsigned int v = CGameObject_data.Get();
-        ((Core::ListBase<unsigned int>*)((char*)area + 0x12c))->ListRemoveValue(&v);
+        area->reverbStack.ListRemoveValue(&v);
     }
 }
 
-// From src/Audio/0x0079B340_CCTriggerAudioReverb_CCTriggerAudioReverb.cpp
+// FUNCTION: 0x0079B010
+int CCTriggerAudioReverb::GetDataClass()
+{
+    return s_dataClass;
+}
+
 // FUNCTION: 0x0079B340
 CCTriggerAudioReverb::CCTriggerAudioReverb()
 {
     priority = 0;
 }
 
-// From src/Audio/0x0079B3D0_CCTriggerAudioReverb_OnEnter.cpp
 // FUNCTION: 0x0079B3D0
 void CCTriggerAudioReverb::OnEnter(bool controlled)
 {
     if (controlled) {
         float time = -1.0f;
         float unused = 0.0f;
-        ((SoundManager*)SoundManager::Get())->SetReverbPreset(&this->reverbString, unused, time);
+        SoundManager::Get()->SetReverbPreset(this->reverbString, unused, time);
         CCArea* area = this->GetArea();
         if (area != 0) {
             unsigned int v = this->CGameObject_data.Get();
-            ((std::list<unsigned int>*)((char*)area + 0x12c))->push_back(v);
+            area->reverbStack.push_back(v);
         }
     }
+}
+
+// FUNCTION: 0x0079BBF0
+void __cdecl CCTriggerAudioReverb::RegisterSaveStruct(void* registry)
+{
+    Gff4::Template buf(0x52415254);
+    CCTriggerAudioReverb::DefineSaveStruct(&buf, registry);
+    CCTriggerAudioReverb::s_dataClass = ((Gff4::RootedFile*)registry)->AddTemplate(&buf);
 }

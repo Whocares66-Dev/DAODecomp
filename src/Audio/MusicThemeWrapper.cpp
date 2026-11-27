@@ -1,5 +1,8 @@
 #include "MusicThemeWrapper.h"
 #include "EclipsePrivate/CMusicThemeContent.h"
+#include "EclipsePrivate/CMusicThemeContent_FMOD.h"
+#include "EclipsePrivate/CContentRenderer.h"
+#include "SoundManager.h"
 
 // From src/Audio/0x005B6CF0_MusicThemeWrapper_MusicThemeWrapper.cpp
 // FUNCTION: 0x005B6CF0
@@ -104,4 +107,13 @@ bool MusicThemeWrapper::GetCurrentTrackName(ECBase::ECString* outName)
     if (content != 0)
         return content->GetCurrentTrackName(outName);
     return false;
+}
+
+// FUNCTION: 0x005B9710
+MusicThemeWrapper::MusicThemeWrapper()
+{
+    content = 0;
+    if (SoundManager::Get()->renderer != 0) {
+        content = SoundManager::Get()->renderer->CreateMusicThemeContent();
+    }
 }

@@ -1,10 +1,30 @@
 #include "D3DDriver/D3DBatchIndex.h"
 #include "D3DDriver/D3DStateCache.h"
 
+// The folded ResetFrequency implementation preserves the stream argument in ECX.
+namespace D3DDriver {
+typedef void (__thiscall *ResetFrequencyCall)(D3DVertexStreamDriver*, D3DStateCache*, int);
+}
+
 // FUNCTION: 0x00870880
 int D3DDriver::D3DBatchIndex::GetVertexCount()
 {
     return vertexCount;
+}
+
+// FUNCTION: 0x00870C90
+void D3DDriver::D3DBatchIndex::UnbindStreams(D3DStateCache* volatile cache, StreamBinding* binding, int unused)
+{
+    if (binding != 0) {
+        const VertexStreamBinding* streamBinding = reinterpret_cast<const VertexStreamBinding*>(binding);
+        reinterpret_cast<ResetFrequencyCall>(&D3DVertexStreamDriver::ResetFrequency)(streamBinding->stream, cache, streamBinding->number);
+    } else {
+        unsigned count = vertexStreams.size();
+        for (unsigned i = 0; i < count; ++i) {
+            reinterpret_cast<ResetFrequencyCall>(&D3DVertexStreamDriver::ResetFrequency)(*vertexStreams.GetOrDefault(i), cache, *streamNumbers.GetOrDefault(i));
+        }
+    }
+    cache->SetIndices(0, false);
 }
 
 // From src/Rendering/0x00870DE0_D3DDriver_D3DBatchIndex_Draw.cpp

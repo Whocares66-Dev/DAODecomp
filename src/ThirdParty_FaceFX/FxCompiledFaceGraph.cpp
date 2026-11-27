@@ -382,6 +382,54 @@ void FUN_00A1AB80(FxCompiledFaceGraphLink* first, FxCompiledFaceGraphLink* end)
     }
 }
 
+// FUNCTION: 0x00A1AF90
+FxArchive& FxCompiledFaceGraphHash::Serialize(FxArchive& archive)
+{
+    FxArchive* ar = &archive;
+    unsigned int count = 0;
+    if (ar->mode == 4 || ar->mode == 2 || ar->mode == 3)
+        count = CountNonEmpty();
+    ar->FUN_00A0E350(count);
+
+    unsigned int i;
+    bool saving = ar->mode == 4 || ar->mode == 2 || ar->mode == 3;
+    if (saving) {
+        for (i = 0; i < 2048; ++i) {
+            if (buckets[i].count) {
+                ar->FUN_00A0E350(i);
+                FxCompiledHashBucket& bucket = buckets[i];
+                unsigned int length = bucket.count;
+                ar->FUN_00A0E350(length);
+                FxCompiledHashEntry* item = bucket.data;
+                FxCompiledHashEntry* end = item + bucket.count;
+                for (; item != end; ++item)
+                    item->key.FUN_00A08E60(ar)->FUN_00A0E350(item->value);
+            }
+        }
+    }
+    if (!saving && (ar->mode == 0 || ar->mode == 1)) {
+        for (i = 0; i < count; ++i) {
+            unsigned int index = 0;
+            ar->FUN_00A0E350(index);
+            unsigned int length = 0;
+            ar->FUN_00A0E350(length);
+            for (unsigned int j = 0; j < length; ++j) {
+                FxCompiledHashEntry entry;
+                entry.key.FUN_00A08E60(ar)->FUN_00A0E350(entry.value);
+                // The archive uses the same array append routine for this bucket layout.
+                reinterpret_cast<FxArray<FxCompiledHashEntry>&>(buckets[index]).PushBack(entry);
+            }
+        }
+    }
+    if (ar->mode == 0 || ar->mode == 1) {
+        unk0 = 0;
+        unk4 = 0;
+        unk8 = 0;
+        unkC = 0;
+    }
+    return *ar;
+}
+
 // FUNCTION: 0x00A1B4A0
 FxCompiledFaceGraphNode::~FxCompiledFaceGraphNode() {}
 

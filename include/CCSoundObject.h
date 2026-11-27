@@ -24,7 +24,7 @@ public:
     virtual void Update();                                      // slot 87, folded Stub::NoOp 0x005BDCF0
     virtual void AIUpdate(float dt);                            // slot 88, 0x007C2150
     // its own slot
-    virtual bool CreateEventInstance();                         // slot 112, 0x007C23D0
+    virtual int CreateEventInstance();                          // slot 112, 0x007C23D0 (BOOL: the override keeps the whole eax)
 
     void Stop();                                                // 0x007C1FF0
     void Play();                                                // 0x007C20F0

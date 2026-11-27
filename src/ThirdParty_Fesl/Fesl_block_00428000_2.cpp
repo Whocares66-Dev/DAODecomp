@@ -191,41 +191,6 @@ struct Obj {
     int unk28;
 };
 
-// From src/ThirdParty_Fesl/0x00428130_FUN_00428130.cpp
-// FUNCTION: 0x00428130
-void FeslHolder::FUN_00428130(const char* src, int value) {
-    strncpy((char*)this + 0x90, src, 0x40);
-    this->value110 = value;
-}
-
-// From src/ThirdParty_Fesl/0x004281A0_FUN_004281A0.cpp
-// FUNCTION: 0x004281A0
-void ObjectAtThis::FUN_004281A0(const Copy99& source)
-{
-    *(Copy99*)((char*)this + 0x118) = source;
-}
-
-// From src/ThirdParty_Fesl/0x004281D0_FUN_004281D0.cpp
-// FUNCTION: 0x004281D0
-int __fastcall FUN_004281D0(State* self, void*, int host, int value, const Data* data) {
-    if (self->count < 4) {
-        int i = FindEntry(self);
-        self->entries[i].data = *data;
-        self->entries[i].value = value;
-        self->entries[i].lookup = DirtySDK::SocketLookup(host, 10000);
-        ++self->count;
-        if (self->count == 1) {
-            void* ptr = &self->unk4;
-            Registry* registry = self->registry;
-            for (int k = 0; k < 16; ++k) {
-                if (!registry->slots[k]) { registry->slots[k] = ptr; break; }
-            }
-        }
-        return 0;
-    }
-    return -1;
-}
-
 // From src/ThirdParty_Fesl/0x00428380_FUN_00428380.cpp
 // FUNCTION: 0x00428380
 FeslDerived* FeslDerived::Destroy(unsigned char flags) {
@@ -251,37 +216,6 @@ FeslEntry* __stdcall FUN_00428480(TagFieldOwner* owner) {
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00428530_FUN_00428530.cpp
-// FUNCTION: 0x00428530
-// Writes indexed keys and their count to the Fesl object.
-void __stdcall FUN_00428530(FeslObject* object, const char** values, unsigned count)
-{
-    int keyStorage[8];
-    char* key = (char*)keyStorage;
-    unsigned i = 0;
-    if (count > 0) {
-        do {
-            sprintf(key, DAT_00AE3BB0, i);
-            object->SetValue(key, values[i]);
-            ++i;
-        } while (i < count);
-    }
-    object->SetCount(DAT_00AE3BB8, count);
-}
-
-// From src/ThirdParty_Fesl/0x00428640_FUN_00428640.cpp
-// FUNCTION: 0x00428640
-void __stdcall FUN_00428640(FeslRequest* request, const char* key, int ownerType, int minRank, int maxRank, unsigned periodId, int periodPast, int rankOrder)
-{
-    request->FUN_00424690("key", key);
-    request->FUN_00424580("ownerType", ownerType);
-    request->FUN_00424580("minRank", minRank);
-    request->FUN_00424580("maxRank", maxRank);
-    request->FUN_00424580("periodId", FUN_0041E160(periodId));
-    request->FUN_00424580("periodPast", periodPast);
-    request->FUN_00424580("rankOrder", rankOrder);
-}
-
 // From src/ThirdParty_Fesl/0x004286D0_FUN_004286D0.cpp
 // FUNCTION: 0x004286D0
 void FUN_004286D0_this::Forward(TxnObject* obj, int a, int b, int c,
@@ -305,22 +239,4 @@ void __stdcall FUN_00428810(FeslObj *param_1, const char *param_2, unsigned para
 	param_1->FUN_00424690("key", param_2);
 	unsigned uVar2 = FUN_0041e160(param_3);
 	param_1->FUN_00424580("periodId", uVar2);
-}
-
-// From src/ThirdParty_Fesl/0x00428BC0_FUN_00428BC0.cpp
-// FUNCTION: 0x00428BC0
-void __stdcall FUN_00428BC0(FeslPacket* packet)
-{
-    packet->FUN_0041FE20();
-    packet->type = 0x524c5354;
-    packet->state = 3;
-}
-
-// From src/ThirdParty_Fesl/0x00428BE0_FUN_00428BE0.cpp
-// FUNCTION: 0x00428BE0
-void __stdcall FUN_00428BE0(Obj* p, int a, int c) {
-    p->Init();
-    p->tag = 0x47444154;
-    p->unk28 = 3;
-    p->unk20 = -0x70;
 }

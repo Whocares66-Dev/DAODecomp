@@ -606,6 +606,15 @@ static inline bool FindLocalValue(const GASEnvironment* env, const GASString& va
 
 // Looks a simple (non-path) name up: with-stack objects, locals, 'arguments', 'super', 'this', the target's members,
 // _root/_global/_levelN, then the global object.
+// FUNCTION: 0x0093ACF0
+GASObject* GASEnvironment::OperatorNew(GASObject* package, const GASString& className, int nargs, int argsTopOff)
+{
+    GASValue value;
+    if (package->GetMember(this, className, &value) && value.IsFunction())
+        return OperatorNew(value.ToFunction(this), nargs, argsTopOff);
+    return 0;
+}
+
 // FUNCTION: 0x0093CC30
 void GASEnvironment::SetLocal(const GASString& name, const GASValue& value)
 {

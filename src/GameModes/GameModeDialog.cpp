@@ -49,6 +49,13 @@ template<> const std::ctype<wchar_t>& __cdecl std::use_facet<std::ctype<wchar_t>
 #include "Stub.h"
 #include "WideStringStream.h"
 #include <vector>
+#include "Math/Vector3f.h"
+#include <xmmintrin.h>
+#include <intrin.h>
+#include "Gff4/GenericRef.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/TemplateView.h"
+#pragma intrinsic(_ReadBarrier)
 
 typedef LocString (Conversation::*GetLineLocStringVal)(unsigned int);
 
@@ -191,6 +198,18 @@ void GameModeDialog::SetNPCLine(const ECBase::ECString& text, int hasVO)
     conversationData.SetTextAndHasVO(text, hasVO);
 }
 
+// FUNCTION: 0x0068CFA0
+void* __cdecl GetHeroCreature(void)
+{
+    CClientExoApp* app = g_clientExoApp;
+    if (app == 0) {
+        return 0;
+    }
+    CCParty* party = app->GetParty();
+    unsigned int hero = party->GetHero();
+    return app->GetCreatureById(hero);
+}
+
 // FUNCTION: 0x0068D020
 bool GameModeDialog::QueueReply(unsigned int index)
 {
@@ -316,6 +335,117 @@ bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage& 
     if (take) return TakeReply(0);
     skipped = false;
     return false;
+}
+
+// 0x0068CC60, a file-local helper; the call passes the dialog in ECX.
+namespace GUI {
+void __fastcall InvokeConversationOnNPCLineFinished(GameModeDialog* dialog);
+}
+
+// Vector3::Magnitude (0x00451990, src/Core/Vector3.cpp): its body visible here lets VC8 reuse the distance's and the
+// focus name's stack slots in Update, as the original does.
+inline __declspec(noinline) float Vector3::Magnitude(const Vector3& v)
+{
+    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+// x, y and z of a position, as a 16-aligned 3-vector (fld/fstp each).
+static __forceinline Vector3f PositionXYZ(const Math::Vector4f& p)
+{
+    return Vector3f(*reinterpret_cast<const Vector3*>(&p));
+}
+
+static __forceinline Vector3f operator-(const Vector3f& a, const Vector3f& b)
+{
+    Vector3f v;
+    *(__m128*)&v = _mm_sub_ps(*(const __m128*)&a, *(const __m128*)&b);
+    return v;
+}
+
+// The resource name is the caller's temporary, converted from the literal at the call.
+static __forceinline Renderer::FrameBufferResource* FindEffectResource(Renderer::FrameBufferEffect* effect,
+    const ECBase::ECString& name)
+{
+    return effect->FindResource(&name);
+}
+
+static __forceinline bool CanTakeFinishedCutReply(GameModeDialog* d)
+{
+    if (d->lineTimer >= 0.0f) {
+        d->conversation->OfferReplies(d->npcLine);
+        d->lineTimer = -1.0f;
+        return !d->finished && d->lineHasCut && d->lineCutscene != 0 && d->lineCutscene->IsFinished();
+    }
+    return true;
+}
+
+static __forceinline bool IsSpeakerVoiceFinished(GameModeDialog* d)
+{
+    CGameObject* gameObject = g_clientExoApp->GetGameObjectById(d->speakerId);
+    if (gameObject) {
+        CCObject* speaker = reinterpret_cast<CCObject*>(gameObject->vf18());
+        if (speaker) {
+            AnimBase* anim = static_cast<SEffectsHolder*>(speaker)->GetAnimation();
+            return anim->HasVoice() && anim->IsVoiceFinished();
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x0068DDD0
+void GameModeDialog::Update(float dt)
+{
+    if (queuedReply != -1) {
+        TakeReply(queuedReply);
+        queuedReply = -1;
+    }
+    if (!finished) {
+        inputLockout -= dt;
+        CCObject* partner = (CCObject*)GetCameraPartner();
+        if (lineHasCut) {
+            if (partner) partner->SetFade(1.0f, false);
+            if (lineCutscene) {
+                if (lineCutscene->IsFinished()) {
+                    if (CanTakeFinishedCutReply(this) && offeredReplies.size() == 1 && !continueWaitsForClick &&
+                        (*static_cast<unsigned*>(offeredReplies.At(0)) == -1 ||
+                         conversation->GetLineLocString(*static_cast<unsigned*>(offeredReplies.At(0))).GetText()->size() == 0)) {
+                        TakeReply(0);
+                        inputLockout = 1.0f;
+                    }
+                }
+                if (lineCutscene) lineCutscene->Update(dt);
+            }
+        } else {
+            bool empty = offeredReplies.Count() == 1 &&
+                (*static_cast<unsigned*>(offeredReplies.At(0)) == -1 ||
+                 conversation->GetLineLocString(*static_cast<unsigned*>(offeredReplies.At(0))).GetText()->size() == 0);
+            if (empty) {
+                if (IsSpeakerVoiceFinished(this)) {
+                    QueueReply(0);
+                    inputLockout = 1.0f;
+                }
+            } else {
+                if (IsSpeakerVoiceFinished(this)) GUI::InvokeConversationOnNPCLineFinished(this);
+            }
+            if (partner) partner->SetFade(0.0f, false);
+            PlaceDialogueCamera();
+            CCObject* obj = g_clientExoApp->GetObjectById(speakerId);
+            if (obj != 0 && cameraRig != 0 && depthOfFieldEffect != 0) {
+                const float distance = Vector3::Magnitude(
+                    *reinterpret_cast<const Vector3*>(&(PositionXYZ(cameraRig->finalPosition) - PositionXYZ(obj->position))));
+                Renderer::FrameBufferResource* resource = FindEffectResource(depthOfFieldEffect, L"focus");
+                if (resource) dynamic_cast<Renderer::FBFloat32Resource*>(resource)->SetValue(distance);
+            }
+        }
+        if (!finished && lineTimer >= 0.0f) {
+            lineTimer -= dt;
+            if (lineTimer <= 0.0f && conversation) {
+                conversation->OfferReplies(npcLine);
+                lineTimer = -1.0f;
+            }
+        }
+    }
+    GameMode::Update(dt);
 }
 
 // FUNCTION: 0x0068EF10
@@ -612,6 +742,81 @@ void GameModeDialog::AddResponse(int reply_index)
     } else {
         conversationData.AddResponse(g_emptyString, 0);
     }
+}
+
+// A list element's reference, built in place as the call's temporary.
+static __forceinline void ReadListStruct(Gff4::StructReader* out, Gff4::ImageHeader* image, unsigned int size, int offset, unsigned int type)
+{
+    Gff4::GenericRef ref;
+    ref.block = (Gff4::Block*)image;
+    ref.imageSize = size;
+    ref.a = offset;
+    ref.unkC = type;
+    ref.GetStructReader((unsigned int*)out);
+}
+
+// FUNCTION: 0x00690B70
+void GameModeDialog::ShowResponses(std::vector<unsigned int>* replies, unsigned int continueWaits)
+{
+    ECBase::ECDynArray<unsigned int>& ids = *static_cast<ECBase::ECDynArray<unsigned int>*>(replies);
+    conversationData.ClearResponses();
+    offeredReplies.operator=(reinterpret_cast<ECBase::ECDynArray<int>&>(ids));
+    continueWaitsForClick = *(bool*)&continueWaits;
+    if (lineCutscene != 0 && !lineCutscene->playUntilVoCompletes) {
+        continueWaitsForClick = false;
+    }
+    unsigned int found = 0xffffffff;
+    unsigned int i = 0;
+    for (; i < replies->size(); ++i) {
+        if (ids[i] == 0xffffffff) {
+            break;
+        }
+        unsigned int id = ids[i];
+        *(unsigned char*)&continueWaits = 0;
+        Gff4::StructReader root;
+        conversation->dlgImage.GetRootStructReader(&root);
+        int tvBuf[4];
+        void* fld = root.GetTemplateView(tvBuf)->FindFieldById(0x2ee2);
+        int ofs;
+        int listPtr;
+        Gff4::ImageHeader* gImage;
+        unsigned int gSize;
+        if (fld == 0 || (ofs = *(int*)((char*)root.dataPtr + *(int*)((char*)fld + 8))) == -1) {
+            listPtr = 0;
+            gImage = 0;
+            gSize = 0;
+        } else {
+            const int dataBase = root.image->dataBase;
+            listPtr = (int)root.image + ofs + dataBase;
+            gImage = root.image;
+            gSize = root.imageSize;
+        }
+        int offset = *(int*)(listPtr + 8 + id * 8);
+        _ReadBarrier();
+        Gff4::StructReader sub;
+        ReadListStruct(&sub, gImage, gSize, offset, *(unsigned short*)(listPtr + 4 + id * 8));
+        int tvBuf2[4];
+        void* fld2 = sub.GetTemplateView(tvBuf2)->FindFieldById(0x2fb7);
+        unsigned char ok = sub.ReadByte(fld2, (unsigned char*)&continueWaits);
+        if (ok != 0) {
+            AddResponse(ids[i]);
+            continueWaits = offeredReplies[i];
+            for (unsigned int k = i; k > 0; k--) {
+                offeredReplies[k] = offeredReplies[k - 1];
+            }
+            offeredReplies[0] = continueWaits;
+            found = i;
+            break;
+        }
+    }
+    i = 0;
+    for (; i < replies->size(); ++i) {
+        if (i != found) {
+            AddResponse(ids[i]);
+        }
+    }
+    conversationData.responses.NotifyObservers();
+    conversationData.responsesReady.Set(true);
 }
 
 // FUNCTION: 0x00690E70

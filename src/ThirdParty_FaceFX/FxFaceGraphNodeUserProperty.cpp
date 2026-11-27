@@ -45,6 +45,26 @@ void FxFaceGraphNodeUserProperty::FUN_00A132F0(unsigned int value)
         unkC = value;
 }
 
+// FUNCTION: 0x00A13350
+void FxFaceGraphNodeUserProperty::FUN_00A13350(const FxString& value)
+{
+    if (unk8 == 3) {
+        FxString* destination = strings.data;
+        // Transfer the copied buffer to the property before releasing its old buffer.
+        unsigned int storage[sizeof(FxArrayBase<char>) / sizeof(unsigned int)];
+        FxArrayBase<char>* replacement = reinterpret_cast<FxArrayBase<char>*>(storage);
+        replacement->FxArrayBase<char>::FxArrayBase(value.buf);
+        char* oldData = static_cast<char* volatile&>(destination->buf.data);
+        char* data = static_cast<char* volatile&>(replacement->data);
+        unsigned int capacity = static_cast<volatile unsigned&>(replacement->size);
+        destination->buf.data = data;
+        unsigned int oldCapacity = destination->buf.size;
+        destination->buf.size = capacity;
+        destination->buf.length = static_cast<volatile unsigned&>(replacement->length);
+        FxFree(oldData, oldCapacity);
+    }
+}
+
 // FUNCTION: 0x00A13630
 template<>
 void FxArray<FxString>::PushBack(const FxString& value)
@@ -67,6 +87,38 @@ void FxArray<FxString>::PushBack(const FxString& value)
         CopyConstructString(data + count, value);
         ++count;
     }
+}
+
+// FUNCTION: 0x00A137D0
+template<>
+FxArchive& FxArray<FxString>::Serialize(FxArchive& archive)
+{
+    FxArchive* ar = &archive;
+    if (ar->GetArchiveVersion() < 0x6a4 && ar->IsLoading()) {
+        unsigned short version = 0;
+        ar->FUN_00A0E2E0(version);
+    }
+
+    unsigned int length = count;
+    ar->FUN_00A0E350(length);
+    bool saving = ar->mode == 4 || ar->mode == 2 || ar->mode == 3;
+    if (saving) {
+        for (unsigned int i = 0; i < length; ++i)
+            data[i].FUN_00A08E60(ar);
+    }
+    if (!saving) {
+        FxArray replacement(length);
+        for (unsigned int i = 0; i < length; ++i) {
+            FxString* item = replacement.data + i;
+            new (item) FxString;
+            item->FUN_00A08E60(ar);
+        }
+        replacement.count = length;
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
+    }
+    return *ar;
 }
 
 // FUNCTION: 0x00A13940

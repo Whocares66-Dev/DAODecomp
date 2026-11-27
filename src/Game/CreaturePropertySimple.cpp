@@ -1,5 +1,6 @@
 #include "CreaturePropertySimple.h"
 #include "CreatureProperty.h"
+#include "CreatureProperties.h"
 #include "DerivedFunctionality.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Template.h"
@@ -21,12 +22,6 @@ __declspec(noinline) DerivedFunctionality::DerivedFunctionality(void *stats, int
     owner = (CreatureProperties *)stats;
     evaluating = false;
 }
-
-class CreaturePropertyTarget {
-public:
-    int pad0[8];      // +0x00 .. +0x1F
-    bool flag;        // +0x20
-};
 
 namespace Math {
 float __cdecl Clamp(float value, float maximum, float minimum);
@@ -70,9 +65,9 @@ CreaturePropertySimple::CreaturePropertySimple(void* stats, int linkIndex)
 void CreaturePropertySimple::SetBase(float value)
 {
     base = value;
-    CreaturePropertyTarget* t = (CreaturePropertyTarget *)(owner);
+    CreatureProperties* t = owner;
     if (t != 0) {
-        t->flag = true;
+        t->dirty = true;
     }
 }
 
@@ -82,6 +77,17 @@ float CreaturePropertySimple::GetTotal()
     float lo = this->minimum;
     float hi = this->maximum;
     return Math::Clamp(DerivedFunctionality::Evaluate() + this->base, hi, lo);
+}
+
+// FUNCTION: 0x0079C9B0
+void* CreaturePropertySimple::Clone(void* stats)
+{
+    void* storage = ::operator new(sizeof(CreaturePropertySimple));
+    if (storage != 0) {
+        CreaturePropertySimple* copy = static_cast<CreaturePropertySimple*>(storage);
+        return &copy->CreaturePropertySimple::CreaturePropertySimple(this, stats);
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0079C9E0

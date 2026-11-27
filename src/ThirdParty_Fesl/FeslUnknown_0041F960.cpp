@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /arch:SSE2 /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/Debug.h"
@@ -33,6 +33,10 @@ namespace DirtySDK
 {
 int Base64Decode(int length, const unsigned char* input, void* out);
 }
+
+int FUN_0041E160(unsigned value);
+extern const char DAT_00AE3BB0[];
+extern const char DAT_00AE3BB8[];
 
 namespace Fesl
 {
@@ -709,3 +713,74 @@ void FeslUnknown_0041F960::FUN_004249C0(const char* key, const unsigned char* va
 }
 
 } // namespace Fesl
+
+#pragma pack(push, 1)
+struct MaskTextBuffer {
+    char first;
+    int words[7];
+    short tail;
+    char last;
+};
+#pragma pack(pop)
+
+// Formats a mask as a comma-separated list of bit indices.
+// FUNCTION: 0x004277E0
+void FUN_004277E0(Fesl::FeslUnknown_0041F960* object, const char* name, unsigned mask)
+{
+    MaskTextBuffer buffer = {0};
+    char* p = reinterpret_cast<char*>(&buffer);
+    bool first = true;
+    for (int i = 0; i < 7; ++i) {
+        unsigned bit;
+        switch (i) {
+        case 0: bit = 1; break;
+        case 1: bit = 2; break;
+        case 2: bit = 4; break;
+        case 3: bit = 8; break;
+        case 4: bit = 16; break;
+        case 5: bit = 32; break;
+        case 6: bit = 64; break;
+        default: bit = 1; break;
+        }
+        if (mask & bit) {
+            int written;
+            if (first) {
+                first = false;
+                written = sprintf(reinterpret_cast<char*>(&buffer), "%d", i);
+            } else {
+                written = sprintf(p, ",%d", i);
+            }
+            p += written;
+        }
+    }
+    object->FUN_00424690(name, reinterpret_cast<char*>(&buffer));
+}
+
+// FUNCTION: 0x00428530
+// Writes indexed keys and their count to the Fesl object.
+void __stdcall FUN_00428530(Fesl::FeslUnknown_0041F960* object, const char** values, unsigned count)
+{
+    int keyStorage[8];
+    char* key = (char*)keyStorage;
+    unsigned i = 0;
+    if (count > 0) {
+        do {
+            sprintf(key, DAT_00AE3BB0, i);
+            object->FUN_00424690(key, values[i]);
+            ++i;
+        } while (i < count);
+    }
+    object->FUN_00424580(DAT_00AE3BB8, count);
+}
+
+// FUNCTION: 0x00428640
+void __stdcall FUN_00428640(Fesl::FeslUnknown_0041F960* request, const char* key, int ownerType, int minRank, int maxRank, unsigned periodId, int periodPast, int rankOrder)
+{
+    request->FUN_00424690("key", key);
+    request->FUN_00424580("ownerType", ownerType);
+    request->FUN_00424580("minRank", minRank);
+    request->FUN_00424580("maxRank", maxRank);
+    request->FUN_00424580("periodId", FUN_0041E160(periodId));
+    request->FUN_00424580("periodPast", periodPast);
+    request->FUN_00424580("rankOrder", rankOrder);
+}

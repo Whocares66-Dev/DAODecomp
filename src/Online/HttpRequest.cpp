@@ -20,6 +20,14 @@ Online::XMLAttributesPair::~XMLAttributesPair()
 }
 
 // From src/Online/0x004B1CB0_Online_HttpRequest_BuildHeaders.cpp
+// FUNCTION: 0x00489640
+Online::HttpRequest::HttpRequest(unsigned type, bool withDefaults)
+    : enabled(1), type(type), parameters(ECBase::ECString()), headers(ECBase::ECString())
+{
+    if (withDefaults)
+        AddDefaultParameters();
+}
+
 // FUNCTION: 0x004B1CB0
 void Online::HttpRequest::BuildHeaders(ECBase::ECString& out)
 {

@@ -2625,7 +2625,7 @@ address	name	where	decompiled
 0x004A2AE0	OfferManager::~OfferManager	cpp	yes
 0x004A2BA0	OfferManager::ReleaseAllOfferSources	cpp	yes
 0x004A3CC0	OfferManager::SnapshotAddInItems	cpp	yes
-0x004A3D40	OfferManager::LoadOffers	cpp	no
+0x004A3D40	OfferManager::LoadOffers	cpp	yes
 0x004A48A0	OfferManager::ReloadOffers	cpp	yes
 0x004A48C0	OfferManager::OfferManager	cpp	yes
 0x004A49B0	DADM::PacketBuffer::PacketBuffer	cpp	yes
@@ -8184,7 +8184,7 @@ address	name	where	decompiled
 0x00648DA0	World::IsRayClear	cpp	yes
 0x00648FC0	World::RaycastObjectIds	cpp	yes
 0x006490B0	World::SweepCapsuleNearest	cpp	no
-0x006493E0	World::OverlapSphereNearest	cpp	no
+0x006493E0	World::OverlapSphereNearest	cpp	yes
 0x006497A0	World::Raycast	cpp	no
 0x00649990	ClientAIMaster::DiscardDelayedPayload	cpp	yes
 0x006499D0	ClientAIMaster::IsFrontEventDue	cpp	yes
@@ -11115,7 +11115,7 @@ address	name	where	decompiled
 0x0071EF00	CCCreatureStats::RemoveAbility	cpp	yes
 0x0071F160	CCCreatureStats::ForScript_CharGen_ClearAbilityList	cpp	yes
 0x0071F1F0	CCCreatureStats::LoadTemplateAbilityLists	cpp	yes
-0x0071F230	CCCreatureStats::SetQuickslot	cpp	no
+0x0071F230	CCCreatureStats::SetQuickslot	cpp	yes
 0x0071F520	CCCreatureStats::LoadFromTemplate	cpp	yes
 0x0071F620	GUI::GUICredits::Close	cpp	yes
 0x0071F6C0	GUI::GUICredits::~GUICredits	cpp	yes
@@ -12223,7 +12223,7 @@ address	name	where	decompiled
 0x0075F640	PlotManager::HasFlag	cpp	yes
 0x0075F710	PlotManager::GetFlagRewardId	cpp	yes
 0x0075F7E0	PlotManager::SetPlotFlag	cpp	yes
-0x00760250	PlotManager::ShowAllCodexEntries	cpp	no
+0x00760250	PlotManager::ShowAllCodexEntries	cpp	yes
 0x00760460	PartyFollow::SetCatchUp	cpp	yes
 0x00760520	PartyFollow::GetSlotLength	cpp	yes
 0x007605B0	PartyFollow::SlotLocation	cpp	yes

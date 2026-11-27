@@ -5,13 +5,17 @@
 #include "C2DASource.h"
 #include "ECBase/ECString.h"
 #include "IdMap.h"
+#include "ECBase/ECHashMap.h"
 #include "StringMap.h"
 
 extern CRules* g_rules;
 extern unsigned char g_animNamesLoaded;
+extern ECBase::ECString g_emptyString;
 extern const wchar_t DAT_00adee0c[];
 
 typedef stdext::hash_map<unsigned int, ECBase::ECString> AnimNameMap;
+template<> AnimNameMap::size_type AnimNameMap::count(const unsigned int&) const;
+template<> ECBase::ECString* ECBase::ECHashMap<unsigned int, ECBase::ECString>::Find(const unsigned int&);
 template<> AnimNameMap::iterator AnimNameMap::lower_bound(const unsigned int&);
 
 namespace GdaTables {
@@ -218,6 +222,26 @@ void GdaTables::ClearAnimNames()
         s_animIdByName.map.clear();
         g_animNamesLoaded = 0;
     }
+}
+
+static __forceinline bool ContainsAnimationName(const unsigned int& key)
+{
+    return g_rules != 0 && static_cast<unsigned char>(GdaTables::s_animNameById.map.count(key)) != 0;
+}
+
+// FUNCTION: 0x005CB720
+ECBase::ECString* GdaTables::GetAnimName(unsigned int animId, unsigned char* flag)
+{
+    *flag = 0;
+    if (g_animNamesLoaded == 0 && !LoadAnimNames()) {
+        return &g_emptyString;
+    }
+    if (!ContainsAnimationName(animId)) {
+        return &g_emptyString;
+    }
+    *flag = 1;
+    // The executable uses the shared ECHashMap lookup on IdMap's table and fallback.
+    return reinterpret_cast<ECBase::ECHashMap<unsigned int, ECBase::ECString>&>(s_animNameById).Find(animId);
 }
 
 // FUNCTION: 0x005CB780

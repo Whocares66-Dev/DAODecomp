@@ -174,6 +174,27 @@ bool WorldDatabase::TakeId(unsigned int id, int group)
     return result;
 }
 
+// FUNCTION: 0x004D5EB0
+void* WorldDatabase::FindObject(unsigned int id, bool take)
+{
+    if (id == 0xffffffff) {
+        return 0;
+    }
+    EC::WDObject* object = *Find(id);
+    if (object != 0) {
+        bool ok;
+        if (take) {
+            ok = AddObjectRef(object, 0);
+        } else {
+            ok = AddObjectRefAlt(object, 0);
+        }
+        if (!ok) {
+            object = 0;
+        }
+    }
+    return object;
+}
+
 // FUNCTION: 0x004D5F00
 bool WorldDatabase::GetObjectIds(std::vector<unsigned int>& outIds)
 {

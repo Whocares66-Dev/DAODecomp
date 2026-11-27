@@ -113,13 +113,3 @@ void FeslObject::FUN_0041E2D0(int value)
         ++i;
     }
 }
-
-// From src/ThirdParty_Fesl/0x0041E7E0_FUN_0041E7E0.cpp
-// FUNCTION: 0x0041E7E0
-int FUN_0041E7E0(int a, int b, int c)
-{
-    FeslThing* thing = DAT_00C1D9E4->thing;
-    if (thing)
-        return thing->FUN_0041E5B0(a, b, c);
-    return -1;
-}

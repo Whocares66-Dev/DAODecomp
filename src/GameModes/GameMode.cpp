@@ -39,6 +39,18 @@ extern LodManager g_lodManager;
 
 void* GetControlledCreature();
 
+// Slot 71 of the GUI system (0x11C) answers in al: the header declares it void.
+static __forceinline bool IsCursorOverGUI(IGUISystem* gui)
+{
+    return ((bool (__thiscall*)(IGUISystem*))(*(void***)gui)[71])(gui);
+}
+
+static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Activate(&slot, name);
+}
+
 __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
 {
     int slot = slotIndex;
@@ -144,8 +156,9 @@ static __forceinline void ClearTokenObject(const ECBase::ECString& name)
     tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString*>(&name)));
 }
 
+// Inline linkage keeps VC8 from propagating the callee's register usage into RegisterClass.
 // FUNCTION: 0x0064CAF0
-Messages::ClassInfo* GameMode::StaticClassInfo() throw()
+inline __declspec(noinline) Messages::ClassInfo* GameMode::StaticClassInfo() throw()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
@@ -173,6 +186,19 @@ SmartData::SmartObject* GameMode::Clone()
 {
     return new GameMode(*this);
 }
+
+#pragma warning(push)
+#pragma warning(disable : 4716)
+
+// FUNCTION: 0x0064D410
+int GameMode::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        SmartData::SmartObject::RegisterClass();
+        GameMode::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
 
 // From src/GameModes/0x0068CD50_GameModeDialog_UpdateCursorShape.cpp
 // FUNCTION: 0x0068CD50
@@ -299,6 +325,16 @@ void GameMode::OnPausedChanged(bool paused)
                 ((Stub*)g_clientExoApp->GetModule()->field_0x498)->ClearByte_0x84();
             }
         }
+    }
+}
+
+// FUNCTION: 0x00694730
+void GameMode::UpdateInputContext()
+{
+    if (IsCursorOverGUI(g_clientExoApp->guiSystem)) {
+        ActivateInputMode(2, L"CursorOverGUI");
+    } else {
+        DeactivateInputMode(2, L"CursorOverGUI");
     }
 }
 

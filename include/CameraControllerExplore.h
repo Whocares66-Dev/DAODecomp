@@ -57,7 +57,7 @@ public:
     void UpdateFocus(float dt);  // 0x00771250
     void UpdateUsageStats(float dt);  // 0x0076F750
     void UpdateViewSwitch(float dt);  // 0x0076FBF0
-    bool ObjectScreenPosition(CCObject* object, const Math::Vector4f* offset);  // 0x0076EBE0
+    unsigned char ObjectScreenPosition(CCObject* object, const Math::Vector4f* offset);  // 0x0076EBE0: IsObjectOnScreen's result
     bool PartyInView(CCObject* obj, PartyMembers* party, Math::Vector4f* offset);  // 0x00770230
     void PullToParty(float dt, bool inView, PartyMembers* party);  // 0x0076FDD0
     void KeepInView(CCObject* leader, PartyMembers* party);  // 0x00770BB0

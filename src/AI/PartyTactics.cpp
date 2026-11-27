@@ -63,6 +63,14 @@ template<> inline ECBase::ECDynArray<unsigned int>::~ECDynArray() {}
 #include "LoadPresetMessage.h"
 #include "Messages/MessageFactoryRegistry.h"
 
+#pragma intrinsic(_ReadWriteBarrier)
+
+template<> __declspec(noinline) ECBase::ECDynArray<unsigned>*
+SmartData::Attribute<ECBase::ECDynArray<unsigned> >::GetValueAddress()
+{
+    return &value;
+}
+
 typedef SmartData::Attribute<int> IntAttr;
 typedef ECBase::ECDynArray<PartyTacticEntry*> TacticArray;
 
@@ -622,6 +630,69 @@ void PartyTactics::RegisterHandler_SavePresetMessage()
     }
     reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()),
         reinterpret_cast<unsigned int*>(&SavePresetMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+static __forceinline const unsigned& PartyPoolMemberAt(const ECBase::ECDynArray<unsigned>& pool, unsigned index)
+{
+    const unsigned* first = pool.RawFirst();
+    if (!first || index >= pool.InlineSize()) return pool.s_default;
+    _ReadWriteBarrier();
+    return first[index];
+}
+
+// FUNCTION: 0x007AEB50
+bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<unsigned int>* ids, std::vector<unsigned int>* objects)
+{
+    struct { int active; int base; unsigned object; int count; } values;
+    bool result = false;
+    C2DASource* table = g_rules->gdaStore->FindTable(0x89);
+    if (table != 0) {
+        CCParty* party = g_clientExoApp->GetParty();
+        values.count = table->vf14();
+        int row = 0;
+        if (values.count > 0) do {
+            unsigned int rowId = 0;
+            unsigned char perMember;
+            unsigned char allowsTargetOne;
+            table->GetIntByRowIndex(row, 0x66fbc936, (int*)&rowId);
+            bool ok = table->GetIntByRowId(rowId, 0x2a1af533, &values.active);
+            ok = ok & table->GetIntByRowId(rowId, 0x56bb2ec7, &values.base);
+            ok = ok & table->GetBoolByRowId(rowId, 0x1f36ea4e, &perMember);
+            ok = ok & table->GetBoolByRowId(rowId, 0x0a7453a1, &allowsTargetOne);
+            if (ok && values.active != 0 && values.base == conditionBase &&
+                (allowsTargetOne == 1 || target != 1)) {
+                if (perMember != 0) {
+                    for (int idx = 0; idx < party->GetPartyPoolCount(); ++idx) {
+                        unsigned int memberId = PartyPoolMemberAt(*party->poolMembers.GetValueAddress(), idx);
+                        unsigned int heroId = party->GetHero();
+                        if (memberId != heroId) {
+                            result = true;
+                            if (ids == 0) {
+                                return true;
+                            }
+                            ids->push_back(rowId);
+                            if (objects != 0) {
+                                values.object = memberId;
+                                objects->push_back(values.object);
+                            }
+                        }
+                    }
+                } else {
+                    result = true;
+                    if (ids == 0) {
+                        return true;
+                    }
+                    ids->push_back(rowId);
+                    if (objects != 0) {
+                        values.object = 0xffffffff;
+                        objects->push_back(values.object);
+                    }
+                }
+            }
+            ++row;
+        } while (row < values.count);
+    }
+    return result;
 }
 
 // FUNCTION: 0x007AED50

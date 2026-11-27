@@ -105,61 +105,12 @@ struct FeslRecord { int unk0; FeslField unk4; FeslField unk10; };
 struct FeslContext { void FUN_00424690(const char *, const char *); };
 // Reads two fields and forwards their text to the context.
 
-// From src/ThirdParty_Fesl/0x00428B60_FUN_00428B60.cpp
-// FUNCTION: 0x00428B60
-Entry* __stdcall FUN_00428B60(Query* query)
-{
-    int key = query->key;
-    if (key == -1)
-        return 0;
-    Entry** link = &DAT_00BF13B0;
-    Entry* item = DAT_00BF13B0;
-    while (item != 0) {
-        if (item->key == key)
-            return *link;
-        ++link;
-        item = *link;
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x00429350_FUN_00429350.cpp
-// FUNCTION: 0x00429350
-void __stdcall FUN_00429350(FeslObject* self, int a, int b, int c) {
-    self->FUN_0041FE20();
-    self->unk18 = 0x504c5654;
-    self->unk28 = 3;
-    self->FUN_00424580("LID", a);
-    self->FUN_00424580("GID", b);
-    self->FUN_00424580("PID", c);
-}
-
-// From src/ThirdParty_Fesl/0x00429660_FUN_00429660.cpp
-// FUNCTION: 0x00429660
-void __stdcall FUN_00429660(FeslObject* self, int a, int b, int c) {
-    self->FUN_0041FE20();
-    self->unk18 = 0x44514547;
-    self->unk28 = 3;
-    self->FUN_00424580("LID", a);
-    self->FUN_00424580("GID", b);
-    self->FUN_00424580("PID", c);
-}
-
 // From src/ThirdParty_Fesl/0x00429B90_FUN_00429B90.cpp
 // FUNCTION: 0x00429B90
 void FUN_00429B90() {
     Context* context = DAT_00C1D9E4;
     if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
     DAT_00C1D9E4->unkD4 = Make(context);
-}
-
-// From src/ThirdParty_Fesl/0x0042B920_FUN_0042B920.cpp
-// FUNCTION: 0x0042B920
-void FeslThing::FUN_0042B920(const char* a, int b, int c)
-{
-    int buffer[32];
-    _snprintf((char*)buffer, 0x80, DAT_00AE1A84, (char*)this + 0x28, a, (char*)this + 8);
-    target->FUN_00424630((char*)buffer, b, c);
 }
 
 // From src/ThirdParty_Fesl/0x0042BA50_FUN_0042BA50.cpp

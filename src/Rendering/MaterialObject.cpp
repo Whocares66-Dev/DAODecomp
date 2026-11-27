@@ -18,6 +18,7 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Resources.h"
+#include "Graphics/MaterialManager.h"
 
 int Graphics::MaterialObject::s_instanceCount;
 
@@ -281,6 +282,29 @@ void Graphics::MaterialObject::SetMatrixParameter(void* name, void* matrix)
         delete static_cast<Math::Matrix4x4f*>(matrixDefaults.entries[id]);
     Math::Matrix4x4f* value = new Math::Matrix4x4f(static_cast<const float*>(matrix));
     matrixDefaults.entries[id] = value;
+}
+
+// FUNCTION: 0x00501540
+void Graphics::MaterialObject::SetMaterial(const ECBase::ECString& name)
+{
+    MaterialManager* manager = MaterialManager::Get();
+    reinterpret_cast<MaterialHandle&>(handle) =
+        manager->GetMaterial(const_cast<ECBase::ECString*>(&name), reinterpret_cast<void*>(materialId));
+    Material* material = reinterpret_cast<MaterialHandle&>(handle).Get();
+    // Slot 5 returns the semantic ID. The header still declares a void result.
+    typedef unsigned int (__thiscall *GetSemantic)(Material*);
+    semantic = (*reinterpret_cast<GetSemantic**>(material))[5](material);
+}
+
+template<> Math::Float4& std::map<unsigned int, Math::Float4>::operator[](const unsigned int&);
+
+// FUNCTION: 0x005015D0
+void Graphics::MaterialObject::SetVector4Parameter(void* name, const Math::Float4& value)
+{
+    MaterialParameterNames* names = MaterialParameterNames::Get();
+    name = reinterpret_cast<void*>(names->GetOrAddId(name));
+    reinterpret_cast<Math::VectorUA4f&>(vector4Defaults.entries[reinterpret_cast<unsigned int&>(name)])
+        .Math::VectorUA4f::VectorUA4f(&value);
 }
 
 // From src/Rendering/0x00501A50_Graphics_MaterialObject_ClearParameters.cpp

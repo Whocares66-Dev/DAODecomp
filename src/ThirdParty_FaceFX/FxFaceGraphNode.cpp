@@ -26,6 +26,10 @@ static __forceinline void SerializeGraphElement(T* node, FxArchive& arc)
     node->Serialize(arc);
 }
 
+FxClass* FUN_00A0DBC0(const FxName& name);
+
+template<> __declspec(noalias) FxArchive& FxArray<char>::Serialize(FxArchive& archive);
+
 void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty*);
 
 template<> __forceinline FxArray<FxFaceGraphNodeUserProperty>::FxArray(unsigned int length)
@@ -59,6 +63,75 @@ FxClass* CreateFxNamedObjectClass();
 
 extern FxClass* DAT_00C4BDB0;
 FxClass* CreateFxFaceGraphNodeClass();
+
+// Serializes a node pointer using its archive index and type name.
+// FUNCTION: 0x00A11620
+FxArchive& FUN_00A11620(FxArchive& archive, FxFaceGraphNode*& node)
+{
+    FxArchive* ar = &archive;
+    if (ar->IsLoading()) {
+        unsigned index = -1;
+        ar->FUN_00A0E350(index);
+        if (index != -1) {
+            FxFaceGraphNode* found = static_cast<FxFaceGraphNode*>(ar->GetObject(index));
+            if (found) {
+                node = found;
+                return *ar;
+            }
+
+            FxClass* item;
+            if (ar->GetArchiveVersion() >= 0x640) {
+                FxName name;
+                archive << name;
+                item = FUN_00A0DBC0(name);
+            } else {
+                FxArray<char> text;
+                text.Serialize(archive);
+                char* str = text.data;
+                if (!str) {
+                    str = static_cast<char*>(FxAlloc(16));
+                    unsigned oldCapacity = text.capacity;
+                    text.data = str;
+                    text.capacity = 16;
+                    text.count = 0;
+                    FxFree(0, oldCapacity);
+                }
+                str[text.count] = '\0';
+                FxName name(str);
+                item = FUN_00A0DBC0(name);
+            }
+
+            unsigned version;
+            ar->FUN_00A0E350(version);
+            if (item) {
+                FxFaceGraphNode* obj = static_cast<FxFaceGraphNode*>(item->FUN_00A0DB90());
+                if (obj) {
+                    obj->Serialize(archive);
+                    node = obj;
+                    ar->FUN_00A0E590(obj, index);
+                }
+            }
+        } else {
+            node = 0;
+        }
+    } else {
+        if (node) {
+            bool missing = ar->FindObject(node) == -1;
+            unsigned index = ar->FUN_00A0E590(node, -1);
+            ar->FUN_00A0E350(index);
+            if (missing) {
+                FxName name(node->vf00()->GetName());
+                unsigned version = node->vf00()->GetSize();
+                (archive << name).FUN_00A0E350(version);
+                node->Serialize(archive);
+            }
+        } else {
+            unsigned index = -1;
+            ar->FUN_00A0E350(index);
+        }
+    }
+    return *ar;
+}
 
 // FUNCTION: 0x00A13DB0
 FxClass* CreateFxFaceGraphNodeClass()

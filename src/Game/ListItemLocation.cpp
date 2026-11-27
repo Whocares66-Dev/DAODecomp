@@ -20,6 +20,7 @@ public:
 
 struct unk_ptr {};
 
+template<> __declspec(noalias) void ECBase::ECDynArray<CCItem*>::RemoveValue(CCItem* const&);
 
 // FUNCTION: 0x007CA4F0
 void ListItemLocation::SetMaxInventorySize(int maxSize)
@@ -148,6 +149,13 @@ ItemLocationKey* ListItemLocation::FindItemLocation(ItemLocationKey* out, CCItem
     return out;
 }
 
+// FUNCTION: 0x007CAAA0
+void ListItemLocation::RemoveItem(CCItem* item)
+{
+    items.RemoveValue(item);
+    itemCount.Set(items.InlineSize());
+}
+
 // FUNCTION: 0x007CAAE0
 ListItemLocation::ListItemLocation(unsigned int owner)
     : ItemLocation(owner), items(0), itemCount(0), maxItems(0x60), sortMode(0)
@@ -185,4 +193,3 @@ void __cdecl ListItemLocation::AddSaveFieldsToSchema(void* tmpl, unsigned int li
     ItemLocation::AddItemListToSchema((Gff4::Template*)tmpl, (Gff4::RootedFile*)listLabel, unused);
     ((Gff4::Template*)tmpl)->AddField(0x3f62, Gff4::FieldType(5));
 }
-

@@ -97,6 +97,23 @@ Fesl::FeslUnknown_0042A150::Iterator Fesl::FeslUnknown_0042A150::FUN_0042A1B0(co
     return entry ? Iterator(entry, slot) : Iterator(array[count], &array[count]);
 }
 
+// FUNCTION: 0x0042A210
+unsigned int* LowerBoundU32(unsigned int* first, unsigned int* last, const unsigned int& val)
+{
+    int count = last - first;
+    while (count > 0) {
+        int half = count >> 1;
+        unsigned int* mid = first + half;
+        if (*mid < val) {
+            first = mid + 1;
+            count = count - half - 1;
+        } else {
+            count = half;
+        }
+    }
+    return first;
+}
+
 // FUNCTION: 0x0042E620
 Fesl::FeslUnknown_0042A150::InsertResult Fesl::FeslUnknown_0042A150::FUN_0042E620(
     const InsertValue& value, InsertHint insertHint)

@@ -219,3 +219,40 @@ void Graphics::MaterialShaderManager::ReloadVertexShaders()
         }
     }
 }
+
+extern unsigned char g_forceSimplePixelShader;
+
+// FUNCTION: 0x004FE680
+ShaderPointer Graphics::MaterialShaderManager::GetPixelShader(const std::wstring& name)
+{
+    ECBase::ECString local(reinterpret_cast<const ECBase::ECString&>(name));
+    if (g_forceSimplePixelShader == 1)
+        local.Assign(L"SimplePixelShader.psh");
+
+    unsigned count = pixelShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i) {
+        ShaderPointer& shader = ShaderAtOrDefault(pixelShaders, i, s_defaultPixelShader);
+        if (shader.IsValid() && shader.Get()->GetName()->EqualsNoCase(local)) {
+            ShaderPointer result(shader);
+            result.MakeStrong();
+            return result;
+        }
+    }
+    return LoadPixelShader(local, 0);
+}
+
+// FUNCTION: 0x004FE7F0
+ShaderPointer Graphics::MaterialShaderManager::GetVertexShader(const std::wstring& name)
+{
+    const ECBase::ECString& shaderName = reinterpret_cast<const ECBase::ECString&>(name);
+    unsigned count = vertexShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i) {
+        ShaderPointer& shader = ShaderAtOrDefault(vertexShaders, i, s_defaultVertexShader);
+        if (shader.IsValid() && shader.Get()->GetName()->EqualsNoCase(shaderName)) {
+            ShaderPointer result(shader);
+            result.MakeStrong();
+            return result;
+        }
+    }
+    return LoadVertexShader(shaderName, 0);
+}

@@ -19,6 +19,7 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
+#include "Math/VectorUA4f.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 #include "Physics/MaterialPrototype.h"
@@ -94,6 +95,7 @@ void* __cdecl ToNxQuat(void* out, void* in);
 Vector3f ToNxVec3(const NxVec3& v);
 double* ToNxExtendedVec3(double* __restrict out, const float* __restrict in);
 NxVec3 ToNxVec3FromDoubles(const double* src);
+float* __cdecl ToNxVec3FromVector4(float* dst, const float* vector4);
 NxMat34 __cdecl ToNxMat34(const float* src);
 void* __cdecl FromNxMat34(void* outMatrix, void* nxMat34);
 }
@@ -754,6 +756,17 @@ double* Physics::ToNxExtendedVec3(double* __restrict out, const float* __restric
 NxVec3 Physics::ToNxVec3FromDoubles(const double* src)
 {
     return NxVec3((float)src[0], (float)src[1], (float)src[2]);
+}
+
+// FUNCTION: 0x00837AA0
+float* __cdecl Physics::ToNxVec3FromVector4(float* dst, const float* vector4)
+{
+    Math::VectorUA4f local(vector4);
+    local.DivideByW();
+    dst[0] = local.x;
+    dst[1] = local.y;
+    dst[2] = local.z;
+    return dst;
 }
 
 // FUNCTION: 0x00837AE0

@@ -245,71 +245,6 @@ FeslObject* FeslObject::FUN_00428A90(FeslRegistry* registry) {
  return self;
 }
 
-// From src/ThirdParty_Fesl/0x00428E50_FUN_00428E50.cpp
-// FUNCTION: 0x00428E50
-void __stdcall FUN_00428E50(FeslThing* self, int param2, int param3)
-{
-    self->FUN_0041FE20();
-    self->unk18 = 0x47444154;
-    self->unk28 = 3;
-    self->FUN_00424580(DAT_00AE32BC, param2);
-    self->FUN_00424580(DAT_00AE32B8, param3);
-}
-
-// From src/ThirdParty_Fesl/0x00429160_FUN_00429160.cpp
-// FUNCTION: 0x00429160
-void __fastcall FUN_00429160(void* self, void*, FeslPacket* p, int lid, int gid, int a, int b, int c, int d, int e, int f, int g, int h) {
-    (*(VirtualCall**)self)[39](self,p,a,b,c,d,e,f,g,h);
-    p->FUN_00424580("LID", lid);
-    p->FUN_00424580("GID", gid);
-}
-
-// From src/ThirdParty_Fesl/0x004291C0_FUN_004291C0.cpp
-// FUNCTION: 0x004291C0
-void __stdcall FUN_004291C0(FeslMessage* message, int param2, int param3)
-{
-    message->FUN_0041FE20();
-    (message->unk18 = 0x45434E4C, message->unk28 = 3, message)->FUN_00424580("LID", param2);
-    message->FUN_00424580("GID", param3);
-}
-
-// From src/ThirdParty_Fesl/0x00429200_FUN_00429200.cpp
-// FUNCTION: 0x00429200
-void __stdcall FUN_00429200(FeslMsg* msg, int lid, int gid, bool allowed, int pid, int reason)
-{
-    int storage[7];
-    char* buf = (char*)storage;
-    msg->FUN_0041FE20();
-    msg->unk18 = 0x45475253;
-    msg->unk28 = 3;
-    msg->FUN_00424580("LID", lid);
-    msg->FUN_00424580("GID", gid);
-    msg->FUN_00424580("ALLOWED", allowed ? 1 : 0);
-    msg->FUN_00424580("PID", pid);
-    sprintf(buf, "%d", reason);
-    if (!allowed)
-        msg->FUN_00424690("REASON", buf);
-}
-
-// From src/ThirdParty_Fesl/0x004292A0_FUN_004292A0.cpp
-// FUNCTION: 0x004292A0
-void __stdcall FUN_004292A0(FeslBuf* buf, int lid, int gid, int pid, FeslPair* pairs, int count) {
- buf->Reset();
- buf->unk18 = 0x50454e54;
- buf->unk28 = 3;
- buf->FUN_00424580("LID", lid);
- buf->FUN_00424580("GID", gid);
- buf->FUN_00424580("PID", pid);
- for (int i = 0; i < count; ++i) {
-  struct { int words[16]; } storage;
-  char* name = (char*)&storage;
-  name[0] = 0;
-  memset(name + 1, 0, 63);
-  sprintf(name, "P-%s", pairs[i].name);
-  buf->FUN_00424690(name, pairs[i].value);
- }
-}
-
 // From src/ThirdParty_Fesl/0x00429830_FUN_00429830.cpp
 // FUNCTION: 0x00429830
 FUN_00429830::FUN_00429830() {}
@@ -334,30 +269,4 @@ void Obj::FUN_00429940() {
     unk88 = &DAT_00AE17E8;
     unk4 = &DAT_00AE1790;
     vftable = &DAT_00AE1948;
-}
-
-// From src/ThirdParty_Fesl/0x004299C0_FUN_004299C0.cpp
-// FUNCTION: 0x004299C0
-void __fastcall FUN_004299C0(char* self, void*, const char* name) {
- Logger* log = DAT_00C1D9E8;
- log->Log(0, DAT_00AE4158, name);
- log->Print("---------------------------------------\n");
- ((ServerInfo*)(self+0x88))->FUN_0041E980();
- log->Print("\n");
- FUN_004240E0((TitleInfo*)(self+4));
- log->Print("\n");
- FUN_0041EB20((FrameworkParameters*)(self+0x1a4));
- log->Print("\n");
- FUN_0041F640((Registrar*)(self+0x1d8));
- log->Print("\n");
- FUN_0041ECD0((Params*)(self+0x1ec));
- log->Print("\n");
- Logger* other = DAT_00C1D9E8;
- other->Print("  AssociationManagerParameters:\n");
- other->Log(0, "\tRECENT_PLAYERS_LIST:\n\t\tPresence: %s\n", hasFlag((Flags*)(self+0x1fc)) ? "YES" : "NO");
- log->Print("\n");
- ((ClubManagerParameters*)(self+0x204))->Dump();
- log->Print("\n");
- FUN_0041F250(self+0x21c);
- log->Print("---------------------------------------\n");
 }

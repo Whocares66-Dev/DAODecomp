@@ -304,17 +304,6 @@ void FeslDerived::FUN_00428290(int unused) {
  cursor += 8; } while (--i);
 }
 
-// From src/ThirdParty_Fesl/0x00428400_FUN_00428400.cpp
-// FUNCTION: 0x00428400
-void* FUN_00428400(int arg) {
-    if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-    void* p;
-    if (DAT_00C1D9E0) p = DAT_00C1D9E0->vtable->allocate(DAT_00C1D9E0, 0x17c, 0);
-    else p = malloc(0x17c);
-    if (p) return ((Object*)p)->FUN_00427EC0(arg);
-    return 0;
-}
-
 // From src/ThirdParty_Fesl/0x00428730_FUN_00428730.cpp
 // FUNCTION: 0x00428730
 void FeslOwner::FUN_00428730(FeslRequest* request, const char* key, int minRank, int maxRank, unsigned periodId, int periodPast, int rankOrder)
@@ -351,49 +340,6 @@ void FeslObject::FUN_00428940() {
     method = &FeslObject::FUN_00423460;
     service->vf08(connection->vf04(), locale, Environment(connection->mode), port,
                   Callback(this, &method, sizeof(method)));
-}
-
-// From src/ThirdParty_Fesl/0x00428C10_FUN_00428C10.cpp
-// FUNCTION: 0x00428C10
-void __stdcall FUN_00428C10(Fesl::FeslDateTime* value)
-{
-    value->Reset();
-    value->unk18 = 0x50494e47;
-    value->unk28 = 3;
-}
-
-// From src/ThirdParty_Fesl/0x00428C30_FUN_00428C30.cpp
-// FUNCTION: 0x00428C30
-void __stdcall FUN_00428C30(FeslBuf* __restrict buf, const char* prod, const char* vers, const char* plat, const char* locale, const char* sdk)
-{
-    buf->Reset();
-    buf->unk18 = 0x434f4e4e;
-    buf->unk28 = 3;
-    buf->FUN_00424690("PROT", PTR_DAT_00bf13ac);
-    buf->FUN_00424690("PROD", prod);
-    buf->FUN_00424690("VERS", vers);
-    if (plat && strlen(plat) != 0)
-        buf->FUN_00424690("PLAT", plat);
-    buf->FUN_00424690("LOCALE", locale);
-    buf->FUN_00424690("SDKVERSION", sdk);
-}
-
-// From src/ThirdParty_Fesl/0x00428CE0_FUN_00428CE0.cpp
-// FUNCTION: 0x00428CE0
-void __stdcall FUN_00428CE0(FeslThing* self, const char* a, const char* b, const char* c, const char* d, const char* e) {
- self->Init(); self->unk18=0x55534552; self->unk28=3;
- self->Set("CID",a); self->Set("MAC",b); self->Set("SKU",c); self->Set("LKEY",d); self->Set("NAME",e);
-}
-
-// From src/ThirdParty_Fesl/0x00428E90_FUN_00428E90.cpp
-// FUNCTION: 0x00428E90
-void __stdcall FUN_00428E90(JoinTarget* object, int status)
-{
-    switch (status) {
-    case 0: object->FUN_00424690("JOIN", "O"); break;
-    case 1: object->FUN_00424690("JOIN", "W"); break;
-    case 2: object->FUN_00424690("JOIN", "C"); break;
-    }
 }
 
 // From src/ThirdParty_Fesl/0x00428F80_FUN_00428F80.cpp
@@ -438,16 +384,4 @@ void __stdcall FUN_00429080(FeslPacket* p, int a, int b, int c, FeslInterface* i
     p->FUN_00424580("PID", c);
     p->FUN_00424580("HMO", d);
     iface->f58(p, "P-", "");
-}
-
-// From src/ThirdParty_Fesl/0x00429100_FUN_00429100.cpp
-// FUNCTION: 0x00429100
-void __stdcall FUN_00429100(FeslMessage* message, int param2, int param3, char param4)
-{
-    message->FUN_0041FE20();
-    message->unk18 = 0x55425241;
-    message->unk28 = 3;
-    message->FUN_00424580(DAT_00AE32BC, param2);
-    message->FUN_00424580(DAT_00AE32B8, param3);
-    message->FUN_00424580(DAT_00AE3FC4, param4 != 0);
 }

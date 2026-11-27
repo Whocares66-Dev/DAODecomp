@@ -19,6 +19,7 @@
 #include "CRules.h"
 #include "ItemMove.h"
 #include <vector>
+#include "Gff4/Template.h"
 
 typedef SmartData::Attribute<int> RecipeAttr;
 typedef ECBase::ECDynArray<RecipeAttr> RecipeArray;
@@ -275,6 +276,16 @@ Inventory::Inventory(unsigned int ownerId, int arg2, int arg3)
     self->backpack.Set(new Backpack(ownerId, arg2, arg3));
     self->plotItems.Set(new PlotItems(ownerId));
     self->money.Set(new Money(ownerId));
+}
+
+// FUNCTION: 0x00740750
+void __cdecl Inventory::SaveSchema(Gff4::Template* schema, void* arg2)
+{
+    Backpack::SaveSchema(schema, arg2);
+    DeclarePlotItemsField(schema, arg2);
+    // The original call passes the registry as a second cdecl argument.
+    reinterpret_cast<void (__cdecl *)(void*, void*)>(&Money::SaveSchema)(schema, arg2);
+    schema->AddField(0x3f63, Gff4::FieldType(0x80000005));
 }
 
 // FUNCTION: 0x00740790

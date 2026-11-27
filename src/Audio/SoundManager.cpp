@@ -529,6 +529,19 @@ void SoundManager::UnregisterInstance(SoundEventInstance* instance)
 }
 
 // From src/Audio/0x005B80B0_SoundManager_GetProjectGroupProperty.cpp
+// FUNCTION: 0x005B8060
+template<class T>
+T WStringMap<T>::FindValue(const ECBase::ECString& key)
+{
+    FindResult r = Find(key);
+    if (!r.found) {
+        return 0;
+    }
+    return r.it->second;
+}
+
+template void* WStringMap<void*>::FindValue(const ECBase::ECString& key);
+
 // FUNCTION: 0x005B80B0
 bool SoundManager::GetProjectGroupProperty(const ECBase::ECString& project, ECBase::ECString* group,
                                            ECBase::ECString* property, int* out)

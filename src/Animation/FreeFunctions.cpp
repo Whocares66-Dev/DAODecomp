@@ -34,6 +34,15 @@ void DecodeRotation64(unsigned __int64, float*);
 #include <vector>
 #include <algorithm>
 
+template<> void* ECBase::ECDynArray<void*>::s_default = 0;
+
+// FUNCTION: 0x00466F10
+template<> void* ECBase::ECDynArray<void*>::GetAt(unsigned int index)
+{
+    if (index < size()) return &std::vector<void*>::operator[](index);
+    return &s_default;
+}
+
 // FUNCTION: 0x00569410
 template<> void* ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
 {

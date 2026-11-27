@@ -74,6 +74,31 @@ GFxTextParagraphFormat& GFxTextParagraphFormat::operator=(const GFxTextParagraph
     return *this;
 }
 
+// FUNCTION: 0x009A08C0
+GFxTextParagraphFormat GFxTextParagraphFormat::Merge(const GFxTextParagraphFormat& fmt) const
+{
+    GFxTextParagraphFormat result(*this);
+    if (fmt.IsAlignmentSet())
+        result.SetAlignment(fmt.GetAlignment());
+    if (fmt.IsBulletSet())
+        result.SetBullet(fmt.IsBullet());
+    if (fmt.IsBlockIndentSet())
+        result.SetBlockIndent(fmt.GetBlockIndent());
+    if (fmt.IsIndentSet())
+        result.SetIndent(fmt.GetIndent());
+    if (fmt.IsLeadingSet())
+        result.SetLeading(fmt.GetLeading());
+    if (fmt.IsLeftMarginSet())
+        result.SetLeftMargin(fmt.GetLeftMargin());
+    if (fmt.IsRightMarginSet())
+        result.SetRightMargin(fmt.GetRightMargin());
+    if (fmt.IsTabStopsSet())
+        result.SetTabStops(fmt.GetTabStops());
+    if (fmt.IsDisplaySet())
+        result.SetDisplay(fmt.GetDisplay());
+    return result;
+}
+
 // FUNCTION: 0x009A09B0
 GFxTextParagraphFormat GFxTextParagraphFormat::Intersection(const GFxTextParagraphFormat& other) const
 {

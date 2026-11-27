@@ -4,6 +4,7 @@
 #include "ECResMan/ResMan.h"
 #include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
+#include "Gff4/StructReader.h"
 #include <hash_map>
 
 template<> void ECBase::ECDynArray<EC::ChunkTile*>::GetRange(EC::ChunkTile***, EC::ChunkTile***);
@@ -12,6 +13,16 @@ template<> void ECBase::ECDynArray<GraphicsStructures::Object*>::Clear(bool);
 template<> __declspec(nothrow) void std::vector<EC::ChunkTile*>::_Tidy();
 template<> __forceinline ECBase::ECDynArray<EC::ChunkTile*>::~ECDynArray() {}
 template<> bool std::vector<EC::ChunkTile*>::empty() const;
+
+template<> void std::vector<int>::resize(unsigned int);
+template<> void std::vector<int>::push_back(const int&);
+
+// Inline in the original's header: ReadRmlHeader expands its guarded static (its out-of-line copy is 0x0053DD30).
+inline const Math::Vector4f* __cdecl Math::Vector4f::UnitZW()
+{
+    static Math::Vector4f s_vector(0.0f, 0.0f, 1.0f, 0.0f);
+    return &s_vector;
+}
 
 namespace Multithreading { void Yield(); }
 extern float g_cutoffFade;
@@ -41,6 +52,30 @@ template<> int& ExteriorModelCounts::operator[](const ExteriorModelUse&);
 __declspec(noinline) bool EC::CExteriorChunk::EnsurePoolId(int)
 {
     return true;
+}
+
+// FUNCTION: 0x005CBC20
+float EC::TileFade::Begin()
+{
+    static const float s_fadeSeconds = 0.1f;
+    float result = s_fadeSeconds;
+    if (!active) {
+        active = true;
+        ++s_activeCount;
+        if (s_activeCount > 5) {
+            result = 0.0001f;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x005CBC60
+void EC::TileFade::End()
+{
+    if (active) {
+        active = false;
+        --s_activeCount;
+    }
 }
 
 // FUNCTION: 0x005CBC70
@@ -168,6 +203,67 @@ bool EC::CExteriorChunk::IsLoadPending()
     return false;
 }
 
+// FUNCTION: 0x005CD970
+void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader* reader, ChunkManager* parent)
+{
+    int scratch[7];
+    Math::Vector4f pos;
+    Math::Vector4f defA;
+    defA.x = 0.0f;
+    defA.y = 0.0f;
+    defA.z = 0.0f;
+    Math::Vector4f tmp;
+    reader->ReadFloatVector3(&pos, reader->GetTemplateView(&tmp)->FindFieldById(4), &defA.x);
+    *reinterpret_cast<__m128*>(&unk20) = pos.v;
+    tmp.x = 0.0f;
+    tmp.y = 0.0f;
+    tmp.z = 0.0f;
+    tmp.w = 1.0f;
+    Math::Vector4f* q = static_cast<Math::Vector4f*>(reader->ReadFloatVector4ById(&pos, 5, &tmp));
+    unk30 = q->x;
+    unk34 = q->y;
+    unk38 = q->z;
+    unk3C = q->w;
+    if (parent != 0) {
+        parent->GetRoomBoundsMin(&pos, roomId);
+        parent->GetRoomBoundsMax(&defA, roomId);
+        SetBounds(&pos, &defA);
+        tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
+        Math::Vector4f* d = static_cast<Math::Vector4f*>(Vector3::DivideScalar(&scratch[3], &tmp, 2.0f));
+        *reinterpret_cast<__m128*>(&unkF0) = d->v;
+    }
+    unsigned char def = 1;
+    void* fld0 = reader->GetTemplateView(&scratch[3])->FindFieldById(0xbef);
+    unsigned char flag = reader->ReadByte(fld0, &def);
+    dynShadowEnabled = (signed char)flag > 0;
+    void* f = reader->GetTemplateView(&scratch[3])->FindFieldById(0xc23);
+    if (f != 0) {
+        const Math::Vector4f* unitZW = Math::Vector4f::UnitZW();
+        defA.x = -unitZW->x;
+        defA.y = -unitZW->y;
+        defA.z = -unitZW->z;
+        defA.w = unitZW->w;
+        reader->ReadFloatVector4(&tmp, reader->GetTemplateView(&scratch[3])->FindFieldById(0xc23), &defA);
+        dynShadowDirection = tmp;
+    } else {
+        reader->GetTemplateView(&scratch[3])->FindFieldById(0xbee);
+        const Vector3* unitZ = Vector3::UnitZ();
+        defA.x = -unitZ->x;
+        defA.y = -unitZ->y;
+        defA.z = -unitZ->z;
+        reader->ReadFloatVector3(&pos, reader->GetTemplateView(&scratch[3])->FindFieldById(0xbee), &defA.x);
+        tmp.x = pos.x;
+        tmp.y = pos.y;
+        tmp.z = pos.z;
+        tmp.w = 0.0f;
+        dynShadowDirection = tmp;
+    }
+    ReadTreeInstances(reader);
+    lightVisList.resize(0);
+    scratch[2] = -1;
+    lightVisList.push_back(scratch[2]);
+}
+
 // FUNCTION: 0x005CE1E0
 EC::CExteriorChunk::~CExteriorChunk()
 {
@@ -278,6 +374,31 @@ void EC::CExteriorChunk::CountModelUses(void* counts)
                 }
             }
         }
+    }
+}
+
+// FUNCTION: 0x005CF790
+EC::CExteriorChunk::CExteriorChunk(int id, int cellIndex, const ECBase::ECString& name)
+    : name(name), placements(0), chunks(0)
+{
+    cutoffFade = 1.0f;
+    unk35C = 0;
+    roomId = id;
+    this->cellIndex = cellIndex;
+    requestedState = 6;
+    seenState = 1;
+    loadState = 2;
+    for (int i = 0; i < 2; ++i) {
+        if (roomId == -3) {
+            detailNames[i] = name;
+        } else {
+            if (i == 0) {
+                detailNames[0] = name + L"_0";
+            } else {
+                detailNames[i] = name + L"_1";
+            }
+        }
+        detailRefs[i] = 0;
     }
 }
 

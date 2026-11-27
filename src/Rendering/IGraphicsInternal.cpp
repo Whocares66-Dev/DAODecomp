@@ -34,6 +34,7 @@
 #include "ResourceHandle.h"
 #include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
+#include "Graphics/DisplaySettings.h"
 
 void __cdecl FUN_00542970(bool value);  // 0x00542970, the setter for the graphics option at 0x00BF7B74
 
@@ -394,6 +395,43 @@ void Eclipse::IGraphicsInternal::EnableGameRendering()
     TexManager::EnableTexturePool();
 }
 
+// FUNCTION: 0x00527B30
+bool Eclipse::IGraphicsInternal::ChangeDisplayMode(void* hwnd, int height, int width, bool fullscreen)
+{
+    WaitForRenderThread();
+    int curW = field50;
+    int curH = field54;
+    if (height == -1) {
+        fullscreen = f_c4;
+        height = curH;
+        width = curW;
+    }
+    typedef bool (__thiscall *Attach)(Renderer::Renderer*, void*, int*, int*, bool);
+    bool result = (*reinterpret_cast<Attach**>(renderer))[5](renderer, hwnd, &width, &height, !fullscreen);
+    if (result == true) {
+        SceneCameraOf(scene58)->SetViewport(0, 0, width, height);
+        static_cast<Console::Console*>(Console::Console::Get())->SetViewportHeight(height);
+        Renderer::Renderer::CreateMainRenderTarget(3);
+        MarkMixGuiMoviesDirty();
+        g_fullscreen = fullscreen;
+        f_c4 = fullscreen;
+        DisplaySettings settings = directDriver->GetDisplaySettings();
+        field50 = settings.width;
+        field54 = settings.height;
+        if (GetMoviePlayer() != 0)
+            static_cast<Renderer::MoviePlayerInternal*>(GetMoviePlayer())->OnDeviceReset();
+        Renderer::SelectDepthPath();
+        bool success = static_cast<volatile bool&>(result);
+        fieldED = success;
+        return success;
+    }
+    SetWindowSize(curW, curH);
+    field50 = curW;
+    field54 = curH;
+    fieldED = result;
+    return result;
+}
+
 // FUNCTION: 0x00527C70
 bool Eclipse::IGraphicsInternal::StopRenderer()
 {
@@ -622,6 +660,39 @@ void Eclipse::IGraphicsInternal::ApplyLightQuality()
         Graphics::ISceneInstance*& p = offscreenScenes[i];
         if (p != 0) {
             ApplySceneLightQuality(offscreenScenes[i]);
+        }
+    }
+}
+
+// FUNCTION: 0x005284E0
+void Eclipse::IGraphicsInternal::SaveScreenshots()
+{
+    if (renderer != 0 && directDriver != 0) {
+        renderer->SaveQueuedScreenshots();
+        for (unsigned i = 0; i < offscreenScenes.size(); ++i) {
+            Graphics::ISceneInstance* scene = offscreenScenes[i];
+            if (scene != 0) {
+                Renderer::Renderer* r = (Renderer::Renderer*)scene->offscreenTarget;
+                if (r != 0) r->SaveQueuedScreenshots();
+            }
+        }
+        if (screenshotSequence.length() > 0) {
+            ECBase::ECString name;
+            const wchar_t* src = screenshotSequence.c_str();
+            ECBase::ECString::Format(&name, L"%ls%05i.tga", src, screenshotSequenceFrame);
+            screenshotSequenceFrame = screenshotSequenceFrame + 1;
+            Graphics::GraphicsDriver* drv = static_cast<Graphics::GraphicsDriver*>(Graphics::GetCurrentDriver());
+            RECT rect;
+            rect.left = 0;
+            rect.top = 0;
+            rect.right = 0;
+            rect.bottom = 0;
+            // SaveToFile takes the rectangle by value and slot 11 returns the surface.
+            typedef int (__thiscall *GetSurface)(Renderer::Renderer*);
+            typedef void (__thiscall *SaveSurface)(Graphics::GraphicsDriver*, int,
+                const ECBase::ECString&, int, int, RECT, int, int);
+            (*reinterpret_cast<SaveSurface**>(drv))[84](drv,
+                (*reinterpret_cast<GetSurface**>(renderer))[11](renderer), name, 1, 0, rect, 0, 0);
         }
     }
 }

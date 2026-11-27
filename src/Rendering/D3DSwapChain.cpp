@@ -76,3 +76,66 @@ bool D3DDriver::D3DSwapChain::BindSwapSurface()
     }
     return true;
 }
+
+// FUNCTION: 0x00879260
+void D3DDriver::D3DSwapChain::OnDeviceReset(IDirect3DDevice9* target)
+{
+    if (hwnd == 0) {
+        IDirect3DSwapChain9* sc = 0;
+        driver2->device->GetSwapChain(0, &sc);
+        d3dSwapChain = sc;
+        sc->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &backBuffer);
+        driver2->device->GetDepthStencilSurface(&depthStencil);
+        return;
+    }
+    {
+        RECT rc;
+        GetWindowRect(hwnd, &rc);
+        int w = rc.right - rc.left;
+        int h = rc.bottom - rc.top;
+
+        D3DPRESENT_PARAMETERS pp;
+        memset(&pp, 0, sizeof(pp));
+        pp.BackBufferWidth = w;
+        pp.BackBufferHeight = h;
+
+        IDirect3DSurface9* surf;
+        driver2->device->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &surf);
+        D3DSURFACE_DESC desc;
+        surf->GetDesc(&desc);
+        surf->Release();
+
+        pp.BackBufferFormat = desc.Format;
+        pp.BackBufferCount = 0;
+        pp.MultiSampleType = desc.MultiSampleType;
+        pp.MultiSampleQuality = desc.MultiSampleQuality;
+        pp.SwapEffect = reinterpret_cast<const unsigned char&>(flag25) == 1 ? D3DSWAPEFFECT_COPY : D3DSWAPEFFECT_DISCARD;
+        pp.Windowed = 1;
+        pp.PresentationInterval = 0;
+        pp.hDeviceWindow = hwnd;
+
+        if (hasDepthStencil) {
+            pp.EnableAutoDepthStencil = 1;
+            pp.AutoDepthStencilFormat = D3DFMT_D24S8;
+            driver2->device->CreateDepthStencilSurface(w, h, D3DFMT_D24S8, desc.MultiSampleType, desc.MultiSampleQuality, 1, &depthStencil, 0);
+        }
+
+        IDirect3DSwapChain9* newSc;
+        driver2->device->CreateAdditionalSwapChain(&pp, &newSc);
+        newSc->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &backBuffer);
+        d3dSwapChain = newSc;
+    }
+}
+
+// FUNCTION: 0x008793F0
+void D3DDriver::D3DSwapChain::OnDeviceLost(int unused)
+{
+    d3dSwapChain->Release();
+    d3dSwapChain = 0;
+    backBuffer->Release();
+    backBuffer = 0;
+    IDirect3DSurface9* s = depthStencil;
+    if (s != 0) {
+        s->Release();
+    }
+}

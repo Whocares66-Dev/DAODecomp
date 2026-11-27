@@ -1263,3 +1263,28 @@ void SaveLoadProxy::RegisterMessageHandlers()
     self = (SaveLoadProxy*)MessageRegistry::Get();
     self->RegisterHandler_DeleteHeroMessage();
 }
+
+// FUNCTION: 0x006D2230
+SaveLoadProxy::SaveLoadProxy()
+    : savingEnabled(false), nextManualSlot(1), nextAutoSlot(1), nextQuickSlot(1),
+      nextPostCampaignSlot(1), mode(0), currentHero(), currentHeroDir(), saveName(g_emptyString),
+      saveFileList(ECBase::ECDynArray<SaveFileInfo*>()), heroList(ECBase::ECDynArray<HeroInfo*>()),
+      keyFrameSeconds(0.0f), importItemIssues(false)
+{
+    field180 = 0;
+    field181 = 0;
+    saveFileList.GetValueAddress()->ReserveIfAboveSize(0x1fa);
+    AddNamedMember(L"OpenSlot", &nextManualSlot);
+    AddNamedMember(L"SavingEnabled", &savingEnabled);
+    AddNamedMember(L"Mode", &mode);
+    AddNamedMember(L"CurrentHero", &currentHero);
+    AddNamedMember(L"CurrentHeroDir", &currentHeroDir);
+    AddNamedMember(L"SaveFileList", &saveFileList);
+    AddNamedMember(L"HeroList", &heroList);
+    AddNamedMember(L"ImportItemIssues", &importItemIssues);
+    AddNamedMember(L"SaveName", &saveName);
+    if (StaticClassInfo()->id == -1) {
+        SmartData::SmartObject::RegisterClass();
+        SaveLoadProxy::RegisterMessageHandlers();
+    }
+}
