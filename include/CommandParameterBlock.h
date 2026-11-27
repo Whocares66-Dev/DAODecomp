@@ -1,6 +1,6 @@
 #pragma once
 // sizeof 0x2C (structs.csv / matched files), 0 virtual slots own, 0 overrides.
-#include <string>
+#include "ECBase/ECString.h"
 #include <stddef.h>
 
 class CommandParameterBlock {
@@ -11,7 +11,7 @@ public:
     int unk4;  // +0x4
     int unk8;  // +0x8
     float unkC;  // +0xC
-    std::wstring name;  // +0x10
+    ECBase::ECString name;  // +0x10
 };
 typedef char CommandParameterBlock_off_unk0[offsetof(CommandParameterBlock, unk0) == 0x0 ? 1 : -1];
 typedef char CommandParameterBlock_off_unk4[offsetof(CommandParameterBlock, unk4) == 0x4 ? 1 : -1];

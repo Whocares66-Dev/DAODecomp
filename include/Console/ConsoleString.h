@@ -21,6 +21,7 @@ public:
     void UpdateColor();  // 0x00844AA0
 
     static int s_visibleColor[4];
+    static int s_fadedColor[4];
     static int s_nextId;
 
     ECBase::ECString str;  // +0x4

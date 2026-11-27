@@ -11,5 +11,6 @@ public:
     SoundProjectMap();
     ~SoundProjectMap();
     unsigned char LoadProject(void* name, unsigned char precache);  // 0x005B9620: an ECString (size read at +0x14)
+    unsigned char UnloadProject(void* name, unsigned char force);  // 0x005B82A0
     WStringMap<EclipsePrivate::CContentBank*> map;
 };

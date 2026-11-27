@@ -32,6 +32,10 @@ public:
     ArmyInfo* FindArmyInfoById(unsigned int id);        // 0x006FCA50
     void WriteToSave(void* saveStruct);                 // 0x006FCAE0
     void ForScript_SetPlotActionsEnabled(bool value);   // 0x006FC450
+    void ForScript_SetPlotActionCooldown(unsigned int id, float cooldown, int eventType, int sourceId, int targetId, ECBase::ECString str);  // 0x006FCF40
+    unsigned int ForScript_GetPlotActionState(unsigned int id);  // 0x006FD020
+    void ForScript_SetPlotActionCount(unsigned int id, unsigned int count);  // 0x006FD050
+    int ForScript_GetPlotActionCount(unsigned int id);  // 0x006FD080
     void ForScript_SetPlotActionState(unsigned int id, int value);  // 0x006FD150
     void LoadArmyInfosFromGda();                        // 0x006FDA30
     void ForScript_SetPlotActionSet(int value);         // 0x006FDB40

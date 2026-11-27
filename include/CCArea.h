@@ -225,6 +225,7 @@ public:
     void SelectFrameBufferEffects(void* source);  // 0x0067E350
     void SetCurrent(bool current);  // 0x006880E0
     void SetCurrentFrameEffects(bool active);  // 0x0067B1B0
+    void SetEventEnabled(int event, int enable);  // 0x00681750
     void SetFocusObject(void* object);  // 0x0067F5C0
     unsigned char SetMusicVolumeStateByTag(const ECBase::ECString& tag, int state);  // 0x0067C2E0
     void SetSceneActive(bool active);  // 0x0067C3B0

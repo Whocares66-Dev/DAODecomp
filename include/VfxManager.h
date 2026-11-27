@@ -11,7 +11,7 @@ namespace GraphicsStructures { class Object; }
 class VfxManager {
 public:
     static bool __stdcall AddEffectToScene(void* effect, void* ownerInterface);  // 0x0079D410
-    static void __stdcall StartCameraShake(int durationMs, float a, float b, float c, float d);  // 0x0079D4D0
+    void StartCameraShake(int durationMs, float a, float b, float c, float d);  // 0x0079D4D0
     bool SyncEffectToOwner(CCVisualEffect* effect);  // 0x0079D580
     static bool __stdcall AttachToOwnerModel(void* effect, unsigned int ownerId, void* ownerModel);  // 0x0079D690
     CCVisualEffect* Find(unsigned int id);  // 0x0079D780

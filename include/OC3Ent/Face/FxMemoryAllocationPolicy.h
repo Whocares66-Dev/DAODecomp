@@ -13,6 +13,7 @@ public:
 
     FxMemoryAllocationPolicy(unsigned int kind, unsigned char usePools, Allocate allocate,
                              Allocate allocateDebug, Free free);  // 0x00A08470
+    ~FxMemoryAllocationPolicy();  // folded Stub::NoOp (0x005BDCF0)
 
     unsigned int unk00;     // +0x00
     unsigned char unk04;    // +0x04

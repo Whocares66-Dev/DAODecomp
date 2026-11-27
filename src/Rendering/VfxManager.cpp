@@ -88,7 +88,7 @@ bool __stdcall VfxManager::AddEffectToScene(void* effect, void* ownerInterface)
 }
 
 // FUNCTION: 0x0079D4D0
-void __stdcall VfxManager::StartCameraShake(int durationMs, float a, float b, float c, float d)
+void VfxManager::StartCameraShake(int durationMs, float a, float b, float c, float d)
 {
     CameraRig* camera = (CameraRig*)g_clientExoApp->GetCamera();
     if (camera != 0) {
