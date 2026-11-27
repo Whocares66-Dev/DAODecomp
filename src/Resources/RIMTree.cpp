@@ -1,17 +1,14 @@
-#include "RIMTreeManager.h" // verified class header (tools/adopt.py)
+#include "RIMTreeManager.h"
+#include "ECFileAccess/Aliases.h"
 #include "ECResMan/ResMan.h"
-#include "WStringMap.h"
 
-namespace
+template<> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
+template<> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
+template<> void* ECBase::ECDynArray<ECBase::ECString>::At(unsigned int);
+
+static __forceinline const ECBase::ECString& FindAlias(const ECBase::ECString& name)
 {
-struct RimTreeMethods : RIMTree {
-    ECBase::ECString GetRimPath(const ECBase::ECString&);
-    bool HasNoChildren() const;
-    void AppendChildren(ECBase::ECDynArray<RIMTree*>*);
-};
-struct VectorAccess {
-    template <class T> T* VectorAtOrEmpty(unsigned);
-};
+    return ECFileAccess::Aliases::Get()->Find(name);
 }
 
 // From src/Resources/0x00A58510_RIMTree_MakeRimFileName.cpp
@@ -25,13 +22,35 @@ ECBase::ECString RIMTree::MakeRimFileName(const ECBase::ECString& name)
     return result;
 }
 
+// FUNCTION: 0x00A58590
+ECBase::ECString RIMTree::GetRimPath(const ECBase::ECString& name)
+{
+    ECBase::ECString result;
+    if (addinFolder.size() == 0) {
+        ECBase::ECString path = name + L".arl";
+        if (ECResMan::Manager()->ResolveFilePath(&path)) {
+            unsigned pos = path.rfind(L".arl");
+            if (pos != -1) {
+                result = path.Left(pos) + L"\\";
+                goto found;
+            }
+        }
+        result = (L"ENV:" + name) + L"\\";
+found:
+        ;
+    } else {
+        result = addinFolder + FindAlias(L"ADDINS_ENV") + name + L"\\";
+    }
+
+    return result;
+}
+
 // From src/Resources/0x00A587E0_RIMTree_AreAllRimsLoaded.cpp
 // FUNCTION: 0x00A587E0
 bool RIMTree::AreAllRimsLoaded()
 {
     bool result = true;
-    ECBase::ECDynArray<ECBase::ECString>* names
-        = reinterpret_cast<ECBase::ECDynArray<ECBase::ECString>*>(reinterpret_cast<char*>(this) + 0x48);
+    ECBase::ECDynArray<ECBase::ECString>* names = &rimNames;
     unsigned count = names->size();
     for (unsigned i = 0; i < count; ++i) {
         ECBase::ECString out = MakeRimFileName((*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
@@ -47,8 +66,7 @@ bool RIMTree::AreAllRimsLoaded()
 // FUNCTION: 0x00A588F0
 bool RIMTree::Load()
 {
-    ECBase::ECDynArray<ECBase::ECString>* names
-        = reinterpret_cast<ECBase::ECDynArray<ECBase::ECString>*>(reinterpret_cast<char*>(this) + 0x48);
+    ECBase::ECDynArray<ECBase::ECString>* names = &rimNames;
     bool result = true;
     unsigned count = names->size();
     unsigned i = 0;
@@ -58,15 +76,14 @@ bool RIMTree::Load()
                 = MakeRimFileName((*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
             int st = ECResMan::Manager()->GetRimLoadState(&name);
             if (st != 2 && st != 1) {
-                ECBase::ECString path = static_cast<RimTreeMethods*>(this)->GetRimPath(
+                ECBase::ECString path = GetRimPath(
                     (*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
                 ECResMan::Manager()->AddSource(&path, true, 0x186a7, 0, 0, 0, 0);
                 result = ECResMan::Manager()->LoadRim(&name, false, 0, 0, -1, -1, -1);
                 if (!result)
                     break;
-                (*reinterpret_cast<RIMTreeManager**>(pad5C))
-                    ->SendRimLoaded(const_cast<ECBase::ECString*>(
-                        &(*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]));
+                manager->SendRimLoaded(const_cast<ECBase::ECString*>(
+                    &(*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]));
             }
         } while (++i < count);
     }
@@ -78,8 +95,7 @@ bool RIMTree::Load()
 bool RIMTree::UpdateUnload()
 {
     bool result = true;
-    ECBase::ECDynArray<ECBase::ECString>* names
-        = reinterpret_cast<ECBase::ECDynArray<ECBase::ECString>*>(reinterpret_cast<char*>(this) + 0x48);
+    ECBase::ECDynArray<ECBase::ECString>* names = &rimNames;
     unsigned count = names->size();
     unsigned i = 0;
     if (count > 0) {
@@ -89,19 +105,18 @@ bool RIMTree::UpdateUnload()
             if (ECResMan::Manager()->IsRimRegistered(&name) == true) {
                 int state = ECResMan::Manager()->GetRimLoadState(&name);
                 if (state == 2 || state == 1) {
-                    (*reinterpret_cast<RIMTreeManager**>(pad5C))
-                        ->SendRimUnloaded((*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
+                    manager->SendRimUnloaded((*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
                     ECResMan::Manager()->ReleaseRim(&name);
                     result = false;
                 } else if (state == 3)
                     result = false;
                 else if (state == 0) {
-                    ECBase::ECString path = static_cast<RimTreeMethods*>(this)->GetRimPath(
-                        *reinterpret_cast<VectorAccess*>(names)->VectorAtOrEmpty<ECBase::ECString>(i));
+                    ECBase::ECString path = GetRimPath(
+                        *static_cast<ECBase::ECString*>(names->At(i)));
                     ECResMan::Manager()->ReleaseSource(&path);
                 }
             } else {
-                ECBase::ECString path = static_cast<RimTreeMethods*>(this)->GetRimPath(
+                ECBase::ECString path = GetRimPath(
                     (*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
                 ECResMan::Manager()->ReleaseSource(&path);
             }
@@ -110,9 +125,11 @@ bool RIMTree::UpdateUnload()
     return result;
 }
 
-__declspec(noinline) bool RimTreeMethods::HasNoChildren() const
+// FUNCTION: 0x00A58D40
+bool RIMTree::HasNoChildren() const
 {
-    unsigned n = *reinterpret_cast<const volatile unsigned*>(pad1C + 8);
+    unsigned n = children.map.size();
+    _ReadWriteBarrier();
     return n == 0;
 }
 
@@ -122,23 +139,20 @@ RIMTree* RIMTree::FindNode(void* key)
 {
     RIMTree* self = this;
     if (name.EqualsNoCase(static_cast<ECBase::ECString*>(key)) == true
-        && static_cast<RimTreeMethods*>(this)->HasNoChildren() == true)
+        && HasNoChildren() == true)
         return this;
-    WStringMap<RIMTree*>& childMap = *reinterpret_cast<WStringMap<RIMTree*>*>(pad1C);
+    WStringMap<RIMTree*>& childMap = children;
     RIMTree* c = childMap.GetOrDefault(*static_cast<const ECBase::ECString*>(key));
-    if (c != 0 && static_cast<RimTreeMethods*>(c)->HasNoChildren() == true)
+    if (c != 0 && c->HasNoChildren() == true)
         return c;
-    struct Scan {
-        WStringMap<RIMTree*>::Map::const_iterator it;
-        unsigned char valid;
-    } scan;
+    WStringMap<RIMTree*>::Iterator scan;
     if (childMap.map.size() != 0) {
         scan.it = childMap.map.begin();
         scan.valid = true;
         while (scan.valid) {
             RIMTree** value = scan.valid
                 ? const_cast<RIMTree**>(&scan.it->second)
-                : &reinterpret_cast<WStringMap<RIMTree*>*>(self->pad1C)->defaultValue;
+                : &self->children.defaultValue;
             RIMTree* child = *value;
             void* k = key;
             RIMTree* r = child->FindNode(k);
@@ -154,7 +168,33 @@ RIMTree* RIMTree::FindNode(void* key)
     return 0;
 }
 
-template<> unsigned int std::vector<RIMTree*>::size() const;
+// FUNCTION: 0x00A58FC0
+void RIMTree::AppendChildren(ECBase::ECDynArray<RIMTree*>* outVector)
+{
+    WStringMap<RIMTree*>::Iterator scan;
+    WStringMap<RIMTree*>& childMap = children;
+    if (childMap.map.size() != 0) {
+        scan.it = childMap.map.begin();
+        scan.valid = true;
+        while (scan.valid) {
+            unsigned char valid = scan.valid;
+            RIMTree** value = valid ? const_cast<RIMTree**>(&scan.it->second) : &children.defaultValue;
+            outVector->push_back(*value);
+            if (!valid) break;
+            ++scan.it;
+            if (scan.it == children.map.end()) break;
+        }
+    }
+}
+
+// FUNCTION: 0x00A59490
+RIMTree::RIMTree(RIMTreeManager* treeManager)
+    : name(L""), children(0), rimNames(0), parent(0), manager(treeManager)
+{
+}
+
+// This method calls vector::size out of line, while AppendChildren inlines it.
+#pragma inline_depth(0)
 
 // From src/Resources/0x00A595B0_RIMTree_CollectDescendants.cpp
 // FUNCTION: 0x00A595B0
@@ -162,7 +202,7 @@ void RIMTree::CollectDescendants(ECBase::ECDynArray<RIMTree*>* outVector)
 {
     RIMTree* local = this;
     outVector->push_back(local);
-    static_cast<RimTreeMethods*>(this)->AppendChildren(outVector);
+    AppendChildren(outVector);
     unsigned int i = 0;
     if (outVector->size() > 0) {
         do {
@@ -175,8 +215,10 @@ void RIMTree::CollectDescendants(ECBase::ECDynArray<RIMTree*>* outVector)
             } else {
                 p = &ECBase::ECDynArray<RIMTree*>::s_default;
             }
-            static_cast<RimTreeMethods*>(*p)->AppendChildren(outVector);
+            (*p)->AppendChildren(outVector);
             i = i + 1;
         } while (i < outVector->size());
     }
 }
+
+#pragma inline_depth(255)

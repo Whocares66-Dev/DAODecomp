@@ -1,0 +1,60 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GASImeCtorFunction.h"
+#include "gfx/GFxIMEManager.h"
+#include "gfx/GFxPlayerImpl.h"
+
+// FUNCTION: 0x009CAD40
+void GASImeCtorFunction::setCompositionString(const GASFnCall& fn)
+{
+    if (fn.Env)
+    {
+        GPtr<GFxIMEManager> ime = fn.Env->GetMovieRoot()->GetIMEManager();
+        bool enabled = false;
+        if (ime)
+            enabled = ime->SetCompositionString(fn.Arg(0).ToString(fn.Env).ToCStr());
+        fn.Result->SetBool(enabled);
+    }
+}
+
+// FUNCTION: 0x009CADE0
+void GASImeCtorFunction::setConversionMode(const GASFnCall& fn)
+{
+    if (fn.Env)
+    {
+        GPtr<GFxIMEManager> ime = fn.Env->GetMovieRoot()->GetIMEManager();
+        bool enabled = false;
+        if (ime)
+            enabled = ime->SetConversionMode(static_cast<UInt>(fn.Arg(0).ToNumber(fn.Env)));
+        fn.Result->SetBool(enabled);
+    }
+}
+
+// FUNCTION: 0x009CAE90
+void GASImeCtorFunction::setEnabled(const GASFnCall& fn)
+{
+    if (fn.Env)
+    {
+        GPtr<GFxIMEManager> ime = fn.Env->GetMovieRoot()->GetIMEManager();
+        bool enabled = false;
+        if (ime)
+            enabled = ime->SetEnabled(fn.Arg(0).ToBool(fn.Env));
+        fn.Result->SetBool(enabled);
+    }
+}
+
+// FUNCTION: 0x009CAF10
+void GASImeCtorFunction::getEnabled(const GASFnCall& fn)
+{
+    if (fn.Env)
+    {
+        GPtr<GFxIMEManager> ime = fn.Env->GetMovieRoot()->GetIMEManager();
+        if (ime)
+        {
+            const bool enabled = ime->GetEnabled();
+            GASValue* result = fn.Result;
+            result->DropRefs();
+            result->V.BooleanValue = enabled;
+            result->T.Type = GASValue::BOOLEAN;
+        }
+    }
+}

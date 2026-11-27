@@ -298,7 +298,7 @@ address	name	where	decompiled
 0x00419E60	GImage::GImage	cpp	yes
 0x00419EF0	GImage::~GImage	cpp	yes
 0x00419F20	GImage::Create	cpp	yes
-0x00419F80	FUN_00419F80	cpp	no
+0x00419F80	GImage::ReadTga	cpp	yes
 0x0041A660	FUN_0041A660	cpp	yes
 0x0041A840	GLock::~GLock	cpp	yes
 0x0041A860	FUN_0041A860	cpp	yes
@@ -2571,7 +2571,7 @@ address	name	where	decompiled
 0x00495A50	LockerManager::Disconnect	cpp	yes
 0x00495AD0	LockerManager::Update	cpp	yes
 0x00495BD0	LockerManager::FinishUpload	cpp	yes
-0x00495F10	LockerManager::LockerCallback	cpp	no
+0x00495F10	LockerManager::LockerCallback	cpp	yes
 0x00496F90	LockerManager::StaticLockerCallback	cpp	yes
 0x00496FB0	LockerManager::~LockerManager	cpp	yes
 0x004970A0	LockerManager::Connect	cpp	yes
@@ -2593,11 +2593,11 @@ address	name	where	decompiled
 0x00498D90	AddInItem::IsComplete	cpp	yes
 0x00498DC0	OfferManager::ApplyTextureQuality	cpp	yes
 0x00499880	OfferManager::SendAddInTelemetry	cpp	yes
-0x00499A30	OfferManager::SetAddInModuleSources	cpp	no
+0x00499A30	OfferManager::SetAddInModuleSources	cpp	yes
 0x0049A640	OfferManager::GetDecodedOfferText	cpp	no
 0x0049A730	OfferManager::SetOfferSeen	cpp	yes
 0x0049A7C0	OfferManager::ResolveAddInImage	cpp	yes
-0x0049AA90	OfferManager::RegisterAddInSources	cpp	no
+0x0049AA90	OfferManager::RegisterAddInSources	cpp	yes
 0x0049B310	OfferManager::Update	cpp	yes
 0x0049B420	OfferManager::GetOfferXmlText	cpp	yes
 0x0049B5B0	OfferManager::HandleWalletResponse	cpp	yes
@@ -3757,7 +3757,7 @@ address	name	where	decompiled
 0x004EF060	CBWCXor::CBWCXor	cpp	yes
 0x004EF0B0	CBWCBlowFish::State::State	cpp	yes
 0x004EF110	CBWCBlowFish::CBWCBlowFish	cpp	yes
-0x004EF140	CBWCBlowFish::InitTables	cpp	no
+0x004EF140	CBWCBlowFish::InitTables	cpp	yes
 0x004F1DF0	CBWCBlowFish::SetState	cpp	yes
 0x004F1E20	CBWCBlowFish::GetStateSize	cpp	yes
 0x004F1E40	CBWCBlowFish::GetState	cpp	yes
@@ -5569,7 +5569,7 @@ address	name	where	decompiled
 0x00565F10	GraphicsStructures::ObjectBlueprint::GetMesh	cpp	yes
 0x00565F70	GraphicsStructures::ObjectBlueprint::GetMemoryFootprint	cpp	yes
 0x00566410	GraphicsStructures::ObjectBlueprint::ExpandObjectBounds	cpp	yes
-0x005665B0	GraphicsStructures::ObjectBlueprint::BuildExportValues	cpp	no
+0x005665B0	GraphicsStructures::ObjectBlueprint::BuildExportValues	cpp	yes
 0x00567A50	GraphicsStructures::SortVector<?>	cpp	yes
 0x00567BE0	GraphicsStructures::ObjectBlueprint::FindNodeByName	cpp	yes
 0x00567E90	GraphicsStructures::ObjectBlueprint::~ObjectBlueprint	cpp	yes
@@ -6054,7 +6054,7 @@ address	name	where	decompiled
 0x005A78E0	GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes	cpp	yes
 0x005A78F0	GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes	cpp	yes
 0x005A7900	GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates	cpp	yes
-0x005AA420	GraphicsStructures::XMLToGff4Converter::DefinePHYTemplates	cpp	no
+0x005AA420	GraphicsStructures::XMLToGff4Converter::DefinePHYTemplates	cpp	yes
 0x005AB820	GraphicsStructures::XMLToGff4Converter::BuildMMH	cpp	yes
 0x005AB880	GraphicsStructures::XMLToGff4Converter::BuildPHY	cpp	yes
 0x005ABB60	Animation::FindNoCase	cpp	yes
@@ -9229,7 +9229,7 @@ address	name	where	decompiled
 0x00691FF0	GameModeCutscene::SetSubtitle	cpp	yes
 0x006920B0	GameModeCutscene::ClearSubtitle	cpp	yes
 0x00692150	GameModeCutsceneData::Create	cpp	yes
-0x00692200	GameModeDialog::ShouldUpdateLod	cpp	no
+0x00692200	GameModeDialog::ShouldUpdateLod	cpp	yes
 0x00692250	GameModeCutscene::~GameModeCutscene	cpp	yes
 0x006922D0	GameModeCutscene::IsFinished	header	yes
 0x00692310	GameModeCutscene::GetClassInfo	cpp	yes
@@ -10431,7 +10431,7 @@ address	name	where	decompiled
 0x006F1DF0	Journal::AddPlotGroup	cpp	no
 0x006F1EE0	Journal::GetUnreadCodexEntryNames	cpp	yes
 0x006F1FE0	Journal::RebuildPlotGivers	cpp	yes
-0x006F20E0	Journal::RebuildPlotDestinations	cpp	no
+0x006F20E0	Journal::RebuildPlotDestinations	cpp	yes
 0x006F2580	Journal::ClearChanterBoard	cpp	yes
 0x006F25E0	Journal::AddConversationLine	cpp	yes
 0x006F26B0	Journal::AddPlayerConversationLine	cpp	yes
@@ -14861,7 +14861,7 @@ address	name	where	decompiled
 0x008007C0	GUI::MorphMatParamList::operator=	cpp	yes
 0x008007E0	GUI::MorphMatVecParamList::operator=	cpp	yes
 0x00800800	GUI::MorphTextureParamList::operator=	cpp	yes
-0x00800B20	GUI::CharGenMorphConfig::HandleElement	cpp	no
+0x00800B20	GUI::CharGenMorphConfig::HandleElement	cpp	yes
 0x00802220	WStringVector_DefaultConstruct	header	yes
 0x00802260	GUI::CharGenMorphConfig::StartElementCallback	cpp	yes
 0x00802290	GUI::CharGenMorphConfig::Load	cpp	yes
@@ -15571,7 +15571,7 @@ address	name	where	decompiled
 0x0083A6B0	Physics::Joint::Joint	cpp	yes
 0x0083A6D0	Physics::Joint::~Joint	cpp	yes
 0x0083A760	Physics::Joint::SetProperty	cpp	yes
-0x0083BF70	FUN_0083BF70	cpp	no
+0x0083BF70	FUN_0083BF70	cpp	yes
 0x0083C050	FUN_0083C050	cpp	no
 0x0083C180	FUN_0083C180	cpp	no
 0x0083C4A0	FUN_0083C4A0	cpp	no
@@ -16468,7 +16468,7 @@ address	name	where	decompiled
 0x0089EDC0	NXU::EnumToString	cpp	yes
 0x0089EF50	NXU::EnumToString	cpp	yes
 0x0089FAC0	NXU::NxConvexMeshDesc::copyFrom	cpp	yes
-0x008A0040	FUN_008A0040	cpp	no
+0x008A0040	FUN_008A0040	cpp	yes
 0x008A0680	NXU::NxActorGroupPair::NxActorGroupPair	cpp	yes
 0x008A0AE0	NXU::NxSpringDesc::copyFrom	cpp	yes
 0x008A2390	FUN_008A2390	cpp	yes
@@ -17450,8 +17450,8 @@ address	name	where	decompiled
 0x00928AD0	FUN_00928AD0	cpp	yes
 0x00928B10	FUN_00928B10	cpp	yes
 0x00928BB0	FUN_00928BB0	cpp	yes
-0x00928FD0	FUN_00928FD0	cpp	yes
-0x00929080	FUN_00929080	cpp	yes
+0x00928FD0	GFxEditTextCharacter::AddIdImageDescAssoc	cpp	yes
+0x00929080	GFxEditTextCharacter::ProceedImageSubstitution	cpp	yes
 0x009296A0	GASTextFieldProto::setImageSubstitutions	cpp	yes
 0x009297C0	GASTextFieldObject::GASTextFieldObject	cpp	yes
 0x00929820	FUN_00929820	cpp	yes
@@ -17537,7 +17537,7 @@ address	name	where	decompiled
 0x0092BD90	GFxEditTextCharacter::OnButtonEvent	cpp	yes
 0x0092BF00	FUN_0092BF00	cpp	yes
 0x0092C050	GFxEditTextCharacter::GetBounds	cpp	yes
-0x0092C080	GFxEditTextCharacter::Display	cpp	no
+0x0092C080	GFxEditTextCharacter::Display	cpp	yes
 0x0092C6C0	FUN_0092C6C0	cpp	yes
 0x0092C7B0	GFxEditTextCharacter::GetMember	cpp	yes
 0x0092D800	GFxEditTextCharacter::OnEventLoad	cpp	yes
@@ -17845,7 +17845,7 @@ address	name	where	decompiled
 0x0093BF20	FUN_0093BF20	cpp	no
 0x0093CC30	GASEnvironment::SetLocal	cpp	yes
 0x0093CC80	GASEnvironment::PrimitiveToTempObject	cpp	yes
-0x0093CD50	FUN_0093CD50	cpp	yes
+0x0093CD50	GASEnvironment::GetVariableRaw	cpp	yes
 0x0093D340	FUN_0093D340	cpp	yes
 0x0093D7E0	FUN_0093D7E0	cpp	yes
 0x0093DA90	GASEnvironment::SetVariable	cpp	yes
@@ -17894,7 +17894,6 @@ address	name	where	decompiled
 0x009449D0	GFx_WriteUInt	cpp	yes
 0x00944A00	GFx_ReadUInt	cpp	yes
 0x00944A30	FUN_00944A30	cpp	yes
-0x00944A60	FUN_00944A60	header	no
 0x00944BD0	FUN_00944BD0	cpp	yes
 0x00944C90	FUN_00944C90	cpp	no
 0x00945810	GFxSwfPathData::EdgesIterator::GetMoveXY	cpp	yes
@@ -18325,7 +18324,6 @@ address	name	where	decompiled
 0x0095ECE0	FUN_0095ECE0	cpp	yes
 0x0095ED40	FUN_0095ED40	cpp	yes
 0x0095EE90	FUN_0095EE90	cpp	yes
-0x0095EEF0	FUN_0095EEF0	cpp	yes
 0x0095EFC0	FUN_0095EFC0	cpp	yes
 0x0095F1A0	FUN_0095F1A0	cpp	yes
 0x0095F220	FUN_0095F220	cpp	yes
@@ -19345,7 +19343,7 @@ address	name	where	decompiled
 0x00996EC0	GFxTextDocView::GetLineText	cpp	yes
 0x00996F90	GFxTextDocView::GetLineMetrics	cpp	yes
 0x009970C0	GFxTextDocView::GetCharBoundaries	cpp	yes
-0x009972C0	FUN_009972C0	cpp	no
+0x009972C0	GFxTextDocView::GetExactCharBoundaries	cpp	no
 0x009975E0	GFxTextDocView::GetBottomVScroll	cpp	yes
 0x00997660	FUN_00997660	cpp	no
 0x00998420	GFxTextDocView::Display	cpp	yes

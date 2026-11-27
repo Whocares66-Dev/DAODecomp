@@ -1,8 +1,7 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
-
-namespace Math { class VectorUA4f; }
+#include "Math/VectorUA4f.h"
 
 namespace GraphicsStructures {
 class Object;
@@ -44,7 +43,7 @@ public:
 class ObjectAttachDependency : public Dependency {
 public:
     ObjectAttachDependency(Object* follower);                 // 0x00542DD0
-    virtual ~ObjectAttachDependency();                        // slot 0, 0x00542EF0 (scalar deleting)
+    virtual ~ObjectAttachDependency() {}                      // slot 0, 0x00542EF0 (scalar deleting)
     virtual void GetMemoryFootprint(int* total, int* other);  // slot 1, 0x00568C70
     virtual void RemoveFromFollower();                        // slot 2, 0x0054A3E0
     virtual void SetTarget(void* target);                     // slot 3, 0x00568EF0

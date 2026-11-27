@@ -39,7 +39,7 @@ class GASStageCtorFunction : public GASCFunctionObject
     public:
     GASStageCtorFunction(GASStringContext *psc, GFxMovieRoot* movieRoot);
 
-    bool GetMemberRaw(GASStringContext *psc, const GASString& name, GASValue* val);
+    bool GetMemberRaw(GASStringContext *psc, const GASString& name, GASValue* val); // 0x009BD560
     bool SetMember(GASEnvironment *penv, const GASString& name, const GASValue& val, const GASPropFlags& flags);
     bool SetMemberRaw(GASStringContext *psc, const GASString& name, const GASValue& val, const GASPropFlags& flags);
 

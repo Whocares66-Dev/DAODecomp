@@ -24,6 +24,136 @@ static __forceinline void AddSaveField(Gff4::Template* saveTemplate, unsigned in
     saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
 }
 
+// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At 0x00642E20), dereferenced.
+static __forceinline CreatureProperty* PropertyAt(ECBase::ECDynArray<CreatureProperty*>& properties, unsigned int index)
+{
+    return *static_cast<CreatureProperty**>(properties.At(index));
+}
+
+// FUNCTION: 0x00642E20 ECBase::ECDynArray<CreatureProperty*>::At
+template void* ECBase::ECDynArray<CreatureProperty*>::At(unsigned int n);
+
+// FUNCTION: 0x006436B0
+float CreatureProperties::GetBase(unsigned int id)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id]) {
+        return PropertyAt(*this, id)->GetBase();
+    } else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && PropertyAt(heroicProperties, id - 1000)) {
+        return PropertyAt(heroicProperties, id - 1000)->GetBase();
+    } else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000]) {
+        return PropertyAt(s_partyProperties, id - 2000)->GetBase();
+    }
+    return 0.0f;
+}
+
+// FUNCTION: 0x006437A0
+float CreatureProperties::GetCurrent(unsigned int id)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id]) {
+        return PropertyAt(*this, id)->GetCurrent();
+    } else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && PropertyAt(heroicProperties, id - 1000)) {
+        return PropertyAt(heroicProperties, id - 1000)->GetCurrent();
+    } else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000]) {
+        return PropertyAt(s_partyProperties, id - 2000)->GetCurrent();
+    }
+    return 0.0f;
+}
+
+// FUNCTION: 0x00643890
+float CreatureProperties::GetModifier(unsigned int id)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id]) {
+        return PropertyAt(*this, id)->GetModifier();
+    } else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && PropertyAt(heroicProperties, id - 1000)) {
+        return PropertyAt(heroicProperties, id - 1000)->GetModifier();
+    } else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000]) {
+        return PropertyAt(s_partyProperties, id - 2000)->GetModifier();
+    }
+    return 0.0f;
+}
+
+// FUNCTION: 0x0066C870
+void CreatureProperties::SetBase(unsigned int id, float value)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id]) {
+        PropertyAt(*this, id)->SetBase(value);
+        return;
+    } else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && PropertyAt(heroicProperties, id - 1000)) {
+        PropertyAt(heroicProperties, id - 1000)->SetBase(value);
+        return;
+    } else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000]) {
+        PropertyAt(s_partyProperties, id - 2000)->SetBase(value);
+        return;
+    }
+    dirty = true;
+}
+
+// FUNCTION: 0x0066C960
+void CreatureProperties::SetCurrent(unsigned int id, float value)
+{
+    if (id < 1000) {
+        if (id < InlineSize() && (*this)[id]) {
+            PropertyAt(*this, id)->SetCurrent(value);
+            goto done;
+        }
+    } else if (id < 2000) {
+        unsigned int n = heroicProperties.InlineSize();
+        unsigned int idx = id - 1000;
+        if (idx < n && PropertyAt(heroicProperties, idx)) {
+            PropertyAt(heroicProperties, idx)->SetCurrent(value);
+            goto done;
+        }
+    }
+    if (id >= 2000) {
+        unsigned int n = s_partyProperties.InlineSize();
+        unsigned int idx = id - 2000;
+        if (idx < n && s_partyProperties[idx]) {
+            PropertyAt(s_partyProperties, idx)->SetCurrent(value);
+        }
+    }
+done:
+    dirty = true;
+}
+
+// FUNCTION: 0x0071A620
+void CreatureProperties::SetModifier(unsigned int id, float value)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id]) {
+        PropertyAt(*this, id)->SetModifier(value);
+    } else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && PropertyAt(heroicProperties, id - 1000)) {
+        PropertyAt(heroicProperties, id - 1000)->SetModifier(value);
+    } else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000]) {
+        PropertyAt(s_partyProperties, id - 2000)->SetModifier(value);
+    }
+    dirty = true;
+}
+
+// FUNCTION: 0x0071A710
+void CreatureProperties::AddCurrent(unsigned int id, float value)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id]) {
+        PropertyAt(*this, id)->AddCurrent(value);
+    } else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && PropertyAt(heroicProperties, id - 1000)) {
+        PropertyAt(heroicProperties, id - 1000)->AddCurrent(value);
+    } else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000]) {
+        PropertyAt(s_partyProperties, id - 2000)->AddCurrent(value);
+    }
+    dirty = true;
+}
+
+// FUNCTION: 0x0071A800
+void CreatureProperties::AddModifier(unsigned int id, float value)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id]) {
+        PropertyAt(*this, id)->AddModifier(value);
+    } else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && PropertyAt(heroicProperties, id - 1000)) {
+        PropertyAt(heroicProperties, id - 1000)->AddModifier(value);
+    } else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000]) {
+        PropertyAt(s_partyProperties, id - 2000)->AddModifier(value);
+    }
+    dirty = true;
+}
+
 // FUNCTION: 0x00795BA0
 void CreatureProperties::RegenerateAll(int elapsed)
 {
@@ -80,12 +210,161 @@ void CreatureProperties::ClearAllModified()
     }
 }
 
+// FUNCTION: 0x00795E20
+void CreatureProperties::ResetToDefaultsFromTemplate(void* templateStruct, void* context)
+{
+    ResetToDefaults();
+}
+
+// A save list element: its tag word, then the reference GetGenericListElement fills from the second word.
+struct CreaturePropertySaveElem {
+    unsigned int tag;
+    Gff4::BlockRef ref;
+};
+
+// FUNCTION: 0x00795E30
+void CreatureProperties::Load(void* saveStructPtr, bool isHero)
+{
+    Gff4::BlockRef* saveStruct = static_cast<Gff4::BlockRef*>(saveStructPtr);
+    unsigned int count;
+    struct Locals {
+        int def;
+        CreaturePropertySaveElem e;
+        Gff4::BlockRef sub;
+        Gff4::BlockRef list;
+        Gff4::BlockRef tmp;
+    };
+    __declspec(align(8)) Locals v;
+    saveStruct->GetGenericListField(&v.list, 0x3fde);
+    v.e.tag = 0;
+    v.sub.block = 0;
+    v.sub.unk4 = 0;
+    v.sub.offset = 0;
+    count = v.list.GetListCount();
+    unsigned int i = 0;
+    if (i < count) {
+        do {
+            unsigned int* p = (unsigned int*)v.list.GetGenericListElement(&v.e.ref.unk4, i);
+            v.e.tag = p[0];
+            v.e.ref.block = (Gff4::Block*)p[1];
+            if (v.e.tag != 0) {
+                v.sub = *(Gff4::BlockRef*)((Gff4::BlockRef*)&v.e)->ResolveStruct((Gff4::Handle*)&v.tmp);
+                if (v.sub.block != 0) {
+                    v.def = 0xffff;
+                    unsigned short idx = v.sub.GetUInt16(0x3fe1, (short*)&v.def);
+                    if (idx < reinterpret_cast<std::vector<unsigned int>*>(this)->size()) {
+                        CreatureProperty** slot = &(*this)[idx];
+                        (*slot)->ReadFromSave(&v.sub);
+                    }
+                }
+            }
+            ++i;
+        } while (i < count);
+    }
+    if (saveStruct->HasField(0x3fdf)) {
+        v.list = *saveStruct->GetGenericListField(&v.tmp, 0x3fdf);
+        count = v.list.GetListCount();
+        i = 0;
+        if (i < count) {
+            do {
+                unsigned int* p = (unsigned int*)v.list.GetGenericListElement(&v.e.ref.unk4, i);
+                v.e.tag = p[0];
+                v.e.ref.block = (Gff4::Block*)p[1];
+                if (v.e.tag != 0) {
+                    v.sub = *(Gff4::BlockRef*)((Gff4::BlockRef*)&v.e)->ResolveStruct((Gff4::Handle*)&v.tmp);
+                    if (v.sub.block != 0) {
+                        v.def = 0xffff;
+                        unsigned short idx = v.sub.GetUInt16(0x3fe1, (short*)&v.def);
+                        if (idx < heroicProperties.InlineSize()) {
+                            CreatureProperty** slot = &heroicProperties[idx];
+                            (*slot)->ReadFromSave(&v.sub);
+                        }
+                    }
+                }
+                ++i;
+            } while (i < count);
+        }
+    }
+    if (saveStruct->HasField(0x3fe0) && isHero == true) {
+        v.list = *saveStruct->GetGenericListField(&v.tmp, 0x3fe0);
+        count = v.list.GetListCount();
+        i = 0;
+        if (i < count) {
+            do {
+                unsigned int* p = (unsigned int*)v.list.GetGenericListElement(&v.e.ref.unk4, i);
+                v.e.tag = p[0];
+                v.e.ref.block = (Gff4::Block*)p[1];
+                if (v.e.tag != 0) {
+                    v.sub = *(Gff4::BlockRef*)((Gff4::BlockRef*)&v.e)->ResolveStruct((Gff4::Handle*)&v.tmp);
+                    if (v.sub.block != 0) {
+                        v.def = 0xffff;
+                        unsigned short idx = v.sub.GetUInt16(0x3fe1, (short*)&v.def);
+                        if (idx < s_partyProperties.InlineSize()) {
+                            CreatureProperty** slot = &s_partyProperties[idx];
+                            (*slot)->ReadFromSave(&v.sub);
+                        }
+                    }
+                }
+                ++i;
+            } while (i < count);
+        }
+    }
+}
+
 // FUNCTION: 0x00796170
 void CreatureProperties::CloneDefaultProperties()
 {
     ReserveIfAboveSize(s_defaultProperties.size());
     for (unsigned int i = 0; i < s_defaultProperties.size(); ++i) {
         push_back(static_cast<CreatureProperty*>((*s_defaultProperties.GetOrDefault(i))->Clone(this)));
+    }
+}
+
+// The default property by row, inline with the count's null-start-first form (Count) in both tests; the class's
+// operator[] (InlineSize) allocates the registers of LoadDefinitions' second loop differently.
+static __forceinline CreatureProperty** DefaultPropertyAt(unsigned int row)
+{
+    ECBase::ECDynArray<CreatureProperty*>& properties = CreatureProperties::s_defaultProperties;
+    if (row < properties.Count()) {
+        if (!(row < properties.Count())) _invalid_parameter_noinfo();
+        return properties.RawFirst() + row;
+    }
+    return &properties.s_default;
+}
+
+// FUNCTION: 0x007964F0
+void __cdecl CreatureProperties::LoadDefinitions()
+{
+    int value;
+    int row;
+    C2DASource* table = g_rules->gdaStore->FindTable(0x62);
+    int count = table->vf14();
+    s_defaultPropertyCount = count;
+    s_defaultProperties.ReserveIfAboveSize(count);
+    for (row = 0; row < count; ++row) {
+        std::wstring name;
+        table->GetStringByRowIndex(row, 0x1f872a59, &name);
+        ECBase::ECString type;
+        table->GetStringByRowIndex(row, 0x12a02374, &type);
+        table->GetIntByRowIndex(row, 0x106ccdd5, &value);
+        CreatureProperty* p = CreatureProperty::Create(&type, &name, &s_defaultProperties, 0, value);
+        if (p) {
+            p->SetLimitsFromRow(table, row);
+        }
+    }
+    for (row = 0; row < count; ++row) {
+        int a = 0;
+        int b = 0;
+        table->GetIntByRowIndex(row, 0x7a3df160, &a);
+        table->GetIntByRowIndex(row, 0xe24b074d, &b);
+        if (b != 0 || a != 0) {
+            _ReadWriteBarrier();
+            CreatureProperty* p = *DefaultPropertyAt(row);
+            if (p != 0) {
+                p->SetRegenerationParameter(0, a);
+                p->SetRegenerationParameter(1, b);
+            }
+        }
     }
 }
 

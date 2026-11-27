@@ -37,9 +37,13 @@ float Math::Vector4f::DistanceSquared(const Vector4f* a, const Vector4f* b)
     return s;
 }
 
+// Emit the header's inline assignment COMDAT without retaining the pointer at link time.
+// FUNCTION: 0x00461FA0 Math::Vector4f::operator=
+extern __declspec(selectany) Math::Vector4f& (Math::Vector4f::* const g_vector4fAssignment)(const Math::Vector4f&) =
+    &Math::Vector4f::operator=;
+
 // From src/Core/0x00461FD0_Math_Vector4f_UnitW.cpp
 // FUNCTION: 0x00461FD0
-#include "Math/Vector4f.h"
 const Math::Vector4f* __cdecl Math::Vector4f::UnitW()
 {
     static Math::Vector4f s_vector(0.0f, 0.0f, 0.0f, 1.0f);
@@ -183,7 +187,6 @@ float __cdecl Math::Vector4f::Dot4(const Vector4f& a, const Vector4f& b)
 
 // From src/Core/0x004D4E10_Math_Vector4f_DivideByW.cpp
 // FUNCTION: 0x004D4E10
-#include "Math/Vector4f.h"
 Math::Vector4f* Math::Vector4f::DivideByW()
 {
     if (w != 0.0f) {
@@ -209,16 +212,24 @@ float __cdecl Math::Vector4f::DistanceSquaredXY(const float* a, const float* b)
 
 // From src/Core/0x0053DD30_Math_Vector4f_UnitZW.cpp
 // FUNCTION: 0x0053DD30
-#include "Math/Vector4f.h"
 const Math::Vector4f* __cdecl Math::Vector4f::UnitZW()
 {
     static Math::Vector4f s_vector(0.0f, 0.0f, 1.0f, 0.0f);
     return &s_vector;
 }
 
+// From src/Core/0x0053DD70_Math_Vector4f_Saturate.cpp
+// FUNCTION: 0x0053DD70
+void Math::Vector4f::Saturate()
+{
+    x = MAX(0.0f, MIN(1.0f, x));
+    y = MAX(0.0f, MIN(1.0f, y));
+    z = MAX(0.0f, MIN(1.0f, z));
+    w = MAX(0.0f, MIN(1.0f, w));
+}
+
 // From src/Core/0x0053DEC0_Math_Vector4f_Scaled.cpp
 // FUNCTION: 0x0053DEC0
-#include "Math/Vector4f.h"
 void Math::Vector4f::Scaled(Vector4f* out, float s) const
 {
     float* o = &out->x;
@@ -257,7 +268,6 @@ float Math::Vector4f::Distance2D(const Vector4f* a, const Vector4f* b)
 
 // From src/Core/0x00810ED0_Math_Vector4f_DividedByScalar.cpp
 // FUNCTION: 0x00810ED0
-#include "Math/Vector4f.h"
 Math::Vector4f* Math::Vector4f::DividedByScalar(Vector4f* out, float divisor) const
 {
     float inv = 1.0f / divisor;
@@ -271,7 +281,6 @@ Math::Vector4f* Math::Vector4f::DividedByScalar(Vector4f* out, float divisor) co
 
 // From src/Core/0x008377B0_Math_Vector4f_Copy.cpp
 // FUNCTION: 0x008377B0
-#include "Math/Vector4f.h"
 Math::Vector4f* Math::Vector4f::Copy(Math::Vector4f* __restrict dst, const Math::Vector4f* __restrict src)
 {
     unsigned int* d = (unsigned int*)dst;
@@ -293,14 +302,4 @@ Math::Vector4f* Math::Vector4f::Add(Vector4f* result, const Vector4f* other) con
 {
     result->v = _mm_add_ps(other->v, v);
     return result;
-}
-
-// From src/Core/0x0053DD70_Math_Vector4f_Saturate.cpp
-// FUNCTION: 0x0053DD70
-void Math::Vector4f::Saturate()
-{
-    x = MAX(0.0f, MIN(1.0f, x));
-    y = MAX(0.0f, MIN(1.0f, y));
-    z = MAX(0.0f, MIN(1.0f, z));
-    w = MAX(0.0f, MIN(1.0f, w));
 }

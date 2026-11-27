@@ -7,6 +7,7 @@
 #include <stddef.h>
 namespace Messages { class ClassInfo; }
 class SkipMovieMessage;
+class GameModeController;
 
 class GameModeMovie : public GameMode {
 public:
@@ -24,13 +25,13 @@ public:
     virtual void UpdateCursorShape(float dt);  // override slot 28, 0x0068CD50
     void Finish();  // 0x006DC040
     GameModeMovie(const GameModeMovie& other);  // 0x006DC480
-    GameModeMovie(int a, int b);  // 0x006DC5A0
+    GameModeMovie(GameModeController* controller, CameraRig* camera);  // 0x006DC5A0
     bool HandleMessage_SkipMovieMessage(const ::SkipMovieMessage& message);  // 0x006DC130
     void PlayMovie(ECBase::ECString* name);  // 0x006DC680
     unsigned char PlayStartupMovies();  // 0x006DC730
     void QueueMovie(ECBase::ECString* name);  // 0x006DC660
     void RegisterHandler_SkipMovieMessage();  // 0x006DC160
-    static bool __stdcall StartMovie(ECBase::ECString* name);  // 0x006DBEF0
+    bool StartMovie(ECBase::ECString* name);  // 0x006DBEF0
 
     bool playing;  // +0x84
     char pad_0085[0x3];  // +0x85 nothing proves a field here

@@ -10,8 +10,8 @@
 //  * 0x00: "resolved" (written by the ctor, 0x004D1BD0) over "unk0"; pad0[3] kept, no unk1..3 members.
 //  * 0x04: "stringId" over "talkTableId"/"unk4"; both alt names exposed through an anonymous union so
 //    bodies written against either name still compile with identical bytes.
-//  * GetText: declared void* (the matched definition 0x004D1EB0). Callers that wanted ECBase::ECString* cast.
-//  * operator== exists in two matched forms (0x004D1F00 non-const ref, 0x004D1F60 const); both declared.
+//  * GetText returns the stored string. Legacy callers also spell the same address as void* or a reference.
+//  * The const equality overload is the target of operator!= (0x004D1F60).
 #ifndef LOCSTRING_H
 #define LOCSTRING_H
 
@@ -19,7 +19,7 @@
 // callers use the compiler-generated (inlined member-wise) versions must NOT see a declaration, because
 // declaring it turns the inline expansion into a call. Define before including:
 //   LOCSTRING_COPY_CTOR  (0x005D40D0)   LOCSTRING_DTOR  (0x00401C90)   LOCSTRING_ASSIGN  (0x00401E90)
-#include <StdWString.h>
+#include "ECBase/ECString.h"
 
 class LocString {
 public:
@@ -42,20 +42,20 @@ public:
     LocString& operator=(const LocString& other);   // 0x00401E90
 #endif
     bool operator==(LocString& other);              // 0x004D1F00
-    bool operator==(const LocString& other) const;  // 0x004D1F60
-    bool operator!=(const LocString& other) const;  // 0x004D1F60 family
+    bool operator==(const LocString& other) const;
+    bool operator!=(const LocString& other) const;  // 0x004D1F60
     void Reset();                             // 0x004D1B80
     void SetText(const ECBase::ECString& text);  // 0x004D1BB0: assigns through ECString::operator=(const ECString&) 0x004C2AB0
     LocString& AssignText(const ECBase::ECString& text);  // 0x004D1C30: Reset, then SetText(text), return *this
     void* SetStringId(unsigned int stringId); // 0x004D1C50
-    void Resolve();
+    void Resolve();                            // 0x004D1D50
     unsigned char EnsureResolved();           // 0x004D1E90
 #ifdef LOCSTRING_GETTEXT_VOID
-    void* GetText();                          // 0x004D1EB0 (as the definition 0x004D1EB0 spells it)
+    void* GetText();
 #elif defined(LOCSTRING_GETTEXT_REF)
-    const ECBase::ECString& GetText();            // 0x00606B00 spells it as a reference: same bytes, pointer in eax
+    const ECBase::ECString& GetText();
 #else
-    ECBase::ECString* GetText();                  // same bytes: callers dereference the result
+    ECBase::ECString* GetText();              // 0x004D1EB0
 #endif
     int HasText();                            // 0x004D1ED0
 

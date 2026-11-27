@@ -264,10 +264,30 @@ class GASTextFieldObject : public GASObject
 
 class GASTextFieldProto : public GASPrototype<GASTextFieldObject>
 {
-    static GFxTextHighlightInfo ParseStyle(const GASFnCall& fn, UInt paramIndex, const GFxTextHighlightInfo& initialHInfo);
+    static GFxTextHighlightInfo ParseStyle(const GASFnCall& fn, UInt paramIndex, const GFxTextHighlightInfo& initialHInfo); // 0x009223E0
     static void MakeStyle(const GASFnCall& fn, const GFxTextHighlightInfo& hinfo);
     public:
-    GASTextFieldProto(GASStringContext *psc, GASObject* prototype, const GASFunctionRef& constructor);
+    GASTextFieldProto(GASStringContext *psc, GASObject* prototype, const GASFunctionRef& constructor); // 0x00929C80
+
+    static void getNewTextFormat(const GASFnCall& fn); // 0x00920DA0
+    static void replaceSel(const GASFnCall& fn); // 0x009210B0
+    static void appendText(const GASFnCall& fn); // 0x00921280
+    static void appendHtml(const GASFnCall& fn); // 0x00921330
+    static void getCharIndexAtPoint(const GASFnCall& fn); // 0x009213E0
+    static void getLineIndexAtPoint(const GASFnCall& fn); // 0x009214E0
+    static void getLineOffset(const GASFnCall& fn); // 0x009215E0
+    static void getLineLength(const GASFnCall& fn); // 0x009216B0
+    static void getLineMetrics(const GASFnCall& fn); // 0x00921780
+    static void getLineText(const GASFnCall& fn); // 0x00921A30
+    static void getFirstCharInParagraph(const GASFnCall& fn); // 0x00921B50
+    static void getLineIndexOfChar(const GASFnCall& fn); // 0x00921C20
+    static void cutToClipboard(const GASFnCall& fn); // 0x00921E10
+    static void pasteFromClipboard(const GASFnCall& fn); // 0x00921F60
+    static void removeTextField(const GASFnCall& fn); // 0x009236B0
+    static void getCharBoundaries(const GASFnCall& fn); // 0x00924AF0
+    static void getExactCharBoundaries(const GASFnCall& fn); // 0x00924C60
+    static void getTextFormat(const GASFnCall& fn); // 0x00925B50
+    static void setNewTextFormat(const GASFnCall& fn); // 0x00925D20
 
     static void GlobalCtor(const GASFnCall& fn);
     static void SetIMECompositionStringStyle(const GASFnCall& fn);

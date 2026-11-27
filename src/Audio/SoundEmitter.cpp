@@ -1,14 +1,7 @@
 #include "SoundEmitter.h"
 #include "SoundEventInstance.h"
-#include "ECBase/ECDynArray.h"
-#pragma intrinsic(_ReadWriteBarrier)
-#include "ECBase/ECString.h"
 #include "SoundManager.h"
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-
-// From src/Audio/0x005B76B0_SoundEmitter_SetReverbPresetName.cpp
 // FUNCTION: 0x005B76B0
 void SoundEmitter::SetReverbPresetName(const ECBase::ECString& name)
 {
@@ -17,7 +10,31 @@ void SoundEmitter::SetReverbPresetName(const ECBase::ECString& name)
     reverbPreset = name;
 }
 
-// From src/Audio/0x005B9490_SoundEmitter_SoundEmitter.cpp
+// FUNCTION: 0x005B7710
+void SoundEmitter::FlushTransformToInstances()
+{
+    unsigned count = instances.size();
+    for (unsigned i = 0; i < count; ++i) {
+        SoundEventInstance* instance = *instances.GetOrDefault(i);
+        if (instance && dirty) {
+            instance->Set3DPosition(&position);
+            instance->Set3DOrientation(&direction);
+            instance->Set3DVelocity(&velocity);
+        }
+    }
+    dirty = 0;
+}
+
+// FUNCTION: 0x005B8AA0
+SoundEmitter::SoundEmitter()
+    : position(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f), velocity(0.0f, 0.0f, 0.0f)
+{
+    registered = 0;
+    dirty = 1;
+    Math::Vector4f down(0.0f, -1.0f, 0.0f);
+    direction.v = down.v;
+}
+
 // FUNCTION: 0x005B9490
 SoundEmitter::~SoundEmitter()
 {
@@ -29,7 +46,6 @@ SoundEmitter::~SoundEmitter()
     }
 }
 
-// From src/Audio/0x005B9520_SoundEmitter_AttachInstance.cpp
 // FUNCTION: 0x005B9520
 void SoundEmitter::AttachInstance(SoundEventInstance* instance)
 {
@@ -52,5 +68,27 @@ void SoundEmitter::AttachInstance(SoundEventInstance* instance)
             }
             registered = 1;
         }
+    }
+}
+
+// FUNCTION: 0x005B95C0
+void SoundEmitter::StopAllInstances()
+{
+    unsigned count = instances.size();
+    for (unsigned i = 0; i < count; ++i) {
+        SoundEventInstance* instance = *instances.GetOrDefault(i);
+        if (instance) {
+            instance->Stop(0);
+        }
+    }
+    dirty = 0;
+}
+
+// FUNCTION: 0x0069F5E0
+void SoundEmitter::SetPosition(const Math::Vector4f* pos)
+{
+    if (Vector3::NotEquals(reinterpret_cast<const Vector3*>(&position), reinterpret_cast<const Vector3*>(pos))) {
+        position.v = pos->v;
+        dirty = 1;
     }
 }

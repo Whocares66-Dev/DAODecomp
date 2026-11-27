@@ -34,8 +34,27 @@
 #include "CCObject.h"
 #include "IGUISystem.h"
 #include <string>
+#include "PushGUIScreenMessage.h"
+#include "AddInsManager.h"
+#include "MessageRegistry.h"
+#include "Messages/PostedMessage.h"
+#include <deque>
+
+// <windows.h> names these as macros; the class methods keep their own names
+#undef SendMessage
+#undef PostMessage
 
 extern CRules* g_rules;
+
+namespace Messages
+{
+// 0x00524BE0: the message a callback's text names, with its receiver
+PostedMessage __cdecl FromCallbackText(const ECBase::ECString& text);
+}
+
+// out of line in the exe
+template <>
+void std::deque<Messages::PostedMessage>::push_back(const Messages::PostedMessage&);
 
 // 0x0051C580, a free function (no header declares it yet): the cell at (row, column) as text
 void Gui_Get2DACellAsString(C2DASource* table, ECBase::ECString* out, int row, int column);
@@ -111,10 +130,39 @@ void GuiFSCommand::Warning(int unused, const char* text)
     ECBase::ECString local(text);
 }
 
+// FUNCTION: 0x0051B3E0
+void GuiFSCommand::AddTokenObserver(GuiMovie* movie, const char* name)
+{
+    ECBase::ECString whole(name);
+    unsigned p = whole.find(L' ', 0);
+    unsigned s = p + 1;
+    unsigned q = whole.find(L' ', s);
+    ECBase::ECString a = whole.CheckedSubstring(0, p);
+    ECBase::ECString b = whole.CheckedSubstring(s, q - p - 1);
+    ECBase::ECString c = whole.CheckedSubstring(q + 1, 0xffffffff);
+    unsigned int result = movie->AddTokenObserver(&a, &c, &b);
+    movie->SetFSCommandReturnValue(GFxValue((Double)result));
+}
+
 // FUNCTION: 0x0051B570
 void GuiFSCommand::RemoveTokenObserver(GuiMovie* movie, const char* name)
 {
     movie->RemoveTokenObserver(&ECBase::ECString(name));
+}
+
+// FUNCTION: 0x0051B5E0
+void GuiFSCommand::SendMessage(int unused, const char* text)
+{
+    Messages::PostedMessage m = Messages::FromCallbackText(text);
+    if (m.unk0 && m.unk4)
+        Messages::Send(static_cast<Messages::Message*>(m.unk4), reinterpret_cast<Messages::MessageReceiver*>(m.unk0));
+}
+
+// FUNCTION: 0x0051B680
+void GuiFSCommand::PostMessage(int unused, const char* text)
+{
+    Messages::PostedMessage m = Messages::FromCallbackText(text);
+    reinterpret_cast<std::deque<Messages::PostedMessage>*>(MessageRegistry::Get())->push_back(m);
 }
 
 // FUNCTION: 0x0051B720
@@ -134,6 +182,40 @@ void GuiFSCommand::HideGuiScene(int unused, const char* name)
 {
     ECBase::ECString label(name);
     g_clientExoApp->GetGUISystem()->CloseScreen(label);
+}
+
+extern AddInsManager g_addInsManager;
+
+// LoadModule's add-in test and telemetry call take their strings by reference (temporaries built at the call)
+__forceinline bool LoadModule_IsAddInEnabled(const ECBase::ECString& name)
+{
+    return g_addInsManager.IsEnabled(const_cast<ECBase::ECString*>(&name));
+}
+
+__forceinline void LoadModule_SendTelemetry(unsigned int a, unsigned int b, const ECBase::ECString& s, bool d)
+{
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, const_cast<ECBase::ECString*>(&s), d);
+}
+
+// FUNCTION: 0x0051B8D0
+void GuiFSCommand::LoadModule(GuiMovie* movie, const char* text)
+{
+    if (movie && text && EclipseGame::Get()) {
+        ECBase::ECString moduleName(text);
+        ECBase::ECString screenName(movie->name);
+        if (screenName.EqualsNoCase(L"startmenu2")) {
+            if (moduleName.EqualsNoCase(L"single player") &&
+                LoadModule_IsAddInEnabled(L"DAO_PRC_EP_1")) {
+                Messages::Send(&PushGUIScreenMessage(L"NewGame"), g_clientExoApp->GetGUISystem());
+                return;
+            }
+            goto sendTelemetry;
+        } else if (screenName.EqualsNoCase(L"ep1_NewGame")) {
+        sendTelemetry:
+            LoadModule_SendTelemetry('GAME', 'MCOP', text, false);
+        }
+    }
+    g_clientExoApp->LoadModule(text, 0);
 }
 
 // FUNCTION: 0x0051BB50
@@ -371,6 +453,30 @@ void GuiFSCommand::SetValueUnicode(int unused, const char* text)
     SmartData::IAttribute* a = SmartData::TokenManager::Get()->Find(ECBase::ECString(name.c_str()), 0);
     if (a != 0 && a != &SmartData::g_nullAttribute) {
         a->SetFromText(&wv);
+    }
+}
+
+// FUNCTION: 0x0051FA40
+void GuiFSCommand::PopContext(int unused, const char* text)
+{
+    ECBase::ECString name(text);
+    int index;
+    {
+        ECBase::ECString key(text);
+        index = g_guiContextStack.IndexOf(key);
+    }
+    if (index >= 0) {
+        g_guiContextStack.RemoveRange(index, g_guiContextStack.size() - index);
+        if (g_guiContextStack.size() != 0) {
+            char flag[4];
+            *(int*)flag = 1;
+            ECBase::ECString& top = g_guiContextStack.Back();
+            ((InputModes*)InputModes::Get())->Activate((int*)flag, top);
+        } else {
+            char flag[4];
+            *(int*)flag = 1;
+            ((InputModes*)InputModes::Get())->Deactivate((int*)flag, name);
+        }
     }
 }
 
@@ -718,11 +824,94 @@ void GuiFSCommand::GetGameStateValue_Float(GuiMovie* movie, const char* name)
 // FUNCTION: 0x00714770
 void GuiFSCommand::ListTacticItems(GuiMovie* param_1, char* param_2)
 {
-    ECBase::ECDynArray<unsigned int> items(0);
+    ECBase::ECDynArray<int> items(0);
     int target = atoi(param_2);
-    PartyTactics::ListItems(target, &items);
+    PartyTactics::ListItems(target, reinterpret_cast<std::vector<unsigned int>*>(&items));
     param_1->GetMovieView()->SetVariableArray(
         GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(), items.size(), GFxMovie::SV_Sticky);
+}
+
+// FUNCTION: 0x00714860
+void GuiFSCommand::ListTacticTargets(GuiMovie* param_1, char* param_2)
+{
+    ECBase::ECDynArray<unsigned int> ids(0);
+    ECBase::ECDynArray<unsigned int> objects(0);
+    unsigned creature = atoi(param_2);
+    PartyTactics::ListTargets(creature, &ids, &objects);
+    param_1->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, ids.GetData(), ids.size(), GFxMovie::SV_Sticky);
+    param_1->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "_root.fsc_retval2", 0, objects.GetData(), objects.size(), GFxMovie::SV_Sticky);
+}
+
+// FUNCTION: 0x00714A00
+void GuiFSCommand::ListTacticBaseConditions(GuiMovie* param_1, char* param_2)
+{
+    ECBase::ECDynArray<unsigned int> items(0);
+    int n = atoi(param_2);
+    PartyTactics::ListBaseConditions(n, &items);
+    param_1->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(), items.size(), GFxMovie::SV_Sticky);
+}
+
+// FUNCTION: 0x00714AF0
+void GuiFSCommand::ListTacticConditions(GuiMovie* movie, const char* text)
+{
+    ECBase::ECDynArray<unsigned int> ids(0);
+    ECBase::ECDynArray<unsigned int> objects(0);
+    ECBase::ECString str(text);
+    unsigned pos = str.find(L' ', 0);
+    int first = str.CheckedSubstring(0, pos).WideToLongSigned();
+    int second = str.CheckedSubstring(pos + 1, 0xffffffff).WideToLongSigned();
+    PartyTactics::ListConditions(first, second, &ids, &objects);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, ids.GetData(), ids.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "_root.fsc_retval2", 0, objects.GetData(), objects.size(), GFxMovie::SV_Sticky);
+}
+
+// FUNCTION: 0x00714D30
+void GuiFSCommand::ListTacticModalAbilities(GuiMovie* param_1, char* param_2)
+{
+    ECBase::ECDynArray<unsigned int> items(0);
+    int n = atoi(param_2);
+    PartyTactics::ListModalAbilities(n, &items);
+    param_1->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(), items.size(), GFxMovie::SV_Sticky);
+}
+
+// FUNCTION: 0x00714E20
+void GuiFSCommand::ListTacticActions(GuiMovie* movie, const char* text)
+{
+    WideStringStream stream;
+    stream << text;
+    unsigned creature = 0xffffffff;
+    stream.stream >> creature;
+    int target = 0;
+    stream.stream >> target;
+    int conditionBase = 0;
+    stream.stream >> conditionBase;
+    ECBase::ECDynArray<unsigned int> actions(0);
+    PartyTactics::ListCommands(creature, target, conditionBase, &actions);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, actions.GetData(), actions.size(), GFxMovie::SV_Sticky);
+}
+
+// FUNCTION: 0x00714FD0
+void GuiFSCommand::ListTacticAbilities(GuiMovie* movie, const char* text)
+{
+    WideStringStream stream;
+    stream << text;
+    unsigned creature = 0xffffffff;
+    stream.stream >> creature;
+    int target = 0;
+    stream.stream >> target;
+    int conditionBase = 0;
+    stream.stream >> conditionBase;
+    ECBase::ECDynArray<unsigned int> abilities(0);
+    PartyTactics::ListAbilities(creature, target, conditionBase, &abilities);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, abilities.GetData(), abilities.size(), GFxMovie::SV_Sticky);
 }
 
 // FUNCTION: 0x00715180

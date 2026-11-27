@@ -17,7 +17,7 @@ public:
     ~SpriteParticle();  // folded with Stub::NoOp 0x005BDCF0
     float GetPercentLifeElapsed();                                                  // 0x0053F380
     void Update(void* updateContext, void* params, float dt);                       // 0x0057BF30
-    void ApplyMovementSpread(void* params, void* unused, float dt);                 // 0x0057C340
+    void ApplyMovementSpread(void* params, void* unused, float dt) __restrict;      // 0x0057C340
     void InitOrientation(void* updateContext, void* params, float base, float range, void* frame);  // 0x0057C520
     void UpdateOrientation(void* updateContext, void* params, float dt);            // 0x0057C7B0
 

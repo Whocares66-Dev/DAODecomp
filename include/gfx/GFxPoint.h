@@ -44,19 +44,19 @@ class GASPointObject : public GASObject
 class GASPointProto : public GASPrototype<GASPointObject>
 {
     public:
-    GASPointProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor);
+    GASPointProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor); // 0x009C79E0
 
     static void GlobalCtor(const GASFnCall& fn);
 
     static const GASNameFunction FunctionTable[];
 
-    static void Add(const GASFnCall& fn);
-    static void Clone(const GASFnCall& fn);
-    static void Equals(const GASFnCall& fn);
-    static void Normalize(const GASFnCall& fn);
-    static void Offset(const GASFnCall& fn);
-    static void Subtract(const GASFnCall& fn);
-    static void ToString(const GASFnCall& fn);
+    static void add(const GASFnCall& fn); // 0x009C70D0
+    static void clone(const GASFnCall& fn); // 0x009C7200
+    static void equals(const GASFnCall& fn); // 0x009C6BC0
+    static void normalize(const GASFnCall& fn); // 0x009C6F80
+    static void offset(const GASFnCall& fn); // 0x009C6C90
+    static void subtract(const GASFnCall& fn); // 0x009C72D0
+    static void toString(const GASFnCall& fn); // 0x009C6D80
 };
 
 class GASPointCtorFunction : public GASCFunctionObject
@@ -64,12 +64,12 @@ class GASPointCtorFunction : public GASCFunctionObject
     protected:
     static const GASNameFunction StaticFunctionTable[];
 
-    static void Distance(const GASFnCall& fn);
-    static void Interpolate(const GASFnCall& fn);
-    static void Polar(const GASFnCall& fn);
+    static void distance(const GASFnCall& fn); // 0x009C6870
+    static void interpolate(const GASFnCall& fn); // 0x009C7400
+    static void polar(const GASFnCall& fn); // 0x009C7550
 
     public:
-    GASPointCtorFunction (GASStringContext *psc);
+    GASPointCtorFunction(GASStringContext* psc); // 0x009C7BB0
 };
 
 void GFxObject_GetPointProperties(GASEnvironment *penv, GASObject *pobj, GASValue params[GFxPoint_NumProperties]);

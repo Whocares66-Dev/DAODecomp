@@ -1,61 +1,62 @@
 #include "GUI/GUIStartMenu.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/Observer.h"
-#include "Messages/MessageObserver.h"
-#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
-#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
-#include "SmartData/IAttribute.h"
-#undef GetMemberId
-#undef HasMember
-#include "ECBase/ECString.h"
-#undef GetClassInfo
-#undef RegisterClass
-#define DAO_ADOPT_STORE_TYPES
-#undef DAO_ADOPT_STORE_TYPES
-#include "Messages/Observable.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include "GUI/GUIScene.h"
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
+#include "CClientExoApp.h"
+#include "IGUISystem.h"
+#include "SmartData/TokenManager.h"
 
-namespace SmartData {
-class HashBase {
-public:
-    virtual ~HashBase();
-    int unk4;
-};
+#pragma warning(disable: 4716) // RegisterClass inherits an int return type, but the original returns no value.
+
+namespace GUI {
+
+Messages::ClassInfo GUIStartMenu::s_classInfo = { -1, 0 };
+
+static __forceinline Messages::ClassInfo* SceneClassInfo()
+{
+    return static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)();
 }
 
-namespace SmartData {
-class AttrBase {
-public:
-    virtual ~AttrBase();
-};
+// FUNCTION: 0x0072E6C0
+void GUIStartMenu::Close()
+{
+    GUIScene::Close();
+    g_clientExoApp->GetGUISystem()->UncacheScene(0x12);
 }
 
-
-// From src/GUI/0x0072E6E0_GUI_GUIStartMenu_GUIStartMenu.cpp
 // FUNCTION: 0x0072E6E0
-GUI::GUIStartMenu::~GUIStartMenu()
+GUIStartMenu::~GUIStartMenu()
 {
 }
 
-// From src/GUI/0x0072E800_GUI_GUIStartMenu_GUIStartMenu_constGUIStartMenu.cpp
-// FUNCTION: 0x0072E800
-GUI::GUIStartMenu::GUIStartMenu(const GUIStartMenu& other) : GUIScene(other), data(other.data) {}
+// FUNCTION: 0x0072E790
+Messages::ClassInfo* GUIStartMenu::GetClassInfo()
+{
+    return StaticClassInfo();
+}
 
-// From src/GUI/0x0072E880_GUI_GUIStartMenu_Clone.cpp
+// FUNCTION: 0x0072E7C0
+int GUIStartMenu::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1 && SceneClassInfo()->id == -1) {
+        SmartData::SmartObject::RegisterClass();
+    }
+}
+
+// FUNCTION: 0x0072E800
+GUIStartMenu::GUIStartMenu(const GUIStartMenu& other)
+    : GUIScene(other), data(other.data)
+{
+}
+
 // FUNCTION: 0x0072E880
-SmartData::SmartObject* GUI::GUIStartMenu::Clone()
+SmartData::SmartObject* GUIStartMenu::Clone()
 {
     return new GUIStartMenu(*this);
+}
+
+// FUNCTION: 0x0072E910
+GUIStartMenu::GUIStartMenu()
+    : GUIScene(L"StartMenu", L"startmenu2", 3, 0, 0), data()
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GUIStartMenu", this);
+}
+
 }

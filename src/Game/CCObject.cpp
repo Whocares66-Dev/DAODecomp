@@ -5,7 +5,6 @@
 #include "CCPlaceable.h"
 #include "ItemMove.h"
 #include "CClientExoApp.h"
-#include <CCPlaceable.h>
 #include "CCAreaOfEffectObject.h"
 #include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
@@ -62,6 +61,15 @@
 #include "SubActionPool.h"
 #include "CClientOptions.h"
 #include "CCParty.h"
+#include "AnimationPlacement.h"
+#include "GameModeController.h"
+#include "CCArea.h"
+#include "CProjectile.h"
+#include "ItemRepository.h"
+#include "Journal.h"
+#include "LookAt.h"
+#include "Graphics/IAnimatable.h"
+#include <math.h>
 #include <stdlib.h>
 
 extern CClientOptions* g_ClientOptions;
@@ -77,49 +85,9 @@ template <> void std::vector<void*>::push_back(void* const& value);
 
 extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 
-class CCObject;
-
 namespace World {
 float __cdecl DistanceToCamera(void* object);
 }
-
-
-class EffectsSub
-{
-public:
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual void s7();
-    virtual void s8();
-    virtual void s9();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual void s19();
-    virtual void s20();
-    virtual void s21();
-    virtual void s22();
-    virtual void s23();
-    virtual AnimBase* GetAnimation();
-};
-
-class EventRecord
-{
-public:
-    int pad0[7];
-    const wchar_t* emitterName; // +0x1C
-};
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 
@@ -144,74 +112,11 @@ namespace ECBase {
 template <class T> T ECDynArray<T>::s_default;
 }
 
-
-class ModelObject
-{
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void* vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64(double value, unsigned int mask);
-};
-
 namespace Lod {
 unsigned char __cdecl IsModelLevelAtMost2(void* object);
 }
 
-
-class EventListenerEntry : public EventListener {};
-
-class GameModeController
-{
-public:
-    void SetGameMode(int mode, int flag, void* dialog);
-};
-
-struct ProjectileObj {
-    int pad0[0x112];
-    int unk448;
-    char pad1[0x6E];
-    unsigned char unk4BA;
-};
-
-class Journal
-{
-public:
-    void RebuildPlotDestinations(); // 0x006F20E0
-    void RebuildPlotGivers(); // 0x006F1FE0
-};
-
 extern LodManager g_lodManager;
-
-#pragma pack(1)
-
-#pragma pack()
-
-namespace
-{
-}
 
 typedef ECBase::ECList<Command*>::Cursor CommandCursor;
 
@@ -256,61 +161,7 @@ void* operator new(unsigned int size);
 
 void operator delete(void* p);
 
-class OwnerBase
-{
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCObject* vf10();
-};
-
 extern CClientExoApp* g_clientExoApp;
-
-class LookAt
-{
-public:
-    void Disable();
-    void Enable();
-};
-
-class CCBase0
-{
-public:
-    virtual ~CCBase0();
-    int pad0[(0x70 - 4) / 4];
-};
-
-class ItemRepository;
-
-class ItemRepository
-{
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void SaveItemList(void* saveStruct, unsigned int label);
-};
-
-namespace Core {
-class Vector
-{
-public:
-    template <class T> bool VectorContains(T* value);
-    template <class T> void VectorRemoveValue(T* value);
-};
-}
-
-
-class CCArea
-{
-public:
-    char pad0[0x338];
-    Core::Vector trapIds;
-    void RemoveFromStaticObjectList(unsigned int id);
-};
 
 extern CVirtualMachine* g_pVirtualMachine;
 
@@ -789,7 +640,9 @@ unsigned char CCObject::OnAnimEventDetonateEmitter(void* eventRecord)
 {
     AnimBase* anim = GetAnimation();
     Graphics::IBaseObject* t = anim->modelLods->currentModel;
-    t->TriggerEmitterBurst(((EventRecord*)eventRecord)->emitterName);
+    // The detonation event's payload carries the emitter name at byte 0x1C.
+    t->TriggerEmitterBurst(*reinterpret_cast<const wchar_t* const*>(
+        static_cast<const char*>(eventRecord) + 0x1C));
     return 1;
 }
 
@@ -1079,16 +932,16 @@ void CCObject::ForScript_DestroyObject(int param_1)
 // FUNCTION: 0x00696AB0
 void CCObject::ClearModelStateMasks()
 {
-    ModelObject* m = (ModelObject*)CCObject::GetModelObject(); // a direct call to 0x006958D0
+    Graphics::IBaseObject* m = static_cast<Graphics::IBaseObject*>(CCObject::GetModelObject()); // a direct call to 0x006958D0
     if (m != 0) {
-        ModelObject* p = (ModelObject*)m->vf4C();
+        Graphics::IAnimatable* p = m->AsAnimatable();
         if (p != 0) {
-            p->vf64(0.0, 0x100);
-            p->vf64(0.0, 1);
-            p->vf64(0.0, 0x10000);
-            p->vf64(0.0, 0x10);
-            p->vf64(0.0, 0x1000);
-            p->vf64(0.0, 0);
+            p->UpdatePhase(0.0, 0x100);
+            p->UpdatePhase(0.0, 1);
+            p->UpdatePhase(0.0, 0x10000);
+            p->UpdatePhase(0.0, 0x10);
+            p->UpdatePhase(0.0, 0x1000);
+            p->UpdatePhase(0.0, 0);
         }
     }
 }
@@ -1205,10 +1058,79 @@ EventListenerEntry* CCObject::FindEventEntry(int eventType)
 {
     for (unsigned i = 0; i < eventListeners.size(); ++i) {
         EventListenerEntry* e = eventListeners[i];
-        if (e && e->eventType == eventType)
+        if (e && reinterpret_cast<EventListener*>(e)->eventType == eventType)
             return e;
     }
     return 0;
+}
+
+extern const bool DAT_00B59409;
+
+static __forceinline bool TagEquals(ECBase::ECString& tag, const ECBase::ECString& other)
+{
+    return tag == other;
+}
+
+static __forceinline bool ObjectIsInArea(CCObject* object, CCArea* area)
+{
+    unsigned int objectArea = object->areaId;
+    return objectArea == area->CGameObject_data.Get();
+}
+
+// FUNCTION: 0x006973B0
+int CCObject::FindNearestByTag(ECBase::ECString* tag, unsigned char includeInactive, float maxDistance,
+                               unsigned char* found)
+{
+    int bestIndex = -1;
+    int haveBest = maxDistance != 0.0f;
+    float bestDistance = maxDistance;
+    CCArea* area = Area();
+    if (!area || TagEquals(*tag, ""))
+        return -1;
+
+    __declspec(align(16)) Math::Vector4f origin;
+    *(__m128*)&origin = *(__m128*)&position;
+    if (found)
+        *found = 0;
+
+    unsigned int id;
+    int result = area->GetFirstObjectId(&id);
+    while (result == 1) {
+        CCObject* pointer;
+        CGameObjectArray* objects = g_clientExoApp->objectArray;
+        if (objects->GetGameObject(id, reinterpret_cast<int*>(&pointer)) != DAT_00B59409) {
+            result = area->GetNextObjectId(&id);
+            continue;
+        }
+
+        CCObject* object = pointer;
+        __declspec(align(16)) Math::Vector4f objectPosition;
+        *(__m128*)&objectPosition = *(__m128*)&object->position;
+        bool active = (unsigned char)static_cast<SEffectsHolder*>(object)->IsActive() || includeInactive;
+        if (active == true && ObjectIsInArea(object, area) && object->tagText == tag->ToIdentifier()) {
+            if (haveBest) {
+                if (found)
+                    *found = 1;
+                __declspec(align(16)) Math::Vector4f difference;
+                *(__m128*)&difference = _mm_sub_ps(*(__m128*)&objectPosition, *(__m128*)&origin);
+                float squared = difference.x * difference.x + difference.y * difference.y + difference.z * difference.z;
+                float distance = (float)sqrt(squared);
+                if (!(distance <= bestDistance))
+                    goto nextObject;
+            }
+            {
+                __declspec(align(16)) Math::Vector4f difference;
+                *(__m128*)&difference = _mm_sub_ps(*(__m128*)&objectPosition, *(__m128*)&origin);
+                float squared = difference.x * difference.x + difference.y * difference.y + difference.z * difference.z;
+                bestDistance = (float)sqrt(squared);
+            }
+            bestIndex = object->CGameObject_data.Get();
+            haveBest = 1;
+        }
+    nextObject:
+        result = area->GetNextObjectId(&id);
+    }
+    return bestIndex;
 }
 
 // From src/Game/0x006976B0_CCObject_BeginConversation.cpp
@@ -1227,7 +1149,7 @@ unsigned char CCObject::BeginConversation(unsigned int targetId, const ECBase::E
             void* dlg = GameModeDialogData::Create(owner, targetId, &local, 0);
             if (dlg != 0) {
                 GameModeController* ctrl = g_clientExoApp->gameModeController;
-                ctrl->SetGameMode(4, 1, dlg);
+                ctrl->SetGameMode(4, 1, static_cast<GameModeData*>(dlg));
                 return 1;
             }
         }
@@ -1555,10 +1477,10 @@ unsigned char CCObject::RaiseProjectileLaunched(void* eventRecord)
 {
     CCObject* q = (CCObject*)GetProjectileQueue();
     unsigned int id = q->ListPopFront();
-    ProjectileObj* p = (ProjectileObj*)g_clientExoApp->GetProjectileById(id);
+    CProjectile* p = g_clientExoApp->GetProjectileById(id);
     if (p != 0) {
-        p->unk448 = 2;
-        if (p->unk4BA != 0) {
+        p->state = 2;
+        if (p->usesAmmunition != 0) {
             ConsumeAmmunition();
         }
     }
@@ -1991,11 +1913,11 @@ void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
     EventListenerEntry* entry = FindEventEntry(eventType);
     if (!entry) {
         entry = (EventListenerEntry*)new EventListener();
-        entry->eventType = eventType;
+        reinterpret_cast<EventListener*>(entry)->eventType = eventType;
         bool inserted = false;
         for (unsigned int i = 0; i < eventListeners.size(); ++i) {
             EventListenerEntry* cur = *eventListeners.GetOrDefault(i);
-            if (cur && eventType < cur->eventType) {
+            if (cur && eventType < reinterpret_cast<EventListener*>(cur)->eventType) {
                 eventListeners.InsertAt(entry, i);
                 inserted = true;
                 break;
@@ -2005,7 +1927,7 @@ void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
             eventListeners.push_back(entry);
         }
     }
-    entry->objects.push_back((int)listenerId);
+    reinterpret_cast<EventListener*>(entry)->objects.push_back((int)listenerId);
 }
 
 // From src/Game/0x0069B3D0_CCObject_Play.cpp
@@ -2666,9 +2588,9 @@ void CCPlaceable::RemoveFromArea()
     CCArea* area = Area();
     if (area != 0) {
         unsigned int id = CGameObject_data.Get();
-        if (area->trapIds.VectorContains(&id) == true) {
+        if (area->trapIds.VectorContains(id) == true) {
             id = CGameObject_data.Get();
-            area->trapIds.VectorRemoveValue(&id);
+            area->trapIds.RemoveValue(id);
         }
         ApplyWalkPatch(state, 1);
         area->RemoveFromStaticObjectList(CGameObject_data.Get());
@@ -2696,7 +2618,7 @@ int __stdcall CCObject::AddMoveToLocationSubAction(void* object, void* position,
 int __stdcall CCObject::AddApproachRangedSubAction(
     void* owner, unsigned int targetId, int flag1, float f0, float f1, int unused, int front)
 {
-    CCObject* self = ((OwnerBase*)owner)->vf10();
+    CCObject* self = static_cast<CGameObject*>(owner)->GetCreature();
     if (self != 0) {
         CDataArrays* arr = new CDataArrays();
         arr->SetFlag(1, flag1);
@@ -2732,6 +2654,46 @@ int __stdcall CCObject::AddSubAction41(CCObject* owner, unsigned int targetId, f
         p->SetFloat(0, distance);
         p->SetInteger(0, value);
         owner->AddSubAction(0x29, (int)p, front, 0, 0);
+        return 1;
+    }
+    return 0;
+}
+
+// The animation subaction builder inlines the placement constructor.
+__forceinline AnimationPlacement::AnimationPlacement()
+    : pos(0.0f, 0.0f, 0.0f)
+{
+    unk20 = 0.0f;
+    unk0 = false;
+    unk24 = 1.0f;
+    unk1 = false;
+    unk28 = false;
+}
+
+// FUNCTION: 0x007A5FC0
+int CCObject::AddPlayAnimationSubAction(CCObject* self, int animationId, int front,
+                                        int flag3, int flag5, int value, int* clipRequest)
+{
+    if (animationId != 0) {
+        CDataArrays* arr = new CDataArrays();
+        if (clipRequest != 0) {
+            __declspec(align(16)) AnimationPlacement blk;
+            CSSubActionHandler::ComputeClipPlacement(self, clipRequest, &blk);
+            arr->SetFloat(1, blk.unk24);
+            arr->SetFlag(2, blk.unk0);
+            arr->SetFloat(2, blk.unk20);
+            arr->SetFlag(1, blk.unk1);
+            arr->SetVector(1, reinterpret_cast<Math::Vector4f*>(&blk.pos));
+            arr->SetObject(0, *clipRequest);
+        }
+        arr->SetFlag(3, flag3);
+        arr->SetFlag(5, flag5);
+        if (value >= 0) {
+            arr->SetFlag(5, 1);
+            arr->SetInteger(6, value);
+        }
+        arr->SetInteger(0, animationId);
+        self->AddSubAction(0x25, (int)arr, front, 0, 0);
         return 1;
     }
     return 0;

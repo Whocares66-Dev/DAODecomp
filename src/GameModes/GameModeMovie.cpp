@@ -1,100 +1,65 @@
 #include "GameModeMovie.h"
-#include "InputModes.h"
-#include "GameMode.h"
-#include "Stub.h"
-#include "MessageRegistry.h"
-#include "SkipMovieMessage.h"
-#include "Messages/Message.h"
-#include "Messages/GameMessage.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "ECBase/ECHashParams.h"
-#include "ECBase/ECHashMap.h"
-#include "SmartData/Attribute.h"
-#include <string>
-#include <vector>
-#include "Messages/MessageObserver.h"
-#include "SmartData/IAttribute.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/Observer.h"
-#include "Messages/Observable.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
+#include "CClientExoApp.h"
+#include "CClientOptions.h"
 #include "ECResMan/ResMan.h"
-#include "Graphics.h"
 #include "Eclipse/IGraphicsInternal.h"
+#include "EclipseGame.h"
+#include "GameModeController.h"
+#include "Graphics/IMoviePlayer.h"
+#include "InputModes.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "SkipMovieMessage.h"
+#include "SoundManager.h"
+#include "NoWinClassMacros.h"
 
-#define HasMember(arg) HasMember(arg); static const int hasMemberDefault
+extern CClientOptions* g_ClientOptions;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
-#define GetMemberId(arg) GetMemberId(arg); static const int getMemberIdDefault
+// The executable calls these vector members out of line.
+template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString& name);
+template<> std::vector<ECBase::ECString>::~vector();
 
-#undef GetMemberId
-
-#undef HasMember
-
-#undef GetClassInfo
-
-#undef RegisterClass
-
-__forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name)
+static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name)
 {
     int slot = slotIndex;
-    static_cast<InputModes*>(InputModes::Get())->Activate(&slot, name);
+    InputModes::Get()->Activate(&slot, name);
 }
 
-class ClientOptions {
-public:
-    int pad0[0x540 / 4];
-    Stub options540;
-};
+static __forceinline void DeactivateInputMode(int& slot, const ECBase::ECString& name)
+{
+    slot = 0;
+    InputModes::Get()->Deactivate(&slot, name);
+}
 
-extern ClientOptions* g_ClientOptions;
+static __forceinline void StopSoundPath(ECBase::ECString path)
+{
+    SoundManager::Get()->StopByPath(&path);
+}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeMovie, SkipMovieMessage, &GameModeMovie::HandleMessage> Handler;
 
-template<> inline Handler::MemberFunctionMessageHandler() {
+template<> inline Handler::MemberFunctionMessageHandler()
+{
     typedef bool (GameModeMovie::*Callback)(const SkipMovieMessage&);
     *reinterpret_cast<Callback*>(&handlerFn) = &GameModeMovie::HandleMessage_SkipMovieMessage;
 }
 
-namespace std {
-template<> vector<wstring>::~vector();
-}
-
-
-namespace SmartData {
-class IAttribute;
-}
-
-
-class AttrBase2 {
-public:
-    virtual ~AttrBase2();
-};
-
-namespace ECResMan {
-ResMan* __cdecl Manager();
-}
-
-
-class GfxObj {
-public:
-    virtual void vf0();
-    virtual bool vf1(ECBase::ECString* name, int flag);
-};
-
-extern Eclipse::IGraphicsInternal* g_graphics;
-
-// From src/GameModes/0x006DBDA0_GameModeMovie_Enter.cpp
 // FUNCTION: 0x006DBDA0
 void GameModeMovie::Enter()
 {
     GameMode::Enter();
     ActivateInputMode(0, L"GameModeMovie");
+}
+
+// FUNCTION: 0x006DBE20
+void GameModeMovie::Leave(int arg)
+{
+    GameModeController::RequestCameraReset();
+    GameMode::Leave(arg);
+    DeactivateInputMode(arg, L"GameModeMovie");
 }
 
 // FUNCTION: 0x006DBEF0
@@ -103,26 +68,39 @@ bool GameModeMovie::StartMovie(ECBase::ECString* name)
     if (g_graphics->GetMoviePlayer() != 0) {
         ECBase::ECString local(*name);
         if ((int)name->find(L':', 0) >= 0 || ECResMan::Manager()->ResolveFilePath(&local)) {
-            GfxObj* obj = (GfxObj*)g_graphics->GetMoviePlayer();
-            return obj->vf1(&local, 0);
+            Graphics::IMoviePlayer* player = static_cast<Graphics::IMoviePlayer*>(g_graphics->GetMoviePlayer());
+            return player->Play(local, false);
         }
         return false;
     }
     return false;
 }
 
-// From src/GameModes/0x006DC130_GameModeMovie_HandleMessage_SkipMovieMessage.cpp
-// FUNCTION: 0x006DC130
-bool GameModeMovie::HandleMessage_SkipMovieMessage(const ::SkipMovieMessage& messageRef)
+// FUNCTION: 0x006DC040
+void GameModeMovie::Finish()
 {
-    void* msg = (void*)&messageRef;
-    if (g_ClientOptions->options540.GetByte_0xC() == 0) {
+    if (g_graphics->GetMoviePlayer()) {
+        static_cast<Graphics::IMoviePlayer*>(g_graphics->GetMoviePlayer())->Stop();
+    }
+    if (movieQueue.empty()) {
+        StopSoundPath(L"audio_categories/ducking/OnMovie");
+        playing = false;
+        if (returnToStartMenu) {
+            returnToStartMenu = false;
+            g_clientExoApp->ReturnToStartMenu(0);
+        }
+    }
+}
+
+// FUNCTION: 0x006DC130
+bool GameModeMovie::HandleMessage_SkipMovieMessage(const ::SkipMovieMessage&)
+{
+    if (!g_ClientOptions->firstRun.Get()) {
         Finish();
     }
     return true;
 }
 
-// From src/GameModes/0x006DC160_GameModeMovie_RegisterHandler_SkipMovieMessage.cpp
 // FUNCTION: 0x006DC160
 void GameModeMovie::RegisterHandler_SkipMovieMessage()
 {
@@ -131,41 +109,76 @@ void GameModeMovie::RegisterHandler_SkipMovieMessage()
         SkipMovieMessage::GetType::s_guard = SkipMovieMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
-        SkipMovieMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
-        (unsigned int*)&SkipMovieMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SkipMovieMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&SkipMovieMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
 
-// From src/GameModes/0x006DC1F0_GameModeMovie_RegisterMessageHandlers.cpp
 // FUNCTION: 0x006DC1F0
 void GameModeMovie::RegisterMessageHandlers()
 {
-    GameModeMovie* self = (GameModeMovie*)MessageRegistry::Get();
+    GameModeMovie* self = reinterpret_cast<GameModeMovie*>(MessageRegistry::Get());
     self->RegisterHandler_SkipMovieMessage();
 }
 
-// From src/GameModes/0x006DC320_GameModeMovie_GameModeMovie.cpp
+// FUNCTION: 0x006DC200
+void GameModeMovie::Update(float dt)
+{
+    GameMode::Update(dt);
+    if (playing && g_graphics->GetMoviePlayer()) {
+        Graphics::IMoviePlayer* player = static_cast<Graphics::IMoviePlayer*>(g_graphics->GetMoviePlayer());
+        if (!player->IsPlaying()) {
+            ECBase::ECDynArray<ECBase::ECString>* queue = &movieQueue;
+            if (queue->size() != 0) {
+                ECBase::ECString name(*static_cast<ECBase::ECString*>(queue->At(0)));
+                queue->RemoveAt(0);
+                StartMovie(&name);
+                return;
+            }
+        } else {
+            return;
+        }
+    }
+    Finish();
+}
+
 // FUNCTION: 0x006DC320
 GameModeMovie::~GameModeMovie()
 {
 }
 
-// From src/GameModes/0x006DC3A0_GameModeMovie_IsFinished.cpp
 // FUNCTION: 0x006DC3A0
 bool GameModeMovie::IsFinished()
 {
     return playing == false;
 }
 
-// From src/GameModes/0x006DC3E0_GameModeMovie_GetClassInfo.cpp
 // FUNCTION: 0x006DC3E0
 Messages::ClassInfo* GameModeMovie::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
-// From src/GameModes/0x006DC480_GameModeMovie_GameModeMovie_constGameModeMovie.cpp
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// FUNCTION: 0x006DC410
+int GameModeMovie::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (GameMode::StaticClassInfo()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+            GameMode::RegisterMessageHandlers();
+        }
+        GameModeMovie::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
+
 // FUNCTION: 0x006DC480
 GameModeMovie::GameModeMovie(const GameModeMovie& other)
     : GameMode(other), playing(other.playing), movieQueue(other.movieQueue)
@@ -174,9 +187,50 @@ GameModeMovie::GameModeMovie(const GameModeMovie& other)
     disabled = other.disabled;
 }
 
-// From src/GameModes/0x006DC530_GameModeMovie_Clone.cpp
 // FUNCTION: 0x006DC530
 SmartData::SmartObject* GameModeMovie::Clone()
 {
     return new GameModeMovie(*this);
+}
+
+// FUNCTION: 0x006DC5A0
+GameModeMovie::GameModeMovie(GameModeController* controller, CameraRig* camera)
+    : GameMode(reinterpret_cast<int>(controller), camera), playing(false), movieQueue(0)
+{
+    returnToStartMenu = false;
+    disabled = false;
+    disablesSaving = 1;
+    enablesSaving = 0;
+    modeNumber = 10;
+    disabled = g_ClientOptions->debugOptions.disableMovies.Get();
+}
+
+// FUNCTION: 0x006DC660
+void GameModeMovie::QueueMovie(ECBase::ECString* name)
+{
+    if (name->size() > 0u) {
+        movieQueue.push_back(*name);
+    }
+}
+
+// FUNCTION: 0x006DC730
+unsigned char GameModeMovie::PlayStartupMovies()
+{
+    CClientOptions* options = g_ClientOptions;
+    const bool skip = options->disableIntroMovies.Get() || EclipseGame::Get()->f209 != 0;
+    if (!disabled && !skip && EclipseGame::Get()->f259 == 0) {
+        const unsigned count = options->startupMovies.size();
+        for (unsigned index = 0; index < count; ++index) {
+            ECBase::ECString* name = &options->GetStartupMovie(index);
+            if (name->size() > 0u) {
+                QueueMovie(name);
+            }
+        }
+        if (movieQueue.size() != 0) {
+            returnToStartMenu = true;
+            PlayMovie(const_cast<ECBase::ECString*>(&static_cast<const ECBase::ECString&>(ECBase::ECString())));
+            return 1;
+        }
+    }
+    return 0;
 }

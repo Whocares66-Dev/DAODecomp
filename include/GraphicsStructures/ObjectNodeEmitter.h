@@ -48,6 +48,7 @@ public:
     virtual int GetKind() = 0;
     virtual void* GetExportValue(int tag, unsigned char* isObjectLevel);  // 0x0053DAD0
     virtual void CollectResourceFootprint(void* context);               // 0x0053EB80
+    virtual void GetMemoryFootprint(int* total, int* other) = 0;         // +0xC vftable slot 1, pure virtual
     virtual bool InitializeDrawBatch() = 0;                             // 33
     // 34: two arguments (the overrides 0x00552CF0, 0x005534C0, 0x00583F80 end ret 8 and test the byte [ebp+8], read dt
     // at [ebp+0xC]; Object::PresimulateEmitters 0x0054839A pushes 1 and the time)
@@ -97,7 +98,7 @@ public:
     // the physics material name, text (+0x314): an out-of-line accessor, folded with Stub::GetAddress_0x314 0x0053DCA0
     // (PhysicsSpriteParticle::CreatePhysicsActor 0x00554159 copies it into its sphere's material name; UnregisterPhysics
     // 0x00550310 releases the scene material of that name)
-    const std::wstring& GetPhysicsMaterial() const;
+    const std::wstring& GetPhysicsMaterial() const;  // 0x0053DCA0
 
     Math::AABB collision;                    // +0x1B0
     Math::Vector4f boundsMin;                // +0x2F0

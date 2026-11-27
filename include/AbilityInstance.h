@@ -5,7 +5,9 @@
 #include <stddef.h>
 
 class Ability;
+class CooldownEntry;
 class ResRef;
+namespace ECBase { template<class T> class ECDynArray; }
 
 // An ability a creature owns (spell, talent, skill or item ability): SmartObject-derived, its attributes
 // registered by name in the constructor (structs.csv AbilityInstance).
@@ -14,9 +16,9 @@ public:
     AbilityInstance();  // 0x0075A230
     virtual ~AbilityInstance();  // slot 4, 0x0075A880 (body 0x0075A0E0)
     void ResetAttributes();  // 0x00759FA0
-    void SetCooldownEntry(void* cooldown_entry);  // 0x0075A8A0
+    void SetCooldownEntry(CooldownEntry* entry);  // 0x0075A8A0
     void ReadItemDisplay(AbilityInstance* instance, ResRef* itemTemplate);  // 0x0062A1B0
-    AbilityInstance* FindInList(int abilityId, void* instanceList, ECBase::ECString* itemTag);  // 0x0062A300
+    AbilityInstance* FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance*>* instanceList, ECBase::ECString* itemTag);  // 0x0062A300
     SmartData::Attribute<Ability*, SmartData::PointerMemberLookup> abilityTemplate;  // +0x58
     SmartData::Attribute<unsigned int> status;  // +0x68
     SmartData::Attribute<int> isError;  // +0x78
@@ -29,7 +31,7 @@ public:
     SmartData::Attribute<ECBase::ECString> refTemplate;  // +0x118
     SmartData::Attribute<ECBase::ECString> itemIcon;  // +0x140
     SmartData::Attribute<int> pendingActivation;  // +0x168
-    void* cooldownEntry;  // +0x178
+    CooldownEntry* cooldownEntry;  // +0x178
 };
 
 typedef char AbilityInstance_abilityTemplate_at_0x58[offsetof(AbilityInstance, abilityTemplate) == 0x58 ? 1 : -1];

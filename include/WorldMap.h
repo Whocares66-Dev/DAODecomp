@@ -33,7 +33,7 @@ public:
     MapObject* FindMapByName(const ECBase::ECString& name);  // 0x00700EB0
     void ForScript_OpenFadeMap();               // 0x007000A0
     void ForScript_OpenPrimaryWorldMap();       // 0x006FFF40
-    int ForScript_SetWorldMapGuiStatus();       // 0x006FFB00
+    void ForScript_SetWorldMapGuiStatus(int value);  // 0x006FFB00
     void ForScript_SetWorldMapPrimary(unsigned int id);  // 0x00700D80
     void ForScript_SetWorldMapSecondary(int id);  // 0x00700DB0
     void ForScript_WorldMapCompleteRandomEncounter();  // 0x00700A60

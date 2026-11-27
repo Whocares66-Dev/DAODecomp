@@ -52,50 +52,51 @@ class GASDate : public GASObject
 class GASDateProto : public GASPrototype<GASDate>
 {
     public:
-    GASDateProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor);
+    GASDateProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor); // 0x009C3580
 
-    static void DateGetDate(const GASFnCall& fn);
-    static void DateGetDay(const GASFnCall& fn);
-    static void DateGetFullYear(const GASFnCall& fn);
-    static void DateGetHours(const GASFnCall& fn);
-    static void DateGetMilliseconds(const GASFnCall& fn);
-    static void DateGetMinutes(const GASFnCall& fn);
-    static void DateGetMonth(const GASFnCall& fn);
-    static void DateGetSeconds(const GASFnCall& fn);
+    static void getDate(const GASFnCall& fn); // 0x009C10D0
+    static void getDay(const GASFnCall& fn); // 0x009C1220
+    static void getFullYear(const GASFnCall& fn); // 0x009C1570
+    static void getHours(const GASFnCall& fn); // 0x009C1310
+    static void getMilliseconds(const GASFnCall& fn); // 0x009C1490
+    static void getMinutes(const GASFnCall& fn); // 0x009C1390
+    static void getMonth(const GASFnCall& fn); // 0x009C0FD0
+    static void getSeconds(const GASFnCall& fn); // 0x009C1410
+    // The registration table uses this body at 0x009C12B0 for both getTime and valueOf.
     static void DateGetTime(const GASFnCall& fn);
-    static void DateGetTimezoneOffset(const GASFnCall& fn);
-    static void DateGetYear(const GASFnCall& fn);
+    static void getTimezoneOffset(const GASFnCall& fn); // 0x009C0F50
+    static void getYear(const GASFnCall& fn); // 0x009C1500
 
-    static void DateSetDate(const GASFnCall& fn);
-    static void DateSetFullYear(const GASFnCall& fn);
-    static void DateSetHours(const GASFnCall& fn);
-    static void DateSetMilliseconds(const GASFnCall& fn);
-    static void DateSetMinutes(const GASFnCall& fn);
-    static void DateSetMonth(const GASFnCall& fn);
-    static void DateSetSeconds(const GASFnCall& fn);
+    static void setDate(const GASFnCall& fn); // 0x009C1870
+    static void setFullYear(const GASFnCall& fn); // 0x009C16A0
+    static void setHours(const GASFnCall& fn); // 0x009C1A00
+    static void setMilliseconds(const GASFnCall& fn); // 0x009C1BD0
+    static void setMinutes(const GASFnCall& fn); // 0x009C1A90
+    static void setMonth(const GASFnCall& fn); // 0x009C1760
+    static void setSeconds(const GASFnCall& fn); // 0x009C1B30
     static void DateSetTime(const GASFnCall& fn);
     static void DateSetYear(const GASFnCall& fn);
 
-    static void DateGetUTCDate(const GASFnCall& fn);
-    static void DateGetUTCDay(const GASFnCall& fn);
-    static void DateGetUTCFullYear(const GASFnCall& fn);
-    static void DateGetUTCHours(const GASFnCall& fn);
-    static void DateGetUTCMilliseconds(const GASFnCall& fn);
-    static void DateGetUTCMinutes(const GASFnCall& fn);
-    static void DateGetUTCMonth(const GASFnCall& fn);
-    static void DateGetUTCSeconds(const GASFnCall& fn);
-    static void DateGetUTCYear(const GASFnCall& fn);
+    static void getUTCDate(const GASFnCall& fn); // 0x009C1D50
+    static void getUTCDay(const GASFnCall& fn); // 0x009C1EA0
+    static void getUTCFullYear(const GASFnCall& fn); // 0x009C2190
+    static void getUTCHours(const GASFnCall& fn); // 0x009C1F30
+    static void getUTCMilliseconds(const GASFnCall& fn); // 0x009C20B0
+    static void getUTCMinutes(const GASFnCall& fn); // 0x009C1FB0
+    static void getUTCMonth(const GASFnCall& fn); // 0x009C1C50
+    static void getUTCSeconds(const GASFnCall& fn); // 0x009C2030
+    static void getUTCYear(const GASFnCall& fn); // 0x009C2120
 
-    static void DateSetUTCDate(const GASFnCall& fn);
-    static void DateSetUTCFullYear(const GASFnCall& fn);
-    static void DateSetUTCHours(const GASFnCall& fn);
-    static void DateSetUTCMilliseconds(const GASFnCall& fn);
-    static void DateSetUTCMinutes(const GASFnCall& fn);
-    static void DateSetUTCMonth(const GASFnCall& fn);
-    static void DateSetUTCSeconds(const GASFnCall& fn);
-    static void DateSetUTCYear(const GASFnCall& fn);
+    static void setUTCDate(const GASFnCall& fn); // 0x009C24B0
+    static void setUTCFullYear(const GASFnCall& fn); // 0x009C22C0
+    static void setUTCHours(const GASFnCall& fn); // 0x009C25E0
+    static void setUTCMilliseconds(const GASFnCall& fn); // 0x009C27B0
+    static void setUTCMinutes(const GASFnCall& fn); // 0x009C2670
+    static void setUTCMonth(const GASFnCall& fn); // 0x009C2380
+    static void setUTCSeconds(const GASFnCall& fn); // 0x009C2710
+    static void setUTCYear(const GASFnCall& fn); // 0x009C21F0
 
-    static void DateToString(const GASFnCall& fn);
+    static void toString(const GASFnCall& fn); // 0x009C2830
     static void DateValueOf(const GASFnCall& fn);
 };
 

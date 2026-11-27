@@ -18,16 +18,18 @@ public:
     GFxButtonRecord::MouseState MouseState; // +0xB4
     GPtr<GASButtonObject> pASButtonObj; // +0xB8
 
-    GFxButtonCharacter(GFxButtonCharacterDef* def, GFxMovieDefImpl* pbindingDefImpl,
-                       GFxASCharacter* parent, GFxResourceId id);
-    void SetScale9Grid(const GFxScale9Grid* gr);
+    GFxButtonCharacter(GFxButtonCharacterDef* def, GFxMovieDefImpl* pbindingDefImpl, GFxASCharacter* parent, GFxResourceId id); // 0x009700C0
+    void SetScale9Grid(const GFxScale9Grid* gr); // 0x0096EBF0
     void SwitchState(GFxButtonRecord::MouseState prevState); // 0x00970900
 
+    virtual const GFxScale9Grid* GetScale9Grid() const { return pScale9Grid; }
+    virtual void PropagateScale9GridExists(); // 0x009704E0
     virtual GFxCharacterDef* GetCharacterDef() const;
     virtual bool IsTabable() const;
+    virtual void OnGettingKeyboardFocus(); // 0x00970350
     virtual GASObject* GetASObject(); // 0x0042F9C0
     virtual bool OnButtonEvent(const GFxEventId& id);
-    virtual UInt32 GetStandardMemberBitMask() const; // 0x00970410
+    virtual unsigned long GetStandardMemberBitMask() const; // 0x00970410
     virtual bool GetMember(GASEnvironment* penv, const GASString& name, GASValue* val);
 
     // Slots 72..74 of vftable 0x00B4DDF4 (GFxASCharacter.h declares 72 slots; the exe's GFxASCharacter vftable has 73, so slot 72

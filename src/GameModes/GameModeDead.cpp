@@ -1,65 +1,38 @@
 #include "GameModeDead.h"
-#include "ECBase/ECHashParams.h"
-#include "ECBase/ECHashMap.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
 #include "GameMode.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/MessageObserver.h"
-#include "Messages/Observer.h"
-#include "SmartData/IAttribute.h"
-#include "Messages/Observable.h"
-#include <vector>
-#include "MessageRegistry.h"
+#include "AIMaster.h"
+#include "CCCreature.h"
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "CScriptEvent.h"
 #include "DeathResurrectPartyMessage.h"
-#include "Messages/Message.h"
+#include "IGUISystem.h"
+#include "InputModes.h"
+#include "MessageRegistry.h"
 #include "Messages/GameMessage.h"
+#include "Messages/Message.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "ECBase/ECString.h"
+#include "NoWinClassMacros.h"
 
-#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
+CCCreature* GetControlledCreature();  // 0x00694990
 
-#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
-
-#undef GetMemberId
-
-#undef HasMember
-
-#define HasMember(parameter) HasMember(parameter); static const int hasMemberPureSpecifier
-
-#define GetMemberId(parameter) GetMemberId(parameter); static const int getMemberIdPureSpecifier
-
-namespace SmartData {
-typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
+static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    InputModes::Get()->Deactivate(&slot, name);
 }
-
-
-class Attr1 {
-public:
-    virtual void FindMember();
-};
-
-class Attr2 {
-public:
-    virtual void* GetOwner();
-};
-
-class Attribute : public Attr1, public Attr2 {
-public:
-    virtual void FindMember();
-    virtual void* GetOwner();
-};
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeDead, DeathResurrectPartyMessage, &GameModeDead::HandleMessage> Handler;
 
-template<> inline Handler::MemberFunctionMessageHandler() {
+template<> inline Handler::MemberFunctionMessageHandler()
+{
     typedef bool (GameModeDead::*Callback)(const DeathResurrectPartyMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeDead::HandleMessage_DeathResurrectPartyMessage);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeDead::HandleMessage_DeathResurrectPartyMessage;
 }
 
-// From src/GameModes/0x0076DFE0_GameModeDead_GameModeDead.cpp
 // FUNCTION: 0x0076DFE0
 GameModeDead::~GameModeDead() {}
 
@@ -70,14 +43,12 @@ void GameModeDead::Update(float dt)
     GameMode::ProcessGUIRequest();
 }
 
-// From src/GameModes/0x0076E050_GameModeDead_GetClassInfo.cpp
 // FUNCTION: 0x0076E050
 Messages::ClassInfo* GameModeDead::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
-// From src/GameModes/0x0076E0A0_GameModeDead_GameModeDead.cpp
 // FUNCTION: 0x0076E0A0
 GameModeDead::GameModeDead(int a, int b) : GameMode(a, (void*)b)
 {
@@ -86,14 +57,39 @@ GameModeDead::GameModeDead(int a, int b) : GameMode(a, (void*)b)
     enablesSaving = false;
 }
 
-// From src/GameModes/0x0076E380_GameModeDead_Clone.cpp
+// FUNCTION: 0x0076E2D0
+void GameModeDead::Leave(int arg)
+{
+    g_clientExoApp->guiSystem->CloseDeathScreen();
+    g_clientExoApp->guiSystem->PopAllFullScreens();
+    {
+        DeactivateInputMode(0, L"GameModeDead");
+    }
+    GameMode::Leave(arg);
+}
+
 // FUNCTION: 0x0076E380
 SmartData::SmartObject* GameModeDead::Clone()
 {
     return new GameModeDead(*this);
 }
 
-// From src/GameModes/0x0076E4C0_GameModeDead_RegisterHandler_DeathResurrectPartyMessage.cpp
+// FUNCTION: 0x0076E400
+bool GameModeDead::HandleMessage_DeathResurrectPartyMessage(const ::DeathResurrectPartyMessage&)
+{
+    CCModule* module = g_clientExoApp->GetModule();
+    unsigned int moduleId = module->CGameObject_data.Get();
+    CCCreature* creature = GetControlledCreature();
+    if (creature != 0) {
+        CScriptEvent* ev = new CScriptEvent();
+        ev->creator = moduleId;
+        ev->SetObject(0, creature->CGameObject_data.Get());
+        ev->type = 0x3d;
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, (int)ev);
+    }
+    return true;
+}
+
 // FUNCTION: 0x0076E4C0
 void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
 {
@@ -102,16 +98,34 @@ void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
         DeathResurrectPartyMessage::GetType::s_guard = DeathResurrectPartyMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
-        DeathResurrectPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
-        (unsigned int*)&DeathResurrectPartyMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        DeathResurrectPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&DeathResurrectPartyMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
 
-// From src/GameModes/0x0076E550_GameModeDead_RegisterMessageHandlers.cpp
 // FUNCTION: 0x0076E550
 void GameModeDead::RegisterMessageHandlers()
 {
-    GameModeDead* self = (GameModeDead*)MessageRegistry::Get();
+    GameModeDead* self = reinterpret_cast<GameModeDead*>(MessageRegistry::Get());
     self->RegisterHandler_DeathResurrectPartyMessage();
 }
+
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// FUNCTION: 0x0076E560
+int GameModeDead::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (GameMode::StaticClassInfo()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+            GameMode::RegisterMessageHandlers();
+        }
+        GameModeDead::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)

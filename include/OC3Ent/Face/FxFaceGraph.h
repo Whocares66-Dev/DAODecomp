@@ -24,6 +24,7 @@ class FxFaceGraph : public FxObject {
 public:
     virtual FxClass* vf00();
     virtual void vf04();
+    FxFaceGraph();  // 0x00A16150
     virtual ~FxFaceGraph();  // 0x00A167E0
     virtual void Serialize(FxArchive& arc);  // 0x00A16450
 

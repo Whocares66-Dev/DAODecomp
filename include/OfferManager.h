@@ -35,7 +35,7 @@ public:
     void ResolveAddInImage(unsigned int index);  // 0x0049A7C0
     void SendAddInTelemetry();  // 0x00499880
     void SetOfferSeen(int offerId, bool seen);  // 0x0049A730
-    void SetAddInModuleSources(ECBase::ECString* moduleName, bool unload);  // 0x00499A30
+    int SetAddInModuleSources(ECBase::ECString* moduleName, unsigned char unload);  // 0x00499A30
     void SnapshotAddInItems();  // 0x004A3CC0
     void Update();  // 0x0049B310
     ~OfferManager();  // 0x004A2AE0
@@ -44,7 +44,7 @@ public:
     void ParseEntitlementListResponse(void*xmlText);  // 0x0049E6D0
     void ReleaseAllOfferSources();  // 0x004A2BA0
     bool LoadOffers();  // 0x004A3D40
-    void RegisterAddInSources();  // 0x0049AA90
+    bool RegisterAddInSources();  // 0x0049AA90
 
     ECBase::ECDynArray<AddInItem> addIns0;  // +0x0
     ECBase::ECDynArray<AddInItem> addIns;  // +0x10: the destructor clears it with ECDynArray::Clear

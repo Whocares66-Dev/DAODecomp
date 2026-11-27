@@ -7,6 +7,7 @@
 #include "CItem.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
+#include "CGameEffect.h"
 #include "CResGFF.h"
 #include "CScriptEvent.h"
 #include "CDataArrays.h"
@@ -43,6 +44,10 @@ template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 
 template<> void std::vector<unsigned short>::push_back(const unsigned short& value);
 
+// The array has no destructor work beyond the vector's out-of-line cleanup.
+template<> void std::vector<CGameEffect*>::_Tidy();
+template<> __forceinline ECBase::ECDynArray<CGameEffect*>::~ECDynArray() {}
+
 template<> void std::vector<Elem8>::push_back(const Elem8& value);
 
 template<> std::pair<std::list<Command*>::iterator, bool>::pair();
@@ -71,16 +76,10 @@ static __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, uns
     t.AddField(id, Gff4::FieldType(value));
 }
 
-typedef unsigned int (__thiscall *GetMemberIdFn)(void* self, const ECBase::ECString* name);
-
-typedef void (__thiscall *RemoveMemberFn)(void* self, unsigned int key);
-
 static __forceinline void UnregisterNamedMember(CCCreatureStats* self, const ECBase::ECString& name)
 {
-    void* table = &static_cast<SmartData::IAttribute&>(*self);
-    void** vt = *(void***)table;
-    unsigned int key = ((GetMemberIdFn)vt[6])(table, &name);
-    ((RemoveMemberFn)vt[4])(table, key);
+    SmartData::IAttribute* table = self;
+    table->RemoveMember(table->GetMemberId(const_cast<ECBase::ECString*>(&name)));
 }
 
 static __forceinline void RegisterNamedMember(SmartData::IAttribute& table, const ECBase::ECString& name, void* attr)
@@ -206,45 +205,6 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats* stats, Map<int,
     }
 }
 
-class AutoLevelUpTarget {
-public:
-    virtual void vfunc0();
-    virtual void vfunc1();
-    virtual void vfunc2();
-    virtual void vfunc3();
-    virtual void vfunc4();
-    virtual void vfunc5();
-    virtual void vfunc6();
-    virtual void vfunc7();
-    virtual void vfunc8();
-    virtual void vfunc9();
-    virtual void vfunc10();
-    virtual void vfunc11();
-    virtual void vfunc12();
-    virtual void vfunc13();
-    virtual void vfunc14();
-    virtual void vfunc15();
-    virtual void vfunc16();
-    virtual void vfunc17();
-    virtual void vfunc18();
-    virtual void vfunc19();
-    virtual void vfunc20();
-    virtual void vfunc21(int value);
-};
-
-class AutoLevelUpOwner {
-public:
-    int pad0[0x30 / 4];
-    AutoLevelUpTarget target;
-};
-
-class ScriptBackend {
-public:
-    int pad0[0x1b4 / 4];
-    AutoLevelUpOwner* owner;
-    void ForScript_SetAutoLevelUp(int value);
-};
-
 // FUNCTION: 0x0062D550
 void CCCreatureStats::DefineCPS1Schema(Gff4::Template* templateDef, Gff4::RootedFile* file)
 {
@@ -360,10 +320,10 @@ void CCCreatureStats::SetQuickslotBar(int bar)
 }
 
 // FUNCTION: 0x00719B10
-void ScriptBackend::ForScript_SetAutoLevelUp(int value)
+void CCCreatureStats::ForScript_SetAutoLevelUp(int value)
 {
-    if (owner != 0) {
-        owner->target.vfunc21(value);
+    if (creatureAbilities != 0) {
+        creatureAbilities->autoLevelUp.Set(value);
     }
 }
 
@@ -1140,6 +1100,53 @@ unsigned int __cdecl CCCreatureStats::SaveSchema(void* builder)
     Gff4::Template t(0x31535243);
     CCCreatureStats::SaveSchema_Fields(&t, builder);
     return ((Gff4::RootedFile*)builder)->AddTemplate(&t);
+}
+
+// FUNCTION: 0x0071DEE0
+void CCCreatureStats::CheckModalAbilities(char autoCancel, unsigned int ability, char shapechange)
+{
+    CCCreatureStats* volatile owner = this;
+    _ReadWriteBarrier();
+    int modalGroup = 0;
+    if (ability != 0) {
+        g_rules->GetInt(1, ability, 0xe443acf6, &modalGroup);
+    }
+    unsigned int shapechangeAbility = 0;
+    if (shapechange != 0) {
+        ECBase::ECDynArray<CGameEffect*> effects(0);
+        creature->GetAbilityEffects(&effects);
+        for (unsigned int i = 0; i < effects.size(); ++i) {
+            if (effects[i]->effectType == 0x3ec) {
+                shapechangeAbility = effects[i]->abilityId;
+                break;
+            }
+        }
+    }
+    ECBase::ECDynArray<int>* modes = &activeModalAbilities;
+    if (modes != 0) {
+        ability = 0;
+        int modeGroup = 0;
+        for (unsigned int i = 0; i < modes->size(); ++i) {
+            unsigned int id = (*modes)[i];
+            if (autoCancel != 0) {
+                g_rules->GetInt(1, id, 0x56625c69, reinterpret_cast<int*>(&ability));
+                if ((ability & 1) != 0) {
+                    owner->creature->SwitchModalAbilityOff(id);
+                    continue;
+                }
+            }
+            if (modalGroup != 0) {
+                g_rules->GetInt(1, id, 0xe443acf6, &modeGroup);
+                if (modeGroup == modalGroup) {
+                    owner->creature->SwitchModalAbilityOff(id);
+                    continue;
+                }
+            }
+            if (shapechange != 0 && shapechangeAbility != 0 && id != shapechangeAbility) {
+                owner->creature->SwitchModalAbilityOff(id);
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x0071E0D0

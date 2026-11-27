@@ -2,7 +2,11 @@
 // OC3Ent::Face::FxActor: 0x60A4 bytes (from FxClass registration at 0x00A0B410).
 // Base: FxNamedObject (RTTI: FxNamedObject, FxObject, FxUseAllocator).
 // Vftable 0x00B572CC: slot 0 0x00A0B520, slot 1 0x00A0B540, slot 2 0x00A0B4A0 (scalar deleting dtor), slot 3 0x00A0AD00 (Serialize).
+// The actor list (0x00C4BD40) is an FxList<FxActor*>* (FindActor 0x00A0A6B0, AddActor 0x00A0A760, RemoveActor 0x00A0AAF0).
 #include "OC3Ent/Face/FxNamedObject.h"
+#include "OC3Ent/Face/FxName.h"
+#include "OC3Ent/Face/FxArray.h"
+#include "OC3Ent/Face/FxList.h"
 #include "OC3Ent/Face/FxMasterBoneList.h"
 #include "OC3Ent/Face/FxFaceGraph.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
@@ -14,78 +18,35 @@
 namespace OC3Ent {
 namespace Face {
 
-void* __cdecl FxAlloc(unsigned int);
-void __cdecl FxFree(void*, unsigned int);
+typedef FxList<FxActorInstance*> FxActorInstanceList;
 
-struct FxActorInstanceListNode {
-    FxActorInstance* item;
-    FxActorInstanceListNode* next;
-    FxActorInstanceListNode* prev;
-    FxActorInstanceListNode() : next(0), prev(0) {}
-};
-
-class FxActorInstanceList {
-public:
-    struct Iterator {
-        FxActorInstanceListNode* node;
-        __forceinline Iterator(FxActorInstanceListNode* n) : node(n) {}
-        __forceinline FxActorInstance*& operator*() { return node->item; }
-        __forceinline Iterator& operator++() { node = node->next; return *this; }
-        __forceinline bool operator!=(const Iterator& other) const { return node != other.node; }
-    };
-
-    FxActorInstanceListNode* head;
-    unsigned int count;
-
-    __forceinline void AllocHead() {
-        FxActorInstanceListNode* n = (FxActorInstanceListNode*)FxAlloc(sizeof(FxActorInstanceListNode));
-        head = n;
-        if (n) {
-            n->next = 0;
-            n->prev = 0;
-        }
-        head->next = head;
-        head->prev = head;
-    }
-    __forceinline Iterator Begin() {
-        if (!head) AllocHead();
-        return Iterator(head->next);
-    }
-    __forceinline Iterator End() {
-        if (!head) AllocHead();
-        return Iterator(head);
-    }
-
-    __forceinline void Clear() {
-        if (head) {
-            FxActorInstanceListNode* cur = head->next;
-            while (cur != head) {
-                FxActorInstanceListNode* n = cur;
-                cur = cur->next;
-                FxFree(n, sizeof(FxActorInstanceListNode));
-            }
-            FxFree(head, sizeof(FxActorInstanceListNode));
-            head = 0;
-            count = 0;
-        }
-    }
-
-    __forceinline ~FxActorInstanceList() {
-        Clear();
-    }
-};
-
-class FxAnimGroupArray {
-public:
-    char pad[0xC];
-    ~FxAnimGroupArray();  // 0x00A0A240
-};
-
+// The list of mounted anim groups: FxAnimGroupNode elements (0x1C bytes) whose sentinel is built by
+// FxAnimGroupNode::Construct 0x0084E900 (FxActor::MountAnimSet 0x00A0A930, FxActor::UnmountAnimSet 0x00A0B1D0).
 class FxAnimGroupList {
 public:
-    FxAnimGroupNode* head;
-    unsigned int count;
+    struct Iterator {
+        FxAnimGroupNode* node;
+        __forceinline Iterator(FxAnimGroupNode* n) : node(n) {}
+    };
+
+    FxAnimGroupNode* head;  // +0x0
+    unsigned int count;     // +0x4
+
+    // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x6078 and +0x607C.
+    FxAnimGroupList() : head(0), count(0) {}
+
+    __forceinline FxAnimGroupNode* GetHead() {
+        if (!head) {
+            head = (FxAnimGroupNode*)FxAlloc(sizeof(FxAnimGroupNode));
+            FxAnimGroupNode::Construct(head);
+            head->next = head;
+            head->prev = head;
+        }
+        return head;
+    }
+
     void Clear();  // 0x00A0A8D0
+    Iterator Insert(const FxAnimGroup& element, Iterator pos);  // 0x00A0A4F0
     __forceinline ~FxAnimGroupList() {
         Clear();
         if (head) {
@@ -97,6 +58,7 @@ public:
 };
 
 class FxArchive;
+class FxAnimSet;
 
 class FxActor : public FxNamedObject {
 public:
@@ -107,14 +69,28 @@ public:
     FxFaceGraph graph;                 // +0x1C
     FxCompiledFaceGraph compiled;      // +0x3C
     FxAnimGroup defaultGroup;          // +0x6058
-    FxAnimGroupArray animGroups;       // +0x606C
+    FxArray<FxAnimGroup> animGroups;   // +0x606C (destructor 0x00A0A240)
     FxAnimGroupList animGroupList;     // +0x6078
     FxActorInstanceList instances;     // +0x6080
     FxPhonemeMap phonemeMap;           // +0x6088
 
+    static FxActor* FindActor(const FxName& name);  // 0x00A0A6B0
+    static bool AddActor(FxActor* actor);  // 0x00A0A760
+    void FUN_00A0A600();  // 0x00A0A600
+    bool MountAnimSet(const FxAnimSet& animSet, int* result);  // 0x00A0A930
+    // Inlined into MountAnimSet 0x00A0A930 (defined in its source file).
+    unsigned int FindAnimGroupIndex(const FxName& name, unsigned int numGroups);
+    static bool RemoveActor(FxActor* actor);  // 0x00A0AAF0
     FxActor();                         // 0x00A0AF20
+    virtual FxClass* vf00();           // 0x00A0B520
+    virtual void vf04();               // 0x00A0B540
     virtual ~FxActor();                // body 0x00A0B010, deleting 0x00A0B4A0
     virtual void Serialize(FxArchive& arc);  // 0x00A0AD00
+    bool UnmountAnimSet(const FxName& name, bool stop, int* result);  // 0x00A0B1D0
+
+    static FxList<FxActor*>* actorList;  // 0x00C4BD40
+    static bool deleteRemovedActors;     // 0x00C1B9C8: RemoveActor frees the actor when set
+    static FxName defaultActorName;      // 0x00C4BD48: the name FxActor::FxActor gives a new actor
 };
 
 typedef char FxActor_size[sizeof(FxActor) == 0x60A4 ? 1 : -1];

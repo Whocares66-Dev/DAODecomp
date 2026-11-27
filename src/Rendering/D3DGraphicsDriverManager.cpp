@@ -1,371 +1,72 @@
-#include <windows.h>
-#include "Graphics/GraphicsDriverManager.h"
-#include "D3DDriver/D3DGraphicsCapabilitiesDriverManager.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include <new>
-#include "Graphics/ExternalDeviceCaps.h"
-#include <ddraw.h>
-#include <string.h>
-#include "D3DDriver/D3DGraphicsDriver.h"
-#include <d3d9.h>
+#include "D3DDriver/D3DGraphicsCapabilitiesDriverManager.h"
+#include "CD3DEnumeration.h"
 #include "D3DAdapterInfo.h"
 #include "D3DDeviceCombo.h"
-#include <stdlib.h>
-#include "ECBase/ECDynArray.h"
 #include "D3DDeviceInfo.h"
+#include <ddraw.h>
+#include <new>
+#include <stdlib.h>
+#include <string.h>
 
 namespace D3DDriver {
-extern int DAT_00B47EB4;
-}
+extern GUID DAT_00B47EB4;
 
-
-namespace D3DDriver {
-namespace D3DDriver {
-class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager {
-public:
-    D3DGraphicsDriverManager();
-    virtual void GetEnumeration();
-    virtual void ApplyCreationParameterDefaults();
-    virtual void ModeSatisfiesRequest();
-    virtual void ScoreModeAgainstRequest();
-    virtual void FitCreationParametersToMode();
-    virtual void ResetDevice();
-    virtual void FindClosestDisplayResolution();
-    virtual void FindBestCreationParameters();
-    virtual ~D3DGraphicsDriverManager();
-    virtual Graphics::GraphicsDriver* AcquireGraphicsDriver(HWND__*, unsigned int*, unsigned int*, unsigned char, bool, bool, unsigned char, bool, int, int);
-    virtual void ReleaseDriver();
-    virtual bool Initialize();
-    virtual void Shutdown();
-    virtual void vf14();
-    virtual void DestroyDriver();
-    virtual Graphics::GraphicsDriver* GetCurrentDriver();
-    virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();
-    virtual unsigned int vf24();
-    bool initialized;          // +0x34
-    void* enumeration;         // +0x38
-    void* driver;              // +0x3C
-    int driverRefCount;        // +0x40
-    int bestAdapterIndex;      // +0x44
-    int bestDeviceIndex;       // +0x48
-    int bestComboIndex;        // +0x4C
-    int pad50[15];             // +0x50..+0x8C
-    unsigned int videoMemoryMiB; // +0x8C
-    void QueryVideoMemory();
-};
-}
-}
-
-
-namespace D3DDriver {
-namespace D3DDriver {
-struct DDSCAPS2Stub {
-    unsigned int dwCaps;
-    unsigned int dwCaps2;
-    unsigned int dwCaps3;
-    unsigned int dwCaps4;
-};
-}
-}
-
-
-namespace D3DDriver {
-namespace D3DDriver {
-namespace D3DDriver {
-class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager {
-public:
-    D3DGraphicsDriverManager();
-    virtual void GetEnumeration();
-    virtual void ApplyCreationParameterDefaults();
-    virtual void ModeSatisfiesRequest();
-    virtual void ScoreModeAgainstRequest();
-    virtual void FitCreationParametersToMode();
-    virtual void ResetDevice();
-    virtual void FindClosestDisplayResolution();
-    virtual void FindBestCreationParameters();
-    virtual ~D3DGraphicsDriverManager();
-    virtual Graphics::GraphicsDriver* AcquireGraphicsDriver(HWND__*, unsigned int*, unsigned int*, unsigned char, bool, bool, unsigned char, bool, int, int);
-    virtual void ReleaseDriver();
-    virtual bool Initialize();
-    virtual void Shutdown();
-    virtual void vf14();
-    virtual void DestroyDriver();
-    virtual Graphics::GraphicsDriver* GetCurrentDriver();
-    virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();
-    virtual unsigned int vf24();
-    bool initialized;          // +0x34
-    void* enumeration;         // +0x38
-    void* driver;              // +0x3C
-    int driverRefCount;        // +0x40
-    int bestAdapterIndex;      // +0x44
-    int bestDeviceIndex;       // +0x48
-    int bestComboIndex;        // +0x4C
-    int pad50[15];             // +0x50..+0x8C
-    unsigned int videoMemoryMiB; // +0x8C
-    static D3DGraphicsDriverManager* Get();
-};
-}
-}
-}
-
-
-namespace D3DDriver {
-namespace D3DDriver {
-namespace D3DDriver {
-namespace D3DDriver {
-class D3DGraphicsCapabilitiesDriverManager
-{
-public:
-    D3DGraphicsCapabilitiesDriverManager(int d3d)
-        : direct3D9(d3d)
-    {
-    }
-    virtual ~D3DGraphicsCapabilitiesDriverManager() { }
-    int direct3D9;
-};
-}
-}
-}
-}
-
-
-namespace D3DDriver {
-namespace D3DDriver {
-namespace D3DDriver {
-namespace D3DDriver {
-class IDirect3D9Stub
-{
-public:
-    virtual void QueryInterface();
-    virtual void AddRef();
-    virtual unsigned long __stdcall Release();
-};
-}
-}
-}
-}
-
-
-namespace D3DDriver {
-namespace D3DDriver {
-namespace D3DDriver {
-namespace D3DDriver {
-class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
-{
-public:
-    D3DGraphicsDriverManager();
-    virtual void GetEnumeration();
-    virtual void ApplyCreationParameterDefaults();
-    virtual void ModeSatisfiesRequest();
-    virtual void ScoreModeAgainstRequest();
-    virtual void FitCreationParametersToMode();
-    virtual void ResetDevice();
-    virtual void FindClosestDisplayResolution();
-    virtual void FindBestCreationParameters();
-    virtual ~D3DGraphicsDriverManager();
-    virtual Graphics::GraphicsDriver* AcquireGraphicsDriver(
-        HWND__*, unsigned int*, unsigned int*, unsigned char, bool, bool, unsigned char, bool, int, int);
-    virtual void ReleaseDriver();
-    virtual bool Initialize();
-    virtual void Shutdown();
-    virtual void vf14();
-    virtual void DestroyDriver();
-    virtual Graphics::GraphicsDriver* GetCurrentDriver();
-    virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();
-    virtual unsigned int vf24();
-    bool initialized; // +0x34
-    void* enumeration; // +0x38
-    void* driver; // +0x3C
-    int driverRefCount; // +0x40
-    int bestAdapterIndex; // +0x44
-    int bestDeviceIndex; // +0x48
-    int bestComboIndex; // +0x4C
-    int pad50[15]; // +0x50..+0x8C
-    unsigned int videoMemoryMiB; // +0x8C
-};
-}
-}
-}
-}
-
-
-namespace D3DDriver {
-namespace D3DDriver {
-namespace D3DDriver {
-namespace D3DDriver {
-namespace D3DDriver {
-class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
-    {
-    public:
-        D3DGraphicsDriverManager();
-        virtual void GetEnumeration();
-        virtual void ApplyCreationParameterDefaults();
-        virtual void ModeSatisfiesRequest();
-        virtual void ScoreModeAgainstRequest();
-        virtual void FitCreationParametersToMode();
-        virtual void ResetDevice();
-        virtual void FindClosestDisplayResolution();
-        virtual void FindBestCreationParameters();
-        virtual ~D3DGraphicsDriverManager();
-        virtual Graphics::GraphicsDriver* AcquireGraphicsDriver(
-            HWND__*, unsigned int*, unsigned int*, unsigned char, bool, bool, unsigned char, bool, int, int);
-        virtual void ReleaseDriver();
-        virtual bool Initialize();
-        virtual void Shutdown();
-        virtual void vf14();
-        virtual void DestroyDriver();
-        virtual Graphics::GraphicsDriver* GetCurrentDriver();
-        virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();
-        virtual unsigned int vf24();
-        bool initialized; // +0x34
-        void* enumeration; // +0x38
-        void* driver; // +0x3C
-        int driverRefCount; // +0x40
-        int bestAdapterIndex; // +0x44
-        int bestDeviceIndex; // +0x48
-        int bestComboIndex; // +0x4C
-        int pad50[15]; // +0x50..+0x8C
-        unsigned int videoMemoryMiB; // +0x8C
-    };
-}
-}
-}
-}
-}
-
-
-namespace D3DDriver {
-int __cdecl GetFormatColorBits(int format);
-}
-
-
-namespace D3DDriver {
-struct DisplayMode {
-    unsigned int width;
-    unsigned int height;
-    unsigned int refresh;
-    unsigned int format;
-};
-}
-
-
-namespace D3DDriver {
-class IDirect3D9Stub {
-public:
-    virtual void QueryInterface();
-    virtual void AddRef();
-    virtual unsigned long __stdcall Release();
-    virtual void RegisterSoftwareDevice();
-    virtual unsigned int GetAdapterCount();
-    virtual void GetAdapterIdentifier();
-    virtual unsigned int GetAdapterModeCount();
-    virtual void EnumAdapterModes();
-    virtual long GetAdapterDisplayMode(unsigned int adapter, DisplayMode* mode);
-};
-}
-
-
-namespace D3DDriver {
-class D3DGraphicsDriverManager;
-}
-
-
-namespace D3DDriver {
-struct BehaviorOut;
-}
-
-
-namespace D3DDriver {
-struct DeviceCaps;
-}
-
-
-namespace D3DDriver {
+int GetFormatColorBits(int format);
+bool __stdcall IsShaderModel2Capable(IDirect3D9*, D3DCAPS9*, D3DFORMAT, D3DFORMAT, bool);
+class BehaviorOut;
+class DeviceCaps;
 void __stdcall ChooseBehaviorFlags(BehaviorOut*, DeviceCaps*);
 }
-
-
-namespace D3DDriver {
-class CD3DEnumeration;
-}
-
-
-struct Request {
-    int deviceType;     // 0
-    int adapter;        // 4
-    D3DFORMAT backFmt;        // 8
-    int flags;          // 0xc
-    int width;          // 0x10
-    int height;         // 0x14
-    D3DFORMAT depthFmt;       // 0x18
-    int pad1c;
-    int msType;         // 0x20
-    int msQuality;      // 0x24
-    int pad28[2];
-    int windowed;       // 0x30
-    int pad34;
-    unsigned vsync;     // 0x38
-    int pad3c;
-    int refresh;        // 0x40
-};
-
-namespace D3DDriver {
-int GetFormatColorBits(int format);
-}
-
 
 inline Graphics::GraphicsDriverManager::~GraphicsDriverManager() {}
 
 namespace D3DDriver {
 // FUNCTION: 0x00865370
-    void D3DGraphicsDriverManager::Shutdown()
-    {
-        if (capabilitiesManager != 0) {
-            delete (D3DGraphicsCapabilitiesDriverManager*)capabilitiesManager;
-            capabilitiesManager = 0;
-        }
-        DestroyDriver();
-        if (direct3D9 != 0) {
-            do {
-            } while (((IDirect3D9Stub*)direct3D9)->Release() > 0);
-            direct3D9 = 0;
-        }
+void D3DGraphicsDriverManager::Shutdown()
+{
+    if (capabilitiesManager != 0) {
+        delete reinterpret_cast<D3DGraphicsCapabilitiesDriverManager*>(capabilitiesManager);
+        capabilitiesManager = 0;
+    }
+    DestroyDriver();
+    if (direct3D9 != 0) {
+        do {
+        } while (reinterpret_cast<IDirect3D9*>(direct3D9)->Release() > 0);
+        direct3D9 = 0;
     }
 }
 
-namespace D3DDriver {
 // From src/Rendering/0x008653C0_D3DDriver_D3DGraphicsDriverManager_Initialize.cpp
 // FUNCTION: 0x008653C0
 bool D3DGraphicsDriverManager::Initialize()
 {
-    direct3D9 = (int)Direct3DCreate9(0x20);
+    direct3D9 = reinterpret_cast<int>(Direct3DCreate9(D3D_SDK_VERSION));
     if (direct3D9 == 0) {
         return false;
     }
-    D3DGraphicsCapabilitiesDriverManager* m = (D3DGraphicsCapabilitiesDriverManager*)::operator new(8);
+    void* storage = ::operator new(sizeof(D3DGraphicsCapabilitiesDriverManager));
     D3DGraphicsCapabilitiesDriverManager* p;
-    if (m != 0) {
-        p = new (m) D3DGraphicsCapabilitiesDriverManager((void*)direct3D9);
+    if (storage != 0) {
+        p = new (storage) D3DGraphicsCapabilitiesDriverManager(reinterpret_cast<IDirect3D9*>(direct3D9));
     } else {
         p = 0;
     }
-    capabilitiesManager = (int)p;
+    capabilitiesManager = reinterpret_cast<int>(p);
     initialized = true;
     return true;
 }
-}
 
 // FUNCTION: 0x00865410
-void D3DDriver::D3DGraphicsDriverManager::ReleaseDriver()
+void D3DGraphicsDriverManager::ReleaseDriver()
 {
     driverRefCount -= 1;
 }
 
-namespace D3DDriver {
 // FUNCTION: 0x00865420
 bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(int* p1, int* p2, int* p3)
 {
-    int* piVar1 = (int*)direct3D9;
+    IDirect3D9* d3d = reinterpret_cast<IDirect3D9*>(direct3D9);
     memset(p1, 0, 0x48);
     if (p3[0] == 0) {
         p1[0] = 0;
@@ -397,12 +98,10 @@ bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(int* p1, int* p2, 
             p1[4] = 0x280;
             p1[5] = 0x1e0;
         } else {
-            DisplayMode mode;
-            typedef long (__stdcall *GetAdapterDisplayModeFn)(void* self, unsigned int adapter, DisplayMode* mode);
-            GetAdapterDisplayModeFn fn = (GetAdapterDisplayModeFn)(*(void***)piVar1)[8];
-            fn(piVar1, (unsigned int)p1[0], &mode);
-            p1[4] = mode.width;
-            p1[5] = mode.height;
+            D3DDISPLAYMODE mode;
+            d3d->GetAdapterDisplayMode(p1[0], &mode);
+            p1[4] = mode.Width;
+            p1[5] = mode.Height;
         }
     } else {
         p1[4] = p2[4];
@@ -447,9 +146,7 @@ bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(int* p1, int* p2, 
     }
     return true;
 }
-}
 
-namespace D3DDriver {
 // From src/Rendering/0x00865660_D3DDriver_D3DGraphicsDriverManager_QueryVideoMemory.cpp
 // FUNCTION: 0x00865660
 void D3DGraphicsDriverManager::QueryVideoMemory()
@@ -464,7 +161,8 @@ void D3DGraphicsDriverManager::QueryVideoMemory()
         if (createEx != 0) {
             FARPROC enumEx = GetProcAddress(module, "DirectDrawEnumerateExA");
             if (enumEx != 0) {
-                if (((int (__stdcall*)(void*, IDirectDraw7**, void*, void*))createEx)(0, &dd, &DAT_00B47EB4, 0) >= 0) {
+                typedef HRESULT (WINAPI *CreateEx)(GUID*, void**, REFIID, IUnknown*);
+                if (SUCCEEDED(reinterpret_cast<CreateEx>(createEx)(0, reinterpret_cast<void**>(&dd), DAT_00B47EB4, 0))) {
                     dd->SetCooperativeLevel(0, 8);
                     total = 0;
 
@@ -505,18 +203,14 @@ void D3DGraphicsDriverManager::QueryVideoMemory()
         }
     }
 }
-}
 
-namespace D3DDriver {
 // FUNCTION: 0x00865830
 void D3DGraphicsDriverManager::DestroyDriver()
 {
     delete driver;
     driver = 0;
 }
-}
 
-namespace D3DDriver {
 // FUNCTION: 0x00865860
 D3DGraphicsDriver* D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, unsigned int* width, unsigned int* height, unsigned char samples, bool windowed, bool depth, unsigned char stencil, bool vsync, int p9, int p10)
 {
@@ -565,9 +259,22 @@ D3DGraphicsDriver* D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, un
     if (p) { p->ApplyWindowStyle(); p->UpdateAspectCorrection(); }
     return (D3DGraphicsDriver*)((Graphics::GraphicsDriver*)p);
 }
+
+// FUNCTION: 0x00865B00
+CD3DEnumeration* D3DGraphicsDriverManager::GetEnumeration(bool rebuild)
+{
+    CD3DEnumeration* p = enumeration;
+    if (p == 0) {
+        CD3DEnumeration* g = CD3DEnumeration::Get();
+        enumeration = g;
+        p = g;
+    } else if (!rebuild) {
+        return p;
+    }
+    p->EnumerateAdapters((IDirect3D9*)direct3D9, IsShaderModel2Capable);
+    return p;
 }
 
-namespace D3DDriver {
 // FUNCTION: 0x00866250
 bool D3DGraphicsDriverManager::FindClosestDisplayResolution(D3DDeviceCombo* combo, D3DDISPLAYMODE wanted, D3DDISPLAYMODE* out)
 {
@@ -599,31 +306,30 @@ bool D3DGraphicsDriverManager::FindClosestDisplayResolution(D3DDeviceCombo* comb
     *out = best;
     return true;
 }
-}
 
 // FUNCTION: 0x00866410
-float D3DDriver::D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo* a, int* request, D3DDISPLAYMODE* c)
+float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo* a, int* request, D3DDISPLAYMODE* c)
 {
-    Request* b = (Request*)request;
+    const CreationParameters* b = reinterpret_cast<const CreationParameters*>(request);
     float score = 0.0f;
-    if (a->AdapterOrdinal == b->deviceType) {
+    if (a->AdapterOrdinal == b->adapter) {
         score = score + 1000.0;
     }
-    if (a->DeviceType == b->adapter) {
+    if (a->DeviceType == b->type) {
         score = score + 100.0;
     }
     if (a->DeviceType == 1) {
         score = score + 0.10000000149011612;
     }
     int win = a->Windowed;
-    if (win == b->windowed) {
+    if (win == b->pp.Windowed) {
         score = score + 10.0;
     }
     int back = a->AdapterFormat;
-    if (back == b->backFmt) {
+    if (back == request[2]) {
         score = score + 1.0;
     } else {
-        double f = 0.8999999761581421 - (float)abs(GetFormatColorBits(back) - GetFormatColorBits(b->backFmt)) * 0.20000000298023224;
+        double f = 0.8999999761581421 - (float)abs(GetFormatColorBits(back) - GetFormatColorBits(request[2])) * 0.20000000298023224;
         float r = f > 0.0 ? f : 0.0;
         score = r + score;
     }
@@ -640,7 +346,7 @@ float D3DDriver::D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceComb
             score = score + 0.10000000149011612;
         }
     }
-    if (((b->flags & 0x80) != 0 || (b->flags & 0x40) != 0) && (a->deviceInfo->Caps.DevCaps & 0x10000) != 0) {
+    if (((b->behavior & 0x80) != 0 || (b->behavior & 0x40) != 0) && (a->deviceInfo->Caps.DevCaps & 0x10000) != 0) {
         score = score + 1.0;
     }
     if ((a->deviceInfo->Caps.DevCaps & 0x10000) != 0) {
@@ -652,7 +358,7 @@ float D3DDriver::D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceComb
     if (n > 0) {
         do {
             D3DDISPLAYMODE m = a->adapterInfo->displayModeList[i];
-            if (m.Format == a->AdapterFormat && m.Width == b->width && m.Height == b->height) {
+            if (m.Format == a->AdapterFormat && m.Width == b->pp.BackBufferWidth && m.Height == b->pp.BackBufferHeight) {
                 found = true;
             }
             i++;
@@ -662,10 +368,10 @@ float D3DDriver::D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceComb
         }
     }
     int depth = a->BackBufferFormat;
-    if (depth == b->depthFmt) {
+    if (depth == b->pp.BackBufferFormat) {
         score = score + 1.0;
     } else {
-        double f = 0.8999999761581421 - (float)abs(GetFormatColorBits(depth) - GetFormatColorBits(b->depthFmt)) * 0.20000000298023224;
+        double f = 0.8999999761581421 - (float)abs(GetFormatColorBits(depth) - GetFormatColorBits(b->pp.BackBufferFormat)) * 0.20000000298023224;
         float r = f > 0.0 ? f : 0.0;
         score = r + score;
     }
@@ -678,14 +384,14 @@ float D3DDriver::D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceComb
         do {
             D3DMULTISAMPLE_TYPE t = a->multiSampleTypeList[i];
             unsigned q = a->multiSampleQualityList[i];
-            if (t == b->msType && q >= (unsigned)b->msQuality) {
+            if (t == b->pp.MultiSampleType && q >= (unsigned)b->pp.MultiSampleQuality) {
                 score = score + 1.0;
                 break;
             }
             i++;
         } while (i < n);
     }
-    if (((ECBase::ECDynArray<unsigned int>&)a->depthStencilFormatList).VectorContains(b->vsync)) {
+    if (((ECBase::ECDynArray<unsigned int>&)a->depthStencilFormatList).VectorContains(reinterpret_cast<const unsigned int&>(b->pp.AutoDepthStencilFormat))) {
         score = score + 1.0;
     }
     found = false;
@@ -694,7 +400,7 @@ float D3DDriver::D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceComb
     if (n > 0) {
         do {
             D3DDISPLAYMODE m = a->adapterInfo->displayModeList[i];
-            if (m.Format == a->AdapterFormat && m.RefreshRate == (unsigned)b->refresh) {
+            if (m.Format == a->AdapterFormat && m.RefreshRate == (unsigned)b->pp.FullScreen_RefreshRateInHz) {
                 found = true;
             }
             i++;
@@ -706,15 +412,12 @@ float D3DDriver::D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceComb
     return score;
 }
 
-namespace D3DDriver {
 // FUNCTION: 0x00866C30
 D3DGraphicsDriverManager::~D3DGraphicsDriverManager()
 {
     Shutdown();
 }
-}
 
-namespace D3DDriver {
 // From src/Rendering/0x008678A0_D3DDriver_D3DGraphicsDriverManager_D3DGraphicsDriverManager.cpp
 // FUNCTION: 0x008678A0
 D3DGraphicsDriverManager::D3DGraphicsDriverManager()
@@ -730,18 +433,14 @@ D3DGraphicsDriverManager::D3DGraphicsDriverManager()
     direct3D9 = 0;
     capabilitiesManager = 0;
 }
-}
 
-namespace D3DDriver {
 // From src/Rendering/0x00867E30_D3DDriver_D3DGraphicsDriverManager_Get.cpp
 // FUNCTION: 0x00867E30
 D3DGraphicsDriverManager* D3DGraphicsDriverManager::Get()
 {
     static D3DGraphicsDriverManager s_instance;
     if (!s_instance.initialized) {
-        // The verified interface declares void; this implementation returns status in AL.
-        typedef bool (D3DGraphicsDriverManager::*InitializeStatus)();
-        if (!(s_instance.*reinterpret_cast<InitializeStatus>(&D3DGraphicsDriverManager::Initialize))()) {
+        if (!s_instance.Initialize()) {
             return 0;
         }
     }

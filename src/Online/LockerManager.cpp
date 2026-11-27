@@ -72,7 +72,7 @@ static __forceinline bool NotEqualString(ECBase::ECString& lhs, const ECBase::EC
 
 template<> void std::vector<unsigned int>::push_back(const unsigned int&);
 template<> void std::vector<LockerUploadRequest>::push_back(const LockerUploadRequest&);
-template<> void* ECBase::ECDynArray<LockerUploadRequest>::At(unsigned int);
+template<> void* ECBase::ECDynArray<LockerUploadRequest>::At(unsigned int) throw();
 template<> void* ECBase::ECDynArray<LockerDownloadRequest>::At(unsigned int);
 
 // FUNCTION: 0x004916B0
@@ -187,7 +187,7 @@ bool LockerManager::WriteChunk(void* transfer, int count)
 }
 
 // FUNCTION: 0x00491A40
-void __stdcall LockerManager::ShowTransferProgress(void* transfer, int unused, unsigned char show)
+void LockerManager::ShowTransferProgress(void* transfer, int unused, unsigned char show)
 {
     if (show == 1) {
         IGUISystem* gui = g_clientExoApp->guiSystem;
@@ -806,6 +806,215 @@ void LockerManager::FinishUpload(void* locker, int result)
                 }
             }
         }
+    }
+}
+
+// FUNCTION: 0x00495F10
+void LockerManager::LockerCallback(void* handle, int event, void* fileName, void* locker)
+{
+    char* t = (char*)locker;
+    ECBase::ECString text;
+    ECBase::ECString message;
+    ECBase::ECString::Format(&message, L"LockerCallback: Called with eEvent = %d", event);
+    Stub::NoOp(0, message.ToNarrow().c_str());
+
+    switch (event) {
+    case -1: {
+        int error = DirtySDK::LockerApiGetError((DirtySDK::LockerApiRef*)handle);
+        bool clearQueues = false;
+        switch (error) {
+        case 0:
+            text = *LocString(0x5b69a).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            clearQueues = true;
+            break;
+        case 1:
+            text = *LocString(0x5b69a).GetText();
+            text = *LocString(0x5b69b).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            clearQueues = true;
+            break;
+        case 2:
+            text = *LocString(0x5b69c).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            clearQueues = true;
+            break;
+        case 3:
+            text = *LocString(0x5b6a1).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            break;
+        case 4:
+            text = *LocString(0x5b69e).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            clearQueues = true;
+            break;
+        case 5:
+            text = *LocString(0x5b69d).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            clearQueues = true;
+            break;
+        case 6:
+            text = *LocString(0x5b6a0).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            break;
+        case 7:
+            text = *LocString(0x5b6a2).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            break;
+        case 8:
+            text = *LocString(0x5b6a3).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            break;
+        case 9:
+            text = *LocString(0x5b6a4).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            break;
+        case 100:
+            text = *LocString(0x5b6a5).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            clearQueues = true;
+            break;
+        case 101:
+            text = *LocString(0x5b6a6).GetText();
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            clearQueues = true;
+            break;
+        }
+
+        bool show = true;
+        {
+            Multithreading::ScopedLock lock(&mutex2964, true);
+            if (unk0 == 4) {
+                if (list2904.size() > 0 && ((LockerUploadRequest*)list2904.At(0))->unk66 != 0) {
+                    show = false;
+                }
+            }
+        }
+        if (unk0 == 5) {
+            show = false;
+        }
+        if (text.size() != 0 && show) {
+            GUI::DragonAgeGUISystem* gui = (GUI::DragonAgeGUISystem*)g_clientExoApp->guiSystem;
+            if (gui != 0) {
+                PopupData popup;
+                popup.first.AssignText(text);
+                *(unsigned char*)&popup.pad138 = 0;
+                popup.locs28[0].SetStringId(0x4f76b);
+                popup.slots[0].Assign(L"GUI.DialogBoxClosed");
+                gui->ShowPopup(&popup);
+            }
+        }
+        if (unk0 == 4) {
+            if (clearQueues) {
+                ClearQueues();
+            }
+            FinishUpload(locker, -1);
+            unk0 = 0;
+        } else {
+            if (unk0 == 3) {
+                FinishDownload(locker, -1);
+            }
+            unk0 = 0;
+        }
+        break;
+    }
+    case 0:
+        Stub::NoOp(0, "_LockerCallback: NULL Event.");
+        break;
+    case 1:
+        Stub::NoOp(0, "_LockerCallback: Directory Update Event.");
+        UpdateDirectoryStats(locker);
+        flag29b4 = true;
+        if (!flag29b5) {
+            flag29b5 = true;
+            QueueCleanup((LockerRef*)locker);
+        }
+        if (unk0 == 4) {
+            FinishUpload(locker, 1);
+        } else if (unk0 == 5) {
+            unk0 = 0;
+        }
+        break;
+    case 2: {
+        int count = DirtySDK::LockerApiWrite(*(DirtySDK::LockerApiRef**)t, t + *(int*)(t + 0x28c8) * 0x1000 + 0x8c8);
+        if (count > 0) {
+            *(int*)(t + 0x28c8) = *(int*)(t + 0x28c8) == 0;
+            int result = ReadChunk(locker, count);
+            if (result == 0) {
+                ECBase::ECString name;
+                name.AssignUtf8((const char*)fileName);
+                ECBase::ECString progress;
+                ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), *(int*)(t + 0x28cc), *(int*)(t + 0x28d0));
+                Stub::NoOp(0, progress.ToNarrow().c_str());
+                Stub::NoOp(0, "locker: Last file chunk copied for upload.\n");
+                ShowTransferProgress(locker, (int)fileName, 1);
+            } else if (result < 0) {
+                ECBase::ECString name;
+                name.AssignUtf8((const char*)fileName);
+                ECBase::ECString progress;
+                ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), *(int*)(t + 0x28cc), *(int*)(t + 0x28d0));
+                Stub::NoOp(0, progress.ToNarrow().c_str());
+                Stub::NoOp(0, "locker: operation terminated due to memory read error.\n");
+                bool show = true;
+                {
+                    Multithreading::ScopedLock lock(&mutex2964, true);
+                    if (list2904.size() > 0 && ((LockerUploadRequest*)list2904.At(0))->unk66 != 0) {
+                        show = false;
+                    }
+                }
+                DirtySDK::LockerApiAbort(*(DirtySDK::LockerApiRef**)t);
+                FinishUpload(locker, 2);
+                if (show) {
+                    GUI::DragonAgeGUISystem* gui = (GUI::DragonAgeGUISystem*)g_clientExoApp->guiSystem;
+                    if (gui != 0) {
+                        ECBase::ECString msg(*LocString(0x5fe94).GetText());
+                        PopupData popup;
+                        popup.first.AssignText(msg);
+                        *(unsigned char*)&popup.pad138 = 0;
+                        popup.locs28[0].SetStringId(0x4f76b);
+                        popup.slots[0].Assign(L"GUI.DialogBoxClosed");
+                        gui->ShowPopup(&popup);
+                    }
+                }
+            } else {
+                ECBase::ECString name;
+                name.AssignUtf8((const char*)fileName);
+                ECBase::ECString progress;
+                ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), *(int*)(t + 0x28cc), *(int*)(t + 0x28d0));
+                Stub::NoOp(0, progress.ToNarrow().c_str());
+                ShowTransferProgress(locker, (int)fileName, 1);
+            }
+        }
+        break;
+    }
+    case 3: {
+        int count = DirtySDK::LockerApiRead(*(DirtySDK::LockerApiRef**)t, t + *(int*)(t + 0x28c8) * 0x1000 + 0x8c8);
+        if (count > 0) {
+            if (!WriteChunk(locker, count)) {
+                ShowTransferProgress(locker, (int)fileName, 0);
+                FinishDownload(locker, 3);
+                DirtySDK::LockerApiAbort(*(DirtySDK::LockerApiRef**)t);
+            } else {
+                ECBase::ECString name;
+                name.AssignUtf8((const char*)fileName);
+                ECBase::ECString progress;
+                ECBase::ECString::Format(&progress, L"Downloading File %s : %d/%d", name.c_str(), *(int*)(t + 0x28cc), *(int*)(t + 0x28d0));
+                Stub::NoOp(0, progress.ToNarrow().c_str());
+                if (*(int*)(t + 0x28cc) == *(int*)(t + 0x28d0)) {
+                    Stub::NoOp(0, "locker: Last file chunk copied for download.\n");
+                }
+                ShowTransferProgress(locker, (int)fileName, 0);
+            }
+            *(int*)(t + 0x28c8) = *(int*)(t + 0x28c8) == 0;
+        }
+        break;
+    }
+    case 4:
+        Stub::NoOp(0, "_LockerCallback: Data transfer operation is complete.");
+        if (unk0 == 3) {
+            FinishDownload(locker, 3);
+        }
+        break;
     }
 }
 

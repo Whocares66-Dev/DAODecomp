@@ -23,7 +23,7 @@ public:
     int QueueCleanup(LockerRef* locker);  // 0x004954D0
     bool QueueUpload(LockerUploadRequest req);  // 0x00494400
     int ReadChunk(void* transfer, int count);  // 0x00491960
-    static void __stdcall ShowTransferProgress(void* transfer, int unused, unsigned char show);  // 0x00491A40
+    void ShowTransferProgress(void* transfer, int unused, unsigned char show);  // 0x00491A40
     bool StartDownload();  // 0x00493280
     bool StartNextDelete();  // 0x00492700
     static void __cdecl StaticLockerCallback(void* handle, int event, void* fileName, void* locker);  // 0x00496F90

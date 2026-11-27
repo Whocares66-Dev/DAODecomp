@@ -36,23 +36,6 @@
 
 extern Vector3 g_partyPickerMouseOverTint;
 
-// FUNCTION: 0x00765830
-void GameModePartyPicker::StageEntry::RefreshTint()
-{
-    static float s_unavailableTintAmount = 0.85f;
-    switch (state) {
-    case 1:
-        SetTint(g_partyPickerMouseOverTint, 0.0f);
-        break;
-    case 3:
-        SetTint(g_partyPickerMouseOverTint, s_unavailableTintAmount);
-        break;
-    default:
-        SetTint(g_partyPickerMouseOverTint, 0.0f);
-        break;
-    }
-}
-
 // FUNCTION: 0x007658E0
 void __fastcall GameModePartyPicker::RedrawMouseOverTint(StageEntry* entry)
 {

@@ -1,32 +1,5 @@
 #include "Physics/MemoryStream.h"
 
-
-namespace Physics {
-class MemoryWriteStream : public NxStream, public Graphics::IMemoryFootprint {
-public:
-    MemoryWriteStream();
-    virtual void Clone();
-    virtual ~MemoryWriteStream();
-    virtual void readByte();
-    virtual void readWord();
-    virtual void readDword();
-    virtual void readFloat();
-    virtual void readDouble();
-    virtual void readBuffer();
-    virtual void storeByte();
-    virtual void storeWord();
-    virtual void* storeDword(unsigned int value);
-    virtual void* storeDword(int value);
-    virtual void storeDouble();
-    virtual void storeBuffer();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    int unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-};
-}
-
 // From src/Physics/0x0082FF70_Physics_MemoryStream_storeByte.cpp
 // FUNCTION: 0x0082FF70
 Physics::MemoryStream* Physics::MemoryStream::storeByte(unsigned char value) {
@@ -36,8 +9,8 @@ Physics::MemoryStream* Physics::MemoryStream::storeByte(unsigned char value) {
 
 // From src/Physics/0x0082FF90_Physics_MemoryStream_storeWord.cpp
 // FUNCTION: 0x0082FF90
-Physics::MemoryStream* Physics::MemoryStream::storeWord(int value) {
-    this->buffer.p->slot8(value);
+Physics::MemoryStream* Physics::MemoryStream::storeWord(NxU16 value) {
+    this->buffer.p->storeWord(value);
     return this;
 }
 
@@ -52,7 +25,7 @@ void* Physics::MemoryStream::storeDword(int value)
 // From src/Physics/0x0082FFD0_Physics_MemoryStream_storeFloat.cpp
 // FUNCTION: 0x0082FFD0
 Physics::MemoryStream* Physics::MemoryStream::storeFloat(float v) {
-    buffer.p->storeFloatValue(v);
+    buffer.p->storeFloat(v);
     return this;
 }
 
@@ -60,7 +33,7 @@ Physics::MemoryStream* Physics::MemoryStream::storeFloat(float v) {
 // FUNCTION: 0x0082FFF0
 Physics::MemoryStream* Physics::MemoryStream::storeDouble(double value)
 {
-    buffer.p->slot11(value);
+    buffer.p->storeDouble(value);
     return this;
 }
 
@@ -68,7 +41,7 @@ Physics::MemoryStream* Physics::MemoryStream::storeDouble(double value)
 // FUNCTION: 0x00830010
 Physics::MemoryStream* Physics::MemoryStream::storeBuffer(int a, int b)
 {
-    this->buffer.p->storeBuffer(a, b);
+    this->buffer.p->storeBuffer(reinterpret_cast<const void*>(a), b);
     return this;
 }
 
@@ -81,14 +54,17 @@ void Physics::MemoryStream::GetMemoryFootprint(int* bytesA, int* bytesB) {
     *b = 0;
     *a = *a + 8;
     if (buffer.p != 0) {
-        (*(MemoryBuffer* volatile*)&buffer.p)->imf.GetMemoryFootprint(reinterpret_cast<int*>(&bytesB),
-                              reinterpret_cast<int*>(&bytesA));
+        // The executable reloads the pointer before calling through the secondary base.
+        MemoryWriteStream* stream = *static_cast<MemoryWriteStream* volatile*>(&buffer.p);
+        __assume(stream != 0);
+        static_cast<Graphics::IMemoryFootprint*>(stream)->GetMemoryFootprint(
+            reinterpret_cast<int*>(&bytesB), reinterpret_cast<int*>(&bytesA));
     }
 }
 
 // From src/Physics/0x00830090_Physics_MemoryStream_MemoryStream.cpp
 // FUNCTION: 0x00830090
-Physics::MemoryStream::MemoryStream() : buffer(reinterpret_cast<MemoryBuffer*>(new Physics::MemoryWriteStream())) {}
+Physics::MemoryStream::MemoryStream() : buffer(new Physics::MemoryWriteStream()) {}
 
 // From src/Physics/0x00830100_Physics_MemoryStream_MemoryStream.cpp
 // FUNCTION: 0x00830100
@@ -100,8 +76,7 @@ Physics::MemoryStream::~MemoryStream() {
 // From src/Physics/0x00830160_Physics_MemoryStream_MakeReadStream.cpp
 // FUNCTION: 0x00830160
 Physics::MemoryReadStream Physics::MemoryStream::MakeReadStream() {
-    Physics::MemoryStreamData* d = reinterpret_cast<MemoryStreamData*>(this->buffer.p);
-    return Physics::MemoryReadStream(d->unk8, d->unk10);
+    return Physics::MemoryReadStream(buffer->buffer, buffer->length);
 }
 
 // From src/Physics/0x00830190_Physics_MemoryStream_Clone.cpp
@@ -112,8 +87,7 @@ Physics::MemoryStream* Physics::MemoryStream::Clone() {
         delete result->buffer.p;
         result->buffer.p = 0;
     }
-    MemoryBuffer* src = buffer.p;
-    result->buffer.p = src->Clone();
+    result->buffer.p = static_cast<MemoryWriteStream*>(buffer->Clone());
     return result;
 }
 

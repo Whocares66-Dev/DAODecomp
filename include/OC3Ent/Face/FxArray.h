@@ -9,9 +9,22 @@
 //   0x24 (FxFaceGraphNodeLink), 0x30 (FxBone), 0x54 (FxAnim), 0x20 (FxFaceGraphNodeUserProperty).
 namespace OC3Ent {
 namespace Face {
+class FxArchive;
 template<class T> class FxArray {
 public:
-    ~FxArray();  // 0x00A157E0 (one instantiation; the others are separate copies)
+    // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x606C..+0x6074.
+    FxArray() : data(0), capacity(0), count(0) {}
+    // Inlined: zeroed, then the requested size reserved; a constant 0 allocates nothing but leaves the exception
+    // frame the allocation needed (FxAnimGroup::FxAnimGroup 0x00A0CC80).
+    explicit FxArray(unsigned int reserve) : data(0), capacity(0), count(0) {
+        if (reserve)
+            Reserve(reserve);
+    }
+    void Reserve(unsigned int count);
+    FxArray(const FxArray& other);  // FxArray<FxAnim> 0x00A0D6C0
+    ~FxArray();  // 0x00A157E0 (one instantiation; the others are separate copies; FxArray<FxAnimGroup> 0x00A0A240)
+    void Remove(unsigned int index);  // FxArray<FxAnimGroup> 0x00A0A120
+    void Serialize(FxArchive& arc);  // FxArray<FxAnimGroup> 0x00A0A390
 
     T* data;               // +0x0
     unsigned int capacity; // +0x4 elements allocated

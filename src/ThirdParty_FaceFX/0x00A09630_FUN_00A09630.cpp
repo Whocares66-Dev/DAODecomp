@@ -30,12 +30,6 @@ public:
     unsigned GetDword_0x10();
 };
 
-struct FxNameListNode {
-    FxRefString* value;
-    FxNameListNode* next;
-    FxNameListNode* prev;
-};
-
 }
 }
 
@@ -82,12 +76,12 @@ FxTicker& __cdecl FUN_00A09630(FxTicker& a, FxName& n) {
     if (archive->IsSaving()) {
         FxString text;
         if (name->entry)
-            text.FUN_00A08CF0(static_cast<FxNameListNode*>(name->entry)->value->string);
+            text.FUN_00A08CF0((*name->entry)->string);
         serial.index = archive->FUN_00A0F010(&text);
         archive->FUN_00A0E350(&serial.index);
     } else {
         if (name->entry)
-            ReleaseName(name, static_cast<FxNameListNode*>(name->entry)->value, loaded.key);
+            ReleaseName(name, (*name->entry), loaded.key);
         if (static_cast<unsigned short>(serial.version) < 1) {
             FxString text;
             text.FUN_00A08E60(archive);
@@ -96,9 +90,9 @@ FxTicker& __cdecl FUN_00A09630(FxTicker& a, FxName& n) {
         } else {
             loaded.index = -1;
             archive->FUN_00A0E350(&loaded.index);
-            name->entry = archive->FUN_00A0E250(loaded.index);
+            name->entry = static_cast<FxRefString**>(archive->FUN_00A0E250(loaded.index));
             if (name->entry)
-                ++static_cast<FxNameListNode*>(name->entry)->value->unk4;
+                ++(*name->entry)->unk4;
         }
     }
     return *archive;

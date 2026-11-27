@@ -29,6 +29,10 @@ public:
     NameSlot* names[49];  // +0x1C
     Multithreading::Mutex* mutex;  // +0xE0
     bool unkE4;  // +0xE4
+
+private:
+    BuildVersion* GetBuildVersionInstance() const;  // 0x004621C0, folded getter at +0x0
+    ECLog* GetLogInstance() const;  // 0x00A222A0, folded getter at +0x4
 };
 typedef char EngineServices_off_buildVersion[offsetof(EngineServices, buildVersion) == 0x0 ? 1 : -1];
 typedef char EngineServices_off_log[offsetof(EngineServices, log) == 0x4 ? 1 : -1];

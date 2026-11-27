@@ -14,6 +14,7 @@ namespace Messages { class ClassInfo; }
 namespace GUI {
 class GUICharacterRecord : public GUI::GUIScene {
 public:
+    DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0073C110
     virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0073C3B0
     virtual int RegisterClass();  // override slot 2, 0x0073C140
@@ -24,7 +25,7 @@ public:
     // virtual ~GUICharacterRecord();  // override slot 1 of the table at +28, 0x0073C0F0 (not declared: secondary table)
     // virtual ~GUICharacterRecord();  // override slot 0 of the table at +32, 0x0073C100 (not declared: secondary table)
     void ForScript_SetGameCompletionPercentage(float param_1);  // 0x0073BF80
-    GUICharacterRecord(void* src);  // 0x0073C180
+    GUICharacterRecord(const GUICharacterRecord& other);  // 0x0073C180
     GUICharacterRecord();  // 0x0073C440
     void UpdatePaperdoll(float dt);  // 0x0073BF60
 

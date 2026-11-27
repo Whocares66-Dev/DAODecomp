@@ -34,7 +34,7 @@ public:
     // slot 3 (vftable 0x00AF434C: 0x00506550, ret 0x14, al result; MaterialObjectInstance::Render 0x004F5840 calls it per pass)
     virtual bool Apply(void* batch, void* context, void* drawArg, MaterialParameterBlock* block, unsigned int force);  // 0x00506550
     virtual bool Validate();  // 0x005040F0
-    virtual void Rebind();
+    virtual void Rebind();  // 0x00505ED0
     virtual void ApplyParameter(void* binding, void* block);  // 0x00503D40
     virtual bool vf1C();
 
@@ -44,7 +44,7 @@ public:
     VertexStreamMask* GetVertexStreamMask();  // 0x00503960
     bool HasVertexStream(int usage);  // 0x005039A0
     void VisitShaders(void* visitor);  // 0x00503B70
-    void* GetVertexShaderHandle();
+    void* GetVertexShaderHandle();  // 0x00503BB0
     void* GetPixelShaderHandle();  // 0x00503BC0
     void ResolveParameters();  // 0x00505150
     void AssignParameterRegisters(ECBase::ECDynArray<MaterialParam*>* parameters, unsigned int* offset, bool vertex);  // 0x005043B0

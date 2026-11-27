@@ -8,6 +8,7 @@
 #include "Graphics/MaterialState.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/MaterialVertexShader.h"
+#include "Stub.h"
 
 namespace Graphics {
 GraphicsDriver* __cdecl GetCurrentDriver();
@@ -70,6 +71,19 @@ void Graphics::MaterialPass::VisitShaders(void* visitor)
     if (pixelShader.target != 0) {
         pixelShader.Get()->ApplyParameters(visitor);
     }
+}
+
+// Both shader types use the same linker-folded device handle getter.
+// FUNCTION: 0x00503BB0
+void* Graphics::MaterialPass::GetVertexShaderHandle()
+{
+    return reinterpret_cast<void*>(reinterpret_cast<Stub*>(vertexShader.Get())->GetDword_0x34());
+}
+
+// FUNCTION: 0x00503BC0
+void* Graphics::MaterialPass::GetPixelShaderHandle()
+{
+    return reinterpret_cast<void*>(reinterpret_cast<Stub*>(pixelShader.Get())->GetDword_0x34());
 }
 
 // FUNCTION: 0x00503D40
@@ -286,6 +300,14 @@ void __cdecl Graphics::MaterialPass::ResetParameterPool()
         }
         s_parameterPoolFullBlocks.Clear(false);
     }
+}
+
+// FUNCTION: 0x00505ED0
+void Graphics::MaterialPass::Rebind()
+{
+    unk4C = reinterpret_cast<Stub*>(vertexShader.Get())->GetDword_0x34();
+    unk50 = reinterpret_cast<Stub*>(pixelShader.Get())->GetDword_0x34();
+    ResolveParameters();
 }
 
 // FUNCTION: 0x005060B0

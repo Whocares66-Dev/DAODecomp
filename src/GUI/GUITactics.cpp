@@ -1,37 +1,7 @@
 #include "GUI/GUITactics.h"
-#include "ECBase/ECString.h"
-#include <string>
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#include "GUI/GUIScene.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
 
-namespace SmartData {
-class AttrA {
-public:
-    virtual void* FindMember();
-    virtual ~AttrA();
-};
-}
+Messages::ClassInfo GUI::GUITactics::s_classInfo;
 
-namespace SmartData {
-class AttrB {
-public:
-    virtual ~AttrB();
-    int pad[0x0a];
-};
-}
-
-
-// From src/GUI/0x0072DA00_GUI_GUITactics_GUITactics.cpp
 // FUNCTION: 0x0072DA00
 GUI::GUITactics::GUITactics()
     : GUIScene(L"Tactics", L"Tactics", 3, 8, 0)
@@ -39,16 +9,45 @@ GUI::GUITactics::GUITactics()
     showCount = 0;
 }
 
-// From src/GUI/0x0072DAC0_GUI_GUITactics_GUITactics.cpp
 // FUNCTION: 0x0072DAC0
 GUI::GUITactics::~GUITactics()
 {
 }
 
-// From src/GUI/0x0072DAE0_GUI_GUITactics_OnShow.cpp
 // FUNCTION: 0x0072DAE0
 void GUI::GUITactics::OnShow()
 {
     GUIScene::OnShow();
-    showCount = showCount + 1;
+    ++showCount;
+}
+
+// FUNCTION: 0x0072DB00
+void GUI::GUITactics::Close()
+{
+    GUIScene::Close();
+}
+
+// FUNCTION: 0x0072DB40
+Messages::ClassInfo* GUI::GUITactics::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// The inherited return type is int. This override leaves EAX unspecified when already registered.
+#pragma warning(push)
+#pragma warning(disable: 4715 4716)
+// FUNCTION: 0x0072DB90
+int GUI::GUITactics::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+            return SmartData::SmartObject::RegisterClass();
+    }
+}
+#pragma warning(pop)
+
+// FUNCTION: 0x0072DBD0
+SmartData::SmartObject* GUI::GUITactics::Clone()
+{
+    return new GUITactics(*this);
 }

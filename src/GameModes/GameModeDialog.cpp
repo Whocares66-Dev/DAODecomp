@@ -1,3 +1,7 @@
+#include <xlocale>
+// AddResponse uses this locale facet lookup out of line at 0x00408110.
+template<> const std::ctype<wchar_t>& __cdecl std::use_facet<std::ctype<wchar_t> >(const std::locale&);
+
 #define LOCSTRING_ASSIGN
 #include <windows.h>
 #undef FindResource
@@ -20,6 +24,7 @@
 #include "EngineServices.h"
 #include "GUI/InvokeCallbackMessage.h"
 #include "GameModeController.h"
+#include "GameModeDialogData.h"
 #include "GameModes.h"
 #include "GdaStore.h"
 #include "Graphics/IMoviePlayer.h"
@@ -88,22 +93,6 @@ template <> inline Handler_0x0068F1F0::MemberFunctionMessageHandler()
     typedef bool (GameModeDialog::*Callback)(const SkipDialogMessage&);
     *reinterpret_cast<Callback*>(&handlerFn) = &GameModeDialog::HandleMessage_SkipDialogMessage;
 }
-
-struct AcceptRecord {
-    int unk0;
-    bool forced;
-    char pad[3];
-    Conversation* conv;
-};
-
-class AcceptDataSource
-{
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual AcceptRecord* Query();
-};
 
 __forceinline LocString& LocString::operator=(const LocString& src)
 {
@@ -501,16 +490,17 @@ void GameModeDialog::InitDepthOfField()
 // FUNCTION: 0x0068FDA0
 bool GameModeDialog::AcceptData(void* data)
 {
-    AcceptDataSource* src = (AcceptDataSource*)data;
-    AcceptRecord* r = src->Query();
+    GameModeData* src = static_cast<GameModeData*>(data);
+    GameModeDialogData* r = reinterpret_cast<GameModeDialogData*>(src->vf0C());
     if (r == 0) {
-        src->Slot0();
+        src->FreeContents();
         return false;
     }
-    Conversation* c = r->conv;
+    Conversation* c = r->conversation;
     pendingConversation = c;
     if (c != 0) {
-        forced = r->forced;
+        // The dialog data already stores the flag as a boolean byte.
+        memcpy(&forced, &r->force, sizeof(forced));
         if (!c->Start() && !forced) {
             pendingConversation->PlayStartLine();
             ResetConversationState();
@@ -689,4 +679,11 @@ GameModeDialog::GameModeDialog(const GameModeDialog& other)
 SmartData::SmartObject* GameModeDialog::Clone()
 {
     return new GameModeDialog(*this);
+}
+
+// FUNCTION: 0x00692200
+bool GameModeDialog::ShouldUpdateLod()
+{
+    Graphics::IMoviePlayer* player = static_cast<Graphics::IMoviePlayer*>(g_graphics->GetMoviePlayer());
+    return !player->IsPlaying();
 }

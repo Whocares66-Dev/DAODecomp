@@ -1,6 +1,8 @@
 #include "Gff4/FlatFile.h"
 #include <wchar.h>
+#include "Gff4/Field.h"
 #include "Gff4/FlatRef.h"
+#include "Gff4/TypeWord.h"
 
 namespace Gff4 {
 static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template>& templates, const Template& sorted)
@@ -154,6 +156,14 @@ Gff4::FlatRef* Gff4::FlatFile::GetRootRef(FlatRef* out)
 {
     out->Set(this, 0, 0);
     return out;
+}
+
+// FUNCTION: 0x00A2A630
+bool Gff4::FlatFile::FieldAlignmentGreater(const Field& a, const Field& b)
+{
+    unsigned int alignA = GetTypeAlignment(TypeWord(a.typeWord));
+    unsigned int alignB = GetTypeAlignment(TypeWord(b.typeWord));
+    return alignB < alignA;
 }
 
 // From src/Resources/0x00A2AEB0_Gff4_FlatFile_GetRefAtOffset.cpp

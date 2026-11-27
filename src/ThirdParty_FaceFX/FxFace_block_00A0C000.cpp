@@ -9,19 +9,6 @@ int FUN_00A0D880();
 
 namespace OC3Ent { namespace Face {
 
-struct FxName {
-    int* value;
-    static const FxName NullName;
-    FxName& operator=(const FxName& other);
-
-    __forceinline bool Equals(const FxName& other) {
-        if (value)
-            return *value == *other.value;
-        value = NullName.value;
-        return *value == *other.value;
-    }
-};
-
 void* __cdecl FxAlloc(unsigned bytes);
 
 struct FxAnim {
@@ -78,10 +65,10 @@ public:
 using namespace OC3Ent::Face;
 
 static __forceinline bool EqualNames(FxName& name, const FxName& other) {
-    if (name.value)
-        return *name.value == *other.value;
-    name.value = FxName::NullName.value;
-    return *name.value == *other.value;
+    if (name.entry)
+        return *name.entry == *other.entry;
+    name.entry = FxName::NullName.entry;
+    return *name.entry == *other.entry;
 }
 
 static __forceinline FxAnimGroup* GetGroup(FxActor* actor, unsigned index) {
@@ -127,7 +114,15 @@ static __forceinline FxAnim* FindAnim(FxActor* actor, const FxName& animation, c
     unsigned index = 0;
     if (node != end) {
         do {
-            if (node->group.name.Equals(group)) {
+            FxName& candidate = node->group.name;
+            bool same;
+            if (candidate.entry) {
+                same = *candidate.entry == *group.entry;
+            } else {
+                candidate.entry = FxName::NullName.entry;
+                same = *candidate.entry == *group.entry;
+            }
+            if (same) {
                 count = index + arrayCount + 1;
                 goto found;
             }
@@ -136,7 +131,15 @@ static __forceinline FxAnim* FindAnim(FxActor* actor, const FxName& animation, c
         } while (node != end);
     }
     for (index = 0; index < count; ++index) {
-        if (actor->groups[index].name.Equals(group)) {
+        FxName& candidate = actor->groups[index].name;
+        bool same;
+        if (candidate.entry) {
+            same = *candidate.entry == *group.entry;
+        } else {
+            candidate.entry = FxName::NullName.entry;
+            same = *candidate.entry == *group.entry;
+        }
+        if (same) {
             count = index + 1;
             goto found;
         }

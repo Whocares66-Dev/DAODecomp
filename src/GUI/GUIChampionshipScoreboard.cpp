@@ -1,47 +1,55 @@
 #include "GUI/GUIChampionshipScoreboard.h"
-#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-#include "GUI/GUIScene.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
+#include "GUI/ChampionshipScoreboardEntry.h"
+#include "SmartData/TokenManager.h"
 
-class TlkString;
+Messages::ClassInfo GUI::GUIChampionshipScoreboard::s_classInfo = { -1, 0 };
 
-namespace SmartData {
-class IAttribute;
+// FUNCTION: 0x0072C890
+GUI::GUIChampionshipScoreboard::GUIChampionshipScoreboard()
+    : GUIScene(L"ChampionshipScoreboard", L"ChampionshipScoreboard", 5, 0, 0),
+      GUIChampionshipScoreboard_data(ECBase::ECDynArray<ChampionshipScoreboardEntry*>(0))
+{
+    ECBase::ECDynArray<ChampionshipScoreboardEntry*>* entries = GUIChampionshipScoreboard_data.GetValueAddress();
+    entries->ReserveIfAboveSize(31);
+    for (int remaining = 31; remaining != 0; --remaining) {
+        entries->push_back(new ChampionshipScoreboardEntry);
+    }
+    SmartData::TokenManager::Get()->RegisterToken(L"ChampionshipScoreboard", this);
+    AddNamedMember(L"Entries", &GUIChampionshipScoreboard_data);
 }
 
-namespace GUI {
-class SubA {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    int a;
-};
+// FUNCTION: 0x0072CB40
+Messages::ClassInfo* GUI::GUIChampionshipScoreboard::GetClassInfo()
+{
+    return StaticClassInfo();
 }
 
-namespace GUI {
-class SubB {
-public:
-    virtual void OnNotify(void* attribute);
-    int b[4];
-};
+// The executable leaves the return value unspecified when the class is already registered.
+#pragma warning(push)
+#pragma warning(disable: 4715 4716)
+// FUNCTION: 0x0072CB70
+int GUI::GUIChampionshipScoreboard::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1) {
+            return SmartData::SmartObject::RegisterClass();
+        }
+    }
 }
+#pragma warning(pop)
 
-
-// From src/GUI/0x0072CC30_GUI_GUIChampionshipScoreboard_GUIChampionshipScoreboard.cpp
 // FUNCTION: 0x0072CC30
 GUI::GUIChampionshipScoreboard::GUIChampionshipScoreboard(const GUIChampionshipScoreboard& other)
     : GUIScene(other), GUIChampionshipScoreboard_data(other.GUIChampionshipScoreboard_data)
 {
 }
 
-// From src/GUI/0x0072CD40_GUI_GUIChampionshipScoreboard_Clone.cpp
+// FUNCTION: 0x0072CCB0
+GUI::GUIChampionshipScoreboard::~GUIChampionshipScoreboard()
+{
+    GUIChampionshipScoreboard_data.GetValueAddress()->DestroyAll(0);
+}
+
 // FUNCTION: 0x0072CD40
 SmartData::SmartObject* GUI::GUIChampionshipScoreboard::Clone()
 {

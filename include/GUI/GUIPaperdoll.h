@@ -6,6 +6,7 @@
 #include "CAppearance.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "LocString.h"
 #include "GUI/HeadPreset.h"
 #include "Map.h"
 #include "Math/Vector4f.h"
@@ -53,6 +54,8 @@ struct CameraPresetMessage {
 
 class GUIPaperdoll : public SmartData::SmartObject {
 public:
+    class SliderEntry;
+
     // One tattoo of the list BuildTattooList (0x00804390) fills: the name, then its component (0x20 bytes).
     class TattooEntry {
     public:
@@ -326,11 +329,13 @@ public:
     void SetBlushIntensity(float value);                                       // 0x008040D0
     void SetLipIntensity(float value);                                         // 0x008041D0
     void BuildTattooList(std::vector<TattooEntry>* list);                      // 0x00804390
+    void BuildSliderEntries(std::vector<SliderEntry>* sliders);                // 0x0080ADA0
     void SetEyeColor(float value);                                             // 0x00804C60
     void SetEyeShadowColor(float value);                                       // 0x00804D40
     void SetTattooColor(float value);                                          // 0x00804F60
     void SetEyebrowColor(float value);                                         // 0x008051E0
     void SetBeard(float value);                                                // 0x008055C0
+    void SetHair(float value);                                                 // 0x008052C0
     void SetHairColor(float value);                                            // 0x008056A0
     void SetSkinComplexion(float value);                                       // 0x00805800
     void SetSkinTone(float value);                                             // 0x00805A00
@@ -468,6 +473,29 @@ public:
 };
 }
 
+// One row of the appearance slider list BuildSliderEntries (0x0080ADA0) fills (0x50 bytes, copied by the out-of-line
+// std::vector<SliderEntry>::push_back 0x00800A80): the morph id, the slider's text, its setter and getter, whether
+// it steps in whole numbers, and its range. +0x2C and +0x4C are never written.
+class GUI::GUIPaperdoll::SliderEntry {
+public:
+    typedef void (GUIPaperdoll::*Setter)(float);
+    typedef float (GUIPaperdoll::*Getter)();
+    __forceinline SliderEntry(int morphId, unsigned int textId, Setter set, Getter get, bool integral, float lo, float hi)
+        : id(morphId), text(textId), setter(set), getter(get), isInteger(integral), rangeMin(lo), rangeMax(hi) {}
+    __forceinline SliderEntry(int morphId, const wchar_t* text, Setter set, Getter get, bool integral, float lo, float hi)
+        : id(morphId), text(text), setter(set), getter(get), isInteger(integral), rangeMin(lo), rangeMax(hi) {}
+    int id;               // +0x00
+    LocString text;       // +0x04
+    char pad_002C[0x4];   // +0x2C
+    Setter setter;        // +0x30 (member pointer: 8 bytes, the second the this adjustment, 0)
+    Getter getter;        // +0x38
+    bool isInteger;       // +0x40
+    char pad_0041[0x3];   // +0x41
+    float rangeMin;       // +0x44
+    float rangeMax;       // +0x48
+    char pad_004C[0x4];   // +0x4C
+};
+
 typedef char GUI__GUIPaperdoll_size[sizeof(GUI::GUIPaperdoll) == 0x320 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_off_unk58[offsetof(GUI::GUIPaperdoll, unk58) == 0x58 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_off_paperCreature[offsetof(GUI::GUIPaperdoll, paperCreature) == 0x5C ? 1 : -1];
@@ -490,3 +518,4 @@ typedef char GUI__GUIPaperdoll_CommandApplyMorph_size[sizeof(GUI::GUIPaperdoll::
 typedef char GUI__GUIPaperdoll_CommandCreateMorph_size[sizeof(GUI::GUIPaperdoll::CommandCreateMorph) == 0x1C ? 1 : -1];
 typedef char GUI__GUIPaperdoll_CommandCreateCreature_size[sizeof(GUI::GUIPaperdoll::CommandCreateCreature) == 0x210 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_CommandCreateCreature_off_appearance[offsetof(GUI::GUIPaperdoll::CommandCreateCreature, appearance) == 0x10 ? 1 : -1];
+typedef char GUI__GUIPaperdoll_SliderEntry_size[sizeof(GUI::GUIPaperdoll::SliderEntry) == 0x50 ? 1 : -1];

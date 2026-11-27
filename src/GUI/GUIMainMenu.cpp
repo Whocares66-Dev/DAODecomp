@@ -1,57 +1,62 @@
 #include "GUI/GUIMainMenu.h"
-#include "ECBase/ECString.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/Observer.h"
-#include "Messages/Observable.h"
-#include "Messages/MessageObserver.h"
-#define HasMember(id) HasMember(id); static const int hasMemberPureMarker
-#define GetMemberId(name) GetMemberId(name); static const int memberIdPureMarker
-#include "SmartData/IAttribute.h"
-#undef GetMemberId
-#undef HasMember
-#include <string>
-#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "GUI/GUIScene.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
+#include "CClientExoApp.h"
+#include "CCModule.h"
+#include "GUI/GUISystem.h"
+#include "TutorialControl.h"
 
-namespace SmartData {
-typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
+#pragma warning(disable: 4716) // RegisterClass inherits an int return type, but the original returns no value.
+
+namespace GUI {
+
+Messages::ClassInfo GUIMainMenu::s_classInfo = { -1, 0 };
+
+static __forceinline Messages::ClassInfo* SceneClassInfo()
+{
+    return static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)();
 }
 
-namespace SmartData {
-class AttrA {
-public:
-    virtual void* FindMember();
-    virtual ~AttrA();
-};
-}
-
-namespace SmartData {
-class AttrB {
-public:
-    virtual ~AttrB();
-};
-}
-
-
-// From src/GUI/0x0072DFD0_GUI_GUIMainMenu_GUIMainMenu.cpp
 // FUNCTION: 0x0072DFD0
-GUI::GUIMainMenu::GUIMainMenu()
+GUIMainMenu::GUIMainMenu()
     : GUIScene(L"MainMenu", L"MainMenu", 5, 0, 0x20)
 {
 }
 
-// From src/GUI/0x0072E090_GUI_GUIMainMenu_GUIMainMenu.cpp
 // FUNCTION: 0x0072E090
-GUI::GUIMainMenu::~GUIMainMenu()
+GUIMainMenu::~GUIMainMenu()
 {
+}
+
+// FUNCTION: 0x0072E0E0
+Messages::ClassInfo* GUIMainMenu::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x0072E130
+void GUIMainMenu::OnShow()
+{
+    if (g_clientExoApp->GetModule() != 0) {
+        if (g_clientExoApp->GetModule()->field_0x498 != 0) {
+            CCModule* module = g_clientExoApp->GetModule();
+            module->field_0x498->SetEnabled(false);
+        }
+    }
+    system->HideHud();
+    GUIScene::OnShow();
+}
+
+// FUNCTION: 0x0072E190
+int GUIMainMenu::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1 && SceneClassInfo()->id == -1) {
+        SmartData::SmartObject::RegisterClass();
+    }
+}
+
+// FUNCTION: 0x0072E1D0
+SmartData::SmartObject* GUIMainMenu::Clone()
+{
+    return new GUIMainMenu(*this);
+}
+
 }

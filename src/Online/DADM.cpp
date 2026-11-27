@@ -30,6 +30,10 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
+namespace ECResMan {
+void __cdecl ReloadChangedResources(bool flag);
+}
+
 namespace GUI {
 void __stdcall ShowDialogBoxOk(unsigned int stringId);
 }
@@ -68,6 +72,37 @@ extern wchar_t DAT_00AEE7CC[];
 extern wchar_t DAT_00AEB32C[];
 
 template<> void ECBase::ECDynArray<unsigned int>::Clear(bool release);
+template<> std::deque<unsigned int>::deque(const std::deque<unsigned int>& other);
+template<> std::deque<unsigned int>::~deque() throw();
+template<> void std::vector<DADM::ContentEntry*>::_Tidy() throw();
+template<> void std::vector<DADM::MessageEntry*>::_Tidy() throw();
+template<> void std::vector<DADM::OfferEntry*>::_Tidy() throw();
+template<> ECBase::ECDynArray<DADM::ContentEntry*>::ECDynArray(const ECBase::ECDynArray<DADM::ContentEntry*>& other);
+template<> ECBase::ECDynArray<DADM::MessageEntry*>::ECDynArray(const ECBase::ECDynArray<DADM::MessageEntry*>& other);
+template<> ECBase::ECDynArray<DADM::OfferEntry*>::ECDynArray(const ECBase::ECDynArray<DADM::OfferEntry*>& other);
+
+// The members perform all cleanup in reverse declaration order.
+// FUNCTION: 0x00481CF0
+DADM::~DADM()
+{
+}
+
+// FUNCTION: 0x0048E840
+DADM::DADM(const DADM& other)
+    : unk0(other.unk0),
+      state(other.state), unk20(other.unk20), unk21(other.unk21),
+      heartBeatSocket(other.heartBeatSocket), address(other.address),
+      addressLen(other.addressLen),
+      controlSocket((memcpy(heartbeat, other.heartbeat, 10), other.controlSocket)),
+      unk14c((memcpy(recvBuffer, other.recvBuffer, sizeof(recvBuffer)), other.unk14c)), unk150(other.unk150), packet(other.packet),
+      unk158(other.unk158), unk159(other.unk159), unk15a(other.unk15a), unk15b(other.unk15b),
+      unk15c(other.unk15c), unk15d(other.unk15d), unk15e(other.unk15e), unk15f(other.unk15f),
+      unk160(other.unk160), unk161(other.unk161), unk162(other.unk162), unk163(other.unk163),
+      unk164(other.unk164), queue(other.queue),
+      tcpPort(other.tcpPort), udpPort(other.udpPort), unk184(other.unk184), unk188(other.unk188),
+      contentEntries(other.contentEntries), messages(other.messages), offers(other.offers)
+{
+}
 
 // FUNCTION: 0x004A4AD0
 void DADM::CloseHeartBeatSocket()
@@ -690,6 +725,71 @@ static __forceinline DADM::MessageEntry* NewMessageEntry()
     return new DADM::MessageEntry();
 }
 
+// FUNCTION: 0x004A7620
+void DADM::ApplyInstalledContent(bool apply, bool success)
+{
+    if (ECResMan::Manager() != 0 && ECResMan::Manager()->field0 > 0) {
+        ECResMan::Manager()->field0--;
+    }
+    if (apply && EclipseGame::Get() != 0 && ECResMan::Manager() != 0) {
+        OnlineFeatures* of = EclipseGame::Get()->GetOnlineFeatures();
+        OfferManager* om = of->offerMgr;
+        if (om != 0) {
+            om->SnapshotAddInItems();
+        }
+        if (EclipseGame::Get() != 0 && EclipseGame::Get()->unk1BC == 0 && EclipseGame::Get()->unk1E0 == 0) {
+            ECBase::ECDynArray<ECBase::ECString> names(0);
+            names.push_back(L"WRITE_OVERRIDE:");
+            names.push_back(L"WRITE_DATA:");
+            ECResMan::Manager()->RescanDirectorySources(&names);
+            ECResMan::ReloadChangedResources(1);
+        }
+        if (success) {
+            if (om != 0) {
+                om->unk90 = true;
+            }
+        } else {
+            if (!unk163 && EclipseGame::Get() != 0 && EclipseGame::Get() != 0) {
+                AddInsManager* arr = EclipseGame::Get()->GetAddInManager();
+                unsigned int index = 0;
+                unsigned int count = arr->GetCount();
+                if (count > 0) {
+                    do {
+                        AddInRecord* rec = static_cast<AddInRecord*>(arr->At(index));
+                        if (rec->unk177 == false) {
+                            OnlineFeatures* of2 = EclipseGame::Get()->GetOnlineFeatures();
+                            ContentManager* t = of2->contentManager2;
+                            _ReadWriteBarrier();
+                            if (t != 0) {
+                                typedef void (__thiscall *DialogCallback)(ContentManager*, unsigned int);
+                                reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(t, 0x63591);
+                                unk163 = true;
+                            }
+                            break;
+                        }
+                        index++;
+                        count = arr->GetCount();
+                    } while (index < count);
+                }
+            }
+            OnlineFeatures* of3 = EclipseGame::Get()->GetOnlineFeatures();
+            if (of3->contentManager != 0) {
+                of3->contentManager->Refresh(1, 1);
+                if (g_clientExoApp != 0) {
+                    GameModeController* gmc = g_clientExoApp->gameModeController;
+                    if (gmc != 0 && gmc->currentMode == 8) {
+                        g_clientExoApp->moduleInfos.GetValueAddress()->DeleteAll(false);
+                        CClientExoApp* app = g_clientExoApp;
+                        app->RefreshModuleInfoList(app->moduleInfos.GetValueAddress());
+                        g_clientExoApp->moduleInfos.NotifyObservers();
+                    }
+                }
+            }
+        }
+    }
+    unk162 = false;
+}
+
 // From src/Online/0x004A78A0_DADM_AddMessageEntry.cpp
 // FUNCTION: 0x004A78A0
 DADM::MessageEntry* DADM::AddMessageEntry(int requestId, void* s1, void* s2, void* s3, int kind)
@@ -936,19 +1036,10 @@ void DADM::AddRequestsForOfferEntries()
     }
 }
 
-// Character storage retains the original string locals' /GS treatment.
-struct StoreString {
-    char storage[sizeof(ECBase::ECString)];
-    __forceinline StoreString(const wchar_t* s) { ((ECBase::ECString*)storage)->ECString::ECString(s); }
-    __forceinline StoreString(const ECBase::ECString& s) { ((ECBase::ECString*)storage)->ECString::ECString(s); }
-    __forceinline ~StoreString() { ((ECBase::ECString*)storage)->~ECString(); }
-    __forceinline ECBase::ECString& text() { return *(ECBase::ECString*)storage; }
-};
-
 // A by-value inline parameter gives the region string its own temporary lifetime.
-static __forceinline void QueueStoreOffer(DADM* manager, StoreString region, ECBase::ECDynArray<Offer>* offers, unsigned index, StoreString& name, bool flag)
+static __forceinline void QueueStoreOffer(DADM* manager, ECBase::ECString region, ECBase::ECDynArray<Offer>* offers, unsigned index, ECBase::ECString& name, bool flag)
 {
-    manager->AddOfferRequest(&region.text(), &static_cast<Offer*>(offers->At(index))->unk00, &static_cast<Offer*>(offers->At(index))->unk1C, &name.text(), flag);
+    manager->AddOfferRequest(&region, &static_cast<Offer*>(offers->At(index))->unk00, &static_cast<Offer*>(offers->At(index))->unk1C, &name, flag);
 }
 
 // From src/Online/0x004A8C30_DADM_AddRequestsForStoreOffers.cpp
@@ -977,10 +1068,10 @@ void DADM::AddRequestsForStoreOffers()
             if (parts.RawFirst()) {
                 int count = parts.RawLast() - parts.RawFirst();
                 if ((unsigned int)count >= 1) {
-                    StoreString name(*static_cast<ECBase::ECString*>(parts.At(count - 1)));
+                    ECBase::ECString name(*static_cast<ECBase::ECString*>(parts.At(count - 1)));
                     parts.Clear(false);
-                    name.text().Split((void*)L"?", &parts);
-                    name.text() = *static_cast<ECBase::ECString*>(parts.At(0));
+                    name.Split((void*)L"?", &parts);
+                    name = *static_cast<ECBase::ECString*>(parts.At(0));
                     QueueStoreOffer(this, L"dragonage_na", offersList, index, name, flag);
                 }
             }

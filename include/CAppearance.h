@@ -24,12 +24,13 @@ public:
     virtual void SaveToStruct(void* saveStruct);                    // slot 3, 0x00748E90
 
     void ApplySkinTintToParts(TintBlock tint, std::vector<TintBlock>* parts);  // 0x007494D0
-    bool BodyModels(std::vector<std::wstring>* names, std::vector<TintBlock>* tints);  // 0x0074B7E0
+    bool BodyModels(std::vector<ECBase::ECString>* names, ECBase::ECDynArray<TintBlock>* tints);  // 0x0074B7E0
     CAppearance(const CAppearance& src);            // 0x007F41D0
     void ClearInventorySlot(int invSlot, CCItem* item);             // 0x007489C0
     void ClearSlots();                                              // 0x00748240
     void CopyFrom(CAppearance* src);                                // 0x0074A610
     static void __stdcall EquipmentPartName(ECBase::ECString* out, unsigned char part);  // 0x00748120
+    void EquipmentPartName(ECBase::ECString* out, unsigned int part);  // 0x00748120 (BodyModels passes this in ecx)
     C2DASource* EquipmentVariationTable(unsigned int slot);         // 0x00748550
     float ForScript_GetCreatureGoreLevel();                         // 0x00748520
     static wchar_t __stdcall GenderLetter(unsigned char param_1);   // 0x00749020

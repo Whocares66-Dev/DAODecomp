@@ -4,7 +4,7 @@
 #include "Gff4/FlatRef.h"
 #include "XML_Document_Node.h"
 #include "Physics/MemoryStream.h"
-inline NxStream::~NxStream() {}
+
 class String {
 public:
     char storage[28];
@@ -85,7 +85,7 @@ void GraphicsStructures::ReadPHYMeshShape(XML_Document_Node* xml, Gff4::FlatRef*
             Physics::MemoryStream* s = ms;
             Physics::MemoryReadStream buf = s->MakeReadStream();
             Gff4::FlatFile* file = flat->file;
-            int id = ((FlatFileByteArrayOperations*)file)->FUN_00580260(buf.unkC, (const void*)buf.unk4);
+            int id = ((FlatFileByteArrayOperations*)file)->FUN_00580260(buf.length, buf.data);
             flat->SetOffsetFieldById(0x17bd, id);
             delete s;
         }

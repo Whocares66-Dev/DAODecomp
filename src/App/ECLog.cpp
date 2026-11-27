@@ -1,29 +1,42 @@
 #include "ECLog.h"
 #include "Multithreading/Mutex.h"
 #include "ECFileAccess/FileAccess.h"
+#include <windows.h>
+#include <shlobj.h>
 #include <string.h>
-#include "ECBase/ECString.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
 #include <stdarg.h>
 #include <stddef.h>
+#include <time.h>
 #include "IniFile.h"
 #include "Stub.h"
 
-struct EntryPrefix {
-    ECBase::ECString channel;
-    wchar_t suffix[270];
-    __forceinline EntryPrefix(ECLog* log, int level) : channel(log->GetChannelName(level)) {}
-};
-
 extern "C" int __cdecl __vsnwprintf(wchar_t* buffer, size_t count, const wchar_t* format, va_list argptr);
 
-extern "C" int __vsnwprintf(wchar_t* buffer, size_t count, const wchar_t* format, va_list argptr);
+extern ECBase::ECString g_emptyString;
+extern unsigned int DAT_00AF0440;
+extern unsigned int DAT_00AF045C;
+extern unsigned char DAT_00AF0462;
+
+unsigned long __stdcall FUN_0041E870();  // The executable's GetTickCount import thunk.
+int swprintf(wchar_t* buffer, const wchar_t* format, ...);
 
 inline IniFile::~IniFile()
 {
     Clear();
+}
+
+// FUNCTION: 0x004BF0B0
+ECBase::ECString ECLog::GetChannelName(unsigned int id)
+{
+    if (id < 0x30) {
+        return ECBase::ECString(s_channelNames[id]);
+    }
+    ECBase::ECString name;
+    ECBase::ECString::Format(&name, L"%d", id);
+    return ECBase::ECString(name);
 }
 
 // From src/App/0x004BF180_ECLog_CloseLogFile.cpp
@@ -77,6 +90,70 @@ ECLog::~ECLog()
     }
 }
 
+// FUNCTION: 0x004BF300
+void __stdcall ECLog::SetIniPath(const ECBase::ECString& path)
+{
+    unsigned int count = path.length();
+    if (count > 0x104) {
+        count = 0x104;
+    }
+    wcsncpy(s_iniPath, path.c_str(), count);
+}
+
+// FUNCTION: 0x004BF3D0
+void ECLog::OpenLogFile()
+{
+    if (!enabled) {
+        return;
+    }
+    lock->Lock(-1);
+    if (file != 0) {
+        delete file;
+        file = 0;
+    }
+    unk44 = 1;
+    ECBase::ECString name = logFolder + logName + L'_' + (long)unk44 + L".log";
+    file = new ECFileAccess::FileAccess(name, DAT_00AF0440, DAT_00AF045C, 2);
+    if (file != 0 && file->handle != (void*)-1) {
+        file->Seek(DAT_00AF0462, 0, 0);
+    }
+    wcsncpy(s_logFilePath, name.c_str(), name.length() > 0x104 ? 0x104 : name.length());
+    if (file != 0 && file->handle != (void*)-1) {
+        {
+            ECBase::ECString ts = g_emptyString;
+            if (!writeWide) {
+                file->WriteUtf16Bom();
+            }
+            __int64 t;
+            _time64(&t);
+            wchar_t* ct = _wctime64(&t);
+            ts.Assign(ct);
+            ts = ts.CheckedSubstring(0, ts.length() - 1);
+            ts.append(L"\r\n================================================================================");
+            ts.append(L"\r\nLEVEL\tMESSAGE");
+            ts.append(L"\r\n");
+            if (!writeWide) {
+                file->WriteWString(ts, ts.length());
+            } else {
+                size_t converted = 0;
+                const wchar_t* p = ts.c_str();
+                size_t size = (wcslen(p) + 1) * 2;
+                char* dst = (char*)malloc(size);
+                wcstombs_s(&converted, dst, size, ts.c_str(), size);
+                file->Write(dst, 1, strlen(dst));
+                free(dst);
+            }
+        }
+    } else {
+        if (file != 0) {
+            delete file;
+            file = 0;
+        }
+    }
+    entryCount = 0;
+    lock->Unlock();
+}
+
 // From src/App/0x004BF790_ECLog_WriteEntry.cpp
 // FUNCTION: 0x004BF790
 void ECLog::WriteEntry(const wchar_t* srcFile, int line, short level, wchar_t* msg, bool flush)
@@ -85,14 +162,14 @@ void ECLog::WriteEntry(const wchar_t* srcFile, int line, short level, wchar_t* m
         if (entryCount > entryLimit) {
             OpenLogFile();
         }
-        EntryPrefix prefix(this, level);
-        prefix.suffix[0] = 0;
+        ECBase::ECString channel = GetChannelName(level);
+        wchar_t suffix[270];
+        suffix[0] = 0;
         wchar_t buf[1024];
-        _snwprintf(buf, 0x3ff, L"%ls\t%ls%ls\r\n", prefix.channel.c_str(), msg, prefix.suffix);
+        _snwprintf(buf, 0x3ff, L"%ls\t%ls%ls\r\n", channel.c_str(), msg, suffix);
         if (!writeWide) {
             unsigned int len = wcslen(buf);
-            ECBase::ECString temp(buf);
-            file->WriteWString(temp, len);
+            file->WriteWString(buf, len);
         } else {
             size_t converted = 0;
             size_t size = wcslen(buf) * 2 + 2;
@@ -111,14 +188,13 @@ void ECLog::WriteEntry(const wchar_t* srcFile, int line, short level, wchar_t* m
 // FUNCTION: 0x004BF960
 void ECLog::SetLogFile(const ECBase::ECString* name, unsigned char mode, unsigned int codePage)
 {
-    ECBase::ECString* n = (ECBase::ECString*)name;
-    if ((unsigned int)n->size() > 0 && mode > 0) {
+    if (name->size() > 0 && mode > 0) {
         this->mode = mode;
         this->unk44 = 0;
         if (codePage > 0) {
             this->entryLimit = codePage;
         }
-        logName.operator=(*n);
+        logName = *name;
         OpenLogFile();
     }
 }
@@ -178,4 +254,57 @@ void ECLog::LoadIni()
     if (ini.ReadIniString(value, L".\\ECLog.ini", L"Format", L"AppendFileNLine")) {
         unk884 = value.WideToLongSigned() > 0;
     }
+}
+
+// FUNCTION: 0x004BFD00
+ECLog::ECLog()
+{
+    tick = FUN_0041E870();
+    entryLimit = 0xfde8;
+    entryCount = 0;
+    unk44 = 0;
+    unk46 = 0;
+    file = 0;
+    unk884 = 1;
+    mode = 4;
+    unk88C = 0;
+    enabled = true;
+    unk87A = 0;
+    unk879 = 0;
+    unk87B = 0;
+    writeWide = false;
+    memset(channelEnabled, 1, 0x30);
+    if (!Stub::ReturnFalse()) {
+        channelEnabled[0x20] = 0;
+        channelEnabled[0x1d] = 0;
+        channelEnabled[0x1e] = 0;
+        channelEnabled[0x19] = 0;
+        channelEnabled[0x21] = 0;
+        channelEnabled[0x14] = 0;
+        channelEnabled[0x17] = 0;
+        channelEnabled[0x11] = 0;
+        channelEnabled[0xd] = 0;
+        channelEnabled[0x27] = 0;
+        channelEnabled[0x2a] = 0;
+        channelEnabled[0x2c] = 0;
+        channelEnabled[0x2f] = 0;
+    }
+    channelEnabled[0x2b] = 1;
+    wchar_t path[260];
+    wchar_t buf[260];
+    HRESULT hr = SHGetFolderPathW(0, 5, 0, 0, path);
+    if (hr == 0) {
+        swprintf(buf, L"%ls\\BioWare\\Dragon Age\\Logs\\", path);
+    } else {
+        swprintf(buf, L"..\\Logs\\");
+    }
+    SetLogFolder(buf);
+    logName.Assign(L"DragonAge");
+    LoadIni();
+    lock = new Multithreading::Mutex(true, 0);
+}
+
+__declspec(noinline) ECBase::ECString& ECLog::SetLogFolder(const ECBase::ECString& folder)
+{
+    return logFolder = folder;
 }

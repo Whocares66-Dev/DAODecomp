@@ -13,6 +13,9 @@
 #include "MapLocation.h"
 #include "MapObject.h"
 #include "CClientExoApp.h"
+#include "GameModeController.h"
+#include "SetFullScreenGUIMessage.h"
+#include "HideGUIScreenMessage.h"
 #include "CCModule.h"
 #include "CCArea.h"
 #include "CScriptEvent.h"
@@ -33,14 +36,14 @@ inline Messages::Private::MessageHandler::MessageHandler() { }
 
 template<> inline __declspec(noinline) MapObject** SmartData::Attribute<MapObject*, SmartData::PointerMemberLookup>::GetValueAddress() { return &this->value; }
 
-struct WorldMapAttrWrap : public SmartData::Attribute<MapObject*, SmartData::PointerMemberLookup> {
-    __forceinline void BuildTravelPath(SmartData::Attribute<unsigned int>& idx, bool b, void* p) {
-        (*GetValueAddress())->BuildTravelPath(idx.Get(), b, p);
-    }
-};
-
 static __forceinline MapObject*& MapRef(SmartData::Attribute<MapObject*, SmartData::PointerMemberLookup>& a) {
     return *a.GetValueAddress();
+}
+
+// FUNCTION: 0x006FFB00
+void WorldMap::ForScript_SetWorldMapGuiStatus(int value)
+{
+    guiStatus.Set(value);
 }
 
 // FUNCTION: 0x006FFB20
@@ -52,6 +55,22 @@ bool WorldMap::IsTravelInProgress()
 // From src/World/0x006FFEE0_WorldMap_StaticClassInfo.cpp
 // FUNCTION: 0x006FFEE0
 DAO_IMPLEMENT_CLASS_INFO(WorldMap, SmartData::SmartObject::StaticClassInfo())
+
+// FUNCTION: 0x006FFF40
+void WorldMap::ForScript_OpenPrimaryWorldMap()
+{
+    SetFullScreenGUIMessage message(L"WorldMap");
+    Messages::MessageReceiver* receiver = g_clientExoApp->gameModeController;
+    Messages::Send(&message, receiver);
+}
+
+// FUNCTION: 0x006FFFF0
+void WorldMap::ForScript_ClosePrimaryWorldMap()
+{
+    HideGUIScreenMessage message(L"WorldMap");
+    Messages::MessageReceiver* receiver = g_clientExoApp->gameModeController;
+    Messages::Send(&message, receiver);
+}
 
 // FUNCTION: 0x00700150
 int WorldMap::GetGuiStatus()
@@ -144,7 +163,7 @@ void WorldMap::StartTravelling(const ECBase::ECString& area, const ECBase::ECStr
     encounterArea = area;
     encounterWaypoint = waypoint;
     bool buildPath = encounterArea.size() != 0 && encounterWaypoint.size() != 0;
-    static_cast<WorldMapAttrWrap&>(primaryMap).BuildTravelPath(lastClickedPinIndex, buildPath, startPin);
+    MapRef(primaryMap)->BuildTravelPath(lastClickedPinIndex.Get(), buildPath, startPin);
     primaryMap.NotifyObservers();
     unsigned int* st = guiTravelStatus.GetValueAddress();
     if (buildPath) {
@@ -254,6 +273,13 @@ void WorldMap::BeginTravelFromAreaTransition(void* param_1, unsigned int param_2
             RaiseBeginTravelEvent(fromLocation, toLocation);
         }
     }
+}
+
+// FUNCTION: 0x00700D80
+void WorldMap::ForScript_SetWorldMapPrimary(unsigned int id)
+{
+    primaryMap.Set(static_cast<MapObject*>(g_clientExoApp->GetMapObjectById(id)));
+    RefreshPlayerPins();
 }
 
 // From src/Scripting/0x00700DB0_WorldMap_ForScript_SetWorldMapSecondary.cpp
@@ -464,8 +490,8 @@ void WorldMap::MergeLoadedMaps()
     }
 }
 
-// 0x00701620 WorldMap::RegisterClass left standalone in src/World/0x00701620_WorldMap_RegisterClass.cpp:
-// defining it after StaticClassInfo (0x006FFEE0) lets VC8 omit `mov ecx, esi` before SmartObject::RegisterClass.
+// RegisterClass (0x00701620) remains standalone. The inherited int signature
+// conflicts with the exe's tail call to the void RegisterMessageHandlers.
 
 // From src/World/0x00701690_WorldMap_WorldMap.cpp
 // FUNCTION: 0x00701690

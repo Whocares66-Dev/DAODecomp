@@ -58,11 +58,6 @@ __forceinline Node* Head(List* list) {
 // Destroys the list's objects and clears the list.
 
 namespace OC3Ent { namespace Face {
-class FxActor {
-public:
-    ~FxActor();
-    FxActor* vfunction3(unsigned char flags);
-};
 void FxFree(void* p, int size);
 }}
 
@@ -187,16 +182,6 @@ void FUN_00A0A7A0() {
         }
         FUN_00A0A5A0(DAT_00C4BD40);
     }
-}
-
-// From src/ThirdParty_FaceFX/0x00A0B4A0_FUN_00A0B4A0.cpp
-// FUNCTION: 0x00A0B4A0
-OC3Ent::Face::FxActor* OC3Ent::Face::FxActor::vfunction3(unsigned char flags)
-{
-    this->~FxActor();
-    if ((flags & 1) != 0)
-        OC3Ent::Face::FxFree(this, 0x60a4);
-    return this;
 }
 
 // From src/ThirdParty_FaceFX/0x00A0B520_FUN_00A0B520.cpp

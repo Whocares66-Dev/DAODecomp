@@ -1,8 +1,4 @@
 #include "Physics/PhysicsManager.h"
-#include "Physics/MemoryStream.h"
-inline NxStream::~NxStream() {}
-
-#define NX_FOUNDATION_NXSTREAM
 #ifndef WIN32
 #define WIN32
 #endif
@@ -18,6 +14,7 @@ inline NxStream::~NxStream() {}
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 
+#include "Physics/MemoryStream.h"
 #include "Physics/PhysicsAllocator.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsScene.h"
@@ -126,7 +123,7 @@ NxConvexMesh* Physics::PhysicsManager::CreateConvexMesh(void* stream) {
 
 // FUNCTION: 0x00818E20
 NxClothMesh* Physics::PhysicsManager::CreateClothMesh(void* streamHolder) {
-    NxStream* s = reinterpret_cast<NxStream*>(static_cast<MemoryStream*>(streamHolder)->buffer.p);
+    NxStream* s = static_cast<MemoryStream*>(streamHolder)->buffer.p;
     return sdk->createClothMesh(*s);
 }
 
@@ -287,7 +284,7 @@ bool Physics::PhysicsManager::CookTriangleMesh(void* src, void* owner) {
     int platform = proto->unk108;
     d.heightFieldVerticalAxis = (NxHeightFieldAxis)Physics::ToNxPlatform(&platform);
     d.heightFieldVerticalExtent = proto->unk104;
-    NxStream* stream = reinterpret_cast<NxStream*>(static_cast<MemoryStream*>(owner)->buffer.p);
+    NxStream* stream = static_cast<MemoryStream*>(owner)->buffer.p;
     if (NxCookTriangleMesh(d, *stream)) return true;
     return false;
 }
@@ -303,7 +300,7 @@ bool Physics::PhysicsManager::CookConvexMesh(void* src, void* owner) {
     d.points = proto->field_0xF4;
     d.triangles = proto->field_0xF8;
     d.flags = proto->field_0xF0;
-    NxStream* stream = reinterpret_cast<NxStream*>(static_cast<MemoryStream*>(owner)->buffer.p);
+    NxStream* stream = static_cast<MemoryStream*>(owner)->buffer.p;
     if (NxCookConvexMesh(d, *stream)) return true;
     return false;
 }
@@ -324,7 +321,7 @@ bool Physics::PhysicsManager::CookClothMesh(void* src, void* owner) {
     d.vertexMasses = reinterpret_cast<const void*>(s[10]);
     d.vertexFlags = reinterpret_cast<const void*>(s[11]);
     d.weldingDistance = *reinterpret_cast<float*>(&s[13]);
-    NxStream* stream = reinterpret_cast<NxStream*>(static_cast<MemoryStream*>(owner)->buffer.p);
+    NxStream* stream = static_cast<MemoryStream*>(owner)->buffer.p;
     if (NxCookClothMesh(d, *stream)) return true;
     return false;
 }

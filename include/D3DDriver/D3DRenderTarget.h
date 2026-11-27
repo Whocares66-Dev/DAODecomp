@@ -8,6 +8,10 @@
 #include "Graphics/RenderTarget.h"
 #include "D3DDriver/D3DResetable.h"
 
+namespace Graphics {
+class TextureInternal;
+}
+
 namespace D3DDriver {
 class D3DGraphicsDriver;
 class D3DTexture2D;
@@ -17,7 +21,7 @@ public:
     D3DRenderTarget(IDirect3DSurface9* colour, IDirect3DSurface9* depth, bool sharesDepth,
                     D3DGraphicsDriver* drv, bool isBack, int index);                      // 0x008766C0
     D3DRenderTarget(IDirect3DSurface9* colour, IDirect3DSurface9* depth, bool sharesDepth,
-                    D3DGraphicsDriver* drv, int face_, D3DTexture2D* tex, unsigned char flag);  // 0x00876880
+                    D3DGraphicsDriver* drv, int mipLevel, D3DTexture2D* tex, unsigned char flag);  // 0x00876880
     virtual ~D3DRenderTarget();                                                           // 0x00876A50
 
     virtual void BindAsRenderTarget(int index, bool colour, bool depth);                  // slot 3, 0x00876DE0
@@ -34,9 +38,9 @@ public:
     void CreateTexture2DTarget(IDirect3DDevice9* dev);                                    // 0x00876B50
 
     int level;                          // +0x2C
-    unsigned int depthFormat;           // +0x30 (D3DSURFACE_DESC.Format of the depth surface)
+    D3DFORMAT depthFormat;              // +0x30 (D3DSURFACE_DESC.Format of the depth surface)
     int face;                           // +0x34
-    D3DTexture2D* texture;              // +0x38
+    Graphics::TextureInternal* texture; // +0x38 (2-D texture or cube map)
     unsigned char field_0x3C;           // +0x3C
     bool isBackBuffer;                  // +0x3D
     char pad_003E[2];                   // +0x3E

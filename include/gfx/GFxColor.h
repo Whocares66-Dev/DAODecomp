@@ -33,10 +33,10 @@ class GASColorProto : public GASPrototype<GASColorObject>
 
     static void GlobalCtor(const GASFnCall& fn);
 
-    static void SetTransform(const GASFnCall& fn);
-    static void GetTransform(const GASFnCall& fn);
-    static void SetRGB(const GASFnCall& fn);
-    static void GetRGB(const GASFnCall& fn);
+    static void setTransform(const GASFnCall& fn); // 0x009B9EA0
+    static void getTransform(const GASFnCall& fn); // 0x009BA120
+    static void setRGB(const GASFnCall& fn); // 0x009BA400
+    static void getRGB(const GASFnCall& fn); // 0x009BA550
 };
 
 #endif

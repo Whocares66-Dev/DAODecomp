@@ -1,0 +1,95 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxLoadVars.h"
+#include "gfx/GFxPlayerImpl.h"
+
+template<> GASPrototype<GASLoadVarsObject>::GASPrototype(GASStringContext*, GASObject*, const GASFunctionRef&);
+template<> void GASPrototype<GASLoadVarsObject>::InitFunctionMembers(GASStringContext*, const GASNameFunction*, GASObject*);
+
+// FUNCTION: 0x009BC250
+void GASLoadVarsProto::getBytesLoaded(const GASFnCall& fn)
+{
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GASLoadVarsObject* object = static_cast<GASLoadVarsObject*>(fn.ThisPtr);
+    GASValue* result = fn.Result;
+    if (object->BytesLoadedCurrent < 0.0)
+        result->SetUndefined();
+    else
+        result->SetNumber(object->BytesLoadedCurrent);
+}
+
+// FUNCTION: 0x009BC2D0
+void GASLoadVarsProto::getBytesTotal(const GASFnCall& fn)
+{
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GASLoadVarsObject* object = static_cast<GASLoadVarsObject*>(fn.ThisPtr);
+    GASValue* result = fn.Result;
+    if (object->BytesLoadedTotal < 0.0)
+        result->SetUndefined();
+    else
+        result->SetNumber(object->BytesLoadedTotal);
+}
+
+// FUNCTION: 0x009BC350
+void GASLoadVarsProto::load(const GASFnCall& fn)
+{
+    if (!fn.NArgs) {
+        fn.Result->SetBool(false);
+        return;
+    }
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GASLoadVarsObject* object = static_cast<GASLoadVarsObject*>(fn.ThisPtr);
+    GASString url = fn.Arg(0).ToString(fn.Env);
+    object->BytesLoadedCurrent = 0.0;
+    fn.Env->GetMovieRoot()->AddVarLoadQueueEntry(object, url.ToCStr());
+    fn.Result->SetBool(true);
+}
+
+// FUNCTION: 0x009BC8E0
+void GASLoadVarsProto::addRequestHeader(const GASFnCall& fn)
+{
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GFxLog* log = fn.GetLog();
+    if (log)
+        log->LogScriptError("LoadVars.addRequestHeader is not implemented.");
+}
+
+// FUNCTION: 0x009BC920
+void GASLoadVarsProto::decode(const GASFnCall& fn)
+{
+    if (fn.NArgs > 0) {
+        CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+        GASLoadVarsObject* object = static_cast<GASLoadVarsObject*>(fn.ThisPtr);
+        GASString encoded = fn.Arg(0).ToString(fn.Env);
+        GFxString decoded;
+        GASGlobalContext::Unescape(encoded.ToCStr(), encoded.GetLength(), &decoded);
+        LoadVariables(fn.Env, object, decoded);
+    }
+}
+
+// FUNCTION: 0x009BCA00
+void GASLoadVarsProto::send(const GASFnCall& fn)
+{
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GFxLog* log = fn.GetLog();
+    if (log)
+        log->LogScriptError("LoadVars.send is not implemented.");
+}
+
+// FUNCTION: 0x009BCA40
+void GASLoadVarsProto::sendAndLoad(const GASFnCall& fn)
+{
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GFxLog* log = fn.GetLog();
+    if (log)
+        log->LogScriptError("LoadVars.sendAndLoad is not implemented.");
+}
+
+// FUNCTION: 0x009BD0D0
+GASLoadVarsProto::GASLoadVarsProto(GASStringContext* context, GASObject* prototype, const GASFunctionRef& constructor)
+    : GASPrototype<GASLoadVarsObject>(context, prototype, constructor)
+{
+    InitFunctionMembers(context, FunctionTable, prototype);
+    const GASPropFlags flags(GASPropFlags::PropFlag_DontEnum);
+    const GASValue onData(DefaultOnData);
+    SetConstMemberRaw(context, "onData", onData, flags);
+}

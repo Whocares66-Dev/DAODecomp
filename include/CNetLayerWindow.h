@@ -80,4 +80,16 @@ public:
     unsigned int unk944;  // +0x944
     ZStream* deflStream;  // +0x948
     ZStream* inflStream;  // +0x94C
+
+private:
+    struct FrameHeader {
+        unsigned char marker;
+        unsigned char checksum[2];
+        unsigned char sequence[2];
+        unsigned char acknowledgement[2];
+        unsigned char messageFlags : 4;
+        unsigned char type : 2;
+        unsigned char moreQueued : 1;
+        unsigned char extendedLength : 1;
+    };
 };

@@ -20,8 +20,7 @@ class GASTextFormatObject : public GASObject
 
     ObjectType GetObjectType() const { return Object_TextFormat; }
 
-    virtual bool SetMember(GASEnvironment *penv, const GASString& name,
-    const GASValue& val, const GASPropFlags& flags = GASPropFlags());
+    virtual bool SetMember(GASEnvironment *penv, const GASString& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags()); // 0x009A14F0
 
     void SetTextFormat(GASStringContext* psc, const GFxTextFormat& textFmt);
     void SetParagraphFormat(GASStringContext* psc, const GFxTextParagraphFormat& paraFmt);

@@ -2,56 +2,56 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "CCCreature.h"
+#include "CCCombatData.h"
 #include "CCArea.h"
 #include "SmartData/Attribute.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
-#include "Quaternion.h"  // verified class header (tools/adopt.py)
-#pragma comment(linker, "/alternatename:_FUN_004EE570=?ToAngle@Vector3@@SAMABV1@@Z")
+#include "Quaternion.h"
 
 unsigned char __cdecl IsObjectOnScreen(void* object, void* offset, int marginX, int marginY);
 
-struct __declspec(align(16)) Vec3f {
-    float x;
-    float y;
-    float z;
-};
-
-struct __declspec(align(16)) Vec4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
-typedef void* (__thiscall *VirtFn)(void*);
-
-extern CClientExoApp* g_clientExoApp;
-
-extern "C" float __cdecl FUN_004EE570(const Vector3& v);
-
-
-// From src/AI/0x00760460_PartyFollow_SetCatchUp.cpp
 // FUNCTION: 0x00760460
-void PartyFollow::SetCatchUp(void* leader, void* follower)
+void PartyFollow::SetCatchUp(CCCreature* leader, CCCreature* follower)
 {
-    char* f = (char*)follower;
-    int* p = *(int**)(f + 0xc60);
-    if (p == 0 || *p == 0) {
-        Vec3f d;
-        *(__m128*)&d = _mm_sub_ps(*(__m128*)((char*)leader + 0x120), *(__m128*)(f + 0x120));
+    CCCombatData* combatData = follower->combatData;
+    if (combatData == 0 || combatData->combatState == 0) {
+        Math::Vector4f d;
+        d.v = _mm_sub_ps(leader->position.v, follower->position.v);
         float sum = d.y * d.y + d.x * d.x + d.z * d.z;
         float dist = (float)sqrt(sum);
         if (dist > 2.0f) {
             if (IsObjectOnScreen(follower, 0, 0, 0) == 0) {
                 float t = (float)((double)dist - 2.0);
-                *(float*)(f + 0xb0c) = (float)((double)t / 2.5);
+                follower->movementController.speedOffset = (float)((double)t / 2.5);
             }
         }
     }
 }
 
-// From src/AI/0x007607F0_PartyFollow_PartyFollow.cpp
+// FUNCTION: 0x00760520
+float PartyFollow::GetSlotLength(int slot)
+{
+    float result = 5.0f;
+    if (slot < 11) {
+        float* p = s_walkFormation[slot];
+        Math::Vector4f pos;
+        pos.x = p[0];
+        pos.y = p[1];
+        pos.z = p[2];
+        Math::Vector4f zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        Math::Vector4f d;
+        *(__m128*)&d = _mm_sub_ps(*(__m128*)&zero, *(__m128*)&pos);
+        float sum = d.x * d.x + d.y * d.y + zero.z * zero.z;
+        float len = (float)sqrt(sum);
+        result = len;
+    }
+    return result;
+}
+
 // FUNCTION: 0x007607F0
 PartyFollow::PartyFollow()
 {
@@ -59,35 +59,46 @@ PartyFollow::PartyFollow()
         slotLength[slot] = GetSlotLength(slot);
 }
 
-// From src/AI/0x00760810_PartyFollow_WouldBeLocation.cpp
 // FUNCTION: 0x00760810
-float* PartyFollow::WouldBeLocation(float* out, void* follower, void* leader, unsigned int slot, int arrival)
+float* PartyFollow::WouldBeLocation(float* out, void* followerObject, void* leaderObject, unsigned int slot, int arrival)
 {
-    out[0] = *(float*)((char*)leader + 0x120);
-    out[1] = *(float*)((char*)leader + 0x124);
-    out[2] = *(float*)((char*)leader + 0x128);
+    CCCreature* follower = static_cast<CCCreature*>(followerObject);
+    CCCreature* leader = static_cast<CCCreature*>(leaderObject);
+    out[0] = leader->position.x;
+    out[1] = leader->position.y;
+    out[2] = leader->position.z;
     if (slot <= 10) {
-        Vec4f dir;
-        Vec4f pos;
-        *(__m128*)&dir = *(__m128*)((char*)leader + 0xab0);
-        pos.x = *(float*)((char*)leader + 0x120);
-        pos.y = *(float*)((char*)leader + 0x124);
-        pos.z = *(float*)((char*)leader + 0x128);
+        Math::Vector4f dir;
+        Math::Vector4f pos;
+        *(__m128*)&dir = leader->movementController.movementDirection.v;
+        pos.x = leader->position.x;
+        pos.y = leader->position.y;
+        pos.z = leader->position.z;
         float sum = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
         float len = (float)sqrt(sum);
         static const double s_minUnitDirectionLength = 0.99;
         if (len < s_minUnitDirectionLength) {
-            *(__m128*)&dir = *(__m128*)((char*)leader + 0x130);
+            *(__m128*)&dir = leader->orientation.v;
         }
-        unsigned int objectId = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)leader + 4))->Get();
-        PartyFollow::SlotLocation(objectId, (float*)&pos, (float*)&dir, slot, (CCCreature *)(follower), (CCArea *)(((VirtFn*)(*(void**)follower))[40](follower)), out, arrival);
+        unsigned int objectId = leader->CGameObject_data.Get();
+        PartyFollow::SlotLocation(objectId, (float*)&pos, (float*)&dir, slot, follower, follower->GetArea(), out, arrival);
         return out;
     }
-    ((CCArea*)((VirtFn*)(*(void**)leader))[40](leader))->GetSafeLocation((const Math::Vector4f *)(out), 4.0f, ((CCCreature*)follower)->Movement(), 1, (Math::Vector4f *)(out), false, 1, 0.0f);
+    leader->GetArea()->GetSafeLocation((const Math::Vector4f *)(out), 4.0f, follower->Movement(), 1, (Math::Vector4f *)(out), false, 1, 0.0f);
     return out;
 }
 
-// From src/AI/0x00760C60_PartyFollow_ResetCatchUp.cpp
+// FUNCTION: 0x00760940
+bool PartyFollow::LeaderPerceives(CCCreature* leader, CCCreature* follower)
+{
+    if (leader != 0 && follower != 0) {
+        int key = follower->CGameObject_data.Get();
+        if (!leader->perceivedIds.Contains(&key))
+            return false;
+    }
+    return true;
+}
+
 // FUNCTION: 0x00760C60
 void PartyFollow::ResetCatchUp(CCParty* party)
 {
@@ -106,29 +117,30 @@ void PartyFollow::ResetCatchUp(CCParty* party)
     }
 }
 
-// From src/AI/0x00A38A40_PartyFollow_SlotOffsetLocation.cpp
 // FUNCTION: 0x00A38A40
-float* PartyFollow::SlotOffsetLocation(float* out, float* leaderPos, float* leaderDir)
+Math::Vector4f PartyFollow::SlotOffsetLocation(const Math::Vector4f& leaderPos, const Math::Vector4f& leaderDir)
 {
-    out[0] = leaderPos[0];
-    out[1] = leaderPos[1];
-    out[2] = leaderPos[2];
-    Vec4f rot;
-    Vec4f nrm;
-    Vec4f buf;
+    Math::Vector4f result;
+    Math::Vector4f* out = &result;
+    out->x = leaderPos.x;
+    out->y = leaderPos.y;
+    out->z = leaderPos.z;
+    Math::Vector4f rot;
+    Math::Vector4f nrm;
+    Math::Vector4f buf;
     buf.x = slotLength[0];
     buf.y = slotLength[1];
     buf.z = slotLength[2];
-    Quaternion::RotateVector((Vector3*)&rot, Quaternion::FromYawPitchRoll((Quaternion*)&buf, FUN_004EE570(*(const Vector3*)leaderDir), 0.0f, 0.0f), Vector3::Normalized((Vector3*)&nrm, (Vector3*)&buf));
+    Quaternion::RotateVector((Vector3*)&rot, Quaternion::FromYawPitchRoll((Quaternion*)&buf, Vector3::ToAngle(*reinterpret_cast<const Vector3*>(&leaderDir)), 0.0f, 0.0f), Vector3::Normalized((Vector3*)&nrm, (Vector3*)&buf));
     buf.x = slotLength[0];
     buf.y = slotLength[1];
     buf.z = slotLength[2];
     float sum = buf.x * buf.x + buf.y * buf.y + buf.z * buf.z;
     float len = (float)sqrt(sum);
-    __m128 o = *(__m128*)out;
+    __m128 o = *reinterpret_cast<__m128*>(out);
     buf.x = rot.x * len;
     buf.y = rot.y * len;
     buf.z = rot.z * len;
-    *(__m128*)out = _mm_add_ps(o, *(__m128*)&buf);
-    return out;
+    *reinterpret_cast<__m128*>(out) = _mm_add_ps(o, *reinterpret_cast<__m128*>(&buf));
+    return result;
 }

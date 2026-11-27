@@ -9,9 +9,12 @@
 #include "Map.h"
 #include "Floaty.h"
 class CCObject;
-namespace GUI {
-class StatsFloaty; class MessageFloaty; class IconFloaty; class ActionBarFloaty; class OffscreenIndicatorFloaty; class DebugWorldSpaceTextFloaty;
-}
+class StatsFloaty;
+class MessageFloaty;
+class IconFloaty;
+class ActionBarFloaty;
+class OffscreenIndicatorFloaty;
+class DebugWorldSpaceTextFloaty;
 class FloatyLayer {
 public:
     static FloatyLayer* Get();  // 0x00523880
@@ -21,7 +24,7 @@ public:
     float CalcDistanceScale(float distance);  // 0x0063BFA0
     static float __stdcall CalcNearScale(float distance);  // 0x0063C020
     unsigned int CountFloatiesOfKind(unsigned int objectId, int type);  // 0x0063C3F0
-    void* CreateFloaty(int kind);  // 0x0063E4A0
+    Floaty* CreateFloaty(int kind);  // 0x0063E4A0
     void DisplayStatusMessage(void* text, unsigned int colour);  // 0x0063C260
     bool HasDescriptionFloaty(CCObject* owner);  // 0x0063C320
     void ReleaseFloaty(void* floatyRef);  // 0x0063CDE0
@@ -31,14 +34,14 @@ public:
     void WorldToStage(const float* worldPos, float* x, float* y, bool* onScreen);  // 0x0063C0A0
     void Update();  // 0x0063E5B0
 
-    static GUI::FloatyPool<GUI::StatsFloaty> s_statsFloatyPool;  // 0x00C344A8, kind 1
-    static GUI::FloatyPool<GUI::MessageFloaty> s_messageFloatyPool;  // kind 2
-    static GUI::FloatyPool<GUI::IconFloaty> s_iconFloatyPool;  // kind 3
-    static GUI::FloatyPool<GUI::ActionBarFloaty> s_actionBarFloatyPool;  // kind 4
-    static GUI::FloatyPool<GUI::OffscreenIndicatorFloaty> s_offscreenIndicatorFloatyPool;  // kind 5
-    static GUI::FloatyPool<GUI::DebugWorldSpaceTextFloaty> s_debugWorldSpaceTextFloatyPool;  // kind 6
+    static GUI::FloatyPool<StatsFloaty> s_statsFloatyPool;  // 0x00C344A8, kind 1
+    static GUI::FloatyPool<MessageFloaty> s_messageFloatyPool;  // kind 2
+    static GUI::FloatyPool<IconFloaty> s_iconFloatyPool;  // kind 3
+    static GUI::FloatyPool<ActionBarFloaty> s_actionBarFloatyPool;  // kind 4
+    static GUI::FloatyPool<OffscreenIndicatorFloaty> s_offscreenIndicatorFloatyPool;  // kind 5
+    static GUI::FloatyPool<DebugWorldSpaceTextFloaty> s_debugWorldSpaceTextFloatyPool;  // kind 6
 
-    Map<unsigned int, Floaty*> floaties;  // +0x00 by floaty id (0x14 bytes, +0x14 unproven pad)
+    Map<unsigned int, Floaty*> floaties;  // +0x00 by floaty id (0x14 bytes)
     unsigned char pad_0014;
     unsigned char hideAllFloaties;  // +0x15 (GameModeExplore ShowAllFloaties/HideAllFloaties)
     unsigned char pad_0016[2];

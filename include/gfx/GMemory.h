@@ -64,14 +64,15 @@ class GMemory
     GKERNEL_EXPORT static void GSTDCALL SetDebugAllocator(GDebugAllocator *pallocator);
     GKERNEL_EXPORT static GDebugAllocator* GSTDCALL GetDebugAllocator();
 
+    GKERNEL_EXPORT static void GSTDCALL SetSystemAllocator(GAllocator *pallocator); // 0x004191F0
     GKERNEL_EXPORT static void GSTDCALL SetBlockAllocator(GAllocator *pallocator);
     GKERNEL_EXPORT static GAllocator* GSTDCALL GetBlockAllocator();
 
-    GKERNEL_EXPORT static void* GSTDCALL Alloc(UPInt size);
+    GKERNEL_EXPORT static void* GSTDCALL Alloc(UPInt size); // 0x00419220
 
-    GKERNEL_EXPORT static void* GSTDCALL Realloc(void *pmemBlock, UPInt newSize);
+    GKERNEL_EXPORT static void* GSTDCALL Realloc(void *pmemBlock, UPInt newSize); // 0x00419230
 
-    GKERNEL_EXPORT static void GSTDCALL Free(void *pmemBlock);
+    GKERNEL_EXPORT static void GSTDCALL Free(void *pmemBlock); // 0x00419240
 
     GKERNEL_EXPORT static void* GSTDCALL AllocAligned(UPInt size, UPInt align = 0, UPInt extra = 0);
     GKERNEL_EXPORT static void GSTDCALL FreeAligned(void *pmemBlock);

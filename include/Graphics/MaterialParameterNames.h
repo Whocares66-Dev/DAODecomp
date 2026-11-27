@@ -1,20 +1,32 @@
 #pragma once
 
-namespace ECBase { class ECString; }
+#include "ECBase/ECString.h"
+#include "IdMap.h"
+#include "StringMap.h"
+
+namespace Multithreading { class Mutex; }
 
 namespace Graphics {
 
-// The process-wide name <-> id table of material parameters (a singleton). Only the members its users call are
-// declared here: Get 0x00506CD0, GetOrAddId 0x00506D40, GetName 0x00506870. Its fields (a string map plus an
-// id -> name hash map, guarded by s_mutex) are not declared yet: the defining units (0x005067A0..0x00506D40) still
-// carry their own layouts.
-class MaterialParameterNames {
+// The process-wide registry of material parameter names and IDs.
+class MaterialParameterNames : private StringMap<unsigned int, ECBase::ECString> {
 public:
-    static MaterialParameterNames* Get();
-    unsigned int GetOrAddId(void* name);   // an ECString*
-    unsigned int GetOrAddId(const ECBase::ECString& name);  // 0x00506D40
-    unsigned int FindId(void* name);       // 0x005067A0: the id of a name already registered
-    void* GetName(unsigned int id);        // the name, an ECString*
+    unsigned int FindId(void* name);                        // 0x005067A0
+    void* GetName(unsigned int id);                          // 0x00506870
+    ~MaterialParameterNames();                              // 0x00506A00
+    MaterialParameterNames();                               // 0x00506C60
+    static MaterialParameterNames* Get();                    // 0x00506CD0
+    unsigned int GetOrAddId(const ECBase::ECString& name);    // 0x00506D40
+    unsigned int GetOrAddId(void* name);
+
+private:
+    typedef StringMap<unsigned int, ECBase::ECString> NameMap;
+
+    IdMap<ECBase::ECString> ids;  // +0x48
+    static Multithreading::Mutex s_mutex;
+    static unsigned int s_nextId;
 };
+
+typedef char MaterialParameterNames_size[sizeof(MaterialParameterNames) == 0x90 ? 1 : -1];
 
 }

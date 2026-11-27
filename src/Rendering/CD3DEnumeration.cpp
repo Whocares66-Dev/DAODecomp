@@ -8,6 +8,26 @@
 template<> bool std::vector<D3DDISPLAYMODE>::empty() const;
 template<> bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const;
 template<> bool std::vector<D3DDeviceCombo*>::empty() const;
+template<> bool std::vector<D3DDeviceInfo*>::empty() const;
+// the local format list's destructor is inline here, its vector's _Tidy out of line (0x0046C760, one folded body)
+template<> void std::vector<D3DFORMAT>::_Tidy() throw();
+template<> inline ECBase::ECDynArray<D3DFORMAT>::~ECDynArray() {}
+
+// the display-mode order EnumerateAdapters sorts by (std::_Med3 0x0086BF10): wider, then taller, then the higher
+// format, then the higher refresh rate first
+struct DisplayModeLess {
+    bool operator()(const D3DDISPLAYMODE& a, const D3DDISPLAYMODE& b) const
+    {
+        if (a.Width > b.Width) return true;
+        if (a.Width < b.Width) return false;
+        if (a.Height > b.Height) return true;
+        if (a.Height < b.Height) return false;
+        if (a.Format > b.Format) return true;
+        if (a.Format < b.Format) return false;
+        if (a.RefreshRate > b.RefreshRate) return true;
+        return false;
+    }
+};
 
 // FUNCTION: 0x0086CCA0
 void CD3DEnumeration::ResetPossiblePresentIntervalList()
@@ -42,6 +62,66 @@ void CD3DEnumeration::BuildPresentIntervalList(D3DDeviceInfo* pDeviceInfo, D3DDe
             continue;
         pDeviceCombo->presentIntervalList.push_back(pi);
     }
+}
+
+// FUNCTION: 0x0086D0F0
+void CD3DEnumeration::ResetPossibleDepthStencilFormats()
+{
+    possibleDepthStencilFormats.Clear(false);
+    D3DFORMAT v;
+    v = D3DFMT_D16;
+    possibleDepthStencilFormats.push_back(v);
+    v = D3DFMT_D15S1;
+    possibleDepthStencilFormats.push_back(v);
+    v = D3DFMT_D24X8;
+    possibleDepthStencilFormats.push_back(v);
+    v = D3DFMT_D24S8;
+    possibleDepthStencilFormats.push_back(v);
+    v = D3DFMT_D24X4S4;
+    possibleDepthStencilFormats.push_back(v);
+    v = D3DFMT_D32;
+    possibleDepthStencilFormats.push_back(v);
+}
+
+// FUNCTION: 0x0086D180
+void CD3DEnumeration::ResetPossibleMultisampleTypeList()
+{
+    possibleMultisampleTypes.Clear(false);
+    D3DMULTISAMPLE_TYPE v;
+    v = (D3DMULTISAMPLE_TYPE)0;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)1;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)2;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)3;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)4;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)5;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)6;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)7;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)8;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)9;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)10;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)11;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)12;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)13;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)14;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)15;
+    possibleMultisampleTypes.push_back(v);
+    v = (D3DMULTISAMPLE_TYPE)16;
+    possibleMultisampleTypes.push_back(v);
 }
 
 // FUNCTION: 0x0086D2F0
@@ -214,6 +294,51 @@ void CD3DEnumeration::ClearAdapterInfoList()
         } while (i < count);
     }
     v->Clear(false);
+}
+
+// FUNCTION: 0x0086DC80
+int CD3DEnumeration::EnumerateAdapters(IDirect3D9* pD3D, bool (__stdcall* pConfirmDevice)(IDirect3D9*, D3DCAPS9*, D3DFORMAT, D3DFORMAT, bool))
+{
+    d3d = pD3D;
+    confirmDevice = pConfirmDevice;
+    ClearAdapterInfoList();
+    ECBase::ECDynArray<D3DFORMAT> adapterFormatList(0);
+    unsigned int numAdapters = pD3D->GetAdapterCount();
+    for (unsigned int adapterOrdinal = 0; adapterOrdinal < numAdapters; ++adapterOrdinal) {
+        D3DAdapterInfo* pAdapterInfo = new D3DAdapterInfo;
+        D3DAdapterInfo* value = pAdapterInfo;
+        if (pAdapterInfo == 0)
+            return E_OUTOFMEMORY;
+        pAdapterInfo->AdapterOrdinal = adapterOrdinal;
+        pD3D->GetAdapterIdentifier(adapterOrdinal, 0, &pAdapterInfo->AdapterIdentifier);
+        adapterFormatList.Clear(false);
+        unsigned int numModes = pD3D->GetAdapterModeCount(adapterOrdinal, D3DFMT_X8R8G8B8);
+        for (unsigned int mode = 0; mode < numModes; ++mode) {
+            D3DDISPLAYMODE displayMode;
+            pD3D->EnumAdapterModes(adapterOrdinal, D3DFMT_X8R8G8B8, mode, &displayMode);
+            if (displayMode.Width >= minWidth && displayMode.Height >= minHeight &&
+                displayMode.Width <= maxWidth && displayMode.Height <= maxHeight &&
+                displayMode.RefreshRate >= refreshMin && displayMode.RefreshRate <= refreshMax) {
+                pAdapterInfo->displayModeList.push_back(displayMode);
+                if (adapterFormatList.IndexOf(displayMode.Format) == -1)
+                    adapterFormatList.push_back(displayMode.Format);
+            }
+        }
+        D3DDISPLAYMODE adapterDesktopDisplayMode;
+        pD3D->GetAdapterDisplayMode(adapterOrdinal, &adapterDesktopDisplayMode);
+        if (adapterFormatList.IndexOf(adapterDesktopDisplayMode.Format) == -1)
+            adapterFormatList.push_back(adapterDesktopDisplayMode.Format);
+        ECBase::ECDynArray<D3DDISPLAYMODE>& modes = pAdapterInfo->displayModeList;
+        std::sort(modes.begin(), modes.end(), DisplayModeLess());
+        if (SUCCEEDED(EnumerateDevices(pAdapterInfo, &adapterFormatList))) {
+            if (!pAdapterInfo->deviceInfoList.empty())
+                adapterInfoList.push_back(value);
+            else
+                delete pAdapterInfo;
+        } else
+            delete pAdapterInfo;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0086DEF0

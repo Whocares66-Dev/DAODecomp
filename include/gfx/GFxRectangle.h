@@ -37,8 +37,8 @@ class GASRectangleObject : public GASObject
     void GetProperties(GASEnvironment *penv, GASRect &r);
     void SetProperties(GASEnvironment *penv, const GASRect &r);
 
-    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue* val);
-    virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags& flags = GASPropFlags());
+    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue* val); // 0x009A7590
+    virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags& flags = GASPropFlags()); // 0x009A77A0
 };
 
 class GASRectangleProto : public GASPrototype<GASRectangleObject>

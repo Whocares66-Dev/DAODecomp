@@ -87,6 +87,13 @@ static __forceinline ArmyInfo*& ArmyListAt(ECBase::ECDynArray<ArmyInfo*>* list, 
 // FUNCTION: 0x006FC3C0
 DAO_IMPLEMENT_CLASS_INFO(ArmyControl, SmartData::SmartObject::StaticClassInfo())
 
+// FUNCTION: 0x006FC450
+void ArmyControl::ForScript_SetPlotActionsEnabled(bool value)
+{
+    *enabled.GetValueAddress() = value;
+    enabled.NotifyObservers();
+}
+
 // FUNCTION: 0x006FC480
 bool ArmyControl::HandleMessage_UsePlotActionMessage(const UsePlotActionMessage& message)
 {
@@ -257,9 +264,8 @@ Messages::ClassInfo* ArmyControl::GetClassInfo()
     return StaticClassInfo();
 }
 
-// ArmyControl::RegisterClass (0x006FD8C0) stays in src/Game/0x006FD8C0_ArmyControl_RegisterClass.cpp: defined
-// after StaticClassInfo (0x006FC3C0) in this unit, VC8 knows ecx survives that call and drops the original's
-// `mov ecx, esi` before SmartObject::RegisterClass (as Journal::RegisterClass 0x006F6110).
+// RegisterClass (0x006FD8C0) remains standalone. The inherited int signature
+// conflicts with the exe's tail call to the void RegisterMessageHandlers.
 
 // FUNCTION: 0x006FD960
 ArmyControl::ArmyControl(const ArmyControl& other)

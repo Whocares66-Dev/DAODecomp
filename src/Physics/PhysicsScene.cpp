@@ -224,14 +224,7 @@ template <> void std::vector<Physics::FilterOps>::push_back(const Physics::Filte
 template <> std::vector<Physics::Contact>::vector(const std::vector<Physics::Contact>& other);
 template <> std::vector<Physics::Contact>& std::vector<Physics::Contact>::operator=(const std::vector<Physics::Contact>& other);
 template <> void std::vector<Physics::Contact>::push_back(const Physics::Contact& value);
-template <> inline __declspec(noinline) void std::vector<Physics::Contact>::_Tidy()
-{
-    if (_Myfirst != 0) {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0, _Mylast = 0, _Myend = 0;
-}
+template <> __declspec(nothrow) void std::vector<Physics::Contact>::_Tidy();
 template <> inline ECBase::ECDynArray<Physics::Contact>::ECDynArray(const ECDynArray& other)
     : std::vector<Physics::Contact>(other)
 {
@@ -241,22 +234,9 @@ template <>
 __declspec(noalias) void std::vector<Math::CollisionOutputParameter>::push_back(
     const Math::CollisionOutputParameter& value);
 
-template <> inline __declspec(noinline) void std::vector<NxShapeDesc*>::push_back(NxShapeDesc* const& _Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
+template <> __declspec(noalias) void std::vector<NxShapeDesc*>::push_back(NxShapeDesc* const& _Val);
 
-template <> inline __declspec(noinline) void std::vector<NxShapeDesc*>::_Tidy()
-{
-    if (_Myfirst != 0) {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0, _Mylast = 0, _Myend = 0;
-}
+template <> __declspec(nothrow) void std::vector<NxShapeDesc*>::_Tidy();
 
 template <> inline ECBase::ECDynArray<NxShapeDesc*>::~ECDynArray() {}
 
@@ -710,10 +690,6 @@ void Physics::PhysicsScene::PopFilterOps()
         mutex.Unlock();
     }
 }
-
-// 0x00825CA0 Physics::PhysicsScene::RemoveDynamicActor remains in
-// src/Physics/0x00825CA0_Physics_PhysicsScene_RemoveDynamicActor.cpp while addrlib names 0x00823190
-// std::set<Physics::PhysicsActor*>::find instead of DefaultSet<Physics::PhysicsActor*>::find.
 
 // FUNCTION: 0x00825CE0
 template <> inline Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::~PhysicsEntityReport() {}
@@ -1263,19 +1239,13 @@ void Physics::PhysicsScene::SetActorGlobalPose(NxActor* actor, const NxMat34& po
     }
 }
 
-// 0x0082BFC0 is VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::Acquire, currently named
-// Physics::PhysicsNxActorVariableSet<NxQuat>::PhysicsNxActorVariableSet<NxQuat> in addrlib.
-struct QuatPoolAcquire {
-    Physics::PhysicsNxActorVariableSet<NxQuat>* PhysicsNxActorVariableSet();
-};
-
 // FUNCTION: 0x0082C680
 void Physics::PhysicsScene::SetActorGlobalOrientation(NxActor* actor, const NxQuat& orientation)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PhysicsNxActorVariableSet<NxQuat>* set =
-        reinterpret_cast<QuatPoolAcquire*>(&s_nxQuatVariableSetPool)->PhysicsNxActorVariableSet();
+    // 0x0082BFC0 calls this pool's Allocate and constructs the set it returns.
+    PhysicsNxActorVariableSet<NxQuat>* set = s_nxQuatVariableSetPool.Acquire();
     bool a = simulationEnabled;
     bool b = muteActorPoseErrors;
     set->nxActor = actor;
@@ -2061,4 +2031,78 @@ bool Physics::PhysicsScene::OverlapCapsule(
         }
     }
     return count > 0;
+}
+
+static __forceinline const Math::Vector4f& SweepCapsuleTop(
+    const Math::Vector4f& start, Math::Vector4f& top)
+{
+    const Math::Vector4f offset(0.0f, 0.0f, 0.1f);
+    top.v = _mm_add_ps(start.v, offset.v);
+    return top;
+}
+
+static __forceinline const Math::Vector4f& SweepCapsuleMotion(
+    const Math::Vector4f& start, const Math::Vector4f& end, Math::Vector4f& motion)
+{
+    __m128 v = start.v;
+    v = _mm_sub_ps(end.v, v);
+    motion.v = v;
+    return motion;
+}
+
+// FUNCTION: 0x0082F600
+bool Physics::PhysicsScene::SweepCapsule(void* hitsPtr, const float* startPtr, const float* endPtr, float radius, unsigned mask, void* filterArg)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    PhysicsEntityReport<NxSweepQueryHit> report(static_cast<const std::vector<unsigned int>*>(filterArg));
+    const Math::Vector4f& start = *reinterpret_cast<const Math::Vector4f*>(startPtr);
+    const Math::Vector4f& end = *reinterpret_cast<const Math::Vector4f*>(endPtr);
+    NxCapsule capsule(
+        NxSegment(ToNxVec3(reinterpret_cast<const ::Vector3&>(start)),
+                  ToNxVec3(reinterpret_cast<const ::Vector3&>(SweepCapsuleTop(start, Math::Vector4f())))),
+        radius);
+    NxGroupsMask filter;
+    filter.bits0 = mask;
+    filter.bits1 = 0;
+    filter.bits2 = 0;
+    filter.bits3 = 0;
+    report.entities.Clear(false);
+    mutex.Lock(-1);
+    PhysicsManager::Get()->Lock(true);
+    PushFilter(true, filter, filter);
+    PushFilterOps(0, 0, 0);
+    unsigned int n = report.entities.InlineSize();
+    nxScene->linearCapsuleSweep(
+        capsule, ToNxVec3(reinterpret_cast<const ::Vector3&>(SweepCapsuleMotion(start, end, Math::Vector4f()))),
+        NX_SF_STATICS | NX_SF_DYNAMICS | NX_SF_ALL_HITS, 0, n, 0, &report, 0xffffffff, &filter);
+    PopFilterOps();
+    PopFilter();
+    PhysicsManager::Get()->Unlock();
+    mutex.Unlock();
+    NxSweepQueryHit* finish;
+    NxSweepQueryHit* begin;
+    report.entities.GetRange(&begin, &finish);
+    while (begin != finish) {
+        if (begin->hitShape->userData) {
+            Math::CollisionOutputParameter e;
+            NxActor* actor = &begin->hitShape->getActor();
+            PhysicsActor* owner = reinterpret_cast<PhysicsActor*>(GetActorOwner(actor));
+            if (owner) {
+                e.i24 = owner->GetOwnerSimulatable();
+                e.i4 |= 8;
+            }
+            SetHitPoint(&e, ToNxVec3(begin->point));
+            SetHitNormal(&e, ToNxVec3(begin->normal));
+            e.i20 = mask;
+            e.i4 |= 4;
+            e.i28 = GetActorObjectId(actor);
+            e.i4 |= 16;
+            e.i34 = GetActorRoomId(actor);
+            e.i38 = GetActorSoundMaterial(actor);
+            static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter>*>(hitsPtr)->push_back(e);
+        }
+        ++begin;
+    }
+    return static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter>*>(hitsPtr)->InlineSize() > 0;
 }

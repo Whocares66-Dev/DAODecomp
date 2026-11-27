@@ -11,10 +11,10 @@ namespace Face {
 class FxAnimGroupNode {
 public:
     FxAnimGroup group;               // +0x00 (0x14)
-    FxAnimGroupNode* link14;         // +0x14 (a list link; which direction is not shown by the exe)
-    FxAnimGroupNode* link18;         // +0x18 (the other link)
+    FxAnimGroupNode* next;           // +0x14 (FxList node order: element, next, prev; FxList::Remove 0x00A0A8A0)
+    FxAnimGroupNode* prev;           // +0x18
 
-    FxAnimGroupNode() : link14(0), link18(0) {}
+    FxAnimGroupNode() : next(0), prev(0) {}
     static void __cdecl Construct(void* node);   // 0x0084E900 (library name): placement-constructs a node
 };
 typedef char FxAnimGroupNode_size_0x1C[sizeof(FxAnimGroupNode) == 0x1C ? 1 : -1];

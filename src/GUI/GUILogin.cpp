@@ -547,6 +547,22 @@ void GUI::GUILogin::ClearLanguageList()
     d2c4.NotifyObservers();
 }
 
+// FUNCTION: 0x0061C520
+void GUI::GUILogin::AddCountryEntry(const char* code, const char* name, bool select)
+{
+    ECBase::ECString wideName;
+    ECBase::ECString wideCode(code);
+    wideName.resize(GUTF8Util::GetLength(name, -1));
+    GUTF8Util::DecodeString((wchar_t*)wideName.c_str(), name, -1);
+    GUIISOEntry* entry = new GUIISOEntry(&wideCode, &wideName);
+    ECBase::ECDynArray<GUIISOEntry*>* list = d2a8.GetValueAddress();
+    list->push_back(entry);
+    d2a8.NotifyObservers();
+    if (select == true) {
+        i1e0.Set(d2a8.GetValueAddress()->InlineSize() - 1);
+    }
+}
+
 // FUNCTION: 0x0061C680
 void GUI::GUILogin::AddLanguageEntry(const ECBase::ECString& isoCode, unsigned int stringRef)
 {
@@ -901,3 +917,18 @@ void GUI::GUILogin::RegisterMessageHandlers()
     self = (GUILogin*)MessageRegistry::Get();
     self->RegisterHandler_SetForwardingIdMessage();
 }
+
+// The executable leaves the return value unspecified.
+#pragma warning(push)
+#pragma warning(disable: 4715 4716)
+// FUNCTION: 0x0061E900
+int GUI::GUILogin::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+        }
+        GUILogin::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)

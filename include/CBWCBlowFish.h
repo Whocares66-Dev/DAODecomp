@@ -33,7 +33,7 @@ public:
     void EncryptBlock(void* block);  // 0x004F1F60
     unsigned int F(unsigned int word);  // 0x004F1F00
     static void __stdcall LoadBlock(unsigned char* src, void* block);  // 0x004F1E60
-    bool InitTables();  // 0x004EF140
+    int InitTables();  // 0x004EF140
 
     // Layout proven by the constructor 0x004EF110 (allocation 0x105C; vptr at +0; the state at +4 is 0x1058 bytes: GetState/SetState 0x004F1E40/0x004F1DF0 copy 0x1058 from this+4),
     // 0x004EF0B0 (State's constructor: two zeroed Blocks, memset 0x48 at state+0x10 and 0x1000 at state+0x58), InitTables 0x004EF140 (18 pi words at +0x14) and F 0x004F1F00 (S boxes).

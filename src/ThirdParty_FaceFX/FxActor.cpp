@@ -1,0 +1,212 @@
+#include "OC3Ent/Face/FxActor.h"
+#include "OC3Ent/Face/FxAnimSet.h"
+#include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxClass.h"
+
+namespace OC3Ent {
+namespace Face {
+
+// The index of the named anim group: 0 the default group, 1..numGroups the array, then the mounted list.
+__forceinline unsigned int FxActor::FindAnimGroupIndex(const FxName& name, unsigned int numGroups)
+{
+    FxAnimGroupNode* it = animGroupList.GetHead()->next;
+    FxAnimGroupNode* end = animGroupList.GetHead();
+    unsigned int i = 0;
+    for (; it != end; it = it->next, ++i)
+        if (it->group.name == name)
+            return numGroups + i + 1;
+    for (i = 0; i < numGroups; ++i)
+        if (animGroups.data[i].name == name)
+            return i + 1;
+    if (defaultGroup.name == name)
+        return 0;
+    return (unsigned int)-1;
+}
+
+// The name's string, an unset name taking NullName's, compared with another name's (inlined by FxActor::Serialize
+// 0x00A0AD00 through the group).
+static __forceinline FxRefString* NameString(const FxName& name)
+{
+    if (name.entry)
+        return *name.entry;
+    name.entry = FxName::NullName.entry;
+    return *name.entry;
+}
+
+static __forceinline bool HasName(const FxAnimGroup& group, const FxName& name)
+{
+    bool result = NameString(group.name) == *name.entry;
+    return result;
+}
+
+// FUNCTION: 0x00A0A6B0
+FxActor* FxActor::FindActor(const FxName& name)
+{
+    if (actorList) {
+        FxList<FxActor*>::Iterator it = actorList->Begin();
+        FxList<FxActor*>::Iterator end = actorList->End();
+        for (; it != end; ++it) {
+            if (it != end && (*it)->name == name)
+                return *it;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00A0A760
+bool FxActor::AddActor(FxActor* actor)
+{
+    if (actorList && actor && !FindActor(actor->name)) {
+        actorList->PushBack(actor);
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00A0A930
+bool FxActor::MountAnimSet(const FxAnimSet& animSet, int* result)
+{
+    const FxAnimGroup& group = animSet.GetAnimGroup();
+    unsigned int numGroups = animGroups.count;
+    unsigned int index = FindAnimGroupIndex(group.name, numGroups);
+    if (index == (unsigned int)-1) {
+        animGroupList.Insert(group, FxAnimGroupList::Iterator(animGroupList.GetHead()));
+        if (result)
+            *result = 3;
+        return true;
+    }
+    if (result)
+        *result = 0;
+    return false;
+}
+
+// FUNCTION: 0x00A0AAF0
+bool FxActor::RemoveActor(FxActor* actor)
+{
+    if (actorList && actor) {
+        FxList<FxActor*>::Iterator found = actorList->Find(actor);
+        FxList<FxActor*>* list = actorList;
+        list->End();
+        FxList<FxActor*>::Iterator it((FxListNode<FxActor*>* volatile&)found.node);
+        if (it.node != list->head) {
+            if (deleteRemovedActors) {
+                FxActor* p = *it;
+                FxClass* type = p->vf00();
+                unsigned int size = type->GetSize();
+                p->~FxActor();
+                FxFree(p, size);
+            }
+            actorList->Remove(it);
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x00A0AD00
+void FxActor::Serialize(FxArchive& arc)
+{
+    FxNamedObject::Serialize(arc);
+    unsigned short version = arc.FUN_00A0F520("FxActor", 0, 0);
+    arc << bones;
+    if (version < 3) {
+        if (arc.IsLoading()) {
+            graph.Serialize(arc);
+            FUN_00A0A600();
+            graph.FUN_00A163A0();
+        }
+    } else {
+        arc << compiled;
+    }
+
+    if (version >= 2) {
+        defaultGroup.Serialize(arc);
+        animGroups.Serialize(arc);
+    } else {
+        animGroups.Serialize(arc);
+        unsigned int count = animGroups.count;
+        for (unsigned int i = 0; i < count; ++i) {
+            if (HasName(animGroups.data[i], FxAnimGroup::Default)) {
+                defaultGroup = animGroups.data[i];
+                animGroups.Remove(i);
+                break;
+            }
+        }
+    }
+
+    if (arc.IsLoading() && version < 3) {
+        unsigned int count = 0;
+        arc.FUN_00A0E350(count);
+        for (unsigned int i = 0; i < count; ++i) {
+            FxName unused;
+            arc << unused;
+        }
+    }
+
+    int mode = arc.mode;
+    if (((mode == 0 || mode == 1) && version >= 1) || mode == 4 || mode == 2 || mode == 3)
+        phonemeMap.Serialize(arc);
+}
+
+// FUNCTION: 0x00A0AF20
+FxActor::FxActor() : unk8(0), unk9(0)
+{
+    SetName(defaultActorName);
+    defaultGroup.SetName(FxAnimGroup::Default);
+}
+
+// Detaches all active actor instances and destroys the actor's owned components.
+// FUNCTION: 0x00A0B010
+FxActor::~FxActor()
+{
+    FxActorInstanceList::Iterator it = instances.Begin();
+    FxActorInstanceList::Iterator end = instances.End();
+    for (; it != end; ++it) {
+        (*it)->SetActor(0);
+    }
+}
+
+// FUNCTION: 0x00A0B1D0
+bool FxActor::UnmountAnimSet(const FxName& name, bool stop, int* result)
+{
+    FxAnimGroupNode* it = animGroupList.GetHead()->next;
+    FxAnimGroupNode* end = animGroupList.GetHead();
+    for (; it != end; it = it->next)
+        if (it->group.name == name)
+            goto found;
+    if (it == end) {
+        if (result)
+            *result = 1;
+        return false;
+    }
+found:
+    FxActorInstanceList::Iterator p = instances.Begin();
+    FxActorInstanceList::Iterator e = instances.End();
+    for (; p != e; ++p) {
+        FxActorInstance* instance = *p;
+        if (instance->state != 2 && instance->animGroupName == name) {
+            if (!stop) {
+                if (result)
+                    *result = 2;
+                return false;
+            }
+            instance->StopAnim();
+        }
+    }
+    if (it != animGroupList.head) {
+        it->prev->next = it->next;
+        it->next->prev = it->prev;
+        it->~FxAnimGroupNode();
+        FxFree(it, sizeof(FxAnimGroupNode));
+        --animGroupList.count;
+    }
+    if (result)
+        *result = 3;
+    return true;
+}
+
+// The compiler's scalar deleting destructor, emitted with the vftable in this file.
+// FUNCTION: 0x00A0B4A0 OC3Ent::Face::FxActor::`scalar deleting destructor'
+
+}
+}

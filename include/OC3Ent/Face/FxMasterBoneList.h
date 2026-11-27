@@ -12,5 +12,8 @@ public:
     int count;  // +0x8 own, 1 files; also: int unk8 (own, 1 files)
     int capacity;  // +0xC own, 1 files; also: int unkC (own, 1 files)
 };
+
+class FxArchive;
+FxArchive& __cdecl operator<<(FxArchive& arc, FxMasterBoneList& bones);  // 0x00A19920
 }
 }

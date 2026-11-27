@@ -100,6 +100,7 @@ public:
     unsigned int nodesCount;        // +0x08
     char hash[0x6010];              // +0x0C (FxCompiledFaceGraphHash)
 
+    FxCompiledFaceGraph();  // 0x00A1BE10
     ~FxCompiledFaceGraph();                                        // 0x00A1C310
     void Update(float time, FxChannelBank* states, bool* updated); // 0x00A19B60
     void FUN_00A1B540(FxFaceGraphNode* node, void* ordered, FxCompiledFaceGraphHash* seen); // 0x00A1B540
@@ -107,6 +108,9 @@ public:
 };
 
 typedef char FxCompiledFaceGraph_size[sizeof(FxCompiledFaceGraph) == 0x601C ? 1 : -1];
+
+class FxArchive;
+FxArchive& __cdecl operator<<(FxArchive& arc, FxCompiledFaceGraph& graph);  // 0x00A1C2E0
 
 }
 }

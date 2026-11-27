@@ -9,7 +9,7 @@ class DeathResurrectPartyMessage;
 class GameModeDead : public GameMode {
 public:
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
-    virtual void vf78();  // new slot 30, 0x00917480
+    virtual int vf78(int arg);  // new slot 30, 0x00917480 (Stub::ReturnOne_4)
     virtual void vf7C();  // new slot 31, 0x0079B310
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0076E050
     virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0076E380
@@ -21,7 +21,7 @@ public:
     virtual void Update(float dt);  // override slot 8, 0x0076E000
     virtual bool IsBaseMode();  // override slot 10, 0x004137C0
     GameModeDead(int a, int b);  // 0x0076E0A0
-    bool __stdcall HandleMessage_DeathResurrectPartyMessage(void* message);   // body uses the raw parameter  // 0x0076E400
+    bool HandleMessage_DeathResurrectPartyMessage(const ::DeathResurrectPartyMessage& message);  // 0x0076E400
     void RegisterHandler_DeathResurrectPartyMessage();  // 0x0076E4C0
 
 

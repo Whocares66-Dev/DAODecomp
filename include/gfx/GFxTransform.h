@@ -41,7 +41,7 @@ class GASTransformObject : public GASObject
 
     virtual ObjectType GetObjectType() const { return Object_Transform; }
 
-    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue* val);
+    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue* val); // 0x009C3B60
     virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags& flags = GASPropFlags());
 };
 

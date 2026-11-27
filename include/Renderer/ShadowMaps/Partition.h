@@ -6,11 +6,18 @@
 // their proven extent as pad. unk670/unk674: the constructor stores 0 and -1 (0x00453B40, matched).
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
 #include "Math/Plane.h"
 #include "Math/AABB.h"
 #include "ECBase/ECDynArray.h"
 
+namespace Umbra { class Camera; }
+
 namespace Renderer {
+class FBRenderTargetResource;
+class FrameBufferFilter;
+class ICameraInternal;
+
 namespace ShadowMaps {
 class Partition {
 public:
@@ -21,6 +28,7 @@ public:
     bool HasCasters() const;                           // 0x004517D0
     void SetCell(void* cell);                          // 0x004517E0
     void Invalidate();                                 // 0x004517F0
+    void BuildFrustum(ICameraInternal* camera, float* value); // 0x00451DB0
     void BuildShadowMatrices();                        // 0x004523B0
     void AddSphere(float* center, float radius);       // 0x00452570
     unsigned char SetUpLightCamera(void* arg);         // 0x00452F90
@@ -28,7 +36,7 @@ public:
     void ComputeLightSpaceBounds();                    // 0x004534A0
     void BuildLightSpaceHull();                        // 0x00453680
     void BeginFrame(void* camera);                     // 0x00453710
-    bool SetCellAndCamera(void* cell, void* camera);   // 0x00453E20
+    bool SetCellAndCamera(void* settings, void* cell); // 0x00453E20
 
     static float s_boundsSmoothing;                    // 0x00BF2088
 
@@ -38,7 +46,7 @@ public:
     float sliceStart;                       // +0x0C0
     float sliceEnd;                         // +0x0C4
     char pad0C8[8];                         // +0x0C8
-    Math::Vector4f sliceCorners[8];         // +0x0D0
+    Vector3f sliceCorners[8];               // +0x0D0
     Math::Plane endPlane;                   // +0x150 (0x20; constructor calls Plane::Plane 0x004D4250)
     Math::AABB sliceBounds;                 // +0x170 (0x140)
     Math::AABB sliceWorldBounds;            // +0x2B0
@@ -49,11 +57,11 @@ public:
     bool previousBoundsValid;               // +0x678
     char pad679[3];                         // +0x679
     unsigned int casterCount;               // +0x67C
-    void* umbraCamera;                      // +0x680
+    Umbra::Camera* umbraCamera;              // +0x680
     char pad684[12];                        // +0x684
     Math::Vector4f sliceCenter;             // +0x690
-    void* shadowTarget;                     // +0x6A0
-    void* clearFilter;                      // +0x6A4
+    FBRenderTargetResource* shadowTarget;   // +0x6A0
+    FrameBufferFilter* clearFilter;          // +0x6A4
     void* blurStage;                        // +0x6A8
     float depthReachFactor;                 // +0x6AC
     float depthReach;                       // +0x6B0

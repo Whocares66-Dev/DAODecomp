@@ -9,6 +9,7 @@
 namespace ECBase { class ECString; }
 
 namespace GraphicsStructures {
+class Mesh;
 class SpeedTreeModel;
 
 // The shared SpeedTree library: the trees' models, wind tables and shared meshes.
@@ -35,14 +36,22 @@ public:
     float unk160[5];                                  // +0x160
     Math::Float4 unk174[5];                           // +0x174
     ECBase::ECDynArray<float> windPhases;             // +0x1C4
-    Multithreading::SynchSafePointer<int> branchMesh; // +0x1D4
-    Multithreading::SynchSafePointer<int> frondMesh;  // +0x1DC
-    Multithreading::SynchSafePointer<int> leafCardMesh; // +0x1E4
-    Multithreading::SynchSafePointer<int> leafMeshMesh; // +0x1EC
-    ECBase::ECDynArray<unsigned int> models;          // +0x1F4
+    Multithreading::SynchSafePointer<Mesh> branchMesh; // +0x1D4
+    Multithreading::SynchSafePointer<Mesh> frondMesh;   // +0x1DC
+    Multithreading::SynchSafePointer<Mesh> leafCardMesh; // +0x1E4
+    Multithreading::SynchSafePointer<Mesh> leafMeshMesh; // +0x1EC
+    ECBase::ECDynArray<SpeedTreeModel*> models;       // +0x1F4
     ECBase::ECDynArray<Math::Float4> field204;        // +0x204
-    unsigned int flags;                               // +0x214
+    union {
+        unsigned int flags;                           // +0x214
+        struct {
+            unsigned char acceptingTrees : 1;
+        };
+    };
     int field218;                                     // +0x218
+
+private:
+    bool AddModel(SpeedTreeModel* model, SpeedTreeModel* handle, ECBase::ECString& sptName, float size, float sizeVariance);
 };
 }
 typedef char SpeedTreeLibrary_size[sizeof(GraphicsStructures::SpeedTreeLibrary) == 0x21C ? 1 : -1];

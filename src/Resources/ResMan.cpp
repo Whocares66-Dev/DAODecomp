@@ -48,6 +48,36 @@ void ECResMan::ResMan::ReleaseResource(void* resource) {
     }
 }
 
+// FUNCTION: 0x004C56B0
+bool ECResMan::ResMan::ListNames(void* names, ECBase::ECString* name, void* type, void* loaded, ECBase::ECString* filter) {
+    // The virtual call forwards the stack slot, and the override reads its low byte.
+    union {
+        bool match;
+        unsigned int argument;
+    } matchName;
+    matchName.match = name->size() != 0;
+    bool result = true;
+    bool hasFilter = filter->size() != 0;
+    ECBase::ECList<ResourceSource*>::Cursor cursor;
+    if (Lock(0) == result) {
+        ResourceSource* source = *sourceList.GetFirst(&cursor);
+        while (cursor.second && result == true) {
+            if (!source->closed) {
+                if (!matchName.match || source->name == *name) {
+                    if (!hasFilter || (int)source->name.find(*filter, 0) < 0) {
+                        result = source->ListNames(static_cast<NameList*>(names), static_cast<String*>(type),
+                                                   (unsigned char)(size_t)loaded, matchName.argument);
+                    }
+                    if (matchName.match == true) break;
+                }
+            }
+            source = *sourceList.GetNext_0xC(&cursor);
+        }
+        Unlock();
+    }
+    return result;
+}
+
 // From src/Resources/0x004C57A0_ECResMan_ResMan_NotifySourceListeners.cpp
 // FUNCTION: 0x004C57A0
 void ECResMan::ResMan::NotifySourceListeners(int event, void* source) {
@@ -230,6 +260,57 @@ void ECResMan::ResMan::UnindexSourceByType(ResourceSource* source) {
     }
 }
 
+// FUNCTION: 0x004C6490
+bool ECResMan::ResMan::SweepClosedSources(bool flag) {
+    static unsigned s_sweepSlice;
+    if (field0 > 0) {
+        return true;
+    }
+    if (field0 < 0) {
+        field0 = 0;
+    }
+    bool result = true;
+    if (Lock(1)) {
+        bool sweepAll;
+        if (flag == 0 || (sweepAll = false, s_sweepSlice == 0)) {
+            sweepAll = true;
+        }
+        s_sweepSlice = (s_sweepSlice + 1) % 5;
+        typedef ECBase::ECList<ResourceSource*>::Cursor Cursor;
+        Cursor cursor;
+        ResourceSource* source = *sourceList.GetFirst(&cursor);
+        bool valid = cursor.second;
+        if (valid == true) {
+            do {
+                if (!source->Empty(flag, sweepAll)) {
+                    result = false;
+                    break;
+                }
+                if (!source->closed || !source->map.empty()) {
+                    source = *sourceList.GetNext_0xC(&cursor);
+                    valid = cursor.second;
+                } else {
+                    UnindexSourceByType(source);
+                    delete source;
+                    struct CursorStorage {
+                        unsigned int words[sizeof(Cursor) / sizeof(unsigned int)];
+                    } storage;
+                    Cursor* next = sourceList.erase(&storage, &cursor);
+                    valid = next->second;
+                    const Core::ListQueue<ResourceSource*>::iterator position = next->first;
+                    cursor.first = position;
+                    cursor.second = valid;
+                    if (valid) {
+                        source = *position;
+                    }
+                }
+            } while (valid == true);
+        }
+        Unlock();
+    }
+    return result;
+}
+
 // From src/Resources/0x004C6880_ECResMan_ResMan_RegisterSourceMaker.cpp
 // FUNCTION: 0x004C6880
 bool ECResMan::ResMan::RegisterSourceMaker(unsigned int kind, void* maker) {
@@ -314,20 +395,6 @@ bool ECResMan::ResMan::ReleaseSourceRef(ResourceSource* source) {
 // FUNCTION: 0x004C7B00
 bool ECResMan::ResMan::RegisterRim(ResourceSource* source, const ECBase::ECString* name, int priority, unsigned int flag)
 {
-    struct RimState {
-        int priority;
-        int state;
-        unsigned int size;
-    };
-    union RimLoadFlag {
-        bool loadDone;
-        unsigned int word;
-    };
-    struct RimEntryView {
-        ResourceSource* source;
-        RimState meta;
-        RimLoadFlag loadFlag;
-    };
     bool result = false;
     ECBase::ECString lowered;
     name->ToLowerAscii(lowered);
@@ -346,22 +413,12 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource* source, const ECBase::ECStrin
             }
         }
         if (replace) {
-            struct PadFlag {
-                int unused;
-                RimLoadFlag lf;
-            } pf;
-            pf.lf.loadDone = false;
-            RimState st;
-            st.state = 0;
-            st.priority = priority;
-            st.size = flag;
-            RimEntryView& e = reinterpret_cast<RimEntryView&>(map->map[lowered]);
-            unsigned int copyWord = static_cast<volatile unsigned int&>(pf.lf.word);
-            _ReadWriteBarrier();
-            e.source = source;
-            _ReadWriteBarrier();
-            e.meta = st;
-            e.loadFlag.word = copyWord;
+            RimEntry entry;
+            entry.source = source;
+            entry.state = 0;
+            entry.priority = priority;
+            entry.size = flag;
+            map->map[lowered] = entry;
             result = true;
         }
         mutex->Unlock();

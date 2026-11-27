@@ -10,13 +10,17 @@
 class Elem; class OutTrack;
 
 namespace Animation {
+class ModelAnimationNode;
+
 class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimation>, public Graphics::IMemoryFootprint {
 public:
     void BindTracks(const std::vector<Elem>& bones, OutTrack* outTracks);  // 0x008164C0
     int FindEventIndex(double t);  // 0x00815EE0
     void* MakeTrackRef(void* out, void* arg);  // 0x00815800
+    // VC8 passes a hidden most-derived argument for the virtual base.
     ModelAnimation(Resources* res1, Resources* res2);  // 0x00816770
-    virtual ~ModelAnimation();  // slot 0, 0x00816960 (scalar deleting destructor)
+    void Load();  // 0x00815FB0
+    virtual ~ModelAnimation();  // 0x00816870; slot 0, 0x00816960 (scalar deleting destructor)
     virtual void GetMemoryFootprint(int* bytes, int* other);  // slot 1, 0x008158E0
 
     float clipLength;  // +0x8
@@ -29,7 +33,10 @@ public:
     Resources r30;  // +0x30
     Resources r34;  // +0x34
     Gff4::ListReader list38;  // +0x38
-    char unk48[8];  // +0x48 (a ModelAnimationArray: no header yet)
+    struct TrackArray {
+        ModelAnimationNode* data;
+        unsigned count;
+    } tracks;  // +0x48
 };
 }
 typedef char Animation__ModelAnimation_size[sizeof(Animation::ModelAnimation) == 0x88 ? 1 : -1];
@@ -42,4 +49,4 @@ typedef char Animation__ModelAnimation_off_flag2e[offsetof(Animation::ModelAnima
 typedef char Animation__ModelAnimation_off_r30[offsetof(Animation::ModelAnimation, r30) == 0x30 ? 1 : -1];
 typedef char Animation__ModelAnimation_off_r34[offsetof(Animation::ModelAnimation, r34) == 0x34 ? 1 : -1];
 typedef char Animation__ModelAnimation_off_list38[offsetof(Animation::ModelAnimation, list38) == 0x38 ? 1 : -1];
-typedef char Animation__ModelAnimation_off_unk48[offsetof(Animation::ModelAnimation, unk48) == 0x48 ? 1 : -1];
+typedef char Animation__ModelAnimation_off_tracks[offsetof(Animation::ModelAnimation, tracks) == 0x48 ? 1 : -1];

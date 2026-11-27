@@ -153,12 +153,19 @@ class GASArrayProto : public GASPrototype<GASArrayObject>
     public:
     GASArrayProto(GASStringContext *psc, GASObject* prototype, const GASFunctionRef& constructor);
 
-    static void GlobalCtor(const GASFnCall& fn);
+    static void GlobalCtor(const GASFnCall& fn); // 0x009B8860
     static void DeclareArray(const GASFnCall& fn);
-    static void join(const GASFnCall& fn);
-    static void sortOn(const GASFnCall& fn);
-    static void toString(const GASFnCall& fn);
-    static void valueOf(const GASFnCall& fn);
+    static void join(const GASFnCall& fn); // 0x009B6080
+    static void pop(const GASFnCall& fn); // 0x009B6AC0
+    static void shift(const GASFnCall& fn); // 0x009B6B40
+    static void unshift(const GASFnCall& fn); // 0x009B6BC0
+    static void push(const GASFnCall& fn); // 0x009B70B0
+    static void slice(const GASFnCall& fn); // 0x009B7130
+    static void splice(const GASFnCall& fn); // 0x009B7250
+    static void sort(const GASFnCall& fn); // 0x009B7F60
+    static void sortOn(const GASFnCall& fn); // 0x009B8160
+    static void toString(const GASFnCall& fn); // 0x009B6550
+    static void valueOf(const GASFnCall& fn); // 0x009B6630
 };
 
 class GASArrayCtorFunction : public GASCFunctionObject

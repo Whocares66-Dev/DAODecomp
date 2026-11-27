@@ -18,6 +18,8 @@ public:
     void AttachInstance(SoundEventInstance* instance);  // 0x005B9520
     void StopAllInstances();                            // 0x005B95C0
     void SetReverbPresetName(const ECBase::ECString& name);  // 0x005B76B0
+    void FlushTransformToInstances();                   // 0x005B7710
+    void SetPosition(const Math::Vector4f* position);    // 0x0069F5E0
     void SetFromRotation(const Quaternion* quat);  // 0x007CD400
     // inline in the engine (CCCreature::UpdateSoundEmitters 0x006AA4D0): stores the position when it changed and marks the emitter dirty
     __forceinline void SetPosition(Math::Vector4f& p) { if (Vector3::NotEquals((Vector3*)&position, (Vector3*)&p)) { *(__m128*)&position = *(__m128*)&p; dirty = 1; } }

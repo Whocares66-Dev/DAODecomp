@@ -6,13 +6,20 @@
 #include "ECBase/ECString.h"
 #include <vector>
 
+extern ECBase::ECString g_emptyString;
+
 typedef std::basic_stringstream<char, std::char_traits<char>, std::allocator<char> > SS;
+template<> SS::basic_stringstream(std::ios_base::openmode mode);
+template<> SS::~basic_stringstream();
+template<> std::ostream& std::operator<<<std::char_traits<char> >(std::ostream& stream, const char* text);
 
 template<> ECBase::ECDynArray<Math::Float4>::ECDynArray(unsigned int count);
 
 template<> ECBase::ECDynArray<float>::ECDynArray(unsigned int count);
 
-template<> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count);
+template<> ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel*>::ECDynArray(unsigned int count);
+template<> void ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel*>::Clear(bool release);
+template<> void std::vector<GraphicsStructures::SpeedTreeModel*>::push_back(GraphicsStructures::SpeedTreeModel* const& value);
 
 template<> void std::vector<Math::Float4>::resize(unsigned int n);
 
@@ -23,15 +30,30 @@ template<class T> static __forceinline T* VectorData(std::vector<T>& values) {
     return 0;
 }
 
+// FUNCTION: 0x0052BF90
+bool GraphicsStructures::SpeedTreeLibrary::IsAcceptingTrees() const {
+    return acceptingTrees;
+}
+
 // FUNCTION: 0x00532E60
 GraphicsStructures::SpeedTreeModel* GraphicsStructures::SpeedTreeLibrary::FindModelByName(const ECBase::ECString& name) {
     unsigned count = models.size();
-    SpeedTreeModel** base = (GraphicsStructures::SpeedTreeModel **)(VectorData(models));
+    SpeedTreeModel** base = VectorData(models);
     for (unsigned i = 0; i < count; ++i) {
         ECBase::ECString* modelName = &base[i]->name;
         if (modelName->EqualsNoCase(const_cast<ECBase::ECString*>(&name))) return base[i];
     }
     return 0;
+}
+
+// FUNCTION: 0x005352A0
+GraphicsStructures::SpeedTreeLibrary::~SpeedTreeLibrary() {
+    unsigned count = models.size();
+    for (unsigned i = 0; i < count; ++i) {
+        SpeedTreeModel* model = models[i];
+        if (model) ::delete model;
+    }
+    models.Clear(false);
 }
 
 // FUNCTION: 0x005365C0
@@ -59,7 +81,6 @@ GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()
     }
 }
 
-// From src/Rendering/0x005369C0_GraphicsStructures_SpeedTreeLibrary_LoadWinds.cpp
 // FUNCTION: 0x005369C0
 void GraphicsStructures::SpeedTreeLibrary::LoadWinds(void* windSettings)
 {
@@ -101,4 +122,30 @@ void GraphicsStructures::SpeedTreeLibrary::LoadWinds(void* windSettings)
     }
     extraWind.SetGusting(0.5f, 0.8f, 0.8f, 0.3f, 0.6f);
     extraWind.SetWindStrengthAndDirection(0.8f, 1.0f, 0.0f, 0.0f);
+}
+
+__forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel* model, SpeedTreeModel* handle,
+    ECBase::ECString& sptName, float size, float sizeVariance) {
+    if (model->LoadTree(sptName, winds, size, sizeVariance)) {
+        models.push_back(handle);
+        return true;
+    }
+    ::delete model;
+    return false;
+}
+
+// FUNCTION: 0x00536D30
+bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString& sptName, float size, float sizeVariance) {
+    static unsigned int s_nextModelId;
+    int len = sptName.size();
+    if (len != 0) {
+        if (!(sptName == g_emptyString)) {
+            if (FindModelByName(sptName) == 0 && (flags & 1)) {
+                SpeedTreeModel* model = new SpeedTreeModel(s_nextModelId, this);
+                s_nextModelId++;
+                return AddModel(model, model, sptName, size, sizeVariance);
+            }
+        }
+    }
+    return false;
 }

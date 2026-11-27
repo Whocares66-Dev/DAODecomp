@@ -29,19 +29,6 @@ class FxTable { public: bool FUN_00A09390(const char*); };
 extern FUN_00A08C30_this* DAT_00C3FD28;
 extern FxTable DAT_00C3FD30;
 
-namespace OC3Ent { namespace Face {
-class FxActor {
-public:
-    int unk0;
-    int unk4;
-    static FxActor* FindActor(int* name);
-    static bool AddActor(FxActor* actor);
-};
-} }
-extern class {
-public:
-    void FUN_00A0A320(OC3Ent::Face::FxActor** actor);
-} *DAT_00C4BD40;
 
 namespace OC3Ent { namespace Face {
 class FxNamedObject {
@@ -127,17 +114,6 @@ OC3Ent::Face::FxName::~FxName() {
             FxFree(p, size);
         }
     }
-}
-
-// From src/ThirdParty_FaceFX/0x00A0A760_OC3Ent_Face_FxActor_AddActor.cpp
-// FUNCTION: 0x00A0A760
-bool OC3Ent::Face::FxActor::AddActor(FxActor* actor)
-{
-    if (DAT_00C4BD40 && actor && !FindActor(&actor->unk4)) {
-        DAT_00C4BD40->FUN_00A0A320(&actor);
-        return true;
-    }
-    return false;
 }
 
 // From src/ThirdParty_FaceFX/0x00A0C6C0_OC3Ent_Face_FxActorInstance_FxActorInstance.cpp

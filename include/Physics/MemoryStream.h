@@ -1,73 +1,66 @@
 #pragma once
-#include "Graphics/IMemoryFootprint.h"
-class NxStream {
-public:
-    virtual ~NxStream();
-    virtual void readByte() = 0;
-    virtual void readWord() = 0;
-    virtual void readDword() = 0;
-    virtual void readFloat() = 0;
-    virtual void readDouble() = 0;
-    virtual void readBuffer() = 0;
-    virtual void storeByte() = 0;
-    virtual void storeWord() = 0;
-    virtual void* storeDword(unsigned int value) = 0;
-    virtual void* storeDword(int value) = 0;
-    virtual void storeDouble() = 0;
-    virtual void storeBuffer() = 0;
-};
+#include "Physics/MemoryWriteStream.h"
+
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <NxPhysics.h>
+#include <NxStream.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 
 namespace Physics {
-class Inner : public Graphics::IMemoryFootprint {
-public:
-    virtual void GetMemoryFootprint(int*, int*) {}
-};
-class MemoryBuffer {
-public:
-    virtual ~MemoryBuffer();
-    virtual void readByte();
-    virtual void readWord();
-    virtual void readDword();
-    virtual void readFloat();
-    virtual void readDouble();
-    virtual void readBuffer();
-    virtual void storeByte(unsigned char);
-    virtual void slot8(int);
-    virtual void* storeDword(int);
-    virtual void storeFloatValue(float);
-    virtual void slot11(double);
-    virtual void* storeBuffer(int, int);
-    virtual MemoryBuffer* Clone();
-    Inner imf;
-};
+
 struct BufferHolder {
-    MemoryBuffer* p;
+    MemoryWriteStream* p;
     BufferHolder() : p(0) {}
-    BufferHolder(MemoryBuffer* value) : p(value) {}
+    BufferHolder(MemoryWriteStream* value) : p(value) {}
     ~BufferHolder() { delete p; }
-    MemoryBuffer* operator->() { return p; }
+    MemoryWriteStream* operator->() { return p; }
 };
-struct MemoryStreamData { int pad0[2]; int unk8; int pad1; int unk10; };
+
 class MemoryReadStream : public NxStream {
 public:
-    MemoryReadStream(int a, int b) : unk4(a), unk8(a), unkC(b) {}
+    MemoryReadStream(const NxU8* buffer, NxU32 size)
+        : data(buffer), cursor(buffer), length(size) {}
     virtual ~MemoryReadStream() {}
-    virtual void readByte(); virtual void readWord(); virtual void readDword(); virtual void readFloat(); virtual void readDouble(); virtual void readBuffer(); virtual void storeByte(); virtual void storeWord(); virtual void* storeDword(unsigned int); virtual void* storeDword(int); virtual void storeDouble(); virtual void storeBuffer();
-    int unk4, unk8, unkC;
+
+    virtual unsigned char readByte() const;  // 0x0083A580
+    virtual unsigned short readWord() const;  // 0x0083A590
+    virtual unsigned int readDword() const;  // 0x0083A5A0
+    virtual float readFloat() const;  // 0x0083A5B0
+    virtual double readDouble() const;  // 0x0083A5D0
+    virtual void readBuffer(void* destination, NxU32 size) const;  // 0x0083A5F0
+
+    virtual NxStream& storeByte(NxU8) { return *this; }
+    virtual NxStream& storeWord(NxU16) { return *this; }
+    virtual NxStream& storeDword(NxU32) { return *this; }
+    virtual NxStream& storeFloat(NxF32) { return *this; }
+    virtual NxStream& storeDouble(NxF64) { return *this; }
+    virtual NxStream& storeBuffer(const void*, NxU32) { return *this; }
+
+    const NxU8* data;  // +0x4
+    mutable const NxU8* cursor;  // +0x8
+    NxU32 length;  // +0xC
 };
+
 class MemoryStream : public Graphics::IMemoryFootprint {
 public:
-    MemoryStream();
-    virtual ~MemoryStream();
-    virtual void GetMemoryFootprint(int*, int*);
-    virtual MemoryStream* storeByte(unsigned char);
-    virtual MemoryStream* storeWord(int);
-    virtual void* storeDword(int);
-    virtual MemoryStream* storeFloat(float);
-    virtual MemoryStream* storeDouble(double);
-    virtual MemoryStream* storeBuffer(int, int);
-    virtual MemoryStream* Clone();
-    MemoryReadStream MakeReadStream();
+    MemoryStream();  // 0x00830090
+    virtual ~MemoryStream();  // 0x00830100
+    virtual void GetMemoryFootprint(int*, int*);  // 0x00830030
+    virtual MemoryStream* storeByte(unsigned char);  // 0x0082FF70
+    virtual MemoryStream* storeWord(NxU16);  // 0x0082FF90
+    virtual void* storeDword(int);  // 0x0082FFB0
+    virtual MemoryStream* storeFloat(float);  // 0x0082FFD0
+    virtual MemoryStream* storeDouble(double);  // 0x0082FFF0
+    virtual MemoryStream* storeBuffer(int, int);  // 0x00830010
+    virtual MemoryStream* Clone();  // 0x00830190
+    MemoryReadStream MakeReadStream();  // 0x00830160
     BufferHolder buffer;
 };
 }

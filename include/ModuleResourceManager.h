@@ -16,6 +16,7 @@ public:
     bool SetCurrentTree(void* name);  // 0x005FBAB0
     void SwitchTextureQuality(int oldQuality, int newQuality);  // 0x005FBD50
     void UnloadModuleResources();  // 0x005FC140
+    void LoadModuleResources(ECBase::ECString moduleName, bool async, bool loadRules, bool loadAtlas);  // 0x005FCE80
 
     ECBase::ECString loadedModuleName;  // +0x60
     RIMTree* currentTree;  // +0x7C structs.csv

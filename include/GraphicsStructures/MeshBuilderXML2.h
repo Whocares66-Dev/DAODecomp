@@ -8,6 +8,8 @@
 
 namespace GraphicsStructures {
 
+class XMLBuilder;
+
 // The mesh XML (.msh) builder. Bases from RTTI: XMLParser2::XMLBuilderBase, XMLParser2::IBuilder.
 // sizeof 0x100: the caller at 0x0055BCEE pushes 0x100 for the allocator 0x00413660 and calls the constructor 0x005831F0
 // on the result. vftable 0x00AFA9F0 (8 slots, through RTTI): 0 scalar deleting destructor 0x00582CB0, 1 StartElement
@@ -28,7 +30,7 @@ public:
     void* device;  // +0x10: the constructor's second argument (0x0058323C)
     bool field14;  // +0x14: cleared at 0x00583248
     char pad15[7];  // +0x15
-    ECBase::ECDynArray<int> field1C;  // +0x1C: ECDynArray constructor 0x0040D610 (0x0058324B), 0x10 bytes to +0x2C
+    ECBase::ECDynArray<XMLBuilder*> field1C;  // +0x1C: ECDynArray constructor 0x0040D610 (0x0058324B), 0x10 bytes to +0x2C
     bool field2C;  // +0x2C: cleared at 0x00583262
     char pad2D[3];  // +0x2D
     int field30;  // +0x30: zeroed (0x00583265)

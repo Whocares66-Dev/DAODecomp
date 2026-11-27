@@ -1,4 +1,5 @@
 #include "Equipment.h"
+#include "CRules.h"
 #include "CCCreature.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Template.h"
@@ -19,7 +20,9 @@
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class EquipmentSet;
+extern CRules* g_rules;
+
+template<> EquipmentSet& ECBase::ECDynArray<EquipmentSet>::operator[](unsigned int index);
 
 template<> void Core::VectorBase::VectorRemoveValue<void*>(void** value) throw();
 
@@ -87,7 +90,7 @@ void Equipment::RemoveItem(CCItem* item)
             slots.Remove((CCItem *)(it), -1);
             return;
         }
-        weaponSets[idx].Remove((CCItem *)(it), -1);
+        weaponSets.GetOrDefault(idx)->Remove((CCItem *)(it), -1);
     }
 }
 
@@ -113,7 +116,6 @@ int Equipment::GetSetCount()
     return weaponSets.InlineSize();
 }
 
-// From src/Game/0x00797AA0_Equipment_AddAt.cpp
 // FUNCTION: 0x00797AA0
 void Equipment::AddAt(CCItem* item, const ItemLocationKey& location)
 {
@@ -127,7 +129,7 @@ void Equipment::AddAt(CCItem* item, const ItemLocationKey& location)
         slots.Add(item, key);
     } else {
         ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(loc.slot, set));
-        weaponSets[set].Add(item, key);
+        weaponSets.GetOrDefault(set)->Add(item, key);
     }
 }
 
@@ -137,7 +139,7 @@ unsigned char Equipment::ContainsItem(void* item)
     if ((unsigned char)slots.ContainsItemOrFalse(item)) return true;
     unsigned int i = 0;
     while (i < weaponSets.InlineSize()) {
-        if ((unsigned char)weaponSets[i].ContainsItemOrFalse(item)) return true;
+        if ((unsigned char)weaponSets.GetOrDefault(i)->ContainsItemOrFalse(item)) return true;
         ++i;
     }
     return false;
@@ -149,7 +151,55 @@ CCItem* Equipment::GetItemAtLocation(const ItemLocationKey& location)
     unsigned int idx = location.set;
     if (idx >= (unsigned int)GetSetCount()) idx = activeWeaponSet.Get();
     if (idx == activeWeaponSet.Get()) return slots.ItemLocation::GetItemAt(location);
-    return weaponSets[idx].ItemIn(location.slot);
+    return weaponSets.GetOrDefault(idx)->ItemIn(location.slot);
+}
+
+// FUNCTION: 0x00797D10
+void Equipment::OnItemAdded(void* event)
+{
+    CCCreature* creature = owner;
+    if (creature != 0) {
+        const ItemMove* move = static_cast<const ItemMove*>(event);
+        unsigned int set = move->key.set;
+        if (set >= (unsigned int)GetSetCount())
+            set = activeWeaponSet.Get();
+        if (set == activeWeaponSet.Get()) {
+            if (move->itemChanged == 0)
+                creature->OnItemEquipped(move->item, move->key.slot);
+        } else if (set < (unsigned int)GetSetCount()) {
+            move->item->location = &weaponSets[set];
+        }
+
+        int ammo = 0;
+        g_rules->GetInt(6, move->item->baseItemRow, 0xe6203b7e, &ammo);
+        if (ammo != 0) {
+            ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(2, set));
+            CCItem* item = GetItemAt(key);
+            if (item == 0 || item->baseItemRow != ammo)
+                owner->MakeAmmunition(ammo, move->item, set);
+        }
+    }
+    dirty = true;
+}
+
+// FUNCTION: 0x00797E20
+void Equipment::OnItemRemoved(void* event)
+{
+    CCCreature* creature = owner;
+    if (creature != 0) {
+        const ItemMove* move = static_cast<const ItemMove*>(event);
+        unsigned int set = move->key.set;
+        if (set >= (unsigned int)GetSetCount())
+            set = activeWeaponSet.Get();
+        if (set == activeWeaponSet.Get() && move->itemChanged == 0)
+            creature->OnItemUnequipped(move->item, move->key.slot);
+
+        int ammo = 0;
+        g_rules->GetInt(6, move->item->baseItemRow, 0xe6203b7e, &ammo);
+        if (ammo != 0)
+            owner->DestroyMadeAmmo(set);
+    }
+    dirty = true;
 }
 
 // FUNCTION: 0x00797F70

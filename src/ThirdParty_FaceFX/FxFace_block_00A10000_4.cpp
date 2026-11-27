@@ -31,7 +31,6 @@ struct FxName;
 void __fastcall FUN_00A0CCF0(FxName**);
 namespace OC3Ent { namespace Face {
 void FxFree(void*, int);
-class FxName { public: ~FxName(); };
 struct FxArray {
  void* data; int size; int count;
  ~FxArray() { FxFree(data, size); data = 0; count = 0; size = 0; }

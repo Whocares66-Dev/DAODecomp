@@ -42,6 +42,22 @@ static __forceinline unsigned int GetObjectId(const GFxValue& arg)
     return (unsigned int)arg.GetNumber();
 }
 
+// an attribute's text (IAttribute::GetText fills the hidden result) for the length of one expression
+class HeldAttributeText
+{
+    int storage[sizeof(ECBase::ECString) / 4];
+
+public:
+    ~HeldAttributeText() { reinterpret_cast<ECBase::ECString*>(this)->~ECString(); }
+    HeldAttributeText(SmartData::IAttribute* attr, ECBase::ECString*& text) { text = static_cast<ECBase::ECString*>(attr->GetText(this)); }
+};
+
+// the text pointer a HeldAttributeText filled in
+static __forceinline const wchar_t* HeldText(const HeldAttributeText&, ECBase::ECString* const& text)
+{
+    return text->c_str();
+}
+
 GuiExternal::SendMessageResult::~SendMessageResult()
 {
     delete message;
@@ -131,6 +147,22 @@ void GuiExternal::AbilityExists(GuiMovie* movie, const GFxValue* args, unsigned 
     SetReturnValue(movie, GFxValue((double)found));
 }
 
+// FUNCTION: 0x0051EC60
+void GuiExternal::GetValue(GuiMovie* movie, const GFxValue* args, int mode)
+{
+    if (mode == 1 && args->GetType() == GFxValue::VT_String) {
+        SmartData::IAttribute* attr = FindAttribute(args->GetString());
+        if (attr != 0 && attr != &SmartData::g_nullAttribute) {
+            ECBase::ECString* text;
+            movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(HeldText(HeldAttributeText(attr, text), text)));
+        } else {
+            SetReturnValue(movie, GFxValue(GFxValue::VT_Null));
+        }
+    } else {
+        SetReturnValue(movie, GFxValue(GFxValue::VT_Null));
+    }
+}
+
 // FUNCTION: 0x0051EE00
 void GuiExternal::GetString(GuiMovie* movie, const GFxValue* args, int mode)
 {
@@ -214,5 +246,32 @@ void GuiExternal::GetGender(GuiMovie* movie, const GFxValue* args, unsigned int 
             gender = creature->GetGender();
         }
         SetReturnValue(movie, GFxValue((double)gender));
+    }
+}
+
+// FUNCTION: 0x007141F0
+void GuiExternal::GetItemAttributes(GuiMovie* movie, const GFxValue* args)
+{
+    CCItem* item = g_clientExoApp->GetItemById((unsigned int)args->GetNumber());
+    if (item) {
+        GFxValue values[17];
+        values[0].SetNumber((double)item->CGameObject_data.Get());
+        values[1].SetStringW(item->tagText.c_str());
+        values[2].SetStringW(item->nameAttribute.GetValueAddress()->GetText()->c_str());
+        values[3].SetStringW(item->GetDescription().GetText()->c_str());
+        values[4].SetStringW(item->iconName.c_str());
+        values[5].SetNumber((double)item->GetBaseItem());
+        values[6].SetNumber((double)item->GetEquippableSlots());
+        values[7].SetNumber((double)item->stackSize.Get());
+        values[8].SetNumber((double)item->abilityId.Get());
+        values[9].SetNumber((double)item->cost.Get());
+        values[10].SetNumber((double)item->storeFlag.Get());
+        values[11].SetBoolean(item->damaged.Get() != 0);
+        values[12].SetNumber((double)item->GetRuneSlotCount());
+        values[13].SetNumber((double)item->GetRuneSlotMask());
+        values[14].SetBoolean(item->newlyAcquired.Get());
+        values[15].SetBoolean(item->irremovable.Get());
+        values[16].SetBoolean(item->indestructible.Get());
+        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedItemAttributes", 0, values, 17, GFxMovie::SV_Sticky);
     }
 }

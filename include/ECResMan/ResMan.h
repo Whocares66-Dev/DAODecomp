@@ -56,7 +56,7 @@ public:
     void SetRimState(void* name, int state);  // 0x004C6180
     bool IsRimRegistered(void* name);  // 0x004C6270
     void UnindexSourceByType(ResourceSource* source);  // 0x004C6330
-    bool SweepClosedSources(char flag);  // 0x004C6490
+    bool SweepClosedSources(bool flag);  // 0x004C6490
     void UnregisterRimsOfSource(void* source);  // 0x004C65F0
     bool RegisterSourceMaker(unsigned int kind, void* maker);  // 0x004C6880
     bool ReleaseSourceRef(ResourceSource* source);  // 0x004C7A10

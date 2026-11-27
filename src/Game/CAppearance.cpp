@@ -3,6 +3,7 @@
 #include "AnimBase.h"
 #include "AnimModelLods.h"
 #include "C2DASource.h"
+#include "CResGFF.h"
 #include "CCItem.h"
 #include "CClientOptions.h"
 #include "CRules.h"
@@ -26,6 +27,7 @@ Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(const ECBase::ECS
 template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString& value);
 template<> void std::vector<ECBase::ECString>::resize(size_type count);
 template<> void* ECBase::ECDynArray<ECBase::ECString>::At(unsigned int index);
+template<> void std::vector<TintBlock>::push_back(const TintBlock& value);
 
 Graphics::IRenderableNode* FindEquipmentPartNode(CAppearance* app, AnimBase* model, unsigned char part);
 
@@ -54,6 +56,21 @@ __declspec(noinline) void CAppearance::SetBodyTint(int value) { bodyTint = value
 __declspec(noinline) void CAppearance::SetTattoo(unsigned char value) { tattoo = value; }
 __declspec(noinline) void CAppearance::SetEyesColor(unsigned int value) { eyesColor = value; }
 __declspec(noinline) void CAppearance::SetSkinTint(int value) { skinTint = value; }
+
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+
+static __forceinline int ReadAppearanceInt(CResGFF* gff, unsigned int* handle, char* name, int* success, unsigned int value)
+{
+    return gff->ReadFieldINT(handle, name, success, value);
+}
+
+template<class T> static __forceinline T Snapshot(const T& field)
+{
+    T value = field;
+    _ReadWriteBarrier();
+    return value;
+}
 
 // From src/Game/0x006A6B90_CAppearance_UpdateHeadPartVisibility.cpp
 // FUNCTION: 0x006A6B90
@@ -341,7 +358,6 @@ unsigned char CAppearance::SlotOfInventorySlot(unsigned int inventorySlot)
     }
 }
 
-// From src/Game/0x00748240_CAppearance_ClearSlots.cpp
 // FUNCTION: 0x00748240
 void CAppearance::ClearSlots()
 {
@@ -381,6 +397,30 @@ float CAppearance::ForScript_GetCreatureGoreLevel()
     }
     return gore[0];
 }
+
+#pragma inline_depth(0)
+
+// From src/Game/0x00748550_CAppearance_EquipmentVariationTable.cpp
+// FUNCTION: 0x00748550
+C2DASource* CAppearance::EquipmentVariationTable(unsigned int slot)
+{
+    C2DASource* result = 0;
+    unsigned short baseItem = GetSlotBaseItem((unsigned char)slot);
+    unsigned char variation = GetSlotVariation((unsigned char)slot);
+    if (variation != 0xff && baseItem != 0xffff) {
+        int table;
+        if (g_rules->GetInt(6, baseItem, 0x43b54707, &table) == true) {
+            GdaStore* store = g_rules->gdaStore;
+            result = store->FindTable(table);
+        }
+    } else {
+        GdaStore* store = g_rules->gdaStore;
+        result = store->FindTable(0x50);
+    }
+    return result;
+}
+
+#pragma inline_depth()
 
 // FUNCTION: 0x007485D0
 int CAppearance::GetSlotSoundMatType(unsigned int slot)
@@ -494,6 +534,89 @@ void CAppearance::SizeFromAprBase(unsigned short type)
     SetRadius(radius);
     SetHeight(height);
 }
+
+#pragma inline_depth(0)
+
+// From src/Game/0x00748AE0_CAppearance_ReadFromGff3.cpp
+// FUNCTION: 0x00748AE0
+void* __cdecl CAppearance::ReadFromGff3(CAppearance* self, CResGFF* a, unsigned int* b, void* c)
+{
+    void* success;
+    unsigned int handle;
+    unsigned int tmp;
+    unsigned int elem;
+    a->GetStruct((int*)&handle, b, "Appearance Data");
+    ((unsigned char*)&tmp)[0] = self->gender;
+    self->SetGender(a->ReadFieldBYTE(&handle, "Gender", (int*)&success, tmp));
+    unsigned short at = self->appearanceType;
+    int t = ReadAppearanceInt(a, &handle, "Appearance_Type", (int*)&success, (unsigned int)at);
+    self->SizeFromAprBase((unsigned short)t);
+    self->SetOriginalType(Snapshot(self->appearanceType));
+    int v = ReadAppearanceInt(a, &handle, "BodyTintMask", (int*)&success, self->bodyTintMask);
+    self->SetBodyTintMask(v);
+    v = ReadAppearanceInt(a, &handle, "BodyTint", (int*)&success, self->bodyTint);
+    self->SetBodyTint(v);
+    self->originalBodyTint = Snapshot(self->bodyTint);
+    _ReadWriteBarrier();
+    self->originalBodyTintMask = Snapshot(self->bodyTintMask);
+    v = ReadAppearanceInt(a, &handle, "SkinTint", (int*)&success, self->skinTint);
+    self->SetSkinTint(v);
+    v = ReadAppearanceInt(a, &handle, "TattooTint", (int*)&success, self->tattooTint);
+    self->SetTattooTint(v);
+    unsigned int eyes = ReadAppearanceInt(a, &handle, "EyesColor", (int*)&success, self->eyesColor);
+    self->SetEyesColor(eyes);
+    int hair = ReadAppearanceInt(a, &handle, "HairColor", (int*)&success, self->hairColor);
+    self->SetHairColor(hair);
+    ((unsigned char*)&tmp)[0] = self->tattoo;
+    self->SetTattoo(a->ReadFieldBYTE(&handle, "Tattoo", (int*)&success, tmp));
+    {
+        self->SetMorphName(&a->ReadFieldCExoString(&handle, "HeadMorph", (int*)&success, self->headMorphName));
+    }
+    char list[20];
+    a->GetList(list, &handle, "PartList");
+    if (a->GetListCount(list) < 6)
+        tmp = a->GetListCount(list);
+    else
+        tmp = 6;
+    unsigned int n = tmp;
+    unsigned char index = 0;
+    if (index < n) {
+        do {
+            if (a->GetListElement(&elem, list, index) == 1) {
+                unsigned int part = a->GetStructType(&elem);
+                self->SetHeadPartVariation((unsigned char)part, a->ReadFieldBYTE(&elem, "PartVariation", (int*)&success, self->GetHeadPartVariation((unsigned char)part)));
+            }
+            index = index + 1;
+        } while (index < n);
+    }
+    return success;
+}
+
+// From src/Game/0x00748DA0_CAppearance_SetSlotFromItem.cpp
+// FUNCTION: 0x00748DA0
+void CAppearance::SetSlotFromItem(unsigned int inv_slot, const void* item_)
+{
+    const CCItem* item = static_cast<const CCItem*>(item_);
+    unsigned char variation = item->variation;
+    unsigned char value = item->heraldry;
+    int value_01 = const_cast<CCItem*>(item)->materialType.Get();
+    int value_00 = item->tintOverride;
+    unsigned char slot = SlotOfInventorySlot(inv_slot);
+    if (slot != 0xff) {
+        SetSlotBaseItem(slot, item->baseItemRow);
+        SetSlotVariation(slot, variation);
+        SetSlotHeraldry(slot, value);
+        SetSlotMaterialType(slot, value_01);
+        SetSlotTintOverride(slot, value_00);
+    }
+    int v = item->bodyTintMaskOverride;
+    if (v != 0) {
+        SetBodyTint(item->bodyTintOverride);
+        SetBodyTintMask(v);
+    }
+}
+
+#pragma inline_depth()
 
 // FUNCTION: 0x00748E60
 int CAppearance::ReadFields(void* a, void* b, void* c)
@@ -834,6 +957,48 @@ bool CAppearance::HeadModels(ECBase::ECDynArray<ECBase::ECString>* names, bool f
             else
                 names->push_back(model);
         }
+    }
+    return true;
+}
+
+// FUNCTION: 0x0074B7E0
+bool CAppearance::BodyModels(std::vector<ECBase::ECString>* names, ECBase::ECDynArray<TintBlock>* tints)
+{
+    ECBase::ECString e8;
+    unsigned char count = 3;
+    if (IsChestClothing()) {
+        count = 1;
+    } else if (IsChestMassiveNoBoots()) {
+        count = 2;
+    }
+    union { unsigned int value; unsigned char byte; } slot;
+    slot.byte = 0;
+    if (slot.byte < count) {
+        do {
+            e8 = PartModelName(slot.value, 0, true);
+            if (e8.size() != 0) {
+                names->push_back(e8);
+                TintBlock cc;
+                LoadSlotTints(&cc, slot.value);
+                EquipmentPartName(&cc.name, slot.value);
+                tints->push_back(cc);
+            }
+            slot.byte++;
+        } while (slot.byte < count);
+    }
+    e8 = PartModelName(4, 0, true);
+    if (e8.size() != 0) {
+        TintBlock cc;
+        LoadSlotTints(&cc, 4);
+        EquipmentPartName(&cc.name, 4u);
+        tints->push_back(cc);
+    }
+    e8 = PartModelName(5, 0, true);
+    if (e8.size() != 0) {
+        TintBlock cc;
+        LoadSlotTints(&cc, 5);
+        EquipmentPartName(&cc.name, 5u);
+        tints->push_back(cc);
     }
     return true;
 }

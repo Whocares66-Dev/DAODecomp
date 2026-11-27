@@ -1,7 +1,9 @@
+#include <new>
 #include <vector>
 template<> unsigned int std::vector<unsigned int>::size() const;
 template<> void std::vector<unsigned int>::_Tidy() throw();
 #include "GameModeLoading.h"
+#include "GameModePregameData.h"
 #include "GameModeLoadingState.h" // verified class header (tools/adopt.py)
 #include "AIMaster.h"
 #include "CCArea.h"
@@ -10,6 +12,8 @@ template<> void std::vector<unsigned int>::_Tidy() throw();
 #include "CCCreature.h"
 #include "CCModule.h"
 #include "CCObject.h"
+#include "CResRef.h"
+#include "Gff4/StructReader.h"
 #include "CCParty.h"
 #include "CCPlayer.h"
 #include "CCWayPoint.h"
@@ -21,7 +25,6 @@ template<> void std::vector<unsigned int>::_Tidy() throw();
 #include "GUI/GUIWorldMap.h"
 #include "GameModeController.h"
 #include "GameModeCutsceneData.h"
-#include "GameModePregameData.h"
 #include "IGUISystem.h"
 #include "IRoomLayout.h"
 #include "Journal.h"
@@ -177,6 +180,70 @@ void GameModeLoading::Enter()
         }
     }
 }
+
+// From src/GameModes/0x006C5A60_GameModeLoading_FailLoad.cpp
+#pragma code_seg(push, ".text$FailLoad")
+// FUNCTION: 0x006C5A60
+void GameModeLoading::FailLoad(int code)
+{
+    GameModeLoadingState* st = state;
+    unsigned int stringId = 0;
+    switch (GetLoadKind()) {
+    case 2:
+    case 8:
+        stringId = 0x609f6;
+        break;
+    case 4:
+    case 5:
+    case 7:
+        stringId = 0x609f8;
+        break;
+    }
+    ECBase::ECString text;
+    switch (code) {
+    case 0x11:
+        text.Assign(L"COULD NOT LOAD IFO");
+        break;
+    case 0x12:
+        text.Assign(L"LOAD AREA FAILED");
+        break;
+    case 0x21:
+        stringId = 0x5b697;
+        text.Assign(L"BAD SAVE GAME");
+        break;
+    case 0x22:
+        stringId = 0x609f7;
+        text.Assign(L"VERSION MISMATCH");
+        break;
+    case 0x23:
+        stringId = 0x609f7;
+        text.Assign(L"FAILED CHARACTER LOAD");
+        break;
+    }
+    g_clientExoApp->UnloadModule();
+    g_clientExoApp->DeleteSaveGame();
+    st->failCode = code;
+    SetLoadKind(0);
+    PopupData* popup = 0;
+    if (stringId != 0) {
+        popup = new PopupData();
+        popup->first.SetStringId(stringId);
+        reinterpret_cast<unsigned char&>(popup->pad138) = 0;
+        popup->locs28[0].SetStringId(0x4f76b);
+        popup->slots[0].Assign(L"GUI.DialogBoxClosed");
+    }
+    void* storage = ::operator new(sizeof(GameModePregameData));
+    GameModePregameData* data;
+    if (storage != 0) {
+        data = new (storage) GameModePregameData;
+        data->unk4 = -1;
+        data->popup = popup;
+    } else {
+        data = 0;
+    }
+    g_clientExoApp->SetGameMode(8, 0, data);
+}
+#pragma code_seg(pop)
 
 // From src/GameModes/0x006C5C50_GameModeLoading_SwitchToArrivalArea.cpp
 // FUNCTION: 0x006C5C50
@@ -480,6 +547,90 @@ void GameModeLoading::RegisterAreaToken()
         j->RebuildPlotGivers();
         j->RebuildPlotDestinations();
     }
+}
+
+namespace {
+// ReadWStringById constructs its ECString in caller-provided storage.
+class ArrivalResourceName {
+public:
+    __forceinline ArrivalResourceName(Gff4::StructReader& row, unsigned int id,
+                                     const ECBase::ECString& fallback, ECBase::ECString*& result)
+    {
+        result = static_cast<ECBase::ECString*>(row.ReadWStringById(storage, id, const_cast<ECBase::ECString*>(&fallback)));
+    }
+
+    __forceinline ~ArrivalResourceName()
+    {
+        reinterpret_cast<ECBase::ECString*>(storage)->~ECString();
+    }
+
+private:
+    unsigned int storage[sizeof(ECBase::ECString) / sizeof(unsigned int)];
+};
+}
+
+// From src/GameModes/0x006C7080_GameModeLoading_ReadArrivalPoint.cpp
+// FUNCTION: 0x006C7080
+bool GameModeLoading::ReadArrivalPoint(ArrivalPoint* ap)
+{
+    bool result = false;
+    Gff4::StructReader row = g_clientExoApp->GetModule()->GetAreaRowByTag(ap->areaTag);
+    if (row.dataPtr == 0) {
+        return false;
+    }
+    CResRef* areaRef = reinterpret_cast<CResRef*>(&ap->areaResRef);
+    ECBase::ECString* name;
+    areaRef->SetFromWString((ArrivalResourceName(row, 0xcdd, ECBase::ECString(), name), *name));
+    ModuleResourceManager* mgr = g_clientExoApp->moduleResourceManager;
+    if (mgr) {
+        ECBase::ECString area;
+        mgr->GetAreaListName(&area);
+        if (areaRef->EqualsWString(&area) && g_clientExoApp->GetModule()->areaList) {
+            CCPlayer* player = g_clientExoApp->player;
+            if (player && player->GetControlledCreature()) {
+                CCObject* object = player->GetControlledCreature()->GetCreature();
+                CSAreaList* list = g_clientExoApp->GetModule()->areaList;
+                CCArea* found = reinterpret_cast<CCArea*>(list->FindArea(&ap->areaTag));
+                if (found) {
+                    unsigned int current = object->areaId;
+                    if (current == found->CGameObject_data.Get()) {
+                        return false;
+                    }
+                    CCWayPoint* wp = static_cast<CCWayPoint*>(g_clientExoApp->GetWayPointById(
+                        g_clientExoApp->GetModule()->GetWaypointIdByTag(&ap->waypointTag)));
+                    if (!ap->waypointTag.empty() && wp) {
+                        ap->position = wp->position;
+                        ap->facing = wp->orientation;
+                    } else {
+                        __declspec(align(16)) Vector3 down(0.0f, 0.0f, -1.0f);
+                        bool isDown = Vector3::Equals(reinterpret_cast<const Vector3*>(&ap->facing), &down);
+                        Pathfinding::Vector4f v;
+                        v.x = 0.0f;
+                        v.y = 0.0f;
+                        v.z = 0.0f;
+                        ap->position = v;
+                        if (isDown) {
+                            v.x = 0.0f;
+                            v.y = 0.0f;
+                            v.z = -1.0f;
+                            ap->facing = v;
+                        } else {
+                            v.x = 0.0f;
+                            v.y = 1.0f;
+                            v.z = 0.0f;
+                            ap->facing = v;
+                        }
+                    }
+                    SetLoadKind(5);
+                    result = true;
+                }
+            }
+        } else {
+            SetLoadKind(4);
+            result = true;
+        }
+    }
+    return result;
 }
 
 // From src/GameModes/0x006C7380_GameModeLoading_UpdateAreaTransition.cpp

@@ -56,7 +56,15 @@ public:
     bool unkD0;                         // +0xD0 set true by the ctor
     UInt8 pad_00D1[3];
     TextDocumentListener TextDocListener;   // +0xD4..+0xE7 (0x14 bytes)
-    void* pShadow;                      // +0xE8 zeroed by the ctor
+    struct ShadowParams : public GNewOverrideBase  // read by Display 0x0092C080
+    {
+        ShadowParams(GASStringContext* psc);  // 0x0092DDB0
+        GColor ShadowColor;                 // +0x00 blue, green, red bytes at +0, +1, +2
+        GASString ShadowStyleStr;           // +0x04 the context's empty builtin, stored by the constructor 0x0092DDB0
+        GTL::garray<GPointF> ShadowOffsets; // +0x08 data, +0x0C size
+        GTL::garray<GPointF> TextOffsets;   // +0x14 data, +0x18 size
+    };
+    ShadowParams* pShadow;              // +0xE8 zeroed by the ctor
     GPtr<GASTextFieldObject> ASTextFieldObj;  // +0xEC new 0x3C object (ctor 0x00929900) stored with release of the old
     void* pImageDescAssoc;              // +0xF0 zeroed by the ctor; lazily allocated pointer
 
@@ -69,13 +77,66 @@ public:
     bool IsPassword() const { return (Flags & Flags_Password) != 0; }
     void SetMouseWheelEnabled(bool v = true) { (v) ? Flags |= Flags_MouseWheelEnabled : Flags &= (~Flags_MouseWheelEnabled); }
     bool IsReadOnly() const { return (pDocument->GetEditorKit()) ? pDocument->GetEditorKit()->IsReadOnly() : pDef->IsReadOnly(); }
+    bool IsSelectable() const { return (pDocument->GetEditorKit()) ? pDocument->GetEditorKit()->IsSelectable() : pDef->IsSelectable(); }
+    void SetAutoSize(bool v = true) { (v) ? Flags |= Flags_AutoSize : Flags &= (~Flags_AutoSize); }
+    bool IsAutoSize() const { return (Flags & Flags_AutoSize) != 0; }
+    bool IsNoTranslate() const { return (Flags & Flags_NoTranslate) != 0; }
+    bool IsCondenseWhite() const { return (Flags & Flags_CondenseWhite) != 0; }
+    bool IsHandCursor() const { return (Flags & Flags_HandCursor) != 0; }
+    bool IsMouseWheelEnabled() const { return (Flags & Flags_MouseWheelEnabled) != 0; }
+    bool DoesUseRichClipboard() const { return (Flags & Flags_UseRichClipboard) != 0; }
+    bool DoesAlwaysShowSelection() const { return (Flags & Flags_AlwaysShowSelection) != 0; }
+    bool IsNoAutoSelection() const { return (Flags & Flags_NoAutoSelection) != 0; }
+    bool IsIMEDisabledFlag() const { return (Flags & Flags_IMEDisabled) != 0; }
 
     GFxTextEditorKit* CreateEditorKit();  // 0x00920760
     void SetInitialFormatsAsDefault();    // 0x009267E0
     void SetTextValue(const char* pnewText, bool html); // 0x00928BB0
     void UpdateVariable();                // 0x00920A60
-    void UpdateTextFromVariable();        // 0x00929B70
+    bool UpdateTextFromVariable();        // 0x00929B70
+    void NotifyChanged();                 // 0x00927440
+    bool IsUrlUnderMouseCursor(UInt mouseIndex, GPointF* ppnt = NULL, GRange* purlRangePos = NULL);  // 0x0092BCE0
+    // Slot 91 of 0x00B49FCC; GASTextField in GFxText.h has no such slot, so it stays a plain member.
+    GFxFontResource* GetFontResource();   // 0x00923C40
 
+    // Overrides of virtuals the bases already declare (no new slot; the exe's slot of each is noted).
+    virtual GFxASCharacter* GetTopMostMouseEntity(const GPointF& pt, bool testAll = false,
+                                                  const GFxASCharacter* ignoreMC = NULL);  // 0x0092AD00 slot 43
+    virtual bool IsFocusEnabled() const;               // 0x0092AF80 slot 46
+    virtual bool PointTestLocal(const GPointF& pt, UInt8 hitTestMask = 0) const;  // 0x0092B020
+    virtual bool OnMouseWheelEvent(int mwDelta);      // 0x0092B3A0
+    virtual void OnEventUnload();                      // 0x0092B4B0
+    virtual bool OnButtonEvent(const GFxEventId& id); // 0x0092BD90 slot 55
+    virtual void AdvanceFrame(bool nextFrame, Float framePos = 0.0f);  // 0x0092E0F0
+    virtual UInt GetCursorType() const;                // 0x0092AFD0 slot 72
+    virtual void SetSelection(SPInt beginIndex, SPInt endIndex);  // 0x0092B0F0 slot 73
+    virtual SPInt GetCaretIndex();                     // 0x0092B160 slot 74
+    virtual UPInt GetBeginIndex();                     // 0x0092B1C0 slot 75
+    virtual void SetOverwriteMode(bool overwMode = true);  // 0x0092B440 slot 77
+    virtual void SetWideCursor(bool wideCursor = true);    // 0x0092B470 slot 78
+    virtual void ReplaceText(const wchar_t* ptext, UPInt beginPos, UPInt endPos,
+                             UPInt textLen = GFC_MAX_UPINT);  // 0x009275A0 slot 79
+    virtual bool IsIMEEnabled() const;                 // 0x0092B510 slot 80
+    virtual void CreateCompositionString();            // 0x00923D10 slot 81
+    virtual void ReleaseCompositionString();           // 0x00922110 slot 83
+    virtual void SetCompositionStringText(const wchar_t* pstr, UPInt len);  // 0x00922140 slot 85
+    virtual void SetCompositionStringPosition(UPInt pos);    // 0x009221A0 slot 86
+    virtual UPInt GetCompositionStringPosition() const;      // 0x00922200 slot 87
+    virtual UPInt GetCompositionStringLength() const;        // 0x00922240 slot 88
+    virtual void SetCursorInCompositionString(UPInt pos);    // 0x00922290 slot 89
+    virtual void HighlightCompositionStringText(UPInt posInCompStr, UPInt len,
+                                                GFxTextIMEStyle::Category hcategory);  // 0x009222F0 slot 90
+    virtual GRectF GetCursorBounds(UPInt cursorPos, Float* phscroll = NULL, Float* pvscroll = NULL);  // 0x00923B60 slot 92
+    virtual UInt32 GetSelectedTextColor() const;       // 0x00922350 slot 93
+    virtual UInt32 GetSelectedBackgroundColor() const; // 0x00922370 slot 94
+
+    // Slot 24 of the vftable 0x00B49FCC is this function, and it takes the context alone (ret 4). GFxCharacter.h declares
+    // that slot's Display with a second StackData argument, so a virtual here would add a 96th slot: it stays a plain
+    // member until the base declaration is corrected.
+    void Display(GFxDisplayContext& context);  // 0x0092C080
+
+    virtual UInt32 GetStandardMemberBitMask() const;  // 0x0092AAC0
+    virtual GRectF GetBounds(const Matrix& t) const;  // 0x0092C050
     virtual GASObject* GetASObject();  // 0x0092AC70
     virtual GASObject* GetASObject() const;  // 0x0092AC70
 
@@ -84,7 +145,7 @@ public:
     void ProceedImageSubstitution(const GASFnCall& fn, int idx, const GASValue* pve);  // 0x00929080
 
     // Virtual slots: the vftable 0x00B49FCC has 95 slots and GASTextField (the base, as in the exe's RTTI) accounts for all
-    // of them; no override is redeclared here. Note: the exe's GFxASCharacter vftable 0x00B4E984 has 73 slots
+    // of them; the overrides above add none. Note: the exe's GFxASCharacter vftable 0x00B4E984 has 73 slots
     // (slot 72 = 0x004137B0, Stub::ReturnZero) and GFxCharacter's 0x00B4E71C has 41, one more each than
     // GFxCharacter.h declares, so slots 72..94 of this class are not proven to be the names GASTextField gives them.
 };

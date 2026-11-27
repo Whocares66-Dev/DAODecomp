@@ -18,9 +18,12 @@
 #include "ECLog.h"
 #include "HttpManager.h"
 #include "Online/HttpRequest.h"
+#include "CTlkTable.h"
+#include "ECFileAccess/Aliases.h"
 
 extern AddInsManager g_addInsManager;
 extern CClientOptions* g_ClientOptions;
+extern CTlkTable* g_tlkTable;
 
 template<> void* ECBase::ECDynArray<AddInItem>::At(unsigned int);
 
@@ -225,6 +228,69 @@ void OfferManager::SendAddInTelemetry()
     }
 }
 
+static __forceinline AddInItem& AtIndex(ECBase::ECDynArray<AddInItem>& arr, unsigned int n)
+{
+    if (arr.RawFirst() != 0 && n < arr.size())
+        return arr.ElementAt(n);
+    return ECBase::ECDynArray<AddInItem>::s_default;
+}
+
+static __forceinline const ECBase::ECString& FindAlias(const ECBase::ECString& name)
+{
+    return ECFileAccess::Aliases::Get()->Find(name);
+}
+
+// FUNCTION: 0x00499A30
+int OfferManager::SetAddInModuleSources(ECBase::ECString* module, unsigned char mount)
+{
+    int count = 0;
+    ECBase::ECString path(L"module");
+    ECBase::ECString locale;
+    if (g_ClientOptions != 0) {
+        locale = *g_ClientOptions->attr118.GetValueAddress();
+    }
+
+    int priority = 200000;
+    for (int i = (int)addIns0.InlineSize() - 1; i >= 0; --i) {
+        if (AtIndex(addIns0, i).w54.ToLowerAscii() == module->ToLowerAscii()) {
+            ECBase::ECString name = AtIndex(addIns0, i).w38.ToLowerAscii();
+            ReplaceAllStr(name, " ", "");
+            if (mount != 0) {
+                if (!AtIndex(addIns0, i).unk1a6 && AtIndex(addIns0, i).unk1a8) {
+                    bool ok = true;
+                    ok &= AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &path, priority, false);
+                    ok &= AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(path + FindAlias("CAMP_DATA")), priority, true);
+                    ok &= AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(path + FindAlias("CAMP_ENV")), priority, true);
+                    ok &= AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_SOUND")), priority - 1, true);
+                    ok &= AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_VO")), priority - 2, true);
+                    ok &= AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(path + FindAlias("CAMP_LOCALE") + locale + L"\\"), priority - 4, true);
+                    ok &= AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(path + FindAlias("CAMP_PATCH")), priority - 5, true);
+                    ok &= AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(path + FindAlias("CAMP_OVERRIDE")), priority - 6, true);
+                    g_tlkTable->LoadTables(name);
+                    if (ok) {
+                        ++count;
+                    }
+                    ((AddInItem*)addIns0.At(i))->unk1a6 = 1;
+                }
+            } else if (AtIndex(addIns0, i).unk1a6) {
+                g_tlkTable->UnloadFile(name);
+                path = AtIndex(addIns0, i).w38 + L"\\" + "module";
+                ReleaseOfferSource(path + FindAlias("CAMP_OVERRIDE"));
+                ReleaseOfferSource(path + FindAlias("CAMP_PATCH"));
+                ReleaseOfferSource(path + FindAlias("CAMP_LOCALE") + locale + L"\\");
+                ReleaseOfferSource(path + FindAlias("CAMP_AUDIO_VO"));
+                ReleaseOfferSource(path + FindAlias("CAMP_AUDIO_SOUND"));
+                ReleaseOfferSource(path + FindAlias("CAMP_ENV"));
+                ReleaseOfferSource(path + FindAlias("CAMP_DATA"));
+                ReleaseOfferSource(path + L"\\");
+                AtIndex(addIns0, i).unk1a6 = 0;
+            }
+        }
+        priority -= 7;
+    }
+    return count;
+}
+
 // FUNCTION: 0x0049A730
 void OfferManager::SetOfferSeen(int offerId, bool seen)
 {
@@ -260,6 +326,49 @@ void OfferManager::ResolveAddInImage(unsigned int index)
 static __forceinline ECBase::ECString* TelemetryText(const ECBase::ECString& text)
 {
     return const_cast<ECBase::ECString*>(&text);
+}
+
+// FUNCTION: 0x0049AA90
+bool OfferManager::RegisterAddInSources()
+{
+    ECBase::ECString locale;
+    if (g_ClientOptions != 0) {
+        locale = *g_ClientOptions->attr118.GetValueAddress();
+        ApplyTextureQuality(g_ClientOptions->texturePack.Get());
+    }
+    ECBase::ECString core(L"core");
+    int priority = 200000;
+    for (int i = (int)addIns0.InlineSize() - 1; i >= 0; --i) {
+        ECBase::ECString name(AtIndex(addIns0, i).w38);
+        ReplaceAllStr(name, " ", "");
+        ECBase::ECString tlk = name + L"_c";
+        if (!AtIndex(addIns0, i).unk1a5 && AtIndex(addIns0, i).unk1a8) {
+            switch (AtIndex(addIns0, i).unk138) {
+            case 0:
+                ReleaseOfferSource(AtIndex(addIns0, i).w38);
+                AddOfferSource(&AtIndex(addIns0, i).w38, &(AtIndex(addIns0, i).w38 + L"\\"), priority, true);
+                ResolveAddInImage(i);
+                g_tlkTable->LoadTables(tlk);
+                break;
+            case 1:
+            case 2:
+                AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &core, priority, false);
+                AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(core + FindAlias("CAMP_DATA")), priority, true);
+                AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(core + FindAlias("CAMP_ENV")), priority, true);
+                AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_SOUND")), priority - 1, true);
+                AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_VO")), priority - 2, true);
+                AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(core + FindAlias("CAMP_LOCALE") + locale + L"\\"), priority - 4, true);
+                AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(core + FindAlias("CAMP_PATCH")), priority - 5, true);
+                AddOfferSource(&((AddInItem*)addIns0.At(i))->w38, &(core + FindAlias("CAMP_OVERRIDE")), priority - 6, true);
+                ResolveAddInImage(i);
+                g_tlkTable->LoadTables(tlk);
+                break;
+            }
+            AtIndex(addIns0, i).unk1a5 = 1;
+        }
+        priority -= 7;
+    }
+    return true;
 }
 
 // FUNCTION: 0x0049B310
@@ -429,6 +538,38 @@ bool OfferManager::RequestWalletBalance()
     return false;
 }
 
+// FUNCTION: 0x004A14B0
+bool OfferManager::RequestPurchase(ECBase::ECDynArray<int> ids)
+{
+    if (!EclipseGame::Get() || ids.InlineSize() == 0 || !EclipseGame::Get()->GetOnlineFeatures()->unkDE)
+        return false;
+
+    HttpManager* manager = EclipseGame::Get()->GetOnlineFeatures()->httpManager;
+    Online::HttpRequest request(0x16, true);
+    ECBase::ECString products;
+    for (unsigned i = 0; i < ids.InlineSize(); ++i) {
+        if (EclipseGame::Get()) {
+            ECBase::ECString id(static_cast<long>(ids[i]), 0);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(
+                0x47414D45, 0x504F5043, &id, 0);
+        }
+        if (i != 0)
+            products.append(1, L',');
+        ECBase::ECString::Format(&products, L"%s%s%d", products.c_str(), L"OFB-DRGN:", ids[i]);
+    }
+    request.parameters[L"products"] = products;
+    if (manager) {
+        manager->QueueRequest(&request);
+        if (!Stub::ReturnFalse() && EngineServices::Get()) {
+            ECLog::Log(static_cast<ECLog*>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x615,
+                       0x2e, L"Purchase request: %s.", products.c_str());
+        }
+        ECBase::ECString::Format(&products, L"products=%s", products.c_str());
+        return true;
+    }
+    return false;
+}
+
 // FUNCTION: 0x004A1780
 bool OfferManager::RequestEntitlements()
 {
@@ -507,8 +648,8 @@ OfferManager::~OfferManager()
 // FUNCTION: 0x004A3CC0
 void OfferManager::SnapshotAddInItems()
 {
-    std::vector<AddInItem>* list = &addIns;
-    reinterpret_cast<ECBase::ECDynArray<AddInItem>*>(list)->Clear(false);
+    addIns.Clear(false);
+    std::vector<AddInItem>& list = addIns;
 
     for (unsigned int i = 0; i < addIns0.GetCount(); ++i) {
         AddInItem* v;
@@ -516,7 +657,7 @@ void OfferManager::SnapshotAddInItems()
             v = &ECBase::ECDynArray<AddInItem>::s_default;
         else
             v = (AddInItem* volatile&)addIns0.RawFirstRef() + i;
-        list->push_back(*v);
+        list.push_back(*v);
     }
 }
 
@@ -527,6 +668,19 @@ void OfferManager::ReloadOffers()
     ClearContentLists();
     ClearAddInItems();
     LoadOffers();
+}
+
+// FUNCTION: 0x004A48C0
+OfferManager::OfferManager()
+    : addIns0(0), addIns(0), addIns2(0), u30(0), u40(0), u50(0), u60(0), offers70(0), offers80(0)
+{
+    unk99 = 0;
+    LoadOffers();
+    SnapshotAddInItems();
+    unk90 = 0;
+    unk91 = 0;
+    unk98 = 0;
+    unk9A = 0;
 }
 
 // FUNCTION: 0x004A5F10

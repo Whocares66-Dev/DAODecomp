@@ -1,75 +1,44 @@
 #include "GUI/GUICharacterRecord.h"
 #include "GUI/GUIScene.h"
 #include "GUI/GUIPaperdoll.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/ScaleformManager.h"
+#include "AIMaster.h"
+#include "CClientExoApp.h"
+#include "CCCreature.h"
+#include "CCModule.h"
+#include "CScriptEvent.h"
+#include "ECBase/ECString.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "SmartData/TokenManager.h"
 
-namespace GUI {
-class PendingObject
+extern GUI::ScaleformManager* g_scaleformManager;
+
+Messages::ClassInfo GUI::GUICharacterRecord::s_classInfo = { -1, 0 };
+
+typedef SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification> SelectedCharAttribute;
+
+static __forceinline void ClearRecordToken(const ECBase::ECString& name)
 {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Release(int flags);
-};
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->tokens.GetMemberId((void*)&name));
 }
 
-
-class CScriptTargetStub {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void SetCompletion(float value);
-};
-
-class ScriptBackend {
-public:
-    int pad0[0xc4 / 4];
-    CScriptTargetStub sub;
-    void ForScript_SetGameCompletionPercentage(float param_1);
-};
-
-static __forceinline float MaxF(float a, float b) { return a <= b ? b : a; }
-
-static __forceinline float MinF(float a, float b) { return b <= a ? b : a; }
-
-static __forceinline float Fix(float& p, float o)
+static __forceinline void RegisterRecordAttribute(
+    SmartData::IAttribute* attributes, SmartData::IAttribute* member, const ECBase::ECString& name)
 {
-    if (p <= 0.0f) {
-        p = 0.0f;
-    }
-    if (100.0 <= p) {
-        return 100.0f;
-    }
-    return MaxF(o, 0.0f);
+    unsigned int hash = Crc32Wide(name.c_str(), name.size());
+    attributes->AddMember(hash, member);
+    attributes->SetMemberName(const_cast<ECBase::ECString*>(&name), hash);
 }
 
-// From src/GUI/0x0073BF30_GUI_GUICharacterRecord_Close.cpp
 // FUNCTION: 0x0073BF30
 void GUI::GUICharacterRecord::Close()
 {
-    PendingObject* p = (GUI::PendingObject*)(paperdoll);
-    if (p != 0) {
-        p->Release(1);
+    if (paperdoll != 0) {
+        delete paperdoll;
         paperdoll = 0;
     }
     GUIScene::Close();
@@ -85,7 +54,7 @@ void GUI::GUICharacterRecord::UpdatePaperdoll(float dt)
 }
 
 // FUNCTION: 0x0073BF80
-void ScriptBackend::ForScript_SetGameCompletionPercentage(float param_1)
+void GUI::GUICharacterRecord::ForScript_SetGameCompletionPercentage(float param_1)
 {
     float v;
     if (param_1 > 0.0f) {
@@ -102,12 +71,92 @@ void ScriptBackend::ForScript_SetGameCompletionPercentage(float param_1)
     } else {
         v = 100.0f;
     }
-    sub.SetCompletion(v);
+    attr.Set(v);
 }
 
-// From src/GUI/0x0073C3B0_GUI_GUICharacterRecord_Clone.cpp
+// FUNCTION: 0x0073BFF0
+GUI::GUICharacterRecord::~GUICharacterRecord()
+{
+    ClearRecordToken("GUICharacterRecord");
+    if (paperdoll != 0) {
+        paperdoll->UnregisterToken();
+    }
+    delete paperdoll;
+}
+
+// FUNCTION: 0x0073C110
+Messages::ClassInfo* GUI::GUICharacterRecord::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// The executable leaves EAX unspecified when the class is already registered.
+#pragma warning(push)
+#pragma warning(disable: 4715 4716)
+// FUNCTION: 0x0073C140
+int GUI::GUICharacterRecord::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+        }
+    }
+}
+#pragma warning(pop)
+
+// FUNCTION: 0x0073C180
+GUI::GUICharacterRecord::GUICharacterRecord(const GUICharacterRecord& other)
+    : GUIScene(other), paperdoll(other.paperdoll), attr(other.attr)
+{
+}
+
+// FUNCTION: 0x0073C1D0
+void GUI::GUICharacterRecord::OnShow()
+{
+    int creature;
+    DragonAgeGUISystem* gui = (DragonAgeGUISystem*)g_clientExoApp->guiSystem;
+    unsigned int id = (gui != 0 ? &gui->selectedChar
+        : &SelectedCharAttribute((unsigned int&)(creature = -1)))->Get();
+    creature = (int)g_clientExoApp->GetCreatureById(id);
+    if (g_clientExoApp != 0) {
+        if (g_clientExoApp->GetModule() != 0) {
+            CCModule* m = g_clientExoApp->GetModule();
+            unsigned int module = m->CGameObject_data.Get();
+            CScriptEvent* ev = new CScriptEvent();
+            ev->type = 0x5F;
+            ev->creator = module;
+            ev->SetObject(0, id);
+            AIMaster* am = g_clientExoApp->aiMaster;
+            if (am != 0) {
+                am->DeliverNow(module, module, 10, ev);
+            }
+        }
+    }
+    if (paperdoll != 0) {
+        delete paperdoll;
+        paperdoll = 0;
+    }
+    paperdoll = new GUIPaperdoll(0x10E, 0x1CB);
+    paperdoll->RegisterTokens();
+    paperdoll->RegisterClass();
+    paperdoll->RefreshTokens();
+    GUIScene::OnShow();
+    ::GuiMovie* movie = g_scaleformManager->FindMovie(*filename.GetValueAddress());
+    paperdoll->Refresh((void*)creature, false, true);
+    paperdoll->BindToMovie(movie);
+    paperdoll->SetMode(0);
+}
+
 // FUNCTION: 0x0073C3B0
 SmartData::SmartObject* GUI::GUICharacterRecord::Clone()
 {
-    return new GUICharacterRecord(this);
+    return new GUICharacterRecord(*this);
+}
+
+// FUNCTION: 0x0073C440
+GUI::GUICharacterRecord::GUICharacterRecord()
+    : GUIScene(L"CharacterRecord", L"CharacterRecord", 3, 10, 0), paperdoll(0), attr(0.0f)
+{
+    SmartData::TokenManager::Get()->RegisterToken("GUICharacterRecord", this);
+    RegisterRecordAttribute(this, &attr, "GameCompletionPercentage");
 }

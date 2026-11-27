@@ -36,6 +36,10 @@ public:
     void ReadXMLJointD6(XML_Document_Node* xmlNode, Gff4::FlatRef* ref);  // 0x0059A400
     void ReadXMLNodeEmitter(XML_Document_Node* node, Gff4::FlatRef* out);  // 0x0059FD70
     void ReadXMLNodeCloth(XML_Document_Node* node, Gff4::FlatRef* out);  // 0x005A28B0
+    int ParseEmitterType(void* name);  // 0x00596AA0 (ReadXMLNodeEmitter 0x0059FD70 loads ecx=this before the call)
+    unsigned char ParseFlipbookType(void* name);  // 0x00596AC0
+    int ParseOrientationBehavior(void* name);  // 0x00596B00
+    int ParseParticleInheritance(void* name);  // 0x00596B80
     void ReadVector4FromStream(void* stream, float* out);  // 0x005B40A0
     void ParseVector3Text(const ECBase::ECString& text, float* out);  // 0x005B4360
     void ParseVector4Text(const ECBase::ECString& text, float* out);  // 0x005B4400
@@ -101,7 +105,24 @@ public:
     int tmplEmitterTarget;  // +0x2E8
     int tmplWeaponTrail;  // +0x2EC
     int tmplEmitterGroup;  // +0x2F0
-    char pad_02F4[0x48];  // +0x2F4..+0x33B (DefinePHYTemplates 0x005AA420 writes up to +0x338)
+    int tmplPhyCollisionObject;  // +0x2F4 (DefinePHYTemplates 0x005AA420)
+    int tmplPhyShape;  // +0x2F8
+    int tmplPhyBox;  // +0x2FC
+    int tmplPhyCapsule;  // +0x300
+    int tmplPhySphere;  // +0x304
+    int tmplPhyMesh;  // +0x308
+    int tmplPhyConvex;  // +0x30C
+    int tmplPhyJoint;  // +0x310
+    int tmplPhyCylinder;  // +0x314
+    int tmplPhyJointD6;  // +0x318
+    int tmplPhyDistance;  // +0x31C
+    int tmplPhyFixed;  // +0x320
+    int tmplPhyPrismatic;  // +0x324 (jpip)
+    char pad_0328[0x4];  // +0x328 nothing proves a field here
+    int tmplPhyPrismaticSpring;  // +0x32C (jprs)
+    int tmplPhyPulley;  // +0x330 (jply)
+    int tmplPhyRevolute;  // +0x334 (jrev)
+    int tmplPhySpherical;  // +0x338 (jsph)
 };
 }
 typedef char GraphicsStructures__XMLToGff4Converter_off_root[offsetof(GraphicsStructures::XMLToGff4Converter, root) == 0x0 ? 1 : -1];

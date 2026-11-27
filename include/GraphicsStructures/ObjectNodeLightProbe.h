@@ -2,7 +2,9 @@
 // GraphicsStructures::ObjectNodeLightProbe, 0x1A0 bytes (structs.csv): no members of its own after ObjectNodeLight.
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "ECBase/ECString.h"
+#include "Multithreading/SynchSafePointer.h"
 #include <xmmintrin.h>
+namespace Graphics { class Texture; }
 namespace GraphicsStructures {
 class ObjectNodeLightProbe : public ObjectNodeLight {
 public:
@@ -25,16 +27,15 @@ public:
     ObjectNodeLightProbeBlueprint();                                          // 0x0055FE50
     virtual ~ObjectNodeLightProbeBlueprint();                                 // 0x0055FA10
     virtual void GetMemoryFootprint(int* outBytes, int* outSecondBytes);      // 0x0055F790
-    virtual ObjectNode* Instantiate(char** cursor, void* context, Object* owner, Object* crustTarget,
-                                    ObjectBlueprint* objectBlueprint, int* readerWord);  // 0x0055F910
+    virtual ObjectNode* Instantiate(char**, void*, Object*, Object*, ObjectBlueprint*, int*);  // 0x0055F910
     virtual unsigned GetNodeSize();                                           // 0x0055FA90
     virtual void CollectResourceFootprint(void* collector);                   // 0x0055F710
     static void* __cdecl ConstructNode(void* memory, void* owner, void* blueprint);  // 0x0055F2E0
     void ClearIrradiance();                                                   // 0x0055F460
-    bool LoadIrradianceFile(void* fileName);                                  // 0x0055FCB0
-    void LoadEnvMap(std::wstring* name);                                      // 0x0055FED0
+    bool LoadIrradianceFile(const ECBase::ECString& fileName);                  // 0x0055FCB0
+    void LoadEnvMap(const ECBase::ECString& name);                             // 0x0055FED0
     ECBase::ECString envMapName;       // +0x130
-    char envMapHandle[8];              // +0x14C (a SynchSafePointer)
+    Multithreading::SynchSafePointer<Graphics::Texture> envMapHandle;  // +0x14C
     int unk154[3];                     // +0x154
     Math::Matrix4x4f irradianceRed;    // +0x160
     Math::Matrix4x4f irradianceGreen;  // +0x1A0

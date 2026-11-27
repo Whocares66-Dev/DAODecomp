@@ -11,11 +11,13 @@ public:
     ECLog();  // 0x004BFD00
     void LoadIni();  // 0x004BFAA0
     static const wchar_t* s_channelNames[0x30];  // 0x00BF4698
-    static ECBase::ECString __stdcall GetChannelName(unsigned int id);  // 0x004BF0B0
+    static wchar_t s_iniPath[260];  // 0x00C2B9B8
+    static wchar_t s_logFilePath[260];  // 0x00C2BBC0
     static void Log(ECLog* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);  // 0x004BF9A0
     static void LogNoFlush(void* log, const wchar_t* file, int line, int level, const wchar_t* fmt, ...);  // 0x004BFA20
-    ECBase::ECString GetChannelName(int channel);  // 0x004BF0B0, as the caller WriteEntry sees it (ecx = this, ignored)
+    ECBase::ECString GetChannelName(unsigned int id);  // 0x004BF0B0
     void OpenLogFile();  // 0x004BF3D0
+    ECBase::ECString& SetLogFolder(const ECBase::ECString& folder);  // 0x0057F630, folded assignment at +0x1C
     void SetChannelEnabled(unsigned short channel, bool enabled);  // 0x004BF1C0
     static void __stdcall SetIniPath(const ECBase::ECString& path);  // 0x004BF300
     void SetLogFile(const ECBase::ECString* name, unsigned char mode, unsigned int codePage);  // 0x004BF960

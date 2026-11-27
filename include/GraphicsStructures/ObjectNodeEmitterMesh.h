@@ -14,14 +14,22 @@ class MeshParticle;
 template<class T>
 class ObjectNodeEmitterMesh : public ObjectNodeEmitter {
 public:
+    ObjectNodeEmitterMesh(Object* owner, ObjectNodeBlueprint* blueprint);  // 0x00583D10
     virtual ~ObjectNodeEmitterMesh();  // 0x00583340 (deleting 0x005834E0)
     virtual int GetKind();  // 0x005832F0
     virtual void GetMemoryFootprint(int* a, int* b);  // 0x005832B0
     virtual bool InitializeDrawBatch();  // 0x00583420
     virtual int Update(bool flag, float dt);  // 0x00583F80 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
+    virtual void RegisterPhysics(void* physicsWorld);  // 0x00455850 (folded Stub::NoOp_4)
+    virtual void UnregisterPhysics(void* physicsWorld);  // 0x00455850 (folded Stub::NoOp_4)
+    virtual unsigned int GetParticleCount();  // 0x00550300 (folded with the sprite emitter)
+    virtual void Render(void* context);  // 0x00583640
+    virtual void UpdateBonePalette();  // 0x005BDCF0 (folded Stub::NoOp)
+    virtual void RenderPasses(void*, void*, void*);  // 0x00583960
     virtual void SpawnParticle(void* position, void* direction, void* updateContext, bool directionGiven);  // 0x00583DC0
 
     Array<T> particles;  // +0x500
     Renderer::SubmissionQueueProgram queue;  // +0x50C
+    int unk564;  // +0x564, initialized by the constructor
 };
 }

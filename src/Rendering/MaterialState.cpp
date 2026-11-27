@@ -1,30 +1,12 @@
 #include "Graphics/MaterialState.h"
-#include <vector>
 #include "Graphics/MaterialStateManager.h"
-#include "Stub.h"
 #include "G2DA.h"
+#include <vector>
 
 template<> void std::vector<Graphics::DeviceStatePair>::push_back(const Graphics::DeviceStatePair& value);
 
 namespace Graphics {
-struct MaterialShader;
-}
-
-
-namespace Graphics {
-void* __cdecl GetCurrentDriver();
-}
-
-
-__forceinline bool ColumnCountsDiffer(void* a, void* b)
-{
-    Stub* sa = (Stub*)a;
-    G2DA* ga = (G2DA*)sa->GetDword_0x0();
-    unsigned ca = ga->G2DA::GetColumnCount();
-    Stub* sb = (Stub*)b;
-    G2DA* gb = (G2DA*)sb->GetDword_0x0();
-    unsigned cb = gb->G2DA::GetColumnCount();
-    return ca != cb;
+void* GetCurrentDriver();
 }
 
 // FUNCTION: 0x004F93A0
@@ -46,6 +28,19 @@ void Graphics::MaterialState::GetMemoryFootprint(int* main, int* other)
     *main = *main + dc * 8 + sc * 0x44;
 }
 
+// FUNCTION: 0x004FA270
+Graphics::DeviceStatePair* Graphics::MaterialState::FindDeviceState(int state)
+{
+    unsigned count = deviceStates.InlineSize();
+    DeviceStatePair* base = deviceStates.Begin();
+    for (unsigned int i = 0; i < count; ++i) {
+        if (base[i].first == state) {
+            return base + i;
+        }
+    }
+    return 0;
+}
+
 // From src/Rendering/0x004FA480_Graphics_MaterialState_AddDeviceStatePair.cpp
 // FUNCTION: 0x004FA480
 void Graphics::MaterialState::AddDeviceStatePair(void* pair)
@@ -57,12 +52,17 @@ void Graphics::MaterialState::AddDeviceStatePair(void* pair)
 // FUNCTION: 0x004FA8C0
 bool Graphics::MaterialState::SetMaterialObject(void* safePointer)
 {
+    typedef Multithreading::SynchSafePointer<MaterialVertexShader> ShaderPointer;
+    ShaderPointer* candidate = static_cast<ShaderPointer*>(safePointer);
     driver = GetCurrentDriver();
-    if (driver == 0 || *(int*)safePointer == 0) {
+    if (driver == 0 || !candidate->IsValid()) {
         return false;
     }
-    if (*(int*)&shader == 0 || ((G2DA*)((Stub*)&shader)->GetDword_0x0())->G2DA::GetColumnCount() != ((G2DA*)((Stub*)safePointer)->GetDword_0x0())->G2DA::GetColumnCount()) {
-        shader.operator=(*(Multithreading::SynchSafePointer<MaterialVertexShader>*)safePointer);
+    // The shader serial getter folds with G2DA::GetColumnCount at offset 0x2C.
+    if (!shader.IsValid() ||
+        reinterpret_cast<G2DA*>(shader.Get())->G2DA::GetColumnCount() !=
+            reinterpret_cast<G2DA*>(candidate->Get())->G2DA::GetColumnCount()) {
+        shader = *candidate;
         shader.MakeWeak();
         CreateDeviceStates(safePointer);
     }

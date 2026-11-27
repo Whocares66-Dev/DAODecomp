@@ -4,11 +4,8 @@ namespace Physics { class __declspec(novtable) IPhysicsCloth; }
 namespace std {
 template<> vector<unsigned>::size_type vector<unsigned>::size() const;
 }
-#define NxStream PhysXSDKStream
 #include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"
-
-#undef NxStream
 
 namespace Physics {
 class PhysicsObject { public: virtual ~PhysicsObject(); PhysicsScene* scene; std::vector<unsigned int> actors; ShapeRef FindShapeByName(void*); };
@@ -20,8 +17,6 @@ class PhysicsObject { public: virtual ~PhysicsObject(); PhysicsScene* scene; std
 #define explicit static Vector4f* Copy(Vector4f* dst, const Vector4f* src); explicit
 #include "Math/Sphere.h"
 #undef explicit
-
-inline NxStream::~NxStream() {}
 
 // the PhysX groups mask built from the description's bits (a plain 16-byte value; copied through Vector4f::Copy)
 struct GroupMaskVector : NxGroupsMask {

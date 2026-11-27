@@ -393,3 +393,10 @@ void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(void* physicsObjec
             static_cast<Physics::PhysicsCloth*>(GetName()), meshData);
     }
 }
+
+// FUNCTION: 0x005B3650
+GraphicsStructures::ObjectNodeCloth* __cdecl CreateObjectNodeCloth(
+    void* memory, GraphicsStructures::Object* owner, GraphicsStructures::ObjectNodeClothBlueprint* blueprint)
+{
+    return new (memory) GraphicsStructures::ObjectNodeCloth(owner, blueprint);
+}

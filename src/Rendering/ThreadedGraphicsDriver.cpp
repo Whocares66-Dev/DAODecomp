@@ -2,27 +2,18 @@
 #include "ECBase/ECString.h"
 #include "Graphics/Texture2D.h"
 #include <windows.h>
-#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
+#include "Renderer/GraphicsCommandRing.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/Batch.h"
 #include <string.h>
 #pragma function(memcpy)
 #include "Graphics/GraphicsDriver.h"
 
-namespace Renderer {
-class GraphicsCommandRing;
-}
-
 namespace Multithreading {
 unsigned int GetCurrentThreadId();
 }
 
 extern Eclipse::IGraphicsInternal* g_graphics;
-
-extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile* addend);
-
-void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
-
 
 // From src/Rendering/0x00A21F10_Renderer_ThreadedGraphicsDriver_CreateSwapChain.cpp
 // FUNCTION: 0x00A21F10
@@ -281,6 +272,23 @@ int ::Renderer::ThreadedGraphicsDriver::GetMaxAnisotropy()
         return wrappedDriver->GetMaxAnisotropy();
     }
     return 1;
+}
+
+// FUNCTION: 0x00A221E0
+::Renderer::ThreadedGraphicsDriver::ThreadedGraphicsDriver(Graphics::GraphicsDriver* driver)
+{
+    wrappedDriver = driver;
+    GraphicsCommandRing* ring = new GraphicsCommandRing;
+    if (ring != 0) {
+        ring->writeCursor = ring;
+        ring->readCursor = ring;
+        ring->unk600008 = (int)&ring->writeCursor;
+        ring->freeBytes = 0x600000;
+        ring->pendingCommands = 0;
+    } else {
+        ring = 0;
+    }
+    commandRing = ring;
 }
 
 // From src/Rendering/0x00A22280_Renderer_ThreadedGraphicsDriver_vfunction8.cpp
@@ -1345,6 +1353,32 @@ void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(void* texture, int l
     *ppvVar1 = (char*)*ppvVar1 + 4;
     InterlockedIncrement((LONG*)&commandRing->pendingCommands);
 }
+
+#pragma intrinsic(memcpy)
+
+// FUNCTION: 0x00A23BF0
+void ::Renderer::ThreadedGraphicsDriver::SetGammaRamp(const int* red, const int* green, const int* blue)
+{
+    ::Renderer::GraphicsCommandRing* ring = commandRing;
+    ring->freeBytes -= 8;
+    if (!(ring->freeBytes > 0)) {
+        g_graphics->WaitForRenderThread();
+        ring->freeBytes -= 8;
+    }
+    ring = commandRing;
+    *(unsigned int*)ring->writeCursor = 0x24;
+    ring->writeCursor = (char*)ring->writeCursor + 4;
+    char* buf = (char*)::operator new(0x600);
+    memcpy(buf, red, 512);
+    memcpy(buf + 0x200, red, 512);
+    memcpy(buf + 0x400, red, 512);
+    ring = commandRing;
+    *(char**)ring->writeCursor = buf;
+    ring->writeCursor = (char*)ring->writeCursor + 4;
+    InterlockedIncrement((LONG*)&commandRing->pendingCommands);
+}
+
+#pragma function(memcpy)
 
 // From src/Rendering/0x00A23CC0_Renderer_ThreadedGraphicsDriver_SaveToFile.cpp
 // FUNCTION: 0x00A23CC0

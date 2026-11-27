@@ -83,7 +83,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     public:
 
     GFxCharacter(GFxASCharacter* pparent, GFxResourceId id);
-    ~GFxCharacter();
+    ~GFxCharacter() throw(); // 0x0097B780
 
     GFxResourceId GetId() const { return Id; }
     GFxASCharacter* GetParent() const { return pParent; }
@@ -139,7 +139,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     GINLINE GRectF GetLevelBounds() const { return GetBounds(GetLevelMatrix()); }
 
     GFxScale9GridInfo* CreateScale9Grid(Float pixelScale) const;
-    GFxScale9GridInfo* GetScale9GridInfo(Float pixelScale) const;
+    GFxScale9GridInfo* GetScale9GridInfo(Float pixelScale) const; // 0x0097B7A0
 
     enum HitTestMask
     {
@@ -174,7 +174,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     GINLINE bool IsCaseSensitive() const { return GetVersion() > 6; }
 
     virtual GASEnvironment* GetASEnvironment();
-    virtual const GASEnvironment* GetASEnvironment() const;
+    virtual const GASEnvironment* GetASEnvironment() const; // 0x0097B1D0
 
     virtual void Display(GFxDisplayContext&, StackData stackDataArg) { stackDataArg; }
 

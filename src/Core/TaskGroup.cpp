@@ -2,6 +2,7 @@
 #include <windows.h>
 #undef Yield
 #include "Multithreading/ThreadManager.h"
+#include "Multithreading/TaskQueue.h"
 
 namespace Multithreading {
 void Yield();
@@ -59,6 +60,25 @@ Multithreading::TaskGroup::~TaskGroup()
 {
     if (g_threadManager != 0)
         ThreadManager::Get()->RemoveTask(this);
+}
+
+// FUNCTION: 0x004D7E30
+const wchar_t* Multithreading::TaskGroup::GetName()
+{
+    return L"TaskGroup";
+}
+
+// FUNCTION: 0x004D7E60
+Multithreading::Task* Multithreading::TaskGroup::RemoveFromQueue(void* owner)
+{
+    TaskQueue* queue = static_cast<TaskQueue*>(owner);
+    if (unk1C.Get() < 0) {
+        if (queue->queues.Front() == this) {
+            queue->queues.PopFront();
+            unk19 = true;
+        }
+    }
+    return this;
 }
 
 // From src/Core/0x004D7EA0_Multithreading_TaskGroup_TaskGroup.cpp

@@ -1,3 +1,4 @@
+#include <windows.h>
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/SplatObject.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
@@ -10,26 +11,21 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Dependency.h"
 #include "GraphicsStructures/EmitterRenderData.h"
+#include "Eclipse/IGraphicsInternal.h"
+
+namespace Math {
+float __cdecl FastSqrt(float x);
+}
+extern const double DAT_00ADE210;
+float __cdecl RandomUnitFloat();
+float __cdecl RandomSignedUnitFloat();
+extern unsigned int g_randomState;
+extern Eclipse::IGraphicsInternal* g_graphics;
+
+template<> std::vector<GraphicsStructures::Dependency*>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<GraphicsStructures::Dependency*>::_Tidy();
 
 typedef StringMap<Math::VectorUA4f, ECBase::ECString> UserParamMap;
-
-namespace GraphicsStructures
-{
-struct __declspec(align(16)) Vector3 {
-    float x, y, z, w;
-    Vector3()
-        : x(0)
-        , y(0)
-        , z(0)
-    {
-    }
-    static __forceinline Vector3& Zero()
-    {
-        static Vector3 s_vector;
-        return s_vector;
-    }
-};
-}
 
 namespace GraphicsStructures
 {
@@ -42,11 +38,9 @@ __forceinline bool IsExpired(const Splat& splat)
 }
 
 // Preserve the executable's out-of-line library calls.
-template <> std::basic_string<wchar_t>::~basic_string();
 inline Math::Sphere::~Sphere() { }
 inline Math::CollisionObject::~CollisionObject() { }
 
-// From src/Rendering/0x0053DAD0_GraphicsStructures_ObjectNodeEmitter_GetExportValue.cpp
 // FUNCTION: 0x0053DAD0
 void* GraphicsStructures::ObjectNodeEmitter::GetExportValue(int tag, unsigned char* isObjectLevel)
 {
@@ -110,14 +104,18 @@ void* GraphicsStructures::ObjectNodeEmitter::GetExportValue(int tag, unsigned ch
     }
 }
 
-// From src/Rendering/0x0053DC90_GraphicsStructures_ObjectNodeEmitter_UnlockSplatBuffer.cpp
+// FUNCTION: 0x0053DC80
+void GraphicsStructures::ObjectNodeEmitter::LockSplatBuffer()
+{
+    return splatObject->vertexPool->Lock();
+}
+
 // FUNCTION: 0x0053DC90
 bool GraphicsStructures::ObjectNodeEmitter::UnlockSplatBuffer()
 {
     return splatObject->vertexPool->Unlock();
 }
 
-// From src/Rendering/0x0053DCB0_GraphicsStructures_ObjectNodeEmitter_FadeOut.cpp
 // FUNCTION: 0x0053DCB0
 void GraphicsStructures::ObjectNodeEmitter::FadeOut()
 {
@@ -126,7 +124,6 @@ void GraphicsStructures::ObjectNodeEmitter::FadeOut()
     }
 }
 
-// From src/Rendering/0x0053DCD0_GraphicsStructures_ObjectNodeEmitter_FadeIn.cpp
 // FUNCTION: 0x0053DCD0
 void GraphicsStructures::ObjectNodeEmitter::FadeIn()
 {
@@ -135,7 +132,6 @@ void GraphicsStructures::ObjectNodeEmitter::FadeIn()
     }
 }
 
-// From src/Rendering/0x0053EB80_GraphicsStructures_ObjectNodeEmitter_CollectResourceFootprint.cpp
 // FUNCTION: 0x0053EB80
 void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(void* context)
 {
@@ -144,14 +140,11 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(void* conte
     ctx[9] = 4;
     ObjectNode::CollectResourceFootprint(context);
     if (emitterBlueprint) {
-        typedef void(__thiscall * CollectFootprint)(ObjectNodeEmitterBlueprint*, void*);
-        CollectFootprint* methods = *reinterpret_cast<CollectFootprint**>(emitterBlueprint);
-        methods[11](emitterBlueprint, context);
+        emitterBlueprint->CollectResourceFootprint(context);
     }
     ctx[9] = saved;
 }
 
-// From src/Rendering/0x0053EBC0_GraphicsStructures_ObjectNodeEmitter_BuildUpdateContext.cpp
 // FUNCTION: 0x0053EBC0
 void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(
     void* outContext, const float* v0, const float* v1, const float* v2, const float* v3)
@@ -178,7 +171,51 @@ void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(
     *((unsigned char*)outContext + 0x40) = 0;
 }
 
-// From src/Rendering/0x0053EE60_GraphicsStructures_ObjectNodeEmitter_SubmitSplats.cpp
+// FUNCTION: 0x0053EC80
+int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float* movement, float dt)
+{
+    int count = 0;
+    if (dt < DAT_00ADE210) {
+        dt = 0.0f;
+    }
+    if (unk414 == 0) {
+        if (params.unk0C > 0.0f) {
+            if ((emitterBlueprint->flags130 & 4) != 0) {
+                const float distanceSquared = movement[0] * movement[0] +
+                                              movement[1] * movement[1] +
+                                              movement[2] * movement[2];
+                params.unk68 = Math::FastSqrt(distanceSquared) + params.unk68;
+                float rate = RandomSignedUnitFloat() * params.unk10 + params.unk0C;
+                if (rate > 0.0f) {
+                    count = DAO_FloatToInt((*(volatile float*)&params.unk68) * rate);
+                    params.unk68 -= (unsigned)count / rate;
+                }
+            } else {
+                if (params.unk10 != 0.0f) {
+                    float expected = (RandomSignedUnitFloat() * params.unk10 + params.unk0C) * dt;
+                    if (expected < 1.0f) {
+                        count = RandomUnitFloat() <= expected ? 1 : 0;
+                    } else {
+                        count = DAO_FloatToInt(expected);
+                    }
+                } else {
+                    params.unk68 = (*(volatile float*)&params.unk68) + dt;
+                    count = DAO_FloatToInt(params.unk68 * params.unk0C);
+                    if ((unsigned)count > 0) {
+                        params.unk68 = 0.0f;
+                    }
+                }
+            }
+        } else {
+            params.unk68 = 0.0f;
+        }
+    } else if (unk414 == 1 && b410) {
+        count = DAO_FloatToInt(RandomSignedUnitFloat() * params.unk10 + params.unk0C);
+        b410 = false;
+    }
+    return count;
+}
+
 // FUNCTION: 0x0053EE60
 void GraphicsStructures::ObjectNodeEmitter::SubmitSplats(void* drawContext)
 {
@@ -190,14 +227,12 @@ void GraphicsStructures::ObjectNodeEmitter::SubmitSplats(void* drawContext)
     }
 }
 
-// From src/Rendering/0x0053EE90_GraphicsStructures_ObjectNodeEmitter_GetUserParamName.cpp
 // FUNCTION: 0x0053EE90
 void GraphicsStructures::ObjectNodeEmitter::GetUserParamName(void* out)
 {
     *static_cast<ECBase::ECString*>(out) = emitterBlueprint->wsD;
 }
 
-// From src/Rendering/0x0053EEB0_GraphicsStructures_ObjectNodeEmitter_LoadLiveParametersFromBlueprint.cpp
 // FUNCTION: 0x0053EEB0
 void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
 {
@@ -244,7 +279,6 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     this->params.vD0.v = bp->unk2D0;
 }
 
-// From src/Rendering/0x0053F070_GraphicsStructures_ObjectNodeEmitter_UpdateDistanceFade.cpp
 // FUNCTION: 0x0053F070
 void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
 {
@@ -284,33 +318,89 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
     }
 }
 
-// From src/Rendering/0x005413E0_GraphicsStructures_ObjectNodeEmitter_SetUserParameters.cpp
-// FUNCTION: 0x005413E0
-void GraphicsStructures::ObjectNodeEmitter::SetUserParameters(void* userParameterMap)
+// FUNCTION: 0x0053F980
+void GraphicsStructures::ObjectNodeEmitter::Birth(float* outPositionAndVelocity, const float* position, const float* direction, bool directionGiven)
 {
-    ECBase::ECString key;
-    ECBase::ECString* src = &emitterBlueprint->wsD;
-    key = *src;
-    if (key.length() > 0) {
-        UserParamMap* m = static_cast<UserParamMap*>(userParameterMap);
-        UserParamMap::ConstCursor copy = m->FUN_004C5BF0(key);
-        if (copy.second) {
-            Graphics::MaterialObjectInstance* instance = materialInstance;
-            if (!instance)
-                return;
-            materialInstance->SetParameter(L"mml_vUserColorMultiplier", m->GetValueOrDefault(copy), false);
+    Math::Vector4f pos;
+    Math::Vector4f vel;
+    struct { Math::Vector4f mat, tmp; } work;
+    Math::Vector4f scratch;
+    pos.x = 0.0;
+    pos.y = 0.0;
+    pos.z = 0.0;
+
+    vel.x = 0.0;
+    vel.y = 0.0;
+    vel.z = 0.0;
+    if ((this->emitterBlueprint->flags130 & 0x40) != 0) {
+        this->emitterBlueprint->SampleSpawnVolume(reinterpret_cast<Vector3*>(&pos), reinterpret_cast<Vector3*>(&vel));
+
+        scratch.x = pos.x;
+        scratch.y = pos.y;
+        scratch.z = pos.z;
+        scratch.w = 1.0;
+        float* r = Math::Matrix4x4f::MultiplyVector4(&work.mat.x, reinterpret_cast<float*>(&worldMatrix), &scratch.x);
+        work.tmp.x = r[0];
+        work.tmp.y = r[1];
+        work.tmp.z = r[2];
+        work.tmp.w = r[3];
+        work.tmp.NormalizeW();
+        pos.v = work.tmp.v;
+        float* rv = (float*)Quaternion::RotateVector((Vector3*)&work.mat, (const Quaternion*)&this->worldRotation, (const Vector3*)&vel);
+        vel.v = *(__m128*)rv;
+    } else {
+        pos.v = *(const __m128*)position;
+        if (directionGiven) {
+            vel.v = *(const __m128*)direction;
+        } else {
+            float* r = Math::Matrix4x4f::MultiplyVector4(
+                &work.mat.x, reinterpret_cast<float*>(&worldMatrix), const_cast<float*>(&Math::Vector4f::UnitZW()->x));
+            vel.NormalizedW(r);
         }
+    }
+    if ((this->emitterBlueprint->flags131 & 0x80) != 0) {
+        scratch.v = _mm_sub_ps(this->params.v50.v, pos.v);
+        float* r = (float*)Vector3::Normalized((Vector3*)&work.mat, (const Vector3*)&scratch);
+        vel.v = *(__m128*)r;
+    }
+    if (this->params.unk3C != 0.0) {
+        g_randomState = g_randomState * 0x343fd + 0x269ec3;
+        int r = (g_randomState >> 0x10) & 0x7fff;
+        Vector3* axis = Vector3::UnitX();
+        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.unk3C;
+        float* rr = (float*)Vector3::RotateAboutAxis((Vector3*)&scratch, (const Vector3*)&vel, Quaternion::RotateVector((Vector3*)&work.mat, (const Quaternion*)&this->worldRotation, axis), scale);
+        vel.v = *(__m128*)rr;
+    }
+    if (this->params.unk40 != 0.0) {
+        g_randomState = g_randomState * 0x343fd + 0x269ec3;
+        int r = (g_randomState >> 0x10) & 0x7fff;
+        Vector3* axis = Vector3::UnitY();
+        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.unk40;
+        float* rr = (float*)Vector3::RotateAboutAxis((Vector3*)&scratch, (const Vector3*)&vel, Quaternion::RotateVector((Vector3*)&work.mat, (const Quaternion*)&this->worldRotation, axis), scale);
+        vel.v = *(__m128*)rr;
+    }
+    g_randomState = g_randomState * 0x343fd + 0x269ec3;
+    {
+        int r = (g_randomState >> 0x10) & 0x7fff;
+        float speed = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.unk20 + this->params.unk1C;
+        scratch.x = speed;
+        scratch.y = speed;
+        scratch.z = speed;
+        vel.v = _mm_mul_ps(scratch.v, vel.v);
+    }
+    if ((this->emitterBlueprint->flags131 & 8) != 0) {
+        float dt = g_graphics->frameSeconds;
+        scratch.v = _mm_sub_ps(this->inheritPosition.v, this->previousInheritPosition.v);
+        float* dv = (float*)Vector3::DivideScalar(&work.mat, &scratch, dt);
+        __m128 result = _mm_add_ps(*(__m128*)dv, vel.v);
+        _mm_store_ps(outPositionAndVelocity, pos.v);
+        _mm_store_ps(outPositionAndVelocity + 4, result);
+    } else {
+        *(__m128*)outPositionAndVelocity = pos.v;
+        *(__m128*)(outPositionAndVelocity + 4) = vel.v;
     }
 }
 
-// From src/Rendering/0x00541610_GraphicsStructures_ObjectNodeEmitter_GetOwnerObject.cpp
-// FUNCTION: 0x00541610
-Graphics::IBaseObject* GraphicsStructures::ObjectNodeEmitter::GetOwnerObject()
-{
-    return owner;
-}
-
-// From src/Rendering/0x00540300_GraphicsStructures_ObjectNodeEmitter_UpdateParentTransform.cpp
 // FUNCTION: 0x00540300
 void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
 {
@@ -339,7 +429,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
         parent->GetWorldTranslationXYZ(&inheritPosition.x);
         parent->GetWorldRotation(&inheritRotation.x);
     } else {
-        *(__m128*)&inheritPosition = *(__m128*)&Vector3::Zero();
+        inheritPosition.v = *reinterpret_cast<const __m128*>(&Vector3::Zero());
         const Math::VectorUA4f& u = *Math::VectorUA4f::UnitW();
         inheritRotation.x = u.x;
         inheritRotation.y = u.y;
@@ -348,7 +438,6 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
     }
 }
 
-// From src/Rendering/0x005411B0_GraphicsStructures_ObjectNodeEmitter_UpdateSplats.cpp
 // FUNCTION: 0x005411B0
 void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
 {
@@ -392,7 +481,24 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
     }
 }
 
-// From src/Rendering/0x005414E0_GraphicsStructures_ObjectNodeEmitter_ObjectNodeEmitter.cpp
+// FUNCTION: 0x005413E0
+void GraphicsStructures::ObjectNodeEmitter::SetUserParameters(void* userParameterMap)
+{
+    ECBase::ECString key;
+    ECBase::ECString* src = &emitterBlueprint->wsD;
+    key = *src;
+    if (key.length() > 0) {
+        UserParamMap* m = static_cast<UserParamMap*>(userParameterMap);
+        UserParamMap::ConstCursor copy = m->FUN_004C5BF0(key);
+        if (copy.second) {
+            Graphics::MaterialObjectInstance* instance = materialInstance;
+            if (!instance)
+                return;
+            materialInstance->SetParameter(L"mml_vUserColorMultiplier", m->GetValueOrDefault(copy), false);
+        }
+    }
+}
+
 // FUNCTION: 0x005414E0
 GraphicsStructures::ObjectNodeEmitter::~ObjectNodeEmitter()
 {
@@ -400,4 +506,125 @@ GraphicsStructures::ObjectNodeEmitter::~ObjectNodeEmitter()
         delete updateTask;
     if (splatObject)
         delete reinterpret_cast<EmitterRenderData*>(splatObject);
+}
+
+// FUNCTION: 0x00541610
+Graphics::IBaseObject* GraphicsStructures::ObjectNodeEmitter::GetOwnerObject()
+{
+    return owner;
+}
+
+// FUNCTION: 0x00541E00
+GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter(Object* owner, ObjectNodeBlueprint* blueprint)
+    : ObjectNode(owner, blueprint), boundsMin(0.0f, 0.0f, 0.0f), boundsMax(0.0f, 0.0f, 0.0f), emitterBlueprint(0),
+      b410(false), unk414(0), targetNode(0), previousWorldPosition(0.0f, 0.0f, 0.0f), worldPosition(0.0f, 0.0f, 0.0f),
+      inheritPosition(0.0f, 0.0f, 0.0f), previousInheritPosition(0.0f, 0.0f, 0.0f),
+      worldRotation(0.0f, 0.0f, 0.0f, 1.0f), inheritRotation(0.0f, 0.0f, 0.0f, 1.0f),
+      previousInheritRotationConjugate(0.0f, 0.0f, 0.0f, 1.0f),
+      b4c0(false), shapes(0), f4d4(0), splatObject(0), b4dc(false), opacity(1), manager(0), index(0),
+      distanceFade(1), distanceFadeDirection(0)
+{
+    Math::Vector4f* __restrict lower = &boundsMin;
+    Math::Vector4f* upper = &boundsMax;
+    { Vector3f t(Vector3(-s_infinity, -s_infinity, -s_infinity)); lower->v = *(const __m128*)&t; }
+    { Vector3f t(Vector3(s_infinity, s_infinity, s_infinity)); upper->v = *(const __m128*)&t; }
+    b4ec = false;
+    updateTask = new EmitterUpdateTask(this);
+}
+
+// FUNCTION: 0x005422D0
+void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object* parentObject)
+{
+    typedef ECBase::ECDynArray<Dependency*> Dependencies;
+    Dependencies deps;
+    Dependencies* dp = &deps;
+    if (parentObject) {
+        *dp = parentObject->dependencies;
+    } else {
+        *dp = owner->dependencies;
+    }
+    unsigned int count = deps.size();
+    unsigned int i = 0;
+    if (count > 0) {
+        do {
+            Dependency* dep = *deps.GetOrDefault(i);
+            if (dep != 0 && dep->IsObjectAttachment()) {
+                ObjectNode* node = dep->targetNode;
+                if (node != 0) {
+                    if (parentObject == 0) {
+                        this->ResolveAttachPose(node->owner);
+                    } else {
+                        node->GetWorldTranslationXYZ((float*)&this->inheritPosition);
+                        node->GetWorldRotation((float*)&this->inheritRotation);
+                    }
+                    return;
+                }
+            }
+            ++i;
+        } while (i < count);
+    }
+    inheritPosition.v = *reinterpret_cast<const __m128*>(&Vector3::Zero());
+    const float* u = &Math::VectorUA4f::UnitW()->x;
+    ((float*)&this->inheritRotation)[0] = u[0];
+    ((float*)&this->inheritRotation)[1] = u[1];
+    ((float*)&this->inheritRotation)[2] = u[2];
+    ((float*)&this->inheritRotation)[3] = u[3];
+}
+
+// FUNCTION: 0x00542440
+void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPrevious)
+{
+    _mm_store_ps(&previousWorldPosition.x, worldPosition.v);
+    previousInheritPosition.v = inheritPosition.v;
+    volatile Quaternion* ir = &inheritRotation;
+    Quaternion tmp;
+    Quaternion* c = inheritRotation.Conjugate(&tmp);
+    volatile Quaternion& conjugate = previousInheritRotationConjugate;
+    conjugate.x = c->x;
+    conjugate.y = c->y;
+    conjugate.z = c->z;
+    conjugate.w = c->w;
+    if ((static_cast<ObjectNodeEmitterBlueprint* volatile&>(emitterBlueprint)->flags131 & 0x40) != 0) {
+        if (targetNode != 0) {
+            static_cast<ObjectNode* volatile&>(targetNode)->GetWorldTranslationXYZ(&params.v50.x);
+        }
+    }
+    static_cast<ObjectNode*>(this)->GetWorldTranslationXYZ(&worldPosition.x);
+    volatile Quaternion* wr = &worldRotation;
+    GetWorldRotation((float*)wr);
+    switch (params.unk08) {
+    case 1:
+        inheritPosition.v = worldPosition.v;
+        ir->x = wr->x;
+        ir->y = wr->y;
+        ir->z = wr->z;
+        ir->w = wr->w;
+        break;
+    case 2:
+        parent->GetWorldTranslationXYZ((float*)&inheritPosition);
+        parent->GetWorldRotation((float*)ir);
+        break;
+    case 3: {
+        ObjectNode* p = parent;
+        while (p->parent) { p = p->parent; }
+        p->GetWorldTranslationXYZ((float*)&inheritPosition);
+        p->GetWorldRotation((float*)ir);
+        break;
+    }
+    case 4:
+        ResolveAttachPose(0);
+        break;
+    case 5:
+        UpdateParentTransform();
+        break;
+    }
+    if (resetPrevious) {
+        previousWorldPosition.v = worldPosition.v;
+        previousInheritPosition.v = inheritPosition.v;
+        c = inheritRotation.Conjugate(&tmp);
+        conjugate.x = c->x;
+        conjugate.y = c->y;
+        conjugate.z = c->z;
+        conjugate.w = c->w;
+    }
 }

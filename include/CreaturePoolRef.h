@@ -9,10 +9,10 @@ class CreaturePoolRef {
 public:
     __forceinline ~CreaturePoolRef() { delete ptr; }
     __forceinline operator CreaturePool*() const { return ptr; }
-    void Ensure(const std::wstring& name);  // 0x0069FCC0
+    void Ensure(const ECBase::ECString& name);  // 0x0069FCC0
     unsigned char GetAvailable();  // 0x0069E310
     std::wstring GetName();  // 0x0069E280
-    void SetAvailable(unsigned char available);  // 0x0069E300
+    void SetAvailable(bool available);  // 0x0069E300
 
     CreaturePool* ptr;  // +0x0
 };

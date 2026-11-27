@@ -164,6 +164,7 @@ class GFxSprite : public GFxASCharacter
 
     bool GetMember(GASEnvironment* penv, GASStringContext *psc, const GASString& name, GASValue* pval);
 
+    GFxSprite* FUN_00966BF0(); // 0x00966BF0
     void SetDirtyFlag();
     public:
 
@@ -239,7 +240,7 @@ class GFxSprite : public GFxASCharacter
         return (a << 2) | b;
     }
 
-    virtual GFxASCharacter* GetTopMostMouseEntity(const GPointF &pt, bool testAll = false, const GFxASCharacter* ignoreMC = NULL);
+    virtual GFxASCharacter* GetTopMostMouseEntity(const GPointF &pt, bool testAll = false, const GFxASCharacter* ignoreMC = NULL); // 0x0096B610
 
     void IncrementFrameAndCheckForLoop();
 
@@ -279,7 +280,7 @@ class GFxSprite : public GFxASCharacter
     bool replaceIfDepthIsOccupied, UInt createFrame = GFC_MAX_UINT,
     bool placeObject = false,
     GFxCharacterCreateInfo* pcharCreateOverride = 0,
-    GFxASCharacter* origChar = 0);
+    GFxASCharacter* origChar = 0); // 0x0096D730
 
     void MoveDisplayObject(const GFxCharPosInfo &pos);
     void ReplaceDisplayObject(const GFxCharPosInfo &pos, const GASString& name);
@@ -329,7 +330,7 @@ class GFxSprite : public GFxASCharacter
 
     virtual void CallFrameActions(UInt frameNumber);
 
-    virtual void PropagateMouseEvent(const GFxEventId& id);
+    virtual void PropagateMouseEvent(const GFxEventId& id); // 0x00966020
     virtual void PropagateKeyEvent(const GFxEventId& id, int* pkeyMask);
 
     virtual bool OnEvent(const GFxEventId& id);

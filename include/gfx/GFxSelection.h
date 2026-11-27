@@ -48,9 +48,7 @@ class GASSelectionCtorFunction : public GASCFunctionObject
 
     static void CaptureFocus(const GASFnCall& fn);
     public:
-    GASSelectionCtorFunction (GASStringContext *psc);
-
-    virtual GASObject* CreateNewObject(GASStringContext*) const { return 0; }
+    GASSelectionCtorFunction(GASStringContext* psc); // 0x009BE450
 
     virtual bool GetMember(GASEnvironment* penv, const GASString& name, GASValue* pval);
     virtual bool SetMember(GASEnvironment *penv, const GASString& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags());

@@ -1,10 +1,10 @@
 #pragma once
 // OC3Ent::Face::FxActorInstance: plays animations on an actor; 0x48 bytes. Two virtuals of its own (slots 4 and 5).
 #include "OC3Ent/Face/FxNamedObject.h"
+#include "OC3Ent/Face/FxName.h"
 
 namespace OC3Ent {
 namespace Face {
-class FxName;
 class FxActorInstance : public FxNamedObject {
 public:
     FxActorInstance(void* actor);  // 0x00A0C6C0
@@ -19,7 +19,11 @@ public:
 
     int unk8;  // +0x8
     int unkC;  // +0xC
-    char names[8];  // +0x10 an FxNameOwner
+    // +0x10..+0x37: a 0x28-byte playback record (constructor 0x00A0B820, destructor 0x00A0B930) whose first two words
+    // are FxNames (0x00A08BA0 at +0x10 and +0x14). FxActor::UnmountAnimSet 0x00A0B1D0 compares +0x10 with the
+    // anim group's name.
+    FxName animGroupName;  // +0x10
+    FxName name14;  // +0x14
     char pad_0018[0x1C];  // +0x18 unproven
     int state;  // +0x34
     char buf[0xC];  // +0x38 the ActorBuf

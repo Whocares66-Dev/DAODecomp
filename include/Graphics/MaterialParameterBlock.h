@@ -13,8 +13,8 @@ class MaterialParameterBlock {
 public:
     // One register range of a stage: AddRange 0x00504DD0 stores them in this order.
     struct Range {
-        unsigned char vertexStage;
-        unsigned char floatFlag;
+        bool vertexStage;
+        bool floatFlag;
         unsigned char pad2;
         unsigned char pad3;
         unsigned int slotOffset;
