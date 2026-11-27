@@ -2932,7 +2932,7 @@ address	name	where	decompiled
 0x004BA790	ECPrivate::Pool::AlignBlock	cpp	stand-ins
 0x004BA830	ECPrivate::Pool::SplitBlock	cpp	stand-ins
 0x004BA880	ECPrivate::Pool::Allocate	cpp	stand-ins
-0x004BA9D0	ECPrivate::Pool::Reallocate	cpp	no
+0x004BA9D0	ECPrivate::Pool::Reallocate	cpp	yes
 0x004BACA0	ECPrivate::StringPool::~StringPool	cpp	yes
 0x004BACB0	ECPrivate::StringPool::StringPool	cpp	yes
 0x004BAD50	ECPrivate::StringPool::FormatArena	cpp	yes
@@ -3209,7 +3209,7 @@ address	name	where	decompiled
 0x004CE8E0	ECResMan::RIMSource::AttachBlock	cpp	yes
 0x004CE970	ECResMan::RIMSource::Execute	cpp	yes
 0x004CEB90	Resource::SetName	cpp	yes
-0x004CEC00	ECResMan::DirectorySource::RequestRead	cpp	no
+0x004CEC00	ECResMan::DirectorySource::RequestRead	cpp	yes
 0x004CED00	ECResMan::DirectorySource::ListNames	cpp	yes
 0x004CEDF0	ECResMan::DirectorySource::ReleaseChildren	cpp	yes
 0x004CEF10	ECResMan::ResourceMap::Find	cpp	yes
@@ -5403,7 +5403,7 @@ address	name	where	decompiled
 0x0055BA50	GraphicsStructures::ObjectNodeMesh::LockVertexBuffer	cpp	stand-ins
 0x0055BB30	GraphicsStructures::ObjectNodeMesh::LockIndexBuffer	cpp	stand-ins
 0x0055BC10	GraphicsStructures::ObjectNodeMesh::ReplaceMesh	cpp	no
-0x0055BFA0	AtmosphereSky::Recompute	cpp	no
+0x0055BFA0	AtmosphereSky::Recompute	cpp	yes
 0x0055C910	AtmosphereSky::SetDefaults	cpp	yes
 0x0055CAC0	GraphicsStructures::FontGlyphBatch::~FontGlyphBatch	cpp	yes
 0x0055CB60	GraphicsStructures::FontGlyphBatch::LockVertexBuffer	cpp	yes
@@ -7975,7 +7975,7 @@ address	name	where	decompiled
 0x00631D90	CCParty::GetFollowerSlot	cpp	yes
 0x00631E00	CCParty::ForScript_RemoveNonPartyFollower	cpp	yes
 0x00631EB0	CCParty::UpdatePortraitsForArea	cpp	yes
-0x00631F30	CCParty::UpdateSurvival	cpp	no
+0x00631F30	CCParty::UpdateSurvival	cpp	yes
 0x00632640	CCParty::GetFollowerWouldBeLocation	cpp	yes
 0x006326C0	CCParty::CatchUpMembers	cpp	yes
 0x00632810	CCParty::ForScript_GetFollowerState	cpp	yes
@@ -10069,7 +10069,7 @@ address	name	where	decompiled
 0x006C61E0	GameModeLoading::GameModeLoading(const GameModeLoading&)	cpp	stand-ins
 0x006C6330	GameModeLoading::~GameModeLoading	cpp	stand-ins
 0x006C63F0	GameModeLoading::SetLoadKind	cpp	stand-ins
-0x006C6520	GameModeLoading::Worker	cpp	no
+0x006C6520	GameModeLoading::Worker	cpp	yes
 0x006C6D00	GameModeLoading::Clone	cpp	stand-ins
 0x006C6D90	GameModeLoading::AcceptData	cpp	stand-ins
 0x006C6EE0	GameModeLoading::IsAnyObjectLoading	cpp	stand-ins
@@ -13690,7 +13690,7 @@ address	name	where	decompiled
 0x007A2410	CSSubActionHandler::AimWait	cpp	stand-ins
 0x007A25C0	CSSubActionHandler::Equip	cpp	stand-ins
 0x007A2650	CSSubActionHandler::Unequip	cpp	stand-ins
-0x007A26E0	CSSubActionHandler::DrawOrSheathe	cpp	no
+0x007A26E0	CSSubActionHandler::DrawOrSheathe	cpp	yes
 0x007A2990	CSSubActionHandler::GiveItem	cpp	stand-ins
 0x007A2A50	CSSubActionHandler::TakeItem	cpp	stand-ins
 0x007A2AE0	CSSubActionHandler::MoveBlockedByHoldPosition	cpp	stand-ins
@@ -15715,7 +15715,7 @@ address	name	where	decompiled
 0x0084B7C0	TexManager::CreateUncompressedTextureFromDDS	cpp	yes
 0x0084B800	TexManager::CreateCompressedTexture2DFromDDS	cpp	yes
 0x0084BB30	TexManager::CreateCompressedVolumeTextureFromDDS	cpp	no
-0x0084BD50	TexManager::CreateCompressedCubeTextureFromDDS	cpp	no
+0x0084BD50	TexManager::CreateCompressedCubeTextureFromDDS	cpp	yes
 0x0084BF60	TexManager::CreateCompressedTextureFromDDS	cpp	yes
 0x0084BFA0	TexManager::MakeTexture	cpp	yes
 0x0084C010	TexManager::TGA::IsRLETrueColor	cpp	yes
