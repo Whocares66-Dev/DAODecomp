@@ -61,16 +61,6 @@ class FeslDateTime { public: FeslDate_data FeslDate_data; char* FUN_0041D730(int
 int _snprintf(char*, unsigned, const char*, char*, int, int, int, int, int);
 // Formats the date and time as a UTC string.
 
-// From src/ThirdParty_Fesl/0x0041CB70_FUN_0041CB70.cpp
-// FUNCTION: 0x0041CB70
-Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags) {
-    this->IPhysicsTriggerReport::~IPhysicsTriggerReport();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x0041CBB0_FUN_0041CBB0.cpp
 // FUNCTION: 0x0041CBB0
 Physics::ISimulatable* Physics::ISimulatable::DeletingDestructor(unsigned char flags) {
@@ -79,16 +69,6 @@ Physics::ISimulatable* Physics::ISimulatable::DeletingDestructor(unsigned char f
         operator delete(this);
     }
     return this;
-}
-
-// From src/ThirdParty_Fesl/0x0041CE80_FUN_0041CE80.cpp
-// FUNCTION: 0x0041CE80
-void* __stdcall FUN_0041CE80(unsigned size, int unused) {
-    if (!DAT_00C1D9E0)
-        FID_conflict__wprintf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        return DAT_00C1D9E0->allocate(size, 0);
-    return malloc(size);
 }
 
 // From src/ThirdParty_Fesl/0x0041D480_FUN_0041D480.cpp
@@ -138,27 +118,6 @@ int __stdcall FUN_0041D590(const char* text, int* month) {
     if (!_stricmp(text, "NOV")) { *month = 11; return 0; }
     if (!_stricmp(text, "DEC")) { *month = 12; return 0; }
     return -2;
-}
-
-// From src/ThirdParty_Fesl/0x0041D730_FUN_0041D730.cpp
-// FUNCTION: 0x0041D730
-const char* __stdcall FUN_0041D730(const int* month)
-{
-    switch (*month) {
-    case 1: return "JAN";
-    case 2: return "FEB";
-    case 3: return "MAR";
-    case 4: return "APR";
-    case 5: return "MAY";
-    case 6: return "JUN";
-    case 7: return "JUL";
-    case 8: return "AUG";
-    case 9: return "SEP";
-    case 10: return "OCT";
-    case 11: return "NOV";
-    case 12: return "DEC";
-    default: return 0;
-    }
 }
 
 // From src/ThirdParty_Fesl/0x0041D8C0_FUN_0041D8C0.cpp

@@ -72,6 +72,8 @@ public:
     bool HandleMessage_SelectPartyMemberUnderCursorMessage(void* msg);   // body uses the raw parameter  // 0x00768AE0
     bool HandleMessage_SubmitPartyChangesMessage(void* msg);   // body uses the raw parameter  // 0x00767060
     StageEntry* PickEntryUnderCursor();  // 0x007675B0
+    void BuildEntries();  // 0x0076C170
+    void SortAndPlaceEntries();  // 0x0076AE90
     void ReadEntryRows();  // 0x00767830
     static void __fastcall RedrawMouseOverTint(StageEntry* entry);  // 0x007658E0
     static Vector3 s_mouseOverTint;  // 0x00C3759C

@@ -1,0 +1,43 @@
+#include "OC3Ent/Face/FxClass.h"
+#include "OC3Ent/Face/FxSqrtLinkFn.h"
+
+namespace Stub { OC3Ent::Face::FxObject* ReturnZero(); }
+
+namespace OC3Ent {
+namespace Face {
+
+extern FxClass* DAT_00C4BD6C;
+FxClass* CreateFxLinkFnClass();
+
+extern FxClass* DAT_00C4BD84;
+FxClass* CreateFxSqrtLinkFnClass();
+
+// FUNCTION: 0x00A10490
+FxClass* CreateFxSqrtLinkFnClass()
+{
+    return new FxClass("FxSqrtLinkFn", 0,
+        DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+        sizeof(FxSqrtLinkFn), Stub::ReturnZero);
+}
+
+// FUNCTION: 0x00A110A0
+FxSqrtLinkFn::~FxSqrtLinkFn()
+{
+}
+
+// FUNCTION: 0x00A11DA0
+FxSqrtLinkFn::FxSqrtLinkFn()
+    : description(" y = a * sqrt( x ) ", -1)
+{
+    {
+        FxName linkName("square root");
+        SetName(linkName);
+    }
+    {
+        Param param = { "a", 1.0f };
+        extraParams.PushBack(param);
+    }
+}
+
+}
+}

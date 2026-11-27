@@ -1,6 +1,12 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GFxResourceLib/ResourceSlot.h"
 
+// FUNCTION: 0x0090B240
+const char* GFxResourceLib::ResourceSlot::GetError() const
+{
+    return ErrorMessage.ToCStr();
+}
+
 // FUNCTION: 0x0090B330
 GFxResourceLib::ResourceSlot::ResourceSlot(GFxResourceWeakLib* plib, const GFxResourceKey& key)
 {

@@ -1,139 +1,99 @@
-#include "GFxLoadProcess.h"
-#include "gfx/GRefCount.h"
-#include <windows.h>
-#include <intrin.h>
-#include "GFxLoaderTask.h"
-#include "GFxLogBase.h"
-#include "GFxStream.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxImageResource.h"
+#include "gfx/GJPEGUtil.h"
 
-// The VC8 SDK and CRT disagree on these two intrinsic declarations.
-#define _interlockedbittestandset sdk_bittestandset
-#define _interlockedbittestandreset sdk_bittestandreset
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-
-
-
-
-template<class T> struct GArrayDataBase {
-    T* data;
-    unsigned size, capacity;
-    void Clear();
-    ~GArrayDataBase() throw() { Clear(); }
-};
-
-struct ArrayPair {
-    int raw[6];
-
-    __forceinline void Clear() throw() {
-        int count = 2;
-        int* entry = raw + count * 3;
-        for (int i = count - 1; i >= 0; --i) {
-            unsigned capacity = entry[-1];
-            entry -= 3;
-            unsigned flags = capacity >> 30;
-            entry[1] = 0;
-            if (!(flags ? (((unsigned char)(flags >> 1) & 1) && (capacity & 0x3fffffff) > 0 || (flags & 1)) : false)) {
-                entry[2] = capacity & 0xc0000000;
-                if (entry[0])
-                    GMemory::Free(reinterpret_cast<void*>(entry[0]));
-                entry[0] = 0;
-            } else if (entry[0]) {
-                GMemory::Free(reinterpret_cast<void*>(entry[0]));
-            }
-        }
+GFxImageCreator* GFxLoadStates::GetLoadTimeImageCreator(UInt loadConstants) const
+{
+    GFxImageCreator* pimageCreator = 0;
+    if ((loadConstants & GFxLoader::LoadKeepBindData) == 0)
+    {
+        GFxImageCreator* pc = pBindStates->pImageCreator;
+        if (pc && !pc->IsKeepingImageData())
+            pimageCreator = pc;
     }
-};
-
-struct RefPtr {
-    LONG* p;
-
-    ~RefPtr() throw() {
-        LONG* ref = p;
-        if (InterlockedExchangeAdd(ref + 2, -1) - 1 == 0)
-            GMemory::Free(ref);
-    }
-};
-
-struct StreamData {
-    GFxStream stream;
-    char pad[0x2ac - 0x30 - sizeof(GFxStream)];
-    RefPtr unk2ac, unk2b0;
-    __forceinline ~StreamData() throw() {}
-};
-
-static __forceinline void ReleaseOwner(Ref* owner) {
-    if (owner)
-        owner->vt->release(owner, 0);
+    return pimageCreator;
 }
 
-// Releases the load process and its owned resources.
+GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage* pimage)
+{
+    static GFxImageResourceCreator creator;
+    if (pimage)
+        return GFxResourceData(&creator, pimage);
+    return GFxResourceData();
+}
 
-__forceinline int zero_init() { _ReadWriteBarrier(); return 0; }
+// FUNCTION: 0x0091DA40
+void GFxLoadProcess::ReadRgbaTag(GColor* color, GFxTagType tagType)
+{
+    if (tagType <= GFxTag_DefineShape2)
+        GetStream()->ReadRgb(color);
+    else
+        GetStream()->ReadRgba(color);
+}
 
-class FUN_009173F0_owner {
-public:
-    void FUN_009173F0(int value);
-};
+// FUNCTION: 0x0091ED20
+void GFxLoadProcess::AddImageResource(GFxResourceId rid, GImage *pimage)
+{
+    GFxImageCreator* pimageCreator = pLoadStates->GetLoadTimeImageCreator(LoadFlags);
+    if (pimageCreator)
+    {
+        GPtr<GImageInfoBase> pimageInfo;
+        GFxImageCreateInfo icreateInfo;
+        icreateInfo.SetStates(0, pLoadStates->GetRenderConfig(),
+            pLoadStates->GetLog(),
+            (GFxJpegSupport*)pLoadStates->unk2C.GetPtr(),
+            (GFxPngSupport*)pLoadStates->unk34.GetPtr());
+        icreateInfo.ThreadedLoading = pLoadStates->IsThreadedLoading();
+        if (pimage)
+            icreateInfo.SetImage(pimage);
 
-class GFxLoadTask {
-public:
-    char pad0[0x24];
-    FUN_009173F0_owner* owner;
-};
+        if (pLoadStates->GetBindStates()->pImageCreator)
+            pimageInfo = *(GImageInfoBase*)pLoadStates->GetBindStates()->pImageCreator->CreateImage(*(GUI::ImageCreateInfo*)&icreateInfo);
 
-class GFxLoadChild {
-public:
-    void FUN_00917250();
-};
-
-// From src/ThirdParty_Scaleform/0x0091EE90_FUN_0091EE90.cpp
+        GPtr<GFxImageResource> pimageRes = *new GFxImageResource(pimageInfo.GetPtr());
+        AddResource(rid, pimageRes);
+    }
+    else
+    {
+        GFxResourceData resData = GFxImageResourceCreator::CreateImageResourceData(pimage);
+        AddDataResource(rid, resData);
+    }
+}
 
 // FUNCTION: 0x0091EE90
-GFxLoadProcess::GFxLoadProcess(Input* a, Owner* b, int c) throw() : GFxLoaderTask(reinterpret_cast<UnkOwner*>(b), 0x20001), unk24(zero_init()), unk28((Ref*)zero_init()) {
- unk2EC=0; unk2F0=0; unk2F4=0; unk2F8=0; unk2FC=0; unk300=0; unk304=0; unk308=0; unk30C=0;
- unk20 = b->data ? b->data->value : 0;
- Ref* ref = a->ref; if (ref) ref->vt->addRef(ref);
- if (unk28) unk28->vt->release(unk28, 0);
- unk28=a->ref; unk2B8=c; unk2C=a; unk2E8=0; unk2B4=0; unk2E4=0; _ReadWriteBarrier();
- unk2F4 = (unk2F4 & 0x3fffffff) | 0x40000000;
- unk300 = (unk300 & 0x3fffffff) | 0x40000000;
- unk30C = (unk30C & 0x3fffffff) | 0x40000000; _ReadWriteBarrier();
- unk2BC=0; unk2C0=0; unk2C4=0; unk2C8=0; unk2CC=0; unk2D0=0; unk2D8=0; unk2D4=0; unk2E0=0; unk2DC=0; unk310=0;
-}
-
-// From src/ThirdParty_Scaleform/0x0091F000_FUN_0091F000.cpp
-// FUNCTION: 0x0091F000
-void GFxLoadProcess::vfunction2_for_GFxLoaderTask() {
-    loader->FUN_0091D370(this, unk24);
-}
-
-// From src/ThirdParty_Scaleform/0x0091F010_FUN_0091F010.cpp
-// FUNCTION: 0x0091F010
-void GFxLoadProcess::vf08(char p) {
-    if (p != 0) {
-        child->FUN_00917250();
-    }
-    if (task != 0 && p == 0) {
-        FUN_009173F0_owner* o = task->owner;
-        if (o != 0) {
-            o->FUN_009173F0(3);
-        }
-    }
+GFxLoadProcess::GFxLoadProcess(GFxMovieDataDef* movie, GFxLoadStates* states, UInt loadFlags)
+    : GFxLoaderTask(states, Id_MovieDataLoad)
+{
+    ParseFlags = states->pParseControl ? states->pParseControl->GetParseFlags() : 0;
+    pLoadData = movie->pData;
+    LoadFlags = loadFlags;
+    pDataDef_Unsafe = movie;
+    pTimelineDef = 0;
+    pJpegIn = 0;
+    LoadState = LS_LoadingRoot;
+    FrameTags[LS_LoadingRoot].set_size_policy(GTL::garray<GASExecuteTag*>::Buffer_NoClear);
+    FrameTags[LS_LoadingSprite].set_size_policy(GTL::garray<GASExecuteTag*>::Buffer_NoClear);
+    InitActionTags.set_size_policy(GTL::garray<GASExecuteTag*>::Buffer_NoClear);
+    ImportIndex = 0;
+    ImportDataCount = 0;
+    ResourceDataCount = 0;
+    FontDataCount = 0;
+    pImportDataLast = 0;
+    pImportData = 0;
+    pResourceDataLast = 0;
+    pResourceData = 0;
+    pFontDataLast = 0;
+    pFontData = 0;
+    pAltStream = 0;
 }
 
 // FUNCTION: 0x0091EFF0 [thunk]:GFxLoadProcess::`vector deleting destructor'
+// FUNCTION: 0x0091F000 GFxLoadProcess::Execute
+// FUNCTION: 0x0091F010 GFxLoadProcess::OnAbandon
 
-// From src/ThirdParty_Scaleform/0x0091F050_FUN_0091F050.cpp
 // FUNCTION: 0x0091F050
-GFxLoadProcess::~GFxLoadProcess() throw() {
-    GRefCountBaseImpl* resource = reinterpret_cast<GRefCountBaseImpl*>(unk2B4);
-    if (resource)
-        delete resource;
-
-    reinterpret_cast<GArrayDataBase<int>*>(const_cast<unsigned*>(&unk304))->~GArrayDataBase<int>();
-    reinterpret_cast<ArrayPair*>(const_cast<unsigned*>(&unk2EC))->Clear();
-    reinterpret_cast<StreamData*>(&stream)->~StreamData();
-    ReleaseOwner(unk28);
-    ReleaseOwner(reinterpret_cast<Ref*>(unk24));
+GFxLoadProcess::~GFxLoadProcess()
+{
+    delete pJpegIn;
 }

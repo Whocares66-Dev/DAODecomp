@@ -23,6 +23,8 @@ template<> void std::vector<unsigned int>::_Tidy() throw();
 #include "CameraRig.h"
 #include "EC/ChunkManager.h"
 #include "GUI/GUIWorldMap.h"
+#include "GameModeGUI.h"
+#include "GUI/GUIBookback.h"
 #include "GameModeController.h"
 #include "GameModeCutsceneData.h"
 #include "IGUISystem.h"
@@ -382,6 +384,26 @@ void GameModeLoading::SetScreen(int newScreen)
             }
         }
     }
+}
+
+// FUNCTION: 0x006C6060
+bool GameModeLoading::UseWorldMapAsScreen()
+{
+    GUI::GUIScene* worldMapScene = g_clientExoApp->guiSystem->Scene(0x10);
+    if (worldMapScene->shown) {
+        WorldMap* worldMap = g_clientExoApp->GetWorldMap();
+        // GetTravelState returns the attribute value in EAX at 0x00700160.
+        typedef int (WorldMap::*TravelState)();
+        if ((worldMap->*reinterpret_cast<TravelState>(&WorldMap::GetTravelState))() != 0) {
+            static_cast<GameModeGUI*>(g_clientExoApp->gameModeController->modes[3])->unk95 = 0;
+            SetScreen(0x10);
+            GUI::GUIBookback* bookback = static_cast<GUI::GUIBookback*>(g_clientExoApp->guiSystem->Scene(0x3b));
+            if (bookback != 0)
+                bookback->SetShowBlack(true);
+            return true;
+        }
+    }
+    return false;
 }
 
 // From src/GameModes/0x006C60F0_GameModeLoading_BeginFade.cpp

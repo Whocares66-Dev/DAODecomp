@@ -3,8 +3,18 @@
 #include "Gff4/Field.h"
 #include "Gff4/FlatRef.h"
 #include "Gff4/TypeWord.h"
+#include <algorithm>
+#include <string.h>
 
 namespace Gff4 {
+static __forceinline void InitializeField(Field& field, unsigned int id, unsigned int type, unsigned int offset)
+{
+    memset(&field, 0, sizeof(field));
+    field.unk0 = id;
+    field.typeWord = type;
+    field.unk08 = offset;
+}
+
 static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template>& templates, const Template& sorted)
 {
     int idx = templates.IndexOf(sorted);
@@ -173,6 +183,51 @@ Gff4::FlatRef* Gff4::FlatFile::GetRefAtOffset(FlatRef* out, unsigned int offset)
     // the block's template index is the low word of the type word recorded when it was appended
     out->Set(this, *(unsigned short*)refs.Find(offset), offset);
     return out;
+}
+
+// FUNCTION: 0x00A2BB00
+Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
+{
+    std::sort(value.fields.begin(), value.fields.end(), FieldAlignmentOrder(this));
+
+    unsigned total = 0;
+    unsigned i = 0;
+    if (value.fieldCount > 0) {
+        do {
+            Field& field = value.fields[i];
+            unsigned alignment = GetTypeAlignment(reinterpret_cast<const TypeWord&>(field.typeWord));
+            total += (alignment - total % alignment) % alignment;
+            field.unk08 = total;
+            total += GetTypeSize(reinterpret_cast<const TypeWord&>(field.typeWord));
+            ++i;
+        } while (i < value.fieldCount);
+    }
+
+    if (value.fieldCount) {
+        Field& firstField = value.fields[0];
+        unsigned alignment = GetTypeAlignment(reinterpret_cast<const TypeWord&>(firstField.typeWord));
+        total += (alignment - total % alignment) % alignment;
+    }
+
+    const Field* data = value.fields.GetData();
+    TemplateView view;
+    view.unk0 = 0;
+    view.unk4 = 0;
+    view.record = (TemplateRecord*)&value;
+    view.fields = const_cast<Field*>(data);
+
+    Template result;
+    ECBase::ECDynArray<Field>& fields = result.fields;
+    result.templateId = view.GetLabel();
+    result.unkC = total;
+    for (unsigned i = 0; i < (unsigned)view.GetFieldCount(); ++i) {
+        Field* source = (Field*)view.GetFieldByIndex(i);
+        Field field;
+        InitializeField(field, source->unk0, source->typeWord, source->unk08);
+        fields.push_back(field);
+        result.fieldCount = result.fields.size();
+    }
+    return result;
 }
 
 // From src/Resources/0x00A2BD90_Gff4_File_AllocStruct.cpp

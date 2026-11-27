@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include "Multithreading/Mutex.h"
 namespace Graphics { class GraphicsDriver; }
+namespace GraphicsStructures { class VertexElement; }
 
 namespace Physics {
 class DebugLineBatch {
@@ -11,8 +12,7 @@ public:
     void Clear();  // 0x0053BA50
     DebugLineBatch(Graphics::GraphicsDriver* driver);  // 0x0053BC10
     void Draw(void* materialInstance, void* context);  // 0x0053BA60
-    // 0x0053BA00 (ret 4, this unread; the constructor 0x0053BC10 calls it with ecx = this)
-    void FillVertexElements(void* out);
+    void FillVertexElements(GraphicsStructures::VertexElement* out);  // 0x0053BA00
     static Physics::DebugLineBatch* Get();  // 0x0053BD30
     static DebugLineBatch* s_instance;  // 0x00C318E4 (address library ID 100566; Get reads it at 0x0053BD52)
     void GrowBuffer(unsigned int count);  // 0x0053BB40

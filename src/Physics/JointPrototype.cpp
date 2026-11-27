@@ -17,6 +17,13 @@ Physics::JointPrototype::~JointPrototype() { }
 // The compiler's scalar deleting destructor, emitted with the vftable in this file.
 // FUNCTION: 0x005AF250 Physics::JointPrototype::`scalar deleting destructor'
 
+// FUNCTION: 0x005AF290
+void Physics::JointPrototype::GetMemoryFootprint(int* size, int* second)
+{
+    *size = sizeof(*this);
+    *second = 0;
+}
+
 namespace Physics {
 // FUNCTION: 0x00832170
 JointPrototype::JointPrototype()

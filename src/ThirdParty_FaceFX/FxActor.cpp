@@ -1,3 +1,4 @@
+#include <new>
 #include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "OC3Ent/Face/FxArchive.h"
@@ -39,6 +40,33 @@ static __forceinline bool HasName(const FxAnimGroup& group, const FxName& name)
     return result;
 }
 
+extern FxClass* DAT_00C4BD44;
+extern FxClass* DAT_00C4BDA4;
+FxClass* FUN_00A12DC0();
+
+static __forceinline void DestroyActors(FxList<FxActor*>* actors)
+{
+    if (actors) {
+        actors->RemoveAll();
+        if (actors->head) {
+            FxFree(actors->head, sizeof(*actors->head));
+            actors->head = 0;
+        }
+    }
+    FxFree(FxActor::actorList, sizeof(*actors));
+    FxActor::actorList = 0;
+}
+
+// FUNCTION: 0x00A0A210
+void FUN_00A0A210()
+{
+    if (!FxActor::actorList) {
+        FxActor::actorList = static_cast<FxList<FxActor*>*>(FxAlloc(sizeof(FxList<FxActor*>)));
+        if (FxActor::actorList)
+            new (FxActor::actorList) FxList<FxActor*>;
+    }
+}
+
 // FUNCTION: 0x00A0A6B0
 FxActor* FxActor::FindActor(const FxName& name)
 {
@@ -61,6 +89,24 @@ bool FxActor::AddActor(FxActor* actor)
         return true;
     }
     return false;
+}
+
+// FUNCTION: 0x00A0A7A0
+void FUN_00A0A7A0()
+{
+    if (FxActor::actorList) {
+        if (FxActor::deleteRemovedActors) {
+            FxList<FxActor*>::Iterator it = FxActor::actorList->Begin();
+            FxList<FxActor*>::Iterator end = FxActor::actorList->End();
+            for (; it != end; ++it) {
+                FxActor* actor = *it;
+                unsigned int size = actor->vf00()->GetSize();
+                actor->~FxActor();
+                FxFree(actor, size);
+            }
+        }
+        FxActor::actorList->RemoveAll();
+    }
 }
 
 // FUNCTION: 0x00A0A930
@@ -101,6 +147,40 @@ bool FxActor::RemoveActor(FxActor* actor)
         }
     }
     return false;
+}
+
+// FUNCTION: 0x00A0ABB0
+void FxActor::FUN_00A0ABB0(FxActorInstance* instance)
+{
+    FxActorInstanceList::Iterator it = instances.Begin();
+    FxActorInstanceList::Iterator end = instances.End();
+    for (; it != end; ++it)
+        if (*it == instance)
+            return;
+    instances.PushBack(instance);
+}
+
+// FUNCTION: 0x00A0AC30
+void FxActor::FUN_00A0AC30(FxActorInstance* instance)
+{
+    FxActorInstanceList::Iterator it = instances.Begin();
+    FxActorInstanceList::Iterator end = instances.End();
+    if (it != end) {
+        while (it != end) {
+            if (*it == instance)
+                break;
+            ++it;
+            if (it == end)
+                return;
+        }
+        FxListNode<FxActorInstance*>* node = it.node;
+        if (node != instances.head) {
+            node->prev->next = node->next;
+            node->next->prev = node->prev;
+            FxFree(node, sizeof(*node));
+            --instances.count;
+        }
+    }
 }
 
 // FUNCTION: 0x00A0AD00
@@ -155,7 +235,6 @@ FxActor::FxActor() : unk8(0), unk9(0)
     defaultGroup.SetName(FxAnimGroup::Default);
 }
 
-// Detaches all active actor instances and destroys the actor's owned components.
 // FUNCTION: 0x00A0B010
 FxActor::~FxActor()
 {
@@ -205,8 +284,46 @@ found:
     return true;
 }
 
-// The compiler's scalar deleting destructor, emitted with the vftable in this file.
+// FUNCTION: 0x00A0B3A0
+FxObject* FUN_00A0B3A0()
+{
+    return new FxActor;
+}
+
+// FUNCTION: 0x00A0B410
+FxClass* FUN_00A0B410()
+{
+    return new FxClass("FxActor", 3, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FUN_00A12DC0()),
+                       sizeof(FxActor), FUN_00A0B3A0);
+}
+
+// Emitted with the FxActor vftable.
 // FUNCTION: 0x00A0B4A0 OC3Ent::Face::FxActor::`scalar deleting destructor'
+
+// FUNCTION: 0x00A0B4D0
+void FUN_00A0B4D0()
+{
+    FUN_00A0A7A0();
+    DestroyActors(FxActor::actorList);
+}
+
+// FUNCTION: 0x00A0B520
+FxClass* FxActor::vf00()
+{
+    FxClass* type = DAT_00C4BD44;
+    if (!type)
+        DAT_00C4BD44 = type = FUN_00A0B410();
+    return type;
+}
+
+// FUNCTION: 0x00A0B540
+void FxActor::vf04()
+{
+    FxClass* type = DAT_00C4BD44;
+    if (!type)
+        DAT_00C4BD44 = type = FUN_00A0B410();
+    type->GetCurrentVersion();
+}
 
 }
 }

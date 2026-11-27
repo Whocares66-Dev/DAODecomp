@@ -1,153 +1,270 @@
-#include "gfx/GRefCount.h"
-#include "GColor.h"  // verified class header (tools/adopt.py)
-#include "GFxGradientData.h"  // verified class header (tools/adopt.py)
-#include "GFxStream.h"  // verified class header (tools/adopt.py)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxCharacterDef.h"
+#include "gfx/GFxMorphCharacter.h"
+#include "gfx/GFxConstShapeNoStyles.h"
+#include "gfx/GFxCharacter.h"
+#include "gfx/GFxDisplayContext.h"
+#include "gfx/GFxMesh.h"
+#include "gfx/GMath.h"
+#include "gfx/GCompoundShape.h"
+#include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxStream.h"
 
-struct Wrapper;
-struct Owner_0095BB00 { void FUN_0095BB00(Wrapper* obj); };
-struct ScaleformValue { void FUN_009D5810(float value); };
-void __fastcall FUN_009D5830(void* p);
-struct GFxMorphCharacterDef {
-    int pad0[0xD0 / 4];
-    char* items;
-    unsigned count;
-    void vfunction13(Wrapper* obj, float value);
-};
-
-inline void* __cdecl operator new(unsigned, void* p, int) { return p; }
-struct ResourceEntry { int data[2]; };
-struct RefHandle { int data[2]; RefHandle* Assign(const RefHandle&); };
-struct ResourceKey {
-    unsigned value;
-    ResourceKey(unsigned v) : value(v) {}
-    ResourceKey(const ResourceKey& r) : value(r.value) {}
-};
-struct ResourceTable { bool FUN_0091A880(ResourceEntry*, ResourceKey); };
-extern void FUN_009CEFE0();
-
-// Preserve the nontrivial by-value color argument used by this call site.
-struct ColorArgument : GColor {
-    ColorArgument(const GColor& color) { Raw = color.Raw; }
-    ColorArgument(const ColorArgument& color) { Raw = color.Raw; }
-};
-
-struct Reader {
-    char pad0[0x28];
-    ResourceTable* table;
-    char pad2C[4];
-    char stream[0x2b4 - 0x30];
-    char pad2b4[0x310 - 0x2b4];
-    GFxStream* other;
-};
-
-struct Output {
-    int data[2];
-    void FUN_009CE1E0(Reader*, int);
-};
-
-
-struct FillStyle {
-    unsigned char type;
-    char pad1[3];
-    union { unsigned color; GFxGradientData* gradient; };
-    RefHandle handle;
-    GRenderer::Matrix matrix;
-};
-
-void FUN_00910540(GFxStream*, const char*, ...);
-
-// Reads the starting and ending fill styles for a morph shape.
-
-// From src/ThirdParty_Scaleform/0x0095BB60_FUN_0095BB60.cpp
 // FUNCTION: 0x0095BB60
-void GFxMorphCharacterDef::vfunction13(Wrapper* obj, float value) {
-    FUN_009D5830(obj);
-    ((ScaleformValue*)obj)->FUN_009D5810(value);
-    unsigned count = this->count;
-    for (unsigned i = 0; i < count; ++i) {
-        ((Owner_0095BB00*)(this->items + i * 0x24))->FUN_0095BB00(obj);
-    }
+void GFxMorphCharacterDef::vf12_0094C4A0(int value, Float amount)
+{
+    GCompoundShape* compound = reinterpret_cast<GCompoundShape*>(value);
+    compound->RemoveAll();
+    compound->SetCurveTolerance(amount);
+    const UPInt count = Paths.size();
+    for (UPInt i = 0; i < count; ++i)
+        Paths[i].AddForTessellation(compound);
 }
 
-// From src/ThirdParty_Scaleform/0x0095CB70_FUN_0095CB70.cpp
-// FUNCTION: 0x0095CB70
-void __stdcall FUN_0095CB70(Reader* reader, int version, FillStyle* start, FillStyle* end) {
-    GFxStream* stream;
-    if (!reader->other)
-        stream = (GFxStream*)reader->stream;
-    else
-        stream = reader->other;
+// FUNCTION: 0x0095BBB0
+void GFxMorphCharacterDef::Display(GFxDisplayContext &context, GFxCharacter* inst)
+{
+    Float ratio = inst->GetRatio();
 
-    unsigned char type = stream->ReadU8();
-    start->type = type;
-    end->type = type;
-    FUN_00910540(stream, "morph fill style type = 0x%X\n", start->type);
-    if (!start->type) {
-        struct ColorPair { GColor start, end; } colors;
-        stream->ReadRgba((GColor*)&colors.start);
-        stream->ReadRgba((GColor*)&colors.end);
-        start->color = colors.start.Raw;
-        end->color = colors.end.Raw;
-        FUN_00910540(stream, "morph fill style begin color: ");
+    // Lerp bounds
+    GRectF r;
+    r.SetLerp(pShape1->Bound, pShape2->Bound, ratio);
+    shape.Bound = r;
+    shape.Flags2C |= 0x10;
+
+    // Lerp fill styles
+    if (ratio != LastRatio)
+    {
+        for (UPInt i = 0, n = shape.FillStyles.size(); i < n; ++i)
+        {
+            GFxFillStyle& fs = shape.FillStyles[i];
+            const GFxFillStyle& fs1 = Shape1FillStyles[i];
+            const GFxFillStyle& fs2 = Shape2FillStyles[i];
+            fs.SetLerp(fs1, fs2, ratio);
+        }
+    }
+
+    // Lerp line styles
+    if (ratio != LastRatio)
+    {
+        for (UPInt i = 0, n = shape.LineStyles.size(); i < n; ++i)
+        {
+            GFxLineStyle& ls = shape.LineStyles[i];
+            const GFxLineStyle& ls1 = Shape1LineStyles[i];
+            const GFxLineStyle& ls2 = Shape2LineStyles[i];
+            ls.StyleFlags = ls1.StyleFlags;
+            ls.Width = (UInt16)gfrnd(gflerp((Float)ls1.GetWidth(), (Float)ls2.GetWidth(), ratio));
+            ls.Color = GColor::Blend(ls1.Color, ls2.Color, ratio);
+            if (ls1.HasComplexFill())
+            {
+                const GFxFillStyle* pcf1 = ls1.GetComplexFill();
+                const GFxFillStyle* pcf2 = ls2.GetComplexFill();
+                if (ls.pComplexFill)
+                    ls.pComplexFill->SetLerp(*pcf1, *pcf2, ratio);
+                else
+                {
+                    GFxFillStyle* pcf = new GFxFillStyle();
+                    pcf->SetLerp(*pcf1, *pcf2, ratio);
+                    ls.pComplexFill = pcf;
+                }
+            }
+        }
+    }
+
+    // Lerp paths
+    Float x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+    UInt edgesCount1 = 0, edgesCount2 = 0;
+    UInt fill0 = 0, fill1 = 0, line = 0;
+    GFxSwfPathData::PathsIterator piter1 = pShape1->GetNativePathsIterator();
+    GFxSwfPathData::PathsIterator piter2 = pShape2->GetNativePathsIterator();
+    GFxSwfPathData::EdgesIterator eiter1, eiter2;
+    UPInt pathIdx = 0;
+
+    while (!piter1.IsFinished() || !piter2.IsFinished())
+    {
+        if (edgesCount1 == 0)
+        {
+            eiter1 = piter1.GetEdgesIterator();
+            edgesCount1 = eiter1.GetEdgesCount();
+            eiter1.GetMoveXY(&x1, &y1);
+            piter1.GetStyles(&fill0, &fill1, &line);
+        }
+        if (edgesCount2 == 0)
+        {
+            eiter2 = piter2.GetEdgesIterator();
+            edgesCount2 = eiter2.GetEdgesCount();
+            eiter2.GetMoveXY(&x2, &y2);
+        }
+
+        Path& path = Paths[pathIdx];
+        path.Fill0 = fill0;
+        path.Fill1 = fill1;
+        path.Line = line;
+        path.Ax = gflerp(x1, x2, ratio);
+        path.Ay = gflerp(y1, y2, ratio);
+
+        for (UPInt i = 0, n = path.Edges.size(); i < n; ++i)
+        {
+            GFxSwfPathData::EdgesIterator::Edge e1, e2;
+            if (!eiter1.IsFinished())
+            {
+                eiter1.GetEdge(&e1, true);
+                if (!eiter2.IsFinished())
+                    eiter2.GetEdge(&e2, true);
+                else
+                    e2 = e1;
+            }
+            else if (!eiter2.IsFinished())
+            {
+                eiter2.GetEdge(&e2, true);
+                e1 = e2;
+            }
+            else
+            {
+                e1.Cx = e1.Cy = e1.Ax = e1.Ay = 0;
+                e1.Curve = false;
+                e2 = e1;
+            }
+            Edge& dst = path.Edges[i];
+            dst.Cx = gflerp(e1.Cx, e2.Cx, ratio);
+            dst.Cy = gflerp(e1.Cy, e2.Cy, ratio);
+            dst.Ax = gflerp(e1.Ax, e2.Ax, ratio);
+            dst.Ay = gflerp(e1.Ay, e2.Ay, ratio);
+        }
+
+        ++pathIdx;
+        if (edgesCount1 == edgesCount2)
+        {
+            edgesCount1 = 0;
+            edgesCount2 = 0;
+        }
+        else if (edgesCount1 < edgesCount2)
+        {
+            edgesCount2 -= edgesCount1;
+            edgesCount1 = 0;
+        }
+        else
+        {
+            edgesCount1 -= edgesCount2;
+            edgesCount2 = 0;
+        }
+    }
+
+    GRenderer::Matrix mat;
+    GRenderer::Cxform cx;
+    inst->GetWorldMatrix(&mat);
+    inst->GetWorldCxform(&cx);
+    Float pixelScale = context.GetPixelScale();
+    Float screenPixelSize = (Float)(20.0 / mat.GetMaxScale() / pixelScale);
+    GPtr<GFxScale9GridInfo> s9g;
+    if (inst->DoesScale9GridExist())
+        s9g = *inst->GetScale9GridInfo(context.GetPixelScale());
+
+    GFxMeshSet* pmesh = pMesh;
+    const GFxRenderConfig& rconfig = *context.GetRenderConfig();
+    bool rebuild = (pmesh == 0);
+    bool edgeAADisabled = (inst->GetClipDepth() > 0);
+    bool useEdgeAA = rconfig.IsUsingEdgeAA() &&
+        (rconfig.IsEdgeAATextured() || !(shape.Flags2C & 1)) &&
+        !edgeAADisabled && context.MaskRenderCount == 0;
+    if (pmesh && pmesh->IsUsingEdgeAA() != useEdgeAA)
+        rebuild = true;
+
+    Float s9gKey[GFxScale9GridInfo::KeySize];
+    if (s9g)
+    {
+        s9g->MakeKey(s9gKey);
+        if (!pmesh || !pmesh->Scale9GridFits(s9gKey))
+            rebuild = true;
+    }
+
+    if (ratio != LastRatio || rebuild)
+    {
+        delete pMesh;
+        LastRatio = ratio;
+        pMesh = new GFxMeshSet(screenPixelSize, Float(screenPixelSize * 0.75), (inst->GetClipDepth() > 0), true);
+        vf21_0095CF80(pMesh, pMesh->GetCurveError(), context, s9g);
+        if (s9g)
+            pMesh->SetScale9GridKey(s9gKey, 0);
+    }
+
+    GFxDisplayParams params(context, mat, cx, inst->GetActiveBlendMode(), shape.FillStyles, shape.LineStyles);
+    pMesh->Display(params, s9g.GetPtr() != NULL);
+}
+
+// FUNCTION: 0x0095CB70
+void GFxMorphCharacterDef::ReadMorphFillStyle(GFxLoadProcess* load, GFxTagType tagType,
+                                             GFxFillStyle& start, GFxFillStyle& end)
+{
+    GFxStream* stream = load->GetStream();
+    UByte type = stream->ReadU8();
+    start.Type = type;
+    end.Type = type;
+    stream->LogParse("morph fill style type = 0x%X\n", start.Type);
+    if (start.Type == GFxFill_Solid)
+    {
+        struct ColorPair
+        {
+            GColor start;
+            GColor end;
+        } colors;
+        stream->ReadRgba(&colors.start);
+        stream->ReadRgba(&colors.end);
+        start.RawColor = colors.start.Raw;
+        end.RawColor = colors.end.Raw;
+        stream->LogParse("morph fill style begin color: ");
         stream->LogParseClass(colors.start);
-        FUN_00910540(stream, "morph fill style end color: ");
+        stream->LogParse("morph fill style end color: ");
         stream->LogParseClass(colors.end);
         return;
     }
 
-    if (start->type & 0x10) {
-        stream->ReadMatrix(&start->matrix);
-        stream->ReadMatrix(&end->matrix);
-        unsigned char count = stream->ReadU8();
-        struct { unsigned reserved; unsigned char linearRGB; } flags;
-        flags.linearRGB = 0;
-        if (version == 0x54 || start->type == 0x13) {
+    if (start.Type & GFxFill_Gradient_TestBit)
+    {
+        stream->ReadMatrix(&start.ImageMatrix);
+        stream->ReadMatrix(&end.ImageMatrix);
+        UByte count = stream->ReadU8();
+        struct
+        {
+            UInt reserved;
+            bool linearRGB;
+        } flags;
+        flags.linearRGB = false;
+        if (tagType == GFxTag_DefineShapeMorph2 || start.Type == GFxFill_FocalPointGradient)
+        {
             if (count & 0x10)
-                flags.linearRGB = 1;
+                flags.linearRGB = true;
             count &= 15;
         }
 
-        void* storage = GMemory::Alloc(sizeof(GFxGradientData));
-        GFxGradientData* gradient;
-        if (storage) {
-            ((GFxGradientData*)storage)->RefCount = GFC_REFCOUNT_KEY1;
-            ((GFxGradientData*)storage)->pRefCountImpl = (GRefCountImpl*)UPInt(GFC_REFCOUNT_KEY2);
-            gradient = reinterpret_cast<GFxGradientData* (__thiscall *)(GFxGradientData*, unsigned char, unsigned short, unsigned char)>(FUN_009CEFE0)(static_cast<GFxGradientData*>(storage), start->type, count, flags.linearRGB);
-        } else {
-            gradient = 0;
-        }
-        start->gradient = gradient;
-
-        storage = GMemory::Alloc(sizeof(GFxGradientData));
-        if (storage) {
-            ((GFxGradientData*)storage)->RefCount = GFC_REFCOUNT_KEY1;
-            ((GFxGradientData*)storage)->pRefCountImpl = (GRefCountImpl*)UPInt(GFC_REFCOUNT_KEY2);
-            gradient = reinterpret_cast<GFxGradientData* (__thiscall *)(GFxGradientData*, unsigned char, unsigned short, unsigned char)>(FUN_009CEFE0)(static_cast<GFxGradientData*>(storage), end->type, count, flags.linearRGB);
-        } else {
-            gradient = 0;
-        }
-        end->gradient = gradient;
-
-        if (!start->gradient || !end->gradient) {
-            start->type = 0;
-            end->type = 0;
+        start.pGradientData = new GFxGradientData(GFxFillType(start.Type), count, flags.linearRGB);
+        end.pGradientData = new GFxGradientData(GFxFillType(end.Type), count, flags.linearRGB);
+        if (!start.pGradientData || !end.pGradientData)
+        {
+            start.Type = GFxFill_Solid;
+            end.Type = GFxFill_Solid;
             return;
         }
-        for (unsigned i = 0; i < count; ++i) {
-            reinterpret_cast<Output*>(&(*start->gradient)[i])->FUN_009CE1E0(reader, version);
-            reinterpret_cast<Output*>(&(*end->gradient)[i])->FUN_009CE1E0(reader, version);
+
+        for (UInt i = 0; i < count; ++i)
+        {
+            (*start.pGradientData)[i].Read(load, tagType);
+            (*end.pGradientData)[i].Read(load, tagType);
         }
-        FUN_00910540(stream, "morph fsr: numGradients = %d\n", (unsigned)count);
-        if (start->type == 0x13) {
-            start->gradient->SetFocalRatio((float)(short)stream->ReadU16() * 0.00390625);
-            end->gradient->SetFocalRatio((float)(short)stream->ReadU16() * 0.00390625);
+        stream->LogParse("morph fsr: numGradients = %d\n", UInt(count));
+        if (start.Type == GFxFill_FocalPointGradient)
+        {
+            start.pGradientData->SetFocalRatio((Float)(SInt16)stream->ReadU16() * 0.00390625);
+            end.pGradientData->SetFocalRatio((Float)(SInt16)stream->ReadU16() * 0.00390625);
         }
-    } else if (start->type & 0x40) {
-        unsigned id = stream->ReadU16();
-        FUN_00910540(stream, "morph fsr BitmapChar = %d\n", id);
-        reader->table->FUN_0091A880((ResourceEntry*)&start->handle, id);
-        end->handle.Assign(start->handle);
-        stream->ReadMatrix(&start->matrix);
-        stream->ReadMatrix(&end->matrix);
+    }
+    else if (start.Type & GFxFill_Image_TestBit)
+    {
+        UInt id = stream->ReadU16();
+        stream->LogParse("morph fsr BitmapChar = %d\n", id);
+        load->GetResourceHandle(&start.pImage, GFxResourceId(id));
+        end.pImage = start.pImage;
+        stream->ReadMatrix(&start.ImageMatrix);
+        stream->ReadMatrix(&end.ImageMatrix);
     }
 }

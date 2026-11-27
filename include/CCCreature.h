@@ -86,6 +86,7 @@ public:
     class SoundSetData {
     public:
         SoundSetData(Resources unused);
+        bool InsertName(const ECBase::ECString& name, const void* handle);  // 0x006B9BC0
         ~SoundSetData();
         SoundSetMap map;
         ECBase::ECString name;
@@ -106,6 +107,8 @@ public:
     bool HandleMessage(const SwitchWeaponSetMessage& message);
     bool HandleMessage(const SwitchWeaponSetNowMessage& message);
     bool HandleMessage(const UnequipItemMessage& message);
+    virtual Messages::ClassInfo* GetClassInfo();  // 0x006BA780
+    void RegisterMessageHandlers();  // 0x006C1310
     CCCreature(int id, int a, int b);  // 0x006B9ED0
     virtual ~CCCreature();  // slot 0, 0x006BD4B0
     virtual CCCreature* Clone();  // covariant: Clone 0x006BD4A0 is the return adjuster (slot 1 of the table at +0x18), the body is 0x006BD3B0 (CloneObject, slot 5)
@@ -310,15 +313,15 @@ public:
     bool HandleMessage_AcquireItemMessage(AcquireItemMessage* msg);  // 0x006A70E0
     bool HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage* msg);  // 0x006A73E0
     bool HandleMessage_DropItemMessage(unsigned int* msg);  // 0x006A72E0
-    bool HandleMessage_EquipItemMessage(EquipMessage* msg);  // 0x006BE330
+    bool HandleMessage_EquipItemMessage(const EquipItemMessage& msg);  // 0x006BE330
     bool HandleMessage_HideAbilityHeaderMessage(int msg);  // 0x006B75B0
     bool HandleMessage_PlaySoundSetEntryMessage(PlaySoundSetEntryMessage* msg);  // 0x006B7590
     bool HandleMessage_SetQuickslotMessage(SetQuickslotMessage* m);  // 0x006A74B0
-    bool HandleMessage_SetSoundSetMessage(SoundSetMessage* msg);  // 0x006BE480
+    bool HandleMessage_SetSoundSetMessage(const SetSoundSetMessage& msg);  // 0x006BE480
     bool HandleMessage_ShowAbilityHeaderMessage(AbilityMessage* msg);  // 0x006B0980
     bool HandleMessage_SwitchWeaponSetMessage(void* message);  // 0x006AB380
     bool HandleMessage_SwitchWeaponSetNowMessage(int unused);  // 0x006AB3C0
-    bool HandleMessage_UnequipItemMessage(UnequipMessage* msg);  // 0x006BC050
+    bool HandleMessage_UnequipItemMessage(const UnequipItemMessage& msg);  // 0x006BC050
     bool HasEquippableSlotMatch(void* item);  // 0x0069F110
     bool HasLootableBodyBag();  // 0x006AB100
     bool HasLootableItems();  // 0x006A90D0
@@ -376,6 +379,7 @@ public:
     void OnItemEquipped(CCItem* item, int slot);  // 0x006C16E0
     void OnItemUnequipped(CCItem* item, int slot);  // 0x006C19F0
     void OnManaStaminaChanged(float oldValue);  // 0x006AFB90
+    void OnModelLoaded(int mode);  // 0x006C04C0
     static void OnModelLoadedCallback(unsigned int creatureId, int mode);  // 0x006C13B0
     int PathBlocker();  // 0x006A7E10
     int PickPauseTwitchAnimation();  // 0x006A01E0 (library name; its body is a free function: no this)
@@ -442,6 +446,7 @@ public:
     void ResumeLookAt();  // 0x006A0040
     void SendPerceptionAppear(CCCreature* other, unsigned char p2, unsigned char p3);  // 0x006AFCF0
     bool SetAppearance(CAppearance* requested, bool async, bool flag, bool force);  // 0x006C1400
+    static float s_wieldBodyOverlayWeight;  // 0x00B0F26C
     void SetBodyOverlayWeightSlot0(float blend);  // 0x006A6D90
     void SetBodyOverlayWeightSlot1(float blend);  // 0x006A6F60
     void SetCombatState(int state);  // 0x006AE0A0
@@ -484,6 +489,7 @@ public:
     void TickApproachTimer();  // 0x006A2D10
     int TriggerPerception(unsigned int targetId, bool partyMember, CCArea* area, CRoom* room, const Math::Vector4f& position);  // 0x006B32A0
     void TurnToAngle(float angle);  // 0x006ADE40
+    ItemMove Unequip(CCItem* item);  // 0x006B7690 (hidden ItemMove return slot)
     ItemMove* Unequip(ItemMove* out, CCItem* item);  // 0x006B7690
     void UpdateAbilityEffectStatus();  // 0x006BCF50
     bool UpdateApproachTimeout();  // 0x0069F150

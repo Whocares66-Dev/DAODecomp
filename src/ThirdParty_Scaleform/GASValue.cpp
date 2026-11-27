@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include <new>
+#include "GASValueProperty.h"
+#include "gfx/GFxStringBuiltins.h"
 #include "gfx/GFxAction.h"
 #include "gfx/GFxObject.h"
 #include "gfx/GFxFunction.h"
@@ -6,8 +9,11 @@
 #include "gfx/GFxASString.h"
 #include "gfx/GFxNumber.h"
 #include "gfx/GFxValue.h"
+#include "gfx/GFxArray.h"
 
 #include <ctype.h>
+
+static void GAS_CheckForListenersMemLeak(GASObject* object);
 #include <stdlib.h>
 #include <string.h>
 
@@ -116,12 +122,304 @@ GASValue::GASValue(const GASValue& source)
     }
 }
 
+// FUNCTION: 0x00982B90
+GASValue::GASValue(GASObject* objArg)
+{
+    if (objArg && objArg->IsFunction())
+    {
+        T.Type = FUNCTION;
+        V.FunctionValue.Init(objArg->ToFunction());
+    }
+    else
+    {
+        T.Type = OBJECT;
+        V.pObjectValue = objArg;
+        if (V.pObjectValue)
+        V.pObjectValue->AddRef();
+    }
+}
+
+// FUNCTION: 0x00982C30
+GASValue::GASValue(GASCFunctionPtr funcArg)
+{
+    T.Type = FUNCTION;
+    V.FunctionValue.Init(*new GASCFunctionObject(funcArg));
+}
+
+// A property value: type PROPERTY holding a new GASValueProperty of the getter and setter.
+// FUNCTION: 0x00982ED0
+GASValue::GASValue(const GASFunctionRef& getter, const GASFunctionRef& setter)
+{
+    T.Type = PROPERTY;
+    V.pProperty = new GASValueProperty(getter, setter);
+}
+
 // FUNCTION: 0x00983240
 GASObjectInterface* GASValue::ToObjectInterface(const GASEnvironment* environment) const
 {
     if (T.Type == CHARACTER)
         return ToASCharacter(environment);
     return ToObject(environment);
+}
+
+// FUNCTION: 0x00983280
+static void GAS_CheckForListenersMemLeak(GASObject* objectValueArg)
+{
+    if (objectValueArg->RefCount == 2 && objectValueArg->IsListenerSet)
+    {
+        GASMember valVar;
+
+        GASString::RawCompareKey rkeyVar("_listeners", sizeof("_listeners")-1);
+
+        if (objectValueArg->Members.get_alt(rkeyVar, &valVar))
+        {
+            GASObject* vobjVar = valVar.Value.ToObject();
+            if (vobjVar && vobjVar->GetObjectType() == GASObject::Object_Array)
+            {
+                GASArrayObject* arrayObjVar = static_cast<GASArrayObject*>(vobjVar);
+                for(int iVar = 0, nVar = arrayObjVar->GetSize(); iVar < nVar; ++iVar)
+                {
+                    GASValue* elemVar = arrayObjVar->GetElementPtr(iVar);
+                    if (elemVar && elemVar->IsObject())
+                    {
+                        if (elemVar->ToObject() == objectValueArg)
+                        {
+                            elemVar->V.pObjectValue->Release();
+                            elemVar->V.pObjectValue = 0;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00983360
+void GASValue::DropRefs()
+{
+    switch(T.Type)
+    {
+        case STRING:
+        case FUNCTION_11:
+
+        V.pStringNode->Release();
+        break;
+
+        case FUNCTION:
+        case RESOLVEHANDLER:
+        if (V.FunctionValue != NULL)
+        {
+            V.FunctionValue.DropRefs();
+        }
+        break;
+
+        case OBJECT:
+        if (V.pObjectValue)
+        {
+
+            GAS_CheckForListenersMemLeak(V.pObjectValue);
+            V.pObjectValue->Release();
+            V.pObjectValue = 0;
+        }
+        break;
+
+        case CHARACTER:
+        if (V.pCharHandle)
+        {
+            V.pCharHandle->Release();
+            V.pCharHandle = 0;
+        }
+        break;
+
+        case PROPERTY:
+        if (V.pProperty)
+        {
+            V.pProperty->Release();
+            V.pProperty = 0;
+        }
+        break;
+    }
+
+}
+
+// FUNCTION: 0x00983480
+void GASValue::operator = (const GASValue& vArg)
+{
+
+    if (T.Type >= STRING)
+    DropRefs();
+
+    T.Type = vArg.T.Type;
+
+    switch(vArg.T.Type)
+    {
+        case BOOLEAN:
+        V.BooleanValue = vArg.V.BooleanValue;
+        break;
+
+        case STRING:
+        case FUNCTION_11:
+        V.pStringNode = vArg.V.pStringNode;
+        V.pStringNode->AddRef();
+        break;
+
+        case NUMBER:
+        NV.NumberValue = vArg.NV.NumberValue;
+        break;
+
+        case INTEGER:
+        NV.Int32Value = vArg.NV.Int32Value;
+        break;
+
+        case OBJECT:
+        if (vArg.V.pObjectValue)
+        {
+            if (vArg.V.pObjectValue->IsFunction())
+            {
+                T.Type = FUNCTION;
+                V.FunctionValue.Init(vArg.V.pObjectValue->ToFunction());
+            }
+            else
+            {
+                V.pObjectValue = vArg.V.pObjectValue;
+                V.pObjectValue->AddRef();
+            }
+        }
+        else
+        {
+            V.pObjectValue = 0;
+        }
+        break;
+
+        case CHARACTER:
+        V.pCharHandle = vArg.V.pCharHandle;
+        if (V.pCharHandle)
+        V.pCharHandle->AddRef();
+        break;
+
+        case FUNCTION:
+        case RESOLVEHANDLER:
+        V.FunctionValue.Init(vArg.V.FunctionValue);
+        break;
+
+        case PROPERTY:
+        V.pProperty = vArg.V.pProperty;
+        V.pProperty->AddRef();
+        break;
+    }
+}
+
+// Converts a GASValue into its ActionScript GASString representation.
+// FUNCTION: 0x009835B0
+GASString GASValue::ToStringImpl(GASEnvironment* envArg, int precisionArg, bool debugArg) const
+{
+    GASSERT(envArg);
+    GASString stringValVar(envArg->GetBuiltin(GASBuiltin_empty_));
+
+    switch (T.Type)
+    {
+    case STRING:
+        stringValVar.AssignNode(V.pStringNode);
+        break;
+
+    case NUMBER:
+        {
+            GFxString stringValueVar;
+            GASNumberUtil::ToString(NV.NumberValue, stringValueVar, (precisionArg < 0) ? 10 : -precisionArg);
+            stringValVar = envArg->CreateString(stringValueVar);
+        }
+        break;
+
+    case INTEGER:
+        {
+            GFxString stringValueVar;
+            GASNumberUtil::IntToString(NV.Int32Value, stringValueVar, (precisionArg < 0) ? 10 : -precisionArg);
+            stringValVar = envArg->CreateString(stringValueVar);
+        }
+        break;
+
+    case UNDEFINED:
+        stringValVar = envArg->GetBuiltin(GASBuiltin_undefined);
+        break;
+
+    case NULLTYPE:
+        stringValVar = envArg->GetBuiltin(GASBuiltin_null);
+        break;
+
+    case BOOLEAN:
+        stringValVar = envArg->GetBuiltin(V.BooleanValue ? GASBuiltin_true : GASBuiltin_false);
+        break;
+
+    case OBJECT:
+    case CHARACTER:
+        {
+            GASValue toStringFuncVar;
+            GASObjectInterface* iobjVar = ToObjectInterface(envArg);
+
+            if (!debugArg && iobjVar &&
+                iobjVar->GetMemberRaw(envArg->GetSC(),
+                    envArg->GetBuiltin(GASBuiltin_toString), &toStringFuncVar))
+            {
+                if (envArg->RecursionGuardStart(GASEnvironment::RG_ToString, iobjVar, 1))
+                {
+                    GASValue resultVar;
+                    GAS_Invoke(toStringFuncVar, &resultVar, iobjVar, envArg, 0, 0, 0);
+                    stringValVar = resultVar.ToString(envArg);
+                    envArg->RecursionGuardEnd(GASEnvironment::RG_ToString, iobjVar);
+                }
+                else
+                {
+                    stringValVar = envArg->GetBuiltin(GASBuiltin_typeObject_);
+                }
+            }
+            else
+            {
+                const char* textVar;
+
+                if ((T.Type == OBJECT) && V.pObjectValue &&
+                    (textVar = V.pObjectValue->GetTextValue(envArg)) != 0)
+                {
+                    stringValVar = envArg->CreateString(textVar);
+                }
+                else if ((T.Type == CHARACTER) && V.pCharHandle)
+                {
+                    stringValVar = GetCharacterNamePath(envArg);
+                }
+                else
+                {
+                    stringValVar = envArg->GetBuiltin(GASBuiltin_objectObject_);
+                }
+            }
+        }
+        break;
+
+    case FUNCTION:
+    case FUNCTION_11:
+        stringValVar = envArg->GetBuiltin(GASBuiltin_typeFunction_);
+        break;
+
+    case PROPERTY:
+        stringValVar = envArg->CreateConstString("[property]");
+        break;
+
+    case RESOLVEHANDLER:
+        stringValVar = envArg->CreateConstString("[resolveHandler]");
+        break;
+
+    default:
+        stringValVar = envArg->GetBuiltin(GASBuiltin_badtype_);
+        GASSERT(0);
+        break;
+    }
+
+    return stringValVar;
+}
+
+// FUNCTION: 0x00983980
+GASString GASValue::ToString(GASEnvironment* envArg, int recisionArg) const
+{
+    return ToStringImpl(envArg, recisionArg, 0);
 }
 
 // FUNCTION: 0x00983A20

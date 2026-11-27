@@ -1,7 +1,17 @@
 #include "BuyItemMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 
+
+// FUNCTION: 0x00773BD0
+void BuyItemMessage::Read(void* stream)
+{
+    Messages::DataStream* input = static_cast<Messages::DataStream*>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&itemId);
+    input->ReadInt32(&count);
+}
 
 // From src/Messaging/0x007EAF60_BuyItemMessage_Create.cpp
 // FUNCTION: 0x007EAF60

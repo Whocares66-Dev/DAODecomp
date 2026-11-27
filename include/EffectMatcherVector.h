@@ -5,11 +5,15 @@ class CGameEffect;
 class EffectMatcher { public:
  typedef bool (__stdcall *Predicate)(CGameEffect*, int);
  typedef bool (*Fn)(void*);
- static bool __stdcall DurationTypeIs(CGameEffect*, int);
- static bool __stdcall IdIs(CGameEffect*, int);
+ static bool __stdcall DurationTypeIs(CGameEffect*, int);  // 0x00695400
+ static bool __stdcall IdIs(CGameEffect*, int);  // 0x006517B0
  static bool __stdcall CreatorIs(CGameEffect*, int);  // 0x006517D0: ret 8, compares the effect's +0x40 with the argument
- static bool IsSync(void*); static int TypeIs(void*, int); static void EngineFlagIs(); static void InvalidWordIs(); static void AbilityIs();
- static bool __stdcall VfxIs(CGameEffect*, int);
+ static bool __stdcall InvalidWordIs(CGameEffect*, int);  // 0x006953E0
+ static bool __stdcall IsSync(CGameEffect*, int);  // 0x0079F2C0
+ static bool __stdcall EngineFlagIs(CGameEffect*, int);  // 0x0079F2E0
+ static int TypeIs(void*, int);
+ static void AbilityIs();
+ static bool __stdcall VfxIs(CGameEffect*, int);  // 0x00742D10
  void* fn; int arg; bool flag;
  EffectMatcher() {}
  EffectMatcher(void* f, int t, unsigned char b) : fn(f), arg(t), flag(b) {}

@@ -9,6 +9,18 @@ namespace NXU { class TiXmlAttribute; }
 
 class AddInsManager : public ECBase::ECDynArray<AddInRecord> {
 public:
+    // LoadAddIns preserves these AddInRecord fields while it rebuilds the arrays.
+    struct AddInEntry {
+        ECBase::ECString uid;
+        int unk1C;
+        int unk20;
+        int textureQuality;
+        unsigned char changed;
+        unsigned char coreMounted;
+        unsigned char moduleMounted;
+        unsigned char unk2B;
+    };
+
     AddInsManager();                                         // 0x005F8FD0
     ~AddInsManager();                                        // 0x005F8AF0
     bool AddFolderSource(
@@ -26,8 +38,7 @@ public:
     void MarkAddInSeen(ECBase::ECString* uid, bool quiet);   // 0x005F10B0
     void ClearAddInSeenFlags();                              // 0x005F1280
     void ResolveAddInImageName(int index);                   // 0x005F1350
-    static ECBase::ECString __stdcall ReadLocalizedText(
-        TiXmlElement* node);                                 // 0x005F1530
+    ECBase::ECString ReadLocalizedText(TiXmlElement* node);                // 0x005F1530
     int ClassifyAddInFiles(
         ECBase::ECDynArray<ECBase::ECString>* out1,
         ECBase::ECDynArray<ECBase::ECString>* out2,
@@ -48,6 +59,12 @@ public:
     static bool __stdcall SetModuleTalkTable(const ECBase::ECString* name, int a, bool b);  // 0x005ED030
     bool IsModuleAddInEnabled(const ECBase::ECString& name); // 0x005EF0B0
     void MountResources(const ECBase::ECString& moduleName, bool mount); // 0x005EF460
+    void CollectEnabledAddInNames(const ECBase::ECString& filter, unsigned char decorate, std::vector<ECBase::ECString>& names); // 0x005F33F0
+    void ParsePrereqItem(NXU::TiXmlAttribute* attribute, TiXmlElement* element); // 0x005F3690
+    void ParsePrereqItemWithStrref(NXU::TiXmlAttribute* attribute); // 0x005F38C0
+    bool ParseAddInItem(TiXmlNode* node);                     // 0x005F65C0
+    bool ParseAddInItemWithStrref(TiXmlNode* node);            // 0x005F6C30
+    void SaveAddInsXml();                                    // 0x005FA090
     void ResetWorkingEntry();                                // 0x005F1BC0
     void WriteAddInsXmlIfDirty();                            // 0x005FA730
     bool AddParsedEntry();                                   // 0x005FA590

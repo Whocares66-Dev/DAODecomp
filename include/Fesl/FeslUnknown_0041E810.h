@@ -26,7 +26,7 @@ public:
     virtual void Sleep(unsigned long ms) = 0; // slot 1, _purecall
     virtual unsigned long GetTickCount() = 0; // slot 2, _purecall
     virtual void Enter();                  // slot 3, 0x0041E810
-    virtual int TryEnter();                // slot 4, 0x0041E820
+    virtual bool TryEnter();                // slot 4, 0x0041E820
     virtual void Leave();                  // slot 5, 0x0041E840
 
     DirtySDK::NetCrit* crit;               // +0x04

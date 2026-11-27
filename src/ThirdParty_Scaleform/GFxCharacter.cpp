@@ -7,6 +7,19 @@ const GASEnvironment* GFxCharacter::GetASEnvironment() const
     return const_cast<GFxCharacter*>(this)->GetASEnvironment();
 }
 
+// Clears dirty/cached-bounds flags (bits 2 and 3) on GFxCharacter::Flags (+0x6A).
+// FUNCTION: 0x0097B310
+void GFxCharacter::SetDirtyFlag()
+{
+    Flags &= ~0x0C;
+}
+
+// FUNCTION: 0x0097B700
+GFxCharacter::GFxCharacter(GFxASCharacter* parent, GFxResourceId id)
+    : Id(id), Depth(-1), Ratio(0.0f), pParent(parent), ClipDepth(0), Flags(0)
+{
+}
+
 // FUNCTION: 0x0097B780
 GFxCharacter::~GFxCharacter() throw()
 {

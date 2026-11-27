@@ -7,6 +7,8 @@
 #include "gfx/GRenderer.h"
 #include "gfx/GAtomic.h"
 #include "gfx/GMatrix2D.h"
+#include "gfx/GTLTypes.h"
+#include "GRendererNode.h"
 #include "Renderer/GDynamicVertexStream.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <stddef.h>
@@ -123,12 +125,12 @@ public:
     GDynamicVertexStream stream;                    // +0x23C, 0xB4 bytes (constructor 0x00A26520, Initialize 0x00A270E0)
     int unk2F0;                                     // +0x2F0
     volatile int unk2F4;                            // +0x2F4
-    int unk2F8;                                     // +0x2F8
-    char pad_02FC[0x10];                            // +0x2FC..+0x30B: three words zeroed by the constructor, the third gets its top bits set to 10 (0x80000000); a 0x10-byte array header
+    int unk2F8;                                    // +0x2F8: current blend mode
+    GTL::garray<int> blendStack;                    // +0x2FC
+    char pad_0308[4];                              // +0x308
     FillStyle fillStyles[2];                        // +0x30C (2 * 0x78)
     bool unk3FC;                                    // +0x3FC (set last by the constructor)
-    void* listNext;                                 // +0x400 (the constructor points both words at +0x400: an empty circular list head)
-    void* listPrev;                                 // +0x404
+    GRendererNode textures;                         // +0x400 (empty circular list head)
 };
 }
 
@@ -139,5 +141,5 @@ typedef char Renderer__ScaleformRenderer_off_userMatrix[offsetof(Renderer::Scale
 typedef char Renderer__ScaleformRenderer_off_cxform[offsetof(Renderer::ScaleformRenderer, cxform) == 0x20C ? 1 : -1];
 typedef char Renderer__ScaleformRenderer_off_stream[offsetof(Renderer::ScaleformRenderer, stream) == 0x23C ? 1 : -1];
 typedef char Renderer__ScaleformRenderer_off_fillStyles[offsetof(Renderer::ScaleformRenderer, fillStyles) == 0x30C ? 1 : -1];
-typedef char Renderer__ScaleformRenderer_off_listNext[offsetof(Renderer::ScaleformRenderer, listNext) == 0x400 ? 1 : -1];
+typedef char Renderer__ScaleformRenderer_off_textures[offsetof(Renderer::ScaleformRenderer, textures) == 0x400 ? 1 : -1];
 typedef char Renderer__ScaleformRenderer_size[sizeof(Renderer::ScaleformRenderer) == 0x408 ? 1 : -1];

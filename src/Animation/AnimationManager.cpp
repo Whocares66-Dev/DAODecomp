@@ -1,63 +1,24 @@
 #include "Animation/AnimationManager.h"
-#include "Multithreading/ScopedLock.h"
-#include "ECBase/ECString.h"
 #include "Animation/AnimationTree.h"
+#include "Animation/AnimationTreeBuilder.h"
+#include "Animation/ModelAnimation.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
+#include "Multithreading/ScopedLock.h"
+#include "Resources.h"
+#include "XMLParser2/IXMLParser.h"
 #include <new>
 
-class XMLParserBase
-{
-public:
-    virtual void vf00();
-    virtual bool vf04();
-};
-namespace XMLParser2
-{
-XMLParserBase* __cdecl CreateXMLParser(void*, unsigned int);
-void __cdecl DestroyXMLParser(XMLParserBase*);
+namespace XMLParser2 {
+IXMLParser* __cdecl CreateXMLParser(void* buffer, unsigned int length);
+void __cdecl DestroyXMLParser(IXMLParser* parser);
 }
+
 extern int DAT_00AF046C;
-namespace Animation
-{
-class AnimationTreeBuilder
-{
-public:
-    char pad[0x5c];
-    AnimationTreeBuilder(void*);
-    ~AnimationTreeBuilder();
-    void LinkParents();
-    bool WriteGff(void**, unsigned int*, unsigned int);
-};
-}
-struct SmallImage {
-    void* data;
-    unsigned int size;
-};
 
-namespace Animation
-{
-// A view of the clip: no header yet (only the members these functions read are declared).
-class ModelAnimation
-{
-public:
-    void Load();
-    int pad0[2];
-    float duration;
-};
-}
-
-template <> std::pair<std::list<void*>::iterator, bool>::pair();
-
-template <> void std::vector<void*>::push_back(void* const&);
-
-struct CursorStorage {
-    void* a;
-    void* b;
-    int c;
-};
-
-// From src/Animation/0x0080E280_Animation_AnimationManager_Update.cpp
+template<> std::pair<std::list<void*>::iterator, bool>::pair();
+template<> void std::vector<void*>::push_back(void* const&);
+template<> unsigned int std::list<void*>::size() const;
 
 // FUNCTION: 0x0080E280
 void Animation::AnimationManager::Update(double now)
@@ -79,14 +40,12 @@ void Animation::AnimationManager::Update(double now)
     this->lastTime = now;
 }
 
-// From src/Animation/0x0080E2E0_Animation_AnimationManager_FlushCache.cpp
 // FUNCTION: 0x0080E2E0
 void Animation::AnimationManager::FlushCache()
 {
     PurgeReleased();
 }
 
-// From src/Animation/0x0080E3A0_Animation_AnimationManager_ClearEvents.cpp
 // FUNCTION: 0x0080E3A0
 void Animation::AnimationManager::ClearEvents(unsigned char which)
 {
@@ -95,12 +54,51 @@ void Animation::AnimationManager::ClearEvents(unsigned char which)
     if ((which & 1) == 0) {
         p = &listB0;
     }
-    if (p->size() != 0) {
+    if (!p->empty()) {
         p->DeleteAll();
     }
 }
 
-// From src/Animation/0x0080E8C0_Animation_AnimationManager_PopEvent.cpp
+// FUNCTION: 0x0080E6E0
+void Animation::AnimationManager::GetMemoryFootprint(int* a, int* b)
+{
+    int subA, subB;
+    *a = 0;
+    *b = 0;
+    *a += sizeof(*this);
+
+    {
+        WStringMap<Multithreading::SynchSafePointer<AnimationTree> >::Iterator it;
+        for (trees.Begin(it); it.valid; trees.Next(it)) {
+            const Multithreading::SynchSafePointer<AnimationTree>& h = trees.Value(it);
+            if (h.target != 0) {
+                const_cast<Multithreading::SynchSafePointer<AnimationTree>&>(h).Get()->GetMemoryFootprint(
+                    reinterpret_cast<unsigned int*>(a), reinterpret_cast<unsigned int*>(b));
+            }
+        }
+    }
+
+    {
+        WStringMap<Multithreading::SynchSafePointer<ModelAnimation> >::Iterator it;
+        for (animations.Begin(it); it.valid; animations.Next(it)) {
+            const Multithreading::SynchSafePointer<ModelAnimation>& h = animations.Value(it);
+            if (h.target != 0) {
+                const_cast<Multithreading::SynchSafePointer<ModelAnimation>&>(h).Get()->GetMemoryFootprint(a, b);
+            }
+        }
+    }
+
+    if (unk90 != 0) {
+        unk90->GetMemoryFootprint(&subA, &subB);
+        *a += subA;
+        *b += subB;
+    }
+
+    *a += static_cast<int>(listA0.size()) * 4;
+    int prev = *a;
+    *a = prev + static_cast<int>(listB0.size()) * 4;
+}
+
 // FUNCTION: 0x0080E8C0
 void* Animation::AnimationManager::PopEvent(unsigned char which)
 {
@@ -110,13 +108,12 @@ void* Animation::AnimationManager::PopEvent(unsigned char which)
     if ((which & 1) == 0) {
         p = &listB0;
     }
-    if (p->size() != 0) {
+    if (!p->empty()) {
         result = p->PopFront();
     }
     return result;
 }
 
-// From src/Animation/0x0080EFF0_Animation_AnimationManager_AddEvent.cpp
 // FUNCTION: 0x0080EFF0
 void Animation::AnimationManager::AddEvent(void* event, unsigned char targets)
 {
@@ -131,14 +128,68 @@ void Animation::AnimationManager::AddEvent(void* event, unsigned char targets)
     }
 }
 
-// From src/Animation/0x0080F380_Animation_AnimationManager_TakeEventsFor.cpp
+// FUNCTION: 0x0080F160
+void Animation::AnimationManager::PurgeReleased()
+{
+    Multithreading::ScopedLock lock(&mutexC0, false);
+    lock.Lock(-1);
+    {
+        typedef WStringMap<Multithreading::SynchSafePointer<ModelAnimation> > Cache;
+        Cache::Map& entries = animations.map;
+        unsigned int count = entries.size();
+        Cache::FindResult current;
+        if (count != 0) {
+            current.it = entries.begin();
+            current.found = true;
+            do {
+                const Multithreading::SynchSafePointer<ModelAnimation>& value =
+                    current.found ? current.it->second : animations.defaultValue;
+                Cache::FindResult previous;
+                previous.it = current.it;
+                previous.found = current.found;
+                if (current.found) {
+                    ++current.it;
+                    if (current.it == entries.end())
+                        current.found = false;
+                }
+                if (!value.IsValid() && previous.found)
+                    entries.erase(previous.it);
+            } while (current.found);
+        }
+    }
+    {
+        typedef WStringMap<Multithreading::SynchSafePointer<AnimationTree> > Cache;
+        Cache::Map& entries = trees.map;
+        Cache::FindResult current;
+        if (!entries.empty()) {
+            current.it = entries.begin();
+            current.found = true;
+            do {
+                const Multithreading::SynchSafePointer<AnimationTree>& value =
+                    current.found ? current.it->second : trees.defaultValue;
+                Cache::FindResult previous;
+                previous.it = current.it;
+                previous.found = current.found;
+                if (current.found) {
+                    ++current.it;
+                    if (current.it == entries.end())
+                        current.found = false;
+                }
+                if (!value.IsValid() && previous.found)
+                    entries.erase(previous.it);
+            } while (current.found);
+        }
+    }
+    lock.Unlock();
+}
+
 // FUNCTION: 0x0080F380
 void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<void*>& out, void* which)
 {
     Multithreading::ScopedLock lock(&mutexE0, true);
     ECBase::ECList<void*>::Cursor found;
     ECBase::ECList<void*>::Cursor key;
-    CursorStorage tmp;
+    unsigned int eraseResult[3];
     Core::ListQueue<void*>* list = ((unsigned int)which & 1) ? &listA0 : &listB0;
     which = *list->GetFirst(&found);
     while (found.second == true) {
@@ -147,7 +198,7 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<vo
             key.first = found.first;
             void* next = *list->GetNext_0xC(&found);
             out.push_back(which);
-            list->erase(&tmp, &key);
+            list->erase(eraseResult, &key);
             which = next;
         } else {
             which = *list->GetNext_0xC(&found);
@@ -155,7 +206,25 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<vo
     }
 }
 
-// From src/Animation/0x0080F650_Animation_AnimationManager_FindTree.cpp
+// FUNCTION: 0x0080F4A0
+Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::AnimationManager::LoadAnimation(const ECBase::ECString& name)
+{
+    Resources animRes = Resources::Find(name, DAT_00AF046C);
+    if (animRes.resource == 0) {
+        return Multithreading::SynchSafePointer<ModelAnimation>(0);
+    } else {
+        Multithreading::SynchSafePointer<ModelAnimation> result(0);
+        unsigned pos = name.find_last_of(L".", 0xffffffff);
+        ECBase::ECString evtName = name.CheckedSubstring(0, pos) + L".evt";
+        Resources evtRes = Resources::Find(evtName, DAT_00AF046C);
+        result = new ModelAnimation(&animRes, &evtRes);
+        HandleArgument<ModelAnimation> arg;
+        arg.handle = &result;
+        this->RegisterAnimation(arg, name);
+        return result;
+    }
+}
+
 // FUNCTION: 0x0080F650
 Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationManager::FindTree(
     const ECBase::ECString& name)
@@ -163,7 +232,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
     Multithreading::ScopedLock lock(&mutexC0, false);
     lock.Lock(-1);
     static ECBase::ECString s_keyString;
-    ((ECBase::ECString*)&name)->ToLowerAscii(s_keyString);
+    name.ToLowerAscii(s_keyString);
     Multithreading::SynchSafePointer<AnimationTree> out(0);
     WStringMap<Multithreading::SynchSafePointer<AnimationTree> >::FindResult r = trees.Find(s_keyString);
     if (r.found) {
@@ -176,7 +245,6 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
     return out;
 }
 
-// From src/Animation/0x0080F780_Animation_AnimationManager_FindAnimation.cpp
 // FUNCTION: 0x0080F780
 Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::AnimationManager::FindAnimation(
     const ECBase::ECString& name)
@@ -184,7 +252,7 @@ Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::Animation
     Multithreading::ScopedLock lock(&mutexC0, false);
     lock.Lock(-1);
     static ECBase::ECString s_keyString;
-    ((ECBase::ECString*)&name)->ToLowerAscii(s_keyString);
+    name.ToLowerAscii(s_keyString);
     Multithreading::SynchSafePointer<ModelAnimation> out(0);
     WStringMap<Multithreading::SynchSafePointer<ModelAnimation> >::FindResult r = animations.Find(s_keyString);
     if (r.found) {
@@ -197,7 +265,6 @@ Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::Animation
     return out;
 }
 
-// From src/Animation/0x0080F8B0_Animation_AnimationManager_GetAnimation.cpp
 // FUNCTION: 0x0080F8B0
 Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::AnimationManager::GetAnimation(
     const ECBase::ECString& name)
@@ -209,7 +276,120 @@ Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::Animation
     return this->LoadAnimation(name);
 }
 
-// From src/Animation/0x00810210_Animation_AnimationManager_AnimationManager.cpp
+// FUNCTION: 0x0080F980
+Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationManager::GetTree(
+    const ECBase::ECString& name)
+{
+    Multithreading::SynchSafePointer<AnimationTree> tree = FindTree(name);
+    if (tree.target)
+        return tree;
+    Resources res = Resources::Find(name, DAT_00AF046C);
+    if (res.resource) {
+        Gff4::ImageView image;
+        unsigned int size = res.Size();
+        image.data = res.Data();
+        image.size = size;
+        if (image.data && image.size > 0x1c && *(unsigned int*)image.data == 0x20464647
+            && ((unsigned int*)image.data)[1] == 0x302e3456) {
+            Gff4::StructReader sr;
+            image.GetRootStructReader(&sr);
+            AnimationTree* t = new AnimationTree(&sr, res);
+            tree = t;
+        } else {
+            XMLParser2::IXMLParser* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
+            AnimationTreeBuilder builder(parser);
+            if (parser->Parse()) {
+                builder.AnimationTreeBuilder::LinkParents();
+                void* outData = 0;
+                unsigned int outSize = 0;
+                builder.WriteGff(&outData, &outSize, 0x20204350);
+                Gff4::ImageView view(outData, outSize);
+                if (static_cast<unsigned char>(reinterpret_cast<Gff4::StructReader&>(view).HasGff4Header())) {
+                    Gff4::StructReader reader;
+                    view.GetRootStructReader(&reader);
+                    AnimationTree* t = new AnimationTree(&reader, outData);
+                    tree = t;
+                }
+            }
+            XMLParser2::DestroyXMLParser(parser);
+        }
+    }
+    if (tree.target) {
+        HandleArgument<AnimationTree> handle = { &tree };
+        RegisterTree(handle, name);
+    }
+    return tree;
+}
+
+// FUNCTION: 0x0080FC50
+Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationManager::CreateTreeFromXml(void* xml, unsigned int size)
+{
+    Multithreading::SynchSafePointer<AnimationTree> result(0);
+    XMLParser2::IXMLParser* parser = XMLParser2::CreateXMLParser(xml, size);
+    AnimationTreeBuilder builder(parser);
+    if (parser->Parse()) {
+        builder.AnimationTreeBuilder::LinkParents();
+        void* data = 0;
+        unsigned int length = 0;
+        builder.WriteGff(&data, &length, 0x20204350);
+        Gff4::ImageView view(data, length);
+        if (view.IsValid()) {
+            Gff4::StructReader reader;
+            view.GetRootStructReader(&reader);
+            AnimationTree* tree = new AnimationTree(&reader, data);
+            result = tree;
+        }
+    }
+    XMLParser2::DestroyXMLParser(parser);
+    return result;
+}
+
+// FUNCTION: 0x0080FDF0
+float Animation::AnimationManager::GetAnimationLength(const ECBase::ECString& name)
+{
+    float result = -1.0f;
+    Multithreading::SynchSafePointer<ModelAnimation> h = FindAnimation(name);
+    if (h.target == 0) {
+        h = LoadAnimation(name);
+    }
+    if (h.target != 0) {
+        Animation::ModelAnimation* m = h.Get();
+        m->Load();
+        result = m->clipLength;
+    }
+    return result;
+}
+
+// FUNCTION: 0x0080FEC0
+unsigned char Animation::AnimationManager::IsAdditive(const ECBase::ECString& clipName)
+{
+    Multithreading::SynchSafePointer<ModelAnimation> local = this->FindAnimation(clipName);
+    if (local.target == 0) {
+        local = this->LoadAnimation(clipName);
+    }
+    if (local.target != 0) {
+        Animation::ModelAnimation* m = local.Get();
+        m->Load();
+        return m->unk2d;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0080FFA0
+unsigned char Animation::AnimationManager::IsOverride(const ECBase::ECString& clipName)
+{
+    Multithreading::SynchSafePointer<ModelAnimation> h = this->FindAnimation(clipName);
+    if (h.target == 0) {
+        h = this->LoadAnimation(clipName);
+    }
+    if (h.target != 0) {
+        Animation::ModelAnimation* m = h.Get();
+        m->Load();
+        return m->unk2C;
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00810210
 Animation::AnimationManager::AnimationManager()
     : animations(Multithreading::SynchSafePointer<ModelAnimation>(0))
@@ -227,21 +407,18 @@ Animation::AnimationManager::AnimationManager()
     timeScale = 1.0;
 }
 
-// From src/Animation/0x00810300_Animation_AnimationManager_SetPaused.cpp
 // FUNCTION: 0x00810300
 void Animation::AnimationManager::SetPaused(unsigned char paused)
 {
     this->paused = paused;
 }
 
-// From src/Animation/0x00810310_Animation_AnimationManager_SetTimeScale.cpp
 // FUNCTION: 0x00810310
 void Animation::AnimationManager::SetTimeScale(double scale)
 {
     timeScale = scale;
 }
 
-// From src/Animation/0x00810320_Animation_AnimationManager_GetTime.cpp
 // FUNCTION: 0x00810320
 double Animation::AnimationManager::GetTime(bool game)
 {
@@ -251,7 +428,6 @@ double Animation::AnimationManager::GetTime(bool game)
     return time70;
 }
 
-// From src/Animation/0x00810340_Animation_AnimationManager_GetFrameDelta.cpp
 // FUNCTION: 0x00810340
 double Animation::AnimationManager::GetFrameDelta(bool game)
 {
@@ -260,17 +436,13 @@ double Animation::AnimationManager::GetFrameDelta(bool game)
     return frameDelta80;
 }
 
-// From src/Animation/0x00810360_Animation_AnimationManager_AnimationManager.cpp
 // FUNCTION: 0x00810360
 Animation::AnimationManager::~AnimationManager()
 {
-    if (unk90 != 0) {
-        unk90->vf00(1);
-    }
+    delete unk90;
     FlushCache();
 }
 
-// From src/Animation/0x008107F0_Animation_AnimationManager_Get.cpp
 // FUNCTION: 0x008107F0
 Animation::AnimationManager* Animation::AnimationManager::Get()
 {
@@ -278,7 +450,6 @@ Animation::AnimationManager* Animation::AnimationManager::Get()
     return &s_instance;
 }
 
-// From src/Animation/0x00810B50_Animation_AnimationManager_RegisterAnimation.cpp
 // FUNCTION: 0x00810B50
 void Animation::AnimationManager::RegisterAnimation(HandleArgument<ModelAnimation> clip, const ECBase::ECString& name)
 {
@@ -292,7 +463,6 @@ void Animation::AnimationManager::RegisterAnimation(HandleArgument<ModelAnimatio
     lock.Unlock();
 }
 
-// From src/Animation/0x00810C40_Animation_AnimationManager_RegisterTree.cpp
 // FUNCTION: 0x00810C40
 void Animation::AnimationManager::RegisterTree(HandleArgument<AnimationTree> tree, const ECBase::ECString& name)
 {
@@ -306,67 +476,5 @@ void Animation::AnimationManager::RegisterTree(HandleArgument<AnimationTree> tre
     lock.Unlock();
 }
 
-// From src/Animation/0x0080F980_Animation_AnimationManager_GetTree.cpp
-// FUNCTION: 0x0080F980
-Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationManager::GetTree(
-    const ECBase::ECString& name)
-{
-    Multithreading::SynchSafePointer<AnimationTree> tree = FindTree(name);
-    if (tree.target)
-        return tree;
-    Resources res = Resources::Find((void*)&name, DAT_00AF046C);
-    if (res.resource) {
-        SmallImage image;
-        unsigned int size = res.Size();
-        image.data = res.Data();
-        image.size = size;
-        if (image.data && image.size > 0x1c && *(unsigned int*)image.data == 0x20464647
-            && ((unsigned int*)image.data)[1] == 0x302e3456) {
-            Gff4::StructReader sr;
-            ((Gff4::ImageView*)&image)->GetRootStructReader(&sr);
-            AnimationTree* t = new AnimationTree(&sr, res);
-            tree = t;
-        } else {
-            XMLParserBase* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
-            AnimationTreeBuilder builder(parser);
-            if (parser->vf04()) {
-                builder.LinkParents();
-                void* outData = 0;
-                unsigned int outSize = 0;
-                builder.WriteGff(&outData, &outSize, 0x20204350);
-                SmallImage view;
-                view.data = outData;
-                view.size = outSize;
-                if (static_cast<unsigned char>(((Gff4::StructReader*)&view)->HasGff4Header())) {
-                    int aux[4];
-                    ((Gff4::ImageView*)&view)->GetRootStructReader(aux);
-                    AnimationTree* t = new AnimationTree(aux, outData);
-                    tree = t;
-                }
-            }
-            XMLParser2::DestroyXMLParser(parser);
-        }
-    }
-    if (tree.target) {
-        HandleArgument<AnimationTree> handle = { &tree };
-        RegisterTree(handle, name);
-    }
-    return tree;
-}
-
-// From src/Animation/0x0080FDF0_Animation_AnimationManager_GetAnimationLength.cpp
-// FUNCTION: 0x0080FDF0
-float Animation::AnimationManager::GetAnimationLength(const ECBase::ECString& name)
-{
-    float result = -1.0f;
-    Multithreading::SynchSafePointer<ModelAnimation> h = FindAnimation(name);
-    if (h.target == 0) {
-        h = LoadAnimation(name);
-    }
-    if (h.target != 0) {
-        Animation::ModelAnimation* m = h.Get();
-        m->Load();
-        result = m->duration;
-    }
-    return result;
-}
+// FUNCTION: 0x00AD8950 `Animation::AnimationManager::FindTree'::`2'::`dynamic atexit destructor for 's_keyString''
+// FUNCTION: 0x00AD8960 `Animation::AnimationManager::FindAnimation'::`2'::`dynamic atexit destructor for 's_keyString''

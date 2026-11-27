@@ -1,6 +1,8 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "GFxLoader.h"
 #include "gfx/GFxLoaderImpl.h"
+#include "gfx/GFxMovieDef.h"
+#include "gfx/GFxLoadProcess.h"
 #include <new>
 
 // GFxLoaderImpl's destructor on the SDK's class (gfx/GFxLoaderImpl.h). The game's destructor body is a separate
@@ -9,15 +11,6 @@
 // and is not decompiled yet.
 
 void __fastcall FUN_009135F0(GFxLoaderImpl* loader);
-
-// FUNCTION: 0x00914340
-GFxLoaderImpl::~GFxLoaderImpl()
-{
-    FUN_009135F0(this);
-}
-
-// FUNCTION: 0x009143A0 [thunk]:GFxLoaderImpl::`vector deleting destructor'
-// FUNCTION: 0x009143B0 [thunk]:GFxLoaderImpl::`vector deleting destructor'
 
 // From src/ThirdParty_Scaleform/0x009135F0_FUN_009135F0.cpp
 // FUNCTION: 0x009135F0
@@ -38,8 +31,82 @@ void GFxLoaderImpl::CancelLoading()
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00915840_FUN_00915840.cpp
+// FUNCTION: 0x00913810
+GFxMovieDefImpl* GFxLoaderImpl::CreateMovieDefImpl(GFxLoadStates* pls,
+    GFxMovieDataDef* pmd, UInt loadConstants,
+    GFxMovieBindProcess** ppbindProcess, bool checkCreate,
+    LoadStackItem* ploadStack)
+{
+    GUNUSED(checkCreate);
+    GFxMovieDefBindStates* pbindStates = pls->GetBindStates();
+    GFxResourceLib::BindHandle bh;
+    GFxResourceKey key = GFxMovieDefImpl::CreateMovieKey(pmd, pbindStates);
+    GFxMovieDefImpl* pm = 0;
+
+    if (pls->GetLib()->BindResourceKey(&bh, key) == GFxResourceLib::RS_NeedsResolve)
+    {
+        pm = new GFxMovieDefImpl(pmd, pbindStates, pls->pLoaderImpl, loadConstants,
+            pls->pLoaderImpl->pSharedState, 0);
+        if (ppbindProcess)
+        {
+            *ppbindProcess = new GFxMovieBindProcess(pls, pm, ploadStack);
+            if (!*ppbindProcess)
+            {
+                if (pm)
+                    pm->Release();
+                pm = 0;
+            }
+        }
+        if (pm)
+        {
+            bh.ResolveResource(pm);
+        }
+        else
+        {
+            GFxString errorMessage = GFxString("Failed to bind SWF file \"") + pmd->GetFileURL() + "\"\n";
+            bh.CancelResolve(errorMessage.ToCStr());
+            return 0;
+        }
+    }
+    else
+    {
+        pm = (GFxMovieDefImpl*)bh.WaitForResolve();
+        if (!pm)
+        {
+            if (pls->GetLog())
+                pls->GetLog()->LogError("Error: %s", bh.GetResolveError());
+            return 0;
+        }
+    }
+
+    return pm;
+}
+
+// FUNCTION: 0x00913A60
+GFxMovieDefImpl* GFxLoaderImpl::CreateMovie_LoadState(GFxLoadStates* states, GFxMovieDataDef* data, UInt flags)
+{
+    if (data)
+        states->SetRelativePathForDataDef(data);
+
+    GPtr<GFxMovieBindProcess> process;
+    GFxMovieDefImpl* movie = CreateMovieDefImpl(states, data, flags, &process.GetRawRef(), false, 0);
+    if (!movie)
+        return 0;
+    return BindMovieAndWait(movie, process, states, flags);
+}
+
+// FUNCTION: 0x00914340
+GFxLoaderImpl::~GFxLoaderImpl()
+{
+    FUN_009135F0(this);
+}
+
+// FUNCTION: 0x009143A0 [thunk]:GFxLoaderImpl::`vector deleting destructor'
+// FUNCTION: 0x009143B0 [thunk]:GFxLoaderImpl::`vector deleting destructor'
+
 // FUNCTION: 0x009143C0 GFxLoaderImpl::GetSharedImpl
+
+// From src/ThirdParty_Scaleform/0x00915840_FUN_00915840.cpp
 // FUNCTION: 0x00915840
 GFxLoaderImpl::GFxLoaderImpl(GFxResourceLib* pownerLib)
 {

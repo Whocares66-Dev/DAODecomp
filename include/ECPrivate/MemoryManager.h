@@ -44,7 +44,7 @@ public:
     Multithreading::Mutex mutex;
 
     bool Initialize(int id, const wchar_t* name, void* a, unsigned int size, unsigned int c, unsigned int d);
-    static void* __stdcall FindFit(void* block, unsigned int size, unsigned int align);
+    void* FindFit(void* block, unsigned int size, unsigned int align);  // 0x004B9770
     static bool __stdcall ExtractPrintableText(void* block, void* out, int maxChars);
     unsigned int GetBlockSize(void* ptr);
     void* FindFreeBlock(int size, unsigned int align);
@@ -74,7 +74,6 @@ public:
 class BlockPool : public Pool {
 public:
     BlockPool();
-    ~BlockPool();
     virtual bool FormatArena();
     virtual void* Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
     virtual void* Reallocate(void* ptr, unsigned int newSize);

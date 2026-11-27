@@ -12,6 +12,11 @@ namespace OC3Ent {
 namespace Face {
 class FxBone : public FxNamedObject {
 public:
+    FxBone(const FxName& name, const float* translation, const float* rotation, const float* scale);  // 0x00A14910
+    virtual void Serialize(FxArchive& arc);  // 0x00A14980
+    virtual FxClass* vf00();  // 0x00A14B10
+    virtual void vf04();  // 0x00A14B30
+    FxBone(const FxBone& other);  // 0x00A14B50
     FxBone();  // 0x00A148D0
     virtual ~FxBone();  // body 0x00A14970, deleting 0x00A14AE0
 

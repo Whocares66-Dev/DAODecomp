@@ -109,16 +109,6 @@ template<class T> __forceinline int Forward(T* p, int a, int b, int c)
 
 // Forwards three arguments to the interface at offset 0xd4 when present.
 
-// From src/ThirdParty_Fesl/0x0041CBF0_FUN_0041CBF0.cpp
-// FUNCTION: 0x0041CBF0
-Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags) {
-    this->IPhysicsTriggerReport::~IPhysicsTriggerReport();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x0041CC50_FUN_0041CC50.cpp
 // FUNCTION: 0x0041CC50
 Physics::ISimulatable* Physics::ISimulatable::DeletingDestructor(unsigned char flags) {
@@ -221,26 +211,6 @@ void __fastcall FUN_0041E6A0(Interface* self) {
         self->send(0x434f4e4e, 0x45564e53, 0);
     char* data = FUN_00431850(DAT_00C1DA20);
     self->send(0x48445752, 0x4c4f434c, data + 0x44a);
-}
-
-// From src/ThirdParty_Fesl/0x0041E700_FUN_0041E700.cpp
-// FUNCTION: 0x0041E700
-const char* FUN_0041E700() {
-    VersionInfo info;
-    const char* result = "unknown";
-    memset(&info, 0, sizeof(info));
-    info.size = sizeof(info);
-    if (GetVersionExA((OSVERSIONINFOA*)&info)) {
-        if (info.major == 5) {
-            if (info.minor != 0) {
-                if (info.suite & 0x200) { result = "xp_home"; goto done; }
-                if (info.product == 1) { result = "xp_pro"; goto done; }
-                if (GetSystemMetrics(0x57)) { result = "xp_media"; goto done; }
-            }
-        } else if (info.major == 6) result = "vista";
-    }
-done:
-    return result;
 }
 
 // From src/ThirdParty_Fesl/0x0041E7B0_FUN_0041E7B0.cpp

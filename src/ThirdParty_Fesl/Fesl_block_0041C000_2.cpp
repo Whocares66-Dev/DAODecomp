@@ -74,15 +74,6 @@ int FeslObject::FUN_0041CD40(FeslObject* arg) {
     return arg->unk4->result;
 }
 
-// From src/ThirdParty_Fesl/0x0041CE30_FESL_Free.cpp
-// FUNCTION: 0x0041CE30
-void FESL::Free(void* p, unsigned tag, unsigned value)
-{
-    if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0) DAT_00C1D9E0->Free(p, 0);
-    else free(p);
-}
-
 // From src/ThirdParty_Fesl/0x0041D1D0_FUN_0041D1D0.cpp
 // FUNCTION: 0x0041D1D0
 int __stdcall FUN_0041D1D0(int, int)
@@ -163,13 +154,4 @@ int __fastcall FUN_0041D460(void* self)
     if (*(int*)((char*)self + 0x20) == 0 && *(int*)((char*)self + 0x28) == 0)
         return 0;
     return 1;
-}
-
-// From src/ThirdParty_Fesl/0x0041D4A0_FUN_0041D4A0.cpp
-// FUNCTION: 0x0041D4A0
-bool __fastcall FUN_0041D4A0(int year) {
-    if (((year % 4) == 0 && (year % 100) != 0) || ((year % 400) == 0)) {
-        return true;
-    }
-    return false;
 }

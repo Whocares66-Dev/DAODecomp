@@ -151,59 +151,11 @@ bool saving=ar->unk4 == 4 || ar->unk4 == 2 || ar->unk4 == 3; if(saving) {
     return ar;
 }
 
-// From src/ThirdParty_FaceFX/0x00A0CCF0_FUN_00A0CCF0.cpp
-// FUNCTION: 0x00A0CCF0
-void __fastcall FUN_00A0CCF0(FxName** param_1)
-{
-    FxName* p = param_1[0];
-    FxName* end = p + reinterpret_cast<int*>(param_1)[2];
-    while (p != end) {
-        if (p != 0)
-            p->~FxName();
-        ++p;
-    }
-    OC3Ent::Face::FxFree(param_1[0], reinterpret_cast<int*>(param_1)[1] * 8);
-    param_1[0] = 0;
-    reinterpret_cast<int*>(param_1)[2] = 0;
-    reinterpret_cast<int*>(param_1)[1] = 0;
-}
-
-// From src/ThirdParty_FaceFX/0x00A0DBC0_FUN_00A0DBC0.cpp
-// FUNCTION: 0x00A0DBC0
-FxItem* FUN_00A0DBC0(OC3Ent::Face::FxName* name)
-{
-    if (DAT_00C4BD60) {
-        unsigned count = DAT_00C4BD60->count;
-        for (unsigned i = 0; i < count; ++i) {
-            if (equalName(&DAT_00C4BD60->items[i]->name, name))
-                return DAT_00C4BD60->items[i];
-        }
-    }
-    return 0;
-}
-
 // From src/ThirdParty_FaceFX/0x00A0DC30_FUN_00A0DC30.cpp
 // FUNCTION: 0x00A0DC30
 bool GASObject::vfunction4(const void* p2)
 {
     return this == p2;
-}
-
-// From src/ThirdParty_FaceFX/0x00A0DE30_FUN_00A0DE30.cpp
-// FUNCTION: 0x00A0DE30
-FUN_00A0DE30::FUN_00A0DE30(int a, int b, int c) {
-    unk30 = 0.0f; unk3C = 0.0f; unk00 = a; unk40 = 0.0f;
-    unk04 = b; unk08 = c; unk0C = 0; unk10 = 0; unk14 = 0;
-    unk18 = 0; unk1C = 0; unk20 = 0; unk24 = 0; unk2C = 0; unk34 = 0;
-}
-
-// From src/ThirdParty_FaceFX/0x00A0DE80_FUN_00A0DE80.cpp
-// FUNCTION: 0x00A0DE80
-void FaceFXStandIn_00A0DE80::FUN_00A0DE80(int a, float b) {
-    if (unk4 == 0 || unk4 == 1) {
-        unk2C = a;
-        unk30 = b;
-    }
 }
 
 // From src/ThirdParty_FaceFX/0x00A0DEA0_FUN_00A0DEA0.cpp
@@ -258,19 +210,4 @@ void* FUN_00A0E0F0(int* stream, float* value)
         }
     }
     return stream;
-}
-
-// From src/ThirdParty_FaceFX/0x00A0E200_FUN_00A0E200.cpp
-// FUNCTION: 0x00A0E200
-int FaceFxArray::FUN_00A0E200(unsigned index) {
-    if (index != 0xffffffff && index < data->count)
-        return data->values[index];
-    return 0;
-}
-
-// From src/ThirdParty_FaceFX/0x00A0E250_FUN_00A0E250.cpp
-// FUNCTION: 0x00A0E250
-unsigned int FXHolder::GetRowValue(int index)
-{
-    return *(unsigned int *)(table->rows + (index << 4) + 0xc);
 }

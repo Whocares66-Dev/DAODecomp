@@ -41,12 +41,6 @@ class IAnimationManager : public Graphics::IMemoryFootprint {
 public:
 };
 
-// The object at +0x90; only its deleting destructor is known (slot 0).
-class Obj90 {
-public:
-    virtual void vf00(int flag);
-};
-
 class AnimationManager : public IAnimationManager {
 public:
     WStringMap<Multithreading::SynchSafePointer<ModelAnimation> > animations;  // +0x04
@@ -56,7 +50,7 @@ public:
     double time78;
     double frameDelta80;
     double frameDelta88;
-    Obj90* unk90;
+    Graphics::IMemoryFootprint* unk90;
     unsigned char paused;  // +0x94
     unsigned char unk95;
     unsigned char unk96;
@@ -67,33 +61,33 @@ public:
     Multithreading::Mutex mutexC0;
     Multithreading::Mutex mutexE0;
 
-    AnimationManager();
-    virtual ~AnimationManager();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    virtual void Update(double now);
-    virtual double GetTime(bool game);
-    virtual double GetFrameDelta(bool game);
-    virtual void SetPaused(unsigned char paused);
-    virtual void SetTimeScale(double scale);
-    virtual Multithreading::SynchSafePointer<AnimationTree> GetTree(const ECBase::ECString& name);
-    virtual Multithreading::SynchSafePointer<ModelAnimation> GetAnimation(const ECBase::ECString& name);
-    virtual Multithreading::SynchSafePointer<ModelAnimation> FindAnimation(const ECBase::ECString& name);
-    virtual Multithreading::SynchSafePointer<AnimationTree> FindTree(const ECBase::ECString& name);
-    virtual Multithreading::SynchSafePointer<AnimationTree> CreateTreeFromXml(void* xml, unsigned int size);
-    virtual bool ListTreeClips(const ECBase::ECString& treeName, void* nodeNames, void* clipNames);
-    virtual void* PopEvent(unsigned char which);
-    virtual void AddEvent(void* event, unsigned char targets);
-    virtual void TakeEventsFor(int owner, ECBase::ECDynArray<void*>& out, void* which);  // which: bit 0 selects listA0 (the exe reuses the slot for the event cursor)
-    virtual void ClearEvents(unsigned char which);
-    virtual float GetAnimationLength(const ECBase::ECString& name);
-    virtual unsigned char IsAdditive(const ECBase::ECString& clipName);
-    virtual unsigned char IsOverride(const ECBase::ECString& clipName);
-    virtual double GetEventTime(const ECBase::ECString& clipName, int eventId);
-    virtual void FlushCache();
-    virtual void PurgeReleased();
-    virtual void RegisterAnimation(HandleArgument<ModelAnimation> clip, const ECBase::ECString& name);
-    virtual void RegisterTree(HandleArgument<AnimationTree> tree, const ECBase::ECString& name);
-    virtual Multithreading::SynchSafePointer<ModelAnimation> LoadAnimation(const ECBase::ECString& name);
+    AnimationManager();  // 0x00810210
+    virtual ~AnimationManager();  // 0x00810360
+    virtual void GetMemoryFootprint(int* a, int* b);  // 0x0080E6E0
+    virtual void Update(double now);  // 0x0080E280
+    virtual double GetTime(bool game);  // 0x00810320
+    virtual double GetFrameDelta(bool game);  // 0x00810340
+    virtual void SetPaused(unsigned char paused);  // 0x00810300
+    virtual void SetTimeScale(double scale);  // 0x00810310
+    virtual Multithreading::SynchSafePointer<AnimationTree> GetTree(const ECBase::ECString& name);  // 0x0080F980
+    virtual Multithreading::SynchSafePointer<ModelAnimation> GetAnimation(const ECBase::ECString& name);  // 0x0080F8B0
+    virtual Multithreading::SynchSafePointer<ModelAnimation> FindAnimation(const ECBase::ECString& name);  // 0x0080F780
+    virtual Multithreading::SynchSafePointer<AnimationTree> FindTree(const ECBase::ECString& name);  // 0x0080F650
+    virtual Multithreading::SynchSafePointer<AnimationTree> CreateTreeFromXml(void* xml, unsigned int size);  // 0x0080FC50
+    virtual bool ListTreeClips(const ECBase::ECString& treeName, void* nodeNames, void* clipNames);  // 0x0080ECF0
+    virtual void* PopEvent(unsigned char which);  // 0x0080E8C0
+    virtual void AddEvent(void* event, unsigned char targets);  // 0x0080EFF0
+    virtual void TakeEventsFor(int owner, ECBase::ECDynArray<void*>& out, void* which);  // 0x0080F380; which: bit 0 selects listA0 (the exe reuses the slot for the event cursor)
+    virtual void ClearEvents(unsigned char which);  // 0x0080E3A0
+    virtual float GetAnimationLength(const ECBase::ECString& name);  // 0x0080FDF0
+    virtual unsigned char IsAdditive(const ECBase::ECString& clipName);  // 0x0080FEC0
+    virtual unsigned char IsOverride(const ECBase::ECString& clipName);  // 0x0080FFA0
+    virtual double GetEventTime(const ECBase::ECString& clipName, int eventId);  // 0x0080E3F0
+    virtual void FlushCache();  // 0x0080E2E0
+    virtual void PurgeReleased();  // 0x0080F160
+    virtual void RegisterAnimation(HandleArgument<ModelAnimation> clip, const ECBase::ECString& name);  // 0x00810B50
+    virtual void RegisterTree(HandleArgument<AnimationTree> tree, const ECBase::ECString& name);  // 0x00810C40
+    virtual Multithreading::SynchSafePointer<ModelAnimation> LoadAnimation(const ECBase::ECString& name);  // 0x0080F4A0
 
     static AnimationManager* Get();  // 0x008107F0
 };

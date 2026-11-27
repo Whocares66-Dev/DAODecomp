@@ -1,0 +1,75 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxColorTransform.h"
+#include "gfx/GFxNumber.h"
+
+// FUNCTION: 0x009C8060
+bool GASColorTransformObject::SetMember(GASEnvironment* env, const GASString& name, const GASValue& value, const GASPropFlags& flags)
+{
+    if (name == "redMultiplier")
+    {
+        ColorTransform.M_[0][0] = Float(value.ToNumber(env));
+        return true;
+    }
+    if (name == "greenMultiplier")
+    {
+        ColorTransform.M_[1][0] = Float(value.ToNumber(env));
+        return true;
+    }
+    if (name == "blueMultiplier")
+    {
+        ColorTransform.M_[2][0] = Float(value.ToNumber(env));
+        return true;
+    }
+    if (name == "alphaMultiplier")
+    {
+        ColorTransform.M_[3][0] = Float(value.ToNumber(env));
+        return true;
+    }
+    if (name == "redOffset")
+    {
+        ColorTransform.M_[0][1] = Float(value.ToNumber(env));
+        return true;
+    }
+    if (name == "greenOffset")
+    {
+        ColorTransform.M_[1][1] = Float(value.ToNumber(env));
+        return true;
+    }
+    if (name == "blueOffset")
+    {
+        ColorTransform.M_[2][1] = Float(value.ToNumber(env));
+        return true;
+    }
+    if (name == "alphaOffset")
+    {
+        ColorTransform.M_[3][1] = Float(value.ToNumber(env));
+        return true;
+    }
+    if (name == "rgb")
+    {
+        ColorTransform.M_[0][0] = 0;
+        ColorTransform.M_[1][0] = 0;
+        ColorTransform.M_[2][0] = 0;
+        UInt red = 0, green = 0, blue = 0;
+        if (!GASNumberUtil::IsNaN(value.ToNumber(env)))
+        {
+            UInt rgb = UInt(value.ToNumber(env));
+            red = (rgb >> 16) & 255;
+            green = (rgb >> 8) & 255;
+            blue = rgb & 255;
+        }
+        ColorTransform.M_[0][1] = Float(red);
+        ColorTransform.M_[1][1] = Float(green);
+        ColorTransform.M_[2][1] = Float(blue);
+        return true;
+    }
+    return GASObject::SetMember(env, name, value, flags);
+}
+
+// FUNCTION: 0x009C89F0 GASColorTransformObject::GetObjectType
+#pragma inline_depth(0)
+GASObjectInterface::ObjectType EmitGASColorTransformObjectGetObjectType(const GASColorTransformObject* p)
+{
+    return p->GASColorTransformObject::GetObjectType();
+}
+#pragma inline_depth()

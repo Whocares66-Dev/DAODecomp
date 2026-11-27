@@ -1,24 +1,35 @@
 #pragma once
+#include "OC3Ent/Face/FxDataContainer.h"
+#include "OC3Ent/Face/FxArray.h"
 // OC3Ent::Face::FxAnimCurve: 0x20 bytes. Base FxNamedObject (name at +4) (RTTI: FxNamedObject, FxObject,
 // FxUseAllocator, FxDataContainer). FxAnim's +0xC array has a 0x20 stride.
 // Size: the scalar deleting destructor 0x00A17140 frees 0x20.
 // Slots (vftable 0x00B579D8): 0 0x00A172C0, 1 0x00A172E0, 2 0x00A17140 (scalar deleting destructor), 3 0x00A17160.
 // Members from the constructor 0x00A170D0 (FxNamedObject::FxNamedObject, 0x00451780 clears +8, then +0xC..+0x14 and
 // +0x1C are zeroed) and the copy constructor 0x00A16ED0 (copies +8, the +0xC array by 0x00A16CB0, and +0x1C; +0x18 is
-// neither written nor copied). The +0xC array's 0x14-byte elements are destroyed by 0x005BDCF0 (not virtual).
+// reset to -1). The +0xC array's 0x14-byte elements are destroyed by 0x005BDCF0 (not virtual).
 #include "OC3Ent/Face/FxNamedObject.h"
 
 namespace OC3Ent {
 namespace Face {
-class FxAnimCurve : public FxNamedObject {
+class FxAnimCurve : public FxNamedObject, public FxDataContainer {
 public:
+    struct Key {
+        float time, value, inSlope, outSlope;
+        unsigned int unk10;
+
+        ~Key();  // 0x005BDCF0
+        Key& operator=(const Key& key);  // 0x00A1C5F0
+    };
+    virtual void Serialize(FxArchive& arc);  // 0x00A17160
+    virtual FxClass* vf00();  // 0x00A172C0
+    virtual void vf04();  // 0x00A172E0
     FxAnimCurve();  // 0x00A170D0
     FxAnimCurve(const FxAnimCurve&);  // 0x00A16ED0
     virtual ~FxAnimCurve();  // body 0x00A16F50, deleting 0x00A17140
 
-    char name8[4];          // +0x8 an FxName
-    char keys[12];          // +0xC an FxArray (data, capacity, count) of 0x14-byte elements
-    unsigned int pad_0018;  // +0x18 never written by the constructor or the copy
+    FxArray<Key> keys;       // +0xC
+    unsigned int pad_0018;  // +0x18 cached key index, reset to -1
     unsigned int unk1C;     // +0x1C zeroed and copied
 };
 }

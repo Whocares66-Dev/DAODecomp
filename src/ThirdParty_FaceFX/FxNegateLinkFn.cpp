@@ -1,0 +1,39 @@
+#include "OC3Ent/Face/FxClass.h"
+#include "OC3Ent/Face/FxNegateLinkFn.h"
+
+namespace Stub { OC3Ent::Face::FxObject* ReturnZero(); }
+
+namespace OC3Ent {
+namespace Face {
+
+extern FxClass* DAT_00C4BD6C;
+FxClass* CreateFxLinkFnClass();
+
+extern FxClass* DAT_00C4BD88;
+FxClass* CreateFxNegateLinkFnClass();
+
+// FUNCTION: 0x00A10520
+FxClass* CreateFxNegateLinkFnClass()
+{
+    return new FxClass("FxNegateLinkFn", 0,
+        DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+        sizeof(FxNegateLinkFn), Stub::ReturnZero);
+}
+
+// FUNCTION: 0x00A11170
+FxNegateLinkFn::~FxNegateLinkFn()
+{
+}
+
+// FUNCTION: 0x00A11E90
+FxNegateLinkFn::FxNegateLinkFn()
+    : description(" y = - x ", -1)
+{
+    FxName linkName("negate");
+    SetName(linkName);
+}
+
+// FUNCTION: 0x00A11F30 OC3Ent::Face::FxNegateLinkFn::`scalar deleting destructor'
+
+}
+}

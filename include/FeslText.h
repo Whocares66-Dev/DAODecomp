@@ -4,6 +4,7 @@
 
 class FeslText {
 public:
+    FeslText* FUN_0041E130(const char* text); // 0x0041E130
 
     char buf[64];  // +0x0
 };

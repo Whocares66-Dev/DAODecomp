@@ -4,10 +4,11 @@
 // No RTTI in the exe; vftable 0x00AE3310 has 21 slots (10 setter/getter pairs + scalar deleting destructor).
 // Field and method names come from the dump format strings in 0x004240E0.
 #include <stddef.h>
+#include "Fesl/FeslUnknown_0041CB90.h"
 
 namespace Fesl {
 
-class TitleInfo {
+class TitleInfo : public FeslUnknown_0041CB90 {
 public:
     virtual void SetClientVersion(const char* value);                   // slot 0, 0x00423D40 (copies up to 0x10 into +0x68)
     virtual const char* GetClientVersion() const;                       // slot 1, 0x00439320 (returns +0x68)

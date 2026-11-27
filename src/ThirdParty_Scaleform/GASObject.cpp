@@ -3,6 +3,12 @@
 #include "gfx/GFxObject.h"
 #include "gfx/GFxAction.h"
 
+// FUNCTION: 0x00920690
+bool GASObject::DoesImplement(GASEnvironment*, const GASObject* rototypeArg) const
+{
+    return this == rototypeArg;
+}
+
 // FUNCTION: 0x0099BE70
 void GASObject::VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags) const
 {

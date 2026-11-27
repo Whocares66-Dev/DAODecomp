@@ -1,72 +1,55 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "gfx/GRefCount.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxStringHash.h"
 #include "GFxFontMap.h"
 
+typedef GFxStringHash<GFxFontMap::MapEntry> FontMapTable;
+typedef FontMapTable::container FontMapSet;
+typedef GTL::ghash_node<GFxString, GFxFontMap::MapEntry, GFxString::NoCaseHashFunctor> FontMapNode;
 
-
-
-
-class GFxFontMapImpl {
+class GFxFontMapImpl : public GNewOverrideBase
+{
 public:
-    void FUN_0090DD60() throw();
-    int FUN_0090DF90(struct Object*);
-    void FUN_0090E3C0(const struct Pair*);
+    FontMapTable Fonts;
 };
 
+// FUNCTION: 0x0090DD60 std::ghash_set::clear
+template void FontMapSet::clear();
 
-struct Data { unsigned length, capacity; volatile long refs; char text[1]; };
+// FUNCTION: 0x0090DDF0 std::ghash_set::set_raw_capacity
+template void FontMapSet::set_raw_capacity(size_t);
 
-struct Object { Data* data; Object* FUN_0090F2A0(const char*); };
+// FUNCTION: 0x0090DF90 GFxStringHash::get_CaseInsensitive
+template GFxFontMap::MapEntry* GFxStringHash<GFxFontMap::MapEntry>::get_CaseInsensitive(const GFxString&);
 
-struct Value { Object ptr; float number; int flags; };
+// FUNCTION: 0x0090E200 std::ghash_set::add
+template void FontMapSet::add<FontMapNode::node_ref>(const FontMapNode::node_ref&, size_t);
 
-struct Pair { Object* key; Value* value; };
+// FUNCTION: 0x0090E3C0 std::ghash_set::set
+template void FontMapSet::set<FontMapNode::node_ref>(const FontMapNode::node_ref&);
 
-struct Table { int FUN_0090DF90(Object*); void FUN_0090E3C0(const Pair*); };
-
-// From src/ThirdParty_Scaleform/0x0090E440_GFxFontMap_GFxFontMap.cpp
 // FUNCTION: 0x0090E440
-GFxFontMap::GFxFontMap() : GFxState(GFxState::State_FontMap) {
-    pImpl = (GFxFontMapImpl*)new (GMemory::Alloc(4)) int(0);
+GFxFontMap::GFxFontMap() : GFxState(GFxState::State_FontMap)
+{
+    pImpl = new GFxFontMapImpl;
 }
 
-// From src/ThirdParty_Scaleform/0x0090E490_FUN_0090E490.cpp
 // FUNCTION: 0x0090E490
 GFxFontMap::~GFxFontMap()
 {
-    GFxFontMapImpl* t = pImpl;
-    if (t != 0) {
-        t->FUN_0090DD60();
-        GMemory::Free(t);
-    }
+    delete pImpl;
 }
 
-// From src/ThirdParty_Scaleform/0x0090E4E0_GFxFontMap_MapFont.cpp
 // FUNCTION: 0x0090E4E0
-bool GFxFontMap::MapFont(const char* fontName, const char* newFontName, MapFontFlags flags, float scaleFactor) {
-    if (!pImpl || !fontName) return false;
-    Object* key = (Object*)&fontName;
-    key->FUN_0090F2A0(fontName);
-    if (pImpl->FUN_0090DF90(key)) {
-        Data* p = key->data;
-        if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
+bool GFxFontMap::MapFont(const char* fontName, const char* newFontName, MapFontFlags flags, Float scaleFactor)
+{
+    if (!pImpl || !fontName)
         return false;
-    }
-    Object* name = (Object*)&newFontName;
-    name->FUN_0090F2A0(newFontName);
-    Value value;
-    value.ptr.data = name->data;
-    InterlockedExchangeAdd(&value.ptr.data->refs, 1);
-    value.number = scaleFactor;
-    value.flags = flags;
-    Data* p = name->data;
-    if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
-    Pair pair = { key, &value };
-    pImpl->FUN_0090E3C0(&pair);
-    p = value.ptr.data;
-    if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
-    p = key->data;
-    if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
+
+    GFxString key(fontName);
+    if (pImpl->Fonts.get_CaseInsensitive(key))
+        return false;
+
+    MapEntry value(newFontName, flags, scaleFactor);
+    pImpl->Fonts.set(key, value);
     return true;
 }
-

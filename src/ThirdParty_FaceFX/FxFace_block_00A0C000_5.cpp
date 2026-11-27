@@ -121,16 +121,6 @@ struct FUN_00A1BE10_Type {
 };
 // Initializes the fields and constructs an array of 128 elements.
 
-// From src/ThirdParty_FaceFX/0x00A0CBF0_FUN_00A0CBF0.cpp
-// FUNCTION: 0x00A0CBF0
-void FaceFxArray::Clear()
-{
-    OC3Ent::Face::FxFree(data, count * 4);
-    data = 0;
-    unk8 = 0;
-    count = 0;
-}
-
 // From src/ThirdParty_FaceFX/0x00A0E020_FUN_00A0E020.cpp
 // FUNCTION: 0x00A0E020
 FxArchive& FUN_00A0E020(FxArchive& input, unsigned* value) {
@@ -166,55 +156,6 @@ FxArchive& FUN_00A0E020(FxArchive& input, unsigned* value) {
  return *result;
 }
 
-// From src/ThirdParty_FaceFX/0x00A0E220_FUN_00A0E220.cpp
-// FUNCTION: 0x00A0E220
-unsigned FaceFXObject::Find(int value) {
-    unsigned count = entries->count;
-    unsigned i = 0;
-    if (count > 0) {
-        int* p = entries->items;
-        do {
-            if (value == *p) return i;
-            ++i;
-            ++p;
-        } while (i < count);
-    }
-    return 0xffffffff;
-}
-
-// From src/ThirdParty_FaceFX/0x00A0E270_FUN_00A0E270.cpp
-// FUNCTION: 0x00A0E270
-FxObject* FxObject::FUN_00A0E270(int arg) {
-    FUN_00A0DEF0(this, arg);
-    if (unk2C) {
-        ++unk34;
-        float value = (float)unk34 / unk38;
-        unk3C = value;
-        if (value - unk40 >= unk30) {
-            unk2C(value);
-            unk40 = unk3C;
-        }
-    }
-    return this;
-}
-
-// From src/ThirdParty_FaceFX/0x00A0E350_FUN_00A0E350.cpp
-// FUNCTION: 0x00A0E350
-FxTicker* FxTicker::FUN_00A0E350(int arg)
-{
-    FUN_00A0E020(this, arg);
-    if (callback) {
-        counter += 4;
-        float t = (float)counter / divisor;
-        current = t;
-        if (t - last >= threshold) {
-            callback(t);
-            last = current;
-        }
-    }
-    return this;
-}
-
 // From src/ThirdParty_FaceFX/0x00A0E6C0_FUN_00A0E6C0.cpp
 // FUNCTION: 0x00A0E6C0
 void FUN_00A0E6C0_Construct(void* p) {
@@ -227,51 +168,3 @@ UnknownPair::UnknownPair(const UnknownPair& source)
     : first(source.first), second(source.second)
 {
 }
-
-// From src/ThirdParty_FaceFX/0x00A0E9D0_FUN_00A0E9D0.cpp
-// FUNCTION: 0x00A0E9D0
-int EntryList::FUN_00A0E9D0(int key) {
-    unsigned count = this->count;
-    unsigned index = 0;
-    if (count > 0) {
-        int offset = 0;
-        do {
-            void* entry = (char*)this->entries + offset;
-            if (FUN_00A08D30(entry, key))
-                return index;
-            ++index;
-            offset += 0x10;
-        } while (index < count);
-    }
-    return -1;
-}
-
-// From src/ThirdParty_FaceFX/0x00A0EA20_FUN_00A0EA20.cpp
-// FUNCTION: 0x00A0EA20
-bool __fastcall FUN_00A0EA20(void* self, void*, const char* text, unsigned short* out) {
-    unsigned int hash = 0x1505;
-    unsigned int len = strlen(text);
-    for (unsigned int i = 0; i < len; ++i) hash = hash * 33 + text[i];
-    Bucket* bucket = (Bucket*)((char*)self + 0x10) + (hash & 0x7f);
-    Entry* p = bucket->entries;
-    Entry* end = p + bucket->count;
-    while (p != end) {
-        if (FUN_00A08DE0(p->value, text)) {
-            ++*(unsigned int*)((char*)self + 0xc);
-            *out = p->id;
-            return true;
-        }
-        ++p;
-    }
-    return false;
-}
-
-// From src/ThirdParty_FaceFX/0x00A0F6B0_FUN_00A0F6B0.cpp
-// FUNCTION: 0x00A0F6B0
-FxArrOwner::~FxArrOwner() {
-    FUN_00A0F5C0();
-}
-
-// From src/ThirdParty_FaceFX/0x00A0F720_FUN_00A0F720.cpp
-// FUNCTION: 0x00A0F720
-FUN_00A1BE10_Type::FUN_00A1BE10_Type() : d(0),e(0),f(0),g(0) {}

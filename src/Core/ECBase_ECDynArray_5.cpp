@@ -55,14 +55,6 @@ template<class T> struct CheckedDynIter {
 
 }
 
-// From src/Core/0x00479910_ECBase_ECDynArray_GetCount.cpp
-// FUNCTION: 0x00479910 ECBase::ECDynArray<OnlineRec24>::GetCount
-template unsigned int ECBase::ECDynArray<OnlineRec24>::GetCount();
-
-// From src/Core/0x004A9870_ECBase_ECDynArray_At.cpp
-// FUNCTION: 0x004A9870 ECBase::ECDynArray<PRCDownloadingContent*>::At
-template void* ECBase::ECDynArray<PRCDownloadingContent*>::At(unsigned int n);
-
 // From src/Core/0x004BC4E0_ECBase_ECDynArray_Back.cpp
 // FUNCTION: 0x004BC4E0 ECBase::ECDynArray<Multithreading::Thread*>::Back
 template Multithreading::Thread*& ECBase::ECDynArray<Multithreading::Thread*>::Back();

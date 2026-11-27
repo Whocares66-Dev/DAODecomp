@@ -11,6 +11,7 @@ class FxNamedObject : public FxObject {
 public:
     FxNamedObject();  // 0x00A12B60
     FxNamedObject(const FxNamedObject& other);  // 0x00A12BC0
+    FxNamedObject& operator=(const FxNamedObject& other);  // 0x00A12CF0
     FxNamedObject(const FxName& name);  // 0x00A12C30
     virtual ~FxNamedObject();  // 0x00A12E50
     virtual void Serialize(FxArchive& arc);  // 0x00A12D20

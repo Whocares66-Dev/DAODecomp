@@ -632,9 +632,9 @@ int EffectsManager::AddEffect(SEffectsHolder* holder, CGameEffect** effectRef)
         if (list != 0) {
             int type = (*effectRef)->durationType;
             if (type == 6) {
-                EffectVectorStorage<void*> matches(0);
+                ECBase::ECDynArray<CGameEffect*> matches(0);
                 list->CollectMatchingEffects(&matches, 0, 0, -1, 0, -1, 6);
-                if (matches._Myfirst != 0 && (unsigned)(matches._Mylast - matches._Myfirst) > 0) {
+                if (matches.InlineSize() > 0) {
                     flag = 1;
                 }
             }

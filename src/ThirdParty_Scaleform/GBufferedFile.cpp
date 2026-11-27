@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "GFile.h" // verified class header (tools/adopt.py)
 #include "gfx/GMemory.h"
 #include <string.h>
@@ -244,6 +245,15 @@ bool GBufferedFile::Close()
     return pFile->Close();
 }
 
+// FUNCTION: 0x0041C2F0
+GBufferedFile::~GBufferedFile() throw()
+{
+    if (pFile)
+        FlushBuffer();
+    if (pBuffer)
+        GFREE_ALIGN(pBuffer);
+}
+
 // From src/ThirdParty_Scaleform/0x0041C330_GBufferedFile_SetBufferMode.cpp
 // FUNCTION: 0x0041C330
 bool GBufferedFile::SetBufferMode(BufferModeType mode)
@@ -321,3 +331,5 @@ SInt GBufferedFile::Read(UByte* data, SInt count)
     Pos += count;
     return available + count;
 }
+
+// FUNCTION: 0x0041C530 GBufferedFile::`vector deleting destructor'

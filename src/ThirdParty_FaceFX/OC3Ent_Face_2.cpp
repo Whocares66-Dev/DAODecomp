@@ -82,40 +82,6 @@ done:
     return dst;
 }
 
-// From src/ThirdParty_FaceFX/0x00A08470_OC3Ent_Face_FxMemoryAllocationPolicy_FxMemoryAllocationPolicy.cpp
-// FUNCTION: 0x00A08470
-OC3Ent::Face::FxMemoryAllocationPolicy::FxMemoryAllocationPolicy(int a, unsigned char b, int c, int d, int e) {
-    *(int*)this = a;
-    *((unsigned char*)this + 4) = b;
-    *(int*)((char*)this + 8) = c;
-    *(int*)((char*)this + 12) = d;
-    *(int*)((char*)this + 16) = e;
-}
-
-// From src/ThirdParty_FaceFX/0x00A09A90_OC3Ent_Face_FxName_FxName.cpp
-// FUNCTION: 0x00A09A90
-OC3Ent::Face::FxName::~FxName() {
-    if (DAT_00C3FD28 && name) {
-        Entry* p = *name;
-        Entry* volatile key = p;
-        if (p && p->refs == 1) {
-            if (!p->text) {
-                char* s = (char*)FxAlloc(16); char* old = p->text; p->text = s; unsigned size = p->capacity; p->capacity = 16; *(volatile unsigned*)&p->length = 0; FxFree(old, size);
-            }
-            p->text[p->length] = 0;
-            DAT_00C3FD30.FUN_00A09390(p->text);
-
-            DAT_00C3FD28->Remove((int*)&key);
-            name = 0;
-        }
-        if (--p->refs == 0) {
-            unsigned size = p->GetClass()->GetDword_0x10();
-            p->Destroy(0);
-            FxFree(p, size);
-        }
-    }
-}
-
 // From src/ThirdParty_FaceFX/0x00A0C6C0_OC3Ent_Face_FxActorInstance_FxActorInstance.cpp
 // FUNCTION: 0x00A0C6C0
 OC3Ent::Face::FxActorInstance::FxActorInstance(void* actor)

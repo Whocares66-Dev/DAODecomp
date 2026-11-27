@@ -11,9 +11,6 @@ struct PRCDownloadingContent;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-// FUNCTION: 0x0063C230 ECBase::ECDynArray<PRCDownloadingContent*>::At
-template void* ECBase::ECDynArray<PRCDownloadingContent*>::At(unsigned int n);
-
 // From src/Core/0x0063C4B0_Core_VectorIndexOf.cpp
 class Core
 {
@@ -21,16 +18,6 @@ public:
     std::vector<unsigned int> values;
     template <class T> int VectorIndexOf(T* value);
 };
-// FUNCTION: 0x0063C4B0
-template <class T> int Core::VectorIndexOf(T* value)
-{
-    std::vector<unsigned int>::iterator it = std::find(values.begin(), values.end(), *value);
-    if (it == values.end())
-        return -1;
-    return it - values.begin();
-}
-template int Core::VectorIndexOf<unsigned int>(unsigned int*);
-
 // From src/Core/0x0068F840_ECBase_ECDynArray_DestroyAll.cpp
 // The element class is unknown (the address library's unk_ptr): one folded body for every array of pointers to a class
 // whose deleting destructor is its fifth slot.
@@ -88,24 +75,6 @@ public:
 };
 }
 
-// FUNCTION: 0x006A4830
-void* ECBase::ECDynArray<CGameEffect*>::At(unsigned int index)
-{
-    if (index < size())
-        return &(*this)[index];
-    return &s_default;
-}
-
-// From src/Core/0x006CE860_ECBase_ECDynArray_InsertAt.cpp
-// FUNCTION: 0x006CE860
-template <> void ECBase::ECDynArray<void*>::InsertAt(void* const& value, unsigned int index)
-{
-    if (this->_Myfirst != 0 && index < this->size())
-        this->insert(this->begin() + index, value);
-    else
-        this->push_back(value);
-}
-
 // From src/Core/0x006EF030_ECBase_ECDynArray_GetLast.cpp
 void __cdecl _invalid_parameter_noinfo();
 
@@ -159,9 +128,6 @@ template <class T> struct CheckedDynIter {
 
 }
 
-// FUNCTION: 0x006EF030 ECBase::ECDynArray<Multithreading::Thread*>::Back
-template Multithreading::Thread*& ECBase::ECDynArray<Multithreading::Thread*>::Back();
-
 // From src/Core/0x0076B450_ECBase_ECDynArray_Clear.cpp
 namespace GameModePartyPicker
 {
@@ -172,62 +138,20 @@ struct StageEntry {
 };
 }
 
-// FUNCTION: 0x0076B450 ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Clear
-template void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Clear(bool release);
-
 // From src/Core/0x0076B540_ECBase_ECDynArray_FindOrAppend.cpp
 namespace std
 {
 template <> void vector<unsigned int>::push_back(const unsigned int& value);
 }
 
-// FUNCTION: 0x0076B540
-template <> int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int& value)
-{
-    int index = IndexOf(value);
-    if (index != -1) {
-        return index;
-    }
-    int result = this->RawFirst() == 0 ? 0 : (int)(this->RawLast() - this->RawFirst());
-    this->push_back(value);
-    return result;
-}
-
 // From src/Core/0x00796940_ECBase_ECDynArray_DeleteAllVirtual.cpp
 // best attempt, score 0 (0 = match), terra, from a run that did not finish (no-result: rate limited: codex usage limit:
 // The candidate now matches through the deletion loop and most of the storage cleanup. Th)
-
-// FUNCTION: 0x00796940
-void ECBase::ECDynArray<CreatureProperty*>::DeleteAllVirtual(unsigned char freeStorage)
-{
-    unsigned int count = this->size();
-    for (unsigned int i = 0; i < count; ++i)
-        delete this->ElementAt(i);
-    if (freeStorage) {
-        this->clear();
-        std::vector<CreatureProperty*>().swap(*this);
-    } else
-        this->resize(0, 0);
-}
 
 // From src/Core/0x0079D530_ECBase_ECDynArray_At.cpp
 class CCVisualEffect;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-// FUNCTION: 0x0079D530 ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect*> >::At
-template void* ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect*> >::At(unsigned int n);
-
-// From src/Core/0x007AF0A0_ECBase_ECDynArray_Resize.cpp
-// FUNCTION: 0x007AF0A0
-void ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification> >::Resize(unsigned int count)
-{
-    this->std::vector<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-        SmartData::ObserverNotification> >::resize(count,
-        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-            SmartData::ObserverNotification>(0));
-}
 
 // From src/Core/0x007B2780_ECBase_ECDynArray_At.cpp
 namespace GUI
@@ -242,21 +166,8 @@ namespace HeadPreset
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-// FUNCTION: 0x007B2780 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::At
-template void* ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::At(unsigned int n);
-
 // From src/Core/0x00822800_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-// FUNCTION: 0x00822800 ECBase::ECDynArray<void*>::At
-template void* ECBase::ECDynArray<void*>::At(unsigned int n);
-
-// From src/Core/0x008663A0_Core_VectorContains.cpp
-// FUNCTION: 0x008663A0
-template <> bool ECBase::ECDynArray<unsigned int>::Contains(const unsigned int& value)
-{
-    return std::find(this->begin(), this->end(), value) != this->end();
-}
 
 // From src/Core/0x0086B9A0_Core_VectorClear.cpp
 // FUNCTION: 0x0086B9A0
@@ -272,6 +183,3 @@ void ECBase::ECDynArray<unsigned int>::Clear(bool freeMemory)
 
 // From src/Core/0x00A2DA80_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-// FUNCTION: 0x00A2DA80 ECBase::ECDynArray<char>::At
-template void* ECBase::ECDynArray<char>::At(unsigned int n);

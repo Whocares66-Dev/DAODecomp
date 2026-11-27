@@ -17,8 +17,8 @@
 namespace Physics {
 class PhysicsTriggerReport : public NxUserTriggerReport {
 public:
-    PhysicsTriggerReport();
-    virtual void onTrigger(NxShape& triggerShape, NxShape& otherShape, NxTriggerFlag status);
+    PhysicsTriggerReport();  // 0x00838DC0
+    virtual void onTrigger(NxShape& triggerShape, NxShape& otherShape, NxTriggerFlag status);  // 0x00838EB0
     void* handler;  // +0x04
 };
 }

@@ -12,10 +12,14 @@ class FxString;
 class FxRefString;
 class FxName {
 public:
+    FxName(const char* text);  // 0x00A098E0
     FxName();  // 0x00A08BA0
     FxName(const FxName& other);  // 0x00A08BC0
     ~FxName();  // 0x00A09A90
     FxName& operator=(const FxName& other);  // 0x00A099C0
+    const char* GetCString();  // 0x00A09010
+    bool FUN_00A08FE0(const char* text) const;  // 0x00A08FE0
+    FxName& FUN_00A09900(const char* text);  // 0x00A09900
     FxString& GetAsString();  // 0x00A08BE0
     void FUN_00A09490(const char*);  // 0x00A09490
 

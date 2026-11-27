@@ -73,19 +73,3 @@ unsigned* __cdecl FUN_00A0DF50(unsigned* p, unsigned short* value)
     }
     return result;
 }
-
-// From src/ThirdParty_FaceFX/0x00A0E1C0_FUN_00A0E1C0.cpp
-// FUNCTION: 0x00A0E1C0
-int __fastcall FUN_00A0E1C0(int param_1)
-{
-    int count = 0;
-    int* p = (int*)(param_1 + 0x24);
-    for (int i = 0x20; i != 0; --i) {
-        if (p[-3] != 0) ++count;
-        if (p[0] != 0) ++count;
-        if (p[3] != 0) ++count;
-        if (p[6] != 0) ++count;
-        p += 12;
-    }
-    return count;
-}

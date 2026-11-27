@@ -1,11 +1,11 @@
 #include "OC3Ent/Face/FxString.h"
 
 // From src/ThirdParty_FaceFX/0x0084C8D0_OC3Ent_Face_FxString_FxString.cpp
+
 // FUNCTION: 0x0084C8D0
 OC3Ent::Face::FxString::FxString(unsigned reserve)
     : buf(reserve == 0 ? 0 : reserve + 1) {}
 
-// From src/ThirdParty_FaceFX/0x0084C930_OC3Ent_Face_FxString_FxString.cpp
 // FUNCTION: 0x0084C930
 OC3Ent::Face::FxString::FxString(const char* __restrict str, unsigned int len) {
     if (str) {
@@ -23,7 +23,6 @@ OC3Ent::Face::FxString::FxString(const char* __restrict str, unsigned int len) {
     }
 }
 
-// From src/ThirdParty_FaceFX/0x0084CA40_OC3Ent_Face_FxString_Substring.cpp
 // FUNCTION: 0x0084CA40
 OC3Ent::Face::FxString OC3Ent::Face::FxString::Substring(
     unsigned int pos, unsigned int count) {
@@ -36,7 +35,6 @@ OC3Ent::Face::FxString OC3Ent::Face::FxString::Substring(
     }
 }
 
-// From src/ThirdParty_FaceFX/0x0084CA90_OC3Ent_Face_FxString_ToWide.cpp
 // FUNCTION: 0x0084CA90
 OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide() {
     if (buf.data == 0) {
@@ -50,4 +48,77 @@ OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide() {
     }
     ((char*)buf.data)[buf.length] = 0;
     return FxWString((const char*)buf.data);
+}
+
+// FUNCTION: 0x00A08C90
+OC3Ent::Face::FxString& OC3Ent::Face::FxString::FUN_00A08C90(const FxString& src) {
+    unsigned int n = src.buf.length;
+    char* p;
+    if (n == 0) p = 0;
+    else {
+        ++n;
+        if (n == 0) p = 0;
+        else p = (char*)OC3Ent::Face::FxAlloc(n);
+    }
+    buf.data = p;
+    buf.size = n;
+    buf.length = 0;
+    memcpy(buf.data, src.buf.data, src.buf.length);
+    buf.length = src.buf.length;
+    if (buf.length)
+        buf.data[buf.length] = 0;
+    return *this;
+}
+
+// Keep comparisons out of line as in the FaceFX library.
+#pragma function(memcmp)
+
+// FUNCTION: 0x00A08D30
+bool FUN_00A08D30(OC3Ent::Face::FxString& a, OC3Ent::Face::FxString& b) {
+    unsigned int count = a.buf.length;
+    if (count == b.buf.length) {
+        if (!b.buf.data) {
+            char* p = (char*)OC3Ent::Face::FxAlloc(16);
+            char* old = b.buf.data;
+            b.buf.data = p;
+            unsigned int capacity = b.buf.size;
+            b.buf.size = 16;
+            (volatile unsigned&)b.buf.length = 0;
+            OC3Ent::Face::FxFree(old, capacity);
+        }
+        b.buf.data[b.buf.length] = 0;
+        char* data = b.buf.data;
+        if (!a.buf.data) {
+            char* p = (char*)OC3Ent::Face::FxAlloc(16);
+            char* old = a.buf.data;
+            a.buf.data = p;
+            unsigned int capacity = a.buf.size;
+            a.buf.size = 16;
+            (volatile unsigned&)a.buf.length = 0;
+            OC3Ent::Face::FxFree(old, capacity);
+        }
+        a.buf.data[a.buf.length] = 0;
+        return !memcmp(a.buf.data, data, (volatile unsigned&)count);
+    }
+    return false;
+}
+
+// FUNCTION: 0x00A08DE0
+bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text)
+{
+    if (text && value.buf.length == strlen(text)) {
+        unsigned int count = value.buf.length;
+        if (!value.buf.data) {
+            void* p = OC3Ent::Face::FxAlloc(16);
+            void* old = value.buf.data;
+            value.buf.data = static_cast<char*>(p);
+            unsigned int size = value.buf.size;
+            (volatile unsigned&)value.buf.size = 16;
+            (volatile unsigned&)value.buf.length = 0;
+            OC3Ent::Face::FxFree(old, size);
+        }
+        value.buf.data[value.buf.length] = 0;
+        return memcmp(value.buf.data, text, count) == 0;
+    }
+    return false;
 }

@@ -15,6 +15,9 @@ public:
     FxAnimGroupNode* prev;           // +0x18
 
     FxAnimGroupNode() : next(0), prev(0) {}
+    __forceinline FxAnimGroupNode(const FxAnimGroup& value, FxAnimGroupNode* next,
+                                  FxAnimGroupNode* prev) : group(value), next(next), prev(prev) {}
+    static void CopyConstruct(FxAnimGroupNode* dest, const FxAnimGroupNode& source);  // 0x00A0A1A0
     static void __cdecl Construct(void* node);   // 0x0084E900 (library name): placement-constructs a node
 };
 typedef char FxAnimGroupNode_size_0x1C[sizeof(FxAnimGroupNode) == 0x1C ? 1 : -1];

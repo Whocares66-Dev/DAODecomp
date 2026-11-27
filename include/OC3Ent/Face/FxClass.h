@@ -7,20 +7,25 @@
 //   FxAnimSet 0x20), +0x14 the object constructor function (FxActor 0x00A0B3A0, FxAnimSet 0x00A0B680).
 // GetSize is the folded getter 0x0041F050 (mov eax, [ecx+0x10]); GetCurrentVersion 0x00A0DB80 reads the word at +4.
 #include "OC3Ent/Face/FxName.h"
+#include "OC3Ent/Face/FxObject.h"
 
 namespace OC3Ent {
 namespace Face {
 class FxObject;
 class FxClass {
 public:
-    FxClass(const char* name, unsigned short version, const FxClass* base, unsigned int size,
+    static void* operator new(size_t size) { return FxAlloc(size); }
+    static void operator delete(void* p, size_t size) { FxFree(p, size); }
+    FxClass(const char* name, unsigned short version, FxClass* base, unsigned int size,
             FxObject* (*constructObject)());  // 0x00A0DC40
     unsigned short GetCurrentVersion() const;  // 0x00A0DB80
+    FxObject* FUN_00A0DB90() const;  // 0x00A0DB90
+    bool FUN_00A0DBA0(const FxClass* ancestor) const;  // 0x00A0DBA0
     unsigned int GetSize() const;  // 0x0041F050
 
     FxName name;                       // +0x00
     unsigned short version;            // +0x04
-    const FxClass* base;               // +0x08
+    FxClass* base;               // +0x08
     unsigned int numChildren;          // +0x0C
     unsigned int size;                 // +0x10
     FxObject* (*constructObject)();    // +0x14

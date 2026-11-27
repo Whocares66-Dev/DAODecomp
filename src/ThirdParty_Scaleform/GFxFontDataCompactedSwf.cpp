@@ -9,6 +9,12 @@ extern float DAT_00B4CC84;
 
 extern float DAT_00B4CC88;
 
+// FUNCTION: 0x0042F950
+int GFxFontDataCompactedSwf::GetColumnCount()
+{
+    return unk38.flag7C;
+}
+
 // From src/ThirdParty_Scaleform/0x0095DD90_FUN_0095DD90.cpp
 // FUNCTION: 0x0095DD90
 bool GFxFontDataCompactedSwf::vf3C()

@@ -2,10 +2,12 @@
 // OC3Ent::Face::FxCompiledFaceGraph: 0x601C bytes (embedded in FxActor at +0x3C).
 // Proven by 0x00A1BE80 (Compile), 0x00A19B60 (Update), and 0x00A1C310 (~FxCompiledFaceGraph).
 #include "OC3Ent/Face/FxArray.h"
+#include "OC3Ent/Face/FxString.h"
 
 namespace OC3Ent {
 namespace Face {
 
+class FxArchive;
 class FxFaceGraph;
 class FxFaceGraphNode;
 
@@ -67,8 +69,13 @@ struct FxChannelBank {
     unsigned int count;         // +0x08
 };
 
+struct FxCompiledHashEntry {
+    FxString key;
+    unsigned int value;
+};
+
 struct FxCompiledHashBucket {
-    void* data;
+    FxCompiledHashEntry* data;
     unsigned int capacity;
     unsigned int count;
 
@@ -84,10 +91,12 @@ struct FxCompiledFaceGraphHash {
     FxCompiledHashBucket buckets[2048];
 
     __forceinline FxCompiledFaceGraphHash() : unk0(0), unk4(0), unk8(0), unkC(0) {}
-    __forceinline ~FxCompiledFaceGraphHash() { FUN_00A1B690(); }
+    ~FxCompiledFaceGraphHash();  // 0x00A1B900
 
     void FUN_00A1B690();                                           // 0x00A1B690
     bool FUN_00A16010(const char* key, const unsigned int& value); // 0x00A16010
+    bool FUN_00A1A9C0(const char* text);  // 0x00A1A9C0
+    unsigned int CountNonEmpty() const;  // 0x00A19B20
     bool FUN_00A1A920(const char* key, unsigned int& out);         // 0x00A1A920
 };
 
@@ -95,10 +104,8 @@ typedef char FxCompiledFaceGraphHash_size[sizeof(FxCompiledFaceGraphHash) == 0x6
 
 class FxCompiledFaceGraph {
 public:
-    FxCompiledFaceGraphNode* nodes; // +0x00
-    unsigned int nodesCapacity;     // +0x04
-    unsigned int nodesCount;        // +0x08
-    char hash[0x6010];              // +0x0C (FxCompiledFaceGraphHash)
+    FxArray<FxCompiledFaceGraphNode> nodes;  // +0x00
+    FxCompiledFaceGraphHash hash;    // +0x0C
 
     FxCompiledFaceGraph();  // 0x00A1BE10
     ~FxCompiledFaceGraph();                                        // 0x00A1C310

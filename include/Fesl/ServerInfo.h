@@ -4,10 +4,11 @@
 // No RTTI in the exe; vftable 0x00AE3368 has 20 slots (slots 0..18 setters/getters, slot 19 scalar deleting dtor 0x00423E80).
 // Field and method names come from the dump format strings in 0x0041E980.
 #include <stddef.h>
+#include "Fesl/FeslUnknown_00423E80.h"
 
 namespace Fesl {
 
-class ServerInfo {
+class ServerInfo : public FeslUnknown_00423E80 {
 public:
     virtual void SetClientString(const char* value);                    // slot 0, 0x00423D60 (copies up to 0x20 into +0x10)
     virtual const char* GetClientString() const;                        // slot 1, 0x00818630 (returns +0x10)

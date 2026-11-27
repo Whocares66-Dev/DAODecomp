@@ -6,9 +6,11 @@ namespace Physics {
 // Clone 0x00836DD0.
 class FixedJointPrototype : public JointPrototype {
 public:
-    FixedJointPrototype();
+    FixedJointPrototype(const ECBase::ECString& name) : JointPrototype(name) {}
+    FixedJointPrototype();  // 0x005AF270
     virtual ~FixedJointPrototype() {}
-    virtual void* CreateJoint(ActorRef*, ActorRef*);
-    virtual JointPrototype* Clone();
+    virtual void GetMemoryFootprint(int* size, int* other);
+    virtual void* CreateJoint(ActorRef* a, ActorRef* b);  // 0x00833690
+    virtual JointPrototype* Clone();  // 0x00836DD0
 };
 }

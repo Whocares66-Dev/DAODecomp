@@ -1,0 +1,64 @@
+#include <stdio.h>
+#include <string.h>
+
+// FUNCTION: 0x0041E010
+void __fastcall FUN_0041E010(char* p, void*, char* out)
+{
+    struct {
+        int data[9];
+    } storage;
+    char* buf = (char*)&storage;
+    *out = 0;
+    if (*p) {
+        sprintf(buf, "/%s", p);
+        strcat(out, buf);
+        if (p[0x21]) {
+            sprintf(buf, "/%s", p + 0x21);
+            strcat(out, buf);
+            if (p[0x42]) {
+                sprintf(buf, "/%s", p + 0x42);
+                strcat(out, buf);
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00422E30
+void __fastcall FUN_00422E30(char* self, void*, const char* path)
+{
+    int buffer[25];
+    if (!path)
+        return;
+    if (*path != '/') {
+        if (!*path) {
+            self[0] = 0;
+            self[33] = 0;
+            self[66] = 0;
+        }
+        return;
+    }
+    strncpy(reinterpret_cast<char*>(buffer), path, 100);
+    char* a = strtok(reinterpret_cast<char*>(buffer), "/");
+    if (!a)
+        a = "";
+    char* b = strtok(0, "/");
+    if (!b)
+        b = "";
+    char* c = strtok(0, "/");
+    if (!c)
+        c = "";
+    if (!a)
+        self[0] = 0;
+    else
+        strncpy(self, a, 33);
+    char* d = self + 33;
+    if (!b)
+        *d = 0;
+    else
+        strncpy(d, b, 33);
+    d = self + 66;
+    if (!c)
+        *d = 0;
+    else
+        strncpy(d, c, 33);
+}

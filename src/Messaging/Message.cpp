@@ -20,3 +20,9 @@ Messages::Message::~Message()
 {
     --s_instanceCount;
 }
+
+// FUNCTION: 0x004D20B0
+void* Messages::Message::GetType()
+{
+    return &s_classInfo;
+}

@@ -1,4 +1,5 @@
 #include "AreaTransitionMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
@@ -73,4 +74,12 @@ void* AreaTransitionMessage::Create()
 void* AreaTransitionMessage::Clone()
 {
     return new AreaTransitionMessage(*this);
+}
+
+// FUNCTION: 0x00775D50
+void AreaTransitionMessage::Read(void* stream)
+{
+    Messages::DataStream* input = static_cast<Messages::DataStream*>(stream);
+    input->ReadString(&fromAreaTag);
+    input->ReadUInt32(&toPinIndex);
 }

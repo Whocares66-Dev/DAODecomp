@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 // GFxString: reference-counted UTF-8 strings, and GFxWStringBuffer, a growable wide-character buffer.
 #include <ctype.h>
 #include <wctype.h>
@@ -64,6 +64,12 @@ UInt32 GFxString::GetFirstCharAt(UPInt charIndex, const char** next) const
     } while (left >= 0);
     *next = cursor;
     return ch;
+}
+
+// FUNCTION: 0x0090EF50
+UInt32 GFxString::GetNextChar(const char** offset) const
+{
+    return GUTF8Util::DecodeNextChar(offset);
 }
 
 // FUNCTION: 0x0090EF60

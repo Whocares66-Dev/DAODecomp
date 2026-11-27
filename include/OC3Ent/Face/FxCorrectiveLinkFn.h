@@ -12,9 +12,15 @@ namespace OC3Ent {
 namespace Face {
 class FxCorrectiveLinkFn : public FxLinkFn {
 public:
+    virtual FxClass* vf00();  // 0x00A11520
+    virtual void vf04();  // 0x00A11540
     FxCorrectiveLinkFn();  // 0x00A121C0
     virtual ~FxCorrectiveLinkFn();  // body 0x00A114A0, deleting 0x00A122A0
-    virtual void vf20();  // slot 8
+    virtual const FxString& vf10() const;  // 0x00A11390
+    virtual unsigned int vf14();  // 0x00870300
+    virtual FxString& vf18(unsigned int index);  // 0x00A111F0
+    virtual float vf1C(unsigned int index);  // 0x00A11050
+    virtual int vf20();  // 0x0046F5D0
 
     FxString description;        // +0x24
     FxArray<Param> extraParams;  // +0x30

@@ -1,8 +1,14 @@
+#include "gfx/GRefCount.h"
 #include <windows.h>
 #include "GRefCountBaseImpl.h"
 
 extern int PTR_NoOp_00bf0dc4;
 
+// FUNCTION: 0x00418F60
+void GFASTCALL GRefCountBaseImpl_AddRefNormal(GRefCountBaseImpl* pbase)
+{
+    pbase->RefCount++;
+}
 
 // From src/ThirdParty_Scaleform/0x00418F90_GRefCountBaseImpl_GRefCountBaseImpl.cpp
 // FUNCTION: 0x00418F90

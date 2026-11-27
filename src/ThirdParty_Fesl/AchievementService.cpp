@@ -1,0 +1,88 @@
+extern char DAT_00C1D9ED;
+extern void* DAT_00BF1080;
+extern void* DAT_00BF1600;
+extern const char* DAT_00BF1604;
+extern int DAT_00BF1608;
+extern void* DAT_00BF160C;
+extern const char* DAT_00BF1610;
+extern int DAT_00BF1614;
+extern void* DAT_00BF1618;
+extern const char* DAT_00BF161C;
+extern int DAT_00BF1620;
+extern void* DAT_00BF1624;
+extern const char* DAT_00BF1628;
+extern int DAT_00BF162C;
+extern void* DAT_00BF1630;
+extern const char* DAT_00BF1634;
+extern int DAT_00BF1638;
+extern void* DAT_00BF163C;
+extern const char* DAT_00BF1640;
+extern int DAT_00BF1644;
+extern void* DAT_00BF1648;
+extern const char* DAT_00BF164C;
+extern int DAT_00BF1650;
+extern void* DAT_00BF1654;
+extern const char* DAT_00BF1658;
+extern int DAT_00BF165C;
+extern void* DAT_00BF1660;
+extern const char* DAT_00BF1664;
+extern int DAT_00BF1668;
+extern void* DAT_00BF166C;
+extern const char* DAT_00BF1670;
+extern int DAT_00BF1674;
+extern void* DAT_00BF1678;
+extern const char* DAT_00BF167C;
+extern int DAT_00BF1680;
+extern void* DAT_00BF1684;
+extern const char* DAT_00BF1688;
+extern int DAT_00BF168C;
+extern void* DAT_00BF1690;
+extern const char* DAT_00BF1694;
+extern int DAT_00BF1698;
+
+// FUNCTION: 0x00421E40
+void FUN_00421E40()
+{
+    if (!DAT_00C1D9ED) {
+        DAT_00BF1600 = DAT_00BF1080;
+        DAT_00BF1604 = "GetOwnerAchievements";
+        DAT_00BF1608 = 0;
+        DAT_00BF160C = DAT_00BF1080;
+        DAT_00BF1610 = "GetOwnerAchievementsByGroup";
+        DAT_00BF1614 = 0;
+        DAT_00BF1618 = DAT_00BF1080;
+        DAT_00BF161C = "GetAchievementDefinitions";
+        DAT_00BF1620 = 0;
+        DAT_00BF1624 = DAT_00BF1080;
+        DAT_00BF1628 = "GetAchievementDefinitionsByGroup";
+        DAT_00BF162C = 0;
+        DAT_00BF1630 = DAT_00BF1080;
+        DAT_00BF1634 = "GetAchievementGroupDefinitions";
+        DAT_00BF1638 = 0;
+        DAT_00BF163C = DAT_00BF1080;
+        DAT_00BF1640 = "GetAchievementHistories";
+        DAT_00BF1644 = 0;
+        DAT_00BF1648 = DAT_00BF1080;
+        DAT_00BF164C = "GetAchievementHistoriesByGroup";
+        DAT_00BF1650 = 0;
+        DAT_00BF1654 = DAT_00BF1080;
+        DAT_00BF1658 = "SetAchievements";
+        DAT_00BF165C = 0;
+        DAT_00BF1660 = DAT_00BF1080;
+        DAT_00BF1664 = "UnsetAchievements";
+        DAT_00BF1668 = 0;
+        DAT_00BF166C = DAT_00BF1080;
+        DAT_00BF1670 = "SynchAchievements";
+        DAT_00BF1674 = 0;
+        DAT_00BF1678 = DAT_00BF1080;
+        DAT_00BF167C = "EvalAchievements";
+        DAT_00BF1680 = 0;
+        DAT_00BF1684 = DAT_00BF1080;
+        DAT_00BF1688 = "EvalAchievementsByGroup";
+        DAT_00BF168C = 0;
+        DAT_00BF1690 = DAT_00BF1080;
+        DAT_00BF1694 = "AchievementStatusChange";
+        DAT_00BF1698 = 0;
+        DAT_00C1D9ED = 1;
+    }
+}

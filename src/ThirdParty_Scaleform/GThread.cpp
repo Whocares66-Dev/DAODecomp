@@ -1,5 +1,6 @@
 #include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
 #include <process.h>
+#include <windows.h>
 
 void __fastcall FUN_00418630(char*);
 void FUN_00418C10(void*);
@@ -14,6 +15,39 @@ GThread::~GThread() throw()
     ThreadHandle = 0;
 }
 
+// FUNCTION: 0x00418770
+bool GThread::IsFinished() const
+{
+    return (ThreadFlags.Value >> 1) & 1;
+}
+
+// FUNCTION: 0x00418780
+bool GThread::IsSuspended() const
+{
+    return SuspendCount.Value > 0;
+}
+
+// FUNCTION: 0x00418790
+GThread::ThreadState GThread::GetThreadState() const {
+    if (IsSuspended()) return Suspended;
+    if (((unsigned char)ThreadFlags.Value & 1) != 0) return Running;
+    return NotRunning;
+}
+
+// FUNCTION: 0x004188B0
+bool GThread::Resume()
+{
+    if (ThreadFlags.Value & 1) {
+        LONG count = InterlockedExchangeAdd(reinterpret_cast<volatile LONG*>(&SuspendCount.Value), -1);
+        if (count >= 1) {
+            if (count == 1 && ResumeThread(ThreadHandle) == (DWORD)-1)
+                return false;
+            return true;
+        }
+    }
+    return false;
+}
+
 // From src/ThirdParty_Scaleform/0x00418950_GThread_SetExitFlag.cpp
 // FUNCTION: 0x00418950
 void GThread::SetExitFlag(bool exitFlag)
@@ -22,6 +56,16 @@ void GThread::SetExitFlag(bool exitFlag)
         ThreadFlags |= GFC_THREAD_EXIT;
     else
         ThreadFlags &= ~GFC_THREAD_EXIT;
+}
+
+// FUNCTION: 0x00418980
+bool GThread::Suspend()
+{
+    if ((ThreadFlags.Value & 1) && SuspendThread(ThreadHandle) != 0xffffffff) {
+        InterlockedExchangeAdd(reinterpret_cast<volatile LONG*>(&SuspendCount.Value), 1);
+        return true;
+    }
+    return false;
 }
 
 // From src/ThirdParty_Scaleform/0x00418AE0_GThread_GThread.cpp

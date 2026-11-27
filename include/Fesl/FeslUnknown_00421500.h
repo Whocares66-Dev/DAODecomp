@@ -1,0 +1,19 @@
+#pragma once
+
+namespace Fesl {
+
+// Pool header initialized at FESL root +0x3B0 by 0x0042FE80.
+// 0x00421500 links the supplied 0x380-byte buffer in 0x1C-byte records.
+class FeslUnknown_00421500 {
+public:
+    explicit FeslUnknown_00421500(unsigned** buffer); // 0x00421500
+
+private:
+    unsigned* first;
+    char pad04[4];
+    void* begin;
+    void* end;
+    unsigned stride;
+};
+
+} // namespace Fesl

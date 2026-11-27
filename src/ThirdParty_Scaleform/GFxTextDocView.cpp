@@ -1,102 +1,167 @@
-#include "GFxTextDocView.h"
-#include "gfx/GRefCount.h"
-#include <new>
-#include "GFxTextDocView/DocumentText.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/Text/GFxTextDocView.h"
+#include "gfx/Text/GFxTextEditorKit.h"
+#include "gfx/GFxFontManager.h"
 
-void __fastcall FUN_00991400(char*, void*, float);
-void __fastcall FUN_00990CD0(void*);
-__forceinline Obj::Obj() { FUN_009B28A0(); }
-
-// Constructs a document view and its owned styled text.
-
-struct EntryIterator {
-    EntryArray* array;
-    int index;
-    __forceinline bool IsFinished() const { return !array || (unsigned)index >= array->size || index < 0; }
-    __forceinline void Advance() { if ((unsigned)index < array->size) ++index; }
-    __forceinline int* Get() const { return array->data[index]; }
-};
-
-
-
-struct State;
-
-void __fastcall FUN_00991070(State*);
-
-void __fastcall FUN_00993B80(char*);
-
-
-
-// From src/ThirdParty_Scaleform/0x00990AC0_FUN_00990AC0.cpp
+template<> template<> void GFxTextDocView::FontCache::container::add<GTL::ghash_node<const GFxTextFormat*, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat*> > >(const GTL::ghash_node<const GFxTextFormat*, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat*> >&);
+extern GFxFontHandle* __fastcall FUN_0099E950(GFxFontManager*);
 
 // FUNCTION: 0x00990AC0
-void GFxTextDocView::vfunction2(unsigned flags)
+void GFxTextDocView::OnDocumentChanged(UInt notifyMaskArg)
 {
-    if ((flags & 0x100) != 0)
-        unk14E |= 2;
+    if (notifyMaskArg & GFxTextDocView::ViewNotify_SignificantMask)
+    SetCompleteReformatReq();
     else
-        unk14E |= 1;
+    SetReformatReq();
 }
 
-// From src/ThirdParty_Scaleform/0x009910E0_FUN_009910E0.cpp
 // FUNCTION: 0x009910E0
-void GFxTextDocView::FUN_009910E0(int* arg) {
-    EntryIterator it = { &unk2C, 0 };
-    bool found = false;
-    while (!it.IsFinished()) {
-        int* entry = it.Get();
-        int key = arg[8];
-        bool flag = (unsigned)entry[0] >> 31;
-        int value = flag ? entry[1] : entry[7];
-        if (key == value) {
-            found = true;
-            if (flag) entry[2] |= 0xffffff;
-            else entry[2] = -1;
-        } else if (found) break;
-        it.Advance();
+void GFxTextDocView::OnDocumentParagraphRemoving(const GFxTextParagraph& araArg)
+{
+
+    GFxTextLineBuffer::Iterator linesItVar = LineBuffer.Begin();
+    for(bool foundVar = false; !linesItVar.IsFinished(); ++linesItVar)
+    {
+        GFxTextLineBuffer::Line& curLineVar = *linesItVar;
+        if (araArg.GetId() == curLineVar.GetParagraphId())
+        {
+            foundVar = true;
+            curLineVar.SetTextPos(~0u);
+        }
+        else if (foundVar)
+        break;
     }
-    unk14E |= 1;
+    SetReformatReq();
 }
 
-// From src/ThirdParty_Scaleform/0x00994400_FUN_00994400.cpp
+// FUNCTION: 0x009940B0
+GFxTextHighlighter* GFxTextDocView::CreateHighlighterManager()
+{
+    if (!pHighlight)
+        pHighlight = new HighlightDesc;
+    return &pHighlight->HighlightManager;
+}
+
+// FUNCTION: 0x00994170
+void GFxTextDocView::SetSelection(UPInt startPos, UPInt endPos)
+{
+    BeginSelection = startPos;
+    EndSelection = endPos;
+
+    if (!pHighlight)
+        pHighlight = new HighlightDesc;
+    if (endPos < startPos)
+    {
+        UPInt t = endPos;
+        endPos = startPos;
+        startPos = t;
+    }
+    GFxTextHighlightDesc* pdesc = GetSelectionHighlighterDesc();
+    GASSERT(pdesc);
+
+    UPInt newLen = endPos - startPos;
+    if (pdesc->StartPos != startPos || pdesc->Length != newLen)
+    {
+        pdesc->StartPos = startPos;
+        pdesc->Length = newLen;
+
+        pHighlight->Invalidate();
+    }
+}
+
+// FUNCTION: 0x009942A0 std::ghash_set::add
+template void GFxTextDocView::FontCache::container::add<GTL::ghash_node<const GFxTextFormat*, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat*> > >(const GTL::ghash_node<const GFxTextFormat*, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat*> >&, size_t);
+
 // FUNCTION: 0x00994400
-GFxTextDocView::~GFxTextDocView() throw() {
- FUN_00991070((State*)this);
- Item* item = p20; if (item) { item->FUN_009244B0(0); if (item->data) GMemory::Free(item->data); GMemory::Free(item); }
- char* p = p1c; p20 = 0; if (p) { FUN_00993B80(p); GMemory::Free(p); }
+GFxTextDocView::~GFxTextDocView()
+{
+    Close();
+    ClearImageSubstitutor();
+    delete pHighlight;
 }
 
-// From src/ThirdParty_Scaleform/0x00998530_FUN_00998530.cpp
+// FUNCTION: 0x009948E0
+GFxFontHandle* GFxTextDocView::FindFont(FindFontInfo* pfontInfo)
+{
+    GASSERT(pfontInfo);
+    GASSERT(pfontInfo->pCurrentFormat);
+
+    if (!pfontInfo->pCurrentFont || !pfontInfo->pPrevFormat ||
+        !pfontInfo->pCurrentFormat->IsFontSame(*pfontInfo->pPrevFormat))
+    {
+        GPtr<GFxFontHandle>* pcachedFont = (pfontInfo->pFontCache) ? pfontInfo->pFontCache->get(pfontInfo->pCurrentFormat) : NULL;
+        if (pcachedFont)
+        {
+            pfontInfo->pCurrentFont = *pcachedFont;
+        }
+        else
+        {
+            if (pfontInfo->pCurrentFormat->IsFontHandleSet())
+            {
+                pfontInfo->pCurrentFont = pfontInfo->pCurrentFormat->GetFontHandle();
+            }
+            else
+            {
+                GFxFontManager* pfontMgr = GetFontManager();
+                if (pfontInfo->pCurrentFormat->IsFontListSet())
+                {
+                    pfontInfo->pCurrentFont = *pfontMgr->CreateFontHandle(
+                        pfontInfo->pCurrentFormat->GetFontList().ToCStr(),
+                        pfontInfo->pCurrentFormat->IsBold(),
+                        pfontInfo->pCurrentFormat->IsItalic(),
+                        DoesUseDeviceFont(),
+                        !pfontInfo->pCurrentFormat->IsSingleFontNameSet(),
+                        NULL);
+                }
+                if (!pfontInfo->pCurrentFont)
+                {
+                    if (!(RTFlags & RTFlags_FontErrorDetected) && pLog)
+                    {
+                        GFxFontManager::FontSearchPathInfo searchInfo(1);
+                        GPtr<GFxFontHandle> pfont = *pfontMgr->CreateFontHandle(
+                            pfontInfo->pCurrentFormat->GetFontList().ToCStr(),
+                            pfontInfo->pCurrentFormat->IsBold(),
+                            pfontInfo->pCurrentFormat->IsItalic(),
+                            DoesUseDeviceFont(),
+                            !pfontInfo->pCurrentFormat->IsSingleFontNameSet(),
+                            &searchInfo);
+                        GFxString path = (pDocumentListener) ? pDocumentListener->GetCharacterPath() : GFxString();
+                        pLog->LogError("Missing font \"%s\" in \"%s\". Search log:\n%s",
+                                       pfontInfo->pCurrentFormat->GetFontList().ToCStr(),
+                                       path.ToCStr(),
+                                       searchInfo.Info.ToCStr());
+                        RTFlags |= RTFlags_FontErrorDetected;
+                    }
+                    pfontInfo->pCurrentFont = *FUN_0099E950(pfontMgr);
+                }
+            }
+
+            if (pfontInfo->pFontCache)
+                pfontInfo->pFontCache->set(pfontInfo->pCurrentFormat, pfontInfo->pCurrentFont);
+        }
+    }
+
+    pfontInfo->pPrevFormat = pfontInfo->pCurrentFormat;
+    return pfontInfo->pCurrentFont;
+}
+
 // FUNCTION: 0x00998530
-GFxTextDocView::GFxTextDocView(Ref* a, Ref* b, Ref* c) throw()
-    : p14(reinterpret_cast<GRefCountBaseImpl*>(b)), p1c(0),
-      unk118(0),
-      p144(reinterpret_cast<GRefCountBaseImpl*>(c)) {
- void* mem=GMemory::Alloc(0x30);
- DocumentText* p;
- if (mem) {
-  ((int*)mem)[1]=0x56471e89;
-  ((unsigned*)mem)[2]=0x9fe1234a;
-  p=::new(mem) DocumentText(a);
-  p->target=(CommandTarget*)this;
- } else p=0;
- if (p10.p) ((Ref*)p10.p)->unk8->Release(p10.p,0);
- *(DocumentText* volatile*)&p10.p=p;
- struct TextFlags { volatile unsigned char mode : 6; };
- ((TextFlags*)&pad148[4])->mode=0;
- *(volatile short*)pad148=1;
- *(volatile int*)&pad24[4]=-1;
- *(volatile int*)pad24=-1;
- unk14E=0; pad148[5]=0;
- *(volatile float*)&unk2C.pad[0xc4]=0.0f;
- *(volatile float*)&unk2C.pad[0xc8]=0.0f;
- *(float*)&b=0.0f; *(float*)&b+=*(float*)&b;
- *(float*)&unk2C.pad[0xcc]=*(float*)&b;
- *(float*)&unk2C.pad[0xd0]=*(float*)&b;
- *(Item* volatile*)&p20=0;
- ((void (__thiscall *)(GFxTextDocView*,float))FUN_00991400)(this,1.0f);
- pad148[5] |= 0x80;
- *(int*)&unk2C.pad[0xdc]=0;
- FUN_00990CD0(this);
- *(int*)&unk2C.pad[0xd8]=0; *(int*)&unk2C.pad[0xd4]=0;
+GFxTextDocView::GFxTextDocView(GFxTextAllocator* allocatorVar, GFxFontManager* fontMgrArg, GFxLog* logArg) :
+pFontManager(fontMgrArg), pHighlight(NULL), pLog(logArg)
+{
+    pDocument = *new DocumentText(this, allocatorVar);
+    FormatCounter = 1;
+    BeginSelection = EndSelection = GFC_MAX_UPINT;
+    SetAlignment(Align_Left);
+    SetVAlignment(VAlign_None);
+    SetTextAutoSize(TAS_None);
+    Flags = RTFlags = 0;
+    ViewRect.Clear();
+    pImageSubstitutor = NULL;
+    SetFontScaleFactor(1);
+    MaxLength = 0;
+
+    SetAutoFit();
+    SetDefaultShadow();
+    TextWidth = TextHeight = 0;
 }

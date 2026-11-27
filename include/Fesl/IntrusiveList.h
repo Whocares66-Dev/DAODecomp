@@ -1,0 +1,25 @@
+#pragma once
+
+namespace Fesl {
+
+// Each node starts with a next pointer followed by the caller-sized payload.
+// The list header is three words (count, head, tail) in 0x00420D60-0x00420E20.
+class IntrusiveList {
+public:
+    void Clear(); // 0x00420D60
+    void* Append(unsigned payloadSize); // 0x00420DC0
+    void PopFront(); // 0x00420E20
+
+private:
+    struct Node {
+        Node* next;
+    };
+
+    int count;
+    Node* head;
+    Node* tail;
+};
+
+typedef char IntrusiveList_size[sizeof(IntrusiveList) == 0xC ? 1 : -1];
+
+} // namespace Fesl

@@ -1,5 +1,6 @@
 #include "Renderer/ScaleformRenderer.h"
 #include "Renderer/GTextureD3D9Impl.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialShaderManager.h"
@@ -15,6 +16,7 @@
 extern bool DAT_00C4BDE4;
 
 template<> ECBase::PoolCharString& ECBase::PoolCharString::assign(const char*, ECBase::PoolCharString::size_type);
+template<> void GTL::garray<int>::resize_impl(UPInt);
 
 // From src/GUI/0x00A1FA00_Renderer_ScaleformRenderer_BeginFrame.cpp
 // FUNCTION: 0x00A1FA00
@@ -294,10 +296,10 @@ void Renderer::ScaleformRenderer::ReleaseCachedData(CachedData* data, CachedData
 // FUNCTION: 0x00A20550
 void Renderer::ScaleformRenderer::RefreshTextureHandles()
 {
-    GTextureD3D9Impl* node = listPrev ? static_cast<GTextureD3D9Impl*>((GRendererNode*)listPrev) : 0;
+    GTextureD3D9Impl* node = textures.pNext ? static_cast<GTextureD3D9Impl*>(textures.pNext) : 0;
     for (;;) {
         GRendererNode* cur = node ? static_cast<GRendererNode*>(node) : 0;
-        if (cur == (GRendererNode*)&listNext) {
+        if (cur == &textures) {
             break;
         }
         if (node->resource.target != 0) {
@@ -539,6 +541,39 @@ void Renderer::ScaleformRenderer::DrawLineStrip(int baseVertexIndex, int lineCou
     }
 }
 
+// FUNCTION: 0x00A215E0
+void Renderer::ScaleformRenderer::PushBlendMode(BlendType mode)
+{
+    blendStack.push_back(unk2F8);
+    if (mode > Blend_Layer && unk2F8 != mode) {
+        unk2F8 = mode;
+        ApplyBlendMode(mode);
+    }
+}
+
+// FUNCTION: 0x00A21630
+void Renderer::ScaleformRenderer::PopBlendMode()
+{
+    if (blendStack.size() != 0) {
+        int mode = Blend_None;
+        int i = static_cast<int>(blendStack.size()) - 1;
+        if (i >= 0) {
+            do {
+                if (blendStack[i] > Blend_Layer) {
+                    mode = blendStack[i];
+                    break;
+                }
+                --i;
+            } while (i >= 0);
+        }
+        blendStack.pop_back();
+        if (mode != unk2F8) {
+            unk2F8 = mode;
+            ApplyBlendMode(mode);
+        }
+    }
+}
+
 // From src/Rendering/0x00A217F0_Renderer_ScaleformRenderer_ShaderRecord_ShaderRecord.cpp
 // FUNCTION: 0x00A217F0
 Renderer::ScaleformRenderer::ShaderRecord::ShaderRecord() : handle(0) {}
@@ -621,4 +656,41 @@ bool Renderer::ScaleformRenderer::LoadShaders()
 
     if (!flag) { ReleaseShaders(); return false; }
     return true;
+}
+
+static __forceinline void ResetStream(Renderer::GDynamicVertexStream* stream)
+{
+    stream->unk20 = 0;
+    stream->Initialize();
+}
+
+// FUNCTION: 0x00A21D20
+Renderer::ScaleformRenderer::ScaleformRenderer() : unk22C(0), unk230(0), unk234(0), unk238(0)
+{
+    GRendererNode* head = &textures;
+    head->pPrev = reinterpret_cast<int>(head);
+    head->pNext = head;
+    unk24 = 0;
+    width = 0x400;
+    height = 0x300;
+    unk28 = 0;
+    unk2C = 0;
+    Graphics::GraphicsDriver* currentDriver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    driver = currentDriver;
+    unk1AC = reinterpret_cast<int>(currentDriver->CreateViewport());
+    unk1B0 = 0;
+    unk1B1 = 0;
+    unk1B3 = 0;
+    unk1B2 = 0;
+    unk1B4 = 0;
+    unk1B8 = 0;
+    currentShader = -1;
+    currentPixelShader = 0;
+    unk3C = 0;
+    unk2F0 = 0;
+    unk2F4 = 0;
+    blendStack.set_size_policy(GTL::garray<int>::Buffer_NoShrink);
+    LoadShaders();
+    ResetStream(&stream);
+    unk3FC = true;
 }

@@ -59,6 +59,7 @@ public:
     }
     __forceinline const char* GetData() { return c_str(); }
     __declspec(noalias) FxTicker* FUN_00A08E60(FxTicker*);
+    FxString& FUN_00A08C90(const FxString& source);  // 0x00A08C90
     FxString* FUN_00A08CF0(const FxString&);  // 0x00A08CF0
     FxString(unsigned int reserve);
 #ifdef DAO_FX_STRING_LOCAL_COPY_CONSTRUCTOR

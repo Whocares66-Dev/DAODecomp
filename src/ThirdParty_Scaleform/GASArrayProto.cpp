@@ -4,6 +4,11 @@
 #include "gfx/GFxLog.h"
 #include "gfx/GContainers.h"
 
+template<> GASPrototype<GASArrayObject>::GASPrototype(GASStringContext*, GASObject*, const GASFunctionRef&);
+template<> void GASPrototype<GASArrayObject>::InitFunctionMembers(GASStringContext*, const GASNameFunction*, GASObject*);
+
+extern const GASNameFunction DAT_00B518D0[];
+
 template<> void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor& sf);
 template<> void GASArrayObject::Sort<GASArraySortOnFunctor>(GASArraySortOnFunctor& sf);
 
@@ -385,4 +390,11 @@ void GASArrayProto::GlobalCtor(const GASFnCall& fn)
     if (fn.NArgs != 0)
         obj->InitArray(fn);
     fn.Result->SetAsObject(obj.GetPtr());
+}
+
+// FUNCTION: 0x009B8E20
+GASArrayProto::GASArrayProto(GASStringContext* psc, GASObject* prototype, const GASFunctionRef& constructor)
+    : GASPrototype<GASArrayObject>(psc, prototype, constructor)
+{
+    InitFunctionMembers(psc, DAT_00B518D0, prototype);
 }

@@ -12,6 +12,35 @@ void GFxMovieRoot::GetViewport(GViewport* viewport) const
     *viewport = Viewport;
 }
 
+// FUNCTION: 0x0094D790
+void GFxMovieRoot::GotoFrame(UInt frame)
+{
+    if (pLevel0Movie)
+        pLevel0Movie->GotoFrame(frame);
+}
+
+// FUNCTION: 0x0094D7B0
+void GFxMovieRoot::SetPlayState(PlayState state)
+{
+    if (pLevel0Movie)
+        pLevel0Movie->SetPlayState(state);
+}
+
+// FUNCTION: 0x0094D7D0
+GFxMovie::PlayState GFxMovieRoot::GetPlayState() const
+{
+    if (!pLevel0Movie)
+        return Stopped;
+    return pLevel0Movie->GetPlayState();
+}
+
+// FUNCTION: 0x0094D7F0
+void GFxMovieRoot::SetVisible(bool visible)
+{
+    if (pLevel0Movie)
+        pLevel0Movie->SetVisible(visible);
+}
+
 // FUNCTION: 0x0094D830
 bool GFxMovieRoot::IsAvailable(const char* name) const
 {
@@ -21,6 +50,15 @@ bool GFxMovieRoot::IsAvailable(const char* name) const
     GASEnvironment* env = pLevel0Movie->GetASEnvironment();
     GASString path = env->CreateString(name);
     return env->IsAvailable(path);
+}
+
+// FUNCTION: 0x0094D930
+bool GFxMovieRoot::GetDirtyFlag(bool clear)
+{
+    bool dirty = DirtyFlag;
+    if (clear)
+        DirtyFlag = false;
+    return dirty;
 }
 
 // FUNCTION: 0x0094E4C0

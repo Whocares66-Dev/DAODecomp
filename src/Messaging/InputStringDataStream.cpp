@@ -69,8 +69,8 @@ void InputStringDataStream::ReadFloat4(void* out) {
 // From src/Messaging/0x004EA4D0_Messages_InputStringDataStream_SetText.cpp
 namespace Messages {
 // FUNCTION: 0x004EA4D0
-void InputStringDataStream::SetText(const std::wstring* text) {
-    InputStringDataStream_data.str(std::wstring(text->c_str()));
+void InputStringDataStream::SetText(const ECBase::ECString& text) {
+    InputStringDataStream_data.str(std::wstring(text.c_str()));
 }
 }
 

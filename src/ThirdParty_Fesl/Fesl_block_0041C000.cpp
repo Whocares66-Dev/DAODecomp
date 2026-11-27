@@ -61,16 +61,6 @@ Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestruct
     return this;
 }
 
-// From src/ThirdParty_Fesl/0x0041CB50_FUN_0041CB50.cpp
-// FUNCTION: 0x0041CB50
-Physics::ISimulatable* Physics::ISimulatable::DeletingDestructor(unsigned char flags) {
-    this->ISimulatable::~ISimulatable();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x0041CC90_FUN_0041CC90.cpp
 // FUNCTION: 0x0041CC90
 unsigned char* __fastcall FUN_0041CC90(unsigned char* p) {
@@ -126,40 +116,4 @@ void __fastcall FUN_0041CDB0(Callback* self, void*, int a, int b)
 {
     if (self[2] && a)
         self[2](a, b);
-}
-
-// From src/ThirdParty_Fesl/0x0041CDD0_FUN_0041CDD0.cpp
-// FUNCTION: 0x0041CDD0
-void __cdecl FUN_0041CDD0(size_t size)
-{
-    malloc(size);
-    _ReadWriteBarrier();
-}
-
-// From src/ThirdParty_Fesl/0x0041CDE0_FUN_0041CDE0.cpp
-// FUNCTION: 0x0041CDE0
-void FUN_0041CDE0(void* p, void* unused)
-{
-    free(p);
-}
-
-// From src/ThirdParty_Fesl/0x0041CDF0_FESL_Alloc.cpp
-// FUNCTION: 0x0041CDF0
-void* FESL::Alloc(unsigned size)
-{
-    if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0) return DAT_00C1D9E0->Alloc(size, 0);
-    void* result = malloc(size);
-    _ReadWriteBarrier();
-    return result;
-}
-
-// From src/ThirdParty_Fesl/0x0041CF00_FUN_0041CF00.cpp
-// FUNCTION: 0x0041CF00
-Fesl::FeslDate* Fesl::FeslDate::DeletingDestructor(unsigned char flags) {
-    this->FeslDate::~FeslDate();
-    if (flags & 1) {
-        ECMemory::Free(this);
-    }
-    return this;
 }

@@ -6,7 +6,7 @@ namespace GraphicsStructures {
 // are out of line in the exe.
 template<class T> class Array {
 public:
-    explicit Array(unsigned int capacity);
+    explicit Array(unsigned int capacity = 0);
     // out of line (<Math::Point4f> 0x00573200): zeroes data, then operator= from the other (0x005728C0)
     Array(const Array& other);
     ~Array();

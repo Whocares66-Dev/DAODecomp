@@ -8,14 +8,18 @@
 namespace OC3Ent { namespace Face {
 class FxMemoryAllocationPolicy {
 public:
-    FxMemoryAllocationPolicy(unsigned int arg0, unsigned char arg1, unsigned int arg2, unsigned int arg3, unsigned int arg4);  // 0x00A08470
+    typedef void* (__cdecl *Allocate)(size_t);
+    typedef void (__cdecl *Free)(void*, size_t);
+
+    FxMemoryAllocationPolicy(unsigned int kind, unsigned char usePools, Allocate allocate,
+                             Allocate allocateDebug, Free free);  // 0x00A08470
 
     unsigned int unk00;     // +0x00
     unsigned char unk04;    // +0x04
     char pad05[3];          // +0x05 nothing proves a field here
-    unsigned int unk08;     // +0x08
-    unsigned int unk0C;     // +0x0C
-    unsigned int unk10;     // +0x10
+    Allocate unk08;     // +0x08
+    Allocate unk0C;     // +0x0C
+    Free unk10;     // +0x10
 };
 } }
 typedef char OC3Ent__Face__FxMemoryAllocationPolicy_off_unk04[offsetof(OC3Ent::Face::FxMemoryAllocationPolicy, unk04) == 0x4 ? 1 : -1];

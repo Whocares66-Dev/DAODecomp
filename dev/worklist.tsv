@@ -1735,7 +1735,7 @@ address	name	where	decompiled
 0x004505A0	DirtySDK::CryptSha1Init	cpp	yes
 0x004505E0	DirtySDK::CryptSha1Update	cpp	yes
 0x00450690	DirtySDK::CryptSha1Final	cpp	yes
-0x00450760	DirtySDK::CryptMD5ProcessBlock	cpp	no
+0x00450760	DirtySDK::CryptMD5ProcessBlock	cpp	yes
 0x00450E40	DirtySDK::CryptMD5Init	cpp	yes
 0x00450E70	DirtySDK::CryptMD5Update	cpp	yes
 0x00450F20	DirtySDK::CryptMD5Final	cpp	yes
@@ -12397,7 +12397,7 @@ address	name	where	decompiled
 0x0076BEC0	GameModePartyPicker::Leave	cpp	yes
 0x0076C170	GameModePartyPicker::BuildEntries	cpp	no
 0x0076C6B0	GameModePartyPicker::Clone	cpp	yes
-0x0076C720	GameModePartyPicker::Update	cpp	no
+0x0076C720	GameModePartyPicker::Update	cpp	yes
 0x0076CC90	GameModePartyPicker::GatherStageMarks	cpp	yes
 0x0076CF40	GameModePartyPicker::Enter	cpp	no
 0x0076D190	GameModeFixed::GameModeFixed	cpp	yes

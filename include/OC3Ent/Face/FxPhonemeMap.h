@@ -1,4 +1,5 @@
 #pragma once
+#include "OC3Ent/Face/FxName.h"
 // OC3Ent::Face::FxPhonemeMap: 0x1C bytes. Base FxObject only (RTTI: FxObject, FxUseAllocator).
 // Size: the scalar deleting destructor 0x00A17800 frees 0x1C; the constructor 0x00A177A0 is called after an
 // allocation of push 28.
@@ -13,20 +14,20 @@ namespace OC3Ent {
 namespace Face {
 class FxPhonemeMap : public FxObject {
 public:
+    virtual void Serialize(FxArchive& arc);  // 0x00A17820
+    virtual FxClass* vf00();  // 0x00A17960
+    virtual void vf04();  // 0x00A17980
     struct Record {
         unsigned int unk0;
-        char name[4];  // an FxName
+        FxName name;
         unsigned int unk8;
-    };
-    struct Name {
-        char name[4];  // an FxName
     };
 
     FxPhonemeMap();  // 0x00A177A0
     virtual ~FxPhonemeMap();  // body 0x00A17730, deleting 0x00A17800
 
     FxArray<Record> records;  // +0x4
-    FxArray<Name> names;      // +0x10
+    FxArray<FxName> names;      // +0x10
 };
 }
 }

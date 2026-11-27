@@ -1,5 +1,12 @@
-#include "Physics/FixedJointPrototype.h"
 #include "Physics/FixedJoint.h"
+#include "Physics/FixedJointPrototype.h"
+
+// The executable folds this override into JointPrototype::GetMemoryFootprint.
+void Physics::FixedJointPrototype::GetMemoryFootprint(int* size, int* other)
+{
+    *size = sizeof(*this);
+    *other = 0;
+}
 
 namespace Physics {
 NxVec3 ToNxVec3(const __m128& v);
@@ -40,4 +47,12 @@ void* FixedJointPrototype::CreateJoint(ActorRef* p1, ActorRef* p2)
     void* owner = scene->createJoint(desc);
     return new FixedJoint(owner);
 }
+}
+
+// FUNCTION: 0x00836DD0
+Physics::JointPrototype* Physics::FixedJointPrototype::Clone()
+{
+    JointPrototype* result = new FixedJointPrototype(L"");
+    CopyCommonFieldsTo(result);
+    return result;
 }

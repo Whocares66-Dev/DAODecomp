@@ -42,6 +42,15 @@ public:
     // the reference is built in the caller's buffer and its address returned (callers keep the returned pointer:
     // MeshBuilderXML2::EndElement 0x00580D60)
     FlatRef* GetRootRef(FlatRef* out);                                                         // 0x00A2A410
+    struct FieldAlignmentGreater {
+        explicit FieldAlignmentGreater(FlatFile* file) : file(file) {}
+        bool operator()(const Field& a, const Field& b) const
+        {
+            return file->FieldAlignmentGreater(a, b);
+        }
+        FlatFile* file;
+    };
+    typedef struct FieldAlignmentGreater FieldAlignmentOrder;
     bool FieldAlignmentGreater(const Field& a, const Field& b);                                // 0x00A2A630
     FlatRef* GetRefAtOffset(FlatRef* out, unsigned int offset);                                // 0x00A2AEB0
     FlatListRef* GetOffsetFirstRefAt(FlatListRef* out, unsigned int offset);                   // 0x00A2AEE0

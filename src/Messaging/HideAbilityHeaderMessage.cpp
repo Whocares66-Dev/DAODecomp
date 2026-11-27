@@ -1,4 +1,5 @@
 #include "HideAbilityHeaderMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
@@ -37,6 +38,14 @@ void HideAbilityHeaderMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// FUNCTION: 0x00775A20
+void HideAbilityHeaderMessage::Read(void* stream)
+{
+    Messages::DataStream* input = static_cast<Messages::DataStream*>(stream);
+    input->ReadInt16(&field4);
+    input->ReadUInt8(&field6);
 }
 
 // From src/Messaging/0x00779910_HideAbilityHeaderMessage_Create.cpp

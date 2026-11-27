@@ -15,9 +15,9 @@ class MessageFactoryEntry {
 public:
     MessageCreator create;
     ECBase::ECString name;
-    int flag;
-    MessageFactoryEntry(MessageCreator c, const ECBase::ECString& n) : create(c), name(n), flag(0) {}
-    ~MessageFactoryEntry();
+    Message* prototype;
+    MessageFactoryEntry(MessageCreator c, const ECBase::ECString& n) : create(c), name(n), prototype(0) {}
+    ~MessageFactoryEntry();  // 0x00474FD0
 };
 // The message headers do not agree yet on Create's return type (void* in most, Message* or the class itself in
 // others); the cast takes any of them and generates no code.

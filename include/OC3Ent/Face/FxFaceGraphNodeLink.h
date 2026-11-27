@@ -1,4 +1,6 @@
 #pragma once
+#include "OC3Ent/Face/FxDataContainer.h"
+#include "OC3Ent/Face/FxName.h"
 // OC3Ent::Face::FxFaceGraphNodeLink: 0x24 bytes. Base FxObject only (RTTI hierarchy: FxObject, FxUseAllocator,
 // FxDataContainer). Size: the scalar deleting destructor 0x00A13190 frees 0x24; FxFaceGraphNode's +0x1C array
 // destroys 0x24-byte elements through slot 2.
@@ -11,17 +13,22 @@
 
 namespace OC3Ent {
 namespace Face {
-class FxFaceGraphNodeLink : public FxObject {
+class FxFaceGraphNode;
+class FxFaceGraphNodeLink : public FxObject, public FxDataContainer {
 public:
+    void FUN_00A12EB0(FxFaceGraphNode* node);  // 0x00A12EB0
+    virtual void Serialize(FxArchive& arc);  // 0x00A13080
+    virtual FxClass* vf00();  // 0x00A132B0
+    virtual void vf04();  // 0x00A132D0
+    FxFaceGraphNodeLink();  // 0x00A13100
     FxFaceGraphNodeLink(const FxFaceGraphNodeLink&);  // 0x00A12F50
     virtual ~FxFaceGraphNodeLink();  // 0x00A12FF0 (body), deleting 0x00A13190
 
-    unsigned int unk4;        // +0x4 copied as a dword (Stub::CopyDword 0x00A12A40)
-    char nameA[4];            // +0x8 an FxName
-    unsigned int unkC;        // +0xC
-    char nameB[4];            // +0x10 an FxName
+    FxName nameA;            // +0x8 an FxName
+    FxFaceGraphNode* unkC;        // +0xC
+    FxName nameB;            // +0x10 an FxName
     unsigned int unk14;       // +0x14
-    FxArray<unsigned int> list;  // +0x18 (data, capacity, count); 4-byte elements
+    FxArray<float> list;  // +0x18 (data, capacity, count); 4-byte elements
 };
 }
 }

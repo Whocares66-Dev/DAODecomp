@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GThreads.h"
+#include <windows.h>
 #include "gfx/GTimer.h"
 
 namespace
@@ -19,11 +20,39 @@ GAcquireInterface* GWaitable::GetAcquireInterface()
     return GDefaultAcquireInterface::GetDefaultAcquireInterface();
 }
 
+// FUNCTION: 0x00417550
+GWaitable::GWaitable(bool createHandlers) throw()
+{
+    SetRefCountMode(1);
+    HandlerArray* h;
+    if (createHandlers) {
+        h = new HandlerArray;
+    } else {
+        h = 0;
+    }
+    pHandlers = h;
+    if (h) {
+        h->Handlers.set_size_policy(GTL::garray<HandlerStruct>::Buffer_NoClear);
+    }
+}
+
+// FUNCTION: 0x004176A0
+void FUN_004176A0(GWaitable* waitable)
+{
+    waitable->CallWaitHandlers();
+}
+
 // FUNCTION: 0x004176B0
 void GWaitable::HandlerArray::Release()
 {
     if (--RefCount == 0)
         delete this;
+}
+
+// FUNCTION: 0x004176F0
+GWaitable::~GWaitable() throw() {
+    if (pHandlers)
+        pHandlers->Release();
 }
 
 // FUNCTION: 0x00417BC0

@@ -1,4 +1,5 @@
 #include "IsValidTargetMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
@@ -39,6 +40,12 @@ void IsValidTargetMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// FUNCTION: 0x00774030
+void IsValidTargetMessage::Read(void* stream)
+{
+    static_cast<Messages::DataStream*>(stream)->ReadBool(&unk4);
 }
 
 // From src/Messaging/0x007775E0_IsValidTargetMessage_Create.cpp

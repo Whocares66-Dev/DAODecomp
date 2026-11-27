@@ -11,6 +11,7 @@ class FxArchive;
 struct FxFaceGraphNodeGroup {
     FxClass* nodeType;
     FxArray<FxFaceGraphNode*> nodes;
+    bool AddNode(FxFaceGraphNode* node);  // 0x00A15760
 };
 
 struct FxFaceGraphNodeHash {
@@ -28,6 +29,7 @@ public:
     virtual ~FxFaceGraph();  // 0x00A167E0
     virtual void Serialize(FxArchive& arc);  // 0x00A16450
 
+    void RegisterNodeType(FxFaceGraphNode* node);  // 0x00A15F20
     void FUN_00A163A0();            // 0x00A163A0
     void FUN_00A15860(bool clear);  // 0x00A15860
     void FUN_00A161B0(bool clear);  // 0x00A161B0

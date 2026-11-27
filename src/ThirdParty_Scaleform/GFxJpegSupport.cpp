@@ -1,3 +1,4 @@
+#include "gfx/GImage.h"
 #include "GFxJpegSupport.h"
 #include "gfx/GJPEGUtil.h"
 
@@ -8,9 +9,56 @@ void FUN_0041B810(void* value);
 // FUNCTION: 0x00510E80
 GFxJpegSupport::GFxJpegSupport() : GFxState(GFxState::State_JpegSupport) { FUN_0041B810(&DAT_00C3FAD8); }
 
+// FUNCTION: 0x0090CB00
+GImage* GFxJpegSupport::ReadJpeg(GFile* pin)
+{
+    return GImage::ReadJpeg(pin);
+}
+
 // Forwards SWF JPEG2 header-only decoder creation to GJPEGInput::CreateSwfJpeg2HeaderOnly.
 // FUNCTION: 0x0090CB10
 GJPEGInput* GFxJpegSupport::CreateSwfJpeg2HeaderOnly(GFile* pin)
 {
     return GJPEGInput::CreateSwfJpeg2HeaderOnly(pin);
+}
+
+// FUNCTION: 0x0090CC40
+GImage* GFxJpegSupport::ReadSwfJpeg3(GFile* input)
+{
+    GJPEGInput* reader = CreateSwfJpeg2HeaderOnly(input);
+    if (!reader)
+        return 0;
+
+    GImage* image = 0;
+    if (!reader->IsErrorOccurred() && reader->StartImage())
+    {
+        image = GImage::Create(GImageBase::Image_ARGB_8888, reader->GetWidth(), reader->GetHeight());
+        if (image)
+        {
+            unsigned width = image->Width;
+            UByte* row = static_cast<UByte*>(GMemory::Alloc(width * 3));
+            for (unsigned y = 0; y < reader->GetHeight(); ++y)
+            {
+                if (!reader->ReadScanline(row))
+                {
+                    image->Release();
+                    image = 0;
+                    break;
+                }
+                UByte* dst = image->GetScanline(y);
+                UByte* src = row;
+                for (unsigned x = 0; x < width; ++x)
+                {
+                    dst[x * 4] = src[x * 3];
+                    dst[x * 4 + 1] = src[x * 3 + 1];
+                    dst[x * 4 + 2] = src[x * 3 + 2];
+                    dst[x * 4 + 3] = 255;
+                }
+            }
+            GMemory::Free(row);
+        }
+        reader->FinishImage();
+    }
+    delete reader;
+    return image;
 }

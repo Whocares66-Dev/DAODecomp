@@ -59,35 +59,6 @@ struct FUN_00420B00_Arg {
     unsigned flags;
 };
 
-// From src/ThirdParty_Fesl/0x004202F0_FUN_004202F0.cpp
-// FUNCTION: 0x004202F0
-bool TagFieldOwner::FUN_004202F0(const char* key, void* out, int size) {
- if (!DAT_00c1d9e0) printf("no FESL allocator defined\n");
- unsigned n = ((unsigned)(size + 2) / 3) * 4 + 1;
- char* buf = DAT_00c1d9e0->alloc(n, 2);
- if (!buf) { DAT_00c1d9e8->vtable->log(DAT_00c1d9e8, 0, "--- out of memory\n"); return false; }
- int field = FUN_0041FC40(key);
- if (field) {
-  DirtySDK::TagFieldGetString(field, buf, n, "");
-  if (n & 1) {   DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, out); } else {   DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, out); }
-  if (!DAT_00c1d9e0) printf("no FESL allocator defined\n");
-  DAT_00c1d9e0->free(buf, 2);
-  return true;
- }
- *buf = 0;
- if (!DAT_00c1d9e0) printf("no FESL allocator defined\n");
- DAT_00c1d9e0->free(buf, 2);
- return false;
-}
-
-// From src/ThirdParty_Fesl/0x00420780_FUN_00420780.cpp
-// FUNCTION: 0x00420780
-bool UnnamedRecord::FUN_00420780(const UnnamedRecord &other) {
-    if (strcmp(unk0, other.unk0) != 0) return false;
-    if (unk8) return unk8 == other.unk8;
-    return strcmp(unk4, other.unk4) == 0;
-}
-
 // From src/ThirdParty_Fesl/0x00420820_FUN_00420820.cpp
 // FUNCTION: 0x00420820
 void __fastcall FUN_00420820(void* self)

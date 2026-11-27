@@ -142,40 +142,6 @@ public:
     FeslChunkFlag(FeslTagOwner *owner);
 };
 
-// From src/ThirdParty_Fesl/0x00420B70_FUN_00420B70.cpp
-// FUNCTION: 0x00420B70
-unsigned char FeslObject::FUN_00420B70(unsigned* out) {
-    if (out != 0 && active != 0) memcpy(out, data, 36);
-    return active;
-}
-
-// From src/ThirdParty_Fesl/0x004211B0_FUN_004211B0.cpp
-// FUNCTION: 0x004211B0
-Node* FUN_004211B0(Node* node, Node* other)
-{
-    Node* child = node->child;
-    node->child = child->next;
-    if (child->next != 0)
-        child->next->parent = node;
-    child->parent = node->parent;
-    if (node == other) {
-        child->next = node;
-        node->parent = child;
-        return child;
-    }
-    Node* parent = node->parent;
-    if (node == parent->next) {
-        parent->next = child;
-        child->next = node;
-        node->parent = child;
-        return other;
-    }
-    parent->child = child;
-    child->next = node;
-    node->parent = child;
-    return other;
-}
-
 // From src/ThirdParty_Fesl/0x00421420_FUN_00421420.cpp
 // FUNCTION: 0x00421420
 void __stdcall FUN_00421420(FeslNode** buckets, unsigned count) {
@@ -253,53 +219,6 @@ Result* Result::FUN_00421D00(TagField* field) {
     int v = field->FUN_0041FC40("userInfo.[]");
     value = v ? DirtySDK::TagFieldGetNumber(v, 0) : 0;
     return this;
-}
-
-// From src/ThirdParty_Fesl/0x00421E40_FUN_00421E40.cpp
-// FUNCTION: 0x00421E40
-void FUN_00421E40() {
- if (!DAT_00C1D9ED) {
-  DAT_00BF1600 = DAT_00BF1080;
-  DAT_00BF1604 = "GetOwnerAchievements";
-  DAT_00BF1608 = 0;
-  DAT_00BF160C = DAT_00BF1080;
-  DAT_00BF1610 = "GetOwnerAchievementsByGroup";
-  DAT_00BF1614 = 0;
-  DAT_00BF1618 = DAT_00BF1080;
-  DAT_00BF161C = "GetAchievementDefinitions";
-  DAT_00BF1620 = 0;
-  DAT_00BF1624 = DAT_00BF1080;
-  DAT_00BF1628 = "GetAchievementDefinitionsByGroup";
-  DAT_00BF162C = 0;
-  DAT_00BF1630 = DAT_00BF1080;
-  DAT_00BF1634 = "GetAchievementGroupDefinitions";
-  DAT_00BF1638 = 0;
-  DAT_00BF163C = DAT_00BF1080;
-  DAT_00BF1640 = "GetAchievementHistories";
-  DAT_00BF1644 = 0;
-  DAT_00BF1648 = DAT_00BF1080;
-  DAT_00BF164C = "GetAchievementHistoriesByGroup";
-  DAT_00BF1650 = 0;
-  DAT_00BF1654 = DAT_00BF1080;
-  DAT_00BF1658 = "SetAchievements";
-  DAT_00BF165C = 0;
-  DAT_00BF1660 = DAT_00BF1080;
-  DAT_00BF1664 = "UnsetAchievements";
-  DAT_00BF1668 = 0;
-  DAT_00BF166C = DAT_00BF1080;
-  DAT_00BF1670 = "SynchAchievements";
-  DAT_00BF1674 = 0;
-  DAT_00BF1678 = DAT_00BF1080;
-  DAT_00BF167C = "EvalAchievements";
-  DAT_00BF1680 = 0;
-  DAT_00BF1684 = DAT_00BF1080;
-  DAT_00BF1688 = "EvalAchievementsByGroup";
-  DAT_00BF168C = 0;
-  DAT_00BF1690 = DAT_00BF1080;
-  DAT_00BF1694 = "AchievementStatusChange";
-  DAT_00BF1698 = 0;
-  DAT_00C1D9ED = 1;
- }
 }
 
 // From src/ThirdParty_Fesl/0x00421FB0_FUN_00421FB0.cpp

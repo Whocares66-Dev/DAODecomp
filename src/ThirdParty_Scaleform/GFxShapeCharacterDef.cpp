@@ -1,0 +1,28 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxShapeCharacterDef.h"
+
+// Returns MakeTypeCode(RT_ShapeDef) == 0x8500 for GFxShapeCharacterDef / GFxConstShapeCharacterDef slot 2.
+// FUNCTION: 0x009106F0
+UInt GFxShapeCharacterDef::GetResourceTypeCode() const
+{
+    return MakeTypeCode(RT_ShapeDef);
+}
+
+
+// FUNCTION: 0x00910930
+void GFxShapeCharacterDef::vf09_00910930(const GRectF* bounds)
+{
+    shape.vf02_00455850(bounds);
+}
+
+// FUNCTION: 0x00910950
+UInt GFxShapeCharacterDef::vf19_00910950() const
+{
+    return shape.vf17();
+}
+
+// FUNCTION: 0x00910960
+void GFxShapeCharacterDef::vf20_00910960(UInt* a, UInt* b) const
+{
+    shape.vf18(a, b);
+}

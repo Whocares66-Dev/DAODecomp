@@ -142,45 +142,6 @@ OC3Ent::Face::FxClass* FUN_00A12DC0();
 OC3Ent::Face::FxObject* __cdecl FUN_00A0B3A0();
 // Creates class metadata for FxActor.
 
-// From src/ThirdParty_FaceFX/0x00A08C30_FUN_00A08C30.cpp
-// FUNCTION: 0x00A08C30
-void FUN_00A08C30_this::Remove(int* key) {
-    if (head) {
-        Iter p(head->next);
-        while (p.p != head) {
-            if (p.p->key == *key) {
-                Node* old = p.p;
-                p.p = p.p->next;
-                
-                old->prev->next = old->next;
-                old->next->prev = old->prev;
-                OC3Ent::Face::FxFree(old, 12);
-                --count;
-            } else p.p = p.p->next;
-        }
-    }
-}
-
-// From src/ThirdParty_FaceFX/0x00A09010_FUN_00A09010.cpp
-// FUNCTION: 0x00A09010
-void* __fastcall FUN_00A09010(OC3Ent::Face::FxName** param_1) {
-    if (*param_1 == 0) *param_1 = OC3Ent::Face::FxName::NullName;
-    OC3Ent::Face::FxName* name = *param_1;
-    OC3Ent::Face::FxString* s = &name->entry->string;
-    if (s->buf.data == 0) {
-        void* fresh = OC3Ent::Face::FxAlloc(0x10);
-        void* old = s->buf.data;
-        s->buf.data = (char*)fresh;
-        unsigned int size = s->buf.size;
-        s->buf.size = 0x10;
-        *(volatile unsigned int*)&s->buf.length = 0;
-        OC3Ent::Face::FxFree(old, size);
-    }
-    char* data = s->buf.data;
-    data[*(volatile unsigned int*)&s->buf.length] = 0;
-    return s->buf.data;
-}
-
 // From src/ThirdParty_FaceFX/0x00A09250_FUN_00A09250.cpp
 // FUNCTION: 0x00A09250
 bool FxTable::FUN_00A09250(const char* text, unsigned* value) {
@@ -203,89 +164,6 @@ bool FxTable::FUN_00A09250(const char* text, unsigned* value) {
  return 1;
 }
 
-// From src/ThirdParty_FaceFX/0x00A0A120_FUN_00A0A120.cpp
-// FUNCTION: 0x00A0A120
-void Array::FUN_00A0A120(unsigned index) {
-    Outer* p = unk0 + index;
-    while (p != unk0 + unk8 - 1) {
-        p->FUN_00A0D980(p + 1);
-        ++p;
-    }
-    --unk8;
-    Outer* last = unk0 + unk8;
-    if (last) last->~Outer();
-    memset(unk0 + unk8, 0, sizeof(Outer));
-}
-
-// From src/ThirdParty_FaceFX/0x00A0A1A0_FUN_00A0A1A0.cpp
-// FUNCTION: 0x00A0A1A0
-// Constructs an animation group and copies its trailing fields.
-void FxFace_CopyAnimGroup(OC3Ent::Face::FxAnimGroup* dest, OC3Ent::Face::FxAnimGroup* source)
-{
-    new (dest) OC3Ent::Face::FxAnimGroup(source);
-    if (dest != 0) {
-        dest->unk14 = source->unk14;
-        dest->unk18 = source->unk18;
-    }
-}
-
-// From src/ThirdParty_FaceFX/0x00A0A210_FUN_00A0A210.cpp
-// FUNCTION: 0x00A0A210
-void FUN_00A0A210()
-{
-    if (DAT_00C4BD40 == 0) {
-        int* p = (int*)OC3Ent::Face::FxAlloc(8);
-        DAT_00C4BD40 = p;
-        if (p != 0) {
-            p[0] = 0;
-            p[1] = 0;
-        }
-    }
-}
-
-// From src/ThirdParty_FaceFX/0x00A0A240_FUN_00A0A240.cpp
-// FUNCTION: 0x00A0A240
-void __fastcall FUN_00A0A240(FxElemArray* arr)
-{
-    FxElem* it = arr->data;
-    FxElem* end = it + arr->count;
-    for (; it != end; ++it) {
-        if (it) it->~FxElem();
-    }
-    OC3Ent::Face::FxFree(arr->data, arr->capacity * sizeof(FxElem));
-    arr->data = 0;
-    arr->count = 0;
-    arr->capacity = 0;
-}
-
-// From src/ThirdParty_FaceFX/0x00A0A2A0_FUN_00A0A2A0.cpp
-// FUNCTION: 0x00A0A2A0
-FxListNode** FxList::FUN_00A0A2A0(FxListNode** __restrict it, const int* val)
-{
-    FxListNode* b = Head()->next;
-    *it = b;
-    if (head == 0) {
-        FxListNode* n = (FxListNode*)OC3Ent::Face::FxAlloc(sizeof(FxListNode));
-        head = n;
-        if (n) {
-            n->next = 0;
-            n->prev = 0;
-        }
-        head->next = head;
-        head->prev = head;
-    }
-    FxListNode* end = head;
-    if (*it != end) {
-        int v = *val;
-        do {
-            if ((*it)->value == v)
-                return it;
-            *it = (*it)->next;
-        } while (*it != end);
-    }
-    return it;
-}
-
 // From src/ThirdParty_FaceFX/0x00A0A600_FUN_00A0A600.cpp
 // FUNCTION: 0x00A0A600
 void FxObject::FUN_00A0A600() {
@@ -306,32 +184,4 @@ void FxObject::FUN_00A0A600() {
  }
  FxNode* end = head;
  while (node != end) { node->item->FUN_00A0C5E0(this); node = node->next; }
-}
-
-// From src/ThirdParty_FaceFX/0x00A0A870_FUN_00A0A870.cpp
-// FUNCTION: 0x00A0A870
-void __fastcall FUN_00A0A870(void* self) {
-    FUN_00A0A5A0(self);
-    void*& value = *(void**)self;
-    if (value) {
-        OC3Ent::Face::FxFree(value, 0x0c);
-        value = 0;
-    }
-}
-
-// From src/ThirdParty_FaceFX/0x00A0A8A0_FUN_00A0A8A0.cpp
-// FUNCTION: 0x00A0A8A0
-void FaceList::Remove(FaceNode* node) {
-    if (node != head) {
-        node->next->prev = node->prev;
-        node->prev->next = node->next;
-        OC3Ent::Face::FxFree(node, 0xc);
-        --count;
-    }
-}
-
-// From src/ThirdParty_FaceFX/0x00A0B410_FUN_00A0B410.cpp
-// FUNCTION: 0x00A0B410
-OC3Ent::Face::FxClass* fun_00A0B410() {
- return new OC3Ent::Face::FxClass("FxActor", 3, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FUN_00A12DC0()), 0x60a4, FUN_00A0B3A0);
 }

@@ -1,0 +1,346 @@
+#include "OC3Ent/Face/FxClass.h"
+#include "OC3Ent/Face/FxArchive.h"
+
+bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text);
+
+namespace OC3Ent {
+namespace Face {
+
+FxClass* FUN_00A0DBC0(const FxName& name);
+extern FxArray<FxArchive*>* DAT_00C4BD64;
+
+static __forceinline const char* ArchiveNameCString(FxString& text)
+{
+    if (!text.buf.data) {
+        char* buffer = static_cast<char*>(FxAlloc(16));
+        char* old = text.buf.data;
+        text.buf.data = buffer;
+        unsigned int capacity = text.buf.size;
+        text.buf.size = 16;
+        (volatile unsigned int&)text.buf.length = 0;
+        FxFree(old, capacity);
+    }
+    text.buf.data[text.buf.length] = 0;
+    return text.buf.data;
+}
+
+FxArchive& FUN_00A0DEF0(FxArchive& archive, unsigned char& value);
+FxArchive& FUN_00A0DF50(FxArchive& archive, unsigned short& value);
+FxArchive& FUN_00A0E020(FxArchive& archive, unsigned int& value);
+FxArchive& FUN_00A0E0F0(FxArchive& archive, float& value);
+
+template<> FxArray<FxArchive::ClassVersion>::FxArray();
+
+__forceinline FxArchive::ClassVersions::ClassVersions()
+    : count(0), removed(0), collisions(0), hits(0)
+{
+}
+
+
+// FUNCTION: 0x00A0C790
+void FxArchive::FUN_00A0C790(void* buffer, unsigned int count)
+{
+    typedef unsigned char WordBytes[4];
+    WordBytes* words = static_cast<WordBytes*>(buffer);
+    for (unsigned int i = 0; i < count; ++i) {
+        unsigned int left = 0;
+        unsigned int right = 3;
+        do {
+            words[i][left] ^= words[i][right];
+            words[i][right] ^= words[i][left];
+            words[i][left] ^= words[i][right];
+            ++left;
+            --right;
+        } while (left < right);
+    }
+}
+
+// FUNCTION: 0x00A0DE30
+FxArchive::FxArchive(FxArchiveStore* stream, int accessMode, int order)
+{
+    progressInterval = 0.0f;
+    progress = 0.0f;
+    store = stream;
+    lastProgress = 0.0f;
+    mode = accessMode;
+    byteOrder = order;
+    active = false;
+    version = 0;
+    unk14 = 0;
+    unk18 = 0;
+    unk1C = 0;
+    unk20 = 0;
+    unk24 = 0;
+    progressCallback = 0;
+    bytesProcessed = 0;
+}
+
+// FUNCTION: 0x00A0DE80
+void FxArchive::FUN_00A0DE80(void (*callback)(float), float interval)
+{
+    if (IsLoading()) {
+        progressCallback = callback;
+        progressInterval = interval;
+    }
+}
+
+// FUNCTION: 0x00A0E1C0
+unsigned int FxArchive::ClassVersions::NumUsedBuckets() const
+{
+    unsigned int used = 0;
+    for (unsigned int i = 0; i < 128; ++i)
+        if (buckets[i].count)
+            ++used;
+    return used;
+}
+
+// FUNCTION: 0x00A0E200
+FxObject* FxArchive::GetObject(unsigned int index)
+{
+    if (index != ~0u && index < directory->objects.count)
+        return directory->objects.data[index];
+    return 0;
+}
+
+// FUNCTION: 0x00A0E220
+unsigned int FxArchive::FindObject(const FxObject* object)
+{
+    unsigned int count = directory->objects.count;
+    unsigned int i = 0;
+    if (count > 0) {
+        FxObject** current = directory->objects.data;
+        do {
+            if (object == *current)
+                return i;
+            ++i;
+            ++current;
+        } while (i < count);
+    }
+    return ~0u;
+}
+
+// FUNCTION: 0x00A0E250
+FxRefString** FxArchive::FUN_00A0E250(unsigned int index)
+{
+    return directory->names.entries.data[index].name.entry;
+}
+
+// FUNCTION: 0x00A0E270
+FxArchive& FxArchive::FUN_00A0E270(unsigned char& value)
+{
+    FUN_00A0DEF0(*this, value);
+    if (progressCallback) {
+        bytesProcessed += 1;
+        float fraction = (float)bytesProcessed / totalBytes;
+        progress = fraction;
+        if (fraction - lastProgress >= progressInterval) {
+            progressCallback(fraction);
+            lastProgress = progress;
+        }
+    }
+    return *this;
+}
+
+// FUNCTION: 0x00A0E2E0
+FxArchive& FxArchive::FUN_00A0E2E0(unsigned short& value)
+{
+    FUN_00A0DF50(*this, value);
+    if (progressCallback) {
+        bytesProcessed += 2;
+        float fraction = (float)bytesProcessed / totalBytes;
+        progress = fraction;
+        if (fraction - lastProgress >= progressInterval) {
+            progressCallback(fraction);
+            lastProgress = progress;
+        }
+    }
+    return *this;
+}
+
+// FUNCTION: 0x00A0E350
+FxArchive& FxArchive::FUN_00A0E350(unsigned int& value)
+{
+    FUN_00A0E020(*this, value);
+    if (progressCallback) {
+        bytesProcessed += 4;
+        float fraction = (float)bytesProcessed / totalBytes;
+        progress = fraction;
+        if (fraction - lastProgress >= progressInterval) {
+            progressCallback(fraction);
+            lastProgress = progress;
+        }
+    }
+    return *this;
+}
+
+// FUNCTION: 0x00A0E3C0
+FxArchive& FxArchive::FUN_00A0E3C0(float& value)
+{
+    FUN_00A0E0F0(*this, value);
+    if (progressCallback) {
+        bytesProcessed += 4;
+        float fraction = (float)bytesProcessed / totalBytes;
+        progress = fraction;
+        if (fraction - lastProgress >= progressInterval) {
+            progressCallback(fraction);
+            lastProgress = progress;
+        }
+    }
+    return *this;
+}
+
+// FUNCTION: 0x00A0E4D0
+FxArchive::NameEntry::NameEntry()
+{
+}
+
+// FUNCTION: 0x00A0E640
+FxArchive::NameEntry::~NameEntry()
+{
+}
+
+// FUNCTION: 0x00A0E770
+void FxArchive::NameDirectory::InternNames()
+{
+    if (entries.count > 0) {
+        unsigned int i = 0;
+        unsigned int count = entries.count;
+        for (; i < count; ++i)
+            entries.data[i].name = FxName(ArchiveNameCString(entries.data[i].text));
+    }
+}
+
+// FUNCTION: 0x00A0EA20
+bool FxArchive::ClassVersions::Find(const char* text, unsigned short& out) {
+    unsigned int hash = 0x1505;
+    unsigned int len = strlen(text);
+    for (unsigned int i = 0; i < len; ++i) hash = hash * 33 + text[i];
+    FxArray<ClassVersion>* bucket = &buckets[hash & 0x7f];
+    ClassVersion* p = bucket->data;
+    ClassVersion* end = p + bucket->count;
+    while (p != end) {
+        if (FUN_00A08DE0(p->name, text)) {
+            ++hits;
+            out = p->version;
+            return true;
+        }
+        ++p;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00A0F490
+void FxArchive::NameDirectory::CacheClassVersion(const char* name)
+{
+    FxClass* type;
+    { FxName key(name); type = FUN_00A0DBC0(key); }
+    unsigned int version = type->GetCurrentVersion();
+    versions.Insert(name, reinterpret_cast<const unsigned short&>(version));
+}
+
+// FUNCTION: 0x00A0F520
+unsigned short FxArchive::FUN_00A0F520(const char* name, unsigned int update, unsigned short value)
+{
+    unsigned int local = 0;
+    if (version >= 0x6a4) {
+        if (mode == 4 || mode == 2 || mode == 3) {
+            if ((unsigned char)update) {
+                update = value;
+                directory->names.versions.Insert(name, reinterpret_cast<const unsigned short&>(update));
+            } else {
+                directory->names.CacheClassVersion(name);
+            }
+        }
+        update = 0;
+        directory->names.versions.Find(name, reinterpret_cast<unsigned short&>(update));
+        update = (unsigned short)update;
+        return update;
+    }
+    FUN_00A0E2E0(reinterpret_cast<unsigned short&>(local));
+    return (unsigned short)local;
+}
+
+// FUNCTION: 0x00A0F5C0
+void FxArchive::ClassVersions::Clear()
+{
+    for (unsigned int i = 0; i < 128; ++i) {
+        FxArray<ClassVersion>& bucket = buckets[i];
+        ClassVersion* data = (ClassVersion* volatile&)bucket.data;
+        (ClassVersion* volatile&)bucket.data = 0;
+        unsigned int capacity = (volatile unsigned int&)bucket.capacity;
+        (volatile unsigned int&)bucket.capacity = 0;
+        unsigned int count = (volatile unsigned int&)bucket.count;
+        (volatile unsigned int&)bucket.count = 0;
+        ClassVersion* end = data + count;
+        for (ClassVersion* item = data; item != end; ++item)
+            if (item)
+                item->~ClassVersion();
+        FxFree(data, capacity * sizeof(ClassVersion));
+    }
+    count = 0;
+    removed = 0;
+    collisions = 0;
+    hits = 0;
+}
+
+// FUNCTION: 0x00A0F650
+FxArchive& operator<<(FxArchive& archive, FxArchive::NameDirectory& directory)
+{
+    unsigned int version = 1;
+    archive.FUN_00A0E2E0(reinterpret_cast<unsigned short&>(version));
+    if (static_cast<unsigned short>(version) >= 1)
+        directory.versions.Serialize(archive);
+    directory.entries.Serialize(archive).FUN_00A0E350(directory.unkC);
+    if (archive.IsLoading())
+        directory.InternNames();
+    return archive;
+}
+
+// FUNCTION: 0x00A0F6B0
+FxArchive::ClassVersions::~ClassVersions()
+{
+    Clear();
+}
+
+// FUNCTION: 0x00A0F720
+FxArchive::NameDirectory::NameDirectory()
+{
+}
+
+// FUNCTION: 0x00A0F7F0
+FxArchive::Directory::Directory()
+{
+}
+
+// FUNCTION: 0x00A0FDA0
+FxArchive::~FxArchive()
+{
+    Close();
+}
+
+// FUNCTION: 0x00A0FDB0
+void FUN_00A0FDB0(bool destroy) {
+    FxArray<FxArchive*>* a = DAT_00C4BD64;
+    if (a) {
+        unsigned count = a->count;
+        for (unsigned i = 0; i < count; ++i) {
+            FxArchive* p;
+            if (a && (p = ((FxArchive** volatile&)a->data)[i]) != 0) {
+                p->DiscardObjects(destroy);
+                p->Close();
+                OC3Ent::Face::FxFree(p, sizeof(*p));
+                ((FxArchive** volatile&)DAT_00C4BD64->data)[i] = 0;
+                a = DAT_00C4BD64;
+            }
+        }
+        FxArchive** p = (FxArchive** volatile&)a->data;
+        (FxArchive** volatile&)a->data = 0;
+        unsigned n = (volatile unsigned int&)a->capacity;
+        a->capacity = 0;
+        (volatile unsigned int&)a->count = 0;
+        OC3Ent::Face::FxFree(p, n * 4);
+    }
+}
+
+}
+}

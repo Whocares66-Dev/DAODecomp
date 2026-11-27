@@ -10,6 +10,7 @@
 namespace OC3Ent {
 namespace Face {
 class FxArchive;
+class FxString;
 template<class T> class FxArray {
 public:
     // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x606C..+0x6074.
@@ -21,10 +22,14 @@ public:
             Reserve(reserve);
     }
     void Reserve(unsigned int count);
+    void Clear();
+    void PushBack(const T& value);
+    int FindText(FxString& value);  // FxArray<FxArchive::NameEntry> 0x00A0E9D0
+    FxArray& operator=(const FxArray& other);  // FxArray<FxAnim> 0x00A0D770
     FxArray(const FxArray& other);  // FxArray<FxAnim> 0x00A0D6C0
     ~FxArray();  // 0x00A157E0 (one instantiation; the others are separate copies; FxArray<FxAnimGroup> 0x00A0A240)
     void Remove(unsigned int index);  // FxArray<FxAnimGroup> 0x00A0A120
-    void Serialize(FxArchive& arc);  // FxArray<FxAnimGroup> 0x00A0A390
+    FxArchive& Serialize(FxArchive& arc);  // FxArray<FxAnimGroup> 0x00A0A390
 
     T* data;               // +0x0
     unsigned int capacity; // +0x4 elements allocated

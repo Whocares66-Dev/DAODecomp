@@ -12,8 +12,8 @@ class GFxJpegSupport : public GFxState {
 public:
     virtual GJPEGInput* CreateSwfJpeg2HeaderOnly(GFile* pin); // 0x0090CB10
     virtual GImage* ReadJpeg(GFile* pin); // 0x0090CB00
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
+    virtual GImage* ReadSwfJpeg2(GFile* pin);             // 0x0090CBE0
+    virtual GImage* ReadSwfJpeg2WithTables(GJPEGInput*);   // 0x0090CB20
+    virtual GImage* ReadSwfJpeg3(GFile* pin);              // 0x0090CC40
     GFxJpegSupport();
 };

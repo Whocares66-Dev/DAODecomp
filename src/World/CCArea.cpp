@@ -87,7 +87,7 @@ template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 #include "Math/Vector3.h"
 #include <xmmintrin.h>
 #include "CCParty.h"
-#include "MinimapRefreshOperation.h"
+#include "ExploredAreaMap.h"
 #include "TexManager/DDSResourceHelper.h"
 #include "ScriptVariableTable.h"
 #include <vector>
@@ -1539,6 +1539,65 @@ void CCArea::GetReverbPresetAtPoint(float* point, ECBase::ECString* outName)
         }
     }
     *localOut = best;
+}
+
+// FUNCTION: 0x0067DE40
+int CCArea::ReadWaypointList(void* areStruct, Gff4::BlockRef* saveStructPtr)
+{
+    unsigned int elem;
+    Gff4::BlockRef entry;
+    Gff4::BlockRef list;
+    int success;
+    list.block = 0; list.unk4 = 0; list.offset = 0;
+    entry.block = 0; entry.unk4 = 0; entry.offset = 0;
+
+    if (saveStructPtr->block != 0) {
+        Gff4::BlockRef tmp;
+        list = *saveStructPtr->GetStructListField(&tmp, 0x3e8f);
+        if (list.block != 0) {
+            unsigned int count = list.GetListCount();
+            unsigned int i = 0;
+            if (count > 0) {
+                do {
+                    entry = *(Gff4::BlockRef*)list.GetStructListElement(&tmp, i);
+                    if (entry.block != 0) {
+                        unsigned int id;
+                        { unsigned int def = -1; id = entry.GetRawDword(0x17, &def); }
+                        CCWayPoint* p = new CCWayPoint(id);
+                        if (p != 0) {
+                            if (p->Load(0, 0, &entry) == 0) {
+                                delete p;
+                            } else {
+                                p->SetLocation(this, &p->position, 0);
+                            }
+                        }
+                    }
+                    i = i + 1;
+                } while (i < count);
+            }
+            return 1;
+        }
+    }
+
+    char listBuf[20];
+    unsigned int idx;
+    if (CResGFF::GetList(listBuf, (unsigned int*)areStruct, "WaypointList") != 0) {
+        for (idx = 0; idx < CResGFF::GetListCount(listBuf); idx = idx + 1) {
+            if (CResGFF::GetListElement(&elem, listBuf, idx) != 0 &&
+                CResGFF::GetStructType(&elem) == 5) {
+                unsigned int id = CResGFF::ReadFieldDWORD(&elem, "ObjectId", &success, 0xffffffff);
+                CCWayPoint* p = new CCWayPoint(id);
+                if (p != 0) {
+                    if (p->Load(static_cast<CResGFF*>(this), &elem, &entry) == 0) {
+                        delete p;
+                    } else {
+                        p->SetLocation(this, &p->position, 0);
+                    }
+                }
+            }
+        }
+    }
+    return 1;
 }
 
 // FUNCTION: 0x0067E0D0

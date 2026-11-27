@@ -16,15 +16,34 @@ extern "C" {
     void* jpeg_std_error(void* err);
 }
 
-void FUN_0090A640(void** context);
-int FUN_0090A5A0(GJPEGDecompressStruct* cinfo, GJPEGErrorMgr* jerr);
+void FUN_0090A640(void* context);
 int FUN_0090A5F0(GJPEGDecompressStruct* cinfo, GJPEGErrorMgr* jerr, int require_image);
+void FUN_0090ABF0(GJPEGDecompressStruct* cinfo, GFile* input);
 
-// File-static helper of this unit (0x0090A6A0).
+extern "C" int __cdecl _setjmp3(void*, int, ...);
+extern "C" void jpeg_destroy(GJPEGDecompressStruct*);
+extern "C" void jpeg_CreateDecompress(GJPEGDecompressStruct*, int, size_t);
+
+// Initialize the decompressor under libjpeg's error handler.
+#pragma optimize("y", off)
+// FUNCTION: 0x0090A5A0
+__declspec(noinline) int FUN_0090A5A0(GJPEGDecompressStruct* cinfo, GJPEGErrorMgr* jerr)
+{
+    if (_setjmp3(*jerr->pjmp_buf, 0) != 0)
+    {
+        jpeg_destroy(cinfo);
+        return 0;
+    }
+    jpeg_CreateDecompress(cinfo, 62, sizeof(*cinfo));
+    return 1;
+}
+#pragma optimize("y", on)
+
+// FUNCTION: 0x0090A6A0
 static __declspec(noinline) void* setup_jpeg_err(GJPEGErrorMgr* jerr)
 {
     void* err = jpeg_std_error(jerr);
-    jerr->error_exit = (void (*)(void*))FUN_0090A640;
+    jerr->error_exit = FUN_0090A640;
     return err;
 }
 
@@ -80,3 +99,45 @@ UInt GJPEGInputImpl_jpeglib::GetWidth() const
 {
     return CInfo.output_width;
 }
+
+
+// FUNCTION: 0x0090AC20
+GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(GFile* pin) throw()
+{
+    ErrorOccurred = false;
+    CompressorOpened = false;
+
+    CInfo.err = setup_jpeg_err(&JErr);
+    if (FUN_0090A5A0(&CInfo, &JErr))
+    {
+        FUN_0090ABF0(&CInfo, pin);
+        StartImage();
+    }
+}
+
+// FUNCTION: 0x0090AC90
+GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, GFile* pin) throw()
+{
+    ErrorOccurred = false;
+    CompressorOpened = false;
+
+    CInfo.err = setup_jpeg_err(&JErr);
+    if (FUN_0090A5A0(&CInfo, &JErr))
+    {
+        FUN_0090ABF0(&CInfo, pin);
+        FUN_0090A5F0(&CInfo, &JErr, 0);
+    }
+}
+
+
+// FUNCTION: 0x0090ADD0
+GJPEGInputImpl_jpeglib::~GJPEGInputImpl_jpeglib()
+{
+    GJPEGInputImpl_jpeglib::FinishImage();
+    delete static_cast<rw_source_memory*>(CInfo.src);
+    CInfo.src = 0;
+    jpeg_destroy(&CInfo);
+    GMemory::FreeAligned(JErr.pjmp_buf);
+}
+
+// FUNCTION: 0x0090AE30 GJPEGInputImpl_jpeglib::`scalar deleting destructor'

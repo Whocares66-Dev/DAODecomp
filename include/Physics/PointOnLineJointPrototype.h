@@ -6,9 +6,11 @@ namespace Physics {
 // Clone 0x00836F30.
 class PointOnLineJointPrototype : public JointPrototype {
 public:
-    PointOnLineJointPrototype();
+    PointOnLineJointPrototype(const ECBase::ECString& name) : JointPrototype(name) {}
+    PointOnLineJointPrototype();  // 0x005AF330
     virtual ~PointOnLineJointPrototype() {}
-    virtual void* CreateJoint(ActorRef*, ActorRef*);
-    virtual JointPrototype* Clone();
+    virtual void GetMemoryFootprint(int* size, int* other);
+    virtual void* CreateJoint(ActorRef* a, ActorRef* b);  // 0x00835580
+    virtual JointPrototype* Clone();  // 0x00836F30
 };
 }

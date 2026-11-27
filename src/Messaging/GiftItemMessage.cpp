@@ -1,4 +1,5 @@
 #include "GiftItemMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
@@ -37,6 +38,14 @@ void GiftItemMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// FUNCTION: 0x007738C0
+void GiftItemMessage::Read(void* stream)
+{
+    Messages::DataStream* input = static_cast<Messages::DataStream*>(stream);
+    input->ReadUInt32(&field4);
+    input->ReadUInt32(&field8);
 }
 
 // From src/Messaging/0x00776070_GiftItemMessage_Create.cpp

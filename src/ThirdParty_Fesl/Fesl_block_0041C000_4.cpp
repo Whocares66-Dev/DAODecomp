@@ -69,38 +69,6 @@ struct FUN_0041E300 {
 
 // Searches the 16 slots at +8 and clears the first slot equal to value.
 
-// From src/ThirdParty_Fesl/0x0041CBD0_FUN_0041CBD0.cpp
-// FUNCTION: 0x0041CBD0
-Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags) {
-    this->IPhysicsTriggerReport::~IPhysicsTriggerReport();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// From src/ThirdParty_Fesl/0x0041CC30_FUN_0041CC30.cpp
-// FUNCTION: 0x0041CC30
-Physics::ISimulatable* Physics::ISimulatable::DeletingDestructor(unsigned char flags) {
-    this->ISimulatable::~ISimulatable();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// From src/ThirdParty_Fesl/0x0041CEC0_FUN_0041CEC0.cpp
-// FUNCTION: 0x0041CEC0
-void __stdcall FUN_0041CEC0(void *p, int unused)
-{
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        ((void (__thiscall **)(void **, void *, int))(*DAT_00C1D9E0))[8](DAT_00C1D9E0, p, 0);
-    else
-        free(p);
-}
-
 // From src/ThirdParty_Fesl/0x0041CF20_FUN_0041CF20.cpp
 // FUNCTION: 0x0041CF20
 int __fastcall FUN_0041CF20(void* self, void*, FeslObject* out) {
@@ -171,40 +139,6 @@ void __cdecl FUN_0041DF70(int unused, char* message)
     int n = strlen(message) - 1;
     if (n > 0 && message[n] == '\n') DAT_00BF1DE8 = 1;
     else DAT_00BF1DE8 = 0;
-}
-
-// From src/ThirdParty_Fesl/0x0041E010_FUN_0041E010.cpp
-// FUNCTION: 0x0041E010
-void __fastcall FUN_0041E010(char* p, void*, char* out)
-{
-    struct { int data[9]; } storage;
-    char* buf = (char*)&storage;
-    *out = 0;
-    if (*p) {
-        sprintf(buf, "/%s", p);
-        strcat(out, buf);
-        if (p[0x21]) {
-            sprintf(buf, "/%s", p + 0x21);
-            strcat(out, buf);
-            if (p[0x42]) {
-                sprintf(buf, "/%s", p + 0x42);
-                strcat(out, buf);
-            }
-        }
-    }
-}
-
-// From src/ThirdParty_Fesl/0x0041E130_FUN_0041E130.cpp
-// FUNCTION: 0x0041E130
-Buffer40* Buffer40::FUN_0041E130(const char* src) {
-    if (this != (Buffer40*)src) {
-        if (src == 0) {
-            data[0] = 0;
-        } else {
-            strncpy(data, src, 0x40);
-        }
-    }
-    return this;
 }
 
 // From src/ThirdParty_Fesl/0x0041E160_FUN_0041E160.cpp

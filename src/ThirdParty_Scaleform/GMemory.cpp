@@ -7,6 +7,12 @@ extern GAllocator* DAT_00BF0DDC;
 extern GAllocator* DAT_00BF0DE4;
 extern GStandardBlockAllocator DAT_00C1D3E8;
 
+// FUNCTION: 0x004191C0
+GAllocator* GSTDCALL GMemory::GetAllocator()
+{
+    return DAT_00BF0DDC;
+}
+
 // Installs the block allocator; a null allocator restores the default one.
 // FUNCTION: 0x004191F0
 void GSTDCALL GMemory::SetSystemAllocator(GAllocator* pallocator)
@@ -14,6 +20,12 @@ void GSTDCALL GMemory::SetSystemAllocator(GAllocator* pallocator)
     DAT_00BF0DE4 = pallocator;
     if (pallocator == 0)
         DAT_00BF0DE4 = &DAT_00C1D3E8;
+}
+
+// FUNCTION: 0x00419210
+GAllocator* GSTDCALL GMemory::GetBlockAllocator()
+{
+    return DAT_00BF0DE4;
 }
 
 // FUNCTION: 0x00419220

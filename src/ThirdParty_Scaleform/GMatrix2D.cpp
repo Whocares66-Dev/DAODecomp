@@ -165,3 +165,32 @@ GEXPORT float GMatrix2D::GetMaxScale() const
     float fVar3 = fVar2 < fVar1 ? fVar1 : fVar2;
     return sqrtf(fVar3);
 }
+
+// FUNCTION: 0x00977F00
+GMatrix2D& GMatrix2D::SetParlToParl(const Float* src, const Float* dst)
+{
+    const Float x = src[4] - src[0];
+    const Float y = src[3] - src[1];
+    const Float z = src[5] - src[1];
+    const Float u = src[0];
+    const Float v = src[1];
+    M_[0][0] = src[2] - src[0];
+    M_[0][1] = x;
+    M_[0][2] = u;
+    M_[1][0] = y;
+    M_[1][1] = z;
+    M_[1][2] = v;
+
+    GMatrix2D target(*this);
+    target.M_[0][0] = dst[2] - dst[0];
+    target.M_[0][1] = dst[4] - dst[0];
+    target.M_[0][2] = dst[0];
+    target.M_[1][0] = dst[3] - dst[1];
+    target.M_[1][1] = dst[5] - dst[1];
+    target.M_[1][2] = dst[1];
+
+    GMatrix2D source(*this);
+    SetInverse(source);
+    Append(target);
+    return *this;
+}

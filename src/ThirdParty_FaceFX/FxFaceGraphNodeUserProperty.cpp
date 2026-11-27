@@ -1,0 +1,98 @@
+#include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxClass.h"
+#include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
+
+namespace OC3Ent {
+namespace Face {
+
+void DestroyStrings(FxString* first, FxString* last);
+
+template<>
+__forceinline FxArray<FxString>::~FxArray()
+{
+    DestroyStrings(data, data + count);
+    FxFree(data, capacity * sizeof(FxString));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+extern FxClass* DAT_00C4BDA4;
+FxClass* CreateFxNamedObjectClass();
+FxObject* FUN_00A13C70();
+
+extern FxClass* DAT_00C4BDAC;
+FxClass* CreateFxFaceGraphNodeUserPropertyClass();
+
+// FUNCTION: 0x00A13940
+template<>
+void FxArray<FxString>::Clear()
+{
+    DestroyStrings(data, data + count);
+    FxFree(data, capacity * sizeof(FxString));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+// FUNCTION: 0x00A13A00
+FxFaceGraphNodeUserProperty::~FxFaceGraphNodeUserProperty()
+{
+}
+
+// FUNCTION: 0x00A13BB0 OC3Ent::Face::FxFaceGraphNodeUserProperty::`scalar deleting destructor'
+
+// FUNCTION: 0x00A13BD0
+FxFaceGraphNodeUserProperty& FxFaceGraphNodeUserProperty::operator=(const FxFaceGraphNodeUserProperty& other)
+{
+    if (this != &other) {
+        FxNamedObject::operator=(other);
+        unk8 = other.unk8;
+        unkC = other.unkC;
+        unk10 = other.unk10;
+        strings = other.strings;
+    }
+    return *this;
+}
+
+// FUNCTION: 0x00A13C10
+void FxFaceGraphNodeUserProperty::Serialize(FxArchive& arc)
+{
+    FxNamedObject::Serialize(arc);
+    arc.FUN_00A0F520("FxFaceGraphNodeUserProperty", 0, 0);
+    unsigned int type = unk8;
+    strings.Serialize(arc.FUN_00A0E350(type).FUN_00A0E350(unkC).FUN_00A0E3C0(unk10));
+    unk8 = type;
+}
+
+// FUNCTION: 0x00A13C70
+FxObject* FUN_00A13C70()
+{
+    return new FxFaceGraphNodeUserProperty(0);
+}
+
+// FUNCTION: 0x00A13CE0
+FxClass* CreateFxFaceGraphNodeUserPropertyClass()
+{
+    return new FxClass("FxFaceGraphNodeUserProperty", 0,
+        DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = CreateFxNamedObjectClass()),
+        sizeof(FxFaceGraphNodeUserProperty), FUN_00A13C70);
+}
+
+// FUNCTION: 0x00A13D90
+void FxFaceGraphNodeUserProperty::vf04()
+{
+    FxClass* type = DAT_00C4BDAC;
+    if (!type)
+        DAT_00C4BDAC = type = CreateFxFaceGraphNodeUserPropertyClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A13F50
+void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty* property)
+{
+    new (property) FxFaceGraphNodeUserProperty(0);
+}
+
+}
+}

@@ -27,6 +27,24 @@ unsigned int __cdecl GetVertexStride(void* elements);
 }
 
 
+// FUNCTION: 0x0053BA00
+void Physics::DebugLineBatch::FillVertexElements(GraphicsStructures::VertexElement* out)
+{
+    out[0].stream = 0;
+    out[0].unk4 = 0;
+    out[0].unk8 = 2;
+    out[0].usage = 0;
+    out[0].usageIndex = 0;
+    out[0].unk14 = 0;
+    out[1].stream = 0;
+    out[1].unk4 = 0xc;
+    out[1].unk8 = 4;
+    out[1].usage = 10;
+    out[1].usageIndex = 0;
+    out[1].unk14 = 0;
+    out[2].stream = -1;
+}
+
 // From src/Physics/0x0053BA50_Physics_DebugLineBatch_Clear.cpp
 // FUNCTION: 0x0053BA50
 void Physics::DebugLineBatch::Clear()

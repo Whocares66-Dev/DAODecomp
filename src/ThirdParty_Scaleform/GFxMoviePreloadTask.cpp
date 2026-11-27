@@ -1,36 +1,56 @@
-#include "gfx/GRefCount.h"
-#include "GFxMoviePreloadTask.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxLoaderImpl.h"
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
 
-
-struct Args { int type; RefData* first; RefData* second; };
-
-unsigned __fastcall FUN_0090EEA0(void*);
-
-GFxResource* __cdecl FUN_009145A0(void*, Args*, void*, int);
-
-// From src/ThirdParty_Scaleform/0x009521F0_FUN_009521F0.cpp
-// FUNCTION: 0x009521F0
-void GFxMoviePreloadTask::FUN_009521F0() {
- if (FUN_0090EEA0(&unk28) > 0) {
-  Args a; a.first = unk28; a.type = 3; InterlockedExchangeAdd(&a.first->refs, 1);
-  a.second = unk20; InterlockedExchangeAdd(&a.second->refs, 1);
-  void* x = unk18; GFxResource* r = FUN_009145A0(x, &a, unk1C, 0);
-  if (unk2C) unk2C->Release();
-  unk2C = r;
-  RefData* p = a.second; if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
-  p = a.first; if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
- }
- if (!unk2C) {
-  Args a; a.first = unk24; a.type = 3; InterlockedExchangeAdd(&a.first->refs, 1);
-  a.second = unk20; InterlockedExchangeAdd(&a.second->refs, 1);
-  void* x = unk18; GFxResource* r = FUN_009145A0(x, &a, unk1C, 0);
-  if (unk2C) unk2C->Release();
-  unk2C = r;
-  RefData* p = a.second; if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
-  p = a.first; if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
- }
- InterlockedExchange(&unk30, 1);
+// FUNCTION: 0x0094DED0
+static GFxString GFx_MakeGfxUrl(const GFxString& url)
+{
+    GFxString res;
+    if (url.GetSize() > 4 && GFxString::CompareNoCase(url.ToCStr() + url.GetSize() - 4, ".swf") == 0)
+    {
+        res = url;
+        res.Resize(res.GetSize() - 4);
+        res += ".gfx";
+    }
+    return res;
 }
 
-#include <new>
-void ConstructGFxMoviePreloadTask(void* memory) { ::new(memory) GFxMoviePreloadTask; }
+// FUNCTION: 0x0094F510
+GFxMoviePreloadTask::GFxMoviePreloadTask(GFxMovieRoot* pmovieRoot, const GFxString& url, bool stripped, bool quietOpen)
+    : GFxTask(GFxTask::Id_MovieDataLoad), Url(url), Done(0)
+{
+    pLoadStates = *new GFxLoadStates(pmovieRoot->pLevel0Def->pLoaderImpl, pmovieRoot->GetSharedImpl());
+    LoadFlags = (pmovieRoot->pLevel0Def->GetLoadFlags() & ~(GFxLoader::LoadWaitCompletion | GFxLoader::LoadWaitFrame1))
+                | GFxLoader::LoadImageFiles;
+    if (quietOpen)
+        LoadFlags |= GFxLoader::LoadQuietOpen;
+    pmovieRoot->GetLevel0Path(&Level0Path);
+    if (stripped)
+        UrlStrGfx = GFx_MakeGfxUrl(Url);
+}
+
+// FUNCTION: 0x0094F6E0
+bool GFxMoviePreloadTask::IsDone() const
+{
+    UInt32 done = Done;
+    _ReadWriteBarrier();
+    return done == 1;
+}
+
+// FUNCTION: 0x009521F0
+void GFxMoviePreloadTask::Execute()
+{
+    if (UrlStrGfx.GetLength() > 0)
+    {
+        GFxURLBuilder::LocationInfo location(GFxURLBuilder::File_LoadMovie, UrlStrGfx, Level0Path);
+        pDefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pLoadStates, location, LoadFlags, 0);
+    }
+    if (!pDefImpl)
+    {
+        GFxURLBuilder::LocationInfo location(GFxURLBuilder::File_LoadMovie, Url, Level0Path);
+        pDefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pLoadStates, location, LoadFlags, 0);
+    }
+    GAtomicOps<UInt32>::Exchange_Sync(&Done, 1);
+}

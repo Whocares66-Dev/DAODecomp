@@ -3,6 +3,8 @@
 #include <string>
 #include "Messages/DataStream.h"
 
+namespace ECBase { class ECString; }
+
 namespace Messages {
 class InputStringDataStream : public Messages::DataStream {
 public:
@@ -21,7 +23,7 @@ public:
     virtual void ReadUInt8(void* out);  // override slot 12, matched, 0x004EA430
     virtual void ReadBool(void* out);  // override slot 13, matched, 0x004EAC00
     virtual void ReadLine(void* out);  // override slot 14, matched, 0x004EACC0
-    void SetText(const std::wstring* text);
+    void SetText(const ECBase::ECString& text);  // 0x004EA4D0
     InputStringDataStream();
     std::wstringstream InputStringDataStream_data;  // +0x4 own, 8 files [width from tsv]; also: std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > InputStringDataStream_data (own, 2 files), char[16] InputStringDataStream_data (own, 1 files), int unk4 (own, 1 files)
 };

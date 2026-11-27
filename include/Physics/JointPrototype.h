@@ -24,7 +24,7 @@ public:
     JointPrototype(const ECBase::ECString& name);
     JointPrototype(const std::wstring& name);
     virtual ~JointPrototype();
-    virtual void GetMemoryFootprint(int*, int*);
+    virtual void GetMemoryFootprint(int* size, int* other) = 0;  // 0x005AF290 (out-of-line body)
     virtual void* CreateJoint(ActorRef*, ActorRef*) = 0;
     virtual JointPrototype* Clone() = 0;
     void CopyCommonFieldsTo(void* dest);

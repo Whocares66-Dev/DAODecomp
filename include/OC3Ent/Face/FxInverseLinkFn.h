@@ -12,9 +12,15 @@ namespace OC3Ent {
 namespace Face {
 class FxInverseLinkFn : public FxLinkFn {
 public:
+    virtual FxClass* vf00();  // 0x00A112D0
+    virtual void vf04();  // 0x00A112F0
     FxInverseLinkFn();  // 0x00A11F50
     virtual ~FxInverseLinkFn();  // body 0x00A11250, deleting 0x00A11FF0
-    virtual void vf20();  // slot 8
+    virtual const FxString& vf10() const;  // 0x00A11390
+    virtual unsigned int vf14();  // 0x00870300
+    virtual FxString& vf18(unsigned int index);  // 0x00A111F0
+    virtual float vf1C(unsigned int index);  // 0x00A11050
+    virtual int vf20();  // Slot 8, folded with GraphicsStructures::GetKind at 00550030
 
     FxString description;        // +0x24
     FxArray<Param> extraParams;  // +0x30

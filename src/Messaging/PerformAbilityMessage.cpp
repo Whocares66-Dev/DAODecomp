@@ -1,4 +1,5 @@
 #include "PerformAbilityMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
@@ -61,4 +62,13 @@ void* PerformAbilityMessage::GetName()
 {
     static ECBase::ECString s_name(L"PerformAbilityMessage");
     return &s_name;
+}
+
+// FUNCTION: 0x007FC120
+void PerformAbilityMessage::Read(void* stream)
+{
+    Messages::DataStream* input = static_cast<Messages::DataStream*>(stream);
+    input->ReadUInt32(&unk4);
+    input->ReadUInt32(&unk8);
+    input->ReadUInt32(&unkC);
 }

@@ -1,59 +1,29 @@
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/Text/GFxTextCore.h"
+#include <new>
 
-// Scaleform: GFxTextParagraphFormat constructor. Calls the GRefCountBaseImpl constructor, zeroes the
-// paragraph-format fields at +0x10..+0x2A, then stores its vftable.
-
-
-
-class GFxTextParagraphFormat : public GRefCountBaseImpl {
-public:
-    GFxTextParagraphFormat();
-    virtual ~GFxTextParagraphFormat();
-    int unk10;
-    short unk14;
-    short unk16;
-    short unk18;
-    short unk1A;
-    short unk1C;
-    int unk20;
-    int unk24;
-    unsigned char unk28;
-    short unk2A;
-};
-
-struct Obj {
-    int pad0[4];
-    int* link;
-    unsigned short a, b, c, d, e;
-    unsigned int f;
-    unsigned int g;
-    unsigned char h;
-    unsigned short i;
-    void Finish(int* other);
-    Obj* CopyFrom(const Obj& other);
-};
-
-// From src/ThirdParty_Scaleform/0x00920570_FUN_00920570.cpp
-// FUNCTION: 0x00920570
-GFxTextParagraphFormat::GFxTextParagraphFormat()
+#pragma inline_depth(0)
+void ConstructGFxTextParagraphFormat(void* storage)
 {
-    unk10 = 0;
-    unk14 = 0;
-    unk16 = 0;
-    unk18 = 0;
-    unk1A = 0;
-    unk1C = 0;
-    unk20 = 0;
-    unk24 = 0;
-    unk28 = 0;
-    unk2A = 0;
+    ::new (storage) GFxTextParagraphFormat;
 }
+#pragma inline_depth()
 
-// From src/ThirdParty_Scaleform/0x009A0710_FUN_009A0710.cpp
+// FUNCTION: 0x00920570 GFxTextParagraphFormat::GFxTextParagraphFormat
+// FUNCTION: 0x009205B0 GFxTextParagraphFormat::~GFxTextParagraphFormat
+
 // FUNCTION: 0x009A0710
-Obj* Obj::CopyFrom(const Obj& other) {
-    a = other.a; b = other.b; c = other.c; d = other.d; e = other.e;
-    f = other.f; h = other.h; g = other.g; i = other.i;
-    Finish(other.link);
-    return this;
+GFxTextParagraphFormat& GFxTextParagraphFormat::operator=(const GFxTextParagraphFormat& other)
+{
+    BlockIndent = other.BlockIndent;
+    Indent = other.Indent;
+    Leading = other.Leading;
+    LeftMargin = other.LeftMargin;
+    RightMargin = other.RightMargin;
+    Align = other.Align;
+    Bullet = other.Bullet;
+    Display = other.Display;
+    PresentMask = other.PresentMask;
+    CopyTabStops(other.pTabStops);
+    return *this;
 }

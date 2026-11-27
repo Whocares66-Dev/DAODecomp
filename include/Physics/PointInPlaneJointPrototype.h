@@ -6,9 +6,11 @@ namespace Physics {
 // Clone 0x00836E80.
 class PointInPlaneJointPrototype : public JointPrototype {
 public:
-    PointInPlaneJointPrototype();
+    PointInPlaneJointPrototype(const ECBase::ECString& name) : JointPrototype(name) {}
+    PointInPlaneJointPrototype();  // 0x005AF2E0
     virtual ~PointInPlaneJointPrototype() {}
-    virtual void* CreateJoint(ActorRef*, ActorRef*);
-    virtual JointPrototype* Clone();
+    virtual void GetMemoryFootprint(int* size, int* other);
+    virtual void* CreateJoint(ActorRef* a, ActorRef* b);  // 0x008351A0
+    virtual JointPrototype* Clone();  // 0x00836E80
 };
 }

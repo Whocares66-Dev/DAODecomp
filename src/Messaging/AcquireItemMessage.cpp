@@ -1,4 +1,5 @@
 #include "AcquireItemMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
@@ -38,6 +39,12 @@ void AcquireItemMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// FUNCTION: 0x007749C0
+void AcquireItemMessage::Read(void* stream)
+{
+    static_cast<Messages::DataStream*>(stream)->ReadUInt32(&field_0x4);
 }
 
 // From src/Messaging/0x00778870_AcquireItemMessage_Create.cpp

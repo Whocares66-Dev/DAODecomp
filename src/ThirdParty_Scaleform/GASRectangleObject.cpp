@@ -3,6 +3,31 @@
 #include "gfx/GFxRectangle.h"
 #include "gfx/GFxPoint.h"
 
+// FUNCTION: 0x009A5F80
+static void GFxRectangle_SetTopLeft(GASEnvironment* penv, const GASValue& val, GASRect& r)
+{
+    GASObject* o = val.ToObject(penv);
+    if (o)
+    {
+        GASPoint pt;
+        GFxObject_GetPointProperties(penv, o, pt);
+        r.SetTopLeft(pt);
+    }
+}
+
+// FUNCTION: 0x009A5FB0
+static void GFxRectangle_SetBottomRight(GASEnvironment* penv, const GASValue& val, GASRect& r)
+{
+    GASObject* o = val.ToObject(penv);
+    if (o)
+    {
+        GASPoint pt;
+        GFxObject_GetPointProperties(penv, o, pt);
+        r.SetBottomRight(pt);
+    }
+}
+
+// FUNCTION: 0x009A74B0
 static GASValue GFxRectangle_GetTopLeft(GASEnvironment* penv, GASRect r)
 {
     GPtr<GASPointObject> pt = *new GASPointObject(penv);
@@ -10,6 +35,7 @@ static GASValue GFxRectangle_GetTopLeft(GASEnvironment* penv, GASRect r)
     return GASValue(pt.GetPtr());
 }
 
+// FUNCTION: 0x009A7520
 static GASValue GFxRectangle_GetBottomRight(GASEnvironment* penv, GASRect r)
 {
     GPtr<GASPointObject> pt = *new GASPointObject(penv);
@@ -22,28 +48,6 @@ static GASValue GFxRectangle_GetSize(GASEnvironment* penv, GASRect r)
     GPtr<GASPointObject> pt = *new GASPointObject(penv);
     pt->SetProperties(penv, GASPoint(r.Width(), r.Height()));
     return GASValue(pt.GetPtr());
-}
-
-static void GFxRectangle_SetTopLeft(GASEnvironment* penv, const GASValue& val, GASRect& r)
-{
-    GASObject* o = val.ToObject(penv);
-    if (o)
-    {
-        GASPoint pt;
-        GFxObject_GetPointProperties(penv, o, pt);
-        r.SetTopLeft(pt);
-    }
-}
-
-static void GFxRectangle_SetBottomRight(GASEnvironment* penv, const GASValue& val, GASRect& r)
-{
-    GASObject* o = val.ToObject(penv);
-    if (o)
-    {
-        GASPoint pt;
-        GFxObject_GetPointProperties(penv, o, pt);
-        r.SetBottomRight(pt);
-    }
 }
 
 static void GFxRectangle_SetSize(GASEnvironment* penv, const GASValue& val, GASRect& r)

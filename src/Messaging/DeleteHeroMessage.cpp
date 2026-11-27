@@ -1,4 +1,5 @@
 #include "DeleteHeroMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
@@ -37,6 +38,12 @@ void DeleteHeroMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// FUNCTION: 0x00775B90
+void DeleteHeroMessage::Read(void* stream)
+{
+    static_cast<Messages::DataStream*>(stream)->ReadInt32(&field_0x4);
 }
 
 // From src/Messaging/0x00777F40_DeleteHeroMessage_Create.cpp

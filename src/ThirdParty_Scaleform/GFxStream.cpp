@@ -1,10 +1,20 @@
 #include "gfx/GFile.h"
+#include "gfx/GStd.h"
 #include "gfx/GFxStream.h"
 #include "gfx/GFxLoader.h"
 #include "gfx/GFxLog.h"
 
 void __stdcall FUN_00915C40(int value);
 
+// FUNCTION: 0x00915B60
+GFxStream::~GFxStream() throw()
+{
+}
+
+// FUNCTION: 0x00915D20
+void FUN_00915D20() {
+    FUN_00915C40(1);
+}
 // FUNCTION: 0x00915EA0
 GFxStream::GFxStream(GFile* inputArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
 {
@@ -14,6 +24,9 @@ GFxStream::GFxStream(GFile* inputArg, GFxLog *logArg, GFxParseControl *parseCont
     Initialize(inputArg, logArg, parseControlArg);
 }
 
+// FUNCTION: 0x00915EF0 GFxStream::`scalar deleting destructor'
+
+// From src/ThirdParty_Scaleform/0x00915D20_FUN_00915D20.cpp
 // FUNCTION: 0x00915F10
 GFxStream::GFxStream(const UByte* bufferArg, UInt bufSizeArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
 {
@@ -29,15 +42,18 @@ GFxStream::GFxStream(const UByte* bufferArg, UInt bufSizeArg, GFxLog *logArg, GF
     FilePos = BufferSize;
 }
 
-// FUNCTION: 0x00915B60
-GFxStream::~GFxStream() throw()
+
+// FUNCTION: 0x00916750
+void GFxStream::LogParseClass(const GRectF &rcArg)
 {
-}
+    char buffVar[512];
 
-// FUNCTION: 0x00915EF0 GFxStream::`scalar deleting destructor'
+    gfc_sprintf(buffVar, 512,
+    "xmin = %g, ymin = %g, xmax = %g, ymax = %g\n",
+    TwipsToPixels(rcArg.Left),
+    TwipsToPixels(rcArg.Top),
+    TwipsToPixels(rcArg.Right),
+    TwipsToPixels(rcArg.Bottom));
 
-// From src/ThirdParty_Scaleform/0x00915D20_FUN_00915D20.cpp
-// FUNCTION: 0x00915D20
-void FUN_00915D20() {
-    FUN_00915C40(1);
+    LogParse(buffVar);
 }

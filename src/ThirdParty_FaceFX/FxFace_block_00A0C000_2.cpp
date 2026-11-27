@@ -115,18 +115,6 @@ struct FaceFXNode {
     bool contains(FaceFXNode* target);
 };
 
-// From src/ThirdParty_FaceFX/0x00A0C080_FUN_00A0C080.cpp
-// FUNCTION: 0x00A0C080
-void FUN_00A0C080()
-{
-  int v = DAT_00C4BD50;
-  if (v == 0) {
-    v = FUN_00A0B8A0();
-    DAT_00C4BD50 = v;
-  }
-  FUN_00A0DB80(v);
-}
-
 // From src/ThirdParty_FaceFX/0x00A0C370_OC3Ent_Face_FxActorInstance_PlayAnimAt.cpp
 // FUNCTION: 0x00A0C370
 void FxActorInstance::PlayAnimAt(const FxName& group, const FxName& animation, float time) {
@@ -195,50 +183,4 @@ FaceFXRefArray::FaceFXRefArray(const FaceFXRefArray& other)
         new (d) FaceFXRefEntry(*s);
         ++size;
     }
-}
-
-// From src/ThirdParty_FaceFX/0x00A0D250_FUN_00A0D250.cpp
-// FUNCTION: 0x00A0D250
-void FUN_00A0D250()
-{
-  int v = DAT_00C4BD58;
-  if (v == 0) {
-    v = FUN_00A0D1A0();
-    DAT_00C4BD58 = v;
-  }
-  FUN_00A0DB80(v);
-}
-
-// From src/ThirdParty_FaceFX/0x00A0D7C0_FUN_00A0D7C0.cpp
-// FUNCTION: 0x00A0D7C0
-void FUN_00A0D7C0(OC3Ent::Face::FxAnim* p) { new (p) OC3Ent::Face::FxAnim; }
-
-// From src/ThirdParty_FaceFX/0x00A0D880_FUN_00A0D880.cpp
-// FUNCTION: 0x00A0D880
-OC3Ent::Face::FxClass* fun_00A0D880() {
- return new OC3Ent::Face::FxClass("FxAnim", 6, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = fun_00A12DC0()), 0x54, CreateObject);
-}
-
-// From src/ThirdParty_FaceFX/0x00A0DB30_FUN_00A0DB30.cpp
-// FUNCTION: 0x00A0DB30
-void FUN_00A0DB30()
-{
-  int v = DAT_00C4BD54;
-  if (v == 0) {
-    v = FUN_00A0D880();
-    DAT_00C4BD54 = v;
-  }
-  FUN_00A0DB80(v);
-}
-
-// From src/ThirdParty_FaceFX/0x00A0DBA0_FUN_00A0DBA0.cpp
-// FUNCTION: 0x00A0DBA0
-bool FaceFXNode::contains(FaceFXNode* target) {
-    FaceFXNode* node = this;
-    while (node != 0) {
-        if (node == target)
-            return true;
-        node = node->next;
-    }
-    return false;
 }

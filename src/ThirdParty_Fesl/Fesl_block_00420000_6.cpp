@@ -124,20 +124,6 @@ struct ObjectConnection { virtual void f00(); virtual void f04(); virtual void f
 typedef struct { char pad[0xdc]; ObjectConnection* unkDC; ObjectOwner* unkE0; int unkE4; int unkE8; short unkEC; void FUN_00423460(short, int); } Unknown;
 // Stores connection details and reports the connection result.
 
-// From src/ThirdParty_Fesl/0x004214A0_FUN_004214A0.cpp
-// FUNCTION: 0x004214A0
-void* __stdcall FUN_004214A0(unsigned n) {
- unsigned count = n * 4;
- unsigned size = count + 4;
- if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
- void* p;
- if (DAT_00C1D9E0) p = DAT_00C1D9E0->alloc(size, 0);
- else p = malloc(size);
- memset(p, 0, count);
- ((int*)p)[n] = -1;
- return p;
-}
-
 // From src/ThirdParty_Fesl/0x00421A70_FUN_00421A70.cpp
 // FUNCTION: 0x00421A70
 unsigned char FeslContext::Read(char* out, int size) {
@@ -224,29 +210,6 @@ void __fastcall FUN_00422640(char* self, int, int value)
 bool FeslDate::vfunction5(FeslDate* value) {
     int result = value->FUN_0041DD20(this);
     return result == 0;
-}
-
-// From src/ThirdParty_Fesl/0x00422E30_FUN_00422E30.cpp
-// FUNCTION: 0x00422E30
-void __fastcall FUN_00422E30(char* self, void*, const char* path) {
-    Buffer buffer;
-    if (!path) return;
-    if (*path != '/') {
-        if (!*path) { self[0] = 0; self[33] = 0; self[66] = 0; }
-        return;
-    }
-    strncpy((char*)&buffer, path, 100);
-    char* a = strtok((char*)&buffer, "/");
-    if (!a) a = "";
-    char* b = strtok(0, "/");
-    if (!b) b = "";
-    char* c = strtok(0, "/");
-    if (!c) c = "";
-    if (!a) self[0] = 0; else strncpy(self, a, 33);
-    char* d = self + 33;
-    if (!b) *d = 0; else strncpy(d, b, 33);
-    d = self + 66;
-    if (!c) *d = 0; else strncpy(d, c, 33);
 }
 
 // From src/ThirdParty_Fesl/0x004233C0_FUN_004233C0.cpp

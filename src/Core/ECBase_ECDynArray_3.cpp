@@ -133,37 +133,6 @@ public:
 };
 }
 
-// From src/Core/0x00474F80_ECBase_ECDynArray_GetCount.cpp
-// FUNCTION: 0x00474F80 ECBase::ECDynArray<Achievement>::GetCount
-template unsigned int ECBase::ECDynArray<Achievement>::GetCount();
-
-// From src/Core/0x004A25B0_ECBase_ECDynArray_RemoveAt.cpp
-// FUNCTION: 0x004A25B0 ECBase::ECDynArray<AddInItem>::RemoveAt
-template void ECBase::ECDynArray<AddInItem>::RemoveAt(unsigned int);
-
-// From src/Core/0x00567D10_ECBase_ECDynArray_ECDynArray.cpp
-// FUNCTION: 0x00567D10
-ECBase::ECDynArray<GraphicsStructures::ModelExport>::ECDynArray(unsigned int count) {
-    if (count > 0)
-        resize(count, GraphicsStructures::ModelExport());
-}
-
-// From src/Core/0x005683F0_ECBase_ECDynArray_Clear.cpp
-// FUNCTION: 0x005683F0
-template<> void ECBase::ECDynArray<BlueprintPointer>::Clear()
-{
-    this->erase(this->begin(), this->end());
-}
-
-// From src/Core/0x00568570_ECBase_ECDynArray_Assign.cpp
-// FUNCTION: 0x00568570
-template<> ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >&
-ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::Assign(const ECDynArray& other)
-{
-    this->operator=(other);
-    return *this;
-}
-
 // From src/Core/0x00573200_ECBase_ECDynArray_ECDynArray_constECBase_ECDynArray.cpp
 // FUNCTION: 0x00573200
 template<> GraphicsStructures::Array<Math::Point4f>::Array(const Array& other)
@@ -179,22 +148,6 @@ template<> GraphicsStructures::Array<GraphicsStructures::Array<Math::Vector4f> >
     if (data) {
         delete[] data;
     }
-}
-
-// From src/Core/0x00573280_ECBase_ECDynArray_At.cpp
-// FUNCTION: 0x00573280 ECBase::ECDynArray<Renderer::LightState*>::At
-template void* ECBase::ECDynArray<Renderer::LightState*>::At(unsigned int n);
-
-// From src/Core/0x0057F980_ECBase_ECDynArray_At.cpp
-// FUNCTION: 0x0057F980 ECBase::ECDynArray<PRCDownloadingContent*>::At
-template void* ECBase::ECDynArray<PRCDownloadingContent*>::At(unsigned int n);
-
-// From src/Core/0x005B81E0_ECBase_ECDynArray_RemoveAt.cpp
-// FUNCTION: 0x005B81E0
-template<> void ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> >::RemoveAt(unsigned int index)
-{
-    if (this->RawFirst() && index < this->size())
-        this->erase(this->begin() + index, this->begin() + index + 1);
 }
 
 // From src/Core/0x005E06A0_ECBase_ECDynArray_GetAt.cpp
@@ -216,16 +169,4 @@ unsigned CSAreaList::GetEntryCount()
 ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count)
 {
     if (count > 0) { Elem8 value = { 0, 0xffffffff }; resize(count, value); }
-}
-
-// From src/Core/0x00703410_ECBase_ECDynArray_Back.cpp
-// FUNCTION: 0x00703410 ECBase::ECDynArray<ScriptVariable>::Back
-template ScriptVariable& ECBase::ECDynArray<ScriptVariable>::Back();
-
-// From src/Core/0x0073C620_ECBase_ECDynArray_GetAt.cpp
-// FUNCTION: 0x0073C620
-void* ECBase::ECDynArray<CGameEffect*>::At(unsigned int index) {
-    if (index < size())
-        return &(*this)[index];
-    return &s_default;
 }

@@ -1,4 +1,11 @@
 #include "Messages/MessageFactoryRegistry.h"
+#include "GUI/InvokeCallbackMessage.h"
+#include "AcceptChantersQuestMessage.h"
+#include "CenterOnObjectMessage.h"
+#include "CenterOnObjectUnderCursorMessage.h"
+#include "CenterOnMainPartyMemberMessage.h"
+#include "ToggleHoldPartyMessage.h"
+#include "ToggleFullPartySelectMessage.h"
 #include "PerformAbilityMessage.h"
 #include "GiftItemMessage.h"
 #include "RequestTargetMessage.h"
@@ -135,48 +142,9 @@
 #include "OpenConsoleMessage.h"
 #include "LoadExternalSaveMessage.h"
 
-namespace Messages {
-class ToggleFullPartySelectMessage {
-public:
-    static void Create();
-};
-}
 
-namespace GUI {
-class ToggleHoldPartyMessage {
-public:
-    static void Create();
-};
-}
-
-namespace GUI {
-class CenterOnMainPartyMemberMessage {
-public:
-    static void Create();
-};
-}
-
-namespace GUI {
-class CenterOnObjectUnderCursorMessage {
-public:
-    static void Create();
-};
-}
-
-namespace GUI {
-class CenterOnObjectMessage {
-public:
-    static void Create();
-};
-}
-
-namespace Messages {
-class AcceptChantersQuestMessage {
-public:
-    static void Create();
-};
-}
-
+// FUNCTION: 0x00611A20 Messages::BindingTextRegistry::RegisterBindingText<GUI::InvokeCallbackMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<GUI::InvokeCallbackMessage>(const ECBase::ECString& name);
 
 // From src/Messaging/0x007801E0_Messages_BindingTextRegistry_RegisterBindingText.cpp
 // FUNCTION: 0x007801E0 Messages::BindingTextRegistry::RegisterBindingText<PerformAbilityMessage>
@@ -215,12 +183,12 @@ template void Messages::BindingTextRegistry::RegisterBindingText<SelectPreviousC
 template void Messages::BindingTextRegistry::RegisterBindingText<SelectPartyMemberIndexMessage>(const ECBase::ECString& name);
 
 // From src/Messaging/0x00780F60_Messages_BindingTextRegistry_RegisterBindingText.cpp
-// FUNCTION: 0x00780F60 Messages::BindingTextRegistry::RegisterBindingText<Messages::ToggleFullPartySelectMessage>
-template void Messages::BindingTextRegistry::RegisterBindingText<Messages::ToggleFullPartySelectMessage>(const ECBase::ECString& name);
+// FUNCTION: 0x00780F60 Messages::BindingTextRegistry::RegisterBindingText<ToggleFullPartySelectMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<ToggleFullPartySelectMessage>(const ECBase::ECString& name);
 
 // From src/Messaging/0x007810E0_Messages_BindingTextRegistry_RegisterBindingText.cpp
-// FUNCTION: 0x007810E0 Messages::BindingTextRegistry::RegisterBindingText<GUI::ToggleHoldPartyMessage>
-template void Messages::BindingTextRegistry::RegisterBindingText<GUI::ToggleHoldPartyMessage>(const ECBase::ECString& name);
+// FUNCTION: 0x007810E0 Messages::BindingTextRegistry::RegisterBindingText<ToggleHoldPartyMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<ToggleHoldPartyMessage>(const ECBase::ECString& name);
 
 // From src/Messaging/0x00781260_Messages_BindingTextRegistry_RegisterBindingText.cpp
 // FUNCTION: 0x00781260 Messages::BindingTextRegistry::RegisterBindingText<SelectPartyMemberUnderCursorMessage>
@@ -235,24 +203,24 @@ template void Messages::BindingTextRegistry::RegisterBindingText<SelectHostileUn
 template void Messages::BindingTextRegistry::RegisterBindingText<ShowPartyPickerMessage>(const ECBase::ECString& name);
 
 // From src/Messaging/0x007816E0_Messages_BindingTextRegistry_RegisterBindingText.cpp
-// FUNCTION: 0x007816E0 Messages::BindingTextRegistry::RegisterBindingText<GUI::CenterOnMainPartyMemberMessage>
-template void Messages::BindingTextRegistry::RegisterBindingText<GUI::CenterOnMainPartyMemberMessage>(const ECBase::ECString& name);
+// FUNCTION: 0x007816E0 Messages::BindingTextRegistry::RegisterBindingText<CenterOnMainPartyMemberMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<CenterOnMainPartyMemberMessage>(const ECBase::ECString& name);
 
 // From src/Messaging/0x00781860_Messages_BindingTextRegistry_RegisterBindingText.cpp
-// FUNCTION: 0x00781860 Messages::BindingTextRegistry::RegisterBindingText<GUI::CenterOnObjectUnderCursorMessage>
-template void Messages::BindingTextRegistry::RegisterBindingText<GUI::CenterOnObjectUnderCursorMessage>(const ECBase::ECString& name);
+// FUNCTION: 0x00781860 Messages::BindingTextRegistry::RegisterBindingText<CenterOnObjectUnderCursorMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<CenterOnObjectUnderCursorMessage>(const ECBase::ECString& name);
 
 // From src/Messaging/0x007819E0_Messages_BindingTextRegistry_RegisterBindingText.cpp
-// FUNCTION: 0x007819E0 Messages::BindingTextRegistry::RegisterBindingText<GUI::CenterOnObjectMessage>
-template void Messages::BindingTextRegistry::RegisterBindingText<GUI::CenterOnObjectMessage>(const ECBase::ECString& name);
+// FUNCTION: 0x007819E0 Messages::BindingTextRegistry::RegisterBindingText<CenterOnObjectMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<CenterOnObjectMessage>(const ECBase::ECString& name);
 
 // From src/Messaging/0x00781B60_Messages_BindingTextRegistry_RegisterBindingText.cpp
 // FUNCTION: 0x00781B60 Messages::BindingTextRegistry::RegisterBindingText<SetGameModeMessage>
 template void Messages::BindingTextRegistry::RegisterBindingText<SetGameModeMessage>(const ECBase::ECString& name);
 
 // From src/Messaging/0x00781CE0_Messages_BindingTextRegistry_RegisterBindingText.cpp
-// FUNCTION: 0x00781CE0 Messages::BindingTextRegistry::RegisterBindingText<Messages::AcceptChantersQuestMessage>
-template void Messages::BindingTextRegistry::RegisterBindingText<Messages::AcceptChantersQuestMessage>(const ECBase::ECString& name);
+// FUNCTION: 0x00781CE0 Messages::BindingTextRegistry::RegisterBindingText<AcceptChantersQuestMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<AcceptChantersQuestMessage>(const ECBase::ECString& name);
 
 // From src/Messaging/0x00781E60_Messages_BindingTextRegistry_RegisterBindingText.cpp
 // FUNCTION: 0x00781E60 Messages::BindingTextRegistry::RegisterBindingText<ClearChanterBoardMessage>

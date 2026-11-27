@@ -2,6 +2,8 @@
 #include "gfx/GFxStringObject.h"
 #include "gfx/GFxNumber.h"
 #include "gfx/GUTF8Util.h"
+#include "gfx/GFxAction.h"
+#include "gfx/GFxArray.h"
 
 // FUNCTION: 0x009B42F0
 void GASStringProto::StringCharCodeAt(const GASFnCall& fn)
@@ -165,6 +167,14 @@ void GASStringProto::StringToLowerCase(const GASFnCall& fn)
     fn.Result->SetString(object->GetString().ToLower());
 }
 
+// FUNCTION: 0x009B49D0
+void GASStringProto::StringToString(const GASFnCall& fn)
+{
+    CHECK_THIS_PTR(fn, String, "String");
+    const GASStringObject* object = static_cast<const GASStringObject*>(fn.ThisPtr);
+    fn.Result->SetString(object->GetString());
+}
+
 // FUNCTION: 0x009B4A30
 void GASStringProto::StringToUpperCase(const GASFnCall& fn)
 {
@@ -229,6 +239,83 @@ void GASStringProto::StringSlice(const GASFnCall& fn)
     fn.Result->SetString(StringSubstring(object->GetString(), start, length));
 }
 
+// FUNCTION: 0x009B4FA0
+GPtr<GASArrayObject> GASStringProto::StringSplit(GASEnvironment* penv, const GASString& str,
+                                                 const char* delimiters, int limit)
+{
+    GPtr<GASArrayObject> retVal = *static_cast<GASArrayObject*>(
+        penv->OperatorNew(penv->GetGC()->pGlobal, penv->GetBuiltin(GASBuiltin_Array)));
+
+    const char* search = str.ToCStr();
+
+    if (limit < 0)
+        limit = 0;
+
+    if (delimiters == NULL)
+    {
+        retVal->PushBack(GASValue(str));
+    }
+    else if (*delimiters == 0)
+    {
+        GFxString tmpStr;
+        UInt32 c;
+        while ((c = GUTF8Util::DecodeNextChar(&search)) != 0)
+        {
+            tmpStr.Clear();
+            tmpStr.AppendChar(c);
+            retVal->PushBack(GASValue(penv->GetSC()->CreateString(tmpStr)));
+        }
+    }
+    else
+    {
+        int count = 0;
+        const char* pstr = search;
+        const char* pfound;
+        UInt32 c1, c2;
+        do
+        {
+            pfound = search;
+            const char* pdel = delimiters;
+            const char* pnext = 0;
+            const char* pprev;
+            do
+            {
+                pprev = search;
+                c1 = GUTF8Util::DecodeNextChar(&search);
+                c2 = GUTF8Util::DecodeNextChar(&pdel);
+                if (!pnext)
+                    pnext = search;
+                if (!c1 || !c2)
+                    break;
+                if (c1 != c2)
+                {
+                    search = pnext;
+                    break;
+                }
+            } while (1);
+
+            if (c2 == 0)
+            {
+                if (count >= limit)
+                    break;
+                retVal->PushBack(GASValue(CreateStringFromCStr(penv->GetSC(), pstr, pfound)));
+                ++count;
+                pstr = pprev;
+                search = pprev;
+            }
+        } while (c1 != 0);
+
+        if (count < limit)
+        {
+            if (c2 == 0)
+                retVal->PushBack(GASValue(CreateStringFromCStr(penv->GetSC(), pstr, pfound)));
+            else
+                retVal->PushBack(GASValue(CreateStringFromCStr(penv->GetSC(), pstr)));
+        }
+    }
+    return retVal;
+}
+
 // FUNCTION: 0x009B52A0
 void GASStringProto::StringSubstring(const GASFnCall& fn)
 {
@@ -257,4 +344,27 @@ void GASStringProto::StringSubstring(const GASFnCall& fn)
         end -= start;
     }
     fn.Result->SetString(StringSubstring(object->GetString(), start, end));
+}
+
+// FUNCTION: 0x009B5530
+void GASStringProto::StringSplit(const GASFnCall& fn)
+{
+    CHECK_THIS_PTR(fn, String, "String");
+    const GASStringObject* object = static_cast<const GASStringObject*>(fn.ThisPtr);
+    const char* delimiters = 0;
+    GASString separator = fn.Env->GetBuiltin(GASBuiltin_empty_);
+    if (fn.NArgs >= 1)
+    {
+        separator = fn.Arg(0).ToString(fn.Env);
+        delimiters = separator.ToCStr();
+    }
+    int limit = 0x3fffffff;
+    if (fn.NArgs >= 2)
+    {
+        limit = (int)fn.Arg(1).ToNumber(fn.Env);
+        if (limit < 0)
+            limit = 0;
+    }
+    GPtr<GASArrayObject> result = StringSplit(fn.Env, object->GetString(), delimiters, limit);
+    fn.Result->SetAsObject(result);
 }
