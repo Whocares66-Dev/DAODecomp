@@ -17,6 +17,7 @@ public:
     unsigned int GetIndexCount();  // 0x005626B0
     unsigned int GetVertexCount();  // 0x00562690
     void ReleaseSlot(unsigned int id);  // 0x00562DB0
+    void SetSlotColor(unsigned int id, unsigned int argb, float frame);  // 0x00562C90
     SplatObjectVertexPool(unsigned int columns, unsigned int rows, unsigned int slots);  // 0x00562760
 
     unsigned int unk34;  // +0x34

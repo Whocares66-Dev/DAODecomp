@@ -1,6 +1,6 @@
 #pragma once
 #include "GraphicsStructures/ObjectNode.h"
-namespace Math { struct __declspec(align(16)) Vector3f { float x,y,z; }; }
+#include "Math/Vector4f.h"
 namespace GraphicsStructures {
 class Dependency;
 class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode {
@@ -11,7 +11,7 @@ public:
     virtual void DeleteAttachDependency();  // override slot 27, matched, 0x00568F40
     virtual void GetMemoryFootprint(int* a, int* b);  // override slot 1 of the table at +12, matched, 0x0057B9A0
     void SetFollowObject(Dependency* target);
-    __forceinline void UpdateChildren(unsigned count, Math::Vector3f* sc, Math::Matrix4x4f* inv, Math::Matrix4x4f* prod) {
+    __forceinline void UpdateChildren(unsigned count, Math::Vector4f* sc, Math::Matrix4x4f* inv, Math::Matrix4x4f* prod) {
         for (unsigned i = 0; i < count; i++) {
             GraphicsStructures::ObjectNode* child = children[i];
             void** slot = (*(void***)child) + 17;

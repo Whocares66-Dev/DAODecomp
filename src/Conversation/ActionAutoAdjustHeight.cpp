@@ -18,7 +18,7 @@ extern CClientExoApp* g_clientExoApp;
 void EC::Cutscene::Actor::ActionAutoAdjustHeight::Update(float dt, float tLocal)
 {
     Math::Vector4f tmp;
-    Math::Vector4f* p = this->actor->GetStageLocalPosition(&tmp);
+    float* p = this->actor->GetStageLocalPosition(&tmp.x);
     Math::Vector4f r;
     _mm_store_ps(&r.x, _mm_add_ps(*(__m128*)&this->data.field_0x30, *(__m128*)p));
     this->actor->SetStagePlace(&r, 0);

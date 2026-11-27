@@ -42,6 +42,15 @@ int GetRawDword(unsigned int fieldId, int* value);
 
 
 // From src/Game/0x0079C490_CreaturePropertyDepletable_SetMinimumCurrent.cpp
+
+__declspec(noinline) void CreaturePropertySimple::SetBase(float value)
+{
+    base = value;
+    if (owner != 0) {
+        *((char*)owner + 0x20) = 1;
+    }
+}
+
 // FUNCTION: 0x0079C490
 void CreaturePropertyDepletable::SetMinimumCurrent(float value)
 {
@@ -127,6 +136,14 @@ void* CreaturePropertyDepletable::Clone(void* stats)
         return &((CreaturePropertyDepletable*)mem)->CreaturePropertyDepletable::CreaturePropertyDepletable((void*)this, stats);
     }
     return 0;
+}
+
+// From src/Game/0x0079C860_CreaturePropertyDepletable_SetBase.cpp
+// FUNCTION: 0x0079C860
+void CreaturePropertyDepletable::SetBase(float value)
+{
+    CreaturePropertySimple::SetBase(value);
+    SetCurrent(current);
 }
 
 // From src/Game/0x0079C890_CreaturePropertyDepletable_SetModifier.cpp

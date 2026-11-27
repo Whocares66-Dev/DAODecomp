@@ -7,7 +7,8 @@
 #include <vector>
 #include "Messages/Observable.h" // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h" // verified class header (tools/adopt.py)
-#include <intrin.h>
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
 #include "SmartData/ObserverNotification.h"
 #include "Stub.h"

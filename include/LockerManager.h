@@ -1,11 +1,12 @@
 #pragma once
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "LockerUploadRequest.h"
 #include "Multithreading/Mutex.h"
 #include <string>
 #include <vector>
 #include <stddef.h>
-class DirectoryEntry; class LockerRef; class LockerUploadRequest; class OnlineDownload; class OnlineRec48;
+class DirectoryEntry; class LockerRef; class OnlineDownload; class OnlineRec48;
 namespace ECBase { class ECString; }
 namespace ECFileAccess { class FileAccess; }
 
@@ -31,6 +32,7 @@ public:
     bool WriteChunk(void* transfer, int count);  // 0x004919D0
     ~LockerManager();  // 0x00496FB0
     void StartUpload();  // 0x004945C0
+    void FinishUpload(void* locker, int result);  // 0x00495BD0
     void LockerCallback(void* handle, int event, void* fileName, void* locker);  // 0x00495F10
 
     int unk0;  // +0x0
@@ -38,14 +40,18 @@ public:
     int unk20;  // +0x20
     char pad_0024[0x8C0];  // +0x24 nothing proves a field here
     int unk8e4;  // +0x8E4
-    char pad_08E8[0x2004];  // +0x8E8 nothing proves a field here
+    char pad_08E8[0x28CC - 0x8E8];  // +0x8E8 nothing proves a field here
+    int unk28cc;  // +0x28CC
+    int unk28d0;  // +0x28D0
+    int unk28d4;  // +0x28D4
+    char pad_28D8[0x28EC - 0x28D8];
     int unk28ec;  // +0x28EC
     int unk28f0;  // +0x28F0
     int unk28f4;  // +0x28F4
     ECFileAccess::FileAccess* fileAccess28f8;  // +0x28F8
     int unk28fc;  // +0x28FC
     int unk2900;  // +0x2900
-    char list2904[16];  // +0x2904, type std::vector<std::OnlineRec68> not declarable here
+    ECBase::ECDynArray<LockerUploadRequest> list2904;  // +0x2904
     ECBase::ECDynArray<OnlineRec48> list2914;  // +0x2914
     OnlineDownload* download2924;  // +0x2924
     OnlineDownload* download2928;  // +0x2928

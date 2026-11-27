@@ -21,6 +21,8 @@ template<> void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear(
 // ECDynArray(0) and operator=, 0x005010F0 copy-constructs the 16-byte default (0x00933D70).
 template<> Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Map(ECBase::ECDynArray<Math::Float4>);
 template<> Map<unsigned int, Math::Float4>::Map(Math::Float4);
+template<> Map<unsigned int, ECBase::ECDynArray<Math::Float4> >& Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::operator=(const Map<unsigned int, ECBase::ECDynArray<Math::Float4> >&);
+template<> Map<unsigned int, Math::Float4>& Map<unsigned int, Math::Float4>::operator=(const Map<unsigned int, Math::Float4>&);
 
 namespace Graphics {
 class MaterialArtParameter;
@@ -33,6 +35,7 @@ public:
     void Load();                                                // 0x00502CD0
     void ClearParameters();                                     // 0x00501A50
     int GetResourceContext();                                   // 0x004FE900
+    const ECBase::ECString& GetName();                          // 0x004FE8F0
     ECBase::ECDynArray<MaterialTextureDeclaration>* GetDeclaredTextures();  // 0x004FE910
     void AddTextureRequest(const ECBase::ECString& name, const ECBase::ECString& resource_name);  // 0x00500DF0
     void SetOverride(const ECBase::ECString& name);             // 0x004FE930

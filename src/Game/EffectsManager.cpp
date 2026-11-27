@@ -132,7 +132,7 @@ int EffectsManager::RemoveEffect(SEffectsHolder* holder, CGameEffect* effect)
             holder->SEffectsHolder_OnRevive();
         }
         if (type == 0x3f8) {
-            EffectList* list = holder->vf08();
+            EffectList* list = holder->GetEffectList();
             if (list) {
                 ECBase::ECDynArray<CGameEffect*> effects(list->GetEffects());
                 float sum = 0.0f;

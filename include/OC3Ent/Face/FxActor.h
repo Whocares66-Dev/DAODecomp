@@ -5,6 +5,7 @@
 #include "OC3Ent/Face/FxNamedObject.h"
 #include "OC3Ent/Face/FxMasterBoneList.h"
 #include "OC3Ent/Face/FxFaceGraph.h"
+#include "OC3Ent/Face/FxCompiledFaceGraph.h"
 #include "OC3Ent/Face/FxAnimGroup.h"
 #include "OC3Ent/Face/FxAnimGroupNode.h"
 #include "OC3Ent/Face/FxActorInstance.h"
@@ -72,12 +73,6 @@ public:
     __forceinline ~FxActorInstanceList() {
         Clear();
     }
-};
-
-class FxCompiledFaceGraph {
-public:
-    char pad[0x601C];
-    ~FxCompiledFaceGraph();  // 0x00A1C310
 };
 
 class FxAnimGroupArray {

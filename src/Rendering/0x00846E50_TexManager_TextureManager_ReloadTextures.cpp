@@ -3,13 +3,8 @@
 // Keep the SDK string typedef separate from the legacy resource string declaration.
 #include <map>
 #include <string>
-// Supplement the resource header's missing, independently used declarations.
-#define capacity capacity; unsigned find(wchar_t, unsigned) const
-#define ReleaseResource LoadRimTextures(); void ReleaseResource
 #include "Resources.h"
 #include "Multithreading/SynchSafePointer.h"
-#undef ReleaseResource
-#undef capacity
 namespace Renderer { class ScaleformRenderer { public: void RefreshTextureHandles(); }; }
 namespace Graphics {
 class Texture;

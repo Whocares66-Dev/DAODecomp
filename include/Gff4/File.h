@@ -39,6 +39,7 @@ public:
     Block* NewBlock(File* ctx, TypeWord typeWord, unsigned int count, void* data);             // 0x004DA9B0
     bool ReadTemplates(const void* data, unsigned int size);                                   // 0x004DEF20
     bool ReadBlockFromImage(const void* data, unsigned int size, unsigned int zero, TypeWord id, Block** out); // 0x004DD320
+    bool ReadValueFromImage(const void* data, unsigned int size, Block* block, unsigned int offset, TypeWord typeWord); // 0x004DD520
     // the signatures each member's own matched file compiles to
     unsigned int GetStructAlignment(void* view);                                               // 0x004D96A0
     TemplateView* GetTemplateView(TemplateView* out, unsigned int index);                      // 0x004D9D50
@@ -52,6 +53,7 @@ public:
     TemplateView* GetTemplateViewRef(TemplateView* out, unsigned int index);                   // 0x004D9F10
     bool FieldLess(void* a, void* b);                                                          // 0x004DAB30
     bool WriteBlock(Block* block, unsigned int offset, unsigned char* dest, unsigned int capacity); // 0x004DADD0
+    bool WriteHeader(void* out);                                                               // 0x004DA480
     bool GetTypeLayout(File* file, TypeWord typeWord, unsigned int count, unsigned int offset, unsigned int* outSize,
                        unsigned int* outPadded, unsigned int* outAlign);                       // 0x004DA8E0
     bool AssignBlockOffsets(Block* block, unsigned int* outStart, unsigned int* outEnd);       // 0x004DAF10

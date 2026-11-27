@@ -22,7 +22,7 @@ struct Vec4 { float x, y, z, w; };
 class MorphNodeXMLBuilder : public XMLParser3000::XMLNodeBuilder {
 public:
     MorphNodeXMLBuilder(void* owner);                                               // 0x005888A0
-    virtual void vf18();
+    virtual Morph::NodeInfo* vf18();                                                // 0x00818630
     virtual ~MorphNodeXMLBuilder();                                                 // 0x00588410
     virtual void ReadAttributes(void* attributeMap);                                // 0x00589C90
     virtual void* StartChildElement(const wchar_t* name, void* attributeMap);       // 0x005892C0

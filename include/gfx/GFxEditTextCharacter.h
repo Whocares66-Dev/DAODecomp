@@ -46,6 +46,8 @@ public:
     virtual GASObject* GetASObject();  // 0x0092AC70
     virtual GASObject* GetASObject() const;  // 0x0092AC70
 
+    void ProcessImageTags(GFxStyledText::HTMLImageTagInfoArray& imageInfoArray);  // 0x00923710
+
     // Virtual slots: the vftable 0x00B49FCC has 95 slots and GASTextField (the base, as in the exe's RTTI) accounts for all
     // of them; no override is redeclared here. Note: the exe's GFxASCharacter vftable 0x00B4E984 has 73 slots
     // (slot 72 = 0x004137B0, Stub::ReturnZero) and GFxCharacter's 0x00B4E71C has 41, one more each than

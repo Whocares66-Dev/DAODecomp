@@ -53,6 +53,7 @@ public:
     // 0x007E3390, ret 0xC: binds the object to the actor of that tag (ScriptCommand::LOADCUTSCENE 0x0066D230 passes
     // an ECString copy of each string of its first array, the id from the second, and true).
     bool BindObjectIdToActorByTag(const ECBase::ECString& tag, int objectId, bool putBack);
+    void* FindConversationParticipant(unsigned int id);                                     // 0x007CD120
     EC::Cutscene::Actor* FindActorJumpedToPlaceAt(const ECBase::ECString& tag, float time);  // 0x007D0360
     EC::Cutscene::Actor* FindActorById(int actorId);                                        // 0x007D0470
     // 0x007E30B0, ret 0xC: binds the object to the actor with that id (a new BindRecord stored on the actor and appended
@@ -74,7 +75,7 @@ public:
         if (i < bindRecords.size()) return bindRecords.RawFirst()[i];
         return ECBase::ECDynArray<BindRecord>::s_default;
     }
-    bool LoadSoundProject(const std::wstring& name);                                        // 0x007D8140
+    bool LoadSoundProject(const ECBase::ECString& name);                                    // 0x007D8140
     void ApplyHenchmanActions();                                                            // 0x007DF120
 
     CCArea* area;                     // +0x000

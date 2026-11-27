@@ -1,11 +1,15 @@
 #pragma once
 #include "Multithreading/Mutex.h"
 #include "ECBase/ECDynArray.h"
+class VisualEffectParams;
 class CCVisualEffect {
 public:
     CCVisualEffect(int flags);
     virtual ~CCVisualEffect();
-    char pad[0x45c];
+    bool LoadFromRow(VisualEffectParams* descriptor, void* crustTarget, float size);  // 0x007EA550
+    char pad[0x448];
+    unsigned int row;  // +0x44C
+    char pad450[0x10];
 };
 
 // Blocks of effects (blocks), the effect slots handed out (slots, the first inUse in use), guarded by a mutex.

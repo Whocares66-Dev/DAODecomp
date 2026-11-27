@@ -3055,7 +3055,7 @@ bool CCCreature::OnAnimEventWeaponBlocked(void* event)
         FxParams buf;
         buf.type = 8;
         buf.objectId = CGameObject_data.Get();
-        VfxManager::Get()->Place(&buf, -1, 0, 0, 0, 0);
+        VfxManager::Get()->Place(reinterpret_cast<VisualEffectParams*>(&buf), -1, 0, 0, 0, 0);
     }
     return true;
 }
@@ -3068,7 +3068,7 @@ bool CCCreature::OnAnimEventDecapitateVFX(void* event)
         VfxParams p;
         p.type = 0x402;
         p.objectId = CGameObject_data.Get();
-        int r = VfxManager::Get()->Place(&p, -1, 0, 0, 0, 0);
+        int r = VfxManager::Get()->Place(reinterpret_cast<VisualEffectParams*>(&p), -1, 0, 0, 0, 0);
         return r != -1;
     }
     return true;

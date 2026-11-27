@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "GUI/GUIPaperdoll.h"
 // Candidate for 0x00738410 GUI::GUICharGen::HandleMessage_CharGenResetCreatureMessage
 
 
@@ -22,19 +23,8 @@ public:
     void ClearObject(unsigned int hash);
     void SetObject(unsigned int hash, void* obj);
 };
-
-class Attribute {
-public:
-    int Get();
-};
 }
 
-unsigned int Crc32Wide(void* data, int length);
-
-namespace GUI {
-}
-#define DAOH_HAS_SmartData_Attribute
-#include <GUI/GUIPaperdoll.h>
 namespace GUI {
 
 class GUICharGen {
@@ -95,7 +85,7 @@ bool GUI::GUICharGen::HandleMessage_CharGenResetCreatureMessage(void* msg)
     CClientExoApp* app = g_clientExoApp;
     unsigned int id = party->GetHero();
     int hero = app->GetCreatureById(id);
-    unkC0 = ((SmartData::Attribute*)((char*)hero + 4))->Get();
+    unkC0 = ((SmartData::Attribute<int>*)((char*)hero + 4))->Get();
     paperdoll110->Refresh((void*)hero, true, true);
     if (hero != 0) {
         object = (char*)hero + 0x18;

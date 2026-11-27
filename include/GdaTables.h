@@ -16,7 +16,7 @@ unsigned char GetAnimDisableLookAt(unsigned int animId);
 bool __cdecl GetSyncPlacement(int table, int row, float* percentage, float* angleAttack, float* angleTarget, float* distance);
 bool ComputeSyncPlacement(int table, int row, float* partnerPos, float* partnerOrient, float* outPos, float* outFacing);
 int __cdecl GetDeathAnimation(unsigned int row, int unsync, int castColumn);
-int HasAnimName(int animId);
+bool HasAnimName(int animId);
 unsigned char LoadAnimNames();
 void ClearAnimNames(void);
 }

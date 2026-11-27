@@ -20,7 +20,7 @@ template<> wstring::~basic_string();
 
 // From src/Game/0x0075BC40_Plots_SetStoredFlag.cpp
 // FUNCTION: 0x0075BC40
-void __stdcall Plots::SetStoredFlag(unsigned int *words, unsigned int flag, bool value)
+void Plots::SetStoredFlag(unsigned int *words, unsigned int flag, bool value)
 {
     unsigned int idx = flag >> 5;
     unsigned int bit = 1u << (flag & 0x1f);
@@ -32,7 +32,7 @@ void __stdcall Plots::SetStoredFlag(unsigned int *words, unsigned int flag, bool
 
 // From src/Game/0x0075BC70_Plots_GetStoredFlag.cpp
 // FUNCTION: 0x0075BC70
-bool __stdcall Plots::GetStoredFlag(const unsigned int *words, unsigned int flag)
+bool Plots::GetStoredFlag(const unsigned int *words, unsigned int flag)
 {
     if ((flag >> 5) > 3)
     {
@@ -50,7 +50,7 @@ bool __stdcall Plots::IsPlotGroupType(int entryType)
 
 // From src/Game/0x0075BCB0_Plots_IsCodexType.cpp
 // FUNCTION: 0x0075BCB0
-bool __stdcall Plots::IsCodexType(int entryType)
+bool Plots::IsCodexType(int entryType)
 {
     int result = 0;
     C2DASource* table = g_rules->gdaStore->FindTable(0x6c);
@@ -63,7 +63,7 @@ bool __stdcall Plots::IsCodexType(int entryType)
 
 // From src/Game/0x0075BCF0_Plots_IsTutorialType.cpp
 // FUNCTION: 0x0075BCF0
-bool __stdcall Plots::IsTutorialType(int entryType)
+bool Plots::IsTutorialType(int entryType)
 {
     int result = 0;
     C2DASource* table = g_rules->gdaStore->FindTable(0x6c);

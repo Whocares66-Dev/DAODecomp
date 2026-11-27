@@ -34,6 +34,7 @@ class TextureParameterMap : public std::map<unsigned int, Multithreading::SynchS
 public:
     TextureParameterMap(Multithreading::SynchSafePointer<int> handle_object);
     ~TextureParameterMap();
+    TextureParameterMap& operator=(const TextureParameterMap& other);  // 0x005027B0
     unsigned int defaultKey;
     TextureParameterMapResourceHandle defaultValue;
 };

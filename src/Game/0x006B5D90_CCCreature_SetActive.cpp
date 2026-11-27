@@ -4,12 +4,6 @@
 #include "CCCreature.h"
 #include "MovementPath.h"
 
-class CreaturePoolRef {
-public:
-    void* pool;
-    void SetAvailable(unsigned char available);
-};
-
 class CAppearance {
 public:
     char pad0[0x5D];
@@ -89,7 +83,7 @@ void CCCreature::SetActive(unsigned char on)
         RefreshTriggerMembership(&position, &position);
     }
 
-    if (reinterpret_cast<CreaturePoolRef*>(reinterpret_cast<char*>(this) + 0xB60)->pool != 0 && !on && appearance->decapitated == 0) {
+    if (reinterpret_cast<CreaturePoolRef*>(reinterpret_cast<char*>(this) + 0xB60)->ptr != 0 && !on && appearance->decapitated == 0) {
         reinterpret_cast<CreaturePoolRef*>(reinterpret_cast<char*>(this) + 0xB60)->SetAvailable(1);
     }
 

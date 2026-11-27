@@ -43,7 +43,7 @@ void GraphicsStructures::ObjectNodeEmitterTarget::UpdateWorldTransform(void* a, 
         typedef bool (__thiscall *UpdateDependency)(Dependency*);
         reinterpret_cast<UpdateDependency>((*reinterpret_cast<void***>(followDependency))[4])(followDependency);
         typedef float (__thiscall *Vf)(void*);
-        Math::Vector3f sc;
+        Math::Vector4f sc;
         float s = ((Vf)(*(void***)owner)[56])(owner);
         sc.x = s;
         sc.y = s;

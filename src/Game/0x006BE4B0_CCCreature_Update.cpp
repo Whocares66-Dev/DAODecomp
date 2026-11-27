@@ -286,7 +286,7 @@ void CCCreature::Update()
     if (roomId == -1)
         UpdateRoom();
     effects.UpdateEffects();
-    CGameEffect* effect = effects.vf08()->GetDword_0x0();
+    CGameEffect* effect = effects.GetEffectList()->GetDword_0x0();
     if (effect && !effect->invalid) {
         if (!HasCommandOfType(0x20))
             QueueExecuteEffect(effect);

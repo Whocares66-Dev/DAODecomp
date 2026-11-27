@@ -171,6 +171,7 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
     {
         int Indent;
         GFxString Info;
+        FontSearchPathInfo(int indent = 0) : Indent(indent) {}
     };
 
     protected:

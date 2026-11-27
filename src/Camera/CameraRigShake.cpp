@@ -8,7 +8,7 @@ void CameraRigShake::Update(float dt)
         float ratio = elapsed / length;
         if (ratio >= 1.0f) {
             elapsed = length;
-            Vec4f z;
+            Math::Vector4f z;
             z.x = 0.0f;
             z.y = 0.0f;
             z.z = 0.0f;

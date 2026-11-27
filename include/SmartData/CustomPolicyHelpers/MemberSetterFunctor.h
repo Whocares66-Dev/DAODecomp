@@ -1,7 +1,7 @@
 #pragma once
 #include "SmartData/CustomPolicyHelpers/Functors.h"
 
-#include <GUI/GUIPaperdoll.h>
+namespace GUI { class GUIPaperdoll; }
 
 namespace SmartData {
 namespace CustomPolicyHelpers {

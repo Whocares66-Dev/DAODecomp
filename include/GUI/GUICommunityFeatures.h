@@ -16,9 +16,7 @@
 #include <vector>
 #include <stddef.h>
 class GUICanDeleteSSMessage; class GUIScreenshotSource;
-#ifndef DAO_ONLINEFEATURES_CLASS_DEFINED
-namespace OnlineFeatures { class Achievement; }
-#endif
+#include "OnlineFeatures.h"
 namespace Messages { class ClassInfo; }
 class ClearAchievementStatusMessage;
 class DeleteSelectedScreenshotsMessage;
@@ -77,7 +75,8 @@ public:
     virtual ~GUICommunityFeatures();  // override slot 4, 0x00625810
     virtual void OnShow();  // override slot 5, 0x00625390
     virtual void Close();  // override slot 6, 0x00627370
-    // virtual void RefreshData();  // override slot 20 of the table at +28, 0x00625830 (not declared: secondary table)
+    virtual void RefreshData();  // override slot 20 of the table at +28, 0x00625830
+    void ApplyFilter(int filter);  // 0x00623880
     void ClearScreenshots();  // 0x006256E0
     GUICommunityFeatures(const GUICommunityFeatures& other);  // 0x00625100
     GUICommunityFeatures();  // 0x006273A0
@@ -93,9 +92,9 @@ public:
     bool HandleMessage_SelectScreenshotMessage(const ::SelectScreenshotMessage& message);  // 0x00623240
     bool HandleMessage_UnselectAllScreenshotsMessage(const ::UnselectAllScreenshotsMessage& message);  // 0x00623310
     bool HandleMessage_UploadSelectedScreenshotsMessage(const ::UploadSelectedScreenshotsMessage& message);  // 0x006233B0
-    static bool __cdecl IsAchievementShot(void* info);  // 0x00620980
-    static bool __cdecl IsPlayerShot(void* info);  // 0x006209A0
-    static bool __cdecl IsStoryShot(void* info);  // 0x006209B0
+    static bool __cdecl IsAchievementShot(GUIScreenshotInfo* info);  // 0x00620980
+    static bool __cdecl IsPlayerShot(GUIScreenshotInfo* info);  // 0x006209A0
+    static bool __cdecl IsStoryShot(GUIScreenshotInfo* info);  // 0x006209B0
     void ReadPendingScreenshot();  // 0x00626D00
     void ReadScreenshotInfoAt(int index);  // 0x006264D0
     void RegisterHandler_ClearAchievementStatusMessage();  // 0x006221D0
@@ -113,7 +112,7 @@ public:
     void SaveChangedScreenshotInfo();  // 0x00626850
     static wchar_t* __stdcall ScreenshotFolderOf(int type);  // 0x00620940
     void UpdateAchievementText();  // 0x006220A0
-    static int __stdcall UploadCategoryOf(int type);  // 0x00620910
+    int UploadCategoryOf(int type);  // 0x00620910
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0c0;  // +0xC0
     SmartData::Attribute<GUIAchievementInfo*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0e8;  // +0xE8
@@ -125,9 +124,9 @@ public:
     SmartData::Attribute<ECBase::ECDynArray<tagFilterData*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr154;  // +0x154
     int field170;  // +0x170
     int field174;  // +0x174
-    std::wstring field178;  // +0x178
+    ECBase::ECString field178;  // +0x178
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr194;  // +0x194
-    std::vector<unsigned int> field1bc;  // +0x1BC
+    ECBase::ECDynArray<unsigned int> field1bc;  // +0x1BC
 
     // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
     // registrations in the sources use the library-named HandleMessage_<Message> members.

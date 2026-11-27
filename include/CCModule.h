@@ -13,11 +13,12 @@
 #include "Resources.h"
 #include "ScriptVariableTable.h"
 #include "ResRef.h"
+#include "ArrivalPoint.h"
+#include "LocString.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 
 class AreaListEntry;
-class ArrivalPoint;
 // One entry of CCModule's tag index (0x88 bytes; the library's CCModule::TagIndexEntry): SetNamedSlot 0x00602650 builds
 // one on its stack (the tag's first 0x40 characters copied with their terminator into name[0x42], its second argument
 // at +0x84) and inserts it; FindTagIndex 0x005FF370 binary-searches the names with wcscmp; RemoveAt 0x005FFEF0 steps 0x88.
@@ -43,8 +44,10 @@ public:
     // string (0x004C2510) at +0xC and a dword at +0x28.
     class AreaListEntry : public WStringMap<int> {
     public:
+        AreaListEntry();
         AreaListEntry(const AreaListEntry& other);  // 0x00602DC0, ret 4
     };
+    CCModule(ECBase::ECString name);  // 0x00604410
     virtual ~CCModule();  // slot 0, 0x00604380
     virtual int vf1C();
     virtual void GetDebugString(void* outString);
@@ -63,11 +66,13 @@ public:
     std::vector<std::pair<std::wstring, std::wstring> > GetLinkAreaMiniMaps();  // 0x006825E0
     int GetObjectIdByTag(ECBase::ECString* tag, unsigned objectType, unsigned skip);  // 0x005FF580
     void GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vector<unsigned int>* out);  // 0x00601860
-    std::wstring* GetPartyPicker(std::wstring* out);  // 0x0062EE20
+    ECBase::ECString GetPartyPicker();  // 0x0062EE20
     int GetWaypointIdByTag(void* tag);  // 0x005FF890
     bool IsEventEnabled(unsigned int eventType);  // 0x005FFE90
     int LoadAreas();  // 0x005FE230
     int LoadModuleIFO();  // 0x00601E40
+    void LoadCampaignCif();  // 0x00604E30
+    int Load();  // 0x00605430
     int OnGameLoaded();  // 0x005FE900
     void OpenCampaignCif(const std::wstring& name);  // 0x00603090
     void PreloadCifResources(void* name);  // 0x00602780
@@ -89,41 +94,55 @@ public:
     void UpdateAreaList();  // 0x005FE200
     void WriteToSave();  // 0x005FEC00
     // data members at their structs.csv offsets; the bytes between stay unkNNN until a function proves them
-    unsigned char unkCC[0xA8];
+    ArrivalPoint arrival;  // +0xD0 (aligned to 16 after CResIFO ending at +0xCC)
+    int unk170;  // +0x170 (CCModule::Load 0x0060584C)
     bool unk174;  // +0x174 (CCArea::LoadLayout 0x0067F290)
     unsigned char unk175[0x3];
     std::set<int> disabledEvents;  // +0x178
-    unsigned char unk184[0x10];
+    ECBase::ECDynArray<EventListenerEntry*> eventListeners;  // +0x184
     unsigned char flag194;  // +0x194
-    unsigned char unk195[0x3];
+    unsigned char unk195;  // +0x195
+    unsigned char unk196;  // +0x196
+    unsigned char pad197;
     ECBase::ECDynArray<TagIndexEntry> tagIndex;  // +0x198
-    unsigned char unk1A8[0x50];
+    LocString loc1;  // +0x1A8
+    LocString loc2;  // +0x1D0
     ECBase::ECString eventScriptName;  // +0x1F8 (ScriptCommand::HANDLEEVENT_STRING 0x00658A2D: ECString::operator= 0x004C2AB0 from it)
-    unsigned char unk214[0x54];
+    ECBase::ECString unk214;  // +0x214
+    ECBase::ECString name;  // +0x230 (CCModule::Load 0x00605552, ForScript_GetName 0x0051B370)
+    ECBase::ECString unk24C;  // +0x24C
     ECBase::ECDynArray<ECBase::ECString> extraEventScriptNames;  // +0x268
-    unsigned char unk278[0x54];
+    ECBase::ECDynArray<ECBase::ECString> unk278;  // +0x278
+    ResRef unk288;  // +0x288
+    unsigned char pad2C9[3];
     CSAreaList* areaList;  // +0x2CC
     WStringMap<int> areaMap;  // +0x2D0
     ECBase::ECDynArray<AreaListEntry> addInAreaMaps;  // +0x2FC
     Gff4::StructReader unk30C;  // +0x30C
     Gff4::ListReader areaListReader;  // +0x31C
     ECBase::ECDynArray<Gff4::ListReader> unk32C;  // +0x32C: the array the module loads its GFF lists into
-    unsigned char unk33C[0x4];
-    std::vector<std::pair<std::wstring,std::wstring> > linkedMiniMaps;  // +0x340
-    unsigned char unk350[0x38];
+    int unk33C;  // +0x33C
+    ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > linkedMiniMaps;  // +0x340
+    ECBase::ECString sharedCharAreaName;  // +0x350 (CCModule::Load 0x006057DF)
+    ECBase::ECString partyPicker;  // +0x36C (CCModule::Load 0x006057FD)
     CCArea* overrideArea;  // +0x388
     CScriptEvent* redirectedEvent;  // +0x38C
     CScriptEvent* currentEvent;  // +0x390
     ScriptVariableTable variableTable;  // +0x394
-    unsigned char unk468[0x4];
+    void* unk468;  // +0x468
     Resources res;  // +0x46C
-    unsigned char unk470[0x18];
+    ECBase::ECDynArray<Resources> cifs;  // +0x470 (CCModule::Load 0x006054C0)
+    int unk480;  // +0x480
+    int unk484;  // +0x484
     ObjectTimer* timer;  // +0x488
     WorldMap* worldMap;  // +0x48C
     Journal* journal;  // +0x490
     ArmyControl* armyControl;  // +0x494
     TutorialControl* field_0x498;  // +0x498
-    unsigned char unk49C[0x14];
+    unsigned char unk49C;  // +0x49C (CCModule::Load 0x006054A0)
+    unsigned char pad49D[3];
+    unsigned long unk4A0;  // +0x4A0 (CCModule::Load 0x00605861)
+    unsigned char unk4A4[0xC];
 };
 
 typedef char CCModule_disabledEvents_at_0x178[offsetof(CCModule, disabledEvents) == 0x178 ? 1 : -1];

@@ -1,9 +1,24 @@
 #pragma once
 #include <stddef.h>
 #include "OC3Ent/Face/FxObject.h"
+#include "OC3Ent/Face/FxArray.h"
 
 namespace OC3Ent {
 namespace Face {
+class FxFaceGraphNode;
+class FxArchive;
+
+struct FxFaceGraphNodeGroup {
+    FxClass* nodeType;
+    FxArray<FxFaceGraphNode*> nodes;
+};
+
+struct FxFaceGraphNodeHash {
+    char pad[0x6010];
+    FxFaceGraphNodeHash();  // 0x00A16270
+    bool FUN_00A16010(const char*, FxFaceGraphNode**);  // 0x00A16010
+};
+
 // FaceFX RTTI class inheriting OC3Ent::Face::FxObject (size 0x20, 4 vftable slots; scalar deleting dtor at slot 2, 0x00A167E0).
 class FxFaceGraph : public FxObject {
 public:
@@ -11,7 +26,15 @@ public:
     virtual void vf04();
     virtual ~FxFaceGraph();  // 0x00A167E0
     virtual void Serialize(FxArchive& arc);  // 0x00A16450
-    char pad_0004[0x1C];
+
+    void FUN_00A163A0();            // 0x00A163A0
+    void FUN_00A15860(bool clear);  // 0x00A15860
+    void FUN_00A161B0(bool clear);  // 0x00A161B0
+    int FUN_00A15690(FxClass* key); // 0x00A15690
+
+    FxArray<FxFaceGraphNode*> nodes;        // +0x04
+    FxFaceGraphNodeHash* hash;              // +0x10
+    FxArray<FxFaceGraphNodeGroup> entries;  // +0x14
 };
 typedef char FxFaceGraph_size[sizeof(FxFaceGraph) == 0x20 ? 1 : -1];
 }

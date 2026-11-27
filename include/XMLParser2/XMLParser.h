@@ -2,14 +2,7 @@
 #include "IXMLParser.h"
 
 namespace XMLParser2 {
-class ExpatParser {
-public:
-    ExpatParser();
-    ~ExpatParser() throw();
-    bool Parse(void* buffer, int length);
-private:
-    int pad0;
-};
+class ExpatParser;
 class XMLParser : public IXMLParser {
 public:
     XMLParser(void* buffer, unsigned int length);

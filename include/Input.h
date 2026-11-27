@@ -44,6 +44,7 @@ public:
     int IntValue(int* key);                           // 0x008924F0
     float FloatValue(int* key);                       // 0x008925B0
     int* AxisPair(int* out, int* key);                // 0x00892670
+    int* AxisPair(int* out, const int& key);          // 0x00892670
 
     static void __stdcall AddMapperEntry(unsigned int* key, unsigned int* state, void* text, unsigned char* flag);  // 0x00892820
     static void __stdcall BindWithModifierVariants(unsigned int* key, int* input, char flag);  // 0x00892850

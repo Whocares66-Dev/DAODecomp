@@ -30,6 +30,7 @@ public:
     virtual void Close();  // override slot 6, 0x007220F0
     // virtual void RefreshData();  // override slot 20 of the table at +28, 0x00721C30 (not declared: secondary table)
     void ClearLists();  // 0x00721B10
+    void SaveChangedDescriptions();  // 0x00720CD0
     GUIScreenshots(const GUIScreenshots& other);  // 0x00721A20
     bool HandleMessage_SelectNoneAllScreenshotsMessage(const ::SelectNoneAllScreenshotsMessage& message);  // 0x007213B0
     bool HandleMessage_UploadScreenshotsMessage(const ::UploadScreenshotsMessage& message);  // 0x007210E0
@@ -37,9 +38,9 @@ public:
     void RegisterHandler_SelectNoneAllScreenshotsMessage();  // 0x00721460
     void RegisterHandler_UploadScreenshotsMessage();  // 0x00721560
 
-    char listA[28];  // +0xC0, type StrList has no real header yet: bytes
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> listA;  // +0xC0
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> listB;  // +0xDC
-    char listC[28];  // +0xF8, type BoolListAttr has no real header yet: bytes
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> listC;  // +0xF8
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> listD;  // +0x114
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> listE;  // +0x130
     bool flag14C;  // +0x14C

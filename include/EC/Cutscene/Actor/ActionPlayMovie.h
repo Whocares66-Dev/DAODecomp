@@ -11,7 +11,7 @@ public:
     virtual void Reset();
     virtual void Stop();
     virtual void vf18();
-    std::wstring path;
+    ECBase::ECString path;
     unsigned char unk44;
 };
 } }

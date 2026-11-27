@@ -11,8 +11,11 @@
 namespace GraphicsStructures {
 class ParticleModel;
 struct EmitterPhysicsBindRule {
-    char pad0[8];
-    ECBase::ECString name;
+    int type;                   // +0x00 (Object::BindCrustEmittersToPhysics 0x0054B9F8)
+    bool spawnOnSurface;        // +0x04 (0x0054BA01)
+    bool useNormalForVelocity;  // +0x05 (0x0054B9FD)
+    char pad6[2];
+    ECBase::ECString name;      // +0x08
 };
 class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint {
 public:

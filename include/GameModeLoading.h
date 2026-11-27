@@ -58,6 +58,7 @@ public:
     void UpdateGameLoad();  // 0x006C76F0
     void UpdateLightLoading();  // 0x006C8420
     bool UseWorldMapAsScreen();  // 0x006C6060
+    void Worker(float dt);  // 0x006C6520
 
     unsigned short loadKind;  // +0x84 structs.csv
     char pad_0086[0xA];  // +0x86 nothing proves a field here

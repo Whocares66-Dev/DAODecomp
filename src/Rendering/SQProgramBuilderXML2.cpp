@@ -4,10 +4,11 @@
 #include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
+#include "Renderer/SubmissionQueueProgram.h"
+
 // Renderer/SubmissionQueueProgram.h still carries a legacy SQProgramBuilderXML2
 // stand-in at line 103; isolate only that duplicate until SubmissionQueueProgram.h is cleaned.
 #define SQProgramBuilderXML2 _SubmissionQueueProgram_SQProgramBuilderXML2_Dup
-#include "Renderer/SubmissionQueueProgram.h"
 #undef SQProgramBuilderXML2
 
 extern ECBase::ECString g_emptyString;
@@ -32,6 +33,11 @@ int __cdecl ParseFBEffectEvent(void*);
 }
 
 // From src/Rendering/0x004724B0_Renderer_SQProgramBuilderXML2_SplitInstructions.cpp
+
+namespace Renderer {
+bool __stdcall StripHashComment(wchar_t* text);
+}
+
 // FUNCTION: 0x004724B0
 int __stdcall Renderer::SQProgramBuilderXML2::SplitInstructions(wchar_t* text)
 {
@@ -928,6 +934,43 @@ void Renderer::SQProgramBuilderXML2::ParseInstruction(unsigned short* text)
                 field40 = 4;
                 return;
             }
+        }
+    }
+}
+
+// From src/Rendering/0x00473F60_Renderer_SQProgramBuilderXML2_CharacterData.cpp
+// FUNCTION: 0x00473F60
+void Renderer::SQProgramBuilderXML2::CharacterData(const wchar_t* text, int len)
+{
+    if (GetCurrentState() == 3)
+        return;
+    if (GetCurrentState() != 2)
+        return;
+    int i = 0;
+    while (text[i] == L'\t' || text[i] == L'\n' || text[i] == L' ') {
+        ++i;
+        if (i >= len)
+            return;
+    }
+    int count = (len - i) * 2;
+    if (count >= 0x200) {
+        len = 3;
+        items.push_back(len);
+        field40 = 3;
+        count = 0x1fe;
+    }
+    memcpy(s_characterData, text + i, count);
+    s_characterData[count / 2] = 0;
+    if (((bool (__thiscall*)(SQProgramBuilderXML2*, wchar_t*))&StripHashComment)(this, s_characterData) == true) {
+        int n = ((int (__thiscall*)(SQProgramBuilderXML2*, wchar_t*))&SplitInstructions)(this, s_characterData);
+        if (n > 0) {
+            unsigned short* p = reinterpret_cast<unsigned short*>(s_instructionLines);
+            int k = n;
+            do {
+                ParseInstruction(p);
+                p += 0x200;
+                k -= 1;
+            } while (k != 0);
         }
     }
 }

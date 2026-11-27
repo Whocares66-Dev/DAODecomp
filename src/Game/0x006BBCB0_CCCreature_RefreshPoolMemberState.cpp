@@ -120,9 +120,9 @@ void CCCreature::RefreshPoolMemberState()
             m.flag = 0;
             matchers.PushBack(&m);
             EffectVectorStorage<void*> outVec(0);
-            if (effects.vf08() != 0)
+            if (effects.GetEffectList() != 0)
             {
-                effects.vf08()->CollectEffectsMatchingPattern(&outVec, &matchers);
+                effects.GetEffectList()->CollectEffectsMatchingPattern(&outVec, &matchers);
             }
             if ((outVec._Myfirst == 0 ? 0 : (unsigned)(((int)outVec._Mylast - (int)outVec._Myfirst) >> 2)) == 1)
             {

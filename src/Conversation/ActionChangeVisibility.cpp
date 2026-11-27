@@ -1,4 +1,5 @@
 #include "EC/Cutscene/Actor/ActionChangeVisibility.h"
+#include "CCCreature.h"
 
 // From src/Conversation/0x007D44C0_EC_Cutscene_Actor_ActionChangeVisibility_Update.cpp
 // FUNCTION: 0x007D44C0
@@ -13,9 +14,11 @@ namespace Cutscene {
 // FUNCTION: 0x007D44D0
 void Actor::ActionChangeVisibility::Reset()
 {
-    Creature* creature = this->actor->GetMappedCreature();
+    CCCreature* creature = this->actor->GetMappedCreature();
     if (creature != 0) {
-        this->actor->SetVisible(creature->visibility.IsVisible());
+        typedef bool (__thiscall *IsActiveFn)(SEffectsHolder*);
+        SEffectsHolder* holder = static_cast<SEffectsHolder*>(creature);
+        this->actor->SetVisible((*reinterpret_cast<IsActiveFn**>(holder))[27](holder));
         return;
     }
     this->actor->SetVisible(true);

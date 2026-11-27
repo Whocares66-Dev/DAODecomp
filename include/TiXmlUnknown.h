@@ -12,7 +12,7 @@ class TiXmlUnknown : public TiXmlNode {
 public:
     virtual ~TiXmlUnknown();  // slot 0, 0x004B6D40
     virtual void Print();  // slot 1
-    virtual void Parse();  // slot 2
+    virtual const char* Parse(const char* text, void* prevData, int encoding);  // slot 2
     virtual void vf1C();  // slot 7
     virtual void vf20();  // slot 8
     virtual void vf24();  // slot 9

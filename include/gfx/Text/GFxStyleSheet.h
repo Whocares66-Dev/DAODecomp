@@ -40,6 +40,12 @@ public:
     const GFxTextStyle* GetStyle(GFxTextStyleKey::KeyType type, const char* name, UPInt len = GFC_MAX_UPINT) const;
     const GFxTextStyle* GetStyle(GFxTextStyleKey::KeyType type, const wchar_t* name, UPInt len = GFC_MAX_UPINT) const;
 
+    template <typename Char>
+    bool ParseCSSImpl(const Char* buffer, UPInt len);
+
+    bool ParseCSS(const char* buffer, UPInt len); // 0x009AC050
+    bool ParseCSS(const wchar_t* buffer, UPInt len); // 0x009AC060
+
 protected:
     StyleHash Styles;
 };

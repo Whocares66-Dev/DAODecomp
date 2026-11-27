@@ -918,7 +918,7 @@ GraphicsStructures::PHYToXMLBuilder::PHYToXMLBuilder()
 
 // From src/Physics/0x005AEAD0_GraphicsStructures_PHYToXMLBuilder_BeginNode.cpp
 // FUNCTION: 0x005AEAD0
-void GraphicsStructures::PHYToXMLBuilder::BeginNode(ECBase::ECString* node)
+void GraphicsStructures::PHYToXMLBuilder::BeginNode(const ECBase::ECString& node)
 {
     static void* s_Node = (void*)L"Node";
     static void* s_Name = (void*)L"Name";
@@ -926,7 +926,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginNode(ECBase::ECString* node)
     {
         IUnknown* element;
         CreateElement(obj4, parent, s_Node, (void**)&element);
-        SetAttribute(element, s_Name, (void*)node->c_str());
+        SetAttribute(element, s_Name, (void*)node.c_str());
         PushNode(element);
         element->Release();
     }
@@ -934,9 +934,9 @@ void GraphicsStructures::PHYToXMLBuilder::BeginNode(ECBase::ECString* node)
 
 // From src/Physics/0x005AEB60_GraphicsStructures_PHYToXMLBuilder_EndNode.cpp
 // FUNCTION: 0x005AEB60
-int GraphicsStructures::PHYToXMLBuilder::EndNode()
+void GraphicsStructures::PHYToXMLBuilder::EndNode()
 {
-    return PopNode();
+    PopNode();
 }
 
 // From src/Physics/0x005AEB70_GraphicsStructures_PHYToXMLBuilder_BeginCollisionObject.cpp
@@ -1044,11 +1044,9 @@ void GraphicsStructures::PHYToXMLBuilder::AddJoint()
 
 // From src/Physics/0x005AED00_GraphicsStructures_PHYToXMLBuilder_GetBlueprint.cpp
 // FUNCTION: 0x005AED00
-void* GraphicsStructures::PHYToXMLBuilder::GetBlueprint(void* outBlueprintPtr)
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsStructures::PHYToXMLBuilder::GetBlueprint()
 {
-    volatile int zero = 0;
-    ((Multithreading::SynchSafePointer<void>*)outBlueprintPtr)->Multithreading::SynchSafePointer<void>::SynchSafePointer<void>(0);
-    return outBlueprintPtr;
+    return Multithreading::SynchSafePointer<ObjectBlueprint>(0);
 }
 
 // From src/Physics/0x005ACDC0_GraphicsStructures_PHYToXMLBuilder_CreateElement.cpp

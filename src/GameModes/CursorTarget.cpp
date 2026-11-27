@@ -1,4 +1,5 @@
 #include "CursorTarget.h"
+#include "GameModeExplore.h"
 
 // From src/GameModes/0x0070C520_CursorTarget_CursorTarget.cpp
 // FUNCTION: 0x0070C520

@@ -6,5 +6,4 @@
 class CResARE : public CResGFF {
 public:
     CResARE(void* arg);
-    virtual ~CResARE() {}
 };

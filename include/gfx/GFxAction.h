@@ -80,6 +80,7 @@ class GASLocalFrame : public GRefCountBase<GASLocalFrame>
     ~GASLocalFrame();
 
     void ReleaseFramesForLocalFuncs ();
+    const GASValue* GetArg(int index) const; // 0x00933DD0
 };
 
 #ifdef GFC_BUILD_DEBUG
@@ -439,6 +440,19 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
         IgnoreContainers = 0x2,
         NoLogOutput = 0x4
     };
+
+    struct GetVarParams
+    {
+        const GASString* pVarName;
+        GASValue* pResult;
+        const GTL::garray<GASWithStackEntry>* pWithStack;
+        GFxASCharacter** ppLastTarget;
+        GASValue* pOwner;
+        UInt ExcludeFlags;
+    };
+
+    bool GetVariable(const GetVarParams* pparams) const; // 0x00933650
+    bool GetVariableRaw(const GetVarParams* pparams) const; // 0x0093CD50
 
     bool GetVariable(const GASString& varname, GASValue* presult, const GTL::garray<GASWithStackEntry>* pwithStack = NULL,
     GFxASCharacter **ppnewTarget = 0, GASValue* powner = 0, UInt excludeFlags = 0) const;

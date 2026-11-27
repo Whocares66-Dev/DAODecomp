@@ -11,6 +11,7 @@ public:
     virtual ObjectNode* Instantiate(char** cursor, void* auxiliary, Object* owner, Object* target,
                                     ObjectBlueprint* objectBlueprint, int* readerWord);         // 0x005B3080
     virtual unsigned GetNodeSize();                                                            // 0x005B0A90
+    virtual int GetTreeSize(int arg);                                                          // 0x005B2F80
     virtual int GetHookID();                                                                   // slot 41, 0x0058C5C0
     virtual ObjectNode* InstantiateHook(void** cursor, void* a2, Object* owner, Object* target, void* a5, void* a6);  // slot 42, 0x005B3180
     int hookId;  // +0x130

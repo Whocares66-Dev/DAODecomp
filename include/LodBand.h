@@ -26,6 +26,7 @@ template<> Map<unsigned int, LodEntry>::Map(LodEntry value);
 class LodBand {
 public:
     void RemoveObject(unsigned id, unsigned char notify);  // 0x006182F0
+    void Reset();                                          // 0x00616F80
     void EvictOverBudget();                                // 0x00618370
     LodBand();                                             // 0x006188F0
     void Add(const void* entry);                           // 0x00618950

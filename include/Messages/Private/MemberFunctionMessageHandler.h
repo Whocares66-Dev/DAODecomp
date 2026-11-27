@@ -328,10 +328,7 @@ class SaveLoadProxy;
 // Receivers with a real header (include/<Class>.h) carry their own typed overloads; the ones below have none yet.
 // Only the receiver overloads needed to name the proven specializations.
 // RTTI uses the two-word member pointer representation, except ScaleformManager.
-class ArmyControl {
-public:
-    bool HandleMessage(const ::UsePlotActionMessage& message);
-};
+class ArmyControl;
 class CCArea;
 class CCCreature;
 class CCItem;
@@ -359,20 +356,8 @@ namespace GUI { class GUIScreenshots; }
 namespace GUI { class GUICharGenBase; }
 namespace GUI { class GUIPaperdoll; }
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-class Journal {
-public:
-    bool HandleMessage(const ::AcceptChantersQuestMessage& message);
-    bool HandleMessage(const ::ClearChanterBoardMessage& message);
-    bool HandleMessage(const ::MarkAllCodexAsReadMessage& message);
-    bool HandleMessage(const ::MarkCodexAsReadMessage& message);
-    bool HandleMessage(const ::SetActiveQuestMessage& message);
-};
-#define DAO_ONLINEFEATURES_CLASS_DEFINED
-class OnlineFeatures {
-public:
-    class Achievement;
-    bool HandleMessage(const ::ReConnectMessage& message);
-};
+class Journal;
+class OnlineFeatures;
 class PRCGUIShared {
 public:
     bool HandleMessage(const ::BuyDownloadMessage& message);
@@ -387,10 +372,7 @@ public:
 };
 class PartyTactics;
 class Store;
-class TutorialControl {
-public:
-    bool HandleMessage(const ::ConsumeTutorialMessage& message);
-};
+class TutorialControl;
 class WorldMap;
 
 

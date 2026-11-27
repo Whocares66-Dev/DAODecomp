@@ -9,6 +9,7 @@
 namespace EC { namespace Cutscene {
 class __declspec(align(16)) Actor::ActionPlayAnimation : public Actor::Action {
 public:
+    ActionPlayAnimation(Gff4::StructReader* reader, Actor* actor);  // 0x007D95C0
     virtual ~ActionPlayAnimation();  // 0x007DB3E0
     virtual void Update(float dt, float tLocal);
     virtual void Reset();

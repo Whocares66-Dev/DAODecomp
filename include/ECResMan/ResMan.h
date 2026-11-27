@@ -20,13 +20,18 @@ public:
     bool Unlock();  // 0x004C53B0
     void ReleaseResource(void* resource);  // 0x004C5450
     bool ListNames(void* a0, ECBase::ECString* name, void* a2, void* a3, ECBase::ECString* filter);  // 0x004C56B0
+    bool ResolveFilePath(ECBase::ECString* inOutName);  // 0x004C5950
     void NotifySourceListeners(int event, void* source);  // 0x004C57A0
     void LoadRimTextures();  // 0x004C5AB0
     Source* MakeSource(ResMan* owner, int key, int c, int d, int e);  // 0x004C5BA0
     Resource* FindResource(String* name, int type, void* arg3, bool wait);  // 0x004C5C80
+    void* FindResource(void* name, void* type, int arg3, bool wait);  // 0x004C5C80
+    void* FindResource();
     Resource* ReturnZero_16(void* name, void* list, int flag, int zero);  // 0x006D27D0
     bool HasResource(void* name);  // 0x004C5E40
+    bool HasResource(const ECBase::ECString& name);  // 0x004C5E40
     int GetRimLoadState(void* name);  // 0x004C5FA0
+    bool LoadRim(ECBase::ECString* name, bool a, int b, int c, int d, int e, int f);  // 0x004C8550
     int GetRimSize(void* name, bool zeroIfMissing);  // 0x004C6090
     void SetRimState(void* name, int state);  // 0x004C6180
     bool IsRimRegistered(void* name);  // 0x004C6270
@@ -36,10 +41,14 @@ public:
     bool RegisterSourceMaker(int kind, void* maker);  // 0x004C6880
     bool ReleaseSourceRef(ResourceSource* source);  // 0x004C7A10
     bool AddSource(ECBase::ECString* name, unsigned key, void* p3, void* p4, ResourceSource** volatile out, void* p6, void* p7);  // 0x004C7EA0
+    char AddSource(const ECBase::ECString* name, bool a, int b, int c, int d, int e, int f);  // 0x004C7EA0
     bool ReleaseSource(void* source);  // 0x004C80F0
     bool ReleaseSource(const ECBase::ECString& source);  // 0x004C80F0
+    char ReleaseSource(const ECBase::ECString* source);  // 0x004C80F0
     bool FinishRimLoad(void* source, int a, int b);  // 0x004C8190
     bool ReleaseRim(void* name);  // 0x004C8330
+    void ReleaseRim(const ECBase::ECString& name);  // 0x004C8330
+    bool RegisterRim(ResourceSource* source, const ECBase::ECString* name, int priority, unsigned int flag);  // 0x004C7B00
     void* RescanDirectorySources(void* names);  // 0x004C6930
 
     int field0;  // +0x00: zeroed first in the constructor (0x004C78B2 mov [esi],ebx)
@@ -57,6 +66,7 @@ public:
 };
 
 ResMan* Manager();  // 0x004C7990: creates the singleton on first use
+ResMan* __stdcall Manager(void*, int, int, int);
 }
 typedef char ResMan_size[sizeof(ECResMan::ResMan) == 0x13C ? 1 : -1];
 typedef char ResMan_off[(offsetof(ECResMan::ResMan, rimMutex) == 0xE8 && offsetof(ECResMan::ResMan, mutex) == 0x10C && offsetof(ECResMan::ResMan, lockMutex) == 0x5C) ? 1 : -1];

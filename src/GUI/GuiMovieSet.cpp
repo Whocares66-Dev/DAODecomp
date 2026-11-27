@@ -1,13 +1,17 @@
 #include "GuiMovie.h"
 #include "GuiMovieSet.h"
 #include "DefaultSet.h"
+#include <algorithm>
 #include <map>
 #include <string>
 
 namespace std {
-GuiMovieIter* __cdecl find_if(GuiMovieIter* out, GuiMovieIter first, GuiMovieIter last, SameViewPred pred);
-void* __cdecl find(void* out, Iter first, Iter last, ViewRef val);
+template<> GuiMovieIter __cdecl find_if(GuiMovieIter first, GuiMovieIter last, SameViewPred pred);
 }
+
+// 0x00528890: std::find_if<GuiMovieSet::iterator, MoviePred> taking predicate by value
+// (address library misnames it std::find<?,?>, whose standard signature takes const _Ty&).
+void* __cdecl FUN_00528890(void* out, Iter first, Iter last, ViewRef val);
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -48,10 +52,7 @@ bool LayerLess::operator()(GuiMovie* a, GuiMovie* b) const
 // FUNCTION: 0x00511810
 GuiMovieIter* __cdecl GuiMovieSet::FindByView(GuiMovieIter* __restrict out, GuiMovieIter first, GuiMovieIter last, SameViewPred pred)
 {
-    GuiMovieIter tmp;
-    GuiMovieIter* r = std::find_if(&tmp, first, last, pred);
-    out->cont = r->cont;
-    out->node = r->node;
+    *out = std::find_if(first, last, pred);
     return out;
 }
 
@@ -116,7 +117,7 @@ PairIB GuiMovieSet::Find(MovieRef movie)
 {
     void* buf[2];
     PairIB r;
-    Iter* pr = (Iter*)std::find(buf, Iter(this, *(void**)reinterpret_cast<void**>(this)[1]), Iter(this, reinterpret_cast<void**>(this)[1]), movie);
+    Iter* pr = (Iter*)FUN_00528890(buf, Iter(this, *(void**)reinterpret_cast<void**>(this)[1]), Iter(this, reinterpret_cast<void**>(this)[1]), movie);
     r.first = pr->cont;
     r.second = pr->node;
     Iter e(this, reinterpret_cast<void**>(this)[1]);

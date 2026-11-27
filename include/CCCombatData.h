@@ -20,7 +20,10 @@ public:
     void SetWeaponsDrawn(unsigned char drawn, int which);  // 0x007C33D0
     void StoreImpactEffect(CGameEffect* effect);  // 0x007C3840
     unsigned char WeaponsDrawn();  // 0x007C34C0
+    int* GetVectorCopy_0x1C(void* out);  // folded Stub::GetVectorCopy_0x1C (0x00616C20)
     ~CCCombatData();  // 0x007C38D0
+
+    static int s_weaponSetNone;
 
     int combatState;  // +0x0 structs.csv
     unsigned int attackTargetId;  // +0x4

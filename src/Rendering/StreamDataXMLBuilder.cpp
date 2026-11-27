@@ -1,76 +1,16 @@
-void __cdecl operator delete(void*) throw();
 #include <stdlib.h>
 #include <wchar.h>
-#include <xutility>
-#ifdef _XSTRING_
-namespace stdext { template<class K, class V> class hash_map; }
-#else
-namespace std {
-// VC8 <string>: error C2011: 'std::_Iterator_base' : 'struct' type redefinition. Keep the matched layout.
-class wstring {
-public:
- int alloc; wchar_t buf[8]; unsigned len,cap;
- int find(const wchar_t*, unsigned int);
- wstring(); wstring(const wchar_t*); wstring(const char*); ~wstring();
- wstring& operator=(const wstring&);
- bool FUN_004C0E80(const wchar_t*);
- __forceinline bool has_text() { return FUN_004C0E80(L""); }
- __forceinline const wchar_t* c_str() const { if(cap>=8) return *(wchar_t* const*)buf; return buf; }
- __forceinline bool empty() const { return len==0; }
-};
-}
-
-
-namespace std {
-// VC8 <list>: error C2371: 'std::wstring' : redefinition; different basic types. Keep the matched layout.
-template<class T> class list {
-public:
- template<bool Checked> class _Const_iterator : public _Iterator_base {
- public:
-  void* node;
-  _Const_iterator() : node(0) {}
-  _Const_iterator(void* p, const void* c) : node(p) { if(!c) _invalid_parameter_noinfo(); _Mycont=static_cast<const _Container_base*>(c); }
-  __forceinline bool operator==(const _Const_iterator& b) const { if(_Mycont==0 || _Mycont!=b._Mycont) _invalid_parameter_noinfo(); return node==b.node; }
-  __forceinline bool operator!=(const _Const_iterator& b) const { return !(*this==b); }
- };
- template<bool Checked> class _Iterator : public _Const_iterator<Checked> {
- public:
-  _Iterator() {}
-  _Iterator(void* p, const void* c) : _Const_iterator<Checked>(p,c) {}
- };
- typedef _Iterator<true> iterator;
- int allocator; void* head; unsigned count;
- __forceinline iterator end() { return iterator(head,this); }
-};
-}
-
-namespace stdext {
-template<class K,class V> class hash_map {
-public:
- int unk0; std::list<V> _List;
- typedef typename std::list<V>::iterator iterator;
- V& operator[](const K&);
- iterator lower_bound(const K&);
- __forceinline iterator end() { return _List.end(); }
- __forceinline bool Found(const K& k) {
-  iterator e=end(); iterator i=lower_bound(k);
-  return i!=e;
- }
- __forceinline bool contains(const K& k) {
-  return _List.count!=0 && Found(k);
- }
-};
-}
-
-#endif
-
+#include <hash_map>
+#include "ECBase/ECString.h"
+#include "ECBase/ECStringHashParams.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
+
+typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > StreamAttrMap;
+template<> ECBase::ECString& StreamAttrMap::operator[](const ECBase::ECString&);
+template<> StreamAttrMap::iterator StreamAttrMap::_Mybase::lower_bound(const ECBase::ECString&);
 
 namespace GraphicsStructures {
 int __cdecl ParseVertexElement(unsigned char* out, int declType, const wchar_t* text);
-}
-
-namespace GraphicsStructures {
 int __cdecl ParseIndexList(const wchar_t* text, int indexType, void* out);
 }
 
@@ -78,32 +18,30 @@ namespace D3DDriver {
 unsigned int __cdecl GetVertexElementTypeSize(int type);
 }
 
-
-class String {
-public:
-    std::wstring ToLowerAscii();
-long WideToLongSigned();
-};
-
 bool GraphicsStructures::StreamDataXMLBuilder::s_fullPrecisionPositions;
 
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 namespace ECBase {
-class ECString : public std::wstring { public:
- ECString() : std::wstring() {} ECString(const wchar_t* s) : std::wstring(s) {} ECString(const char* s) : std::wstring(s) {}
- using std::wstring::operator=;
- bool operator==(const wchar_t*); bool operator!=(ECString*);
-};
+static __forceinline bool operator!=(ECString& a, const ECString& b) {
+    return a.operator!=(const_cast<ECString*>(&b));
+}
 }
 
-namespace std {
-__forceinline bool operator==(wstring& a,const wchar_t* b) { return ((ECBase::ECString*)&a)->operator==(b); }
+static __forceinline bool StreamStringEqualWide(ECBase::ECString& a, const wchar_t* b) {
+    return a.operator==(b);
 }
 
-namespace std {
-__forceinline bool operator!=(wstring& a,const ECBase::ECString& b) { return ((ECBase::ECString*)&a)->operator!=((ECBase::ECString*)&b); }
+static __forceinline bool StreamStringNotEqualWide(ECBase::ECString& a, const wchar_t* b) {
+    return a.operator!=(b);
+}
+
+static __forceinline bool StreamAttrFound(StreamAttrMap& m, const ECBase::ECString& k) {
+    StreamAttrMap::iterator e = m.end();
+    StreamAttrMap::iterator i = m.lower_bound(k);
+    return i != e;
+}
+
+static __forceinline bool StreamAttrContains(StreamAttrMap& m, const ECBase::ECString& k) {
+    return !m.empty() && StreamAttrFound(m, k);
 }
 
 namespace GraphicsStructures {
@@ -302,27 +240,27 @@ int GraphicsStructures::StreamDataXMLBuilder::ParseIndexFormat(const wchar_t* na
 // FUNCTION: 0x005870B0
 void GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(void* resourceName)
 {
-    static const wchar_t s_nameTagUhm[] = L"";
-    static const wchar_t s_nameTagUem[] = L"";
-    static const wchar_t s_nameTagUlm[] = L"";
-    static const wchar_t s_nameTagUhmBas[] = L"";
-    static const wchar_t s_nameTagUemBas[] = L"";
-    static const wchar_t s_nameTagUlmBas[] = L"";
-    static const wchar_t s_nameTagHar[] = L"";
-    static const wchar_t s_nameTagUh[] = L"";
-    static const wchar_t s_nameTagUl[] = L"";
-    static const wchar_t s_nameTagUe[] = L"";
-    std::wstring name = ((String*)resourceName)->ToLowerAscii();
-    if (name.find(s_nameTagUhm, 0) == -1) {
-        if (name.find(s_nameTagUem, 0) == -1) {
-            if (name.find(s_nameTagUlm, 0) == -1) {
-                if (name.find(s_nameTagUhmBas, 0) == -1) {
-                    if (name.find(s_nameTagUemBas, 0) == -1) {
-                        if (name.find(s_nameTagUlmBas, 0) == -1) {
-                            if (name.find(s_nameTagHar, 0) == -1) {
-                                if (name.find(s_nameTagUh, 0) == -1) {
-                                    if (name.find(s_nameTagUl, 0) == -1) {
-                                        if (name.find(s_nameTagUe, 0) == -1) {
+    static const char s_nameTagUhm[sizeof(ECBase::ECString)] = {};
+    static const char s_nameTagUem[sizeof(ECBase::ECString)] = {};
+    static const char s_nameTagUlm[sizeof(ECBase::ECString)] = {};
+    static const char s_nameTagUhmBas[sizeof(ECBase::ECString)] = {};
+    static const char s_nameTagUemBas[sizeof(ECBase::ECString)] = {};
+    static const char s_nameTagUlmBas[sizeof(ECBase::ECString)] = {};
+    static const char s_nameTagHar[sizeof(ECBase::ECString)] = {};
+    static const char s_nameTagUh[sizeof(ECBase::ECString)] = {};
+    static const char s_nameTagUl[sizeof(ECBase::ECString)] = {};
+    static const char s_nameTagUe[sizeof(ECBase::ECString)] = {};
+    ECBase::ECString name = static_cast<const ECBase::ECString*>(resourceName)->ToLowerAscii();
+    if (name.find(*reinterpret_cast<const ECBase::ECString*>(s_nameTagUhm), 0) == -1) {
+        if (name.find(*reinterpret_cast<const ECBase::ECString*>(s_nameTagUem), 0) == -1) {
+            if (name.find(*reinterpret_cast<const ECBase::ECString*>(s_nameTagUlm), 0) == -1) {
+                if (name.find(*reinterpret_cast<const ECBase::ECString*>(s_nameTagUhmBas), 0) == -1) {
+                    if (name.find(*reinterpret_cast<const ECBase::ECString*>(s_nameTagUemBas), 0) == -1) {
+                        if (name.find(*reinterpret_cast<const ECBase::ECString*>(s_nameTagUlmBas), 0) == -1) {
+                            if (name.find(*reinterpret_cast<const ECBase::ECString*>(s_nameTagHar), 0) == -1) {
+                                if (name.find(*reinterpret_cast<const ECBase::ECString*>(s_nameTagUh), 0) == -1) {
+                                    if (name.find(*reinterpret_cast<const ECBase::ECString*>(s_nameTagUl), 0) == -1) {
+                                        if (name.find(*reinterpret_cast<const ECBase::ECString*>(s_nameTagUe), 0) == -1) {
                                             s_fullPrecisionPositions = 0;
                                             return;
                                         }
@@ -527,17 +465,17 @@ void GraphicsStructures::StreamDataXMLBuilder::ReadAttributes(const wchar_t **at
 GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(void* attributeMap)
  : XMLBuilder(InitializeXMLBuilder(this))
 {
- stdext::hash_map<std::wstring,std::wstring>& attrs = *static_cast<stdext::hash_map<std::wstring,std::wstring>*>(attributeMap);
+ StreamAttrMap& attrs = *static_cast<StreamAttrMap*>(attributeMap);
  unk18=0; unk19=0; unk1C=-1; unk24=0; unk2C=0; unk30=0; unk34=-1; unk38=0; unk3C=0; unk40=0; unk44=0; unk48=0; unk50=0; unk54=1; unk58=0; unk59=0; unk5C=0; unk60=0;
  ECBase::ECString frequency;
- if (attrs[ECBase::ECString(L"Semantic")] == L"Indices") unk18=1;
- else if (attrs[ECBase::ECString(L"Semantic")].has_text()) { unk19=1; int usage=ParseUsage(attrs[ECBase::ECString(L"Semantic")].c_str()); unk1C=usage; }
- if (attrs[ECBase::ECString(L"Type")] != ECBase::ECString("")) unk20=ParseDataType(attrs[ECBase::ECString(L"Type")].c_str());
- if (attrs[ECBase::ECString(L"Looping")] != ECBase::ECString("")) unk50=1;
- if (attrs[ECBase::ECString(L"Instance")] != ECBase::ECString("")) unk58=1;
- unk24=((String*)&attrs[ECBase::ECString(L"ElementCount")])->WideToLongSigned();
- unk38=ParsePrimitiveType(attrs[ECBase::ECString(L"PrimitiveType")].c_str());
- unk30=((String*)&attrs[ECBase::ECString(L"IndexCount")])->WideToLongSigned();
- unk34=ParseIndexFormat(attrs[ECBase::ECString(L"IndexType")].c_str());
- if(attrs.contains(ECBase::ECString(L"Frequency")) && !(frequency=attrs[ECBase::ECString(L"Frequency")]).empty()) unk54=((String*)&frequency)->WideToLongSigned();
+ if (StreamStringEqualWide(attrs[L"Semantic"], L"Indices")) unk18=1;
+ else if (StreamStringNotEqualWide(attrs[L"Semantic"], L"")) { unk19=1; int usage=ParseUsage(attrs[L"Semantic"].c_str()); unk1C=usage; }
+ if (attrs[L"Type"] != "") unk20=ParseDataType(attrs[L"Type"].c_str());
+ if (attrs[L"Looping"] != "") unk50=1;
+ if (attrs[L"Instance"] != "") unk58=1;
+ unk24=attrs[L"ElementCount"].WideToLongSigned();
+ unk38=ParsePrimitiveType(attrs[L"PrimitiveType"].c_str());
+ unk30=attrs[L"IndexCount"].WideToLongSigned();
+ unk34=ParseIndexFormat(attrs[L"IndexType"].c_str());
+ if(StreamAttrContains(attrs, L"Frequency") && !(frequency=attrs[L"Frequency"]).empty()) unk54=frequency.WideToLongSigned();
 }

@@ -14,7 +14,7 @@ public:
     // virtual ~CodexGroup();  // override slot 1 of the table at +28, 0x006F2F80 (not declared: secondary table)
     // virtual ~CodexGroup();  // override slot 0 of the table at +32, 0x006F2F90 (not declared: secondary table)
     void ClearUpdated();  // 0x006EC900
-    CodexGroup(void* n,int id);  // 0x006F2D20
+    CodexGroup(const LocString& n, int id);  // 0x006F2D20
     void* FindEntry(void* resRef);  // 0x006EC7D0
     void RefreshUpdated();  // 0x006EC880
 

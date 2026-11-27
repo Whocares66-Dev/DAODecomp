@@ -1,11 +1,12 @@
 #pragma once
 // sizeof 0x6C (structs.csv: PlotManager::PlotManager's allocation).
 #include <stddef.h>
-#include <hash_map>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashMap.h"
 #include "LocString.h"
 #include "PlotEntry.h"
+#include "Resources.h"
 
 class PlotManager {
 public:
@@ -31,13 +32,9 @@ public:
     void* FindPlot(void* key);  // 0x0075E850
     void ShowAllCodexEntries();  // 0x00760250
 
-    stdext::hash_map<ECBase::ECString, PlotEntry> plots;  // +0x0, 0x28 bytes
-    ECBase::ECString defaultKey;  // +0x28
-    PlotEntry defaultEntry;  // +0x44
-    ECBase::ECDynArray<unsigned int> resources;  // +0x5C
+    ECBase::ECHashMap<ECBase::ECString, PlotEntry> plots;  // +0x0, 0x5C bytes (hash_map + defaultKey + defaultEntry)
+    ECBase::ECDynArray<Resources> resources;  // +0x5C
 };
 typedef char PlotManager_off_plots[offsetof(PlotManager, plots) == 0x0 ? 1 : -1];
-typedef char PlotManager_off_defaultKey[offsetof(PlotManager, defaultKey) == 0x28 ? 1 : -1];
-typedef char PlotManager_off_defaultEntry[offsetof(PlotManager, defaultEntry) == 0x44 ? 1 : -1];
 typedef char PlotManager_off_resources[offsetof(PlotManager, resources) == 0x5C ? 1 : -1];
 typedef char PlotManager_size[sizeof(PlotManager) == 0x6C ? 1 : -1];

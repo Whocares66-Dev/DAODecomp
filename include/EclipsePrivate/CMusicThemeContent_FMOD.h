@@ -38,10 +38,11 @@ public:
     CMusicThemeContent_FMOD();
     void UpdateVolumeAndPitch(float param_1);
     bool CollectSyncPoints(FMOD::ChannelGroup* group);
+    bool LoadTheme();  // 0x005C27A0
     ECBase::ECString unk04;  // +0x4 own, 4 files
-    int unk20;  // +0x20 own, 4 files
-    int unk24;  // +0x24 own, 4 files
-    int unk28;  // +0x28 own, 4 files
+    FMOD::EventProject* unk20;  // +0x20 own, 4 files
+    FMOD::EventGroup* unk24;  // +0x24 own, 4 files
+    FMOD::EventGroup* unk28;  // +0x28 own, 4 files
     FMOD::Event* unk2C;
     FMOD::Event* unk30;
     FMOD::Event* unk34;

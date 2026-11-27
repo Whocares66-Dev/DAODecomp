@@ -4,10 +4,7 @@
 #include <algorithm>
 #include "CutscenePlayer.h"
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-
-namespace Stub {
-void NoOp(int x);  // 0x005BDCF0
-}
+#include "Stub.h"
 
 namespace EC { namespace Cutscene {
 template<class T> int __fastcall VectorContains(std::vector<T>* v, void*, const T* value);

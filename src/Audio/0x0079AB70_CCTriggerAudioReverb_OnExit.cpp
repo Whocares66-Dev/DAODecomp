@@ -1,84 +1,14 @@
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T> struct _Tree_iterator { int* container; int* node; };
-template<class T, class B> struct pair {
-    T first;
-    B second;
-    pair();
-};
-struct wstring {
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "CCTriggerAudioReverb.h"
+#include "CCArea.h"
+#include "CClientExoApp.h"
+#include "SoundManager.h"
+#include "ECStack.h"
 
-class CCArea;
-class CCTrigger;
-class CCObject : public CGameObject {
-public:
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual CCArea* GetArea();
-};
+template<> std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
-class Core {
-public:
-    int pad0[2];
-    int unk8;
-    template<class T> void ListRemoveValue(T* value);
-    template<class T> unsigned int* DerefValidListIterator(void* optionalIterator);
-};
-
-template<class T> class ECStack : public Core {
-public:
-    void Top(std::pair<std::_Tree_iterator<int>, bool>* out);
-};
-
-class CCArea {
-public:
-    int pad0[0x12c / 4];
-    ECStack<int> reverbStack;
-    void ApplyReverbPreset(float fadeTime);
-};
-
-class SoundManager {
-public:
-    static SoundManager* Get();
-    bool SetReverbPreset(const std::wstring& nameWString, float unused, float time);
-};
-
-class CClientExoApp {
-public:
-    CCTrigger* GetTriggerById(unsigned int id);
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-class CCTrigger : public CCObject {};
-
-class CCTriggerAudioReverb : public CCTrigger {
-public:
-    char pad0[0x510 - sizeof(CCTrigger)];
-    std::wstring reverbString;
-    void OnExit(bool controlled);
-};
-
-__forceinline void ReverbFromTrigger(CCTriggerAudioReverb* t)
+static __forceinline void ReverbFromTrigger(CCTriggerAudioReverb* t)
 {
-    std::wstring s;
+    ECBase::ECString s;
     s = t->reverbString;
     SoundManager::Get()->SetReverbPreset(s, 0.0f, -1.0f);
 }
@@ -91,12 +21,12 @@ void CCTriggerAudioReverb::OnExit(bool controlled)
         if (area != 0) {
             unsigned int v = CGameObject_data.Get();
             area->reverbStack.ListRemoveValue(&v);
-            std::pair<std::_Tree_iterator<int>, bool> it;
-            area->reverbStack.Top(&it);
+            ECBase::ECList<unsigned int>::Cursor it;
+            reinterpret_cast<ECStack<unsigned int>*>(&area->reverbStack)->Top(&it);
             if (it.second) {
-                unsigned int* p = area->reverbStack.DerefValidListIterator<int>(&it);
+                unsigned int* p = area->reverbStack.DerefValidListIterator(&it);
                 unsigned int id = *p;
-                CCTriggerAudioReverb* t = (CCTriggerAudioReverb*)g_clientExoApp->GetTriggerById(id);
+                CCTriggerAudioReverb* t = static_cast<CCTriggerAudioReverb*>(g_clientExoApp->GetTriggerById(id));
                 if (t != 0) {
                     ReverbFromTrigger(t);
                 }

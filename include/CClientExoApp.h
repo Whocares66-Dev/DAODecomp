@@ -86,6 +86,7 @@ public:
     void SetGUISystem(GUI::DragonAgeGUISystem* sys);  // 0x005D4F20
     void DestroyGUISystem();                   // 0x005D4500
     __forceinline IGUISystem* GetGUISystem() { return guiSystem; }  // inline in the exe's callers
+    __forceinline GameModeController* GetGameModeController() { return gameModeController; }  // inline in the exe's callers
 
     CCModule* GetModule();                     // 0x005D4FC0: looks up +0x2B8 (moduleId)
     void* GetCamera();                         // 0x005D5000: [[+0x114]+0x74]+0x58

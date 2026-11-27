@@ -17,6 +17,7 @@ public:
     bool Add(void* name, void* path);  // 0x004CA620
     void Clear();  // 0x004CA590
     const void* Find(const void* name);  // 0x004CA8D0
+    const ECBase::ECString& Find(const ECBase::ECString& name);  // 0x004CA8D0
     ECBase::ECString Path(const ECBase::ECString& name);  // 0x004CA780
     bool Remove(void* name);  // 0x004CA710
 

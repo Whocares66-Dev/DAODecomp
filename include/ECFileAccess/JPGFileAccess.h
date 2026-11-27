@@ -17,7 +17,7 @@ public:
     bool ReadExifMakerNote(void* p, unsigned int a, unsigned int b);  // 0x004E34C0
     unsigned char ReadExifSoftwareTag(void* p, unsigned int a, unsigned int b);  // 0x004E2A10
     bool WriteExif(void* arg);  // 0x004E2D30
-    static void __stdcall WriteExifIfAny(int arg);  // 0x004E2F30
+    void WriteExifIfAny(ImageTextInfo* arg);  // 0x004E2F30
 
     bool isDragonAgeImage;  // +0x48
     char pad49[3];

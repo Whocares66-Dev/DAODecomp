@@ -24,11 +24,11 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder {
 public:
     virtual ~PHYToXMLBuilder();  // slot 0, 0x005AE940
     virtual void GetXml(ECBase::ECString* outWString);  // override slot 1, matched, 0x005ACD50
-    virtual void* GetBlueprint(void* outBlueprintPtr);  // override slot 2, matched, 0x005AED00
+    virtual Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint();  // override slot 2, matched, 0x005AED00
     virtual void BeginRoot(void* wideName);  /* override slot 3, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::BeginRoot */
     virtual void SetObjectVolume(float value);  /* override slot 4, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetObjectVolume */
-    virtual void BeginNode(ECBase::ECString* node);  // override slot 5, matched, 0x005AEAD0
-    virtual int EndNode();  // override slot 6, matched, 0x005AEB60
+    virtual void BeginNode(const ECBase::ECString& node);  // override slot 5, matched, 0x005AEAD0
+    virtual void EndNode();  // override slot 6, matched, 0x005AEB60
     virtual void BeginCollisionObject();  // override slot 7, matched, 0x005AEB70
     virtual void SetCollisionObjectDensity(float density);  /* override slot 8, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectDensity */
     virtual void SetCollisionObjectVolume(float volume);  /* override slot 9, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectVolume */
@@ -67,7 +67,7 @@ public:
     virtual void SetD6LinearMotion(int a, int b, int c);  /* override slot 42, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearMotion */
     virtual void SetD6SwingMotion(int a, int b);  /* override slot 43, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingMotion */
     virtual void SetD6TwistMotionOrDistanceFlags(unsigned int motion);  /* override slot 44, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistMotionOrDistanceFlags */
-    virtual /*?*/ void SetD6LinearLimit(/* signature not read: see the disassembly */);  /* override slot 45, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearLimit */
+    virtual void SetD6LinearLimit(float* desc);  /* override slot 45, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearLimit */
     virtual void SetD6SwingLimits(float* a, float* b);  /* override slot 46, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingLimits */
     virtual void SetD6TwistLimits(float* a, float* b);  /* override slot 47, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistLimits */
     virtual void SetD6DriveOrientation(const float* orientation);  /* override slot 48, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveOrientation */
@@ -98,7 +98,7 @@ public:
     virtual void SetSphericalSwingLimit(void* param);  // override slot 73, matched, 0x005AE790
     virtual void SetSphericalTwistSpring(void* param);  // override slot 74, matched, 0x005AE7F0
     virtual void SetSphericalSwingSpring(void* param);  // override slot 75, matched, 0x005AE850
-    virtual /*?*/ void SetSphericalJointSpring(/* signature not read: see the disassembly */);  /* override slot 76, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring */
+    virtual void SetSphericalJointSpring(void* param);  /* override slot 76, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring */
     virtual void SetSphericalFlags(unsigned flags);  // override slot 77, matched, 0x005AE8B0
     __declspec(noalias) __declspec(noinline) bool CreateElement(void* document, void* parent, void* name, void** outElement);
     __declspec(noinline) bool SetAttribute(void* element, void* name, void* value);

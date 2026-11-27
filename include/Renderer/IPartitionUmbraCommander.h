@@ -20,10 +20,7 @@ struct IRenderableNode_data {
 };
 }
 
-struct __declspec(align(16)) Vector3 {
-    float x, y, z, w;
-    Vector3();
-};
+#include "Math/Vector3f.h"
 
 struct __declspec(align(16)) Vector4 {
     float x, y, z, w;

@@ -26,6 +26,6 @@ public:
 EC::Cutscene::Actor::ActionPlayAnimation::~ActionPlayAnimation()
 {
     Actor* a = actor;
-    a->RemoveAnimation(&a->player->blendtreeName, &name28);
+    a->RemoveAnimation(reinterpret_cast<ECBase::ECString*>(&a->player->blendtreeName), reinterpret_cast<ECBase::ECString*>(&name28));
 
 }

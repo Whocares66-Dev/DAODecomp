@@ -3,6 +3,7 @@
 // sizeof 0x380 (structs.csv / matched files), 0 virtual slots own, 19 overrides.
 #include "Math/SineFade.h"
 #include "IRoomLayout.h"
+#include "ECBase/ECDynArray.h"
 #include <string>
 #include <stddef.h>
 namespace EC { class ChunkManager; }
@@ -38,6 +39,7 @@ public:
     void StartDarknessFade(int seen, bool immediate);  // 0x005D2150
     void TakeInObjects(EC::ChunkManager* layout);  // 0x005D2970
     unsigned int ResetPendingObjects();  // 0x005D2880
+    bool EnsurePoolId(int index);  // 0x00722AE0
 
     // +0x00..+0x2E0 is IRoomLayout (seenState +0x100, loadState +0x264, requestedState +0x268 are its members)
     char pad_02E0[0x14];  // +0x2E0 nothing proves a field here
@@ -48,7 +50,7 @@ public:
     int index;  // +0x320 structs.csv
     int* modelHandles;  // +0x324 structs.csv
     Math::SineFade darknessFade;  // +0x328 structs.csv
-    char pendingObjects[16];  // +0x348 structs.csv
+    ECBase::ECDynArray<unsigned int> pendingObjects;  // +0x348 structs.csv
     char modelPlacements[12];  // +0x358 structs.csv
     float darknessLevel;  // +0x364 structs.csv
     unsigned char objectsPending;  // +0x368 structs.csv

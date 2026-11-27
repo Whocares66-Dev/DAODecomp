@@ -1,16 +1,10 @@
 #include <windows.h>
-
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+#include "GUI/GUIPaperdoll.h"
 
 class CCModule {
 public:
     char pad0[4];
-    SmartData::Attribute unk4;
+    SmartData::Attribute<void*> unk4;
 };
 
 class AIMaster {
@@ -43,10 +37,6 @@ public:
     char pad[0x50 - 0x28];
 };
 
-namespace GUI {
-}
-#define DAOH_HAS_SmartData_Attribute
-#include <GUI/GUIPaperdoll.h>
 namespace GUI {
 
 class GUICharGen {

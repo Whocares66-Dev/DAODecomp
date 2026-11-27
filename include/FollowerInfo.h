@@ -12,7 +12,7 @@ public:
     int substate;  // +0x4 structs.csv
     bool locked;  // +0x8 structs.csv
     bool followPartyLeader;  // +0x9 structs.csv
-    char pad_000A[0x2];  // +0xA to the end, nothing proves a field
+    unsigned short pad_000A;  // +0xA to the end, nothing proves a field
 };
 typedef char FollowerInfo_off_state[offsetof(FollowerInfo, state) == 0x0 ? 1 : -1];
 typedef char FollowerInfo_off_substate[offsetof(FollowerInfo, substate) == 0x4 ? 1 : -1];

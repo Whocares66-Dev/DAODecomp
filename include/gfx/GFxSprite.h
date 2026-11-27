@@ -382,6 +382,8 @@ class GFxSprite : public GFxASCharacter
     void SetMaskOwner(GFxSprite* ch);
     GFxSprite* GetMaskOwner() const;
 
+    void SetHitArea(GFxASCharacter* phitArea); // 0x0096BB70
+
     void SetScale9Grid(const GFxScale9Grid* gr);
     virtual void SetVisible(bool visible);
 

@@ -1,4 +1,5 @@
 #pragma once
+#define DAO_TUTORIALCONTROL_REAL
 #include "NoWinClassMacros.h"
 #include "SmartData/SmartObject.h"
 #include "SmartData/Attribute.h"
@@ -26,6 +27,7 @@ public:
     void ForScript_BeginTrainingStep(int a, int b, int c);        // 0x00693190
     void ForScript_SetTrainingMode(int mode);                     // 0x00692E90
     bool HandleMessage_ConsumeTutorialMessage(const ConsumeTutorialMessage& message);  // 0x00693630
+    bool HandleMessage(const ::ConsumeTutorialMessage& message);
     void RefreshPopup();                                          // 0x006931E0
     void RegisterHandler_ConsumeTutorialMessage();                // 0x006938D0
     void SendEvent(int type, CScriptEvent* ev);                   // 0x00693290

@@ -41,7 +41,8 @@ public:
     void GetDecodedOfferText(const Offer* offer, ECBase::ECString& outText);  // 0x0049A640
     void ParseEntitlementListResponse(void*xmlText);  // 0x0049E6D0
     void ReleaseAllOfferSources();  // 0x004A2BA0
-    void LoadOffers();  // 0x004A3D40
+    bool LoadOffers();  // 0x004A3D40
+    void RegisterAddInSources();  // 0x0049AA90
 
     ECBase::ECDynArray<AddInItem> addIns0;  // +0x0
     std::vector<AddInItem> addIns;  // +0x10

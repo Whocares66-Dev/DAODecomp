@@ -13,6 +13,7 @@
 #include "ECBase/ECDynArray.h"
 #include "MovementController.h"
 #include "AttackRecordList.h"
+#include "CreaturePoolRef.h"
 
 class MovementPath;
 struct MovementUpdate;
@@ -36,8 +37,10 @@ class SwitchWeaponSetNowMessage;
 class UnequipItemMessage;
 
 class AbilityMessage;
+class AnimBase;
 struct AnimEvent;
 class CAppearance;
+class TintBlock;
 class CCCreatureAppearance;
 class CastRecord;
 class AcquireAllItemsMessage;
@@ -75,6 +78,7 @@ public:
     class LockedQueue : public ChunkPool<8> {
     public:
         LockedQueue(unsigned int capacity);
+        ~LockedQueue();
     };
     // the creature's sound set: a hash map of the set's entries, its name and the default entry (0x48 bytes)
     typedef stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> > SoundSetCompare;
@@ -82,6 +86,7 @@ public:
     class SoundSetData {
     public:
         SoundSetData(Resources unused);
+        ~SoundSetData();
         SoundSetMap map;
         ECBase::ECString name;
         Resources res;
@@ -101,6 +106,7 @@ public:
     bool HandleMessage(const SwitchWeaponSetMessage& message);
     bool HandleMessage(const SwitchWeaponSetNowMessage& message);
     bool HandleMessage(const UnequipItemMessage& message);
+    CCCreature(int id, int a, int b);  // 0x006B9ED0
     virtual ~CCCreature();  // slot 0, 0x006BD4B0
     virtual CCCreature* Clone();  // covariant: Clone 0x006BD4A0 is the return adjuster (slot 1 of the table at +0x18), the body is 0x006BD3B0 (CloneObject, slot 5)
     virtual CCCreature* GetCreature();
@@ -171,6 +177,7 @@ public:
     virtual int LoadTemplate(void* resref, bool flag, void* tag);  // new slot 117, matched, 0x006A27B0
     virtual void OnCreated(int gffStruct);  // new slot 118, matched, 0x006C2010
     virtual void MarkEffectsDirty();
+    virtual unsigned int GetDefaultEffectFlags();  // SEffectsHolder override slot 3, 0x006A9000
     virtual /*?*/ void SetControllerInteractionCount(/* signature not read: see the disassembly */);
     virtual void SetAnimationPaused(unsigned char paused);
     virtual void SetMovementSpeedMultiplier(float value);
@@ -183,6 +190,7 @@ public:
     virtual void* FindItemByTag(void* tag);  // slot 1, 0x006A2E60
     virtual ItemMove TakeItemsByTag(void* tag, int count);  // slot 2, 0x006B3410
     virtual int CountItemsByTag(void* tag);  // slot 3, 0x006A2EA0
+    virtual int unk14();  // slot 5
     virtual ItemLocation* GetItemLocation();  // slot 6, 0x006BA800
     virtual void OnItemAdded(void* item);  // slot 7, 0x006A2EE0
     virtual void OnItemRemoved(void* item);  // slot 8, 0x006A2FA0
@@ -223,6 +231,8 @@ public:
     static void ClearHandItemStealth(void* item);  // 0x006BC340
     void ClearRootMotionFlags();  // 0x006A3CD0
     bool ControllerOverlaps(void* position);  // 0x006B1600
+    static void __cdecl CopyNeckTintToBody(CAppearance* appearance, AnimBase* anim, TintBlock* tintBlock);  // 0x006B7400
+    static ECBase::ECString s_tintMaskColoursParamName;  // 0x00C3549C
     void CreateBackpack();  // 0x006A29A0
     void CreateCoarseSelectionActor();  // 0x006A1730
     void CreateMeleeRings();  // 0x006AC2A0
@@ -262,6 +272,7 @@ public:
     void ForScript_RemoveItemProperty(CCItem* self, unsigned int propertyId);  // 0x006B3540
     void ForScript_SetClassRank(int classId, unsigned int rank);  // 0x006B6120
     void ForScript_SetControllable(bool value);  // 0x006A5F40
+    void ForScript_SetSoundSet(void* name, int flag);  // 0x006BD0E0
     void ForScript_SpawnBodyBag(bool flag);  // 0x006A91E0
     void ForScript_SwitchWeaponSet(unsigned int index);  // 0x006A8FA0
     void ForwardAnimationEventToMovementController(void* event);  // 0x006A05B0
@@ -343,7 +354,7 @@ public:
     bool MakeBodyfallSoundKey(unsigned int *key);  // 0x006A5AD0
     void MarkPlacementDirty(bool applyAtOnce);  // 0x0069EE60
     void CreatePhysicsController(float a, float b);
-    void SetCombatTrees(bool on);  // 0x006A7F30
+    void SetCombatTrees(int on);  // 0x006A7F30
     bool MeetsItemPropertyCondition(CCItem* item, volatile unsigned int propertyIndex);  // 0x006ACF60
     bool MeetsItemRequirement(CCItem* item, float param2);  // 0x006ACEB0
     void MoveLootToBag(CCPlaceable* bag);  // 0x006B9620
@@ -360,6 +371,7 @@ public:
     bool OnDeathblowAttackEvent(void* event);  // 0x006AABB0
     bool OnDecapitateEvent(void* event);  // 0x006AAC20
     bool OnEquipAnimationEvent(void* event);  // 0x006AAC00
+    void OnGroupChanged(unsigned int oldGroup, unsigned int newGroup);  // 0x006B8250
     void OnHealthChanged(float oldHealth, bool playEffects);  // 0x006BC4B0
     void OnItemEquipped(CCItem* item, int slot);  // 0x006C16E0
     void OnItemUnequipped(CCItem* item, int slot);  // 0x006C19F0
@@ -372,6 +384,7 @@ public:
     int PlayAttackAnimationRow(int row);  // 0x006A41A0
     bool PlayMissEvadeReaction(void* event, void* handRecord);  // 0x006AAE20
     bool PlayMovementSoundInstance(SoundEventInstance* inst, void* name, void** out);  // 0x006AA940
+    bool PlaySoundSet(int soundSetId, float volume, bool flag);  // 0x006B5740
     void PlaySoundSetVoice(int strId, unsigned char force);  // 0x0069FE50
     bool PushAside(CCCreature* other, Vector3* dir);  // 0x006AC0A0
     int QueueDriveCommand(float x, float y, float z, bool playerIssued);  // 0x006A21C0
@@ -470,6 +483,7 @@ public:
     void TickApproachTimer();  // 0x006A2D10
     int TriggerPerception(unsigned int targetId, bool partyMember, CCArea* area, CRoom* room, const Math::Vector4f& position);  // 0x006B32A0
     void TurnToAngle(float angle);  // 0x006ADE40
+    ItemMove* Unequip(ItemMove* out, CCItem* item);  // 0x006B7690
     void UpdateAbilityEffectStatus();  // 0x006BCF50
     bool UpdateApproachTimeout();  // 0x0069F150
     void UpdateBodyTilt(float dt);  // 0x006A7AE0
@@ -505,12 +519,12 @@ public:
     SmartData::Attribute<bool> isDeadAttribute;  // +0x508
     SmartData::Attribute<CCCreature*,SmartData::PointerMemberLookup> combatTarget;  // +0x518
     SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup> attributes;  // +0x528
-    SmartData::Attribute<ECBase::ECDynArray<ClassRank*>> classRanks;  // +0x544
+    SmartData::Attribute<ECBase::ECDynArray<ClassRank*>, SmartData::IndexedPointerMemberLookup> classRanks;  // +0x544
     SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup> heroicStats;  // +0x560
     SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup> heroicPartyStats;  // +0x57C
     SmartData::Attribute<PortraitProperties*,SmartData::PointerMemberLookup> portraitProperties;  // +0x598
     SmartData::Attribute<int> floatyType;  // +0x5A8
-    SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo*> > effectList;  // +0x5B8
+    SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo*>, SmartData::IndexedPointerMemberLookup> effectList;  // +0x5B8
     SmartData::Attribute<bool> paralyzed;  // +0x5D4
     SmartData::Attribute<bool> poisoned;  // +0x5E4
     SmartData::Attribute<bool> canChangeEquipment;  // +0x5F4
@@ -523,8 +537,8 @@ public:
     SmartData::Attribute<ECBase::ECString> currentActionIcon;  // +0x688
     SmartData::Attribute<TlkString> pendingAction;  // +0x6B0
     SmartData::Attribute<ECBase::ECString> pendingActionIcon;  // +0x6E4
-    int minimizedSkillHeaders[7];  // +0x70C
-    int minimizedTalentHeaders[7];  // +0x728
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short> >, SmartData::IndexedMemberLookup> minimizedSkillHeaders;  // +0x70C
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short> >, SmartData::IndexedMemberLookup> minimizedTalentHeaders;  // +0x728
     SyncAlign syncAlign;  // +0x744
     SmartData::Attribute<float> abilityUpkeepCost;  // +0x754
     PlayerSteering* playerSteering;  // +0x764
@@ -552,7 +566,7 @@ public:
     CAppearance* appearanceSnapshot;  // +0x7B8 (SnapshotAppearance 0x0069F3A0: new CAppearance, CAppearance::CopyFrom 0x0074A610 from +0x7B0)
     int unk7BC;  // +0x7BC
     MovementPath* movementPath;  // +0x7C0
-    SmartData::Attribute<CCCreatureStats*> stats;  // +0x7C4
+    SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup> stats;  // +0x7C4
     unsigned char charType;  // +0x7D4
     unsigned char unk7D5[0x3];
     int unk7D8;  // +0x7D8
@@ -592,7 +606,7 @@ public:
     bool unk969;  // +0x969
     unsigned short unk96A;
     ECBase::ECString soundSetName;  // +0x96C (PlaySoundSetVoice 0x0069FE50 copies it with ECString's pool-allocator copy)
-    std::wstring soundSetName_988;  // +0x988
+    ECBase::ECString soundSetName_988;  // +0x988
     SoundSetData soundSetData;  // +0x9A4
     int unk9EC;  // +0x9EC
     __m128 vel9F0;  // +0x9F0
@@ -615,7 +629,7 @@ public:
     unsigned short unkB42;
     MeleeRings meleeRings;  // +0xB44
     AttackRecordList attackRecords;  // +0xB54
-    CreaturePool* creaturePoolRef;  // +0xB60
+    CreaturePoolRef creaturePoolRef;  // +0xB60
     SubActionProgress* subActionProgress;  // +0xB64
     int lightSubsetIndex;  // +0xB68
     unsigned char surfaceSoundRow;  // +0xB6C
@@ -634,9 +648,9 @@ public:
     int combatantType;  // +0xBD4
     int canDiePermanently;  // +0xBD8
     int unkBDC;  // +0xBDC
-    SmartData::Attribute<Equipment*> equipment;  // +0xBE0
-    SmartData::Attribute<Inventory*> inventory;  // +0xBF0
-    SmartData::Attribute<PartyTactics*> tactics;  // +0xC00
+    SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup> equipment;  // +0xBE0
+    SmartData::Attribute<Inventory*, SmartData::IndexedPointerMemberLookup> inventory;  // +0xBF0
+    SmartData::Attribute<PartyTactics*, SmartData::PointerMemberLookup> tactics;  // +0xC00
     int unkC10;  // +0xC10
     int unkC14;  // +0xC14
     DefaultSet<int> perceivedIds;  // +0xC18
@@ -673,7 +687,7 @@ public:
     unsigned short unkC96;
     float heartbeatPeriod;  // +0xC98
     float heartbeatTimer;  // +0xC9C
-    std::vector<std::wstring> temporaryAnimationTrees;  // +0xCA0
+    ECBase::ECDynArray<ECBase::ECString> temporaryAnimationTrees;  // +0xCA0
     unsigned int equippableSlotMask;  // +0xCB0
     SmartData::Attribute<bool> showAsAllyOnMap;  // +0xCB4
     bool equippedItemsScaled;  // +0xCC4

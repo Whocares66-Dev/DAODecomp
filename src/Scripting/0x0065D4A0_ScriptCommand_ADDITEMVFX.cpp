@@ -1,10 +1,7 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-// Supplement nonvirtual declarations absent from the verified header.
-#define WriteToSave(arg) WriteToSave(arg); void AddEffect(CGameEffect* effect)
 #include "EffectList.h"
 #include "SEffectsHolder.h"
-#undef WriteToSave
 
 class GameObject {
 public:

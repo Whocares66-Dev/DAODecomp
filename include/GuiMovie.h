@@ -76,6 +76,7 @@ public:
     void ProcessRemoveTokenObserverBatch();                                 // 0x0051AC10
     void RemoveTokenObserver(ECBase::ECString* label);                      // 0x0051AB70, ret 4 (the key of StringMap::FindOrDefault 0x00680000)
     void RemoveTokenObserverByID(unsigned int id);                          // 0x0051ABC0, ret 4
+    Multithreading::SynchSafePointer<int> BindRenderTargetImage(const ECBase::ECString& imageName, int width, int height);  // 0x0051A5D0
 
     ECBase::ECString name;                  // +0x00, 0x1C: copy constructor 0x004C2510 at 0x0051A078 (structs.csv)
     GPtr<GFxMovieView> movieView;           // +0x1C: mov [esi+0x1C],ebp at 0x0051A093 after the inline AddRef; released by the

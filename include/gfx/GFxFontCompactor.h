@@ -3,6 +3,7 @@
 
 #include "gfx/GContainers.h"
 #include "gfx/GFxFont.h"
+#include "gfx/GFxPathDataStorage.h"
 #include "gfx/GFxString.h"
 #include "gfx/GRefCount.h"
 #include "gfx/GTLTypes.h"
@@ -10,6 +11,8 @@
 class GFxFontCompactor : public GRefCountBase<GFxFontCompactor>
 {
 public:
+    typedef GPodBVector<UByte, 12> ContainerType;
+
     struct VertexType
     {
         SInt16 x, y;
@@ -21,14 +24,88 @@ public:
         UInt DataSize;
     };
 
-    UInt8 pad10[0x10];
-    GPodBVector<VertexType, 6> TmpVertices;   // +0x20
-    GPodBVector<ContourType, 6> TmpContours;  // +0x34
-    GPodBVector<VertexType, 6> TmpVertices2;  // +0x48
+    struct GlyphInfoType
+    {
+        UInt16 GlyphCode;
+        UInt16 AdvanceX;
+        UInt   GlobalOffset;
+    };
 
-    void normalizeLastContour();                                // 0x009D9AC0
-    void LineTo(SInt16 x, SInt16 y);                            // 0x009D9F10
-    void QuadTo(SInt16 cx, SInt16 cy, SInt16 ax, SInt16 ay);    // 0x009D9FD0
+    struct KerningPairType
+    {
+        UInt16 Char1, Char2;
+        SInt   Adjustment;
+    };
+
+    struct ContourKeyType
+    {
+        const GFxFontCompactor* pCoord;
+        UPInt HashValue;
+        UInt  DataStart;
+
+        ContourKeyType() : pCoord(0), HashValue(0), DataStart(0) {}
+        ContourKeyType(const GFxFontCompactor* p, UPInt hash, UInt start)
+            : pCoord(p), HashValue(hash), DataStart(start) {}
+
+        UPInt operator()(const ContourKeyType& data) const
+        {
+            return data.HashValue;
+        }
+
+        bool operator==(const ContourKeyType& cmpWith) const
+        {
+            return pCoord->contoursEqual(DataStart, cmpWith.pCoord, cmpWith.DataStart);
+        }
+    };
+
+    struct GlyphKeyType
+    {
+        const GFxFontCompactor* pCoord;
+        UPInt HashValue;
+        UInt  DataStart;
+
+        GlyphKeyType() : pCoord(0), HashValue(0), DataStart(0) {}
+        GlyphKeyType(const GFxFontCompactor* p, UPInt hash, UInt start)
+            : pCoord(p), HashValue(hash), DataStart(start) {}
+
+        UPInt operator()(const GlyphKeyType& data) const
+        {
+            return data.HashValue;
+        }
+
+        bool operator==(const GlyphKeyType& cmpWith) const
+        {
+            return pCoord->glyphsEqual(DataStart, cmpWith.pCoord, cmpWith.DataStart);
+        }
+    };
+
+    typedef GTL::ghash_set<ContourKeyType, ContourKeyType> ContourHashType;
+    typedef GTL::ghash_set<GlyphKeyType, GlyphKeyType> GlyphHashType;
+
+    GFxPathDataEncoder<ContainerType> Encoder;  // +0x10
+    GFxPathDataDecoder<ContainerType> Decoder;  // +0x14
+    ContourHashType ContourHash;                // +0x18
+    GlyphHashType   GlyphHash;                  // +0x1C
+    GPodBVector<VertexType, 6> TmpVertices;     // +0x20
+    GPodBVector<ContourType, 6> TmpContours;    // +0x34
+    GPodBVector<VertexType, 6> TmpVertices2;    // +0x48
+    GTL::ghash_set<UInt16> GlyphCodes;          // +0x5C
+    GPodBVector<GlyphInfoType, 6> GlyphInfoTable; // +0x60
+    GPodBVector<KerningPairType, 6> KerningTable; // +0x74
+    UInt FontStartPos;                          // +0x88
+    UInt FontNumGlyphs;                         // +0x8C
+    UInt FontTotalGlyphBytes;                   // +0x90
+    UInt FontMetricsPos;                        // +0x94
+
+    void computeBounds(int* x1, int* y1, int* x2, int* y2) const;                   // 0x009D7140
+    bool contoursEqual(UInt pos1, const GFxFontCompactor* p2, UInt pos2) const;     // 0x009D76C0
+    UPInt computeContourHash(UInt pos) const;                                       // 0x009D7830
+    UPInt computeGlyphHash(UInt pos) const;                                         // 0x009D81E0
+    bool glyphsEqual(UInt pos1, const GFxFontCompactor* p2, UInt pos2) const;       // 0x009D8230
+    void normalizeLastContour();                                                    // 0x009D9AC0
+    void LineTo(SInt16 x, SInt16 y);                                                // 0x009D9F10
+    void QuadTo(SInt16 cx, SInt16 cy, SInt16 ax, SInt16 ay);                        // 0x009D9FD0
+    void EndGlyph(bool mergeContours);                                              // 0x009DA7E0
 };
 
 struct GFxCharRange
@@ -73,6 +150,24 @@ public:
     {
         return ReadUInt16(GlyphTableOffset + glyphIndex * 8);
     }
+
+    struct GlyphReader
+    {
+        const ContainerType* pContainer;
+        UInt pos;
+        SInt16 x1, y1, x2, y2;
+        SInt x, y;
+        UInt contours;
+        UInt edges;
+        UInt edgePos;
+        bool inlineEdges;
+
+        GlyphReader(const ContainerType* c);
+        void ReadEdge(SInt* edge);
+        void NextContour();
+    };
+
+    void AcquirePath(UInt glyphIndex, GlyphReader* reader) const;
 };
 
 class GFxFontDataCompactedSwf : public GFxFont

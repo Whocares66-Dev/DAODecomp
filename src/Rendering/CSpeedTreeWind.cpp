@@ -14,28 +14,15 @@ static __forceinline unsigned char ReadByteId(StructReader& reader, unsigned id,
 }
 }
 namespace ECBase { template<class T> T ECDynArray<T>::s_default; }
-__forceinline float* Vector3::UnitX()
-{
-    static Vector3 s_vector;
-    static unsigned s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        s_vector.x = 1.0f;
-        s_vector.y = 0.0f;
-        s_vector.z = 0.0f;
-    }
-    return &s_vector.x;
-}
-
 
 Vector3* Vector3::Normalized(Vector3* __restrict out, const Vector3* v)
 {
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f) {
-        float* u = Vector3::UnitX();
-        out->x = u[0];
-        out->y = u[1];
-        out->z = u[2];
+        Vector3* u = Vector3::UnitX();
+        out->x = u->x;
+        out->y = u->y;
+        out->z = u->z;
         return out;
     }
     float len = (float)sqrt((double)lenSq);
@@ -293,13 +280,13 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void* name) {
  Gff4::ImageView& image=input.image; unsigned size=resource.Size(); image.data=resource.Data(); image.size=size;
  if (!image.IsValid()) return false; {
  Gff4::StructReader& reader=input.reader; image.GetRootStructReader(&reader);
- struct { ::Vector3 v; ::Vector3 d; int view[4]; } vectors;
- ::Vector3& v=vectors.v; ::Vector3& d=vectors.d; ::Vector3& temp=*(::Vector3*)vectors.view; int* view=vectors.view;
+ struct { ClothDirection v; ClothDirection d; int view[4]; } vectors;
+ ClothDirection& v=vectors.v; ClothDirection& d=vectors.d; ::Vector3& temp=*(::Vector3*)vectors.view; int* view=vectors.view;
 
  input.settings.def=0.0f; input.settings.def=Gff4::ReadFloatId(reader, 0x55f3,&input.settings.def,&d);
  d.x=0.0f; d.y=0.0f; d.z=0.0f;
  reader.ReadFloatVector3(&v,reader.GetTemplateView(view)->FindFieldById(0x55f4),&d.x);
- *(__m128*)&v=*(__m128*)::Vector3::Normalized(&temp,&v); SetStrengthAndDirection(input.settings.def,&v,true);
+ *(__m128*)&v=*(__m128*)::Vector3::Normalized(&temp,(const ::Vector3*)&v); SetStrengthAndDirection(input.settings.def,&v,true);
  input.settings.def=0.0f; input.settings.a=Gff4::ReadFloatId(reader, 0x55fa,&input.settings.def,view);
  input.settings.def=0.0f; input.settings.b=Gff4::ReadFloatId(reader, 0x55fb,&input.settings.def,view);
  input.settings.def=0.0f; input.settings.c=Gff4::ReadFloatId(reader, 0x55fc,&input.settings.def,view);

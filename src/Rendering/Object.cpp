@@ -2686,3 +2686,10 @@ void GraphicsStructures::Object::SetVfxMeshColorOnNodes(void* color)
         renderableNodes[i]->slot0A(color);
     }
 }
+
+// From src/Rendering/0x0054F790_GraphicsStructures_Object_AsAnimatable.cpp
+// FUNCTION: 0x0054F790
+Graphics::IAnimatable* GraphicsStructures::Object::AsAnimatable()
+{
+    return this;
+}

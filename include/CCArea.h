@@ -22,6 +22,7 @@
 // function proves them (dev: tools/classview.py CCArea lists every member seen so far).
 
 #include <stddef.h>
+#include <set>
 #include "SmartData/SmartObject.h"
 #include "CGameObject.h"
 #include "CResARE.h"
@@ -30,13 +31,18 @@
 #include "Math/Vector3.h"
 #include "Math/CollisionOutputParameter.h"
 #include "ECBase/ECString.h"
+#include "Core/ListQueue.h"
+#include "LocString.h"
+#include "Container12.h"
+#include "ScriptVariableTable.h"
+#include "Resources.h"
 
 class IKDNode;
 class CCObject;
 class MovementPath;
 class OnMinimapScaleChangedMessage;
 class CScriptEvent;
-class CreatureTreeEntry;
+struct CreatureTreeEntry { int unk0[2]; };
 class EventListenerEntry;
 class HitInfo;
 class KDCreatureList;
@@ -49,7 +55,6 @@ struct PooledVfx {
     unsigned char free;
 };
 class QuerySphere;
-class Resources;
 class Room;
 class IRoomLayout;
 class KDCreatureBranch;
@@ -65,6 +70,7 @@ namespace Graphics { class ISceneInstance; class Texture; }
 namespace EC { class ChunkManager; }
 #include "Map.h"
 #include "StringMap.h"
+#include "NamedHashMap.h"
 #include <vector>
 // The team map of an object type: Map<int,?> (GetTeam 0x0066E3D0 passes GetTeamMapForType's result to Map<int,?>::FindValue
 // 0x005D0AB0); each value is a team's vector of objects (Core::MapEraseDeleteVector<int,?> 0x00680DE0 deletes it).
@@ -79,11 +85,11 @@ public:
     void RemoveCreature(KDCreatureNode* node, void* creature);            // 0x0067B4F0
     void RemoveFromCreatureTree(void* creature);                          // 0x0067D0F0
     void RestoreStateOnObjects();                                         // 0x0067C0D0
-    void GetReverbPresetAtPoint(float* point, ECBase::ECString* outName);  // reverb preset name at a point (0x006AA4D0 calls it)
+    void GetReverbPresetAtPoint(float* point, ECBase::ECString* outName);  // 0x0067DCB0
     // CCCreature::SnapToGround 0x006B1790: a free spot near pos along dir / a safe location around position
     int NearestFree(const Math::Vector4f* pos, const Math::Vector4f* dir, float radius, MovementPath* path, int reachable, Math::Vector4f* out);
     int GetSafeLocation(const Math::Vector4f* position, float maxRadius, MovementPath* path, int reachable, Math::Vector4f* out, bool snap, int creatureCheck, float minRadius);
-    void RemoveObject(unsigned int objectId);                             // 0x0068B050
+    int RemoveObject(unsigned int objectId);                              // 0x0068B050
 
 
     void ActivateSavingPrevious();  // 0x00707040
@@ -102,10 +108,22 @@ public:
     static KDCreatureBranch* BuildCreatureTreeNode(CCArea* self, KDCreatureList* a, KDCreatureList* b, int flag);  // 0x00685D20
     static void* __cdecl BuildSaveTemplate(void* definition_arg);  // 0x00686490
     CCArea(ResRef resref,int unused,unsigned id);  // 0x00688CB0
-    CCArea* CopyArea(const CCArea& source);  // 0x0068C1E0
+    virtual ~CCArea();  // 0x0068A7E0
+    virtual int vf08();  // CGameObject slot 2, 0x0079AF30
+    virtual void* AsEffectsHolder();  // CGameObject slot 15
+    virtual void GetDebugString(void*);  // CGameObject slot 24
+    virtual EffectList* GetEffectList();  // EffectsHolder slot 2, 0x00689A90
+    virtual unsigned int Get();  // SEffectsHolder slot 8
+    virtual void RunEventScript(int);  // SEffectsHolder slot 10
+    virtual void* GetObjectTimer();  // SEffectsHolder slot 11
+    virtual Messages::ClassInfo* GetClassInfo();  // SmartObject slot 0
+    virtual int RegisterClass();  // SmartObject slot 2
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()  // StaticClassInfo 0x0067A5E0
+    // 0x0068C1E0: compiler-generated copy constructor CCArea(const CCArea&)
     void* CreateObject(int type, ResRef* templateRef, const Math::Vector4f* position);  // 0x00687830
     CCObject* CreateObjectFromTemplate(int type, ResRef* templateRef, const Math::Vector4f* position);  // 0x006861F0
     bool CreatePool(ResRef* name, unsigned int size);  // 0x00687410
+    void CreaturesInTheWay(CCCreature* creature, const Math::Vector4f* pos, int zero, ECBase::ECDynArray<CCCreature*>* out);  // 0x0073F230
     static int __stdcall CreatureContactTest(MovementPath* mover, const float* position, unsigned int id, float x, float y, float radius, int distanceMode, int discMode, unsigned int* outId);  // 0x0073D570
     void DeleteListedObjects();  // 0x0067CBA0
     void DeleteObjectById(unsigned int id);  // 0x0067AE60 (DeleteListedObjects 0x0067CBE2: one id pushed, ecx = this)
@@ -115,6 +133,7 @@ public:
     virtual CCArea* Clone();  // covariant, see the SmartObject table above
     static PooledVfx s_emptyPooledVfx;  // 0x00C34D50: StopVfxByKey 0x0067D110's out-of-range element of pooledVfx
     void DestroyAllMobileObjects();  // 0x0067FB90
+    void DestroyContents();  // 0x00684760
     void DestroyMobileObject(unsigned int id);  // 0x0067FB20
     void DestroyOwnedObjects();  // 0x0067F5F0
     bool FanSearch(const Math::Vector4f* start, const Vector3* direction, float maxDistance, MovementPath* path, Math::Vector4f* result);  // 0x0073DF70
@@ -138,10 +157,11 @@ public:
     unsigned int GetRoomCount();  // 0x0067B4B0
     int GetRoomIdAt(void* point);  // 0x0067B3D0
     void* GetTeam(int teamId, int teamType);  // 0x0066E3D0
-    // SEffectsHolder overrides (CCArea::vftable_at_cc 0x00B0DE7C: slot 9 0x006898D0, slot 15 0x0067AB40, slot 16 0x0067C070)
+    // SEffectsHolder overrides (CCArea::vftable_at_cc 0x00B0DE7C: slot 9 0x006898D0, slot 15 0x0067AB40, slot 16 0x0067C070, slot 17 0x00695360)
     unsigned char GetObjectType();  // 0x006898D0
     int CreateVisualForEffect(void* effect);
     int CreateVisual(int a0, int a1, int a2, int a3, int a4);
+    virtual void RemoveVfx(int handle, int immediate);  // 0x00695360
     TeamMap* GetTeamMapForType(int object_type);  // 0x006863C0
     void HandleEvent(int type, int a2, void** p, int a4, int a5);  // 0x0067F180 (library name; was EventHandler)
     int ResortObjectByX(void* object);  // 0x0067F660 (ret 4)
@@ -157,10 +177,11 @@ public:
     static bool __stdcall ImportanceFilterMatches(int importance, int areaMinImportance, int mode);  // 0x0067A170
     bool IsChunkedLayout();  // 0x0067B4D0
     static bool IsCurrentAreaRoomLevel();  // 0x0067B860
-    bool IsEventTypeEnabled(int eventType);  // 0x006800F0
+    int IsEventTypeEnabled(int eventType);  // 0x006800F0
     int IsLocationSafe(Math::Vector4f* param_1, MovementPath* param_2, bool param_3);  // 0x0073DE70
     bool IsSegmentClear(void* from, void* to);  // 0x0067C530
     bool IsSegmentClearExceptMover(void* from, void* to, void* controller, bool excludeCreatures);  // 0x0067CFA0
+    bool IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, void* mover, int limitToStartRadii, int testPushAside, void* outBlockerId, int testWalkTarget);  // 0x0073D780
     unsigned char LineOfSight(void* from, void* to, Math::Vector4f* out, int ignoreId, int flags);  // 0x0067C3F0
     bool LineOfSightRaised(float* from, float* to, int mask, float fromRaise, float toRaise, unsigned int flags);  // 0x0067C610
     bool LoadLayout(void* are_gff);  // 0x0067F290
@@ -173,11 +194,15 @@ public:
     bool RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* outB, HitInfo* info);  // 0x006851D0
     int ReadAreaEffectList(void* areStruct, Gff4::BlockRef* saveStructPtr);  // 0x0067E0D0
     int ReadAreaFields(unsigned* are_gff);  // 0x00682A70
+    void ReadCreatureList(void* areStruct, void* saveStructPtr);  // 0x00683820
     void ReadFromSave(unsigned int* areStruct, Gff4::BlockRef* save);  // 0x006882C0
+    void ReadPlaceableList(void* areStruct, void* saveStructPtr);  // 0x00683380
     // the explored map's bytes as an ECDynArray (0x00681F87: ECDynArray<unsigned char>::ECDynArray(unsigned int) 0x00485630 on the hidden result)
     static ECBase::ECDynArray<unsigned char> __stdcall ReadSavedAreaMap(Gff4::BlockRef saved);  // 0x00681F50
     int ReadSoundList(unsigned int* areStruct, Gff4::BlockRef* saveStructPtr);  // 0x0067DA40
     int ReadStoreList(unsigned int* tree, Gff4::BlockRef* structRef);  // 0x0067AC00
+    void ReadTriggerList(void* areStruct, void* saveStructPtr);  // 0x00687AC0
+    void ReadWaypointList(void* areStruct, void* saveStructPtr);  // 0x0067DE40
     void RebuildCreatureTree();  // 0x00686C10
     void RegisterDoorBetweenRooms(unsigned int doorId, unsigned int roomA, unsigned int roomB);  // 0x0068C190
     void RegisterHandler_OnMinimapScaleChangedMessage();  // 0x0067D3B0
@@ -202,6 +227,7 @@ public:
     unsigned char SetMusicVolumeStateByTag(const ECBase::ECString& tag, int state);  // 0x0067C2E0
     void SetSceneActive(bool active);  // 0x0067C3B0
     void SetSoundsAndMusicActive(bool active);  // 0x0067C160
+    void SpatialQueryNode(void* node, ECBase::ECDynArray<CreatureTreeEntry>* result, int a3, float* center, float radius2);  // 0x00685B50
     std::vector<CreatureTreeEntry>* SpatialQuerySphere(int unused, QuerySphere* sphere);  // 0x00686F70
     void StopVfxByKey(int key);  // 0x0067D110
     void SuspendForCutscene(int emit);  // 0x0067C980
@@ -209,20 +235,28 @@ public:
     void UnregisterEventListener(unsigned int listener_id, int event_id);  // 0x0067FAF0
     void UnregisterFromWorld();  // 0x0067C130
     int Update(int unused);  // 0x0068AF30
+    int Update(float dt);  // 0x0068AF30
     void UpdateLayout();  // 0x0067B200
     int UpdateTimerAndEffects();  // 0x0067A050
     void UpdateTriggersAtListener(void* position);  // 0x00682020
-    static void VisitCreatures_NoOp();  // 0x0073D710
+    void VisitCreatures_NoOp();  // 0x0073D710
     int WalkLine(const Vector3& start, const Vector3& end, const float& width, float height, Math::CollisionOutputParameter* collision);  // 0x00685920
     bool WalkRoomsForSight(Room* roomp, Room* originRoom, unsigned int targetRoomId);  // 0x00686A70
     int WalkSegment(const Vector3& start, const Vector3& end, float height, Math::CollisionOutputParameter* collision);  // 0x00685790
-    // data members at their proven offsets; size of base CGameObject unknown: members below its end may be listed
-    unsigned char reverbStack[0xC];  // +0x12C (an ECStack<int>, type not declared yet)
-    unsigned char unk138[0x48];
+    struct StageEntry {
+        Vector3 position;
+        Vector3 direction;
+        ECBase::ECString tag;
+        ECBase::ECString resource;
+    };
+    // data members at their proven offsets
+    Core::ListQueue<unsigned int> reverbStack;  // +0x12C
+    ECBase::ECString unk13C;  // +0x13C
+    LocString areaName;  // +0x158
     ECBase::ECString tag;  // +0x180
-    int unk19C;
+    void* unk19C;  // +0x19C
     ECBase::ECString layoutName;  // +0x1A0 (CCArea::LoadLayout 0x0067F290)
-    int unk1BC;
+    Container12 unk1BC;  // +0x1BC
     ECBase::ECDynArray<unsigned int> triggerAndAreaOfEffectIds;  // +0x1C0 (structs.csv): GetAreasOfEffectAffecting 0x0073EFE0 walks +0x1C4..+0x1C8, CCTrigger::SetLocation pushes at 0x0079B710
     // the creature pools by template name: AddPooledObject 0x00687360 calls hash_map<std::wstring,?>::count 0x005066E0,
     // StringMap<?>::Insert 0x005CB460 and FindOrDefault 0x00680000 on this+0x1D0 and appends to the 0x10-byte
@@ -233,38 +267,52 @@ public:
     // the team maps by object type: GetTeamMapForType 0x006863C0 calls Map<int,?>::FindValue 0x005D0AB0 on this+0x218 and
     // inserts a new 0x14-byte TeamMap into its tree (std::map::insert 0x00A5F4B0)
     Map<int, TeamMap*> teamMaps;  // +0x218
-    unsigned char unk22C[0x8];
+    unsigned char unk22C;  // +0x22C
+    int unk230;  // +0x230
     int loadedFromSave;  // +0x234
-    unsigned char unk238[0x8];
-    ECBase::ECDynArray<unsigned int> waitingPlaceables;  // +0x240
-    ECBase::ECDynArray<unsigned int> waitingCreatures;  // +0x250
-    unsigned char unk260[0xD4];
+    unsigned short loadScreenId;  // +0x238
+    int importanceFilter;  // +0x23C
+    ECBase::ECDynArray<unsigned int*> waitingPlaceables;  // +0x240
+    ECBase::ECDynArray<unsigned int*> waitingCreatures;  // +0x250
+    ScriptVariableTable variableTable;  // +0x260
     unsigned char isCurrent;  // +0x334 (SetCurrent 0x006880E0 compares the new value with it and stores it, a byte)
-    unsigned char unk335[0x3];
-    unsigned char unk338[0x10];
+    ECBase::ECDynArray<unsigned int> trapIds;  // +0x338
     ECBase::ECDynArray<unsigned int> reverbTriggerIds;  // +0x348
     ECBase::ECDynArray<unsigned int> volumeTriggerIds;  // +0x358
-    char unk368[16];  // +0x368
+    ECBase::ECDynArray<unsigned int> soundsRegionsAtListener;  // +0x368
     std::vector<unsigned int>* reverbTriggersNow;  // +0x378
     std::vector<unsigned int>* reverbTriggersBefore;  // +0x37C
-    unsigned char unk380[0xC];
+    int unk380;  // +0x380
+    int unk384;  // +0x384
+    int unk388;  // +0x388
     ECBase::ECString eventScriptName;  // +0x38C (ScriptCommand::HANDLEEVENT_STRING 0x006589F5: ECString::operator= 0x004C2AB0 from it)
-    unsigned char unk3A8[0xC];
-    std::vector<EventListenerEntry*> eventListeners;  // +0x3B4
+    std::set<int> disabledEvents;  // +0x3A8
+    ECBase::ECDynArray<EventListenerEntry*> eventListeners;  // +0x3B4
     CScriptEvent* currentEvent;  // +0x3C4
     CScriptEvent* redirectedEvent;  // +0x3C8
-    unsigned char unk3CC[0x34];
+    int unk3CC;  // +0x3CC
+    int unk3D0;
+    int unk3D4;
+    int unk3D8;
+    float unk3DC;
+    float unk3E0;
+    float unk3E4;
+    int unk3E8;
+    int unk3EC;
+    int unk3F0;
+    int unk3F4;
+    int unk3F8;
+    unsigned char updateActive;  // +0x3FC
     ObjectTimer* objectTimer;  // +0x400
     ECBase::ECDynArray<unsigned int> soundObjectIds;  // +0x404
-    ECBase::ECDynArray<std::wstring> reverbPresets;  // +0x414
+    ECBase::ECDynArray<ECBase::ECString> reverbPresets;  // +0x414
     ECBase::ECString reverbPreset;  // +0x424 (0x0067A080 passes it to SoundManager::SetReverbPreset(const ECString&) 0x005B7790)
     ECBase::ECString musicPreset;  // +0x440 (SetSoundsAndMusicActive 0x0067C160 passes it to MusicController::SetTheme(ECString&) 0x005BB510)
     unsigned char sceneActive;  // +0x45C
-    unsigned char unk45D[0x3];
     // +0x460: unsigned ids: CCArea::RoomsSeen 0x006888D0 passes it the address of an element of its found list, whose
     // out-of-range element is ECDynArray<unsigned int>::s_default (0x00C313C0)
     ECBase::ECDynArray<unsigned int> roomsViewed;
-    ECBase::ECDynArray<int> visitedRoomIds;  // +0x470
+    ECBase::ECDynArray<unsigned int> visitedRoomIds;  // +0x470
     SmartData::Attribute<ECBase::ECString> resRefAttribute;  // +0x480
     SmartData::Attribute<ECBase::ECString> nameAttribute;  // +0x4A8
     SmartData::Attribute<ECBase::ECString> minimapAttribute;  // +0x4D0
@@ -282,7 +330,7 @@ public:
     float minimapScale;  // +0x574 (0x0067A370 stores it with fstp)
     float mapPixelsX;  // +0x578
     float mapPixelsY;  // +0x57C
-    int unk580;
+    Resources resources;  // +0x580
     void* creatureTree;  // +0x584
     ECBase::ECDynArray<KDCreatureNode*> treeLeavesByY;  // +0x588
     ECBase::ECDynArray<KDCreatureNode*> treeLeavesByX;  // +0x598
@@ -291,11 +339,14 @@ public:
     // this+0x5B8 by type * 0x10 (treeNodesUsed by type * 4), one s_default (0x00C34D34) for both element types
     ECBase::ECDynArray<IKDNode*> nodePools[2];  // +0x5B8
     unsigned int treeNodesUsed[2];  // +0x5D8
-    unsigned char unk5E0[0x14];
+    int unk5E0;  // +0x5E0
+    int unk5E4;  // +0x5E4
+    int unk5E8;  // +0x5E8
+    int unk5EC;  // +0x5EC
+    int unk5F0;  // +0x5F0
     Renderer::FrameBufferEffects* frameEffects;  // +0x5F4
-    ECBase::ECDynArray<void*> ownedObjects;  // +0x5F8
+    ECBase::ECDynArray<CGameObject*> ownedObjects;  // +0x5F8
     unsigned char unk608;  // +0x608
-    unsigned char unk609[0x3];
     ECBase::ECDynArray<int> lastPartyRooms;  // +0x60C
     ECBase::ECDynArray<int> partyRooms;  // +0x61C
     Graphics::ISceneInstance* scene;  // +0x62C
@@ -307,15 +358,18 @@ public:
     DoorMap doorsBetweenRooms;  // +0x634
     EC::ChunkManager* chunkManager_658;  // +0x658
     EffectList* effectList;  // +0x65C
-    unsigned char unk660[0x10];
+    unsigned int flags;  // +0x660
+    unsigned int unk664;  // +0x664
+    unsigned int unk668;  // +0x668
+    unsigned int noRest;  // +0x66C
     ECBase::ECDynArray<unsigned int> staticObjectIds;  // +0x670
     ECBase::ECDynArray<unsigned int> creatures;  // +0x680
     ECBase::ECDynArray<unsigned int> objectIds;  // +0x690
-    unsigned char unk6A0[0x10];
+    ECBase::ECDynArray<StageEntry> stages;  // +0x6A0
     int objectCursor;  // +0x6B0 (GetFirstObjectId 0x0067CC00: mov dword [esi+0x6b0],0; GetNextObjectId 0x0067CC80 increments it and compares it signed with objectIds' size)
     int areaId;  // +0x6B4 (0x0067AFD0: the id it looks up in CRules table 0xE1)
     ECBase::ECString colorCurveName;  // +0x6B8 (0x0067AFD0 assigns it with ECString::operator= 0x004C2AB0)
-    int unk6D4;
+    unsigned char unk6D4;  // +0x6D4
     ECBase::ECDynArray<PooledVfx> pooledVfx;  // +0x6D8
     // static_assert(sizeof(CCArea) == 0x6E8);  // structs.csv
 };
@@ -330,7 +384,7 @@ typedef char CCArea_waitingCreatures_at_0x250[offsetof(CCArea, waitingCreatures)
 typedef char CCArea_isCurrent_at_0x334[offsetof(CCArea, isCurrent) == 0x334 ? 1 : -1];
 typedef char CCArea_reverbTriggerIds_at_0x348[offsetof(CCArea, reverbTriggerIds) == 0x348 ? 1 : -1];
 typedef char CCArea_volumeTriggerIds_at_0x358[offsetof(CCArea, volumeTriggerIds) == 0x358 ? 1 : -1];
-typedef char CCArea_unk368_at_0x368[offsetof(CCArea, unk368) == 0x368 ? 1 : -1];
+typedef char CCArea_soundsRegionsAtListener_at_0x368[offsetof(CCArea, soundsRegionsAtListener) == 0x368 ? 1 : -1];
 typedef char CCArea_reverbTriggersNow_at_0x378[offsetof(CCArea, reverbTriggersNow) == 0x378 ? 1 : -1];
 typedef char CCArea_reverbTriggersBefore_at_0x37C[offsetof(CCArea, reverbTriggersBefore) == 0x37C ? 1 : -1];
 typedef char CCArea_eventScriptName_at_0x38C[offsetof(CCArea, eventScriptName) == 0x38C ? 1 : -1];

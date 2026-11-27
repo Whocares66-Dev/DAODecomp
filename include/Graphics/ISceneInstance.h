@@ -12,9 +12,7 @@
 #include "Graphics/SceneContainers.h"
 #include "Core/ListQueue.h"
 #include "Multithreading/SynchSafePointer.h"
-namespace Core {
-class Vector { public: template<class T> bool VectorContains(const T&); template<class T> void VectorReserveIfLarger(unsigned); template<class T> void VectorRemoveValue(T); template<class T> void ListRemoveValue(T*); };
-}
+#include "Core/Vector.h"
 
 namespace Animation { class AnimationTree; }
 namespace Graphics { class ISceneInstance; }
@@ -49,6 +47,7 @@ public:
  virtual void OnObjectRemoved(void*);
  virtual void HandleObjectEvent(void*,int);
  ISceneInstance(bool); ~ISceneInstance();
+ void SetName(const wchar_t*);
  void SetCamera(void*,bool,unsigned char);
  void EnableSpeedTreeWorld(bool); void UpdateWind(); void* GetPhysicsScene(int); void CreatePhysicsScene(); void SetPhysicsSimulationEnabled(bool); bool IsPhysicsSimulationEnabled();
  void DrawScene(); void BeginEmitterUpdate(void*); void BeginAnimationUpdate(void*); void WaitEmitterUpdate(); void WaitAnimationUpdate(); void* GetManager(int); bool IsActive(); void ClearDrawFlag(); void SetFocusObject(unsigned);

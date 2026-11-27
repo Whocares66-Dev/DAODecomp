@@ -504,9 +504,7 @@ bool CameraRig::HasOrbit()
 // FUNCTION: 0x006C3270
 float* CameraRig::GetOrbitPlace(float* out)
 {
-    Vec4f local40;
-    Vec4f local30;
-    Vec4f local20;
+    __declspec(align(16)) struct { float x, y, z, w; } local40, local30, local20;
     void* v = OrbitFarOffset(&local30);
     float* p = (float*)Vector3::FromSphericalVector(&local40, v);
     float* q = (float*)GetOrbitCentre(&local20);

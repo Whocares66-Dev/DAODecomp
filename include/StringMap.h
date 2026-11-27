@@ -35,6 +35,15 @@ public:
     bool Insert(const K& key, const T& value);
     __forceinline bool HasKey(const K& key) { return !map.empty() && map.find(key) != map.end(); }
 
+    __forceinline void Begin(Cursor& cursor) {
+        if (map.size() != 0) {
+            cursor.first = map.begin();
+            cursor.second = true;
+        } else {
+            cursor.second = false;
+        }
+    }
+
     __forceinline Iterator Begin() {
         Iterator first((typename Iterator::UninitTag()));
         if (!map.empty()) {

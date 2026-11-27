@@ -229,21 +229,22 @@ class GFxEvent
 class GFxMouseEvent : public GFxEvent
 {
     public:
-    SInt x, y;
+    Float x, y;
     Float ScrollDelta;
     UInt Button;
+    UInt MouseIndex;
 
     GFxMouseEvent() : GFxEvent()
     {
-        Button = 0; x = 0; y = 0; ScrollDelta = 0.0f;
+        Button = 0; x = 0; y = 0; ScrollDelta = 0.0f; MouseIndex = 0;
         GFC_DEBUG_EXPR(EventClassSize = sizeof(GFxMouseEvent));
     }
 
     GFxMouseEvent(EventType eventTypeArg, UInt buttonArg,
-    SInt xposArg, SInt yposArg, Float scrollValArg = 0.0f)
+    Float xposArg, Float yposArg, Float scrollValArg = 0.0f, UInt mouseIdxArg = 0)
     : GFxEvent(eventTypeArg)
     {
-        Button = buttonArg; x = xposArg; y = yposArg; ScrollDelta = scrollValArg;
+        Button = buttonArg; x = xposArg; y = yposArg; ScrollDelta = scrollValArg; MouseIndex = mouseIdxArg;
         GFC_DEBUG_EXPR(EventClassSize = sizeof(GFxMouseEvent));
     }
 };

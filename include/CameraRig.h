@@ -32,7 +32,7 @@ public:
     bool HasBehaviour(int kind, int key);  // 0x006C29F0
     void HasLookAt();  // 0x006C3250
     bool HasOrbit();  // 0x006C3260
-    bool IsFadedObject(unsigned int id);  // 0x006C37A0
+    bool IsFadedObject(const unsigned int& id);  // 0x006C37A0
     bool IsPositionBlending();  // 0x006C3240
     bool IsSphereClear(void* position, bool wide);  // 0x006C28B0
     Vec3 OrbitCloseOffset(const OrbitSource* src);  // 0x006C29B0

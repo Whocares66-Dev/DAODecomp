@@ -1,93 +1,28 @@
 #include "GraphicsStructures/MorphBuilderXML.h"
+#include "GraphicsStructures/Morph.h"
+#include "GraphicsStructures/MorphPartXMLBuilder.h"
+#include "GraphicsStructures/MorphNodeXMLBuilder.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECStringHashParams.h"
+#include "Resources.h"
 
 extern "C" int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-wstring(const wchar_t* s);
-void operator=(const wstring& other);
-unsigned int find(const wchar_t* s, unsigned int pos);
-};
-}
+template<> bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::ECString&);
+template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString&);
 
-namespace GraphicsStructures {
-class MorphPartXMLBuilder : public XMLParser3000::XMLNodeBuilder { public: std::wstring morphName; MorphPartXMLBuilder(); virtual ~MorphPartXMLBuilder(); virtual void ReadAttributes(void* attributeMap); };
-class MorphNodeXMLBuilder : public XMLParser3000::XMLNodeBuilder {
-public:
-    int pad0[(0x68 - 0x10) / 4];
-    MorphNodeXMLBuilder(void* owner);
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    void push_back(void* value);
-};
-}
-
-class StringList {
-public:
-    bool Contains(void* str);
-};
-
-namespace GraphicsStructures { class Morph { public: class NodeInfo { public: void CopyFields_0x04_0x20(const void* other); }; int pad[0x180 / 4]; Morph(void* manager, int mostDerived); bool Load(void* pair); }; }
-
-namespace stdext {
-template<class K, class V> class hash_map {
-public:
-    bool count(void* key);
-    V* operator[](void* key);
-    V& operator[](const K& key);
-};
-}
-
-class ChildNode {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void* vf18();
-};
-
-class Resources {
-public:
-    int Size();
-    void* Data();
-};
-
-
+typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
+template<> MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString&) const;
+template<> GraphicsStructures::Morph::NodeInfo& MorphNodeMap::operator[](const ECBase::ECString&);
 
 struct MorphSource {
     void* data;
     int size;
 };
 
-
-void* operator new(unsigned int size);
-
-void operator delete(void* p);
-
-
-
-namespace ECBase {
-struct ECString {
-    std::wstring Left(unsigned int count);
-};
-}
-
-extern std::wstring g_morphNameAttribute;
-
-extern const wchar_t g_morphBuilderMorExtension[];
-
-
+extern ECBase::ECString g_morphNameAttribute;
+extern ECBase::ECString g_morphBuilderMorExtension;
 
 // From src/Rendering/0x00587BD0_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
 // FUNCTION: 0x00587BD0
@@ -127,7 +62,7 @@ void* GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t* name
     }
     else if (_wcsicmp(name, L"Part") == 0) {
         if (unk18 == 1) {
-            MorphPartXMLBuilder* p = new MorphPartXMLBuilder();
+            XMLParser3000::XMLNodeBuilder* p = new MorphPartXMLBuilder();
             p->ReadAttributes(attributeMap);
             p->ReadAttributes(attributeMap);
             return p;
@@ -135,7 +70,7 @@ void* GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t* name
     }
     else if (_wcsicmp(name, L"TintFile") == 0) {
         if (unk18 == 1) {
-            MorphPartXMLBuilder* p = new MorphPartXMLBuilder();
+            XMLParser3000::XMLNodeBuilder* p = new MorphPartXMLBuilder();
             p->ReadAttributes(attributeMap);
             p->ReadAttributes(attributeMap);
             return p;
@@ -145,12 +80,7 @@ void* GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t* name
         MorphNodeXMLBuilder* p = new MorphNodeXMLBuilder(owner);
         if (p == 0) {
             unk18 = 3;
-            char* base = (char*)unk10;
-            if (base != 0) {
-                XMLParser3000::XMLNodeBuilder* t = (XMLParser3000::XMLNodeBuilder*)(base + 4 + *(int*)(*(char**)(base + 4) + 4));
-                __assume(t != 0);
-                delete t;
-            }
+            delete reinterpret_cast<Morph*>(unk10);
             unk10 = 0;
         }
         else {
@@ -174,26 +104,27 @@ bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t* name, v
     } else {
         if (_wcsicmp(name, L"Part") == 0) {
             *done = true;
-            char* c = (char*)child;
-            if (*(int*)(c + 0x24) == 0 || !((StringList*)(unk10 + 0x90))->Contains(c + 0x10)) {
-                ((std::vector<std::wstring>*)(unk10 + 0x90))->push_back(c + 0x10);
+            MorphPartXMLBuilder* c = static_cast<MorphPartXMLBuilder*>(child);
+            if (c->morphName.empty() || !reinterpret_cast<Morph*>(unk10)->unk90.Contains(c->morphName)) {
+                reinterpret_cast<Morph*>(unk10)->unk90.push_back(c->morphName);
             }
             return true;
         }
         if (_wcsicmp(name, L"TintFile") == 0) {
             *done = true;
-            ((std::vector<std::wstring>*)(unk10 + 0xa0))->push_back((char*)child + 0x10);
+            MorphPartXMLBuilder* c = static_cast<MorphPartXMLBuilder*>(child);
+            reinterpret_cast<Morph*>(unk10)->unkA0.push_back(c->morphName);
             return true;
         }
         if (_wcsicmp(name, L"MeshHierarchy") == 0) {
             *done = true;
-            char* c = (char*)child;
-            if (*(c + 0x64) != 0) {
-                if (!((stdext::hash_map<std::wstring, GraphicsStructures::Morph::NodeInfo>*)(unk10 + 0x24))->count(c + 0x34)) {
-                    stdext::hash_map<std::wstring, GraphicsStructures::Morph::NodeInfo>* m = (stdext::hash_map<std::wstring, GraphicsStructures::Morph::NodeInfo>*)(unk10 + 0x24);
-                    GraphicsStructures::Morph::NodeInfo* n = m->operator[](c + 0x34);
-                    void* other = ((ChildNode*)child)->vf18();
-                    n->CopyFields_0x04_0x20(other);
+            MorphNodeXMLBuilder* c = static_cast<MorphNodeXMLBuilder*>(child);
+            if (c->flag64) {
+                if (!(unsigned char)reinterpret_cast<MorphNodeMap*>(&reinterpret_cast<Morph*>(unk10)->nodes.map)->count(c->morphName)) {
+                    MorphNodeMap* m = reinterpret_cast<MorphNodeMap*>(&reinterpret_cast<Morph*>(unk10)->nodes.map);
+                    Morph::NodeInfo& n = m->operator[](c->morphName);
+                    Morph::NodeInfo* other = c->vf18();
+                    n = *other;
                 }
             }
             return true;
@@ -206,31 +137,30 @@ bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t* name, v
 // FUNCTION: 0x00589B20
 bool GraphicsStructures::MorphBuilderXML::Load(const void* resourceHandle)
 {
-    if (*(const int*)resourceHandle == 0) {
+    const Resources* r = static_cast<const Resources*>(resourceHandle);
+    if (r->resource == 0) {
         return false;
     }
-    Resources* r = (Resources*)resourceHandle;
-    int size = r->Size();
+    int size = const_cast<Resources*>(r)->Size();
     MorphSource src;
-    src.data = r->Data();
+    src.data = const_cast<Resources*>(r)->Data();
     src.size = size;
-    return ((Morph*)this)->Load(&src);
+    return FUN_005895D0(&src);
 }
 
 // From src/Rendering/0x00589B70_GraphicsStructures_MorphBuilderXML_ReadAttributes.cpp
 // FUNCTION: 0x00589B70
 void GraphicsStructures::MorphBuilderXML::ReadAttributes(void* attributeMap)
 {
-    unk10 = (char*)new GraphicsStructures::Morph(owner, 1);
+    unk10 = reinterpret_cast<char*>(new GraphicsStructures::Morph(owner));
     if (unk10 == 0) {
         unk18 = 3;
         return;
     }
-    std::wstring* name = &((stdext::hash_map<std::wstring, std::wstring>*)attributeMap)->operator[](g_morphNameAttribute);
-    ((std::wstring*)((char*)unk10 + 8))->operator=(*name);
-    unsigned int pos = ((std::wstring*)((char*)unk10 + 8))->find(g_morphBuilderMorExtension, 0);
+    MorphPartXMLBuilder::AttributeMap* attrs = static_cast<MorphPartXMLBuilder::AttributeMap*>(attributeMap);
+    reinterpret_cast<Morph*>(unk10)->name = (*attrs)[g_morphNameAttribute];
+    unsigned int pos = reinterpret_cast<Morph*>(unk10)->name.find(g_morphBuilderMorExtension, 0);
     if (pos != 0xffffffff) {
-        ((std::wstring*)((char*)unk10 + 8))->operator=(((ECBase::ECString*)((char*)unk10 + 8))->Left(pos));
+        reinterpret_cast<Morph*>(unk10)->name = reinterpret_cast<Morph*>(unk10)->name.Left(pos);
     }
 }
-

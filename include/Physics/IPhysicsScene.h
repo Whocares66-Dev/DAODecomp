@@ -7,6 +7,7 @@
 // scene's units still carry their own vector views). Slots 14-16 are not decompiled yet: their parameters are unread.
 
 namespace Gff4 { class StructReader; }
+namespace Math { class CollisionOutputParameter; }
 namespace Pathfinding { class Grid; }
 namespace Physics {
 class MaterialPrototype;
@@ -14,7 +15,7 @@ class PhysicsObject;
 class PhysicsTrigger;
 class PhysicsController;
 class PhysicsControllerDesc;
-struct RaycastResult;
+typedef Math::CollisionOutputParameter RaycastResult;
 class IPhysicsScene {
 public:
     // slot 0: empty and inline (PhysicsScene's destructor stores this vftable itself at its end); 0x00821410 is its

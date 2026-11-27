@@ -1,18 +1,10 @@
+#include "TutorialControl.h"
 #include "MessageRegistry.h"
 #include "ConsumeTutorialMessage.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
-namespace Registration {
-class TutorialControl : public ::TutorialControl {
-public:
-    bool HandleMessage_ConsumeTutorialMessage(const ConsumeTutorialMessage& message);
-    void RegisterHandler_ConsumeTutorialMessage();
-    static Messages::ClassInfo* StaticClassInfo();
-};
-}
 
 extern unsigned int DAT_00C35034;
 extern unsigned int DAT_00C1D264;
@@ -22,12 +14,12 @@ typedef Messages::Private::MemberFunctionMessageHandler<TutorialControl, Consume
 
 template<> inline TutorialHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (Registration::TutorialControl::*Callback)(const ConsumeTutorialMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::TutorialControl::HandleMessage_ConsumeTutorialMessage;
+    typedef bool (TutorialControl::*Callback)(const ConsumeTutorialMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &TutorialControl::HandleMessage_ConsumeTutorialMessage;
 }
 
 // FUNCTION: 0x006938D0
-void Registration::TutorialControl::RegisterHandler_ConsumeTutorialMessage()
+void TutorialControl::RegisterHandler_ConsumeTutorialMessage()
 {
     TutorialHandler* handler = new TutorialHandler();
     if ((DAT_00C35034 & 1) == 0) {

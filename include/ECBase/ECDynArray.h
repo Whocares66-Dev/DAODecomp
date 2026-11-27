@@ -12,6 +12,8 @@ public:
     void ReserveIfAboveSize(unsigned int n);
     // 0x0079DE70 (<std::pair<unsigned int,CCVisualEffect*>>): grow the capacity to n when above the current size
     void Reserve(unsigned int n);
+    // 0x00825E90 (<Physics::Contact>): address-library name for Reserve on the contact vector
+    void ReserveContactVector(unsigned int n);
     void FUN_005198D0(bool releaseMemory);
     ~ECDynArray();
     static T s_default;
@@ -73,6 +75,7 @@ public:
     }
     void DeleteAllVirtual(unsigned char freeStorage);  // e.g. <CreatureProperty*> 0x00796940: deletes through the vftable
     T& Back();
+    T* GetLast();  // 0x006EF030 (<ConversationRecord*>)
     bool Contains(const T& value);
     // 0x008663A0 (<unsigned int>): __thiscall on the array, a linear search returning bool:
     // Conversation::WasLineUsedThisConversation 0x007F05B0 returns it with no conversion (PassesRoomTest 0x0053D210's
@@ -81,6 +84,8 @@ public:
     // 0x004E9640 (<void*>, one folded body): removes the first element equal to value; __thiscall on the array, the
     // value passed by address (Object::RemoveDependency 0x0054A280).
     void RemoveValue(const T& value);
+    // 0x006EEB10 (<ECBase::ECString>): out-of-line Vector_RemoveValue in Journal::RemovePlotDestination.
+    void Vector_RemoveValue(const T& value);
     void DeleteAll(bool deleteElements);
     // 0x0068F840 (one folded body for pointer elements; the address library's ECDynArray<unk_ptr>::DestroyAll, signature
     // `char freeStorage`): deletes every non-null element through its virtual deleting destructor, then frees the storage
@@ -100,6 +105,7 @@ public:
     void Clear(bool release);
     void Resize(unsigned int count);
     void RemoveAt(unsigned int index);  // 0x00A478E0 (<Vector3>)
+    void FUN_00807AE0(unsigned int index);  // 0x00807AE0 (<GUI::HeadPreset::ModelWeight>): addr-lib names this std::vector::erase
     void VectorEraseAt(unsigned int index);  // 0x00847E80
     // 0x00A479A0 (<Vector3>; 0x00617B30 for <std::pair<unsigned int,float>>): out of line, erases `count` elements from
     // index (clamped to the end) when the start is set and the index is below the size
@@ -133,6 +139,7 @@ public:
     // ret 4; when the start is set and the index in range, the last element moves into index and the size drops by one
     // (resize through std::vector<int>::resize 0x004A66D0)
     void RemoveAtSwap(unsigned int index);
+    void SwapRemoveAt(unsigned int index);  // 0x007D7AC0 (<Resources>)
     // 0x004F2EC0 (<Math::VectorUA4f>): out of line, the first element's address or 0 when empty (Begin's body)
     T* DataOrNull();
 };

@@ -1,6 +1,7 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
+#include "Math/Matrix4x4f.h"
 #include <xmmintrin.h>
 #include <new>
 
@@ -13,14 +14,6 @@ struct __declspec(align(16)) Vec4f {
 struct IntVec4 { int x,y,z,w; };
 namespace Math {
 struct __declspec(align(16)) Vec4a { float x,y,z,w; };
-__if_not_exists(Matrix4x4f) {
-    struct __declspec(align(16)) Matrix4x4f {
-        Vec4a r0, r1, r2, r3;
-        void GetTranslationDivW(float* out);
-        static void FromQuaternionTranslation(Matrix4x4f*, const Vec4f*, const Vec4f*);
-        static Matrix4x4f* Multiply(Matrix4x4f*, const Matrix4x4f*, const Matrix4x4f*);
-    };
-}
 }
 namespace Physics {
 class ShapePrototype : public Graphics::IMemoryFootprint {

@@ -8,6 +8,7 @@
 
 class GFxShapeWithStyles : public GFxShapeNoStyles
 {
+    friend class GFxMorphCharacterDef;
 public:
     explicit GFxShapeWithStyles(UInt pageSize);                      // 0x0094CD30
     virtual ~GFxShapeWithStyles();                                   // slot 0, 0x0094D280

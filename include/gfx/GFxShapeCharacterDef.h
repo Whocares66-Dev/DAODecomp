@@ -23,7 +23,7 @@ public:
     virtual ~GFxShapeCharacterDef() throw();                                  // slot 0, 0x00918340 (deleting)
     // slot 1 (0x00910080) is inherited.
     virtual UInt GetResourceTypeCode() const;                                 // slot 2, 0x009106F0
-    virtual void Display(GFxDisplayContext& context, GFxCharacter* inst, StackData stackdata);  // slot 3, 0x0094D0C0
+    virtual void Display(GFxDisplayContext& context, GFxCharacter* inst);  // slot 3, 0x0094D0C0
     virtual bool DefPointTestLocal(const GPointF& pt, bool testShape = 0, const GFxCharacter* pinst = 0) const;  // slot 4, 0x0094D0B0
     virtual GRectF GetBoundsLocal() const;                                    // slot 5, 0x00918370: the four floats at +0x14
     virtual GRectF GetRectBoundsLocal() const;                                // slot 6, 0x00918320: shape slot 1

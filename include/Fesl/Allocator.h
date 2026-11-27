@@ -30,6 +30,7 @@ public:
 
     static void Init(AllocFn allocFn, FreeFn freeFn); // 0x00426A10
     static Allocator* GetInstance(); // 0x00422470
+    static void Shutdown(); // 0x004269C0
 
 protected:
     void* (__cdecl* pAllocFn)(unsigned size, const char* what, int flags);   // +4 (Init's default: 0x0041CDD0, a jump into operator new)

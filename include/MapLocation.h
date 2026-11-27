@@ -1,10 +1,43 @@
 #pragma once
 // MapLocation: a pin on a MapObject's map, 0x1CC bytes (MapObject::LoadFromResource 0x007C923F pushes 0x1CC before
-// operator new, then the constructor 0x007F7AE0). Only its connection accessors are used so far; the members are
-// listed in structs.csv (MapLocation) and move in here with the functions that use them.
-class MapLocation {
+// operator new, then the constructor 0x007F7AE0).
+#include <stddef.h>
+#include "ECBase/ECDynArray.h"
+#include "CGameObject.h"
+#include "SmartData/SmartObject.h"
+#include "SmartData/Attribute.h"
+#include "TlkString.h"
+#include "ECBase/ECString.h"
+#include "MapLocationConnection.h"
+
+class MapLocation : public CGameObject, public SmartData::SmartObject {
 public:
+    MapLocation(unsigned int owner);  // 0x007F7AE0
+    virtual ~MapLocation();
+    virtual void SaveToStruct(void* saveBlock);  // slot 21
+
     unsigned int GetConnectionCount();
-    bool GetConnection(unsigned int, void*);
-    char pad0[0x1CC];
+    bool GetConnection(unsigned int index, void* out);
+
+    unsigned int ownerMapId;                                // +0x70
+    SmartData::Attribute<int> type;                         // +0x74
+    int terrain;                                            // +0x84
+    SmartData::Attribute<int> state;                        // +0x88
+    SmartData::Attribute<int> lastState;                    // +0x98
+    SmartData::Attribute<float> x;                          // +0xA8
+    SmartData::Attribute<float> y;                          // +0xB8
+    SmartData::Attribute<TlkString> name;                   // +0xC8
+    SmartData::Attribute<TlkString> tooltip;                // +0xFC
+    SmartData::Attribute<ECBase::ECString> tag;             // +0x130
+    SmartData::Attribute<ECBase::ECString> areaTag;         // +0x158
+    SmartData::Attribute<ECBase::ECString> waypointOverride;// +0x180
+    SmartData::Attribute<bool> recentlyActivated;           // +0x1A8
+    unsigned char activatedOnce;                            // +0x1B8
+    unsigned char pad1B9[3];
+    ECBase::ECDynArray<MapLocationConnection> connections;  // +0x1BC
 };
+
+typedef char MapLocation_off_ownerMapId[offsetof(MapLocation, ownerMapId) == 0x70 ? 1 : -1];
+typedef char MapLocation_off_areaTag[offsetof(MapLocation, areaTag) == 0x158 ? 1 : -1];
+typedef char MapLocation_off_connections[offsetof(MapLocation, connections) == 0x1BC ? 1 : -1];
+typedef char MapLocation_size[sizeof(MapLocation) == 0x1CC ? 1 : -1];

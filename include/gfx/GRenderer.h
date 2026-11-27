@@ -150,6 +150,7 @@ class GTexture : public GNewOverrideBase
 
     virtual void AddChangeHandler(ChangeHandler *phandler) = 0;
     virtual void RemoveChangeHandler(ChangeHandler *phandler) = 0;
+    bool CallRecreate();  // 0x00A27680
 };
 
 template <typename T> T TwipsToPixels(T x) { return T((x) / T(20.)); }

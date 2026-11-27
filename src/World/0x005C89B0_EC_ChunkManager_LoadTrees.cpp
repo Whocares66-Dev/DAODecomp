@@ -3,12 +3,8 @@
 #include <new>
 #include <xutility>
 #include "EclipsePrivate/CContent.h"
-#define Vector3 SceneVector3
 #include "Renderer/LightManagerDefault.h"
-#undef Vector3
-#define ECDynArray WindDynArray
 #include "GraphicsStructures/CSpeedTreeWind.h"
-#undef ECDynArray
 
 __forceinline Math::VectorUA4f::VectorUA4f() {}
 // Candidate for 0x005C89B0 EC::ChunkManager::LoadTrees.

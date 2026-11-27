@@ -1,9 +1,9 @@
 #pragma once
 #include <Pathfinding/SearchEnvironment.h>
 #include <Pathfinding/Grid.h>
+#include "Pathfinding/Pathfinder.h"
 
 namespace Pathfinding {
-class Pathfinder { public: char pad0[0xC0]; char flag0C0; };
 class MapSearchEnvironment : public SearchEnvironment {
 public:
     MapSearchEnvironment(Grid* grid, Pathfinder* pathfinder);

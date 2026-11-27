@@ -1,16 +1,19 @@
 #pragma once
 #include <xmmintrin.h>
+#include "Multithreading/SynchSafePointer.h"
 // The PHY file reader's builder interface: 78 slots, named by the address library; the matched overrides in
 // PHYToXMLBuilder (and PHYToBlueprintBuilder) fix the signatures.
 namespace ECBase { class ECString; }
-namespace GraphicsStructures { class PHYBuilder { public:
+namespace GraphicsStructures {
+class ObjectBlueprint;
+class PHYBuilder { public:
     virtual ~PHYBuilder() {}  // inline (the builders inline it); the out-of-line copy is 0x005ACEC0
 virtual void GetXml(ECBase::ECString* outWString) = 0;
-virtual void* GetBlueprint(void* outBlueprintPtr) = 0;
+virtual Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint() = 0;
 virtual void BeginRoot(void* wideName) = 0;
 virtual void SetObjectVolume(float value) = 0;
-virtual void BeginNode(ECBase::ECString* node) = 0;
-virtual int EndNode() = 0;
+virtual void BeginNode(const ECBase::ECString& node) = 0;
+virtual void EndNode() = 0;
 virtual void BeginCollisionObject() = 0;
 virtual void SetCollisionObjectDensity(float density) = 0;
 virtual void SetCollisionObjectVolume(float volume) = 0;
@@ -49,7 +52,7 @@ virtual void AddJoint() = 0;
 virtual void SetD6LinearMotion(int a, int b, int c) = 0;
 virtual void SetD6SwingMotion(int a, int b) = 0;
 virtual void SetD6TwistMotionOrDistanceFlags(unsigned int motion) = 0;
-virtual /*?*/ void SetD6LinearLimit(/* signature not read: see the disassembly */) = 0;
+virtual void SetD6LinearLimit(float* desc) = 0;
 virtual void SetD6SwingLimits(float* a, float* b) = 0;
 virtual void SetD6TwistLimits(float* a, float* b) = 0;
 virtual void SetD6DriveOrientation(const float* orientation) = 0;
@@ -80,6 +83,7 @@ virtual void SetSphericalTwistLimits(float* a, float* b) = 0;
 virtual void SetSphericalSwingLimit(void* param) = 0;
 virtual void SetSphericalTwistSpring(void* param) = 0;
 virtual void SetSphericalSwingSpring(void* param) = 0;
-virtual /*?*/ void SetSphericalJointSpring(/* signature not read: see the disassembly */) = 0;
+virtual void SetSphericalJointSpring(void* param) = 0;
 virtual void SetSphericalFlags(unsigned flags) = 0;
-}; }
+};
+}

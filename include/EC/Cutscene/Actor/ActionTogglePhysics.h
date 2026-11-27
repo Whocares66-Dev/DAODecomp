@@ -8,6 +8,6 @@ class Actor::ActionTogglePhysics : public Actor::Action {
 public:
     ActionTogglePhysics(void* gffStruct, void* actor);
     virtual void Update(float dt, float tLocal);
-    unsigned char field_0x28;
+    bool field_0x28;
 };
 } }

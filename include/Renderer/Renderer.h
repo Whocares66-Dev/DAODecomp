@@ -42,10 +42,12 @@ public:
 
     void BeginRender(void* camera);  // 0x00459B00
     void Clear();  // 0x004598A0
-    void Destroy(void* obj);  // 0x004593D0
+    static void Destroy(void* obj);  // 0x004593D0
     void DrawPhysicsDebug();  // 0x00459630
     void EndRender(void* camera);  // 0x004598F0
     void QueueScreenshot(const ShaderParameter& param);  // 0x0045A4F0
+    void SaveQueuedScreenshots();  // 0x0045A500
+    void SetClearColor(const ClearColor& rgba);  // 0x004597B0
     void SetClearFlags(unsigned int* flags);  // 0x004593F0
     static Renderer* __cdecl CreateForTexture(Graphics::GraphicsDriver* device, const Multithreading::SynchSafePointer<void>& target);  // 0x0045AE70
 

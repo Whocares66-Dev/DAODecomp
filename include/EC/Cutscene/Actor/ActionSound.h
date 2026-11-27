@@ -10,6 +10,6 @@ namespace EC { namespace Cutscene {
 class Actor::ActionSound : public Actor::Action {
 public:
  ActionSound(Gff4::StructReader*, Actor*); virtual ~ActionSound(); virtual void Update(float, float); virtual void Stop(); virtual void SetPaused(bool); virtual void vf18();
- SoundEventInstance* unk28; std::wstring unk2C; unsigned char unk48;
+ SoundEventInstance* unk28; ECBase::ECString unk2C; unsigned char unk48;
 };
 } }

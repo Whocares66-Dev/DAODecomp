@@ -28,13 +28,8 @@ struct ID3DXBuffer : IUnknown {
     virtual unsigned long __stdcall GetBufferSize();
 };
 
+#include "Graphics/Shader.h"
 namespace Graphics {
-class Shader : public General::Token {
-public:
-    int unk4;
-    virtual ~Shader() {}
-    virtual void vf04() = 0;
-};
 class VertexShader : public Shader {
 public:
     VertexShader() { unk4 = 2; }

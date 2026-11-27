@@ -1,9 +1,7 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
-#define ScriptVariableKey(...) ScriptVariableKey(__VA_ARGS__); __forceinline ScriptVariableKey() {}
 #include "ScriptVariableKey.h"
-#undef ScriptVariableKey
 
 // Preserve the original stack buffer protection while using the header's string.
 __forceinline void* operator new(size_t, wchar_t* storage) throw() { return storage; }
@@ -47,7 +45,8 @@ extern CClientExoApp* g_clientExoApp;
 // FUNCTION: 0x00655FA0
 int ScriptCommand::GETLOCALINT(int, int)
 {
-    ScriptVariableKey key;
+    unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+    ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(keyStorage);
     int objId;
     LocalString name;
 

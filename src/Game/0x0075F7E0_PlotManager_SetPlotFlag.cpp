@@ -24,24 +24,6 @@ class LocString {
     bool HasText();
     void SetText(const wchar_t*);
 };
-namespace ECBase {
-    template<class T> struct ECDynArray {
-        T* first;
-        T* last;
-        static T s_default;
-        unsigned size() const {
-            return first==0 ? 0 : (unsigned)(last-first);
-        }
-        T& vec_at(unsigned i) {
-            if (!(i<size())) _invalid_parameter_noinfo();
-            return first[i];
-        }
-        T& operator[](unsigned i) {
-            if(i<size()) return vec_at(i);
-            return s_default;
-        }
-    };
-}
 class Journal {
     public:
     ECBase::ECString GetStoryPlotResRef();
@@ -144,7 +126,7 @@ struct PlotEntry {
 };
 class PlotManager {
     public:
-    int pad[0x60/4];
+    int pad[0x5C/4];
     ECBase::ECDynArray<Resources> resources;
     PlotEntry* FindPlot(void*);
     bool HasFlag(void*,int);

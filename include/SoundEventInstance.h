@@ -20,6 +20,7 @@ public:
     void SetReverbPresetName(const ECBase::ECString& name);        // 0x005B69A0
     bool GetCategoryName(ECBase::ECString& outName);               // 0x005B6B30
     bool Resolve(const std::wstring& path, bool a, bool b, int c);  // 0x005BA530
+    bool Resolve(const ECBase::ECString& path, bool a, bool b, int c);  // 0x005BA530
     void PinProject(bool pin);                                     // 0x005BAF30
     unsigned char SetPlaybackPositionMs(unsigned long long ms);    // 0x005B6600
     bool GetParameterInfoByIndex(int index, void* info);           // 0x005B6720

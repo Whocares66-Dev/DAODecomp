@@ -2266,7 +2266,6 @@ Sfactor((defArg->GetFlags() & GFxShapeCharacterDef::Flags_Sfactor20) ? 1.0f/20.0
     Fill0 = Fill1 = Line = 0;
     ReadNextEdge();
 }
-#endif
 
 GFxSwfPathData::PathsIterator::PathsIterator(const GFxSwfPathData::PathsIterator& pArg) :
 Stream(pArg.Stream), Fill0(pArg.Fill0), Fill1(pArg.Fill1), Line(pArg.Line), Record(pArg.Record),
@@ -2624,6 +2623,7 @@ void GFxSwfPathData::EdgesIterator::GetPlainEdge(PlainEdge* edgeArg)
     ++EdgeIndex;
     pPathIter->ReadNext();
 }
+#endif
 
 // FUNCTION: 0x00945A50
 UInt GFxSwfPathData::GetMemorySize(const UByte* pathsArg)

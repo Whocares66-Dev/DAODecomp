@@ -15,6 +15,9 @@ public:
     bool LoadPHY(void* data, unsigned size, int type);  // 0x0058BDD0
     bool ReadPHYRoot(Gff4::StructReader* reader);  // 0x0058BB90
     void ReadPHYNode(Gff4::StructReader* reader);  // 0x0058BA10
+    void ReadPHYCollisionObject(Gff4::StructReader* reader);  // 0x0058B7E0
+    void ReadPHYShape(Gff4::StructReader* reader);  // 0x00589DB0
+    void ReadPHYJoint(Gff4::StructReader* reader);  // 0x0058A550
 
     PHYBuilder* part;  // +0x0
     Multithreading::SynchSafePointer<int> sync;  // +0x4

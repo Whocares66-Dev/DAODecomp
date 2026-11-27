@@ -9,9 +9,14 @@
 namespace Renderer {
 class ShaderParameter {
 public:
+    struct Vec4I {
+        int x, y, z, w;
+        Vec4I() : x(0), y(0), z(0), w(0) {}
+    };
     // The string by value, then seven ints, one byte, one int; argument names are the library's
     // parameter order (a7..a15 by stack position), roles unproven.
     ShaderParameter(ECBase::ECString name, int a7, int a8, int a9, int a10, int a11, int a12, int a13, unsigned char a14, int a15);  // 0x005279D0, ret 0x40
+    ShaderParameter(ECBase::ECString name, int a7, int a8, Vec4I value, int a13, unsigned char a14, int a15);  // 0x005279D0, ret 0x40
 
     ECBase::ECString name;  // +0x00
     int unk1C;              // +0x1C: a9
@@ -25,7 +30,7 @@ public:
     // +0x39..+0x3B: nothing proves a field
     int unk3C;              // +0x3C: a15
 };
-typedef char Renderer_ShaderParameter_off_unk1C[offsetof(Renderer::ShaderParameter, unk1C) == 0x1C ? 1 : -1];
-typedef char Renderer_ShaderParameter_off_unk3C[offsetof(Renderer::ShaderParameter, unk3C) == 0x3C ? 1 : -1];
-typedef char Renderer_ShaderParameter_size[sizeof(Renderer::ShaderParameter) == 0x40 ? 1 : -1];
+typedef char Renderer_ShaderParameter_off_unk1C[offsetof(ShaderParameter, unk1C) == 0x1C ? 1 : -1];
+typedef char Renderer_ShaderParameter_off_unk3C[offsetof(ShaderParameter, unk3C) == 0x3C ? 1 : -1];
+typedef char Renderer_ShaderParameter_size[sizeof(ShaderParameter) == 0x40 ? 1 : -1];
 }

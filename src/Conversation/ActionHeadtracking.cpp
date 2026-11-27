@@ -19,7 +19,7 @@ namespace Cutscene {
 union Slot {
     float f;
     unsigned int u;
-    unsigned char c;
+    bool b;
 };
 }
 }
@@ -48,7 +48,7 @@ void EC::Cutscene::Actor::ActionHeadtracking::Reset()
 // FUNCTION: 0x007D0D00
 void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
 {
-    EC::Cutscene::LookAt* lookAt = actor->GetLookAt();
+    LookAt* lookAt = actor->GetLookAt();
     if (lookAt == 0) {
         return;
     }
@@ -58,7 +58,7 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
     }
     EC::Cutscene::Slot slot;
     EC::Cutscene::PosBuf buf;
-    slot.c = 0;
+    slot.b = false;
     if (firstFrame) {
         lookAt->Enable();
         lookAt->SetTurnSpeedMultiplier(field_0x2C);
@@ -75,14 +75,14 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
         }
     }
     if (other != 0) {
-        if (tLocal >= other->field_0x164 && other->player->field_0x11e != 0) {
-            slot.c = 1;
-            other->field_0x164 = other->field_0x164 + 1.0;
+        if (tLocal >= other->unk164 && other->player->field_0x11e != 0) {
+            slot.b = true;
+            other->unk164 = other->unk164 + 1.0;
         }
         buf.v.x = 0.0f;
         buf.v.y = 0.0f;
         buf.z = 0.0f;
-        other->GetModelPlacement(&buf.v.x, 0, 0, slot.u);
+        other->GetModelPlacement(&buf.v.x, 0, 0, slot.b);
         lookAt->SetTargetPosition(1, &buf);
     } else {
         lookAt->SetTargetPosition(0, 0);

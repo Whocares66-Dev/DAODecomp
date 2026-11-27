@@ -6,9 +6,7 @@
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #include <intrin.h>
-#define Vector3 WindVector3
 #include "GraphicsStructures/CSpeedTreeWind.h"
-#undef Vector3
 #define IRoomLayout SceneRoomLayout
 #include "Graphics/ISceneInstance.h"
 #undef IRoomLayout

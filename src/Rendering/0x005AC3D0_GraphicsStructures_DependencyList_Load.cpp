@@ -1,31 +1,18 @@
 #include "Gff4/Field.h"
-#include <intrin.h>
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
-#include "Resources.h"
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+#include "GraphicsStructures/DependencyList.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
-
-// These headers also publish older, incompatible views of neighboring types.
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 
 inline Resources::~Resources() { Release(); }
 
 extern const unsigned int DAT_00AF046C;
-class Resource;
-struct DependencyEntry;
 
-namespace stdext {
-template<class K, class V> class hash_map {
-public:
-    V& operator[](const K& key);
-private:
-    int pad0[0x34 / 4];
-};
-}
+template<> DependencyEntry& stdext::hash_map<const wchar_t*, DependencyEntry, ECBase::ECHashParams<const wchar_t*> >::operator[](const wchar_t* const& key);
+template<> void std::vector<Resources>::push_back(const Resources& value);
 
 struct ListScratch : Gff4::ListReader {
     ListScratch() { unk0 = 0; unk4 = 0; unk8 = 0; unkC = -1; }
@@ -51,24 +38,9 @@ static __forceinline ListScratch ReadList(Gff4::StructReader& reader, Gff4::Fiel
 // MSVC's aggregate return passes the same output pointer as the header interface.
 typedef Gff4::TemplateView (Gff4::StructReader::*TemplateViewByValue)();
 
-namespace std { template<class T> class vector { public: void push_back(const T& value); }; }
-
-struct DependencyEntry {
-    const char* data;
-    unsigned int offset;
-    static __forceinline void Set(DependencyEntry* __restrict dst, const char* data, unsigned int offset) {
-        dst->data = data;
-        dst->offset = offset;
-    }
-};
-
-namespace GraphicsStructures {
-class DependencyList {
-public:
-    bool Load(const void* name);
-    stdext::hash_map<const wchar_t*, DependencyEntry> dependencies;
-    std::vector<Resources> resources;
-};
+static __forceinline void SetDependencyEntry(DependencyEntry* __restrict dst, const char* data, unsigned int offset) {
+    dst->data = data;
+    dst->offset = offset;
 }
 
 // FUNCTION: 0x005AC3D0
@@ -97,15 +69,14 @@ bool GraphicsStructures::DependencyList::Load(const void* name)
                 Gff4::Field* f2 = (Gff4::Field*)(elem.*reinterpret_cast<TemplateViewByValue>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x61a9);
                 const wchar_t* key = (const wchar_t*)elem.ReadStringPtr(f2, &defaultKey);
                 Gff4::Field* f3 = (Gff4::Field*)(elem.*reinterpret_cast<TemplateViewByValue>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x61aa);
-                DependencyEntry pair;
+                struct Pair { const char* data; unsigned int offset; } pair;
                 elem.MakeListReader(&pair, f3);
                 DependencyEntry* __restrict e = &dependencies[key];
                 i = i + 1;
-                DependencyEntry::Set(e, pair.data, pair.offset);
+                SetDependencyEntry(e, pair.data, pair.offset);
             } while (i < count);
         }
         resources.push_back(resource);
     }
     return false;
 }
-

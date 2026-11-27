@@ -5,10 +5,10 @@
 
 __forceinline void CopyMatrix(Math::Matrix4x4f* d, const Math::Matrix4x4f* s)
 {
-    *(__m128*)&d->r0 = *(const __m128*)&s->r0;
-    *(__m128*)&d->r1 = *(const __m128*)&s->r1;
-    *(__m128*)&d->r2 = *(const __m128*)&s->r2;
-    *(__m128*)&d->r3 = *(const __m128*)&s->r3;
+    d->row[0] = s->row[0];
+    d->row[1] = s->row[1];
+    d->row[2] = s->row[2];
+    d->row[3] = s->row[3];
 }
 
 
@@ -68,7 +68,7 @@ void Physics::ShapePrototype::GetLocalPose(Math::Matrix4x4f* __restrict out)
         e0.x = d * v30.x;
         e0.y = v30.y * d;
         e0.z = d * v30.z;
-        Math::Matrix4x4f::FromQuaternionTranslation(&t0, &v40, (const Vec4f*)&e0);
+        Math::Matrix4x4f::FromQuaternionTranslation((float*)&t0, (float*)&v40, (float*)&e0);
         if (v50.w != 0.0f) {
             d = 1.0f / v50.w;
         } else {
@@ -77,7 +77,7 @@ void Physics::ShapePrototype::GetLocalPose(Math::Matrix4x4f* __restrict out)
         e0.x = d * v50.x;
         e0.y = v50.y * d;
         e0.z = d * v50.z;
-        Math::Matrix4x4f::FromQuaternionTranslation(&t1, &v60, (const Vec4f*)&e0);
+        Math::Matrix4x4f::FromQuaternionTranslation((float*)&t1, (float*)&v60, (float*)&e0);
         CopyMatrix(&m90, Math::Matrix4x4f::Multiply(&tmp, &t1, &t0));
     }
     CopyMatrix(out, &m90);

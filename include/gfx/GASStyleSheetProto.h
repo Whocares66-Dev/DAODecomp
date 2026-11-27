@@ -15,6 +15,20 @@
 #include "GFxAction.h"
 #include "GFxObjectProto.h"
 
+class GASTextFormatObject;
+
+class CSSTextFormatLoader : public GASObjectInterface::MemberVisitor
+{
+public:
+    GASEnvironment* pEnv;
+    GASTextFormatObject* pTextFormatObj;
+
+    CSSTextFormatLoader(GASEnvironment* penv, GASTextFormatObject* ptf)
+        : pEnv(penv), pTextFormatObj(ptf) {}
+
+    virtual void Visit(const GASString& name, const GASValue& val, UByte flags); // 0x009AD710
+};
+
 class GASStyleSheetObject : public GASObject
 {
 public:

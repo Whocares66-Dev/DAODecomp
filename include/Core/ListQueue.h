@@ -8,12 +8,15 @@ namespace Core {
 template<class T> class ListQueue : public ECBase::ECList<T> {
 public:
     ListQueue(T fallback);  // 0x004C5C60
+    ListQueue(const ListQueue& other);  // 0x007D7B80 (<unsigned int>)
     ~ListQueue() throw();   // out of line, folded with the list's own destructor (e.g. 0x005744E0)
     T PopFront() throw();   // 0x005671E0 (nothrow: PopEvent 0x0080E8C0 has no unwind frame around its lock)
     T PopBack();            // 0x004729A0
     // 0x00745230 (<unsigned int>): removes every element equal to *value; ret 4 (CProjectileManager::RemoveProjectile
     // 0x00679B90, TwoDimArrayCache::ReleaseReference 0x004E1210)
     void ListRemoveValue(const T* value);
+    // 0x0079A190 (<int>, Core::DerefValidListIterator<int>): dereferences a valid list cursor, else returns fallback.
+    T* DerefValidListIterator(typename ECBase::ECList<T>::Cursor* cursor);
     // 0x0080E2F0 (<void*>, the address library's ListQueue<?>::DeleteAll): frees every element with operator delete, then
     // clears the list; ecx is the queue (AnimationManager::ClearEvents 0x0080E3A0 passes one of the manager's two queues).
     void DeleteAll() throw();

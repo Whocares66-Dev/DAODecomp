@@ -84,6 +84,7 @@ public:
     void RegisterHandler_EnableKeyRemappingMessage();  // 0x008948F0
     void RegisterHandler_RawInputMessage();  // 0x00895090
     bool SetKey(const ECBase::ECString& key, unsigned int* id, int value, bool flag);  // 0x00894CC0
+    void SaveToConfig(const ECBase::ECString& fileName);  // 0x00895980
     ECBase::ECString TakeKey(int* key);  // 0x00893BA0
 
     char pad58[0x3C];  // +0x58

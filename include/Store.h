@@ -8,6 +8,7 @@
 #include "CCObject.h"
 #include "ItemLocation.h"
 #include "ItemPossessor.h"
+#include "NoWinClassMacros.h"
 #include <string>
 #include <vector>
 #include <stddef.h>
@@ -30,18 +31,20 @@ public:
     virtual int LoadFromStruct(void* saveStruct);  // override slot 34, 0x007EC0B0
     virtual void RestoreState();  // override slot 86, 0x005BDCF0
     virtual void Update();  // override slot 87, 0x005BDCF0
-    // virtual ClassInfo* GetClassInfo();  // override slot 0 of the table at +24, 0x007EBCE0 (not declared: secondary table)
+    virtual Messages::ClassInfo* GetClassInfo();  // override slot 0 of the table at +24, 0x007EBCE0
     virtual Store* Clone();  // covariant: Clone 0x007ED7D0 is the return adjuster (slot 1 of the table at +24), the body is 0x007ED2D0 (CloneObject, slot 5)
-    // virtual int RegisterClass();  // override slot 2 of the table at +24, 0x007ED810 (not declared: secondary table)
-    // virtual void RegisterMessageHandlers();  // override slot 3 of the table at +24, 0x007ED7E0 (not declared: secondary table)
+    virtual int RegisterClass();  // override slot 2 of the table at +24, 0x007ED810
+    virtual void RegisterMessageHandlers();  // override slot 3 of the table at +24, 0x007ED7E0
     // virtual ~Store();  // override slot 4 of the table at +24, 0x007EBCA0 (not declared: secondary table)
     // virtual ~Store();  // override slot 2 of the table at +32, 0x007EBCC0 (not declared: secondary table)
     // virtual ~Store();  // override slot 1 of the table at +52, 0x007EBC90 (not declared: secondary table)
     // virtual ~Store();  // override slot 0 of the table at +56, 0x007EBCB0 (not declared: secondary table)
     // virtual ~Store();  // override slot 0 of the table at +112, 0x007EBC80 (not declared: secondary table)
     // virtual ~Store();  // override slot 0 of the table at +1088, 0x007EBCD0 (not declared: secondary table)
-    // virtual void* FindItemByTag(void* tag);  // override slot 1 of the table at +1088, 0x007EB4E0 (not declared: secondary table)
-    // virtual ItemLocation* GetItemLocation();  // override slot 6 of the table at +1088, 0x007EB500 (not declared: secondary table)
+    // ItemPossessor overrides (table at +0x440)
+    virtual void* FindItemByTag(void* tag);  // override slot 1 of the table at +1088, 0x007EB4E0
+    virtual int unk14();                     // override slot 5 of the table at +1088
+    virtual ItemLocation* GetItemLocation();  // override slot 6 of the table at +1088, 0x007EB500
     unsigned char BuyItem(void* creature, void* item, int count);  // 0x007ECF00
     int GetBuyPrice(StoreItem* item, int count);  // 0x007EB770
     int GetSellPrice(StoreItem* item, int count);  // 0x007EB6F0
@@ -58,13 +61,13 @@ public:
     Store();  // 0x007ED830
     int WillBuy(void* item, int unused, int arg3);  // 0x007EBD00
 
-    SmartData::Attribute<ItemRepository*> inventory;  // +0x444
+    SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLookup> inventory;  // +0x444
     SmartData::Attribute<int> markUp;  // +0x454
     SmartData::Attribute<int> markDown;  // +0x464
     int money;  // +0x474
     int maxBuyPrice;  // +0x478
-    std::vector<unsigned int> willNotBuy;  // +0x47C
-    std::vector<unsigned int> willOnlyBuy;  // +0x48C
+    ECBase::ECDynArray<unsigned int> willNotBuy;  // +0x47C
+    ECBase::ECDynArray<unsigned int> willOnlyBuy;  // +0x48C
     char pad_049C[0x4];  // +0x49C to the end, nothing proves a field
 
     // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).

@@ -45,7 +45,7 @@ public:
     GameMode(const GameMode& other);                // 0x0064D260
     GameMode(int arg1, void* camera);               // 0x00694210
     bool HandleMessage_ShowPartyPickerMessage(void* message);  // 0x007183A0
-    static void ProcessGUIRequest();                // 0x006949A0
+    void ProcessGUIRequest();                       // 0x006949A0
     void RegisterHandler_NextPageMessage();         // 0x006949E0
     void RegisterHandler_PrevPageMessage();         // 0x00694A60
     static void ResetTimeInModes();                 // 0x00694340

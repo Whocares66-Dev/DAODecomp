@@ -11,5 +11,7 @@ public:
     virtual void Read(void* stream);
     virtual void * GetName();
     static void * Create();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType { static unsigned int s_guard; };
     float unk4;
 };

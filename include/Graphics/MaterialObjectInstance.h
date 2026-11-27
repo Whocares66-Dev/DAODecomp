@@ -58,6 +58,7 @@ public:
     virtual void VisitResources(void* sink);                           // 0x004F2C50
     bool SelectSemantic(void* name);
     void ApplyDeclaredTextures(const ECBase::ECString& infix);         // 0x004F6310
+    void ApplyLightmapTexture(const wchar_t* name);                    // 0x004F64C0
     void SetSemanticOverride(void* material, int clearAfterRender);   // 0x004F2810
     void SetInstanceOverride(void* instance, int clearAfterRender);   // 0x004F2830
     bool IsValid() const;
@@ -69,6 +70,7 @@ public:
     static void* __stdcall CreateVector4Provider(void* value, bool byReference);       // 0x004F29B0
     void* CreateMatrixProvider(void* value, bool byReference);  // 0x004F2A50 (SetMatrixParameter 0x004F4131 passes this in ecx)
     static void* __stdcall CreateVector4ArrayProvider(void* value, bool byReference);  // 0x004F4670
+    void* CreateVector4ArrayProvider(ECBase::ECDynArray<Math::VectorUA4f>* value, bool byReference);  // 0x004F4670 (SetVector4ArrayParameter 0x004F4801 passes this in ecx)
     bool ProvideParameter(ParameterRequest* request, void* passBlock);  // 0x004F3050
     void ApplyPassParameters(MaterialPass* pass, unsigned int index);  // 0x004F3340
     void PreparePassBlock(MaterialPass* pass, unsigned int index);     // 0x004F4250

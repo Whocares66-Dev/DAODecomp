@@ -1,87 +1,21 @@
-// Candidate for 0x007E71C0 CProjectile::QueueAbilityCastImpact.
-#include <intrin.h>
-#include <xmmintrin.h>
 #include "Abilities.h"
+#include "AIMaster.h"
+#include "CClientExoApp.h"
+#include "CProjectile.h"
+#include "CScriptEvent.h"
 #include "Quaternion.h"
-// CastRecord's private vector declaration predates the shared math header.
-#include "CastRecord.h"
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size();
-    __forceinline unsigned count() const { return first ? (unsigned)(last - first) : 0; }
-    __forceinline T& operator[](unsigned i) { if (!(i < count())) _invalid_parameter_noinfo(); T*& p = first; p = p; return p[i]; }
-};
-}
-
-namespace ECBase {
-template<class T> struct ECDynArray : std::vector<T> {
- static T s_default;
- __forceinline T& operator[](unsigned i) {
-  if (i < this->count()) return std::vector<T>::operator[](i);
-  return s_default;
- }
-};
-}
-
-#include "CGameObject.h"
-
-typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ObjectIdAttribute;
-
-#include "CDataArrays.h"
-
-
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;
-    unsigned creator;
-    int unk28;
-    ECBase::ECString ownScript;
-    char pad3[0x50 - 0x2c - 0x1c];
-};
-
-struct AIMaster {
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-};
-struct CClientExoApp {
-    char pad[0x1ac];
-    AIMaster* aiMaster;
-};
-extern CClientExoApp* g_clientExoApp;
-
-struct CastRecordHolder { CastRecord* Get(); };
-
-class CProjectile {
-public:
-    char pad0[4];
-    ObjectIdAttribute field4;
-    char pad1[0x120 - 4 - sizeof(ObjectIdAttribute)];
-    Math::Vector4f position;
-    char pad2[0x4c4 - 0x130];
-    unsigned int eventTargetId;
-
-    CastRecord* GetRecordHolder();
-    Quaternion* GetModelRotation(Quaternion* out);
-    void QueueAbilityCastImpact(CGameObject* receiver, ECBase::ECDynArray<unsigned int>* hitObjects);
-};
-
-namespace ECBase { }
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 // FUNCTION: 0x007E71C0
 void CProjectile::QueueAbilityCastImpact(CGameObject* receiver, ECBase::ECDynArray<unsigned int>* hitObjects)
 {
     Quaternion rotation;
     __declspec(align(16)) Math::Vector4f yAxis;
-    CastRecord* piVar1 = ((CastRecordHolder*)this)->Get();
+    CastRecord* piVar1 = GetCastRecord();
     CScriptEvent* ev = new CScriptEvent();
     ev->type = 0x1f;
-    ev->creator = ((ObjectIdAttribute*)&field4)->Get();
+    ev->creator = CGameObject_data.Get();
     ev->SetObject(0, eventTargetId);
     ev->SetObject(1, 0xffffffff);
     Abilities* ab = (Abilities*)receiver->GetCreature();
@@ -109,10 +43,8 @@ void CProjectile::QueueAbilityCastImpact(CGameObject* receiver, ECBase::ECDynArr
         }
     }
     ev->ownScript = L"ability_core";
-    int a5 = 10;
-    (void)a5;
     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0,
-        ((ObjectIdAttribute*)((char*)receiver + 4))->Get(),
-        ((ObjectIdAttribute*)((char*)receiver + 4))->Get(),
+        receiver->CGameObject_data.Get(),
+        receiver->CGameObject_data.Get(),
         10, (int)ev);
 }

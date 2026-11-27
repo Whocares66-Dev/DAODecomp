@@ -5,11 +5,14 @@
 #include "C2DASource.h"
 #include "GdaStore.h"
 
+class PlaceableStateTable;
+namespace ECBase { class ECString; }
 class PlaceableStateTableCache : public Container12 {
 public:
     PlaceableStateTableCache() {}
     ~PlaceableStateTableCache();
     void PurgeUnused();
+    PlaceableStateTable* Acquire(const ECBase::ECString* tableName);  // 0x00A3BE40
 };
 
 class CRules {

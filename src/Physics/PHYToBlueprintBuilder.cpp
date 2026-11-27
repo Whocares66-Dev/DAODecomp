@@ -23,11 +23,6 @@ public:
         return *reinterpret_cast<const ECBase::ECString*>(storage);
     }
 };
-class WStringBuilder
-{
-public:
-    void FUN_004C3F90(int);
-};
 class JointDeleteView
 {
 public:
@@ -38,24 +33,8 @@ class CookedStream
 public:
     virtual void Process(int);
 };
-namespace Eclipse
-{
-class IGraphicsInternal
-{
-public:
-    void RegisterObject(int);
-};
-}
-class HandleAccess
-{
-public:
-    int* GetDword_0x0();
-};
-class VolumeAccess
-{
-public:
-    GraphicsStructures::VolumeHolder* GetDword_0x0();
-};
+template<> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+template<> GraphicsStructures::ObjectBlueprint* Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get();
 struct D6DriveData {
     unsigned driveType;
     float spring, damping, forceLimit;
@@ -79,16 +58,16 @@ __declspec(noinline) void __fastcall CopyJointSpringDesc(void*, void*, float* d,
 
 // From src/Physics/0x0057F3F0_GraphicsStructures_PHYToBlueprintBuilder_GetBlueprint.cpp
 // FUNCTION: 0x0057F3F0
-Multithreading::SynchSafePointer GraphicsStructures::PHYToBlueprintBuilder::GetBlueprint()
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsStructures::PHYToBlueprintBuilder::GetBlueprint()
 {
-    return Multithreading::SynchSafePointer(data);
+    return Multithreading::SynchSafePointer<ObjectBlueprint>(data);
 }
 
 // From src/Physics/0x005AED20_GraphicsStructures_PHYToBlueprintBuilder_GetXml.cpp
 // FUNCTION: 0x005AED20
-void GraphicsStructures::PHYToBlueprintBuilder::GetXml(void* outWString)
+void GraphicsStructures::PHYToBlueprintBuilder::GetXml(ECBase::ECString* outWString)
 {
-    ((WStringBuilder*)outWString)->FUN_004C3F90(0);
+    outWString->resize(0);
 }
 
 // From src/Physics/0x005AED30_GraphicsStructures_PHYToBlueprintBuilder_BeginCollisionObject.cpp
@@ -107,7 +86,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginShape()
 
 // From src/Physics/0x005AEDC0_GraphicsStructures_PHYToBlueprintBuilder_SetShapePose.cpp
 // FUNCTION: 0x005AEDC0
-void GraphicsStructures::PHYToBlueprintBuilder::SetShapePose(int a, int b)
+void GraphicsStructures::PHYToBlueprintBuilder::SetShapePose(void* a, void* b)
 {
     if (shape)
         shape->SetPose(*reinterpret_cast<const IntVec4*>(a), *reinterpret_cast<const Math::Vec4a*>(b));
@@ -140,7 +119,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCookedData(void* cookedS
 // FUNCTION: 0x005AEE20
 void GraphicsStructures::PHYToBlueprintBuilder::AddShape()
 {
-    ((Eclipse::IGraphicsInternal*)unk1C)->RegisterObject((int)shape);
+    unk1C->AddShape(shape);
     shape = 0;
     unk24 = -1;
 }
@@ -167,7 +146,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginJoint()
 // FUNCTION: 0x005AEE80
 void GraphicsStructures::PHYToBlueprintBuilder::AddJoint()
 {
-    unk1C->AddJoint(data28);
+    unk1C->AddJoint((Physics::JointPrototype*)data28);
     data28 = 0;
     unk2C = -1;
 }
@@ -354,7 +333,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteMotor(float velocityT
 
 // From src/Physics/0x005AF180_GraphicsStructures_PHYToBlueprintBuilder_SetRevoluteFlags.cpp
 // FUNCTION: 0x005AF180
-void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteFlags(int flags)
+void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteFlags(unsigned flags)
 {
     if (data28)
         data28->revoluteFlags = flags;
@@ -372,31 +351,31 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalProjectionMode(float
 
 // From src/Physics/0x005AF1D0_GraphicsStructures_PHYToBlueprintBuilder_SetSphericalFlags.cpp
 // FUNCTION: 0x005AF1D0
-void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalFlags(int flags)
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalFlags(unsigned flags)
 {
     if (data28)
-        *(int*)((char*)data28 + 0xfc) = flags;
+        *(unsigned*)((char*)data28 + 0xfc) = flags;
 }
 
 // From src/Physics/0x005AF520_GraphicsStructures_PHYToBlueprintBuilder_SetObjectVolume.cpp
 // FUNCTION: 0x005AF520
 void GraphicsStructures::PHYToBlueprintBuilder::SetObjectVolume(float value)
 {
-    ((VolumeAccess*)&data)->GetDword_0x0()->volume = value;
+    data.Get()->unk100 = value;
 }
 
 // From src/Physics/0x005AF540_GraphicsStructures_PHYToBlueprintBuilder_SetCollisionObjectDensity.cpp
 // FUNCTION: 0x005AF540
 void GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectDensity(float density)
 {
-    unk1C->density = density;
+    unk1C->unk58 = density;
 }
 
 // From src/Physics/0x005AF550_GraphicsStructures_PHYToBlueprintBuilder_SetCollisionObjectVolume.cpp
 // FUNCTION: 0x005AF550
 void GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectVolume(float volume)
 {
-    unk1C->volume = volume;
+    unk1C->unk5C = volume;
 }
 
 // From src/Physics/0x005AF560_GraphicsStructures_PHYToBlueprintBuilder_SetCollisionObjectType.cpp
@@ -625,34 +604,34 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetJointTarget(void* wideTarget)
 
 // From src/Physics/0x005AFC50_GraphicsStructures_PHYToBlueprintBuilder_SetJointLocalAnchors.cpp
 // FUNCTION: 0x005AFC50
-void GraphicsStructures::PHYToBlueprintBuilder::SetJointLocalAnchors(const __m128* a, const __m128* b)
+void GraphicsStructures::PHYToBlueprintBuilder::SetJointLocalAnchors(void* a, void* b)
 {
     PHYBlueprintJointData* d = (PHYBlueprintJointData*)data28;
     if (d) {
-        d->localAnchorA = *a;
-        d->localAnchorB = *b;
+        d->localAnchorA = *(const __m128*)a;
+        d->localAnchorB = *(const __m128*)b;
     }
 }
 
 // From src/Physics/0x005AFC80_GraphicsStructures_PHYToBlueprintBuilder_SetJointLocalAxes.cpp
 // FUNCTION: 0x005AFC80
-void GraphicsStructures::PHYToBlueprintBuilder::SetJointLocalAxes(const __m128* a, const __m128* b)
+void GraphicsStructures::PHYToBlueprintBuilder::SetJointLocalAxes(void* a, void* b)
 {
     __m128* p = (__m128*)data28;
     if (p) {
-        p[3] = *a;
-        p[4] = *b;
+        p[3] = *(const __m128*)a;
+        p[4] = *(const __m128*)b;
     }
 }
 
 // From src/Physics/0x005AFCB0_GraphicsStructures_PHYToBlueprintBuilder_SetJointLocalNormals.cpp
 // FUNCTION: 0x005AFCB0
-void GraphicsStructures::PHYToBlueprintBuilder::SetJointLocalNormals(__m128* a, __m128* b)
+void GraphicsStructures::PHYToBlueprintBuilder::SetJointLocalNormals(void* a, void* b)
 {
     __m128* p = (__m128*)data28;
     if (p) {
-        p[1] = *a;
-        p[2] = *b;
+        p[1] = *(const __m128*)a;
+        p[2] = *(const __m128*)b;
     }
 }
 
@@ -789,6 +768,25 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistLimits(float* a
 // FUNCTION: 0x005B0070
 GraphicsStructures::PHYToBlueprintBuilder::~PHYToBlueprintBuilder() { }
 
+// From src/Physics/0x005B00D0_GraphicsStructures_PHYToBlueprintBuilder_EndCollisionObject.cpp
+static __forceinline void SetNodeRigidBodyName(
+    GraphicsStructures::ObjectNodeBlueprint* node,
+    const ECBase::ECString& rootName,
+    const ECBase::ECString& sep)
+{
+    reinterpret_cast<Physics::RigidBodyPrototype*>(node->physicsDescription)->SetName((rootName + sep) + *node->GetAddress_0xC0());
+}
+
+// FUNCTION: 0x005B00D0
+void GraphicsStructures::PHYToBlueprintBuilder::EndCollisionObject()
+{
+    std::vector<ObjectNodeBlueprint*>& list = *(std::vector<ObjectNodeBlueprint*>*)&this->list;
+    ObjectNodeBlueprint* node = *list.rbegin();
+    node->physicsDescription = reinterpret_cast<PhysicsDescription*>(unk1C);
+    SetNodeRigidBodyName(node, data.Get()->name, ECBase::ECString(L"."));
+    unk1C = 0;
+}
+
 // From src/Physics/0x005B01F0_GraphicsStructures_PHYToBlueprintBuilder_BeginNode.cpp
 // FUNCTION: 0x005B01F0
 void GraphicsStructures::PHYToBlueprintBuilder::BeginNode(const ECBase::ECString& name)
@@ -836,11 +834,11 @@ GraphicsStructures::PHYToBlueprintBuilder::PHYToBlueprintBuilder()
 
 // From src/Physics/0x005B0420_GraphicsStructures_PHYToBlueprintBuilder_SetBlueprint.cpp
 // FUNCTION: 0x005B0420
-void GraphicsStructures::PHYToBlueprintBuilder::SetBlueprint(Multithreading::SynchSafePointer bp)
+void GraphicsStructures::PHYToBlueprintBuilder::SetBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> bp)
 {
-    ((ResourceHandle*)&data)->operator=(*(ResourceHandle*)&bp);
-    if (((HandleAccess*)&data)->GetDword_0x0()[0x44 / 4] != 0) {
-        list.push_back((unsigned int)((char*)((HandleAccess*)&data)->GetDword_0x0() + 0x44));
+    data = bp;
+    if (data.Get()->rootNodeBlueprint != 0) {
+        list.push_back((unsigned int)&data.Get()->rootNodeBlueprint);
     }
 }
 
@@ -848,15 +846,15 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetBlueprint(Multithreading::Syn
 // FUNCTION: 0x005B04A0
 void GraphicsStructures::PHYToBlueprintBuilder::BeginRoot(void* wideName)
 {
-    if (data.ptr != 0) {
-        if (*((ECBase::ECString*)((char*)((HandleAccess*)&data)->GetDword_0x0() + 8)) != (const wchar_t*)wideName)
-            ((General::SafePointer*)&data)->Assign(0);
-        if (data.ptr != 0)
+    if (data.target != 0) {
+        if (data.Get()->name != (const wchar_t*)wideName)
+            data = (ObjectBlueprint*)0;
+        if (data.target != 0)
             return;
     }
-    GraphicsStructures::ObjectBlueprint* bp = new GraphicsStructures::ObjectBlueprint(1);
-    ((General::SafePointer*)&data)->Assign(bp);
-    ((ECBase::ECString*)((char*)((HandleAccess*)&data)->GetDword_0x0() + 8))->Assign((const wchar_t*)wideName);
+    GraphicsStructures::ObjectBlueprint* bp = new GraphicsStructures::ObjectBlueprint();
+    data = bp;
+    data.Get()->name.Assign((const wchar_t*)wideName);
 }
 
 // From src/Physics/0x005AFE90_GraphicsStructures_PHYToBlueprintBuilder_SetD6LinearLimit.cpp
@@ -880,10 +878,10 @@ void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 
 // FUNCTION: 0x005AFF30
-void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceSpring(float* desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceSpring(void* desc)
 {
     if (data28) {
-        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xa8), desc);
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xa8), (float*)desc);
     }
 }
 
@@ -894,10 +892,10 @@ void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 
 // FUNCTION: 0x005AFF90
-void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteSpring(float* desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteSpring(void* desc)
 {
     if (data28) {
-        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xc4), desc);
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xc4), (float*)desc);
     }
 }
 
@@ -908,10 +906,10 @@ void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 
 // FUNCTION: 0x005AFFF0
-void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingLimit(float* desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingLimit(void* desc)
 {
     if (data28) {
-        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xcc), desc);
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xcc), (float*)desc);
     }
 }
 
@@ -922,10 +920,10 @@ void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 
 // FUNCTION: 0x005B0010
-void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistSpring(float* desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistSpring(void* desc)
 {
     if (data28) {
-        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xd8), desc);
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xd8), (float*)desc);
     }
 }
 
@@ -936,10 +934,10 @@ void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 
 // FUNCTION: 0x005B0030
-void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingSpring(float* desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingSpring(void* desc)
 {
     if (data28) {
-        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xe4), desc);
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xe4), (float*)desc);
     }
 }
 
@@ -950,9 +948,9 @@ void __fastcall CopyJointSpringDesc(void*, void*, float* d, float* s);
 }
 
 // FUNCTION: 0x005B0050
-void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring(float* desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring(void* desc)
 {
     if (data28) {
-        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xf0), desc);
+        Physics::CopyJointSpringDesc(this, desc, (float*)((char*)data28 + 0xf0), (float*)desc);
     }
 }

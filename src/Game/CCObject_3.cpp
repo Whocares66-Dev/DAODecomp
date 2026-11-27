@@ -101,7 +101,7 @@ void CCObject::AddInteractiveEffect()
         m.arg = 0;
         m.flag = false;
         matchers.PushBack(&m);
-        EffectList* list = static_cast<SEffectsHolder*>(this)->vf08();
+        EffectList* list = static_cast<SEffectsHolder*>(this)->GetEffectList();
         ECBase::ECDynArray<void*> found(0);
         list->CollectEffectsMatchingPattern(&found, &matchers);
         if (found.empty()) {

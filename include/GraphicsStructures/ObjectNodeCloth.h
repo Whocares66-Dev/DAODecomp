@@ -5,6 +5,7 @@
 #include "GraphicsStructures/ClothWind.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include <stddef.h>
+#include <utility>
 class ClothSourceLevel1; class MeshBuffers;
 namespace GraphicsStructures { class MeshChunk; }
 namespace Physics { class ClothHandle; class PhysicsCloth; }
@@ -42,6 +43,7 @@ public:
     // virtual ~ObjectNodeCloth();  // override slot 34 of the table at +384, 0x00564920 (not declared: secondary table)
     bool BuildVertexDeclaration(void* vertexElements);  // 0x00563E20
     static void __stdcall CollectVertexRanges(void* elements, int* outOffset, void* ranges);  // 0x005651F0
+    bool CopyParentVertexData();  // 0x005641B0
     bool CreateDrawBatch(MeshBuffers* meshData);  // 0x005650E0
     bool CreateMaterialInstance(void* materialName);  // 0x00563740
     bool CreateRenderBuffers(MeshBuffers* meshData);  // 0x00563D60
@@ -65,7 +67,7 @@ public:
     GraphicsStructures::MeshChunk* restMesh;  // +0x3D8 structs.csv
     bool tearable;  // +0x3DC
     char pad_03DD[0x3];  // +0x3DD nothing proves a field here
-    char uvRanges[16];  // +0x3E0 structs.csv
+    ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > uvRanges;  // +0x3E0 structs.csv
     void* vertexDeclaration;  // +0x3F0
     char pad_03F4[0x4C];  // +0x3F4 nothing proves a field here
     unsigned int vertexStride;  // +0x440

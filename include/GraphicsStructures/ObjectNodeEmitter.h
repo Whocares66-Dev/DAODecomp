@@ -78,12 +78,14 @@ public:
 
     void Birth(float* outPositionAndVelocity, const float* position, const float* direction, bool directionGiven);  // 0x0053F980
     void BuildUpdateContext(void* outContext, const float* v0, const float* v1, const float* v2, const float* v3);  // 0x0053EBC0
+    int ComputeSpawnCount(const float* movement, float dt);             // 0x0053EC80
     void FadeIn();                                                      // 0x0053DCD0
     void FadeOut();                                                     // 0x0053DCB0
     void LoadLiveParametersFromBlueprint();                             // 0x0053EEB0
     void LockSplatBuffer();                                             // 0x0053DC80
     bool UnlockSplatBuffer();                                           // 0x0053DC90
     void ResolveAttachPose(Object* parentObject);                       // 0x005422D0
+    bool BindToPhysicsShapes(void* actor, bool spawnOnSurface, bool useNormalForVelocity);  // 0x005420F0
     void SubmitSplats(void* drawContext);                               // 0x0053EE60
     void UpdateDistanceFade(float dt);                                  // 0x0053F070
     void UpdateMotionFrames(bool resetPrevious);                        // 0x00542440

@@ -38,6 +38,7 @@ public:
     };
 
     LookAt(void* creature);  // 0x006CA690 (the creature; LookAt_FromModel 0x006CA800 is the overload for a model)
+    LookAt* LookAt_FromModel(void* model);             // 0x006CA800
     void Disable();                                    // 0x006C9E60
     void StartPartClips();                             // 0x006C9EF0
     void SetTurnSpeedMultiplier(float multiplier);     // 0x006C9F10

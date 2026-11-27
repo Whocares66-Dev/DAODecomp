@@ -9,19 +9,6 @@
 
 #include "CClientExoApp.h"
 
-
-
-class __declspec(align(16)) ArrivalPoint {
-public:
-    char pad0[0x44];
-    ECBase::ECString areaTag;
-    ECBase::ECString waypointTag;
-    int flags7C;
-    char pad1[0x14];
-    ArrivalPoint();
-    ~ArrivalPoint();
-};
-
 class ClientScriptCommand {
 public:
     virtual void vslot00();

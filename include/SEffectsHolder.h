@@ -40,6 +40,7 @@ public:
 
     void WriteToSave(void* saveStruct);
     SEffectsHolder();
+    __forceinline SEffectsHolder(const SEffectsHolder& source) { notify = source.notify; immediate = source.immediate; }
     bool HasTopDeathEffect(bool requireFlag3);
     bool HasEffectOfType(int type);
     void StartHeldVisualEffect(int effectId);

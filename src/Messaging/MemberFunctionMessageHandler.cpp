@@ -42,6 +42,10 @@ namespace GUI { class __single_inheritance ScaleformManager; }
 #include "PartyTactics.h"
 #include "Store.h"
 #include "WorldMap.h"
+#include "ArmyControl.h"
+#include "OnlineFeatures.h"
+#include "TutorialControl.h"
+#include "Journal.h"
 
 namespace Messages {
 namespace Private {

@@ -55,7 +55,9 @@ public:
     virtual void SetStackSize(int size);                            // slot 115, 0x00752BA0
     virtual int ReadEntryFields(CResGFF* gff, unsigned int* structHandle);  // slot 116, 0x00753710
 
-    static void* StaticClassInfo();                                 // 0x00752DC0
+    static Messages::ClassInfo s_classInfo;
+    __declspec(noinline)
+    static Messages::ClassInfo* StaticClassInfo() { DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo()) }  // 0x00752DC0
     static void __cdecl SaveSchema(Gff4::Template* schema, void* arg2);  // 0x007570F0
     static CCItem* CreateFromTemplate(void* resref, void* tagStruct);    // 0x00757EB0
     static bool __cdecl CreateItemsFromTemplate(void* resref, void* tag, int stackSize, std::vector<CCItem*>* outItems);  // 0x007595A0
@@ -66,23 +68,24 @@ public:
     bool HasReservation(unsigned int creatureId);                   // 0x006AE360
     void ReleaseReservation(unsigned int creatureId);               // 0x006AEC10
     void AddReservationIfAbsent(unsigned int id);                   // 0x007A83C0
-    void* GetIconName(void* outString);                             // 0x00743990
+    ECBase::ECString GetIconName();                                 // 0x00743990
     LocString GetDescription();                                     // 0x007141A0 (a copy of the Description attribute's string)
     unsigned int GetRuneSlotCount();                                // 0x00753D90
     void SetUnique(int unique);                                     // 0x00752BD0
     void SetIrremovable(bool value);                                // 0x00752BF0
-    void SetIndestructible(int value);                              // 0x00752C30
+    void SetIndestructible(bool value);                             // 0x00752C30
     int GetBaseItemType();                                          // 0x00752C70
     bool GetShowMaterial();                                         // 0x00752C80
     void SetMaterialType(int type);                                 // 0x00756540
     bool HandleMessage_RepairItemMessage(void* message);            // 0x00752CD0
     bool IsCurrentVfxProperty(int propertyId);                      // 0x00752D60
     void SetAbilityId(unsigned int id);                             // 0x00752D80
-    void SetDescription(TlkString description);                     // 0x00752E20
+    void SetDescription(LocString description);                     // 0x00752E20
     void InitDefaults(int baseItem);                                // 0x00752E90
     int GetMaxStackSize();                                          // 0x00753070
     unsigned int GetStatColumnHash(int statId);                     // 0x007530A0
     int GetSoundVariation();                                        // 0x00753170
+    int GetRequirementCount();                                      // 0x007531C0
     void SetDamaged(int value);                                     // 0x00753250
     int GetPiercingType();                                          // 0x007532A0
     unsigned int GetRuneSlotMask();                                 // 0x007532D0
@@ -90,7 +93,7 @@ public:
     void SetPropertyVfxId(unsigned index, int vfxId);               // 0x007536C0
     int LoadFromListEntry(CResGFF* gff, unsigned int* entry);       // 0x00753800
     void ClearPropertyEffectIds();                                  // 0x00753BE0
-    int IsStackable();                                              // 0x00753C60
+    bool IsStackable();                                             // 0x00753C60
     int GetMaterialTypeMaterial();                                  // 0x00753C90
     float GetStat(int statId);                                      // 0x00753CE0
     void RegisterHandler_AttachRuneToItemMessage();                 // 0x00759E50
@@ -105,7 +108,7 @@ public:
     bool MergeStack(CCItem* other);                                 // 0x00755D10
     bool IgnoresRequirements();                                     // 0x00755E50
     void RemoveProperty(int propertyId);                            // 0x007562E0
-    bool AddProperty(int propertyId, int power, unsigned int effectId, unsigned int vfxId);  // 0x00756800
+    bool AddProperty(int propertyId, int power, int effectId, int vfxId);  // 0x00756800
     void CollectProperties(std::vector<unsigned int>* out, char includeRunes);  // 0x00756950
     void RemovePropertyVfx(CCItem* item);                           // 0x007579F0
     void RemoveCreatedEffects(CCObject* wearer, unsigned int creatorId);  // 0x00757B90
@@ -119,10 +122,11 @@ public:
     bool ApplyLastOnHitPropertyVfx(CCItem* outerItem);              // 0x00759880
     void ApplyProperties(CCObject* wearer, CCObject* outerItem);    // 0x00759A40
     bool HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage* msg);  // 0x00759B00
+    bool HandleMessage_DetachRuneFromItemMessage(DetachRuneFromItemMessage* msg);  // 0x00759C60
 
     // own fields (CItem ends at +0x4A8)
     unsigned int wearerId;                  // +0x4A8: the creature wearing it, -1 when not (InitDefaults 0x00752F5C)
-    char pad_4AC[0x4B0 - 0x4AC];
+    int unk4AC;                             // +0x4AC (InitDefaults 0x00752F60, CopyFrom 0x007589D0)
     unsigned char droppable;                // +0x4B0 (SaveToStruct 0x00754071)
     unsigned char stealable;                // +0x4B1 (0x007540A0)
     char pad_4B2[0x4B4 - 0x4B2];
@@ -154,17 +158,17 @@ public:
     SmartData::Attribute<bool> infiniteStock;              // +0x650 "InfiniteStock"
     SmartData::Attribute<unsigned int> abilityId;          // +0x660 "AbilityID"
     SmartData::Attribute<int> recipeId;                    // +0x670 "RecipeID"
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> > > properties;      // +0x680 "Properties"
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> > > propertyPowers;  // +0x69C "PropertyPowers"
-    std::vector<unsigned int> propertyEffectIds;           // +0x6B8 (constructor 0x00756D3B)
-    ECBase::ECDynArray<unsigned int> propertyVfxIds;       // +0x6C8 (constructor 0x00756D47)
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup> properties;      // +0x680 "Properties"
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup> propertyPowers;  // +0x69C "PropertyPowers"
+    ECBase::ECDynArray<int> propertyEffectIds;             // +0x6B8 (constructor 0x00756D3B)
+    ECBase::ECDynArray<int> propertyVfxIds;                // +0x6C8 (constructor 0x00756D47)
     int currentVfxPropertyId;                              // +0x6D8 (IsCurrentVfxProperty 0x00752D66); 200000 when none
     unsigned int currentVfxPower;                          // +0x6DC (ApplyPropertyVfx 0x00759073)
     int baseItemType;                                      // +0x6E0 (GetBaseItemType 0x00752C70)
     int showMaterial;                                      // +0x6E4 (GetShowMaterial 0x00752C80)
     bool dataTreeRegistered;                               // +0x6E8 (RegisterDataTree 0x00754719)
     char pad_6E9[0x6EC - 0x6E9];
-    std::vector<unsigned int> reservations;                // +0x6EC (constructor 0x00756D58; GetReservationCount 0x006A9600)
+    ECBase::ECDynArray<unsigned int> reservations;         // +0x6EC (constructor 0x00756D58; GetReservationCount 0x006A9600)
     char pad_6FC[0x700 - 0x6FC];
 };
 

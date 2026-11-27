@@ -241,16 +241,16 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
         return;
     }
     case 0x62: {
-        Vector3 pts[2];
+        Vector3f pts[2];
         Vector4 v4;
         v4.x = 0.0f;
         v4.y = 0.0f;
         v4.z = 0.0f;
         v4.w = 0.0f;
-        cmd->getLine3D(pts, pts + 1, &v4);
+        cmd->getLine3D((Vector3*)pts, (Vector3*)(pts + 1), &v4);
         void* r = g_pUmbraRenderer;
         void** vt = *(void***)r;
-        ((void (__thiscall*)(void*, Vector3*, Vector3*, Vector4*))vt[10])(r, pts, pts + 1, &v4);
+        ((void (__thiscall*)(void*, Vector3f*, Vector3f*, Vector4*))vt[10])(r, pts, pts + 1, &v4);
         return;
     }
     }

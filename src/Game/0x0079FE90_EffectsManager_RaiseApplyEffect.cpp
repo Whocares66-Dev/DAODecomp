@@ -91,7 +91,7 @@ void EffectsManager::RaiseApplyEffect(PointerParameter<SEffectsHolder> holderArg
             if (abilityId > 500000 && abilityId < 500100) {
                 unsigned int hero = g_clientExoApp->GetParty()->GetHero();
                 if (holder->Get() == hero) {
-                    EffectList* list = holder->vf08();
+                    EffectList* list = holder->GetEffectList();
                     if (list != 0) {
                         EffectMatcher entry;
                         EffectMatcherVector filter(EffectMatcher::AbilityIsInjury, 0, false);

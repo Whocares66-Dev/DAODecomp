@@ -4,6 +4,7 @@
 class PlaceableStateTable {
 public:
     class Row;
+    PlaceableStateTable(const ECBase::ECString& tableName);  // 0x00A3BBB0
     ~PlaceableStateTable() throw();
     unsigned int GetTransitionAnimation(unsigned short fromState, unsigned short toState);
     unsigned int GetBlockVis(int state);

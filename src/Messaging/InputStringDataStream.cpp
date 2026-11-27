@@ -5,28 +5,18 @@ namespace std { template<> istreambuf_iterator<wchar_t> num_get<wchar_t>::do_get
 #include "Messages/InputStringDataStream.h"
 extern template class std::basic_istream<wchar_t>;
 
-namespace std {
-basic_istream<wchar_t, char_traits<wchar_t> >& operator>>(basic_istream<wchar_t, char_traits<wchar_t> >& s, unsigned char& v);
-}
+// 0x004D29F0: engine wide-stream byte extractor (reads an unsigned int and stores its low byte;
+// no standard <istream> template matches basic_istream<wchar_t> + unsigned char&).
+std::wistream& __cdecl FUN_004D29F0(std::wistream& s, unsigned char& v);
 
 namespace Messages {
 void StreamReadInt2(void* stream, void* out);
-}
-
-namespace Messages {
 void StreamReadInt4(void* stream, void* out);
-}
-
-namespace Messages {
 void StreamReadFloat4(void* stream, void* out);
 }
 
 namespace std {
-template<class C, class T> basic_istream<C, T>& operator>>(basic_istream<C, T>& stream, wchar_t& c);
-}
-
-namespace std {
-basic_istream<wchar_t, char_traits<wchar_t> >& operator>>(basic_istream<wchar_t, char_traits<wchar_t> >& s, wchar_t& v);
+template<> basic_istream<wchar_t, char_traits<wchar_t> >& __cdecl operator>>(basic_istream<wchar_t, char_traits<wchar_t> >&, wchar_t&);
 }
 
 
@@ -48,7 +38,7 @@ InputStringDataStream::~InputStringDataStream() {}
 // FUNCTION: 0x004EA430
 namespace Messages {
 void InputStringDataStream::ReadUInt8(void* out) {
-    std::operator>>(InputStringDataStream_data, *(unsigned char*)out);
+    FUN_004D29F0(InputStringDataStream_data, *(unsigned char*)out);
 }
 }
 

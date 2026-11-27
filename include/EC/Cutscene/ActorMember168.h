@@ -10,7 +10,7 @@ namespace Cutscene {
 class ActorMember168 {
 public:
     ActorMember168(Multithreading::SynchSafePointer<int> a);  // 0x007DF4A0
-    // ~StringMap();  // 0x007DF530 (signature not declarable here)
+    ~ActorMember168();  // 0x007DF530
 
     char pad_0000[0x28];  // +0x0 nothing proves a field here
     std::wstring name;  // +0x28

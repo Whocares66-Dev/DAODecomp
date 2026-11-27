@@ -19,6 +19,7 @@ namespace Renderer { class FrameBufferEffect; class FrameBufferResource; }
 namespace EC { namespace Cutscene {
 class Actor::ActionFrameBufferEffect : public Actor::Action {
 public:
+    ActionFrameBufferEffect(Gff4::StructReader* reader, Actor* actor);  // 0x007DBB60
     virtual ~ActionFrameBufferEffect();  // slot 0, 0x007DC0B0 (scalar deleting), body 0x007D96D0
     virtual void Update(float dt, float tLocal);  // slot 1, 0x007D4500
     virtual void Reset();  // slot 2, 0x007D4800

@@ -90,6 +90,7 @@ public:
     void SizeFromAprBase(unsigned short type);                      // 0x00748A40
     static unsigned char SlotOfInventorySlot(unsigned int inventorySlot);  // 0x007480D0
     static void __cdecl UpdateHeadPartVisibility(void* appearance, void* model);  // 0x006A6B90
+    ECBase::ECString VariationModelName(C2DASource* table, unsigned char variation);  // 0x00749200
 
     // +0x0 vftable
     unsigned int never_set_04[3];                                   // +0x4: no function reads or writes these

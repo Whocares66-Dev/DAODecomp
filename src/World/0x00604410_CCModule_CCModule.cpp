@@ -1,80 +1,82 @@
-#include "ScriptVariableTable.h"
-#include "CGameObject.h"
-#include <intrin.h>
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "CGameObjectArray.h"
 #include "SaveGame.h"
-#define _interlockedbittestandset sdk_bittestandset
-#define _interlockedbittestandreset sdk_bittestandreset
-#include <windows.h>
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-#include <xmmintrin.h>
-#include <new>
-#include "ResRef.h"
-#include "Resources.h"
-#include "CResIFO.h"  // verified class header
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "WStringMap.h"
-#include "LocString.h"
-#include <set>
-#include <utility>
-#define ResRef ArrivalResRef
-#define CResRef ArrivalBaseResRef
-#include "ArrivalPoint.h"
-#undef CResRef
-#undef ResRef
+#include "Gff4/BlockRef.h"
 #include "ObjectTimer.h"
-#include "Gff4/StructReader.h"
-#include "CResRef.h"
+#include "WorldMap.h"
+#include "Journal.h"
+#include "ArmyControl.h"
+#include "TutorialControl.h"
+#include <xmmintrin.h>
+
 extern unsigned char DAT_00B593FA;
-__declspec(align(16)) struct align16 { float x,y,z,w; };
 
-namespace Gff4 { class BlockRef { public: void* a; int offset; int unk; __declspec(noalias) unsigned GetRawDword(int, const unsigned&); }; }
+template<> ECBase::ECDynArray<CCModule::AreaListEntry>::ECDynArray(unsigned int);
+template<> ECBase::ECDynArray<Gff4::ListReader>::ECDynArray(unsigned int);
 
-class ModuleTimer : public ObjectTimer { public: ModuleTimer(); };
-class WorldMap { int p[65]; public: WorldMap(); };
-class Journal { int p[123]; public: Journal(); };
-class ArmyControl { int p[46]; public: ArmyControl(); };
-class TutorialControl { int p[41]; public: TutorialControl(); };
-
-class CGameObjectArray { public: unsigned AddObject(unsigned,CGameObject*); };
-struct ClientLayout { char pad[0xcc]; CGameObjectArray* objects; char pad2[0x7c]; SaveGame* saveGame; };
-extern CClientExoApp* g_clientExoApp;
-class CCArea; class CScriptEvent; class CSAreaList;
-class CCModule : public CGameObject, public CResIFO {
-public:
- struct TagIndexEntry {}; struct AreaListEntry {}; struct Unknown1 {}; struct Unknown2 {};
- ArrivalPoint arrival;
- int unk170; bool unk174; char pad175[3]; std::set<void*> disabledEvents;
- ECBase::ECDynArray<Unknown1> unk184; bool flag194; char unk195,unk196,pad197;
- ECBase::ECDynArray<TagIndexEntry> tagIndex; LocString loc1,loc2;
- ECBase::ECString eventScriptName, unk214, name, unk24c;
- ECBase::ECDynArray<ECBase::ECString> extraEventScriptNames, unk278;
- ResRef unk288; CSAreaList* areaList; WStringMap<void*> areaMap;
- ECBase::ECDynArray<AreaListEntry> addInAreaMaps;
- struct Unk30c { int a, b, c, d; Unk30c() : a(0), b(0), d(0) {} };
- Unk30c unk30c;
- int unk31c,unk320,unk324,unk328;
- ECBase::ECDynArray<Gff4::StructReader> unk32c; int unk33c;
- ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> > linkedMiniMaps;
- ECBase::ECString unk350,unk36c;
- CCArea* overrideArea; CScriptEvent* redirectedEvent; CScriptEvent* currentEvent;
- ScriptVariableTable variableTable; void* unk468; Resources res; ECBase::ECDynArray<Unknown2> unk470;
- int unk480,unk484; ObjectTimer* timer; WorldMap* worldMap; Journal* journal; ArmyControl* armyControl; TutorialControl* unk498;
- virtual int vf1C(); virtual void GetDebugString(void*); virtual ~CCModule(); CCModule(ECBase::ECString);
+struct __declspec(align(16)) Align16 {
+    float x, y, z, w;
 };
+
 // FUNCTION: 0x00604410
-CCModule::CCModule(ECBase::ECString n) : CGameObject(DAT_00B593FA, -1), CResIFO((ResRef*)&CResRef("CAMPAIGN")), unk174(false), unk184(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap((void*)-1), addInAreaMaps(0), unk31c(0),unk320(0),unk324(0),unk328(0),unk32c(0),unk33c(-1),linkedMiniMaps(0),unk470(0),worldMap(0),journal(0),armyControl(0),unk498(0)
+CCModule::CCModule(ECBase::ECString n)
+    : CGameObject(DAT_00B593FA, -1),
+      CResIFO(reinterpret_cast<ResRef*>(&CResRef("CAMPAIGN"))),
+      unk174(false),
+      eventListeners(0),
+      tagIndex(0),
+      extraEventScriptNames(0),
+      unk278(0),
+      areaMap(-1),
+      addInAreaMaps(0),
+      unk30C(0, 0, 0),
+      areaListReader(0, 0, 0, 0),
+      unk32C(0),
+      unk33C(-1),
+      linkedMiniMaps(0),
+      cifs(0),
+      worldMap(0),
+      journal(0),
+      armyControl(0),
+      field_0x498(0)
 {
- unk468=operator new(0x28);
- ((ECBase::ECString*)&arrival.areaTag)->Assign(L""); ((CResRef*)&arrival.areaResRef)->SetFromWideCString(L""); ((ECBase::ECString*)&arrival.waypointTag)->Assign(L"");
- align16 v; v.x=0.0; v.y=0.0; v.z=0.0; _mm_store_ps((float*)&arrival.facing, _mm_load_ps((float*)&v)); v.x=0.0; v.y=0.0; v.z=0.0; _mm_store_ps((float*)&arrival.position, _mm_load_ps((float*)&v));
- name=n; flag194=1; unk170=1; unk195=2; unk196=10; unk480=0; unk484=0;
- if (((ClientLayout*)g_clientExoApp)->saveGame) { Gff4::BlockRef b; ((ClientLayout*)g_clientExoApp)->saveGame->GetCampaignStruct(&b); if (b.a) { CGameObject_data.vf54(b.GetRawDword(0x17,CGameObject_data.Get())); } }
- CGameObjectArray* objects=((ClientLayout*)g_clientExoApp)->objects; CGameObject_data.vf54(objects->AddObject(CGameObject_data.Get(),this));
- currentEvent=0; redirectedEvent=0; overrideArea=0; areaList=0;
- timer=new ModuleTimer; worldMap=new WorldMap; journal=new Journal; armyControl=new ArmyControl; unk498=new TutorialControl;
+    unk468 = ::operator new(0x28);
+    arrival.areaTag.Assign(L"");
+    reinterpret_cast<CResRef*>(&arrival.areaResRef)->SetFromWideCString(L"");
+    arrival.waypointTag.Assign(L"");
+    Align16 v;
+    v.x = 0.0;
+    v.y = 0.0;
+    v.z = 0.0;
+    _mm_store_ps(reinterpret_cast<float*>(&arrival.facing), _mm_load_ps(reinterpret_cast<float*>(&v)));
+    v.x = 0.0;
+    v.y = 0.0;
+    v.z = 0.0;
+    _mm_store_ps(reinterpret_cast<float*>(&arrival.position), _mm_load_ps(reinterpret_cast<float*>(&v)));
+    name = n;
+    flag194 = 1;
+    unk170 = 1;
+    unk195 = 2;
+    unk196 = 10;
+    unk480 = 0;
+    unk484 = 0;
+    if (g_clientExoApp->saveGame) {
+        Gff4::BlockRef b;
+        g_clientExoApp->saveGame->GetCampaignStruct(&b);
+        if (b.block) {
+            CGameObject_data.Set(b.GetRawDword(0x17, CGameObject_data.Get()));
+        }
+    }
+    CGameObjectArray* objects = g_clientExoApp->objectArray;
+    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), reinterpret_cast<GameObject*>(this)));
+    currentEvent = 0;
+    redirectedEvent = 0;
+    overrideArea = 0;
+    areaList = 0;
+    timer = new ObjectTimer;
+    worldMap = new WorldMap;
+    journal = new Journal;
+    armyControl = new ArmyControl;
+    field_0x498 = new TutorialControl;
 }
-
-
-

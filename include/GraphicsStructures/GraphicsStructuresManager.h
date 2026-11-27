@@ -59,7 +59,7 @@ public:
     virtual void PurgeExpired();                       // slot 27, 0x0057ABC0
     virtual void ExportObjectMeshXml(void* modelName, void* dir, void* name);  // slot 28, 0x00577B70 (ret 0xC)
     virtual void WriteMeshGroupXml(void* stream, void* name, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6);  // slot 29, 0x00578B90 (ret 0x20)
-    virtual void* OpenMeshXml(void* dir, void* name);  // slot 30, 0x005788B0 (ret 8)
+    virtual void* OpenMeshXml(const ECBase::ECString& dir, const ECBase::ECString& name);  // slot 30, 0x005788B0 (ret 8)
     virtual void CloseMeshXml(void* stream);           // slot 31, 0x00579300 (ret 4)
     virtual Multithreading::SynchSafePointer<Mesh>* FindMesh(Multithreading::SynchSafePointer<Mesh>* out, void* name);                 // slot 32, 0x005797C0 (ret 8): walks +0x58 under the mutex
     virtual Multithreading::SynchSafePointer<Mesh>* FindOrLoadMesh(Multithreading::SynchSafePointer<Mesh>* out, void* name, int unused);  // slot 33, 0x00579960 (ret 0xC; the third argument is not read)

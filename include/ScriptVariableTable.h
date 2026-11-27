@@ -58,8 +58,10 @@ public:
     void ForScript_SetLocalResource(const ScriptVariableKey* key, ECBase::ECString* value, int create, bool flag);  // 0x00704200
     static bool SaveStructHasList(void* saveStruct);                               // 0x00702490
     static unsigned int __stdcall GetSaveLabelForType(unsigned char variableType); // 0x007024A0
+    unsigned int GetSaveLabelForType(char variableType);                           // 0x007024A0
     static unsigned char __stdcall GetTypeForSaveLabel(unsigned int label);        // 0x00702510
     static void __stdcall WriteValueField(void* volatile record, void* saveStruct);  // 0x00702BC0
+    void WriteValueField(ScriptVariable* record, Gff4::BlockRef* saveStruct);      // 0x00702BC0
     static void __stdcall AddValueField(const void* record, void* saveStruct);       // 0x00702C70
     static void DefineSaveStruct(void* builder, void* registry);                   // 0x007048D0
     void WriteToSaveFixedList(Gff4::BlockRef* saveStruct);                         // 0x00704BA0

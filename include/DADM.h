@@ -21,10 +21,14 @@ namespace std { template<> void deque<unsigned int>::push_back(const unsigned in
 template<> unsigned int ECBase::ECDeque<unsigned int>::PopFront();
 
 #include <windows.h>  // SOCKET, sockaddr and the socket calls (winsock.h)
+#ifndef _WINSOCKAPI_
+#include <winsock.h>
+#endif
 #undef StartService    // winsvc.h renames the member StartService to StartServiceA
 #include "ECBase/ECDynArray.h"
 
 struct OnlineRec24;  // HttpManager.h
+class Offer;         // Offer.h
 
 
 class DADM {
@@ -140,6 +144,7 @@ public:
     bool ConnectControlSocket();                                               // 0x004A4AF0
     bool IsIdle();                                                             // 0x004A52E0
     bool IsOfferKnown(const ECBase::ECString& name, const ECBase::ECString& key, const ECBase::ECString& unused);  // 0x004A5DF0
+    bool IsOfferAvailable(Offer* offer);                                       // 0x004A5FF0, ret 4
     void AddRequestsForStoreOffers();                                          // 0x004A8C30
     bool ParseOfferXmlQueryResponse(ECBase::ECString* xmlText);                // 0x004A71E0, ret 4
     void HandleOfferResponses(ECBase::ECDynArray<OnlineRec24>* responses);     // 0x004A8F70, ret 4

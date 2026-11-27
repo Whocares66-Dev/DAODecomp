@@ -3,8 +3,11 @@ namespace ECBase { template<class T> class ECDynArray; }
 
 class CGameEffect;
 class EffectList { public:
+ EffectList();   // 0x00A64880
+ ~EffectList();  // 0x00A648A0
  CGameEffect* GetDword_0x0();
  const ECBase::ECDynArray<CGameEffect*>& GetEffects();  // 0x006EF100 (folded Stub::GetAddress_0x4)
+ void AddEffect(CGameEffect* effect);                   // 0x00A64900
  void WriteToSave(void*);
  void ReadFromSave(void*, void*, void*);
  void CollectEffectsMatchingPattern(void*, void*);

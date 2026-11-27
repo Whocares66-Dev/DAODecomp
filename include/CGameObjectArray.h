@@ -5,7 +5,7 @@ class GameObject;
 
 class CGameObjectArray {
 public:
-    static unsigned int __stdcall AddObject(unsigned int id, GameObject* obj);  // 0x00A580E0
+    unsigned int AddObject(unsigned int id, GameObject* obj);  // 0x00A580E0
     bool RemoveObject(unsigned int id, unsigned int* out);  // 0x00A58120
     bool GetGameObject(unsigned int id, int* out);  // 0x00A58190
     bool RemoveObject(unsigned int id);  // 0x00A58210

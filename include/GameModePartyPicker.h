@@ -70,6 +70,7 @@ public:
     bool HandleMessage_SelectPartyMemberUnderCursorMessage(void* msg);   // body uses the raw parameter  // 0x00768AE0
     bool HandleMessage_SubmitPartyChangesMessage(void* msg);   // body uses the raw parameter  // 0x00767060
     StageEntry* PickEntryUnderCursor();  // 0x007675B0
+    void ReadEntryRows();  // 0x00767830
     static void __fastcall RedrawMouseOverTint(StageEntry* entry);  // 0x007658E0
     void RegisterHandler_ClearPartyPickerMessage();  // 0x00767BF0
     void RegisterHandler_ExitPartyPickerMessage();  // 0x00766570
@@ -79,12 +80,10 @@ public:
     void RegisterHandler_SubmitPartyChangesMessage();  // 0x00767AD0
     void RegisterHandler_UnselectPartyMemberMessage();  // 0x00767B60
     void SelectEntry(StageEntry* entry);  // 0x00766040
+    void SetOpeningPoses();  // 0x00766AB0
 
     void* stageScene;  // +0x84
-    char pad_0088[0x4];  // +0x88 nothing proves a field here
-    StageEntry* entriesBegin;  // +0x8C structs.csv
-    StageEntry* entriesEnd;  // +0x90 structs.csv
-    char pad_0094[0x4];  // +0x94 nothing proves a field here
+    ECBase::ECDynArray<StageEntry> entries;  // +0x88 (s_default 0x00C375A8; entriesBegin +0x8C, entriesEnd +0x90)
     bool finished;  // +0x98
     char pad_0099[0x3];  // +0x99 nothing proves a field here
     StageEntry* hoveredEntry;  // +0x9C structs.csv
@@ -128,8 +127,7 @@ public:
     bool HandleMessage(const ::UnselectPartyMemberMessage& message);
 };
 typedef char GameModePartyPicker_off_stageScene[offsetof(GameModePartyPicker, stageScene) == 0x84 ? 1 : -1];
-typedef char GameModePartyPicker_off_entriesBegin[offsetof(GameModePartyPicker, entriesBegin) == 0x8C ? 1 : -1];
-typedef char GameModePartyPicker_off_entriesEnd[offsetof(GameModePartyPicker, entriesEnd) == 0x90 ? 1 : -1];
+typedef char GameModePartyPicker_off_entries[offsetof(GameModePartyPicker, entries) == 0x88 ? 1 : -1];
 typedef char GameModePartyPicker_off_finished[offsetof(GameModePartyPicker, finished) == 0x98 ? 1 : -1];
 typedef char GameModePartyPicker_off_hoveredEntry[offsetof(GameModePartyPicker, hoveredEntry) == 0x9C ? 1 : -1];
 typedef char GameModePartyPicker_off_showing[offsetof(GameModePartyPicker, showing) == 0xA0 ? 1 : -1];

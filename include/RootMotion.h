@@ -2,14 +2,20 @@
 // RootMotion: an AnimBase's root-motion state, 0x70 bytes, embedded at AnimBase +0x80 (structs.csv). Its vectors and
 // quaternions are the engine's Math::Vector4f (16-aligned, movaps); Quaternion, Vector3 come from their own headers.
 #include "Quaternion.h"
+#include "Resources.h"
+#include "Gff4/ImageView.h"
 #include <xmmintrin.h>
 #include <math.h>
 
-class AnimClip { public:
- char pad0[0xC];
+class AnimClip : public Gff4::ImageView { public:
+ AnimClip(Resources a, unsigned int b);  // 0x00A39430
+ ~AnimClip();  // out-of-line compiler-generated dtor at 00A38B50 (Resources::Release`adjustor{8}' in addr-lib)
+ Resources resource;  // +0x8: ~AnimClip calls Resources::Release at +8 (0x00A38B50)
  unsigned id;  // +0xC: the clip's animation id (MovementAnimController::ClearTransition compares it with the transition clip)
- char pad10[0x10];
+ Vector3 startTranslation;  // +0x10
+ int unk1C;  // +0x1C
  Vector3 endTranslation;  // +0x20: the translation at the clip's end (AnimClip::AnimClip 0x00A39430)
+ int unk2C;  // +0x2C (sizeof == 0x30: AnimBase::CacheClipGad 0x00A600A3 pushes 0x30)
  bool GetGobRotation(int,Quaternion*);
  bool GetGobTranslation(int,Vector3*);
  bool HasGobYaw(); bool HasGobAnim(); int GetLengthMs(); void GetGobRotation(int,Math::Vector4f*);

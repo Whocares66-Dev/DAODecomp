@@ -30,6 +30,8 @@ public:
     char* dataPtr;
 
     StructReader() {}
+    StructReader(int base, int size, int data)
+        : image((ImageHeader*)base), imageSize(size), dataPtr((char*)data) {}
     StructReader(int base, int size, int type, int data)
         : image((ImageHeader*)base), imageSize(size), typeIndex(type), dataPtr((char*)data) {}
     StructReader(unsigned int size, unsigned int type, unsigned int base, unsigned int data) {

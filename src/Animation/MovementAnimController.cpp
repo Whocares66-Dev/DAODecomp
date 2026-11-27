@@ -24,17 +24,6 @@ __forceinline unsigned int SelectDirectionalStart(MovementAnimController* self, 
 
 __forceinline bool TestFlag(unsigned flags, unsigned bit) { return ((flags >> bit) & 1) ? true : false; }
 
-namespace ECResMan {
-class ResMan {
-public:
-    bool HasResource(const ECBase::ECString& name);
-};
-}
-
-namespace ECResMan {
-ResMan* Manager();
-}
-
 extern CRules* g_rules;
 
 struct F7 {

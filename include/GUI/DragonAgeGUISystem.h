@@ -52,10 +52,10 @@ namespace GUI { class StartDraggingMessage; }
 namespace GUI { class StopDraggingMessage; }
 namespace GUI { class TestSoundSetMessage; }
 namespace GUI { class UpdateFloatyLayerStageSizeMessage; }
+class GuiMovie;
 namespace GUI {
 class DragData;
 class HighlightInfo;
-class GuiMovie;
 class DragonAgeGUISystem : public GUISystem {
 public:
     DAO_DECLARE_CLASS_INFO(GUISystem::StaticClassInfo())
@@ -177,8 +177,8 @@ public:
     bool HandleMessage_ToggleFullScreenGUIMessage(const ::ToggleFullScreenGUIMessage& message);  // 0x0060F2A0
     bool HandleMessage_ToggleMainInterfaceMessage(const ::ToggleMainInterfaceMessage& message);  // 0x00606720
     bool HandleMessage_UpdateFloatyLayerStageSizeMessage(const ::GUI::UpdateFloatyLayerStageSizeMessage& message);  // 0x00606840, never reads this
-    // unsigned like fullScreens' elements: the parameter's own slot is passed to RemoveValue (lea eax,[esp+8] at 0x0060FAD1)
-    void HideAndUnstack(unsigned int sceneId);  // 0x0060FAC0
+    // int like fullScreens' elements: the parameter's own slot is passed to RemoveValue (lea eax,[esp+8] at 0x0060FAD1)
+    void HideAndUnstack(int sceneId);  // 0x0060FAC0
     int IsFullScreenPanelShown();  // 0x00606DB0
     void PopFullScreen();  // 0x0060F1E0
     void RegisterHandler_CycleFullScreenGUILeftMessage();  // 0x00613980
@@ -231,10 +231,11 @@ public:
     void SetFollowerForGui(int followerId);  // 0x00606C60
     void SetGuiHighlight(unsigned index, bool highlight, int arg);  // 0x0060EA60
     void SetSelectedChar(unsigned int creatureId);  // 0x0060C830
-    void ShowAndPushScene(unsigned int sceneId);  // 0x00610CE0
-    void ShowOnlyFullScreen(unsigned int sceneId);  // 0x00611740
+    void ShowAndPushScene(int sceneId);  // 0x00610CE0
+    void ShowOnlyFullScreen(int sceneId);  // 0x00611740
     bool ShowPendingDialogBox();  // 0x0060BA80
     bool ShowPopup(void* popupData);  // 0x00606BD0
+    void UpdateSharedMapCreatures(int, void*, float);  // 0x00610D50
 
     int field134;  // +0x134
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr138;  // +0x138
@@ -246,15 +247,15 @@ public:
     SmartData::Attribute<DragData*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr1a4;  // +0x1A4
     SmartData::Attribute<ECBase::ECDynArray<HighlightInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr1b4;  // +0x1B4
     int lastRingFullScreen;  // +0x1D0
-    ECBase::ECDynArray<unsigned int> fullScreenRing;  // +0x1D4
-    ECBase::ECDynArray<unsigned int> fullScreens;  // +0x1E4
+    ECBase::ECDynArray<int> fullScreenRing;  // +0x1D4
+    ECBase::ECDynArray<int> fullScreens;  // +0x1E4
     unsigned int followerForGui;  // +0x1F4
     bool mainInterfaceOn;  // +0x1F8
     bool popupPending;  // +0x1F9
     bool dialogBoxUp;  // +0x1FA
     ECBase::ECString str1fc;  // +0x1FC
     ECBase::ECString str218;  // +0x218
-    GuiMovie* tooltipMovie;  // +0x234
+    ::GuiMovie* tooltipMovie;  // +0x234
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr238;  // +0x238
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr248;  // +0x248
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr258;  // +0x258

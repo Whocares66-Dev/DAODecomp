@@ -40,7 +40,7 @@ class GFxCharacterDef : public GFxResource
 
     virtual ~GFxCharacterDef() { }
 
-    virtual void Display(GFxDisplayContext &context, GFxCharacter* pinstanceInfo, StackData stackData);
+    virtual void Display(GFxDisplayContext &context, GFxCharacter* pinstanceInfo);
 
     virtual bool DefPointTestLocal(const GPointF &ptArg, bool testShapeArg = 0,
     const GFxCharacter *instArg = 0) const

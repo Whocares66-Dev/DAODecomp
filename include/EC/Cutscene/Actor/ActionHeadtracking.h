@@ -1,17 +1,7 @@
 #pragma once
 
 #include "EC/Cutscene/Actor/Action.h"
-
-namespace EC { namespace Cutscene {
-class LookAt {
-public:
-    void Enable();
-    void SetTurnSpeedMultiplier(float multiplier);
-    void SetNeutralOffset(float yaw, float pitch);
-    void SetTargetPosition(unsigned char hasTarget, void* position);
-    void Apply(float param_1, bool param_2);
-};
-} }
+#include "LookAt.h"
 
 namespace EC { namespace Cutscene {
 class Actor::ActionHeadtracking : public Actor::Action {

@@ -55,6 +55,7 @@ public:
     // The movie definition by hidden return pointer (PreloadMovieDef passes it at 0x00514AF5 and releases it with
     // GFxResource::Release 0x0090BB60).
     GPtr<GFxMovieDef> GetMovieDef(const ECBase::ECString& name);  // 0x005146E0
+    GPtr<GFxMovieView> CreateMovieView(const ECBase::ECString& name);  // 0x00514940
     void PreloadMovieDef(const ECBase::ECString& name);  // 0x00514AF0
     void PreloadSharedAtlases();  // 0x00518060
     void SetRunning(bool on);  // 0x005118C0 (ret 4; writes [ecx+0x15])
@@ -64,6 +65,9 @@ public:
     void RemoveMovie(const ECBase::ECString& name, bool alsoUnload);  // 0x005151C0
     void Update(float a, float b, bool paused);  // 0x00516760
     void UpdateAllLayouts();  // 0x00511D20
+    void StopAllMovies();  // 0x005151F0
+    void StartDragging(void* movie);  // 0x005159A0
+    void StopDragging(void* movie);  // 0x005129F0
     bool HandleMessage_GUICursorLeftButtonDblClickMessage(const ::GUICursorLeftButtonDblClickMessage& message);  // 0x00512980
     bool HandleMessage_GUICursorLeftButtonDownMessage(const ::GUICursorLeftButtonDownMessage& message);  // 0x00512960
     bool HandleMessage_GUICursorLeftButtonUpMessage(const ::GUICursorLeftButtonUpMessage& message);  // 0x00512970

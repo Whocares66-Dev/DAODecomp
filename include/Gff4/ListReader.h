@@ -4,6 +4,9 @@ class StructReader;
 class ImageView;
 class ListReader {
 public:
+    ListReader() {}
+    ListReader(unsigned int a, unsigned int b, unsigned int c, unsigned int d)
+        : unk0(a), unk4(b), unk8(c), unkC(d) {}
     unsigned int GetCount();
     StructReader GetStructReader(unsigned int index);
     ImageView* GetElementTemplateView(void* out);

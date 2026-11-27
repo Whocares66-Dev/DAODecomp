@@ -21,8 +21,20 @@ public:
     public:
         ShaderRecord() throw();     // 0x00A217F0
         ~ShaderRecord() throw();    // 0x00A216B0
-    private:
-        char pad_0000[0x1C];        // +0x0: the pointer, then nothing proven
+        char handle[8];             // +0x00 SynchSafePointer
+        void* shader;               // +0x08
+        int unkC;                   // +0x0C
+        int unk10;                  // +0x10
+        int texture0;               // +0x14
+        int texture1;               // +0x18
+    };
+
+    struct VertexShaderRecord {
+        char handle[8];             // +0x00 SynchSafePointer
+        void* shader;               // +0x08
+        int unkC;                   // +0x0C
+        int row0[2];                // +0x10
+        int row1[2];                // +0x18
     };
 
     // A fill style, 0x78 bytes (the constructor's loop `add ebp,0x78` over two of them, from 0x00A21E22).
@@ -99,7 +111,7 @@ public:
     int unk3C;                                      // +0x3C
     ShaderRecord vertexShaders[7];                  // +0x40 (7 * 0x1C)
     int currentPixelShader;                         // +0x104
-    char shaderSlotsB[5][0x20];                     // +0x108 (5 * 0x20 stride: a ShaderRecord and one more dword each)
+    VertexShaderRecord shaderSlotsB[5];             // +0x108 (5 * 0x20 stride: a ShaderRecord and one more dword each)
     int currentShader;                              // +0x1A8 (-1)
     int unk1AC;                                     // +0x1AC (the driver's slot 15 result)
     unsigned char unk1B0, unk1B1, unk1B2, unk1B3;   // +0x1B0..+0x1B3

@@ -14,9 +14,12 @@
 #include "StringMap.h"
 #include "Math/Vector3.h"
 
+class WideStringStream;
 namespace Graphics { class MaterialObject; }
 
 namespace GraphicsStructures {
+class ObjectBlueprint;
+class ObjectNodeBlueprint;
 class Morph : public virtual Multithreading::SynchSafePointerList<Morph> {
 public:
     // 0x24 bytes, vftable 0x00AF9CF0 (IMemoryFootprint's deleting destructor, GetMemoryFootprint). The constructor's
@@ -30,6 +33,7 @@ public:
         void VisitResources(void* visitor);                        // 0x00569110
         void ApplyMaterialParams(void* material, bool flag);       // 0x005696E0
         void Release(void* manager);                               // 0x00569500 (~Morph passes its manager)
+        void WriteXML(WideStringStream* stream, const std::wstring& name);  // 0x0056B500
         Vector3 unk4;                                              // +0x04
         int unk10;                                                 // +0x10 (ApplyMorph 0x0055B5B7 tests it)
         int unk14, unk18;                                          // +0x14
@@ -44,6 +48,9 @@ public:
     void AddTargets(const void* preset);                // 0x005701A0
     void ApplyMaterialParameters(const void* preset);   // 0x00570B30
     bool HasNode(const std::wstring* name);             // 0x00571B30
+    ObjectNodeBlueprint* FindBlueprintNode(const Multithreading::SynchSafePointer<ObjectBlueprint>& blueprintHandle, const ECBase::ECString& name);  // 0x0056B400
+    bool WriteXML(WideStringStream& stream);            // 0x0056C6F0
+    void Write(unsigned int platformTag, void** outData, unsigned int* outSize);  // 0x0056FA20
 
     ECBase::ECString name;                              // +0x08 (AddMorphTargets assigns it with ECString::operator= 0x004C2AB0)
     StringMap<NodeInfo> nodes;                          // +0x24 (ApplyMorph's FindOrDefault on +0x24)

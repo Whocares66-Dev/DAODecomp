@@ -14,8 +14,7 @@ public:
     GFxButtonCharacterDef* pDef;    // +0x98 constructor argument
     GFxScale9Grid* pScale9Grid;     // +0x9C
     GTL::garray<GPtr<GFxCharacter> > RecordCharacter; // +0xA0
-    int LastMouseFlags;             // +0xAC
-    int MouseFlags;                 // +0xB0
+    GPoint<SInt> LastMousePos;      // +0xAC (ctor 0x009700C0 stores +0xB0 before +0xAC via GPoint(0); Restart 0x00970540 stores +0xAC then +0xB0)
     GFxButtonRecord::MouseState MouseState; // +0xB4
     GPtr<GASButtonObject> pASButtonObj; // +0xB8
 

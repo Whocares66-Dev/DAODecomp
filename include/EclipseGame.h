@@ -72,6 +72,7 @@ public:
     bool ShutdownSound();                  // 0x00402080
     bool ShutdownGame();                   // 0x00402090
     bool ShutdownUtilities();              // 0x00402CB0
+    bool ShutdownResourceManager();        // 0x00403E70
     bool ShutdownSystems();                // 0x004044F0
 
     int level;                             // +0x0: -1 0x0040DCDC

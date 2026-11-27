@@ -8,7 +8,7 @@ class EffectMatcherVector;
 
 class EffectsHolder { public:
  virtual ~EffectsHolder();
- virtual EffectList* vf04(); virtual EffectList* vf08(); virtual unsigned int GetDefaultEffectFlags();
+ virtual EffectList* vf04(); virtual EffectList* GetEffectList(); virtual unsigned int GetDefaultEffectFlags();
 
  static bool TryStartEffectAnimation(EffectsHolder*, CGameEffect*);
  unsigned int GetTopEffectAnimation(); int GetTopEffectAnimationPriority(); bool HasSimulateDeath(bool);

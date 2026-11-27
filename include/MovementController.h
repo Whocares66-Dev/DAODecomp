@@ -2,20 +2,55 @@
 // MovementController: a creature's movement state, embedded in CCCreature at +0xA30 (structs.csv: 0x100 bytes).
 // 16-aligned through its Math::Vector4f members. Offsets from its constructor 0x00A632D0 (MATCH) and its users.
 #include <stddef.h>
+#include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include "MovementParameters.h"
 
 class MovementPath;
 class MovementAnimController;
+struct AnimEvent;
 struct MovementUpdate;
 
 class MovementController {
 public:
-    MovementController();  // 0x00A632D0
-    virtual ~MovementController();
-    unsigned char IsMoving();
-    int GetPathPointCount();
-    bool Update(MovementUpdate* update);
+    MovementController();                                                  // 0x00A632D0
+    virtual ~MovementController();                                         // 0x00A63020
+    int GetPathPointCount();                                               // 0x006A95D0
+    void ClearMoveTarget();                                                // 0x00742D30
+    int HasAlternatePath();                                                // 0x007A23A0
+    void SetDesiredDirection(void* vector);                                // 0x007A23C0
+    void SetMoveTarget(int targetId, bool flag);                           // 0x007A3400
+    void* GetWaypoint(void* out, int index);                               // 0x00A62FD0
+    void* GetNextWaypoint(void* out);                                      // 0x00A62FF0
+    void ReleaseAnimController();                                          // 0x00A630C0
+    unsigned char IsMoving();                                              // 0x00A630E0
+    float StepLength(int steps);                                           // 0x00A63100
+    float GetSpeed();                                                      // 0x00A63120
+    void SetCombatSpeed(bool combat);                                      // 0x00A631D0
+    bool OnAnimEvent(AnimEvent* event);                                    // 0x00A631F0
+    void AdoptAlternatePath();                                             // 0x00A63210
+    void CreateAlternatePath();                                            // 0x00A63240
+    void SelectPrimaryPath();                                              // 0x00A632C0
+    float SlopeFactor(float speed, float* dir);                            // 0x00A63450
+    void PushAnimInput(void* position);                                    // 0x00A63520
+    void UpdateSpeed(int dt, float dist);                                  // 0x00A635D0
+    float StopClipTravelLeft();                                            // 0x00A636B0
+    void* DirectionToTarget(void* out, MovementUpdate* input);             // 0x00A63770
+    void SetState(int state);                                              // 0x00A63800
+    void SetDesiredFacing(float* dir);                                     // 0x00A638B0
+    void SetMoving(bool moving);                                           // 0x00A639C0
+    void CreateAnimController(int a1, int a2, int a3);                     // 0x00A639F0
+    void RequestStop();                                                    // 0x00A63AC0
+    void HardStop();                                                       // 0x00A63AF0
+    void TurnTowardMovement(MovementUpdate* frame);                        // 0x00A63B20
+    void UpdateAnimController(MovementUpdate* frame);                      // 0x00A63CE0
+    void SetAppearanceType(unsigned short appearanceType, unsigned char gender);  // 0x00A63D10
+    void StepPosition(MovementUpdate* frame);                              // 0x00A63D50
+    bool AdvanceWaypoint();                                                // 0x00A63E10
+    float DistanceToEnd(MovementUpdate* frame);                            // 0x00A63E80
+    bool AdvanceAlongPath(int area, float step, Math::Vector4f* pos, Math::Vector4f* dir);  // 0x00A63F40
+    void FollowPath(MovementUpdate* frame);                                // 0x00A64350
+    bool Update(MovementUpdate* update);                                   // 0x00A644E0
 
     MovementPath* path;                 // +0x10
     MovementPath* primaryPath;          // +0x14
@@ -32,7 +67,7 @@ public:
     Math::Vector4f desiredFacing;       // +0x90
     Math::Vector4f facing;              // +0xA0
     Math::Vector4f groundNormal;        // +0xB0
-    float moveTargetPoint[3];           // +0xC0
+    Vector3 moveTargetPoint;            // +0xC0
     char pad_CC[0xD0 - 0xCC];
     int moveTargetId;                   // +0xD0
     float speedMultiplier;              // +0xD4

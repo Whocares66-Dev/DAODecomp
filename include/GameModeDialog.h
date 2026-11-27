@@ -53,7 +53,7 @@ public:
     bool HandleMessage_SelectResponseMessage(int* msg);   // body uses the raw parameter  // 0x0068D050
     void InitDepthOfField();  // 0x0068FA70
     bool IsParticipant(unsigned int creatureId);  // 0x0068CC30
-    int IsPointInBounds(float* xy);  // 0x0068CCF0
+    bool IsPointInBounds(float* xy);  // 0x0068CCF0
     void MarkFinished();  // 0x0068D810
     bool QueueReply(unsigned int index);  // 0x0068D020
     void ReactivateHostiles();  // 0x0068F7A0

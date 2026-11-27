@@ -87,7 +87,7 @@ void SEffectsHolder::RunEventScript(int event_id)
 // FUNCTION: 0x0079F200
 void SEffectsHolder::WriteToSave(void* saveStruct)
 {
-    EffectList* list = vf08();
+    EffectList* list = GetEffectList();
     if (list != 0) {
         list->WriteToSave(saveStruct);
     }
@@ -97,7 +97,7 @@ void SEffectsHolder::WriteToSave(void* saveStruct)
 // FUNCTION: 0x0079F220
 void SEffectsHolder::ReadFromSave(void* a, void* b, void* c)
 {
-    EffectList* list = vf08();
+    EffectList* list = GetEffectList();
     if (list) {
         list->ReadFromSave(a, b, c);
     }
@@ -133,8 +133,8 @@ bool SEffectsHolder::HasEffectOfType(int type)
     EffectMatcherVector matchers(0);
     matchers.PushBack(EffectMatcher(EffectMatcher::TypeIs, type, 0));
     std::vector<void*> pattern(0);
-    if (this->vf08() != 0) {
-        ((EffectList*)this->vf08())->CollectEffectsMatchingPattern(&pattern, &matchers);
+    if (this->GetEffectList() != 0) {
+        ((EffectList*)this->GetEffectList())->CollectEffectsMatchingPattern(&pattern, &matchers);
     }
     return pattern.size() > 0;
 }

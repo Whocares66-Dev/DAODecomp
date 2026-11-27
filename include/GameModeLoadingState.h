@@ -4,6 +4,7 @@
 class GameModeLoadingState {
 public:
     void SetListSwapStep(int);
+    void SetSaveStep(int);  // 0x0089AFA0
     __forceinline int GetFailCode() const { return failCode; }
     __forceinline int GetListSwapStep() const { return listSwapStep; }
     void SetAreaStep(int);

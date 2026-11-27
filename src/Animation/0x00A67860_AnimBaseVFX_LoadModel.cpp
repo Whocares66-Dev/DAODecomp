@@ -1,10 +1,7 @@
 // Candidate for 0x00A67860 AnimBaseVFX::LoadModel.
 
-namespace Multithreading {
-    unsigned int GetCurrentThreadId();
-}
+#include "AnimBase.h"
 
-extern unsigned int g_graphicsThreadId;
 extern unsigned char g_vfxModelLoadInProgress;
 
 class AnimModelLods {
@@ -12,8 +9,6 @@ public:
     bool LoadModel(void* modelNames, void* async, unsigned int a, unsigned int b, unsigned int c, int d);
     bool LoadCrustModel(int a, int b, int c, int d, int e, void* crustTarget);
 };
-
-#include "AnimBase.h"
 
 
 class AnimBaseVFX : public AnimBase {

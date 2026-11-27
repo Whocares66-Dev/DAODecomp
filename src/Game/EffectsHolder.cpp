@@ -229,7 +229,7 @@ bool EffectsHolder::HasEffectListField(void* saveStruct)
 unsigned int EffectsHolder::GetEffectsFlags()
 {
     unsigned int flags = GetDefaultEffectFlags();
-    EffectList* list = vf08();
+    EffectList* list = GetEffectList();
     if (list != 0) {
         flags |= list->GetEffectFlags();
     }
@@ -248,7 +248,7 @@ void __cdecl EffectsHolder::AddEffectListField(void* unused, void* builder)
 // FUNCTION: 0x00A64D10
 void EffectsHolder::CollectMatchingEffects(void* outEffects, int type, int creator, int field44, int effectId, int durationType)
 {
-    EffectList* list = this->vf08();
+    EffectList* list = this->GetEffectList();
     if (list != 0) {
         list->CollectMatchingEffects(outEffects, type, 0, creator, field44, effectId, durationType);
         EffectIndices* v = static_cast<EffectIndices*>(outEffects);
@@ -266,7 +266,7 @@ void EffectsHolder::CollectMatchingEffects(void* outEffects, int type, int creat
 // FUNCTION: 0x00A64D80
 void EffectsHolder::CollectEffects(void* pattern, EffectMatcherVector* matchers, bool includeAll)
 {
-    EffectList* list = vf08();
+    EffectList* list = GetEffectList();
     if (list != 0) {
         if (!includeAll) {
             EffectMatchRule r;

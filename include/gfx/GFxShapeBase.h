@@ -12,6 +12,7 @@
 
 #include "GMemory.h"
 #include "GRefCountBase.h"
+#include "GContainers.h"
 #include "GFxShape.h"
 
 class GFxShapeBase : public GNewOverrideBase
@@ -101,24 +102,27 @@ public:
         Flags_Sfactor20         = 2,
         Flags_LocallyAllocated  = 4,
         Flags_ValidBounds       = 0x10,
-        Flags_StylesSupport     = 0x40
+        Flags_StylesSupport     = 0x40,
+        Flags_S9GSupport        = 0x80
     };
 
+    bool HasTexturedFill() const { return (Flags2C & Flags_TexturedFill) != 0; }
     void SetValidBoundsFlag(bool flag = true) { (flag) ? Flags2C |= Flags_ValidBounds : Flags2C &= ~Flags_ValidBounds; }
     void SetRectBoundsLocal(const GRectF& r) { vf02_00455850(&r); }
     void SetMaxStrokeExtent(Float v) { vf14_00455850(v); }
 
+    void Display(GFxDisplayParams& params, bool edgeAADisabled, GFxCharacter* inst); // 0x0094B9A0
+
 public:
     GRectF Bound;           // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them out
-    int    unk14;           // +0x14, ctor stores 0x7FFFFFFF
+    int    PreTessellatedScaleKey; // +0x14, ctor stores 0x7FFFFFFF
     volatile long RefCount; // +0x18, ctor calls InterlockedExchange(&RefCount, 1); Release 0x00948990 does InterlockedExchangeAdd(-1) and, at zero, the virtual deleting destructor
-    int    unk1C;           // +0x1C, 0x7FFFFFFF
-    int    unk20;           // +0x20, 0x80000000
-    int    unk24;           // +0x24, 0
-    int    unk28;           // +0x28, 0
+    GPodVectorAdaptiveBounds<GFxMeshSet*> CachedMeshes; // +0x1C..+0x28
     UByte  Flags2C;         // +0x2C, 0; the styled ctors (0x0094CD30, 0x0094CAA0) OR in 0xC0
     UByte  unk2D;           // +0x2D, 0
     // +0x2E..+0x2F: padding (the base is 0x30 from the derived allocation sizes)
 };
+
+typedef char GFxShapeBase_size_check[sizeof(GFxShapeBase) == 0x30 ? 1 : -1];
 
 #endif

@@ -1,13 +1,22 @@
 #pragma once
-// Drafted by tools/gen_headers.py for NamedHashMap: verify and fix; every line is from what matched files prove.
-// sizeof 0x48 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// NamedHashMap: CCArea::creaturePools (StringMap<ECDynArray<unsigned int>*, ECString>, sizeof 0x48).
 #include <stddef.h>
+#include "StringMap.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
-class NamedHashMap {
+template<class K, class V>
+class DefaultHashMap : public StringMap<V, K> {
 public:
-    void ClearAndDeleteValues();  // 0x00687F20
-    NamedHashMap(void* source);  // 0x0068A5B0
+    DefaultHashMap(V defaultValue = V()) : StringMap<V, K>(defaultValue) {}
+    ~DefaultHashMap();
+};
 
-    char pad_0000[0x48];  // +0x0 to the end, nothing proves a field
+class NamedHashMap : public DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int>*> {
+public:
+    typedef DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int>*> Base;
+    NamedHashMap(ECBase::ECDynArray<unsigned int>* defaultValue = 0) : Base(defaultValue) {}
+    NamedHashMap(const NamedHashMap& source);  // 0x0068A5B0
+    void ClearAndDeleteValues();  // 0x00687F20
 };
 typedef char NamedHashMap_size[sizeof(NamedHashMap) == 0x48 ? 1 : -1];

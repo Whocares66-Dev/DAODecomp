@@ -295,6 +295,8 @@ public:
     void SetPhysicsObject(Physics::PhysicsObject* physicsObject);                    // 0x00542720
     void SyncUmbraProxyVisibility();                                                 // 0x00543B40
     void TakeOverFrom(Object* source, bool takePhysics, bool copyMaterials);         // 0x0054E180
+    bool BindCrustEmittersToPhysics(Object* effectObject);                           // 0x0054B760
+    static bool __stdcall BindEmittersToFollowedActorShapes(Object* object);         // 0x00548A70
 
     // 0x00BF7D78 (the address library's name): the export value taken past the end of exportValues
     // (FindExportValueByTarget 0x00547C10, GetMemoryFootprint 0x00548000, BuildExportValues 0x00549E30)

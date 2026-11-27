@@ -22,7 +22,7 @@ public:
     // in the body); InputModeGroup::operator= 0x0088FA20 has the self check around the whole copy.
     __forceinline Map() : defaultValue() {}
     __forceinline explicit Map(V value) { defaultValue = value; }  // by value: Graphics::MaterialObject's two out-of-line forms (0x00501F00, 0x005010F0) are ret 0x10
-    __forceinline Map& operator=(const Map& other) {
+    inline Map& operator=(const Map& other) {
         if (this != &other) {
             entries = other.entries;
             key = other.key;
@@ -49,6 +49,8 @@ public:
     // keeps the hook id in a register and reuses the key temporary's slot only when it is (the frame is 4 bytes larger,
     // or the id stays on the stack, when FindValue is only declared).
     V& FindValue(const K& key);
+    __declspec(noalias)
+    V& GetOrDefault(const K& key);   // 0x007B49D0
     __forceinline Iterator Begin() const {
         bool nonempty = entries.size() != 0;
         Iterator first((typename Iterator::UninitTag()));

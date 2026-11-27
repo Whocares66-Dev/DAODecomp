@@ -12,22 +12,22 @@
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include <stddef.h>
-class Ray6;
+class NxRay;
 
 namespace Physics {
 class RaycastReportAll : public NxUserRaycastReport {
 public:
     virtual bool onHit(const NxRaycastHit& hits);  // slot 0, 0x00828400
-    RaycastReportAll(int a, float b, int c, int d, const Ray6* e, bool f);  // 0x00822070
+    RaycastReportAll(void* a, float b, int c, int d, const NxRay* e, bool f);  // 0x00822070
 
-    int unk4;  // +0x4
+    void* unk4;  // +0x4
     int unk8;  // +0x8
     int unkC;  // +0xC
     int unk10;  // +0x10
     float unk14;  // +0x14
-    char r[24];  // +0x18, type Ray6 has no real header yet: bytes
+    float r[6];  // +0x18, NxRay (orig, dir)
     bool unk30;  // +0x30
-    char pad_0031[0x3];  // +0x31 to the end, nothing proves a field
+    bool pad_0031, pad_0032, pad_0033;  // +0x31 to the end, nothing proves a field (scalars, not char[], to avoid /GS cookie)
 };
 }
 typedef char Physics__RaycastReportAll_off_unk4[offsetof(Physics::RaycastReportAll, unk4) == 0x4 ? 1 : -1];

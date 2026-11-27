@@ -1,4 +1,5 @@
 #include "Renderer/LightList.h"
+#include "Renderer/ObjectNodeLightReference.h"
 
 namespace Renderer {
 template<class T> struct VectorAtOrEmpty {

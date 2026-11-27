@@ -1,4 +1,8 @@
 #pragma once
+#include "ECBase/ECHashMap.h"
+
+class AmbientDialogEntry;
+namespace Gff4 { class BlockRef; }
 
 // The ambient dialog manager singleton (CAmbientDialogManager::s_instance 0x00C35CF8, created by Get 0x006FEFA0: push 0x44 before ctor 0x006FEF20).
 // Layout from the constructor 0x006FEF20: byte at +0 (gateWasShut), an ECHashMap at +4 (constructed by 0x00749F20 with defaults
@@ -6,11 +10,16 @@
 class CAmbientDialogManager {
 public:
     static CAmbientDialogManager* Get();       // 0x006FEFA0
+    bool PlayLine(void* entry);                // 0x006FE4A0
+    void ResetEntryTimers();                   // 0x006FE8A0
+    void EndEntry(unsigned int id, bool flag); // 0x006FF020
+    void Update(float dt);                     // 0x006FF570
     void Clear(unsigned int id, bool b, int c);  // 0x006FF8E0
+    void WriteToSave(Gff4::BlockRef* saveStruct);  // 0x006FE900
 
     bool gateWasShut;           // +0x00
     unsigned char pad_0001[3];  // +0x01, unproven
-    unsigned char entries[0x30];    // +0x04 ECHashMap<unsigned int, AmbientDialogEntry*> (extent proven by the ctor, type kept out)
+    ECBase::ECHashMap<unsigned int, AmbientDialogEntry*> entries; // +0x04 (0x30 bytes)
     unsigned char savedBarks[0x10]; // +0x34 dynamic array of saved barks (0x005D27A0)
 };
 typedef char CAmbientDialogManager_size[sizeof(CAmbientDialogManager) == 0x44 ? 1 : -1];

@@ -8,6 +8,7 @@
 #include "ItemPossessor.h"
 #include "TlkString.h"
 #include "ResRef.h"
+#include "Resources.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "FixedArray.h"
@@ -25,6 +26,7 @@ class CCommand;
 class DisplayFloatyMessage;
 class AcquireItemMessage;
 class PlaceableStateTable;
+class ItemRepository;
 namespace Gff4 { class Template; class BlockRef; }
 namespace Math { class Vector4f; }
 
@@ -86,13 +88,15 @@ public:
     virtual void SetLocString_0x590(void* record);                       // slot 115, 0x00750F00
     // ItemPossessor's slots (table +0x440)
     virtual void* FindItemByTag(void* tag);                              // 0x0074CFA0
+    virtual int unk14();
     virtual ItemLocation* GetItemLocation();                             // 0x007510D0
     virtual void OnItemAdded(void* item);                                // 0x0074BE00
     virtual void OnItemRemoved(void* item);                              // 0x0074FC60
     virtual void SetPlotDestination(bool value);                         // 0x0069F1E0
     virtual void SetPlotGiver(bool flag);                                // 0x0074E6A0
 
-    static void* StaticClassInfo();                                      // 0x0074BEA0
+    static Messages::ClassInfo s_classInfo;
+    static Messages::ClassInfo* StaticClassInfo();                       // 0x0074BEA0
     static unsigned int BuildSaveTemplate(void* registry);               // 0x00751C30
     static void OnModelReadyCallback(unsigned int objectId, int failed); // 0x007520E0
     int BlocksSight();                                                   // 0x0067A670
@@ -102,11 +106,11 @@ public:
     bool DoorBlocks();                                                   // 0x0074BCC0
     void SetIsBodyBag(int flag);                                         // 0x0074BD70
     void SetRoomSeenState(int* state);                                   // 0x0074BDE0
+    void UpdateTurn(float dt);                                           // 0x0074CE50
     bool HandleMessage_DisplayFloatyMessage(const ::DisplayFloatyMessage& message);  // 0x0074BE30
     void PlayOpenContainerSound();                                       // 0x0074C2B0
     void RefreshActionLabels(bool enabled);                              // 0x0074C760
-    void CacheBodyBagAppearanceType(int creature);                       // 0x0074CB30
-    void CacheBodyBagAppearanceType(void* creature);                     // the same function, called with the creature
+    void CacheBodyBagAppearanceType(void* creature);                     // 0x0074CB30
     void GetBodyBagModelName(void* out, void* creature);                 // 0x0074CB80
     float GetBodyBagPersonalSpace(void* creature);                       // 0x0074CC30
     float GetModelTopHeight();                                           // 0x0074CC80
@@ -124,10 +128,9 @@ public:
     void RegisterHandler_DisplayFloatyMessage();                         // 0x0074E990
     void RegisterHandler_InventoryClosedMessage();                       // 0x0074EA10
     void InitFields();                                                   // 0x0074EA90
-    unsigned int LoadFromAreaInstance(CResGFF* gff, unsigned int* structHandle, Gff4::BlockRef* blockRef, unsigned int param_4);  // 0x0074EFE0
+    unsigned int LoadFromAreaInstance(CResGFF* gff, unsigned int* structHandle, Gff4::BlockRef* blockRef, unsigned int param_4, int param_5);  // 0x0074EFE0
     void RaiseTrapTriggeredEvent(unsigned int objectId, void* position); // 0x0074F900
     void ForScript_SetPlaceableState(int param_1, int param_2);          // 0x0074F9D0
-    void ForScript_SetPlaceableState(unsigned short value, int flag);    // the same function, called with a state word
     void SnapToCurrentState();                                           // 0x0074FBC0
     void ForScript_SetTrapDetected(int value, bool flag);                // 0x0074FBD0
     void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, bool param_3);  // 0x0074FC10: SETPLACEABLEACTIONRESULT pushes both flags as setne results (0x0065EF35, 0x0065EF3D)
@@ -146,7 +149,7 @@ public:
     SmartData::Attribute<TlkString> secondaryAction;    // +0x4BC "SecondaryAction" (0x0074EC46)
     unsigned short appearance;                          // +0x4F0 (ReadFields 0x007507AD)
     ResRef artMode;                                     // +0x4F2 (ReadFields 0x0075074A): 0x41 bytes
-    char pad_533[0x574 - 0x533];
+    ResRef field533;                                    // +0x533 (CCPlaceable 0x00750E06): 0x41 bytes
     ECBase::ECString keyName;                           // +0x574 "KeyName" (ReadFields 0x007504C1)
     LocString locString590;                             // +0x590 (slot 114 returns it)
     LocString locPopupText;                             // +0x5B8 "LocPopupText" (ReadFields 0x00750500)
@@ -154,30 +157,36 @@ public:
     int keyRequired;                                    // +0x5E4 (0x007507EF)
     int autoRemoveKey;                                  // +0x5E8 (0x0075046A)
     int trapDetected;                                   // +0x5EC (ForScript_SetTrapDetected 0x0074FBE7)
-    char pad_5F0[0x5F8 - 0x5F0];
+    int unk5F0;                                         // +0x5F0 (InitFields 0x0074EA90)
+    int unk5F4;                                         // +0x5F4 (InitFields 0x0074EA90)
     int trapDisarmable;                                 // +0x5F8 (0x0075059A)
     int groundPile;                                     // +0x5FC (0x0075083E)
     int isBodyBag;                                      // +0x600 (SetIsBodyBag 0x0074BD70)
-    char pad_604[0x610 - 0x604];
+    int unk604;                                         // +0x604 (InitFields 0x0074EA90)
+    int unk608;                                         // +0x608 (InitFields 0x0074EA90)
+    int unk60C;                                         // +0x60C (InitFields 0x0074EA90)
     unsigned char usesOwnRoom;                          // +0x610 (AIUpdate 0x0074D8E3)
     char pad_611[0x614 - 0x611];
     int dieWhenEmpty;                                   // +0x614 (0x00750813)
     int cannotAddItems;                                 // +0x618 (0x0075081B)
-    char pad_61C[0x620 - 0x61C];
+    unsigned char unk61C;                               // +0x61C (InitFields 0x0074EA90)
+    char pad_61D[0x620 - 0x61D];
     int isStatic;                                       // +0x620 (0x00750734)
     int noObjectId;                                     // +0x624 (InitFields 0x0074EF1D)
     int trapFlag;                                       // +0x628 (0x0075061C)
     int trapDetectable;                                 // +0x62C (0x007505B9)
     int trapOneShot;                                    // +0x630 (0x00750639)
-    char pad_634[0x638 - 0x634];
+    int unk634;                                         // +0x634 (InitFields 0x0074EA90)
     unsigned char baseType;                             // +0x638 (0x0075087D): a door when 1
     char pad_639[0x63C - 0x639];
     float turnRate;                                     // +0x63C (0x007508BF)
-    char pad_640[0x644 - 0x640];
+    unsigned char unk640;                               // +0x640 (InitFields 0x0074EA90)
+    char pad_641[0x644 - 0x641];
     int trapDetection;                                  // +0x644 (0x007505E6)
     int trapDisarm;                                     // +0x648 (0x007505C7)
     unsigned char trapType;                             // +0x64C (0x00750652)
-    char pad_64D[0x654 - 0x64D];
+    char pad_64D[0x650 - 0x64D];
+    int unk650;                                         // +0x650 (copy ctor 0x00752110)
     PlaceableStateTable* stateTable;                    // +0x654 (0x00750927)
     unsigned short state;                               // +0x658 (0x007506DF)
     char pad_65A[0x65C - 0x65A];
@@ -189,8 +198,8 @@ public:
     int health;                                         // +0x66C (GetHealth 0x00750F50)
     int maxHealth;                                      // +0x670 (GetMaxHealth 0x00750F60)
     float occlusionFactor;                              // +0x674 (SoundOcclusionCache::Query 0x00A2C913)
-    SmartData::Attribute<ItemLocation*> inventory;      // +0x678 "Inventory" (InitFields 0x0074EE4D)
-    char pad_688[0x68C - 0x688];
+    SmartData::Attribute<ItemLocation*, SmartData::IndexedPointerMemberLookup> inventory;  // +0x678 "Inventory" (InitFields 0x0074EE4D; ctor 0x00750E49)
+    int unk688;                                         // +0x688 (InitFields 0x0074EA90)
     unsigned short action;                              // +0x68C (0x0074FC4F)
     char pad_68E[0x690 - 0x68E];
     FixedArray<void*> walkPatches;                      // +0x690 (constructed by FixedArray::FixedArray 0x00455B30 at 0x00750E5B; ApplyWalkPatch 0x0074DBE4)
@@ -198,10 +207,11 @@ public:
     int roomId1;                                        // +0x6A8 (0x007509ED)
     int roomId2;                                        // +0x6AC (0x007509FF)
     int doorMoving;                                     // +0x6B0 (ForScript_SetPlaceableState 0x0074FA06)
-    char pad_6B4[0x6BC - 0x6B4];
+    int unk6B4;                                         // +0x6B4 (copy ctor 0x00752110)
+    Resources resources;                                // +0x6B8 (ctor 0x00750E7D, dtor 0x00751348, LoadWalkPatches 0x007500E0)
     int treasureRank;                                   // +0x6BC (0x0075099B)
     int treasureCategory;                               // +0x6C0 (0x007509C1)
-    int interactionMarker;                              // +0x6C4 (UpdateInteractionMarker 0x0074CAFC)
+    unsigned int interactionMarker;                     // +0x6C4 (UpdateInteractionMarker 0x0074CAFC)
     float height;                                       // +0x6C8 (GetHeight 0x00750F80)
     unsigned char stateAnimationPlaying;                // +0x6CC (0x0074FA66)
     unsigned char collisionEventRaised;                 // +0x6CD (0x0074DB08)

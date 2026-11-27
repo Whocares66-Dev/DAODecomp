@@ -57,6 +57,7 @@ public:
     static ItemMove RemoveItemFromItsLocation(CCItem* item, int count);      // 0x00762100
     static void AddItemListToSchema(Gff4::Template* schema, Gff4::RootedFile* file, unsigned int id);  // 0x00762610
     static ItemMove MoveItemTo(CCItem* item, ItemLocation* location, const ItemLocationKey* requestedKey);  // 0x00762990
+    static ItemMove __cdecl AddItemTo(CCItem* item, ItemLocation* dest);     // 0x00762B90
     static ItemMove MoveItemFindingPlace(void* item, ItemLocation* dest);    // 0x00762C40
     static ItemMove MoveItemList(ECBase::ECDynArray<CCItem*>& items, ItemLocation* loc);  // 0x00762D60
     static ItemMove MoveAllItems(ItemLocation* src, ItemLocation* dst);      // 0x00762E90

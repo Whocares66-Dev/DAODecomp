@@ -1,52 +1,17 @@
-#include <windows.h>
-#include "Resources.h"  // verified class header (tools/adopt.py)
-void __cdecl _invalid_parameter_noinfo();
+#include "PlotManager.h"
+#include "Plots.h"
 
-
-
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    T* first;
-    T* last;
-    static T s_default;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    T& vec_at(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    T& operator[](unsigned i) { if (i < size()) return vec_at(i); return s_default; }
-};
-}
-
-class Plots {
-public:
-    void* data;
-    int size;
-    Plots(void* d, int s) : data(d), size(s) {}
-    int GetFlagReward(unsigned int plotIndex, int flagId);
-};
-
-struct PlotRef {
-    unsigned index;
-    unsigned plotIndex;
-};
-
-class PlotManager {
-public:
-    int pad0[0x60 / 4];
-    ECBase::ECDynArray<Resources> resources;
-    PlotRef* FindPlot(void* key);
-    int GetFlagRewardId(void* plotGuid, int flag);
-};
+inline Resources::~Resources() { Release(); }
 
 // FUNCTION: 0x0075F710
 int PlotManager::GetFlagRewardId(void* plotGuid, int flag)
 {
     int result = 0;
-    PlotRef* plot = FindPlot(plotGuid);
-    if (plot != 0 && plot->index != 0xffffffff) {
-        Resources r(resources[plot->index]);
+    PlotEntry* plot = static_cast<PlotEntry*>(FindPlot(plotGuid));
+    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
+        Resources r(resources[plot->a0]);
         Plots plots(r.Data(), r.Size());
-        result = plots.GetFlagReward(plot->plotIndex, flag);
+        result = plots.GetFlagReward(plot->a1, flag);
     }
     return result;
 }

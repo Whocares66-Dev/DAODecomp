@@ -22,12 +22,15 @@
 #include "TiXmlParsingData.h"
 #include "TiXmlString.h"
 #include <stddef.h>
+#include <stdio.h>
 
 class TiXmlDocument : public TiXmlNode {
 public:
-    virtual ~TiXmlDocument();  // slot 0, 0x004980F0
+    TiXmlDocument();  // 0x004B6090
+    TiXmlDocument(const char* documentName);  // 0x004B6120
+    virtual ~TiXmlDocument();  // slot 0, 0x004980F0 (body 0x004980C0)
     virtual void Print();  // slot 1 override, TiXmlDocument::Print 0x004B5710
-    virtual void Parse();  // slot 2 override, TiXmlDocument::Parse 0x004B7EF0
+    virtual const char* Parse(const char* text, void* prevData, int encoding);  // slot 2 override, TiXmlDocument::Parse 0x004B7EF0
     virtual void vf1C();  // slot 7
     virtual void vf20();  // slot 8
     virtual void vf24();  // slot 9
@@ -39,10 +42,11 @@ public:
     virtual TiXmlNode* Clone();  // slot 15, 0x004B6460
     virtual void Accept();  // slot 16, 0x004B5750
 
+    bool LoadFile(FILE* file, int encoding);  // 0x004B61D0
+    bool SaveFile(FILE* fp);  // 0x004B56B0
     void SetError(int err, const char* loc, TiXmlParsingData* data, int enc);  // 0x004B7410
 
     bool error;  // +0x2C
-    char pad_002D[0x3];  // +0x2D nothing proves a field here
     int errorId;  // +0x30
     TiXmlString str;  // +0x34
     int unk38;  // +0x38

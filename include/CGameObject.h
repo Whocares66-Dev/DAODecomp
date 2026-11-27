@@ -1,42 +1,5 @@
 #pragma once
-
-// Units that include the real SmartData/Attribute.h first (CCObject.h does) use it; the legacy declaration below
-// is kept only for the matched files written against it, which must not change.
-#ifndef DAO_SMARTDATA_ATTRIBUTE_REAL
-namespace SmartData { class NoMemberLookup; class InternalStorage; class ObserverNotification; }
-
-namespace SmartData {
-template<class T, class A, class B, class C>
-class Attribute {
-public:
-    Attribute(const unsigned int& value);
-    virtual ~Attribute();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54(unsigned int v);
-    int Get();
-    int pad[3];
-};
-}
-#endif
+#include "SmartData/Attribute.h"
 
 class CCCreature;
 class CCPlaceable;
@@ -76,9 +39,11 @@ public:
     virtual void vf64();  /* new slot 25, not yet matched */
     virtual void vf68();  /* new slot 26, not yet matched */
     virtual void vf6C();  /* new slot 27, not yet matched */
-    virtual void vf70();  /* new slot 28, not yet matched */
+    virtual void vf70(const wchar_t* value);  /* new slot 28, not yet matched */
     bool IsOfTypeMask(unsigned int mask);
     CGameObject(unsigned char objectType, unsigned int objectId);
+    __forceinline CGameObject(const CGameObject& source)
+        : CGameObject_data(source.CGameObject_data), objectType(source.objectType) {}
     void GetVisualParams(CGameEffect* effect, VisualEffectParams* params, int* out);  // 0x0079F540 (this unused)
     static void DefineObjectIdField(void* saveTemplate);
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> CGameObject_data;

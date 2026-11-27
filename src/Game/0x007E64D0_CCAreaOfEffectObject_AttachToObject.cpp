@@ -1,81 +1,19 @@
-#include "CGameObject.h"
-class CCCreature;
+#include "CCAreaOfEffectObject.h"
+#include "CClientExoApp.h"
+#include "CGameObjectArray.h"
+#include "CCCreature.h"
 
 extern const unsigned int DAT_00B5940C;
 extern const bool DAT_00B59409;
 
-namespace std {
-template<class T> class vector {
-    int pad0[4];
-public:
-    void push_back(const T& value);
-};
-}
+template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    int FindOrAppend(const T& value);
-};
-}
-
-// The vector is passed in ECX and the address of its element is passed on the stack.
-template<class T> struct StackReference {
-    const T& value;
-};
-
-template<class T> __forceinline StackReference<T> StackRef(const T& value)
+static __forceinline CCCreature* LookupCreature(CGameObjectArray* objects, unsigned int id, CGameObject*& raw)
 {
-    StackReference<T> reference = { value };
-    return reference;
-}
-
-namespace Core {
-template<class T> void __fastcall VectorRemoveValue(std::vector<T>& values, StackReference<T> key);
-template<class T> int __fastcall VectorIndexOf(const std::vector<T>& values, StackReference<T> key);
-}
-
-class CGameObjectArray {
-public:
-    bool GetGameObject(unsigned int id, CGameObject** out);
-};
-
-__forceinline CCCreature* LookupCreature(CGameObjectArray* objects, unsigned int id, CGameObject*& raw)
-{
-    if (objects->GetGameObject(id, &raw) == DAT_00B59409 && raw)
-        return reinterpret_cast<CCCreature*>(raw->GetCreature());
+    if (objects->GetGameObject(id, reinterpret_cast<int*>(&raw)) == DAT_00B59409 && raw)
+        return raw->GetCreature();
     return 0;
 }
-
-class CClientExoApp {
-public:
-    char pad0[0xcc];
-    CGameObjectArray* stubObject;
-    int GetGameMode();
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-class CCObject : public CGameObject {
-public:
-    char pad18[0x118 - 0x18];
-    unsigned int attachedToId;
-    char pad11C[0x440 - 0x11c];
-    void RemoveAttachedObject(unsigned int objectId);
-    void AddAttachedObject(unsigned int objectId);
-};
-
-class CCCreature : public CCObject {
-public:
-    char pad440[0xb98 - 0x440];
-    std::vector<unsigned int> ownedAreasOfEffect;
-    ECBase::ECDynArray<unsigned int> triggerSet;
-};
-
-class CCAreaOfEffectObject : public CCObject {
-public:
-    void AttachToObject(unsigned int ownerId);
-};
 
 // FUNCTION: 0x007E64D0
 void CCAreaOfEffectObject::AttachToObject(unsigned int ownerId)
@@ -86,19 +24,19 @@ void CCAreaOfEffectObject::AttachToObject(unsigned int ownerId)
     } locals;
 
     if (attachedToId != DAT_00B5940C) {
-        CCCreature* oldOwner = LookupCreature(g_clientExoApp->stubObject, attachedToId, locals.raw);
+        CCCreature* oldOwner = LookupCreature(g_clientExoApp->objectArray, attachedToId, locals.raw);
         if (oldOwner) {
             locals.key = CGameObject_data.Get();
-            Core::VectorRemoveValue(reinterpret_cast<std::vector<void*>&>(oldOwner->ownedAreasOfEffect),
-                                    StackRef(reinterpret_cast<void*&>(locals.key)));
+            reinterpret_cast<ECBase::ECDynArray<void*>&>(oldOwner->ownedAreasOfEffect).RemoveValue(
+                reinterpret_cast<void*&>(locals.key));
             oldOwner->RemoveAttachedObject(CGameObject_data.Get());
         }
     }
 
-    CCCreature* owner = LookupCreature(g_clientExoApp->stubObject, ownerId, locals.raw);
+    CCCreature* owner = LookupCreature(g_clientExoApp->objectArray, ownerId, locals.raw);
     if (owner) {
         locals.key = CGameObject_data.Get();
-        if (Core::VectorIndexOf(owner->ownedAreasOfEffect, StackRef(locals.key)) == -1)
+        if (owner->ownedAreasOfEffect.IndexOf(locals.key) == -1)
             owner->ownedAreasOfEffect.push_back(locals.key);
         owner->AddAttachedObject(CGameObject_data.Get());
         if (g_clientExoApp->GetGameMode() == 9) {

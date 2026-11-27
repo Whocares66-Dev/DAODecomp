@@ -23,6 +23,7 @@ public:
     virtual void vf18(UInt* a, UInt* b) const;                       // 0x00946A10
     virtual PathsIterator* GetPathsIterator() const;                 // 0x0094A1E0
 
+    GFxSwfPathData::PathsIterator GetNativePathsIterator() const { return GFxSwfPathData::PathsIterator(this); }
     UInt32 ComputeGeometryHash() const;                              // 0x00948830
     void Read(GFxLoadProcess* p, GFxTagType tagType, UInt lenInBytes, bool withStyle, GFxFillStyleArray* fillStyles = NULL, GFxLineStyleArray* lineStyles = NULL, GFxPathAllocator* pathAllocator = NULL); // 0x00949740
 

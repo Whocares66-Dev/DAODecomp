@@ -104,16 +104,18 @@ bool SaveGame::LoadAddInNames(std::vector<AddInInfo>* addIns)
     union {
         struct { unsigned int count, offset; Gff4::ImageView image; };
         struct {
-            Gff4::ListReader oldList;
-            union { Gff4::TemplateView tmpView; Gff4::ListReader list; };
+            unsigned int oldListStorage[sizeof(Gff4::ListReader)/sizeof(unsigned int)];
+            union { Gff4::TemplateView tmpView; unsigned int listStorage[sizeof(Gff4::ListReader)/sizeof(unsigned int)]; };
             unsigned int rootStorage[sizeof(Gff4::StructReader)/sizeof(unsigned int)];
         } readers;
     };
+    Gff4::ListReader& oldList = *reinterpret_cast<Gff4::ListReader*>(readers.oldListStorage);
+    Gff4::ListReader& list = *reinterpret_cast<Gff4::ListReader*>(readers.listStorage);
     Gff4::StructReader& root = *reinterpret_cast<Gff4::StructReader*>(readers.rootStorage);
     InitImage(image, fileBuffer, fileSize);
     CopiedText_FUN_004C2510 lang0(*((Stub*)((char*)g_ClientOptions + 0x118))->GetAddress_0xC());
-    lang0.FUN_004C2AB0(((String*)&lang0)->ToLowerAscii());
     ECBase::ECString& lang = (ECBase::ECString&)lang0;
+    lang = lang.ToLowerAscii();
     unsigned int id;
     if (lang == L"fr-fr") id = 0x4026;
     else if (lang == L"it-it") id = 0x4027;
@@ -132,15 +134,15 @@ bool SaveGame::LoadAddInNames(std::vector<AddInInfo>* addIns)
         if (root.dataPtr != 0) {
             Gff4::Field* f = (Gff4::Field*) reinterpret_cast<Gff4::TemplateView*>(root.GetTemplateView(&readers.tmpView))->FindFieldById(0x3e86);
             if ((FieldFlags(f) & 1) != 0) {
-                root.ReadListById(&readers.list, 0x3e86);
-                if (readers.list.unk0 != 0) {
-                    count = *(unsigned int*)readers.list.unk0;
+                root.ReadListById(&list, 0x3e86);
+                if (list.unk0 != 0) {
+                    count = *(unsigned int*)list.unk0;
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++) {
                         reinterpret_cast<SaveText_FUN_004C0DB0&>(entries->At(i)->name).FUN_004C2AB0(
-                            ((readers.list.*getStruct)(i).*readText)(0x4024, DefaultText_FUN_004C0D90()));
+                            ((list.*getStruct)(i).*readText)(0x4024, DefaultText_FUN_004C0D90()));
                         reinterpret_cast<SaveText_FUN_004C0DB0&>(entries->At(i)->text).FUN_004C2AB0(
-                            ((readers.list.*getStruct)(i).*readText)(id, DefaultText_FUN_004C0D90()));
+                            ((list.*getStruct)(i).*readText)(id, DefaultText_FUN_004C0D90()));
                         if (entries->At(i)->text.size() == 0)
                             reinterpret_cast<SaveText_FUN_004C0DB0&>(entries->At(i)->text).FUN_004C2AB0(
                                 reinterpret_cast<const SaveText_FUN_004C0DB0&>(entries->At(i)->name));
@@ -148,15 +150,15 @@ bool SaveGame::LoadAddInNames(std::vector<AddInInfo>* addIns)
                     return true;
                 }
             } else {
-                root.GetListReaderById(&readers.oldList, 0x3e86);
-                if (readers.oldList.unk0 != 0 && readers.oldList.unk4 != 0xffffffff) {
-                    unsigned int count = *(unsigned int*)(readers.oldList.unk4 + readers.oldList.unk0);
+                root.GetListReaderById(&oldList, 0x3e86);
+                if (oldList.unk0 != 0 && oldList.unk4 != 0xffffffff) {
+                    unsigned int count = *(unsigned int*)(oldList.unk4 + oldList.unk0);
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++) {
                         reinterpret_cast<SaveText_FUN_004C0DB0&>(entries->At(i)->text).FUN_004C2AB0(
-                            (readers.oldList.*readElement)(i));
+                            (oldList.*readElement)(i));
                         reinterpret_cast<SaveText_FUN_004C0DB0&>(entries->At(i)->name).FUN_004C2AB0(
-                            (readers.oldList.*readElement)(i));
+                            (oldList.*readElement)(i));
                     }
                     return true;
                 }

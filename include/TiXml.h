@@ -12,7 +12,7 @@ class TiXmlNode {
 public:
     virtual ~TiXmlNode();
     virtual void Print();  // slot 1 (exe library name)
-    virtual void Parse();  // slot 2 (exe library name)
+    virtual const char* Parse(const char* text, void* prevData, int encoding);  // slot 2 (exe library name)
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();

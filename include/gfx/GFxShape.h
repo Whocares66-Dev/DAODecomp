@@ -5,6 +5,7 @@
 #include "GContainers.h"
 #include "GFxScale9Grid.h"
 #include "GFxShapeBaseCharacterDef.h"
+#include "GFxStreamContext.h"
 
 class GFxShapeBase;
 class GFxShapeNoStyles;
@@ -281,14 +282,14 @@ class GFxSwfPathData
 
         UInt EdgeIndex;
 
-        UInt CalcEdgesCount();
+        UInt CalcEdgesCount();                                         // 0x00946A80
         public:
         EdgesIterator(): pPathIter(NULL), EdgeIndex(0) {}
-        EdgesIterator(PathsIterator&);
+        EdgesIterator(PathsIterator&);                                 // 0x00946A50
 
         bool IsFinished() const;
 
-        void GetMoveXY(Float* px, Float* py);
+        void GetMoveXY(Float* px, Float* py);                          // 0x00945810
 
         struct Edge
         {
@@ -300,8 +301,8 @@ class GFxSwfPathData
             SInt32 Data[4];
             UInt Size;
         };
-        void GetEdge(Edge*, bool doLines2CurveConv = false);
-        void GetPlainEdge(PlainEdge*);
+        void GetEdge(Edge*, bool doLines2CurveConv = false);           // 0x00945840
+        void GetPlainEdge(PlainEdge*);                                 // 0x009459B0
         UInt GetEdgesCount() const;
     };
     class PathsIterator
@@ -310,9 +311,9 @@ class GFxSwfPathData
         friend class GFxConstShapeNoStyles;
         friend class EdgesIterator;
 
-        const GFxConstShapeNoStyles* pShapeDef;
-        GFxStream Stream;
-        UInt Fill0, Fill1, Line;
+        const GFxConstShapeNoStyles* pShapeDef;                        // +0x00
+        GFxStreamContext Stream;                                       // +0x04..+0x13
+        UInt Fill0, Fill1, Line;                                       // +0x14, +0x18, +0x1C
         enum RecordType
         {
             Rec_None = 0,
@@ -323,29 +324,29 @@ class GFxSwfPathData
             Rec_StraightEdge = 4 | Rec_EdgeMask,
             Rec_CurveEdge = 5 | Rec_EdgeMask
         };
-        UByte Record;
-        UInt PathsCount;
-        UInt ShapesCount;
-        SInt MoveX, MoveY;
-        UInt FillBase;
-        UInt LineBase;
-        UInt CurFillStylesNum;
-        UInt CurLineStylesNum;
-        UInt NumFillBits;
-        UInt NumLineBits;
-        UInt CurEdgesCount;
-        UInt CurPathsCount;
-        UByte PathFlags;
-        SInt Ax, Ay, Cx, Cy, Dx, Dy;
-        Float Sfactor;
+        UByte Record;                                                  // +0x20 (+3B pad)
+        UInt PathsCount;                                               // +0x24
+        UInt ShapesCount;                                              // +0x28
+        SInt MoveX, MoveY;                                             // +0x2C, +0x30
+        UInt FillBase;                                                 // +0x34
+        UInt LineBase;                                                 // +0x38
+        UInt CurFillStylesNum;                                         // +0x3C
+        UInt CurLineStylesNum;                                         // +0x40
+        UInt NumFillBits;                                              // +0x44
+        UInt NumLineBits;                                              // +0x48
+        UInt CurEdgesCount;                                            // +0x4C
+        UInt CurPathsCount;                                            // +0x50
+        SInt Ax, Ay, Cx, Cy, Dx, Dy;                                   // +0x54..+0x68
+        Float Sfactor;                                                 // +0x6C
+        UByte PathFlags;                                               // +0x70 (+3B pad -> sizeof == 0x74)
 
-        void SkipComplex();
-        void ReadNext();
-        void ReadNextEdge();
+        void SkipComplex();                                            // 0x009475D0
+        void ReadNext();                                               // 0x00944C90
+        void ReadNextEdge();                                           // 0x00946A30
 
-        PathsIterator(const GFxShapeBase* pdef);
+        PathsIterator(const GFxShapeBase* pdef);                       // 0x00947220
         public:
-        PathsIterator(const PathsIterator& p);
+        PathsIterator(const PathsIterator& p);                         // 0x00944BD0
 
         void AddForTessellation(GCompoundShape *cs);
 
@@ -376,12 +377,17 @@ class GFxSwfPathData
         EdgesIterator GetEdgesIterator() { return EdgesIterator(*this); }
         void AdvanceBy(const EdgesIterator& ) {}
 
-        UInt GetEdgesCount() const;
+        UInt GetEdgesCount() const;                                    // 0x00947650
     };
 
-    static UInt GetMemorySize(const UByte* p);
-    static void GetShapeAndPathCounts(const UByte* p, UInt* pshapesCnt, UInt* ppathsCnt);
+    static UInt GetMemorySize(const UByte* p);                         // 0x00945A50
+    static void GetShapeAndPathCounts(const UByte* p, UInt* pshapesCnt, UInt* ppathsCnt); // 0x00945A70
 };
+
+inline bool GFxSwfPathData::EdgesIterator::IsFinished() const
+{
+    return pPathIter->IsFinished() || !(pPathIter->Record & PathsIterator::Rec_EdgeMask);
+}
 
 class GFxPathPacker
 {

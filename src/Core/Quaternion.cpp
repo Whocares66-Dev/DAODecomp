@@ -15,6 +15,38 @@ struct __declspec(align(16)) Vec4f {
 };
 
 // From src/Core/0x004CB640_Quaternion_Multiply.cpp
+
+namespace Math {
+__declspec(noinline) float __cdecl FastAtan2(float y, float x) { return y + x; }
+__declspec(noinline) float __cdecl FastSin(float x) { return x; }
+}
+
+static void SlerpImpl(Quaternion* out, const Quaternion* a, const Quaternion* b, float t)
+{
+    float dot = b->x * a->x + a->y * b->y + a->z * b->z + a->w * b->w;
+    float absDot = (float)fabs(dot);
+    float scale0, scale1;
+    if (1.0 - absDot > 1.0e-4) {
+        float sinSq = 1.0f - absDot * absDot;
+        float rsqrt;
+        _mm_store_ss(&rsqrt, _mm_rsqrt_ss(_mm_load_ss(&sinSq)));
+        float invSin = (float)((3.0 - rsqrt * rsqrt * sinSq) * 0.5 * rsqrt);
+        float angle = Math::FastAtan2(sinSq * invSin, absDot);
+        scale0 = Math::FastSin((1.0f - t) * angle) * invSin;
+        scale1 = Math::FastSin(t * angle) * invSin;
+    } else {
+        scale0 = 1.0f - t;
+        scale1 = t;
+    }
+    if (dot < 0.0f) {
+        scale1 = -scale1;
+    }
+    out->x = scale1 * b->x + scale0 * a->x;
+    out->y = scale1 * b->y + scale0 * a->y;
+    out->z = scale1 * b->z + scale0 * a->z;
+    out->w = scale1 * b->w + scale0 * a->w;
+}
+
 // FUNCTION: 0x004CB640
 Quaternion* Quaternion::Multiply(Quaternion* out, const Quaternion& a, const Quaternion& b)
 {
@@ -69,6 +101,18 @@ Math::Float4* Quaternion::RotateVector4(Math::Float4* out, const Quaternion* q, 
     r.z = v->x * ((zx - wy) * 2.0) + (wx + zy) * 2.0 * v->y + (1.0 - (xx + yy) * 2.0) * v->z;
     r.w = v->w;
     *out = r;
+    return out;
+}
+
+// From src/Core/0x004CBC10_Quaternion_Slerp.cpp
+// FUNCTION: 0x004CBC10
+Quaternion* __cdecl Quaternion::Slerp(Quaternion* out, const Quaternion* a, const Quaternion* b, float t)
+{
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    out->w = 1.0f;
+    SlerpImpl(out, a, b, t);
     return out;
 }
 

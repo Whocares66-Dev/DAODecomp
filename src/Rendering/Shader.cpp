@@ -8,11 +8,11 @@ typedef void (__thiscall *ShaderQueryFn)(void* self, void* obj, int flags, unsig
 // FUNCTION: 0x00872820
 void Graphics::Shader::GetMemoryFootprint(MemoryFootprintTally* tally)
 {
-    if (unk14 != 0 && unk18 != 0) {
+    if (*reinterpret_cast<void**>((char*)this + 0x14) != 0 && *reinterpret_cast<ShaderHolderPointer*>((char*)this + 0x18) != 0) {
         unsigned int local = 0;
-        ShaderTokenVtable* vt = unk18->vftablePtr;
-        ((ShaderQueryFn)vt->slot4)(vt, unk18, 0, &local);
-        tally->Add(unk18, local);
+        ShaderTokenVtable* vt = (*reinterpret_cast<ShaderHolderPointer*>((char*)this + 0x18))->vftablePtr;
+        ((ShaderQueryFn)vt->slot4)(vt, *reinterpret_cast<ShaderHolderPointer*>((char*)this + 0x18), 0, &local);
+        tally->Add(*reinterpret_cast<ShaderHolderPointer*>((char*)this + 0x18), local);
     }
 }
 
@@ -20,15 +20,15 @@ void Graphics::Shader::GetMemoryFootprint(MemoryFootprintTally* tally)
 // FUNCTION: 0x008740A0
 void* Graphics::Shader::GetParameterByName(const std::string& name)
 {
-    return constants.FindParameterByName(name);
+    return reinterpret_cast<D3DDriver::ShaderConstantTable*>((char*)this + 0x28)->FindParameterByName(name);
 }
 
 // From src/Rendering/0x008740B0_Graphics_Shader_IsValid.cpp
 // FUNCTION: 0x008740B0
 bool Graphics::Shader::IsValid() const
 {
-    if (unk10 != 0) {
+    if (*reinterpret_cast<const bool*>((const char*)this + 0x10) != 0) {
         return false;
     }
-    return unk18 != 0 ? true : false;
+    return *reinterpret_cast<const ShaderHolderPointer*>((const char*)this + 0x18) != 0 ? true : false;
 }

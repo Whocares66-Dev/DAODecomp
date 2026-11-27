@@ -1,22 +1,71 @@
 #include "CCParty.h"
 #include "SmartData/Attribute.h"
 #include <vector>
-#include "ECBase/ECDynArray.h"
-#include "CCCreature.h"
-#include "CClientExoApp.h"
-#include "LodManager.h"
-#include "MessageRegistry.h" // verified class header (tools/adopt.py)
-#include "CGameObject.h" // verified class header (tools/adopt.py)
-#include "FocusCameraOnObject.h" // verified class header (tools/adopt.py)
-#include "Inventory.h"
-#include "Stub.h"
+#include <intrin.h>
 #include <windows.h>
 #include <xmmintrin.h>
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+#include "CCItem.h"
+#include "CCPlaceable.h"
+#include "CCTrigger.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "CCPlayer.h"
+#include "CAppearance.h"
+#include "CTlkTable.h"
+#include "CClientExoApp.h"
+#include "CRules.h"
+#include "C2DASource.h"
+#include "CScriptEvent.h"
+#include "AIMaster.h"
+#include "TutorialControl.h"
+#include "PlayerSteering.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "EffectsHolder.h"
+#include "EffectVectorStorage.h"
+#include "LodManager.h"
+#include "LocString.h"
+#include "PlotManager.h"
+#include "PartyFollow.h"
+#include "PartyMemberApproval.h"
+#include "PartyPickerEntry.h"
+#include "Inventory.h"
+#include "Equipment.h"
+#include "Backpack.h"
+#include "PlotItems.h"
+#include "Money.h"
+#include "ItemIteratorHandle.h"
+#include "ItemIteratorImpl.h"
+#include "ItemMove.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "FocusCameraOnObject.h"
+#include "GUI/ForceInventoryRefreshMessage.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUIManager.h"
+#include "SmartData/TokenManager.h"
+#include "ScriptVariableTable.h"
+#include "HideAlertMessage.h"
 #include "HideUberAlertMessage.h"
+#include "ToggleHoldPartyMessage.h"
+#include "ToggleRunWalkMessage.h"
+#include "ToggleFullPartySelectMessage.h"
+#include "ApplyPartyPickerChangesMessage.h"
+#include "SelectCharacterMessage.h"
+#include "SelectNextCharacterMessage.h"
+#include "SelectPreviousCharacterMessage.h"
+#include "SelectPartyMemberIndexMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "PartyMemberApproval.h"
+#include "Stub.h"
+
+#pragma intrinsic(_ReadWriteBarrier)
 
 template<> inline __declspec(noinline) void std::vector<PartyMemberApproval*>::_Tidy()
 {
@@ -31,30 +80,37 @@ template<> inline __declspec(noinline) void std::vector<PartyMemberApproval*>::_
 
 template<> inline ECBase::ECDynArray<PartyMemberApproval*>::~ECDynArray() {}
 
-struct AlertMessage {
-    int pad0;
-    int unk4;
-};
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template<> bool std::vector<unsigned int>::empty() const;
+template<> std::vector<CCCreature*>::size_type std::vector<CCCreature*>::size() const;
+template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int n);
+template<> void std::vector<unsigned int>::_Tidy() throw();
+template<> void std::vector<void*>::_Tidy() throw();
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+template __declspec(noinline) void std::vector<CCCreature*>::push_back(CCCreature* const&);
+template<> void std::vector<int>::push_back(const int&);
+template<> __declspec(noalias) void std::vector<PartyPickerEntry*>::push_back(PartyPickerEntry* const&);
+template<> PartyStoredItem& std::map<unsigned int, PartyStoredItem>::operator[](const unsigned int&);
+template<> std::map<unsigned int, PartyStoredItem>::iterator std::map<unsigned int, PartyStoredItem>::find(const unsigned int&);
 
-inline Messages::Private::MessageHandler::MessageHandler() { }
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern CClientExoApp* g_clientExoApp;
 extern LodManager g_lodManager;
+extern CRules* g_rules;
+extern CTlkTable* g_tlkTable;
+extern unsigned int g_inventoryFlags;
+extern ECBase::ECString g_partyPickerName;
+extern bool DAT_00AF1110;
+extern bool DAT_00AF1111;
 
-class PlotManager
+namespace SaveSchema
 {
-public:
-    char pad0[0x6c];
-    PlotManager();
-    bool LoadPlotResources();
-};
+unsigned int __cdecl MakeCRL1Template(void* registry);
+}
 
-class CCPlayer
-{
-public:
-    void SetControlled(void* creature);
-};
+int __fastcall ControlledCreatureId(CCParty* party);
 
 namespace Messages
 {
@@ -66,56 +122,183 @@ struct FocusMessageScope {
     __forceinline FocusMessageScope(unsigned int id) { msg.unk4 = id; }
 };
 
-class BackpackSortTarget
-{
-public:
-    virtual void vslot0();
-    virtual void vslot1();
-    virtual void vslot2();
-    virtual void vslot3();
-    virtual void vslot4();
-    virtual void vslot5();
-    virtual void vslot6();
-    virtual void vslot7();
-    virtual void vslot8();
-    virtual void vslot9();
-    virtual void vslot10();
-    virtual void vslot11();
-    virtual void vslot12();
-    virtual void vslot13();
-    virtual void vslot14();
-    virtual void vslot15();
-    virtual void vslot16();
-    virtual void vslot17();
-    virtual void vslot18();
-    virtual void vslot19();
-    virtual void vslot20();
-    virtual void SetSort(int sort);
-};
-
-class BackpackOwner
-{
-public:
-    char pad0[0x38];
-    BackpackSortTarget sub;
-};
-
-class PartyFollow
-{
-public:
-    float* WouldBeLocation(float* out, void* follower, void* leader, unsigned int slot, int arrival);
-};
-
 struct __declspec(align(16)) WouldBeVec4 {
     float f[4];
 };
 
-struct CharacterSelectMessage {
-    int unk0;
-    unsigned int characterId;
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, ToggleHoldPartyMessage, &CCParty::HandleMessage> ToggleHoldPartyHandler;
+
+template<> inline ToggleHoldPartyHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(void*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_ToggleHoldPartyMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, HideAlertMessage, &CCParty::HandleMessage> HideAlertHandler;
+
+template<> inline HideAlertHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(HideAlertMessage*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_HideAlertMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, HideUberAlertMessage, &CCParty::HandleMessage> HideUberAlertHandler;
+
+template<> inline HideUberAlertHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(void*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_HideUberAlertMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage> ToggleRunWalkHandler;
+
+template<> inline ToggleRunWalkHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(void*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_ToggleRunWalkMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, SelectNextCharacterMessage, &CCParty::HandleMessage> SelectNextCharacterHandler;
+
+template<> inline SelectNextCharacterHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(int);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_SelectNextCharacterMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, SelectPreviousCharacterMessage, &CCParty::HandleMessage> SelectPreviousCharacterHandler;
+
+template<> inline SelectPreviousCharacterHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(void*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_SelectPreviousCharacterMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, ToggleFullPartySelectMessage, &CCParty::HandleMessage> ToggleFullPartySelectHandler;
+
+template<> inline ToggleFullPartySelectHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(void*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_ToggleFullPartySelectMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, ApplyPartyPickerChangesMessage, &CCParty::HandleMessage> ApplyPartyPickerChangesHandler;
+
+template<> inline ApplyPartyPickerChangesHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(void*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_ApplyPartyPickerChangesMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, SelectCharacterMessage, &CCParty::HandleMessage> SelectCharacterHandler;
+
+template<> inline SelectCharacterHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(SelectCharacterMessage*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_SelectCharacterMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, SelectPartyMemberIndexMessage, &CCParty::HandleMessage> SelectPartyMemberIndexHandler;
+
+template<> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(SelectPartyMemberIndexMessage*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_SelectPartyMemberIndexMessage;
+}
+
+static __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int value)
+{
+    t.AddField(id, Gff4::FieldType(value));
+}
+
+static __forceinline bool IteratorValidBool(const ItemIteratorHandle& it)
+{
+    if (it.handle) {
+        if (reinterpret_cast<ItemIteratorImpl*>(it.handle)->IsValidBool()) return true;
+    }
+    return false;
+}
+
+static __forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it)
+{
+    return it.handle ? reinterpret_cast<ItemIteratorImpl*>(it.handle)->Current() : 0;
+}
+
+static __forceinline void IteratorNext(const ItemIteratorHandle& it)
+{
+    if (it.handle) reinterpret_cast<ItemIteratorImpl*>(it.handle)->Next();
+}
+
+static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle& it)
+{
+    return it.handle ? (unsigned int)reinterpret_cast<ItemIteratorImpl*>(it.handle)->CurrentId() : (unsigned int)-1;
+}
+
+struct StoreInventoryFlagsGuard {
+    unsigned int saved;
+    __forceinline StoreInventoryFlagsGuard() : saved(g_inventoryFlags) { g_inventoryFlags |= 0x100; }
+    __forceinline ~StoreInventoryFlagsGuard() { g_inventoryFlags = saved; }
 };
 
-// From src/Game/0x0062EB50_CCParty_FlipFormationSide.cpp
+template<class T>
+static __forceinline void PushBackUniquePtr(ECBase::ECDynArray<T>& sel, T* p)
+{
+    if (sel.IndexOf(*p) == -1) {
+        if (sel.InlineSize() < sel.capacity()) {
+            T* q = sel.RawLast();
+            *q = *p;
+            sel.RawLastRef() = q + 1;
+        } else {
+            sel.insert(sel.end(), *p);
+        }
+    }
+}
+
+template<class T>
+static __forceinline void AppendUnique(ECBase::ECDynArray<T>* array, T value)
+{
+    T key = value;
+    if (array->IndexOf(key) == -1) {
+        if (array->InlineSize() < array->capacity()) {
+            T* q = array->RawLast();
+            *q = value;
+            array->RawLastRef() = q + 1;
+        } else {
+            array->insert(array->end(), key);
+        }
+    }
+}
+
+static __forceinline FollowerInfo& LookupFollower(ECBase::ECHashMap<unsigned int, FollowerInfo>& m, const unsigned int& key)
+{
+    if (!m.empty()) {
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m.lower_bound(key);
+        if (it != m.end())
+            return it->second;
+    }
+    return m.defaultValue;
+}
+
+struct RegisterTokenHelperTag {};
+
+static __forceinline void RegisterTokenObject(SmartData::TokenManager*& tm, const ECBase::ECString& name,
+                                              SmartData::SmartObject* obj)
+{
+    tm = SmartData::TokenManager::Get();
+    unsigned int id = Crc32Wide((void*)name.c_str(), name.size());
+    tm->SetObject(id, obj);
+    tm->tokens.SetMemberName((void*)&name, id);
+}
 
 // FUNCTION: 0x0062EB50
 void CCParty::FlipFormationSide()
@@ -128,7 +311,27 @@ void CCParty::FlipFormationSide()
     }
 }
 
-// From src/Game/0x0062EC60_CCParty_HandleMessage_ToggleRunWalkMessage.cpp
+// FUNCTION: 0x0062EB90
+void CCParty::ForceReplan()
+{
+    this->followAccumulator = s_replanSeconds;
+}
+
+// FUNCTION: 0x0062EBC0
+int CCParty::EnsurePlotManager()
+{
+    if (plotManager == 0) {
+        plotManager = new PlotManager();
+        if (plotManager != 0) {
+            if (plotManager->LoadPlotResources()) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+    return 1;
+}
+
 // FUNCTION: 0x0062EC60
 bool CCParty::HandleMessage_ToggleRunWalkMessage(void* message)
 {
@@ -136,21 +339,168 @@ bool CCParty::HandleMessage_ToggleRunWalkMessage(void* message)
     return true;
 }
 
-// From src/Game/0x0062F390_CCParty_GetHero.cpp
+// FUNCTION: 0x0062EC80
+void* CCParty::FindItemByTag(void* tag)
+{
+    return inventory->FindByTag(*(const ECBase::ECString*)tag);
+}
+
+// FUNCTION: 0x0062EC90
+ItemLocation* CCParty::GetItemLocation()
+{
+    return inventory;
+}
+
+// FUNCTION: 0x0062ECA0
+ECBase::ECString* CCParty::GetFirstNameString()
+{
+    return &firstName;
+}
+
+// FUNCTION: 0x0062ECB0
+ECBase::ECString* CCParty::GetLastNameString()
+{
+    return &lastName;
+}
+
+// FUNCTION: 0x0062ECC0
+ECBase::ECString CCParty::GetFullNameString()
+{
+    return (*GetFirstNameString() + L" ") + *GetLastNameString();
+}
+
+// FUNCTION: 0x0062ED50
+ECBase::ECString* CCParty::GetDogNameString()
+{
+    return &dogName;
+}
+
+// FUNCTION: 0x0062EF80
+DAO_IMPLEMENT_CLASS_INFO(CCParty, SmartData::SmartObject::StaticClassInfo())
+
+// FUNCTION: 0x0062F220
+bool CCParty::HandleMessage_HideAlertMessage(HideAlertMessage* message)
+{
+    this->notifications.RemoveByType(message->unk4);
+    return true;
+}
+
+// FUNCTION: 0x0062F240
+bool CCParty::HandleMessage_HideUberAlertMessage(void* msg)
+{
+    notifications.HideUberAlert();
+    return true;
+}
+
+// FUNCTION: 0x0062F250
+bool CCParty::IsInCamp()
+{
+    return this->inCamp.Get();
+}
+
+// FUNCTION: 0x0062F260
+void CCParty::SetControlled(unsigned int id)
+{
+    CCPlayer* player = g_clientExoApp->player;
+    if (player != 0) {
+        void* creature = (void*)g_clientExoApp->GetObjectById(id);
+        player->SetControlled(creature);
+        if (g_clientExoApp != 0) {
+            FocusMessageScope scope(id);
+            FocusCameraOnObject& msg = scope.msg;
+            void* controller = g_clientExoApp->gameModeController;
+            Messages::Send(&msg, controller);
+        }
+    }
+    this->vf64();
+}
+
+// FUNCTION: 0x0062F320
+void CCParty::LoadFromSave(void* savedParty)
+{
+    Gff4::BlockRef* saveRef = (Gff4::BlockRef*)savedParty;
+    if (saveRef->block != 0) {
+        Gff4::BlockRef plotRef = saveRef->GetStructField(0x4010);
+        if (plotRef.block != 0) {
+            EnsurePlotManager();
+            if (this->plotManager != 0) {
+                this->plotManager->Load(&plotRef);
+            }
+        }
+        if (this->inventory != 0) {
+            this->inventory->Load(saveRef);
+        }
+    }
+    this->vf64();
+}
+
 // FUNCTION: 0x0062F390
 unsigned int CCParty::GetHero()
 {
-    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                SmartData::ObserverNotification>*)((char*)this + 0x1F8))
-        ->Get();
+    return this->hero.Get();
 }
 
-// From src/Game/0x0062F9F0_CCParty_IsPerceivingHostiles.cpp
+// FUNCTION: 0x0062F820
+void CCParty::SendInventoryFullTelemetry(bool* added)
+{
+    bool sent = this->inventoryFullTelemetrySent;
+    if (sent) {
+        return;
+    }
+    if (EclipseGame::Get() == 0) {
+        return;
+    }
+    Inventory* inv = this->inventory;
+    if (inv == 0) {
+        return;
+    }
+    if (inv->backpack.Get() == 0) {
+        return;
+    }
+    Backpack* loc = inv->backpack.Get();
+    if (*added) {
+        return;
+    }
+    int count2 = loc->maxItems.Get();
+    int n = loc->ItemLocation::GetItemCount();
+    if (n < count2) {
+        return;
+    }
+    CClientExoApp* app = g_clientExoApp;
+    int id = ControlledCreatureId(this);
+    CCCreature* c = app->GetCreatureById(id);
+    if (c == 0) {
+        return;
+    }
+    if (c->GetArea() == 0) {
+        return;
+    }
+    ECBase::ECString str;
+    CCArea* o = c->GetArea();
+    ECBase::ECString::Format(&str, L"%s/%.2f/%.2f", o->tag.c_str(),
+        (double)c->position.x, (double)c->position.y);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x49425447, &str, 0);
+    this->inventoryFullTelemetrySent = true;
+}
+
+// FUNCTION: 0x0062F9B0
+int CCParty::GetPartyPoolCount()
+{
+    ECBase::ECDynArray<unsigned int>* p = this->poolMembers.GetValueAddress();
+    return (int)p->InlineSize();
+}
+
+// FUNCTION: 0x0062F9D0
+int CCParty::GetActiveCount()
+{
+    return (int)this->activePartyIds.InlineSize();
+}
+
 // FUNCTION: 0x0062F9F0
 bool CCParty::IsPerceivingHostiles()
 {
     bool found = false;
-    for (unsigned i = 0; i < activePartyIds.size(); ++i) {
+    for (unsigned i = 0; i < activePartyIds.InlineSize(); ++i) {
         CCCreature* creature = g_clientExoApp->GetCreatureById(activePartyIds[i]);
         if (creature && creature->IsPerceivingHostiles()) {
             found = true;
@@ -160,11 +510,92 @@ bool CCParty::IsPerceivingHostiles()
     return found;
 }
 
-// From src/Game/0x00630040_CCParty_RefreshMembers.cpp
+// FUNCTION: 0x0062FD60
+void CCParty::UpdateMemberGuiStats()
+{
+    ECBase::ECDynArray<unsigned int>* ids;
+    if (inCamp.Get())
+        ids = poolMembers.GetValueAddress();
+    else
+        ids = &activePartyIds;
+    bool sentMoneyUpdate = false;
+    unsigned int i = 0;
+    if (ids->size() > 0) {
+        do {
+            CCCreature* c = g_clientExoApp->GetCreatureById((*ids)[i]);
+            if (c != 0) {
+                c->stats.Get()->RefreshCreatureAttributes();
+                c->stats.Get()->UpdateQuickbarUsable();
+                c->RefreshPoolMemberState();
+                Inventory* inv = c->inventory.Get();
+                if (inv->backpack.Get()->dirty) {
+                    inv->backpack.NotifyObservers();
+                    DirtyFlaggable* flags = (DirtyFlaggable*)((char*)inv->backpack.Get() + 0x48);
+                    flags->dirty = false;
+                }
+                if (inv->plotItems.Get()->dirty) {
+                    inv->plotItems.NotifyObservers();
+                    DirtyFlaggable* flags = (DirtyFlaggable*)((char*)inv->plotItems.Get() + 0x48);
+                    flags->dirty = false;
+                }
+                if (inv->money.Get()->dirty) {
+                    inv->money.NotifyObservers();
+                    DirtyFlaggable* flags = (DirtyFlaggable*)((char*)inv->money.Get() + 0x58);
+                    flags->dirty = false;
+                    if (!sentMoneyUpdate && g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0) {
+                        AIMaster* ai = g_clientExoApp->aiMaster;
+                        if (ai != 0) {
+                            CCModule* mod = g_clientExoApp->GetModule();
+                            unsigned int moduleId = mod->CGameObject_data.Get();
+                            CScriptEvent* ev = new CScriptEvent();
+                            ev->type = 0x63;
+                            ev->creator = moduleId;
+                            int total = inv->money.Get()->total.Get();
+                            ev->SetInteger(0, total);
+                            ai->AddEventDeltaTime(0, 0, (int)moduleId, (int)moduleId, 10, (int)ev);
+                        }
+                        sentMoneyUpdate = true;
+                    }
+                }
+                c->RefreshCommandDisplayStrings();
+                if (c->GetStats() != 0) {
+                    c->GetStats()->RefreshQueuedAbilities();
+                }
+            }
+            ++i;
+        } while (i < (unsigned int)ids->size());
+    }
+}
+
+// FUNCTION: 0x0062FFC0
+unsigned int CCParty::GetCommonEffectFlags()
+{
+    EffectVectorStorage<unsigned int>* v = (EffectVectorStorage<unsigned int>*)selectedCreatures.GetValueAddress();
+    unsigned int result = 0xffffffff;
+    for (unsigned int i = 0; i < v->size(); ++i) {
+        unsigned int* _Myfirst = v->_Myfirst;
+        unsigned int n = _Myfirst == 0 ? 0 : (unsigned int)(v->_Mylast - _Myfirst);
+        unsigned int* p;
+        if (i < n)
+            { _ReadWriteBarrier(); p = _Myfirst + i; }
+        else
+            p = (unsigned int*)&ECBase::ECDynArray<CCCreature*>::s_default;
+        if (*p != 0) {
+            unsigned int* q;
+            if (_Myfirst != 0 && i < (unsigned int)(v->_Mylast - _Myfirst))
+                { _ReadWriteBarrier(); q = v->_Myfirst; _ReadWriteBarrier(); q += i; }
+            else
+                q = (unsigned int*)&ECBase::ECDynArray<CCCreature*>::s_default;
+            result &= ((CCCreature*)*q)->GetEffectsFlags();
+        }
+    }
+    return result;
+}
+
 // FUNCTION: 0x00630040
 void CCParty::RefreshMembers()
 {
-    unsigned int count = activePartyIds.size();
+    unsigned int count = activePartyIds.InlineSize();
     for (unsigned int i = 0; i < count; ++i) {
         CCCreature* c = g_clientExoApp->GetCreatureById(activePartyIds[i]);
         if (c != 0) {
@@ -173,11 +604,10 @@ void CCParty::RefreshMembers()
     }
 }
 
-// From src/Game/0x006300B0_CCParty_RemoveMembersAreaEntries.cpp
 // FUNCTION: 0x006300B0
 void CCParty::RemoveMembersAreaEntries()
 {
-    unsigned int count = activePartyIds.size();
+    unsigned int count = activePartyIds.InlineSize();
     for (unsigned int i = 0; i < count; ++i) {
         CCCreature* c = g_clientExoApp->GetCreatureById(activePartyIds[i]);
         if (c != 0) {
@@ -186,14 +616,323 @@ void CCParty::RemoveMembersAreaEntries()
     }
 }
 
-// From src/Game/0x00631850_CCParty_IndexOfActiveMember.cpp
+// FUNCTION: 0x00630120
+bool CCParty::FindMemberWithinRange2D(float* pos, float rangeSquared, unsigned int* outId)
+{
+    for (unsigned int i = 0; i < activePartyIds.InlineSize(); ++i) {
+        CCCreature* c = g_clientExoApp->GetCreatureById(activePartyIds[i]);
+        if (c != 0) {
+            WouldBeVec4 d;
+            *(__m128*)&d = _mm_sub_ps(*(__m128*)pos, *(__m128*)&c->position);
+            float zero = 0.0f;
+            float sum = d.f[0] * d.f[0] + d.f[1] * d.f[1] + zero * zero;
+            if (sum < rangeSquared) {
+                *outId = activePartyIds[i];
+                return true;
+            }
+        }
+    }
+    *outId = 0xffffffff;
+    return false;
+}
+
+// FUNCTION: 0x00630240
+void CCParty::SetHero(CCCreature* creature)
+{
+    bool found = false;
+    if (creature != 0) {
+        LocString* loc = (LocString*)creature->nameAttribute.GetValueAddress();
+        firstName = *loc->GetText();
+        unsigned int token = creature->CGameObject_data.Get();
+        hero.Set(token);
+        unsigned int bgIndex = 0;
+        CCCreatureStats* stats = creature->stats.Get();
+        if (stats != 0) {
+            bgIndex = (unsigned int)CCCreatureStats::ForScript_GetBackgroundDefaultsIndex(stats);
+        }
+        int stringId = 0;
+        {
+            ECBase::ECString name("background_defaults");
+            GdaStore* store = g_rules->gdaStore;
+            C2DASource* table = store->FindTableByName(&name);
+            found = table->GetIntByRowId((int)bgIndex, 0x1873d3e9, &stringId);
+        }
+        if (found) {
+            LocString ls((unsigned int)stringId);
+            lastName = *ls.GetText();
+        }
+    }
+}
+
+// FUNCTION: 0x00630380
+void CCParty::SetBackpackSort(int sort)
+{
+    if (this->inventory != 0) {
+        SmartData::Attribute<Backpack*, SmartData::IndexedPointerMemberLookup>* attr = &this->inventory->backpack;
+        if (attr->Get()) {
+            Backpack* owner = *attr->GetValueAddress();
+            owner->sortMode.Set(sort);
+        }
+    }
+}
+
+// FUNCTION: 0x00630920
+void CCParty::RegisterHandler_ToggleHoldPartyMessage()
+{
+    ToggleHoldPartyHandler* h;
+    void* mem = ::operator new(sizeof(ToggleHoldPartyHandler));
+    if (mem != 0) {
+        h = new (mem) ToggleHoldPartyHandler();
+    } else {
+        h = 0;
+    }
+    if (!(ToggleHoldPartyMessage::GetType::s_guard & 1)) {
+        ToggleHoldPartyMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        ToggleHoldPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register(
+        (unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ToggleHoldPartyMessage::s_classInfo,
+        (unsigned int)h);
+}
+
+// FUNCTION: 0x006309A0
+void CCParty::RegisterHandler_HideAlertMessage()
+{
+    HideAlertHandler* h;
+    void* mem = ::operator new(sizeof(HideAlertHandler));
+    if (mem != 0) {
+        h = new (mem) HideAlertHandler();
+    } else {
+        h = 0;
+    }
+    if (!(HideAlertMessage::GetType::s_guard & 1)) {
+        HideAlertMessage::GetType::s_guard |= 1;
+        HideAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register(
+        (unsigned int*)StaticClassInfo(),
+        (unsigned int*)&HideAlertMessage::s_classInfo,
+        (unsigned int)h);
+}
+
+// FUNCTION: 0x00630A00
+void CCParty::RegisterHandler_HideUberAlertMessage()
+{
+    HideUberAlertHandler* h;
+    void* mem = ::operator new(sizeof(HideUberAlertHandler));
+    if (mem != 0) {
+        h = new (mem) HideUberAlertHandler();
+    } else {
+        h = 0;
+    }
+    if (!(HideUberAlertMessage::GetType::s_guard & 1)) {
+        HideUberAlertMessage::GetType::s_guard |= 1;
+        HideUberAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register(
+            (unsigned int*)StaticClassInfo(), (unsigned int*)&HideUberAlertMessage::s_classInfo, (unsigned int)h);
+}
+
+// FUNCTION: 0x00630A60
+void CCParty::RegisterHandler_ToggleRunWalkMessage()
+{
+    ToggleRunWalkHandler* h;
+    void* mem = ::operator new(sizeof(ToggleRunWalkHandler));
+    if (mem != 0) {
+        h = new (mem) ToggleRunWalkHandler();
+    } else {
+        h = 0;
+    }
+    if (!(ToggleRunWalkMessage::GetType::s_guard & 1)) {
+        ToggleRunWalkMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        ToggleRunWalkMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register(
+        (unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ToggleRunWalkMessage::s_classInfo,
+        (unsigned int)h);
+}
+
+// FUNCTION: 0x00630F60
+void CCParty::Update(float dt)
+{
+    float fVar2 = dt + this->followAccumulator;
+    this->followAccumulator = fVar2;
+    this->sideFlipTimer = this->sideFlipTimer + dt;
+    if (fVar2 > 0.5f) {
+        this->followAccumulator = 0.0f;
+        int iVar3 = this->GetActiveCount();
+        if (iVar3 > 1 || this->nonPartyFollowerIds.InlineSize() >= 1) {
+            this->partyFollow->Update(this);
+        }
+        if (this->inventoryFullFlag != 0 &&
+            (this->inventoryFullFlag = 0, g_clientExoApp != 0) &&
+            g_clientExoApp->GetModule() != 0 &&
+            g_clientExoApp->aiMaster != 0) {
+            CCModule* m = g_clientExoApp->GetModule();
+            unsigned int uVar5 = m->CGameObject_data.Get();
+            CScriptEvent* ev = new CScriptEvent();
+            ev->type = 0x55;
+            ev->creator = uVar5;
+            g_clientExoApp->aiMaster->DeliverNow(uVar5, uVar5, 10, ev);
+        }
+    }
+    g_clientExoApp->keyboard.UpdateCharacterInfo(this, dt, 0);
+}
+
+// FUNCTION: 0x006310C0
+void CCParty::RegisterWithTokenManager()
+{
+    SmartData::SmartObject* obj = reinterpret_cast<SmartData::SmartObject*>(reinterpret_cast<char*>(this) + 0x18);
+    obj->RegisterClass();
+    SmartData::TokenManager* tm;
+    RegisterTokenObject(tm, L"Party", obj);
+    typedef void* (__thiscall *GetObservableFn)(void*);
+    void* observable = (*(GetObservableFn**)&selectedCreatures)[18](&selectedCreatures);
+    reinterpret_cast<Messages::Observer*>(reinterpret_cast<char*>(this) + 0x20)->Observe(observable);
+    vf64();
+}
+
+// FUNCTION: 0x006313A0
+void CCParty::OnItemAdded(void* item)
+{
+    CCItem* it = (CCItem*)item;
+    ItemPossessor::OnItemAdded(item);
+
+    Backpack* loc = *this->inventory->backpack.GetValueAddress();
+    if (loc != 0) {
+        int cap = loc->maxItems.Get();
+        int count = loc->ItemLocation::GetItemCount();
+        if ((count >= cap && count != cap) || count == cap) {
+            this->inventoryFullFlag = 1;
+        }
+    }
+
+    if (((unsigned char)g_inventoryFlags & 2) == 0) {
+        unsigned int id;
+        if (g_clientExoApp == 0) {
+            id = 0xffffffff;
+        } else {
+            id = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+        }
+        CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+        if (creature != 0) {
+            static_cast<ItemPossessor*>(creature)->RaiseInventoryAddedEvent(item);
+        }
+        if (((unsigned char)g_inventoryFlags & 4) == 0) {
+            this->notifications.AddItemsReceived();
+        }
+    }
+
+    if (((unsigned char)g_inventoryFlags & 0x40) == 0) {
+        it->newlyAcquired.Set(true);
+    }
+
+    unsigned int ability = it->abilityId.Get();
+    if (ability != 200000) {
+        this->AddItemAbilityToMembers(it);
+    }
+}
+
+// FUNCTION: 0x00631470
+void CCParty::OnItemRemoved(void* item)
+{
+    ItemPossessor::OnItemRemoved(item);
+    unsigned int id;
+    if (g_clientExoApp == 0) {
+        id = 0xffffffff;
+    } else {
+        id = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+    }
+    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+    if (creature != 0) {
+        static_cast<ItemPossessor*>(creature)->RaiseInventoryRemovedEvent(item);
+    }
+    unsigned int ability = ((CCItem*)item)->abilityId.Get();
+    if (ability != 200000) {
+        this->RemoveItemAbilityFromMembers((CCItem*)item);
+    }
+}
+
+// FUNCTION: 0x006316F0
+int CCParty::IsInPartyPool(unsigned int value)
+{
+    bool found = poolMembers.GetValueAddress()->VectorContains(value);
+    return found;
+}
+
+// FUNCTION: 0x00631710
+void CCParty::UpdateInactivePortraits()
+{
+    int count = GetPartyPoolCount();
+    unsigned int i = 0;
+    if (count > 0) {
+        ECBase::ECDynArray<unsigned int>* rep = poolMembers.GetValueAddress();
+        ECBase::ECDynArray<unsigned int>* active = &activePartyIds;
+        do {
+            unsigned int id = (*rep)[i];
+            unsigned int local = id;
+            if (!active->VectorContains(local)) {
+                CCCreature* c = g_clientExoApp->GetCreatureById(id);
+                if (c != 0) {
+                    c->UpdatePortrait();
+                }
+            }
+            i = i + 1;
+        } while ((int)i < count);
+    }
+}
+
+// FUNCTION: 0x006317A0
+void CCParty::ReleaseInactivePortraits()
+{
+    int count = GetPartyPoolCount();
+    unsigned int i = 0;
+    if (count > 0) {
+        ECBase::ECDynArray<unsigned int>* rep = poolMembers.GetValueAddress();
+        ECBase::ECDynArray<unsigned int>* active = &activePartyIds;
+        do {
+            unsigned int id = (*rep)[i];
+            unsigned int local = id;
+            if (!active->VectorContains(local)) {
+                CCCreature* c = g_clientExoApp->GetCreatureById(id);
+                if (c != 0) {
+                    c->ReleasePortrait();
+                }
+            }
+            i = i + 1;
+        } while ((int)i < count);
+    }
+}
+
+// FUNCTION: 0x00631830
+int CCParty::IsInParty(unsigned int id)
+{
+    return activePartyIds.VectorContains(id);
+}
+
 // FUNCTION: 0x00631850
 int CCParty::IndexOfActiveMember(unsigned int value)
 {
     return activePartyIds.IndexOf(value);
 }
 
-// From src/Game/0x00631D90_CCParty_GetFollowerSlot.cpp
+// FUNCTION: 0x00631870
+int CCParty::IsNonPartyFollower(unsigned int id)
+{
+    return this->nonPartyFollowerIds.VectorContains(id);
+}
+
 // FUNCTION: 0x00631D90
 int CCParty::GetFollowerSlot(unsigned int a, unsigned int b)
 {
@@ -214,146 +953,53 @@ int CCParty::GetFollowerSlot(unsigned int a, unsigned int b)
     return -1;
 }
 
-// From src/Game/0x006342E0_CCParty_ForScript_AddNonPartyFollower.cpp
-// FUNCTION: 0x006342E0
-int CCParty::ForScript_AddNonPartyFollower(unsigned int id)
+// FUNCTION: 0x00631E00
+int CCParty::ForScript_RemoveNonPartyFollower(unsigned int id)
 {
-    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
-    if (creature == 0) {
+    ECBase::ECDynArray<unsigned int>* list = &nonPartyFollowerIds;
+    if (!list->VectorContains(id)) {
         return 0;
     }
-    if (!nonPartyFollowerIds.VectorContains(id)) {
-        if (!poolMembers.GetValueAddress()->VectorContains(id)) {
-            nonPartyFollowerIds.push_back(id);
-            creature->UpdateAILevel();
-            creature->lodClass = 0;
-            if (!static_cast<unsigned char>(creature->IsActive())) {
-                creature->SetActive(1);
-            }
-            g_lodManager.bandPassTimer = -1.0f;
-            vf64();
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// From src/Game/0x00636E20_CCParty_HandleMessage_SelectNextCharacterMessage.cpp
-// FUNCTION: 0x00636E20
-bool CCParty::HandleMessage_SelectNextCharacterMessage(int message)
-{
-    return CycleSelection(1);
-}
-
-// From src/Game/0x00636E30_CCParty_HandleMessage_SelectPreviousCharacterMessage.cpp
-// FUNCTION: 0x00636E30
-bool CCParty::HandleMessage_SelectPreviousCharacterMessage(void* message)
-{
-    return CycleSelection(-1);
-}
-
-// From src/Game/0x00638560_CCParty_RestoreSelection.cpp
-// FUNCTION: 0x00638560
-void CCParty::RestoreSelection()
-{
-    if (this->controlledIdAcrossLoad != 0xffffffff) {
-        this->SetSelection(this->controlledIdAcrossLoad, 0, 1);
-    }
-}
-
-// From src/Game/0x00639D30_CCParty_GetClassInfo.cpp
-// FUNCTION: 0x00639D30
-Messages::ClassInfo* CCParty::GetClassInfo()
-{
-    return (Messages::ClassInfo*)(StaticClassInfo());
-}
-
-// From src/Game/0x00639DA0_CCParty_GetOwnerId.cpp
-// FUNCTION: 0x00639DA0
-unsigned int CCParty::GetOwnerId()
-{
-    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                SmartData::ObserverNotification>*)((char*)this - 0x6C))
-        ->Get();
-}
-
-// From src/Game/0x0063B830_CCParty_RegisterMessageHandlers.cpp
-// FUNCTION: 0x0063B830
-void CCParty::RegisterMessageHandlers()
-{
-    CCParty* self = (CCParty*)MessageRegistry::Get();
-    self->RegisterHandler_SelectCharacterMessage();
-    self = (CCParty*)MessageRegistry::Get();
-    self->RegisterHandler_SelectNextCharacterMessage();
-    self = (CCParty*)MessageRegistry::Get();
-    self->RegisterHandler_SelectPreviousCharacterMessage();
-    self = (CCParty*)MessageRegistry::Get();
-    self->RegisterHandler_SelectPartyMemberIndexMessage();
-    self = (CCParty*)MessageRegistry::Get();
-    self->RegisterHandler_ToggleFullPartySelectMessage();
-    self = (CCParty*)MessageRegistry::Get();
-    self->RegisterHandler_ToggleHoldPartyMessage();
-    self = (CCParty*)MessageRegistry::Get();
-    self->RegisterHandler_HideAlertMessage();
-    self = (CCParty*)MessageRegistry::Get();
-    self->RegisterHandler_HideUberAlertMessage();
-    self = (CCParty*)MessageRegistry::Get();
-    self->RegisterHandler_ApplyPartyPickerChangesMessage();
-    self = (CCParty*)MessageRegistry::Get();
-    self->RegisterHandler_ToggleRunWalkMessage();
-}
-
-// From src/Game/0x0062EBC0_CCParty_EnsurePlotManager.cpp
-// FUNCTION: 0x0062EBC0
-int CCParty::EnsurePlotManager()
-{
-    if (plotManager == 0) {
-        plotManager = new PlotManager();
-        if (plotManager != 0) {
-            if (plotManager->LoadPlotResources()) {
-                return 1;
-            }
-        }
+    unsigned int* p = list->RawFirst();
+    unsigned int n = 0;
+    if (p) n = (unsigned int)(list->RawLast() - p);
+    if (!n) {
         return 0;
     }
+    list->RemoveValue(id);
+    CCCreature* c = g_clientExoApp->GetCreatureById(id);
+    if (c != 0) {
+        c->UpdateAILevel();
+        c->userSelected.Set(false);
+        c->SetUnavailableLevels(0);
+        c->lodClass = 1;
+        c->UpdatePartyAreaSlot();
+    }
+    vf64();
     return 1;
 }
 
-// From src/Game/0x0062F260_CCParty_SetControlled.cpp
-// FUNCTION: 0x0062F260
-void CCParty::SetControlled(unsigned int id)
+// FUNCTION: 0x00631EB0
+void CCParty::UpdatePortraitsForArea()
 {
-    CCPlayer* player = g_clientExoApp->player;
-    if (player != 0) {
-        void* creature = (void*)g_clientExoApp->GetObjectById(id);
-        player->SetControlled(creature);
-        if (g_clientExoApp != 0) {
-            FocusMessageScope scope(id);
-            FocusCameraOnObject& msg = scope.msg;
-            void* controller = g_clientExoApp->gameModeController;
-            Messages::Send(&msg, controller);
+    inCamp.Set(false);
+    CCArea* area = this->GetControlledArea();
+    if (area != 0) {
+        ScriptVariableTable* sb = &area->variableTable;
+        if (sb != 0) {
+            int key[2];
+            key[0] = 0;
+            key[1] = 5;
+            inCamp.Set(sb->ForScript_GetLocalInt((const ScriptVariableKey*)key) != 0);
         }
     }
-    this->vf64();
-}
-
-// From src/Game/0x00630380_CCParty_SetBackpackSort.cpp
-// FUNCTION: 0x00630380
-void CCParty::SetBackpackSort(int sort)
-{
-    if (this->inventory != 0) {
-        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-            SmartData::ObserverNotification>* attr = (SmartData::Attribute<int, SmartData::NoMemberLookup,
-            SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this->inventory + 8);
-        if (attr->Get()) {
-            Stub* stub = (Stub*)attr;
-            BackpackOwner* owner = *(BackpackOwner**)stub->GetAddress_0xC();
-            owner->sub.SetSort(sort);
-        }
+    if (inCamp.Get()) {
+        UpdateInactivePortraits();
+    } else {
+        ReleaseInactivePortraits();
     }
 }
 
-// From src/Game/0x00632640_CCParty_GetFollowerWouldBeLocation.cpp
 // FUNCTION: 0x00632640
 bool CCParty::GetFollowerWouldBeLocation(unsigned int a, unsigned int b, float* out)
 {
@@ -369,70 +1015,230 @@ bool CCParty::GetFollowerWouldBeLocation(unsigned int a, unsigned int b, float* 
     return false;
 }
 
-// From src/Game/0x00639F90_CCParty_HandleMessage_SelectCharacterMessage.cpp
-// FUNCTION: 0x00639F90
-bool CCParty::HandleMessage_SelectCharacterMessage(CharacterSelectMessage* message)
+// FUNCTION: 0x006326C0
+void CCParty::CatchUpMembers()
 {
-    this->Select(message->characterId, false);
-    return true;
+    unsigned int uVar6 = 0;
+    if (this->holdPositions.Get() == 0) {
+        uVar6 = 0;
+        while (uVar6 < activePartyIds.InlineSize()) {
+            unsigned int id = activePartyIds[uVar6];
+            unsigned int ctrl;
+            if (g_clientExoApp == 0) {
+                ctrl = 0xffffffff;
+            } else {
+                ctrl = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+            }
+            if (id != ctrl) {
+                CCCreature* c = g_clientExoApp->GetCreatureById(id);
+                if (c != 0) {
+                    CRoom* room = c->room;
+                    int iVar7;
+                    if (g_clientExoApp == 0) {
+                        iVar7 = -1;
+                    } else {
+                        iVar7 = g_clientExoApp->GetControlledCreatureId();
+                    }
+                    unsigned char local2d;
+                    unsigned char* out = &local2d;
+                    const Math::Vector4f* position = &c->position;
+                    iVar7 = c->IsStillPerceived((unsigned int)iVar7, 0, 1, c->GetArea(), room, position, out);
+                    if (iVar7 == 0) {
+                        Math::Vector4f pos(0.0f, 0.0f, 0.0f);
+                        unsigned int ctrl2;
+                        if (g_clientExoApp == 0) {
+                            ctrl2 = 0xffffffff;
+                        } else {
+                            ctrl2 = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+                        }
+                        if (this->GetFollowerWouldBeLocation(id, ctrl2, &pos.x)) {
+                            c->SetPosition(&pos, false);
+                        }
+                    }
+                }
+            }
+            uVar6 = uVar6 + 1;
+        }
+    }
 }
 
-// From src/Game/0x00630A00_CCParty_RegisterHandler_HideUberAlertMessage.cpp
-namespace Registration
+// FUNCTION: 0x00632810
+int CCParty::ForScript_GetFollowerState(unsigned int id)
 {
-class CCParty : public ::CCParty
-{
-public:
-    static int* StaticClassInfo();
-    void RegisterHandler_HideUberAlertMessage();
-};
+    int result = 0;
+    ECBase::ECHashMap<unsigned int, FollowerInfo>* m = &followerStates;
+    if (!m->empty()) {
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        if (it != endIt) {
+            result = m->Find(id)->state;
+        }
+    }
+    return result;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideUberAlertMessage, &CCParty::HandleMessage>
-    HideUberAlertHandler;
-
-template <> inline HideUberAlertHandler::MemberFunctionMessageHandler()
+// FUNCTION: 0x00632880
+void CCParty::ForScript_SetFollowerSubState(unsigned int id, int value)
 {
-    typedef bool (CCParty::*Callback)(const HideUberAlertMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage;
+    ECBase::ECHashMap<unsigned int, FollowerInfo>* m = &followerStates;
+    if (!m->empty()) {
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        if (it != endIt) {
+            m->Find(id)->substate = value;
+        }
+    }
 }
 
-// FUNCTION: 0x00630A00
-void Registration::CCParty::RegisterHandler_HideUberAlertMessage()
+// FUNCTION: 0x006328E0
+int CCParty::ForScript_GetFollowerSubState(unsigned int id)
 {
-    HideUberAlertHandler* h;
-    void* mem = ::operator new(sizeof(HideUberAlertHandler));
-    if (mem != 0) {
-        h = new (mem) HideUberAlertHandler();
+    int result = 0;
+    ECBase::ECHashMap<unsigned int, FollowerInfo>* m = &followerStates;
+    if (!m->empty()) {
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        if (it != endIt) {
+            result = m->Find(id)->substate;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x00632950
+void CCParty::ForScript_SetFollowerLocked(unsigned int id, unsigned char value)
+{
+    ECBase::ECHashMap<unsigned int, FollowerInfo>* m = &followerStates;
+    if (!m->empty()) {
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        if (it != endIt) {
+            *(unsigned char*)&m->Find(id)->locked = value;
+        }
+    }
+}
+
+// FUNCTION: 0x006329B0
+unsigned char CCParty::ForScript_IsFollowerLocked(unsigned int id)
+{
+    unsigned char result = 0;
+    ECBase::ECHashMap<unsigned int, FollowerInfo>* m = &followerStates;
+    if (!m->empty()) {
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        if (it != endIt) {
+            result = m->Find(id)->locked;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x00632A20
+void CCParty::ForScript_SetFollowPartyLeader(unsigned int id, bool value)
+{
+    ECBase::ECHashMap<unsigned int, FollowerInfo>* m = &followerStates;
+    if (!m->empty()) {
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator endIt = m->end();
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(id);
+        if (it != endIt) {
+            m->Find(id)->followPartyLeader = value;
+        }
+    }
+}
+
+// FUNCTION: 0x00632A80
+unsigned char CCParty::ForScript_GetFollowPartyLeader(unsigned int key)
+{
+    ECBase::ECHashMap<unsigned int, FollowerInfo>* m = &followerStates;
+    unsigned char result = 1;
+    if (!m->empty()) {
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator e = m->end();
+        ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->lower_bound(key);
+        if (it != e) {
+            result = m->Find(key)->followPartyLeader;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x00632BB0
+void CCParty::GetFollowerFormationPositionForControlled(float* a, unsigned int b)
+{
+    int id;
+    if (g_clientExoApp == 0) {
+        id = -1;
     } else {
-        h = 0;
+        id = g_clientExoApp->GetControlledCreatureId();
     }
-    if (!(HideUberAlertMessage::GetType::s_guard & 1)) {
-        HideUberAlertMessage::GetType::s_guard |= 1;
-        HideUberAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    this->GetFollowerWouldBeLocation((unsigned int)a, (unsigned int)id, (float*)b);
+}
+
+// FUNCTION: 0x00633E10
+void CCParty::UpdateHostileIndicators(float dt)
+{
+    ECBase::ECDynArray<unsigned int> tracked(0);
+    SmartData::Attribute<ECBase::ECDynArray<unsigned int> >* attr = &trackedCreatures;
+    ECBase::ECDynArray<unsigned int>* old = attr->GetValueAddress();
+    tracked.ReserveIfAboveSize(old->InlineSize());
+
+    ECBase::ECDynArray<unsigned int> perceived(0);
+    perceived.ReserveIfAboveSize(20);
+    {
+        for (unsigned int i = 0; i < activePartyIds.InlineSize(); ++i) {
+            CCCreature* creature = g_clientExoApp->GetCreatureById(activePartyIds[i]);
+            if (creature) {
+                if (!creature->IsControlled())
+                    tracked.push_back(activePartyIds[i]);
+                perceived = creature->ForScript_GetPerceivedCreatureList(0);
+                for (unsigned int j = 0; j < perceived.InlineSize(); ++j) {
+                    CCCreature* other = g_clientExoApp->GetCreatureById(perceived[j]);
+                    if (creature->IsHostileTo((int)perceived[j]) ||
+                        (other && other->showAsAllyOnMap.Get())) {
+                        unsigned int* value = &perceived[j];
+                        if (tracked.IndexOf(*value) == -1) {
+                            if (tracked.InlineSize() < tracked.capacity()) {
+                                unsigned int* q = tracked.RawLast();
+                                *q = *value;
+                                tracked.RawLastRef() = q + 1;
+                            } else {
+                                tracked.insert(tracked.end(), *value);
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
-    ((MessageRegistry*)this)
-        ->Register(
-            (unsigned int*)StaticClassInfo(), (unsigned int*)&HideUberAlertMessage::s_classInfo, (unsigned int)h);
+    {
+        DefaultSet<int>::Iterator cursor;
+        cursor.second = false;
+        unsigned int value = (unsigned int)survivalSet.Begin(cursor);
+        unsigned int id = value;
+        while (cursor.second == 1) {
+            if (tracked.IndexOf(id) == -1) {
+                if (tracked.InlineSize() < tracked.capacity()) {
+                    unsigned int* q = tracked.RawLast();
+                    *q = value;
+                    tracked.RawLastRef() = q + 1;
+                } else {
+                    tracked.insert(tracked.end(), id);
+                }
+            }
+            value = (unsigned int)survivalSet.Next(cursor);
+            id = value;
+        }
+    }
+
+    attr->Set(tracked);
+    CClientExoApp* app = g_clientExoApp;
+    GUI::DragonAgeGUISystem* gui = (GUI::DragonAgeGUISystem*)app->guiSystem;
+    if (gui && gui->attr148.Get() && app->GetControlledCreatureArea()) {
+        unsigned int id = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+        tracked.push_back(id);
+        gui->UpdateSharedMapCreatures(42, &tracked, dt);
+    }
 }
 
-// From src/Game/0x0062F240_CCParty_HandleMessage_HideUberAlertMessage.cpp
-// FUNCTION: 0x0062F240
-bool CCParty::HandleMessage_HideUberAlertMessage(void* msg)
-{
-    notifications.HideUberAlert();
-    return true;
-}
-
-// From src/Game/0x0062F220_CCParty_HandleMessage_HideAlertMessage.cpp
-// FUNCTION: 0x0062F220
-bool CCParty::HandleMessage_HideAlertMessage(AlertMessage* message)
-{
-    this->notifications.RemoveByType(message->unk4);
-    return true;
-}
-
-// From src/Game/0x006341C0_CCParty_ForScript_GetFollowerApproval.cpp
 // FUNCTION: 0x006341C0
 int CCParty::ForScript_GetFollowerApproval(unsigned int key)
 {
@@ -459,4 +1265,1000 @@ int CCParty::ForScript_GetFollowerApproval(unsigned int key)
         ++i;
     }
     return 0;
+}
+
+// FUNCTION: 0x006342E0
+int CCParty::ForScript_AddNonPartyFollower(unsigned int id)
+{
+    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+    if (creature == 0) {
+        return 0;
+    }
+    if (!nonPartyFollowerIds.VectorContains(id)) {
+        if (!poolMembers.GetValueAddress()->VectorContains(id)) {
+            nonPartyFollowerIds.push_back(id);
+            creature->UpdateAILevel();
+            creature->lodClass = 0;
+            if (!static_cast<unsigned char>(creature->IsActive())) {
+                creature->SetActive(1);
+            }
+            g_lodManager.bandPassTimer = -1.0f;
+            vf64();
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x006353D0
+template<>
+ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
+    ECBase::ECDynArray<unsigned int>* exclude, ECBase::ECDynArray<unsigned int>* source)
+{
+    ECBase::ECDynArray<unsigned int> o(0);
+    if (!source->empty()) {
+        unsigned int n = source->InlineSize();
+        o.ReserveIfAboveSize(n);
+        for (unsigned int i = 0; i < source->size(); i++) {
+            unsigned int& v = (*source)[i];
+            if (!exclude->VectorContains(v)) {
+                unsigned int& p = (*source)[i];
+                if (o.IndexOf(p) == -1) {
+                    o.push_back(p);
+                }
+            }
+        }
+    }
+    return o;
+}
+
+// FUNCTION: 0x006355A0
+bool CCParty::AppendToSelection(unsigned int id, int unused)
+{
+    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+    if (creature != 0) {
+        if (selectedIds.IndexOf(id) == -1) {
+            selectedIds.push_back(id);
+        }
+        ECBase::ECDynArray<CCCreature*>* arr = selectedCreatures.GetValueAddress();
+        if (arr->IndexOf(creature) == -1) {
+            arr->push_back(creature);
+        }
+        selectedCreatures.NotifyObservers();
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00635630
+bool CCParty::SetSelection(ECBase::ECDynArray<unsigned int>* ids, bool clearFirst)
+{
+    int cnt = ids->RawFirst() == 0 ? 0 : (((int)ids->RawLast() - (int)ids->RawFirst()) >> 2);
+    if (cnt == 0)
+        return false;
+    unsigned int i;
+    for (i = 0; i < ids->size(); i++) {
+        if (g_clientExoApp->GetCreatureById((*ids)[i]) == 0)
+            return false;
+    }
+    if (clearFirst) {
+        selectedIds.FUN_005198D0(false);
+        selectedCreatures.GetValueAddress()->Clear(false);
+    }
+    i = 0;
+    if (i < ids->size()) {
+        ECBase::ECDynArray<unsigned int>& sel = selectedIds;
+        ECBase::ECDynArray<CCCreature*>* av = selectedCreatures.GetValueAddress();
+        do {
+            unsigned int* p = &(*ids)[i];
+            PushBackUniquePtr(sel, p);
+            CCCreature* creature = g_clientExoApp->GetCreatureById((*ids)[i]);
+            ECBase::ECDynArray<CCCreature*>* selected = av;
+            AppendUnique<CCCreature*>(selected, creature);
+            i++;
+        } while (i < ids->size());
+    }
+    selectedCreatures.NotifyObservers();
+    return true;
+}
+
+// FUNCTION: 0x00635860
+void CCParty::SelectAllControllable()
+{
+    unsigned int i = 0;
+    for (;;) {
+        if (i >= activePartyIds.InlineSize()) {
+            return;
+        }
+        bool contained = selectedIds.VectorContains(activePartyIds[i]);
+        if (!contained) {
+            CCCreature* c = g_clientExoApp->GetCreatureById(activePartyIds[i]);
+            if (c != 0 && c->controllable != 0) {
+                if (c->IsDead() == 0) {
+                    this->AppendToSelection(activePartyIds[i], 1);
+                }
+            }
+        }
+        i = i + 1;
+    }
+}
+
+// FUNCTION: 0x00635A90
+void CCParty::FillSelectedCreatures(
+    SmartData::Attribute<ECBase::ECDynArray<CCCreature*> >* attr,
+    ECBase::ECDynArray<unsigned int>& ids, unsigned char flag)
+{
+    ECBase::ECDynArray<CCCreature*>* selected = attr->GetValueAddress();
+    selected->Clear(false);
+    for (unsigned int i = 0; i < ids.size(); ++i) {
+        CCCreature* const creature = g_clientExoApp->GetCreatureById(ids[i]);
+        if (creature != 0) {
+            selected->push_back(creature);
+            if (flag && creature->lodClass)
+                creature->lodClass = 0;
+        }
+    }
+    attr->NotifyObservers();
+}
+
+// FUNCTION: 0x00635B40
+void CCParty::RebuildSelectedCreatures()
+{
+    this->FillSelectedCreatures(&this->selectedCreatures, this->selectedIds, 0);
+}
+
+// FUNCTION: 0x00635FD0
+void CCParty::GatherMemberRooms(std::vector<unsigned int>* out, bool flag)
+{
+    ECBase::ECDynArray<int>* arr = (ECBase::ECDynArray<int>*)out;
+    unsigned int count = activePartyIds.InlineSize();
+    for (unsigned int i = 0; i < count; ++i) {
+        CCCreature* c = g_clientExoApp->GetCreatureById(activePartyIds[i]);
+        if (c != 0) {
+            if (flag) {
+                c->UpdateRoom();
+            }
+            int room = c->roomId;
+            if (room != -1 && arr->IndexOf(room) == -1) {
+                arr->push_back(room);
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00636090
+void CCParty::ClearPartyPickerList()
+{
+    this->partyPickerList.GetValueAddress()->DestroyAll(0);
+    this->partyPickerList.NotifyObservers();
+}
+
+static __forceinline CCCreature*& GetSelElem(ECBase::ECDynArray<CCCreature*>* sel, unsigned int i)
+{
+    CCCreature** p = sel->RawFirst();
+    unsigned int count = p ? (unsigned int)(sel->RawLast() - p) : 0;
+    if (i < count) {
+        _ReadWriteBarrier();
+        return p[i];
+    }
+    return ECBase::ECDynArray<CCCreature*>::s_default;
+}
+
+// FUNCTION: 0x006360C0
+void CCParty::GetSelectionFiltered(unsigned int flags, std::vector<CCCreature*>* out)
+{
+    ECBase::ECDynArray<CCCreature*>* sel = selectedCreatures.GetValueAddress();
+    for (unsigned i = 0; i < ((std::vector<unsigned int>*)sel)->size(); ++i) {
+        CCCreature** p = sel->RawFirst();
+        CCCreature** a;
+        if (i < (p ? (unsigned int)(sel->RawLast() - p) : 0)) {
+            _ReadWriteBarrier();
+            a = p + i;
+        } else {
+            a = &ECBase::ECDynArray<CCCreature*>::s_default;
+        }
+        if (*a) {
+            if (i < (p ? (unsigned int)(sel->RawLast() - p) : 0)) {
+                _ReadWriteBarrier();
+                a = sel->RawFirst() + i;
+            } else {
+                a = &ECBase::ECDynArray<CCCreature*>::s_default;
+            }
+            if (!(flags & (*a)->GetEffectsFlags()))
+                out->push_back(GetSelElem(sel, i));
+        }
+    }
+}
+
+// FUNCTION: 0x00636180
+void CCParty::SetLeader(volatile unsigned int id)
+{
+    register unsigned int leaderId = id;
+    CCParty* self = this;
+    CCCreature* creature = g_clientExoApp->GetCreatureById(leaderId);
+    if (creature != 0) {
+        self->leader.Set(leaderId);
+        if (creature->appearance->gender == 2)
+            g_tlkTable->SetGender(DAT_00AF1111);
+        else
+            g_tlkTable->SetGender(DAT_00AF1110);
+        ECBase::ECDynArray<unsigned int>& ids = self->activePartyIds;
+        if (ids.VectorContains(const_cast<unsigned int&>(id))) {
+            if (ids[0] != leaderId) {
+                ids.RemoveValue(const_cast<unsigned int&>(id));
+                ids.InsertAt(const_cast<unsigned int&>(id), 0);
+                self->RebuildSelectedCreatures();
+                self->RebuildBar();
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00636250
+void CCParty::ForgetStoredItem(unsigned int itemId)
+{
+    std::map<unsigned int, PartyStoredItem>& m = this->storedItems.entries;
+    if (m.find(itemId) != m.end()) {
+        m.erase(itemId);
+    }
+}
+
+// FUNCTION: 0x006368F0
+unsigned char CCParty::SetSelection(unsigned int id, unsigned char click, int arg)
+{
+    unsigned char result = 0;
+    if (selectedIds.InlineSize()) {
+        if (selectedIds.InlineSize() == 1 && selectedIds[0] == id)
+            return 0;
+        CCCreature* creature = g_clientExoApp->GetCreatureById(selectedIds[0]);
+        if (creature) {
+            ECBase::ECDynArray<unsigned int>* triggers = &creature->triggerSet;
+            if (triggers) {
+                for (unsigned int i = 0; i < triggers->size(); ++i) {
+                    CCTrigger* trigger = g_clientExoApp->GetTriggerById((*triggers)[i]);
+                    if (trigger) trigger->OnExit(true);
+                }
+            }
+            unsigned int& previous = selectedIds[0];
+            if (previous != (volatile unsigned int&)id) {
+                creature->playerSteering->Reset();
+                creature->SetLookAtOffset(0.0f, 0.0f);
+            }
+        }
+        selectedIds.Clear(false);
+    }
+    if (id != (unsigned int)-1) {
+        CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+        if (creature) {
+            selectedIds.push_back(id);
+            ECBase::ECDynArray<unsigned int>* triggers = &creature->triggerSet;
+            if (triggers) {
+                for (unsigned int i = 0; i < triggers->size(); ++i) {
+                    CCTrigger* trigger = g_clientExoApp->GetTriggerById((*triggers)[i]);
+                    if (trigger) trigger->OnEnter(true);
+                }
+            }
+            result = 1;
+            creature->RefreshInputEffectGroups();
+        }
+        if (id != leader.Get() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->field_0x498) {
+            TutorialControl* tutorial = g_clientExoApp->GetModule()->field_0x498;
+            tutorial->SendEvent(0x424, 0);
+        }
+    }
+    FillSelectedCreatures(&selectedCreatures, selectedIds, 0);
+    if (partyFollow) partyFollow->ResetCatchUp(this);
+    if (result == 1 && click == 1) {
+        GUI::GUIManager::Get()->PlayGUISound(0x2b, L"Click");
+    }
+    return result;
+}
+
+// FUNCTION: 0x00636C00
+void CCParty::SelectFirstControllable()
+{
+    unsigned int i = 0;
+    while (i < activePartyIds.InlineSize()) {
+        unsigned int* q = i < activePartyIds.InlineSize()
+            ? activePartyIds.RawFirst() + i
+            : &ECBase::ECDynArray<unsigned int>::s_default;
+        CCCreature* c = g_clientExoApp->GetCreatureById(*q);
+        if (c != 0 && c->controllable != 0 && c->IsDead() == 0) {
+            SetSelection(activePartyIds[i], 1, 1);
+            return;
+        }
+        ++i;
+    }
+}
+
+// FUNCTION: 0x00636E20
+bool CCParty::HandleMessage_SelectNextCharacterMessage(int message)
+{
+    return CycleSelection(1);
+}
+
+// FUNCTION: 0x00636E30
+bool CCParty::HandleMessage_SelectPreviousCharacterMessage(void* message)
+{
+    return CycleSelection(-1);
+}
+
+// FUNCTION: 0x00636E40
+bool CCParty::HandleMessage_ToggleFullPartySelectMessage(void* message)
+{
+    int count = 0;
+    unsigned int i = 0;
+    for (;;) {
+        if (!(i < activePartyIds.InlineSize()))
+            break;
+        CCCreature* creature = g_clientExoApp->GetCreatureById(activePartyIds[i]);
+        if (creature != 0) {
+            if (!creature->IsDead())
+                count++;
+        }
+        i++;
+    }
+    if ((int)selectedIds.InlineSize() == count) {
+        if (0 < selectedIds.InlineSize()) {
+            this->SetSelection(selectedIds[0], 0, 1);
+            return true;
+        }
+    } else {
+        this->SelectAllControllable();
+    }
+    return true;
+}
+
+// FUNCTION: 0x00636F50
+bool CCParty::HandleMessage_ApplyPartyPickerChangesMessage(void* message)
+{
+    CCModule* mod = g_clientExoApp->GetModule();
+    unsigned int a3 = mod->CGameObject_data.Get();
+    ECBase::ECDynArray<PartyPickerEntry*>* list = this->partyPickerList.GetValueAddress();
+    unsigned int count = list->InlineSize();
+    unsigned int i = 0;
+    unsigned int id;
+    int want = 0;
+    FollowerInfo* f = 0;
+    int state = 0;
+    CScriptEvent* ev = 0;
+    AIMaster* am = 0;
+    for (; i < count; ++i) {
+        id = (*list)[i]->id.Get();
+        want = (*list)[i]->wantState.Get();
+        f = &LookupFollower(this->followerStates, id);
+        state = f->state;
+        if (want != state && g_clientExoApp->GetCreatureById(id) != 0) {
+            if (want == 1) {
+                if (state == 2) {
+                    ev = new CScriptEvent();
+                    ev->creator = a3;
+                    ev->SetObject(0, id);
+                    ev->type = 0x42;
+                    am = g_clientExoApp->aiMaster;
+                    am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, (int)ev);
+                }
+            } else if (want == 2 && state == 1) {
+                ev = new CScriptEvent();
+                ev->creator = a3;
+                ev->SetObject(0, id);
+                ev->type = 0x43;
+                am = g_clientExoApp->aiMaster;
+                am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, (int)ev);
+            }
+        }
+    }
+    this->ClearPartyPickerList();
+    ev = new CScriptEvent();
+    ev->creator = a3;
+    ev->type = 0x47;
+    am = g_clientExoApp->aiMaster;
+    am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, (int)ev);
+    return true;
+}
+
+// FUNCTION: 0x00637460
+bool CCParty::IsObjectInMemberRoom(void* obj)
+{
+    CCObject* o = (CCObject*)obj;
+    CCPlaceable* room = o->AsPlaceable();
+    ECBase::ECDynArray<int> v(0);
+    this->GatherMemberRooms((std::vector<unsigned int>*)&v, false);
+    for (unsigned int i = 0; i < v.InlineSize(); ++i) {
+        int id = o->roomId;
+        if (id == v[i]) {
+            return true;
+        }
+        if (room != 0) {
+            id = room->roomId1;
+            if (id == v[i]) {
+                return true;
+            }
+            id = room->roomId2;
+            if (id == v[i]) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x006377E0
+int CCParty::Remove(unsigned int id, int force)
+{
+    ECBase::ECDynArray<unsigned int>* ids = &this->activePartyIds;
+    if (!ids->VectorContains(id)) {
+        return 1;
+    }
+    if (force == 0) {
+        if (ids->InlineSize() <= 1) {
+            return 0;
+        }
+    }
+    ids->RemoveValue(id);
+    unsigned int id00 = *(volatile unsigned int*)&id;
+    notifications.SetLevelUp(id00, 0);
+
+    unsigned int controlled;
+    if (g_clientExoApp == 0) {
+        controlled = 0xffffffff;
+    } else {
+        controlled = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+    }
+    if (id00 == controlled) {
+        if (ids->InlineSize() != 0) {
+            SetSelection(*(unsigned int*)ids->At(0), 0, 1);
+        } else {
+            SetSelection(0xffffffff, 0, 1);
+        }
+    }
+
+    CCCreature* creature = g_clientExoApp->GetCreatureById(id00);
+    id = (unsigned int)creature;
+    if (creature != 0) {
+        creature->unkBDC = (int)0xffffffff;
+        if (ids->InlineSize() != 0) {
+            CClientExoApp* app = g_clientExoApp;
+            CCCreature* other = app->GetCreatureById(*(unsigned int*)ids->At(0));
+            if (other != 0) {
+                other->stats.Get()->GuiAbilitiesRemoveIfOwner(4, creature);
+            }
+        }
+        creature->UpdateAILevel();
+        creature->userSelected.Set(false);
+        creature->SetUnavailableLevels(0);
+        creature->lodClass = 1;
+        creature->UpdatePartyAreaSlot();
+        if (!IsInCamp()) {
+            creature->ReleasePortrait();
+        }
+        creature->RemoveFloaty();
+        creature->UpdatePlotMarker();
+    }
+    RebuildSelectedCreatures();
+
+    if (selectedCreatures.GetValueAddress()->VectorContains(reinterpret_cast<CCCreature* const&>(id))) {
+        selectedCreatures.GetValueAddress()->RemoveValue(reinterpret_cast<CCCreature* const&>(id));
+        selectedCreatures.NotifyObservers();
+    }
+    UpdateSurvival();
+    vf64();
+    return 1;
+}
+
+// FUNCTION: 0x006379B0
+int CCParty::DefineSaveStruct(Gff4::RootedFile* param_1)
+{
+    Gff4::Template t8(0x59545250);
+    reinterpret_cast<void (__cdecl *)(void*, void*)>(&CGameObject::DefineObjectIdField)(&t8, param_1);
+    AddFieldInline(t8, 0x3f4c, SaveSchema::MakeCRL1Template(param_1) | 0xc0000000);
+    unsigned int v;
+    v = PlotManager::BuildSaveTemplate(param_1);
+    AddFieldInline(t8, 0x4010, v | 0x40000000);
+    AddFieldInline(t8, 0x4077, 0x80000004);
+    Inventory::SaveSchema(&t8, param_1);
+    AddFieldInline(t8, 0x3f96, 4);
+    AddFieldInline(t8, 0x3f8e, 4);
+    AddFieldInline(t8, 0x3fa3, 0);
+    AddFieldInline(t8, 0x3fa4, 0);
+    AddFieldInline(t8, 0x3fa5, 0);
+    AddFieldInline(t8, 0x3fa6, 0);
+    AddFieldInline(t8, 0x3fb6, 8);
+    AddFieldInline(t8, 0x3f92, 4);
+    AddFieldInline(t8, 0x3fab, 0);
+
+    Gff4::Template tB(0x56525041);
+    AddFieldInline(tB, 0x3f94, 4);
+    AddFieldInline(tB, 0x3f95, 5);
+    AddFieldInline(tB, 0x3fa9, 0x11);
+    v = param_1->AddTemplate(&tB);
+    AddFieldInline(t8, 0x3f93, v | 0xc0000000);
+
+    Gff4::Template tA(0x54495450);
+    AddFieldInline(tA, 0x3f9c, 4);
+    AddFieldInline(tA, 0x3f9d, 4);
+    AddFieldInline(tA, 0x3f9e, 4);
+    AddFieldInline(tA, 0x3f9f, 4);
+    v = param_1->AddTemplate(&tA);
+    AddFieldInline(t8, 0x3fa0, v | 0xc0000000);
+
+    Gff4::Template tC(0x494e5450);
+    AddFieldInline(tC, 0x3fa1, 4);
+    v = param_1->AddTemplate(&tC);
+    AddFieldInline(t8, 0x3fa2, v | 0xc0000000);
+
+    return (int)param_1->AddTemplate(&t8);
+}
+
+// FUNCTION: 0x00638560
+void CCParty::RestoreSelection()
+{
+    if (this->controlledIdAcrossLoad != 0xffffffff) {
+        this->SetSelection(this->controlledIdAcrossLoad, 0, 1);
+    }
+}
+
+// FUNCTION: 0x00638580
+void CCParty::BuildPartyPickerList()
+{
+    bool found;
+    CCCreature* creature;
+    PartyPickerEntry* slot;
+    this->ClearPartyPickerList();
+    unsigned int heroId = this->GetHero();
+    creature = g_clientExoApp->GetCreatureById(heroId);
+    slot = new PartyPickerEntry();
+    PartyPickerEntry* entry = slot;
+    if (entry && creature) {
+        entry->id.Set(heroId);
+        entry->tag.Set(creature->tagText);
+        entry->wantState.Set(7);
+        LocString* nm = (LocString*)creature->nameAttribute.GetValueAddress();
+        entry->name.Set(*nm);
+        entry->creature.Set(creature);
+        ECBase::ECDynArray<PartyPickerEntry*>* list = this->partyPickerList.GetValueAddress();
+        list->push_back(slot);
+    }
+    ECBase::ECString tableName(g_partyPickerName);
+    if (g_clientExoApp->GetModule()) {
+        tableName = g_clientExoApp->GetModule()->GetPartyPicker();
+    }
+    GdaStore* store = g_rules->gdaStore;
+    C2DASource* table = store->FindTableByName(&tableName);
+    if (table) {
+        int row;
+        int count = table->vf14();
+        for (row = 0; row < count; row++) {
+            ECBase::ECString tag;
+            if (table->GetStringByIndices(row, 2, &tag)) {
+                ECBase::ECDynArray<unsigned int>* pool = this->poolMembers.GetValueAddress();
+                unsigned int n = pool->InlineSize();
+                found = false;
+                for (unsigned int i = 0; i < n; i++) {
+                    unsigned int id = (*pool)[i];
+                    CCCreature* c = g_clientExoApp->GetObjectById(id)->GetCreature();
+                    if (c && c->tagText == tag) {
+                        slot = new PartyPickerEntry();
+                        PartyPickerEntry* e = slot;
+                        if (e) {
+                            found = true;
+                            e->id.Set(id);
+                            e->tag.Set(tag);
+                            e->wantState.Set(this->followerStates.Find(id)->state);
+                            LocString* nm2 = (LocString*)c->nameAttribute.GetValueAddress();
+                            e->name.Set(*nm2);
+                            e->creature.Set(c);
+                            ECBase::ECDynArray<PartyPickerEntry*>* list2 = this->partyPickerList.GetValueAddress();
+                            list2->push_back(slot);
+                        }
+                    }
+                }
+                if (!found) {
+                    slot = new PartyPickerEntry();
+                    PartyPickerEntry* e = slot;
+                    if (e) {
+                        e->id.Set((unsigned int)-1);
+                        e->tag.Set(tag);
+                        e->wantState.Set(0);
+                        e->creature.Set((CCCreature*)0);
+                        ECBase::ECDynArray<PartyPickerEntry*>* list3 = this->partyPickerList.GetValueAddress();
+                        list3->push_back(slot);
+                    }
+                }
+            }
+        }
+    }
+    this->partyPickerList.NotifyObservers();
+}
+
+// FUNCTION: 0x00638EB0
+void CCParty::ForScript_StoreFollowerInventory(CCCreature* follower, CCPlaceable* target)
+{
+    if (follower != 0 && target != 0) {
+        ItemLocation* container = *follower->equipment.GetValueAddress();
+        ItemLocation* local88 = *target->inventory.GetValueAddress();
+        {
+            ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(container));
+            while (IteratorValidBool(it)) {
+                CCItem* r = IteratorCurrent(it);
+                if (r != 0) {
+                    int buf[6];
+                    reinterpret_cast<Stub*>(&it)->CopyPointeeVfunc6Struct24(buf);
+                    unsigned int key = IteratorCurrentId(it);
+                    PartyStoredItem* __restrict item = &storedItems.entries[key];
+                    item->unk0 = follower->CGameObject_data.Get();
+                    item->slot = (unsigned int)buf[2];
+                    item->unk8 = (unsigned int)buf[3];
+                }
+                IteratorNext(it);
+            }
+        }
+        StoreInventoryFlagsGuard guard;
+        ItemLocation::MoveAllItems(container, local88);
+        follower->equipment.NotifyObservers();
+        target->inventory.NotifyObservers();
+        target->SetObjectInteractive(1);
+    }
+}
+
+// FUNCTION: 0x006396B0
+void CCParty::RegisterHandler_SelectNextCharacterMessage()
+{
+    SelectNextCharacterHandler* h;
+    void* mem = ::operator new(sizeof(SelectNextCharacterHandler));
+    if (mem != 0) {
+        h = new (mem) SelectNextCharacterHandler();
+    } else {
+        h = 0;
+    }
+    if (!(SelectNextCharacterMessage::GetType::s_guard & 1)) {
+        SelectNextCharacterMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register(
+        reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&SelectNextCharacterMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
+// FUNCTION: 0x00639730
+void CCParty::RegisterHandler_SelectPreviousCharacterMessage()
+{
+    SelectPreviousCharacterHandler* h;
+    void* mem = ::operator new(0x10);
+    if (mem != 0) {
+        h = new (mem) SelectPreviousCharacterHandler();
+    } else {
+        h = 0;
+    }
+    if (!(SelectPreviousCharacterMessage::GetType::s_guard & 1)) {
+        SelectPreviousCharacterMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register(
+        reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&SelectPreviousCharacterMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
+// FUNCTION: 0x006397B0
+void CCParty::RegisterHandler_ToggleFullPartySelectMessage()
+{
+    ToggleFullPartySelectHandler* h;
+    void* mem = ::operator new(sizeof(ToggleFullPartySelectHandler));
+    if (mem != 0) {
+        h = new (mem) ToggleFullPartySelectHandler();
+    } else {
+        h = 0;
+    }
+    if (!(ToggleFullPartySelectMessage::GetType::s_guard & 1)) {
+        ToggleFullPartySelectMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        ToggleFullPartySelectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register(
+        reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&ToggleFullPartySelectMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
+// FUNCTION: 0x00639830
+void CCParty::RegisterHandler_ApplyPartyPickerChangesMessage()
+{
+    ApplyPartyPickerChangesHandler* h;
+    void* mem = ::operator new(sizeof(ApplyPartyPickerChangesHandler));
+    if (mem != 0) {
+        h = new (mem) ApplyPartyPickerChangesHandler();
+    } else {
+        h = 0;
+    }
+    if (!(ApplyPartyPickerChangesMessage::GetType::s_guard & 1)) {
+        ApplyPartyPickerChangesMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        ApplyPartyPickerChangesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register(
+        reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&ApplyPartyPickerChangesMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
+// FUNCTION: 0x00639D30
+Messages::ClassInfo* CCParty::GetClassInfo()
+{
+    return (Messages::ClassInfo*)(StaticClassInfo());
+}
+
+// FUNCTION: 0x00639DA0
+unsigned int CCParty::GetOwnerId()
+{
+    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                SmartData::ObserverNotification>*)((char*)this - 0x6C))
+        ->Get();
+}
+
+// FUNCTION: 0x00639DB0
+bool CCParty::Deselect(unsigned int id)
+{
+    bool result = false;
+    ECBase::ECDynArray<unsigned int>* ids = &this->selectedIds;
+    if (ids->VectorContains(id)) {
+        CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+        if (creature != 0) {
+            if (ids->Count() <= 1) {
+                this->CycleSelection(1);
+            } else {
+                ids->RemoveValue(id);
+                this->selectedCreatures.GetValueAddress()->RemoveValue(creature);
+                this->selectedCreatures.NotifyObservers();
+            }
+            result = true;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x00639E50
+void CCParty::Select(unsigned int id, bool add)
+{
+    bool bVar2 = false;
+    CCCreature* obj = g_clientExoApp->GetCreatureById(id);
+    if (obj != 0 && obj->controllable != 0) {
+        if (obj->IsDead() == 0) {
+            bVar2 = true;
+        }
+    }
+    if (add) {
+        if (IsSelected(id)) {
+            unsigned int n = selectedIds.RawFirst() ? (unsigned int)(selectedIds.RawLast() - selectedIds.RawFirst()) : 0;
+            if (n > 1) Deselect(id);
+        } else if (bVar2) {
+            AppendToSelection(id, 1);
+        }
+    } else {
+        if (bVar2) {
+            if (SetSelection(id, 1, 1) != 0) {
+                CScriptEvent* ev = new CScriptEvent();
+                ev->type = 0x59;
+                ev->creator = id;
+                ev->target = id;
+                obj->RunEventScript(ev);
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00639F80
+void CCParty::OnNotify(void* message)
+{
+    OnSelectionChanged();
+}
+
+// FUNCTION: 0x00639F90
+bool CCParty::HandleMessage_SelectCharacterMessage(SelectCharacterMessage* message)
+{
+    this->Select((unsigned int)message->field_4, false);
+    return true;
+}
+
+// FUNCTION: 0x00639FB0
+bool CCParty::HandleMessage_SelectPartyMemberIndexMessage(SelectPartyMemberIndexMessage* msg)
+{
+    unsigned short index = msg->unk4;
+    ECBase::ECDynArray<unsigned int>* array = members.GetValueAddress();
+    if (index < array->InlineSize())
+        Select((*array)[index], reinterpret_cast<bool&>(msg->unk6));
+    return true;
+}
+
+// FUNCTION: 0x0063A020
+int CCParty::AddToPool(unsigned int id, int state)
+{
+    if (!this->poolMembers.GetValueAddress()->VectorContains(id)) {
+        unsigned int creatureId = id;
+        CCCreature* creature = g_clientExoApp->GetCreatureById(creatureId);
+        if (creature == 0) {
+            if (creatureId != 0xffffffff)
+                g_clientExoApp->GetObjectById(creatureId);
+            return 0;
+        }
+        this->poolMembers.GetValueAddress()->push_back(id);
+        SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup>* st = &creature->stats;
+        if (st->Get()->GetAutoLevelUp() != 2) {
+            unsigned char b = this->autoLevelDefault.Get();
+            st->Get()->ForScript_SetAutoLevelUp(b);
+        }
+        FollowerInfo info;
+        info.state = state;
+        std::pair<const unsigned int, FollowerInfo> entry(creatureId, info);
+        this->followerStates.insert(entry);
+        creature->EnsurePartyTactics();
+        creature->JoinPartyInventory(this->inventory);
+        st->Get()->EnsureCreatureAbilities();
+        unsigned int heroId = this->GetHero();
+        CCCreature* hc = g_clientExoApp->GetCreatureById(heroId);
+        if (hc != 0) {
+            hc->stats.Get()->GuiAbilitiesAddIfNotOwner(4, creature);
+        }
+        if (creature->charType == 1) {
+            this->SetHero(creature);
+        } else {
+            if (creature->tagText == L"gen00fl_dog") {
+                LocString* loc = (LocString*)creature->nameAttribute.GetValueAddress();
+                this->dogName = *loc->GetText();
+            }
+        }
+    } else {
+        this->followerStates.Find(id)->state = state;
+    }
+    this->vf64();
+    return 1;
+}
+
+// FUNCTION: 0x0063A240
+CCParty* CCParty::Clone()
+{
+    return new CCParty(*this);
+}
+
+// FUNCTION: 0x0063A2B0
+void CCParty::RegisterHandler_SelectCharacterMessage()
+{
+    SelectCharacterHandler* h;
+    void* mem = ::operator new(sizeof(SelectCharacterHandler));
+    if (mem != 0) {
+        h = new (mem) SelectCharacterHandler();
+    } else {
+        h = 0;
+    }
+    if (!(SelectCharacterMessage::GetType::s_guard & 1)) {
+        SelectCharacterMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SelectCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register(
+        reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&SelectCharacterMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
+// FUNCTION: 0x0063A330
+void CCParty::RegisterHandler_SelectPartyMemberIndexMessage()
+{
+    SelectPartyMemberIndexHandler* h;
+    void* mem = ::operator new(sizeof(SelectPartyMemberIndexHandler));
+    if (mem != 0) {
+        h = new (mem) SelectPartyMemberIndexHandler();
+    } else {
+        h = 0;
+    }
+    if (!(SelectPartyMemberIndexMessage::GetType::s_guard & 1)) {
+        SelectPartyMemberIndexMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SelectPartyMemberIndexMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register(
+        reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&SelectPartyMemberIndexMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
+// FUNCTION: 0x0063B830
+void CCParty::RegisterMessageHandlers()
+{
+    CCParty* self = (CCParty*)MessageRegistry::Get();
+    self->RegisterHandler_SelectCharacterMessage();
+    self = (CCParty*)MessageRegistry::Get();
+    self->RegisterHandler_SelectNextCharacterMessage();
+    self = (CCParty*)MessageRegistry::Get();
+    self->RegisterHandler_SelectPreviousCharacterMessage();
+    self = (CCParty*)MessageRegistry::Get();
+    self->RegisterHandler_SelectPartyMemberIndexMessage();
+    self = (CCParty*)MessageRegistry::Get();
+    self->RegisterHandler_ToggleFullPartySelectMessage();
+    self = (CCParty*)MessageRegistry::Get();
+    self->RegisterHandler_ToggleHoldPartyMessage();
+    self = (CCParty*)MessageRegistry::Get();
+    self->RegisterHandler_HideAlertMessage();
+    self = (CCParty*)MessageRegistry::Get();
+    self->RegisterHandler_HideUberAlertMessage();
+    self = (CCParty*)MessageRegistry::Get();
+    self->RegisterHandler_ApplyPartyPickerChangesMessage();
+    self = (CCParty*)MessageRegistry::Get();
+    self->RegisterHandler_ToggleRunWalkMessage();
+}
+
+// FUNCTION: 0x0063B8B0
+int CCParty::RemoveFromPartyPool(unsigned int id, bool force)
+{
+    ECBase::ECDynArray<unsigned int>* pool = this->poolMembers.GetValueAddress();
+    if (!pool->VectorContains(id)) {
+        return 0;
+    }
+    CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+    if (!force) {
+        if (pool->InlineSize() <= 1) {
+            return 0;
+        }
+        if (creature != 0 && creature->charType == 1) {
+            return 0;
+        }
+    }
+    this->poolMembers.GetValueAddress()->RemoveValue(id);
+    this->followerStates.erase(id);
+    if (creature != 0) {
+        creature->DestroyTactics();
+        creature->CreateBackpack();
+        CCCreatureStats* s = creature->stats.Get();
+        s->UnregisterAttributes();
+    }
+    if (this->hero.Get() == id) {
+        this->hero.Set((unsigned int)-1);
+    }
+    this->vf64();
+    return 1;
+}
+
+// FUNCTION: 0x0063B9A0
+void CCParty::SetFollowerState(unsigned int id, int state)
+{
+    switch (state) {
+    case 0:
+        if (Remove(id, 0)) {
+            RemoveFromPartyPool(id, false);
+        }
+        return;
+    case 1:
+    case 7:
+        AddToPool(id, state);
+        Add(id);
+        return;
+    case 2:
+    case 3:
+    case 5:
+        if (Remove(id, 0)) {
+            AddToPool(id, state);
+        }
+        return;
+    }
 }

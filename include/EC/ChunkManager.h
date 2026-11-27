@@ -55,6 +55,7 @@ public:
     void SetViewer(void* viewer);  // 0x005C97F0
     void Unload();  // 0x005C8670
     void UpdateRoomState(void* room, void* unused1, int unused2);  // 0x005C8430
+    void UpdateRoomStates();  // 0x005C9900
     void Update();  // 0x005CA1B0 (the layout update: the streaming point from the viewers or the camera)
 
     Multithreading::Mutex mutex4B0;  // +0x4B0

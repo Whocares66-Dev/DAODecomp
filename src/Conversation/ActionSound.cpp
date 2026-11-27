@@ -2,16 +2,7 @@
 #include "Gff4/StructReader.h"
 
 // VC8 passes the result string in the first, hidden stack argument.
-typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
-
-#include <string>
-namespace std {
-template<> wstring::basic_string();
-template<> wstring::~basic_string();
-template<> wstring& wstring::operator=(const wstring&);
-template<> wstring::size_type wstring::find(wchar_t, wstring::size_type) const;
-template<> wstring wstring::substr(wstring::size_type, wstring::size_type) const;
-}
+typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString&);
 
 struct SoundParamInfo { int unk0; float unk4, lo, hi; int unk10, unk14; };
 
@@ -94,7 +85,7 @@ EC::Cutscene::Actor::ActionSound::~ActionSound()
 {
     if (unk28 != 0) {
         SoundEventInstance* local = unk28;
-        Emitter* em = reinterpret_cast<SoundEmitter*>(actor->soundEmitterStorage);
+        Emitter* em = &actor->soundEmitter;
         em->instances.RemoveValue(local);
         if (actor->player->skipped == 0) {
             unk28->PinProject(true);
@@ -113,9 +104,9 @@ EC::Cutscene::Actor::ActionSound::ActionSound(Gff4::StructReader* reader, EC::Cu
 {
     unk28 = 0;
     unk48 = 0;
-    unk2C = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x1626, std::wstring());
+    unk2C = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x1626, ECBase::ECString());
     if (unk2C.size() != 0) {
-        std::wstring sub = unk2C.substr(0, unk2C.find(L'/'));
+        ECBase::ECString sub = unk2C.CheckedSubstring(0, unk2C.find(L'/', 0));
         this->actor->player->LoadSoundProject(sub);
         unk28 = new SoundEventInstance();
         if (!unk28->Resolve(unk2C, false, false, 0) && unk28 != 0) {
@@ -123,7 +114,7 @@ EC::Cutscene::Actor::ActionSound::ActionSound(Gff4::StructReader* reader, EC::Cu
             unk28 = 0;
         }
         if (unk28 != 0) {
-            reinterpret_cast<SoundEmitter*>(this->actor->soundEmitterStorage)->AttachInstance(unk28);
+            this->actor->soundEmitter.AttachInstance(unk28);
         }
     }
 }

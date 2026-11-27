@@ -28,6 +28,7 @@ public:
     // valid flag; returns out (valid when the new position is not end()).
     using std::list<T>::erase;
     Cursor* erase(void* out, Cursor* position);
+    Cursor erase(Cursor* position);  // 0x0062ABC0
     T* GetNext_0xC(Cursor* cursor);  // 0x0071C190
     void Advance(int* pos);          // 0x0084CBF0
     bool Contains(void* value);  // 0x00538ED0

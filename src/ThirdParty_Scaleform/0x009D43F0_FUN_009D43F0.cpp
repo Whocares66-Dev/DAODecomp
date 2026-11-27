@@ -1,0 +1,136 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxScale9Grid.h"
+#include "gfx/GMath2D.h"
+
+static __forceinline void TransformPoint(const GMatrix2D& m, Float x, Float y, Float* ox, Float* oy)
+{
+    *ox = m.M_[0][0] * x + m.M_[0][1] * y + m.M_[0][2];
+    *oy = m.M_[1][0] * x + m.M_[1][1] * y + m.M_[1][2];
+}
+
+// Computes the nine-slice matrices and inverse transform for a scale-9 grid.
+// FUNCTION: 0x009D43F0
+void GFxScale9GridInfo::Compute()
+{
+    CanUseTiling = (ShapeMatrix.M_[0][0] == 1.0f &&
+                    ShapeMatrix.M_[0][1] == 0.0f &&
+                    ShapeMatrix.M_[1][0] == 0.0f &&
+                    ShapeMatrix.M_[1][1] == 1.0f);
+
+    InverseMatrix = S9gMatrix.GetInverse();
+    InverseMatrix.Append(ShapeMatrix.GetInverse());
+
+    Float x1 = Scale9Grid.x;
+    Float y1 = Scale9Grid.y;
+    Float x2 = Scale9Grid.x + Scale9Grid.w;
+    Float y2 = Scale9Grid.y + Scale9Grid.h;
+
+    Float bx1 = Bounds.Left;
+    Float by1 = Bounds.Top;
+    Float bx2 = Bounds.Right;
+    Float by2 = Bounds.Bottom;
+
+    Float p1x, p1y, p2x, p2y, p3x, p3y, p4x, p4y;
+    TransformPoint(S9gMatrix, bx1, by1, &p1x, &p1y);
+    TransformPoint(S9gMatrix, bx2, by1, &p2x, &p2y);
+    TransformPoint(S9gMatrix, bx2, by2, &p3x, &p3y);
+    TransformPoint(S9gMatrix, bx1, by2, &p4x, &p4y);
+
+    Float dx = GMath2D::CalcDistance(p1x, p1y, p2x, p2y);
+    Float dy = GMath2D::CalcDistance(p2x, p2y, p3x, p3y);
+
+    Float k1 = (x1 - bx1) / dx;
+    Float k2 = (y1 - by1) / dy;
+    Float k3 = (bx2 - x2) / dx;
+    Float k4 = (by2 - y2) / dy;
+
+    Float s = k1 + k3;
+    if (s > 1.0f)
+    {
+        s += 0.05f;
+        k1 /= s;
+        k3 /= s;
+    }
+
+    s = k2 + k4;
+    if (s > 1.0f)
+    {
+        s += 0.05f;
+        k2 /= s;
+        k4 /= s;
+    }
+
+    Float q1x = p1x + (p2x - p1x) * k1;
+    Float q1y = p1y + (p2y - p1y) * k1;
+    Float q2x = p2x - (p2x - p1x) * k3;
+    Float q2y = p2y - (p2y - p1y) * k3;
+    Float q3x = p2x + (p3x - p2x) * k2;
+    Float q3y = p2y + (p3y - p2y) * k2;
+    Float q4x = p3x - (p3x - p2x) * k4;
+    Float q4y = p3y - (p3y - p2y) * k4;
+    Float q5x = p4x - (p4x - p1x) * k4;
+    Float q5y = p4y - (p4y - p1y) * k4;
+    Float q6x = p1x + (p4x - p1x) * k2;
+    Float q6y = p1y + (p4y - p1y) * k2;
+
+    Float m1x = q6x + (p2x - p1x) * k1;
+    Float m1y = q6y + (p2y - p1y) * k1;
+    Float m2x = q3x - (p2x - p1x) * k3;
+    Float m2y = q3y - (p2y - p1y) * k3;
+    Float m3x = q4x - (p3x - p4x) * k3;
+    Float m3y = q4y - (p3y - p4y) * k3;
+    Float m4x = q5x + (p3x - p4x) * k1;
+    Float m4y = q5y + (p3y - p4y) * k1;
+
+    Float parl[6];
+
+    parl[0] = p1x; parl[1] = p1y;
+    parl[2] = q1x; parl[3] = q1y;
+    parl[4] = m1x; parl[5] = m1y;
+    ResultingMatrices[0].SetRectToParl(bx1, by1, x1, y1, parl);
+
+    parl[0] = q1x; parl[1] = q1y;
+    parl[2] = q2x; parl[3] = q2y;
+    parl[4] = m2x; parl[5] = m2y;
+    ResultingMatrices[1].SetRectToParl(x1, by1, x2, y1, parl);
+
+    parl[0] = q2x; parl[1] = q2y;
+    parl[2] = p2x; parl[3] = p2y;
+    parl[4] = q3x; parl[5] = q3y;
+    ResultingMatrices[2].SetRectToParl(x2, by1, bx2, y1, parl);
+
+    parl[0] = q6x; parl[1] = q6y;
+    parl[2] = m1x; parl[3] = m1y;
+    parl[4] = m4x; parl[5] = m4y;
+    ResultingMatrices[3].SetRectToParl(bx1, y1, x1, y2, parl);
+
+    parl[0] = m1x; parl[1] = m1y;
+    parl[2] = m2x; parl[3] = m2y;
+    parl[4] = m3x; parl[5] = m3y;
+    ResultingMatrices[4].SetRectToParl(x1, y1, x2, y2, parl);
+
+    parl[0] = m2x; parl[1] = m2y;
+    parl[2] = q3x; parl[3] = q3y;
+    parl[4] = q4x; parl[5] = q4y;
+    ResultingMatrices[5].SetRectToParl(x2, y1, bx2, y2, parl);
+
+    parl[0] = q5x; parl[1] = q5y;
+    parl[2] = m4x; parl[3] = m4y;
+    parl[4] = p4x + (p3x - p4x) * k1; parl[5] = p4y + (p3y - p4y) * k1;
+    ResultingMatrices[6].SetRectToParl(bx1, y2, x1, by2, parl);
+
+    parl[0] = m4x; parl[1] = m4y;
+    parl[2] = m3x; parl[3] = m3y;
+    parl[4] = p3x - (p3x - p4x) * k3; parl[5] = p3y - (p3y - p4y) * k3;
+    ResultingMatrices[7].SetRectToParl(x1, y2, x2, by2, parl);
+
+    parl[0] = m3x; parl[1] = m3y;
+    parl[2] = q4x; parl[3] = q4y;
+    parl[4] = p3x; parl[5] = p3y;
+    ResultingMatrices[8].SetRectToParl(x2, y2, bx2, by2, parl);
+
+    ResultingGrid.Left   = x1;
+    ResultingGrid.Top    = y1;
+    ResultingGrid.Right  = x2;
+    ResultingGrid.Bottom = y2;
+}

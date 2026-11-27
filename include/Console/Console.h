@@ -34,6 +34,7 @@ public:
     bool AddFunction(unsigned int func, void* name);  // 0x00842E60
     void AutoComplete();  // 0x00843B80
     void ClearInput();  // 0x00840B30
+    void DrawStrings();  // 0x00841CC0
     void EchoInput();  // 0x00840B50
     void ExpireStrings();  // 0x008435F0
     void ExtendToCommonPrefix();  // 0x00841480

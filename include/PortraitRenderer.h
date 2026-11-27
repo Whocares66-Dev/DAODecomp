@@ -10,6 +10,7 @@ namespace Renderer { class Renderer; }
 class PortraitRenderer {
 public:
     PortraitRenderer(void* param_1);  // 0x007F3D80
+    void PlaceCamera(float, float, float, float, float, float, float, float);  // 0x007F3130
     void ReadPortraitRow();  // 0x007F3740
     void RefreshClone(CAppearance* appearance);  // 0x007F4440
     void Release();  // 0x007F3950
@@ -26,7 +27,7 @@ public:
     Graphics::IBaseObject* unk14;  // +0x14
     Graphics::ISceneInstance* unk18;  // +0x18
     Renderer::Renderer* unk1C;  // +0x1C
-    char creature[3360];  // +0x20, type CCCreature not declarable here
+    CCCreature creature;  // +0x20 (0xD20 bytes)
     CCCreature* sourceCreature;  // +0xD40
     unsigned char setUp;  // +0xD44 structs.csv
     char pad_0D45[0x3];  // +0xD45 nothing proves a field here

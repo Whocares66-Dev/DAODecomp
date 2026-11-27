@@ -15,15 +15,19 @@ public:
     static ECBase::ECString __cdecl PlayersFolder();  // 0x00642BE0
     static void* __cdecl SlotPrefix(void* outString, int kind);  // 0x00642C70
     static ECBase::ECString __cdecl SlotFolder(const ECBase::ECString& character, int slot, int kind);  // 0x00643DD0
+    static ECBase::ECString __cdecl FindSave(const ECBase::ECString& character, int slot, int kind);    // 0x00645E00
     static ECBase::ECString __cdecl CharacterSavesFolder(const ECBase::ECString* characterFolder);  // 0x00643D00
     static ECBase::ECString __stdcall MakeNewHeroFolderName();  // 0x00645A60
     static bool __stdcall IsSupportedVersion(void* data, unsigned int size);  // 0x00645510
     bool CreateCharacterFolder();              // 0x00645FC0
     bool CreateSlotFolder(int slot, int kind); // 0x006460E0
     bool LoadFromSlot(ECBase::ECString* character, int slot, int kind);  // 0x006461B0
+    void LoadAddInNames(void* addIns);         // 0x00647280
     void CreateFile();                         // 0x006489A0
     void CreateMetaFile();                     // 0x00648050
     void WriteMetadata(void* saveName);        // 0x00648110
+    void Write(int slot, int kind, ECBase::ECString* saveName, ECBase::ECString* copyToPath);  // 0x00646280
+    void ExportStorySoFar(int slot, int kind); // 0x00643F30
     void StampVersion();                       // 0x006434F0
     bool ParseData();                          // 0x006488A0
     bool PrepareTemplates();                   // 0x006486E0
@@ -43,6 +47,7 @@ public:
     void GetMetaRootStruct(void* outHandle);   // 0x00643120
     void GetPartyListStruct(void* outHandle);  // 0x00642F60
     void GetPlayerCharStruct(void* outHandle); // 0x00642FD0
+    Gff4::BlockRef GetPlayerCharCharStruct();  // 0x00643420
     void* GetRootStruct(void* outHandle);      // 0x00643180
     void GetStorySoFarStruct(void* outHandle); // 0x006431B0
     void GetVersionStruct(void* outHandle);    // 0x006430B0
@@ -55,4 +60,5 @@ public:
     Gff4::RootedFile* metaFile;                // +0x14 (structs.csv)
     ECBase::ECString characterFolderName;      // +0x18: wstring constructor 0x00642BB9
     int unk34;                                 // +0x34
+    static void* s_areaTemplate;               // 0x00C34BD0
 };

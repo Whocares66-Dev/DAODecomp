@@ -37,6 +37,7 @@ public:
     int GetNodeLengthById(unsigned int animId);                                  // 0x00A5F7A0
     int GetNodeLengthByName(void* name);                                         // 0x00A5EE50
     static bool __stdcall CacheClipEvents(Map<int, ClipEventsEntry*>* cache, const ECBase::ECString& clip, unsigned int hash);
+    static bool __stdcall CacheClipGad(Map<int, AnimClip*>* cache, const ECBase::ECString& clip, unsigned int hash);  // 0x00A60010
     AnimClip* GetNodeById(unsigned int animId);                                  // 0x00A5E390: GetNodeLengthById 0x00A5F7C3 calls AnimClip::GetLengthMs 0x00A38ED0 on the result
     void* GetOrientation(void* outQuat);                                         // 0x00A5CD00
     void* GetPosition(void* outPosition);                                        // 0x00A5D9B0
@@ -77,6 +78,7 @@ public:
     bool IsVoicePlaying();                                                       // 0x00A5C9E0
     void KeepClipEventHandle(const ECBase::ECString& clipName, void* handle);    // 0x00A60260
     static bool LoadAppearanceModels(void* animBase, void* nameList, int mask, int unused, void* appearance);  // 0x006A1180
+    static bool __cdecl LoadAppearanceTree(AnimBase* animBase, int row, int arg3, unsigned int columnHash, unsigned char gender, unsigned char gender2, unsigned char isOverride);  // 0x006A1470
     bool LoadModel(void* a, unsigned int name, int b, int c, Math::Vector4f* d, void* e, int f);   // 0x00A5CEB0
     bool LoadModels(void* a, unsigned int b, int name, int c, void* d, void* e, int f, void* g);   // 0x00A5CF90
     void LoadTransitionMap(void* name);                                          // 0x00A5D5A0

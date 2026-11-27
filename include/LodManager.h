@@ -1,7 +1,9 @@
 #pragma once
 #include "ILodRecycler.h"
 #include "LodBand.h"
+#include "ECBase/ECDynArray.h"
 #include <stddef.h>
+#include <utility>
 class LodOwner;
 
 class LodManager : public ILodRecycler {
@@ -28,9 +30,10 @@ public:
     float bandPassTimer;  // +0x24
     char pad_0028[0x1];  // +0x28 nothing proves a field here
     bool skipDistanceScale;  // +0x29
-    char pad_002A[0x32];  // +0x2A nothing proves a field here
+    char pad_002A[2];  // +0x2A
+    ECBase::ECDynArray<std::pair<unsigned int, float> > lists[3];  // +0x2C..+0x5C
     LodBand bands[4];  // +0x5C..+0x14C
-    char pad_014C[0x10];  // +0x14C
+    ECBase::ECDynArray<unsigned int> tail;  // +0x14C..+0x15C
     char updatePending;  // +0x15C
     char pad_015D[3];  // +0x15D nothing proves a field here
     int field160;  // +0x160 (the constructor 0x00618CC0 stores a dword here; extent 0x164)

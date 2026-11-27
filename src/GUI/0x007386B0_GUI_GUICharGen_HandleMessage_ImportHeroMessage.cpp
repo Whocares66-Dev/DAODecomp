@@ -1,19 +1,9 @@
 #include "ImportHeroMessage.h"  // verified class header (tools/adopt.py)
+#include "GUI/GUIPaperdoll.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include <LocString.h>
-#include "GUI/GUIPaperdoll.h"
 
 namespace SmartData {
-class SmartObject {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~SmartObject();
-    int pad4[0x54 / 4];
-};
-
 class TokenObject {
 public:
     virtual void Slot0();
@@ -125,7 +115,7 @@ bool GUI::GUICharGen::HandleMessage_ImportHeroMessage(const ImportHeroMessage& m
         SmartData::TokenManager::Get()->RegisterToken(key, hero);
     }
     if (EclipseGame::Get()) {
-        ECBase::ECString name(*reinterpret_cast<TlkString*>(hero->nameAttribute.Get())->GetText());
+        ECBase::ECString name(*hero->nameAttribute.GetValueAddress()->GetText());
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'PIMP', name, 0);
     }
     if (g_clientExoApp->gameModeController->GetGameMode() == 11) {

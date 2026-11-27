@@ -12,12 +12,13 @@ public:
     unsigned int ComputeCrc(unsigned char* data, unsigned int length);  // 0x00A39600
     void ReadDescriptionChunk();  // 0x00A39720
     bool ReadTextChunk(void* keyword, ECBase::ECString* out);  // 0x00A39E20
+    void WriteTextChunk(const ECBase::ECString& keyword, const ECBase::ECString& text);  // 0x00A39F80
     void WriteDescriptionAndEndChunks();  // 0x00A39650
 
     unsigned int crcTable[256];  // +0x48
     unsigned char descriptionWritten;  // +0x448
-    char pad449[3];
 };
 }
+typedef char PNGFileAccess_size[sizeof(ECFileAccess::PNGFileAccess) == 0x44C ? 1 : -1];
 typedef char PNGFileAccess_crc[offsetof(ECFileAccess::PNGFileAccess, crcTable) == 0x48 ? 1 : -1];
 typedef char PNGFileAccess_desc[offsetof(ECFileAccess::PNGFileAccess, descriptionWritten) == 0x448 ? 1 : -1];

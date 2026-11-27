@@ -9,6 +9,7 @@ class CNetLayerWindow {
 public:
     CNetLayerWindow();  // 0x00A42060
     int CanSendNow(unsigned int now);  // 0x00A41E60
+    int DeliverNextMessage(int channel);  // 0x00A42570
     int FlushQueuedFrames();  // 0x00A41C90
     void GrowWindow();  // 0x00A41B70
     int HasQueuedOutgoing();  // 0x00A41ED0
@@ -18,6 +19,7 @@ public:
     int IsSlotTimerExpired(unsigned int slot, unsigned int now);  // 0x00A41A40
     int QueueFramePrimary(unsigned short frameBufferId);  // 0x00A42A50
     int QueueFrameSecondary(unsigned short frameBufferId);  // 0x00A42AB0
+    int ReceiveFrame(void* frame, unsigned int size);  // 0x00A42B10
     void ReleaseAllFrames();  // 0x00A42110
     void Reset(void* netLayer);  // 0x00A41B90
     void ResetCompressionStreams();  // 0x00A417C0

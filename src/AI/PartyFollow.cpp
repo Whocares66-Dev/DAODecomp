@@ -89,7 +89,7 @@ float* PartyFollow::WouldBeLocation(float* out, void* follower, void* leader, un
 
 // From src/AI/0x00760C60_PartyFollow_ResetCatchUp.cpp
 // FUNCTION: 0x00760C60
-void __stdcall PartyFollow::ResetCatchUp(CCParty* party)
+void PartyFollow::ResetCatchUp(CCParty* party)
 {
     ECBase::ECDynArray<unsigned int> a(0);
     a = party->activePartyIds;

@@ -39,7 +39,9 @@ public:
     static GUI::FloatyPool<GUI::DebugWorldSpaceTextFloaty> s_debugWorldSpaceTextFloatyPool;  // kind 6
 
     Map<unsigned int, Floaty*> floaties;  // +0x00 by floaty id (0x14 bytes, +0x14 unproven pad)
-    int pad_0014;
+    unsigned char pad_0014;
+    unsigned char hideAllFloaties;  // +0x15 (GameModeExplore ShowAllFloaties/HideAllFloaties)
+    unsigned char pad_0016[2];
     int stageWidth;   // +0x18 (WorldToStage tests both > 0): name inferred
     int stageHeight;  // +0x1C
     ECBase::ECDynArray<void*> unk20;  // +0x20

@@ -116,7 +116,7 @@ public:
     bool Lock(bool wait);  // 0x00819900: the mutex, then a tail call returning PhysicsManager::Lock's result
     void Simulate();  // 0x0082CCC0
     void FetchResults();  // 0x00822E20
-    void AddImpulseToAllActors(float* a, float* b);  // called by PhysicsWorld::AddImpulseToAllActors 0x00837250
+    void AddImpulseToAllActors(float* a, float* b);  // 0x00821440 (called by PhysicsWorld::AddImpulseToAllActors)
     // 0x00821080: a new PhysicsActor(0, the NxScene's userData), then its Create(prototype, 0, 0, 1)
     PhysicsActor* CreateActor(RigidBodyPrototype* prototype);
     // 0x00822540, ret 0xC: an impulse on every dynamic, non-kinematic shape overlapping the sphere

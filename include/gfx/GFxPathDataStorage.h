@@ -5,6 +5,28 @@
 #include "gfx/GContainers.h"
 
 template<class ContainerType>
+class GFxPathDataEncoder
+{
+public:
+    ContainerType* Data;
+
+    GFxPathDataEncoder(ContainerType& data) : Data(&data) {}
+    GFxPathDataEncoder() : Data(0) {}
+
+    UInt GetSize() const { return Data->size(); }
+    void CutAt(UInt pos) { Data->cutAt(pos); }
+
+    UInt WriteUInt15(UInt v);
+    UInt WriteUInt30(UInt v);
+    UInt WriteSInt30(SInt v);
+    UInt WriteHLine(SInt x);
+    UInt WriteVLine(SInt y);
+    UInt WriteLine(SInt x, SInt y);
+    UInt WriteQuad(SInt cx, SInt cy, SInt ax, SInt ay);
+    void UpdateUInt32Fixlen(UInt pos, UInt32 v);
+};
+
+template<class ContainerType>
 class GFxPathDataDecoder
 {
 public:

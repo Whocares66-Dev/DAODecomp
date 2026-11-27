@@ -27,28 +27,28 @@ unsigned long long __cdecl FromNxControllersHit(void* hit);
 
 // From src/Physics/0x00837C00_Physics_PhysicsControllerHitReport_onShapeHit.cpp
 // FUNCTION: 0x00837C00
-int Physics::PhysicsControllerHitReport::onShapeHit(void* hit)
+NxControllerAction Physics::PhysicsControllerHitReport::onShapeHit(const NxControllerShapeHit& hit)
 {
     int action;
     __declspec(align(16)) int out[20];
     if (unk4 == 0) {
-        return 0;
+        return NX_ACTION_NONE;
     }
-    FromNxControllerShapeHit(out, hit);
+    FromNxControllerShapeHit(out, (void*)&hit);
     action = unk4->onShapeHit(out);
-    return ToNxControllerAction(&action);
+    return (NxControllerAction)ToNxControllerAction(&action);
 }
 
 // From src/Physics/0x00837C60_Physics_PhysicsControllerHitReport_onControllerHit.cpp
 // FUNCTION: 0x00837C60
-int Physics::PhysicsControllerHitReport::onControllerHit(void* param_1)
+NxControllerAction Physics::PhysicsControllerHitReport::onControllerHit(const NxControllersHit& param_1)
 {
     if (unk4 == 0) {
-        return 0;
+        return NX_ACTION_NONE;
     }
-    unsigned long long hit = FromNxControllersHit(param_1);
+    unsigned long long hit = FromNxControllersHit((void*)&param_1);
     int action = ((NxControllerHitTarget*)unk4)->vf08(&hit);
-    return ToNxControllerAction(&action);
+    return (NxControllerAction)ToNxControllerAction(&action);
 }
 
 // From src/Physics/0x00837D30_Physics_PhysicsControllerHitReport_PhysicsControllerHitReport.cpp

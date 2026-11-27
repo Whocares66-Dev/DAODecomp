@@ -9,6 +9,7 @@ class CCCreatureStats;
 class CooldownManager {
 public:
     CooldownManager(CCCreatureStats* s);  // 0x0071C660
+    ~CooldownManager();  // 0x0071C6C0
     void DestroyEntries();  // 0x0071C0C0
     CooldownEntry* Find(int ability, ECBase::ECString* tag);  // 0x0071C250
     CooldownEntry* FindOrCreate(int ability, ECBase::ECString* tag);  // 0x0071D6D0

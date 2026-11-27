@@ -2,7 +2,7 @@
 // The one definition of CNetLayer (0x43250 bytes: CreateInstance 0x00A35860, constructor 0x00A35520); no bases but the vftable.
 #ifndef CNETLAYER_H
 #define CNETLAYER_H
-class CClientExoApp; class CNetLayerBufferPool; class CNetLayerInternal; class CNetLayerSessionInfo; class CNetLayerSessionListEntry; class SessionListEntry; class Stub;
+class CClientExoApp; class CNetLayerBufferPool; class CNetLayerInternal; class CNetLayerSessionInfo; class CNetLayerSessionListEntry;
 #include "INetLayer.h"
 #include "ECBase/ECString.h"
 #include "CNetLayerWindow.h"
@@ -10,100 +10,104 @@ class CClientExoApp; class CNetLayerBufferPool; class CNetLayerInternal; class C
 #include "Core/ListQueue.h"
 class CNetLayer : public INetLayer {
 public:
-    virtual ~CNetLayer();  // slot 0: scalar deleting destructor 0x00A358D0, body 0x00A35760
-    virtual int Initialize(void* owner);
-    virtual void vf2();
-    virtual int Shutdown();
-    virtual int OpenUdpSockets(int kind, int arg2, int arg3, int port);
-    virtual int CloseUdpSockets(int kind);
-    virtual int StartSession(void* name, unsigned int maxPlayers);
-    virtual int HasPlayerPassword();
-    virtual void* GetPlayerPassword();
-    virtual int SetPlayerPassword(const ECBase::ECString& password);
-    virtual void* GetGameMasterPassword();
-    virtual int SetGameMasterPassword(const ECBase::ECString& password);
-    virtual int EndSession();
-    virtual int HasUsedConnection();
-    virtual void* GetPlayerInfo(unsigned int index);
-    virtual void* GetConnectionAddressString(int connectionId);
-    virtual int RemovePlayer(int playerId, int a2, int a3, int a4);
-    virtual unsigned int GetStartMenuReturnArgument();
-    virtual void SetStartMenuReturnArgument(unsigned int value);
-    virtual int AllocateHostConnection();
-    virtual int BeginResolveHost(void* host, int seconds);
-    virtual int PollResolveHost(void* outAddress);
-    virtual int EndResolveHost();
-    virtual int StartSessionListing(int pageSize, int kind, void* hostAddress, unsigned short hostPort, int value, unsigned short countA, void* listA, unsigned short countB, void* listB, unsigned short countC, void* listC);
-    virtual int KeepHostEndpointAlive();
-    virtual int RegisterListedHostEndpoints(int listKind);
-    virtual int HasSessionListEntries();
-    virtual int StopSessionListing();
-    virtual void ClearSessionList();
-    virtual int JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::ECString* password, int seconds, int a7, int a8);
-    virtual int UpdateSessionEntryPing(unsigned int index);
-    virtual int RecordSessionEntryPing(unsigned int index);
-    virtual int GetLocalAddressCount(int kind);
-    virtual void* GetLocalAddressString(int kind, unsigned int index);
-    virtual int vfunction35(unsigned int index);
-    virtual void SetSessionEntryMark(unsigned int index, int value);
-    virtual unsigned int GetSessionPageFlag(unsigned int page);
-    virtual void ClearSessionPageMarks(unsigned int page);
-    virtual unsigned int GetMaxPlayers();
-    virtual void SetMaxPlayers(unsigned int maxPlayers);
-    virtual void* GetSessionName();
-    virtual ECBase::ECString& SetSessionName(const ECBase::ECString& name);
-    virtual int GetLocalPort();
-    virtual int GetSessionEntryPort(unsigned int index);
-    virtual int FindOrAddEndpoint(int kind, void* address, int flags, unsigned int port);
-    virtual void* GetSessionListEntry(unsigned int index);
-    virtual int CancelJoin();
-    virtual int GetJoinStatus();
-    virtual int IsConnectedToHost();
-    virtual int vfunction50(unsigned int code);
-    virtual int DisconnectIfConnected();
-    virtual int DisconnectFromHost();
-    virtual int IsHostAddressLocal();
-    virtual int ProcessDatagrams(unsigned int flush);
-    virtual int SendMessage(int targetId, void* data, unsigned int size, unsigned int flags);
-    virtual int SendDatagram(int endpointId, void* data, unsigned int length, int kind, int port);
-    virtual int Update(unsigned int mask);
-    virtual int GetEndpointAddress(int endpointId, int* outKind, unsigned int** outAddress, int unused, unsigned int* outPort);
-    virtual int QueueReceivedDatagram(void* data, unsigned int size);
-    virtual unsigned int vfunction60();
-    virtual int ParseAddressString(char* text, int* outKind, unsigned int* outAddress, void* arg4, unsigned int* outPort);
-    virtual void* GetHostAddressPortString();
-    virtual void* GetLocalHostAddressString();
-    virtual int* GetUdpSocket();
-    virtual void ReturnToStartMenu(int value);
-    virtual void vf65();
-    virtual void vfunction67(unsigned short value);
-    virtual unsigned short vfunction68();
-    virtual int GetPlayerEndpointId(int playerIndex, int* outEndpointId);
-    virtual unsigned int vfunction70();
-    virtual int ConnectTcpSocket(int socketIndex, void* host, int port);
-    virtual int ReceiveTcpSocket(void* socketIndex, void* buffer, void* length);
-    virtual int SendTcpSocket(int socketIndex, void* data, int length);
-    virtual int CloseTcpSocket(int socketIndex);
-    virtual int FormatSessionEntryString(int index, void* buffer);
-    virtual void* GetJoinedSessionInfo();
-    virtual int OpenUdpSocketsIfInitialized(int kind, int a2, int port, int a4);
-    virtual int CloseUdpSocketsIfInitialized(int kind);
-    virtual int ReceiveDatagram(int kind, int socket, int unused, int consume);
-    virtual void SetResolvedHost(void* hostent);
-    CNetLayer();
-    int DeliverUnconnectedDatagram(unsigned int endpointId, void* data, unsigned int size);
-    int FindActiveConnection(int id, int* outIndex);
-    int FindConnectionByEndpoint(int endpointId, int* outIndex);
-    int PollJoin();
-    int PurgeStaleEndpoints();
-    int QueueFrame(int connection, int channel, void* frame, unsigned int length, int flags);
-    int SendToEndpoint(int endpointId, void* data, unsigned int length, int kind, int port);
-    int VerifyFrameChecksum(void* packet, unsigned int length);
-    static void* CreateInstance();
-    unsigned int ComputeCrc32(void* data, unsigned int length);
-    void BuildCrc32Table();
-    void StampFrameChecksum(void* packet, unsigned int length);
-    void* owner;  // +0x4
+    virtual ~CNetLayer();  // 0x00A35760 (slot 0: scalar deleting destructor 0x00A358D0)
+    virtual int Initialize(void* owner);  // 0x00A32E90
+    virtual void vf2();  // 0x00A222A0
+    virtual int Shutdown();  // 0x00A34950
+    virtual int OpenUdpSockets(int kind, int arg2, int arg3, int port);  // 0x00A338B0
+    virtual int CloseUdpSockets(int kind);  // 0x00A338C0
+    virtual int StartSession(void* name, unsigned int maxPlayers);  // 0x00A33910
+    virtual int HasPlayerPassword();  // 0x00A33980
+    virtual void* GetPlayerPassword();  // 0x00A34C00
+    virtual int SetPlayerPassword(const ECBase::ECString& password);  // 0x00A33A00
+    virtual void* GetGameMasterPassword();  // 0x00A34C20
+    virtual int SetGameMasterPassword(const ECBase::ECString& password);  // 0x00A33A30
+    virtual int EndSession();  // 0x00A33A60
+    virtual int HasUsedConnection();  // 0x00A345A0
+    virtual void* GetPlayerInfo(unsigned int index);  // 0x00A35640
+    virtual void* GetConnectionAddressString(int connectionId);  // 0x00A34200
+    virtual int RemovePlayer(int playerId, int a2, int a3, int a4);  // 0x00A34250
+    virtual unsigned int GetStartMenuReturnArgument();  // 0x00A356A0
+    virtual void SetStartMenuReturnArgument(unsigned int value);  // 0x00A356B0
+    virtual int AllocateHostConnection();  // 0x00A347F0
+    virtual int BeginResolveHost(void* host, int seconds);  // 0x00A342B0
+    virtual int PollResolveHost(void* outAddress);  // 0x00A343A0
+    virtual int EndResolveHost();  // 0x00A34430
+    virtual int StartSessionListing(int pageSize, int kind, void* hostAddress, unsigned short hostPort, int value, unsigned short countA, void* listA, unsigned short countB, void* listB, unsigned short countC, void* listC);  // 0x00A35100
+    virtual int KeepHostEndpointAlive();  // 0x00A33AB0
+    virtual int RegisterListedHostEndpoints(int listKind);  // 0x00A352D0
+    virtual int HasSessionListEntries();  // 0x00A35660
+    virtual int StopSessionListing();  // 0x00A34F00
+    virtual void ClearSessionList();  // 0x00A34F70
+    virtual int JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::ECString* password, int seconds, int a7, int a8);  // 0x00A33F30
+    virtual int UpdateSessionEntryPing(unsigned int index);  // 0x00A33B50
+    virtual int RecordSessionEntryPing(unsigned int index);  // 0x00A33C30
+    virtual int GetLocalAddressCount(int kind);  // 0x00A338D0
+    virtual void* GetLocalAddressString(int kind, unsigned int index);  // 0x00A338E0
+    virtual int vfunction35(unsigned int index);  // 0x00A338F0
+    virtual void SetSessionEntryMark(unsigned int index, int value);  // 0x00A356C0
+    virtual unsigned int GetSessionPageFlag(unsigned int page);  // 0x00A35700
+    virtual void ClearSessionPageMarks(unsigned int page);  // 0x00A33D90
+    virtual unsigned int GetMaxPlayers();  // 0x00A33E80
+    virtual void SetMaxPlayers(unsigned int maxPlayers);  // 0x00A33E90
+    virtual void* GetSessionName();  // 0x00A33EB0
+    virtual ECBase::ECString& SetSessionName(const ECBase::ECString& name);  // 0x00A33EC0
+    virtual int GetLocalPort();  // 0x00A33ED0
+    virtual int GetSessionEntryPort(unsigned int index);  // 0x00A33EE0
+    virtual int FindOrAddEndpoint(int kind, void* address, int flags, unsigned int port);  // 0x00A33E00
+    virtual void* GetSessionListEntry(unsigned int index);  // 0x00A33F00
+    virtual int CancelJoin();  // 0x00A34080
+    virtual int GetJoinStatus();  // 0x00A340D0
+    virtual int IsConnectedToHost();  // 0x00A35680
+    virtual int vfunction50(unsigned int code);  // 0x00A33A80
+    virtual int DisconnectIfConnected();  // 0x00A34160
+    virtual int DisconnectFromHost();  // 0x00A34190
+    virtual int IsHostAddressLocal();  // 0x00A341E0
+    virtual void ProcessDatagrams(unsigned int flush);  // 0x00A34810
+    virtual int SendMessage(int targetId, void* data, unsigned int size, unsigned int flags);  // 0x00A34CC0
+    virtual int SendDatagram(int endpointId, void* data, unsigned int length, int kind, int port);  // 0x00A34BE0
+    virtual int Update(unsigned int mask);  // 0x00A34470
+    virtual int GetEndpointAddress(int endpointId, int* outKind, unsigned int** outAddress, int unused, unsigned int* outPort);  // 0x00A33DF0
+    virtual void QueueReceivedDatagram(void* data, unsigned int size);  // 0x00A33E60
+    virtual unsigned int vfunction60();  // 0x00A35710
+    virtual int ParseAddressString(char* text, int* outKind, unsigned int* outAddress, void* arg4, unsigned int* outPort);  // 0x00A33E50
+    virtual void* GetHostAddressPortString();  // 0x00A34FC0
+    virtual void* GetLocalHostAddressString();  // 0x00A345D0
+    virtual int* GetUdpSocket();  // 0x00A345E0
+    virtual void ReturnToStartMenu(int value);  // 0x00A345F0
+    virtual void vf65(void* unused);  // 0x00455850
+    virtual void vfunction67(unsigned short value);  // 0x00A35720
+    virtual unsigned short vfunction68();  // 0x00A35730
+    virtual int GetPlayerEndpointId(int playerIndex, int* outEndpointId);  // 0x00A337B0
+    virtual unsigned int vfunction70();  // 0x00A35740
+    virtual int ConnectTcpSocket(int socketIndex, void* host, int port);  // 0x00A34750
+    virtual int ReceiveTcpSocket(void* socketIndex, void* buffer, void* length);  // 0x00A34760
+    virtual int SendTcpSocket(int socketIndex, void* data, int length);  // 0x00A34770
+    virtual int CloseTcpSocket(int socketIndex);  // 0x00A34780
+    virtual int FormatSessionEntryString(int index, void* buffer);  // 0x00A350B0
+    virtual void* GetJoinedSessionInfo();  // 0x00A35750
+    virtual int OpenUdpSocketsIfInitialized(int kind, int a2, int port, int a4);  // 0x00A34790
+    virtual int CloseUdpSocketsIfInitialized(int kind);  // 0x00A347B0
+    virtual int ReceiveDatagram(int kind, int socket, int unused, int consume);  // 0x00A330A0
+    virtual void SetResolvedHost(void* hostent);  // 0x00A330C0
+    CNetLayer();  // 0x00A35520
+    int AllocateConnection(int idA, int idB, int* outIndex);  // 0x00A337F0
+    int DecodeAndDeliverFrame(int sender, void* frame, unsigned int length);  // 0x00A330D0
+    int DeliverUnconnectedDatagram(unsigned int endpointId, void* data, unsigned int size);  // 0x00A347D0
+    int FindActiveConnection(int id, int* outIndex);  // 0x00A33770
+    int FindConnectionByEndpoint(int endpointId, int* outIndex);  // 0x00A33730
+    int PollJoin();  // 0x00A34100
+    int PurgeStaleEndpoints();  // 0x00A336D0
+    int QueueFrame(int connection, int channel, void* frame, unsigned int length, int flags);  // 0x00A33370
+    int QueueFragmentedMessage(int target, void* data, unsigned int length, unsigned int flags);  // 0x00A349D0
+    int QueueOutgoingMessage(int target, void* data, unsigned int size, unsigned int flags);  // 0x00A33420
+    int SendToEndpoint(int endpointId, void* data, unsigned int length, int kind, int port);  // 0x00A34730
+    int VerifyFrameChecksum(void* packet, unsigned int length);  // 0x00A346D0
+    static void* CreateInstance();  // 0x00A35860
+    unsigned int ComputeCrc32(void* data, unsigned int length);  // 0x00A34650
+    void BuildCrc32Table();  // 0x00A34610
+    void StampFrameChecksum(void* packet, unsigned int length);  // 0x00A346A0
+    CClientExoApp* owner;  // +0x4
     CNetLayerInternal* internal;  // +0x8
     int initialized;  // +0xC
     CNetLayerWindow windows[4];  // +0x10

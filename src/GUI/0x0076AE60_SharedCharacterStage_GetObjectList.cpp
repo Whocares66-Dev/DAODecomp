@@ -4,7 +4,7 @@
 
 
 // FUNCTION: 0x0076AE60
-std::vector<unsigned int> SharedCharacterStage::GetObjectList()
+ECBase::ECDynArray<CCWayPoint*> SharedCharacterStage::GetObjectList()
 {
     return objects;
 }

@@ -9,21 +9,7 @@
 #undef FindResource
 #ifndef DAO_ADOPT_AREA_LOAD_TYPES
 #include "Resource.h"
-namespace ECResMan {
- class ResMan { public:
-  bool LoadRim(ECBase::ECString*, bool, int, int, int, int, int);  // 0x004C8550; bool: EC::ChunkManager::LoadLayoutChunk tests al (0x005C83A7)
-  int GetRimLoadState(ECBase::ECString*);
-  void ReleaseResource(void*);
-  void* FindResource(void*, void*, int, bool);
-  void* FindResource();
-  bool HasResource(const ECBase::ECString&);
-  char AddSource(const ECBase::ECString*,bool,int,int,int,int,int);
-  char ReleaseSource(const ECBase::ECString*);
-  void ReleaseRim(const ECBase::ECString&);
- };
- ResMan* Manager();
- ResMan* __stdcall Manager(void*, int, int, int);
-}
+#include "ECResMan/ResMan.h"
 #include "Stub.h"
 namespace Multithreading { void Yield(); DWORD GetCurrentThreadId(); }
 struct ResName { int pad0[5]; int unk14; };
@@ -31,9 +17,9 @@ extern int DAT_00AF0464;
 class CClientExoApp;  // the real class: CClientExoApp.h, included where its members are used
 extern DWORD g_graphicsThreadId;
 extern CClientExoApp* g_clientExoApp;
-class AddInsManager { public: void LoadAddInsXml(bool); static bool __stdcall SetModuleTalkTable(const ECBase::ECString*,int,bool); bool IsModuleAddInEnabled(const ECBase::ECString&); void FindAddInFolder(const ECBase::ECString&, bool*, bool*, bool*); };
+#include "AddInsManager.h"
 void FUN_004C35F0(void*, const wchar_t*, void*);
-namespace ECFileAccess { class Aliases { public: static Aliases* Get(); const ECBase::ECString& Find(const ECBase::ECString&); }; }
+#include "ECFileAccess/Aliases.h"
 
 #else
 class Resource;
@@ -62,6 +48,7 @@ public:
     static Resources FindNoWait(void* name, unsigned int mode);
     static Resources FindFast(void* name);
     static Resources Find(void* name, unsigned int mode);
+    static Resources Find(const ECBase::ECString& name, unsigned int mode);  // 0x004D5BA0
     static ECBase::ECString __stdcall BuildModulePath(const ECBase::ECString&, unsigned char);
     static void LoadCoreRimFiles();
     bool AreCoreRimFilesLoaded();

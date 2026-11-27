@@ -72,18 +72,7 @@ void* CreateAffinityDirective(int a, void* b);
 
 extern int DAT_00AF046C;
 
-class Resource;
-
-class Resources {
-public:
-    Resource* resource;
-    Resources(ECBase::ECString* name, int kind) { Find(this, name, kind); }
-    ~Resources() { Release(); }
-    int Size();
-    void* Data();
-    void Release();
-    static void Find(Resources* out, ECBase::ECString* name, int kind);
-};
+#include "Resources.h"
 
 class XMLParserBase {
 public:

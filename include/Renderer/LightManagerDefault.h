@@ -12,20 +12,8 @@ namespace Renderer { class ObjectNodeLightReference; }
 #include "General/SafePointer.h"
 #include "Renderer/LightGroup.h"
 #include "Renderer/LightState.h"
+#include "Renderer/LightList.h"
 namespace Renderer {
-class LightList {
-public:
- union { int unk0[2]; struct { int score,count; }; };
- std::vector<General::SafePointer<ObjectNodeLightReference> > references;
- LightList(); ~LightList();
- static bool ScoreGreater(const void*,const void*);
- void SetLimits(int,bool (*)(const void*,const void*));
- void RefreshBrightness();
- void ChooseFor(void*,float,void*,bool,int,int,int,unsigned,void*);
- int AdvanceGroupFades(void*,bool);
- void Insert(GraphicsStructures::ObjectNodePointLight*);
- void Erase(GraphicsStructures::ObjectNodePointLight*);
-};
 class LightSubsetLayout {
 public:
  int pad0[0x1f]; union {int type; int mode;}; int pad80[13];

@@ -141,7 +141,7 @@ int __stdcall CClientVirtualMachineCommands::PopCreaturePropertyValue(void* out)
     CCCreature* creature = g_clientExoApp->GetCreatureById(objectId);
     if (creature == 0)
         return 0;
-    SmartData::Attribute<CCCreatureStats*>* attr = &creature->stats;
+    SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup>* attr = &creature->stats;
     if (attr->Get() == 0)
         return 0;
     switch (type) {

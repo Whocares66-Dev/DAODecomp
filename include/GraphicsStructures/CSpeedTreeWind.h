@@ -6,14 +6,15 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECStaticArray.h"
 #include "FixedArray.h"
-struct __declspec(align(16)) Vector3 { float x,y,z,w; __forceinline Vector3& operator=(const Vector3& src) { *(__m128*)this=*(__m128*)&src; return *this; } static __forceinline float* UnitX(); static Vector3* Normalized(Vector3* __restrict, const Vector3*); };
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
 
 namespace GraphicsStructures {
 class CSpeedTreeWind : public Graphics::IWindInstanceContainer {
 public:
  class WindInstance;
  class OscillationParameters { public: float v[4]; OscillationParameters(); __forceinline float& operator[](int i) { return v[i]; } };
- typedef Vector3 ClothDirection;
+ struct __declspec(align(16)) ClothDirection { float x,y,z,w; __forceinline ClothDirection& operator=(const ClothDirection& src) { *(__m128*)this=*(__m128*)&src; return *this; } };
  struct Vector3;
 #define DAO_CSPEEDTREEWIND_CLOTH_PARAMETERS_SCOPE
 #include "CSpeedTreeWind/ClothParameters.h"

@@ -60,11 +60,13 @@ public:
     __declspec(noalias) unsigned char GetUInt8(unsigned int fieldId, unsigned char* defaultValue);// 0x0062AB60
     unsigned short GetUInt16(int fieldId, short* defaultValue);                          // 0x006AD530
     unsigned int GetRawDword(unsigned int fieldId, unsigned int* defaultValue);          // 0x0047C8E0
+    __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId, const unsigned int& defaultValue);    // 0x0047C8E0
     unsigned long long GetUInt64(int fieldId, unsigned long long* defaultValue);         // 0x00643ED0
     float GetFloat(unsigned int fieldId, const float& defaultValue);                     // 0x006315C0
     void* ReadVector3ById(void* out, unsigned int label, void* defaultValue);            // 0x005FF7A0
     void* GetQuaternion(void* out, unsigned int fieldId, void* defaultValue);           // 0x00697C10
     ECBase::ECString GetStringById(unsigned int id, const ECBase::ECString& defaultValue);// 0x00479960
+    __declspec(noalias) ECBase::ECString GetStringById(unsigned int id, void** defaultValue);// 0x00479960
     void* GetWideStringPointer(unsigned int fieldId, void* defaultValue);                // 0x0062A260
     const wchar_t* GetWideStringPointer(unsigned int fieldId, const wchar_t* const& defaultValue); // 0x0062A260
     LocString GetTlkString(unsigned int id, const LocString& defaultValue);              // 0x00630880
@@ -75,6 +77,7 @@ public:
     bool HasField(unsigned int id);                                                      // 0x004D9F90
     bool IsFieldUnset(unsigned int id);                                                  // 0x004DB240
     BlockRef GetStructField(unsigned fieldId);                                           // 0x004D9FC0
+    BlockRef* GetStructField(BlockRef* out, unsigned fieldId);                           // 0x004D9FC0
     void* GetStructFieldRef(void* outBlockRef, unsigned int fieldId);                    // 0x00A5A8E0
     BlockRef* GetStructListField(BlockRef* out, unsigned int id);                        // 0x004DA040
     RefOut GetGenericRefField(unsigned int fieldId);                                     // 0x004DA0C0
@@ -94,7 +97,7 @@ public:
     // lists
     unsigned int GetListCount();                                                         // 0x004DB2A0
     void ResizeList(unsigned int count);                                                 // 0x004DD730
-    void RemoveListElement(unsigned int index);                                          // 0x004DD810
+    bool RemoveListElement(unsigned int index);                                          // 0x004DD810
     void* AppendStructListElement(void* outRef);                                         // 0x004DD910
     void* GetStructListElement(void* out, unsigned int index);                           // 0x004DB2E0
     void* GetGenericListElement(void* out, unsigned int index);                          // 0x004DA1C0

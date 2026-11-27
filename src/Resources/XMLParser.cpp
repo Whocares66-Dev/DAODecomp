@@ -1,8 +1,7 @@
 #include "XMLParser2/XMLParser.h"
+#include "XMLParser2/ExpatParser.h"
 
 void* __cdecl operator_new(unsigned int size);
-
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace ECMemory {
 void operator_delete(void* p) throw();

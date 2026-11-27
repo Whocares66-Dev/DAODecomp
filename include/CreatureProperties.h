@@ -10,10 +10,24 @@ public:
     float GetBase(unsigned int id);      // 0x006436B0
     float GetCurrent(unsigned int id);   // 0x006437A0
     float GetModifier(unsigned int id);  // 0x00643890
+    void SetBase(unsigned int id, float value);      // 0x0066C870
+    void SetCurrent(unsigned int id, float value);   // 0x0066C960
+    void SetModifier(unsigned int id, float value);  // 0x0071A620
+    void AddCurrent(unsigned int id, float value);   // 0x0071A710
+    void AddModifier(unsigned int id, float value);  // 0x0071A800
     void RegenerateAll(int elapsed);
     void CloneDefaultProperties();
+    void ResetToDefaults();                                             // 0x00795C10
+    void ClearAllModified();                                            // 0x00795DA0
+    void ResetToDefaultsFromTemplate(void* templateStruct, void* context);  // 0x00795E20
+    void Load(void* saveStruct, bool isHero);                           // 0x00795E30
+    void LoadHeroicDefinitions(bool isHero);                            // 0x007966D0
+    static void __cdecl RegisterSaveStructs(void* templ, void* registry);  // exe 796B50 (2 params; ghidra_fixes row stale)
+    void DeleteHeroicStatList();                                        // 0x00796FF0
+    void WriteToSave(void* saveStruct, bool isHero);                    // 0x00797000
     ECBase::ECDynArray<CreatureProperty*> heroicProperties;
     bool dirty;
     static ECBase::ECDynArray<CreatureProperty*> s_partyProperties;
     static ECBase::ECDynArray<CreatureProperty*> s_defaultProperties;
+    static unsigned int s_defaultPropertyCount;
 };

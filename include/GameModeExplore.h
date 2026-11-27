@@ -5,7 +5,9 @@
 #include "ECBase/ECString.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
+#include "SmartData/Attribute.h"
 #include "World/RaycastHit.h"
+#include "CursorTarget.h"
 #include "AIMaster.h"
 #include "GameMode.h"
 #include <string>
@@ -16,7 +18,7 @@
 #ifdef RegisterClass
 #undef RegisterClass
 #endif
-class AimRecord; class AttackTargetInfo; class FocusCameraOnObjectMessage; class GameObject; class PerformAbilityMessage; class UseObjectMessage; class Vector4f;
+class CCCreature; class CCObject; class FocusCameraOnObjectMessage; class PerformAbilityMessage; class UseObjectMessage;
 namespace ECBase { class ECString; }
 namespace Messages { class ClassInfo; }
 class ActivateAnalogTargetModeMessage;
@@ -69,60 +71,30 @@ public:
 #ifdef DAOH_GCI_GUARD_T
     struct GetClassInfo { static DAOH_GCI_GUARD_T s_guard; };   // function-local-static guard idiom
 #endif
-    // Statics whose types the source files supply (DAOH_STATIC_<name>), until the data is typed.
-#ifdef DAOH_STATIC_g_abilityTargetShape
-    static DAOH_STATIC_g_abilityTargetShape g_abilityTargetShape;
-#endif
-#ifdef DAOH_STATIC_g_abilityTargeting
-    static DAOH_STATIC_g_abilityTargeting g_abilityTargeting;
-#endif
-#ifdef DAOH_STATIC_g_aimLength
-    static DAOH_STATIC_g_aimLength g_aimLength;
-#endif
-#ifdef DAOH_STATIC_g_aimSize
-    static DAOH_STATIC_g_aimSize g_aimSize;
-#endif
-#ifdef DAOH_STATIC_s_cameraOrientationY
-    static DAOH_STATIC_s_cameraOrientationY s_cameraOrientationY;
-#endif
-#ifdef DAOH_STATIC_s_cameraPivotPositionX
-    static DAOH_STATIC_s_cameraPivotPositionX s_cameraPivotPositionX;
-#endif
-#ifdef DAOH_STATIC_s_cameraPivotPositionY
-    static DAOH_STATIC_s_cameraPivotPositionY s_cameraPivotPositionY;
-#endif
-#ifdef DAOH_STATIC_s_cameraPositionX
-    static DAOH_STATIC_s_cameraPositionX s_cameraPositionX;
-#endif
-#ifdef DAOH_STATIC_s_cameraPositionY
-    static DAOH_STATIC_s_cameraPositionY s_cameraPositionY;
-#endif
-#ifdef DAOH_STATIC_s_dragBoxMoved
-    static DAOH_STATIC_s_dragBoxMoved s_dragBoxMoved;
-#endif
-#ifdef DAOH_STATIC_s_dragSelecting
-    static DAOH_STATIC_s_dragSelecting s_dragSelecting;
-#endif
-#ifdef DAOH_STATIC_s_guiTargetedPlayer
-    static DAOH_STATIC_s_guiTargetedPlayer s_guiTargetedPlayer;
-#endif
-#ifdef DAOH_STATIC_s_movePressed
-    static DAOH_STATIC_s_movePressed s_movePressed;
-#endif
-#ifdef DAOH_STATIC_s_pendingTargetId
-    static DAOH_STATIC_s_pendingTargetId s_pendingTargetId;
-#endif
-#ifdef DAOH_STATIC_s_postCutsceneInputFilterTimer
-    static DAOH_STATIC_s_postCutsceneInputFilterTimer s_postCutsceneInputFilterTimer;
-#endif
-#ifdef DAOH_STATIC_s_steeringReset
-    static DAOH_STATIC_s_steeringReset s_steeringReset;
-#endif
-#ifdef DAOH_STATIC_s_targetRadius
-    static DAOH_STATIC_s_targetRadius s_targetRadius;
-#endif
+    // Exe-proven static members of GameModeExplore
+    static int g_aimRing;                                 // 0x00C0679C
+    static bool g_aimRemake;                              // 0x00C35E74
+    static bool s_dragSelecting;                          // 0x00C35E75
+    static bool s_dragBoxMoved;                           // 0x00C35E76
+    static bool s_movePressed;                            // 0x00C35E77
+    static float s_postCutsceneInputFilterTimer;          // 0x00C35E78
+    static CursorTarget g_abilityTargeting;               // 0x00C35F60
+    static SmartData::Attribute<int> s_guiTargetedPlayer; // 0x00C35FF0
+    static SmartData::Attribute<float> s_targetRadius;    // 0x00C36000
+    static int s_dragSelectStart[2];                      // 0x00C36010
+    static ECBase::ECDynArray<unsigned int> s_dragSelection;  // 0x00C36018
+    static SmartData::Attribute<int> s_crossHairPosX;     // 0x00C36028
+    static SmartData::Attribute<int> s_crossHairPosY;     // 0x00C36038
+    static SmartData::Attribute<int> s_pendingTargetId;   // 0x00C36048
+    static SmartData::Attribute<float> s_cameraPositionX; // 0x00C36058
+    static SmartData::Attribute<float> s_cameraPositionY; // 0x00C36068
+    static SmartData::Attribute<float> s_cameraOrientationY;    // 0x00C36078
+    static SmartData::Attribute<float> s_cameraPivotPositionX;  // 0x00C36088
+    static SmartData::Attribute<float> s_cameraPivotPositionY;  // 0x00C36098
+    static bool s_steeringReset;                          // 0x00C371B8
+
     virtual void UpdateLookAtOffset();  // new slot 30, 0x0070B7D0
-    virtual void vf7C();  // new slot 31, 0x00917480
+    virtual int vf7C(int arg);  // new slot 31, 0x00917480
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0070B4B0
     virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0070E7B0
     virtual int RegisterClass();  // override slot 2, 0x007138D0
@@ -143,12 +115,12 @@ public:
     virtual void UpdateCursorShape(float dt);  // override slot 28, 0x0070F600
     virtual void UpdateInputContext();  // override slot 29, 0x00710120
     bool AimObjectValid(unsigned int id, unsigned int arg);  // 0x0070F090
-    bool AimRecordValid(AimRecord* record, unsigned char flags);  // 0x0070F030
-    static int __stdcall AimRingEffect(int param_1, char param_2);  // 0x0070AB20
-    int __stdcall AttackTarget();  // 0x0070B980
+    bool AimRecordValid(World::RaycastHit* record, unsigned char flags);  // 0x0070F030
+    int AimRingEffect(int param_1, char param_2);  // 0x0070AB20
+    int AttackTarget(CCCreature* creature);  // address 70b980 (ret 4; upstream signature row erroneously has 0 params __stdcall(void *this))
     int AttackTargetById(int id);  // 0x0070C970
     void BeginDragSelect();  // 0x0070BDB0
-    void BeginScriptTargeting(int a0, float a1, int a2, int a3, int a4, int a5, std::wstring a6);  // 0x0070BB70
+    void BeginScriptTargeting(int a0, float a1, int a2, int a3, int a4, int a5, ECBase::ECString a6);  // 0x0070BB70
     void BeginTargeting(int ability, int caster, int item);  // 0x0070BA30
     bool CanMoveTo(void* param);  // 0x0070C840
     void CastCursorRay();  // 0x0070B590
@@ -158,14 +130,14 @@ public:
     void DeliverTargetEvent(int targetId, void* point);  // 0x0070D8D0
     void EndTargeting();  // 0x007113F0
     void FlagSteeringReset();  // 0x0070AB00
-    bool ForwardMessageToParty(void* message);
+    bool ForwardMessageToParty(void* message);  // 0x0070B9E0
     bool HandleMessage_SelectHostileUnderCursorMessage(void* message);  // 0x00712DE0
-    bool HandleMessage_ToggleTacticalCameraMessage(void* message);  // 0x0070B9E0
+    bool HandleMessage_ToggleTacticalCameraMessage(void* message);  // 0x00722AE0
     GameModeExplore(int a, void* b);  // 0x00713920
     int GetAimTargetType();  // 0x0070ABE0
-    static int __stdcall GetHostileTargetOfCreature(void* creature);  // 0x0070F2F0
+    int GetHostileTargetOfCreature(void* creature);  // 0x0070F2F0
     int GetHostileTargetOfCreatureId(int id);  // 0x00710B60
-    static void GetObjectCursorName(GameObject* volatile obj, ECBase::ECString* out);  // 0x0070CDA0
+    static void GetObjectCursorName(CCObject* volatile obj, ECBase::ECString* out);  // 0x0070CDA0
     static int GetPrimaryActionKind(void* param_1);  // 0x0070CAD0
     static int GetSecondaryActionKind(void* object);  // 0x0070CC50
     int GetTargetingStartObjectId();  // 0x0070C7D0
@@ -202,10 +174,14 @@ public:
     bool HandleMessage_SetQuickslotMessage(const ::SetQuickslotMessage& message);  // 0x0070BE30
     bool HandleMessage_ShowAllFloatiesMessage(const ::ShowAllFloatiesMessage& message);  // 0x0070AAD0
     bool HandleMessage_TeleportPlayerMessage(const ::TeleportPlayerMessage& message);  // 0x0070EF10
+    static int __cdecl IsCreatureTargetCandidate(void* creature);  // 0x0070BFA0
     static int __cdecl IsHostileTargetCandidate(void* object);  // 0x0070EF20
-    int MoveTo(int id, const Vector4f* dest, int mode);  // 0x0070BE80
-    world::Hit* PickUnderCursor();  // 0x0070EAA0
-    static void __stdcall RebuildDragSelection(ECBase::ECDynArray<unsigned int>* list);  // 0x007121E0
+    static int __cdecl IsUsableObjectCandidate(void* obj);  // 0x0070EFA0
+    void MarkAimedArea();  // 0x00710B90
+    int MoveTo(int id, const Math::Vector4f* dest, int mode);  // 0x0070BE80
+    bool PerformActionOnTarget(void* target, int kind, int flag);  // 0x00712830
+    World::RaycastHit* PickUnderCursor();  // 0x0070EAA0
+    void RebuildDragSelection(ECBase::ECDynArray<unsigned int>* list);  // 0x007121E0
     void RefreshObjectGlow();  // 0x0070D2B0
     void RegisterHandler_ActivateAnalogTargetModeMessage();  // 0x0070E600
     void RegisterHandler_ActivateLinearTargetModeMessage();  // 0x0070E570
@@ -250,7 +226,7 @@ public:
     void RegisterHandler_ToggleRunWalkMessage();  // 0x0070DF40
     void RegisterHandler_ToggleTacticalCameraMessage();  // 0x0070DFD0
     void ResetAbilityTargeting();  // 0x0070AB60
-    static void __stdcall SetDragSelectHighlight(ECBase::ECDynArray<unsigned int>* param_1, unsigned char param_2);  // 0x0070C900
+    void SetDragSelectHighlight(ECBase::ECDynArray<unsigned int>* param_1, unsigned char param_2);  // 0x0070C900
     void SetHoverObject(int param_1);  // 0x0070C040
     void TeleportPlayerToCursor();  // 0x0070D490
     void UpdateAim();  // 0x00710F80
@@ -263,7 +239,7 @@ public:
     void UpdatePlayerSteering(float dt);  // 0x0070BE60
     void UpdateSelectedTargetMarker();  // 0x00712700
     void UseAbility(int a, int b, int c, int d, int e);  // 0x00711680
-    bool ValidTarget(void* t, int flags);  // 0x0070D550
+    bool ValidTarget(void* t, unsigned char flags);  // 0x0070D550
     // void * GameModeExplore(void*src);  // 0x0070C5A0 (signature not declarable here)
     void SelectTarget(int param_1);  // 0x0070D030
     void AutoLevelUpParty();  // 0x0070D760
@@ -283,7 +259,7 @@ public:
     unsigned char unkC4;  // +0xC4
     float unkC8;  // +0xC8
     ObjectId cursorObject;  // +0xCC structs.csv
-    world::Hit* cursorHit;  // +0xD0 structs.csv
+    World::RaycastHit* cursorHit;  // +0xD0 structs.csv
     bool groundWalkable;  // +0xD4
     World::RaycastHit hits[32];  // +0xE0
     int hitCount;  // +0x6E0 structs.csv

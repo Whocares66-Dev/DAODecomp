@@ -8,8 +8,12 @@ public:
     FeslDateTime();
     ~FeslDateTime();
     FeslDateTime& operator=(const FeslDateTime& other);
-private:
-    int unk0[3];
+    __int64 ToTime64();  // 0x0041DB90
+    short unk0;
+    short unk2;
+    short unk4;
+    short year;
+    int unk8;
 };
 }
 

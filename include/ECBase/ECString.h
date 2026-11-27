@@ -93,7 +93,7 @@ public:
     static void __cdecl Format(void* dest, unsigned short* format, ...);            // 0x004C3030
 
     // Folded with PoolString's default ctor (0x004C0D90), copy ctor (0x004C2510), and dtor (0x004C0DB0).
-    ~ECString();
+    __declspec(noalias) ~ECString();
     ECString();
     ECString(const ECString& other);
     ECString(const wchar_t* text);                                                  // 0x004C2480

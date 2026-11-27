@@ -15,6 +15,7 @@ public:
  float cameraYaw, heading, facing; unsigned char unk3C, unk3D, cameraTurning, pad3F;
  Math::Vector4f lastMovePoint; unsigned int lastMoveTick;
  PlayerSteering(void* c);
+ ~PlayerSteering();  // 0x005BDCF0
  void ApplySteering(); void StopMoving(); void Reset();
  void LimitTurnRate(float* direction, float dt);
  void ReadInput(float* out, int unused); void ReadInput(float* out, unsigned char* unused);

@@ -25,6 +25,7 @@ public:
 
     void AddTextureSize(TexManager::Texture* texture);  // 0x008477B0
     void DestroyAll();  // 0x008490A0
+    void DestroyFreeTextures(int maxCount);  // 0x008481F0
     void* find_pair(void* out, const std::wstring& key);  // 0x00847BE0
     bool Initialize(int arg);  // 0x00849960
     void ReleaseTexture(void* ptr);  // 0x00848410
@@ -39,7 +40,8 @@ public:
     ECBase::ECDynArray<Spec> specs;  // +0x00
     int unk10;  // +0x10
     std::map<TextureShape, std::vector<PoolEntry> > shapes;  // +0x14
-    char pad_0020[0x24];  // +0x20
+    TextureShape defaultShape;  // +0x20
+    ECBase::ECDynArray<PoolEntry> defaultEntries;  // +0x34
     Multithreading::Mutex mutex;  // +0x44 structs.csv
     int unk64;  // +0x64
     int pooledBytes;  // +0x68 structs.csv

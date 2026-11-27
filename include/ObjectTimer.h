@@ -2,6 +2,7 @@
 
 class ObjectTimer {
 public:
+    ObjectTimer();
     void Update();
     int unk0;  // +0x0 own, 1 files; also: int lastMilliseconds (structs.csv, 1 files)
     int unk4;  // +0x4 own, 1 files; also: int lastDay (structs.csv, 1 files)

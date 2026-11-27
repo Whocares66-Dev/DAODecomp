@@ -1,25 +1,8 @@
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
+#include "ArmyControl.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "UsePlotActionMessage.h"
-// The template header carries a minimal receiver declaration; this unit needs
-// the receiver's registration members and multiple-inheritance layout as well.
-#define ArmyControl ArmyControlHandlerReceiver
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef ArmyControl
-
-namespace Messages {
-class ExtraBase { public: virtual void Extra(); };
-class ExtraBase2 { public: int pad; };
-}
-
-class ArmyControl : public SmartData::SmartObject {
-public:
-    void RegisterHandler_UsePlotActionMessage();
-    bool HandleMessage_UsePlotActionMessage(const UsePlotActionMessage& message);
-    static void* StaticClassInfo();
-};
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 

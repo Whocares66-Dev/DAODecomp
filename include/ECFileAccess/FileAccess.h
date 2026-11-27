@@ -29,7 +29,7 @@ public:
     union {
         OVERLAPPED ov[2];
         int pad[0x0a];
-        struct { char pad8[0x10]; unsigned int unk18; char pad1c[0x10]; void* unk2C; };
+        struct { int pad8[4]; unsigned int unk18; int pad1c[4]; void* unk2C; };
     };
     union { void* events[2]; struct { void* unk30; void* unk34; }; };
     union { void* bufs[2]; struct { void* p38; void* p3c; }; struct { unsigned int unk38; unsigned int unk3C; }; };

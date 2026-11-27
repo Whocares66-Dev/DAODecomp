@@ -43,6 +43,8 @@ public:
     virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // slot 23, 0x0069AAD0
     virtual void GetDebugString(void* outString);                  // slot 24, 0x00694D10
     // SEffectsHolder's slots CCObject overrides (table at +0x70, 0x00B1FDCC)
+    virtual EffectList* vf04();                                    // slot 1, 0x0069A0D0
+    virtual EffectList* GetEffectList();                           // slot 2, 0x0069A0D0
     virtual void QueueEffectAnimation(CGameEffect* effect);        // 0x006977C0
     virtual unsigned int Get();                                    // slot 8, 0x00639DA0 (folded: CCParty::GetOwnerId)
     virtual unsigned char GetObjectType();                         // 0x00699F20
@@ -178,12 +180,14 @@ public:
     void AddAttachedObject(unsigned int objectId);                 // 0x00698C70
     int AddCommand(Command* command, int where, int mode);         // 0x0073CD10 (the library's name; was QueueCommand)
     static int __stdcall AddMoveToLocationSubAction(void* object, void* position, unsigned char flag, float value, int a, int b);  // 0x007A1B00
+    static int __cdecl AddPlayAnimationSubAction(CCObject* self, int param_2, int param_3, int param_4, int param_5, int param_6, int* param_7);  // 0x007A5FC0
     void AddSubAction(int a, int b, int front, unsigned char c, int d);  // 0x0073D4D0
     static int __stdcall AddSubAction41(CCObject* owner, unsigned int targetId, float distance, int value, int front);  // 0x007A1D70
     static int __stdcall AddWaitSubAction(void* owner, int delayMs, int front);  // 0x007A1CC0
     int AnimationLength(int id);                                   // 0x00694E50
     bool ApplyFade(bool force);                                    // 0x00695080
     unsigned char BeginConversation(unsigned int targetId, const ECBase::ECString* dialogName);  // 0x006976B0
+    int BlendLength(int lengthMs, float x);                        // 0x00694FE0
     void ClearCurrentCommand(int p1, int p2, unsigned char p3, unsigned char p4);  // 0x0073C730
     void ClearModelStateMasks();                                   // 0x00696AB0
     void DebugTraceByTag(int a, const ECBase::ECString& tag, const ECBase::ECString& c);  // 0x00695620

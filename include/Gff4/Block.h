@@ -17,13 +17,15 @@ class File;
 class Block {
 public:
     Block(File* file, unsigned int typeWord, void* data, unsigned int size, unsigned int count);  // 0x004D9450
+    Block(File* file, TypeWord typeWord, void* data, unsigned int size, unsigned int count);      // 0x004D9450
     void Clear();                                                                             // 0x004DC430
     bool FindChild(unsigned int offset, Block** child);                                       // 0x004D9DB0 (a second copy 0x004D9E10)
     // the child blocks by offset; unnamed upstream, names inferred from the bodies
-    void SetChild(unsigned int offset, void* child);    // 0x004DC530: replaces (Clear + delete) any child there, then
+    bool SetChild(unsigned int offset, void* child);    // 0x004DC530: replaces (Clear + delete) any child there, then
                                                        //   inserts it and writes the offset word (WriteUint32)
     bool RemoveChild(unsigned int offset);             // 0x004DC680: clears, deletes and erases the child there
-    void ResizeData(unsigned int a, unsigned int b, unsigned int c);  // 0x004DC750: reallocates the data (memset/memmove)
+    bool ResizeData(unsigned int a, unsigned int b, unsigned int c);  // 0x004DC750: reallocates the data (memset/memmove)
+    bool FUN_004DC930(unsigned int pos, int delta);                   // 0x004DC930: shifts data and child offsets
     void WriteUint32(unsigned int offset, const unsigned int* value);                         // 0x00474E10
     void WriteVector4AlignedAt(unsigned int offset, __m128* source);                          // 0x005FE3E0
     void WriteByte(unsigned int offset, unsigned char* value);                                // 0x0062A040

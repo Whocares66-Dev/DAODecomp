@@ -1,14 +1,9 @@
 // Candidate for 0x0079FC10 EffectsManager::StartEffectVisual.
 #include "VisualEffectParams.h"
 
-// The shared header has partial declarations of CGameEffect and Stub.
-// Supplement their member declarations without changing either layout.
-#define GetDword_0x0() GetDword_0x0(); void FreeBuffer_0xC()
 #include "EffectsHolder.h"
 #include "CGameEffect.h"
 #include "CGameObject.h"
-#undef GetDword_0x0
-
 #include "Stub.h"
 
 struct ScopedVisualEffectParams : VisualEffectParams {

@@ -9,6 +9,7 @@
 namespace EC { namespace Cutscene {
 class Actor::ActionSpeakLine : public Actor::Action {
 public:
+    ActionSpeakLine(Gff4::StructReader* reader, Actor* actor);  // 0x007DC0D0
     virtual ~ActionSpeakLine();  // 0x007DC430
     virtual void Update(float dt, float tLocal);  // 0x007CF840
     virtual void Stop();  // 0x007CE660

@@ -1,71 +1,235 @@
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include "CCCreatureStats.h"
 #include "CRules.h"
 #include "CCCreature.h"
 #include "CCItem.h"
 #include "CItem.h"
+#include "CCParty.h"
 #include "CClientExoApp.h"
+#include "CResGFF.h"
+#include "CScriptEvent.h"
+#include "CDataArrays.h"
+#include "Command.h"
 #include "CooldownManager.h"
+#include "CreatureAbilities.h"
+#include "CreatureProperty.h"
+#include "Ability.h"
+#include "AbilityChains.h"
+#include "AbilityInstance.h"
+#include "Abilities.h"
+#include "AIMaster.h"
+#include "EffectsHolder.h"
+#include "GuiAbilityRecords.h"
+#include "LocString.h"
+#include "QuickslotEntry.h"
+#include "ECStack.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include <intrin.h>
+#include <new>
+#pragma intrinsic(_ReadWriteBarrier)
+#ifdef GetObject
+#undef GetObject
+#endif
+
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
+template<> void std::vector<unsigned short>::push_back(const unsigned short& value);
+template<> void std::vector<Elem8>::push_back(const Elem8& value);
+template<> std::pair<std::list<Command*>::iterator, bool>::pair();
+template<> stdext::hash_map<ECBase::ECString, int>::size_type
+    stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >, std::allocator<std::pair<const ECBase::ECString, int> >, false> >::count(const ECBase::ECString& key) const;
+template<> int& stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString& key);
+template<> stdext::hash_map<ECBase::ECString, int>::size_type
+    stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >, std::allocator<std::pair<const ECBase::ECString, int> >, false> >::erase(const ECBase::ECString& key);
 
 extern CRules* g_rules;
-class CCCreatureStats;
+extern char g_quickbarFieldIds[];
+int GetAbilityType(unsigned int ability, int hint);
 
-class CreatureAbilities
-{
-public:
-    void* FindInstance(int abilityId, void* itemTag);
+struct Elem8 {
+    int a;
+    int b;
 };
 
-class AbilityGuiInfo
+static __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int value)
 {
-public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual void slot17();
-    virtual void slot18();
-    virtual void slot19();
-    virtual void slot20();
-    virtual void SetGuiValue(int value);
-};
-
-class CreatureAbilityInstance
-{
-public:
-    char pad0[0x68];
-    AbilityGuiInfo guiInfo;
-};
-
-namespace AbilityChains
-{
-void Find(void* stats, int a, int b);
+    t.AddField(id, Gff4::FieldType(value));
 }
 
-class CResGFF
-{
-public:
-    int GetList(void* outList, void* structHandle, char* label);
-    unsigned int GetListCount(void* list);
-    int GetListElement(unsigned int* outStruct, void* list, unsigned int index);
-    int ReadFieldINT(unsigned int* structHandle, char* label, int* success, int defaultValue);
-};
+typedef unsigned int (__thiscall *GetMemberIdFn)(void* self, const ECBase::ECString* name);
+typedef void (__thiscall *RemoveMemberFn)(void* self, unsigned int key);
 
-// From src/Game/0x007199D0_CCCreatureStats_GetAbilityVector.cpp
+static __forceinline void UnregisterNamedMember(CCCreatureStats* self, const ECBase::ECString& name)
+{
+    void* table = &static_cast<SmartData::IAttribute&>(*self);
+    void** vt = *(void***)table;
+    unsigned int key = ((GetMemberIdFn)vt[6])(table, &name);
+    ((RemoveMemberFn)vt[4])(table, key);
+}
+
+static __forceinline void RegisterNamedMember(SmartData::IAttribute& table, const ECBase::ECString& name, void* attr)
+{
+    unsigned int crc = Crc32Wide(name.c_str(), name.size());
+    table.AddMember(crc, attr);
+    table.SetMemberName((void*)&name, crc);
+}
+
+static CreatureProperty* const s_nullProp = 0;
+
+static __forceinline CreatureProperty* const* PropPtrConst(ECBase::ECDynArray<CreatureProperty*>& props, unsigned int index)
+{
+    if (index < props.InlineSize()) {
+        return &props.CheckedAt(index);
+    }
+    return &s_nullProp;
+}
+
+static __forceinline CreatureProperty* const* PropPtr(ECBase::ECDynArray<CreatureProperty*>& props, unsigned int index)
+{
+    if (index < props.InlineSize()) {
+        return &props.CheckedAt(index);
+    }
+    return &ECBase::ECDynArray<CreatureProperty*>::s_default;
+}
+
+static __forceinline float LookupPropBase(CreatureProperties& props, unsigned int index)
+{
+    CreatureProperty* const* e = PropPtrConst(props, index);
+    if (*e != 0) {
+        return (*props.GetProperty(index))->GetBase();
+    }
+    return 0.0f;
+}
+
+static __forceinline void StorePropBase(CreatureProperties& props, unsigned int index, float value)
+{
+    CreatureProperty* const* e = PropPtrConst(props, index);
+    if (*e != 0) {
+        (*props.GetProperty(index))->SetBase(value);
+    } else {
+        props.dirty = true;
+    }
+}
+
+static __forceinline void MapFirst(const Map<int, QuickslotEntry*>& bar, Map<int, QuickslotEntry*>::Iterator& cursor)
+{
+    if (bar.entries.empty()) {
+        cursor.valid = false;
+    } else {
+        cursor.it = const_cast<Map<int, QuickslotEntry*>::Tree&>(bar.entries).begin();
+        cursor.valid = true;
+    }
+}
+
+static __forceinline float InlineGetCurrent(CreatureProperties& props, unsigned int id)
+{
+    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id)) {
+        return (*props.GetProperty(id))->GetCurrent();
+    } else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize()
+               && *((CreatureProperties*)&props.heroicProperties)->GetProperty(id - 1000)) {
+        return (*((CreatureProperties*)&props.heroicProperties)->GetProperty(id - 1000))->GetCurrent();
+    } else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize()
+               && *PropPtr(CreatureProperties::s_partyProperties, id - 2000)) {
+        return (*((CreatureProperties*)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetCurrent();
+    }
+    return 0.0f;
+}
+
+static __forceinline float InlineGetCurrentDirect(CreatureProperties& props, unsigned int id)
+{
+    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id)) {
+        return (*PropPtr(props, id))->GetCurrent();
+    } else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize()
+               && *((CreatureProperties*)&props.heroicProperties)->GetProperty(id - 1000)) {
+        return (*((CreatureProperties*)&props.heroicProperties)->GetProperty(id - 1000))->GetCurrent();
+    } else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize()
+               && *PropPtr(CreatureProperties::s_partyProperties, id - 2000)) {
+        return (*((CreatureProperties*)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetCurrent();
+    }
+    return 0.0f;
+}
+
+static __forceinline float InlineGetModifier(CreatureProperties& props, unsigned int id)
+{
+    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id)) {
+        return (*props.GetProperty(id))->GetModifier();
+    } else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize()
+               && *((CreatureProperties*)&props.heroicProperties)->GetProperty(id - 1000)) {
+        return (*((CreatureProperties*)&props.heroicProperties)->GetProperty(id - 1000))->GetModifier();
+    } else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize()
+               && *PropPtr(CreatureProperties::s_partyProperties, id - 2000)) {
+        return (*((CreatureProperties*)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetModifier();
+    }
+    return 0.0f;
+}
+
+static __forceinline float InlineSaveCurrent(CreatureProperties& props, unsigned int i)
+{
+    return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*props.GetProperty(i))->GetCurrent();
+}
+
+static __forceinline float InlineSaveCurrentDirect(CreatureProperties& props, unsigned int i)
+{
+    return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*PropPtr(props, i))->GetCurrent();
+}
+
+static __forceinline C2DASource* FindAbilityTable(GdaStore* s)
+{
+    return s->FindTable(1);
+}
+
+static __forceinline void AdvanceQuickbarCursor(CCCreatureStats* stats, Map<int, QuickslotEntry*>* e)
+{
+    unsigned int last = (unsigned int)e->entries.size() - 1;
+    _ReadWriteBarrier();
+    if ((unsigned int)stats->quickbarCursor >= last) {
+        stats->PublishQuickslotReasons();
+        stats->quickbarCursor = 0;
+    } else {
+        stats->quickbarCursor = stats->quickbarCursor + 1;
+    }
+}
+
+// FUNCTION: 0x0062D550
+void CCCreatureStats::DefineCPS1Schema(Gff4::Template* templateDef, Gff4::RootedFile* file)
+{
+    SaveSchema_Fields(templateDef, file);
+    Gff4::Template local(0x31535143);
+    AddFieldInline(local, 0x3fb7, 4);
+    AddFieldInline(local, 0x3fb8, 0xe);
+    AddFieldInline(local, 0x3fbf, 0xe);
+    AddFieldInline(local, 0x3fcb, 1);
+    unsigned int ref = file->AddTemplate(&local) | 0xc0000000;
+    unsigned int off = 0;
+    do {
+        AddFieldInline(*templateDef, *(unsigned int*)(g_quickbarFieldIds + off), ref);
+        off += 4;
+    } while (off < 0x14);
+    AddFieldInline(*templateDef, 0x3fbd, 4);
+    AddFieldInline(*templateDef, 0x3fbe, 1);
+    AddFieldInline(*templateDef, 0x3fc9, 1);
+    AddFieldInline(*templateDef, 0x3fd3, 0xe);
+    AddFieldInline(*templateDef, 0x3fd4, 0xe);
+}
+
+// FUNCTION: 0x0062D6D0
+unsigned int CCCreatureStats::BuildCPS1Template(void* file)
+{
+    Gff4::Template t(0x31535043);
+    CCCreatureStats::DefineCPS1Schema(&t, (Gff4::RootedFile*)file);
+    return ((Gff4::RootedFile*)file)->AddTemplate(&t);
+}
+
+// FUNCTION: 0x0066DD60
+bool CCCreatureStats::HasActiveModalAbility(unsigned int ability)
+{
+    return activeModalAbilities.VectorContains(*(int*)&ability);
+}
+
 // FUNCTION: 0x007199D0
 void* CCCreatureStats::GetAbilityVector(int abilityType)
 {
@@ -76,7 +240,151 @@ void* CCCreatureStats::GetAbilityVector(int abilityType)
     return &talents;
 }
 
-// From src/Game/0x00719FC0_CCCreatureStats_SetClassName.cpp
+// FUNCTION: 0x00719A00
+void CCCreatureStats::NotifyPropertyChanged(int property, float oldValue, int flag)
+{
+    CCCreature* c = creature;
+    if (c != 0) {
+        switch (property) {
+        case 7:
+            c->OnHealthChanged(oldValue, *(bool*)&flag);
+            break;
+        case 8:
+            c->OnManaStaminaChanged(oldValue);
+            break;
+        }
+    }
+}
+
+// FUNCTION: 0x00719A40
+void CCCreatureStats::SetAbilityGuiAttribute(int ability, int value)
+{
+    CreatureAbilities* abilities = creatureAbilities;
+    if (abilities) {
+        AbilityInstance* inst = (AbilityInstance*)abilities->FindInstance(ability, 0);
+        if (inst) {
+            inst->status.Set(value);
+        }
+    }
+}
+
+// FUNCTION: 0x00719A70
+void* CCCreatureStats::GetAbilityGuiInfo(int ability, int flag)
+{
+    if (creatureAbilities != 0) {
+        return creatureAbilities->FindInstance(ability, (void*)flag);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00719A90
+void CCCreatureStats::FindAbilityChains(int a, int b)
+{
+    AbilityChains::Find(this, a, b);
+}
+
+// FUNCTION: 0x00719AB0
+void CCCreatureStats::RebuildQuickbar()
+{
+    if (creatureAbilities != 0) {
+        creatureAbilities->RebuildMovieQuickSlots();
+    }
+}
+
+// FUNCTION: 0x00719AC0
+void CCCreatureStats::SetQuickbarLocked(unsigned char locked)
+{
+    if (creatureAbilities) {
+        creatureAbilities->quickbarLocked.Set(*(bool*)&locked);
+    }
+}
+
+// FUNCTION: 0x00719AE0
+void CCCreatureStats::SetQuickslotBar(int bar)
+{
+    if (creatureAbilities != 0 && bar != creatureAbilities->activeQuickbar && bar < 5) {
+        creatureAbilities->activeQuickbar = bar;
+        creatureAbilities->quickslotsDirty = true;
+    }
+}
+
+// FUNCTION: 0x00719B30
+void CCCreatureStats::GuiAbilitiesAddIfNotOwner(unsigned int arg, void* creature)
+{
+    if (this->creature != creature) {
+        CreatureAbilities* abilities = this->creatureAbilities;
+        if (abilities != 0) {
+            abilities->AddInstancesToStats(arg, creature);
+        }
+    }
+}
+
+// FUNCTION: 0x00719B50
+void CCCreatureStats::GuiAbilitiesRemoveIfOwner(int arg, void* creature)
+{
+    if (this->creature == creature) {
+        CreatureAbilities* abilities = creatureAbilities;
+        if (abilities != 0) {
+            abilities->RemoveInstancesFromStats(arg, creature);
+        }
+    }
+}
+
+// FUNCTION: 0x00719B70
+void CCCreatureStats::UnregisterAttributes()
+{
+    if (creatureAbilities != 0) {
+        UnregisterNamedMember(this, L"QuickSlots");
+        UnregisterNamedMember(this, L"QuickbarExpandValue");
+        UnregisterNamedMember(this, L"QuickbarLocked");
+        UnregisterNamedMember(this, L"AutoLevelUp");
+        UnregisterNamedMember(this, L"PromptAutoLevelUp");
+        UnregisterNamedMember(this, L"Spells");
+        UnregisterNamedMember(this, L"Talents");
+        UnregisterNamedMember(this, L"Skills");
+        UnregisterNamedMember(this, L"ItemAbilities");
+        UnregisterNamedMember(this, L"TalentChains");
+        UnregisterNamedMember(this, L"SpellChains");
+        UnregisterNamedMember(this, L"SkillChains");
+        CreatureAbilities* a = creatureAbilities;
+        if (a != 0) {
+            delete a;
+        }
+        creatureAbilities = 0;
+        properties.DeleteHeroicStatList();
+    }
+}
+
+// FUNCTION: 0x00719EA0
+int CCCreatureStats::GetRacialType()
+{
+    return race.Get();
+}
+
+// FUNCTION: 0x00719EB0
+void CCCreatureStats::SetRacialType(int race)
+{
+    this->race.Set(race);
+    C2DASource* table = g_rules->gdaStore->FindTable(5);
+    if (table != 0) {
+        int nameId;
+        if (table->GetIntByRowId(race, 0xb22d0123, &nameId)) {
+            LocString* p = (LocString*)raceName.GetValueAddress();
+            p->stringId = nameId;
+            raceName.NotifyObservers();
+        } else {
+            ((LocString*)raceName.GetValueAddress())->AssignText(L"Failed race name lookup!");
+            raceName.NotifyObservers();
+        }
+    }
+}
+
+// FUNCTION: 0x00719F90
+ECBase::ECString CCCreatureStats::GetStringAttr_0x7C()
+{
+    return *((LocString*)className.GetValueAddress())->GetText();
+}
+
 // FUNCTION: 0x00719FC0
 void CCCreatureStats::SetClassName(int classId)
 {
@@ -85,7 +393,23 @@ void CCCreatureStats::SetClassName(int classId)
         className.Set(LocString(id));
 }
 
-// From src/Game/0x0071A0C0_CCCreatureStats_GetWeaponStyleCondition.cpp
+// FUNCTION: 0x0071A060
+bool CCCreatureStats::ClassHasMana()
+{
+    return classHasMana.Get();
+}
+
+// FUNCTION: 0x0071A070
+void CCCreatureStats::SetClassHasMana(int param_1)
+{
+    C2DASource* table = g_rules->gdaStore->FindTable(3);
+    if (table != 0) {
+        unsigned int local = 0;
+        table->GetIntByRowId(param_1, 0x34e302cf, (int*)&local);
+        classHasMana.Set(local != 0);
+    }
+}
+
 // FUNCTION: 0x0071A0C0
 unsigned int CCCreatureStats::GetWeaponStyleCondition()
 {
@@ -122,9 +446,356 @@ unsigned int CCCreatureStats::GetWeaponStyleCondition()
     return condition;
 }
 
-// From src/Game/0x0071CA00_CCCreatureStats_Cooldowns.cpp
+// FUNCTION: 0x0071A1A0
+unsigned int CCCreatureStats::IsModeOn(int ability)
+{
+    if (creatureAbilities != 0) {
+        AbilityInstance* inst = (AbilityInstance*)creatureAbilities->FindInstance(ability, 0);
+        if (inst != 0) {
+            return inst->status.Get();
+        }
+    }
+    return 0xffffffff;
+}
+
+// FUNCTION: 0x0071A1D0
+unsigned char CCCreatureStats::IsQuickbarLocked()
+{
+    unsigned char r = 0;
+    if (creatureAbilities != 0) {
+        r = creatureAbilities->quickbarLocked.Get();
+    }
+    return r;
+}
+
+// FUNCTION: 0x0071A1F0
+unsigned int CCCreatureStats::GetAutoLevelUp()
+{
+    if (creatureAbilities != 0) {
+        return creatureAbilities->autoLevelUp.Get();
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0071A2F0
+int CCCreatureStats::CountAbilities(unsigned int type, int guiType)
+{
+    int count = 0;
+    if (type == 0) {
+        for (unsigned int k = 0; k < 4; ++k) {
+            AbilityList& list = talents[k];
+            if (guiType == 0) {
+                count += list.InlineSize();
+            } else {
+                for (unsigned int i = 0; i < list.size(); ++i) {
+                    Ability* record = GuiAbilityRecords::Find(list[i]);
+                    if (record && record->type.Get() == guiType)
+                        ++count;
+                }
+            }
+        }
+        return count;
+    }
+
+    if (guiType == 0) {
+        AbilityList* list = (AbilityList*)GetAbilityVector(type);
+        return list->InlineSize();
+    }
+
+    AbilityList& list = *(AbilityList*)GetAbilityVector(type);
+    for (unsigned int i = 0; i < list.size(); ++i) {
+        Ability* record = GuiAbilityRecords::Find(list[i]);
+        if (record && record->type.Get() == guiType)
+            ++count;
+    }
+    return count;
+}
+
+// FUNCTION: 0x0071A450
+void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int a2, int a3)
+{
+    CScriptEvent* ev = 0;
+    int type = GetAbilityType(ability, 0);
+    if (type == 4) {
+        unsigned int obj = creature->CGameObject_data.Get();
+        ev = new CScriptEvent();
+        ev->type = 0x49;
+        ev->creator = obj;
+        ev->SetObject(0, obj);
+        typedef bool (__thiscall *SetItemObjectForAbilityCall)(Abilities*, void*, int, int, int);
+        ((SetItemObjectForAbilityCall)&Abilities::SetItemObjectForAbility)((Abilities*)creature, ev, ability, a3, 1);
+        ev->SetInteger(0, a2);
+        ev->SetInteger(1, ability);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)obj, (int)obj, 10, (int)ev);
+    }
+}
+
+// FUNCTION: 0x0071A530
+unsigned char CCCreatureStats::HasActiveBlendTreeAbility()
+{
+    ECBase::ECString s;
+    for (unsigned int i = 0; i < activeModalAbilities.InlineSize(); ++i) {
+        g_rules->GetString(1, activeModalAbilities[i], 0x70f463fa, &s);
+        if (s.size() > 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x0071A940
+void CCCreatureStats::RegisterAttributes()
+{
+    RegisterNamedMember(*(SmartData::IAttribute*)((char*)this + 0x1c), L"ClassHasMana", &classHasMana);
+    RegisterNamedMember(*(SmartData::IAttribute*)((char*)this + 0x1c), L"ClassName", &className);
+    RegisterNamedMember(*(SmartData::IAttribute*)((char*)this + 0x1c), L"RaceName", &raceName);
+    RegisterNamedMember(*(SmartData::IAttribute*)((char*)this + 0x1c), L"Race", &race);
+}
+
+// FUNCTION: 0x0071AB10
+void CCCreatureStats::RegisterCreatureAbilitiesAttributes()
+{
+    if (creatureAbilities != 0) {
+        RegisterNamedMember(*this, L"QuickSlots", &creatureAbilities->quickSlots);
+        RegisterNamedMember(*this, L"QuickbarLocked", &creatureAbilities->quickbarLocked);
+        RegisterNamedMember(*this, L"AutoLevelUp", &creatureAbilities->autoLevelUp);
+        RegisterNamedMember(*this, L"Spells", &creatureAbilities->spells);
+        RegisterNamedMember(*this, L"Talents", &creatureAbilities->talents);
+        RegisterNamedMember(*this, L"Skills", &creatureAbilities->skills);
+        RegisterNamedMember(*this, L"ItemAbilities", &creatureAbilities->itemAbilities);
+        RegisterNamedMember(*this, L"TalentChains", &creatureAbilities->talentChains);
+        RegisterNamedMember(*this, L"SpellChains", &creatureAbilities->spellChains);
+        RegisterNamedMember(*this, L"SkillChains", &creatureAbilities->skillChains);
+    }
+}
+
+// FUNCTION: 0x0071AFB0
+int CCCreatureStats::GetBackground()
+{
+    return (int)LookupPropBase(properties, 0x25);
+}
+
+// FUNCTION: 0x0071B010
+int CCCreatureStats::GetClass()
+{
+    return (int)LookupPropBase(properties, 0x1b);
+}
+
+// FUNCTION: 0x0071B070
+void CCCreatureStats::SetClass(int classId)
+{
+    float value;
+    (volatile float&)value = (float)classId;
+    StorePropBase(properties, 0x1b, value);
+    SetClassName(classId);
+    SetClassHasMana(classId);
+}
+
+// FUNCTION: 0x0071B0E0
+void CCCreatureStats::UpdateRegeneration(int delta, bool flag)
+{
+    regenerationAccumulatorMs += delta;
+    int threshold;
+    int rflag;
+    if (flag) {
+        threshold = 2000;
+        rflag = 1;
+    } else {
+        threshold = 3000;
+        rflag = 0;
+    }
+    CreatureProperties* props = &properties;
+    float v7 = InlineGetCurrent(*props, 7);
+    float v8 = InlineGetCurrent(*props, 8);
+    while (regenerationAccumulatorMs > threshold) {
+        regenerationAccumulatorMs -= threshold;
+        if (InlineGetCurrentDirect(*props, 7) > 0.0f) {
+            props->RegenerateAll(rflag);
+            properties.dirty = true;
+        }
+    }
+    NotifyPropertyChanged(7, v7, 1);
+    NotifyPropertyChanged(8, v8, 1);
+}
+
+// FUNCTION: 0x0071B230
+void CCCreatureStats::SetBase(unsigned int id, float value, int flag)
+{
+    float old = properties.GetCurrent(id);
+    properties.SetBase(id, value);
+    NotifyPropertyChanged(id, old, flag);
+}
+
+// FUNCTION: 0x0071B280
+void CCCreatureStats::SetModifier(unsigned int id, float value, int flag)
+{
+    float old = properties.GetCurrent(id);
+    properties.SetModifier(id, value);
+    NotifyPropertyChanged(id, old, flag);
+}
+
+// FUNCTION: 0x0071B2D0
+void CCCreatureStats::AddModifier(unsigned int id, float value, int a3)
+{
+    float old = properties.GetCurrent(id);
+    properties.AddModifier(id, value);
+    NotifyPropertyChanged(id, old, a3);
+}
+
+// FUNCTION: 0x0071B320
+void CCCreatureStats::SetCurrent(unsigned int id, float value, int flag)
+{
+    float old = properties.GetCurrent(id);
+    properties.SetCurrent(id, value);
+    NotifyPropertyChanged(id, old, flag);
+}
+
+// FUNCTION: 0x0071B370
+void CCCreatureStats::AddToCurrent(int property, float value, int flag)
+{
+    float oldValue = properties.GetCurrent(property);
+    properties.AddCurrent(property, value);
+    NotifyPropertyChanged(property, oldValue, flag);
+}
+
+// FUNCTION: 0x0071B970
+void CCCreatureStats::ReapplyPassivesForCondition()
+{
+    int condition = GetWeaponStyleCondition();
+    if (condition != appliedStyleCondition) {
+        ECBase::ECDynArray<unsigned int>* list = talents;
+        int remaining = 4;
+        do {
+            for (unsigned int i = 0; i < list->size(); ++i) {
+                ApplyPassive((*list)[i], appliedStyleCondition, false);
+                ApplyPassive((*list)[i], condition, true);
+            }
+            ++list;
+        } while (--remaining);
+        appliedStyleCondition = condition;
+    }
+}
+
+// FUNCTION: 0x0071BA40
+void CCCreatureStats::SaveToStruct(Gff4::BlockRef* builder)
+{
+    float a = InlineSaveCurrent(properties, 7);
+    float b = InlineSaveCurrent(properties, 8);
+    ECBase::ECDynArray<unsigned int>* p = talents;
+    int n = 4;
+    do {
+        for (unsigned int i = 0; i < p->size(); ++i) {
+            ApplyPassive((*p)[i], appliedStyleCondition, false);
+            ApplyPassive((*p)[i], 255, true);
+        }
+        ++p;
+    } while (--n);
+    properties.WriteToSave(builder, creature->charType == 1);
+    for (unsigned int j = 0; j < 4; ++j) {
+        if (s_abilityListEnabled[j]) {
+            Gff4::BlockRef ref;
+            builder->GetStructFieldRef(&ref, s_abilityListFieldIds[j]);
+            ECBase::ECDynArray<unsigned int>* list = &talents[j];
+            if (ref.block) {
+                ref.ResizeList(list->InlineSize());
+                for (unsigned int i = 0; i < list->size(); ++i) {
+                    ref.SetListElementDword(i, (int*)&(*list)[i]);
+                }
+            }
+        }
+    }
+    if (builder->HasField(0x4054)) {
+        Gff4::BlockRef ref;
+        builder->GetStructFieldRef(&ref, 0x4054);
+        if (ref.block) {
+            unsigned int count = activeModalAbilities.InlineSize();
+            ref.ResizeList(count);
+            for (unsigned int i = 0; i < count; ++i) {
+                ref.SetListElementDword(i, (int*)&activeModalAbilities[i]);
+            }
+        }
+    }
+    if (creature && creatureAbilities) {
+        creatureAbilities->SaveQuickbars(builder);
+    }
+    p = talents;
+    n = 4;
+    do {
+        for (unsigned int i = 0; i < p->size(); ++i) {
+            ApplyPassive((*p)[i], 255, false);
+            ApplyPassive((*p)[i], appliedStyleCondition, true);
+        }
+        ++p;
+    } while (--n);
+    if (a != InlineSaveCurrentDirect(properties, 7))
+        SetCurrent(7, a, 1);
+    if (b != InlineSaveCurrentDirect(properties, 8))
+        SetCurrent(8, b, 1);
+}
+
+// FUNCTION: 0x0071BEC0
+bool CCCreatureStats::HasAbility(unsigned int ability, int abilityType)
+{
+    int t = GetAbilityType(ability, abilityType);
+    ECBase::ECDynArray<unsigned int>* v = (ECBase::ECDynArray<unsigned int>*)GetAbilityVector(t);
+    return v->VectorContains(ability);
+}
+
+// FUNCTION: 0x0071BEF0
+bool CCCreatureStats::IsAbilityAvailable(unsigned int ability)
+{
+    Ability* rec = GuiAbilityRecords::Find(ability);
+    if (rec != 0) {
+        int level = creature->GetLevel();
+        bool levelOk = level >= rec->m178.Get();
+        bool bVar1 = rec->m168.Get() == 0 || HasAbility(rec->m168.Get(), 0);
+        bool bVar2 = rec->m188.Get() == 0 || (double)creature->GetAttributeBase(rec->m188.Get()) >= (double)rec->m198.Get();
+        bool bVar3 = true;
+        if (GetAbilityType(ability, 0) == 1) {
+            C2DASource* t = FindAbilityTable(g_rules->gdaStore);
+            int id = 0;
+            t->GetIntByRowId(ability, 0xde32796d, &id);
+            t = g_rules->gdaStore->FindTable(0x6f);
+            unsigned char flag = 0;
+            t->GetBoolByRowId(id, 0x9c01305e, &flag);
+            if (flag != 0) {
+                int iVar7 = 0;
+                int i = 0;
+                do {
+                    if (HasAbility(0x18707 - i, 0)) {
+                        iVar7 = 4 - i;
+                        break;
+                    }
+                    i = i + 1;
+                } while (i < 4);
+                bVar3 = rec->m1F8.Get() <= iVar7;
+            }
+        }
+        return levelOk && bVar1 && bVar2 && bVar3;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0071C0A0
+bool CCCreatureStats::HasAbilitySource(int ability, void* a2, int a3)
+{
+    if (creatureAbilities != 0) {
+        return creatureAbilities->HasItemAbilitySource(ability, a2, a3);
+    }
+    return HasAbility(ability, 0);
+}
+
+// FUNCTION: 0x0071C990
+void CCCreatureStats::ReapplyAnimationTrees()
+{
+    for (StringMap<int, ECBase::ECString>::Cursor cursor = animationTrees.First(); cursor.second; animationTrees.Next(cursor)) {
+        const ECBase::ECString& name = cursor.second ? cursor.first->first : animationTrees.name;
+        creature->ApplyAnimationTree(0, const_cast<ECBase::ECString*>(&name), false);
+    }
+}
+
 // FUNCTION: 0x0071CA00
-void* CCCreatureStats::Cooldowns()
+CooldownManager* CCCreatureStats::Cooldowns()
 {
     if (cooldowns == 0) {
         cooldowns = new CooldownManager(this);
@@ -132,16 +803,347 @@ void* CCCreatureStats::Cooldowns()
     return cooldowns;
 }
 
-// From src/Game/0x0071DE50_CCCreatureStats_SaveSchema.cpp
+// FUNCTION: 0x0071CA70
+void CCCreatureStats::TickCooldowns(float dt)
+{
+    CooldownManager* cm = Cooldowns();
+    cm->Tick(dt);
+}
+
+// FUNCTION: 0x0071CCD0
+void CCCreatureStats::EnsureCreatureAbilities()
+{
+    if (creatureAbilities == 0) {
+        creatureAbilities = new CreatureAbilities();
+        RegisterCreatureAbilitiesAttributes();
+        unsigned int i = 0;
+        ECBase::ECDynArray<unsigned int>* v = talents;
+        do {
+            unsigned int j = 0;
+            if (0 < v->size()) {
+                do {
+                    ECBase::ECString s;
+                    const unsigned int& ab = (*v)[j];
+                    void* cd = Cooldowns()->Find(ab, &s);
+                    const unsigned int& ability = (*v)[j];
+                    unsigned int type = i + 1;
+                    creatureAbilities->AddOrUpdateInstance(ability, type, 0, cd);
+                } while (++j < v->size());
+            }
+            ++i;
+            ++v;
+        } while (i < 4);
+        properties.LoadHeroicDefinitions(creature->charType == 1);
+    }
+}
+
+// FUNCTION: 0x0071CE90
+int CCCreatureStats::CanUseAbility(unsigned int ability, int* out, std::wstring* name)
+{
+    if (ability == 0) {
+        goto fail1;
+    }
+    {
+        int type = GetAbilityType(ability, 0);
+        ECBase::ECString s;
+        if (type == 4) {
+            if (name != 0) {
+                s = *(ECBase::ECString*)name;
+            }
+            if (!HasAbilitySource(ability, &s, -1)) {
+                if (out != 0) {
+                    *out = 0x3ba76;
+                }
+                goto fail1;
+            } else if (creatureAbilities != 0 && !creatureAbilities->CanUseItem(ability, creature, &s)) {
+                if (out != 0) {
+                    *out = 0;
+                }
+                goto fail2;
+            }
+        }
+        if (activeModalAbilities.VectorContains(ability)) {
+            return 1;
+        }
+        unsigned int flags = (4u << type) | 0x80u;
+        if ((flags & ((EffectsHolder*)((char*)creature + 0x70))->GetEffectsFlags()) != 0) {
+            if (out != 0) {
+                *out = 0x36a90;
+            }
+            return 0;
+        }
+        float cost = 0.0f;
+        g_rules->GetFloat(1, ability, 0xf03d763e, &cost);
+        float modifier = InlineGetModifier(properties, 41);
+        float factor = (float)((double)modifier * 0.009999999776482582 + 1.0);
+        cost = factor * cost;
+        float current = InlineGetCurrent(properties, 8);
+        if (current < cost) {
+            if (!activeModalAbilities.VectorContains(0x29cc)) {
+                if (out != 0) {
+                    *out = ClassHasMana() ? 0x5bdcb : 0x5bdcc;
+                }
+                return 0;
+            }
+        }
+        int r = ForScript_CanUseConditionedAbility(ability, 0x7fffffff, out);
+        if (!r)
+            return 0;
+        if (ForScript_GetRemainingCooldown(ability, (unsigned int)&s) > 0.0f)
+            return 0;
+        {
+            Command* cmd = creature->GetCurrentCommand();
+            if (cmd == 0 || cmd->type != 0x19 || cmd->data == 0) {
+                goto ret1;
+            }
+            if (cmd->data->GetInteger(0) != (int)ability) {
+                goto ret1;
+            }
+            unsigned int conj = creature->ForScript_IsConjuring();
+            if (conj != 0x25 && conj != 7) {
+                goto ret1;
+            }
+            if (out != 0) {
+                *out = 0x60a03;
+            }
+        }
+        return 0;
+    ret1:
+        return 1;
+    }
+fail1:
+    _ReadWriteBarrier();
+    return 0;
+fail2:
+    return 0;
+}
+
+// FUNCTION: 0x0071D1B0
+void CCCreatureStats::RefreshQuickslotUsable(unsigned char all)
+{
+    Map<int, QuickslotEntry*>& bar = creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
+    Map<int, QuickslotEntry*>::Iterator cursor;
+    MapFirst(bar, cursor);
+    unsigned int index = 0;
+    while (cursor.valid) {
+        if (all || index++ == (unsigned int)quickbarCursor) {
+            QuickslotEntry* entry = bar.Value(cursor);
+            if (entry) {
+                int reason = -1;
+                CanUseAbility(entry->unk0, &reason, reinterpret_cast<std::wstring*>(&entry->name));
+                entry->flag68 = entry->unk64 != reason;
+                entry->unk64 = reason;
+            }
+        }
+        bar.Next(cursor);
+    }
+}
+
+// FUNCTION: 0x0071D2B0
+void CCCreatureStats::PublishQuickslotReasons()
+{
+    Map<int, QuickslotEntry*>& bar = creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
+    Map<int, QuickslotEntry*>::Iterator cursor;
+    MapFirst(bar, cursor);
+    while (cursor.valid) {
+        QuickslotEntry* entry = bar.Value(cursor);
+        if (entry && entry->flag68) {
+            RefreshQuickslotUsable(1);
+            break;
+        }
+        bar.Next(cursor);
+    }
+    MapFirst(bar, cursor);
+    while (cursor.valid) {
+        QuickslotEntry* entry = bar.Value(cursor);
+        if (entry)
+            creatureAbilities->SetInstanceError(entry->unk0, entry->unk64, &entry->name);
+        bar.Next(cursor);
+    }
+}
+
+// FUNCTION: 0x0071D4A0
+void CCCreatureStats::UpdateQuickbarUsable()
+{
+    if (creature == 0) {
+        return;
+    }
+    if (creatureAbilities == 0) {
+        return;
+    }
+    GUI::DragonAgeGUISystem* gui = (GUI::DragonAgeGUISystem*)g_clientExoApp->guiSystem;
+    g_clientExoApp->GetParty();
+    int controlled;
+    if (g_clientExoApp == 0) {
+        controlled = -1;
+    } else {
+        controlled = g_clientExoApp->GetControlledCreatureId();
+    }
+    CCCreature* c = creature;
+    if ((unsigned int)controlled != c->CGameObject_data.Get()) {
+        if (gui == 0) {
+            return;
+        }
+        unsigned int guiId = gui->selectedChar.Get();
+        if (guiId != c->CGameObject_data.Get()) {
+            return;
+        }
+    }
+    RefreshQuickslotUsable(0);
+    Map<int, QuickslotEntry*>* e = &creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
+    _ReadWriteBarrier();
+    AdvanceQuickbarCursor(this, e);
+}
+
+#pragma inline_depth(1)
+// FUNCTION: 0x0071D7B0
+CCCreatureStats::~CCCreatureStats()
+{
+    if (cooldowns != 0) {
+        delete cooldowns;
+        cooldowns = 0;
+    }
+    if (creatureAbilities != 0) {
+        delete creatureAbilities;
+        creatureAbilities = 0;
+    }
+}
+#pragma inline_depth()
+
+// FUNCTION: 0x0071D920
+bool CCCreatureStats::GetAbilityList(AbilityList* out, unsigned int type, int onlyCooling)
+{
+    if (type == 4)
+        return false;
+    if (type != 0) {
+        if (type - 1 >= 4)
+            return false;
+        out->append((const AbilityList*)GetAbilityVector(type));
+    } else {
+        for (unsigned int t = 1; t <= 3; ++t)
+            out->append((const AbilityList*)GetAbilityVector(t));
+    }
+
+    if (onlyCooling) {
+        for (int i = out->InlineSize() - 1; i >= 0; --i) {
+            GetAbilityType((*out)[i], 0);
+            ECBase::ECString tag;
+            unsigned int cooldownAbility = (*out)[i];
+            float cooldown = ForScript_GetRemainingCooldown(cooldownAbility, (unsigned int)&tag);
+            if (cooldown <= 0.0f)
+                out->RemoveAtSwap(i);
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x0071DCE0
+void CCCreatureStats::SetCooldown(int ability, float duration, void* tag)
+{
+    Cooldowns()->SetCooldown(ability, (ECBase::ECString*)tag, duration);
+}
+
+// FUNCTION: 0x0071DD10
+void CCCreatureStats::ForScript_GetConditionedAbilities(std::vector<unsigned int>* out, int conditions)
+{
+    for (unsigned int i = 0; i < activeModalAbilities.InlineSize(); ++i) {
+        int* elem = (i < activeModalAbilities.InlineSize())
+            ? activeModalAbilities.RawFirst() + i
+            : &ECBase::ECDynArray<int>::s_default;
+        int r = ForScript_CanUseConditionedAbility(*elem, conditions, 0);
+        if (r != 1) {
+            int* p = (i < activeModalAbilities.InlineSize())
+                ? activeModalAbilities.RawFirst() + i
+                : &ECBase::ECDynArray<int>::s_default;
+            out->push_back(*(const unsigned int*)p);
+        }
+    }
+}
+
+// FUNCTION: 0x0071DDE0
+void __cdecl CCCreatureStats::SaveSchema_Fields(void* builder, void* file)
+{
+    CreatureProperties::RegisterSaveStructs(builder, file);
+    Gff4::Template* t = (Gff4::Template*)builder;
+    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
+    AddField add = reinterpret_cast<AddField>(
+        static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(&Gff4::Template::AddField));
+    (t->*add)(0x3fb1, Gff4::FieldType(0x80000004));
+    (t->*add)(0x3fb2, Gff4::FieldType(0x80000004));
+    (t->*add)(0x3fb3, Gff4::FieldType(0x80000004));
+    (t->*add)(0x4054, Gff4::FieldType(0x80000005));
+}
+
 // FUNCTION: 0x0071DE50
 unsigned int __cdecl CCCreatureStats::SaveSchema(void* builder)
 {
     Gff4::Template t(0x31535243);
-    CCCreatureStats::SaveSchema_Fields(&t, (unsigned char)(unsigned int)builder);
+    CCCreatureStats::SaveSchema_Fields(&t, builder);
     return ((Gff4::RootedFile*)builder)->AddTemplate(&t);
 }
 
-// From src/Game/0x0071E940_CCCreatureStats_CCCreatureStats.cpp
+// FUNCTION: 0x0071E0D0
+void CCCreatureStats::RemoveQueuedAbilityCommands(int ability)
+{
+    ECStack<Command*>* q = (ECStack<Command*>*)&this->creature->commandQueue;
+    ECStack<Command*>::Cursor it;
+    Command** p = q->Top(&it);
+    Command* cur = *p;
+    ECBase::ECDynArray<unsigned short> ids(0);
+    if (it.second) {
+        int target = ability;
+        unsigned char type = 0x19;
+        do {
+            if (cur != 0 && cur->type == type) {
+                type = cur->type == type ? type : 0x19;
+                CDataArrays* d = cur->data;
+                if (d->GetInteger(0) == target) {
+                    ability = cur->sequence;
+                    ids.push_back(*(unsigned short*)&ability);
+                }
+            }
+            p = q->GetPrev(&it);
+            cur = *p;
+        } while (it.second);
+    }
+    for (unsigned int i = 0; i < ids.InlineSize(); ++i) {
+        this->creature->ForScript_RemoveCommand(ids[i]);
+    }
+}
+
+// FUNCTION: 0x0071E1D0
+void CCCreatureStats::RefreshQueuedAbilities()
+{
+    if (creatureAbilities != 0) {
+        ECBase::ECDynArray<Elem8> list(0);
+        CCCreature* c = creature;
+        if (c != 0) {
+            ECStack<Command*>* st = (ECStack<Command*>*)&c->commandQueue;
+            ECStack<Command*>::Cursor p;
+            Command** node = st->Top(&p);
+            Command* cur = *node;
+            while (p.second) {
+                if (cur != 0 && cur->type == 0x19) {
+                    Elem8 q;
+                    q.a = cur->data->GetInteger(0);
+                    q.b = cur->data->GetObject(1);
+                    list.push_back(q);
+                }
+                node = st->GetPrev(&p);
+                cur = *node;
+            }
+            Command* cmd = creature->GetCurrentCommand();
+            if (cmd != 0 && cmd->type == 0x19) {
+                Elem8 q;
+                q.a = cmd->data->GetInteger(0);
+                q.b = cmd->data->GetObject(1);
+                list.push_back(q);
+            }
+        }
+        creatureAbilities->RefreshReadyFlags(&list);
+    }
+}
+
 // FUNCTION: 0x0071E940
 CCCreatureStats::CCCreatureStats(CCCreature* c)
     : regenerationAccumulatorMs(0)
@@ -163,36 +1165,53 @@ CCCreatureStats::CCCreatureStats(CCCreature* c)
     RegisterAttributes();
 }
 
-// From src/Game/0x0071F1F0_CCCreatureStats_LoadTemplateAbilityLists.cpp
-// FUNCTION: 0x0071F1F0
-void CCCreatureStats::LoadTemplateAbilityLists(void* gff, void* structure)
+// FUNCTION: 0x0071EAC0
+void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int itemId)
 {
-    LoadTemplateAbilityList(gff, structure, 2);
-    LoadTemplateAbilityList(gff, structure, 1);
-    LoadTemplateAbilityList(gff, structure, 3);
-}
-
-// From src/Game/0x00719A40_CCCreatureStats_SetAbilityGuiAttribute.cpp
-// FUNCTION: 0x00719A40
-void CCCreatureStats::SetAbilityGuiAttribute(int ability, int value)
-{
-    CreatureAbilities* abilities = creatureAbilities;
-    if (abilities) {
-        CreatureAbilityInstance* inst = (CreatureAbilityInstance*)abilities->FindInstance(ability, 0);
-        if (inst) {
-            inst->guiInfo.SetGuiValue(value);
+    unsigned int ab = ability;
+    int abilityType = GetAbilityType(ab, 0);
+    if (abilityType != 0) {
+        bool had = HasAbility(ab, abilityType);
+        if (had) {
+            if (abilityType != 4)
+                return;
+            if (itemId == 0xffffffff)
+                return;
+        } else {
+            int vecType = GetAbilityType(ab, abilityType);
+            ECBase::ECDynArray<unsigned int>* vec = (ECBase::ECDynArray<unsigned int>*)GetAbilityVector(vecType);
+            vec->FindOrAppend(ability);
+            CCCreature* cr = creature;
+            unsigned int v = cr->CGameObject_data.Get();
+            if (cr->GetParty()->IsInParty(v) != 0) {
+                creature->GetParty()->UpdateSurvival();
+            }
+            unsigned int local4c = 0;
+            g_rules->GetInt(1, ab, 0xde32796d, (int*)&local4c);
+            ECBase::ECString local48;
+            g_rules->GetString(0x6f, local4c, 0x70f463fa, &local48);
+            if (!(unsigned char)animationTrees.map.count(local48)) {
+                creature->ApplyAnimationTree(0, &local48, false);
+            }
+            int* piVar = &animationTrees.map[local48];
+            *piVar = *piVar + 1;
+        }
+        ECBase::ECString local2c;
+        CCItem* item = g_clientExoApp->GetItemById(itemId);
+        if (item != 0) {
+            local2c = item->tagText;
+        }
+        void* cooldown = Cooldowns()->FindOrCreate(ab, &local2c);
+        if (creatureAbilities != 0) {
+            creatureAbilities->AddOrUpdateInstance(ab, abilityType, itemId, cooldown);
+        }
+        if (!had && creature->loading == 0) {
+            ApplyPassive(ab, appliedStyleCondition, true);
+            QueueAbilityAcquiredEvent(ab, 1, itemId);
         }
     }
 }
 
-// From src/Game/0x00719A90_CCCreatureStats_FindAbilityChains.cpp
-// FUNCTION: 0x00719A90
-void CCCreatureStats::FindAbilityChains(int a, int b)
-{
-    AbilityChains::Find(this, a, b);
-}
-
-// From src/Game/0x0071ECD0_CCCreatureStats_LoadTemplateAbilityList.cpp
 // FUNCTION: 0x0071ECD0
 void CCCreatureStats::LoadTemplateAbilityList(void* gff, void* structure, int type)
 {
@@ -213,7 +1232,7 @@ void CCCreatureStats::LoadTemplateAbilityList(void* gff, void* structure, int ty
     char local_18[20];
     unsigned int local_20;
     int local_1c;
-    int iVar1 = g->GetList(local_18, structure, label);
+    int iVar1 = g->GetList(local_18, (unsigned int*)structure, label);
     if (iVar1 != 0) {
         unsigned int index = 0;
         unsigned int uVar2 = g->GetListCount(local_18);
@@ -231,4 +1250,138 @@ void CCCreatureStats::LoadTemplateAbilityList(void* gff, void* structure, int ty
             } while (index < uVar2);
         }
     }
+}
+
+// FUNCTION: 0x0071EDC0
+void CCCreatureStats::LoadFromStruct(Gff4::BlockRef* structure)
+{
+    properties.Load(structure, creature->charType == 1);
+    int i = 1;
+    unsigned int* ids = s_abilityListFieldIds;
+    int k = 0;
+    do {
+        if (s_abilityListEnabled[i - 1] != 0) {
+            Gff4::BlockRef local;
+            structure->GetStructFieldRef(&local, *ids);
+            if (local.block != 0) {
+                unsigned int j = 0;
+                if (local.GetListCount() > 0) {
+                    do {
+                        AddAbility(local.GetListElementDword(j), i, -1);
+                        ++j;
+                    } while (j < local.GetListCount());
+                }
+            }
+        }
+        ++ids;
+        ++i;
+        ++k;
+    } while (k < 4);
+
+    if (structure->HasField(0x4054)) {
+        Gff4::BlockRef local;
+        structure->GetStructFieldRef(&local, 0x4054);
+        if (local.block != 0) {
+            activeModalAbilities.Clear(false);
+            unsigned int count = local.GetListCount();
+            unsigned int j = 0;
+            if (count > 0) {
+                do {
+                    ForScript_Engine_SetModalAbilityGUI(local.GetListElementDword(j), 1, true);
+                    ++j;
+                } while (j < count);
+            }
+        }
+    }
+    if (creatureAbilities != 0) {
+        creatureAbilities->LoadQuickbars(structure);
+    }
+}
+
+// FUNCTION: 0x0071EF00
+void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECString* tag, int mode)
+{
+    ECBase::ECString* volatile tg = tag;
+    unsigned int ab = ability;
+    int abilityType = GetAbilityType(ab, type);
+    if (HasAbility(ab, abilityType)) {
+        if (mode != 2) {
+            QueueAbilityAcquiredEvent(ab, -1, -1);
+            ApplyPassive(ab, appliedStyleCondition, false);
+            {
+                ECBase::ECString s;
+                if (tag)
+                    s = *tag;
+                Cooldowns()->Remove(ab, &s);
+                ECBase::ECDynArray<unsigned int>* vec =
+                    (ECBase::ECDynArray<unsigned int>*)GetAbilityVector(GetAbilityType(ab, abilityType));
+                vec->RemoveValue(ability);
+                CCCreature* cr = creature;
+                unsigned int v = cr->CGameObject_data.Get();
+                if (cr->GetParty()->IsInParty(v)) {
+                    creature->GetParty()->UpdateSurvival();
+                }
+                unsigned int local4c = 0;
+                g_rules->GetInt(1, ab, 0xde32796d, (int*)&local4c);
+                ECBase::ECString t;
+                g_rules->GetString(0x6f, local4c, 0x70f463fa, &t);
+                if ((unsigned char)animationTrees.map.count(t)) {
+                    animationTrees.map[t] -= 1;
+                    if (animationTrees.map[t] == 0) {
+                        creature->ApplyAnimationTree(2, &t, false);
+                        animationTrees.map.erase(t);
+                    }
+                }
+                CreatureAbilities* ca = creatureAbilities;
+                if (ca) {
+                    if (mode == 1 || (abilityType == 4 && ca->HasQuickslotFor(ab, tg))) {
+                        if (mode == 1 && abilityType != 4)
+                            ca->RemoveQuickslotsFor(ab, tg);
+                        creatureAbilities->DetachInstanceCooldown(ab, abilityType, tg);
+                    }
+                }
+            }
+            tag = tg;
+        }
+        if (mode != 1 && creatureAbilities) {
+            creatureAbilities->RemoveAbility(ab, abilityType, tag);
+        }
+        RemoveQueuedAbilityCommands(ab);
+    }
+}
+
+// FUNCTION: 0x0071F1F0
+void CCCreatureStats::LoadTemplateAbilityLists(void* gff, void* structure)
+{
+    LoadTemplateAbilityList(gff, structure, 2);
+    LoadTemplateAbilityList(gff, structure, 1);
+    LoadTemplateAbilityList(gff, structure, 3);
+}
+
+// FUNCTION: 0x0071F520
+int CCCreatureStats::LoadFromTemplate(CResGFF* gff, unsigned int* structure, unsigned int flags)
+{
+    properties.ResetToDefaultsFromTemplate(gff, structure);
+    if ((flags & 1) != 0) {
+        properties.ClearAllModified();
+    }
+    SetClass((short)LookupPropBase(properties, 0x1b));
+    int ok;
+    union {
+        unsigned char b;
+        unsigned int u;
+    } def;
+    def.b = startingPackage;
+    startingPackage = gff->ReadFieldBYTE(structure, "StartingPackage", &ok, def.u);
+    LoadTemplateAbilityLists(gff, structure);
+    def.u = perceptionClass;
+    def.u = gff->ReadFieldBYTE(structure, "PerceptionClass", &ok, def.u);
+    if (ok != 0) {
+        perceptionClass = def.u;
+    }
+    float range;
+    if (g_rules->GetFloat(0x86, def.u, 0x45bd822c, &range)) {
+        perceptionRange = range;
+    }
+    return 1;
 }

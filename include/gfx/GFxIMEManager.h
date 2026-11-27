@@ -149,6 +149,8 @@ class GFxIMEManager : public GFxState
     bool GetCandidateListStyle(GFxIMECandidateListStyle* pst) const;
 
     bool AcquireCandidateList();
+    bool FUN_009AED90(); // 0x009AED90
+    bool FUN_009AF210(); // 0x009AF210
 
     bool GetCandidateListErrorMsg(GFxString* pdest);
 
@@ -157,6 +159,18 @@ class GFxIMEManager : public GFxState
     bool IsTextfieldNull();
 
     void EnableIME(bool enable);
+
+    // ActionScript System.IME virtuals (slots 1..8, +0x04..+0x20): proven by GASImeCtorFunction
+    // (0x009CADE0 slot 1, 0x009CAE90 slot 3, 0x009CAF10 slot 4, 0x009CAD40 slot 8) and ~GFxMovieRoot
+    // (0x0095B470 calls IsMovieActive at +0x28 = slot 10 and ClearActiveMovie at +0x30 = slot 12).
+    virtual bool SetConversionMode(UInt convMode) { GUNUSED(convMode); return false; }
+    virtual const char* GetConversionMode() { return 0; }
+    virtual bool SetEnabled(bool enable) { GUNUSED(enable); return false; }
+    virtual bool GetEnabled() { return false; }
+    virtual bool SendUnsupportedIMEEvent() { return false; }
+    virtual UInt GetUnsupportedIMEEvent() { return 0; }
+    virtual bool DoConversion() { return false; }
+    virtual bool SetCompositionString(const char* pcompString) { GUNUSED(pcompString); return false; }
 
     virtual void SetActiveMovie(GFxMovieView*);
     virtual bool IsMovieActive(GFxMovieView*) const;

@@ -10,7 +10,7 @@ class ConsoleString {
 public:
     virtual ~ConsoleString();  // slot 0, 0x00844BA0 (scalar deleting)
     virtual bool Update(float dt);  // slot 1, 0x00844BC0
-    virtual void vf08();  // slot 2
+    virtual void* vf08();  // slot 2
     virtual int* GetColor();  // slot 3, 0x00844A80
     virtual void vf10();  // slot 4
     virtual void vf14(float seconds);  // slot 5, 0x00A55D60

@@ -21,7 +21,10 @@ public:
     // The value defaults to T(): ECDynArray<Attribute<TlkString> >::resize(unsigned int) 0x006F12C0 builds its fill value
     // with Attribute<TlkString>::Attribute 0x005DDCD0 on a default TlkString (LocString::LocString 0x004D1BD0).
     Attribute(const T& = T());
+    Attribute(const LocString&);
     Attribute(const Attribute&);
+    // 0x006ED4B0 (out of line: CCItem::CopyFrom 0x007589D0 assigns nameAttribute and description through it)
+    Attribute& operator=(const Attribute&);
     T Get();
     T& GetRef() { return this->value; }
     T* GetValueAddress();

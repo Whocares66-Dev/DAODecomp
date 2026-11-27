@@ -5,6 +5,7 @@
 #include <vector>
 #include <stddef.h>
 
+class CCWayPoint;
 class SharedCharacterStage : public CCArea {
 public:
     virtual ~SharedCharacterStage();  // override slot 0, 0x00707440
@@ -15,11 +16,11 @@ public:
     // virtual ~SharedCharacterStage();  // override slot 1 of the table at +240, 0x007071F0 (not declared: secondary table)
     // virtual ~SharedCharacterStage();  // override slot 0 of the table at +244, 0x00707220 (not declared: secondary table)
     void GatherWaypoints();  // 0x00707240
-    std::vector<unsigned int> GetObjectList();  // 0x0076AE60
+    ECBase::ECDynArray<CCWayPoint*> GetObjectList();  // 0x0076AE60
     SharedCharacterStage(void* name);  // 0x007072E0
 
     char pad_06E8[0x4];  // +0x6E8 nothing proves a field here
-    std::vector<unsigned int> objects;  // +0x6EC
+    ECBase::ECDynArray<CCWayPoint*> objects;  // +0x6EC
 };
 typedef char SharedCharacterStage_off_objects[offsetof(SharedCharacterStage, objects) == 0x6EC ? 1 : -1];
 typedef char SharedCharacterStage_size[sizeof(SharedCharacterStage) == 0x6FC ? 1 : -1];

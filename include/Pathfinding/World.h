@@ -11,18 +11,8 @@
 #include "Math/Vector3.h"
 #include <EC/ITimer.h>
 #include "Quaternion.h"
+#include "Pathfinding/Pathfinder.h"
 struct Location;
-namespace Pathfinding {
-class Pathfinder {
-public:
- __forceinline void BeginStep(EC::ITimer* clock, float limit) { timer = clock; timeLimit = limit; unkD4 = 0.0f; }
- Pathfinder(); ~Pathfinder();
- int Step(void*, void*, Path**);
- bool CanWalkStraight(const float*, const float*, char, char);
- bool CanWalkStraight(void*, void*, char, char);
- char pad0[0xc4]; float moverSize; int unkC8; EC::ITimer* timer; float timeLimit; float unkD4; void* areaGrid;
-};
-}
 namespace Pathfinding {
 class World {
 public:

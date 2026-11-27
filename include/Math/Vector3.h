@@ -16,6 +16,7 @@ struct Vector3 {
     float x, y, z;
 
     __forceinline Vector3() {}
+    __forceinline Vector3(const Vector3& o) : x(o.x), y(o.y), z(o.z) {}
     __forceinline Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
 
     // inline, not forced: the compiler's choice. RigidBodyPrototype's constructor 0x0081BFA0 expands it; in
@@ -40,6 +41,7 @@ struct Vector3 {
     void* FromVector4Homogeneous(void* v);                                 // 0x004D45A0
     static void* DivideScalar(void* out, void* v, float s);                // 0x004D47E0
     static void* Scale3(void* out, const float* v, float s);               // 0x008D8B00
+    static float __cdecl Dot3(const float* a, const float* b);             // 0x008D8B60
     static void FromSpherical(void* out, float r, float a, float b);       // 0x004D4990
     static void* FromSphericalVector(void* out, void* v);                  // 0x004D4A10
     static Vector3 __cdecl ToSpherical(const Vector3* v);                  // 0x004D4A40
@@ -55,6 +57,7 @@ struct Vector3 {
     static Vector3* RotateAboutAxis(Vector3* __restrict out, const Vector3* v, const Vector3* axis, float angle);  // 0x0053DFA0
     static float* Lerp(float* out, float* a, float* b, float t);           // 0x005B0DB0
     static float Length2D(float* v);                                       // 0x00679FB0
+    bool IsZeroXYZ() const;                                                // 0x0062EA50
     bool NotEquals3(void* other);                                          // 0x00764500
 
     // Inline helpers some callers use to order their stores (no out-of-line copy in the exe):

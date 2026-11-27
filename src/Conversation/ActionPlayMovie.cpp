@@ -1,15 +1,10 @@
-#define DAO_WSTRING_CONCAT_OPERATIONS
-#define DAO_GFF_WSTRING_OPERATIONS
-#include "ECBase/ECString.h"
-#undef DAO_GFF_WSTRING_OPERATIONS
-#undef DAO_WSTRING_CONCAT_OPERATIONS
 #include "EC/Cutscene/Actor/ActionPlayMovie.h"
 
 class SoundManager {
 public:
     static SoundManager* Get();
-    void StopByPath(std::wstring& path);
-    void PlayOneShot(std::wstring& name, void* p, bool b, unsigned int* q);
+    void StopByPath(const ECBase::ECString& path);
+    void PlayOneShot(const ECBase::ECString& name, void* p, bool b, unsigned int* q);
 
 };
 
@@ -115,10 +110,7 @@ void EC::Cutscene::Actor::ActionPlayMovie::Update(float dt, float tLocal)
             if (tLocal < 0.001 && tLocal - dt <= 0.0) {
                 MovieSubsystem* m = g_graphics->GetMovieSubsystem();
                 m->vf4(&path, false);
-                {
-                    std::wstring s(L"audio_categories/ducking/OnMovie");
-                    SoundManager::Get()->PlayOneShot(s, 0, false, 0);
-                }
+                SoundManager::Get()->PlayOneShot(L"audio_categories/ducking/OnMovie", 0, false, 0);
                 unk44 = 1;
             }
             MovieSubsystem* m2 = g_graphics->GetMovieSubsystem();
@@ -142,10 +134,7 @@ void EC::Cutscene::Actor::ActionPlayMovie::Stop()
     if (actor->player->state != 5) {
         MovieSubsystem* m = g_graphics->GetMovieSubsystem();
         m->vf18();
-        {
-            std::wstring s(L"audio_categories/ducking/OnMovie");
-            SoundManager::Get()->StopByPath(s);
-        }
+        SoundManager::Get()->StopByPath(L"audio_categories/ducking/OnMovie");
         unk44 = 0;
     }
 }
@@ -170,12 +159,12 @@ EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(void* reader, void* actorA
     { WStrBuf local;
     void* field = ((Gff4::TemplateView*)((Gff4::StructReader*)reader)->GetTemplateView(&local))->FindFieldById(0x166c);
     void* str = ((Gff4::StructReader*)reader)->ReadStringPtr(field, &actorArg);
-    ((ECBase::ECString*)&path)->Assign((const wchar_t*)str);
+    path.Assign((const wchar_t*)str);
     }
-    if (static_cast<int>(path.find(0x2e, 0)) < 0) {
+    if (static_cast<int>(path.find((wchar_t)0x2e, 0)) < 0) {
         path = path + L".bik";
     }
-    if (static_cast<int>(path.find(0x3a, 0)) < 0) {
+    if (static_cast<int>(path.find((wchar_t)0x3a, 0)) < 0) {
         ECResMan::Manager()->ResolveFilePath(&path);
     }
     if (actor->player->state != 5) {

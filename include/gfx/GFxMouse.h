@@ -35,7 +35,7 @@ class GASMouseProto : public GASPrototype<GASMouse>
 class GASMouseCtorFunction : public GASCFunctionObject, public GFxASMouseListener
 {
     void CleanupListeners();
-    void NotifyListeners(GASEnvironment *penv, GASBuiltinType eventName, const GASString* ptargetName = 0, UInt button = 0, int delta = 0) const;
+    void NotifyListeners(GASEnvironment *penv, UInt mouseIndex, GASBuiltinType eventName, const GASString* ptargetName = 0, UInt button = 0, int delta = 0) const; // 0x009C0300
     protected:
     enum
     {

@@ -3,6 +3,7 @@
 #include "Math/Vector4f.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "GraphicsStructures/ModelExport.h"
 #include <string>
 #include <xmmintrin.h>
 #include <stddef.h>
@@ -69,7 +70,9 @@ public:
     ECBase::ECString name; // +0xC0, constructor 0x00571F2B
     ECBase::ECString name2; // +0xDC, constructor 0x00571F3B
     ECBase::ECDynArray<ObjectNodeBlueprint*> children;
-    char pad108[0x11c - 0x108];
+    unsigned char soundMaterial;  // +0x108
+    char pad109[3];
+    ECBase::ECDynArray<ModelExport> exportValues;  // +0x10C
     PhysicsDescription* physicsDescription;  // +0x11C (ObjectNode::CreatePhysicsActors)
     Graphics::Batch* drawBatch;  // +0x120 (ObjectNode::GetDrawBatch)
     char pad124[0x130 - 0x124];
@@ -83,6 +86,8 @@ public:
     void ComputeBindMatrices(const float* parentRotation4, const float* parentPosition4);  // 0x005718A0
     // matches the node tree to this blueprint tree, instantiating the children the node lacks (Instantiate's arguments passed on)
     bool UpdateNodeTree(ObjectNode* node, char** a, Object* b, ObjectBlueprint* c, int* d);  // 0x00571670
+    void BindExportValues(Object* target, ObjectNode* node);  // 0x00571F90
+    void AddExportBinding(Object* owner, void* source, void* destination, unsigned char size);  // 0x00571E20
 };
 }
 typedef char ObjectNodeBlueprint_translation_at_0x20[offsetof(GraphicsStructures::ObjectNodeBlueprint, translation) == 0x20 ? 1 : -1];

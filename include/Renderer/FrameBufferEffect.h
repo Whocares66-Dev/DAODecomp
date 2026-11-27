@@ -1,6 +1,9 @@
 #pragma once
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "WStringMap.h"
+
+class CCArea;
 
 namespace Renderer {
 class FrameBufferStage;
@@ -20,11 +23,13 @@ public:
     char pad5[3];
     ECBase::ECString name;
     ECBase::ECDynArray<FrameBufferStage*> stages;                // +0x24 (first at +0x28; s_default 0x00C1EEB8)
-    int pad34[(0x84 - 0x34) / 4];
+    WStringMap<FrameBufferResource*> resources;                  // +0x34 (0x2C bytes)
+    int pad60[(0x84 - 0x60) / 4];
     int minLod;                                               // +0x84 (0x004600B0 compared with g_graphicsDetailLevel)
     unsigned char availability88;
     void Refresh();
     void SetEnabled(bool enabled);
     void BlendFrom(void* other, float t);
+    static void __thiscall SetFloatParameter(CCArea* context, FrameBufferEffect* effect, const wchar_t* name, float value);  // 0x0067A1D0
 };
 }

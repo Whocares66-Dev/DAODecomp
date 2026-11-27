@@ -24,6 +24,7 @@ public:
     // Out of line, `mov al,[ecx+4]; ret`, at 0x004ECF60 (the library's MaterialArtParameter::IsDefault, folded with
     // G2DA::IsLoaded): whether a default was read (MaterialObject::ApplyParamDefaults 0x005028C0 calls it).
     bool IsDefault();
+    bool IsValid();                            // 0x00838210 (Stub::GetByte_0xC)
 
     bool flag4;           // +0x04: set once a default is read
     unsigned int nameId;  // +0x08

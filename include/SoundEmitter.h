@@ -6,6 +6,7 @@
 #include <xmmintrin.h>
 
 class SoundEventInstance;
+class Quaternion;
 
 // A positioned source the sound manager tracks (SoundManager::emitters). Layout from the constructor 0x005B8AA0 (the
 // string's default constructor 0x004C0D90, then ECDynArray<?>::ECDynArray(unsigned) 0x005D27A0 at +0x20) and
@@ -15,7 +16,9 @@ public:
     SoundEmitter();                                    // 0x005B8AA0
     ~SoundEmitter();                                   // 0x005B9490
     void AttachInstance(SoundEventInstance* instance);  // 0x005B9520
+    void StopAllInstances();                            // 0x005B95C0
     void SetReverbPresetName(const ECBase::ECString& name);  // 0x005B76B0
+    void SetFromRotation(const Quaternion* quat);  // 0x007CD400
     // inline in the engine (CCCreature::UpdateSoundEmitters 0x006AA4D0): stores the position when it changed and marks the emitter dirty
     __forceinline void SetPosition(Math::Vector4f& p) { if (Vector3::NotEquals((Vector3*)&position, (Vector3*)&p)) { *(__m128*)&position = *(__m128*)&p; dirty = 1; } }
 

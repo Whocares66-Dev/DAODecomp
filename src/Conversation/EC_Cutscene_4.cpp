@@ -1,11 +1,13 @@
 #include "EC/Cutscene/Actor/Action.h"
+#include "LookAt.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FBFloat32Resource.h"
 #include "Math/VectorUA4f.h"
 #include "dao_vc8_intrin.h"
 #include <new>
 #include <list>
-#include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
+#include "EC/Cutscene/Actor/Action.h"
+#include "LookAt.h"  // verified class header (tools/adopt.py)
 #include "LocString.h"
 #include "GameMode.h"
 #include "CClientExoApp.h"
@@ -123,22 +125,7 @@ public:
 } }
 
 namespace EC { namespace Cutscene {
-class LookAt {
-public:
-    void StartPartClips();
-    void ResetToNeutralNoRestart();
-};
-
-class Actor::ClipRecord {
-public:
-    std::wstring name, desc;
-    float f38, f3C;
-    int unk40;
-};
-
-class Actor::BlendGadRecord {};
 typedef ECBase::ECDynArray<Actor::ClipRecord> ClipArray;
-
 }
 }
 
@@ -457,7 +444,7 @@ void EC::Cutscene::Actor::CollectDependencies(void* list)
 // FUNCTION: 0x007D8920
 void EC::Cutscene::Actor::Reset()
 {
-    field_0x164 = 0.0f;
+    unk164 = 0.0f;
     for (unsigned i = 0; i < clipRecords.size(); ++i) {
         RemoveAnimation(&clipRecords[i].name, &clipRecords[i].desc);
     }

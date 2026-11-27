@@ -751,7 +751,25 @@ class GFxMovieDefImpl : public GFxMovieDef
     virtual void VisitResources(ResourceVisitor* pvisitor, UInt visitMask = ResVisit_AllImages);
     virtual GFxResource* GetResource(const char *pexportName) const;
 
+    struct SearchInfo
+    {
+        enum StatusType
+        {
+            FoundInResources = 1,
+            FoundInResourcesNeedFaux = 2,
+            FoundInResourcesNoGlyphs = 3,
+            FoundInImports = 4,
+            FoundInImportsFontLib = 5,
+            FoundInExports = 6,
+            NotFound = 0
+        };
+        int Status;
+        GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor> ImportSearchUrls;
+        GFxString ImportSearchName;
+    };
+
     virtual GFxFontResource* GetFontResource(const char* pfontName, UInt styleFlags);
+    GFxFontResource* GetFontResource(const char* pfontName, UInt styleFlags, SearchInfo* psearchInfo);
 
     bool GetExportedResource(GFxResourceBindData *pdata, const GFxString& symbol);
     const GFxString* GetNameOfExportedResource(GFxResourceId rid) const;

@@ -1,54 +1,31 @@
 #include "CResGFF.h"
-namespace std {
-template <class T>
-struct vector {
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-
-namespace Gff4 {
-class BlockRef {
-public:
-    void* a;
-    int pad[2];
-    Gff4::BlockRef GetStructListField(unsigned int id);
-    unsigned int GetListCount();
-    Gff4::BlockRef GetStructListElement(unsigned int index);
-};
-}
-
-
-
+#include "Gff4/BlockRef.h"
 #include "CGameEffect.h"
-
-class EffectList {
-public:
-    void ReadFromSave(CResGFF* resGff, unsigned int* parentStruct, Gff4::BlockRef* blockRef);
-    void AddEffect(CGameEffect* effect);
-
-    CGameEffect* topAnimationEffect;
-    std::vector<CGameEffect*> effects;
-};
+#include "EffectList.h"
 
 // FUNCTION: 0x00A64B10
-void EffectList::ReadFromSave(CResGFF* resGff, unsigned int* parentStruct, Gff4::BlockRef* blockRef)
+void EffectList::ReadFromSave(void* resGffArg, void* parentStructArg, void* blockRefArg)
 {
+    CResGFF* resGff = (CResGFF*)resGffArg;
+    unsigned int* parentStruct = (unsigned int*)parentStructArg;
+    Gff4::BlockRef* blockRef = (Gff4::BlockRef*)blockRefArg;
     char list[20];
     unsigned elem;
     Gff4::BlockRef emptyBlock;
     CGameEffect* effect;
-    if (*(int*)blockRef != 0) {
-        Gff4::BlockRef listBlock = blockRef->GetStructListField(0x40ef);
-        if (listBlock.a != 0) {
+    if (blockRef->block != 0) {
+        Gff4::BlockRef listBlock;
+        blockRef->GetStructListField(&listBlock, 0x40ef);
+        if (listBlock.block != 0) {
             unsigned int count = listBlock.GetListCount();
             unsigned int index = 0;
             if (index < count) {
                 do {
                     effect = new CGameEffect(0);
                     if (effect != 0) {
-                        Gff4::BlockRef elementBlock = listBlock.GetStructListElement(index);
-                        if (elementBlock.a != 0) {
+                        Gff4::BlockRef elementBlock;
+                        listBlock.GetStructListElement(&elementBlock, index);
+                        if (elementBlock.block != 0) {
                             effect->ReadFromSave(0, 0, &elementBlock);
                             AddEffect(effect);
                         } else {
@@ -61,15 +38,15 @@ void EffectList::ReadFromSave(CResGFF* resGff, unsigned int* parentStruct, Gff4:
         }
     }
     else {
-        if (resGff->GetList(list, (unsigned int*)parentStruct, "EffectList") != 0) {
+        if (resGff->GetList(list, parentStruct, "EffectList") != 0) {
             unsigned int index = 0;
             if (index < resGff->GetListCount(list)) {
                 do {
-                    resGff->GetListElement(&elem, (unsigned int*)list, index);
+                    resGff->GetListElement(&elem, list, index);
                     effect = new CGameEffect(0);
-                    emptyBlock.a = 0;
-                    emptyBlock.pad[0] = 0;
-                    emptyBlock.pad[1] = 0;
+                    emptyBlock.block = 0;
+                    emptyBlock.unk4 = 0;
+                    emptyBlock.offset = 0;
                     effect->ReadFromSave(resGff, (unsigned int)&elem, &emptyBlock);
                     AddEffect(effect);
                     index = index + 1;

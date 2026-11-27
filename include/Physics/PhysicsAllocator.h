@@ -21,10 +21,10 @@ public:
         return &s_instance;
     }
     virtual ~PhysicsAllocator() {}
-    using NxUserAllocator::malloc;
-    using NxUserAllocator::mallocDEBUG;
     virtual void* malloc(NxU32 size);
+    virtual void* malloc(NxU32 size, NxMemoryType type);
     virtual void* mallocDEBUG(NxU32 size, const char* fileName, int line);
+    virtual void* mallocDEBUG(NxU32 size, const char* fileName, int line, const char* className, NxMemoryType type);
     virtual void* realloc(void* memory, NxU32 size);
     virtual void free(void* memory);
 };

@@ -450,7 +450,7 @@ void CCCreature::SnapToGround(bool skipOverlapTest)
 // FUNCTION: 0x006B9620
 void CCCreature::MoveLootToBag(CCPlaceable* bag)
 {
-    SmartData::Attribute<Equipment*>* equipmentAttribute = &equipment;
+    SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup>* equipmentAttribute = &equipment;
     unsigned int weaponSet = 0;
     unsigned int count = (unsigned int)equipmentAttribute->Get()->GetSetCount();
     if (count > 0)
@@ -463,7 +463,7 @@ void CCCreature::MoveLootToBag(CCPlaceable* bag)
         } while (weaponSet < count);
     }
 
-    SmartData::Attribute<Inventory*>* inventoryAttribute = &inventory;
+    SmartData::Attribute<Inventory*, SmartData::IndexedPointerMemberLookup>* inventoryAttribute = &inventory;
     {
         ItemIteratorHandle it1((ItemContainer*)inventoryAttribute->Get());
         while (IteratorValid(it1)) {

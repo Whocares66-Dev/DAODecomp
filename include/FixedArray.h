@@ -9,6 +9,7 @@ template<class T>
 class FixedArray : public Core::PointerArray {
 public:
     FixedArray(unsigned int count = 0);
+    FixedArray(const FixedArray& other);
     ~FixedArray() throw() { Free(); }
     // 0x007CB2F0 (<unsigned int>), 0x007CB370 (<std::pair<unsigned int,float>>): new T[count] zeroed, the first
     // min(count, old) elements copied, the old storage freed; ret 4.

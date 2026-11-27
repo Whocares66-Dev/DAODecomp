@@ -43,10 +43,13 @@ public:
     static const Vector4f* __cdecl UnitW();                                // 0x00461FD0 (its static 0x00C1EEF0 is 16-aligned)
     static const Vector4f* __cdecl UnitZW();                               // 0x0053DD30
     static float* __cdecl ScaledXYZ(float* out, const float* v, float s);  // 0x00462010
+    static Vector4f __cdecl ScaledXYZ(const Vector4f& v, float s);         // 0x00462010
     static float* __cdecl NormalizedXYZ(float* out, const float* v);       // 0x00462060
     static Vector4f* __cdecl Cross(Vector4f* out, const Vector4f* a, const Vector4f* b);          // 0x004CB510
     static Vector4f* __cdecl AddHomogeneous(Vector4f* out, const Vector4f* a, const Vector4f* b); // 0x004D46C0
+    static Vector4f __cdecl AddHomogeneous(const Vector4f& a, const Vector4f& b);                 // 0x004D46C0
     static Vector4f* __cdecl SubHomogeneous(Vector4f* out, const Vector4f* a, const Vector4f* b); // 0x004D4750
+    static Vector4f __cdecl SubHomogeneous(const Vector4f& a, const Vector4f& b);                 // 0x004D4750
     static Vector4f* __cdecl DivideXYZ(Vector4f* out, const Vector4f* v, float s);                // 0x004D4820
     static Vector4f* __cdecl Scaled_cdecl(Vector4f* out, float scalar, const Vector4f* v);        // 0x00810F10
     static Vector4f* __cdecl Copy(Vector4f* dst, const Vector4f* src);                            // 0x008377B0

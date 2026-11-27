@@ -1,6 +1,8 @@
-#include "GUI/GUIPaperdoll/CommandCreateMorph.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/ComposeMorphTask.h"
+#include "ECResMan/ReadRequest.h"
 #include "GraphicsStructures/Object.h"
-
+#include "Multithreading/ThreadManager.h"
 
 // FUNCTION: 0x007B16F0
 void GUI::GUIPaperdoll::CommandCreateMorph::Finish()
@@ -34,7 +36,7 @@ GUI::GUIPaperdoll::CommandCreateMorph::~CommandCreateMorph()
 void GUI::GUIPaperdoll::CommandCreateMorph::Execute()
 {
     void* v58 = paperdoll->unk58;
-    if (unk14 == v58 && unk8 == paperdoll->unk2f0) {
+    if (source == v58 && request == paperdoll->unk2F0) {
         if (busy != 0) {
             if (worker->unk4 == 3) {
                 GUIPaperdoll::s_pendingHeadMorph = owner->morph;
@@ -49,9 +51,9 @@ void GUI::GUIPaperdoll::CommandCreateMorph::Execute()
         }
         worker = new ECResMan::ReadRequest(0);
         owner = new GUI::ComposeMorphTask(&paperdoll->morphSub2f8, &paperdoll->morphSub2fc);
-        paperdoll->unkD8 = 1;
+        paperdoll->flagD8 = 1;
         paperdoll->BuildMorphRecipe(&owner->headPreset);
-        paperdoll->unkD8 = 0;
+        paperdoll->flagD8 = 0;
         owner->done.Reset();
         Multithreading::ThreadManager::Get()->QueueTask(owner, (Multithreading::Task*)worker);
         busy = 1;
@@ -67,4 +69,3 @@ void GUI::GUIPaperdoll::CommandCreateMorph::Execute()
         GUIPaperdoll::s_pendingHeadMorph = 0;
     }
 }
-

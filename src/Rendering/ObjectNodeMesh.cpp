@@ -17,6 +17,14 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 
 
 // From src/Rendering/0x00559EB0_GraphicsStructures_ObjectNodeMesh_GetMemoryFootprint.cpp
+
+// From src/Rendering/0x00559EA0_GraphicsStructures_ObjectNodeMesh_GetBoundingSphere.cpp
+// FUNCTION: 0x00559EA0
+void* GraphicsStructures::ObjectNodeMesh::GetBoundingSphere()
+{
+    return boundSphere;
+}
+
 // FUNCTION: 0x00559EB0
 void GraphicsStructures::ObjectNodeMesh::GetMemoryFootprint(int *a, int *b)
 {

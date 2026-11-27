@@ -69,6 +69,7 @@ public:
     void ClearHeroList();                      // 0x006CE9D0
     void ClearSaves();                         // 0x006CF4E0
     void RefreshSaves();                       // 0x006D1160
+    bool ImportHeroFromSave(unsigned int heroIndex, unsigned int saveIndex, bool appearanceOnly, bool refreshSaves);  // 0x006D1850
     static void __stdcall ReadMetaAreaName(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);  // 0x006CC130
     static void __stdcall ReadMetaClass(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* destLocString, unsigned int* volatile outClassId);  // 0x006CC300
     static void __stdcall ReadMetaSaveName(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);  // 0x006CC1D0

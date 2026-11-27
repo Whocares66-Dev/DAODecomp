@@ -14,6 +14,7 @@ public:
     virtual ~GTextureD3D9Impl();  // 0x00A283B0
     virtual bool InitTexture(int width, int height, GImage::ImageFormat format, int mipmaps, int targetWidth, int targetHeight);  // 0x00A28190 (the library's InitDynamicTexture)
     virtual bool InitTextureFromFile(const char* pfilename, int targetWidth, int targetHeight);  // 0x00A28240
+    virtual void Update(int level, int n, const UpdateRect* rects, const GImageBase* pim);  // 0x00A27A20
     virtual bool IsDataValid() const;  // 0x008A4B30 (shared stub)
     virtual bool InitTextureFromResource(void* textureHandle, int width, int height);  // slot 11, 0x00A27CB0
     int GetFormat();  // 0x00A27950: the device texture's GetFormat, -1 when none

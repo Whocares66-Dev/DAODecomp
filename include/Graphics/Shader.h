@@ -1,4 +1,5 @@
 #pragma once
+#include "General/Token.h"
 #include "Graphics/MemoryFootprintTally.h"
 #include "D3DDriver/ShaderConstantTable.h"
 
@@ -10,9 +11,7 @@ struct ShaderTokenVtable {
     void* slot3;
     void* slot4;
 };
-}
 
-namespace Graphics {
 class ShaderHolder {
 public:
     ShaderTokenVtable* vftablePtr;
@@ -25,20 +24,15 @@ struct ShaderHolderPointer {
     ShaderHolder* operator->() const { return pointer; }
     bool operator!=(int value) const { return pointer != reinterpret_cast<ShaderHolder*>(value); }
 };
-}
 
-namespace Graphics {
-class Shader {
+class Shader : public General::Token {
 public:
-    void GetMemoryFootprint(MemoryFootprintTally* tally);
-    void* GetParameterByName(const std::string& name);
-    bool IsValid() const;
-    char pad_0000[0x10];  // +0x0 unproven
-    bool unk10;  // +0x10 own, 1 files
-    char pad_0011[0x3];  // +0x11 unproven
-    void* unk14;  // +0x14 own, 1 files; also: int unk14 (own, 1 files)
-    ShaderHolderPointer unk18;  // +0x18 own, 1 files; also: int unk18 (own, 1 files)
-    char pad_001C[0xC];  // +0x1C unproven
-    D3DDriver::ShaderConstantTable constants;  // +0x28 own, 1 files [width from tsv]
+    int unk4;
+    virtual ~Shader() {}
+    virtual void vf04() = 0;
+
+    void GetMemoryFootprint(MemoryFootprintTally* tally);       // 0x00872820
+    void* GetParameterByName(const std::string& name);          // 0x008740A0
+    bool IsValid() const;                                       // 0x008740B0
 };
 }
